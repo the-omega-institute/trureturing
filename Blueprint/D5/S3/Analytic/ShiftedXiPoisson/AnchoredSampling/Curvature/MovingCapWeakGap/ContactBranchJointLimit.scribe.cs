@@ -22,9 +22,11 @@ internal sealed class ContactBranchJointLimitDocument : IScribeDocumentDefinitio
                           "At a root ρ of anchorRadialNumerator, set A=anchorScaleCoefficient(ρ,1), "
                         + "B=leadingGap(ρ,1), D=radialCoefficient(ρ,ρ,1), k=(3B/(2A))^(1/5) and "
                         + "G₀=jointSeparation(ρ,(0,k,k)). Use the nominal cap ρ/(1−tk) and weights "
-                        + "(1,0,t⁵). Let E(t,s²) be the signed-chart set where exactly one inverse angle "
-                        + "passes the depth and strict Hessian test at Q+s²t². The reference is any "
-                        + "eventually attaining direction.")),
+                        + "(1,0,t⁵). Let E(t,s²) be the set of (r,q,b) with |tb|<1 where exactly one "
+                        + "of arcsin(tb) and π−arcsin(tb) passes the depth and strict Hessian tests "
+                        + "at Q+s²t². The tests use the restored depths (1−t(q+r),1−t(q−r)) and "
+                        + "an eventually attaining reference direction. Volume is Lebesgue measure "
+                        + "in the coordinates (r,q,b).")),
                     Paragraph(Text(
                           "Write M=W*′(0)<0 for the contact slope. If s tends to zero through "
                         + "positive values and t/s tends to a finite L as t tends to zero from above, "
@@ -40,9 +42,9 @@ internal sealed class ContactBranchJointLimitDocument : IScribeDocumentDefinitio
                         + "5Au²+Dv². The mixed entry vanishes at the reference and has a uniform "
                         + "two-point first-order estimate. Its value divided by t²s tends to 2Dkv.")),
                     Paragraph(Text(
-                          "The exact reflected slice width, divided by ts, tends to 8Dk|v|/G₀ "
-                        + "inside the cut ellipse and to zero outside it. The ellipse and cut "
-                        + "boundaries have zero area. A fixed ball contains the rescaled depth "
+                          "Away from the ellipse and cut boundaries, the exact reflected slice "
+                        + "width divided by ts tends to 8Dk|v|/G₀ inside the cut ellipse and to zero "
+                        + "outside it. The boundaries have zero area. A fixed ball contains the rescaled depth "
                         + "support, with a uniform bound on the normalized slices. Dominated "
                         + "convergence and the depth area factor s² give the volume limit. "
                         + "The gates agree under reversal of the attaining reference."))),

@@ -2,32 +2,35 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakG
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
-/-! Registration of the normalized branch-disagreement volume as a readout. -/
+/-! Registration of the signed-chart branch-disagreement event as a readout. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Set Filter Topology MeasureTheory LeanInformationAudit
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction QuarticDepthInfima WeightedCappedLimit
 open MovingCapWeakGap ContactProfile ContactCurve ContactJointDirection ContactSlope
-open ContactSublevelVolume ContactBranchDisagreementCoefficient ContactBranchJointLimit
+open ContactSublevelVolume ContactSignedDensity ContactBranchDisagreementCoefficient ContactBranchJointLimit
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointLimit
 
 private abbrev Input := ℝ × ℝ × ℝ × (ℝ × ℝ) × ℝ
 
+private abbrev Event := Set ((ℝ × ℝ) × ℝ)
+
 private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Input) (fun _ => ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Input) (fun _ => Event)
 
 private noncomputable def actual : Realization signature :=
   realize signature
-    (fun _ _ (rho,k,s,d,t) => (volume (branchDisagreementEvent rho k (s^2) d t)).toReal/(t*s^3))
+    (fun _ _ (rho, k, ε, d, t) => branchDisagreementEvent rho k ε d t)
     (fun e => nomatch e)
 
 private noncomputable def constantReadout : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => ∅) (fun e => nomatch e)
 
 private noncomputable def arena : Arena where
   signature := signature
@@ -47,7 +50,7 @@ private noncomputable def arena : Arena where
     ∀ {s : ℝ → ℝ}, Tendsto s F (𝓝 0) → (∀ᶠ t in F, 0 < s t) →
     ∀ {y : ℝ → (ℝ × ℝ) × (ℝ × ℝ)},
     (∀ᶠ t in F, y t ∈ cappedUnitDirections ∧ H t (y t) = Q t) →
-    let V (t : ℝ) := read (rho,k,s t,(y t).2,t)
+    let V (t : ℝ) := (volume (read (rho, k, (s t)^2, (y t).2, t))).toReal/(t*(s t)^3)
     let mass (cut : ℝ) := ∫ w : ℝ × ℝ,
       if w.1-w.2 ≤ cut ∧ 5*A*w.1^2+D*w.2^2<1 then |w.2| else 0
     (∀ L : ℝ, Tendsto (fun t => t/s t) F (𝓝 L) →
@@ -58,7 +61,7 @@ private noncomputable def arena : Arena where
       8*D*k/G*mass cut = 32*k/(3*G*Real.sqrt (5*A)))
 
 private theorem positive_volume_readout :
-    ∃ input : Input, 0 < actual.readout () () input := by
+    ∃ input : Input, 0 < (volume (actual.readout () () input)).toReal := by
   obtain ⟨rho,_,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
   let A := anchorScaleCoefficient rho 1
   let k := (3*leadingGap rho 1/(2*A))^((5:ℝ)⁻¹)
@@ -80,10 +83,16 @@ private theorem positive_volume_readout :
     field_simp [h.ne']
   have hVolume := (nominal_joint_branch_limit hRoot (s := fun t => t^2)
     (by simpa using ht.pow 2) hS (y := y) hX).2.1 hRatio
-  change Tendsto (fun t => actual.readout () () (rho,k,t^2,(y t).2,t)) F
+  change Tendsto (fun t => (volume (actual.readout () ()
+    (rho,k,(t^2)^2,(y t).2,t))).toReal / (t*(t^2)^3)) F
     (𝓝 (32*k/(3*G*Real.sqrt (5*A)))) at hVolume
   obtain ⟨t,ht⟩ := (hVolume.eventually (Ioi_mem_nhds hC)).exists
-  exact ⟨(rho,k,t^2,(y t).2,t),ht⟩
+  refine ⟨(rho,k,(t^2)^2,(y t).2,t), ?_⟩
+  have ht' : 0 < t := by
+    by_contra! h
+    have hDen : t*(t^2)^3 ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h (by positivity)
+    exact (not_lt_of_ge (div_nonpos_of_nonneg_of_nonpos ENNReal.toReal_nonneg hDen)) ht
+  exact (div_pos_iff_of_pos_right (by positivity : 0 < t*(t^2)^3)).mp ht
 
 private theorem constant_rejected : ¬ arena.Law constantReadout := by
   intro law
@@ -109,7 +118,9 @@ private theorem constant_rejected : ¬ arena.Law constantReadout := by
   dsimp only [arena] at law
   have hLimit := (law (rho := rho) hRoot (s := fun t => t^2)
     (by simpa using ht.pow 2) hS (y := y) hX).2.1 hRatio
-  change Tendsto (fun _ : ℝ => (0 : ℝ)) F (𝓝 (32*k/(3*G*Real.sqrt (5*A)))) at hLimit
+  change Tendsto (fun t : ℝ => (volume (∅ : Event)).toReal / (t*(t^2)^3)) F
+    (𝓝 (32*k/(3*G*Real.sqrt (5*A)))) at hLimit
+  simp only [measure_empty, ENNReal.toReal_zero, zero_div] at hLimit
   exact hC.ne' (tendsto_nhds_unique hLimit tendsto_const_nhds)
 
 private theorem dependent : ObservationalDependence signature actual := by
@@ -117,7 +128,12 @@ private theorem dependent : ObservationalDependence signature actual := by
   cases i
   obtain ⟨input,hInput⟩ := positive_volume_readout
   refine ⟨(), input, (0,0,0,(0,0),0), ?_⟩
-  simpa only [actual, realize, zero_mul, div_zero] using hInput.ne'
+  intro h
+  have hEmpty : actual.readout () () (0,0,0,(0,0),0) = ∅ := by
+    ext z
+    simp [actual, realize, branchDisagreementEvent, branchGate, restoredDepth, contactSamples, depthTriangle]
+  rw [h, hEmpty, measure_empty, ENNReal.toReal_zero] at hInput
+  exact (lt_irrefl 0) hInput
 
 noncomputable def family :
     Registration arena (type_of% @nominal_joint_branch_limit) where
