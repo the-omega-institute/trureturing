@@ -13,6 +13,7 @@ import time
 
 GRACE = timedelta(hours=1)
 FINALIZATION_SECONDS = 120
+INVENTORY_ATTEMPTS = 3
 RELEASES = """
 query($owner:String!, $repo:String!, $endCursor:String) {
   repository(owner:$owner, name:$repo) {
@@ -58,11 +59,15 @@ def stale(asset, cutoff):
 
 
 def active_runs(repo):
-    pages = gh(f"repos/{repo}/actions/runs?status=in_progress&per_page=100", "--paginate", "--slurp")
-    runs = {r["id"]: r for page in pages for r in page["workflow_runs"]}
-    if not pages or max(p["total_count"] for p in pages) > len(runs):
-        raise RuntimeError("Incomplete inventory of active Actions runs")
-    return runs.values()
+    path = f"repos/{repo}/actions/runs?status=in_progress&per_page=100"
+    for attempt in range(INVENTORY_ATTEMPTS):
+        pages = gh(path, "--paginate", "--slurp")
+        runs = {run["id"]: run for page in pages for run in page["workflow_runs"]}
+        if pages and max(page["total_count"] for page in pages) <= len(runs):
+            return runs.values()
+        if attempt + 1 < INVENTORY_ATTEMPTS:
+            time.sleep(2 ** attempt)
+    raise RuntimeError("Incomplete inventory of active Actions runs")
 
 
 def possible_uploader(repo):
