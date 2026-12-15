@@ -10,7 +10,7 @@ set_option relaxedAutoImplicit false
 namespace Reg.D5.S3.Combinatorics.Graph.DoubleStars.StarDominantThreeColor
 
 open _root_.D5.S3.Combinatorics.Graph.DoubleStars
-open _root_.D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
+open _root_.D5.S3.Combinatorics.Graph.BalancedDoubleStars
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open LeanInformationAudit SimpleGraph

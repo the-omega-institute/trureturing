@@ -33,7 +33,7 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Graph.DoubleStars
 
 open Finset SimpleGraph
-open D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
+open D5.S3.Combinatorics.Graph.BalancedDoubleStars
 
 /-- For distinct points, the color is the cubic coset of their difference.
 Points use the polynomial basis of GF(16) modulo `X^4+X+1`, so difference

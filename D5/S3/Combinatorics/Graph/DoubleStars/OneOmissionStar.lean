@@ -30,7 +30,7 @@ namespace D5.S3.Combinatorics.Graph.DoubleStars
 
 open Finset SimpleGraph
 
-open D5.S3.Combinatorics.Graph.BalancedDoubleStars (AffinePalette)
+open D5.S3.Combinatorics.Graph.BalancedDoubleStars
 
 private theorem star_map_iff {k : Nat} {V : Type} (G : SimpleGraph V)
     (f : (Unit ⊕ Fin k) ↪ V) :
