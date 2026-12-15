@@ -134,12 +134,9 @@ theorem exists_atom_of_vertexConnectivity_lt_degree {d : ℕ}
   have hdis : ¬ (G.induce {v | v ∉ C}).Preconnected := by
     rcases hsep with hsmall | hdis
     · obtain ⟨v⟩ := hne
-      have hd := card_le_card (show G.neighborFinset v ⊆ univ.erase v by
-        intro x hx
-        exact mem_erase.mpr ⟨G.ne_of_adj ((G.mem_neighborFinset v x).mp hx).symm, mem_univ _⟩)
-      rw [card_erase_of_mem (mem_univ _), card_univ, card_neighborFinset_eq_degree, hreg] at hd
-      have hsize := card_sdiff_add_card_eq_card (subset_univ C)
-      rw [card_univ] at hsize
+      have hd := G.degree_lt_card_verts v
+      rw [hreg v] at hd
+      have hsize : (univ \ C).card + C.card = Fintype.card V := card_compl_add_card C
       omega
     · exact hdis
   have hpair : ∃ a b : {v : V // v ∉ C}, ¬ (G.induce {v | v ∉ C}).Reachable a b := by

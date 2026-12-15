@@ -135,15 +135,14 @@ private theorem emptyGraphConnectivity :
   apply Nat.eq_zero_of_le_zero
   apply connectivity_le_cut (C := ∅)
   right
-  intro h
   let a : {v : WitnessVertex.{u} // v ∉ (∅ : Finset WitnessVertex.{u})} :=
     ⟨.inr 0, by simp⟩
   let b : {v : WitnessVertex.{u} // v ∉ (∅ : Finset WitnessVertex.{u})} :=
     ⟨.inr 1, by simp⟩
-  have hab := h a b
-  rw [SimpleGraph.induce_bot, SimpleGraph.reachable_bot] at hab
-  exact (by decide : (Sum.inr 0 : WitnessVertex.{u}) ≠ Sum.inr 1)
-    (congrArg Subtype.val hab)
+  letI := nontrivial_of_ne a b (fun hab =>
+    (by decide : (Sum.inr 0 : WitnessVertex.{u}) ≠ Sum.inr 1) (congrArg Subtype.val hab))
+  rw [SimpleGraph.induce_bot]
+  exact SimpleGraph.not_preconnected_bot
 
 noncomputable def witnessFamily : Registration witnessArena.{u}
     (type_of% @exists_degree_four_shapeL.{u}) where

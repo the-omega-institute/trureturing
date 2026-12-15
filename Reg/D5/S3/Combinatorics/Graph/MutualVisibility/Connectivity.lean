@@ -51,12 +51,11 @@ private abbrev TwoVertices := ULift.{u} (Fin 2)
 
 private theorem emptyCutSeparates : Separates (⊥ : SimpleGraph TwoVertices.{u}) ∅ := by
   right
-  intro h
   let a : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨0⟩, by simp⟩
   let b : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨1⟩, by simp⟩
-  have hab := h a b
-  rw [induce_bot, reachable_bot] at hab
-  exact (by decide : a ≠ b) hab
+  letI := nontrivial_of_ne a b (by decide)
+  rw [induce_bot]
+  exact not_preconnected_bot
 
 private theorem completeConnectivityNeZero :
     vertexConnectivity (⊤ : SimpleGraph TwoVertices.{u}) ≠ 0 := by
