@@ -402,41 +402,29 @@ private theorem productDensity_nondeficient {n t : ℕ} {G : Fin 3 → CubeFamil
       prod_le_prod₀ (fun j _ => density_nonneg (G j)) (fun j _ => density_le_missingSupport _ (hG j))
     _ = _ := by simp
 
-private theorem walk_density {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamily n}
-    (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit t G) :
-    productDensity G ≤ (5/8)^(3*t) := by
-  classical
-  by_cases hn : t ≤ n
-  · by_cases h : ∀ j, (G j).Nonempty
-    · rw [productDensity_eq, div_le_iff₀ (by positivity), mul_comm]
-      have hp := family_walk_product ht hn hR hG h
-      rw [productCard,Nat.cast_prod] at hp
-      have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
-        (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
-      have hs₁ : Real.sqrt 5 ≤ (9/4 : ℝ) :=
-        Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
-      calc
-        _ ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := hp
-        _ ≤ _ := mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (by linarith) (by linarith) _) (by positivity)
-    · push Not at h
-      obtain ⟨j,hj⟩ := h
-      rw [productDensity_eq_zero hj]
-      positivity
-  · rw [productDensity_of_gt_dimension hG (by omega)]
-    positivity
+private theorem walk_density {n t : ℕ} {G : Fin 3 → CubeFamily n}
+    (hG : CrossOmit t G) : productDensity G ≤ (5/8)^(3*t) := by
+  rw [productDensity_eq, div_le_iff₀ (by positivity), mul_comm]
+  have hp := family_walk_product hG
+  rw [productCard,Nat.cast_prod] at hp
+  have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
+    (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+  have hs₁ : Real.sqrt 5 ≤ (9/4 : ℝ) :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
+  calc
+    _ ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := hp
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (by linarith) (by linarith) _) (by positivity)
 
 private theorem walk_density_four {n t : ℕ} (ht : 4 ≤ t) {G : Fin 3 → CubeFamily n}
-    (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit t G) :
-    productDensity G ≤ 1/256 := by
-  exact (walk_density (by omega) hR hG).trans
+    (hG : CrossOmit t G) : productDensity G ≤ 1/256 := by
+  exact (walk_density hG).trans
     ((pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 12 ≤ 3*t by omega)).trans
       (by norm_num))
 
 private theorem walk_density_five {n t : ℕ} (ht : 5 ≤ t) {G : Fin 3 → CubeFamily n}
-    (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit t G) :
-    productDensity G ≤ 1/1024 := by
-  exact (walk_density (by omega) hR hG).trans
+    (hG : CrossOmit t G) : productDensity G ≤ 1/1024 := by
+  exact (walk_density hG).trans
     ((pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 15 ≤ 3*t by omega)).trans
       (by norm_num))
 
@@ -756,8 +744,8 @@ private theorem shifted_density_limit {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → 
       linarith [hs.trans hw]
     · rcases t with _|_|_|_|_|t
       all_goals try omega
-      · exact walk_density_four (by omega) hR hG
-      · exact walk_density_five (by omega) hR hG
+      · exact walk_density_four (by omega) hG
+      · exact walk_density_five (by omega) hG
 
 private theorem shifted_two_density {n : ℕ} {G : Fin 3 → CubeFamily n}
     (hD : ∀ j, SubsetClosed (G j)) (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit 2 G) :

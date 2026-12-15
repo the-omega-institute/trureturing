@@ -70,16 +70,12 @@ def compressedFamilyRegistration :
 
 def walkArena : Arena where
   signature := signature
-  Law R := ∀ {n t : ℕ}, 1 ≤ t → t ≤ n →
-    ∀ {G : Fin 3 → CubeFamily n}, (∀ j, RightClosed (G j)) → CrossOmit t G →
-    (∀ j, (G j).Nonempty) →
+  Law R := ∀ {n t : ℕ} {G : Fin 3 → CubeFamily n}, CrossOmit t G →
     ((show ℕ from R.readout () n G) : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t)
 
 private theorem walk_rejected : ¬ walkArena.Law rejected := by
   intro h
-  have hbad := h (n := 1) (t := 1) (by decide) (by decide)
-    (G := emptyOnly 1) emptyOnly_rightClosed (emptyOnly_cross (by decide))
-    (fun j => ⟨∅,mem_singleton_self _⟩)
+  have hbad := h (n := 1) (t := 1) (G := emptyOnly 1) (emptyOnly_cross (by decide))
   change (2 : ℝ) ≤ (2:ℝ)^(3*1)*((Real.sqrt 5-1)/2)^(3*1) at hbad
   have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
     (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
@@ -159,8 +155,8 @@ noncomputable def walkRegistration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body","body","body","fn","arg","arg"]
-      stateBinder := 4
+      path := #["body","body","body","body","fn","arg","arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

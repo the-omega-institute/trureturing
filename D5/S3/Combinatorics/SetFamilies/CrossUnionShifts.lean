@@ -764,13 +764,14 @@ private theorem reaches_maxPrefix {n : ℕ} (B : Finset (Fin n)) :
   obtain ⟨k,hk,he⟩ := mem_image.mp hm
   exact ⟨k,Nat.lt_succ_iff.mp (mem_range.mp hk),by omega⟩
 
-theorem family_walk_product {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
+private theorem rightClosed_walk_product {n t : ℕ} (ht : 1 ≤ t)
     {G : Fin 3 → Finset (Finset (Fin n))} (hG : ∀ j, RightClosed (G j))
     (hcross : CrossOmit t G) (hnon : ∀ j, (G j).Nonempty) :
     (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
   classical
   rw [productCard, Nat.cast_prod]
   choose B hB hmin using fun j => (G j).exists_min_image maxPrefix (hnon j)
+  have htn : t ≤ n := by have hb := hcross B hB; omega
   let g (j : Fin 3) := maxPrefix (B j)
   have hc (j : Fin 3) : ((G j).card : ℝ) ≤ (2:ℝ)^n*walkRoot^(g j) := by
     apply le_trans _ (words_reaching_bound ((G j).image complementWord) ?_)
@@ -830,5 +831,32 @@ theorem compress_to_rightClosed {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : C
     obtain ⟨B,hB,hBA⟩ := hpre j A hA
     obtain ⟨T,hT,hTB⟩ := exists_preimage_card_shift hB
     exact ⟨T,hT,hTB.trans hBA⟩
+
+
+/-- The exact random-walk estimate for three cross-union families. -/
+theorem family_walk_product {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
+    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
+  classical
+  by_cases ht : t=0
+  · rw [ht, Nat.mul_zero,pow_zero,mul_one,productCard,Nat.cast_prod]
+    have hc (j : Fin 3) : ((G j).card : ℝ) ≤ (2:ℝ)^n := by
+      have h : (G j).card ≤ 2^n := by simpa [Fintype.card_fin] using card_le_univ (G j)
+      exact_mod_cast h
+    calc
+      _ ≤ ∏ _j : Fin 3, (2:ℝ)^n := by
+        apply prod_le_prod₀
+        · intro j _; positivity
+        · intro j _; exact hc j
+      _ = _ := by simp [pow_mul,Nat.mul_comm]
+  by_cases hzero : productCard G = 0
+  · rw [hzero,Nat.cast_zero]
+    exact mul_nonneg (by positivity) (pow_nonneg walkRoot_bounds.1 _)
+  obtain ⟨C,hC,hR,hcard,_⟩ := compress_to_rightClosed hG
+  have hN (j : Fin 3) : (C j).Nonempty := by
+    by_contra! hj
+    have hZeroC : productCard C = 0 := prod_eq_zero (mem_univ j) (card_eq_zero.mpr hj)
+    exact hzero (hcard.symm.trans hZeroC)
+  rw [← hcard]
+  exact rightClosed_walk_product (by omega) hR hC hN
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct
