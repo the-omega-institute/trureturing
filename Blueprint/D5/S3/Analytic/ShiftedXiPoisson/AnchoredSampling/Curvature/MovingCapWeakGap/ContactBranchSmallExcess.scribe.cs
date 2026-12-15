@@ -26,8 +26,15 @@ internal sealed class ContactBranchSmallExcessDocument : IScribeDocumentDefiniti
                     Paragraph(Text(
                           "Let K(ε) be the depth integral of 4|C(r,q)|/G over 0<r≤q with F(r,q)<ε. "
                         + "As ε tends to zero through positive values, K(ε)/ε^(3/2) tends to "
-                        + "16k/(3G√(5A)). K is the coefficient obtained after taking the volume limit "
-                        + "at fixed excess in the signed chart.")),
+                        + "the positive value 16k/(3G√(5A)).")),
+                    Paragraph(Text(
+                          "For the volume interpretation use the cap ρ/(1−tk), weights (1,0,t⁵), and "
+                        + "the frame of a direction attaining the capped Hessian infimum Q. Let E(t,ε) "
+                        + "be the disagreement set of the two inverse-angle gates at Q+εt² in the signed "
+                        + "(r,q,b) chart. There exists β>0 such that for each fixed 0<ε<β and every "
+                        + "eventually attaining reference family, vol(E(t,ε))/t tends to K(ε) as t tends "
+                        + "to zero through positive values. The small-excess limit evaluates that "
+                        + "coefficient as ε tends to zero.")),
                     Paragraph(Text(
                           "The stationary balance 2Ak⁵=3B factors the radial excess as A(r−k)² times "
                         + "1+(6kr²+4k²r+2k³)/(3r³). This factor is at least one on r>0 and tends to five "
@@ -42,4 +49,3 @@ internal sealed class ContactBranchSmallExcessDocument : IScribeDocumentDefiniti
         [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactBranchDisagreementCoefficient")),
          DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactCurve"))]));
 }
-

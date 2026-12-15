@@ -30,13 +30,6 @@ private theorem radial_excess_factor {A B k r : ℝ} (_hk : k ≠ 0) (hr : r ≠
   field_simp [_hk, hr]
   ring
 
-private theorem radial_excess_ge {A B k r : ℝ}
-    (hA : 0 < A) (hk : 0 < k) (hr : 0 < r) (hBalance : 2*A*k^5 = 3*B) :
-    A*(r-k)^2 ≤ A*(r^2-k^2)+B/r^3-B/k^3 := by
-  rw [radial_excess_factor hk.ne' hr.ne' hBalance]
-  apply le_mul_of_one_le_right (by positivity)
-  exact le_add_of_nonneg_right (by positivity)
-
 private theorem radial_shape_limit {k : ℝ} (hk : 0 < k) :
     Filter.Tendsto (fun r : ℝ => 1+(6*k*r^2+4*k^2*r+2*k^3)/(3*r^3))
       (nhds k) (nhds 5) := by
