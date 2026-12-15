@@ -20,7 +20,7 @@ In the signed chart the common even term is quadratic in b. The odd term carries
 
 A strictly feasible depth patch has its normalized reference excess below ε and its normalized mixed entry bounded away from zero. Each slice of this patch contains an interval with length bounded below by a positive constant times t. Integration in the depth coordinates gives the volume bounds.
 
-The volume is Lebesgue measure in the scaled depth and signed-angle coordinates. The constants and small-scale range may depend on ε. The leading coefficient of the volume as t tends to zero remains open.
+The volume is Lebesgue measure in the scaled depth and signed-angle coordinates. The constants and small-scale range may depend on ε.
 
 ## References
 
