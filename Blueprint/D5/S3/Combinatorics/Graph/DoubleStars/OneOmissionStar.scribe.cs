@@ -39,8 +39,7 @@ internal sealed class OneOmissionStarDocument : IScribeDocumentDefinition
                     + "The sum of the three k−1 terms is 6m, giving x = 3m+1. All three leaf counts are "
                     + "odd, so the theorem gives x+1. For m = 0 a single edge forces the one-leaf star, "
                     + "so the threshold is 2. Khamseh–Omidi cite Chung–Chung–Liu for the earlier case t = 3.")),
-                Paragraph(Text("The Lean proof uses the three-part construction recorded in issue #44384. "
-                    + "At order 3m+2 the three raw color degrees at a vertex sum to 3m+1. Some color "
+                Paragraph(Text("At order 3m+2 the three raw color degrees at a vertex sum to 3m+1. Some color "
                     + "has degree at most m, so its complement supplies at least 2m+1 neighbors. This "
                     + "is the degree argument of Khamseh–Safareh, Lemma 2.1. At order 3m+1, take three parts "
                     + "of size m and one extra vertex. Color edges within a part and from that part to the extra "
