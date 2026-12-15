@@ -26,7 +26,8 @@ namespace D5.S3.Combinatorics.Graph.VertexConnectivity
 
 open Finset SimpleGraph
 open D5.S3.Combinatorics.Graph.MutualVisibility
-  (CutReach Separates connectivity_attained connectivity_le_cut cutReach_step vertexConnectivity)
+  (CutReach Separates connectivity_attained connectivity_le_cut cutReach_refl cutReach_step
+    vertexConnectivity)
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 variable [DecidableRel G.Adj]
@@ -154,7 +155,7 @@ theorem exists_atom_of_vertexConnectivity_lt_degree {d : ℕ}
     obtain ⟨hvA, u, hu, huv⟩ := mem_boundary.mp hv
     by_contra hvC
     exact hvA ((hmem v).mpr (cutReach_step ((hmem u).mp hu) huv hvC))
-  have hA : A.Nonempty := ⟨a.val, (hmem _).mpr ⟨a.property, a.property, Reachable.rfl⟩⟩
+  have hA : A.Nonempty := ⟨a.val, (hmem _).mpr (cutReach_refl G a.property)⟩
   have hB : (opposite G A).Nonempty := by
     refine ⟨b.val, mem_opposite.mpr ?_⟩
     intro hb

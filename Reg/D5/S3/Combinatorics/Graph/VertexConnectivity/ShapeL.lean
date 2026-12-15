@@ -7,7 +7,7 @@ import Reg.Support.DependentFamily
 namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
-open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (Separates vertexConnectivity)
+open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (connectivity_le_cut vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Finset SimpleGraph LeanInformationAudit
 
@@ -133,8 +133,8 @@ private theorem witnessErasedFails : ¬ witnessArena.{u}.Law witnessErased := by
 private theorem emptyGraphConnectivity :
     vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u}) = 0 := by
   apply Nat.eq_zero_of_le_zero
-  apply Nat.sInf_le
-  refine ⟨∅, rfl, Or.inr ?_⟩
+  apply connectivity_le_cut (C := ∅)
+  right
   intro h
   let a : {v : WitnessVertex.{u} // v ∉ (∅ : Finset WitnessVertex.{u})} :=
     ⟨.inr 0, by simp⟩

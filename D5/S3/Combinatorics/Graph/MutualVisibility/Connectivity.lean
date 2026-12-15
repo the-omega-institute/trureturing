@@ -24,7 +24,7 @@ def CutReach (G : SimpleGraph W) (C : Finset W) (s t : W) : Prop :=
     (G.induce {v | v ∉ C}).Reachable ⟨s, hs⟩ ⟨t, ht⟩
 
 omit [DecidableEq W] in
-private theorem cutReach_refl (G : SimpleGraph W) {C : Finset W} {s : W}
+theorem cutReach_refl (G : SimpleGraph W) {C : Finset W} {s : W}
     (hs : s ∉ C) : CutReach G C s s := ⟨hs, hs, Reachable.refl _⟩
 
 omit [DecidableEq W] in
