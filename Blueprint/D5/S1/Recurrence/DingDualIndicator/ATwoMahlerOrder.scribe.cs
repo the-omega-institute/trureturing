@@ -6,7 +6,7 @@ internal sealed class DingATwoMahlerOrderDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/RegularSequences/ding2026metaautomatic");
+        LibraryNoteRef.Create("D5/L/RegularSequences/ding2026reduction");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ding’s original modulus-two indicator series has least homogeneous 2-Mahler order six.",

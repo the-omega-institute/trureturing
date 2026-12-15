@@ -1,6 +1,6 @@
 ---
 slug: ding-2026-original-indicator-mahler-order-modulus-two
-bibkey: ding2026metaautomatic
+bibkey: ding2026reduction
 doi: null
 url: https://arxiv.org/abs/2612.17056v2
 triage: theorem
