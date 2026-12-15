@@ -6,7 +6,7 @@ internal sealed class SubcubicComponentCountsDocument : IScribeDocumentDefinitio
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/kishore2026zeroforcing");
+        LibraryNoteRef.Create("D5/L/SetFamilies/kishore2026zeroforcing");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A complement component contributes its internal successful sets and the outside extensions of its eligible residues.",

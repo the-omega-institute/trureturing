@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicIncidenceBounds
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicIncidenceBounds
-   mirror-E: none
+   mirror-E: none(waiver:finite-counting)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
    utility: none
    digest: Pair overlaps control two lower bounds on the number of successful triples. -/

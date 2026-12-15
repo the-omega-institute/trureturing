@@ -1,12 +1,13 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity
-   mirror-E: none
+   mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
    utility: none
    digest: The ordinary zero-forcing counts can fail log-concavity at order thirty-five. -/
 
 import D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
+import Mathlib.Combinatorics.SimpleGraph.Finite
 
 /-! # White-set enumeration and the first strict witness -/
 

@@ -13,7 +13,7 @@ internal sealed class SubcubicMinimumDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum"),
                 H("The least order is thirty-five"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/GraphInvariants/kishore2026zeroforcing")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/SetFamilies/kishore2026zeroforcing")),
                 Blocks(Paragraph(Text(
                     "Below order 35, any violation occurs at white rank three and requires a complement component of order at most ten. For a representative of order m, the finite check counts the successful internal triples and quadruples and the successful pairs and triples having a common complement neighbor. At ambient order n, each such residue contributes n−m outside extensions. The checker verifies all 65,602 rank-three inequalities, using every ambient order from max(5,m) through 34 for each representative. The transport theorem applies these inequalities to the remaining components, and the explicit order-35 witness attains the minimum."))),
                 DescribeRole.Theorem))));

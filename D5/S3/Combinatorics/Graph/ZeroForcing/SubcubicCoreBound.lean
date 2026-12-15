@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound
-   mirror-E: none
+   mirror-E: none(waiver:kernel-checked-proof)
    anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Basic]
    utility: none
    digest: Numerical incidence and deletion bounds restrict the order of a violating core. -/

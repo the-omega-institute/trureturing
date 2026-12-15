@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum
-   mirror-E: none
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Data.List.Sublists]
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum; instance=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.catalog
    digest: The least order of a zero-forcing log-concavity failure with subcubic complement is 35. -/

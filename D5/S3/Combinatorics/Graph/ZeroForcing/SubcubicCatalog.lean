@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog
-   mirror-E: none
+   mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Acyclic]
    utility: none
    digest: Checked vertex augmentations certify a connected subcubic graph catalog. -/

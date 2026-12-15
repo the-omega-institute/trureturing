@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicEligibleGraph
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicEligibleGraph
-   mirror-E: none
+   mirror-E: none(waiver:structural-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected]
    utility: none
    digest: The eligible pair graph on a complement component has at most two components when it has an edge. -/

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction
-   mirror-E: none
+   mirror-E: none(waiver:structural-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Acyclic]
    utility: none
    digest: A strict component score below order thirty-five requires a core of order at most ten. -/

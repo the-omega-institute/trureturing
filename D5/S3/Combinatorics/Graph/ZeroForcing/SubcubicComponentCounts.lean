@@ -1,12 +1,13 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts
-   mirror-E: none
+   mirror-E: none(waiver:finite-counting)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
    utility: none
    digest: The contributions from complement components are affine in the number of outside vertices. -/
 
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicLogConcavity
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-! # Internal white sets and their extensions outside a complement component -/
 

@@ -3,7 +3,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks;
 internal sealed class SemicompleteHamiltonDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Walks/SemicompleteHamilton.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/DirectedGraphs/bangjensengutin2009digraphs");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/bangjensengutin2009digraphs");
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Spanning cycles in semicomplete directed relations",
         H("Spanning cycles in semicomplete directed relations"), Blocks(

@@ -2,10 +2,10 @@
 slug: kishore-2026-subcubic-zero-forcing-minimum
 bibkey: kishore2026zeroforcing
 doi: 10.48550/arXiv.2612.21558
-url: https://arxiv.org/html/2612.21558v1#S3
+url: https://arxiv.org/html/2612.21558v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.order35_exists
+  - D5/S3/Combinatorics/GeneralizedPetersen/ZeroForcingThree.IsZeroForcing
 ---
 
 # First log-concavity failure for a subcubic complement

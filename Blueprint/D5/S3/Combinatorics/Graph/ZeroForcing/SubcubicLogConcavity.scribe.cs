@@ -6,7 +6,7 @@ internal sealed class SubcubicLogConcavityDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/kishore2026zeroforcing");
+        LibraryNoteRef.Create("D5/L/SetFamilies/kishore2026zeroforcing");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The ordinary white counts fail log-concavity at order 35. A component test gives a sufficient condition at rank three.",

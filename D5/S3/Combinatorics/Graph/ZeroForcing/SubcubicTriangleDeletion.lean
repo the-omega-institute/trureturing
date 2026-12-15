@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicTriangleDeletion
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicTriangleDeletion
-   mirror-E: none
+   mirror-E: none(waiver:structural-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Acyclic]
    utility: none
    digest: Triangle multiplicity bounds the number of deletions preserving connectivity. -/
