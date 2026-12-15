@@ -8,6 +8,7 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.";
     private const string DegreeEightPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.";
+    private const string DegreeTenPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.";
     private static readonly LibraryNoteRef Paper =
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
@@ -59,7 +60,9 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                     ProblemSlugRef.Create("basic-potocnik-2026-shape-l-nonattainment"),
                     ResolutionKind.Proved,
                     [DeclarationHandle.Create(DegreeEightPrefix + "five_le_vertexConnectivity_of_degree_eight"),
-                     DeclarationHandle.Create(DegreeEightPrefix + "exists_degree_eight_shapeL")])),
+                     DeclarationHandle.Create(DegreeEightPrefix + "exists_degree_eight_shapeL"),
+                     DeclarationHandle.Create(DegreeTenPrefix + "six_le_vertexConnectivity_of_degree_ten"),
+                     DeclarationHandle.Create(DegreeTenPrefix + "exists_degree_ten_shapeL")])),
             Describe.Lean(DescribeId.Create("degree-four-sharpness"),
                 DeclarationHandle.Create(Prefix + "exists_degree_four_shapeL"),
                 H("Sharpness at degree four"), StatementSource.WithoutFormula(),

@@ -197,8 +197,8 @@ The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
 module certifies sharpness at degree four. The companion modules give the
 exact minima at degrees six, eight, and ten by universal bounds and connected
-examples. The degree-ten declarations await canonical deposit before inclusion
-as members of the typed Scribe resolution. [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503)
+examples. The typed Scribe resolution includes the frozen lower-bound and
+sharpness theorems for degrees eight and ten. [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503)
 
 ## ASSUMED-UNVERIFIED
 
