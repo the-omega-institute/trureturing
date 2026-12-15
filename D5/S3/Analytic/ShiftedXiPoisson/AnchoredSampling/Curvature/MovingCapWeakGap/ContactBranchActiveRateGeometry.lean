@@ -256,20 +256,8 @@ private theorem alignment_error_bound {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk
     axisGapCoord rho (sample p)*axisScaledMean rho (ref p)
   have hRef : ContDiffAt ℝ 3 ref o := by unfold ref; fun_prop
   have hSample : ContDiffAt ℝ 3 sample o := by unfold sample; fun_prop
-  obtain ⟨_,hS,hSPos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk.ne'
-  have hSep : ContDiffAt ℝ 3 (capSep rho) base := hS
-  have hMix : ContDiffAt ℝ 3 (capMix rho) base := moving_joint_mixed_smooth hRho hk.ne'
-  have hGain : ContDiffAt ℝ 3 (capGain rho) base := hE
+  obtain ⟨hSep,hMix,hU,hV⟩ := axis_coordinates_smooth hRho hk.ne'
   have ht : ContDiffAt ℝ 3 (fun p : Param => p.1) base := by fun_prop
-  have hGap : ContDiffAt ℝ 3 (axisGap rho) base := hSep.add ((ht.pow 4).mul hGain)
-  have hGapPos : 0 < axisGap rho base := by simpa [axisGap,capSep,base] using hSPos
-  have hLenArg : 0 < (base.1^2*capMix rho base)^2+(axisGap rho base)^2 :=
-    add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos)
-  have hLenPos : 0 < axisLength rho base := Real.sqrt_pos.2 hLenArg
-  have hLen : ContDiffAt ℝ 3 (axisLength rho) base :=
-    ((((ht.pow 2).mul hMix).pow 2).add (hGap.pow 2)).sqrt hLenArg.ne'
-  have hU : ContDiffAt ℝ 3 (axisScaledMean rho) base := hMix.neg.div hLen hLenPos.ne'
-  have hV : ContDiffAt ℝ 3 (axisGapCoord rho) base := hGap.div hLen hLenPos.ne'
   have hSmooth : ContDiffAt ℝ 3 contrast o :=
     ((hU.comp o hSample).mul (hV.comp o hRef)).sub ((hV.comp o hSample).mul (hU.comp o hRef))
   obtain ⟨L,U,hUo,hLip⟩ := (hSmooth.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 3)).exists_lipschitzOnWith
@@ -365,43 +353,6 @@ private theorem reference_energy_rate {rho k : ℝ} (hRoot : anchorRadialNumerat
       change _ ≤ (C+B)*(t^2+R')*‖z-x‖^2
       linarith only [show (C+B)*(t^2+R')*‖z-x‖^2 =
         (B*t^2*‖z-x‖^2+C*R'*‖z-x‖^2)+(C*t^2+B*R')*‖z-x‖^2 by ring, hExtra]
-
-private theorem cap_rotation_separation_smooth {rho k : ℝ}
-    (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
-    let o : CapRotation := (0,k,(k,k),(k,k))
-    ContDiffAt ℝ 1 (capRotationSeparation rho) o ∧
-      capRotationSeparation rho o = jointSeparation rho (0,k,k) := by
-  intro o
-  let base : Param := (0,k,k,k)
-  let ref (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.1)
-  let sample (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.2)
-  have hRef : ContDiffAt ℝ 3 ref o := by unfold ref; fun_prop
-  have hSample : ContDiffAt ℝ 3 sample o := by unfold sample; fun_prop
-  obtain ⟨_,hS,hSPos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk.ne'
-  have hSep : ContDiffAt ℝ 3 (capSep rho) base := hS
-  have hMix : ContDiffAt ℝ 3 (capMix rho) base := moving_joint_mixed_smooth hRho hk.ne'
-  have hGain : ContDiffAt ℝ 3 (capGain rho) base := hE
-  have ht : ContDiffAt ℝ 3 (fun p : Param => p.1) base := by fun_prop
-  have hGap : ContDiffAt ℝ 3 (axisGap rho) base := hSep.add ((ht.pow 4).mul hGain)
-  have hGapPos : 0 < axisGap rho base := by simpa [axisGap,capSep,base] using hSPos
-  have hLenPos : 0 < axisLength rho base := Real.sqrt_pos.2
-    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos))
-  have hLen : ContDiffAt ℝ 3 (axisLength rho) base :=
-    ((((ht.pow 2).mul hMix).pow 2).add (hGap.pow 2)).sqrt (ne_of_gt
-      (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos)))
-  have hU : ContDiffAt ℝ 3 (axisScaledMean rho) base := hMix.neg.div hLen hLenPos.ne'
-  have hV : ContDiffAt ℝ 3 (axisGapCoord rho) base :=
-    hGap.div hLen hLenPos.ne'
-  have hT : ContDiffAt ℝ 3 (fun p : CapRotation => p.1^2) o := by fun_prop
-  have hUr := hT.mul (hU.comp o hRef)
-  have hVr := hV.comp o hRef
-  have hSs := hSep.comp o hSample
-  have hMs := hT.mul (hMix.comp o hSample)
-  refine ⟨?_,?_⟩
-  · have h := (hSs.mul ((hVr.pow 2).sub (hUr.pow 2))).sub
-      (((contDiffAt_const (c := (4:ℝ))).mul hMs |>.mul hUr).mul hVr)
-    exact h.of_le (by norm_num)
-  · exact (rotated_separation_extension (q := k) hRho hk.ne' hk.ne').2
 
 private theorem separation_rate {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
     let o : CapRotation := (0,k,(k,k),(k,k))

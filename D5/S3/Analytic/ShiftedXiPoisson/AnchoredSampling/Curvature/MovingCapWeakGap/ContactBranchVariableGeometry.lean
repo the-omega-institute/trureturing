@@ -31,47 +31,8 @@ noncomputable section
 
 abbrev CapRotation := ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)
 
-def capRotationMixed (rho : ℝ) (p : CapRotation) : ℝ :=
-  scaledRotatedMixed rho p.2.1 (p.1,p.2.2)
-
 def capRotationSeparation (rho : ℝ) (p : CapRotation) : ℝ :=
   rotatedSeparation rho p.2.1 (p.1,p.2.2)
-theorem cap_rotation_smooth {rho k : ℝ}
-    (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
-    ContDiffAt ℝ 3 (capRotationMixed rho) (0,k,(k,k),(k,k)) := by
-  let p₀ : Param := (0,k,k,k)
-  let o : CapRotation := (0,k,(k,k),(k,k))
-  obtain ⟨_,hS,hSpos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk
-  have hM : ContDiffAt ℝ 3 (capMix rho) p₀ := moving_joint_mixed_smooth hRho hk
-  have hSep : ContDiffAt ℝ 3 (capSep rho) p₀ := hS
-  have hGain : ContDiffAt ℝ 3 (capGain rho) p₀ := hE
-  have hScale : ContDiffAt ℝ 3 (fun p : Param => p.1) p₀ := by fun_prop
-  have hGap : ContDiffAt ℝ 3 (axisGap rho) p₀ := by
-    unfold axisGap
-    exact hSep.add ((hScale.pow 4).mul hGain)
-  have hGapPos : 0 < axisGap rho p₀ := by simpa [axisGap,capSep,p₀] using hSpos
-  have hLenArg : 0 < (p₀.1^2*capMix rho p₀)^2+(axisGap rho p₀)^2 := by
-    exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos)
-  have hLen : ContDiffAt ℝ 3 (axisLength rho) p₀ := by
-    unfold axisLength
-    exact ((((hScale.pow 2).mul hM).pow 2).add (hGap.pow 2)).sqrt hLenArg.ne'
-  have hLenPos : 0 < axisLength rho p₀ := Real.sqrt_pos.2 hLenArg
-  have hU : ContDiffAt ℝ 3 (axisScaledMean rho) p₀ := by
-    unfold axisScaledMean
-    exact hM.neg.div hLen hLenPos.ne'
-  have hV : ContDiffAt ℝ 3 (axisGapCoord rho) p₀ := hGap.div hLen hLenPos.ne'
-  let ref (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.1)
-  let sample (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.2)
-  have hRef : ContDiffAt ℝ 3 ref o := by unfold ref; fun_prop
-  have hSample : ContDiffAt ℝ 3 sample o := by unfold sample; fun_prop
-  have hRefU := hU.comp o hRef
-  have hRefV := hV.comp o hRef
-  have hSampleSep := hSep.comp o hSample
-  have hSampleM := hM.comp o hSample
-  have ht : ContDiffAt ℝ 3 (fun p : CapRotation => p.1) o := by fun_prop
-  exact ((hSampleSep.neg.mul hRefU).mul hRefV).add
-    (hSampleM.mul ((((ht.pow 2).mul hRefU).pow 2).sub (hRefV.pow 2)))
-
 theorem cap_rotation_derivative_on_sample {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) (u : ℝ × ℝ) :
     let c := -(rho*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
@@ -270,42 +231,36 @@ theorem variable_chosen_contact_reference {rho k : ℝ}
     exact hMin.trans_eq hy.2
   · exact csInf_le (hessian_bddBelow hRoot hCap.1 ht) ⟨_,⟨hFeas,hd⟩,rfl⟩
 
+/-- The rotated separation is differentiable at the contact point and has the limiting separation there. -/
+theorem cap_rotation_separation_smooth {rho k : ℝ}
+    (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
+    let o : CapRotation := (0,k,(k,k),(k,k))
+    ContDiffAt ℝ 1 (capRotationSeparation rho) o ∧
+      capRotationSeparation rho o = jointSeparation rho (0,k,k) := by
+  intro o
+  let ref (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.1)
+  let sample (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.2)
+  have hRef : ContDiffAt ℝ 3 ref o := by unfold ref; fun_prop
+  have hSample : ContDiffAt ℝ 3 sample o := by unfold sample; fun_prop
+  obtain ⟨hSep,hMix,hU,hV⟩ := axis_coordinates_smooth hRho hk.ne'
+  have hT : ContDiffAt ℝ 3 (fun p : CapRotation => p.1^2) o := by fun_prop
+  have hUr := hT.mul (hU.comp o hRef)
+  have hVr := hV.comp o hRef
+  have hSs := hSep.comp o hSample
+  have hMs := hT.mul (hMix.comp o hSample)
+  refine ⟨?_,?_⟩
+  · have h := (hSs.mul ((hVr.pow 2).sub (hUr.pow 2))).sub
+      (((contDiffAt_const (c := (4:ℝ))).mul hMs |>.mul hUr).mul hVr)
+    exact h.of_le (by norm_num)
+  · exact (rotated_separation_extension (q := k) hRho hk.ne' hk.ne').2
+
 theorem cap_rotation_separation_limit {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
     let o : CapRotation := (0,k,(k,k),(k,k))
     ContinuousAt (capRotationSeparation rho) o ∧
       capRotationSeparation rho o = jointSeparation rho (0,k,k) := by
-  intro o
-  let base : Param := (0,k,k,k)
-  let ref (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.1)
-  let sample (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.2)
-  have hRef : Continuous ref := by unfold ref; fun_prop
-  have hSample : Continuous sample := by unfold sample; fun_prop
-  obtain ⟨_,hS,hSPos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk.ne'
-  have hSep : ContDiffAt ℝ 3 (capSep rho) base := hS
-  have hMix : ContDiffAt ℝ 3 (capMix rho) base := moving_joint_mixed_smooth hRho hk.ne'
-  have hGain : ContDiffAt ℝ 3 (capGain rho) base := hE
-  have ht : ContDiffAt ℝ 3 (fun p : Param => p.1) base := by fun_prop
-  have hGap : ContDiffAt ℝ 3 (axisGap rho) base := hSep.add ((ht.pow 4).mul hGain)
-  have hGapPos : 0 < axisGap rho base := by simpa [axisGap,capSep,base] using hSPos
-  have hLenPos : 0 < axisLength rho base := Real.sqrt_pos.2
-    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos))
-  have hLen : ContDiffAt ℝ 3 (axisLength rho) base :=
-    ((((ht.pow 2).mul hMix).pow 2).add (hGap.pow 2)).sqrt (ne_of_gt
-      (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos)))
-  have hU : ContinuousAt (axisScaledMean rho) base :=
-    (hMix.neg.div hLen hLenPos.ne').continuousAt
-  have hV : ContinuousAt (axisGapCoord rho) base :=
-    (hGap.div hLen hLenPos.ne').continuousAt
-  have hT : ContinuousAt (fun p : CapRotation => p.1^2) o := continuous_fst.continuousAt.pow 2
-  have hUr := hT.mul (hU.comp_of_eq hRef.continuousAt (show ref o = base from rfl))
-  have hVr := hV.comp_of_eq hRef.continuousAt (show ref o = base from rfl)
-  have hSs := hSep.continuousAt.comp_of_eq hSample.continuousAt (show sample o = base from rfl)
-  have hMs := hT.mul (hMix.continuousAt.comp_of_eq hSample.continuousAt (show sample o = base from rfl))
-  refine ⟨?_,?_⟩
-  · exact (hSs.mul ((hVr.pow 2).sub (hUr.pow 2))).sub
-      (((continuousAt_const (y := (4:ℝ))).mul hMs |>.mul hUr).mul hVr)
-  · exact (rotated_separation_extension (q := k) hRho hk.ne' hk.ne').2
+  obtain ⟨hSmooth,hValue⟩ := cap_rotation_separation_smooth hRho hk
+  exact ⟨hSmooth.continuousAt,hValue⟩
 
 
 theorem variable_centered_mix_error {rho k R : ℝ}
