@@ -8,7 +8,7 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/Fragments.";
     private static readonly LibraryNoteRef Paper =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/basicpotocnik2026twoedgeorbits");
+        LibraryNoteRef.Create("D5/L/VertexConnectivity/basicpotocnik2026twoedgeorbits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Minimum vertex separators give fragments whose smallest members are permuted by graph automorphisms.",

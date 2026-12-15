@@ -8,7 +8,7 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.";
     private static readonly LibraryNoteRef Paper =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/basicpotocnik2026twoedgeorbits");
+        LibraryNoteRef.Create("D5/L/VertexConnectivity/basicpotocnik2026twoedgeorbits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "At composite degree a finite connected regular graph of shape (L) exceeds the least-prime-divisor bound.",
