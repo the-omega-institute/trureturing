@@ -147,11 +147,11 @@ private theorem atom_single_label_obstruction (hL : ShapeL G U) (hA : IsAtom G A
   generalize L.card = m at hLpos hLle hsum
   interval_cases m <;> change 11 = _ * n at hsum <;> omega
 
-private abbrev crossingLabel (G : SimpleGraph V) [DecidableRel G.Adj]
+abbrev crossingLabel (G : SimpleGraph V) [DecidableRel G.Adj]
     (U : Finset V) (v : V) : Finset V :=
   (univ \ U).bipartiteAbove G.Adj v
 
-private theorem crossingLabel_subset_boundary (hsub : A ⊆ U) {v : V} (hv : v ∈ A) :
+theorem crossingLabel_subset_boundary (hsub : A ⊆ U) {v : V} (hv : v ∈ A) :
     crossingLabel G U v ⊆ boundary G A := by
   intro z hz
   simp only [crossingLabel, mem_bipartiteAbove, mem_sdiff, mem_univ, true_and] at hz
@@ -159,7 +159,7 @@ private theorem crossingLabel_subset_boundary (hsub : A ⊆ U) {v : V} (hv : v �
 
 /-- The sum of intersections with a fixed label splits into a constant contribution
 from each internal edge and a residual sum over the other atom vertices. -/
-private theorem atom_label_intersection_split {r t n : ℕ} (hL : ShapeL G U)
+theorem atom_label_intersection_split {r t n : ℕ} (hL : ShapeL G U)
     (hsub : A ⊆ U) (hA : A.Nonempty) (hn : 0 < n)
     (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t)
     (hr : ∀ v ∈ A, (crossingLabel G U v).card = r)
