@@ -39,7 +39,7 @@ open D5.S3.Combinatorics.Graph.MutualVisibility (vertexConnectivity)
 variable {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 variable {U A : Finset V} [DecidableRel G.Adj]
 
-private theorem card_eq_card_image_mul_of_trans {V : Type*} [DecidableEq V]
+theorem card_eq_card_image_mul_of_trans {V : Type*} [DecidableEq V]
     (S : Finset V) (label : V → V) {x : V} (hx : x ∈ S)
     (htrans : ∀ y ∈ S, ∃ f : Equiv.Perm V, f x = y ∧
       (∀ v, f v ∈ S ↔ v ∈ S) ∧ ∀ v ∈ S, label (f v) = f (label v)) :
@@ -55,12 +55,12 @@ private theorem card_eq_card_image_mul_of_trans {V : Type*} [DecidableEq V]
   simp only [mem_filter, hS]
   exact and_congr_right fun hv => by rw [← hfx, hlabel v hv, hlabel x hx, f.injective.eq_iff]
 
-private noncomputable def atomSingleLabel
+noncomputable def atomSingleLabel
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1) (v : V) : V := by
   classical
   exact if hv : v ∈ A then (card_eq_one.mp (hr v hv)).choose else v
 
-private theorem atomSingleLabel_spec
+theorem atomSingleLabel_spec
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
     {v : V} (hv : v ∈ A) (z : V) :
     z = atomSingleLabel hr v ↔ z ∉ U ∧ G.Adj v z := by
@@ -70,13 +70,13 @@ private theorem atomSingleLabel_spec
   simpa only [he, mem_singleton, mem_sdiff, mem_univ, true_and] using
     (mem_bipartiteAbove G.Adj (b := z) (t := univ \ U) (a := v))
 
-private theorem atomSingleLabel_mem_boundary
+theorem atomSingleLabel_mem_boundary
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
     (hsub : A ⊆ U) {v : V} (hv : v ∈ A) : atomSingleLabel hr v ∈ boundary G A := by
   obtain ⟨hU, hadj⟩ := (atomSingleLabel_spec hr hv _).mp rfl
   exact mem_boundary.mpr ⟨fun h => hU (hsub h), v, hv, hadj⟩
 
-private theorem atomSingleLabel_map (hL : ShapeL G U)
+theorem atomSingleLabel_map (hL : ShapeL G U)
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
     (f : G ≃g G) {v : V} (hv : v ∈ A) (hfv : f v ∈ A) :
     atomSingleLabel hr (f v) = f (atomSingleLabel hr v) := by
@@ -84,7 +84,7 @@ private theorem atomSingleLabel_map (hL : ShapeL G U)
   exact ((atomSingleLabel_spec hr hfv _).mpr
     ⟨fun h => hU ((hL.preserves f _).mp h), f.map_adj_iff.mpr hadj⟩).symm
 
-private theorem atom_internal_arc_trans_preserving_atom {n : ℕ} (hn : Odd n)
+theorem atom_internal_arc_trans_preserving_atom {n : ℕ} (hn : Odd n)
     (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
     (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = n)
     {x y x' y' : V} (hx : x ∈ A) (hy : y ∈ A) (hx' : x' ∈ A) (hy' : y' ∈ A)
@@ -96,7 +96,7 @@ private theorem atom_internal_arc_trans_preserving_atom {n : ℕ} (hn : Odd n)
 
 /-- Internal neighbors have other boundary labels, with equal positive fiber sizes bounded by
 the number of atom neighbors of each boundary vertex. -/
-private theorem atom_single_label_neighbor_fibers {n t : ℕ} (hn : Odd n) (htn : t < n)
+theorem atom_single_label_neighbor_fibers {n t : ℕ} (hn : Odd n) (htn : t < n)
     (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
     (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t)
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1)
@@ -870,17 +870,22 @@ private theorem prime_atom_small_boundary_obstruction (hL : ShapeL G U) (hA : Is
     exact ⟨f, hfv, hfw, fun z => by simpa only [← hfb] using hFmap f hf b z,
       fun z => by simpa only [← hfc] using hFmap f hf c z⟩
 
-/-- A cut of size at most five at degree `3 * p + 1` forces an atom with two
-crossing neighbors per vertex and `(3 * p + 1) / 2` neighbors at each boundary vertex. -/
-private theorem prime_small_cut_has_pair_labeled_atom {p : ℕ} (hp : Nat.Prime p) (hp5 : 5 ≤ p)
-    (hL : ShapeL G U) (hconn : G.Connected) (hreg : ∀ v, G.degree v = 3 * p + 1)
+/-- A cut of size at most five at degree `3 * q + 1` forces an atom with two
+crossing neighbors per vertex and `(3 * q + 1) / 2` neighbors at each boundary vertex. -/
+private theorem small_cut_has_pair_labeled_atom {q : ℕ} (hq : 5 ≤ q)
+    (hL : ShapeL G U) (hconn : G.Connected) (hreg : ∀ v, G.degree v = 3 * q + 1)
+    (hsingle : ∀ (A : Finset V), IsAtom G A → A ⊆ U → (∀ z ∈ boundary G A, z ∉ U) →
+      ∀ {t k : ℕ}, 2 ≤ k → 3 * q + 1 = k * t → (boundary G A).card ≤ 5 →
+        (∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t) →
+        (∀ x ∈ A, ((univ \ U).bipartiteAbove G.Adj x).card = 1) →
+        (∀ x ∈ A, (A.bipartiteAbove G.Adj x).card = 3 * q) → False)
     (hκ : vertexConnectivity G ≤ 5) :
     ∃ A : Finset V, IsAtom G A ∧ A ⊆ U ∧ (∀ z ∈ boundary G A, z ∉ U) ∧
       (∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 2) ∧
-      (∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 3 * p - 1) ∧
-      ∃ t : ℕ, 2 * t = 3 * p + 1 ∧ A.card * 2 = (boundary G A).card * t ∧
+      (∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 3 * q - 1) ∧
+      ∃ t : ℕ, 2 * t = 3 * q + 1 ∧ A.card * 2 = (boundary G A).card * t ∧
         ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t := by
-  have hlt : vertexConnectivity G < 3 * p + 1 := by omega
+  have hlt : vertexConnectivity G < 3 * q + 1 := by omega
   obtain ⟨A, hA⟩ := exists_atom_of_vertexConnectivity_lt_degree hreg hconn.nonempty hlt
   obtain ⟨x, hx⟩ := hA.1.1
   have hsize := degree_le_card_erase_add_boundary (G := G) hx
@@ -888,10 +893,10 @@ private theorem prime_small_cut_has_pair_labeled_atom {p : ℕ} (hp : Nat.Prime 
   obtain ⟨r, t, k, hr, hk, hkt, hcount, hsub, hb, ht, hcross⟩ :=
     atom_crossing_counts hL hconn hreg (by omega) hlt hA (by omega)
   have hsmall : (boundary G A).card ≤ 5 := hA.1.2.2.trans_le hκ
-  have htLe : 2 * t ≤ 3 * p + 1 := hkt ▸ Nat.mul_le_mul_right t hk
+  have htLe : 2 * t ≤ 3 * q + 1 := hkt ▸ Nat.mul_le_mul_right t hk
   have htotal : A.card * r ≤ 5 * t :=
     hcount ▸ Nat.mul_le_mul_right t hκ
-  have hsize' : 3 * p + 1 ≤ A.card - 1 + r := by
+  have hsize' : 3 * q + 1 ≤ A.card - 1 + r := by
     have h := (card_le_card (neighborFinset_subset_erase_union_crossing hb hx)).trans
       (card_union_le _ _)
     rwa [card_neighborFinset_eq_degree, hreg, card_erase_of_mem hx, hcross x hx] at h
@@ -910,7 +915,7 @@ private theorem prime_small_cut_has_pair_labeled_atom {p : ℕ} (hp : Nat.Prime 
     have hs : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1 :=
       fun v hv => (hcross v hv).trans hrOne
     have hint := atom_internal_degree_of_crossing hreg hsub hb hs
-    exact prime_atom_small_boundary_obstruction hL hA hsub hb hp hp5 hk hkt hsmall ht hs (by
+    exact hsingle A hA hsub hb hk hkt hsmall ht hs (by
       intro v hv
       rw [hint v hv]
       omega)
@@ -921,12 +926,36 @@ private theorem prime_small_cut_has_pair_labeled_atom {p : ℕ} (hp : Nat.Prime 
     omega
   have hcrossTwo (v : V) (hv : v ∈ A) :
       ((univ \ U).bipartiteAbove G.Adj v).card = 2 := (hcross v hv).trans hrEq
-  have hinner (v : V) (hv : v ∈ A) : (A.bipartiteAbove G.Adj v).card = 3 * p - 1 := by
+  have hinner (v : V) (hv : v ∈ A) : (A.bipartiteAbove G.Adj v).card = 3 * q - 1 := by
     rw [atom_internal_degree_of_crossing hreg hsub hb hcrossTwo v hv]
     omega
   refine ⟨A, hA, hsub, hb, hcrossTwo, hinner, t, ?_, ?_, ht⟩
   · rwa [hkTwo, eq_comm] at hkt
   · rwa [← hrEq, hA.1.2.2]
+
+/-- At degree `3 * q + 1`, ruling out singly labeled atoms suffices for the bound of six. -/
+theorem six_le_vertexConnectivity_of_single_label_obstruction {q : ℕ}
+    (hq : 5 ≤ q) (hconn : G.Connected) (hreg : ∀ v, G.degree v = 3 * q + 1) (hL : ShapeL G U)
+    (hsingle : ∀ (A : Finset V), IsAtom G A → A ⊆ U → (∀ z ∈ boundary G A, z ∉ U) →
+      ∀ {t k : ℕ}, 2 ≤ k → 3 * q + 1 = k * t → (boundary G A).card ≤ 5 →
+        (∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t) →
+        (∀ x ∈ A, ((univ \ U).bipartiteAbove G.Adj x).card = 1) →
+        (∀ x ∈ A, (A.bipartiteAbove G.Adj x).card = 3 * q) → False) : 6 ≤ vertexConnectivity G := by
+  by_contra! hfail
+  obtain ⟨A, hA, hsub, _, hr, hint, t, ht, hcount, hboundary⟩ :=
+    small_cut_has_pair_labeled_atom hq hL hconn hreg hsingle (by omega)
+  have hκ : (boundary G A).card ≤ 5 := hA.1.2.2.trans_le (by omega)
+  obtain ⟨v, hv⟩ := hA.1.1
+  have hsizeLower := degree_le_card_erase_add_boundary (G := G) hv
+  rw [hreg] at hsizeLower
+  have hsizeUpper : A.card * 2 ≤ 5 * t :=
+    hcount.trans_le (Nat.mul_le_mul_right t hκ)
+  have hlabels : Nat.choose (boundary G A).card 2 < A.card := by
+    have hchoose := Nat.choose_le_choose 2 hκ
+    have : Nat.choose 5 2 = 10 := by decide
+    omega
+  exact atom_pair_label_obstruction (n := 3 * q - 1) (t := t) hL hsub hA.1.1
+    (by omega) (by omega) hlabels (by omega) hboundary hr hint
 
 /-- At degree `3 * p + 1` for a prime `p` at least three, every finite
 connected graph of shape (L) has vertex connectivity at least six. -/
@@ -941,21 +970,8 @@ theorem six_le_vertexConnectivity_of_three_mul_prime_add_one {p : ℕ}
   have hp5 : 5 ≤ p := by
     obtain ⟨k, hk⟩ := hodd
     omega
-  by_contra! hfail
-  obtain ⟨A, hA, hsub, _, hr, hint, t, ht, hcount, hboundary⟩ :=
-    prime_small_cut_has_pair_labeled_atom hp hp5 hL hconn hreg (by omega)
-  have hκ : (boundary G A).card ≤ 5 := hA.1.2.2.trans_le (by omega)
-  obtain ⟨v, hv⟩ := hA.1.1
-  have hsizeLower := degree_le_card_erase_add_boundary (G := G) hv
-  rw [hreg] at hsizeLower
-  have hsizeUpper : A.card * 2 ≤ 5 * t :=
-    hcount.trans_le (Nat.mul_le_mul_right t hκ)
-  have hlabels : Nat.choose (boundary G A).card 2 < A.card := by
-    have hchoose := Nat.choose_le_choose 2 hκ
-    have : Nat.choose 5 2 = 10 := by decide
-    omega
-  exact atom_pair_label_obstruction (n := 3 * p - 1) (t := t) hL hsub hA.1.1
-    (by omega) (by omega) hlabels (by omega) hboundary hr hint
+  exact six_le_vertexConnectivity_of_single_label_obstruction hp5 hconn hreg hL
+    (fun _ hA hsub hb => prime_atom_small_boundary_obstruction hL hA hsub hb hp hp5)
 
 /-- For each prime `p` at least three, a finite connected graph of shape (L)
 of degree `3 * p + 1` attains vertex connectivity six. -/
