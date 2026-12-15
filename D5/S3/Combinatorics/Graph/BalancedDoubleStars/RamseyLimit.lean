@@ -40,7 +40,7 @@ private theorem mem_availableLeaves {V : Type} [Fintype V] [DecidableEq V]
     z ∈ availableLeaves G x y ↔ z ≠ y ∧ G.Adj x z := by
   simp [availableLeaves]
 
-private theorem availableLeaves_card {V : Type} [Fintype V] [DecidableEq V]
+theorem availableLeaves_card {V : Type} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {x y : V} (h : G.Adj x y) :
     #(availableLeaves G x y) = G.degree x - 1 :=
   card_erase_of_mem ((G.mem_neighborFinset x y).mpr h)
@@ -234,7 +234,7 @@ private theorem omit_adj {V : Type} (χ : TopEdgeLabeling V (Fin 3))
   rw [SimpleGraph.compl_adj, TopEdgeLabeling.labelGraph_adj]
   exact ⟨fun hh hc => hh.2 ⟨h, hc⟩, fun hc => ⟨h, fun ⟨_, he⟩ => hc he⟩⟩
 
-private theorem sum_omitted_degrees {n : Nat} (χ : TopEdgeLabeling (Fin n) (Fin 3))
+theorem sum_omitted_degrees {n : Nat} (χ : TopEdgeLabeling (Fin n) (Fin 3))
     (x : Fin n) : (∑ c : Fin 3, ((χ.labelGraph c)ᶜ).degree x) = 2 * (n - 1) := by
   let U := univ.erase x
   have hdegree (c : Fin 3) :
@@ -356,11 +356,11 @@ theorem ramsey_mono : Monotone ramsey := by
   intro a b hab
   exact ramsey_le_of_forces (fun χ => hasCopy_trim hab (ramsey_forces b χ))
 
-private noncomputable def lowSet {n : Nat} (a : Nat)
+@[expose] noncomputable def lowSet {n : Nat} (a : Nat)
     (χ : TopEdgeLabeling (Fin n) (Fin 3)) (c : Fin 3) : Finset (Fin n) :=
   univ.filter (fun x => ((χ.labelGraph c)ᶜ).degree x ≤ a)
 
-private theorem high_neighbors_low {a n : Nat} {χ : TopEdgeLabeling (Fin n) (Fin 3)}
+theorem high_neighbors_low {a n : Nat} {χ : TopEdgeLabeling (Fin n) (Fin 3)}
     (havoid : ¬ HasCopy a χ) {c : Fin 3} {x : Fin n}
     (hx : 2 * a < ((χ.labelGraph c)ᶜ).degree x) :
     ((χ.labelGraph c)ᶜ).neighborFinset x ⊆ lowSet a χ c := by
@@ -405,7 +405,7 @@ private theorem low_sets_disjoint {a n : Nat} {χ : TopEdgeLabeling (Fin n) (Fin
   simp only [Fintype.card_fin] at hc hd
   omega
 
-private theorem high_color_unique {a n : Nat} {χ : TopEdgeLabeling (Fin n) (Fin 3)}
+theorem high_color_unique {a n : Nat} {χ : TopEdgeLabeling (Fin n) (Fin 3)}
     (havoid : ¬ HasCopy a χ) (hn : n < 4 * a + 2) {c d : Fin 3} {x y : Fin n}
     (hx : 2 * a < ((χ.labelGraph c)ᶜ).degree x)
     (hy : 2 * a < ((χ.labelGraph d)ᶜ).degree y) : c = d := by

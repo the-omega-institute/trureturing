@@ -30,7 +30,7 @@ $$\operatorname{sup}\left(\{\frac{((R\left((m - 1 : \mathbb{N})\right) - 1 : \ma
 
 *Commentary.*
 
-For every natural m at least two, set a = m−1 in the finite bound. Subtract one in the naturals, then coerce to the reals and divide by m. Each resulting ratio is at most 5/2, so their real supremum is at most 5/2. The convergence theorem identifies this supremum with the limit in Problem 9.2.
+For every natural m at least two, set a = m−1 in the finite bound. Subtract one in the naturals, then coerce to the reals and divide by m. Each resulting ratio is at most 5/2, so their real supremum is at most 5/2. The convergence theorem identifies this supremum with the limit in Problem 9.2, whose exact value remains open. The Reg readout for this theorem still lacks a source binding certificate for the shifted ratio. [Reg source binding gap](https://github.com/the-omega-institute/trureturing/issues/44353#issuecomment-7718447128).
 
 ## References
 

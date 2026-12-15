@@ -27,105 +27,15 @@ namespace D5.S3.Combinatorics.Graph.BalancedDoubleStars
 
 open Finset SimpleGraph
 
-private theorem sum_color_degrees {n : Nat} (χ : TopEdgeLabeling (Fin n) (Fin 3))
-    (x : Fin n) : (∑ c : Fin 3, (χ.labelGraph c).degree x) = n - 1 := by
-  let U := univ.erase x
-  have hdegree (c : Fin 3) :
-      (χ.labelGraph c).degree x = ∑ y ∈ U, if (χ.labelGraph c).Adj x y then 1 else 0 := by
-    rw [sum_boole, ← card_neighborFinset_eq_degree]
-    apply congrArg Finset.card
-    ext y
-    simp only [mem_neighborFinset, mem_filter, U, mem_erase, mem_univ, and_true]
-    exact ⟨fun h => ⟨h.ne.symm, h⟩, And.right⟩
-  simp_rw [hdegree]
-  rw [sum_comm]
-  calc
-    _ = ∑ _ ∈ U, 1 := by
-      apply sum_congr rfl
-      intro y hy
-      have hne := (mem_erase.mp hy).1.symm
-      have hlabel (c : Fin 3) : (χ.labelGraph c).Adj x y ↔ χ.get x y hne = c := by
-        rw [TopEdgeLabeling.labelGraph_adj]
-        exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨hne, h⟩⟩
-      simp_rw [hlabel]
-      rw [sum_boole, show (univ.filter fun c => χ.get x y hne = c) =
-        {χ.get x y hne} by ext c; simp [eq_comm]]
-      simp
-    _ = n - 1 := by simp [U]
-
-private theorem high_omitted_neighbors_low {a n : Nat}
-    {χ : TopEdgeLabeling (Fin n) (Fin 3)} (havoid : ¬ HasCopy a χ)
-    {c : Fin 3} {x y : Fin n} (hxy : (χ.labelGraph c)ᶜ.Adj x y)
-    (hx : 2 * a < (χ.labelGraph c)ᶜ.degree x) :
-    (χ.labelGraph c)ᶜ.degree y ≤ a := by
-  by_contra! hy
-  let G := (χ.labelGraph c)ᶜ
-  have hX : #(availableLeaves G x y) = G.degree x - 1 :=
-    card_erase_of_mem ((G.mem_neighborFinset x y).mpr hxy)
-  have hY : #(availableLeaves G y x) = G.degree y - 1 :=
-    card_erase_of_mem ((G.mem_neighborFinset y x).mpr hxy.symm)
-  have hU := card_le_card (subset_union_left
-    (s₁ := availableLeaves G x y) (s₂ := availableLeaves G y x))
-  change 2 * a < G.degree x at hx
-  change a < G.degree y at hy
-  exact havoid ((hasCopy_iff_leaf_counts χ).mpr
-    ⟨c, x, y, hxy, by change a ≤ #(availableLeaves G x y); omega,
-      by change a ≤ #(availableLeaves G y x); omega,
-      by change 2 * a ≤ #(availableLeaves G x y ∪ availableLeaves G y x); omega⟩)
-
 private theorem omitted_degree_bounds {a n : Nat} (horder : 5 * a < 2 * (n - 1))
     (hn : n < 4 * a + 2) {χ : TopEdgeLabeling (Fin n) (Fin 3)}
     (havoid : ¬ HasCopy a χ) (c : Fin 3) (x : Fin n) :
     a < (χ.labelGraph c)ᶜ.degree x ∧ (χ.labelGraph c)ᶜ.degree x ≤ 2 * a := by
   let G (c : Fin 3) := (χ.labelGraph c)ᶜ
-  let low (c : Fin 3) := univ.filter (fun y : Fin n => (G c).degree y ≤ a)
-  have hsum (y : Fin n) : (∑ d : Fin 3, (G d).degree y) = 2 * (n - 1) := by
-    have hraw := sum_color_degrees χ y
-    have hsplit (d : Fin 3) : (G d).degree y + (χ.labelGraph d).degree y = n - 1 := by
-      have hdeg := (χ.labelGraph d).degree_lt_card_verts y
-      simp only [Fintype.card_fin] at hdeg
-      simp only [G, degree_compl, Fintype.card_fin]
-      omega
-    have h := sum_congr (s₁ := univ) rfl (fun d _ => hsplit d)
-    rw [sum_add_distrib, hraw] at h
-    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h
-    omega
-  have hdisjoint {d e : Fin 3} (hde : d ≠ e) : Disjoint (low d) (low e) := by
-    apply Finset.disjoint_left.mpr
-    intro y hyd hye
-    let D (f : Fin 3) := (G f).degree y
-    have he : e ∈ univ.erase d := mem_erase.mpr ⟨hde.symm, mem_univ _⟩
-    have hb (f : Fin 3) : D f ≤ n - 1 := by
-      have h := (G f).degree_lt_card_verts y
-      simp only [Fintype.card_fin] at h
-      change (G f).degree y ≤ _
-      omega
-    have hrest := sum_le_sum (s := (univ.erase d).erase e) (fun f _ => hb f)
-    simp only [sum_const, card_erase_of_mem he, card_erase_of_mem (mem_univ d),
-      card_univ, Fintype.card_fin, smul_eq_mul] at hrest
-    have h₁ := sum_erase_add univ D (mem_univ d)
-    have h₂ := sum_erase_add (univ.erase d) D he
-    simp only [low, mem_filter, mem_univ, true_and] at hyd hye
-    change D d ≤ a at hyd
-    change D e ≤ a at hye
-    have ht : ∑ f, D f = 2 * (n - 1) := hsum y
-    omega
-  have hhigh {d e : Fin 3} {y z : Fin n} (hy : 2 * a < (G d).degree y)
-      (hz : 2 * a < (G e).degree z) : d = e := by
-    by_contra hde
-    have hcard {f : Fin 3} {v : Fin n} (hv : 2 * a < (G f).degree v) :
-        2 * a < #(low f) := by
-      refine hv.trans_le ?_
-      rw [← card_neighborFinset_eq_degree]
-      apply card_le_card
-      intro w hw
-      exact mem_filter.mpr ⟨mem_univ _, high_omitted_neighbors_low havoid
-        ((mem_neighborFinset _ _ _).mp hw) hv⟩
-    have h := card_le_univ (s := low d ∪ low e)
-    rw [card_union_of_disjoint (hdisjoint hde), Fintype.card_fin] at h
-    have := hcard hy
-    have := hcard hz
-    omega
+  have neighbors_low {d : Fin 3} {y z : Fin n} (hyz : (G d).Adj y z)
+      (hy : 2 * a < (G d).degree y) : (G d).degree z ≤ a := by
+    have hz := high_neighbors_low havoid hy ((mem_neighborFinset _ _ _).mpr hyz)
+    simpa only [lowSet, mem_filter, mem_univ, true_and] using hz
   have hex {d : Fin 3} {y : Fin n} (hy : (G d).degree y ≤ a) :
       ∃ e : Fin 3, e ≠ d ∧ 2 * a < (G e).degree y := by
     by_contra! h
@@ -133,19 +43,19 @@ private theorem omitted_degree_bounds {a n : Nat} (horder : 5 * a < 2 * (n - 1))
     simp only [sum_const, card_erase_of_mem (mem_univ d), card_univ,
       Fintype.card_fin, smul_eq_mul] at he
     have hsplit := sum_erase_add univ (fun e => (G e).degree y) (mem_univ d)
-    have ht := hsum y
+    have ht : (∑ e, (G e).degree y) = 2 * (n - 1) := sum_omitted_degrees χ y
     omega
   have hlow (d : Fin 3) (y : Fin n) : a < (G d).degree y := by
     by_contra! hy
     obtain ⟨e, _, he⟩ := hex hy
     obtain ⟨z, hz⟩ := ((G e).degree_pos_iff_exists_adj y).mp (by omega : 0 < (G e).degree y)
-    obtain ⟨f, hfe, hf⟩ := hex (high_omitted_neighbors_low havoid hz he)
-    exact hfe (hhigh hf he)
+    obtain ⟨f, hfe, hf⟩ := hex (neighbors_low hz he)
+    exact hfe (high_color_unique havoid hn hf he)
   refine ⟨hlow c x, ?_⟩
   by_contra! hx
   change 2 * a < (G c).degree x at hx
   obtain ⟨y, hy⟩ := ((G c).degree_pos_iff_exists_adj x).mp (by omega : 0 < (G c).degree x)
-  exact (not_lt_of_ge (high_omitted_neighbors_low havoid hy hx)) (hlow c y)
+  exact (not_lt_of_ge (neighbors_low hy hx)) (hlow c y)
 
 private theorem common_raw_neighbors_lower {a n : Nat}
     {χ : TopEdgeLabeling (Fin n) (Fin 3)} (havoid : ¬ HasCopy a χ)
@@ -155,10 +65,8 @@ private theorem common_raw_neighbors_lower {a n : Nat}
   let G := χ.labelGraph c
   let U := availableLeaves Gᶜ x y ∪ availableLeaves Gᶜ y x
   let T := (univ.erase x).erase y
-  have hX : #(availableLeaves Gᶜ x y) = Gᶜ.degree x - 1 :=
-    card_erase_of_mem ((Gᶜ.mem_neighborFinset x y).mpr hxy)
-  have hY : #(availableLeaves Gᶜ y x) = Gᶜ.degree y - 1 :=
-    card_erase_of_mem ((Gᶜ.mem_neighborFinset y x).mpr hxy.symm)
+  have hX : #(availableLeaves Gᶜ x y) = Gᶜ.degree x - 1 := availableLeaves_card hxy
+  have hY : #(availableLeaves Gᶜ y x) = Gᶜ.degree y - 1 := availableLeaves_card hxy.symm
   change a < Gᶜ.degree x at hx
   change a < Gᶜ.degree y at hy
   have hU : #U < 2 * a := by
@@ -278,7 +186,6 @@ theorem ramsey_le_five_halves (a : Nat) (ha : 1 ≤ a) : ramsey a ≤ 5 * a / 2 
   have hk : s ≤ 5 * k := by dsimp [k]; omega
   have hspos : 0 < s := by omega
   have hnpos : 0 < n := by dsimp [n]; omega
-  have hsum (x : Fin n) : (∑ c, d x c) = s := sum_color_degrees χ x
   have hlow (c : Fin 3) (x : Fin n) : a < (G c)ᶜ.degree x :=
     (omitted_degree_bounds hs hn havoid c x).1
   have hsplit (c : Fin 3) (x : Fin n) : (G c)ᶜ.degree x + d x c = s := by
@@ -287,6 +194,12 @@ theorem ramsey_le_five_halves (a : Nat) (ha : 1 ≤ a) : ramsey a ≤ 5 * a / 2 
     change _ + (G c).degree x = _
     rw [degree_compl, Fintype.card_fin]
     dsimp [s]
+    omega
+  have hsum (x : Fin n) : (∑ c, d x c) = s := by
+    have htotal := sum_congr (s₁ := univ) rfl (fun c _ => hsplit c x)
+    rw [sum_add_distrib, sum_omitted_degrees χ x] at htotal
+    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at htotal
+    change 2 * s + (∑ c, d x c) = 3 * s at htotal
     omega
   have hpath (c : Fin 3) (x : Fin n) : (G c)ᶜ.degree x * k ≤
       ∑ z ∈ (G c).neighborFinset x, d z c :=
@@ -310,11 +223,7 @@ theorem ramsey_le_five_halves (a : Nat) (ha : 1 ≤ a) : ramsey a ≤ 5 * a / 2 
   have hdemand (x : Fin n) : 2 * s * k ≤
       ∑ c, ∑ z ∈ (G c).neighborFinset x, d z c := by
     have h := sum_le_sum (s := univ) (fun c _ => hpath c x)
-    rw [← sum_mul] at h
-    have htotal := sum_congr (s₁ := univ) rfl (fun c _ => hsplit c x)
-    rw [sum_add_distrib, hsum] at htotal
-    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at htotal
-    rw [show (∑ c, (G c)ᶜ.degree x) = 2 * s by omega] at h
+    rw [← sum_mul, sum_omitted_degrees χ x] at h
     exact h
   have htotal : n * (2 * s * k) ≤ ∑ x, ∑ c, d x c ^ 2 := by
     calc
