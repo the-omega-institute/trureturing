@@ -185,9 +185,10 @@ private theorem atom_pair_label_obstruction {n t : ℕ} (hL : ShapeL G U) (hsub 
 /-- For even degree at least twelve congruent to zero or two modulo six,
 every finite connected graph of shape (L) has vertex connectivity at least six. -/
 theorem six_le_vertexConnectivity_of_even_degree {d : ℕ}
-    (hd : 12 ≤ d) (heven : Even d) (hmod : d % 6 = 0 ∨ d % 6 = 2)
+    (hd : 12 ≤ d) (hmod : d % 6 = 0 ∨ d % 6 = 2)
     (hconn : G.Connected) (hreg : ∀ v, G.degree v = d) (hL : ShapeL G U) :
     6 ≤ vertexConnectivity G := by
+  have heven : Even d := ⟨d / 2, by omega⟩
   obtain ⟨s, rfl⟩ := heven
   rw [← two_mul] at hd hmod hreg
   by_cases hsix : s = 6
@@ -573,12 +574,13 @@ private theorem product_cut (hs : 0 < s) : vertexConnectivity (productGraph.{u} 
 /-- Each even degree at least twelve congruent to zero or two modulo six has a
 finite connected graph of shape (L) attaining vertex connectivity six. -/
 theorem exists_even_degree_shapeL {d : ℕ}
-    (hd : 12 ≤ d) (heven : Even d) (hmod : d % 6 = 0 ∨ d % 6 = 2) :
+    (hd : 12 ≤ d) (hmod : d % 6 = 0 ∨ d % 6 = 2) :
     ∃ (G : SimpleGraph ((ULift.{u} (Fin 2) × Fin 3 × Fin (d / 2)) ⊕ (Fin 3 × Fin 2)))
       (U : Finset ((ULift.{u} (Fin 2) × Fin 3 × Fin (d / 2)) ⊕ (Fin 3 × Fin 2)))
       (adj : DecidableRel G.Adj),
       letI := adj
       ShapeL G U ∧ G.Connected ∧ (∀ v, G.degree v = d) ∧ vertexConnectivity G = 6 := by
+  have heven : Even d := ⟨d / 2, by omega⟩
   have hs : 6 ≤ d / 2 := by omega
   have hshape := product_shape.{u} (show 3 ≤ d / 2 by omega)
   have hconn := product_connected.{u} (show 2 ≤ d / 2 by omega)
@@ -589,7 +591,7 @@ theorem exists_even_degree_shapeL {d : ℕ}
     omega
   exact ⟨productGraph, productSide, productDecidableAdj, hshape, hconn, hreg,
     le_antisymm (product_cut (by omega))
-      (six_le_vertexConnectivity_of_even_degree hd heven hmod hconn hreg hshape)⟩
+      (six_le_vertexConnectivity_of_even_degree hd hmod hconn hreg hshape)⟩
 
 end Construction
 

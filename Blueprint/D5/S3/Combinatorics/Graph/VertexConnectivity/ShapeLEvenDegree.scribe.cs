@@ -11,7 +11,7 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six.",
+        "The minimum vertex connectivity is six at degrees d ≥ 12 with d ≡ 0 or 2 modulo six.",
         H("Vertex connectivity in shape (L) at even degree"),
         Blocks(
             Describe.Lean(DescribeId.Create("even-degree-bound"),
@@ -21,7 +21,7 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
-                        "Let d ≥ 12 be even and congruent to zero or two modulo six. "
+                        "Let d ≥ 12 be congruent to zero or two modulo six. Either residue makes d even. "
                         + "Every finite connected simple d-regular graph of shape (L) under "
                         + "the full automorphism group has vertex connectivity at least six.")),
                     Paragraph(
@@ -54,7 +54,7 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
-                        "For every even d ≥ 12 congruent to zero or two modulo six, "
+                        "For every d ≥ 12 congruent to zero or two modulo six, "
                         + "a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.")),
                     Paragraph(Text(
                         "Put s = d/2. Take two copies of the categorical product of a triangle "

@@ -38,7 +38,7 @@ private def boundErased : Realization boundSignature.{u} :=
 private abbrev boundArena : Arena where
   signature := boundSignature.{u}
   Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-    {U : Finset V} [DecidableRel G.Adj] {d : ℕ}, 12 ≤ d → Even d →
+    {U : Finset V} [DecidableRel G.Adj] {d : ℕ}, 12 ≤ d →
     (d % 6 = 0 ∨ d % 6 = 2) → G.Connected → (∀ v, G.degree v = d) → ShapeL G U →
     6 ≤ R.readout () ⟨V, inferInstance, inferInstance⟩ G
 
@@ -46,7 +46,8 @@ private theorem boundErasedFails : ¬ boundArena.{u}.Law boundErased := by
   intro h
   obtain ⟨G, U, adj, hL, hconn, hreg, _⟩ := exists_degree_twelve_shapeL.{u}
   letI := adj
-  exact (by decide : ¬ (6 : ℕ) ≤ 0) (h (G := G) (U := U) (d := 12) (by decide) ⟨6, rfl⟩ (Or.inl rfl) hconn hreg hL)
+  exact (by decide : ¬ (6 : ℕ) ≤ 0)
+    (h (G := G) (U := U) (d := 12) (by decide) (Or.inl rfl) hconn hreg hL)
 
 def boundFamily : Registration boundArena.{u}
     (type_of% @six_le_vertexConnectivity_of_even_degree.{u}) where
@@ -88,7 +89,7 @@ def evenDegreeBoundAudit :
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg"]
+        "body", "body", "body", "body", "body", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
@@ -115,7 +116,7 @@ private def witnessErased : Realization witnessSignature.{u} :=
 
 private abbrev witnessArena : Arena where
   signature := witnessSignature.{u}
-  Law R := ∀ {d : ℕ}, 12 ≤ d → Even d → (d % 6 = 0 ∨ d % 6 = 2) →
+  Law R := ∀ {d : ℕ}, 12 ≤ d → (d % 6 = 0 ∨ d % 6 = 2) →
     ∃ (G : SimpleGraph (WitnessVertex.{u} d)) (U : Finset (WitnessVertex.{u} d))
       (adj : DecidableRel G.Adj),
       letI := adj
@@ -123,7 +124,7 @@ private abbrev witnessArena : Arena where
 
 private theorem witnessErasedFails : ¬ witnessArena.{u}.Law witnessErased := by
   intro h
-  obtain ⟨_, _, _, _, _, _, h⟩ := h (d := 12) (by decide) ⟨6, rfl⟩ (Or.inl rfl)
+  obtain ⟨_, _, _, _, _, _, h⟩ := h (d := 12) (by decide) (Or.inl rfl)
   exact (by decide : (0 : ℕ) ≠ 6) h
 
 def witnessFamily : Registration witnessArena.{u}
@@ -164,9 +165,9 @@ def evenDegreeWitnessAudit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
+      path := #["body", "body", "body", "arg", "body", "arg", "body", "arg", "body",
         "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 4
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

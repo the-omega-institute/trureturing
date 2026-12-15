@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six.
+The minimum vertex connectivity is six at degrees d ≥ 12 with d ≡ 0 or 2 modulo six.
 
 **Theorem 1.1 (The uniform lower bound of six).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.s
 
 *Commentary.*
 
-Let d ≥ 12 be even and congruent to zero or two modulo six. Every finite connected simple d-regular graph of shape (L) under the full automorphism group has vertex connectivity at least six.
+Let d ≥ 12 be congruent to zero or two modulo six. Either residue makes d even. Every finite connected simple d-regular graph of shape (L) under the full automorphism group has vertex connectivity at least six.
 
 `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve` supplies the base case. For d = 2s with s ≥ 7, suppose the connectivity κ is at most five and take a minimum-cut atom of size a. Let r be the crossing degree of an atom vertex and let t be the number of atom neighbors of a boundary vertex. Then ar = κt, 2s = kt with k ≥ 2, and a ≥ 2s + 1 − κ and a ≥ 2s + 1 − r. These imply r ≤ 2.
 
@@ -36,7 +36,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.e
 
 *Commentary.*
 
-For every even d ≥ 12 congruent to zero or two modulo six, a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.
+For every d ≥ 12 congruent to zero or two modulo six, a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.
 
 Put s = d/2. Take two copies of the categorical product of a triangle and an s-vertex clique. Within each copy, join two vertices when both coordinates differ. Add six independent vertices indexed by a triangle coordinate and a bit. Each is adjacent to the entire fiber of its triangle coordinate in both copies. The degree at a product vertex is 2(s − 1) + 2, while each independent vertex has degree 2s.
 
