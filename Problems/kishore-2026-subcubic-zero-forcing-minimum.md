@@ -18,7 +18,20 @@ fails log-concavity. The question follows Proposition 5 of Kishore,
 arXiv:2612.21558v1, §3. Proposition 5 gives failures from order 36 onward.
 Both connected and disconnected complements are in scope. [Preprint](https://arxiv.org/html/2612.21558v1#S3) · [Issue #44629](https://github.com/the-omega-institute/trureturing/issues/44629)
 
-## Upper bound
+## Motivation
+
+The threshold determines the first failure in the sparse-complement
+class considered by Kishore, including complements with many components.
+
+## Gap
+
+Proposition 5 gives an upper bound of 36. A sharp threshold needs both
+a witness at the proposed order and a universal inequality at every
+smaller order.
+
+## Route
+
+### Upper bound
 
 On vertices $0,\ldots,34$, take a complement with a cycle
 $0,1,2,3,0$, edges $04$ and $15$, nine disjoint paths on three vertices
@@ -27,7 +40,7 @@ size $j$ whose complementary blue set forces the whole graph. The white
 counts are $(1,35,585,190,62)$ followed by zeros. At rank three,
 $190^2=36100<36270=585\cdot62$. [Lean witness](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.lean)
 
-## Lower bound
+### Lower bound
 
 A strict failure must occur at white rank three and needs at least five
 vertices. The rank-two inequality holds for ordinary zero forcing on
@@ -51,19 +64,41 @@ subtraction, for $n\ge 5$ and $n\ge 9$ respectively.
 The eligible graph on a complement component has at most two connected
 components when it has an edge. In the presence of a productive triple,
 connectivity-preserving triangle deletions give
-$m+t\le q+2+\lfloor t/4floor$. Together these bounds imply that any
+$m+t\le q+2+\lfloor t/4\rfloor$. Together these bounds imply that any
 component with $x^2<\binom n2 y$ has at most nine vertices at ambient
 order 11 and at most eight at ambient orders 12 through 34. At ambient
 orders five through ten the ambient order itself bounds the component.
 [Eligible graph](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicEligibleGraph.lean) ·
 [Size reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction.lean)
 
-The exact standalone computation gives 35 as the minimum. The Lean
-minimum is conditional on the component score inequality for components
-of order at most ten at ambient orders five through 34. To discharge
-that premise, extend augmentation coverage from connected order six
-through order ten, transport the internal recursion and outside
-extensions to the representatives, and check
-$\binom n2 y\le x^2$ for each representative of order $m$ and each
-$\max(5,m)\le n<35$.
-[Augmentation proof](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.lean)
+Lean proves the minimum is 35. Coverage through order ten gives an
+isomorphic representative for each remaining component. For a
+representative of order $m$, the checker recomputes its four profile
+counts and verifies $\binom n2 y\le x^2$ at every ambient order
+$\max(5,m)\le n<35$. There are 2,571 representatives and 65,602 such
+inequalities. The component transport theorem transfers the bounds
+along the isomorphisms.
+[Catalog coverage](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.lean) ·
+[Exact minimum](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.lean)
+
+## Falsifier
+
+An ordinary zero-forcing log-concavity failure at an order below 35,
+with complement of maximum degree at most three, would contradict the
+lower bound.
+
+## Evidence
+
+The exact theorem combines the rank-three reduction, component score
+checks, isomorphism transport, and the order-35 witness.
+[Exact minimum](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.lean)
+
+## Triage
+
+The theorem concerns ordinary zero forcing on finite simple graphs
+with subcubic complements.
+
+## ASSUMED-UNVERIFIED
+
+The Lean theorem settles only the stated degree range. No threshold
+for larger complement maximum degree is claimed here.

@@ -16,10 +16,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_m
 
 *Commentary.*
 
-Below order 35, any violation occurs at white rank three and requires a complement component of order at most ten. For a representative of order m, the finite check counts the successful internal triples and quadruples and the successful pairs and triples having a common complement neighbor. At ambient order n, each such residue contributes n−m outside extensions. The checker verifies the rank-three inequality at every ambient order from max(5,m) through 34. The transport theorem applies these inequalities to all components, and the explicit order-35 witness attains the minimum.
+Below order 35, any violation occurs at white rank three and requires a complement component of order at most ten. For a representative of order m, the finite check counts the successful internal triples and quadruples and the successful pairs and triples having a common complement neighbor. At ambient order n, each such residue contributes n−m outside extensions. The checker verifies all 65,602 rank-three inequalities, using every ambient order from max(5,m) through 34 for each representative. The transport theorem applies these inequalities to the remaining components, and the explicit order-35 witness attains the minimum.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum`
-- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog](SubcubicCatalog.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction](SubcubicSizeReduction.md)
