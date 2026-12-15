@@ -30,8 +30,9 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
             Node("atom-exists", "An atom exists below the common degree",
                 "exists_atom_of_vertexConnectivity_lt_degree",
                 "The separator convention allows at most one surviving vertex. A deletion of that kind "
-                + "uses at least the common degree in vertices. Below the degree, take the component "
-                + "of one of two surviving unreachable vertices and minimize the size of a fragment.", false),
+                + "uses at least the common degree in vertices. Below the degree, use minimum cut attainment "
+                + "and take the component of one of two surviving unreachable vertices using CutReach. "
+                + "The component gives a fragment, and minimizing fragment size gives an atom.", false),
             Node("opposite-fragment", "The opposite side has the same boundary", "opposite_fragment",
                 "The opposite side has no edges into the original side. Its boundary is contained "
                 + "in the original boundary and minimality of the cut makes the two boundaries equal.", true),

@@ -43,8 +43,11 @@ Theorem 2, Case I, uses edge transitivity across the vertex orbits to
 partition each neighborhood in W into equally sized intersections with atoms
 and to count the edges crossing an atom boundary. Corollary 3 gives
 connectivity equal to the degree for shape (L) at prime degree whenever
-such a graph exists. Theorem 4 and §5.1 give attainment of the least prime
-divisor at composite degree for shape (P).
+such a graph exists. The regular hub graphs of §5.2, Proposition 16,
+realize every proper divisor $q\geq2$ of the degree in shape (P) and prove
+Theorem 4(i). Taking $q=p(d)$ attains the least prime divisor at composite
+degree. Section 5.1 gives irregular windmills with vertex connectivity one.
+[Proposition 16](https://arxiv.org/html/2612.18646v1#Thmtheorem16) · [Theorem 4(i)](https://arxiv.org/html/2612.18646v1#Thmtheorem4) · [Windmills](https://arxiv.org/html/2612.18646v1#S5.SS1)
 
 Section 6, printed page 15, asks:
 

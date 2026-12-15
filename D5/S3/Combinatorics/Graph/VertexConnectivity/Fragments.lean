@@ -6,7 +6,7 @@
    utility: none
    digest: Minimum vertex separators and the intersection properties of their smallest sides. -/
 
-import D5.S3.Combinatorics.Graph.MutualVisibility.Model
+import D5.S3.Combinatorics.Graph.MutualVisibility.Connectivity
 import D5.S3.Combinatorics.Graph.Brooks.Cuts
 
 /-!
@@ -25,7 +25,8 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.VertexConnectivity
 
 open Finset SimpleGraph
-open D5.S3.Combinatorics.Graph.MutualVisibility (Separates vertexConnectivity)
+open D5.S3.Combinatorics.Graph.MutualVisibility
+  (CutReach Separates connectivity_attained connectivity_le_cut cutReach_step vertexConnectivity)
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 variable [DecidableRel G.Adj]
@@ -99,16 +100,6 @@ theorem boundary_submodular (A B : Finset V) :
   rw [closure_union] at h₇
   omega
 
-omit [DecidableRel G.Adj] in
-private theorem connectivity_le_separator {C : Finset V} (hC : Separates G C) :
-    vertexConnectivity G ≤ C.card :=
-  Nat.sInf_le ⟨C, rfl, hC⟩
-
-private theorem exists_minimum_separator (G : SimpleGraph V) :
-    ∃ C : Finset V, C.card = vertexConnectivity G ∧ Separates G C :=
-  Nat.sInf_mem (s := {k | ∃ C : Finset V, C.card = k ∧ Separates G C})
-    ⟨(univ : Finset V).card, univ, rfl, Or.inl (by simp)⟩
-
 /-- A nonempty side with a nonempty opposite side yields a vertex separator. -/
 theorem boundary_separates {A : Finset V} (hA : A.Nonempty)
     (hB : (opposite G A).Nonempty) : Separates G (boundary G A) := by
@@ -138,7 +129,7 @@ theorem exists_atom_of_vertexConnectivity_lt_degree {d : ℕ}
     (hreg : ∀ v, G.degree v = d) (hne : Nonempty V)
     (hlt : vertexConnectivity G < d) : ∃ A, IsAtom G A := by
   classical
-  obtain ⟨C, hC, hsep⟩ := exists_minimum_separator G
+  obtain ⟨C, hC, hsep⟩ := connectivity_attained G
   have hdis : ¬ (G.induce {v | v ∉ C}).Preconnected := by
     rcases hsep with hsmall | hdis
     · obtain ⟨v⟩ := hne
@@ -155,28 +146,24 @@ theorem exists_atom_of_vertexConnectivity_lt_degree {d : ℕ}
     push Not at hdis
     exact hdis
   obtain ⟨a, b, hab⟩ := hpair
-  let A : Finset V := univ.filter fun v =>
-    ∃ hv : v ∉ C, (G.induce {v | v ∉ C}).Reachable a ⟨v, hv⟩
-  have hmem (v : V) : v ∈ A ↔
-      ∃ hv : v ∉ C, (G.induce {v | v ∉ C}).Reachable a ⟨v, hv⟩ := by
+  let A : Finset V := univ.filter (CutReach G C a.val)
+  have hmem (v : V) : v ∈ A ↔ CutReach G C a.val v := by
     simp [A]
   have hsub : boundary G A ⊆ C := by
     intro v hv
     obtain ⟨hvA, u, hu, huv⟩ := mem_boundary.mp hv
     by_contra hvC
-    obtain ⟨huC, hau⟩ := (hmem u).mp hu
-    exact hvA ((hmem v).mpr ⟨hvC, hau.trans
-      (show (G.induce {v | v ∉ C}).Adj ⟨u, huC⟩ ⟨v, hvC⟩ from huv).reachable⟩)
-  have hA : A.Nonempty := ⟨a.val, (hmem _).mpr ⟨a.property, Reachable.rfl⟩⟩
+    exact hvA ((hmem v).mpr (cutReach_step ((hmem u).mp hu) huv hvC))
+  have hA : A.Nonempty := ⟨a.val, (hmem _).mpr ⟨a.property, a.property, Reachable.rfl⟩⟩
   have hB : (opposite G A).Nonempty := by
     refine ⟨b.val, mem_opposite.mpr ?_⟩
     intro hb
     by_cases hba : b.val ∈ A
-    · obtain ⟨_, hr⟩ := (hmem _).mp hba
+    · obtain ⟨_, _, hr⟩ := (hmem _).mp hba
       exact hab hr
     · exact b.property (hsub (mem_sdiff.mpr ⟨hb, hba⟩))
   have hex : ∃ A, IsFragment G A := ⟨A, hA, hB, le_antisymm
-    (hC ▸ card_le_card hsub) (connectivity_le_separator (boundary_separates hA hB))⟩
+    (hC ▸ card_le_card hsub) (connectivity_le_cut G (boundary_separates hA hB))⟩
   have hex' : ∃ n : ℕ, ∃ A, A.card = n ∧ IsFragment G A := by
     obtain ⟨B, hB⟩ := hex
     exact ⟨B.card, B, rfl, hB⟩
@@ -196,12 +183,12 @@ theorem IsFragment.opposite_fragment {A : Finset V} (hA : IsFragment G A) :
   have hs : boundary G (opposite G A) ⊆ boundary G A := by
     intro v hv
     obtain ⟨hv', b, hb, hbv⟩ := mem_boundary.mp hv
-    exact mem_sdiff.mpr ⟨by by_contra hn; exact hv' (mem_opposite.mpr hn), fun h => mem_opposite.mp (hfar v h)
-      (mem_closure.mpr (Or.inr ⟨b, hb, hbv⟩))⟩
+    exact mem_sdiff.mpr ⟨by by_contra hn; exact hv' (mem_opposite.mpr hn),
+      fun h => mem_opposite.mp (hfar v h) (mem_closure.mpr (Or.inr ⟨b, hb, hbv⟩))⟩
   have hnon : (opposite G (opposite G A)).Nonempty := by
     obtain ⟨a, ha⟩ := hA.1
     exact ⟨a, hfar a ha⟩
-  have hl := connectivity_le_separator (boundary_separates hA.2.1 hnon)
+  have hl := connectivity_le_cut G (boundary_separates hA.2.1 hnon)
   have heq := eq_of_subset_of_card_le hs (hA.2.2.symm ▸ hl)
   exact ⟨⟨hA.2.1, hnon, heq ▸ hA.2.2⟩, heq⟩
 
@@ -214,7 +201,7 @@ theorem IsAtom.subset_of_inter_nonempty {A F : Finset V} (hA : IsAtom G A)
     intro hh
     exact mem_opposite.mp hv (mem_closure.mpr ((mem_closure.mp hh).imp
       (fun h => (mem_inter.mp h).2) (fun ⟨a, ha, hav⟩ => ⟨a, (mem_inter.mp ha).2, hav⟩)))
-  have hiBound := connectivity_le_separator (boundary_separates hi hiFar)
+  have hiBound := connectivity_le_cut G (boundary_separates hi hiFar)
   have hsubmod := boundary_submodular (G := G) A F
   rw [hA.1.2.2, hF.2.2] at hsubmod
   have hf : (opposite G (A ∪ F)).Nonempty := by
@@ -234,7 +221,7 @@ theorem IsAtom.subset_of_inter_nonempty {A F : Finset V} (hA : IsAtom G A)
     rw [hF.2.2] at h₁
     change (opposite G F).card + (closure G F).card = univ.card at h₃
     omega
-  have huBound := connectivity_le_separator
+  have huBound := connectivity_le_cut G
     (boundary_separates (hA.1.1.mono subset_union_left) hf)
   have he : (boundary G (A ∩ F)).card = vertexConnectivity G := by omega
   have eq := eq_of_subset_of_card_le (inter_subset_left (s₁ := A) (s₂ := F))

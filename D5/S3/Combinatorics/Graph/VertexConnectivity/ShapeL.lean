@@ -28,7 +28,7 @@ universe u
 namespace D5.S3.Combinatorics.Graph.VertexConnectivity
 
 open Finset SimpleGraph
-open D5.S3.Combinatorics.Graph.MutualVisibility (vertexConnectivity)
+open D5.S3.Combinatorics.Graph.MutualVisibility (connectivity_le_cut vertexConnectivity)
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 variable {U : Finset V}
@@ -499,7 +499,9 @@ private theorem degree_four_sharp :
     have hfar : (opposite degreeFourGraph A).Nonempty := ⟨.inl (⟨1⟩, 0), by decide⟩
     have hb : boundary degreeFourGraph A = W := by decide
     have hcard : W.card = 3 := by decide
-    exact Nat.sInf_le ⟨W, hcard, hb ▸ boundary_separates hA hfar⟩
+    have hle : vertexConnectivity degreeFourGraph ≤ W.card :=
+      connectivity_le_cut degreeFourGraph (hb ▸ boundary_separates hA hfar)
+    simpa only [hcard] using hle
   · exact minFac_add_one_le_vertexConnectivity (d := 4)
       (by decide) (by decide) degreeFour_connected degreeFour_regular degreeFour_shape
 

@@ -27,22 +27,22 @@ of Lemma 7. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · 
 
 ## Motivation
 
-The frozen Brooks cut theorem gives two mutually unreachable survivors
-when deletion disconnects an induced graph with a nonempty surviving
-vertex set. This is the starting point for taking one survivor's
-component and extracting a fragment of a minimum cut. In the regular
+Below the common degree, a minimum cut leaves two mutually unreachable
+survivors. The `CutReach` relation after deleting that cut gives one
+survivor's component, from which a fragment is extracted. In the regular
 shape (L) setting there is a nonneighbor, so deleting a vertex's $d$
 neighbors gives a disconnecting cut. Deletion leaving at most one
 survivor costs at least $d$, so allowing that convention in Lean
-preserves the paper's connectivity. [Brooks cut theorem](../D5/S3/Combinatorics/Graph/Brooks/Cuts.lean)
+preserves the paper's connectivity. [Minimum separators and cut reachability](../D5/S3/Combinatorics/Graph/MutualVisibility/Connectivity.lean)
 
 ## Gap
 
 Theorem 2, Case I gives the bound $p(d)$. Corollary 3 gives
 $\kappa(G)=d=p(d)$ at prime degree whenever a shape (L) graph exists.
-Theorem 4 and §5.1 give composite-degree attainment in shape (P).
+The regular hub graphs of §5.2, Proposition 16, give composite-degree
+attainment in shape (P) by taking $q=p(d)$ in Theorem 4(i).
 Shape (L) requires transitivity on the edges inside $U$, which puts an
-additional constraint on equality. [Versioned paper](https://arxiv.org/html/2612.18646v1)
+additional constraint on equality. [Proposition 16](https://arxiv.org/html/2612.18646v1#Thmtheorem16) · [Theorem 4(i)](https://arxiv.org/html/2612.18646v1#Thmtheorem4)
 
 ## Route
 

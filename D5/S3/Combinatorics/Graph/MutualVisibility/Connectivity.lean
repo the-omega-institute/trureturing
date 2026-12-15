@@ -86,11 +86,13 @@ private theorem separators_nonempty (G : SimpleGraph W) :
     ({k | ∃ C : Finset W, C.card = k ∧ Separates G C} : Set ℕ).Nonempty := by
   exact ⟨_, Finset.univ, rfl, Or.inl (by simp)⟩
 
-private theorem connectivity_attained (G : SimpleGraph W) :
+/-- A finite graph has a separator whose cardinality is its vertex connectivity. -/
+theorem connectivity_attained (G : SimpleGraph W) :
     ∃ C : Finset W, C.card = vertexConnectivity G ∧ Separates G C :=
   Nat.sInf_mem (separators_nonempty G)
 
-private theorem connectivity_le_cut (G : SimpleGraph W) {C : Finset W}
+/-- Every separator bounds vertex connectivity from above. -/
+theorem connectivity_le_cut (G : SimpleGraph W) {C : Finset W}
     (hC : Separates G C) : vertexConnectivity G ≤ C.card :=
   Nat.sInf_le ⟨C, rfl, hC⟩
 
