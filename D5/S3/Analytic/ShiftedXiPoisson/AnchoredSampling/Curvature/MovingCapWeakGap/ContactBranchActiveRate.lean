@@ -6,6 +6,8 @@
    utility: none
    digest: Quantitative comparison between active moving-cap disagreement volume and the tilted contact profile. -/
 
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.CenteredRate.AngularIntegral
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.CenteredRate.ReferenceRates
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveLimit
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveRateIntegral
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreementCoefficient
@@ -46,7 +48,7 @@ open ContactBranchUniformProfile ContactBranchVariableGeometry
 open ContactCapCurvature ContactCurve ContactDeficit ContactJointDirection ContactMultiplier
 open ContactOptimizerInvariantLaw ContactProfile ContactRegularity ContactSignedDensity
 open ContactSlope ContactSublevelVolume ReflectedQuadraticSlice
-open ContactBranchActiveRateIntegral
+open ContactBranchActiveRateIntegral CenteredRate.AngularIntegral CenteredRate.ReferenceRates
 
 private theorem active_support_bound {ι : Type*} {F : Filter ι}
     {time : ι → ℝ} (ht : Tendsto time F (𝓝 0)) (hPos : ∀ᶠ i in F, 0 < time i)
