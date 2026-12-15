@@ -10,7 +10,7 @@ Conditional on the spectral value, the string law is the classical repeated Bern
 
 **Theorem 1.1 (First informative count length).**
 
-Lean statement: `D5/S3/Quantum/Measurement/Instruments/BinaryLudersCountRecovery.informative_length`
+$$\operatorname{Injective}(B_{N})\quad\Leftrightarrow\quad r\le N+1$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Instruments/BinaryLudersCountRecovery.informative_length` (`✓ std3`). ∎
 
@@ -18,13 +18,13 @@ Lean statement: `D5/S3/Quantum/Measurement/Instruments/BinaryLudersCountRecovery
 
 *Commentary.*
 
-With r spectral values, the first informative length is r − 1. For a scalar effect the spectral population is fixed, so zero steps suffice. Binomial expansion expresses every needed power moment as a linear functional of the counts. Distinct nodes then give injectivity by the finite moment theorem.
+For natural r and N and any strictly increasing list of r real nodes, B_N sends a population p to the vector of binomial-mixture coefficients. A population is a nonnegative vector whose entries sum to one. Injective means that every two populations with equal images are equal. For an effect with r ≥ 1 spectral values, the first informative length is r − 1. For a scalar effect the spectral population is fixed, so zero steps suffice. Binomial expansion expresses every needed power moment as a linear functional of the counts. Distinct nodes then give injectivity by the finite moment theorem.
 
 At a shorter length, choose the barycentric weight at a node as the reciprocal of the product of the differences from all other nodes. The leading-coefficient identity for Lagrange interpolation puts these weights in the kernel of the count matrix. Each column has total mass one, so the weights sum to zero. Normalizing their positive and negative parts gives two populations with identical count laws and total variation one.
 
 **Theorem 1.2 (Sharp inverse gain and attained modulus).**
 
-Lean statement: `D5/S3/Quantum/Measurement/Instruments/BinaryLudersCountRecovery.inverse_gain_and_modulus`
+$$A=\operatorname{min}\{C \mid \forall p,q, d(p,q)\le Cd(Bp,Bq)\}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Instruments/BinaryLudersCountRecovery.inverse_gain_and_modulus` (`✓ std3`). ∎
 
@@ -32,7 +32,9 @@ Lean statement: `D5/S3/Quantum/Measurement/Instruments/BinaryLudersCountRecovery
 
 *Commentary.*
 
-At the first informative length with at least two spectral values, the count matrix is square and invertible. The least amplification A is the maximum total variation between two columns of its inverse. The signed gain theorem gives the bound for mass-zero perturbations. The inverse preserves total mass, so normalizing the positive and negative parts of a maximizing column difference produces populations with distance one and count-law distance 1/A.
+For any strictly increasing list of r ≥ 2 real nodes, B is the square count matrix at length r − 1. The first minimum ranges over all real C for which the stated inequality holds for every pair p and q of populations. The budget maximum ranges over pairs of populations with count-vector distance at most s. In both displays, d is half the ℓ¹ distance. The least amplification A is the maximum distance between two columns of B⁻¹. The signed gain theorem gives the bound for mass-zero perturbations. The inverse preserves total mass, so normalizing the positive and negative parts of a maximizing column difference produces populations with distance one and count-law distance 1/A.
+
+$\forall s\ge 0,\quad\operatorname{max}\{d(p,q) \mid d(Bp,Bq)\le s\}=\operatorname{min}(1,As)$
 
 At a nonnegative count-law error budget s, interpolate between the attaining populations with weight min(1, A s). This realizes the exact capped modulus. [Ipsen and Selee, §3](https://doi.org/10.1137/090752948)
 

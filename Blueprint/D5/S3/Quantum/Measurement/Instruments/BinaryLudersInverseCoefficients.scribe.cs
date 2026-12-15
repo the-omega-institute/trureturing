@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Instruments;
 
@@ -14,12 +16,13 @@ internal sealed class BinaryLudersInverseCoefficientsDocument : IScribeDocumentD
                 DescribeId.Create("binary-luders-inverse-coefficients"),
                 DeclarationHandle.Create(Module + "inverse_entries"),
                 H("Signed and absolute inverse entries"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(Disp(Entries())),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
                         "At n + 1 strictly ordered nodes in [0, 1], fix row j and omit its node. "
-                        + "The product of the remaining factors (1 − λᵢ)z − λᵢ gives the signed "
+                        + "Write C for the inverse count matrix, P and Q for the signed and positive products, "
+                        + "and gⱼ for the difference product. The factors (1 − λᵢ)z − λᵢ give the signed "
                         + "numerators. Divide the coefficient of zᵏ by n choose k and by the "
                         + "product of differences λⱼ − λᵢ over the omitted-node complement.")),
                     Paragraph(Text(
@@ -35,4 +38,20 @@ internal sealed class BinaryLudersInverseCoefficientsDocument : IScribeDocumentD
                         + "including at zero and one. For n ≥ 1, compare a column with a nonzero scaled "
                         + "limit to its neighbor. The signs oppose, so this contrast has order h⁻ⁿ."))),
                 DescribeRole.Theorem))));
+
+    private static Formula Entries()
+    {
+        var j = F.Id("j");
+        var k = F.Id("k");
+        var entry = new Formula.Subscript(F.Id("C"), Seq(j, k));
+        var gap = new Formula.Subscript(F.Id("g"), j);
+        var choose = Seq(Operatorname, Grp(F.Id("choose")), Open, F.Id("n"), Comma, k, Close);
+        var coefficient = new Formula.Power(F.Id("z"), k);
+        var extract = Seq(OpenBracket, coefficient, CloseBracket);
+        return Seq(entry, Eq, new Formula.Fraction(
+                Seq(extract, new Formula.Subscript(F.Id("P"), j)), Seq(choose, gap)),
+            Quad, Land, Quad, Sp, new Formula.Absolute(entry), Eq, new Formula.Fraction(
+                Seq(extract, new Formula.Subscript(F.Id("Q"), j)),
+                Seq(choose, new Formula.Absolute(gap))));
+    }
 }

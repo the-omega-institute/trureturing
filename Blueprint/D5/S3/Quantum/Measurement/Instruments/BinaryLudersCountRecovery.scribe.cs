@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Instruments;
 
@@ -30,11 +32,17 @@ internal sealed class BinaryLudersCountRecoveryDocument : IScribeDocumentDefinit
                 DescribeId.Create("binary-luders-informative-length"),
                 DeclarationHandle.Create(Module + "informative_length"),
                 H("First informative count length"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(Disp(Seq(Named("Injective"), Open,
+                    new Formula.Subscript(F.Id("B"), F.Id("N")), Close, Quad,
+                    Leftrightarrow, Quad, Sp, F.Id("r"), Le, Sp, F.Id("N"), Plus, D(1)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "With r spectral values, the first informative length is r − 1. For a scalar effect "
+                        "For natural r and N and any strictly increasing list of r real nodes, B_N sends a "
+                        + "population p to the vector of binomial-mixture coefficients. A population is a nonnegative "
+                        + "vector whose entries sum to one. Injective means "
+                        + "that every two populations with equal images are equal. For an effect with "
+                        + "r ≥ 1 spectral values, the first informative length is r − 1. For a scalar effect "
                         + "the spectral population is fixed, so zero steps suffice. Binomial expansion "
                         + "expresses every needed power moment as a linear functional of the counts. "
                         + "Distinct nodes then give injectivity by the finite moment theorem.")),
@@ -50,19 +58,51 @@ internal sealed class BinaryLudersCountRecoveryDocument : IScribeDocumentDefinit
                 DescribeId.Create("binary-luders-inverse-modulus"),
                 DeclarationHandle.Create(Module + "inverse_gain_and_modulus"),
                 H("Sharp inverse gain and attained modulus"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(Disp(LeastGain())),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "At the first informative length with at least two spectral values, the count "
-                        + "matrix is square and invertible. The least amplification A is the maximum "
-                        + "total variation between two columns of its inverse. The signed gain theorem "
+                        "For any strictly increasing list of r ≥ 2 real nodes, B is the square count matrix at "
+                        + "length r − 1. The first minimum ranges over all real C for which the stated "
+                        + "inequality holds for every pair p and q of populations. The budget maximum ranges "
+                        + "over pairs of populations with count-vector distance at most s. In both displays, "
+                        + "d is half the ℓ¹ distance. The least amplification A is the maximum distance "
+                        + "between two columns of B⁻¹. The signed gain theorem "
                         + "gives the bound for mass-zero perturbations. The inverse preserves total "
                         + "mass, so normalizing the positive and negative parts of a maximizing column "
                         + "difference produces populations with distance one and count-law distance 1/A.")),
+                    Paragraph(Math(Disp(AttainedBudget()))),
                     Paragraph(Text(
                         "At a nonnegative count-law error budget s, interpolate between the attaining "
                         + "populations with weight min(1, A s). This realizes the exact capped modulus. "
                         + "[Ipsen and Selee, §3](https://doi.org/10.1137/090752948)"))),
                 DescribeRole.Theorem))));
+
+    private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
+
+    private static Formula Distance(Formula left, Formula right) =>
+        Seq(F.Id("d"), Open, left, Comma, right, Close);
+
+    private static Formula LeastGain()
+    {
+        var p = F.Id("p");
+        var q = F.Id("q");
+        var matrix = F.Id("B");
+        var C = F.Id("C");
+        return Seq(F.Id("A"), Eq, Named("min"), OpenBrace,
+            C, Sp, Mid, Sp, Forall, Sp, p, Comma, q, Comma, Sp,
+            Distance(p, q), Le, Sp, C, Distance(Seq(matrix, p), Seq(matrix, q)), CloseBrace);
+    }
+
+    private static Formula AttainedBudget()
+    {
+        var p = F.Id("p");
+        var q = F.Id("q");
+        var matrix = F.Id("B");
+        var budget = F.Id("s");
+        return Seq(Forall, Sp, budget, Ge, Sp, D(0), Comma, Quad,
+            Named("max"), OpenBrace, Distance(p, q), Sp, Mid, Sp,
+            Distance(Seq(matrix, p), Seq(matrix, q)), Le, Sp, budget, CloseBrace,
+            Eq, Named("min"), Open, D(1), Comma, F.Id("A"), budget, Close);
+    }
 }

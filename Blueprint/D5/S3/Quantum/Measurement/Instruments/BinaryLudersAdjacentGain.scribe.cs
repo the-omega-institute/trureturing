@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Instruments;
 
@@ -14,12 +16,12 @@ internal sealed class BinaryLudersAdjacentGainDocument : IScribeDocumentDefiniti
                 DescribeId.Create("binary-luders-adjacent-gain"),
                 DeclarationHandle.Create(Module + "inverse_gain_eq_adjacent_max"),
                 H("Adjacent-pair formula for inverse gain"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(Disp(AdjacentMaximum())),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
                         "For n + 1 strictly ordered spectral values in [0, 1] and n ≥ 1, "
-                        + "the gain equals one half of the largest sum of the ℓ¹ norms of two "
+                        + "let C be the inverse count matrix. The gain equals one half of the largest sum of the ℓ¹ norms of two "
                         + "successive inverse columns. The adjacent counts are k and k + 1 "
                         + "for every k from zero through n − 1.")),
                     Paragraph(Text(
@@ -36,4 +38,18 @@ internal sealed class BinaryLudersAdjacentGainDocument : IScribeDocumentDefiniti
                         + "inverse_gain_and_modulus gives the same sharp population bound "
                         + "and attainable error-budget modulus with the adjacent formula."))),
                 DescribeRole.Theorem))));
+
+    private static Formula AdjacentMaximum()
+    {
+        var k = F.Id("k");
+        var matrix = F.Id("C");
+        var maximum = new Formula.Subscript(Seq(Operatorname, Grp(F.Id("max"))),
+            Seq(D(0), Le, Sp, k, Lt, Sp, F.Id("n")));
+        return Seq(F.Id("A"), Eq, new Formula.Fraction(D(1), D(2)), Sp, maximum,
+            Open, ColumnNorm(matrix, k), Plus, ColumnNorm(matrix, Seq(k, Plus, D(1))), Close);
+    }
+
+    private static Formula ColumnNorm(Formula matrix, Formula column) =>
+        new Formula.Subscript(new Formula.Norm(
+            new Formula.Subscript(matrix, Seq(Dot, Comma, column))), D(1));
 }

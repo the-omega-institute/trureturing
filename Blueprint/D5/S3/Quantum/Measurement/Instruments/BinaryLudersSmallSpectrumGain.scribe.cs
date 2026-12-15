@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Instruments;
 
@@ -14,18 +16,20 @@ internal sealed class BinaryLudersSmallSpectrumGainDocument : IScribeDocumentDef
                 DescribeId.Create("binary-luders-two-value-gain"),
                 DeclarationHandle.Create(Module + "two_value_gain"),
                 H("Two spectral values"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("A"), Eq,
+                    new Formula.Fraction(D(1), Seq(F.Id("b"), Minus, F.Id("a")))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For ordered nodes a < b, one binary observation is sufficient. The two inverse "
+                    "For real nodes a < b, the two inverse "
                     + "columns differ by opposite entries of magnitude 1/(b − a), so the gain is "
-                    + "1/(b − a). The distance-one witnesses are the two pure spectral populations."))),
+                    + "1/(b − a). For spectral nodes in [0, 1], the probability law at length one identifies "
+                    + "the population. The distance-one witnesses are the two pure spectral populations."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("binary-luders-three-value-gain"),
                 DeclarationHandle.Create(Module + "three_value_gain"),
                 H("Three spectral values"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(Disp(ThreeValueGain())),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -36,8 +40,8 @@ internal sealed class BinaryLudersSmallSpectrumGainDocument : IScribeDocumentDef
                         + "The end values zero and one are allowed.")),
                     Paragraph(Text(
                         "The three inverse rows come from the quadratic Lagrange cardinal polynomials "
-                        + "in the Bernstein basis. The adjacent columns have opposite signs in each "
-                        + "row. The estimate for the nonadjacent pair follows by comparing its "
+                        + "in the Bernstein basis. The products of corresponding entries in adjacent "
+                        + "columns are nonpositive. The estimate for the nonadjacent pair follows by comparing its "
                         + "triangle bound with the larger adjacent distance. "
                         + "[Allen and Kirby, §2.2](https://arxiv.org/abs/2005.03251)")),
                     Paragraph(Text(
@@ -46,4 +50,18 @@ internal sealed class BinaryLudersSmallSpectrumGainDocument : IScribeDocumentDef
                         + "gain of order h⁻². The three-value numerator lies between one and two "
                         + "throughout the closed interval."))),
                 DescribeRole.Theorem))));
+
+    private static Formula ThreeValueGain()
+    {
+        var a = F.Id("a");
+        var c = F.Id("c");
+        var denominator = Seq(D(2), F.Id("x"), F.Id("y"));
+        return Seq(Distance(0, 1), Eq, new Formula.Fraction(Seq(a, Plus, c), denominator),
+            Quad, Sp, Distance(1, 2), Eq, new Formula.Fraction(Seq(D(2), Minus, a, Minus, c), denominator),
+            Quad, Sp, F.Id("A"), Eq, new Formula.Fraction(
+                Seq(D(1), Plus, new Formula.Absolute(Seq(a, Plus, c, Minus, D(1)))), denominator));
+    }
+
+    private static Formula Distance(byte left, byte right) =>
+        new Formula.Subscript(F.Id("d"), Seq(D(left), Comma, D(right)));
 }
