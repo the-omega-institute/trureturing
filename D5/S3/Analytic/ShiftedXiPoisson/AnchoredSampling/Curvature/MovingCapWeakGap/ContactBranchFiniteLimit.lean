@@ -238,7 +238,7 @@ private theorem finite_contact_geometry {rho : ℝ} (hRoot : anchorRadialNumerat
   · filter_upwards [hPos,hy,hPath.eventually (hMul 1 zero_lt_one)] with t ht hy hMul
     exact (hMul ht (y t) hy.1 hy.2).2.1
 
-private theorem tilted_energy_level_null {H D m : ℝ} (hD : D ≠ 0) :
+theorem tilted_energy_level_null {H D m : ℝ} (hD : D ≠ 0) :
     (volume : Measure (ℝ × ℝ)) {p | H*p.1^2+D*p.2^2+m*(p.2-p.1) = 1} = 0 := by
   let c := m/(2*D)
   let g (u : ℝ) := H*u^2-m*u-D*c^2
