@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexConnectivity;
 
@@ -13,7 +15,8 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
         H("Vertex connectivity of shape (L)"),
         Blocks(
             Describe.Lean(DescribeId.Create("shape-l"), DeclarationHandle.Create(Prefix + "ShapeL"),
-                H("Shape (L) under the full automorphism group"), StatementSource.FromLean(),
+                H("Shape (L) under the full automorphism group"),
+                StatementSource.FromAuthor(Disp(ShapePredicate())),
                 AssessedProvenance.FromLiterature(Paper),
                 Blocks(Paragraph(Text(
                     "A graph automorphism is an adjacency-preserving vertex permutation. "
@@ -24,7 +27,7 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("composite-degree-bound"),
                 DeclarationHandle.Create(Prefix + "minFac_add_one_le_vertexConnectivity"),
-                H("Nonattainment at composite degree"), StatementSource.FromLean(),
+                H("Nonattainment at composite degree"), StatementSource.FromAuthor(Disp(Bound())),
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
@@ -63,4 +66,35 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 + "Deleting the independent set leaves the two matching edges disconnected. "
                 + "The lower bound gives connectivity three. The exact minima at composite degrees "
                 + "other than four remain open here.")))));
+
+    private static Formula ShapePredicate() => All("V", F.Id("Type"),
+        All("G", F.Call("SimpleGraph", F.Id("V")),
+            All("U", F.Call("Finset", F.Id("V")), F.Id("Prop"))));
+
+    private static Formula Bound()
+    {
+        var v = F.Id("V");
+        var g = F.Id("G");
+        var u = F.Id("U");
+        var d = F.Id("d");
+        var degrees = All("v", v, new Formula.Relation(F.Call("degree", g, F.Id("v")),
+            FormulaRelationOperator.Equal, d));
+        var composite = And(Le(Num(2), d), Seq(Neg, Sp, F.Call("Prime", d)));
+        var bound = Le(Seq(F.Call("minFac", d), Sp, Plus, Sp, Num(1)),
+            F.Call("vertexConnectivity", g));
+        var hypothesis = And(F.Call("DecidableAdjacency", g),
+            And(composite, And(F.Call("Connected", g), And(degrees, F.Call("ShapeL", g, u)))));
+        return All("V", F.Id("Type"), Implies(And(F.Call("Fintype", v), F.Call("DecidableEq", v)),
+            All("G", F.Call("SimpleGraph", v), All("U", F.Call("Finset", v), All("d", F.Id("Nat"),
+                Implies(hypothesis, bound))))));
+    }
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, name, type, body);
+    private static Formula Le(Formula l, Formula r) =>
+        new Formula.Relation(l, FormulaRelationOperator.LessOrEqual, r);
+    private static Formula And(Formula l, Formula r) =>
+        new Formula.Logic(l, FormulaLogicOperator.And, r);
+    private static Formula Implies(Formula l, Formula r) =>
+        new Formula.Logic(Parenthesized(l), FormulaLogicOperator.Implies, Parenthesized(r));
 }

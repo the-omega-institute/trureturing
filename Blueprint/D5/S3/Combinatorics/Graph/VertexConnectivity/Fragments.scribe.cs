@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexConnectivity;
 
@@ -49,7 +51,72 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
     private static DocumentBlock Node(string id, string title, string declaration, string prose,
         bool sourceLemma) => Describe.Lean(
             DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
-            StatementSource.FromLean(),
+            StatementSource.FromAuthor(Disp(Statement(declaration))),
             sourceLemma ? AssessedProvenance.FromLiterature(Paper) : AssessedProvenance.FromRepo(Paper),
             Blocks(Paragraph(Text(prose))), DescribeRole.Lemma);
+
+    private static Formula Statement(string declaration)
+    {
+        var g = F.Id("G");
+        var a = F.Id("A");
+        var b = F.Id("B");
+        var f = F.Id("F");
+        var v = F.Id("v");
+        var k = Call("vertexConnectivity", g);
+        var d = F.Id("d");
+        var aut = F.Id("phi");
+        Formula Boundary(Formula x) => Call("boundary", g, x);
+        Formula Opposite(Formula x) => Call("opposite", g, x);
+        Formula Atom(Formula x) => Call("IsAtom", g, x);
+        Formula Fragment(Formula x) => Call("IsFragment", g, x);
+        Formula Nonempty(Formula x) => Call("Nonempty", x);
+        Formula Intersection(Formula x, Formula y) => Call("Inter", x, y);
+        Formula Cardinality(Formula x) => Call("card", x);
+        Formula Subset(Formula x, Formula y) => Call("Subset", x, y);
+        Formula Mem(Formula x, Formula y) => Call("Mem", x, y);
+        var sets = Call("Finset", F.Id("V"));
+        var body = declaration switch
+        {
+            "boundary_submodular" => All("A", sets, All("B", sets,
+                Le(Add(Cardinality(Boundary(Intersection(a, b))),
+                       Cardinality(Boundary(Call("Union", a, b)))),
+                   Add(Cardinality(Boundary(a)), Cardinality(Boundary(b)))))),
+            "boundary_separates" => All("A", sets, Implies(
+                And(Nonempty(a), Nonempty(Opposite(a))), Call("Separates", g, Boundary(a)))),
+            "exists_atom_of_vertexConnectivity_lt_degree" => All("d", F.Id("Nat"), Implies(
+                And(All("v", F.Id("V"), Eq(Call("degree", g, v), d)),
+                    And(Nonempty(F.Id("V")), Rel(k, FormulaRelationOperator.Less, d))),
+                new Formula.Bind(FormulaQuantifier.Exists, "A", sets, Atom(a)))),
+            "opposite_fragment" => All("A", sets, Implies(Fragment(a),
+                And(Fragment(Opposite(a)), Eq(Boundary(Opposite(a)), Boundary(a))))),
+            "subset_of_inter_nonempty" => All("A", sets, All("F", sets, Implies(
+                And(Atom(a), And(Fragment(f), Nonempty(Intersection(a, f)))), Subset(a, f)))),
+            "eq_of_inter_nonempty" => All("A", sets, All("B", sets, Implies(
+                And(Atom(a), And(Atom(b), Nonempty(Intersection(a, b)))), Eq(a, b)))),
+            "subset_boundary_of_mem" => All("A", sets, All("F", sets, All("v", F.Id("V"), Implies(
+                And(Atom(a), And(Fragment(f), And(Mem(v, a), Mem(v, Boundary(f))))),
+                Subset(a, Boundary(f)))))),
+            "map" => All("A", sets, All("phi", Call("Aut", g), Implies(Atom(a),
+                Atom(Call("image", aut, a))))),
+            _ => throw new System.ArgumentException(declaration)
+        };
+        var carrier = F.Id("V");
+        return All("V", F.Id("Type"), Implies(
+            And(Call("Fintype", carrier), Call("DecidableEq", carrier)),
+            All("G", Call("SimpleGraph", carrier),
+                Implies(Call("DecidableAdjacency", g), body))));
+    }
+
+    private static Formula Call(string name, params Formula[] args) => F.Call(name, args);
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, name, type, body);
+    private static Formula Rel(Formula l, FormulaRelationOperator op, Formula r) =>
+        new Formula.Relation(l, op, r);
+    private static Formula Eq(Formula l, Formula r) => Rel(l, FormulaRelationOperator.Equal, r);
+    private static Formula Le(Formula l, Formula r) => Rel(l, FormulaRelationOperator.LessOrEqual, r);
+    private static Formula Add(Formula l, Formula r) => Seq(l, Sp, Plus, Sp, r);
+    private static Formula And(Formula l, Formula r) =>
+        new Formula.Logic(l, FormulaLogicOperator.And, r);
+    private static Formula Implies(Formula l, Formula r) =>
+        new Formula.Logic(Parenthesized(l), FormulaLogicOperator.Implies, Parenthesized(r));
 }
