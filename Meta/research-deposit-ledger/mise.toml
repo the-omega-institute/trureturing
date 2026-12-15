@@ -1,17 +1,17 @@
-# Lean deposit source d4773739111887ef4575caa77058a5c7069947ad
+# Lean deposit source 12a77639ef7e81efe99b48301cba68baba530544
 [tools."http:trureturing-lean-deposit"]
-version = "0.1.0-alpha.21.pr.479"
+version = "0.1.0-alpha.22.pr.480"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-lean-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.21.pr.479/trureturing-lean-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:72a30162eeb35e0918e63e2e06d96a5badf14714af326c905378296d6be74c61"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.22.pr.480/trureturing-lean-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:9f724905797bf63384c2ec1ebc61c2d69aac35f017f8f4b6eceedaeecbfa3fde"
 
 [tools."http:trureturing-lean-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.21.pr.479/trureturing-lean-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:76b26d632752e70d35e4f623d538f461d07c2edfe87e0cf522b7c7cd7e14c6e7"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.22.pr.480/trureturing-lean-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:2cc1d7af24635cc6646542c8b5e86569e548972469f4fbf7f9fca28ee896a0dc"
 
 [tools."http:trureturing-lean-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.21.pr.479/trureturing-lean-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:42df58ad40504ef0d346a3fab0c2c6f8a22d0d47570c509f128a84eb83179ad3"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.22.pr.480/trureturing-lean-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:8fc3ab598781053345b5dfd20b5682356f7697f125661c58893d5f88cdff7f27"
