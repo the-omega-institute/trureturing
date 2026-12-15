@@ -361,4 +361,205 @@ theorem six_le_vertexConnectivity_of_degree_ten
 
 end Atom
 
+private abbrev CliqueSide := ULift.{u} (Fin 2) × Fin 5
+private abbrev DegreeTenVertex := CliqueSide.{u} ⊕ Fin 6
+
+private def degreeTenGraph : SimpleGraph DegreeTenVertex :=
+  completeJoin (SimpleGraph.fromRel fun x y : CliqueSide => x.1 = y.1) ⊥
+
+@[simp] private theorem degreeTen_adj_clique (x y : CliqueSide) :
+    degreeTenGraph.Adj (.inl x) (.inl y) ↔ x.1 = y.1 ∧ x.2 ≠ y.2 := by
+  have hadj : degreeTenGraph.Adj (.inl x) (.inl y) ↔ x ≠ y ∧ x.1 = y.1 := by
+    simp [degreeTenGraph, completeJoin, completeBipartiteGraph, eq_comm (a := y.1) (b := x.1)]
+  rw [hadj]
+  exact ⟨fun ⟨hne, hfst⟩ => ⟨hfst, fun hsnd => hne (Prod.ext hfst hsnd)⟩,
+    fun ⟨hfst, hsnd⟩ => ⟨fun he => hsnd (congrArg Prod.snd he), hfst⟩⟩
+
+@[simp] private theorem degreeTen_adj_cross (x : CliqueSide) (w : Fin 6) :
+    degreeTenGraph.Adj (.inl x) (.inr w) := by
+  simp [degreeTenGraph, completeJoin, completeBipartiteGraph]
+
+@[simp] private theorem degreeTen_adj_cross_rev (w : Fin 6) (x : CliqueSide) :
+    degreeTenGraph.Adj (.inr w) (.inl x) :=
+  (degreeTen_adj_cross x w).symm
+
+@[simp] private theorem degreeTen_not_adj_independent (w z : Fin 6) :
+    ¬ degreeTenGraph.{u}.Adj (.inr w) (.inr z) := by
+  simp [degreeTenGraph, completeJoin, completeBipartiteGraph]
+
+private instance degreeTenDecidableAdj : DecidableRel degreeTenGraph.Adj
+  | .inl x, .inl y => decidable_of_iff _ (degreeTen_adj_clique x y).symm
+  | .inl x, .inr w => isTrue (degreeTen_adj_cross x w)
+  | .inr w, .inl x => isTrue (degreeTen_adj_cross_rev w x)
+  | .inr w, .inr z => isFalse (degreeTen_not_adj_independent w z)
+
+private def cliqueVertices : Finset DegreeTenVertex := univ.disjSum ∅
+private def independentVertices : Finset DegreeTenVertex := (∅ : Finset CliqueSide).disjSum univ
+
+@[simp] private theorem mem_cliqueVertices (x : CliqueSide) : .inl x ∈ cliqueVertices := by
+  simp [cliqueVertices]
+
+@[simp] private theorem notMem_cliqueVertices (w : Fin 6) :
+    .inr w ∉ cliqueVertices.{u} := by
+  simp [cliqueVertices]
+
+private theorem exists_cliqueVertex {v : DegreeTenVertex} (hv : v ∈ cliqueVertices) :
+    ∃ x : CliqueSide, v = .inl x := by
+  cases v <;> simp_all
+
+private theorem exists_independentVertex {v : DegreeTenVertex} (hv : v ∉ cliqueVertices) :
+    ∃ w : Fin 6, v = .inr w := by
+  cases v <;> simp_all
+
+private def degreeTenIso (p : Equiv.Perm (ULift.{u} (Fin 2))) (q : Equiv.Perm (Fin 5))
+    (r : Equiv.Perm (Fin 6)) : degreeTenGraph.{u} ≃g degreeTenGraph.{u} where
+  toEquiv := Equiv.sumCongr (Equiv.prodCongr p q) r
+  map_rel_iff' := by
+    rintro (x | w) (y | z)
+    · change degreeTenGraph.Adj (.inl (p x.1, q x.2)) (.inl (p y.1, q y.2)) ↔ _
+      simp
+    · change degreeTenGraph.Adj (.inl (p x.1, q x.2)) (.inr (r z)) ↔ _
+      simp
+    · change degreeTenGraph.Adj (.inr (r w)) (.inl (p y.1, q y.2)) ↔ _
+      simp
+    · change degreeTenGraph.Adj (.inr (r w)) (.inr (r z)) ↔ _
+      simp
+
+private theorem degreeTen_internal_common_neighbors :
+    ∀ x y : CliqueSide, degreeTenGraph.Adj (.inl x) (.inl y) →
+      Fintype.card (degreeTenGraph.commonNeighbors (.inl x) (.inl y)) = 9 := by
+  decide
+
+private theorem degreeTen_cross_common_neighbors :
+    ∀ (x : CliqueSide) (w : Fin 6),
+      Fintype.card (degreeTenGraph.commonNeighbors (.inl x) (.inr w)) = 4 := by
+  decide
+
+private theorem mem_cliqueVertices_iff_common_neighbors (v : DegreeTenVertex) :
+    v ∈ cliqueVertices ↔ ∃ w, degreeTenGraph.Adj v w ∧
+      Fintype.card (degreeTenGraph.commonNeighbors v w) = 9 := by
+  cases v with
+  | inl x =>
+    obtain ⟨i, hi⟩ := exists_ne x.2
+    have hadj : degreeTenGraph.Adj (.inl x) (.inl (x.1, i)) := by simp [hi.symm]
+    exact iff_of_true (mem_cliqueVertices x)
+      ⟨.inl (x.1, i), hadj, degreeTen_internal_common_neighbors _ _ hadj⟩
+  | inr w =>
+    refine iff_of_false (notMem_cliqueVertices w) ?_
+    rintro ⟨x | z, hadj, hcard⟩
+    · have e : degreeTenGraph.commonNeighbors (.inr w) (.inl x) ≃
+          degreeTenGraph.commonNeighbors (.inl x) (.inr w) :=
+        (Equiv.refl _).subtypeEquiv (fun z => by simp [mem_commonNeighbors, and_comm])
+      have h := (Fintype.card_congr e).trans (degreeTen_cross_common_neighbors x w)
+      rw [h] at hcard
+      contradiction
+    · exact degreeTen_not_adj_independent w z hadj
+
+private theorem degreeTen_preserves (f : degreeTenGraph.{u} ≃g degreeTenGraph.{u})
+    (v : DegreeTenVertex) : f v ∈ cliqueVertices ↔ v ∈ cliqueVertices := by
+  have forward (g : degreeTenGraph.{u} ≃g degreeTenGraph.{u}) (x : DegreeTenVertex)
+      (hx : x ∈ cliqueVertices) : g x ∈ cliqueVertices := by
+    obtain ⟨y, hxy, hcard⟩ := (mem_cliqueVertices_iff_common_neighbors x).mp hx
+    have e : degreeTenGraph.commonNeighbors x y ≃
+        degreeTenGraph.commonNeighbors (g x) (g y) :=
+      g.toEquiv.subtypeEquiv (fun z => by
+        change (degreeTenGraph.Adj x z ∧ degreeTenGraph.Adj y z) ↔
+          degreeTenGraph.Adj (g x) (g z) ∧ degreeTenGraph.Adj (g y) (g z)
+        rw [g.map_adj_iff, g.map_adj_iff])
+    exact (mem_cliqueVertices_iff_common_neighbors (g x)).mpr
+      ⟨g y, g.map_adj_iff.mpr hxy, (Fintype.card_congr e).symm.trans hcard⟩
+  exact ⟨fun hv => by simpa using forward f.symm (f v) hv, forward f v⟩
+
+private theorem degreeTen_shape : ShapeL degreeTenGraph.{u} cliqueVertices where
+  preserves := degreeTen_preserves
+  vertex_trans := by
+    intro u v h
+    by_cases hu : u ∈ cliqueVertices
+    · obtain ⟨x, rfl⟩ := exists_cliqueVertex hu
+      obtain ⟨y, rfl⟩ := exists_cliqueVertex (h.mp hu)
+      refine ⟨degreeTenIso (Equiv.swap x.1 y.1) (Equiv.swap x.2 y.2) (Equiv.refl _), ?_⟩
+      change Sum.inl (_, _) = Sum.inl y
+      simp
+    · obtain ⟨w, rfl⟩ := exists_independentVertex hu
+      obtain ⟨z, rfl⟩ := exists_independentVertex (fun hv => hu (h.mpr hv))
+      refine ⟨degreeTenIso (Equiv.refl _) (Equiv.refl _) (Equiv.swap w z), ?_⟩
+      change Sum.inr _ = Sum.inr z
+      simp
+  no_adj_outside := by
+    intro u v hu hv
+    obtain ⟨w, rfl⟩ := exists_independentVertex hu
+    obtain ⟨z, rfl⟩ := exists_independentVertex hv
+    exact degreeTen_not_adj_independent w z
+  internal_nonempty :=
+    ⟨.inl (⟨0⟩, 0), mem_cliqueVertices _, .inl (⟨0⟩, 1), mem_cliqueVertices _, by decide⟩
+  cross_nonempty :=
+    ⟨.inl (⟨0⟩, 0), mem_cliqueVertices _, .inr 0, notMem_cliqueVertices _,
+      degreeTen_adj_cross _ _⟩
+  internal_trans := by
+    intro u v x y hu hv hx hy huv hxy
+    obtain ⟨a, rfl⟩ := exists_cliqueVertex hu
+    obtain ⟨b, rfl⟩ := exists_cliqueVertex hv
+    obtain ⟨c, rfl⟩ := exists_cliqueVertex hx
+    obtain ⟨d, rfl⟩ := exists_cliqueVertex hy
+    obtain ⟨hab, hab'⟩ := (degreeTen_adj_clique a b).mp huv
+    obtain ⟨hcd, hcd'⟩ := (degreeTen_adj_clique c d).mp hxy
+    let p := Equiv.swap a.2 c.2
+    have hp : p a.2 = c.2 := Equiv.swap_apply_left _ _
+    have hpb : c.2 ≠ p b.2 := fun he => hab' (p.injective (hp.trans he))
+    let q := Equiv.swap (p b.2) d.2
+    refine ⟨degreeTenIso (Equiv.swap a.1 c.1) (p.trans q) (Equiv.refl _),
+      Or.inl ⟨?_, ?_⟩⟩
+    · change Sum.inl (Equiv.swap a.1 c.1 a.1, q (p a.2)) = Sum.inl c
+      simp [hp, q, Equiv.swap_apply_of_ne_of_ne hpb hcd']
+    · change Sum.inl (Equiv.swap a.1 c.1 b.1, q (p b.2)) = Sum.inl d
+      rw [← hab, Equiv.swap_apply_left, hcd, Equiv.swap_apply_left]
+  cross_trans := by
+    intro u w x z hu hw hx hz _ _
+    obtain ⟨a, rfl⟩ := exists_cliqueVertex hu
+    obtain ⟨b, rfl⟩ := exists_cliqueVertex hx
+    obtain ⟨i, rfl⟩ := exists_independentVertex hw
+    obtain ⟨j, rfl⟩ := exists_independentVertex hz
+    refine ⟨degreeTenIso (Equiv.swap a.1 b.1) (Equiv.swap a.2 b.2) (Equiv.swap i j), ?_, ?_⟩
+    · change Sum.inl (_, _) = Sum.inl b
+      simp
+    · change Sum.inr _ = Sum.inr j
+      simp
+
+private theorem degreeTen_connected : degreeTenGraph.{u}.Connected := by
+  refine (connected_iff_exists_forall_reachable (G := degreeTenGraph)).mpr ⟨.inr 0, ?_⟩
+  rintro (x | w)
+  · exact (degreeTen_adj_cross_rev 0 x).reachable
+  · exact (degreeTen_adj_cross_rev 0 (⟨0⟩, 0)).reachable.trans
+      (degreeTen_adj_cross (⟨0⟩, 0) w).reachable
+
+private theorem degreeTen_regular : ∀ v, degreeTenGraph.{u}.degree v = 10 := by
+  decide
+
+private def firstClique : Finset DegreeTenVertex :=
+  (univ.filter fun x : CliqueSide => x.1 = ⟨0⟩).disjSum ∅
+
+private theorem degreeTen_cut :
+    boundary degreeTenGraph.{u} firstClique = independentVertices ∧
+      independentVertices.card = 6 ∧ Separates degreeTenGraph.{u} independentVertices := by
+  have hA : firstClique.{u}.Nonempty := ⟨.inl (⟨0⟩, 0), by decide⟩
+  have hB : (opposite degreeTenGraph firstClique.{u}).Nonempty := ⟨.inl (⟨1⟩, 0), by decide⟩
+  have hb : boundary degreeTenGraph.{u} firstClique = independentVertices := by decide
+  have hcard : independentVertices.{u}.card = 6 := by
+    simp [independentVertices]
+  exact ⟨hb, hcard, hb ▸ boundary_separates hA hB⟩
+
+/-- Two disjoint copies of `K₅` joined to six independent vertices attain connectivity six. -/
+theorem exists_degree_ten_shapeL :
+    ∃ (G : SimpleGraph ((ULift.{u} (Fin 2) × Fin 5) ⊕ Fin 6))
+      (U : Finset ((ULift.{u} (Fin 2) × Fin 5) ⊕ Fin 6))
+      (adj : DecidableRel G.Adj),
+      letI := adj
+      ShapeL G U ∧ G.Connected ∧ (∀ v, G.degree v = 10) ∧ vertexConnectivity G = 6 := by
+  obtain ⟨_, hcard, hsep⟩ := degreeTen_cut
+  refine ⟨degreeTenGraph, cliqueVertices, degreeTenDecidableAdj,
+    degreeTen_shape, degreeTen_connected, degreeTen_regular, le_antisymm ?_ ?_⟩
+  · exact (connectivity_le_cut degreeTenGraph hsep).trans_eq hcard
+  · exact six_le_vertexConnectivity_of_degree_ten
+      degreeTen_connected degreeTen_regular degreeTen_shape
+
 end D5.S3.Combinatorics.Graph.VertexConnectivity
