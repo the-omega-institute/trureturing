@@ -248,7 +248,7 @@ theorem atom_crossing_counts {d : ℕ} (hL : ShapeL G U) (hconn : G.Connected)
   have hcount : A.card * r = vertexConnectivity G * t := by
     rw [← hA.1.2.2]
     exact card_mul_eq_card_mul G.Adj (fun v hv => hcross v hv ▸ hr_const v hv) (ht A hA)
-  exact ⟨r, t, blocks.card, hr, hk, hd_eq, hcount, hsub A hA, hboundary A hA,
+  exact ⟨r, t, blocks.card, hr, hk, hd_eq, hcount, hsub A hA, fun _ hz => hboundary A hA hz,
     ht A hA, hr_const⟩
 
 theorem neighborFinset_subset_erase_union_crossing {A : Finset V}
@@ -272,12 +272,14 @@ theorem atom_clique_obstruction {d t : ℕ} (hL : ShapeL G U)
   obtain ⟨w, haw, hw⟩ := hL.cross_neighbor a
   have hwU : w ∉ U := by simpa [haU] using hw
   have hwA := mem_boundary.mpr ⟨fun H => hwU (hsub H), a, ha, haw⟩
-  have hwFiber : 1 < (A.bipartiteBelow G.Adj w).card := (ht w hwA).symm ▸ htTwo
+  have hwFiber : 1 < (A.bipartiteBelow G.Adj w).card := by
+    rw [ht w hwA]
+    exact htTwo
   have hclique (u v : V) (hu : u ∈ A) (hv : v ∈ A) (hne : u ≠ v) : G.Adj u v := by
     have heq := eq_of_subset_of_card_le (neighborFinset_subset_erase_union_crossing hboundary hu) (by
       refine (card_union_le _ _).trans ?_
-      rw [card_erase_of_mem hu, hr_const u hu, card_neighborFinset_eq_degree,
-        hreg, haCard]
+      have hpos : 0 < A.card := card_pos.mpr ⟨u, hu⟩
+      rw [card_erase_of_mem hu, hr_const u hu, card_neighborFinset_eq_degree, hreg, ← haCard]
       omega)
     exact (G.mem_neighborFinset u v).mp
       (heq ▸ mem_union_left _ (mem_erase.mpr ⟨hne.symm, hv⟩))
@@ -347,7 +349,8 @@ theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
     rw [Nat.mul_comm A.card 2] at h
     omega
   have haCard : A.card = d := by
-    have h := (card_le_card (neighborFinset_subset_erase_union_crossing hboundary ha)).trans (card_union_le _ _)
+    have h := (card_le_card (neighborFinset_subset_erase_union_crossing hboundary ha)).trans
+      (card_union_le _ _)
     rw [card_neighborFinset_eq_degree, hreg, card_erase_of_mem ha, hr_const a ha, hrOne] at h
     rw [hrOne, mul_one] at hupper
     omega
