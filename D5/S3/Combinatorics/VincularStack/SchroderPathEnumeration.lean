@@ -6,7 +6,9 @@
    utility: none
    digest: A generating tree and diagonal insertion enumerate Schroeder paths. -/
 
-import Mathlib
+import Mathlib.Data.Bool.Count
+import Mathlib.Data.List.TakeWhile
+import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Combinatorics.Enumerative.DyckWord
 import D5.S3.Combinatorics.VincularStack.VincularStackSort
 

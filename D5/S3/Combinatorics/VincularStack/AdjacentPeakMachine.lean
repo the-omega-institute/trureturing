@@ -6,7 +6,10 @@
    utility: none
    digest: The adjacent peak stack sorts exactly the permutations avoiding 1324 and 2314. -/
 
-import Mathlib
+import Mathlib.Data.List.Basic
+import Mathlib.Data.List.TakeWhile
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Tactic.ByContra
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
