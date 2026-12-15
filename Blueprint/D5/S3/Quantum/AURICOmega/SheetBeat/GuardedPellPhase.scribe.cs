@@ -23,5 +23,4 @@ internal sealed class GuardedPellPhaseDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text("Start at the fixed Pell block and use a common retention in the interval (0,1]. Appending one row adds the logarithm of the exact row multiplier to the log of the phase ratio. The invariant block inequalities supply the domain conditions at every finite cut."))),
             DescribeRole.Theorem))));
-    }
 }
