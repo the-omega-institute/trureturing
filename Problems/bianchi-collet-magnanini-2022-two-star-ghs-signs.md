@@ -61,6 +61,21 @@ edge indicators while preserving its expectation, so its expectation
 is zero. This is the third joint cumulant, also for repeated edges.
 The edges {0,1} and {0,2} demonstrate a negative wedge coefficient.
 
+## Falsifier
+
+The counterexample requires a symmetric wedge interaction with a negative
+coefficient on an actual wedge and nonpositive third cumulants for every
+edge triple. A mismatch in the wedge normalization or any positive third
+cumulant for the stated three-vertex Gibbs law would invalidate the witness.
+
+## Evidence
+
+The Lean module `D5.S3.StatisticalMechanics.TwoStarGhsSignNecessityRefutation`
+proves `result : ¬ claim`. Its axiom closure is `propext`,
+`Classical.choice` and `Quot.sound`. The Blueprint derives the complement
+identity in the same normalization and explains why it applies to
+repeated edges.
+
 ## Triage
 
 The theorem gives a kernel-checked counterexample to the necessity
@@ -75,3 +90,9 @@ the interaction signs in Theorem 3.10 need not follow from GHS.
 The sufficient direction is the paper's Theorem 3.10. The description
 of the full parameter region satisfying the GHS inequalities remains
 open here.
+
+## ASSUMED-UNVERIFIED
+
+Whether an earlier publication gives the same counterexample remains
+unverified. The witness has positive fields, so the question of whether
+GHS alone forces nonnegative fields remains open here.
