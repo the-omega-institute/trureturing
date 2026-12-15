@@ -66,10 +66,6 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.ding_q5_modulus_
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.ding_q5_modulus_two` (`✓ std3`). ∎
 
-*Resolves.* `Problems/ding-2026-dual-indicator-mahler-order-modulus-two` (proved) by `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.ding_q5_modulus_two`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ding-2026-dual-indicator-mahler-order-modulus-two","declaration_gid":"D5/S1/Recurrence/DingDualIndicator/MahlerOrder.ding_q5_modulus_two","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yubo Ding (2026). *Structure, Complexity, and Sharp Boundaries of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v1>.

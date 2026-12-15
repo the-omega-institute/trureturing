@@ -84,8 +84,5 @@ internal sealed class DingDualIndicatorMahlerOrderDocument : IScribeDocumentDefi
                         + "independence to U(x^16). The first five observation rows have determinant "
                         + "6 at x = 1, so the first five dilations of F are independent. The six "
                         + "rows used for the cofactor operator give the relation of order five."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("ding-2026-dual-indicator-mahler-order-modulus-two"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 }
