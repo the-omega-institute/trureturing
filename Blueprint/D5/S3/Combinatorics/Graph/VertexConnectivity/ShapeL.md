@@ -22,13 +22,17 @@ $$\forall V \in Type,\; (\operatorname{Fintype}\left(V\right) \land \operatornam
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` (`✓ std3`). ∎
 
-*Resolves.* `Problems/basic-potocnik-2026-shape-l-nonattainment` (proved) by `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`.
+*Resolves.* `Problems/basic-potocnik-2026-shape-l-nonattainment` (proved) by `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.exists_degree_nine_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.five_le_vertexConnectivity_of_degree_nine` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity","resolution_kind":"proved"} -->
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL","resolution_kind":"proved"} -->
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.exists_degree_nine_shapeL","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.five_le_vertexConnectivity_of_degree_nine","resolution_kind":"proved"} -->
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL","resolution_kind":"proved"} -->
 

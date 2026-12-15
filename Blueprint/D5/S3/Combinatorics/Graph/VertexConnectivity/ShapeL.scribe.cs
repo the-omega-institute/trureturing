@@ -63,6 +63,8 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                     ResolutionKind.Proved,
                     [DeclarationHandle.Create(DegreeEightPrefix + "five_le_vertexConnectivity_of_degree_eight"),
                      DeclarationHandle.Create(DegreeEightPrefix + "exists_degree_eight_shapeL"),
+                     DeclarationHandle.Create(DegreeNinePrefix + "five_le_vertexConnectivity_of_degree_nine"),
+                     DeclarationHandle.Create(DegreeNinePrefix + "exists_degree_nine_shapeL"),
                      DeclarationHandle.Create(DegreeTenPrefix + "six_le_vertexConnectivity_of_degree_ten"),
                      DeclarationHandle.Create(DegreeTenPrefix + "exists_degree_ten_shapeL"),
                      DeclarationHandle.Create(DegreeTwelvePrefix + "six_le_vertexConnectivity_of_degree_twelve"),

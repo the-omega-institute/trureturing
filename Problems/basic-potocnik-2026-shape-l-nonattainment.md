@@ -18,14 +18,16 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, eight, nine, ten, and twelve. For every
+at degrees four, six, eight, nine, and ten, and at every even degree at least
+twelve congruent to zero or two modulo six. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
-four, four at degree six, five at degrees eight and nine, and six at degrees ten and twelve.
+four, four at degree six, five at degrees eight and nine, and six at degree ten
+and throughout the stated even-degree family.
 [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 [Degree-nine question #44560](https://github.com/the-omega-institute/trureturing/issues/44560)
 
@@ -250,14 +252,27 @@ The 42-vertex graph is isomorphic to row 5772 of `two_n42.g6` in Nino Bašić's
 census. It has 180 product edges and 72 crossing edges.
 [Census](https://graphsym.net/) · [Two-edge-orbit archive](https://atlas.graphsym.net/SmallNumberOfEdgeOrbits/two-edge-orbits.tar.bz2)
 
+The even-degree module proves `six_le_vertexConnectivity_of_even_degree`
+and `exists_even_degree_shapeL` for even $d \ge 12$ with $d \equiv 0$ or
+$2 \pmod 6$. Above degree twelve, a cut of size at most five forces
+$r \le 2$. When $r=1$, the internal neighborhood splits into equal
+nonempty label fibers, and their number lies between two and four and
+divides $d-1$. Only three is odd, and the residue of $d$ excludes it.
+When $r=2$, counting forces $t=d/2$. Disjoint labels on internal edges
+would leave too few vertices to support the internal degree. The
+intersection count then forces every label pair to be distinct, although
+there are more atom vertices than available pairs. The witness replaces
+$K_6$ in each product copy by $K_{d/2}$ and has the same six-vertex cut.
+[Even-degree Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.lean) · [Issue #44549](https://github.com/the-omega-institute/trureturing/issues/44549)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
 module certifies sharpness at degree four. The companion modules give the
-exact minima at degrees six, eight, ten, and twelve by universal bounds
+exact minima at degrees six, eight, nine, ten, and twelve by universal bounds
 and connected examples. The typed Scribe resolution includes the frozen
-lower-bound and sharpness theorems for degrees eight, ten, and twelve.
+lower-bound and sharpness theorems for degrees eight, nine, ten, and twelve.
 [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
 The degree-nine lower bound and sharpness theorems are included in the
@@ -265,7 +280,8 @@ degree-nine chapter. [Issue #44560](https://github.com/the-omega-institute/trure
 
 ## ASSUMED-UNVERIFIED
 
-The exact minima at composite degrees other than four, six, eight, nine, ten,
-and twelve are outside this dossier's proved scope. Literature priority
+This dossier leaves the exact minima at even degrees $d \ge 12$ with
+$d \equiv 4 \pmod 6$ and at odd composite degrees other than nine unresolved.
+Literature priority
 beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
