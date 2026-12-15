@@ -13,20 +13,17 @@ open Finset SimpleGraph LeanInformationAudit
 set_option autoImplicit false
 universe u
 
-private structure GraphParameters where
-  V : Type u
-  finite : Fintype V
-  decEq : DecidableEq V
-  graph : SimpleGraph V
-  decAdj : DecidableRel graph.Adj
+private abbrev GraphParameters :=
+  Σ V : Type u, Σ _ : Fintype V, Σ _ : DecidableEq V,
+    Σ G : SimpleGraph V, DecidableRel G.Adj
 
 private abbrev setSignature : Signature where
   Params := GraphParameters.{u}
-  State p := Finset p.V
+  State p := Finset p.1
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ p := Finset p.V
+  Output _ p := Finset p.1
   Anchor := Empty
   finiteAnchor := inferInstance
 
@@ -35,7 +32,7 @@ private def emptySet : Realization setSignature.{u} :=
 
 private def fullSet : Realization setSignature.{u} :=
   realize setSignature
-    (fun _ p _ => @Finset.univ p.V p.finite) (fun e => nomatch e)
+    (fun _ p _ => @Finset.univ p.1 p.2.1) (fun e => nomatch e)
 
 private abbrev TwoVertices := ULift.{u} Bool
 
@@ -58,7 +55,8 @@ private theorem setSensitivity (arena : Arena.{u + 1, u, 0, u, 0})
     exact (hAnchor.false e).elim
 
 private def actualClosure : Realization setSignature.{u} :=
-  realize setSignature (fun _ p A => @closure p.V p.finite p.decEq p.graph p.decAdj A)
+  realize setSignature
+    (fun _ p A => @closure p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A)
     (fun e => nomatch e)
 
 private theorem closureDepends : ObservationalDependence setSignature.{u} actualClosure := by
@@ -69,7 +67,8 @@ private theorem closureDepends : ObservationalDependence setSignature.{u} actual
   decide
 
 private def actualBoundary : Realization setSignature.{u} :=
-  realize setSignature (fun _ p A => @boundary p.V p.finite p.decEq p.graph p.decAdj A)
+  realize setSignature
+    (fun _ p A => @boundary p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A)
     (fun e => nomatch e)
 
 private theorem boundaryDepends : ObservationalDependence setSignature.{u} actualBoundary := by
@@ -80,7 +79,8 @@ private theorem boundaryDepends : ObservationalDependence setSignature.{u} actua
   decide
 
 private def actualOpposite : Realization setSignature.{u} :=
-  realize setSignature (fun _ p A => @opposite p.V p.finite p.decEq p.graph p.decAdj A)
+  realize setSignature
+    (fun _ p A => @opposite p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A)
     (fun e => nomatch e)
 
 private theorem oppositeDepends : ObservationalDependence setSignature.{u} actualOpposite := by
@@ -129,7 +129,7 @@ def closureMembershipAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize setSignature.{u}
-    (fun _ p A => @closure p.V p.finite p.decEq p.graph p.decAdj A) (fun e => nomatch e))
+    (fun _ p A => @closure p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -187,7 +187,7 @@ def boundaryMembershipAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize setSignature.{u}
-    (fun _ p A => @boundary p.V p.finite p.decEq p.graph p.decAdj A) (fun e => nomatch e))
+    (fun _ p A => @boundary p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -245,7 +245,7 @@ def oppositeMembershipAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize setSignature.{u}
-    (fun _ p A => @opposite p.V p.finite p.decEq p.graph p.decAdj A) (fun e => nomatch e))
+    (fun _ p A => @opposite p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -300,7 +300,7 @@ def submodularAudit :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize setSignature.{u}
-    (fun _ p A => @boundary p.V p.finite p.decEq p.graph p.decAdj A) (fun e => nomatch e))
+    (fun _ p A => @boundary p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 A) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
