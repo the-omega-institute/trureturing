@@ -2,12 +2,11 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve
    mirror-E: none(waiver:no-computational-evidence)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.DegreeSum]
+   anchors: [mathlib/module/Mathlib.Combinatorics.Enumerative.DoubleCounting]
    utility: none
    digest: The minimum vertex connectivity at degree twelve in shape L equals six. -/
 
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Vertex connectivity at degree twelve in shape (L)
@@ -311,7 +310,7 @@ private theorem atom_label_intersection_split {r t n : ℕ} (hL : ShapeL G U)
       apply sum_const_nat
       intro z hz
       have hvz : G.Adj v z := ((mem_bipartiteAbove G.Adj).mp hz).2
-      have hmem := (mem_bipartiteBelow G.Adj).mpr (t := A) ⟨hv, hvz⟩
+      have hmem : v ∈ A.bipartiteBelow G.Adj z := (mem_bipartiteBelow G.Adj).mpr ⟨hv, hvz⟩
       change ((A.erase v).filter (fun w => G.Adj w z)).card = t - 1
       rw [filter_erase]
       change ((A.bipartiteBelow G.Adj z).erase v).card = t - 1
@@ -338,7 +337,8 @@ private theorem atom_pair_label_obstruction (hL : ShapeL G U) (hsub : A ⊆ U)
           obtain ⟨hwA, hvw⟩ := (mem_bipartiteAbove G.Adj).mp hw
           exact mem_erase.mpr ⟨hvw.ne.symm, hwA⟩
         rw [show (missing v).card = A.card - 1 - 10 by
-          rw [missing, card_sdiff_of_subset hNsub, card_erase_of_mem hv, hdegree v hv]]
+          change (A.erase v \ A.bipartiteAbove G.Adj v).card = _
+          rw [card_sdiff_of_subset hNsub, card_erase_of_mem hv, hdegree v hv]]
         omega
   obtain ⟨a, ha⟩ := hA
   have hca := hsplit a ha
@@ -353,10 +353,11 @@ private theorem atom_pair_label_obstruction (hL : ShapeL G U) (hsub : A ⊆ U)
       rw [← he, inter_self]
       exact hr v hv
     by_cases hadj : G.Adj v w
-    · have h := hedge v hv w hw hadj
+    · have h : (label v ∩ label w).card = c := hedge v hv w hw hadj
       omega
     · have hmem : w ∈ missing v := by
-        simp [missing, mem_bipartiteAbove, hne.symm, hw, hadj]
+        exact mem_sdiff.mpr ⟨mem_erase.mpr ⟨Ne.symm hne, hw⟩,
+          fun hwN => hadj ((mem_bipartiteAbove G.Adj).mp hwN).2⟩
       have hle := single_le_sum (f := fun z => (label v ∩ label z).card)
         (fun _ _ => Nat.zero_le _) hmem
       have hzero := hsplit v hv
@@ -381,7 +382,7 @@ private theorem atom_triple_label_obstruction (hL : ShapeL G U) (hsub : A ⊆ U)
       exact mem_erase.mpr ⟨hvw.ne.symm, hwA⟩
     · rw [card_erase_of_mem hv, hsize, hdegree v hv]
   have h := hsplit v hv
-  rw [hclique, sdiff_self, sum_empty] at h
+  simp only [hclique, sdiff_self, bot_eq_empty, sum_empty, add_zero] at h
   omega
 
 /-- Every finite connected 12-regular graph of shape (L) has vertex connectivity at least six. -/
@@ -423,5 +424,235 @@ theorem six_le_vertexConnectivity_of_degree_twelve
       (fun v hv => by simpa only [hr₃] using hdegree v hv)
 
 end Atom
+
+private abbrev ProductVertex := ULift.{u} (Fin 2) × Fin 3 × Fin 6
+private abbrev BoundaryVertex := Fin 3 × Fin 2
+private abbrev DegreeTwelveVertex := ProductVertex.{u} ⊕ BoundaryVertex
+
+private def degreeTwelveAdj : DegreeTwelveVertex.{u} → DegreeTwelveVertex.{u} → Prop
+  | .inl x, .inl y => x.1 = y.1 ∧ x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2
+  | .inl x, .inr z => x.2.1 = z.1
+  | .inr z, .inl x => x.2.1 = z.1
+  | .inr _, .inr _ => False
+
+private def degreeTwelveGraph : SimpleGraph DegreeTwelveVertex.{u} where
+  Adj := degreeTwelveAdj
+  symm := by
+    intro x y h
+    cases x <;> cases y
+    · exact ⟨h.1.symm, h.2.1.symm, h.2.2.symm⟩
+    · exact h
+    · exact h
+    · exact h
+  loopless := by
+    intro x
+    cases x with
+    | inl x => exact fun h => h.2.1 rfl
+    | inr _ => exact id
+
+private instance degreeTwelveDecidableAdj : DecidableRel degreeTwelveGraph.{u}.Adj :=
+  fun x y => match x, y with
+  | .inl x, .inl y =>
+    inferInstanceAs (Decidable (x.1 = y.1 ∧ x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2))
+  | .inl x, .inr z => inferInstanceAs (Decidable (x.2.1 = z.1))
+  | .inr z, .inl x => inferInstanceAs (Decidable (x.2.1 = z.1))
+  | .inr _, .inr _ => inferInstanceAs (Decidable False)
+
+private def degreeTwelveU : Finset DegreeTwelveVertex.{u} :=
+  univ.filter fun v => v.isLeft = true
+
+@[simp] private theorem product_mem_U (x : ProductVertex.{u}) : .inl x ∈ degreeTwelveU := by
+  simp [degreeTwelveU]
+
+@[simp] private theorem boundary_not_mem_U (z : BoundaryVertex) : .inr z ∉ degreeTwelveU.{u} := by
+  simp [degreeTwelveU]
+
+private theorem mem_U_iff (v : DegreeTwelveVertex.{u}) :
+    v ∈ degreeTwelveU ↔ ∃ x : ProductVertex.{u}, v = .inl x := by
+  cases v <;> simp
+
+private theorem not_mem_U_iff (v : DegreeTwelveVertex.{u}) :
+    v ∉ degreeTwelveU ↔ ∃ z : BoundaryVertex, v = .inr z := by
+  cases v <;> simp
+
+private def degreeTwelveIso (s : Equiv.Perm (ULift.{u} (Fin 2))) (p : Equiv.Perm (Fin 3))
+    (q : Equiv.Perm (Fin 6)) (b : Equiv.Perm (Fin 2)) : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u} where
+  toEquiv := Equiv.sumCongr (Equiv.prodCongr s (Equiv.prodCongr p q)) (Equiv.prodCongr p b)
+  map_rel_iff' := by
+    intro x y
+    cases x <;> cases y <;> simp [degreeTwelveGraph, degreeTwelveAdj]
+
+private theorem perm_maps_pair {X : Type*} [DecidableEq X] {x y a b : X} (hxy : x ≠ y)
+    (hab : a ≠ b) : ∃ f : Equiv.Perm X, f x = a ∧ f y = b := by
+  let g := Equiv.swap x a
+  have hg : g x = a := Equiv.swap_apply_left _ _
+  have hgy : g y ≠ a := fun h => hxy (g.injective (hg.trans h.symm))
+  refine ⟨g.trans (Equiv.swap (g y) b), ?_, ?_⟩
+  · change Equiv.swap (g y) b (g x) = a
+    rw [hg, Equiv.swap_apply_of_ne_of_ne hgy.symm hab]
+  · exact Equiv.swap_apply_left _ _
+
+private theorem degreeTwelve_internal_trans (u v x y : ProductVertex.{u})
+    (huv : degreeTwelveAdj (.inl u) (.inl v)) (hxy : degreeTwelveAdj (.inl x) (.inl y)) :
+    ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u}, f (.inl u) = .inl x ∧ f (.inl v) = .inl y := by
+  obtain ⟨huv₀, huv₁, huv₂⟩ := huv
+  obtain ⟨hxy₀, hxy₁, hxy₂⟩ := hxy
+  obtain ⟨p, hp₁, hp₂⟩ := perm_maps_pair huv₁ hxy₁
+  obtain ⟨q, hq₁, hq₂⟩ := perm_maps_pair huv₂ hxy₂
+  refine ⟨degreeTwelveIso (Equiv.swap u.1 x.1) p q (Equiv.refl _), ?_, ?_⟩
+  · change Sum.inl (Equiv.swap u.1 x.1 u.1, p u.2.1, q u.2.2) = Sum.inl x
+    simp [hp₁, hq₁]
+  · change Sum.inl (Equiv.swap u.1 x.1 v.1, p v.2.1, q v.2.2) = Sum.inl y
+    simp [← huv₀, hxy₀, hp₂, hq₂]
+
+private theorem degreeTwelve_cross_trans (u x : ProductVertex.{u}) (w z : BoundaryVertex)
+    (huw : degreeTwelveAdj (.inl u) (.inr w)) (hxz : degreeTwelveAdj (.inl x) (.inr z)) :
+    ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u}, f (.inl u) = .inl x ∧ f (.inr w) = .inr z := by
+  change u.2.1 = w.1 at huw
+  change x.2.1 = z.1 at hxz
+  let p := Equiv.swap u.2.1 x.2.1
+  refine ⟨degreeTwelveIso (Equiv.swap u.1 x.1) p (Equiv.swap u.2.2 x.2.2)
+    (Equiv.swap w.2 z.2), ?_, ?_⟩
+  · change Sum.inl (Equiv.swap u.1 x.1 u.1, p u.2.1, Equiv.swap u.2.2 x.2.2 u.2.2) = Sum.inl x
+    simp [p]
+  · change Sum.inr (p w.1, Equiv.swap w.2 z.2 w.2) = Sum.inr z
+    simp [p, ← huw, hxz]
+
+private abbrev commonNeighborCount (x y : DegreeTwelveVertex.{u}) : ℕ :=
+  (degreeTwelveGraph.neighborFinset x ∩ degreeTwelveGraph.neighborFinset y).card
+
+private theorem commonNeighborCount_map (f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u})
+    (x y : DegreeTwelveVertex.{u}) : commonNeighborCount x y = commonNeighborCount (f x) (f y) := by
+  apply card_equiv f.toEquiv
+  intro z
+  change z ∈ _ ↔ f z ∈ _
+  simp only [mem_inter, mem_neighborFinset, f.map_adj_iff]
+
+private abbrev productZero : ProductVertex.{u} := (⟨0⟩, 0, 0)
+private abbrev productNext : ProductVertex.{u} := (⟨0⟩, 1, 1)
+private abbrev boundaryZero : BoundaryVertex := (0, 0)
+
+private theorem degreeTwelve_internal_commonNeighbors (x y : ProductVertex.{u})
+    (hxy : degreeTwelveAdj (.inl x) (.inl y)) : commonNeighborCount (.inl x) (.inl y) = 4 := by
+  obtain ⟨f, hfx, hfy⟩ := degreeTwelve_internal_trans x y productZero productNext hxy (by decide)
+  rw [commonNeighborCount_map f, hfx, hfy]
+  decide
+
+private theorem degreeTwelve_cross_commonNeighbors (x : ProductVertex.{u}) (z : BoundaryVertex)
+    (hxz : degreeTwelveAdj (.inl x) (.inr z)) : commonNeighborCount (.inl x) (.inr z) = 0 := by
+  obtain ⟨f, hfx, hfz⟩ := degreeTwelve_cross_trans x productZero z boundaryZero hxz (by decide)
+  rw [commonNeighborCount_map f, hfx, hfz]
+  decide
+
+private theorem product_has_internal_neighbor :
+    ∀ x : ProductVertex.{u}, ∃ y : ProductVertex.{u}, degreeTwelveAdj (.inl x) (.inl y) := by
+  decide
+
+private theorem degreeTwelve_mem_U_iff (x : DegreeTwelveVertex.{u}) :
+    x ∈ degreeTwelveU ↔ ∃ y, degreeTwelveGraph.Adj x y ∧ commonNeighborCount x y = 4 := by
+  cases x with
+  | inl x =>
+    obtain ⟨y, hxy⟩ := product_has_internal_neighbor x
+    exact ⟨fun _ => ⟨.inl y, hxy, degreeTwelve_internal_commonNeighbors x y hxy⟩,
+      fun _ => product_mem_U x⟩
+  | inr z =>
+    refine ⟨fun h => (boundary_not_mem_U z h).elim, ?_⟩
+    rintro ⟨y, hzy, hcount⟩
+    cases y with
+    | inl y =>
+      have hzero := degreeTwelve_cross_commonNeighbors y z hzy
+      have heq : commonNeighborCount (.inr z) (.inl y) = commonNeighborCount (.inl y) (.inr z) :=
+        congrArg Finset.card (inter_comm _ _)
+      omega
+    | inr _ => exact hzy.elim
+
+private theorem degreeTwelve_shape : ShapeL degreeTwelveGraph.{u} degreeTwelveU := by
+  constructor
+  · intro f x
+    simp only [degreeTwelve_mem_U_iff]
+    constructor
+    · rintro ⟨y, hxy, hcount⟩
+      refine ⟨f.symm y, f.map_adj_iff.mp (by simpa using hxy), ?_⟩
+      simpa using (commonNeighborCount_map f x (f.symm y)).trans hcount
+    · rintro ⟨y, hxy, hcount⟩
+      exact ⟨f y, f.map_adj_iff.mpr hxy, (commonNeighborCount_map f x y).symm.trans hcount⟩
+  · intro x y h
+    by_cases hx : x ∈ degreeTwelveU
+    · obtain ⟨x, rfl⟩ := (mem_U_iff x).mp hx
+      obtain ⟨y, rfl⟩ := (mem_U_iff y).mp (h.mp hx)
+      refine ⟨degreeTwelveIso (Equiv.swap x.1 y.1) (Equiv.swap x.2.1 y.2.1)
+        (Equiv.swap x.2.2 y.2.2) (Equiv.refl _), ?_⟩
+      change Sum.inl (Equiv.swap x.1 y.1 x.1, Equiv.swap x.2.1 y.2.1 x.2.1,
+        Equiv.swap x.2.2 y.2.2 x.2.2) = Sum.inl y
+      simp
+    · obtain ⟨x, rfl⟩ := (not_mem_U_iff x).mp hx
+      obtain ⟨y, rfl⟩ := (not_mem_U_iff y).mp (fun hy => hx (h.mpr hy))
+      refine ⟨degreeTwelveIso (Equiv.refl _) (Equiv.swap x.1 y.1) (Equiv.refl _)
+        (Equiv.swap x.2 y.2), ?_⟩
+      change Sum.inr (Equiv.swap x.1 y.1 x.1, Equiv.swap x.2 y.2 x.2) = Sum.inr y
+      simp
+  · intro x y hx hy
+    obtain ⟨_, rfl⟩ := (not_mem_U_iff x).mp hx
+    obtain ⟨_, rfl⟩ := (not_mem_U_iff y).mp hy
+    exact id
+  · exact ⟨.inl productZero, product_mem_U _, .inl productNext, product_mem_U _, by decide⟩
+  · exact ⟨.inl productZero, product_mem_U _, .inr boundaryZero, boundary_not_mem_U _, by decide⟩
+  · intro u v x y hu hv hx hy huv hxy
+    obtain ⟨u, rfl⟩ := (mem_U_iff u).mp hu
+    obtain ⟨v, rfl⟩ := (mem_U_iff v).mp hv
+    obtain ⟨x, rfl⟩ := (mem_U_iff x).mp hx
+    obtain ⟨y, rfl⟩ := (mem_U_iff y).mp hy
+    obtain ⟨f, hf⟩ := degreeTwelve_internal_trans u v x y huv hxy
+    exact ⟨f, Or.inl hf⟩
+  · intro u w x z hu hw hx hz huw hxz
+    obtain ⟨u, rfl⟩ := (mem_U_iff u).mp hu
+    obtain ⟨w, rfl⟩ := (not_mem_U_iff w).mp hw
+    obtain ⟨x, rfl⟩ := (mem_U_iff x).mp hx
+    obtain ⟨z, rfl⟩ := (not_mem_U_iff z).mp hz
+    exact degreeTwelve_cross_trans u x w z huw hxz
+
+private theorem degreeTwelve_connected : degreeTwelveGraph.{u}.Connected := by
+  refine (connected_iff_exists_forall_reachable (G := degreeTwelveGraph)).mpr ⟨.inr boundaryZero, ?_⟩
+  have hproduct (x : ProductVertex.{u}) : degreeTwelveGraph.Reachable (.inr boundaryZero) (.inl x) := by
+    by_cases hlabel : x.2.1 = 0
+    · exact (show degreeTwelveAdj (.inr boundaryZero) (.inl x) from hlabel
+      : degreeTwelveGraph.Adj (.inr boundaryZero) (.inl x)).reachable
+    · obtain ⟨j, hj⟩ : ∃ j : Fin 6, j ≠ x.2.2 := (by decide : ∀ k : Fin 6, ∃ j : Fin 6, j ≠ k) _
+      let y : ProductVertex.{u} := (x.1, 0, j)
+      exact (show degreeTwelveGraph.Adj (.inr boundaryZero) (.inl y) from rfl).reachable.trans
+        (show degreeTwelveGraph.Adj (.inl y) (.inl x) from ⟨rfl, hlabel.symm, hj⟩).reachable
+  rintro (x | z)
+  · exact hproduct x
+  · let x : ProductVertex.{u} := (⟨0⟩, z.1, 0)
+    exact (hproduct x).trans
+      (show degreeTwelveGraph.Adj (.inl x) (.inr z) from rfl).reachable
+
+private theorem degreeTwelve_regular : ∀ v, degreeTwelveGraph.{u}.degree v = 12 := by
+  decide
+
+private theorem degree_twelve_sharp :
+    ShapeL degreeTwelveGraph.{u} degreeTwelveU ∧ degreeTwelveGraph.{u}.Connected ∧
+      (∀ v, degreeTwelveGraph.{u}.degree v = 12) ∧ vertexConnectivity degreeTwelveGraph.{u} = 6 := by
+  refine ⟨degreeTwelve_shape, degreeTwelve_connected, degreeTwelve_regular, le_antisymm ?_ ?_⟩
+  · let A : Finset DegreeTwelveVertex.{u} := univ.filter fun v => match v with
+      | .inl x => x.1 = ⟨0⟩
+      | .inr _ => False
+    let W : Finset DegreeTwelveVertex.{u} := univ \ degreeTwelveU
+    have hA : A.Nonempty := ⟨.inl productZero, by decide⟩
+    have hfar : (opposite degreeTwelveGraph A).Nonempty := ⟨.inl (⟨1⟩, 0, 0), by decide⟩
+    have hb : boundary degreeTwelveGraph A = W := by decide
+    have hcard : W.card = 6 := by decide
+    exact hcard ▸ connectivity_le_cut degreeTwelveGraph (hb ▸ boundary_separates hA hfar)
+  · exact six_le_vertexConnectivity_of_degree_twelve degreeTwelve_connected degreeTwelve_regular
+      degreeTwelve_shape
+
+/-- A finite, connected, 12-regular graph of shape (L) with vertex connectivity six. -/
+theorem exists_degree_twelve_shapeL :
+    ∃ (G : SimpleGraph ((ULift.{u} (Fin 2) × Fin 3 × Fin 6) ⊕ (Fin 3 × Fin 2)))
+      (U : Finset ((ULift.{u} (Fin 2) × Fin 3 × Fin 6) ⊕ (Fin 3 × Fin 2)))
+      (adj : DecidableRel G.Adj),
+      letI := adj
+      ShapeL G U ∧ G.Connected ∧ (∀ v, G.degree v = 12) ∧ vertexConnectivity G = 6 :=
+  ⟨degreeTwelveGraph, degreeTwelveU, degreeTwelveDecidableAdj, degree_twelve_sharp⟩
 
 end D5.S3.Combinatorics.Graph.VertexConnectivity
