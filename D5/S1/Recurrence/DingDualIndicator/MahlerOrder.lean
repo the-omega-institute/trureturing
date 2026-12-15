@@ -10,6 +10,7 @@ import D5.S1.Recurrence.DingDualIndicator.KernelRank
 import Batteries.Tactic.OpenPrivate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Correctness
 import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.RingTheory.PowerSeries.Expand
 
 /-!
@@ -615,9 +616,21 @@ def HasHomogeneousMahlerOrder (f : PowerSeries ℚ) (k : ℕ) : Prop :=
 
 /-! ## The coefficient test through degree three -/
 
-private def digitSample : ℕ → ℕ → Fin 7 → ℤ
-  | 0, _ => initial
-  | t+1, n => (if n % 2 = 0 then evenDigit else oddDigit) *ᵥ digitSample t (n/2)
+private def digitSampleArray : ℕ → ℕ → Array ℤ
+  | 0, _ => Array.ofFn initial
+  | t+1, n =>
+    let prev := digitSampleArray t (n/2)
+    Array.ofFn ((if n % 2 = 0 then evenDigit else oddDigit) *ᵥ
+      fun i => prev.getD (i : Fin 7).val 0)
+
+private def digitSample (t n : ℕ) (i : Fin 7) : ℤ :=
+  (digitSampleArray t n).getD i.val 0
+
+private theorem digitSample_succ (t n : ℕ) :
+    digitSample (t+1) n = (if n % 2 = 0 then evenDigit else oddDigit) *ᵥ digitSample t (n/2) := by
+  funext i
+  simp [digitSample, digitSampleArray, Array.getD]
+  rfl
 
 private theorem digitSample_eq (t n : ℕ) (hn : n < 2^t) :
     (fun i => (digitSample t n i : ℚ)) = digitVector n := by
@@ -625,9 +638,11 @@ private theorem digitSample_eq (t n : ℕ) (hn : n < 2^t) :
   | zero =>
     have : n = 0 := by simpa using hn
     subst n
-    exact digitVector_zero.symm
+    funext i
+    simpa [digitSample, digitSampleArray, Array.getD] using (congrFun digitVector_zero i).symm
   | succ t ih =>
     have hm : n/2 < 2^t := by rw [pow_succ] at hn; omega
+    rw [digitSample_succ]
     funext i
     change (Int.castRingHom ℚ) (((if n % 2 = 0 then evenDigit else oddDigit) *ᵥ
       digitSample t (n/2)) i) = digitVector n i
@@ -815,12 +830,88 @@ private theorem det_small {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fin (n
   rw [load_store, BirdDet.birdDetSpec_eq_det, BirdDet.Spec.birdDetSpec_succ, load_birdIter]
 
 
-set_option maxRecDepth 20000 in
-set_option cbv.maxSteps 2500000 in
-set_option maxHeartbeats 0 in
+/-- Row swaps put usable pivots on the diagonal of the coefficient test. -/
+private def pivotOrder : Equiv.Perm (Fin 20) :=
+  Equiv.swap 0 3 *
+  Equiv.swap 1 3 *
+  Equiv.swap 2 5 *
+  Equiv.swap 6 7 *
+  Equiv.swap 8 15 *
+  Equiv.swap 9 10 *
+  Equiv.swap 11 15 *
+  Equiv.swap 13 16 *
+  Equiv.swap 14 15 *
+  Equiv.swap 16 17
+
+/-- Integer row multipliers for an exact triangularization certificate. -/
+private def elimination : Matrix (Fin 20) (Fin 20) ℤ :=
+  !![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, 0, 0, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, 0, -1, -1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     -1, -2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, 0, -2, -5, 4, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     1, 2, -2, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, -1, 0, 0, -1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0;
+     0, -2, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0;
+     0, 0, -5, 0, 0, -2, 0, 0, 0, 0, 4, 2, 0, 1, 0, 0, 0, 0, 0, 0;
+     6, 14, 0, 0, 0, 0, 0, -5, 0, 2, -6, 0, -1, 0, 2, 0, 0, 0, 0, 0;
+     -3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0;
+     9, -6, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, -3, 1, 0, 0, 0;
+     0, 0, 0, -2, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0;
+     22, -18, 0, 0, 0, 0, 0, 10, 0, -8, 5, 0, -5, 0, 0, -9, -2, 0, 5, 0;
+     8, -24, 0, 14, 0, 0, 7, 0, 0, 0, 4, 0, 4, 0, -10, -4, 0, -7, -2, 6]
+
+private def triangularTest : Matrix (Fin 20) (Fin 20) ℤ :=
+  elimination * coefficientTest.submatrix pivotOrder id
+
+private def checkTriangle (A : Matrix (Fin 20) (Fin 20) ℤ) (upper : Bool) : Bool :=
+  (List.finRange 20).all fun i => (List.finRange 20).all fun j =>
+    if (if upper then j < i else i < j) then A i j == 0 else true
+
+private theorem checkTriangle_spec (A : Matrix (Fin 20) (Fin 20) ℤ) (upper : Bool)
+    (h : checkTriangle A upper = true) (i j : Fin 20)
+    (hij : if upper then j < i else i < j) : A i j = 0 := by
+  have hi := List.all_eq_true.mp h i (by simp)
+  have hj := List.all_eq_true.mp hi j (by simp)
+  simpa [hij] using hj
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem lower_elimination : elimination.IsLowerTriangular := by
+  have h : checkTriangle elimination false = true := by decide +kernel
+  intro i j hij
+  exact checkTriangle_spec _ false h i j hij
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem upper_test : triangularTest.IsUpperTriangular := by
+  have h : checkTriangle triangularTest true = true := by decide +kernel
+  intro i j hij
+  exact checkTriangle_spec _ true h i j hij
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem elimination_diag : (∏ i : Fin 20, elimination i i) = 60 := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem test_diag : (∏ i : Fin 20, triangularTest i i) = -5898240 := by
+  decide +kernel
+
 private theorem coefficientTest_det : coefficientTest.det = -98304 := by
-  rw [det_small]
-  cbv
+  have hsign : Equiv.Perm.sign pivotOrder = 1 := by
+    simp [pivotOrder, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
+  have h := det_of_isUpperTriangular upper_test
+  rw [test_diag, triangularTest, det_mul, det_permute, hsign,
+    det_of_isLowerTriangular elimination lower_elimination, elimination_diag] at h
+  norm_num at h
+  linarith
 
 set_option cbv.maxSteps 200000 in
 private theorem observation_integer_det : (observation (1 : ℤ) 4).det = 6 := by
@@ -861,14 +952,15 @@ private theorem order_five : HasHomogeneousMahlerOrder modulusTwoSeries 5 := by
   · simpa only [dotProduct, Function.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply]
       using operator_relation
 
+/-- The set of all homogeneous 2-Mahler orders of a rational formal series. -/
+def homogeneousMahlerOrders (f : PowerSeries ℚ) : Set ℕ :=
+  {k | HasHomogeneousMahlerOrder f k}
+
 /-- Five is attained and every smaller homogeneous order is excluded. -/
-theorem ding_q5_modulus_two (k : ℕ) :
-    (HasHomogeneousMahlerOrder modulusTwoSeries k ∧ k ≤ 5) ↔ k = 5 := by
-  constructor
-  · rintro ⟨h, hle⟩
-    by_contra hne
-    exact no_order_lt_five coefficientTest_det observation_det_ne_zero k (by omega) h
-  · rintro rfl
-    exact ⟨order_five, le_rfl⟩
+theorem ding_q5_modulus_two : IsLeast (homogeneousMahlerOrders modulusTwoSeries) 5 := by
+  refine ⟨order_five, ?_⟩
+  intro k hk
+  by_contra! h
+  exact no_order_lt_five coefficientTest_det observation_det_ne_zero k h hk
 
 end D5.S1.Recurrence.DingDualIndicator
