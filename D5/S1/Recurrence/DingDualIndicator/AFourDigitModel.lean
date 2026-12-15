@@ -8,6 +8,8 @@
 
 import D5.S1.Recurrence.DingDualIndicator.MahlerOrder
 
+/-! The two digits act on the consecutive values in Ding’s modulus-four recurrence. -/
+
 open scoped BigOperators Matrix
 open Matrix
 
@@ -23,7 +25,7 @@ def aFour : ℕ → ℕ
     else u + aFour ((n+2)/2 + if u % 4 = 0 then 0 else 1)
 termination_by n => n
 decreasing_by
-  all_goals split <;> omega
+  all_goals first | omega | (split <;> omega)
 
 private theorem aFour_even (n : ℕ) : aFour (2*n) = aFour n := by
   cases n with
@@ -100,7 +102,7 @@ private theorem admissible_pair (n : ℕ) (hn : n ≠ 0) :
   | h n ih =>
     by_cases h : n = 1
     · subst n
-      exact Or.inr (Or.inl (by decide))
+      exact Or.inr (Or.inl (by rw [aFour.eq_2]))
     have hhalf := admissible_children _ _ (ih (n/2) (by omega) (by omega))
     rcases (show n = 2*(n/2) ∨ n = 2*(n/2)+1 by omega) with he | ho
     · generalize n/2 = m at he hhalf
@@ -110,6 +112,7 @@ private theorem admissible_pair (n : ℕ) (hn : n ≠ 0) :
       rw [ho, aFour_odd _ (by omega), show 2*m+1+1 = 2*(m+1) by omega, aFour_even]
       exact hhalf.2
 
+set_option maxHeartbeats 4000000 in
 private theorem pair_routes (r s : Fin 4) :
     (r ≠ 2 ∨ s = 1 ∨ s = 3) →
     ∀ u v : ℕ,
@@ -162,7 +165,7 @@ theorem digitVector_even (n : ℕ) : digitVector (2*n) = evenDigit *ᵥ digitVec
 theorem digitVector_odd (n : ℕ) : digitVector (2*n+1) = oddDigit *ᵥ digitVector n := by
   by_cases hn : n = 0
   · subst n
-    have ha : aFour 2 = 1 := aFour_even 1
+    have ha : aFour 2 = 1 := (aFour_even 1).trans aFour.eq_2
     simp only [Nat.mul_zero, Nat.zero_add, digitVector, one_ne_zero, ite_false, ite_true,
       aFour.eq_2, ha]
     decide +kernel
