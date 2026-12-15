@@ -8,9 +8,12 @@
 
 import D5.S3.Combinatorics.Graph.CayleyGraphs.SquareGridDegree
 import D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors
+import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.Copy
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Order.Setoid.Basic
 import Mathlib.Tactic.Abel
 
 /-!
@@ -21,7 +24,7 @@ Cayley hosts*, arXiv:2612.18350v1, Theorem 3.1 and Section 6.
 namespace CayleyOpenTwins
 
 open SimpleGraph Finset
-open scoped Classical
+open scoped Classical Pointwise
 open D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors (blowUp)
 
 variable {V W : Type*} [Fintype V] [Fintype W]
@@ -33,20 +36,14 @@ private theorem degree_blowUp (G : SimpleGraph V) (q : ℕ) (v : V × Fin q) :
     (blowUp G q).degree v = G.degree v.1 * q := by
   rw [← card_neighborSet_eq_degree, ← card_neighborSet_eq_degree]
   let e : (blowUp G q).neighborSet v ≃ G.neighborSet v.1 × Fin q :=
-    { toFun := fun w => (⟨w.val.1, w.property⟩, w.val.2)
-      invFun := fun w => ⟨(w.1.val, w.2), w.1.property⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
+    Equiv.prodSubtypeFstEquivSubtypeProd
   simpa using Fintype.card_congr e
 
 private def deletedEmbedding (Y : SimpleGraph V) (x : V) (q : ℕ) :
-    blowUp (delete Y x) q ↪g blowUp Y q where
-  toFun v := (v.1.val, v.2)
-  inj' := by
-    intro a b h
-    exact Prod.ext (Subtype.ext (congrArg (fun v : V × Fin q => v.1) h))
-      (congrArg (fun v : V × Fin q => v.2) h)
-  map_rel_iff' := Iff.rfl
+    blowUp (delete Y x) q ↪g blowUp Y q :=
+  SimpleGraph.Embedding.comap
+    ((Function.Embedding.subtype (· ≠ x)).prodMap (Function.Embedding.refl (Fin q)))
+    (blowUp Y q)
 
 omit [Fintype W] in
 private theorem mem_image (G : SimpleGraph V) (H : SimpleGraph W) (f : G ↪g H)
@@ -96,12 +93,7 @@ private theorem max_degree_forces_host_degree (Y : SimpleGraph V) (H : SimpleGra
   have : Nonempty (↑({v : V | v ≠ x} : Set V)) := hn
   obtain ⟨v, hv⟩ := (delete Y x).exists_maximal_degree_vertex
   let w : ↑({v : V | v ≠ x} : Set V) × Fin q := (v, ⟨0, hq⟩)
-  have hle : (blowUp (delete Y x) q).degree w ≤ H.degree (f w) := by
-    rw [← card_neighborSet_eq_degree, ← card_neighborSet_eq_degree]
-    exact Fintype.card_le_of_injective
-      (fun z : (blowUp (delete Y x) q).neighborSet w =>
-        (⟨f z, f.map_adj_iff.mpr z.property⟩ : H.neighborSet (f w)))
-      (fun a b h => Subtype.ext (f.injective (congrArg Subtype.val h)))
+  have hle : (blowUp (delete Y x) q).degree w ≤ H.degree (f w) := f.toCopy.degree_le w
   rw [degree_blowUp, hH.degree_eq] at hle
   change (delete Y x).degree v * q ≤ d at hle
   rwa [← hv, hmax] at hle
@@ -184,20 +176,16 @@ private theorem cut_bound_data (Y : SimpleGraph V) (H : SimpleGraph W) (x : V)
     ((mem_image _ _ f v).not.mpr hv)
 
 private noncomputable def splitDeleted (x : V) (q : ℕ) :
-    (↑({v : V | v ≠ x} : Set V) × Fin q) ⊕ Fin q ≃ V × Fin q where
-  toFun := Sum.elim (fun v => (v.1.val, v.2)) (fun i => (x, i))
-  invFun v := if h : v.1 = x then .inr v.2 else .inl (⟨v.1, h⟩, v.2)
-  left_inv := by
-    rintro (v | i)
-    · have hp : v.1.val ≠ x := v.1.property
-      simp [hp]
-    · simp
-  right_inv := by
-    intro v
-    by_cases h : v.1 = x
-    · simp only [dite_eq_left h, Sum.elim_inr]
-      exact Prod.ext h.symm rfl
-    · simp [h]
+    (↑({v : V | v ≠ x} : Set V) × Fin q) ⊕ Fin q ≃ V × Fin q := by
+  let single : {v : V // ¬ v ≠ x} ≃ PUnit.{1} :=
+    (Equiv.subtypeEquivRight fun _ => not_ne_iff).trans (Equiv.Set.singleton x)
+  calc
+    _ ≃ ({v : V // v ≠ x} × Fin q) ⊕ ({v : V // ¬ v ≠ x} × Fin q) :=
+      Equiv.sumCongr (Equiv.refl _)
+        ((Equiv.punitProd _).symm.trans (single.symm.prodCongr (Equiv.refl _)))
+    _ ≃ ({v : V // v ≠ x} ⊕ {v : V // ¬ v ≠ x}) × Fin q :=
+      (Equiv.sumProdDistrib _ _ _).symm
+    _ ≃ V × Fin q := (Equiv.sumCompl (· ≠ x)).prodCongr (Equiv.refl _)
 
 /-- At the cut bound the induced copy extends to a graph isomorphism from the
 whole blow-up, with the complement supplying the deleted vertex's fibre. -/
@@ -303,32 +291,14 @@ def twinQuotient (Y : SimpleGraph V) : SimpleGraph (Quotient (twinSetoid Y)) whe
     induction a using Quotient.inductionOn
     exact Y.irrefl⟩
 
-/-- The translation stabilizer of a connection set. -/
-def translationStabilizer (S : Set A) : AddSubgroup A where
-  carrier := {a | ∀ b, b + a ∈ S ↔ b ∈ S}
-  zero_mem' := by simp
-  add_mem' := by
-    intro a b ha hb c
-    rw [← add_assoc, hb, ha]
-  neg_mem' := by
-    intro a ha b
-    simpa [add_assoc] using (ha (b + -a)).symm
-
 /-- The image of the connection set in the quotient by its translation stabilizer. -/
-def quotientConnection (S : Set A) : Set (A ⧸ translationStabilizer S) :=
-  QuotientAddGroup.mk' (translationStabilizer S) '' S
+def quotientConnection (S : Set A) : Set (A ⧸ AddAction.stabilizer A S) :=
+  QuotientAddGroup.mk' (AddAction.stabilizer A S) '' S
 
 private theorem saturated_connection (S : Set A) :
-    (QuotientAddGroup.mk' (translationStabilizer S)) ⁻¹' quotientConnection S = S := by
-  ext a
-  constructor
-  · rintro ⟨b, hb, hba⟩
-    have h : a - b ∈ translationStabilizer S :=
-      QuotientAddGroup.eq_iff_sub_mem.mp hba.symm
-    change ∀ c, c + (a - b) ∈ S ↔ c ∈ S at h
-    simpa [show b + (a - b) = a by abel] using (h b).mpr hb
-  · intro ha
-    exact ⟨a, ha, rfl⟩
+    (QuotientAddGroup.mk' (AddAction.stabilizer A S)) ⁻¹' quotientConnection S = S := by
+  exact (QuotientAddGroup.preimage_image_coe (AddAction.stabilizer A S) S).trans
+    (AddAction.stabilizer_add_self S)
 
 private theorem admissible_pullback {B : Type*} [AddCommGroup B]
     (π : A →+ B) (T : Set B) (hzero : 0 ∉ T) (hneg : ∀ b ∈ T, -b ∈ T)
@@ -343,7 +313,7 @@ private theorem admissible_pullback {B : Type*} [AddCommGroup B]
 private theorem quotient_admissible {S : Set A} (hzero : 0 ∉ S)
     (hneg : ∀ a ∈ S, -a ∈ S) :
     0 ∉ quotientConnection S ∧ ∀ t ∈ quotientConnection S, -t ∈ quotientConnection S := by
-  let π := QuotientAddGroup.mk' (translationStabilizer S)
+  let π := QuotientAddGroup.mk' (AddAction.stabilizer A S)
   constructor
   · intro h
     apply hzero
@@ -355,10 +325,10 @@ private theorem quotient_admissible {S : Set A} (hzero : 0 ∉ S)
 private theorem quotient_adj_iff {S : Set A} (hzero : 0 ∉ S)
     (hneg : ∀ a ∈ S, -a ∈ S) (a b : A) :
     (addCayley (quotientConnection S)).Adj
-        (QuotientAddGroup.mk' (translationStabilizer S) a)
-        (QuotientAddGroup.mk' (translationStabilizer S) b) ↔ (addCayley S).Adj a b := by
+        (QuotientAddGroup.mk' (AddAction.stabilizer A S) a)
+        (QuotientAddGroup.mk' (AddAction.stabilizer A S) b) ↔ (addCayley S).Adj a b := by
   obtain ⟨hz, hn⟩ := quotient_admissible hzero hneg
-  have h := admissible_pullback (QuotientAddGroup.mk' (translationStabilizer S))
+  have h := admissible_pullback (QuotientAddGroup.mk' (AddAction.stabilizer A S))
     (quotientConnection S) hz hn a b
   rw [saturated_connection S] at h
   exact h.symm
@@ -366,24 +336,24 @@ private theorem quotient_adj_iff {S : Set A} (hzero : 0 ∉ S)
 private theorem cayley_twins_iff {S : Set A} (hzero : 0 ∉ S)
     (hneg : ∀ a ∈ S, -a ∈ S) (a b : A) :
     (addCayley S).neighborSet a = (addCayley S).neighborSet b ↔
-      QuotientAddGroup.mk' (translationStabilizer S) a =
-        QuotientAddGroup.mk' (translationStabilizer S) b := by
-  change _ ↔ (a : A ⧸ translationStabilizer S) = b
-  rw [QuotientAddGroup.eq_iff_sub_mem]
-  change _ ↔ ∀ c, c + (a - b) ∈ S ↔ c ∈ S
+      QuotientAddGroup.mk' (AddAction.stabilizer A S) a =
+        QuotientAddGroup.mk' (AddAction.stabilizer A S) b := by
+  change _ ↔ (a : A ⧸ AddAction.stabilizer A S) = b
+  rw [QuotientAddGroup.eq_iff_sub_mem, AddAction.mem_stabilizer_set]
+  change _ ↔ ∀ c, (a - b) + c ∈ S ↔ c ∈ S
   constructor
   · intro h c
     have hh := Set.ext_iff.mp h (c + a)
     change (addCayley S).Adj a (c + a) ↔ (addCayley S).Adj b (c + a) at hh
     rw [CayleySquare.cayley_adj_iff S hzero hneg,
       CayleySquare.cayley_adj_iff S hzero hneg] at hh
-    simpa [add_sub_assoc] using hh.symm
+    simpa [add_sub_assoc, add_comm c (a - b)] using hh.symm
   · intro h
     ext c
     change (addCayley S).Adj a c ↔ (addCayley S).Adj b c
     rw [CayleySquare.cayley_adj_iff S hzero hneg,
       CayleySquare.cayley_adj_iff S hzero hneg]
-    simpa [show c - a + (a - b) = c - b by abel] using (h (c - a)).symm
+    simpa [show (a - b) + (c - a) = c - b by abel] using (h (c - a)).symm
 
 private theorem blowUp_twins_iff {Y : SimpleGraph V} {q : ℕ} (hq : 0 < q)
     (a b : V × Fin q) :
@@ -418,26 +388,13 @@ private theorem quotient_iso {B : Type*} {Y : SimpleGraph V} {Q : SimpleGraph B}
     (hker : ∀ a b, p a = p b ↔ Y.neighborSet a = Y.neighborSet b)
     (hadj : ∀ a b, Q.Adj (p a) (p b) ↔ Y.Adj a b) :
     Nonempty (twinQuotient Y ≃g Q) := by
-  let f : Quotient (twinSetoid Y) → B := Quotient.lift p (fun _ _ h => (hker _ _).mpr h)
-  have hf : Function.Bijective f := by
-    constructor
-    · intro a b h
-      induction a, b using Quotient.inductionOn₂
-      exact Quotient.sound ((hker _ _).mp h)
-    · intro b
-      obtain ⟨a, rfl⟩ := hp b
-      exact ⟨Quotient.mk _ a, rfl⟩
-  refine ⟨{ toEquiv := Equiv.ofBijective f hf, map_rel_iff' := ?_ }⟩
+  let e : Quotient (twinSetoid Y) ≃ B :=
+    (Quotient.congrRight (fun a b => (hker a b).symm)).trans
+      (Setoid.quotientKerEquivOfSurjective p hp)
+  refine ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩
   intro a b
   induction a, b using Quotient.inductionOn₂
   exact hadj _ _
-
-private noncomputable def projectionFiber {B : Type*} (p : V → B) (q : ℕ) (b : B) :
-    {w : V × Fin q // p w.1 = b} ≃ {w : V // p w = b} × Fin q where
-  toFun w := (⟨w.val.1, w.property⟩, w.val.2)
-  invFun w := ⟨(w.1.val, w.2), w.1.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
 
 private noncomputable def quotientFiber (K : AddSubgroup A) (b : A ⧸ K) :
     {a : A // QuotientAddGroup.mk' K a = b} ≃ K :=
@@ -447,9 +404,9 @@ private noncomputable def quotientFiber (K : AddSubgroup A) (b : A ⧸ K) :
 private theorem completed_necessity [Finite V] [Finite A] {Y : SimpleGraph V} {q : ℕ} (hq : 0 < q)
     {S : Set A} (hzero : 0 ∉ S) (hneg : ∀ a ∈ S, -a ∈ S)
     (e : blowUp Y q ≃g addCayley S) :
-    (∃ t, (∀ v, twinClassSize Y v = t) ∧ Nat.card (translationStabilizer S) = t * q) ∧
+    (∃ t, (∀ v, twinClassSize Y v = t) ∧ Nat.card (AddAction.stabilizer A S) = t * q) ∧
       Nonempty (twinQuotient Y ≃g addCayley (quotientConnection S)) := by
-  let K := translationStabilizer S
+  let K := AddAction.stabilizer A S
   let π := QuotientAddGroup.mk' K
   let i : Fin q := ⟨0, hq⟩
   let p (v : V) := π (e (v, i))
@@ -468,7 +425,8 @@ private theorem completed_necessity [Finite V] [Finite A] {Y : SimpleGraph V} {q
       let t : {w // Y.neighborSet w = Y.neighborSet v} × Fin q ≃
           {w : V × Fin q // p w.1 = p v} :=
         (Equiv.prodCongr ((Equiv.refl V).subtypeEquiv (fun w => (hker (w, i) (v, i)).symm))
-          (Equiv.refl (Fin q))).trans (projectionFiber p q (p v)).symm
+          (Equiv.refl (Fin q))).trans
+          (Equiv.prodSubtypeFstEquivSubtypeProd (p := fun w => p w = p v)).symm
       let j : {w : V × Fin q // p w.1 = p v} ≃ {a : A // π a = p v} :=
         e.toEquiv.subtypeEquiv (fun w => (hp w).symm ▸ Iff.rfl)
       simpa [Nat.card_prod, twinClassSize, n] using
@@ -501,7 +459,9 @@ private theorem completed_of_uniform_fibers [Finite V] [Finite A]
     obtain ⟨v, rfl⟩ := hp b
     let c : {w // p w = p v} ≃ {w // Y.neighborSet w = Y.neighborSet v} :=
       (Equiv.refl V).subtypeEquiv (fun w => hker w v)
-    rw [Nat.card_congr (projectionFiber p q (p v)), Nat.card_prod, Nat.card_congr c]
+    let e : {w // p' w = p v} ≃ {w // p w = p v} × Fin q :=
+      Equiv.prodSubtypeFstEquivSubtypeProd (p := fun w => p w = p v)
+    rw [Nat.card_congr e, Nat.card_prod, Nat.card_congr c]
     change twinClassSize Y v * Nat.card (Fin q) = _
     rw [Nat.card_fin, hsize v, hfiber]
   classical
@@ -525,9 +485,9 @@ theorem fixed_group_criterion [Fintype V] [Fintype A] (Y : SimpleGraph V) (x : V
     (S : Set A) (hzero : 0 ∉ S) (hneg : ∀ a ∈ S, -a ∈ S)
     (horder : Fintype.card A = Fintype.card V * q) :
     Nonempty (blowUp (delete Y x) q ↪g addCayley S) ↔
-      (∃ t, (∀ v, twinClassSize Y v = t) ∧ Nat.card (translationStabilizer S) = t * q) ∧
+      (∃ t, (∀ v, twinClassSize Y v = t) ∧ Nat.card (AddAction.stabilizer A S) = t * q) ∧
         Nonempty (twinQuotient Y ≃g addCayley (quotientConnection S)) ∧
-        (QuotientAddGroup.mk' (translationStabilizer S)) ⁻¹' quotientConnection S = S := by
+        (QuotientAddGroup.mk' (AddAction.stabilizer A S)) ⁻¹' quotientConnection S = S := by
   constructor
   · rintro ⟨f⟩
     let : DecidableRel (addCayley S).Adj := fun a b => Classical.propDecidable _
@@ -546,7 +506,7 @@ theorem fixed_group_criterion [Fintype V] [Fintype A] (Y : SimpleGraph V) (x : V
     obtain ⟨hs, eQ⟩ := completed_necessity hq hzero hneg e
     exact ⟨hs, eQ, saturated_connection S⟩
   · rintro ⟨⟨t, hs, hK⟩, ⟨eQ⟩, _⟩
-    let K := translationStabilizer S
+    let K := AddAction.stabilizer A S
     let π := QuotientAddGroup.mk' K
     have hfiber (b : A ⧸ K) : Nat.card {a // π a = b} = t * q :=
       (Nat.card_congr (quotientFiber K b)).trans hK
@@ -574,7 +534,7 @@ theorem exists_host_iff [Fintype V] (Y : SimpleGraph V) (x : V)
     obtain ⟨⟨t, hs, _⟩, e, _⟩ :=
       (fixed_group_criterion Y x hq hk hYconnected hXconnected hY hmax S hzero hneg horder).mp f
     obtain ⟨hz, hn⟩ := quotient_admissible hzero hneg
-    exact ⟨t, hs, A ⧸ translationStabilizer S, inferInstance, Fintype.ofFinite _,
+    exact ⟨t, hs, A ⧸ AddAction.stabilizer A S, inferInstance, Fintype.ofFinite _,
       quotientConnection S, hz, hn, e⟩
   · rintro ⟨t, hs, B, _, _, T, hzero, hneg, ⟨eQ⟩⟩
     have ht : 0 < t := by
@@ -586,11 +546,10 @@ theorem exists_host_iff [Fintype V] (Y : SimpleGraph V) (x : V)
     let π : A →+ B := AddMonoidHom.fst _ _
     let S : Set A := π ⁻¹' T
     have hfiber (b : B) : Nat.card {a // π a = b} = t * q := by
+      let single : {x : B // x = b} ≃ PUnit.{1} := Equiv.Set.singleton b
       let e : {a // π a = b} ≃ ZMod (t * q) :=
-        { toFun := fun a => a.val.2
-          invFun := fun i => ⟨(b, i), rfl⟩
-          left_inv := fun a => Subtype.ext (Prod.ext a.property.symm rfl)
-          right_inv := fun _ => rfl }
+        Equiv.prodSubtypeFstEquivSubtypeProd.trans
+          ((single.prodCongr (Equiv.refl _)).trans (Equiv.punitProd _))
       rw [Nat.card_congr e, Nat.card_eq_fintype_card, ZMod.card]
     obtain ⟨e⟩ := completed_of_uniform_fibers hs eQ π hfiber
       (admissible_pullback π T hzero hneg)

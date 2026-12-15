@@ -27,7 +27,7 @@ private theorem gens_zero : (0 : C4.{u}) ∉ (generators : Set C4) := by decide
 private theorem gens_neg : ∀ a ∈ (generators : Set C4.{u}), -a ∈ (generators : Set C4) := by
   exact (by decide : ∀ a ∈ generators.{u}, -a ∈ generators.{u})
 
-open scoped Classical
+open scoped Classical Pointwise
 
 noncomputable section
 
@@ -70,9 +70,9 @@ private abbrev arena.{w,z} : Arena where
     ∀ (S : Set A), 0 ∉ S → (∀ a ∈ S, -a ∈ S) → Fintype.card A = Fintype.card V * q →
     (Nonempty (blowUp (delete Y x) q ↪g addCayley S) ↔
       (∃ t, (∀ y, r.readout () ⟨V, Y⟩ y = t) ∧
-        Nat.card (translationStabilizer S) = t * q) ∧
+        Nat.card (AddAction.stabilizer A S) = t * q) ∧
       Nonempty (twinQuotient Y ≃g addCayley (quotientConnection S)) ∧
-      (QuotientAddGroup.mk' (translationStabilizer S)) ⁻¹' quotientConnection S = S)
+      (QuotientAddGroup.mk' (AddAction.stabilizer A S)) ⁻¹' quotientConnection S = S)
 
 private theorem reg_at_two :
     (letI : DecidableRel cycle.{u}.Adj := fun _ _ => Classical.propDecidable _
@@ -119,8 +119,9 @@ private theorem rejected_law : ¬ arena.{u,v}.Law rejected.{u} := by
     (generators : Set C4.{v}) gens_zero gens_neg hc
   obtain ⟨⟨t, ht, hk⟩, _, _⟩ := hh.mp cycle_witness
   have ht0 : t = 0 := (ht 0).symm
-  have hp : 0 < Nat.card (translationStabilizer (generators : Set C4.{v})) := Nat.card_pos
-  simp [ht0] at hk
+  have hp : 0 < Nat.card (AddAction.stabilizer C4.{v} (generators : Set C4.{v})) := Nat.card_pos
+  rw [ht0, Nat.zero_mul] at hk
+  exact (Nat.ne_of_gt hp) hk
 
 private def star : SimpleGraph (ULift.{u} (Fin 3)) where
   Adj a b := (a.down = 0 ∧ b.down ≠ 0) ∨ (b.down = 0 ∧ a.down ≠ 0)
