@@ -42,8 +42,8 @@ private def lowerPrefix (n : ℕ) : Square n := fun i j => if j ≤ i then 1 els
 
 private theorem lowerPrefix_permanent {n : ℕ} (s : Finset (Fin n)) :
     principalPermanent (lowerPrefix n) s = 1 := by
-  rw [principalPermanent_eq_rowFactor_prod (b := fun i => i)
-    (fun _ _ hij => hij) (fun _ => le_rfl) (fun _ _ => rfl)]
+  rw [principalPermanent_eq_rowFactor_prod (A := lowerPrefix n) (b := fun i => i)
+    (fun _ _ hij => hij) (fun _ => le_rfl) (fun _ _ => rfl) s]
   calc
     _ = ∏ _i ∈ s, (1 : ℝ) := by
       apply Finset.prod_congr rfl
@@ -141,11 +141,15 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permanental.PanSkanderaWangThreeBlocks
+    definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "arg"]
-      stateBinder := 3 }] }
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -221,10 +225,14 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permanental.PanSkanderaWangThreeBlocks
+    definition := none
     coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 6 }] }
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
