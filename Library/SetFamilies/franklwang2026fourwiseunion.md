@@ -9,6 +9,7 @@ claim: A strict minimum-degree bound when a four-wise union downset has triple d
 strata_touched:
   - D5/S3/Combinatorics/SetFamilies/FourWiseDeficit
   - D5/S3/Combinatorics/SetFamilies/FourWiseHole
+  - D5/S3/Combinatorics/SetFamilies/ThreeWiseDegree
 license: arXiv perpetual non-exclusive license
 triage: anchor
 ---
@@ -30,3 +31,11 @@ Proposition 2.3 in the same section gives the degree bound and the
 Brace–Daykin equality case when a four-wise union downset has a three-point
 hole. Its proof uses the cross two-union bound on the three hole links.
 [Proposition 2.3](https://arxiv.org/pdf/2612.09658v1#page=2)
+
+
+Section 4 derives the minimum-degree bound with coefficient 63/736 for
+covering three-wise union families. The proof uses the size estimate in
+Theorem 1.3(i), the four-point hole case and the cubic Walsh moment.
+The formal statement also covers a nonempty ground set with an omitted
+point, which has degree zero.
+[Section 4](https://arxiv.org/html/2612.09658v1#S4)
