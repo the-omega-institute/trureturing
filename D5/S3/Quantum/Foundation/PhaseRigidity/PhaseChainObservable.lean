@@ -3,8 +3,8 @@
    mirror-B: D5/B/S3/Quantum/Foundation/PhaseRigidity/PhaseChainObservable
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none -/
-
+   utility: none
+   digest: Exact attainable losses of adjacent balanced phase tests. -/
 import D5.S3.Quantum.Foundation.RayPhaseRigidity
 import Mathlib.Analysis.Complex.Angle
 import Mathlib.Analysis.Convex.Jensen
