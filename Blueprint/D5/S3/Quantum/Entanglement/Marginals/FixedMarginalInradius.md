@@ -32,7 +32,9 @@ $$\operatorname{BallPSD}(R)\quad\Leftrightarrow\quad R\le r$$
 
 *Commentary.*
 
-For 2 ≤ k ≤ ℓ and R ≥ 0, every centered perturbation in the correlation kernel of norm at most R is positive semidefinite exactly when R is at most the displayed radius.
+For 2 ≤ k ≤ ℓ and R ≥ 0, the ball is positive semidefinite exactly when R ≤ r. In these dimensions, the radius simplifies to 1/(ℓ√(k² − 1)).
+
+With a one-dimensional factor, the other marginal identifies the entire matrix, so the correlation space is zero and every finite nonnegative relative radius is allowed.
 
 **Theorem 1.3 (The sharp obstruction).**
 
@@ -58,43 +60,7 @@ $$\left\lVert X \right\rVert_{HS}< r\quad\Rightarrow\quad c+X> 0$$
 
 For k ≥ 2 and ℓ positive, a correlation perturbation of norm strictly below the stated bound gives a positive definite matrix.
 
-**Theorem 1.5 (The scalar-factor kernel).**
-
-$$X\in V\quad\Leftrightarrow\quad X=0$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.scalar_factor` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-With a one-dimensional first factor the left partial trace retains the entire matrix under the canonical identification. The correlation kernel is exactly zero.
-
-**Theorem 1.6 (The scalar-factor ball).**
-
-$$\forall R,\quad \operatorname{BallPSD}(R)$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.scalar_ball` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-With a one-dimensional first factor, the positive semidefiniteness assertion holds for every real R. For R ≥ 0 the relative ball consists exactly of the center.
-
-**Theorem 1.7 (The radius in local dimensions).**
-
-$$r=\frac{1}{\ell\sqrt{k^{2}-1}}$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.radius_formula` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For k ≥ 2 and ℓ positive, the radius parameter equals 1/(ℓ√(k² − 1)).
-
-**Theorem 1.8 (The closest singular states).**
+**Theorem 1.5 (The closest singular states).**
 
 $$\operatorname{det}(c+X)=0\quad\Leftrightarrow\quad\exists v,\quad A=\frac{I_{k}}{k}\quad\land\quad X=-\frac{Q_{v}}{k\ell b}$$
 
@@ -106,7 +72,7 @@ $$\operatorname{det}(c+X)=0\quad\Leftrightarrow\quad\exists v,\quad A=\frac{I_{k
 
 For k ≥ 2 and ℓ positive, take X in V with norm at most r. Here v is a unit vector, A its first marginal, Qᵥ its rank-one projector projected onto V, and b = 1 − 1/k².
 
-**Theorem 1.9 (Attainment at a singular state).**
+**Theorem 1.6 (Attainment at a singular state).**
 
 $$\exists X,\quad X\in V\quad\land\quad \left\lVert X \right\rVert_{HS}=r\quad\land\quad c+X\ge 0\quad\land\quad \operatorname{det}(c+X)=0$$
 
@@ -125,9 +91,6 @@ For 2 ≤ k ≤ ℓ a perturbation of norm equal to the sharp radius gives a sin
 - Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.exact_quadratic`
 - Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.larger_ball_witness`
 - Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.open_ball_posDef`
-- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.radius_formula`
-- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.scalar_ball`
-- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.scalar_factor`
 - Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/FixedMarginalInradius.singular_iff_contact`
 - Dependency: [D5/S3/Quantum/Foundation/FiniteTraceDistance](../../Foundation/FiniteTraceDistance.md)
 - Dependency: [D5/S3/Quantum/GNSMatrix](../../GNSMatrix.md)

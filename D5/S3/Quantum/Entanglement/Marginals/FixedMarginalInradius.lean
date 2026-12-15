@@ -456,42 +456,6 @@ theorem open_ball_posDef (hk : 2 ≤ k) (hl : 0 < l) {X : Joint k l}
   rw [radius_mul (l := l) hk] at ht
   linarith
 
-/-- In the scalar-factor case the correlation kernel consists only of zero. -/
-theorem scalar_factor (X : Joint 1 l) : Correlation X ↔ X = 0 := by
-  constructor
-  · intro h
-    ext ⟨i, a⟩ ⟨j, b⟩
-    have e := congrArg (fun B : Matrix (Fin l) (Fin l) ℂ => B a b) h.2.2
-    have hi : i = 0 := Subsingleton.elim _ _
-    have hj : j = 0 := Subsingleton.elim _ _
-    subst i
-    subst j
-    simpa [partialTraceLeft] using e
-  · rintro rfl
-    refine ⟨isHermitian_zero, ?_, ?_⟩ <;> ext i j
-    · simp [partialTraceRight]
-    · simp [partialTraceLeft]
-
-/-- With a scalar first factor, every finite relative ball consists of the center
-when its radius is nonnegative. -/
-theorem scalar_ball (R : ℝ) :
-    ∀ X : Joint 1 l, Correlation X → hs X ≤ R → (center 1 l + X).PosSemidef := by
-  intro X hX _
-  rw [scalar_factor] at hX
-  rw [hX, add_zero, center_scalar]
-  exact PosSemidef.one.smul (by unfold height; positivity)
-
-/-- The sharp radius in terms of the two dimensions. -/
-theorem radius_formula (hk : 2 ≤ k) (hl : 0 < l) :
-    radius k l = 1 / ((l : ℝ) * Real.sqrt ((k : ℝ) ^ 2 - 1)) := by
-  have hkp : 0 < (k : ℝ) := by exact_mod_cast (show 0 < k by omega)
-  have he : (k : ℝ) ^ 2 - 1 = (k : ℝ) ^ 2 * bound k := by
-    unfold bound
-    field_simp
-  rw [he, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hkp.le]
-  unfold radius height
-  field_simp [(Real.sqrt_pos.2 (bound_pos hk)).ne']
-
 private theorem contact_at_zero (hk : 2 ≤ k) (hl : 0 < l)
     {X : Joint k l} (hX : Correlation X) (hXR : hs X ≤ radius k l)
     {v : Fin k × Fin l → ℂ} (hv : IsUnitVector v)

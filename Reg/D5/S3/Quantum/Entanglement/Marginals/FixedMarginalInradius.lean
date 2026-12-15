@@ -101,18 +101,20 @@ open scoped ComplexOrder
 open _root_.D5.S3.Quantum.Information.PartialTraceMutualInformation
 open _root_.D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
 
+private theorem radius_two (l : ℕ) :
+    radius 2 l = ((2 : ℝ)⁻¹ * (l : ℝ)⁻¹) / Real.sqrt (3 / 4) := by
+  norm_num [radius, height, bound]
+
 private theorem testRadius_pos : 0 < radius 2 2 := by
-  rw [radius_formula (by decide) (by decide)]
-  exact one_div_pos.mpr (mul_pos (by norm_num) (Real.sqrt_pos.2 (by norm_num)))
+  rw [radius_two]
+  positivity
 
 private theorem radius_depends : radius 2 1 ≠ radius 2 2 := by
-  have hp : 0 < Real.sqrt ((2 : ℝ) ^ 2 - 1) := Real.sqrt_pos.2 (by norm_num)
-  rw [radius_formula (by decide) (by decide : 0 < (1 : ℕ)),
-    radius_formula (by decide) (by decide : 0 < (2 : ℕ))]
-  push_cast
+  have ht : 0 < Real.sqrt (3 / 4 : ℝ) := Real.sqrt_pos.2 (by norm_num)
+  rw [radius_two, radius_two]
   apply ne_of_gt
-  apply one_div_lt_one_div_of_lt (mul_pos (by norm_num) hp)
-  nlinarith
+  apply (div_lt_div_iff_of_pos_right ht).2
+  norm_num
 
 private theorem zeroCorrelation (k l : ℕ) : Correlation (0 : Joint k l) := by
   refine ⟨isHermitian_zero, ?_, ?_⟩
@@ -138,16 +140,6 @@ private abbrev matrixTranslateSignature : Signature where
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Output _ p := Joint p.1 p.2
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-private abbrev scalarMatrixSignature : Signature where
-  Params := ℕ
-  State l := Joint 1 l
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ l := Joint 1 l
   Anchor := Empty
   finiteAnchor := inferInstance
 
@@ -366,207 +358,6 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end OpenBallPosdef
-
-namespace ScalarFactor
-
-private def actual : Realization scalarMatrixSignature :=
-  realize scalarMatrixSignature (fun _ _ X => X) (fun a => nomatch a)
-
-private def rejected : Realization scalarMatrixSignature :=
-  realize scalarMatrixSignature (fun _ _ _ => 0) (fun a => nomatch a)
-
-private abbrev arena : Arena where
-  signature := scalarMatrixSignature
-  Law F := ∀ {l : ℕ} (X : Joint 1 l), Correlation X ↔ F.readout () l X = 0
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro law
-  have h := (law (1 : Joint 1 1)).mpr rfl
-  exact one_ne_zero
-    ((scalar_factor _).mp h)
-
-def family : Registration arena (type_of% @scalar_factor) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@scalar_factor, rejected, rejected_law⟩
-  sensitivity := ⟨fun i => ⟨rejected, fun j h => (h (Subsingleton.elim j i)).elim,
-    rfl, rejected_law⟩, fun a => nomatch a⟩
-  dependence := by
-    intro role
-    exact ⟨1, 0, 1, zero_ne_one⟩
-
-def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@scalar_factor) (Realization scalarMatrixSignature) Unit Unit where
-  unitName :=
-    Lean.Name.str `D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius.scalar_factor
-      "audit"
-  realizationName :=
-    `Reg.D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius.ScalarFactor.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize scalarMatrixSignature (fun _ _ X => X) (fun a => nomatch a))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "arg", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end ScalarFactor
-
-namespace ScalarBall
-
-private def actual : Realization scalarMatrixSignature :=
-  realize scalarMatrixSignature (fun _ l X => center 1 l + X) (fun a => nomatch a)
-
-private def rejected : Realization scalarMatrixSignature :=
-  realize scalarMatrixSignature (fun _ _ _ => -1) (fun a => nomatch a)
-
-private abbrev arena : Arena where
-  signature := scalarMatrixSignature
-  Law F := ∀ {l : ℕ} (R : ℝ) (X : Joint 1 l), Correlation X → hs X ≤ R →
-    (F.readout () l X).PosSemidef
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro law
-  have hp := law (hs (0 : Joint 1 1)) 0 (zeroCorrelation 1 1) le_rfl
-  have h := hp.diag_nonneg (i := ((0, 0) : Fin 1 × Fin 1))
-  change 0 ≤ (-(1 : Joint 1 1)) (0, 0) (0, 0) at h
-  have hr := (Complex.nonneg_iff.mp h).1
-  norm_num at hr
-
-def family : Registration arena (type_of% @scalar_ball) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@scalar_ball, rejected, rejected_law⟩
-  sensitivity := ⟨fun i => ⟨rejected, fun j h => (h (Subsingleton.elim j i)).elim,
-    rfl, rejected_law⟩, fun a => nomatch a⟩
-  dependence := by
-    intro role
-    refine ⟨1, 0, 1, ?_⟩
-    exact fun h => zero_ne_one (add_left_cancel h)
-
-def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@scalar_ball) (Realization scalarMatrixSignature) Unit Unit where
-  unitName :=
-    Lean.Name.str `D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius.scalar_ball
-      "audit"
-  realizationName :=
-    `Reg.D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius.ScalarBall.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize scalarMatrixSignature (fun _ l X => center 1 l + X) (fun a => nomatch a))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
-      stateBinder := 2
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end ScalarBall
-
-namespace RadiusFormula
-
-private def actual : Realization dimRadiusSignature :=
-  realize dimRadiusSignature (fun _ k l => radius k l) (fun a => nomatch a)
-
-private def rejected : Realization dimRadiusSignature :=
-  realize dimRadiusSignature (fun _ _ _ => 0) (fun a => nomatch a)
-
-private abbrev arena : Arena where
-  signature := dimRadiusSignature
-  Law F := ∀ {k l : ℕ} (_ : 2 ≤ k) (_ : 0 < l),
-    F.readout () k l = 1 / ((l : ℝ) * Real.sqrt ((k : ℝ) ^ 2 - 1))
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro law
-  have he := law (k := 2) (l := 2) le_rfl (by decide)
-  rw [← radius_formula
-    (by decide : 2 ≤ (2 : ℕ)) (by decide : 0 < (2 : ℕ))] at he
-  exact testRadius_pos.ne' he.symm
-
-def family : Registration arena (type_of% @radius_formula) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@radius_formula, rejected, rejected_law⟩
-  sensitivity := ⟨fun i => ⟨rejected, fun j h => (h (Subsingleton.elim j i)).elim,
-    rfl, rejected_law⟩, fun a => nomatch a⟩
-  dependence := by
-    intro role
-    exact ⟨2, 1, 2, radius_depends⟩
-
-def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@radius_formula) (Realization dimRadiusSignature) Unit Unit where
-  unitName :=
-    Lean.Name.str `D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius.radius_formula
-      "audit"
-  realizationName :=
-    `Reg.D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius.RadiusFormula.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize dimRadiusSignature (fun _ k l => radius k l) (fun a => nomatch a))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end RadiusFormula
 
 namespace SingularIffContact
 
