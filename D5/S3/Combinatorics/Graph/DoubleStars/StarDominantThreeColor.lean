@@ -76,17 +76,21 @@ private theorem blowup_adj {n : Nat} {c : Fin 3} {x y : Fin n} :
   rw [TopEdgeLabeling.labelGraph_adj]
   exact ⟨fun ⟨hne, h⟩ => ⟨hne, h⟩, fun ⟨hne, h⟩ => ⟨hne, h⟩⟩
 
+private theorem two_common_classes {n : Nat} (c : Fin 3) {x y : Fin n}
+    (hxy : x ≠ y) (hno : ¬ ((blowup n).labelGraph c).Adj x y) :
+    2 ≤ (commonClasses c (residue x) (residue y)).card := by
+  by_cases he : residue x = residue y
+  · rw [he, same_class_count]
+    decide
+  · rw [distinct_class_count _ _ _ he (fun h => hno (blowup_adj.mpr ⟨hxy, h⟩))]
+
 private theorem two_unavailable {n : Nat} (hn : 16 ≤ n) (c : Fin 3) {x y : Fin n}
     (hxy : x ≠ y) (hno : ¬ ((blowup n).labelGraph c).Adj x y) :
     ∃ p q : Fin n, p ≠ q ∧
       ((blowup n).labelGraph c).Adj x p ∧ ((blowup n).labelGraph c).Adj y p ∧
       ((blowup n).labelGraph c).Adj x q ∧ ((blowup n).labelGraph c).Adj y q := by
-  have hcard : 1 < (commonClasses c (residue x) (residue y)).card := by
-    by_cases he : residue x = residue y
-    · rw [he, same_class_count]
-      decide
-    · rw [distinct_class_count _ _ _ he (fun h => hno (blowup_adj.mpr ⟨hxy, h⟩))]
-      decide
+  have hcard : 1 < (commonClasses c (residue x) (residue y)).card :=
+    two_common_classes c hxy hno
   obtain ⟨u, v, hu, hv, huv⟩ := one_lt_card_iff.mp hcard
   let lift := Fin.castLEEmb hn
   have hlift (w : Fin 16) : residue (lift w) = w := by
@@ -149,5 +153,44 @@ theorem star_dominant_counterexamples (a : Nat) (ha : 4 ≤ a) :
   have hk : 2 * (a + 1) + 1 = 2 * a + 2 + 1 := by omega
   have hn : 3 * (a + 1) + 2 = 3 * a + 5 := by omega
   simpa only [hk, hn] using star_threshold (a + 1)
+
+/-- With at least `q` vertices in each of the sixteen residue classes, the
+coloring supplies `2 * q` common neighbors in the omitted color for each
+eligible pair of centers. -/
+theorem exists_coloring_common_neighbors (n q : Nat) (hroom : 16 * q ≤ n) :
+    ∃ χ : TopEdgeLabeling (Fin n) (Fin 3), ∀ (c : Fin 3) (x y : Fin n),
+      (χ.labelGraph c)ᶜ.Adj x y →
+      ∃ W : Finset (Fin n), W.card = 2 * q ∧
+        ∀ z ∈ W, (χ.labelGraph c).Adj x z ∧ (χ.labelGraph c).Adj y z := by
+  refine ⟨blowup n, ?_⟩
+  intro c x y hxy
+  let G := (blowup n).labelGraph c
+  have hclasses := two_common_classes c hxy.ne hxy.2
+  obtain ⟨classes, hcommon⟩ := Function.Embedding.exists_of_card_le_finset
+    (show Fintype.card (Fin 2) ≤ (commonClasses c (residue x) (residue y)).card from hclasses)
+  let lift (p : Fin 2 × Fin q) : Fin n :=
+    ⟨16 * p.2.val + (classes p.1).val, by
+      have := p.2.isLt
+      have := (classes p.1).isLt
+      omega⟩
+  have hres (p : Fin 2 × Fin q) : residue (lift p) = classes p.1 := by
+    apply Fin.ext
+    change (16 * p.2.val + (classes p.1).val) % 16 = (classes p.1).val
+    rw [Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt (classes p.1).isLt]
+  have hlift : Function.Injective lift := by
+    intro p r h
+    have hclass := classes.injective ((hres p).symm.trans ((congrArg residue h).trans (hres r)))
+    have hval : 16 * p.2.val + (classes p.1).val = 16 * r.2.val + (classes r.1).val :=
+      congrArg Fin.val h
+    rw [hclass] at hval
+    exact Prod.ext hclass (Fin.ext (by omega))
+  let W := (univ : Finset (Fin 2 × Fin q)).map ⟨lift, hlift⟩
+  have hW (z : Fin n) (hz : z ∈ W) : G.Adj x z ∧ G.Adj y z := by
+    obtain ⟨p, _, rfl⟩ := mem_map.mp hz
+    have hp := (mem_filter.mp (hcommon ⟨p.1, rfl⟩)).2
+    have adj {w : Fin n} (h : baseAdj c (residue w) (classes p.1)) : G.Adj w (lift p) :=
+      blowup_adj.mpr ⟨fun he => h.1 ((congrArg residue he).trans (hres p)), (hres p).symm ▸ h.2⟩
+    exact ⟨adj hp.1, adj hp.2⟩
+  exact ⟨W, by simp [W], hW⟩
 
 end D5.S3.Combinatorics.Graph.DoubleStars
