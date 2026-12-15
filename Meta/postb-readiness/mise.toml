@@ -1,0 +1,35 @@
+# Source de9789599a9eca9754e5ffcc74e2b8be99bcc750
+[tools."http:trureturing-postb-ready"]
+version = "0.1.0-alpha.1.pr.289"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-postb-ready".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/postb-readiness-v0.1.0-alpha.1.pr.289/trureturing-postb-ready-linux-aarch64.tar.gz"
+checksum = "sha256:afa1e577989849045f0f34172e8ae13251b9267eecd5d07797696b87f5244fed"
+
+[tools."http:trureturing-postb-ready".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/postb-readiness-v0.1.0-alpha.1.pr.289/trureturing-postb-ready-linux-x86_64.tar.gz"
+checksum = "sha256:717e6ad273852478b42f70a79f60626ff997492363a1ce5e9243f83246a81b23"
+
+[tools."http:trureturing-postb-ready".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/postb-readiness-v0.1.0-alpha.1.pr.289/trureturing-postb-ready-macos-aarch64.tar.gz"
+checksum = "sha256:b0f0e22c4f5d16b4303321ee5c3bfc0a8d2ba591e63c52b284e0d216b0d0bf4b"
+
+# Source e7dc51bb2c27e89fc529f9ea0984cac12cb87721
+[tools."http:trureturing-scribe-codex-review-round"]
+version = "0.1.0-alpha.1.pr.132"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-codex-review-round".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-codex-review-round-v0.1.0-alpha.1.pr.132/trureturing-scribe-codex-review-round-linux-aarch64.tar.gz"
+checksum = "sha256:1121bf75e4e6ac3accbe5b20c63d9d02b8db8a93ef19203aa8ee5ff892e835d8"
+
+[tools."http:trureturing-scribe-codex-review-round".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-codex-review-round-v0.1.0-alpha.1.pr.132/trureturing-scribe-codex-review-round-linux-x86_64.tar.gz"
+checksum = "sha256:f77b63debc4215f57ab150b80d144305bc8807a295b6d94c4a5bcb34b67389a6"
+
+[tools."http:trureturing-scribe-codex-review-round".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-codex-review-round-v0.1.0-alpha.1.pr.132/trureturing-scribe-codex-review-round-macos-aarch64.tar.gz"
+checksum = "sha256:69a200b6e9c9296ac0780f4dcadc8104bbbe7307147111ac4851c94ad6701ded"

@@ -1,0 +1,17 @@
+# Source 949f4573b085106c9b104bc75c5fcbfc06b5e459
+[tools."http:trureturing-lane-occupancy"]
+version = "0.1.0-alpha.1.pr.375"
+bin = "trureturing-lane-occupancy"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-lane-occupancy".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/lane-occupancy-v0.1.0-alpha.1.pr.375/trureturing-lane-occupancy-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:6afd4fa92409b0198ee738d80b60c32c45dc3a8410a1a11fcc3814022b758687"
+
+[tools."http:trureturing-lane-occupancy".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/lane-occupancy-v0.1.0-alpha.1.pr.375/trureturing-lane-occupancy-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:7a501f04acb14a00b7f2ac8e1d958734000bb7e125a9b55fb361d3ccb102b0f0"
+
+[tools."http:trureturing-lane-occupancy".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/lane-occupancy-v0.1.0-alpha.1.pr.375/trureturing-lane-occupancy-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:b4715e54784afacf0e0e7624b18b8f9409ccbcf6489862d9640405ebabf9f02a"

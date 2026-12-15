@@ -302,6 +302,7 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          mise -q -C Meta/inspector-manifests install http:trureturing-compiled-judge-runtime
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           TRURETURING_SOURCE_ADMISSION="$admission" mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prerequisite
       - id: omega_headers
@@ -497,7 +498,10 @@ jobs:
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current lean-plan --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: keys
-        if: ${{ !cancelled() && steps.lean_plan.outputs.needs_lean == 'true' }}
+        if: >-
+          ${{ !cancelled() && steps.lean_plan.outcome == 'success' &&
+          (steps.lean_plan.outputs.needs_lean == 'true' ||
+          (hashFiles('Meta/tools-release.json') == '' && hashFiles('.config/mise/conf.d/reg-interface.toml') != '')) }}
         env:
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
@@ -611,6 +615,7 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          mise -q -C Meta/inspector-manifests install http:trureturing-compiled-judge-runtime
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
           program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)

@@ -1,0 +1,17 @@
+# Source 1d2ffb799775e832956a4ef19e187f5204967e7e
+[tools."http:trureturing-judge-surface"]
+version = "0.1.0-alpha.1.pr.373"
+bin = "trureturing-judge-surface"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-judge-surface".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/judge-surface-v0.1.0-alpha.1.pr.373/trureturing-judge-surface-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:d3f343779cb389e86459c68f12f62aa8b7eed76758a1f69c5fb3fbd0375cc5f8"
+
+[tools."http:trureturing-judge-surface".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/judge-surface-v0.1.0-alpha.1.pr.373/trureturing-judge-surface-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:e2efa0e88f93cafd49fb285ef95df66a98c778746b10df2c7ef9cfd2a6a0b377"
+
+[tools."http:trureturing-judge-surface".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/judge-surface-v0.1.0-alpha.1.pr.373/trureturing-judge-surface-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:b24c5f72d5e95dd9766ea66d15a0d41c9dc01939c6c29af1a22e6300da39d31d"
