@@ -308,7 +308,7 @@ theorem tendsto_firstArc {ι : Type*} {l : Filter ι}
 def phaseProjection (x : Fin 2 → ℝ) : UnitAddTorus (Fin 2) :=
   fun i => (x i : UnitAddCircle)
 
-private theorem continuous_phaseProjection : Continuous phaseProjection :=
+theorem continuous_phaseProjection : Continuous phaseProjection :=
   continuous_pi (fun i => (AddCircle.continuous_mk' (1 : ℝ)).comp (continuous_apply i))
 
 /-- Vanishing modes give the joint law for the two floor labels and the diagonal
