@@ -10,9 +10,7 @@ $$\forall n \in Nat,\; \operatorname{sortableCount}\left(n\right) = \operatornam
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/VincularStack/VincularStackCatalan.result` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* William Zhao (2024). *Stack-sorting with Stacks Avoiding Vincular Patterns*. DOI: [10.1016/j.disc.2025.114834](https://doi.org/10.1016/j.disc.2025.114834). URL: <https://arxiv.org/abs/2410.17057v1>.
+*Citation.* William Zhao (2024). *Stack-sorting with Stacks Avoiding Vincular Patterns*. DOI: [10.1016/j.disc.2025.114834](https://doi.org/10.1016/j.disc.2025.114834). URL: <https://arxiv.org/abs/2410.17057v1>.
 
 *Commentary.*
 

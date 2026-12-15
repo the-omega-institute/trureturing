@@ -13,7 +13,7 @@ internal sealed class VincularStackCatalanDocument : IScribeDocumentDefinition
             DeclarationHandle.Create("D5/S3/Combinatorics/VincularStack/VincularStackCatalan.result"),
             H("Catalan cardinality"),
             StatementSource.FromAuthor(Disp(CountingFormula())),
-            AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Words/zhao2024vincular")),
+            AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Words/zhao2024vincular")),
             Blocks(
                 Paragraph(Text("For every natural n, the count is the number of permutations of "
                     + "one through n whose output under the right-greedy stack avoiding 1-23 and "

@@ -74,8 +74,6 @@ def sortableCount (n : ℕ) : ℕ :=
 
 private theorem blocksPush_nil (x : ℕ) : blocksPush x [] = false := rfl
 
-private theorem blocksPush_singleton (x y : ℕ) : blocksPush x [y] = false := rfl
-
 private theorem blocksPush_cons_cons (x y z : ℕ) (rest : List ℕ) :
     blocksPush x (y :: z :: rest) =
       (decide ((x < y ∧ y < z) ∨ (y < x ∧ x < z)) || blocksPush x (z :: rest)) := by
@@ -97,7 +95,7 @@ private theorem blocksPush_swap_when_shrunk (x y : ℕ) (s : List ℕ)
     (hy : blocksPush x (y :: s) = true) (hs : blocksPush x s = false) :
     blocksPush y (x :: s) = true := by
   cases s with
-  | nil => simp [blocksPush_singleton] at hy
+  | nil => cases hy
   | cons z rest =>
       simp only [blocksPush_cons_cons, hs, Bool.or_false, decide_eq_true_eq] at hy
       rw [blocksPush_cons_cons, decide_eq_true (adjacent_pair_swap x y z |>.mp hy),
