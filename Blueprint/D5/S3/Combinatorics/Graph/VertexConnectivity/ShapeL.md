@@ -34,10 +34,25 @@ The proof of Theorem 2, Case I, in Bašić and Potočnik uses the equal sizes of
 
 There are at least two boundary vertices, each with at least two neighbors in the clique. Since each clique vertex has a unique neighbor in the other orbit, some clique edges have endpoints with the same neighbor there and some have endpoints with different neighbors there. The full graph automorphism group preserves this property, contradicting transitivity on the internal edges.
 
-At degree four, join a matching of two edges to an independent set of three vertices with all twelve crossing edges. Each matching vertex has degree one plus three and each independent-set vertex has degree four. The matching vertices are exactly the vertices incident to an edge with at least two common neighbors. Indeed, a matching edge has three common neighbors and a crossing edge has one. This characterization makes the two parts invariant under the full group. Matching symmetries and arbitrary permutations of the three vertices act transitively on both parts, on the two matching edges and on the crossing edges. Deleting the independent set leaves the two matching edges disconnected. The lower bound gives connectivity three. The exact minima at composite degrees other than four remain open here.
+**Theorem 1.3 (Sharpness at degree four).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.exists_degree_four_shapeL`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.exists_degree_four_shapeL` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Nino Bašić; Primož Potočnik (2026). *Connectivity of graphs with two edge orbits*. DOI: [10.48550/arXiv.2612.18646](https://doi.org/10.48550/arXiv.2612.18646). URL: <https://arxiv.org/abs/2612.18646v1>.
+
+*Commentary.*
+
+On a seven-vertex carrier there exist a simple graph with decidable adjacency and a subset giving shape (L). The graph is connected, has degree four at every vertex and has vertex connectivity three. Join a matching of two edges to an independent set of three vertices with all twelve crossing edges. Each matching vertex has degree one plus three and each independent-set vertex has degree four. The matching vertices are exactly the vertices incident to an edge with at least two common neighbors. Indeed, a matching edge has three common neighbors and a crossing edge has one. This characterization makes the two parts invariant under the full group. Matching symmetries and arbitrary permutations of the three vertices act transitively on both parts, on the two matching edges and on the crossing edges. Deleting the independent set leaves the two matching edges disconnected. The composite-degree lower bound gives connectivity three.
+
+The exact minima at composite degrees greater than four remain open here.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.ShapeL`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.exists_degree_four_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity`
 - Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/Fragments](Fragments.md)
