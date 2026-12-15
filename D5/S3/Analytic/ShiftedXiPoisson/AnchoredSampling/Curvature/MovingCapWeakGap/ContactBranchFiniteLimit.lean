@@ -31,7 +31,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWe
 
 noncomputable section
 
-private theorem variable_slices_bounded
+theorem variable_slices_bounded
     {rho k R : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) (hR : 0 < R)
     {w : ℝ → ℝ} (hw : Tendsto w (𝓝[>] (0:ℝ)) (𝓝 k))
@@ -290,7 +290,7 @@ private theorem finite_even_margin_limit {s μ energy : ℝ → ℝ} {H D m u v 
   filter_upwards [hS] with t ht
   rw [sub_div,div_self (pow_ne_zero 2 ht.ne')]
 
-private theorem finite_slice_limit {rho k m : ℝ}
+theorem finite_slice_limit {rho k m : ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹))
     {w : ℝ → ℝ} (hw : Tendsto w (𝓝[>] (0:ℝ)) (𝓝 k))
