@@ -29,33 +29,27 @@ def outHi (hi α β : ℝ) : ℝ := hi * α + (1 - hi) * β
 def outLo (lo α β : ℝ) : ℝ := lo * α + (1 - lo) * β
 private def scaledA (lo hi p q : ℝ) : ℝ := (1 - lo) * p - (1 - hi) * q
 private def scaledB (lo hi p q : ℝ) : ℝ := hi * q - lo * p
-
 private theorem forwardA (lo hi α β : ℝ) :
     scaledA lo hi (outHi hi α β) (outLo lo α β) = (hi - lo) * α := by
   unfold scaledA outHi outLo
   grind
-
 private theorem forwardB (lo hi α β : ℝ) :
     scaledB lo hi (outHi hi α β) (outLo lo α β) = (hi - lo) * β := by
   unfold scaledB outHi outLo
   grind
-
 private theorem backwardHi (lo hi p q : ℝ) :
     outHi hi (scaledA lo hi p q) (scaledB lo hi p q) = (hi - lo) * p := by
   unfold scaledA scaledB outHi
   grind
-
 private theorem backwardLo (lo hi p q : ℝ) :
     outLo lo (scaledA lo hi p q) (scaledB lo hi p q) = (hi - lo) * q := by
   unfold scaledA scaledB outLo
   grind
-
 private theorem cone (lo hi p q : ℝ) :
     (0 ≤ scaledA lo hi p q ∧ 0 ≤ scaledB lo hi p q) ↔
       ((1 - hi) * q ≤ (1 - lo) * p ∧ lo * p ≤ hi * q) := by
   unfold scaledA scaledB
   grind
-
 private theorem pointwise_feasible (lo hi p q : ℝ) (h : lo < hi) :
     (∃ α β : ℝ, 0 ≤ α ∧ 0 ≤ β ∧ outHi hi α β = p ∧ outLo lo α β = q) ↔
       ((1 - hi) * q ≤ (1 - lo) * p ∧ lo * p ≤ hi * q) := by
@@ -91,7 +85,6 @@ def mass {ι : Type} (xs : List ι) (f : ι → ℝ) : ℝ :=
   match xs with
   | [] => 0
   | i :: is => f i + mass is f
-
 private theorem mass_scaledA {ι : Type} (xs : List ι) (lo hi : ℝ) (p q : ι → ℝ) :
     mass xs (fun i => scaledA lo hi (p i) (q i)) =
       scaledA lo hi (mass xs p) (mass xs q) := by
@@ -101,7 +94,6 @@ private theorem mass_scaledA {ι : Type} (xs : List ι) (lo hi : ℝ) (p q : ι 
     simp only [mass, ih]
     unfold scaledA
     grind
-
 private theorem mass_scaledB {ι : Type} (xs : List ι) (lo hi : ℝ) (p q : ι → ℝ) :
     mass xs (fun i => scaledB lo hi (p i) (q i)) =
       scaledB lo hi (mass xs p) (mass xs q) := by
@@ -111,7 +103,6 @@ private theorem mass_scaledB {ι : Type} (xs : List ι) (lo hi : ℝ) (p q : ι 
     simp only [mass, ih]
     unfold scaledB
     grind
-
 private theorem mass_div {ι : Type} (xs : List ι) (f : ι → ℝ) (d : ℝ) :
     mass xs (fun i => f i / d) = mass xs f / d := by
   induction xs with
@@ -121,7 +112,6 @@ private theorem mass_div {ι : Type} (xs : List ι) (f : ι → ℝ) (d : ℝ) :
     rw [ih]
     simp only [div_eq_mul_inv]
     grind
-
 private theorem normalized_columns {ι : Type} (xs : List ι) (lo hi : ℝ) (p q : ι → ℝ)
     (h : lo < hi) (hp : mass xs p = 1) (hq : mass xs q = 1) :
     mass xs (fun i => scaledA lo hi (p i) (q i) / (hi - lo)) = 1 ∧
@@ -134,7 +124,6 @@ private theorem normalized_columns {ι : Type} (xs : List ι) (lo hi : ℝ) (p q
   · rw [mass_div, mass_scaledB, hp, hq]
     unfold scaledB
     grind
-
 /-- An event violating the second cone inequality cannot be repaired for less
 than its violation divided by the sum of the two nonnegative coefficients. -/
 private theorem event_lower_cone (lo hi p q p' q' δ : ℝ)
@@ -144,7 +133,6 @@ private theorem event_lower_cone (lo hi p q p' q' δ : ℝ)
   have e₁ := mul_le_mul_of_nonneg_left hp hl
   have e₂ := mul_le_mul_of_nonneg_left hq hh
   grind
-
 /-- Positive parity event: a conditional baseline deficit times half the
 parity separation is unavoidable under any feasible repair. -/
 private theorem parity_event_lower (r k b u p q δ : ℝ) (hr : 0 < r)
@@ -164,7 +152,6 @@ private theorem parity_event_lower (r k b u p q δ : ℝ) (hr : 0 < r)
     have hx := mul_lt_mul_of_pos_left he hpos
     grind
   · grind
-
 /-- The positive-deficit event attains the sum of positive parts. -/
 private theorem maximal_event_deficit {ι : Type} (xs : List ι) (d : ι → ℝ) :
     mass (xs.filter (fun i => decide (0 < d i))) d =
@@ -175,7 +162,6 @@ private theorem maximal_event_deficit {ι : Type} (xs : List ι) (d : ι → ℝ
     by_cases h : 0 < d i
     · simp [h, mass, ih]
     · simp [h, mass, ih, zero_add]
-
 /-- No other event has larger deficit. -/
 private theorem event_deficit_le {ι : Type} (xs : List ι) (d : ι → ℝ) (f : ι → Bool) :
     mass (xs.filter f) d ≤ mass xs (fun i => if 0 < d i then d i else 0) := by
@@ -184,7 +170,6 @@ private theorem event_deficit_le {ι : Type} (xs : List ι) (d : ι → ℝ) (f 
   | cons i is ih =>
     cases hf : f i <;> by_cases h : 0 < d i <;>
       simp [hf, h, mass] <;> grind
-
 /-- Moving t from the high endpoint to the low endpoint preserves pointwise
 feasibility if it clears the deficit without crossing k*u. -/
 private theorem transfer_feasible (r k b u t : ℝ) (hr : 0 < r) (hr1 : r ≤ 1)
@@ -203,7 +188,6 @@ private theorem transfer_feasible (r k b u t : ℝ) (hr : 0 < r) (hr1 : r ≤ 1)
 
 def posPart (x : ℝ) : ℝ := if 0 < x then x else 0
 private def transfer (ell d : ℝ) : ℝ := posPart d - ell * posPart (-d)
-
 private theorem transfer_in_interval (r k b u ell : ℝ)
     (hr : 0 < r) (hk : 0 ≤ k) (hb : 0 ≤ b) (hu : 0 ≤ u)
     (hell : 0 ≤ ell) (hell1 : ell ≤ 1) :
@@ -226,7 +210,6 @@ private theorem transfer_in_interval (r k b u ell : ℝ)
       constructor <;> grind
     · simp [h, hn]
       constructor <;> grind
-
 private theorem mass_transfer {ι : Type} (xs : List ι) (d : ι → ℝ) (ell : ℝ) :
     mass xs (fun i => transfer ell (d i)) =
       mass xs (fun i => posPart (d i)) - ell * mass xs (fun i => posPart (-d i)) := by
@@ -236,7 +219,6 @@ private theorem mass_transfer {ι : Type} (xs : List ι) (d : ι → ℝ) (ell :
     simp only [mass, ih]
     unfold transfer
     grind
-
 private theorem balance_transfer {ι : Type} (xs : List ι) (d : ι → ℝ) (e target : ℝ)
     (he : 0 < e) (ht : 0 ≤ target) (hte : target ≤ e)
     (hp : mass xs (fun i => posPart (d i)) = e)
@@ -258,7 +240,6 @@ private theorem balance_transfer {ι : Type} (xs : List ι) (d : ι → ℝ) (e 
   refine ⟨hpos, hle, ?_⟩
   rw [mass_transfer, hp, hn, hmul]
   grind
-
 private theorem mass_deficit_split {ι : Type} (xs : List ι) (d : ι → ℝ) :
     mass xs d = mass xs (fun i => posPart (d i)) - mass xs (fun i => posPart (-d i)) := by
   induction xs with
@@ -269,7 +250,6 @@ private theorem mass_deficit_split {ι : Type} (xs : List ι) (d : ι → ℝ) :
       unfold posPart
       by_cases hp : 0 < d i <;> by_cases hn : 0 < -d i <;> simp [hp, hn] <;> grind
     grind
-
 private theorem transfer_pos (ell d : ℝ) (he : 0 ≤ ell) :
     posPart (transfer ell d) = posPart d := by
   unfold transfer posPart
@@ -281,7 +261,6 @@ private theorem transfer_pos (ell d : ℝ) (he : 0 ≤ ell) :
       have hh : ¬0 < 0 - ell * -d := by grind
       simp only [ite_eq_right hp, ite_eq_left hn, ite_eq_right hh]
     · simp only [ite_eq_right hp, ite_eq_right hn, mul_zero, sub_zero, lt_self_iff_false, ite_false]
-
 private theorem transfer_neg (ell d : ℝ) (he : 0 ≤ ell) :
     posPart (-(transfer ell d)) = ell * posPart (-d) := by
   unfold transfer posPart
@@ -322,25 +301,21 @@ private theorem two_class_balance (e f : ℝ) (he : 0 ≤ e) (hf : 0 ≤ f) :
     · exact ⟨0, 0, by grind, by grind, by grind, by grind, by grind, by grind⟩
     · obtain ⟨a, ha, ha1, ha2⟩ := coeff e f hf hfe (by grind)
       exact ⟨a, 0, ha, ha1, by grind, by grind, by grind, by grind⟩
-
 private theorem mass_append {ι : Type} (xs ys : List ι) (f : ι → ℝ) :
     mass (xs ++ ys) f = mass xs f + mass ys f := by
   induction xs with
   | nil => simp [mass, zero_add]
   | cons i is ih => simp only [List.cons_append, mass, ih]; grind
-
 private theorem mass_map {ι κ : Type} (xs : List ι) (g : ι → κ) (f : κ → ℝ) :
     mass (xs.map g) f = mass xs (fun i => f (g i)) := by
   induction xs with
   | nil => rfl
   | cons i is ih => simp only [List.map_cons, mass, ih]
-
 private theorem mass_scale {ι : Type} (xs : List ι) (f : ι → ℝ) (a : ℝ) :
     mass xs (fun i => a * f i) = a * mass xs f := by
   induction xs with
   | nil => simp [mass, mul_zero]
   | cons i is ih => simp only [mass, ih]; grind
-
 private theorem mass_nonnegative {ι : Type} (xs : List ι) (f : ι → ℝ)
     (h : ∀ i, 0 ≤ f i) : 0 ≤ mass xs f := by
   induction xs with
@@ -349,14 +324,11 @@ private theorem mass_nonnegative {ι : Type} (xs : List ι) (f : ι → ℝ)
     have hi := h i
     simp only [mass]
     grind
-
 private theorem posPart_nonneg (d : ℝ) : 0 ≤ posPart d := by
   unfold posPart
   split <;> grind
-
 private def joined (xs ys : List ℝ) (a b : ℝ) : List ℝ :=
   xs.map (transfer a) ++ ys.map (fun d => -(transfer b d))
-
 /-- The two-class transport has zero net mass, and movement in either
 direction equals the larger of the two class deficits. -/
 private theorem joined_attains {xs ys : List ℝ}
@@ -393,9 +365,7 @@ private theorem joined_attains {xs ys : List ℝ}
   refine ⟨a,b,ha,ha1,hb,hb1,?_,mp,mn⟩
   have e := mass_deficit_split (joined xs ys a b) id
   simpa only [id_eq, mp, mn] using e.trans (by grind)
-
 private def absPiecewise (d : ℝ) : ℝ := posPart d + posPart (-d)
-
 private theorem mass_abs_split (xs : List ℝ) :
     mass xs absPiecewise = mass xs posPart + mass xs (fun d => posPart (-d)) := by
   induction xs with
@@ -404,7 +374,6 @@ private theorem mass_abs_split (xs : List ℝ) :
     simp only [mass, ih]
     unfold absPiecewise
     grind
-
 /-- Signed-transport version of half the L1 error. -/
 private theorem joined_half_l1 {xs ys : List ℝ}
     (hx : mass xs id = 0) (hy : mass ys id = 0) :
@@ -415,7 +384,6 @@ private theorem joined_half_l1 {xs ys : List ℝ}
   refine ⟨a,b,ha,ha1,hb,hb1,hnet,?_⟩
   rw [mass_abs_split, hp, hn]
   grind
-
 private theorem mass_abs_split_fn {ι : Type} (xs : List ι) (d : ι → ℝ) :
     mass xs (fun i => absPiecewise (d i)) =
       mass xs (fun i => posPart (d i)) + mass xs (fun i => posPart (-d i)) := by
@@ -440,25 +408,21 @@ private theorem half_l1_is_max_event {ι : Type} (xs : List ι) (d : ι → ℝ)
     exact event_deficit_le xs d f
   · rw [← hm]
     exact maximal_event_deficit xs d
-
 private theorem mass_add {ι : Type} (xs : List ι) (f g : ι → ℝ) :
     mass xs (fun i => f i + g i) = mass xs f + mass xs g := by
   induction xs with
   | nil => simp [mass]
   | cons i is ih => simp only [mass, ih]; grind
-
 private theorem mass_sub {ι : Type} (xs : List ι) (f g : ι → ℝ) :
     mass xs (fun i => f i - g i) = mass xs f - mass xs g := by
   induction xs with
   | nil => simp [mass]
   | cons i is ih => simp only [mass, ih]; grind
-
 private theorem mass_mono {ι : Type} (xs : List ι) (f g : ι → ℝ)
     (h : ∀ i, f i ≤ g i) : mass xs f ≤ mass xs g := by
   induction xs with
   | nil => simp [mass]
   | cons i is ih => have hi := h i; simp only [mass]; grind
-
 private theorem mass_congr {ι : Type} (xs : List ι) (f g : ι → ℝ)
     (h : ∀ i ∈ xs, f i = g i) : mass xs f = mass xs g := by
   induction xs with
@@ -469,7 +433,6 @@ private theorem mass_congr {ι : Type} (xs : List ι) (f g : ι → ℝ)
 
 def halfL1 {ι : Type} (xs : List ι) (f g : ι → ℝ) : ℝ :=
   mass xs (fun i => absPiecewise (f i - g i)) / 2
-
 private theorem event_error_le {ι : Type} (xs : List ι) (f g : ι → ℝ)
     (h : mass xs f = mass xs g) (event : ι → Bool) :
     mass (xs.filter event) f - mass (xs.filter event) g ≤ halfL1 xs f g := by
@@ -517,7 +480,6 @@ private theorem finite_parity_lower {ι : Type} (xs : List ι) (tag : ι → Boo
   change k * mass (xs.filter tag) (fun i => posPart (f i)) ≤ err
   rw [← em, em']
   exact low
-
 private theorem halfL1_symm {ι : Type} (xs : List ι) (p q : ι → ℝ) :
     halfL1 xs p q = halfL1 xs q p := by
   unfold halfL1
@@ -580,7 +542,6 @@ private theorem finite_feasible_columns {ι : Type} (xs : List ι) (lo hi : ℝ)
     rw [hB, mul_div_cancel_left₀ b hn]
   rw [hα,hβ]
   exact ⟨ha,hb,ea,eb⟩
-
 private theorem finite_columns_iff {ι : Type} (xs : List ι) (lo hi : ℝ) (p q : ι → ℝ)
     (h : lo < hi) (hp : mass xs p = 1) (hq : mass xs q = 1) :
     (∃ α β : ι → ℝ, mass xs α = 1 ∧ mass xs β = 1 ∧
@@ -618,17 +579,14 @@ private theorem mass_repair_columns {ι : Type} (xs : List ι) (lo hi : ℝ)
     intro i _
     have e : q i + edit i - q i = edit i := by grind
     rw [e]
-
 private theorem mass_partition {ι : Type} (xs : List ι) (tag : ι → Bool) (f : ι → ℝ) :
     mass xs f = mass (xs.filter tag) f + mass (xs.filter (fun i => !(tag i))) f := by
   induction xs with
   | nil => simp [mass]
   | cons i is ih =>
     cases h : tag i <;> simp [mass,h] <;> grind
-
 private def parityEdit {ι : Type} (tag : ι → Bool) (dp dm : ι → ℝ) (a b : ℝ) (i : ι) : ℝ :=
   if tag i then transfer a (dp i) else -(transfer b (dm i))
-
 private theorem mass_parity_edit {ι : Type} (xs : List ι) (tag : ι → Bool)
     (dp dm : ι → ℝ) (a b : ℝ) (f : ℝ → ℝ) :
     mass xs (fun i => f (parityEdit tag dp dm a b i)) =
@@ -645,7 +603,6 @@ private theorem mass_parity_edit {ι : Type} (xs : List ι) (tag : ι → Bool)
       have e := (List.mem_filter.mp hi).2
       simpa using e
     simp [parityEdit, ht]
-
 private theorem parity_edit_half_l1 {ι : Type} (xs : List ι) (tag : ι → Bool) (dp dm : ι → ℝ)
     (hp : mass (xs.filter tag) dp = 0)
     (hm : mass (xs.filter (fun i => !(tag i))) dm = 0) :
@@ -662,7 +619,6 @@ private theorem parity_edit_half_l1 {ι : Type} (xs : List ι) (tag : ι → Boo
   · rw [mass_parity_edit xs tag dp dm a b absPiecewise]
     rw [mass_map, mass_map] at hab
     exact hab
-
 private theorem finite_parity_upper {ι : Type} (xs : List ι) (tag : ι → Bool)
     (base uniform p q : ι → ℝ) (r k : ℝ)
     (hr : 0 < r) (hr1 : r < 1) (hk : 0 < k)
@@ -706,7 +662,6 @@ private theorem finite_parity_upper {ι : Type} (xs : List ι) (tag : ι → Boo
     exact e1.trans he
   · rw [show (fun i => outLo (r-k) (α i) (β i)) = (fun i => q i+edit i) from funext (fun i => (hcols i).2.2.2)]
     exact e2.trans he
-
 private theorem posPart_scale (k x : ℝ) (hk : 0 ≤ k) :
     posPart (k*x) = k * posPart x := by
   unfold posPart
@@ -766,25 +721,21 @@ private theorem finite_parity_budget_iff {ι : Type} (xs : List ι) (tag : ι �
       exact herr
     · rw [halfL1_symm, eq]
       exact herr
-
 private theorem conditional_deficit_mass_zero {ι : Type} (xs : List ι) (base uniform : ι → ℝ)
     (r k : ℝ) (hr : 0 < r) (hb : mass xs base = r) (hu : mass xs uniform = 1) :
     mass xs (fun i => k*(uniform i-base i/r)) = 0 := by
   rw [mass_scale,mass_sub,mass_div,hu,hb]
   grind
-
 private theorem posPart_add_le (x y : ℝ) :
     posPart (x+y) ≤ posPart x + posPart y := by
   unfold posPart
   by_cases h : 0 < x+y <;> by_cases hx : 0 < x <;> by_cases hy : 0 < y <;>
     simp [h,hx,hy] <;> grind
-
 private theorem absPiecewise_scale (a x : ℝ) (ha : 0 ≤ a) : absPiecewise (a*x) = a * absPiecewise x := by
   have h : -(a*x) = a*(-x) := by grind
   unfold absPiecewise
   rw [h, posPart_scale a x ha, posPart_scale a (-x) ha]
   grind
-
 private theorem absPiecewise_add_le (x y : ℝ) : absPiecewise (x+y) ≤ absPiecewise x + absPiecewise y := by
   have h : -(x+y) = -x + -y := by grind
   unfold absPiecewise
@@ -794,7 +745,6 @@ private theorem absPiecewise_add_le (x y : ℝ) : absPiecewise (x+y) ≤ absPiec
   grind
 
 def affine {ι : Type} (a : ℝ) (p q : ι → ℝ) (i : ι) : ℝ := a*p i + (1-a)*q i
-
 private theorem halfL1_affine_le {ι : Type} (xs : List ι) (p q pp qq : ι → ℝ)
     (a : ℝ) (ha : 0 ≤ a) (ha1 : a ≤ 1) :
     halfL1 xs (affine a p q) (affine a pp qq) ≤
@@ -1007,7 +957,6 @@ end D5.S3.Estimation.DecisionRisk.FiniteBinaryRecovery
 open scoped BigOperators
 namespace D5.S3.Estimation.DecisionRisk.FiniteBinaryRecovery.FinsetAdapter
 open D5.S3.Estimation.DecisionRisk.FiniteBinaryRecovery
-
 private theorem mass_map_sum {ι : Type} (xs : List ι) (f : ι → ℝ) :
     mass xs f = (xs.map f).sum := by
   induction xs with
