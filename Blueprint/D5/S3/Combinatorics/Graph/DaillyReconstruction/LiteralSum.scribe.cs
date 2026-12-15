@@ -46,7 +46,10 @@ internal sealed class LiteralSumDocument : IScribeDocumentDefinition
                 "For every natural m and each finite alphabet, the map from labelings of S_{1,4,20m+7} to their "
                 + "full composition multiset is injective. The recovered order queries invoke size-indexed "
                 + "reconstruction, giving equality on the fixed vertex set and hence a label-preserving identity "
-                + "isomorphism.", DescribeRole.Theorem),
+                + "isomorphism.", DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("dailly-lehtila-2025-subdivided-star-reconstruction"),
+                    ResolutionKind.Proved)),
             Node("evaluation-at-one", "Total incidence from the rooted polynomial", "eval_one_incidencePolynomial_eq_card",
                 "For every finite spider and root r, evaluating its incidence polynomial at 1 gives the "
                 + "cardinality of connectedThrough(spider(L),r) as an integer. Each monomial evaluates to one.", DescribeRole.Theorem),
@@ -72,7 +75,7 @@ internal sealed class LiteralSumDocument : IScribeDocumentDefinition
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose,
-        DescribeRole role) => Describe.Lean(DescribeId.Create(id),
+        DescribeRole role, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(DescribeId.Create(id),
             DeclarationHandle.Create(Owner + declaration), H(title), StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), role);
+            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), role, resolution);
 }
