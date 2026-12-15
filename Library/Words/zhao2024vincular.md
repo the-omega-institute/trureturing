@@ -11,6 +11,9 @@ strata_touched:
   - D5/S3/Combinatorics/VincularStack/VincularStackSort
   - D5/S3/Combinatorics/VincularStack/VincularStackThree
   - D5/S3/Combinatorics/VincularStack/VincularStackCatalan
+  - D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine
+  - D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration
+  - D5/S3/Combinatorics/VincularStack/AdjacentPeakEnumeration
 license: citation-only
 triage: anchor
 ---
@@ -90,6 +93,23 @@ gives the middle position. The first-stack rules therefore agree on permutation
 words. The Lean proof uses the adjacent guard directly and includes size zero.
 [Baril et al., arXiv:2004.01812v2](https://arxiv.org/pdf/2004.01812v2#page=5) ·
 [Berlow, arXiv:2008.01164v2](https://arxiv.org/pdf/2008.01164v2#page=3)
+
+## First Schröder entry in Table 4
+
+For positive size `n`, the stack avoiding the adjacent patterns
+`1-32` and `2-31` has a sorting class enumerated by the large Schröder
+number at index `n - 1`. The proposed count appears in Zhao's Table 4,
+in the OEIS A006318 row. [Zhao, Section 5, Table 4](https://arxiv.org/pdf/2410.17057v1#page=21)
+
+For the classical pair `132` and `231`, Baril, Cerbai, Khalil and Vajnovszki
+characterize the sorting class by avoiding `1324` and `2314`. The Lean
+development proves that the adjacent machine has that same sorting class and
+derives its generating tree by inserting a new maximum. [Baril et al., Section 3](https://arxiv.org/pdf/2004.01812v2#page=4)
+
+The generating tree also enumerates nonnegative Schröder paths. Removing a
+path's diagonal steps gives a Dyck path of semilength `k`. Its `2k` steps
+occupy a chosen subset of the `n - 1 + k` full step positions. Summing these
+counts gives the closed formula. [Bandlow, Egge and Killpatrick, Section 2](https://www.ericegge.net/papers/schroderperm.pdf#page=4)
 
 ## Verified locator
 
