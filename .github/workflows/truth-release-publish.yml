@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 360f402e8489e27810ef0f47f22886cbc93d0b0b
+  TRUTH_TOOLS_COMMIT: f3304af9754a78b4b9768efb90ac0926aaeb0f71
 
 concurrency:
   group: >-
