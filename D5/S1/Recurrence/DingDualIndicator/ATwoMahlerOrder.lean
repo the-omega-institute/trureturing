@@ -20,7 +20,8 @@ open Matrix
 namespace D5.S1.Recurrence.DingDualIndicator.ATwo
 
 open private sectionPoly coeff_sectionPoly section_relation eq_zero_of_sections
-  vecMul_eq_zero_of_det_ne_zero from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
+  vecMul_eq_zero_of_det_ne_zero section_degree dilate dilate_succ dilate_X
+  from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
 
 /-- Ding's original indicator sequence at modulus two. -/
 def aTwo : ℕ → ℕ
@@ -219,15 +220,6 @@ private theorem series_output : aTwoSeries = output ⬝ᵥ W := by
 
 /-! ## Polynomial relations and observations -/
 
-private theorem section_degree (r : Fin 2) (p : Poly) (D : ℕ)
-    (hp : p.natDegree ≤ D + 1) :
-    (sectionPoly r p).natDegree ≤ (D + 1)/2 := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro n hn
-  rw [coeff_sectionPoly]
-  apply Polynomial.coeff_eq_zero_of_natDegree_lt
-  omega
-
 private theorem transition_degree (i j : Fin 6) :
     (transition (Polynomial.X : Poly) i j).natDegree ≤ 1 := by
   change ((evenDigit i j : Poly) + Polynomial.X * (oddDigit i j : Poly)).natDegree ≤ 1
@@ -294,16 +286,6 @@ private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
       observation x s * transition (x^(2^s)) := by
   funext i j
   simp [Matrix.submatrix_apply, observation, vecMul, Matrix.mul_apply, dotProduct]
-
-private noncomputable abbrev dilate (s : ℕ) : Series →ₐ[ℚ] Series :=
-  expand (2^s) (pow_ne_zero _ (by decide))
-
-private theorem dilate_succ (s : ℕ) (f : Series) : dilate (s+1) f = dilate s (twice f) := by
-  simpa only [dilate, twice, expand, pow_succ] using
-    PowerSeries.expand_mul (2^s) (pow_ne_zero _ (by decide)) 2 (by decide) f
-
-private theorem dilate_X (s : ℕ) : dilate s PowerSeries.X = PowerSeries.X ^ (2^s) :=
-  PowerSeries.expand_X ..
 
 private theorem dilate_W (s : ℕ) : dilate s ∘ W =
     transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s+1) ∘ W) := by
@@ -534,7 +516,9 @@ private theorem independent_W (hdet : coefficientTest.det = 512) (p : Fin 6 → 
     have hs (k : Fin 2) : sectionPoly k ∘ q = 0 := by
       apply ih ((D+1)/2) (by omega)
       · intro i
-        exact section_degree k _ _ (hq i)
+        have hshift : (D - 2) + 3 = D + 1 := by omega
+        simpa only [Function.comp_apply, hshift] using
+          section_degree k (q i) (D - 2) (by simpa only [hshift] using hq i)
       · exact section_relation (by decide) k q W (relation_after_transition r hrW)
     apply vecMul_eq_zero_of_det_ne_zero (by simpa using transition_det_ne_zero 0)
     change q = 0
