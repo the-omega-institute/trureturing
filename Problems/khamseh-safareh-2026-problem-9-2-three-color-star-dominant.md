@@ -4,7 +4,7 @@ bibkey: khamsehsafareh2026doublestars
 doi: 10.48550/arXiv.2612.18292
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/DoubleStars/StarDominantThreeColor.star_dominant_counterexamples
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness.exists_six_witness
 ---
 
 # Khamseh–Safareh Problem 9.2, the star-dominant three-color clause
@@ -29,6 +29,10 @@ common color. Additional host edges on the image are allowed.
 
 When $R^3_2(K_{1,b+1})>a+b+2$, the proposed formula predicts a copy at
 the star threshold even though the double star has fewer vertices.
+The frozen `SixLeafWitness.exists_six_witness` avoids a spanning copy of
+$D(6,6)$ on 14 vertices. For each eligible center pair, one common
+neighbor in the omitted color suffices to prevent a spanning copy. The
+same obstruction at a host with one spare vertex needs two common neighbors.
 
 ## Gap
 
@@ -39,13 +43,19 @@ the double star. The family uses every $a\ge4$ with $b=2a+2$.
 
 ## Route
 
-Set $m=a+1$. On $3m+2$ vertices some raw color degree at any chosen
-vertex is at most $m$, leaving at least $2m+1=b+1$ neighbors after
-omission. On $3m+1$ vertices, three parts of size $m$ and one extra vertex
-give all three raw color degrees exactly $m$ at each vertex. Edges within
-a part or from it to the extra vertex take the part's color. Edges
-between two parts take the third color. The same example restricts to
-all smaller complete hosts. [Lemma 2.1](https://arxiv.org/html/2612.18292v1#S2.Thmtheorem1)
+Set $m=a+1$, so $b+1=2m+1$. The exact star threshold $3m+2$ is the
+equal-leaf, three-color case of Khamseh–Omidi, Theorem 2.5.
+[Theorem 2.5 specialization](../Library/EdgeLabeling/khamsehomidi2012generalization.md)
+
+The Lean proof uses the three-part route recorded in issue #44384. On
+$3m+2$ vertices some raw color degree at any chosen vertex is at most
+$m$, leaving at least $2m+1$ neighbors after omission. On $3m+1$ vertices,
+three parts of size $m$ and one extra vertex give all three raw color
+degrees exactly $m$ at each vertex. Edges within a part or from it to the
+extra vertex take the part's color. Edges between two parts take the
+third color. The same example restricts to all smaller complete hosts.
+[Three-part proof](https://github.com/the-omega-institute/trureturing/issues/44384#issuecomment-7716018707) ·
+[Lemma 2.1](https://arxiv.org/html/2612.18292v1#S2.Thmtheorem1)
 
 On $3a+5$ vertices, use residues modulo 16 and color differences between
 classes by the cubic cosets of the field of 16 elements. Within a class,
@@ -75,3 +85,12 @@ omit a common color. The residue-class argument is uniform in $a$.
 The family gives a negative answer in the star-dominant three-color
 regime. The statement concerns the existence of counterexamples and
 leaves the classification for other leaf counts outside its scope.
+
+## ASSUMED-UNVERIFIED
+
+Literature coverage for the unbalanced counterexample family is incomplete.
+Khamseh–Omidi and the earlier Chung–Chung–Liu result cited there concern
+star thresholds. Khamseh–Safareh pose the double-star question, and
+Greenwood–Gleason supply the 16-vertex coloring. Priority for the uniform
+family $b=2a+2$, $a\ge4$, remains unverified beyond the literature
+screen recorded for this question. [Issue #44384](https://github.com/the-omega-institute/trureturing/issues/44384)
