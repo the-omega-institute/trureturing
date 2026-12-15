@@ -49,7 +49,8 @@ internal sealed class RamseyUpperBoundDocument : IScribeDocumentDefinition
     private static Formula FiniteBound()
     {
         var a = F.Id("a");
-        var floor = new Formula.Floor(new Formula.Fraction(Times(Num(5), a), Num(2)));
+        var product = new Formula.Binary(Num(5), FormulaBinaryOperator.Multiply, a);
+        var floor = new Formula.Floor(new Formula.Fraction(product, Num(2)));
         return new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("a"), Naturals,
             new Formula.Logic(AtMost(Num(1), a), FormulaLogicOperator.Implies,
                 AtMost(R(a), new Formula.Binary(floor, FormulaBinaryOperator.Add, Num(2)))));

@@ -24,7 +24,7 @@ private def finiteArena : Arena where
 private def limitArena : Arena where
   signature := thresholdSignature
   Law R :=
-    sSup ((fun m : Nat => (↑(R.readout () () (m - 1) - 1) : ℝ) / m) '' Set.Ici 2) ≤ (5 : ℝ) / 2
+    sSup ((fun m : Nat => (↑(R.readout () () m - 1) : ℝ) / m) '' Set.Ici 2) ≤ (5 : ℝ) / 2
 
 private def rejected : Realization thresholdSignature :=
   realize thresholdSignature (fun _ _ _ => 10) (fun e => nomatch e)
@@ -65,13 +65,13 @@ private def finiteFamily : Registration finiteArena (type_of% ramsey_le_five_hal
     exact ⟨(), (1 : Nat), (2 : Nat), threshold_dependence⟩
 
 private def limitFamily : Registration limitArena (type_of% ramsey_ratio_sup_le_five_halves) where
-  actual := realize thresholdSignature (fun _ _ a => ramsey a) (fun e => nomatch e)
+  actual := realize thresholdSignature (fun _ _ m => ramsey (m - 1)) (fun e => nomatch e)
   bridge := Iff.rfl
   variation := ⟨ramsey_ratio_sup_le_five_halves, rejected, limit_rejects⟩
   sensitivity := sensitivity limitArena.Law _ rejected limit_rejects
   dependence := by
     intro _
-    exact ⟨(), (1 : Nat), (2 : Nat), threshold_dependence⟩
+    exact ⟨(), (2 : Nat), (3 : Nat), threshold_dependence⟩
 
 def finiteRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -120,7 +120,7 @@ def limitRegistration :
   realization := .source limitArena ⟨limitFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize thresholdSignature (fun _ _ a => ramsey a) (fun e => nomatch e))
+  readout := some (realize thresholdSignature (fun _ _ m => ramsey (m - 1)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
