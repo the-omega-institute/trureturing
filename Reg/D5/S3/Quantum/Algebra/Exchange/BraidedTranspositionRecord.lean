@@ -38,9 +38,6 @@ abbrev recordSig := signature RecordParams.{u} (fun p => p.1) (fun p => p.1)
 def axesObs (A : Type u) [Ring A] [Invertible (3 : A)] (s t x : A) : A :=
   axisX s t + axisY s t + x
 
-/-- The symmetrizer of `s` with a state in the second slot. -/
-def antiObs (A : Type u) [Ring A] [Invertible (3 : A)] (s x : A) : A := sym s x
-
 /-- Left multiplication by the symmetrizer. -/
 def symObs (A : Type u) [Ring A] [Invertible (3 : A)] (s t x : A) : A := sym s t * x
 
@@ -59,8 +56,6 @@ def constOf (A : Type u) [Ring A] (c : ℕ) (_ : A) : A := c
 
 def axesActual : Realization pairSig.{u} := realize pairSig
   (fun _ p x => @axesObs p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 x) (fun e => nomatch e)
-def antiActual : Realization pairSig.{u} := realize pairSig
-  (fun _ p x => @antiObs p.1 p.2.1 p.2.2.1 p.2.2.2.1 x) (fun e => nomatch e)
 def symActual : Realization pairSig.{u} := realize pairSig
   (fun _ p x => @symObs p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 x) (fun e => nomatch e)
 def complActual : Realization pairSig.{u} := realize pairSig
@@ -244,75 +239,6 @@ def pinch_relations_registration :
     coordinates := #[0, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-/-! ### Antisymmetry test -/
-
-abbrev antiArena : Arena where
-  signature := pairSig.{u}
-  Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] (s t : A),
-    symB s t = r.readout () ⟨A, inst, inst_1, s, t⟩ t ↔
-      1 + s * t + t * s = s + t + s * t * s
-
-private theorem anti_stuck : ¬ antiArena.{u}.Law (pairStuck 0) := by
-  intro law
-  have h := (@law Q.{u} _ invThreeQ 1 1).2 (by noncomm_ring)
-  change _ = ((0 : ℕ) : Q.{u}) at h
-  rw [probe_symB, Nat.cast_zero] at h
-  exact probe_one_ne_zero h
-
-def antiRegistration : Registration antiArena.{u} (type_of% (@symB_eq_sym_iff.{u})) where
-  actual := antiActual
-  bridge := Iff.rfl
-  variation := ⟨@symB_eq_sym_iff.{u}, pairStuck 0, anti_stuck⟩
-  sensitivity := sensitivity _ antiActual (pairStuck 0) anti_stuck
-  dependence := by
-    intro _
-    refine ⟨probeParams, 0, 1, ?_⟩
-    change @sym Q.{u} _ invThreeQ 1 0 ≠ @sym Q.{u} _ invThreeQ 1 1
-    rw [probe_sym]
-    unfold sym
-    rw [show (1 + 0 + 1 * 0 * 1 : Q.{u}) = 1 by norm_num, mul_one]
-    intro h
-    have h3 := invOf_mul_self (3 : Q.{u})
-    rw [h, one_mul] at h3
-    have e : (3 : Q.{u}) = 1 + ((2 : ℕ) : Q.{u}) := by push_cast; norm_num
-    rw [e] at h3
-    exact q_ne.{u} 2 (by norm_num) (add_eq_left.mp h3)
-
-def symB_eq_sym_iff_registration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@symB_eq_sym_iff.{u}) (Realization pairSig.{u}) Type Unit where
-  unitName :=
-    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.symB_eq_sym_iff.__information_unit
-  realizationName :=
-    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.antiRegistration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨antiArena.{u}⟩
-  objectArena := .source ⟨antiArena.{u}⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source antiArena.{u} ⟨antiRegistration.{u}⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize pairSig.{u} antiActual.readout antiActual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
-    definition := none
-    coordinates := #[0, 3, 4]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -631,6 +557,70 @@ def chir_relations_registration :
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
         "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+/-! ### Chirality from two involutions -/
+
+abbrev chirInvArena : Arena where
+  signature := pairSig.{u}
+  Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
+    s * s = 1 → t * t = 1 →
+      r.readout () ⟨A, inst, inst_1, s, t⟩ (axisX s t * chir s t) = 0 ∧
+      chir s t * axisY s t + axisY s t * chir s t = 0 ∧
+      chir s t * axisZ s t + axisZ s t * chir s t = 0
+
+private theorem chirInv_stuck : ¬ chirInvArena.{u}.Law (pairStuck 1) := by
+  intro law
+  have h := (@law Q.{u} _ invThreeQ 1 1 (mul_one 1) (mul_one 1)).1
+  change ((1 : ℕ) : Q.{u}) = 0 at h
+  exact probe_one_ne_zero (by exact_mod_cast h)
+
+def chirInvRegistration :
+    Registration chirInvArena.{u} (type_of% (@chir_anticomm_of_involutions.{u})) where
+  actual := chirActual
+  bridge := Iff.rfl
+  variation := ⟨@chir_anticomm_of_involutions.{u}, pairStuck 1, chirInv_stuck⟩
+  sensitivity := sensitivity _ chirActual (pairStuck 1) chirInv_stuck
+  dependence := by
+    intro _
+    refine ⟨probeParams, 0, 1, ?_⟩
+    intro h
+    exact zero_ne_one (add_left_cancel h)
+
+def chir_anticomm_of_involutions_registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
+      (@chir_anticomm_of_involutions.{u}) (Realization pairSig.{u}) Type Unit where
+  unitName :=
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.chir_anticomm_of_involutions.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.chirInvRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨chirInvArena.{u}⟩
+  objectArena := .source ⟨chirInvArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source chirInvArena.{u} ⟨chirInvRegistration.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize pairSig.{u} chirActual.readout chirActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

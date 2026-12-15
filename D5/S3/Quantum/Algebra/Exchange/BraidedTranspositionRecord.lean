@@ -17,13 +17,14 @@ Source: https://github.com/the-omega-institute/trureturing-books/issues/10592 .
 Two involutions `s` and `t` satisfying the braid relation generate the
 three exchanges `s`, `t` and `r = s t s`. With `P = (s + t + r)/3`, the
 three axes `s - P`, `t - P`, `r - P` sum to zero, their commutator is
-`s t - t s` and anticommutes with each axis; this needs the braid relation
-and only one of the two involutions. With `B = 1 + s t + t s`, the products of
-`P` with the exchanges and with itself, the squares and anticommutators of the
-axes and the square of the commutator have closed forms in `B`, each under the
-relations it uses. Since `B/3 = P` exactly when the antisymmetrizer vanishes,
-each of these closed forms turns into the corresponding projection identity
-exactly then. Pinching by the eigenprojections of `s` needs only `s² = 1`: it
+`s t - t s` when the braid relation and one involution hold, and it
+anticommutes with each axis when at least two of the three relations hold.
+With `B = 1 + s t + t s`, the products of `P` with the exchanges and with
+itself, the squares and anticommutators of the axes and the square of the
+commutator have closed forms in `B`, each under the relations it uses.
+Since `B/3 = P` exactly when the antisymmetrizer vanishes, each of these
+closed forms turns into the corresponding projection identity exactly
+then. Pinching by the eigenprojections of `s` needs only `s² = 1`: it
 keeps the first axis and sends the other two to minus one half of it.
 -/
 
@@ -271,17 +272,6 @@ section three
 
 variable [Invertible (3 : A)] {s t : A}
 
-/-- **Antisymmetry test.** `(1 + s t + t s)/3` equals `P` exactly when the
-antisymmetrizer vanishes. No relation between `s` and `t` is assumed. -/
-theorem symB_eq_sym_iff (s t : A) :
-    symB s t = sym s t ↔ 1 + s * t + t * s = s + t + s * t * s := by
-  unfold symB sym
-  constructor
-  · intro e
-    have e' := congrArg (fun v => (3 : A) * v) e
-    simpa only [← mul_assoc, mul_invOf_self, one_mul] using e'
-  · intro e; rw [e]
-
 /-- **Absorption by the first exchange.** If `s * s = 1`, then `P s = s P = B/3`. -/
 theorem sym_mul_s (hs : s * s = 1) :
     sym s t * s = symB s t ∧ s * sym s t = symB s t := by
@@ -428,6 +418,118 @@ theorem chir_relations (hb : s * t * s = t * s * t) (hst : s * s = 1 ∨ t * t =
           -(-chir s t * axisZ s t + axisZ s t * -chir s t) := by noncomm_ring
       rw [e, h4, neg_zero]
   · exact chir_of_sq_right ht hb
+
+/-! With two involutions, `B` commutes with both exchanges, so `B/3`, `P` and the
+squares of the first two axes are built from mutually commuting pieces. -/
+
+private theorem B_comm_s (hs : s * s = 1) :
+    (1 + s * t + t * s) * s = s * (1 + s * t + t * s) := by
+  have e1 : (1 + s * t + t * s) * s = s + s * t * s + t * (s * s) := by noncomm_ring
+  have e2 : s * (1 + s * t + t * s) = s + s * s * t + s * t * s := by noncomm_ring
+  rw [e1, e2, hs, mul_one, one_mul]; abel
+
+private theorem B_comm_t (ht : t * t = 1) :
+    (1 + s * t + t * s) * t = t * (1 + s * t + t * s) := by
+  have e1 : (1 + s * t + t * s) * t = t + s * (t * t) + t * s * t := by noncomm_ring
+  have e2 : t * (1 + s * t + t * s) = t + t * s * t + t * t * s := by noncomm_ring
+  rw [e1, e2, ht, mul_one, one_mul]; abel
+
+private theorem tT_add_Tt (hs : s * s = 1) (ht : t * t = 1) :
+    t * (s + t + s * t * s) + (s + t + s * t * s) * t =
+      (1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s) := by
+  have e1 : (1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s) =
+      s * t + t * s + (s * t * s * t + s * (t * t) * s + t * (s * s) * t + t * s * t * s) := by
+    noncomm_ring
+  have e2 : t * (s + t + s * t * s) + (s + t + s * t * s) * t =
+      t * s + t * t + t * (s * t * s) + (s * t + t * t + s * t * s * t) := by noncomm_ring
+  rw [e1, e2]
+  simp only [hs, ht, mul_one]
+  noncomm_ring
+
+private theorem comm_sq {u w : A} (h : u * w = w * u) : u * u * w = w * (u * u) := by
+  rw [mul_assoc, h, ← mul_assoc, h, mul_assoc]
+
+private theorem comm_x {u : A} (hus : u * s = s * u) (huP : u * sym s t = sym s t * u) :
+    u * axisX s t = axisX s t * u := by
+  unfold axisX; rw [mul_sub, sub_mul, hus, huP]
+
+private theorem comm_y {u : A} (hut : u * t = t * u) (huP : u * sym s t = sym s t * u) :
+    u * axisY s t = axisY s t * u := by
+  unfold axisY; rw [mul_sub, sub_mul, hut, huP]
+
+private theorem comm_poly {u v w : A} (hu : u * w = w * u) (hv : v * w = w * v) :
+    (1 - u + v) * w = w * (1 - u + v) := by
+  simp only [add_mul, sub_mul, mul_add, mul_sub, one_mul, mul_one, hu, hv]
+
+/-- **Chirality of two involutions.** If `s * s = 1` and `t * t = 1`, then `k = x y - y x`
+anticommutes with each of the three axes. The braid relation is not used. -/
+theorem chir_anticomm_of_involutions (hs : s * s = 1) (ht : t * t = 1) :
+    chir s t * axisX s t + axisX s t * chir s t = 0 ∧
+      chir s t * axisY s t + axisY s t * chir s t = 0 ∧
+      chir s t * axisZ s t + axisZ s t * chir s t = 0 := by
+  obtain ⟨hPs, hsP⟩ := sym_mul_s (t := t) hs
+  have hbs : symB s t * s = s * symB s t := by
+    unfold symB; rw [mul_assoc, mul_central, B_comm_s hs]
+  have hbt : symB s t * t = t * symB s t := by
+    unfold symB; rw [mul_assoc, mul_central, B_comm_t ht]
+  have hP : sym s t = symB s t * s := by
+    rw [← hPs, mul_assoc, hs, mul_one]
+  have hbP : symB s t * sym s t = sym s t * symB s t := by
+    rw [hP, mul_assoc (symB s t) s, ← hbs, ← mul_assoc]
+  have hPP : sym s t * sym s t = symB s t * symB s t := by
+    rw [hP]
+    calc symB s t * s * (symB s t * s) = symB s t * (s * symB s t) * s := by noncomm_ring
+      _ = symB s t * (symB s t * s) * s := by rw [hbs]
+      _ = symB s t * symB s t * (s * s) := by noncomm_ring
+      _ = symB s t * symB s t := by rw [hs, mul_one]
+  have hBb : (1 + s * t + t * s) * symB s t = symB s t * (1 + s * t + t * s) := by
+    unfold symB; rw [mul_central, mul_assoc (⅟(3 : A)) (1 + s * t + t * s)]
+  have hBP : (1 + s * t + t * s) * sym s t = sym s t * (1 + s * t + t * s) := by
+    rw [hP, ← mul_assoc, hBb, mul_assoc, B_comm_s hs, ← mul_assoc]
+  have htP : t * sym s t + sym s t * t =
+      ⅟(3 : A) * ((1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s)) := by
+    unfold sym
+    rw [mul_central, mul_assoc (⅟(3 : A)) (s + t + s * t * s) t, ← mul_add, tT_add_Tt hs ht]
+  have hxx : axisX s t * axisX s t = 1 - (symB s t + symB s t) + symB s t * symB s t := by
+    unfold axisX
+    have e : (s - sym s t) * (s - sym s t) =
+        s * s - (s * sym s t + sym s t * s) + sym s t * sym s t := by noncomm_ring
+    rw [e, hs, hsP, hPs, hPP]
+  have hyy : axisY s t * axisY s t = 1 -
+      ⅟(3 : A) * ((1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s)) +
+        symB s t * symB s t := by
+    unfold axisY
+    have e : (t - sym s t) * (t - sym s t) =
+        t * t - (t * sym s t + sym s t * t) + sym s t * sym s t := by noncomm_ring
+    rw [e, ht, htP, hPP]
+  have hbY := comm_y hbt hbP
+  have hbX := comm_x hbs hbP
+  have hBX := comm_x (B_comm_s hs) hBP
+  have hcx : ∀ w : A, w * axisX s t = axisX s t * w →
+      ⅟(3 : A) * w * axisX s t = axisX s t * (⅟(3 : A) * w) := by
+    intro w hw; rw [mul_assoc, hw, mul_central]
+  have hBBX : ((1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s)) * axisX s t =
+      axisX s t * ((1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s)) := by
+    rw [sub_mul, mul_sub, comm_sq hBX, hBX]
+  have hx : chir s t * axisX s t + axisX s t * chir s t = 0 := by
+    have e : chir s t * axisX s t + axisX s t * chir s t =
+        axisX s t * axisX s t * axisY s t - axisY s t * (axisX s t * axisX s t) := by
+      unfold chir; noncomm_ring
+    have hadd : (symB s t + symB s t) * axisY s t = axisY s t * (symB s t + symB s t) := by
+      rw [add_mul, mul_add, hbY]
+    rw [e, hxx, comm_poly hadd (comm_sq hbY), sub_self]
+  have hy : chir s t * axisY s t + axisY s t * chir s t = 0 := by
+    have e : chir s t * axisY s t + axisY s t * chir s t =
+        axisX s t * (axisY s t * axisY s t) - axisY s t * axisY s t * axisX s t := by
+      unfold chir; noncomm_ring
+    rw [e, hyy, comm_poly (by rw [hcx _ hBBX]) (comm_sq hbX), sub_self]
+  refine ⟨hx, hy, ?_⟩
+  have hz : axisZ s t = -axisX s t - axisY s t := by
+    rw [← sub_eq_zero, ← axes_sum s t]; abel
+  have e : chir s t * (-axisX s t - axisY s t) + (-axisX s t - axisY s t) * chir s t =
+      -(chir s t * axisX s t + axisX s t * chir s t) -
+        (chir s t * axisY s t + axisY s t * chir s t) := by noncomm_ring
+  rw [hz, e, hx, hy, neg_zero, sub_zero]
 
 /-- **Chirality square.** For two braided involutions, `k² = -3 (1 - B/3)`. -/
 theorem chir_mul_self (h : IsBraidedPair s t) :
