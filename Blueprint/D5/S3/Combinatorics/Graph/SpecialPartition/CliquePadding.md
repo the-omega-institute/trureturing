@@ -137,4 +137,4 @@ If two embedded old vertices have extended distance at most d exactly when the o
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpecialPartition/CliquePadding.connectedPadding_iff_cliqueFactor`
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpecialPartition/CliquePadding.hasCliqueFactor_iff_goodEqual_old`
 - Dependency: [D5/S3/Combinatorics/Graph/SpecialPartition/Partition](Partition.md)
-- Dependency: [D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors](../TriangleFactors/MagyarMartinTriangleFactors.md)
+- Dependency: [D5/S3/Combinatorics/Graph/TriangleFactors/Basic](../TriangleFactors/Basic.md)
