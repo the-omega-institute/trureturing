@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Algebra;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Algebra.Exchange;
 
 internal sealed class BraidedTranspositionRecordDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Quantum/Algebra/BraidedTranspositionRecord.";
+    private const string Owner = "D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Braided exchanges with vanishing antisymmetrizer give three axes and pair records.",

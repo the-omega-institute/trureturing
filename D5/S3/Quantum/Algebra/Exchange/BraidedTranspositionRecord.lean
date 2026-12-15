@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Algebra/BraidedTranspositionRecord
+/- GID: D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord
    generality: G
-   mirror-B: D5/B/S3/Quantum/Algebra/BraidedTranspositionRecord
+   mirror-B: D5/B/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -25,7 +25,7 @@ other two to minus one half of it.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Quantum.Algebra.BraidedTranspositionRecord
+namespace D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
 
 variable {A : Type*} [Ring A]
 
@@ -189,7 +189,7 @@ private theorem sym_idem : sym s t * sym s t = sym s t := by
 /-- **Absorbing symmetrizer.** `P = (s + t + s t s)/3` is idempotent and is
 absorbed on both sides by each of the three exchanges `s`, `t`, `s t s`; in
 particular it commutes with all three. -/
-theorem _root_.D5.S3.Quantum.Algebra.BraidedTranspositionRecord.sym_absorbing :
+theorem _root_.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.sym_absorbing :
     sym s t * sym s t = sym s t ∧
       sym s t * s = sym s t ∧ s * sym s t = sym s t ∧
       sym s t * t = sym s t ∧ t * sym s t = sym s t ∧
@@ -199,7 +199,7 @@ theorem _root_.D5.S3.Quantum.Algebra.BraidedTranspositionRecord.sym_absorbing :
 
 /-- **Three axes.** The traceless parts `x = s - P`, `y = t - P`, `z = s t s - P`
 sum to zero, each squares to `Q = 1 - P`, and each pair anticommutes to `-Q`. -/
-theorem _root_.D5.S3.Quantum.Algebra.BraidedTranspositionRecord.axes_relations :
+theorem _root_.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.axes_relations :
     axisX s t + axisY s t + axisZ s t = 0 ∧
       axisX s t * axisX s t = 1 - sym s t ∧
       axisY s t * axisY s t = 1 - sym s t ∧
@@ -237,7 +237,7 @@ theorem _root_.D5.S3.Quantum.Algebra.BraidedTranspositionRecord.axes_relations :
 
 /-- **Chirality.** The commutator `k = x y - y x` equals `s t - t s`, squares to
 `-3 Q`, and anticommutes with each of the three axes. -/
-theorem _root_.D5.S3.Quantum.Algebra.BraidedTranspositionRecord.chir_relations :
+theorem _root_.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.chir_relations :
     chir s t = s * t - t * s ∧
       chir s t * chir s t = -(3 * (1 - sym s t)) ∧
       chir s t * axisX s t + axisX s t * chir s t = 0 ∧
@@ -288,7 +288,7 @@ variable [Invertible (2 : A)] [Invertible (3 : A)]
 /-- **Pair record.** Pinching by the eigenprojections `(1 ± s)/2` of the first
 exchange keeps the first axis, sends the other two axes to `-x/2`, kills the
 chirality and keeps the symmetrizer. -/
-theorem _root_.D5.S3.Quantum.Algebra.BraidedTranspositionRecord.pinch_relations :
+theorem _root_.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.pinch_relations :
     pinch s (axisX s t) = axisX s t ∧
       pinch s (axisY s t) = -(⅟(2 : A) * axisX s t) ∧
       pinch s (axisZ s t) = -(⅟(2 : A) * axisX s t) ∧
@@ -325,4 +325,4 @@ end record
 
 end IsSymmetricPair
 
-end D5.S3.Quantum.Algebra.BraidedTranspositionRecord
+end D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord

@@ -8,9 +8,9 @@ Let s and t be elements of a ring with s² = t² = 1, s t s = t s t and 1 + s t 
 
 **Theorem 1.1 (Absorbing symmetrizer).**
 
-Lean statement: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.sym_absorbing`
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_absorbing`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.sym_absorbing` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_absorbing` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ P is idempotent, and P s = s P = P, P t = t P = P and P (s t s) = (s t s) P = P.
 
 **Theorem 1.2 (Three axes).**
 
-Lean statement: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.axes_relations`
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_relations`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.axes_relations` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_relations` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ x + y + z = 0, x² = y² = z² = Q, and x y + y x = y z + z y = z x + x z = -Q. 
 
 **Theorem 1.3 (Chirality).**
 
-Lean statement: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.chir_relations`
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_relations`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.chir_relations` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_relations` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ k = s t - t s, k² = -3 Q, and k anticommutes with each of x, y and z.
 
 **Theorem 1.4 (Pair record).**
 
-Lean statement: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.pinch_relations`
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.pinch_relations`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.pinch_relations` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.pinch_relations` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,7 +56,7 @@ With 2 also invertible, let T = (1 + s)/2 and N = (1 - s)/2 and record by u ↦ 
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.axes_relations`
-- Truth anchor: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.chir_relations`
-- Truth anchor: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.pinch_relations`
-- Truth anchor: `D5/S3/Quantum/Algebra/BraidedTranspositionRecord.sym_absorbing`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_relations`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_relations`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.pinch_relations`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_absorbing`
