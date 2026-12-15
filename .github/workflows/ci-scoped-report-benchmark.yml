@@ -76,6 +76,10 @@ jobs:
             Meta/benchmark-cache-keys/mise.toml
             Meta/benchmark-candidate-manifests/mise.toml
             Meta/benchmark-producer-inputs/mise.toml
+            Meta/current-admission/mise.toml
+            Meta/inspector-manifests/mise.toml
+            Meta/scribe-content/mise.toml
+            .config/mise/conf.d/compiled-judge-runtime.toml
             Meta/benchmark-consumers/mise.toml
             Meta/benchmark-round/mise.toml
             Meta/benchmark-report-restore/mise.toml
@@ -83,6 +87,9 @@ jobs:
             Meta/ci-unit-definition/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
+            Meta/scoped-report-workspace/mise.toml
+            Meta/lean-report-slot/mise.toml
+            Meta/benchmark-reference-seed/mise.toml
             .config/mise/conf.d/reg-interface.toml
             .config/mise/conf.d/reg-workspace.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -131,7 +138,7 @@ jobs:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
         run: |
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            [[ "$REQUESTED_SHA" == fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d || "$REQUESTED_SHA" == 9dd482305cfb678d79128e2a976febe9eedbe1e4 || "$REQUESTED_SHA" == a795394d03b80cb34518e4f9521a49b97e7f0b84 ]]
+            [[ -z "$REQUESTED_SHA" || "$REQUESTED_SHA" == fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d || "$REQUESTED_SHA" == 9dd482305cfb678d79128e2a976febe9eedbe1e4 || "$REQUESTED_SHA" == a795394d03b80cb34518e4f9521a49b97e7f0b84 ]]
           elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
@@ -223,8 +230,9 @@ jobs:
           fi
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
             "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" ordinary
+          rm -f -- Meta/tools-release.json
       - name: Install the integration preview into the historical checkout
-        if: steps.candidate_inputs.outputs.aggregate == 'true'
+        if: inputs.candidate_sha != ''
         run: |
           if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
             cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
@@ -233,19 +241,68 @@ jobs:
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
           python3 -c 'import sys; assert sys.version_info >= (3, 12)'
       - name: Build the candidate report consumers
-        if: steps.candidate_inputs.outputs.aggregate == 'true'
+        if: inputs.candidate_sha != ''
         run: |
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
           echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
-      - name: Shut down candidate .NET build servers and record elapsed time
+      - name: Install the ordinary benchmark request and consumer packages
+        if: inputs.candidate_sha == ''
         env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
           CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
-          if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
-            "$BENCHMARK_SDK_SHUTDOWN" shutdown-build-servers candidate
+          control="$RUNNER_TEMP/benchmark-controller"
+          export MISE_CEILING_PATHS="$control"
+          resolve() {
+            mise -q -C "$control/Meta/$1" install "$2" >&2
+            mise -q -C "$control/Meta/$1" which "$3" --tool "$2"
+          }
+          round=$(resolve benchmark-round http:trureturing-benchmark-round trureturing-benchmark-round)
+          consumers=$(resolve benchmark-consumers http:trureturing-benchmark-consumers trureturing-benchmark-consumers)
+          restore=$(resolve benchmark-report-restore http:trureturing-compiler-cache trureturing-reference-seed)
+          workspace=$(resolve scoped-report-workspace http:trureturing-compiled-judge-runtime trureturing-compiled-judge-runtime)
+          if [[ "$CANDIDATE_AGGREGATE" != true ]]; then
+            MISE_CEILING_PATHS="$control/Meta" mise -q -C "$control/Meta/inspector-manifests" install http:trureturing-compiled-judge-runtime
           fi
+          admission=$(resolve current-admission http:trureturing-admission trureturing-admission)
+          projection=$(resolve ci-unit-definition http:trureturing-scribe-lean-inputs trureturing-scribe)
+          content=$(resolve scribe-content http:trureturing-scribe-content trureturing-scribe)
+          managed=$(MISE_OVERRIDE_CONFIG_FILENAMES=compiled-judge-runtime.toml mise -q -C "$control/.config/mise/conf.d"             exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
+          mise -q -C "$control/Meta/lean-report-slot" install http:trureturing-lean-slot
+          inspector_mise=(env MISE_OVERRIDE_CONFIG_FILENAMES=lean-inspector.toml MISE_CEILING_PATHS="$PWD"             mise -C "$PWD/.config/mise/conf.d")
+          "${inspector_mise[@]}" install http:trureturing-lean-report
+          inspector=$("${inspector_mise[@]}" which trureturing-lean-report --tool http:trureturing-lean-report)
+          dotnet=$(command -v dotnet)
+          scribe_root=$(cd "$(dirname "$content")/.." && pwd -P)
+          scribe="$scribe_root/tools/StrataLint.Scribe"
+          dotnet restore "$scribe/StrataLint.Scribe.csproj" --locked-mode
+          dotnet build "$scribe/StrataLint.Scribe.csproj" --no-restore -c Release
+          {
+            printf 'export BENCH_ROUND=%q\n' "$round"
+            printf 'export BENCH_ROUND_RESTORE=%q\n' "$restore"
+            printf 'export BENCH_ROUND_WORKSPACE=%q\n' "$workspace"
+            printf 'export BENCH_ROUND_INSPECTOR=%q\n' "$inspector"
+            printf 'export BENCH_ROUND_CONSUMERS=%q\n' "$consumers"
+            printf 'export BENCH_ROUND_ADMISSION=%q\n' "$admission"
+            printf 'export BENCH_ROUND_DOTNET=%q\n' "$dotnet"
+            printf 'export BENCH_ROUND_SCRIBE_DLL=%q\n' "$scribe/bin/Release/net10.0/StrataLint.Scribe.dll"
+            printf 'export SCRIBE_DOTNET=%q\n' "$dotnet"
+            printf 'export TRURETURING_SCRIBE_PROJECTION=%q\n' "$projection"
+            printf 'export TRURETURING_DELTA_SCRIBE_PROJECTION=%q\n' "$projection"
+            printf 'export TRURETURING_DELTA_ADMISSION=%q\n' "$admission"
+            printf 'export TRURETURING_SCRIBE_CONTENT=%q\n' "$content"
+            printf 'export TRURETURING_ENGINEERING_PROJECT_FILES=%q\n' "${managed%/*}/engineering-project-files.txt"
+            printf 'export TRURETURING_LEAN_MANAGED_RUNTIME=%q\n' "${managed%/*}"
+            printf 'export TRURETURING_SCRIBE_REPORT_WORKSPACE=%q\n' "${workspace%/*}"
+            printf 'export TRURETURING_ADMISSION_REPORT_WORKSPACE=%q\n' "$workspace"
+            printf 'export TRURETURING_REG_CONFIG_DIR=%q\n' "$control/.config/mise/conf.d"
+          } > "$RUNNER_TEMP/benchmark-native-env"
+      - name: Shut down candidate .NET build servers and record elapsed time
+        run: |
+          "$BENCHMARK_SDK_SHUTDOWN" shutdown-build-servers candidate
       - name: Fetch the selected measurement protocol for the historical tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -320,7 +377,7 @@ jobs:
         run: |
           control="$RUNNER_TEMP/benchmark-controller"
           export MISE_CEILING_PATHS="$control"
-          profile="$control/Meta/report-prepare-workspace"
+          profile="$control/Meta/scoped-report-workspace"
           workspace=$(mise -C "$profile" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
           test -x "$workspace"
           echo "BENCHMARK_PREPARE_WORKSPACE=$workspace" >> "$GITHUB_ENV"
@@ -344,14 +401,16 @@ jobs:
           REQUESTED_CANDIDATE: ${{ inputs.candidate_sha }}
         run: |
           PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          reader="${BENCHMARK_PREPARE_WORKSPACE%/*}/managed/StrataLint.Lean.dll"
           issuer_args=()
           if [[ -n "$REQUESTED_CANDIDATE" ]]; then
             issuer=$(jq -er '.source_sha' Meta/tools-release.json)
             issuer_args=(--issuer "$issuer")
+            reader="$STRATALINT_LEAN_PRODUCER_DLL"
           fi
           "$BENCHMARK_LAKE_SEED" restore-lake-seed --repository "$PWD" \
             --targets-file "$RUNNER_TEMP/bench/targets" "${issuer_args[@]}" \
-            --utility-reader "$STRATALINT_LEAN_PRODUCER_DLL"
+            --utility-reader "$reader"
       - name: Prepare shared compiler inputs and time the candidate report additions
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -368,26 +427,39 @@ jobs:
             control="$RUNNER_TEMP/benchmark-controller"
             prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
             "$prepare" benchmark --area "$area" --workspace "$BENCHMARK_PREPARE_WORKSPACE" --controller "$control"
-            echo "BENCHMARK_PREPARED_CONFIG_READER=$prepare" >> "$GITHUB_ENV"
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
-      - name: Produce reviewed immutable reference shards
-        if: inputs.candidate_sha != ''
-        env:
-          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller
-          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-reviewed-reference-seed
-        run: |
-          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-reviewed-reference-seed"
-          mise -C "$profile" exec http:trureturing-compiler-cache -- \
-            trureturing-reference-seed reviewed-seed "$GITHUB_WORKSPACE" "$RUNNER_TEMP/bench" "$SCOPE"
       - name: Produce and validate immutable reference shards
-        if: inputs.candidate_sha == ''
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
-          reader=()
-          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
-            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          area="$RUNNER_TEMP/bench"
+          if [[ -n "$REQUESTED_SHA" ]]; then
+            profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-reviewed-reference-seed"
+            mise -C "$profile" exec http:trureturing-compiler-cache -- \
+              trureturing-reference-seed reviewed-seed "$GITHUB_WORKSPACE" "$RUNNER_TEMP/bench" "$SCOPE"
+          else
+            (
+              control="$RUNNER_TEMP/benchmark-controller"
+              export MISE_CEILING_PATHS="$control"
+              profile="$control/Meta/benchmark-reference-seed"
+              tool=http:trureturing-compiler-cache
+              mise -C "$profile" install "$tool"
+              seed=$(mise -C "$profile" which trureturing-reference-seed --tool "$tool")
+              profile="$control/Meta/scoped-report-workspace"
+              tool=http:trureturing-compiled-judge-runtime
+              mise -C "$profile" install "$tool"
+              workspace=$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")
+              config="$PWD/.config/mise/conf.d"
+              inspector_mise=(env MISE_OVERRIDE_CONFIG_FILENAMES=lean-inspector.toml MISE_CEILING_PATHS="$PWD" mise -C "$config")
+              tool=http:trureturing-lean-report
+              "${inspector_mise[@]}" install "$tool"
+              inspector=$("${inspector_mise[@]}" which trureturing-lean-report --tool "$tool")
+              "$seed" seed-workspace "$PWD" "$area" "$SCOPE" "$workspace" "$inspector" "$control"
+            )
           fi
-          "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
         id: first-archive
         with:
@@ -430,28 +502,46 @@ jobs:
         run: |
           "$BENCHMARK_RESOURCE_SERVICE" service start
       - name: Measure requests and run the scoped consumers
+        if: inputs.candidate_sha != ''
         env:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
           BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.second-archive.outputs.artifact-id || steps.first-archive.outputs.artifact-id }}
           BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.first-archive.outputs.artifact-id || steps.second-archive.outputs.artifact-id }}
         run: |
-          reader=()
-          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
-            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
-          fi
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ -n "${BENCH_REVIEWED_ROUND:-}" ]]; then
             args[0]=reviewed-round
             if [[ "$REQUEST_CGROUP" == true ]]; then
-              "${reader[@]}" "$BENCHMARK_RESOURCE_SERVICE" service measure-native "$BENCH_REVIEWED_ROUND" "${args[@]}"
+              "$BENCHMARK_RESOURCE_SERVICE" service measure-native "$BENCH_REVIEWED_ROUND" "${args[@]}"
             else
-              "${reader[@]}" "$BENCH_REVIEWED_ROUND" "${args[@]}"
+              "$BENCH_REVIEWED_ROUND" "${args[@]}"
             fi
           elif [[ "$REQUEST_CGROUP" == true ]]; then
-            "${reader[@]}" "$BENCHMARK_RESOURCE_SERVICE" service measure tools/benchmarks/scoped_report.py "${args[@]}"
+            "$BENCHMARK_RESOURCE_SERVICE" service measure tools/benchmarks/scoped_report.py "${args[@]}"
           else
-            "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+            python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+          fi
+      - name: Measure ordinary requests and run the scoped consumers
+        if: inputs.candidate_sha == ''
+        env:
+          REQUEST_CGROUP: ${{ inputs.request_cgroup }}
+          SMOKE: ${{ inputs.smoke }}
+          BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.second-archive.outputs.artifact-id || steps.first-archive.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.first-archive.outputs.artifact-id || steps.second-archive.outputs.artifact-id }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          source "$RUNNER_TEMP/benchmark-native-env"
+          export BENCH_ROUND_SLOT_PROFILE="$RUNNER_TEMP/benchmark-controller/Meta/lean-report-slot/mise.toml"
+          TRURETURING_REG_MANIFEST=$(MISE_CEILING_PATHS="$RUNNER_TEMP/benchmark-controller" MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml mise -C "$TRURETURING_REG_CONFIG_DIR" which trureturing-reg-manifest --tool http:trureturing-interface-inventory)
+          export TRURETURING_REG_MANIFEST
+          args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
+          if [[ "$REQUEST_CGROUP" == true ]]; then
+            "$BENCHMARK_RESOURCE_SERVICE" service measure-native "$BENCH_ROUND" "${args[@]}"
+          else
+            "$BENCH_ROUND" "${args[@]}"
           fi
       - name: Install the original published tools on the same runner
         env:

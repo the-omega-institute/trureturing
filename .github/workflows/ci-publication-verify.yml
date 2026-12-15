@@ -182,7 +182,6 @@ jobs:
             .github/workflows/lean-analysis-fixtures.yml
             .github/workflows/lean-cache-publish.yml
             .github/workflows/cache-release-publish.yml
-            .github/actions/lean-cache-produce/action.yml
             .github/actions/lean-cache-release-seed/compiler-release-startup.sh
             Meta/compiler-release-startup/mise.toml
             Meta/compile-layer-build/mise.toml
