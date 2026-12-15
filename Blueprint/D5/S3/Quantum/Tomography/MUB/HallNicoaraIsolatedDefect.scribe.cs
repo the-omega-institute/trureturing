@@ -6,7 +6,7 @@ internal sealed class HallNicoaraIsolatedDefectDocument : IScribeDocumentDefinit
 {
     private const string Module = "D5/S3/Quantum/Tomography/MUB/HallNicoaraIsolatedDefect";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumContext/hallnicoara2026isolatedhadamard");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/hallnicoara2026isolatedhadamard");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module,
