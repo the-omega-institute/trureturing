@@ -5,11 +5,12 @@ year: 2026
 title: "Structure, Complexity, and Sharp Boundaries of Meta-Automatic and Meta-Regular Sequences"
 doi: null
 url: https://arxiv.org/abs/2612.17056v1
-claim: "Definition 1 defines the full k-kernel and its rank over the rationals. Section 13, Question 4 asks for the quadratic rank law for the dual indicator sequence at every modulus 2^r with r at least one."
+claim: "Definition 1 defines the full k-kernel and its rational rank. Section 13, Question 4 asks for the quadratic rank law at every modulus 2^r with r at least one. Question 5 asks for minimal 2-Mahler equations, transcendence and algebraic independence relative to the Stern generating function."
 strata_touched:
   - D5/S1/Recurrence/DingDualIndicator/ResidueModel
   - D5/S1/Recurrence/DingDualIndicator/SuffixOutput
   - D5/S1/Recurrence/DingDualIndicator/KernelRank
+  - D5/S1/Recurrence/DingDualIndicator/MahlerOrder
 license: citation-only
 triage: anchor
 ---
@@ -40,9 +41,20 @@ uses nondivisibility.
 
 [Versioned preprint](https://arxiv.org/abs/2612.17056v1) · [Definition 1](https://arxiv.org/html/2612.17056v1#S2) · [Question 4](https://arxiv.org/html/2612.17056v1#S13.I1.i4.p1.1)
 
+The v2 preprint, *Reduction and Complexity of Meta-Automatic and
+Meta-Regular Sequences*, asks in Section 13, Question 5 for minimal
+2-Mahler functional equations for the generating functions of $a_m$, $b_2$
+and $s_{\mathrm{TM}}$, for their transcendence over $\mathbb Q(x)$, and for
+their algebraic independence relative to the Stern generating function.
+[Versioned v2 preprint](https://arxiv.org/abs/2612.17056v2) · [Question 5](https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1)
+
 ## Formalization
 
-The present note cites the definition, recurrence and question. The proof
-of the all-exponent law uses the lifted direct sum of rational residue
-blocks and the common kernel of all suffix observations. Completeness of
+The proof of the all-exponent rank law uses the lifted direct sum of
+rational residue blocks and the common kernel of all suffix observations.
+The $b_2$ generating series has least homogeneous 2-Mahler order five,
+with an operator given by signed maximal minors. The minimal equations
+for $a_m$ and $s_{\mathrm{TM}}$ and the transcendence and independence
+clauses are outside the scope of these formalizations. Completeness of
 the literature screen and global priority are unverified.
+[Question 4 dossier](../../Problems/ding-2026-dual-indicator-kernel-rank.md) · [Question 5 dossier](../../Problems/ding-2026-dual-indicator-mahler-order-modulus-two.md)

@@ -40,8 +40,11 @@ three ranks, and Question 4 asks for a uniform dimension formula.
 ## Gap
 
 The settlement is a proof of the full equality for the power-of-two
-moduli in Question 4. Other questions in Section 13 and global literature
-priority lie outside its scope. The scoped preregistration screen recorded
+moduli in Question 4. Its scope is the rational rank of the full 2-kernel.
+The minimal-equation clause for $b_2$ in Question 5 has its own dossier.
+[Question 5 dossier](ding-2026-dual-indicator-mahler-order-modulus-two.md)
+
+The scoped preregistration screen recorded
 no later proof in its arXiv and Crossref results and zero indexed citing
 works on OpenAlex. Literature completeness is `ASSUMED-UNVERIFIED`.
 

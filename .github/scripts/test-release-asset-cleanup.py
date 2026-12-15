@@ -102,6 +102,29 @@ class Cleanup(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Incomplete"):
                 cleanup.possible_uploader(REPO)(datetime.fromisoformat(OLD))
 
+    def test_active_inventory_is_read_again_after_an_incomplete_scan(self):
+        active = {"id": 12, "run_attempt": 2, "run_started_at": OLD}
+        incomplete = [dict(total_count=2, workflow_runs=[dict(active, id=13)])]
+        complete = [dict(total_count=1, workflow_runs=[active])]
+        with patch.object(cleanup, "gh", side_effect=[incomplete, complete]) as api:
+            self.assertEqual(list(cleanup.active_runs(REPO)), [active])
+        self.assertEqual(api.call_count, 2)
+        self.settle.assert_called_once_with(1)
+
+    def test_incomplete_active_inventory_prevents_asset_deletion(self):
+        incomplete = [dict(total_count=1, workflow_runs=[])]
+
+        def api(path, *arguments, **options):
+            if path == f"repos/{REPO}/actions/runs?status=in_progress&per_page=100":
+                return incomplete
+            return self.api(path, *arguments, **options)
+
+        with patch.object(cleanup, "gh", side_effect=api) as github:
+            with self.assertRaisesRegex(RuntimeError, "Incomplete inventory of active Actions runs"):
+                cleanup.reconcile(REPO, [123], NOW - cleanup.GRACE, cleanup.possible_uploader(REPO), True)
+        self.assertEqual(github.call_count, 4)
+        self.assertEqual(self.deletes, [])
+
     def test_recent_and_historical_releases_are_revisited(self):
         today = {"databaseId": 3, "updatedAt": OLD}
         previous = {"databaseId": 36, "updatedAt": (NOW - timedelta(days=3)).isoformat()}
