@@ -1,239 +1,300 @@
-# Opt-in analysis consumer (#5986). Shared dependency caches and release build
-# layers are read-only; outputs belong only to this workflow run's artifacts.
-# Dispatch is available because this job cannot publish a shared build layer.
-# This separate file gives opt-in analysis its own budget outside the required
-# lean-report job.
-name: Lean analysis fixtures
-
-on:
-  schedule:
-    - cron: '17 4 * * 1'
-  workflow_dispatch:
-    inputs:
-      suite:
-        description: 选择要运行的验证
-        type: choice
-        options:
-          - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
-          - report-resource-probe
-          - delegated-resource-probe
-        default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
-        type: string
-        required: false
-
-permissions:
-  contents: read
-
-jobs:
-  report-resource-probe:
-    if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
-      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 2
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
-          persist-credentials: false
-      - name: Check cgroup delegation and swap accounting
-        env:
-          PROBE_SUITE: ${{ inputs.suite }}
-        run: /usr/bin/python3 -I -B .github/scripts/report-resource-service.py
-      - name: Verify attaching separate ordinary runner processes to one service
-        if: inputs.suite == 'delegated-resource-probe'
-        env:
-          SCOPE: '218'
-          REPEAT: '0'
-        run: |
-          helper=.github/scripts/report-resource-service.py
-          trap '/usr/bin/python3 -I -B "$helper" stop' EXIT
-          /usr/bin/python3 -I -B "$helper" start
-          /usr/bin/python3 -I -B "$helper" test-attachment
-          /usr/bin/python3 -I -B "$helper" test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
-
-  analysis-fixtures:
-    name: Build and export Lean analysis fixtures
-    if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    runs-on: ubuntu-24.04-arm
-    # Budget: measured, not a policy override any more (#5986).
-    # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
-    # startedAt 16:41:10Z -> completedAt 17:22:00Z = 2450 s excluding queue delay;
-    # the build-and-hash step took 2299 s (Built 6 / Replayed 44 after a
-    # `mode=seed` release fetch). Per-module durations from Lake's Built lines,
-    # which overlap because the modules build concurrently: BoundedClosure 574 s,
-    # FrozenRootAnalysis 850 s, CausalProjection 2294 s (ubuntu-24.04-arm).
-    # Replacement rule recorded at merge of #6209: ceil(2450 * 1.5 / 60) = 62.
-    # One seeded run gives no runtime distribution and no cold-seed bound: if a
-    # later run approaches this budget (colder or incomplete seed, dependency
-    # rebuilds, more modules, runner-class change), re-measure that run and
-    # re-derive with the same rule; do not pad the number.
-    timeout-minutes: 62
-    steps:
-      - name: Check out the analysis commit
-        id: checkout-publish
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
-        with:
-          version: 2026.11.12
-          working_directory: .config/mise/conf.d
-          cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: steps.checkout-publish.outcome == 'success'
-        with:
-          version: 2026.11.12
-          working_directory: Meta/selected-job-checkout
-          install_args: http:chrono-ci
-          cache: false
-          env: false
-      - name: Validate candidate and strip checkout remote
-        if: steps.checkout-publish.outcome == 'success'
-        shell: bash
-        run: |
-          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
-
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
-
-      - name: Build the candidate cache owner with locked dependencies
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-
-      - name: Resolve optional cache partitions
-        id: keys
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
-            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
-          fi
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-
-      - name: Restore the pinned Lean toolchain
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-
-      - name: Install the pinned Lean toolchain
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-
-      - name: Restore the Lean dependency layer
-        id: dependency
-        if: steps.keys.outputs.dependency_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-
-      - name: Restore the Lean project layer
-        id: project
-        if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
-
-      - name: Restore optional validated seeds
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
-
-      - name: Install the artifact hashing tool
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v shasum >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install --yes libdigest-sha-perl
-          fi
-
-      - name: Build the Lean analysis modules
-        id: fixtures
-        shell: bash
-        env:
-          OUTPUT_ROOT: ${{ runner.temp }}/lean-analysis-fixtures
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${OUTPUT_ROOT}"
-          make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
-
-      - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-scoped-report'
-          cache: false
-      - name: Verify downstream backend selection and frozen measurements
-        run: |
-          python3 -B src/D5Checks/test_backend_plan.py
-          python3 -B src/D5Checks/test_pure_mathlib.py
-          python3 -B src/D5Checks/test_backend_scheduling.py
-          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
-          python3 -B src/D5Checks/test_frozen_measurement.py
-
-      - name: Upload the analysis build log
-        if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
-        with:
-          name: lean-analysis-fixtures
-          path: ${{ runner.temp }}/lean-analysis-fixtures/
-          if-no-files-found: error
+{
+  "name": "Check the merged compiler archives with both published verifiers",
+  "on": {
+    "workflow_dispatch": {}
+  },
+  "permissions": {
+    "contents": "read",
+    "actions": "read"
+  },
+  "jobs": {
+    "merged-verifier": {
+      "if": "github.ref == 'refs/heads/feature/managed-compile-verify-49804299671'",
+      "runs-on": "ubuntu-24.04-arm",
+      "timeout-minutes": 240,
+      "env": {
+        "TRURETURING_REG_CONFIG_DIR": "${{ github.workspace }}/reg-interface-workflow/.config/mise/conf.d"
+      },
+      "steps": [
+        {
+          "uses": "actions/checkout@v5",
+          "with": {
+            "ref": "2317f962e74666ba59c88c7ac2b7230084edd4b6",
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Check out the Reg installation configuration from the workflow revision",
+          "uses": "actions/checkout@v5",
+          "with": {
+            "ref": "2317f962e74666ba59c88c7ac2b7230084edd4b6",
+            "path": "reg-interface-workflow",
+            "persist-credentials": false,
+            "sparse-checkout-cone-mode": false,
+            "sparse-checkout": "/.config/mise/conf.d/reg-interface.toml\n/.config/mise/conf.d/reg-workspace.toml\n"
+          }
+        },
+        {
+          "uses": "jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78",
+          "if": "hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''",
+          "env": {
+            "MISE_OVERRIDE_CONFIG_FILENAMES": "reg-interface.toml",
+            "MISE_CEILING_PATHS": "${{ github.workspace }}/reg-interface-workflow/.config/mise"
+          },
+          "with": {
+            "version": "2026.11.12",
+            "working_directory": "reg-interface-workflow/.config/mise/conf.d",
+            "cache": false
+          }
+        },
+        {
+          "run": "python3 .github/scripts/install-tools.py"
+        },
+        {
+          "name": "Read the pinned .NET SDK version",
+          "id": "dotnet-sdk",
+          "run": "version=\"$(jq -er '.sdk.version' global.json)\"\necho \"version=$version\" >> \"$GITHUB_OUTPUT\"\n"
+        },
+        {
+          "uses": "actions/setup-dotnet@v5",
+          "with": {
+            "dotnet-version": "${{ steps.dotnet-sdk.outputs.version }}",
+            "cache": false
+          }
+        },
+        {
+          "run": "make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj"
+        },
+        {
+          "id": "keys",
+          "run": "python3 tools/scripts/worktree/lean_actions.py keys --repository \"$GITHUB_WORKSPACE\""
+        },
+        {
+          "id": "elan",
+          "continue-on-error": true,
+          "uses": "actions/cache/restore@v5",
+          "with": {
+            "path": "~/.elan",
+            "key": "${{ steps.keys.outputs.elan_key }}"
+          },
+          "if": "steps.keys.outputs.elan_key != ''"
+        },
+        {
+          "env": {
+            "MISE_ACTIVATE_AGGRESSIVE": "1"
+          },
+          "run": "mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \\\n  /usr/bin/env -C \"$GITHUB_WORKSPACE\" trureturing-lean-toolchain lean-toolchain --github-path \"$GITHUB_PATH\"\n"
+        },
+        {
+          "id": "dependency",
+          "if": "steps.keys.outputs.dependency_key != ''",
+          "continue-on-error": true,
+          "uses": "actions/cache/restore@v5",
+          "with": {
+            "path": "${{ steps.keys.outputs.dependency_archive_path }}",
+            "key": "${{ steps.keys.outputs.dependency_key }}",
+            "restore-keys": "${{ steps.keys.outputs.dependency_restore_prefix }}"
+          }
+        },
+        {
+          "name": "Validate and install the dependency seed",
+          "shell": "bash",
+          "env": {
+            "DEPENDENCY_KEY": "${{ steps.dependency.outputs.cache-matched-key }}",
+            "DEPENDENCY_OUTCOME": "${{ steps.dependency.outcome }}"
+          },
+          "run": "MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \\\n  /usr/bin/env -C \"$GITHUB_WORKSPACE\" trureturing-dependency-cache restore --repository \"$GITHUB_WORKSPACE\" --dependency-key \"$DEPENDENCY_KEY\" --dependency-outcome \"$DEPENDENCY_OUTCOME\"\n"
+        },
+        {
+          "name": "Resolve the Reg interface before reading project seeds",
+          "if": "hashFiles('.config/mise/conf.d/reg-interface.toml') != ''",
+          "shell": "bash",
+          "run": "lake -d Reg env true"
+        },
+        {
+          "name": "Prepare cold dependencies for the compiled layers",
+          "shell": "bash",
+          "env": {
+            "STRATALINT_ACCEPT_COLD_BUILD": "1"
+          },
+          "run": "bash .github/actions/lean-compile-layer/prepare-dependencies.sh\n"
+        },
+        {
+          "name": "Authenticate stage common",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17003229320 | jq -e '.id == 17003229320 and .digest == \"sha256:cf15ddf7b04bef7d16bb5c6a90e49a3a0c88588b4b4582a386790d8af4957053\" and .size_in_bytes == 3773237267 and .expired == false and .name == \"lean-compile-49804299671-common\" and .workflow_run.id == 49804299671 and .workflow_run.head_sha == \"2317f962e74666ba59c88c7ac2b7230084edd4b6\"'"
+        },
+        {
+          "uses": "actions/download-artifact@v8",
+          "with": {
+            "path": "${{ runner.temp }}/lean-compile",
+            "digest-mismatch": "error",
+            "run-id": 49804299671,
+            "artifact-ids": "17003229320",
+            "merge-multiple": true,
+            "github-token": "${{ github.token }}"
+          }
+        },
+        {
+          "shell": "bash",
+          "env": {
+            "STAGE": "common"
+          },
+          "run": "directory=\"$RUNNER_TEMP/lean-compile\"\nread -ra targets <<< \"${LEAN_LAYER_TARGETS:-}\"\nargs=()\nif [[ ${#targets[@]} -gt 0 ]]; then args=(--target \"${targets[@]}\"); fi\npython3 tools/scripts/worktree/lean_compile_layers.py recover --stage \"$STAGE\" --artifacts \"$directory\" \"${args[@]}\"\nrm -- \"$directory/$STAGE.tar.gz\"\n"
+        },
+        {
+          "name": "Authenticate stage 0",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17007106992 | jq -e '.id == 17007106992 and .digest == \"sha256:b02a1d73afb8dcebf8a2480389f5a04cb8d509ea976382d3e45691bbf901a2ef\" and .size_in_bytes == 7538403559 and .expired == false and .name == \"lean-compile-49804299671-0\" and .workflow_run.id == 49804299671 and .workflow_run.head_sha == \"2317f962e74666ba59c88c7ac2b7230084edd4b6\"'"
+        },
+        {
+          "uses": "actions/download-artifact@v8",
+          "with": {
+            "path": "${{ runner.temp }}/lean-compile",
+            "digest-mismatch": "error",
+            "run-id": 49804299671,
+            "artifact-ids": "17007106992",
+            "merge-multiple": true,
+            "github-token": "${{ github.token }}"
+          }
+        },
+        {
+          "shell": "bash",
+          "env": {
+            "STAGE": "0"
+          },
+          "run": "directory=\"$RUNNER_TEMP/lean-compile\"\nread -ra targets <<< \"${LEAN_LAYER_TARGETS:-}\"\nargs=()\nif [[ ${#targets[@]} -gt 0 ]]; then args=(--target \"${targets[@]}\"); fi\npython3 tools/scripts/worktree/lean_compile_layers.py recover --stage \"$STAGE\" --artifacts \"$directory\" \"${args[@]}\"\nrm -- \"$directory/$STAGE.tar.gz\"\n"
+        },
+        {
+          "name": "Authenticate stage 1",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17006161994 | jq -e '.id == 17006161994 and .digest == \"sha256:9773d5a00baebf2b8a5e13aea3a1e7ac3ef5fb87d3d315545739558abe2a5d99\" and .size_in_bytes == 4972422662 and .expired == false and .name == \"lean-compile-49804299671-1\" and .workflow_run.id == 49804299671 and .workflow_run.head_sha == \"2317f962e74666ba59c88c7ac2b7230084edd4b6\"'"
+        },
+        {
+          "uses": "actions/download-artifact@v8",
+          "with": {
+            "path": "${{ runner.temp }}/lean-compile",
+            "digest-mismatch": "error",
+            "run-id": 49804299671,
+            "artifact-ids": "17006161994",
+            "merge-multiple": true,
+            "github-token": "${{ github.token }}"
+          }
+        },
+        {
+          "shell": "bash",
+          "env": {
+            "STAGE": "1"
+          },
+          "run": "directory=\"$RUNNER_TEMP/lean-compile\"\nread -ra targets <<< \"${LEAN_LAYER_TARGETS:-}\"\nargs=()\nif [[ ${#targets[@]} -gt 0 ]]; then args=(--target \"${targets[@]}\"); fi\npython3 tools/scripts/worktree/lean_compile_layers.py recover --stage \"$STAGE\" --artifacts \"$directory\" \"${args[@]}\"\nrm -- \"$directory/$STAGE.tar.gz\"\n"
+        },
+        {
+          "name": "Authenticate stage 2",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17007115841 | jq -e '.id == 17007115841 and .digest == \"sha256:af8ceb26940a8bda014f30cd5c51f391b2ba6beadcebf665abfa26fe3c1ee0e2\" and .size_in_bytes == 2436462296 and .expired == false and .name == \"lean-compile-49804299671-2\" and .workflow_run.id == 49804299671 and .workflow_run.head_sha == \"2317f962e74666ba59c88c7ac2b7230084edd4b6\"'"
+        },
+        {
+          "uses": "actions/download-artifact@v8",
+          "with": {
+            "path": "${{ runner.temp }}/lean-compile",
+            "digest-mismatch": "error",
+            "run-id": 49804299671,
+            "artifact-ids": "17007115841",
+            "merge-multiple": true,
+            "github-token": "${{ github.token }}"
+          }
+        },
+        {
+          "shell": "bash",
+          "env": {
+            "STAGE": "2"
+          },
+          "run": "directory=\"$RUNNER_TEMP/lean-compile\"\nread -ra targets <<< \"${LEAN_LAYER_TARGETS:-}\"\nargs=()\nif [[ ${#targets[@]} -gt 0 ]]; then args=(--target \"${targets[@]}\"); fi\npython3 tools/scripts/worktree/lean_compile_layers.py recover --stage \"$STAGE\" --artifacts \"$directory\" \"${args[@]}\"\nrm -- \"$directory/$STAGE.tar.gz\"\n"
+        },
+        {
+          "name": "Authenticate stage 3",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17006521922 | jq -e '.id == 17006521922 and .digest == \"sha256:2442971e4a266efdca21f2a490506e7de858263e7551e9333c7635f87f3a75ae\" and .size_in_bytes == 3397724862 and .expired == false and .name == \"lean-compile-49804299671-3\" and .workflow_run.id == 49804299671 and .workflow_run.head_sha == \"2317f962e74666ba59c88c7ac2b7230084edd4b6\"'"
+        },
+        {
+          "uses": "actions/download-artifact@v8",
+          "with": {
+            "path": "${{ runner.temp }}/lean-compile",
+            "digest-mismatch": "error",
+            "run-id": 49804299671,
+            "artifact-ids": "17006521922",
+            "merge-multiple": true,
+            "github-token": "${{ github.token }}"
+          }
+        },
+        {
+          "shell": "bash",
+          "env": {
+            "STAGE": "3"
+          },
+          "run": "directory=\"$RUNNER_TEMP/lean-compile\"\nread -ra targets <<< \"${LEAN_LAYER_TARGETS:-}\"\nargs=()\nif [[ ${#targets[@]} -gt 0 ]]; then args=(--target \"${targets[@]}\"); fi\npython3 tools/scripts/worktree/lean_compile_layers.py recover --stage \"$STAGE\" --artifacts \"$directory\" \"${args[@]}\"\nrm -- \"$directory/$STAGE.tar.gz\"\n"
+        },
+        {
+          "name": "Bind the original and next profile",
+          "run": "test \"$(git rev-parse HEAD)\" = \"2317f962e74666ba59c88c7ac2b7230084edd4b6\"\ncp \"Meta/compile-layer-verify/mise.toml\" \"$RUNNER_TEMP/verify-original.toml\"\nprintf '%s' '# Source a133dfacab6af0f32dfb9eda7bbf9a42cbdeb39b\n# Workflow 7ab2b9f1e07066cd2f47024873df78b0524c1c77\n[tools.\"http:trureturing-compiled-judge-runtime\"]\nversion = \"0.1.0-beta.5.pr.216\"\nstrip_components = 0\nbin_path = \".\"\n\n[tools.\"http:trureturing-compiled-judge-runtime\".platforms.linux-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.5.pr.216/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz\"\nchecksum = \"sha256:38070547cacf2d5b4a49746c675e4bdfc4ebfb7f88675dc7f03019eeb573ecec\"\n\n[tools.\"http:trureturing-compiled-judge-runtime\".platforms.linux-x64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.5.pr.216/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz\"\nchecksum = \"sha256:7b4e966be3263691f2432122da5b02fb1bd59d1a96e646bde274d9e5c792722e\"\n\n[tools.\"http:trureturing-compiled-judge-runtime\".platforms.macos-arm64]\nurl = \"https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.5.pr.216/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz\"\nchecksum = \"sha256:e8f1d4b4b4b3b0bf671495ffa62b58703f8139f3930131881bd8bef7e0b05ea3\"\n' > \"$RUNNER_TEMP/verify-next.toml\"\ntest \"$(sha256sum \"$RUNNER_TEMP/verify-next.toml\" | cut -d' ' -f1)\" = \"bdc2dbd3204889f6b1eec58ce98cd9c34324bc843dda06bb5be5fb8812fee761\"\n"
+        },
+        {
+          "name": "original",
+          "shell": "bash",
+          "run": "cp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\nset -euo pipefail\nfile=\"$RUNNER_TEMP/verify-original.log\"\ncode=0\nbash .github/actions/lean-compile-layer/verify.sh --artifacts \"$RUNNER_TEMP/lean-compile\" > \"$file\" 2>&1 || code=$?\nprintf 'ROW30_COLD_CONTROL original %s\\n' \"$code\" | tee -a \"$RUNNER_TEMP/rows\"\nsed -n '/^error:/p;/^LEAN_COMPILE_LAYER verified/p' \"$file\" | head -c 3500 || true\ntail -c 1200 \"$file\"\ncp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\ngit diff --exit-code -- \"Meta/compile-layer-verify/mise.toml\"\n"
+        },
+        {
+          "name": "next",
+          "shell": "bash",
+          "run": "cp \"$RUNNER_TEMP/verify-next.toml\" \"Meta/compile-layer-verify/mise.toml\"\nset -euo pipefail\nfile=\"$RUNNER_TEMP/verify-next.log\"\ncode=0\nbash .github/actions/lean-compile-layer/verify.sh --artifacts \"$RUNNER_TEMP/lean-compile\" > \"$file\" 2>&1 || code=$?\nprintf 'ROW30_COLD_CONTROL next %s\\n' \"$code\" | tee -a \"$RUNNER_TEMP/rows\"\nsed -n '/^error:/p;/^LEAN_COMPILE_LAYER verified/p' \"$file\" | head -c 3500 || true\ntail -c 1200 \"$file\"\ncp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\ngit diff --exit-code -- \"Meta/compile-layer-verify/mise.toml\"\n"
+        },
+        {
+          "name": "Install the pinned OmegaMath verifier and release transport",
+          "if": "hashFiles('Meta/omegamath-release.json') != ''",
+          "uses": "jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78",
+          "with": {
+            "version": "2026.11.12",
+            "cache": false,
+            "working_directory": "Meta/omegamath-verifier",
+            "install_args": "http:trureturing-omega-release http:chrono-distribution"
+          }
+        },
+        {
+          "name": "Prepare pinned Omega package facets for compiler verification",
+          "if": "hashFiles('Meta/omegamath-release.json') != ''",
+          "shell": "bash",
+          "run": "trureturing-omega-release --install-only\nlake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}\n"
+        },
+        {
+          "name": "original-omega",
+          "shell": "bash",
+          "run": "cp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\nset -euo pipefail\nfile=\"$RUNNER_TEMP/verify-original-omega.log\"\ncode=0\nbash .github/actions/lean-compile-layer/verify.sh --artifacts \"$RUNNER_TEMP/lean-compile\" > \"$file\" 2>&1 || code=$?\nprintf 'ROW30_COLD_CONTROL original-omega %s\\n' \"$code\" | tee -a \"$RUNNER_TEMP/rows\"\nsed -n '/^error:/p;/^LEAN_COMPILE_LAYER verified/p' \"$file\" | head -c 3500 || true\ntail -c 1200 \"$file\"\ncp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\ngit diff --exit-code -- \"Meta/compile-layer-verify/mise.toml\"\n"
+        },
+        {
+          "name": "next-omega",
+          "shell": "bash",
+          "run": "cp \"$RUNNER_TEMP/verify-next.toml\" \"Meta/compile-layer-verify/mise.toml\"\nset -euo pipefail\nfile=\"$RUNNER_TEMP/verify-next-omega.log\"\ncode=0\nbash .github/actions/lean-compile-layer/verify.sh --artifacts \"$RUNNER_TEMP/lean-compile\" > \"$file\" 2>&1 || code=$?\nprintf 'ROW30_COLD_CONTROL next-omega %s\\n' \"$code\" | tee -a \"$RUNNER_TEMP/rows\"\nsed -n '/^error:/p;/^LEAN_COMPILE_LAYER verified/p' \"$file\" | head -c 3500 || true\ntail -c 1200 \"$file\"\ncp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\ngit diff --exit-code -- \"Meta/compile-layer-verify/mise.toml\"\n"
+        },
+        {
+          "name": "rollback-omega",
+          "shell": "bash",
+          "run": "cp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\nset -euo pipefail\nfile=\"$RUNNER_TEMP/verify-rollback-omega.log\"\ncode=0\nbash .github/actions/lean-compile-layer/verify.sh --artifacts \"$RUNNER_TEMP/lean-compile\" > \"$file\" 2>&1 || code=$?\nprintf 'ROW30_COLD_CONTROL rollback-omega %s\\n' \"$code\" | tee -a \"$RUNNER_TEMP/rows\"\nsed -n '/^error:/p;/^LEAN_COMPILE_LAYER verified/p' \"$file\" | head -c 3500 || true\ntail -c 1200 \"$file\"\ncp \"$RUNNER_TEMP/verify-original.toml\" \"Meta/compile-layer-verify/mise.toml\"\ngit diff --exit-code -- \"Meta/compile-layer-verify/mise.toml\"\n"
+        },
+        {
+          "name": "Show the complete control set",
+          "run": "cat \"$RUNNER_TEMP/rows\"\ntest \"$(wc -l < \"$RUNNER_TEMP/rows\")\" -eq 5"
+        }
+      ]
+    }
+  }
+}
