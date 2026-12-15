@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Hayou's additive networks stay at exact distance 1/12 from a centered product in real L2 in every dimension at least two. -/
+   digest: In every dimension at least two, the minimum real L² distance from the centered product to Hayou's additive network class is 1/12, attained at zero. -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Analysis.Calculus.Deriv.Mul
