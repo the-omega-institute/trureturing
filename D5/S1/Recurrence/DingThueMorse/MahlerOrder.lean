@@ -2,8 +2,7 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/DingThueMorse/MahlerOrder
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.RingTheory.PowerSeries.Expand,
-     mathlib/module/Mathlib.LinearAlgebra.Matrix.Adjugate]
+   anchors: [mathlib/module/Mathlib.RingTheory.PowerSeries.Expand]
    utility: none
    digest: The Thue-Morse-coupled Stern sequence and its homogeneous 2-Mahler equation. -/
 
@@ -129,8 +128,7 @@ private theorem stateRows_eq (n k d : ℕ)
   funext i
   simp only [mulVec, stateRows, of_apply, state]
   rw [affine_eq n _ _ (hb i), pow_add]
-  congr 1
-  simp only [mul_add]
+  congr 2
   ring
 
 private theorem state_zero : state 0 = ![0,1,1,4,10] := by
@@ -151,5 +149,331 @@ private theorem state_odd (n : ℕ) : state (2*n+1) = oddDigit *ᵥ state n := b
   have ht (b : Bool) : stateRows b 1 1 = oddDigit * stateRows b 0 0 := by
     cases b <;> decide +kernel
   rw [← hod, ← hpar, ht, mulVec_mulVec]
+
+/-! ## Formal series and the invariant row -/
+
+open private emb expand twice dilate dilate_succ dilate_X eq_zero_of_expand_eq_self
+  sectionPoly coeff_sectionPoly section_decomposition section_relation eq_zero_of_sections
+  vecMul_eq_zero_of_det_ne_zero
+  from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
+
+private def transition {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
+    Matrix (Fin 5) (Fin 5) R :=
+  evenDigit.map (algebraMap ℚ R) + x • oddDigit.map (algebraMap ℚ R)
+
+private theorem map_transition {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra ℚ R] [Algebra ℚ S] (f : R →ₐ[ℚ] S) (x : R) :
+    (transition x).map f = transition (f x) := by
+  funext i j
+  simp [transition, smul_eq_mul]
+
+private noncomputable def V (i : Fin 5) : Series :=
+  PowerSeries.mk fun n => state n i
+
+private theorem coeff_transition (i j : Fin 5) (f : Series) (n : ℕ) :
+    PowerSeries.coeff n (transition (PowerSeries.X : Series) i j * f) =
+      evenDigit i j * PowerSeries.coeff n f +
+        oddDigit i j * PowerSeries.coeff n (PowerSeries.X * f) := by
+  change PowerSeries.coeff n ((PowerSeries.C (evenDigit i j) +
+    PowerSeries.X * PowerSeries.C (oddDigit i j)) * f) = _
+  rw [add_mul, mul_comm PowerSeries.X (PowerSeries.C (oddDigit i j)),
+    mul_assoc (PowerSeries.C (oddDigit i j)) PowerSeries.X]
+  simp
+
+private theorem V_recurrence :
+    V = transition (PowerSeries.X : Series) *ᵥ (twice ∘ V) := by
+  funext i
+  ext n
+  simp only [mulVec, dotProduct, map_sum, coeff_transition, V, PowerSeries.coeff_mk,
+    Function.comp_apply]
+  obtain ⟨m, rfl | rfl⟩ := n.even_or_odd'
+  · have hz (j : Fin 5) : PowerSeries.coeff (2*m)
+        (PowerSeries.X * twice (PowerSeries.mk fun n => state n j)) = 0 := by
+      cases m with
+      | zero => simp
+      | succ m =>
+        rw [show 2*(m+1) = (2*m+1)+1 by omega, PowerSeries.coeff_succ_X_mul]
+        exact PowerSeries.coeff_expand_of_not_dvd 2 (by decide) _ (by omega)
+    simp only [hz, mul_zero, add_zero, expand, twice, PowerSeries.coeff_expand_mul,
+      PowerSeries.coeff_mk]
+    exact congrFun (state_even m) i
+  · have hz (j : Fin 5) : PowerSeries.coeff (2*m+1)
+        (twice (PowerSeries.mk fun n => state n j)) = 0 :=
+      PowerSeries.coeff_expand_of_not_dvd 2 (by decide) _ (by omega)
+    simp only [hz, mul_zero, zero_add, PowerSeries.coeff_succ_X_mul, expand, twice,
+      PowerSeries.coeff_expand_mul, PowerSeries.coeff_mk]
+    exact congrFun (state_odd m) i
+
+private def constantRow : Fin 5 → ℚ := ![4,0,0,0,0]
+
+private def linearRow : Fin 5 → ℚ := ![-3,-3,5,-4,1]
+
+private def generator {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) : Fin 5 → R :=
+  (algebraMap ℚ R ∘ constantRow) + x • (algebraMap ℚ R ∘ linearRow)
+
+private theorem map_generator {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra ℚ R] [Algebra ℚ S] (f : R →ₐ[ℚ] S) (x : R) :
+    f ∘ generator x = generator (f x) := by
+  funext i
+  simp [generator, smul_eq_mul]
+
+private theorem generator_transition {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
+    generator x ᵥ* transition x = generator (x^2) := by
+  have h₀ : constantRow ᵥ* evenDigit = constantRow := by decide +kernel
+  have h₁ : linearRow ᵥ* evenDigit + constantRow ᵥ* oddDigit = 0 := by decide +kernel
+  have h₂ : linearRow ᵥ* oddDigit = linearRow := by decide +kernel
+  let f := algebraMap ℚ R
+  have mapRow (p : Fin 5 → ℚ) (M : Matrix (Fin 5) (Fin 5) ℚ) :
+      (f ∘ p) ᵥ* M.map f = f ∘ (p ᵥ* M) := by
+    funext i
+    exact (RingHom.map_vecMul f M p i).symm
+  have hz : f ∘ (linearRow ᵥ* evenDigit) + f ∘ (constantRow ᵥ* oddDigit) = 0 := by
+    funext i
+    change f _ + f _ = 0
+    rw [← map_add, ← Pi.add_apply, h₁, Pi.zero_apply, map_zero]
+  change ((f ∘ constantRow) + x • (f ∘ linearRow)) ᵥ*
+    (evenDigit.map f + x • oddDigit.map f) = (f ∘ constantRow) + x^2 • (f ∘ linearRow)
+  simp only [add_vecMul, vecMul_add, smul_vecMul, vecMul_smul, smul_add,
+    smul_smul, ← pow_two, mapRow, h₀, h₂]
+  rw [add_assoc, ← add_assoc (x • _) (x • _) _, ← smul_add, hz, smul_zero, zero_add]
+
+private noncomputable abbrev embedAlg : Poly →ₐ[ℚ] Series := Polynomial.coeToPowerSeries.algHom ℚ
+
+private theorem embedAlg_apply (p : Poly) : embedAlg p = emb p := by
+  simp [embedAlg, Polynomial.coeToPowerSeries.algHom_apply]
+
+private theorem emb_X : emb Polynomial.X = PowerSeries.X := Polynomial.coe_X
+
+private noncomputable abbrev r : Fin 5 → Poly := generator Polynomial.X
+
+private theorem r_relation : (emb ∘ r) ⬝ᵥ V = 0 := by
+  have hr : emb ∘ r = generator (PowerSeries.X : Series) := by
+    simpa only [Function.comp_def, embedAlg_apply, emb_X] using
+      (map_generator embedAlg (Polynomial.X : Poly))
+  rw [hr]
+  apply eq_zero_of_expand_eq_self
+  · conv_lhs => rw [V_recurrence]
+    rw [dotProduct_mulVec, generator_transition]
+    change _ = twice.toRingHom (_ ⬝ᵥ _)
+    rw [RingHom.map_dotProduct]
+    change _ = (twice ∘ generator (PowerSeries.X : Series)) ⬝ᵥ (twice ∘ V)
+    rw [map_generator, show twice (PowerSeries.X : Series) = PowerSeries.X^2 from
+      PowerSeries.expand_X ..]
+  · rw [PowerSeries.coeff_zero_eq_constantCoeff]
+    rw [RingHom.map_dotProduct]
+    have hg : PowerSeries.constantCoeff ∘ generator (PowerSeries.X : Series) = constantRow := by
+      funext i
+      simp [generator, smul_eq_mul]
+    rw [hg]
+    have hz : PowerSeries.constantCoeff ∘ V = state 0 := by
+      funext i
+      simp [V]
+    rw [hz, state_zero]
+    decide +kernel
+
+/-! ## The degree-one coefficient test -/
+
+private theorem linear_degree (a b : ℚ) :
+    (Polynomial.C a + Polynomial.X * Polynomial.C b).natDegree ≤ 1 := by
+  have h : (Polynomial.X * Polynomial.C b).natDegree ≤ 1 + 0 :=
+    Polynomial.natDegree_mul_le_of_le (by simp) (by simp)
+  simpa using (Polynomial.natDegree_add_le_of_le (m := 0) (n := 1) (by simp :
+    (Polynomial.C a).natDegree ≤ 0) (by simpa using h))
+
+private theorem r_degree (i : Fin 5) : (r i).natDegree ≤ 1 :=
+  linear_degree _ _
+
+private theorem r_last : r 4 = Polynomial.X := by
+  simp [generator, constantRow, linearRow, smul_eq_mul]
+
+private theorem transition_degree (i j : Fin 5) :
+    (transition (Polynomial.X : Poly) i j).natDegree ≤ 1 :=
+  linear_degree _ _
+
+private def coefficientColumn : Fin 10 ≃ Fin 2 × Fin 5 :=
+  (finProdFinEquiv (m := 2) (n := 5)).symm
+
+private def coefficientTest : Matrix (Fin 9) (Fin 10) ℚ :=
+  of fun i j =>
+    let (d, k) := coefficientColumn j
+    if d.val ≤ i.val then state (i.val-d.val) k else 0
+
+private def firstNine : Matrix (Fin 9) (Fin 9) ℚ :=
+  coefficientTest.submatrix id Fin.castSucc
+
+set_option maxRecDepth 10000 in
+private theorem firstNine_det : firstNine.det = 75396096 := by
+  rw [← Matrix.ofArray_ofFn firstNine, BirdDet.det_eq_birdDet]
+  decide +kernel
+
+private theorem coeff_poly_mul_of_degree_le_one (p : Poly) (hp : p.natDegree ≤ 1)
+    (f : Series) (n : ℕ) :
+    PowerSeries.coeff n (emb p * f) =
+      ∑ j : Fin 2, p.coeff j.val * if j.val ≤ n then PowerSeries.coeff (n-j.val) f else 0 := by
+  have hx : emb p = ∑ j : Fin 2, PowerSeries.C (p.coeff j.val) * PowerSeries.X ^ j.val := by
+    have h := p.as_sum_range_C_mul_X_pow' (n := 2) (by omega)
+    rw [← Fin.sum_univ_eq_sum_range] at h
+    conv_lhs => rw [h]
+    simp [emb]
+  rw [hx, Finset.sum_mul, map_sum]
+  simp only [mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
+
+private theorem bounded_relation_zero (p : Fin 5 → Poly)
+    (hdeg : ∀ i, (p i).natDegree ≤ 1) (hlast : (p 4).coeff 1 = 0)
+    (hp : (emb ∘ p) ⬝ᵥ V = 0) : p = 0 := by
+  let v : Fin 10 → ℚ :=
+    fun j => (p (coefficientColumn j).2).coeff (coefficientColumn j).1.val
+  have hvlast : v (Fin.last 9) = 0 := hlast
+  have hp' (i : Fin 9) : (∑ j : Fin 10, coefficientTest i j * v j) = 0 := by
+    have h := congrArg (PowerSeries.coeff i.val) hp
+    simp only [dotProduct, Function.comp_apply, map_zero, map_sum,
+      coeff_poly_mul_of_degree_le_one _ (hdeg _), V, PowerSeries.coeff_mk] at h
+    simp only [coefficientTest, of_apply, v]
+    rw [← coefficientColumn.symm.sum_comp]
+    simp only [Equiv.apply_symm_apply, Fintype.sum_prod_type, mul_comm (ite _ _ _) (_ : ℚ)]
+    rw [Finset.sum_comm]
+    exact h
+  have hv : firstNine *ᵥ (v ∘ Fin.castSucc) = 0 := by
+    funext i
+    have h := hp' i
+    rw [Fin.sum_univ_castSucc, hvlast, mul_zero, add_zero] at h
+    exact h
+  have hnonzero : firstNineᵀ.det ≠ 0 := by rw [det_transpose, firstNine_det]; norm_num
+  have hfirst := vecMul_eq_zero_of_det_ne_zero hnonzero
+    (by simpa only [vecMul_transpose] using hv)
+  have hall : v = 0 := by
+    funext j
+    refine Fin.lastCases ?_ (fun i => ?_) j
+    · exact hvlast
+    · exact congrFun hfirst i
+  funext i
+  apply Polynomial.ext
+  intro n
+  by_cases hn : n < 2
+  · have he := congrFun hall (coefficientColumn.symm (⟨n, hn⟩, i))
+    simpa [v] using he
+  · rw [Pi.zero_apply, Polynomial.coeff_zero]
+    exact Polynomial.coeff_eq_zero_of_natDegree_lt (by specialize hdeg i; omega)
+
+private theorem bounded_relation (p : Fin 5 → Poly)
+    (hdeg : ∀ i, (p i).natDegree ≤ 1) (hp : (emb ∘ p) ⬝ᵥ V = 0) :
+    ∃ a : Poly, p = a • r := by
+  let c := Polynomial.C ((p 4).coeff 1)
+  refine ⟨c, ?_⟩
+  apply sub_eq_zero.mp
+  apply bounded_relation_zero
+  · intro i
+    have h : (c * r i).natDegree ≤ 0 + 1 :=
+      Polynomial.natDegree_mul_le_of_le (by simp [c]) (r_degree i)
+    simpa using Polynomial.natDegree_sub_le_of_le (hdeg i) (by simpa using h :
+      (c * r i).natDegree ≤ 1)
+  · change (p 4 - c * r 4).coeff 1 = 0
+    rw [r_last]
+    simp [c]
+  · have h : emb ∘ (p - c • r) = (emb ∘ p) - emb c • (emb ∘ r) := by
+      funext i
+      simp [smul_eq_mul]
+    rw [h, sub_dotProduct, smul_dotProduct, hp, r_relation, smul_zero, sub_zero]
+
+/-! ## Cartier descent and substitution -/
+
+private theorem transition_one_det : (transition (1 : ℚ)).det = 16 := by
+  rw [← Matrix.ofArray_ofFn (transition (1 : ℚ)), BirdDet.det_eq_birdDet]
+  decide +kernel
+
+private theorem transition_det_nonzero : (transition (Polynomial.X : Poly)).det ≠ 0 := by
+  intro h
+  let f : Poly →ₐ[ℚ] ℚ := Polynomial.aeval 1
+  have he := congrArg f h
+  change f.toRingHom _ = f.toRingHom 0 at he
+  rw [RingHom.map_det, map_zero] at he
+  change ((transition (Polynomial.X : Poly)).map f).det = 0 at he
+  rw [map_transition, show f Polynomial.X = 1 from Polynomial.aeval_X _, transition_one_det] at he
+  norm_num at he
+
+private theorem map_transition_series (x : Poly) :
+    (transition x).map emb = transition (emb x) := by
+  funext i j
+  simpa only [Matrix.map_apply, embedAlg_apply] using
+    congrFun (congrFun (map_transition embedAlg x) i) j
+
+private theorem relation_after_transition (p : Fin 5 → Poly) (hp : (emb ∘ p) ⬝ᵥ V = 0) :
+    (emb ∘ (p ᵥ* transition (Polynomial.X : Poly))) ⬝ᵥ (twice ∘ V) = 0 := by
+  have hm : emb ∘ (p ᵥ* transition (Polynomial.X : Poly)) =
+      (emb ∘ p) ᵥ* transition (PowerSeries.X : Series) := by
+    funext i
+    change emb ((p ᵥ* _) i) = _
+    rw [RingHom.map_vecMul, map_transition_series, emb_X]
+  rw [hm, ← dotProduct_mulVec, ← V_recurrence]
+  exact hp
+
+private theorem section_degree (d : Fin 2) (p : Poly) (D : ℕ) (hp : p.natDegree ≤ D+1) :
+    (sectionPoly d p).natDegree ≤ (D+1)/2 := by
+  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
+  intro n hn
+  rw [coeff_sectionPoly]
+  apply Polynomial.coeff_eq_zero_of_natDegree_lt
+  omega
+
+private theorem embed_expandPoly (d : ℕ) (hd : d ≠ 0) (p : Poly) :
+    emb (Polynomial.expand ℚ d p) = expand d hd (emb p) := by
+  ext n
+  simp [emb, expand, PowerSeries.coeff_expand, Polynomial.coeff_expand (Nat.pos_of_ne_zero hd)]
+
+private theorem section_decomposition_poly {d : ℕ} (hd : d ≠ 0) (p : Poly) :
+    p = ∑ j : Fin d, Polynomial.X^j.val * Polynomial.expand ℚ d (sectionPoly j p) := by
+  apply Polynomial.coe_injective ℚ
+  change emb p = emb _
+  simp only [map_sum, map_mul, map_pow, emb_X, embed_expandPoly d hd]
+  exact section_decomposition hd p
+
+private theorem recombine_relation {d : ℕ} (hd : d ≠ 0) (q : Fin 5 → Poly)
+    (h : ∀ j : Fin d, ∃ a : Poly, sectionPoly j ∘ q = a • r) :
+    ∃ a : Poly, q = a • generator (Polynomial.X^d : Poly) := by
+  choose a ha using h
+  refine ⟨∑ j : Fin d, Polynomial.X^j.val * Polynomial.expand ℚ d (a j), ?_⟩
+  have hr : Polynomial.expand ℚ d ∘ r = generator (Polynomial.X^d : Poly) := by
+    rw [map_generator, Polynomial.expand_X]
+  funext i
+  rw [section_decomposition_poly hd (q i)]
+  simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro j _
+  have he := congrFun (ha j) i
+  change sectionPoly j (q i) = a j * r i at he
+  rw [he, map_mul, mul_assoc, ← congrFun hr i]
+  rfl
+
+private theorem polynomial_relation (p : Fin 5 → Poly) (hp : (emb ∘ p) ⬝ᵥ V = 0) :
+    ∃ a : Poly, p = a • r := by
+  suffices hb : ∀ (D : ℕ) (q : Fin 5 → Poly), (∀ i, (q i).natDegree ≤ D) →
+      (emb ∘ q) ⬝ᵥ V = 0 → ∃ a : Poly, q = a • r by
+    exact hb (∑ i : Fin 5, (p i).natDegree) p
+      (fun i => Finset.single_le_sum (fun j _ => Nat.zero_le (p j).natDegree) (Finset.mem_univ i)) hp
+  intro D
+  induction D using Nat.strong_induction_on with
+  | h D ih =>
+    intro q hdeg hq
+    by_cases hD : D ≤ 1
+    · exact bounded_relation q (fun i => (hdeg i).trans hD) hq
+    let u := q ᵥ* transition (Polynomial.X : Poly)
+    have hu (i : Fin 5) : (u i).natDegree ≤ D+1 := by
+      change (∑ j : Fin 5, q j * transition (Polynomial.X : Poly) j i).natDegree ≤ D+1
+      apply Polynomial.natDegree_sum_le_of_forall_le
+      intro j _
+      exact Polynomial.natDegree_mul_le_of_le (hdeg j) (transition_degree j i)
+    have hsec (j : Fin 2) : ∃ a : Poly, sectionPoly j ∘ u = a • r :=
+      ih ((D+1)/2) (by omega) _ (fun i => section_degree j _ _ (hu i))
+        (section_relation (by decide) j u V (relation_after_transition q hq))
+    obtain ⟨a, ha⟩ := recombine_relation (by decide) u hsec
+    refine ⟨a, sub_eq_zero.mp (vecMul_eq_zero_of_det_ne_zero transition_det_nonzero ?_)⟩
+    rw [sub_vecMul, smul_vecMul, generator_transition, ← ha, sub_self]
+
+private theorem dilated_relation (s : ℕ) (p : Fin 5 → Poly)
+    (hp : (emb ∘ p) ⬝ᵥ (dilate s ∘ V) = 0) :
+    ∃ a : Poly, p = a • generator (Polynomial.X^(2^s) : Poly) := by
+  have hd : 2^s ≠ 0 := pow_ne_zero _ (by decide)
+  exact recombine_relation hd p fun j => polynomial_relation _
+    (section_relation hd j p V hp)
 
 end D5.S1.Recurrence.DingThueMorse
