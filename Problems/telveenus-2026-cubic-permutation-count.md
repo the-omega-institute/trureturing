@@ -73,7 +73,7 @@ follows.
 
 For a prime $p>3$, the frozen Eisenstein criterion
 $\operatorname{IsSquare}(-3\text{ in }\mathbb F_p)\iff p\equiv1\pmod3$
-is \`D5.S3.PrimeForms.Splitting.EisensteinCriterion.neg_three_isSquare_iff\`.
+is `D5.S3.PrimeForms.Splitting.EisensteinCriterion.neg_three_isSquare_iff`.
 In that case $t^2+3$ has two distinct roots over $\mathbb F_p$, so its
 quotient has two residue fields of size $p$. In the other case the
 quadratic is irreducible, giving one field of size $p^2$.
@@ -128,19 +128,7 @@ preserves both bijectivity tests.
 | 4 | 7,168 | 0 |
 | 6 | 28,512 | 0 |
 
-## Triage
-
-Theorem. Tier 1 under §3.6 because this is a question posed in the
-final part of §4 of a 2026 paper.
-[Tier criteria](../CLAUDE.md#36-开放问题三档与研究线) ·
-[Telveenus, §4, p. 8](https://arxiv.org/pdf/2608.09136v2#page=8)
-
-The formulas cover the full modulus range $n>2$. Every even
-modulus has zero complete count because its residue fields include a
-field of size two. When $K=1$, both counts vanish since $3$ cannot divide
-$n$ in this case and hence $\eta=1$.
-
-## Literature search
+### Literature search
 
 The arXiv submission history listed v1 and v2. The OpenAlex search
 for “cubic complete permutation polynomials T-quaternion” returned
@@ -159,7 +147,22 @@ covering affine and unit counts.
 The records examined did not supply both exact-degree counts for all
 $n>2$. The related sources cover finite-field classification,
 finite-local-ring lifting, or parts of the T-quaternion problem.
-Literature coverage beyond these checks and priority for the formulas
-remain unverified.
 [Related sources and their scope](../Library/Algebra/telveenus2026permutationpolynomials.md#cubic-extension-in-4) ·
 [Issue #44463](https://github.com/the-omega-institute/trureturing/issues/44463)
+
+## Triage
+
+Theorem. Tier 1 under §3.6 because this is a question posed in the
+final part of §4 of a 2026 paper.
+[Tier criteria](../CLAUDE.md#36-开放问题三档与研究线) ·
+[Telveenus, §4, p. 8](https://arxiv.org/pdf/2608.09136v2#page=8)
+
+The formulas cover the full modulus range $n>2$. Every even
+modulus has zero complete count because its residue fields include a
+field of size two. When $K=1$, both counts vanish since $3$ cannot divide
+$n$ in this case and hence $\eta=1$.
+
+## ASSUMED-UNVERIFIED
+
+Literature coverage beyond these checks and priority for the formulas
+remain unverified.

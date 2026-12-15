@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/Counts
+   generality: I
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/Counts
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: []
+   utility: none
+   digest: Exact degree-three permutation and complete permutation counts over Telveenus's ring follow from the prime factors of each modulus greater than two. -/
+
 import D5.S3.Algebra.FiniteRings.Telveenus.PrimePowerCounts
 
 /-!

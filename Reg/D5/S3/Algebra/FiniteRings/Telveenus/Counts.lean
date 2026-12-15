@@ -3,6 +3,8 @@ import Reg.Support.SingleDependentReadout
 import D5.S3.Algebra.FiniteRings.Telveenus.Counts
 import Mathlib.Tactic.NormNum
 
+/-! Four-slot registrations for the Telveenus cubic count theorems. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S3.Algebra.FiniteRings.Telveenus.Counts
@@ -30,7 +32,8 @@ private theorem primeProduct {p : ℕ} (hp : p.Prime) (f : ℕ → ℕ) :
 
 private theorem kernelFive :
     (5 : ℕ) ^ 2 / (∏ p : (5 : ℕ).primeFactors, residueCard p) = 1 := by
-  rw [primeProduct Nat.prime_five residueCard] <;> norm_num [residueCard]
+  rw [primeProduct Nat.prime_five residueCard]
+  norm_num [residueCard]
 
 private def permutationActual : Realization countSignature :=
   realize countSignature (fun _ _ n =>
@@ -39,7 +42,7 @@ private def permutationActual : Realization countSignature :=
 
 def permutationArena : Arena where
   signature := countSignature
-  Law r := ∀ {n : ℕ} (hn : 2 < n),
+  Law r := ∀ {n : ℕ} (_hn : 2 < n),
     let K := n ^ 2 / (∏ p : n.primeFactors, residueCard p)
     let η : ℕ := if 3 ∣ n then 2 else 1
     r.readout () () n =
@@ -47,12 +50,13 @@ def permutationArena : Arena where
 
 private theorem permutationThree : permutationActual.readout () () 3 = 810 := by
   refine Eq.trans (cubic_permutation_card (n := 3) (by decide)) ?_
-  rw [primeProduct Nat.prime_three residueCard, primeProduct Nat.prime_three permutationContribution]
+  rw [primeProduct Nat.prime_three residueCard,
+    primeProduct Nat.prime_three permutationContribution]
   norm_num [residueCard, permutationContribution, residueWeight]
 
 private theorem permutationFive : permutationActual.readout () () 5 = 0 := by
   refine Eq.trans (cubic_permutation_card (n := 5) (by decide)) ?_
-  simp only [kernelFive, if_neg (by decide : ¬ (3 : ℕ) ∣ 5), one_mul, Nat.sub_self,
+  simp only [kernelFive, ite_eq_right (by decide : ¬ (3 : ℕ) ∣ 5), one_mul, Nat.sub_self,
     mul_zero, zero_mul]
 
 private theorem permutationRejects : ¬ permutationArena.Law rejected := by
@@ -71,7 +75,8 @@ def permutationFamily : Registration permutationArena (type_of% (@cubic_permutat
   dependence := by
     intro role
     cases role
-    refine ⟨(), 3, 5, ?_⟩
+    refine ⟨(), (3 : ℕ), (5 : ℕ), ?_⟩
+    change permutationActual.readout () () 3 ≠ permutationActual.readout () () 5
     rw [permutationThree, permutationFive]
     decide
 
@@ -118,7 +123,7 @@ private def completeActual : Realization countSignature :=
 
 def completeArena : Arena where
   signature := countSignature
-  Law r := ∀ {n : ℕ} (hn : 2 < n),
+  Law r := ∀ {n : ℕ} (_hn : 2 < n),
     let K := n ^ 2 / (∏ p : n.primeFactors, residueCard p)
     r.readout () () n =
       K ^ 3 * (K - 1) * (∏ p : n.primeFactors, completeContribution p)
@@ -148,7 +153,8 @@ def completeFamily : Registration completeArena (type_of% (@cubic_complete_card)
   dependence := by
     intro role
     cases role
-    refine ⟨(), 3, 5, ?_⟩
+    refine ⟨(), (3 : ℕ), (5 : ℕ), ?_⟩
+    change completeActual.readout () () 3 ≠ completeActual.readout () () 5
     rw [completeThree, completeFive]
     decide
 

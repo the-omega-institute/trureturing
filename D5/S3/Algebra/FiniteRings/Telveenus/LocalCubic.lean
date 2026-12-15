@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/LocalCubic
+   generality: G
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/LocalCubic
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.Algebra.Group.Subgroup.Ker, mathlib/module/Mathlib.Algebra.QuadraticAlgebra.Defs, mathlib/module/Mathlib.Data.Finset.BooleanAlgebra, mathlib/module/Mathlib.Data.Fintype.BigOperators, mathlib/module/Mathlib.Data.Fintype.Card, mathlib/module/Mathlib.Data.Fintype.Prod, mathlib/module/Mathlib.Data.ZMod.Basic, mathlib/module/Mathlib.FieldTheory.Finite.Basic, mathlib/module/Mathlib.RingTheory.LocalRing.ResidueField.Basic, mathlib/module/Mathlib.RingTheory.Nilpotent.Defs, mathlib/module/Mathlib.SetTheory.Cardinal.Finite, mathlib/module/Mathlib.Tactic.Ring]
+   utility: none
+   digest: Residue-field permutations and unit derivatives characterize bijective cubic evaluation over finite local rings with nonzero nilpotent maximal ideal. -/
+
 import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.Algebra.QuadraticAlgebra.Defs
 import Mathlib.Data.Finset.BooleanAlgebra

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/Unramified
+   generality: G
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/Unramified
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.Algebra.Group.Units.Equiv, mathlib/module/Mathlib.Algebra.Polynomial.Degree.Support, mathlib/module/Mathlib.Algebra.Polynomial.Eval.Defs, mathlib/module/Mathlib.Algebra.Ring.Prod, mathlib/module/Mathlib.Data.Fintype.Prod, mathlib/module/Mathlib.GroupTheory.Index, mathlib/module/Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots, mathlib/module/Mathlib.Tactic.FieldSimp, mathlib/module/Mathlib.Tactic.LinearCombination, mathlib/module/Mathlib.Tactic.Ring]
+   utility: none
+   digest: The affine residue criterion gives cubic permutation and complete permutation coefficient counts in the split and inert odd prime-power cases of Telveenus's ring. -/
+
 import D5.S3.Algebra.FiniteRings.Telveenus.Quadratic
 import D5.S3.Algebra.FiniteRings.Telveenus.LocalCubic
 import Mathlib.Algebra.Group.Units.Equiv

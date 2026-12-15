@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/RamifiedTwo
+   generality: I
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/RamifiedTwo
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.Algebra.Field.ZMod, mathlib/module/Mathlib.Algebra.Group.Units.Equiv, mathlib/module/Mathlib.Algebra.QuadraticAlgebra.Basic, mathlib/module/Mathlib.RingTheory.Ideal.Quotient.Nilpotent, mathlib/module/Mathlib.RingTheory.Ideal.Quotient.Operations, mathlib/module/Mathlib.RingTheory.LocalRing.ResidueField.Basic, mathlib/module/Mathlib.Tactic.Ring]
+   utility: none
+   digest: The ramified reduction at two gives cubic permutation coefficient counts and rules out completeness over Telveenus's ring modulo positive powers of two. -/
+
 import D5.S3.Algebra.FiniteRings.Telveenus.LocalCubic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Group.Units.Equiv

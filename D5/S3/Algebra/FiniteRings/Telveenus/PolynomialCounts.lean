@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/PolynomialCounts
+   generality: G
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/PolynomialCounts
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Fin, mathlib/module/Mathlib.Algebra.BigOperators.Pi, mathlib/module/Mathlib.Algebra.Polynomial.Degree.SmallDegree, mathlib/module/Mathlib.Algebra.Polynomial.Eval.Defs, mathlib/module/Mathlib.Data.Fin.VecNotation, mathlib/module/Mathlib.Data.Fintype.Pi, mathlib/module/Mathlib.GroupTheory.Index, mathlib/module/Mathlib.Logic.Equiv.Basic, mathlib/module/Mathlib.SetTheory.Cardinal.Finite, mathlib/module/Mathlib.Tactic.FinCases, mathlib/module/Mathlib.Tactic.Ring]
+   utility: none
+   digest: Chinese remaindering expresses exact degree-three permutation and complete permutation counts as differences of prime-power products. -/
+
 import D5.S3.Algebra.FiniteRings.Telveenus.Quadratic
 import D5.S3.Algebra.FiniteRings.Telveenus.LocalCubic
 import Mathlib.Algebra.BigOperators.Fin

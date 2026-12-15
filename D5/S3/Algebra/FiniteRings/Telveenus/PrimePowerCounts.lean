@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/PrimePowerCounts
+   generality: I
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/PrimePowerCounts
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.GroupTheory.Index, mathlib/module/Mathlib.Tactic.Ring]
+   utility: none
+   digest: Residue weights and the coefficient reduction kernel size give the unrestricted and zero-leading counts for permutation and completeness at every positive prime power. -/
+
 import D5.S3.Algebra.FiniteRings.Telveenus.PolynomialCounts
 import D5.S3.Algebra.FiniteRings.Telveenus.RamifiedTwo
 import D5.S3.Algebra.FiniteRings.Telveenus.RamifiedThree

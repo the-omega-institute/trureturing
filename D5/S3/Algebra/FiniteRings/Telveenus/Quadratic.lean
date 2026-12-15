@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/Quadratic
+   generality: G
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/Quadratic
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.Algebra.Polynomial.Eval.Coeff, mathlib/module/Mathlib.Algebra.QuadraticAlgebra.Basic, mathlib/module/Mathlib.Algebra.Ring.Pi, mathlib/module/Mathlib.Data.ZMod.QuotientRing, mathlib/module/Mathlib.GroupTheory.Index, mathlib/module/Mathlib.RingTheory.ZMod.LocalRing, mathlib/module/Mathlib.SetTheory.Cardinal.Finite]
+   utility: none
+   digest: The Chinese remainder theorem decomposes Telveenus's quadratic algebra into prime-power factors, each with a coefficient reduction map. -/
+
 import Mathlib.Algebra.Polynomial.Eval.Coeff
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Algebra.Ring.Pi

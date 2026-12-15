@@ -1,3 +1,11 @@
+/- GID: D5/S3/Algebra/FiniteRings/Telveenus/RamifiedThree
+   generality: I
+   mirror-B: D5/B/S3/Algebra/FiniteRings/Telveenus/RamifiedThree
+   mirror-E: none(waiver:no-computational-evidence)
+   anchors: [mathlib/module/Mathlib.Algebra.Field.ZMod, mathlib/module/Mathlib.Algebra.QuadraticAlgebra.Basic, mathlib/module/Mathlib.RingTheory.Ideal.Quotient.Operations, mathlib/module/Mathlib.RingTheory.LocalRing.ResidueField.Basic]
+   utility: none
+   digest: The ramified reduction at three gives cubic permutation and complete permutation coefficient counts over Telveenus's ring modulo positive powers of three. -/
+
 import D5.S3.Algebra.FiniteRings.Telveenus.LocalCubic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.QuadraticAlgebra.Basic
