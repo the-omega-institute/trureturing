@@ -61,7 +61,7 @@ Since $2a>d$, we have $r=1$. The internal degree $d-1$ and $a\le d$
 force a clique of size $d$. Cancelling $t$ gives $\kappa=k=p(d)$
 and $t\ge2$. Some clique edges share the same unique neighbor in $W$
 and some have different unique neighbors. This invariant contradicts
-the single unordered orbit on internal edges. [Fragment and counting sources](../Library/VertexConnectivity/basicpotocnik2026twoedgeorbits.md)
+the single unordered orbit on internal edges. [Fragment and counting sources](../Library/GraphMetrics/basicpotocnik2026twoedgeorbits.md)
 
 ## Falsifier
 
