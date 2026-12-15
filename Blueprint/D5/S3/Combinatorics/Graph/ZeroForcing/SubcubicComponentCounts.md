@@ -172,7 +172,49 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.p
 
 Each productive pair extends to a successful triple by every vertex outside the pair and an associated productive center. A pair in two productive triples admits every extension outside the pair. Double-counting the incidences with successful triples gives the lower bound.
 
-**Theorem 1.13 (Conditional minimum at order 35).**
+**Definition 1.13 (Successful sets on the component graph).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.localFamily`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.localFamily` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Anirudh Kishore (2026). *Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins*. DOI: [10.48550/arXiv.2612.21558](https://doi.org/10.48550/arXiv.2612.21558). URL: <https://arxiv.org/html/2612.21558v1>.
+
+*Commentary.*
+
+Start from all singletons and apply the internal first-force rule on the component graph. The parameter k indexes sets of size k plus one.
+
+**Definition 1.14 (Local sets with an outside extension).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.localResidues`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.localResidues` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Anirudh Kishore (2026). *Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins*. DOI: [10.48550/arXiv.2612.21558](https://doi.org/10.48550/arXiv.2612.21558). URL: <https://arxiv.org/html/2612.21558v1>.
+
+*Commentary.*
+
+Filter the local successful sets by the existence of a common neighbor in the component graph.
+
+**Theorem 1.15 (Exact component counts from an isomorphic graph).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.component_count_of_iso`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.component_count_of_iso` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Anirudh Kishore (2026). *Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins*. DOI: [10.48550/arXiv.2612.21558](https://doi.org/10.48550/arXiv.2612.21558). URL: <https://arxiv.org/html/2612.21558v1>.
+
+*Commentary.*
+
+At ambient order at least five and complement maximum degree at most three, the component contribution at rank k plus two equals its isomorphic graph's local count plus its local residue count at rank k plus one times the number of outside vertices. Here k is at least one. The isomorphism preserves the internal first-force rule and common-neighbor condition. A nonempty internal set has all its common neighbors inside the same component.
+
+**Theorem 1.16 (Conditional minimum at order 35).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.order35_minimum_of_component_bound`
 
@@ -188,9 +230,12 @@ If every complement component passes the rank-three score test at ambient orders
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.component_count_of_iso`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.component_count_succ`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.extendible`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.internal`
+- Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.localFamily`
+- Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.localResidues`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.mem_internal_one`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.mem_internal_pair`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.mem_internal_succ`
