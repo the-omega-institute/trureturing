@@ -20,22 +20,22 @@ namespace D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct
 
 /-! ## First-coordinate slices -/
 
-private def tailSet {n : ℕ} (A : Finset (Fin (n+1))) : Finset (Fin n) :=
+def tailSet {n : ℕ} (A : Finset (Fin (n+1))) : Finset (Fin n) :=
   univ.filter fun i => i.succ ∈ A
 
-private def liftSet {n : ℕ} (A : Finset (Fin n)) : Finset (Fin (n+1)) :=
+def liftSet {n : ℕ} (A : Finset (Fin n)) : Finset (Fin (n+1)) :=
   A.map (Fin.succEmb n)
 
-private def insertBit {n : ℕ} (b : Bool) (A : Finset (Fin n)) : Finset (Fin (n+1)) :=
+def insertBit {n : ℕ} (b : Bool) (A : Finset (Fin n)) : Finset (Fin (n+1)) :=
   if b then insert 0 (liftSet A) else liftSet A
 
-private def slice {n : ℕ} (b : Bool) (F : CubeFamily (n+1)) : CubeFamily n :=
+def slice {n : ℕ} (b : Bool) (F : CubeFamily (n+1)) : CubeFamily n :=
   (F.filter (fun A => decide (0 ∈ A)=b)).image tailSet
 
-@[local simp] private theorem tailSet_mem {n : ℕ} {A : Finset (Fin (n+1))} {i : Fin n} :
+@[local simp] theorem tailSet_mem {n : ℕ} {A : Finset (Fin (n+1))} {i : Fin n} :
     i ∈ tailSet A ↔ i.succ ∈ A := by simp [tailSet]
 
-@[local simp] private theorem zero_mem_insertBit {n : ℕ} (b : Bool) (A : Finset (Fin n)) :
+@[local simp] theorem zero_mem_insertBit {n : ℕ} (b : Bool) (A : Finset (Fin n)) :
     0 ∈ insertBit b A ↔ b=true := by
   have hn : (0 : Fin (n+1)) ∉ liftSet A := by
     intro hm
@@ -43,7 +43,7 @@ private def slice {n : ℕ} (b : Bool) (F : CubeFamily (n+1)) : CubeFamily n :=
     exact Fin.succ_ne_zero i hi
   cases b <;> simp [insertBit,hn]
 
-@[local simp] private theorem succ_mem_insertBit {n : ℕ} (b : Bool) (A : Finset (Fin n)) (i : Fin n) :
+@[local simp] theorem succ_mem_insertBit {n : ℕ} (b : Bool) (A : Finset (Fin n)) (i : Fin n) :
     i.succ ∈ insertBit b A ↔ i ∈ A := by
   have he : i.succ ∈ liftSet A ↔ i ∈ A := by
     change Fin.succEmb n i ∈ A.map (Fin.succEmb n) ↔ i ∈ A
@@ -57,7 +57,7 @@ private theorem insertBit_tailSet {n : ℕ} {A : Finset (Fin (n+1))} {b : Bool}
   · rw [zero_mem_insertBit,← h,decide_eq_true_eq]
   · simp
 
-private theorem mem_slice {n : ℕ} {F : CubeFamily (n+1)} {T : Finset (Fin n)} {b : Bool} :
+theorem mem_slice {n : ℕ} {F : CubeFamily (n+1)} {T : Finset (Fin n)} {b : Bool} :
     T ∈ slice b F ↔ insertBit b T ∈ F := by
   constructor
   · intro h
@@ -81,7 +81,7 @@ private theorem slice_card_split {n : ℕ} (F : CubeFamily (n+1)) :
   have h := card_filter_add_card_filter_not (s := F) (p := fun A => 0 ∈ A)
   simpa [add_comm] using h
 
-private theorem slice_rightClosed {n : ℕ} {F : CubeFamily (n+1)} (h : RightClosed F) (b : Bool) :
+theorem slice_rightClosed {n : ℕ} {F : CubeFamily (n+1)} (h : RightClosed F) (b : Bool) :
     RightClosed (slice b F) := by
   intro A hA x hx y hy hxy
   have h₁ : x.succ ∈ insertBit b A := (succ_mem_insertBit b A x).mpr hx
@@ -111,7 +111,7 @@ private theorem subset_original_union {n : ℕ} (B : Fin 3 → Finset (Fin n))
   obtain ⟨j,_,hj⟩ := mem_biUnion.mp hi
   exact mem_biUnion.mpr ⟨j,mem_univ _,(succ_mem_insertBit _ _ _).mpr hj⟩
 
-private theorem slices_cross {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamily (n+1)}
+theorem slices_cross {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamily (n+1)}
     (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit t G)
     (M : Finset (Fin 3)) :
     CrossOmit (t+M.card-1) (fun j => slice (decide (j∈M)) (G j)) := by
@@ -206,25 +206,25 @@ private theorem slices_cross {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamil
 
 /-! ## Downward closure and supports -/
 
-private def SubsetClosed {n : ℕ} (F : CubeFamily n) : Prop :=
+def SubsetClosed {n : ℕ} (F : CubeFamily n) : Prop :=
   ∀ A ∈ F, ∀ B ⊆ A, B ∈ F
 
-private def subsetClosure {n : ℕ} (F : CubeFamily n) : CubeFamily n :=
+def subsetClosure {n : ℕ} (F : CubeFamily n) : CubeFamily n :=
   F.biUnion powerset
 
 private theorem mem_subsetClosure {n : ℕ} {F : CubeFamily n} {A : Finset (Fin n)} :
     A ∈ subsetClosure F ↔ ∃ B ∈ F, A ⊆ B := by
   simp [subsetClosure]
 
-private theorem subset_subsetClosure {n : ℕ} (F : CubeFamily n) : F ⊆ subsetClosure F :=
+theorem subset_subsetClosure {n : ℕ} (F : CubeFamily n) : F ⊆ subsetClosure F :=
   fun A hA => mem_subsetClosure.mpr ⟨A,hA,Subset.refl A⟩
 
-private theorem subsetClosure_closed {n : ℕ} (F : CubeFamily n) : SubsetClosed (subsetClosure F) := by
+theorem subsetClosure_closed {n : ℕ} (F : CubeFamily n) : SubsetClosed (subsetClosure F) := by
   intro A hA B hBA
   obtain ⟨C,hC,hAC⟩ := mem_subsetClosure.mp hA
   exact mem_subsetClosure.mpr ⟨C,hC,hBA.trans hAC⟩
 
-private theorem subsetClosure_cross {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
+theorem subsetClosure_cross {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
     CrossOmit t (fun i => subsetClosure (G i)) := by
   intro B hB
   choose C hC hSub using fun i => mem_subsetClosure.mp (hB i)
@@ -246,14 +246,14 @@ private theorem subsetClosure_rightClosed {n : ℕ} {F : CubeFamily n} (hF : Rig
   obtain ⟨hn,hzA⟩ := mem_erase.mp hz
   exact mem_insert_of_mem (mem_erase.mpr ⟨hn,hAB hzA⟩)
 
-private def support {n : ℕ} (F : CubeFamily n) : Finset (Fin n) := F.biUnion id
+def support {n : ℕ} (F : CubeFamily n) : Finset (Fin n) := F.biUnion id
 
-private def missingSupport {n : ℕ} (F : CubeFamily n) : ℕ := (support F)ᶜ.card
+def missingSupport {n : ℕ} (F : CubeFamily n) : ℕ := (support F)ᶜ.card
 
 private theorem into_support {n : ℕ} {F : CubeFamily n} {A : Finset (Fin n)} (hA : A ∈ F) :
     A ⊆ support F := fun _ hx => mem_biUnion.mpr ⟨A,hA,hx⟩
 
-private theorem member_of_support {n : ℕ} {F : CubeFamily n} {i : Fin n} (hi : i ∈ support F) :
+theorem member_of_support {n : ℕ} {F : CubeFamily n} {i : Fin n} (hi : i ∈ support F) :
     ∃ A ∈ F, i ∈ A := by
   exact mem_biUnion.mp hi
 
@@ -269,7 +269,7 @@ private theorem card_le_powerset_support {n : ℕ} (F : CubeFamily n) :
   have h : F ⊆ (support F).powerset := fun _ hA => mem_powerset.mpr (into_support hA)
   simpa only [card_powerset] using card_le_card h
 
-private theorem slice_out_closed {n : ℕ} {F : CubeFamily (n+1)} (hF : SubsetClosed F) (b : Bool) :
+theorem slice_out_closed {n : ℕ} {F : CubeFamily (n+1)} (hF : SubsetClosed F) (b : Bool) :
     SubsetClosed (slice b F) := by
   intro A hA B hBA
   apply mem_slice.mpr
@@ -301,7 +301,7 @@ private theorem omit_support {n : ℕ} {F : CubeFamily (n+1)} (hF : SubsetClosed
       mem_slice.mpr (hF B hB _ hsub)
     exact into_support hm (mem_singleton_self i)
 
-private theorem contains_slice_empty {n : ℕ} {F : CubeFamily (n+1)} (hF : 0 ∉ support F) :
+theorem contains_slice_empty {n : ℕ} {F : CubeFamily (n+1)} (hF : 0 ∉ support F) :
     slice true F = ∅ := by
   apply eq_empty_iff_forall_notMem.mpr
   intro A hA
@@ -341,16 +341,16 @@ private theorem omit_deficient {n t : ℕ} (ht : 2 ≤ t) {F : CubeFamily (n+1)}
 
 /-! ## Normalized family sizes -/
 
-private noncomputable def density {n : ℕ} (F : CubeFamily n) : ℝ := (F.card : ℝ)/2^n
+noncomputable def density {n : ℕ} (F : CubeFamily n) : ℝ := (F.card : ℝ)/2^n
 
 private noncomputable def productDensity {n : ℕ} (G : Fin 3 → CubeFamily n) : ℝ :=
   ∏ j, density (G j)
 
-private theorem density_nonneg {n : ℕ} (F : CubeFamily n) : 0 ≤ density F := by
+theorem density_nonneg {n : ℕ} (F : CubeFamily n) : 0 ≤ density F := by
   unfold density
   positivity
 
-private theorem density_le_one {n : ℕ} (F : CubeFamily n) : density F ≤ 1 := by
+theorem density_le_one {n : ℕ} (F : CubeFamily n) : density F ≤ 1 := by
   have h : F.card ≤ 2^n := by simpa [Fintype.card_fin] using card_le_univ F
   apply (div_le_iff₀ (by positivity)).mpr
   rw [one_mul]
@@ -402,38 +402,10 @@ private theorem productDensity_nondeficient {n t : ℕ} {G : Fin 3 → CubeFamil
       prod_le_prod₀ (fun j _ => density_nonneg (G j)) (fun j _ => density_le_missingSupport _ (hG j))
     _ = _ := by simp
 
-private theorem walk_density {n t : ℕ} {G : Fin 3 → CubeFamily n}
-    (hG : CrossOmit t G) : productDensity G ≤ (5/8)^(3*t) := by
-  rw [productDensity_eq, div_le_iff₀ (by positivity), mul_comm]
-  have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
-    (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
-  have hp := (family_walk_product hG).1
-  rw [productCard,Nat.cast_prod] at hp
-  have hs₁ : Real.sqrt 5 ≤ (9/4 : ℝ) :=
-    Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
-  calc
-    _ ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := hp
-    _ ≤ _ := mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by linarith) (by linarith) _) (by positivity)
-
-private theorem walk_density_four {n t : ℕ} (ht : 4 ≤ t) {G : Fin 3 → CubeFamily n}
-    (hG : CrossOmit t G) : productDensity G ≤ 1/256 := by
-  exact (walk_density hG).trans
-    ((pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 12 ≤ 3*t by omega)).trans
-      (by norm_num))
-
-private theorem walk_density_five {n t : ℕ} (ht : 5 ≤ t) {G : Fin 3 → CubeFamily n}
-    (hG : CrossOmit t G) : productDensity G ≤ 1/1024 := by
-  exact (walk_density hG).trans
-    ((pow_le_pow_of_le_one (by norm_num) (by norm_num) (show 15 ≤ 3*t by omega)).trans
-      (by norm_num))
-
-/-! ## Splitting the product -/
-
-private def deficientIndices {n : ℕ} (t : ℕ) (G : Fin 3 → CubeFamily n) : Finset (Fin 3) :=
+def deficientIndices {n : ℕ} (t : ℕ) (G : Fin 3 → CubeFamily n) : Finset (Fin 3) :=
   univ.filter fun j => missingSupport (G j) < t
 
-@[local simp] private theorem mem_deficientIndices {n t : ℕ} {G : Fin 3 → CubeFamily n} {j : Fin 3} :
+@[local simp] theorem mem_deficientIndices {n t : ℕ} {G : Fin 3 → CubeFamily n} {j : Fin 3} :
     j ∈ deficientIndices t G ↔ missingSupport (G j) < t := by
   simp [deficientIndices]
 
@@ -441,7 +413,7 @@ private theorem deficientIndices_card_le {n t : ℕ} (G : Fin 3 → CubeFamily n
     (deficientIndices t G).card ≤ 3 := by
   simpa using card_le_univ (deficientIndices t G)
 
-private theorem support_full_of_zero {n : ℕ} {F : CubeFamily (n+1)}
+theorem support_full_of_zero {n : ℕ} {F : CubeFamily (n+1)}
     (hR : RightClosed F) (h0 : 0 ∈ support F) : support F = univ := by
   apply eq_univ_of_forall
   intro j
@@ -449,7 +421,7 @@ private theorem support_full_of_zero {n : ℕ} {F : CubeFamily (n+1)}
   | zero => exact h0
   | succ i => exact support_upward hR h0 (by change 0 < i.val+1; omega)
 
-private theorem zero_mem_support_iff {n : ℕ} {F : CubeFamily (n+1)} (hR : RightClosed F) :
+theorem zero_mem_support_iff {n : ℕ} {F : CubeFamily (n+1)} (hR : RightClosed F) :
     0 ∈ support F ↔ missingSupport F < 1 := by
   constructor
   · intro h
@@ -460,11 +432,11 @@ private theorem zero_mem_support_iff {n : ℕ} {F : CubeFamily (n+1)} (hR : Righ
     have hs : support F = univ := by simpa using congrArg (fun (s : Finset (Fin (n+1))) => sᶜ) he
     simp [hs]
 
-private def sliceFamilies {n : ℕ} (M : Finset (Fin 3)) (G : Fin 3 → CubeFamily (n+1)) :
+def sliceFamilies {n : ℕ} (M : Finset (Fin 3)) (G : Fin 3 → CubeFamily (n+1)) :
     Fin 3 → CubeFamily n :=
   fun j => slice (decide (j∈M)) (G j)
 
-private theorem omit_preserves_full_support {n : ℕ} {F : CubeFamily (n+1)}
+theorem omit_preserves_full_support {n : ℕ} {F : CubeFamily (n+1)}
     (hD : SubsetClosed F) (hR : RightClosed F) (hF : missingSupport F < 1) :
     missingSupport (slice false F) = 0 := by
   have hs := support_full_of_zero hR ((zero_mem_support_iff hR).mpr hF)
@@ -489,7 +461,7 @@ private theorem deficient_omits {n t : ℕ} {G : Fin 3 → CubeFamily (n+1)}
       omega
   exact (le_card_sdiff M (deficientIndices t G)).trans (card_le_card hsub)
 
-private theorem density_slice_add {n : ℕ} (F : CubeFamily (n+1)) :
+theorem density_slice_add {n : ℕ} (F : CubeFamily (n+1)) :
     density F = (density (slice true F)+density (slice false F))/2 := by
   unfold density
   rw [← add_div, ← Nat.cast_add, add_comm ((slice true F).card), slice_card_split, pow_succ, div_div]
@@ -657,8 +629,17 @@ private theorem omit_branch_one {n : ℕ} {G : Fin 3 → CubeFamily (n+1)}
 
 /-! ## Numerical induction bounds -/
 
-/-- Bounds on the product density, indexed by the deficit and the number of
-families whose support omits fewer points than that deficit. -/
+private noncomputable def densityTailBound (t : ℕ) : ℝ := (1/512)/(6/25)^2*(6/25)^(t-1)
+
+private theorem densityTailBound_nonneg (t : ℕ) : 0 ≤ densityTailBound t := by
+  unfold densityTailBound
+  positivity
+
+private theorem densityTailBound_succ {t : ℕ} (ht : 1 ≤ t) :
+    densityTailBound (t+1) = densityTailBound t*(6/25) := by
+  unfold densityTailBound
+  rw [show t+1-1=(t-1)+1 by omega,pow_succ (6/25:ℝ) (t-1),mul_assoc]
+
 private noncomputable def densityLimit (t d : ℕ) : ℝ :=
   match t with
   | 0 => 1
@@ -666,43 +647,99 @@ private noncomputable def densityLimit (t d : ℕ) : ℝ :=
     | 0 => 1/8
     | 1 => 3/64
     | _ => 33/1000
-  | 2 => match d with
-    | 0 => 1/64
-    | _ => 11/1000
-  | 3 => 1/200
-  | 4 => 1/256
-  | _ => 1/1024
+  | 2 => if d=0 then 1/64 else densityTailBound t
+  | _ => densityTailBound t
 
 private noncomputable def branchLimit (t d m : ℕ) : ℝ :=
-  if t = 1 ∧ m = 0 then omitBranchBound d else densityLimit (t+m-1) (d-m)
+  if t=1 ∧ m=0 then omitBranchBound d
+  else densityLimit (t+m-1) (d-m)
 
-private theorem small_limit_nonneg {t d : ℕ} (ht : 1 ≤ t) (ht₃ : t ≤ 3) (hd : d ≤ 3) :
+private theorem densityLimit_large {t : ℕ} (ht : 3 ≤ t) (d : ℕ) :
+    densityLimit t d = densityTailBound t := by
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le ht
+  rw [Nat.add_comm 3 k]
+  rfl
+
+private theorem densityLimit_nonneg {t d : ℕ} (ht : 1 ≤ t) (hd : d ≤ 3) :
     0 ≤ densityLimit t d := by
-  interval_cases t <;> interval_cases d <;> norm_num [densityLimit]
+  by_cases h : 3 ≤ t
+  · rw [densityLimit_large h]
+    exact densityTailBound_nonneg _
+  · have ht' : t ≤ 2 := by omega
+    interval_cases t <;> interval_cases d <;> norm_num [densityLimit,densityTailBound]
 
-private theorem densityLimit_antitone {t d e : ℕ} (hle : d ≤ e) (he : e ≤ 3) :
+private theorem densityLimit_antitone {t d e : ℕ} (ht : 1 ≤ t) (hle : d ≤ e) (he : e ≤ 3) :
     densityLimit t e ≤ densityLimit t d := by
-  have hd : d ≤ 3 := hle.trans he
-  rcases t with _|_|_|_|_|t
-  all_goals interval_cases d <;> interval_cases e <;> norm_num [densityLimit] at hle ⊢
+  by_cases h : 3 ≤ t
+  · rw [densityLimit_large h, densityLimit_large h]
+  · have ht' : t ≤ 2 := by omega
+    have hd : d ≤ 3 := hle.trans he
+    interval_cases t <;> interval_cases d <;> interval_cases e <;>
+      norm_num [densityLimit,densityTailBound] at hle ⊢
 
-private theorem branch_weight_bound {t d : ℕ} (ht : 1 ≤ t) (ht₃ : t ≤ 3)
-    (h₁ : 1 ≤ d) (h₃ : d ≤ 3) :
+private theorem densityTailBound_cube {t : ℕ} (ht : 3 ≤ t) : (1/2^t : ℝ)^3 ≤ densityTailBound t := by
+  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le ht
+  induction k with
+  | zero => norm_num [densityTailBound]
+  | succ j ih =>
+    rw [Nat.add_succ,densityTailBound_succ (by omega)]
+    calc
+      _ = (1/2^(3+j) : ℝ)^3*(1/8) := by
+        rw [pow_succ (2:ℝ) (3+j)]
+        ring
+      _ ≤ densityTailBound (3+j)*(1/8) := mul_le_mul_of_nonneg_right (ih (by omega)) (by norm_num)
+      _ ≤ _ := mul_le_mul_of_nonneg_left (by norm_num) (densityTailBound_nonneg _)
+
+private theorem densityLimit_no_deficient {t : ℕ} (ht : 1 ≤ t) :
+    (1/2^t : ℝ)^3 ≤ densityLimit t 0 := by
+  by_cases h : 3 ≤ t
+  · rw [densityLimit_large h]
+    exact densityTailBound_cube h
+  · have ht' : t≤2 := by omega
+    interval_cases t <;> norm_num [densityLimit]
+
+private theorem weight_small {t d : ℕ} (ht : 1 ≤ t) (ht₂ : t ≤ 2)
+    (hd : 1 ≤ d) (hd₃ : d ≤ 3) :
     (∑ j ∈ range (d+1), d.choose j • branchLimit t d j) ≤ 8*densityLimit t d := by
   interval_cases t <;> interval_cases d <;>
-    norm_num [sum_range_succ,branchLimit,densityLimit,omitBranchBound,Nat.choose,nsmul_eq_mul]
+    norm_num [sum_range_succ,branchLimit,densityLimit,omitBranchBound,densityTailBound,Nat.choose,nsmul_eq_mul]
 
-private theorem bound_at_zero_deficient {n t : ℕ} (ht : 1 ≤ t) (ht₃ : t ≤ 3)
-    {G : Fin 3 → CubeFamily n} (h0 : (deficientIndices t G).card = 0) :
-    productDensity G ≤ densityLimit t 0 := by
-  have hc : ∀ j, t ≤ missingSupport (G j) := by
-    intro j
-    by_contra! h
-    have hm := (mem_deficientIndices (G := G)).mpr h
-    rw [card_eq_zero.mp h0] at hm
-    exact notMem_empty _ hm
-  refine (productDensity_nondeficient hc).trans ?_
-  interval_cases t <;> norm_num [densityLimit]
+private theorem branchLimit_large {t d m : ℕ} (ht : 3 ≤ t) (hd : 1 ≤ d) :
+    branchLimit t d m = densityTailBound (t+m-1) := by
+  rw [branchLimit,ite_eq_right (by omega : ¬ (t = 1 ∧ m = 0))]
+  by_cases h : 3≤t+m-1
+  · exact densityLimit_large h _
+  · have ht' : t=3 := by omega
+    have hm : m=0 := by omega
+    subst t
+    subst m
+    simp [densityLimit,show ¬ d=0 by omega]
+
+private theorem weight_large {t d : ℕ} (ht : 3 ≤ t) (hd : 1 ≤ d) (hd₃ : d ≤ 3) :
+    (∑ j ∈ range (d+1), d.choose j • branchLimit t d j) ≤ 8*densityLimit t d := by
+  simp_rw [branchLimit_large ht hd]
+  rw [densityLimit_large ht]
+  have h₀ : densityTailBound (t+0-1) = densityTailBound (t-1) := by simp
+  have h₁ : densityTailBound (t+1-1) = densityTailBound (t-1)*(6/25) := by
+    rw [show t+1-1=(t-1)+1 by omega,densityTailBound_succ (by omega)]
+  have h₂ : densityTailBound (t+2-1) = densityTailBound (t-1)*(6/25)^2 := by
+    rw [show t+2-1=(t+1-1)+1 by omega,densityTailBound_succ (by omega),h₁]
+    ring
+  have h₃ : densityTailBound (t+3-1) = densityTailBound (t-1)*(6/25)^3 := by
+    rw [show t+3-1=(t+2-1)+1 by omega,densityTailBound_succ (by omega),h₂]
+    ring
+  have ht' : densityTailBound t = densityTailBound (t-1)*(6/25) := by
+    rw [← h₁, Nat.add_sub_cancel]
+  have hh₂ : densityTailBound (t+1) = densityTailBound (t-1)*(6/25)^2 := by
+    rw [← h₂]
+    congr 1
+  have hh₃ : densityTailBound (t+2) = densityTailBound (t-1)*(6/25)^3 := by
+    rw [← h₃]
+    congr 1
+  have hnon := densityTailBound_nonneg (t-1)
+  interval_cases d <;>
+    norm_num [sum_range_succ,Nat.choose,nsmul_eq_mul,h₀,h₁,h₂,h₃,ht',hh₂,hh₃] <;>
+    linarith only [hnon]
 
 private theorem shifted_density_limit {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamily n}
     (hD : ∀ j, SubsetClosed (G j)) (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit t G) :
@@ -710,42 +747,61 @@ private theorem shifted_density_limit {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → 
   induction n generalizing t with
   | zero =>
     rw [productDensity_of_gt_dimension hG (by omega)]
-    have hd := deficientIndices_card_le (t := t) G
-    by_cases he : t ≤ 3
-    · exact small_limit_nonneg ht he hd
-    · rcases t with _|_|_|_|_|t <;> norm_num [densityLimit] <;> omega
+    exact densityLimit_nonneg ht (deficientIndices_card_le G)
   | succ n ih =>
-    by_cases ht₃ : t ≤ 3
-    · let d := (deficientIndices t G).card
-      have hd : d ≤ 3 := deficientIndices_card_le G
-      change productDensity G ≤ densityLimit t d
-      by_cases hd₀ : d = 0
-      · rw [hd₀]
-        exact bound_at_zero_deficient ht ht₃ hd₀
-      have hb (M : Finset (Fin 3)) (hM : M ⊆ deficientIndices t G) :
-          productDensity (sliceFamilies M G) ≤ branchLimit t d M.card := by
-        by_cases hspecial : t = 1 ∧ M.card = 0
-        · obtain ⟨rfl,h0⟩ := hspecial
-          rw [card_eq_zero.mp h0]
-          simpa [branchLimit,d] using omit_branch_one hR hG
-        · have hnon : 2 ≤ t ∨ t = 1 ∧ M.Nonempty := by
-            rw [← card_pos]
-            omega
-          have hpos : 1 ≤ t+M.card-1 := by omega
-          have hl := deficient_omits hD hR M hnon
-          rw [branchLimit,ite_eq_right hspecial]
-          have hpart := ih hpos
-            (fun j => slice_out_closed (hD j) _)
-            (fun j => slice_rightClosed (hR j) _)
-            (slices_cross ht hR hG M)
-          exact hpart.trans (densityLimit_antitone hl (deficientIndices_card_le _))
-      have hs := productDensity_slices_bound ht hR (branchLimit t d) hb
-      have hw := branch_weight_bound ht ht₃ (show 1 ≤ d by omega) hd
-      linarith [hs.trans hw]
-    · rcases t with _|_|_|_|_|t
-      all_goals try omega
-      · exact walk_density_four (by omega) hG
-      · exact walk_density_five (by omega) hG
+    let d := (deficientIndices t G).card
+    have hd : d ≤ 3 := deficientIndices_card_le G
+    change productDensity G ≤ densityLimit t d
+    by_cases h0 : d=0
+    · rw [h0]
+      have hs (j : Fin 3) : t ≤ missingSupport (G j) := by
+        by_contra! h
+        have hmem := (mem_deficientIndices (G := G)).mpr h
+        rw [card_eq_zero.mp h0] at hmem
+        exact notMem_empty _ hmem
+      exact (productDensity_nondeficient hs).trans (densityLimit_no_deficient ht)
+    have hb (M : Finset (Fin 3)) (hM : M⊆deficientIndices t G) :
+        productDensity (sliceFamilies M G) ≤ branchLimit t d M.card := by
+      by_cases he : t=1 ∧ M.card=0
+      · obtain ⟨rfl,hM0⟩ := he
+        rw [card_eq_zero.mp hM0]
+        simpa [branchLimit,d] using omit_branch_one hR hG
+      · have hnon : 2 ≤ t ∨ t=1 ∧ M.Nonempty := by
+          rw [←card_pos]
+          omega
+        have hpos : 1 ≤ t+M.card-1 := by omega
+        have hl := deficient_omits hD hR M hnon
+        rw [branchLimit,ite_eq_right he]
+        have hpart := ih hpos (fun j => slice_out_closed (hD j) _)
+          (fun j => slice_rightClosed (hR j) _) (slices_cross ht hR hG M)
+        exact hpart.trans (densityLimit_antitone hpos hl (deficientIndices_card_le _))
+    have hs := productDensity_slices_bound ht hR (branchLimit t d) hb
+    have hd₁ : 1 ≤ d := by omega
+    have hw :=
+      if h : t≤2 then weight_small ht h hd₁ hd
+      else weight_large (by omega) hd₁ hd
+    linarith [hs.trans hw]
+
+/-- Product-density bounds for three shifted downsets with a prescribed cross-union deficit. -/
+theorem shifted_product_density_bound {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamily n}
+    (hD : ∀ j, ∀ A ∈ G j, ∀ B ⊆ A, B ∈ G j)
+    (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit t G) :
+    (∏ j : Fin 3, ((G j).card : ℝ) / 2^n) ≤
+      (if t = 1 then 1/8 else if t = 2 then 1/64 else (1/512)*(6/25)^(t-3)) := by
+  change productDensity G ≤ _
+  have h := shifted_density_limit ht hD hR hG
+  by_cases he : 3 ≤ t
+  · rw [densityLimit_large he] at h
+    have htail : densityTailBound t = (1/512 : ℝ)*(6/25)^(t-3) := by
+      rw [densityTailBound,show t-1=(t-3)+2 by omega,pow_add]
+      ring
+    rw [ite_eq_right (by omega : t ≠ 1),ite_eq_right (by omega : t ≠ 2)]
+    rwa [htail] at h
+  · have hd := deficientIndices_card_le (t := t) G
+    generalize (deficientIndices t G).card = d at h hd
+    have hsmall : t ≤ 2 := by omega
+    interval_cases t <;> interval_cases d <;>
+      norm_num [densityLimit,densityTailBound] at h ⊢ <;> linarith
 
 private theorem shifted_two_density {n : ℕ} {G : Fin 3 → CubeFamily n}
     (hD : ∀ j, SubsetClosed (G j)) (hR : ∀ j, RightClosed (G j)) (hG : CrossOmit 2 G) :
@@ -755,7 +811,9 @@ private theorem shifted_two_density {n : ℕ} {G : Fin 3 → CubeFamily n}
   cases hh : (deficientIndices 2 G).card with
   | zero => exact ⟨by simpa [hh,densityLimit] using h,fun _ => rfl⟩
   | succ k =>
-    have hb : productDensity G ≤ 11/1000 := by simpa [hh,densityLimit] using h
+    have hb : productDensity G ≤ 11/1000 :=
+      (show productDensity G ≤ densityTailBound 2 from by
+        simpa [hh,densityLimit] using h).trans (by norm_num [densityTailBound])
     constructor
     · linarith
     · intro he
