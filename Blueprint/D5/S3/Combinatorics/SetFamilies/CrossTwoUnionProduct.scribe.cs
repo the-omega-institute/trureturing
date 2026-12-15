@@ -12,7 +12,8 @@ internal sealed class CrossTwoUnionProductDocument : IScribeDocumentDefinition
         H("Cross two-union families"), Blocks(
             Paragraph(Text(
                 "The ground set is Fin n. Each family is a finite collection of subsets of Fin n. "
-                + "The predicate crossTwoUnion requires every such union to miss at least two points.")),
+                + "The predicate crossTwoUnion requires every transversal union to miss at least two points. "
+                + "For ground sets with fewer than two points at least one of the three families is empty.")),
             Describe.Lean(DescribeId.Create("cross-two-union-product"),
                 DeclarationHandle.Create(Gid + ".exact_product_bound"),
                 H("Sharp product bound and equality"),
@@ -21,7 +22,7 @@ internal sealed class CrossTwoUnionProductDocument : IScribeDocumentDefinition
                     "D5/L/SetFamilies/frankl1991multiplyintersecting")),
                 Blocks(
                     Paragraph(Text(
-                        "Shift each family to the right. Shifts preserve member sizes and the cross-union "
+                        "Shift each family to the right. Shifts preserve the number of members of each size and the cross-union "
                         + "hypothesis. For the shifted families, Hall's theorem supplies a matching of "
                         + "labeled occupied positions if no prefix has sufficient deficit. Moving the "
                         + "matched positions right would cover a suffix too large for the hypothesis.")),
@@ -56,7 +57,7 @@ internal sealed class CrossTwoUnionProductDocument : IScribeDocumentDefinition
             new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("Z"),
                 Call("SubsetOfFin", n), samePowerset));
         var result = F.Seq(product, F.Sp, F.Le, F.Sp, bound, F.Sp, F.Land, F.Sp, F.Open, equality, F.Close);
-        var hypothesis = F.Seq(F.D(2), F.Sp, F.Le, F.Sp, n, F.Sp, F.Land, F.Sp, Call("crossTwoUnion", first, second, third));
+        var hypothesis = Call("crossTwoUnion", first, second, third);
         var implication = F.Seq(F.Open, hypothesis, F.Close, F.Sp, F.Implies, F.Sp, result);
         return new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("n"), F.Id("Nat"),
             new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("F"), Call("Family", n),

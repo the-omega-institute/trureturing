@@ -25,7 +25,7 @@ private def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {n : ℕ}, 2 ≤ n → ∀ F G H : CubeFamily n,
+  Law R := ∀ {n : ℕ}, ∀ F G H : CubeFamily n,
     (∀ A ∈ F, ∀ B ∈ G, ∀ C ∈ H, (A ∪ B ∪ C).card+2 ≤ n) →
     ((show ℕ from R.readout () n F)*G.card*H.card ≤ (2^(n-2))^3) ∧
       (F.card*G.card*H.card = (2^(n-2))^3 ↔
@@ -39,7 +39,7 @@ private theorem witness :
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hh := (h (n := 2) (by decide) {∅} {∅} {∅} witness).1
+  have hh := (h (n := 2) {∅} {∅} {∅} witness).1
   change 2*1*1 ≤ (2^(2-2))^3 at hh
   norm_num at hh
 
@@ -80,9 +80,9 @@ noncomputable def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","body","body","body",
+      path := #["body","body","body","body","body",
         "fn","arg","fn","arg","fn","arg","fn","arg"]
-      stateBinder := 2
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

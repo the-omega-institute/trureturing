@@ -811,22 +811,50 @@ private theorem exists_preimage_card_shift {n : ℕ} {F : CubeFamily n} {x y : F
     rw [← hEq,shiftSet,UV.card_compress (by simp)]
 
 
-/-- Right compression preserves the product and lets every maximal-size witness
-be pulled back to the original family with the same cardinality. -/
+private theorem shiftFamily_layer_card {n : ℕ} (F : CubeFamily n) (x y : Fin n) (k : ℕ) :
+    ((shiftFamily x y F).filter (fun A => A.card = k)).card =
+      (F.filter (fun A => A.card = k)).card := by
+  have hcard (A : Finset (Fin n)) : (chooseShift x y F A).card = A.card := by
+    unfold chooseShift
+    split_ifs
+    · rfl
+    · rw [shiftSet, UV.card_compress (by simp)]
+  have hImage : (F.filter (fun A => A.card = k)).image (chooseShift x y F) =
+      (shiftFamily x y F).filter (fun A => A.card = k) := by
+    ext A
+    rw [← shift_image]
+    simp only [mem_image,mem_filter]
+    constructor
+    · rintro ⟨B,⟨hBF,hBk⟩,rfl⟩
+      exact ⟨⟨B,hBF,rfl⟩,(hcard B).trans hBk⟩
+    · rintro ⟨⟨B,hBF,rfl⟩,hBk⟩
+      exact ⟨B,⟨hBF,(hcard B).symm.trans hBk⟩,rfl⟩
+  have hinj : Set.InjOn (chooseShift x y F) (↑F : Set (Finset (Fin n))) := by
+    apply card_image_iff.mp
+    rw [shift_image,shiftFamily_card]
+  rw [← hImage,card_image_of_injOn (hinj.mono (filter_subset _ _))]
+
+/-- Right compression preserves each family's rank counts and the product.
+Each compressed member has an original member of the same size. -/
 theorem compress_to_rightClosed {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
     ∃ C : Fin 3 → CubeFamily n, CrossOmit t C ∧ (∀ j, RightClosed (C j)) ∧
       productCard C = productCard G ∧
+        (∀ j k, ((C j).filter (fun A => A.card = k)).card =
+          ((G j).filter (fun A => A.card = k)).card) ∧
         ∀ j, ∀ A ∈ C j, ∃ B ∈ G j, B.card = A.card := by
   let P (F : Fin 3 → CubeFamily n) :=
     ∃ C : Fin 3 → CubeFamily n, CrossOmit t C ∧ (∀ j, RightClosed (C j)) ∧
       productCard C = productCard F ∧
+        (∀ j k, ((C j).filter (fun A => A.card = k)).card =
+          ((F j).filter (fun A => A.card = k)).card) ∧
         ∀ j, ∀ A ∈ C j, ∃ B ∈ F j, B.card = A.card
   apply shift_induction P ?_ ?_ hG
   · intro F hF hR
-    exact ⟨F,hF,hR,rfl,fun _ A hA => ⟨A,hA,rfl⟩⟩
+    exact ⟨F,hF,hR,rfl,fun _ _ => rfl,fun _ A hA => ⟨A,hA,rfl⟩⟩
   · intro F _ x y _ h
-    obtain ⟨C,hC,hR,hcard,hpre⟩ := h
-    refine ⟨C,hC,hR,hcard.trans (productCard_shift F x y),?_⟩
+    obtain ⟨C,hC,hR,hcard,hlayer,hpre⟩ := h
+    refine ⟨C,hC,hR,hcard.trans (productCard_shift F x y),
+      fun j k => (hlayer j k).trans (shiftFamily_layer_card (F j) x y k),?_⟩
     intro j A hA
     obtain ⟨B,hB,hBA⟩ := hpre j A hA
     obtain ⟨T,hT,hTB⟩ := exists_preimage_card_shift hB
@@ -851,7 +879,7 @@ theorem family_walk_product {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : Cross
   by_cases hzero : productCard G = 0
   · rw [hzero,Nat.cast_zero]
     exact mul_nonneg (by positivity) (pow_nonneg walkRoot_bounds.1 _)
-  obtain ⟨C,hC,hR,hcard,_⟩ := compress_to_rightClosed hG
+  obtain ⟨C,hC,hR,hcard,_,_⟩ := compress_to_rightClosed hG
   have hN (j : Fin 3) : (C j).Nonempty := by
     by_contra! hj
     have hZeroC : productCard C = 0 := prod_eq_zero (mem_univ j) (card_eq_zero.mpr hj)

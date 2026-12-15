@@ -65,25 +65,20 @@ private theorem common_powerset_of_maximal {n : ℕ} (hn : 2 ≤ n) {G : Fin 3 �
   omega
 
 
-private theorem cross_two_bound_and_maximal {n : ℕ} (hn : 2 ≤ n)
-    {G : Fin 3 → CubeFamily n} (hG : CrossOmit 2 G) :
-    productCard G ≤ (2^(n-2))^3 ∧
-      (productCard G = (2^(n-2))^3 → ∀ j, ∃ A ∈ G j, A.card = n-2) := by
-  obtain ⟨C,hC,hR,hcard,hpre⟩ := compress_to_rightClosed hG
-  obtain ⟨hb,he⟩ := right_closed_product_bound hn hC hR
-  refine ⟨hcard ▸ hb,fun h j => ?_⟩
-  obtain ⟨A,hA,hSize⟩ := he (hcard.trans h) j
-  obtain ⟨B,hB,hBA⟩ := hpre j A hA
-  exact ⟨B,hB,hBA.trans hSize⟩
-
-private theorem cross_two_product {n : ℕ} (hn : 2 ≤ n) {G : Fin 3 → CubeFamily n} (hG : CrossOmit 2 G) :
+private theorem cross_two_product {n : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit 2 G) :
     productCard G ≤ (2^(n-2))^3 ∧
       (productCard G = (2^(n-2))^3 ↔
         ∃ Z : Finset (Fin n), Z.card = n-2 ∧ ∀ j, G j = Z.powerset) := by
-  obtain ⟨hb,he⟩ := cross_two_bound_and_maximal hn hG
-  refine ⟨hb,fun h => common_powerset_of_maximal hn hG (he h) h,?_⟩
-  rintro ⟨Z,hZ,hPower⟩
-  simp [productCard,hPower,hZ]
+  obtain ⟨hb,he⟩ := cross_two_bound_and_maximal hG
+  refine ⟨hb,fun h => ?_,?_⟩
+  · have hmax := he h
+    have hn : 2 ≤ n := by
+      choose T hT _ using hmax
+      have hSize := hG T hT
+      omega
+    exact common_powerset_of_maximal hn hG hmax h
+  · rintro ⟨Z,hZ,hPower⟩
+    simp [productCard,hPower,hZ]
 
 private theorem three_union_eq {n : ℕ} (A B C : Finset (Fin n)) :
     univ.biUnion (![A,B,C] : Fin 3 → Finset (Fin n)) = A ∪ B ∪ C := by
@@ -104,7 +99,7 @@ private theorem union_eq_biUnion {n : ℕ} (A : Fin 3 → Finset (Fin n)) :
     fin_cases j <;> rfl
   rw [← three_union_eq,h]
 
-theorem exact_product_bound {n : ℕ} (hn : 2 ≤ n) (F G H : CubeFamily n)
+theorem exact_product_bound {n : ℕ} (F G H : CubeFamily n)
     (h : ∀ A ∈ F, ∀ B ∈ G, ∀ C ∈ H, (A ∪ B ∪ C).card+2 ≤ n) :
     (F.card*G.card*H.card ≤ (2^(n-2))^3) ∧
       (F.card*G.card*H.card = (2^(n-2))^3 ↔
@@ -119,7 +114,7 @@ theorem exact_product_bound {n : ℕ} (hn : 2 ≤ n) (F G H : CubeFamily n)
     unfold productCard
     rw [Fin.prod_univ_three]
     rfl
-  obtain ⟨hb,he⟩ := cross_two_product hn hCross
+  obtain ⟨hb,he⟩ := cross_two_product hCross
   rw [hCard] at hb he
   refine ⟨hb,?_⟩
   rw [he]

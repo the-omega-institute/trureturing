@@ -47,6 +47,8 @@ def compressedArena : Arena where
   Law R := ∀ {n t : ℕ} {G : Fin 3 → CubeFamily n}, CrossOmit t G →
     ∃ C : Fin 3 → CubeFamily n, CrossOmit t C ∧ (∀ j, RightClosed (C j)) ∧
       productCard C = (show ℕ from R.readout () n G) ∧
+        (∀ j k, ((C j).filter (fun A => A.card = k)).card =
+          ((G j).filter (fun A => A.card = k)).card) ∧
         ∀ j, ∀ A ∈ C j, ∃ B ∈ G j, B.card = A.card
 
 private theorem compressed_rejected : ¬ compressedArena.Law rejected := by

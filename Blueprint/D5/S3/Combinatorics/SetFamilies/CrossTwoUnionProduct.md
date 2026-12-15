@@ -4,11 +4,11 @@
 
 A sharp product bound for three cross two-union families.
 
-The ground set is Fin n. Each family is a finite collection of subsets of Fin n. The predicate crossTwoUnion requires every such union to miss at least two points.
+The ground set is Fin n. Each family is a finite collection of subsets of Fin n. The predicate crossTwoUnion requires every transversal union to miss at least two points. For ground sets with fewer than two points at least one of the three families is empty.
 
 **Theorem 1.1 (Sharp product bound and equality).**
 
-$$\forall n \in Nat,\; \forall F \in Family\left(n\right),\; \forall G \in Family\left(n\right),\; \forall H \in Family\left(n\right),\; (2 \le n \land crossTwoUnion\left(F, G, H\right)) \implies \lvert F \rvert \cdot \lvert G \rvert \cdot \lvert H \rvert \le (2^{n - 2})^{3} \land (\lvert F \rvert \cdot \lvert G \rvert \cdot \lvert H \rvert = (2^{n - 2})^{3} \iff \exists Z \in SubsetOfFin\left(n\right),\; \lvert Z \rvert = n - 2 \land F = powerset\left(Z\right) \land G = powerset\left(Z\right) \land H = powerset\left(Z\right))$$
+$$\forall n \in Nat,\; \forall F \in Family\left(n\right),\; \forall G \in Family\left(n\right),\; \forall H \in Family\left(n\right),\; (crossTwoUnion\left(F, G, H\right)) \implies \lvert F \rvert \cdot \lvert G \rvert \cdot \lvert H \rvert \le (2^{n - 2})^{3} \land (\lvert F \rvert \cdot \lvert G \rvert \cdot \lvert H \rvert = (2^{n - 2})^{3} \iff \exists Z \in SubsetOfFin\left(n\right),\; \lvert Z \rvert = n - 2 \land F = powerset\left(Z\right) \land G = powerset\left(Z\right) \land H = powerset\left(Z\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SetFamilies/CrossTwoUnionProduct.exact_product_bound` (`✓ std3`). ∎
 
@@ -16,7 +16,7 @@ $$\forall n \in Nat,\; \forall F \in Family\left(n\right),\; \forall G \in Famil
 
 *Commentary.*
 
-Shift each family to the right. Shifts preserve member sizes and the cross-union hypothesis. For the shifted families, Hall's theorem supplies a matching of labeled occupied positions if no prefix has sufficient deficit. Moving the matched positions right would cover a suffix too large for the hypothesis.
+Shift each family to the right. Shifts preserve the number of members of each size and the cross-union hypothesis. For the shifted families, Hall's theorem supplies a matching of labeled occupied positions if no prefix has sufficient deficit. Moving the matched positions right would cover a suffix too large for the hypothesis.
 
 The prefix inequality bounds a finite walk whose steps are +1 on omitted positions and -2 on occupied positions. This gives the product estimate for large deficits. For small deficits, split each family by its first coordinate. The bounds for the resulting slices combine by induction on n.
 
