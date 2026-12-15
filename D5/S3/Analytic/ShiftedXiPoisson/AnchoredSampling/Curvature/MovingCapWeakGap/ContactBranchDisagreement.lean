@@ -202,8 +202,6 @@ private theorem unequal_at_one_depth {rho k h : ℝ}
 
 open MeasureTheory
 open MovingCapWeakGap.ContactSignedDensity
-open private restoredDepth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSignedDensity
 open private angleDirection_unit from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
 
