@@ -40,7 +40,7 @@ A sequence of admissible families with limit inferior of the LYM weights strictl
 
 ## Evidence
 
-Lean verifies the limit in `D5.S3.Combinatorics.LymRankThree.tendsto_minLymWeight_fin`. The publication modules have frozen state with the theorem's dependency and axiom closure. [Lean source](../D5/S3/Combinatorics/LymRankThree/Result.lean) · [Frozen state](../Golden/Frozen/state/D5/S3/Combinatorics/LymRankThree/Result.lean.json) · [Library note](../Library/Combinatorics/hornpaprzyckiwalsh2026lym.md)
+Lean verifies the limit in `D5.S3.Combinatorics.LymRankThree.tendsto_minLymWeight_fin`. The publication modules have frozen state with the theorem's dependency and axiom closure. [Lean source](../D5/S3/Combinatorics/LymRankThree/Result.lean) · [Frozen state](../Golden/Frozen/state/D5/S3/Combinatorics/LymRankThree/Result.lean.json) · [Library note](../Library/SetFamilies/hornpaprzyckiwalsh2026lym.md)
 
 ## Triage
 

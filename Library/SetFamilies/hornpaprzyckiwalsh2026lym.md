@@ -13,7 +13,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/hornpaprzyckiwalsh2026lym -->
+<!-- GID: D5/L/SetFamilies/hornpaprzyckiwalsh2026lym -->
 # Maximal antichains of small LYM weight
 
 Paul Horn, Adam Paprzycki, and Sebastian L. Walsh, *Maximal antichains of small LYM weight*, arXiv:2612.22488v1. [Versioned record](https://arxiv.org/abs/2612.22488v1)

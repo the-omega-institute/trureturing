@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.LymRankThree;
 internal sealed class LymRankThreeFamilyDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/LymRankThree/Family";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/hornpaprzyckiwalsh2026lym");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/SetFamilies/hornpaprzyckiwalsh2026lym");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module,
