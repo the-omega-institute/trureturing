@@ -7,7 +7,6 @@
    digest: The five-copy antipode loss is the symmetric polynomial in the face-normal coordinates. -/
 
 import D5.S3.Quantum.PureState.CubeAntipodeInstruments
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.LinearCombination
@@ -81,8 +80,6 @@ theorem spinor_fidelity_numerator (z : ℂ) :
   ring
 
 
-open private rows a b za zb wne from
-  D5.S3.Quantum.PureState.CubeAntipodeInstruments
 open D5.S3.Quantum.PureState.CubeAntipodeInstruments.Five
 
 /-- With the promised input spinor held fixed, the seven Kraus overlaps before
@@ -119,5 +116,46 @@ theorem fiveKraus_loss_numerator (z : ℂ) :
   norm_num
   simp only [Complex.normSq_mul, neg_mul] at h
   linear_combination h / 2
+
+/-- The loss vanishes exactly at the directions with three equal squared coordinates. -/
+theorem infidelity_eq_zero_iff {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+    (hs : x+y+z=1) :
+    infidelity x y z = 0 ↔ x = 1/3 ∧ y = 1/3 ∧ z = 1/3 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have hpair := symmetric_pair_bound hs
+    have hprod := symmetric_product_bound hx hy hz hs
+    unfold infidelity at h
+    have he : x*y+y*z+z*x = 1/3 := by linarith only [hpair,hprod,h]
+    have hd : (x-y)^2 + (y-z)^2 + (z-x)^2 = 0 := by
+      linear_combination 2 * (congrArg (fun t : ℝ => t^2) hs) - 6 * he
+    have xy : x = y := by nlinarith only [hd, sq_nonneg (y-z),sq_nonneg (z-x)]
+    have yz : y = z := by nlinarith only [hd, sq_nonneg (x-y),sq_nonneg (z-x)]
+    exact ⟨by linarith,by linarith,by linarith⟩
+  · rw [h.1,h.2.1,h.2.2]
+    norm_num [infidelity]
+
+/-- The maximal loss is attained exactly at the six face normals. -/
+theorem infidelity_eq_three_eighths_iff {x y z : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
+    (hs : x+y+z=1) :
+    infidelity x y z = 3/8 ↔ (x=1 ∧ y=0 ∧ z=0) ∨ (x=0 ∧ y=1 ∧ z=0) ∨ (x=0 ∧ y=0 ∧ z=1) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · unfold infidelity at h
+    have hxy : x*y = 0 := by
+      linarith only [h,mul_nonneg hx hy,mul_nonneg hy hz,mul_nonneg hz hx,
+        mul_nonneg (mul_nonneg hx hy) hz]
+    have hyz : y*z = 0 := by
+      linarith only [h,mul_nonneg hx hy,mul_nonneg hy hz,mul_nonneg hz hx,
+        mul_nonneg (mul_nonneg hx hy) hz]
+    have hzx : z*x = 0 := by
+      linarith only [h,mul_nonneg hx hy,mul_nonneg hy hz,mul_nonneg hz hx,
+        mul_nonneg (mul_nonneg hx hy) hz]
+    rcases mul_eq_zero.mp hxy with h₀ | h₁
+    · rcases mul_eq_zero.mp hyz with h₁ | h₂
+      · exact Or.inr (Or.inr ⟨h₀,h₁,by linarith⟩)
+      · exact Or.inr (Or.inl ⟨h₀,by linarith,h₂⟩)
+    · rcases mul_eq_zero.mp hzx with h₂ | h₀
+      · exact Or.inl ⟨by linarith,h₁,h₂⟩
+      · exact Or.inr (Or.inr ⟨h₀,h₁,by linarith⟩)
+  · rcases h with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ <;> norm_num [infidelity]
 
 end D5.S3.Quantum.PureState.CubeAntipodeFidelity

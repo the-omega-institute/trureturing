@@ -7,25 +7,24 @@
    digest: The eight cube rays restrict Kraus rows and their trace equations are injective. -/
 
 import D5.S3.Quantum.PureState.CubeAntipodeOptimality
-import Batteries.Tactic.OpenPrivate
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Logic.Equiv.Fin.Basic
 
-open scoped Matrix
+open scoped ComplexConjugate Matrix
 
 set_option autoImplicit false
 
 namespace D5.S3.Quantum.PureState.CubeAntipodeFidelity
 
+open CubeAntipodeInstruments.Five (a b za zb)
+
 /-- The four monomial coefficient pairs in the order used by the trace witness. -/
 private def coefficients : Fin 4 → Matrix (Fin 2) (Fin 6) ℤ :=
-  ![!![1,0,0,0,1,0; 0,-4,0,0,0,0],
-    !![0,0,0,0,-4,0; 0,1,0,0,0,1],
-    !![0,0,0,-4,0,0; 1,0,0,0,1,0],
-    !![0,1,0,0,0,1; 0,0,-4,0,0,0]]
+  ![a, zb, b, za]
 
 /-- The monomial trace equations in row-major order. -/
 private def traceEquations : Matrix (Fin 36) (Fin 16) ℤ := fun i j =>
@@ -143,8 +142,7 @@ theorem cubeResidue_coefficient_span {p q : Fin 6 → ℂ} {u v : ℂ}
     · linear_combination -z₀
 
 
-open D5.S3.Quantum.PureState.CubeAntipodeOptimality (CubePromise)
-open private four_values samples from D5.S3.Quantum.PureState.CubeAntipodeOptimality
+open D5.S3.Quantum.PureState.CubeAntipodeOptimality (CubePromise four_values samples)
 
 /-- Evaluate one undivided Kraus row in unnormalized monomial coordinates. -/
 noncomputable def quintic (p : Fin 6 → ℂ) (z : ℂ) : ℂ :=
@@ -198,5 +196,178 @@ theorem cubeKraus_coefficient_span {p q : Fin 6 → ℂ}
     (Complex.ofReal_ne_zero.mpr hh.ne') (by exact_mod_cast hqL') (by exact_mod_cast hqH')
     (residue_constraints_of_cube p q law low hl hqL)
     (residue_constraints_of_cube p q law high hh hqH)
+
+private noncomputable def basisMatrix (a : Fin 4) : Matrix (Fin 2) (Fin 6) ℂ :=
+  (coefficients a).map (Int.castRingHom ℂ)
+
+private noncomputable def gramEffect (G : Matrix (Fin 4) (Fin 4) ℂ) :
+    Matrix (Fin 6) (Fin 6) ℂ :=
+  ∑ a, ∑ b, G a b • ((basisMatrix a).conjTranspose * basisMatrix b)
+
+private def coefficientPair : Fin 16 ≃ Fin 4 × Fin 4 := (finProdFinEquiv (m := 4) (n := 4)).symm
+private def monomialPair (r : Fin 36) : Fin 6 × Fin 6 := finProdFinEquiv.symm r
+
+private theorem trace_entry (i : Fin 36) (j : Fin 16) :
+    (traceEquations.map (Int.castRingHom ℂ)) i j =
+      (((basisMatrix (coefficientPair j).1).conjTranspose) *
+        basisMatrix (coefficientPair j).2) (monomialPair i).1 (monomialPair i).2 := by
+  have hi : Fin.ofNat 6 (i.val / 6) = (monomialPair i).1 := by
+    apply Fin.ext
+    change (i.val / 6) % 6 = i.val / 6
+    omega
+  have hj : Fin.ofNat 4 (j.val / 4) = (coefficientPair j).1 := by
+    apply Fin.ext
+    change (j.val / 4) % 4 = j.val / 4
+    omega
+  have hi₂ : Fin.ofNat 6 i.val = (monomialPair i).2 := rfl
+  have hj₂ : Fin.ofNat 4 j.val = (coefficientPair j).2 := rfl
+  simp only [Matrix.map_apply, traceEquations, Int.cast_sum, Int.cast_mul, hi, hj, hi₂, hj₂,
+    Matrix.mul_apply, Matrix.conjTranspose_apply, basisMatrix, Int.coe_castRingHom,
+    star_intCast]
+
+private theorem trace_acts (G : Matrix (Fin 4) (Fin 4) ℂ) (i : Fin 36) :
+    ((traceEquations.map (Int.castRingHom ℂ)).mulVec
+      (fun j => G (coefficientPair j).1 (coefficientPair j).2)) i =
+        gramEffect G (monomialPair i).1 (monomialPair i).2 := by
+  simp only [Matrix.mulVec, dotProduct, trace_entry, gramEffect, Matrix.sum_apply, Matrix.smul_apply,
+    smul_eq_mul]
+  let term (p : Fin 4 × Fin 4) :=
+    ((basisMatrix p.1).conjTranspose * basisMatrix p.2) (monomialPair i).1
+      (monomialPair i).2 * G p.1 p.2
+  change (∑ k : Fin 16, term (coefficientPair k)) =
+    ∑ a : Fin 4, ∑ b : Fin 4, G a b *
+      ((basisMatrix a).conjTranspose * basisMatrix b) (monomialPair i).1 (monomialPair i).2
+  have hb : (∑ k : Fin 16, term (coefficientPair k)) = (∑ p : Fin 4 × Fin 4, term p) :=
+    coefficientPair.sum_comp term
+  have hprod : (∑ p : Fin 4 × Fin 4, term p) =
+      ∑ a : Fin 4, ∑ b : Fin 4, term (a, b) :=
+    Fintype.sum_prod_type' (fun (a b : Fin 4) => term (a, b))
+  have hcomm : (∑ a : Fin 4, ∑ b : Fin 4, term (a, b)) =
+      ∑ a : Fin 4, ∑ b : Fin 4, G a b *
+        ((basisMatrix a).conjTranspose * basisMatrix b) (monomialPair i).1 (monomialPair i).2 := by
+    apply Finset.sum_congr rfl
+    intro a _
+    apply Finset.sum_congr rfl
+    intro b _
+    exact mul_comm _ _
+  exact hb.trans (hprod.trans hcomm)
+
+/-- Equality of the two trace effects fixes every coefficient in the Kraus Gram matrix. -/
+private theorem gramEffect_injective : Function.Injective gramEffect := by
+  intro G H h
+  have hv : (fun j : Fin 16 => G (coefficientPair j).1 (coefficientPair j).2) =
+      (fun j : Fin 16 => H (coefficientPair j).1 (coefficientPair j).2) := by
+    apply traceEquations_injective
+    funext i
+    rw [trace_acts, trace_acts, h]
+  ext a b
+  have he := congrFun hv (finProdFinEquiv (a,b))
+  simpa [coefficientPair] using he
+
+private theorem expand {ι : Type*} [Fintype ι]
+    (basis : Fin 4 → Matrix (Fin 2) (Fin 6) ℂ) (X : Matrix (Fin 6) (Fin 6) ℂ)
+    (c : ι → Fin 4 → ℂ) :
+    (∑ r, (∑ a, c r a • basis a) * X * (∑ b, c r b • basis b).conjTranspose) =
+      ∑ a, ∑ b, (∑ r, c r a * conj (c r b)) • (basis a * X * (basis b).conjTranspose) := by
+  simp_rw [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Complex.star_def,
+    Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro b _
+  rw [Finset.sum_smul]
+
+/-- The completely positive action depends on the Gram matrix of the Kraus
+coordinates in the fixed four-matrix span. -/
+private theorem krausAction_eq_of_coefficientGram {κ τ : Type*} [Fintype κ] [Fintype τ]
+    (basis : Fin 4 → Matrix (Fin 2) (Fin 6) ℂ)
+    (p : κ → Fin 4 → ℂ) (q : τ → Fin 4 → ℂ)
+    (h : ∀ a b, (∑ r, p r a * conj (p r b)) = ∑ r, q r a * conj (q r b))
+    (X : Matrix (Fin 6) (Fin 6) ℂ) :
+    (∑ r, (∑ a, p r a • basis a) * X * (∑ b, p r b • basis b).conjTranspose) =
+      ∑ r, (∑ a, q r a • basis a) * X * (∑ b, q r b • basis b).conjTranspose := by
+  rw [expand basis X p, expand basis X q]
+  simp_rw [h]
+
+
+private noncomputable def traceGram {ι : Type*} [Fintype ι] (c : ι → Fin 4 → ℂ) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  fun a b => ∑ r, conj (c r a) * c r b
+
+private theorem effect_eq_gramEffect {ι : Type*} [Fintype ι] (c : ι → Fin 4 → ℂ) :
+    (∑ r : ι, (∑ a, c r a • basisMatrix a).conjTranspose * (∑ b, c r b • basisMatrix b)) =
+      gramEffect (traceGram c) := by
+  simp_rw [Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Complex.star_def,
+    Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro b _
+  exact Finset.sum_smul.symm
+
+/-- On the cube coefficient span, the trace effect determines the whole Kraus action. -/
+private theorem krausAction_eq_of_effect {κ τ : Type*} [Fintype κ] [Fintype τ]
+    (p : κ → Fin 4 → ℂ) (q : τ → Fin 4 → ℂ)
+    (h : gramEffect (traceGram p) = gramEffect (traceGram q))
+    (X : Matrix (Fin 6) (Fin 6) ℂ) :
+    (∑ r, (∑ a, p r a • basisMatrix a) * X * (∑ b, p r b • basisMatrix b).conjTranspose) =
+      ∑ r, (∑ a, q r a • basisMatrix a) * X * (∑ b, q r b • basisMatrix b).conjTranspose := by
+  have he := gramEffect_injective h
+  apply krausAction_eq_of_coefficientGram
+  intro a b
+  have hab := congrFun (congrFun he b) a
+  change (∑ r, conj (p r b) * p r a) = ∑ r, conj (q r b) * q r a at hab
+  simpa only [mul_comm] using hab
+
+private noncomputable def monomialCoordinate (R : Matrix (Fin 2) (Fin 6) ℂ) : Fin 4 → ℂ :=
+  ![R 0 0, R 1 5, R 1 0, R 0 1]
+
+/-- A promised monomial Kraus row is a linear combination of the four basis matrices. -/
+private theorem matrix_eq_of_cube {R : Matrix (Fin 2) (Fin 6) ℂ}
+    (hp : ∀ z u, CubePromise z u →
+      (u : ℂ) * quintic (R 1) z + z * quintic (R 0) z = 0) :
+    R = ∑ a, monomialCoordinate R a • basisMatrix a := by
+  obtain ⟨h₀,h₁⟩ := cubeKraus_coefficient_span hp
+  have hrow₀ (j : Fin 6) := congrFun h₀ j
+  have hrow₁ (j : Fin 6) := congrFun h₁ j
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [monomialCoordinate, basisMatrix, coefficients, a, b, za, zb, Matrix.sum_apply,
+      Matrix.smul_apply, Fin.sum_univ_succ, Matrix.of_apply, Int.coe_castRingHom,
+      Matrix.cons_val_zero, Matrix.cons_val_succ] at *
+  · exact hrow₀ 2
+  · have h : R 0 3 = -(4 * R 1 0) := hrow₀ 3
+    simpa only [mul_comm (4 : ℂ)] using h
+  · have h : R 0 4 = R 0 0 - 4 * R 1 5 := hrow₀ 4
+    simpa only [sub_eq_add_neg, mul_comm (4 : ℂ)] using h
+  · exact hrow₀ 5
+  · have h : R 1 1 = -(4 * R 0 0) + R 1 5 := hrow₁ 1
+    simpa only [mul_comm (4 : ℂ)] using h
+  · have h : R 1 2 = -(4 * R 0 1) := hrow₁ 2
+    simpa only [mul_comm (4 : ℂ)] using h
+  · exact hrow₁ 3
+  · exact hrow₁ 4
+
+
+/-- Two families satisfying the cube promises with the same effect
+induce the same completely positive action in the monomial coordinates. -/
+theorem cubeKraus_actions_eq {κ τ : Type*} [Fintype κ] [Fintype τ]
+    (K : κ → Matrix (Fin 2) (Fin 6) ℂ) (L : τ → Matrix (Fin 2) (Fin 6) ℂ)
+    (hK : ∀ r z u, CubePromise z u → (u : ℂ) * quintic (K r 1) z + z * quintic (K r 0) z = 0)
+    (hL : ∀ r z u, CubePromise z u → (u : ℂ) * quintic (L r 1) z + z * quintic (L r 0) z = 0)
+    (h : (∑ r, (K r).conjTranspose * K r) = ∑ r, (L r).conjTranspose * L r)
+    (X : Matrix (Fin 6) (Fin 6) ℂ) :
+    (∑ r, K r * X * (K r).conjTranspose) = ∑ r, L r * X * (L r).conjTranspose := by
+  let p (r : κ) := monomialCoordinate (K r)
+  let q (r : τ) := monomialCoordinate (L r)
+  have hp (r : κ) : K r = ∑ a, p r a • basisMatrix a := matrix_eq_of_cube (hK r)
+  have hq (r : τ) : L r = ∑ a, q r a • basisMatrix a := matrix_eq_of_cube (hL r)
+  simp_rw [hp, hq] at h ⊢
+  rw [effect_eq_gramEffect p, effect_eq_gramEffect q] at h
+  exact krausAction_eq_of_effect p q h X
 
 end D5.S3.Quantum.PureState.CubeAntipodeFidelity

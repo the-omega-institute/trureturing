@@ -26,7 +26,7 @@ private def quartic (p : Fin 5 → ℂ) (z : ℂ) :=
 private def antipodeEquation (p q : Fin 5 → ℂ) (u z : ℂ) :=
   u * quartic q z + z * quartic p z = 0
 
-private theorem four_values (r a b c d : ℂ) (hr : r ≠ 0)
+theorem four_values (r a b c d : ℂ) (hr : r ≠ 0)
     (h₀ : a+b*r+c*r^2+d*r^3=0)
     (h₁ : a+b*(-r)+c*(-r)^2+d*(-r)^3=0)
     (h₂ : a+b*(Complex.I*r)+c*(Complex.I*r)^2+d*(Complex.I*r)^3=0)
@@ -103,7 +103,7 @@ private theorem coefficients (p q : Fin 5 → ℂ) (u v : ℂ) (different : u �
 def CubePromise (z : ℂ) (u : ℝ) : Prop :=
   0 < u ∧ conj z * z = (u:ℂ) ∧ z^4 = (u:ℂ)^2 ∧ 1+u^2=4*u
 
-private lemma samples (u r : ℝ) (hr : 0 < r) (radius : r^2=u) (lat : 1+u^2=4*u)
+lemma samples (u r : ℝ) (hr : 0 < r) (radius : r^2=u) (lat : 1+u^2=4*u)
     (z : ℂ) (hz : z = r ∨ z = -(r:ℂ) ∨ z = Complex.I*r ∨ z = -Complex.I*r) :
     CubePromise z u := by
   have hu : 0 < u := radius ▸ pow_pos hr 2
@@ -260,21 +260,21 @@ private theorem trace_pure {ι : Type} [Fintype ι] (v : ι → ℂ) :
   change v j * conj (v j) = (Complex.normSq (v j) : ℂ)
   rw [Complex.normSq_eq_conj_mul_self, mul_comm]
 
-private theorem pure_kraus {α β : Type} [Fintype α] (K : Matrix β α ℂ) (v : α → ℂ) :
+theorem pure_kraus {α β : Type} [Fintype α] (K : Matrix β α ℂ) (v : α → ℂ) :
     K * spinorProjector v * K.conjTranspose = spinorProjector (K.mulVec v) := by
   rw [spinorProjector, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
   rfl
 
-private def overlap (z : ℂ) (w : Fin 2 → ℂ) : ℂ := w 0 + conj z*w 1
+def overlap (z : ℂ) (w : Fin 2 → ℂ) : ℂ := w 0 + conj z*w 1
 
-private theorem expect_pure (z : ℂ) (w : Fin 2 → ℂ) :
+theorem expect_pure (z : ℂ) (w : Fin 2 → ℂ) :
     (star ![1,z]) ⬝ᵥ ((spinorProjector w).mulVec ![1,z]) = (Complex.normSq (overlap z w):ℂ) := by
   rw [Complex.normSq_eq_conj_mul_self]
   simp [spinorProjector, overlap, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.vecMulVec_apply,
     Pi.star_apply, map_add, map_mul]
   ring
 
-private theorem no_cancellation {ι : Type} [Fintype ι] (z : ℂ) (w : ι → Fin 2 → ℂ)
+theorem no_cancellation {ι : Type} [Fintype ι] (z : ℂ) (w : ι → Fin 2 → ℂ)
     (exactOutput : (∑ r, spinorProjector (w r)).mulVec ![1,z] = 0) :
     ∀ i, overlap z (w i) = 0 := by
   classical
@@ -334,7 +334,7 @@ private theorem vanishes_before_four (n : Nat) (hn : n ≤ 3)
 
 abbrev BitWords (n : Nat) := Finset (Fin n)
 
-private noncomputable def scale (n : Nat) (j : Fin (n+1)) : ℂ :=
+noncomputable def scale (n : Nat) (j : Fin (n+1)) : ℂ :=
   Real.sqrt (Nat.choose n j.val)
 
 private theorem scale_ne (n : Nat) (j : Fin (n+1)) : scale n j ≠ 0 :=
@@ -353,7 +353,7 @@ private theorem scale_sq (n : Nat) (j : Fin (n+1)) :
 noncomputable def tensorSpinor (n : Nat) (z : ℂ) (w : BitWords n) : ℂ := z ^ w.card
 
 /-- A column is the normalized uniform vector of bit strings of that weight. -/
-private noncomputable def embedDicke (n : Nat) : Matrix (BitWords n) (Fin (n+1)) ℂ :=
+noncomputable def embedDicke (n : Nat) : Matrix (BitWords n) (Fin (n+1)) ℂ :=
   fun w j => if w.card = j.val then (scale n j)⁻¹ else 0
 
 private theorem weight_card (n : Nat) (j : Fin (n+1)) :
@@ -363,7 +363,7 @@ private theorem weight_card (n : Nat) (j : Fin (n+1)) :
   rw [← c, Fintype.card_finset_len, Fintype.card_fin]
 
 /-- The normalized Dicke embedding is an isometry. -/
-private theorem embedDicke_isometry (n : Nat) :
+theorem embedDicke_isometry (n : Nat) :
     (embedDicke n).conjTranspose * embedDicke n = 1 := by
   ext i j
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, embedDicke, Matrix.one_apply]
@@ -393,7 +393,7 @@ private theorem embedDicke_isometry (n : Nat) :
     · simp [hi]
 
 /-- The repeated spinor lies exactly in the range of the Dicke embedding. -/
-private theorem embedDicke_input (n : Nat) (z : ℂ) :
+theorem embedDicke_input (n : Nat) (z : ℂ) :
     (embedDicke n).mulVec (fun j => scale n j * z ^ j.val) = tensorSpinor n z := by
   funext w
   let index : Fin (n+1) := ⟨w.card, Nat.lt_succ_of_le (by simpa using w.card_le_univ)⟩
@@ -574,8 +574,6 @@ private theorem extendedChannel_input {κ : Type} [Fintype κ] (n : Nat)
     outsideRows_zero]
   simp [spinorProjector]
 
-open private Five.complete from D5.S3.Quantum.PureState.CubeAntipodeInstruments
-
 open CubeAntipodeInstruments.Five in
 private theorem five_tensor_channel :
     ∃ C : QuantumChannel (BitWords 5) (Fin 2),
@@ -583,7 +581,7 @@ private theorem five_tensor_channel :
         (fullAction C.toCompletelyPositiveMap (spinorProjector (tensorSpinor 5 z))).mulVec ![1,z] = 0 := by
   obtain ⟨C, standard, exact⟩ := five_copy_channel
   have complete : (∑ r, (kraus r).conjTranspose * kraus r) = 1 := by
-    exact Five.complete
+    exact CubeAntipodeInstruments.Five.complete
   obtain ⟨D, formula⟩ := finite_kraus_quantum_channel (extendedChannel 5 kraus)
     (extendedChannel_effect 5 kraus complete)
   refine ⟨D, fun z u h => ?_⟩
