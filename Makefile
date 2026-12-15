@@ -189,7 +189,7 @@ help:
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
-# Only the standalone gate uses the same workspaces as test.
+# Both gates verify scoped reports. Only the standalone gate also uses the program workspace.
 plan_targets := test $(if $(wildcard Meta/tools-release.json),,gate)
 $(plan_targets): resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 $(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
@@ -200,8 +200,8 @@ gate: resolve_topology_runtime += topology_dir=$${topology_runtime%/*}; topology
 gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$$topology_files"
 endif
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
-$(plan_targets): resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-$(plan_targets): bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
+test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+test gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
 test: bind_report_workspace += STRATALINT_LEAN_PRODUCER_DLL="$${report_workspace%/*}/managed/StrataLint.Lean.dll"
 endif
 ifneq ($(wildcard Meta/scribe-content/mise.toml),)
