@@ -30,11 +30,12 @@ $$\frac{(16 : \mathbb{R})}{7} \le \operatorname{sup}\left(\{\frac{((R\left((m - 
 
 *Commentary.*
 
-The natural quotient in the finite bound gives 16a ≤ 7R(a) for every a ≥ 7. Casting that inequality and dividing by 7a bounds the real ratio R(a)/a from below by 16/7. The convergence theorem transfers the eventual bound to its exact real supremum. Both predecessor subtractions in the supremum are in the naturals, before the numerator is cast. The exact numerical value in Problem 9.2 remains open.
+The natural quotient in the finite bound gives 16a ≤ 7R(a) for every a ≥ 7. Casting that inequality and dividing by 7a bounds the real ratio R(a)/a from below by 16/7. The convergence theorem transfers the eventual bound to its exact real supremum. Both predecessor subtractions in the supremum are in the naturals, before the numerator is cast. Together with the upper bound 5/2, this places the limit in [16/7, 5/2]. The exact value remains open. [Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2).
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLowerBound.ramsey_ge_sixteen_class`
 - Truth anchor: `D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
 - Dependency: [D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit](RamseyLimit.md)
+- Dependency: [D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyUpperBound](RamseyUpperBound.md)
 - Dependency: [D5/S3/Combinatorics/Graph/DoubleStars/StarDominantThreeColor](../DoubleStars/StarDominantThreeColor.md)

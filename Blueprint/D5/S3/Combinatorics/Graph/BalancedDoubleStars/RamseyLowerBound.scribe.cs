@@ -8,6 +8,7 @@ internal sealed class RamseyLowerBoundDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLowerBound";
     private const string Limit = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit";
+    private const string Upper = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyUpperBound";
     private const string Coloring = "D5/S3/Combinatorics/Graph/DoubleStars/StarDominantThreeColor";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/EdgeLabeling/khamsehsafareh2026doublestars");
@@ -34,9 +35,12 @@ internal sealed class RamseyLowerBoundDocument : IScribeDocumentDefinition
                 + "from below by 16/7. The convergence theorem transfers the eventual "
                 + "bound to its exact real supremum. Both predecessor subtractions in the "
                 + "supremum are in the naturals, before the numerator is cast. "
-                + "The exact numerical value in Problem 9.2 remains open.")),
+                + "Together with the upper bound 5/2, this places the limit in [16/7, 5/2]. "
+                + "The exact value remains open. "
+                + "[Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2).")),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Limit)),
+            DocumentEdge.Dependency.Create(GidRef.Create(Upper)),
             DocumentEdge.Dependency.Create(GidRef.Create(Coloring))
         ]));
 

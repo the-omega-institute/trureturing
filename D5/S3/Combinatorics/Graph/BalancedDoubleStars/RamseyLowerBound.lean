@@ -52,6 +52,8 @@ private theorem exists_coloring_avoids_balanced {a n q : Nat} (hroom : 16 * q �
     rcases mem_insert.mp hother with rfl | hzW
     · simp [L, availableLeaves] at hz
     obtain ⟨hxz, hyz⟩ := hW z hzW
+    change G.Adj x z at hxz
+    change G.Adj y z at hyz
     simp [L, availableLeaves, SimpleGraph.compl_adj, hxz, hyz] at hz
   have hbound := card_le_univ (s := L ∪ insert x (insert y W))
   have hxinsert : x ∉ insert y W := by simp [hxy.ne, hxW]
