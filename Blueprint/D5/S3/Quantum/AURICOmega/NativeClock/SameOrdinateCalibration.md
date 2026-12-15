@@ -22,7 +22,9 @@ Lean statement: `D5/S3/Quantum/AURICOmega/NativeClock/SameOrdinateCalibration.sa
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/NativeClock/SameOrdinateCalibration.sameOrdinate_endpoint_limits` (`✓ std3`). ∎
 
-*Citation.* loning (2026). *Bilateral gates from two prime clocks*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/448cc098bee4cd2d0d6b2b617d548f8f70d6e5c1/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/prime-phase-depth.md>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* loning (2026). *Bilateral gates from two prime clocks*. URL: <https://github.com/the-omega-institute/trureturing-experiments/blob/448cc098bee4cd2d0d6b2b617d548f8f70d6e5c1/experiments/ch39-omega-research/replay/route-readout-certificates/query-notes/prime-phase-depth.md>.
 
 *Commentary.*
 

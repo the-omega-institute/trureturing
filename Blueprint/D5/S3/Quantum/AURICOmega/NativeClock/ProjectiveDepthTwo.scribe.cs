@@ -19,7 +19,7 @@ internal sealed class ProjectiveDepthTwoSourceDocument : IScribeDocumentDefiniti
             DeclarationHandle.Create(Owner + declaration),
             H(title),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromLiterature(Source),
+            AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(explanation))),
             DescribeRole.Theorem);
 }
