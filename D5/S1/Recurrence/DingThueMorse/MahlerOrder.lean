@@ -152,10 +152,9 @@ private theorem state_odd (n : ℕ) : state (2*n+1) = oddDigit *ᵥ state n := b
 
 /-! ## Formal series and the invariant row -/
 
-open private emb expand twice dilate dilate_succ dilate_X eq_zero_of_expand_eq_self
-  sectionPoly coeff_sectionPoly section_decomposition section_relation
-  vecMul_eq_zero_of_det_ne_zero
-  from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
+open D5.S1.Recurrence.DingDualIndicator (emb expand twice dilate dilate_succ dilate_X
+  eq_zero_of_expand_eq_self sectionPoly section_decomposition section_degree section_relation
+  vecMul_eq_zero_of_det_ne_zero)
 
 private def transition {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
     Matrix (Fin 5) (Fin 5) R :=
@@ -410,14 +409,6 @@ private theorem relation_after_transition (p : Fin 5 → Poly) (hp : (emb ∘ p)
   rw [hm, ← dotProduct_mulVec, ← V_recurrence]
   exact hp
 
-private theorem section_degree (d : Fin 2) (p : Poly) (D : ℕ) (hp : p.natDegree ≤ D + 1) :
-    (sectionPoly d p).natDegree ≤ (D + 1)/2 := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro n hn
-  rw [coeff_sectionPoly]
-  apply Polynomial.coeff_eq_zero_of_natDegree_lt
-  omega
-
 private theorem embed_expandPoly (d : ℕ) (hd : d ≠ 0) (p : Poly) :
     emb (Polynomial.expand ℚ d p) = expand d hd (emb p) := by
   ext n
@@ -466,8 +457,11 @@ private theorem polynomial_relation (p : Fin 5 → Poly) (hp : (emb ∘ p) ⬝�
       apply Polynomial.natDegree_sum_le_of_forall_le
       intro j _
       exact Polynomial.natDegree_mul_le_of_le (hdeg j) (transition_degree j i)
+    have hbound : (D - 2) + 3 = D + 1 := by omega
     have hsec (j : Fin 2) : ∃ a : Poly, sectionPoly j ∘ u = a • r :=
-      ih ((D + 1)/2) (by omega) _ (fun i => section_degree j _ _ (hu i))
+      ih ((D + 1)/2) (by omega) _ (fun i => by
+        have hi := section_degree j (u i) (D - 2) (by simpa only [hbound] using hu i)
+        simpa only [Function.comp_apply, hbound] using hi)
         (section_relation (by decide) j u V (relation_after_transition q hq))
     obtain ⟨a, ha⟩ := recombine_relation (by decide) u hsec
     refine ⟨a, sub_eq_zero.mp (vecMul_eq_zero_of_det_ne_zero transition_det_nonzero ?_)⟩
