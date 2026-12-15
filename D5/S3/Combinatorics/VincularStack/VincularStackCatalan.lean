@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/VincularStack/VincularStackCatalan
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [D5/S3/Combinatorics/VincularStack/VincularStackBasic]
+   anchors: [mathlib/module/Mathlib.Combinatorics.Enumerative.Catalan.Basic]
    utility: none
    digest: The adjacent 1-23 and 2-13 stack has a Catalan sorting class in every size. -/
 
