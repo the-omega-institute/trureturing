@@ -6,6 +6,7 @@
    utility: none
    digest: The minimum vertex connectivity at degree six in shape L equals four. -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
@@ -27,9 +28,143 @@ namespace D5.S3.Combinatorics.Graph.VertexConnectivity
 open Finset SimpleGraph
 open D5.S3.Combinatorics.Graph.MutualVisibility (connectivity_le_cut vertexConnectivity)
 
-open private degree_le_card_erase_add_boundary atom_crossing_counts
-  neighborFinset_subset_erase_union_crossing atom_clique_obstruction from
-  D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
+open private degree_le_card_erase_add_boundary atom_cover equal_boundary_degrees
+  ShapeL.cross_neighbor from D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
+
+private theorem atom_crossing_counts
+    {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    {U A : Finset V} [DecidableRel G.Adj]
+    (hconn : G.Connected) (hreg : ∀ v, G.degree v = 6) (hL : ShapeL G U)
+    (hκ : vertexConnectivity G = 3) (hA : IsAtom G A) (hsize : 4 ≤ A.card) :
+    ∃ r t k : ℕ, 0 < r ∧ 2 ≤ k ∧ 6 = k * t ∧ A.card * r = 3 * t ∧
+      A ⊆ U ∧ (∀ z ∈ boundary G A, z ∉ U) ∧
+      (∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t) ∧
+      ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = r := by
+  classical
+  obtain ⟨hsub, hcover⟩ := atom_cover hL hconn hreg (by omega) (by omega) hA
+  have hboundary {B : Finset V} (hB : IsAtom G B) (z : V) (hz : z ∈ boundary G B) :
+      z ∉ U := by
+    intro hzU
+    obtain ⟨C, hC, hzC⟩ := hcover z hzU
+    have hcard := (hA.2 C hC.1).trans (card_le_card (hC.subset_boundary_of_mem hB.1 hzC hz))
+    rw [hB.1.2.2, hκ] at hcard
+    omega
+  obtain ⟨a, ha⟩ := hA.1.1
+  obtain ⟨w, haw, hw⟩ := ShapeL.cross_neighbor hL a
+  have hwU : w ∉ U := by simpa [hsub A hA ha] using hw
+  have hwA : w ∈ boundary G A := mem_boundary.mpr ⟨fun h => hwU (hsub A hA h), a, ha, haw⟩
+  let t := (A.bipartiteBelow G.Adj w).card
+  have ht {B : Finset V} (hB : IsAtom G B) {z : V} (hz : z ∈ boundary G B) :
+      (B.bipartiteBelow G.Adj z).card = t :=
+    equal_boundary_degrees hL hsub hB hA hz hwA (hboundary hB z hz) hwU
+  let N := G.neighborFinset w
+  let blocks : Finset (Finset V) := univ.filter (fun B => IsAtom G B ∧ w ∈ boundary G B)
+  have hblocks (B : Finset V) : B ∈ blocks ↔ IsAtom G B ∧ w ∈ boundary G B := by
+    simp only [blocks, mem_filter, mem_univ, true_and]
+  have hblock (v : V) (hv : v ∈ N) :
+      ∃ B, B ∈ blocks ∧ v ∈ B := by
+    have hvw := ((G.mem_neighborFinset w v).mp hv).symm
+    have hvU : v ∈ U := by
+      by_contra hn
+      exact hL.no_adj_outside hn hwU hvw
+    obtain ⟨B, hB, hvB⟩ := hcover v hvU
+    have hwB := mem_boundary.mpr ⟨fun h => hwU (hsub B hB h), v, hvB, hvw⟩
+    exact ⟨B, (hblocks B).mpr ⟨hB, hwB⟩, hvB⟩
+  have hk : 2 ≤ blocks.card := by
+    have hwO : w ∈ boundary G (opposite G A) := by rwa [hA.1.opposite_fragment.2]
+    obtain ⟨_, b, hb, hbw⟩ := mem_boundary.mp hwO
+    obtain ⟨B, hB, hbB⟩ := hblock b ((G.mem_neighborFinset w b).mpr hbw.symm)
+    exact one_lt_card.mpr ⟨A, (hblocks A).mpr ⟨hA, hwA⟩, B, hB,
+      fun e => mem_opposite.mp hb (mem_closure.mpr (Or.inl (e.symm ▸ hbB)))⟩
+  have hdegree : 6 = blocks.card * t := by
+    have hfiber (v : V) (hv : v ∈ N) :
+        (blocks.bipartiteAbove (fun x B => x ∈ B) v).card = 1 := by
+      obtain ⟨B, hB, hvB⟩ := hblock v hv
+      suffices blocks.bipartiteAbove (fun x C => x ∈ C) v = {B} by simp [this]
+      ext C
+      simp only [mem_bipartiteAbove, mem_singleton]
+      exact ⟨fun ⟨hC, hvC⟩ => ((hblocks C).mp hC).1.eq_of_inter_nonempty
+        ((hblocks B).mp hB).1 ⟨v, mem_inter.mpr ⟨hvC, hvB⟩⟩,
+        fun e => e.symm ▸ ⟨hB, hvB⟩⟩
+    have he := card_mul_eq_card_mul (fun (v : V) (B : Finset V) => v ∈ B) hfiber
+      (fun B hB => by
+        have e : N.bipartiteBelow (fun (v : V) (C : Finset V) => v ∈ C) B =
+            B.bipartiteBelow G.Adj w := by
+          ext v
+          simp only [N, mem_bipartiteBelow, mem_neighborFinset]
+          exact ⟨fun ⟨h, hb⟩ => ⟨hb, h.symm⟩, fun ⟨hb, h⟩ => ⟨h.symm, hb⟩⟩
+        rw [e]
+        exact ht ((hblocks B).mp hB).1 ((hblocks B).mp hB).2)
+    simpa only [N, mul_one, card_neighborFinset_eq_degree, hreg] using he
+  let r := ((univ \ U).bipartiteAbove G.Adj a).card
+  have hr : 0 < r := card_pos.mpr ⟨w, by simp [hwU, haw]⟩
+  have hr_const (v : V) (hv : v ∈ A) : ((univ \ U).bipartiteAbove G.Adj v).card = r := by
+    obtain ⟨f, hf⟩ := hL.vertex_trans (u := v) (v := a) (by simp [hsub A hA hv, hsub A hA ha])
+    apply Finset.card_equiv f.toEquiv
+    intro z
+    change z ∈ _ ↔ f z ∈ _
+    simp only [mem_bipartiteAbove, mem_sdiff, mem_univ, true_and, hL.preserves, ← hf, f.map_adj_iff]
+  have hcount : A.card * r = 3 * t := by
+    rw [← hκ, ← hA.1.2.2]
+    refine card_mul_eq_card_mul G.Adj (fun v hv => ?_) (fun _ hz => ht hA hz)
+    convert hr_const v hv using 2
+    ext z
+    simp only [mem_bipartiteAbove, mem_sdiff, mem_univ, true_and]
+    exact ⟨fun ⟨hz, hvz⟩ => ⟨hboundary hA z hz, hvz⟩,
+      fun ⟨hz, hvz⟩ => ⟨mem_boundary.mpr ⟨fun h => hz (hsub A hA h), v, hv, hvz⟩, hvz⟩⟩
+  exact ⟨r, t, blocks.card, hr, hk, hdegree, hcount, hsub A hA, hboundary hA,
+    fun _ hz => ht hA hz, hr_const⟩
+
+private theorem neighborFinset_subset_erase_union_crossing
+    {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    {U A : Finset V} [DecidableRel G.Adj]
+    (hboundary : ∀ z ∈ boundary G A, z ∉ U) {v : V} (hv : v ∈ A) :
+    G.neighborFinset v ⊆ A.erase v ∪ (univ \ U).bipartiteAbove G.Adj v := by
+  intro z hz
+  have hvz := (G.mem_neighborFinset v z).mp hz
+  by_cases hzA : z ∈ A
+  · exact mem_union_left _ (mem_erase.mpr ⟨G.ne_of_adj hvz.symm, hzA⟩)
+  · have hzB := mem_boundary.mpr ⟨hzA, v, hv, hvz⟩
+    exact mem_union_right _ (by simp [hboundary z hzB, hvz])
+
+private theorem atom_clique_obstruction
+    {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    {U A : Finset V} [DecidableRel G.Adj]
+    (hL : ShapeL G U) (hA : IsAtom G A) (hκ : vertexConnectivity G = 3)
+    (hreg : ∀ v, G.degree v = 6) (hcard : A.card = 6)
+    (hsub : A ⊆ U) (hboundary : ∀ z ∈ boundary G A, z ∉ U)
+    (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = 2)
+    (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1) : False := by
+  have hclique (x y : V) (hx : x ∈ A) (hy : y ∈ A) (hxy : x ≠ y) : G.Adj x y := by
+    have he := eq_of_subset_of_card_le (neighborFinset_subset_erase_union_crossing hboundary hx)
+      ((card_union_le _ _).trans (by
+        rw [card_erase_of_mem hx, hcard, hr x hx, card_neighborFinset_eq_degree, hreg]))
+    exact (G.mem_neighborFinset x y).mp
+      (he ▸ mem_union_left _ (mem_erase.mpr ⟨hxy.symm, hy⟩))
+  have unique_crossing (x z w : V) (hx : x ∈ A) (hz : z ∉ U) (hw : w ∉ U)
+      (hxz : G.Adj x z) (hxw : G.Adj x w) : z = w :=
+    card_le_one.mp (hr x hx).le z (by simp [hz, hxz]) w (by simp [hw, hxw])
+  have htwo : 1 < (boundary G A).card := by rw [hA.1.2.2, hκ]; decide
+  obtain ⟨w, hw, z, hz, hwz⟩ := one_lt_card.mp htwo
+  obtain ⟨_, y, hy, hyz⟩ := mem_boundary.mp hz
+  obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.mp (show 1 < (A.bipartiteBelow G.Adj w).card by
+    rw [ht w hw]
+    decide)
+  obtain ⟨haA, haw⟩ := mem_filter.mp ha
+  obtain ⟨hbA, hbw⟩ := mem_filter.mp hb
+  have hay : a ≠ y := fun e =>
+    hwz (unique_crossing y w z hy (hboundary w hw) (hboundary z hz) (e ▸ haw) hyz)
+  obtain ⟨f, hf⟩ := hL.internal_trans (hsub haA) (hsub hbA) (hsub haA) (hsub hy)
+    (hclique a b haA hbA hab) (hclique a y haA hy hay)
+  have hfw : f w ∉ U := fun h => hboundary w hw ((hL.preserves f w).mp h)
+  have hsame (x : V) (hxa : G.Adj a x) (hyx : G.Adj y x) (hx : x ∉ U) : False :=
+    hwz ((unique_crossing a w x haA (hboundary w hw) hx haw hxa).trans
+      (unique_crossing y x z hy hx (hboundary z hz) hyx hyz))
+  have hfa : G.Adj (f a) (f w) := f.map_adj_iff.mpr haw
+  have hfb : G.Adj (f b) (f w) := f.map_adj_iff.mpr hbw
+  rcases hf with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · exact hsame (f w) (ha ▸ hfa) (hb ▸ hfb) hfw
+  · exact hsame (f w) (hb ▸ hfb) (ha ▸ hfa) hfw
 
 /-- Every finite connected 6-regular graph of shape (L) has vertex connectivity at least four. -/
 theorem four_le_vertexConnectivity_of_degree_six
@@ -49,8 +184,7 @@ theorem four_le_vertexConnectivity_of_degree_six
   rw [hreg, hA.1.2.2, hκ] at hsize
   have hfour : 4 ≤ A.card := by omega
   obtain ⟨r, t, k, hr, hk, hdegree, hcount, hsub, hboundary, ht, hr_const⟩ :=
-    atom_crossing_counts hL hconn hreg (by omega) hlt hA (by omega)
-  rw [hκ] at hcount
+    atom_crossing_counts hconn hreg hL hκ hA hfour
   have ht_le : t ≤ 3 := by
     have h := Nat.mul_le_mul_right t hk
     omega
@@ -60,6 +194,7 @@ theorem four_le_vertexConnectivity_of_degree_six
     have h := (card_le_card (neighborFinset_subset_erase_union_crossing hboundary ha)).trans
       (card_union_le _ _)
     rwa [card_neighborFinset_eq_degree, hreg, card_erase_of_mem ha, hr_const a ha] at h
+  have hsize_degree : 7 - r ≤ A.card := by omega
   have hr_bound : r ≤ 2 := by
     by_contra hn
     have h := Nat.mul_le_mul_left A.card (show 3 ≤ r by omega)
@@ -75,16 +210,22 @@ theorem four_le_vertexConnectivity_of_degree_six
   have hcross_one (v : V) (hv : v ∈ A) :
       ((univ \ U).bipartiteAbove G.Adj v).card = 1 := (hr_const v hv).trans hr_one
   rcases ht_cases with ht_two | ht_three
-  · exact atom_clique_obstruction hL hreg hA (by omega) (by omega) (by omega)
-      hsub hboundary ht hcross_one
+  · exact atom_clique_obstruction hL hA hκ hreg (by omega) hsub hboundary
+      (fun z hz => (ht z hz).trans ht_two) hcross_one
   have hnine : A.card = 9 := by omega
   have hinduced (v : (A : Set V)) : (G.induce (A : Set V)).degree v = 5 := by
     have hsplit := Finset.card_filter_add_card_filter_not
       (s := G.neighborFinset v.val) (· ∈ A)
     have hins : (G.neighborFinset v.val).filter (· ∈ A) =
-        G.neighborFinset v.val ∩ (A : Set V).toFinset := by
+        ((G.induce (A : Set V)).neighborFinset v).map
+          (.subtype (· ∈ (A : Set V))) := by
       ext x
-      simp
+      simp only [mem_filter, mem_map, mem_neighborFinset]
+      constructor
+      · rintro ⟨hx, hxA⟩
+        exact ⟨⟨x, hxA⟩, hx, rfl⟩
+      · rintro ⟨⟨y, hy⟩, h, rfl⟩
+        exact ⟨h, hy⟩
     have hout : (G.neighborFinset v.val).filter (· ∉ A) =
         (univ \ U).bipartiteAbove G.Adj v.val := by
       ext x
@@ -94,12 +235,12 @@ theorem four_le_vertexConnectivity_of_degree_six
         exact ⟨hboundary _ (mem_boundary.mpr ⟨hx, v.val, v.property, hadj⟩), hadj⟩
       · rintro ⟨hx, hadj⟩
         exact ⟨hadj, fun hxA => hx (hsub hxA)⟩
-    rw [hins, ← map_neighborFinset_induce, card_map, card_neighborFinset_eq_degree,
+    rw [hins, card_map, card_neighborFinset_eq_degree,
       hout, hcross_one _ v.property, card_neighborFinset_eq_degree, hreg] at hsplit
     omega
-  have hcard : Fintype.card (A : Set V) = 9 := by simpa using hnine
   have h := (G.induce (A : Set V)).even_card_odd_degree_vertices
-  simp [hinduced, hcard] at h
+  simp [hinduced, show Odd (5 : ℕ) by decide, hnine] at h
+  exact (by decide : ¬ Even 9) h
 
 private abbrev WitnessVertex := (ULift.{u} (Fin 2) × Fin 3) ⊕ Fin 4
 
@@ -149,8 +290,8 @@ private theorem witness_internal_common_neighbors :
   decide
 
 private theorem witness_cross_common_neighbors :
-    ∀ a b : WitnessVertex, a ∈ witnessU → b ∉ witnessU → witnessGraph.Adj a b →
-      (witnessGraph.neighborFinset a ∩ witnessGraph.neighborFinset b).card = 2 := by
+    ∀ (a : ULift.{u} (Fin 2) × Fin 3) (b : Fin 4),
+      (witnessGraph.neighborFinset (.inl a) ∩ witnessGraph.neighborFinset (.inr b)).card = 2 := by
   decide
 
 private theorem witness_detect_U (a : WitnessVertex) :
@@ -161,7 +302,7 @@ private theorem witness_detect_U (a : WitnessVertex) :
     | inr a => intro ha; exact (witness_inr_not_mem a ha).elim
     | inl a =>
       intro ha
-      let b := Sum.inl (a.1, a.2 + 1)
+      let b : WitnessVertex := .inl (a.1, a.2 + 1)
       have hb : witnessGraph.Adj (Sum.inl a) b :=
         ⟨rfl, (by decide : ∀ i : Fin 3, i ≠ i + 1) a.2⟩
       exact ⟨b, hb, witness_internal_common_neighbors _ _ ha (witness_inl_mem _) hb⟩
@@ -172,8 +313,7 @@ private theorem witness_detect_U (a : WitnessVertex) :
       cases b with
       | inr b => exact hab.elim
       | inl b =>
-        have h := witness_cross_common_neighbors (.inl b) (.inr a)
-          (witness_inl_mem b) (witness_inr_not_mem a) hab.symm
+        have h := witness_cross_common_neighbors b a
         rw [inter_comm, h] at hcount
         contradiction
 
@@ -227,7 +367,8 @@ private theorem witness_shape : ShapeL witnessGraph.{u} witnessU where
     ⟨.inl (⟨0⟩, 0), witness_inl_mem _, .inr 0, witness_inr_not_mem _, trivial⟩
   internal_trans := by
     intro a b c d ha hb hc hd hab hcd
-    cases a <;> cases b <;> cases c <;> cases d <;> simp_all only [witness_inr_not_mem, witness_inl_mem]
+    cases a <;> cases b <;> cases c <;> cases d <;>
+      simp_all only [witness_inr_not_mem, witness_inl_mem]
     rename_i a b c d
     change a.1 = b.1 ∧ a.2 ≠ b.2 at hab
     change c.1 = d.1 ∧ c.2 ≠ d.2 at hcd
@@ -240,8 +381,10 @@ private theorem witness_shape : ShapeL witnessGraph.{u} witnessU where
       rw [← hab.1, hqb]
       exact congrArg Sum.inl (Prod.ext ((Equiv.swap_apply_left _ _).trans hcd.1) rfl)
   cross_trans := by
-    intro a b c d ha hb hc hd _ _
-    cases a <;> cases b <;> cases c <;> cases d <;> simp_all only [witness_inr_not_mem, witness_inl_mem]
+    intro a b c d ha hb hc hd hab hcd
+    clear hab hcd
+    cases a <;> cases b <;> cases c <;> cases d <;>
+      simp_all only [witness_inr_not_mem, witness_inl_mem]
     rename_i a b c d
     refine ⟨witnessIso (Equiv.swap a.1 c.1) (Equiv.swap a.2 c.2) (Equiv.swap b d), ?_, ?_⟩
     · change Sum.inl (_, _) = Sum.inl c
