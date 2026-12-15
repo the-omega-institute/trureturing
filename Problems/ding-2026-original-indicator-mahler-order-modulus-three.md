@@ -78,3 +78,37 @@ The Lean theorem `D5.S1.Recurrence.DingDualIndicator.AThree.ding_q5_a_three`
 attains order eight and excludes every smaller order.
 [Lean](../D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.lean) ·
 [Blueprint](../Blueprint/D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.md)
+
+## Triage
+
+### What the settlement shows
+
+- **Proved at modulus three.**
+  `D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.ding_q5_a_three`
+  settles the minimal-equation clause for $a_3$ in Question 5. Parity
+  sections reduce the lower bound for arbitrary polynomial coefficients
+  to a degree-one determinant test on the eight coordinate series.
+  The invertible level-seven observation then gives independence of the
+  first eight dilations. The signed minors at level eight attain the
+  bound, with nonzero last coefficient. Theorem 7 supplies the digit
+  representation used in this argument.
+  [Theorem 7](https://arxiv.org/html/2612.17056v2#Thmtheorem7)
+- **Previously proved for the neighboring series.** The least orders
+  for $a_2$, $b_2$, and $s_{\mathrm{TM}}$ are six, five, and four,
+  respectively, by
+  `D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.ding_q5_a_two`,
+  `D5/S1/Recurrence/DingDualIndicator/MahlerOrder.ding_q5_modulus_two`, and
+  `D5/S1/Recurrence/DingThueMorse/MahlerOrder.ding_q5_thue_morse`.
+- **Open in this assessment.** The minimal-equation clause for $a_m$
+  at $m\ge4$ still needs modulus-specific independence and attainment
+  arguments or uniform replacements for them. The parity descent can
+  be used with a degree-one transition and invertible constant term,
+  while the determinants here certify the checks at $m=3$. The
+  transcendence and algebraic independence relative to the Stern
+  generating function requested in Question 5 are unresolved here.
+  [Question 5](https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1)
+
+## ASSUMED-UNVERIFIED
+
+Completeness of the literature search, subsequent results, and
+publication priority are unverified.

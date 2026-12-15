@@ -6,7 +6,7 @@
    utility: none
    digest: Ding’s modulus-three indicator series has least homogeneous 2-Mahler order eight. -/
 
-import D5.S1.Recurrence.DingDualIndicator.MahlerOrder
+import D5.S1.Recurrence.DingDualIndicator.ATwoMahlerOrder
 
 /-!
 Ding's original indicator recurrence at modulus three, arXiv:2612.17056v2,
@@ -348,7 +348,8 @@ private theorem scalar_relation (s : ℕ) (p : Fin (s + 1) → Poly) :
 private noncomputable def paddedObservation : Matrix (Fin 9) (Fin 9) Poly :=
   of fun i => Fin.cons 0 (observation (Polynomial.X : Poly) 8 i)
 
-/-- Order-eight operator from the signed maximal minors of the seven observation rows. -/
+/-- Order-eight operator whose coefficients are the signed eight-by-eight minors obtained
+by deleting one row of the nine-by-eight observation matrix at level eight. -/
 noncomputable def aThreeOperator (i : Fin 9) : Polynomial ℚ :=
   paddedObservation.adjugate 0 i
 
@@ -461,22 +462,11 @@ private theorem bounded_relation_zero (hdet : coefficientTest.det = -118098) (p 
     change ((Int.castRingHom ℚ).mapMatrix coefficientTest).det ≠ _
     rw [← RingHom.map_det, hdet]
     norm_num
-  have coeff_mul (p : Poly) (hp : p.natDegree ≤ 1)
-      (f : Series) (n : ℕ) :
-      PowerSeries.coeff n (emb p * f) =
-        ∑ j : Fin 2, p.coeff j.val * if j.val ≤ n then PowerSeries.coeff (n-j.val) f else 0 := by
-    have hx : emb p = ∑ j : Fin 2, PowerSeries.C (p.coeff j.val) * PowerSeries.X ^ j.val := by
-      have h := p.as_sum_range_C_mul_X_pow' (n := 2) (by omega)
-      rw [← Fin.sum_univ_eq_sum_range] at h
-      conv_lhs => rw [h]
-      simp [emb]
-    rw [hx, Finset.sum_mul, map_sum]
-    simp only [mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
   have hAv : A *ᵥ v = 0 := by
     funext i
     have h := congrArg (PowerSeries.coeff (testIndex i)) hp
     simp only [dotProduct, Function.comp_apply, map_zero, map_sum,
-      coeff_mul _ (hdegree _)] at h
+      ATwo.coeff_poly_mul_of_degree_le_one _ (hdegree _)] at h
     change (∑ j : Fin 16, (coefficientTest i j : ℚ) * v j) = 0
     simp only [v, coefficientTest_entry, mul_comm (ite _ _ _) (_ : ℚ)]
     rw [← coefficientColumn.symm.sum_comp]
