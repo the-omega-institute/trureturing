@@ -37,7 +37,10 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
                 + "Neither vertex can be in the image of the double star. Since the host permits only "
                 + "one unused vertex, this contradicts the prediction of Question 1.2 for every "
                 + "a in the family. The map preserves the tree edges and permits additional host edges "
-                + "on its image. Colorings may use any subset of the palette.", DescribeRole.Theorem))));
+                + "on its image. Colorings may use any subset of the palette.", DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("khamseh-safareh-2026-problem-9-2-three-color-star-dominant"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Family() =>
         Bind(FormulaQuantifier.ForAll, "a", Naturals,
@@ -76,8 +79,8 @@ internal sealed class StarDominantThreeColorDocument : IScribeDocumentDefinition
         new Formula.Bind(quantifier, FormulaIdentifier.Create(name), type, body);
 
     private static DocumentBlock Node(string id, string declaration, string title, Formula statement,
-        string prose, DescribeRole role) =>
+        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Disp(statement)), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 }

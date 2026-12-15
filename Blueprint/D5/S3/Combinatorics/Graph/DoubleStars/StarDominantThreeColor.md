@@ -24,6 +24,10 @@ $$\forall a \in \mathbb{N},\; 4 \le a \Rightarrow \left(\operatorname{IsLeast}\l
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DoubleStars/StarDominantThreeColor.star_dominant_counterexamples` (`✓ std3`). ∎
 
+*Resolves.* `Problems/khamseh-safareh-2026-problem-9-2-three-color-star-dominant` (refuted) by `D5/S3/Combinatorics/Graph/DoubleStars/StarDominantThreeColor.star_dominant_counterexamples`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"khamseh-safareh-2026-problem-9-2-three-color-star-dominant","declaration_gid":"D5/S3/Combinatorics/Graph/DoubleStars/StarDominantThreeColor.star_dominant_counterexamples","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Amir Khamseh and Mohammad Hassan Safareh (2026). *On (t-1)-chromatic Ramsey number of double stars*. DOI: [10.48550/arXiv.2612.18292](https://doi.org/10.48550/arXiv.2612.18292). URL: <https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1>.
