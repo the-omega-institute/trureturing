@@ -35,8 +35,7 @@ internal sealed class ContactBranchDisagreementDocument : IScribeDocumentDefinit
                         + "If reflection about a given reference direction preserved both sampled values, "
                         + "that direction would be an eigenvector of both matrices.")),
                     Paragraph(Text(
-                          "The selected threshold depends on scale and reference direction. "
-                        + "Disagreement at a prescribed threshold and a uniform volume lower bound remain open."))),
+                          "The selected threshold depends on scale, reference direction and the chosen depth."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Moving + "ContactSignedDensity"))]));
 }

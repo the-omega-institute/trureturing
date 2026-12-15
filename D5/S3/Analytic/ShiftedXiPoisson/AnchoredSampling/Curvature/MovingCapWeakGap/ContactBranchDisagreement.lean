@@ -52,8 +52,8 @@ private theorem cross_detects_a_branch
   have hv := (mul_eq_zero.mp hSq).resolve_left hCross
   rcases hu with rfl|rfl <;> nlinarith
 
-open private moving_joint_mixed_smooth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+  (moving_joint_mixed_smooth)
 
 private theorem scaled_commutator_limit {rho k h : ℝ} (hRho : rho ∈ Ioo 0 1)
     (hk : 0 < k) (hh : 0 < h) :
@@ -202,10 +202,8 @@ private theorem unequal_at_one_depth {rho k h : ℝ}
 
 open MeasureTheory
 open MovingCapWeakGap.ContactSignedDensity
-open private restoredDepth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSignedDensity
-open private angleDirection_unit from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
+  (angleDirection_unit)
 
 private theorem separating_level_of_unequal {a b : ℝ} (h : a ≠ b) :
     min a b < (a+b)/2 ∧ (a+b)/2 < max a b := by

@@ -120,7 +120,7 @@ private theorem angular_gate_volume (t : ℝ) (ht : 0 < t) {gate event : Set ℝ
     withDensity_apply _ hPlus, withDensity_apply _ hMinus]
   rfl
 
-private def restoredDepth (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+def restoredDepth (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (1 - t*(z.2+z.1), 1 - t*(z.2-z.1))
 
 private def scaledDepthPair (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
@@ -134,7 +134,7 @@ def branchGate (t : ℝ) (inverse : ℝ → ℝ) (gate : Set ((ℝ × ℝ) × �
     Set ((ℝ × ℝ) × ℝ) :=
   {z | |t*z.2| < 1 ∧ (restoredDepth t z.1, inverse z.2) ∈ gate}
 
-private theorem measure_branch_gate (t : ℝ) {inverse : ℝ → ℝ} (hInv : Measurable inverse)
+theorem measure_branch_gate (t : ℝ) {inverse : ℝ → ℝ} (hInv : Measurable inverse)
     {gate : Set ((ℝ × ℝ) × ℝ)} (hGate : MeasurableSet gate) :
     MeasurableSet (branchGate t inverse gate) := by
   have hMap : Measurable (fun z : (ℝ × ℝ) × ℝ => (restoredDepth t z.1, inverse z.2)) := by
@@ -263,7 +263,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCurve
 
-private theorem contactSamples_measurable (rho bound : ℝ) (p d : ℝ × ℝ)
+theorem contactSamples_measurable (rho bound : ℝ) (p d : ℝ × ℝ)
     (hCap : capAt rho p ∈ Icc 0 1) :
     MeasurableSet (contactSamples (contactHessian rho p) d bound) := by
   let T := (Prod.fst : ((ℝ × ℝ) × ℝ) → ℝ × ℝ) ⁻¹' depthTriangle 1

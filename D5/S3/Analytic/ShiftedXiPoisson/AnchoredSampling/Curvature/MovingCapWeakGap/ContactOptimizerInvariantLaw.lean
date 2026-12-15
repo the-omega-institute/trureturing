@@ -35,7 +35,7 @@ private theorem angleDirection_neg (d : ℝ × ℝ) (θ : ℝ) :
     angleDirection (-d) θ = -angleDirection d θ := by
   ext <;> simp [angleDirection] <;> ring
 
-private theorem contactSamples_neg (f : (ℝ × ℝ) → ℝ) (d : ℝ × ℝ) (a : ℝ) :
+theorem contactSamples_neg (f : (ℝ × ℝ) → ℝ) (d : ℝ × ℝ) (a : ℝ) :
     contactSamples (fun y => lineHessian f y.1 y.2) (-d) a =
       contactSamples (fun y => lineHessian f y.1 y.2) d a := by
   ext x

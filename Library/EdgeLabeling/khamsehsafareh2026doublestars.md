@@ -9,6 +9,9 @@ claim: "Problem 9.1 asks for the least balanced leaf count with strict Ramsey ex
 strata_touched:
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyUpperBound
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLowerBound
 license: citation-only
 triage: anchor
 ---
@@ -69,5 +72,13 @@ equality classification in Problem 9.1 remain open in this delivery.
 For every $a\geq13$, `BlowupLowerBound.exists_blowup_linear_excess` gives an
 avoiding coloring on $N=2a+1+\lfloor(2a+1)/13\rfloor>2a+2$ vertices.
 The bound $R^3_2(D(a,a))\geq N+1>(2+2/13)a$ answers the linear-excess
-question. The limit and the other questions in Problem 9.2 remain open here.
+question.
 [Problem 9.2 dossier](../../Problems/khamseh-safareh-2026-problem-9-2-linear-excess.md)
+
+`RamseyLimit.ramsey_ratio_tendsto` proves that the balanced Ramsey ratio
+converges to $\sup_{m\in\mathbb N,\,m\geq 2}(R(m-1)-1)/m$, with natural
+subtraction before coercion and division in the reals. The frozen
+`RamseyUpperBound.ramsey_ratio_sup_le_five_halves` gives the upper endpoint
+$5/2$. The frozen `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
+gives the lower endpoint $16/7$. The exact numerical value remains open.
+[Problem 9.2 limit dossier](../../Problems/khamseh-safareh-2026-problem-9-2-limit-existence.md)

@@ -32,8 +32,8 @@ open MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactCurve
 open MovingCapWeakGap.ContactJointDirection
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 
-open private directionDet from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactJointDirection
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactJointDirection
+  (directionDet)
 
 private theorem complex_slice_volume (height : ℝ) :
     volume {z : ℂ | ‖z‖^2 < height} =
@@ -493,7 +493,7 @@ private theorem actualRelative {rho : ℝ} (hRoot : anchorRadialNumerator rho = 
 noncomputable def angleDirection (d : ℝ × ℝ) (θ : ℝ) : ℝ × ℝ :=
   (d.1*Real.cos θ-d.2*Real.sin θ, d.1*Real.sin θ+d.2*Real.cos θ)
 
-private theorem angleDirection_unit {d : ℝ × ℝ} (hd : euclideanSquare d = 1) (θ : ℝ) :
+theorem angleDirection_unit {d : ℝ × ℝ} (hd : euclideanSquare d = 1) (θ : ℝ) :
     euclideanSquare (angleDirection d θ) = 1 := by
   change d.1^2+d.2^2 = 1 at hd
   unfold angleDirection euclideanSquare

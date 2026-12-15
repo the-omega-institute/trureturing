@@ -1,7 +1,9 @@
 """Check report dispatch identities and the number of occupied worker slots."""
 
 import contextlib
+from http.client import RemoteDisconnected
 import io
+import json
 import unittest
 from pathlib import Path
 import os
@@ -44,6 +46,44 @@ class CoordinatorTests(unittest.TestCase):
         with patch.object(coordinator.time, "sleep") as sleep, self.assertRaises(subprocess.CalledProcessError):
             coordinator.retry_observation(reads)
         self.assertEqual(sleep.call_count, 5)
+
+    def test_report_inventory_uses_only_the_coordinator_retry_budget(self):
+        import report_progress as progress
+
+        dispatch = Mock()
+        dispatch.children.return_value = []
+        key = "b" * 64
+        targets = {"D5.A": dict(key=key, report_inputs=["D5.A"])}
+        failure = RemoteDisconnected("Remote end closed connection without response")
+        first_page = json.dumps({"actions_caches": [{"key": "", "created_at": "now"}] * 100}).encode()
+        for units in (False, True):
+            with self.subTest(units=units):
+                remote = progress.Remote(progress.ROOT, kind="report", deadline=900)
+                remote.http.token = "test-token"
+                state = "_report_unit_listing" if units else "_report_cache_listing"
+                prior_state = (0, None, {})
+                setattr(remote, state, prior_state)
+                unit_rows = {"unit": {"id": key}} if units else None
+
+                def discover(*_):
+                    return progress.wave_evidence({}, targets, {}, remote, None, unit_rows=unit_rows)
+
+                def open_page(request, *, timeout):
+                    if request.full_url.endswith("&page=2"):
+                        raise failure
+                    return io.BytesIO(first_page)
+
+                with (patch.object(remote.http.opener, "open", side_effect=open_page) as request,
+                      patch.object(coordinator.time, "monotonic", return_value=100),
+                      patch.object(coordinator.time, "sleep") as sleep,
+                      self.assertRaises(progress.host.GitHubCommandError) as raised):
+                    coordinator.supervise(dispatch, "a" * 40, 1, discover, Mock(), lambda: False)
+                self.assertIs(raised.exception.__cause__, failure)
+                self.assertIs(getattr(remote, state), prior_state)
+                self.assertEqual([c.args[0].full_url.rsplit("&page=", 1)[-1] for c in request.call_args_list],
+                                 ["1", "2"] * 6)
+                self.assertEqual([c.args[0] for c in sleep.call_args_list], [5, 10, 20, 40, 80])
+        dispatch.dispatch.assert_not_called()
 
     def test_protected_entry_loads_the_source_tools_in_a_fresh_interpreter(self):
         script = Path(coordinator.__file__).resolve()

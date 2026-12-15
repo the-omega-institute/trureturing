@@ -272,11 +272,13 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
-def cached_report_addresses(remote, keys, *, units=False):
+def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
     if not keys:
         return {}
+    if read_page is None:
+        read_page = remote.api
     state = "_report_unit_listing" if units else "_report_cache_listing"
     refresh_at, since, present = getattr(remote, state, (0, None, {}))
     started = time.monotonic()
@@ -290,7 +292,7 @@ def cached_report_addresses(remote, keys, *, units=False):
     updates = {}
     while True:
         path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
-        rows = remote.api(path)["actions_caches"]
+        rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
         for row in rows:

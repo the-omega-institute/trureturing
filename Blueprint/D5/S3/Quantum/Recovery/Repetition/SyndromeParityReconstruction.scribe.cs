@@ -37,5 +37,25 @@ internal sealed class SyndromeParityReconstructionDocument : IScribeDocumentDefi
                 Blocks(Paragraph(Text(
                     "The only adjacent check equals the parity readout. Its two classes are singletons, "
                     + "so the kernel returning the unique syndrome in the observed class works at every angle."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("repetition-parity-sharp-recovery-budget"),
+                DeclarationHandle.Create(Module + "parityRecoveryBudget_iff"),
+                H("Sharp worst-state error from one parity bit"),
+                StatementSource.WithoutFormula(),
+                CoherentNoise(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a given even-length angle tuple, a single stochastic decoder must "
+                        + "serve all positive semidefinite trace-one logical inputs. The Born law "
+                        + "depends affinely on the logical X coordinate, whose two extreme values "
+                        + "are attained by physical inputs. Convexity of total variation therefore "
+                        + "reduces the common budget to the two endpoint laws.")),
+                    Paragraph(Text(
+                        "At zero contrast the outcomes have a common law and a constant decoder "
+                        + "returns it exactly. Otherwise the optimum is the parity-mass shift times "
+                        + "the larger of the two conditional baseline distances from class uniformity. "
+                        + "The finite binary recovery theorem supplies both the lower bound and "
+                        + "one decoder attaining it."))),
                 DescribeRole.Theorem))));
 }
