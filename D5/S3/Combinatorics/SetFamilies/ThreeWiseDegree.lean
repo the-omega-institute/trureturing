@@ -2,7 +2,7 @@
    generality: G
    mirror-B: default
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/SetFamilies/ThreeWiseDensity, D5/S3/Combinatorics/SetFamilies/SetFamilyFourier]
+   anchors: []
    utility: none
    digest: A three-wise union family on a nonempty ground set has a point of degree at most 63/736 times the cube size. -/
 

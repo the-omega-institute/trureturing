@@ -2,7 +2,7 @@
    generality: G
    mirror-B: none(waiver:proof-helper-in-main-import-closure)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/SetFamilies/CrossUnionDensity]
+   anchors: []
    utility: none
    digest: Complement counting and coordinate sections bound cross-union density sums. -/
 
