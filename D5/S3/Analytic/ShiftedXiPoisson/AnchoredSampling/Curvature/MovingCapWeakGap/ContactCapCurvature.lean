@@ -748,9 +748,11 @@ private theorem local_division_bound {M : ℝ × ℝ → ℝ}
   gcongr
 
 
-/-- The strongly active contact multiplier divided by the setback differs from its
-limiting coefficient by at most a constant times the scale plus the setback. -/
-theorem moving_cap_active_multiplier_rate :
+set_option maxHeartbeats 2000000 in
+-- The derivative and uniform neighborhood estimates elaborate in the same proof.
+/-- The actual active branch admits a common attaining depth, with linear bounds
+for its displacement and normalized multiplier. -/
+theorem active_reference_setup :
     let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       let (cap, weight, depth, direction) := input
       lineHessian (normalizeCost 1 0 weight cap) depth direction
@@ -759,13 +761,17 @@ theorem moving_cap_active_multiplier_rate :
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
       readH (capAt rho p,p.1^5,y.1,y.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
-    ∃ (W : ℝ → ℝ) (C δ : ℝ),
+    ∃ (W : ℝ → ℝ) (x : ℝ × ℝ → ℝ × ℝ) (C δ : ℝ),
       W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
+      (∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 →
+        ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
+          ∀ z ∈ cappedUnitDirections, H p z = Q p → (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
       ∀ t d : ℝ, 0 < t → t < δ → 0 < d → d < δ →
         let w := W t - d
         (∃ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w)) ∧
         ∀ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w) →
-          y.1.2 = 1 ∧
+          y.1.2 = 1 ∧ scaledDepth t y.1 = x (t,d) ∧
+          ‖x (t,d)-(k,k)‖ ≤ C*(t+d) ∧
           |(movingGradient rho ((t,w),scaledDepth t y.1)).2/d -
             10*anchorScaleCoefficient rho 1*radialCoefficient rho rho 1 /
               (5*anchorScaleCoefficient rho 1+radialCoefficient rho rho 1)| ≤ C*(t+d) := by
@@ -882,10 +888,21 @@ theorem moving_cap_active_multiplier_rate :
     obtain ⟨y,hy,hyQ,hu⟩ := hu ht
     exact ⟨⟨y,hy,hyQ⟩,fun z hz hzQ => ⟨(hu z hz hzQ).1,(hu z hz hzQ).2.1⟩⟩
   obtain ⟨r,hr,hbox⟩ := Metric.eventually_nhds_iff_ball.mp hOpt'
-  refine ⟨W,C,min δ r,hW0,hW,hC,lt_min hδ hr,?_⟩
+  let x (u : ℝ × ℝ) := (a (p u),a (p u))
+  have hx : ContDiffAt ℝ 2 x (0,0) := hap.prodMk hap
+  have hx0 : x (0,0) = (k,k) := by simp [x,hp0,ha0]
+  obtain ⟨L,hL,hB⟩ := (hx.differentiableAt (by norm_num)).isBigO_sub.exists_nonneg
+  obtain ⟨r',hr',hLoc⟩ := Metric.eventually_nhds_iff_ball.mp hB.bound
+  have hδ' : 0 < min (min δ r) r' := lt_min (lt_min hδ hr) hr'
+  refine ⟨W,x,C+L,min (min δ r) r',hW0,hW,add_nonneg hC hL,hδ',?_,?_⟩
+  · filter_upwards [hOpt] with p hp ht
+    obtain ⟨y,hy,hyQ,hz⟩ := hp ht
+    exact ⟨y,hy,hyQ,fun z hz₁ hz₂ => (hz z hz₁ hz₂).1⟩
   intro t d ht htd hd hdd
-  have htr := htd.trans_le (min_le_right δ r)
-  have hdr := hdd.trans_le (min_le_right δ r)
+  have htd' := htd.trans_le (min_le_left (min δ r) r')
+  have hdd' := hdd.trans_le (min_le_left (min δ r) r')
+  have htr := htd'.trans_le (min_le_right δ r)
+  have hdr := hdd'.trans_le (min_le_right δ r)
   have hmem : (t,d) ∈ Metric.ball ((0,0):ℝ × ℝ) r := by
     rw [Metric.mem_ball,Prod.dist_eq,Real.dist_eq,Real.dist_eq,sub_zero,sub_zero,
       abs_of_pos ht,abs_of_pos hd,max_lt_iff]
@@ -895,12 +912,54 @@ theorem moving_cap_active_multiplier_rate :
   intro y hy hyQ
   have hCut : W t-d ≤ W t := sub_le_self _ hd.le
   obtain ⟨hAtCut,hDepth⟩ := hRef y hy hyQ
-  refine ⟨hAtCut.mpr hCut,?_⟩
   rw [ite_eq_left hCut] at hDepth
+  refine ⟨hAtCut.mpr hCut,hDepth,?_,?_⟩
+  · have hmem' : (t,d) ∈ Metric.ball ((0,0):ℝ × ℝ) r' := by
+      rw [Metric.mem_ball,Prod.dist_eq,Real.dist_eq,Real.dist_eq,sub_zero,sub_zero,
+        abs_of_pos ht,abs_of_pos hd,max_lt_iff]
+      exact ⟨htd.trans_le (min_le_right (min δ r) r'),hdd.trans_le (min_le_right (min δ r) r')⟩
+    have h := hLoc (t,d) hmem'
+    rw [hx0] at h
+    have hN : ‖((t,d) : ℝ × ℝ)-(0,0)‖ ≤ t+d := by
+      rw [show ((0,0) : ℝ × ℝ) = 0 from rfl, sub_zero, Prod.norm_def,
+        Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos ht, abs_of_pos hd, max_le_iff]
+      exact ⟨le_add_of_nonneg_right hd.le,le_add_of_nonneg_left ht.le⟩
+    exact h.trans ((mul_le_mul_of_nonneg_left hN hL).trans
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hC) (by positivity)))
   rw [hDepth]
-  have hBound' := hBound t d (by simpa [abs_of_pos ht] using htd.trans_le (min_le_left δ r))
-    hd (hdd.trans_le (min_le_left δ r))
-  simpa [M,lift,p,A,D,abs_of_pos ht] using hBound'
+  have hBound' := hBound t d (by simpa [abs_of_pos ht] using htd'.trans_le (min_le_left δ r))
+    hd (hdd'.trans_le (min_le_left δ r))
+  have hb := hBound'.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hL) (by positivity : 0 ≤ |t|+d))
+  simpa [M,lift,p,A,D,abs_of_pos ht] using hb
+
+/-- The strongly active contact multiplier divided by the setback differs from its
+limiting coefficient by at most a constant times the scale plus the setback. -/
+theorem moving_cap_active_multiplier_rate :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
+    ∀ {rho k : ℝ}, anchorRadialNumerator rho = 0 →
+      k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹) →
+    let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      readH (capAt rho p,p.1^5,y.1,y.2)
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    ∃ (W : ℝ → ℝ) (C δ : ℝ),
+      W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
+      ∀ t d : ℝ, 0 < t → t < δ → 0 < d → d < δ →
+        let w := W t - d
+        (∃ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w)) ∧
+        ∀ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w) →
+          y.1.2 = 1 ∧
+          |(movingGradient rho ((t,w),scaledDepth t y.1)).2/d -
+            10*anchorScaleCoefficient rho 1*radialCoefficient rho rho 1 /
+              (5*anchorScaleCoefficient rho 1+radialCoefficient rho rho 1)| ≤ C*(t+d) := by
+  intro readH rho k hRoot hkDef H Q
+  obtain ⟨W, _, C, δ, hW₀, hW, hC, hδ, _, hSetup⟩ := active_reference_setup hRoot hkDef
+  refine ⟨W, C, δ, hW₀, hW, hC, hδ, ?_⟩
+  intro t d ht htd hd hdd
+  obtain ⟨hExists, hRef⟩ := hSetup t d ht htd hd hdd
+  exact ⟨hExists, fun y hy hyQ => ⟨(hRef y hy hyQ).1, (hRef y hy hyQ).2.2.2⟩⟩
+
 
 
 end

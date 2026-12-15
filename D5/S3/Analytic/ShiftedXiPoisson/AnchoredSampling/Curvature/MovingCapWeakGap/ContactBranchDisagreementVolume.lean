@@ -279,7 +279,7 @@ open private directionDet_basis moving_pointwise_direction_excess from
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactJointDirection
   (directionDet)
 
-private def eigenvalueGap (rho : ℝ) (p : Param) : ℝ :=
+def eigenvalueGap (rho : ℝ) (p : Param) : ℝ :=
   Real.sqrt ((capSep rho p)^2 + 4*(p.1^2*capMix rho p)^2)
 
 def normalizedReferenceExcess (rho k : ℝ) (p : MixedParam) : ℝ :=
