@@ -77,3 +77,8 @@ The decisive step is irreducibility at a mixed root using the larger strict
 branch after complementing the marks. Root arity beyond two is outside the
 formal statement. The general Conjecture 1.3 remains open here, along with
 the questions on using less coefficient information in Section 5.3.
+
+## ASSUMED-UNVERIFIED
+
+Priority for the exact mixed-mark full binary result remains undetermined
+beyond the cited sources and the inspected repository records.
