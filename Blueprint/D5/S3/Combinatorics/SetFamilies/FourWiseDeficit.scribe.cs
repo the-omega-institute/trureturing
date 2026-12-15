@@ -21,7 +21,7 @@ internal sealed class FourWiseDeficitDocument : IScribeDocumentDefinition
                 H("Strict minimum degree bound"),
                 StatementSource.FromAuthor(F.Disp(Statement())),
                 AssessedProvenance.FromLiterature(LibraryNoteRef.Create(
-                    "D5/L/Combinatorics/franklwang2026fourwiseunion")),
+                    "D5/L/SetFamilies/franklwang2026fourwiseunion")),
                 Blocks(
                     Paragraph(Text(
                         "Choose a triple whose union misses two points. Downward closure lets us make "
