@@ -7,7 +7,7 @@ import Reg.Support.DependentFamily
 namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
-open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (connectivity_le_cut vertexConnectivity)
+open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (connectivity_le_minDegree vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Finset SimpleGraph LeanInformationAudit
 
@@ -133,16 +133,8 @@ private theorem witnessErasedFails : ¬ witnessArena.{u}.Law witnessErased := by
 private theorem emptyGraphConnectivity :
     vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u}) = 0 := by
   apply Nat.eq_zero_of_le_zero
-  apply connectivity_le_cut (C := ∅)
-  right
-  let a : {v : WitnessVertex.{u} // v ∉ (∅ : Finset WitnessVertex.{u})} :=
-    ⟨.inr 0, by simp⟩
-  let b : {v : WitnessVertex.{u} // v ∉ (∅ : Finset WitnessVertex.{u})} :=
-    ⟨.inr 1, by simp⟩
-  have hab : a ≠ b := fun h =>
-    (by decide : (Sum.inr 0 : WitnessVertex.{u}) ≠ Sum.inr 1) (congrArg Subtype.val h)
-  rw [SimpleGraph.induce_bot]
-  exact @SimpleGraph.not_preconnected_bot _ (nontrivial_of_ne a b hab)
+  simpa only [SimpleGraph.minDegree_bot_eq_zero] using
+    connectivity_le_minDegree (⊥ : SimpleGraph WitnessVertex.{u})
 
 noncomputable def witnessFamily : Registration witnessArena.{u}
     (type_of% @exists_degree_four_shapeL.{u}) where

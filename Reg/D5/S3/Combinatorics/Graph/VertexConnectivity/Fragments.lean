@@ -9,7 +9,7 @@ namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
 open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (
-    Separates connectivity_le_cut connectivity_le_minDegree minDegree_le_connectivity
+    Separates connectivity_le_minDegree minDegree_le_connectivity
     vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Finset SimpleGraph LeanInformationAudit
@@ -369,12 +369,8 @@ private abbrev isolated : SimpleGraph TwoVertices.{u} := ⊥
 
 private theorem isolatedConnectivity : vertexConnectivity isolated.{u} = 0 := by
   apply Nat.eq_zero_of_le_zero
-  let x : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨false⟩, by simp⟩
-  let y : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨true⟩, by simp⟩
-  apply connectivity_le_cut isolated (C := ∅)
-  right
-  rw [show isolated.{u} = ⊥ from rfl, induce_bot]
-  exact @not_preconnected_bot _ (nontrivial_of_ne x y (by decide))
+  simpa only [isolated, SimpleGraph.minDegree_bot_eq_zero] using
+    connectivity_le_minDegree isolated.{u}
 
 private theorem isolatedFragment (v : TwoVertices.{u}) :
     IsFragment isolated ({v} : Finset TwoVertices.{u}) := by
