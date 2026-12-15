@@ -10,13 +10,16 @@ import D5.S3.Quantum.AURICOmega.SheetBeat.GuardedChronologicalRows
 import D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicBlockTransport
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
+/-! Native Pell folds at a guarded identity cut and the logarithmic phase update. -/
+
 set_option autoImplicit false
 set_option warningAsError true
 
 namespace D5.S3.Quantum.AURICOmega.SheetBeat.GuardedPellPhase
 
 open scoped Matrix
-open GuardedChronologicalRows (guardWord guardRows guard_history chronologicalRows_append_of_identity)
+open GuardedChronologicalRows
+  (guardWord guardRows guard_history chronologicalRows_append_of_identity)
 open LabelledQubit.NativeFrameLaw (productPerm)
 open LabelledQubit.Laboratory (beatProduct)
 open PellLaboratoryBellGap (projectiveFold)
@@ -24,7 +27,8 @@ open PellLaboratoryDyadicBlockTransport (BlockCoordinates)
 open PellLaboratoryDyadicBlockTransport.NativeProjection.Real (embedReal)
 open PellLaboratoryDyadicBlockTransport.NativeTerminalSign
   (nativeBlock scale RealBlockInvariant aCoord bCoord)
-open RationalLabTransfer (Mat castMat cast_chronologicalProduct chronologicalProduct chronologicalRows)
+open RationalLabTransfer
+  (Mat castMat cast_chronologicalProduct chronologicalProduct chronologicalRows)
 open private projectiveFold_eq pinch_invariant square_invariant seed_invariant
   from D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryDyadicBlockTransport
 
