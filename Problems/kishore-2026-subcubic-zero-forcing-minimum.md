@@ -59,6 +59,23 @@ productive pairs. [Internal recursion and incidence bounds](../D5/S3/Combinatori
 The exact standalone computation gives 35 as the minimum. In Lean, the
 minimum follows conditionally from the component score inequality for
 every subcubic complement at each ambient order from five through 34.
-The two remaining triple lower bounds, the eligible-pair connectivity
-and edge-deletion bound, and the catalog score checks are open. Lean
-checks catalog coverage through connected order six.
+
+For a component of order $m$ at ambient order $n$, let $q$ count eligible
+pairs, $s$ count pairs in productive triples, $t$ count productive
+triples, and $x,y$ be the component contributions at ranks three and
+four. The remaining hypotheses of the arithmetic reduction are
+
+- $(n-12)s+13t\le x+(12-n)s$ and $(n-9)q+4t\le x$, with subtraction
+  in the natural numbers.
+- $m+t\le q+2+\lfloor t/4\rfloor$ when the component has a strict
+  score violation. The proof uses the bound of two connected components
+  for the eligible-pair graph, followed by deletions preserving that
+  connectivity.
+
+For every connected subcubic core of order at most ten and each ambient
+order $\max(5,m)\le n<35$, the catalog route must prove
+$\binom n2 y\le x^2$ for its ambient component counts. This requires
+transporting the internal recursion and outside-extension formulas to
+the catalog representatives and checking the scores in Lean. The
+augmentation certificates currently cover connected orders one through
+six.
