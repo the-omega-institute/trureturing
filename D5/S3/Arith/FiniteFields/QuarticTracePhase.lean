@@ -41,11 +41,6 @@ namespace D5.S3.Arith.FiniteFields.QuarticTracePhase
 
 namespace PhasePolynomial
 
-private theorem fourth_add {K : Type*} [CommRing K] [CharP K 2] (x y : K) :
-    (x + y) ^ 4 = x ^ 4 + y ^ 4 := by
-  letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact add_pow_char_pow x y 2 2
-
 variable {K A : Type*} [CommRing K] [CharP K 2] [AddCommMonoid A]
 
 /-- The polynomial before moving Frobenius powers across the trace. -/
@@ -96,11 +91,8 @@ private theorem trace_phase_normalized (τ : K →+ A)
   simp only [mul_add, map_add, h10]
   ac_rfl
 
-private theorem add_eighth (x a : K) : (x + a) ^ 8 = x ^ 8 + a ^ 8 := by
-  simpa only [← pow_mul] using
-    (calc
-      ((x + a) ^ 4) ^ 2 = (x ^ 4 + a ^ 4) ^ 2 := by rw [fourth_add]
-      _ = (x ^ 4) ^ 2 + (a ^ 4) ^ 2 := CharTwo.add_sq _ _)
+private theorem add_eighth (x a : K) : (x + a) ^ 8 = x ^ 8 + a ^ 8 :=
+  add_pow_char_pow x a 2 3
 
 private theorem diff_two_bits (x a : K) (n : ℕ)
     (hn : (x + a) ^ n = x ^ n + a ^ n) :
@@ -134,7 +126,8 @@ private def derivativeLinearPart (lam lamRoot mu muRoot a : K) : K →+ K where
       (lam * a + mu * a ^ 5) * x ^ 8
   map_zero' := by simp
   map_add' x y := by
-    simp only [CharTwo.add_sq, fourth_add, add_eighth]
+    have hFourth : (x + y) ^ 4 = x ^ 4 + y ^ 4 := add_pow_char_pow x y 2 2
+    simp only [CharTwo.add_sq, hFourth, add_eighth]
     ring
 
 private theorem normalized_phase_diff (lam lamRoot mu muRoot a x : K) :
@@ -153,9 +146,10 @@ private theorem normalized_phase_diff (lam lamRoot mu muRoot a x : K) :
     _ = _ := by
       have h9 := diff_two_bits x a 8 (add_eighth x a)
       have h3 := diff_two_bits x a 2 (CharTwo.add_sq x a)
-      have h13 := diff_three_bits x a 4 8 (fourth_add x a) (add_eighth x a)
-      have h5 := diff_two_bits x a 4 (fourth_add x a)
-      have h7 := diff_three_bits x a 2 4 (CharTwo.add_sq x a) (fourth_add x a)
+      have hFourth : (x + a) ^ 4 = x ^ 4 + a ^ 4 := add_pow_char_pow x a 2 2
+      have h13 := diff_three_bits x a 4 8 hFourth (add_eighth x a)
+      have h5 := diff_two_bits x a 4 hFourth
+      have h7 := diff_three_bits x a 2 4 (CharTwo.add_sq x a) hFourth
       rw [h9, h3, h13, h5, h7]
       change _ = normalizedPhase lam lamRoot mu muRoot a +
         ((lam * a ^ 8 + lamRoot * a ^ 2 + muRoot * a ^ 4 + mu * (a ^ 12 + a ^ 6)) * x +

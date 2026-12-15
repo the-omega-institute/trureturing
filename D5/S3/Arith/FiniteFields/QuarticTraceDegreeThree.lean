@@ -8,6 +8,14 @@
 
 import D5.S3.Arith.FiniteFields.QuarticTraceCollision
 import D5.S3.Geometry.FiniteGeometry.HegerNagy.BinaryCertificates
+import Lean.Elab.Tactic.Omega
+import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Algebra.CharP.Two
+import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Ring.Parity
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The quartic-trace polynomial of Fernando–Kousik Question 6.2
@@ -392,26 +400,14 @@ private theorem displayed_collision_of_odd_ge_eleven {e : ℕ}
     (he : 11 ≤ e) (hOdd : Odd e) (hcard : Fintype.card K = 4 ^ e) :
     ∃ a c : K, a ≠ c ∧
       (displayedPolynomial K e).eval a = (displayedPolynomial K e).eval c := by
-  have hEvenCard : Fintype.card K % 2 = 0 := by
-    rw [hcard, Nat.pow_mod]
-    simp [show e ≠ 0 by omega]
-  letI : CharP K 2 := ringChar.of_eq (FiniteField.even_card_iff_char_two.mpr hEvenCard)
-  obtain ⟨x, z, hxz, hReduced⟩ := reduced_collision_of_odd_ge_eleven he hOdd hcard
-  let frob := iterateFrobenius K 2 (2 * (e - 2))
-  have hBij : Function.Bijective frob :=
-    Finite.injective_iff_bijective.mp frob.injective
-  have hEval (t : K) : (displayedPolynomial K e).eval t = reduced e (frob t) := by
-    have hPow : frob t = t ^ (4 ^ (e - 2)) :=
-      congrArg (fun n : ℕ => t ^ n) (pow_mul (2 : ℕ) 2 (e - 2))
-    rw [hPow]
-    exact eval_displayedPolynomial (by omega) hcard t
-  obtain ⟨a, ha⟩ := hBij.surjective x
-  obtain ⟨c, hc⟩ := hBij.surjective z
-  refine ⟨a, c, ?_, ?_⟩
-  · intro hac
-    exact hxz (ha.symm.trans ((congrArg (fun t : K => frob t) hac).trans hc))
-  · rw [hEval a, hEval c, ha, hc]
-    exact hReduced
+  letI : CharP K 2 := charTwo_of_card (by omega) hcard
+  have h : ¬ Function.Injective (displayedPolynomial K e).eval := by
+    rw [injective_displayed_iff (by omega) hcard]
+    intro hinj
+    obtain ⟨x, z, hxz, hReduced⟩ := reduced_collision_of_odd_ge_eleven he hOdd hcard
+    exact hxz (hinj hReduced)
+  obtain ⟨a, c, heq, hne⟩ := Function.not_injective_iff.mp h
+  exact ⟨a, c, hne, heq⟩
 
 /-- Over any field of order `4 ^ e` with `2 < e`, the displayed
 Fernando–Kousik Question 6.2 polynomial permutes the field exactly at `e = 3`. -/

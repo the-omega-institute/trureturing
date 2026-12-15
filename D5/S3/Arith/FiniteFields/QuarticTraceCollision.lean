@@ -7,8 +7,13 @@
    digest: The reduced quartic-trace map has a collision in odd degrees at least eleven. -/
 
 import D5.S3.Arith.FiniteFields.QuarticTracePhase
+import Lean.Elab.Tactic.Omega
+import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Algebra.CharP.Two
+import Mathlib.Algebra.Group.AddChar
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.FieldTheory.Finite.Trace
 import Mathlib.Tactic.LinearCombination
 
 /-! # Collisions for the reduced quartic-trace map in large odd degrees -/
@@ -21,12 +26,10 @@ open scoped BigOperators
 
 namespace QuarticTraceSum
 
-private theorem fourth_add {K : Type*} [CommRing K] [CharP K 2] (x y : K) :
-    (x + y) ^ 4 = x ^ 4 + y ^ 4 := by
-  letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact add_pow_char_pow x y 2 2
-
 variable {K : Type*} [Field K] [CharP K 2]
+
+private theorem fourth_add (x y : K) : (x + y) ^ 4 = x ^ 4 + y ^ 4 :=
+  add_pow_char_pow x y 2 2
 
 private theorem pow_four_succ (x : K) (i : ℕ) :
     (x ^ (4 ^ i)) ^ 4 = x ^ (4 ^ (i + 1)) := by
