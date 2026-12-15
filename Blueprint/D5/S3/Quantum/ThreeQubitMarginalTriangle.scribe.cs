@@ -8,7 +8,7 @@ internal sealed class ThreeQubitMarginalTriangleDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Quantum/ThreeQubitMarginalTriangle.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/higuchisudberyszulc2003onequbitmarginals");
+        LibraryNoteRef.Create("D5/L/QuantumGeometry/higuchisudberyszulc2003onequbitmarginals");
 
     private static Formula Lam(int i) => Seq(Lambda, Underscore, D(i));
 
