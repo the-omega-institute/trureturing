@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne;
 
 internal sealed class TribonacciEdgeExponentMinusOneDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne.";
+    private const string Prefix = "D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne/MixedWordTrace.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The ordered matrix product of every finite mixed Tribonacci edge word excludes exponent minus one.",

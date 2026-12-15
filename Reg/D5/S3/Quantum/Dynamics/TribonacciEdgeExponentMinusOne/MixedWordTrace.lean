@@ -1,10 +1,10 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
+import D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace
 import Mathlib.Topology.Order.IntermediateValue
 import Reg.Support.DependentFamily
 
-namespace Reg.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
-open _root_.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
+namespace Reg.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace
+open _root_.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 set_option autoImplicit false
@@ -69,10 +69,10 @@ def source_registration : Registration arena (arena.Law actual) where
   dependence := dependence_proof
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@_root_.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.mixed_word_trace_ne_exponent_minus_one)
+    (@_root_.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace.mixed_word_trace_ne_exponent_minus_one)
     (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.mixed_word_trace_ne_exponent_minus_one.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.source_registration
+  unitName := `D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace.mixed_word_trace_ne_exponent_minus_one.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace.source_registration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -88,7 +88,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
+    owner := `D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -103,4 +103,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
+end Reg.D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace

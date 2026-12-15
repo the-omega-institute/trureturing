@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne
+/- GID: D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne/MixedWordTrace
    generality: I
-   mirror-B: D5/B/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne
+   mirror-B: D5/B/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne/MixedWordTrace
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -16,7 +16,7 @@ experiment at revision `10a60338a37a08423a693f26b4550fe5d9fabef7`.
 Neither higher negative exponents nor nonperiodic escape is asserted here.
 -/
 
-namespace D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
+namespace D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace
 set_option autoImplicit false
 
 /-- Ordered trace of the raw word, with false for the matrix with first row
@@ -32,4 +32,4 @@ theorem mixed_word_trace_ne_exponent_minus_one (θ : ℝ)
     orderedTrace θ w ≠ 1 / θ + θ ^ (w.length + 1) :=
   TribonacciEdgeWord.all_mixed_words θ hLower hUpper hCubic w hA hB
 
-end D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne
+end D5.S3.Quantum.Dynamics.TribonacciEdgeExponentMinusOne.MixedWordTrace
