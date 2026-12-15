@@ -6,7 +6,7 @@ The open-twin quotient classifies finite abelian Cayley hosts at the vertex-dele
 
 Let Y be a finite connected k-regular simple graph with k positive. Delete a vertex x to obtain a connected graph X of maximum degree k. For positive q, write Blow(G,q) for the graph on pairs consisting of a vertex of G and a clone index. Two pairs are adjacent exactly when their base vertices are adjacent.
 
-The equality completion is Theorem 3.1 of Rigobert Fokam Souop and Laurent Bitjoka, Rigidity and complexity of signed states in minimum abelian Cayley hosts, arXiv:2612.18350v1. The coset criterion addresses the open-twin question in Section 6 at the cut bound.
+Theorem 3.1 of the cited paper gives the lower bound for regular hosts and the completion at equality. Its Cayley criterion assumes that the base has no open twins. The two criteria below address the open-twin branch of Section 6 at equality.
 
 **Theorem 1.1 (Completion at equality).**
 
@@ -14,7 +14,7 @@ $$\operatorname{ExtendsToIso}\left(\operatorname{Blow}\left(X, q\right), \operat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.completion_at_cut_bound` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Rigidity and complexity of signed states in minimum abelian Cayley hosts*. DOI: [10.48550/arXiv.2612.18350](https://doi.org/10.48550/arXiv.2612.18350). URL: <https://arxiv.org/abs/2612.18350v1>.
 
 *Commentary.*
 
@@ -28,9 +28,11 @@ $$\operatorname{IndEmb}\left(\operatorname{Blow}\left(X, q\right), \operatorname
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Rigidity and complexity of signed states in minimum abelian Cayley hosts*. DOI: [10.48550/arXiv.2612.18350](https://doi.org/10.48550/arXiv.2612.18350). URL: <https://arxiv.org/abs/2612.18350v1>.
+
 *Commentary.*
 
-The finite abelian group A has order q times the order of Y. Its connection set S omits zero and is closed under negation. H is the subgroup of translations preserving S, pi is the quotient map, T is the image of S, and Q is the graph on classes of vertices with equal open neighborhoods in Y. UniformClassSize(Y,t) means every such class contains exactly t vertices. The open neighborhoods of two Cayley vertices agree precisely when the vertices belong to the same H-coset. A class from Y contributes tq vertices in Blow(Y,q). In the converse direction, a quotient isomorphism and bijections from the classes to their corresponding cosets lift to an isomorphism of the completed graphs.
+The finite abelian group A has order q times the order of Y. Its connection set S omits zero and is closed under negation. H is the subgroup of translations preserving S, pi is the quotient map, T is the image of S, and Q is the graph on classes of vertices with equal open neighborhoods in Y. UniformClassSize(Y,t) means every such class contains exactly t vertices. In additive notation the neighborhood of a Cayley vertex a is a + S, so neighborhoods agree precisely within each H-coset. A class from Y contributes tq vertices in Blow(Y,q). H-invariance makes S the full preimage of T. To prove sufficiency, lift the quotient isomorphism by bijections from the blown-up classes to their corresponding cosets.
 
 **Theorem 1.3 (Attainment of the cut bound).**
 
@@ -40,9 +42,13 @@ $$\operatorname{AbelianHostAtOrder}\left(\operatorname{Blow}\left(X, q\right), q
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Rigidity and complexity of signed states in minimum abelian Cayley hosts*. DOI: [10.48550/arXiv.2612.18350](https://doi.org/10.48550/arXiv.2612.18350). URL: <https://arxiv.org/abs/2612.18350v1>.
+
 *Commentary.*
 
-V is the vertex set of Y. AbelianHostAtOrder requires a finite abelian group of the indicated order, a symmetric connection set omitting zero, and an induced embedding. AbelianCayley requires a graph isomorphism to a finite abelian Cayley graph with such a connection set. Given a presentation of Q on B, take the group product of B and the cyclic group of order tq and pull the connection set back along the first projection. Each fiber has size tq. The resulting Cayley graph is isomorphic to Blow(Y,q).
+V is the vertex set of Y. AbelianHostAtOrder requires a finite abelian group of the indicated order, a symmetric connection set omitting zero, and an induced embedding. AbelianCayley requires a graph isomorphism to a finite abelian Cayley graph with such a connection set. Given a presentation of Q on B, take the group product of B and the cyclic group of order tq and pull the connection set back along the first projection. Each fiber has size tq. The resulting Cayley graph is isomorphic to Blow(Y,q). When t = 1 this gives the open-twin-free case. If the classes have unequal sizes, equality is impossible for every positive q.
+
+The least order above the cut bound and the nonregular-base branch of the published question remain open here.
 
 ## References
 
