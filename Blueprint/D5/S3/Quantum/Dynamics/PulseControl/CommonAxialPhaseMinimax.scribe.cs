@@ -39,7 +39,7 @@ internal sealed class CommonAxialPhaseMinimaxDocument : IScribeDocumentDefinitio
                         + "and the nonzero quarter-turns J(wᵢ − wⱼ) and J(wᵢ + wⱼ) for distinct "
                         + "scenario indices, where J(x,y) = (−y,x). The normalized score of a candidate "
                         + "is the minimum over scenarios of (wᵢ · c)² divided by c₁² + c₂². "
-                        + "Negating the phase or any row leaves the score fixed. A zero row forces "
+                        + "Replacing the quaternion lift Z by −Z or negating any row leaves the score fixed. A zero row forces "
                         + "every score in that slot to zero. The selected candidate c comes from either "
                         + "the output or the middle slot and scores at least as high as every candidate "
                         + "in all three slots. Its normalized lift is Zc = (c₁,0,0,c₂)/√(c₁² + c₂²).")),
