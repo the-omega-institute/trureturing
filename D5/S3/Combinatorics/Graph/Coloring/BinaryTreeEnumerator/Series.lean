@@ -70,10 +70,7 @@ def fixHead (e : ℕ ↪o ℕ) : ℕ ↪o ℕ := by
       | succ j => exact Nat.succ_lt_succ (e.strictMono (Nat.lt_of_succ_lt_succ hij))
   exact OrderEmbedding.ofStrictMono f hf
 
-@[simp] theorem fixHead_zero (e : ℕ ↪o ℕ) : fixHead e 0 = 0 := rfl
-
-@[simp] theorem fixHead_succ (e : ℕ ↪o ℕ) (i : ℕ) :
-    fixHead e i.succ = (e i).succ := rfl
+@[simp] private theorem fixHead_zero (e : ℕ ↪o ℕ) : fixHead e 0 = 0 := rfl
 
 private theorem degreeHead_embed (k : ℕ) (d : ℕ →₀ ℕ) (e : ℕ ↪o ℕ) :
     (degreeHead k d).embDomain (fixHead e).toEmbedding =
