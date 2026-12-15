@@ -107,7 +107,7 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
                 Implies(Call("DecidableAdjacency", g), body))));
     }
 
-    
+
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula All(string name, Formula type, Formula body) =>
