@@ -87,10 +87,6 @@ noncomputable def equivPi : S n ≃+* ∀ p : n.primeFactors, Factor p :=
       · simpa only [RingHom.pi_apply, coordRingHom_apply] using
           congrFun ((ZMod.equivPi n hn).apply_symm_apply (fun q => (y q).im)) p)
 
-theorem equivPi_apply (p : n.primeFactors) (x : S n) :
-    equivPi hn x p = coordRingHom hn p x :=
-  rfl
-
 theorem card (m : ℕ) : Nat.card (S m) = m ^ 2 := by
   calc
     Nat.card (S m) = Nat.card (ZMod m × ZMod m) :=

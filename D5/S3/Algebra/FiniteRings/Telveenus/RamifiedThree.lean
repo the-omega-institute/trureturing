@@ -147,33 +147,6 @@ theorem ramifiedQuad_card (e : ℕ) (_he : 0 < e) :
       Nat.card_congr coords
     _ = (3 ^ e) ^ 2 := by rw [Nat.card_prod, Nat.card_zmod, pow_two]
 
-/-- The three residue fibers all have the cardinality of the reduction kernel. -/
-theorem ramifiedQuadReduction_ker_card (e : ℕ) (he : 0 < e) :
-    3 * Nat.card (RingHom.ker (ramifiedQuadReduction e he)) = (3 ^ e) ^ 2 := by
-  classical
-  letI : NeZero (3 ^ e : ℕ) := ⟨pow_ne_zero _ Nat.prime_three.ne_zero⟩
-  letI : Finite (RamifiedQuad e) :=
-    Finite.of_equiv _ (QuadraticAlgebra.equivProd (-3 : ZMod (3 ^ e)) 0).symm
-  let reduction := ramifiedQuadReduction e he
-  let f : RamifiedQuad e →+ ZMod 3 := reduction.toAddMonoidHom
-  have hf : Function.Surjective f := ramifiedQuadReduction_surjective e he
-  have hzero : Nat.card {z : RamifiedQuad e // f z = 0} =
-      Nat.card (RingHom.ker reduction) := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun z => ?_)
-    change reduction z = 0 ↔ z ∈ RingHom.ker reduction
-    exact RingHom.mem_ker.symm
-  have hfiber (r : ZMod 3) :
-      Nat.card {z : RamifiedQuad e // f z = r} = Nat.card (RingHom.ker reduction) :=
-    (Fibers.card_residueFiber_eq_card_ker f hf r).trans
-      ((Fibers.card_residueFiber_eq_card_ker f hf 0).symm.trans hzero)
-  calc
-    3 * Nat.card (RingHom.ker reduction) =
-        ∑ r : ZMod 3, Nat.card {z : RamifiedQuad e // f z = r} := by
-      simp only [hfiber, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul, ZMod.card]
-    _ = Nat.card (Σ r : ZMod 3, {z : RamifiedQuad e // f z = r}) := Nat.card_sigma.symm
-    _ = Nat.card (RamifiedQuad e) := Nat.card_congr (Equiv.sigmaFiberEquiv f)
-    _ = (3 ^ e) ^ 2 := ramifiedQuad_card e he
-
 end D5.S3.Algebra.FiniteRings.Telveenus.RamifiedThree
 
 namespace D5.S3.Algebra.FiniteRings.Telveenus.RamifiedThree

@@ -46,4 +46,7 @@ For n > 2, count the formal polynomials of degree three for which both f and f +
 
 - Truth anchor: `D5/S3/Algebra/FiniteRings/Telveenus/Counts.cubic_complete_card`
 - Truth anchor: `D5/S3/Algebra/FiniteRings/Telveenus/Counts.cubic_permutation_card`
-- Dependency: [D5/S3/Algebra/FiniteRings/Telveenus/PrimePowerCounts](PrimePowerCounts.md)
+- Dependency: [D5/S3/Algebra/FiniteRings/Telveenus/PolynomialCounts](PolynomialCounts.md)
+- Dependency: [D5/S3/Algebra/FiniteRings/Telveenus/RamifiedThree](RamifiedThree.md)
+- Dependency: [D5/S3/Algebra/FiniteRings/Telveenus/RamifiedTwo](RamifiedTwo.md)
+- Dependency: [D5/S3/Algebra/FiniteRings/Telveenus/Unramified](Unramified.md)
