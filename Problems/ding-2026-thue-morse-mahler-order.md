@@ -1,6 +1,6 @@
 ---
 slug: ding-2026-thue-morse-mahler-order
-bibkey: ding2026metaautomatic
+bibkey: ding2026reduction
 doi: null
 url: https://arxiv.org/abs/2612.17056v2
 triage: theorem
@@ -12,9 +12,10 @@ motivation_gids:
 
 ## Problem
 
-Question 5 of Yubo Ding’s *Reduction and Complexity of Meta-Automatic
-and Meta-Regular Sequences* asks for the minimal 2-Mahler equations of
-three generating series. For the Thue–Morse-coupled Stern sequence,
+Section 13, Question 5 of Yubo Ding’s *Reduction and Complexity of
+Meta-Automatic and Meta-Regular Sequences* asks for the minimal
+2-Mahler equations of three generating series. For the
+Thue–Morse-coupled Stern sequence $s=s_{\mathrm{TM}}$, Section 11,
 equation (11.3) gives $s(0)=0$, $s(1)=1$, and, for $n\ge 1$,
 $$
 s(2n)=s(n),\qquad s(2n+1)=s(n)+2s(n+(s(n)\bmod 2))+1 .
@@ -33,8 +34,8 @@ This dossier settles the least homogeneous order for its series $F$.
 
 ## Motivation
 
-The five digit coordinates in Proposition 13 give a first-order
-matrix equation. Minimality of a scalar equation depends on polynomial
+The five digit coordinates in Proposition 13 of Section 11.3 give a
+first-order matrix equation. Minimality of a scalar equation depends on polynomial
 relations among those coordinates and among the scalar dilations
 expressed in them. The homogeneous polynomial convention is shared
 with the modulus-two dual indicator result.
@@ -75,10 +76,14 @@ for $V(x^{2^k})$.
 At a common level $k$, the row for $F(x^{2^i})$ is
 $e_1 T(x^{2^i})\cdots T(x^{2^{k-1}})$, with empty product for $i=k$.
 Appending $r(x^{2^k})$ gives the matrix $B_k$. The determinant
-of $B_3$ evaluates to $16$ at $x=1$, excluding a polynomial relation
-among the first four dilations. The five signed minors obtained by
-deleting the respective observation rows of $B_4$ give the attaining
-operator. Its leading coefficient evaluates to $256$ at $x=1$.
+of $B_3$ evaluates to $16$ at $x=1$. A relation among the four dilations
+would make the corresponding combination of observation rows a
+polynomial multiple of $r(x^8)$. The nonzero determinant forces every
+coefficient of that combination to vanish. Thus $F(x),F(x^2),F(x^4),F(x^8)$
+are linearly independent over $\mathbb Q[x]$ in $\mathbb Q[[x]]$.
+The five signed minors obtained by deleting the respective observation
+rows of $B_4$ give the attaining operator. Its leading coefficient
+evaluates to $256$ at $x=1$.
 
 ## Falsifier
 
@@ -96,7 +101,7 @@ of the first four dilations.
 
 ## Triage
 
-The homogeneous 2-Mahler order of $s_{\mathrm{TM}}$ is four.
+The homogeneous 2-Mahler order of the generating series of $s_{\mathrm{TM}}$ is four.
 The other series and the transcendence and independence clauses of
 Question 5 lie outside this dossier.
 

@@ -6,7 +6,7 @@ internal sealed class DingThueMorseMahlerOrderDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S1/Recurrence/DingThueMorse/MahlerOrder.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/RegularSequences/ding2026metaautomatic");
+        LibraryNoteRef.Create("D5/L/RegularSequences/ding2026reduction");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ding’s Thue–Morse-coupled Stern series has least homogeneous 2-Mahler order four.",
@@ -17,10 +17,11 @@ internal sealed class DingThueMorseMahlerOrderDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Prefix + "stern"),
                 H("The self-referential recurrence"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The initial values are s(0) = 0 and s(1) = 1. For n ≥ 1, "
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Write s for Ding’s s_TM. The initial values are s(0) = 0 "
+                    + "and s(1) = 1. For n ≥ 1, "
                     + "s(2n) = s(n) and s(2n+1) = s(n) + 2s(n + (s(n) mod 2)) + 1. "
-                    + "This is equation (11.3) of arXiv:2612.17056v2. "
+                    + "This is equation (11.3) in Section 11 of arXiv:2612.17056v2. "
                     + "https://arxiv.org/html/2612.17056v2#S11.E3"))),
                 DescribeRole.Definition),
             Describe.Lean(
@@ -40,8 +41,10 @@ internal sealed class DingThueMorseMahlerOrderDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("Write V for the series of the five digit coordinates "
-                        + "s(n), s(2n+1), s(4n+1), s(4n+3), and s(8n+5). The digit matrices "
-                        + "give V(x) = T(x)V(x²). At level four, five rows express "
+                        + "s(n), s(2n+1), s(4n+1), s(4n+3), and s(8n+5). Proposition 13 in "
+                        + "Section 11.3 gives the digit matrices A₀ and A₁, so V(x) = T(x)V(x²) "
+                        + "with T(x) = A₀ + xA₁. https://arxiv.org/html/2612.17056v2#Thmproposition13")),
+                    Paragraph(Text("At level four, five rows express "
                         + "F(x), F(x²), F(x⁴), F(x⁸), and F(x¹⁶) in terms of V(x¹⁶). "
                         + "Append the row r(x¹⁶), where r(x) = (4−3x, −3x, 5x, −4x, x).")),
                     Paragraph(Text("For i from 0 to 4, delete row i from this six-row matrix "
@@ -66,8 +69,8 @@ internal sealed class DingThueMorseMahlerOrderDocument : IScribeDocumentDefiniti
                         + "the digit matrices. The row r satisfies r(x)T(x) = r(x²). "
                         + "Since r(x)V(x) has zero constant term, its invariance under "
                         + "x ↦ x² forces it to vanish.")),
-                    Paragraph(Text("The degree-one coefficient test has a nine-column minor "
-                        + "of determinant 75396096. Its kernel consists of the rational "
+                    Paragraph(Text("The nine-by-ten degree-one coefficient test has a minor "
+                        + "of determinant 75396096. The kernel of the test consists of the rational "
                         + "multiples of the coefficient vector of r. For higher degrees, "
                         + "multiplication by T and the two Cartier sections lower the bound "
                         + "from D to floor((D + 1)/2). Recombining the sections and using "
@@ -75,9 +78,14 @@ internal sealed class DingThueMorseMahlerOrderDocument : IScribeDocumentDefiniti
                         + "row relations are polynomial multiples of r.")),
                     Paragraph(Text("Taking coefficient sections modulo eight transfers this "
                         + "description to V(x⁸). Appending r(x⁸) to the first four observation "
-                        + "rows gives a determinant evaluating to 16 at x = 1. These first "
-                        + "four dilations are therefore polynomially independent, which "
-                        + "excludes orders zero through three."))),
+                        + "rows gives a determinant evaluating to 16 at x = 1. A relation among "
+                        + "the four dilations would give an observation row combination equal "
+                        + "to a polynomial multiple of r(x⁸). The nonzero determinant forces "
+                        + "all coefficients of that combination to vanish.")),
+                    Paragraph(Text("Thus F(x), F(x²), F(x⁴), and F(x⁸) are linearly independent "
+                        + "over ℚ[x]. If p₀F(x) + p₁F(x²) + p₂F(x⁴) + p₃F(x⁸) = 0 in ℚ[[x]] "
+                        + "with p₀, p₁, p₂, p₃ in ℚ[x], then p₀ = p₁ = p₂ = p₃ = 0. "
+                        + "This excludes homogeneous orders zero through three."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("ding-2026-thue-morse-mahler-order"),
