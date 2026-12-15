@@ -24,14 +24,14 @@ open Finsupp MvPowerSeries MvPolynomial
 
 namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
-theorem polynomial_order_le_totalDegree {σ : Type*} (p : MvPolynomial σ ℚ)
+private theorem polynomial_order_le_totalDegree {σ : Type*} (p : MvPolynomial σ ℚ)
     (hp : p ≠ 0) : (p : MvPowerSeries σ ℚ).order ≤ p.totalDegree := by
   obtain ⟨d,hd⟩ := MvPolynomial.exists_coeff_ne_zero hp
   apply (MvPowerSeries.order_le (f := (p : MvPowerSeries σ ℚ)) (d := d) hd).trans
   exact_mod_cast (MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr hd) :
     d.degree ≤ p.totalDegree)
 
-theorem polynomial_order_of_homogeneous {σ : Type*} {p : MvPolynomial σ ℚ} {n : ℕ}
+private theorem polynomial_order_of_homogeneous {σ : Type*} {p : MvPolynomial σ ℚ} {n : ℕ}
     (hp : p ≠ 0) (hh : p.IsHomogeneous n) :
     (p : MvPowerSeries σ ℚ).order = n := by
   apply le_antisymm
@@ -45,7 +45,7 @@ theorem polynomial_order_of_homogeneous {σ : Type*} {p : MvPolynomial σ ℚ} {
     rw [← Finsupp.degree_eq_weight_one] at he
     omega
 
-theorem polynomial_homogeneous_of_order_eq_totalDegree {σ : Type*}
+private theorem polynomial_homogeneous_of_order_eq_totalDegree {σ : Type*}
     (p : MvPolynomial σ ℚ) (hp : (p : MvPowerSeries σ ℚ).order = p.totalDegree) :
     p.IsHomogeneous p.totalDegree := by
   intro d hd
@@ -57,7 +57,7 @@ theorem polynomial_homogeneous_of_order_eq_totalDegree {σ : Type*}
   rw [← Finsupp.degree_eq_weight_one]
   exact le_antisymm htop (by exact_mod_cast hlo)
 
-theorem homogeneous_factors {σ : Type*} {p q : MvPolynomial σ ℚ} {n : ℕ}
+private theorem homogeneous_factors {σ : Type*} {p q : MvPolynomial σ ℚ} {n : ℕ}
     (hp : p ≠ 0) (hq : q ≠ 0) (h : (p*q).IsHomogeneous n) :
     p.IsHomogeneous p.totalDegree ∧ q.IsHomogeneous q.totalDegree := by
   have hp' : (p : MvPowerSeries σ ℚ) ≠ 0 := by exact_mod_cast hp
@@ -84,7 +84,7 @@ theorem homogeneous_factors {σ : Type*} {p q : MvPolynomial σ ℚ} {n : ℕ}
     (by rw [← hj,hqdeg])⟩
 
 open UniqueFactorizationMonoid in
-theorem map_normalizedFactors_compose
+private theorem map_normalizedFactors_compose
     {A B : Type*} [CommMonoidWithZero A] [CommMonoidWithZero B]
     [NormalizationMonoid A] [NormalizationMonoid B]
     [UniqueFactorizationMonoid A] [UniqueFactorizationMonoid B]
@@ -104,7 +104,7 @@ theorem map_normalizedFactors_compose
   rw [← hprod.normalizedFactors_eq, normalizedFactors_multiset_prod _ hnot, Multiset.map_map]
   rfl
 
-theorem positive_weights {A : Type*} (s : Multiset A) (w : A → ℕ)
+private theorem positive_weights {A : Type*} (s : Multiset A) (w : A → ℕ)
     (h : ∀ p ∈ s, 0 < w p) :
     s.card ≤ (s.map w).sum ∧
       ((s.map w).sum = s.card → ∀ p ∈ s, w p = 1) := by
@@ -123,7 +123,7 @@ theorem positive_weights {A : Type*} (s : Multiset A) (w : A → ℕ)
       · exact htail.2 (by omega) p hh
 
 open UniqueFactorizationMonoid in
-theorem count_map_and_irreducible
+private theorem count_map_and_irreducible
     {A B : Type*} [CommMonoidWithZero A] [CommMonoidWithZero B]
     [NormalizationMonoid A] [NormalizationMonoid B]
     [UniqueFactorizationMonoid A] [UniqueFactorizationMonoid B]
@@ -155,7 +155,7 @@ theorem count_map_and_irreducible
   rw [hr, Multiset.prod_singleton] at hass
   exact (hass.prime_iff.mp hprime).irreducible
 
-theorem homogeneous_killCompl {α β : Type*} {e : α ↪ β} {p : MvPolynomial β ℚ} {n : ℕ}
+private theorem homogeneous_killCompl {α β : Type*} {e : α ↪ β} {p : MvPolynomial β ℚ} {n : ℕ}
     (hp : p.IsHomogeneous n) : (p.killCompl e.injective).IsHomogeneous n := by
   intro d hd
   rw [MvPolynomial.coeff_killCompl] at hd
@@ -170,7 +170,7 @@ noncomputable local instance polynomialNormalization (n : ℕ) :
   UniqueFactorizationMonoid.strongNormalizationMonoid.toNormalizationMonoid
 
 open UniqueFactorizationMonoid in
-theorem factor_count_restrict {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem factor_count_restrict {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d) (hfn : window n f ≠ 0) :
     (normalizedFactors (window m f)).card ≤ (normalizedFactors (window n f)).card ∧
     ((normalizedFactors (window n f)).card = (normalizedFactors (window m f)).card →
@@ -208,7 +208,7 @@ open UniqueFactorizationMonoid in
 noncomputable def windowFactorCount (f : QSym) (n : ℕ) : ℕ :=
   (normalizedFactors (window n f)).card
 
-theorem window_factor_count_eventually_constant {f : QSym} {d : ℕ}
+private theorem window_factor_count_eventually_constant {f : QSym} {d : ℕ}
     (hf : f ≠ 0) (hhom : f.1.IsHomogeneous d) :
     ∃ n : ℕ, ∀ m ≥ n, window m f ≠ 0 ∧ windowFactorCount f m = windowFactorCount f n := by
   classical
@@ -225,7 +225,7 @@ theorem window_factor_count_eventually_constant {f : QSym} {d : ℕ}
   omega
 
 open UniqueFactorizationMonoid in
-theorem normalizedFactors_of_window_restrict {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem normalizedFactors_of_window_restrict {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d) (hfn : window n f ≠ 0)
     (hc : windowFactorCount f n = windowFactorCount f m) :
     normalizedFactors (window n f) = (normalizedFactors (window m f)).map
@@ -252,7 +252,7 @@ noncomputable def windowFactorSet (f : QSym) (n : ℕ) : Finset (MvPolynomial (F
   exact (normalizedFactors (window n f)).toFinset
 
 open UniqueFactorizationMonoid in
-theorem window_factor_set_image {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem window_factor_set_image {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d) (hfn : window n f ≠ 0)
     (hc : windowFactorCount f n = windowFactorCount f m) :
     (windowFactorSet f m).image (normalize ∘ MvPolynomial.killCompl e.injective) =
@@ -262,13 +262,13 @@ theorem window_factor_set_image {m n d : ℕ} (e : Fin n ↪o Fin m)
   simp only [windowFactorSet, Finset.mem_image, Multiset.mem_toFinset]
   rw [normalizedFactors_of_window_restrict e hf hfn hc, Multiset.mem_map]
 
-theorem window_factor_set_card_le (f : QSym) (n : ℕ) :
+private theorem window_factor_set_card_le (f : QSym) (n : ℕ) :
     (windowFactorSet f n).card ≤ windowFactorCount f n := by
   classical
   unfold windowFactorSet windowFactorCount
   exact Multiset.toFinset_card_le _
 
-theorem window_factor_set_eventually_constant {f : QSym} {d : ℕ}
+private theorem window_factor_set_eventually_constant {f : QSym} {d : ℕ}
     (hf : f ≠ 0) (hhom : f.1.IsHomogeneous d) :
     ∃ n : ℕ, ∀ m ≥ n, window m f ≠ 0 ∧ windowFactorCount f m = windowFactorCount f n ∧
       (windowFactorSet f m).card = (windowFactorSet f n).card := by
@@ -290,7 +290,7 @@ theorem window_factor_set_eventually_constant {f : QSym} {d : ℕ}
     ⟨m,hn.trans hm,rfl⟩)
   omega
 
-theorem killCompl_comp_eq {α β γ : Type*} (e : α ↪ β) (g : β ↪ γ)
+private theorem killCompl_comp_eq {α β γ : Type*} (e : α ↪ β) (g : β ↪ γ)
     (p : MvPolynomial γ ℚ) :
     MvPolynomial.killCompl e.injective (MvPolynomial.killCompl g.injective p) =
       MvPolynomial.killCompl (e.trans g).injective p := by
@@ -300,12 +300,12 @@ theorem killCompl_comp_eq {α β γ : Type*} (e : α ↪ β) (g : β ↪ γ)
     MvPolynomial.coeff_killCompl, ← Finsupp.mapDomain_comp]
   rfl
 
-theorem unit_is_constant {α : Type*} {u : MvPolynomial α ℚ} (hu : IsUnit u) :
+private theorem unit_is_constant {α : Type*} {u : MvPolynomial α ℚ} (hu : IsUnit u) :
     u = MvPolynomial.C (u.coeff 0) :=
   MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp
     (MvPolynomial.isUnit_iff_totalDegree_of_isReduced.mp hu).2
 
-theorem associated_eq_of_killCompl_eq {α β : Type*} (e : α ↪ β)
+private theorem associated_eq_of_killCompl_eq {α β : Type*} (e : α ↪ β)
     {p q : MvPolynomial β ℚ} (ha : Associated p q)
     (hp : MvPolynomial.killCompl e.injective p ≠ 0)
     (he : MvPolynomial.killCompl e.injective p = MvPolynomial.killCompl e.injective q) :
@@ -325,7 +325,7 @@ theorem associated_eq_of_killCompl_eq {α β : Type*} (e : α ↪ β)
   exact hu
 
 open UniqueFactorizationMonoid in
-theorem associated_of_same_restriction {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem associated_of_same_restriction {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d)
     (hfn : window n f ≠ 0) (hfm : window m f ≠ 0)
     (hc : windowFactorCount f n = windowFactorCount f m)
@@ -356,7 +356,7 @@ theorem associated_of_same_restriction {m n d : ℕ} (e : Fin n ↪o Fin m)
   exact normalize_eq_normalize_iff_associated.mp heq
 
 open UniqueFactorizationMonoid in
-theorem lift_irreducible_factor {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem lift_irreducible_factor {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d)
     (hfn : window n f ≠ 0) (hc : windowFactorCount f n = windowFactorCount f m)
     {p : MvPolynomial (Fin n) ℚ} (hp : Irreducible p) (hpd : p ∣ window n f) :
@@ -384,7 +384,7 @@ theorem lift_irreducible_factor {m n d : ℕ} (e : Fin n ↪o Fin m)
   exact hu
 
 open UniqueFactorizationMonoid in
-theorem restricted_window_factor_irreducible {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem restricted_window_factor_irreducible {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d)
     (hfn : window n f ≠ 0) (hfm : window m f ≠ 0)
     (hc : windowFactorCount f n = windowFactorCount f m)
@@ -398,7 +398,7 @@ theorem restricted_window_factor_irreducible {m n d : ℕ} (e : Fin n ↪o Fin m
   exact ((normalize_associated p).map
     (MvPolynomial.killCompl (R := ℚ) e.injective).toRingHom.toMonoidHom).irreducible_iff.mp hi
 
-theorem lift_irreducible_factor_unique {m n d : ℕ} (e : Fin n ↪o Fin m)
+private theorem lift_irreducible_factor_unique {m n d : ℕ} (e : Fin n ↪o Fin m)
     {f : QSym} (hf : f.1.IsHomogeneous d)
     (hfn : window n f ≠ 0) (hfm : window m f ≠ 0)
     (hc : windowFactorCount f n = windowFactorCount f m)
@@ -424,7 +424,7 @@ namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 def FixesInitial {k n m : ℕ} (hn : k ≤ n) (hm : k ≤ m) (e : Fin n ↪o Fin m) : Prop :=
   (Fin.castLEEmb hn).trans e.toEmbedding = Fin.castLEEmb hm
 
-theorem coherent_factorizations {f : QSym} {k d : ℕ}
+private theorem coherent_factorizations {f : QSym} {k d : ℕ}
     (hhom : f.1.IsHomogeneous d)
     (hstab : ∀ n ≥ k, window n f ≠ 0 ∧
       windowFactorCount f n = windowFactorCount f k ∧
@@ -508,7 +508,7 @@ def prefixOrder {n m : ℕ} (k : ℕ) (e : Fin n ↪o Fin m) :
       change i.val-k < j.val-k
       omega
 
-theorem prefixOrder_fixes {n m : ℕ} (k : ℕ) (e : Fin n ↪o Fin m) :
+private theorem prefixOrder_fixes {n m : ℕ} (k : ℕ) (e : Fin n ↪o Fin m) :
     FixesInitial (Nat.le_add_right k n) (Nat.le_add_right k m) (prefixOrder k e) := by
   apply Function.Embedding.ext
   intro i
@@ -517,7 +517,7 @@ theorem prefixOrder_fixes {n m : ℕ} (k : ℕ) (e : Fin n ↪o Fin m) :
   rw [dite_eq_left i.isLt]
   rfl
 
-theorem skipPrefix_prefixOrder {n m : ℕ} (k : ℕ) (e : Fin n ↪o Fin m) :
+private theorem skipPrefix_prefixOrder {n m : ℕ} (k : ℕ) (e : Fin n ↪o Fin m) :
     (skipPrefix k n).toEmbedding.trans (prefixOrder k e).toEmbedding =
       e.toEmbedding.trans (skipPrefix k m).toEmbedding := by
   apply Function.Embedding.ext
@@ -563,7 +563,7 @@ namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 def WindowCoherent (P : ∀ n, MvPolynomial (Fin n) ℚ) : Prop :=
   ∀ n m (e : Fin n ↪o Fin m), MvPolynomial.killCompl e.injective (P m) = P n
 
-theorem coefficient_eq_of_window_coherent {P : ∀ n, MvPolynomial (Fin n) ℚ}
+private theorem coefficient_eq_of_window_coherent {P : ∀ n, MvPolynomial (Fin n) ℚ}
     (hc : WindowCoherent P) {n m : ℕ}
     (x : Fin n →₀ ℕ) (y : Fin m →₀ ℕ)
     (he : x.embDomain Fin.valEmbedding = y.embDomain Fin.valEmbedding) :
@@ -623,7 +623,7 @@ theorem assembleSeries_quasisymmetric {P : ∀ n, MvPolynomial (Fin n) ℚ}
   rw [← hy,assembleSeries_coeff hc,← hx,assembleSeries_coeff hc]
   exact hres
 
-theorem assembleSeries_homogeneous {P : ∀ n, MvPolynomial (Fin n) ℚ}
+private theorem assembleSeries_homogeneous {P : ∀ n, MvPolynomial (Fin n) ℚ}
     (hc : WindowCoherent P) {n : ℕ} (hh : ∀ m, (P m).IsHomogeneous n) :
     (assembleSeries P).IsHomogeneous n := by
   intro d hd
@@ -642,7 +642,7 @@ noncomputable def assemble {P : ∀ n, MvPolynomial (Fin n) ℚ}
     ⟨n, fun _ hd => MvPowerSeries.IsHomogeneous.coeff_eq_zero
       (assembleSeries_homogeneous hc hh) hd.ne'⟩⟩
 
-theorem assemble_window {P : ∀ n, MvPolynomial (Fin n) ℚ}
+private theorem assemble_window {P : ∀ n, MvPolynomial (Fin n) ℚ}
     (hc : WindowCoherent P) {n : ℕ} (hh : ∀ m, (P m).IsHomogeneous n) (m : ℕ) :
     window m (assemble hc hh) = P m := by
   apply MvPolynomial.ext
@@ -659,13 +659,13 @@ theorem window_ext {f g : QSym} (h : ∀ n, window n f = window n g) : f = g := 
   rw [← hx, ← window_coeff, ← window_coeff]
   exact congrArg (fun p : MvPolynomial (Fin n) ℚ => p.coeff x) (h n)
 
-theorem tail_product {k : ℕ} {f : QSym} {P Q : ∀ n, MvPolynomial (Fin n) ℚ}
+private theorem tail_product {k : ℕ} {f : QSym} {P Q : ∀ n, MvPolynomial (Fin n) ℚ}
     (he : ∀ n ≥ k, P n * Q n = window n f) (n : ℕ) :
     removePrefix k P n * removePrefix k Q n = window n f := by
   unfold removePrefix
   rw [← map_mul, he _ (Nat.le_add_right k n), window_order_restrict]
 
-theorem assemble_tail_factors {k a b : ℕ} {f : QSym}
+private theorem assemble_tail_factors {k a b : ℕ} {f : QSym}
     {P Q : ∀ n, MvPolynomial (Fin n) ℚ}
     (he : ∀ n ≥ k, P n * Q n = window n f)
     (hP : ∀ n m (hn : k ≤ n) (hm : k ≤ m) (e : Fin n ↪o Fin m),
@@ -687,7 +687,7 @@ theorem assemble_tail_factors {k a b : ℕ} {f : QSym}
   rw [map_mul,assemble_window,assemble_window]
   exact tail_product he n
 
-theorem window_irreducible_of_lower_irreducible {f : QSym} {d n m : ℕ}
+private theorem window_irreducible_of_lower_irreducible {f : QSym} {d n m : ℕ}
     (hhom : f.1.IsHomogeneous d) (hnm : n ≤ m) (h : Irreducible (window n f)) :
     Irreducible (window m f) := by
   let e := Fin.castLEOrderEmb hnm

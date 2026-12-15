@@ -22,26 +22,26 @@ namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 noncomputable def headAt (m k : ℕ) (tail : ℕ →₀ ℕ) : ℕ →₀ ℕ :=
   (degreeHead k tail).embDomain (shiftBy m).toEmbedding
 
-theorem degreeHead_at_zero (k : ℕ) (tail : ℕ →₀ ℕ) : degreeHead k tail 0 = k := by
+private theorem degreeHead_at_zero (k : ℕ) (tail : ℕ →₀ ℕ) : degreeHead k tail 0 = k := by
   have hz : (tail.embDomain ⟨Nat.succ,Nat.succ_injective⟩) 0 = 0 := by
     apply embDomain_of_notMem_range
     rintro ⟨j,hj⟩
     exact Nat.succ_ne_zero j hj
   simp [degreeHead,hz]
 
-theorem headAt_at_head (m k : ℕ) (tail : ℕ →₀ ℕ) : headAt m k tail m = k := by
+private theorem headAt_at_head (m k : ℕ) (tail : ℕ →₀ ℕ) : headAt m k tail m = k := by
   have he := Finsupp.embDomain_apply_self (shiftBy m).toEmbedding (degreeHead k tail) 0
   change headAt m k tail (m+0) = _ at he
   simpa [degreeHead_at_zero] using he
 
-theorem headAt_below_head {i m : ℕ} (hi : i < m) (k : ℕ) (tail : ℕ →₀ ℕ) :
+private theorem headAt_below_head {i m : ℕ} (hi : i < m) (k : ℕ) (tail : ℕ →₀ ℕ) :
     headAt m k tail i = 0 := by
   apply Finsupp.embDomain_of_notMem_range
   rintro ⟨j,hj⟩
   change m+j = i at hj
   omega
 
-theorem headAt_unique {i j a b : ℕ} (ha : 0 < a) (hb : 0 < b)
+private theorem headAt_unique {i j a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     {s t : ℕ →₀ ℕ} (h : headAt i a s = headAt j b t) :
     i = j ∧ a = b ∧ s = t := by
   have hij : i = j := by
@@ -64,7 +64,7 @@ theorem headAt_unique {i j a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     Finsupp.single 0 a + t.embDomain ⟨Nat.succ,Nat.succ_injective⟩ at he
   exact ⟨rfl,rfl,Finsupp.embDomain_injective _ (add_left_cancel he)⟩
 
-theorem headAt_exists {d : ℕ →₀ ℕ} (hd : d ≠ 0) :
+private theorem headAt_exists {d : ℕ →₀ ℕ} (hd : d ≠ 0) :
     ∃ m k tail, 0 < k ∧ headAt m k tail = d := by
   classical
   have hs : d.support.Nonempty := Finsupp.support_nonempty_iff.mpr hd
@@ -84,7 +84,7 @@ theorem headAt_exists {d : ℕ →₀ ℕ} (hd : d ≠ 0) :
   refine ⟨m,t 0,t.comapDomain Nat.succ Nat.succ_injective.injOn,ht0,?_⟩
   rw [headAt,degreeHead_tail,ht]
 
-theorem headAt_degree (m k : ℕ) (tail : ℕ →₀ ℕ) :
+private theorem headAt_degree (m k : ℕ) (tail : ℕ →₀ ℕ) :
     (headAt m k tail).degree = k + tail.degree := by
   rw [headAt,embDomain_eq_mapDomain,degree_mapDomain,degreeHead_degree]
 
@@ -96,7 +96,7 @@ def shiftTail (e : ℕ ↪o ℕ) (m : ℕ) : ℕ ↪o ℕ :=
     have hma : e m < e (m+1+a) := e.strictMono (by omega)
     omega)
 
-theorem headAt_embDomain (e : ℕ ↪o ℕ) (m k : ℕ) (tail : ℕ →₀ ℕ) :
+private theorem headAt_embDomain (e : ℕ ↪o ℕ) (m k : ℕ) (tail : ℕ →₀ ℕ) :
     (headAt m k tail).embDomain e.toEmbedding =
       headAt (e m) k (tail.embDomain (shiftTail e m).toEmbedding) := by
   unfold headAt degreeHead
@@ -114,7 +114,7 @@ theorem headAt_embDomain (e : ℕ ↪o ℕ) (m k : ℕ) (tail : ℕ →₀ ℕ) 
   rw [he]
   omega
 
-theorem headAt_ne_zero (m k : ℕ) (t : ℕ →₀ ℕ) (hk : 0 < k) :
+private theorem headAt_ne_zero (m k : ℕ) (t : ℕ →₀ ℕ) (hk : 0 < k) :
     headAt m k t ≠ 0 := by
   intro h
   have h' := congrArg (fun d : ℕ →₀ ℕ => d m) h
@@ -129,7 +129,7 @@ noncomputable def liftFirstSeries (p : Polynomial QSym) : MvPowerSeries ℕ ℚ 
     let tail := he.choose_spec.choose
     MvPowerSeries.coeff tail (p.coeff (k-1)).1
 
-theorem liftFirstSeries_nonzero_head (p : Polynomial QSym) (m k : ℕ) (t : ℕ →₀ ℕ)
+private theorem liftFirstSeries_nonzero_head (p : Polynomial QSym) (m k : ℕ) (t : ℕ →₀ ℕ)
     (hk : 0 < k) : MvPowerSeries.coeff (headAt m k t) (liftFirstSeries p) =
       MvPowerSeries.coeff t (p.coeff (k-1)).1 := by
   classical
@@ -143,12 +143,12 @@ theorem liftFirstSeries_nonzero_head (p : Polynomial QSym) (m k : ℕ) (t : ℕ 
     (p.coeff (he.choose_spec.choose-1)).1 = _
   exact congrArg₂ (fun k t => MvPowerSeries.coeff t (p.coeff (k-1)).1) heq ht
 
-theorem liftFirstSeries_zero (p : Polynomial QSym) :
+private theorem liftFirstSeries_zero (p : Polynomial QSym) :
     MvPowerSeries.coeff 0 (liftFirstSeries p) = 0 := by
   classical
   simp [liftFirstSeries,MvPowerSeries.coeff_apply]
 
-theorem liftFirstSeries_quasisymmetric (p : Polynomial QSym) :
+private theorem liftFirstSeries_quasisymmetric (p : Polynomial QSym) :
     IsQuasisymmetric (liftFirstSeries p) := by
   intro e
   apply MvPowerSeries.ext
@@ -161,7 +161,7 @@ theorem liftFirstSeries_quasisymmetric (p : Polynomial QSym) :
     liftFirstSeries_nonzero_head _ _ _ _ hk, ← MvPowerSeries.coeff_killCompl,
     (p.coeff (k-1)).2.1 (shiftTail e m)]
 
-theorem liftFirstSeries_bounded (p : Polynomial QSym) :
+private theorem liftFirstSeries_bounded (p : Polynomial QSym) :
     IsBounded (liftFirstSeries p) := by
   let D := (Finset.range (p.natDegree+1)).sup (fun j => j+1+sizeBound (p.coeff j))
   refine ⟨D,fun d hd => ?_⟩
@@ -189,7 +189,7 @@ theorem prepend_eq_firstDifference (f : QSym) :
   rw [prepend_constant,add_comm] at he
   exact he.symm
 
-theorem headAt_zero_index (k : ℕ) (t : ℕ →₀ ℕ) : headAt 0 k t = degreeHead k t := by
+private theorem headAt_zero_index (k : ℕ) (t : ℕ →₀ ℕ) : headAt 0 k t = degreeHead k t := by
   unfold headAt
   have he : (shiftBy 0).toEmbedding = Function.Embedding.refl ℕ := by
     apply Function.Embedding.ext
@@ -199,7 +199,7 @@ theorem headAt_zero_index (k : ℕ) (t : ℕ →₀ ℕ) : headAt 0 k t = degree
   rw [he,embDomain_refl]
   rfl
 
-theorem firstDifference_liftFirst (p : Polynomial QSym) :
+private theorem firstDifference_liftFirst (p : Polynomial QSym) :
     firstDifference (liftFirst p) = p := by
   apply Polynomial.ext
   intro n
@@ -216,7 +216,7 @@ theorem firstDifference_coeff (f : QSym) (k : ℕ) :
     (firstDifference f).coeff k = headQs f (k+1) := by
   rw [firstDifference,Polynomial.coeff_divX,prepend_coeff]
 
-theorem firstDifference_coeff_bound (f : QSym) (k : ℕ) :
+private theorem firstDifference_coeff_bound (f : QSym) (k : ℕ) :
     sizeBound ((firstDifference f).coeff k) ≤ sizeBound f - (k+1) := by
   rw [firstDifference_coeff]
   apply bound_le
@@ -226,7 +226,7 @@ theorem firstDifference_coeff_bound (f : QSym) (k : ℕ) :
   rw [degreeHead_degree]
   omega
 
-theorem firstDifference_support_lt {f : QSym} {k : ℕ} (hk : k ∈ (firstDifference f).support) :
+private theorem firstDifference_support_lt {f : QSym} {k : ℕ} (hk : k ∈ (firstDifference f).support) :
     sizeBound ((firstDifference f).coeff k) < sizeBound f := by
   have hb := firstDifference_coeff_bound f k
   have hf : 0 < sizeBound f := by
@@ -243,7 +243,7 @@ theorem firstDifference_support_lt {f : QSym} {k : ℕ} (hk : k ∈ (firstDiffer
     exact (Polynomial.mem_support_iff.mp hk) (Subtype.ext hz)
   omega
 
-theorem firstDifference_equal_of_positive_coeff {f g : QSym}
+private theorem firstDifference_equal_of_positive_coeff {f g : QSym}
     (h : firstDifference f = firstDifference g) {d : ℕ →₀ ℕ} (hd : d ≠ 0) :
     MvPowerSeries.coeff d f.1 = MvPowerSeries.coeff d g.1 := by
   obtain ⟨m,k,t,hk,rfl⟩ := headAt_exists hd
@@ -276,7 +276,7 @@ open Finsupp MvPowerSeries
 
 namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
-theorem prepend_scalar (r : ℚ) :
+private theorem prepend_scalar (r : ℚ) :
     prepend (algebraMap ℚ QSym r) = Polynomial.C (algebraMap ℚ QSym r) := by
   apply Polynomial.ext
   intro i
@@ -295,10 +295,10 @@ theorem prepend_scalar (r : ℚ) :
     have he := congrArg (fun d : ℕ →₀ ℕ => d 0) h
     exact hi ((degreeHead_at_zero i d).symm.trans he)
 
-theorem firstDifference_scalar (r : ℚ) : firstDifference (algebraMap ℚ QSym r) = 0 := by
+private theorem firstDifference_scalar (r : ℚ) : firstDifference (algebraMap ℚ QSym r) = 0 := by
   rw [firstDifference,prepend_scalar,Polynomial.divX_C]
 
-theorem firstDifference_add (f g : QSym) :
+private theorem firstDifference_add (f g : QSym) :
     firstDifference (f+g) = firstDifference f + firstDifference g := by
   rw [firstDifference,map_add,Polynomial.divX_add]
   rfl
@@ -327,7 +327,7 @@ theorem constant_markComplement (f : QSym) :
   rw [map_add,liftFirstSeries_zero,add_zero]
   simp
 
-theorem markComplement_zero : markComplement 0 = 0 := by
+private theorem markComplement_zero : markComplement 0 = 0 := by
   apply eq_of_firstDifference_const
   · rw [firstDifference_markComplement]
     have hz : firstDifference (0 : QSym) = 0 := by
@@ -336,13 +336,13 @@ theorem markComplement_zero : markComplement 0 = 0 := by
     simp [transformPoly]
   · exact constant_markComplement 0
 
-theorem markComplement_scalar (r : ℚ) : markComplement (algebraMap ℚ QSym r) = algebraMap ℚ QSym r := by
+private theorem markComplement_scalar (r : ℚ) : markComplement (algebraMap ℚ QSym r) = algebraMap ℚ QSym r := by
   apply eq_of_firstDifference_const
   · rw [firstDifference_markComplement,firstDifference_scalar]
     simp [transformPoly]
   · exact constant_markComplement _
 
-theorem transformPoly_sum_on (B : QSym → QSym) (hz : B 0 = 0)
+private theorem transformPoly_sum_on (B : QSym → QSym) (hz : B 0 = 0)
     (p : Polynomial QSym) {s : Finset ℕ} (hs : p.support ⊆ s) :
     transformPoly B p = ∑ j ∈ s, (-Polynomial.X)^j * prepend (B (p.coeff j)) := by
   unfold transformPoly
@@ -350,7 +350,7 @@ theorem transformPoly_sum_on (B : QSym → QSym) (hz : B 0 = 0)
   intro j _ h
   rw [Polynomial.notMem_support_iff.mp h,hz,map_zero,mul_zero]
 
-theorem markComplement_add (f g : QSym) :
+private theorem markComplement_add (f g : QSym) :
     markComplement (f+g) = markComplement f + markComplement g := by
   classical
   generalize hn : max (sizeBound f) (sizeBound g) = n
@@ -391,7 +391,7 @@ theorem markComplement_add (f g : QSym) :
         MvPowerSeries.coeff 0 ((markComplement f).1 + (markComplement g).1)
       rw [map_add,map_add,constant_markComplement,constant_markComplement]
 
-theorem transformPoly_add (p q : Polynomial QSym) :
+private theorem transformPoly_add (p q : Polynomial QSym) :
     transformPoly markComplement (p+q) = transformPoly markComplement p + transformPoly markComplement q := by
   classical
   let s := p.support ∪ q.support
@@ -410,7 +410,7 @@ noncomputable def transformMarkHom : Polynomial QSym →+ Polynomial QSym where
   map_zero' := by simp [transformPoly]
   map_add' := transformPoly_add
 
-theorem transformPoly_monomial (j : ℕ) (c : QSym) :
+private theorem transformPoly_monomial (j : ℕ) (c : QSym) :
     transformPoly markComplement (Polynomial.monomial j c) =
       (-Polynomial.X)^j * prepend (markComplement c) := by
   rw [transformPoly_sum_on _ markComplement_zero _ (Polynomial.support_monomial_subset j c)]
@@ -420,7 +420,7 @@ theorem transformPoly_C (c : QSym) :
     transformPoly markComplement (Polynomial.C c) = prepend (markComplement c) := by
   rw [← Polynomial.monomial_zero_left,transformPoly_monomial,pow_zero,one_mul]
 
-theorem transformPoly_mul_of (p q : Polynomial QSym)
+private theorem transformPoly_mul_of (p q : Polynomial QSym)
     (h : ∀ i ∈ p.support, ∀ j ∈ q.support,
       markComplement (p.coeff i * q.coeff j) =
         markComplement (p.coeff i) * markComplement (q.coeff j)) :
@@ -445,10 +445,10 @@ theorem transformPoly_mul_of (p q : Polynomial QSym)
   rw [Polynomial.monomial_mul_monomial,transformPoly_monomial,h i hi j hj,map_mul,pow_add]
   ring
 
-theorem markComplement_one : markComplement 1 = 1 := by
+private theorem markComplement_one : markComplement 1 = 1 := by
   simpa only [map_one] using markComplement_scalar 1
 
-theorem transformPoly_X_mul (p : Polynomial QSym) :
+private theorem transformPoly_X_mul (p : Polynomial QSym) :
     transformPoly markComplement (Polynomial.X*p) =
       -Polynomial.X * transformPoly markComplement p := by
   have hx : (Polynomial.X : Polynomial QSym) = Polynomial.monomial 1 1 := rfl
@@ -466,7 +466,7 @@ theorem transformPoly_X_mul (p : Polynomial QSym) :
   rw [hphi] at he
   exact he
 
-theorem firstDifference_mul (f g : QSym) :
+private theorem firstDifference_mul (f g : QSym) :
     firstDifference (f*g) = Polynomial.C f * firstDifference g +
       Polynomial.C g * firstDifference f +
       Polynomial.X * (firstDifference f * firstDifference g) := by
@@ -485,7 +485,7 @@ theorem transformPoly_prepend (f : QSym) :
     transformPoly_X_mul,← firstDifference_markComplement,prepend_eq_firstDifference (markComplement f)]
   ring
 
-theorem markComplement_mul (f g : QSym) :
+private theorem markComplement_mul (f g : QSym) :
     markComplement (f*g) = markComplement f * markComplement g := by
   classical
   generalize hN : sizeBound f + sizeBound g = N
@@ -560,17 +560,17 @@ noncomputable def transformMarkRingHom : Polynomial QSym →+* Polynomial QSym w
   map_add' := transformPoly_add
   map_mul' p q := transformPoly_mul_of p q (fun _ _ _ _ => markComplement_mul _ _)
 
-theorem transformMarkRingHom_X :
+private theorem transformMarkRingHom_X :
     transformMarkRingHom (Polynomial.X : Polynomial QSym) = -Polynomial.X := by
   change transformPoly markComplement (Polynomial.monomial 1 1) = _
   rw [transformPoly_monomial,pow_one,markComplement_one,map_one,mul_one]
 
-theorem transformMarkRingHom_monomial (i : ℕ) (c : QSym) :
+private theorem transformMarkRingHom_monomial (i : ℕ) (c : QSym) :
     transformMarkRingHom (Polynomial.monomial i c) =
       (-Polynomial.X)^i * prepend (markComplement c) :=
   transformPoly_monomial i c
 
-theorem transformMark_twice_of (p : Polynomial QSym)
+private theorem transformMark_twice_of (p : Polynomial QSym)
     (h : ∀ i ∈ p.support, markComplement (markComplement (p.coeff i)) = p.coeff i) :
     transformMarkRingHom (transformMarkRingHom p) = p := by
   calc
@@ -595,7 +595,7 @@ theorem transformMark_twice_of (p : Polynomial QSym)
       rw [hE,h i hi,mul_comm,Polynomial.C_mul_X_pow_eq_monomial]
     _ = p := p.as_sum_support.symm
 
-theorem markComplement_twice (f : QSym) : markComplement (markComplement f) = f := by
+private theorem markComplement_twice (f : QSym) : markComplement (markComplement f) = f := by
   classical
   generalize hN : sizeBound f = N
   induction N using Nat.strong_induction_on generalizing f with

@@ -21,7 +21,7 @@ open Finsupp MvPowerSeries MvPolynomial
 
 namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
-theorem totalDegree_le_from_coeff {α : Type*} {p : MvPolynomial α ℚ} {n : ℕ}
+private theorem totalDegree_le_from_coeff {α : Type*} {p : MvPolynomial α ℚ} {n : ℕ}
     (h : ∀ d : α →₀ ℕ, n < d.degree → p.coeff d = 0) :
     p.totalDegree ≤ n := by
   apply Finset.sup_le
@@ -29,7 +29,7 @@ theorem totalDegree_le_from_coeff {α : Type*} {p : MvPolynomial α ℚ} {n : �
   change d.degree ≤ n
   exact le_of_not_gt (fun hlt => (MvPolynomial.mem_support_iff.mp hd) (h d hlt))
 
-theorem window_degree_le_sizeBound (f : QSym) (n : ℕ) :
+private theorem window_degree_le_sizeBound (f : QSym) (n : ℕ) :
     (window n f).totalDegree ≤ sizeBound f := by
   apply totalDegree_le_from_coeff
   intro d hd
@@ -38,7 +38,7 @@ theorem window_degree_le_sizeBound (f : QSym) (n : ℕ) :
   apply bound_spec
   rwa [embDomain_eq_mapDomain, degree_mapDomain]
 
-theorem degree_killCompl_le {α β : Type*} (e : α ↪ β) (p : MvPolynomial β ℚ) :
+private theorem degree_killCompl_le {α β : Type*} (e : α ↪ β) (p : MvPolynomial β ℚ) :
     (MvPolynomial.killCompl e.injective p).totalDegree ≤ p.totalDegree := by
   apply totalDegree_le_from_coeff
   intro d hd
@@ -60,7 +60,7 @@ noncomputable def assembleBounded {P : ∀ n, MvPolynomial (Fin n) ℚ}
     rw [← hx, embDomain_eq_mapDomain, degree_mapDomain] at hd
     exact (not_lt_of_ge (hdeg.trans (hb n))) hd⟩⟩
 
-theorem assembleBounded_window {P : ∀ n, MvPolynomial (Fin n) ℚ}
+private theorem assembleBounded_window {P : ∀ n, MvPolynomial (Fin n) ℚ}
     (hc : WindowCoherent P) {D : ℕ} (hb : ∀ n, (P n).totalDegree ≤ D) (n : ℕ) :
     window n (assembleBounded hc hb) = P n := by
   apply MvPolynomial.ext
@@ -69,7 +69,7 @@ theorem assembleBounded_window {P : ∀ n, MvPolynomial (Fin n) ℚ}
   rw [window_coeff]
   exact assembleSeries_coeff hc d
 
-theorem dvd_of_eventually_window_dvd {p a : QSym} {k : ℕ}
+private theorem dvd_of_eventually_window_dvd {p a : QSym} {k : ℕ}
     (hne : ∀ n ≥ k, window n p ≠ 0)
     (h : ∀ n ≥ k, window n p ∣ window n a) : p ∣ a := by
   classical
@@ -142,7 +142,7 @@ open Finsupp MvPowerSeries MvPolynomial
 
 namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
-theorem cons_embed_fin (n k : ℕ) (d : Fin n →₀ ℕ) :
+private theorem cons_embed_fin (n k : ℕ) (d : Fin n →₀ ℕ) :
     (d.cons k).embDomain (Fin.valEmbedding (n := n+1)) =
       degreeHead k (d.embDomain Fin.valEmbedding) := by
   apply Finsupp.ext
@@ -187,7 +187,7 @@ theorem cons_embed_fin (n k : ℕ) (d : Fin n →₀ ℕ) :
     rintro ⟨j,rfl⟩
     exact hi (Nat.succ_lt_succ j.isLt)
 
-theorem window_prepend (f : QSym) (n : ℕ) :
+private theorem window_prepend (f : QSym) (n : ℕ) :
     Polynomial.map (window n) (prepend f) =
       MvPolynomial.finSuccEquiv ℚ n (window (n+1) f) := by
   apply Polynomial.ext
@@ -233,7 +233,7 @@ open Finsupp MvPowerSeries
 
 namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
-theorem match_prime_pairs {R : Type*} [CommMonoidWithZero R] [IsCancelMulZero R]
+private theorem match_prime_pairs {R : Type*} [CommMonoidWithZero R] [IsCancelMulZero R]
     {a b c d : R} (ha : Prime a) (_hb : Prime b) (hc : Prime c) (hd : Prime d)
     (he : a*b = c*d) :
     (Associated a c ∧ Associated b d) ∨ (Associated a d ∧ Associated b c) := by
@@ -256,7 +256,7 @@ theorem match_prime_pairs {R : Type*} [CommMonoidWithZero R] [IsCancelMulZero R]
     rw [hcancel]
     exact associated_unit_mul_left c u u.isUnit
 
-theorem associated_of_frequently_associated_windows {a b : QSym}
+private theorem associated_of_frequently_associated_windows {a b : QSym}
     (ha : a ≠ 0) (hb : b ≠ 0)
     (h : ∀ N : ℕ, ∃ n ≥ N, Associated (window n a) (window n b)) :
     Associated a b := by
@@ -276,7 +276,7 @@ theorem associated_of_frequently_associated_windows {a b : QSym}
 noncomputable def childPoly (strict : Bool) (f : QSym) : Polynomial QSym :=
   if strict then Polynomial.C f else prepend f
 
-theorem child_window_constant (strict : Bool) (f : QSym) (n : ℕ) :
+private theorem child_window_constant (strict : Bool) (f : QSym) (n : ℕ) :
     Polynomial.constantCoeff (Polynomial.map (window n) (childPoly strict f)) = window n f := by
   change (Polynomial.map (window n) (childPoly strict f)).coeff 0 = _
   rw [Polynomial.coeff_map]
@@ -284,7 +284,7 @@ theorem child_window_constant (strict : Bool) (f : QSym) (n : ℕ) :
   | false => simp [childPoly, prepend_constant]
   | true => simp [childPoly]
 
-theorem child_window_eventually_prime (strict : Bool) {p : QSym} {d : ℕ}
+private theorem child_window_eventually_prime (strict : Bool) {p : QSym} {d : ℕ}
     (hp : Irreducible p) (hh : p.1.IsHomogeneous d) (hd : 0 < d) :
     ∃ k : ℕ, ∀ n ≥ k, Prime (Polynomial.map (window n) (childPoly strict p)) := by
   obtain ⟨k,hwin⟩ := irreducible_window_eventually hp hh hd
@@ -298,7 +298,7 @@ theorem child_window_eventually_prime (strict : Bool) {p : QSym} {d : ℕ}
     exact (MulEquiv.prime_iff (MvPolynomial.finSuccEquiv ℚ n).toRingEquiv.toMulEquiv).mpr
       (UniqueFactorizationMonoid.irreducible_iff_prime.mp (hwin (n+1) (by omega)))
 
-theorem child_window_eventually_degree (strict : Bool) {p : QSym} (hp : Irreducible p) :
+private theorem child_window_eventually_degree (strict : Bool) {p : QSym} (hp : Irreducible p) :
     ∃ k : ℕ, ∀ n ≥ k,
       ((Polynomial.map (window n) (childPoly strict p)).natDegree = 0 ↔ strict = true) := by
   cases strict with
@@ -327,7 +327,7 @@ structure ReconstructibleChild where
 noncomputable def ReconstructibleChild.factor (a : ReconstructibleChild) : Polynomial QSym :=
   childPoly a.weakStrict a.series
 
-theorem ReconstructibleChild.eventually (a : ReconstructibleChild) :
+private theorem ReconstructibleChild.eventually (a : ReconstructibleChild) :
     ∃ k : ℕ, ∀ n ≥ k,
       Prime (Polynomial.map (window n) a.factor) ∧
       ((Polynomial.map (window n) a.factor).natDegree = 0 ↔ a.weakStrict = true) := by
@@ -336,7 +336,7 @@ theorem ReconstructibleChild.eventually (a : ReconstructibleChild) :
   exact ⟨max k j,fun n hn => ⟨hk n (le_trans (le_max_left k j) hn),
     hj n (le_trans (le_max_right k j) hn)⟩⟩
 
-theorem ReconstructibleChild.associated_matches {a b : ReconstructibleChild}
+private theorem ReconstructibleChild.associated_matches {a b : ReconstructibleChild}
     (h : ∀ N : ℕ, ∃ n ≥ N,
       Associated (Polynomial.map (window n) a.factor) (Polynomial.map (window n) b.factor)) :
     a.weakStrict = b.weakStrict ∧ Associated a.series b.series := by
@@ -357,7 +357,7 @@ theorem ReconstructibleChild.associated_matches {a b : ReconstructibleChild}
     (Polynomial.constantCoeff (Polynomial.map (window n) (childPoly b.weakStrict b.series))) at he
   rwa [child_window_constant,child_window_constant] at he
 
-theorem eventually_or_frequently {A B : ℕ → Prop} {K : ℕ}
+private theorem eventually_or_frequently {A B : ℕ → Prop} {K : ℕ}
     (h : ∀ n ≥ K, A n ∨ B n) :
     (∀ N : ℕ, ∃ n ≥ N, A n) ∨ (∀ N : ℕ, ∃ n ≥ N, B n) := by
   by_cases ha : ∀ N : ℕ, ∃ n ≥ N, A n

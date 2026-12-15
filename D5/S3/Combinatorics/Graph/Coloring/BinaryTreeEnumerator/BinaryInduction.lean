@@ -26,7 +26,8 @@ variable {V : Type} [PartialOrder V] [Fintype V]
 def strictMark (label : V ≃ Fin (Fintype.card V)) (r c : V) : Bool :=
   decide (label c < label r)
 
-theorem root_threshold_iff {f : V → ℕ} (label : V ≃ Fin (Fintype.card V)) (r c : V) :
+omit [PartialOrder V] in
+private theorem root_threshold_iff {f : V → ℕ} (label : V ≃ Fin (Fintype.card V)) (r c : V) :
     f r + thresholdOfMark (strictMark label r c) ≤ f c ↔
       f r ≤ f c ∧ (label c < label r → f r < f c) := by
   by_cases h : label c < label r
@@ -34,7 +35,7 @@ theorem root_threshold_iff {f : V → ℕ} (label : V ≃ Fin (Fintype.card V)) 
     omega
   · simp [strictMark,thresholdOfMark,h]
 
-theorem valid_restrict_upper {c : V} [Fintype (Ici c)]
+private theorem valid_restrict_upper {c : V} [Fintype (Ici c)]
     {label : V ≃ Fin (Fintype.card V)} {a : Ici c ≃ Fin (Fintype.card (Ici c))}
     (ha : ∀ x y, a x < a y ↔ label x.1 < label y.1)
     {f : V → ℕ} (hf : Valid label f) :
@@ -44,7 +45,7 @@ theorem valid_restrict_upper {c : V} [Fintype (Ici c)]
   have h := (valid_covBy label f).mp hf x.1 y.1 (covBy_upper_iff.mp hxy)
   exact ⟨h.1,fun hy => h.2 ((ha y x).mp hy)⟩
 
-theorem valid_root_branches {r u v : V} [Fintype (Ici u)] [Fintype (Ici v)]
+private theorem valid_root_branches {r u v : V} [Fintype (Ici u)] [Fintype (Ici v)]
     (hG : (SimpleGraph.hasse V).IsAcyclic)
     (hr : ∀ x, r ≤ x) (hu : r ⋖ u) (hv : r ⋖ v) (hne : u ≠ v)
     (hchildren : ∀ c, r ⋖ c → c = u ∨ c = v)
@@ -92,12 +93,13 @@ theorem valid_root_branches {r u v : V} [Fintype (Ici u)] [Fintype (Ici v)]
       have h := (valid_covBy b _).mp hvalid x' y' (covBy_upper_iff.mpr hxy)
       exact ⟨h.1,fun hlt => h.2 ((hb y' x').mpr hlt)⟩
 
-theorem weight_of_equiv {W : Type*} [Fintype W]
+omit [PartialOrder V] in
+private theorem weight_of_equiv {W : Type*} [Fintype W]
     (e : W ≃ V) (f : V → ℕ) : weight (f ∘ e) = weight f := by
   unfold weight
   exact Fintype.sum_equiv e _ _ (fun _ => rfl)
 
-theorem enumerator_of_root_branches {r u v : V} [Fintype (Ici u)] [Fintype (Ici v)]
+private theorem enumerator_of_root_branches {r u v : V} [Fintype (Ici u)] [Fintype (Ici v)]
     (hG : (SimpleGraph.hasse V).IsAcyclic)
     (hr : ∀ x, r ≤ x) (hu : r ⋖ u) (hv : r ⋖ v) (hne : u ≠ v)
     (hchildren : ∀ c, r ⋖ c → c = u ∨ c = v)
@@ -146,7 +148,7 @@ def BinaryRooted (V : Type) [PartialOrder V] : Prop :=
 
 variable {V : Type} [Fintype V] [PartialOrder V]
 
-theorem BinaryRooted.upper (H : BinaryRooted V) (c : V) : BinaryRooted (Ici c) := by
+private theorem BinaryRooted.upper (H : BinaryRooted V) (c : V) : BinaryRooted (Ici c) := by
   refine ⟨coverGraph_upper_isTree H.1.isAcyclic, ?_, ?_⟩
   · let r : Ici c := ⟨c,le_rfl⟩
     refine ⟨r,fun x hx => (not_lt_of_ge x.2) hx,?_⟩
@@ -156,7 +158,7 @@ theorem BinaryRooted.upper (H : BinaryRooted V) (c : V) : BinaryRooted (Ici c) :
     rw [Nat.card_congr (upper_cover_equiv x)]
     exact H.2.2 x.1
 
-theorem card_upper_less {r c : V} [Fintype (Ici c)] (h : r < c) :
+private theorem card_upper_less {r c : V} [Fintype (Ici c)] (h : r < c) :
     Fintype.card (Ici c) < Fintype.card V := by
   apply Fintype.card_lt_of_injective_not_surjective
     (fun x : Ici c => (x : V)) Subtype.val_injective
@@ -171,13 +173,13 @@ def reverseLabel (label : V ≃ Fin (Fintype.card V)) : V ≃ Fin (Fintype.card 
   label.trans Fin.revPerm
 
 omit [PartialOrder V] in
-theorem reverseLabel_lt (label : V ≃ Fin (Fintype.card V)) (x y : V) :
+private theorem reverseLabel_lt (label : V ≃ Fin (Fintype.card V)) (x y : V) :
     reverseLabel label x < reverseLabel label y ↔ label y < label x := by
   change (label x).rev < (label y).rev ↔ _
   exact Fin.rev_lt_rev
 
 omit [PartialOrder V] in
-theorem strictMark_reverse (label : V ≃ Fin (Fintype.card V)) {r c : V} (h : r ≠ c) :
+private theorem strictMark_reverse (label : V ≃ Fin (Fintype.card V)) {r c : V} (h : r ≠ c) :
     strictMark (reverseLabel label) r c = !(strictMark label r c) := by
   have hne : label r ≠ label c := fun e => h (label.injective e)
   rcases lt_or_gt_of_ne hne with hr | hc
@@ -186,19 +188,19 @@ theorem strictMark_reverse (label : V ≃ Fin (Fintype.card V)) {r c : V} (h : r
   · have he := (reverseLabel_lt label r c).mpr hc
     simp [strictMark,he.le,hc]
 
-theorem enumerator_nonzero (label : V ≃ Fin (Fintype.card V)) : enumerator label ≠ 0 := by
+private theorem enumerator_nonzero (label : V ≃ Fin (Fintype.card V)) : enumerator label ≠ 0 := by
   obtain ⟨d,hd⟩ := coefficient_one label
   intro hz
   rw [hz] at hd
   change MvPowerSeries.coeff d 0 = 1 at hd
   simp at hd
 
-theorem enumerator_const_zero (label : V ≃ Fin (Fintype.card V)) [Nonempty V] :
+private theorem enumerator_const_zero (label : V ≃ Fin (Fintype.card V)) [Nonempty V] :
     MvPowerSeries.coeff 0 (enumerator label).1 = 0 :=
   MvPowerSeries.IsHomogeneous.coeff_eq_zero (partitionSeries_homogeneous label)
     (by change 0 ≠ Fintype.card V; exact (Fintype.card_pos : 0 < Fintype.card V).ne)
 
-theorem firstDifference_singleton (label : V ≃ Fin (Fintype.card V)) (r : V)
+private theorem firstDifference_singleton (label : V ≃ Fin (Fintype.card V)) (r : V)
     (hr : ∀ x, x = r) : firstDifference (enumerator label) = 1 := by
   classical
   let : Unique V := {default := r,uniq := hr}
@@ -246,7 +248,7 @@ theorem firstDifference_singleton (label : V ≃ Fin (Fintype.card V)) (r : V)
     rw [degreeHead_degree,hcard]
     omega
 
-theorem firstDifference_of_prepend_eq {t : QSym} {p : Polynomial QSym}
+private theorem firstDifference_of_prepend_eq {t : QSym} {p : Polynomial QSym}
     (h : prepend t = Polynomial.C t + Polynomial.X * p) : firstDifference t = p := by
   apply Polynomial.ext
   intro n
@@ -254,7 +256,7 @@ theorem firstDifference_of_prepend_eq {t : QSym} {p : Polynomial QSym}
   have hc := congrArg (fun q : Polynomial QSym => q.coeff (n+1)) he
   simpa [Polynomial.coeff_add,Polynomial.coeff_X_mul,Polynomial.coeff_C] using hc
 
-theorem transform_child_factor (s : Bool) (f : QSym) :
+private theorem transform_child_factor (s : Bool) (f : QSym) :
     transformMarkRingHom (childPoly s f) = childPoly (!s) (markComplement f) := by
   cases s with
   | true =>
@@ -264,7 +266,7 @@ theorem transform_child_factor (s : Bool) (f : QSym) :
     change transformPoly markComplement (prepend f) = Polynomial.C (markComplement f)
     exact transformPoly_prepend f
 
-theorem irreducible_of_complement (f : QSym) (h : Irreducible (markComplement f)) :
+private theorem irreducible_of_complement (f : QSym) (h : Irreducible (markComplement f)) :
     Irreducible f := (MulEquiv.irreducible_iff markComplementEquiv.toMulEquiv).mp h
 
 def RootOrientation (sa sb : Bool) (a b : ℕ) : Prop :=
@@ -274,11 +276,11 @@ def RootOrientation (sa sb : Bool) (a b : ℕ) : Prop :=
   | false,true => a ≤ b
   | false,false => False
 
-theorem good_orientation_or_complement (sa sb : Bool) (a b : ℕ) :
+private theorem good_orientation_or_complement (sa sb : Bool) (a b : ℕ) :
     RootOrientation sa sb a b ∨ RootOrientation (!sa) (!sb) a b := by
   cases sa <;> cases sb <;> simp [RootOrientation] <;> omega
 
-theorem irreducible_oriented_root {t a b : QSym} (sa sb : Bool) {k l : ℕ}
+private theorem irreducible_oriented_root {t a b : QSym} (sa sb : Bool) {k l : ℕ}
     (ht : t ≠ 0) (htu : 0 < sizeBound t)
     (ha : Irreducible a) (hb : Irreducible b)
     (hA : a.1.IsHomogeneous k) (hB : b.1.IsHomogeneous l)
@@ -305,7 +307,7 @@ theorem irreducible_oriented_root {t a b : QSym} (sa sb : Bool) {k l : ℕ}
     change _ + Polynomial.X * (Polynomial.C a * Polynomial.C b) = _
     rw [map_mul]
 
-theorem complement_root_formula {t t' a a' b b' : QSym} (sa sb : Bool)
+private theorem complement_root_formula {t t' a a' b b' : QSym} (sa sb : Bool)
     (hConst : MvPowerSeries.coeff 0 t.1 = MvPowerSeries.coeff 0 t'.1)
     (ha : markComplement a = a') (hb : markComplement b = b')
     (h₁ : prepend t = Polynomial.C t + Polynomial.X * (childPoly sa a * childPoly sb b))
@@ -317,7 +319,7 @@ theorem complement_root_formula {t t' a a' b b' : QSym} (sa sb : Bool)
     rw [map_mul,transform_child_factor,transform_child_factor,ha,hb]
   · rwa [constant_markComplement]
 
-theorem binary_facts_aux (n : ℕ) :
+private theorem binary_facts_aux (n : ℕ) :
     ∀ (V : Type) [Fintype V] [PartialOrder V], Fintype.card V = n →
       BinaryRooted V → ∀ label : V ≃ Fin (Fintype.card V),
         Irreducible (enumerator label) ∧
@@ -390,7 +392,7 @@ theorem binary_facts_aux (n : ℕ) :
           (partitionSeries_homogeneous (reverseLabel a)) (partitionSeries_homogeneous (reverseLabel b))
           Fintype.card_pos Fintype.card_pos h hback
 
-theorem binary_enumerator_irreducible (H : BinaryRooted V) (label : V ≃ Fin (Fintype.card V)) :
+private theorem binary_enumerator_irreducible (H : BinaryRooted V) (label : V ≃ Fin (Fintype.card V)) :
     Irreducible (enumerator label) :=
   (binary_facts_aux (Fintype.card V) V rfl H label).1
 
@@ -410,7 +412,7 @@ def MarkedIso (label : V ≃ Fin (Fintype.card V)) (label' : W ≃ Fin (Fintype.
   ∃ e : V ≃o W, ∀ a b : V, a ⋖ b → (label b < label a ↔ label' (e b) < label' (e a))
 
 omit [PartialOrder V] [PartialOrder W] in
-theorem strictMark_eq_iff (label : V ≃ Fin (Fintype.card V))
+private theorem strictMark_eq_iff (label : V ≃ Fin (Fintype.card V))
     (label' : W ≃ Fin (Fintype.card W)) (a b : V) (c d : W) :
     strictMark label a b = strictMark label' c d ↔ (label b < label a ↔ label' d < label' c) := by
   classical
@@ -418,7 +420,7 @@ theorem strictMark_eq_iff (label : V ≃ Fin (Fintype.card V))
     simp [strictMark,h,h']
 
 omit [Fintype V] [Fintype W] in
-theorem upperMin_image {u : V} {u' : W} (e : Ici u ≃o Ici u') :
+private theorem upperMin_image {u : V} {u' : W} (e : Ici u ≃o Ici u') :
     e ⟨u,le_rfl⟩ = ⟨u',le_rfl⟩ := by
   apply le_antisymm
   · rw [← e.apply_symm_apply (⟨u',le_rfl⟩ : Ici u')]
@@ -426,10 +428,10 @@ theorem upperMin_image {u : V} {u' : W} (e : Ici u ≃o Ici u') :
   · exact (e ⟨u,le_rfl⟩).2
 
 omit [Fintype V] in
-theorem child_not_le_root {r c : V} (h : r ⋖ c) (a : Ici c) :
+private theorem child_not_le_root {r c : V} (h : r ⋖ c) (a : Ici c) :
     ¬ a.val ≤ r := fun he => h.lt.not_ge (a.2.trans he)
 
-theorem glue_marked_orders {r u v : V} {r' u' v' : W}
+private theorem glue_marked_orders {r u v : V} {r' u' v' : W}
     [Fintype (Ici u)] [Fintype (Ici v)] [Fintype (Ici u')] [Fintype (Ici v')]
     (hG : (SimpleGraph.hasse V).IsAcyclic) (hG' : (SimpleGraph.hasse W).IsAcyclic)
     (hr : ∀ x, r ≤ x) (hr' : ∀ x, r' ≤ x)
@@ -532,13 +534,13 @@ namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
 variable {V W : Type} [Fintype V] [Fintype W] [PartialOrder V] [PartialOrder W]
 
-theorem tree_size_eq_of_enumerator_eq
+private theorem tree_size_eq_of_enumerator_eq
     (label : V ≃ Fin (Fintype.card V)) (label' : W ≃ Fin (Fintype.card W))
     (h : enumerator label = enumerator label') : Fintype.card V = Fintype.card W := by
   rw [← sizeBound_of_homogeneous (enumerator_nonzero label) (partitionSeries_homogeneous label),
     ← sizeBound_of_homogeneous (enumerator_nonzero label') (partitionSeries_homogeneous label'),h]
 
-theorem singleton_marked_iso (label : V ≃ Fin (Fintype.card V))
+private theorem singleton_marked_iso (label : V ≃ Fin (Fintype.card V))
     (label' : W ≃ Fin (Fintype.card W)) (h : Fintype.card V = 1)
     (h' : Fintype.card W = 1) : MarkedIso label label' := by
   obtain ⟨u⟩ := Fintype.card_eq_one_iff_nonempty_unique.mp h
@@ -563,7 +565,7 @@ noncomputable def reconstructibleChild {T : Type} [Fintype T] [PartialOrder T]
   homogeneous := partitionSeries_homogeneous label
   irreducible := binary_enumerator_irreducible tree label
 
-theorem marked_iso_of_equal_aux (n : ℕ) :
+private theorem marked_iso_of_equal_aux (n : ℕ) :
     ∀ (P Q : Type) [Fintype P] [Fintype Q] [PartialOrder P] [PartialOrder Q],
       Fintype.card P = n → BinaryRooted P → BinaryRooted Q →
       ∀ (ω : P ≃ Fin (Fintype.card P)) (η : Q ≃ Fin (Fintype.card Q)),

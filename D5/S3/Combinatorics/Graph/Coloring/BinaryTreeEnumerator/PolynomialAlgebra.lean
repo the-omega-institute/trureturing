@@ -22,7 +22,7 @@ namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 variable {R : Type*} [CommRing R] [IsDomain R]
 
 /-- An elementary form of Eisenstein's argument at the leading coefficient. -/
-theorem not_product_of_positive_degree
+private theorem not_product_of_positive_degree
     {p t : R} {w a b : R[X]}
     (hp : Prime p) (ht : ¬p ∣ t) (hw : ¬p ∣ w.leadingCoeff)
     (ha : 0 < a.natDegree) (hb : 0 < b.natDegree) :
@@ -66,7 +66,7 @@ theorem not_product_of_positive_degree
     ring
   exact hw ⟨c*d, mul_left_cancel₀ hp.ne_zero he⟩
 
-theorem prepend_map_ne_zero
+private theorem prepend_map_ne_zero
     [WfDvdMonoid R] (E : R →+* R[X])
     (hconstant : ∀ r, (E r).coeff 0 = r)
     {p t : R} (hp : Prime p) (ht : t ≠ 0)

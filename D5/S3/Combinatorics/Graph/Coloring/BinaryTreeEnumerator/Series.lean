@@ -75,7 +75,7 @@ def fixHead (e : ℕ ↪o ℕ) : ℕ ↪o ℕ := by
 @[simp] theorem fixHead_succ (e : ℕ ↪o ℕ) (i : ℕ) :
     fixHead e i.succ = (e i).succ := rfl
 
-theorem degreeHead_embed (k : ℕ) (d : ℕ →₀ ℕ) (e : ℕ ↪o ℕ) :
+private theorem degreeHead_embed (k : ℕ) (d : ℕ →₀ ℕ) (e : ℕ ↪o ℕ) :
     (degreeHead k d).embDomain (fixHead e).toEmbedding =
       degreeHead k (d.embDomain e.toEmbedding) := by
   rw [degreeHead, degreeHead, embDomain_add, embDomain_single, ← embDomain_trans_apply,
@@ -87,7 +87,7 @@ theorem degreeHead_embed (k : ℕ) (d : ℕ →₀ ℕ) (e : ℕ ↪o ℕ) :
 noncomputable def headSlice (f : MvPowerSeries ℕ ℚ) (k : ℕ) : MvPowerSeries ℕ ℚ :=
   fun d => coeff (degreeHead k d) f
 
-theorem headSlice_qs {f : MvPowerSeries ℕ ℚ} (hf : IsQuasisymmetric f) (k : ℕ) :
+private theorem headSlice_qs {f : MvPowerSeries ℕ ℚ} (hf : IsQuasisymmetric f) (k : ℕ) :
     IsQuasisymmetric (headSlice f k) := by
   intro e
   ext d
@@ -100,7 +100,7 @@ theorem degreeHead_degree (k : ℕ) (d : ℕ →₀ ℕ) :
     (degreeHead k d).degree = k + d.degree := by
   rw [degreeHead, map_add, degree_single, embDomain_eq_mapDomain, degree_mapDomain]
 
-theorem headSlice_bounded {f : MvPowerSeries ℕ ℚ} (hf : IsBounded f) (k : ℕ) :
+private theorem headSlice_bounded {f : MvPowerSeries ℕ ℚ} (hf : IsBounded f) (k : ℕ) :
     IsBounded (headSlice f k) := by
   obtain ⟨n, hn⟩ := hf
   refine ⟨n, fun d hd => ?_⟩
@@ -189,7 +189,7 @@ noncomputable def sizeBound (f : QSym) : ℕ := by
   classical
   exact Nat.find f.2.2
 
-theorem coeff_eq_zero_above (f : QSym) {n : ℕ} (hn : (sizeBound f) < n) :
+private theorem coeff_eq_zero_above (f : QSym) {n : ℕ} (hn : (sizeBound f) < n) :
     PowerSeries.coeff n (headPower f) = 0 := by
   classical
   rw [headPower, PowerSeries.coeff_mk]
@@ -322,7 +322,7 @@ noncomputable def weight (f : V → ℕ) : ℕ →₀ ℕ :=
   ∑ v : V, Finsupp.single (f v) 1
 
 omit [PartialOrder V] in
-theorem weight_degree (f : V → ℕ) : (weight f).degree = Fintype.card V := by
+private theorem weight_degree (f : V → ℕ) : (weight f).degree = Fintype.card V := by
   simp [weight, map_sum, degree_single]
 
 omit [PartialOrder V] in
@@ -335,14 +335,14 @@ theorem weight_apply (f : V → ℕ) (i : ℕ) :
   simp [ev, Finsupp.single_apply, eq_comm]
 
 omit [PartialOrder V] in
-theorem weight_comp (f : V → ℕ) (e : ℕ ↪ ℕ) :
+private theorem weight_comp (f : V → ℕ) (e : ℕ ↪ ℕ) :
     weight (e ∘ f) = (weight f).embDomain e := by
   change (∑ v : V, Finsupp.single (e (f v)) 1) =
     (weight f).embDomain e
   rw [weight, embDomain_eq_mapDomain, Finsupp.mapDomain_finsetSum]
   simp [Finsupp.mapDomain_single]
 
-theorem valid_comp_iff (label : V ≃ Fin (Fintype.card V)) (f : V → ℕ)
+private theorem valid_comp_iff (label : V ≃ Fin (Fintype.card V)) (f : V → ℕ)
     (e : ℕ ↪o ℕ) : Valid label (e ∘ f) ↔ Valid label f := by
   simp [Valid]
 
@@ -431,7 +431,7 @@ theorem mapAssignment_surjective (label : V ≃ Fin (Fintype.card V))
     exact (congrArg weight hpre).trans a.2.2
   exact ⟨⟨pre,hv,hd⟩, Subtype.ext hpre⟩
 
-theorem partitionSeries_quasisymmetric (label : V ≃ Fin (Fintype.card V)) :
+private theorem partitionSeries_quasisymmetric (label : V ≃ Fin (Fintype.card V)) :
     IsQuasisymmetric (partitionSeries label) := by
   intro e
   apply MvPowerSeries.ext
@@ -475,7 +475,7 @@ noncomputable def series {V : Type*} [Fintype V] (P : (V → ℕ) → Prop) :
     MvPowerSeries ℕ ℚ :=
   fun d => Nat.card (Weighted P d)
 
-theorem weight_sum {U V : Type*} [Fintype U] [Fintype V] (f : U ⊕ V → ℕ) :
+private theorem weight_sum {U V : Type*} [Fintype U] [Fintype V] (f : U ⊕ V → ℕ) :
     weight f = weight (f ∘ Sum.inl) + weight (f ∘ Sum.inr) := by
   simp only [weight, Fintype.sum_sum_type, Function.comp_apply]
 
@@ -530,7 +530,7 @@ theorem series_sum {U V : Type*} [Fintype U] [Fintype V]
     (fun ij => (Nat.card (Weighted P ij.1) : ℚ) * (Nat.card (Weighted Q ij.2) : ℚ))
 
 
-theorem weight_option {V : Type*} [Fintype V] (f : Option V → ℕ) :
+private theorem weight_option {V : Type*} [Fintype V] (f : Option V → ℕ) :
     weight f = Finsupp.single (f none) 1 + weight (f ∘ Option.some) := by
   simp only [weight, Fintype.sum_option, Function.comp_apply]
 
@@ -564,7 +564,7 @@ noncomputable def rootZeroEquiv {V : Type*} [Fintype V]
     apply Subtype.ext
     rfl
 
-theorem series_root_zero {V : Type*} [Fintype V] (P : (V → ℕ) → Prop) :
+private theorem series_root_zero {V : Type*} [Fintype V] (P : (V → ℕ) → Prop) :
     series (atRootZero P) = MvPowerSeries.X 0 * series P := by
   classical
   apply MvPowerSeries.ext
@@ -593,7 +593,7 @@ def thresholdPred {V : Type*} (P : (V → ℕ) → Prop) (strict : V → ℕ)
     (f : V → ℕ) : Prop :=
   P f ∧ ∀ v, strict v ≤ f v
 
-theorem root_zero_of_positive_coefficient {V : Type*} [Fintype V]
+private theorem root_zero_of_positive_coefficient {V : Type*} [Fintype V]
     {P : (V → ℕ) → Prop} {strict : V → ℕ} {d : ℕ →₀ ℕ}
     (hd : 0 < d 0) (f : Weighted (rootedPred P strict) d) : f.1 none = 0 := by
   have he := congrArg (fun exponents : ℕ →₀ ℕ => exponents 0) f.2.2

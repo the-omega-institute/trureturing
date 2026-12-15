@@ -31,7 +31,7 @@ theorem bound_le (f : QSym) (n : ℕ)
   classical
   exact Nat.find_min' f.2.2 hn
 
-theorem upper_component_nonzero {f : QSym} (hf : f ≠ 0) :
+private theorem upper_component_nonzero {f : QSym} (hf : f ≠ 0) :
     homogeneousComponent (sizeBound f) f.1 ≠ 0 := by
   intro he
   have hzero (d : ℕ →₀ ℕ) (hd : sizeBound f = d.degree) :
@@ -54,7 +54,7 @@ theorem upper_component_nonzero {f : QSym} (hf : f ≠ 0) :
     · exact bound_spec f d (by omega))
   omega
 
-theorem component_mul_top (f g : QSym) :
+private theorem component_mul_top (f g : QSym) :
     homogeneousComponent (sizeBound f + sizeBound g) (f * g : QSym).1 =
       homogeneousComponent (sizeBound f) f.1 * homogeneousComponent (sizeBound g) g.1 := by
   apply MvPowerSeries.ext
@@ -82,7 +82,7 @@ theorem component_mul_top (f g : QSym) :
         (isHomogeneous_homogeneousComponent f.1 (sizeBound f))
         (isHomogeneous_homogeneousComponent g.1 (sizeBound g))) hd
 
-theorem sizeBound_mul {f g : QSym} (hf : f ≠ 0) (hg : g ≠ 0) :
+private theorem sizeBound_mul {f g : QSym} (hf : f ≠ 0) (hg : g ≠ 0) :
     sizeBound (f * g) = sizeBound f + sizeBound g := by
   have hle : sizeBound (f * g) ≤ sizeBound f + sizeBound g := by
     apply bound_le
@@ -123,7 +123,7 @@ theorem sizeBound_of_homogeneous {f : QSym} {n : ℕ}
   · exact bound_spec f d (by omega)
   · exact MvPowerSeries.IsHomogeneous.coeff_eq_zero hh hd
 
-theorem isUnit_of_bound_zero {f : QSym} (hf : f ≠ 0) (h : sizeBound f = 0) :
+private theorem isUnit_of_bound_zero {f : QSym} (hf : f ≠ 0) (h : sizeBound f = 0) :
     IsUnit f := by
   let a := MvPowerSeries.coeff (0 : ℕ →₀ ℕ) f.1
   have he : f = algebraMap ℚ QSym a := by
@@ -142,7 +142,7 @@ theorem isUnit_of_bound_zero {f : QSym} (hf : f ≠ 0) (h : sizeBound f = 0) :
   apply IsUnit.map
   exact isUnit_iff_ne_zero.mpr (fun ha => hf (by simp [he,ha]))
 
-theorem bound_le_of_dvd {f g : QSym} (hg : g ≠ 0) (h : f ∣ g) :
+private theorem bound_le_of_dvd {f g : QSym} (hg : g ≠ 0) (h : f ∣ g) :
     sizeBound f ≤ sizeBound g := by
   obtain ⟨a, rfl⟩ := h
   rw [sizeBound_mul (left_ne_zero_of_mul hg) (right_ne_zero_of_mul hg)]
@@ -156,7 +156,7 @@ theorem prepend_pos_of_nonunit {f : QSym} (hf : f ≠ 0) (hu : ¬IsUnit f) :
   have hb := bound_le f 0 fun d hd => hc d (fun h => by simp [h] at hd)
   exact hu (isUnit_of_bound_zero hf (by omega))
 
-theorem headQs_homogeneous {f : QSym} {n k : ℕ} (hf : f.1.IsHomogeneous n) :
+private theorem headQs_homogeneous {f : QSym} {n k : ℕ} (hf : f.1.IsHomogeneous n) :
     (headQs f k).1.IsHomogeneous (n-k) := by
   intro d hd
   change MvPowerSeries.coeff (degreeHead k d) f.1 ≠ 0 at hd
@@ -167,14 +167,14 @@ theorem headQs_homogeneous {f : QSym} {n k : ℕ} (hf : f.1.IsHomogeneous n) :
   rw [← Finsupp.degree_eq_weight_one]
   omega
 
-theorem coeff_prepend_bound {f : QSym} {n k : ℕ} (hf : f.1.IsHomogeneous n) :
+private theorem coeff_prepend_bound {f : QSym} {n k : ℕ} (hf : f.1.IsHomogeneous n) :
     sizeBound ((prepend f).coeff k) ≤ n-k := by
   rw [prepend_coeff]
   apply bound_le
   intro d hd
   exact MvPowerSeries.IsHomogeneous.coeff_eq_zero (headQs_homogeneous hf) hd.ne'
 
-theorem wellFoundedQSymDivisibility : WfDvdMonoid QSym := by
+private theorem wellFoundedQSymDivisibility : WfDvdMonoid QSym := by
   classical
   let rank (f : QSym) : WithTop ℕ := if f = 0 then ⊤ else ↑(sizeBound f)
   refine Subrelation.wf (r := InvImage (· < ·) rank) ?_ (InvImage.wf _ wellFounded_lt)
@@ -193,7 +193,7 @@ theorem wellFoundedQSymDivisibility : WfDvdMonoid QSym := by
   change (↑(sizeBound a) : WithTop ℕ) < ↑(sizeBound b)
   exact WithTop.coe_lt_coe.mpr (by omega : sizeBound a < sizeBound b)
 
-theorem sizeBound_one : sizeBound (1 : QSym) = 0 := by
+private theorem sizeBound_one : sizeBound (1 : QSym) = 0 := by
   apply Nat.eq_zero_of_le_zero
   apply bound_le
   intro d hd
@@ -264,7 +264,7 @@ theorem window_coeff (n : ℕ) (f : QSym) (d : Fin n →₀ ℕ) :
     rw [embDomain_eq_mapDomain, degree_mapDomain]
     omega
 
-theorem window_to_series (n : ℕ) (f : QSym) :
+private theorem window_to_series (n : ℕ) (f : QSym) :
     (windowFun n f : MvPowerSeries (Fin n) ℚ) = killCompl Fin.valEmbedding f.1 := by
   apply MvPowerSeries.ext
   intro d
@@ -289,7 +289,7 @@ noncomputable def window (n : ℕ) : QSym →+* MvPolynomial (Fin n) ℚ where
     rw [window_to_series, MvPolynomial.coe_mul, window_to_series, window_to_series]
     exact map_mul (killCompl Fin.valEmbedding) f.1 g.1
 
-theorem window_restrict {n m : ℕ} (hnm : n ≤ m) (f : QSym) :
+private theorem window_restrict {n m : ℕ} (hnm : n ≤ m) (f : QSym) :
     MvPolynomial.killCompl (Fin.castLEEmb hnm).injective (window m f) = window n f := by
   apply MvPolynomial.ext
   intro d
@@ -359,7 +359,7 @@ def extendWindowOrder {n m : ℕ} (e : Fin n ↪o Fin m) : ℕ ↪o ℕ := by
     · simp only [f,dite_eq_right ha,dite_eq_right hb]
       omega
 
-theorem extendWindowOrder_apply {n m : ℕ} (e : Fin n ↪o Fin m) (i : Fin n) :
+private theorem extendWindowOrder_apply {n m : ℕ} (e : Fin n ↪o Fin m) (i : Fin n) :
     extendWindowOrder e i = (e i).val := by
   change (if h : i.val < n then (e ⟨i.val,h⟩).val else m+(i.val-n)) = _
   rw [dite_eq_left i.isLt]

@@ -25,7 +25,7 @@ variable {V : Type*} [Fintype V] [PartialOrder V]
 
 def shift : ℕ ↪ ℕ := shiftEmbedding.toEmbedding
 
-theorem shift_range : Set.range shift = {k : ℕ | 0 < k} := by
+private theorem shift_range : Set.range shift = {k : ℕ | 0 < k} := by
   ext k
   constructor
   · rintro ⟨j,rfl⟩
@@ -37,7 +37,7 @@ theorem shift_range : Set.range shift = {k : ℕ | 0 < k} := by
 def positivePred (label : V ≃ Fin (Fintype.card V)) (f : V → ℕ) : Prop :=
   Valid label f ∧ ∀ v, 1 ≤ f v
 
-theorem positive_series_rename (label : V ≃ Fin (Fintype.card V)) :
+private theorem positive_series_rename (label : V ≃ Fin (Fintype.card V)) :
     series (positivePred label) = MvPowerSeries.rename shift (partitionSeries label) := by
   classical
   apply MvPowerSeries.ext
@@ -86,7 +86,7 @@ theorem positive_series_rename (label : V ≃ Fin (Fintype.card V)) :
     · rwa [show Finsupp.mapDomain shift = (Finsupp.embDomain shift : (ℕ →₀ ℕ) → ℕ →₀ ℕ)
         from funext (fun a => (Finsupp.embDomain_eq_mapDomain shift a).symm)]
 
-theorem shift_slice (f : MvPowerSeries ℕ ℚ) (k : ℕ) :
+private theorem shift_slice (f : MvPowerSeries ℕ ℚ) (k : ℕ) :
     headSlice (MvPowerSeries.rename shift f) k = if k = 0 then f else 0 := by
   apply MvPowerSeries.ext
   intro d
@@ -112,24 +112,24 @@ theorem shift_slice (f : MvPowerSeries ℕ ℚ) (k : ℕ) :
     rw [ha,he] at hz
     exact hk hz
 
-theorem ambientSplit_shift (f : MvPowerSeries ℕ ℚ) :
+private theorem ambientSplit_shift (f : MvPowerSeries ℕ ℚ) :
     ambientSplit (MvPowerSeries.rename shift f) = PowerSeries.C f := by
   apply PowerSeries.ext
   intro k
   rw [ambientSplit_coeff,shift_slice,PowerSeries.coeff_C]
 
-theorem ambientSplit_X_zero :
+private theorem ambientSplit_X_zero :
     ambientSplit (MvPowerSeries.X (R := ℚ) 0) = PowerSeries.X := by
   change optionEquivLeft ℕ ℚ (killCompl optionNat.toEmbedding
     (MvPowerSeries.X (optionNat.toEmbedding none))) = _
   rw [killCompl_X,optionEquivLeft_X_none]
 
-theorem ambient_prepend (f : QSym) :
+private theorem ambient_prepend (f : QSym) :
     PowerSeries.map qsRing.val.toRingHom (prepend f : PowerSeries QSym) = ambientSplit f.1 := by
   change PowerSeries.map qsRing.val.toRingHom (prependFun f : PowerSeries QSym) = _
   rw [prepend_to_power,headPower_to_ambient]
 
-theorem ambientSplit_rooted {U : Type*} [Fintype U] (t : QSym)
+private theorem ambientSplit_rooted {U : Type*} [Fintype U] (t : QSym)
     (P : (U → ℕ) → Prop) (strict : U → ℕ)
     (ht : t.1 = series (rootedPred P strict)) :
     ambientSplit t.1 = PowerSeries.C t.1 +
@@ -162,7 +162,7 @@ theorem ambientSplit_rooted {U : Type*} [Fintype U] (t : QSym)
 
 def thresholdOfMark (strict : Bool) : ℕ := if strict then 1 else 0
 
-theorem child_ambient (label : V ≃ Fin (Fintype.card V)) (strict : Bool) :
+private theorem child_ambient (label : V ≃ Fin (Fintype.card V)) (strict : Bool) :
     ambientSplit (series (thresholdPred (Valid label) (fun _ => thresholdOfMark strict))) =
       PowerSeries.map qsRing.val.toRingHom (childPoly strict (enumerator label) : PowerSeries QSym) := by
   cases strict with
@@ -216,7 +216,7 @@ namespace D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
 variable {V : Type*} [Fintype V] [PartialOrder V]
 
-theorem valid_assignment_exists (label : V ≃ Fin (Fintype.card V)) :
+private theorem valid_assignment_exists (label : V ≃ Fin (Fintype.card V)) :
     ∃ f : V → ℕ, Valid label f := by
   classical
   let lower (v : V) := Finset.univ.filter (fun u => u < v)
@@ -232,7 +232,7 @@ theorem valid_assignment_exists (label : V ≃ Fin (Fintype.card V)) :
       fun ha => (lt_irrefl a) (Finset.mem_filter.mp ha).2⟩
   exact ⟨(Finset.card_lt_card hstrict).le,fun _ => Finset.card_lt_card hstrict⟩
 
-theorem least_assignment (label : V ≃ Fin (Fintype.card V)) :
+private theorem least_assignment (label : V ≃ Fin (Fintype.card V)) :
     ∃ f : V → ℕ, Valid label f ∧ ∀ g : V → ℕ, Valid label g → ∀ v, f v ≤ g v := by
   classical
   have hex (v : V) : ∃ k : ℕ, ∃ g : V → ℕ, Valid label g ∧ g v = k := by
@@ -251,7 +251,7 @@ theorem least_assignment (label : V ≃ Fin (Fintype.card V)) :
   exact ⟨hga.trans he.1,fun hlt => hga.trans_lt (he.2 hlt)⟩
 
 omit [PartialOrder V] in
-theorem weight_value_sum (f : V → ℕ) : Finsupp.weight id (weight f) = ∑ v, f v := by
+private theorem weight_value_sum (f : V → ℕ) : Finsupp.weight id (weight f) = ∑ v, f v := by
   simp [weight, map_sum,Finsupp.weight_single]
 
 theorem coefficient_one (label : V ≃ Fin (Fintype.card V)) :
@@ -275,7 +275,7 @@ theorem coefficient_one (label : V ≃ Fin (Fintype.card V)) :
     omega
   exact_mod_cast hc
 
-theorem scalar_of_unit {u : QSym} (hu : IsUnit u) :
+private theorem scalar_of_unit {u : QSym} (hu : IsUnit u) :
     u = algebraMap ℚ QSym (MvPowerSeries.coeff 0 u.1) := by
   have hb : sizeBound u = 0 := by
     by_contra h
@@ -350,7 +350,7 @@ theorem unique_minimum_is_least {r : V}
       obtain ⟨v,hv⟩ := hx
       exact (ih v hv).trans hv.le
 
-theorem downward_path {a b : V} (hab : a ≤ b) :
+private theorem downward_path {a b : V} (hab : a ≤ b) :
     ∃ p : (SimpleGraph.hasse V).Walk b a, p.IsPath ∧
       ∀ v ∈ p.support, a ≤ v ∧ v ≤ b := by
   classical
@@ -374,7 +374,7 @@ theorem downward_path {a b : V} (hab : a ≤ b) :
       · exact ⟨hab'.le,le_rfl⟩
       · exact ⟨(hs v hv).1,(hs v hv).2.trans hcb.lt.le⟩
 
-theorem upward_path {a b : V} (hab : a ≤ b) :
+private theorem upward_path {a b : V} (hab : a ≤ b) :
     ∃ p : (SimpleGraph.hasse V).Walk a b, p.IsPath ∧
       ∀ v ∈ p.support, a ≤ v ∧ v ≤ b := by
   obtain ⟨p,hp,hs⟩ := downward_path hab
@@ -383,7 +383,7 @@ theorem upward_path {a b : V} (hab : a ≤ b) :
   rw [Walk.support_reverse,List.mem_reverse] at hv
   exact hs v hv
 
-theorem cover_children_separated {r u v x : V} (hG : (SimpleGraph.hasse V).IsAcyclic)
+private theorem cover_children_separated {r u v x : V} (hG : (SimpleGraph.hasse V).IsAcyclic)
     (hu : r ⋖ u) (hv : r ⋖ v) (hux : u ≤ x) (hvx : v ≤ x) : u = v := by
   obtain ⟨p,hp,hsp⟩ := upward_path hux
   obtain ⟨q,hq,hsq⟩ := upward_path hvx
@@ -395,14 +395,14 @@ theorem cover_children_separated {r u v x : V} (hG : (SimpleGraph.hasse V).IsAcy
   have hsecond := congrArg (fun p : (SimpleGraph.hasse V).Path r x => p.1.snd) he
   simpa only [Walk.snd_cons] using hsecond
 
-theorem cover_root_or_branch {r : V} (hr : ∀ v, r ≤ v) (x : V) :
+private theorem cover_root_or_branch {r : V} (hr : ∀ v, r ≤ v) (x : V) :
     r = x ∨ ∃ c, r ⋖ c ∧ c ≤ x := by
   classical
   let : LocallyFiniteOrder V := Fintype.toLocallyFiniteOrder
   exact (hr x).eq_or_lt.imp_right exists_covBy_le_of_lt
 
 omit [Fintype V] in
-theorem covBy_iff_target {a b : V} :
+private theorem covBy_iff_target {a b : V} :
     a ⋖ b ↔ a < b ∧ ¬ ∃ c : V, a < c ∧ c < b := by
   constructor
   · intro h

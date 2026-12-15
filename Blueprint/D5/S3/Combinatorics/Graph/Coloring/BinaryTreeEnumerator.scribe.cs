@@ -26,7 +26,10 @@ internal sealed class BinaryTreeEnumeratorDocument : IScribeDocumentDefinition
                     + "two positive-degree polynomials would make it divide that coefficient twice. "
                     + "Factorization on finite alphabets recovers the two marked children and induction glues "
                     + "their isomorphisms."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("aval-djenabou-mcnamara-2023-full-binary-trees"),
+                ResolutionKind.Proved)))));
 
     private static Formula V(string name) => FormulaDsl.Id(name);
     private static Formula Call(string name, params Formula[] args) =>
