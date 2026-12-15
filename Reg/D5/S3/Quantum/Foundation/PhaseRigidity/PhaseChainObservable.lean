@@ -143,22 +143,16 @@ private def budgetActual : Realization scalarSignature :=
 
 private def budgetArena : Arena where
   signature := scalarSignature
-  Law R := ∀ {N : ℕ} (_hN : 0 < N) (B : ℝ) (_hB : 0 ≤ B),
+  Law R := ∀ {N : ℕ} (B : ℝ) (_hB : 0 ≤ B),
     IsGreatest {e : ℝ | ∃ z : Chain N, energy z ≤ B ∧ R.readout () N z = e}
-      (Real.sin ((N : ℝ) * Real.arcsin (√(min B (equalStepCost N π) / (N : ℝ)))) ^ 2)
+      (if N = 0 then 0 else
+        Real.sin ((N : ℝ) * Real.arcsin (√(min B (equalStepCost N π) / (N : ℝ)))) ^ 2)
 
 private theorem budget_rejected : ¬ budgetArena.Law scalarRejected := by
   intro h
-  have hmax : Real.sin ((1 : ℝ) *
-      Real.arcsin (√(min 0 (equalStepCost 1 π) / (1 : ℝ)))) ^ 2 = 0 := by
-    rw [min_eq_left (by unfold equalStepCost; positivity)]
-    simp
-  obtain ⟨z, _, hz⟩ := (h (N := 1) (by decide) 0 le_rfl).1
-  have he : (2 : ℝ) = Real.sin ((1 : ℝ) *
-      Real.arcsin (√(min 0 (equalStepCost 1 π) / (1 : ℝ)))) ^ 2 := by
-    simpa only [Nat.cast_one, scalarRejected, realize] using hz
-  rw [hmax] at he
-  norm_num at he
+  obtain ⟨z, _, hz⟩ := (h (N := 0) 0 le_rfl).1
+  exact (by norm_num : (2 : ℝ) ≠ 0)
+    (by simpa only [scalarRejected, realize, eq_self, ite_true] using hz)
 
 def budgetFamily : Registration budgetArena (type_of% @sharp_budget_attainment) where
   actual := budgetActual
@@ -265,9 +259,9 @@ def budgetRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "arg",
+      path := #["body", "body", "body", "fn", "arg", "arg",
         "body", "arg", "body", "arg", "fn", "arg"]
-      stateBinder := 5
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

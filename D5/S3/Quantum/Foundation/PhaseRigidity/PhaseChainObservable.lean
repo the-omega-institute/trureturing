@@ -61,7 +61,9 @@ private theorem balancedFailure_chord (a b : Circle) :
   ring
 
 open Matrix in
-/-- The failure probability of the normalized balanced vector on coordinates i and j. -/
+/-- One minus the squared overlap for the sum of the two coordinate vectors divided by
+`√2`. This is the normalized balanced-ray failure probability when `A` is unitary
+and `i ≠ j`. -/
 def balancedRayFailure {N : ℕ} (A : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ)
     (i j : Fin (N + 1)) : ℝ :=
   let r : ℂ := (↑(Real.sqrt 2) : ℂ)⁻¹
@@ -432,12 +434,29 @@ private theorem endpoint_failure (a b : Circle) :
   rw [balancedFailure_cosine, ← cos_principalAngle]
   simpa [equalStepCost] using (equalStepCost_cosine 1 (principalAngle a b)).symm
 
-/-- The greatest endpoint failure compatible with a nonnegative total budget is attained. -/
-theorem sharp_budget_attainment {N : ℕ} (hN : 0 < N) (B : ℝ) (hB : 0 ≤ B) :
+/-- The greatest endpoint failure compatible with a nonnegative total budget is attained.
+For zero edges the two endpoints coincide and the greatest failure is zero. -/
+theorem sharp_budget_attainment {N : ℕ} (B : ℝ) (hB : 0 ≤ B) :
     IsGreatest
       {e : ℝ | ∃ z : Fin (N + 1) → Circle, energy z ≤ B ∧
         balancedFailure (z 0) (z (Fin.last N)) = e}
-      (Real.sin ((N : ℝ) * Real.arcsin (√(min B (equalStepCost N π) / (N : ℝ)))) ^ 2) := by
+      (if N = 0 then 0 else
+        Real.sin ((N : ℝ) * Real.arcsin (√(min B (equalStepCost N π) / (N : ℝ)))) ^ 2) := by
+  by_cases hzero : N = 0
+  · subst N
+    have hdiag (z : Fin 1 → Circle) :
+        balancedFailure (z 0) (z (Fin.last 0)) = 0 := by
+      rw [Fin.last_zero, balancedFailure_chord]
+      simp
+    simp only [eq_self, ite_true]
+    constructor
+    · let z : Fin (0 + 1) → Circle := fun _ => 1
+      have hz : energy z ≤ B := by simpa [energy] using hB
+      exact ⟨z, hz, hdiag z⟩
+    · rintro e ⟨z, _, rfl⟩
+      exact (hdiag z).le
+  have hN : 0 < N := Nat.pos_of_ne_zero hzero
+  rw [ite_eq_right hzero]
   let b := min B (equalStepCost N π)
   let d := Real.arcsin (√(b / (N : ℝ)))
   let t := 2 * (N : ℝ) * d
