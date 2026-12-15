@@ -55,7 +55,7 @@ private theorem root_width_sq {a d c t r s : ℝ}
       rw [hEq]
       field_simp
 
-private theorem both_quadratic_ge_negative_margin
+theorem both_quadratic_ge_negative_margin
     {a d c t : ℝ} (hd : 0 < d) (ht : 0 ≤ t)
     (ha : a ≤ -(t^2*c^2/d)) {b : ℝ} :
     a ≤ d*b^2+2*t*b*√(1-(t*b)^2)*c ∧
@@ -207,7 +207,7 @@ private theorem exact_root_volume {a d c t l u : ℝ}
   · rw [← hInner]
     exact measure_mono hIn
 
-private theorem explicit_width {a d c t : ℝ}
+theorem explicit_width {a d c t : ℝ}
     (ha : 0 < a) (hd : 0 < d) (ht : 0 < t)
     (hK : 0 ≤ d*a+t^2*c^2-t^2*a^2)
     (hBound : t^2*((2*d*a+4*t^2*c^2)/(d^2+4*t^4*c^2)) < 1)
@@ -449,7 +449,7 @@ private theorem contact_threshold_null (rho k ε : ℝ)
     ring
   simpa only [hEq] using affine_quadratic_level_null (k := k) (ε := ε) hG hD
 
-private def branchDisagreementEvent (rho k ε : ℝ) (ref : ℝ × ℝ) (t : ℝ) :
+def branchDisagreementEvent (rho k ε : ℝ) (ref : ℝ × ℝ) (t : ℝ) :
     Set ((ℝ × ℝ) × ℝ) :=
   let gate := contactSamples (contactHessian rho (t,k)) ref (contactInfimum rho (t,k)+ε*t^2)
   let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
@@ -478,7 +478,7 @@ private theorem coefficient_extensions {rho k : ℝ} (hRho : rho ∈ Ioo 0 1)
   · rw [contactMixLimit, ← hCv]
     exact hC.tendsto.comp hp
 
-private theorem chosen_contact_reference {rho k : ℝ}
+theorem chosen_contact_reference {rho k : ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹)) :
     let H (t : ℝ) := contactHessian rho (t,k)
@@ -571,7 +571,7 @@ private theorem eventually_quadratic_model
   rw [hX.2] at hEq
   exact hEq
 
-private theorem infeasible_depth_slice_empty
+theorem infeasible_depth_slice_empty
     {rho k ε t : ℝ} {d z : ℝ × ℝ} (ht : 0 < t)
     (hz : ¬(0 < z.1 ∧ z.1 ≤ z.2)) :
     Prod.mk z ⁻¹' branchDisagreementEvent rho k ε d t = ∅ := by

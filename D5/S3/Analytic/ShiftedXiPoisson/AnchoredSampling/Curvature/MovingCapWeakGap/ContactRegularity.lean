@@ -117,7 +117,7 @@ private theorem moving_outer_diagonal_smooth {rho r w q : ℝ}
     (show ContDiffAt ℝ 3 (R ∘ fun p => (c p,x p)) p₀ from hR'.comp p₀ (hc.prodMk hx))
   exact hRC.div (by fun_prop) (pow_ne_zero _ hr₀)
 
-private theorem moving_joint_mixed_smooth {rho r w q : ℝ}
+theorem moving_joint_mixed_smooth {rho r w q : ℝ}
     (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ =>
       scaled_anchor_mixed rho (cap rho p) p.1 p.2.1 p.2.2.1 p.2.2.2 +
