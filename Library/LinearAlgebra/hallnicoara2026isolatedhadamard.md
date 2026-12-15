@@ -16,6 +16,8 @@ triage: anchor
 
 ## Verified locator
 
+Fixed arXiv v2 edition, https://arxiv.org/abs/2611.20136v2. DOI record, https://doi.org/10.48550/arXiv.2611.20136.
+
 Theorem 1.1 appears on printed page 2. It states that the dephased Butson matrix
 of order thirteen in equation (4.1) is isolated and has defect one. The entries
 are sixth roots of unity. Equation (4.2) gives the integral tangent used in the
