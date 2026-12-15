@@ -93,7 +93,7 @@ private theorem mapped_fold_read_eq_four {R : Type} [CommRing R] (f : R →+* ZM
 noncomputable def comparisonPolynomial (rows : List (Fin 3)) (row : Fin 3) : Polynomial ℤ :=
   read (step Polynomial.X (rows.foldl (step Polynomial.X) seed) row)
 
-private theorem eval_comparisonPolynomial_eq_four (rows : List (Fin 3)) (row : Fin 3)
+theorem eval_comparisonPolynomial_eq_four (rows : List (Fin 3)) (row : Fin 3)
     (hside : row = 0 ∨ row = 1) :
     (Polynomial.eval₂RingHom (Int.castRingHom (ZMod 8)) 2)
       (comparisonPolynomial rows row) = 4 := by
@@ -629,10 +629,9 @@ private theorem realBlock_readerCube {a : BlockCoordinates ℝ} (ha : RealBlockI
   · exact bounds _ hB
   · exact bounds _ hQ
 
-open private dvd_of_real_eval_zero from
-  D5.S3.Quantum.AURICOmega.SheetBeat.PellLaboratoryThresholdPolynomial
+open PellLaboratoryThresholdPolynomial (dvd_of_real_eval_zero)
 
-private theorem eval_comparisonPolynomial_at {R : Type} [CommRing R] (r : R)
+theorem eval_comparisonPolynomial_at {R : Type} [CommRing R] (r : R)
     (rows : List (Fin 3)) (side : Fin 3) :
     eval₂RingHom (Int.castRingHom R) r (Mod8Residue2.comparisonPolynomial rows side) =
       BlockCoordinates.read (BlockCoordinates.step r
@@ -642,18 +641,12 @@ private theorem eval_comparisonPolynomial_at {R : Type} [CommRing R] (r : R)
     BlockCoordinates.map_foldl, BlockCoordinates.map_seed]
   simp
 
-/-- A nonvanishing certificate for the native side read at a residue point
-excludes an exact threshold hit at a real root of the same primitive relation. -/
-private theorem no_hit_of_side_certificate {R : Type} [CommRing R] (r : R)
-    (cert : ∀ (rows : List (Fin 3)) (side : Fin 3), (side = 0 ∨ side = 1) →
-      BlockCoordinates.read (BlockCoordinates.step r
-        (rows.foldl (BlockCoordinates.step r) BlockCoordinates.seed) side) ≠ 0)
-    {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (gs : List (Fin 64)) (hne : gs ≠ [])
-    {Q : Polynomial ℤ} (hprim : Q.IsPrimitive) (hirr : Irreducible (Q.map (Int.castRingHom ℚ)))
-    (hroot : Q.eval₂ (Int.castRingHom ℝ) ((1 - c) / 2) = 0)
-    (hmod : Q.eval₂ (Int.castRingHom R) r = 0) :
-    score c gs ^ 2 ≠ 196 / 25 := by
-  intro hit
+/-- An exact native hit yields the comparison at the actual final side row. -/
+theorem side_comparison_of_hit {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1)
+    (gs : List (Fin 64)) (hne : gs ≠ []) (hit : score c gs ^ 2 = 196 / 25) :
+    ∃ (rows : List (Fin 3)) (side : Fin 3), chronologicalRows gs = rows ++ [side] ∧
+      (side = 0 ∨ side = 1) ∧ (Mod8Residue2.comparisonPolynomial rows side).eval₂
+        (Int.castRingHom ℝ) ((1 - c) / 2) = 0 := by
   let t : ℝ := (1 - c) / 2
   have ht : 1 - 2 * t = c := by dsimp [t]; ring
   have hinvariant := native_block_invariant hc hc₁ gs
@@ -695,10 +688,25 @@ private theorem no_hit_of_side_certificate {R : Type} [CommRing R] (r : R)
     have hk : σ * (2 * scale gs.length) ≠ 0 :=
       mul_ne_zero hσ_ne (mul_ne_zero (by decide) (scale_pos gs.length).ne')
     have hcomparison := (zero_eq_mul.mp heval).resolve_left (Int.cast_ne_zero.mpr hk)
-    obtain ⟨G, hG⟩ := dvd_of_real_eval_zero hprim hirr hroot hcomparison
-    apply cert rows side hside
-    rw [← eval_comparisonPolynomial_at, hG, map_mul,
-      show eval₂RingHom (Int.castRingHom R) r Q = 0 from hmod, zero_mul]
+    exact ⟨rows, side, hrows, hside, hcomparison⟩
+
+/-- A nonvanishing certificate for the native side read at a residue point
+excludes an exact threshold hit at a real root of the same primitive relation. -/
+private theorem no_hit_of_side_certificate {R : Type} [CommRing R] (r : R)
+    (cert : ∀ (rows : List (Fin 3)) (side : Fin 3), (side = 0 ∨ side = 1) →
+      BlockCoordinates.read (BlockCoordinates.step r
+        (rows.foldl (BlockCoordinates.step r) BlockCoordinates.seed) side) ≠ 0)
+    {c : ℝ} (hc : 0 ≤ c) (hc₁ : c ≤ 1) (gs : List (Fin 64)) (hne : gs ≠ [])
+    {Q : Polynomial ℤ} (hprim : Q.IsPrimitive) (hirr : Irreducible (Q.map (Int.castRingHom ℚ)))
+    (hroot : Q.eval₂ (Int.castRingHom ℝ) ((1 - c) / 2) = 0)
+    (hmod : Q.eval₂ (Int.castRingHom R) r = 0) :
+    score c gs ^ 2 ≠ 196 / 25 := by
+  intro hit
+  obtain ⟨rows, side, _, hside, hcomparison⟩ := side_comparison_of_hit hc hc₁ gs hne hit
+  obtain ⟨G, hG⟩ := dvd_of_real_eval_zero hprim hirr hroot hcomparison
+  apply cert rows side hside
+  rw [← eval_comparisonPolynomial_at, hG, map_mul,
+    show eval₂RingHom (Int.castRingHom R) r Q = 0 from hmod, zero_mul]
 
 /-- An exact squared-score hit from a nonempty Pell word at a retention
 whose primitive relation has residue root 2 or 6 modulo 8. -/
