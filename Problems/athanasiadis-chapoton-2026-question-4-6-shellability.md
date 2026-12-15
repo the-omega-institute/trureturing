@@ -70,16 +70,31 @@ complex on the `MatrixEhrhartZeta.Point 1` subtype. The claim gives
 a strict total order on all facets and the pairwise ridge condition.
 Every facet has $|E|+1$ vertices.
 
-Pure shellability implies Cohen–Macaulayness over the integers and every
-field by Björner's theorem. This gives a cited mathematical consequence for
-the second clause of Question 4.6.
+Björner's theorem gives Cohen–Macaulayness over the integers and every field
+from pure shellability. The second clause of Question 4.6 also has a direct
+Lean proof in `PreorderCohenMacaulay.result`. It uses augmented chains in each
+link and proves that every cycle below the top dimension is a boundary.
 [Björner, *Shellable and Cohen–Macaulay Partially Ordered Sets*](https://doi.org/10.1090/S0002-9947-1980-0570784-2)
 [Issue #44309](https://github.com/the-omega-institute/trureturing/issues/44309)
 
 ## Triage
 
 `theorem`. The construction applies to every finite nonempty preorder.
-It also includes the empty ground set, whose order complex has one vertex.
+The shelling also includes the empty ground set, whose order complex has one
+vertex. The Cohen–Macaulay claim follows the nonempty scope of the published
+question.
+
+### What the settlement shows
+
+The ridge criterion restricts to the facets containing a fixed chain. Removing
+that chain from the facets gives a pure shelling of its link. At each facet,
+the new faces form an interval from the restriction face to the facet. A cone
+at a vertex outside the restriction face fills the part of a lower-degree
+cycle supported on the new faces. Induction over the shelling fills the whole
+cycle. The chain argument works over a commutative ring. The two declarations
+answer both clauses of Question 4.6.
+[Shellability in Lean](../D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderShelling.lean)
+[Cohen–Macaulayness in Lean](../D5/S3/Combinatorics/Poset/PreorderPolytope/PreorderCohenMacaulay.lean)
 
 ## ASSUMED-UNVERIFIED
 
