@@ -297,12 +297,16 @@ private theorem scaledDepth_gap (t : ℝ) (y : ℝ × ℝ) :
 
 set_option maxHeartbeats 1000000 in
 /-- The scaled gap of every capped attainer captures the moving feasible face to linear relative error. -/
-theorem moving_cap_contact_face_rate {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+theorem moving_cap_contact_face_rate :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let M := -k^2 - (k^2*deriv (anchorScaleCoefficient rho) 1 +
       deriv (leadingGap rho) 1/k^3)/(2*radialCoefficient rho rho 1)
     let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
-      lineHessian (normalizeCost 1 0 (p.1^5) (capAt rho p)) y.1 y.2
+      readH (capAt rho p,p.1^5,y.1,y.2)
     let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
     ∃ (W : ℝ → ℝ) (C : ℝ), W 0 = k ∧ HasDerivAt W M 0 ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧
       (∀ᶠ p in 𝓝 (0,k), 0 < p.1 → ∃ y ∈ cappedUnitDirections, H p y = Q p ∧
@@ -312,7 +316,7 @@ theorem moving_cap_contact_face_rate {rho : ℝ} (hRoot : anchorRadialNumerator 
         ∀ y ∈ cappedUnitDirections, H p y = Q p →
           let x := scaledDepth p.1 y.1
           |(x.2-x.1)-max 0 (p.2-W p.1)| ≤ C*(p.1+|p.2-k|)*max 0 (p.2-W p.1) := by
-  intro k M H Q
+  intro readH rho hRoot k M H Q
   obtain ⟨_,hA,_,_,hk,hBalance,_,_,s,hs0,hs,hStat,hUnique,hZero⟩ :=
     moving_stationary_branch hRoot (k := k) rfl
   obtain ⟨U,hU0,hU,hRootU,hUOpt⟩ :=

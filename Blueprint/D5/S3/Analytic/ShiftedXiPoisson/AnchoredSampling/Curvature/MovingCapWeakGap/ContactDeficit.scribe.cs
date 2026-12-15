@@ -27,22 +27,36 @@ internal sealed class ContactDeficitDocument : IScribeDocumentDefinition
                         + "there satisfy (1−ε)t max(0,W−W⋆(t)) ≤ 1−v "
                         + "≤ (1+ε)t max(0,W−W⋆(t)) on a sufficiently small neighborhood.")),
                     Paragraph(Text(
-                          "On the noncontact side, localization and exact direction reduction put "
-                        + "the global minimizing depths at an interior local minimum of the "
-                        + "reduced profile. Its gradient vanishes, so local uniqueness identifies "
-                        + "the scaled depths with the stationary branch (r,q). The upper-depth "
-                        + "deficit is t(q−r). The zero-scale section (r,q)=(k,W) gives a transverse "
-                        + "derivative of one for q−r, and q−r vanishes at the threshold. Local "
-                        + "Lipschitz continuity of that derivative and the mean value theorem give "
-                        + "a constant C such that, for every attaining scaled depth (r,q), the error "
-                        + "|q−r−max(0,W−W⋆(t))| is at most C(t+|W−k|) max(0,W−W⋆(t)) "
-                        + "near (0,k) with t>0. On the contact side, q−r and the offset's positive "
-                        + "part are both zero.")),
+                          "The quantitative feasible-face estimate gives the relative deficit bound "
+                        + "after multiplication by t and restriction to a neighborhood where "
+                        + "C(t+|W−k|)≤ε.")),
                     Paragraph(Text(
                           "Along any path with (W(t)−k)/t tending to λ as t decreases to zero, "
                         + "the normalized deficit (1−v)/t² tends to max(0,λ−W⋆′(0)). "
                         + "This applies to any selection of global minimizers along the path. "
                         + "The uniform estimate also covers W−W⋆(t)=o(t)."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("moving-cap-contact-face-rate"),
+                DeclarationHandle.Create(
+                    Curvature + "MovingCapWeakGap/ContactDeficit.moving_cap_contact_face_rate"),
+                H("Quantitative feasible-face estimate"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                          "At a radial root, the twice continuously differentiable contact curve "
+                        + "W⋆ has the value and slope given by the contact slope theorem. Near "
+                        + "(0,k), for positive t, the capped Hessian attains its infimum. All "
+                        + "attaining depths agree and have upper depth one precisely when W≤W⋆(t). "
+                        + "For every attaining scaled depth (r,q), there is a common C≥0 such that "
+                        + "|q−r−max(0,W−W⋆(t))|≤C(t+|W−k|) max(0,W−W⋆(t)).")),
+                    Paragraph(Text(
+                          "Above the contact curve, the minimizing scaled depths are on the "
+                        + "interior stationary branch. The zero-scale section (r,q)=(k,W) gives "
+                        + "a transverse derivative of one for q−r. The gap vanishes on the curve, "
+                        + "so the mean value theorem and local Lipschitz continuity of the derivative "
+                        + "give the relative bound. Below or on the curve, both gap terms are zero."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("moving-reduced-minimizer"),

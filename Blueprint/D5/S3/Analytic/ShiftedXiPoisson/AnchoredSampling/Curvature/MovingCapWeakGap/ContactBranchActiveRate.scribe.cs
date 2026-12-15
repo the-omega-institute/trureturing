@@ -45,7 +45,7 @@ internal sealed class ContactBranchActiveRateDocument : IScribeDocumentDefinitio
                     Paragraph(Text(
                           "At a radial root, use the attained capped Hessian, the contact curve W⋆, "
                         + "the constants H, D, k and G, and the signed angular disagreement event E "
-                        + "of the uniform contact profile. For sufficiently small t,s>0 and |w−k|, "
+                        + "at scaled excess s². For sufficiently small t,s>0 and |w−k|, "
                         + "put L=(w−W⋆(t))/s. For every L≥−1 and every capped attaining reference, "
                         + "|vol(E)/(ts³)−Φ(L)|≤C(t+s+|w−k|) with a common constant C.")),
                     Paragraph(Text(

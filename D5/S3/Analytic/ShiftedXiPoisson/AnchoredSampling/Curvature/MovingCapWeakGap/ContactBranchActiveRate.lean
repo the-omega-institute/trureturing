@@ -400,24 +400,31 @@ theorem active_finite_scale_comparison :
   exact hBall (t₀,d₀,s₀) hball ⟨ht₀,hd₀,hs₀,hsd⟩ hy hyQ
 
 /-- Uniform finite-scale angular comparison on the centered relative-rate range. -/
-theorem centered_finite_scale_comparison {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+theorem centered_finite_scale_comparison :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
+    let score (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      readH (capAt rho p,p.1^5,y.1,y.2)
+    let value (p : ℝ × ℝ) := sInf (score p '' cappedUnitDirections)
     let H := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹)
     let G := jointSeparation rho (0,k,k)
     ∃ (W : ℝ → ℝ) (C δ : ℝ), W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
       (∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
-        ∃ y ∈ cappedUnitDirections, contactHessian rho p y = contactInfimum rho p ∧
-          ∀ z ∈ cappedUnitDirections, contactHessian rho p z = contactInfimum rho p →
+        ∃ y ∈ cappedUnitDirections, score p y = value p ∧
+          ∀ z ∈ cappedUnitDirections, score p z = value p →
             z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
       ∀ {t s w : ℝ}, 0 < t → t < δ → 0 < s → s < δ → |w-k| < δ →
         let L := (w-W t)/s;
         -1 ≤ L → ∀ {y : (ℝ × ℝ) × (ℝ × ℝ)}, y ∈ cappedUnitDirections →
-          contactHessian rho (t,w) y = contactInfimum rho (t,w) →
+          score (t,w) y = value (t,w) →
           let E := branchDisagreementEvent rho w (s^2) y.2 t;
           |(volume E).toReal/(t*s^3)-contactProfileMass H D k G L| ≤ C*(t+s+|w-k|) := by
   classical
-  intro H D k G
+  intro readH rho hRoot score value H D k G
   let a := H*D/(H+D)
   obtain ⟨hRho,_,_,_,hk,_⟩ := moving_stationary_branch (k := k) hRoot rfl
   obtain ⟨W,C,hW₀,hW,hC,hRef⟩ := centered_reference_rates (k := k) hRoot rfl
