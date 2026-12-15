@@ -112,7 +112,7 @@ private theorem cut_bound_data (Y : SimpleGraph V) (H : SimpleGraph W) (x : V)
     (hH : H.IsRegularOfDegree d) (horder : Fintype.card W = Fintype.card V * q)
     (f : blowUp (delete Y x) q ↪g H) :
     d = k * q ∧ (∀ ⦃u v⦄, u ∉ Set.range f → v ∉ Set.range f → ¬ H.Adj u v) := by
-  have : DecidableEq (V × Fin q) := fun a b => Classical.propDecidable (a = b)
+  let : DecidableEq (V × Fin q) := fun a b => Classical.propDecidable (a = b)
   let B := blowUp Y q
   let i := deletedEmbedding Y x q
   let s := (univ : Finset (↑({v : V | v ≠ x} : Set V) × Fin q)).map f.toEmbedding
@@ -530,7 +530,7 @@ theorem fixed_group_criterion [Fintype V] [Fintype A] (Y : SimpleGraph V) (x : V
         (QuotientAddGroup.mk' (translationStabilizer S)) ⁻¹' quotientConnection S = S := by
   constructor
   · rintro ⟨f⟩
-    have : DecidableRel (addCayley S).Adj := fun a b => Classical.propDecidable _
+    let : DecidableRel (addCayley S).Adj := fun a b => Classical.propDecidable _
     have hreg : (addCayley S).IsRegularOfDegree S.toFinset.card := by
       have h := CayleyGridDegree.cayley_regular S.toFinset
         (by simpa only [Set.mem_toFinset] using hzero)

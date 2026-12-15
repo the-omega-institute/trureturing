@@ -31,11 +31,10 @@ internal sealed class OpenTwinCutBoundDocument : IScribeDocumentDefinition
                 "If a regular graph G of order q times the order of Y contains Blow(X,q) by an induced embedding f, the embedding extends to an isomorphism from Blow(Y,q). The cut count forces the host degree to be kq and the complement to be independent. Each original row of adjacencies then has the same cardinality on both sides. The rows above neighbors of x meet the entire complement, and the other rows avoid it."),
             Result("open-twin-fixed-group", "fixed_group_criterion", "Criterion for a specified Cayley presentation",
                 Iff(Call("IndEmb", Call("Blow", X, q), Call("Cay", A, S)),
-                    Exists("t", N, And(
-                        Call("UniformClassSize", Y, t),
-                        And(Seq(Call("card", Hs), Sp, Eq, Sp, t, q),
-                            And(Call("Iso", Q, Call("Cay", Call("Quot", A, Hs), T)),
-                                Seq(Call("Preimage", Pi, T), Sp, Eq, Sp, S)))))),
+                    And(Exists("t", N, And(
+                            Call("UniformClassSize", Y, t), Seq(Call("card", Hs), Sp, Eq, Sp, t, q))),
+                        And(Call("Iso", Q, Call("Cay", Call("Quot", A, Hs), T)),
+                            Seq(Call("Preimage", Pi, T), Sp, Eq, Sp, S)))),
                 "The finite abelian group A has order q times the order of Y. Its connection set S omits zero and is closed under negation. H is the subgroup of translations preserving S, pi is the quotient map, T is the image of S, and Q is the graph on classes of vertices with equal open neighborhoods in Y. UniformClassSize(Y,t) means every such class contains exactly t vertices. The open neighborhoods of two Cayley vertices agree precisely when the vertices belong to the same H-coset. A class from Y contributes tq vertices in Blow(Y,q). In the converse direction, a quotient isomorphism and bijections from the classes to their corresponding cosets lift to an isomorphism of the completed graphs."),
             Result("open-twin-host-existence", "exists_host_iff", "Attainment of the cut bound",
                 Iff(Call("AbelianHostAtOrder", Call("Blow", X, q), Seq(q, Call("card", F.Id("V")))),
