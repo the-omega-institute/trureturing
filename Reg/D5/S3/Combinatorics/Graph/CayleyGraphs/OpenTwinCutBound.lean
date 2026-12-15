@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Combinatorics.Graph.CayleyGraphs.OpenTwinCutBound
+import D5.S3.Combinatorics.Graph.TriangleFactors.Basic
 import Mathlib.Algebra.Group.ULift
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 

@@ -7,7 +7,7 @@
    digest: Rigidity of regular hosts at the cut bound for vertex-deleted blow-ups. -/
 
 import D5.S3.Combinatorics.Graph.CayleyGraphs.SquareGridDegree
-import D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors
+import D5.S3.Combinatorics.Graph.TriangleFactors.Basic
 import Mathlib.Algebra.Pointwise.Stabilizer
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Copy
