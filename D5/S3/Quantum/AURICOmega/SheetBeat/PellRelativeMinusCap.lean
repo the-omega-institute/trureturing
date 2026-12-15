@@ -991,6 +991,26 @@ theorem frameDephase_normalizedSquare_relativeMinusCap (r : Fin 3) {c M : ℚ}
   rw [Coefficients.step_chart r hc hw hz ha hb]
   exact PellRelativeMinusCap.step_relativeMinusCap r hc hc₁ hM hp
 
+/-- Advance the projective chart in chronological row order at one fixed retention. -/
+def chartFold (c : ℚ) (rows : List (Fin 3)) (p : Chart) : Chart :=
+  rows.foldl (fun q r => step c r q) p
+
+/-- Taking the positive chart commutes with the entire coefficient fold. -/
+theorem Coefficients.chart_foldl (rows : List (Fin 3)) {c : ℚ} {p : Coefficients}
+    (hc : 0 < c) (hw : 0 < p.w) (hx : 0 < p.x) (hz : 0 ≤ p.z)
+    (ha : 0 < p.a) (hb : 0 < p.b) :
+    (rows.foldl (fun q r => q.step c r) p).chart = chartFold c rows p.chart := by
+  induction rows generalizing p with
+  | nil => rfl
+  | cons r rows ih =>
+    obtain ⟨hw', hz', ha', hb'⟩ := Coefficients.step_positive r hc hw hx ha hb hz
+    have hx' : 0 < (p.step c r).x := by
+      fin_cases r <;>
+        norm_num [Coefficients.step, Coefficients.pinch, Coefficients.squared,
+          Coefficients.scale] <;> positivity
+    change (rows.foldl (fun q r => q.step c r) (p.step c r)).chart =
+      chartFold c rows (PellRelativeMinusCap.step c r p.chart)
+    rw [ih hw' hx' hz' ha' hb', Coefficients.step_chart r hc hw hz ha hb]
 
 end
 
