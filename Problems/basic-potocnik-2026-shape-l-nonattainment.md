@@ -18,14 +18,15 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, and eight. For every
+at degrees four, six, eight, and ten. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
-four, four at degree six, and five at degree eight. [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468)
+four, four at degree six, five at degree eight, and six at degree ten.
+[Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503)
 
 ## Motivation
 
@@ -89,6 +90,47 @@ with a fixed label gives $6=6c+m$, with common edge intersection size $c$
 and intersection size $m\le2$ at the unique nonneighbor. Thus $c=1$
 and $m=0$, forcing eight distinct pairs from a set of four.
 
+At degree ten the composite bound gives $\kappa\ge3$. If $\kappa\le5$,
+choose an atom, a smallest fragment for a minimum separator. Its size
+$a$, the crossing degree $r$ of its vertices, and the number $t$ of its
+neighbors at each boundary vertex satisfy $ar=\kappa t$ and $10=kt$.
+Each boundary vertex meets $k\ge2$ atoms. The size bounds
+$a\ge11-\kappa$ and $a\ge11-r$ leave five possibilities for
+$(\kappa,a,r,t)$.
+
+- $(3,15,1,5)$ gives internal degree nine on fifteen vertices, violating
+  the handshaking lemma.
+- $(4,20,1,5)$ gives four parts of size five, labeled by the unique
+  crossing neighbor. The odd internal degree nine gives transitivity on
+  directed internal edges. A vertex stabilizer is transitive on its nine
+  neighbors, and at least one of them lies outside its own part. Thus all
+  nine lie in the other three parts, in equal nonempty groups of size at
+  most five. The only possibility is three neighbors in each part. Between
+  any two parts the edge relation is cubic, and the stabilizer of a left
+  vertex $x$ that preserves both parts acts transitively on its three right
+  neighbors. The bipartite complement has degree two on each side. If
+  the two right complement neighbors of $x$ have distinct other left
+  complement neighbors, each of those two
+  left vertices has one further complement edge into the three actual
+  neighbors of $x$. The stabilizer preserves this set of two edges, so
+  transitivity would make their total divisible by three. Hence the two
+  right complement neighbors have a common other left neighbor. Each
+  class of left vertices with identical complement neighborhoods then has
+  size two, contradicting the left part size five.
+- $(4,10,2,5)$ gives each atom vertex a pair of boundary labels and eight
+  internal neighbors. For a fixed vertex, each of its two labels occurs at
+  four other vertices. Counting intersections with its label pair gives
+  $8=8c+m$, where $c$ is the common intersection size on internal edges
+  and $m\le2$ is the intersection size at the unique distinct nonneighbor.
+  Thus $c=1$ and $m=0$. All ten label pairs would be distinct, but a
+  four-element boundary supplies just six pairs.
+- $(5,10,1,2)$ gives a ten-vertex clique. Some edges have endpoints sharing
+  their unique crossing neighbor, while others have endpoints with
+  different crossing neighbors. This contradicts the single internal edge
+  orbit.
+- $(5,25,1,5)$ gives internal degree nine on twenty-five vertices, again
+  violating the handshaking lemma.
+
 ## Falsifier
 
 A finite connected simple composite-degree regular graph of shape (L)
@@ -102,6 +144,10 @@ two vertex orbits, two unordered edge orbits, and a separating set of four.
 A connected simple 8-regular graph of shape (L) with connectivity at most
 four would refute the degree-eight bound. The degree-eight construction
 requires the stated degree, vertex and edge orbits, and a five-vertex cut.
+A finite connected simple 10-regular graph of shape (L) with connectivity
+at most five would refute the degree-ten lower bound. The degree-ten
+witness requires degree ten, the stated vertex and unordered edge orbits
+under the full automorphism group, and a six-vertex separating set.
 
 ## Evidence
 
@@ -132,15 +178,30 @@ cliques, their vertices, and the independent set gives the required
 transitivity. Deleting the independent set separates the cliques.
 [Degree-eight Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.lean)
 
+The degree-ten module proves `six_le_vertexConnectivity_of_degree_ten`
+and `exists_degree_ten_shapeL`. The sixteen-vertex witness joins two
+disjoint copies of $K_5$ to an independent set of six vertices. Each
+clique vertex has four clique neighbors and six crossing neighbors. Each
+independent vertex has ten crossing neighbors. The clique vertices are
+exactly the vertices incident to an edge with nine common neighbors.
+Crossing edges have four common neighbors, so the full automorphism group
+preserves the two parts. Swapping the cliques, permuting vertices within
+them, and permuting the independent vertices gives the required vertex and
+edge transitivity. Deleting the six independent vertices separates the
+cliques. The lower bound then gives connectivity six.
+[Degree-ten Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.lean)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
 module certifies sharpness at degree four. The companion modules give the
-exact minima at degrees six and eight by universal bounds and connected examples.
+exact minima at degrees six, eight, and ten by universal bounds and connected
+examples. The degree-ten declarations await canonical deposit before inclusion
+as members of the typed Scribe resolution. [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503)
 
 ## ASSUMED-UNVERIFIED
 
-The exact minima at composite degrees above eight are outside this dossier's
+The exact minima at composite degrees above ten are outside this dossier's
 proved scope. Literature priority beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
