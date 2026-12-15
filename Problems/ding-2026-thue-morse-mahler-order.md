@@ -99,3 +99,8 @@ of the first four dilations.
 The homogeneous 2-Mahler order of $s_{\mathrm{TM}}$ is four.
 The other series and the transcendence and independence clauses of
 Question 5 lie outside this dossier.
+
+## ASSUMED-UNVERIFIED
+
+Exhaustiveness of the literature search and publication priority
+remain unverified.

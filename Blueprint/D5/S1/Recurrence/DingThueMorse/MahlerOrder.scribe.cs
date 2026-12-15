@@ -78,8 +78,5 @@ internal sealed class DingThueMorseMahlerOrderDocument : IScribeDocumentDefiniti
                         + "rows gives a determinant evaluating to 16 at x = 1. These first "
                         + "four dilations are therefore polynomially independent, which "
                         + "excludes orders zero through three."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("ding-2026-thue-morse-mahler-order"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 }
