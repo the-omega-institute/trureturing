@@ -1,20 +1,20 @@
-# Lean deposit source 0e0bee01ff926d32ce73a816d114e87d8ebc5dca
+# Lean deposit source 55b8c54fb9cd747c6d4f35cbe93be7743c550dcc
 [tools."http:trureturing-lean-deposit"]
-version = "0.1.0-alpha.10.pr.457"
+version = "0.1.0-alpha.14.pr.463"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-lean-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.10.pr.457/trureturing-lean-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:ccd6def84acb06690936ed910a51a711826226ef02b4a48789ed202b09d4ded2"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.14.pr.463/trureturing-lean-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:ff6488466f24cc0375ab6751253d1cffa8926903b1a95c7ba80ed76027cc996f"
 
 [tools."http:trureturing-lean-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.10.pr.457/trureturing-lean-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:6b612f810bdff1e5870c9b5d5d2c3d1b42ed4791b2f8b694a9e991d64fede6a9"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.14.pr.463/trureturing-lean-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:aa8a10d3f088dc3bdc70810bfc929bab5a0a7efbae658e9537c83ed5c94aa9c9"
 
 [tools."http:trureturing-lean-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.10.pr.457/trureturing-lean-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:51fd12da7d4562b9fbfe91558233189b7601e0fa220f22206f4707719b923aa9"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.14.pr.463/trureturing-lean-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:a2659509002497fb5473d966f656a1c2eef5aa57bbcd2c80a86ac94e4d7196aa"
 
 [vars]
-filemap_dag_ledger_align_writer_sha256 = "92816019ff81d1d7193eb3224be3bd6a823e9fc3b34bccbe9877e55fc57efb9a"
+filemap_dag_ledger_align_writer_sha256 = "5e2bda8ea5207745046cdd9a634d565052886f82d02b4448d1724bb672ea8f84"
