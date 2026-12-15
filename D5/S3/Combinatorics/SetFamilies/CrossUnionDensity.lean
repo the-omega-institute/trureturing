@@ -257,7 +257,7 @@ theorem member_of_support {n : ℕ} {F : CubeFamily n} {i : Fin n} (hi : i ∈ s
     ∃ A ∈ F, i ∈ A := by
   exact mem_biUnion.mp hi
 
-private theorem support_upward {n : ℕ} {F : CubeFamily n} (hF : RightClosed F) {x y : Fin n}
+theorem support_upward {n : ℕ} {F : CubeFamily n} (hF : RightClosed F) {x y : Fin n}
     (hx : x ∈ support F) (hxy : x < y) : y ∈ support F := by
   obtain ⟨A,hA,hxA⟩ := member_of_support hx
   by_cases hy : y∈A
@@ -378,7 +378,7 @@ private theorem productDensity_of_gt_dimension {n t : ℕ} {G : Fin 3 → CubeFa
     obtain ⟨j,hj⟩ := h
     exact productDensity_eq_zero hj
 
-private theorem density_le_missingSupport {n t : ℕ} (F : CubeFamily n) (hF : t ≤ missingSupport F) :
+theorem density_le_missingSupport {n t : ℕ} (F : CubeFamily n) (hF : t ≤ missingSupport F) :
     density F ≤ 1/2^t := by
   have ht : (support F).card+t ≤ n := by
     unfold missingSupport at hF

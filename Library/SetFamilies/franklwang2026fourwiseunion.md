@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Combinatorics/SetFamilies/FourWiseDeficit
   - D5/S3/Combinatorics/SetFamilies/FourWiseHole
   - D5/S3/Combinatorics/SetFamilies/ThreeWiseDegree
+  - D5/S3/Combinatorics/SetFamilies/FourWiseLargeTripleDeficit
 license: arXiv perpetual non-exclusive license
 triage: anchor
 ---
@@ -39,3 +40,16 @@ Theorem 1.3(i), the four-point hole case and the cubic Walsh moment.
 The formal statement also covers a nonempty ground set with an omitted
 point, which has degree zero.
 [Section 4](https://arxiv.org/html/2612.09658v1#S4)
+
+The proof of Theorem 1.5 in Section 3 uses the assumption that each union
+of three members omits at least three points. In that case Lemma 3.1 and
+Theorem 1.3(ii) give the square-root estimate and the strict coefficient
+0.932. The formal theorem records both bounds for one point.
+[Theorem 1.5 and Lemma 3.1](https://arxiv.org/html/2612.09658v1#S3)
+
+The size estimate in Theorem 1.3(ii) comes from Theorem 4(ii) in Peter
+Frankl's Some exact results for multiply intersecting families. On taking
+complements, the condition of empty total intersection becomes covering.
+The simultaneous size estimate used in the Lean proof comes from
+Theorem 4(i).
+[Frankl, Theorem 4](https://www.renyi.hu/~pfrankl/2017-1.pdf#page=3)
