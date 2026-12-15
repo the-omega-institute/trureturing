@@ -124,7 +124,7 @@ private theorem sumDensity_slices_ge {n : ℕ} {G : Fin 3 → CubeFamily (n+1)}
     · have ha : j∉activeIndices G := by rw [←hUnion]; simp [hM,hN]
       simp [sliceFamilies,hM,hN,inactive_slice_zero hR ha,density_nonneg]
 
-private theorem cross_deficit_mono {n t u : ℕ} {G : Fin 3 → CubeFamily n}
+theorem cross_deficit_mono {n t u : ℕ} {G : Fin 3 → CubeFamily n}
     (hle : t≤u) (hG : CrossOmit u G) : CrossOmit t G := by
   intro A hA
   exact (Nat.add_le_add_left hle _).trans (hG A hA)
@@ -415,7 +415,7 @@ theorem sides_ordered {n : ℕ} {F : CubeFamily (n+2)} (hR : RightClosed F) :
         simp [old,first,hne,Fin.succ_ne_zero,Ne.symm]
   exact mem_twoSlice.mpr (he ▸ h)
 
-private theorem zero_slice_covering {n : ℕ} {F : CubeFamily (n+1)} (hD : SubsetClosed F)
+theorem zero_slice_covering {n : ℕ} {F : CubeFamily (n+1)} (hD : SubsetClosed F)
     (hR : RightClosed F) (h : missingSupport F<1) :
     missingSupport (slice false F)<1 := by
   rw [omit_preserves_full_support hD hR h]
@@ -457,5 +457,96 @@ theorem twoSlice_cross {n t : ℕ} (ht : 1≤t) {G : Fin 3 → CubeFamily (n+2)}
     CrossOmit (t+M.card-1+N.card-1)
       (fun j => twoSlice (decide (j∈M)) (decide (j∈N)) (G j)) :=
   slices_cross hpos (fun j => slice_rightClosed (hR j) _) (slices_cross ht hR hG M) N
+
+private theorem crossOne_sum_of_sparse_links {n : ℕ} {G : Fin 3 → CubeFamily (n+2)}
+    (hD : ∀ i, SubsetClosed (G i)) (hR : ∀ i, RightClosed (G i))
+    (hG : CrossOmit 1 G) (hC : ∀ i, missingSupport (G i) < 1)
+    (hSparse : ∀ i, 1 ≤ missingSupport (slice true (G i))) :
+    sumDensity G ≤ 15/16 := by
+  let S (a b : Fin 3) := fun j => twoSlice (decide (j ∈ ({a} : Finset (Fin 3))))
+    (decide (j ∈ ({b} : Finset (Fin 3)))) (G j)
+  have hBound (a b c : Fin 3) (hab : a ≠ b) (hca : c ≠ a) (hcb : c ≠ b) :
+      sumDensity (S a b) ≤ 5/4 := by
+    have hCross : CrossOmit 1 (S a b) := by
+      simpa [S] using twoSlice_cross (by decide : 1 ≤ 1) hR hG {a} {b} (by simp)
+    have hN (j : Fin 3) : ((S a b) j).Nonempty := by
+      obtain ⟨h00,h01,h10⟩ := twoSlice_side_nonempty (hD j) (hR j) (hC j)
+      by_cases ha : j = a
+      · subst j
+        simpa [S,hab] using h10
+      · by_cases hb : j = b
+        · subst j
+          simpa [S,ha] using h01
+        · simpa [S,ha,hb] using h00
+    have hc : c ∈ deficientIndices 1 (S a b) := by
+      apply mem_deficientIndices.mpr
+      simpa [S,hca,hcb] using twoSlice_base_covering (hD c) (hR c) (hC c)
+    exact crossOne_sum_with_covering (fun j => twoSlice_closed (hD j) _ _)
+      (fun j => twoSlice_rightClosed (hR j) _ _) hCross hN ⟨c,hc⟩
+  have hSize (j : Fin 3) := twoSlice_card (G j)
+  have hEmpty (j : Fin 3) : twoSlice true true (G j) = ∅ := by
+    apply contains_slice_empty
+    intro hj
+    exact (not_lt_of_ge (hSparse j))
+      ((zero_mem_support_iff (slice_rightClosed (hR j) true)).mp hj)
+  have hzero (j : Fin 3) : density (twoSlice true true (G j)) = 0 := by
+    simp [hEmpty,density]
+  have h01 := hBound 0 1 2 (by decide) (by decide) (by decide)
+  have h12 := hBound 1 2 0 (by decide) (by decide) (by decide)
+  have h20 := hBound 2 0 1 (by decide) (by decide) (by decide)
+  simp only [sumDensity, Fin.sum_univ_three] at h01 h12 h20 ⊢
+  change density (twoSlice true false (G 0)) + density (twoSlice false true (G 1)) +
+    density (twoSlice false false (G 2)) ≤ _ at h01
+  change density (twoSlice false false (G 0)) + density (twoSlice true false (G 1)) +
+    density (twoSlice false true (G 2)) ≤ _ at h12
+  change density (twoSlice false true (G 0)) + density (twoSlice false false (G 1)) +
+    density (twoSlice true false (G 2)) ≤ _ at h20
+  linarith only [hSize 0,hSize 1,hSize 2,hzero 0,hzero 1,hzero 2,h01,h12,h20]
+
+theorem crossOne_sum_all_covering {n : ℕ} {G : Fin 3 → CubeFamily n}
+    (hD : ∀ i, SubsetClosed (G i)) (hR : ∀ i, RightClosed (G i))
+    (hG : CrossOmit 1 G) (hN : ∀ i, (G i).Nonempty)
+    (hC : ∀ i, missingSupport (G i) < 1) : sumDensity G ≤ 1 := by
+  classical
+  induction n with
+  | zero =>
+    choose B hB using hN
+    have h := hG B hB
+    omega
+  | succ n ih =>
+    have hA : activeIndices G = univ := by
+      ext j
+      exact iff_of_true (mem_deficientIndices.mpr (hC j)) (mem_univ _)
+    have hNE (M : Finset (Fin 3)) : ∀ j, (sliceFamilies M G j).Nonempty :=
+      slices_nonempty hD hR hN (by rw [hA]; exact subset_univ _)
+    by_cases hLink : ∃ a, missingSupport (slice true (G a)) < 1
+    · obtain ⟨a,ha⟩ := hLink
+      let M : Finset (Fin 3) := {a}
+      let N : Finset (Fin 3) := Mᶜ
+      have hDis : Disjoint M N := disjoint_compl_right
+      have hU : M ∪ N = activeIndices G := by rw [hA]; exact union_compl M
+      have hC' (j : Fin 3) : missingSupport (sliceFamilies M G j) < 1 := by
+        by_cases hj : j = a
+        · subst j
+          simpa [M,sliceFamilies] using ha
+        · simpa [M,sliceFamilies,hj] using zero_slice_covering (hD j) (hR j) (hC j)
+      have hM : sumDensity (sliceFamilies M G) ≤ 1 := by
+        apply ih (fun j => slice_out_closed (hD j) _) (fun j => slice_rightClosed (hR j) _)
+          _ (hNE M) hC'
+        simpa [M] using slices_cross (by decide : 1 ≤ 1) hR hG M
+      have hN' : sumDensity (sliceFamilies N G) ≤ 1 := by
+        apply crossTwo_sum_density (fun j => slice_out_closed (hD j) _)
+          (fun j => slice_rightClosed (hR j) _) _ (hNE N)
+        have hcard : N.card = 2 := by simp [N,M,card_compl]
+        simpa [hcard] using slices_cross (by decide : 1 ≤ 1) hR hG N
+      linarith only [sumDensity_slices_ge hR hDis hU,hM,hN']
+    · push Not at hLink
+      cases n with
+      | zero =>
+        choose B hB using hNE univ
+        have h := slices_cross (by decide : 1 ≤ 1) hR hG univ B hB
+        simp [card_univ,Fintype.card_fin] at h
+      | succ n =>
+        exact (crossOne_sum_of_sparse_links hD hR hG hC hLink).trans (by norm_num)
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct

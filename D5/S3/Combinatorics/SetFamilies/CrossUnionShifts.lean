@@ -291,7 +291,7 @@ private theorem mem_of_prefixDominates {α : Type*} [LinearOrder α] [LocallyFin
 def CrossOmit {n : ℕ} (t : ℕ) (G : Fin 3 → Finset (Finset (Fin n))) : Prop :=
   ∀ B : Fin 3 → Finset (Fin n), (∀ j, B j ∈ G j) → (univ.biUnion B).card+t ≤ n
 
-private theorem grouped_prefix_of_cross_omit {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
+theorem grouped_prefix_of_cross_omit {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
     {G : Fin 3 → Finset (Finset (Fin n))} (hG : ∀ j, RightClosed (G j))
     (hcross : CrossOmit t G) {B : Fin 3 → Finset (Fin n)} (hB : ∀ j, B j ∈ G j) :
     ∃ i : Fin n, (∑ j : Fin 3, (B j ∩ Iic i).card)+t ≤ i.val+1 := by
