@@ -29,21 +29,28 @@ $190^2=36100<36270=585\cdot62$. [Lean witness](../D5/S3/Combinatorics/Graph/Zero
 
 ## Lower bound
 
-A strict failure must occur at white rank two or three. The rank-three inequality follows if each complement component passes the
-bound using the full number (inom n2) of pairs and its own contributions
-to successful triples and quadruples. The contributing component is unique
-because it contains all but at most one of the white vertices. A certificate
-for connected catalog coverage can be checked by deleting a vertex while
-preserving connectivity, restoring every allowable neighborhood and
-validating the relabelings. [Component reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.lean) · [Augmentation proof](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.lean)
+A strict failure must occur at white rank three and needs at least five
+vertices. The rank-two inequality holds for ordinary zero forcing on
+every finite simple graph. The rank-three inequality follows if each
+complement component passes the bound using the full number
+$\binom n2$ of pairs and its own contributions to successful triples and
+quadruples. At either rank the contribution is the internal count plus
+the outside vertex count times the number of successful internal
+residues with a common complement neighbor. The residue is an eligible
+pair for a triple and a productive triple for a quadruple.
+[Rank and component reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.lean) · [Component formulas](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.lean)
+
+A certificate for connected catalog coverage can be checked by deleting
+a vertex while preserving connectivity, restoring every allowable
+neighborhood and validating the relabelings.
+[Augmentation proof](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.lean)
 
 The finite arithmetic bounds a violating core by nine vertices for
 ambient order 11 and by eight for ambient orders 12 through 34,
 provided the stated incidence and edge-deletion inequalities hold.
 [Arithmetic reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound.lean)
 
-The exact standalone computation gives 35 as the minimum. A Lean proof
-of minimality also needs the rank-two inequality, the component incidence
-formulas, the bounds that reduce connected cores to bounded order, and the
-instantiated catalog checks above order six. The augmentation checker covers
-orders one through six in Lean.
+The exact standalone computation gives 35 as the minimum. The remaining
+Lean proof of minimality requires the incidence and edge-deletion
+inequalities for connected cores and the catalog score checks. The
+augmentation checker covers orders one through six in Lean.

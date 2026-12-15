@@ -20,7 +20,8 @@ open Finset
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-private noncomputable def whiteSets (G : SimpleGraph V) (j : ℕ) : Finset (Finset V) := by
+/-- The finite family counted by the ordinary white coefficient. -/
+noncomputable def whiteSets (G : SimpleGraph V) (j : ℕ) : Finset (Finset V) := by
   classical
   exact (univ.powersetCard j).filter fun W => IsZeroForcing G (Wᶜ : Finset V)
 
@@ -28,7 +29,7 @@ private noncomputable def whiteSets (G : SimpleGraph V) (j : ℕ) : Finset (Fins
 noncomputable def whiteCoefficient (G : SimpleGraph V) (j : ℕ) : ℕ :=
   (whiteSets G j).card
 
-private theorem mem_whiteSets {G : SimpleGraph V} {k : ℕ} {W : Finset V} :
+theorem mem_whiteSets {G : SimpleGraph V} {k : ℕ} {W : Finset V} :
     W ∈ whiteSets G k ↔ W.card = k ∧ IsZeroForcing G (Wᶜ : Finset V) := by
   classical
   simp [whiteSets]
@@ -102,6 +103,20 @@ private theorem mem_families (H : SimpleGraph V) [DecidableRel H.Adj] (k : ℕ) 
       have hsub := (complementContains (H := H) (notMem_mono (erase_subset w W) hu)).1 hrest
       have hsize : (W.erase w).card = k := by rw [card_erase_of_mem hw, hcard]; omega
       exact ⟨u, W.erase w, ⟨⟨hsub, hsize⟩, hsize, erase_forces w hz⟩, w, hadj, insert_erase hw⟩
+
+/-- A successful nonempty white set is a successful residue plus a legal first target. -/
+theorem white_step (H : SimpleGraph V) [DecidableRel H.Adj] {k : ℕ} {W : Finset V} :
+    W ∈ whiteSets Hᶜ (k + 1) ↔
+      ∃ S ∈ whiteSets Hᶜ k, ∃ u w, S ⊆ H.neighborFinset u ∧
+        Hᶜ.Adj u w ∧ W = insert w S := by
+  simp only [mem_whiteSets, ← mem_families]
+  simp only [families, mem_biUnion, mem_filter, mem_powersetCard, mem_image,
+    mem_univ, true_and, SimpleGraph.mem_neighborFinset]
+  constructor
+  · rintro ⟨u, S, ⟨⟨hs, _⟩, hf⟩, w, hw, rfl⟩
+    exact ⟨S, hf, u, w, hs, hw, rfl⟩
+  · rintro ⟨S, hf, u, w, hs, hw, rfl⟩
+    exact ⟨u, S, ⟨⟨hs, (mem_families H k S).mp hf |>.1⟩, hf⟩, w, hw, rfl⟩
 
 private def encode {n : ℕ} (W : Finset (Fin n)) : ℕ :=
   W.fold (· ||| ·) 0 fun x => 2 ^ x.val
@@ -267,6 +282,154 @@ private theorem success_mono {G : SimpleGraph V} {S W : Finset V} (hSW : S ⊆ W
   simpa only [coe_compl, Set.compl_subset_compl] using
     (show (S : Set V) ⊆ W from hSW)
 
+/-- Two vertices are twins when every third vertex sees both or neither. -/
+def Twins (G : SimpleGraph V) (x y : V) : Prop :=
+  ∀ v, v ≠ x → v ≠ y → (G.Adj v x ↔ G.Adj v y)
+
+omit [Fintype V] [DecidableEq V] in
+private theorem twins_symm {G : SimpleGraph V} {x y : V} (h : Twins G x y) :
+    Twins G y x := fun v hvy hvx => (h v hvx hvy).symm
+
+omit [Fintype V] [DecidableEq V] in
+private theorem twins_trans {G : SimpleGraph V} {x y z : V}
+    (hxy : Twins G x y) (hyz : Twins G y z) : Twins G x z := by
+  intro v hvx hvz
+  by_cases hvy : v = y
+  · subst v
+    by_cases hxz : x = z
+    · subst z; rfl
+    · have h₁ := hyz x hvx.symm hxz
+      have h₂ := hxy z (Ne.symm hxz) (Ne.symm hvz)
+      calc
+        G.Adj y x ↔ G.Adj x y := G.adj_comm _ _
+        _ ↔ G.Adj x z := h₁
+        _ ↔ G.Adj z x := G.adj_comm _ _
+        _ ↔ G.Adj z y := h₂
+        _ ↔ G.Adj y z := G.adj_comm _ _
+  · exact (hxy v hvx hvy).trans (hyz v hvy hvz)
+
+/-- For viable singletons, the pair forces exactly when its vertices are distinguishable. -/
+theorem pair_forces_iff {G : SimpleGraph V} {x y : V} (hne : x ≠ y)
+    (hx : IsZeroForcing G (({x} : Finset V)ᶜ : Finset V))
+    (hy : IsZeroForcing G (({y} : Finset V)ᶜ : Finset V)) :
+    IsZeroForcing G (({x, y} : Finset V)ᶜ : Finset V) ↔ ¬ Twins G x y := by
+  classical
+  constructor
+  · intro hz ht
+    obtain ⟨u, w, hu, hw, ha, hr⟩ := firstForce (W := {x, y}) (by simp) hz
+    simp only [mem_insert, mem_singleton, not_or] at hu hw
+    rcases hw with rfl | rfl
+    · exact hr y (by simp [hne.symm]) ((ht u hu.1 hu.2).mp ha)
+    · exact hr x (by simp [hne]) ((ht u hu.1 hu.2).mpr ha)
+  · intro ht
+    unfold Twins at ht
+    push Not at ht
+    obtain ⟨u, hux, huy, h | h⟩ := ht
+    · exact forces_insert (by simpa using huy) h.1 (by simpa using h.2) hy
+    · simpa only [pair_comm] using
+        forces_insert (W := {x}) (by simpa using hux) h.2 (by simpa using h.1) hx
+
+private theorem goodPartners {G : SimpleGraph V} {T : Finset V} {x : V}
+    (hx : {x} ∈ whiteSets G 1) (hT : T ∈ whiteSets G 3) :
+    2 ≤ (T.filter fun a => {x, a} ∈ whiteSets G 2).card := by
+  classical
+  obtain ⟨hcard, hTforce⟩ := mem_whiteSets.mp hT
+  have hbad : ((T.filter fun a => {x, a} ∉ whiteSets G 2) : Set V).Subsingleton := by
+    intro a ha b hb
+    have badTwin (v : V) (hv : v ∈ T.filter fun a => {x, a} ∉ whiteSets G 2) :
+        Twins G x v := by
+      by_cases hvx : x = v
+      · subst v; intro u _ _; rfl
+      have hv' := mem_filter.mp hv
+      by_contra ht
+      refine hv'.2 (mem_whiteSets.mpr ⟨by simp [hvx], ?_⟩)
+      exact (pair_forces_iff hvx (mem_whiteSets.mp hx).2
+        (success_mono (singleton_subset_iff.mpr hv'.1) hTforce)).mpr ht
+    by_contra hne
+    have ht := twins_trans (twins_symm (badTwin a ha)) (badTwin b hb)
+    have haT := (mem_filter.mp (show a ∈ T.filter _ from ha)).1
+    have hbT := (mem_filter.mp (show b ∈ T.filter _ from hb)).1
+    exact (pair_forces_iff hne (success_mono (singleton_subset_iff.mpr haT) hTforce)
+      (success_mono (singleton_subset_iff.mpr hbT) hTforce)).mp
+      (success_mono (by simp [insert_subset_iff, haT, hbT]) hTforce) ht
+  have hn := Finset.card_le_one.mpr (fun _ ha _ hb => hbad ha hb)
+  have hadd := card_filter_add_card_filter_not (s := T) (p := fun a => {x, a} ∈ whiteSets G 2)
+  omega
+
+/-- The rank-two inequality holds for ordinary zero forcing on every finite simple graph. -/
+theorem rank_two (G : SimpleGraph V) :
+    whiteCoefficient G 1 * whiteCoefficient G 3 ≤ whiteCoefficient G 2 ^ 2 := by
+  classical
+  let A := (univ : Finset V).filter fun v => {v} ∈ whiteSets G 1
+  let P := whiteSets G 2
+  let T := whiteSets G 3
+  have hA : A.card = whiteCoefficient G 1 := by
+    have heq : whiteSets G 1 = A.image (fun v => {v}) := by
+      ext W
+      constructor
+      · intro hW
+        obtain ⟨v, rfl⟩ := card_eq_one.mp (mem_whiteSets.mp hW).1
+        exact mem_image.mpr ⟨v, mem_filter.mpr ⟨mem_univ _, hW⟩, rfl⟩
+      · intro hW
+        obtain ⟨v, hv, rfl⟩ := mem_image.mp hW
+        exact (mem_filter.mp hv).2
+    simp [whiteCoefficient, heq, card_image_of_injective _ singleton_injective]
+  let S := (A ×ˢ T).sigma fun p => p.2.filter fun a => {p.1, a} ∈ P
+  let R := P.sigma fun p => p ×ˢ P
+  let f : (Σ _ : V × Finset V, V) → (Σ _ : Finset V, V × Finset V) :=
+    fun ⟨(x, U), a⟩ => ⟨{x, a}, (x, U.erase a)⟩
+  have hmap : Set.MapsTo f S R := by
+    rintro ⟨⟨x, U⟩, a⟩ h
+    have hmem : (x, U) ∈ A ×ˢ T ∧ a ∈ U.filter (fun b => {x, b} ∈ P) :=
+      mem_sigma.mp h
+    obtain ⟨ha, hp⟩ := mem_filter.mp hmem.2
+    obtain ⟨hu, hf⟩ := mem_whiteSets.mp (mem_product.mp hmem.1).2
+    exact mem_sigma.mpr ⟨hp, mem_product.mpr ⟨(show x ∈ ({x, a} : Finset V) from mem_insert_self _ _), mem_whiteSets.mpr
+      ⟨by rw [card_erase_of_mem ha, hu], erase_forces a hf⟩⟩⟩
+  have hinj : (S : Set (Σ _ : V × Finset V, V)).InjOn f := by
+    rintro ⟨⟨x, U⟩, a⟩ h ⟨⟨y, W⟩, b⟩ h' heq
+    have hmem : (x, U) ∈ A ×ˢ T ∧ a ∈ U.filter (fun b => {x, b} ∈ P) :=
+      mem_sigma.mp h
+    have hmem' : (y, W) ∈ A ×ˢ T ∧ b ∈ W.filter (fun a => {y, a} ∈ P) :=
+      mem_sigma.mp h'
+    obtain ⟨ha, hp⟩ := mem_filter.mp hmem.2
+    have hb := (mem_filter.mp hmem'.2).1
+    have hne : a ≠ x := by
+      intro he; subst a
+      have hc := (mem_whiteSets.mp hp).1
+      simp at hc
+    have hxy : x = y := congrArg (fun r : Σ _ : Finset V, V × Finset V => r.2.1) heq
+    subst y
+    have hpq : ({x, a} : Finset V) = {x, b} := congrArg Sigma.fst heq
+    have hab : a = b := by
+      have : a ∈ ({x, b} : Finset V) := by rw [← hpq]; simp
+      simpa [hne] using this
+    subst b
+    have hdel : U.erase a = W.erase a :=
+      congrArg (fun r : Σ _ : Finset V, V × Finset V => r.2.2) heq
+    have hUW : U = W := by rw [← insert_erase ha, ← insert_erase hb, hdel]
+    subst W
+    rfl
+  have hS : 2 * (A.card * T.card) ≤ S.card := by
+    rw [show S.card = ∑ p ∈ A ×ˢ T, (p.2.filter fun b => {p.1, b} ∈ P).card from
+      card_sigma _ _]
+    calc
+      _ = ∑ _ ∈ A ×ˢ T, 2 := by simp [Nat.mul_comm]
+      _ ≤ _ := sum_le_sum fun p hp => goodPartners (mem_filter.mp (mem_product.mp hp).1).2
+        (mem_product.mp hp).2
+  have hR : R.card = 2 * P.card ^ 2 := by
+    rw [show R.card = ∑ p ∈ P, (p ×ˢ P).card from card_sigma _ _]
+    simp only [card_product]
+    calc
+      _ = ∑ _ ∈ P, 2 * P.card :=
+        sum_congr rfl fun p hp => by rw [(mem_whiteSets.mp hp).1]
+      _ = _ := by simp [pow_two, Nat.mul_left_comm]
+  have h := hS.trans (card_le_card_of_injOn f hmap hinj)
+  rw [hR, hA] at h
+  exact Nat.le_of_mul_le_mul_left h (by decide)
+
+#print axioms rank_two
+
 private theorem rank_one (G : SimpleGraph V) :
     whiteCoefficient G 0 * whiteCoefficient G 2 ≤ whiteCoefficient G 1 ^ 2 := by
   classical
@@ -310,14 +473,47 @@ theorem failure_rank (H : SimpleGraph V) [DecidableRel H.Adj]
     exact (Nat.not_lt_zero _ h).elim
   omega
 
+/-- The only possible strict failure for a subcubic complement has white rank three. -/
+theorem failure_rank_three (H : SimpleGraph V) [DecidableRel H.Adj]
+    (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (i : ℕ)
+    (h : whiteCoefficient Hᶜ (i + 1) ^ 2 <
+      whiteCoefficient Hᶜ i * whiteCoefficient Hᶜ (i + 2)) : i = 2 := by
+  rcases failure_rank H hH i h with rfl | hi
+  · exact (not_lt_of_ge (rank_two Hᶜ) h).elim
+  · exact hi
+
+/-- A strict failure for a subcubic complement requires at least five vertices. -/
+theorem failure_order_ge_five (H : SimpleGraph V) [DecidableRel H.Adj]
+    (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (i : ℕ)
+    (h : whiteCoefficient Hᶜ (i + 1) ^ 2 <
+      whiteCoefficient Hᶜ i * whiteCoefficient Hᶜ (i + 2)) :
+    5 ≤ Fintype.card V := by
+  classical
+  obtain rfl := failure_rank_three H hH i h
+  have hFour : (whiteSets Hᶜ 4).Nonempty := by
+    apply card_pos.mp
+    by_contra! hz
+    have hzero : whiteCoefficient Hᶜ 4 = 0 := Nat.eq_zero_of_le_zero hz
+    simp [hzero] at h
+  obtain ⟨W, hW⟩ := hFour
+  obtain ⟨hc, hf⟩ := mem_whiteSets.mp hW
+  obtain ⟨u, _, hu, _, _, _⟩ := firstForce (card_pos.mp (by omega)) hf
+  have hbound : (insert u W).card ≤ Fintype.card V := card_le_univ _
+  simpa [card_insert_of_notMem hu, hc] using hbound
+
+#print axioms failure_rank_three
+#print axioms failure_order_ge_five
+
 #print axioms failure_rank
 
-private noncomputable def inComponent (H : SimpleGraph V) (C : H.ConnectedComponent)
+/-- Restrict a finite vertex set to one connected component. -/
+noncomputable def inComponent (H : SimpleGraph V) (C : H.ConnectedComponent)
     (W : Finset V) : Finset V := by
   classical
   exact W.filter fun v => H.connectedComponentMk v = C
 
-private noncomputable def componentFamily (H : SimpleGraph V) (k : ℕ)
+/-- The white sets contributing to a component at the given rank. -/
+noncomputable def componentFamily (H : SimpleGraph V) (k : ℕ)
     (C : H.ConnectedComponent) : Finset (Finset V) := by
   classical
   exact (whiteSets Hᶜ k).filter fun W => k - 1 ≤ (inComponent H C W).card
