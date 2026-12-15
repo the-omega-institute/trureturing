@@ -2,7 +2,9 @@
 
 from graphlib import CycleError, TopologicalSorter
 import json
+import os
 from pathlib import Path
+import subprocess
 
 from lean_generation_plan import digest
 from lean_release_index import valid_digest
@@ -54,8 +56,34 @@ def fact_inputs(targets, *, root=None):
     return keys, parents
 
 
+def _runtime_frontiers(runtime, roots, members, parents, fetch):
+    """Only the host transport opens archives. The runtime chooses each dependency wave."""
+    graph = [sorted(roots), sorted(members), {name: sorted(deps) for name, deps in parents.items()}]
+    with subprocess.Popen([runtime, "report-frontiers"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True, encoding="utf-8") as child:
+        try:
+            print(json.dumps(graph), file=child.stdin, flush=True)
+            for line in child.stdout:
+                message = json.loads(line)
+                if "request" in message:
+                    hits = fetch(set(message["request"]))
+                    reply = {name: sorted(rows) for name, rows in hits.items()}
+                    print(json.dumps(reply), file=child.stdin, flush=True)
+                    continue
+                child.stdin.close()
+                if child.stdout.read() or child.wait():
+                    raise ValueError("incomplete report frontier result")
+                return set(message["visited"]), set(message["covered"])
+            raise ValueError("missing report frontier result")
+        finally:
+            child.kill()
+
+
 def restore_frontiers(roots, members, parents, fetch):
     """Lookup each missing frontier once and stop as soon as a protected root covers a branch."""
+    if runtime := os.environ.get("TRURETURING_REPORT_FRONTIER"):
+        return _runtime_frontiers(runtime, roots, members, parents, fetch)
+    # Older pinned runtimes do not supply the native traversal command.
     visited = set()
     covered = set()
     pending = set(roots) & members
