@@ -13,15 +13,17 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
+@[expose] public section
+
 namespace D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors
 
 /-- A partition of the entire vertex set into three-vertex cliques. -/
-public def HasTriangleFactor {V : Type*} (G : SimpleGraph V) : Prop :=
+def HasTriangleFactor {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ F : Finset (Finset V), (∀ T ∈ F, G.IsNClique 3 T) ∧
     (∀ v : V, ∃! T, T ∈ F ∧ v ∈ T)
 
 /-- An edge joins two clones exactly when their original vertices are adjacent. -/
-public def blowUp {V : Type*} (G : SimpleGraph V) (t : ℕ) : SimpleGraph (V × Fin t) :=
+def blowUp {V : Type*} (G : SimpleGraph V) (t : ℕ) : SimpleGraph (V × Fin t) :=
   G.comap Prod.fst
 
 end D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors

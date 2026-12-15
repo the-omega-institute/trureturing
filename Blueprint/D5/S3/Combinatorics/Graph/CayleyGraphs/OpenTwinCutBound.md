@@ -62,4 +62,4 @@ The least order above the cut bound and the nonregular-base branch of the publis
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.exists_host_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.fixed_group_criterion`
 - Dependency: [D5/S3/Combinatorics/Graph/CayleyGraphs/SquareGridDegree](SquareGridDegree.md)
-- Dependency: [D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors](../TriangleFactors/MagyarMartinTriangleFactors.md)
+- Dependency: [D5/S3/Combinatorics/Graph/TriangleFactors/Basic](../TriangleFactors/Basic.md)
