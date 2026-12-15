@@ -11,6 +11,7 @@ strata_touched:
   - D5/S3/Combinatorics/SetFamilies/FourWiseHole
   - D5/S3/Combinatorics/SetFamilies/ThreeWiseDegree
   - D5/S3/Combinatorics/SetFamilies/FourWiseLargeTripleDeficit
+  - D5/S3/Combinatorics/SetFamilies/FourWiseMinimumDegree
 license: arXiv perpetual non-exclusive license
 triage: anchor
 ---
@@ -53,3 +54,10 @@ complements, the condition of empty total intersection becomes covering.
 The simultaneous size estimate used in the Lean proof comes from
 Theorem 4(i).
 [Frankl, Theorem 4](https://www.renyi.hu/~pfrankl/2017-1.pdf#page=3)
+
+Theorem 1.5 states the sharp minimum-degree bound for four-wise union
+families. Its proof combines Section 2 with the strict triple-deficit
+case in Section 3. The classification in Lean uses Proposition 2.3
+for the downward closure. The full links through the five fixed points
+characterize equality in the original family.
+[Theorem 1.5 and its proof](https://arxiv.org/html/2612.09658v1#S3)
