@@ -28,11 +28,11 @@ internal sealed class HallNicoaraIsolatedDefectDocument : IScribeDocumentDefinit
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("hall-nicoara-isolated-defect-result"),
                 DeclarationHandle.Create(Module + ".result"),
-                H("An isolated matrix of order thirteen"),
+                H("Existence of an isolated matrix with positive defect"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The matrix and tangent use the exponent and integer tables of Hall and "
+                        "The witness has order thirteen. The matrix and tangent use the exponent and integer tables of Hall and "
                         + "Nicoara. A finite-field certificate reduces a square minor of the "
                         + "linearized row equations and checks that its pivots are nonzero.")),
                     Paragraph(Text(

@@ -492,7 +492,7 @@ private def tangent : Fin 13 → Fin 13 → ℤ :=
 
 private abbrev Eisenstein := QuadraticAlgebra ℤ (-1) 1
 
-local instance : DecidableEq Eisenstein := fun x y =>
+private local instance : DecidableEq Eisenstein := fun x y =>
   decidable_of_iff (x.re = y.re ∧ x.im = y.im)
     ⟨fun h => QuadraticAlgebra.ext h.1 h.2,
       fun h => ⟨congrArg QuadraticAlgebra.re h, congrArg QuadraticAlgebra.im h⟩⟩
@@ -887,7 +887,7 @@ private theorem tangentWithLastZero (nonzeroDet : (minor.map (Int.castRingHom �
     have hj : indexColumn w = j := by rw [indexColumnAgree, w_eq, cj]
     simpa [v, hi, hj] using congrFun vzero w
 
-local instance : Fact (Nat.Prime 101) := ⟨by decide⟩
+private local instance : Fact (Nat.Prime 101) := ⟨by decide⟩
 
 private def minorMod : Matrix (Fin 143) (Fin 143) (ZMod 101) :=
   minor.map (Int.castRingHom (ZMod 101))
