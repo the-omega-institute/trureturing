@@ -22,7 +22,10 @@ internal sealed class LymRankThreeResultDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Take the minimum of the LYM weight over all maximal antichains of rank at most three. There are finitely many families and the family consisting of the empty set is admissible, so the minimum exists and is attained."))),
+                    Paragraph(DefinitionDsl.Text(
+                        "Take the minimum of the LYM weight over all maximal antichains of rank at most three."
+                        + " There are finitely many families and the family consisting of the empty set is admissible,"
+                        + " so the minimum exists and is attained."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("rank-three-limit"),
@@ -31,8 +34,13 @@ internal sealed class LymRankThreeResultDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(LimitStatement()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("For ground set Fin N, the attained minimum converges to 1/2 as N tends to infinity. This resolves the K = 3 subproblem of Horn, Paprzycki and Walsh, §6, Question 3.")),
-                    Paragraph(Text("For N ≥ 3 the minimum lies between 1/2 − 1/N and 1/2 + 3/(N − 2). The uniform lower bound covers singleton families among the allowed possibilities. For the upper bound, relabel the balanced construction with n = N − 1 to Fin N. Both errors tend to zero."))),
+                    Paragraph(DefinitionDsl.Text(
+                        "For ground set Fin N, the attained minimum converges to 1/2 as N tends to infinity. This"
+                        + " resolves the K = 3 subproblem of Horn, Paprzycki and Walsh, §6, Question 3.")),
+                    Paragraph(DefinitionDsl.Text(
+                        "For N ≥ 3 the minimum lies between 1/2 − 1/N and 1/2 + 3/(N − 2). The uniform lower bound"
+                        + " covers families that contain one or more singleton members. For the upper bound, relabel"
+                        + " the balanced construction with n = N − 1 to Fin N. Both errors tend to zero."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("horn-paprzycki-walsh-lym-rank-three"), ResolutionKind.Proved)))));

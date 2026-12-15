@@ -6,8 +6,10 @@
    utility: none
    digest: Ordered edge and triangle counts give a uniform rank-three weight lower bound. -/
 
-import D5.S3.Combinatorics.LymRankThree.Family
 import D5.S3.Combinatorics.LymRankThree.CommonNeighbors
+import D5.S3.Combinatorics.LymRankThree.Family
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Nat.Choose.Cast
 
 /-! Ordered edge and triangle counts give a uniform rank-three weight lower bound. -/
 
@@ -17,40 +19,11 @@ namespace D5.S3.Combinatorics.LymRankThree
 
 open Finset
 open scoped BigOperators Classical
+
 variable {V : Type*} [DecidableEq V] [Fintype V]
 variable {F : Finset (Finset V)}
 
-/-- The scalar lower bound for the singleton reduction. -/
-private theorem scalar_lower_bound {t p : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
-    (hp : p ∈ Set.Icc (0 : ℝ) 1) :
-    (1 : ℝ) / 2 ≤ 1 - t + t ^ 2 * (1 - p) + t ^ 3 * max 0 (p * (2 * p - 1)) := by
-  by_cases h : p ≤ 1 / 2
-  · have hFactor : 2 * p - 1 ≤ 0 := by linarith
-    rw [max_eq_left (mul_nonpos_of_nonneg_of_nonpos hp.1 hFactor)]
-    have hGap : 0 ≤ (1 - t) ^ 2 / 2 + t ^ 2 * (1 / 2 - p) :=
-      add_nonneg (div_nonneg (sq_nonneg _) (by norm_num))
-        (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr h))
-    calc
-      (1 : ℝ) / 2 ≤ 1 / 2 + ((1 - t) ^ 2 / 2 + t ^ 2 * (1 / 2 - p)) :=
-        le_add_of_nonneg_right hGap
-      _ = _ := by ring
-  · have hFactor : 0 ≤ 2 * p - 1 := by linarith [lt_of_not_ge h]
-    rw [max_eq_right (mul_nonneg hp.1 hFactor)]
-    let q : ℝ := p - 1 / 2
-    have hCoeff : 0 ≤ (4 - t) / 8 := by linarith [ht.2]
-    have hGap : 0 ≤ t / 2 * (2 * t * q - (1 - t) / 2) ^ 2 +
-        (4 - t) / 8 * (1 - t) ^ 2 :=
-      add_nonneg (mul_nonneg (div_nonneg ht.1 (by norm_num)) (sq_nonneg _))
-        (mul_nonneg hCoeff (sq_nonneg _))
-    calc
-      (1 : ℝ) / 2 ≤
-          1 / 2 + (t / 2 * (2 * t * q - (1 - t) / 2) ^ 2 + (4 - t) / 8 * (1 - t) ^ 2) :=
-        le_add_of_nonneg_right hGap
-      _ = _ := by
-        dsimp only [q]
-        ring
-
-instance activeVertexFintype (F : Finset (Finset V)) : Fintype (ActiveVertex F) :=
+local instance activeVertexFintype (F : Finset (Finset V)) : Fintype (ActiveVertex F) :=
   inferInstanceAs (Fintype {v : V // ({v} : Finset V) ∉ F})
 
 /-- The members of the family of size exactly `k`. -/
@@ -399,6 +372,36 @@ private theorem lymWeight_ge_density (hF : RankThreeMaximal F) (hEmpty : (∅ : 
   have hweight : lymWeight F = 1 - t + (m ^ 2 - m - D) / (N * (N - 1)) +
       U / (N * (N - 1) * (N - 2)) := lymWeight_eq_orderedCounts hF hEmpty hN
   linarith only [hweight, hpair, htriangle, herror]
+
+/-- The scalar lower bound for the singleton reduction. -/
+private theorem scalar_lower_bound {t p : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    (1 : ℝ) / 2 ≤ 1 - t + t ^ 2 * (1 - p) + t ^ 3 * max 0 (p * (2 * p - 1)) := by
+  by_cases h : p ≤ 1 / 2
+  · have hFactor : 2 * p - 1 ≤ 0 := by linarith
+    rw [max_eq_left (mul_nonpos_of_nonneg_of_nonpos hp.1 hFactor)]
+    have hGap : 0 ≤ (1 - t) ^ 2 / 2 + t ^ 2 * (1 / 2 - p) :=
+      add_nonneg (div_nonneg (sq_nonneg _) (by norm_num))
+        (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr h))
+    calc
+      (1 : ℝ) / 2 ≤ 1 / 2 + ((1 - t) ^ 2 / 2 + t ^ 2 * (1 / 2 - p)) :=
+        le_add_of_nonneg_right hGap
+      _ = _ := by ring
+  · have hFactor : 0 ≤ 2 * p - 1 := by linarith [lt_of_not_ge h]
+    rw [max_eq_right (mul_nonneg hp.1 hFactor)]
+    let q : ℝ := p - 1 / 2
+    have hCoeff : 0 ≤ (4 - t) / 8 := by linarith [ht.2]
+    have hGap : 0 ≤ t / 2 * (2 * t * q - (1 - t) / 2) ^ 2 +
+        (4 - t) / 8 * (1 - t) ^ 2 :=
+      add_nonneg (mul_nonneg (div_nonneg ht.1 (by norm_num)) (sq_nonneg _))
+        (mul_nonneg hCoeff (sq_nonneg _))
+    calc
+      (1 : ℝ) / 2 ≤
+          1 / 2 + (t / 2 * (2 * t * q - (1 - t) / 2) ^ 2 + (4 - t) / 8 * (1 - t) ^ 2) :=
+        le_add_of_nonneg_right hGap
+      _ = _ := by
+        dsimp only [q]
+        ring
 
 /-- A uniform finite-size bound, including families with singleton or empty members. -/
 theorem lymWeight_ge_half_sub_inv (hF : RankThreeMaximal F) (hN : 3 ≤ Fintype.card V) :

@@ -7,6 +7,11 @@
    digest: The balanced tripartite maximal antichain supplies the finite upper bound. -/
 
 import D5.S3.Combinatorics.LymRankThree.Family
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Nat.Choose.Cast
 
 /-! The balanced tripartite maximal antichain supplies the finite upper bound. -/
 

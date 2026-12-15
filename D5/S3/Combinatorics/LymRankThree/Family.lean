@@ -7,13 +7,9 @@
    digest: Maximal antichains of rank at most three, LYM weight, and the graph on active vertices. -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic
 
@@ -64,7 +60,8 @@ theorem RankThreeMaximal.singleton_vertex_not_mem_of_one_lt_card
     (hs : s ∈ F) (hcard : 1 < s.card) (hv : ({v} : Finset V) ∈ F) :
     v ∉ s := by
   intro hvs
-  rw [RankThreeMaximal.eq_singleton_of_mem_of_singleton_mem hF hs hvs hv, card_singleton] at hcard
+  rw [RankThreeMaximal.eq_singleton_of_mem_of_singleton_mem hF hs hvs hv,
+    card_singleton] at hcard
   exact (lt_irrefl 1) hcard
 
 /-- The vertices left after removing the chosen singleton members. -/

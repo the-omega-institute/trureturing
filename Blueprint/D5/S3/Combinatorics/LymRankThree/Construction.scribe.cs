@@ -19,7 +19,9 @@ internal sealed class LymRankThreeConstructionDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For index n, split n + 1 vertices into parts of sizes ⌊n/2⌋, ⌊(n + 1)/2⌋ and one. Select pairs within either large part and triples with one vertex from each part."))),
+                    Paragraph(Text(
+                        "For index n, split n + 1 vertices into parts of sizes ⌊n/2⌋, ⌊(n + 1)/2⌋ and one. Select"
+                        + " pairs within either large part and triples with one vertex from each part."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("balanced-maximality"),
@@ -28,7 +30,10 @@ internal sealed class LymRankThreeConstructionDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For n ≥ 2 both large parts are nonempty. A transversal triple contains no selected pair. Every subset either contains a pair within a large part or meets each part at most once and extends to a transversal triple."))),
+                    Paragraph(Text(
+                        "For n ≥ 2 both large parts are nonempty. A transversal triple contains no selected pair."
+                        + " Every subset either contains a pair within a large part or meets each part at most once"
+                        + " and extends to a transversal triple."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("balanced-weight-bound"),
@@ -37,6 +42,10 @@ internal sealed class LymRankThreeConstructionDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For n ≥ 2 the construction on n + 1 vertices has weight at most 1/2 + 3/(n − 1). If the two large parts have sizes a and b, the pair and triple counts are the sum of the two binomial coefficients a choose 2 and b choose 2, and the product ab, respectively. The pair contribution is at most 1/2 and the triple contribution is at most 3/(n − 1)."))),
+                    Paragraph(Text(
+                        "For n ≥ 2 the construction on n + 1 vertices has weight at most 1/2 + 3/(n − 1). If the"
+                        + " two large parts have sizes a and b, the pair and triple counts are the sum of the two"
+                        + " binomial coefficients a choose 2 and b choose 2, and the product ab, respectively. The"
+                        + " pair contribution is at most 1/2 and the triple contribution is at most 3/(n − 1)."))),
                 DescribeRole.Theorem))));
 }

@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.LymRankThree.Construction
 import D5.S3.Combinatorics.LymRankThree.LowerBound
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Fintype.Powerset
 
 /-! The minimum LYM weight for maximal antichains of rank at most three tends to one half. -/
 
@@ -18,6 +19,7 @@ namespace D5.S3.Combinatorics.LymRankThree
 
 open Finset
 open scoped BigOperators Classical
+
 variable {V : Type*} [DecidableEq V] [Fintype V]
 variable {F : Finset (Finset V)}
 
