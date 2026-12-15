@@ -327,11 +327,15 @@ private theorem tendsto_active_thin_tail_quintic {a B m : ℝ}
 
 /-- The fifth-order correction to the tilted contact profile. -/
 theorem contact_profile_active_quintic {H D k G : ℝ}
-    (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) :
+    (hH : 0 < H) (hD : 0 < D) :
     let c3 := k*(H+D)*(H-D)/(3*G*H^2*D^2)
     Tendsto (fun l : ℝ => l^5*(contactProfileMass H D k G (-l)-2*k/(G*H*l)-c3/l^3))
       atTop (𝓝 (k*(H+D)^2*(3*D^2-6*H*D-H^2)/(24*G*H^3*D^4))) := by
   intro c3
+  by_cases hG : G = 0
+  · subst G
+    simpa [c3, contactProfileMass] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℝ => (0 : ℝ)) atTop (𝓝 0))
   let B := H+D
   let a := H*D/B
   let m := H/B
@@ -346,7 +350,7 @@ theorem contact_profile_active_quintic {H D k G : ℝ}
       β*(1/(64*B*a^3)-m^2/(32*a^4)-B*m^4/(192*a^5)) =
         k*(H+D)^2*(3*D^2-6*H*D-H^2)/(24*G*H^3*D^4) := by
     dsimp [β,m,a,B]
-    field_simp [hH.ne',hD.ne',hG.ne',(add_pos hH hD).ne']
+    field_simp [hH.ne',hD.ne',hG,(add_pos hH hD).ne']
     ring
   rw [hc5] at hlim
   apply hlim.congr'
@@ -356,11 +360,11 @@ theorem contact_profile_active_quintic {H D k G : ℝ}
   let loss (q : ℝ) := (max 0 (m*q-√((1-a*q^2-2*a*l*q)/B)))^2
   have hlead : β*(1/(4*a*B*l)) = 2*k/(G*H*l) := by
     dsimp [β,a,B]
-    field_simp [hH.ne',hD.ne',hG.ne',hl.ne',(add_pos hH hD).ne']
+    field_simp [hH.ne',hD.ne',hG,hl.ne',(add_pos hH hD).ne']
     ring
   have hc3 : β*((m^2-a/B)/(24*a^3)) = c3 := by
     dsimp [β,m,a,B,c3]
-    field_simp [hH.ne',hD.ne',hG.ne',(add_pos hH hD).ne']
+    field_simp [hH.ne',hD.ne',hG,(add_pos hH hD).ne']
     ring
   have hF : Continuous f := by unfold f; fun_prop
   have hLoss : Continuous loss := by unfold loss; fun_prop

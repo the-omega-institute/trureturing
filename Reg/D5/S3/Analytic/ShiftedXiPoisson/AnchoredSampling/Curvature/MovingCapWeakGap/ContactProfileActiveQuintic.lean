@@ -22,14 +22,14 @@ private noncomputable def quinticArena : Arena where
   signature := signature
   Law model :=
     let read := model.readout () ()
-    ∀ {H D k G : ℝ}, 0 < H → 0 < D → 0 < G →
+    ∀ {H D k G : ℝ}, 0 < H → 0 < D →
       let c3 := k*(H+D)*(H-D)/(3*G*H^2*D^2)
       Tendsto (fun l : ℝ => l^5*(read (H,D,k,G,-l)-2*k/(G*H*l)-c3/l^3))
         atTop (𝓝 (k*(H+D)^2*(3*D^2-6*H*D-H^2)/(24*G*H^3*D^4)))
 
 private theorem quintic_zero_rejected : ¬ quinticArena.Law zeroReadout := by
   intro h
-  have hunit := h (H := 1) (D := 1) (k := 1) (G := 1) zero_lt_one zero_lt_one zero_lt_one
+  have hunit := h (H := 1) (D := 1) (k := 1) (G := 1) zero_lt_one zero_lt_one
   change Tendsto (fun l : ℝ =>
     l^5*((0:ℝ)-2*1/(1*1*l)-(1*(1+1)*(1-1)/(3*1*(1:ℝ)^2*(1:ℝ)^2))/l^3))
     atTop (𝓝 (1*(1+1)^2*(3*(1:ℝ)^2-6*1*1-1^2)/(24*1*(1:ℝ)^3*(1:ℝ)^4))) at hunit

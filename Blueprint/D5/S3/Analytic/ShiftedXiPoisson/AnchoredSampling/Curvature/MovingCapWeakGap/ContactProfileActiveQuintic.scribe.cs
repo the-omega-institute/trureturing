@@ -18,7 +18,7 @@ internal sealed class ContactProfileActiveQuinticDocument : IScribeDocumentDefin
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                      "For H,D,G₀>0 and k∈ℝ, let Φ be the weighted contact profile and "
+                      "For H,D>0 and real k,G₀, with Lean division by zero giving zero, let Φ be the weighted contact profile and "
                     + "c₃=k(H+D)(H−D)/(3G₀H²D²). As ℓ tends to positive infinity, "
                     + "ℓ⁵[Φ(−ℓ)−2k/(G₀Hℓ)−c₃/ℓ³] tends to "
                     + "k(H+D)²(3D²−6HD−H²)/(24G₀H³D⁴). "
