@@ -34,7 +34,7 @@ open private projectiveFold_eq pinch_invariant square_invariant seed_invariant
 
 /-- At a prefix frame reset, the native Pell block continues from the actual
 prefix through the literal guard rows and then the suffix rows. -/
-theorem nativeBlock_guarded_eq (t : ℝ) (p s : List (Fin 64)) (g : ℕ)
+private theorem nativeBlock_guarded_eq (t : ℝ) (p s : List (Fin 64)) (g : ℕ)
     (hFrame : productPerm p = Equiv.refl (Fin 3)) :
     nativeBlock t (p ++ guardWord g ++ s) =
       (chronologicalRows s).foldl (BlockCoordinates.step t)
@@ -80,7 +80,7 @@ noncomputable def phaseFactor (c : ℝ) (r : Fin 3) (a : BlockCoordinates ℝ) :
     (1 + c) / (2 * c) *
       (1 + (if r = 0 then 1 else -1) * ((1 - c) / (1 + c)) * relativeMinus a)
 
-theorem phaseRatio_step (c : ℝ) (r : Fin 3) (a : BlockCoordinates ℝ)
+private theorem phaseRatio_step (c : ℝ) (r : Fin 3) (a : BlockCoordinates ℝ)
     (hc : 0 < c) (hz : a.z ≠ 0) (hV : a.u - a.v ≠ 0)
     (hpin : let b := a.pinch ((1 - c) / 2) r; b.u + b.v ≠ 0) :
     phaseRatio (a.step ((1 - c) / 2) r) = phaseFactor c r a * phaseRatio a := by
@@ -102,7 +102,7 @@ theorem phaseRatio_step (c : ℝ) (r : Fin 3) (a : BlockCoordinates ℝ)
     field_simp [hc.ne', hc', hz, hV, hcz] <;> ring
 
 /-- The logarithmic phase update obtained from the exact native row multiplier. -/
-theorem log_phaseRatio_step (c : ℝ) (r : Fin 3) (a : BlockCoordinates ℝ)
+private theorem log_phaseRatio_step (c : ℝ) (r : Fin 3) (a : BlockCoordinates ℝ)
     (hc : 0 < c) (hz : a.z ≠ 0) (hV : a.u - a.v ≠ 0)
     (hpin : let b := a.pinch ((1 - c) / 2) r; b.u + b.v ≠ 0)
     (hf : phaseFactor c r a ≠ 0) :
@@ -184,10 +184,5 @@ theorem log_phaseRatio_foldl_snoc {c : ℝ} (hc : 0 < c) (hc₁ : c ≤ 1)
     rw [phaseRatio_step c r a hc hz.ne' (sub_ne_zero.mpr hV.ne') hpin.ne', hzero, zero_mul] at hOut
     exact (lt_irrefl 0) hOut
   exact log_phaseRatio_step c r a hc hz.ne' (sub_ne_zero.mpr hV.ne') hpin.ne' hf
-
-theorem seed_phaseRatio :
-    phaseRatio (BlockCoordinates.seed : BlockCoordinates ℝ) = 3 / 4 := by
-  norm_num [phaseRatio, BlockCoordinates.seed]
-
 
 end D5.S3.Quantum.AURICOmega.SheetBeat.GuardedPellPhase
