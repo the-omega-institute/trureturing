@@ -153,7 +153,7 @@ private theorem state_odd (n : ℕ) : state (2*n+1) = oddDigit *ᵥ state n := b
 /-! ## Formal series and the invariant row -/
 
 open private emb expand twice dilate dilate_succ dilate_X eq_zero_of_expand_eq_self
-  sectionPoly coeff_sectionPoly section_decomposition section_relation eq_zero_of_sections
+  sectionPoly coeff_sectionPoly section_decomposition section_relation
   vecMul_eq_zero_of_det_ne_zero
   from D5.S1.Recurrence.DingDualIndicator.MahlerOrder
 
@@ -246,10 +246,13 @@ private theorem emb_X : emb Polynomial.X = PowerSeries.X := Polynomial.coe_X
 
 private noncomputable abbrev r : Fin 5 → Poly := generator Polynomial.X
 
+private theorem map_generator_series (x : Poly) :
+    emb ∘ generator x = generator (emb x) := by
+  simpa only [Function.comp_def, embedAlg_apply] using (map_generator embedAlg x)
+
 private theorem r_relation : (emb ∘ r) ⬝ᵥ V = 0 := by
-  have hr : emb ∘ r = generator (PowerSeries.X : Series) := by
-    simpa only [Function.comp_def, embedAlg_apply, emb_X] using
-      (map_generator embedAlg (Polynomial.X : Poly))
+  have hr := map_generator_series (Polynomial.X : Poly)
+  rw [emb_X] at hr
   rw [hr]
   apply eq_zero_of_expand_eq_self
   · conv_lhs => rw [V_recurrence]
@@ -407,8 +410,8 @@ private theorem relation_after_transition (p : Fin 5 → Poly) (hp : (emb ∘ p)
   rw [hm, ← dotProduct_mulVec, ← V_recurrence]
   exact hp
 
-private theorem section_degree (d : Fin 2) (p : Poly) (D : ℕ) (hp : p.natDegree ≤ D+1) :
-    (sectionPoly d p).natDegree ≤ (D+1)/2 := by
+private theorem section_degree (d : Fin 2) (p : Poly) (D : ℕ) (hp : p.natDegree ≤ D + 1) :
+    (sectionPoly d p).natDegree ≤ (D + 1)/2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro n hn
   rw [coeff_sectionPoly]
@@ -449,7 +452,8 @@ private theorem polynomial_relation (p : Fin 5 → Poly) (hp : (emb ∘ p) ⬝�
   suffices hb : ∀ (D : ℕ) (q : Fin 5 → Poly), (∀ i, (q i).natDegree ≤ D) →
       (emb ∘ q) ⬝ᵥ V = 0 → ∃ a : Poly, q = a • r by
     exact hb (∑ i : Fin 5, (p i).natDegree) p
-      (fun i => Finset.single_le_sum (fun j _ => Nat.zero_le (p j).natDegree) (Finset.mem_univ i)) hp
+      (fun i => Finset.single_le_sum (fun j _ => Nat.zero_le (p j).natDegree)
+        (Finset.mem_univ i)) hp
   intro D
   induction D using Nat.strong_induction_on with
   | h D ih =>
@@ -457,13 +461,13 @@ private theorem polynomial_relation (p : Fin 5 → Poly) (hp : (emb ∘ p) ⬝�
     by_cases hD : D ≤ 1
     · exact bounded_relation q (fun i => (hdeg i).trans hD) hq
     let u := q ᵥ* transition (Polynomial.X : Poly)
-    have hu (i : Fin 5) : (u i).natDegree ≤ D+1 := by
-      change (∑ j : Fin 5, q j * transition (Polynomial.X : Poly) j i).natDegree ≤ D+1
+    have hu (i : Fin 5) : (u i).natDegree ≤ D + 1 := by
+      change (∑ j : Fin 5, q j * transition (Polynomial.X : Poly) j i).natDegree ≤ D + 1
       apply Polynomial.natDegree_sum_le_of_forall_le
       intro j _
       exact Polynomial.natDegree_mul_le_of_le (hdeg j) (transition_degree j i)
     have hsec (j : Fin 2) : ∃ a : Poly, sectionPoly j ∘ u = a • r :=
-      ih ((D+1)/2) (by omega) _ (fun i => section_degree j _ _ (hu i))
+      ih ((D + 1)/2) (by omega) _ (fun i => section_degree j _ _ (hu i))
         (section_relation (by decide) j u V (relation_after_transition q hq))
     obtain ⟨a, ha⟩ := recombine_relation (by decide) u hsec
     refine ⟨a, sub_eq_zero.mp (vecMul_eq_zero_of_det_ne_zero transition_det_nonzero ?_)⟩
@@ -475,5 +479,290 @@ private theorem dilated_relation (s : ℕ) (p : Fin 5 → Poly)
   have hd : 2^s ≠ 0 := pow_ne_zero _ (by decide)
   exact recombine_relation hd p fun j => polynomial_relation _
     (section_relation hd j p V hp)
+
+/-! ## Observation rows at a common substitution level -/
+
+private def outputRow {R : Type*} [Zero R] [One R] : Fin 5 → R := ![1,0,0,0,0]
+
+private def observation {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
+    (s : ℕ) → Matrix (Fin (s + 1)) (Fin 5) R
+  | 0 => of fun _ => outputRow
+  | s+1 => of <| Fin.snoc (fun i => observation x s i ᵥ* transition (x^(2^s))) outputRow
+
+private theorem map_outputRow {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
+    f ∘ (outputRow : Fin 5 → R) = outputRow := by
+  funext i
+  fin_cases i <;> simp [outputRow]
+
+private theorem map_observation {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra ℚ R] [Algebra ℚ S] (f : R →ₐ[ℚ] S) (x : R) (s : ℕ) :
+    (observation x s).map f = observation (f x) s := by
+  induction s with
+  | zero =>
+    funext i j
+    exact congrFun (map_outputRow f.toRingHom) j
+  | succ s ih =>
+    funext i j
+    refine Fin.lastCases ?_ (fun k => ?_) i
+    · simp only [Matrix.map_apply, observation, Matrix.of_apply, Fin.snoc_last]
+      exact congrFun (map_outputRow f.toRingHom) j
+    · simp only [Matrix.map_apply, observation, Matrix.of_apply, Fin.snoc_castSucc]
+      change f.toRingHom ((observation x s k ᵥ* transition (x^(2^s))) j) = _
+      rw [RingHom.map_vecMul]
+      have ht : (transition (x^(2^s))).map f.toRingHom = transition ((f x)^(2^s)) := by
+        change (transition (x^(2^s))).map f = _
+        rw [map_transition, map_pow]
+      rw [ht]
+      exact congrArg (fun A : Matrix (Fin (s + 1)) (Fin 5) S => (A k ᵥ* _) j) ih
+
+private theorem dilate_V (s : ℕ) : dilate s ∘ V =
+    transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s + 1) ∘ V) := by
+  funext i
+  change (dilate s).toRingHom (V i) = _
+  conv_lhs => rw [V_recurrence]
+  rw [RingHom.map_mulVec]
+  have ht : (transition (PowerSeries.X : Series)).map (dilate s).toRingHom =
+      transition ((PowerSeries.X : Series)^(2^s)) := by
+    change (transition (PowerSeries.X : Series)).map (dilate s) = _
+    rw [map_transition, dilate_X]
+  have h : (dilate s).toRingHom ∘ (twice ∘ V) = dilate (s + 1) ∘ V :=
+    funext fun j => (dilate_succ s (V j)).symm
+  rw [ht, h]
+
+private theorem dilate_output (s : ℕ) :
+    dilate s thueMorseSeries = outputRow ⬝ᵥ (dilate s ∘ V) := by
+  have hf : thueMorseSeries = V 0 := by
+    ext n
+    simp [thueMorseSeries, V, state, stateIndex]
+  rw [hf]
+  simp [outputRow, dotProduct, Fin.sum_univ_succ]
+
+private theorem observation_series (s : ℕ) (i : Fin (s + 1)) :
+    dilate i.val thueMorseSeries =
+      observation (PowerSeries.X : Series) s i ⬝ᵥ (dilate s ∘ V) := by
+  induction s with
+  | zero =>
+    have hi : i.val = 0 := Nat.lt_succ_iff.mp i.isLt |> Nat.eq_zero_of_le_zero
+    rw [hi]
+    exact dilate_output 0
+  | succ s ih =>
+    refine Fin.lastCases ?_ (fun k => ?_) i
+    · have hrow :
+          observation (PowerSeries.X : Series) (s + 1) (Fin.last (s + 1)) = outputRow := by
+        change Fin.snoc (α := fun _ => Fin 5 → Series)
+          (fun i => observation (PowerSeries.X : Series) s i ᵥ*
+          transition (PowerSeries.X^(2^s))) outputRow (Fin.last (s + 1)) = outputRow
+        rw [Fin.snoc_last]
+      rw [hrow, Fin.val_last]
+      exact dilate_output (s + 1)
+    · have hrow : observation (PowerSeries.X : Series) (s + 1) k.castSucc =
+          observation (PowerSeries.X : Series) s k ᵥ* transition (PowerSeries.X^(2^s)) := by
+        funext j
+        simp only [observation, Matrix.of_apply, Fin.snoc_castSucc]
+      rw [Fin.val_castSucc, ih k, hrow]
+      conv_lhs => rw [dilate_V s]
+      rw [dotProduct_mulVec]
+
+private theorem scalar_relation (s : ℕ) (p : Fin (s + 1) → Poly) :
+    (emb ∘ p) ⬝ᵥ (fun i => dilate i.val thueMorseSeries) =
+      (emb ∘ (p ᵥ* observation (Polynomial.X : Poly) s)) ⬝ᵥ (dilate s ∘ V) := by
+  have hm : (observation (Polynomial.X : Poly) s).map emb =
+      observation (PowerSeries.X : Series) s := by
+    funext i j
+    simpa only [Matrix.map_apply, embedAlg_apply, emb_X] using
+      congrFun (congrFun (map_observation embedAlg Polynomial.X s) i) j
+  have hp : emb ∘ (p ᵥ* observation (Polynomial.X : Poly) s) =
+      (emb ∘ p) ᵥ* observation (PowerSeries.X : Series) s := by
+    funext i
+    change emb ((p ᵥ* _) i) = _
+    rw [RingHom.map_vecMul, hm]
+  rw [hp, ← dotProduct_mulVec]
+  congr 1
+  exact funext (observation_series s)
+
+private def augmented {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) (s : ℕ) :
+    Matrix (Fin (s+2)) (Fin 5) R :=
+  of <| Fin.snoc (observation x s) (generator (x^(2^s)))
+
+private theorem augmented_last {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) (s : ℕ) :
+    augmented x s (Fin.last (s + 1)) = generator (x^(2^s)) := by
+  change Fin.snoc (α := fun _ => Fin 5 → R) (fun i => observation x s i)
+    (generator (x^(2^s))) (Fin.last (s + 1)) = _
+  rw [Fin.snoc_last]
+
+private theorem augmented_castSucc {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (s : ℕ) (i : Fin (s + 1)) : augmented x s i.castSucc = observation x s i := by
+  change Fin.snoc (α := fun _ => Fin 5 → R) (fun i => observation x s i)
+    (generator (x^(2^s))) i.castSucc = _
+  rw [Fin.snoc_castSucc]
+
+private theorem vecMul_augmented {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
+    (s : ℕ) (p : Fin (s + 2) → R) :
+    p ᵥ* augmented x s = (p ∘ Fin.castSucc) ᵥ* observation x s +
+      p (Fin.last (s + 1)) • generator (x^(2^s)) := by
+  funext j
+  change (∑ i, p i * augmented x s i j) =
+    (∑ i : Fin (s + 1), p i.castSucc * observation x s i j) +
+      p (Fin.last (s + 1)) * generator (x^(2^s)) j
+  rw [Fin.sum_univ_castSucc]
+  simp only [augmented_last, augmented_castSucc]
+
+private theorem map_augmented {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra ℚ R] [Algebra ℚ S] (f : R →ₐ[ℚ] S) (x : R) (s : ℕ) :
+    (augmented x s).map f = augmented (f x) s := by
+  funext i j
+  refine Fin.lastCases ?_ (fun k => ?_) i
+  · simp only [Matrix.map_apply, augmented_last]
+    rw [← map_pow]
+    exact congrFun (map_generator f (x^(2^s))) j
+  · simp only [Matrix.map_apply, augmented_castSucc]
+    exact congrFun (congrFun (map_observation f x s) k) j
+
+private theorem augmented_three_one_det : (augmented (1 : ℚ) 3).det = 16 := by
+  rw [← Matrix.ofArray_ofFn (augmented (1 : ℚ) 3), BirdDet.det_eq_birdDet]
+  decide +kernel
+
+private theorem augmented_three_det_nonzero : (augmented (Polynomial.X : Poly) 3).det ≠ 0 := by
+  intro h
+  let f : Poly →ₐ[ℚ] ℚ := Polynomial.aeval 1
+  have he := congrArg f h
+  change f.toRingHom _ = f.toRingHom 0 at he
+  rw [RingHom.map_det, map_zero] at he
+  change ((augmented (Polynomial.X : Poly) 3).map f).det = 0 at he
+  rw [map_augmented, show f Polynomial.X = 1 from Polynomial.aeval_X _,
+    augmented_three_one_det] at he
+  norm_num at he
+
+private theorem independent_observations (p : Fin 4 → Poly)
+    (h : (emb ∘ p) ⬝ᵥ (fun i => dilate i.val thueMorseSeries) = 0) : p = 0 := by
+  rw [scalar_relation] at h
+  obtain ⟨a, ha⟩ := dilated_relation 3 _ h
+  have haug : Fin.snoc p (-a) ᵥ* augmented (Polynomial.X : Poly) 3 = 0 := by
+    rw [vecMul_augmented]
+    have hprefix : Fin.snoc p (-a) ∘ Fin.castSucc = p := by
+      funext i
+      exact Fin.snoc_castSucc ..
+    rw [hprefix, Fin.snoc_last, ha, neg_smul, add_neg_cancel]
+  have hz := vecMul_eq_zero_of_det_ne_zero augmented_three_det_nonzero haug
+  funext i
+  simpa only [Fin.snoc_castSucc, Pi.zero_apply] using congrFun hz i.castSucc
+
+open D5.S1.Recurrence.DingDualIndicator (HasHomogeneousMahlerOrder homogeneousMahlerOrders)
+
+private theorem no_order_lt_four (k : ℕ) (hk : k < 4)
+    (h : HasHomogeneousMahlerOrder thueMorseSeries k) : False := by
+  obtain ⟨p, hlast, hp⟩ := h
+  let q : Fin 4 → Poly := fun i => if hi : i.val < k+1 then p ⟨i.val, hi⟩ else 0
+  have hq : (emb ∘ q) ⬝ᵥ (fun i => dilate i.val thueMorseSeries) = 0 := by
+    let e : Fin (k+1) ↪ Fin 4 := Fin.castLEEmb (by omega)
+    rw [dotProduct, ← Finset.sum_subset (Finset.subset_univ (Finset.univ.map e))]
+    · rw [Finset.sum_map]
+      have hle (i : Fin (k+1)) : i.val ≤ k := Nat.lt_succ_iff.mp i.isLt
+      simpa [q, e, emb, dilate, expand, hle] using hp
+    · intro i _ hi
+      have hlt : ¬ i.val < k+1 := by
+        intro h
+        apply hi
+        exact Finset.mem_map.mpr ⟨⟨i.val, h⟩, Finset.mem_univ _, Fin.ext rfl⟩
+      simp [q, show ¬ i.val ≤ k by omega, emb]
+  have hzero := congrFun (independent_observations q hq) (⟨k, hk⟩ : Fin 4)
+  apply hlast
+  simpa [q, Fin.last] using hzero
+
+/-! ## The order-four cofactor equation -/
+
+private def paddedAugmented {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
+    Matrix (Fin 6) (Fin 6) R :=
+  of fun i => Fin.cons 0 (augmented x 4 i)
+
+private noncomputable def cofactorRow : Fin 6 → Poly :=
+  (paddedAugmented (Polynomial.X : Poly)).adjugate 0
+
+/-- The five signed maximal minors attached to the observation rows at level four. -/
+noncomputable def thueMorseOperator : Fin 5 → Polynomial ℚ :=
+  cofactorRow ∘ Fin.castSucc
+
+private theorem generator_dilated_relation (s : ℕ) :
+    (emb ∘ generator (Polynomial.X^(2^s) : Poly)) ⬝ᵥ (dilate s ∘ V) = 0 := by
+  have h := congrArg (dilate s).toRingHom r_relation
+  rw [RingHom.map_dotProduct, map_zero] at h
+  change (dilate s ∘ (emb ∘ r)) ⬝ᵥ (dilate s ∘ V) = 0 at h
+  rw [map_generator_series, map_pow, emb_X]
+  rw [map_generator_series, emb_X, map_generator, dilate_X] at h
+  exact h
+
+private theorem cofactor_mul_augmented :
+    cofactorRow ᵥ* augmented (Polynomial.X : Poly) 4 = 0 := by
+  let M := paddedAugmented (Polynomial.X : Poly)
+  have hdet : M.det = 0 := Matrix.det_eq_zero_of_column_eq_zero 0 (by intro i; rfl)
+  have h := Matrix.adjugate_mul M
+  rw [hdet, zero_smul] at h
+  funext j
+  exact congrFun (congrFun h 0) j.succ
+
+private theorem observation_prefix_of_augmented_zero {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (s : ℕ) (p : Fin (s + 2) → R) (hp : p ᵥ* augmented x s = 0) :
+    (p ∘ Fin.castSucc) ᵥ* observation x s =
+      -p (Fin.last (s + 1)) • generator (x^(2^s)) := by
+  rw [vecMul_augmented x s p] at hp
+  rw [neg_smul]
+  exact eq_neg_of_add_eq_zero_left hp
+
+set_option maxRecDepth 12000 in
+-- The specialized row identity compares the recursive observation and augmented matrices.
+private theorem operator_row :
+    thueMorseOperator ᵥ* observation (Polynomial.X : Poly) 4 =
+      -cofactorRow (Fin.last 5) • generator (Polynomial.X^(2^4) : Poly) :=
+  observation_prefix_of_augmented_zero Polynomial.X 4 cofactorRow cofactor_mul_augmented
+
+private theorem operator_relation :
+    (emb ∘ thueMorseOperator) ⬝ᵥ (fun i => dilate i.val thueMorseSeries) = 0 := by
+  rw [scalar_relation, operator_row]
+  have h (c : Poly) (p : Fin 5 → Poly) : emb ∘ (c • p) = emb c • (emb ∘ p) := by
+    funext i
+    simp [smul_eq_mul]
+  rw [h, smul_dotProduct, generator_dilated_relation, smul_zero]
+
+private theorem leadingMinor_at_one :
+    ((augmented (1 : ℚ) 4).submatrix (4 : Fin 6).succAbove id).det = 256 := by
+  rw [← Matrix.ofArray_ofFn ((augmented (1 : ℚ) 4).submatrix (4 : Fin 6).succAbove id),
+    BirdDet.det_eq_birdDet]
+  decide +kernel
+
+private theorem operator_last_at_one : (thueMorseOperator (Fin.last 4)).eval 1 = 256 := by
+  change ((paddedAugmented (Polynomial.X : Poly)).adjugate 0 (Fin.last 4).castSucc).eval 1 = _
+  rw [adjugate_fin_succ_eq_det_submatrix]
+  have hs : (paddedAugmented (Polynomial.X : Poly)).submatrix
+      (Fin.last 4).castSucc.succAbove (0 : Fin 6).succAbove =
+      (augmented (Polynomial.X : Poly) 4).submatrix (4 : Fin 6).succAbove id := by
+    funext i j
+    simp only [Matrix.submatrix_apply, Fin.succAbove_zero,
+      paddedAugmented, of_apply, Fin.cons_succ, id_eq]
+    rfl
+  rw [hs]
+  norm_num only [Fin.val_last, Fin.val_castSucc, Fin.val_zero, add_zero, neg_pow,
+    Even.neg_pow (by decide : Even 4), one_pow, one_mul]
+  let f : Poly →ₐ[ℚ] ℚ := Polynomial.aeval 1
+  change f.toRingHom _ = _
+  rw [RingHom.map_det]
+  change (((augmented (Polynomial.X : Poly) 4).submatrix (4 : Fin 6).succAbove id).map f).det = _
+  rw [← Matrix.submatrix_map, map_augmented, show f Polynomial.X = 1 from Polynomial.aeval_X _,
+    leadingMinor_at_one]
+
+private theorem order_four : HasHomogeneousMahlerOrder thueMorseSeries 4 := by
+  refine ⟨thueMorseOperator, ?_, ?_⟩
+  · intro h
+    have he := operator_last_at_one
+    rw [h, Polynomial.eval_zero] at he
+    norm_num at he
+  · simpa only [dotProduct, Function.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply]
+      using operator_relation
+
+/-- Four is attained and every smaller homogeneous order is excluded. -/
+theorem ding_q5_thue_morse : IsLeast (homogeneousMahlerOrders thueMorseSeries) 4 := by
+  refine ⟨order_four, ?_⟩
+  intro k hk
+  by_contra! h
+  exact no_order_lt_four k h hk
 
 end D5.S1.Recurrence.DingThueMorse
