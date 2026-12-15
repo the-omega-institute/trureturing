@@ -30,8 +30,8 @@ internal sealed class DarsesProbabilisticNymanBeurlingDocument : IScribeDocument
         H("Darses's probabilistic Nyman–Beurling model"),
         Blocks(
             Paragraph(Text(
-                "Sébastien Darses, Study GRH via pNB (S'il vous plaît), arXiv:2612.18792v1, pp. 1–3, "
-                + "asks for one model and one parameter sequence satisfying (3) and (4), with (6) and (7) unconditional.")),
+                "Darses asks for one model and one parameter sequence satisfying (3) and (4), "
+                + "with (6) and (7) unconditional.")),
             Paragraph(Text(
                 "Use a single point of mass one and set X_(k,α)=1/k for k≥1 and α>0. "
                 + "Lean uses index k−1 for the paper's index k. For n≥1 the maximum Θ_n equals 1, "
@@ -89,7 +89,7 @@ internal sealed class DarsesProbabilisticNymanBeurlingDocument : IScribeDocument
                 DeclarationHandle.Create(Prefix + "conditions"),
                 H("The model laws and all four conditions"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Weil/darses2026pnb")),
                 Blocks(
                     Paragraph(Text(
                         "The single-point measure is a probability measure. For every k≥1 and α>0, "

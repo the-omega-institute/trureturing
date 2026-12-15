@@ -105,12 +105,17 @@ private theorem det_gram_snoc {n : ℕ} (v : Fin n → E) (f : E)
         Fin.snoc_last, Matrix.fromBlocks_apply₂₂, D, Matrix.of_apply, hdiag]
   have hdist : ‖r‖ = Metric.infDist f (V : Set E) := by
     simpa only [r, p, dist_eq_norm] using V.dist_starProjection_eq_infDist f
+  let : DecidableEq (Fin 1) := instDecidableEqFin 1
+  let : DecidableEq (Fin n ⊕ Fin 1) := fun i j ↦ instDecidableEqSum i j
   change G.det = (Matrix.gram ℝ v).det * Metric.infDist f (V : Set E) ^ 2
   calc
     G.det = M.det := hdet.symm
     _ = (M.submatrix e e).det := (Matrix.det_submatrix_equiv_self e M).symm
+    _ = (Matrix.fromBlocks (Matrix.gram ℝ v) 0 C D).det := congrArg Matrix.det hblock
+    _ = (Matrix.gram ℝ v).det * D.det :=
+      Matrix.det_fromBlocks_zero₁₂ (Matrix.gram ℝ v) C D
     _ = (Matrix.gram ℝ v).det * Metric.infDist f (V : Set E) ^ 2 := by
-      rw [hblock, Matrix.det_fromBlocks_zero₁₂, Matrix.det_fin_one]
+      rw [Matrix.det_fin_one D]
       simp only [D, Matrix.of_apply, real_inner_self_eq_norm_sq, hdist]
 
 /-- The ratio of consecutive appended determinants divided by the corresponding base

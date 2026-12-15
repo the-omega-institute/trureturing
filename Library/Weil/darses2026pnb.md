@@ -30,4 +30,4 @@ Darses’s paper.
 
 ## Verified locator
 
-The cited version is arXiv:2612.18792v1, pp. 1–3. [Abstract](https://arxiv.org/abs/2612.18792v1) · [PDF](https://arxiv.org/pdf/2612.18792v1)
+The cited version is arXiv:2612.18792v1, pp. 1–3. [Abstract](https://arxiv.org/abs/2612.18792v1) · [PDF](https://arxiv.org/pdf/2612.18792v1) · [DOI](https://doi.org/10.48550/arXiv.2612.18792)

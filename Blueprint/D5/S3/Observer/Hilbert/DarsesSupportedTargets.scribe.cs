@@ -13,8 +13,7 @@ internal sealed class DarsesSupportedTargetsDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "Work in real L²(0,∞) for Lebesgue measure. Let e_k(t)={1/(kt)} for k≥1 and "
                 + "let V_j=span(e_1,…,e_j) for every natural j, with V_0={0}. The target family "
-                + "supplies the strict Gram comparison and product limit in Sébastien Darses, "
-                + "Study GRH via pNB (S'il vous plaît), arXiv:2612.18792v1, pp. 1–3.")),
+                + "supplies the strict Gram comparison and product limit in Darses's question.")),
             Node("support", "mem_supported_iff", "The supported subspace",
                 "A real half-line L² vector belongs to the supported subspace exactly when it vanishes "
                 + "almost everywhere outside (0,1). The subspace is complete because it is the kernel "
@@ -42,7 +41,8 @@ internal sealed class DarsesSupportedTargetsDocument : IScribeDocumentDefinition
                 + "orthogonal directions are proper closed subspaces. The new directions have nonzero "
                 + "restrictions to (0,1). By the Baire theorem their countable union has dense complement. "
                 + "Avoiding the spans makes the distances positive, and the nonzero pairing makes "
-                + "orthogonal projection onto the next span strictly improve the distance."),
+                + "orthogonal projection onto the next span strictly improve the distance.",
+                provenance: AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Weil/darses2026pnb"))),
             Node("target-mellin-nonvanishing", "mellin_integral_ne_zero_of_RH",
                 "The finite target has nonzero Mellin integral under RH",
                 "Given hRH of type RiemannHypothesis and s with 1/2<Re(s)<1, the integral of "
@@ -52,8 +52,8 @@ internal sealed class DarsesSupportedTargetsDocument : IScribeDocumentDefinition
                 + "using the frozen riemannHypothesis from D5.S3.Zeros.GRH for condition (4)."))));
 
     private static DocumentBlock.Describe Node(string id, string name, string title, string statement,
-        DescribeRole role = DescribeRole.Theorem) =>
+        DescribeRole role = DescribeRole.Theorem, AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create("darses-" + id), DeclarationHandle.Create(Prefix + name),
-            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            H(title), StatementSource.WithoutFormula(), provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(statement))), role);
 }
