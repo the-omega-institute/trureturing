@@ -291,7 +291,7 @@ private theorem mem_of_prefixDominates {α : Type*} [LinearOrder α] [LocallyFin
 def CrossOmit {n : ℕ} (t : ℕ) (G : Fin 3 → Finset (Finset (Fin n))) : Prop :=
   ∀ B : Fin 3 → Finset (Fin n), (∀ j, B j ∈ G j) → (univ.biUnion B).card+t ≤ n
 
-private theorem grouped_prefix_of_cross_omit {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
+theorem grouped_prefix_of_cross_omit {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
     {G : Fin 3 → Finset (Finset (Fin n))} (hG : ∀ j, RightClosed (G j))
     (hcross : CrossOmit t G) {B : Fin 3 → Finset (Fin n)} (hB : ∀ j, B j ∈ G j) :
     ∃ i : Fin n, (∑ j : Fin 3, (B j ∩ Iic i).card)+t ≤ i.val+1 := by
@@ -328,13 +328,13 @@ private theorem weight_grouped_prefix {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
 
 /-! ## Right shifts of families -/
 
-private def shiftSet {n : ℕ} (x y : Fin n) (A : Finset (Fin n)) : Finset (Fin n) :=
+def shiftSet {n : ℕ} (x y : Fin n) (A : Finset (Fin n)) : Finset (Fin n) :=
   UV.compress {y} {x} A
 
-private def shiftFamily {n : ℕ} (x y : Fin n) (F : Finset (Finset (Fin n))) :=
+def shiftFamily {n : ℕ} (x y : Fin n) (F : Finset (Finset (Fin n))) :=
   UV.compression ({y} : Finset (Fin n)) {x} F
 
-private theorem shiftSet_eq {n : ℕ} (x y : Fin n) (A : Finset (Fin n)) :
+theorem shiftSet_eq {n : ℕ} (x y : Fin n) (A : Finset (Fin n)) :
     shiftSet x y A = if x ∈ A ∧ y ∉ A then insert y (A.erase x) else A := by
   have hcond : Disjoint ({y} : Finset (Fin n)) A ∧ ({x} : Finset (Fin n)) ≤ A
       ↔ x ∈ A ∧ y ∉ A := by simp [disjoint_singleton_left,and_comm]
@@ -347,12 +347,12 @@ private theorem shiftSet_eq {n : ℕ} (x y : Fin n) (A : Finset (Fin n)) :
     tauto
   · rw [shiftSet,UV.compress,ite_eq_right (fun h => hc (hcond.mp h)),ite_eq_right hc]
 
-private theorem shiftSet_preserves_outside {n : ℕ} {x y z : Fin n} (hxx : z ≠ x) (hyy : z ≠ y)
+theorem shiftSet_preserves_outside {n : ℕ} {x y z : Fin n} (hxx : z ≠ x) (hyy : z ≠ y)
     (A : Finset (Fin n)) : z ∈ shiftSet x y A ↔ z ∈ A := by
   rw [shiftSet_eq]
   split_ifs <;> simp_all
 
-private theorem shiftSet_new {n : ℕ} {x y : Fin n} {A B : Finset (Fin n)}
+theorem shiftSet_new {n : ℕ} {x y : Fin n} {A B : Finset (Fin n)}
     (h : shiftSet x y A = B) (hne : A ≠ B) : x ∈ A ∧ y ∉ A ∧ y ∈ B ∧ x ∉ B := by
   rw [shiftSet_eq] at h
   split_ifs at h with hc
@@ -361,11 +361,11 @@ private theorem shiftSet_new {n : ℕ} {x y : Fin n} {A B : Finset (Fin n)}
     simp [hc,hxy]
   · exact (hne h).elim
 
-private theorem shiftFamily_card {n : ℕ} (x y : Fin n) (F : Finset (Finset (Fin n))) :
+theorem shiftFamily_card {n : ℕ} (x y : Fin n) (F : Finset (Finset (Fin n))) :
     (shiftFamily x y F).card = F.card := by
   rw [shiftFamily,UV.card_compression]
 
-private theorem mem_shiftFamily {n : ℕ} {F : Finset (Finset (Fin n))} {x y : Fin n}
+theorem mem_shiftFamily {n : ℕ} {F : Finset (Finset (Fin n))} {x y : Fin n}
     {A : Finset (Fin n)} :
     A ∈ shiftFamily x y F ↔ (A ∈ F ∧ shiftSet x y A ∈ F) ∨
       (A ∉ F ∧ ∃ B ∈ F, shiftSet x y B = A) := by
@@ -541,7 +541,7 @@ private theorem groupWeight_le {n : ℕ} (G : Fin 3 → Finset (Finset (Fin n)))
   intro j _
   exact sum_le_sum_of_subset (subset_univ (G j))
 
-private theorem shift_induction {n t : ℕ} (P : (Fin 3 → Finset (Finset (Fin n))) → Prop)
+theorem shift_induction {n t : ℕ} (P : (Fin 3 → Finset (Finset (Fin n))) → Prop)
     (base : ∀ G, CrossOmit t G → (∀ j, RightClosed (G j)) → P G)
     (step : ∀ G, CrossOmit t G → ∀ x y : Fin n, x < y →
       P (fun j => shiftFamily x y (G j)) → P G)

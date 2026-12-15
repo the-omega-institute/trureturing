@@ -64,10 +64,12 @@ limit and the scope of Question 1.2.
 
 `SixLeafWitness.exists_six_witness` supplies the 14-vertex coloring used in
 the blow-up. It avoids every spanning copy of $D(6,6)$ that omits a color.
+`Problem91.result` gives the least leaf count with strict excess as six by
+excluding each positive count below six. The Ramsey number is $2a+2$ for
+$2\leq a\leq5$, and
 `BlowupLowerBound.exists_no_spanning_copy` gives strict excess for every
-$a\geq6$ by restriction from the blow-up order. The minimum and full
-equality classification in Problem 9.1 remain open in this delivery.
-[Problem 9.1 follow-up](https://github.com/the-omega-institute/trureturing/issues/44255)
+$a\geq6$ by restriction from the blow-up order.
+[Problem 9.1 dossier](../../Problems/khamseh-safareh-balanced-double-star-minimum.md)
 
 For every $a\geq13$, `BlowupLowerBound.exists_blowup_linear_excess` gives an
 avoiding coloring on $N=2a+1+\lfloor(2a+1)/13\rfloor>2a+2$ vertices.

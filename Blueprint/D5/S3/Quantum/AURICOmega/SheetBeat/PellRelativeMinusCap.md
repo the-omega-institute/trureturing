@@ -1,8 +1,8 @@
-# The relative-minus cap for one Pell pinch and square
+# Relative-minus caps and the finite Pell chart fold
 
 ## Abstract
 
-The frozen comoving pinch and normalized square give an exact coefficient update with a row-dependent cap.
+The frozen comoving pinch and normalized square give a row-dependent cap and an exact finite chart fold.
 
 **Theorem 1.1 (The matrix update preserves the positive chart with a row-dependent cap).**
 
@@ -40,8 +40,21 @@ Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.ordered
 
 At the fixed-strength Pell threshold, take 46767/453233 ≤ e ≤ 3743/36257 and M = 137/10000. The real least upper bound over admissible rational coefficient tuples is the product of the Möbius images of P² and −PL. The proof constructs actual rational coefficient tuples that approach it.
 
+**Theorem 1.4 (Taking the chart commutes with the chronological coefficient fold).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.chart_foldl`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.chart_foldl` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take any finite list of comoving rows in Fin 3 at one rational retention c > 0. The coefficient induction starts with w, x, a, b > 0 and z ≥ 0. In particular w + z and a + b are positive, and every row preserves the hypotheses. Taking the chart after the coefficient fold gives the same four coordinates as folding the chart updates from the initial chart. At c = 9/10 the fixed seed has h = 0. Lean rows 0 and 1, applied individually, give h = 1/361 and h = −1/361, respectively.
+
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.chart_foldl`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.frameDephase_normalizedSquare_relativeMinusCap`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.ordered_side_pair_bound`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/PellRelativeMinusCap.ordered_side_pair_threshold_isLUB`

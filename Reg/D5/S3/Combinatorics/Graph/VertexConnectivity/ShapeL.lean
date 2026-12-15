@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
-import Reg.Support.DependentFamily
+import Reg.Support.UniverseSingleReadout
 
 /-! The dependence of the composite-degree bound on the least prime divisor. -/
 
@@ -130,11 +130,12 @@ private theorem witnessErasedFails : ¬ witnessArena.{u}.Law witnessErased := by
   rintro ⟨_, _, _, _, _, _, h⟩
   exact (by decide : (0 : ℕ) ≠ 3) h
 
-private theorem emptyGraphConnectivity :
-    vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u}) = 0 := by
+/-- The edgeless graph on a nonempty finite carrier has zero vertex connectivity. -/
+theorem emptyGraphConnectivity {V : Type u} [Fintype V] [DecidableEq V] [Nonempty V] :
+    vertexConnectivity (⊥ : SimpleGraph V) = 0 := by
   apply Nat.eq_zero_of_le_zero
   simpa only [SimpleGraph.minDegree_bot_eq_zero] using
-    connectivity_le_minDegree (⊥ : SimpleGraph WitnessVertex.{u})
+    connectivity_le_minDegree (⊥ : SimpleGraph V)
 
 noncomputable def witnessFamily : Registration witnessArena.{u}
     (type_of% @exists_degree_four_shapeL.{u}) where
@@ -203,11 +204,6 @@ private abbrev finsetReadoutSignature {P : Type*} (vertex : P → Type*) (output
   Anchor := Empty
   finiteAnchor := inferInstance
 
-private theorem singleObservationSensitivity {A : Arena} (actual erased : Realization A.signature)
-    (h : ¬ A.Law erased) [Subsingleton A.signature.Role] [IsEmpty A.signature.Anchor]
-    (ha : actual.anchor = erased.anchor) : Sensitivity A actual :=
-  ⟨fun i => ⟨erased, fun j hj => (hj (Subsingleton.elim j i)).elim, ha, h⟩, isEmptyElim⟩
-
 private abbrev cardSignature : Signature :=
   finsetReadoutSignature (P := Type u) id (fun _ => ℕ)
 
@@ -238,7 +234,7 @@ def cardFamily : Registration cardArena.{u}
   actual := cardActual
   bridge := Iff.rfl
   variation := ⟨@degree_le_card_erase_add_boundary.{u}, cardErased, cardErasureFails⟩
-  sensitivity := singleObservationSensitivity _ _ cardErasureFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ cardErasureFails
   dependence := by
     intro _
     refine ⟨ULift.{u} (Fin 2), ∅, {⟨0⟩}, ?_⟩
@@ -304,7 +300,7 @@ def crossNeighborFamily : Registration crossNeighborArena.{u}
   actual := membershipActual
   bridge := Iff.rfl
   variation := ⟨@ShapeL.cross_neighbor.{u}, membershipErased, membershipErasureFails⟩
-  sensitivity := singleObservationSensitivity _ _ membershipErasureFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ membershipErasureFails
   dependence := by
     intro _
     let v : ULift.{u} (Fin 2) := ⟨0⟩
@@ -382,7 +378,7 @@ def eraseFamily : Registration eraseArena.{u}
   actual := eraseActual
   bridge := Iff.rfl
   variation := ⟨@neighborFinset_subset_erase_union_crossing.{u}, eraseErased, eraseErasureFails⟩
-  sensitivity := singleObservationSensitivity _ _ eraseErasureFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ eraseErasureFails
   dependence := by
     intro _
     let V := ULift.{u} (Fin 2)

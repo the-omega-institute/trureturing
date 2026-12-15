@@ -195,7 +195,7 @@ theorem normalized_slice_uniform_bound {a d c t s G C : ℝ}
     _ ≤ 8*(2*C*s/G)*t := by gcongr
     _ = (16*C/G)*(t*s) := by ring
 
-private theorem cut_boundary_null (cutoff : ℝ) :
+theorem cut_boundary_null (cutoff : ℝ) :
     (volume : Measure (ℝ × ℝ)) {z | z.1-z.2 = cutoff} = 0 := by
   let boundary : Set (ℝ × ℝ) := {z | z.1-z.2 = cutoff}
   have measurableBoundary : MeasurableSet boundary :=
@@ -228,7 +228,7 @@ private theorem ellipse_cut_height {H D : ℝ} (hH : 0 < H) (hD : 0 < D)
   · exact (Real.lt_sqrt hSign).2 hStrict
   · exact (lt_of_not_ge hSign).trans_le (Real.sqrt_nonneg _)
 
-private theorem weighted_integral_cut_endpoints {H D cutoff : ℝ} (hH : 0 < H) (hD : 0 < D) :
+theorem weighted_integral_cut_endpoints {H D cutoff : ℝ} (hH : 0 < H) (hD : 0 < D) :
     let integral (w : ℝ) := ∫ z : ℝ × ℝ,
       if H*z.1^2+D*z.2^2 < 1 ∧ z.1-z.2 ≤ w then |z.2| else 0
     integral 0 = 2/(3*D*Real.sqrt H) ∧

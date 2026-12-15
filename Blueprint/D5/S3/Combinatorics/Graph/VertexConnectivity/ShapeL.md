@@ -22,13 +22,25 @@ $$\forall V \in Type,\; (\operatorname{Fintype}\left(V\right) \land \operatornam
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` (`✓ std3`). ∎
 
-*Resolves.* `Problems/basic-potocnik-2026-shape-l-nonattainment` (proved) by `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight`.
+*Resolves.* `Problems/basic-potocnik-2026-shape-l-nonattainment` (proved) by `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.exists_degree_nine_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.five_le_vertexConnectivity_of_degree_nine` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL` and `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity","resolution_kind":"proved"} -->
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL","resolution_kind":"proved"} -->
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.exists_degree_nine_shapeL","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.five_le_vertexConnectivity_of_degree_nine","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"basic-potocnik-2026-shape-l-nonattainment","declaration_gid":"D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -58,9 +70,21 @@ On a seven-vertex carrier there exist a simple graph with decidable adjacency an
 
 At degree six the exact minimum is four, as shown in the companion chapter.
 
+At degree nine the universal lower bound is five (`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.five_le_vertexConnectivity_of_degree_nine`). Three copies of the line graph of K₆ attached to five hubs attain it on fifty vertices (`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.exists_degree_nine_shapeL`).
+
+For finite connected regular graphs of shape (L), the sharp lower bounds on vertex connectivity at degrees eight, ten and twelve are five, six and six, respectively (`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight`, `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten`, `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`). At degree eight, join two disjoint four-vertex cliques to five independent vertices (`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL`). At degree ten, join two disjoint five-vertex cliques to six independent vertices (`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL`). At degree twelve, take two copies of the categorical product of a triangle and a six-vertex clique. Add two independent vertices per triangle coordinate, each adjacent to the six vertices of that coordinate in each copy (`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL`). In each construction, deleting the independent set separates the two copies.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.ShapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.exists_degree_four_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.minFac_add_one_le_vertexConnectivity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.exists_degree_eight_shapeL`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.five_le_vertexConnectivity_of_degree_eight`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.exists_degree_nine_shapeL`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.five_le_vertexConnectivity_of_degree_nine`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.exists_degree_ten_shapeL`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.six_le_vertexConnectivity_of_degree_ten`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.exists_degree_twelve_shapeL`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve`
 - Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/Fragments](Fragments.md)
