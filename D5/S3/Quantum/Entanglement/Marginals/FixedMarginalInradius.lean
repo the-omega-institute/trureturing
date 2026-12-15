@@ -9,7 +9,7 @@
 import D5.S3.Quantum.GNSMatrix
 import D5.S3.Quantum.Information.PartialTraceMutualInformation
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
-import D5.S3.Resource.SeparableConeResidualWitness
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-! The centered Hilbert–Schmidt ball in the two-marginal slice of Quantum Geometry §13.1. -/
 
@@ -17,8 +17,6 @@ open Matrix Complex Finset
 open scoped BigOperators ComplexOrder Kronecker RealInnerProductSpace Matrix.Norms.Frobenius
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm traceNorm_of_posSemidef)
-open D5.S3.Resource.CompositeConeDuality (pairing)
-open D5.S3.Resource.SeparableConeResidualWitness (entryEquiv entry_inner pairing_symm)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -28,6 +26,26 @@ namespace D5.S3.Quantum.Entanglement.Marginals.FixedMarginalInradius
 noncomputable section
 
 abbrev Joint (k l : ℕ) := Matrix (Fin k × Fin l) (Fin k × Fin l) ℂ
+
+private def entryEquiv {ι : Type*} :
+    Matrix ι ι ℂ ≃ₗ[ℝ] EuclideanSpace ℂ (ι × ι) :=
+  (LinearEquiv.curry ℝ ℂ ι ι).symm.trans (WithLp.linearEquiv 2 ℝ (ι × ι → ℂ)).symm
+
+private def pairing {ι : Type*} [Fintype ι] (X Y : Matrix ι ι ℂ) : ℝ :=
+  (trace (Xᴴ * Y)).re
+
+private theorem entry_inner {ι : Type*} [Fintype ι] (X Y : Matrix ι ι ℂ) :
+    inner ℝ (entryEquiv X) (entryEquiv Y) = pairing X Y := by
+  simp only [PiLp.inner_apply, Complex.inner]
+  change (∑ ij : ι × ι, (Y ij.1 ij.2 * star (X ij.1 ij.2)).re) = _
+  simp only [pairing, Matrix.trace, Matrix.diag, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Complex.re_sum]
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  simp only [mul_comm, Complex.star_def]
+
+private theorem pairing_symm {ι : Type*} [Fintype ι] (X Y : Matrix ι ι ℂ) :
+    pairing X Y = pairing Y X := by
+  rw [← entry_inner, ← entry_inner, real_inner_comm]
 
 variable {k l : ℕ}
 
@@ -41,7 +59,7 @@ def mixed (d : ℕ) : Matrix (Fin d) (Fin d) ℂ := ((d : ℝ)⁻¹) • 1
 /-- The maximally mixed joint matrix. -/
 def center (k l : ℕ) : Joint k l := mixed k ⊗ₖ mixed l
 
-/-- Hilbert–Schmidt norm in the existing Euclidean entry coordinates. -/
+/-- Hilbert–Schmidt norm in Euclidean entry coordinates. -/
 def hs (X : Joint k l) : ℝ := ‖entryEquiv X‖
 
 /-- Unit vectors for the unnormalized complex dot product. -/

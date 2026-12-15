@@ -95,4 +95,3 @@ For 2 ≤ k ≤ ℓ a perturbation of norm equal to the sharp radius gives a sin
 - Dependency: [D5/S3/Quantum/Foundation/FiniteTraceDistance](../../Foundation/FiniteTraceDistance.md)
 - Dependency: [D5/S3/Quantum/GNSMatrix](../../GNSMatrix.md)
 - Dependency: [D5/S3/Quantum/Information/PartialTraceMutualInformation](../../Information/PartialTraceMutualInformation.md)
-- Dependency: [D5/S3/Resource/SeparableConeResidualWitness](../../../Resource/SeparableConeResidualWitness.md)
