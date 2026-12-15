@@ -215,10 +215,10 @@ private theorem det_reduced {R : Type*} [CommRing R] (x : R) :
 private abbrev Series := PowerSeries ℚ
 private abbrev Poly := Polynomial ℚ
 
-private noncomputable abbrev expand (d : ℕ) (hd : d ≠ 0) :=
+noncomputable abbrev expand (d : ℕ) (hd : d ≠ 0) :=
   PowerSeries.expand (R := ℚ) d hd
 
-private noncomputable abbrev twice := expand 2 (by decide)
+noncomputable abbrev twice := expand 2 (by decide)
 
 private noncomputable def V (i : Fin 7) : Series :=
   PowerSeries.mk fun n => digitVector n i
@@ -274,7 +274,7 @@ private theorem map_constraints {R S : Type*} [CommRing R] [CommRing S]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [constraints, show f 2 = 2 from map_ofNat f 2]
 
-private theorem eq_zero_of_expand_eq_self (f : Series) (h : f = twice f)
+theorem eq_zero_of_expand_eq_self (f : Series) (h : f = twice f)
     (h₀ : PowerSeries.coeff 0 f = 0) : f = 0 := by
   ext n
   rw [map_zero]
@@ -347,12 +347,12 @@ private theorem series_output :
 
 /-! ## Cartier sections of polynomial relations -/
 
-private abbrev emb : Poly →+* Series := Polynomial.coeToPowerSeries.ringHom
+abbrev emb : Poly →+* Series := Polynomial.coeToPowerSeries.ringHom
 
-private noncomputable def sectionPoly {d : ℕ} (r : Fin d) (p : Poly) : Poly :=
+noncomputable def sectionPoly {d : ℕ} (r : Fin d) (p : Poly) : Poly :=
   PowerSeries.trunc (p.natDegree + 1) (PowerSeries.mk fun n => p.coeff (d*n + r.val))
 
-private theorem coeff_sectionPoly {d : ℕ} (r : Fin d) (p : Poly) (n : ℕ) :
+theorem coeff_sectionPoly {d : ℕ} (r : Fin d) (p : Poly) (n : ℕ) :
     (sectionPoly r p).coeff n = p.coeff (d*n + r.val) := by
   rw [sectionPoly, PowerSeries.coeff_trunc, PowerSeries.coeff_mk]
   split_ifs with h
@@ -383,7 +383,7 @@ private theorem coeff_shift_expand {d : ℕ} (r s : Fin d) (n : ℕ) (f : Series
   apply Fin.ext
   rw [← hmod n s, ← hmod k r, hsum]
 
-private theorem section_decomposition {d : ℕ} (hd : d ≠ 0) (p : Poly) :
+theorem section_decomposition {d : ℕ} (hd : d ≠ 0) (p : Poly) :
     emb p = ∑ r : Fin d, PowerSeries.X ^ r.val * expand d hd (emb (sectionPoly r p)) := by
   ext n
   let s : Fin d := ⟨n % d, Nat.mod_lt _ (by omega)⟩
@@ -394,7 +394,7 @@ private theorem section_decomposition {d : ℕ} (hd : d ≠ 0) (p : Poly) :
   rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
   simp [emb, coeff_sectionPoly]
 
-private theorem section_relation {d : ℕ} (hd : d ≠ 0) {ι : Type*} [Fintype ι]
+theorem section_relation {d : ℕ} (hd : d ≠ 0) {ι : Type*} [Fintype ι]
     (r : Fin d) (p : ι → Poly) (u : ι → Series)
     (h : (emb ∘ p) ⬝ᵥ (expand d hd ∘ u) = 0) :
     (emb ∘ sectionPoly r ∘ p) ⬝ᵥ u = 0 := by
@@ -411,14 +411,14 @@ private theorem section_relation {d : ℕ} (hd : d ≠ 0) {ι : Type*} [Fintype 
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hn
   simpa only [dotProduct, Function.comp_apply, map_sum, map_zero] using hn
 
-private theorem eq_zero_of_sections {d : ℕ} (hd : d ≠ 0) (p : Poly)
+theorem eq_zero_of_sections {d : ℕ} (hd : d ≠ 0) (p : Poly)
     (h : ∀ r : Fin d, sectionPoly r p = 0) : p = 0 := by
   apply Polynomial.coe_injective ℚ
   change emb p = emb 0
   rw [section_decomposition hd p]
   simp [h]
 
-private theorem vecMul_eq_zero_of_det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem vecMul_eq_zero_of_det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : Type*} [CommRing R] [IsDomain R] {A : Matrix ι ι R} (hA : A.det ≠ 0)
     {p : ι → R} (hp : p ᵥ* A = 0) : p = 0 := by
   have h := congrArg (fun v => v ᵥ* A.adjugate) hp
@@ -426,7 +426,7 @@ private theorem vecMul_eq_zero_of_det_ne_zero {ι : Type*} [Fintype ι] [Decidab
   funext i
   exact (mul_eq_zero.mp (congrFun h i)).resolve_left hA
 
-private theorem section_degree (r : Fin 2) (p : Poly) (D : ℕ)
+theorem section_degree (r : Fin 2) (p : Poly) (D : ℕ)
     (hp : p.natDegree ≤ D + 3) :
     (sectionPoly r p).natDegree ≤ (D + 3)/2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
@@ -502,14 +502,14 @@ private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
   funext i j
   simp [Matrix.submatrix_apply, observation, vecMul, Matrix.mul_apply, dotProduct]
 
-private noncomputable abbrev dilate (s : ℕ) : Series →ₐ[ℚ] Series :=
+noncomputable abbrev dilate (s : ℕ) : Series →ₐ[ℚ] Series :=
   expand (2^s) (pow_ne_zero _ (by decide))
 
-private theorem dilate_succ (s : ℕ) (f : Series) : dilate (s+1) f = dilate s (twice f) := by
+theorem dilate_succ (s : ℕ) (f : Series) : dilate (s+1) f = dilate s (twice f) := by
   simpa only [dilate, twice, expand, pow_succ] using
     PowerSeries.expand_mul (2^s) (pow_ne_zero _ (by decide)) 2 (by decide) f
 
-private theorem dilate_X (s : ℕ) : dilate s PowerSeries.X = PowerSeries.X ^ (2^s) :=
+theorem dilate_X (s : ℕ) : dilate s PowerSeries.X = PowerSeries.X ^ (2^s) :=
   PowerSeries.expand_X ..
 
 private theorem dilate_U (s : ℕ) : dilate s ∘ U =
@@ -825,7 +825,7 @@ private theorem load_birdIter {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fi
   | zero => simp [birdIter, load_store]
   | succ t ih => rw [birdIter, load_store, ih, Function.iterate_succ_apply']
 
-private theorem det_small {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fin (n+1)) (Fin (n+1)) R) :
+theorem det_small {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fin (n+1)) (Fin (n+1)) R) :
     A.det = (-1)^n * loadMatrix (n := n+1) (birdIter (loadMatrix (n := n+1) (storeMatrix A)) n) 0 0 := by
   rw [load_store, BirdDet.birdDetSpec_eq_det, BirdDet.Spec.birdDetSpec_succ, load_birdIter]
 
