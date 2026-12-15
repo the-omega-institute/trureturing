@@ -91,7 +91,7 @@ sequence. Returning to the original ratio preserves this limit.
 The compiled declaration is
 `D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit.ramsey_ratio_tendsto`.
 
-## Bounds on the limit
+### Bounds on the limit
 
 The frozen `RamseyUpperBound.ramsey_ratio_sup_le_five_halves` gives the
 upper bound $5/2$. The frozen `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
