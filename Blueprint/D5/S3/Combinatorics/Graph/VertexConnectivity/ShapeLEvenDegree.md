@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six, and at degrees d = 3p + 1 for primes p ≥ 3.
+The minimum vertex connectivity is six at degrees d ≥ 12 with d ≡ 0 or 2 modulo six, and at degrees d = 3p + 1 for primes p ≥ 3.
 
 **Theorem 1.1 (The lower bound in residue classes zero and two).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.s
 
 *Commentary.*
 
-Let d ≥ 12 be even and congruent to zero or two modulo six. Every finite connected simple d-regular graph of shape (L) under the full automorphism group has vertex connectivity at least six.
+Let d ≥ 12 be congruent to zero or two modulo six. Either residue makes d even. Every finite connected simple d-regular graph of shape (L) under the full automorphism group has vertex connectivity at least six.
 
 `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.six_le_vertexConnectivity_of_degree_twelve` supplies the base case. For d = 2s with s ≥ 7, suppose the connectivity κ is at most five and take a minimum-cut atom of size a. Let r be the crossing degree of an atom vertex and let t be the number of atom neighbors of a boundary vertex. Then ar = κt, 2s = kt with k ≥ 2, and a ≥ 2s + 1 − κ and a ≥ 2s + 1 − r. These imply r ≤ 2.
 
@@ -36,11 +36,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.e
 
 *Commentary.*
 
-For every even d ≥ 12 congruent to zero or two modulo six, a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.
+For every d ≥ 12 congruent to zero or two modulo six, a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.
 
-Put s = d/2. Take two copies of the categorical product of a triangle and an s-vertex clique. Within each copy, join two vertices when both coordinates differ. Add six independent vertices indexed by a triangle coordinate and a bit. Each is adjacent to the entire fiber of its triangle coordinate in both copies. The degree at a product vertex is 2(s − 1) + 2, while each independent vertex has degree 2s.
-
-An internal edge has s − 2 common neighbors, and a crossing edge has zero. The product vertices are exactly the vertices incident to edges with s − 2 common neighbors, so the full automorphism group preserves them. Permutations of the copies, triangle coordinates, clique coordinates and bit labels act transitively within each vertex part and each edge type. Deleting the six independent vertices separates the copies, and the universal lower bound gives equality.
+`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLProduct.exists_product_shapeL` supplies a connected shape (L) witness at s = d/2, with degree 2s and a cut of size six. The lower bound gives equality.
 
 **Theorem 1.3 (The lower bound at degree three times an odd prime plus one).**
 
@@ -78,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.e
 
 *Commentary.*
 
-For each prime p ≥ 3, the same triangle and clique construction with s = (3p + 1)/2 gives a finite connected simple (3p + 1)-regular graph of shape (L) under its full automorphism group. At p = 3 this uses s = 5. Deleting the six independent vertices separates the copies, and the lower bound at this degree gives vertex connectivity exactly six.
+`D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLProduct.exists_product_shapeL` supplies a connected shape (L) witness at s = (3p + 1)/2, with degree 3p + 1 and a cut of size six. At p = 3 this uses s = 5. The lower bound at this degree gives vertex connectivity exactly six.
 
 ## References
 
@@ -88,5 +86,7 @@ For each prime p ≥ 3, the same triangle and clique construction with s = (3p +
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.exists_three_mul_prime_add_one_shapeL`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_even_degree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.six_le_vertexConnectivity_of_three_mul_prime_add_one`
+- Truth anchor: `D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLProduct.exists_product_shapeL`
 - Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen](ShapeLDegreeTen.md)
 - Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve](ShapeLDegreeTwelve.md)
+- Dependency: [D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLProduct](ShapeLProduct.md)

@@ -8,11 +8,12 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLEvenDegree.";
     private const string DegreeTenPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.";
     private const string DegreeTwelvePrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.";
+    private const string ProductWitness = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLProduct.exists_product_shapeL";
     private static readonly LibraryNoteRef Paper =
         LibraryNoteRef.Create("D5/L/GraphMetrics/basicpotocnik2026twoedgeorbits");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The minimum vertex connectivity is six at even degrees d ≥ 12 with d ≡ 0 or 2 modulo six, "
+        "The minimum vertex connectivity is six at degrees d ≥ 12 with d ≡ 0 or 2 modulo six, "
         + "and at degrees d = 3p + 1 for primes p ≥ 3.",
         H("Vertex connectivity in shape (L) at even degree"),
         Blocks(
@@ -23,7 +24,7 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
-                        "Let d ≥ 12 be even and congruent to zero or two modulo six. "
+                        "Let d ≥ 12 be congruent to zero or two modulo six. Either residue makes d even. "
                         + "Every finite connected simple d-regular graph of shape (L) under "
                         + "the full automorphism group has vertex connectivity at least six.")),
                     Paragraph(
@@ -56,22 +57,12 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text(
-                        "For every even d ≥ 12 congruent to zero or two modulo six, "
+                        "For every d ≥ 12 congruent to zero or two modulo six, "
                         + "a finite connected simple d-regular graph of shape (L) attains vertex connectivity six.")),
-                    Paragraph(Text(
-                        "Put s = d/2. Take two copies of the categorical product of a triangle "
-                        + "and an s-vertex clique. Within each copy, join two vertices when both coordinates differ. "
-                        + "Add six independent vertices indexed by a triangle coordinate and a bit. "
-                        + "Each is adjacent to the entire fiber of its triangle coordinate in both copies. "
-                        + "The degree at a product vertex is 2(s − 1) + 2, while each independent vertex "
-                        + "has degree 2s.")),
-                    Paragraph(Text(
-                        "An internal edge has s − 2 common neighbors, and a crossing edge has zero. "
-                        + "The product vertices are exactly the vertices incident to edges with s − 2 common "
-                        + "neighbors, so the full automorphism group preserves them. Permutations of the copies, "
-                        + "triangle coordinates, clique coordinates and bit labels act transitively within "
-                        + "each vertex part and each edge type. Deleting the six independent vertices "
-                        + "separates the copies, and the universal lower bound gives equality."))),
+                    Paragraph(
+                        Ref(ProductWitness),
+                        Text(" supplies a connected shape (L) witness at s = d/2, with degree 2s "
+                        + "and a cut of size six. The lower bound gives equality."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("prime-degree-bound"),
                 DeclarationHandle.Create(Prefix + "six_le_vertexConnectivity_of_three_mul_prime_add_one"),
@@ -122,11 +113,10 @@ internal sealed class ShapeLEvenDegreeDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
-                    Paragraph(Text(
-                        "For each prime p ≥ 3, the same triangle and clique construction with "
-                        + "s = (3p + 1)/2 gives a finite connected simple (3p + 1)-regular graph of "
-                        + "shape (L) under its full automorphism group. At p = 3 this uses s = 5. Deleting the six "
-                        + "independent vertices separates the copies, and the lower bound at this degree gives "
-                        + "vertex connectivity exactly six."))),
+                    Paragraph(
+                        Ref(ProductWitness),
+                        Text(" supplies a connected shape (L) witness at s = (3p + 1)/2, with degree 3p + 1 "
+                        + "and a cut of size six. At p = 3 this uses s = 5. The lower bound at this degree "
+                        + "gives vertex connectivity exactly six."))),
                 DescribeRole.Theorem))));
 }
