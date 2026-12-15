@@ -6,7 +6,7 @@ import Reg.Support.DependentFamily
 
 open D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
-/-! Replacing the partition coefficients by zero would identify a leaf and a binary fork. -/
+/-! Copying one coefficient readout over the other would identify a leaf and a binary fork. -/
 
 namespace Reg.D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
 
@@ -108,45 +108,44 @@ private theorem leafCoefficient :
   rw [a.2.2] at hs
   simpa using hs
 
-private theorem starCoefficient :
-    partitionCount starLabel (Finsupp.single 0 1) = 0 := by
+private theorem zeroCoefficient : partitionCount leafLabel 0 = 0 := by
   unfold partitionCount
   rw [← target_card_eq]
-  have : IsEmpty (Assignments starLabel (Finsupp.single 0 1)) :=
+  have : IsEmpty (Assignments leafLabel 0) :=
     ⟨fun a => by
       have h := weight_degree a.1
       rw [a.2.2] at h
-      simp [fork_card] at h⟩
+      simp at h⟩
   exact Nat.card_eq_zero.mpr (Or.inl inferInstance)
-
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 noncomputable section
 
-private structure LabeledOrder where
-  carrier : Type
-  fintype : Fintype carrier
-  order : PartialOrder carrier
-  label : carrier ≃ Fin (@Fintype.card carrier fintype)
+private abbrev LabeledPair :=
+  Σ P : Type, Σ Q : Type, Σ fP : Fintype P, Σ fQ : Fintype Q,
+    Σ _ : PartialOrder P, Σ _ : PartialOrder Q,
+    Σ _ : P ≃ Fin (@Fintype.card P fP), Q ≃ Fin (@Fintype.card Q fQ)
 
 private abbrev signature : Signature where
-  Params := Unit
-  State _ := LabeledOrder
-  Role := Unit
+  Params := LabeledPair
+  State _ := ℕ →₀ ℕ
+  Role := Bool
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := (ℕ →₀ ℕ) → ℕ
+  Output _ _ := ℕ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ x => @partitionCount x.carrier x.fintype x.order x.label)
-    (fun e => nomatch e)
+  realize signature (fun i ⟨P,Q,fP,fQ,oP,oQ,ω,η⟩ m =>
+    match i with
+    | false => @partitionCount P fP oP ω m
+    | true => @partitionCount Q fQ oQ η m) (fun e => nomatch e)
 
-private def zeroReadout : Realization signature :=
-  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+private def copyOther (i : Bool) : Realization signature :=
+  realize signature (fun _ p m => actual.readout (!i) p m) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -154,11 +153,13 @@ private abbrev arena : Arena where
     [oP : PartialOrder P] [oQ : PartialOrder Q]
     (ω : P ≃ Fin (Fintype.card P)) (η : Q ≃ Fin (Fintype.card Q)),
     BinaryRooted P → BinaryRooted Q →
-    (∀ m : ℕ →₀ ℕ, R.readout () () ⟨P,fP,oP,ω⟩ m = R.readout () () ⟨Q,fQ,oQ,η⟩ m) →
+    (∀ m : ℕ →₀ ℕ,
+      R.readout false ⟨P,Q,fP,fQ,oP,oQ,ω,η⟩ m =
+        R.readout true ⟨P,Q,fP,fQ,oP,oQ,ω,η⟩ m) →
     ∃ e : P ≃o Q, ∀ a b : P, a ⋖ b →
       (ω b < ω a ↔ η (e b) < η (e a))
 
-private theorem zeroReadout_fails : ¬ arena.Law zeroReadout := by
+private theorem copyOther_fails (i : Bool) : ¬ arena.Law (copyOther i) := by
   intro h
   obtain ⟨e,_⟩ := h leafLabel starLabel leafTree starTree (fun _ => rfl)
   have hcard := Fintype.card_congr e.toEquiv
@@ -166,24 +167,23 @@ private theorem zeroReadout_fails : ¬ arena.Law zeroReadout := by
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
   intro i
-  cases i
-  refine ⟨(),⟨Fin 1,inferInstance,inferInstance,leafLabel⟩,
-    ⟨ForkVertex,inferInstance,inferInstance,starLabel⟩,?_⟩
-  intro h
-  have hh := congrFun h (Finsupp.single 0 1)
-  change partitionCount leafLabel (Finsupp.single 0 1) =
-    partitionCount starLabel (Finsupp.single 0 1) at hh
-  rw [leafCoefficient,starCoefficient] at hh
-  omega
+  refine ⟨⟨Fin 1,Fin 1,inferInstance,inferInstance,inferInstance,inferInstance,leafLabel,leafLabel⟩,
+    Finsupp.single 0 1,0, ?_⟩
+  cases i <;>
+    change partitionCount leafLabel (Finsupp.single 0 1) ≠ partitionCount leafLabel 0
+  all_goals simp [leafCoefficient,zeroCoefficient]
 
 def family : Registration arena (type_of% @result) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@result, zeroReadout, zeroReadout_fails⟩
+  variation := ⟨@result,copyOther false,copyOther_fails false⟩
   sensitivity := by
     constructor
     · intro i
-      refine ⟨zeroReadout,fun j hj => (hj (Subsingleton.elim j i)).elim,rfl,zeroReadout_fails⟩
+      refine ⟨copyOther i,?_,rfl,copyOther_fails i⟩
+      intro j hj
+      cases i <;> cases j <;> simp_all [copyOther,realize]
+      all_goals rfl
     · intro e
       exact nomatch e
   dependence := actual_dependence
@@ -210,20 +210,20 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Coloring.BinaryTreeEnumerator
     definition := none
-    coordinates := #[]
+    coordinates := #[0,1,6,7]
     readouts := #[{
       path := #["body","body","body","body","body","body","body","body","body","body",
         "domain","body","fn","arg","fn"]
-      stateBinder := 6
-      functionOperand := false
-      stateOperand := some #["arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false
     }, {
       path := #["body","body","body","body","body","body","body","body","body","body",
         "domain","body","arg","fn"]
-      stateBinder := 7
-      functionOperand := false
-      stateOperand := some #["arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false
     }]
   }
