@@ -18,7 +18,7 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, eight, and ten, at even degrees at least twelve
+at degrees four, six, eight, nine, and ten, at even degrees at least twelve
 congruent to zero or two modulo six, and at degrees $d=3p+1$ for primes
 $p\ge3$. For every composite integer $d$, every finite connected simple
 $d$-regular graph $G$
@@ -27,9 +27,10 @@ prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
-four, four at degree six, five at degree eight, and six at degree ten
+four, four at degree six, five at degrees eight and nine, and six at degree ten
 and throughout both stated degree families.
 [Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
+[Degree-nine question #44560](https://github.com/the-omega-institute/trureturing/issues/44560)
 
 ## Motivation
 
@@ -156,23 +157,30 @@ For $d=3p+1$ with $p$ prime and at least three, primality implies that
 $p$ is odd. At $p=3$, the degree-ten theorem gives the lower bound. For
 $p\ge5$, a cut of size at most five again forces $r\le 2$. For $r=1$,
 the same argument for odd internal degree gives equal nonempty neighbor
-fibers over other labels. At degree $3p$, each vertex has $p$ neighbors
-in each of three other label fibers, and the common fiber size is
+fibers over other labels. At internal degree $3p$, each vertex has $p$
+neighbors in each of three other label fibers. Then $t\ge p$ and
+$3p+1=kt$ with $k\ge2$ force $k=2$, so each label fiber has size
 $t=(3p+1)/2$. With five boundary labels, every vertex omits one other
-label. The omission classes among the $p$ neighbors in a specified fiber
-are equicardinal. There are at most three classes, so primality forces one
-class. Each omission realized in a fiber therefore occurs on at least
-$p$ vertices. Since $t<2p$, the omission is constant on each fiber and
-the resulting cubic quotient on five labels contradicts handshaking.
+label. For any vertex $y$ in a label fiber, choose an internal neighbor
+$x$ of $y$. The stabilizer of $x$ preserving the fiber of $y$ acts
+transitively on the $p$ neighbors of $x$ in that fiber and permutes their
+omitted labels. These omissions exclude the label of $y$ by definition
+and the label of $x$ by adjacency. The number of omission classes is
+therefore at most three and divides $p$, so all $p$ neighbors omit the
+same label as $y$. Every omission realized in a fiber thus occurs on at
+least $p$ vertices. Since $t<2p$, the omission is constant on each fiber,
+and the simple cubic quotient on five labels contradicts handshaking.
 With four labels, a pair of fibers forms a $p$-regular bipartite relation.
 Left transitivity makes the size of an equal-neighborhood class divide
 both $t$ and $p$, so it equals one. A left vertex stabilizer acts
-transitively on its $p$ neighbors. It has an order-$p$ element, whose
-right projection cannot be trivial because that would induce equal
-neighborhoods on the left. The right projection is a single $p$-cycle,
-and at least two left vertices are fixed. Each has exactly the $p$
-vertices on the cycle as neighbors, which contradicts the singleton
-classes. For $r=2$, the pair-label argument again applies with $t=d/2$
+transitively on its $p$ neighbors and contains an element of order $p$.
+If its right projection were trivial, each left vertex and its image
+would have the same neighborhood, forcing the whole element to be the
+identity. The right projection is a single $p$-cycle and at least two
+left vertices are fixed. Each fixed vertex has $p$ neighbors, more than
+the $t-p$ right vertices outside the cycle, so its neighborhood is the
+cycle's support. This contradicts the singleton classes. For $r=2$,
+the pair-label argument again applies with $t=d/2$
 and more atom vertices than the at most ten boundary pairs.
 
 ## Falsifier
@@ -188,6 +196,10 @@ two vertex orbits, two unordered edge orbits, and a separating set of four.
 A connected simple 8-regular graph of shape (L) with connectivity at most
 four would refute the degree-eight bound. The degree-eight construction
 requires the stated degree, vertex and edge orbits, and a five-vertex cut.
+A finite connected simple 9-regular graph of shape (L) with connectivity
+at most four would refute the degree-nine bound. The 50-vertex witness
+requires degree nine, the stated orbits under the full automorphism group,
+and a separating set of five.
 A finite connected simple 10-regular graph of shape (L) with connectivity
 at most five would refute the degree-ten lower bound. The degree-ten
 witness requires degree ten, the stated vertex and unordered edge orbits
@@ -229,6 +241,20 @@ the clique vertices under the full automorphism group. Permuting the
 cliques, their vertices, and the independent set gives the required
 transitivity. Deleting the independent set separates the cliques.
 [Degree-eight Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.lean)
+
+The degree-nine module proves `five_le_vertexConnectivity_of_degree_nine`
+at arbitrary finite order and `exists_degree_nine_shapeL` on 50 vertices.
+A hypothetical four-vertex cut forces an atom with four boundary labels,
+each occurring three times. Each atom vertex has eight internal neighbors,
+all across labels, and a unique nonneighbor of another label. Directing edges
+toward the two neighbors with that nonneighbor's label gives out-degree two.
+Edge transitivity gives in-degree at least six, contradicting double counting.
+The witness attaches three copies of the line graph of $K_6$ to five
+independent hubs by the cyclic one-factorization. The finite orbit certificate
+supplies transitivity through explicit graph automorphisms. Common-neighbor
+counts of four and zero distinguish the two edge types under the full group.
+Removing the five hubs separates the copies.
+[Degree-nine Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.lean)
 
 The degree-ten module proves `six_le_vertexConnectivity_of_degree_ten`
 and `exists_degree_ten_shapeL`. The sixteen-vertex witness joins two
@@ -287,9 +313,9 @@ vertices separates the copies, and the lower bound gives equality.
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
 module certifies sharpness at degree four. The companion modules give the
-exact minima at degrees six, eight, ten, and twelve by universal bounds
+exact minima at degrees six, eight, nine, ten, and twelve by universal bounds
 and connected examples. The typed Scribe resolution includes the frozen
-lower-bound and sharpness theorems for degrees eight, ten, and twelve.
+lower-bound and sharpness theorems for degrees eight, nine, ten, and twelve.
 [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
 The even-degree companion gives exact minima both for the residue classes
@@ -301,6 +327,6 @@ prime and at least three.
 
 This dossier leaves the exact minima at even degrees $d \ge 12$ with
 $d \equiv 4 \pmod 6$ and $(d-1)/3$ composite, and at odd composite
-degrees unresolved. Literature priority
-beyond the versioned paper and the screens
+degrees other than nine unresolved. Literature priority beyond the
+versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)

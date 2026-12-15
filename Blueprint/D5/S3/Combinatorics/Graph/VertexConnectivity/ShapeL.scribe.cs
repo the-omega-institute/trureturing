@@ -8,6 +8,7 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeL.";
     private const string DegreeEightPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeEight.";
+    private const string DegreeNinePrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeNine.";
     private const string DegreeTenPrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.";
     private const string DegreeTwelvePrefix = "D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.";
     private static readonly LibraryNoteRef Paper =
@@ -62,6 +63,8 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                     ResolutionKind.Proved,
                     [DeclarationHandle.Create(DegreeEightPrefix + "five_le_vertexConnectivity_of_degree_eight"),
                      DeclarationHandle.Create(DegreeEightPrefix + "exists_degree_eight_shapeL"),
+                     DeclarationHandle.Create(DegreeNinePrefix + "five_le_vertexConnectivity_of_degree_nine"),
+                     DeclarationHandle.Create(DegreeNinePrefix + "exists_degree_nine_shapeL"),
                      DeclarationHandle.Create(DegreeTenPrefix + "six_le_vertexConnectivity_of_degree_ten"),
                      DeclarationHandle.Create(DegreeTenPrefix + "exists_degree_ten_shapeL"),
                      DeclarationHandle.Create(DegreeTwelvePrefix + "six_le_vertexConnectivity_of_degree_twelve"),
@@ -86,6 +89,11 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 + "The composite-degree lower bound gives connectivity three."))),
                 DescribeRole.Theorem),
             Paragraph(Text("At degree six the exact minimum is four, as shown in the companion chapter.")),
+            Paragraph(
+                Text("At degree nine the universal lower bound is five ("),
+                Ref(DegreeNinePrefix + "five_le_vertexConnectivity_of_degree_nine"),
+                Text("). Three copies of the line graph of K₆ attached to five hubs attain it on fifty vertices ("),
+                Ref(DegreeNinePrefix + "exists_degree_nine_shapeL"), Text(").")),
             Paragraph(
                 Text("For finite connected regular graphs of shape (L), the sharp lower bounds on vertex "
                     + "connectivity at degrees eight, ten and twelve are five, six and six, respectively ("),
