@@ -150,35 +150,24 @@ private theorem equal_boundary_degrees (hL : ShapeL G U)
   change (_ ∧ _) ↔ f v ∈ B ∧ G.Adj (f v) z
   rw [hmem, ← hfw, f.map_adj_iff]
 
-/-- A finite connected regular graph of shape (L) and composite degree has vertex
-connectivity strictly larger than its degree's least prime factor. -/
-theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
-    (hd : 2 ≤ d) (hcomp : ¬ Nat.Prime d) (hconn : G.Connected)
-    (hreg : ∀ v, G.degree v = d) (hL : ShapeL G U) :
-    Nat.minFac d + 1 ≤ vertexConnectivity G := by
+private theorem atom_crossing_counts {d : ℕ} (hL : ShapeL G U) (hconn : G.Connected)
+    (hreg : ∀ v, G.degree v = d) (hsmall : 2 * vertexConnectivity G ≤ d)
+    (hlt : vertexConnectivity G < d) {A : Finset V} (hA : IsAtom G A)
+    (hlarge : vertexConnectivity G < A.card) :
+    ∃ r t k : ℕ, 0 < r ∧ 2 ≤ k ∧ d = k * t ∧ A.card * r = vertexConnectivity G * t ∧
+      A ⊆ U ∧ (∀ z ∈ boundary G A, z ∉ U) ∧
+      (∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t) ∧
+      ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = r := by
   classical
-  let p := d.minFac
-  have hp : 2 ≤ p := (Nat.minFac_prime (by omega)).two_le
-  have hpd : 2 * p ≤ d := by
-    have hs := Nat.minFac_sq_le_self (by omega : 0 < d) hcomp
-    exact (Nat.mul_le_mul_right p hp).trans (by simpa [p, pow_two] using hs)
-  by_contra hfail
-  have hκ : vertexConnectivity G ≤ p := by omega
-  have hlt : vertexConnectivity G < d := by omega
-  obtain ⟨A, hA⟩ := exists_atom_of_vertexConnectivity_lt_degree hreg hconn.nonempty hlt
   obtain ⟨a, ha⟩ := hA.1.1
-  have haLarge := degree_le_card_erase_add_boundary (G := G) ha
-  rw [hreg, hA.1.2.2] at haLarge
-  have h2a : d < 2 * A.card := by omega
-  obtain ⟨hsub, hcover⟩ := atom_cover hL hconn hreg (by omega) hlt hA
+  obtain ⟨hsub, hcover⟩ := atom_cover hL hconn hreg hsmall hlt hA
   have hboundary (B : Finset V) (hB : IsAtom G B) {w : V} (hw : w ∈ boundary G B) :
       w ∉ U := by
     intro hwU
     obtain ⟨C, hC, hwC⟩ := hcover w hwU
     have hcard := card_le_card (hC.subset_boundary_of_mem hB.1 hwC hw)
-    have heq := le_antisymm (hA.2 C hC.1) (hC.2 A hA.1)
-    rw [← heq, hB.1.2.2] at hcard
-    omega
+    exact (not_le_of_gt hlarge) ((hA.2 C hC.1).trans
+      (hcard.trans_eq hB.1.2.2))
   have haU := hsub A hA ha
   let W : Finset V := univ \ U
   obtain ⟨w, haw, hw⟩ := hL.cross_neighbor a
@@ -239,7 +228,6 @@ theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
       exact mem_opposite.mp hvO (mem_closure.mpr (Or.inl (he.symm ▸ (howner v hvU).2)))
     have haBlocks : A ∈ blocks := mem_image.mpr ⟨a, haN, howner_eq A hA a ha⟩
     exact one_lt_card.mpr ⟨A, haBlocks, owner v, mem_image_of_mem owner hvN, hneq⟩
-  have hpk : p ≤ blocks.card := Nat.minFac_le_of_dvd hk ⟨t, hd_eq⟩
   let r := (W.bipartiteAbove G.Adj a).card
   have hr : 0 < r := card_pos.mpr ⟨w, by simp [W, hwU, haw]⟩
   have hr_const (v : V) (hv : v ∈ A) : (W.bipartiteAbove G.Adj v).card = r := by
@@ -260,51 +248,41 @@ theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
   have hcount : A.card * r = vertexConnectivity G * t := by
     rw [← hA.1.2.2]
     exact card_mul_eq_card_mul G.Adj (fun v hv => hcross v hv ▸ hr_const v hv) (ht A hA)
-  have hupper : A.card * r ≤ d := by
-    rw [hcount, hd_eq]
-    exact Nat.mul_le_mul_right t (hκ.trans hpk)
-  have hrOne : r = 1 := by
-    by_contra hn
-    have h := Nat.mul_le_mul_left A.card (show 2 ≤ r by omega)
-    rw [Nat.mul_comm A.card 2] at h
-    omega
-  have hNsplit : ∀ v ∈ A, G.neighborFinset v ⊆ A.erase v ∪ W.bipartiteAbove G.Adj v := by
-    intro v hv z hz
-    have hvz := (G.mem_neighborFinset v z).mp hz
-    by_cases hzA : z ∈ A
-    · exact mem_union_left _ (mem_erase.mpr ⟨G.ne_of_adj hvz.symm, hzA⟩)
-    · have hzB := mem_boundary.mpr ⟨hzA, v, hv, hvz⟩
-      exact mem_union_right _ (by simp [W, hboundary A hA hzB, hvz])
-  have haCard : A.card = d := by
-    have h := (card_le_card (hNsplit a ha)).trans (card_union_le _ _)
-    rw [card_neighborFinset_eq_degree, hreg, card_erase_of_mem ha, hr_const a ha, hrOne] at h
-    rw [hrOne, mul_one] at hupper
-    omega
+  exact ⟨r, t, blocks.card, hr, hk, hd_eq, hcount, hsub A hA, hboundary A hA,
+    ht A hA, hr_const⟩
+
+private theorem neighborFinset_subset_erase_union_crossing {A : Finset V}
+    (hboundary : ∀ z ∈ boundary G A, z ∉ U) {v : V} (hv : v ∈ A) :
+    G.neighborFinset v ⊆ A.erase v ∪ (univ \ U).bipartiteAbove G.Adj v := by
+  intro z hz
+  have hvz := (G.mem_neighborFinset v z).mp hz
+  by_cases hzA : z ∈ A
+  · exact mem_union_left _ (mem_erase.mpr ⟨G.ne_of_adj hvz.symm, hzA⟩)
+  · have hzB := mem_boundary.mpr ⟨hzA, v, hv, hvz⟩
+    exact mem_union_right _ (by simp [hboundary z hzB, hvz])
+
+private theorem atom_clique_obstruction {d t : ℕ} (hL : ShapeL G U)
+    (hreg : ∀ v, G.degree v = d) {A : Finset V} (hA : IsAtom G A)
+    (haCard : A.card = d) (hκ : 1 < vertexConnectivity G) (htTwo : 1 < t)
+    (hsub : A ⊆ U) (hboundary : ∀ z ∈ boundary G A, z ∉ U)
+    (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = t)
+    (hr_const : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 1) : False := by
+  obtain ⟨a, ha⟩ := hA.1.1
+  have haU := hsub ha
+  obtain ⟨w, haw, hw⟩ := hL.cross_neighbor a
+  have hwU : w ∉ U := by simpa [haU] using hw
+  have hwA := mem_boundary.mpr ⟨fun H => hwU (hsub H), a, ha, haw⟩
+  have hwFiber : 1 < (A.bipartiteBelow G.Adj w).card := (ht w hwA).symm ▸ htTwo
   have hclique (u v : V) (hu : u ∈ A) (hv : v ∈ A) (hne : u ≠ v) : G.Adj u v := by
-    have heq := eq_of_subset_of_card_le (hNsplit u hu) (by
+    have heq := eq_of_subset_of_card_le (neighborFinset_subset_erase_union_crossing hboundary hu) (by
       refine (card_union_le _ _).trans ?_
-      rw [card_erase_of_mem hu, hr_const u hu, hrOne, card_neighborFinset_eq_degree,
+      rw [card_erase_of_mem hu, hr_const u hu, card_neighborFinset_eq_degree,
         hreg, haCard]
       omega)
     exact (G.mem_neighborFinset u v).mp
       (heq ▸ mem_union_left _ (mem_erase.mpr ⟨hne.symm, hv⟩))
-  rw [hrOne, mul_one, haCard] at hcount
-  have htPos : 0 < t := by
-    by_contra hn
-    have hz : t = 0 := by omega
-    rw [hz, mul_zero] at hcount
-    omega
-  have hk_eq : blocks.card = vertexConnectivity G := by
-    have h := hd_eq.symm.trans hcount
-    exact Nat.eq_of_mul_eq_mul_right htPos h
-  have hκp : vertexConnectivity G = p := by omega
-  have htTwo : 1 < t := by
-    by_contra hn
-    have he : t = 1 := by omega
-    rw [he, mul_one, hκp] at hcount
-    omega
   have hwOther : ∃ z ∈ boundary G A, z ≠ w := by
-    have hcard : 1 < (boundary G A).card := by rw [hA.1.2.2, hκp]; omega
+    have hcard : 1 < (boundary G A).card := by simpa only [hA.1.2.2] using hκ
     by_contra hn
     apply (not_le_of_gt hcard)
     refine card_le_one.mpr (fun x hx y hy => ?_)
@@ -317,13 +295,12 @@ theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
   have huniq (v x y : V) (hv : v ∈ A) (hxU : x ∉ U) (hyU : y ∉ U)
       (hvx : G.Adj v x) (hvy : G.Adj v y) : x = y := by
     have he := hr_const v hv
-    rw [hrOne] at he
-    exact card_le_one.mp he.le x (by simp [W, hxU, hvx]) y (by simp [W, hyU, hvy])
-  have hab : a ≠ b := fun h => hzw (huniq a z w ha (hboundary A hA hz) hwU (h ▸ hbz) haw)
-  obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp htTwo
+    exact card_le_one.mp he.le x (by simp [hxU, hvx]) y (by simp [hyU, hvy])
+  have hab : a ≠ b := fun h => hzw (huniq a z w ha (hboundary z hz) hwU (h ▸ hbz) haw)
+  obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp hwFiber
   obtain ⟨hxA, hxw⟩ := mem_filter.mp hx
   obtain ⟨hyA, hyw⟩ := mem_filter.mp hy
-  obtain ⟨f, hf⟩ := hL.internal_trans (hsub A hA hxA) (hsub A hA hyA) haU (hsub A hA hb)
+  obtain ⟨f, hf⟩ := hL.internal_trans (hsub hxA) (hsub hyA) haU (hsub hb)
     (hclique x y hxA hyA hxy) (hclique a b ha hb hab)
   have hfw : f w ∉ U := fun H => hwU ((hL.preserves f w).mp H)
   have hfx : G.Adj (f x) (f w) := f.map_adj_iff.mpr hxw
@@ -331,12 +308,66 @@ theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
   rcases hf with ⟨hf₁, hf₂⟩ | ⟨hf₁, hf₂⟩
   · rw [hf₁] at hfx
     rw [hf₂] at hfy
-    exact hzw ((huniq b _ _ hb (hboundary A hA hz) hfw hbz hfy).trans
+    exact hzw ((huniq b _ _ hb (hboundary z hz) hfw hbz hfy).trans
       (huniq a _ _ ha hfw hwU hfx haw))
   · rw [hf₁] at hfx
     rw [hf₂] at hfy
-    exact hzw ((huniq b _ _ hb (hboundary A hA hz) hfw hbz hfx).trans
+    exact hzw ((huniq b _ _ hb (hboundary z hz) hfw hbz hfx).trans
       (huniq a _ _ ha hfw hwU hfy haw))
+
+/-- A finite connected regular graph of shape (L) and composite degree has vertex
+connectivity strictly larger than its degree's least prime factor. -/
+theorem minFac_add_one_le_vertexConnectivity {d : ℕ}
+    (hd : 2 ≤ d) (hcomp : ¬ Nat.Prime d) (hconn : G.Connected)
+    (hreg : ∀ v, G.degree v = d) (hL : ShapeL G U) :
+    Nat.minFac d + 1 ≤ vertexConnectivity G := by
+  classical
+  let p := d.minFac
+  have hp : 2 ≤ p := (Nat.minFac_prime (by omega)).two_le
+  have hpd : 2 * p ≤ d := by
+    have hs := Nat.minFac_sq_le_self (by omega : 0 < d) hcomp
+    exact (Nat.mul_le_mul_right p hp).trans (by simpa [p, pow_two] using hs)
+  by_contra hfail
+  have hκ : vertexConnectivity G ≤ p := by omega
+  have hlt : vertexConnectivity G < d := by omega
+  obtain ⟨A, hA⟩ := exists_atom_of_vertexConnectivity_lt_degree hreg hconn.nonempty hlt
+  obtain ⟨a, ha⟩ := hA.1.1
+  have haLarge := degree_le_card_erase_add_boundary (G := G) ha
+  rw [hreg, hA.1.2.2] at haLarge
+  have h2a : d < 2 * A.card := by omega
+  obtain ⟨r, t, k, hr, hk, hd_eq, hcount, hsub, hboundary, ht, hr_const⟩ :=
+    atom_crossing_counts hL hconn hreg (by omega) hlt hA (by omega)
+  have hpk : p ≤ k := Nat.minFac_le_of_dvd hk ⟨t, hd_eq⟩
+  have hupper : A.card * r ≤ d := by
+    rw [hcount, hd_eq]
+    exact Nat.mul_le_mul_right t (hκ.trans hpk)
+  have hrOne : r = 1 := by
+    by_contra hn
+    have h := Nat.mul_le_mul_left A.card (show 2 ≤ r by omega)
+    rw [Nat.mul_comm A.card 2] at h
+    omega
+  have haCard : A.card = d := by
+    have h := (card_le_card (neighborFinset_subset_erase_union_crossing hboundary ha)).trans (card_union_le _ _)
+    rw [card_neighborFinset_eq_degree, hreg, card_erase_of_mem ha, hr_const a ha, hrOne] at h
+    rw [hrOne, mul_one] at hupper
+    omega
+  rw [hrOne, mul_one, haCard] at hcount
+  have htPos : 0 < t := by
+    by_contra hn
+    have hz : t = 0 := by omega
+    rw [hz, mul_zero] at hcount
+    omega
+  have hk_eq : k = vertexConnectivity G := by
+    have h := hd_eq.symm.trans hcount
+    exact Nat.eq_of_mul_eq_mul_right htPos h
+  have hκp : vertexConnectivity G = p := by omega
+  have htTwo : 1 < t := by
+    by_contra hn
+    have he : t = 1 := by omega
+    rw [he, mul_one, hκp] at hcount
+    omega
+  exact atom_clique_obstruction hL hreg hA haCard (by omega) htTwo hsub hboundary ht
+    (fun v hv => (hr_const v hv).trans hrOne)
 
 private abbrev WitnessVertex := (ULift.{u} (Fin 2) × Fin 2) ⊕ Fin 3
 
