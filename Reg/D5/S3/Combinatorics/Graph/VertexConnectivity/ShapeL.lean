@@ -50,7 +50,13 @@ def sourceRegistration : Registration arena.{u}
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@minFac_add_one_le_vertexConnectivity.{u}, intervention, intervention_fails⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ intervention_fails
+  sensitivity := by
+    constructor
+    · intro role
+      exact ⟨intervention, (fun other h => (h (Subsingleton.elim other role)).elim),
+        rfl, intervention_fails⟩
+    · intro anchor
+      exact nomatch anchor
   dependence := by
     rintro ⟨⟩
     refine ⟨(), 4, 9, ?_⟩
@@ -136,7 +142,13 @@ noncomputable def witnessFamily : Registration witnessArena.{u}
   actual := witnessActual
   bridge := Iff.rfl
   variation := ⟨exists_degree_four_shapeL.{u}, witnessErased, witnessErasedFails⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ witnessErasedFails
+  sensitivity := by
+    constructor
+    · intro role
+      exact ⟨witnessErased, (fun other h => (h (Subsingleton.elim other role)).elim),
+        rfl, witnessErasedFails⟩
+    · intro anchor
+      exact nomatch anchor
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_four_shapeL.{u}

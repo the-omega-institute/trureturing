@@ -388,20 +388,20 @@ private def degreeTwelveIso (s : Equiv.Perm (ULift.{u} (Fin 2))) (p : Equiv.Perm
     intro x y
     cases x <;> cases y <;> simp [degreeTwelveGraph, degreeTwelveAdj]
 
+private theorem perm_maps_pair {X : Type*} {x y a b : X} (hxy : x ≠ y)
+    (hab : a ≠ b) : ∃ f : Equiv.Perm X, f x = a ∧ f y = b := by
+  obtain ⟨f, hf⟩ := Equiv.Perm.exists_extending_pair ![x, y] ![a, b]
+    (Matrix.injective_pair_iff_ne.mpr hxy) (Matrix.injective_pair_iff_ne.mpr hab)
+  exact ⟨f, hf 0, hf 1⟩
+
 private theorem degreeTwelve_internal_trans (u v x y : ProductVertex.{u})
     (huv : degreeTwelveAdj (.inl u) (.inl v)) (hxy : degreeTwelveAdj (.inl x) (.inl y)) :
     ∃ f : degreeTwelveGraph.{u} ≃g degreeTwelveGraph.{u},
       f (.inl u) = .inl x ∧ f (.inl v) = .inl y := by
   obtain ⟨huv₀, huv₁, huv₂⟩ := huv
   obtain ⟨hxy₀, hxy₁, hxy₂⟩ := hxy
-  obtain ⟨p, hp⟩ := Equiv.Perm.exists_extending_pair ![u.2.1, v.2.1] ![x.2.1, y.2.1]
-    (Matrix.injective_pair_iff_ne.mpr huv₁) (Matrix.injective_pair_iff_ne.mpr hxy₁)
-  obtain ⟨q, hq⟩ := Equiv.Perm.exists_extending_pair ![u.2.2, v.2.2] ![x.2.2, y.2.2]
-    (Matrix.injective_pair_iff_ne.mpr huv₂) (Matrix.injective_pair_iff_ne.mpr hxy₂)
-  have hp₁ : p u.2.1 = x.2.1 := hp 0
-  have hp₂ : p v.2.1 = y.2.1 := hp 1
-  have hq₁ : q u.2.2 = x.2.2 := hq 0
-  have hq₂ : q v.2.2 = y.2.2 := hq 1
+  obtain ⟨p, hp₁, hp₂⟩ := perm_maps_pair huv₁ hxy₁
+  obtain ⟨q, hq₁, hq₂⟩ := perm_maps_pair huv₂ hxy₂
   refine ⟨degreeTwelveIso (Equiv.swap u.1 x.1) p q (Equiv.refl _), ?_, ?_⟩
   · change Sum.inl (Equiv.swap u.1 x.1 u.1, p u.2.1, q u.2.2) = Sum.inl x
     simp [hp₁, hq₁]
