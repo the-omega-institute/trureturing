@@ -624,6 +624,8 @@ jobs:
               *) exit "$outside_profile" ;;
             esac
           fi
+          # A pinned Tools archive may omit TOWER. Current checks always need
+          # the released material reader, while delta retains the base route.
           route=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
             mise -q -C Meta/source-tool-route exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
             chrono-ci source-tool-route Meta/tools-release.json --exact true)
