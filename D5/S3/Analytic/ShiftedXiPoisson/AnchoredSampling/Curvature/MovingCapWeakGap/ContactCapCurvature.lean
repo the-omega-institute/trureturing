@@ -10,6 +10,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakG
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCurve
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -697,6 +698,210 @@ theorem moving_cap_curvature_jump_at_contact :
   have htpos : (0:ℝ) < t := ht
   have hPosJump : 0 < L-R := hEq ▸ mul_pos (pow_pos htpos 2) hJpos
   exact ⟨L,R,hL,hR,hEq,hPosJump,not_differentiable_of_jump hL hR (sub_pos.mp hPosJump).ne'⟩
+
+private theorem local_division_bound {M : ℝ × ℝ → ℝ}
+    (hSmooth : ContDiffAt ℝ 2 M (0,0))
+    (hZero : ∀ᶠ t in 𝓝 0, M (t,0) = 0) :
+    ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧
+      ∀ t d : ℝ, |t| < δ → 0 < d → d < δ →
+        |M (t,d)/d - fderiv ℝ M (0,0) (0,1)| ≤ C*(|t|+d) := by
+  let S := fun p : ℝ × ℝ => fderiv ℝ M p (0,1)
+  have hS : ContDiffAt ℝ 1 S (0,0) := by
+    exact (hSmooth.fderiv_right (by norm_num : (1 : WithTop ℕ∞)+1 ≤ 2)).clm_apply contDiffAt_const
+  have hO := hS.differentiableAt_one.isBigO_sub
+  obtain ⟨C, hC0, hC⟩ := hO.exists_nonneg
+  have hAll : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,0),
+      |S p-S (0,0)| ≤ C * max |p.1| |p.2| ∧ DifferentiableAt ℝ M p := by
+    have hD := hSmooth.eventually (by norm_num)
+    filter_upwards [hC.bound,hD] with p hp hdp
+    refine ⟨?_,hdp.differentiableAt (by norm_num)⟩
+    simpa [Real.norm_eq_abs,Prod.norm_def] using hp
+  obtain ⟨δ,hδ,hBall⟩ := Metric.eventually_nhds_iff_ball.mp hAll
+  obtain ⟨r,hr,hLine⟩ := Metric.eventually_nhds_iff_ball.mp hZero
+  refine ⟨C,min δ r,?_,lt_min hδ hr,?_⟩
+  · exact hC0
+  intro t d ht hd hdd
+  let f := fun u : ℝ => M (t,u)
+  have htδ := ht.trans_le (min_le_left δ r)
+  have hdδ := hdd.trans_le (min_le_left δ r)
+  have hAll' (u : ℝ) (hu : u ∈ Icc 0 d) :
+      |S (t,u)-S (0,0)| ≤ C*max |t| |u| ∧ DifferentiableAt ℝ M (t,u) := by
+    apply hBall
+    rw [Metric.mem_ball,Prod.dist_eq,Real.dist_eq,Real.dist_eq,sub_zero,sub_zero,max_lt_iff,abs_of_nonneg hu.1]
+    exact ⟨htδ,hu.2.trans_lt hdδ⟩
+  have hDeriv (u : ℝ) (hu : u ∈ Icc 0 d) : HasDerivAt f (S (t,u)) u := by
+    have hG : HasDerivAt (fun v : ℝ => (t,v)) (0,1) u := (hasDerivAt_const u t).prodMk (hasDerivAt_id u)
+    exact (hAll' u hu).2.hasFDerivAt.comp_hasDerivAt u hG
+  have hCont : ContinuousOn f (Icc 0 d) := fun u hu => (hDeriv u hu).continuousAt.continuousWithinAt
+  have hDiff : DifferentiableOn ℝ f (Ioo 0 d) := fun u hu =>
+    (hDeriv u (Ioo_subset_Icc_self hu)).differentiableAt.differentiableWithinAt
+  obtain ⟨u,hu,hSlope⟩ := exists_deriv_eq_slope f hd hCont hDiff
+  rw [(hDeriv u (Ioo_subset_Icc_self hu)).deriv] at hSlope
+  have hf0 : f 0 = 0 := hLine t (by simpa [Metric.mem_ball,Real.dist_eq] using ht.trans_le (min_le_right δ r))
+  rw [hf0,sub_zero,sub_zero] at hSlope
+  change |f d/d-S (0,0)| ≤ _
+  rw [← hSlope]
+  apply (hAll' u (Ioo_subset_Icc_self hu)).1.trans
+  have hm : max |t| |u| ≤ |t|+d := by
+    rw [max_le_iff,abs_of_pos hu.1]
+    exact ⟨le_add_of_nonneg_right hd.le, hu.2.le.trans (le_add_of_nonneg_left (abs_nonneg _))⟩
+  gcongr
+
+
+/-- The strongly active contact multiplier divided by the setback differs from its
+limiting coefficient by at most a constant times the scale plus the setback. -/
+theorem moving_cap_active_multiplier_rate :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
+    ∀ {rho k : ℝ}, anchorRadialNumerator rho = 0 →
+      k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹) →
+    let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      readH (capAt rho p,p.1^5,y.1,y.2)
+    let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+    ∃ (W : ℝ → ℝ) (C δ : ℝ),
+      W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
+      ∀ t d : ℝ, 0 < t → t < δ → 0 < d → d < δ →
+        let w := W t - d
+        (∃ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w)) ∧
+        ∀ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w) →
+          y.1.2 = 1 ∧
+          |(movingGradient rho ((t,w),scaledDepth t y.1)).2/d -
+            10*anchorScaleCoefficient rho 1*radialCoefficient rho rho 1 /
+              (5*anchorScaleCoefficient rho 1+radialCoefficient rho rho 1)| ≤ C*(t+d) := by
+  intro readH rho k hRoot hkDef H Q
+  obtain ⟨s,a,W,hs0,hs,ha0,ha,hW0,hW,hStat,hAct,hZero,hCommon,hOpt⟩ :=
+    contact_branch_values hRoot hkDef
+  obtain ⟨hrho,hA,_,hD,hk,_,hDiag,hAt,_⟩ := moving_stationary_branch hRoot hkDef
+  let p (u : ℝ × ℝ) := (u.1,W u.1-u.2)
+  let lift (u : ℝ × ℝ) := (p u, (a (p u), a (p u)))
+  let M (u : ℝ × ℝ) := (movingGradient rho (lift u)).2
+  have hp0 : p (0,0) = (0,k) := by simp [p,hW0]
+  have hp : ContDiffAt ℝ 2 p (0,0) :=
+    contDiffAt_fst.prodMk ((hW.comp (0,0) contDiffAt_fst).sub contDiffAt_snd)
+  have hap : ContDiffAt ℝ 2 (a ∘ p) (0,0) := by
+    apply ContDiffAt.comp (0,0) _ hp
+    rwa [hp0]
+  have hlift0 : lift (0,0) = ((0,k),(k,k)) := by simp [lift,hp0,ha0]
+  have hlift : ContDiffAt ℝ 2 lift (0,0) := hp.prodMk (hap.prodMk hap)
+  have hM : ContDiffAt ℝ 2 M (0,0) := by
+    have hg := moving_gradient_smooth (w := k) (q := k) hrho hk.ne'
+    have hg' : ContDiffAt ℝ 2 (movingGradient rho) (lift (0,0)) := hlift0.symm ▸ hg
+    exact (hg'.comp (0,0) hlift).snd
+  have hLine : Tendsto (fun t : ℝ => (t,W t)) (𝓝 0) (𝓝 (0,k)) := by
+    simpa only [hW0,id_eq] using (continuousAt_id.prodMk hW.continuousAt).tendsto
+  have hM0 : ∀ᶠ t in 𝓝 0, M (t,0) = 0 := by
+    filter_upwards [hCommon, hLine.eventually hStat] with t hEq hGrad
+    have hL : lift (t,0) = ((t,W t),s (t,W t)) := by
+      simp only [lift,p,sub_zero,hEq]
+    exact congrArg Prod.snd (by simpa only [hL] using hGrad :
+      movingGradient rho (lift (t,0)) = 0)
+  let A := anchorScaleCoefficient rho 1
+  let D := radialCoefficient rho rho 1
+  let v : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
+  let DG := fderiv ℝ (movingGradient rho) v
+  have hG : HasFDerivAt (movingGradient rho) DG v :=
+    (moving_gradient_smooth (w := k) (q := k) hrho hk.ne').differentiableAt (by norm_num) |>.hasFDerivAt
+  let line (d : ℝ) : ℝ × ℝ := (0,k-d)
+  have hline : HasDerivAt line (0,-1) 0 := by
+    refine (hasDerivAt_const (0:ℝ) (0:ℝ)).prodMk ?_
+    convert (hasDerivAt_const (0:ℝ) k).sub (hasDerivAt_id (0:ℝ)) using 1 <;> simp [Pi.sub_def]
+  have hline0 : line 0 = (0,k) := by simp [line]
+  let q' := fderiv ℝ a (0,k) (0,-1)
+  have haq : HasDerivAt (a ∘ line) q' 0 := by
+    have hda := ha.differentiableAt (by norm_num)
+    have hda' : HasFDerivAt a (fderiv ℝ a (0,k)) (line 0) := hline0.symm ▸ hda.hasFDerivAt
+    exact hda'.comp_hasDerivAt 0 hline
+  let path (d : ℝ) := (line d,(a (line d),a (line d)))
+  have hpath0 : path 0 = v := by simp [path,hline0,ha0,v]
+  have hpath : HasDerivAt path ((0,-1),(q',q')) 0 :=
+    hline.prodMk (haq.prodMk haq)
+  have hpure : DG ((0,-1),(0,0)) = (0,2*D) := by
+    let purePath (d : ℝ) := (line d,(k,k))
+    have hPurePath : HasDerivAt purePath ((0,-1),(0,0)) 0 :=
+      hline.prodMk (hasDerivAt_const (0:ℝ) (k,k))
+    have hPure0 : purePath 0 = v := by simp [purePath,hline0,v]
+    have hP := (hPure0.symm ▸ hG : HasFDerivAt (movingGradient rho) DG (purePath 0)).comp_hasDerivAt 0 hPurePath
+    have hQ : HasDerivAt (movingGradient rho ∘ purePath) (0,2*D) 0 := by
+      have hEq : movingGradient rho ∘ purePath =
+        (fun d : ℝ => (2*A*k-3*leadingGap rho 1/k^4,2*D*d)) := by
+        funext d
+        change movingGradient rho ((0,k-d),(k,k)) = _
+        rw [hAt]
+        simp [A,D]
+      rw [hEq]
+      exact (hasDerivAt_const (0:ℝ) _).prodMk (by simpa using (hasDerivAt_id (0:ℝ)).const_mul (2*D))
+    exact hP.unique hQ
+  have hdiag : DG ((0,0),(q',q')) = (10*A*q',2*D*q') := by
+    have hp := congrArg (fun (g : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ)) => g (q',q')) hDiag
+    change DG ((0,0),(q',q')) = _
+    have hpp : DG ((0,0),(q',q')) = diagonalMap (10*A) (2*D) (q',q') := hp
+    rw [hpp]
+    rfl
+  have hGval : DG ((0,-1),(q',q')) = (10*A*q',2*D+2*D*q') := by
+    have hx : (((0,-1),(q',q')) : (ℝ × ℝ) × (ℝ × ℝ)) =
+      ((0,-1),(0,0)) + ((0,0),(q',q')) := by ext <;> simp
+    rw [hx,map_add,hpure,hdiag]
+    ext <;> simp
+  have hder := (hpath0.symm ▸ hG : HasFDerivAt (movingGradient rho) DG (path 0)).comp_hasDerivAt 0 hpath
+  rw [hGval] at hder
+  have hstat : (fun d : ℝ => ((movingGradient rho ∘ path) d).1 +
+      ((movingGradient rho ∘ path) d).2) =ᶠ[𝓝 0] (fun _ => 0) := by
+    have hL := hline.continuousAt.tendsto
+    rw [hline0] at hL
+    filter_upwards [hL.eventually hAct] with d hd
+    exact hd
+  have hder1 : HasDerivAt (fun d => ((movingGradient rho ∘ path) d).1) (10*A*q') 0 :=
+    (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt 0 hder
+  have hder2 : HasDerivAt (fun d => ((movingGradient rho ∘ path) d).2) (2*D+2*D*q') 0 :=
+    (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt 0 hder
+  have hsum := hder1.add hder2
+  have heq : 10*A*q'+(2*D+2*D*q') = 0 :=
+    hsum.unique ((hasDerivAt_const (0:ℝ) (0:ℝ)).congr_of_eventuallyEq hstat)
+  have hcoef : 2*D+2*D*q' = 10*A*D/(5*A+D) := by
+    have hpos : 0 < 5*A+D := by dsimp [A,D]; positivity
+    apply (eq_div_iff hpos.ne').2
+    linear_combination D * heq
+  have hderLine : HasDerivAt (fun d : ℝ => M (0,d)) (2*D+2*D*q') 0 := by
+    simpa [M,lift,p,path,line,hW0,Function.comp_def] using hder2
+  have he : HasDerivAt (fun d : ℝ => ((0,d):ℝ × ℝ)) (0,1) 0 :=
+    (hasDerivAt_const (0:ℝ) (0:ℝ)).prodMk (hasDerivAt_id (0:ℝ))
+  have hderM : fderiv ℝ M (0,0) (0,1) = 10*A*D/(5*A+D) := by
+    have h := (hM.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt 0 he
+    exact (h.unique hderLine).trans hcoef
+  obtain ⟨C,δ,hC,hδ,hBound⟩ := local_division_bound hM hM0
+  rw [hderM] at hBound
+  have hOpt' : ∀ᶠ u : ℝ × ℝ in 𝓝 (0,0),
+    0 < u.1 → (∃ y ∈ cappedUnitDirections, H (p u) y = Q (p u)) ∧
+      ∀ y ∈ cappedUnitDirections, H (p u) y = Q (p u) →
+        (y.1.2 = 1 ↔ (p u).2 ≤ W (p u).1) ∧
+          scaledDepth u.1 y.1 =
+            if (p u).2 ≤ W (p u).1 then (a (p u),a (p u)) else s (p u) := by
+    have hP : Tendsto p (𝓝 (0,0)) (𝓝 (0,k)) := hp0 ▸ hp.continuousAt.tendsto
+    filter_upwards [hP.eventually hOpt] with u hu ht
+    obtain ⟨y,hy,hyQ,hu⟩ := hu ht
+    exact ⟨⟨y,hy,hyQ⟩,fun z hz hzQ => ⟨(hu z hz hzQ).1,(hu z hz hzQ).2.1⟩⟩
+  obtain ⟨r,hr,hbox⟩ := Metric.eventually_nhds_iff_ball.mp hOpt'
+  refine ⟨W,C,min δ r,hW0,hW,hC,lt_min hδ hr,?_⟩
+  intro t d ht htd hd hdd
+  have htr := htd.trans_le (min_le_right δ r)
+  have hdr := hdd.trans_le (min_le_right δ r)
+  have hmem : (t,d) ∈ Metric.ball ((0,0):ℝ × ℝ) r := by
+    rw [Metric.mem_ball,Prod.dist_eq,Real.dist_eq,Real.dist_eq,sub_zero,sub_zero,
+      abs_of_pos ht,abs_of_pos hd,max_lt_iff]
+    exact ⟨htr,hdr⟩
+  obtain ⟨hExist,hRef⟩ := hbox (t,d) hmem ht
+  refine ⟨hExist,?_⟩
+  intro y hy hyQ
+  have hCut : W t-d ≤ W t := sub_le_self _ hd.le
+  obtain ⟨hAtCut,hDepth⟩ := hRef y hy hyQ
+  refine ⟨hAtCut.mpr hCut,?_⟩
+  rw [ite_eq_left hCut] at hDepth
+  rw [hDepth]
+  have hBound' := hBound t d (by simpa [abs_of_pos ht] using htd.trans_le (min_le_left δ r))
+    hd (hdd.trans_le (min_le_left δ r))
+  simpa [M,lift,p,A,D,abs_of_pos ht] using hBound'
+
 
 end
 

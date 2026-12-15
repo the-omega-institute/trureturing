@@ -130,4 +130,84 @@ noncomputable def movingContactCapCurvatureAudit : Contract.Registration.{_, _, 
   familyRecord := none
   options := #[]
 
+
+private noncomputable def multiplierRateArena : Arena where
+  signature := signature
+  Law model :=
+    let readH := model.readout () ()
+    ∀ {rho k : ℝ}, anchorRadialNumerator rho = 0 →
+      k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹) →
+      let H (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+        readH (capAt rho p,p.1^5,y.1,y.2)
+      let Q (p : ℝ × ℝ) := sInf (H p '' cappedUnitDirections)
+      ∃ (W : ℝ → ℝ) (C δ : ℝ),
+        W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
+        ∀ t d : ℝ, 0 < t → t < δ → 0 < d → d < δ →
+          let w := W t-d
+          (∃ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w)) ∧
+          ∀ y ∈ cappedUnitDirections, H (t,w) y = Q (t,w) →
+            y.1.2 = 1 ∧
+            |(movingGradient rho ((t,w),scaledDepth t y.1)).2/d -
+              10*anchorScaleCoefficient rho 1*radialCoefficient rho rho 1 /
+                (5*anchorScaleCoefficient rho 1+radialCoefficient rho rho 1)| ≤ C*(t+d)
+
+private theorem multiplier_rate_zero_rejected : ¬ multiplierRateArena.Law zeroReadout := by
+  intro law
+  obtain ⟨rho,_,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
+  obtain ⟨W,_,δ,_,_,_,hδ,hAll⟩ := law hRoot rfl
+  let t := δ/2
+  let u : ℝ × ℝ := (1/4,1/2)
+  have ht : 0 < t := half_pos hδ
+  have htδ : t < δ := half_lt_self hδ
+  have hu : (u,gapDirection) ∈ cappedUnitDirections :=
+    ⟨⟨by norm_num [u],by norm_num [u],by norm_num [u]⟩,gap_direction_unit⟩
+  have hAll' := (hAll t t ht htδ ht htδ).2 (u,gapDirection) hu
+  have hEq : (0:ℝ) = sInf ((fun _ : (ℝ × ℝ) × (ℝ × ℝ) => (0 : ℝ)) '' cappedUnitDirections) := by
+    have hNonempty : cappedUnitDirections.Nonempty := ⟨_,hu⟩
+    rw [hNonempty.image_const,csInf_singleton]
+  have hBad := (hAll' hEq).1
+  norm_num [u] at hBad
+
+noncomputable def movingContactMultiplierRateFamily :
+    Registration multiplierRateArena (type_of% @moving_cap_active_multiplier_rate) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@moving_cap_active_multiplier_rate, zeroReadout, multiplier_rate_zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity multiplierRateArena.Law
+    actual zeroReadout multiplier_rate_zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+noncomputable def movingContactMultiplierRateAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@moving_cap_active_multiplier_rate) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCapCurvature.moving_cap_active_multiplier_rate.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCapCurvature.movingContactMultiplierRateFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨multiplierRateArena⟩
+  objectArena := .source ⟨multiplierRateArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source multiplierRateArena ⟨movingContactMultiplierRateFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCapCurvature
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCapCurvature
