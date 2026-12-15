@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/SetFamilies/ThreeWiseDegree
    generality: G
-   mirror-B: default
+   mirror-B: D5/B/S3/Combinatorics/SetFamilies/ThreeWiseDegree
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
