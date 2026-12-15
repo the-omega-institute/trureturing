@@ -28,7 +28,7 @@ namespace ContactProfileEllipseDeficit
 
 noncomputable section
 
-private theorem integral_ellipse_cap_profile {a L C : ℝ}
+theorem integral_ellipse_cap_profile {a L C : ℝ}
     (ha : 0 < a) (hLC : L ≤ C) (hL : 0 ≤ L) (hC : a*C^2 = 1) :
     (∫ p in L..C, p*√(1-a*p^2)) =
       (1-a*L^2)^((3:ℝ)/2)/(3*a) := by
@@ -57,10 +57,10 @@ private theorem integral_ellipse_cap_profile {a L C : ℝ}
     neg_zero,zero_div,zero_sub,neg_div,neg_neg]
 
 
-private def ellipseCapChart (m : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+def ellipseCapChart (m : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (z.1+(z.2-m*z.1),z.2-m*z.1)
 
-private theorem ellipse_cap_chart_measurePreserving (m : ℝ) :
+theorem ellipse_cap_chart_measurePreserving (m : ℝ) :
     MeasurePreserving (ellipseCapChart m) volume volume := by
   have hShear : MeasurePreserving (fun z : ℝ × ℝ => (z.1,z.2-m*z.1))
       ((volume : Measure ℝ).prod volume) (volume.prod volume) := by
@@ -70,7 +70,7 @@ private theorem ellipse_cap_chart_measurePreserving (m : ℝ) :
         simpa only [sub_eq_add_neg] using map_add_right_eq_self (volume : Measure ℝ) (-(m*p))
   exact (measurePreserving_add_prod (volume : Measure ℝ) volume).comp hShear
 
-private theorem ellipse_cap_chart_energy {H D : ℝ} (hHD : H+D ≠ 0) (z : ℝ × ℝ) :
+theorem ellipse_cap_chart_energy {H D : ℝ} (hHD : H+D ≠ 0) (z : ℝ × ℝ) :
     H*(ellipseCapChart (H/(H+D)) z).1^2+D*(ellipseCapChart (H/(H+D)) z).2^2 =
       (H*D/(H+D))*z.1^2+(H+D)*z.2^2 := by
   simp only [ellipseCapChart]
@@ -100,7 +100,7 @@ private theorem affine_symmetric_interval_integral {r c : ℝ} (hr : 0 ≤ r) :
   ring
 
 
-private theorem ellipse_cap_slice {a B m L C p : ℝ} (ha : 0 < a) (hB : 0 < B)
+theorem ellipse_cap_slice {a B m L C p : ℝ} (ha : 0 < a) (hB : 0 < B)
     (hL : 0 ≤ L) (hC : a*C^2 = 1)
     (hC0 : 0 < C) :
     (∫ x : ℝ, if L<p ∧ a*p^2+B*x^2<1 then m*p-x else 0) =
