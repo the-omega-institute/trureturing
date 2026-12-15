@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/ProjectiveDepth/NativeGateProbe/Policy
 
 *Commentary.*
 
-The identity-frame optima transfer to every deterministic adaptive second choice.
+The lower bounds apply to every deterministic adaptive second policy. The inverse change of frame carries an attaining identity-frame policy to an attaining policy for the selected first preparation.
 
 ## References
 

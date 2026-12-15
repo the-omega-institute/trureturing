@@ -27,6 +27,6 @@ internal sealed class PolicyTransportDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + ".any_first_worst_and_total"),
                 H("Some address needs a third reading and the total is at least 160"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The identity-frame optima transfer to every deterministic adaptive second choice."))),
+                Blocks(Paragraph(Text("The lower bounds apply to every deterministic adaptive second policy. The inverse change of frame carries an attaining identity-frame policy to an attaining policy for the selected first preparation."))),
                 DescribeRole.Theorem))));
 }

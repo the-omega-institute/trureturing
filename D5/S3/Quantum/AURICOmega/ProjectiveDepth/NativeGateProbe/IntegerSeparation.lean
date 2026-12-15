@@ -38,9 +38,6 @@ private theorem scalar_mul_cycle (a b : ℍ[ℚ]) : (a*b).re = (b*a).re := by
   simp
   ring
 
-private theorem label_unit_ax : ∀ a : Fin 8,
-    star (trigram a) * trigram a = 1 := by decide +kernel
-
 private theorem trigram_relative_identity : ∀ x y : Fin 8,
     sameProjectiveClass (star (trigram x) * trigram y) 1 → x = y := by
   decide +kernel
