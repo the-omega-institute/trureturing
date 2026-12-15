@@ -14,13 +14,13 @@ triage: anchor
 
 # A further study of polynomial $g_{n,q}$ over finite fields
 
-## Source
+## Verified locator
 
 Neranga Fernando and Bhitali Kousik, arXiv:2606.01037v1, 31 May
 2026. Equation (1.1) on printed page 1 defines $g_{n,q}$ by the
 coset-sum identity. Section 2 defines the partial trace polynomials
-$S_j$ on page 3. Question 6.2 appears on page 17, and the corresponding
-entry of Table 1 is on page 20.
+$S_j$ on page 3. The printed locators are Question 6.2 (p. 17) and
+Appendix Table 1 (pp. 19–21), with the corresponding entry on p. 20.
 [arXiv v1](https://arxiv.org/abs/2606.01037v1)
 [DOI](https://doi.org/10.48550/arXiv.2606.01037)
 [Equation (1.1)](https://arxiv.org/pdf/2606.01037v1#page=1)
