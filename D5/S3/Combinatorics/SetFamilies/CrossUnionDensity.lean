@@ -409,7 +409,16 @@ private theorem walk_density {n t : ℕ} (ht : 1 ≤ t) {G : Fin 3 → CubeFamil
   by_cases hn : t ≤ n
   · by_cases h : ∀ j, (G j).Nonempty
     · rw [productDensity_eq, div_le_iff₀ (by positivity), mul_comm]
-      simpa only [productCard,Nat.cast_prod] using family_walk_product ht hn hR hG h
+      have hp := family_walk_product ht hn hR hG h
+      rw [productCard,Nat.cast_prod] at hp
+      have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
+        (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+      have hs₁ : Real.sqrt 5 ≤ (9/4 : ℝ) :=
+        Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
+      calc
+        _ ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := hp
+        _ ≤ _ := mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (by linarith) (by linarith) _) (by positivity)
     · push Not at h
       obtain ⟨j,hj⟩ := h
       rw [productDensity_eq_zero hj]

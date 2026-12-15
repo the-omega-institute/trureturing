@@ -73,15 +73,23 @@ def walkArena : Arena where
   Law R := ∀ {n t : ℕ}, 1 ≤ t → t ≤ n →
     ∀ {G : Fin 3 → CubeFamily n}, (∀ j, RightClosed (G j)) → CrossOmit t G →
     (∀ j, (G j).Nonempty) →
-    ((show ℕ from R.readout () n G) : ℝ) ≤ (2:ℝ)^(3*n)*(5/8)^(3*t)
+    ((show ℕ from R.readout () n G) : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t)
 
 private theorem walk_rejected : ¬ walkArena.Law rejected := by
   intro h
   have hbad := h (n := 1) (t := 1) (by decide) (by decide)
     (G := emptyOnly 1) emptyOnly_rightClosed (emptyOnly_cross (by decide))
     (fun j => ⟨∅,mem_singleton_self _⟩)
-  change (2 : ℝ) ≤ (2:ℝ)^(3*1)*(5/8)^(3*1) at hbad
-  norm_num at hbad
+  change (2 : ℝ) ≤ (2:ℝ)^(3*1)*((Real.sqrt 5-1)/2)^(3*1) at hbad
+  have hs₀ : (1 : ℝ) ≤ Real.sqrt 5 :=
+    (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+  have hs₁ : Real.sqrt 5 ≤ (9/4 : ℝ) :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num,by norm_num⟩
+  have hpow : ((Real.sqrt 5-1)/2)^3 ≤ (5/8:ℝ)^3 :=
+    pow_le_pow_left₀ (by linarith) (by linarith) 3
+  have hu := mul_le_mul_of_nonneg_left hpow (by norm_num : (0:ℝ) ≤ 2^3)
+  norm_num at hbad hu
+  linarith
 
 def walkFamilyRegistration : Registration walkArena (type_of% (@family_walk_product)) where
   actual := actual

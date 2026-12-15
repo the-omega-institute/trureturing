@@ -767,7 +767,7 @@ private theorem reaches_maxPrefix {n : ℕ} (B : Finset (Fin n)) :
 theorem family_walk_product {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
     {G : Fin 3 → Finset (Finset (Fin n))} (hG : ∀ j, RightClosed (G j))
     (hcross : CrossOmit t G) (hnon : ∀ j, (G j).Nonempty) :
-    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*(5/8)^(3*t) := by
+    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
   classical
   rw [productCard, Nat.cast_prod]
   choose B hB hmin using fun j => (G j).exists_min_image maxPrefix (hnon j)
@@ -796,7 +796,6 @@ theorem family_walk_product {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
       simp [pow_mul,Nat.mul_comm]
     _ ≤ (2:ℝ)^(3*n)*walkRoot^(3*t) := mul_le_mul_of_nonneg_left
       (pow_le_pow_of_le_one hq.1 (hq.2.1.trans (by norm_num)) hNat) (by positivity)
-    _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq.1 hq.2.1 _) (by positivity)
 
 private theorem productCard_shift {n : ℕ} (G : Fin 3 → CubeFamily n) (x y : Fin n) :
     productCard (fun j => shiftFamily x y (G j)) = productCard G := by
