@@ -1,6 +1,6 @@
 /- GID: D5/S3/Quantum/PureState/CubeAntipodeFidelityPolynomial
-   generality: G
-   mirror-B: none(waiver:internal-proof-component)
+   generality: I
+   mirror-B: D5/B/S3/Quantum/PureState/CubeAntipodeFidelityPolynomial
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
