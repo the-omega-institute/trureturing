@@ -57,6 +57,8 @@ six. The proof checks the six digit coordinates against the original
 recurrence and uses polynomial independence of the first six
 dilations for the lower bound. Signed observation minors give an
 attaining operator.
+Theorem `D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.ding_q5_a_two`.
+[Blueprint](../../Blueprint/D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.md#L49) ·
 [Modulus-two dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-two.md)
 
 ### Thue–Morse-coupled Stern series
@@ -65,4 +67,6 @@ The generating series of $s_{\mathrm{TM}}$ has least homogeneous
 2-Mahler order four. The repository proof uses linear independence
 over $\mathbb Q[x]$ of the first four dilations and constructs an
 attaining operator from signed observation minors.
+Theorem `D5/S1/Recurrence/DingThueMorse/MahlerOrder.ding_q5_thue_morse`.
+[Blueprint](../../Blueprint/D5/S1/Recurrence/DingThueMorse/MahlerOrder.md#L51) ·
 [Thue–Morse dossier](../../Problems/ding-2026-thue-morse-mahler-order.md)
