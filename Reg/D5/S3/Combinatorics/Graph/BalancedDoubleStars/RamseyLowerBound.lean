@@ -25,7 +25,7 @@ private def finiteArena : Arena where
 private def limitArena : Arena where
   signature := thresholdSignature
   Law R :=
-    (16 : ℝ) / 7 ≤ sSup ((fun m : Nat => (↑(R.readout () () m - 1) : ℝ) / m) '' Set.Ici 2)
+    (16 : ℝ) / 7 ≤ sSup ((fun m : Nat => (↑(R.readout () () (m - 1) - 1) : ℝ) / m) '' Set.Ici 2)
 
 private def rejected : Realization thresholdSignature :=
   realize thresholdSignature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -60,11 +60,11 @@ private def finiteFamily : Registration finiteArena (type_of% ramsey_ge_sixteen_
 
 private def limitFamily :
     Registration limitArena (type_of% sixteen_sevenths_le_ramsey_ratio_sup) where
-  actual := realize thresholdSignature (fun _ _ m => ramsey (m - 1)) (fun e => nomatch e)
+  actual := realize thresholdSignature (fun _ _ => ramsey) (fun e => nomatch e)
   bridge := Iff.rfl
   variation := ⟨sixteen_sevenths_le_ramsey_ratio_sup, rejected, limit_rejects⟩
   sensitivity := sensitivity limitArena.Law _ rejected limit_rejects
-  dependence := fun _ => ⟨(), (8 : Nat), (13 : Nat), threshold_dependence⟩
+  dependence := fun _ => ⟨(), (7 : Nat), (12 : Nat), threshold_dependence⟩
 
 def finiteRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
@@ -113,7 +113,7 @@ def limitRegistration :
   realization := .source limitArena ⟨limitFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize thresholdSignature (fun _ _ m => ramsey (m - 1)) (fun e => nomatch e))
+  readout := some (realize thresholdSignature (fun _ _ => ramsey) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -123,9 +123,9 @@ def limitRegistration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "arg", "fn", "arg", "body", "fn", "arg", "arg", "fn", "arg"]
+      path := #["arg", "arg", "fn", "arg", "body", "fn", "arg", "arg", "fn", "arg", "fn"]
       stateBinder := 0
-      functionOperand := false
+      functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
