@@ -72,4 +72,4 @@ The degree-one test of the eight digit coordinates has determinant −118098. Th
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.aThreeOperator`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.aThreeSeries`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.ding_q5_a_three`
-- Dependency: [D5/S1/Recurrence/DingDualIndicator/MahlerOrder](MahlerOrder.md)
+- Dependency: [D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder](ATwoMahlerOrder.md)
