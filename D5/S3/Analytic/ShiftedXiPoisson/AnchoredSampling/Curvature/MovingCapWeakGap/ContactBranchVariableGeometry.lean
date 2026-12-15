@@ -31,14 +31,14 @@ noncomputable section
 
 abbrev CapRotation := ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)
 
-private def capRotationMixed (rho : ℝ) (p : CapRotation) : ℝ :=
+def capRotationMixed (rho : ℝ) (p : CapRotation) : ℝ :=
   scaledRotatedMixed rho p.2.1 (p.1,p.2.2)
 
 def capRotationSeparation (rho : ℝ) (p : CapRotation) : ℝ :=
   rotatedSeparation rho p.2.1 (p.1,p.2.2)
-private theorem cap_rotation_smooth {rho k : ℝ}
+theorem cap_rotation_smooth {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
-    ContDiffAt ℝ 1 (capRotationMixed rho) (0,k,(k,k),(k,k)) := by
+    ContDiffAt ℝ 3 (capRotationMixed rho) (0,k,(k,k),(k,k)) := by
   let p₀ : Param := (0,k,k,k)
   let o : CapRotation := (0,k,(k,k),(k,k))
   obtain ⟨_,hS,hSpos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk
@@ -69,12 +69,10 @@ private theorem cap_rotation_smooth {rho k : ℝ}
   have hSampleSep := hSep.comp o hSample
   have hSampleM := hM.comp o hSample
   have ht : ContDiffAt ℝ 3 (fun p : CapRotation => p.1) o := by fun_prop
-  have hRot : ContDiffAt ℝ 3 (capRotationMixed rho) o :=
-    ((hSampleSep.neg.mul hRefU).mul hRefV).add
-      (hSampleM.mul ((((ht.pow 2).mul hRefU).pow 2).sub (hRefV.pow 2)))
-  exact hRot.of_le (by norm_num)
+  exact ((hSampleSep.neg.mul hRefU).mul hRefV).add
+    (hSampleM.mul ((((ht.pow 2).mul hRefU).pow 2).sub (hRefV.pow 2)))
 
-private theorem cap_rotation_derivative_on_sample {rho k : ℝ}
+theorem cap_rotation_derivative_on_sample {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) (u : ℝ × ℝ) :
     let c := -(rho*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
     fderiv ℝ (capRotationMixed rho) (0,k,(k,k),(k,k)) (0,0,(0,0),u) = k*c*u.2 := by
@@ -88,7 +86,7 @@ private theorem cap_rotation_derivative_on_sample {rho k : ℝ}
     apply h.congr_of_eventuallyEq
     exact Eventually.of_forall (fun z => by simp [lift,inject])
   have hSmooth := cap_rotation_smooth hRho hk.ne'
-  have hDeriv := (hSmooth.differentiableAt one_ne_zero).hasFDerivAt.comp (k,k) hLift
+  have hDeriv := (hSmooth.differentiableAt (by norm_num)).hasFDerivAt.comp (k,k) hLift
   have hExact := scaled_rotation_sample_derivative hRho hk
   change HasFDerivAt (capRotationMixed rho ∘ lift)
     ((k*c) • ContinuousLinearMap.snd ℝ ℝ ℝ) (k,k) at hExact
@@ -110,7 +108,7 @@ private theorem cap_rotation_sample_difference {rho k : ℝ}
         |(capRotationMixed rho (t,w,ref,z) - capRotationMixed rho (t,w,ref,ref))/s
             - k*c*u.2| ≤ η*‖u‖ := by
   intro c η hη
-  obtain ⟨R,hR,hBall⟩ := two_point_error_scaled (cap_rotation_smooth hRho hk.ne') η hη
+  obtain ⟨R,hR,hBall⟩ := two_point_error_scaled ((cap_rotation_smooth hRho hk.ne').of_le (by norm_num)) η hη
   refine ⟨R,hR,?_⟩
   intro t w ref z hRef hZ s hs u hu
   let delta : CapRotation := (0,0,(0,0),u)
