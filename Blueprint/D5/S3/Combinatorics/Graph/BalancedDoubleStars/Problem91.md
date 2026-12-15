@@ -24,6 +24,10 @@ $$\operatorname{IsLeast}\left(avoidingLeafCounts, 6\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BalancedDoubleStars/Problem91.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/khamseh-safareh-balanced-double-star-minimum` (proved) by `D5/S3/Combinatorics/Graph/BalancedDoubleStars/Problem91.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"khamseh-safareh-balanced-double-star-minimum","declaration_gid":"D5/S3/Combinatorics/Graph/BalancedDoubleStars/Problem91.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Amir Khamseh and Mohammad Hassan Safareh (2026). *On (t-1)-chromatic Ramsey number of double stars*. DOI: [10.48550/arXiv.2612.18292](https://doi.org/10.48550/arXiv.2612.18292). URL: <https://arxiv.org/html/2612.18292v1#S9.Thmtheorem1>.

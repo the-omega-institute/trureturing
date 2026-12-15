@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.BalancedDoubleSt
 internal sealed class Problem91Document : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/BalancedDoubleStars/Problem91.";
+    private const string Slug = "khamseh-safareh-balanced-double-star-minimum";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/khamsehsafareh2026doublestars");
     private static readonly Formula LeafCounts = F.Id("avoidingLeafCounts");
 
@@ -29,7 +30,8 @@ internal sealed class Problem91Document : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The fourteen-vertex coloring supplies membership at six. "
                     + "For each positive count from one through five, every coloring has an "
                     + "ordinary spanning copy using at most two colors."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Proved))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Graph/BalancedDoubleStars/SmallLeafCases")),
