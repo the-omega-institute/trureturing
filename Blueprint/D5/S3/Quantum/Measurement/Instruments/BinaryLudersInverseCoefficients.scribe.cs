@@ -20,13 +20,13 @@ internal sealed class BinaryLudersInverseCoefficientsDocument : IScribeDocumentD
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "At n + 1 strictly ordered nodes in [0, 1], fix row j and omit its node. "
+                        "For the signed identity, take n + 1 strictly ordered real nodes. Fix row j and omit its node. "
                         + "Write C for the inverse count matrix, P and Q for the signed and positive products, "
                         + "and gⱼ for the difference product. The factors (1 − λᵢ)z − λᵢ give the signed "
                         + "numerators. Divide the coefficient of zᵏ by n choose k and by the "
                         + "product of differences λⱼ − λᵢ over the omitted-node complement.")),
                     Paragraph(Text(
-                        "Replacing each factor by (1 − λᵢ)z + λᵢ and taking the absolute value of "
+                        "Under H, every node is in [0, 1]. Replacing each factor by (1 − λᵢ)z + λᵢ and taking the absolute value of "
                         + "the difference product gives the absolute entries. Homogenizing the signed "
                         + "product and evaluating at (λ, 1 − λ) yields the Lagrange cardinal polynomial "
                         + "after division by the difference product. "
@@ -51,8 +51,8 @@ internal sealed class BinaryLudersInverseCoefficientsDocument : IScribeDocumentD
         var extract = Seq(OpenBracket, coefficient, CloseBracket);
         return Seq(entry, Eq, new Formula.Fraction(
                 Seq(extract, new Formula.Subscript(F.Id("P"), j)), Seq(choose, gap)),
-            Quad, Land, Quad, Sp, new Formula.Absolute(entry), Eq, new Formula.Fraction(
+            Quad, Land, Quad, Open, F.Id("H"), Quad, Rightarrow, Quad, new Formula.Absolute(entry), Eq, new Formula.Fraction(
                 Seq(extract, new Formula.Subscript(F.Id("Q"), j)),
-                Seq(choose, new Formula.Absolute(gap))));
+                Seq(choose, new Formula.Absolute(gap))), Close);
     }
 }

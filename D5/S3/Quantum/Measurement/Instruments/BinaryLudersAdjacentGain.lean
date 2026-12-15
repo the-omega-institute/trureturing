@@ -411,7 +411,8 @@ private theorem checkerboard (nodes : Fin (n + 1) → ℝ) (hmono : StrictMono n
     change 0 < |g|⁻¹ at hw
     exact (inv_pos.mp hw).ne'
   have hsign (i : ℕ) : (-1 : ℝ)^i ≠ 0 := pow_ne_zero _ (by norm_num)
-  obtain ⟨he, hnorm⟩ := inverse_entries nodes hmono hunit j k
+  obtain ⟨he, habs⟩ := inverse_entries nodes hmono j k
+  have hnorm := habs hunit
   change _ = (signedPolynomial nodes j).coeff k / ((n.choose k : ℝ)*d) at he
   change _ = (absolutePolynomial nodes j).coeff k / ((n.choose k : ℝ)*|d|) at hnorm
   have hnum : (signedPolynomial nodes j).coeff k =
@@ -440,7 +441,7 @@ private theorem columnNorm_profile (nodes : Fin (n + 1) → ℝ) (hmono : Strict
   simp only [columnNorm, aggregate, normalizedCoeff, finsetSum_coeff, coeff_C_mul, sum_div]
   apply sum_congr rfl
   intro j _
-  rw [(inverse_entries nodes hmono hunit j k).2]
+  rw [(inverse_entries nodes hmono j k).2 hunit]
   have h (i : Fin (n + 1)) : nodes j - nodes i = -(nodes i - nodes j) := by ring
   have hd : (∏ i ∈ univ.erase j, (nodes j - nodes i)) =
       ∏ i ∈ univ.erase j, -(nodes i - nodes j) :=

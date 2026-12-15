@@ -32,11 +32,12 @@ private def entryVanished : Realization entrySignature :=
 private abbrev entryArena : Arena where
   signature := entrySignature
   Law R := ∀ {n : ℕ} (nodes : Fin (n + 1) → ℝ), StrictMono nodes →
-    (∀ i, nodes i ∈ Set.Icc (0 : ℝ) 1) → ∀ j k : Fin (n + 1),
+    ∀ j k : Fin (n + 1),
     let entry := R.readout () ⟨n, nodes, j⟩ k
     let gap := ∏ i ∈ univ.erase j, (nodes j - nodes i)
     entry = (signedPolynomial nodes j).coeff k / ((n.choose k : ℝ) * gap) ∧
-    |entry| = (absolutePolynomial nodes j).coeff k / ((n.choose k : ℝ) * |gap|)
+    ((∀ i, nodes i ∈ Set.Icc (0 : ℝ) 1) →
+      |entry| = (absolutePolynomial nodes j).coeff k / ((n.choose k : ℝ) * |gap|))
 
 private theorem entryVanished_fails : ¬entryArena.Law entryVanished := by
   intro h
@@ -46,8 +47,7 @@ private theorem entryVanished_fails : ¬entryArena.Law entryVanished := by
     fin_cases i
     fin_cases j
     simp_all
-  have hunit (i : Fin 1) : nodes i ∈ Set.Icc (0 : ℝ) 1 := by norm_num [nodes]
-  have hz := (h (n := 0) nodes mono hunit 0 0).1
+  have hz := (h (n := 0) nodes mono 0 0).1
   have he : (univ : Finset (Fin 1)).erase 0 = ∅ := by decide
   change (0 : ℝ) = _ at hz
   norm_num [signedPolynomial, he] at hz
@@ -92,10 +92,10 @@ def entryRegistration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 
   sourceSelection := some {
     owner := `D5.S3.Quantum.Measurement.Instruments.BinaryLudersInverseCoefficients
     definition := none
-    coordinates := #[0, 1, 4]
+    coordinates := #[0, 1, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "value"]
-      stateBinder := 5
+      path := #["body", "body", "body", "body", "body", "value"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

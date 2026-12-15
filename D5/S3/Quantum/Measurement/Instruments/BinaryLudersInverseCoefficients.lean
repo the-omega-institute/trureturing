@@ -138,15 +138,18 @@ private theorem coeff_negnorm {ι : Type*} (s : Finset ι) (a b : ι → ℝ)
   rw [comp_C_mul_X_coeff, coeff_C_mul] at he
   simpa [abs_mul, abs_pow, abs_of_nonneg (hnon s (fun _ h => h) k)] using he.symm
 
-/-- The inverse entries in signed and absolute form for the known ordered spectrum. -/
+/-- The signed inverse formula for ordered real nodes, with an absolute formula
+when the nodes are in the unit interval. -/
 theorem inverse_entries (nodes : Fin (n + 1) → ℝ) (hnodes : StrictMono nodes)
-    (hunit : ∀ i, nodes i ∈ Set.Icc (0 : ℝ) 1) (j k : Fin (n + 1)) :
+    (j k : Fin (n + 1)) :
     let entry := (countMatrix n nodes)⁻¹ j k
     let gap := ∏ i ∈ univ.erase j, (nodes j - nodes i)
     entry = (signedPolynomial nodes j).coeff k / ((n.choose k : ℝ) * gap) ∧
-    |entry| = (absolutePolynomial nodes j).coeff k / ((n.choose k : ℝ) * |gap|) := by
+    ((∀ i, nodes i ∈ Set.Icc (0 : ℝ) 1) →
+      |entry| = (absolutePolynomial nodes j).coeff k / ((n.choose k : ℝ) * |gap|)) := by
   dsimp only
   refine ⟨signed_entry nodes hnodes j k, ?_⟩
+  intro hunit
   rw [signed_entry nodes hnodes j k, abs_div, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ n.choose k)]
   rw [signedPolynomial, absolutePolynomial,
     coeff_negnorm _ _ _ (fun i _ => sub_nonneg.mpr (hunit i).2) (fun i _ => (hunit i).1)]
