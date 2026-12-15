@@ -139,10 +139,10 @@ private theorem emptyGraphConnectivity :
     ⟨.inr 0, by simp⟩
   let b : {v : WitnessVertex.{u} // v ∉ (∅ : Finset WitnessVertex.{u})} :=
     ⟨.inr 1, by simp⟩
-  letI := nontrivial_of_ne a b (fun hab =>
-    (by decide : (Sum.inr 0 : WitnessVertex.{u}) ≠ Sum.inr 1) (congrArg Subtype.val hab))
+  have hab : a ≠ b := fun h =>
+    (by decide : (Sum.inr 0 : WitnessVertex.{u}) ≠ Sum.inr 1) (congrArg Subtype.val h)
   rw [SimpleGraph.induce_bot]
-  exact SimpleGraph.not_preconnected_bot
+  exact @SimpleGraph.not_preconnected_bot _ (nontrivial_of_ne a b hab)
 
 noncomputable def witnessFamily : Registration witnessArena.{u}
     (type_of% @exists_degree_four_shapeL.{u}) where

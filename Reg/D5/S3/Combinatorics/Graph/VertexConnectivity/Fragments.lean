@@ -373,9 +373,8 @@ private theorem isolatedConnectivity : vertexConnectivity isolated.{u} = 0 := by
   let y : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨true⟩, by simp⟩
   apply connectivity_le_cut isolated (C := ∅)
   right
-  letI := nontrivial_of_ne x y (by decide)
   rw [show isolated.{u} = ⊥ from rfl, induce_bot]
-  exact not_preconnected_bot
+  exact @not_preconnected_bot _ (nontrivial_of_ne x y (by decide))
 
 private theorem isolatedFragment (v : TwoVertices.{u}) :
     IsFragment isolated ({v} : Finset TwoVertices.{u}) := by

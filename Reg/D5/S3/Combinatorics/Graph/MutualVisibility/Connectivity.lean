@@ -53,9 +53,8 @@ private theorem emptyCutSeparates : Separates (⊥ : SimpleGraph TwoVertices.{u}
   right
   let a : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨0⟩, by simp⟩
   let b : {v : TwoVertices.{u} // v ∉ (∅ : Finset TwoVertices.{u})} := ⟨⟨1⟩, by simp⟩
-  letI := nontrivial_of_ne a b (by decide)
   rw [induce_bot]
-  exact not_preconnected_bot
+  exact @not_preconnected_bot _ (nontrivial_of_ne a b (by decide))
 
 private theorem completeConnectivityNeZero :
     vertexConnectivity (⊤ : SimpleGraph TwoVertices.{u}) ≠ 0 := by
