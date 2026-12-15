@@ -3,10 +3,9 @@
    mirror-B: D5/B/S3/Analysis/HayouDensityRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Analysis/HayouDensityRefutation.densityClaim; result=D5/S3/Analysis/HayouDensityRefutation.density_refuted; claim=D5/S3/Analysis/HayouDensityRefutation.densityClaim
+   utility: none
    digest: Hayou's additive networks stay at exact distance 1/12 from a centered product in real L2 in every dimension at least two. -/
 
-import D5.S3.Zeros.GRH
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -29,8 +28,8 @@ defines real Lebesgue L², the open cube and the fractional part. Section 3
 (printed p. 4) defines the admissible networks, and §3.1 asks whether
 classical RH implies density in the whole space when d ≥ 2. Preregistration #44373.
 
-The frozen theorem riemannHypothesis from D5.S3.Zeros.GRH supplies the
-antecedent of the implication in the final proof.
+The separation follows from additivity in the coordinates. The centered
+product has least distance 1/12 from the network class, attained at zero.
 -/
 
 set_option autoImplicit false
@@ -225,7 +224,7 @@ private theorem centeredProduct_orthogonal (a b : Fin d) (hab : a ≠ b) (N : Ne
     exact (centeredProduct_memLp a b).integrable_mul (N.coordinate_memLp j)
 
 /-- The witness uses the first two coordinates, corresponding to coordinates 1 and 2 in §3. -/
-private def witness (hd : 2 ≤ d) : CubeL2 d :=
+def witness (hd : 2 ≤ d) : CubeL2 d :=
   centeredProductLp ⟨0, Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hd⟩
     ⟨1, Nat.lt_of_lt_of_le (Nat.lt_succ_self 1) hd⟩
 
@@ -333,15 +332,14 @@ private theorem not_dense_networkClass (d : ℕ) (hd : 2 ≤ d) :
     (witness_distance_isLeast hd).2 ⟨f, hf, rfl⟩
   exact (not_lt_of_ge hsep) hdist
 
-/-- Hayou's proposed necessary condition in §3.1, for the full real L² space. -/
-def densityClaim : Prop :=
-  ∀ d : ℕ, 2 ≤ d → RiemannHypothesis → Dense (networkClass d)
-
-/-- The full-space density implication fails, with the frozen RH theorem
-supplying its antecedent. The separation holds in every dimension d ≥ 2. -/
-theorem density_refuted : ¬ densityClaim := by
-  intro hall
-  exact not_dense_networkClass 2 le_rfl (hall 2 le_rfl _root_.riemannHypothesis)
+/-- In every dimension at least two, Hayou's network class is non-dense.
+The centered product has least L² distance 1/12 from the class, attained at zero. -/
+theorem networkClass_separation (d : ℕ) (hd : 2 ≤ d) :
+    (¬ Dense (networkClass d)) ∧
+      IsLeast (dist (witness hd) '' networkClass d) (1 / 12) ∧
+      (0 : CubeL2 d) ∈ networkClass d ∧ dist (witness hd) 0 = 1 / 12 :=
+  ⟨not_dense_networkClass d hd, witness_distance_isLeast hd,
+    zero_mem_networkClass d, witness_dist_zero hd⟩
 
 end
 

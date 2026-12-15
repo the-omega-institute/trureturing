@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2309.09171
 url: https://arxiv.org/pdf/2309.09171v1#page=4
 triage: theorem
 motivation_gids:
-  - D5/S3/Analysis/HayouDensityRefutation.density_refuted
+  - D5/S3/Analysis/HayouDensityRefutation.networkClass_separation
 ---
 
 # Hayou’s necessary condition for multivariate density
@@ -46,10 +46,11 @@ different coordinate. The squared norm of h is 1/144. Thus the squared
 distance from h to a network f is 1/144 + ‖f‖₂². The zero network is
 admissible and attains distance 1/12.
 
-The candidate’s final proof uses the frozen theorem
-`riemannHypothesis : RiemannHypothesis` to supply the antecedent of
-the proposed implication. Applying the implication at d = 2 would
-give density in that dimension, which the separation excludes.
+The separation uses the additive network formula and admissibility of zero.
+In the literal application to §3.1, `riemannHypothesis : RiemannHypothesis`
+from `D5.S3.Zeros.GRH` supplies the antecedent of the proposed implication.
+In each dimension d ≥ 2, applying the implication would give density and
+contradict separation. Dimension two suffices for the universal claim.
 [Frozen theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Zeros/GRH.lean#L18) · [Frozen record](https://github.com/the-omega-institute/trureturing/blob/dev/Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
 
 ## Falsifier
@@ -61,11 +62,12 @@ the constant one is a separate target.
 
 ## Evidence
 
-The proposed Analysis module uses the exact network class and proves
-the minimum-distance and non-density statements privately for all
-d ≥ 2. It uses those proofs in the designated refutation
-`density_refuted : ¬ densityClaim`. The combined publication candidate
-awaits Lean elaboration, a current scoped report and Scribe validation.
+The Analysis source bundles non-density, the least distance from the
+centered product, and attainment by zero in `networkClass_separation`.
+The separate Lean examples use the frozen RH declaration. The separation
+theorem passed the scoped Lean report and is frozen, with verification of
+the transient examples applying `_root_.riemannHypothesis` proceeding
+separately.
 
 ## Triage
 

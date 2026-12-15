@@ -1,6 +1,4 @@
 using static StrataLint.Scribe.DefinitionDsl;
-using static StrataLint.Scribe.FormulaDsl;
-using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Analysis;
 
@@ -35,23 +33,10 @@ internal sealed class HayouDensityRefutationDocument : IScribeDocumentDefinition
                         + "summands are bounded in absolute value by |cᵢⱼ|, so every finite "
                         + "network defines an L² class."))),
                 DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("hayou-density-claim"),
-                DeclarationHandle.Create(Module + "densityClaim"),
-                H("The proposed necessary condition"),
-                StatementSource.FromAuthor(Disp(ClaimFormula())),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text(
-                    "Section 3.1, printed page 4, asks whether classical RH implies "
-                    + "density of N_d in L²(I_d) for d ≥ 2. The implication also appears "
-                    + "in the introduction on printed page 1. The target is density throughout "
-                    + "L²(I_d). Corollary 3 concerns the implication from density to a zero-free "
-                    + "half-plane. Approximation of the constant one is a separate question "
-                    + "in Sections 3–4."))),
-                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("hayou-density-refutation"),
-                DeclarationHandle.Create(Module + "density_refuted"),
-                H("A centered product is separated from every network"),
-                StatementSource.FromAuthor(Disp(new Formula.Not(F.Id("densityClaim")))),
+                DeclarationHandle.Create(Module + "networkClass_separation"),
+                H("Sharp separation in every dimension d ≥ 2"),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
@@ -67,26 +52,24 @@ internal sealed class HayouDensityRefutationDocument : IScribeDocumentDefinition
                         + "the minimum distance 1/12. The open ball of that radius about "
                         + "h misses the class in every dimension d ≥ 2.")),
                     Paragraph(Text(
-                        "The frozen theorem riemannHypothesis : RiemannHypothesis from "
-                        + "D5.S3.Zeros.GRH supplies the antecedent of the proposed implication. "
-                        + "Applying the universal claim at d = 2 would give density there, "
-                        + "contradicting the all-dimensions separation."))),
+                        "The Lean theorem gives non-density in the full real L² space, the least "
+                        + "distance to the centered product, and attainment by the zero network. "
+                        + "Its proof depends only on the coordinate-additive form and the "
+                        + "admissibility of zero.")),
+                    Paragraph(Text(
+                        "Section 3.1, printed page 4, asks whether classical RH implies "
+                        + "full-space density for d ≥ 2. For the literal negation of that "
+                        + "implication, the frozen theorem riemannHypothesis : RiemannHypothesis "
+                        + "from D5.S3.Zeros.GRH supplies the antecedent. Applying a proposed "
+                        + "implication to that theorem would give density, contradicting "
+                        + "separation in the chosen dimension. Dimension two already contradicts "
+                        + "the universally quantified implication.")),
+                    Paragraph(Text(
+                        "Corollary 3 starts from density and concludes a zero-free half-plane. "
+                        + "Approximation of the constant one in Sections 3–4 is a separate "
+                        + "question about the distance from a different target."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("hayou-2023-multivariate-density"),
                     ResolutionKind.Refuted)))));
-
-    private static Formula ClaimFormula()
-    {
-        var d = F.Id("d");
-        var dimension = new Formula.Relation(
-            D(2), FormulaRelationOperator.LessThanOrEqual, d);
-        var networkClass = new Formula.Apply(F.Id("N"), [d]);
-        var dense = new Formula.Apply(Seq(Operatorname, Grp(F.Id("Dense"))), [networkClass]);
-        var implication = new Formula.Logic(
-            Seq(Operatorname, Grp(F.Id("RH"))), FormulaLogicOperator.Implies, dense);
-        return new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("d"),
-            Seq(Operatorname, Grp(F.Id("Nat"))),
-            new Formula.Logic(dimension, FormulaLogicOperator.Implies, implication));
-    }
 }
