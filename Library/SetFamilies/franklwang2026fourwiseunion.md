@@ -1,0 +1,26 @@
+---
+bibkey: franklwang2026fourwiseunion
+authors: Peter Frankl and Jian Wang
+year: 2026
+title: The Minimum Degree of Four-wise Union Families
+doi: null
+url: https://arxiv.org/pdf/2612.09658v1
+claim: A strict minimum-degree bound when a four-wise union downset has triple deficit two and pair deficit at least four.
+strata_touched:
+  - D5/S3/Combinatorics/SetFamilies/FourWiseDeficit
+license: arXiv perpetual non-exclusive license
+triage: anchor
+---
+
+# The minimum degree of four-wise union families
+
+## Verified locator
+
+Peter Frankl and Jian Wang establish the strict bound in Proposition 2.5,
+Section 2, page 3 of arXiv:2612.09658v1. The PDF SHA-256 is
+8ea0b08f718add929d01346db26b05f2f97e18e9dbec32cada4c351dac46649c.
+Observation 2.6 supplies the complement count and the boundary case used
+in the proof. The formal statement retains the covering and downward
+closure assumptions and expresses each union deficit by a cardinality
+inequality. The conclusion scales the strict degree inequality by 32.
+[Fixed edition](https://arxiv.org/pdf/2612.09658v1#page=3)
