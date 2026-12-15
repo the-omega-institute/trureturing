@@ -18,9 +18,11 @@ internal sealed class FragmentsDocument : IScribeDocumentDefinition
                 + "The opposite side omits the set and its boundary. A fragment has two nonempty sides "
                 + "and an external boundary of minimum separator size. An atom minimizes the size of the "
                 + "fragment itself. The boundary arguments follow Lemmas 12–14 and Corollary 15 of "
-                + "Bašić and Potočnik, with the atom intersection result due to Watkins and Mader.")),
+                + "Bašić and Potočnik. The atom results draw on Watkins's Theorem 1 and Lemma 3.5 "
+                + "and Mader's Satz 1 and Korollar 1, with Mader's 1970 Lemma 1 as a parallel reference.")),
             Node("boundary-submodular", "Submodularity of the boundary", "boundary_submodular",
-                "Closed neighborhoods preserve unions and send intersections into intersections. "
+                "Bašić and Potočnik's Lemma 13 cites Jackson and Jordán's Proposition 2.2. "
+                + "Closed neighborhoods preserve unions and send intersections into intersections. "
                 + "Subtract the cardinalities of the sets to obtain the inequality.", true),
             Node("boundary-separates", "The boundary separates the two sides", "boundary_separates",
                 "In the graph induced on the surviving vertices, the first side is closed under adjacency. "

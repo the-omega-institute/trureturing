@@ -20,12 +20,25 @@ are U and W. One nonempty orbit of unordered edges lies inside U and the other
 joins U to W. Both versions of shape (L), distinguished by whether an
 automorphism reverses an internal edge, have these properties.
 
-Lemmas 12–14 and Corollary 15 establish the properties of minimum vertex-cut
-fragments used in Theorem 2. The paper credits the atom intersection theorem
-and its corollary to Watkins and Mader. Theorem 2, Case I, uses edge
-transitivity across the vertex orbits to partition each neighborhood in W
-into equally sized intersections with atoms and to count the edges crossing
-an atom boundary.
+Lemmas 12–14 and Corollary 15 give the fragment properties used in Theorem 2.
+Lemma 13 cites Proposition 2.2 of Bill Jackson and Tibor Jordán,
+*Independence free graphs and vertex connectivity augmentation*, for vertex
+boundary submodularity. [Jackson–Jordán](https://doi.org/10.1016/j.jctb.2004.01.004)
+
+For atom containment and its consequences, the paper cites Theorem 1 and
+Lemma 3.5 of Mark E. Watkins, *Connectivity of transitive graphs*, and Satz 1
+and Korollar 1 of Wolfgang Mader, *Eine Eigenschaft der Atome endlicher
+Graphen*. It also gives Mader's *Über den Zusammenhang symmetrischer Graphen*,
+Lemma 1, as a parallel reference. [Watkins](https://doi.org/10.1016/S0021-9800(70)80005-9) ·
+[Mader, Atome](https://doi.org/10.1007/BF01222585) ·
+[Mader, Zusammenhang](https://doi.org/10.1007/BF01220924)
+
+Theorem 2, Case I, uses edge transitivity across the vertex orbits to
+partition each neighborhood in W into equally sized intersections with atoms
+and to count the edges crossing an atom boundary. Corollary 3 gives
+connectivity equal to the degree for shape (L) at prime degree whenever
+such a graph exists. Theorem 4 and §5.1 give attainment of the least prime
+divisor at composite degree for shape (P).
 
 Section 6, printed page 15, asks:
 
@@ -34,3 +47,6 @@ Section 6, printed page 15, asks:
 > of a d-valent graph of shape (L).
 
 [Versioned question](https://arxiv.org/html/2612.18646v1#S6.p2.1)
+
+The shared-neighbor obstruction to equality and the sharp degree-four
+construction are repository results. [Preregistration #44420](https://github.com/the-omega-institute/trureturing/issues/44420)

@@ -14,7 +14,10 @@ import D5.S3.Combinatorics.Graph.Brooks.Cuts
 
 The fragment and atom arguments follow Lemmas 12–14 and Corollary 15 of
 Nino Bašić and Primož Potočnik, *Connectivity of graphs with two edge orbits*,
-[arXiv:2612.18646v1](https://arxiv.org/abs/2612.18646v1), which credit Watkins and Mader.
+[arXiv:2612.18646v1](https://arxiv.org/abs/2612.18646v1). Lemma 13 cites Jackson and
+Jordán, Proposition 2.2, for boundary submodularity. For the atom results the paper
+cites Watkins, Theorem 1 and Lemma 3.5, and Mader, Satz 1 and Korollar 1, with
+Mader's 1970 Lemma 1 as a parallel reference.
 -/
 
 set_option autoImplicit false

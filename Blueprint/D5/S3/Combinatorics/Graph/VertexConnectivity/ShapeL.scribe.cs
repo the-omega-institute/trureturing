@@ -53,9 +53,19 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                         + "the same neighbor there and some have endpoints with different "
                         + "neighbors there. The full graph automorphism group preserves this "
                         + "property, contradicting transitivity on the internal edges."))),
-                DescribeRole.Theorem),
-            Paragraph(Text(
-                "At degree four, join a matching of two edges to an independent set of three vertices "
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("basic-potocnik-2026-shape-l-nonattainment"),
+                    ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("degree-four-sharpness"),
+                DeclarationHandle.Create(Prefix + "exists_degree_four_shapeL"),
+                H("Sharpness at degree four"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Paper),
+                Blocks(Paragraph(Text(
+                "On a seven-vertex carrier there exist a simple graph with decidable adjacency "
+                + "and a subset giving shape (L). The graph is connected, has degree four at every "
+                + "vertex and has vertex connectivity three. "
+                + "Join a matching of two edges to an independent set of three vertices "
                 + "with all twelve crossing edges. Each matching vertex has degree one plus three "
                 + "and each independent-set vertex has degree four. The matching vertices are exactly "
                 + "the vertices incident to an edge with at least two common neighbors. Indeed, "
@@ -64,8 +74,9 @@ internal sealed class ShapeLDocument : IScribeDocumentDefinition
                 + "Matching symmetries and arbitrary permutations of the three vertices act "
                 + "transitively on both parts, on the two matching edges and on the crossing edges. "
                 + "Deleting the independent set leaves the two matching edges disconnected. "
-                + "The lower bound gives connectivity three. The exact minima at composite degrees "
-                + "other than four remain open here.")))));
+                + "The composite-degree lower bound gives connectivity three."))),
+                DescribeRole.Theorem),
+            Paragraph(Text("The exact minima at composite degrees greater than four remain open here.")))));
 
     private static Formula ShapePredicate() => All("V", F.Id("Type"),
         All("G", Call("SimpleGraph", F.Id("V")),
