@@ -50,7 +50,15 @@ ambient order 11 and by eight for ambient orders 12 through 34,
 provided the stated incidence and edge-deletion inequalities hold.
 [Arithmetic reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound.lean)
 
-The exact standalone computation gives 35 as the minimum. The remaining
-Lean proof of minimality requires the incidence and edge-deletion
-inequalities for connected cores and the catalog score checks. The
-augmentation checker covers orders one through six in Lean.
+For ambient order at least five, the internal counts start from every
+component singleton and use sources in the component at each further
+step. A productive triple has a unique center. Lean checks the
+quadruple upper bound and the multiplicity and incidence bounds for
+productive pairs. [Internal recursion and incidence bounds](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.lean)
+
+The exact standalone computation gives 35 as the minimum. In Lean, the
+minimum follows conditionally from the component score inequality for
+every subcubic complement at each ambient order from five through 34.
+The two remaining triple lower bounds, the eligible-pair connectivity
+and edge-deletion bound, and the catalog score checks are open. Lean
+checks catalog coverage through connected order six.
