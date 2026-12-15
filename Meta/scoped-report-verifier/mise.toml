@@ -1,17 +1,17 @@
-# Source 245715efb0d9c0fc3099f655ac0364f3a4d95ab6
+# Source d5b1839fcbafcce865697a12e76b45cae953aa12
 [tools."http:trureturing-lean-report"]
-version = "0.1.0-alpha.14.pr.475"
+version = "0.1.0-alpha.15.pr.476"
 strip_components = 1
 bin_path = "tools/lean-inspector"
 
 [tools."http:trureturing-lean-report".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.14.pr.475/trureturing-lean-report-linux-aarch64.tar.gz"
-checksum = "sha256:203d93dbfecf1774b640e6c32210a21dae4ba1c2483f0f36485d34af5850d5ee"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.15.pr.476/trureturing-lean-report-linux-aarch64.tar.gz"
+checksum = "sha256:0d66978e8f6efd6630944761237d860cb070bf6478867345a3f3a849c6cdec0e"
 
 [tools."http:trureturing-lean-report".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.14.pr.475/trureturing-lean-report-linux-x86_64.tar.gz"
-checksum = "sha256:f4670ace3c500ce1bceb68e8f3e25a6fe29940e405cee17033c4c0294534b891"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.15.pr.476/trureturing-lean-report-linux-x86_64.tar.gz"
+checksum = "sha256:5b929e8f0e3cb2bcc0fab2594510ed640acb41a41248bef75b4ee5bff3b532e1"
 
 [tools."http:trureturing-lean-report".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.14.pr.475/trureturing-lean-report-macos-aarch64.tar.gz"
-checksum = "sha256:9454d01a94f3edff4a47160f76094bdb2f1ef02e14ceab01caa9d66bef4be1f2"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.15.pr.476/trureturing-lean-report-macos-aarch64.tar.gz"
+checksum = "sha256:a851697fca2e74ba3ad0a157e309000355e2639a37878c94968d4f5c93827e8b"

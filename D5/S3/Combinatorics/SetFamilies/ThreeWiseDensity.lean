@@ -610,4 +610,13 @@ theorem density_or_four_point_hole {n : ℕ} (hn : 4≤n) {F : Family n}
     · exact reverse_shift_four_hole_density (ne_of_lt hxy) hBD (cross_to_threeWise hG) hhole
     · exact Or.inr (by simpa only [shiftFamily_card] using hbound)
 
+theorem covering_missingSupport {n : ℕ} {F : Family n} (hF : covering F) :
+    missingSupport F<1 := by
+  have hS : support F=univ := by
+    apply eq_univ_of_forall
+    intro j
+    obtain ⟨A,hA,hj⟩ := hF j
+    exact mem_biUnion.mpr ⟨A,hA,hj⟩
+  simp [missingSupport,hS]
+
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct
