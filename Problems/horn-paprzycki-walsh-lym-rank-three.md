@@ -22,6 +22,10 @@ The target is that the attained minimum of \(L_N\) over these families converges
 
 The cited Corollary 5 gives the limit \(1/2\) for the allowed ranks \(\{2,3\}\). Admitting singletons changes the feasible families and requires a lower bound that holds when the number of vertices outside selected singletons is small. [Corollary 5 source](https://doi.org/10.37236/158)
 
+## Gap
+
+The flat-family result supplies an upper bound for the minimum through rank three. A matching lower bound must hold uniformly over all admissible singleton layers, including families whose remaining vertices form a bounded set.
+
 ## Route
 
 A family containing the empty set has weight one. Otherwise remove the vertices whose singletons belong to the family. Let \(m\) be the number of remaining vertices. On them, put an edge on each absent pair. Each selected triple corresponds to six ordered graph triangles, and each selected pair gives two of the ordered nonedges between distinct vertices. Write \(D\) and \(U\) for the ordered edge and triangle counts. Common-neighbor counting and Cauchy–Schwarz yield \(2D^2-m^2D\le mU\).
