@@ -362,10 +362,6 @@ private theorem productDensity_eq {n : ℕ} (G : Fin 3 → CubeFamily n) :
   rw [prod_div_distrib]
   simp [pow_mul,Nat.mul_comm]
 
-private theorem productDensity_nonneg {n : ℕ} (G : Fin 3 → CubeFamily n) :
-    0 ≤ productDensity G :=
-  prod_nonneg (fun j _ => density_nonneg (G j))
-
 private theorem productDensity_eq_zero {n : ℕ} {G : Fin 3 → CubeFamily n} {j : Fin 3}
     (h : G j = ∅) : productDensity G = 0 := by
   unfold productDensity
