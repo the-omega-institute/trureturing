@@ -497,15 +497,9 @@ private theorem masks_card (length down : ℕ) : Nat.card (Masks length down) = 
     | succ down =>
       rw [masks_succ_card, ih, ih, Nat.choose_succ_succ, add_comm]
 
-private theorem erased_count (w : List PathStep) (d : DyckStep) :
-    (eraseDiagonal w).count d = w.count (some d) := by
-  induction w with
-  | nil => rfl
-  | cons a w ih => cases a <;> simp [eraseDiagonal, List.count_cons, ← ih]
-
 private def eraseAsDyck (w : List PathStep) (h : Valid w) : DyckWord :=
   ⟨eraseDiagonal w,
-    by simpa only [erased_count] using h.1,
+    by simpa only [count_eraseDiagonal] using h.1,
     fun i => by
       obtain ⟨p, hp⟩ := (valid_iff_dyck w).mp h
       simpa only [hp] using p.count_D_le_count_U i⟩
@@ -513,7 +507,7 @@ private def eraseAsDyck (w : List PathStep) (h : Valid w) : DyckWord :=
 private theorem pathSize_eq_mask (w : List PathStep) (d : DyckWord)
     (he : d.toList = eraseDiagonal w) :
     pathSize w = d.semilength + (diagonalMask w).count true := by
-  rw [pathSize, mask_diagonal_count, DyckWord.semilength, he, erased_count]
+  rw [pathSize, mask_diagonal_count, DyckWord.semilength, he, count_eraseDiagonal]
 
 private theorem encode_path_length (w : List PathStep) (d : DyckWord)
     (he : d.toList = eraseDiagonal w) :
