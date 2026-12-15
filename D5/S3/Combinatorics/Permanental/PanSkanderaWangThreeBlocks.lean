@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Permanental/PanSkanderaWangThreeBlocks
    mirror-E: none(waiver:no-computational-evidence)
-   anchors: [mathlib/module/Mathlib.GroupTheory.Perm.Fin, mathlib/module/Mathlib.GroupTheory.Perm.ViaEmbedding]
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Permanent]
    utility: none
    digest: Three overlapping principal intervals dominate the three residue classes for naturally labeled unit interval orders. -/
 
