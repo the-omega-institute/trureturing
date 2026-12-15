@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-At a radial root, use the attained capped Hessian, the contact curve W⋆, the constants H, D, k and G, and the signed angular disagreement event E of the uniform contact profile. For sufficiently small t,s>0 and |w−k|, put L=(w−W⋆(t))/s. For every L≥−1 and every capped attaining reference, |vol(E)/(ts³)−Φ(L)|≤C(t+s+|w−k|) with a common constant C.
+At a radial root, use the attained capped Hessian, the contact curve W⋆, the constants H, D, k and G, and the signed angular disagreement event E at scaled excess s². For sufficiently small t,s>0 and |w−k|, put L=(w−W⋆(t))/s. For every L≥−1 and every capped attaining reference, |vol(E)/(ts³)−Φ(L)|≤C(t+s+|w−k|) with a common constant C.
 
 Center the depth chart at the actual scaled attaining depth. The exact angular width and the model density have a uniform linear error away from the energy and feasibility bands. Completing the square gives a planar annulus bound for the first band. The feasible-face estimate gives a strip bound on the common support for the second. Large positive L places both feasible cuts outside the support, so the same rate applies through saturation.
 
