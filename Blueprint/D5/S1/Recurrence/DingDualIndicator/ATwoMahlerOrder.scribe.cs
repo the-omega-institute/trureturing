@@ -17,9 +17,9 @@ internal sealed class DingATwoMahlerOrderDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "aTwo"),
                 H("The original indicator recurrence"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The initial values are a₂(0) = 0 and a₂(1) = 1. "
-                    + "The even term a₂(2n) equals a₂(n). For n ≥ 1 the odd term is "
+                    + "For n ≥ 1 the even term a₂(2n) equals a₂(n), and the odd term is "
                     + "a₂(n) + a₂(n + (a₂(n) mod 2)). The parity indicator is one "
                     + "exactly when two does not divide a₂(n). This is (10.1) of "
                     + "arXiv:2612.17056v2. https://arxiv.org/html/2612.17056v2#S10.E1"))),

@@ -10,13 +10,11 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.aTwo`
 
 *Formalization.* `D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.aTwo` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
+*Citation.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
 
 *Commentary.*
 
-The initial values are a₂(0) = 0 and a₂(1) = 1. The even term a₂(2n) equals a₂(n). For n ≥ 1 the odd term is a₂(n) + a₂(n + (a₂(n) mod 2)). The parity indicator is one exactly when two does not divide a₂(n). This is (10.1) of arXiv:2612.17056v2. https://arxiv.org/html/2612.17056v2#S10.E1
+The initial values are a₂(0) = 0 and a₂(1) = 1. For n ≥ 1 the even term a₂(2n) equals a₂(n), and the odd term is a₂(n) + a₂(n + (a₂(n) mod 2)). The parity indicator is one exactly when two does not divide a₂(n). This is (10.1) of arXiv:2612.17056v2. https://arxiv.org/html/2612.17056v2#S10.E1
 
 **Definition 1.2 (The ordinary generating series).**
 

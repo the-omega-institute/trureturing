@@ -35,10 +35,11 @@ dossier settles the minimal-equation clause for $a_m$ at $m=2$.
 ## Motivation
 
 Theorem 7 gives the original indicator sequence at modulus two a
-six-dimensional rational 2-kernel. Its digit representation provides
-the upper bound. The lower bound needs polynomial linear independence
-of the first six dilations of the generating series.
-[Theorem 7](https://arxiv.org/html/2612.17056v2#S10.E6)
+six-dimensional rational 2-kernel and an explicit digit representation.
+The proof uses six digit coordinates to construct an order-six operator
+with nonzero last coefficient. The lower bound uses polynomial linear
+independence of the first six dilations of the generating series.
+[Theorem 7](https://arxiv.org/html/2612.17056v2#Thmtheorem7) · [Equation (10.6)](https://arxiv.org/html/2612.17056v2#S10.E6)
 
 ## Gap
 
