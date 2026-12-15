@@ -21,7 +21,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWe
 
 noncomputable section
 
-private theorem omitted_ellipse_signed_integral {H D L : ℝ} (hH : 0 < H) (hD : 0 < D)
+theorem omitted_ellipse_signed_integral {H D L : ℝ} (hH : 0 < H) (hD : 0 < D)
     (hL0 : 0 ≤ L) (hU : L ≤ √(1/H+1/D)) :
     let a := H*D/(H+D)
     (∫ z : ℝ × ℝ, if L < z.1-z.2 ∧ H*z.1^2+D*z.2^2<1 then -z.2 else 0) =
