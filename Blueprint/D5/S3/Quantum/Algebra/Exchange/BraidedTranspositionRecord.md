@@ -2,9 +2,9 @@
 
 ## Abstract
 
-Braided exchanges: axes, chirality and pair records, with antisymmetry equivalences.
+Braided exchanges: axes, chirality and pair records in closed form.
 
-Let s and t be elements of a ring with 3 invertible. Put P = (s + t + s t s)/3, Q = 1 - P, x = s - P, y = t - P, z = s t s - P and k = x y - y x. A braided pair satisfies s² = 1, t² = 1 and s t s = t s t. The antisymmetry condition is 1 + s t + t s = s + t + s t s, i.e. the antisymmetrizer 1 - s - t - s t s + s t + t s vanishes. On three two-level cells the exchange operators of cells (1,2) and (2,3) satisfy all four conditions because three two-dimensional factors carry no totally antisymmetric tensor. The source is https://github.com/the-omega-institute/trureturing-books/issues/10592 . Each theorem assumes only what it uses.
+Let s and t be elements of a ring with 3 invertible. Put P = (s + t + s t s)/3, B = 1 + s t + t s, x = s - P, y = t - P, z = s t s - P and k = x y - y x. A braided pair satisfies s² = 1, t² = 1 and s t s = t s t. The antisymmetry condition is 1 + s t + t s = s + t + s t s, i.e. the antisymmetrizer 1 - s - t - s t s + s t + t s vanishes. On three two-level cells the exchange operators of cells (1,2) and (2,3) satisfy all four conditions because three two-dimensional factors carry no totally antisymmetric tensor. The source is https://github.com/the-omega-institute/trureturing-books/issues/10592 . Each theorem below assumes only the conditions it names. All scalar examples are in the rationals.
 
 **Theorem 1.1 (Sum of the axes).**
 
@@ -28,33 +28,69 @@ Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.pinch
 
 *Commentary.*
 
-With 2 also invertible, let T = (1 + s)/2 and N = (1 - s)/2 and record by u ↦ T u T + N u N. If s² = 1, then for every t the record keeps x and P, sends y and z to -x/2 and sends k to 0. The condition s² = 1 is needed: in the rationals s = 0, t = 1 gives x = -1/3 while the record sends x to x/2.
+With 2 also invertible, let T = (1 + s)/2 and N = (1 - s)/2 and record by u ↦ T u T + N u N. If s² = 1, then for every t the record keeps x and P, sends y and z to -x/2 and sends k to 0. The proof uses s (s + t + s t s) = B = (s + t + s t s) s. The condition s² = 1 is needed: s = 0, t = 1 gives x = -1/3 while the record sends x to x/2.
 
-**Theorem 1.3 (Absorbing symmetrizer).**
+**Theorem 1.3 (Antisymmetry test).**
 
-Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_absorbing_iff`
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.symB_eq_sym_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_absorbing_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For a braided pair, P is idempotent and P s = s P = P, P t = t P = P and P (s t s) = (s t s) P = P if and only if the antisymmetry condition holds.
-
-**Theorem 1.4 (Three axes).**
-
-Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_relations_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_relations_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.symB_eq_sym_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For a braided pair, x² = y² = z² = Q and x y + y x = y z + z y = z x + x z = -Q if and only if the antisymmetry condition holds. Then the axes behave like three coplanar unit vectors at 120 degrees.
+For all s and t, B/3 = P if and only if the antisymmetry condition holds.
 
-**Theorem 1.5 (Chirality).**
+**Theorem 1.4 (Absorption by the first exchange).**
+
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_s`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_s` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If s² = 1, then P s = s P = B/3. The condition is needed: s = 0, t = 1 gives P s = 0 and B/3 = 1/3.
+
+**Theorem 1.5 (Absorption by the second exchange).**
+
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_t`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_t` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If t² = 1 and s t s = t s t, then P t = t P = B/3. Both conditions are needed: s = 1, t = 0 breaks only t² = 1 and gives P t = 0, B/3 = 1/3; s = 1, t = -1 breaks only the braid relation and gives P t = 1/3, B/3 = -1/3. The condition s² = 1 is not used: s = 0, t = 1 satisfies the conclusion.
+
+**Theorem 1.6 (Absorption by the third exchange and idempotence).**
+
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_braided`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_braided` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a braided pair, P (s t s) = (s t s) P = P² = B/3.
+
+**Theorem 1.7 (Three axes).**
+
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_mul`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_mul` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a braided pair, x² = y² = z² = 1 - B/3 and x y + y x = y z + z y = z x + x z = -(1 - B/3).
+
+**Theorem 1.8 (Chirality).**
 
 Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_relations`
 
@@ -64,27 +100,32 @@ Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_
 
 *Commentary.*
 
-For a braided pair, k = s t - t s and k anticommutes with each of x, y and z. The antisymmetry condition is not used.
+If s t s = t s t and s² = 1 or t² = 1, then k = s t - t s and k anticommutes with each of x, y and z. The braid relation is needed: s = diag(1, -1) and the 2 × 2 swap t are involutions without the braid relation, and there k ≠ s t - t s. One involution is needed: the reduced Burau matrices s = [[-2, 1], [0, 1]] and t = [[1, 0], [2, -2]] satisfy the braid relation with s² ≠ 1 and t² ≠ 1, and there all four conclusions fail.
 
-**Theorem 1.6 (Square of the chirality).**
+**Theorem 1.9 (Square of the chirality).**
 
-Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_sq_iff`
+Lean statement: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_mul_self`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_sq_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_mul_self` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For a braided pair, k² = -3 Q if and only if the antisymmetry condition holds.
+For a braided pair, k² = -3 (1 - B/3) = s t + t s - 2.
 
-None of the four conditions follows from the other three, and dropping any one breaks the conclusions above. All examples are in the rationals. For s = 1, t = -1 only the braid relation fails; the antisymmetry condition holds but P = -1/3 is not idempotent. For s = t = -1 only the antisymmetry condition fails, and P = -1 is not idempotent. For s = 0, t = 1 only s² = 1 fails; the antisymmetry condition holds but P = 1/3 is not idempotent. For s = 1, t = 0 only t² = 1 fails; the antisymmetry condition holds but P = 1/3 is not idempotent.
+Each of the three relations is needed for every conclusion of the last three results. s = 1, t = -1 breaks only the braid relation, s = 0, t = 1 breaks only s² = 1 and s = 1, t = 0 breaks only t² = 1; in each case every one of these closed forms fails. The antisymmetry condition is not used: s = t = -1 breaks only that condition and satisfies every closed form.
+
+For a braided pair the antisymmetry test turns the closed forms into projection identities. P² = P holds exactly when the antisymmetry condition holds; so do x² = 1 - P and k² = -3 (1 - P). When it holds, P is idempotent and absorbed on both sides by s, t and s t s, the axes square to Q = 1 - P with pairwise anticommutators -Q, and k² = -3 Q.
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_relations_iff`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_mul`
 - Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.axes_sum`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_mul_self`
 - Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_relations`
-- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.chir_sq_iff`
 - Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.pinch_relations`
-- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_absorbing_iff`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.symB_eq_sym_iff`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_braided`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_s`
+- Truth anchor: `D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.sym_mul_t`

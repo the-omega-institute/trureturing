@@ -7,47 +7,65 @@ internal sealed class BraidedTranspositionRecordDocument : IScribeDocumentDefini
     private const string Owner = "D5/S3/Quantum/Algebra/Exchange/BraidedTranspositionRecord.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Braided exchanges: axes, chirality and pair records, with antisymmetry equivalences.",
+        "Braided exchanges: axes, chirality and pair records in closed form.",
         H("Pair Records on Three Two-Level Cells"),
         Blocks(
             Paragraph(Text(
                 "Let s and t be elements of a ring with 3 invertible. Put P = (s + t + s t s)/3, "
-                + "Q = 1 - P, x = s - P, y = t - P, z = s t s - P and k = x y - y x. A braided pair "
-                + "satisfies s² = 1, t² = 1 and s t s = t s t. The antisymmetry condition is "
-                + "1 + s t + t s = s + t + s t s, i.e. the antisymmetrizer "
+                + "B = 1 + s t + t s, x = s - P, y = t - P, z = s t s - P and k = x y - y x. "
+                + "A braided pair satisfies s² = 1, t² = 1 and s t s = t s t. The antisymmetry "
+                + "condition is 1 + s t + t s = s + t + s t s, i.e. the antisymmetrizer "
                 + "1 - s - t - s t s + s t + t s vanishes. On three two-level cells the exchange "
                 + "operators of cells (1,2) and (2,3) satisfy all four conditions because three "
                 + "two-dimensional factors carry no totally antisymmetric tensor. The source is "
                 + "https://github.com/the-omega-institute/trureturing-books/issues/10592 . "
-                + "Each theorem assumes only what it uses.")),
+                + "Each theorem below assumes only the conditions it names. All scalar examples "
+                + "are in the rationals.")),
             Result("braided-axes-sum", "axes_sum", "Sum of the axes",
                 "For all s and t, x + y + z = 0."),
             Result("braided-pair-record", "pinch_relations", "Pair record",
                 "With 2 also invertible, let T = (1 + s)/2 and N = (1 - s)/2 and record by "
                 + "u ↦ T u T + N u N. If s² = 1, then for every t the record keeps x and P, sends "
-                + "y and z to -x/2 and sends k to 0. The condition s² = 1 is needed: in the "
-                + "rationals s = 0, t = 1 gives x = -1/3 while the record sends x to x/2."),
-            Result("braided-sym-absorbing", "sym_absorbing_iff", "Absorbing symmetrizer",
-                "For a braided pair, P is idempotent and P s = s P = P, P t = t P = P and "
-                + "P (s t s) = (s t s) P = P if and only if the antisymmetry condition holds."),
-            Result("braided-axes", "axes_relations_iff", "Three axes",
-                "For a braided pair, x² = y² = z² = Q and x y + y x = y z + z y = z x + x z = -Q "
-                + "if and only if the antisymmetry condition holds. Then the axes behave like "
-                + "three coplanar unit vectors at 120 degrees."),
+                + "y and z to -x/2 and sends k to 0. The proof uses s (s + t + s t s) = B = "
+                + "(s + t + s t s) s. The condition s² = 1 is needed: s = 0, t = 1 gives "
+                + "x = -1/3 while the record sends x to x/2."),
+            Result("braided-antisymmetry-test", "symB_eq_sym_iff", "Antisymmetry test",
+                "For all s and t, B/3 = P if and only if the antisymmetry condition holds."),
+            Result("braided-sym-mul-s", "sym_mul_s", "Absorption by the first exchange",
+                "If s² = 1, then P s = s P = B/3. The condition is needed: s = 0, t = 1 gives "
+                + "P s = 0 and B/3 = 1/3."),
+            Result("braided-sym-mul-t", "sym_mul_t", "Absorption by the second exchange",
+                "If t² = 1 and s t s = t s t, then P t = t P = B/3. Both conditions are needed: "
+                + "s = 1, t = 0 breaks only t² = 1 and gives P t = 0, B/3 = 1/3; s = 1, t = -1 "
+                + "breaks only the braid relation and gives P t = 1/3, B/3 = -1/3. The condition "
+                + "s² = 1 is not used: s = 0, t = 1 satisfies the conclusion."),
+            Result("braided-sym-mul-braided", "sym_mul_braided",
+                "Absorption by the third exchange and idempotence",
+                "For a braided pair, P (s t s) = (s t s) P = P² = B/3."),
+            Result("braided-axes", "axes_mul", "Three axes",
+                "For a braided pair, x² = y² = z² = 1 - B/3 and "
+                + "x y + y x = y z + z y = z x + x z = -(1 - B/3)."),
             Result("braided-chirality", "chir_relations", "Chirality",
-                "For a braided pair, k = s t - t s and k anticommutes with each of x, y and z. "
-                + "The antisymmetry condition is not used."),
-            Result("braided-chirality-square", "chir_sq_iff", "Square of the chirality",
-                "For a braided pair, k² = -3 Q if and only if the antisymmetry condition holds."),
+                "If s t s = t s t and s² = 1 or t² = 1, then k = s t - t s and k anticommutes "
+                + "with each of x, y and z. The braid relation is needed: s = diag(1, -1) and "
+                + "the 2 × 2 swap t are involutions without the braid relation, and there "
+                + "k ≠ s t - t s. One involution is needed: the reduced Burau matrices "
+                + "s = [[-2, 1], [0, 1]] and t = [[1, 0], [2, -2]] satisfy the braid relation "
+                + "with s² ≠ 1 and t² ≠ 1, and there all four conclusions fail."),
+            Result("braided-chirality-square", "chir_mul_self", "Square of the chirality",
+                "For a braided pair, k² = -3 (1 - B/3) = s t + t s - 2."),
             Paragraph(Text(
-                "None of the four conditions follows from the other three, and dropping any one "
-                + "breaks the conclusions above. All examples are in the rationals. "
-                + "For s = 1, t = -1 only the braid relation fails; the antisymmetry condition "
-                + "holds but P = -1/3 is not idempotent. For s = t = -1 only the antisymmetry "
-                + "condition fails, and P = -1 is not idempotent. For s = 0, t = 1 only s² = 1 "
-                + "fails; the antisymmetry condition holds but P = 1/3 is not idempotent. For "
-                + "s = 1, t = 0 only t² = 1 fails; the antisymmetry condition holds but P = 1/3 "
-                + "is not idempotent.")))));
+                "Each of the three relations is needed for every conclusion of the last three "
+                + "results. s = 1, t = -1 breaks only the braid relation, s = 0, t = 1 breaks only "
+                + "s² = 1 and s = 1, t = 0 breaks only t² = 1; in each case every one of these "
+                + "closed forms fails. The antisymmetry condition is not used: s = t = -1 breaks "
+                + "only that condition and satisfies every closed form.")),
+            Paragraph(Text(
+                "For a braided pair the antisymmetry test turns the closed forms into projection "
+                + "identities. P² = P holds exactly when the antisymmetry condition holds; so do "
+                + "x² = 1 - P and k² = -3 (1 - P). When it holds, P is idempotent and absorbed on "
+                + "both sides by s, t and s t s, the axes square to Q = 1 - P with pairwise "
+                + "anticommutators -Q, and k² = -3 Q.")))));
 
     private static DocumentBlock.Describe Result(string id, string declaration, string title, string description) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration),

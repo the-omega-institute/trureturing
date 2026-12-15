@@ -7,7 +7,7 @@ import Mathlib.Algebra.Order.Field.Rat
 /-! Source-bound registrations. Each public theorem is reconstructed from one observed
 operation of the braided exchange algebra, with the abstracted operand as the state. The
 rejected readouts are refuted in `ULift ℚ` at `s = t = 1`. There all three relations and
-the antisymmetry hold, `P = 1`, and all axes and the chirality vanish. -/
+the antisymmetry hold, `P = B/3 = 1`, and all axes and the chirality vanish. -/
 
 namespace Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
 
@@ -38,6 +38,9 @@ abbrev recordSig := signature RecordParams.{u} (fun p => p.1) (fun p => p.1)
 def axesObs (A : Type u) [Ring A] [Invertible (3 : A)] (s t x : A) : A :=
   axisX s t + axisY s t + x
 
+/-- The symmetrizer of `s` with a state in the second slot. -/
+def antiObs (A : Type u) [Ring A] [Invertible (3 : A)] (s x : A) : A := sym s x
+
 /-- Left multiplication by the symmetrizer. -/
 def symObs (A : Type u) [Ring A] [Invertible (3 : A)] (s t x : A) : A := sym s t * x
 
@@ -56,6 +59,8 @@ def constOf (A : Type u) [Ring A] (c : ℕ) (_ : A) : A := c
 
 def axesActual : Realization pairSig.{u} := realize pairSig
   (fun _ p x => @axesObs p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 x) (fun e => nomatch e)
+def antiActual : Realization pairSig.{u} := realize pairSig
+  (fun _ p x => @antiObs p.1 p.2.1 p.2.2.1 p.2.2.2.1 x) (fun e => nomatch e)
 def symActual : Realization pairSig.{u} := realize pairSig
   (fun _ p x => @symObs p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 x) (fun e => nomatch e)
 def complActual : Realization pairSig.{u} := realize pairSig
@@ -89,12 +94,14 @@ private instance invTwoQ : Invertible (2 : Q.{u}) :=
 private theorem probe_pair : IsBraidedPair (1 : Q.{u}) 1 :=
   ⟨mul_one 1, mul_one 1, rfl⟩
 
-private theorem probe_antisym : (1 + 1 * 1 + 1 * 1 : Q.{u}) = 1 + 1 + 1 * 1 * 1 := by
-  noncomm_ring
-
 private theorem probe_sym : @sym Q.{u} _ invThreeQ 1 1 = 1 := by
   unfold sym
   rw [show (1 + 1 + 1 * 1 * 1 : Q.{u}) = 3 by norm_num]
+  exact invOf_mul_self (3 : Q.{u})
+
+private theorem probe_symB : @symB Q.{u} _ invThreeQ 1 1 = 1 := by
+  unfold symB
+  rw [show (1 + 1 * 1 + 1 * 1 : Q.{u}) = 3 by norm_num]
   exact invOf_mul_self (3 : Q.{u})
 
 private theorem probe_axisX : @axisX Q.{u} _ invThreeQ 1 1 = 0 := by
@@ -104,10 +111,6 @@ private theorem probe_axisX : @axisX Q.{u} _ invThreeQ 1 1 = 0 := by
 private theorem probe_axisY : @axisY Q.{u} _ invThreeQ 1 1 = 0 := by
   unfold axisY
   rw [probe_sym, sub_self]
-
-private theorem probe_axisZ : @axisZ Q.{u} _ invThreeQ 1 1 = 0 := by
-  unfold axisZ
-  rw [probe_sym, mul_one, mul_one, sub_self]
 
 private theorem probe_chir : @chir Q.{u} _ invThreeQ 1 1 = 0 := by
   unfold chir
@@ -249,30 +252,95 @@ def pinch_relations_registration :
   familyRecord := none
   options := #[]
 
-/-! ### Absorbing symmetrizer -/
+/-! ### Antisymmetry test -/
 
-abbrev symArena : Arena where
+abbrev antiArena : Arena where
+  signature := pairSig.{u}
+  Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] (s t : A),
+    symB s t = r.readout () ⟨A, inst, inst_1, s, t⟩ t ↔
+      1 + s * t + t * s = s + t + s * t * s
+
+private theorem anti_stuck : ¬ antiArena.{u}.Law (pairStuck 0) := by
+  intro law
+  have h := (@law Q.{u} _ invThreeQ 1 1).2 (by noncomm_ring)
+  change _ = ((0 : ℕ) : Q.{u}) at h
+  rw [probe_symB, Nat.cast_zero] at h
+  exact probe_one_ne_zero h
+
+def antiRegistration : Registration antiArena.{u} (type_of% (@symB_eq_sym_iff.{u})) where
+  actual := antiActual
+  bridge := Iff.rfl
+  variation := ⟨@symB_eq_sym_iff.{u}, pairStuck 0, anti_stuck⟩
+  sensitivity := sensitivity _ antiActual (pairStuck 0) anti_stuck
+  dependence := by
+    intro _
+    refine ⟨probeParams, 0, 1, ?_⟩
+    change @sym Q.{u} _ invThreeQ 1 0 ≠ @sym Q.{u} _ invThreeQ 1 1
+    rw [probe_sym]
+    unfold sym
+    rw [show (1 + 0 + 1 * 0 * 1 : Q.{u}) = 1 by norm_num, mul_one]
+    intro h
+    have h3 := invOf_mul_self (3 : Q.{u})
+    rw [h, one_mul] at h3
+    have e : (3 : Q.{u}) = 1 + ((2 : ℕ) : Q.{u}) := by push_cast; norm_num
+    rw [e] at h3
+    exact q_ne.{u} 2 (by norm_num) (add_eq_left.mp h3)
+
+def symB_eq_sym_iff_registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
+      (@symB_eq_sym_iff.{u}) (Realization pairSig.{u}) Type Unit where
+  unitName :=
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.symB_eq_sym_iff.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.antiRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨antiArena.{u}⟩
+  objectArena := .source ⟨antiArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source antiArena.{u} ⟨antiRegistration.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize pairSig.{u} antiActual.readout antiActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+/-! ### Absorption by the first exchange -/
+
+abbrev symSArena : Arena where
   signature := pairSig.{u}
   Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
-    IsBraidedPair s t →
-      ((r.readout () ⟨A, inst, inst_1, s, t⟩ (sym s t) = sym s t ∧
-        sym s t * s = sym s t ∧ s * sym s t = sym s t ∧
-        sym s t * t = sym s t ∧ t * sym s t = sym s t ∧
-        sym s t * (s * t * s) = sym s t ∧ s * t * s * sym s t = sym s t) ↔
-        1 + s * t + t * s = s + t + s * t * s)
+    s * s = 1 →
+      r.readout () ⟨A, inst, inst_1, s, t⟩ s = symB s t ∧ s * sym s t = symB s t
 
-private theorem sym_stuck : ¬ symArena.{u}.Law (pairStuck 0) := by
+private theorem symS_stuck : ¬ symSArena.{u}.Law (pairStuck 0) := by
   intro law
-  have h := ((@law Q.{u} _ invThreeQ 1 1 probe_pair).2 probe_antisym).1
+  have h := (@law Q.{u} _ invThreeQ 1 1 (mul_one 1)).1
   change ((0 : ℕ) : Q.{u}) = _ at h
-  rw [probe_sym, Nat.cast_zero] at h
+  rw [probe_symB, Nat.cast_zero] at h
   exact probe_one_ne_zero h.symm
 
-def symRegistration : Registration symArena.{u} (type_of% (@sym_absorbing_iff.{u})) where
+def symSRegistration : Registration symSArena.{u} (type_of% (@sym_mul_s.{u})) where
   actual := symActual
   bridge := Iff.rfl
-  variation := ⟨@sym_absorbing_iff.{u}, pairStuck 0, sym_stuck⟩
-  sensitivity := sensitivity _ symActual (pairStuck 0) sym_stuck
+  variation := ⟨@sym_mul_s.{u}, pairStuck 0, symS_stuck⟩
+  sensitivity := sensitivity _ symActual (pairStuck 0) symS_stuck
   dependence := by
     intro _
     refine ⟨probeParams, 0, 1, ?_⟩
@@ -280,20 +348,20 @@ def symRegistration : Registration symArena.{u} (type_of% (@sym_absorbing_iff.{u
     rw [probe_sym, mul_zero, mul_one]
     exact probe_one_ne_zero.symm
 
-def sym_absorbing_iff_registration :
+def sym_mul_s_registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@sym_absorbing_iff.{u}) (Realization pairSig.{u}) Type Unit where
+      (@sym_mul_s.{u}) (Realization pairSig.{u}) Type Unit where
   unitName :=
-    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.sym_absorbing_iff.__information_unit
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.sym_mul_s.__information_unit
   realizationName :=
-    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.symRegistration
+    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.symSRegistration
   realizationSource := none
   generated := false
-  arena := .source ⟨symArena.{u}⟩
-  objectArena := .source ⟨symArena.{u}⟩
+  arena := .source ⟨symSArena.{u}⟩
+  objectArena := .source ⟨symSArena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source symArena.{u} ⟨symRegistration.{u}⟩
+  realization := .source symSArena.{u} ⟨symSRegistration.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize pairSig.{u} symActual.readout symActual.anchor)
@@ -306,7 +374,7 @@ def sym_absorbing_iff_registration :
     definition := none
     coordinates := #[0, 3, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -315,31 +383,155 @@ def sym_absorbing_iff_registration :
   familyRecord := none
   options := #[]
 
-/-! ### Square of an axis -/
+/-! ### Absorption by the second exchange -/
+
+abbrev symTArena : Arena where
+  signature := pairSig.{u}
+  Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
+    t * t = 1 → s * t * s = t * s * t →
+      r.readout () ⟨A, inst, inst_1, s, t⟩ t = symB s t ∧ t * sym s t = symB s t
+
+private theorem symT_stuck : ¬ symTArena.{u}.Law (pairStuck 0) := by
+  intro law
+  have h := (@law Q.{u} _ invThreeQ 1 1 (mul_one 1) rfl).1
+  change ((0 : ℕ) : Q.{u}) = _ at h
+  rw [probe_symB, Nat.cast_zero] at h
+  exact probe_one_ne_zero h.symm
+
+def symTRegistration : Registration symTArena.{u} (type_of% (@sym_mul_t.{u})) where
+  actual := symActual
+  bridge := Iff.rfl
+  variation := ⟨@sym_mul_t.{u}, pairStuck 0, symT_stuck⟩
+  sensitivity := sensitivity _ symActual (pairStuck 0) symT_stuck
+  dependence := by
+    intro _
+    refine ⟨probeParams, 0, 1, ?_⟩
+    change @sym Q.{u} _ invThreeQ 1 1 * 0 ≠ @sym Q.{u} _ invThreeQ 1 1 * 1
+    rw [probe_sym, mul_zero, mul_one]
+    exact probe_one_ne_zero.symm
+
+def sym_mul_t_registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
+      (@sym_mul_t.{u}) (Realization pairSig.{u}) Type Unit where
+  unitName :=
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.sym_mul_t.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.symTRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨symTArena.{u}⟩
+  objectArena := .source ⟨symTArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source symTArena.{u} ⟨symTRegistration.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize pairSig.{u} symActual.readout symActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+/-! ### Absorption by the third exchange and idempotence -/
+
+abbrev symRArena : Arena where
+  signature := pairSig.{u}
+  Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
+    IsBraidedPair s t →
+      r.readout () ⟨A, inst, inst_1, s, t⟩ (s * t * s) = symB s t ∧
+        s * t * s * sym s t = symB s t ∧ sym s t * sym s t = symB s t
+
+private theorem symR_stuck : ¬ symRArena.{u}.Law (pairStuck 0) := by
+  intro law
+  have h := (@law Q.{u} _ invThreeQ 1 1 probe_pair).1
+  change ((0 : ℕ) : Q.{u}) = _ at h
+  rw [probe_symB, Nat.cast_zero] at h
+  exact probe_one_ne_zero h.symm
+
+def symRRegistration : Registration symRArena.{u} (type_of% (@sym_mul_braided.{u})) where
+  actual := symActual
+  bridge := Iff.rfl
+  variation := ⟨@sym_mul_braided.{u}, pairStuck 0, symR_stuck⟩
+  sensitivity := sensitivity _ symActual (pairStuck 0) symR_stuck
+  dependence := by
+    intro _
+    refine ⟨probeParams, 0, 1, ?_⟩
+    change @sym Q.{u} _ invThreeQ 1 1 * 0 ≠ @sym Q.{u} _ invThreeQ 1 1 * 1
+    rw [probe_sym, mul_zero, mul_one]
+    exact probe_one_ne_zero.symm
+
+def sym_mul_braided_registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
+      (@sym_mul_braided.{u}) (Realization pairSig.{u}) Type Unit where
+  unitName :=
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.sym_mul_braided.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.symRRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨symRArena.{u}⟩
+  objectArena := .source ⟨symRArena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source symRArena.{u} ⟨symRRegistration.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize pairSig.{u} symActual.readout symActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord
+    definition := none
+    coordinates := #[0, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+/-! ### Three axes -/
 
 abbrev complArena : Arena where
   signature := pairSig.{u}
   Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
     IsBraidedPair s t →
-      ((axisX s t * axisX s t = r.readout () ⟨A, inst, inst_1, s, t⟩ (sym s t) ∧
-        axisY s t * axisY s t = 1 - sym s t ∧
-        axisZ s t * axisZ s t = 1 - sym s t ∧
-        axisX s t * axisY s t + axisY s t * axisX s t = -(1 - sym s t) ∧
-        axisY s t * axisZ s t + axisZ s t * axisY s t = -(1 - sym s t) ∧
-        axisZ s t * axisX s t + axisX s t * axisZ s t = -(1 - sym s t)) ↔
-        1 + s * t + t * s = s + t + s * t * s)
+      axisX s t * axisX s t = r.readout () ⟨A, inst, inst_1, s, t⟩ (symB s t) ∧
+      axisY s t * axisY s t = 1 - symB s t ∧
+      axisZ s t * axisZ s t = 1 - symB s t ∧
+      axisX s t * axisY s t + axisY s t * axisX s t = -(1 - symB s t) ∧
+      axisY s t * axisZ s t + axisZ s t * axisY s t = -(1 - symB s t) ∧
+      axisZ s t * axisX s t + axisX s t * axisZ s t = -(1 - symB s t)
 
 private theorem compl_stuck : ¬ complArena.{u}.Law (pairStuck 1) := by
   intro law
-  have h := ((@law Q.{u} _ invThreeQ 1 1 probe_pair).2 probe_antisym).1
+  have h := (@law Q.{u} _ invThreeQ 1 1 probe_pair).1
   change _ = ((1 : ℕ) : Q.{u}) at h
   rw [probe_axisX, mul_zero, Nat.cast_one] at h
   exact probe_one_ne_zero h.symm
 
-def complRegistration : Registration complArena.{u} (type_of% (@axes_relations_iff.{u})) where
+def complRegistration : Registration complArena.{u} (type_of% (@axes_mul.{u})) where
   actual := complActual
   bridge := Iff.rfl
-  variation := ⟨@axes_relations_iff.{u}, pairStuck 1, compl_stuck⟩
+  variation := ⟨@axes_mul.{u}, pairStuck 1, compl_stuck⟩
   sensitivity := sensitivity _ complActual (pairStuck 1) compl_stuck
   dependence := by
     intro _
@@ -348,11 +540,11 @@ def complRegistration : Registration complArena.{u} (type_of% (@axes_relations_i
     rw [sub_zero, sub_self]
     exact probe_one_ne_zero
 
-def axes_relations_iff_registration :
+def axes_mul_registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@axes_relations_iff.{u}) (Realization pairSig.{u}) Type Unit where
+      (@axes_mul.{u}) (Realization pairSig.{u}) Type Unit where
   unitName :=
-    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.axes_relations_iff.__information_unit
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.axes_mul.__information_unit
   realizationName :=
     `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.complRegistration
   realizationSource := none
@@ -374,7 +566,7 @@ def axes_relations_iff_registration :
     definition := none
     coordinates := #[0, 3, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -388,7 +580,7 @@ def axes_relations_iff_registration :
 abbrev chirArena : Arena where
   signature := pairSig.{u}
   Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
-    IsBraidedPair s t →
+    s * t * s = t * s * t → s * s = 1 ∨ t * t = 1 →
       chir s t = s * t - t * s ∧
       r.readout () ⟨A, inst, inst_1, s, t⟩ (axisX s t * chir s t) = 0 ∧
       chir s t * axisY s t + axisY s t * chir s t = 0 ∧
@@ -396,7 +588,7 @@ abbrev chirArena : Arena where
 
 private theorem chir_stuck : ¬ chirArena.{u}.Law (pairStuck 1) := by
   intro law
-  have h := (@law Q.{u} _ invThreeQ 1 1 probe_pair).2.1
+  have h := (@law Q.{u} _ invThreeQ 1 1 rfl (Or.inl (mul_one 1))).2.1
   change ((1 : ℕ) : Q.{u}) = 0 at h
   exact probe_one_ne_zero (by exact_mod_cast h)
 
@@ -437,7 +629,8 @@ def chir_relations_registration :
     definition := none
     coordinates := #[0, 3, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -452,20 +645,19 @@ abbrev negArena : Arena where
   signature := pairSig.{u}
   Law r := ∀ {A : Type u} [inst : Ring A] [inst_1 : Invertible (3 : A)] {s t : A},
     IsBraidedPair s t →
-      (chir s t * chir s t = r.readout () ⟨A, inst, inst_1, s, t⟩ (3 * (1 - sym s t)) ↔
-        1 + s * t + t * s = s + t + s * t * s)
+      chir s t * chir s t = r.readout () ⟨A, inst, inst_1, s, t⟩ (3 * (1 - symB s t))
 
 private theorem neg_stuck : ¬ negArena.{u}.Law (pairStuck 1) := by
   intro law
-  have h := (@law Q.{u} _ invThreeQ 1 1 probe_pair).2 probe_antisym
+  have h := @law Q.{u} _ invThreeQ 1 1 probe_pair
   change _ = ((1 : ℕ) : Q.{u}) at h
   rw [probe_chir, mul_zero, Nat.cast_one] at h
   exact probe_one_ne_zero h.symm
 
-def negRegistration : Registration negArena.{u} (type_of% (@chir_sq_iff.{u})) where
+def negRegistration : Registration negArena.{u} (type_of% (@chir_mul_self.{u})) where
   actual := negActual
   bridge := Iff.rfl
-  variation := ⟨@chir_sq_iff.{u}, pairStuck 1, neg_stuck⟩
+  variation := ⟨@chir_mul_self.{u}, pairStuck 1, neg_stuck⟩
   sensitivity := sensitivity _ negActual (pairStuck 1) neg_stuck
   dependence := by
     intro _
@@ -474,11 +666,11 @@ def negRegistration : Registration negArena.{u} (type_of% (@chir_sq_iff.{u})) wh
     rw [neg_zero]
     exact fun h => probe_one_ne_zero (neg_eq_zero.mp h.symm)
 
-def chir_sq_iff_registration :
+def chir_mul_self_registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@chir_sq_iff.{u}) (Realization pairSig.{u}) Type Unit where
+      (@chir_mul_self.{u}) (Realization pairSig.{u}) Type Unit where
   unitName :=
-    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.chir_sq_iff.__information_unit
+    `D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.chir_mul_self.__information_unit
   realizationName :=
     `Reg.D5.S3.Quantum.Algebra.Exchange.BraidedTranspositionRecord.negRegistration
   realizationSource := none
@@ -500,7 +692,7 @@ def chir_sq_iff_registration :
     definition := none
     coordinates := #[0, 3, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
