@@ -169,8 +169,62 @@ theorem atom_internal_arc_trans_of_odd {n : ℕ} (hn : Odd n) (hL : ShapeL G U) 
 private theorem atom_internal_arc_trans (hL : ShapeL G U) (hA : IsAtom G A) (hsub : A ⊆ U)
     (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 7)
     {x y v w : V} (hx : x ∈ A) (hy : y ∈ A) (hv : v ∈ A) (hw : w ∈ A)
-    (hxy : G.Adj x y) (hvw : G.Adj v w) : ∃ f : G ≃g G, f x = v ∧ f y = w :=
-  atom_internal_arc_trans_of_odd (by decide) hL hA hsub hdegree hx hy hv hw hxy hvw
+    (hxy : G.Adj x y) (hvw : G.Adj v w) : ∃ f : G ≃g G, f x = v ∧ f y = w := by
+  let R (a b : V) := ∃ f : G ≃g G, f x = a ∧ f y = b
+  change R v w
+  have hmap (g : G ≃g G) (a b : V) : R (g a) (g b) ↔ R a b := by
+    constructor
+    · rintro ⟨f, hfa, hfb⟩
+      exact ⟨f.trans g.symm, by change g.symm (f x) = a; simp [hfa],
+        by change g.symm (f y) = b; simp [hfb]⟩
+    · rintro ⟨f, hfa, hfb⟩
+      exact ⟨f.trans g, congrArg g hfa, congrArg g hfb⟩
+  have hedge {a b : V} (h : R a b) : G.Adj a b := by
+    obtain ⟨f, rfl, rfl⟩ := h
+    exact f.map_adj_iff.mpr hxy
+  have horient {a b : V} (ha : a ∈ A) (hb : b ∈ A) (hab : G.Adj a b) : R a b ∨ R b a := by
+    obtain ⟨f, h | h⟩ := hL.internal_trans (hsub hx) (hsub hy) (hsub ha) (hsub hb) hxy hab
+    · exact Or.inl ⟨f, h⟩
+    · exact Or.inr ⟨f, h⟩
+  have hrev : R y x := by
+    classical
+    by_contra hrev
+    have hexcl {a b : V} (hab : R a b) (hba : R b a) : False := by
+      obtain ⟨f, hfa, hfb⟩ := hab
+      exact hrev ((hmap f y x).mp (by simpa only [hfa, hfb] using hba))
+    have hsplit (a : V) (ha : a ∈ A) :
+        (A.bipartiteAbove R a).card + (A.bipartiteBelow R a).card = 7 := by
+      let N := A.bipartiteAbove G.Adj a
+      have hout : N.filter (R a) = A.bipartiteAbove R a := by
+        ext b
+        simp only [N, mem_filter, mem_bipartiteAbove]
+        exact ⟨fun ⟨hb, hr⟩ => ⟨hb.1, hr⟩, fun ⟨hb, hr⟩ => ⟨⟨hb, hedge hr⟩, hr⟩⟩
+      have hin : N.filter (fun b => ¬ R a b) = A.bipartiteBelow R a := by
+        ext b
+        simp only [N, mem_filter, mem_bipartiteAbove, mem_bipartiteBelow]
+        exact ⟨fun ⟨⟨hb, hab⟩, hn⟩ => ⟨hb, (horient ha hb hab).resolve_left hn⟩,
+          fun ⟨hb, hr⟩ => ⟨⟨hb, (hedge hr).symm⟩, fun hab => hexcl hab hr⟩⟩
+      simpa only [hout, hin, N, hdegree a ha] using card_filter_add_card_filter_not (s := N) (R a)
+    have hconst (a : V) (ha : a ∈ A) :
+        (A.bipartiteAbove R a).card = (A.bipartiteAbove R x).card ∧
+        (A.bipartiteBelow R a).card = (A.bipartiteBelow R x).card := by
+      obtain ⟨g, hg⟩ := hL.vertex_trans (u := a) (v := x) (by simp [hsub ha, hsub hx])
+      have hmem := atom_mem_iff_of_maps_vertex hA g ha (hg.symm ▸ hx)
+      constructor <;> apply card_equiv g.toEquiv <;> intro b
+      · simp only [mem_bipartiteAbove]
+        change (_ ∧ _) ↔ g b ∈ A ∧ R x (g b)
+        rw [hmem, ← hg, hmap]
+      · simp only [mem_bipartiteBelow]
+        change (_ ∧ _) ↔ g b ∈ A ∧ R (g b) x
+        rw [hmem, ← hg, hmap]
+    have heq := card_mul_eq_card_mul R (fun a ha => (hconst a ha).1)
+      (fun a ha => (hconst a ha).2)
+    have hcancel := mul_right_injective₀ (card_pos.mpr hA.1.1).ne' heq
+    have hseven := hsplit x hx
+    omega
+  rcases horient hv hw hvw with h | ⟨f, hfw, hfv⟩
+  · exact h
+  · simpa only [hfv, hfw] using (hmap f y x).mpr hrev
 
 private theorem atom_single_label_obstruction (hL : ShapeL G U) (hA : IsAtom G A)
     (hsub : A ⊆ U) (hsmall : (boundary G A).card ≤ 4)
@@ -378,9 +432,102 @@ private theorem atom_two_label_obstruction (hL : ShapeL G U) (hsub : A ⊆ U)
     (hsize : A.card = 8) (hboundary : (boundary G A).card = 4)
     (ht : ∀ z ∈ boundary G A, (A.bipartiteBelow G.Adj z).card = 4)
     (hr : ∀ v ∈ A, ((univ \ U).bipartiteAbove G.Adj v).card = 2)
-    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 6) : False :=
-  atom_two_label_obstruction_of_counts hL hsub hsize (by decide)
-    (by rw [hboundary, hsize]; decide) rfl ht hr hdegree
+    (hdegree : ∀ v ∈ A, (A.bipartiteAbove G.Adj v).card = 6) : False := by
+  classical
+  let label (v : V) := (univ \ U).bipartiteAbove G.Adj v
+  have hlabel (v z : V) : z ∈ label v ↔ z ∉ U ∧ G.Adj v z := by
+    simp [label]
+  have hlabel_sub {v : V} (hv : v ∈ A) : label v ⊆ boundary G A := by
+    intro z hz
+    obtain ⟨hU, hadj⟩ := (hlabel v z).mp hz
+    exact mem_boundary.mpr ⟨fun h => hU (hsub h), v, hv, hadj⟩
+  obtain ⟨a, ha⟩ : A.Nonempty := card_pos.mp (by omega)
+  obtain ⟨b, hb⟩ : (A.bipartiteAbove G.Adj a).Nonempty :=
+    card_pos.mp (by rw [hdegree a ha]; decide)
+  obtain ⟨hbA, hab⟩ := (mem_bipartiteAbove G.Adj).mp hb
+  let c := (label a ∩ label b).card
+  have hmap (f : G ≃g G) (v w : V) :
+      (label v ∩ label w).card = (label (f v) ∩ label (f w)).card := by
+    apply card_equiv f.toEquiv
+    intro z
+    change z ∈ label v ∩ label w ↔ f z ∈ label (f v) ∩ label (f w)
+    simp only [mem_inter, hlabel, hL.preserves, f.map_adj_iff]
+  have hedge {v w : V} (hv : v ∈ A) (hw : w ∈ A) (hvw : G.Adj v w) :
+      (label v ∩ label w).card = c := by
+    obtain ⟨f, ⟨hf₁, hf₂⟩ | ⟨hf₁, hf₂⟩⟩ :=
+      hL.internal_trans (hsub ha) (hsub hbA) (hsub hv) (hsub hw) hab hvw
+    · simpa only [hf₁, hf₂] using (hmap f a b).symm
+    · simpa only [hf₁, hf₂, inter_comm (label w) (label v)] using (hmap f a b).symm
+  have hsum {v : V} (hv : v ∈ A) :
+      ∑ w ∈ A.erase v, (label v ∩ label w).card = 6 := by
+    calc
+      _ = ∑ w ∈ A.erase v, ((label v).bipartiteAbove G.Adj w).card := by
+        refine sum_congr rfl fun w _ => congrArg Finset.card ?_
+        ext z
+        simp only [mem_inter, mem_bipartiteAbove, hlabel]
+        tauto
+      _ = ∑ z ∈ label v, ((A.erase v).bipartiteBelow G.Adj z).card :=
+        sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow G.Adj
+      _ = (label v).card * 3 := by
+        apply sum_const_nat
+        intro z hz
+        have hmem : v ∈ A.bipartiteBelow G.Adj z :=
+          (mem_bipartiteBelow G.Adj).mpr ⟨hv, ((hlabel v z).mp hz).2⟩
+        change ((A.erase v).filter (fun w => G.Adj w z)).card = 3
+        rw [filter_erase]
+        change ((A.bipartiteBelow G.Adj z).erase v).card = 3
+        rw [card_erase_of_mem hmem, ht z (hlabel_sub hv hz)]
+      _ = 6 := by
+        change ((univ \ U).bipartiteAbove G.Adj v).card * 3 = 6
+        rw [hr v hv]
+  have hmissing {v : V} (hv : v ∈ A) :
+      c = 1 ∧ ∃ w, (A.erase v).filter (fun w => ¬ G.Adj v w) = {w} ∧
+        (label v ∩ label w).card = 0 := by
+    let N := A.bipartiteAbove G.Adj v
+    have hN : N.card = 6 := hdegree v hv
+    have hNsub : N ⊆ A.erase v := by
+      intro w hw
+      obtain ⟨hwA, hvw⟩ := (mem_bipartiteAbove G.Adj).mp hw
+      exact mem_erase.mpr ⟨hvw.ne.symm, hwA⟩
+    have hmissing_card : ((A.erase v) \ N).card = 1 := by
+      rw [card_sdiff_of_subset hNsub, card_erase_of_mem hv, hsize, hN]
+    obtain ⟨w, hw⟩ := card_eq_one.mp hmissing_card
+    have hwN : w ∉ N := (mem_sdiff.mp (hw.symm ▸ mem_singleton_self w)).2
+    have hmerge : insert w N = A.erase v := by
+      rw [← singleton_union, ← hw, sdiff_union_of_subset hNsub]
+    have hsum' := hsum hv
+    rw [← hmerge, sum_insert hwN, sum_const_nat (fun z hz => by
+      obtain ⟨hzA, hvz⟩ := (mem_bipartiteAbove G.Adj).mp hz
+      exact hedge hv hzA hvz), hN] at hsum'
+    have hle : (label v ∩ label w).card ≤ 2 :=
+      (card_le_card inter_subset_left).trans_eq (hr v hv)
+    refine ⟨by omega, w, ?_, by omega⟩
+    rw [← hw]
+    ext z
+    simp only [N, mem_filter, mem_sdiff, mem_bipartiteAbove]
+    exact ⟨fun ⟨hz, hn⟩ => ⟨hz, fun h => hn h.2⟩,
+      fun ⟨hz, hn⟩ => ⟨hz, fun h => hn ⟨(mem_erase.mp hz).2, h⟩⟩⟩
+  have hc := (hmissing ha).1
+  have hinj : (A : Set V).InjOn label := by
+    intro v hv w hw he
+    by_contra hne
+    have hcard : (label v ∩ label w).card = 2 := by
+      rw [← he, inter_self]
+      exact hr v hv
+    by_cases hadj : G.Adj v w
+    · have h := hedge hv hw hadj
+      omega
+    · obtain ⟨_, z, hz, hdisj⟩ := hmissing hv
+      have hwz : w = z := by
+        apply mem_singleton.mp
+        rw [← hz]
+        exact mem_filter.mpr ⟨mem_erase.mpr ⟨fun h => hne h.symm, hw⟩, hadj⟩
+      rw [hwz] at hcard
+      omega
+  have hle := card_le_card_of_injOn (t := (boundary G A).powersetCard 2) label
+    (fun v hv => mem_powersetCard.mpr ⟨hlabel_sub hv, hr v hv⟩) hinj
+  rw [hsize, card_powersetCard, hboundary] at hle
+  exact (by decide : ¬ (8 ≤ Nat.choose 4 2)) hle
 
 /-- Every finite connected 8-regular graph of shape (L) has vertex connectivity at least five. -/
 theorem five_le_vertexConnectivity_of_degree_eight
