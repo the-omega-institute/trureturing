@@ -250,7 +250,7 @@ theorem weighted_integral_cut_endpoints {H D cutoff : ℝ} (hH : 0 < H) (hD : 0 
     · exact if_pos ⟨hz,(ellipse_cut_height hH hD hz).le.trans hCut⟩ |>.trans (if_pos hz).symm
     · simp [hz]
 
-private theorem normalized_volume_eq_integral
+theorem normalized_volume_eq_integral
     {E : Set ((ℝ × ℝ) × ℝ)} (hE : MeasurableSet E)
     (hFinite : ∀ᵐ z : ℝ × ℝ ∂volume, (volume : Measure ℝ) (Prod.mk z ⁻¹' E) < ⊤)
     {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (x : ℝ × ℝ) :

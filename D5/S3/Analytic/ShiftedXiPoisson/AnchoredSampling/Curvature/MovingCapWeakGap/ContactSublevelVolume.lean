@@ -254,7 +254,7 @@ theorem depth_product_volume (t : ℝ) (ht : 0 < t) (ν : Measure ℝ) [SFinite 
   rw [hSlice]
   exact depth_image_volume t _
 
-private theorem ellipse_slice_volume (c g h : ℝ) (hc : 0 < c) (hg : 0 < g) :
+theorem ellipse_slice_volume (c g h : ℝ) (hc : 0 < c) (hg : 0 < g) :
     volume {p : ℝ × ℝ | c*p.1^2+g*p.2^2 < h} =
       ENNReal.ofReal (h / (Real.sqrt c*Real.sqrt g)) * NNReal.pi := by
   let b := Module.Basis.finTwoProd ℝ
