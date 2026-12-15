@@ -7,6 +7,7 @@
    digest: Sharp connectivity six in shape (L) at degree three times an odd prime power plus one. -/
 
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLEvenDegree
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.GroupTheory.Sylow
 import Mathlib.GroupTheory.GroupAction.Transitive
 
