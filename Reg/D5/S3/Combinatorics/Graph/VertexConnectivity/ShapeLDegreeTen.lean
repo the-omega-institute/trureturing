@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeTen
-import Reg.Support.DependentFamily
+import Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
 /-! Source-bound audits of vertex connectivity in the universal bound and the sharp instance. -/
 
@@ -8,7 +8,7 @@ namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeLDegreeTen
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
 open _root_.D5.S3.Combinatorics.Graph.MutualVisibility
-  (connectivity_le_minDegree vertexConnectivity)
+  (vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open SimpleGraph LeanInformationAudit
 
@@ -18,17 +18,6 @@ universe u
 noncomputable section
 
 private abbrev WitnessVertex := (ULift.{u} (Fin 2) × Fin 5) ⊕ Fin 6
-
-private theorem emptyGraphConnectivity :
-    vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u}) = 0 := by
-  apply Nat.eq_zero_of_le_zero
-  simpa only [SimpleGraph.minDegree_bot_eq_zero] using
-    connectivity_le_minDegree (⊥ : SimpleGraph WitnessVertex.{u})
-
-private theorem unitSensitivity {A : Arena} (actual erased : Realization A.signature)
-    (h : ¬ A.Law erased) [Subsingleton A.signature.Role] [IsEmpty A.signature.Anchor]
-    (ha : actual.anchor = erased.anchor) : Sensitivity A actual :=
-  ⟨fun i => ⟨erased, fun j hj => (hj (Subsingleton.elim j i)).elim, ha, h⟩, isEmptyElim⟩
 
 private abbrev boundSignature : Signature where
   Params := Σ V : Type u, Σ _ : Fintype V, DecidableEq V
@@ -64,13 +53,13 @@ def boundFamily : Registration boundArena.{u}
   actual := boundActual
   bridge := Iff.rfl
   variation := ⟨@six_le_vertexConnectivity_of_degree_ten.{u}, boundErased, boundErasedFails⟩
-  sensitivity := unitSensitivity _ _ boundErasedFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ boundErasedFails
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_ten_shapeL.{u}
     refine ⟨⟨WitnessVertex.{u}, inferInstance, inferInstance⟩, G, ⊥, ?_⟩
     change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u})
-    rw [h, emptyGraphConnectivity]
+    rw [h, ShapeL.emptyGraphConnectivity]
     decide
 
 def degreeTenBoundAudit :
@@ -140,13 +129,13 @@ def witnessFamily : Registration witnessArena.{u}
   actual := witnessActual
   bridge := Iff.rfl
   variation := ⟨exists_degree_ten_shapeL.{u}, witnessErased, witnessErasedFails⟩
-  sensitivity := unitSensitivity _ _ witnessErasedFails rfl
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ witnessErasedFails
   dependence := by
     intro _
     obtain ⟨G, _, _, _, _, _, h⟩ := exists_degree_ten_shapeL.{u}
     refine ⟨(), G, ⊥, ?_⟩
     change vertexConnectivity G ≠ vertexConnectivity (⊥ : SimpleGraph WitnessVertex.{u})
-    rw [h, emptyGraphConnectivity]
+    rw [h, ShapeL.emptyGraphConnectivity]
     decide
 
 def degreeTenWitnessAudit :

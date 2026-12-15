@@ -18,15 +18,15 @@ motivation_gids:
 
 Bašić and Potočnik ask this in §6, printed page 15 of arXiv:2612.18646v1.
 This dossier addresses composite-degree nonattainment and the exact minima
-at degrees four, six, eight, and ten. For every
+at degrees four, six, eight, ten, and twelve. For every
 composite integer $d$, every finite connected simple $d$-regular graph $G$
 of shape (L) satisfies $\kappa(G)\ge p(d)+1$, where $p(d)$ is the least
 prime divisor of $d$. Shape (L) uses the full automorphism group. It has
 two vertex orbits $U,W$ and two unordered edge orbits, one inside $U$ and
 one between $U$ and $W$. The statement covers both versions (L1) and (L2)
 of Lemma 7. The minimum connectivity among these graphs is three at degree
-four, four at degree six, five at degree eight, and six at degree ten.
-[Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503)
+four, four at degree six, five at degree eight, and six at degrees ten and twelve.
+[Original question](https://arxiv.org/html/2612.18646v1#S6.p2.1) · [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420) · [Issue #44430](https://github.com/the-omega-institute/trureturing/issues/44430) · [Issue #44468](https://github.com/the-omega-institute/trureturing/issues/44468) · [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
 ## Motivation
 
@@ -131,6 +131,24 @@ $(\kappa,a,r,t)$.
 - $(5,25,1,5)$ gives internal degree nine on twenty-five vertices, again
   violating the handshaking lemma.
 
+At degree twelve, the atom counts under $3 \le \kappa \le 5$ give
+$r=1$ or $(\kappa,a,r,t)$ in $\{(4,12,2,6),(5,15,2,6),(5,10,3,6)\}$.
+For $r=1$, label each atom vertex by its unique boundary neighbor. Each
+label occurs at most six times because $12=kt$ and $k\ge2$. Thus every
+vertex has an internal neighbor outside its own label class among its
+eleven internal neighbors. Odd internal degree gives transitivity on
+directed internal edges, so the stabilizer of a vertex is transitive on
+its internal neighbors. It fixes the vertex's own label and permutes the
+other labels. All eleven neighbors therefore lie in at most four equal
+nonempty label fibers of size at most six, contradicting primality of
+eleven. For $r>1$, the sum of label intersection sizes against all other
+atom vertices is $r(t-1)$. For pairs it is ten. The ten internal neighbors
+have a common intersection size, and at most four distinct nonneighbors
+each contribute at most two. The common size is therefore one and each
+nonneighbor contributes zero. All labels are distinct, exceeding the
+number of pairs. For triples the atom is a ten-vertex clique and its
+common intersection size $c$ would satisfy $9c=15$.
+
 ## Falsifier
 
 A finite connected simple composite-degree regular graph of shape (L)
@@ -147,6 +165,10 @@ requires the stated degree, vertex and edge orbits, and a five-vertex cut.
 A finite connected simple 10-regular graph of shape (L) with connectivity
 at most five would refute the degree-ten lower bound. The degree-ten
 witness requires degree ten, the stated vertex and unordered edge orbits
+under the full automorphism group, and a six-vertex separating set.
+A finite connected simple 12-regular graph of shape (L) with connectivity
+at most five would refute the degree-twelve bound. The degree-twelve
+witness requires degree twelve, the stated vertex and unordered edge orbits
 under the full automorphism group, and a six-vertex separating set.
 
 ## Evidence
@@ -191,17 +213,37 @@ edge transitivity. Deleting the six independent vertices separates the
 cliques. The lower bound then gives connectivity six.
 [Degree-ten Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTen.lean)
 
+The degree-twelve module proves `six_le_vertexConnectivity_of_degree_twelve`
+and `exists_degree_twelve_shapeL`. The construction uses two copies of the
+categorical product $K_3 \times K_6$ and six independent vertices indexed by
+a triangle label and a bit. Each independent vertex attaches to the six
+vertices with its triangle label in each copy. Internal edges have four
+common neighbors and crossing edges have zero, so every automorphism
+preserves the two vertex parts. Apply the same triangle-label permutation
+simultaneously in both product copies and on the independent vertices.
+Permuting the copies, the six-clique labels in both copies together, and
+the bit labels independently of the triangle labels gives the remaining
+symmetries needed for vertex and edge transitivity. Removing the six
+independent vertices separates the product copies.
+[Degree-twelve Lean statements and proofs](../D5/S3/Combinatorics/Graph/VertexConnectivity/ShapeLDegreeTwelve.lean)
+
+The 42-vertex graph is isomorphic to row 5772 of `two_n42.g6` in Nino Bašić's
+census. It has 180 product edges and 72 crossing edges.
+[Census](https://graphsym.net/) · [Two-edge-orbit archive](https://atlas.graphsym.net/SmallNumberOfEdgeOrbits/two-edge-orbits.tar.bz2)
+
 ## Triage
 
 The typed Scribe resolution records the composite-degree nonattainment
 clause as proved and binds it to the frozen lower-bound theorem. The same
 module certifies sharpness at degree four. The companion modules give the
-exact minima at degrees six, eight, and ten by universal bounds and connected
-examples. The typed Scribe resolution includes the frozen lower-bound and
-sharpness theorems for degrees eight and ten. [Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503)
+exact minima at degrees six, eight, ten, and twelve by universal bounds
+and connected examples. The typed Scribe resolution includes the frozen
+lower-bound and sharpness theorems for degrees eight, ten, and twelve.
+[Issue #44503](https://github.com/the-omega-institute/trureturing/issues/44503) · [Issue #44520](https://github.com/the-omega-institute/trureturing/issues/44520) · [Issue #44511](https://github.com/the-omega-institute/trureturing/issues/44511)
 
 ## ASSUMED-UNVERIFIED
 
-The exact minima at composite degrees above ten are outside this dossier's
-proved scope. Literature priority beyond the versioned paper and the screens
+The exact minima at composite degrees other than four, six, eight, ten,
+and twelve are outside this dossier's proved scope. Literature priority
+beyond the versioned paper and the screens
 recorded in the preregistration remains unverified. [Issue #44420](https://github.com/the-omega-institute/trureturing/issues/44420)
