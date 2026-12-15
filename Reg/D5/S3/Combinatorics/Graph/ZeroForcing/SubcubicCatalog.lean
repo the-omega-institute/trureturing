@@ -37,16 +37,12 @@ def coverageFamily : Registration arena (type_of% @covers_through_ten) where
     arena.Law actual rejected rejected_law
   dependence := by
     intro _
-    refine ⟨1, [0], [], ?_⟩
+    refine ⟨(1 : ℕ), ([0] : List ℕ), ([] : List ℕ), ?_⟩
     intro h
     have bad : Covers 1 [] := h.mp covers_one
     let G : SimpleGraph (Fin 1) := ⊥
-    have hc : G.Connected := by
-      constructor
-      · intro u v
-        rw [Subsingleton.elim v u]
-        exact SimpleGraph.Reachable.rfl
-      · infer_instance
+    let _ : DecidableRel G.Adj := fun u v => by dsimp [G]; infer_instance
+    have hc : G.Connected := SimpleGraph.Connected.of_subsingleton
     obtain ⟨c, hm, _⟩ := bad G hc (by intro v; simp [G])
     exact List.not_mem_nil hm
 
