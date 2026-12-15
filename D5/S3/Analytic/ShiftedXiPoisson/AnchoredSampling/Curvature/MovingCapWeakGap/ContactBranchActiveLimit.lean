@@ -31,7 +31,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWe
 
 noncomputable section
 
-private theorem active_energy_level_null {H D a : ℝ} (ha : 0 < a) :
+theorem active_energy_level_null {H D a : ℝ} (ha : 0 < a) :
     (volume : Measure (ℝ × ℝ)) {p | (H+D)*p.1^2+2*a*p.2 = 1} = 0 := by
   let level : Set (ℝ × ℝ) := {p | (H+D)*p.1^2+2*a*p.2 = 1}
   have hLevel : MeasurableSet level := measurableSet_eq_fun (by fun_prop) measurable_const
@@ -163,7 +163,7 @@ private theorem active_gate_volume_limit
     (hBound.mono fun _ hb => Eventually.of_forall hb) hMajorant hPointwise).congr'
       (hChange.mono fun _ h => h.symm)
 
-private def activeDepthChart (x : ℝ × ℝ) (s d : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+def activeDepthChart (x : ℝ × ℝ) (s d : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (x.1+s*p.1,x.2+s*p.1+s^2/d*p.2)
 
 private theorem active_depth_chart_tends_to {x : ℝ → ℝ × ℝ} {s d : ℝ → ℝ} {k : ℝ}
@@ -453,7 +453,7 @@ private theorem active_slice_coefficients
     simpa only [Function.comp_def,capRotationSeparation,Prod.fst,Prod.snd,sep] using hLimit
   · exact active_chart_mix_limit hRoot hRho hkPos hx hw hs hS hRatio p
 
-private theorem active_chart_map {s d : ℝ} (hs : 0 < s) (hd : 0 < d) (x : ℝ × ℝ) :
+theorem active_chart_map {s d : ℝ} (hs : 0 < s) (hd : 0 < d) (x : ℝ × ℝ) :
     (volume : Measure (ℝ × ℝ)).map (activeDepthChart x s d) =
       ENNReal.ofReal (d/s^3) • volume := by
   let V : Measure ℝ := volume
@@ -705,7 +705,7 @@ private theorem active_integral_at_chosen_reference
       (fun h => hp.not_ge ((active_chart_order he hs hd p).mp h.2))
   · exact active_slice_coefficients hRoot hk hw hx hX hEq hs hS hD hRatio hMu
 
-private theorem active_weighted_area {c a : ℝ} (hc : 0 < c) (ha : 0 < a) :
+theorem active_weighted_area {c a : ℝ} (hc : 0 < c) (ha : 0 < a) :
     (∫ p : ℝ × ℝ, if 0 ≤ p.2 ∧ c*p.1^2+2*a*p.2 < 1 then |p.1| else 0) =
       1/(4*a*c) := by
   let R := √(1/c)
