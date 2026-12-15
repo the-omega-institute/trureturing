@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2612.17056v2
 claim: "Equation (10.1) defines the original indicator sequence a_m, and Theorem 7 gives its rational 2-kernel rank and digit representation. Equation (11.3) defines the Thue–Morse-coupled Stern sequence, and Proposition 13 gives its five digit coordinates and transition matrices. Question 5 asks for minimal 2-Mahler equations, transcendence, and algebraic independence."
 strata_touched:
   - D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder
+  - D5/S1/Recurrence/DingThueMorse/MahlerOrder
 license: citation-only
 triage: anchor
 ---
@@ -51,7 +52,7 @@ relative to the Stern generating function.
 
 ### Original indicator at modulus two
 
-The original indicator at modulus two has least homogeneous order
+The generating series of $a_2$ has least homogeneous 2-Mahler order
 six. The proof checks the six digit coordinates against the original
 recurrence and uses polynomial independence of the first six
 dilations for the lower bound. Signed observation minors give an
@@ -60,8 +61,8 @@ attaining operator.
 
 ### Thue–Morse-coupled Stern series
 
-The Thue–Morse formalization uses equation (11.3) for the recurrence
-and Proposition 13 for the digit system. It gives least homogeneous
-2-Mahler order four by proving polynomial independence of the first
-four dilations and constructing an attaining operator from signed
-observation minors.
+The generating series of $s_{\mathrm{TM}}$ has least homogeneous
+2-Mahler order four. The repository proof uses linear independence
+over $\mathbb Q[x]$ of the first four dilations and constructs an
+attaining operator from signed observation minors.
+[Thue–Morse dossier](../../Problems/ding-2026-thue-morse-mahler-order.md)
