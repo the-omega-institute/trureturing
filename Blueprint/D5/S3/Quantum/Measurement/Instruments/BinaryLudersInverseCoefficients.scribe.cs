@@ -36,7 +36,8 @@ internal sealed class BinaryLudersInverseCoefficientsDocument : IScribeDocumentD
                         + "common value, each gap product contributes hⁿ. At the limit the absolute "
                         + "numerators are the coefficients of a single binomial power. They sum to one, "
                         + "including at zero and one. For n ≥ 1, compare a column with a nonzero scaled "
-                        + "limit to its neighbor. The signs oppose, so this contrast has order h⁻ⁿ."))),
+                        + "limit to its neighbor. The products of corresponding entries are nonpositive, "
+                        + "including at zero entries, so this contrast has order h⁻ⁿ."))),
                 DescribeRole.Theorem))));
 
     private static Formula Entries()

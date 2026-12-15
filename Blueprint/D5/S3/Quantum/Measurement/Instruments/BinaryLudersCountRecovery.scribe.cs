@@ -40,7 +40,8 @@ internal sealed class BinaryLudersCountRecoveryDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "For natural r and N and any strictly increasing list of r real nodes, B_N sends a "
                         + "population p to the vector of binomial-mixture coefficients. A population is a nonnegative "
-                        + "vector whose entries sum to one. Injective means "
+                        + "vector whose entries sum to one. The output is a probability law for nodes in [0, 1]. "
+                        + "Injective means "
                         + "that every two populations with equal images are equal. For an effect with "
                         + "r ≥ 1 spectral values, the first informative length is r − 1. For a scalar effect "
                         + "the spectral population is fixed, so zero steps suffice. Binomial expansion "
@@ -52,7 +53,7 @@ internal sealed class BinaryLudersCountRecoveryDocument : IScribeDocumentDefinit
                         + "identity for Lagrange interpolation puts these weights in the kernel of the count "
                         + "matrix. Each column has total mass one, so the weights sum to zero. Normalizing "
                         + "their positive and negative parts gives two populations with identical count "
-                        + "laws and total variation one."))),
+                        + "vectors and total variation one."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("binary-luders-inverse-modulus"),
@@ -70,10 +71,10 @@ internal sealed class BinaryLudersCountRecoveryDocument : IScribeDocumentDefinit
                         + "between two columns of B⁻¹. The signed gain theorem "
                         + "gives the bound for mass-zero perturbations. The inverse preserves total "
                         + "mass, so normalizing the positive and negative parts of a maximizing column "
-                        + "difference produces populations with distance one and count-law distance 1/A.")),
+                        + "difference produces populations with distance one and count-vector distance 1/A.")),
                     Paragraph(Math(Disp(AttainedBudget()))),
                     Paragraph(Text(
-                        "At a nonnegative count-law error budget s, interpolate between the attaining "
+                        "At a nonnegative count-vector error budget s, interpolate between the attaining "
                         + "populations with weight min(1, A s). This realizes the exact capped modulus. "
                         + "[Ipsen and Selee, §3](https://doi.org/10.1137/090752948)"))),
                 DescribeRole.Theorem))));

@@ -18,7 +18,7 @@ At n + 1 strictly ordered nodes in [0, 1], fix row j and omit its node. Write C 
 
 Replacing each factor by (1 − λᵢ)z + λᵢ and taking the absolute value of the difference product gives the absolute entries. Homogenizing the signed product and evaluating at (λ, 1 − λ) yields the Lagrange cardinal polynomial after division by the difference product. [Allen and Kirby, §2.2](https://arxiv.org/abs/2005.03251)
 
-If all nodes have distinct fixed relative offsets at scale h and approach one common value, each gap product contributes hⁿ. At the limit the absolute numerators are the coefficients of a single binomial power. They sum to one, including at zero and one. For n ≥ 1, compare a column with a nonzero scaled limit to its neighbor. The signs oppose, so this contrast has order h⁻ⁿ.
+If all nodes have distinct fixed relative offsets at scale h and approach one common value, each gap product contributes hⁿ. At the limit the absolute numerators are the coefficients of a single binomial power. They sum to one, including at zero and one. For n ≥ 1, compare a column with a nonzero scaled limit to its neighbor. The products of corresponding entries are nonpositive, including at zero entries, so this contrast has order h⁻ⁿ.
 
 ## References
 

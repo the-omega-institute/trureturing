@@ -18,7 +18,7 @@ For n + 1 strictly ordered spectral values in [0, 1] and n ≥ 1, let C be the i
 
 The weighted omitted-factor sum has one interlacing root in each spectral gap in the original variable. Those roots lie strictly inside the unit interval even when the spectrum contains zero and one. Their transformed roots give a positive affine-factor product. The binomially normalized coefficients are the inverse column norms and form a positive log-concave sequence.
 
-An adjacent norm sum dominates the sum for any two distinct counts. The checkerboard signs make the total variation between adjacent inverse columns exactly half their norm sum. Substitution in inverse_gain_and_modulus gives the same sharp population bound and attainable error-budget modulus with the adjacent formula.
+An adjacent norm sum dominates the sum for any two distinct counts. The products of corresponding entries in adjacent columns are nonpositive. This makes the total variation between adjacent inverse columns exactly half their norm sum. Substitution in inverse_gain_and_modulus gives the same sharp population bound and attainable error-budget modulus with the adjacent formula.
 
 ## References
 

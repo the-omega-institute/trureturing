@@ -33,7 +33,8 @@ internal sealed class BinaryLudersAdjacentGainDocument : IScribeDocumentDefiniti
                         + "and form a positive log-concave sequence.")),
                     Paragraph(Text(
                         "An adjacent norm sum dominates the sum for any two distinct counts. "
-                        + "The checkerboard signs make the total variation between adjacent "
+                        + "The products of corresponding entries in adjacent columns are nonpositive. This makes "
+                        + "the total variation between adjacent "
                         + "inverse columns exactly half their norm sum. Substitution in "
                         + "inverse_gain_and_modulus gives the same sharp population bound "
                         + "and attainable error-budget modulus with the adjacent formula."))),
