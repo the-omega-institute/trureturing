@@ -48,9 +48,10 @@ private theorem setSensitivity (arena : Arena.{u + 1, u, 0, u, 0})
     Sensitivity arena actual := by
   constructor
   · intro i
-    haveI : Subsingleton arena.signature.Role := hSignature ▸ inferInstanceAs (Subsingleton Unit)
+    have hRole : Subsingleton arena.signature.Role :=
+      hSignature ▸ inferInstanceAs (Subsingleton Unit)
     have hAnchor : IsEmpty arena.signature.Anchor := hSignature ▸ inferInstanceAs (IsEmpty Empty)
-    exact ⟨rejected, (fun j hj => (hj (Subsingleton.elim j i)).elim),
+    exact ⟨rejected, (fun j hj => (hj (@Subsingleton.elim _ hRole j i)).elim),
       funext (fun e => (hAnchor.false e).elim), h⟩
   · intro e
     have hAnchor : IsEmpty arena.signature.Anchor := hSignature ▸ inferInstanceAs (IsEmpty Empty)
@@ -60,22 +61,25 @@ private def actualClosure : Realization setSignature.{u} :=
   realize setSignature (fun _ p A => @closure p.V p.finite p.decEq p.graph p.decAdj A)
     (fun e => nomatch e)
 
-private theorem closureDepends : ObservationalDependence setSignature.{u} actualClosure :=
-  fun _ => ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
+private theorem closureDepends : ObservationalDependence setSignature.{u} actualClosure := by
+  rintro ⟨⟩
+  exact ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
 
 private def actualBoundary : Realization setSignature.{u} :=
   realize setSignature (fun _ p A => @boundary p.V p.finite p.decEq p.graph p.decAdj A)
     (fun e => nomatch e)
 
-private theorem boundaryDepends : ObservationalDependence setSignature.{u} actualBoundary :=
-  fun _ => ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
+private theorem boundaryDepends : ObservationalDependence setSignature.{u} actualBoundary := by
+  rintro ⟨⟩
+  exact ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
 
 private def actualOpposite : Realization setSignature.{u} :=
   realize setSignature (fun _ p A => @opposite p.V p.finite p.decEq p.graph p.decAdj A)
     (fun e => nomatch e)
 
-private theorem oppositeDepends : ObservationalDependence setSignature.{u} actualOpposite :=
-  fun _ => ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
+private theorem oppositeDepends : ObservationalDependence setSignature.{u} actualOpposite := by
+  rintro ⟨⟩
+  exact ⟨edgeParameters, ∅, {⟨false⟩}, by decide⟩
 
 private abbrev closureMembershipArena : Arena where
   signature := setSignature.{u}
@@ -86,9 +90,11 @@ private abbrev closureMembershipArena : Arena where
 
 private theorem closureMembershipRejects : ¬ closureMembershipArena.{u}.Law emptySet := by
   intro h
-  exact Finset.notMem_empty ⟨false⟩
-    ((@h TwoVertices inferInstance inferInstance ⊤ inferInstance {⟨false⟩} ⟨false⟩).mpr
-      (Or.inl (show (⟨false⟩ : TwoVertices.{u}) ∈ ({⟨false⟩} : Finset TwoVertices.{u}) by simp)))
+  let v : TwoVertices.{u} := ⟨false⟩
+  have hv : v ∈ (∅ : Finset TwoVertices.{u}) := by
+    apply (@h TwoVertices inferInstance inferInstance ⊤ inferInstance {⟨false⟩} v).mpr
+    exact Or.inl (by simp)
+  exact Finset.notMem_empty v hv
 
 def closureMembershipFamily :
     Registration closureMembershipArena.{u} (type_of% @mem_closure.{u}) where
@@ -102,7 +108,8 @@ def closureMembershipAudit :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@mem_closure.{u}) (Realization setSignature.{u}) Unit Unit where
   unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.closureMembershipUnit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.closureMembershipFamily
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.closureMembershipFamily
   realizationSource := none
   generated := false
   arena := .source ⟨closureMembershipArena.{u}⟩
@@ -141,11 +148,11 @@ private abbrev boundaryMembershipArena : Arena where
 
 private theorem boundaryMembershipRejects : ¬ boundaryMembershipArena.{u}.Law emptySet := by
   intro h
-  exact Finset.notMem_empty ⟨true⟩
-    ((@h TwoVertices inferInstance inferInstance ⊤ inferInstance {⟨false⟩} ⟨true⟩).mpr
-      ((show (⟨true⟩ : TwoVertices.{u}) ∉ ({⟨false⟩} : Finset TwoVertices.{u}) ∧
-        ∃ a ∈ ({⟨false⟩} : Finset TwoVertices.{u}), (⊤ : SimpleGraph TwoVertices.{u}).Adj a ⟨true⟩
-      by decide)))
+  let v : TwoVertices.{u} := ⟨true⟩
+  have hv : v ∈ (∅ : Finset TwoVertices.{u}) := by
+    apply (@h TwoVertices inferInstance inferInstance ⊤ inferInstance {⟨false⟩} v).mpr
+    decide
+  exact Finset.notMem_empty v hv
 
 def boundaryMembershipFamily :
     Registration boundaryMembershipArena.{u} (type_of% @mem_boundary.{u}) where
@@ -159,7 +166,8 @@ def boundaryMembershipAudit :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@mem_boundary.{u}) (Realization setSignature.{u}) Unit Unit where
   unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.boundaryMembershipUnit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.boundaryMembershipFamily
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.boundaryMembershipFamily
   realizationSource := none
   generated := false
   arena := .source ⟨boundaryMembershipArena.{u}⟩
@@ -198,9 +206,11 @@ private abbrev oppositeMembershipArena : Arena where
 
 private theorem oppositeMembershipRejects : ¬ oppositeMembershipArena.{u}.Law emptySet := by
   intro h
-  exact Finset.notMem_empty ⟨false⟩
-    ((@h TwoVertices inferInstance inferInstance ⊤ inferInstance ∅ ⟨false⟩).mpr
-      ((show (⟨false⟩ : TwoVertices.{u}) ∉ closure (⊤ : SimpleGraph TwoVertices.{u}) ∅ by decide)))
+  let v : TwoVertices.{u} := ⟨false⟩
+  have hv : v ∈ (∅ : Finset TwoVertices.{u}) := by
+    apply (@h TwoVertices inferInstance inferInstance ⊤ inferInstance ∅ v).mpr
+    decide
+  exact Finset.notMem_empty v hv
 
 def oppositeMembershipFamily :
     Registration oppositeMembershipArena.{u} (type_of% @mem_opposite.{u}) where
@@ -214,7 +224,8 @@ def oppositeMembershipAudit :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@mem_opposite.{u}) (Realization setSignature.{u}) Unit Unit where
   unitName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.oppositeMembershipUnit
-  realizationName := `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.oppositeMembershipFamily
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.Fragments.oppositeMembershipFamily
   realizationSource := none
   generated := false
   arena := .source ⟨oppositeMembershipArena.{u}⟩
