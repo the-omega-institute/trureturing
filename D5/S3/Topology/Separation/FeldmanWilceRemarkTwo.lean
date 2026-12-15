@@ -132,7 +132,9 @@ private theorem remark_two_first_counterexample :
   exact no_omega_limit_point n univ hn
 
 /-- The first question of Remark 2 has a negative answer already in `Type`. -/
-theorem not_finiteCliqueProperty_imp_omegaLimitPointCompact : ¬ OmegaLimitPointCompactNecessaryQuestion.{0} := by
+theorem not_finiteCliqueProperty_imp_omegaLimitPointCompact :
+    ¬ (∀ (X : Type) (t : TopologicalSpace X),
+      @FiniteCliqueProperty X t → @OmegaLimitPointCompact X t) := by
   intro h
   obtain ⟨_, _, hFinite, hNotCompact⟩ := remark_two_first_counterexample
   exact hNotCompact (h LowerNat inferInstance hFinite)

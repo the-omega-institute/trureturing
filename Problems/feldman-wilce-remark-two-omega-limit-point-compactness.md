@@ -80,7 +80,7 @@ Lean report, blueprint emission, and the refutation's first freeze all
 completed through `make` with exit code 0.
 [Lean source](../D5/S3/Topology/Separation/FeldmanWilceRemarkTwo.lean#L135) · [Emitted blueprint](../Blueprint/D5/S3/Topology/Separation/FeldmanWilceRemarkTwo.md) · [Freeze record](../Golden/Frozen/state/D5/S3/Topology/Separation/FeldmanWilceRemarkTwo.lean.json)
 
-Source-bound Reg registration and CI remain pending.
+The inspector accepted the source-bound Reg registration for the exact topology readout with `source-equivalence` and status `declared_validated`, the repository-scoped Reg report and re-freeze passed, and CI remains pending.
 
 The inspected paper and pinned authors' companion state the necessity
 question as unresolved. The bounded checks recorded in issue #44555 did
