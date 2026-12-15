@@ -8,6 +8,7 @@ set_option relaxedAutoImplicit false
 namespace Reg.D5.S3.Combinatorics.SetFamilies.CrossUnionShifts
 
 open LeanInformationAudit Finset
+open scoped BigOperators
 open _root_.D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (sensitivity)
@@ -69,7 +70,10 @@ def walkArena : Arena where
   signature := signature
   Law R := ∀ {n t : ℕ} {G : Fin 3 → CubeFamily n}, CrossOmit t G →
     ((show ℕ from R.readout () n G) : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) ∧
-      (n < t → productCard G = 0)
+      (n < t → productCard G = 0) ∧
+      (t ≤ n → ∃ g : Fin 3 → ℕ, (∀ j, g j ≤ n) ∧ 3*t ≤ ∑ j, g j ∧
+        productCard G ≤ ∏ j, hitCount n (g j)) ∧
+      (t = n → productCard G ≤ 1 ∧ (productCard G = 1 ↔ ∀ j, G j = {∅}))
 
 private theorem walk_rejected : ¬ walkArena.Law rejected := by
   intro h

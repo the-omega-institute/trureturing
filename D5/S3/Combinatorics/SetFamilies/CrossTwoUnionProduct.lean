@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Fin.VecNotation]
    utility: none
-   digest: The product of three cross two-union families is maximized only by a common powerset. -/
+   digest: The optimal cross two-union product is zero below dimension two. In higher dimensions equality requires a common powerset. -/
 
 import D5.S3.Combinatorics.SetFamilies.CrossUnionDensity
 import Mathlib.Data.Fin.VecNotation

@@ -886,7 +886,7 @@ theorem cross_two_bound_and_maximal {n : ℕ} {G : Fin 3 → CubeFamily n} (hG :
     obtain ⟨A,hA,hSize⟩ := he (hcard.trans h) j
     obtain ⟨B,hB,hBA⟩ := hpre j A hA
     exact ⟨B,hB,hBA.trans hSize⟩
-  · have h := (family_walk_product hG).2 (by omega)
+  · have h := (family_walk_product hG).2.1 (by omega)
     simp [sharpProductLimit,hn,h]
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct

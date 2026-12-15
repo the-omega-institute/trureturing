@@ -565,7 +565,9 @@ private theorem shift_induction {n t : ℕ} (P : (Fin 3 → Finset (Finset (Fin 
 
 /-! ## Finite random walks -/
 
-private def hitCount : ℕ → ℕ → ℕ
+/-- The number of length-n walks that reach the given positive level,
+with steps +1 and -2. Level zero is reached at the initial position. -/
+def hitCount : ℕ → ℕ → ℕ
   | 0, gap => if gap = 0 then 1 else 0
   | n+1, 0 => 2^(n+1)
   | n+1, gap+1 => hitCount n gap + hitCount n (gap+3)
@@ -644,14 +646,9 @@ private theorem hitCount_eq_card (n gap : ℕ) :
   rw [hitCount_eq_sum,Finset.card_filter]
 
 private theorem words_reaching_bound {n gap : ℕ} (F : Finset (Fin n → Bool))
-    (hF : ∀ w ∈ F, reaches n gap w = true) :
-    (F.card : ℝ) ≤ 2^n*walkRoot^gap := by
-  have hsub : F ⊆ univ.filter (fun w => reaches n gap w = true) :=
-    fun w hw => mem_filter.mpr ⟨mem_univ _,hF w hw⟩
-  have hcard := card_le_card hsub
-  rw [← hitCount_eq_card n gap] at hcard
-  exact (by exact_mod_cast hcard : (F.card : ℝ) ≤ hitCount n gap).trans
-    (hitCount_le walkRoot_bounds.1 walkRoot_bounds.2.2 n gap)
+    (hF : ∀ w ∈ F, reaches n gap w = true) : F.card ≤ hitCount n gap := by
+  rw [hitCount_eq_card]
+  exact card_le_card fun w hw => mem_filter.mpr ⟨mem_univ _,hF w hw⟩
 
 private def prefixScore {n : ℕ} (word : Fin n → Bool) (length : ℕ) : ℤ :=
   ∑ i : Fin n, (if i.val < length then if word i then 1 else -2 else 0)
@@ -764,16 +761,16 @@ private theorem reaches_maxPrefix {n : ℕ} (B : Finset (Fin n)) :
   obtain ⟨k,hk,he⟩ := mem_image.mp hm
   exact ⟨k,Nat.lt_succ_iff.mp (mem_range.mp hk),by omega⟩
 
-private theorem rightClosed_walk_product {n t : ℕ} (ht : 1 ≤ t)
+private theorem rightClosed_walk_counts {n t : ℕ} (ht : 1 ≤ t)
     {G : Fin 3 → Finset (Finset (Fin n))} (hG : ∀ j, RightClosed (G j))
     (hcross : CrossOmit t G) (hnon : ∀ j, (G j).Nonempty) :
-    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
+    ∃ g : Fin 3 → ℕ, (∀ j, g j ≤ n) ∧ 3*t ≤ ∑ j, g j ∧
+      productCard G ≤ ∏ j, hitCount n (g j) := by
   classical
-  rw [productCard, Nat.cast_prod]
   choose B hB hmin using fun j => (G j).exists_min_image maxPrefix (hnon j)
   have htn : t ≤ n := by have hb := hcross B hB; omega
   let g (j : Fin 3) := maxPrefix (B j)
-  have hc (j : Fin 3) : ((G j).card : ℝ) ≤ (2:ℝ)^n*walkRoot^(g j) := by
+  have hc (j : Fin 3) : (G j).card ≤ hitCount n (g j) := by
     apply le_trans _ (words_reaching_bound ((G j).image complementWord) ?_)
     · rw [card_image_of_injective _ (complementWord_injective n)]
     · rintro w hw
@@ -789,14 +786,21 @@ private theorem rightClosed_walk_product {n t : ℕ} (ht : 1 ≤ t)
     simpa [g] using h
   have hInt : (3*t:ℤ) ≤ ∑ j : Fin 3, (g j : ℤ) := hi.trans (sum_le_sum (fun j _ => hEach j))
   have hNat : 3*t ≤ ∑ j : Fin 3, g j := by exact_mod_cast hInt
-  have hq := walkRoot_bounds
-  calc
-    _ ≤ ∏ j : Fin 3, ((2:ℝ)^n*walkRoot^(g j)) := prod_le_prod₀ (by intro j _; positivity) (fun j _ => hc j)
-    _ = (2:ℝ)^(3*n)*walkRoot^(∑ j : Fin 3, g j) := by
-      rw [prod_mul_distrib, prod_pow_eq_pow_sum univ g walkRoot]
-      simp [pow_mul,Nat.mul_comm]
-    _ ≤ (2:ℝ)^(3*n)*walkRoot^(3*t) := mul_le_mul_of_nonneg_left
-      (pow_le_pow_of_le_one hq.1 (hq.2.1.trans (by norm_num)) hNat) (by positivity)
+  have hb (j : Fin 3) : g j ≤ n := by
+    obtain ⟨k,hk,hs⟩ := (reaches_iff_prefixScore _).mp (reaches_maxPrefix (B j))
+    have h : prefixScore (complementWord (B j)) k ≤ (k : ℤ) := by
+      have he : ∑ i : Fin n, (if i.val < k then (1 : ℤ) else 0) = k := by
+        rw [← sum_filter]
+        simp [Fin.card_filter_val_lt, hk]
+      rw [prefixScore,← he]
+      exact sum_le_sum fun i _ => by
+        by_cases hi : i.val < k
+        · cases hw : complementWord (B j) i <;> norm_num [hi,hw]
+        · simp [hi]
+    have hk' : (k : ℤ) ≤ (n : ℤ) := by exact_mod_cast hk
+    change maxPrefix (B j) ≤ n
+    exact_mod_cast hs.trans (h.trans hk')
+  exact ⟨g,hb,hNat,prod_le_prod fun j _ => hc j⟩
 
 private theorem productCard_shift {n : ℕ} (G : Fin 3 → CubeFamily n) (x y : Fin n) :
     productCard (fun j => shiftFamily x y (G j)) = productCard G := by
@@ -861,44 +865,100 @@ theorem compress_to_rightClosed {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : C
     exact ⟨T,hT,hTB.trans hBA⟩
 
 
-private theorem walk_product_unrestricted {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
-    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
+private theorem walk_counts {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G)
+    (htn : t ≤ n) : ∃ g : Fin 3 → ℕ, (∀ j, g j ≤ n) ∧ 3*t ≤ ∑ j, g j ∧
+      productCard G ≤ ∏ j, hitCount n (g j) := by
   classical
   by_cases ht : t=0
-  · rw [ht, Nat.mul_zero,pow_zero,mul_one,productCard,Nat.cast_prod]
-    have hc (j : Fin 3) : ((G j).card : ℝ) ≤ (2:ℝ)^n := by
+  · subst t
+    refine ⟨fun _ => 0,fun _ => Nat.zero_le _,by simp,?_⟩
+    have hc (j : Fin 3) : (G j).card ≤ hitCount n 0 := by
       have h : (G j).card ≤ 2^n := by simpa [Fintype.card_fin] using card_le_univ (G j)
-      exact_mod_cast h
-    calc
-      _ ≤ ∏ _j : Fin 3, (2:ℝ)^n := by
-        apply prod_le_prod₀
-        · intro j _; positivity
-        · intro j _; exact hc j
-      _ = _ := by simp [pow_mul,Nat.mul_comm]
+      cases n <;> simpa [hitCount] using h
+    exact prod_le_prod fun j _ => hc j
   by_cases hzero : productCard G = 0
-  · rw [hzero,Nat.cast_zero]
-    exact mul_nonneg (by positivity) (pow_nonneg walkRoot_bounds.1 _)
+  · exact ⟨fun _ => t,fun _ => htn,by simp [Nat.mul_comm],by simp [hzero]⟩
   obtain ⟨C,hC,hR,hcard,_,_⟩ := compress_to_rightClosed hG
   have hN (j : Fin 3) : (C j).Nonempty := by
     by_contra! hj
     have hZeroC : productCard C = 0 := prod_eq_zero (mem_univ j) (card_eq_zero.mpr hj)
     exact hzero (hcard.symm.trans hZeroC)
   rw [← hcard]
-  exact rightClosed_walk_product (by omega) hR hC hN
+  exact rightClosed_walk_counts (by omega) hR hC hN
 
-/-- The random-walk estimate for three cross-union families, with zero product
-when the required deficit exceeds the ground-set size. -/
+private theorem walk_counts_to_real {n t : ℕ} {G : Fin 3 → CubeFamily n} {g : Fin 3 → ℕ}
+    (hNat : 3*t ≤ ∑ j, g j) (hc : productCard G ≤ ∏ j, hitCount n (g j)) :
+    (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) := by
+  have hq := walkRoot_bounds
+  calc
+    _ ≤ ∏ j : Fin 3, (hitCount n (g j) : ℝ) := by exact_mod_cast hc
+    _ ≤ ∏ j : Fin 3, ((2:ℝ)^n*walkRoot^(g j)) :=
+      prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => hitCount_le hq.1 hq.2.2 n (g j))
+    _ = (2:ℝ)^(3*n)*walkRoot^(∑ j : Fin 3, g j) := by
+      rw [prod_mul_distrib, prod_pow_eq_pow_sum univ g walkRoot]
+      simp [pow_mul,Nat.mul_comm]
+    _ ≤ (2:ℝ)^(3*n)*walkRoot^(3*t) := mul_le_mul_of_nonneg_left
+      (pow_le_pow_of_le_one hq.1 (hq.2.1.trans (by norm_num)) hNat) (by positivity)
+
+private theorem productAtFullDeficit {n : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit n G) :
+    productCard G ≤ 1 ∧ (productCard G = 1 ↔ ∀ j, G j = {∅}) := by
+  classical
+  by_cases hN : ∀ j, (G j).Nonempty
+  · choose T hT using hN
+    have he (j : Fin 3) : G j = {∅} := by
+      apply Finset.Subset.antisymm
+      · intro A hA
+        let S (i : Fin 3) := if i=j then A else T i
+        have hS (i : Fin 3) : S i ∈ G i := by by_cases hi : i=j <;> simp_all [S]
+        have hc := hG S hS
+        have he : univ.biUnion S = ∅ := card_eq_zero.mp (by omega)
+        apply mem_singleton.mpr
+        apply eq_empty_iff_forall_notMem.mpr
+        intro x hx
+        have hm : x ∈ univ.biUnion S := mem_biUnion.mpr ⟨j,mem_univ _,by simpa [S] using hx⟩
+        simpa [he] using hm
+      · intro A hA
+        have hT' : T j = ∅ := by
+          have hc := hG T hT
+          have he : univ.biUnion T = ∅ := card_eq_zero.mp (by omega)
+          apply eq_empty_iff_forall_notMem.mpr
+          intro x hx
+          have hm := mem_biUnion.mpr ⟨j,mem_univ _,hx⟩
+          simpa [he] using hm
+        rw [mem_singleton.mp hA,←hT']
+        exact hT j
+    simp [productCard,he]
+  · push Not at hN
+    obtain ⟨j,hj⟩ := hN
+    have hz : productCard G = 0 := prod_eq_zero (mem_univ j) (card_eq_zero.mpr hj)
+    refine ⟨by simp [hz],?_⟩
+    constructor
+    · simp [hz]
+    · intro he
+      have hbad : (∅ : Finset (Fin n)) ∈ G j := by simp [he]
+      simpa [hj] using hbad
+
+/-- Finite walk counts and the associated exponential estimate for cross-union products. -/
 theorem family_walk_product {n t : ℕ} {G : Fin 3 → CubeFamily n} (hG : CrossOmit t G) :
     (productCard G : ℝ) ≤ (2:ℝ)^(3*n)*((Real.sqrt 5-1)/2)^(3*t) ∧
-      (n < t → productCard G = 0) := by
-  refine ⟨walk_product_unrestricted hG,fun ht => ?_⟩
+      (n < t → productCard G = 0) ∧
+      (t ≤ n → ∃ g : Fin 3 → ℕ, (∀ j, g j ≤ n) ∧ 3*t ≤ ∑ j, g j ∧
+        productCard G ≤ ∏ j, hitCount n (g j)) ∧
+      (t = n → productCard G ≤ 1 ∧ (productCard G = 1 ↔ ∀ j, G j = {∅})) := by
   classical
-  have hEmpty : ∃ j, G j = ∅ := by
-    by_contra! hAll
-    choose T hT using hAll
-    have h := hG T hT
-    omega
-  obtain ⟨j,hj⟩ := hEmpty
-  exact prod_eq_zero (mem_univ j) (by simp [hj])
+  have hz (ht : n<t) : productCard G = 0 := by
+    have he : ∃ j, G j = ∅ := by
+      by_contra! hAll
+      choose T hT using hAll
+      have h := hG T hT
+      omega
+    obtain ⟨j,hj⟩ := he
+    exact prod_eq_zero (mem_univ j) (by simp [hj])
+  refine ⟨?_,hz,walk_counts hG,fun h => productAtFullDeficit (h ▸ hG)⟩
+  by_cases ht : t ≤ n
+  · obtain ⟨g,_,hg,hc⟩ := walk_counts hG ht
+    exact walk_counts_to_real hg hc
+  · rw [hz (by omega),Nat.cast_zero]
+    exact mul_nonneg (by positivity) (pow_nonneg walkRoot_bounds.1 _)
 
 end D5.S3.Combinatorics.SetFamilies.CrossTwoUnionProduct
