@@ -46,40 +46,6 @@ open ContactCapCurvature ContactCurve ContactDeficit ContactJointDirection Conta
 open ContactOptimizerInvariantLaw ContactProfile ContactRegularity ContactSignedDensity
 open ContactSlope ContactSublevelVolume ReflectedQuadraticSlice
 
-private theorem normalized_energy_rate {e μ H D a s d L M ε R : ℝ} {x p : ℝ × ℝ}
-    (hs : 0 < s) (hd : 0 < d) (hx : x.1 = x.2)
-    (hMu : |μ/d-2*a| ≤ M*ε) (hp : |p.2| ≤ R)
-    (hE :
-      let z := activeDepthChart x s d p
-      |e-(μ*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2)| ≤ L*ε*s^2) :
-    |(s^2-e)/s^2-(1-(H*p.1^2+D*(p.1+s/d*p.2)^2+2*a*p.2))| ≤ (L+M*R)*ε := by
-  let z := activeDepthChart x s d p
-  let Q := H*p.1^2+D*(p.1+s/d*p.2)^2
-  let E := μ*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2
-  have hZ : z.2-z.1 = s^2/d*p.2 := by dsimp [z,activeDepthChart]; rw [hx]; ring
-  have hX : z.1-x.1 = s*p.1 := by dsimp [z,activeDepthChart]; ring
-  have hY : z.2-x.2 = s*(p.1+s/d*p.2) := by dsimp [z,activeDepthChart]; ring
-  have hScale : E/s^2 = Q+(μ/d)*p.2 := by
-    unfold E Q
-    rw [hZ,hX,hY]
-    field_simp [hs.ne',hd.ne']
-    ring
-  change |e-E| ≤ _ at hE
-  have hScaled : |e/s^2-E/s^2| ≤ L*ε := by
-    rw [← sub_div,abs_div,abs_of_pos (sq_pos_of_pos hs)]
-    exact (div_le_iff₀ (sq_pos_of_pos hs)).2 hE
-  have hOffset : |(μ/d-2*a)*p.2| ≤ M*ε*R := by
-    rw [abs_mul]
-    exact mul_le_mul hMu hp (abs_nonneg _) ((abs_nonneg _).trans hMu)
-  have hRewrite : (s^2-e)/s^2-(1-(Q+2*a*p.2)) =
-      -(e/s^2-E/s^2)-((μ/d-2*a)*p.2) := by
-    rw [hScale,sub_div,div_self (sq_pos_of_pos hs).ne']
-    ring
-  change |(s^2-e)/s^2-(1-(Q+2*a*p.2))| ≤ _
-  rw [hRewrite,show -(e/s^2-E/s^2)-((μ/d-2*a)*p.2) =
-      -((e/s^2-E/s^2)+(μ/d-2*a)*p.2) by ring, abs_neg]
-  exact (abs_add_le ..).trans ((add_le_add hScaled hOffset).trans_eq (by ring))
-
 private theorem two_point_rate {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {p₀ : E}
     (h : ContDiffAt ℝ 2 f p₀) :
@@ -309,9 +275,9 @@ private theorem reference_energy_rate {rho k : ℝ} (hRoot : anchorRadialNumerat
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ t w x z,
       ((t,w),x) ∈ Metric.ball o R → ((t,w),z) ∈ Metric.ball o R →
       (t,w,x,x) ∈ Metric.ball o' R → (t,w,x,z) ∈ Metric.ball o' R →
-      x.1 = x.2 →
       let grad := movingGradient rho ((t,w),x)
       grad.1+grad.2 = 0 →
+      grad.2*(x.2-x.1) = 0 →
       |normalizedReferenceExcess rho w (t,x,z) -
         (grad.2*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2)| ≤
           C*(t^2+max ‖((t,w),x)-o‖ ‖((t,w),z)-o‖)*‖z-x‖^2 := by
@@ -320,7 +286,7 @@ private theorem reference_energy_rate {rho k : ℝ} (hRoot : anchorRadialNumerat
   obtain ⟨C,R,hC,hR,hDepth⟩ := depth_energy_rate hRoot hkDef
   obtain ⟨B,S,hB,hS,hAngle⟩ := alignment_error_bound hRho hk
   refine ⟨C+B,min R S,add_nonneg hC hB,lt_min hR hS,?_⟩
-  intro t w x z hx hz hxx hxz hEq grad hGrad
+  intro t w x z hx hz hxx hxz grad hGrad hComp
   have hD' := hDepth (t,w) x z (Metric.ball_subset_ball (min_le_left _ _) hx)
     (Metric.ball_subset_ball (min_le_left _ _) hz)
   have hA' := hAngle t w x z (Metric.ball_subset_ball (min_le_right _ _) hxx)
@@ -330,9 +296,9 @@ private theorem reference_energy_rate {rho k : ℝ} (hRoot : anchorRadialNumerat
   let quad := H*(z.1-x.1)^2+D*(z.2-x.2)^2
   let R' := max ‖((t,w),x)-o‖ ‖((t,w),z)-o‖
   have hLinear : grad.1*(z.1-x.1)+grad.2*(z.2-x.2) = lin := by
-    rw [show grad.1 = -grad.2 by linarith only [hGrad], hEq]
+    rw [show grad.1 = -grad.2 by linarith only [hGrad]]
     unfold lin
-    ring
+    nlinarith only [hComp]
   have hBnd : |ref-lin-quad| ≤ C*R'*‖z-x‖^2 := by
     dsimp only at hD'
     change |ref-(grad.1*(z.1-x.1)+grad.2*(z.2-x.2))-quad| ≤ _ at hD'
@@ -469,6 +435,164 @@ theorem chart_proximity {t w s d R K k r : ℝ} {x p : ℝ × ℝ}
   exact ⟨hA x hXK,hA z hZK,hB x hXK,hB z hZK,hdist⟩
 
 /-- On a bounded active chart, the coefficients of the quadratic model and its angular slices have linear error bounds. -/
+theorem depth_chart_coefficients {rho k R K Kμ : ℝ}
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
+    (hR : 0 ≤ R) (hK : 0 ≤ K) (hKμ : 0 ≤ Kμ) :
+    let H := 5*anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let G := jointSeparation rho (0,k,k)
+    ∃ C δ : ℝ, 0 ≤ C ∧ 0 < δ ∧ ∀ {t w s r ℓ : ℝ} {x q : ℝ × ℝ},
+      0 < t → 0 < s → t ≤ r → s ≤ r → r < δ →
+      |w-k| ≤ K*r → ‖x-(k,k)‖ ≤ K*r → ‖q‖ ≤ R →
+      let g := movingGradient rho ((t,w),x)
+      g.1+g.2 = 0 → g.2*(x.2-x.1) = 0 →
+      |g.2*(q.2-q.1)/s-ℓ| ≤ Kμ*r →
+      let z := s • q+x
+      let E := H*q.1^2+D*q.2^2+ℓ
+      let m := (2*D*k)*q.2
+      |((s^2-normalizedReferenceExcess rho w (t,x,z))/s^2)-(1-E)| ≤ C*r ∧
+      |scaledRotatedMixed rho w (t,x,z)/s-m| ≤ C*r ∧
+      |rotatedSeparation rho w (t,x,z)-G| ≤ C*r := by
+  intro H D G
+  obtain ⟨hRho,_,_,_,hk,_⟩ := moving_stationary_branch hRoot hkDef
+  obtain ⟨Cu,Ru,hCu,hRu,hEnergy⟩ := reference_energy_rate hRoot hkDef
+  obtain ⟨Cv,Rv,hCv,hRv,hMix⟩ := rotation_rate hRoot hRho hk
+  obtain ⟨Cg,Rg,hCg,hRg,hSep⟩ := separation_rate hRho hk
+  obtain ⟨Rb,hRb,hGeo⟩ := Metric.eventually_nhds_iff_ball.mp (variable_depth_geometry hRho hk)
+  let L := 1+K+R
+  let a := min (min Ru Rv) (min Rg Rb)
+  let U := Cu*(1+L)*R^2+Kμ
+  let V := Cv*L*R
+  let S := Cg*L
+  have hL : 0 < L := by dsimp [L]; linarith only [hK,hR]
+  have ha : 0 < a := lt_min (lt_min hRu hRv) (lt_min hRg hRb)
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hV : 0 ≤ V := by dsimp [V]; positivity
+  have hS : 0 ≤ S := by dsimp [S]; positivity
+  refine ⟨U+V+S,min 1 (a/L),by positivity,lt_min zero_lt_one (div_pos ha hL),?_⟩
+  intro t w s r ℓ x q ht hs htr hsr hr hw hx hq g hStat hComp hLin z E m
+  have hr₀ := ht.le.trans htr
+  have htr' : t ≤ 1 := htr.trans (hr.le.trans (min_le_left _ _))
+  have ht2 : t^2 ≤ r := by
+    simpa only [pow_two] using (mul_le_of_le_one_right ht.le htr').trans htr
+  have ha' : L*r < a := by
+    rw [mul_comm]
+    exact (lt_div_iff₀ hL).mp (hr.trans_le (min_le_right _ _))
+  have hShift : z-x = s • q := by exact add_sub_cancel_right (s • q) x
+  have hShiftNorm : ‖z-x‖ ≤ s*R := by
+    rw [hShift,norm_smul,Real.norm_eq_abs,abs_of_pos hs]
+    exact mul_le_mul_of_nonneg_left hq hs.le
+  have hz : ‖z-(k,k)‖ ≤ (K+R)*r := by
+    rw [← sub_add_sub_cancel z x (k,k), add_mul, add_comm (K*r)]
+    exact (norm_add_le ..).trans (add_le_add
+      (hShiftNorm.trans (by simpa only [mul_comm] using mul_le_mul_of_nonneg_right hsr hR)) hx)
+  have hR' : (K+R)*r ≤ L*r := by
+    apply mul_le_mul_of_nonneg_right _ hr₀
+    dsimp [L]
+    linarith
+  have hx' : ‖x-(k,k)‖ ≤ L*r := hx.trans (by
+    apply mul_le_mul_of_nonneg_right _ hr₀
+    dsimp [L]
+    linarith only [hR])
+  have ht' : |t| ≤ L*r := by
+    rw [abs_of_pos ht]
+    exact htr.trans (le_mul_of_one_le_left hr₀ (by dsimp [L]; linarith only [hK,hR]))
+  have hw' : |w-k| ≤ L*r := hw.trans (by
+    apply mul_le_mul_of_nonneg_right _ hr₀
+    dsimp [L]
+    linarith only [hR])
+  let o : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
+  let o' : CapRotation := (0,k,(k,k),(k,k))
+  have hPair (y : ℝ × ℝ) (hy : ‖y-(k,k)‖ ≤ L*r) :
+      ‖(((t,w),y) : (ℝ × ℝ) × (ℝ × ℝ))-o‖ ≤ L*r := by
+    change ‖((t-0,w-k),y-(k,k))‖ ≤ L*r
+    rw [Prod.norm_def,Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs,sub_zero]
+    exact max_le (max_le ht' hw') hy
+  have hRot (y : ℝ × ℝ) (hy : ‖y-(k,k)‖ ≤ L*r) :
+      ‖((t,w,x,y) : CapRotation)-o'‖ ≤ L*r := by
+    change ‖(t-0,w-k,x-(k,k),y-(k,k))‖ ≤ L*r
+    rw [Prod.norm_def,Prod.norm_def,Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs,sub_zero]
+    exact max_le ht' (max_le hw' (max_le hx' hy))
+  have hxU : ((t,w),x) ∈ Metric.ball o Ru := by
+    rw [Metric.mem_ball,dist_eq_norm]
+    exact (hPair x hx').trans_lt (ha'.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
+  have hzU : ((t,w),z) ∈ Metric.ball o Ru := by
+    rw [Metric.mem_ball,dist_eq_norm]
+    exact (hPair z (hz.trans hR')).trans_lt (ha'.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
+  have hRotBall (y : ℝ × ℝ) (hy : ‖y-(k,k)‖ ≤ L*r) :
+      (t,w,x,y) ∈ Metric.ball o' a := by
+    rw [Metric.mem_ball,dist_eq_norm]
+    exact (hRot y hy).trans_lt ha'
+  have hxx := hRotBall x hx'
+  have hxz := hRotBall z (hz.trans hR')
+  have hE := hEnergy t w x z hxU hzU
+    (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)) hxx)
+    (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)) hxz) hStat hComp
+  have hSq : ‖z-x‖^2 ≤ s^2*R^2 := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (norm_nonneg _) hShiftNorm 2
+  have hE' : |normalizedReferenceExcess rho w (t,x,z) -
+      (g.2*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2)| ≤
+        (Cu*(1+L)*R^2)*r*s^2 := by
+    apply hE.trans
+    calc
+      _ ≤ Cu*(r+L*r)*(s^2*R^2) := by
+        exact mul_le_mul
+          (mul_le_mul_of_nonneg_left (add_le_add ht2 (max_le (hPair x hx') (hPair z (hz.trans hR')))) hCu)
+          hSq (sq_nonneg _) (by positivity)
+      _ = _ := by ring
+  have hLin' : |g.2*(q.2-q.1)/s-ℓ| * s^2 ≤ Kμ*r*s^2 :=
+    mul_le_mul_of_nonneg_right hLin (sq_nonneg s)
+  have hExpr : g.2*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2 - s^2*E =
+      (g.2*(q.2-q.1)/s-ℓ)*s^2 := by
+    have hMove : g.2*(z.2-z.1) = g.2*(s*(q.2-q.1)) := by
+      change g.2*((s*q.2+x.2)-(s*q.1+x.1)) = _
+      linear_combination hComp
+    rw [hMove]
+    dsimp [z,E]
+    field_simp [hs.ne']
+    ring
+  have hEe : |normalizedReferenceExcess rho w (t,x,z)-s^2*E| ≤ U*r*s^2 := by
+    let P := g.2*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2
+    have hId : normalizedReferenceExcess rho w (t,x,z)-s^2*E =
+        (normalizedReferenceExcess rho w (t,x,z)-P)+(P-s^2*E) := by ring
+    rw [hId]
+    have hE'' : |P-s^2*E| ≤ Kμ*r*s^2 := by
+      change |g.2*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2-s^2*E| ≤ _
+      rwa [hExpr,abs_mul,abs_of_nonneg (sq_nonneg s)]
+    exact (abs_add_le ..).trans ((add_le_add hE' hE'').trans_eq (by dsimp [U]; ring))
+  have hEner : |((s^2-normalizedReferenceExcess rho w (t,x,z))/s^2)-(1-E)| ≤ U*r := by
+    rw [show (s^2-normalizedReferenceExcess rho w (t,x,z))/s^2-(1-E) =
+      -(normalizedReferenceExcess rho w (t,x,z)-s^2*E)/s^2 by field_simp [hs.ne']; ring,
+      abs_div,abs_neg,abs_of_pos (sq_pos_of_pos hs),div_le_iff₀ (sq_pos_of_pos hs)]
+    exact hEe
+  have hMix' := hMix t w x z
+    (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hxx)
+    (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hxz) hs q hShift
+  have hGeoX : (t,w,x) ∈ Metric.ball ((0,k,k,k) : Param) Rb := by
+    rw [Metric.mem_ball,dist_eq_norm]
+    change ‖(t-0,w-k,x-(k,k))‖ < Rb
+    rw [Prod.norm_def,Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs,sub_zero]
+    exact (max_le ht' (max_le hw' hx')).trans_lt
+      (ha'.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
+  have hSelf := scaled_rotated_mixed_at_ref (hGeo (t,w,x) hGeoX).2.2
+  change |(scaledRotatedMixed rho w (t,x,z)-scaledRotatedMixed rho w (t,x,x))/s-m| ≤ _ at hMix'
+  rw [hSelf,sub_zero] at hMix'
+  have hMix'' : |scaledRotatedMixed rho w (t,x,z)/s-m| ≤ V*r := by
+    apply hMix'.trans
+    calc
+      _ ≤ Cv*(L*r)*R := mul_le_mul
+        (mul_le_mul_of_nonneg_left (max_le (hRot x hx') (hRot z (hz.trans hR'))) hCv)
+        hq (norm_nonneg _) (by positivity)
+      _ = _ := by dsimp [V]; ring
+  have hG' := hSep (t,w,x,z) (Metric.ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)) hxz)
+  have hSep' : |rotatedSeparation rho w (t,x,z)-G| ≤ S*r :=
+    (hG'.trans (mul_le_mul_of_nonneg_left (hRot z (hz.trans hR')) hCg)).trans_eq (by dsimp [S]; ring)
+  exact ⟨hEner.trans (mul_le_mul_of_nonneg_right (by linarith) hr₀),
+    hMix''.trans (mul_le_mul_of_nonneg_right (by linarith) hr₀),
+    hSep'.trans (mul_le_mul_of_nonneg_right (by linarith) hr₀)⟩
+
 theorem chart_coefficients {rho k R K : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hR : 0 ≤ R) (hK : 0 ≤ K) :
@@ -489,91 +613,26 @@ theorem chart_coefficients {rho k R K : ℝ} (hRoot : anchorRadialNumerator rho 
       |scaledRotatedMixed rho w (t,x,z)/s-m| ≤ C*(t+d+s) ∧
       |rotatedSeparation rho w (t,x,z)-G| ≤ C*(t+d+s) := by
   intro H D G A
-  obtain ⟨hRho,_,_,_,hk,_⟩ := moving_stationary_branch hRoot hkDef
-  obtain ⟨Cu,Ru,hCu,hRu,hEnergy⟩ := reference_energy_rate hRoot hkDef
-  obtain ⟨Cv,Rv,hCv,hRv,hMix⟩ := rotation_rate hRoot hRho hk
-  obtain ⟨Cg,Rg,hCg,hRg,hSep⟩ := separation_rate hRho hk
-  obtain ⟨Rb,hRb,hGeo⟩ := Metric.eventually_nhds_iff_ball.mp (variable_depth_geometry hRho hk)
-  let L := 1+K+2*R
-  let η := min (min Ru Rv) (min Rg Rb)
-  have hL : 0 < L := by unfold L; linarith only [hK,hR]
-  have hη : 0 < η := lt_min (lt_min hRu hRv) (lt_min hRg hRb)
-  let Eu := Cu*(1+L)*(2*R)^2+K*R
-  let Mu := Cv*L*(2*R)
-  let Se := Cg*L
-  let C := Eu+Mu+Se
-  refine ⟨C,min 1 (η/L),by unfold C Eu Mu Se; positivity,lt_min zero_lt_one (div_pos hη hL),?_⟩
-  intro t w s d x p ht hs hd hsd hδ hw hx hp hxDiag g hStat hMu z E m
+  obtain ⟨C,δ,hC,hδ,hRate⟩ := depth_chart_coefficients (R := 2*R) (Kμ := K*R)
+    hRoot hkDef (by positivity) hK (by positivity)
+  refine ⟨C,δ,hC,hδ,?_⟩
+  intro t w s d x p ht hs hd hsd hδ' hw hx hp hxDiag g hStat hMu z E m
   let r := t+d+s
-  let o : CapRotation := (0,k,(k,k),(k,k))
-  let o' : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
-  have hr : 0 ≤ r := by unfold r; positivity
-  have htr : t ≤ r := by unfold r; linarith only [hd,hs]
-  have hsr : s ≤ r := by unfold r; linarith only [ht,hd]
-  obtain ⟨h0,h1,h2,h3,hDist⟩ := chart_proximity ht.le hs hd hsd hR hK hr htr hsr hw hx hp
-  have hSmall : L*r < η :=
-    mul_comm r L ▸ (lt_div_iff₀ hL).1 (hδ.trans_le (min_le_right _ _))
-  have hBu (y : ℝ × ℝ) (hy : ‖(((t,w),y) : (ℝ × ℝ) × (ℝ × ℝ))-o'‖ ≤ L*r) :
-      ((t,w),y) ∈ Metric.ball o' Ru := by
-    rw [Metric.mem_ball,dist_eq_norm]
-    exact hy.trans_lt (hSmall.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
-  have hBv (u : CapRotation) (hu : ‖u-o‖ ≤ L*r) :
-      u ∈ Metric.ball o (min Ru (min Rv Rg)) := by
-    rw [Metric.mem_ball,dist_eq_norm]
-    apply hu.trans_lt
-    apply hSmall.trans_le
-    exact le_min ((min_le_left _ _).trans (min_le_left _ _))
-      (le_min ((min_le_left _ _).trans (min_le_right _ _)) ((min_le_right _ _).trans (min_le_left _ _)))
-  have hu := hEnergy t w x z (hBu x h2) (hBu z h3)
-    (Metric.ball_subset_ball (min_le_left _ _) (hBv _ h0))
-    (Metric.ball_subset_ball (min_le_left _ _) (hBv _ h1)) hxDiag hStat
-  have ht1 : t ≤ 1 := htr.trans (hδ.trans_le (min_le_left _ _)).le
-  have ht2 : t^2 ≤ r := (by nlinarith only [mul_nonneg ht.le (sub_nonneg.mpr ht1)] : t^2 ≤ t).trans htr
-  have hSq : ‖z-x‖^2 ≤ s^2*(2*R)^2 := by
-    rw [← mul_pow]
-    exact pow_le_pow_left₀ (norm_nonneg _) hDist 2
-  have hU : |normalizedReferenceExcess rho w (t,x,z) -
-      (g.2*(z.2-z.1)+H*(z.1-x.1)^2+D*(z.2-x.2)^2)| ≤
-        (Cu*(1+L)*(2*R)^2)*r*s^2 := by
-    apply hu.trans
-    calc
-      _ ≤ Cu*(r+L*r)*(s^2*(2*R)^2) := by
-        have hh := add_le_add ht2 (max_le h2 h3)
-        exact mul_le_mul (mul_le_mul_of_nonneg_left hh hCu) hSq (sq_nonneg _) (by positivity)
-      _ = _ := by ring
-  have hEner := normalized_energy_rate hs hd hxDiag hMu ((norm_snd_le p).trans hp) hU
   let q : ℝ × ℝ := (p.1,p.1+s/d*p.2)
-  have hq := chart_scaled_shift hs hd hsd hp
-  have hShift : z-x = s • q := by unfold z q; rw [active_depth_eq_shift,add_sub_cancel_right]
-  have hV := hMix t w x z (Metric.ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)) (hBv _ h0))
-    (Metric.ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)) (hBv _ h1)) hs q hShift
-  have hxGeo : (t,w,x) ∈ Metric.ball ((0,k,k,k) : Param) Rb := by
-    rw [Metric.mem_ball,dist_eq_norm]
-    change ‖(t-0,w-k,x-(k,k))‖ < _
-    rw [Prod.norm_def,Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs]
-    have hx' := h0
-    change ‖(t-0,w-k,x-(k,k),x-(k,k))‖ ≤ L*r at hx'
-    rw [Prod.norm_def,Prod.norm_def,Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs,max_self] at hx'
-    exact hx'.trans_lt (hSmall.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
-  have hSelf := scaled_rotated_mixed_at_ref (hGeo (t,w,x) hxGeo).2.2
-  change |(scaledRotatedMixed rho w (t,x,z)-scaledRotatedMixed rho w (t,x,x))/s-m| ≤ _ at hV
-  rw [hSelf,sub_zero] at hV
-  have hG' := hSep (t,w,x,z) (Metric.ball_subset_ball ((min_le_right _ _).trans (min_le_right _ _)) (hBv _ h1))
-  have hEu : 0 ≤ Eu := by unfold Eu; positivity
-  have hMu' : 0 ≤ Mu := by unfold Mu; positivity
-  have hSe : 0 ≤ Se := by unfold Se; positivity
-  refine ⟨hEner.trans (mul_le_mul_of_nonneg_right ?_ hr),hV.trans ?_,hG'.trans ?_⟩
-  · unfold C
-    linarith only [hMu',hSe]
-  · calc
-      _ ≤ Cv*(L*r)*(2*R) := by
-        apply mul_le_mul (mul_le_mul_of_nonneg_left (max_le h0 h1) hCv) hq (norm_nonneg _) (by positivity)
-      _ = Mu*r := by unfold Mu; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (by unfold C; linarith only [hEu,hSe]) hr
-  · calc
-      _ ≤ Cg*(L*r) := mul_le_mul_of_nonneg_left h1 hCg
-      _ = Se*r := by unfold Se; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (by unfold C; linarith only [hEu,hMu']) hr
+  have htr : t ≤ r := by dsimp [r]; linarith only [hd,hs]
+  have hsr : s ≤ r := by dsimp [r]; linarith only [ht,hd]
+  have hq : ‖q‖ ≤ 2*R := chart_scaled_shift hs hd hsd hp
+  have hComp : g.2*(x.2-x.1) = 0 := by rw [← hxDiag, sub_self, mul_zero]
+  have hLinear : |g.2*(q.2-q.1)/s-2*A*p.2| ≤ (K*R)*r := by
+    rw [show g.2*(q.2-q.1)/s-2*A*p.2 = (g.2/d-2*A)*p.2 by
+      dsimp only [q]
+      field_simp [hs.ne',hd.ne']
+      ring, abs_mul]
+    calc
+      _ ≤ (K*r)*R := mul_le_mul hMu ((norm_snd_le p).trans hp) (abs_nonneg _) (by positivity)
+      _ = _ := by ring
+  have h := hRate ht hs htr hsr hδ' hw hx hq hStat hComp hLinear
+  simpa only [z,active_depth_eq_shift] using h
 
 end
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveRateGeometry

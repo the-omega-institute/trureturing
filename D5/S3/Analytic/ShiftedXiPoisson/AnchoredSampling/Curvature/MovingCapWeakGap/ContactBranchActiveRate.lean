@@ -399,5 +399,177 @@ theorem active_finite_scale_comparison :
   intro w₀ y hy hyQ
   exact hBall (t₀,d₀,s₀) hball ⟨ht₀,hd₀,hs₀,hsd⟩ hy hyQ
 
+/-- Uniform finite-scale angular comparison on the centered relative-rate range. -/
+theorem centered_finite_scale_comparison {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+    let H := 5*anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹)
+    let G := jointSeparation rho (0,k,k)
+    ∃ (W : ℝ → ℝ) (C δ : ℝ), W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 ≤ C ∧ 0 < δ ∧
+      (∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+        ∃ y ∈ cappedUnitDirections, contactHessian rho p y = contactInfimum rho p ∧
+          ∀ z ∈ cappedUnitDirections, contactHessian rho p z = contactInfimum rho p →
+            z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1)) ∧
+      ∀ {t s w : ℝ}, 0 < t → t < δ → 0 < s → s < δ → |w-k| < δ →
+        let L := (w-W t)/s;
+        -1 ≤ L → ∀ {y : (ℝ × ℝ) × (ℝ × ℝ)}, y ∈ cappedUnitDirections →
+          contactHessian rho (t,w) y = contactInfimum rho (t,w) →
+          let E := branchDisagreementEvent rho w (s^2) y.2 t;
+          |(volume E).toReal/(t*s^3)-contactProfileMass H D k G L| ≤ C*(t+s+|w-k|) := by
+  classical
+  intro H D k G
+  let a := H*D/(H+D)
+  obtain ⟨hRho,_,_,_,hk,_⟩ := moving_stationary_branch (k := k) hRoot rfl
+  obtain ⟨W,C,hW₀,hW,hC,hRef⟩ := centered_reference_rates (k := k) hRoot rfl
+  obtain ⟨V,B,hV₀,_,hV,hB,hVRef,hFace⟩ := moving_cap_contact_face_rate hRoot
+  have hContact : ∀ᶠ p in 𝓝 (0,k), 0 < p.1 →
+      ∃ y ∈ cappedUnitDirections, contactHessian rho p y = contactInfimum rho p ∧
+        ∀ z ∈ cappedUnitDirections, contactHessian rho p z = contactInfimum rho p →
+          z.1 = y.1 ∧ (z.1.2 = 1 ↔ p.2 ≤ W p.1) := hRef.mono (fun _ hp ht => by
+    obtain ⟨y,hy,hyQ,hz⟩ := hp ht
+    exact ⟨y,hy,hyQ,fun z hz' hzQ => ⟨(hz z hz' hzQ).1,(hz z hz' hzQ).2.1⟩⟩)
+  have hCut : ∀ᶠ p in 𝓝 ((0,k) : ℝ × ℝ), 0 < p.1 → (p.2 ≤ V p.1 ↔ p.2 ≤ W p.1) := by
+    filter_upwards [hContact,hVRef] with p h₁ h₂
+    intro ht
+    obtain ⟨y,hy,hyQ,hWCut⟩ := h₁ ht
+    obtain ⟨_,_,_,hVCut⟩ := h₂ ht
+    exact (hVCut y hy hyQ).2.symm.trans (hWCut y hy hyQ).2
+  change V 0 = k at hV₀
+  have hVlim : Tendsto V (𝓝[>] 0) (𝓝 k) := by
+    rw [← hV₀]
+    exact hV.continuousAt.continuousWithinAt
+  have hWlim : Tendsto W (𝓝[>] 0) (𝓝 k) := by
+    rw [← hW₀]
+    exact hW.continuousAt.continuousWithinAt
+  have hEq := eventually_nhdsWithin_iff.mp (nearby_lower_cuts_eq hVlim hWlim hCut)
+  let U : Set (ℝ × ℝ × ℝ) := {p | 0 < p.1 ∧ 0 < p.2.2 ∧ -1 ≤ (p.2.1-W p.1)/p.2.2}
+  let F := 𝓝[U] ((0,k,0) : ℝ × ℝ × ℝ)
+  let t : ℝ × ℝ × ℝ → ℝ := Prod.fst
+  let w (p : ℝ × ℝ × ℝ) := p.2.1
+  let s (p : ℝ × ℝ × ℝ) := p.2.2
+  let L (p : ℝ × ℝ × ℝ) := (w p-W (t p))/s p
+  let r (p : ℝ × ℝ × ℝ) := t p+s p+|w p-k|
+  have hP : ∀ᶠ p in F, 0 < t p ∧ 0 < s p ∧ -1 ≤ L p := self_mem_nhdsWithin
+  have hF : F ≤ 𝓝 ((0,k,0) : ℝ × ℝ × ℝ) := nhdsWithin_le_nhds
+  have ht : Tendsto t F (𝓝 0) :=
+    (show Tendsto t (𝓝 ((0,k,0) : ℝ × ℝ × ℝ)) (𝓝 0) from continuous_fst.continuousAt).mono_left hF
+  have hw : Tendsto w F (𝓝 k) :=
+    (show Tendsto w (𝓝 ((0,k,0) : ℝ × ℝ × ℝ)) (𝓝 k) from
+      (continuous_fst.comp continuous_snd).continuousAt).mono_left hF
+  have hs : Tendsto s F (𝓝 0) :=
+    (show Tendsto s (𝓝 ((0,k,0) : ℝ × ℝ × ℝ)) (𝓝 0) from
+      (continuous_snd.comp continuous_snd).continuousAt).mono_left hF
+  have hr : Tendsto r F (𝓝 0) := by
+    simpa only [sub_self,abs_zero,add_zero] using (ht.add hs).add ((hw.sub_const k).abs)
+  have hPath := ht.prodMk_nhds hw
+  let Attains (p : ℝ × ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) : Prop :=
+    y ∈ cappedUnitDirections ∧ contactHessian rho (t p,w p) y = contactInfimum rho (t p,w p)
+  let y (p : ℝ × ℝ × ℝ) : (ℝ × ℝ) × (ℝ × ℝ) :=
+    if h : ∃ y, Attains p y then h.choose else ((0,0),(0,0))
+  have hY : ∀ᶠ p in F, Attains p (y p) := by
+    filter_upwards [hP,hPath.eventually hContact] with p hp hC'
+    have he : ∃ y, Attains p y := by
+      obtain ⟨z,hz,hzQ,_⟩ := hC' hp.1
+      exact ⟨z,hz,hzQ⟩
+    simpa only [y,dite_eq_left he] using he.choose_spec
+  let x (p : ℝ × ℝ × ℝ) := scaledDepth (t p) (y p).1
+  let g (p : ℝ × ℝ × ℝ) := movingGradient rho ((t p,w p),x p)
+  let d (p : ℝ × ℝ × ℝ) := max 0 (W (t p)-w p)
+  let K := C+B
+  have hK : 0 ≤ K := add_nonneg hC hB
+  have hCenter : ∀ᶠ p in F, ‖x p-(k,k)‖ ≤ C*(t p+|w p-k|) ∧
+      (g p).1+(g p).2 = 0 ∧ (g p).2*((x p).2-(x p).1) = 0 ∧
+      |(g p).2-2*a*d p| ≤ C*(t p+|w p-k|)*d p := by
+    filter_upwards [hP,hY,hPath.eventually hRef] with p hp hy href
+    obtain ⟨_,_,_,h⟩ := href hp.1
+    obtain ⟨_,_,hX,hStat,hComp,hMu⟩ := h (y p) hy.1 hy.2
+    refine ⟨hX,hStat,hComp,?_⟩
+    simpa only [show 2*a = 10*anchorScaleCoefficient rho 1*D/(5*anchorScaleCoefficient rho 1+D) by
+      dsimp [a,H]; ring] using hMu
+  have hx : Tendsto x F (𝓝 (k,k)) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine squeeze_zero' (g := fun p => C*(t p+|w p-k|)) (Eventually.of_forall fun _ => norm_nonneg _)
+      (hCenter.mono fun _ h => h.1) ?_
+    simpa only [sub_self,abs_zero,add_zero,mul_zero] using
+      (ht.add ((hw.sub_const k).abs)).const_mul C
+  have hc : ∀ᶠ p in F, capAt rho (t p,w p) ∈ Ioo 0 1 ∧ 0 < 1-t p*w p :=
+    hPath.eventually (capAt_admissible hRho)
+  let dir (p : ℝ × ℝ × ℝ) := movingJointDirection rho (capAt rho (t p,w p)) (w p) (t p,x p)
+  have hX : ∀ᶠ p in F, Attains p (depths (t p,x p),dir p) := by
+    filter_upwards [hP,hY,hc,(ht.prodMk_nhds (hw.prodMk_nhds hx)).eventually
+      (variable_depth_geometry hRho hk)] with p hp hy hCap hGeo
+    exact canonical_reference hRoot hRho hp.1 hCap.1 hCap.2 hy.1 hy.2 hGeo.1 hGeo.2.2
+  obtain ⟨R₀,hR₀,hSupport⟩ := uniform_variable_scaled_depth_support ht (hP.mono fun _ hp => hp.1)
+    hRoot (k := k) rfl hw hX hs (hP.mono fun _ hp => hp.2.1)
+  let R := max R₀ (max (√(1/H)) (√(1/D)))
+  have hR : 0 ≤ R := hR₀.le.trans (le_max_left _ _)
+  obtain ⟨A,ε,hA,hε,hComp⟩ := centered_reference_angular_volume hRoot (k := k) rfl hR hK
+    (le_max_right _ _)
+  have hEst : ∀ᶠ p in F, ∀ {z}, Attains p z →
+      |(volume (branchDisagreementEvent rho (w p) ((s p)^2) z.2 (t p))).toReal/
+        (t p*(s p)^3)-contactProfileMass H D k G (L p)| ≤ A*r p := by
+    filter_upwards [hP,hY,hX,hCenter,hc,hSupport,hPath.eventually hFace,ht.eventually hEq,
+      hr.eventually (Iio_mem_nhds hε),hPath.eventually (moving_cap_contact_observation_independent hRoot)]
+      with p hp hy hX hRef hCap hSup hFace hEq hSmall hInv
+    intro z hz
+    obtain ⟨ht',hs',hL⟩ := hp
+    have hSmall' : r p < ε := hSmall
+    have hr' : t p+|w p-k| ≤ r p := by dsimp [r]; linarith
+    have hNonneg : 0 ≤ t p+|w p-k| := add_nonneg ht'.le (abs_nonneg _)
+    have hRate₁ : C*(t p+|w p-k|) ≤ K*r p :=
+      mul_le_mul (le_add_of_nonneg_right hB) hr' hNonneg hK
+    have hRate₂ : B*(t p+|w p-k|) ≤ K*r p :=
+      mul_le_mul (le_add_of_nonneg_left hC) hr' hNonneg hK
+    have hScale (q : ℝ) : max 0 q/s p = max 0 (q/s p) := by
+      rw [← zero_div (s p), max_div_div_right hs'.le, zero_div]
+    have hSet : d p/s p = max 0 (-L p) := by
+      dsimp [d,L]
+      rw [hScale, ← neg_div,neg_sub]
+    have hLimited : d p/s p ≤ 1 := by
+      rw [hSet]
+      exact max_le zero_le_one (by linarith only [hL])
+    have hMu : |(g p).2/s p-2*a*max 0 (-L p)| ≤ K*r p := by
+      rw [← hSet, ← mul_div_assoc, ← sub_div, abs_div, abs_of_pos hs']
+      calc
+        _ ≤ (C*(t p+|w p-k|)*d p)/s p := div_le_div_of_nonneg_right hRef.2.2.2 hs'.le
+        _ = (C*(t p+|w p-k|))*(d p/s p) := by ring
+        _ ≤ _ := (mul_le_of_le_one_right (mul_nonneg hC hNonneg) hLimited).trans hRate₁
+    have hf := hFace ht' (y p) hy.1 hy.2
+    change |((x p).2-(x p).1)-max 0 (w p-V (t p))| ≤
+      B*(t p+|w p-k|)*max 0 (w p-V (t p)) at hf
+    rw [hEq ht'] at hf
+    have hFace' : |((x p).2-(x p).1)/s p-max 0 (L p)| ≤ K*r p*max 0 (L p) := by
+      have h := div_le_div_of_nonneg_right hf hs'.le
+      rw [← show |(((x p).2-(x p).1)-max 0 (w p-W (t p)))/s p| =
+        |((x p).2-(x p).1)-max 0 (w p-W (t p))|/s p by rw [abs_div,abs_of_pos hs'],
+        sub_div] at h
+      simp only [mul_div_assoc, hScale] at h
+      exact h.trans (mul_le_mul_of_nonneg_right hRate₂ (le_max_left _ _))
+    have h := hComp ht' hs' hSmall' (hRef.1.trans hRate₁) hFace' hCap.1 hCap.2
+      hRef.2.1 hRef.2.2.1 hMu hX.1 hX.2
+      (fun u b hu => (hSup u b hu).le.trans (le_max_left _ _))
+    obtain ⟨_,hAxis,_⟩ := hInv ht' (depths (t p,x p),dir p) hX.1 hX.2 z hz.1 hz.2
+    have hEvent : branchDisagreementEvent rho (w p) ((s p)^2) z.2 (t p) =
+        branchDisagreementEvent rho (w p) ((s p)^2) (dir p) (t p) := by
+      rcases hAxis with hDir | hDir
+      · rw [hDir]
+      · rw [hDir]
+        have hGate := contactSamples_neg (normalizeCost 1 0 ((t p)^5) (capAt rho (t p,w p)))
+          (dir p) (contactInfimum rho (t p,w p)+(s p)^2*(t p)^2)
+        change contactSamples (contactHessian rho (t p,w p)) (-dir p) _ =
+          contactSamples (contactHessian rho (t p,w p)) (dir p) _ at hGate
+        unfold branchDisagreementEvent
+        dsimp only
+        rw [hGate]
+    rwa [hEvent]
+  obtain ⟨δ,hδ,hBall⟩ := Metric.eventually_nhds_iff_ball.mp (eventually_nhdsWithin_iff.mp hEst)
+  refine ⟨W,A,δ,hW₀,hW,hA,hδ,hContact,?_⟩
+  intro t₀ s₀ w₀ ht₀ htd hs₀ hsd hwd L₀ hL y₀ hy₀ hVal
+  have hp : (t₀,w₀,s₀) ∈ Metric.ball ((0,k,0) : ℝ × ℝ × ℝ) δ := by
+    rw [Metric.mem_ball,Prod.dist_eq,Prod.dist_eq,Real.dist_eq,Real.dist_eq,Real.dist_eq,
+      sub_zero,sub_zero,abs_of_pos ht₀,abs_of_pos hs₀]
+    exact max_lt htd (max_lt hwd hsd)
+  exact hBall (t₀,w₀,s₀) hp ⟨ht₀,hs₀,hL⟩ ⟨hy₀,hVal⟩
+
 end
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveRate

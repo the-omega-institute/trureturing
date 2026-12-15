@@ -296,7 +296,8 @@ private theorem scaledDepth_gap (t : ℝ) (y : ℝ × ℝ) :
   ring
 
 set_option maxHeartbeats 1000000 in
-private theorem moving_cap_contact_face_rate {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+/-- The scaled gap of every capped attainer captures the moving feasible face to linear relative error. -/
+theorem moving_cap_contact_face_rate {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let M := -k^2 - (k^2*deriv (anchorScaleCoefficient rho) 1 +
       deriv (leadingGap rho) 1/k^3)/(2*radialCoefficient rho rho 1)
