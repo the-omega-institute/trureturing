@@ -109,8 +109,8 @@ open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
 open MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactCurve
 open MovingCapWeakGap.ContactSublevelVolume
 
-open private moving_joint_mixed_smooth from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+  (moving_joint_mixed_smooth)
 open private mixed_at_zero separation_at_zero from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
 
@@ -121,23 +121,23 @@ abbrev Param := ℝ × ℝ × ℝ × ℝ
 def capSep (rho : ℝ) (p : Param) : ℝ :=
   jointSeparation (movingCap rho p) (p.1,p.2.2)
 
-private def capMix (rho : ℝ) (p : Param) : ℝ :=
+def capMix (rho : ℝ) (p : Param) : ℝ :=
   movingJointMixed rho (movingCap rho p) p.2.1 (p.1,p.2.2)
 
-private def capGain (rho : ℝ) (p : Param) : ℝ :=
+def capGain (rho : ℝ) (p : Param) : ℝ :=
   scaledGain (movingJointMixed rho (movingCap rho p) p.2.1)
     (jointSeparation (movingCap rho p)) (p.1,p.2.2)
 
-private def axisGap (rho : ℝ) (p : Param) : ℝ :=
+def axisGap (rho : ℝ) (p : Param) : ℝ :=
   capSep rho p + p.1^4*capGain rho p
 
-private def axisLength (rho : ℝ) (p : Param) : ℝ :=
+def axisLength (rho : ℝ) (p : Param) : ℝ :=
   Real.sqrt ((p.1^2*capMix rho p)^2+(axisGap rho p)^2)
 
-private def axisScaledMean (rho : ℝ) (p : Param) : ℝ :=
+def axisScaledMean (rho : ℝ) (p : Param) : ℝ :=
   -capMix rho p/axisLength rho p
 
-private def axisGapCoord (rho : ℝ) (p : Param) : ℝ :=
+def axisGapCoord (rho : ℝ) (p : Param) : ℝ :=
   axisGap rho p/axisLength rho p
 
 private theorem axis_coordinates {rho k : ℝ}
@@ -274,8 +274,10 @@ private theorem actual_rotation_coefficients {rho k t : ℝ} {x z : ℝ × ℝ}
     ring
 
 open MovingCapWeakGap.ContactJointDirection
-open private directionDet directionDet_basis moving_pointwise_direction_excess from
+open private directionDet_basis moving_pointwise_direction_excess from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactJointDirection
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactJointDirection
+  (directionDet)
 
 private def eigenvalueGap (rho : ℝ) (p : Param) : ℝ :=
   Real.sqrt ((capSep rho p)^2 + 4*(p.1^2*capMix rho p)^2)
@@ -288,7 +290,7 @@ def normalizedReferenceExcess (rho k : ℝ) (p : MixedParam) : ℝ :=
   movingJointProfile rho sample-movingJointProfile rho ref +
     p.1^2*eigenvalueGap rho sample*contrast^2
 
-private theorem exact_normalized_reference_excess
+theorem exact_normalized_reference_excess
     {rho k t : ℝ} {x z : ℝ × ℝ}
     (hRho : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) (ht : 0 < t)
     (hCap : capAt rho (t,k) ∈ Ioo 0 1) (hDen : 0 < 1-t*k)
@@ -702,10 +704,10 @@ theorem scaledDepth_of_restored {t : ℝ} (ht : t ≠ 0) (z : ℝ × ℝ) :
     scaledDepth t (restoredDepth t z) = z := by
   apply Prod.ext <;> dsimp [restoredDepth,scaledDepth] <;> field_simp [ht] <;> ring
 
-open private contactSamples_measurable measure_branch_gate from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSignedDensity
-open private angleDirection_unit from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSignedDensity
+  (contactSamples_measurable measure_branch_gate)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSublevelVolume
+  (angleDirection_unit)
 
 theorem measured_scaled_gate_support
     {rho k t ε α R : ℝ} {x : ℝ × ℝ}

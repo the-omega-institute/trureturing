@@ -1,8 +1,8 @@
-# Minimum lengths for two-node cycle ornaments
+# Minimum lengths and the pentagon count for two-node cycle ornaments
 
 ## Abstract
 
-The least common cycle length with two attachment nodes for every positive cycle count.
+The least common cycle length for every positive cycle count and the least pentagon count with two attachment nodes.
 
 **Theorem 1.1 (Minimum common cycle length with two attachment nodes).**
 
@@ -34,7 +34,30 @@ An octagon balances at base order four. The repository's quadrilateral pair bala
 
 The four-triangle block uses consecutive triples with orientations F,R,R,F (forward, reverse, reverse, forward in label order). It is the L = 3 specialization of Aceska–Lort–Ripperger, arXiv:2606.16001v1, Case s = 2. The proof repeats it at base order two or appends it to the five- and seven-triangle seeds at base orders ten and twenty-five, respectively. Appended blocks preserve the two magnitudes and have equal positive and negative counts and offset sums at each magnitude. <https://arxiv.org/html/2606.16001v1#S3.SS1.SSS1>
 
+**Theorem 1.2 (Question 1.9 at L = 5 and s = 2).**
+
+$$\operatorname{IsLeast}\left(\{p \in \mathbb{N} \mid 5 \in \operatorname{TwoNodeLengths}\left(p\right)\}, 3\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_pentagon_minimum_count` (`✓ std3`). ∎
+
+*Resolves.* `Problems/aceska-lort-ripperger-wilcher-two-node-pentagon-count` (proved) by `D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_pentagon_minimum_count`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"aceska-lort-ripperger-wilcher-two-node-pentagon-count","declaration_gid":"D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_pentagon_minimum_count","resolution_kind":"proved"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Roza Aceska; McKailyn Lort; Allison Ripperger; Zach Wilcher (2026). *Questions of minimality for DDMOGs and cycle ornaments*. DOI: [10.48550/arXiv.2611.10196](https://doi.org/10.48550/arXiv.2611.10196). URL: <https://arxiv.org/abs/2611.10196v1>.
+
+*Commentary.*
+
+Fix the cycle length at five and the number of attachment nodes at two. A count p is feasible, meaning 5 ∈ TwoNodeLengths(p), if some finite oriented DDM base with its specified consecutive DDM labeling admits the ornament. The p disjoint directed pentagons use the labels n+1 through n+5p, where n is the base order. The join is the unshifted weighted sum of Definitions 1.4 and 1.5. <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem9>
+
+Each of the two internal-weight magnitudes needs at least three vertices to balance distinct positive labels on the two sign sides. This excludes zero and one pentagon. Two pentagons have total label sum 10n+55, which is odd. Balance at both magnitudes makes that total even.
+
+The minimum is attained on the edgeless base labeled 1 and 2. In directed order the cycle labels are (3,7,4,5,6), (8,12,9,10,11), and (16,15,14,17,13). The positive and negative label sums agree at each magnitude, with sum 30 at magnitude 1 and 45 at magnitude 2.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_minimum_lengths`
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGTwoNodeOrnaments.twoNode_pentagon_minimum_count`
 - Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/Classification](DDMOGThreeNodeOrnaments/Classification.md)

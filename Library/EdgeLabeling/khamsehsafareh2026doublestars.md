@@ -10,6 +10,8 @@ strata_touched:
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/SixLeafWitness
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/BlowupLowerBound
   - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLimit
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyUpperBound
+  - D5/S3/Combinatorics/Graph/BalancedDoubleStars/RamseyLowerBound
 license: citation-only
 triage: anchor
 ---
@@ -75,7 +77,8 @@ question.
 
 `RamseyLimit.ramsey_ratio_tendsto` proves that the balanced Ramsey ratio
 converges to $\sup_{m\in\mathbb N,\,m\geq 2}(R(m-1)-1)/m$, with natural
-subtraction before coercion and division in the reals. The exact numerical
-value and the Lean formalization of the sharper interval $[16/7,5/2]$
-remain open.
+subtraction before coercion and division in the reals. The frozen
+`RamseyUpperBound.ramsey_ratio_sup_le_five_halves` gives the upper endpoint
+$5/2$. The frozen `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
+gives the lower endpoint $16/7$. The exact numerical value remains open.
 [Problem 9.2 limit dossier](../../Problems/khamseh-safareh-2026-problem-9-2-limit-existence.md)

@@ -278,6 +278,9 @@ domains:
   Semigroups:
     stratum: S3
     definition: Associative nonunital multiplication, semigroup conjugacy relations, congruence quotients, and finite-semigroup structure such as idempotent powers.
+  SetFamilies:
+    stratum: S3
+    definition: Finite set families, including union and intersection constraints and degree bounds.
   Solenoid:
     stratum: S1
     definition: The universal solenoid carrier, its visible projection, and hidden fiber structure.
