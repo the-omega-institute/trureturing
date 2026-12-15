@@ -19,7 +19,7 @@ internal sealed class DarsesProbabilisticNymanBeurlingDocument : IScribeDocument
         var a = At(F.Id("a"), j);
         var b = At(F.Id("b"), j);
         return Disp(Seq(
-            Frac, Grp(At(F.Id("A"), j)), Grp(At(F.Id("A"), previous)), Le, a, Lt, b, Le,
+            Frac, Grp(At(F.Id("A"), j)), Grp(At(F.Id("A"), previous)), Le, Sp, a, Lt, b, Le,
             Frac, Grp(At(F.Id("B"), j)), Grp(At(F.Id("B"), previous)), Comma, Sp,
             D(0), Lt, epsilon, Lt, D(1), Comma, Sp,
             a, Eq, Open, D(1), Minus, epsilon, Close, b));
