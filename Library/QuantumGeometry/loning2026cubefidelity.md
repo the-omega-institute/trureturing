@@ -19,4 +19,6 @@ condition fixes the coefficient Gram matrix, which fixes the channel on the
 symmetric input space. The face-normal probability polynomial gives the two
 extrema, spherical mean, and isotropic quadratic loss at a vertex.
 
+## Verified locator
+
 [Original statement and proof](https://github.com/the-omega-institute/trureturing-books/issues/7351#issuecomment-7428705188) · [Formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1525)
