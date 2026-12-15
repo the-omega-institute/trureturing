@@ -12,9 +12,9 @@ motivation_gids:
 
 ## Problem
 
-> Does Theorem 3.1 extend to nonregular bases, or describe the minimum hosts when the base has open twins?
+Let $Y$ be a finite connected $k$-regular simple graph with $k\ge1$ and let $x\in V(Y)$. Assume that $X=Y-x$ is connected and has maximum degree $k$. For a positive integer $q$, let $X[q]$ be the independent $q$-fold blow-up. Characterize when $X[q]$ embeds as an induced subgraph of a finite abelian Cayley graph of order $q|V(Y)|$, both for a specified Cayley presentation and for existence over all presentations. [Theorem 3.1](https://arxiv.org/html/2612.18350v1#S3.Thmtheorem1) · [Preregistration #44442](https://github.com/the-omega-institute/trureturing/issues/44442)
 
-The scope here is attainment of the cut bound in the open-twin branch of that question. Let $Y$ be a finite connected $k$-regular simple graph with $k\ge1$ and let $x\in V(Y)$. Assume that $X=Y-x$ is connected and has maximum degree $k$. For a positive integer $q$, let $X[q]$ be the independent $q$-fold blow-up. Classify induced embeddings of $X[q]$ into finite abelian Cayley graphs of order $q|V(Y)|$, both for a specified Cayley presentation and for existence over all presentations. [Published question](https://arxiv.org/html/2612.18350v1#S6.p5) · [Theorem 3.1](https://arxiv.org/html/2612.18350v1#S3.Thmtheorem1) · [Preregistration #44442](https://github.com/the-omega-institute/trureturing/issues/44442)
+This is the cut-bound attainment subproblem of the published question, which also asks about nonregular bases and minimum hosts when the base has open twins. [Published question](https://arxiv.org/html/2612.18350v1#S6.p5)
 
 ## Motivation
 

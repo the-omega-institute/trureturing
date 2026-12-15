@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.CayleyGraphs;
 internal sealed class OpenTwinCutBoundDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.";
+    private const string Problem = "fokam-souop-bitjoka-2026-open-twin-cut-bound";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/CayleyGrowth/fokamsouopbitjoka2026rigidity");
 
@@ -39,7 +40,10 @@ internal sealed class OpenTwinCutBoundDocument : IScribeDocumentDefinition
                         And(Call("Iso", Q, Call("Cay", Call("Quot", A, Hs), T)),
                             Seq(Call("Preimage", Pi, T), Sp, Eq, Sp, S)))),
                 AssessedProvenance.FromRepo(Source),
-                "The finite abelian group A has order q times the order of Y. Its connection set S omits zero and is closed under negation. H is the subgroup of translations preserving S, pi is the quotient map, T is the image of S, and Q is the graph on classes of vertices with equal open neighborhoods in Y. UniformClassSize(Y,t) means every such class contains exactly t vertices. In additive notation the neighborhood of a Cayley vertex a is a + S, so neighborhoods agree precisely within each H-coset. A class from Y contributes tq vertices in Blow(Y,q). H-invariance makes S the full preimage of T. To prove sufficiency, lift the quotient isomorphism by bijections from the blown-up classes to their corresponding cosets."),
+                "The finite abelian group A has order q times the order of Y. Its connection set S omits zero and is closed under negation. H is the subgroup of translations preserving S, pi is the quotient map, T is the image of S, and Q is the graph on classes of vertices with equal open neighborhoods in Y. UniformClassSize(Y,t) means every such class contains exactly t vertices. In additive notation the neighborhood of a Cayley vertex a is a + S, so neighborhoods agree precisely within each H-coset. A class from Y contributes tq vertices in Blow(Y,q). H-invariance makes S the full preimage of T. To prove sufficiency, lift the quotient isomorphism by bijections from the blown-up classes to their corresponding cosets.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create(Problem), ResolutionKind.Proved,
+                    additionalMembers: [DeclarationHandle.Create(Prefix + "exists_host_iff")])),
             Result("open-twin-host-existence", "exists_host_iff", "Attainment of the cut bound",
                 Iff(Call("AbelianHostAtOrder", Call("Blow", X, q), Seq(q, Call("card", F.Id("V")))),
                     Exists("t", N, And(Call("UniformClassSize", Y, t), Call("AbelianCayley", Q)))),
@@ -49,10 +53,10 @@ internal sealed class OpenTwinCutBoundDocument : IScribeDocumentDefinition
         []));
 
     private static DocumentBlock Result(string id, string declaration, string title, Formula formula,
-        AssessedProvenance provenance, string prose) =>
+        AssessedProvenance provenance, string prose, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(Disp(formula)), provenance,
-            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
+            Blocks(Paragraph(Text(prose))), DescribeRole.Theorem, openProblemResolutionClaim: resolution);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);

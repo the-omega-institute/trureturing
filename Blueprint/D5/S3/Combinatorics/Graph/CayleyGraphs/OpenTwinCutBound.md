@@ -26,6 +26,12 @@ $$\operatorname{IndEmb}\left(\operatorname{Blow}\left(X, q\right), \operatorname
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.fixed_group_criterion` (`✓ std3`). ∎
 
+*Resolves.* `Problems/fokam-souop-bitjoka-2026-open-twin-cut-bound` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.fixed_group_criterion` and `D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.exists_host_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-open-twin-cut-bound","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.fixed_group_criterion","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-open-twin-cut-bound","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/OpenTwinCutBound.exists_host_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Rigidity and complexity of signed states in minimum abelian Cayley hosts*. DOI: [10.48550/arXiv.2612.18350](https://doi.org/10.48550/arXiv.2612.18350). URL: <https://arxiv.org/abs/2612.18350v1>.
