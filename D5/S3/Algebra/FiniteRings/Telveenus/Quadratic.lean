@@ -83,16 +83,6 @@ theorem equivPi_apply (p : n.primeFactors) (x : S n) :
     equivPi hn x p = coordRingHom hn p x :=
   rfl
 
-@[simp]
-theorem equivPi_apply_re (p : n.primeFactors) (x : S n) :
-    (equivPi hn x p).re = ZMod.equivPi n hn x.re p := by
-  simp only [equivPi_apply, coordRingHom_apply]
-
-@[simp]
-theorem equivPi_apply_im (p : n.primeFactors) (x : S n) :
-    (equivPi hn x p).im = ZMod.equivPi n hn x.im p := by
-  simp only [equivPi_apply, coordRingHom_apply]
-
 theorem card (m : ℕ) : Nat.card (S m) = m ^ 2 := by
   calc
     Nat.card (S m) = Nat.card (ZMod m × ZMod m) :=

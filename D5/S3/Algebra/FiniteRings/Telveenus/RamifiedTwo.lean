@@ -121,13 +121,10 @@ open D5.S3.Algebra.FiniteRings.Telveenus.ResidueTriples (Coefficients eval quali
 open D5.S3.Algebra.FiniteRings.Telveenus.Fibers (card_triple_lifts card_zero_first_triple_lifts)
 open scoped BigOperators
 
-theorem f2_permTriples_eq_singleton : permTriples 2 = {(0, 0, 1)} :=
-  ResidueTriples.f2_permTriples_eq_singleton
-
-theorem f2_mem_permTriples_iff (t : Coefficients 2) :
+private theorem f2_mem_permTriples_iff (t : Coefficients 2) :
     t ∈ permTriples 2 ↔ t.1 = 0 ∧ t.2.1 = 0 ∧ t.2.2 = 1 := by
   rcases t with ⟨A, B, C⟩
-  rw [f2_permTriples_eq_singleton]
+  rw [ResidueTriples.f2_permTriples_eq_singleton]
   simp only [Finset.mem_singleton, Prod.mk.injEq]
 
 section Reduction

@@ -43,6 +43,15 @@ two local tallies for each predicate, one allowing all cubic
 coefficients and one fixing the cubic coefficient to zero. The
 ramified reductions at $2$ and $3$ supply separate local cases.
 
+Proposition 21 asserts that quadratic permutation polynomials do not
+exist for $n>2$. At $n=3$, the ring is $\mathbb F_3[t]/(t^2)$, where
+$t\ne0$, so $X+tX^2$ has exact degree two. For $x=w+at$ we have
+$tx^2=tw^2$. Thus evaluation sends $(w,a)$ to $(w,a+w^2)$, and
+$X-tX^2$ evaluates to its inverse $(w,a)\mapsto(w,a-w^2)$.
+The zero-leading-coefficient subtraction therefore has to include
+qualifying quadratics as well as qualifying polynomials of lower degree.
+[Telveenus, Proposition 21, p. 6](https://arxiv.org/pdf/2608.09136v2#page=6)
+
 ## Route
 
 Write $t=i+j+k$. The quaternion cross terms cancel in pairs and
@@ -62,10 +71,18 @@ follows.
 | $p>3$ and $p\equiv1\pmod3$ | $p,p$ |
 | $p>3$ and $p\equiv2\pmod3$ | $p^2$ |
 
-The congruence test for $p>3$ is equivalent to testing whether $-3$ is
-a square modulo $p$. Let $J$ be the kernel of reduction to the product
-of residue fields. Set $K=|J|=n^2/\prod_i q_i$ and set $\eta=2$ if
-$3\mid n$, with $\eta=1$ otherwise.
+For a prime $p>3$, the frozen Eisenstein criterion
+$\operatorname{IsSquare}(-3\text{ in }\mathbb F_p)\iff p\equiv1\pmod3$
+is \`D5.S3.PrimeForms.Splitting.EisensteinCriterion.neg_three_isSquare_iff\`.
+In that case $t^2+3$ has two distinct roots over $\mathbb F_p$, so its
+quotient has two residue fields of size $p$. In the other case the
+quadratic is irreducible, giving one field of size $p^2$.
+[Eisenstein criterion](../D5/S3/PrimeForms/Splitting/EisensteinCriterion.lean#L30) ·
+[Freeze record](../Golden/Frozen/state/D5/S3/PrimeForms/Splitting/EisensteinCriterion.lean.json)
+
+Let $J$ be the kernel of reduction to the product of residue fields.
+Set $K=|J|=n^2/\prod_i q_i$ and set $\eta=2$ if $3\mid n$, with
+$\eta=1$ otherwise.
 
 For each prime-power component the coefficient counts use the residue
 polynomials and their lifts. The two residue weights are $q(q-1)$ and
@@ -113,15 +130,36 @@ preserves both bijectivity tests.
 
 ## Triage
 
-Theorem. The formulas cover the full modulus range $n>2$. Every even
+Theorem. Tier 1 under §3.6 because this is a question posed in the
+final part of §4 of a 2026 paper.
+[Tier criteria](../CLAUDE.md#36-开放问题三档与研究线) ·
+[Telveenus, §4, p. 8](https://arxiv.org/pdf/2608.09136v2#page=8)
+
+The formulas cover the full modulus range $n>2$. Every even
 modulus has zero complete count because its residue fields include a
 field of size two. When $K=1$, both counts vanish since $3$ cannot divide
 $n$ in this case and hence $\eta=1$.
 
-## ASSUMED-UNVERIFIED
+## Literature search
 
-The bounded search recorded in the local brief for #44463 did not
-locate an earlier full answer. Literature priority and coverage beyond
-that search remain unverified. The bibliographic identity is recorded
-in `Library/Algebra/telveenus2026permutationpolynomials.md`.
+The arXiv submission history listed v1 and v2. The OpenAlex search
+for “cubic complete permutation polynomials T-quaternion” returned
+1,311 hits and displayed the first 10. Its citation query for
+`W7202222685` returned zero indexed citing works. The Crossref
+bibliographic query “cubic permutation polynomials finite rings
+classification modulo” returned 10 records. The GitHub issue and PR
+search for “Telveenus” in this repository returned three records,
+covering affine and unit counts.
+[arXiv submission history](https://arxiv.org/abs/2608.09136) ·
+[OpenAlex text search](https://api.openalex.org/works?search=cubic%20complete%20permutation%20polynomials%20T-quaternion&per-page=10) ·
+[OpenAlex citation query](https://api.openalex.org/works?filter=cites:W7202222685) ·
+[Crossref query](https://api.crossref.org/works?query.bibliographic=cubic%20permutation%20polynomials%20finite%20rings%20classification%20modulo&rows=10) ·
+[Repository search](https://github.com/the-omega-institute/trureturing/issues?q=Telveenus)
+
+The records examined did not supply both exact-degree counts for all
+$n>2$. The related sources cover finite-field classification,
+finite-local-ring lifting, or parts of the T-quaternion problem.
+Literature coverage beyond these checks and priority for the formulas
+remain unverified.
+[Related sources and their scope](../Library/Algebra/telveenus2026permutationpolynomials.md#cubic-extension-in-4) ·
 [Issue #44463](https://github.com/the-omega-institute/trureturing/issues/44463)

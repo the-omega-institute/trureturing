@@ -1,5 +1,4 @@
 import D5.S3.Algebra.FiniteRings.Telveenus.PrimePowerCounts
-import D5.S3.PrimeForms.Splitting.EisensteinCriterion
 
 /-!
 # Exact cubic counts for Telveenus's question
@@ -35,7 +34,7 @@ noncomputable def permutationContribution (p : ℕ) : ℕ :=
 noncomputable def completeContribution (p : ℕ) : ℕ :=
   residueWeight p 2
 
-theorem prod_three_multiplier {n : ℕ} (hn : n ≠ 0) :
+private theorem prod_three_multiplier {n : ℕ} (hn : n ≠ 0) :
     (∏ p ∈ n.primeFactors, if p = 3 then (2 : ℕ) else 1) =
       if 3 ∣ n then 2 else 1 := by
   by_cases h : 3 ∣ n
@@ -49,23 +48,6 @@ theorem prod_three_multiplier {n : ℕ} (hn : n ≠ 0) :
     refine Finset.prod_eq_one fun p hp => if_neg ?_
     rintro rfl
     exact h (Nat.dvd_of_mem_primeFactors hp)
-
-/-- Away from two and three, the two weights can be computed using `p % 3`. -/
-theorem contributions_mod_three {p : ℕ} (hp : p.Prime) (h₂ : p ≠ 2) (h₃ : p ≠ 3) :
-    permutationContribution p =
-      (if p % 3 = 1 then (p * (p - 1)) ^ 2 else p ^ 2 * (p ^ 2 - 1)) ∧
-    completeContribution p =
-      (if p % 3 = 1 then (p * (p - 2)) ^ 2 else p ^ 2 * (p ^ 2 - 2)) := by
-  classical
-  letI : Fact p.Prime := ⟨hp⟩
-  have hram : ¬ (p = 2 ∨ p = 3) := not_or.mpr ⟨h₂, h₃⟩
-  have hsplit := D5.S3.PrimeForms.Splitting.EisensteinCriterion.neg_three_isSquare_iff p h₂ h₃
-  by_cases hmod : p % 3 = 1
-  · simp only [permutationContribution, completeContribution, residueWeight, if_neg hram, if_pos (hsplit.mpr hmod),
-      if_pos hmod, and_self]
-  · have hnonsquare : ¬ IsSquare (-3 : ZMod p) := fun hs => hmod (hsplit.mp hs)
-    simp only [permutationContribution, completeContribution, residueWeight, if_neg hram, if_neg hnonsquare,
-      if_neg hmod, and_self]
 
 /-- Factor the difference between the unrestricted product and the product with top
 coefficient zero in every coordinate. The identity uses natural-number subtraction. -/
