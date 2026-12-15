@@ -383,7 +383,7 @@ private theorem extend_contact_path {rho k : ℝ} {W : ℝ → ℝ}
 def contactProfileMass (H D k G L : ℝ) : ℝ :=
   (8*D*k/G)*contactProfileIntegral H D (H*D/(H+D)) L
 
-private theorem contact_profile_saturates {H D k G L : ℝ} (hH : 0 < H) (hD : 0 < D)
+theorem contact_profile_saturates {H D k G L : ℝ} (hH : 0 < H) (hD : 0 < D)
     (hG : 0 < G) (hL : √(1/H+1/D) ≤ L) :
     contactProfileMass H D k G L = 32*k/(3*G*√H) := by
   have hL0 : 0 ≤ L := (Real.sqrt_nonneg _).trans hL
@@ -394,7 +394,7 @@ private theorem contact_profile_saturates {H D k G L : ℝ} (hH : 0 < H) (hD : 0
   field_simp [hG.ne',hD.ne',(Real.sqrt_pos.2 hH).ne']
   ring
 
-private theorem contact_profile_active_endpoint {H D k G : ℝ} (hH : 0 < H) (hD : 0 < D)
+theorem contact_profile_active_endpoint {H D k G : ℝ} (hH : 0 < H) (hD : 0 < D)
     (hG : 0 < G) :
     Tendsto (fun l : ℝ => l*contactProfileMass H D k G (-l)) atTop (𝓝 (2*k/(G*H))) := by
   let a := H*D/(H+D)
