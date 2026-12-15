@@ -7,177 +7,12 @@ import Reg.Support.DependentFamily
 namespace Reg.D5.S3.Combinatorics.Graph.VertexConnectivity.ShapeL
 
 open _root_.D5.S3.Combinatorics.Graph.VertexConnectivity
-open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (Separates vertexConnectivity)
+open _root_.D5.S3.Combinatorics.Graph.MutualVisibility (vertexConnectivity)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Finset SimpleGraph LeanInformationAudit
 
 set_option autoImplicit false
 universe u
-
-private abbrev WitnessVertex := (ULift.{u} (Fin 2) × Fin 2) ⊕ Fin 3
-
-private def degreeFourAdj : WitnessVertex → WitnessVertex → Prop
-  | .inl x, .inl y => x.1 = y.1 ∧ x.2 ≠ y.2
-  | .inl _, .inr _ => True
-  | .inr _, .inl _ => True
-  | .inr _, .inr _ => False
-
-private def degreeFourGraph : SimpleGraph WitnessVertex where
-  Adj := degreeFourAdj
-  symm.symm := by
-    intro u v h
-    cases u <;> cases v
-    · exact ⟨h.1.symm, h.2.symm⟩
-    · trivial
-    · trivial
-    · exact h
-  loopless.irrefl := by
-    intro v
-    cases v <;> simp [degreeFourAdj]
-
-instance : DecidableRel degreeFourGraph.Adj
-  | .inl x, .inl y => inferInstanceAs (Decidable (x.1 = y.1 ∧ x.2 ≠ y.2))
-  | .inl _, .inr _ => inferInstanceAs (Decidable True)
-  | .inr _, .inl _ => inferInstanceAs (Decidable True)
-  | .inr _, .inr _ => inferInstanceAs (Decidable False)
-
-private def degreeFourU : Finset WitnessVertex := univ.filter (fun v => v.isLeft = true)
-
-@[simp] private theorem inl_mem_U (u : ULift.{u} (Fin 2) × Fin 2) :
-    Sum.inl u ∈ degreeFourU := by simp [degreeFourU]
-
-@[simp] private theorem inr_not_mem_U (w : Fin 3) :
-    Sum.inr w ∉ degreeFourU := by simp [degreeFourU]
-
-private def degreeFourIso (p : Equiv.Perm (ULift.{u} (Fin 2))) (q : Equiv.Perm (Fin 2))
-    (r : Equiv.Perm (Fin 3)) :
-    degreeFourGraph.{u} ≃g degreeFourGraph.{u} where
-  toEquiv := Equiv.sumCongr (Equiv.prodCongr p q) r
-  map_rel_iff' := by
-    intro u v
-    cases u <;> cases v <;>
-      simp [degreeFourGraph, degreeFourAdj]
-
-private theorem two_common_neighbors_detect_U :
-    ∀ v : WitnessVertex, v ∈ degreeFourU ↔
-      ∃ u : WitnessVertex, degreeFourGraph.Adj v u ∧
-        ∃ x y : WitnessVertex, x ≠ y ∧ degreeFourGraph.Adj v x ∧
-          degreeFourGraph.Adj u x ∧ degreeFourGraph.Adj v y ∧ degreeFourGraph.Adj u y := by
-  decide
-
-private theorem degreeFour_preserves (f : degreeFourGraph.{u} ≃g degreeFourGraph.{u})
-    (v : WitnessVertex) : f v ∈ degreeFourU ↔ v ∈ degreeFourU := by
-  have h (g : degreeFourGraph.{u} ≃g degreeFourGraph.{u}) (a : WitnessVertex)
-      (ha : a ∈ degreeFourU) : g a ∈ degreeFourU := by
-    obtain ⟨u, hau, x, y, hxy, hax, hux, hay, huy⟩ := (two_common_neighbors_detect_U a).mp ha
-    exact (two_common_neighbors_detect_U (g a)).mpr
-      ⟨g u, g.map_adj_iff.mpr hau, g x, g y, fun he => hxy (g.injective he),
-        g.map_adj_iff.mpr hax, g.map_adj_iff.mpr hux,
-        g.map_adj_iff.mpr hay, g.map_adj_iff.mpr huy⟩
-  exact ⟨fun hv => by simpa using h f.symm (f v) hv, h f v⟩
-
-private theorem finTwo_other : ∀ a b c : Fin 2, a ≠ b → a ≠ c → b = c := by decide
-
-private theorem degreeFour_shape : ShapeL degreeFourGraph degreeFourU where
-  preserves := degreeFour_preserves
-  vertex_trans := by
-    intro u v h
-    cases u with
-    | inl u =>
-      cases v with
-      | inl v =>
-        exact ⟨degreeFourIso (Equiv.swap u.1 v.1) (Equiv.swap u.2 v.2) (Equiv.refl _),
-          by change Sum.inl (_, _) = Sum.inl v; simp⟩
-      | inr v => simp at h
-    | inr u =>
-      cases v with
-      | inl v => simp at h
-      | inr v =>
-        exact ⟨degreeFourIso (Equiv.refl _) (Equiv.refl _) (Equiv.swap u v),
-          by change Sum.inr _ = Sum.inr v; simp⟩
-  no_adj_outside := by
-    intro u v hu hv
-    cases u with
-    | inl u => exact (hu (inl_mem_U u)).elim
-    | inr u =>
-      cases v with
-      | inl v => exact (hv (inl_mem_U v)).elim
-      | inr v => exact id
-  internal_nonempty := ⟨.inl (⟨0⟩, 0), inl_mem_U _, .inl (⟨0⟩, 1), inl_mem_U _, by decide⟩
-  cross_nonempty := ⟨.inl (⟨0⟩, 0), inl_mem_U _, .inr 0, inr_not_mem_U _, trivial⟩
-  internal_trans := by
-    intro u v x y hu hv hx hy huv hxy
-    cases u with
-    | inr u => exact (inr_not_mem_U u hu).elim
-    | inl u =>
-      cases v with
-      | inr v => exact (inr_not_mem_U v hv).elim
-      | inl v =>
-        cases x with
-        | inr x => exact (inr_not_mem_U x hx).elim
-        | inl x =>
-          cases y with
-          | inr y => exact (inr_not_mem_U y hy).elim
-          | inl y =>
-            change u.1 = v.1 ∧ u.2 ≠ v.2 at huv
-            change x.1 = y.1 ∧ x.2 ≠ y.2 at hxy
-            let p := Equiv.swap u.1 x.1
-            let q := Equiv.swap u.2 x.2
-            refine ⟨degreeFourIso p q (Equiv.refl _), Or.inl ⟨?_, ?_⟩⟩
-            · change Sum.inl (p u.1, q u.2) = Sum.inl x
-              simp [p, q]
-            · change Sum.inl (p v.1, q v.2) = Sum.inl y
-              have hq : q u.2 = x.2 := Equiv.swap_apply_left _ _
-              have hne : x.2 ≠ q v.2 := hq ▸ fun h => huv.2 (q.injective h)
-              have heq := finTwo_other x.2 (q v.2) y.2 hne hxy.2
-              rw [← huv.1, heq]
-              exact congrArg Sum.inl (Prod.ext ((Equiv.swap_apply_left _ _).trans hxy.1) rfl)
-  cross_trans := by
-    intro u w x z hu hw hx hz _ _
-    cases u with
-    | inr u => exact (inr_not_mem_U u hu).elim
-    | inl u =>
-      cases w with
-      | inl w => exact (hw (inl_mem_U w)).elim
-      | inr w =>
-        cases x with
-        | inr x => exact (inr_not_mem_U x hx).elim
-        | inl x =>
-          cases z with
-          | inl z => exact (hz (inl_mem_U z)).elim
-          | inr z =>
-            refine ⟨degreeFourIso (Equiv.swap u.1 x.1) (Equiv.swap u.2 x.2)
-              (Equiv.swap w z), ?_, ?_⟩
-            · change Sum.inl (_, _) = Sum.inl x
-              simp
-            · change Sum.inr _ = Sum.inr z
-              simp
-
-private theorem degreeFour_connected : degreeFourGraph.Connected := by
-  refine (connected_iff_exists_forall_reachable (G := degreeFourGraph)).mpr ⟨.inr 0, ?_⟩
-  intro v
-  cases v with
-  | inl u => exact (show degreeFourGraph.Adj (.inr 0) (.inl u) from trivial).reachable
-  | inr w =>
-    exact (show degreeFourGraph.Adj (.inr 0) (.inl (⟨0⟩, 0)) from trivial).reachable.trans
-      (show degreeFourGraph.Adj (.inl (⟨0⟩, 0)) (.inr w) from trivial).reachable
-
-private theorem degreeFour_regular : ∀ v, degreeFourGraph.degree v = 4 := by decide
-
-/-- The matching joined to three independent vertices supplies a sharp intervention. -/
-private theorem degree_four_sharp :
-    ShapeL degreeFourGraph.{u} degreeFourU ∧ degreeFourGraph.{u}.Connected ∧
-      (∀ v, degreeFourGraph.{u}.degree v = 4) ∧ vertexConnectivity degreeFourGraph.{u} = 3 := by
-  refine ⟨degreeFour_shape, degreeFour_connected, degreeFour_regular, le_antisymm ?_ ?_⟩
-  · let A : Finset (WitnessVertex.{u}) := {.inl (⟨0⟩, 0), .inl (⟨0⟩, 1)}
-    let W : Finset (WitnessVertex.{u}) := univ \ degreeFourU
-    have hA : A.Nonempty := ⟨.inl (⟨0⟩, 0), by decide⟩
-    have hfar : (opposite degreeFourGraph A).Nonempty := ⟨.inl (⟨1⟩, 0), by decide⟩
-    have hb : boundary degreeFourGraph A = W := by decide
-    have hcard : W.card = 3 := by decide
-    exact Nat.sInf_le ⟨W, hcard, hb ▸ boundary_separates hA hfar⟩
-  · exact minFac_add_one_le_vertexConnectivity (d := 4)
-      (by decide) (by decide) degreeFour_connected degreeFour_regular degreeFour_shape
 
 private abbrev signature : Signature where
   Params := Unit
@@ -204,8 +39,9 @@ private abbrev arena : Arena where
 
 private theorem intervention_fails : ¬ arena.{u}.Law intervention := by
   intro h
-  obtain ⟨hshape, hconn, hreg, hκ⟩ := degree_four_sharp.{u}
-  have hbad : 4 ≤ vertexConnectivity degreeFourGraph.{u} :=
+  obtain ⟨G, U, adj, hshape, hconn, hreg, hκ⟩ := exists_degree_four_shapeL.{u}
+  letI := adj
+  have hbad : 4 ≤ vertexConnectivity G :=
     h (d := 4) (by decide) (by decide) hconn hreg hshape
   omega
 
