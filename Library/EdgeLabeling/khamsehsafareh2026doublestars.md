@@ -79,7 +79,6 @@ question.
 converges to $\sup_{m\in\mathbb N,\,m\geq 2}(R(m-1)-1)/m$, with natural
 subtraction before coercion and division in the reals. The frozen
 `RamseyUpperBound.ramsey_ratio_sup_le_five_halves` gives the upper endpoint
-$5/2$. The compiled `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
-gives the lower endpoint $16/7$ and is pending freeze. The exact numerical
-value remains open.
+$5/2$. The frozen `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
+gives the lower endpoint $16/7$. The exact numerical value remains open.
 [Problem 9.2 limit dossier](../../Problems/khamseh-safareh-2026-problem-9-2-limit-existence.md)

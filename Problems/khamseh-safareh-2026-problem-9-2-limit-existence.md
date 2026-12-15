@@ -94,8 +94,7 @@ The compiled declaration is
 ## Bounds on the limit
 
 The frozen `RamseyUpperBound.ramsey_ratio_sup_le_five_halves` gives the
-upper bound $5/2$. The compiled `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
-gives the lower bound $16/7$ for the same supremum. Together they give
-$[16/7,5/2]$. The lower endpoint is pending freeze. The exact numerical
-value remains open.
+upper bound $5/2$. The frozen `RamseyLowerBound.sixteen_sevenths_le_ramsey_ratio_sup`
+gives the lower bound $16/7$ for the same supremum. Together they place
+the limit in $[16/7,5/2]$. The exact numerical value remains open.
 [Problem 9.2](https://arxiv.org/html/2612.18292v1#S9.Thmtheorem2)
