@@ -4,6 +4,7 @@ from graphlib import TopologicalSorter
 from inspect import signature
 from itertools import batched, chain
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -52,6 +53,37 @@ def select_units(compiler, targets, receipts, *, fact_keys=None):
     return units
 
 
+def _compose_with_runtime(runtime, roots, keys, parents, raw, cache, build, restore_parents, restore_raw):
+    """Perform only the local and authenticated operations requested by the publisher."""
+    graph = [sorted(roots), {n: sorted(deps) for n, deps in parents.items()}, sorted(raw),
+             bool(restore_parents), bool(restore_raw)]
+    with subprocess.Popen([runtime, "report-compose-facts"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True, encoding="utf-8") as child:
+        try:
+            print(json.dumps(graph), file=child.stdin, flush=True)
+            for line in child.stdout:
+                (op, rows), = json.loads(line).items()
+                if op == "ready":
+                    child.stdin.close()
+                    if child.stdout.read() or child.wait():
+                        raise ValueError("incomplete report composition")
+                    return set(rows)
+                if op == "available":
+                    result = {n for n in rows if cache.available(build, n, keys[n])}
+                elif op == "compose":
+                    result = {n for n in rows if cache.compose(build, n, keys[n], {p: keys[p] for p in parents[n]})}
+                elif op in ("parents", "raw"):
+                    restore = restore_parents if op == "parents" else restore_raw
+                    result = set(restore(set(rows)))
+                    raw.update(result)
+                else:
+                    raise ValueError("unknown report composition operation")
+                print(json.dumps(sorted(result)), file=child.stdin, flush=True)
+            raise ValueError("missing report composition result")
+        finally:
+            child.kill()
+
+
 def compose_unit_facts(root, writes, fact_graph, raw, restore_parents=None, restore_raw=None):
     """Restore complete parent facts or build their raw Report closure once in dependency order."""
     pending = {n for row in writes.values() for n in row.get("facts", {}) if set(row["members"]) <= raw}
@@ -60,6 +92,10 @@ def compose_unit_facts(root, writes, fact_graph, raw, restore_parents=None, rest
     keys, parents = fact_graph
     cached_roots = inspector_publication("cached_roots")
     build = root / PROJECT_BUILD
+    if runtime := os.environ.get("TRURETURING_REPORT_COMPOSER"):
+        return _compose_with_runtime(runtime, pending, keys, parents, raw, cached_roots, build, restore_parents,
+                                     restore_raw)
+    # The previous publisher runtime lacks the composition command.
     needed = {}
     ready = set()
     roots = pending
