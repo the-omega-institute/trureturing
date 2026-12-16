@@ -228,6 +228,14 @@ def _report_traces(runtime, root, stage, selected, destination, trusted, hash_re
     hashes, local, invalid = plan
     if not trusted and hashes.keys() != selected.keys():
         raise ValueError("incomplete Lake report trace plan")
+    if os.environ.get("TRURETURING_REPORT_HASH_STREAM") == runtime:
+        for name in hashes:
+            _verify_report_source(root, stage / report_paths(name)[0], name, selected[name])
+        request = [str(root.absolute()), str(stage.absolute()), str(destination.absolute()), hashes, local, invalid]
+        bad = check("report-hash-stream", request)
+        if not isinstance(bad, list):
+            raise ValueError("artifact differs from its Lake trace")
+        return bad
     request = dict(files=[], traces=[], localTraces=[str((destination / report_paths(n)[2]).absolute()) for n in local])
     for name in sorted(hashes):
         archive, _, trace = report_paths(name)
@@ -511,6 +519,8 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
         entries = json.loads(checkpoint.read_text())
         log_verified_bytes("legacy-facet", entries)
         reader = getattr(lean_module_shards, "artifact_hash_reader", None)
+        if os.environ.get("TRURETURING_REPORT_HASH_STREAM") and os.environ.get("TRURETURING_REPORT_SHARD"):
+            reader = None
         session = reader(root) if reader and len(entries) > 1 and not (trusted_report_cache and HAS_TRUSTED_REPORT_CACHE) else nullcontext()
         with session as hash_reader:
             for key, entry in entries.items():
