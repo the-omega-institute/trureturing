@@ -72,8 +72,12 @@ internal sealed class DingAThreeMahlerOrderDocument : IScribeDocumentDefinition
                         + "determinant (1 + 2x)(1 + x + x²). Multiplying a coordinate "
                         + "relation by T and taking parity sections reduces its degree "
                         + "bound D ≥ 2 to floor((D + 1)/2). Sections modulo 128 "
-                        + "transfer independence to W(x^128). The invertible level-seven "
-                        + "observation matrix then gives independence of the first eight "
+                        + "transfer independence to W(x^128). The level-seven observation "
+                        + "matrix H₇ has determinant 234 at x = 1, so its determinant "
+                        + "is nonzero in ℚ[x]. At x = 0 all eight rows equal c, so the "
+                        + "determinant is a nonunit in ℚ[x]. Right multiplication by H₇ "
+                        + "is injective on polynomial row vectors, and H₇ is invertible "
+                        + "over ℚ(x). Injectivity gives independence of the first eight "
                         + "dilations over rational polynomials of arbitrary degree."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(

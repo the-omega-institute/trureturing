@@ -53,8 +53,12 @@ $T$ lower any degree bound $D\ge2$ to $\lfloor(D+1)/2\rfloor$.
 At a common substitution level $s$, the observation matrix $H_s$
 has row $cT(x^{2^i})\cdots T(x^{2^{s-1}})$ for $0\le i\le s$,
 where $c$ is the output row. Sections modulo 128 preserve independence
-at $W(x^{128})$. The determinant $\det H_7(1)=234$ then gives
-independence of the first eight scalar dilations. The signed row
+at $W(x^{128})$. Since $\det H_7(1)=234$, the determinant is nonzero
+in $\mathbb{Q}[x]$. All eight rows of $H_7(0)$ equal $c$, so the
+determinant is a nonunit in $\mathbb{Q}[x]$. Right multiplication by
+$H_7$ is injective on polynomial row vectors, and $H_7$ is invertible
+over $\mathbb{Q}(x)$. This injectivity gives independence of the first
+eight scalar dilations over $\mathbb{Q}[x]$. The signed row
 minors of $H_8$ supply the equation, with
 $p_8(x)=\det H_7(x)(1+2x^{128})(1+x^{128}+x^{256})$ and $p_8(1)=2106$.
 
@@ -88,10 +92,10 @@ attains order eight and excludes every smaller order.
   settles the minimal-equation clause for $a_3$ in Question 5. Parity
   sections reduce the lower bound for arbitrary polynomial coefficients
   to a degree-one determinant test on the eight coordinate series.
-  The invertible level-seven observation then gives independence of the
-  first eight dilations. The signed minors at level eight attain the
-  bound, with nonzero last coefficient. Theorem 7 supplies the digit
-  representation used in this argument.
+  The injective row action of $H_7$ over $\mathbb{Q}[x]$ then gives
+  independence of the first eight dilations. The signed minors at level
+  eight attain the bound, with nonzero last coefficient. Theorem 7 supplies
+  the digit representation used in this argument.
   [Theorem 7](https://arxiv.org/html/2612.17056v2#Thmtheorem7)
 - **Previously proved for the neighboring series.** The least orders
   for $a_2$, $b_2$, and $s_{\mathrm{TM}}$ are six, five, and four,

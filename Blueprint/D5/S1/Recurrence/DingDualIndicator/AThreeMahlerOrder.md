@@ -64,7 +64,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.ding_q5_a_
 
 The set of homogeneous 2-Mahler orders contains eight, and every member is at least eight. The order uses rational polynomial coefficients and requires the coefficient of the last dilation to be nonzero. This settles the a₃ minimal-equation clause of Section 13, Question 5. https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1
 
-The degree-one test of the eight digit coordinates has determinant −118098. The degree-one transition has determinant (1 + 2x)(1 + x + x²). Multiplying a coordinate relation by T and taking parity sections reduces its degree bound D ≥ 2 to floor((D + 1)/2). Sections modulo 128 transfer independence to W(x^128). The invertible level-seven observation matrix then gives independence of the first eight dilations over rational polynomials of arbitrary degree.
+The degree-one test of the eight digit coordinates has determinant −118098. The degree-one transition has determinant (1 + 2x)(1 + x + x²). Multiplying a coordinate relation by T and taking parity sections reduces its degree bound D ≥ 2 to floor((D + 1)/2). Sections modulo 128 transfer independence to W(x^128). The level-seven observation matrix H₇ has determinant 234 at x = 1, so its determinant is nonzero in ℚ[x]. At x = 0 all eight rows equal c, so the determinant is a nonunit in ℚ[x]. Right multiplication by H₇ is injective on polynomial row vectors, and H₇ is invertible over ℚ(x). Injectivity gives independence of the first eight dilations over rational polynomials of arbitrary degree.
 
 ## References
 
