@@ -21,5 +21,8 @@ internal sealed class SubcubicMinimumDocument : IScribeDocumentDefinition
                         "A strict failure below order 35 requires n ≥ 5 and j = 3. It gives a connected component of H that fails the stronger score test, so its rank-three contribution squared is less than n choose 2 times its rank-four contribution. Such a component has order at most ten. For a representative of order m, the checker recomputes the successful internal triple and quadruple counts and the counts of successful internal pairs and triples with a common H-neighbor. At ambient order n each of these successful residues supplies n−m outside extensions. The checker verifies all 65,602 rank-three score inequalities at max(5,m) ≤ n ≤ 34 for each representative. The component isomorphism transports the verified inequality to the putative violating component.")),
                     Paragraph(Text(
                         "The score tables for representative orders one through eight and nine supply the checked score premises of scores1_checked through scores9_checked. The two order-ten tables supply scores10First_valid and scores10Last_valid, which scores10_checked combines. Each scores theorem matches the table's edge masks to the catalog and applies checkedScores to transfer the computation to every catalog entry at that order. The minimum theorem passes those representative bounds to small_component_bound for the component transport."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kishore-2026-subcubic-zero-forcing-minimum"),
+                    ResolutionKind.Proved)))));
 }

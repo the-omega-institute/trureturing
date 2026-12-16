@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_m
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kishore-2026-subcubic-zero-forcing-minimum` (proved) by `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kishore-2026-subcubic-zero-forcing-minimum","declaration_gid":"D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Anirudh Kishore (2026). *Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins*. DOI: [10.48550/arXiv.2612.21558](https://doi.org/10.48550/arXiv.2612.21558). URL: <https://arxiv.org/html/2612.21558v1>.
