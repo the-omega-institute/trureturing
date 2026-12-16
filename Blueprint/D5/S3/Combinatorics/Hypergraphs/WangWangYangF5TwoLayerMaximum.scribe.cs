@@ -16,15 +16,16 @@ internal sealed class WangWangYangF5TwoLayerMaximumDocument : IScribeDocumentDef
         "On n vertices with n at least six, the greatest total for two layers avoiding exactly-two-color F5 is n choose 3.",
         H("The sharp two-layer bound for F5"),
         Blocks(
+            Paragraph(Text("For each natural number "), Math(F.Id("n")), Text(", let "),
+                Math(FeasibleTotals(F.Id("n"))),
+                Text(" be the set of sums of the two edge counts over all pairs of 3-uniform layers on Fin n "
+                    + "whose colored sum avoids an injective F5 using exactly two colors.")),
             Describe.Lean(DescribeId.Create("wang-wang-yang-f5-two-layer-maximum"),
                 DeclarationHandle.Create(Declaration), H("Maximum total for two layers"),
                 StatementSource.FromAuthor(Disp(Maximum())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "For every natural number n at least six, the set consists of the totals of two 3-uniform layers "
-                    + "on Fin n whose colored sum avoids an injective F5 with exactly two selected colors. "
-                    + "IsGreatest asserts that n choose 3 is attained and bounds every feasible total. "
-                    + "The complete layer at index 0 and the empty layer at index 1 attain the total. "
+                    "The complete layer at index 0 and the empty layer at index 1 attain the total. "
                     + "Every available edge copy in that family has color 0."))),
                 DescribeRole.Theorem),
             new DocumentBlock.Section(H("Reduction to the union of the layers"), Blocks(
@@ -57,20 +58,18 @@ internal sealed class WangWangYangF5TwoLayerMaximumDocument : IScribeDocumentDef
                     + "of the ambient unused and missing families. Each ambient triple appears in exactly (n minus 3) choose 3 "
                     + "of the six-sets. This factor is positive for n at least six and cancels, giving the comparison for U.")))))));
 
+    private static Formula FeasibleTotals(Formula n) => Seq(F.Id("S"), Underscore, Grp(n));
+
     private static Formula Maximum()
     {
         var n = F.Id("n");
         var m = F.Id("m");
-        var layers = F.Id("H");
-        var i = F.Id("i");
         var nat = Seq(Mathbb, Grp(F.Id("N")));
-        var layerType = Seq(Call("Fin", D(2)), Sp, To, Sp, Call("KHypergraph", D(3), Call("Fin", n)));
-        var total = Seq(Sum, Underscore, Grp(i, Sp, InMacro, Sp, Call("Fin", D(2))), Sp,
-            new Formula.Absolute(Call("edges", Call("H", i))));
-        var attainable = Seq(Exists, Sp, layers, Colon, Sp, layerType, Comma, Sp,
-            Neg, Sp, Call("HasTwoColoredF5", layers), Sp, Land, Sp, total, Sp, Eq, Sp, m);
-        var values = Seq(OpenBrace, m, Colon, Sp, nat, Sp, Mid, Sp, attainable, CloseBrace);
+        var values = FeasibleTotals(n);
+        var bound = Call("choose", n, D(3));
+        var attained = Seq(bound, Sp, InMacro, Sp, values);
+        var upperBound = Seq(Forall, Sp, m, Sp, InMacro, Sp, values, Comma, Sp, m, Sp, Leq, Sp, bound);
         return Seq(Forall, Sp, n, Colon, Sp, nat, Comma, Sp, D(6), Sp, Leq, Sp, n, Sp, Implies, Sp,
-            Call("IsGreatest", values, Call("choose", n, D(3))));
+            Left, Open, attained, Sp, Land, Sp, Left, Open, upperBound, Right, Close, Right, Close);
     }
 }

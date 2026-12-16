@@ -4,9 +4,11 @@
 
 On n vertices with n at least six, the greatest total for two layers avoiding exactly-two-color F5 is n choose 3.
 
+For each natural number $n$, let $S_{n}$ be the set of sums of the two edge counts over all pairs of 3-uniform layers on Fin n whose colored sum avoids an injective F5 using exactly two colors.
+
 **Theorem 1.1 (Maximum total for two layers).**
 
-$$\forall n: \mathbb{N}, 6 \leq n \implies \operatorname{IsGreatest}\left(\{m: \mathbb{N} \mid \exists H: \operatorname{Fin}\left(2\right) \to \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right), \neg \operatorname{HasTwoColoredF5}\left(H\right) \land \sum_{i \in \operatorname{Fin}\left(2\right)} \left|\operatorname{edges}\left(\operatorname{H}\left(i\right)\right)\right| = m\}, \operatorname{choose}\left(n, 3\right)\right)$$
+$$\forall n: \mathbb{N}, 6 \leq n \implies \left(\operatorname{choose}\left(n, 3\right) \in S_{n} \land \left(\forall m \in S_{n}, m \leq \operatorname{choose}\left(n, 3\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5TwoLayerMaximum.two_layer_maximum` (`✓ std3`). ∎
 
@@ -16,7 +18,7 @@ $$\forall n: \mathbb{N}, 6 \leq n \implies \operatorname{IsGreatest}\left(\{m: \
 
 *Commentary.*
 
-For every natural number n at least six, the set consists of the totals of two 3-uniform layers on Fin n whose colored sum avoids an injective F5 with exactly two selected colors. IsGreatest asserts that n choose 3 is attained and bounds every feasible total. The complete layer at index 0 and the empty layer at index 1 attain the total. Every available edge copy in that family has color 0.
+The complete layer at index 0 and the empty layer at index 1 attain the total. Every available edge copy in that family has color 0.
 
 ## Reduction to the union of the layers
 
