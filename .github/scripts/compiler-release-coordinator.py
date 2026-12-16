@@ -92,19 +92,35 @@ class ReadyUnits:
     def batches(self, profile, mode, lanes, unit_size, shard_size, slots, limit):
         request = dict(units=self.graph, waiting=sorted(self.waiting), received=sorted(self.receipts),
                        lanes=lanes, mode=mode, unit_size=unit_size, shard_size=shard_size, slots=slots, limit=limit)
+        return self.query(profile, "ready-compiler-batches", request)
+
+    @staticmethod
+    def query(profile, command, request):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ready.json"
             path.write_text(json.dumps(request, separators=(",", ":")))
-            return json.loads(subprocess.check_output([ready_publisher(profile), "ready-compiler-batches", str(path)]))
+            return json.loads(subprocess.check_output([ready_publisher(profile), command, str(path)]))
 
-    def dependency_receipts(self, keys):
-        needed = set(keys)
-        frontier = list(needed)
-        while frontier:
-            parents = set(self.units[frontier.pop()]["deps"]) - needed
-            needed.update(parents)
-            frontier.extend(parents)
-        return {key: self.receipts[key] for key in sorted(needed & self.receipts.keys())}
+    def receipt_groups(self, profile, groups, plan):
+        if not groups:
+            return []
+        units = {k: {"deps": u["deps"], "members": u.get("members")} for k, u in self.units.items()}
+        request = dict(units=units, received=sorted(self.receipts))
+        if any(phase == "shards" for phase, _ in groups):
+            request.update(lanes=plan["lanes"], shards={k: {"members": s["members"]}
+                                                       for k, s in plan["shards"].items()})
+        projected = []
+        # One refresh can cover failures from several 256-job workflows.
+        for offset in range(0, len(groups), 256):
+            chunk = groups[offset:offset + 256]
+            scopes = self.query(profile, "compiler-receipt-scopes", dict(request, groups=chunk))
+            if not isinstance(scopes, list) or len(scopes) != len(chunk):
+                raise ValueError("incomplete compiler receipt scopes")
+            for keys in scopes:
+                if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.receipts):
+                    raise ValueError("invalid compiler receipt scope")
+                projected.append({key: self.receipts[key] for key in keys})
+        return projected
 
 
 class Schedule(ReadyUnits):
@@ -128,14 +144,6 @@ class Schedule(ReadyUnits):
             if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
                 raise ValueError("physical plan omits a compiler prerequisite")
 
-        self.lane_receipts = {}
-        owners = {n: k for k, row in self.units.items() for n in row["members"]}
-        for lane in lanes:
-            # Include already assembled pieces too. The worker uses their receipt
-            # identities to rediscover any physical splits after an interruption.
-            groups = (plan["shards"][group] for group in plan["lanes"][lane])
-            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
-
     def take_batches(self, unit_size, shard_size, slots, limit):
         if not self.waiting and not self.lanes:
             return []
@@ -148,13 +156,6 @@ class Schedule(ReadyUnits):
     def take(self, unit_size, shard_size, slots=None):
         batches = self.take_batches(unit_size, shard_size, slots, 1)
         return tuple(batches[0]) if batches else None
-
-    def assignment_receipts(self, phase, assignment):
-        if phase == "shards":
-            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
-        else:
-            needed = set(assignment)
-        return self.dependency_receipts(needed)
 
     def accept(self, phase, assignment, result):
         if phase == "shards":
@@ -600,9 +601,11 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
             slots = None if maximum is None else maximum - len(active)
             if slots is not None and slots <= 0:
                 break
-            for phase, values in schedule.take_batches(unit_size, shard_size, slots, group_size):
+            groups = schedule.take_batches(unit_size, shard_size, slots, group_size)
+            scopes = schedule.receipt_groups(READY_PROFILE, groups, schedule.plan)
+            for (phase, values), scope in zip(groups, scopes, strict=True):
                 serial += 1
-                assignments.append((serial, phase, values, schedule.assignment_receipts(phase, values)))
+                assignments.append((serial, phase, values, scope))
             if not assignments:
                 break
             since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
@@ -650,8 +653,9 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
                 validate_receipts(schedule.plan, receipts)
                 if matrix:
                     # A listing may lag a successful sibling in the same workflow run.
-                    for _, _, kind, values, _ in failed:
-                        for key in schedule.assignment_receipts(kind, values).keys() - receipts.keys():
+                    groups = [(kind, values) for _, _, kind, values, _ in failed]
+                    for scope in schedule.receipt_groups(READY_PROFILE, groups, schedule.plan):
+                        for key in scope.keys() - receipts.keys():
                             schedule.receipts.pop(key, None)
                     schedule.receipts.update(receipts)
                 else:

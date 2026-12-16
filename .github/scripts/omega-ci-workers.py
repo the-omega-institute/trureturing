@@ -346,8 +346,8 @@ def prepare(plan, batch, parts, destination, *, usage):
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
-    needed = schedule.dependency_receipts(item["keys"])
     profile = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
+    needed, = schedule.receipt_groups(profile, [("units", item["keys"])], data)
     groups = schedule.batches(profile, "omega", {}, unit_size=8, shard_size=1, slots=1, limit=1)
     ordered = [key for phase, keys in groups if phase == "units" for key in keys]
     if len(ordered) != len(item["keys"]) or set(ordered) != set(item["keys"]):
