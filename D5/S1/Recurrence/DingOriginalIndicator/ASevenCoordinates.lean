@@ -10,6 +10,9 @@ import D5.S1.Recurrence.DingOriginalIndicator.ASevenDigitModel
 import D5.S1.Recurrence.DingDualIndicator.AFiveCoordinates
 import D5.S1.Recurrence.DingDualIndicator.AFourMahlerOrder
 
+/-! The digit recurrence gives a degree-one system. The coefficient test and
+binary sections exclude every nonzero polynomial relation. -/
+
 open scoped BigOperators Matrix
 open Matrix
 
@@ -69,10 +72,12 @@ theorem coordinates_recurrence :
   by_cases h : n % 2 = 0
   · have hn : 2 * (n/2) = n := by omega
     have hd := congrArg (Nat.cast : ℕ → ℚ) (congrFun (digitVector_even (n/2)) i)
-    simpa [h, hn, mulVec, dotProduct] using hd
+    simpa only [h, hn, if_true, if_false, mulVec, dotProduct, Nat.cast_sum, Nat.cast_mul]
+      using hd
   · have hn : 2 * (n/2)+1 = n := by omega
     have hd := congrArg (Nat.cast : ℕ → ℚ) (congrFun (digitVector_odd (n/2)) i)
-    simpa [h, hn, mulVec, dotProduct] using hd
+    simpa only [h, hn, if_true, if_false, mulVec, dotProduct, Nat.cast_sum, Nat.cast_mul]
+      using hd
 
 private theorem transition_degree (i j : Fin 16) :
     (transition (Polynomial.X : Poly) i j).natDegree ≤ 1 := by
@@ -97,13 +102,15 @@ private theorem sample_eq (t n : ℕ) (hn : n < 2^t) : (sample t n).get = digitV
     have : n = 0 := by simpa using hn
     subst n
     funext i
-    simp [sample]
+    change (Vector.ofFn (digitVector 0))[i.val]'i.isLt = _
+    exact Vector.getElem_ofFn i.isLt
   | succ t ih =>
     have hm : n/2 < 2^t := by rw [pow_succ] at hn; omega
     have hstep : (sample (t+1) n).get =
         (if n % 2 = 0 then evenDigit else oddDigit) *ᵥ (sample t (n/2)).get := by
       funext i
-      simp [sample]
+      change (Vector.ofFn _)[i.val]'i.isLt = _
+      exact Vector.getElem_ofFn i.isLt
     rw [hstep, ih _ hm]
     by_cases h : n % 2 = 0
     · rw [ite_eq_left h, ← digitVector_even, show 2*(n/2) = n by omega]
@@ -370,7 +377,9 @@ theorem bounded_relation_zero (p : Fin 16 → Poly)
     exact Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdegree i) (by omega))
 
 set_option maxRecDepth 4000 in
-set_option cbv.maxSteps 4000000 in
+set_option maxHeartbeats 8000000 in
+set_option cbv.maxSteps 8000000 in
+-- Evaluate the sixteen by sixteen transition matrix modulo 101.
 private theorem transition_det_ne_zero : (transition (Polynomial.X : Poly)).det ≠ 0 := by
   have hdet : (transition (2 : F)).det = 87 := by
     rw [det_small]
@@ -388,7 +397,8 @@ theorem independent_coordinates (p : Fin 16 → Poly) (hp : (emb ∘ p) ⬝ᵥ c
   suffices h : ∀ D : ℕ, ∀ r : Fin 16 → Poly, (∀ i, (r i).natDegree ≤ D) →
       (emb ∘ r) ⬝ᵥ coordinates = 0 → r = 0 by
     exact h (∑ i, (p i).natDegree) p (fun i =>
-      Finset.single_le_sum (f := fun j : Fin 16 => (p j).natDegree) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)) hp
+      Finset.single_le_sum (f := fun j : Fin 16 => (p j).natDegree)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)) hp
   intro D
   induction D using Nat.strong_induction_on with
   | h D ih =>
