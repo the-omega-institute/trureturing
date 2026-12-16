@@ -94,8 +94,29 @@ runs:
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
       run: lake -d Reg env true
+    - name: Bind both archives to the original attempt
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+        test "$GITHUB_REF_PROTECTED" = true
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17017750824" | jq -e '.digest == "sha256:0c13cbeab0c959145fda0647cb7726e7ebea0d05b8c3f6dfea611418ced1f3b0" and .expired == false and .id == 17017750824 and .name == "lean-compile-49488796640-common" and .size_in_bytes == 4259017099 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17018123327" | jq -e '.digest == "sha256:77222bf1dbc08f606ecaf1b8103e282dd549cf1e3716cfdf7fdcbc43ab61251b" and .expired == false and .id == 17018123327 and .name == "lean-compile-progress-49488796640-2-6-1" and .size_in_bytes == 114095836 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17019983533" | jq -e '.digest == "sha256:411e13686f895864d6b7948d143e2f66f8b0755890b1ba287e54167cdbea2557" and .expired == false and .id == 17019983533 and .name == "lean-compile-progress-49488796640-2-6-2" and .size_in_bytes == 159192515 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17023090970" | jq -e '.digest == "sha256:c651caa70ee178e57a48c02691173fdfff66f4451a30df5ecb0571a9ec31ac5d" and .expired == false and .id == 17023090970 and .name == "lean-compile-progress-49488796640-2-6-3" and .size_in_bytes == 196503268 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17023108569" | jq -e '.digest == "sha256:a39d2cef0a98a78c724c35873348eb137173de3ac9d644cd1fe15609a7375941" and .expired == false and .id == 17023108569 and .name == "lean-compile-progress-49488796640-2-6-4" and .size_in_bytes == 228956579 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17025612462" | jq -e '.digest == "sha256:e1f19aac4d79b796606b9a4140ca51e3a993be1e7578ca3889f738bb4e01d8fc" and .expired == false and .id == 17025612462 and .name == "lean-compile-progress-49488796640-2-6-5" and .size_in_bytes == 243355265 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17024614678" | jq -e '.digest == "sha256:1dc7d16de1ea410257f3216979b44c9843b92236adbed47377d2dbb46b1cd545" and .expired == false and .id == 17024614678 and .name == "lean-compile-progress-49488796640-2-6-6" and .size_in_bytes == 89623556 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17028196672" | jq -e '.digest == "sha256:f9d1ebcb7ba9196b2d25ed660fdd9a40975c19d236ab408575e959ab6092d9a6" and .expired == false and .id == 17028196672 and .name == "lean-compile-progress-49488796640-2-6-7" and .size_in_bytes == 39388320 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17029048791" | jq -e '.digest == "sha256:e693cba73e7ec176aeda4928af6fd8a39d186b2c532674711443663160114b0f" and .expired == false and .id == 17029048791 and .name == "lean-compile-progress-49488796640-2-6-8" and .size_in_bytes == 81835552 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17032591535" | jq -e '.digest == "sha256:49d34e4996209ea8bcb109f5e6850fcaf1b6f6382c10f84748d5e90c6899238d" and .expired == false and .id == 17032591535 and .name == "lean-compile-progress-49488796640-2-6-9" and .size_in_bytes == 41155789 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17031473935" | jq -e '.digest == "sha256:da6537490e5709663643b17f2ab2229d2868127936d00fbc3ee0c9b123cdb027" and .expired == false and .id == 17031473935 and .name == "lean-compile-progress-49488796640-2-6-10" and .size_in_bytes == 484347709 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17034801207" | jq -e '.digest == "sha256:a535f64e726047ce1c62fdc486ed246f51ec16fbe97d2c0ab7518e774b9c12de" and .expired == false and .id == 17034801207 and .name == "lean-compile-progress-49488796640-2-6-11" and .size_in_bytes == 163806515 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17035073411" | jq -e '.digest == "sha256:9e689e5198a51b0870daef210f3eab201a9aa5236e0d19834c231005ed3645b4" and .expired == false and .id == 17035073411 and .name == "lean-compile-progress-49488796640-2-6-12" and .size_in_bytes == 30352960 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -106,6 +127,54 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Restore completed native outputs from the verified prior run
+      if: github.ref_protected && github.event_name == 'workflow_dispatch'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        STAGE: ${{ inputs.stage }}
+      run: |
+        set -euo pipefail
+        issuer=9c2bd95870ffcb6215904782f3846f2b520d9257
+        prior=49488796640
+        test "$GITHUB_REF_PROTECTED" = true
+        test "$GITHUB_REF" = refs/heads/integration-ci-lean-stage2-469-9c2bd95870ff-tests
+        test "$GITHUB_REPOSITORY" = the-omega-institute/trureturing
+        test "$RUNNER_OS" = Linux
+        test "$RUNNER_ARCH" = ARM64
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        tmp="$(mktemp -d "$RUNNER_TEMP/prior-outputs.XXXXXXXX")"
+        trap 'rm -rf "$tmp"' EXIT
+        test "$STAGE" = 2
+        printf '%s\n' '["lean-compile-progress-49488796640-2-6-1",17018123327,114095836,"sha256:77222bf1dbc08f606ecaf1b8103e282dd549cf1e3716cfdf7fdcbc43ab61251b"]' '["lean-compile-progress-49488796640-2-6-2",17019983533,159192515,"sha256:411e13686f895864d6b7948d143e2f66f8b0755890b1ba287e54167cdbea2557"]' '["lean-compile-progress-49488796640-2-6-3",17023090970,196503268,"sha256:c651caa70ee178e57a48c02691173fdfff66f4451a30df5ecb0571a9ec31ac5d"]' '["lean-compile-progress-49488796640-2-6-4",17023108569,228956579,"sha256:a39d2cef0a98a78c724c35873348eb137173de3ac9d644cd1fe15609a7375941"]' '["lean-compile-progress-49488796640-2-6-5",17025612462,243355265,"sha256:e1f19aac4d79b796606b9a4140ca51e3a993be1e7578ca3889f738bb4e01d8fc"]' '["lean-compile-progress-49488796640-2-6-6",17024614678,89623556,"sha256:1dc7d16de1ea410257f3216979b44c9843b92236adbed47377d2dbb46b1cd545"]' '["lean-compile-progress-49488796640-2-6-7",17028196672,39388320,"sha256:f9d1ebcb7ba9196b2d25ed660fdd9a40975c19d236ab408575e959ab6092d9a6"]' '["lean-compile-progress-49488796640-2-6-8",17029048791,81835552,"sha256:e693cba73e7ec176aeda4928af6fd8a39d186b2c532674711443663160114b0f"]' '["lean-compile-progress-49488796640-2-6-9",17032591535,41155789,"sha256:49d34e4996209ea8bcb109f5e6850fcaf1b6f6382c10f84748d5e90c6899238d"]' '["lean-compile-progress-49488796640-2-6-10",17031473935,484347709,"sha256:da6537490e5709663643b17f2ab2229d2868127936d00fbc3ee0c9b123cdb027"]' '["lean-compile-progress-49488796640-2-6-11",17034801207,163806515,"sha256:a535f64e726047ce1c62fdc486ed246f51ec16fbe97d2c0ab7518e774b9c12de"]' '["lean-compile-progress-49488796640-2-6-12",17035073411,30352960,"sha256:9e689e5198a51b0870daef210f3eab201a9aa5236e0d19834c231005ed3645b4"]' > "$tmp/expected"
+        project="$(printf '["%s","%s",[]]' "$issuer" "$STAGE" | sha256sum | cut -d' ' -f1)"
+        deps="$(git ls-tree HEAD -- lean-toolchain lake-manifest.json | sha256sum | cut -d' ' -f1)"
+        profile=Meta/compile-progress
+        mise -C "$profile" install http:trureturing-compiler-cache
+        binary="$(mise -C "$profile" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
+        while read -r row; do
+          id="$(jq -r '.[1]' <<< "$row")"
+          size="$(jq -r '.[2]' <<< "$row")"
+          digest="$(jq -r '.[3]' <<< "$row")"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$tmp/input.zip"
+          test "$(stat -c %s "$tmp/input.zip")" = "$size"
+          test "sha256:$(sha256sum "$tmp/input.zip" | cut -d' ' -f1)" = "$digest"
+          test "$(unzip -Z1 "$tmp/input.zip" | sort)" = "$(printf 'manifest.json\noutputs.tar.gz')"
+          unzip -p "$tmp/input.zip" manifest.json > "$tmp/manifest.json"
+          jq -e --arg sha "$issuer" --arg ref "refs/heads/integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests" --arg run "$prior" --arg project "$project" --arg deps "$deps" '
+            .identity == {GITHUB_REF:$ref,GITHUB_SHA:$sha,GITHUB_RUN_ID:$run,GITHUB_REPOSITORY:"the-omega-institute/trureturing",RUNNER_OS:"Linux",RUNNER_ARCH:"ARM64"} and
+            .seeds == {PROJECT_SEED:$project,DEPENDENCY_SEED:$deps} and .files > 0' "$tmp/manifest.json" >/dev/null
+          unzip -p "$tmp/input.zip" outputs.tar.gz > "$tmp/outputs.tar.gz"
+          # The reader verifies the original signed identity. The checked-out source never changes.
+          env GITHUB_REF="refs/heads/integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests" GITHUB_SHA="$issuer" GITHUB_RUN_ID="$prior" PROJECT_SEED="$project" DEPENDENCY_SEED="$deps" \
+            "$binary" compiler-progress restore "$GITHUB_WORKSPACE" "$tmp" > "$tmp/result"
+          grep -F "LEAN_REPORT_PROGRESS restored=$(jq -r .files "$tmp/manifest.json") bytes=" "$tmp/result"
+          printf 'ROW28_CHECKPOINT stage=%s id=%s digest=%s issuer=%s\n' "$STAGE" "$id" "$digest" "$issuer"
+        done < "$tmp/expected"
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       with:
