@@ -52,7 +52,7 @@ $$
 
 Set n to 5 and p to 2. Take U to be the six triples 012, 013, 014, 023, 024, and 034 on vertices 0 through 4. Every vertex occurs. An embedded F5 would have three image edges containing 0. Injectivity would give 0 a single preimage in all three pattern edges. The first two pattern edges intersect in the pair 0, 1, which is disjoint from the third edge 2, 3, 4. Thus every edge of U is unused.
 
-The fixed-support theorem supplies a feasible attaining pair with both layers equal to U. Its total is 6 + 6 = 12. The binomial term is 10 and the floor-product term is 2 × 1 × 2 × 2 = 8. This violates the proposed bound of 10 under the conjecture's hypotheses. A version restricted to sufficiently large n remains unresolved in the sources inspected.
+The fixed-support theorem supplies a feasible attaining pair with both layers equal to U. Its total is 6 + 6 = 12. The binomial term is 10 and the floor-product term is 2 × 1 × 2 × 2 = 8. This violates the proposed bound of 10 under the conjecture's hypotheses. For p = 2 and n at least six, the sharp total is n choose 3 by two_layer_maximum in WangWangYangF5TwoLayerMaximum. The large-order bound for p at least three remains open.
 
 ## References
 
