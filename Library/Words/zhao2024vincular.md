@@ -98,9 +98,10 @@ words. The Lean proof uses the adjacent guard directly and includes size zero.
 
 For positive size `n`, the stack avoiding the adjacent patterns
 `1-32` and `2-31` has a sorting class enumerated by the large Schröder
-number at index `n - 1`. Zhao's Table 4 prints the index as `S_n` in the
-OEIS A006318 row. The admitted target uses the large Schröder convention
-with `R_0 = 1`, as required by the unique sortable length-one input. [Zhao, Section 5, Table 4](https://arxiv.org/pdf/2410.17057v1#page=21)
+number at index `n - 1`. Zhao's Table 4 prints `S_n` in the OEIS A006318
+row and leaves the computational enumeration as a conjecture. The Lean theorem
+proves the positive-length count using the convention `R_0 = 1`, as required
+by the unique sortable length-one input. [Zhao, Section 5, Table 4](https://arxiv.org/pdf/2410.17057v1#page=21)
 
 For the classical pair `132` and `231`, Baril, Cerbai, Khalil and Vajnovszki
 characterize the sorting class by avoiding `1324` and `2314`. The Lean

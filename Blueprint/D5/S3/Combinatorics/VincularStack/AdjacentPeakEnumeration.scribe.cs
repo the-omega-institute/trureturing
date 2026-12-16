@@ -13,11 +13,13 @@ internal sealed class AdjacentPeakEnumerationDocument : IScribeDocumentDefinitio
             DeclarationHandle.Create("D5/S3/Combinatorics/VincularStack/AdjacentPeakEnumeration.result"),
             H("The sorting-class count"),
             StatementSource.FromAuthor(Disp(CountingFormula())),
-            AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Words/zhao2024vincular")),
+            AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Words/zhao2024vincular")),
             Blocks(
                 Paragraph(Text("For every positive n, count the permutations of length n whose output "
                     + "from the right-greedy stack avoids classical 231. The stack avoids the two patterns "
-                    + "1-32 and 2-31, with the last two entries required to be adjacent.")),
+                    + "1-32 and 2-31, with the last two entries required to be adjacent. Zhao identifies "
+                    + "the sequence in Table 4 by computation and leaves the enumeration as a conjecture. "
+                    + "The proof below uses index n minus one with the size-one count equal to one.")),
                 Paragraph(Text("The sortable inputs avoid 1324 and 2314. Inserting a new maximum can "
                     + "create either pattern exactly when the prefix before the insertion site contains "
                     + "a triple whose middle entry is the largest. The allowed insertion sites form an "

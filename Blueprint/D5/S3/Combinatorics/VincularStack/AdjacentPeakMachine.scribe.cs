@@ -17,10 +17,11 @@ internal sealed class AdjacentPeakMachineDocument : IScribeDocumentDefinition
                 + "if the input avoids 1324 and 2314. The two push guards agree whenever the incoming value "
                 + "is absent from the tail below the top of the stack. During a run on distinct entries, "
                 + "the unread input and the stack stay disjoint, which gives this hypothesis at every push. "
-                + "At each new left-to-right minimum the classical stack emits the entries above the previous "
-                + "minimum. Each resulting block must avoid 213, "
-                + "and their output concatenation must decrease. Baril and coauthors give the classical "
-                + "avoidance characterization in Section 3. The transfer to the adjacent rule is derived here."),
+                + "Split the input at its left-to-right minima. Each input block between minima must avoid 213. "
+                + "The concatenation of the corresponding outputs from the 12-stack must be decreasing. "
+                + "The full output of the first stack then avoids 231, so the second stack sorts it. "
+                + "Baril and coauthors give the classical characterization in Section 3. The transfer to "
+                + "the adjacent rule is derived here."),
             Node("adjacent-peak-pattern-sublist", "Pattern containment in a subword", "has1324Or2314_mono",
                 "On any list, a four-entry subword satisfying a less than b, c less than b, and b less than d "
                 + "keeps those inequalities in the whole list. Under distinctness the two possible orders of a "
