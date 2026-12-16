@@ -35,3 +35,7 @@ The version of record is *Symmetry* 18(1), article 186, published 19 January
 asks “Can we find PINNs without zeros for k ≥ 10?” The end of §6.3 (p. 9 of
 14) sets aside repdigit PINNs in its report that no zero-free examples of
 those lengths had been found. [Version of record](https://doi.org/10.3390/sym18010186)
+
+Question 6 in the same journal section (p. 13 of 14) asks “What about
+palindromic PINNs?” in its palindrome clause. The arXiv v3 open-problems
+list ends at Question 5. [Version of record](https://doi.org/10.3390/sym18010186)
