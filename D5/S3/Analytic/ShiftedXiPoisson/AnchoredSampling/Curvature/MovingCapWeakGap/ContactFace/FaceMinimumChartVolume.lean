@@ -159,20 +159,29 @@ theorem face_minimum_chart_volume_rate :
         ∃ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) ∧
           ∀ z ∈ cappedUnitDirections, energy (t,w) z = Q (t,w) →
             z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
-      ∀ ell : ℝ, ∃ K ≥ 0, ∃ δ > 0, δ ≤ T ∧
+      ∃ Cprofile ≥ 0, ∃ K ≥ 0, ∃ δ > 0, δ ≤ T ∧
         ∀ t w : ℝ, 0 < t → t < δ → |w-k| < δ → W t < w →
         ∀ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) →
           let x := scaledDepth t y.1
           let d := w-W t
+          let e := t+|w-k|
           let E (r : ℝ) := normalizedReferenceExcess rho w (t,x,(r,r))
           let I := Icc (k-R) (k+R)
+          let plateau := 32*k/(3*G*Real.sqrt H)
+          let capCoefficient := 16*k/(3*G*Real.sqrt (H+D))
           ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
             (∀ r ∈ I, E r = E m → r = m) ∧
-            let gate := contactSamples (energy (t,w)) y.2
-              (Q (t,w)+t^2*E m+t^4*d^2*ell)
-            let P := branchGate t (fun β => Real.arcsin (t*β)) gate
-            let N := branchGate t (fun β => Real.pi-Real.arcsin (t*β)) gate
-            |volume.real (P ∆ N)/(t*d^3)-(Real.sqrt a)^3*(32*k/(3*G*Real.sqrt H))| ≤ K*(t+|w-k|) := by
+            ∀ ell : ℝ,
+              let b := E m/d^2+t^2*ell
+              let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
+              let P := branchGate t (fun β => Real.arcsin (t*β)) gate
+              let N := branchGate t (fun β => Real.pi-Real.arcsin (t*β)) gate
+              let V := volume.real (P ∆ N)/(t*d^3)
+              (0 < b → b ≤ H →
+                |V-((Real.sqrt b)^3*plateau-capCoefficient*(Real.sqrt (max 0 (b-a)))^3)| ≤
+                  Cprofile*(Real.sqrt b)^3*(e+d*Real.sqrt b)) ∧
+              (|ell| * t^2 ≤ e → 0 < b ∧ b ≤ H ∧
+                |V-(Real.sqrt a)^3*plateau| ≤ K*e) := by
   intro readH rho hRoot k H D a G energy Q
   obtain ⟨hρ,hA,_,hD,hk,_,_,_⟩ := moving_stationary_branch (k := k) hRoot rfl
   have hH : 0 < H := by dsimp [H]; positivity
@@ -198,9 +207,6 @@ theorem face_minimum_chart_volume_rate :
     exact hU.continuousAt.continuousWithinAt
   have hWU := eventually_nhdsWithin_iff.mp (nearby_lower_cuts_eq hWT hUT hCut)
   refine ⟨W,R,T,hW₀,hW,hR,hT,fun t w ht htT hwT => (hFace t w ht htT hwT).1,?_⟩
-  intro ell
-  let f (b : ℝ) := (Real.sqrt b)^3*contactProfileMass H D k G (1/Real.sqrt b)
-  let K := (Real.sqrt a)^3*(32*k/(3*G*Real.sqrt H))
   let L := (32*k/(3*G*Real.sqrt H))*(3*H/Real.sqrt a)+16*k/(3*G*Real.sqrt (H+D))
   have hL : 0 ≤ L := by dsimp [L]; positivity
   have hGapH : 0 < H-a := by
@@ -215,19 +221,17 @@ theorem face_minimum_chart_volume_rate :
   obtain ⟨LW,J,hJ,hLip⟩ := (hW.of_le (by norm_num)).exists_lipschitzOnWith
   let J₀ := 1+(LW:ℝ)
   have hJ₀ : 0 ≤ J₀ := by dsimp [J₀]; positivity
-  let M := S^3*Cprofile*(1+S*J₀)+L*(C+|ell|)
+  let M := S^3*Cprofile*(1+S*J₀)+L*(C+1)
   have hM : 0 ≤ M := by dsimp [M]; positivity
   let e (p : ℝ × ℝ) := |p.1|+|p.2-k|
   let d (p : ℝ × ℝ) := p.2-W p.1
   have he : Continuous e := by unfold e; fun_prop
-  have hb : ContinuousAt (fun p : ℝ × ℝ => C*e p+|ell| * p.1^2) (0,k) := by
-    fun_prop
   have hd : ContinuousAt d (0,k) := by
     unfold d
     exact continuous_snd.continuousAt.sub
       (hW.continuousAt.comp (x := ((0,k) : ℝ × ℝ)) continuous_fst.continuousAt)
-  have hBsmall : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), C*e p+|ell| * p.1^2 < bound := by
-    apply hb.eventually_lt continuousAt_const
+  have hBsmall : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), (C+1)*e p < bound := by
+    apply (he.continuousAt.const_mul (C+1)).eventually_lt continuousAt_const
     simpa [e] using hBound
   have hDsmall : ∀ᶠ p : ℝ × ℝ in 𝓝 (0,k), d p*S < D₀ := by
     apply (hd.mul continuousAt_const).eventually_lt continuousAt_const
@@ -238,13 +242,12 @@ theorem face_minimum_chart_volume_rate :
   have hJevent := continuous_fst.continuousAt (x := ((0,k) : ℝ × ℝ)) |>.eventually hJ
   obtain ⟨δ',hδ',hWin⟩ := Metric.eventually_nhds_iff_ball.mp
     (hBsmall.and (hDsmall.and (hEqEvent.and hJevent)))
-  let δ := min δ' (min T (min 1 D₀))
-  refine ⟨M,hM,δ,lt_min hδ' (lt_min hT (lt_min zero_lt_one hD₀)),
+  let δ := min δ' (min T D₀)
+  refine ⟨Cprofile,hCprofile,M,hM,δ,lt_min hδ' (lt_min hT hD₀),
     (min_le_right ..).trans (min_le_left ..),?_⟩
-  intro t w ht htδ hwδ hw y hy hyQ x gap E I
+  intro t w ht htδ hwδ hw y hy hyQ x gap e₀ E I plateau capCoefficient
   have hδT : δ ≤ T := (min_le_right ..).trans (min_le_left ..)
-  have hδD : δ ≤ D₀ := (min_le_right ..).trans ((min_le_right ..).trans (min_le_right ..))
-  have hδ1 : δ ≤ 1 := (min_le_right ..).trans ((min_le_right ..).trans (min_le_left ..))
+  have hδD : δ ≤ D₀ := (min_le_right ..).trans (min_le_right ..)
   have hp : (t,w) ∈ Metric.ball ((0,k) : ℝ × ℝ) δ' := by
     rw [Metric.mem_ball,Prod.dist_eq,max_lt_iff,Real.dist_eq,Real.dist_eq,sub_zero,
       abs_of_pos ht]
@@ -253,48 +256,8 @@ theorem face_minimum_chart_volume_rate :
   obtain ⟨m,hm,hMin,hUnique,_,hFaceVal⟩ :=
     (hFace t w ht (htδ.trans_le hδT) (hwδ.trans_le hδT)).2 y hy hyQ hw
   refine ⟨m,hm,hMin,hUnique,?_⟩
-  intro gate P N
+  intro ell b gate P N V
   have hgap : 0 < gap := sub_pos.mpr hw
-  let b := E m/gap^2+t^2*ell
-  have hbErr : |b-a| < bound := by
-    calc
-      _ ≤ |E m/gap^2-a|+|t^2*ell| := by
-        rw [show b-a = (E m/gap^2-a)+t^2*ell by dsimp [b]; ring]
-        exact abs_add_le ..
-      _ ≤ C*e (t,w)+|ell| * t^2 := by
-        have hAbs : |t^2*ell| = |ell| * t^2 := by
-          rw [abs_mul,abs_of_nonneg (sq_nonneg t),mul_comm]
-        rw [hAbs]
-        exact add_le_add (by simpa only [e,abs_of_pos ht] using hFaceVal) le_rfl
-      _ < _ := hpB
-  have hb₀ : 0 < b := by
-    have hbNeg := (abs_lt.mp (hbErr.trans_le (min_le_left ..))).1
-    linarith
-  have hb₁ : b ≤ H := by
-    have hbUp := (abs_lt.mp (hbErr.trans_le ((min_le_right ..).trans (min_le_left ..)))).2
-    linarith
-  let S₀ := Real.sqrt b
-  have hS₀ : 0 < S₀ := Real.sqrt_pos.mpr hb₀
-  have hSle : S₀ ≤ S := Real.sqrt_le_sqrt hb₁
-  let s := gap*S₀
-  have hs : 0 < s := mul_pos hgap hS₀
-  have hsD : s < D₀ := (mul_le_mul_of_nonneg_left hSle hgap.le).trans_lt hpD
-  have hsSq : s^2 = E m+t^2*gap^2*ell := by
-    dsimp [s,S₀]
-    rw [mul_pow,Real.sq_sqrt hb₀.le]
-    dsimp [b]
-    field_simp [hgap.ne']
-  have hEvent : branchDisagreementEvent rho w (s^2) y.2 t = P ∆ N := by
-    unfold branchDisagreementEvent
-    have hLevel : contactInfimum rho (t,w)+s^2*t^2 =
-        contactInfimum rho (t,w)+t^2*E m+t^4*gap^2*ell := by rw [hsSq]; ring
-    rw [hLevel]
-    rfl
-  have hq : (w-U t)/s = 1/S₀ := by
-    rw [← hpEq ht]
-    change gap/(gap*S₀) = _
-    field_simp [hgap.ne',hS₀.ne']
-  let e₀ := t+|w-k|
   have he₀ : 0 ≤ e₀ := by dsimp [e₀]; positivity
   have hWRate : |W t-k| ≤ (LW:ℝ)*t := by
     have h := hLip.dist_le_mul t hpJ 0 (mem_of_mem_nhds hJ)
@@ -307,52 +270,86 @@ theorem face_minimum_chart_volume_rate :
     exact (le_abs_self gap).trans (hgAbs.trans (by
       dsimp [J₀,e₀]
       nlinarith only [hWRate,ht.le, mul_nonneg LW.coe_nonneg (abs_nonneg (w-k))]))
-  have hsRate : s ≤ (S*J₀)*e₀ := by
-    dsimp [s]
-    calc
-      _ ≤ gap*S := mul_le_mul_of_nonneg_left hSle hgap.le
-      _ ≤ _ := (mul_le_mul_of_nonneg_right hGapRate hS.le).trans_eq (by ring)
-  have hbRate : |b-a| ≤ (C+|ell|)*e₀ := by
-    have ht1 : t ≤ 1 := htδ.le.trans hδ1
-    have ht2 : t^2 ≤ e₀ := by
-      calc
-        _ ≤ t := by nlinarith only [mul_nonneg ht.le (sub_nonneg.mpr ht1)]
-        _ ≤ _ := le_add_of_nonneg_right (abs_nonneg _)
+  let S₀ := Real.sqrt b
+  let s := gap*S₀
+  let f := S₀^3*plateau-capCoefficient*(Real.sqrt (max 0 (b-a)))^3
+  have hCompare (hb₀ : 0 < b) (hb₁ : b ≤ H) :
+      |V-f| ≤ Cprofile*S₀^3*(e₀+s) := by
+    have hS₀ : 0 < S₀ := Real.sqrt_pos.mpr hb₀
+    have hs : 0 < s := mul_pos hgap hS₀
+    have hsD : s < D₀ :=
+      (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hb₁) hgap.le).trans_lt hpD
+    have hsSq : s^2 = E m+t^2*gap^2*ell := by
+      dsimp [s,S₀]
+      rw [mul_pow,Real.sq_sqrt hb₀.le]
+      dsimp [b]
+      field_simp [hgap.ne']
+    have hEvent : branchDisagreementEvent rho w (s^2) y.2 t = P ∆ N := by
+      unfold branchDisagreementEvent
+      have hLevel : contactInfimum rho (t,w)+s^2*t^2 =
+          contactInfimum rho (t,w)+t^2*E m+t^4*gap^2*ell := by rw [hsSq]; ring
+      rw [hLevel]
+      rfl
+    have hq : (w-U t)/s = 1/S₀ := by
+      rw [← hpEq ht]
+      change gap/(gap*S₀) = _
+      field_simp [hgap.ne',hS₀.ne']
+    have hA := hUniform ht (htδ.trans_le hδD) hs hsD (hwδ.trans_le hδD)
+    dsimp only at hA
+    have hVol := hA (by rw [hq]; exact (by norm_num : (-1:ℝ) ≤ 0).trans (by positivity)) hy hyQ
+    rw [hq,hEvent] at hVol
+    have hModel : S₀^3*contactProfileMass H D k G (1/S₀) = f :=
+      scaled_profile_at_face_range hH hD hG hb₀ hb₁
+    let A := volume.real (P ∆ N)/(t*s^3)
+    have hRatio : V = S₀^3*A := by
+      dsimp [V,A,s]
+      field_simp [ht.ne',hgap.ne',hS₀.ne']
+    rw [hRatio,← hModel,← mul_sub,abs_mul,abs_of_nonneg (by positivity : 0 ≤ S₀^3)]
+    exact (mul_le_mul_of_nonneg_left hVol (by positivity : 0 ≤ S₀^3)).trans_eq
+      (by dsimp [e₀]; ring)
+  refine ⟨hCompare,?_⟩
+  intro hEll
+  have hbRate : |b-a| ≤ (C+1)*e₀ := by
     calc
       _ ≤ |E m/gap^2-a|+|t^2*ell| := by
         rw [show b-a = (E m/gap^2-a)+t^2*ell by dsimp [b]; ring]
         exact abs_add_le ..
       _ ≤ _ := by
-        rw [abs_mul,abs_of_nonneg (sq_nonneg t)]
-        have h := add_le_add hFaceVal (mul_le_mul_of_nonneg_right ht2 (abs_nonneg ell))
-        exact h.trans_eq (by dsimp [e₀]; ring)
-  have hA := hUniform ht (htδ.trans_le hδD) hs hsD (hwδ.trans_le hδD)
-  dsimp only at hA
-  have hVol := hA (by rw [hq]; exact (by norm_num : (-1:ℝ) ≤ 0).trans (by positivity)) hy hyQ
-  rw [hq,hEvent] at hVol
-  have hFErr : |f b-K| ≤ L*|b-a| := scaled_profile_at_face_linear hH hD hG hk hb₀ hb₁
-    (hbErr.le.trans ((min_le_right ..).trans (min_le_right ..)))
-  let A := volume.real (P ∆ N)/(t*s^3)
-  have hRatio : volume.real (P ∆ N)/(t*gap^3) = S₀^3*A := by
-    dsimp [A,s]
-    field_simp [ht.ne',hgap.ne',hS₀.ne']
-  rw [hRatio]
+        rw [abs_mul,abs_of_nonneg (sq_nonneg t),mul_comm (t^2)]
+        exact (add_le_add hFaceVal hEll).trans_eq (by dsimp [e₀]; ring)
+  have hbErr : |b-a| < bound :=
+    hbRate.trans_lt (by simpa only [e,abs_of_pos ht] using hpB)
+  have hb₀ : 0 < b := by
+    have hbNeg := (abs_lt.mp (hbErr.trans_le (min_le_left ..))).1
+    linarith
+  have hb₁ : b ≤ H := by
+    have hbUp := (abs_lt.mp (hbErr.trans_le ((min_le_right ..).trans (min_le_left ..)))).2
+    linarith
+  refine ⟨hb₀,hb₁,?_⟩
+  have hS₀ : 0 ≤ S₀ := Real.sqrt_nonneg _
+  have hSle : S₀ ≤ S := Real.sqrt_le_sqrt hb₁
+  have hsRate : s ≤ (S*J₀)*e₀ := by
+    dsimp [s]
+    calc
+      _ ≤ gap*S := mul_le_mul_of_nonneg_left hSle hgap.le
+      _ ≤ _ := (mul_le_mul_of_nonneg_right hGapRate hS.le).trans_eq (by ring)
+  have hFErr : |f-(Real.sqrt a)^3*plateau| ≤ L*|b-a| := by
+    have hBoundModel := scaled_profile_at_face_linear hH hD hG hk hb₀ hb₁
+      (hbErr.le.trans ((min_le_right ..).trans (min_le_right ..)))
+    rw [scaled_profile_at_face_range hH hD hG hb₀ hb₁] at hBoundModel
+    exact hBoundModel
   calc
-    _ ≤ |S₀^3*(A-contactProfileMass H D k G (1/S₀))|+|f b-K| := by
-      rw [show S₀^3*A-K = S₀^3*(A-contactProfileMass H D k G (1/S₀))+(f b-K) by
-        dsimp [S₀,f]; ring]
+    _ ≤ |V-f|+|f-(Real.sqrt a)^3*plateau| := by
+      rw [show V-(Real.sqrt a)^3*plateau = (V-f)+(f-(Real.sqrt a)^3*plateau) by ring]
       exact abs_add_le ..
-    _ ≤ S₀^3*(Cprofile*(t+s+|w-k|))+L*|b-a| := by
-      rw [abs_mul,abs_of_nonneg (by positivity : 0 ≤ S₀^3)]
-      exact add_le_add (mul_le_mul_of_nonneg_left hVol (by positivity)) hFErr
+    _ ≤ Cprofile*S₀^3*(e₀+s)+L*|b-a| := add_le_add (hCompare hb₀ hb₁) hFErr
     _ ≤ M*e₀ := by
-      have hscale : t+s+|w-k| ≤ (1+S*J₀)*e₀ := by
-        dsimp [e₀] at hsRate ⊢
-        nlinarith only [hsRate]
-      have hprod := mul_le_mul (pow_le_pow_left₀ hS₀.le hSle 3)
-        (mul_le_mul_of_nonneg_left hscale hCprofile) (by positivity) (by positivity)
+      have hscale : e₀+s ≤ (1+S*J₀)*e₀ := by nlinarith only [hsRate]
+      have hpow := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hS₀ hSle 3) hCprofile
+      have hprod := mul_le_mul hpow hscale (by dsimp [s]; positivity) (by positivity)
       exact (add_le_add hprod (mul_le_mul_of_nonneg_left hbRate hL)).trans_eq
         (by dsimp [M]; ring)
+
 
 end
 

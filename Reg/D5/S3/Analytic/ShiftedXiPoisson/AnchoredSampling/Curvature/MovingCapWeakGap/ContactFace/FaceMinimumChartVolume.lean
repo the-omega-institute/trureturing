@@ -47,20 +47,29 @@ private noncomputable def faceMinimumChartVolumeArena : Arena where
         ∃ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) ∧
           ∀ z ∈ cappedUnitDirections, energy (t,w) z = Q (t,w) →
             z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
-      ∀ ell : ℝ, ∃ K ≥ 0, ∃ δ > 0, δ ≤ T ∧
+      ∃ Cprofile ≥ 0, ∃ K ≥ 0, ∃ δ > 0, δ ≤ T ∧
         ∀ t w : ℝ, 0 < t → t < δ → |w-k| < δ → W t < w →
         ∀ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) →
           let x := scaledDepth t y.1
           let d := w-W t
+          let e := t+|w-k|
           let E (r : ℝ) := normalizedReferenceExcess rho w (t,x,(r,r))
           let I := Icc (k-R) (k+R)
+          let plateau := 32*k/(3*G*Real.sqrt H)
+          let capCoefficient := 16*k/(3*G*Real.sqrt (H+D))
           ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
             (∀ r ∈ I, E r = E m → r = m) ∧
-            let gate := contactSamples (energy (t,w)) y.2
-              (Q (t,w)+t^2*E m+t^4*d^2*ell)
-            let P := branchGate t (fun β => Real.arcsin (t*β)) gate
-            let N := branchGate t (fun β => Real.pi-Real.arcsin (t*β)) gate
-            |volume.real (P ∆ N)/(t*d^3)-(Real.sqrt a)^3*(32*k/(3*G*Real.sqrt H))| ≤ K*(t+|w-k|)
+            ∀ ell : ℝ,
+              let b := E m/d^2+t^2*ell
+              let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
+              let P := branchGate t (fun β => Real.arcsin (t*β)) gate
+              let N := branchGate t (fun β => Real.pi-Real.arcsin (t*β)) gate
+              let V := volume.real (P ∆ N)/(t*d^3)
+              (0 < b → b ≤ H →
+                |V-((Real.sqrt b)^3*plateau-capCoefficient*(Real.sqrt (max 0 (b-a)))^3)| ≤
+                  Cprofile*(Real.sqrt b)^3*(e+d*Real.sqrt b)) ∧
+              (|ell| * t^2 ≤ e → 0 < b ∧ b ≤ H ∧
+                |V-(Real.sqrt a)^3*plateau| ≤ K*e)
 
 private theorem face_minimum_chart_volume_rate_zero_rejected : ¬ faceMinimumChartVolumeArena.Law zeroReadout := by
   intro law
