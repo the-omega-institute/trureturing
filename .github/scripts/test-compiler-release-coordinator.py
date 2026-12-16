@@ -178,6 +178,61 @@ class CompilerReaderTests(unittest.TestCase):
 
 class ScheduleTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_controller_setup_does_not_install_the_source_archive(self):
+        import yaml
+
+        workflow = Path(__file__).resolve().parents[1] / "workflows/ci-compiler-release-writer.yml"
+        jobs = yaml.safe_load(workflow.read_text())["jobs"]
+        for name in ("prepare", "coordinate"):
+            with self.subTest(job=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                scripts = root / ".github/scripts"
+                scripts.mkdir(parents=True)
+                protected = root / "release-workflow/.github/scripts"
+                protected.mkdir(parents=True)
+                (protected / "install-release-tools.sh").write_text("exit 19\n")
+                filename = "compiler-release-coordinator.py"
+                (protected / filename).write_text("# protected\n")
+                setup, = [s["run"] for s in jobs[name]["steps"] if filename in s.get("run", "")]
+                subprocess.run(["bash", "-e", "-c", setup], cwd=root, check=True)
+                self.assertEqual((scripts / filename).read_text(), "# protected\n")
+
+    def test_prior_controller_installs_source_tools_once(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(Path, "cwd", return_value=Path(temp)):
+            profile = Path(temp) / "release-workflow/Meta/module-plan"
+            profile.mkdir(parents=True)
+            (profile / "mise.toml").write_text(
+                '[tools."http:trureturing-compiler-cache"]\nversion = "0.1.0-alpha.87.pr.417"\n')
+            controller.compiler_reader.cache_clear()
+            self.addCleanup(controller.compiler_reader.cache_clear)
+            error = subprocess.CalledProcessError(19, "install-release-tools.sh")
+            with patch.object(subprocess, "run", side_effect=error) as failed:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    controller.cache("compiler-receipts", Path("plan"), Path("receipts"))
+                failed.assert_called_once_with(["bash", "release-workflow/.github/scripts/install-release-tools.sh"],
+                                               check=True)
+            with patch.object(subprocess, "run") as run:
+                self.assertIsNone(controller.compiler_reader())
+                self.assertIsNone(controller.compiler_reader())
+                run.assert_called_once_with(["bash", "release-workflow/.github/scripts/install-release-tools.sh"],
+                                            check=True)
+
+    def test_native_controller_resolves_only_the_pinned_reader(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(Path, "cwd", return_value=Path(temp)):
+            profile = Path(temp) / "release-workflow/Meta/module-plan"
+            profile.mkdir(parents=True)
+            (profile / "mise.toml").write_text(
+                '[tools."http:trureturing-compiler-cache"]\nversion = "0.1.0-alpha.89.pr.421"\n')
+            controller.compiler_reader.cache_clear()
+            self.addCleanup(controller.compiler_reader.cache_clear)
+            with patch.object(subprocess, "run") as run, \
+                    patch.object(subprocess, "check_output", return_value="/pin/reader\n"):
+                self.assertEqual(controller.compiler_reader(), "/pin/reader")
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.args[0], ["mise", "-q", "-C", str(profile),
+                                                         "install", "http:trureturing-compiler-cache"])
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_prepared_inputs_cross_the_first_attempt_job_boundary(self):
         import yaml
 

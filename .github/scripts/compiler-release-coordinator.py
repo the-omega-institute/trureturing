@@ -724,6 +724,8 @@ def compiler_reader():
     tool = "http:trureturing-compiler-cache"
     with (profile / "mise.toml").open("rb") as manifest:
         if tomllib.load(manifest)["tools"][tool]["version"] == "0.1.0-alpha.87.pr.417":
+            # Only the prior reader delegates receipt and pending work to the source archive.
+            subprocess.run(["bash", "release-workflow/.github/scripts/install-release-tools.sh"], check=True)
             return None
     env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
                MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
