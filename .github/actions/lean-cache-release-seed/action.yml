@@ -157,6 +157,8 @@ runs:
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '3'
+    - if: inputs.mode == 'parallel'
+      uses: ./.github/actions/lean-compile-layer/omega
     - id: layers
       name: Check all recovered compile targets without rebuilding
       if: inputs.mode == 'parallel'
