@@ -244,6 +244,26 @@ class ProgressTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from metadata"):
             self.remote.matches_publication_layout(tag, name, layout)
 
+    def test_reuse_rejects_invalid_publication_before_reading_the_owner_layout(self):
+        layout = self.prepare(1)
+        parent = {"run": 123, "attempt": 2}
+        batch = dict(parent=parent, layout=layout, lanes=[{}])
+        args = (self.root, batch, self.compiler, self.source, parent, 0, self.remote)
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader, patch.object(reuse, "check_tag") as remote,
+              patch.object(progress, "checkout", side_effect=AssertionError),
+              patch.object(progress, "publication_mathlib", side_effect=AssertionError)):
+            reader.return_value.return_value = None
+            with self.assertRaisesRegex(ValueError, "protected assignment"):
+                reuse.worker_inputs(*args)
+            reader.return_value.assert_called_once_with("report-publication", [
+                str(self.root), self.source, self.mathlib, self.mathlib_version, [0, 1]])
+            reader.return_value.return_value = self.source
+            batch["lanes"] *= 65
+            with self.assertRaisesRegex(ValueError, "protected assignment"):
+                reuse.worker_inputs(*args)
+            remote.assert_not_called()
+
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
         name = "D5.A"
