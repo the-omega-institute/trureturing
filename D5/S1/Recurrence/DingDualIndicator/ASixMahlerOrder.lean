@@ -7,6 +7,7 @@
    digest: Ding’s original modulus-six indicator series has least homogeneous 2-Mahler order twenty-one. -/
 
 import D5.S1.Recurrence.DingDualIndicator.ASixRelations
+import D5.S1.Recurrence.DingDualIndicator.AFourMahlerOrder
 import Mathlib.RingTheory.LaurentSeries
 import Mathlib.RingTheory.Localization.Integer
 
@@ -750,5 +751,30 @@ private theorem order_of_annihilating_row (a : Fin (3+(21+1)) → Poly)
     ⟨(fun i => a (Fin.natAdd 3 i)), htop, hop⟩
   exact ⟨⟨hmem, fun k hk => order_certificates.1 k (Or.inl hk)⟩,
     ⟨(rational_order_iff _ _).mpr hmem, fun k hk => order_certificates.1 k (Or.inr hk)⟩, hop⟩
+
+private theorem signedMinors_last_even {R : Type*} [CommRing R] {n : ℕ}
+    (A : Matrix (Fin (n+1)) (Fin n) R) (hn : Even n) :
+    AFour.signedMinors A (Fin.last n) = (A.submatrix Fin.castSucc id).det := by
+  rw [AFour.signedMinors, Fin.succAbove_last, Fin.val_last, hn.neg_one_pow, one_mul]
+
+/-- Signed maximal minors of the common level-21 stack on the observation rows. -/
+noncomputable def aSixOperator (i : Fin 22) : Poly :=
+  AFour.signedMinors (stacked (Polynomial.X : Poly) 21) (Fin.natAdd 3 i)
+
+set_option maxRecDepth 4096 in
+/-- The least order is twenty-one over both coefficient fields, attained by the signed minors. -/
+theorem ding_q5_a_six :
+    IsLeast (homogeneousMahlerOrders aSixSeries) 21 ∧
+    IsLeast {k | HasRationalMahlerOrder aSixSeries k} 21 ∧
+    aSixOperator (Fin.last 21) ≠ 0 ∧
+    (∑ i : Fin 22, (aSixOperator i : Series) * dilate i.val aSixSeries) = 0 := by
+  let A : Matrix (Fin 25) (Fin 24) Poly := stacked Polynomial.X 21
+  have htop : AFour.signedMinors A (Fin.last 24) =
+      ((stacked (Polynomial.X : Poly) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id).det :=
+    signedMinors_last_even A (by decide)
+  have hn := htop.trans_ne order_certificates.2
+  obtain ⟨hQ, hRat, heqn⟩ :=
+    order_of_annihilating_row (AFour.signedMinors A) (AFour.signedMinors_mul A) hn
+  exact ⟨hQ, hRat, hn, heqn⟩
 
 end D5.S1.Recurrence.DingDualIndicator.ASix
