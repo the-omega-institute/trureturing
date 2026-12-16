@@ -562,6 +562,25 @@ class ProgressTest(unittest.TestCase):
         for n in (dep, leaf):
             self.assertIsNone(inspector.module_zip(fixture.destination, n))
 
+    def test_unit_row_delegates_members_and_optional_facts_and_honors_rejection(self):
+        helpers = progress.report_units
+        names = ["D5.B", "D5.A"]
+        key, origin = "e" * 64, ["c" * 64, "d" * 64, 11]
+        members = [(n, self.targets[n]["key"]) for n in names]
+        args = (key, origin, self.mathlib, self.targets, names)
+        for facts in (None, {"D5.A": "a" * 64}):
+            with patch.dict(helpers.os.environ):
+                helpers.os.environ.pop("TRURETURING_REPORT_UNIT_ROW", None)
+                prior = helpers.unit_row(*args, facts=facts)
+            with (patch.dict(helpers.os.environ, TRURETURING_REPORT_UNIT_ROW="/pinned/reader"),
+                  patch("restore_report_progress._archive_checks") as reader):
+                reader.return_value.side_effect = [prior, None]
+                self.assertEqual(helpers.unit_row(*args, facts=facts), prior)
+                reader.assert_called_once_with("/pinned/reader")
+                reader.return_value.assert_called_once_with("report-unit-row", [key, origin, self.mathlib, members, facts])
+                with self.assertRaisesRegex(ValueError, "invalid report unit"):
+                    helpers.unit_row(*args, facts=facts)
+
     def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
         helpers = progress.report_units
         targets = self.targets
