@@ -487,10 +487,15 @@ function publisherFacts(helpers, env, op) {
   if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
   env.TRURETURING_REPORT_FACT_INPUTS = command;
   delete env.TRURETURING_REPORT_ASSIGNED_FACTS;
-  // The preceding runtime can derive the full graph but lacks partial assignments.
-  if (op === 'reuse' && execFileSync(command, ['--help'], options).split(/\s+/).includes('report-assigned-facts')) {
+  delete env.TRURETURING_REPORT_COMPOSER;
+  delete env.TRURETURING_REPORT_ARCHIVE;
+  const commands = execFileSync(command, ['--help'], options).split(/\s+/);
+  if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
+  if (op === 'coordinate') return;
+  if (op === 'reuse' && commands.includes('report-assigned-facts')) {
     env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
   }
+  if (commands.includes('report-compose-facts')) env.TRURETURING_REPORT_COMPOSER = command;
 }
 
 async function runWorker(command, args, env) {

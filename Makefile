@@ -484,9 +484,7 @@ deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
 deposit deposit-uncovered:
 	@set -e; inventory="$$($(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory)"; \
 	  measurer="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-membership exec http:trureturing-frozen-refresh -- /usr/bin/which trureturing-frozen-refresh)"; \
-	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer" SCRIBE_LEAN_INTERFACE_INVENTORY="$$inventory"; \
-	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
 	  version="$$(mise --quiet config get --file Meta/lean-deposit-standalone/mise.toml 'tools."http:trureturing-lean-deposit".version')"; \
 	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec "http:trureturing-lean-deposit@$$version" -- $(env_in_directory) "$(CURDIR)" trureturing-lean-deposit --packaged "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 
@@ -496,7 +494,9 @@ ifneq ($(frozen_workspace),)
 	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory"; \
 	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" frozen-refresh --driver-profile=frozen-membership
 else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- $(env_in_directory) "$(CURDIR)" trureturing-frozen-refresh
+	@set -e; inventory="$$($(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-membership exec http:trureturing-frozen-refresh -- $(env_in_directory) "$(CURDIR)" trureturing-frozen-refresh
 endif
 
 # A missing profile would let mise select the checkout's other Chrono release.

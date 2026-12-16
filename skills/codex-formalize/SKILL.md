@@ -175,8 +175,6 @@ everything above; a green check here is not evidence that the prose is clean.
 
 A new theorem must go in a new Lean module. Before writing into an existing module, check whether it is a frozen state member:
 
-If the frozen reader reports a missing archive under `build/tools-releases` in a checkout with `Meta/tools-release.json`, cache the pinned archive with `python3 -I -B .github/scripts/install-tools.py --cache-revision "$(git rev-parse HEAD)"` and repeat the query.
-
 ```sh
 (
   mise -q -C Meta/frozen-membership install http:trureturing-frozen-refresh || exit 2
