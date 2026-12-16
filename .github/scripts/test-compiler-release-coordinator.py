@@ -203,6 +203,20 @@ class CompilerReaderTests(unittest.TestCase):
 
 
 class ScheduleTests(unittest.TestCase):
+    def setUp(self):
+        profile = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
+        self.enterContext(patch.object(controller, "READY_PROFILE", profile))
+
+    def test_compiler_controller_takes_a_whole_wave_without_claiming_receipts(self):
+        plan, pending = example([[], [], [0, 1]], [[], [2]])
+        schedule = controller.Schedule(plan, pending, {})
+        batches = schedule.take_batches(1, 1, slots=3, limit=256)
+        self.assertEqual(batches, [["shards", [0]], ["units", [key(0)]], ["units", [key(1)]]])
+        self.assertEqual(schedule.waiting, {key(2)})
+        self.assertEqual(schedule.lanes, {1})
+        self.assertEqual(schedule.receipts, {})
+        self.assertEqual(schedule.take_batches(1, 1, slots=1, limit=1), [])
+
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_controller_setup_does_not_install_the_source_archive(self):
         import yaml
@@ -850,6 +864,8 @@ class GitHubTransportTests(unittest.TestCase):
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
+        ready = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
+        self.enterContext(patch.object(controller, "READY_PROFILE", ready))
         profile = Path(__file__).resolve().parents[2] / "Meta/compiler-matrix-publisher"
         self.enterContext(patch.object(controller, "MATRIX_PROFILE", profile))
         self.github = object.__new__(controller.GitHub)

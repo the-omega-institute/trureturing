@@ -63,53 +63,39 @@ def validate_receipts(plan, receipts):
             raise ValueError(f"missing compiler artifact identity for {key}")
 
 
+READY_PROFILE = Path("release-workflow/Meta/compiler-ready")
+
+
+@lru_cache(maxsize=2)
+def ready_publisher(profile):
+    profile = profile.resolve(strict=True)
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    path = subprocess.check_output(
+        ["mise", "-q", "-C", str(profile), "exec", "http:trureturing-compiler-cache",
+         "--", "/usr/bin/which", "trureturing-compiler-publication"], text=True, env=env).strip()
+    if not Path(path).is_absolute():
+        raise ValueError("invalid compiler batch publisher")
+    return path
+
+
 class ReadyUnits:
-    """Select ready batches and resolve their transitive prerequisite receipts."""
+    """Track assignments and project receipts for the pinned scheduler."""
 
     def __init__(self, units, keys, receipts):
         self.units = units
+        self.required = set(keys)
         self.receipts = dict(receipts)
-        self.waiting = set(keys) - self.receipts.keys()
-        self.successors = {key: [] for key in keys}
-        for child in keys:
-            for parent in self.units[child]["deps"]:
-                if parent in self.successors:
-                    self.successors[parent].append(child)
+        self.waiting = self.required - self.receipts.keys()
+        self.graph = {key: {"rank": units[key]["rank"], "deps": units[key]["deps"]} for key in keys}
 
-    def take_units(self, unit_size, slots=None):
-        selected = self.unit_batch(self.waiting, self.receipts, unit_size, slots)
-        self.waiting.difference_update(selected)
-        return selected or None
-
-    def unit_batch(self, waiting, receipts, unit_size, slots):
-        ready = sorted((key for key in waiting if set(self.units[key]["deps"]).issubset(receipts)),
-                       key=lambda key: (-self.units[key]["rank"], key))
-        if not ready:
-            return []
-        # Spread the ready frontier across the runners useful for the remaining work.
-        # Independent leaves can share setup, while a narrow frontier can start immediately.
-        runners = math.ceil(len(waiting) / unit_size)
-        if slots is not None:
-            runners = min(runners, slots)
-        # Fill triples when possible, and at least half of larger configured batches.
-        # Continue an unbranched dependency path up to the full batch size.
-        target = min(unit_size, max(3, (unit_size + 1) // 2, math.ceil(len(ready) / runners)))
-        selected = []
-        available = set(receipts)
-        for root in ready:
-            key = root
-            while True:
-                selected.append(key)
-                available.add(key)
-                children = self.successors[key]
-                if len(selected) == unit_size or len(children) != 1:
-                    break
-                key = children[0]
-                if key not in waiting or key in available or not available.issuperset(self.units[key]["deps"]):
-                    break
-            if len(selected) >= target:
-                break
-        return selected
+    def batches(self, profile, mode, lanes, unit_size, shard_size, slots, limit):
+        request = dict(units=self.graph, waiting=sorted(self.waiting), received=sorted(self.receipts),
+                       lanes=lanes, mode=mode, unit_size=unit_size, shard_size=shard_size, slots=slots, limit=limit)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ready.json"
+            path.write_text(json.dumps(request, separators=(",", ":")))
+            return json.loads(subprocess.check_output([ready_publisher(profile), "ready-compiler-batches", str(path)]))
 
     def dependency_receipts(self, keys):
         needed = set(keys)
@@ -131,7 +117,6 @@ class Schedule(ReadyUnits):
             raise ValueError("unknown or duplicate pending compiler unit")
         if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
             raise ValueError("unknown or duplicate pending physical lane")
-        self.required = set(keys)
         super().__init__(self.units, keys, receipts)
         self.lanes = set(lanes)
         self.finished_lanes = set(range(len(plan["lanes"]))) - self.lanes
@@ -151,38 +136,18 @@ class Schedule(ReadyUnits):
             groups = (plan["shards"][group] for group in plan["lanes"][lane])
             self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
 
-    def take_serial_units(self, unit_size, slots):
-        # Replay whole normal batches while one worker owns the only ready frontier.
-        waiting = self.waiting.copy()
-        received = set(self.receipts)
-        selected = []
-        while waiting and len(selected) < unit_size:
-            batch = self.unit_batch(waiting, received, unit_size, slots)
-            if not batch or len(selected) + len(batch) > unit_size:
-                break
-            waiting.difference_update(batch)
-            if any(received.issuperset(self.units[k]["deps"]) for k in waiting):
-                break  # Another batch can run in parallel at this boundary.
-            selected.extend(batch)
-            received.update(batch)
-            if any(received.issuperset(self.lane_units[str(lane)]) for lane in self.lanes):
-                break  # Publish this batch's receipts as soon as a shard can start.
-        if not any(len(set(self.units[k]["deps"]).intersection(selected)) > 1 for k in selected):
-            return None  # Leave independent branches to the usual scheduler.
-        self.waiting.difference_update(selected)
-        return selected
+    def take_batches(self, unit_size, shard_size, slots, limit):
+        if not self.waiting and not self.lanes:
+            return []
+        lanes = {str(n): self.lane_units[str(n)] for n in self.lanes}
+        groups = self.batches(READY_PROFILE, "dispatch", lanes, unit_size, shard_size, slots, limit)
+        for phase, keys in groups:
+            (self.lanes if phase == "shards" else self.waiting).difference_update(keys)
+        return groups
 
     def take(self, unit_size, shard_size, slots=None):
-        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
-        if ready:
-            selected = ready[:shard_size]
-            self.lanes.difference_update(selected)
-            return "shards", selected
-        selected = None
-        if self.waiting and self.required.difference(self.receipts) == self.waiting:
-            selected = self.take_serial_units(unit_size, slots)
-        selected = selected or self.take_units(unit_size, slots)
-        return ("units", selected) if selected else None
+        batches = self.take_batches(unit_size, shard_size, slots, 1)
+        return tuple(batches[0]) if batches else None
 
     def assignment_receipts(self, phase, assignment):
         if phase == "shards":
@@ -632,14 +597,10 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
         group_size = 256 if matrix else 1
         while matrix or sent < 20:
             assignments = []
-            for _ in range(group_size):
-                slots = None if maximum is None else maximum - len(active) - len(assignments)
-                if slots is not None and slots <= 0:
-                    break
-                assignment = schedule.take(unit_size, shard_size, slots)
-                if not assignment:
-                    break
-                phase, values = assignment
+            slots = None if maximum is None else maximum - len(active)
+            if slots is not None and slots <= 0:
+                break
+            for phase, values in schedule.take_batches(unit_size, shard_size, slots, group_size):
                 serial += 1
                 assignments.append((serial, phase, values, schedule.assignment_receipts(phase, values)))
             if not assignments:
