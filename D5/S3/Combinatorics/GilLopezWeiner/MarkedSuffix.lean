@@ -6,6 +6,7 @@
    utility: none
    digest: Pattern detection after deleting unmarked suffix blocks. -/
 
+import D5.S3.Combinatorics.Permutation.ClassicalPattern213
 import Mathlib.Data.List.Basic
 import Lean.Elab.Tactic.Omega
 
@@ -14,11 +15,10 @@ set_option relaxedAutoImplicit false
 
 namespace MarkedSuffix
 
+open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213 has213_mono)
+
 def Has1324 (w : List Nat) : Prop :=
   ∃ a b c d : Nat, [a,b,c,d].Sublist w ∧ a < c ∧ c < b ∧ b < d ∧ a < d
-
-def Has213 (w : List Nat) : Prop :=
-  ∃ b c d : Nat, [b,c,d].Sublist w ∧ c < b ∧ b < d
 
 abbrev Block := List (List Nat × Nat)
 
@@ -181,11 +181,6 @@ theorem ends_old_append {cut : Nat} {u v : List Nat}
   · simpa [he] using hu
   · exact Or.inr ⟨u ++ p,e,by rw [he,List.append_assoc],hcut⟩
 
-theorem Has213.mono {u v : List Nat} (h : Has213 u) (hs : u.Sublist v) :
-    Has213 v := by
-  obtain ⟨b,c,d,hw,hcb,hbd⟩ := h
-  exact ⟨b,c,d,hw.trans hs,hcb,hbd⟩
-
 theorem Has1324.mono {u v : List Nat} (h : Has1324 u) (hs : u.Sublist v) :
     Has1324 v := by
   obtain ⟨a,b,c,d,hw,hab,hcb,hbd,had⟩ := h
@@ -270,7 +265,7 @@ theorem filter_preserves_pattern (cut : Nat) (bs : List Block) (trail : List Nat
         rw [hword]
         exact ((List.sublist_append_right (render b) (word bs)).append_left pre).append_right trail
       have ha'' : ¬ Has213 (oldOnly cut (pre ++ word bs ++ trail)) :=
-        fun h => ha (h.mono (oldOnly_mono hsub))
+        fun h => ha (has213_mono h (oldOnly_mono hsub))
       have hi := ih hvs hds pre hpre' hend ha''
       intro h
       have hd' : Has1324 (pre ++ word bs ++ trail) := by
