@@ -58,8 +58,11 @@ internal sealed class DingANineMahlerOrderDocument : IScribeDocumentDefinition
                         + "minor excludes relations within this allowance. For a relation "
                         + "whose degrees exceed the allowance by at most D > 0, multiplication "
                         + "by N(x) followed by either binary section reduces the excess "
-                        + "to at most ⌊D/2⌋. Invertibility of N(x) and reconstruction from "
-                        + "the two sections give polynomial independence of the coordinates.")),
+                        + "to at most ⌊D/2⌋. The determinant of N(x) is a nonzero polynomial, "
+                        + "so right multiplication by N(x) is injective on polynomial rows. "
+                        + "The two sections reconstruct the multiplied row, which gives "
+                        + "polynomial independence of the coordinates. Since det N(1) = 0, "
+                        + "N(x) has no inverse over ℚ[x].")),
                     Paragraph(Text("Sections modulo 2²¹ transfer this independence to the common "
                         + "dilation. At level twenty-one the observation determinant is nonzero, "
                         + "giving independence of the first twenty-two scalar dilations. "

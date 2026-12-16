@@ -20,58 +20,86 @@ open Matrix
 namespace D5.S1.Recurrence.DingDualIndicator.MahlerObservation
 
 variable {R S : Type*} [CommRing R] [CommRing S] {n : ℕ}
-variable (pencil : R → Matrix (Fin n) (Fin n) R) (output : Fin n → R)
+variable (pencil : R → Matrix (Fin n) (Fin n) R) (output : R → Fin n → R)
 
 /-- Materialize each row before using it in the next matrix multiplication. -/
-def observationRows (x : R) : (s : ℕ) → Vector (Vector R n) (s + 1)
-  | 0 => Vector.ofFn fun _ => Vector.ofFn output
+def dilatedRows (x : R) : (s : ℕ) → Vector (Vector R n) (s + 1)
+  | 0 => Vector.ofFn fun _ => Vector.ofFn (output x)
   | s + 1 =>
-    let prev := observationRows x s
+    let prev := dilatedRows x s
     let step := pencil (x ^ (2 ^ s))
     Vector.ofFn (Fin.snoc (fun i => Vector.ofFn ((prev.get i).get ᵥ* step))
-      (Vector.ofFn output))
+      (Vector.ofFn (output (x ^ (2 ^ (s + 1))))))
 
 /-- Observation rows at common dilation \(2^s\), ordered by increasing dilation. -/
-def observationMatrix (x : R) (s : ℕ) : Matrix (Fin (s + 1)) (Fin n) R :=
-  of fun i j => ((observationRows pencil output x s).get i).get j
+def dilatedMatrix (x : R) (s : ℕ) : Matrix (Fin (s + 1)) (Fin n) R :=
+  of fun i j => ((dilatedRows pencil output x s).get i).get j
 
 private theorem get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
     (Vector.ofFn f).get i = f i := by
   change (Vector.ofFn f)[i.val]'i.isLt = f i
   rw [Vector.getElem_ofFn]
 
-theorem observation_last (x : R) (s : ℕ) :
-    observationMatrix pencil output x s (Fin.last s) = output := by
+theorem dilated_last (x : R) (s : ℕ) :
+    dilatedMatrix pencil output x s (Fin.last s) = output (x ^ (2 ^ s)) := by
   cases s <;> funext j <;>
-    simp only [observationMatrix, observationRows, of_apply, get_ofFn, Fin.snoc_last]
+    simp only [dilatedMatrix, dilatedRows, of_apply, get_ofFn, Fin.snoc_last, pow_zero, pow_one]
 
-theorem observation_prefix (x : R) (s : ℕ) :
-    (observationMatrix pencil output x (s + 1)).submatrix Fin.castSucc id =
-      observationMatrix pencil output x s * pencil (x ^ (2 ^ s)) := by
+theorem dilated_prefix (x : R) (s : ℕ) :
+    (dilatedMatrix pencil output x (s + 1)).submatrix Fin.castSucc id =
+      dilatedMatrix pencil output x s * pencil (x ^ (2 ^ s)) := by
   funext i j
-  simp only [observationMatrix, observationRows, Matrix.submatrix_apply, id_eq, of_apply, get_ofFn,
+  simp only [dilatedMatrix, dilatedRows, Matrix.submatrix_apply, id_eq, of_apply, get_ofFn,
     Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
 
-theorem map_observation (f : R →+* S) (pencil' : S → Matrix (Fin n) (Fin n) S)
-    (output' : Fin n → S) (pencil_map : ∀ y, (pencil y).map f = pencil' (f y))
-    (output_map : f ∘ output = output') (x : R) (s : ℕ) :
-    (observationMatrix pencil output x s).map f = observationMatrix pencil' output' (f x) s := by
+theorem map_dilatedMatrix (f : R →+* S) (pencil' : S → Matrix (Fin n) (Fin n) S)
+    (output' : S → Fin n → S) (pencil_map : ∀ y, (pencil y).map f = pencil' (f y))
+    (output_map : ∀ y, f ∘ output y = output' (f y)) (x : R) (s : ℕ) :
+    (dilatedMatrix pencil output x s).map f = dilatedMatrix pencil' output' (f x) s := by
   induction s with
   | zero =>
     funext i j
     have e : i = Fin.last 0 := (Fin.eq_zero i).trans (Fin.eq_zero (Fin.last 0)).symm
-    simp only [e, Matrix.map_apply, observation_last]
-    exact congrFun output_map j
+    simp only [e, Matrix.map_apply, dilated_last, pow_zero, pow_one]
+    exact congrFun (output_map x) j
   | succ s ih =>
     funext i j
     refine Fin.lastCases ?_ (fun k => ?_) i
-    · simp only [Matrix.map_apply, observation_last]
-      exact congrFun output_map j
-    · have h₁ := congrFun (congrFun (observation_prefix pencil output x s) k) j
-      have h₂ := congrFun (congrFun (observation_prefix pencil' output' (f x) s) k) j
-      change observationMatrix pencil output x (s + 1) k.castSucc j = _ at h₁
-      change observationMatrix pencil' output' (f x) (s + 1) k.castSucc j = _ at h₂
+    · simp only [Matrix.map_apply, dilated_last]
+      rw [← map_pow]
+      exact congrFun (output_map (x ^ (2 ^ (s + 1)))) j
+    · have h₁ := congrFun (congrFun (dilated_prefix pencil output x s) k) j
+      have h₂ := congrFun (congrFun (dilated_prefix pencil' output' (f x) s) k) j
+      change dilatedMatrix pencil output x (s + 1) k.castSucc j = _ at h₁
+      change dilatedMatrix pencil' output' (f x) (s + 1) k.castSucc j = _ at h₂
       rw [Matrix.map_apply, h₁, h₂, RingHom.map_matrix_mul, ih, pencil_map, map_pow]
+
+/-- Materialized observation rows for a constant output. -/
+def observationRows (output : Fin n → R) (x : R) (s : ℕ) :
+    Vector (Vector R n) (s + 1) :=
+  dilatedRows pencil (fun _ => output) x s
+
+/-- Observation matrix for a constant output. -/
+def observationMatrix (output : Fin n → R) (x : R) (s : ℕ) :
+    Matrix (Fin (s + 1)) (Fin n) R :=
+  dilatedMatrix pencil (fun _ => output) x s
+
+theorem observation_last (output : Fin n → R) (x : R) (s : ℕ) :
+    observationMatrix pencil output x s (Fin.last s) = output :=
+  dilated_last pencil (fun _ => output) x s
+
+theorem observation_prefix (output : Fin n → R) (x : R) (s : ℕ) :
+    (observationMatrix pencil output x (s + 1)).submatrix Fin.castSucc id =
+      observationMatrix pencil output x s * pencil (x ^ (2 ^ s)) :=
+  dilated_prefix pencil (fun _ => output) x s
+
+theorem map_observation (output : Fin n → R) (f : R →+* S) (pencil' : S → Matrix (Fin n) (Fin n) S)
+    (output' : Fin n → S) (pencil_map : ∀ y, (pencil y).map f = pencil' (f y))
+    (output_map : f ∘ output = output') (x : R) (s : ℕ) :
+    (observationMatrix pencil output x s).map f =
+      observationMatrix pencil' output' (f x) s :=
+  map_dilatedMatrix pencil (fun _ => output) f pencil' (fun _ => output')
+    pencil_map (fun _ => output_map) x s
 
 end D5.S1.Recurrence.DingDualIndicator.MahlerObservation
 
