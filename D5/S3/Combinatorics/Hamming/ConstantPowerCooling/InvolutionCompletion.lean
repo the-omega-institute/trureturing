@@ -34,12 +34,12 @@ private theorem adjoin_block (C : Finset (Finset V)) (B : Finset V)
     · exact hb
     · exact hk A ha
   · intro A D ha hd ne
-    rcases mem_insert.mp ha with rfl | ha
+    rcases mem_insert.mp ha with rfl | oldA
     · rw [inter_comm]
       exact ok D ((mem_insert.mp hd).resolve_left (Ne.symm ne))
-    rcases mem_insert.mp hd with rfl | hd
-    · exact ok A ha
-    · exact hl ha hd ne
+    rcases mem_insert.mp hd with rfl | oldD
+    · exact ok A oldA
+    · exact hl oldA oldD ne
 
 variable [Fintype V]
 
