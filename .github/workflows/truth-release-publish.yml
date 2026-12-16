@@ -194,8 +194,6 @@ jobs:
         id: generate
         if: steps.reports.outputs.existing == ''
         env:
-          # Start compacting at 75% host memory to leave room for the native exporter.
-          DOTNET_GCHighMemPercent: '0x4B'
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
