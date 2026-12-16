@@ -46,14 +46,16 @@ to give the two exact equivalences. [Journal §§4.1–4.2, 5.2, 6.3, 7 and 8.5]
 
 ## Route
 
-Divide each digit by the positive gcd of the original list. Multiplying back
-scales both the digit sum and every permuted value by that gcd. Cancellation
-preserves permutation divisibility, and the normalized list has the same
-length, remains palindromic and has gcd one. At even length the mirrored digit
-pairs give an even normalized sum. For any chosen digit, put it in the units
-position. The permuted value is even by permutation divisibility, so its units
-digit is even. This makes two a common divisor of the normalized digits,
-contradicting gcd one.
+At even length, suppose \(m\) divides every digit of the original palindrome.
+The mirrored pairs make the digit sum divisible by \(2m\). Put any chosen
+digit in the units position, as in the proof of `coprime_sum_ten`. The
+remaining positions contribute ten times a multiple of \(m\), which is
+divisible by \(2m\). The permuted value is divisible by the digit sum, so
+subtracting the contribution of the higher positions shows that the units
+digit is divisible by \(2m\). Starting with \(m=1\) and applying the step
+four times makes the nonzero leading digit a multiple of \(16\), contrary
+to its being less than \(10\).
+[Frozen predecessor](../D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.lean)
 
 At length zero the list would be empty. At length one, \(1\) is a witness and
 a singleton cannot contain two distinct digits. At length three, use \(171\)
@@ -84,17 +86,16 @@ projection quantifies over all palindromic witnesses. Its second also requires
 
 Tier 1. The proposed §3.2 judgment is `proof_shape: content` and
 `admission_basis: open-problem-resolution`. The proof obligation is universal
-odd-length necessity. Its live intermediate witness is
-`dvd_each_digit_of_dvd_sum_and_base`. For an arbitrary decimal PINN, a divisor
-of both its digit sum and ten divides every digit. The proof uses
-`List.perm_cons_erase` to obtain a permutation with the selected digit in the
-units position. It uses `Nat.ofDigits_cons` to cancel the multiple of ten
-from the divisibility relation. `no_palindrome_of_even_length` applies that fact with divisor
-two after normalization and uses the resulting common divisor in
-`normalize_no_common_divisor` to derive a contradiction. The endpoint uses
-that contradiction through `odd_of_palindrome` in the forward direction of
-both equivalences. The journal’s witnesses already establish existence.
-Universal parity is the proof content supporting admission here.
+odd-length necessity. The structural induction
+`two_mul_dvd_sum_of_even_palindrome` doubles any common digit divisor in
+the sum. The live helper `two_mul_dvd_digits_of_two_mul_dvd_sum` takes that
+doubled sum divisor and divisibility of the original digits by the previous
+divisor, and deduces divisibility of every original digit by the doubled
+divisor. It adopts the units-position step from `coprime_sum_ten` in
+`WuLouMixedZeroFreePINNLengths` and uses the previous divisor to control
+the higher positions. The endpoint uses the resulting even-length
+contradiction through `odd_of_palindrome` in both forward implications.
+The journal's witnesses supply the existence directions.
 [Preregistration #44632](https://github.com/the-omega-institute/trureturing/issues/44632)
 
 ## ASSUMED-UNVERIFIED

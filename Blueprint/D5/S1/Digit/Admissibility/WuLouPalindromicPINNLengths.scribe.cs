@@ -40,13 +40,17 @@ internal sealed class WuLouPalindromicPINNLengthsDocument : IScribeDocumentDefin
                         + "In each construction the sum divides nine, so it divides every "
                         + "permuted value by the decimal digit-sum congruence.")),
                     Paragraph(Text(
-                        "The necessity proof excludes every positive even length. Divide the "
-                        + "digits by their positive greatest common divisor. The digit sum and "
-                        + "each permuted value scale by the same factor, so the normalized "
-                        + "number is still a PINN of the same length and is still a palindrome. "
-                        + "At even length the mirrored pairs make its sum even. Putting each "
-                        + "digit in the units position forces every normalized digit to be "
-                        + "even, contradicting their greatest common divisor of one."))),
+                        "The necessity proof excludes every positive even length. If a natural "
+                        + "number m divides every original digit, the mirrored pairs make the "
+                        + "digit sum divisible by 2m. For each digit, use the units-position "
+                        + "argument from the coprime_sum_ten proof in "
+                        + "WuLouMixedZeroFreePINNLengths. With the chosen digit in the units "
+                        + "position, the higher positions contribute ten times a multiple "
+                        + "of m, hence a multiple of 2m. The digit sum divides the permuted "
+                        + "value, so 2m divides that value too. Subtracting the contribution "
+                        + "from the higher positions shows that 2m divides the chosen digit. "
+                        + "Starting at m = 1 and doubling four times gives a nonzero leading "
+                        + "digit divisible by sixteen, impossible for a decimal digit."))),
                 DescribeRole.Theorem))));
 
     private static Formula LengthClassificationFormula()

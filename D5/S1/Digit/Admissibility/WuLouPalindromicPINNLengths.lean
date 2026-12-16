@@ -13,126 +13,64 @@ namespace D5.S1.Digit.Admissibility.WuLouPalindromicPINNLengths
 
 open D5.S1.Digit.Admissibility.WuLouPermutationInvariantNivenDigitSum (DecimalPINN)
 
-private def digitGcd (digits : List Nat) : Nat := digits.foldr Nat.gcd 0
-
-private theorem dvd_digitGcd_iff (c : Nat) (digits : List Nat) :
-    c ∣ digitGcd digits ↔ ∀ a ∈ digits, c ∣ a := by
-  induction digits with
-  | nil => simp [digitGcd]
-  | cons a rest ih =>
-    change c ∣ Nat.gcd a (digitGcd rest) ↔ ∀ x ∈ a :: rest, c ∣ x
-    simp [Nat.dvd_gcd_iff, ih]
-
-private theorem digitGcd_pos (d : DecimalPINN) : 0 < digitGcd d.digits := by
-  have hdiv := (dvd_digitGcd_iff (digitGcd d.digits) d.digits).mp
-    (dvd_refl _) _ (List.getLast_mem d.nonempty)
-  exact Nat.pos_of_ne_zero (fun hg => d.leading_ne_zero
-    (Nat.zero_dvd.mp (hg ▸ hdiv)))
-
-private theorem digitGcd_map_mul (g : Nat) (digits : List Nat) :
-    digitGcd (digits.map (g * ·)) = g * digitGcd digits := by
-  induction digits with
-  | nil => simp [digitGcd]
-  | cons a rest ih =>
-    change Nat.gcd (g * a) (digitGcd (rest.map (g * ·))) =
-      g * Nat.gcd a (digitGcd rest)
-    rw [ih, Nat.gcd_mul_left]
-
-private theorem sum_map_mul (g : Nat) (digits : List Nat) :
-    (digits.map (g * ·)).sum = g * digits.sum := by
-  induction digits with
-  | nil => simp
-  | cons a rest ih => simp [ih, Nat.mul_add]
-
-private theorem ofDigits_map_mul (g : Nat) (digits : List Nat) :
-    Nat.ofDigits 10 (digits.map (g * ·)) = g * Nat.ofDigits 10 digits := by
-  induction digits with
-  | nil => simp
-  | cons a rest ih =>
-    simp only [List.map_cons, Nat.ofDigits_cons, ih, Nat.mul_add]
-    ac_rfl
-
-private theorem map_div_mul_digitGcd (digits : List Nat) :
-    ((digits.map (· / digitGcd digits)).map (digitGcd digits * ·)) = digits := by
-  rw [List.map_map]
-  calc
-    _ = digits.map id := List.map_congr_left
-      (fun a ha => Nat.mul_div_cancel' ((dvd_digitGcd_iff _ _).mp (dvd_refl _) a ha))
-    _ = digits := by simp
-
-/-- Divide by the common digit gcd. Internal zeros are permitted. -/
-private def normalize (d : DecimalPINN) : DecimalPINN := by
-  let g := digitGcd d.digits
-  let digits := d.digits.map (· / g)
-  have hscaled : digits.map (g * ·) = d.digits := map_div_mul_digitGcd d.digits
-  have hne : digits ≠ [] := by simpa [digits] using d.nonempty
-  refine ⟨digits, hne, ?_, ?_, ?_⟩
-  · have hmap_ne : digits.map (g * ·) ≠ [] := by simpa using hne
-    have hlast := List.getLast_congr hmap_ne d.nonempty hscaled
-    rw [List.getLast_map] at hlast
-    intro hz
-    exact d.leading_ne_zero (by simpa [hz] using hlast.symm)
-  · intro a ha
-    obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
-    exact lt_of_le_of_lt (Nat.div_le_self ..) (d.digit_lt_ten b hb)
-  · intro e he
-    have hp : (e.map (g * ·)).Perm d.digits := hscaled ▸ he.map (g * ·)
-    have hd := d.permutation_divisibility _ hp
-    rw [ofDigits_map_mul, ← hscaled, sum_map_mul] at hd
-    exact Nat.dvd_of_mul_dvd_mul_left (digitGcd_pos d) hd
-
-private theorem normalize_digits (d : DecimalPINN) :
-    (normalize d).digits = d.digits.map (· / digitGcd d.digits) := rfl
-
-private theorem normalize_length (d : DecimalPINN) :
-    (normalize d).digits.length = d.digits.length := by
-  simp [normalize_digits]
-
-private theorem normalize_palindrome (d : DecimalPINN) (hp : d.digits.Palindrome) :
-    (normalize d).digits.Palindrome :=
-  hp.map _
-
-private theorem normalize_no_common_divisor (d : DecimalPINN) (m : Nat)
-    (hm : ∀ a ∈ (normalize d).digits, m ∣ a) : m = 1 := by
-  have hscaled : (normalize d).digits.map (digitGcd d.digits * ·) = d.digits :=
-    map_div_mul_digitGcd d.digits
-  have hgcd : digitGcd (normalize d).digits = 1 := by
-    apply Nat.eq_of_mul_eq_mul_left (digitGcd_pos d)
-    rw [← digitGcd_map_mul, hscaled, Nat.mul_one]
-  have hdiv := (dvd_digitGcd_iff m (normalize d).digits).mpr hm
-  rw [hgcd] at hdiv
-  exact Nat.dvd_one.mp hdiv
-
-private theorem two_dvd_sum_of_palindrome {digits : List Nat} (hp : digits.Palindrome)
-    (hlen : 2 ∣ digits.length) : 2 ∣ digits.sum := by
+/-- Equal pairs in an even-length palindrome double any common digit divisor. -/
+private theorem two_mul_dvd_sum_of_even_palindrome {digits : List Nat} {m : Nat}
+    (hp : digits.Palindrome) (hlen : 2 ∣ digits.length)
+    (hm : ∀ a ∈ digits, m ∣ a) : 2 * m ∣ digits.sum := by
   induction hp with
   | nil => simp
   | singleton a => simp at hlen
   | @cons_concat a inner _ ih =>
     simp only [List.length_cons, List.length_append, List.length_nil] at hlen
-    have hsum := ih (by omega)
-    simp only [List.sum_cons, List.sum_append, List.sum_nil]
-    omega
+    have hinner := ih (by omega) (fun b hb => hm b (by simp [hb]))
+    have hpair : 2 * m ∣ 2 * a := Nat.mul_dvd_mul_left 2 (hm a (by simp))
+    have hsum : (a :: (inner ++ [a])).sum = inner.sum + 2 * a := by
+      simp only [List.sum_cons, List.sum_append, List.sum_nil]
+      omega
+    rw [hsum]
+    exact dvd_add hinner hpair
 
-/-- A common divisor of the digit sum and the base divides each digit. -/
-private theorem dvd_each_digit_of_dvd_sum_and_base (d : DecimalPINN) {m : Nat}
-    (hsum : m ∣ d.digits.sum) (hbase : m ∣ 10) :
-    ∀ a ∈ d.digits, m ∣ a := by
+/-- A doubled divisor of the sum lifts the common divisor of the original digits. -/
+private theorem two_mul_dvd_digits_of_two_mul_dvd_sum (d : DecimalPINN) {m : Nat}
+    (hm : ∀ a ∈ d.digits, m ∣ a) (hsum : 2 * m ∣ d.digits.sum) :
+    ∀ a ∈ d.digits, 2 * m ∣ a := by
+  have dvd_value (digits : List Nat) (hdigits : ∀ a ∈ digits, m ∣ a) :
+      m ∣ Nat.ofDigits 10 digits := by
+    induction digits with
+    | nil => simp
+    | cons a rest ih =>
+      rw [Nat.ofDigits_cons]
+      exact dvd_add (hdigits a (by simp))
+        (dvd_mul_of_dvd_right (ih (fun b hb => hdigits b (List.mem_cons_of_mem _ hb))) _)
   intro a ha
-  have h := hsum.trans
-    (d.permutation_divisibility _ (List.perm_cons_erase ha).symm)
-  rw [Nat.ofDigits_cons] at h
-  exact (Nat.dvd_add_iff_left (dvd_mul_of_dvd_left hbase _)).mpr h
+  -- As in the units-position argument of WuLouMixedZeroFreePINNLengths,
+  -- move the selected digit to the head of the units-first list.
+  let rest := d.digits.erase a
+  have hperm : (a :: rest).Perm d.digits := (List.perm_cons_erase ha).symm
+  have hvalue := hsum.trans (d.permutation_divisibility _ hperm)
+  have hrest := dvd_value rest (fun b hb => hm b (hperm.mem_iff.mp (List.mem_cons_of_mem _ hb)))
+  have htail : 2 * m ∣ 10 * Nat.ofDigits 10 rest := by
+    calc
+      2 * m ∣ 10 * m := Nat.mul_dvd_mul_right (by decide) m
+      _ ∣ _ := Nat.mul_dvd_mul_left 10 hrest
+  rw [Nat.ofDigits_cons] at hvalue
+  exact (Nat.dvd_add_iff_left htail).mpr hvalue
 
 private theorem no_palindrome_of_even_length (d : DecimalPINN)
     (he : Even d.digits.length) : ¬ d.digits.Palindrome := by
   intro hp
-  have hlen : 2 ∣ (normalize d).digits.length := by
-    rw [normalize_length]
-    exact even_iff_two_dvd.mp he
-  have hsum := two_dvd_sum_of_palindrome (normalize_palindrome d hp) hlen
-  have hcommon := dvd_each_digit_of_dvd_sum_and_base (normalize d) hsum (by decide)
-  have := normalize_no_common_divisor d 2 hcommon
+  have hlen := even_iff_two_dvd.mp he
+  have step {m : Nat} (hm : ∀ a ∈ d.digits, m ∣ a) :
+      ∀ a ∈ d.digits, 2 * m ∣ a :=
+    two_mul_dvd_digits_of_two_mul_dvd_sum d hm
+      (two_mul_dvd_sum_of_even_palindrome hp hlen hm)
+  have htwo : ∀ a ∈ d.digits, 2 ∣ a := step (m := 1) (fun a _ => one_dvd a)
+  have hfour : ∀ a ∈ d.digits, 4 ∣ a := step htwo
+  have h_eight : ∀ a ∈ d.digits, 8 ∣ a := step hfour
+  have hsixteen : ∀ a ∈ d.digits, 16 ∣ a := step h_eight
+  have hmem := List.getLast_mem d.nonempty
+  have hge := Nat.le_of_dvd (Nat.pos_of_ne_zero d.leading_ne_zero) (hsixteen _ hmem)
+  have hlt := d.digit_lt_ten _ hmem
   omega
 
 /-- Any valid decimal digit list whose sum divides nine is permutation-invariant. -/
