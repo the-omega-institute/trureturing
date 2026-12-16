@@ -21,14 +21,14 @@ internal sealed class DeFrancoTwinPrimeAnalogueDocument : IScribeDocumentDefinit
             Definition("modulus", "M", "The sieve moduli",
                 "The initial values are M₀ = 1 and M₁ = ∏ⱼ kⱼ. For each i at least 1 the next modulus is "
                 + "Mᵢ times the product of the elements of the finite set Bᵢ. Each survivor contributes one factor."),
-            Definition("candidates", "A", "The candidate sets",
+            Paragraph(Text(
                 "A₁ is the integer interval [1,M₁] with S₁ removed. The next candidate set consists of "
                 + "b + rMᵢ for every b in Bᵢ and integer 0 ≤ r < Mᵢ₊₁/Mᵢ. "
-                + "These nonnegative translation indices can be represented as naturals. The defining product makes the quotient exact."),
-            Definition("survivors", "B", "The survivor sets",
+                + "These nonnegative translation indices can be represented as naturals. The defining product makes the quotient exact.")),
+            Paragraph(Text(
                 "B₁ is A₁ with the positive multiples of S₁ removed. For i at least 1, "
                 + "Bᵢ₊₁ is Aᵢ₊₁ with the positive multiples of Bᵢ ∖ {1} removed. "
-                + "All candidates are positive, so natural divisibility implements removal of positive multiples."),
+                + "All candidates are positive, so natural divisibility implements removal of positive multiples.")),
             Definition("witness", "Witness", "The signed witness conditions",
                 "The positive integers r, t₁ and t₂ satisfy p = rM₁ − t₁, q = rM₁ + t₂ and t₂ − t₁ < M₁. "
                 + "Both t₂ and M₁ − t₁ must be outside ℕS₁. The conditions allow M₁ − t₁ to be nonpositive. "

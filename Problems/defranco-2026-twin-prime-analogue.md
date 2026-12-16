@@ -82,7 +82,6 @@ It proves the strict-interior existential and the Boolean equality for the
 paper’s second-coordinate convention. Since both witnesses lie strictly
 inside the interval, the prime indicator equals one when interval membership
 is required for both primes as well. The witness uses integer subtraction.
-The Blueprint attaches one proved resolution claim to that declaration.
 
 ## Triage
 
