@@ -18,6 +18,7 @@ import tempfile
 from threading import Lock
 import time
 import zlib
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -185,10 +186,55 @@ def report_candidates(remote, plan):
     return rows
 
 
+def _verify_report_source(root, archive, name, module):
+    """Retain the Inspector's source and provenance checks independently of Lake traces."""
+    public = lean_module_shards.inspector_publication()
+    source = root / module.source
+    if source.is_symlink() or has_unsafe_parent(root, module.source) or not source.is_file():
+        raise ValueError("unsafe report source")
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            report = public.unpack(archive, directory, ("", ".materials.zip", ".provenance.json"))
+            rows = public.validate_rows(report, public.member(report, ".materials.zip"))
+            if (len(rows) != 1 or rows[0]["module"] != name or rows[0]["source_path"] != module.source.as_posix()
+                    or rows[0]["source_sha256"] != "sha256:" + public.digest(source)):
+                raise ValueError("report differs from the current module or source")
+            lean_module_shards.check_report_utility(root, name, rows[0], module, public)
+            public.validate_origin(report, rows)
+    except zipfile.BadZipFile as error:
+        raise ValueError("invalid report ZIP") from error
+
+
+def _report_traces(runtime, root, stage, selected, destination, trusted, hash_reader):
+    check = _archive_checks(runtime)
+    plan = check("report-traces", [str(stage.absolute()), str(destination.absolute()), sorted(selected), trusted])
+    if plan is None:
+        raise ValueError("invalid Lake report trace or hash")
+    hashes, local, invalid = plan
+    if not trusted and hashes.keys() != selected.keys():
+        raise ValueError("incomplete Lake report trace plan")
+    request = dict(files=[], traces=[], localTraces=[str((destination / report_paths(n)[2]).absolute()) for n in local])
+    for name in sorted(hashes):
+        archive, _, trace = report_paths(name)
+        _verify_report_source(root, stage / archive, name, selected[name])
+        request["files"].append(str((stage / archive).absolute()))
+        request["traces"].append(str((stage / trace).absolute()))
+    readings = []
+    if hashes or local:
+        readings = hash_reader(request) if hash_reader else lean_module_shards.read_artifact_hashes(root, request)
+    bad = check("report-readings", [hashes, local, invalid, readings])
+    if bad is None:
+        raise ValueError("artifact differs from its Lake trace")
+    return bad
+
+
 def _install_staged_reports(root, stage, selected, grouped, destination, trusted, hash_reader):
     """Apply checkout-specific trace and conflict checks to already authenticated files."""
     shards = lean_module_shards
-    if not trusted:
+    native = os.environ.get("TRURETURING_REPORT_TRACE")
+    if native:
+        bad_traces = _report_traces(native, root, stage, selected, destination, trusted, hash_reader)
+    elif not trusted:
         invalid = shards.verify_backend_hashes(root, stage, selected, grouped, destination=destination,
                                                reports_only=True, hash_reader=hash_reader)
     else:
@@ -204,14 +250,15 @@ def _install_staged_reports(root, stage, selected, grouped, destination, trusted
             request = dict(files=[], traces=[], localTraces=[str(path.absolute()) for path in traces])
             statuses = hash_reader(request) if hash_reader else shards.read_artifact_hashes(root, request)
             invalid = {path for path, status in zip(traces, statuses, strict=True) if status != "valid"}
-    if runtime := os.environ.get("TRURETURING_REPORT_CONFLICTS"):
-        bad_traces = []
-        for name in selected:
-            relative = report_paths(name)[2]
-            live = destination / relative
-            if (not has_unsafe_parent(destination, relative) and not live.is_symlink() and live.is_file()
-                    and (live in invalid or not shards.traces_match(live, stage / relative))):
-                bad_traces.append(name)
+    if runtime := native or os.environ.get("TRURETURING_REPORT_CONFLICTS"):
+        if not native:
+            bad_traces = []
+            for name in selected:
+                relative = report_paths(name)[2]
+                live = destination / relative
+                if (not has_unsafe_parent(destination, relative) and not live.is_symlink() and live.is_file()
+                        and (live in invalid or not shards.traces_match(live, stage / relative))):
+                    bad_traces.append(name)
         inventory = {n: sorted(map(str, paths)) for n, paths in grouped.items()}
         request = [str(destination.absolute()), str(stage.absolute()), inventory, bad_traces]
         result = _archive_checks(runtime)("report-conflicts", request)
