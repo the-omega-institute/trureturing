@@ -422,18 +422,21 @@ theorem chir_relations (hb : s * t * s = t * s * t) (hst : s * s = 1 ∨ t * t =
 /-! With two involutions, `B` commutes with both exchanges, so `B/3`, `P` and the
 squares of the first two axes are built from mutually commuting pieces. -/
 
+omit [Invertible (3 : A)] in
 private theorem B_comm_s (hs : s * s = 1) :
     (1 + s * t + t * s) * s = s * (1 + s * t + t * s) := by
   have e1 : (1 + s * t + t * s) * s = s + s * t * s + t * (s * s) := by noncomm_ring
   have e2 : s * (1 + s * t + t * s) = s + s * s * t + s * t * s := by noncomm_ring
   rw [e1, e2, hs, mul_one, one_mul]; abel
 
+omit [Invertible (3 : A)] in
 private theorem B_comm_t (ht : t * t = 1) :
     (1 + s * t + t * s) * t = t * (1 + s * t + t * s) := by
   have e1 : (1 + s * t + t * s) * t = t + s * (t * t) + t * s * t := by noncomm_ring
   have e2 : t * (1 + s * t + t * s) = t + t * s * t + t * t * s := by noncomm_ring
   rw [e1, e2, ht, mul_one, one_mul]; abel
 
+omit [Invertible (3 : A)] in
 private theorem tT_add_Tt (hs : s * s = 1) (ht : t * t = 1) :
     t * (s + t + s * t * s) + (s + t + s * t * s) * t =
       (1 + s * t + t * s) * (1 + s * t + t * s) - (1 + s * t + t * s) := by
@@ -446,6 +449,7 @@ private theorem tT_add_Tt (hs : s * s = 1) (ht : t * t = 1) :
   simp only [hs, ht, mul_one]
   noncomm_ring
 
+omit [Invertible (3 : A)] in
 private theorem comm_sq {u w : A} (h : u * w = w * u) : u * u * w = w * (u * u) := by
   rw [mul_assoc, h, ← mul_assoc, h, mul_assoc]
 
@@ -457,6 +461,7 @@ private theorem comm_y {u : A} (hut : u * t = t * u) (huP : u * sym s t = sym s 
     u * axisY s t = axisY s t * u := by
   unfold axisY; rw [mul_sub, sub_mul, hut, huP]
 
+omit [Invertible (3 : A)] in
 private theorem comm_poly {u v w : A} (hu : u * w = w * u) (hv : v * w = w * v) :
     (1 - u + v) * w = w * (1 - u + v) := by
   simp only [add_mul, sub_mul, mul_add, mul_sub, one_mul, mul_one, hu, hv]
