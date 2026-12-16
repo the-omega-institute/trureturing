@@ -108,8 +108,15 @@ of an exactly-two-color copy from a support copy with an edge in both layers.
 | Item | Evidence and scope |
 | --- | --- |
 | Conjecture 23 as printed | Refuted at $n=5$, $p=2$ by applying `fixedSupportMaximum`. The common center excludes every injective $F_5$ copy in the repeated star. |
-| A version restricted to sufficiently large $n$ | Unresolved in the inspected sources. The checked witness applies at $n=5$. |
+| Exactly two layers, every $n\ge6$ | Proved. The greatest feasible total is $\binom n3$, attained by a complete first layer and an empty second layer. The support inequality counts ambient unused and missing triples within six-sets. A disjoint partition into three $F_5$ blocks bounds the unused partners of a missing triple. The other endpoint has at least six missing partners. Summing the local comparisons counts every triple $\binom{n-3}{3}$ times. |
+| Large orders with $p\ge3$ | Open. The fixed-support optimum and the sharp bound above concern exactly two layers. |
 | Related results | The paper's matching-constrained Turán theorem has its own hypotheses. Ordinary single-layer results and three-color rainbow results also concern different hypotheses. |
+
+The two-layer theorem uses the color and copy conventions in the existing
+Library note. [Lean](../D5/S3/Combinatorics/Hypergraphs/WangWangYangF5TwoLayerMaximum.lean) ·
+[Blueprint](../Blueprint/D5/S3/Combinatorics/Hypergraphs/WangWangYangF5TwoLayerMaximum.md) ·
+[Library note](../Library/SetFamilies/wangwangyang2026generalizedtriangle.md) ·
+[Two-layer problem #44988](https://github.com/the-omega-institute/trureturing/issues/44988)
 
 ### Literature status
 
@@ -120,6 +127,18 @@ OpenAlex showed one additional cited-by record outside the five inspected
 papers. The adjacent rainbow statement concerns three distinct colors.
 [Search scope in #44961](https://github.com/the-omega-institute/trureturing/issues/44961) ·
 [Adjacent rainbow result](https://arxiv.org/html/2611.40048v1#S1.Thmthm7)
+
+James, Lidický, and Mubayi derive the related lower estimate
+$2\binom{n-3}{2}$ in §6.1. For positive $k$, an anchor of weight at least
+$k+1$ and two completions of a fixed outside pair of weight at least $k$
+would form an $F_5$ of weight at least $3k+1$. Their
+$(F_5,3k+1)$-freeness hypothesis tests every copy in the complete triple
+system, assigning weight zero to missing edges. The two-layer theorem
+tests injective copies whose three edges are available in selected layers
+with exactly two colors. In the support count, the anchor is unused and
+the prospective completions only need to be in the support.
+[Weighted Turán §2](https://arxiv.org/html/2610.39085v1#S2) ·
+[Weighted Turán §6.1](https://arxiv.org/html/2610.39085v1#S6.SS1)
 
 ## ASSUMED-UNVERIFIED
 
