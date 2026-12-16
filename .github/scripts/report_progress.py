@@ -27,9 +27,7 @@ if producer := os.environ.get("STRATALINT_LEAN_PRODUCER_DLL"):
         sys.path.insert(0, str(readers))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
-from lean_cache import publication_mathlib
 import lean_cache_release as host
-from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
 from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
@@ -77,13 +75,34 @@ def report_keys(targets):
     return keys
 
 
+# Reuse, backfill and historical publishers import these helpers through this module.
+def checkout(root):
+    from lean_compile_layers import checkout as read_checkout
+    return read_checkout(root)
+
+
+def publication_mathlib(root):
+    from lean_cache import publication_mathlib as read_mathlib
+    return read_mathlib(root)
+
+
+def publication_matches(root, source, plan, *, lane=None):
+    bounds = None if lane is None else [lane, len(plan["lanes"])]
+    if runtime := os.environ.get("TRURETURING_REPORT_PUBLICATION"):
+        request = [str(root), source, plan.get("mathlib"), plan.get("mathlib_version"), bounds]
+        result = _archive_checks(runtime)("report-publication", request)
+        return isinstance(result, str) and result == source
+    # Historic publishers predate the native checkout and manifest reader.
+    return (checkout(root) == source and publication_mathlib(root) == (plan.get("mathlib"), plan.get("mathlib_version"))
+            and (lane is None or 0 <= lane < len(plan["lanes"])))
+
+
 def check_inputs(root, source, compiler_plan, *, inventory=None):
-    if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source) or checkout(root) != source:
+    if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source):
         raise ValueError("report checkout differs from its pinned source")
-    mathlib, version = publication_mathlib(root)
     if (compiler_plan.get("schema") != SCHEMA or compiler_plan.get("kind") != "compiler"
             or compiler_plan.get("source") != source or compiler_plan.get("version") != "lean-modules-" + source
-            or compiler_plan.get("mathlib") != mathlib or compiler_plan.get("mathlib_version") != version):
+            or not publication_matches(root, source, compiler_plan)):
         raise ValueError("compiler plan differs from the report checkout")
     modules, targets = inventory if inventory is not None else checkout_targets(root, kind="report")
     expected = {name: (row.get("compiler_input", row["key"]), row["deps"]) for name, row in targets.items()}
@@ -1044,11 +1063,10 @@ def publish_final_lane(root, plan, lane, remote, wanted):
 def cache_final_lane(root, plan, lane):
     from restore_report_progress import restore_actions
     publisher("report")
-    source = checkout(root)
-    if (plan.get("kind") != "report" or plan["source"] != source
+    source = plan.get("source")
+    if (plan.get("kind") != "report" or not isinstance(source, str)
             or plan["version"] != "lean-modules-" + source + "-report"
-            or publication_mathlib(root) != (plan["mathlib"], plan["mathlib_version"])
-            or not 0 <= lane < len(plan["lanes"])):
+            or not publication_matches(root, source, plan, lane=lane)):
         raise ValueError("final report cache lane differs from its pinned checkout")
     remote = Remote(root, kind="report", lane=lane, lanes=len(plan["lanes"]))
     groups = plan["lanes"][lane]
