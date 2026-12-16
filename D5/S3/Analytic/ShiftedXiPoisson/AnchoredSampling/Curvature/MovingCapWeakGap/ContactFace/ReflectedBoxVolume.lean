@@ -318,9 +318,9 @@ private theorem sample_image_volume {t d m : ℝ} (ht : 0 < t) (hd : 0 < d)
 
 
 private theorem sample_gate_image
-    {rho t w d m Q E ell B : ℝ} (ht : 0 < t) (hd : 0 < d)
+    {rho t w d m Q E ell : ℝ} {region : Set Domain} (ht : 0 < t) (hd : 0 < d)
     (dir : ℝ × ℝ)
-    (hFeasible : ∀ p ∈ box B, let z := sampleMap t d m p;
+    (hFeasible : ∀ p ∈ region, let z := sampleMap t d m p;
       depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) :
     let cut := Q+t^2*E+t^4*d^2*ell
     let gate := contactSamples (contactHessian rho (t,w)) dir cut
@@ -330,40 +330,105 @@ private theorem sample_gate_image
       let z := sampleMap t d m p
       (contactHessian rho (t,w) (depths (t,z.1),angleDirection dir (angle z.2))
         -(Q+t^2*E))/(t^4*d^2)
-    ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' box B) =
-      sampleMap t d m '' (sublevel B ell (read invP) ∆ sublevel B ell (read invN)) := by
+    ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' region) =
+      sampleMap t d m '' ((region ∩ {p | read invP p < ell}) ∆ (region ∩ {p | read invN p < ell})) := by
   intro cut gate invP invN read
   have hScale : 0 < t^4*d^2 := by positivity
   have hEq (z : ℝ × ℝ) : restoredDepth t z = depths (t,z) := by
     ext <;> dsimp [restoredDepth,depths] <;> ring
-  have hOne (angle : ℝ → ℝ) (p : Domain) (hp : p ∈ box B) :
+  have hOne (angle : ℝ → ℝ) (p : Domain) (hp : p ∈ region) :
       sampleMap t d m p ∈ branchGate t angle gate ↔
-        p ∈ sublevel B ell (read angle) := by
+        p ∈ region ∩ {p | read angle p < ell} := by
     let z := sampleMap t d m p
     obtain ⟨hz,hb⟩ := hFeasible p hp
     change (|t*z.2| < 1 ∧ restoredDepth t z.1 ∈ depthTriangle 1 ∧
       contactHessian rho (t,w) (restoredDepth t z.1,angleDirection dir (angle z.2)) < cut) ↔
-      (p ∈ box B ∧ (contactHessian rho (t,w) (depths (t,z.1),angleDirection dir (angle z.2))
+      (p ∈ region ∧ (contactHessian rho (t,w) (depths (t,z.1),angleDirection dir (angle z.2))
         -(Q+t^2*E))/(t^4*d^2) < ell)
     change |t*z.2| < 1 at hb
     change depths (t,z.1) ∈ depthTriangle 1 at hz
     rw [hEq]
     simp only [hb,hz,hp,true_and,div_lt_iff₀ hScale]
     dsimp only [cut]
-    simpa only [sub_lt_iff_lt_add,add_comm,add_left_comm,add_assoc,mul_comm ell]
+    simp only [sub_lt_iff_lt_add,add_comm,add_left_comm,add_assoc,mul_comm ell]
   ext z
   constructor
   · rintro ⟨hz,⟨p,hp,rfl⟩⟩
     refine ⟨p,?_,rfl⟩
     simpa only [Set.mem_symmDiff,hOne invP p hp,hOne invN p hp] using hz
   · rintro ⟨p,hp,rfl⟩
-    have hBox : p ∈ box B := by
+    have hBox : p ∈ region := by
       rcases Set.mem_symmDiff.mp hp with ⟨h,_⟩|⟨h,_⟩
       · exact h.1
       · exact h.1
     refine ⟨?_,⟨p,hBox,rfl⟩⟩
     simpa only [Set.mem_symmDiff,hOne invP p hBox,hOne invN p hBox] using hp
 
+
+/-- Transfer the model comparison to a feasible region containing both model gates. -/
+theorem actual_box_error_on_subregion
+    {rho t w d m Q E ell B a η : ℝ} (ht : 0 < t) (hd : 0 < d)
+    (hB : 0 ≤ B) (ha : 0 < a) (hη : 0 ≤ η)
+    (dir : ℝ × ℝ) {fP fN : ℝ × ℝ → ℝ} (hP₀ : Measurable fP) (hN₀ : Measurable fN)
+    {boundP boundN : ℝ} (hBoundP : 0 ≤ boundP) (hBoundN : 0 ≤ boundN)
+    (hStripP : volume (box B ∩ {p : Domain | |fP p.1 - 2*a*p.2 - ell| ≤ η}) ≤ ENNReal.ofReal boundP)
+    (hStripN : volume (box B ∩ {p : Domain | |fN p.1 - 2*a*p.2 - ell| ≤ η}) ≤ ENNReal.ofReal boundN)
+    {region : Set Domain} (hRegion : region ⊆ box B)
+    (supportP : sublevel B ell (fun p => fP p.1 - 2*a*p.2) ⊆ region)
+    (supportN : sublevel B ell (fun p => fN p.1 - 2*a*p.2) ⊆ region)
+    (hFeasible : ∀ p ∈ region, let z := sampleMap t d m p;
+      depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) :
+    let gate := contactSamples (contactHessian rho (t,w)) dir (Q+t^2*E+t^4*d^2*ell)
+    let invP (b : ℝ) := Real.arcsin (t*b)
+    let invN (b : ℝ) := Real.pi-invP b
+    let read (angle : ℝ → ℝ) (p : Domain) :=
+      let z := sampleMap t d m p
+      (contactHessian rho (t,w) (depths (t,z.1),angleDirection dir (angle z.2))
+        -(Q+t^2*E))/(t^4*d^2)
+    (∀ p ∈ region, |read invP p-(fP p.1-2*a*p.2)| ≤ η) →
+    (∀ p ∈ region, |read invN p-(fN p.1-2*a*p.2)| ≤ η) →
+      |volume.real ((branchGate t invP gate ∆ branchGate t invN gate) ∩
+        sampleMap t d m '' region)/(t^4*d^3) -
+        (∫⁻ y in baseBox B, ENNReal.ofReal
+          |clip B ((fP y-ell)/(2*a))-clip B ((fN y-ell)/(2*a))|).toReal| ≤
+      boundP + boundN := by
+  classical
+  intro gate invP invN read hPlus hMinus
+  let hybrid (e₀ : ℝ × ℝ → ℝ) (e : Domain → ℝ) (p : Domain) :=
+    if p ∈ region then e p else e₀ p.1-2*a*p.2
+  have hybrid_error (e₀ : ℝ × ℝ → ℝ) (e : Domain → ℝ)
+      (h : ∀ p ∈ region, |e p-(e₀ p.1-2*a*p.2)| ≤ η) :
+      ∀ p ∈ box B, |hybrid e₀ e p-(e₀ p.1-2*a*p.2)| ≤ η := by
+    intro p hp
+    by_cases hr : p ∈ region
+    · simpa only [hybrid,ite_eq_left hr] using h p hr
+    · simpa only [hybrid,ite_eq_right hr,sub_self,abs_zero] using hη
+  have hybrid_sublevel (e₀ : ℝ × ℝ → ℝ) (e : Domain → ℝ)
+      (h : sublevel B ell (fun p => e₀ p.1-2*a*p.2) ⊆ region) :
+      sublevel B ell (hybrid e₀ e) = region ∩ {p | e p < ell} := by
+    ext p
+    by_cases hr : p ∈ region
+    · simp [sublevel,hybrid,hr,hRegion hr]
+    · have hn : ¬ (p ∈ box B ∧ e₀ p.1-2*a*p.2 < ell) := fun hh => hr (h hh)
+      simp [sublevel,hybrid,hr,hn]
+  let actual := (region ∩ {p | read invP p < ell}) ∆ (region ∩ {p | read invN p < ell})
+  let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
+    sublevel B ell (fun p => fN p.1-2*a*p.2)
+  have h := box_disagreement_from_strips (ell := ell) hB ha hBoundP hBoundN hStripP hStripN
+    (hybrid_error fP (read invP) hPlus) (hybrid_error fN (read invN) hMinus)
+  dsimp only at h
+  rw [hybrid_sublevel fP (read invP) supportP, hybrid_sublevel fN (read invN) supportN] at h
+  change |volume.real actual-volume.real model| ≤ boundP + boundN at h
+  have hImageRegion := sample_gate_image (rho := rho) (w := w) (Q := Q)
+    (E := E) (ell := ell) ht hd dir hFeasible
+  change ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' region) =
+    sampleMap t d m '' actual at hImageRegion
+  have hModel := model_disagreement_integral (ell := ell) hB ha hP₀ hN₀
+  change volume model = _ at hModel
+  rw [hImageRegion,Measure.real,sample_image_volume ht hd,ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (by positivity),mul_comm (t^4*d^3),
+    mul_div_cancel_right₀ _ (by positivity : t^4*d^3 ≠ 0),← hModel]
+  exact h
 
 theorem actual_box_error_from_strips
     {rho t w d m Q E ell B a η : ℝ} (ht : 0 < t) (hd : 0 < d)
@@ -389,21 +454,13 @@ theorem actual_box_error_from_strips
           |clip B ((fP y-ell)/(2*a))-clip B ((fN y-ell)/(2*a))|).toReal| ≤
       boundP + boundN := by
   intro gate invP invN read hPlus hMinus
-  let actual := sublevel B ell (read invP) ∆ sublevel B ell (read invN)
-  let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
-    sublevel B ell (fun p => fN p.1-2*a*p.2)
-  have h := box_disagreement_from_strips (ell := ell) hB ha hBoundP hBoundN hStripP hStripN hPlus hMinus
-  change |volume.real actual-volume.real model| ≤ boundP + boundN at h
-  have himage := sample_gate_image (rho := rho) (w := w) (Q := Q) (E := E) (ell := ell)
-    ht hd dir hFeasible
-  change ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' box B) =
-    sampleMap t d m '' actual at himage
-  have hModel := model_disagreement_integral (ell := ell) hB ha hP₀ hN₀
-  change volume model = _ at hModel
-  rw [himage,Measure.real,sample_image_volume ht hd,ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (by positivity),mul_comm (t^4*d^3),
-    mul_div_cancel_right₀ _ (by positivity : t^4*d^3 ≠ 0),← hModel]
-  exact h
+  by_cases hη : 0 ≤ η
+  · exact actual_box_error_on_subregion ht hd hB ha hη dir hP₀ hN₀
+      hBoundP hBoundN hStripP hStripN Subset.rfl (fun _ h => h.1) (fun _ h => h.1)
+      hFeasible hPlus hMinus
+  · have hZero : ((0, 0), 0) ∈ box B := by
+      exact ⟨⟨⟨by linarith, hB⟩, ⟨by linarith, hB⟩⟩, ⟨le_rfl, hB⟩⟩
+    exact (hη ((abs_nonneg _).trans (hPlus _ hZero))).elim
 
 theorem actual_box_volume_error
     {rho t w d m Q E ell B a η : ℝ} (ht : 0 < t) (hd : 0 < d)
@@ -433,7 +490,7 @@ theorem actual_box_volume_error
   refine hBound.trans_eq ?_
   ring
 
-private theorem quadratic_coercivity {A G L u b : ℝ} (hG : 0 < G) :
+theorem quadratic_coercivity {A G L u b : ℝ} (hG : 0 < G) :
     min A (G / 2) * (u ^ 2 + b ^ 2) ≤ A * u ^ 2 + G * b ^ 2 - L * b + L ^ 2 / (2 * G) := by
   have hu := mul_le_mul_of_nonneg_right (min_le_left A (G / 2)) (sq_nonneg u)
   have hb := mul_le_mul_of_nonneg_right (min_le_right A (G / 2)) (sq_nonneg b)
