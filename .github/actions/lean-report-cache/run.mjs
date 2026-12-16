@@ -497,6 +497,7 @@ function publisherFacts(helpers, env, op) {
   delete env.TRURETURING_REPORT_INSTALL;
   delete env.TRURETURING_REPORT_ROW;
   delete env.TRURETURING_REPORT_HASH_STREAM;
+  delete env.TRURETURING_REPORT_INDEX;
   const commands = execFileSync(command, ['--help'], options).split(/\s+/);
   if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
   if (commands.includes('report-shard')) env.TRURETURING_REPORT_SHARD = command;
@@ -507,6 +508,7 @@ function publisherFacts(helpers, env, op) {
   if (commands.includes('report-install')) env.TRURETURING_REPORT_INSTALL = command;
   if (commands.includes('report-row')) env.TRURETURING_REPORT_ROW = command;
   if (commands.includes('report-hash-stream')) env.TRURETURING_REPORT_HASH_STREAM = command;
+  if (commands.includes('report-index')) env.TRURETURING_REPORT_INDEX = command;
   if (op === 'coordinate') return;
   if (op === 'reuse' && commands.includes('report-assigned-facts')) {
     env.TRURETURING_REPORT_ASSIGNED_FACTS = command;

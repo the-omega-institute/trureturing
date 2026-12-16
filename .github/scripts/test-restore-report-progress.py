@@ -233,6 +233,46 @@ class ReportProgressTests(unittest.TestCase):
             for path in report_paths(name):
                 self.assertEqual((self.destination / path).is_file(), name in names, path)
 
+    def test_indexed_report_restores_only_matching_keys(self):
+        names = ["Demo.Root", "Demo.Changed"]
+        tag, asset = self.stage_group("Demo", names, changed=["Demo.Changed"])
+        group = self.layout["groups"]["Demo"]
+        payload = self.payloads[tag, asset]
+        row = dict(artifact_kind="report", members=names, fingerprint=group["fingerprint"],
+                   bytes=len(payload), sha256=digest(payload))
+        index = dict(kind="report", schema=reader.SCHEMA, shards={"Demo": row},
+                     targets={n: dict(key=k, shard="Demo") for n, k in group["members"].items()})
+        remote = Mock()
+        remote.download.side_effect = lambda row, path: path.write_bytes(payload)
+        restored = {"previous"}
+        result = reader.restore_artifacts(self.root, self.modules, self.targets, index, set(names), remote,
+                                          self.destination, "report", restored=restored)
+        self.assertIs(result, restored)
+        self.assertEqual(restored, {"previous", "Demo.Root"})
+        self.assert_present({"Demo.Root"})
+        remote.download.assert_called_once()
+
+    def test_indexed_reports_keep_mixed_and_candidate_readers_separate(self):
+        name = "Demo.Root"
+        targets = {name: dict(key="old", shard="Demo", report_inputs=[])}
+        row = dict(members=[name])
+        index = dict(schema=reader.SCHEMA, shards={"Demo": row}, targets=targets)
+        args = self.root, self.modules, self.targets, index, {name}, Mock(), self.destination
+        with (patch.dict(os.environ, TRURETURING_REPORT_INDEX="pin", TRURETURING_REPORT_SHARD="pin"),
+              patch.object(reader, "_archive_checks") as check, patch.object(reader.transport, "restore_artifacts") as legacy,
+              patch.object(reader, "restore_shard", return_value={name}) as unpack):
+            reader.restore_artifacts(*args, "compiler")
+            legacy.assert_called_once_with(*args, "compiler")
+            check.assert_not_called()
+            check.return_value.return_value = [[["Demo", [name]]], [], {}]
+            self.assertEqual(reader.restore_artifacts(*args, "report"), {name})
+            self.assertNotIn("report_candidates", unpack.call_args.kwargs)
+            index["kind"] = row["artifact_kind"] = "report"
+            check.return_value.return_value = [[["Demo", [name]]], [name], {name: "report-key-mismatch"}]
+            self.assertEqual(reader.restore_artifacts(*args, "report", report_candidates=True), set())
+            self.assertEqual(unpack.call_args.kwargs["report_candidates"], {name})
+            self.assertTrue(unpack.call_args.kwargs["projection_receipts"])
+
     def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
         names = ["Demo.Root", "Demo.Changed"]
         tag, old = self.stage_group("Demo", names, changed=["Demo.Changed"], overflow=True)
