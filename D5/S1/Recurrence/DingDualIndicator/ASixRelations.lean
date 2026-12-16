@@ -886,7 +886,7 @@ private theorem base_relations
         decide +kernel
     intro hzero
     apply hlift
-    change (Q.map (Polynomial.C : ℚ →+* Poly)).det = 0
+    change ((Polynomial.C : ℚ →+* Poly).mapMatrix Q).det = 0
     rw [← RingHom.map_det, show Q.det = 0 from hzero, map_zero]
   let f : Fin 3 → Poly := fun i => Polynomial.C (-(p (rightPivot i)).coeff 1)
   let q := f ᵥ* selectors (Polynomial.X : Poly)
