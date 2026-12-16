@@ -48,7 +48,7 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
     simp
   intro h
   rw [h] at h₀
-  have hle : (6 : ℕ) ≤ 0 := ding_q5_a_four.1.2 h₀
+  have hle : (11 : ℕ) ≤ 0 := ding_q5_a_four.1.2 h₀
   omega
 
 def family : Registration arena (type_of% (@ding_q5_a_four)) where
