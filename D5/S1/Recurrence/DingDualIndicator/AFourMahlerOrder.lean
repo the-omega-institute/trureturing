@@ -702,7 +702,7 @@ private theorem coefficientTest_det : modularTest.det = 84 := by
   rw [← neg_eq_iff_eq_neg.mpr h]
   decide +kernel
 
-private theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
+theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (h : (A.map (Nat.castRingHom F)).det ≠ 0) :
     (A.map (Nat.castRingHom ℚ)).det ≠ 0 := by
   let Z := A.map (Nat.castRingHom ℤ)
