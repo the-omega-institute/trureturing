@@ -18,7 +18,7 @@ Fix a radial root and a real cutoff ℓ. Use the local contact curve W and write
 
 For the strict cutoff Q+t²E(m)+t⁴d²ℓ, let V be the disagreement volume on the image of the box in signed coordinates. Its ratio to t⁴d³B^(3/2) differs from 16k(2a)^(3/2)/(3G√(H+D)) by at most C/B + L e B^(3/2). The constants and the minimum width are allowed to depend on the cutoff.
 
-The two branch energy errors have one common bound of order eB². In each model threshold strip, coercivity confines the horizontal projection to a square of area of order B. The affine depth coordinate bounds the vertical fiber length by the energy tolerance divided by a. The two strips together contribute a volume error of order eB³ after division by t⁴d³. The model remainder contributes C/B after normalization. For B = e^(-2/5), the two terms give a normalized error of order e^(2/5).
+The two branch energy errors have one common bound of order eB². In each model threshold strip, coercivity confines the horizontal projection to a square of area of order B. The affine depth coordinate bounds the vertical fiber length by the energy tolerance divided by a. The two strips together contribute a volume error O(eB³) after division by t⁴d³. The model remainder contributes C/B after normalization. For B = e^(-2/5), the two terms give a normalized error O(e^(2/5)).
 
 ## References
 

@@ -34,9 +34,9 @@ internal sealed class ActualBoxVolumeRateDocument : IScribeDocumentDefinition
                         + "In each model threshold strip, coercivity confines the horizontal "
                         + "projection to a square of area of order B. The affine depth coordinate "
                         + "bounds the vertical fiber length by the energy tolerance divided by a. "
-                        + "The two strips together contribute a volume error of order eB³ after division by t⁴d³. "
+                        + "The two strips together contribute a volume error O(eB³) after division by t⁴d³. "
                         + "The model remainder contributes C/B after normalization. For B = e^(-2/5), "
-                        + "the two terms give a normalized error of order e^(2/5)."))),
+                        + "the two terms give a normalized error O(e^(2/5))."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ReflectedEnergyLimit")),
