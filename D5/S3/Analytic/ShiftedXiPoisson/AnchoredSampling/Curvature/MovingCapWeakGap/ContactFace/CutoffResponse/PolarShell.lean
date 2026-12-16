@@ -81,7 +81,7 @@ private theorem ellipse_tangent_cleanup {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
     change volume tang = 0
     exact measure_mono_null hOne (measure_singleton θ)
 
-private theorem polar_cutoff_coefficient {H D G k : ℝ} (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) :
+theorem polar_cutoff_coefficient {H D G k : ℝ} (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) :
     let a := H * D / (H + D)
     let radialWeight (r θ : ℝ) := 8 * D * k * r * |sin θ| / (√D * G) * (r / (√H * √D))
     (∫ θ in (-π)..π, radialWeight (√a) θ / (2 * √a)) = 16 * k * √a / (G * √H) := by
@@ -375,45 +375,33 @@ private theorem ellipse_value_via_ellipse {H D : ℝ} (hH : 0 < H) (hD : 0 < D)
   field_simp
   rw [cos_sq_add_sin_sq, mul_one]
 
-theorem normalized_planar_cutoff_shell_tendsto
-    {ι : Type*} {F : Filter ι} [F.IsCountablyGenerated]
-    {H D G k Δ R K : ℝ} (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) (hk : 0 ≤ k)
-    (hΔ : 0 < Δ) (hK : 0 ≤ K)
-    {energy : ι → (ℝ × ℝ) × ℝ → ℝ} {derivative : ι → ℝ × ℝ → ℝ → ℝ}
-    {w : ι → ℝ × ℝ → ℝ}
-    {b₁ b₂ step err cap : ι → ℝ} :
-    let a := H * D / (H + D)
+theorem planar_cutoff_shell_polar_identity
+    {ι : Type*} {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR₀ : 0 ≤ R)
+    {energy : ι → (ℝ × ℝ) × ℝ → ℝ} {w : ι → ℝ × ℝ → ℝ}
+    {b₁ b₂ step cap : ι → ℝ} :
     let angles := Ioo (-π) π
     let units := Icc (0:ℝ) 1
     let μ := (volume : Measure ℝ).restrict angles
     let ν := (volume : Measure ℝ).restrict units
-    let ρ := (volume : Measure ℝ).restrict (Icc 0 R)
-    let P (z : ℝ × ℝ) (r : ℝ) := viaEllipse H D r z.1
+    let P (z : ℝ × ℝ) (r : ℝ) := (r * cos z.1 / √H, r * sin z.1 / √D)
     let radWeight (i : ι) (z : ℝ × ℝ) (r : ℝ) := (r / (√H * √D)) * w i (P z r)
-    let modelWeight (θ r : ℝ) := 8 * D * k * r * |sin θ| / (√D * G) * (r / (√H * √D))
     let Disk := {p : ℝ × ℝ | H * p.1^2 + D * p.2^2 ≤ R^2}
     let A (i : ι) := {q : (ℝ × ℝ) × ℝ |
       q.1 ∈ Disk ∧ q.1.1 - q.1.2 ≤ cap i ∧ b₁ i ≤ energy i q ∧ energy i q < b₂ i}
     let f (i : ι) := (A i).indicator (fun q => w i q.1)
-    let L (i : ι) (q : (ℝ × ℝ) × ℝ) :=
-      (q.1.1 / (√H * √D)) * f i ((viaEllipse H D q.1.1 q.1.2), q.2)
-    √a < R → Tendsto cap F (𝓝 1) →
-    Tendsto b₁ F (𝓝 a) → Tendsto b₂ F (𝓝 a) → Tendsto step F (𝓝 0) → Tendsto err F (𝓝 0) →
-    (∀ᶠ i in F, ContinuousOn (energy i) (Disk ×ˢ univ) ∧ ContinuousOn (w i) Disk) →
-    (∀ᶠ i in F, 0 < step i ∧ 0 ≤ err i ∧ b₂ i - b₁ i = step i * Δ ∧
-      ∀ z ∈ angles ×ˢ units, ContinuousOn (radWeight i z) (Icc 0 R) ∧
-        ∀ r ∈ Icc 0 R,
-          |energy i (P z r, z.2) - r^2| ≤ err i ∧
-          HasDerivAt (fun r => energy i (P z r, z.2)) (derivative i z r) r ∧
-          |derivative i z r - 2 * r| ≤ err i ∧
-          |radWeight i z r - modelWeight z.1 r| ≤ err i ∧
-          0 ≤ radWeight i z r ∧ radWeight i z r ≤ K) →
-    Tendsto (fun i => (∫ q, f i q ∂volume.prod ν) / step i) F
-      (𝓝 ((16 * k * √a / (G * √H)) * Δ)) := by
-  intro a angles units μ ν ρ P radWeight modelWeight Disk A f L hR hc hb₁ hb₂ hs he hCont hData
+    let angleCut (θ : ℝ) := cos θ / √H - sin θ / √D
+    let shell (i : ι) (z : ℝ × ℝ) :=
+      {r | r ∈ Icc 0 R ∧ b₁ i ≤ energy i (P z r, z.2) ∧ energy i (P z r, z.2) < b₂ i} ∩
+        {r | r * angleCut z.1 ≤ cap i}
+    let mass (i : ι) (z : ℝ × ℝ) := (∫ r in shell i z, radWeight i z r) / step i
+    ∀ i, ContinuousOn (energy i) (Disk ×ˢ univ) → ContinuousOn (w i) Disk →
+      Integrable (mass i) (μ.prod ν) ∧
+      (∫ q, f i q ∂volume.prod ν) / step i = ∫ z, mass i z ∂μ.prod ν := by
+  intro angles units μ ν P radWeight Disk A f angleCut shell mass
   classical
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hR₀ : 0 ≤ R := (sqrt_nonneg a).trans hR.le
+  let ρ := (volume : Measure ℝ).restrict (Icc 0 R)
+  let L (i : ι) (q : (ℝ × ℝ) × ℝ) :=
+    (q.1.1 / (√H * √D)) * f i (viaEllipse H D q.1.1 q.1.2, q.2)
   have hDisk : IsCompact Disk := by
     let B := max (R / √H) (R / √D)
     have hClosed : IsClosed Disk := isClosed_le (by fun_prop) continuous_const
@@ -433,9 +421,9 @@ theorem normalized_planar_cutoff_shell_tendsto
   let Ext (i : ι) := (Disk ×ˢ (univ : Set ℝ)).piecewise (energy i) (fun _ => 0)
   have hExt (i : ι) (q : (ℝ × ℝ) × ℝ) (hq : q.1 ∈ Disk) : Ext i q = energy i q :=
     piecewise_eq_of_mem _ _ _ ⟨hq, trivial⟩
-  have hInt : ∀ᶠ i in F, Measurable (Ext i) ∧ Integrable (f i) (volume.prod ν) ∧
+  have hInt : ∀ i, ContinuousOn (energy i) (Disk ×ˢ univ) ∧ ContinuousOn (w i) Disk → Measurable (Ext i) ∧ Integrable (f i) (volume.prod ν) ∧
       Integrable (L i) ((ρ.prod μ).prod ν) := by
-    filter_upwards [hCont] with i hi
+    intro i hi
     have hExtMeas : Measurable (Ext i) := hi.1.measurable_piecewise continuous_const.continuousOn
       (hDisk.measurableSet.prod MeasurableSet.univ)
     let Wext := Disk.piecewise (w i) (fun _ => 0)
@@ -499,11 +487,6 @@ theorem normalized_planar_cutoff_shell_tendsto
     change |q.1.1 / (√H * √D) * f i _| ≤ R / (√H * √D) * C
     rw [abs_mul, abs_of_nonneg (div_nonneg hq.1 (by positivity))]
     exact mul_le_mul (div_le_div_of_nonneg_right hq.2 (by positivity)) (hfBound _) (abs_nonneg _) (by positivity)
-  let angleCut (θ : ℝ) := cos θ / √H - sin θ / √D
-  let shell (i : ι) (z : ℝ × ℝ) :=
-    {r | r ∈ Icc 0 R ∧ b₁ i ≤ energy i (P z r, z.2) ∧ energy i (P z r, z.2) < b₂ i} ∩
-      {r | r * angleCut z.1 ≤ cap i}
-  let mass (i : ι) (z : ℝ × ℝ) := (∫ r in shell i z, radWeight i z r) / step i
   have hSupport (i : ι) (p : ℝ × ℝ) (u : ℝ) (hp : R^2 < H * p.1^2 + D * p.2^2) :
       f i (p, u) = 0 :=
     indicator_of_notMem (fun h => hp.not_ge h.1) _
@@ -524,7 +507,7 @@ theorem normalized_planar_cutoff_shell_tendsto
       · rw [hExt i (P z r, z.2) (hRadius r hr)]
         tauto
       · tauto
-    have hGraph : Measurable (fun r : ℝ => (P z r, z.2)) := by unfold P viaEllipse; fun_prop
+    have hGraph : Measurable (fun r : ℝ => (P z r, z.2)) := by unfold P; fun_prop
     have hFin : MeasurableSet S := (hEnergy.comp hGraph measurableSet_Ico).inter
       (measurableSet_le (measurable_id.mul_const _) measurable_const)
     rw [hSet, inter_comm, ← Measure.restrict_restrict hFin, ← integral_indicator hFin]
@@ -543,25 +526,74 @@ theorem normalized_planar_cutoff_shell_tendsto
     · rw [indicator_of_notMem h]
       change _ * (A i).indicator _ (P z r, z.2) = _
       rw [indicator_of_notMem (fun hp => h (hTest.mp hp)), mul_zero]
-  have hMeas : ∀ᶠ i in F, AEStronglyMeasurable (mass i) (μ.prod ν) := by
-    filter_upwards [hInt] with i hi
-    let T (q : ℝ × ℝ × ℝ) := L i ((q.1, q.2.1), q.2.2)
-    have hT : Integrable T (ρ.prod (μ.prod ν)) :=
-      (measurePreserving_prodAssoc ρ μ ν).symm.integrable_comp_of_integrable hi.2.2
-    have h := (hT.integral_prod_right.div_const (step i)).aestronglyMeasurable
-    simpa only [T, mass, hSection i hi.1] using h
-  have hConv := normalized_elliptic_shell_tendsto hH hD hG hk hΔ hK (f := fun i z r => energy i (P z r, z.2))
-    (f' := derivative) (weight := radWeight) hR hc hb₁ hb₂ hs he hMeas hData
-  apply hConv.congr'
-  filter_upwards [hInt] with i hi
+  intro i hEnergy hWeight
+  have hi := hInt i ⟨hEnergy,hWeight⟩
+  let T (q : ℝ × ℝ × ℝ) := L i ((q.1, q.2.1), q.2.2)
+  have hT : Integrable T (ρ.prod (μ.prod ν)) :=
+    (measurePreserving_prodAssoc ρ μ ν).symm.integrable_comp_of_integrable hi.2.2
+  refine ⟨?_,?_⟩
+  · simpa only [T, mass, hSection i hi.1] using hT.integral_prod_right.div_const (step i)
   have hAvg : (∫ q, f i q ∂volume.prod ν) = ∫ z, (∫ r, L i ((r, z.1), z.2) ∂ρ) ∂μ.prod ν :=
     elliptic_polar_unit_average hH hD hR₀ (f i) (hSupport i) hi.2.1 hi.2.2
-  change (∫ z, mass i z ∂μ.prod ν) = (∫ q, f i q ∂volume.prod ν) / step i
   rw [hAvg, ← integral_div]
   apply integral_congr_ae
   filter_upwards [] with z
-  change (∫ r in shell i z, radWeight i z r) / step i = (∫ r, L i ((r, z.1), z.2) ∂ρ) / step i
+  change (∫ r, L i ((r, z.1), z.2) ∂ρ) / step i = (∫ r in shell i z, radWeight i z r) / step i
   rw [hSection i hi.1 z]
+
+theorem normalized_planar_cutoff_shell_tendsto
+    {ι : Type*} {F : Filter ι} [F.IsCountablyGenerated]
+    {H D G k Δ R K : ℝ} (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) (hk : 0 ≤ k)
+    (hΔ : 0 < Δ) (hK : 0 ≤ K)
+    {energy : ι → (ℝ × ℝ) × ℝ → ℝ} {derivative : ι → ℝ × ℝ → ℝ → ℝ}
+    {w : ι → ℝ × ℝ → ℝ}
+    {b₁ b₂ step err cap : ι → ℝ} :
+    let a := H * D / (H + D)
+    let angles := Ioo (-π) π
+    let units := Icc (0:ℝ) 1
+    let μ := (volume : Measure ℝ).restrict angles
+    let ν := (volume : Measure ℝ).restrict units
+    let ρ := (volume : Measure ℝ).restrict (Icc 0 R)
+    let P (z : ℝ × ℝ) (r : ℝ) := viaEllipse H D r z.1
+    let radWeight (i : ι) (z : ℝ × ℝ) (r : ℝ) := (r / (√H * √D)) * w i (P z r)
+    let modelWeight (θ r : ℝ) := 8 * D * k * r * |sin θ| / (√D * G) * (r / (√H * √D))
+    let Disk := {p : ℝ × ℝ | H * p.1^2 + D * p.2^2 ≤ R^2}
+    let A (i : ι) := {q : (ℝ × ℝ) × ℝ |
+      q.1 ∈ Disk ∧ q.1.1 - q.1.2 ≤ cap i ∧ b₁ i ≤ energy i q ∧ energy i q < b₂ i}
+    let f (i : ι) := (A i).indicator (fun q => w i q.1)
+    let L (i : ι) (q : (ℝ × ℝ) × ℝ) :=
+      (q.1.1 / (√H * √D)) * f i ((viaEllipse H D q.1.1 q.1.2), q.2)
+    √a < R → Tendsto cap F (𝓝 1) →
+    Tendsto b₁ F (𝓝 a) → Tendsto b₂ F (𝓝 a) → Tendsto step F (𝓝 0) → Tendsto err F (𝓝 0) →
+    (∀ᶠ i in F, ContinuousOn (energy i) (Disk ×ˢ univ) ∧ ContinuousOn (w i) Disk) →
+    (∀ᶠ i in F, 0 < step i ∧ 0 ≤ err i ∧ b₂ i - b₁ i = step i * Δ ∧
+      ∀ z ∈ angles ×ˢ units, ContinuousOn (radWeight i z) (Icc 0 R) ∧
+        ∀ r ∈ Icc 0 R,
+          |energy i (P z r, z.2) - r^2| ≤ err i ∧
+          HasDerivAt (fun r => energy i (P z r, z.2)) (derivative i z r) r ∧
+          |derivative i z r - 2 * r| ≤ err i ∧
+          |radWeight i z r - modelWeight z.1 r| ≤ err i ∧
+          0 ≤ radWeight i z r ∧ radWeight i z r ≤ K) →
+    Tendsto (fun i => (∫ q, f i q ∂volume.prod ν) / step i) F
+      (𝓝 ((16 * k * √a / (G * √H)) * Δ)) := by
+  intro a angles units μ ν _ρ P radWeight _modelWeight Disk _A f _L hR hc hb₁ hb₂ hs he hCont hData
+  have hR₀ : 0 ≤ R := (sqrt_nonneg a).trans hR.le
+  let angleCut (θ : ℝ) := cos θ / √H - sin θ / √D
+  let shell (i : ι) (z : ℝ × ℝ) :=
+    {r | r ∈ Icc 0 R ∧ b₁ i ≤ energy i (P z r, z.2) ∧ energy i (P z r, z.2) < b₂ i} ∩
+      {r | r * angleCut z.1 ≤ cap i}
+  let mass (i : ι) (z : ℝ × ℝ) := (∫ r in shell i z, radWeight i z r) / step i
+  have hInt : ∀ᶠ i in F, Integrable (mass i) (μ.prod ν) ∧
+      (∫ q, f i q ∂volume.prod ν) / step i = ∫ z, mass i z ∂μ.prod ν := by
+    filter_upwards [hCont] with i hi
+    exact planar_cutoff_shell_polar_identity hH hD hR₀ (energy := energy) (w := w)
+      (b₁ := b₁) (b₂ := b₂) (step := step) (cap := cap) i hi.1 hi.2
+  have hMeas := hInt.mono fun _ hi => hi.1.aestronglyMeasurable
+  have hConv := normalized_elliptic_shell_tendsto hH hD hG hk hΔ hK
+    (f := fun i z r => energy i (P z r, z.2)) (f' := derivative) (weight := radWeight)
+    hR hc hb₁ hb₂ hs he hMeas hData
+  exact hConv.congr' (hInt.mono fun _ hi => hi.2.symm)
+
 
 end
 
