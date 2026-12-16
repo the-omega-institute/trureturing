@@ -352,4 +352,455 @@ theorem card_stage_visit (bit : Bool) (a d b : ℕ) (ha : 0 < a) :
   rw [Nat.card_congr (Equiv.subtypeEquivRight (stage_visit_iff bit a d b ha))]
   exact card_inputs_with_count (!bit) _ _
 
+/-- Any visit to the specified word within a stage occurs at a fixed time,
+including time zero when the stage starts at that word. -/
+theorem stage_visit_length (bit : Bool) (l a b : ℕ) (input : List Bool)
+    (hopen : StageOpen bit l input)
+    (hvisit : run (twoRuns bit l 0) input = twoRuns bit a b) :
+    a ≤ l ∧ input.length = (l - a) + b := by
+  rw [run_within_stage _ _ _ _ hopen, zero_add] at hvisit
+  have ha := congrArg (List.count bit) hvisit
+  have hb := congrArg (List.count (!bit)) hvisit
+  simp only [twoRuns_count_head] at ha
+  simp only [twoRuns_count_tail] at hb
+  have hlen := length_eq_counts bit input
+  rw [stageOpen_iff] at hopen
+  omega
+
+/-- A completed stage consists of a half-open prefix followed by the final
+matching deletion. The prefix has exactly `l` matches and `k` mismatches when
+the stage starts at length `l+1` and exits at length `k`. -/
+def StageExit (bit : Bool) (l k : ℕ) (input : List Bool) : Prop :=
+  ∃ pre : List Bool, pre ++ [bit] = input ∧
+    pre.count bit = l ∧ pre.count (!bit) = k
+
+/-- The input length of a completed stage is its matches plus its mismatches. -/
+theorem stageExit_length {bit : Bool} {l k : ℕ} {input : List Bool}
+    (h : StageExit bit l k input) : input.length = l + k + 1 := by
+  obtain ⟨pre, rfl, hm, hk⟩ := h
+  simp [length_eq_counts bit pre, hm, hk]
+
+/-- The queue at a completed stage has the opposite color and the specified
+exit length. Exit length zero terminates the excursion. -/
+theorem stage_exit_outcome {bit : Bool} {l k : ℕ} {input : List Bool}
+    (h : StageExit bit l k input) :
+    run (twoRuns bit (l + 1) 0) input = twoRuns (!bit) k 0 := by
+  obtain ⟨pre, rfl, hm, hk⟩ := h
+  rw [run_stage_exit _ _ _ hm, hk]
+
+/-- The exact number of input words for the transition from stage length
+`l+1` to length `k`. The final deletion is forced. -/
+theorem card_stage_exit (bit : Bool) (l k : ℕ) :
+    Nat.card {input : List.Vector Bool (l + k + 1) // StageExit bit l k input.val} =
+      (l + k).choose k := by
+  let appendMatch (x : {pre : List.Vector Bool (l + k) // pre.val.count (!bit) = k}) :
+      {input : List.Vector Bool (l + k + 1) // StageExit bit l k input.val} :=
+    ⟨⟨x.val.val ++ [bit], by simp [x.val.property]⟩, by
+      have hl := length_eq_counts bit x.val.val
+      have hn := x.val.property
+      have hk := x.property
+      exact ⟨x.val.val, rfl, by omega, hk⟩⟩
+  have hi : Function.Injective appendMatch := by
+    intro x y h
+    apply Subtype.ext
+    apply Subtype.ext
+    exact (List.append_left_inj [bit]).mp
+      (congrArg (fun w : {input : List.Vector Bool (l + k + 1) //
+        StageExit bit l k input.val} => w.val.val) h)
+  have hs : Function.Surjective appendMatch := by
+    intro x
+    obtain ⟨pre, hp, _, hk⟩ := x.property
+    have hl := x.val.property
+    rw [← hp, List.length_append] at hl
+    simp only [List.length_cons, List.length_nil, Nat.zero_add] at hl
+    refine ⟨⟨⟨pre, by omega⟩, hk⟩, Subtype.ext (Subtype.ext hp)⟩
+  rw [← Nat.card_congr (Equiv.ofBijective appendMatch ⟨hi, hs⟩)]
+  exact card_inputs_with_count (!bit) _ _
+
+/-- A prefix before the last matching deletion belongs to the half-open stage. -/
+theorem stageOpen_of_proper_prefix_exit {bit : Bool} {l k : ℕ} {pre input : List Bool}
+    (hexit : StageExit bit l k input) (hpre : pre <+: input) (hlt : pre.length < input.length) :
+    StageOpen bit (l + 1) pre := by
+  obtain ⟨before, rfl, hm, _⟩ := hexit
+  have hlen : pre.length ≤ before.length := by simp at hlt; omega
+  have hprefix : pre <+: before := by
+    rw [List.prefix_iff_eq_take] at hpre ⊢
+    simpa only [List.take_append_of_le_length hlen] using hpre
+  apply (stageOpen_iff _ _ _).mpr
+  obtain ⟨rest, hrest⟩ := hprefix
+  rw [← hrest, List.count_append] at hm
+  omega
+
+/-- Once the input consumes the last head bit, it splits at the first completed
+stage. The completed part contains at least one bit. -/
+theorem exists_stageExit_of_not_stageOpen (bit : Bool) (l : ℕ) (input : List Bool)
+    (h : ¬ StageOpen bit (l + 1) input) :
+    ∃ k pre rest, pre ++ rest = input ∧ StageExit bit l k pre := by
+  induction input using List.reverseRecOn with
+  | nil => simp [stageOpen_iff] at h
+  | append_singleton input next ih =>
+    by_cases ho : StageOpen bit (l + 1) input
+    · rw [stageOpen_iff] at h ho
+      rw [List.count_append] at h
+      by_cases hb : next = bit
+      · subst next
+        simp at h
+        exact ⟨input.count (!bit), input ++ [bit], [], by simp,
+          input, rfl, by omega, rfl⟩
+      · have hzero : [next].count bit = 0 := by simp [hb]
+        omega
+    · obtain ⟨k, pre, rest, rfl, hex⟩ := ih ho
+      exact ⟨k, pre, rest ++ [next], by simp [List.append_assoc], hex⟩
+
+/-- Two stage exits from the same entry state cannot occur at different
+prefixes of one input. -/
+theorem stageExit_prefix_unique {bit : Bool} {l k k' : ℕ} {pre pre' input : List Bool}
+    (he : StageExit bit l k pre) (he' : StageExit bit l k' pre')
+    (hp : pre <+: input) (hp' : pre' <+: input) : pre = pre' := by
+  have not_open {m : ℕ} {w : List Bool} (hw : StageExit bit l m w) :
+      ¬ StageOpen bit (l + 1) w := by
+    obtain ⟨before, rfl, hm, _⟩ := hw
+    simp [stageOpen_iff, hm]
+  have eq_of_prefix {m m' : ℕ} {w w' : List Bool}
+      (h₁ : StageExit bit l m w) (h₂ : StageExit bit l m' w') (h : w <+: w') : w = w' := by
+    by_contra hn
+    have hlt : w.length < w'.length := lt_of_le_of_ne h.length_le
+      (fun heq => hn (h.eq_of_length heq))
+    exact not_open h₁ (stageOpen_of_proper_prefix_exit h₂ h hlt)
+  rcases List.prefix_or_prefix_of_prefix hp hp' with h | h
+  · exact eq_of_prefix he he' h
+  · exact (eq_of_prefix he' he h).symm
+
+private def walkStep (position : ℤ) (up : Bool) : ℤ :=
+  if up then position + 1 else position - 1
+
+private def walkEnd (position : ℤ) (input : List Bool) : ℤ :=
+  position + (input.count true : ℤ) - (input.count false : ℤ)
+
+private theorem walkEnd_cons (position : ℤ) (bit : Bool) (input : List Bool) :
+    walkEnd position (bit :: input) = walkEnd (walkStep position bit) input := by
+  cases bit <;> simp [walkEnd, walkStep] <;> omega
+
+/-- Choose the signed-walk step away from zero for a queue append and toward
+zero for a deletion. At zero the incoming bit chooses between the two signs. -/
+private def signedBit (queue : List Bool) (position : ℤ) (bit : Bool) : Bool :=
+  match queue with
+  | [] => bit
+  | head :: _ => if (if position < 0 then !head else head) then !bit else bit
+
+private theorem signedBit_involutive (queue : List Bool) (position : ℤ) :
+    Function.Involutive (signedBit queue position) := by
+  cases queue with
+  | nil => intro bit; rfl
+  | cons head tail =>
+    intro bit
+    by_cases h : position < 0 <;> cases head <;> simp [signedBit, h]
+
+private def encodeWalk (queue : List Bool) (position : ℤ) : List Bool → List Bool
+  | [] => []
+  | bit :: input =>
+    let up := signedBit queue position bit
+    up :: encodeWalk (step queue bit) (walkStep position up) input
+
+private def decodeWalk (queue : List Bool) (position : ℤ) : List Bool → List Bool
+  | [] => []
+  | up :: input =>
+    let bit := signedBit queue position up
+    bit :: decodeWalk (step queue bit) (walkStep position up) input
+
+private theorem decode_encode_walk (queue : List Bool) (position : ℤ) (input : List Bool) :
+    decodeWalk queue position (encodeWalk queue position input) = input := by
+  induction input generalizing queue position with
+  | nil => rfl
+  | cons bit input ih =>
+    simp [encodeWalk, decodeWalk, signedBit_involutive queue position bit, ih]
+
+private theorem encode_decode_walk (queue : List Bool) (position : ℤ) (input : List Bool) :
+    encodeWalk queue position (decodeWalk queue position input) = input := by
+  induction input generalizing queue position with
+  | nil => rfl
+  | cons bit input ih =>
+    simp [encodeWalk, decodeWalk, signedBit_involutive queue position bit, ih]
+
+private theorem length_encodeWalk (queue : List Bool) (position : ℤ) (input : List Bool) :
+    (encodeWalk queue position input).length = input.length := by
+  induction input generalizing queue position with
+  | nil => rfl
+  | cons bit input ih => simp [encodeWalk, ih]
+
+private theorem length_decodeWalk (queue : List Bool) (position : ℤ) (input : List Bool) :
+    (decodeWalk queue position input).length = input.length := by
+  rw [← length_encodeWalk queue position (decodeWalk queue position input), encode_decode_walk]
+
+private theorem signedBit_step (queue : List Bool) (position : ℤ) (bit : Bool)
+    (h : position.natAbs = queue.length) :
+    (walkStep position (signedBit queue position bit)).natAbs = (step queue bit).length := by
+  cases queue with
+  | nil =>
+    simp at h
+    subst position
+    cases bit <;> decide
+  | cons head tail =>
+    have hne : position ≠ 0 := by
+      intro he
+      simp [he] at h
+    change position.natAbs = tail.length + 1 at h
+    by_cases hsign : position < 0 <;> cases head <;> cases bit <;>
+      simp [signedBit, hsign, walkStep, step, List.length_append] <;> omega
+
+private theorem encodeWalk_end (queue : List Bool) (position : ℤ) (input : List Bool)
+    (h : position.natAbs = queue.length) :
+    (walkEnd position (encodeWalk queue position input)).natAbs = (run queue input).length := by
+  induction input generalizing queue position with
+  | nil => simpa [encodeWalk, walkEnd] using h
+  | cons bit input ih =>
+    rw [encodeWalk, walkEnd_cons, run_cons]
+    exact ih _ _ (signedBit_step queue position bit h)
+
+private theorem empty_iff_encoded_count (t : ℕ) (input : List.Vector Bool (2 * t)) :
+    run [] input.val = [] ↔ (encodeWalk [] 0 input.val).count true = t := by
+  have he := encodeWalk_end [] 0 input.val rfl
+  have hl := length_eq_counts true (encodeWalk [] 0 input.val)
+  rw [length_encodeWalk, input.property] at hl
+  simp only [Bool.not_true] at hl
+  have hg : (run [] input.val).length = 0 ↔
+      walkEnd 0 (encodeWalk [] 0 input.val) = 0 := by
+    rw [← he, Int.natAbs_eq_zero]
+  rw [← List.length_eq_zero_iff, hg]
+  simp only [walkEnd, zero_add]
+  omega
+
+/-- The signed walk obtained by encoding the successive bits has magnitude
+equal to the queue length. Its balanced sign sequences count the empty visits. -/
+theorem card_ending_empty (t : ℕ) :
+    Nat.card (Ending (2 * t) []) = (2 * t).choose t := by
+  let f (x : Ending (2 * t) []) :
+      {v : List.Vector Bool (2 * t) // v.val.count true = t} :=
+    ⟨⟨encodeWalk [] 0 x.val.val,
+      (length_encodeWalk [] 0 x.val.val).trans x.val.property⟩,
+      (empty_iff_encoded_count t x.val).mp x.property⟩
+  have hi : Function.Injective f := by
+    intro x y h
+    apply Subtype.ext
+    apply Subtype.ext
+    have he := congrArg (fun w : {v : List.Vector Bool (2 * t) // v.val.count true = t} =>
+      decodeWalk [] 0 w.val.val) h
+    simpa only [f, decode_encode_walk] using he
+  have hs : Function.Surjective f := by
+    intro x
+    let input : List.Vector Bool (2 * t) :=
+      ⟨decodeWalk [] 0 x.val.val, (length_decodeWalk [] 0 x.val.val).trans x.val.property⟩
+    have h : run [] input.val = [] := by
+      apply (empty_iff_encoded_count t input).mpr
+      simpa only [input, encode_decode_walk] using x.property
+    exact ⟨⟨input, h⟩, Subtype.ext (Subtype.ext (encode_decode_walk [] 0 x.val.val))⟩
+  rw [Nat.card_congr (Equiv.ofBijective f ⟨hi, hs⟩)]
+  exact card_inputs_with_count true _ _
+
+private def walkHitsZero (position : ℤ) : List Bool → Prop
+  | [] => position = 0
+  | bit :: input => position = 0 ∨ walkHitsZero (walkStep position bit) input
+
+private def queueHitsEmpty (queue : List Bool) : List Bool → Prop
+  | [] => queue = []
+  | bit :: input => queue = [] ∨ queueHitsEmpty (step queue bit) input
+
+private theorem queueHitsEmpty_iff (queue input : List Bool) :
+    queueHitsEmpty queue input ↔ ∃ pre : List Bool, pre <+: input ∧ run queue pre = [] := by
+  induction input generalizing queue with
+  | nil => simp [queueHitsEmpty]
+  | cons bit input ih =>
+    simp only [queueHitsEmpty, ih, List.prefix_cons_iff]
+    constructor
+    · rintro (h | ⟨pre, hp, he⟩)
+      · exact ⟨[], Or.inl rfl, h⟩
+      · exact ⟨bit :: pre, Or.inr ⟨pre, rfl, hp⟩, he⟩
+    · rintro ⟨_, rfl | ⟨pre, rfl, hp⟩, he⟩
+      · exact Or.inl he
+      · exact Or.inr ⟨pre, hp, he⟩
+
+private theorem walkHitsZero_encode (queue : List Bool) (position : ℤ) (input : List Bool)
+    (h : position.natAbs = queue.length) :
+    walkHitsZero position (encodeWalk queue position input) ↔ queueHitsEmpty queue input := by
+  have zero_iff (q : List Bool) (z : ℤ) (hz : z.natAbs = q.length) :
+      z = 0 ↔ q = [] := by rw [← Int.natAbs_eq_zero, hz, List.length_eq_zero_iff]
+  induction input generalizing queue position with
+  | nil => exact zero_iff queue position h
+  | cons bit input ih =>
+    simp only [encodeWalk, walkHitsZero, queueHitsEmpty, zero_iff queue position h]
+    exact or_congr Iff.rfl (ih _ _ (signedBit_step queue position bit h))
+
+private theorem not_walkHitsZero_pos (position : ℤ) (input : List Bool)
+    (hp : 0 < position) (hs : ¬ walkHitsZero position input) :
+    0 < walkEnd position input := by
+  induction input generalizing position with
+  | nil => simpa [walkEnd] using hp
+  | cons bit input ih =>
+    rw [walkEnd_cons]
+    have hn : ¬ walkHitsZero (walkStep position bit) input :=
+      fun he => hs (Or.inr he)
+    have hne (z : ℤ) (w : List Bool) : ¬ walkHitsZero z w → z ≠ 0 := by
+      cases w <;> simp [walkHitsZero] <;> tauto
+    apply ih _ _ hn
+    have hnonzero := hne _ _ hn
+    cases bit <;> simp [walkStep] at hnonzero ⊢ <;> omega
+
+private theorem walkHitsZero_of_nonpos_of_pos (position : ℤ) (input : List Bool)
+    (hp : position ≤ 0) (he : 0 < walkEnd position input) :
+    walkHitsZero position input := by
+  induction input generalizing position with
+  | nil => simp [walkEnd] at he; omega
+  | cons bit input ih =>
+    rw [walkEnd_cons] at he
+    by_cases hz : position = 0
+    · exact Or.inl hz
+    · apply Or.inr
+      apply ih _ _ he
+      cases bit <;> simp [walkStep] <;> omega
+
+private def reflectToZero (position : ℤ) : List Bool → List Bool
+  | [] => []
+  | bit :: input =>
+    if position = 0 then bit :: input
+    else (!bit) :: reflectToZero (walkStep position bit) input
+
+private theorem walkStep_neg (position : ℤ) (bit : Bool) :
+    walkStep (-position) (!bit) = -(walkStep position bit) := by
+  cases bit <;> simp [walkStep] <;> omega
+
+private theorem length_reflectToZero (position : ℤ) (input : List Bool) :
+    (reflectToZero position input).length = input.length := by
+  induction input generalizing position with
+  | nil => rfl
+  | cons bit input ih =>
+    by_cases h : position = 0 <;> simp [reflectToZero, h, ih]
+
+private theorem reflectToZero_twice (position : ℤ) (input : List Bool) :
+    reflectToZero (-position) (reflectToZero position input) = input := by
+  induction input generalizing position with
+  | nil => rfl
+  | cons bit input ih =>
+    by_cases h : position = 0
+    · simp [reflectToZero, h]
+    · simp [reflectToZero, h, walkStep_neg, ih]
+
+private theorem walkEnd_reflectToZero (position : ℤ) (input : List Bool)
+    (h : walkHitsZero position input) :
+    walkEnd (-position) (reflectToZero position input) = walkEnd position input := by
+  induction input generalizing position with
+  | nil => simp [walkHitsZero] at h; simp [h, walkEnd, reflectToZero]
+  | cons bit input ih =>
+    by_cases hz : position = 0
+    · simp [reflectToZero, hz]
+    · have ht : walkHitsZero (walkStep position bit) input := h.resolve_left hz
+      simpa only [reflectToZero, ite_eq_right hz, walkEnd_cons, walkStep_neg] using ih _ ht
+
+private theorem walkHitsZero_reflectToZero (position : ℤ) (input : List Bool) :
+    walkHitsZero (-position) (reflectToZero position input) ↔ walkHitsZero position input := by
+  induction input generalizing position with
+  | nil => simp [reflectToZero, walkHitsZero]
+  | cons bit input ih =>
+    by_cases hz : position = 0
+    · simp [reflectToZero, walkHitsZero, hz]
+    · simp [reflectToZero, walkHitsZero, hz, walkStep_neg, ih]
+
+private abbrev WalkEnding (n : ℕ) (start finish : ℤ) :=
+  {input : List.Vector Bool n // walkEnd start input.val = finish}
+
+private theorem card_no_hit_walk (n : ℕ) (finish : ℤ) (hf : 0 < finish) :
+    Nat.card {w : WalkEnding n 1 finish // ¬ walkHitsZero 1 w.val.val} =
+      Nat.card (WalkEnding n 1 finish) - Nat.card (WalkEnding n (-1) finish) := by
+  classical
+  have eqv : {w : WalkEnding n 1 finish // walkHitsZero 1 w.val.val} ≃ WalkEnding n (-1) finish :=
+    { toFun := fun w => ⟨⟨reflectToZero 1 w.val.val.val,
+        (length_reflectToZero _ _).trans w.val.val.property⟩,
+        (walkEnd_reflectToZero _ _ w.property).trans w.val.property⟩
+      invFun := fun w =>
+        have hh := walkHitsZero_of_nonpos_of_pos (-1) w.val.val (by decide) (by rw [w.property]; exact hf)
+        have he := (walkEnd_reflectToZero _ _ hh).trans w.property
+        ⟨⟨⟨reflectToZero (-1) w.val.val,
+          (length_reflectToZero _ _).trans w.val.property⟩, he⟩,
+          (walkHitsZero_reflectToZero (-1) w.val.val).mpr hh
+        ⟩
+      left_inv := by
+        intro w
+        exact Subtype.ext (Subtype.ext (Subtype.ext (reflectToZero_twice 1 w.val.val.val)))
+      right_inv := by
+        intro w
+        apply Subtype.ext
+        apply Subtype.ext
+        change reflectToZero 1 (reflectToZero (-1) w.val.val) = w.val.val
+        simpa using reflectToZero_twice (-1) w.val.val }
+  have h := Nat.card_congr (Equiv.sumCompl (fun w : WalkEnding n 1 finish => walkHitsZero 1 w.val.val))
+  rw [Nat.card_sum, Nat.card_congr eqv] at h
+  omega
+
+private def excursionWalk (n : ℕ) (queue : List Bool) :
+    ExcursionEnding (n + 1) queue →
+      Bool × {w : WalkEnding n 1 (queue.length : ℤ) // ¬ walkHitsZero 1 w.val.val}
+  | ⟨⟨bit :: input, hlen⟩, hend, hstay⟩ =>
+    have hno : ¬ walkHitsZero 1 (encodeWalk [bit] 1 input) := by
+      rw [walkHitsZero_encode [bit] 1 input rfl, queueHitsEmpty_iff]
+      rintro ⟨pre, hp, he⟩
+      exact hstay (List.cons_prefix_cons.mpr ⟨rfl, hp⟩) (List.cons_ne_nil _ _) he
+    have hpos := not_walkHitsZero_pos 1 (encodeWalk [bit] 1 input) (by decide) hno
+    have he : run [bit] input = queue := hend
+    have habs : (walkEnd 1 (encodeWalk [bit] 1 input)).natAbs = queue.length :=
+      (encodeWalk_end [bit] 1 input rfl).trans (congrArg List.length he)
+    ⟨bit, ⟨⟨⟨encodeWalk [bit] 1 input, by rw [length_encodeWalk]; exact Nat.succ.inj hlen⟩,
+      by
+        change walkEnd 1 (encodeWalk [bit] 1 input) = (queue.length : ℤ)
+        have hcast := Int.natAbs_of_nonneg hpos.le
+        rw [habs] at hcast
+        exact hcast.symm⟩, hno⟩⟩
+
+/-- The first-excursion count is bounded by twice the ballot count for the
+length walk from one. The factor two accounts for the two initial bits. -/
+theorem card_excursionEnding_le_ballot (j : ℕ) (queue : List Bool) (h : queue ≠ []) :
+    Nat.card (ExcursionEnding (2 * j + queue.length) queue) ≤
+      2 * ((2 * j + (queue.length - 1)).choose j -
+        (2 * j + (queue.length - 1)).choose (j + queue.length)) := by
+  let n := 2 * j + (queue.length - 1)
+  have hpos : 0 < queue.length := List.length_pos_iff.mpr h
+  have hlen : 2 * j + queue.length = n + 1 := by dsimp [n]; omega
+  rw [hlen]
+  have hi : Function.Injective (excursionWalk n queue) := by
+    rintro ⟨⟨input, hn⟩, he, hp⟩ ⟨⟨input', hn'⟩, he', hp'⟩ hh
+    rcases input with _ | ⟨bit, input⟩
+    · simp at hn
+    rcases input' with _ | ⟨bit', input'⟩
+    · simp at hn'
+    · have hbit := congrArg Prod.fst hh
+      change bit = bit' at hbit
+      subst bit'
+      have htail := congrArg (fun x : Bool ×
+          {w : WalkEnding n 1 (queue.length : ℤ) // ¬ walkHitsZero 1 w.val.val} =>
+          decodeWalk [bit] 1 x.2.val.val.val) hh
+      have ht : input = input' := by
+        simpa only [excursionWalk, decode_encode_walk] using htail
+      exact Subtype.ext (Subtype.ext (congrArg (List.cons bit) ht))
+  have hb := Nat.card_le_card_of_injective _ hi
+  rw [Nat.card_prod, card_no_hit_walk _ _ (by omega)] at hb
+  have hfirst (w : List.Vector Bool n) :
+      walkEnd 1 w.val = (queue.length : ℤ) ↔ w.val.count false = j := by
+    have hl := length_eq_counts true w.val
+    rw [w.property] at hl
+    simp only [Bool.not_true] at hl
+    dsimp [n] at hl
+    unfold walkEnd
+    omega
+  have hsecond (w : List.Vector Bool n) :
+      walkEnd (-1) w.val = (queue.length : ℤ) ↔ w.val.count true = j + queue.length := by
+    have hl := length_eq_counts true w.val
+    rw [w.property] at hl
+    simp only [Bool.not_true] at hl
+    dsimp [n] at hl
+    unfold walkEnd
+    omega
+  have hBool : Nat.card Bool = 2 := by simp
+  rw [Nat.card_congr (Equiv.subtypeEquivRight hfirst), card_inputs_with_count,
+    Nat.card_congr (Equiv.subtypeEquivRight hsecond), card_inputs_with_count,
+    hBool] at hb
+  exact hb
+
 end D5.S3.Combinatorics.Probability.HePostGreedyQueue
