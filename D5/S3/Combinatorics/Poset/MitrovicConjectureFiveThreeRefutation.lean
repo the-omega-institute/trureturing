@@ -6,6 +6,7 @@
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Poset/MitrovicConjectureFiveThreeRefutation.claim; result=D5/S3/Combinatorics/Poset/MitrovicConjectureFiveThreeRefutation.result; claim=D5/S3/Combinatorics/Poset/MitrovicConjectureFiveThreeRefutation.claim
    digest: Two disjoint dual forks refute Mitrović’s automorphism formula for compatibility fibers. -/
 
+import D5.S3.Combinatorics.Poset.MitrovicConjectureFiveOneRefutation
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Finset.Max
@@ -18,70 +19,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Poset.MitrovicConjectureFiveThreeRefutation
 
-universe u
-
-private abbrev Cuts (n : ℕ) := Finset (Fin (n - 1))
-
-/-- A cut at index c follows the position c. Positions and cuts are zero-based. -/
-private def SameBlock {n : ℕ} (T : Cuts n) (i j : Fin n) : Prop :=
-  ∀ c ∈ T, (i.val ≤ c.val ↔ j.val ≤ c.val)
-
-private theorem sameBlock_equivalence {n : ℕ} (T : Cuts n) : Equivalence (SameBlock T) where
-  refl _ _ _ := Iff.rfl
-  symm h c hc := (h c hc).symm
-  trans hij hjk c hc := (hij c hc).trans (hjk c hc)
-
-private theorem sameBlock_iff_no_cut {n : ℕ} {T : Cuts n} {i j : Fin n} (hij : i ≤ j) :
-    SameBlock T i j ↔ ¬ ∃ c ∈ T, i.val ≤ c.val ∧ c.val < j.val := by
-  constructor
-  · rintro h ⟨c, hc, hi, hj⟩
-    exact (Nat.not_le_of_gt hj) ((h c hc).mp hi)
-  · intro h c hc
-    exact ⟨fun hi => Nat.le_of_not_gt (fun hj => h ⟨c, hc, hi, hj⟩),
-      fun hj => Nat.le_trans hij hj⟩
-
-private abbrev BlockPosition {n : ℕ} (T : Cuts n) (a : Fin n) :=
-  {i : Fin n // SameBlock T a i}
-
-private abbrev InducedBlock {n : ℕ} {α : Type u} (ω : Fin n ≃ α) (T : Cuts n) (a : Fin n) :=
-  {x : α // SameBlock T a (ω.symm x)}
-
-/-- The bijective listing restricted to a consecutive block and its induced subposet. -/
-private def blockListing {n : ℕ} {α : Type u} (ω : Fin n ≃ α) (T : Cuts n) (a : Fin n) :
-    BlockPosition T a ≃ InducedBlock ω T a where
-  toFun i := ⟨ω i.val, by simpa only [Equiv.symm_apply_apply] using i.property⟩
-  invFun x := ⟨ω.symm x.val, x.property⟩
-  left_inv i := Subtype.ext (ω.symm_apply_apply i.val)
-  right_inv x := Subtype.ext (ω.apply_symm_apply x.val)
-
-/-- Every consecutive induced block is listed in a linear extension of its order. -/
-private def Compatible {n : ℕ} {α : Type u} (r : α → α → Prop) (ω : Fin n ≃ α)
-    (T : Cuts n) : Prop :=
-  ∀ (a : Fin n) (i j : BlockPosition T a), i.val < j.val →
-    ¬ r (blockListing ω T a j).val (blockListing ω T a i).val
-
-/-- Every reversed pair is separated by an internal cut. -/
-private def Hits {n : ℕ} {α : Type u} (r : α → α → Prop) (ω : Fin n ≃ α)
-    (T : Cuts n) : Prop :=
-  ∀ i j : Fin n, i < j → r (ω j) (ω i) →
-    ∃ c ∈ T, i.val ≤ c.val ∧ c.val < j.val
-
-private theorem compatible_iff_hits {n : ℕ} {α : Type u} (r : α → α → Prop)
-    (ω : Fin n ≃ α) (T : Cuts n) : Compatible r ω T ↔ Hits r ω T := by
-  classical
-  constructor
-  · intro h i j hij hr
-    by_contra hmiss
-    have hsame := (sameBlock_iff_no_cut (le_of_lt hij)).mpr hmiss
-    exact h i ⟨i, (sameBlock_equivalence T).refl i⟩ ⟨j, hsame⟩ hij hr
-  · intro h a i j hij hr
-    have hsame := (sameBlock_equivalence T).trans ((sameBlock_equivalence T).symm i.property)
-      j.property
-    exact (sameBlock_iff_no_cut (le_of_lt hij)).mp hsame (h i.val j.val hij hr)
-
-private noncomputable def compatibleCuts {n : ℕ} {α : Type u}
-    (r : α → α → Prop) (ω : Fin n ≃ α) : Finset (Cuts n) :=
-  @Finset.filter _ (Compatible r ω) (Classical.decPred _) Finset.univ
+open MitrovicConjectureFiveOneRefutation (Cuts Hits Compatible compatible_iff_hits compatibleCuts)
 
 /-- Order automorphisms are the permutations preserving and reflecting the order. -/
 private noncomputable def automorphisms {n : ℕ} (r : Fin n → Fin n → Prop) :
