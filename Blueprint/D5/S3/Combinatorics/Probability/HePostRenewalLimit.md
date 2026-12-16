@@ -4,19 +4,9 @@
 
 The fixed-word renewal limit.
 
-**Theorem 1.1 (The empty word has limit one).**
+At times 2t the empty-queue probability is positive by the central binomial count. Dividing this probability by itself gives c(ε)=1 in the normalization of He and Post.
 
-Lean statement: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.tendsto_normalized_empty`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/HePostRenewalLimit.tendsto_normalized_empty` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-At times 2t the empty-queue probability is positive by the central binomial count. Dividing this probability by itself gives limit one.
-
-**Theorem 1.2 (First-excursion visit probabilities are summable).**
+**Theorem 1.1 (First-excursion visit probabilities are summable).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.summable_r`
 
@@ -24,17 +14,21 @@ Lean statement: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.summable_r`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Xiaoyu He, Logan Post (2025). *Asymptotically half of binary words are shuffle squares*. DOI: [10.48550/arXiv.2512.12077](https://doi.org/10.48550/arXiv.2512.12077). URL: <https://arxiv.org/abs/2512.12077v1>.
+
 *Commentary.*
 
-For a fixed nonempty queue, the ballot bound and the central binomial bounds give decay of order (j+1) to the power minus three halves for the first-excursion visit probabilities.
+For a fixed nonempty queue, the ballot bound and the central binomial bounds give an upper bound by a constant times (j+1) to the power minus three halves for the first-excursion visit probabilities.
 
-**Theorem 1.3 (Convergence at a fixed nonempty word).**
+**Theorem 1.2 (Convergence at a fixed nonempty word).**
 
 Lean statement: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.tendsto_normalized_queue`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Probability/HePostRenewalLimit.tendsto_normalized_queue` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
+
+*Acknowledgement.* Xiaoyu He, Logan Post (2025). *Asymptotically half of binary words are shuffle squares*. DOI: [10.48550/arXiv.2512.12077](https://doi.org/10.48550/arXiv.2512.12077). URL: <https://arxiv.org/abs/2512.12077v1>.
 
 *Commentary.*
 
@@ -43,6 +37,5 @@ For a fixed nonempty word of length k, divide its probability at time 2t+k by th
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.summable_r`
-- Truth anchor: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.tendsto_normalized_empty`
 - Truth anchor: `D5/S3/Combinatorics/Probability/HePostRenewalLimit.tendsto_normalized_queue`
 - Dependency: [D5/S3/Combinatorics/Probability/HePostStageLaw](HePostStageLaw.md)
