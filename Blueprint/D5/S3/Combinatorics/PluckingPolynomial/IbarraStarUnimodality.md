@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.st
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.starPlucking_coeff_unimodal` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ibarra-2023-star-plucking-unimodality` (proved) by `D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.starPlucking_coeff_unimodal`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ibarra-2023-star-plucking-unimodality","declaration_gid":"D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.starPlucking_coeff_unimodal","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega, and Józef H. Przytycki (2023). *Exploring unimodality of the plucking polynomial with delay function*. URL: <https://arxiv.org/abs/2311.18059v1>.

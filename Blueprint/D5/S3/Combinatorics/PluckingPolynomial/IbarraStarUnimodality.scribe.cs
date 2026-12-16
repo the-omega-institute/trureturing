@@ -54,5 +54,8 @@ internal sealed class IbarraStarUnimodalityDocument : IScribeDocumentDefinition
                         + "the entering coefficient minus the coefficient r positions earlier. "
                         + "As the window crosses the peak this difference is nonincreasing, so each "
                         + "remaining q-integer factor preserves unimodality."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ibarra-2023-star-plucking-unimodality"),
+                    ResolutionKind.Proved))), []));
 }

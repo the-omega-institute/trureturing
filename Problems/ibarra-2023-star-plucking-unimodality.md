@@ -69,7 +69,7 @@ The Lean declaration
 quantifies over every natural number of rays, every ordered delay
 function on those rays with values 1 or 2, and every natural
 coefficient index in both monotonicity clauses. Its polynomial is
-defined by the displayed deletion recursion.
+defined by the displayed deletion recursion. [Frozen state](../Golden/Frozen/state/D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.lean.json)
 
 ## Triage
 
