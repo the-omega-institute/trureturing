@@ -178,6 +178,31 @@ class CompilerReaderTests(unittest.TestCase):
 
 class ScheduleTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_publication_plan_requires_a_source_archive_for_historical_tools(self):
+        import yaml
+
+        action = Path(__file__).resolve().parents[1] / "actions/lean-publication-plan/action.yml"
+        steps = yaml.safe_load(action.read_text())["runs"]["steps"]
+        keys = next(step["run"] for step in steps if step.get("id") == "historical_keys")
+        build = next(step["run"] for step in steps if step.get("name") == "Build the shared compiler cache reader")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            stale = root / "tools/scripts/workflow/judge-lean-producer.sh"
+            stale.parent.mkdir(parents=True)
+            stale.touch()
+            tool = root / "tools/scripts/worktree/lean_actions.py"
+            tool.parent.mkdir()
+            tool.write_text("print('historical')\n")
+            env = {"GITHUB_WORKSPACE": temp, "PATH": "/usr/bin:/bin"}
+            result = subprocess.run(["bash", "-e", "-c", keys], cwd=root, env=env, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, b"")
+            subprocess.run(["bash", "-e", "-c", build], cwd=root, env=env, check=True)
+            (root / "Meta").mkdir()
+            (root / "Meta/tools-release.json").touch()
+            self.assertEqual(subprocess.check_output(["bash", "-e", "-c", keys], cwd=root, env=env), b"historical\n")
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_controller_setup_does_not_install_the_source_archive(self):
         import yaml
 
