@@ -24,4 +24,3 @@ partition matroid with one edge allowed per endpoint.
 Open Problem Garden, node 382, discussion following the displayed Matroid Intersection theorem.
 The archived HTML has SHA-256
 `7c2cd237b7b5201db5c7b0233e4fe2a9d83dec06e6e89898fb8eb48783e536d7`.
-

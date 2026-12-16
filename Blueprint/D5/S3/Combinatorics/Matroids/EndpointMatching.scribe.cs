@@ -33,4 +33,3 @@ internal sealed class EndpointMatchingDocument : IScribeDocumentDefinition
             H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(text))), DescribeRole.Definition);
 }
-
