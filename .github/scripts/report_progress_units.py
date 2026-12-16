@@ -13,7 +13,7 @@ import time
 
 from lean_artifact_inventory import PROJECT_BUILD
 from lean_generation_plan import digest, file_digest, write
-from lean_module_cache import REPORT_READ_ERRORS, checkout_targets, shard_fingerprint
+from lean_module_cache import REPORT_READ_ERRORS, checkout_targets
 from lean_module_shards import NAME, inspector_publication, pack_shard
 from lean_release_index import valid_digest
 
@@ -23,7 +23,8 @@ CATALOG_SCHEMA = "lean-report-catalog-v1"
 
 def unit_row(key, origin, mathlib, targets, members, *, facts=None):
     members = sorted(members)
-    fingerprint = shard_fingerprint(mathlib, targets, members, "report")
+    from restore_report_progress import report_fingerprint
+    fingerprint = report_fingerprint(mathlib, targets, members)
     identity = [UNIT_SCHEMA, key, origin, fingerprint]
     result = dict(members=members, fingerprint=fingerprint, compiler_receipt=origin)
     if facts is not None:

@@ -572,15 +572,23 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
     'test "$TRURETURING_REPORT_CONFLICTS" = "$CONFLICTS" || exit 1\n' +
     'test "$TRURETURING_REPORT_TRACE" = "$TRACE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_FINGERPRINT" = "$FINGERPRINT" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
-    TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient'};
-  const current = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
+    TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
+    TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient'};
+  const previous = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
+  const current = previous + ' report-fingerprint report-source report-install';
   for (const [op, owner, expected, commands = current] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['coordinate', '', 'report_coordinator.py coordinate', previous + ' report-fingerprint report-source'],
+    ['coordinate', '', 'report_coordinator.py coordinate', previous + ' report-fingerprint'],
+    ['coordinate', '', 'report_coordinator.py coordinate', previous],
     ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks report-shard report-conflicts'],
     ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks report-shard'],
     ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks'],
@@ -599,6 +607,9 @@ test('report action rechecks the owner of bounded work and keeps the historical 
       SHARD: commands.includes('report-shard') ? runtime : '',
       CONFLICTS: commands.includes('report-conflicts') ? runtime : '',
       TRACE: commands.includes('report-traces') ? runtime : '',
+      FINGERPRINT: commands.includes('report-fingerprint') ? runtime : '',
+      SOURCE_READER: commands.includes('report-source') ? runtime : '',
+      INSTALL: commands.includes('report-install') ? runtime : '',
       COMPOSER: op !== 'coordinate' && commands.includes('report-compose-facts') ? runtime : ''}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
   }

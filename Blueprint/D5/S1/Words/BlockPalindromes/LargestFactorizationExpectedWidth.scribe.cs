@@ -7,7 +7,7 @@ internal sealed class LargestFactorizationExpectedWidthDocument : IScribeDocumen
 {
     private const string Prefix = "D5/S1/Words/BlockPalindromes/LargestFactorizationExpectedWidth.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Words/gabricshallit2023blockpalindromes");
+        LibraryNoteRef.Create("D5/L/WordFactorizations/gabricshallit2023blockpalindromes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The expected largest block-palindrome width converges to the A274199 series.",

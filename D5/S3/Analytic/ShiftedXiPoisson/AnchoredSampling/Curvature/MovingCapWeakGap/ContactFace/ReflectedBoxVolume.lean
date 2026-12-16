@@ -34,45 +34,50 @@ private theorem volume_baseBox {B : ℝ} (hB : 0 ≤ B) :
   congr 1
   ring
 
-private theorem volume_strip_le {f : ℝ × ℝ → ℝ} {B c ell η : ℝ} (hf : Measurable f)
-    (hB : 0 ≤ B) (hc : 0 < c) (hη : 0 ≤ η) :
-    volume (box B ∩ {p : Domain | |f p.1-c*p.2-ell| ≤ η}) ≤
-      ENNReal.ofReal (2*η/c*(4*B^2)) := by
-  let S := box B ∩ {p : Domain | |f p.1-c*p.2-ell| ≤ η}
-  have hBase : MeasurableSet (baseBox B) := measurableSet_Icc.prod measurableSet_Icc
-  have hEnergy : Measurable (fun p : Domain => f p.1-c*p.2-ell) := by fun_prop
-  have habs : Measurable (fun p : Domain => |f p.1-c*p.2-ell|) :=
-    continuous_abs.measurable.comp hEnergy
-  have hS : MeasurableSet S := (hBase.prod measurableSet_Icc).inter
-    (measurableSet_le habs measurable_const)
+private theorem volume_strip_with_projection {f : ℝ × ℝ → ℝ} {B c ell η R : ℝ}
+    (hf : Measurable f) (hc : 0 < c) (hR : 0 ≤ R)
+    (hProjection : ∀ p ∈ box B ∩ {p : Domain | |f p.1 - c * p.2 - ell| ≤ η}, p.1 ∈ baseBox R) :
+    volume (box B ∩ {p : Domain | |f p.1 - c * p.2 - ell| ≤ η}) ≤
+      ENNReal.ofReal (2 * η / c * (4 * R ^ 2)) := by
+  let S := box B ∩ {p : Domain | |f p.1 - c * p.2 - ell| ≤ η}
+  have hBox : MeasurableSet (box B) :=
+    (measurableSet_Icc.prod measurableSet_Icc).prod measurableSet_Icc
+  have hEnergy : Measurable (fun p : Domain => f p.1 - c * p.2 - ell) := by fun_prop
+  have hAbs := continuous_abs.measurable.comp hEnergy
+  have hS : MeasurableSet S := hBox.inter (measurableSet_le hAbs measurable_const)
   change (volume.prod volume) S ≤ _
   rw [Measure.prod_apply hS]
   have hPoint (x : ℝ × ℝ) : volume (Prod.mk x ⁻¹' S) ≤
-      (baseBox B).indicator (fun _ => ENNReal.ofReal (2*η/c)) x := by
-    by_cases hx : x ∈ baseBox B
+      (baseBox R).indicator (fun _ => ENNReal.ofReal (2 * η / c)) x := by
+    by_cases hx : x ∈ baseBox R
     · rw [indicator_of_mem hx]
-      let y := f x-ell
-      have hIncl : (Prod.mk x ⁻¹' S) ⊆ Icc ((y-η)/c) ((y+η)/c) := by
+      have hIncl : (Prod.mk x ⁻¹' S) ⊆ Icc ((f x - ell - η) / c) ((f x - ell + η) / c) := by
         intro v hv
-        have hh : |f x-c*v-ell| ≤ η := hv.2
-        refine ⟨(div_le_iff₀ hc).mpr ?_,(le_div_iff₀ hc).mpr ?_⟩
-        · dsimp [y]
-          linarith only [(abs_le.mp hh).2]
-        · dsimp [y]
-          linarith only [(abs_le.mp hh).1]
+        have hh : |f x - c * v - ell| ≤ η := hv.2
+        exact ⟨(div_le_iff₀ hc).mpr (by linarith only [(abs_le.mp hh).2]),
+          (le_div_iff₀ hc).mpr (by linarith only [(abs_le.mp hh).1])⟩
       refine (measure_mono hIncl).trans_eq ?_
       rw [Real.volume_Icc]
       congr 1
       ring
-    · rw [indicator_of_notMem hx,show (Prod.mk x ⁻¹' S) = ∅ from
-        eq_empty_iff_forall_notMem.mpr (fun _ hp => hx hp.1.1),measure_empty]
+    · rw [indicator_of_notMem hx, show (Prod.mk x ⁻¹' S) = ∅ from
+        eq_empty_iff_forall_notMem.mpr (fun _ hp => hx (hProjection _ hp)),measure_empty]
+  have hBase : MeasurableSet (baseBox R) := measurableSet_Icc.prod measurableSet_Icc
   calc
-    _ ≤ ∫⁻ x, (baseBox B).indicator (fun _ => ENNReal.ofReal (2*η/c)) x ∂volume :=
+    _ ≤ ∫⁻ x, (baseBox R).indicator (fun _ => ENNReal.ofReal (2 * η / c)) x ∂volume :=
       lintegral_mono hPoint
     _ = _ := by
-      rw [lintegral_indicator_const hBase,volume_baseBox hB,← ENNReal.ofReal_mul (by positivity : 0 ≤ 2*η/c)]
+      rw [lintegral_indicator_const hBase, volume_baseBox hR, mul_comm,
+        ← ENNReal.ofReal_mul (by positivity : 0 ≤ (4 : ℝ) * R ^ 2), mul_comm]
 
-private def sublevel (B ell : ℝ) (e : Domain → ℝ) : Set Domain :=
+
+private theorem volume_strip_le {f : ℝ × ℝ → ℝ} {B c ell η : ℝ} (hf : Measurable f)
+    (hB : 0 ≤ B) (hc : 0 < c) (hη : 0 ≤ η) :
+    volume (box B ∩ {p : Domain | |f p.1-c*p.2-ell| ≤ η}) ≤
+      ENNReal.ofReal (2*η/c*(4*B^2)) := by
+  exact volume_strip_with_projection hf hc hB (fun _ hp => hp.1.1)
+
+def sublevel (B ell : ℝ) (e : Domain → ℝ) : Set Domain :=
   box B ∩ {p | e p < ell}
 
 private theorem error_strip {e e₀ : Domain → ℝ} {B ell η : ℝ}
@@ -103,16 +108,18 @@ private theorem paired_gate_difference_subset {P N P₀ N₀ : Set Domain} :
   simp only [Set.mem_symmDiff,Set.mem_union] at hp ⊢
   tauto
 
-private theorem box_disagreement_stability
+private theorem box_disagreement_from_strips
     {eP eN : Domain → ℝ} {fP fN : ℝ × ℝ → ℝ} {B a ell η : ℝ}
-    (hB : 0 ≤ B) (ha : 0 < a) (hη : 0 ≤ η)
-    (hP₀ : Measurable fP) (hN₀ : Measurable fN)
+    (hB : 0 ≤ B) (ha : 0 < a)
+    {boundP boundN : ℝ} (hBoundP : 0 ≤ boundP) (hBoundN : 0 ≤ boundN)
+    (hStripP : volume (box B ∩ {p : Domain | |fP p.1 - 2*a*p.2 - ell| ≤ η}) ≤ ENNReal.ofReal boundP)
+    (hStripN : volume (box B ∩ {p : Domain | |fN p.1 - 2*a*p.2 - ell| ≤ η}) ≤ ENNReal.ofReal boundN)
     (hErrorP : ∀ p ∈ box B, |eP p-(fP p.1-2*a*p.2)| ≤ η)
     (hErrorN : ∀ p ∈ box B, |eN p-(fN p.1-2*a*p.2)| ≤ η) :
     let actual := sublevel B ell eP ∆ sublevel B ell eN
     let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
       sublevel B ell (fun p => fN p.1-2*a*p.2)
-    |volume.real actual-volume.real model| ≤ 8*B^2*η/a := by
+    |volume.real actual-volume.real model| ≤ boundP + boundN := by
   intro actual model
   have hBoxVol : (volume : Measure Domain) (box B) ≠ ∞ := by
     change (volume.prod volume) (baseBox B ×ˢ Icc 0 B) ≠ ∞
@@ -140,21 +147,33 @@ private theorem box_disagreement_stability
   let N := box B ∩ {p : Domain | |fN p.1-c*p.2-ell| ≤ η}
   have hInc : actual ∆ model ⊆ P ∪ N :=
     paired_gate_difference_subset.trans (union_subset_union (error_strip hErrorP) (error_strip hErrorN))
-  have hVol : volume (actual ∆ model) ≤ ENNReal.ofReal (8*B^2*η/a) := by
+  have hVol : volume (actual ∆ model) ≤ ENNReal.ofReal (boundP + boundN) := by
     calc
       _ ≤ volume (P ∪ N) := measure_mono hInc
       _ ≤ volume P+volume N := measure_union_le P N
-      _ ≤ ENNReal.ofReal (2*η/c*(4*B^2))+ENNReal.ofReal (2*η/c*(4*B^2)) :=
-        add_le_add (volume_strip_le hP₀ hB hc hη) (volume_strip_le hN₀ hB hc hη)
-      _ = _ := by
-        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-        congr 1
-        dsimp [c]
-        ring
+      _ ≤ ENNReal.ofReal boundP + ENNReal.ofReal boundN := add_le_add hStripP hStripN
+      _ = _ := (ENNReal.ofReal_add hBoundP hBoundN).symm
   have hVolReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hVol
-  rw [ENNReal.toReal_ofReal (by positivity)] at hVolReal
+  rw [ENNReal.toReal_ofReal (add_nonneg hBoundP hBoundN)] at hVolReal
   exact hSet.trans hVolReal
 
+
+private theorem box_disagreement_stability
+    {eP eN : Domain → ℝ} {fP fN : ℝ × ℝ → ℝ} {B a ell η : ℝ}
+    (hB : 0 ≤ B) (ha : 0 < a) (hη : 0 ≤ η)
+    (hP₀ : Measurable fP) (hN₀ : Measurable fN)
+    (hErrorP : ∀ p ∈ box B, |eP p-(fP p.1-2*a*p.2)| ≤ η)
+    (hErrorN : ∀ p ∈ box B, |eN p-(fN p.1-2*a*p.2)| ≤ η) :
+    let actual := sublevel B ell eP ∆ sublevel B ell eN
+    let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
+      sublevel B ell (fun p => fN p.1-2*a*p.2)
+    |volume.real actual-volume.real model| ≤ 8*B^2*η/a := by
+  have hc : 0 < 2*a := by positivity
+  have hEach : 0 ≤ 2*η/(2*a)*(4*B^2) := by positivity
+  have hBound := box_disagreement_from_strips (ell := ell) hB ha hEach hEach
+    (volume_strip_le (ell := ell) hP₀ hB hc hη) (volume_strip_le (ell := ell) hN₀ hB hc hη) hErrorP hErrorN
+  refine hBound.trans_eq ?_
+  ring
 
 def clip (B x : ℝ) : ℝ := min B (max 0 x)
 
@@ -200,7 +219,7 @@ private theorem volume_slice_disagreement {B : ℝ} (hB : 0 ≤ B) (c d : ℝ) :
   · rw [hOrdered c d h,abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr (clip_mono B h))]
   · rw [symmDiff_comm,hOrdered d c h,abs_of_nonneg (sub_nonneg.mpr (clip_mono B h))]
 
-private theorem model_disagreement_integral
+theorem model_disagreement_integral
     {fP fN : ℝ × ℝ → ℝ} {B a ell : ℝ}
     (hB : 0 ≤ B) (ha : 0 < a) (hP : Measurable fP) (hN : Measurable fN) :
     let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
@@ -346,7 +365,47 @@ private theorem sample_gate_image
     simpa only [Set.mem_symmDiff,hOne invP p hBox,hOne invN p hBox] using hp
 
 
-private theorem actual_box_volume_error
+theorem actual_box_error_from_strips
+    {rho t w d m Q E ell B a η : ℝ} (ht : 0 < t) (hd : 0 < d)
+    (hB : 0 ≤ B) (ha : 0 < a)
+    (dir : ℝ × ℝ) {fP fN : ℝ × ℝ → ℝ} (hP₀ : Measurable fP) (hN₀ : Measurable fN)
+    {boundP boundN : ℝ} (hBoundP : 0 ≤ boundP) (hBoundN : 0 ≤ boundN)
+    (hStripP : volume (box B ∩ {p : Domain | |fP p.1 - 2*a*p.2 - ell| ≤ η}) ≤ ENNReal.ofReal boundP)
+    (hStripN : volume (box B ∩ {p : Domain | |fN p.1 - 2*a*p.2 - ell| ≤ η}) ≤ ENNReal.ofReal boundN)
+    (hFeasible : ∀ p ∈ box B, let z := sampleMap t d m p;
+      depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) :
+    let gate := contactSamples (contactHessian rho (t,w)) dir (Q+t^2*E+t^4*d^2*ell)
+    let invP (b : ℝ) := Real.arcsin (t*b)
+    let invN (b : ℝ) := Real.pi-invP b
+    let read (angle : ℝ → ℝ) (p : Domain) :=
+      let z := sampleMap t d m p
+      (contactHessian rho (t,w) (depths (t,z.1),angleDirection dir (angle z.2))
+        -(Q+t^2*E))/(t^4*d^2)
+    (∀ p ∈ box B, |read invP p-(fP p.1-2*a*p.2)| ≤ η) →
+    (∀ p ∈ box B, |read invN p-(fN p.1-2*a*p.2)| ≤ η) →
+      |volume.real ((branchGate t invP gate ∆ branchGate t invN gate) ∩
+        sampleMap t d m '' box B)/(t^4*d^3) -
+        (∫⁻ y in baseBox B, ENNReal.ofReal
+          |clip B ((fP y-ell)/(2*a))-clip B ((fN y-ell)/(2*a))|).toReal| ≤
+      boundP + boundN := by
+  intro gate invP invN read hPlus hMinus
+  let actual := sublevel B ell (read invP) ∆ sublevel B ell (read invN)
+  let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
+    sublevel B ell (fun p => fN p.1-2*a*p.2)
+  have h := box_disagreement_from_strips (ell := ell) hB ha hBoundP hBoundN hStripP hStripN hPlus hMinus
+  change |volume.real actual-volume.real model| ≤ boundP + boundN at h
+  have himage := sample_gate_image (rho := rho) (w := w) (Q := Q) (E := E) (ell := ell)
+    ht hd dir hFeasible
+  change ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' box B) =
+    sampleMap t d m '' actual at himage
+  have hModel := model_disagreement_integral (ell := ell) hB ha hP₀ hN₀
+  change volume model = _ at hModel
+  rw [himage,Measure.real,sample_image_volume ht hd,ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (by positivity),mul_comm (t^4*d^3),
+    mul_div_cancel_right₀ _ (by positivity : t^4*d^3 ≠ 0),← hModel]
+  exact h
+
+theorem actual_box_volume_error
     {rho t w d m Q E ell B a η : ℝ} (ht : 0 < t) (hd : 0 < d)
     (hB : 0 ≤ B) (ha : 0 < a) (hη : 0 ≤ η)
     (dir : ℝ × ℝ) {fP fN : ℝ × ℝ → ℝ} (hP₀ : Measurable fP) (hN₀ : Measurable fN)
@@ -367,21 +426,75 @@ private theorem actual_box_volume_error
           |clip B ((fP y-ell)/(2*a))-clip B ((fN y-ell)/(2*a))|).toReal| ≤
       8*B^2*η/a := by
   intro gate invP invN read hPlus hMinus
-  let actual := sublevel B ell (read invP) ∆ sublevel B ell (read invN)
-  let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
-    sublevel B ell (fun p => fN p.1-2*a*p.2)
-  have h := box_disagreement_stability (ell := ell) hB ha hη hP₀ hN₀ hPlus hMinus
-  change |volume.real actual-volume.real model| ≤ 8*B^2*η/a at h
-  have himage := sample_gate_image (rho := rho) (w := w) (Q := Q) (E := E) (ell := ell)
-    ht hd dir hFeasible
-  change ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' box B) =
-    sampleMap t d m '' actual at himage
-  have hModel := model_disagreement_integral (ell := ell) hB ha hP₀ hN₀
-  change volume model = _ at hModel
-  rw [himage,Measure.real,sample_image_volume ht hd,ENNReal.toReal_mul,
-    ENNReal.toReal_ofReal (by positivity),mul_comm (t^4*d^3),
-    mul_div_cancel_right₀ _ (by positivity : t^4*d^3 ≠ 0),← hModel]
-  exact h
+  have hc : 0 < 2*a := by positivity
+  have hEach : 0 ≤ 2*η/(2*a)*(4*B^2) := by positivity
+  have hBound := actual_box_error_from_strips (ell := ell) ht hd hB ha dir hP₀ hN₀ hEach hEach
+    (volume_strip_le (ell := ell) hP₀ hB hc hη) (volume_strip_le (ell := ell) hN₀ hB hc hη) hFeasible hPlus hMinus
+  refine hBound.trans_eq ?_
+  ring
+
+private theorem quadratic_coercivity {A G L u b : ℝ} (hG : 0 < G) :
+    min A (G / 2) * (u ^ 2 + b ^ 2) ≤ A * u ^ 2 + G * b ^ 2 - L * b + L ^ 2 / (2 * G) := by
+  have hu := mul_le_mul_of_nonneg_right (min_le_left A (G / 2)) (sq_nonneg u)
+  have hb := mul_le_mul_of_nonneg_right (min_le_right A (G / 2)) (sq_nonneg b)
+  have hs : 0 ≤ G / 2 * b ^ 2 - L * b + L ^ 2 / (2 * G) := by
+    apply (le_of_mul_le_mul_right ?_ (show 0 < 2 * G by positivity))
+    field_simp
+    nlinarith only [sq_nonneg (G*b-L)]
+  nlinarith only [hu, hb, hs]
+
+
+theorem quadratic_strip_linear_base
+    {A G L c ell Λ : ℝ} (hA : 0 < A) (hG : 0 < G) (hc : 0 < c) (hΛ : 0 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {B η : ℝ}, 1 ≤ B → 0 ≤ η → η ≤ Λ * B →
+      volume (box B ∩ {p : Domain |
+        |A * p.1.1 ^ 2 + G * p.1.2 ^ 2 - L * p.1.2 - c * p.2 - ell| ≤ η}) ≤
+        ENNReal.ofReal (C * B * η) := by
+  let m := min A (G / 2)
+  let K := L ^ 2 / (2 * G)
+  let D := (c + |ell| + Λ + K) / m
+  let f (z : ℝ × ℝ) := A * z.1 ^ 2 + G * z.2 ^ 2 - L * z.2
+  have hm : 0 < m := lt_min hA (by positivity)
+  have hK : 0 ≤ K := by dsimp [K]; positivity
+  have hD : 0 < D := by dsimp [D]; positivity
+  refine ⟨8 * D / c, by positivity, ?_⟩
+  intro B η hB hη hηB
+  have hBn : 0 ≤ B := by linarith
+  let R := Real.sqrt (D * B)
+  have hR : 0 ≤ R := Real.sqrt_nonneg _
+  have hR2 : R ^ 2 = D * B := Real.sq_sqrt (by positivity)
+  have hf : Measurable f := by dsimp [f]; fun_prop
+  have hCoercive : ∀ z : ℝ × ℝ, m * (z.1 ^ 2 + z.2 ^ 2) ≤ f z + K :=
+    fun _ => quadratic_coercivity hG
+  have hSize : c * B + ell + η + K ≤ m * R ^ 2 := by
+    rw [hR2]
+    have hEq : m * (D * B) = (c + |ell| + Λ + K) * B := by
+      dsimp only [D]
+      field_simp
+    rw [hEq]
+    have hGrow := mul_le_mul_of_nonneg_left hB (show 0 ≤ |ell| + K by positivity)
+    nlinarith only [hGrow, le_abs_self ell, hηB]
+  change volume (box B ∩ {p : Domain | |f p.1 - c * p.2 - ell| ≤ η}) ≤ _
+  have hProjection : ∀ p ∈ box B ∩ {p : Domain | |f p.1 - c * p.2 - ell| ≤ η}, p.1 ∈ baseBox R := by
+    rintro ⟨x,v⟩ hp
+    have hv : v ≤ B := hp.1.2.2
+    have hBand : |f x - c * v - ell| ≤ η := hp.2
+    have hfUpper := (abs_le.mp hBand).2
+    have hsq : x.1 ^ 2 + x.2 ^ 2 ≤ R ^ 2 := by
+      apply le_of_mul_le_mul_left _ hm
+      linarith only [hCoercive x, mul_le_mul_of_nonneg_left hv hc.le, hfUpper, hSize]
+    have hFirst : |x.1| ≤ R := by
+      have hx : x.1 ^ 2 ≤ R ^ 2 := by linarith only [hsq, sq_nonneg x.2]
+      exact abs_le_of_sq_le_sq hx hR
+    have hSecond : |x.2| ≤ R := by
+      have hx : x.2 ^ 2 ≤ R ^ 2 := by linarith only [hsq, sq_nonneg x.1]
+      exact abs_le_of_sq_le_sq hx hR
+    exact ⟨abs_le.mp hFirst, abs_le.mp hSecond⟩
+  refine (volume_strip_with_projection hf hc hR hProjection).trans_eq ?_
+  congr 1
+  rw [hR2]
+  ring
+
 
 
 open FixedCapAnchorRadial FixedCapWeakGap WeightedCappedLimit JointDirectionReduction
