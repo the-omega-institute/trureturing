@@ -713,6 +713,14 @@ class ScheduleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             schedule.accept("shards", [0], {"lanes": [False]})
 
+    def test_invalid_artifact_size_never_reaches_the_receipt_inventory(self):
+        plan, pending = example([[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        for size in (True, 0, 1 << 64):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "receipt"):
+                schedule.accept("units", [key(0)], {key(0): dict(receipt(plan, key(0)), bytes=size)})
+            self.assertEqual(schedule.receipts, {})
+
     def test_cycle_fails_without_dispatch(self):
         plan, pending = example([[1], [0]], [[0, 1]])
         with self.assertRaisesRegex(ValueError, "do not admit"):

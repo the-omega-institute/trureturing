@@ -48,19 +48,19 @@ def valid_ids(values, valid):
     return isinstance(values, list) and all(valid(v) for v in values) and len(values) == len(set(values))
 
 
-def validate_receipts(plan, receipts):
-    units = plan["compiler_dag"]["units"]
+def validate_receipts(plan, receipts, profile=None):
     if not isinstance(receipts, dict):
         raise ValueError("compiler receipts must be keyed by unit")
-    for key, row in receipts.items():
-        unit = units.get(key)
-        if not unit or not isinstance(row, dict) or any(
-                row.get(field) != unit[field] for field in ("key", "asset", "fingerprint", "members", "artifact_kind")):
-            raise ValueError(f"receipt does not match planned unit {key}")
-        if (type(row.get("bytes")) is not int or row["bytes"] <= 0 or not isinstance(row.get("sha256"), str)
-                or not DIGEST.fullmatch(row["sha256"]) or not isinstance(row.get("version"), str)
-                or not row["version"]):
-            raise ValueError(f"missing compiler artifact identity for {key}")
+    if not receipts:
+        return
+    units = plan["compiler_dag"]["units"]
+    selected = {key: units[key] for key in receipts if key in units}
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "results.json"
+        path.write_text(json.dumps(dict(units=selected, receipts=receipts), separators=(",", ":")))
+        command = [ready_publisher(profile or READY_PROFILE), "check-compiler-results", str(path)]
+        if subprocess.run(command).returncode:
+            raise ValueError("invalid compiler receipts")
 
 
 READY_PROFILE = Path("release-workflow/Meta/compiler-ready")
