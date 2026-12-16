@@ -77,7 +77,7 @@ theorem both_quadratic_ge_negative_margin
 open Set MeasureTheory
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ReflectedQuadraticSlice
 
-private theorem quadratic_test_sandwich {a d c t b : ℝ} :
+theorem quadratic_test_sandwich {a d c t b : ℝ} :
     let P := d^2+4*t^4*c^2
     let f := P*(b^2)^2-(2*d*a+4*t^2*c^2)*b^2+a^2
     (|t*b| < 1 → f < 0 → b ∈ quadraticSliceDisagreement a d c t) ∧
@@ -118,7 +118,7 @@ private theorem quadratic_test_sandwich {a d c t b : ℝ} :
     · exact ⟨hb, by rw [hEq hb, sq_sub_sq]; exact mul_nonpos_of_nonpos_of_nonneg hSign.1.le hSign.2⟩
     · exact ⟨hb, by rw [hEq hb, sq_sub_sq]; exact mul_nonpos_of_nonneg_of_nonpos hSign.2 hSign.1.le⟩
 
-private theorem exact_root_volume {a d c t l u : ℝ}
+theorem exact_root_volume {a d c t l u : ℝ}
     (ht : 0 < t) (hd : 0 < d) (hl : 0 < l) (hu : l ≤ u)
     (hChart : t^2*u < 1)
     (hSum : l+u = (2*d*a+4*t^2*c^2)/(d^2+4*t^4*c^2))
