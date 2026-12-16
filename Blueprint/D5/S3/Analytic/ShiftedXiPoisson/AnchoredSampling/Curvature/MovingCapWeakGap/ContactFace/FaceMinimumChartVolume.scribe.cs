@@ -29,15 +29,15 @@ internal sealed class FaceMinimumChartVolumeDocument : IScribeDocumentDefinition
                           "There are R,T > 0 and a contact curve W with W(0)=k and C² regularity "
                         + "at zero. For 0<t<T and |w−k|<T the infimum is attained. All attainers share "
                         + "their restored depth pair, whose upper depth equals 1 exactly when "
-                        + "w≤W(t). Choose C,K≥0 and 0<δ≤T. In the window 0<t<δ, |w−k|<δ and "
+                        + "w≤W(t). There are C,K≥0 and 0<δ≤T. In the window 0<t<δ, |w−k|<δ and "
                         + "W(t)<w, let y be any capped unit-direction attainer, x its scaled "
                         + "depth pair, d = w−W(t), and e = t+|w−k|. The energy "
                         + "E(r) = normalizedReferenceExcess(ρ,w,(t,x,(r,r))) has its unique "
                         + "minimum m on [k−R,k+R] in the interior. Choose ℓ after fixing m.")),
                     Paragraph(Text(
                           "For a signed sample ((r,q),β), restore the depths to "
-                        + "(1−t(q+r),1−t(q−r)). Both gates require ordered positive depths at most "
-                        + "1 and |tβ|<1. Rotate the same attaining reference direction by "
+                        + "(z₁,z₂) = (1−t(q+r),1−t(q−r)). Both gates require 0<z₁<z₂≤1 "
+                        + "and |tβ|<1. Rotate the same attaining reference direction by "
                         + "arcsin(tβ) or π−arcsin(tβ) and test the score strictly below "
                         + "Q+t²E(m)+t⁴d²ℓ. Let V be Lebesgue volume of the symmetric difference "
                         + "of these gates in the full signed coordinates.")),
