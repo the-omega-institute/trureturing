@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths
    mirror-E: none(waiver:symbolic-proof-no-numeric-artifact)
-   anchors: []
+   anchors: [D5/S1/Digit/Admissibility/WuLouPermutationInvariantNivenDigitSum]
    utility: none
    digest: Classifies the lengths from ten onward of mixed zero-free decimal PINNs. -/
 import D5.S1.Digit.Admissibility.WuLouPermutationInvariantNivenDigitSum
