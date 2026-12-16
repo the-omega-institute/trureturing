@@ -27,10 +27,10 @@ def HasTwoColoredF5 {n p : ℕ} (H : Fin p → KHypergraph 3 (Fin n)) : Prop :=
     ({0, 1, 3} : Finset (Fin 5)).map f ∈ (H j).edges ∧
     ({2, 3, 4} : Finset (Fin 5)).map f ∈ (H k).edges
 
-/-- Conjecture 23 takes the sum of edge counts over the layers for every `n` and `p ≥ 2`. -/
+/-- Conjecture 23 bounds the sum of edge counts over the layers for `0 < n` and `2 ≤ p`. -/
 def claim : Prop :=
   ∀ (n p : ℕ) (H : Fin p → KHypergraph 3 (Fin n)),
-    2 ≤ p → ¬ HasTwoColoredF5 H →
+    0 < n → 2 ≤ p → ¬ HasTwoColoredF5 H →
       (∑ i, (H i).edges.card) ≤
         max (n.choose 3) (p * (n / 3) * ((n + 1) / 3) * ((n + 2) / 3))
 
@@ -53,7 +53,7 @@ private theorem repeated_star_free : ¬ HasTwoColoredF5 (fun _ : Fin 2 => star) 
 /-- Both copies of the star give twelve colored edges, exceeding both bounds. -/
 theorem result : ¬ claim := by
   intro h
-  have bound := h 5 2 (fun _ => star) (by decide) repeated_star_free
+  have bound := h 5 2 (fun _ => star) (by decide) (by decide) repeated_star_free
   have violatesBound : ¬ ((∑ _ : Fin 2, star.edges.card) ≤
       max (Nat.choose 5 3) (2 * (5 / 3) * ((5 + 1) / 3) * ((5 + 2) / 3))) := by decide
   exact violatesBound bound

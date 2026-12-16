@@ -13,7 +13,7 @@ motivation_gids:
 ## Problem
 
 Conjecture 23 of Wang, Wang, and Yang, *The Electronic Journal of
-Combinatorics* **33**(4), #P4.18, §5, p. 22, takes $p\ge 2$ and layers
+Combinatorics* **33**(4), #P4.18, §5, p. 22, takes positive $n$, $p\ge 2$, and layers
 $\mathcal H_i\subseteq\binom{[n]}3$. If the colored sum has no $F_5$ whose
 three selected edge copies use exactly two colors, the conjecture asserts
 
@@ -25,15 +25,15 @@ p\left\lfloor\frac n3\right\rfloor
  \left\lfloor\frac{n+2}3\right\rfloor\right\}.
 \]
 
-The statement has no lower bound on $n$ and appears as Conjecture 5.2 in
-arXiv v2. It is a Tier 1 conjecture from the paper's concluding remarks.
+The statement appears as Conjecture 5.2 in arXiv v2. It is a Tier 1
+conjecture from the paper's concluding remarks.
 [Journal](https://doi.org/10.37236/14444) ·
 [arXiv v2](https://arxiv.org/html/2507.04579v2#S5.Thmthm2) ·
 [Preregistration #44961](https://github.com/the-omega-institute/trureturing/issues/44961)
 
 | Source clause | Lean counterpart |
 | --- | --- |
-| $n$ vertices, $p$ layers with $p\ge2$ | `Fin n`, `Fin p`, and `2 ≤ p` in `claim`. The change to zero-based labels is a relabeling. |
+| $n>0$ vertices, $p$ layers with $p\ge2$ | `Fin n`, `Fin p`, `0 < n`, and `2 ≤ p` in `claim`. The change to zero-based labels is a relabeling. |
 | A set of triples in each layer | `Fin p → KHypergraph 3 (Fin n)`. The `uniform` field enforces size three. |
 | A copy of the pattern $abc,abd,cde$ | An embedding `Fin 5 ↪ Fin n` maps the three finite edges in `HasTwoColoredF5`. |
 | The three selected edge copies use exactly two distinct colors | The set of the three layer choices has cardinality two. Each mapped edge belongs to its chosen layer. |

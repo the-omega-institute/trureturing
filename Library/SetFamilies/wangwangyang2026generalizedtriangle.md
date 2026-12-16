@@ -35,8 +35,8 @@ its edges, with color equal to the layer index. The three chosen edge copies
 of a two-colored $F_5$ use exactly two distinct layer indices. Different layers
 may contain the same triple.
 
-Conjecture 23 assumes $p\ge 2$ and the absence of a two-colored $F_5$. Its bound
-on the total of the layer sizes is
+Conjecture 23 takes a positive vertex count $n$, assumes $p\ge 2$, and requires
+the absence of a two-colored $F_5$. Its bound on the total of the layer sizes is
 
 \[
 \sum_{i=1}^p |\mathcal H_i|
@@ -46,5 +46,5 @@ p\left\lfloor\frac n3\right\rfloor
  \left\lfloor\frac{n+2}3\right\rfloor\right\}.
 \]
 
-The conjecture has no lower bound on $n$. The preceding Conjecture 22 concerns
-the matching-constrained Turán number and states its own lower bound on $n$.
+The preceding Conjecture 22 concerns the matching-constrained Turán number and
+states its own lower bound on $n$.
