@@ -2,7 +2,7 @@
 slug: davila-2026-claw-free-damage-bound
 bibkey: davila2026zombiedamage
 doi: 10.48550/arXiv.2607.16382
-url: https://arxiv.org/html/2607.16382v1#Thmtheorem22
+url: https://arxiv.org/abs/2607.16382
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation
