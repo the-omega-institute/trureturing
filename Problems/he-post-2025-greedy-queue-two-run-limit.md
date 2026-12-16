@@ -60,3 +60,7 @@ The settling declaration is `D5.S3.Combinatorics.Probability.HePostGreedyQueue.t
 | All nonempty two-run endpoints | Proved in Lean, including both initial head choices and $b=0$. |
 | Empty endpoint | Follows in prose by positivity of the published empty-return count. |
 | Source example $01$ | The series specializes in prose to $\sum_{h\ge0}(h+2)^{-2}$. Conjecture 5.5's evaluation as $\pi^2/6-1$ is tracked separately. [#44912](https://github.com/the-omega-institute/trureturing/issues/44912) |
+
+## ASSUMED-UNVERIFIED
+
+The literature screen is limited to the sources and searches recorded in #44915. Publication priority beyond that screen remains unverified.
