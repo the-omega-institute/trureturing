@@ -369,6 +369,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/final-report-seed/mise.toml
+            /Meta/report-publisher-facts/mise.toml
             /Meta/omegamath-verifier/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
