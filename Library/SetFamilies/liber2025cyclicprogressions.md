@@ -14,9 +14,11 @@ triage: anchor
 
 # Benjamin Liber on cyclic Van der Waerden hypergraphs
 
-Benjamin Liber, *On the Independence Numbers of the Cyclic Van der Waerden Hypergraphs*, arXiv:2509.07926v2, 17 September 2025. [Versioned record](https://arxiv.org/abs/2509.07926v2)
+Benjamin Liber, *On the Independence Numbers of the Cyclic Van der Waerden Hypergraphs*, arXiv:2509.07926v2, 17 September 2025.
 
-## Source locator
+## Verified locator
+
+[Versioned record](https://arxiv.org/abs/2509.07926v2)
 
 Section 5, p. 12, states
 
