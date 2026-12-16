@@ -63,19 +63,21 @@ internal sealed class GuptaSharpOddSemiprimeDocument : IScribeDocumentDefinition
             And(Call("Odd", q), new Formula.Relation(p, FormulaRelationOperator.NotEqual, q)))));
         return All("V", Call("Type", F.Id("u")), All("p", F.Id("Nat"), All("q", F.Id("Nat"),
             Logic(Par(scope), FormulaLogicOperator.Implies,
-                All("G", Call("SimpleGraph", v), All("label", Call("Equiv", cyclic, v),
-                    Logic(Par(edge), FormulaLogicOperator.Implies,
-                        Par(Logic(sharp, FormulaLogicOperator.Iff, Par(criterion))))))))));
+                Seq(Left, Open,
+                    All("G", Call("SimpleGraph", v), All("label", Call("Equiv", cyclic, v),
+                        Logic(Par(edge), FormulaLogicOperator.Implies,
+                            Par(Logic(sharp, FormulaLogicOperator.Iff, Par(criterion)))))),
+                    Right, Close)))));
     }
 
-    private static Formula Bind(FormulaQuantifier quantifier, string name, Formula type, Formula body) =>
-        new Formula.Bind(quantifier, FormulaIdentifier.Create(name), type, body);
+    private static Formula Bind(Formula quantifier, string name, Formula type, Formula body) =>
+        Seq(quantifier, Sp, F.Id(name), Sp, InMacro, Sp, type, Comma, Sp, body);
 
     private static Formula All(string name, Formula type, Formula body) =>
-        Bind(FormulaQuantifier.ForAll, name, type, body);
+        Bind(Forall, name, type, body);
 
     private static Formula Exists(string name, Formula type, Formula body) =>
-        Bind(FormulaQuantifier.Exists, name, type, body);
+        Bind(F.Exists, name, type, body);
 
     private static Formula Lambda(string name, Formula type, Formula body) =>
         Par(Seq(F.Id("fun"), Sp, Par(Seq(F.Id(name), Colon, type)), Sp, Mapsto, Sp, body));

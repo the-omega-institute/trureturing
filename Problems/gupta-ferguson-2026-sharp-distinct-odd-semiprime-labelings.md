@@ -16,6 +16,7 @@ motivation_gids:
 Gupta, Ferguson, A. Iosevich, J. Iosevich, Tian and Song ask in Question 12.1 of *Additive energy and Fourier complexity of graphs* about replacing the Boolean constraints of Section 4 by a structural description. This dossier takes the clause “at orders with several distinct prime divisors” at orders $N=pq$ for distinct odd primes $p$ and $q$. [Question 12.1](https://arxiv.org/html/2610.31807v1#S12.Thmtheorem1)
 
 For every simple graph $G$ with an edge and every fixed bijection $\pi$ from $\mathbb Z/N\mathbb Z$ to its vertices, is the labeling sharp in Definition 3.12 if and only if there exist a unit $a$ and a nonempty set $S\subseteq\mathbb Z/N\mathbb Z$ such that
+
 $$
 a^2=1,\qquad S=-aS,\qquad S\cap (1-a)(\mathbb Z/N\mathbb Z)=\varnothing,\qquad
 G.\operatorname{Adj}(\pi x,\pi y)\ \Longleftrightarrow\ y-ax\in S\quad\text{for all }x,y?

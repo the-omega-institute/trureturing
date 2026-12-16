@@ -56,7 +56,7 @@ def PowerOfTwoClassification : (r : ℕ) →
   | r + 1, A => ∃ P : ParityStepSets r A, PassesScalarTests P
 
 open scoped Classical in
-theorem fourierAdjacency_eq_fourierMatrix {V : Type*} {N : ℕ} [NeZero N]
+private theorem fourierAdjacency_eq_fourierMatrix {V : Type*} {N : ℕ} [NeZero N]
     (G : SimpleGraph V) (π : ZMod N ≃ V) :
     fourierAdjacency (G.comap π) = fourierMatrix (cyclicAdjacency G π) := by
   have hs : (Real.sqrt N : ℂ) * Real.sqrt N = N := by
