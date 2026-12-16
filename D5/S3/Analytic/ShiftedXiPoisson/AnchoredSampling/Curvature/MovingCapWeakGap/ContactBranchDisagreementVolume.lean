@@ -60,8 +60,7 @@ open MovingCapWeakGap.ContactSublevelVolume
 
 open private angle_in_basis from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
-open private coordinateMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 
 private theorem exact_reflected_slice {c t b : ℝ} {x : ℝ × ℝ} {u v : ℝ}
     (hCap : c ∈ Icc 0 1) (hx : x ∈ depthTriangle 1) (hb : |t*b| < 1) :
@@ -214,8 +213,7 @@ theorem scaled_rotation_extension {rho k r q : ℝ}
     ring
 
 open WeightedCappedLimit QuarticDepthInfima SignedDirectionGain
-open private coordinateMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 open private moving_joint_mixed_exact from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
 open private jointSeparation_exact from
@@ -228,7 +226,7 @@ def rotatedSeparation (rho k : ℝ) (p : MixedParam) : ℝ :=
   let v := axisGapCoord rho ref
   capSep rho sample*(v^2-u^2) - 4*(p.1^2*capMix rho sample)*u*v
 
-private theorem actual_rotation_coefficients {rho k t : ℝ} {x z : ℝ × ℝ}
+theorem actual_rotation_coefficients {rho k t : ℝ} {x z : ℝ × ℝ}
     (ht : 0 < t) (hRoot : anchorRadialNumerator rho = 0)
     (hCap : capAt rho (t,k) ∈ Ioo 0 1) (hDen : 1-t*k ≠ 0)
     (hr : 0 < z.1) (hz : depths (t,z) ∈ depthTriangle 1) :

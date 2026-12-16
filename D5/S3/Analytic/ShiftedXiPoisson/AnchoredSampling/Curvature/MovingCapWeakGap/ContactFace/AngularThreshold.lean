@@ -264,7 +264,7 @@ private theorem eigengap_rate {rho k : ℝ} (hrho : rho ∈ Ioo 0 1) (hk : 0 < k
 private theorem diagonal_depth_norm (r k : ℝ) : ‖((r,r) : ℝ × ℝ)-(k,k)‖ = |r-k| := by
   simp [Prod.norm_def,Real.norm_eq_abs]
 
-private theorem reduced_face_minimum {rho k H D : ℝ}
+theorem reduced_face_minimum {rho k H D : ℝ}
     (hrho : rho ∈ Ioo 0 1) (hk : 0 < k) (hH : 0 < H) (hD : 0 < D)
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (2*H) (2*D)) :

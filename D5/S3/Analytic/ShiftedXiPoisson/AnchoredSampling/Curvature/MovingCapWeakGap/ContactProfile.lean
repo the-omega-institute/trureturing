@@ -21,7 +21,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open JointDirectionReduction
 open FixedCapWeakGap FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit QuarticDepthInfima
 
-open private coordinateMixed anchor_mixed from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
+open private anchor_mixed from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private mixedCoefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
@@ -193,8 +194,7 @@ private theorem moving_scaled_mixed_exact {rho c t w r q : ℝ}
   dsimp [g, j, m, x, u]
   field_simp [hm.ne', hX, hJNe]
 
-open private coordinateMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 open private outerScaledMixed outerScaledMixed_exact jointSeparation_exact
   pointwise_direction_minimum scaledGain_factor from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction

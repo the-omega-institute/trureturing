@@ -18,8 +18,7 @@ open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap WeightedCappedLimit QuarticDepthInfima
-open private coordinateMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 
 noncomputable section
 
@@ -82,7 +81,8 @@ private theorem outerScaledMixed_exact {rho t r q : ℝ}
   ring
 
 open FiniteScaleGapComparison FixedCapAnchorRadial SignedDirectionGain WeightedCappedLimit
-open private coordinateMixed anchor_mixed radial_numerator_slope from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
+open private anchor_mixed radial_numerator_slope from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private mixedCoefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
@@ -337,9 +337,11 @@ private theorem jointSeparation_exact {c t r q : ℝ} (hc : c ∈ Ioo 0 1) (ht :
     (outerScaledDiagonal c gapDirection (t, r, q))]
 
 open WeightedCappedLimit SignedDirectionGain
-open private exact_directional_minimum coordinateMixed from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
+open private exact_directional_minimum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
-open private direction_norm direction_basis_image from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain (direction_norm)
+open private direction_basis_image from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
 
 private theorem direction_eq_or_eq_neg_of_line {T B a b u v : ℝ} (hT : 0 < T)

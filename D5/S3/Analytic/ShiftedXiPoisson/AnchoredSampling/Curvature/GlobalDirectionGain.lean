@@ -263,7 +263,7 @@ private theorem diagonal_path {rho z : ℝ} {gapRatio deficitRatio : ℝ → ℝ
   have hAdd := hessian_add_weights (α := 1) (β := 0) (γ := t ^ 5) ⟨hrho.1, hrho.2.le⟩ hp
   simpa only [anchor, outer, zero_mul, add_zero] using hAdd.symm
 
-private theorem direction_norm (a b : ℝ) :
+theorem direction_norm (a b : ℝ) :
     euclideanSquare (a • meanDirection + b • gapDirection) = a ^ 2 + b ^ 2 := by
   let s := Real.sqrt 2 / 2
   have hs : s ^ 2 = 1 / 2 := half_sqrt_two_sq

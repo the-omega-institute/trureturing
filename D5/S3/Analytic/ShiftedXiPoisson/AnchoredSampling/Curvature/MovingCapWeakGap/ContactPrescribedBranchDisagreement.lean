@@ -156,8 +156,7 @@ open WeightedCappedLimit SignedDirectionGain
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactSublevelVolume
 open private direction_basis_image from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
-open private coordinateMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 open private angle_in_basis from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
 
