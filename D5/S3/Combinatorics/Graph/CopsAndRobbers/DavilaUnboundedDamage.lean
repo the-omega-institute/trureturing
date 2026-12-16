@@ -1,9 +1,16 @@
 /- GID: D5/S3/Combinatorics/Graph/CopsAndRobbers/DavilaUnboundedDamage
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/CopsAndRobbers/DavilaUnboundedDamage
-   mirror-E: none(waiver:kernel-checked-refutation)
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
+   utility: none
    digest: Finite connected claw-free graphs have unbounded zombie-to-ordinary damage ratios. -/
+
+/-
+proof_shape: result: content through the uniform midpoint and damage bounds.
+escape_witness: none claimed for admission.
+admission_basis: open-problem-resolution (#44917)
+-/
 
 import D5.S3.Combinatorics.Graph.CopsAndRobbers.DavilaClawFreeRefutation
 import Mathlib.Algebra.Group.Fin.Basic
@@ -240,6 +247,21 @@ private theorem stationary_scores_in_start_region (c : V) (region : V → A)
   have hsafe := (step R hp hq hc).1
   exact ⟨hsafe, hregion hsafe⟩
 
+omit [Fintype V] in
+/-- At distance two a zombie must take the unique common neighbor. -/
+private theorem zombie_forced_through_midpoint {hG : G.Connected} {c r w d : V}
+    (gap : ¬ Move G c r) (hc : G.Adj c w) (hr : G.Adj w r)
+    (unique : ∀ v, G.Adj c v → G.Adj v r → v = w)
+    (legal : (zombie G hG).legal c r d) : d = w := by
+  have he : G.edist c r = 2 :=
+    (G.edist_eq_two_iff).mpr ⟨fun h => gap (Or.inl h), fun h => gap (Or.inr h),
+      ⟨w, (G.mem_commonNeighbors).mpr ⟨hc, hr.symm⟩⟩⟩
+  have hd2 : G.dist c r = 2 := by simp [SimpleGraph.dist, he]
+  rcases legal with ⟨h, _⟩ | ⟨_, hcd, hdr⟩
+  · exact (gap (Or.inl h)).elim
+  · rw [hd2] at hdr
+    exact unique d hcd (SimpleGraph.dist_eq_one_iff_adj.mp hdr)
+
 /-- A successor rule forcing the pursuer to remain two steps behind a robber
 with a spanning orbit lets the robber score every vertex. -/
 private theorem full_damage_of_forced_successor [Nonempty V] (P : PursuitRule V) (step : V → V)
@@ -288,21 +310,21 @@ variable {k : ℕ}
 
 private theorem ordinary_at_most_three (k : ℕ) : dmg (graph k) ≤ 3 := by
   classical
-  have core_safe {v : Vertex k} (h : ¬ Move (graph k) 0 v) : ¬ core v := by
+  have outside_core_of_safe {v : Vertex k} (h : ¬ Move (graph k) 0 v) : ¬ core v := by
     intro hv
     apply h
     by_cases he : (0 : Vertex k) = v
     · exact Or.inl he
     · exact Or.inr (Or.inr ⟨he, Or.inl rfl, hv⟩)
   obtain ⟨C, hC⟩ := stationary_scores_in_start_region (G := graph k) 0
-    (fun v => v.val / 5) (fun _ _ hu hv => move_preserves_block (core_safe hu) (core_safe hv))
+    (fun v => v.val / 5) (fun _ _ hu hv => move_preserves_block (outside_core_of_safe hu) (outside_core_of_safe hv))
   have hbound : CanBound (graph k) (ordinary (graph k)) 3 := by
     refine ⟨C, fun R => ?_⟩
     have hcard : ({1, 2, 3} : Finset ℕ).card = 3 := by decide
     rw [← hcard]
     apply Finset.card_le_card_of_injOn (fun v : Vertex k => v.val % 5)
     · intro v hv
-      have hout := core_safe (hC R v hv).1
+      have hout := outside_core_of_safe (hC R v hv).1
       unfold core at hout
       simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton]
       omega
@@ -335,16 +357,8 @@ private theorem forced_step {c d : Vertex k} (h : (zombie (graph k) (connected k
     change (graph k).Adj (c + 1) (c + (1 + 1))
     rw [← add_assoc]
     exact cycle_edge (c + 1)
-  have hd2 : (graph k).dist c (c + 2) = 2 := by
-    have hlow := (connected k).one_lt_dist_of_ne_of_not_adj
-      (fun he => safe_two_steps c (Or.inl he)) (two_steps_not_adjacent c)
-    have hu := (graph k).dist_le (.cons (cycle_edge c) (.cons hmid .nil))
-    simp only [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_nil] at hu
-    omega
-  rcases h with ⟨he, _⟩ | ⟨_, hcd, hd⟩
-  · exact (safe_two_steps c (Or.inl he)).elim
-  · rw [hd2] at hd
-    exact unique_midpoint hcd (SimpleGraph.dist_eq_one_iff_adj.mp hd)
+  exact zombie_forced_through_midpoint (safe_two_steps c) (cycle_edge c) hmid
+    (fun _ => unique_midpoint) h
 
 open Fin.NatCast in
 private theorem orbit_add (c : Vertex k) (n : ℕ) :
@@ -367,7 +381,6 @@ private theorem zombie_eq_order (k : ℕ) : zdmg (graph k) (connected k) = 5 * k
       Fin.ext (Nat.mod_eq_of_lt offset.isLt)
     refine ⟨offset.val, ?_⟩
     rw [orbit_add, hc]
-    change ((c + offset) + 1) + 1 = v
     calc
       ((c + offset) + 1) + 1 = offset + (c + 2) := by
         rw [add_comm c offset, add_assoc, add_assoc]
