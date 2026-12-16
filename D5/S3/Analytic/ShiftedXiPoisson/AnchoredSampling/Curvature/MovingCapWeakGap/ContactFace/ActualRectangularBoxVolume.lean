@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none
-   digest: Uniform volume error on feasible reflected rectangles. -/
+   digest: Localization and uniform volume error on feasible reflected boxes. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ReflectedGrowingBoxVolume
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ActualBoxVolumeRate
@@ -35,15 +35,16 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchVariableGeometry
 
 private theorem quadratic_model_sublevels_localized
-    {A G c ell L : ℝ} (hA : 0 < A) (hG : 0 < G) (hc : 0 < c) :
+    {A G c ell L allowance : ℝ}
+    (hA : 0 < A) (hG : 0 < G) (hc : 0 < c) (hAllowance : 0 ≤ allowance) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ B : ℝ, 1 ≤ B → ∀ L' : ℝ, |L'| ≤ |L| →
-      sublevel B ell (fun p => A*p.1.1^2+G*p.1.2^2-L'*p.1.2-c*p.2) ⊆
+      sublevel B (ell+allowance*B) (fun p => A*p.1.1^2+G*p.1.2^2-L'*p.1.2-c*p.2) ⊆
         baseBox (R*Real.sqrt B) ×ˢ Icc 0 B := by
   let m := min A (G/2)
   let K := L^2/(2*G)
   have hm : 0 < m := lt_min hA (by positivity)
   have hK : 0 ≤ K := by dsimp [K]; positivity
-  let D := (c+|ell|+K+1)/m
+  let D := (c+|ell|+K+allowance+1)/m
   have hD : 0 < D := by dsimp [D]; positivity
   let R := Real.sqrt (max 1 D)
   refine ⟨R, by simpa only [Real.sqrt_one] using
@@ -51,7 +52,7 @@ private theorem quadratic_model_sublevels_localized
   intro B hB L' hL p hp
   have hB₀ : 0 ≤ B := zero_le_one.trans hB
   have hV : p.2 ≤ B := hp.1.2.2
-  have hE : A*p.1.1^2+G*p.1.2^2-L'*p.1.2-c*p.2 < ell := hp.2
+  have hE : A*p.1.1^2+G*p.1.2^2-L'*p.1.2-c*p.2 < ell+allowance*B := hp.2
   have hQuad := quadratic_coercivity (A := A) (G := G) (L := L') (u := p.1.1)
     (b := p.1.2) hG
   have hK' : L'^2/(2*G) ≤ K := by
@@ -59,7 +60,7 @@ private theorem quadratic_model_sublevels_localized
     exact div_le_div_of_nonneg_right (sq_le_sq.mpr hL) (by positivity)
   have hStep := mul_le_mul_of_nonneg_left hV hc.le
   have hScale := mul_le_mul_of_nonneg_left hB (show 0 ≤ |ell|+K+1 by positivity)
-  have hBook : (c+|ell|+K+1)*B ≤ m*((R*Real.sqrt B)^2) := by
+  have hBook : (c+|ell|+K+allowance+1)*B ≤ m*((R*Real.sqrt B)^2) := by
     rw [mul_pow,Real.sq_sqrt hB₀,Real.sq_sqrt (hD.le.trans (le_max_right 1 D))]
     have hDB := mul_le_mul_of_nonneg_right (le_max_right 1 D) hB₀
     calc
@@ -128,12 +129,15 @@ theorem actual_rectangular_volume_bound :
             let region := baseBox (Rbox*Real.sqrt width) ×ˢ Icc 0 width
             ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
               (∀ r ∈ I, E r = E m → r = m) ∧
-              (∀ p ∈ region, let z := sampleMap t d m p;
+              (∀ p ∈ box width, let z := sampleMap t d m p;
                 depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) ∧
               let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
               let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
               let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
-              let V := volume.real ((plus ∆ minus) ∩ sampleMap t d m '' region)
+              let whole := (plus ∆ minus) ∩ sampleMap t d m '' box width
+              let restricted := (plus ∆ minus) ∩ sampleMap t d m '' region
+              let V := volume.real whole
+              whole = restricted ∧
               |V/(t^4*d^3*(Real.sqrt width)^3) -
                 16*k*(Real.sqrt (2*a))^3/(3*G*Real.sqrt (H+D))| ≤ C*width⁻¹ + L*(e*width) := by
   intro readH rho hRoot k H D a G energy Q
@@ -149,7 +153,7 @@ theorem actual_rectangular_volume_bound :
   refine ⟨W,R,T,h0,hW,hR,hT,hClass,?_⟩
   intro ell
   obtain ⟨Rbox,hRbox,hSupport⟩ := quadratic_model_sublevels_localized
-    (ell := ell) (L := 4*k*a) (add_pos hH hD) hG (show 0 < 2*a by positivity)
+    (ell := ell) (L := 4*k*a) (add_pos hH hD) hG (show 0 < 2*a by positivity) hK
   let L0 := K*Rbox
   have hL0 : 0 ≤ L0 := mul_nonneg hK (zero_le_one.trans hRbox)
   refine ⟨Rbox,zero_lt_one.trans_le hRbox,?_⟩
@@ -179,17 +183,18 @@ theorem actual_rectangular_volume_bound :
     have hS : 1 ≤ Real.sqrt width := by
       simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hwidth
     exact one_le_mul_of_one_le_of_one_le hRbox hS
-  obtain ⟨m,hm,hMin,hUnique,hEnergy⟩ := hUniform t w width (Rbox*Real.sqrt width) ht
-    htδ hwδ hw hwidth hFitWidth hHorizontal hWidthHorizontal y hy hQ
-  have hFit (p : Domain) (hp : p ∈ region) :
+  obtain ⟨m,hm,hMin,hUnique,hEnergy⟩ := hUniform t w width ht htδ hwδ hw hwidth hFitWidth y hy hQ
+  have hWide := hEnergy width hwidth le_rfl
+  have hNarrow := hEnergy (Rbox*Real.sqrt width) hHorizontal hWidthHorizontal
+  have hFit (p : Domain) (hp : p ∈ box width) :
       let z := sampleMap t d m p
       depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1 := by
     rcases p with ⟨⟨u,b⟩,v⟩
-    obtain ⟨hz,hb,_,_⟩ := hEnergy u v b (abs_le.mpr hp.1.1)
+    obtain ⟨hz,hb,_,_⟩ := hWide u v b (abs_le.mpr hp.1.1)
       ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1
     exact ⟨hz,hb⟩
   refine ⟨m,hm,hMin,hUnique,hFit,?_⟩
-  intro gate plus minus V
+  intro gate plus minus whole restricted V
   let fP (z : ℝ × ℝ) := (H+D)*z.1^2+G*z.2^2-4*k*a*z.2
   let fN (z : ℝ × ℝ) := (H+D)*z.1^2+G*z.2^2+4*k*a*z.2
   have hP₀ : Measurable fP := by dsimp [fP]; fun_prop
@@ -220,20 +225,61 @@ theorem actual_rectangular_volume_bound :
   have hsn' : volume (box width ∩ {p : Domain | |fN p.1 - 2*a*p.2 - ell| ≤ η}) ≤
       ENNReal.ofReal (Cn * width * η) := by
     simpa only [fN, neg_mul, sub_neg_eq_add] using hsn
-  have hSupportP : sublevel width ell (fun p => fP p.1-2*a*p.2) ⊆ region :=
+  have hSupportP : sublevel width (ell+K*width) (fun p => fP p.1-2*a*p.2) ⊆ region :=
     hSupport width hwidth (4*k*a) le_rfl
-  have hSupportN : sublevel width ell (fun p => fN p.1-2*a*p.2) ⊆ region := by
+  have hSupportN : sublevel width (ell+K*width) (fun p => fN p.1-2*a*p.2) ⊆ region := by
     simpa only [fN, neg_mul, sub_neg_eq_add] using
       hSupport width hwidth (-(4*k*a)) (by rw [abs_neg])
+  have hShift : ell ≤ ell+K*width := le_add_of_nonneg_right (by positivity)
+  let invP (β : ℝ) := Real.arcsin (t*β)
+  let invN (β : ℝ) := Real.pi-invP β
+  let read (angle : ℝ → ℝ) (p : Domain) :=
+    let z := sampleMap t d m p
+    (energy (t,w) (depths (t,z.1),angleDirection y.2 (angle z.2)) -
+      (Q (t,w)+t^2*E m))/(t^4*d^2)
+  have hBudget : K*(e*width*width) ≤ K*width := by
+    calc
+      _ ≤ K*(1*width) := mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right hFitWidth.le (by positivity)) hK
+      _ = _ := by rw [one_mul]
+  have limitShift {x q : ℝ} (h : |x-q| ≤ K*(e*width*width)) (hx : x < ell) :
+      q < ell+K*width := by
+    have hq := (neg_le_of_abs_le (h.trans hBudget))
+    linarith
+  have hActual (p : Domain) (hp : p ∈ box width) :
+      read invP p < ell ∨ read invN p < ell → p ∈ region := by
+    rcases p with ⟨⟨u,b⟩,v⟩
+    obtain ⟨_,_,hpRate,hnRate⟩ := hWide u v b (abs_le.mpr hp.1.1)
+      ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1
+    have hP : fP (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2-4*k*a*b := by
+      dsimp [fP]
+      ring
+    have hN : fN (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2+4*k*a*b := by
+      dsimp [fN]
+      ring
+    rintro (h | h)
+    · apply hSupportP
+      refine ⟨hp,?_⟩
+      change fP (u,b)-2*a*v < ell+K*width
+      rw [hP]
+      exact limitShift hpRate h
+    · apply hSupportN
+      refine ⟨hp,?_⟩
+      change fN (u,b)-2*a*v < ell+K*width
+      rw [hN]
+      exact limitShift hnRate h
   have hCmp := actual_box_error_on_subregion (rho := rho) (w := w) (Q := Q (t,w))
     (E := E m) (ell := ell) (η := η) ht hd
     ((zero_le_one : (0:ℝ) ≤ 1).trans hwidth) ha hη y.2 hP₀ hN₀
-    (by positivity) (by positivity) hsp hsn' hSubset hSupportP hSupportN hFit
-  have hError : |V/(t^4*d^3)-modelMass width (H+D) G a k ell| ≤
-      Cp * width * η + Cn * width * η := by
-    apply hCmp
+    (by positivity) (by positivity) hsp hsn' hSubset
+    (fun _ hp => hSupportP ⟨hp.1,hp.2.trans_le hShift⟩)
+    (fun _ hp => hSupportN ⟨hp.1,hp.2.trans_le hShift⟩) hFit hActual
+  have hCompared : whole = restricted ∧
+      |volume.real restricted/(t^4*d^3)-modelMass width (H+D) G a k ell| ≤
+        Cp*width*η+Cn*width*η := by
+    refine hCmp ?_ ?_
     · rintro ⟨⟨u,b⟩,v⟩ hp
-      have he := (hEnergy u v b (abs_le.mpr hp.1.1)
+      have he := (hNarrow u v b (abs_le.mpr hp.1.1)
         ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1).2.2.1
       have hForm : fP (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2-4*k*a*b := by
         dsimp [fP]
@@ -242,7 +288,7 @@ theorem actual_rectangular_volume_bound :
       rw [hScaleBound]
       exact he
     · rintro ⟨⟨u,b⟩,v⟩ hp
-      have he := (hEnergy u v b (abs_le.mpr hp.1.1)
+      have he := (hNarrow u v b (abs_le.mpr hp.1.1)
         ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1).2.2.2
       have hForm : fN (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2+4*k*a*b := by
         dsimp [fN]
@@ -251,8 +297,12 @@ theorem actual_rectangular_volume_bound :
       rw [hScaleBound]
       exact he
 
+  obtain ⟨hEquality,hError⟩ := hCompared
+  refine ⟨hEquality,?_⟩
   change |V / (t^4*d^3*(Real.sqrt width)^3) - _| ≤ C*width⁻¹ + L*(e*width)
   rw [← div_div]
+  change |(volume.real whole / (t^4*d^3)) / (Real.sqrt width)^3 - _| ≤ _
+  rw [hEquality]
   apply normalized_error_for_growing_width hwidth
     (M := modelMass width (H+D) G a k ell) (L := (Cp+Cn)*L0) (C := C)
   · convert hError using 1

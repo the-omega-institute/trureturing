@@ -432,8 +432,8 @@ theorem actual_reflected_face_rate :
           ∀ z ∈ cappedUnitDirections, Energy (t,w) z = Q (t,w) →
             z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
       ∃ δ > 0, δ ≤ T ∧
-        ∀ (t w B h : ℝ), 0 < t → t < δ → |w-k| < δ → W t < w →
-          1 ≤ B → (t+|w-k|)*B < 1 → 1 ≤ h → h ≤ B →
+        ∀ (t w B : ℝ), 0 < t → t < δ → |w-k| < δ → W t < w →
+          1 ≤ B → (t+|w-k|)*B < 1 →
           ∀ y ∈ cappedUnitDirections, Energy (t,w) y = Q (t,w) →
           let x := scaledDepth t y.1
           let d := w-W t
@@ -441,7 +441,7 @@ theorem actual_reflected_face_rate :
           let I := Icc (k-R) (k+R)
           ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
             (∀ r ∈ I, E r = E m → r = m) ∧
-            ∀ u v b : ℝ, |u| ≤ h → |v| ≤ B → |b| ≤ h → 0 ≤ v →
+            ∀ (h : ℝ), 1 ≤ h → h ≤ B → ∀ u v b : ℝ, |u| ≤ h → |v| ≤ B → |b| ≤ h → 0 ≤ v →
               let r := m+t*d*u
               let z : ℝ × ℝ := (r,r+t^2*d*v)
               let α := Real.arcsin (t*(t*d*b))
@@ -527,7 +527,7 @@ theorem actual_reflected_face_rate :
     (hStat.and (hBranch.and (hJ'.and (hCapping.and (hGeo.and hIW')))))))))
   obtain ⟨δ',hδ',hIn⟩ := Metric.eventually_nhds_iff_ball.mp hInputs
   refine ⟨min δ' (min T T₁),lt_min hδ' (lt_min hT hT₁),min_le_right _ _,?_⟩
-  intro t w B h ht ht' hw hwW hB heB hh hWidth y hy hyQ x d E I
+  intro t w B ht ht' hw hwW hB heB y hy hyQ x d E I
   let p : ℝ × ℝ := (t,w)
   have hp : p ∈ Metric.ball (0,k) δ' := by
     rw [Metric.mem_ball,Prod.dist_eq,max_lt_iff,Real.dist_eq,Real.dist_eq,sub_zero,abs_of_pos ht]
@@ -593,7 +593,7 @@ theorem actual_reflected_face_rate :
   have hxDep : depths (t,x) ∈ depthTriangle 1 := hDepth ▸ hy.1
   have hMinLoc : IsLocalMin E m := hMin.isLocalMin (Icc_mem_nhds hm.1 hm.2)
   have heS : t+|w-k| < δ := eEq ▸ hpSmall.trans_le (min_le_left _ _)
-  intro u v b hu hv hb hv₀ r z α qp qn Base even odd
+  intro h hh hWidth u v b hu hv hb hv₀ r z α qp qn Base even odd
   let dir := movingJointDirection rho (capAt rho p) w (t,x)
   have hxS : x = s p := hxE
   have hxRight : 0 < x.1 := by rw [hxS]; exact hpGeo.1
@@ -740,13 +740,13 @@ theorem actual_localized_box_volume_bound :
   intro t w width ht htδ hwδ hw hWidth hFitWidth y hy hQ x d E I e
   have hwidth : 1 ≤ width := (le_max_left ..).trans hWidth
   have hB₀ : B₀ ≤ width := (le_max_right ..).trans hWidth
-  obtain ⟨m,hm,hMin,hUnique,hEnergy⟩ := hUniform t w width width ht
-    htδ hwδ hw hwidth hFitWidth hwidth le_rfl y hy hQ
+  obtain ⟨m,hm,hMin,hUnique,hEnergy⟩ := hUniform t w width ht
+    htδ hwδ hw hwidth hFitWidth y hy hQ
   have hFit (p : Domain) (hp : p ∈ box width) :
       let z := sampleMap t d m p
       depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1 := by
     rcases p with ⟨⟨u,b⟩,v⟩
-    obtain ⟨hz,hb,_,_⟩ := hEnergy u v b (abs_le.mpr hp.1.1)
+    obtain ⟨hz,hb,_,_⟩ := hEnergy width hwidth le_rfl u v b (abs_le.mpr hp.1.1)
       ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1
     exact ⟨hz,hb⟩
   refine ⟨m,hm,hMin,hUnique,hFit,?_⟩
@@ -778,7 +778,7 @@ theorem actual_localized_box_volume_bound :
       Cp * width * η + Cn * width * η := by
     apply hCmp
     · rintro ⟨⟨u,b⟩,v⟩ hp
-      have he := (hEnergy u v b (abs_le.mpr hp.1.1)
+      have he := (hEnergy width hwidth le_rfl u v b (abs_le.mpr hp.1.1)
         ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1).2.2.1
       have hForm : fP (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2-4*k*a*b := by
         dsimp [fP]
@@ -787,7 +787,7 @@ theorem actual_localized_box_volume_bound :
       rw [hScaleBound]
       exact he
     · rintro ⟨⟨u,b⟩,v⟩ hp
-      have he := (hEnergy u v b (abs_le.mpr hp.1.1)
+      have he := (hEnergy width hwidth le_rfl u v b (abs_le.mpr hp.1.1)
         ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1).2.2.2
       have hForm : fN (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2+4*k*a*b := by
         dsimp [fN]

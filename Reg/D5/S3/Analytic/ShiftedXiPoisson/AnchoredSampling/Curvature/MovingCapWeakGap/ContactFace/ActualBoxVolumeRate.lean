@@ -159,8 +159,8 @@ private noncomputable def variableWidthEnergyArena : Arena where
           ∀ z ∈ cappedUnitDirections, Energy (t,w) z = Q (t,w) →
             z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
       ∃ δ > 0, δ ≤ T ∧
-        ∀ (t w B h : ℝ), 0 < t → t < δ → |w-k| < δ → W t < w →
-          1 ≤ B → (t+|w-k|)*B < 1 → 1 ≤ h → h ≤ B →
+        ∀ (t w B : ℝ), 0 < t → t < δ → |w-k| < δ → W t < w →
+          1 ≤ B → (t+|w-k|)*B < 1 →
           ∀ y ∈ cappedUnitDirections, Energy (t,w) y = Q (t,w) →
           let x := scaledDepth t y.1
           let d := w-W t
@@ -168,7 +168,7 @@ private noncomputable def variableWidthEnergyArena : Arena where
           let I := Icc (k-R) (k+R)
           ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
             (∀ r ∈ I, E r = E m → r = m) ∧
-            ∀ u v b : ℝ, |u| ≤ h → |v| ≤ B → |b| ≤ h → 0 ≤ v →
+            ∀ (h : ℝ), 1 ≤ h → h ≤ B → ∀ u v b : ℝ, |u| ≤ h → |v| ≤ B → |b| ≤ h → 0 ≤ v →
               let r := m+t*d*u
               let z : ℝ × ℝ := (r,r+t^2*d*v)
               let α := Real.arcsin (t*(t*d*b))

@@ -60,12 +60,15 @@ private noncomputable def rectangularVolumeArena : Arena where
             let region := baseBox (Rbox*Real.sqrt width) ×ˢ Icc 0 width
             ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
               (∀ r ∈ I, E r = E m → r = m) ∧
-              (∀ p ∈ region, let z := sampleMap t d m p;
+              (∀ p ∈ box width, let z := sampleMap t d m p;
                 depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) ∧
               let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
               let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
               let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
-              let V := volume.real ((plus ∆ minus) ∩ sampleMap t d m '' region)
+              let whole := (plus ∆ minus) ∩ sampleMap t d m '' box width
+              let restricted := (plus ∆ minus) ∩ sampleMap t d m '' region
+              let V := volume.real whole
+              whole = restricted ∧
               |V/(t^4*d^3*(Real.sqrt width)^3) -
                 16*k*(Real.sqrt (2*a))^3/(3*G*Real.sqrt (H+D))| ≤ C*width⁻¹ + L*(e*width)
 
