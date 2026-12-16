@@ -16,7 +16,9 @@
    Private predicate definitions: attaches, adj, IsKApexTree, HasEqualityProfile.
 -/
 
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum.RealSqrt
 
