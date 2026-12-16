@@ -3,8 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.claim; result=D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result; claim=D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.claim
-   digest: The fixed-support maximum for two F5-free color layers yields a five-vertex refutation. -/
+   utility: none
+   digest: The exact total for two layers at fixed support counts every support edge once and every edge unused by F5 twice. -/
 
 import D5.S3.Combinatorics.Hypergraphs.ZhangThresholdIndependenceRefutation
 import Mathlib.Algebra.BigOperators.Fin
@@ -105,43 +105,5 @@ theorem fixedSupportMaximum {n : ℕ} (U : KHypergraph 3 (Fin n)) :
   · rintro m ⟨H, hU, hfree, rfl⟩
     rw [Fin.sum_univ_two, ← Finset.card_union_add_card_inter, hU]
     exact Nat.add_le_add_left (Finset.card_le_card (overlap_subset_unusedEdges hU hfree)) _
-
-/-- Conjecture 23 bounds the sum of edge counts over the layers for `0 < n` and `2 ≤ p`. -/
-def claim : Prop :=
-  ∀ (n p : ℕ) (H : Fin p → KHypergraph 3 (Fin n)),
-    0 < n → 2 ≤ p → ¬ HasTwoColoredF5 H →
-      (∑ i, (H i).edges.card) ≤
-        max (n.choose 3) (p * (n / 3) * ((n + 1) / 3) * ((n + 2) / 3))
-
-private def star : KHypergraph 3 (Fin 5) where
-  edges := (Finset.univ.powersetCard 3).filter fun e => 0 ∈ e
-  uniform _ he := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp he).1).2
-
-private theorem star_has_no_support_F5 (f : Fin 5 ↪ Fin 5) : ¬ IsF5Embedding star f := by
-  rintro ⟨h₁, h₂, h₃⟩
-  obtain ⟨a, ha, ha₀⟩ := Finset.mem_map.mp (Finset.mem_filter.mp h₁).2
-  obtain ⟨b, hb, hb₀⟩ := Finset.mem_map.mp (Finset.mem_filter.mp h₂).2
-  obtain ⟨c, hc, hc₀⟩ := Finset.mem_map.mp (Finset.mem_filter.mp h₃).2
-  have hab : a = b := f.injective (ha₀.trans hb₀.symm)
-  have hac : a = c := f.injective (ha₀.trans hc₀.symm)
-  have emptyIntersection : ∀ v : Fin 5,
-      v ∈ ({0, 1, 2} : Finset (Fin 5)) → v ∈ ({0, 1, 3} : Finset (Fin 5)) →
-      v ∈ ({2, 3, 4} : Finset (Fin 5)) → False := by decide
-  exact emptyIntersection a ha (hab ▸ hb) (hac ▸ hc)
-
-/-- Both copies of the star give twelve colored edges, exceeding both bounds. -/
-theorem result : ¬ claim := by
-  intro h
-  obtain ⟨H, _, hfree, htotal⟩ := (fixedSupportMaximum star).1
-  have allUnused : unusedEdges star = star.edges := by
-    classical
-    ext e
-    exact ⟨fun he => (Finset.mem_filter.mp he).1, fun he =>
-      Finset.mem_filter.mpr ⟨he, fun ⟨f, hf, _⟩ => star_has_no_support_F5 f hf⟩⟩
-  have bound := h 5 2 H (by decide) (by decide) hfree
-  rw [htotal, allUnused] at bound
-  have violatesBound : ¬ (star.edges.card + star.edges.card ≤
-      max (Nat.choose 5 3) (2 * (5 / 3) * ((5 + 1) / 3) * ((5 + 2) / 3))) := by decide
-  exact violatesBound bound
 
 end D5.S3.Combinatorics.Hypergraphs.WangWangYangF5Refutation

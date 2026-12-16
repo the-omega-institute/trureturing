@@ -23,21 +23,19 @@ internal sealed class WangWangYangF5RefutationDocument : IScribeDocumentDefiniti
             Node("maximum", "Exact maximum for a fixed support", "fixedSupportMaximum", MaximumStatement(),
                 "FeasibleTotals(U) is the set of natural numbers m for which there exist two layers on the same vertices whose edge sets have union equal to edges(U), which have no exactly-two-color F5, and whose edge counts sum to m. IsGreatest asserts both membership in that set and an upper bound on every element. This holds for every support U, including the empty support. If a support copy has a doubled edge, choose available colors on its other two edges. If those colors agree, choose the opposite color on the doubled edge. Otherwise choose either color there. The resulting exactly-two-color copy forces the overlap to lie among the unused edges. The total is the cardinality of the union plus that of the overlap. The pair with all of U in layer 0 and just the unused edges in layer 1 attains the bound. Every exactly-two-color copy would have to use a layer 1 edge in a support copy, contradicting its unusedness.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo()),
-            Node("claim", "The published conjecture", "claim", Iff(F.Id("claim"), ClaimBody()),
-                "The Electronic Journal of Combinatorics, Section 5, page 22, Conjecture 23, is Conjecture 5.2 in arXiv v2. The vertex count n is positive and the layer count p is at least two. The sum counts each selected triple once per layer containing it. The two terms are the binomial coefficient and p times the product of the three displayed floors. Natural-number division by three implements those floors.",
-                DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
-            Node("result", "The repeated star refutes the conjecture", "result", new Formula.Not(Paren(ClaimBody())),
-                "Take U to be the six triples containing 0 on Fin 5. Every vertex occurs. An embedded F5 would have three edges containing 0. Injectivity would give 0 a single preimage in all three pattern edges, whose intersection is empty. Thus every edge of the star is unused. The attaining pair repeats the star and contributes twelve edge copies, exceeding both the binomial bound of ten and the floor-product bound of eight. The version restricted to sufficiently large n remains unresolved in the sources inspected.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("wang-wang-yang-2026-two-colored-f5"), ResolutionKind.Refuted)))));
+            new DocumentBlock.Section(H("The published conjecture"), Blocks(
+                Paragraph(Text("Wang, Wang, and Yang's Conjecture 23 in Section 5, page 22 of the journal article is Conjecture 5.2 in arXiv v2. The vertex count n is positive and the layer count p is at least two. The sum counts each triple once per layer containing it.")),
+                new DocumentBlock.DisplayFormula(Disp(ClaimBody())))),
+            new DocumentBlock.Section(H("The repeated star refutes the conjecture"), Blocks(
+                Paragraph(Text("Set n to 5 and p to 2. Take U to be the six triples 012, 013, 014, 023, 024, and 034 on vertices 0 through 4. Every vertex occurs. An embedded F5 would have three image edges containing 0. Injectivity would give 0 a single preimage in all three pattern edges. The first two pattern edges intersect in the pair 0, 1, which is disjoint from the third edge 2, 3, 4. Thus every edge of U is unused.")),
+                Paragraph(Ref(Prefix + "fixedSupportMaximum"),
+                    Text(" supplies a feasible attaining pair with both layers equal to U. Its total is 6 + 6 = 12. The binomial term is 10 and the floor-product term is 2 × 1 × 2 × 2 = 8. This violates the proposed bound of 10 under the conjecture's hypotheses. A version restricted to sufficiently large n remains unresolved in the sources inspected.")))))));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula statement,
-        string prose, DescribeRole role, AssessedProvenance provenance,
-        OpenProblemResolutionClaim? resolution = null) =>
+        string prose, DescribeRole role, AssessedProvenance provenance) =>
         Describe.Lean(DescribeId.Create("wang-wang-yang-f5-" + id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(Disp(statement)), provenance,
-            Blocks(Paragraph(Text(prose))), role, resolution);
+            Blocks(Paragraph(Text(prose))), role);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);

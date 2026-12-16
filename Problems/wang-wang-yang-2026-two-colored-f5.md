@@ -5,7 +5,7 @@ doi: 10.37236/14444
 url: https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i4p18
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result
+  - D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.fixedSupportMaximum
 ---
 
 # A five-vertex counterexample to the two-colored F5 bound
@@ -33,7 +33,7 @@ conjecture from the paper's concluding remarks.
 
 | Source clause | Lean counterpart |
 | --- | --- |
-| $n>0$ vertices, $p$ layers with $p\ge2$ | `Fin n`, `Fin p`, `0 < n`, and `2 ≤ p` in `claim`. The change to zero-based labels is a relabeling. |
+| $n>0$ vertices, $p$ layers with $p\ge2$ | `Fin n`, `Fin p`, `0 < n`, and `2 ≤ p`. The change to zero-based labels is a relabeling. |
 | A set of triples in each layer | `Fin p → KHypergraph 3 (Fin n)`. The `uniform` field enforces size three. |
 | A copy of the pattern $abc,abd,cde$ | An embedding `Fin 5 ↪ Fin n` maps the three finite edges in `HasTwoColoredF5`. |
 | The three selected edge copies use exactly two distinct colors | The set of the three layer choices has cardinality two. Each mapped edge belongs to its chosen layer. |
@@ -79,9 +79,11 @@ Any embedding of $F_5$ into the selected edges would place $0$ in each of its
 three image edges. Injectivity gives a single preimage of $0$ in all three
 pattern edges. The first two pattern edges intersect in $\lbrace a,b\rbrace$,
 which is disjoint from $\lbrace c,d,e\rbrace$. Thus every star edge is unused,
-and the attaining pair consists of two copies of the star.
+and `fixedSupportMaximum` supplies a feasible attaining pair consisting of
+two copies of the star.
 
-The sum is $12$. The two terms are $\binom53=10$ and $2\cdot1\cdot2\cdot2=8$.
+The sum is $6+6=12$. The two terms are $\binom{5}{3}=10$ and
+$2\cdot1\cdot2\cdot2=8$. The conjecture would require $12\le 10$ for this pair.
 
 ## Falsifier
 
@@ -92,9 +94,9 @@ convention and quantifiers in §5 give the conditions checked above.
 
 ## Evidence
 
-The kernel-checked `result` negates the entire `claim`. It uses the attaining
-pair from `fixedSupportMaximum` and computes the two numerical bounds.
-The fixed-support theorem uses the frozen `KHypergraph` record from
+The kernel-checked `fixedSupportMaximum` gives attainment and optimality for
+two layers at every fixed support. The repeated star applies its attainment
+conclusion at $n=5$ and $p=2$. The theorem uses the frozen `KHypergraph` record from
 `ZhangThresholdIndependenceRefutation`. Its escape witness is the construction
 of an exactly-two-color copy from a support copy with an edge in both layers.
 [Lean](../D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.lean) ·
@@ -105,7 +107,7 @@ of an exactly-two-color copy from a support copy with an edge in both layers.
 
 | Item | Evidence and scope |
 | --- | --- |
-| Conjecture 23 as printed | Refuted in Lean at $n=5$, $p=2$. The common center excludes every injective $F_5$ copy in the repeated star. |
+| Conjecture 23 as printed | Refuted at $n=5$, $p=2$ by applying `fixedSupportMaximum`. The common center excludes every injective $F_5$ copy in the repeated star. |
 | A version restricted to sufficiently large $n$ | Unresolved in the inspected sources. The checked witness applies at $n=5$. |
 | Related results | The paper's matching-constrained Turán theorem has its own hypotheses. Ordinary single-layer results and three-color rainbow results also concern different hypotheses. |
 
