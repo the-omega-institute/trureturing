@@ -252,6 +252,28 @@ class ReportProgressTests(unittest.TestCase):
         self.assert_present({"Demo.Root"})
         remote.download.assert_called_once()
 
+    def test_indexed_projection_stays_out_of_the_live_cache(self):
+        exact, candidate = "Demo.Root", "Demo.Changed"
+        names = [exact, candidate]
+        tag, asset = self.stage_group("Demo", names, changed=[candidate])
+        group = self.layout["groups"]["Demo"]
+        payload = self.payloads[tag, asset]
+        row = dict(artifact_kind="report", members=names, fingerprint=group["fingerprint"],
+                   bytes=len(payload), sha256=digest(payload))
+        index = dict(kind="report", schema=reader.SCHEMA, shards={"Demo": row},
+                     targets={n: dict(key=k, shard="Demo") for n, k in group["members"].items()})
+        remote = Mock()
+        remote.download.side_effect = lambda row, path: path.write_bytes(payload)
+        (self.root / self.modules[candidate].source).write_text("changed locally")
+        result = reader.restore_artifacts(self.root, self.modules, self.targets, index, set(names), remote,
+                                          self.destination, "report", report_candidates=True)
+        self.assertEqual(result, {exact})
+        self.assert_present({exact})
+        area = self.destination / "lean-inspector/report-candidates"
+        for path in report_paths(candidate):
+            self.assertEqual((area / path.name).read_bytes(), (self.producer / PROJECT_BUILD / path).read_bytes())
+        self.assertFalse((area / (exact + ".zip")).exists())
+
     def test_indexed_reports_keep_mixed_and_candidate_readers_separate(self):
         name = "Demo.Root"
         targets = {name: dict(key="old", shard="Demo", report_inputs=[])}
