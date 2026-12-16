@@ -196,6 +196,22 @@ const { spawnSync } = require('node:child_process');
 const args = process.argv.slice(2);
 const root = process.cwd();
 const profile = require('node:path').join(root, 'Meta/module-plan');
+const shards = require('node:path').join(root, 'Meta/compiler-shard-worker');
+if (args[1] === shards) {
+  const lane = args[11];
+  assert.deepEqual(args, ['-C', shards, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'run-compiler-shard-lane',
+    require('node:path').join(process.env.RUNNER_TEMP, 'module-plan.json'), lane,
+    require('node:path').join(process.env.RUNNER_TEMP, 'compiler-receipts.json')]);
+  assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, shards + '/mise.toml');
+  assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
+  const fs = require('node:fs');
+  assert.deepEqual(JSON.parse(fs.readFileSync(args[12])), {});
+  fs.appendFileSync('native-lanes', lane + '\\n');
+  process.exit(lane === process.env.FAIL_LANE ? 7 : 0);
+}
 if (args[1] === profile) {
   assert.deepEqual(args, ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
     '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'compiler-receipts',
@@ -1521,6 +1537,11 @@ else:
   const shard = execute();
   assert.equal(shard.status, 0, shard.stderr);
   assert.deepEqual(JSON.parse(await readFile(result)), {lanes: [0]});
+  plan.compiler_dag.coherent = true;
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify(plan));
+  const native = execute();
+  assert.equal(native.status, 0, native.stderr);
+  assert.equal(await readFile(join(root, 'native-lanes'), 'utf8'), '0\n');
   await writeFile(join(root, 'lean-generation-v1-' + address), 'tampered');
   assert.match(execute().stderr, /corrupt Actions generation index/);
   env.COMPILER_BUNDLE = encode(bundle);
@@ -1545,6 +1566,7 @@ else:
 
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
   const { root, env, run } = await compilerUnitFixture(t);
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify({kind: 'compiler'}));
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, 'lean_module_cache.py'), `
@@ -1606,6 +1628,24 @@ else:
   assert.equal(await readFile(join(root, 'commands'), 'utf8'),
     'compiler-units\nworker\nworker\ncompiler-units\nworker\n');
   assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\nread\n');
+});
+
+test('coherent compiler shard lanes stop on a failed native publication', async t => {
+  const { root, env, run } = await compilerUnitFixture(t);
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify({kind: 'compiler', compiler_dag: {coherent: true}}));
+  env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev';
+  env.COMPILER_PHASE = 'shards';
+  env.COMPILER_ASSIGNMENT = '[0,3,5]';
+  env.COMPILER_RECEIPTS = gzipSync('{}').toString('base64');
+  env.FAIL_LANE = '3';
+  const child = run('workflow_dispatch', 'compiler-assigned');
+  assert.notEqual(child.status, 0);
+  assert.equal(await readFile(join(root, 'native-lanes'), 'utf8'), '0\n3\n');
+  await assert.rejects(readFile(join(root, 'compiler-result/result.json')), {code: 'ENOENT'});
+  delete env.FAIL_LANE;
+  const retried = run('workflow_dispatch', 'compiler-assigned');
+  assert.equal(retried.status, 0, retried.stderr);
+  assert.deepEqual(JSON.parse(await readFile(join(root, 'compiler-result/result.json'))), {lanes: [0,3,5]});
 });
 
 test('release deployments follow the pinned source through cancellation, retry and completion', async t => {
