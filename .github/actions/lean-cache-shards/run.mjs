@@ -843,9 +843,22 @@ async function runCompilerDispatch() {
       '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root,
       'compiler-units', plan, assignment, receipts, result], { env, stdio: 'inherit' });
   } else {
+    const root = process.cwd();
+    const profile = join(root, 'Meta/compiler-shard-worker');
+    const coherent = JSON.parse(await readFile(plan, 'utf8')).compiler_dag?.coherent === true;
     for (const lane of assignments) {
-      run(tool, 'worker', '--plan', plan, '--lane', String(lane), '--receipts', receipts,
-        '--output', join(temp, 'compiler-shards-' + lane));
+      if (coherent) {
+        execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+          '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication',
+          'run-compiler-shard-lane', plan, String(lane), receipts], {
+          env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+            MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+          stdio: 'inherit',
+        });
+      } else {
+        run(tool, 'worker', '--plan', plan, '--lane', String(lane), '--receipts', receipts,
+          '--output', join(temp, 'compiler-shards-' + lane));
+      }
     }
     await writeFile(result, JSON.stringify({ lanes: assignments }));
   }
