@@ -23,4 +23,4 @@ The fixed witnesses have seven vertices each. A deletion and a matching contract
 
 ## Verified locator
 
-The local source check covers the printed question in arXiv v2, §3 Eq. (1), and §9 Definition 9.1 and Lemma 9.2 Eq. (2). The issue records a bounded literature search. A complete priority check remains unverified. [Version record](https://arxiv.org/abs/2609.05936v2) · [Printed question](https://arxiv.org/pdf/2609.05936v2#page=7)
+The local source check covers the printed question in arXiv v2, §3 Eq. (1), and §9 Definition 9.1 and Lemma 9.2 Eq. (2). The issue records a bounded literature search. A complete priority check remains unverified. [DOI](https://doi.org/10.48550/arXiv.2609.05936) · [Version record](https://arxiv.org/abs/2609.05936v2) · [Printed question](https://arxiv.org/pdf/2609.05936v2#page=7)
