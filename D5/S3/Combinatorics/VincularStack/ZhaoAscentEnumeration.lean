@@ -268,7 +268,7 @@ private def pack (n k : ℕ) (hk₀ : 0 < k) (hk : k ≤ n)
     (p : CoreWord k × Fin (n-k+1)) : SortableByFirst n k := by
   have hr : p.2.val ≤ n-k := by have := p.2.isLt; omega
   have hp := encode_perm hk hr p.1
-  exact ⟨_,hp,block_shape_accepted _ _ (hp.nodup_iff.mpr (standardWord_nodup _))
+  exact ⟨_,hp,(block_shape_iff _ _ (hp.nodup_iff.mpr (standardWord_nodup _))).mpr
     (encode_shape (r := p.2.val) (n := n) hk₀ p.1)⟩
 
 open D5.S3.Combinatorics.VincularStack.VincularStackCatalan
@@ -393,7 +393,7 @@ private theorem pack_surjective (n k : ℕ) (hk₀ : 0 < k) (hk : k ≤ n) :
     Function.Surjective (pack n k hk₀ hk) := by
   rintro ⟨w,hw,ha⟩
   have hn := hw.nodup_iff.mpr (standardWord_nodup _)
-  rcases accepted_block_shape (k+1) w hn ha with
+  rcases (block_shape_iff (k+1) w hn).mp ha with
     ⟨_,hh⟩ | ⟨high,pre,u,inner,post,rfl,hu,hpre,hpost,hhi,hii,hh,hi,hsep,hcore⟩
   · have h1 : 1 ∈ w := tail_low_mem hw hk (by omega) (by omega)
     exact ((not_lt_of_ge (show 1 ≤ k+1 by omega)) (hh _ h1)).elim
@@ -470,7 +470,7 @@ private theorem first_one_unique (n : ℕ) (w : SortableByFirst n 0) :
     have hne : y ≠ 1 := fun he => (List.nodup_cons.mp (show (1 :: w.val).Nodup from hn)).1 (he ▸ hy)
     omega
   have hdec : w.val.Pairwise (· < ·) := by
-    rcases accepted_block_shape 1 w.val hn w.property.2 with
+    rcases (block_shape_iff 1 w.val hn).mp w.property.2 with
       ⟨h,_⟩ | ⟨high,pre,u,inner,post,he,hu,_,_,_,_,_,_,_,_⟩
     · exact h
     · exact ((not_lt_of_ge (hhi u (by simp [he])).le) hu).elim
@@ -503,7 +503,7 @@ private theorem first_card_zero (n : ℕ) : Nat.card (SortableByFirst n 0) = 1 :
   have hs : BlockShape 1 (List.range' 2 n) := Or.inl ⟨List.pairwise_lt_range',fun x hx => by
     have := List.mem_range'_1.mp hx
     omega⟩
-  exact ⟨⟨_,hp,block_shape_accepted _ _ (hp.nodup_iff.mpr (standardWord_nodup _)) hs⟩⟩
+  exact ⟨⟨_,hp,(block_shape_iff _ _ (hp.nodup_iff.mpr (standardWord_nodup _))).mpr hs⟩⟩
 
 private theorem first_card_pos (n k : ℕ) (hk₀ : 0 < k) (hk : k ≤ n) :
     Nat.card (SortableByFirst n k) = (n-k+1) * catalan k := by

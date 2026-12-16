@@ -536,7 +536,7 @@ def BlockShape (b : ℕ) (word : List ℕ) : Prop :=
     Avoids213 ((before ++ [u]) ++ after)
 
 /-- Every accepting input has the registered block shape. -/
-theorem accepted_block_shape (b : ℕ) (word : List ℕ)
+private theorem accepted_block_shape (b : ℕ) (word : List ℕ)
     (hn : (b :: word).Nodup) (ha : Avoids231 (output word [b])) :
     BlockShape b word := by
   have hn' : (word ++ [b]).Nodup := by
@@ -724,7 +724,7 @@ private theorem second_high_then_low {high body unread : List ℕ} {b u : ℕ}
         hlo' hdn hnnext, List.append_assoc]
 
 /-- Every permutation with the registered block shape has an accepting run. -/
-theorem block_shape_accepted (b : ℕ) (word : List ℕ)
+private theorem block_shape_accepted (b : ℕ) (word : List ℕ)
     (hn : (b :: word).Nodup) (h : BlockShape b word) :
     Avoids231 (output word [b]) := by
   rcases h with ⟨hinc,hhigh⟩ | ⟨high,before,u,inner,after,rfl,hu,hbefore,hafter,hhi,
