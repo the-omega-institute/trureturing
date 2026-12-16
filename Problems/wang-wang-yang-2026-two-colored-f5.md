@@ -17,19 +17,19 @@ Combinatorics* **33**(4), #P4.18, §5, p. 22, takes positive $n$, $p\ge 2$, and 
 $\mathcal H_i\subseteq\binom{[n]}3$. If the colored sum has no $F_5$ whose
 three selected edge copies use exactly two colors, the conjecture asserts
 
-\[
+$$
 \sum_{i=1}^p |\mathcal H_i|
-\le \max\!\left\{\binom n3,\,
+\le \max\!\left\lbrace\binom n3,\,
 p\left\lfloor\frac n3\right\rfloor
  \left\lfloor\frac{n+1}3\right\rfloor
- \left\lfloor\frac{n+2}3\right\rfloor\right\}.
-\]
+ \left\lfloor\frac{n+2}3\right\rfloor\right\rbrace.
+$$
 
 The statement appears as Conjecture 5.2 in arXiv v2. It is a Tier 1
 conjecture from the paper's concluding remarks.
 [Journal](https://doi.org/10.37236/14444) ·
 [arXiv v2](https://arxiv.org/html/2507.04579v2#S5.Thmthm2) ·
-[Preregistration #44961](https://github.com/the-omega-institute/trureturing/issues/44961)
+[Problem issue #44961](https://github.com/the-omega-institute/trureturing/issues/44961)
 
 | Source clause | Lean counterpart |
 | --- | --- |
@@ -54,15 +54,32 @@ the sum of layer sizes above both proposed terms.
 
 ## Route
 
-On vertices $0,1,2,3,4$, take the full star through $0$ in each of the two
-layers. Its triples are $012,013,014,023,024,034$. Every vertex occurs, and
-each of the six triples contributes one copy per layer.
+For any finite support $U$, call an edge unused if it belongs to no injective
+copy of $F_5$ in $U$. Among pairs of layers whose union is exactly $U$ and
+whose colored sum avoids exactly-two-color $F_5$, the maximum total is
+
+$$
+|E(U)|+|\operatorname{unusedEdges}(U)|.
+$$
+
+The formula includes empty supports. If an $F_5$ in $U$ contains a doubled
+edge, select available colors for its other two edges. Choose the opposite
+color on the doubled edge when those colors agree, and either color when
+they differ. This gives exactly two colors, so a feasible pair can double
+only unused edges. The total counts the union and then the overlap. The
+pair consisting of $U$ and its unused edges attains the bound. An
+exactly-two-color copy would have to use a second-layer edge, which belongs
+to no support copy.
+[Fixed-support preregistration](https://github.com/the-omega-institute/trureturing/issues/44961#issuecomment-7781653084)
+
+On vertices $0,1,2,3,4$, use the full star through $0$ as the support.
+Its triples are $012,013,014,023,024,034$, and every vertex occurs.
 
 Any embedding of $F_5$ into the selected edges would place $0$ in each of its
 three image edges. Injectivity gives a single preimage of $0$ in all three
-pattern edges. The first two pattern edges intersect in $\{a,b\}$, which is
-disjoint from $\{c,d,e\}$. The private theorem `repeated_star_free` proves the
-resulting contradiction and supplies the freeness premise in `result`.
+pattern edges. The first two pattern edges intersect in $\lbrace a,b\rbrace$,
+which is disjoint from $\lbrace c,d,e\rbrace$. Thus every star edge is unused,
+and the attaining pair consists of two copies of the star.
 
 The sum is $12$. The two terms are $\binom53=10$ and $2\cdot1\cdot2\cdot2=8$.
 
@@ -75,11 +92,12 @@ convention and quantifiers in §5 give the conditions checked above.
 
 ## Evidence
 
-The kernel-checked `result` negates the entire `claim`. It uses the frozen
-`KHypergraph` record from `ZhangThresholdIndependenceRefutation`, and the
-private freeness proof and finite comparison discharge the two substantive
-obligations on the same witness. The admission basis is the refutation of the
-preregistered external problem. [Lean](../D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.lean) ·
+The kernel-checked `result` negates the entire `claim`. It uses the attaining
+pair from `fixedSupportMaximum` and computes the two numerical bounds.
+The fixed-support theorem uses the frozen `KHypergraph` record from
+`ZhangThresholdIndependenceRefutation`. Its escape witness is the construction
+of an exactly-two-color copy from a support copy with an edge in both layers.
+[Lean](../D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.lean) ·
 [Blueprint](../Blueprint/D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.md) ·
 [Library note](../Library/SetFamilies/wangwangyang2026generalizedtriangle.md)
 

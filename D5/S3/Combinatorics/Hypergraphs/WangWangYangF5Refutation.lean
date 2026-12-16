@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation
-   mirror-E: none(waiver:no-enrolled-exact-readout)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.claim; result=D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result; claim=D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.claim
    digest: The fixed-support maximum for two F5-free color layers yields a five-vertex refutation. -/

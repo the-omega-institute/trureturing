@@ -38,13 +38,13 @@ may contain the same triple.
 Conjecture 23 takes a positive vertex count $n$, assumes $p\ge 2$, and requires
 the absence of a two-colored $F_5$. Its bound on the total of the layer sizes is
 
-\[
+$$
 \sum_{i=1}^p |\mathcal H_i|
-\le \max\!\left\{\binom n3,\,
+\le \max\!\left\lbrace\binom n3,\,
 p\left\lfloor\frac n3\right\rfloor
  \left\lfloor\frac{n+1}3\right\rfloor
- \left\lfloor\frac{n+2}3\right\rfloor\right\}.
-\]
+ \left\lfloor\frac{n+2}3\right\rfloor\right\rbrace.
+$$
 
 The preceding Conjecture 22 concerns the matching-constrained Turán number and
 states its own lower bound on $n$.
