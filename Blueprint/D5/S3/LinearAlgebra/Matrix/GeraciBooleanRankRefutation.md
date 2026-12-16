@@ -26,13 +26,17 @@ $$\neg conjecture73$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.refutation` (`✓ std3`). ∎
 
+*Resolves.* `Problems/geraci-kunin-seceleanu-2026-boolean-rank-c73` (refuted) by `D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.refutation`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"geraci-kunin-seceleanu-2026-boolean-rank-c73","declaration_gid":"D5/S3/LinearAlgebra/Matrix/GeraciBooleanRankRefutation.refutation","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Juliann Geraci, Alexander B. Kunin and Alexandra Seceleanu (2026). *Adjoints of Morphisms of Neural Codes*. DOI: [10.48550/arXiv.2603.10837](https://doi.org/10.48550/arXiv.2603.10837). URL: <https://arxiv.org/abs/2603.10837v1>.
 
 *Commentary.*
 
-The witness has rows (1,1,0,1), (1,0,1,0) and (0,1,1,0). The fourth column is the intersection of the first two supports and has no empty or singleton witness. It is the only redundant column. Deleting it gives the reduced matrix with rows (1,1,0), (1,0,1) and (0,1,1).
+This refutation concerns the displayed Conjecture 7.3 in arXiv:2603.10837v1. The witness has rows (1,1,0,1), (1,0,1,0) and (0,1,1,0). The fourth column is the intersection of the first two supports and has no empty or singleton witness. It is the only redundant column. Deleting it gives the reduced matrix with rows (1,1,0), (1,0,1) and (0,1,1).
 
 The reduced column supports form a three-element antichain. With two generating supports A and B, the available unions are the empty set, A, B and their union, so at most two can be pairwise incomparable. Restricting any factorization of the original matrix gives one of the reduced matrix. Zero padding includes widths below two, and identity factorizations give both upper bounds. The ranks are both three, so the equality would give 3 = 3 + 1.
 

@@ -45,7 +45,8 @@ internal sealed class GeraciBooleanRankRefutationDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The witness has rows (1,1,0,1), (1,0,1,0) and (0,1,1,0). "
+                        "This refutation concerns the displayed Conjecture 7.3 in arXiv:2603.10837v1. "
+                        + "The witness has rows (1,1,0,1), (1,0,1,0) and (0,1,1,0). "
                         + "The fourth column is the intersection of the first two supports "
                         + "and has no empty or singleton witness. It is the only redundant "
                         + "column. Deleting it gives the reduced matrix with rows "
@@ -58,7 +59,10 @@ internal sealed class GeraciBooleanRankRefutationDocument : IScribeDocumentDefin
                         + "gives one of the reduced matrix. Zero padding includes widths below "
                         + "two, and identity factorizations give both upper bounds. The ranks "
                         + "are both three, so the equality would give 3 = 3 + 1."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("geraci-kunin-seceleanu-2026-boolean-rank-c73"),
+                    ResolutionKind.Refuted))), []));
 
     private static Formula Claim()
     {
