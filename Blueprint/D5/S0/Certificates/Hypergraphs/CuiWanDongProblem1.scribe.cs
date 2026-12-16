@@ -82,7 +82,9 @@ internal sealed class CuiWanDongProblem1Document : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The witness has four size-three edges and three size-two edges, placing it outside the uniform case of Theorem 6. "
                         + "The finite incidence certificate concerns this hypergraph. The count comparison holds for every natural k ≥ 2."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cui-wan-dong-2026-problem-1"), ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock PaperDefinitions() => new DocumentBlock.Section(

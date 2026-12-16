@@ -582,6 +582,10 @@ $$\neg problem1Claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Hypergraphs/CuiWanDongProblem1.problem1_refutation` (`✓ std3`). ∎
 
+*Resolves.* `Problems/cui-wan-dong-2026-problem-1` (refuted) by `D5/S0/Certificates/Hypergraphs/CuiWanDongProblem1.problem1_refutation`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cui-wan-dong-2026-problem-1","declaration_gid":"D5/S0/Certificates/Hypergraphs/CuiWanDongProblem1.problem1_refutation","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ruiyi Cui, Liangxia Wan, Fengming Dong (2026). *DP color functions versus chromatic polynomials for hypergraphs (I)*. URL: <https://arxiv.org/abs/2602.06747v1>.
