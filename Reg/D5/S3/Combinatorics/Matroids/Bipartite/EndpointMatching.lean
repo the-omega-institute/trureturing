@@ -1,13 +1,13 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.Combinatorics.Matroids.EndpointMatching
+import D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching
 
 /-! Observe the rank of the left endpoint matroid on the selected edges. -/
 
-namespace Reg.D5.S3.Combinatorics.Matroids.EndpointMatching
+namespace Reg.D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching
 
 open LeanInformationAudit
-open _root_.D5.S3.Combinatorics.Matroids.EndpointMatching
+open _root_.D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 noncomputable section
@@ -78,8 +78,8 @@ def source_registration : Registration arena.{u,v,w} (type_of% (@reduction.{u,v,
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
       (@reduction.{u,v,w}) (Realization signature.{u}) Type Unit where
-  unitName := `D5.S3.Combinatorics.Matroids.EndpointMatching.reduction.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Matroids.EndpointMatching.source_registration
+  unitName := `D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching.reduction.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching.source_registration
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u,v,w}⟩
@@ -95,7 +95,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Matroids.EndpointMatching
+    owner := `D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -113,4 +113,4 @@ def registration :
 
 end
 
-end Reg.D5.S3.Combinatorics.Matroids.EndpointMatching
+end Reg.D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching

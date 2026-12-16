@@ -7,7 +7,7 @@ doi: null
 url: https://web.archive.org/web/20250119031532id_/http://www.openproblemgarden.org/op/aharoni_berger_conjecture
 claim: The two endpoint matroids of a finite bipartite graph identify the matchings and convert the minimum rank sum over edge splits to the minimum vertex cover size.
 strata_touched:
-  - D5/S3/Combinatorics/Matroids/EndpointMatching
+  - D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching
 license: citation-only
 triage: anchor
 ---
@@ -22,5 +22,6 @@ partition matroid with one edge allowed per endpoint.
 ## Verified locator
 
 Open Problem Garden, node 382, discussion following the displayed Matroid Intersection theorem.
+The archived source is at <https://web.archive.org/web/20250119031532id_/http://www.openproblemgarden.org/op/aharoni_berger_conjecture>.
 The archived HTML has SHA-256
 `7c2cd237b7b5201db5c7b0233e4fe2a9d83dec06e6e89898fb8eb48783e536d7`.

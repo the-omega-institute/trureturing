@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Matroids/EndpointMatching
+/- GID: D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Matroids/EndpointMatching
+   mirror-B: D5/B/S3/Combinatorics/Matroids/Bipartite/EndpointMatching
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -12,7 +12,7 @@ public import Mathlib.Combinatorics.Matroid.Rank.ENat
 
 @[expose] public section
 
-namespace D5.S3.Combinatorics.Matroids.EndpointMatching
+namespace D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching
 
 variable {E L R : Type*}
 
@@ -83,4 +83,4 @@ theorem reduction [Finite L] [Finite R] (left : E → L) (right : E → R) :
 
 #print axioms reduction
 
-end D5.S3.Combinatorics.Matroids.EndpointMatching
+end D5.S3.Combinatorics.Matroids.Bipartite.EndpointMatching

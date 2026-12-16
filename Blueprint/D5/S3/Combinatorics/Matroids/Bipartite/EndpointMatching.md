@@ -6,9 +6,9 @@ The two endpoint matroids recover the matchings and the minimum vertex cover cos
 
 **Definition 1.1 (One endpoint matroid).**
 
-Lean statement: `D5/S3/Combinatorics/Matroids/EndpointMatching.endpointMatroid`
+Lean statement: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.endpointMatroid`
 
-*Formalization.* `D5/S3/Combinatorics/Matroids/EndpointMatching.endpointMatroid` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.endpointMatroid` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -18,21 +18,21 @@ Pull the free matroid back along the endpoint map. An edge set is independent ex
 
 **Definition 1.2 (Cost of an edge split).**
 
-Lean statement: `D5/S3/Combinatorics/Matroids/EndpointMatching.splitCost`
+Lean statement: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.splitCost`
 
-*Formalization.* `D5/S3/Combinatorics/Matroids/EndpointMatching.splitCost` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.splitCost` (`✓ std3`).
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Add the rank of the selected edges in the left endpoint matroid and the rank of the remaining edges in the right endpoint matroid.
+Add the natural-number conversions of the two extended ranks. Measure the selected edges in the left endpoint matroid and the remaining edges in the right endpoint matroid.
 
 **Definition 1.3 (Vertex cover).**
 
-Lean statement: `D5/S3/Combinatorics/Matroids/EndpointMatching.Covers`
+Lean statement: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.Covers`
 
-*Formalization.* `D5/S3/Combinatorics/Matroids/EndpointMatching.Covers` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.Covers` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -42,9 +42,9 @@ Each edge has its left endpoint in the left vertex set or its right endpoint in 
 
 **Theorem 1.4 (Ranks, matchings and covers).**
 
-Lean statement: `D5/S3/Combinatorics/Matroids/EndpointMatching.reduction`
+Lean statement: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.reduction`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Matroids/EndpointMatching.reduction` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.reduction` (`✓ std3`). ∎
 
 *Citation.* Open Problem Garden (entry posted by mdevos) (2007). *Aharoni-Berger conjecture*. URL: <https://web.archive.org/web/20250119031532id_/http://www.openproblemgarden.org/op/aharoni_berger_conjecture>.
 
@@ -58,7 +58,7 @@ The two comparisons give equal minimum costs in finite bipartite graphs. The red
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Matroids/EndpointMatching.Covers`
-- Truth anchor: `D5/S3/Combinatorics/Matroids/EndpointMatching.endpointMatroid`
-- Truth anchor: `D5/S3/Combinatorics/Matroids/EndpointMatching.reduction`
-- Truth anchor: `D5/S3/Combinatorics/Matroids/EndpointMatching.splitCost`
+- Truth anchor: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.Covers`
+- Truth anchor: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.endpointMatroid`
+- Truth anchor: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.reduction`
+- Truth anchor: `D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.splitCost`

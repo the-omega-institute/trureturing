@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Matroids;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Matroids.Bipartite;
 
 internal sealed class EndpointMatchingDocument : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Combinatorics/Matroids/EndpointMatching.";
+    private const string Owner = "D5/S3/Combinatorics/Matroids/Bipartite/EndpointMatching.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/openproblemgarden2007aharoni");
+        LibraryNoteRef.Create("D5/L/SetFamilies/openproblemgarden2007aharoni");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two endpoint matroids recover the matchings and the minimum vertex cover cost.",
@@ -15,7 +15,7 @@ internal sealed class EndpointMatchingDocument : IScribeDocumentDefinition
             Definition("endpoint-matroid", "endpointMatroid", "One endpoint matroid",
                 "Pull the free matroid back along the endpoint map. An edge set is independent exactly when its endpoint map is injective there."),
             Definition("split-cost", "splitCost", "Cost of an edge split",
-                "Add the rank of the selected edges in the left endpoint matroid and the rank of the remaining edges in the right endpoint matroid."),
+                "Add the natural-number conversions of the two extended ranks. Measure the selected edges in the left endpoint matroid and the remaining edges in the right endpoint matroid."),
             Definition("covers", "Covers", "Vertex cover",
                 "Each edge has its left endpoint in the left vertex set or its right endpoint in the right vertex set."),
             Describe.Lean(DescribeId.Create("endpoint-matroid-reduction"),
