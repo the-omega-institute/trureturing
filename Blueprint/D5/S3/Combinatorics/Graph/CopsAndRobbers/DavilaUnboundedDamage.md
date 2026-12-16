@@ -28,7 +28,7 @@ At every vertex i, the vertex two steps ahead is distinct and nonadjacent, with 
 
 A cop at 0 can capture throughout the clique and otherwise wait. Scored departures remain within a single block of at most three vertices outside the clique. For any cop start, the robber can start two cycle steps ahead and pass on the first round, scoring at least one vertex. Thus ordinary damage is between one and three, and m equal to B + 2 gives zombie damage greater than 3B.
 
-For every r at least three, an induced star with r leaves contains an induced claw on its center and three leaves. The same witnesses therefore belong to every class in Davila’s definition of the constants, and positivity permits division by ordinary damage. The ratios exceed arbitrarily large integers in each class.
+For every r at least three, an induced star with r leaves contains an induced claw on its center and three leaves. The same witnesses therefore belong to every class in Davila’s definition of c_r. Given any real threshold, choose a natural multiplier above it. Dividing by positive ordinary damage gives a ratio above the multiplier and hence above the threshold. Thus each c_r is +∞.
 
 ## References
 

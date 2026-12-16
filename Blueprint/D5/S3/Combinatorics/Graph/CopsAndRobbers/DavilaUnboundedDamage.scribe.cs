@@ -42,8 +42,9 @@ internal sealed class DavilaUnboundedDamageDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "For every r at least three, an induced star with r leaves contains an induced claw "
                         + "on its center and three leaves. The same witnesses therefore belong to every "
-                        + "class in Davila’s definition of the constants, and positivity permits division "
-                        + "by ordinary damage. The ratios exceed arbitrarily large integers in each class."))),
+                        + "class in Davila’s definition of c_r. Given any real threshold, choose a natural "
+                        + "multiplier above it. Dividing by positive ordinary damage gives a ratio above "
+                        + "the multiplier and hence above the threshold. Thus each c_r is +∞."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("davila-2026-unbounded-damage-ratios"),
