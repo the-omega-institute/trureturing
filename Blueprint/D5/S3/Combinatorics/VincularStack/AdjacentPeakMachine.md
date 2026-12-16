@@ -36,3 +36,4 @@ On any list, a four-entry subword satisfying a less than b, c less than b, and b
 
 - Truth anchor: `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.has1324Or2314_mono`
 - Truth anchor: `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.peak_sortable_iff_avoid`
+- Dependency: [D5/S3/Combinatorics/Permutation/ClassicalPattern213](../Permutation/ClassicalPattern213.md)
