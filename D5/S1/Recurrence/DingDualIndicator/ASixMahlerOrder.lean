@@ -630,7 +630,7 @@ private theorem level_twenty_value :
     have he := congrArg (fun a : Array (Array F) => (a.getD i.val #[]).getD j.val 0) level_twenty_rows_eq
     simpa [squareFromRows, Array.getD, i.isLt] using he
   rw [h, det_small]
-  cbv
+  decide +kernel
 
 private def top_minor_rows : Array (Array F) := #[  #[0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 4, 0],
   #[0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
@@ -677,7 +677,7 @@ private theorem top_minor_value :
     have he := congrArg (fun a : Array (Array F) => (a.getD i.val #[]).getD j.val 0) top_minor_rows_eq
     simpa [squareFromRows, Array.getD, i.isLt] using he
   rw [h, det_small]
-  cbv
+  decide +kernel
 
 private noncomputable abbrev laurent : Series →+* LaurentSeries ℚ := HahnSeries.ofPowerSeries ℤ ℚ
 
