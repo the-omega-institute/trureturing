@@ -110,7 +110,7 @@ def matching_groups(layout, source, mathlib, wanted, targets):
         if not all(NAME.fullmatch(name) and valid_digest(key) for name, key in members.items()):
             raise ValueError("invalid early report input map")
         member_targets = {name: {"key": key} for name, key in members.items()}
-        fingerprint = shard_fingerprint(mathlib, member_targets, members, kind="report")
+        fingerprint = report_fingerprint(mathlib, member_targets, members)
         asset = f"early-report-{fingerprint}.tar.gz"
         if row["fingerprint"] != fingerprint or row["asset"] != asset:
             raise ValueError("early report fingerprint or asset differs from its input map")
@@ -141,6 +141,16 @@ def _archive_checks(runtime):
             print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
             return json.loads(child.stdout.readline())
     return check
+
+
+def report_fingerprint(mathlib, targets, members):
+    if runtime := os.environ.get("TRURETURING_REPORT_FINGERPRINT"):
+        request = [mathlib, [(name, targets[name]["key"]) for name in members]]
+        result = _archive_checks(runtime)("report-fingerprint", request)
+        if not isinstance(result, str) or not valid_digest(result):
+            raise ValueError("invalid report fingerprint inputs")
+        return result
+    return shard_fingerprint(mathlib, targets, members, kind="report")
 
 
 def report_candidates(remote, plan):
@@ -417,7 +427,7 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
                 selected = requested.intersection(members) - restored
                 if not selected:
                     continue
-                fingerprint = shard_fingerprint(mathlib, {n: {"key": keys[n]} for n in members}, members, "report")
+                fingerprint = report_fingerprint(mathlib, {n: {"key": keys[n]} for n in members}, members)
                 descriptor = dict(row, members=members, fingerprint=fingerprint)
                 hits = install_report_archive(root, archive, descriptor, selected, modules,
                                               destination or root / PROJECT_BUILD, fingerprint,
@@ -496,7 +506,7 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
             for key, entry in entries.items():
                 try:
                     name = keys[key]
-                    fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
+                    fingerprint = report_fingerprint(mathlib, targets, [name])
                     row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
                     installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
                                                        root / PROJECT_BUILD, fingerprint,
