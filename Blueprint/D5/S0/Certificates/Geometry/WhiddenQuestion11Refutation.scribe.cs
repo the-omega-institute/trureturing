@@ -46,5 +46,8 @@ internal sealed class WhiddenQuestion11RefutationDocument : IScribeDocumentDefin
                         + "For integer coordinates the four positive triangle coordinates force t + a ≥ 3 and 6 − t − a ≥ 3, hence t + a = 3. "
                         + "The open slab forces 2z = t + 1. In Q₁ this gives t = 2 and 2z = 3, a contradiction. "
                         + "All three polytopes are full-dimensional, so the same example applies with relative interiors."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("whidden-2026-question-1-1"),
+                    ResolutionKind.Refuted)))));
 }

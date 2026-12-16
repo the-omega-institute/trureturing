@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Geometry/WhiddenQuestion11Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/whidden-2026-question-1-1` (refuted) by `D5/S0/Certificates/Geometry/WhiddenQuestion11Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"whidden-2026-question-1-1","declaration_gid":"D5/S0/Certificates/Geometry/WhiddenQuestion11Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Juliet Whidden (2026). *Lattice points in convex combinations of polytopes*. DOI: [10.48550/arXiv.2612.21284](https://doi.org/10.48550/arXiv.2612.21284). URL: <https://arxiv.org/abs/2612.21284v1>.
