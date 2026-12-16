@@ -497,12 +497,14 @@ function publisherFacts(helpers, env, op) {
   delete env.TRURETURING_REPORT_INSTALL;
   delete env.TRURETURING_REPORT_ROW;
   delete env.TRURETURING_REPORT_UNIT_ROW;
+  delete env.TRURETURING_REPORT_PUBLICATION;
   delete env.TRURETURING_REPORT_HASH_STREAM;
   delete env.TRURETURING_REPORT_INDEX;
   delete env.TRURETURING_REPORT_OWNERS;
   delete env.TRURETURING_REPORT_PROJECTIONS;
   const commands = execFileSync(command, ['--help'], options).split(/\s+/);
   if (commands.includes('report-unit-row')) env.TRURETURING_REPORT_UNIT_ROW = command;
+  if (commands.includes('report-publication')) env.TRURETURING_REPORT_PUBLICATION = command;
   if (op === 'finalize-lane') return;
   env.TRURETURING_REPORT_FACT_INPUTS = command;
   if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
