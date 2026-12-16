@@ -179,6 +179,26 @@ def stage_batch(dispatch, execution, stage, batch):
             time.sleep(delay)
 
 
+def check_dispatch(free, occupied, lanes):
+    if runtime := os.environ.get("TRURETURING_REPORT_DISPATCH"):
+        from restore_report_progress import _archive_checks
+        request = [free, sorted(occupied), [lane["modules"] for lane in lanes]]
+        result = _archive_checks(runtime)("report-dispatch", request)
+        if result == "admit":
+            return
+        if result == "capacity":
+            raise ValueError("report planner exceeded available worker slots")
+        raise ValueError("empty or overlapping report batch")
+    # Older publishers do not expose the admission command.
+    if len(lanes) > free:
+        raise ValueError("report planner exceeded available worker slots")
+    for lane in lanes:
+        names = set(lane["modules"])
+        if not names or occupied & names:
+            raise ValueError("empty or overlapping report batch")
+        occupied.update(names)
+
+
 def supervise(dispatch, source, maximum, discover, stage, published):
     # Children of an earlier cancelled owner or retry must release their slots first.
     while True:
@@ -226,14 +246,8 @@ def supervise(dispatch, source, maximum, discover, stage, published):
                 occupied.update(names)
             execution = retry_observation(discover, free, occupied)
             lanes = execution["lanes"] if execution else []
-            if len(lanes) > free:
-                raise ValueError("report planner exceeded available worker slots")
-            for lane in lanes:
-                names = set(lane["modules"])
-                if not names or occupied & names:
-                    raise ValueError("empty or overlapping report batch")
-                occupied.update(names)
             if lanes:
+                check_dispatch(free, occupied, lanes)
                 batch, artifact = stage_batch(dispatch, execution, stage, batch)
                 start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 120))
                 for i, lane in enumerate(lanes):
