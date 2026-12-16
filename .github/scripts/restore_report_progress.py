@@ -204,6 +204,22 @@ def _install_staged_reports(root, stage, selected, grouped, destination, trusted
             request = dict(files=[], traces=[], localTraces=[str(path.absolute()) for path in traces])
             statuses = hash_reader(request) if hash_reader else shards.read_artifact_hashes(root, request)
             invalid = {path for path, status in zip(traces, statuses, strict=True) if status != "valid"}
+    if runtime := os.environ.get("TRURETURING_REPORT_CONFLICTS"):
+        bad_traces = []
+        for name in selected:
+            relative = report_paths(name)[2]
+            live = destination / relative
+            if (not has_unsafe_parent(destination, relative) and not live.is_symlink() and live.is_file()
+                    and (live in invalid or not shards.traces_match(live, stage / relative))):
+                bad_traces.append(name)
+        inventory = {n: sorted(map(str, paths)) for n, paths in grouped.items()}
+        request = [str(destination.absolute()), str(stage.absolute()), inventory, bad_traces]
+        result = _archive_checks(runtime)("report-conflicts", request)
+        if result is None:
+            raise ValueError("invalid local report workspace")
+        restored, install = result
+        shards.install_scoped(destination, stage, set(map(Path, install)), None)
+        return set(restored)
     install, restored = set(), set()
     for name, paths in grouped.items():
         missing = set()
@@ -340,14 +356,17 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
                 archive = Path(directory) / "report.tar.gz"
                 row = rows[name]
                 remote.download(row, archive)
-                with tarfile.open(archive, "r|gz") as bundle:
-                    entry = bundle.next()
-                    if not entry or entry.name != MANIFEST or not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
-                        raise ValueError("invalid canonical report member manifest")
-                    manifest = json.load(bundle.extractfile(entry))
-                if not isinstance(manifest, dict) or not manifest or not manifest.keys() <= keys.keys():
+                if runtime := os.environ.get("TRURETURING_REPORT_CONFLICTS"):
+                    members = _archive_checks(runtime)("report-members", str(archive.absolute()))
+                else:
+                    with tarfile.open(archive, "r|gz") as bundle:
+                        entry = bundle.next()
+                        if not entry or entry.name != MANIFEST or not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
+                            raise ValueError("invalid canonical report member manifest")
+                        manifest = json.load(bundle.extractfile(entry))
+                    members = sorted(manifest) if isinstance(manifest, dict) else None
+                if not members or not set(members) <= keys.keys():
                     raise ValueError("canonical report members are outside the pinned layout")
-                members = sorted(manifest)
                 selected = requested.intersection(members) - restored
                 if not selected:
                     continue
