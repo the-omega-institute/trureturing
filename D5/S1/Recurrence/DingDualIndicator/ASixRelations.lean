@@ -7,6 +7,7 @@
    digest: Three adjacent selectors generate the polynomial relations of Ding’s modulus-six digit series. -/
 
 import D5.S1.Recurrence.DingDualIndicator.ASixDigitModel
+import D5.S1.Recurrence.DingDualIndicator.AFourMahlerOrder
 
 /-! The polynomial relations of the 24-coordinate series, before and after dilation. -/
 
@@ -825,24 +826,6 @@ private def rankTabulated : Matrix (Fin 48) (Fin 48) F :=
       else 0)
     (fun i j => if (column j).1 = 1 ∧ (column j).2 = rightPivot i then 1 else 0) i
 
-private theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
-    (h : (A.map (Nat.castRingHom F)).det ≠ 0) :
-    (A.map (Nat.castRingHom ℚ)).det ≠ 0 := by
-  let Z := A.map (Nat.castRingHom ℤ)
-  have hc {R : Type} [CommRing R] :
-      Z.map (Int.castRingHom R) = A.map (Nat.castRingHom R) := by
-    ext i j
-    exact Int.cast_natCast _
-  intro he
-  have hQ : (Int.castRingHom ℚ) Z.det = 0 :=
-    (RingHom.map_det (Int.castRingHom ℚ) Z).trans ((congrArg Matrix.det (hc (R := ℚ))).trans he)
-  have hZ : Z.det = 0 := Int.cast_eq_zero.mp hQ
-  apply h
-  calc
-    _ = (Z.map (Int.castRingHom F)).det := congrArg Matrix.det (hc (R := F)).symm
-    _ = (Int.castRingHom F) Z.det := (RingHom.map_det (Int.castRingHom F) Z).symm
-    _ = 0 := by rw [hZ, map_zero]
-
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
 set_option cbv.maxSteps 20000000 in
@@ -889,9 +872,22 @@ private theorem base_relations
           1 by
             simp [rankPermutation, map_mul]]
         cbv
-    apply rational_det_of_modular
-    rw [← rankData_correct, rank_det]
-    decide +kernel
+    let Q := coefficientTest.map (Nat.castRingHom ℚ)
+    let Z := coefficientTest.map (Nat.castRingHom ℤ)
+    have hlift : (Q.map Polynomial.C).det ≠ 0 := by
+      refine AFour.det_ne_zero_of_evaluation _ Z (coefficientTest.map (Nat.castRingHom F))
+        0 ?_ ?_ ?_
+      · ext i j
+        simp only [Q, Z, map_apply, Polynomial.coe_evalRingHom, Polynomial.eval_C,
+          Nat.coe_castRingHom, Int.coe_castRingHom, Int.cast_natCast]
+      · ext i j
+        exact Int.cast_natCast _
+      · rw [← rankData_correct, rank_det]
+        decide +kernel
+    intro hzero
+    apply hlift
+    change (Q.map (Polynomial.C : ℚ →+* Poly)).det = 0
+    rw [← RingHom.map_det, show Q.det = 0 from hzero, map_zero]
   let f : Fin 3 → Poly := fun i => Polynomial.C (-(p (rightPivot i)).coeff 1)
   let q := f ᵥ* selectors (Polynomial.X : Poly)
   refine ⟨f, sub_eq_zero.mp (normalized_relation_zero hdet (p-q) ?_ ?_ ?_)⟩
