@@ -90,7 +90,9 @@ runs:
     - id: historical_keys
       if: steps.source_tool.outputs.route == 'historical'
       shell: bash
-      run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+      run: |
+        test -f Meta/tools-release.json
+        python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
     - name: Restore the pinned Lean toolchain
       uses: actions/cache@v5
       continue-on-error: true
@@ -150,7 +152,7 @@ runs:
       shell: bash
       run: |
         # Historical sources with an older tools layout build their reader on each worker.
-        if [[ -f tools/scripts/workflow/judge-lean-producer.sh ]]; then
+        if [[ -f Meta/tools-release.json && -f tools/scripts/workflow/judge-lean-producer.sh ]]; then
           project=tools/StrataLint.Lean/StrataLint.Lean.csproj
           make -C tools dotnet DOTNET_PROJECT="$project"
           producer="$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath)"
