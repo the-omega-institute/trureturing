@@ -40,7 +40,10 @@ internal sealed class KorskyTaylorCancellationRefutationDocument : IScribeDocume
                     + "Positive weights force every perturbation to vanish. The sum equals the matched affine term, so the error bound would force |λ| ≤ C/|M| along an unbounded tail."),
                     Text(" An infinite subset of the integers is unbounded above or below. On the positive tail the cube equation agrees with the positive-base real power. "
                     + "On the negative tail, X = −M sends each signed root to its negative and sends shifts and perturbations to their negatives. The reflected slope stays fixed, the intercept and λ change sign, and the absolute remainder bound is preserved."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("korsky-2026-taylor-cancellation-conjecture-5-1"),
+                    ResolutionKind.Refuted)),
             Paragraph(Text(
                 "On p. 10 the paper gives the finite coefficient form with positive rational weights and rational shifts and perturbations. "
                 + "At d = k = 3 its required range includes the four coefficients above, which already force every perturbation to vanish. "

@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/KorskyTaylorCancellationRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/korsky-2026-taylor-cancellation-conjecture-5-1` (refuted) by `D5/S0/Certificates/KorskyTaylorCancellationRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"korsky-2026-taylor-cancellation-conjecture-5-1","declaration_gid":"D5/S0/Certificates/KorskyTaylorCancellationRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Samuel Korsky (2026). *Inhomogeneous Approximation by Sums of Roots*. URL: <https://arxiv.org/abs/2605.27233v1>.
