@@ -271,10 +271,10 @@ def PermutationWord (n : ℕ) := {l : List ℕ // l.Perm (standardWord n)}
 def permutationWord {n : ℕ} (p : Equiv.Perm (Fin n)) : PermutationWord n :=
   ⟨List.ofFn (fun i : Fin n => (p i).val + 1), p.ofFn_comp_perm (fun i => i.val + 1)⟩
 
-private theorem standardWord_nodup (n : ℕ) : (standardWord n).Nodup :=
+theorem standardWord_nodup (n : ℕ) : (standardWord n).Nodup :=
   List.nodup_ofFn_ofInjective (fun _ _ h => Fin.ext (Nat.add_right_cancel h))
 
-private theorem standardWord_mem (n x : ℕ) : x ∈ standardWord n ↔ 0 < x ∧ x ≤ n := by
+theorem standardWord_mem (n x : ℕ) : x ∈ standardWord n ↔ 0 < x ∧ x ≤ n := by
   simp only [standardWord, List.mem_ofFn]
   constructor
   · rintro ⟨i, rfl⟩
@@ -669,7 +669,7 @@ private theorem avoidingCard_succ (n : ℕ) :
   rw [← Nat.card_congr (avoidingSplitEquiv n)]
   exact Nat.card_sigma.trans (Finset.sum_congr rfl (fun _ _ => Nat.card_prod _ _))
 
-private theorem avoidingCard_eq_catalan (n : ℕ) : Nat.card (AvoidingWord n) = catalan n := by
+theorem avoidingCard_eq_catalan (n : ℕ) : Nat.card (AvoidingWord n) = catalan n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
       cases n with
