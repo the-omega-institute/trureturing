@@ -72,11 +72,11 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.digitVector_r
 
 The readout recovers a₆(n) for every n from the first entry of each active or divisible block. The seed contributes zero.
 
-**Lemma 1.6 (Selector transition laws).**
+**Definition 1.6 (Digit pencil).**
 
-Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_digits`
+Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.transition`
 
-*Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_digits` (`✓ std3`). ∎
+*Formalization.* `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.transition` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -84,9 +84,23 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_digi
 
 *Commentary.*
 
-The selectors detect gcd two and the two parity classes of gcd three. Multiplying by the digit matrices gives the permutation of the latter two classes for even adjacency and equality of the selectors for odd adjacency. The identities include the seed and the transitions into and within the divisible block.
+The pencil T(x) is the even matrix plus x times the odd matrix.
 
-**Theorem 1.7 (Adjacent selector relation).**
+**Definition 1.7 (Selector pencil).**
+
+Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selectors`
+
+*Formalization.* `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selectors` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
+
+*Commentary.*
+
+The pencil H(x) is the left selector minus x times the right selector.
+
+**Theorem 1.8 (Adjacent selector relation).**
 
 Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_adjacent`
 
@@ -100,6 +114,22 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_adja
 
 The left selector of the state at n equals the right selector of the state at n − 1 for n ≥ 1. At zero the left selector vanishes.
 
+The even step exchanges the two gcd-three parity classes on both sides of adjacency. The odd step matches the left selector after an odd digit with the right selector after an even digit. These products include the seed and transitions into and within the divisible block.
+
+**Theorem 1.9 (Selector transport).**
+
+Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_transport`
+
+*Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_transport` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
+
+*Commentary.*
+
+Over every commutative ring, H(x)T(x) equals H(x²) with its last two rows interchanged. The two mixed digit products cancel, and the two remaining products permute the same pair of rows.
+
 ## References
 
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.aSix`
@@ -108,5 +138,7 @@ The left selector of the state at n equals the right selector of the state at n 
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.digitVector_odd`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.digitVector_read`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_adjacent`
-- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_digits`
+- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selector_transport`
+- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.selectors`
+- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixDigitModel.transition`
 - Dependency: [D5/S1/Recurrence/DingDualIndicator/MahlerOrder](MahlerOrder.md)

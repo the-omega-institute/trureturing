@@ -4,27 +4,11 @@
 
 The common-dilation matrix gives a lower bound of twenty-one for Ding's modulus-six series.
 
-**Theorem 1.1 (Order at least twenty-one).**
+**Definition 1.1 (Order over rational functions).**
 
-Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_lower_bound`
+Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.HasRationalMahlerOrder`
 
-*Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_lower_bound` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
-
-*Commentary.*
-
-At the common dilation 2²⁰, the three adjacent selector rows and the 21 observation rows have determinant 58 at x = 2 modulo 101.
-
-For every nonnegative k, a homogeneous equation with nonzero last coefficient over ℚ[x] or ℚ(x) has k ≥ 21.
-
-**Lemma 1.2 (Observation projection of a relation on the stack).**
-
-Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_of_annihilating_row`
-
-*Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_of_annihilating_row` (`✓ std3`). ∎
+*Formalization.* `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.HasRationalMahlerOrder` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -32,10 +16,11 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_of_ann
 
 *Commentary.*
 
-A relation on the level-21 matrix yields a homogeneous equation on the scalar series, because its first three terms vanish on the coordinate series. The final minor has residue 28 modulo 101 at x = 2, so a relation with that minor as its last coefficient attains order 21.
+For every series A in ℚ[[x]] and every k ≥ 0, order k means that some tuple of rational functions p₀, …, pₖ with pₖ ≠ 0 gives ∑ᵢ pᵢ(x)A(x^(2ⁱ)) = 0 in ℚ((x)). Rational functions act by expansion at zero.
+
+At common dilation 2²⁰, the three selector rows and 21 observation rows give a determinant of 58 at x = 2 modulo 101. Completeness of the polynomial relation module excludes orders through 20. Clearing a common nonzero denominator transfers that lower bound to rational functions.
 
 ## References
 
-- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_lower_bound`
-- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.order_of_annihilating_row`
+- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixMahlerOrder.HasRationalMahlerOrder`
 - Dependency: [D5/S1/Recurrence/DingDualIndicator/ASixRelations](ASixRelations.md)
