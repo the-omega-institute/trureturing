@@ -346,7 +346,7 @@ private theorem sample_gate_image
     simpa only [Set.mem_symmDiff,hOne invP p hBox,hOne invN p hBox] using hp
 
 
-private theorem actual_box_volume_error
+theorem actual_box_volume_error
     {rho t w d m Q E ell B a η : ℝ} (ht : 0 < t) (hd : 0 < d)
     (hB : 0 ≤ B) (ha : 0 < a) (hη : 0 ≤ η)
     (dir : ℝ × ℝ) {fP fN : ℝ × ℝ → ℝ} (hP₀ : Measurable fP) (hN₀ : Measurable fN)
