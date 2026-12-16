@@ -498,6 +498,7 @@ function publisherFacts(helpers, env, op) {
   delete env.TRURETURING_REPORT_ROW;
   delete env.TRURETURING_REPORT_UNIT_ROW;
   delete env.TRURETURING_REPORT_PUBLICATION;
+  delete env.TRURETURING_REPORT_DISPATCH;
   delete env.TRURETURING_REPORT_HASH_STREAM;
   delete env.TRURETURING_REPORT_INDEX;
   delete env.TRURETURING_REPORT_OWNERS;
@@ -519,7 +520,10 @@ function publisherFacts(helpers, env, op) {
   if (commands.includes('report-index')) env.TRURETURING_REPORT_INDEX = command;
   if (commands.includes('report-owners')) env.TRURETURING_REPORT_OWNERS = command;
   if (commands.includes('report-projections')) env.TRURETURING_REPORT_PROJECTIONS = command;
-  if (op === 'coordinate') return;
+  if (op === 'coordinate') {
+    if (commands.includes('report-dispatch')) env.TRURETURING_REPORT_DISPATCH = command;
+    return;
+  }
   if (op === 'reuse' && commands.includes('report-assigned-facts')) {
     env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
   }
