@@ -34,7 +34,7 @@ from lean_generation_checkpoints import publisher
 from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
-    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts,
+    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching,
     checkout_targets, shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
@@ -44,7 +44,7 @@ from report_progress_units import select_units as compiler_report_units
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
-from restore_report_progress import _archive_checks, report_fingerprint
+from restore_report_progress import _archive_checks, report_fingerprint, restore_artifacts
 
 
 LAYOUT = "report-progress-v1.json"
