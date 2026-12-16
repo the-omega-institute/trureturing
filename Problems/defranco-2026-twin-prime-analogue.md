@@ -96,6 +96,4 @@ prime-only sieving step is a different construction.
 
 ## ASSUMED-UNVERIFIED
 
-Search coverage and global priority remain unverified. Publication
-requires the current frozen declaration and integrated Scribe binding
-for the resolution claim.
+Search coverage and global priority remain unverified.

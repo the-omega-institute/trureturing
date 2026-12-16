@@ -100,6 +100,10 @@ Lean statement: `D5/S3/Arith/Primes/DeFrancoTwinPrimeAnalogue.exists_twin_prime_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Primes/DeFrancoTwinPrimeAnalogue.exists_twin_prime_analogue` (`✓ std3`). ∎
 
+*Resolves.* `Problems/defranco-2026-twin-prime-analogue` (proved) by `D5/S3/Arith/Primes/DeFrancoTwinPrimeAnalogue.exists_twin_prime_analogue`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"defranco-2026-twin-prime-analogue","declaration_gid":"D5/S3/Arith/Primes/DeFrancoTwinPrimeAnalogue.exists_twin_prime_analogue","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mario DeFranco (2026). *On periodic sequences arising from multiplying by powers of 3*. URL: <https://arxiv.org/abs/2612.20192v1>.

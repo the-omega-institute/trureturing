@@ -80,7 +80,9 @@ internal sealed class DeFrancoTwinPrimeAnalogueDocument : IScribeDocumentDefinit
                         "Modulus four occurs at the first stage with the list [2,2]. The survivors are "
                         + "{1,3}, M₂ = 12, and the pair (5,11) has witness (r,t₁,t₂) = (2,3,3). "
                         + "The two strict-interior survivors give the closed-interval Boolean conclusion."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("defranco-2026-twin-prime-analogue"), ResolutionKind.Proved)),
             Paragraph(Text(
                 "Under the displayed conditions, the special-case sentence about ordinary twin primes fails. "
                 + "For seeds [2,3], M₁ = 6, B₁ = {1,5}, and M₂ = 30. The primes 7 and 17 both occur "
