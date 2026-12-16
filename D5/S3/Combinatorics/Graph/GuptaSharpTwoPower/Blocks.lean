@@ -49,7 +49,7 @@ theorem halfReduction_halfCast (r : ℕ) :
     halfReduction r ((2 ^ r : ℕ) : ZMod (2 ^ (r + 1))) = 0 := by
   rw [map_natCast, ZMod.natCast_self]
 
-private theorem inverse_from_support {N : ℕ} [NeZero N]
+theorem inverse_from_support {N : ℕ} [NeZero N]
     (A : Matrix (ZMod N) (ZMod N) ℚ) (τ : ZMod N → ZMod N)
     (hsupp : ∀ i j, fourierMatrix A i j ≠ 0 → i = τ j) (x y : ZMod N) :
     (A x y : ℂ) = (N : ℂ)⁻¹ * ∑ p : ZMod N,

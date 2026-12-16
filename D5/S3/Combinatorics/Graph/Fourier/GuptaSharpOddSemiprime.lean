@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime
    generality: G
-   mirror - B: D5/B/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime
-   mirror - E: none(waiver:external-open-problem-resolution)
+   mirror-B: D5/B/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
    digest: Sharp fixed cyclic labelings of simple graphs at distinct odd semiprime orders. -/
@@ -22,7 +22,6 @@ set_option relaxedAutoImplicit false
 
 open Finset
 open scoped ComplexConjugate
-open D5.S3.Quantum.Dynamics.PolygonalFourierCouplings (transform)
 open D5.S3.Combinatorics.Graph.GuptaSharpTwoPower
 
 namespace D5.S3.Combinatorics.Graph.Fourier.GuptaSharpOddSemiprime
@@ -353,15 +352,6 @@ section FourierKernels
 
 variable {N : ℕ} [NeZero N]
 
-private theorem supported_inverse (A : Matrix (ZMod N) (ZMod N) ℚ) (τ : ZMod N → ZMod N)
-    (hs : ∀ i j, fourierMatrix A i j ≠ 0 → i = τ j) (x y : ZMod N) :
-    (A x y : ℂ) = (N : ℂ)⁻¹ * ∑ j : ZMod N,
-      fourierMatrix A (τ j) j * ZMod.stdAddChar (τ j * x - j * y) := by
-  rw [fourierMatrix_inverse A x y]
-  apply congrArg ((N : ℂ)⁻¹ * ·)
-  refine sum_congr rfl fun j _ ↦ sum_eq_single (τ j) (fun i _ hi ↦ ?_) (by simp)
-  rw [not_ne_iff.mp (mt (hs i j) hi), zero_mul]
-
 private theorem normalize_diagonal {K L : Type*} [Field K] [Field L] [Fintype K] [Fintype L]
     [DecidableEq K] [DecidableEq L]
     (e : ZMod N ≃+* K × L) (A : Matrix (ZMod N) (ZMod N) ℚ) (τ : ZMod N → ZMod N)
@@ -384,8 +374,8 @@ private theorem kernel_of_multiplier (A : Matrix (ZMod N) (ZMod N) ℚ) (a : ZMo
     (hs : ∀ i j, fourierMatrix A i j ≠ 0 → i = a * j) :
     ∀ x y, A x y = A 0 (y - a * x) := by
   intro x y
-  have h₁ := supported_inverse A (a * ·) hs x y
-  have h₂ := supported_inverse A (a * ·) hs 0 (y - a * x)
+  have h₁ := inverse_from_support A (a * ·) hs x y
+  have h₂ := inverse_from_support A (a * ·) hs 0 (y - a * x)
   have h (j : ZMod N) : (a * j) * x - j * y = (a * j) * 0 - j * (y - a * x) := by ring
   exact Rat.cast_injective (α := ℂ) (h₁.trans (by simpa only [← h] using h₂.symm))
 
@@ -416,7 +406,7 @@ private theorem two_sign_kernel (e : ZMod N ≃+* K × L) (hL : (2 : L) ≠ 0)
   let H (t : L) : ℝ := (g t).re
   have split_complex (x y : ZMod N) :
       (A x y : ℂ) = f ((e y).1 - (e x).1) ((e y).2 + (e x).2) + g ((e y).2 - (e x).2) := by
-    rw [supported_inverse A τ hs x y]
+    rw [inverse_from_support A τ hs x y]
     simp only [f, g, ← mul_add, ← sum_add_distrib]
     apply congrArg ((N : ℂ)⁻¹ * ·)
     refine sum_congr rfl fun j _ ↦ ?_
@@ -560,59 +550,6 @@ private theorem sparse_semiprime_kernel {p q : ℕ} [NeZero (p * q)]
     · exact atOne h
 
 /-! ### Passage between graphs and matrices -/
-
--- The two Fourier conventions agree after normalizing the rational adjacency.
-private theorem cyclicAdjacency_apply {V : Type*} {N : ℕ}
-    (G : SimpleGraph V) (π : ZMod N ≃ V) (i j : ZMod N) :
-    letI := Classical.propDecidable (G.Adj (π i) (π j))
-    cyclicAdjacency G π i j = if G.Adj (π i) (π j) then 1 else 0 := by
-  classical
-  rw [cyclicAdjacency, SimpleGraph.adjMatrix_apply]
-  rfl
-
-private theorem zero_frequency_nonzero {N : ℕ} [NeZero N]
-    (A : Matrix (ZMod N) (ZMod N) ℚ)
-    (hA : ∀ x y, 0 ≤ A x y) {i j : ZMod N} (h : 0 < A i j) :
-    fourierMatrix A 0 0 ≠ 0 := by
-  simp only [fourierMatrix, zero_mul, sub_zero, AddChar.map_zero_eq_one, mul_one]
-  apply mul_ne_zero (inv_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne N)))
-  intro hz
-  have hz' : (∑ x : ZMod N, ∑ y : ZMod N, A x y) = 0 := by exact_mod_cast hz
-  have hpos : 0 < ∑ x : ZMod N, ∑ y : ZMod N, A x y :=
-    sum_pos' (fun a _ ↦ sum_nonneg (fun b _ ↦ hA a b))
-      ⟨i, mem_univ i, sum_pos' (fun b _ ↦ hA i b) ⟨j, mem_univ j, h⟩⟩
-  exact hpos.ne' hz'
-
-open scoped Classical in
-private theorem fourierAdjacency_eq_fourierMatrix {V : Type*} {N : ℕ} [NeZero N]
-    (G : SimpleGraph V) (π : ZMod N ≃ V) :
-    fourierAdjacency (G.comap π) = fourierMatrix (cyclicAdjacency G π) := by
-  have hs : (Real.sqrt N : ℂ) * Real.sqrt N = N := by
-    exact_mod_cast Real.mul_self_sqrt (Nat.cast_nonneg N)
-  have hs₀ : (Real.sqrt N : ℂ) ≠ 0 := by
-    exact_mod_cast Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr (NeZero.pos N))
-  ext i j
-  rw [fourierAdjacency, Matrix.mul_apply, fourierMatrix, mul_sum]
-  simp_rw [Matrix.mul_apply, sum_mul, mul_sum]
-  rw [sum_comm (s := (univ : Finset (ZMod N)))]
-  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_
-  simp only [transform, Matrix.conjTranspose_apply, Complex.star_def, map_div₀,
-    ← AddChar.map_neg_eq_conj, neg_neg, Complex.conj_ofReal, SimpleGraph.adjMatrix_apply,
-    cyclicAdjacency_apply, SimpleGraph.comap_adj]
-  rw [sub_eq_neg_add, AddChar.map_add_eq_mul]
-  split_ifs
-  · push_cast
-    rw [← hs]
-    field_simp
-  · simp
-
-open scoped Classical in
-private theorem columnSparse_iff_sparseColumns {V : Type*} {N : ℕ} [NeZero N]
-    (G : SimpleGraph V) (π : ZMod N ≃ V) :
-    ColumnSparse (fourierAdjacency (G.comap π)) ↔
-      SparseColumns (fourierMatrix (cyclicAdjacency G π)) := by
-  rw [fourierAdjacency_eq_fourierMatrix]
-  rfl
 
 open scoped Classical in
 /-- For a fixed cyclic labeling at distinct odd semiprime order, sharpness is
