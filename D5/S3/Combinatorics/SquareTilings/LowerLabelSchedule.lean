@@ -30,10 +30,6 @@ theorem squareMarkRate_limit : Tendsto squareMarkRate atTop (𝓝 0) := by
   simpa only [squareMarkRate, Function.comp_apply, zero_pow (by decide : (4 : ℕ) ≠ 0)] using
     (tendsto_inv_atTop_zero.comp squareLog_atTop).pow 4
 
-theorem squareDecay_limit : Tendsto squareDecay atTop (𝓝 1) := by
-  change Tendsto (fun d : ℕ => Real.exp (-squareMarkRate d)) atTop (𝓝 1)
-  simpa [squareDecay, Function.comp_def] using Real.continuous_exp.continuousAt.tendsto.comp squareMarkRate_limit.neg
-
 theorem squareDecay_bounds {d : ℕ} (hd : 1 < d) : 0 < squareDecay d ∧ squareDecay d < 1 :=
   ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (squareMarkRate_pos hd))⟩
 

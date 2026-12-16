@@ -21,10 +21,6 @@ noncomputable def gkwF (q d : ℕ) (D : Set ℕ) : ℝ :=
 
 noncomputable def gkwN (d : ℕ) : ℝ := (2 : ℝ)^(d-1)
 
-def squareTilingLimitProp : Prop :=
-  Tendsto (fun d : ℕ => Real.log (gkwF 2 d {2}) / gkwN d - Real.log d)
-    atTop (𝓝 (-(3 + Real.log 2) / 2))
-
 theorem gkw_combined_four_layer_bound {d : ℕ}
     (holeSets : Finset (Set (GKWPoint 2 d)))
     (families : Set (Set (Set (GKWPoint 2 d))))
@@ -41,48 +37,6 @@ theorem gkw_combined_four_layer_bound {d : ℕ}
         ∑ U ∈ holeSets, ((gkwPartialFamily families U).ncard : ℝ)^4 :=
       gkw_fourth_power_sum_bound holeSets _
     _ ≤ _ := by gcongr
-
-theorem gkw_square_constant_of_sparse_packings
-    {families : (d : ℕ) → Set (Set (Set (GKWPoint 2 d)))}
-    {holes : (d : ℕ) → Finset (Set (GKWPoint 2 d))}
-    (hFamilies : ∀ᶠ d : ℕ in atTop, ∀ P ∈ families d,
-      ∃ U ∈ holes d, P ∈ gkwPartitions 2 d {2} Uᶜ)
-    (hPositive : ∀ᶠ d : ℕ in atTop, 0 < (families d).ncard ∧ 0 < (holes d).card)
-    {lower upper : ℕ → ℝ}
-    (hLower : Tendsto lower atTop (𝓝 (-(3 + Real.log 2) / 2)))
-    (hLowerBound : ∀ᶠ d : ℕ in atTop,
-      lower d ≤ Real.log (families d).ncard / gkwN d - Real.log d)
-    (hHoles : Tendsto (fun d : ℕ => Real.log (holes d).card / gkwN d) atTop (𝓝 0))
-    (hUpper : Tendsto upper atTop (𝓝 (-(3 + Real.log 2) / 2)))
-    (hUpperBound : ∀ᶠ d : ℕ in atTop, Real.log (gkwF 2 d {2}) / gkwN d - Real.log d ≤ upper d) :
-    squareTilingLimitProp := by
-  unfold squareTilingLimitProp
-  apply (tendsto_add_atTop_iff_nat 2).mp
-  have hPenalty :
-      Tendsto (fun d : ℕ => (3 / 4 : ℝ) * (Real.log (holes d).card / gkwN d)) atTop (𝓝 0) := by
-    simpa using tendsto_const_nhds.mul hHoles (a := (3 / 4 : ℝ))
-  let minorant := fun d : ℕ => lower d -
-    (3 / 4) * (Real.log (holes d).card / gkwN d) - (Real.log (d + 2) - Real.log d)
-  have hMinorant : Tendsto minorant atTop (𝓝 (-(3 + Real.log 2) / 2)) := by
-    simpa [minorant] using (hLower.sub hPenalty).sub gkw_tendsto_log_two_step
-  refine hMinorant.squeeze' (hUpper.comp (tendsto_add_atTop_nat 2)) ?_ ?_
-  · filter_upwards [hFamilies, hPositive, hLowerBound, eventually_ge_atTop (1 : ℕ)] with d hF hp hb hd
-    have hScale : gkwN (d + 2) = 4 * gkwN d := by
-      unfold gkwN
-      rw [show d + 2 - 1 = (d - 1) + 2 by omega, pow_add]
-      ring
-    have hSize : 0 < gkwN d := by unfold gkwN; positivity
-    have hCount := gkw_combined_four_layer_bound (holes d) (families d) hF
-    have hlog := gkw_log_four_layer_bound (by exact_mod_cast hp.1) (by exact_mod_cast hp.2) hCount
-    have ht := (div_le_div_iff_of_pos_right (show 0 < 4 * gkwN d by positivity)).2 hlog
-    dsimp [minorant]
-    rw [hScale, Nat.cast_add]
-    push_cast
-    rw [sub_div, mul_div_mul_left _ _ (by norm_num : (4 : ℝ) ≠ 0), mul_div_assoc,
-      div_mul_eq_div_div_swap] at ht
-    linarith
-  · exact (tendsto_add_atTop_nat 2).eventually hUpperBound
-
 
 theorem gkw_sparse_holes_limit (h : ℕ → ℕ)
     (hSmall : Tendsto (fun d : ℕ => (h d : ℝ) / gkwN d) atTop (𝓝 0)) :

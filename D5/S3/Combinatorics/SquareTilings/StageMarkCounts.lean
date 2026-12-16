@@ -22,13 +22,6 @@ variable {n : ℕ}
 noncomputable def markIndicator (event : Prop) : ℝ :=
   @ite ℝ event (Classical.propDecidable _) 1 0
 
-theorem markIndicator_mono {P Q : Prop} (h : P → Q) :
-    markIndicator P ≤ markIndicator Q := by
-  unfold markIndicator
-  by_cases hP : P
-  · simp [hP, h hP]
-  · by_cases hQ : Q <;> simp [hP, hQ]
-
 theorem markIndicator_diff (P Q R : Prop) (h : ¬ R → (P ↔ Q)) :
     |markIndicator P - markIndicator Q| ≤ markIndicator R := by
   unfold markIndicator
@@ -38,18 +31,6 @@ theorem markIndicator_diff (P Q R : Prop) (h : ¬ R → (P ↔ Q)) :
     · simp [hP, (h hR).mp hP, hR]
     · have hQ : ¬ Q := fun hQ => hP ((h hR).mpr hQ)
       simp [hP, hQ, hR]
-
-theorem markIndicator_exists_le_sum {ι : Type*} [Fintype ι] (P : ι → Prop) :
-    markIndicator (∃ i, P i) ≤ ∑ i, markIndicator (P i) := by
-  unfold markIndicator
-  by_cases he : ∃ i, P i
-  · obtain ⟨i, hi⟩ := he
-    rw [ite_eq_left (show ∃ j, P j from ⟨i, hi⟩)]
-    apply le_trans _ (Finset.single_le_sum (a := i) (fun j _ => ?_) (Finset.mem_univ i))
-    · simp [hi]
-    · split_ifs <;> norm_num
-  · rw [ite_eq_right he]
-    exact Finset.sum_nonneg fun i _ => by split_ifs <;> norm_num
 
 theorem markedBit_mean (p : ℝ) (i : Fin n) :
     gkwBernoulliMean p (fun marks => markIndicator (marks i = true)) = p := by

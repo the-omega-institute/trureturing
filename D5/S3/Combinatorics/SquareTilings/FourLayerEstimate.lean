@@ -49,40 +49,6 @@ theorem gkw_tendsto_log_two_step :
     (tendsto_natCast_atTop_atTop (R := ℝ))
 
 
-theorem gkw_four_layer_limit
-    {tilings families holes size : ℕ → ℝ} {c : ℝ}
-    (hPositive : ∀ᶠ d : ℕ in atTop, 0 < families d ∧ 0 < holes d ∧ 0 < size d)
-    (hScale : ∀ᶠ d : ℕ in atTop, size (d + 2) = 4 * size d)
-    (hCount : ∀ᶠ d : ℕ in atTop, families d ^ 4 ≤ holes d ^ 3 * tilings (d + 2))
-    (hFamily : Tendsto (fun d : ℕ => Real.log (families d) / size d - Real.log d)
-      atTop (𝓝 c))
-    (hHoles : Tendsto (fun d : ℕ => Real.log (holes d) / size d) atTop (𝓝 0))
-    {upper : ℕ → ℝ}
-    (hUpper : Tendsto upper atTop (𝓝 c))
-    (hBound : ∀ᶠ d : ℕ in atTop, Real.log (tilings d) / size d - Real.log d ≤ upper d) :
-    Tendsto (fun d : ℕ => Real.log (tilings d) / size d - Real.log d) atTop (𝓝 c) := by
-  apply (tendsto_add_atTop_iff_nat 2).mp
-  have hPenalty :
-      Tendsto (fun d : ℕ => (3 / 4 : ℝ) * (Real.log (holes d) / size d)) atTop (𝓝 0) := by
-    simpa using tendsto_const_nhds.mul hHoles (a := (3 / 4 : ℝ))
-  let lower := fun d : ℕ => Real.log (families d) / size d - Real.log d -
-    (3 / 4) * (Real.log (holes d) / size d) - (Real.log (d + 2) - Real.log d)
-  have hLower : Tendsto lower atTop (𝓝 c) := by
-    simpa [lower] using (hFamily.sub hPenalty).sub gkw_tendsto_log_two_step
-  refine hLower.squeeze' (hUpper.comp (tendsto_add_atTop_nat 2)) ?_ ?_
-  · filter_upwards [hPositive, hScale, hCount] with d hp hs hcnt
-    obtain ⟨hf, hh, hn⟩ := hp
-    have hl := gkw_log_four_layer_bound hf hh hcnt
-    have ht := (div_le_div_iff_of_pos_right (show 0 < 4 * size d by positivity)).2 hl
-    dsimp [lower]
-    rw [hs, Nat.cast_add]
-    push_cast
-    rw [sub_div, mul_div_mul_left _ _ (by norm_num : (4 : ℝ) ≠ 0), mul_div_assoc,
-      div_mul_eq_div_div_swap] at ht
-    linarith
-  · exact (tendsto_add_atTop_nat 2).eventually hBound
-
-
 theorem gkw_sparse_subset_bound (n h : ℕ) {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) :
     θ ^ h * (∑ j ∈ Finset.range (h + 1), (n.choose j : ℝ)) ≤ (1 + θ) ^ n := by
   have hMain (j : ℕ) (hj : j ∈ Finset.range (h + 1)) :

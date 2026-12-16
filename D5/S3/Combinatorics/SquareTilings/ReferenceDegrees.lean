@@ -6,7 +6,7 @@
    utility: none
    digest: Develop reference degrees for the enumeration of square tilings of the binary cube. -/
 
-import D5.S3.Combinatorics.SquareTilings.GeometricMoments
+import Mathlib
 
 /-! Develop reference degrees for the enumeration of square tilings of the binary cube. -/
 

@@ -75,13 +75,6 @@ theorem squareVertices_codegree (d : ℕ) (v u : GKWPoint 2 d) (h : u ≠ v) :
   rw [hSet]
   exact (squareIndices_card d (fun B => v ∈ B ∧ u ∈ B)).trans_le (gkw_square_codegree_le h.symm)
 
-theorem squareVertices_injective (d : ℕ) : Function.Injective (squareVertices d) := by
-  intro i j h
-  apply (squareIndex d).injective
-  apply Subtype.ext
-  have hSet := congrArg (fun B : Finset (GKWPoint 2 d) => (B : Set (GKWPoint 2 d))) h
-  simpa [squareVertices] using hSet
-
 end GKWSquareStage
 
 end GKW

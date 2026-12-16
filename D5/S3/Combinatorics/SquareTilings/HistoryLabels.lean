@@ -92,25 +92,6 @@ theorem retainedLabel_tag_iff (vertices : Fin n → Finset V) (hNonempty : ∀ e
   · rintro rfl
     exact retainedLabel_spec vertices alive history edge
 
-theorem labelWeight_sum {E : Type*} [Fintype E] [DecidableEq E] {t : ℕ}
-    (pi : Fin t → ℝ) (hPi : ∑ i, pi i = 1) :
-    ∑ f : E → Fin t, ∏ e, pi (f e) = 1 := by
-  rw [← Fintype.prod_sum]
-  simp [hPi]
-
-theorem admissibleLabels_card_le {E : Type*} [Fintype E] [DecidableEq E] {t : ℕ}
-    (pi : Fin t → ℝ) (hPi : ∑ i, pi i = 1) (hPos : ∀ i, 0 ≤ pi i)
-    (labels : Finset (E → Fin t)) {lower : ℝ}
-    (hLower : ∀ f ∈ labels, lower ≤ ∏ e, pi (f e)) :
-    (labels.card : ℝ) * lower ≤ 1 := by
-  classical
-  calc
-    _ = ∑ _ ∈ labels, lower := by simp
-    _ ≤ ∑ f ∈ labels, ∏ e, pi (f e) := Finset.sum_le_sum hLower
-    _ ≤ ∑ f : E → Fin t, ∏ e, pi (f e) := Finset.sum_le_sum_of_subset_of_nonneg
-      (Finset.subset_univ _) (fun f _ _ => Finset.prod_nonneg fun e _ => hPos (f e))
-    _ = _ := labelWeight_sum (E := E) pi hPi
-
 end GKWSquareStage
 
 end GKW

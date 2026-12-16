@@ -19,12 +19,6 @@ variable {n m : ℕ} {V : Type*} [DecidableEq V]
 def remainingEdges (vertices : Fin n → Finset V) (alive : Finset V) : Finset (Fin n) :=
   Finset.univ.filter fun edge => vertices edge ⊆ alive
 
-theorem remainingEdges_mono (vertices : Fin n → Finset V) {alive nextAlive : Finset V}
-    (h : nextAlive ⊆ alive) :
-    remainingEdges vertices nextAlive ⊆ remainingEdges vertices alive := by
-  intro edge he
-  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp he).2.trans h⟩
-
 theorem mem_remainingEdges_sdiff (vertices : Fin n → Finset V) (alive removed : Finset V)
     (edge : Fin n) :
     edge ∈ remainingEdges vertices (alive \ removed) ↔

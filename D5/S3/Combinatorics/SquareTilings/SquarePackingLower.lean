@@ -7,7 +7,6 @@
    digest: Develop square packing lower for the enumeration of square tilings of the binary cube. -/
 
 import D5.S3.Combinatorics.SquareTilings.SquareHistoryPrice
-import D5.S3.Combinatorics.SquareTilings.FiniteSquareBound
 
 /-! Develop square packing lower for the enumeration of square tilings of the binary cube. -/
 

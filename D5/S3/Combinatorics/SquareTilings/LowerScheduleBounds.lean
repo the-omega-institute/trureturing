@@ -14,10 +14,6 @@ namespace GKW
 
 namespace GKWSquareStage
 
-theorem squareMarkRate_mul_log_pow (d : ℕ) (hLog : 0 < Real.log (d : ℝ)) :
-    squareMarkRate d * (Real.log d)^4 = 1 := by
-  rw [squareMarkRate, ← mul_pow, inv_mul_cancel₀ hLog.ne', one_pow]
-
 theorem squareStage_lower_refs {d i : ℕ} (hLog : 1 ≤ Real.log (d : ℝ))
     (hi : i ≤ squareRounds d) :
     (2 : ℝ)^d * Real.exp (-squareMarkRate d) / (Real.log d)^2 ≤ squareVertexRef d i ∧

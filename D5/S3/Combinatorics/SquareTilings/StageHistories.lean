@@ -93,26 +93,6 @@ theorem historyWeight_sum_lower (available : ℕ → State → Finset Choice)
       _ ≤ _ := Finset.sum_le_sum fun c hc => mul_le_mul_of_nonneg_left
         (ih hn'.le (advance s c) (hnext n hn' s c hs hc)) (hweight n hn' s c hc)
 
-theorem admissibleHistories_count_lower (available : ℕ → State → Finset Choice)
-    (advance : State → Choice → State) (stageWeight : ℕ → State → Choice → ℝ)
-    (valid : ℕ → State → Prop) (lower : ℕ → ℝ)
-    (n : ℕ)
-    (hlower : ∀ i < n, 0 ≤ lower i)
-    (hweight : ∀ i < n, ∀ s c, c ∈ available i s → 0 ≤ stageWeight i s c)
-    (hnext : ∀ i < n, ∀ s c, valid (i + 1) s → c ∈ available i s → valid i (advance s c))
-    (hsum : ∀ i < n, ∀ s, valid (i + 1) s → lower i ≤ ∑ c ∈ available i s, stageWeight i s c)
-    (s : State) (hs : valid n s) {maxWeight : ℝ}
-    (hcap : ∀ history ∈ admissibleHistories available advance n s,
-      historyWeight stageWeight advance s history ≤ maxWeight) :
-    (∏ i ∈ Finset.range n, lower i) ≤
-      ((admissibleHistories available advance n s).card : ℝ) * maxWeight := by
-  apply (historyWeight_sum_lower available advance stageWeight valid lower n
-    hlower hweight hnext hsum n le_rfl s hs).trans
-  calc
-    _ ≤ ∑ _ ∈ admissibleHistories available advance n s, maxWeight :=
-      Finset.sum_le_sum fun history hh => hcap history hh
-    _ = _ := by simp
-
 end GKWSquareStage
 
 end GKW

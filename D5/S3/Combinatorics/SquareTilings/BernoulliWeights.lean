@@ -76,14 +76,4 @@ theorem gkwBernoulliWeight_negLog_lower {p : ℝ} (hp : 0 < p) (hp₁ : p < 1)
   have h := mul_le_mul_of_nonneg_left hlog hNk
   linarith only [h]
 
-theorem gkwBernoulliProb_le_card_mul {p cap : ℝ} {n : ℕ}
-    (event : (Fin n → Bool) → Prop) [DecidablePred event]
-    (hcap : ∀ marks, event marks → gkwBernoulliWeight p marks ≤ cap) :
-    gkwBernoulliProb p event ≤ ((Finset.univ.filter event).card : ℝ) * cap := by
-  rw [gkwBernoulliProb_eq_sum]
-  calc
-    _ ≤ ∑ _ ∈ Finset.univ.filter event, cap :=
-      Finset.sum_le_sum fun marks hm => hcap marks (Finset.mem_filter.mp hm).2
-    _ = _ := by simp
-
 end GKW
