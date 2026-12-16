@@ -176,7 +176,7 @@ private theorem reference_normal_difference {rho k A D : ℝ}
   simpa only [o, Real.norm_eq_abs, hModel, hNorm] using hRate (t,w,x,y) hy (t,w,x,z) hz
 
 
-private theorem scaled_normal_rate {rho k H D : ℝ}
+theorem scaled_normal_rate {rho k H D : ℝ}
     (hρ : rho ∈ Ioo 0 1) (hk : k ≠ 0) (hD : 0 < D)
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (10*(H/5)) (2*D)) :
@@ -280,7 +280,7 @@ private theorem segment_quadratic_error (f slope : ℝ → ℝ) (m step a err : 
     _ = _ := by rw [mul_assoc, ← sq, sq_abs]
 
 
-private theorem face_quadratic_rate {rho k H D : ℝ}
+theorem face_quadratic_rate {rho k H D : ℝ}
     (hρ : rho ∈ Ioo 0 1) (hk : k ≠ 0)
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (10*(H/5)) (2*D)) :
@@ -380,7 +380,7 @@ private theorem inward_reference_slice {rho t w r q : ℝ} {x : ℝ × ℝ}
   exact hf.hasFDerivAt.comp_hasDerivAt_of_eq q hEmbed rfl
 
 
-private theorem inward_reference_rate {rho k H D : ℝ}
+theorem inward_reference_rate {rho k H D : ℝ}
     (hρ : rho ∈ Ioo 0 1) (hk : k ≠ 0) (hD : 0 ≤ D)
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (10*(H/5)) (2*D)) :
@@ -448,7 +448,7 @@ private theorem inward_reference_rate {rho k H D : ℝ}
     _ = _ := by ring
 
 
-private theorem combine_scaled_even_estimates
+theorem combine_scaled_even_estimates
     {E : (ℝ × ℝ) → ℝ} {J H D t d m u v A B C ε : ℝ}
     (ht : 0 < t) (hd : 0 < d) :
     let h := t*d*u
@@ -541,7 +541,7 @@ open QuarticDepthInfima WeightedCappedLimit SignedDirectionGain
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreementVolume (exact_reflected_slice)
 
-private theorem reflected_normalized_values
+theorem reflected_normalized_values
     {rho w t b : ℝ} {x z : ℝ × ℝ}
     (hρ : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0) (ht : 0 < t)
     (hCap : capAt rho (t,w) ∈ Ioo 0 1) (hDen : 0 < 1-t*w)
@@ -597,7 +597,7 @@ private theorem reflected_normalized_values
     ring
 
 
-private theorem combine_reflected_estimates
+theorem combine_reflected_estimates
     {H D k G₀ t d u v b E E₀ G M P N A C ε : ℝ}
     (ht : 0 < t) (hd : 0 < d)
     (hArg : |t*(t*d*b)| < 1)
@@ -659,7 +659,7 @@ private theorem combine_reflected_estimates
       (add_le_add ((abs_add_le _ _).trans (add_le_add hEven hg)) (by simpa only [abs_neg] using hj))
 
 
-private theorem abs_sub_le_max_endpoints {q m a b : ℝ}
+theorem abs_sub_le_max_endpoints {q m a b : ℝ}
     (hq : q ∈ Icc (min a b) (max a b)) :
     |q-m| ≤ max |a-m| |b-m| := by
   have ha := abs_le.mp (le_max_left |a-m| |b-m|)
@@ -670,7 +670,7 @@ private theorem abs_sub_le_max_endpoints {q m a b : ℝ}
     (show b ≤ m + max |a-m| |b-m| by linarith only [hb.2]))
   exact abs_le.mpr ⟨by linarith only [hLo], by linarith only [hHi]⟩
 
-private theorem bounded_rescaled_depths
+theorem bounded_rescaled_depths
     {x : ℝ × ℝ} {t d m u v B A U e : ℝ}
     (ht : 0 < t) (ht1 : t ≤ 1) (hd : 0 < d) (hB : 0 ≤ B)
     (hu : |u| ≤ B) (hv : |v| ≤ B)
