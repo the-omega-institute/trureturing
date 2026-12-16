@@ -1,4 +1,4 @@
-name: Lean stage build installed qualification
+name: Check the existing stage build against updated Omega and Tools inputs
 on:
   workflow_dispatch:
 
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing
-          ref: 00bf71dc867e802f7785c530eda43bdbb4a08b1a
+          ref: 10faae66ff52d6bccc1261e8edfd1c0fe129fbb2
           path: compiler-fixture
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -91,6 +91,7 @@ jobs:
           set -euo pipefail
           export MISE_YES=1 MISE_ACTIVATE_AGGRESSIVE=1
           fixture="$GITHUB_WORKSPACE/compiler-fixture"
+          test "$(git -C "$fixture" rev-parse HEAD)" = "10faae66ff52d6bccc1261e8edfd1c0fe129fbb2"
           data="$GITHUB_WORKSPACE/.github/fixtures/compiler-stage-build"
           profile="$fixture/Meta/analysis-toolchain"
           export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE:$RUNNER_TEMP"
