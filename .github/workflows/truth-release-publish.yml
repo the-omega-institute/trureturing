@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: f3304af9754a78b4b9768efb90ac0926aaeb0f71
+  TRUTH_TOOLS_COMMIT: 06b15e6dbdee0b7c1e9026c08098eadd61233d7f
 
 concurrency:
   group: >-
@@ -110,6 +110,7 @@ jobs:
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /Meta/scoped-report-workspace/mise.toml
+            /Meta/truth-lean-closure/mise.toml
           persist-credentials: false
       - name: Select the previous Truth release
         id: reports
@@ -132,12 +133,23 @@ jobs:
           path: truth-tools
           persist-credentials: false
       - name: Set up mise for the source workspace pins
-        if: steps.reports.outputs.existing == '' && (hashFiles('Meta/tools-release.json') == '' || hashFiles('.config/mise/conf.d/reg-workspace.toml') != '' || hashFiles('.config/mise/conf.d/scribe.toml') != '')
+        if: steps.reports.outputs.existing == ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
           install: false
           cache: false
+      - name: Resolve the workflow-pinned Lean closure checker
+        if: steps.reports.outputs.existing == ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$GITHUB_WORKSPACE/truth-workflow/Meta/truth-lean-closure"
+          selector=(env MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(dirname "$pin")" mise -C "$pin")
+          "${selector[@]}" install http:trureturing-lean-deposit
+          checker=$("${selector[@]}" which trureturing-lean-deposit --tool http:trureturing-lean-deposit)
+          test -x "$checker"
+          printf 'TRUTH_RELEASE_NATIVE_CLOSURE=%s\n' "$checker" >> "$GITHUB_ENV"
       - name: Install the tools pinned by the source
         if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') != ''
         run: make install-tools
