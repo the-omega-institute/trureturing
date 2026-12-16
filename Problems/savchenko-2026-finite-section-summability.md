@@ -38,7 +38,7 @@ An admissible sequence and exponent for which exactly one side of the equivalenc
 
 ## Evidence
 
-The candidate theorem is `D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.conjecture_one`. Its Lean proof uses the geometric-sum expansion, a uniform bound on cumulative deficits, and nonnegative summation interchange. The root identification ties the displacement to the one-based polynomial for all $n\ge m$. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/44801)
+The frozen Lean theorem is `D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.conjecture_one`. [Frozen state](../Golden/Frozen/state/D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.lean.json) Its Lean proof uses the geometric-sum expansion, a uniform bound on cumulative deficits, and nonnegative summation interchange. The root identification ties the displacement to the one-based polynomial for all $n\ge m$. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/44801)
 
 ## Triage
 

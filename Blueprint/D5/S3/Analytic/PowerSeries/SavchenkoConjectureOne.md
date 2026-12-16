@@ -52,6 +52,10 @@ Lean statement: `D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.conjecture_on
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.conjecture_one` (`✓ std3`). ∎
 
+*Resolves.* `Problems/savchenko-2026-finite-section-summability` (proved) by `D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.conjecture_one`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"savchenko-2026-finite-section-summability","declaration_gid":"D5/S3/Analytic/PowerSeries/SavchenkoConjectureOne.conjecture_one","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* S. V. Savchenko (2026). *On finite sections of power series and infinite non-negative matrices*. URL: <https://arxiv.org/abs/2612.17583v1>.

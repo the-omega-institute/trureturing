@@ -59,5 +59,8 @@ internal sealed class SavchenkoConjectureOneDocument : IScribeDocumentDefinition
                         + "the inner weight ∑_{1≤n<k} nᵅ. For k ≥ 2, it is bounded above and below by positive constant multiples of k^(α+1). "
                         + "These bounds give the moment in the forward direction. In reverse, the moment bounds the weighted deficits and the lower "
                         + "deficit estimate uses m fₘ > 0 to bound the weighted root series."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("savchenko-2026-finite-section-summability"),
+                    ResolutionKind.Proved)))));
 }
