@@ -143,6 +143,32 @@ class MatrixActions:
 
 
 class CompilerReaderTests(unittest.TestCase):
+    def test_matrix_uses_protected_workflow_and_stops_on_failure(self):
+        self.assertEqual(controller.MATRIX_PROFILE, Path("release-workflow/Meta/compiler-matrix-publisher"))
+        with tempfile.TemporaryDirectory() as work:
+            profile = Path(work).resolve() / controller.MATRIX_PROFILE
+            profile.mkdir(parents=True)
+            (profile / "mise.toml").touch()
+            error = subprocess.CalledProcessError(1, "compose-compiler-matrix")
+            with (patch.object(controller, "MATRIX_PROFILE", profile),
+                  patch.object(subprocess, "check_output", side_effect=error) as run,
+                  patch.object(controller, "upload_matrix") as upload,
+                  patch.object(controller.GitHub, "submit") as submit):
+                github = object.__new__(controller.GitHub)
+                with self.assertRaisesRegex(ValueError, "compiler matrix rejected"):
+                    github.dispatch_group([(1, "shards", [0], {})])
+                upload.assert_not_called()
+                submit.assert_not_called()
+                run.assert_called_once()
+                command = run.call_args.args[0]
+                self.assertEqual(command[:-2], ["mise", "-q", "-C", str(profile), "exec",
+                                                "http:trureturing-compiler-cache", "--",
+                                                "trureturing-compiler-publication", "compose-compiler-matrix"])
+                env = run.call_args.kwargs["env"]
+                self.assertEqual(env["MISE_OVERRIDE_CONFIG_FILENAMES"], "mise.toml")
+                self.assertEqual(env["MISE_CEILING_PATHS"], str(profile.parent))
+                self.assertEqual(env["MISE_TRUSTED_CONFIG_PATHS"], str(profile / "mise.toml"))
+
     def test_read_and_resume_with_installed_compiler(self):
         with tempfile.TemporaryDirectory() as work, patch.object(controller, "compiler_reader", return_value="/pin/reader"):
             root = Path(work)
@@ -824,6 +850,8 @@ class GitHubTransportTests(unittest.TestCase):
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
+        profile = Path(__file__).resolve().parents[2] / "Meta/compiler-matrix-publisher"
+        self.enterContext(patch.object(controller, "MATRIX_PROFILE", profile))
         self.github = object.__new__(controller.GitHub)
         self.github.repo = "owner/repo"
         self.github.workflow_id = 74
@@ -984,26 +1012,31 @@ class ApiTests(unittest.TestCase):
         opaque = base64.b64encode(random.Random(1).randbytes(70_000)).decode()
         rows = {key(1): {"physical": [opaque]}}
         assignments = [(batch, "shards", [batch], rows) for batch in range(1, 257)]
-        def save(command, **options):
-            data = Path(command[-1]).read_bytes()
+        def save(digest, path):
+            data = path.read_bytes()
             manifest = json.loads(data)
+            self.assertEqual(data, json.dumps(manifest, separators=(",", ":"), sort_keys=True).encode("ascii"))
             self.assertEqual(len(manifest["batches"]), 256)
             self.assertEqual(manifest["receipts"], rows)
             self.assertEqual(data.count(opaque.encode()), 1)
             for batch, phase, values, _ in assignments:
                 self.assertEqual(manifest["batches"][str(batch)],
                                  dict(phase=phase, assignment=values, receipts=[key(1)]))
-            self.assertEqual(hashlib.sha256(data).hexdigest(), command[-2])
-            self.assertEqual(command[-3], "compiler-receipts-put")
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+            with patch.object(controller.subprocess, "run") as run:
+                original_upload(digest, path)
+                run.assert_called_once_with(["node", ".github/actions/lean-cache-shards/run.mjs",
+                                             "compiler-receipts-put", digest, str(path)], check=True)
+        original_upload = controller.upload_matrix
         self.github.json = Mock(return_value={"id": 91})
-        with patch.object(controller.subprocess, "run", side_effect=save) as upload:
+        with patch.object(controller, "upload_matrix", side_effect=save) as upload:
             self.assertEqual(self.github.dispatch_group(assignments), 91)
         upload.assert_called_once()
         self.github.json.assert_called_once()
         payload = self.github.json.call_args.kwargs["payload"]
         self.assertEqual(json.loads(payload["inputs"]["assignment"]),
                          [{"batch": n, "phase": "shards"} for n in range(1, 257)])
-        self.assertEqual(payload["inputs"]["bundle"], "sha256:" + upload.call_args.args[0][-2])
+        self.assertEqual(payload["inputs"]["bundle"], "sha256:" + upload.call_args.args[0])
         self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
 
     def test_matrix_rejects_duplicate_batches_and_conflicting_receipts_before_dispatch(self):
@@ -1032,17 +1065,17 @@ class ApiTests(unittest.TestCase):
             "8": dict(phase="units", assignment=[key(1)], receipts=[key(0)]),
             "9": dict(phase="shards", assignment=[0], receipts=[])}))
         size = len(json.dumps(payload).encode())
-        with (patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run") as upload,
+        with (patch.object(controller.time, "sleep"), patch.object(controller, "upload_matrix") as upload,
               patch.object(controller, "DISPATCH_INPUT_LIMIT", size)):
             self.github.dispatch_group(group)
             upload.assert_not_called()
             self.assertEqual(self.github.json.call_args.kwargs["payload"], payload)
-        with (patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run") as upload,
+        with (patch.object(controller.time, "sleep"), patch.object(controller, "upload_matrix") as upload,
               patch.object(controller, "DISPATCH_INPUT_LIMIT", size - 1)):
             self.github.dispatch_group(group)
             upload.assert_called_once()
             self.assertEqual(self.github.json.call_args.kwargs["payload"]["inputs"]["bundle"],
-                             "sha256:" + upload.call_args.args[0][-2])
+                             "sha256:" + upload.call_args.args[0])
 
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])

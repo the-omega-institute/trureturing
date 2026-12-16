@@ -24,6 +24,7 @@ import zipfile
 
 
 WORKFLOW = "ci-lean-generation-compile.yml"
+MATRIX_PROFILE = Path("release-workflow/Meta/compiler-matrix-publisher")
 CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -326,6 +327,26 @@ class GitHubAPI:
         return self.api(endpoint, decode_json=True, **options)
 
 
+def compose_matrix(assignments, path):
+    profile = MATRIX_PROFILE.resolve(strict=True)
+    source = path.with_name("assignments.json")
+    with source.open("w", encoding="ascii") as stream:
+        json.dump(assignments, stream, separators=(",", ":"))
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    command = ["mise", "-q", "-C", str(profile), "exec", "http:trureturing-compiler-cache", "--",
+               "trureturing-compiler-publication", "compose-compiler-matrix", str(source), str(path)]
+    try:
+        return json.loads(subprocess.check_output(command, env=env))
+    except subprocess.CalledProcessError as error:
+        raise ValueError("compiler matrix rejected") from error
+
+
+def upload_matrix(digest, path):
+    subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
+                    "compiler-receipts-put", digest, str(path)], check=True)
+
+
 class GitHub(GitHubAPI):
     def __init__(self, source):
         super().__init__(os.environ["GITHUB_REPOSITORY"])
@@ -388,28 +409,13 @@ class GitHub(GitHubAPI):
         return self.submit(payload, title=self.title(batch, phase))
 
     def dispatch_group(self, assignments):
-        if not 1 <= len(assignments) <= 256:
-            raise ValueError("a compiler matrix requires 1 to 256 batches")
-        serials = [batch for batch, _, _, _ in assignments]
-        if not valid_ids(serials, lambda n: type(n) is int and n > 0):
-            raise ValueError("invalid compiler matrix batch numbers")
-        batches, shared = {}, {}
-        for batch, phase, values, receipts in assignments:
-            if phase not in ("units", "shards") or not values:
-                raise ValueError("invalid compiler matrix assignment")
-            for key, row in receipts.items():
-                if shared.setdefault(key, row) != row:
-                    raise ValueError("conflicting compiler receipts for " + key)
-            batches[str(batch)] = dict(phase=phase, assignment=values, receipts=sorted(receipts))
-        first = serials[0]
-        jobs = [{"batch": batch, "phase": phase} for batch, phase, _, _ in assignments]
-        inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
-                      batch=str(first), phase="matrix", assignment=json.dumps(jobs, separators=(",", ":")))
-        payload = dict(ref="dev", inputs=inputs, return_run_details=True)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "compiler-matrix.json"
-            with path.open("w", encoding="ascii") as stream:
-                json.dump(dict(batches=batches, receipts=shared), stream, separators=(",", ":"), sort_keys=True)
+            jobs = compose_matrix(assignments, path)
+            first = jobs[0]["batch"]
+            inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
+                          batch=str(first), phase="matrix", assignment=json.dumps(jobs, separators=(",", ":")))
+            payload = dict(ref="dev", inputs=inputs, return_run_details=True)
             if path.stat().st_size <= INLINE_RECEIPT_LIMIT:
                 packed = gzip.compress(path.read_bytes(), compresslevel=1, mtime=0)
                 if len(packed) <= DISPATCH_INPUT_LIMIT:
@@ -420,8 +426,7 @@ class GitHub(GitHubAPI):
                 inputs["bundle"] = "sha256:" + digest
                 if len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
                     raise ValueError("compiler matrix exceeds the workflow dispatch limit")
-                subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
-                                "compiler-receipts-put", digest, str(path)], check=True)
+                upload_matrix(digest, path)
         return self.submit(payload, title=self.title(first, "matrix"))
 
     def submit(self, payload, *, title):
