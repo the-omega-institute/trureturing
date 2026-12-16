@@ -237,28 +237,9 @@ theorem mem_internal_succ (H : SimpleGraph V) [DecidableRel H.Adj]
     exact mem_filter.mpr ⟨(white_step H).mpr ⟨S, hf, u, w, hSu, hadj, rfl⟩,
       insert_subset_iff.mpr ⟨hw, hSA⟩⟩
 
-/-- An internal pair at ambient order at least five is successful exactly when it has a
-distinguishing source within the component. -/
-theorem mem_internal_pair (H : SimpleGraph V) [DecidableRel H.Adj]
-    (hH : ∀ u, (H.neighborFinset u).card ≤ 3) (hn : 5 ≤ Fintype.card V)
-    (C : H.ConnectedComponent) (P : Finset V) :
-    P ∈ internal H C 2 ↔ ∃ u ∈ vertices H C, ∃ x ∈ vertices H C, ∃ y ∈ vertices H C,
-      H.Adj u x ∧ Hᶜ.Adj u y ∧ P = {y, x} := by
-  constructor
-  · intro h
-    obtain ⟨S, hS, u, hu, w, hw, hSu, hadj, rfl⟩ :=
-      (mem_internal_succ H C (k := 1) (by decide) P).mp h
-    obtain ⟨x, hx, rfl⟩ := (mem_internal_one H hH hn C S).mp hS
-    exact ⟨u, hu, x, hx, w, hw, (SimpleGraph.mem_neighborFinset _ _ _).mp
-      (hSu (mem_singleton_self _)), hadj, rfl⟩
-  · rintro ⟨u, hu, x, hx, y, hy, hux, huy, rfl⟩
-    exact (mem_internal_succ H C (k := 1) (by decide) _).mpr
-      ⟨{x}, (mem_internal_one H hH hn C _).mpr ⟨x, hx, rfl⟩, u, hu, y, hy,
-        singleton_subset_iff.mpr ((SimpleGraph.mem_neighborFinset _ _ _).mpr hux), huy, rfl⟩
-
 #print axioms mem_internal_one
 #print axioms mem_internal_succ
-#print axioms mem_internal_pair
+
 private theorem common_neighbors_le_two (H : SimpleGraph V) [DecidableRel H.Adj]
     (hH : ∀ u, (H.neighborFinset u).card ≤ 3) {P : Finset V}
     (hP : P ∈ whiteSets Hᶜ 2) :

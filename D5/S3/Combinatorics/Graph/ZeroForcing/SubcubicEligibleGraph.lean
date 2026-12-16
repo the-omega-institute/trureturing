@@ -149,29 +149,7 @@ theorem eligible_two_roots (C : H.ConnectedComponent)
       exact ⟨ih.2 _ h, fun _ hz => two ih.1 h hz⟩
   exact ⟨a, b, all⟩
 
-/-- The eligible graph has at most two components when it has an edge. -/
-theorem eligible_components_le_two (C : H.ConnectedComponent)
-    (he : ∃ a b, (eligibleGraph C).Adj a b) :
-    Nat.card (eligibleGraph C).ConnectedComponent ≤ 2 := by
-  classical
-  let Q := eligibleGraph C
-  obtain ⟨a, b, all⟩ := eligible_two_roots C he
-  let S : Finset Q.ConnectedComponent := {Q.connectedComponentMk a, Q.connectedComponentMk b}
-  have huniv : ∀ c : Q.ConnectedComponent, c ∈ S := by
-    intro c
-    induction c using ConnectedComponent.ind with
-    | _ v =>
-      unfold S
-      rw [mem_insert, mem_singleton, ConnectedComponent.eq, ConnectedComponent.eq]
-      exact (all v).imp Reachable.symm Reachable.symm
-  have : Finite Q.ConnectedComponent :=
-    Finite.of_injective (fun c => (⟨c, huniv c⟩ : S)) (fun _ _ h => congrArg Subtype.val h)
-  let := Fintype.ofFinite Q.ConnectedComponent
-  rw [Nat.card_eq_fintype_card, ← card_univ, show univ = S from eq_univ_of_forall huniv |>.symm]
-  exact (card_insert_le _ _).trans (by simp)
-
 #print axioms adj_iff_mem_extendible
 #print axioms eligible_two_roots
-#print axioms eligible_components_le_two
 
 end D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicEligibleGraph

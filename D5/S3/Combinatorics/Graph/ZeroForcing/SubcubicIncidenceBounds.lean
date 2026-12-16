@@ -318,7 +318,8 @@ private theorem productive_local (hH : ∀ v, (H.neighborFinset v).card ≤ 3) (
   change 2 * R.card ≤ D.card * 2 at hu
   exact ⟨(card_le_card hcover).trans (card_image_le.trans (hH v)), by omega, hl⟩
 
-/-- Successful triples counted through productive pairs satisfy the first incidence bound.
+/-- The component adaptation of Kishore's Lemma 4(2) bounds successful triples
+from below using productive pairs.
 The natural-number formulation also includes ambient orders below twelve. -/
 theorem productive_lower_bound (hH : ∀ v, (H.neighborFinset v).card ≤ 3)
     (hn : 5 ≤ Fintype.card V) (C : H.ConnectedComponent) :

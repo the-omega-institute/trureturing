@@ -249,19 +249,6 @@ private theorem covers5 : Covers 5 order5 :=
 
 private theorem covers6 : Covers 6 order6 :=
   extendLevel (rows := rows5) (by decide) covers5 rfl (by decide +kernel)
-/-- A checked catalog exists at every positive order at most six. -/
-theorem covers_through_six (n : ℕ) (h₁ : 1 ≤ n) (h₆ : n ≤ 6) :
-    ∃ codes, Covers n codes := by
-  have hn : n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 := by omega
-  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨_, covers_one⟩
-  · exact ⟨_, covers2⟩
-  · exact ⟨_, covers3⟩
-  · exact ⟨_, covers4⟩
-  · exact ⟨_, covers5⟩
-  · exact ⟨_, covers6⟩
-
-#print axioms covers_through_six
 
 #print axioms covers_one
 #print axioms covers_succ

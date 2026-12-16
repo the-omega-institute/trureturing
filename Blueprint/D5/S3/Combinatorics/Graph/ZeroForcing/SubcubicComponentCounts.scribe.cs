@@ -24,8 +24,6 @@ internal sealed class SubcubicComponentCountsDocument : IScribeDocumentDefinitio
                 "At ambient order at least five and complement maximum degree at most three, every vertex of the component gives a successful singleton."),
             Entry("mem_internal_succ", "Internal extensions use internal sources", DescribeRole.Theorem,
                 "After the singleton stage, an internal set can be constructed from an internal successful residue and a legal first force whose source and target both belong to the component."),
-            Entry("mem_internal_pair", "Successful internal pairs", DescribeRole.Theorem,
-                "Let H be subcubic and have order at least five. A white set is a successful internal pair for a component C of H exactly when it consists of two distinct vertices of C and an initially blue vertex of C outside the pair is adjacent in H to exactly one of them. That vertex forces the other member in Hᶜ, and the remaining singleton succeeds. This localizes the distinguishing-source argument in Kishore, §2, to one complement component."),
             Entry("productive_center_unique", "A productive triple has a unique center", DescribeRole.Theorem,
                 "In a subcubic H, a successful white pair has at most two common H-neighbors by the twin argument in Kishore, §2, Lemma 3. With two common H-neighbors for a successful white triple, the first force on the triple would supply a third common neighbor for its retained pair. Hence a productive triple has a unique center."),
             Entry("quadruples_le", "An upper bound for component quadruples", DescribeRole.Theorem,
