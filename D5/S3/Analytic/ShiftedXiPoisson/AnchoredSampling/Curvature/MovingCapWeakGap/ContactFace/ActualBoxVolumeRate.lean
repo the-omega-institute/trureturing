@@ -95,66 +95,6 @@ private theorem cap_rotation_sample_difference_rate {rho k : ℝ}
 
 
 
-private theorem growing_chart_error
-    {H D k G₀ t d u v b E E₀ G M P N e B F C L S J : ℝ}
-    (ht : 0 < t) (hd : 0 < d) (hd1 : d ≤ 1) (hte : t ≤ e)
-    (hB : 1 ≤ B) (heB : e*B < 1)
-    (hu : |u| ≤ B) (hv : |v| ≤ B) (hb : |b| ≤ B)
-    (hF : 0 ≤ F) (hC : 0 ≤ C) (hL : 0 ≤ L) (hS : 0 ≤ S) (hJ : 0 ≤ J)
-    (hEven : |(E-E₀)/(t^2*d^2)-((H+D)*u^2-2*D*(H/(H+D))*v)| ≤
-      F*e*u^2+C*(t*|u|+t^2*|v|)*|v|+L*e*|v|)
-    (hSep : |G-G₀| ≤ S*e)
-    (hMix : |M/d+2*D*k*(H/(H+D))| ≤ J*e*B)
-    (hPlus : P = E+G*(t*d*b)^2+2*t*(t*d*b)*Real.sqrt (1-(t*(t*d*b))^2)*M)
-    (hMinus : N = E+G*(t*d*b)^2-2*t*(t*d*b)*Real.sqrt (1-(t*(t*d*b))^2)*M) :
-    let even := (H+D)*u^2-2*D*(H/(H+D))*v+G₀*b^2
-    let odd := 4*D*k*(H/(H+D))*b
-    let K := F+2*C+L+S+2*J+2*|2*D*k*(H/(H+D))|
-    |(P-E₀)/(t^2*d^2)-(even-odd)| ≤ K*e*B^2 ∧
-      |(N-E₀)/(t^2*d^2)-(even+odd)| ≤ K*e*B^2 := by
-  intro even odd K
-  have he := ht.le.trans hte
-  have hB₀ := (zero_le_one : (0:ℝ) ≤ 1).trans hB
-  have he1 : e ≤ 1 := (le_mul_of_one_le_right he hB).trans heB.le
-  have ht2 : t^2 ≤ e := by
-    rw [pow_two]
-    exact (mul_le_of_le_one_right ht.le (hte.trans he1)).trans hte
-  have hBsq : B ≤ B^2 := by simpa only [pow_one] using (pow_le_pow_right₀ hB (by decide : 1 ≤ 2))
-  have hu2 : u^2 ≤ B^2 := (sq_le_sq).mpr (by rwa [abs_of_nonneg hB₀])
-  have hb2 : b^2 ≤ B^2 := (sq_le_sq).mpr (by rwa [abs_of_nonneg hB₀])
-  have hEven' : |(E-E₀)/(t^2*d^2)-((H+D)*u^2-2*D*(H/(H+D))*v)| ≤
-      (F+2*C+L)*e*B^2 := by
-    have h1 := mul_le_mul_of_nonneg_left hu2 (mul_nonneg hF he)
-    have h2 := mul_le_mul (mul_le_mul_of_nonneg_left
-      (add_le_add (mul_le_mul hte hu (abs_nonneg _) he) (mul_le_mul ht2 hv (abs_nonneg _) he)) hC)
-      hv (abs_nonneg _) (by positivity)
-    have h3 := mul_le_mul_of_nonneg_left (hv.trans hBsq) (mul_nonneg hL he)
-    exact hEven.trans (by linarith only [h1,h2,h3])
-  have hArgAbs : |t*(t*d*b)| ≤ e*B := by
-    simp only [abs_mul,abs_of_pos ht,abs_of_pos hd]
-    have htd : t*d ≤ 1 := (mul_le_of_le_one_right ht.le hd1).trans (hte.trans he1)
-    calc
-      _ = (t*d)*(t*|b|) := by ring
-      _ ≤ t*|b| := mul_le_of_le_one_left (by positivity) htd
-      _ ≤ e*B := mul_le_mul hte hb (abs_nonneg _) he
-  have hArg := hArgAbs.trans_lt heB
-  have hSq : (t*(t*d*b))^2 ≤ e*B := by
-    have h := (sq_le_sq).mpr (hArgAbs.trans_eq (abs_of_nonneg (mul_nonneg he hB₀)).symm)
-    exact h.trans (by nlinarith only [mul_nonneg (mul_nonneg he hB₀) (sub_nonneg.mpr heB.le)])
-  have ⟨hp,hn⟩ := combine_reflected_estimates ht hd hArg hEven' hSep hMix hPlus hMinus
-  have hG := mul_le_mul_of_nonneg_left hb2 (mul_nonneg hS he)
-  have hM := mul_le_mul_of_nonneg_left hSq (abs_nonneg (2*D*k*(H/(H+D))))
-  have hOdd := mul_le_mul (mul_le_mul_of_nonneg_left hb (by norm_num : 0 ≤ (2:ℝ)))
-    (add_le_add (le_refl (J*e*B)) hM) (by positivity) (by positivity)
-  have hBound : (F+2*C+L)*e*B^2+S*e*b^2+
-      2 * |b| * (J*e*B+|2*D*k*(H/(H+D))| *(t*(t*d*b))^2) ≤ K*e*B^2 := by
-    dsimp [K]
-    linarith only [hG,hOdd]
-  exact ⟨hp.trans hBound,hn.trans hBound⟩
-
-
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchVariableGeometry
-
 private theorem growing_chart_radius
     {t w k m d B C L : ℝ} {x : ℝ × ℝ} (ht : 0 < t) (hd : 0 < d) (hB : 1 ≤ B)
     (hdRate : d ≤ C*(t+|w-k|)) (hC : 0 ≤ C) (hL : 0 ≤ L)
@@ -196,6 +136,71 @@ open MovingCapWeakGap.ContactBranchActiveRateGeometry MovingCapWeakGap.ContactBr
 open MovingCapWeakGap.ContactSublevelVolume MovingCapWeakGap.ContactSignedDensity
 open QuarticDepthInfima SignedDirectionGain
 
+private theorem bounded_chart_error
+    {H D k G₀ t d u v b E E₀ G M P N e B h F C L S J : ℝ}
+    (ht : 0 < t) (hd : 0 < d) (hd1 : d ≤ 1) (hte : t ≤ e)
+    (hB : 1 ≤ B) (heB : e*B < 1) (hh : 1 ≤ h) (hWidth : h ≤ B)
+    (hu : |u| ≤ h) (hv : |v| ≤ B) (hb : |b| ≤ h)
+    (hF : 0 ≤ F) (hC : 0 ≤ C) (hL : 0 ≤ L) (hS : 0 ≤ S) (hJ : 0 ≤ J)
+    (hEven : |(E-E₀)/(t^2*d^2)-((H+D)*u^2-2*D*(H/(H+D))*v)| ≤
+      F*e*u^2+C*(t*|u|+t^2*|v|)*|v|+L*e*|v|)
+    (hSep : |G-G₀| ≤ S*e)
+    (hMix : |M/d+2*D*k*(H/(H+D))| ≤ J*e*B)
+    (hPlus : P = E+G*(t*d*b)^2+2*t*(t*d*b)*Real.sqrt (1-(t*(t*d*b))^2)*M)
+    (hMinus : N = E+G*(t*d*b)^2-2*t*(t*d*b)*Real.sqrt (1-(t*(t*d*b))^2)*M) :
+    let even := (H+D)*u^2-2*D*(H/(H+D))*v+G₀*b^2
+    let odd := 4*D*k*(H/(H+D))*b
+    let K := F+S+2*C+L+2*(J+|2*D*k*(H/(H+D))|)
+    |(P-E₀)/(t^2*d^2)-(even-odd)| ≤ K*(e*B*h) ∧
+      |(N-E₀)/(t^2*d^2)-(even+odd)| ≤ K*(e*B*h) := by
+  intro even odd K
+  have he := ht.le.trans hte
+  have hB₀ : 0 ≤ B := zero_le_one.trans hB
+  have hh₀ : 0 ≤ h := zero_le_one.trans hh
+  have hBase : e*B ≤ e*B*h := le_mul_of_one_le_right (by positivity) hh
+  have htB := (mul_le_mul_of_nonneg_right hte hB₀).trans heB.le
+  have ht2v : t^2*|v| ≤ e := calc
+    _ ≤ t^2*B := mul_le_mul_of_nonneg_left hv (sq_nonneg t)
+    _ = t*(t*B) := by ring
+    _ ≤ t := mul_le_of_le_one_right ht.le htB
+    _ ≤ e := hte
+  have hsq (x : ℝ) (hx : |x| ≤ h) : x^2 ≤ B*h := by
+    have hSquare := sq_le_sq.mpr (hx.trans_eq (abs_of_nonneg hh₀).symm)
+    exact hSquare.trans (by simpa only [pow_two] using mul_le_mul_of_nonneg_right hWidth hh₀)
+  have hEvenBound : |(E-E₀)/(t^2*d^2)-((H+D)*u^2-2*D*(H/(H+D))*v)| ≤
+      (F+2*C+L)*(e*B*h) := by
+    have h1 := mul_le_mul_of_nonneg_left (hsq u hu) (mul_nonneg hF he)
+    have huPos := mul_le_mul hte hu (abs_nonneg _) he
+    have hvPos := mul_le_mul_of_nonneg_left hh he
+    have h2 : t*|u|+t^2*|v| ≤ 2*e*h := by nlinarith only [huPos,ht2v,hvPos]
+    have h2' := mul_le_mul (mul_le_mul_of_nonneg_left h2 hC) hv
+      (abs_nonneg _) (by positivity)
+    have h3 := mul_le_mul_of_nonneg_left hv (mul_nonneg hL he)
+    have h3' := mul_le_mul_of_nonneg_left hBase hL
+    exact hEven.trans (by nlinarith only [h1,h2',h3,h3'])
+  have ht₁ : t ≤ 1 := (le_mul_of_one_le_right ht.le hB).trans htB
+  have hArgAbs : |t*(t*d*b)| ≤ e*B := by
+    simp only [abs_mul,abs_of_pos ht,abs_of_pos hd]
+    have htd : t*d ≤ 1 := (mul_le_of_le_one_right ht.le hd1).trans ht₁
+    calc
+      _ = (t*d)*(t*|b|) := by ring
+      _ ≤ t*|b| := mul_le_of_le_one_left (by positivity) htd
+      _ ≤ e*B := mul_le_mul hte (hb.trans hWidth) (abs_nonneg _) he
+  have hArg := hArgAbs.trans_lt heB
+  have hArgSq : (t*(t*d*b))^2 ≤ e*B := by
+    have h := sq_le_sq.mpr (hArgAbs.trans_eq (abs_of_nonneg (mul_nonneg he hB₀)).symm)
+    exact h.trans (by nlinarith only [mul_nonneg (mul_nonneg he hB₀) (sub_nonneg.mpr heB.le)])
+  have ⟨hp,hn⟩ := combine_reflected_estimates ht hd hArg hEvenBound hSep hMix hPlus hMinus
+  have hG := mul_le_mul_of_nonneg_left (hsq b hb) (mul_nonneg hS he)
+  have hM := mul_le_mul_of_nonneg_left hArgSq (abs_nonneg (2*D*k*(H/(H+D))))
+  have hOdd := mul_le_mul (mul_le_mul_of_nonneg_left hb (by norm_num : 0 ≤ (2:ℝ)))
+    (add_le_add (le_refl (J*e*B)) hM) (by positivity) (by positivity)
+  have hBound : (F+2*C+L)*(e*B*h)+S*e*b^2+
+      2 * |b| * (J*e*B+|2*D*k*(H/(H+D))| *(t*(t*d*b))^2) ≤ K*(e*B*h) := by
+    dsimp [K]
+    nlinarith only [hG,hOdd]
+  exact ⟨hp.trans hBound,hn.trans hBound⟩
+
 private theorem rescaled_reflected_rate_local
     {rho k H D L A J C : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hρ : rho ∈ Ioo 0 1) (hk : 0 < k) (hD : 0 < D)
@@ -203,16 +208,16 @@ private theorem rescaled_reflected_rate_local
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (10*(H/5)) (2*D))
     (hL : 0 ≤ L) (hA : 0 ≤ A) (hJ : 0 ≤ J) (hC : 0 ≤ C) :
-    ∃ K ≥ 0, ∃ δ > 0, ∀ (t w : ℝ) (x : ℝ × ℝ) (m d B : ℝ),
+    ∃ K ≥ 0, ∃ δ > 0, ∀ (t w : ℝ) (x : ℝ × ℝ) (m d B h : ℝ),
       let e := t+|w-k|
-      0 < t → e < δ → 0 < d → d ≤ 1 → d ≤ C*e → 1 ≤ B → e*B < 1 →
+      0 < t → e < δ → 0 < d → d ≤ 1 → d ≤ C*e → 1 ≤ B → e*B < 1 → 1 ≤ h → h ≤ B →
       capAt rho (t,w) ∈ Ioo 0 1 → 0 < 1-t*w →
       depths (t,x) ∈ depthTriangle 1 →
       movingGradient rho ((t,w),x) = 0 →
       IsLocalMin (fun r => normalizedReferenceExcess rho w (t,x,(r,r))) m →
       ‖x-(k,k)‖ ≤ L*e → |m-k| ≤ L*e → ‖((m,m) : ℝ × ℝ)-x‖ ≤ A*d →
       |(m-x.2)/d+H/(H+D)| ≤ J*e →
-      ∀ u v b : ℝ, |u| ≤ B → |v| ≤ B → |b| ≤ B → 0 ≤ v →
+      ∀ u v b : ℝ, |u| ≤ h → |v| ≤ B → |b| ≤ h → 0 ≤ v →
       let r := m+t*d*u
       let z : ℝ × ℝ := (r,r+t^2*d*v)
       let c := t*d*b
@@ -223,9 +228,9 @@ private theorem rescaled_reflected_rate_local
       let odd := 4*D*k*(H/(H+D))*b
       depths (t,z) ∈ depthTriangle 1 ∧ |t*c| < 1 ∧
       |((contactHessian rho (t,w) (depths (t,z),angleDirection dir (Real.arcsin (t*c)))-Q)/t^2-E₀)
-        /(t^2*d^2)-(even-odd)| ≤ K*e*B^2 ∧
+        /(t^2*d^2)-(even-odd)| ≤ K*(e*B*h) ∧
       |((contactHessian rho (t,w) (depths (t,z),angleDirection dir (Real.pi-Real.arcsin (t*c)))-Q)/t^2-E₀)
-        /(t^2*d^2)-(even+odd)| ≤ K*e*B^2 := by
+        /(t^2*d^2)-(even+odd)| ≤ K*(e*B*h) := by
   obtain ⟨F,Rf,hF,hRf,hFace⟩ := face_quadratic_rate hρ hk.ne' hJac
   obtain ⟨T,Rt,hT,hRt,hIn⟩ := inward_reference_rate hρ hk.ne' hD.le hJac
   obtain ⟨S,Rs,hS,hRs,hSlope⟩ := scaled_normal_rate hρ hk.ne' hD hJac
@@ -254,13 +259,13 @@ private theorem rescaled_reflected_rate_local
   let Z := S*A+2*D*J
   let M₀ := M*L₁*(A+2)+2*D*k*(J+2)
   let G₁ := (V : ℝ)*L₀
-  let K := F*L₁+2*T+Z*L₁+G₁+2*M₀+2*|2*D*k*(H/(H+D))|
+  let K := F*L₁+G₁+2*T+Z*L₁+2*(M₀+|2*D*k*(H/(H+D))|)
   have hZ : 0 ≤ Z := by dsimp [Z]; positivity
   have hM₀ : 0 ≤ M₀ := by dsimp [M₀]; positivity
   have hG₁ : 0 ≤ G₁ := by dsimp [G₁]; positivity
   have hK : 0 ≤ K := by dsimp [K]; positivity
   refine ⟨K,hK,R/L₁,by positivity,?_⟩
-  intro t w x m d B e ht he hd hd1 hdRate hB heB hCap hDen hx hStat hMin hxL hmL hmA hmJ u v b hu hv hb hv₀
+  intro t w x m d B h e ht he hd hd1 hdRate hB heB hh hWidth hCap hDen hx hStat hMin hxL hmL hmA hmJ u v b hu hv hb hv₀
   dsimp only
   have hte : t ≤ e := le_add_of_nonneg_right (abs_nonneg _)
   have he₀ : 0 < e := ht.trans_le hte
@@ -276,7 +281,7 @@ private theorem rescaled_reflected_rate_local
     rw [mul_comm]
     exact (lt_div_iff₀ hL₁).mp he
   have hηe : e ≤ η := le_mul_of_one_le_left he₀.le (by dsimp [L₁,L₀]; linarith)
-  obtain ⟨hz,_,hzJ⟩ := bounded_rescaled_depths ht ht1 hd hB₀ hu hv hmA hmJ
+  obtain ⟨hz,_,hzJ⟩ := bounded_rescaled_depths ht ht1 hd hB₀ (hu.trans hWidth) hv hmA hmJ
   change ‖z-(m,m)‖ ≤ 2*t*d*B at hz
   have hz1 : |z.1-m| ≤ 2*t*d*B := (le_max_left _ _).trans hz
   have hz2 : |z.2-m| ≤ 2*t*d*B := (le_max_right _ _).trans hz
@@ -376,12 +381,12 @@ private theorem rescaled_reflected_rate_local
     calc
       _ = (t*d)*(t*|b|) := by ring
       _ ≤ t*|b| := mul_le_of_le_one_left (by positivity) h1
-      _ ≤ e*B := mul_le_mul hte hb (abs_nonneg _) he₀.le
+      _ ≤ e*B := mul_le_mul hte (hb.trans hWidth) (abs_nonneg _) he₀.le
       _ < 1 := heB
   obtain ⟨hp,hn⟩ := reflected_normalized_values hρ hRoot ht hCap hDen
     hGeomX.1 hGeomZ.1 hx hzDep hGeomX.2.2 hGeomZ.2.2 hArg
   have hEven' : _ := hEven
-  obtain ⟨hplus,hminus⟩ := growing_chart_error ht hd hd1 hte hB heB hu hv hb
+  obtain ⟨hplus,hminus⟩ := bounded_chart_error ht hd hd1 hte hB heB hh hWidth hu hv hb
     (by positivity : 0 ≤ F*L₁) hT (by positivity : 0 ≤ Z*L₁) hG₁ hM₀
     (by
       convert hEven' using 1
@@ -407,8 +412,8 @@ open MovingCapWeakGap.ContactFace.UpperFaceMinimum MovingCapWeakGap.ContactJoint
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.AngularThreshold (near_weighted_center)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactOptimizerInvariantLaw (lineHessian_neg angleDirection_neg)
 
-/-- The reflected energies have a common quantitative bound around the fixed-reference face minimum. -/
-private theorem actual_reflected_face_rate :
+
+theorem actual_reflected_face_rate :
     let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       let (cap, weight, depth, direction) := input
       lineHessian (normalizeCost 1 0 weight cap) depth direction
@@ -436,7 +441,7 @@ private theorem actual_reflected_face_rate :
           let I := Icc (k-R) (k+R)
           ∃ m ∈ Ioo (k-R) (k+R), IsMinOn E I m ∧
             (∀ r ∈ I, E r = E m → r = m) ∧
-            ∀ u v b : ℝ, |u| ≤ B → |v| ≤ B → |b| ≤ B → 0 ≤ v →
+            ∀ (h : ℝ), 1 ≤ h → h ≤ B → ∀ u v b : ℝ, |u| ≤ h → |v| ≤ B → |b| ≤ h → 0 ≤ v →
               let r := m+t*d*u
               let z : ℝ × ℝ := (r,r+t^2*d*v)
               let α := Real.arcsin (t*(t*d*b))
@@ -446,8 +451,8 @@ private theorem actual_reflected_face_rate :
               let even := (H+D)*u^2-2*a*v+G*b^2
               let odd := 4*k*a*b
               depths (t,z) ∈ depthTriangle 1 ∧ |t*(t*d*b)| < 1 ∧
-              |(qp-E₀)/(t^4*d^2)-(even-odd)| ≤ K*(t+|w-k|)*B^2 ∧
-                |(qn-E₀)/(t^4*d^2)-(even+odd)| ≤ K*(t+|w-k|)*B^2 := by
+              |(qp-E₀)/(t^4*d^2)-(even-odd)| ≤ K*((t+|w-k|)*B*h) ∧
+                |(qn-E₀)/(t^4*d^2)-(even+odd)| ≤ K*((t+|w-k|)*B*h) := by
   intro readH rho hRoot k H D a G Energy Q
   obtain ⟨hρ,_,_,hD,hk,_,hJac,_⟩ := moving_stationary_branch (k := k) hRoot rfl
   have hH : 0 < H := by dsimp [H]; positivity
@@ -588,7 +593,7 @@ private theorem actual_reflected_face_rate :
   have hxDep : depths (t,x) ∈ depthTriangle 1 := hDepth ▸ hy.1
   have hMinLoc : IsLocalMin E m := hMin.isLocalMin (Icc_mem_nhds hm.1 hm.2)
   have heS : t+|w-k| < δ := eEq ▸ hpSmall.trans_le (min_le_left _ _)
-  intro u v b hu hv hb hv₀ r z α qp qn Base even odd
+  intro h hh hWidth u v b hu hv hb hv₀ r z α qp qn Base even odd
   let dir := movingJointDirection rho (capAt rho p) w (t,x)
   have hxS : x = s p := hxE
   have hxRight : 0 < x.1 := by rw [hxS]; exact hpGeo.1
@@ -605,7 +610,7 @@ private theorem actual_reflected_face_rate :
     change Energy p (depths (t,x),y.2) = _
     rw [hDepth,hyQ,← hDirV]
     exact hRefV
-  obtain ⟨hzDep,hArg,hPlus,hMinus⟩ := hLocal t w x m d B ht heS hd hd1 hdRate hB heB hpCap.1 hpCap.2 hxDep
+  obtain ⟨hzDep,hArg,hPlus,hMinus⟩ := hLocal t w x m d B h ht heS hd hd1 hdRate hB heB hh hWidth hpCap.1 hpCap.2 hxDep
     hGrad hMinLoc hxRate' hmRate hmA hmJ u v b hu hv hb hv₀
   have hRead (θ : ℝ) : Energy p (depths (t,z),angleDirection y.2 θ) =
       Energy p (depths (t,z),angleDirection dir θ) := by
@@ -620,10 +625,10 @@ private theorem actual_reflected_face_rate :
     ring
   change |((Energy p (depths (t,z),angleDirection dir α)-
     Energy p (depths (t,x),dir))/t^2-E m)/(t^2*d^2)-
-      ((H+D)*u^2-2*D*(H/(H+D))*v+G*b^2-4*D*k*(H/(H+D))*b)| ≤ K*(t+|w-k|)*B^2 at hPlus
+      ((H+D)*u^2-2*D*(H/(H+D))*v+G*b^2-4*D*k*(H/(H+D))*b)| ≤ K*((t+|w-k|)*B*h) at hPlus
   change |((Energy p (depths (t,z),angleDirection dir (Real.pi-α))-
     Energy p (depths (t,x),dir))/t^2-E m)/(t^2*d^2)-
-      ((H+D)*u^2-2*D*(H/(H+D))*v+G*b^2+4*D*k*(H/(H+D))*b)| ≤ K*(t+|w-k|)*B^2 at hMinus
+      ((H+D)*u^2-2*D*(H/(H+D))*v+G*b^2+4*D*k*(H/(H+D))*b)| ≤ K*((t+|w-k|)*B*h) at hMinus
   rw [hDirV,scale,← hRead] at hPlus hMinus
   have hEven : (H+D)*u^2-2*D*(H/(H+D))*v+G*b^2 = even := by dsimp [even,a]; ring
   have hOdd : 4*D*k*(H/(H+D))*b = odd := by dsimp [odd,a]; ring
@@ -741,7 +746,7 @@ theorem actual_localized_box_volume_bound :
       let z := sampleMap t d m p
       depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1 := by
     rcases p with ⟨⟨u,b⟩,v⟩
-    obtain ⟨hz,hb,_,_⟩ := hEnergy u v b (abs_le.mpr hp.1.1)
+    obtain ⟨hz,hb,_,_⟩ := hEnergy width hwidth le_rfl u v b (abs_le.mpr hp.1.1)
       ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1
     exact ⟨hz,hb⟩
   refine ⟨m,hm,hMin,hUnique,hFit,?_⟩
@@ -752,6 +757,7 @@ theorem actual_localized_box_volume_bound :
   have hN₀ : Measurable fN := by dsimp [fN]; fun_prop
   have hd : 0 < d := sub_pos.mpr hw
   let η := L0*e*width^2
+  have hScaleBound : η = L0*((t+|w-k|)*width*width) := by dsimp [η,e]; ring
   have hη : 0 ≤ η := by dsimp [η]; positivity
   have hηBound : η ≤ L0*width := by
     have hWidthPos : 0 < width := zero_lt_one.trans_le hwidth
@@ -772,20 +778,22 @@ theorem actual_localized_box_volume_bound :
       Cp * width * η + Cn * width * η := by
     apply hCmp
     · rintro ⟨⟨u,b⟩,v⟩ hp
-      have he := (hEnergy u v b (abs_le.mpr hp.1.1)
+      have he := (hEnergy width hwidth le_rfl u v b (abs_le.mpr hp.1.1)
         ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1).2.2.1
       have hForm : fP (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2-4*k*a*b := by
         dsimp [fP]
         ring
       rw [show fP ((u,b),v).1-2*a*((u,b),v).2 = _ from hForm]
+      rw [hScaleBound]
       exact he
     · rintro ⟨⟨u,b⟩,v⟩ hp
-      have he := (hEnergy u v b (abs_le.mpr hp.1.1)
+      have he := (hEnergy width hwidth le_rfl u v b (abs_le.mpr hp.1.1)
         ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1).2.2.2
       have hForm : fN (u,b)-2*a*v = (H+D)*u^2-2*a*v+G*b^2+4*k*a*b := by
         dsimp [fN]
         ring
       rw [show fN ((u,b),v).1-2*a*((u,b),v).2 = _ from hForm]
+      rw [hScaleBound]
       exact he
 
   change |V / (t^4*d^3*(Real.sqrt width)^3) - _| ≤ C*width⁻¹ + L*(e*width*Real.sqrt width)
