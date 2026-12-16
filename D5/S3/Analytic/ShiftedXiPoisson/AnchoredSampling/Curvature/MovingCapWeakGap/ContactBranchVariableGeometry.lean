@@ -59,7 +59,7 @@ theorem cap_rotation_derivative_on_sample {rho k : ℝ}
   change fderiv ℝ (capRotationMixed rho) (lift (k,k)) (0,0,(0,0),u) = k*c*u.2 at hEq
   exact hEq
 
-private theorem cap_rotation_sample_difference {rho k : ℝ}
+theorem cap_rotation_sample_difference {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
     let c := -(rho*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
     ∀ η > 0, ∃ R > 0, ∀ (t w : ℝ) (ref z : ℝ × ℝ),

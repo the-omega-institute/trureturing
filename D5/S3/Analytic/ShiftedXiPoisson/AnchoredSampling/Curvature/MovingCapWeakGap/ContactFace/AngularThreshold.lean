@@ -415,7 +415,7 @@ private theorem square_product_rate {e a b A B x y : ℝ}
         (mul_le_mul (mul_le_mul_of_nonneg_left hx (abs_nonneg _)) hSum (abs_nonneg _) (by positivity))
     _ = _ := by ring
 
-private theorem near_weighted_center {x : ℝ × ℝ} {q k H D d e B C : ℝ}
+theorem near_weighted_center {x : ℝ × ℝ} {q k H D d e B C : ℝ}
     (hH : 0 < H) (hD : 0 < D) (hd : 0 < d) (he1 : e ≤ 1)
     (hC : 0 ≤ C) (hBe : B*e ≤ 1/2)
     (hg : |x.2-x.1-d| ≤ B*e*d)

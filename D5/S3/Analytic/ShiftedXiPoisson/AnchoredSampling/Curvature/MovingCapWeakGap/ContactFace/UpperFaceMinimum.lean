@@ -25,7 +25,7 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCap
   (CapRotation)
 open MovingCapWeakGap.ContactProfile
 
-private theorem eigenvalueGap_smooth {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+theorem eigenvalueGap_smooth {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
     ContDiffAt ℝ 3 (eigenvalueGap rho) (0,k,k,k) := by
   let o : Param := (0,k,k,k)
   obtain ⟨hSep,hM,_,_⟩ := axis_coordinates_smooth hRho hk
@@ -55,13 +55,13 @@ theorem referenceSmooth {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
   exact ((hProfile.comp p₀ hSample).sub (hProfile.comp p₀ hRef)).add
     ((hScale.mul (hGap.comp p₀ hSample)).mul hContrast)
 
-private def sampleInclusion :
+def sampleInclusion :
     (ℝ × ℝ) →L[ℝ] CapRotation :=
   (ContinuousLinearMap.inr ℝ ℝ (ℝ × (ℝ × ℝ) × (ℝ × ℝ))).comp
     ((ContinuousLinearMap.inr ℝ ℝ ((ℝ × ℝ) × (ℝ × ℝ))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)))
 
-private theorem differentiateSample {f : CapRotation → ℝ} (t w : ℝ) (x z : ℝ × ℝ)
+theorem differentiateSample {f : CapRotation → ℝ} (t w : ℝ) (x z : ℝ × ℝ)
     (hf : DifferentiableAt ℝ f (t,w,x,z)) :
     fderiv ℝ (fun q => f (t,w,x,q)) z = (fderiv ℝ f (t,w,x,z)).comp sampleInclusion := by
   have hEmbed : HasFDerivAt (fun q : ℝ × ℝ => (t,w,x,q)) sampleInclusion z := by
@@ -69,7 +69,7 @@ private theorem differentiateSample {f : CapRotation → ℝ} (t w : ℝ) (x z :
     ext <;> simp [sampleInclusion]
   exact (hf.hasFDerivAt.comp z hEmbed).fderiv
 
-private theorem zeroScaleSample (rho w : ℝ) (x z : ℝ × ℝ)
+theorem zeroScaleSample (rho w : ℝ) (x z : ℝ × ℝ)
     (hf : DifferentiableAt ℝ (fun q : ℝ × ℝ => movingJointProfile rho (0,w,q)) z) :
     fderiv ℝ (fun q : ℝ × ℝ => normalizedReferenceExcess rho w (0,x,q)) z =
       fderiv ℝ (fun q : ℝ × ℝ => movingJointProfile rho (0,w,q)) z := by
@@ -101,10 +101,10 @@ private theorem coordinateSumDerivative {rho k A D : ℝ}
   rw [show (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp includeZ =
     diagonalMap (10*A) (2*D) from hJac]
 
-private noncomputable def referenceEnergy (rho : ℝ) (p : CapRotation) : ℝ :=
+noncomputable def referenceEnergy (rho : ℝ) (p : CapRotation) : ℝ :=
   normalizedReferenceExcess rho p.2.1 (p.1,p.2.2.1,p.2.2.2)
 
-private noncomputable def faceDerivative (rho : ℝ) (p : CapRotation) : ℝ :=
+noncomputable def faceDerivative (rho : ℝ) (p : CapRotation) : ℝ :=
   fderiv ℝ (referenceEnergy rho) p (sampleInclusion (1,1))
 
 private theorem zeroScaleFace {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
@@ -245,7 +245,7 @@ private theorem face_minimum_of_comparison
     exact abs_le.mpr ⟨by linarith only [hLow, mul_nonneg hsum.le (sq_nonneg (m-p))],
       by linarith only [hHigh,hMinP]⟩
 
-private theorem reference_face_difference {rho k A D : ℝ}
+theorem reference_face_difference {rho k A D : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0)
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (10*A) (2*D)) :
@@ -272,7 +272,7 @@ private theorem reference_face_difference {rho k A D : ℝ}
     simp [coordinateSum, diagonalMap]
   simpa only [o, Real.norm_eq_abs, hModel, hNorm] using hRate (t,w,x,y) hy (t,w,x,z) hz
 
-private theorem reference_face_slice {rho t w r : ℝ} {x : ℝ × ℝ}
+theorem reference_face_slice {rho t w r : ℝ} {x : ℝ × ℝ}
     (hf : DifferentiableAt ℝ (referenceEnergy rho) (t,w,x,(r,r))) :
     HasDerivAt (fun q => normalizedReferenceExcess rho w (t,x,(q,q)))
       (faceDerivative rho (t,w,x,(r,r))) r := by
