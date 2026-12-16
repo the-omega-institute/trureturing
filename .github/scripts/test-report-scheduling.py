@@ -17,6 +17,65 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_coordinator_selects_only_the_source_report_readers(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows/ci-lean-report-source.yml"
+        source = workflow.read_text()
+        step = source.split("      - name: Select the source-pinned report coordinator readers\n", 1)[1]
+        command = textwrap.dedent(step.split("        run: |\n", 1)[1].split("      - ", 1)[0])
+        self.assertIn("PYTHONPATH: ${{ steps.coordinator_readers.outputs.readers }}", source)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            scripts = root / "report-workflow/.github/scripts"
+            scripts.mkdir(parents=True)
+            (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
+            (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
+            profile = root / "Meta"
+            profile.mkdir()
+            publisher = root / "report-workflow/Meta"
+            publisher.mkdir()
+            worker = root / "reader"
+            worker.write_text('#!/bin/bash\n[[ "$*" == "--host-root $PWD report-worker prepare" ]] || exit 2\n'
+                              'echo "$PWD/readers"\n')
+            worker.chmod(0o700)
+            (root / "readers").mkdir()
+            (root / "readers/lean_module_remote.py").touch()
+            shim = """
+            mise() {
+              case "$3" in
+                install) echo "install $4" >> calls ;;
+                exec) echo "$ROUTE" ;;
+                which) echo "$PWD/reader" ;;
+                *) return 2 ;;
+              esac
+            }
+            """
+            for archived, old_controller, route, expected in [
+                (True, True, "", ["source", "transport--transport-only"]),
+                (True, False, "", ["source--source-only"]),
+                (False, True, "route=pinned", ["install http:chrono-ci",
+                                               "install http:trureturing-compiled-judge-runtime"]),
+                (False, False, "route=pinned", ["install http:chrono-ci",
+                                                "install http:trureturing-compiled-judge-runtime"]),
+                (False, False, "route=historical", ["install http:chrono-ci"]),
+            ]:
+                with self.subTest(archived=archived, old_controller=old_controller, route=route):
+                    for directory, present in ((profile, archived), (publisher, old_controller)):
+                        pin = directory / "tools-release.json"
+                        if present:
+                            pin.touch()
+                        else:
+                            pin.unlink(missing_ok=True)
+                    calls = root / "calls"
+                    output = root / "output"
+                    calls.unlink(missing_ok=True)
+                    output.write_text("")
+                    env = dict(os.environ, GITHUB_WORKSPACE=str(root), WORKFLOW_SHA="a" * 40,
+                               GITHUB_OUTPUT=str(output), ROUTE=route)
+                    result = subprocess.run(["bash", "-c", textwrap.dedent(shim) + command], cwd=root, env=env)
+                    self.assertEqual(result.returncode == 0, route != "route=historical")
+                    self.assertEqual(calls.read_text().splitlines(), expected)
+                    self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+
     def test_report_worker_retries_gateway_errors_before_building_facets(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
         step = workflow.read_text().split("      - name: Prepare pinned Omega package facets", 1)[1]

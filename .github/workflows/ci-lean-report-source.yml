@@ -96,6 +96,7 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
             /Meta/report-publisher-facts/mise.toml
+            /Meta/source-tool-route/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -120,9 +121,43 @@ jobs:
           version: 2026.11.12
           working_directory: report-workflow/.config/mise/conf.d
           cache: false
-      - run: |
-          bash report-workflow/.github/scripts/install-report-tools.sh
-          bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
+      - name: Select the source-pinned report coordinator readers
+        id: coordinator_readers
+        shell: bash
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          set -euo pipefail
+          if [[ -f Meta/tools-release.json ]]; then
+            if [[ -f report-workflow/Meta/tools-release.json ]]; then
+              bash report-workflow/.github/scripts/install-report-tools.sh
+              bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
+            else
+              bash report-workflow/.github/scripts/install-report-tools.sh --source-only
+            fi
+            exit 0
+          fi
+          selector="$GITHUB_WORKSPACE/report-workflow/Meta/source-tool-route"
+          profile=Meta/report-worker-managed-lean
+          export MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml
+          export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/report-workflow/Meta"
+          mise -C "$selector" install http:chrono-ci
+          route="$(mise -C "$selector" exec http:chrono-ci -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+            "$profile/mise.toml" --controller "$WORKFLOW_SHA")"
+          if [[ "$route" != route=pinned ]]; then
+            echo "Expected pinned report readers for the selected source" >&2
+            exit 1
+          fi
+          export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta"
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/$profile"
+          tool=http:trureturing-compiled-judge-runtime
+          mise -C "$profile" install "$tool"
+          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
+          test -f "$readers/lean_module_remote.py"
+          printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -160,6 +195,7 @@ jobs:
         with:
           operation: coordinate
         env:
+          PYTHONPATH: ${{ steps.coordinator_readers.outputs.readers }}
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
           SOURCE: ${{ needs.pin.outputs.source }}
