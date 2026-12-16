@@ -702,31 +702,29 @@ private theorem coefficientTest_det : modularTest.det = 84 := by
   rw [← neg_eq_iff_eq_neg.mpr h]
   decide +kernel
 
-private def integerTest : Matrix (Fin 44) (Fin 44) ℤ :=
-  coefficientTest.map (Nat.castRingHom ℤ)
+private theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
+    (h : (A.map (Nat.castRingHom F)).det ≠ 0) :
+    (A.map (Nat.castRingHom ℚ)).det ≠ 0 := by
+  let Z := A.map (Nat.castRingHom ℤ)
+  have hc {R : Type} [CommRing R] :
+      Z.map (Int.castRingHom R) = A.map (Nat.castRingHom R) := by
+    ext i j
+    exact Int.cast_natCast (A i j)
+  intro he
+  have hQ : (Int.castRingHom ℚ) Z.det = 0 :=
+    (RingHom.map_det (Int.castRingHom ℚ) Z).trans ((congrArg Matrix.det (hc (R := ℚ))).trans he)
+  have hZ : Z.det = 0 := Int.cast_eq_zero.mp hQ
+  apply h
+  calc
+    _ = (Z.map (Int.castRingHom F)).det := congrArg Matrix.det (hc (R := F)).symm
+    _ = (Int.castRingHom F) Z.det := (RingHom.map_det (Int.castRingHom F) Z).symm
+    _ = 0 := by rw [hZ, map_zero]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 1000000 in
 private theorem coefficientTest_rat_det :
     (coefficientTest.map (Nat.castRingHom ℚ)).det ≠ 0 := by
-  have hZ : integerTest.det ≠ 0 := by
-    intro h
-    have he : (Int.castRingHom F) integerTest.det = 0 := by rw [h, map_zero]
-    rw [RingHom.map_det] at he
-    have hmap : integerTest.map (Int.castRingHom F) = modularTest := by
-      ext i j
-      simp [integerTest, modularTest]
-    change (integerTest.map (Int.castRingHom F)).det = 0 at he
-    rw [hmap, coefficientTest_det] at he
-    exact (by decide : (84 : F) ≠ 0) he
-  have hmap : integerTest.map (Int.castRingHom ℚ) =
-      coefficientTest.map (Nat.castRingHom ℚ) := by
-    ext i j
-    simp [integerTest]
-  rw [← hmap]
-  change ((Int.castRingHom ℚ).mapMatrix integerTest).det ≠ 0
-  rw [← RingHom.map_det]
-  exact fun h => hZ (Int.cast_eq_zero.mp h)
+  apply rational_det_of_modular
+  change modularTest.det ≠ 0
+  exact coefficientTest_det.trans_ne (by decide : (84 : F) ≠ 0)
 
 set_option maxRecDepth 2000 in
 private theorem bounded_relation_zero (p : Fin 11 → Poly)
