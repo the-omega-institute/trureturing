@@ -444,7 +444,7 @@ private theorem coefficientTest_entry (i j : Fin 12) :
     exact congrFun (digitSample_eq 4 _ (lt_of_le_of_lt (Nat.sub_le ..) (testIndex_lt i))) _
   · simp
 
-private theorem coeff_poly_mul_of_degree_le_one (p : Poly) (hp : p.natDegree ≤ 1)
+theorem coeff_poly_mul_of_degree_le_one (p : Poly) (hp : p.natDegree ≤ 1)
     (f : Series) (n : ℕ) :
     PowerSeries.coeff n (emb p * f) =
       ∑ j : Fin 2, p.coeff j.val * if j.val ≤ n then PowerSeries.coeff (n-j.val) f else 0 := by
