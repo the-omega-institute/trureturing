@@ -9,7 +9,7 @@ internal sealed class SquareTilingLimitDocument : IScribeDocumentDefinition
     private const string Result =
         "D5/S3/Combinatorics/SquareTilings/SquareTilingLimit.gkw_square_tiling_constant";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/deng2026dimensionboundedpartitions");
+        LibraryNoteRef.Create("D5/L/Hamming/deng2026dimensionboundedpartitions");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The normalized logarithm of the number of square tilings of the binary cube has the GKW limit.",
