@@ -21,6 +21,7 @@ triage: anchor
 - Anirudh Kishore, *Zero-forcing polynomials of complements of subcubic
   graphs and of graphs built by unions and joins*, arXiv:2612.21558v1.
 - The arXiv record lists DOI 10.48550/arXiv.2612.21558. [Version record](https://arxiv.org/abs/2612.21558v1)
+- Section 2 gives the first-force and twin arguments, the productive-center, multiplicity and quadruple bounds, and the two productive-pair incidence bounds. [Section 2](https://arxiv.org/html/2612.21558v1#S2) · [Lemma 3](https://arxiv.org/html/2612.21558v1#Thmthm3) · [Lemma 4](https://arxiv.org/html/2612.21558v1#Thmthm4)
 - The question and Proposition 5 appear in Section 3. [Version 1](https://arxiv.org/html/2612.21558v1) · [Section 3](https://arxiv.org/html/2612.21558v1#S3) · [Proposition 5](https://arxiv.org/html/2612.21558v1#Thmthm5)
 
 ## Scope

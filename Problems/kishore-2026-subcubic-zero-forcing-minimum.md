@@ -12,11 +12,13 @@ motivation_gids:
 
 ## Problem
 
-Find the smallest order of a finite simple graph whose complement has
-maximum degree at most three and whose ordinary zero-forcing polynomial
-fails log-concavity. The question follows Proposition 5 of Kishore,
-arXiv:2612.21558v1, §3. Proposition 5 gives failures from order 36 onward.
-Both connected and disconnected complements are in scope. [Preprint](https://arxiv.org/html/2612.21558v1#S3) · [Issue #44629](https://github.com/the-omega-institute/trureturing/issues/44629)
+Find the least order $n$ for which some finite simple subcubic graph $H$
+of order $n$ has $c_j^2<c_{j-1}c_{j+1}$ at an index $1\le j<n$. Here
+$c_j$ is the coefficient of degree $n-j$ in the ordinary zero-forcing
+polynomial of $H^c$. It counts the $j$-element white sets whose blue
+complements force all vertices in $H^c$. Both connected and disconnected
+$H$ are in scope. Kishore asks this question after Proposition 5, which
+gives failures from order 36 onward. [Preprint](https://arxiv.org/html/2612.21558v1#S3.p7.1) · [Issue #44629](https://github.com/the-omega-institute/trureturing/issues/44629)
 
 ## Motivation
 
@@ -53,13 +55,14 @@ residues with a common complement neighbor. The residue is an eligible
 pair for a triple and a productive triple for a quadruple.
 [Rank and component reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.lean) · [Component formulas](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.lean)
 
-Let $m$ be the component order and $n$ the ambient order. Let $q$
-count eligible pairs, $s$ count pairs in productive triples, $t$ count
-productive triples, and $x,y$ be the rank-three and rank-four component
-contributions. The incidence bounds give
-$(n-12)s+13t\le x+(12-n)s$ and $(n-9)q+4t\le x$, using natural
-subtraction, for $n\ge 5$ and $n\ge 9$ respectively.
-[Incidence bounds](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicIncidenceBounds.lean)
+Fix a connected component of the subcubic graph $H$. Let $m$ be its
+order, $q$ its eligible-pair count, $s$ the number of pairs in its
+productive triples, $t$ its productive-triple count, and $x,y$ its
+rank-three and rank-four contributions. The component forms of Kishore's
+Lemma 4(1) and (2) give $(n-4)s+3t\le 3x$ and
+$(n-12)s+13t\le x+(12-n)s$ for $n\ge 5$, using natural subtraction.
+The eligible-graph calculation gives $(n-9)q+4t\le x$ for $n\ge 9$.
+[Incidence bounds](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicIncidenceBounds.lean) · [Kishore, Lemma 4](https://arxiv.org/html/2612.21558v1#Thmthm4)
 
 The eligible graph on a complement component has at most two connected
 components when it has an edge. In the presence of a productive triple,
@@ -71,7 +74,9 @@ orders five through ten the ambient order itself bounds the component.
 [Eligible graph](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicEligibleGraph.lean) ·
 [Size reduction](../D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction.lean)
 
-Lean proves the minimum is 35. Coverage through order ten gives an
+Lean proves that order 35 admits a strict failure and that every smaller
+order satisfies the log-concavity inequalities at all interior indices.
+Coverage through order ten gives an
 isomorphic representative for each remaining component. For a
 representative of order $m$, the checker recomputes its four profile
 counts and verifies $\binom n2 y\le x^2$ at every ambient order

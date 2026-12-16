@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.order35_minimum; premises=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores1_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores2_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores3_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores4_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores5_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores6_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores7_valid,D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores8_valid
    digest: Checked padded score profiles for representative orders one through eight. -/
 
 import Batteries.Tactic.OpenPrivate

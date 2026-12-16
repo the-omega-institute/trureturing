@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity
    mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicComponentCounts.order35_minimum_of_component_bound; instance=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.witness
    digest: The ordinary zero-forcing counts can fail log-concavity at order thirty-five. -/
 
 import D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree

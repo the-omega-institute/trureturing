@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.scores1_checked; instance=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresOneThroughEight.scores1_valid
    digest: Certified bit-mask profile counts and score inequalities. -/
 
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicCatalog

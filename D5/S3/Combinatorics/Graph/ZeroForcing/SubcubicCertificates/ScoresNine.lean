@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.scores9_checked; premises=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCertificates/ScoresNine.scores9_valid
    digest: Checked padded score profiles for representative order nine. -/
 
 import Batteries.Tactic.OpenPrivate

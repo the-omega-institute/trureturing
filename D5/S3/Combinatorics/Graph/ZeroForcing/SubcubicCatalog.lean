@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog
    mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Acyclic]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.small_component_bound; instance=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.catalog
    digest: Checked vertex augmentations certify a connected subcubic graph catalog. -/
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicCertificates.SmallCatalog

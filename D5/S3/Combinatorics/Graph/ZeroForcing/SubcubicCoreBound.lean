@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound
    mirror-E: none(waiver:kernel-checked-proof)
    anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Basic]
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicSizeReduction.violating_component_order_le; premises=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCoreBound.checkLowerCount
    digest: Numerical incidence and deletion bounds restrict the order of a violating core. -/
 module
 
