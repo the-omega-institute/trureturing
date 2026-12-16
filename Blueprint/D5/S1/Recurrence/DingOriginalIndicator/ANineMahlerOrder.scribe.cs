@@ -70,7 +70,10 @@ internal sealed class DingANineMahlerOrderDocument : IScribeDocumentDefinition
                     Paragraph(Text("This settles the homogeneous scalar minimal-equation subcase "
                         + "for the original a₉ in Question 5. "
                         + "https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1"))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ding-2026-original-indicator-mahler-order-modulus-nine"),
+                    ResolutionKind.Proved)))));
 
     private static Formula MahlerEquation(string coefficient, Formula last)
     {
