@@ -30,9 +30,7 @@ internal sealed class WholeChartVolumeLowerBoundDocument : IScribeDocumentDefini
                         + "The normalized model comparison error is bounded by C/B + L λ^(3/2). "
                         + "Choose λ so that the second term is small relative to the positive "
                         + "model coefficient and let the first term vanish. The whole chart "
-                        + "contains that box and has finite measure at each positive scale. "
-                        + "The matching upper bound and the leading coefficient of the full chart "
-                        + "remain open."))),
+                        + "contains that box and has finite measure at each positive scale."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ActualBoxVolumeRate"))]));
 }
