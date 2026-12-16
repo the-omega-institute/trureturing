@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/WilliamsTorusQuestionSixRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/williams-2026-torus-question-6` (refuted) by `D5/S0/Certificates/WilliamsTorusQuestionSixRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"williams-2026-torus-question-6","declaration_gid":"D5/S0/Certificates/WilliamsTorusQuestionSixRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Kada Williams (2026). *On Two Questions of Gray and Johnson*. URL: <https://arxiv.org/abs/2612.19418v1>.

@@ -43,5 +43,8 @@ internal sealed class WilliamsTorusQuestionSixRefutationDocument : IScribeDocume
                     + "Modulo 13, it propagates the exact equations at scales 1, 2, 4, 8 and 5 on the quotient. Their signed residues exhaust the nonzero residues modulo 11. "
                     + "The equations at a vertex outside the cover require 15 covered positions along the four coordinate lines, while independence at those scales allows at most one per line. "
                     + "The affine inequality therefore holds on the proposed hull, and the balanced torus point violates it."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("williams-2026-torus-question-6"),
+                    ResolutionKind.Refuted)))));
 }
