@@ -17,13 +17,19 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
-    def test_coordinator_and_backfill_use_source_report_readers(self):
+    def test_protected_report_jobs_use_source_report_readers(self):
         github = Path(__file__).resolve().parents[1]
-        for job, owner in (("source", "report-workflow"), ("backfill", "build/report-workflow")):
-            workflow = (github / f"workflows/ci-lean-report-{job}.yml").read_text()
+        for job, owner in (("report-source", "report-workflow"), ("report-backfill", "build/report-workflow"),
+                           ("generation-compile", "report-workflow")):
+            workflow = (github / f"workflows/ci-lean-{job}.yml").read_text()
             self.assertIn(f"uses: ./{owner}/.github/actions/lean-report-cache/readers", workflow)
             self.assertIn("/Meta/source-tool-route/mise.toml", workflow)
             self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
+            if job == "generation-compile":
+                self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
+                transport = workflow.split("install-release-tools.sh --transport-only", 1)[0].split("      - ")[-1]
+                self.assertIn("hashFiles('Meta/tools-release.json') != ''", transport)
+                self.assertIn("hashFiles('report-workflow/Meta/tools-release.json') != ''", transport)
         action = github / "actions/lean-report-cache/readers/action.yml"
         command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
         with tempfile.TemporaryDirectory() as temp:
