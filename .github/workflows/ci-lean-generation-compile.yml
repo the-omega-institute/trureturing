@@ -369,6 +369,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/final-report-seed/mise.toml
+            /Meta/source-tool-route/mise.toml
             /Meta/omegamath-verifier/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
@@ -382,6 +383,9 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
+      - id: report_readers
+        if: inputs.kind == 'report' && hashFiles('Meta/tools-release.json') == ''
+        uses: ./report-workflow/.github/actions/lean-report-cache/readers
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.kind == 'report' && hashFiles('Meta/omegamath-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -413,12 +417,13 @@ jobs:
             --reader-root "$reader_root" \
             --helpers "$GITHUB_WORKSPACE/report-workflow/.github/scripts" \
             --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
-      - if: inputs.kind == 'report'
+      - if: inputs.kind == 'report' && hashFiles('Meta/tools-release.json') != '' && hashFiles('report-workflow/Meta/tools-release.json') != ''
         run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Build and cache each verified report shard
         if: inputs.kind == 'report'
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:
+          PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           MODULE_LANE: ${{ matrix.lane }}

@@ -17,6 +17,85 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_protected_report_jobs_use_source_report_readers(self):
+        github = Path(__file__).resolve().parents[1]
+        for job, owner in (("report-source", "report-workflow"), ("report-backfill", "build/report-workflow"),
+                           ("generation-compile", "report-workflow")):
+            workflow = (github / f"workflows/ci-lean-{job}.yml").read_text()
+            self.assertIn(f"uses: ./{owner}/.github/actions/lean-report-cache/readers", workflow)
+            self.assertIn("/Meta/source-tool-route/mise.toml", workflow)
+            self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
+            if job == "generation-compile":
+                self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
+                transport = workflow.split("install-release-tools.sh --transport-only", 1)[0].split("      - ")[-1]
+                self.assertIn("hashFiles('Meta/tools-release.json') != ''", transport)
+                self.assertIn("hashFiles('report-workflow/Meta/tools-release.json') != ''", transport)
+        action = github / "actions/lean-report-cache/readers/action.yml"
+        command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            scripts = root / "report-workflow/.github/scripts"
+            scripts.mkdir(parents=True)
+            action_path = scripts.parent / "actions/lean-report-cache/readers"
+            action_path.mkdir(parents=True)
+            (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
+            (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
+            profile = root / "Meta"
+            profile.mkdir()
+            publisher = root / "report-workflow/Meta"
+            publisher.mkdir()
+            worker = root / "reader"
+            worker.write_text('#!/bin/bash\n[[ "$*" == "--host-root $PWD report-worker prepare" ]] || exit 2\n'
+                              'echo "$PWD/readers"\n')
+            worker.chmod(0o700)
+            (root / "readers").mkdir()
+            module = root / "readers/lean_module_remote.py"
+            shim = """
+            mise() {
+              case "$3" in
+                install) echo "install $4" >> calls ;;
+                exec) echo "$ROUTE" ;;
+                which) echo "$PWD/reader" ;;
+                *) return 2 ;;
+              esac
+            }
+            """
+            for archived, old_controller, route, expected in [
+                (True, True, "", ["source", "transport--transport-only"]),
+                (True, False, "", ["source--source-only"]),
+                (False, True, "route=pinned", ["install http:chrono-ci",
+                                               "install http:trureturing-compiled-judge-runtime"]),
+                (False, False, "route=pinned", ["install http:chrono-ci",
+                                                "install http:trureturing-compiled-judge-runtime"]),
+                (False, False, "route=historical", ["install http:chrono-ci"]),
+            ]:
+                with self.subTest(archived=archived, old_controller=old_controller, route=route):
+                    for directory, present in ((profile, archived), (publisher, old_controller)):
+                        pin = directory / "tools-release.json"
+                        if present:
+                            pin.touch()
+                        else:
+                            pin.unlink(missing_ok=True)
+                    calls = root / "calls"
+                    output = root / "output"
+                    calls.unlink(missing_ok=True)
+                    output.write_text("")
+                    module.touch()
+                    env = dict(os.environ, GITHUB_WORKSPACE=str(root), WORKFLOW_SHA="a" * 40,
+                               GITHUB_ACTION_PATH=str(action_path),
+                               GITHUB_OUTPUT=str(output), ROUTE=route)
+                    args = ["bash", "-c", textwrap.dedent(shim) + command]
+                    result = subprocess.run(args, cwd=root, env=env, capture_output=True)
+                    self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
+                    self.assertEqual(calls.read_text().splitlines(), expected)
+                    self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    if route == "route=pinned":
+                        module.unlink()
+                        output.write_text("")
+                        failed = subprocess.run(args, cwd=root, env=env)
+                        self.assertNotEqual(failed.returncode, 0)
+                        self.assertEqual(output.read_text(), "")
+
     def test_report_worker_retries_gateway_errors_before_building_facets(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
         step = workflow.read_text().split("      - name: Prepare pinned Omega package facets", 1)[1]
