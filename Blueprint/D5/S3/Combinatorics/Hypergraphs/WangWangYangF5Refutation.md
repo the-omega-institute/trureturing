@@ -6,7 +6,7 @@ The two-color maximum at fixed support gives a five-vertex counterexample to Wan
 
 **Definition 1.1 (Copies of F5 in exactly two colors).**
 
-$$\forall n \in \mathbb{N},\; \forall p \in \mathbb{N},\; \forall H \in \operatorname{Fin}\left(p\right) \to \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; \operatorname{HasTwoColoredF5}\left(H\right) \Leftrightarrow (\exists f \in \operatorname{Embedding}\left(\operatorname{Fin}\left(5\right), \operatorname{Fin}\left(n\right)\right),\; \exists i \in \operatorname{Fin}\left(p\right),\; \exists j \in \operatorname{Fin}\left(p\right),\; \exists k \in \operatorname{Fin}\left(p\right),\; \operatorname{DistinctCount}\left(i, j, k\right) = 2 \land \left(\operatorname{map}\left(f, \operatorname{edge}\left(0, 1, 2\right)\right) \in \operatorname{edges}\left(H_{i}\right) \land \left(\operatorname{map}\left(f, \operatorname{edge}\left(0, 1, 3\right)\right) \in \operatorname{edges}\left(H_{j}\right) \land \operatorname{map}\left(f, \operatorname{edge}\left(2, 3, 4\right)\right) \in \operatorname{edges}\left(H_{k}\right)\right)\right))$$
+Lean statement: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.HasTwoColoredF5`
 
 *Formalization.* `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.HasTwoColoredF5` (`✓ std3`).
 
@@ -14,11 +14,11 @@ $$\forall n \in \mathbb{N},\; \forall p \in \mathbb{N},\; \forall H \in \operato
 
 *Commentary.*
 
-The finite types Fin n and Fin p index vertices and colors. Each layer is a KHypergraph with a finite set of three-element edges. Embedding denotes an injective vertex map. The notation edge(a, b, c) denotes the finite set of the three listed vertices, and map applies the embedding to that set. The three pattern edges correspond to abc, abd, cde. DistinctCount(i, j, k) is the cardinality of the set of selected colors. The same triple can occur in different layers.
+For all natural numbers n and p, let H assign a 3-uniform hypergraph on Fin n to each color in Fin p. HasTwoColoredF5(H) holds if and only if there are an injective map f from Fin 5 to Fin n and colors i, j and k in Fin p whose set has cardinality two. The map must send the triples 012, 013 and 234 to edges of layers i, j and k, respectively. Each triple denotes the set of its three vertices. The same triple can occur in different layers.
 
 **Definition 1.2 (Edges unused by support copies).**
 
-$$\forall n \in \mathbb{N},\; \forall U \in \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; \forall e \in \operatorname{Finset}\left(\operatorname{Fin}\left(n\right)\right),\; e \in \operatorname{unusedEdges}\left(U\right) \Leftrightarrow (e \in \operatorname{edges}\left(U\right) \land \left(\neg \operatorname{OccursInF5}\left(e, U\right)\right))$$
+Lean statement: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.unusedEdges`
 
 *Formalization.* `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.unusedEdges` (`✓ std3`).
 
@@ -26,11 +26,11 @@ $$\forall n \in \mathbb{N},\; \forall U \in \operatorname{KHypergraph}\left(3, \
 
 *Commentary.*
 
-OccursInF5(e, U) holds when an embedding of the five pattern vertices maps all three pattern edges into the edge set of U and e equals one of those three image edges. The filter keeps precisely the edges of U for which this fails.
+For every natural number n, every 3-uniform hypergraph U on Fin n and every finite vertex set e in Fin n, e belongs to unusedEdges(U) if and only if e is an edge of U and there is no injective map from Fin 5 to Fin n that sends all three pattern triples to edges of U with e equal to one of the three image edges.
 
 **Theorem 1.3 (Exact maximum for a fixed support).**
 
-$$\forall n \in \mathbb{N},\; \forall U \in \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; \operatorname{IsGreatest}\left(\operatorname{FeasibleTotals}\left(U\right), \left|\operatorname{edges}\left(U\right)\right| + \left|\operatorname{unusedEdges}\left(U\right)\right|\right)$$
+Lean statement: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.fixedSupportMaximum`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.fixedSupportMaximum` (`✓ std3`). ∎
 
@@ -38,14 +38,14 @@ $$\forall n \in \mathbb{N},\; \forall U \in \operatorname{KHypergraph}\left(3, \
 
 *Commentary.*
 
-FeasibleTotals(U) is the set of natural numbers m for which there exist two layers on the same vertices whose edge sets have union equal to edges(U), which have no exactly-two-color F5, and whose edge counts sum to m. IsGreatest asserts both membership in that set and an upper bound on every element. This holds for every support U, including the empty support. If a support copy has a doubled edge, choose available colors on its other two edges. If those colors agree, choose the opposite color on the doubled edge. Otherwise choose either color there. The resulting exactly-two-color copy forces the overlap to lie among the unused edges. The total is the cardinality of the union plus that of the overlap. The pair with all of U in layer 0 and just the unused edges in layer 1 attains the bound. Every exactly-two-color copy would have to use a layer 1 edge in a support copy, contradicting its unusedness.
+For every natural number n and every 3-uniform hypergraph U on Fin n, including the empty support, the set of feasible totals consists of the natural numbers m for which there are two 3-uniform layers on Fin n whose edge sets have union equal to the edge set of U, whose colored sum has no exactly-two-color F5, and whose edge counts sum to m. The number of edges of U plus the number of unused edges of U is a feasible total and is at least every feasible total. These are the two clauses of IsGreatest. If a support copy has a doubled edge, choose available colors on its other two edges. If those colors agree, choose the opposite color on the doubled edge. Otherwise choose either color there. The resulting exactly-two-color copy forces the overlap to lie among the unused edges. The total is the cardinality of the union plus that of the overlap. The pair with all of U in layer 0 and just the unused edges in layer 1 attains the bound. Every exactly-two-color copy would have to use a layer 1 edge in a support copy, contradicting its unusedness.
 
 ## The published conjecture
 
-Wang, Wang, and Yang's Conjecture 23 in Section 5, page 22 of the journal article is Conjecture 5.2 in arXiv v2. The vertex count n is positive and the layer count p is at least two. The sum counts each triple once per layer containing it.
+Wang, Wang, and Yang's Conjecture 23 in Section 5, page 22 of the journal article is Conjecture 5.2 in arXiv v2. It asserts the bound below for every positive natural number n, every natural number p at least two and every family of p layers of triples on the same n vertices whose colored sum contains no exactly-two-color F5. Here H_i is the edge set in layer i, so the sum counts each triple once per layer containing it. The first term in the maximum is the binomial coefficient n choose 3.
 
 $$
-\forall n \in \mathbb{N},\; \forall p \in \mathbb{N},\; \forall H \in \operatorname{Fin}\left(p\right) \to \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; (0 < n) \Rightarrow \left((2 \le p) \Rightarrow \left((\neg \operatorname{HasTwoColoredF5}\left(H\right)) \Rightarrow \sum_{i \in \operatorname{Fin}\left(p\right)} \left|\operatorname{edges}\left(H_{i}\right)\right| \le \operatorname{max}\left(\operatorname{choose}\left(n, 3\right), p \times \left\lfloor\frac{n}{3}\right\rfloor \times \left\lfloor\frac{n + 1}{3}\right\rfloor \times \left\lfloor\frac{n + 2}{3}\right\rfloor\right)\right)\right)
+\sum_{i=1}^{p} \left|H_{i}\right| \leq \max\left(\mathrm{choose}(n, 3), p \times \left\lfloor\frac{n}{3}\right\rfloor \times \left\lfloor\frac{n + 1}{3}\right\rfloor \times \left\lfloor\frac{n + 2}{3}\right\rfloor\right)
 $$
 
 ## The repeated star refutes the conjecture

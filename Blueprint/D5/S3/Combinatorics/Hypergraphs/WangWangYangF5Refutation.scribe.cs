@@ -14,98 +14,61 @@ internal sealed class WangWangYangF5RefutationDocument : IScribeDocumentDefiniti
         "The two-color maximum at fixed support gives a five-vertex counterexample to Wang, Wang, and Yang's bound.",
         H("The fixed-support maximum for two F5-free color layers"),
         Blocks(
-            Node("copy", "Copies of F5 in exactly two colors", "HasTwoColoredF5", CopyStatement(),
-                "The finite types Fin n and Fin p index vertices and colors. Each layer is a KHypergraph with a finite set of three-element edges. Embedding denotes an injective vertex map. The notation edge(a, b, c) denotes the finite set of the three listed vertices, and map applies the embedding to that set. The three pattern edges correspond to abc, abd, cde. DistinctCount(i, j, k) is the cardinality of the set of selected colors. The same triple can occur in different layers.",
+            Node("copy", "Copies of F5 in exactly two colors", "HasTwoColoredF5",
+                "For all natural numbers n and p, let H assign a 3-uniform hypergraph on Fin n to each color in Fin p. "
+                + "HasTwoColoredF5(H) holds if and only if there are an injective map f from Fin 5 to Fin n and colors i, j and k in Fin p "
+                + "whose set has cardinality two. The map must send the triples 012, 013 and 234 to edges of layers i, j and k, respectively. "
+                + "Each triple denotes the set of its three vertices. The same triple can occur in different layers.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
-            Node("unused", "Edges unused by support copies", "unusedEdges", UnusedStatement(),
-                "OccursInF5(e, U) holds when an embedding of the five pattern vertices maps all three pattern edges into the edge set of U and e equals one of those three image edges. The filter keeps precisely the edges of U for which this fails.",
+            Node("unused", "Edges unused by support copies", "unusedEdges",
+                "For every natural number n, every 3-uniform hypergraph U on Fin n and every finite vertex set e in Fin n, "
+                + "e belongs to unusedEdges(U) if and only if e is an edge of U and there is no injective map from Fin 5 to Fin n "
+                + "that sends all three pattern triples to edges of U with e equal to one of the three image edges.",
                 DescribeRole.Definition, AssessedProvenance.FromRepo()),
-            Node("maximum", "Exact maximum for a fixed support", "fixedSupportMaximum", MaximumStatement(),
-                "FeasibleTotals(U) is the set of natural numbers m for which there exist two layers on the same vertices whose edge sets have union equal to edges(U), which have no exactly-two-color F5, and whose edge counts sum to m. IsGreatest asserts both membership in that set and an upper bound on every element. This holds for every support U, including the empty support. If a support copy has a doubled edge, choose available colors on its other two edges. If those colors agree, choose the opposite color on the doubled edge. Otherwise choose either color there. The resulting exactly-two-color copy forces the overlap to lie among the unused edges. The total is the cardinality of the union plus that of the overlap. The pair with all of U in layer 0 and just the unused edges in layer 1 attains the bound. Every exactly-two-color copy would have to use a layer 1 edge in a support copy, contradicting its unusedness.",
+            Node("maximum", "Exact maximum for a fixed support", "fixedSupportMaximum",
+                "For every natural number n and every 3-uniform hypergraph U on Fin n, including the empty support, "
+                + "the set of feasible totals consists of the natural numbers m for which there are two 3-uniform layers on Fin n "
+                + "whose edge sets have union equal to the edge set of U, whose colored sum has no exactly-two-color F5, "
+                + "and whose edge counts sum to m. The number of edges of U plus the number of unused edges of U "
+                + "is a feasible total and is at least every feasible total. These are the two clauses of IsGreatest. "
+                + "If a support copy has a doubled edge, choose available colors on its other two edges. "
+                + "If those colors agree, choose the opposite color on the doubled edge. Otherwise choose either color there. "
+                + "The resulting exactly-two-color copy forces the overlap to lie among the unused edges. "
+                + "The total is the cardinality of the union plus that of the overlap. "
+                + "The pair with all of U in layer 0 and just the unused edges in layer 1 attains the bound. "
+                + "Every exactly-two-color copy would have to use a layer 1 edge in a support copy, contradicting its unusedness.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo()),
             new DocumentBlock.Section(H("The published conjecture"), Blocks(
-                Paragraph(Text("Wang, Wang, and Yang's Conjecture 23 in Section 5, page 22 of the journal article is Conjecture 5.2 in arXiv v2. The vertex count n is positive and the layer count p is at least two. The sum counts each triple once per layer containing it.")),
-                new DocumentBlock.DisplayFormula(Disp(ClaimBody())))),
+                Paragraph(Text(
+                    "Wang, Wang, and Yang's Conjecture 23 in Section 5, page 22 of the journal article is Conjecture 5.2 in arXiv v2. "
+                    + "It asserts the bound below for every positive natural number n, every natural number p at least two "
+                    + "and every family of p layers of triples on the same n vertices whose colored sum contains no exactly-two-color F5. "
+                    + "Here H_i is the edge set in layer i, so the sum counts each triple once per layer containing it. "
+                    + "The first term in the maximum is the binomial coefficient n choose 3.")),
+                new DocumentBlock.DisplayFormula(Disp(ConjectureBound())))),
             new DocumentBlock.Section(H("The repeated star refutes the conjecture"), Blocks(
                 Paragraph(Text("Set n to 5 and p to 2. Take U to be the six triples 012, 013, 014, 023, 024, and 034 on vertices 0 through 4. Every vertex occurs. An embedded F5 would have three image edges containing 0. Injectivity would give 0 a single preimage in all three pattern edges. The first two pattern edges intersect in the pair 0, 1, which is disjoint from the third edge 2, 3, 4. Thus every edge of U is unused.")),
                 Paragraph(Text("The fixed-support theorem supplies a feasible attaining pair with both layers equal to U. Its total is 6 + 6 = 12. The binomial term is 10 and the floor-product term is 2 × 1 × 2 × 2 = 8. This violates the proposed bound of 10 under the conjecture's hypotheses. A version restricted to sufficiently large n remains unresolved in the sources inspected.")))))));
 
-    private static DocumentBlock Node(string id, string title, string declaration, Formula statement,
+    private static DocumentBlock Node(string id, string title, string declaration,
         string prose, DescribeRole role, AssessedProvenance provenance) =>
         Describe.Lean(DescribeId.Create("wang-wang-yang-f5-" + id), DeclarationHandle.Create(Prefix + declaration),
-            H(title), StatementSource.FromAuthor(Disp(statement)), provenance,
+            H(title), StatementSource.WithoutFormula(), provenance,
             Blocks(Paragraph(Text(prose))), role);
 
-    private static Formula Call(string name, params Formula[] args) =>
-        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
-    private static Formula Paren(Formula a) => Seq(Open, a, Close);
-    private static Formula All(string name, Formula type, Formula body) =>
-        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
-    private static Formula Ex(string name, Formula type, Formula body) =>
-        new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), type, body);
-    private static Formula Eq(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
-    private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
-    private static Formula Iff(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Iff, Paren(b));
-    private static Formula Imp(Formula a, Formula b) => new Formula.Logic(Paren(a), FormulaLogicOperator.Implies, b);
-    private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
-    private static Formula FloorThird(Formula a) => new Formula.Floor(new Formula.Fraction(a, D(3)));
-    private static Formula Layer(Formula color) => new Formula.Subscript(F.Id("H"), color);
-    private static Formula Support(Formula n) => Call("KHypergraph", D(3), Call("Fin", n));
-    private static Formula Family(Formula n, Formula p) =>
-        new Formula.TypeArrow(Call("Fin", p), Support(n));
-    private static Formula Nats => Seq(Mathbb, Grp(F.Id("N")));
-    private static Formula Mem(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.MemberOf, b);
+    private static Formula FloorThird(Formula value) => new Formula.Floor(new Formula.Fraction(value, D(3)));
 
-    private static Formula CopyStatement()
-    {
-        var n = F.Id("n");
-        var p = F.Id("p");
-        var color = Call("Fin", p);
-        var i = F.Id("i");
-        var j = F.Id("j");
-        var k = F.Id("k");
-        Formula Edge(Formula layer, byte a, byte b, byte c) => Mem(
-            Call("map", F.Id("f"), Call("edge", D(a), D(b), D(c))), Call("edges", Layer(layer)));
-        var conditions = And(Eq(Call("DistinctCount", i, j, k), D(2)),
-            And(Edge(i, 0, 1, 2), And(Edge(j, 0, 1, 3), Edge(k, 2, 3, 4))));
-        var vertices = Call("Embedding", Call("Fin", D(5)), Call("Fin", n));
-        return All("n", Nats, All("p", Nats, All("H", Family(n, p),
-            Iff(Call("HasTwoColoredF5", F.Id("H")),
-                Ex("f", vertices, Ex("i", color, Ex("j", color, Ex("k", color, conditions))))))));
-    }
-
-    private static Formula UnusedStatement()
-    {
-        var n = F.Id("n");
-        var u = F.Id("U");
-        var e = F.Id("e");
-        return All("n", Nats, All("U", Support(n), All("e", Call("Finset", Call("Fin", n)),
-            Iff(Mem(e, Call("unusedEdges", u)), And(Mem(e, Call("edges", u)),
-                new Formula.Not(Call("OccursInF5", e, u)))))));
-    }
-
-    private static Formula MaximumStatement()
-    {
-        var n = F.Id("n");
-        var u = F.Id("U");
-        var maximum = new Formula.Binary(new Formula.Absolute(Call("edges", u)),
-            FormulaBinaryOperator.Add, new Formula.Absolute(Call("unusedEdges", u)));
-        return All("n", Nats, All("U", Support(n), Call("IsGreatest", Call("FeasibleTotals", u), maximum)));
-    }
-
-    private static Formula ClaimBody()
+    private static Formula ConjectureBound()
     {
         var n = F.Id("n");
         var p = F.Id("p");
         var i = F.Id("i");
-        var total = Seq(new Formula.Subscript(Sum, Seq(i, Sp, InMacro, Sp, Call("Fin", p))),
-            Sp, new Formula.Absolute(Call("edges", Layer(i))));
+        var layer = new Formula.Subscript(F.Id("H"), i);
+        var total = Seq(Sum, Underscore, Grp(i, Eq, D(1)), Caret, Grp(p), Sp, new Formula.Absolute(layer));
+        var binomial = Seq(Mathrm, Grp(F.Id("choose")), Open, n, Comma, Sp, D(3), Close);
         var product = Seq(p, Sp, Times, Sp, FloorThird(n), Sp, Times, Sp,
             FloorThird(new Formula.Binary(n, FormulaBinaryOperator.Add, D(1))), Sp, Times, Sp,
             FloorThird(new Formula.Binary(n, FormulaBinaryOperator.Add, D(2))));
-        return All("n", Nats, All("p", Nats, All("H", Family(n, p),
-            Imp(new Formula.Relation(D(0), FormulaRelationOperator.LessThan, n),
-                Imp(Le(D(2), p), Imp(new Formula.Not(Call("HasTwoColoredF5", F.Id("H"))),
-                    Le(total, Call("max", Call("choose", n, D(3)), product))))))));
+        return Seq(total, Sp, Leq, Sp, Max, Left, Open, binomial, Comma, Sp, product, Right, Close);
     }
 }

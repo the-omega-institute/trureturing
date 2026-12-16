@@ -19,7 +19,7 @@ three selected edge copies use exactly two colors, the conjecture asserts
 
 $$
 \sum_{i=1}^p |\mathcal H_i|
-\le \max\!\left\lbrace\binom n3,\,
+\le \max\left\lbrace\binom n3,
 p\left\lfloor\frac n3\right\rfloor
  \left\lfloor\frac{n+1}3\right\rfloor
  \left\lfloor\frac{n+2}3\right\rfloor\right\rbrace.
@@ -59,7 +59,7 @@ copy of $F_5$ in $U$. Among pairs of layers whose union is exactly $U$ and
 whose colored sum avoids exactly-two-color $F_5$, the maximum total is
 
 $$
-|E(U)|+|\operatorname{unusedEdges}(U)|.
+|E(U)|+|\mathrm{unusedEdges}(U)|.
 $$
 
 The formula includes empty supports. If an $F_5$ in $U$ contains a doubled
