@@ -12,22 +12,11 @@ internal sealed class DingASixMahlerOrderDocument : IScribeDocumentDefinition
         "The common-dilation matrix gives a lower bound of twenty-one for Ding's modulus-six series.",
         H("The order lower bound for Ding’s modulus-six indicator series"),
         Blocks(
-            Describe.Lean(DescribeId.Create("order-lower-bound"),
-                DeclarationHandle.Create(Prefix + "order_lower_bound"), H("Order at least twenty-one"),
+            Describe.Lean(DescribeId.Create("rational-mahler-order"),
+                DeclarationHandle.Create(Prefix + "HasRationalMahlerOrder"), H("Order over rational functions"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("At the common dilation 2²⁰, the three adjacent selector rows and "
-                        + "the 21 observation rows have determinant 58 at x = 2 modulo 101.")),
-                    Paragraph(Text("For every nonnegative k, a homogeneous equation with nonzero last "
-                        + "coefficient over ℚ[x] or ℚ(x) has k ≥ 21."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("order-of-annihilating-row"),
-                DeclarationHandle.Create(Prefix + "order_of_annihilating_row"),
-                H("Observation projection of a relation on the stack"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A relation on the level-21 matrix yields a homogeneous "
-                    + "equation on the scalar series, because its first three terms vanish "
-                    + "on the coordinate series. The final minor has residue 28 modulo 101 "
-                    + "at x = 2, so a relation with that minor as its last coefficient attains order 21."))),
-                DescribeRole.Lemma))));
+                    Paragraph(Text("For every series A in ℚ[[x]] and every k ≥ 0, order k means that some tuple of rational functions p₀, …, pₖ with pₖ ≠ 0 gives ∑ᵢ pᵢ(x)A(x^(2ⁱ)) = 0 in ℚ((x)). Rational functions act by expansion at zero.")),
+                    Paragraph(Text("At common dilation 2²⁰, the three selector rows and 21 observation rows give a determinant of 58 at x = 2 modulo 101. Completeness of the polynomial relation module excludes orders through 20. Clearing a common nonzero denominator transfers that lower bound to rational functions."))),
+                DescribeRole.Definition))));
 }

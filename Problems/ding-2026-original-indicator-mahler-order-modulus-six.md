@@ -39,6 +39,16 @@ Theorem 7 of Ding computes the rational 2-kernel rank of the original family.
 The scalar Mahler order uses the polynomial relations between its digit series.
 [Theorem 7](https://arxiv.org/html/2612.17056v2#Thmtheorem7)
 
+## Gap
+
+The 2-kernel rank measures the span of subsequences under binary extraction.
+Scalar Mahler order measures dependence among the dilations of a single
+generating series over a coefficient field. To turn the digit model into a
+sharp order bound, one needs the full polynomial relation space of the
+coordinate series at the common dilation. Only then can the independence
+test account for every relation that could mask a relation among the scalar
+observations.
+
 ## Route
 
 The digit vector starts with one seed coordinate. The eleven active blocks
@@ -76,6 +86,17 @@ Any homogeneous equation with a nonzero last coefficient and order at most
 20 would refute the lower bound. A nonzero coefficient of the series
 obtained by applying the named operator would refute the proposed attaining
 equation.
+
+## Evidence
+
+The scoped Lean proofs use the augmented coefficient determinant 96 modulo
+101 and the evaluations 58 and 28 at $x=2$ modulo 101. The first certifies
+degree-one relation generation. The second excludes every order through
+20, and the third certifies nonvanishing of the symbolic last minor.
+The attaining equation uses the public AFour signed-minor annihilation
+identity. Its integration evidence requires that interface on the selected
+base. The source-level checks cover the original modulus-six series in
+both coefficient conventions.
 
 ## Triage
 
