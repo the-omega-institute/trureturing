@@ -153,19 +153,18 @@ private def childResidue (r s : Fin 6) : Fin 6 :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 0 in
-private theorem routes_check : ∀ r s : Fin 6, admissible r.val s.val →
-    ∀ i : Fin 24, ∀ j : Fin 2,
-      (placement r (childResidue r s) * leftShear r) i j =
-          (evenDigit * placement r s) i j ∧
-      (placement (childResidue r s) s * rightShear r) i j =
-          (oddDigit * placement r s) i j := by
-  unfold admissible
-  decide +kernel
-
 private theorem pair_digits (u v : ℕ) (h : admissible u v) :
     let w := if u % 6 = 0 then u+u else u+v
     pairState u w = evenDigit *ᵥ pairState u v ∧
     pairState w v = oddDigit *ᵥ pairState u v := by
+  have routes : ∀ r s : Fin 6, admissible r.val s.val →
+      ∀ i : Fin 24, ∀ j : Fin 2,
+        (placement r (childResidue r s) * leftShear r) i j =
+            (evenDigit * placement r s) i j ∧
+        (placement (childResidue r s) s * rightShear r) i j =
+            (oddDigit * placement r s) i j := by
+    unfold admissible
+    decide +kernel
   let r := residue u
   let s := residue v
   let w := if u % 6 = 0 then u+u else u+v
@@ -192,11 +191,11 @@ private theorem pair_digits (u v : ℕ) (h : admissible u v) :
   change pairState u w = _ ∧ pairState w v = _
   constructor
   · change placement r (residue w) *ᵥ pair u w = _
-    rw [hw, ← hl, mulVec_mulVec, Matrix.ext fun i j => (routes_check r s hrs i j).1,
+    rw [hw, ← hl, mulVec_mulVec, Matrix.ext fun i j => (routes r s hrs i j).1,
       ← mulVec_mulVec]
     rfl
   · change placement (residue w) s *ᵥ pair w v = _
-    rw [hw, ← ho, mulVec_mulVec, Matrix.ext fun i j => (routes_check r s hrs i j).2,
+    rw [hw, ← ho, mulVec_mulVec, Matrix.ext fun i j => (routes r s hrs i j).2,
       ← mulVec_mulVec]
     rfl
 
@@ -226,15 +225,14 @@ theorem digitVector_odd (n : ℕ) : digitVector (2*n+1) = oddDigit *ᵥ digitVec
 /-- The readout selects the first value from each active or frozen block. -/
 def fullOutput (i : Fin 24) : ℕ := i.val % 2
 
-private theorem read_placement : ∀ r s : Fin 6, ∀ j : Fin 2,
-    (fullOutput ᵥ* placement r s) j = (if j = 0 then 1 else 0) := by
-  decide +kernel
-
 theorem digitVector_read (n : ℕ) : aSix n = fullOutput ⬝ᵥ digitVector n := by
   by_cases hn : n = 0
   · subst n
     decide +kernel
   · rw [digitVector, ite_eq_right hn, pairState, dotProduct_mulVec]
+    have read_placement : ∀ r s : Fin 6, ∀ j : Fin 2,
+        (fullOutput ᵥ* placement r s) j = (if j = 0 then 1 else 0) := by
+      decide +kernel
     have h : (fullOutput ᵥ* placement (residue (aSix n)) (residue (aSix (n+1)))) =
         fun j => if j = 0 then 1 else 0 := funext (read_placement _ _)
     rw [h]
@@ -255,35 +253,69 @@ def rightSelector : Matrix (Fin 3) (Fin 24) ℕ :=
 /-- The even digit exchanges the two parity classes of the gcd-three relation. -/
 def exchange : Equiv.Perm (Fin 3) := Equiv.swap 1 2
 
-/-- The selector identities include the seed, the active-to-frozen exit and
-the two frozen transitions. -/
-theorem selector_digits :
-    leftSelector * evenDigit = leftSelector.submatrix exchange id ∧
-    rightSelector * oddDigit = rightSelector.submatrix exchange id ∧
-    leftSelector * oddDigit = rightSelector * evenDigit := by
-  decide +kernel
+/-- The two digit matrices combined as a polynomial transition. -/
+def transition {R : Type*} [CommRing R] (x : R) : Matrix (Fin 24) (Fin 24) R :=
+  (evenDigit.map (Nat.castRingHom R)) + x • (oddDigit.map (Nat.castRingHom R))
+
+/-- The selector pencil, with the predecessor weighted by the series variable. -/
+def selectors {R : Type*} [CommRing R] (x : R) : Matrix (Fin 3) (Fin 24) R :=
+  leftSelector.map (Nat.castRingHom R) - x • rightSelector.map (Nat.castRingHom R)
+
+private theorem selector_laws {R : Type*} [CommRing R] (x : R) :
+    (∀ n, leftSelector *ᵥ digitVector n =
+      if n = 0 then 0 else rightSelector *ᵥ digitVector (n-1)) ∧
+    selectors x * transition x = (selectors (x^2)).submatrix exchange id := by
+  have digits :
+      leftSelector * evenDigit = leftSelector.submatrix exchange id ∧
+      rightSelector * oddDigit = rightSelector.submatrix exchange id ∧
+      leftSelector * oddDigit = rightSelector * evenDigit := by
+    decide +kernel
+  constructor
+  · intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      by_cases hz : n = 0
+      · subst n
+        decide +kernel
+      rcases (show n = 2*(n/2) ∨ n = 2*(n/2)+1 by omega) with he | ho
+      · have hm : n/2 ≠ 0 := by omega
+        have hsm := ih (n/2) (by omega)
+        rw [ite_eq_right hm] at hsm
+        generalize n/2 = m at he hm hsm
+        rw [he, ite_eq_right (by omega), show 2*m-1 = 2*(m-1)+1 by omega,
+          digitVector_even, digitVector_odd, mulVec_mulVec, mulVec_mulVec,
+          digits.1, digits.2.1]
+        exact funext fun i => congrFun hsm (exchange i)
+      · generalize n/2 = m at ho
+        rw [ho, ite_eq_right (by omega), show 2*m+1-1 = 2*m by omega,
+          digitVector_odd, digitVector_even, mulVec_mulVec, mulVec_mulVec, digits.2.2]
+  · have h₀ := congrArg (fun M : Matrix (Fin 3) (Fin 24) ℕ => M.map (Nat.castRingHom R))
+      digits.1
+    have h₁ := congrArg (fun M : Matrix (Fin 3) (Fin 24) ℕ => M.map (Nat.castRingHom R))
+      digits.2.1
+    have h₂ := congrArg (fun M : Matrix (Fin 3) (Fin 24) ℕ => M.map (Nat.castRingHom R))
+      digits.2.2
+    simp only [Matrix.map_mul] at h₀ h₁ h₂
+    unfold selectors transition
+    rw [Matrix.sub_mul, Matrix.mul_add, Matrix.mul_add, Matrix.mul_smul, Matrix.smul_mul,
+      Matrix.smul_mul, Matrix.mul_smul, h₀, h₁, h₂, smul_smul, ← pow_two]
+    have h : ∀ a b c : Matrix (Fin 3) (Fin 24) R, a + b - (b + c) = a - c := by
+      intros
+      abel
+    rw [h]
+    rfl
 
 /-- At each index the left selector equals the right selector at the preceding
 index, with zero history at the seed. -/
 theorem selector_adjacent (n : ℕ) :
     leftSelector *ᵥ digitVector n =
-      if n = 0 then 0 else rightSelector *ᵥ digitVector (n-1) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hz : n = 0
-    · subst n
-      decide +kernel
-    rcases (show n = 2*(n/2) ∨ n = 2*(n/2)+1 by omega) with he | ho
-    · have hm : n/2 ≠ 0 := by omega
-      have hsm := ih (n/2) (by omega)
-      rw [ite_eq_right hm] at hsm
-      generalize n/2 = m at he hm hsm
-      rw [he, ite_eq_right (by omega), show 2*m-1 = 2*(m-1)+1 by omega,
-        digitVector_even, digitVector_odd, mulVec_mulVec, mulVec_mulVec,
-        selector_digits.1, selector_digits.2.1]
-      exact funext fun i => congrFun hsm (exchange i)
-    · generalize n/2 = m at ho
-      rw [ho, ite_eq_right (by omega), show 2*m+1-1 = 2*m by omega,
-        digitVector_odd, digitVector_even, mulVec_mulVec, mulVec_mulVec, selector_digits.2.2]
+      if n = 0 then 0 else rightSelector *ᵥ digitVector (n-1) :=
+  (selector_laws (0 : ℤ)).1 n
+
+/-- The selector pencil transports through the digit pencil by exchanging the
+two parity classes. -/
+theorem selector_transport {R : Type*} [CommRing R] (x : R) :
+    selectors x * transition x = (selectors (x^2)).submatrix exchange id :=
+  (selector_laws x).2
 
 end D5.S1.Recurrence.DingDualIndicator.ASix

@@ -22,14 +22,6 @@ open D5.S1.Recurrence.DingDualIndicator
 private abbrev Series := PowerSeries ℚ
 private abbrev Poly := Polynomial ℚ
 
-/-- The two digit matrices combined as a polynomial transition. -/
-def transition {R : Type*} [CommRing R] (x : R) : Matrix (Fin 24) (Fin 24) R :=
-  (evenDigit.map (Nat.castRingHom R)) + x • (oddDigit.map (Nat.castRingHom R))
-
-/-- The selector pencil, with the predecessor weighted by the series variable. -/
-def selectors {R : Type*} [CommRing R] (x : R) : Matrix (Fin 3) (Fin 24) R :=
-  leftSelector.map (Nat.castRingHom R) - x • rightSelector.map (Nat.castRingHom R)
-
 /-- The coordinate series of the source digit vector. -/
 noncomputable def W (i : Fin 24) : Series :=
   PowerSeries.mk fun n => (digitVector n i : ℚ)
@@ -101,24 +93,6 @@ theorem series_output : aSixSeries = (fun i => (fullOutput i : Series)) ⬝ᵥ W
       PowerSeries.coeff_C_mul, W, PowerSeries.coeff_mk]
   simp only [aSixSeries, PowerSeries.coeff_mk, dotProduct, map_sum, hc]
   exact_mod_cast digitVector_read n
-
-private theorem transport {R : Type*} [CommRing R] (x : R) :
-    selectors x * transition x = (selectors (x^2)).submatrix exchange id := by
-  have h₀ := congrArg (fun M : Matrix (Fin 3) (Fin 24) ℕ => M.map (Nat.castRingHom R))
-    selector_digits.1
-  have h₁ := congrArg (fun M : Matrix (Fin 3) (Fin 24) ℕ => M.map (Nat.castRingHom R))
-    selector_digits.2.1
-  have h₂ := congrArg (fun M : Matrix (Fin 3) (Fin 24) ℕ => M.map (Nat.castRingHom R))
-    selector_digits.2.2
-  simp only [Matrix.map_mul] at h₀ h₁ h₂
-  unfold selectors transition
-  rw [Matrix.sub_mul, Matrix.mul_add, Matrix.mul_add, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.smul_mul, Matrix.mul_smul, h₀, h₁, h₂, smul_smul, ← pow_two]
-  have h : ∀ a b c : Matrix (Fin 3) (Fin 24) R, a + b - (b + c) = a - c := by
-    intros
-    abel
-  rw [h]
-  rfl
 
 private theorem selector_coeff (i : Fin 3) (n : ℕ) :
     PowerSeries.coeff n ((selectors (PowerSeries.X : Series) *ᵥ W) i) =
@@ -254,7 +228,7 @@ private theorem section_after_transition_degree (p : Fin 24 → Poly) (D : ℕ)
 private theorem undo_transport (g : Fin 3 → Poly) :
     ((g ∘ exchange) ᵥ* selectors (Polynomial.X : Poly)) ᵥ* transition Polynomial.X =
       g ᵥ* selectors (Polynomial.X^2 : Poly) := by
-  rw [vecMul_vecMul, transport]
+  rw [vecMul_vecMul, selector_transport]
   funext i
   simp only [vecMul, dotProduct, Matrix.submatrix_apply, Function.comp_apply, id_eq]
   exact Fintype.sum_equiv exchange _ _ (fun _ => rfl)
@@ -342,14 +316,13 @@ private def coefficientTest : Matrix (Fin 48) (Fin 48) ℕ :=
       digitSample 7 (testIndex i - (column j).1.val) (column j).2 else 0)
     (fun i j => if (column j).1 = 1 ∧ (column j).2 = rightPivot i then 1 else 0) i
 
-private theorem testIndex_lt : ∀ i : Fin 45, testIndex i < 2^7 := by decide +kernel
-
 private theorem coefficientTest_entry (i : Fin 45) (j : Fin 48) :
     coefficientTest (Fin.castAdd 3 i) j = if (column j).1.val ≤ testIndex i then
       digitVector (testIndex i - (column j).1.val) (column j).2 else 0 := by
   simp only [coefficientTest, of_apply, Fin.addCases_left]
   split
-  · rw [digitSample_eq 7 _ (lt_of_le_of_lt (Nat.sub_le ..) (testIndex_lt i))]
+  · have hindex : ∀ i : Fin 45, testIndex i < 2^7 := by decide +kernel
+    rw [digitSample_eq 7 _ (lt_of_le_of_lt (Nat.sub_le ..) (hindex i))]
   · rfl
 
 private theorem coeff_mul_degree_one (p : Poly) (hp : p.natDegree ≤ 1)
@@ -400,45 +373,6 @@ private theorem normalized_relation_zero
     simpa [v] using he
   · rw [Pi.zero_apply, Polynomial.coeff_zero]
     exact Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdegree i) (by omega))
-
-private theorem pivot_columns : ∀ i j : Fin 3,
-    leftSelector i (rightPivot j) = 0 ∧
-      rightSelector i (rightPivot j) = if i = j then 1 else 0 := by
-  decide +kernel
-
-private theorem base_relations
-    (hdet : (coefficientTest.map (Nat.castRingHom ℚ)).det ≠ 0)
-    (p : Fin 24 → Poly) (hdegree : ∀ i, (p i).natDegree ≤ 1)
-    (hp : (emb ∘ p) ⬝ᵥ W = 0) :
-    ∃ f : Fin 3 → Poly, p = f ᵥ* selectors Polynomial.X := by
-  let f : Fin 3 → Poly := fun i => Polynomial.C (-(p (rightPivot i)).coeff 1)
-  let q := f ᵥ* selectors (Polynomial.X : Poly)
-  refine ⟨f, sub_eq_zero.mp (normalized_relation_zero hdet (p-q) ?_ ?_ ?_)⟩
-  · intro j
-    change (p j - q j).natDegree ≤ 1
-    apply (Polynomial.natDegree_sub_le_of_le (hdegree j) (n := 1) ?_).trans (by decide)
-    change (∑ i, f i * selectors (Polynomial.X : Poly) i j).natDegree ≤ 1
-    apply Polynomial.natDegree_sum_le_of_forall_le
-    intro i _
-    rw [selectors_apply]
-    apply Polynomial.natDegree_mul_le_of_le (m := 0) (n := 1)
-      (show (f i).natDegree ≤ 0 by simp [f])
-    apply (Polynomial.natDegree_sub_le_of_le (m := 0) (n := 1) (by simp) ?_).trans (by decide)
-    exact Polynomial.natDegree_mul_le_of_le (n := 0) (by simp) (by simp)
-  · have hq := selector_relation f
-    change (emb ∘ q) ⬝ᵥ W = 0 at hq
-    have he : emb ∘ (p-q) = (emb ∘ p) - (emb ∘ q) := by
-      funext i
-      exact map_sub emb _ _
-    rw [he, sub_dotProduct, hp, hq, sub_zero]
-  · intro j
-    have hcol (i : Fin 3) : selectors (Polynomial.X : Poly) i (rightPivot j) =
-        if i = j then -Polynomial.X else 0 := by
-      rw [selectors_apply, (pivot_columns i j).1, (pivot_columns i j).2]
-      split <;> simp
-    change (p (rightPivot j) - q (rightPivot j)).coeff 1 = 0
-    rw [Polynomial.coeff_sub, sub_eq_zero]
-    simp [q, vecMul, dotProduct, hcol, mul_ite, f]
 
 private abbrev F := ZMod 101
 
@@ -794,28 +728,6 @@ private def rankPermutation : Equiv.Perm (Fin 48) :=
   Equiv.swap 44 46 *
   Equiv.swap 45 46
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-set_option cbv.maxSteps 20000000 in
--- Check the rows of the triangular factorization and its diagonal product.
-private theorem rank_det :
-    (load 48 rankData).det = 96 := by
-  apply det_of_triangular_factors (perm := rankPermutation)
-    (L := load 48 rankLower) (U := load 48 rankUpper)
-  · have h (i : Fin 48) : ((List.finRange 48).all fun j =>
-        decide (((load 48 rankData).submatrix rankPermutation id) i j =
-          (load 48 rankLower * load 48 rankUpper) i j)) = true := by
-      fin_cases i <;> decide +kernel
-    exact Matrix.ext fun i j => of_decide_eq_true (List.all_eq_true.mp (h i) j (by simp))
-  · decide +kernel
-  · decide +kernel
-  · rw [show ((Equiv.Perm.sign rankPermutation : ℤˣ) : F) =
-      1 by
-        simp [rankPermutation, map_mul]]
-    cbv
-
-
-
 private def samples : Array (Array ℕ) := #[
   #[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   #[0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -907,44 +819,12 @@ private def samples : Array (Array ℕ) := #[
   #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18],
   #[0, 0, 0, 5, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
 
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
--- Apply the digit recurrence to each selected coefficient index.
-private theorem samples_correct (n : Fin 89) :
-    samples.getD n.val #[] = digitSampleArray 7 n.val := by
-  fin_cases n <;> decide +kernel
-
 private def rankTabulated : Matrix (Fin 48) (Fin 48) F :=
   of fun i => Fin.addCases (motive := fun _ => Fin 48 → F)
     (fun i j => if (column j).1.val ≤ testIndex i then
       ((samples.getD (testIndex i - (column j).1.val) #[]).getD (column j).2.val 0 : F)
       else 0)
     (fun i j => if (column j).1 = 1 ∧ (column j).2 = rightPivot i then 1 else 0) i
-
-private theorem rankTabulated_correct : rankTabulated = coefficientTest.map (Nat.castRingHom F) := by
-  have hb : ∀ i : Fin 45, testIndex i < 89 := by decide +kernel
-  funext i j
-  refine Fin.addCases (m := 45) (n := 3) (fun k => ?_) (fun k => ?_) i
-  · simp only [rankTabulated, coefficientTest, of_apply, Fin.addCases_left, map_apply]
-    split
-    · rw [samples_correct (⟨testIndex k - (column j).1.val,
-        lt_of_le_of_lt (Nat.sub_le ..) (hb k)⟩ : Fin 89)]
-      rfl
-    · simp
-  · simp only [rankTabulated, coefficientTest, of_apply, Fin.addCases_right, map_apply]
-    split <;> simp
-
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 0 in
--- Compare the augmented coefficient rows with the certificate.
-private theorem rankData_correct :
-    load 48 rankData = coefficientTest.map (Nat.castRingHom F) := by
-  rw [← rankTabulated_correct]
-  have h (i : Fin 48) : ((List.finRange 48).all fun j =>
-      decide (load 48 rankData i j = rankTabulated i j)) = true := by
-    fin_cases i <;> decide +kernel
-  funext i j
-  exact of_decide_eq_true (List.all_eq_true.mp (h i) j (by simp))
 
 private theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ)
     (h : (A.map (Nat.castRingHom F)).det ≠ 0) :
@@ -964,11 +844,87 @@ private theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) �
     _ = (Int.castRingHom F) Z.det := (RingHom.map_det (Int.castRingHom F) Z).symm
     _ = 0 := by rw [hZ, map_zero]
 
-set_option maxRecDepth 8000 in
-private theorem rank_rat_det : (coefficientTest.map (Nat.castRingHom ℚ)).det ≠ 0 := by
-  apply rational_det_of_modular
-  rw [← rankData_correct, rank_det]
-  decide +kernel
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+set_option cbv.maxSteps 20000000 in
+private theorem base_relations
+    (p : Fin 24 → Poly) (hdegree : ∀ i, (p i).natDegree ≤ 1)
+    (hp : (emb ∘ p) ⬝ᵥ W = 0) :
+    ∃ f : Fin 3 → Poly, p = f ᵥ* selectors Polynomial.X := by
+  have hdet : (coefficientTest.map (Nat.castRingHom ℚ)).det ≠ 0 := by
+    have rankData_correct :
+        load 48 rankData = coefficientTest.map (Nat.castRingHom F) := by
+      have rankTabulated_correct : rankTabulated = coefficientTest.map (Nat.castRingHom F) := by
+        have samples_correct (n : Fin 89) :
+            samples.getD n.val #[] = digitSampleArray 7 n.val := by
+          fin_cases n <;> decide +kernel
+        have hb : ∀ i : Fin 45, testIndex i < 89 := by decide +kernel
+        funext i j
+        refine Fin.addCases (m := 45) (n := 3) (fun k => ?_) (fun k => ?_) i
+        · simp only [rankTabulated, coefficientTest, of_apply, Fin.addCases_left, map_apply]
+          split
+          · rw [samples_correct (⟨testIndex k - (column j).1.val,
+              lt_of_le_of_lt (Nat.sub_le ..) (hb k)⟩ : Fin 89)]
+            rfl
+          · simp
+        · simp only [rankTabulated, coefficientTest, of_apply, Fin.addCases_right, map_apply]
+          split <;> simp
+      rw [← rankTabulated_correct]
+      have h (i : Fin 48) : ((List.finRange 48).all fun j =>
+          decide (load 48 rankData i j = rankTabulated i j)) = true := by
+        fin_cases i <;> decide +kernel
+      funext i j
+      exact of_decide_eq_true (List.all_eq_true.mp (h i) j (by simp))
+    have rank_det :
+        (load 48 rankData).det = 96 := by
+      apply det_of_triangular_factors (perm := rankPermutation)
+        (L := load 48 rankLower) (U := load 48 rankUpper)
+      · have h (i : Fin 48) : ((List.finRange 48).all fun j =>
+            decide (((load 48 rankData).submatrix rankPermutation id) i j =
+              (load 48 rankLower * load 48 rankUpper) i j)) = true := by
+          fin_cases i <;> decide +kernel
+        exact Matrix.ext fun i j => of_decide_eq_true (List.all_eq_true.mp (h i) j (by simp))
+      · decide +kernel
+      · decide +kernel
+      · rw [show ((Equiv.Perm.sign rankPermutation : ℤˣ) : F) =
+          1 by
+            simp [rankPermutation, map_mul]]
+        cbv
+    apply rational_det_of_modular
+    rw [← rankData_correct, rank_det]
+    decide +kernel
+  let f : Fin 3 → Poly := fun i => Polynomial.C (-(p (rightPivot i)).coeff 1)
+  let q := f ᵥ* selectors (Polynomial.X : Poly)
+  refine ⟨f, sub_eq_zero.mp (normalized_relation_zero hdet (p-q) ?_ ?_ ?_)⟩
+  · intro j
+    change (p j - q j).natDegree ≤ 1
+    apply (Polynomial.natDegree_sub_le_of_le (hdegree j) (n := 1) ?_).trans (by decide)
+    change (∑ i, f i * selectors (Polynomial.X : Poly) i j).natDegree ≤ 1
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro i _
+    rw [selectors_apply]
+    apply Polynomial.natDegree_mul_le_of_le (m := 0) (n := 1)
+      (show (f i).natDegree ≤ 0 by simp [f])
+    apply (Polynomial.natDegree_sub_le_of_le (m := 0) (n := 1) (by simp) ?_).trans (by decide)
+    exact Polynomial.natDegree_mul_le_of_le (n := 0) (by simp) (by simp)
+  · have hq := selector_relation f
+    change (emb ∘ q) ⬝ᵥ W = 0 at hq
+    have he : emb ∘ (p-q) = (emb ∘ p) - (emb ∘ q) := by
+      funext i
+      exact map_sub emb _ _
+    rw [he, sub_dotProduct, hp, hq, sub_zero]
+  · intro j
+    have pivot_columns : ∀ i j : Fin 3,
+        leftSelector i (rightPivot j) = 0 ∧
+          rightSelector i (rightPivot j) = if i = j then 1 else 0 := by
+      decide +kernel
+    have hcol (i : Fin 3) : selectors (Polynomial.X : Poly) i (rightPivot j) =
+        if i = j then -Polynomial.X else 0 := by
+      rw [selectors_apply, (pivot_columns i j).1, (pivot_columns i j).2]
+      split <;> simp
+    change (p (rightPivot j) - q (rightPivot j)).coeff 1 = 0
+    rw [Polynomial.coeff_sub, sub_eq_zero]
+    simp [q, vecMul, dotProduct, hcol, mul_ite, f]
 
 private def evenInverseRows : Array (Array ℤ) := #[
   #[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -1001,16 +957,14 @@ private def evenInverse : Matrix (Fin 24) (Fin 24) ℤ :=
 
 set_option maxRecDepth 6000 in
 set_option maxHeartbeats 0 in
--- Check the inverse of the even block transition.
-private theorem even_inverse :
-    evenDigit.map (Nat.castRingHom ℤ) * evenInverse = 1 := by
-  have h (i : Fin 24) : ((List.finRange 24).all fun j =>
-      decide ((evenDigit.map (Nat.castRingHom ℤ) * evenInverse) i j =
-        (1 : Matrix (Fin 24) (Fin 24) ℤ) i j)) = true := by
-    fin_cases i <;> decide +kernel
-  exact Matrix.ext fun i j => of_decide_eq_true (List.all_eq_true.mp (h i) j (by simp))
-
 private theorem transition_det : (transition (Polynomial.X : Poly)).det ≠ 0 := by
+  have even_inverse :
+      evenDigit.map (Nat.castRingHom ℤ) * evenInverse = 1 := by
+    have h (i : Fin 24) : ((List.finRange 24).all fun j =>
+        decide ((evenDigit.map (Nat.castRingHom ℤ) * evenInverse) i j =
+          (1 : Matrix (Fin 24) (Fin 24) ℤ) i j)) = true := by
+      fin_cases i <;> decide +kernel
+    exact Matrix.ext fun i j => of_decide_eq_true (List.all_eq_true.mp (h i) j (by simp))
   let q := Polynomial.evalRingHom (0 : ℚ)
   have hQ : (transition (Polynomial.X : Poly)).map q = transition (0 : ℚ) := by
     rw [map_transition]
@@ -1037,7 +991,7 @@ private theorem transition_det : (transition (Polynomial.X : Poly)).det ≠ 0 :=
 theorem polynomial_relations (d : ℕ) (hd : d ≠ 0) (p : Fin 24 → Poly)
     (hp : (emb ∘ p) ⬝ᵥ (expand d hd ∘ W) = 0) :
     ∃ f : Fin 3 → Poly, p = f ᵥ* selectors (Polynomial.X^d) :=
-  relations_of_degree_one transition_det (base_relations rank_rat_det) d hd p hp
+  relations_of_degree_one transition_det base_relations d hd p hp
 
 
 end D5.S1.Recurrence.DingDualIndicator.ASix

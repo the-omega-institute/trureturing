@@ -571,20 +571,6 @@ private def observationTable : Array (Array (Array F)) :=
 
 private def storedObservation (s : ℕ) : Array (Array F) := observationTable.getD s #[]
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem observationStep_check (s : Fin 20) :
-    observationStep 2 s.val (storedObservation s.val) = storedObservation (s.val + 1) := by
-  fin_cases s <;> decide +kernel
-
-private theorem observationTable_check (s : ℕ) (hs : s ≤ 20) :
-    observationRows 2 s = storedObservation s := by
-  induction s with
-  | zero => decide +kernel
-  | succ s ih =>
-    rw [observationRows, ih (by omega)]
-    exact observationStep_check ⟨s, by omega⟩
-
 private def level_twenty_rows : Array (Array F) := #[  #[0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 20, 0],
   #[0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
   #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 1, 0, 0, 0, 0],
@@ -610,28 +596,6 @@ private def level_twenty_rows : Array (Array F) := #[  #[0, 0, 0, 0, 0, 0, 20, 0
   #[92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 93, 92, 84],
   #[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]]
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-private theorem level_twenty_rows_eq :
-    (evaluatedRows (2 : F) 20).extract 0 24 = level_twenty_rows := by
-  unfold evaluatedRows
-  rw [observationTable_check 20 (by decide)]
-  decide +kernel
-
-set_option cbv.maxSteps 16000000 in
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem level_twenty_value :
-    ((stacked (2 : F) 20).submatrix (Fin.cast rfl) id).det = 58 := by
-  have h : (stacked (2 : F) 20).submatrix (Fin.cast rfl) id =
-      squareFromRows level_twenty_rows := by
-    funext i j
-    rw [submatrix_apply, ← evaluatedRows_entry]
-    have he := congrArg (fun a : Array (Array F) => (a.getD i.val #[]).getD j.val 0) level_twenty_rows_eq
-    simpa [squareFromRows, Array.getD, i.isLt] using he
-  rw [h, det_small]
-  decide +kernel
-
 private def top_minor_rows : Array (Array F) := #[  #[0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 4, 0],
   #[0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
   #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0, 0],
@@ -656,28 +620,6 @@ private def top_minor_rows : Array (Array F) := #[  #[0, 0, 0, 0, 0, 0, 4, 0, 0,
   #[76, 97, 76, 97, 76, 97, 76, 97, 76, 64, 76, 35, 35, 97, 76, 97, 76, 50, 29, 97, 76, 97, 76, 71],
   #[28, 42, 28, 42, 28, 42, 28, 42, 28, 42, 28, 20, 28, 42, 28, 42, 28, 42, 28, 42, 28, 42, 28, 57],
   #[81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 82, 81, 62]]
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
-private theorem top_minor_rows_eq :
-    (evaluatedRows (2 : F) 21).extract 0 24 = top_minor_rows := by
-  unfold evaluatedRows
-  rw [observationRows, observationTable_check 20 (by decide)]
-  decide +kernel
-
-set_option cbv.maxSteps 16000000 in
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 0 in
-private theorem top_minor_value :
-    ((stacked (2 : F) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id).det = 28 := by
-  have h : (stacked (2 : F) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id =
-      squareFromRows top_minor_rows := by
-    funext i j
-    rw [submatrix_apply, ← evaluatedRows_entry]
-    have he := congrArg (fun a : Array (Array F) => (a.getD i.val #[]).getD j.val 0) top_minor_rows_eq
-    simpa [squareFromRows, Array.getD, i.isLt] using he
-  rw [h, det_small]
-  decide +kernel
 
 private noncomputable abbrev laurent : Series →+* LaurentSeries ℚ := HahnSeries.ofPowerSeries ℤ ℚ
 
@@ -734,32 +676,79 @@ private theorem rational_order_iff (f : Series) (k : ℕ) :
         Polynomial.coeToPowerSeries.ringHom_apply] using h
 
 
-/-- Any homogeneous equation in either coefficient convention has order at least 21. -/
-theorem order_lower_bound (k : ℕ)
-    (hk : HasHomogeneousMahlerOrder aSixSeries k ∨ HasRationalMahlerOrder aSixSeries k) :
-    21 ≤ k := by
-  have hpoly := hk.elim id (rational_order_iff _ k).mp
-  by_contra! h
-  apply no_smaller_order _ k h hpoly
-  exact independent_observations 20 rfl
-    (polynomial_relations (2^20) (pow_ne_zero _ (by decide)))
-    (eval_stack_det _ 58 level_twenty_value (by decide))
+set_option cbv.maxSteps 16000000 in
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem order_certificates :
+    (∀ k, (HasHomogeneousMahlerOrder aSixSeries k ∨ HasRationalMahlerOrder aSixSeries k) →
+      21 ≤ k) ∧
+    ((stacked (Polynomial.X : Poly) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id).det ≠ 0 := by
+  have observationStep_check (s : Fin 20) :
+      observationStep 2 s.val (storedObservation s.val) = storedObservation (s.val + 1) := by
+    fin_cases s <;> decide +kernel
 
-/-- The order-21 observation cofactors attain the lower bound when a signed-minor
-row with its nonzero last coefficient is supplied. -/
-theorem order_of_annihilating_row (a : Fin (3+(21+1)) → Poly)
+  have observationTable_check (s : ℕ) (hs : s ≤ 20) :
+      observationRows 2 s = storedObservation s := by
+    induction s with
+    | zero => decide +kernel
+    | succ s ih =>
+      rw [observationRows, ih (by omega)]
+      exact observationStep_check ⟨s, by omega⟩
+  constructor
+  · intro k hk
+    have level_twenty_rows_eq :
+        (evaluatedRows (2 : F) 20).extract 0 24 = level_twenty_rows := by
+      unfold evaluatedRows
+      rw [observationTable_check 20 (by decide)]
+      decide +kernel
+
+    have level_twenty_value :
+        ((stacked (2 : F) 20).submatrix (Fin.cast rfl) id).det = 58 := by
+      have h : (stacked (2 : F) 20).submatrix (Fin.cast rfl) id =
+          squareFromRows level_twenty_rows := by
+        funext i j
+        rw [submatrix_apply, ← evaluatedRows_entry]
+        have he := congrArg (fun a : Array (Array F) => (a.getD i.val #[]).getD j.val 0) level_twenty_rows_eq
+        simpa [squareFromRows, Array.getD, i.isLt] using he
+      rw [h, det_small]
+      decide +kernel
+    have hpoly := hk.elim id (rational_order_iff _ k).mp
+    by_contra! h
+    apply no_smaller_order _ k h hpoly
+    exact independent_observations 20 rfl
+      (polynomial_relations (2^20) (pow_ne_zero _ (by decide)))
+      (eval_stack_det _ 58 level_twenty_value (by decide))
+  ·
+    have top_minor_rows_eq :
+        (evaluatedRows (2 : F) 21).extract 0 24 = top_minor_rows := by
+      unfold evaluatedRows
+      rw [observationRows, observationTable_check 20 (by decide)]
+      decide +kernel
+
+    have top_minor_value :
+        ((stacked (2 : F) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id).det = 28 := by
+      have h : (stacked (2 : F) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id =
+          squareFromRows top_minor_rows := by
+        funext i j
+        rw [submatrix_apply, ← evaluatedRows_entry]
+        have he := congrArg (fun a : Array (Array F) => (a.getD i.val #[]).getD j.val 0) top_minor_rows_eq
+        simpa [squareFromRows, Array.getD, i.isLt] using he
+      rw [h, det_small]
+      decide +kernel
+    exact eval_stack_det _ 28 top_minor_value (by decide)
+
+/-- A left relation with nonzero last entry projects to a scalar equation of least order. -/
+private theorem order_of_annihilating_row (a : Fin (3+(21+1)) → Poly)
     (ha : a ᵥ* stacked (Polynomial.X : Poly) 21 = 0)
-    (htop : a (Fin.last 24) =
-      ((stacked (Polynomial.X : Poly) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id).det) :
+    (htop : a (Fin.last 24) ≠ 0) :
     IsLeast (homogeneousMahlerOrders aSixSeries) 21 ∧
     IsLeast {k | HasRationalMahlerOrder aSixSeries k} 21 ∧
     (∑ i : Fin 22, (a (Fin.natAdd 3 i) : Series) * dilate i.val aSixSeries) = 0 := by
   have hop : (∑ i : Fin 22, (a (Fin.natAdd 3 i) : Series) * dilate i.val aSixSeries) = 0 :=
     observation_relation_of_annihilation 21 a ha
   have hmem : HasHomogeneousMahlerOrder aSixSeries 21 :=
-    ⟨(fun i => a (Fin.natAdd 3 i)), htop.trans_ne
-      (eval_stack_det _ 28 top_minor_value (by decide)), hop⟩
-  exact ⟨⟨hmem, fun k hk => order_lower_bound k (Or.inl hk)⟩,
-    ⟨(rational_order_iff _ _).mpr hmem, fun k hk => order_lower_bound k (Or.inr hk)⟩, hop⟩
+    ⟨(fun i => a (Fin.natAdd 3 i)), htop, hop⟩
+  exact ⟨⟨hmem, fun k hk => order_certificates.1 k (Or.inl hk)⟩,
+    ⟨(rational_order_iff _ _).mpr hmem, fun k hk => order_certificates.1 k (Or.inr hk)⟩, hop⟩
 
 end D5.S1.Recurrence.DingDualIndicator.ASix
