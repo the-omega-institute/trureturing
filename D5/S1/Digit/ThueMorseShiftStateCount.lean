@@ -1,5 +1,5 @@
 /- GID: D5/S1/Digit/ThueMorseShiftStateCount
-   generality: S
+   generality: E
    mirror-B: D5/B/S1/Digit/ThueMorseShiftStateCount
    mirror-E: none(waiver:pure-word-combinatorics)
    anchors: []
