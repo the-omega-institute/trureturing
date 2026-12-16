@@ -13,7 +13,7 @@ internal sealed class ZhaoAscentMachineDocument : IScribeDocumentDefinition
             H("The order of the output"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Words/zhao2024vincular")),
-            Blocks(Paragraph(Text("For a list of distinct input values, the output avoids 231 exactly "
+            Blocks(Paragraph(Text("For a nonempty list of distinct input values, the output avoids 231 exactly "
                 + "when the first input is the last output and all the other entries appear in "
                 + "strictly decreasing order. The first guard looks for an adjacent descent above "
                 + "the incoming value. The second guard looks for a value above the current top "

@@ -8,12 +8,17 @@
 
 import D5.S3.Combinatorics.VincularStack.ZhaoAscentMachine
 
+/-! # Block structure of inputs accepted by Zhao's ascent stack -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.VincularStack.ZhaoAscentEnumeration
 
 open Finset
+
+open D5.S3.Combinatorics.VincularStack.AdjacentPeakMachine
+  (decreasingSort_perm decreasingSort_pairwise_iff)
 
 /-- The exact stack and the ordinary descending stack have the same output
     before the fixed last entry whenever the exact run is accepting. -/
@@ -49,7 +54,8 @@ private theorem accepted_eq_descendingOutput (input body : List ℕ) (b : ℕ)
         (List.sublist_append_right input _))).nodup
         (by simpa [List.append_assoc] using hn)
     have hdnext := descendingPush_pairwise hd hxnd hs hsle
-    rw [hstep, descendingOutput_cons, hp, ih (x :: s) hnnext hdnext (ha.sublist hsub), List.append_assoc]
+    rw [hstep, descendingOutput_cons, hp, ih (x :: s) hnnext hdnext (ha.sublist hsub),
+      List.append_assoc]
 
 /-- In any accepted exact run, the full suffix after the first input avoids 213. -/
 private theorem accepted_input_avoids213 (input : List ℕ) (b : ℕ)
@@ -66,7 +72,8 @@ private theorem accepted_input_avoids213 (input : List ℕ) (b : ℕ)
   have hh : descendingOutput input [] = p :=
     List.append_cancel_right (hmodel.symm.trans hp)
   have hn'' := (List.nodup_cons.mp hn).2
-  exact (descendingOutput_pairwise_iff input hn'').mp (hh.symm ▸ hd)
+  apply (decreasingSort_pairwise_iff hn'').mp
+  exact (hh.symm ▸ hd).imp Nat.le_of_lt
 
 /-- In an accepting move, a low letter following a high block above a low
     letter is smaller than that earlier low letter. -/
@@ -237,9 +244,10 @@ private theorem low_only_output (input body : List ℕ) (b : ℕ)
       rcases List.mem_cons.mp hy with rfl | hy
       · exact hxb
       · exact hb y (he ▸ List.mem_append_right p hy)
-    have hnout := (descendingOutput_perm (x :: input) body).nodup_iff.mpr hn
+    have hnout : (descendingOutput (x :: input) body).Nodup :=
+      (decreasingSort_perm (x :: input) body).nodup_iff.mpr hn
     rw [descendingOutput_cons, hp] at hnout
-    have hnnext := (descendingOutput_perm input (x :: s)).nodup_iff.mp (List.nodup_append.mp hnout).2.1
+    have hnnext := (decreasingSort_perm input (x :: s)).nodup_iff.mp (List.nodup_append.mp hnout).2.1
     rw [output, low_only_push hxb hb hd he hpgt hs, descendingOutput_cons, hp]
     exact (congrArg (p ++ ·) (ih (x :: s)
       (fun y hy => hi y (List.mem_cons_of_mem _ hy)) hlo hdnext hnnext)).trans
@@ -274,7 +282,7 @@ private theorem snapshot_prefix_perm (pre stack : List ℕ) :
 private theorem accepted_snapshot_order {pre post body : List ℕ} {b : ℕ}
     (hn : ((pre ++ post) ++ body ++ [b]).Nodup) (hd : body.Pairwise (· > ·))
     (ha : Avoids231 (output (pre ++ post) (body ++ [b])))
-    {emitted newBody : List ℕ} (hsnap : snapshot pre (body ++ [b]) = (emitted,newBody ++ [b])) :
+    {emitted newBody : List ℕ} (hsnap : snapshot pre (body ++ [b]) = (emitted, newBody ++ [b])) :
     (∀ y ∈ emitted, ∀ z ∈ post, z < y) ∧
       (∀ y ∈ emitted, ∀ z ∈ newBody, z < y) := by
   have he : output (pre ++ post) (body ++ [b]) = emitted ++ output post (newBody ++ [b]) := by
@@ -553,8 +561,7 @@ private theorem accepted_block_shape (b : ℕ) (word : List ℕ)
     rw [hword] at hn hn' ha hcore hsep
     have hu := hlow u (by simp)
     rcases hnext with rfl | ⟨z,rest,rfl,hzb⟩
-    ·
-      have hne : pre ++ [u] ≠ [] := by simp
+    · have hne : pre ++ [u] ≠ [] := by simp
       obtain ⟨m,hm,hmax⟩ : ∃ m ∈ pre ++ [u], ∀ y ∈ pre ++ [u], y ≤ m := by
         cases he : (pre ++ [u]).max? with
         | none => exact (hne (List.max?_eq_none_iff.mp he)).elim
@@ -715,9 +722,10 @@ private theorem second_high_then_low {high body unread : List ℕ} {b u : ℕ}
       rcases List.mem_cons.mp hy with rfl | hy
       · exact hxb
       · exact hlo y (he ▸ List.mem_append_right _ hy)
-    have hnout := (descendingOutput_perm (x :: unread) body).nodup_iff.mpr hn
+    have hnout : (descendingOutput (x :: unread) body).Nodup :=
+      (decreasingSort_perm (x :: unread) body).nodup_iff.mpr hn
     rw [descendingOutput_cons,hp] at hnout
-    have hnnext := (descendingOutput_perm unread (x :: s)).nodup_iff.mp (List.nodup_append.mp hnout).2.1
+    have hnnext := (decreasingSort_perm unread (x :: s)).nodup_iff.mp (List.nodup_append.mp hnout).2.1
     simp only [output,hxpush,descendingOutput_cons,hp]
     simp only [
       low_only_output unread (x :: s) b (fun y hy => (hi y (List.mem_cons_of_mem _ hy)).trans hu)
@@ -764,16 +772,29 @@ private theorem block_shape_accepted (b : ℕ) (word : List ℕ)
         ((List.perm_reverse.mp (List.Perm.refl _)).append_left after).trans List.perm_append_comm
       exact hperm.nodup_iff.mpr hnlow
     have hflush := second_high_then_low hhead hu hhighBounds hinnerRev hbounds hd hafter hnlast
-    have hlowOutput := descendingOutput_increasing_prefix (post := after) (body := []) (by simpa using hd)
+    have hlowOutput :=
+      descendingOutput_increasing_prefix (post := after) (body := []) (by simpa using hd)
     simp only [List.append_nil] at hlowOutput
+    have hweak := (decreasingSort_pairwise_iff hnlow).mpr hcore'
+    have hdistinct := (decreasingSort_perm (low ++ after) []).nodup_iff.mpr
+      (by simpa using hnlow)
+    have hstrict : (descendingOutput (low ++ after) []).Pairwise (· > ·) := by
+      apply List.pairwise_iff_forall_sublist.mpr
+      intro x y hxy
+      have hle := List.pairwise_iff_forall_sublist.mp hweak hxy
+      have hne := List.pairwise_iff_forall_sublist.mp
+        (List.nodup_iff_pairwise_ne.mp hdistinct) hxy
+      omega
     have hlowDec : (descendingOutput after low.reverse).Pairwise (· > ·) :=
-      hlowOutput ▸ (descendingOutput_pairwise_iff (low ++ after) hnlow).mpr hcore'
+      hlowOutput ▸ hstrict
     have hloBelow : ∀ y ∈ descendingOutput after low.reverse, y < b := by
       intro y hy
-      rcases List.mem_append.mp ((descendingOutput_perm _ _).mem_iff.mp hy) with hy | hy
+      rcases List.mem_append.mp ((decreasingSort_perm _ _).mem_iff.mp hy) with hy | hy
       · exact (hafter y hy).trans hu
       · exact hbounds y hy
-    have hfr : (high.reverse ++ (inner.reverse ++ descendingOutput after low.reverse)).Pairwise (· > ·) := by
+    have hfr :
+        (high.reverse ++ (inner.reverse ++ descendingOutput after low.reverse)).Pairwise
+          (· > ·) := by
       refine List.pairwise_append.mpr ⟨List.pairwise_reverse.mpr hhi,?_,?_⟩
       · exact List.pairwise_append.mpr ⟨hinnerRev,hlowDec,fun y hy z hz =>
           (hloBelow z hz).trans (hhighBounds y hy)⟩
