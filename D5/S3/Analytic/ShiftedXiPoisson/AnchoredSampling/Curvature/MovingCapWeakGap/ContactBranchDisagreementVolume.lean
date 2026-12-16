@@ -62,7 +62,7 @@ open private angle_in_basis from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 
-private theorem exact_reflected_slice {c t b : ℝ} {x : ℝ × ℝ} {u v : ℝ}
+theorem exact_reflected_slice {c t b : ℝ} {x : ℝ × ℝ} {u v : ℝ}
     (hCap : c ∈ Icc 0 1) (hx : x ∈ depthTriangle 1) (hb : |t*b| < 1) :
     let H := lineHessian (normalizeCost 1 0 (t^5) c) x
     let d := u • meanDirection + v • gapDirection
