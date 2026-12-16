@@ -8,7 +8,9 @@
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.SuccPred
 import Mathlib.Data.Int.Order.Basic
+import Mathlib.Order.SuccPred.Int
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -46,28 +48,18 @@ private def Unimodal (a : ℤ → ℤ) : Prop :=
 private theorem unimodal_of_steps {a : ℤ → ℤ} (m : ℤ)
     (up : ∀ k ≤ m, a (k - 1) ≤ a k)
     (down : ∀ k, m < k → a k ≤ a (k - 1)) : Unimodal a := by
-  have chain (b : ℤ → ℤ) (i : ℤ) (d : ℕ)
-      (h : ∀ k, i < k → k ≤ i + (d : ℤ) → b (k - 1) ≤ b k) :
-      b i ≤ b (i + (d : ℤ)) := by
-    induction d with
-    | zero => simp
-    | succ d ih =>
-      have h₁ : b i ≤ b (i + (d : ℤ)) :=
-        ih (fun k hk hkd => h k hk (by omega))
-      have h₂ := h (i + ((d + 1 : ℕ) : ℤ)) (by omega) le_rfl
-      have e : i + ((d + 1 : ℕ) : ℤ) - 1 = i + (d : ℤ) := by omega
-      rw [e] at h₂
-      exact h₁.trans h₂
+  have rise : MonotoneOn a (Set.Iic m) :=
+    monotoneOn_of_le_add_one Set.ordConnected_Iic (fun k _ _ hk => by
+      simpa using up (k + 1) (Set.mem_Iic.mp hk))
+  have fall : AntitoneOn a (Set.Ici m) :=
+    antitoneOn_of_add_one_le Set.ordConnected_Ici (fun k _ hk _ => by
+      have hkm := Set.mem_Ici.mp hk
+      simpa using down (k + 1) (by omega))
   refine ⟨m, ?_, ?_⟩
   · intro i j hij hj
-    obtain ⟨d, rfl⟩ := Int.le.dest hij
-    exact chain a i d (fun k _ hk => up k (hk.trans hj))
+    exact rise (hij.trans hj) hj hij
   · intro i j hi hij
-    obtain ⟨d, rfl⟩ := Int.le.dest hij
-    have h := chain (fun k => -a k) i d (fun k hk _ => by
-      have := down k (lt_of_le_of_lt hi hk)
-      omega)
-    omega
+    exact fall hi (hi.trans hij) hij
 
 /-- Convolution with the coefficient sequence of (1+q+\cdots+q^{r-1}). -/
 private def window (r : ℕ) (a : ℤ → ℤ) (k : ℤ) : ℤ :=
