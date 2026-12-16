@@ -824,7 +824,15 @@ async function runCompilerDispatch() {
     const decoded = gunzipSync(Buffer.from(env.COMPILER_RECEIPTS, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
     await writeFile(receipts, decoded);
   } else if (!matrix) {
-    run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
+    const root = process.cwd();
+    const profile = join(root, 'Meta/module-plan');
+    const data = execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'compiler-receipts', plan], {
+      env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+        MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+      stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 64 * 1024 * 1024,
+    });
+    await writeFile(receipts, data);
   }
   if (units) {
     env.LEAN_COMPILER_UNIT_LOOKUP = await compilerLookupInDev() ? '1' : '0';
