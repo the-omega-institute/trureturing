@@ -239,16 +239,24 @@ private theorem fiber_lower_bound (ω : Listing) : 8 ≤ (fiber forkOrder ω).ca
   simpa only [decide_eq_true_eq] using
     (List.all_eq_true.mp signature_counts) _ (List.mem_eraseDups.mpr hmem)
 
-/-- The dual forks have four automorphisms and every compatibility fiber has at least eight
-listings. -/
-theorem result : ¬ claim := by
-  intro h
-  have hmin : 8 ≤ (fiberSizes forkOrder).min' (fiberSizes_nonempty forkOrder) := by
-    apply Finset.le_min'
+private theorem least_fiber_size :
+    (fiberSizes forkOrder).min' (fiberSizes_nonempty forkOrder) = 8 := by
+  apply le_antisymm
+  · have hw : (fiber forkOrder (Equiv.swap 0 4)).card = 8 := by
+      rw [fiber_count]
+      decide +kernel
+    apply Finset.min'_le
+    exact Finset.mem_image.mpr ⟨Equiv.swap 0 4, Finset.mem_univ _, hw⟩
+  · apply Finset.le_min'
     intro k hk
     obtain ⟨ω, _, rfl⟩ := Finset.mem_image.mp hk
     exact fiber_lower_bound ω
-  rw [← @h 6 forkOrder forkPartialOrder, automorphisms_count] at hmin
-  exact (by decide : ¬ 8 ≤ 4) hmin
+
+/-- The dual forks have four automorphisms and a smallest compatibility fiber of eight listings. -/
+theorem result : ¬ claim := by
+  intro h
+  have heq := @h 6 forkOrder forkPartialOrder
+  rw [automorphisms_count, least_fiber_size] at heq
+  exact (by decide : (4 : ℕ) ≠ 8) heq
 
 end D5.S3.Combinatorics.Poset.MitrovicConjectureFiveThreeRefutation
