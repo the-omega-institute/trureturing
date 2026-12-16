@@ -378,15 +378,19 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
                 if row["module"] == name:
                     reports[key]["declarations"][row["name"], name] = row
         else:
-            basis = (name,) if basis_only else tuple(unit["basis"])
+            # Basis-only units have no consumer declarations. Their official
+            # report is a union of the declarations from the imported ports.
+            basis = None if basis_only else tuple(unit["basis"])
             for backend in unit["comparisons"]:
                 comparisons[backend, basis].append((key, unit))
     cache_directory = environment.get("OMEGA_AUDIT_CACHE")
     for (backend, basis), group in comparisons.items():
         clients = {n: key for key, _ in group for n in reports[key]["consumerModules"]}
         owners = {name for _, unit in group for name in unit["owners"]}
+        ports = sorted({unit["module"] for _, unit in group}) if basis is None else list(basis)
+        basis_receipts = {unit["module"].removeprefix("Omega"): key for key, unit in group} if basis is None else {}
         file = directory / "comparison.json"
-        portable.compare_consumers(paths[backend], paths["reference"], sorted(owners), list(basis),
+        portable.compare_consumers(paths[backend], paths["reference"], sorted(owners), ports,
                                    environment, report=file, executable=executable,
                                    hosted=hosted if backend == "hosted" else None)
         if cache_directory:
@@ -399,7 +403,12 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
             # come from the shared standard basis and belong in each client report.
             if module in owners and module not in clients:
                 continue
-            keys = [clients[module]] if module in clients else [key for key, _ in group]
+            if basis is None:
+                # Keep the union of the measured rows without writing the same
+                # imported declaration into multiple foundation receipts.
+                keys = [basis_receipts.get(module, group[0][0])]
+            else:
+                keys = [clients[module]] if module in clients else [key for key, _ in group]
             for key in keys:
                 rows = reports[key]["declarations"]
                 if rows.setdefault((row["name"], module), row) != row:
