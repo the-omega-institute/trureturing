@@ -20,13 +20,14 @@ internal sealed class UpperFaceMinimumDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                          "Fix a radial root ρ and write H=5A and D for the two positive quadratic "
-                        + "weights. There are R, δ>0 and C≥0 depending only on ρ. For 0<t<δ and "
+                          "Fix ρ with anchorRadialNumerator(ρ)=0. Write H=5A and D for the positive "
+                        + "quadratic weights. The local contact curve W⋆ is C² at zero with W⋆(0)=k. "
+                        + "There are R, δ>0 and C≥0 depending only on ρ. For 0<t<δ and "
                         + "|W−k|<δ, the capped Hessian attains its infimum, with a common "
                         + "attaining depth whose upper coordinate equals one precisely "
                         + "when W≤W⋆(t). Above the contact curve, put d=W−W⋆(t)>0 and let x be the "
-                        + "scaled attaining depth. The actual "
-                        + "reference-direction energy E(r) at the face point (r,r) has a unique "
+                        + "scaled attaining depth. The normalized reference-direction excess "
+                        + "E(r)=normalizedReferenceExcess(ρ,W,(t,x,(r,r))) has a unique "
                         + "minimum over [k−R,k+R], at r⋆∈(k−R,k+R).")),
                     Paragraph(Text(
                           "The displacement from (Hx₁+Dx₂)/(H+D) is bounded by "
