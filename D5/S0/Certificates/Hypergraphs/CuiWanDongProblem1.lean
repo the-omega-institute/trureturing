@@ -7,13 +7,13 @@
    digest: The expanded theta hypergraph has Berge girth four and equal DP and ordinary coloring counts for every k ≥ 2. -/
 
 /-
-Proposed admission basis: open-problem-resolution (#44742).
+admission_basis: escape-witness (#44742).
 Historical pre-probe tier and literature evidence remains unverified.
 proof_shape: content (edgewise matching completion, path transfer counts,
   and row minimization for arbitrary palette size).
-escape_witness: DPCount.row_minimum on the live counting path.
-The finite girth and edge-support checks certify the hypergraph used by
-problem1_refutation. The only imports are pinned Mathlib modules.
+escape_witness: DPGirth.fourCycle and the exclusions of lengths two and three
+  on the girth path, and DPCount.row_minimum on the counting path.
+Both paths feed problem1_refutation. The only imports are pinned Mathlib modules.
 -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset

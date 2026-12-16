@@ -16,7 +16,7 @@ triage: anchor
 
 ## Verified locator
 
-Problem 1 on p. 2 asks whether, for any hypergraph H of even girth, the inequality P_DP(H,k) < P(H,k) holds for every integer k above some positive integer threshold. Section 2.2 on pp. 4–5 defines the DP color function. The labels are the integers from 1 through k. [Problem 1](https://arxiv.org/pdf/2602.06747v1#page=2) · [§2.2](https://arxiv.org/pdf/2602.06747v1#page=4)
+Problem 1 on p. 2 asks whether, for any hypergraph H of even girth, the inequality P_DP(H,k) < P(H,k) holds for every integer k above some positive integer threshold. Section 2.2 on pp. 4–5 defines the DP color function. The labels are the integers from 1 through k. [Problem 1](https://arxiv.org/pdf/2602.06747v1#page=2) · [§2.2](https://arxiv.org/pdf/2602.06747v1#page=4) · [Versioned record](https://arxiv.org/abs/2602.06747v1)
 
 ## Formal scope
 
