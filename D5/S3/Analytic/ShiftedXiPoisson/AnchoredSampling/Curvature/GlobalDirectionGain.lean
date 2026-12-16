@@ -25,8 +25,8 @@ open AllPathWeakGap ProfileHalfGap FiniteScaleWeightedComparison FiniteScaleWeak
 open FiniteScaleWeakGapLocalization
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
   (recovery_basis_quadratic meanDirection gapDirection half_sqrt_two_sq gap_direction_unit)
-open private coordinateMixed anchor_mixed radial_numerator_slope exact_directional_minimum mean_direction_unit
-  positive_collision_separation from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
+open private anchor_mixed radial_numerator_slope exact_directional_minimum mean_direction_unit positive_collision_separation from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private mixedCoefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
