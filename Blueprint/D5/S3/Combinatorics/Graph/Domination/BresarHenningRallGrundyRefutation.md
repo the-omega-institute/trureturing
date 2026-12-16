@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRef
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bresar-henning-rall-2016-grundy-total-domination` (refuted) by `D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bresar-henning-rall-2016-grundy-total-domination","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Boštjan Brešar, Michael A. Henning, Douglas F. Rall (2016). *Total dominating sequences in graphs*. DOI: [10.1016/j.disc.2016.01.017](https://doi.org/10.1016/j.disc.2016.01.017). URL: <https://arxiv.org/abs/1601.07525>.

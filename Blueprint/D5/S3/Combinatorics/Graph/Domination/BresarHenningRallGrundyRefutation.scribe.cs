@@ -54,5 +54,8 @@ internal sealed class BresarHenningRallGrundyRefutationDocument : IScribeDocumen
                         + "through the same sequence reduction. Theorem 3 of De Winter, Schillewaert "
                         + "and Verstraete gives an independent implication using projective incidence "
                         + "graphs. The formal proof derives the affine rectangle bound directly."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("bresar-henning-rall-2016-grundy-total-domination"),
+                    ResolutionKind.Refuted))), []));
 }
