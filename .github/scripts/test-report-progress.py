@@ -1491,6 +1491,23 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
+    def test_publication_reader_checks_compiler_and_final_lane_before_work(self):
+        plan = dict(self.compiler, kind="report", version=self.compiler["version"] + "-report", lanes=[[]])
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader,
+              patch.object(progress, "publish_final_lane", return_value={}) as publish):
+            reader.return_value.side_effect = [self.source, self.source, None, None]
+            progress.check_inputs(self.root, self.source, self.compiler)
+            common = [str(self.root), self.source, self.mathlib, self.mathlib_version]
+            reader.return_value.assert_called_once_with("report-publication", [*common, None])
+            progress.cache_final_lane(self.root, plan, 0)
+            reader.return_value.assert_called_with("report-publication", [*common, [0, 1]])
+            with self.assertRaises(ValueError):
+                progress.check_inputs(self.root, self.source, self.compiler)
+            with self.assertRaises(ValueError):
+                progress.cache_final_lane(self.root, plan, 0)
+            publish.assert_called_once()
+
     def test_final_lane_repairs_once_using_original_compiler_index_and_lane_dependencies(self):
         plan = dict(self.compiler, kind="report", compiler_version=self.compiler["version"],
                     version=self.compiler["version"] + "-report", lanes=[["D5.B"]], targets=self.targets)
