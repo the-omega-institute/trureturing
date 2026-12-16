@@ -26,6 +26,10 @@ $$\neg ((\exists f : R_{r} \to L_{r}, \operatorname{Bijective}\left(f\right)) \l
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/Quandles/TaTensorAssociativityRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ta-2026-rack-tensor-associativity` (refuted) by `D5/S3/FiniteGroups/Quandles/TaTensorAssociativityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ta-2026-rack-tensor-associativity","declaration_gid":"D5/S3/FiniteGroups/Quandles/TaTensorAssociativityRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Lực Ta (2026). *Classification and structure of generalized Legendrian racks*. DOI: [10.1007/s13366-026-00864-8](https://doi.org/10.1007/s13366-026-00864-8). URL: <https://arxiv.org/abs/2504.12671v4>.

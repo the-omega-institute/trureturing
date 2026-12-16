@@ -76,7 +76,10 @@ internal sealed class TaTensorAssociativityRefutationDocument : IScribeDocumentD
                         "This settles the associativity subquestion of §7(7) for both ambient "
                         + "categories. Theorem 6.7 treats the medial tensor. The unital nuclei "
                         + "question is outside the scope of this result."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ta-2026-rack-tensor-associativity"),
+                    ResolutionKind.Refuted))), []));
 
     private static Formula Parenthesized(Formula formula) => Seq(Open, formula, Close);
 
