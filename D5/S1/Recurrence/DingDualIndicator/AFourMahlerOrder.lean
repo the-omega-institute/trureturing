@@ -323,10 +323,10 @@ private theorem scalar_relation_common (s : ℕ) (p : Fin (s+1) → Poly) :
 
 /-! ## The cofactor operator -/
 
-private noncomputable def signedMinors {R : Type*} [CommRing R] {n : ℕ}
+noncomputable def signedMinors {R : Type*} [CommRing R] {n : ℕ}
     (A : Matrix (Fin (n+1)) (Fin n) R) (i : Fin (n+1)) : R := (-1)^i.val * (A.submatrix i.succAbove id).det
 
-private theorem signedMinors_mul {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fin (n+1)) (Fin n) R) :
+theorem signedMinors_mul {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fin (n+1)) (Fin n) R) :
     signedMinors A ᵥ* A = 0 := by
   let pad : Matrix (Fin (n+1)) (Fin (n+1)) R := of fun i => Fin.cons 0 (A i)
   have hminor : signedMinors A = pad.adjugate 0 := by
@@ -832,11 +832,11 @@ private theorem observation_at_two : (commonObservation (2 : F) 10).det = 83 := 
   rw [finalObservationRows_eq, det_small]
   cbv
 
-private theorem det_ne_zero_of_evaluation {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) Poly) (Z : Matrix (Fin n) (Fin n) ℤ)
-    (B : Matrix (Fin n) (Fin n) F) (x : ℚ)
+theorem det_ne_zero_of_evaluation {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) (Polynomial ℚ)) (Z : Matrix (Fin n) (Fin n) ℤ)
+    (B : Matrix (Fin n) (Fin n) (ZMod 101)) (x : ℚ)
     (hQ : A.map (Polynomial.evalRingHom x) = Z.map (Int.castRingHom ℚ))
-    (hF : Z.map (Int.castRingHom F) = B) (hB : B.det ≠ 0) : A.det ≠ 0 := by
+    (hF : Z.map (Int.castRingHom (ZMod 101)) = B) (hB : B.det ≠ 0) : A.det ≠ 0 := by
   have hz : Z.det ≠ 0 := by
     intro h
     have he : (Int.castRingHom F) Z.det = 0 := by rw [h, map_zero]

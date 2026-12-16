@@ -92,3 +92,11 @@ The minimal-equation calculation uses this quotient and the
 independence of the first eleven dilations over rational polynomials.
 [Theorem 7](https://arxiv.org/html/2612.17056v2#Thmtheorem7) ·
 [Modulus-four dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-four.md)
+
+### Original indicator at modulus five
+
+The original modulus-five series has least homogeneous 2-Mahler order
+twelve over rational functions. The twelve coordinate series are
+polynomially independent, and the signed maximal minors of the
+level-twelve observation matrix give an attaining operator.
+[Modulus-five dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-five.md)
