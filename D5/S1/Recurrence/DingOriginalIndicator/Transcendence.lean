@@ -707,8 +707,9 @@ end Dominance
 /-- The all-moduli original-indicator transcendence clause of Ding's Question 5. -/
 theorem ding_q5_original_indicator (m : ℕ) (hm : 2 ≤ m) (f : ℕ → ℕ)
     (hf : OriginalRecurrence m f) :
-    Transcendental (RatFunc ℚ) (indicatorSeries f : LaurentSeries ℚ) ∧
-      ∀ P : Polynomial (Polynomial ℚ), P ≠ 0 → Polynomial.aeval (indicatorSeries f) P ≠ 0 := by
+    let A := indicatorSeries f
+    Transcendental (RatFunc ℚ) (A : LaurentSeries ℚ) ∧
+      ∀ P : Polynomial (Polynomial ℚ), P ≠ 0 → Polynomial.aeval A P ≠ 0 := by
   rw [eq_a_of_original m f hf]
   have h := original_series_transcendental m hm
   refine ⟨h, fun P hP hzero => ?_⟩

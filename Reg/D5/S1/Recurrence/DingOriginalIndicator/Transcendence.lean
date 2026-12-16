@@ -23,8 +23,9 @@ def actual : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (m : ℕ) (_hm : 2 ≤ m) (f : ℕ → ℕ) (_hf : OriginalRecurrence m f),
-    Transcendental (RatFunc ℚ) (R.readout () () f : LaurentSeries ℚ) ∧
-      ∀ P : Polynomial (Polynomial ℚ), P ≠ 0 → Polynomial.aeval (R.readout () () f) P ≠ 0
+    let A := R.readout () () f
+    Transcendental (RatFunc ℚ) (A : LaurentSeries ℚ) ∧
+      ∀ P : Polynomial (Polynomial ℚ), P ≠ 0 → Polynomial.aeval A P ≠ 0
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -73,12 +74,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "arg", "arg"]
-      stateBinder := 2
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }, {
-      path := #["body", "body", "body", "body", "arg", "body", "body", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "value"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
