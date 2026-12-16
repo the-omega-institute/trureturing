@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.result
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/davila-2026-chordal-damage-bound` (refuted) by `D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"davila-2026-chordal-damage-bound","declaration_gid":"D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Randy Davila (2026). *The Zombie Damage Number of a Graph*. DOI: [10.48550/arXiv.2607.16382](https://doi.org/10.48550/arXiv.2607.16382). URL: <https://arxiv.org/abs/2607.16382>.

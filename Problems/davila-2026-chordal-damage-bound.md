@@ -69,6 +69,8 @@ together with the proposed upper bound would force the ordinary damage
 number to be at most one. [Lean source](../D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.lean) ·
 [Preregistration](https://github.com/the-omega-institute/trureturing/issues/44846)
 
+[Frozen record](../Golden/Frozen/state/D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.lean.json)
+
 ## Triage
 
 The safe exit followed by a pass forces two distinct departures while the

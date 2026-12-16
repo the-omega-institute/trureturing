@@ -44,5 +44,8 @@ internal sealed class DavilaDamageRefutationDocument : IScribeDocumentDefinition
                         "The proof settles the universal conjunction in §7, p. 12 of arXiv:2607.16382v1 "
                         + "through its upper bound. The standalone equality question in Problem 25 and "
                         + "exact damage values on the witness are outside the result."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                   new OpenProblemResolutionClaim(
+                       ProblemSlugRef.Create("davila-2026-chordal-damage-bound"),
+                       ResolutionKind.Refuted))), []));
 }
