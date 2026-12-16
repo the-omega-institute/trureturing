@@ -128,6 +128,13 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(calls, expected)
             self.assertEqual(visited | covered, set(parents))
 
+    def test_frontier_rejects_unrequested_or_incomplete_hits(self):
+        from report_cache_facts import restore_frontiers
+        parents = {"A": {"B"}, "B": set()}
+        for reply in ({"B": {"B"}}, {"A": {"B"}}):
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, "missing report frontier result"):
+                restore_frontiers({"A"}, set(parents), parents, lambda _: reply)
+
     def gh(self, deadline, *args):
         self.assertGreater(deadline, 0)
         self.assertTrue(args[1].endswith("/git/ref/heads/lean-modules-published-report"), args)
