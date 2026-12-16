@@ -571,15 +571,17 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
     'test "$TRURETURING_REPORT_CONFLICTS" = "$CONFLICTS" || exit 1\n' +
+    'test "$TRURETURING_REPORT_TRACE" = "$TRACE" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient'};
-  const current = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts';
+  const current = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
   for (const [op, owner, expected, commands = current] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks report-shard report-conflicts'],
     ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks report-shard'],
     ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks'],
     ['backfill', '', 'report_cache_backfill.py --source'],
@@ -596,6 +598,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
       ARCHIVE: commands.includes('report-archive-checks') ? runtime : '',
       SHARD: commands.includes('report-shard') ? runtime : '',
       CONFLICTS: commands.includes('report-conflicts') ? runtime : '',
+      TRACE: commands.includes('report-traces') ? runtime : '',
       COMPOSER: op !== 'coordinate' && commands.includes('report-compose-facts') ? runtime : ''}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
   }
