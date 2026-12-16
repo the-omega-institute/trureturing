@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 06b15e6dbdee0b7c1e9026c08098eadd61233d7f
+  TRUTH_TOOLS_COMMIT: 69c1fb600a397f7875d215c37b2c026ba47053ca
 
 concurrency:
   group: >-
@@ -139,7 +139,7 @@ jobs:
           version: 2026.11.12
           install: false
           cache: false
-      - name: Resolve the workflow-pinned Lean closure checker
+      - name: Resolve the workflow-pinned Lean report assembler and closure checker
         if: steps.reports.outputs.existing == ''
         shell: bash
         run: |
@@ -150,6 +150,7 @@ jobs:
           checker=$("${selector[@]}" which trureturing-lean-deposit --tool http:trureturing-lean-deposit)
           test -x "$checker"
           printf 'TRUTH_RELEASE_NATIVE_CLOSURE=%s\n' "$checker" >> "$GITHUB_ENV"
+          printf 'TRUTH_RELEASE_NATIVE_ASSEMBLER=%s\n' "$checker" >> "$GITHUB_ENV"
       - name: Install the tools pinned by the source
         if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') != ''
         run: make install-tools
