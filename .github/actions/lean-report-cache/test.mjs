@@ -567,22 +567,26 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   await writeFile(python, '#!/bin/sh\n' +
     'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
     'test "$TRURETURING_REPORT_FACT_INPUTS" = "$RUNTIME" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
+    'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
-    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient'};
-  for (const [op, owner, expected, commands = 'report-assigned-facts'] of [
+    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
+    TRURETURING_REPORT_COMPOSER: 'ambient'};
+  for (const [op, owner, expected, commands = 'report-assigned-facts report-compose-facts'] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
     ['backfill', '', 'report_cache_backfill.py --source'],
     ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
+    ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py', 'report-assigned-facts'],
     ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py', ''],
     ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
     ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
   ]) {
     await writeFile(calls, '');
     execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
-      COMMANDS: commands, ASSIGNED: op === 'reuse' && commands ? runtime : ''}});
+      COMMANDS: commands, ASSIGNED: op === 'reuse' && commands ? runtime : '',
+      COMPOSER: op !== 'coordinate' && commands.includes('report-compose-facts') ? runtime : ''}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
   }
   const failed = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}});
