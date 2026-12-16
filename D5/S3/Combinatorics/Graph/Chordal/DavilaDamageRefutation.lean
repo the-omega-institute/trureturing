@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [D5/S3/Combinatorics/Graph/Chordal/Characterization]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.claim; result=D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.result; claim=D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.claim
    digest: A connected chordal graph refutes Davila's conjectured damage bound. -/
 
