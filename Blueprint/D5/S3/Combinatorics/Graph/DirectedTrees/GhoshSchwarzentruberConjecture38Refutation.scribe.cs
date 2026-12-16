@@ -92,7 +92,10 @@ internal sealed class GhoshSchwarzentruberConjecture38RefutationDocument : IScri
                         + "which every positive branching factor violates the adherence inequality. "
                         + "All strictly increasing subsequences have limit zero. The proof uses only "
                         + "the witness clauses of the recursive construction."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ghosh-schwarzentruber-2026-conjecture-38"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula()
     {

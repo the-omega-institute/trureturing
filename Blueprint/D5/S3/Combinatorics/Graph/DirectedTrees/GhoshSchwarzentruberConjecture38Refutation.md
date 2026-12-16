@@ -30,6 +30,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture38Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ghosh-schwarzentruber-2026-conjecture-38` (refuted) by `D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture38Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ghosh-schwarzentruber-2026-conjecture-38","declaration_gid":"D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture38Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Avijeet Ghosh, François Schwarzentruber (2026). *On Counting Graphs for Modal Logic with Counting*. DOI: [10.48550/arXiv.2610.26187](https://doi.org/10.48550/arXiv.2610.26187). URL: <https://arxiv.org/abs/2610.26187v1>.
