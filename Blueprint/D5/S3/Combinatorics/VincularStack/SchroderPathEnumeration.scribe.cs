@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.VincularStack;
 internal sealed class SchroderPathEnumerationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Words/bandlow2002schroder");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/PermutationPatterns/bandlow2002schroder");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Schroeder paths admit a generating tree and a count by diagonal positions.",

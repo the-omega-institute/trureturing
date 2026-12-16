@@ -6,6 +6,7 @@
    utility: none
    digest: The adjacent peak stack sorts exactly the permutations avoiding 1324 and 2314. -/
 
+import D5.S3.Combinatorics.Permutation.ClassicalPattern213
 import Mathlib.Data.List.Basic
 import Mathlib.Data.List.TakeWhile
 import Mathlib.Data.Fintype.Perm
@@ -15,6 +16,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.VincularStack.AdjacentPeakMachine
+
+open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213)
 
 
 
@@ -637,18 +640,10 @@ private theorem decreasingSort_insert_max_order (u v : List ℕ) (maximum : ℕ)
       And.intro (fun x hx => (lowRest x hx).le)
         (show (decreasingSort v stack).Pairwise (· ≥ ·) from by simpa [he] using h)
 
-/-- A 213 pattern, stated using three entries in their original order. -/
-def Has213 (w : List ℕ) : Prop :=
-  ∃ x y z : ℕ, [x, y, z].Sublist w ∧ y < x ∧ x < z
-
 /-- Either a 1324 or a 2314 pattern. Over distinct words the first and third
     entries may be in either order, and the second exceeds both. -/
 def Has1324Or2314 (w : List ℕ) : Prop :=
   ∃ a b c d : ℕ, [a, b, c, d].Sublist w ∧ a < b ∧ c < b ∧ b < d
-
-private theorem has213_mono {u v : List ℕ} (h : u.Sublist v) : Has213 u → Has213 v := by
-  rintro ⟨x, y, z, hxyz, hyx, hxz⟩
-  exact ⟨x, y, z, hxyz.trans h, hyx, hxz⟩
 
 theorem has1324Or2314_mono {u v : List ℕ} (h : u.Sublist v) :
     Has1324Or2314 u → Has1324Or2314 v := by
@@ -657,18 +652,12 @@ theorem has1324Or2314_mono {u v : List ℕ} (h : u.Sublist v) :
 
 private theorem pairwise_le_iff_no_descent (u : List ℕ) :
     u.Pairwise (· ≤ ·) ↔ ¬ ∃ x y : ℕ, [x, y].Sublist u ∧ y < x := by
+  rw [List.pairwise_iff_forall_sublist]
   constructor
-  · rintro h ⟨x, y, hxy, hyx⟩
-    exact hyx.not_ge ((List.pairwise_cons.mp (h.sublist hxy)).1 y (by simp))
-  · induction u with
-    | nil => simp
-    | cons a tail ih =>
-      intro h
-      refine List.pairwise_cons.mpr ⟨?_, ih (fun ⟨x, y, hxy, hyx⟩ =>
-        h ⟨x, y, hxy.cons a, hyx⟩)⟩
-      intro y hy
-      by_contra! hyx
-      exact h ⟨a, y, (List.singleton_sublist.mpr hy).cons_cons a, hyx⟩
+  · rintro h ⟨x, y, hs, hlt⟩
+    exact hlt.not_ge (h hs)
+  · intro h x y hs
+    exact Nat.le_of_not_gt (fun hlt => h ⟨x, y, hs, hlt⟩)
 
 /-- A triple through a fresh maximum in final position has two earlier entries in the prefix. -/
 private theorem has213_insert_max_iff (u v : List ℕ) (maximum : ℕ)
@@ -729,7 +718,7 @@ private theorem has213_insert_max_iff (u v : List ℕ) (maximum : ℕ)
       · have hm : maximum ∈ [x, y, z] := by rw [hlr]; simp
         simp [Ne.symm hx, Ne.symm hy, Ne.symm hz] at hm
   · rintro (h | h)
-    · exact has213_mono ((List.sublist_cons_self _ _).append_left _) h
+    · exact h.mono ((List.sublist_cons_self _ _).append_left _)
     · rw [pairwise_le_iff_no_descent, not_not] at h
       obtain ⟨x, y, hxy, hyx⟩ := h
       refine ⟨x, y, maximum, hxy.append (List.singleton_sublist.mpr (by simp)), hyx, ?_⟩
