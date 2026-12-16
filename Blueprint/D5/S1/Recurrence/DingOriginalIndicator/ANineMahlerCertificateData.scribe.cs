@@ -26,8 +26,9 @@ internal sealed class DingANineMahlerCertificateDataDocument : IScribeDocumentDe
                 H("Coefficient test factors"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The lower and upper factors of the coefficient "
-                    + "minor use a pivot row permutation, sparse lower rows and diagonal-starting upper rows. "
-                    + "The order proof checks the factorization over the field of 101 elements."))),
+                    + "minor use a pivot row permutation, sparse lower rows and "
+                    + "diagonal-starting upper rows. "
+                    + "The product certificate gives determinant 62 modulo 101."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("transition-permutations"),
@@ -36,7 +37,7 @@ internal sealed class DingANineMahlerCertificateDataDocument : IScribeDocumentDe
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The constant and final transition matrices are evaluated "
                     + "at zero and 97 in the field of 101 elements. The order proof applies "
-                    + "the stored row permutations and checks the corresponding triangular factors."))),
+                    + "the stored row permutations and obtains determinants 1 and 51 modulo 101."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("observation-samples"),
@@ -45,7 +46,7 @@ internal sealed class DingANineMahlerCertificateDataDocument : IScribeDocumentDe
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The rows at common dilation levels zero through twenty-one "
                     + "are evaluated at two in the field of 101 elements. The order proof checks "
-                    + "these rows against its observation recurrence and verifies the stored "
-                    + "triangular factors at level twenty-one."))),
+                    + "these rows against its observation recurrence. The stored "
+                    + "triangular factors give determinant 15 at level twenty-one modulo 101."))),
                 DescribeRole.Definition))));
 }

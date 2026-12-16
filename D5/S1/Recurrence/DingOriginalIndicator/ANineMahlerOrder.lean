@@ -18,7 +18,7 @@ namespace D5.S1.Recurrence.DingOriginalIndicator.ANine
 
 open CertificateData
 open AEight (sumRow map_sumRow sumRow_mulVec vector_get_ofFn
-  lowerTerms lowerFactor upperFactor det_ne_zero_of_factors det_ne_zero_of_permuted_rows
+  lowerTerms lowerFactor upperFactor lowerFactor_triangular upperFactor_triangular sparse_mul
   coeff_poly_mul_of_degree_le_three argument argument_eq)
 open DingDualIndicator
 open AFive (rationalOrders rational_order_iff)
@@ -524,17 +524,40 @@ private theorem coefficientTest_entry (i j : Fin 46) :
     exact congrArg (Nat.cast : ℕ → ℚ) (congrFun h (keep (coefficientColumn j).2))
   · simp
 
+-- The checked factor product and the pivot sign determine the original determinant.
+private theorem det_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
+    (perm : Equiv.Perm (Fin m)) (lower : Array (List (Fin m × ℕ))) (upper : Array (Array ℕ))
+    (d : F)
+    (hd : (↑(↑(Equiv.Perm.sign perm) : ℤ) : F) * d =
+      (List.ofFn fun i : Fin m => lowerFactor lower i i).prod *
+        (List.ofFn fun i : Fin m => upperFactor upper i i).prod)
+    (he : ∀ i : Fin m, (List.finRange m).all (fun j => decide (
+        ((lowerTerms lower i).map fun t => (t.2 : F) * upperFactor upper t.1 j).sum =
+          A (perm i) j)) = true) :
+    A.det = d := by
+  have heq : lowerFactor lower * upperFactor upper = A.submatrix perm id := by
+    funext i j
+    rw [Matrix.mul_apply]
+    change (∑ k, (((lowerTerms lower i).map fun t =>
+      if k = t.1 then (t.2 : F) else 0).sum) * upperFactor upper k j) = _
+    rw [sparse_mul]
+    exact of_decide_eq_true (List.all_eq_true.mp (he i) j (by simp))
+  have h := congrArg Matrix.det heq
+  rw [det_mul, det_of_isLowerTriangular _ (lowerFactor_triangular lower),
+    det_of_isUpperTriangular (upperFactor_triangular upper), det_permute] at h
+  rw [← Fin.prod_ofFn, ← Fin.prod_ofFn] at h
+  have hsign : IsUnit (↑(↑(Equiv.Perm.sign perm) : ℤ) : F) :=
+    (Equiv.Perm.sign perm).isUnit.map (Int.castRingHom F)
+  exact mul_left_cancel₀ hsign.ne_zero (h.symm.trans hd.symm)
+
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 8000000 in
 -- Verify the sparse matrix product against the source-bound coefficient minor.
 private theorem coefficient_det :
-    (coefficientTest.map (Nat.castRingHom F)).det ≠ 0 := by
-  apply det_ne_zero_of_permuted_rows _ coefficientPerm
-  apply det_ne_zero_of_factors _ coefficientLower coefficientUpper
-  · intro i
-    fin_cases i <;> decide +kernel
-  · intro i
-    fin_cases i <;> decide +kernel
+    (coefficientTest.map (Nat.castRingHom F)).det = 62 := by
+  apply det_of_factors _ coefficientPerm coefficientLower coefficientUpper
+  · simp only [coefficientPerm, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
+    decide +kernel
   · intro i
     fin_cases i <;> decide +kernel
 
@@ -542,7 +565,7 @@ private theorem bounded_relation_zero (p : Fin 22 → Poly)
     (hdegree : ∀ i, (p i).natDegree ≤ cap i) (hp : (emb ∘ p) ⬝ᵥ coordinates = 0) : p = 0 := by
   let A := coefficientTest.map (Nat.castRingHom ℚ)
   let v : Fin 46 → ℚ := fun j => (p (coefficientColumn j).2).coeff (coefficientColumn j).1.val
-  have hA : A.det ≠ 0 := rational_det_of_modular _ coefficient_det
+  have hA : A.det ≠ 0 := rational_det_of_modular _ (by rw [coefficient_det]; decide +kernel)
   have hAv : A *ᵥ v = 0 := by
     funext i
     let n := testIndex i
@@ -722,35 +745,27 @@ private theorem scalar_relation (s : ℕ) (p : Fin (s + 1) → Poly) :
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 8000000 in
 -- Check the sparse factorization of the constant transition.
-private theorem constant_transition_mod : (transition (0 : F)).det ≠ 0 := by
-  apply det_ne_zero_of_permuted_rows _ constantPerm
-  apply det_ne_zero_of_factors _ constantLower constantUpper
+private theorem constant_transition_mod : (transition (0 : F)).det = 1 := by
+  apply det_of_factors _ constantPerm constantLower constantUpper
+  · simp only [constantPerm, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
+    decide +kernel
   · intro i
     fin_cases i <;> decide +kernel
-  · intro i
-    fin_cases i <;> decide +kernel
-  · intro i
-    fin_cases i <;> decide +kernel
-
 private theorem transition_det_ne_zero : (transition (Polynomial.X : Poly)).det ≠ 0 := by
   refine det_ne_zero_of_evaluation _ (transition (0 : ℤ)) (transition (0 : F)) 0 ?_ ?_
-    constant_transition_mod
+    (by rw [constant_transition_mod]; decide +kernel)
   · rw [map_transition, map_transition, Polynomial.coe_evalRingHom, Polynomial.eval_X, map_zero]
   · rw [map_transition, map_zero]
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 8000000 in
 -- Check the sparse factorization at the last dilation argument modulo 101.
-private theorem final_transition_mod : (transition (97 : F)).det ≠ 0 := by
-  apply det_ne_zero_of_permuted_rows _ finalPerm
-  apply det_ne_zero_of_factors _ finalLower finalUpper
+private theorem final_transition_mod : (transition (97 : F)).det = 51 := by
+  apply det_of_factors _ finalPerm finalLower finalUpper
+  · simp only [finalPerm, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
+    decide +kernel
   · intro i
     fin_cases i <;> decide +kernel
-  · intro i
-    fin_cases i <;> decide +kernel
-  · intro i
-    fin_cases i <;> decide +kernel
-
 
 private def storedRow (s i : ℕ) : Vector F 22 :=
   (observationSamples s).getD i (Vector.replicate 22 0)
@@ -793,24 +808,21 @@ private def storedObservation : Matrix (Fin 22) (Fin 22) F :=
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 8000000 in
 -- Check the sparse factorization of the first twenty-two observation rows.
-private theorem observation_mod : (observation (2 : F) 21).det ≠ 0 := by
+private theorem observation_mod : (observation (2 : F) 21).det = 15 := by
   have h : observation (2 : F) 21 = storedObservation := by
     rw [observation_def]
     funext i j
     exact congrArg (fun r : Vector F 22 => r.get j) (storedRow_eq 21 (by decide) i)
   rw [h]
-  apply det_ne_zero_of_permuted_rows _ observationPerm
-  apply det_ne_zero_of_factors _ observationLower observationUpper
-  · intro i
-    fin_cases i <;> decide +kernel
-  · intro i
-    fin_cases i <;> decide +kernel
+  apply det_of_factors _ observationPerm observationLower observationUpper
+  · simp only [observationPerm]
+    decide +kernel
   · intro i
     fin_cases i <;> decide +kernel
 
 private theorem observation_det_ne_zero : (observation (Polynomial.X : Poly) 21).det ≠ 0 := by
   refine det_ne_zero_of_evaluation _ (observation (2 : ℤ) 21) (observation (2 : F) 21) 2 ?_ ?_
-    observation_mod
+    (by rw [observation_mod]; decide +kernel)
   · rw [map_observation, map_observation, Polynomial.coe_evalRingHom, Polynomial.eval_X, map_ofNat]
   · rw [map_observation, map_ofNat]
 
@@ -822,7 +834,12 @@ private theorem final_transition_det_ne_zero :
       Polynomial.eval_X, map_ofNat]
   · rw [map_transition, map_pow, map_ofNat]
   · rw [← argument_eq, show argument (2 : F) 21 = 97 by decide +kernel]
-    exact final_transition_mod
+    have h : (-1 : F)^22 * ((observation (2 : F) 21).det * (transition (97 : F)).det) = 58 := by
+      rw [observation_mod, final_transition_mod]
+      decide +kernel
+    intro hz
+    rw [hz, mul_zero, mul_zero] at h
+    exact (by decide : (0 : F) ≠ 58) h
 
 set_option maxRecDepth 16000 in
 /-- The coefficient of each dilation is the signed maximal minor deleting that row. -/

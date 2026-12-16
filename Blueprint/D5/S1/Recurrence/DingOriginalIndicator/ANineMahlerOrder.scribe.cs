@@ -65,7 +65,8 @@ internal sealed class DingANineMahlerOrderDocument : IScribeDocumentDefinition
                         + "giving independence of the first twenty-two scalar dilations. "
                         + "At level twenty-two the signed minors annihilate the columns. "
                         + "The last coefficient is the product of the level-twenty-one "
-                        + "observation determinant and the final transition determinant.")),
+                        + "observation determinant and the final transition determinant. "
+                        + "At x = 2 their product is 15 · 51 = 58 modulo 101.")),
                     Paragraph(Text("This settles the homogeneous scalar minimal-equation subcase "
                         + "for the original a₉ in Question 5. "
                         + "https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1"))),

@@ -429,7 +429,7 @@ def upperFactor {m : ℕ} (rows : Array (Array ℕ)) :
     Matrix (Fin m) (Fin m) F :=
   of fun (i j : Fin m) => if i ≤ j then ((rows.getD i.val #[]).getD (j.val-i.val) 0 : F) else 0
 
-private theorem lowerFactor_triangular {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
+theorem lowerFactor_triangular {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
     (lowerFactor rows).IsLowerTriangular := by
   intro i j hij
   change i < j at hij
@@ -447,13 +447,13 @@ private theorem lowerFactor_triangular {m : ℕ} (rows : Array (List (Fin m × �
     rw [List.map_cons, List.sum_cons, ite_eq_right (h t (by simp)), zero_add]
     exact ih (fun u hu => h u (List.mem_cons_of_mem _ hu))
 
-private theorem upperFactor_triangular {m : ℕ} (rows : Array (Array ℕ)) :
+theorem upperFactor_triangular {m : ℕ} (rows : Array (Array ℕ)) :
     (upperFactor (m := m) rows).IsUpperTriangular := by
   intro i j hij
   change j < i at hij
   simp [upperFactor, not_le_of_gt hij]
 
-private theorem sparse_mul {m : ℕ} (ts : List (Fin m × ℕ)) (v : Fin m → F) :
+theorem sparse_mul {m : ℕ} (ts : List (Fin m × ℕ)) (v : Fin m → F) :
     (∑ k, ((ts.map fun t => if k = t.1 then (t.2 : F) else 0).sum) * v k) =
       (ts.map fun t => (t.2 : F) * v t.1).sum := by
   induction ts with
@@ -462,7 +462,7 @@ private theorem sparse_mul {m : ℕ} (ts : List (Fin m × ℕ)) (v : Fin m → F
     simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib, ih, ite_mul, zero_mul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-theorem det_ne_zero_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
+private theorem det_ne_zero_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
     (lower : Array (List (Fin m × ℕ))) (upper : Array (Array ℕ))
     (hl : ∀ i : Fin m, lowerFactor lower i i ≠ 0)
     (hu : ∀ i : Fin m, upperFactor upper i i ≠ 0)
@@ -482,7 +482,7 @@ theorem det_ne_zero_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
   exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hl i)
     (Finset.prod_ne_zero_iff.mpr fun i _ => hu i)
 
-theorem det_ne_zero_of_permuted_rows {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
+private theorem det_ne_zero_of_permuted_rows {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
     (perm : Equiv.Perm (Fin m)) (h : (A.submatrix perm id).det ≠ 0) : A.det ≠ 0 := by
   rw [Matrix.det_permute] at h
   exact right_ne_zero_of_mul h
