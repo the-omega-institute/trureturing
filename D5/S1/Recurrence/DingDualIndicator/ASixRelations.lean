@@ -797,6 +797,7 @@ private def rankPermutation : Equiv.Perm (Fin 48) :=
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 0 in
 set_option cbv.maxSteps 20000000 in
+-- Check the rows of the triangular factorization and its diagonal product.
 private theorem rank_det :
     (load 48 rankData).det = 96 := by
   apply det_of_triangular_factors (perm := rankPermutation)
@@ -956,7 +957,7 @@ private theorem rational_det_of_modular {n : ℕ} (A : Matrix (Fin n) (Fin n) �
   intro he
   have hQ : (Int.castRingHom ℚ) Z.det = 0 :=
     (RingHom.map_det (Int.castRingHom ℚ) Z).trans ((congrArg Matrix.det (hc (R := ℚ))).trans he)
-  have hZ := Int.cast_eq_zero.mp hQ
+  have hZ : Z.det = 0 := Int.cast_eq_zero.mp hQ
   apply h
   calc
     _ = (Z.map (Int.castRingHom F)).det := congrArg Matrix.det (hc (R := F)).symm
