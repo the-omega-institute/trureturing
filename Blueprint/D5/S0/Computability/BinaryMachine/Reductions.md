@@ -16,7 +16,7 @@ Lean statement: `D5/S0/Computability/BinaryMachine/Reductions.trans`
 
 *Commentary.*
 
-This declaration and its proof are attributed immutable source supply. The mathematical namespace and proof body are preserved. Full license, source correspondence and the finite retirement contract are recorded in docs/reports/licenses/RBarishBinaryMachine.md. This port supplies no new classification or independent mathematical escape content.
+The machine and complexity predicates come from the attributed source. The local proof translates both directions of the reduction predicate and applies the composition theorem from OmegaMath.Computability.ManyOne. See docs/reports/licenses/RBarishBinaryMachine.md for source and license details.
 
 ## References
 

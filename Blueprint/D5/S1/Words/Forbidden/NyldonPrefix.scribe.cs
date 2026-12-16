@@ -16,20 +16,11 @@ internal sealed class NyldonPrefixDocument : IScribeDocumentDefinition
             Paragraph(Text("Open Problem 11 (p. 6) asks for the forbidden-prefix language. "
                 + "Its second sentence asks whether any forbidden prefix lies outside the family F "
                 + "of Proposition 9 (p. 5). The alphabet here is the ordered two-element alphabet 0 < 1.")),
-            Node("word", "Word", "Binary words",
-                "A word is a finite list of letters from Fin 2, with ordinary lexicographic "
-                + "order including the proper-prefix convention.", DescribeRole.Definition),
-            Node("lex-less", "lexLess", "Lexicographic comparison",
-                "Compare first differing letters, or put the shorter word first when it is a "
-                + "proper prefix.", DescribeRole.Definition),
-            Node("push", "push", "Insertion and merging",
-                "Prepend a word to the suffix factors, merging it with the first factor as "
-                + "long as the inserted word is lexicographically greater.", DescribeRole.Definition),
-            Node("nf", "nf", "Right-to-left factorization",
-                "Scan from right to left, inserting one letter at a time. The empty word has "
-                + "the empty factor list. Algorithm 1 and Proposition 18 (p. 10) describe "
-                + "the scan for nonempty input.", DescribeRole.Definition,
-                provenance: AssessedProvenance.FromRepo(Source)),
+            Paragraph(Text("OmegaMath.Combinatorics.BinaryWords defines Word as a list of letters from Fin 2. "
+                + "Its lexLess compares the first differing letters and orders a proper prefix before its extension.")),
+            Paragraph(Text("The function nf scans the word from right to left. At each letter push merges the "
+                + "inserted word with the first suffix factor while it is lexicographically greater. "
+                + "The empty word has no factors. See Algorithm 1 and Proposition 18 (p. 10).")),
             Node("nyldon", "Nyldon", "Recursive Nyldon membership",
                 "A word is nonempty and has no nondecreasing factorization wholly into shorter "
                 + "Nyldon words. Recursion decreases word length, so letters satisfy the "

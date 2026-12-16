@@ -47,9 +47,7 @@ def Frame (s f : State) : Prop :=
 
 theorem run_add (w : ℕ) (p : Program) (a b : ℕ) (s : State) :
     run w p (a + b) s = (run w p a s).bind (run w p b) := by
-  induction a generalizing s with
-  | zero => simp [run]
-  | succ a ih => simp only [Nat.succ_add, run, ih, Option.bind_assoc]
+  exact Omega.WordRam.run_add w p a b s
 
 set_option maxHeartbeats 1000000 in
 private theorem round (front tail : Program) (hp : front.length = 7) (w n e y x : ℕ) (s : State) (b : Bool)

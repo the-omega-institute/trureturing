@@ -193,6 +193,7 @@ jobs:
             Meta/omegamath-release.json
             src/D5Checks/portable.py
             src/D5Checks/host_lake.py
+            src/D5Checks/omega_package.py
             lean-toolchain
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}

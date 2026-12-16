@@ -14,6 +14,7 @@ escape_witness: first_factor_dichotomy and factorization_iff_nf
 
 import Mathlib.Data.List.Lex
 import Mathlib.Order.Fin.Basic
+import OmegaMath.Combinatorics.BinaryWords
 
 /-! # A forbidden Nyldon prefix outside Proposition 9
 
@@ -27,31 +28,8 @@ set_option Elab.async false
 
 namespace D5.S1.Words.Forbidden.NyldonPrefix
 
-abbrev Word := List (Fin 2)
-def lexLess : Word → Word → Bool
-  | [], [] => false
-  | [], _ :: _ => true
-  | _ :: _, [] => false
-  | a :: as, b :: bs =>
-    if a < b then true else if b < a then false else lexLess as bs
-
-def push (w : Word) : List Word → List Word
-  | [] => [w]
-  | x :: xs => if lexLess x w then push (w ++ x) xs else w :: x :: xs
-
-def nf : Word → List Word
-  | [] => []
-  | a :: as => push [a] (nf as)
-
-private theorem push_preserves_prefix (w : Word) (fs : List Word) :
-    ∃ s rs, push w fs = (w ++ s) :: rs := by
-  induction fs generalizing w with
-  | nil => exact ⟨[], [], by simp [push]⟩
-  | cons x xs ih =>
-    by_cases h : lexLess x w = true
-    · obtain ⟨s, rs, e⟩ := ih (w ++ x)
-      exact ⟨x ++ s, rs, by simpa [push, h, List.append_assoc] using e⟩
-    · exact ⟨[], x :: xs, by simp [push, h]⟩
+export Omega.BinaryWords (Word lexLess push nf push_preserves_prefix push_flatten
+  nf_flatten push_partition)
 
 private theorem push_100 (s : Word) (rs : List Word) :
     push [1] (push [0] (push [0] ((1 :: s) :: rs))) =
@@ -135,33 +113,6 @@ private theorem prefix_le (a b : Word) : a ≤ a ++ b := by
   | cons b bs =>
     apply le_of_lt
     simpa using (List.Lex.append_left ((· < ·) : Fin 2 → Fin 2 → Prop) (List.Lex.nil : List.Lex (· < ·) [] (b :: bs)) a)
-
-private theorem push_flatten (w : Word) (fs : List Word) :
-    (push w fs).flatten = w ++ fs.flatten := by
-  induction fs generalizing w with
-  | nil => simp [push]
-  | cons x xs ih =>
-    by_cases h : lexLess x w = true
-    · simp [push, h, ih, List.append_assoc]
-    · simp [push, h]
-
-private theorem nf_flatten (w : Word) : (nf w).flatten = w := by
-  induction w with
-  | nil => rfl
-  | cons a w ih => simp [nf, push_flatten, ih]
-
-private theorem push_partition (w : Word) (fs : List Word) :
-    ∃ pre suffix : List Word, fs = pre ++ suffix ∧
-      push w fs = (w ++ pre.flatten) :: suffix ∧
-      push w pre = [w ++ pre.flatten] := by
-  induction fs generalizing w with
-  | nil => exact ⟨[], [], by simp [push]⟩
-  | cons x xs ih =>
-    by_cases h : lexLess x w = true
-    · obtain ⟨p, s, e, e₁, e₂⟩ := ih (w ++ x)
-      exact ⟨x :: p, s, by simp [e], by simpa [push, h, List.append_assoc] using e₁,
-        by simpa [push, h, List.append_assoc] using e₂⟩
-    · exact ⟨[], x :: xs, by simp [push, h]⟩
 
 private theorem push_bound (w : Word) (fs : List Word) (b : Word)
     (h : ∀ x ∈ push w fs, x ≤ b) :
