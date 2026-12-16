@@ -17,16 +17,21 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
-    def test_coordinator_selects_only_the_source_report_readers(self):
-        workflow = Path(__file__).resolve().parents[1] / "workflows/ci-lean-report-source.yml"
-        source = workflow.read_text()
-        step = source.split("      - name: Select the source-pinned report coordinator readers\n", 1)[1]
-        command = textwrap.dedent(step.split("        run: |\n", 1)[1].split("      - ", 1)[0])
-        self.assertIn("PYTHONPATH: ${{ steps.coordinator_readers.outputs.readers }}", source)
+    def test_coordinator_and_backfill_use_source_report_readers(self):
+        github = Path(__file__).resolve().parents[1]
+        for job, owner in (("source", "report-workflow"), ("backfill", "build/report-workflow")):
+            workflow = (github / f"workflows/ci-lean-report-{job}.yml").read_text()
+            self.assertIn(f"uses: ./{owner}/.github/actions/lean-report-cache/readers", workflow)
+            self.assertIn("/Meta/source-tool-route/mise.toml", workflow)
+            self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
+        action = github / "actions/lean-report-cache/readers/action.yml"
+        command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
             scripts = root / "report-workflow/.github/scripts"
             scripts.mkdir(parents=True)
+            action_path = scripts.parent / "actions/lean-report-cache/readers"
+            action_path.mkdir(parents=True)
             (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
             (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
             profile = root / "Meta"
@@ -38,7 +43,7 @@ class ReportScheduleTest(unittest.TestCase):
                               'echo "$PWD/readers"\n')
             worker.chmod(0o700)
             (root / "readers").mkdir()
-            (root / "readers/lean_module_remote.py").touch()
+            module = root / "readers/lean_module_remote.py"
             shim = """
             mise() {
               case "$3" in
@@ -69,12 +74,21 @@ class ReportScheduleTest(unittest.TestCase):
                     output = root / "output"
                     calls.unlink(missing_ok=True)
                     output.write_text("")
+                    module.touch()
                     env = dict(os.environ, GITHUB_WORKSPACE=str(root), WORKFLOW_SHA="a" * 40,
+                               GITHUB_ACTION_PATH=str(action_path),
                                GITHUB_OUTPUT=str(output), ROUTE=route)
-                    result = subprocess.run(["bash", "-c", textwrap.dedent(shim) + command], cwd=root, env=env)
-                    self.assertEqual(result.returncode == 0, route != "route=historical")
+                    args = ["bash", "-c", textwrap.dedent(shim) + command]
+                    result = subprocess.run(args, cwd=root, env=env, capture_output=True)
+                    self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
                     self.assertEqual(calls.read_text().splitlines(), expected)
                     self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    if route == "route=pinned":
+                        module.unlink()
+                        output.write_text("")
+                        failed = subprocess.run(args, cwd=root, env=env)
+                        self.assertNotEqual(failed.returncode, 0)
+                        self.assertEqual(output.read_text(), "")
 
     def test_report_worker_retries_gateway_errors_before_building_facets(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
