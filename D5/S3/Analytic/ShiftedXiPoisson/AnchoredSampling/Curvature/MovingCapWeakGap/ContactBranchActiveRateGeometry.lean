@@ -46,7 +46,7 @@ open ContactCapCurvature ContactCurve ContactDeficit ContactJointDirection Conta
 open ContactOptimizerInvariantLaw ContactProfile ContactRegularity ContactSignedDensity
 open ContactSlope ContactSublevelVolume ReflectedQuadraticSlice
 
-private theorem two_point_rate {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem two_point_rate {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {p₀ : E}
     (h : ContDiffAt ℝ 2 f p₀) :
     ∃ C R : ℝ, 0 ≤ C ∧ 0 < R ∧ ∀ x ∈ Metric.ball p₀ R, ∀ y ∈ Metric.ball p₀ R,
@@ -266,7 +266,7 @@ private theorem alignment_error_bound {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk
       positivity
     _ = _ := by ring
 
-private theorem reference_energy_rate {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem reference_energy_rate {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
     let o : (ℝ × ℝ) × (ℝ × ℝ) := ((0,k),(k,k))
     let o' : CapRotation := (0,k,(k,k),(k,k))
