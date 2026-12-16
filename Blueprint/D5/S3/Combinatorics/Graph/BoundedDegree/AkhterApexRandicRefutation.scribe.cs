@@ -54,7 +54,10 @@ internal sealed class AkhterApexRandicRefutationDocument : IScribeDocumentDefini
                         + "bound is (2√3 − 1 − √6)/3. Since 2√6 < 5, squaring gives "
                         + "(1 + √6)² < 12, so the excess is positive. The theorem specializes the family "
                         + "at k = 2 to contradict the universal inequality."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("akhter-jamil-tomescu-2015-k-apex-randic"),
+                    ResolutionKind.Refuted))), []));
 
     private static Formula Conjecture()
     {

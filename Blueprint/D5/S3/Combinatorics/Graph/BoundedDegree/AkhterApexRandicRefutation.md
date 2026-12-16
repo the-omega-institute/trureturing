@@ -22,6 +22,10 @@ $$\neg (\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] [\operatorn
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BoundedDegree/AkhterApexRandicRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/akhter-jamil-tomescu-2015-k-apex-randic` (refuted) by `D5/S3/Combinatorics/Graph/BoundedDegree/AkhterApexRandicRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"akhter-jamil-tomescu-2015-k-apex-randic","declaration_gid":"D5/S3/Combinatorics/Graph/BoundedDegree/AkhterApexRandicRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Naveed Akhter, Muhammad Kamran Jamil, Ioan Tomescu (2015). *Extremal k-apex Trees for Randic Index*. DOI: [10.48550/arXiv.1512.02127](https://doi.org/10.48550/arXiv.1512.02127). URL: <https://arxiv.org/abs/1512.02127v1>.
