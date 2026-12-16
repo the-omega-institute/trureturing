@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/VincularStack/ZhaoAscentBlocks.block_shape_
 
 *Commentary.*
 
-For a distinct input beginning with b, the smaller entries form a 213-avoiding word in their original order. The larger entries are in two increasing blocks. The initial block follows b and its entries exceed every entry of the second block. The second block follows the largest smaller entry. If there is no smaller entry, the suffix itself is increasing. This shape characterizes precisely the inputs whose output avoids 231.
+For a distinct input beginning with b, the smaller entries form a 213-avoiding word in their original order. The larger entries are in two increasing blocks, each of which may be empty. The first block comes immediately after b. Its entries exceed every entry of the second block, which comes immediately after the largest smaller entry. If there is no smaller entry, the suffix is increasing. This shape characterizes precisely the inputs whose output avoids 231.
 
 ## References
 

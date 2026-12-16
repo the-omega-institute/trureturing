@@ -2,11 +2,10 @@
 slug: zhao-table-four-vincular-stack-a294790
 bibkey: zhao2024vincular
 doi: 10.1016/j.disc.2025.114834
-url: https://arxiv.org/html/2410.17057v1#S5.T4
+url: https://arxiv.org/abs/2410.17057v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/VincularStack/ZhaoAscentMachine
-  - D5/S3/Combinatorics/VincularStack/ZhaoAscentBlocks
+  - D5/S3/Combinatorics/VincularStack/VincularStackCatalan.result
 ---
 
 # Zhao's Table 4 enumeration for the 1-32 and 12-3 stack
@@ -58,3 +57,16 @@ Its positive-length hypothesis excludes the empty permutation. A finite
 equivalence counts the inputs with each first entry. Value reflection uses
 the existing Catalan enumeration of 231-avoiding permutations.
 [Lean4Human proposition](https://lean4human.org/problems/L4H-20261215-060239-304F-ZhaoTwoVincularPatternsSortingClassEnumeration)
+
+## Triage
+
+Lean proves the exact formula for every positive length. The two-block
+description also applies to lists of distinct natural numbers in any alphabet.
+For permutations, each first value above one contributes a Catalan count
+multiplied by the number of cuts in the larger entries. The first value one
+contributes just the identity.
+
+## ASSUMED-UNVERIFIED
+
+The literature comparison verified the versioned arXiv paper. The search
+did not establish publication priority or check the full journal edition.
