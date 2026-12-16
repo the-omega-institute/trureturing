@@ -210,7 +210,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_empty_plan_still_validates_time_and_workers_need_whole_seconds(self):
         self.write_plan([])
-        for seconds in (0, -0.5, 7200.5, float("inf"), float("nan")):
+        for seconds in (0, -0.5, 9000.5, float("inf"), float("nan")):
             with self.subTest(seconds=seconds), self.assertRaises(subprocess.CalledProcessError):
                 workers.layout(self.plan, seconds)
         self.write_plan([unit(1, [])])
@@ -236,7 +236,7 @@ class WorkerTests(unittest.TestCase):
         units = [unit(1, []), unit(2, [1])]
         layout = self.write_plan(units)
         self.assertEqual(list(layout), ["0-0"])
-        self.assertEqual(layout["0-0"]["seconds"], 7200)
+        self.assertEqual(layout["0-0"]["seconds"], 9000)
         self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
 
     def test_reference_worker_with_only_upstream_modules_uses_the_cache(self):
@@ -252,7 +252,7 @@ class WorkerTests(unittest.TestCase):
         leaves = range(1, 130)
         units = [unit(0, []), *(unit(i, [0]) for i in leaves), unit(130, leaves)]
         layout = self.write_plan(units)
-        self.assertEqual(sum(item["seconds"] for item in layout.values()), 7200)
+        self.assertEqual(sum(item["seconds"] for item in layout.values()), 9000)
         owners = {k: batch for batch, item in layout.items() for k in item["keys"]}
         self.assertEqual(Counter(k for item in layout.values() for k in item["keys"]), Counter(owners.keys()))
         self.assertGreater(len({owners[key(i)] for i in leaves}), 4)

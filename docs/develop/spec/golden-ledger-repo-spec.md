@@ -1,4 +1,4 @@
-# trureturing / D5 —— 仓库规范全卷 v7.40(定本:宪法·地层·编码·执法·八官·管线·治理·引导)
+# trureturing / D5 —— 仓库规范全卷 v7.41(定本:宪法·地层·编码·执法·八官·管线·治理·引导)
 
 > ⚑ **铭牌**。组织:**trureturing**(收据三张:27.99 真理为攀登而不可达之 ν、27.90 理论过自家分类器返回原点、仪文"账本的最后一行永远是下一轮的第一行")。仓库名:**trureturing**——**仓库即模空间,单库承全族**(v7.4 裁决,撤姊妹分库):`Metallic/`(G 层参数化机器)+ `D5/ D8/ …`(实例层,按需生长)+ `Moduli/`(跨理论比较定理之家);分库仅当已证实压力(治理/许可/规模),**裂由压力,不预裂**。
 > README 首行:*trureturing — the last line of the ledger is always the first line of the next round.*
@@ -513,6 +513,8 @@ GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建
 source 在 judge cache 恢复后初始化余额；judge 与命中测试的 NuGet restore 经共享 executor 的准备路径执行，不扣余额，编译 judge 使用 `--no-restore`。continuation 在所选依赖准备前恢复剩余余额，使独立准备失败仍可保留有效输入上的报告 fallback。定向报告准备使用可用的候选 producer DLL，或在编译阶段构建工作树的 producer。工具链安装和缓存下载计入准备阶段。`with-cache-reader` 在原 writer guard 内完成自身嵌套准备后才给实际命令计费，保留冷构建拒绝、原失败与 guard 释放。报告外层 supervisor 在该普通 CI 调用中使用 360m 的准备/计算总上限，实际计算仍扣 120m 余额，其他调用和测试 guard 不改。报告 `reuse` 在 GitHub Actions 下不下载 Release：既有 Release fetch 与 freshness 分支在网络取回前跳过；本地 Release 的既有策略不变。缓存辅助工具的 bootstrap 属于准备；项目与报告编译不能搬到准备阶段。
 
 `ci-unit` 按 project 或所声明锁文件闭包先 restore NuGet，再由同一预算 owner 初始化 job 本地余额文件，用一次 GNU `timeout` 调用包住所选 test/command；`timeout-minutes` 输入为 1..360 的整数，默认 120；相应 canonical .NET 入口使用 `--no-restore`，测试新建项目保留自身 restore 行为。嵌套的计费入口继承外层测试计时，不重复扣费，也不暂停测试计时。普通 PR 和 push 缺少兼容种子时仍构建选中目标。报告阶段沿用 PR 的 `current.report_paths`，目前为 `*`。路径未选中 current 时跳过整个 current；命中 current 的纯理论路径沿用同一准备和定向检查，定向清单没有 Lean 目标时不运行 Lean 构建。
+
+OmegaMath 下游对照有独立的 9000 秒累计计算预算。计划器扣除已用时间后只分配剩余秒数，各批次凭实际用量回执结算，后续批次分配与最终验收使用同一余额。每个作业的挂钟上限仍为 360 分钟。
 
 平台 360m 上限涵盖准备、计算、上传和清理。独占发布任务中的分片编译与汇总作业各有 360m job 上限。
 

@@ -19,6 +19,7 @@ compiler = importlib.import_module("compiler-release-coordinator")
 # Actions accepts at most 256 matrix jobs in a single workflow job.
 MATRIX_LIMIT = 256
 MIN_BATCH_SIZE = 8
+COMPUTE_SECONDS = 9_000
 
 
 def dump(path, value):
@@ -147,7 +148,7 @@ def plan_identity(plan):
     return dict(start, plan_attempt=attempt)
 
 
-def layout(plan, seconds=7200):
+def layout(plan, seconds=COMPUTE_SECONDS):
     units = compiler.read(plan)["compiler_dag"]["units"]
     pins = Path(__file__).resolve().parents[2] / "Meta/omega-audit-profile"
     command = ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "http:chrono-ci",
@@ -203,7 +204,7 @@ def available(plan, usage, wave, *, stage=0):
     origin = plan_identity(plan)
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     remaining = sum(item["seconds"] for item in assignments.values())
-    if not 0 < remaining <= 7200:
+    if not 0 < remaining <= COMPUTE_SECONDS:
         raise ValueError("invalid Omega plan compute allowance")
     expected = {key for key, item in assignments.items() if phase(item) < (wave, stage)}
     found = {p.parent.name for p in usage.glob("*/usage.json")}
@@ -233,7 +234,7 @@ def save_usage(plan, batch, budget, allocation, destination):
     )
 
 
-def publish_plan(plan, seconds=7200):
+def publish_plan(plan, seconds=COMPUTE_SECONDS):
     assignments = layout(plan, seconds)
     dump(plan.parent / "origin.json", current_identity(plan))
     dump(plan.parent / "workers.json", assignments)
