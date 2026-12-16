@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicLogConcavity.orde
 
 *Commentary.*
 
-There exists a simple graph H on Fin 35 with decidable adjacency and every H-degree at most three. In the complement of H, the ordinary white counts at ranks zero through four are 1, 35, 585, 190, and 62. Every rank at least five has count zero. The square of 190 is strictly less than 585 times 62. The components of H consist of the four-cycle 01230 with pendant edges 04 and 15, nine disjoint paths on three vertices, and a single edge. The enumeration reverses the first force from each successful white set. The order-35 witness gives an upper bound for the minimum asked for after Proposition 5 of Kishore's arXiv:2612.21558v1.
+There exists a simple graph H on Fin 35 with decidable adjacency and every H-degree at most three. In the complement of H, the ordinary white counts at ranks zero through four are 1, 35, 585, 190, and 62. Every rank at least five has count zero. The square of 190 is strictly less than 585 times 62. The concrete checker input witness consists of the four-cycle 01230 with pendant edges 04 and 15, nine disjoint paths on three vertices, and a single edge. The reusable enumeration reverses the first force from each successful white set, following Kishore's first-force observation in §2. The proof verifies the degree bound and computes the five counts using the soundness equality coefficient_eq_families. SubcubicComponentCounts.order35_minimum_of_component_bound uses this strict failure for the existence half of the minimum asked for after Kishore's Proposition 5.
 
 ## References
 

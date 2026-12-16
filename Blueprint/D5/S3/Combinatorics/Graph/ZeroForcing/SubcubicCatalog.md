@@ -110,7 +110,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.covers_th
 
 *Commentary.*
 
-For each parent at orders six through nine, enumerate the singletons, pairs, and triples among vertices with degree below three. For each such sublist, decode the corresponding child index and packed permutation. The checker validates the child index and compares every unordered vertex pair, including the new vertex. The four levels check 384, 1158, 4069, and 13807 augmentations, respectively. Equality of the parent list with the preceding level gives coverage by induction.
+For each parent at orders six through nine, enumerate the singletons, pairs, and triples among vertices with degree below three. For each such sublist, decode the corresponding child index and packed permutation. The checker validates the child index and compares every unordered vertex pair, including the new vertex. The four levels check 384, 1158, 4069, and 13807 augmentations, respectively. Equality of the parent list with the preceding level gives coverage by induction. The concrete checked instance is catalog at orders one through ten. For example, the unique augmentation of the order-one mask 0 is checked against the order-two edge mask 1 and used in covers_succ. The packed checks continue the same coverage argument through order ten. SubcubicMinimum.small_component_bound uses covers_through_ten to obtain the representative code and graph isomorphism needed to transport the verified score.
 
 ## References
 
