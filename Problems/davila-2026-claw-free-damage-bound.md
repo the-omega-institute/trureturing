@@ -20,7 +20,19 @@ and the zombie at a distinct vertex must traverse a distance-decreasing edge.
 [Conjecture 22](https://arxiv.org/html/2607.16382v1#Thmtheorem22) ·
 [Game definitions](https://arxiv.org/pdf/2607.16382v1#page=4)
 
-## Counterexample
+## Motivation
+
+The zombie must pursue along a shortest path, whereas an ordinary cop may
+wait. Conjecture 22 asks whether claw-freeness bounds the resulting damage
+gap by a factor of four.
+
+## Gap
+
+The bound must hold against every finite connected claw-free simple graph
+under the same payoff and move rules. It suffices to find one graph with
+zombie damage strictly greater than four times ordinary damage.
+
+## Route
 
 Add the clique on $\{0,4,5,9,10,14\}$ to the cycle on $\mathbb Z/15\mathbb Z$.
 The result has 27 edges. Vertices outside the clique have degree two. A clique
@@ -38,6 +50,12 @@ range and its complement has three components of order three. A surviving
 robber can score only within the component where it started. This gives
 $\operatorname{zdmg}(G)=15$ and $\operatorname{dmg}(G)\le 3$.
 
+## Falsifier
+
+The graph above violates the conjectured inequality because
+$15 > 4\cdot 3$. The ordinary bound is an upper bound, which is enough for
+the strict inequality.
+
 ## Evidence
 
 Lean checks the finite graph and orbit certificates and proves both bounds
@@ -50,6 +68,10 @@ The 69 reachable pairs of current robber position and accumulated scored
 set under the stationary strategy have maximum score three. This finite
 enumeration describes that strategy. The ordinary damage bound follows
 from the play invariant.
+
+## Triage
+
+The conjecture is refuted by the stated fifteen-vertex graph.
 
 ## ASSUMED-UNVERIFIED
 
