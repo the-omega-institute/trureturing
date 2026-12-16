@@ -46,7 +46,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveRate
 
-private theorem fixed_cutoff_depth_support {ι : Type*} {F : Filter ι}
+theorem fixed_cutoff_depth_support {ι : Type*} {F : Filter ι}
     {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹))
     {t w d b : ι → ℝ} {x : ι → ℝ × ℝ} {bmax : ℝ} (hbmax : 0 < bmax)
@@ -88,7 +88,7 @@ private theorem fixed_cutoff_depth_support {ι : Type*} {F : Filter ι}
     exact (div_lt_iff₀ hr).mp hq
   exact hv.trans_le (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hp.2.2.2) hR.le)
 
-private theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let k := (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let a := 5 * anchorScaleCoefficient rho 1 * radialCoefficient rho rho 1/
       (5 * anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)
@@ -105,7 +105,10 @@ private theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadial
           ‖x - (k, k)‖ ≤ K * e ∧ movingGradient rho (p, x) = 0 ∧
             |(x.2 - x.1) / d - 1| ≤ K * e ∧
           ∃ m ∈ Ioo (k - R) (k + R), IsMinOn E (Icc (k - R) (k + R)) m ∧
-            (∀ r ∈ Icc (k - R) (k + R), E r = E m → r = m) ∧ |E m / d^2 - a| ≤ K * e := by
+            (∀ r ∈ Icc (k - R) (k + R), E r = E m → r = m) ∧
+            |E m / d^2 - a| ≤ K * e ∧
+            |m - (5 * anchorScaleCoefficient rho 1 * x.1 + radialCoefficient rho rho 1 * x.2) /
+              (5 * anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)| ≤ K * e * d := by
   intro k a
   obtain ⟨W, R, C, δ, hW₀, hW, hR, hC, hδ, hFace⟩ := moving_cap_upper_face_minimum hRoot
   obtain ⟨U, B, hU₀, _, hU, hB, hUOpt, hGap⟩ := moving_cap_contact_face_rate hRoot
@@ -142,7 +145,7 @@ private theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadial
   filter_upwards [hFace', hGap, hRef, hEq, hSmall] with p hF hG hV hEq hSm ht
   refine ⟨(hF ht).1, ?_⟩
   intro y hy hyQ hAbove x d e E
-  obtain ⟨m, hm, hMin, hUnique, _, hVal⟩ := (hF ht).2 y hy hyQ hAbove
+  obtain ⟨m, hm, hMin, hUnique, hPosition, hVal⟩ := (hF ht).2 y hy hyQ hAbove
   have hd : 0 < d := sub_pos.mpr hAbove
   obtain ⟨_, _, _, hRates⟩ := hV ht
   obtain ⟨_, _, hClose, hMean, hProd, _⟩ := hRates y hy hyQ
@@ -163,10 +166,11 @@ private theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadial
   have hM {M : ℝ} (h : M ≤ K) : M * e ≤ K * e :=
     mul_le_mul_of_nonneg_right h (he p ht)
   refine ⟨hClose.trans (hM (by dsimp [K]; linarith only [hB, hC])), hStat,
-    hGap''.trans (hM (by dsimp [K]; linarith only [hA, hC])), m, hm, hMin, hUnique, ?_⟩
-  exact hVal.trans (hM (by dsimp [K]; linarith only [hA, hB]))
+    hGap''.trans (hM (by dsimp [K]; linarith only [hA, hC])), m, hm, hMin, hUnique,
+    hVal.trans (hM (by dsimp [K]; linarith only [hA, hB])), ?_⟩
+  exact hPosition.trans (mul_le_mul_of_nonneg_right (hM (by dsimp [K]; linarith only [hA, hB])) hd.le)
 
-private theorem disk_norm_bound {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 ≤ R)
+theorem disk_norm_bound {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 ≤ R)
     {p : ℝ × ℝ} (hp : H * p.1^2 + D * p.2^2 ≤ R^2) :
     ‖p‖ ≤ max (R / √H) (R / √D) := by
   have hAbs (q : ℝ) (a : ℝ) (ha : 0 < a) (h : a * q^2 ≤ R^2) : |q| ≤ R / √a := by
@@ -178,7 +182,7 @@ private theorem disk_norm_bound {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 
   exact max_le_max (hAbs p.1 H hH (by nlinarith only [hp, mul_nonneg hD.le (sq_nonneg p.2)]))
     (hAbs p.2 D hD (by nlinarith only [hp, mul_nonneg hH.le (sq_nonneg p.1)]))
 
-private theorem ellipse_unit (θ : ℝ) {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
+theorem ellipse_unit (θ : ℝ) {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
     let v := (cos θ / √H, sin θ / √D)
     H * v.1^2 + D * v.2^2 = 1 := by
   dsimp
@@ -606,7 +610,7 @@ theorem moving_cap_fixed_reference_uniform_secant :
         |E i (m i) / (d i)^2 - a| ≤ K * (t i + |w i - k|) := by
     filter_upwards [hS, hp.eventually hRef] with i hi h
     obtain ⟨ht, hd, ⟨hy, hyQ⟩, hm, hMin, _⟩ := hi
-    obtain ⟨hClose, hGrad, hGap, r, hr, hrMin, hrUnique, hE⟩ :=
+    obtain ⟨hClose, hGrad, hGap, r, hr, hrMin, hrUnique, hE, _⟩ :=
       (h ht).2 (y i) hy hyQ (sub_pos.mp hd)
     have hEr : E i (m i) = E i r :=
       le_antisymm (hMin (Ioo_subset_Icc_self hr)) (hrMin hm)
