@@ -914,6 +914,19 @@ async function runModuleCache() {
         && (!process.env.INPUT_VERSION || (job === 'omega-batch' && !kind)) && process.env.INPUT_STAGED !== 'true') {
       args.push('--lake-seed');
     }
+    if (job === 'omega-batch' && !kind && targetsFile && process.env.INPUT_VERSION
+        && process.env.INPUT_STAGED !== 'true') {
+      const profile = join(workspace, 'Meta/omega-published-restore');
+      const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
+      if (args.includes('--lake-seed')) restore.push('--lake-seed');
+      return execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+        'http:trureturing-compiled-judge-runtime', '--', '/usr/bin/env', '-C', workspace,
+        'trureturing-compiler-publication', ...restore, '--reports', 'trureturing-compiled-judge-runtime'], {
+        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+          MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+        stdio: 'inherit',
+      });
+    }
     if (targetsFile) args.push('--targets-file', targetsFile);
     else if (targets.length) args.push('--targets', ...targets);
   } else if (operation === 'module-plan') {
