@@ -1,7 +1,9 @@
 """Restore exact report inputs from the protected publisher's in-progress Releases."""
 
 import argparse
+import atexit
 from contextlib import nullcontext
+from functools import cache
 from http.client import HTTPException
 from inspect import signature
 from itertools import islice
@@ -13,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from threading import Lock
 import time
 import zlib
 
@@ -119,12 +122,34 @@ def matching_groups(layout, source, mathlib, wanted, targets):
     return shards, selections
 
 
+@cache
+def _archive_checks(runtime):
+    # Reuse one reader per worker, including large restores with many tiny archives.
+    child = subprocess.Popen([runtime, "report-archive-checks"], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    lock = Lock()
+
+    @atexit.register
+    def close():
+        child.stdin.close()
+        child.stdout.close()
+        child.wait()
+
+    def check(operation, request):
+        with lock:
+            print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
+            return json.loads(child.stdout.readline())
+    return check
+
+
 def report_candidates(remote, plan):
     """Select addresses from one catalog per Release, without opening any asset."""
     version = plan["version"]
     source = TAG.fullmatch(version)[1]
     check_tag(remote, version, source)
     wanted = {row["asset"]: group for group, row in plan["shards"].items()}
+    runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE")
+    candidates = []
     rows, conflicts = {}, set()
     for tag, assets in remote.candidates(plan):
         names = wanted.keys() & assets.keys()
@@ -139,6 +164,9 @@ def report_candidates(remote, plan):
             group = wanted[name]
             digest = asset.get("digest")
             size = asset.get("size")
+            if runtime:
+                candidates.append((group, tag, asset.get("state"), size, digest))
+                continue
             if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
                     or not isinstance(digest, str) or not digest.startswith("sha256:")
                     or not valid_digest(digest[7:])):
@@ -147,18 +175,89 @@ def report_candidates(remote, plan):
             previous = rows.setdefault(group, row)
             if (previous["sha256"], previous["bytes"]) != (row["sha256"], size):
                 conflicts.add(group)
+    if runtime and candidates:
+        selected = _archive_checks(runtime)("candidates", candidates)
+        return {group: dict(plan["shards"][group], version=tag, bytes=size, sha256=digest)
+                for group, (tag, size, digest) in selected.items()}
     for group in conflicts:
         del rows[group]
         warn(group, ValueError("conflicting early report addresses"))
     return rows
 
 
+def _install_staged_reports(root, stage, selected, grouped, destination, trusted, hash_reader):
+    """Apply checkout-specific trace and conflict checks to already authenticated files."""
+    shards = lean_module_shards
+    if not trusted:
+        invalid = shards.verify_backend_hashes(root, stage, selected, grouped, destination=destination,
+                                               reports_only=True, hash_reader=hash_reader)
+    else:
+        traces = []
+        for name in selected:
+            relative = report_paths(name)[2]
+            live = destination / relative
+            if (not has_unsafe_parent(destination, relative) and not live.is_symlink() and live.is_file()
+                    and live.read_bytes() != (stage / relative).read_bytes()):
+                traces.append(live)
+        invalid = set()
+        if traces:
+            request = dict(files=[], traces=[], localTraces=[str(path.absolute()) for path in traces])
+            statuses = hash_reader(request) if hash_reader else shards.read_artifact_hashes(root, request)
+            invalid = {path for path, status in zip(traces, statuses, strict=True) if status != "valid"}
+    install, restored = set(), set()
+    for name, paths in grouped.items():
+        missing = set()
+        conflict = False
+        for relative in paths:
+            live = destination / relative
+            if live.is_symlink() or has_unsafe_parent(destination, relative):
+                raise ValueError("unsafe local report artifact")
+            if not live.exists():
+                missing.add(relative)
+            elif not live.is_file():
+                conflict = True
+            elif relative.suffix == ".trace":
+                conflict |= live in invalid or not shards.traces_match(live, stage / relative)
+            else:
+                conflict |= shards.archive_sha(live, None) != shards.archive_sha(stage / relative, None)
+        if not conflict:
+            install.update(missing)
+            restored.add(name)
+    shards.install_scoped(destination, stage, install, None)
+    return restored
+
+
 def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *,
                            projection_receipts=False, hash_reader=None, trusted_report_cache=False):
-    with archive.open("rb") as payload:
-        header = payload.read(75)
+    if row.get("artifact_kind") == "report" and (runtime := os.environ.get("TRURETURING_REPORT_SHARD")):
+        wanted = set(members)
+        if not wanted <= modules.keys() or any(not modules[n].report for n in wanted):
+            raise ValueError("requested report is outside the checkout")
+        if destination.is_symlink() or destination.parent.is_symlink():
+            raise ValueError("unsafe report destination")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
+            stage = Path(temporary) / "verified"
+            request = [str(archive.absolute()), row["bytes"], row["sha256"], fingerprint,
+                       sorted(row["members"]), sorted(wanted), str(stage.absolute())]
+            result = _archive_checks(runtime)("report-shard", request)
+            if "error" in result or result["members"].keys() != wanted:
+                raise ValueError("invalid report shard")
+            grouped = {n: set(map(Path, paths)) for n, paths in result["members"].items()}
+            selected = {n: modules[n] for n in wanted}
+            restored = _install_staged_reports(root, stage, selected, grouped, destination,
+                                               trusted_report_cache and HAS_TRUSTED_REPORT_CACHE, hash_reader)
+            if projection_receipts and HAS_PROJECTION_RECEIPTS and result["proofs"]:
+                lean_module_shards.stage_report_candidates(stage, destination, set(), result["proofs"])
+            return restored
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
-    if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
+    if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
+        matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
+    else:
+        with archive.open("rb") as payload:
+            header = payload.read(75)
+        matches = header[:4] == b"\x1f\x8b\x08\x08" and header[10:] == fingerprint.encode("ascii") + b"\x00"
+    if matches is not True:
         raise ValueError("embedded report fingerprint differs from its input map")
     options = {"projection_receipts": True} if projection_receipts and HAS_PROJECTION_RECEIPTS else {}
     if trusted_report_cache and HAS_TRUSTED_REPORT_CACHE:
