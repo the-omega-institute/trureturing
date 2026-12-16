@@ -202,8 +202,6 @@ private theorem zero_margin_slice_width {d c t : ℝ} (hd : 0 < d) (ht : 0 < t) 
   ring
 
 
-
-
 private theorem clipped_square_root_as_threshold_measure {k v : ℝ} (hk : 0 < k) :
     volume.real {u : ℝ | u ∈ Icc 0 1 ∧ v < k * (1 - u^2)} =
       min 1 (Real.sqrt (1 - v / k)) := by
@@ -248,15 +246,14 @@ private theorem clipped_square_root_as_threshold_measure {k v : ℝ} (hk : 0 < k
       simp [Measure.real, Real.volume_Ico, hw.le]
 
 
-
-private theorem cutoff_slice_distribution {a g C t d : ℝ} (hg : 0 < g) (ht : 0 < t) (hd : 0 < d)
+private theorem exact_cutoff_slice_correction {a g C t d : ℝ} (hg : 0 < g) (ht : 0 < t) (hd : 0 < d)
     (hC : C ≠ 0) (hMargin : 4 * t^2 * d^2 * a ≤ g) :
     let U := √(g^2 + 4 * t^4 * (d * C)^2)
     let κ := 2 * C^2 / (U + g)
     let W := 4 * |C| / U
     let S := volume.real (quadraticSliceDisagreement (d^2 * a) g (d * C) t) / (t * d)
-    |S - W * volume.real {u : ℝ | u ∈ Icc 0 1 ∧ -a < t^2 * κ * (1 - u^2)}| ≤
-      W * (2 * d^2 * max 0 a * t^2 / (U + g)) := by
+    S = W * volume.real {u : ℝ | u ∈ Icc 0 1 ∧ -a < t^2 * κ * (1 - u^2)} +
+      W * (√(1 - 2 * d^2 * max 0 a * t^2 / (U + g)) - 1) := by
   intro U κ W S
   have hU : 0 < U := Real.sqrt_pos.mpr (by positivity)
   have hUg : g ≤ U := by
@@ -289,7 +286,7 @@ private theorem cutoff_slice_distribution {a g C t d : ℝ} (hg : 0 < g) (ht : 0
       dsimp [W]
       field_simp [ht.ne', hd.ne', hU.ne']
       ring
-    rw [hS, min_eq_right hRoot, sub_self, abs_zero, max_eq_left ha]
+    rw [hS, min_eq_right hRoot, max_eq_left ha]
     simp
   · have ha' := lt_of_not_ge ha
     have hma : 0 < d^2 * a := by positivity
@@ -322,17 +319,114 @@ private theorem cutoff_slice_distribution {a g C t d : ℝ} (hg : 0 < g) (ht : 0
       apply (Real.le_sqrt zero_le_one _).mpr
       · nlinarith only [div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ha'.le) hT.le]
       · exact sub_nonneg.mpr ((div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ha'.le) hT.le).trans zero_le_one)
-    have hSqrt : √(1 - q) ≤ 1 := (Real.sqrt_le_iff).mpr ⟨zero_le_one, by nlinarith only [hq]⟩
-    have hLow : 1 - q ≤ √(1 - q) := by
-      nlinarith only [Real.sq_sqrt hR,
-        mul_nonneg (Real.sqrt_nonneg (1 - q)) (sub_nonneg.mpr hSqrt)]
-    rw [hS, min_eq_left hClip, mul_one, max_eq_right ha'.le]
-    have hNonpos : W * √(1 - q) - W ≤ 0 := by nlinarith only [mul_le_mul_of_nonneg_left hSqrt hW]
-    rw [abs_of_nonpos hNonpos]
+    rw [hS, min_eq_left hClip, max_eq_right ha'.le]
+    change W * √(1 - q) = W * 1 + W * (√(1 - 2 * d^2 * a * t^2 / (U + g)) - 1)
     rw [show 2 * d^2 * a * t^2 / (U + g) = q by dsimp [q]; ring]
-    nlinarith only [mul_le_mul_of_nonneg_left hLow hW]
+    ring
+
+/-- The correction above the angular transition has a secant bound across
+the transition, including cutoffs on opposite sides of it. -/
+private theorem angular_correction_secant {c x y : ℝ} (hc : 0 ≤ c)
+    (hx : c * max x 0 ≤ 1 / 2) (hy : c * max y 0 ≤ 1 / 2) :
+    |√(1 - c * max y 0) - √(1 - c * max x 0)| ≤ c * |y - x| := by
+  let a := 1 - c * max y 0
+  let b := 1 - c * max x 0
+  have ha : 1 / 2 ≤ a := by dsimp [a]; linarith only [hy]
+  have hb : 1 / 2 ≤ b := by dsimp [b]; linarith only [hx]
+  have hOne : (1 : ℝ) ≤ √a + √b := by
+    have hHalfA : (1 / 2 : ℝ) ≤ √a := by
+      apply Real.le_sqrt_of_sq_le
+      linarith only [ha]
+    have hHalfB : (1 / 2 : ℝ) ≤ √b := by
+      apply Real.le_sqrt_of_sq_le
+      linarith only [hb]
+    linarith only [hHalfA, hHalfB]
+  change |√a - √b| ≤ c * |y - x|
+  have hProd : (√a - √b) * (√a + √b) = a - b := by
+    rw [show (√a - √b) * (√a + √b) = (√a)^2 - (√b)^2 by ring,
+      sq_sqrt (by linarith only [ha]), sq_sqrt (by linarith only [hb])]
+  calc
+    |√a - √b| ≤ |√a - √b| * (√a + √b) :=
+      le_mul_of_one_le_right (abs_nonneg _) hOne
+    _ = |a - b| := by rw [← hProd, abs_mul, abs_of_nonneg (by positivity : 0 ≤ √a + √b)]
+    _ = c * |max y 0 - max x 0| := by
+      rw [show a - b = -(c * (max y 0 - max x 0)) by dsimp [a, b]; ring,
+        abs_neg, abs_mul, abs_of_nonneg hc]
+    _ ≤ c * |y - x| :=
+      mul_le_mul_of_nonneg_left (abs_max_sub_max_le_abs y x 0) hc
+
+private theorem cutoff_slice_secant_bound {a₁ a₂ g C t d : ℝ}
+    (hg : 0 < g) (ht : 0 < t) (hd : 0 < d) (hC : C ≠ 0)
+    (h₁ : 4 * t^2 * d^2 * a₁ ≤ g) (h₂ : 4 * t^2 * d^2 * a₂ ≤ g) :
+    let U := √(g^2 + 4 * t^4 * (d * C)^2)
+    let κ := 2 * C^2 / (U + g)
+    let W := 4 * |C| / U
+    let α := 2 * d^2 * t^2 / (U + g)
+    let S (a : ℝ) := volume.real (quadraticSliceDisagreement (d^2 * a) g (d * C) t) / (t * d)
+    let M (a : ℝ) := volume.real {u : ℝ | u ∈ Icc 0 1 ∧ -a < t^2 * κ * (1 - u^2)}
+    |(S a₂ - S a₁) - W * (M a₂ - M a₁)| ≤ W * α * |a₂ - a₁| := by
+  intro U κ W α S M
+  have hU : g ≤ U := by
+    calc
+      g = √(g^2) := (Real.sqrt_sq hg.le).symm
+      _ ≤ U := Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
+  have hDen : 0 < U + g := by linarith only [hg, hU]
+  have hα : 0 ≤ α := by dsimp [α]; positivity
+  have hW : 0 ≤ W := by dsimp [W]; positivity
+  have hFit {a : ℝ} (ha : 4 * t^2 * d^2 * a ≤ g) : α * max a 0 ≤ 1 / 2 := by
+    by_cases h : a ≤ 0
+    · rw [max_eq_right h, mul_zero]
+      norm_num
+    · rw [max_eq_left (le_of_not_ge h)]
+      dsimp [α]
+      rw [div_mul_eq_mul_div, div_le_iff₀ hDen]
+      nlinarith only [ha, hU, hg]
+  have hEq (a : ℝ) (ha : 4 * t^2 * d^2 * a ≤ g) :
+      S a = W * M a + W * (√(1 - α * max a 0) - 1) := by
+    rw [show α * max a 0 = 2 * d^2 * max 0 a * t^2 / (U + g) by
+      dsimp [α]; rw [max_comm a 0]; ring]
+    exact exact_cutoff_slice_correction hg ht hd hC ha
+  rw [hEq a₂ h₂, hEq a₁ h₁]
+  rw [show W * M a₂ + W * (√(1 - α * max a₂ 0) - 1) -
+      (W * M a₁ + W * (√(1 - α * max a₁ 0) - 1)) - W * (M a₂ - M a₁) =
+      W * (√(1 - α * max a₂ 0) - √(1 - α * max a₁ 0)) by ring,
+    abs_mul, abs_of_nonneg hW, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (angular_correction_secant hα (hFit h₁) (hFit h₂)) hW
 
 
+private theorem cutoff_slice_distribution {a g C t d : ℝ} (hg : 0 < g) (ht : 0 < t) (hd : 0 < d)
+    (hC : C ≠ 0) (hMargin : 4 * t^2 * d^2 * a ≤ g) :
+    let U := √(g^2 + 4 * t^4 * (d * C)^2)
+    let κ := 2 * C^2 / (U + g)
+    let W := 4 * |C| / U
+    let S := volume.real (quadraticSliceDisagreement (d^2 * a) g (d * C) t) / (t * d)
+    |S - W * volume.real {u : ℝ | u ∈ Icc 0 1 ∧ -a < t^2 * κ * (1 - u^2)}| ≤
+      W * (2 * d^2 * max 0 a * t^2 / (U + g)) := by
+  intro U κ W S
+  let p := 2 * d^2 * max 0 a * t^2 / (U + g)
+  have hU : g ≤ U := by
+    calc
+      _ = √(g^2) := (Real.sqrt_sq hg.le).symm
+      _ ≤ _ := Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
+  have hDen : 0 < U + g := by linarith only [hg, hU]
+  have hP : 0 ≤ p := by dsimp [p]; positivity
+  have hP₁ : p ≤ 1 := by
+    dsimp [p]
+    rw [div_le_iff₀ hDen]
+    by_cases ha : a ≤ 0
+    · simp only [max_eq_left ha, mul_zero, zero_mul, one_mul]
+      exact hDen.le
+    · rw [max_eq_right (le_of_not_ge ha), one_mul]
+      nlinarith only [hMargin, hU, hg]
+  have hSq := Real.sq_sqrt (sub_nonneg.mpr hP₁)
+  have hTop : √(1 - p) ≤ 1 := (Real.sqrt_le_iff).mpr ⟨zero_le_one, by linarith only [hP]⟩
+  have hLow : 1 - p ≤ √(1 - p) := by
+    nlinarith only [hSq, mul_nonneg (Real.sqrt_nonneg (1 - p)) (sub_nonneg.mpr hTop)]
+  have hEq : S = W * volume.real {u : ℝ | u ∈ Icc 0 1 ∧ -a < t^2 * κ * (1 - u^2)} +
+      W * (√(1 - p) - 1) := exact_cutoff_slice_correction hg ht hd hC hMargin
+  rw [hEq, add_sub_cancel_left, abs_mul, abs_of_nonneg (show 0 ≤ W by dsimp [W]; positivity)]
+  exact mul_le_mul_of_nonneg_left (by rw [abs_of_nonpos (sub_nonpos.mpr hTop)]; linarith only [hLow])
+    (by dsimp [W]; positivity)
 
 theorem actual_cutoff_slice_threshold
     {rho w t d b : ℝ} {x z : ℝ × ℝ}
@@ -372,7 +466,7 @@ theorem actual_cutoff_slice_threshold
       {u : ℝ | u ∈ Icc 0 1 ∧ energy - t^2 * κ * (1 - u^2) < b} =
       {u : ℝ | u ∈ Icc 0 1 ∧ -(b - energy) < t^2 * κ * (1 - u^2)} := by
     ext u
-    simp only [mem_setOf_eq]
+    simp only [mem_ofPred_eq]
     apply and_congr_right
     intro _
     constructor <;> intro h <;> linarith only [h]
@@ -384,6 +478,62 @@ theorem actual_cutoff_slice_threshold
       simp [hZero, quadraticSliceDisagreement]
     simp [hw, hEmpty]
   · exact cutoff_slice_distribution hg ht hd hZero hMargin
+
+theorem actual_cutoff_slice_secant
+    {rho w t d b₁ b₂ : ℝ} {x z : ℝ × ℝ}
+    (hRoot : anchorRadialNumerator rho = 0)
+    (ht : 0 < t) (hd : 0 < d)
+    (hCap : capAt rho (t, w) ∈ Ioo 0 1)
+    (hx₀ : 0 < x.1) (hz₀ : 0 < z.1)
+    (hx : depths (t, x) ∈ depthTriangle 1) (hz : depths (t, z) ∈ depthTriangle 1)
+    (hxSep : 0 < capSep rho (t, w, x)) (hzSep : 0 < capSep rho (t, w, z)) :
+    let dir := movingJointDirection rho (capAt rho (t, w)) w (t, x)
+    contactHessian rho (t, w) (depths (t, x), dir) = contactInfimum rho (t, w) →
+    let energy := normalizedReferenceExcess rho w (t, x, z) / d^2
+    let g := rotatedSeparation rho w (t, x, z)
+    let C := scaledRotatedMixed rho w (t, x, z) / d
+    let U := √(g^2 + 4 * t^4 * (d * C)^2)
+    let κ := 2 * C^2 / (U + g)
+    let W := 4 * |C| / U
+    let S (b : ℝ) := volume.real (Prod.mk z ⁻¹' branchDisagreementEvent rho w (d^2 * b) dir t) / (t * d)
+    let M (b : ℝ) := volume.real {u : ℝ | u ∈ Icc 0 1 ∧ energy - t^2 * κ * (1 - u^2) < b}
+    0 < g → 4 * t^2 * d^2 * (b₁ - energy) ≤ g → 4 * t^2 * d^2 * (b₂ - energy) ≤ g →
+    |(S b₂ - S b₁) - W * (M b₂ - M b₁)| ≤ W * (2 * d^2 * t^2 / (U + g)) * |b₂ - b₁| := by
+  intro dir hOpt energy g C U κ W S M hg hMargin₁ hMargin₂
+  have hRho := (radial_threshold_data hRoot).1
+  have hDen : 0 < 1 - t * w := (div_pos_iff_of_pos_left hRho.1).mp hCap.1
+  have hC : d * C = scaledRotatedMixed rho w (t, x, z) := by
+    dsimp [C]
+    field_simp [hd.ne']
+  have hSlice (b : ℝ) :
+      S b = volume.real (quadraticSliceDisagreement (d^2 * (b - energy)) g (d * C) t) / (t * d) := by
+    have h := raw_slice_matches_quadratic (ε := d^2 * b) hRho hRoot ht hCap hDen
+      hx₀ hz₀ hx hz hxSep hzSep
+    dsimp only at h
+    rw [hOpt] at h
+    change Prod.mk z ⁻¹' branchDisagreementEvent rho w (d^2 * b) dir t =
+      quadraticSliceDisagreement (d^2 * b - normalizedReferenceExcess rho w (t, x, z))
+        g (scaledRotatedMixed rho w (t, x, z)) t at h
+    have hE : d^2 * (b - energy) = d^2 * b - normalizedReferenceExcess rho w (t, x, z) := by
+      dsimp [energy]
+      field_simp [hd.ne']
+    dsimp only [S]
+    rw [h, hC, hE]
+  have hMeasure (b : ℝ) :
+      M b = volume.real {u : ℝ | u ∈ Icc 0 1 ∧ -(b - energy) < t^2 * κ * (1 - u^2)} := by
+    dsimp only [M]
+    apply congrArg volume.real
+    ext u
+    simp only [mem_ofPred_eq]
+    apply and_congr_right
+    intro _
+    constructor <;> intro h <;> linarith only [h]
+  rw [hSlice b₂, hSlice b₁, hMeasure b₂, hMeasure b₁]
+  by_cases hC₀ : C = 0
+  · simp [hC₀, W, quadraticSliceDisagreement]
+  · rw [show b₂ - b₁ = (b₂ - energy) - (b₁ - energy) by ring]
+    exact cutoff_slice_secant_bound hg ht hd hC₀ hMargin₁ hMargin₂
+
 
 end
 
