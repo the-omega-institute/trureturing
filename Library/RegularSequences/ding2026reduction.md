@@ -9,6 +9,7 @@ claim: "Equation (10.1) defines the original indicator sequence a_m, and Theorem
 strata_touched:
   - D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder
   - D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder
+  - D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder
   - D5/S1/Recurrence/DingThueMorse/MahlerOrder
 license: citation-only
 triage: anchor
@@ -81,3 +82,13 @@ attaining operator from signed observation minors.
 Theorem `D5/S1/Recurrence/DingThueMorse/MahlerOrder.ding_q5_thue_morse`.
 [Blueprint](../../Blueprint/D5/S1/Recurrence/DingThueMorse/MahlerOrder.md#L51) ·
 [Thue–Morse dossier](../../Problems/ding-2026-thue-morse-mahler-order.md)
+
+### Original indicator at modulus four
+
+Theorem 7 gives twelve rational digit coordinates at modulus four.
+The generating series of those coordinates satisfy a polynomial
+relation, which leaves eleven coordinates in the reduced system.
+The minimal-equation calculation uses this quotient and the
+independence of the first eleven dilations over rational polynomials.
+[Theorem 7](https://arxiv.org/html/2612.17056v2#Thmtheorem7) ·
+[Modulus-four dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-four.md)
