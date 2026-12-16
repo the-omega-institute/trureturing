@@ -17,6 +17,10 @@ triage: anchor
 
 # He and Post, Asymptotically half of binary words are shuffle squares
 
+## Verified locator
+
+[arXiv v1](https://arxiv.org/abs/2512.12077v1) · [DOI 10.48550/arXiv.2512.12077](https://doi.org/10.48550/arXiv.2512.12077)
+
 Section 2.1, equation (2.1), defines the greedy buffer update. It deletes the head on a match and appends the input bit otherwise. The discussion immediately after the example observes that the greedy buffer has at most two runs.
 
 Proposition 2.2 in Section 2.1 gives the empty-buffer probability at time $2t$ as $2^{-2t}\binom{2t}{t}$. Equivalently, $\binom{2t}{t}$ binary input words of length $2t$ leave the greedy buffer empty.
