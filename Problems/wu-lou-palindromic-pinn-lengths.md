@@ -82,6 +82,9 @@ projection quantifies over all palindromic witnesses. Its second also requires
 `∃ a ∈ d.digits, ∃ b ∈ d.digits, a ≠ b`.
 [Lean endpoint](../D5/S1/Digit/Admissibility/WuLouPalindromicPINNLengths.lean) · [Library source](../Library/Digit/wu2025pinn.md)
 
+The typed Proved claim binds the palindrome clause to the single combined
+theorem. [Frozen state](../Golden/Frozen/state/D5/S1/Digit/Admissibility/WuLouPalindromicPINNLengths.lean.json) · [Rendered theorem](../Blueprint/D5/S1/Digit/Admissibility/WuLouPalindromicPINNLengths.md)
+
 ## Triage
 
 Tier 1. The proposed §3.2 judgment is `proof_shape: content` and

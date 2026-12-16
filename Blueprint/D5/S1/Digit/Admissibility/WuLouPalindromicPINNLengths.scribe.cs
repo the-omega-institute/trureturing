@@ -51,7 +51,10 @@ internal sealed class WuLouPalindromicPINNLengthsDocument : IScribeDocumentDefin
                         + "from the higher positions shows that 2m divides the chosen digit. "
                         + "Starting at m = 1 and doubling four times gives a nonzero leading "
                         + "digit divisible by sixteen, impossible for a decimal digit."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("wu-lou-palindromic-pinn-lengths"),
+                    ResolutionKind.Proved)))));
 
     private static Formula LengthClassificationFormula()
     {
