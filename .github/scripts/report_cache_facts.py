@@ -25,6 +25,20 @@ def fact_inputs(targets, *, root=None):
     producer = producer_pin(root)
     reports = {n for n, row in targets.items() if "report_inputs" in row}
     graph = {n: row["deps"] for n, row in targets.items()}
+    if runtime := os.environ.get("TRURETURING_REPORT_FACT_INPUTS"):
+        request = [producer, {n: sorted(deps) for n, deps in graph.items()},
+                   {n: sorted(targets[n]["report_inputs"]) for n in reports},
+                   {n: targets[n]["key"] for n in reports if isinstance(targets[n].get("key"), str)}]
+        # The complete compiler graph can be large. Stream it into the reader
+        # before it starts sending back the smaller report dependency graph.
+        with subprocess.Popen([runtime, "report-fact-inputs"], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True, encoding="utf-8") as child:
+            json.dump(request, child.stdin, separators=(",", ":"))
+            child.stdin.close()
+            keys, parents = json.load(child.stdout)
+            if child.wait():
+                raise ValueError("invalid report cache inputs")
+        return keys, {name: set(deps) for name, deps in parents.items()}
     nearest = {}
     parents = {}
     for name in TopologicalSorter(graph).static_order():
