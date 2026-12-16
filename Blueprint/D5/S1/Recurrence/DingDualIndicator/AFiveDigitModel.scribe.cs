@@ -51,7 +51,7 @@ internal sealed class DingAFiveDigitModelDocument : IScribeDocumentDefinition
             Formula("modulus-five-odd-law", "digitVector_odd", "Odd transition",
                 "For every natural index, the odd matrix sends the digit vector at that "
                 + "index to the vector at twice the index plus one."),
-            Definition("modulus-five-output", "fullOutput", "Output row",
+            Definition("modulus-five-output", "output", "Output row",
                 "The row selects the five active first entries and the divisible first entry.",
                 AssessedProvenance.FromRepo(Source)),
             Formula("modulus-five-output-law", "digitVector_read", "Readout of the source value",
