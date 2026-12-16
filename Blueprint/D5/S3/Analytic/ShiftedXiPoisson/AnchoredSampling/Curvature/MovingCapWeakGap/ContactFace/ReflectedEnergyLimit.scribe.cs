@@ -43,13 +43,13 @@ internal sealed class ReflectedEnergyLimitDocument : IScribeDocumentDefinition
                         + "The full sample derivative vanishes at the actual interior reference depth. "
                         + "Its variation toward the face minimum gives the limiting inward slope "
                         + "after division by d. The rotated mixed coefficient at the same sample "
-                        + "supplies the signed angular term."))),
+                        + "supplies the signed angular term. The local estimate also supplies the feasible "
+                        + "chart for each attaining reference."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ContactFace/UpperFaceMinimum")),
             DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ContactFace/AngularThreshold")),
             DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ContactDeficit")),
-            DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ContactBranchVariableGeometry")),
             DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ContactBranchDisagreementVolume")),
             DocumentEdge.Dependency.Create(GidRef.Create(Contact + "ContactOptimizerInvariantLaw"))
         ]));
