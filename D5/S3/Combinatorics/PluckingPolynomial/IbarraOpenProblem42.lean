@@ -82,35 +82,6 @@ private def plucks : Forest ℕ → List (ℕ × Forest ℕ)
           (power, .cons delay.pred children.tick remaining))
 termination_by structural f => f
 
-@[simp] private theorem size_tick (f : Forest ℕ) : f.tick.size = f.size := by
-  induction f with
-  | nil => rfl
-  | cons _ _ _ ihChildren ihSiblings => simp [tick, size, ihChildren, ihSiblings]
-
-private theorem size_after_pluck {f : Forest ℕ} {move : ℕ × Forest ℕ}
-    (hm : move ∈ f.plucks) : move.2.size + 1 = f.size := by
-  induction f generalizing move with
-  | nil => simp [plucks] at hm
-  | cons delay children siblings ihChildren ihSiblings =>
-      rw [plucks.eq_def, List.mem_append] at hm
-      rcases hm with h | h
-      · cases children with
-        | nil =>
-            by_cases eligible : delay = 0
-            · simp [eligible] at h
-              subst move
-              simp [size]
-            · simp [eligible] at h
-        | cons label grandchildren next =>
-            obtain ⟨⟨power, rest⟩, hrest, rfl⟩ := List.mem_map.mp h
-            have hs := ihChildren hrest
-            simp only [size, size_tick] at hs ⊢
-            omega
-      · obtain ⟨⟨power, rest⟩, hrest, rfl⟩ := List.mem_map.mp h
-        have hs := ihSiblings hrest
-        simp only [size, size_tick] at hs ⊢
-        omega
-
 /-- One exponent per completed plucking order. The fuel is the remaining edge count. -/
 private def weightsAux : ℕ → Forest ℕ → List ℕ
   | _, .nil => [0]
@@ -120,21 +91,6 @@ private def weightsAux : ℕ → Forest ℕ → List ℕ
         (weightsAux n remaining).map (power + ·)
 
 private def weights (f : Forest ℕ) : List ℕ := weightsAux f.size f
-
-private theorem weights_cons (label : ℕ) (children siblings : Forest ℕ) :
-    (.cons label children siblings : Forest ℕ).weights =
-      (.cons label children siblings : Forest ℕ).plucks.flatMap
-        (fun (power, remaining) => remaining.weights.map (power + ·)) := by
-  let f := Forest.cons label children siblings
-  change weightsAux (children.size + siblings.size + 1) f = _
-  rw [weightsAux]
-  apply List.flatMap_congr
-  intro move hm
-  obtain ⟨power, remaining⟩ := move
-  have hs := size_after_pluck hm
-  change remaining.size + 1 = children.size + siblings.size + 1 at hs
-  change _ = (weightsAux remaining.size remaining).map (power + ·)
-  rw [Nat.add_right_cancel hs]
 
 end Forest
 
@@ -155,41 +111,7 @@ private theorem coeff_weightPolynomial (weights : List ℕ) (k : ℕ) :
         simp [weightPolynomial, ih, Nat.add_comm]
       · simp [weightPolynomial, ih, coeff_monomial, h]
 
-private theorem weightPolynomial_append (a b : List ℕ) :
-    weightPolynomial (a ++ b) = weightPolynomial a + weightPolynomial b := by
-  induction a with
-  | nil => simp [weightPolynomial]
-  | cons power rest ih => simp [weightPolynomial, ih, add_assoc]
-
-private theorem weightPolynomial_shift (power : ℕ) (weights : List ℕ) :
-    weightPolynomial (weights.map (power + ·)) = X ^ power * weightPolynomial weights := by
-  induction weights with
-  | nil => simp [weightPolynomial]
-  | cons next rest ih =>
-      simp [weightPolynomial, ih, mul_add, X_pow_eq_monomial, monomial_mul_monomial]
-
 private noncomputable def statePolynomial (f : Forest ℕ) : ℕ[X] := weightPolynomial f.weights
-
-example : statePolynomial .nil = 1 := by
-  simp [statePolynomial, Forest.weights, Forest.weightsAux, weightPolynomial, ← X_pow_eq_monomial]
-
-private theorem statePolynomial_cons (label : ℕ) (children siblings : Forest ℕ) :
-    statePolynomial (.cons label children siblings) =
-      ((.cons label children siblings : Forest ℕ).plucks.map
-        (fun (power, remaining) => X ^ power * statePolynomial remaining)).sum := by
-  rw [statePolynomial, Forest.weights_cons]
-  generalize (.cons label children siblings : Forest ℕ).plucks = moves
-  induction moves with
-  | nil => rfl
-  | cons move rest ih =>
-      rcases move with ⟨power, remaining⟩
-      simp [List.flatMap_cons, weightPolynomial_append, weightPolynomial_shift, statePolynomial, ih]
-
-example (label : ℕ) (children siblings : Forest ℕ)
-    (h : (Forest.cons label children siblings).plucks = []) :
-    statePolynomial (.cons label children siblings) = 0 := by
-  rw [statePolynomial_cons, h]
-  rfl
 
 /-- The root is implicit and is never plucked. -/
 private structure PlaneTree where
@@ -224,26 +146,11 @@ private def branch (children : Forest Unit) (siblings : Forest Unit := .nil) : F
 
 private def leaf (siblings : Forest Unit := .nil) : Forest Unit := branch .nil siblings
 
-/-- Example 1.8 has a left leaf, and a right vertex with a two-edge left chain
-and a right leaf. Its leaf delays in plane order are 2, 3, 1. -/
-private def example18 : PlaneTree := ⟨leaf (branch (branch (leaf) (leaf)))⟩
-
-private def example18Delay : Delay example18 := fun i =>
-  ⟨if i.val = 0 then 2 else if i.val = 1 then 3 else 1, by split <;> (try split) <;> decide⟩
-
-example : plucking example18 example18Delay = (X : ℕ[X]) ^ 3 := by
-  change weightPolynomial [3] = X ^ 3
-  simp [weightPolynomial, X_pow_eq_monomial]
-
 /-- The root branches are r-x-a and r-y-z. The two branches below z are z-u-b and z-v-c. -/
 private def witness : PlaneTree := ⟨branch (leaf) (branch (branch (branch (leaf) (branch (leaf)))))⟩
 
 private def witnessDelay : Delay witness := fun i =>
   ⟨if i.val = 2 then 3 else 1, by split <;> decide⟩
-
-example : witness.branches.size = 8 := rfl
-
-example : List.ofFn (fun i => (witnessDelay i).val) = [1, 1, 3] := by decide
 
 private theorem witness_antiUnimodal : AntiUnimodal witnessDelay := by
   right

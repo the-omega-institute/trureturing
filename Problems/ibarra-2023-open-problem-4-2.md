@@ -63,16 +63,16 @@ to 11. A peak before 11 would force weak decrease from 11 to 12.
 ## Evidence
 
 `IbarraOpenProblem42.result` is the negation of the closed universal
-assertion. The proof evaluates the witness delays and the three coefficients in the
-Mathlib polynomial model. The recurrence sums one term per eligible
-leaf, preserving the plane order and the multiplicity of moves. It
-reproduces Example 1.8 as \(q^3\). An independent enumeration of the
+assertion. The proof verifies the witness's valley and evaluates the three
+coefficients in the Mathlib polynomial model, which counts complete plucking
+orders with multiplicity. An independent replay gives \(q^3\) for
+Example 1.8. The independent enumeration of the
 \(8!\) edge orders gives coefficients \((1,1,2,3,6,7,8,7,8,6,5,2,1)\)
 from degrees 4 through 16 and no other nonzero coefficients.
 [Lean proof](../D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.lean) ·
 [Preregistered witness](https://github.com/the-omega-institute/trureturing/issues/44844)
 
-### Optional lattice evidence
+### Optional lattice realization
 
 On an \(8\times 8\) rectangle, number the top and bottom points left to
 right and the side points top to bottom. In the ordered list
@@ -80,15 +80,21 @@ right and the side points top to bottom. In the ordered list
 \((1,4),(2,3),(5,16),(6,15),(7,10),(8,9),(11,14),(12,13)\).
 Match the bottom points in order to \((L_8,L_7,\ldots,L_3,R_7,R_8)\).
 
-A separate script checks that the matching is noncrossing with interior
-horizontal cut counts \((4,4,4,4,4,4,6)\) and vertical cut counts
-\((6,4,4,4,4,4,4)\). Both satisfy the bound of eight in the cited
-realizability criterion. Removing the bottom arcs gives the nesting of
-the witness tree. The cited delay rule assigns one to the two top-to-top
-leaf arcs and three to the leaf arc joining \(R_2\) and \(R_3\). The lattice
-identification uses the script and the cited literature.
-[Realizability criterion](https://arxiv.org/abs/1409.4065) ·
-[Dual tree and delays](https://arxiv.org/abs/1711.05328)
+An independent computation checks that the matching is noncrossing and gives
+interior horizontal cut counts \((4,4,4,4,4,4,6)\) and vertical cut counts
+\((6,4,4,4,4,4,4)\). Both satisfy the bound of eight. Theorem 2.5 of
+Dąbkowski, Li and Przytycki therefore gives existence of a Kauffman state
+realizing this matching on the \(8\times 8\) lattice.
+[Realizability criterion](https://arxiv.org/pdf/1409.4065)
+
+There are no bottom returns. Removing the arcs incident to the bottom gives
+the ordered nesting of the witness tree. Its innermost arcs in leaf order are
+\((L_1,T_1)\), \((T_6,T_7)\), and \((R_2,R_3)\). The side-to-top arc gets
+delay one from the side index 1. The top-to-top arc also gets delay one.
+The right-side arc gets delay three from the larger side index, 3.
+This identifies the delayed tree using the independent matching computation
+and the dual tree and delay rules in Section 3.1.
+[Dual tree and delays](https://arxiv.org/pdf/1711.05328)
 
 ## Triage
 

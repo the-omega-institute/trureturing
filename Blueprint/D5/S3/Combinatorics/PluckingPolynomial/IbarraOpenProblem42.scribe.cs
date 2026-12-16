@@ -26,8 +26,9 @@ internal sealed class IbarraOpenProblem42Document : IScribeDocumentDefinition
                         + "must weakly increase up to that peak and weakly decrease thereafter. A valley or peak "
                         + "can occur at an endpoint.")),
                     Paragraph(Text(
-                        "The root-only tree contributes 1. For a nonempty tree use the displayed sum in "
-                        + "Definition 1.7, as illustrated by Example 1.8. Each leaf of delay one contributes "
+                        "The source gives the root-only tree polynomial 1. The displayed sum in "
+                        + "Definition 1.7 and the mixed-delay Example 1.8 specify the deletion rule for "
+                        + "a nonempty tree. Each leaf of delay one contributes "
                         + "the polynomial after its removal multiplied by q raised to the number of edges "
                         + "to the right of its path to the root. A surviving leaf of delay d gets delay "
                         + "max(1, d − 1), and a newly exposed leaf gets delay one. A nonempty tree with "
@@ -45,9 +46,10 @@ internal sealed class IbarraOpenProblem42Document : IScribeDocumentDefinition
                         + "to right. These delays are anti-unimodal with a valley at the left endpoint.")),
                     Paragraph(Text(
                         "In first-child, next-sibling form, the exponent of each pluck is the sum of "
-                        + "the sizes of the right sibling forests along the path. The polynomial counts "
-                        + "complete plucking orders by total exponent, with one contribution per order. "
-                        + "The coefficients at degrees 10, 11 and 12 are respectively 8, 7 and 8.")),
+                        + "the sizes of the right sibling forests along the path. The Lean model constructs "
+                        + "the polynomial by summing one monomial for each complete plucking order, with "
+                        + "its total exponent. For this witness, the proof computes that the coefficients "
+                        + "at degrees 10, 11 and 12 are respectively 8, 7 and 8.")),
                     Paragraph(Text(
                         "The coefficient at degree 12 is nonzero, so all three indices lie in the "
                         + "coefficient range. A peak at degree 11 or later would require 8 ≤ 7 "
