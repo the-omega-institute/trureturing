@@ -68,7 +68,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some (ℕ → ℕ)
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S1.Recurrence.DingOriginalIndicator.Transcendence
     definition := none
