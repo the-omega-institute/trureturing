@@ -95,3 +95,10 @@ signed minor at level sixteen is $45$ modulo 101.
   of Question 5. Algebraic independence relative to the Stern generating
   function remains open in this assessment.
   [Question 5](https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1)
+
+## ASSUMED-UNVERIFIED
+
+The literature search found no exact modulus-seven order result within the
+sources listed in the research issue. Search completeness and publication
+priority remain unverified.
+[Research issue](https://github.com/the-omega-institute/trureturing/issues/44811)
