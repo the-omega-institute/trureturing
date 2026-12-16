@@ -301,14 +301,34 @@ private theorem scalar_relation (s : ℕ) (p : Fin (s+1) → Poly) :
   congr 1
   exact funext (observation_series s)
 
+-- Keep concrete-level matrices folded during determinant and cofactor elaboration.
+private irreducible_def commonObservation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
+    Matrix (Fin (s+1)) (Fin 11) R := observation x s
+
+private theorem commonObservation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
+    (commonObservation x (s+1)).submatrix Fin.castSucc id =
+      commonObservation x s * reduced (x^(2^s)) := by
+  simp only [commonObservation_def, observation_prefix]
+
+private theorem map_commonObservation {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) (x : R) (s : ℕ) :
+    (commonObservation x s).map f = commonObservation (f x) s := by
+  simp only [commonObservation_def, map_observation]
+
+private theorem scalar_relation_common (s : ℕ) (p : Fin (s+1) → Poly) :
+    (emb ∘ p) ⬝ᵥ (fun i => dilate i.val aFourSeries) =
+      (emb ∘ (p ᵥ* commonObservation (Polynomial.X : Poly) s)) ⬝ᵥ (dilate s ∘ U) := by
+  rw [commonObservation_def]
+  exact scalar_relation s p
+
 /-! ## The cofactor operator -/
 
-private noncomputable def signedMinors {n : ℕ} (A : Matrix (Fin (n+1)) (Fin n) Poly)
-    (i : Fin (n+1)) : Poly := (-1)^i.val * (A.submatrix i.succAbove id).det
+private noncomputable def signedMinors {R : Type*} [CommRing R] {n : ℕ}
+    (A : Matrix (Fin (n+1)) (Fin n) R) (i : Fin (n+1)) : R := (-1)^i.val * (A.submatrix i.succAbove id).det
 
-private theorem signedMinors_mul {n : ℕ} (A : Matrix (Fin (n+1)) (Fin n) Poly) :
+private theorem signedMinors_mul {R : Type*} [CommRing R] {n : ℕ} (A : Matrix (Fin (n+1)) (Fin n) R) :
     signedMinors A ᵥ* A = 0 := by
-  let pad : Matrix (Fin (n+1)) (Fin (n+1)) Poly := of fun i => Fin.cons 0 (A i)
+  let pad : Matrix (Fin (n+1)) (Fin (n+1)) R := of fun i => Fin.cons 0 (A i)
   have hminor : signedMinors A = pad.adjugate 0 := by
     funext i
     rw [Matrix.adjugate_fin_succ_eq_det_submatrix]
@@ -325,30 +345,37 @@ private theorem signedMinors_mul {n : ℕ} (A : Matrix (Fin (n+1)) (Fin n) Poly)
   funext j
   exact congrFun (congrFun h 0) j.succ
 
+set_option maxRecDepth 16000 in
 /-- Order-eleven operator obtained by signed maximal minors of the twelve observation rows. -/
-noncomputable def aFourOperator (i : Fin 12) : Polynomial ℚ :=
-  signedMinors (observation Polynomial.X 11) i
+noncomputable def aFourOperator : Fin (11+1) → Polynomial ℚ :=
+  @signedMinors Poly inferInstance 11 (commonObservation (Polynomial.X : Poly) 11)
 
-set_option maxRecDepth 4000 in
+set_option maxRecDepth 16000 in
 private theorem operator_mul_observation :
-    aFourOperator ᵥ* observation (Polynomial.X : Poly) 11 = 0 :=
-  signedMinors_mul (n := 11) (observation (Polynomial.X : Poly) 11)
+    aFourOperator ᵥ* commonObservation (Polynomial.X : Poly) 11 = 0 :=
+  @signedMinors_mul Poly inferInstance 11 (commonObservation (Polynomial.X : Poly) 11)
 
 set_option maxRecDepth 4000 in
 private theorem observation_last_minor {R : Type*} [CommRing R] (x : R) :
-    ((observation x 11).submatrix (Fin.last 11).succAbove id).det =
-      (observation x 10).det * (reduced (x^(2^10))).det := by
-  have hp := observation_prefix x 10
+    ((commonObservation x 11).submatrix (Fin.last 11).succAbove id).det =
+      (commonObservation x 10).det * (reduced (x^(2^10))).det := by
+  have hp := commonObservation_prefix x 10
   rw [Fin.succAbove_last, hp, det_mul]
 
 set_option maxRecDepth 4000 in
-private theorem operator_last_formula :
-    aFourOperator (Fin.last 11) =
-      -((observation (Polynomial.X : Poly) 10).det *
-        (reduced ((Polynomial.X : Poly)^(2^10))).det) := by
-  unfold aFourOperator signedMinors
-  have hsign : (-1 : Poly) ^ (Fin.last 11).val = -1 := Odd.neg_one_pow ⟨5, rfl⟩
+private theorem signedMinors_last {R : Type*} [CommRing R] (x : R) :
+    signedMinors (commonObservation x 11) (Fin.last 11) =
+      -((commonObservation x 10).det * (reduced (x^(2^10))).det) := by
+  unfold signedMinors
+  have hsign : (-1 : R) ^ (Fin.last 11).val = -1 := Odd.neg_one_pow ⟨5, rfl⟩
   rw [hsign, neg_one_mul, observation_last_minor]
+
+private theorem signedMinors_last_ne_zero {R : Type*} [CommRing R] [IsDomain R] (x : R)
+    (hO : (commonObservation x 10).det ≠ 0)
+    (hB : (reduced (x^(2^10))).det ≠ 0) :
+    signedMinors (commonObservation x 11) (Fin.last 11) ≠ 0 := by
+  rw [signedMinors_last]
+  exact neg_ne_zero.mpr (mul_ne_zero hO hB)
 
 /-! ## Coefficient test for the eleven retained coordinates -/
 
@@ -678,6 +705,7 @@ private theorem coefficientTest_det : modularTest.det = 84 := by
 private def integerTest : Matrix (Fin 44) (Fin 44) ℤ :=
   coefficientTest.map (Nat.castRingHom ℤ)
 
+set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1000000 in
 private theorem coefficientTest_rat_det :
     (coefficientTest.map (Nat.castRingHom ℚ)).det ≠ 0 := by
@@ -800,8 +828,8 @@ private theorem finalObservationRows_eq : observationRows (2 : F) 10 = finalObse
 set_option cbv.maxSteps 3000000 in
 set_option maxHeartbeats 2000000 in
 -- Apply the division-free determinant to the checked evaluation.
-private theorem observation_at_two : (observation (2 : F) 10).det = 83 := by
-  rw [← observationFromRows_eq]
+private theorem observation_at_two : (commonObservation (2 : F) 10).det = 83 := by
+  rw [commonObservation_def, ← observationFromRows_eq]
   unfold observationFromRows
   rw [finalObservationRows_eq, det_small]
   cbv
@@ -820,9 +848,10 @@ private theorem det_ne_zero_of_evaluation {n : ℕ}
   have he : Polynomial.evalRingHom x A.det = 0 := by rw [h, map_zero]
   rw [RingHom.map_det] at he
   apply hz
-  apply Int.cast_eq_zero.mp (α := ℚ)
-  rw [RingHom.map_det (Int.castRingHom ℚ)]
-  exact (congrArg Matrix.det hQ).symm.trans he
+  have hcast : (Int.castRingHom ℚ) Z.det = 0 := by
+    rw [RingHom.map_det]
+    exact (congrArg Matrix.det hQ).symm.trans he
+  exact Int.cast_eq_zero.mp hcast
 
 private theorem reduced_det_ne_zero : (reduced (Polynomial.X : Poly)).det ≠ 0 := by
   refine det_ne_zero_of_evaluation _ (reduced (0 : ℤ)) (reduced (0 : F)) 0 ?_ ?_ ?_
@@ -832,11 +861,11 @@ private theorem reduced_det_ne_zero : (reduced (Polynomial.X : Poly)).det ≠ 0 
     decide
 
 set_option maxRecDepth 3000 in
-private theorem observation_det_ne_zero : (observation (Polynomial.X : Poly) 10).det ≠ 0 := by
-  refine det_ne_zero_of_evaluation _ (observation (2 : ℤ) 10) (observation (2 : F) 10) 2 ?_ ?_ ?_
-  · rw [map_observation, map_observation, Polynomial.coe_evalRingHom, Polynomial.eval_X,
+private theorem observation_det_ne_zero : (commonObservation (Polynomial.X : Poly) 10).det ≠ 0 := by
+  refine det_ne_zero_of_evaluation _ (commonObservation (2 : ℤ) 10) (commonObservation (2 : F) 10) 2 ?_ ?_ ?_
+  · rw [map_commonObservation, map_commonObservation, Polynomial.coe_evalRingHom, Polynomial.eval_X,
       map_ofNat]
-  · rw [map_observation, map_ofNat]
+  · rw [map_commonObservation, map_ofNat]
   · rw [observation_at_two]
     decide
 
@@ -847,7 +876,7 @@ private theorem reduced_dilation_det_ne_zero (s : ℕ)
       Polynomial.eval_X, map_ofNat]
   · rw [map_reduced, map_pow, map_ofNat]
 
-private theorem last_residue : -(observation (2 : F) 10).det *
+private theorem last_residue : -(commonObservation (2 : F) 10).det *
     (reduced ((2 : F)^(2^10))).det = 5 := by
   rw [observation_at_two, reduced_at_dilation]
   decide +kernel
@@ -892,13 +921,13 @@ private theorem independent_dilated_U (s : ℕ)
   exact eq_zero_of_sections hd _ (fun r => congrFun (hs r) i)
 
 private theorem independent_observations
-    (hObs : (observation (Polynomial.X : Poly) 10).det ≠ 0) (p : Fin 11 → Poly)
+    (hObs : (commonObservation (Polynomial.X : Poly) 10).det ≠ 0) (p : Fin 11 → Poly)
     (h : (emb ∘ p) ⬝ᵥ (fun i => dilate i.val aFourSeries) = 0) : p = 0 := by
   apply vecMul_eq_zero_of_det_ne_zero hObs
-  exact independent_dilated_U 10 _ ((scalar_relation 10 p).symm.trans h)
+  exact independent_dilated_U 10 _ ((scalar_relation_common 10 p).symm.trans h)
 
 private theorem no_order_lt_eleven
-    (hObs : (observation (Polynomial.X : Poly) 10).det ≠ 0) (k : ℕ) (hk : k < 11)
+    (hObs : (commonObservation (Polynomial.X : Poly) 10).det ≠ 0) (k : ℕ) (hk : k < 11)
     (h : HasHomogeneousMahlerOrder aFourSeries k) : False := by
   obtain ⟨p, hlast, hp⟩ := h
   let q : Fin 11 → Poly := fun i => if hi : i.val < k+1 then p ⟨i.val, hi⟩ else 0
@@ -920,16 +949,16 @@ private theorem no_order_lt_eleven
 
 private theorem operator_relation :
     (emb ∘ aFourOperator) ⬝ᵥ (fun i => dilate i.val aFourSeries) = 0 := by
-  rw [scalar_relation, operator_mul_observation]
+  rw [scalar_relation_common, operator_mul_observation]
   simp [dotProduct, emb]
 
-set_option maxRecDepth 3000 in
+set_option maxRecDepth 16000 in
 private theorem operator_spec :
     aFourOperator (Fin.last 11) ≠ 0 ∧
     (∑ i : Fin 12, (aFourOperator i : PowerSeries ℚ) * dilate i.val aFourSeries) = 0 := by
   refine ⟨?_, ?_⟩
-  · rw [operator_last_formula]
-    refine neg_ne_zero.mpr (mul_ne_zero observation_det_ne_zero (reduced_dilation_det_ne_zero 10 ?_))
+  · refine @signedMinors_last_ne_zero Poly inferInstance inferInstance Polynomial.X
+      observation_det_ne_zero (reduced_dilation_det_ne_zero 10 ?_)
     intro h
     have he := last_residue
     rw [h, mul_zero] at he
@@ -937,6 +966,7 @@ private theorem operator_spec :
   · simpa only [dotProduct, Function.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply]
       using operator_relation
 
+set_option maxRecDepth 16000 in
 /-- The named operator attains the least homogeneous order over all rational polynomials. -/
 theorem ding_q5_a_four :
     IsLeast (homogeneousMahlerOrders aFourSeries) 11 ∧
