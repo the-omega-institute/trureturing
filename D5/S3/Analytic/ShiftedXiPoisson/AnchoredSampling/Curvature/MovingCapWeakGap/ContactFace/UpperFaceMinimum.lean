@@ -36,7 +36,7 @@ private theorem eigenvalueGap_smooth {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk 
   unfold eigenvalueGap
   exact ((hSep.pow 2).add (contDiffAt_const.mul (((hTime.pow 2).mul hM).pow 2))).sqrt hArg.ne'
 
-private theorem referenceSmooth {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+theorem referenceSmooth {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
     ContDiffAt ℝ 3 (fun p : CapRotation =>
       normalizedReferenceExcess rho p.2.1 (p.1,p.2.2.1,p.2.2.2))
       (0,k,(k,k),(k,k)) := by

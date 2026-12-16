@@ -390,7 +390,7 @@ private theorem decreasingPush_perm (x : ℕ) (stack : List ℕ) :
     · simpa [decreasingPush, h] using (ih.cons y).trans (List.Perm.swap x y stack)
     · simp [decreasingPush, h]
 
-private theorem decreasingSort_perm (w stack : List ℕ) :
+theorem decreasingSort_perm (w stack : List ℕ) :
     (decreasingSort w stack).Perm (w ++ stack) := by
   induction w generalizing stack with
   | nil => rfl
@@ -724,7 +724,7 @@ private theorem has213_insert_max_iff (u v : List ℕ) (maximum : ℕ)
       refine ⟨x, y, maximum, hxy.append (List.singleton_sublist.mpr (by simp)), hyx, ?_⟩
       exact below x (List.mem_append_left _ (hxy.mem (by simp)))
 
-private theorem decreasingSort_pairwise_iff {w : List ℕ} (distinct : w.Nodup) :
+theorem decreasingSort_pairwise_iff {w : List ℕ} (distinct : w.Nodup) :
     (decreasingSort w []).Pairwise (· ≥ ·) ↔ ¬ Has213 w := by
   by_cases he : w = []
   · subst w
