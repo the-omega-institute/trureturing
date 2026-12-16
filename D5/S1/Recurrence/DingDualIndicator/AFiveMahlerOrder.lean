@@ -59,7 +59,7 @@ theorem map_observation (f : R →+* S) (pencil' : S → Matrix (Fin n) (Fin n) 
   induction s with
   | zero =>
     funext i j
-    have e : i = Fin.last 0 := Subsingleton.elim _ _
+    have e : i = Fin.last 0 := (Fin.eq_zero i).trans (Fin.eq_zero (Fin.last 0)).symm
     simp only [e, Matrix.map_apply, observation_last]
     exact congrFun output_map j
   | succ s ih =>
