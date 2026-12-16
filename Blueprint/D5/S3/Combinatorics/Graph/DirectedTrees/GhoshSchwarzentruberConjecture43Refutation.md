@@ -2,11 +2,11 @@
 
 ## Abstract
 
-A majority formula reads the distinguished vertex and has constant probability one third under full Boolean bias.
+In the independent product model with atom marginals one third and one fifth, a majority formula reads the distinguished vertex and has constant probability one third under full Boolean bias.
 
-**Definition 1.1 (The proposed zero–one law under full Boolean bias).**
+**Definition 1.1 (The proposed zero–one law in the independent product model).**
 
-$$Injective\left(eventMass\right) \Rightarrow \left(\forall f \in Formula,\; Majority\left(f\right) \Rightarrow \left(\exists l \in Real,\; Tendsto\left(biasedProbability\left(f\right), atTop, nhds\left(l\right)\right) \land \left(l = 0 \lor l = 1\right)\right)\right)$$
+Lean statement: `D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.claim`
 
 *Formalization.* `D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.claim` (`✓ std3`).
 
@@ -18,7 +18,7 @@ Appendix B.1, Definition 40 and Conjecture 43, assert that full Boolean bias for
 
 Appendix B.1 specifies independent atom truth values for Boolean probabilities and leaves the biased graph measure implicit. Each vertex in this model receives an independent copy of the product valuation with marginals one third and one fifth. Independently, the adjacency matrix is uniform over all Boolean matrices, including its diagonal. As in Section 4.1, the distinguished vertex is fixed. The Lean sequence indexes graph order by one plus its natural index.
 
-The full-bias premise is injectivity of eventMass on subsets of the four valuations. This is equivalent to Definition 40 because Boolean equivalence is equality of truth sets and every such subset can be expressed by a disjunction of valuation minterms.
+The Lean claim says that if the single-vertex event mass is injective on subsets of the four valuations, then for every majority formula in the two-atom grammar there is a real limit equal to zero or one to which its probability in this model converges as graph order tends to infinity. Injectivity is equivalent to Definition 40 because Boolean equivalence is equality of truth sets and every subset can be expressed by a disjunction of valuation minterms.
 
 **Theorem 1.2 (A majority formula with constant interior probability).**
 
@@ -42,7 +42,7 @@ One draw is a pair of independent uniform choices from three and five possibilit
 
 Every fixed draw at the distinguished vertex has the same number of extensions to the other vertices and to the adjacency matrix. These factors cancel in the count ratio. Five of the fifteen draws satisfy p, giving probability one third at each positive order. The constant sequence converges to one third, and uniqueness of its limit rules out both endpoints.
 
-The literal Section 4.1 ratio takes one draw per vertex from the four valuations themselves. Two of those draws satisfy p, giving the same witness probability one half at each positive order. That law gives p and q equal probabilities and fails full Boolean bias.
+Both atoms occur in the witness, so the literal Section 4.1 ratio takes one draw per vertex from the four valuations. Two of those draws satisfy p, giving the witness probability one half at each positive order. That law gives p and q equal probabilities and fails full Boolean bias.
 
 ## References
 

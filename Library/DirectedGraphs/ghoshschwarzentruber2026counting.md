@@ -25,7 +25,7 @@ Section 6.3, p. 16, states:
 
 The author names and title match the arXiv record, the pinned PDF and DataCite. The arXiv submission date is 19 October 2026. DataCite records CC BY 4.0. [Pinned PDF](https://arxiv.org/pdf/2610.26187v1) · [DataCite record](https://api.datacite.org/dois/10.48550/arXiv.2610.26187)
 
-Appendix B.1, p. 21, contains Definition 40 (full Boolean bias), Example 42 (marginals $1/3$ and $1/5$), and Conjecture 43 (the proposed zero–one law for all majority formulas). Appendix B permits comparisons of the form $\#\varphi\ge\#\psi$ within the Boolean grammar of Section 3.2. With independent atom truth values, $\mathbb{P}(\neg q)=4/5$ for $\mathbb{P}(q)=1/5$. Example 42 uses $3/5$ for that complement. The correct assignment weights in the order $(p,q)$, $(p,\neg q)$, $(\neg p,q)$, $(\neg p,\neg q)$ are $1,4,2,8$ divided by $15$. [Appendix B](https://arxiv.org/html/2610.26187v1#A2) · [Conjecture 43](https://arxiv.org/html/2610.26187v1#Thmtheorem43)
+Appendix B.1, p. 21, contains Definition 40 (full Boolean bias), Example 42 (marginals $1/3$ and $1/5$), and Conjecture 43 (the proposed zero–one law for all majority formulas). Appendix B permits comparisons of two successor counts within the Boolean grammar of Section 3.2. With independent atom truth values, $\mathbb{P}(\neg q)=4/5$ for $\mathbb{P}(q)=1/5$. Example 42 uses $3/5$ for that complement. The correct assignment weights in the order $(p,q)$, $(p,\neg q)$, $(\neg p,q)$, $(\neg p,\neg q)$ are $1,4,2,8$ divided by $15$. [Appendix B](https://arxiv.org/html/2610.26187v1#A2) · [Conjecture 43](https://arxiv.org/html/2610.26187v1#Thmtheorem43)
 
 ## Mathematical dependencies
 

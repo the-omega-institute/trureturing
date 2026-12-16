@@ -12,7 +12,7 @@ motivation_gids:
 
 ## Problem
 
-Conjecture 43 of the pinned paper, Appendix B.1, p. 21, asserts that under full Boolean bias every majority-logic formula $f$ satisfies $\lim_{n\to\infty}\mu_n(f)\in\{0,1\}$. Majority logic allows atoms and Boolean connectives and requires each counting inequality to compare two successor counts. Definition 40 says that two Boolean formulas with equal probability must be logically equivalent. [Pinned conjecture](https://arxiv.org/html/2610.26187v1#Thmtheorem43) · [Appendix B, p. 21](https://arxiv.org/pdf/2610.26187v1#page=21)
+Conjecture 43 of the pinned paper, Appendix B.1, p. 21, asserts that under full Boolean bias the probability sequence of every majority-logic formula converges to zero or one. Majority logic allows atoms and Boolean connectives and restricts counting inequalities to comparisons of two successor counts. Definition 40 says that two Boolean formulas with equal probability must be logically equivalent. [Pinned conjecture](https://arxiv.org/html/2610.26187v1#Thmtheorem43) · [Appendix B, p. 21](https://arxiv.org/pdf/2610.26187v1#page=21)
 
 ## Motivation
 
@@ -26,7 +26,7 @@ Appendix B.1 makes atom truth values independent when defining the Boolean bias 
 
 Take independent atoms with $\mathbb{P}(p)=1/3$ and $\mathbb{P}(q)=1/5$. Use one independent uniform draw from three choices and one from five choices at each vertex, with truth corresponding to the first choice in each coordinate. The valuation weights in the order $(p,q)$, $(p,\neg q)$, $(\neg p,q)$, $(\neg p,\neg q)$ are $1/15,4/15,2/15,8/15$. The complement of $1/5$ is $4/5$. Example 42 prints $3/5$ for that complement. Every Boolean event is a subset of the four valuations. Its numerator is the binary sum of the selected weights, so all sixteen values $k/15$ for $0\le k\le15$ are distinct. [Definition 40](https://arxiv.org/html/2610.26187v1#Thmtheorem40) · [Example 42](https://arxiv.org/html/2610.26187v1#Thmtheorem42)
 
-Use the majority formula $f=p\land(\#q\ge\#(q\land\neg q))$. The right successor count is zero and the left successor count is nonnegative. Therefore $f$ holds exactly when the distinguished vertex satisfies $p$. For graph order $n\ge1$, each draw at that vertex has $15^{n-1}$ extensions to the remaining draws and $2^{n^2}$ extensions to the adjacency matrix. Five draws satisfy $p$, giving $\mu_n(f)=1/3$. For the literal Section 4.1 count, there are four valuations per vertex and two satisfy $p$. The same cancellation gives $\mu^{\mathrm{uniform}}_n(f)=1/2$.
+Conjoin $p$ with the comparison that the successor count of $q$ is at least the successor count of $q\land\neg q$. The right count is zero and the left count is nonnegative. Thus the formula holds exactly when the distinguished vertex satisfies $p$. At graph order $n\ge1$ in the independent product model, each draw at that vertex has $15^{n-1}$ extensions to the remaining draws and $2^{n^2}$ extensions to the adjacency matrix. Five draws satisfy $p$, giving probability $1/3$. Both atoms occur in the witness, so the literal Section 4.1 count uses four valuations per vertex. Two satisfy $p$, and the same cancellation gives probability $1/2$.
 
 ## Falsifier
 
@@ -34,14 +34,14 @@ A restriction forbidding root atoms or fixing the root valuation would alter the
 
 ## Evidence
 
-Lean uses the existing Conjecture 38 grammar, evaluator and finite proportion. The definition `claim` quantifies over every formula in the two-atom majority fragment. Its premise is injectivity of the single-vertex event mass. Its conclusion requires convergence to an endpoint. The proof of `result : ¬ claim` establishes injectivity by binary expansion, then uses the exact probability at the witness in every positive order. The same graph-probability definition also checks the literal uniform ratio for the witness.
+Lean uses the existing Conjecture 38 grammar, evaluator and finite proportion. The definition `claim` quantifies over every formula in the two-atom majority fragment. In the selected independent product model, its premise is injectivity of the single-vertex event mass and its conclusion requires convergence to an endpoint. The proof of `result : ¬ claim` establishes injectivity by binary expansion, then uses the exact probability at the witness in every positive order.
 
 ## Triage
 
 ### What the settlement shows
 
-- **Proved.** The refutation uses a majority comparison whose truth is independent of the directed edges. The root atom retains its marginal at every graph order even when all inequivalent Boolean events have distinct probabilities. [Lean result](../D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.lean)
-- **Proved.** The literal uniform ratio gives this witness probability $1/2$. Uniform valuations give the distinct events $p$ and $q$ equal masses, so the literal ratio fails the premise of Conjecture 43. [Lean calculation](../D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.lean)
+- In the independent product model, the refutation uses a majority comparison whose truth is independent of the directed edges. The root atom retains its marginal at every graph order and all inequivalent Boolean events have distinct probabilities. [Lean result](../D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.lean)
+- The literal uniform ratio gives this witness probability $1/2$. Uniform valuations give the distinct events $p$ and $q$ equal masses, so the literal ratio fails the full Boolean bias premise. [Section 4.1](https://arxiv.org/html/2610.26187v1#S4.SS1) · [Definition 40](https://arxiv.org/html/2610.26187v1#Thmtheorem40)
 - **Open here.** A zero–one law for a language that excludes unguarded root atoms, or for a model that conditions on the root valuation, would need its own hypotheses and proof. The witness directly concerns Conjecture 43 and leaves Section 4.1's counting definition and the paper's tree probability results applicable in their original scopes.
 
 ## ASSUMED-UNVERIFIED

@@ -12,14 +12,14 @@ internal sealed class GhoshSchwarzentruberConjecture43RefutationDocument : IScri
         LibraryNoteRef.Create("D5/L/DirectedGraphs/ghoshschwarzentruber2026counting");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A majority formula reads the distinguished vertex and has constant probability one third under full Boolean bias.",
+        "In the independent product model with atom marginals one third and one fifth, a majority formula reads the distinguished vertex and has constant probability one third under full Boolean bias.",
         H("Ghosh–Schwarzentruber Conjecture 43"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("conjecture-43"),
                 DeclarationHandle.Create(Prefix + "claim"),
-                H("The proposed zero–one law under full Boolean bias"),
-                StatementSource.FromAuthor(Disp(ClaimFormula())),
+                H("The proposed zero–one law in the independent product model"),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text(
@@ -36,9 +36,12 @@ internal sealed class GhoshSchwarzentruberConjecture43RefutationDocument : IScri
                         + "As in Section 4.1, the distinguished vertex is fixed. The Lean sequence indexes graph order "
                         + "by one plus its natural index.")),
                     Paragraph(Text(
-                        "The full-bias premise is injectivity of eventMass on subsets of the four valuations. "
-                        + "This is equivalent to Definition 40 because Boolean equivalence is equality of truth sets "
-                        + "and every such subset can be expressed by a disjunction of valuation minterms."))),
+                        "The Lean claim says that if the single-vertex event mass is injective on subsets of the "
+                        + "four valuations, then for every majority formula in the two-atom grammar there is a real "
+                        + "limit equal to zero or one to which its probability in this model converges as graph "
+                        + "order tends to infinity. Injectivity is equivalent to Definition 40 because Boolean "
+                        + "equivalence is equality of truth sets and every subset can be expressed by a disjunction "
+                        + "of valuation minterms."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("conjecture-43-counterexample"),
@@ -66,30 +69,12 @@ internal sealed class GhoshSchwarzentruberConjecture43RefutationDocument : IScri
                         + "order. The constant sequence converges to one third, and uniqueness of its limit "
                         + "rules out both endpoints.")),
                     Paragraph(Text(
-                        "The literal Section 4.1 ratio takes one draw per vertex from the four valuations themselves. "
-                        + "Two of those draws satisfy p, giving the same witness probability one half at each "
+                        "Both atoms occur in the witness, so the literal Section 4.1 ratio takes one draw per vertex "
+                        + "from the four valuations. Two of those draws satisfy p, giving the witness probability one half at each "
                         + "positive order. That law gives p and q equal probabilities and fails full Boolean bias."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("ghosh-schwarzentruber-2026-conjecture-43"),
                     ResolutionKind.Refuted)))));
 
-    private static Formula ClaimFormula()
-    {
-        var f = F.Id("f");
-        var l = F.Id("l");
-        var endpoint = new Formula.Logic(
-            new Formula.Relation(l, FormulaRelationOperator.Equal, D(0)),
-            FormulaLogicOperator.Or,
-            new Formula.Relation(l, FormulaRelationOperator.Equal, D(1)));
-        var convergence = Call("Tendsto", Call("biasedProbability", f), F.Id("atTop"), Call("nhds", l));
-        var limit = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("l"), F.Id("Real"),
-            new Formula.Logic(convergence, FormulaLogicOperator.And, endpoint));
-        var all = new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("f"), F.Id("Formula"),
-            new Formula.Logic(Call("Majority", f), FormulaLogicOperator.Implies, limit));
-        return new Formula.Logic(Call("Injective", F.Id("eventMass")), FormulaLogicOperator.Implies, all);
-    }
-
-    private static Formula Call(string name, params Formula[] arguments) =>
-        new Formula.Apply(F.Id(name), [.. arguments]);
 }

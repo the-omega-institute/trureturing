@@ -4,23 +4,19 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.claim; result=D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.result; claim=D5/S3/Combinatorics/Graph/DirectedTrees/GhoshSchwarzentruberConjecture43Refutation.claim
-   digest: Full Boolean bias allows a majority formula with constant probability one third. -/
+   digest: The independent product model has full Boolean bias and a majority formula with constant probability one third. -/
 
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Combinatorics.Colex
 import D5.S3.Combinatorics.Graph.DirectedTrees.GhoshSchwarzentruberConjecture38Refutation
 
-/-! A root atom in a majority formula obstructs the zero–one law of Appendix B.1. -/
+/-! A root atom in a majority formula obstructs the zero–one law of Appendix B.1
+in the independent product model with atom marginals one third and one fifth. -/
 
 namespace D5.S3.Combinatorics.Graph.DirectedTrees.GhoshSchwarzentruberConjecture43Refutation
 
 open Filter Finset
+open GhoshSchwarzentruberConjecture38Refutation.Ghosh38
 open scoped Topology
-
--- Open the frozen declarations locally to preserve their identities.
-open private Atom Formula Expr Formula.atom Formula.neg Formula.or Formula.nonneg
-  Expr.add Expr.count Expr.scale Formula.eval Expr.eval proportion proportion_congr from
-  D5.S3.Combinatorics.Graph.DirectedTrees.GhoshSchwarzentruberConjecture38Refutation
 
 private abbrev Valuation := Atom → Bool
 
@@ -164,15 +160,8 @@ private theorem biased_witness_probability (n : ℕ) :
   rw [h]
   norm_num
 
-/-- For the literal Section 4.1 ratio, draws are the valuations themselves. -/
-private theorem uniform_witness_probability (n : ℕ) :
-    graphProbability (id : Valuation → Valuation) witness n = 1 / 2 := by
-  rw [graphProbability_witness, proportion, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have h : (univ.filter fun v : Valuation => id v false = true).card = 2 := by decide
-  rw [h]
-  norm_num [Valuation, Fintype.card_fun]
-
-/-- Conjecture 43 specialized to the Example 42 law, over all majority formulas on p and q. -/
+/-- Conjecture 43 for independent per-vertex copies of the Example 42 product valuation
+and independent uniform adjacency, over all majority formulas on p and q. -/
 def claim : Prop :=
   Function.Injective eventMass →
     ∀ f : Formula, Majority f →
