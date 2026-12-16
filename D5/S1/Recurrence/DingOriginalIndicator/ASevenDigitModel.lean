@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/DingOriginalIndicator/ASevenDigitModel
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Determinant.Basic]
+   anchors: []
    utility: none
    digest: Ding’s original modulus-seven recurrence has a sixteen-coordinate digit realization. -/
 
