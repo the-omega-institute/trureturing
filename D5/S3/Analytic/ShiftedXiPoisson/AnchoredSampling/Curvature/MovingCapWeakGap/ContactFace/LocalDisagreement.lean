@@ -274,7 +274,7 @@ private theorem face_chart_geometry {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk :
   have hRef : Continuous ref := by unfold ref; fun_prop
   have hSample : Continuous sample := by unfold sample; fun_prop
   obtain ⟨hG,hG₀⟩ := cap_rotation_separation_smooth hRho hk
-  have hE : ContDiffAt ℝ 3 E o := referenceSmooth hRho hk.ne'
+  have hE : ContDiffAt ℝ 3 E o := ContactFace.UpperFaceMinimum.referenceSmooth hRho hk.ne'
   have hM := ContactBranchJointGeometry.cap_rotation_smooth hRho hk.ne'
   obtain ⟨_,_,hSpos,_⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk.ne'
   have hGpos : 0 < G o := by
@@ -510,9 +510,6 @@ theorem moving_cap_positive_disagreement_near_face_minimum :
   apply hBall (t,w) _ ht
   rw [Metric.mem_ball,Prod.dist_eq,max_lt_iff,Real.dist_eq,Real.dist_eq,sub_zero,abs_of_pos ht]
   exact ⟨htδ,hw⟩
-
-#print axioms moving_cap_positive_disagreement_near_face_minimum
-
 
 end
 
