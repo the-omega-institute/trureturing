@@ -12,12 +12,14 @@ import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Size
 
+/-! Exact residual profiles for padded, most-significant-digit-first binary input. -/
+
 set_option autoImplicit false
 
 namespace D5.S1.Digit.ThueMorseShiftStateCount
 
 open D5.S0.Automata.DFAOStateLowerBound
-open D5.S1.Words.Complexity (thueMorse thueMorse_two_mul thueMorse_two_mul_add_one)
+open D5.S1.Words.Complexity (thueMorse)
 open D5.S1.Words.ThueMorseDyadic (dyadic_block)
 
 universe u
@@ -87,9 +89,10 @@ private theorem offset_le (c : ℕ) {s : ℕ} (hs : s ∈ offsets c) : s ≤ c :
   · rw [Finset.mem_singleton.mp hs]
     apply Nat.le_of_lt_succ
     apply (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos k)).2
-    have h := Nat.mul_le_mul_left c (Nat.two_pow_pos k)
+    have hp := Nat.two_pow_pos k
+    have h := Nat.mul_le_mul_left c hp
     simp only [Nat.mul_one] at h
-    rw [Nat.add_mul]
+    rw [Nat.succ_mul]
     omega
 
 private theorem quotient_le_one (c v d : ℕ) (hc : c < d) (hv : v < d) :
@@ -126,13 +129,14 @@ private theorem suffix_offset_mem (c k v : ℕ) (hv : v < 2 ^ k) :
         have hhi := quotient_le_one c (2 ^ c.size - 1) (2 ^ c.size)
           (Nat.lt_size_self c) (by omega)
         omega
+      have hpos : 0 < (c + v) / 2 ^ k := Nat.pos_of_ne_zero he
       rw [show (c + v) / 2 ^ k = 1 by omega, ← h1]
       exact (endpoints_mem c c.size le_rfl).2
 
 private theorem offsets_witness (c : ℕ) {s : ℕ} (hs : s ∈ offsets c) :
     ∃ k v : ℕ, k ≤ c.size ∧ v < 2 ^ k ∧ (c + v) / 2 ^ k = s := by
   obtain ⟨k, hk, hs⟩ := Finset.mem_biUnion.mp hs
-  have hk' : k ≤ c.size := by simpa using Finset.mem_range.mp hk
+  have hk' : k ≤ c.size := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
   rcases Finset.mem_insert.mp hs with hs | hs
   · exact ⟨k, 0, hk', Nat.two_pow_pos k, by simpa using hs.symm⟩
   · have hp := Nat.two_pow_pos k
@@ -158,8 +162,8 @@ private theorem residual_eq (c n : ℕ) (w : List Bool) :
   rw [show n * 2 ^ w.length + wordValue w + c =
       (n + (c + wordValue w) / 2 ^ w.length) * 2 ^ w.length +
         (c + wordValue w) % 2 ^ w.length by
-    rw [Nat.add_mul, add_assoc, Nat.mul_comm ((c + wordValue w) / 2 ^ w.length), h]
-    ac_rfl]
+    rw [Nat.add_mul, Nat.mul_comm ((c + wordValue w) / 2 ^ w.length)]
+    omega]
   exact dyadic_block _ _ _ (Nat.mod_lt _ (Nat.two_pow_pos _))
 
 /-- The finite profiles classify agreement on every possible continuation. -/
@@ -175,5 +179,248 @@ theorem residual_eq_iff_profile_eq (c n m : ℕ) :
   · intro h
     funext w
     rw [residual_eq, residual_eq, h]
+
+private def zeroOffset (c : ℕ) : offsets c := ⟨0, zero_mem_offsets c⟩
+
+/-- The normalized row for low residue `r` and the parity change `e` on a carry. -/
+def carryProfile (c r : ℕ) (e : Bool) (s : offsets c) : Bool :=
+  Bool.xor (Bool.xor (thueMorse ((r + s.val) % 2 ^ c.size)) (thueMorse r))
+    (if 2 ^ c.size ≤ r + s.val then e else false)
+
+/-- Deduplicate all bounded residue rows. The true carry flag is allowed when a carry is possible. -/
+def normalizedProfiles (c : ℕ) : Finset (offsets c → Bool) :=
+  (((Finset.range (2 ^ c.size)) ×ˢ (Finset.univ : Finset Bool)).filter
+    fun p => p.2 = false ∨ 2 ^ c.size ≤ p.1 + c).image
+      fun p => carryProfile c p.1 p.2
+
+/-- The exact cardinality formula using a finite table determined by the shift. -/
+def stateCount (c : ℕ) : ℕ := 2 * (normalizedProfiles c).card
+
+private theorem mem_normalizedProfiles (c : ℕ) (p : offsets c → Bool) :
+    p ∈ normalizedProfiles c ↔
+      ∃ r e, r < 2 ^ c.size ∧ (e = false ∨ 2 ^ c.size ≤ r + c) ∧ carryProfile c r e = p := by
+  simp only [normalizedProfiles, Finset.mem_image, Prod.exists, Finset.mem_filter,
+    Finset.mem_product, Finset.mem_range, Finset.mem_univ, and_true, and_assoc]
+
+private theorem profile_packed (c u r : ℕ) (hr : r < 2 ^ c.size) (s : offsets c) :
+    profile c (u * 2 ^ c.size + r) s =
+      Bool.xor (Bool.xor (thueMorse u) (thueMorse r))
+        (carryProfile c r (Bool.xor (thueMorse u) (thueMorse (u + 1))) s) := by
+  have hs : s.val < 2 ^ c.size := (offset_le c s.property).trans_lt (Nat.lt_size_self c)
+  unfold profile carryProfile
+  by_cases h : 2 ^ c.size ≤ r + s.val
+  · have hlow : r + s.val - 2 ^ c.size < 2 ^ c.size := by omega
+    rw [show u * 2 ^ c.size + r + s.val =
+      (u + 1) * 2 ^ c.size + (r + s.val - 2 ^ c.size) by
+        rw [Nat.add_mul, one_mul]
+        omega]
+    rw [dyadic_block _ _ _ hlow, ite_eq_left h, Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt hlow]
+    cases thueMorse u <;> cases thueMorse (u + 1) <;> cases thueMorse r <;>
+      cases thueMorse (r + s.val - 2 ^ c.size) <;> rfl
+  · have hlow : r + s.val < 2 ^ c.size := by omega
+    rw [Nat.add_assoc, dyadic_block _ _ _ hlow, ite_eq_right h, Nat.mod_eq_of_lt hlow]
+    cases thueMorse u <;> cases thueMorse r <;> cases thueMorse (r + s.val) <;> rfl
+
+private theorem exists_adjacent_parities (a e : Bool) :
+    ∃ u : ℕ, thueMorse u = a ∧ Bool.xor (thueMorse u) (thueMorse (u + 1)) = e := by
+  cases a <;> cases e
+  · exact ⟨5, rfl, rfl⟩
+  · exact ⟨0, rfl, rfl⟩
+  · exact ⟨1, rfl, rfl⟩
+  · exact ⟨2, rfl, rfl⟩
+
+/-- Each state consists of the parity at offset zero and an attained normalized row. -/
+abbrev State (c : ℕ) := Bool × ↥(normalizedProfiles c)
+
+/-- Decode a state into the full row of parity values on the carry offsets. -/
+def stateProfile (c : ℕ) (q : State c) (s : offsets c) : Bool :=
+  Bool.xor q.1 (q.2.val s)
+
+private theorem normalized_zero (c : ℕ) (p : ↥(normalizedProfiles c)) :
+    p.val (zeroOffset c) = false := by
+  obtain ⟨r, e, hr, _, hp⟩ := (mem_normalizedProfiles c p.val).mp p.property
+  rw [← hp]
+  simp [carryProfile, zeroOffset, Nat.mod_eq_of_lt hr, not_le.mpr hr]
+
+private theorem stateProfile_injective (c : ℕ) : Function.Injective (stateProfile c) := by
+  intro q q' h
+  have hc : q.1 = q'.1 := by
+    simpa [stateProfile, normalized_zero, Bool.xor_false] using congrFun h (zeroOffset c)
+  refine Prod.ext hc (Subtype.ext (funext fun s => ?_))
+  have hs := congrFun h s
+  unfold stateProfile at hs
+  rw [← hc] at hs
+  cases q.1 <;> simpa using hs
+
+private theorem actual_normalized_mem (c n : ℕ) :
+    (fun s => Bool.xor (thueMorse n) (profile c n s)) ∈ normalizedProfiles c := by
+  let M := 2 ^ c.size
+  let r := n % M
+  let u := n / M
+  have hr : r < M := Nat.mod_lt _ (Nat.two_pow_pos _)
+  have hn : u * M + r = n := Nat.div_add_mod' _ _
+  let e := if M ≤ r + c then Bool.xor (thueMorse u) (thueMorse (u + 1)) else false
+  apply (mem_normalizedProfiles c _).mpr
+  refine ⟨r, e, hr, ?_, funext fun s => ?_⟩
+  · by_cases h : M ≤ r + c
+    · exact Or.inr h
+    · exact Or.inl (ite_eq_right h)
+  · have hp := profile_packed c u r hr s
+    rw [hn, ← dyadic_block c.size u r hr, hn] at hp
+    have he : carryProfile c r e s =
+        carryProfile c r (Bool.xor (thueMorse u) (thueMorse (u + 1))) s := by
+      by_cases h : M ≤ r + c
+      · simp [e, h]
+      · have hs := offset_le c s.property
+        have h' : ¬ 2 ^ c.size ≤ r + s.val := fun hh => h (hh.trans (Nat.add_le_add_left hs r))
+        simp [carryProfile, h']
+    rw [he, hp]
+    cases thueMorse n <;>
+      cases carryProfile c r (Bool.xor (thueMorse u) (thueMorse (u + 1))) s <;> rfl
+
+private def stateOf (c n : ℕ) : State c :=
+  ⟨thueMorse n, ⟨fun s => Bool.xor (thueMorse n) (profile c n s), actual_normalized_mem c n⟩⟩
+
+private theorem stateProfile_stateOf (c n : ℕ) : stateProfile c (stateOf c n) = profile c n := by
+  funext s
+  change Bool.xor (thueMorse n) (Bool.xor (thueMorse n) (profile c n s)) = profile c n s
+  cases thueMorse n <;> cases profile c n s <;> rfl
+
+private theorem stateOf_surjective (c : ℕ) : Function.Surjective (stateOf c) := by
+  intro q
+  obtain ⟨r, e, hr, _, hp⟩ := (mem_normalizedProfiles c q.2.val).mp q.2.property
+  obtain ⟨u, hu, he⟩ := exists_adjacent_parities (Bool.xor q.1 (thueMorse r)) e
+  refine ⟨u * 2 ^ c.size + r, stateProfile_injective c ?_⟩
+  rw [stateProfile_stateOf]
+  funext s
+  rw [profile_packed c u r hr, he, hu, hp]
+  unfold stateProfile
+  cases q.1 <;> cases thueMorse r <;> cases q.2.val s <;> rfl
+
+private def nextOffset (c : ℕ) (s : offsets c) (b : Bool) : offsets c :=
+  ⟨(s.val + b.toNat) / 2, by
+    obtain ⟨k, v, _, hv, hs⟩ := offsets_witness c s.property
+    have hb : b.toNat ≤ 1 := by cases b <;> decide
+    have h := suffix_offset_mem c (k + 1) (b.toNat * 2 ^ k + v) (by
+      rw [pow_succ]
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hb with hb | hb <;> simp [hb] <;> omega)
+    rw [pow_succ, show c + (b.toNat * 2 ^ k + v) = c + v + 2 ^ k * b.toNat by ring,
+      ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), hs] at h
+    exact h⟩
+
+private def nextProfile (c : ℕ) (p : offsets c → Bool) (b : Bool) (s : offsets c) : Bool :=
+  Bool.xor (p (nextOffset c s b)) (thueMorse ((s.val + b.toNat) % 2))
+
+private theorem nextProfile_profile (c n : ℕ) (b : Bool) :
+    nextProfile c (profile c n) b = profile c (2 * n + b.toNat) := by
+  funext s
+  have h := Nat.div_add_mod (s.val + b.toNat) 2
+  unfold nextProfile profile
+  change Bool.xor (thueMorse (n + (s.val + b.toNat) / 2))
+    (thueMorse ((s.val + b.toNat) % 2)) = thueMorse (2 * n + b.toNat + s.val)
+  rw [show 2 * n + b.toNat + s.val =
+    (n + (s.val + b.toNat) / 2) * 2 ^ 1 + (s.val + b.toNat) % 2 by
+      simp only [pow_one, Nat.add_mul]
+      omega]
+  exact (dyadic_block 1 _ _ (Nat.mod_lt _ (by decide))).symm
+
+private def step (c : ℕ) (q : State c) (b : Bool) : State c :=
+  let p := nextProfile c (stateProfile c q) b
+  ⟨p (zeroOffset c), ⟨fun s => Bool.xor (p (zeroOffset c)) (p s), by
+    obtain ⟨n, rfl⟩ := stateOf_surjective c q
+    unfold p
+    rw [stateProfile_stateOf, nextProfile_profile]
+    exact actual_normalized_mem c (2 * n + b.toNat)⟩⟩
+
+private theorem step_stateOf (c n : ℕ) (b : Bool) :
+    step c (stateOf c n) b = stateOf c (2 * n + b.toNat) := by
+  apply stateProfile_injective c
+  rw [stateProfile_stateOf]
+  funext s
+  let p := nextProfile c (stateProfile c (stateOf c n)) b
+  change Bool.xor (p (zeroOffset c)) (Bool.xor (p (zeroOffset c)) (p s)) = _
+  have hp : p = profile c (2 * n + b.toNat) := by
+    dsimp only [p]
+    rw [stateProfile_stateOf, nextProfile_profile]
+  rw [hp]
+  cases profile c (2 * n + b.toNat) (zeroOffset c) <;>
+    cases profile c (2 * n + b.toNat) s <;> rfl
+
+/-- The reachable profile automaton. Its output reads the offset equal to the shift. -/
+def machine (c : ℕ) : DFAO Bool Bool (State c) where
+  start := stateOf c 0
+  step := step c
+  accept := ∅
+  output q := stateProfile c q ⟨c, self_mem_offsets c⟩
+
+private theorem machine_eval (c : ℕ) (w : List Bool) :
+    (machine c).toDFA.eval w = stateOf c (wordValue w) := by
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w b ih =>
+    rw [DFA.eval_append_singleton, ih, wordValue_append]
+    change step c (stateOf c (wordValue w)) b =
+      stateOf c (wordValue w * 2 ^ 1 + (b.toNat * 1 + 0))
+    rw [step_stateOf, pow_one, Nat.mul_comm (wordValue w) 2, mul_one, Nat.add_zero]
+
+private theorem residual_word (c : ℕ) (v w : List Bool) :
+    residual c (wordValue v) w = target c (v ++ w) := by
+  simp only [residual, target, wordValue_append]
+
+private noncomputable def distinguishingFamily (c : ℕ) :
+    DistinguishingFamily Set.univ (target c) (State c) := by
+  classical
+  have reach (q : State c) : ∃ w, wordValue w = (stateOf_surjective c q).choose :=
+    let n := (stateOf_surjective c q).choose
+    (exists_wordValue n.size n (Nat.lt_size_self n)).imp fun _ hw => hw.2
+  let representative (q : State c) := (reach q).choose
+  have hp (q : State c) : stateOf c (wordValue (representative q)) = q := by
+    rw [(reach q).choose_spec]
+    exact (stateOf_surjective c q).choose_spec
+  have distinguish (q q' : State c) (h : q ≠ q') :
+      ∃ w, target c (representative q ++ w) ≠ target c (representative q' ++ w) := by
+    by_contra! he
+    have hr : residual c (wordValue (representative q)) = residual c (wordValue (representative q')) :=
+      funext fun w => by simpa only [residual_word] using he w
+    have hs := (residual_eq_iff_profile_eq c _ _).mp hr
+    apply h
+    apply stateProfile_injective c
+    rw [← hp q, ← hp q', stateProfile_stateOf, stateProfile_stateOf]
+    exact hs
+  exact {
+    witnessPrefix := representative
+    continuation := fun q q' => if h : q ≠ q' then (distinguish q q' h).choose else []
+    left_mem := fun _ => Set.mem_univ _
+    right_mem := fun _ => Set.mem_univ _
+    target_ne := fun h => by simpa only [dite_eq_left h] using (distinguish _ _ h).choose_spec }
+
+/-- The count is attained by a reachable DFAO. Every DFAO correct on all finite words has
+at least this many states. The competitor state type may be in any universe. -/
+theorem exact_state_count (c : ℕ) :
+    Fintype.card (State c) = stateCount c ∧
+      (∀ w, (machine c).evalOutput w = target c w) ∧
+      (∀ q, ∃ w, (machine c).toDFA.eval w = q) ∧
+      ∀ (Q : Type u) [Fintype Q] (A : DFAO Bool Bool Q),
+        (∀ w, A.evalOutput w = target c w) → stateCount c ≤ Fintype.card Q := by
+  have hc : Fintype.card (State c) = stateCount c := by
+    simp [State, stateCount, Fintype.card_prod, Fintype.card_coe]
+  refine ⟨hc, ?_, ?_, ?_⟩
+  · intro w
+    unfold DFAO.evalOutput
+    rw [machine_eval]
+    change stateProfile c (stateOf c (wordValue w)) ⟨c, self_mem_offsets c⟩ = _
+    rw [stateProfile_stateOf]
+    rfl
+  · intro q
+    obtain ⟨n, rfl⟩ := stateOf_surjective c q
+    obtain ⟨w, _, hw⟩ := exists_wordValue n.size n (Nat.lt_size_self n)
+    exact ⟨w, by rw [machine_eval, hw]⟩
+  · intro Q _ A hA
+    rw [← hc]
+    exact state_lower_bound_of_distinguishing_family A Set.univ (target c)
+      (distinguishingFamily c) (fun _ _ => hA _)
+
+#print axioms residual_eq_iff_profile_eq
+#print axioms exact_state_count
 
 end D5.S1.Digit.ThueMorseShiftStateCount
