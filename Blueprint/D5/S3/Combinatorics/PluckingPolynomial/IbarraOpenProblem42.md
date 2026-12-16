@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.resu
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ibarra-2023-open-problem-4-2` (refuted) by `D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ibarra-2023-open-problem-4-2","declaration_gid":"D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dionne Ibarra, Alex Landry, Gabriel Montoya-Vega, and Józef H. Przytycki (2023). *Exploring unimodality of the plucking polynomial with delay function*. URL: <https://arxiv.org/abs/2311.18059v1>.

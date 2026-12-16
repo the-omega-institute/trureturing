@@ -55,5 +55,8 @@ internal sealed class IbarraOpenProblem42Document : IScribeDocumentDefinition
                         + "coefficient range. A peak at degree 11 or later would require 8 ≤ 7 "
                         + "on the increasing side. A peak before degree 11 would require 8 ≤ 7 "
                         + "on the decreasing side."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ibarra-2023-open-problem-4-2"),
+                    ResolutionKind.Refuted))), []));
 }
