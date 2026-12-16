@@ -295,6 +295,50 @@ class ReportProgressTests(unittest.TestCase):
             self.assertEqual(unpack.call_args.kwargs["report_candidates"], {name})
             self.assertTrue(unpack.call_args.kwargs["projection_receipts"])
 
+    def test_invalid_owner_plan_stops_before_lookup(self):
+        name = "Demo.Root"
+        current = {name: self.targets[name]["key"]}
+        groups = {"Demo": dict(members=current), "Other": dict(members=current)}
+        layout = dict(schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+                      mathlib=self.mathlib, mathlib_version="v1", groups=groups)
+        remote = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_OWNERS="pin"),
+              patch.object(reader, "_archive_checks") as checks):
+            checks.return_value.return_value = None
+            with self.assertRaisesRegex(ValueError, "invalid canonical report member inputs"):
+                reader.restore_owner_reports(self.root, remote, self.version, layout, self.source,
+                                             self.mathlib, self.modules, self.targets, {name}, set())
+            checks.assert_called_once_with("pin")
+            checks.return_value.assert_called_once_with("report-owners", [self.mathlib, "v1", groups, current])
+            self.assertFalse(remote.mock_calls)
+
+    def test_owner_mirrors_use_the_pinned_address_reader_before_downloading(self):
+        name = "Demo.Root"
+        asset = "v1.2.3-Demo.tar.gz-report"
+        layout = dict(schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+                      mathlib=self.mathlib, mathlib_version="v1.2.3",
+                      groups={"Demo": dict(members={name: self.targets[name]["key"]})})
+        part = self.version + "-part-2"
+        row = dict(state="uploaded", size=100, digest="sha256:" + "a" * 64)
+        remote = Mock()
+        remote.candidates.return_value = [(self.version, {asset: row}), (part, {asset: dict(row, size=101)})]
+        args = (self.root, remote, self.version, layout, self.source, self.mathlib,
+                self.modules, self.targets, {name}, set())
+        with (patch.dict(os.environ, TRURETURING_REPORT_ARCHIVE="pin", TRURETURING_REPORT_OWNERS=""),
+              patch.object(reader, "_archive_checks") as checks, patch.object(reader, "check_tag") as check):
+            checks.return_value.return_value = {}
+            reader.restore_owner_reports(*args)
+            checks.assert_called_once_with("pin")
+            checks.return_value.assert_called_once_with("candidates", [
+                (asset, self.version, "uploaded", 100, row["digest"]),
+                (asset, part, "uploaded", 101, row["digest"]),
+            ])
+            remote.download.assert_not_called()
+            check.side_effect = [None, ValueError("wrong part source")]
+            with self.assertRaisesRegex(ValueError, "wrong part source"):
+                reader.restore_owner_reports(*args)
+            remote.download.assert_not_called()
+
     def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
         names = ["Demo.Root", "Demo.Changed"]
         tag, old = self.stage_group("Demo", names, changed=["Demo.Changed"], overflow=True)

@@ -578,6 +578,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
     'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_PROJECTIONS" = "$PROJECTIONS" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
@@ -587,12 +588,13 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
-    TRURETURING_REPORT_PROJECTIONS: 'ambient'};
+    TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const previous = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
   const last = previous + ' report-fingerprint report-source report-install report-row report-hash-stream';
-  const current = last + ' report-index report-projections';
+  const current = last + ' report-index report-owners report-projections';
   for (const [op, owner, expected, commands = current] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['coordinate', '', 'report_coordinator.py coordinate', last + ' report-index report-projections'],
     ['coordinate', '', 'report_coordinator.py coordinate', last + ' report-index'],
     ['coordinate', '', 'report_coordinator.py coordinate', last],
     ['coordinate', '', 'report_coordinator.py coordinate', previous + ' report-fingerprint report-source report-install'],
@@ -623,6 +625,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
       ROW: commands.includes('report-row') ? runtime : '',
       HASH_STREAM: commands.includes('report-hash-stream') ? runtime : '',
       INDEX_READER: commands.includes('report-index') ? runtime : '',
+      OWNERS_READER: commands.includes('report-owners') ? runtime : '',
       PROJECTIONS: commands.includes('report-projections') ? runtime : '',
       COMPOSER: op !== 'coordinate' && commands.includes('report-compose-facts') ? runtime : ''}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
