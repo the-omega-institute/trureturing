@@ -8,7 +8,7 @@ internal sealed class WangWangYangF5RefutationDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/wangwangyang2026generalizedtriangle");
+        LibraryNoteRef.Create("D5/L/SetFamilies/wangwangyang2026generalizedtriangle");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A five-vertex star repeated in two color layers refutes Wang, Wang, and Yang's two-colored F5 bound.",

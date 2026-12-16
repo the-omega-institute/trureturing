@@ -81,7 +81,7 @@ private freeness proof and finite comparison discharge the two substantive
 obligations on the same witness. The admission basis is the refutation of the
 preregistered external problem. [Lean](../D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.lean) ·
 [Blueprint](../Blueprint/D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.md) ·
-[Library note](../Library/Combinatorics/wangwangyang2026generalizedtriangle.md)
+[Library note](../Library/SetFamilies/wangwangyang2026generalizedtriangle.md)
 
 ## Triage
 
