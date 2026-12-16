@@ -197,7 +197,7 @@ jobs:
           ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          mise -C Meta/omega-audit-profile exec http:chrono-ci -- chrono-ci budget-seconds restore "$budget" 7200 "$ALLOWANCE" || exit 2
+          mise -C Meta/omega-audit-profile exec http:chrono-ci -- chrono-ci budget-seconds restore "$budget" 9000 "$ALLOWANCE" || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.assignment.outputs.install-release == 'true'
