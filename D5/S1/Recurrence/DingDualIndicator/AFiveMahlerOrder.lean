@@ -248,7 +248,7 @@ def rationalOrders (f : PowerSeries ℚ) : Set ℕ :=
   {k | ∃ p : Fin (k+1) → RatFunc ℚ, p (Fin.last k) ≠ 0 ∧
     (∑ i, toL (p i) * seriesL (dilate i.val f)) = 0}
 
-private theorem rational_order_iff (f : Series) (k : ℕ) :
+theorem rational_order_iff (f : Series) (k : ℕ) :
     k ∈ rationalOrders f ↔ HasHomogeneousMahlerOrder f k := by
   change (∃ p : Fin (k+1) → RatFunc ℚ, p (Fin.last k) ≠ 0 ∧
       (∑ i, toL (p i) * seriesL (dilate i.val f)) = 0) ↔ _

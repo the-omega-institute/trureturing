@@ -45,7 +45,7 @@ theorem series_output : aFiveSeries = output ⬝ᵥ coordinates := by
   simpa only [hf, PowerSeries.coeff_C_mul, coordinates, PowerSeries.coeff_mk, dotProduct]
     using digitVector_read n
 
-private theorem coeff_shifted (f : Series) (n : ℕ) :
+theorem coeff_shifted (f : Series) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.X * twice f) =
       if n % 2 = 1 then PowerSeries.coeff (n/2) f else 0 := by
   cases n with
@@ -243,7 +243,7 @@ private theorem bounded_relation_zero (p : Fin 12 → Poly)
   · rw [Pi.zero_apply, Polynomial.coeff_zero]
     exact Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (hdegree i) (by omega))
 
-private theorem section_degree_one (r : Fin 2) (p : Poly) (D : ℕ)
+theorem section_degree_one (r : Fin 2) (p : Poly) (D : ℕ)
     (hp : p.natDegree ≤ D + 1) : (sectionPoly r p).natDegree ≤ (D + 1)/2 := by
   rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
   intro n hn
