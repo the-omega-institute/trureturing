@@ -1,7 +1,9 @@
 """Restore exact report inputs from the protected publisher's in-progress Releases."""
 
 import argparse
+import atexit
 from contextlib import nullcontext
+from functools import cache
 from http.client import HTTPException
 from inspect import signature
 from itertools import islice
@@ -13,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from threading import Lock
 import time
 import zlib
 
@@ -119,12 +122,34 @@ def matching_groups(layout, source, mathlib, wanted, targets):
     return shards, selections
 
 
+@cache
+def _archive_checks(runtime):
+    # Reuse one reader per worker, including large restores with many tiny archives.
+    child = subprocess.Popen([runtime, "report-archive-checks"], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    lock = Lock()
+
+    @atexit.register
+    def close():
+        child.stdin.close()
+        child.stdout.close()
+        child.wait()
+
+    def check(operation, request):
+        with lock:
+            print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
+            return json.loads(child.stdout.readline())
+    return check
+
+
 def report_candidates(remote, plan):
     """Select addresses from one catalog per Release, without opening any asset."""
     version = plan["version"]
     source = TAG.fullmatch(version)[1]
     check_tag(remote, version, source)
     wanted = {row["asset"]: group for group, row in plan["shards"].items()}
+    runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE")
+    candidates = []
     rows, conflicts = {}, set()
     for tag, assets in remote.candidates(plan):
         names = wanted.keys() & assets.keys()
@@ -139,6 +164,9 @@ def report_candidates(remote, plan):
             group = wanted[name]
             digest = asset.get("digest")
             size = asset.get("size")
+            if runtime:
+                candidates.append((group, tag, asset.get("state"), size, digest))
+                continue
             if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
                     or not isinstance(digest, str) or not digest.startswith("sha256:")
                     or not valid_digest(digest[7:])):
@@ -147,6 +175,10 @@ def report_candidates(remote, plan):
             previous = rows.setdefault(group, row)
             if (previous["sha256"], previous["bytes"]) != (row["sha256"], size):
                 conflicts.add(group)
+    if runtime and candidates:
+        selected = _archive_checks(runtime)("candidates", candidates)
+        return {group: dict(plan["shards"][group], version=tag, bytes=size, sha256=digest)
+                for group, (tag, size, digest) in selected.items()}
     for group in conflicts:
         del rows[group]
         warn(group, ValueError("conflicting early report addresses"))
@@ -155,10 +187,14 @@ def report_candidates(remote, plan):
 
 def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *,
                            projection_receipts=False, hash_reader=None, trusted_report_cache=False):
-    with archive.open("rb") as payload:
-        header = payload.read(75)
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
-    if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
+    if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
+        matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
+    else:
+        with archive.open("rb") as payload:
+            header = payload.read(75)
+        matches = header[:4] == b"\x1f\x8b\x08\x08" and header[10:] == fingerprint.encode("ascii") + b"\x00"
+    if matches is not True:
         raise ValueError("embedded report fingerprint differs from its input map")
     options = {"projection_receipts": True} if projection_receipts and HAS_PROJECTION_RECEIPTS else {}
     if trusted_report_cache and HAS_TRUSTED_REPORT_CACHE:
