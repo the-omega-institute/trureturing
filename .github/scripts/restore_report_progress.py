@@ -198,6 +198,11 @@ def report_candidates(remote, plan):
 
 def _verify_report_source(root, archive, name, module):
     """Retain the Inspector's source and provenance checks independently of Lake traces."""
+    if runtime := os.environ.get("TRURETURING_REPORT_SOURCE"):
+        request = [str(root.absolute()), str(archive.absolute()), name, module.source.as_posix(), module.report_utility]
+        if _archive_checks(runtime)("report-source", request) is not True:
+            raise ValueError("report differs from its current source, obligation or production origin")
+        return
     public = lean_module_shards.inspector_publication()
     source = root / module.source
     if source.is_symlink() or has_unsafe_parent(root, module.source) or not source.is_file():
