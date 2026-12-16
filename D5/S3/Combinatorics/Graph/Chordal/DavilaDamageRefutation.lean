@@ -34,21 +34,21 @@ section DamageGame
 
 variable {V : Type*}
 
-private def Move (G : SimpleGraph V) (u v : V) : Prop :=
+def Move (G : SimpleGraph V) (u v : V) : Prop :=
   u = v ∨ G.Adj u v
 
 /-- A rule specifies legal pursuer moves and supplies one at every position. -/
-private structure PursuitRule (V : Type*) where
+structure PursuitRule (V : Type*) where
   legal : V → V → V → Prop
   total : ∀ c r, ∃ d, legal c r d
 
-private def ordinary (G : SimpleGraph V) : PursuitRule V where
+def ordinary (G : SimpleGraph V) : PursuitRule V where
   legal c _ d := Move G c d
   total c _ := ⟨c, Or.inl rfl⟩
 
 /-- At coincidence the capture is immediate. At distinct vertices the zombie must
 take an edge that decreases the distance by one. -/
-private def zombie (G : SimpleGraph V) (hG : G.Connected) : PursuitRule V where
+def zombie (G : SimpleGraph V) (hG : G.Connected) : PursuitRule V where
   legal c r d :=
     (c = r ∧ d = r) ∨ (c ≠ r ∧ G.Adj c d ∧ G.dist d r = G.dist c r - 1)
   total c r := by
@@ -65,25 +65,25 @@ private def zombie (G : SimpleGraph V) (hG : G.Connected) : PursuitRule V where
       simp only [SimpleGraph.Walk.length_cons] at hp
       omega
 
-private structure Position (V : Type*) where
+structure Position (V : Type*) where
   pursuer : V
   robber : V
 
 /-- Previous round starts in reverse order, followed separately by the current
 position. Consecutive positions record both moves of each completed round. -/
-private structure CopStrategy (P : PursuitRule V) where
+structure CopStrategy (P : PursuitRule V) where
   start : V
   turn : List (Position V) → (p : Position V) → {d // P.legal p.pursuer p.robber d}
 
-private structure RobberStrategy (G : SimpleGraph V) where
+structure RobberStrategy (G : SimpleGraph V) where
   start : V → V
   turn : List (Position V) → (p : Position V) → V → {s // Move G p.robber s}
 
-private abbrev History (V : Type*) := Position V × List (Position V)
+abbrev History (V : Type*) := Position V × List (Position V)
 
 /-- A captured play stays terminal. A successful round appends the previous
 position to the history only after the robber completes a legal move. -/
-private noncomputable def play {P : PursuitRule V} {G : SimpleGraph V}
+noncomputable def play {P : PursuitRule V} {G : SimpleGraph V}
     (C : CopStrategy P) (R : RobberStrategy G) : ℕ → Option (History V)
   | 0 => some (⟨C.start, R.start C.start⟩, [])
   | n + 1 => by
@@ -94,23 +94,23 @@ private noncomputable def play {P : PursuitRule V} {G : SimpleGraph V}
       else some (⟨d, (R.turn past p d).val⟩, p :: past)
 
 /-- All scored departure vertices on the play, including plays of infinite duration. -/
-private noncomputable def damaged [Fintype V] {P : PursuitRule V} {G : SimpleGraph V}
+noncomputable def damaged [Fintype V] {P : PursuitRule V} {G : SimpleGraph V}
     (C : CopStrategy P) (R : RobberStrategy G) : Finset V := by
   classical
   exact Finset.univ.filter fun v =>
     ∃ n p q, play C R n = some p ∧ play C R (n + 1) = some q ∧ p.1.robber = v
 
-@[simp] private theorem mem_damaged [Fintype V] {P : PursuitRule V} {G : SimpleGraph V}
+@[simp] theorem mem_damaged [Fintype V] {P : PursuitRule V} {G : SimpleGraph V}
     {C : CopStrategy P} {R : RobberStrategy G} {v : V} :
     v ∈ damaged C R ↔
       ∃ n p q, play C R n = some p ∧ play C R (n + 1) = some q ∧ p.1.robber = v := by
   classical
   simp [damaged]
 
-private def CanBound [Fintype V] (G : SimpleGraph V) (P : PursuitRule V) (k : ℕ) : Prop :=
+def CanBound [Fintype V] (G : SimpleGraph V) (P : PursuitRule V) (k : ℕ) : Prop :=
   ∃ C : CopStrategy P, ∀ R : RobberStrategy G, (damaged C R).card ≤ k
 
-private theorem canBound_card [Fintype V] (G : SimpleGraph V) (P : PursuitRule V) (v : V) :
+theorem canBound_card [Fintype V] (G : SimpleGraph V) (P : PursuitRule V) (v : V) :
     CanBound G P (Fintype.card V) := by
   classical
   refine ⟨⟨v, fun _ p => ⟨(P.total p.pursuer p.robber).choose,
@@ -118,12 +118,12 @@ private theorem canBound_card [Fintype V] (G : SimpleGraph V) (P : PursuitRule V
   exact Finset.card_le_univ _
 
 /-- The least uniform bound that a pursuer strategy can guarantee. -/
-private noncomputable def damageNumber [Fintype V] (G : SimpleGraph V) (P : PursuitRule V)
+noncomputable def damageNumber [Fintype V] (G : SimpleGraph V) (P : PursuitRule V)
     [Nonempty V] : ℕ := by
   classical
   exact Nat.find ⟨Fintype.card V, canBound_card G P (Classical.choice ‹Nonempty V›)⟩
 
-private theorem canBound_of_damageNumber_le [Fintype V] [Nonempty V] (G : SimpleGraph V)
+theorem canBound_of_damageNumber_le [Fintype V] [Nonempty V] (G : SimpleGraph V)
     (P : PursuitRule V) (k : ℕ) (h : damageNumber G P ≤ k) : CanBound G P k := by
   classical
   let existsBound : ∃ n, CanBound G P n :=
@@ -131,10 +131,10 @@ private theorem canBound_of_damageNumber_le [Fintype V] [Nonempty V] (G : Simple
   obtain ⟨C, hC⟩ := Nat.find_spec existsBound
   exact ⟨C, fun R => (hC R).trans h⟩
 
-private noncomputable def dmg [Fintype V] [Nonempty V] (G : SimpleGraph V) : ℕ :=
+noncomputable def dmg [Fintype V] [Nonempty V] (G : SimpleGraph V) : ℕ :=
   damageNumber G (ordinary G)
 
-private noncomputable def zdmg [Fintype V] [Nonempty V] (G : SimpleGraph V) (hG : G.Connected) : ℕ :=
+noncomputable def zdmg [Fintype V] [Nonempty V] (G : SimpleGraph V) (hG : G.Connected) : ℕ :=
   damageNumber G (zombie G hG)
 
 end DamageGame
@@ -143,7 +143,7 @@ section TwoRoundStrategy
 
 variable {V : Type*} {G : SimpleGraph V}
 
-private theorem play_succ_of_survives {P : PursuitRule V} {C : CopStrategy P}
+theorem play_succ_of_survives {P : PursuitRule V} {C : CopStrategy P}
     {R : RobberStrategy G} {n : ℕ} {p : Position V} {past : List (Position V)}
     (hs : play C R n = some (p, past)) (hc : (C.turn past p).val ≠ p.robber) :
     play C R (n + 1) =

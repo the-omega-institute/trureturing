@@ -1,0 +1,24 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse;
+
+internal sealed class AngularSliceDocument : IScribeDocumentDefinition
+{
+    private const string Module =
+        "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/AngularSlice";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Angular slices for the fixed-reference cutoff",
+        H("Angular slices for the fixed-reference cutoff"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("actual-cutoff-slice-threshold"),
+                DeclarationHandle.Create(Module + ".actual_cutoff_slice_threshold"),
+                H("A threshold average for an actual angular slice"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("At depth z, let E be the normalized angle-independent excess and let c and g be the normalized mixed coefficient and separation. Write U=√(g²+4t⁴d²c²), κ=2c²/(U+g), and W=4|c|/U.")),
+                    Paragraph(Text("The angular slice volume divided by td is W times the length of the set of u in [0,1] satisfying E−t²κ(1−u²)<b, up to an error bounded by W times 2d²t²(b−E)₊/(U+g). At c=0 the two angular gates coincide."))),
+                DescribeRole.Theorem))));
+}

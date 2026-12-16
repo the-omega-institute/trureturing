@@ -179,7 +179,7 @@ private theorem active_support_bound {ι : Type*} {F : Filter ι}
 
 /-! The curvature jump at the moving-cap contact threshold. -/
 
-private theorem canonical_reference {rho t w : ℝ} (hRoot : anchorRadialNumerator rho = 0) (hRho : rho ∈ Ioo 0 1)
+theorem canonical_reference {rho t w : ℝ} (hRoot : anchorRadialNumerator rho = 0) (hRho : rho ∈ Ioo 0 1)
     (ht : 0 < t) (hCap : capAt rho (t,w) ∈ Ioo 0 1) (hDen : 0 < 1-t*w)
     {y : (ℝ × ℝ) × (ℝ × ℝ)} (hy : y ∈ cappedUnitDirections)
     (hyQ : contactHessian rho (t,w) y = contactInfimum rho (t,w)) :
