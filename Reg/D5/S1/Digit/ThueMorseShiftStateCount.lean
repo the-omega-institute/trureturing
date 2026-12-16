@@ -18,20 +18,6 @@ noncomputable section
 
 universe u
 
-private theorem one_readout_sensitivity (sig : Signature) [Subsingleton sig.Role] [IsEmpty sig.Anchor]
-    (law : Realization sig → Prop) (actual rejected : Realization sig)
-    (hbad : ¬ law rejected) :
-    Sensitivity ⟨sig, law⟩ actual := by
-  constructor
-  · intro i
-    refine ⟨rejected, ?_, ?_, hbad⟩
-    · intro j hj
-      exact (hj (Subsingleton.elim j i)).elim
-    · funext a
-      exact isEmptyElim a
-  · intro a
-    exact isEmptyElim a
-
 namespace Residual
 
 abbrev signature : Signature :=
@@ -64,7 +50,7 @@ def family : Registration arena (type_of% (@residual_eq_iff_profile_eq)) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨residual_eq_iff_profile_eq, rejected, rejected_law⟩
-  sensitivity := one_readout_sensitivity signature arena.Law actual rejected rejected_law
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
   dependence := actual_dependence
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -84,7 +70,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := none
+  escapeFrom := some ℕ
   sourceSelection := some {
     owner := `D5.S1.Digit.ThueMorseShiftStateCount
     definition := none
@@ -129,13 +115,15 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
   intro i
-  exact ⟨(), 0, 1, by decide⟩
+  refine ⟨(), 0, 1, ?_⟩
+  change stateCount 0 ≠ stateCount 1
+  decide
 
 def family : Registration arena.{u} (type_of% (@exact_state_count.{u})) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨exact_state_count, rejected, rejected_law⟩
-  sensitivity := one_readout_sensitivity signature arena.Law actual rejected rejected_law
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.{u}.Law actual rejected rejected_law
   dependence := actual_dependence
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -155,7 +143,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := none
+  escapeFrom := some ℕ
   sourceSelection := some {
     owner := `D5.S1.Digit.ThueMorseShiftStateCount
     definition := none
@@ -174,5 +162,7 @@ end Count
 
 #print axioms Residual.audit
 #print axioms Count.audit
+
+end
 
 end Reg.D5.S1.Digit.ThueMorseShiftStateCount

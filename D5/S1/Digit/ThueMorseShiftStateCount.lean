@@ -187,7 +187,7 @@ def carryProfile (c r : ℕ) (e : Bool) (s : offsets c) : Bool :=
   Bool.xor (Bool.xor (thueMorse ((r + s.val) % 2 ^ c.size)) (thueMorse r))
     (if 2 ^ c.size ≤ r + s.val then e else false)
 
-/-- Deduplicate all bounded residue rows. The true carry flag is allowed when a carry is possible. -/
+/-- Deduplicate the residue rows. Allow the true carry flag when a carry is possible. -/
 def normalizedProfiles (c : ℕ) : Finset (offsets c → Bool) :=
   (((Finset.range (2 ^ c.size)) ×ˢ (Finset.univ : Finset Bool)).filter
     fun p => p.2 = false ∨ 2 ^ c.size ≤ p.1 + c).image
@@ -390,9 +390,15 @@ private noncomputable def distinguishingFamily (c : ℕ) :
   exact {
     witnessPrefix := representative
     continuation := fun q q' => if h : q ≠ q' then (distinguish q q' h).choose else []
-    left_mem := fun _ => Set.mem_univ _
-    right_mem := fun _ => Set.mem_univ _
-    target_ne := fun h => by simpa only [dite_eq_left h] using (distinguish _ _ h).choose_spec }
+    left_mem := by
+      intro _ _ _
+      exact Set.mem_univ _
+    right_mem := by
+      intro _ _ _
+      exact Set.mem_univ _
+    target_ne := by
+      intro q q' h
+      simpa only [dite_eq_left h] using (distinguish q q' h).choose_spec }
 
 /-- The count is attained by a reachable DFAO. Every DFAO correct on all finite words has
 at least this many states. The competitor state type may be in any universe. -/
