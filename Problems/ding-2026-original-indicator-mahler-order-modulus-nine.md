@@ -51,23 +51,25 @@ coordinates gives $V(x)=N(x)V(x^2)$ with 22 coordinates and an output row
 $c(x)$ satisfying $A_9(x)=c(x)V(x)$.
 
 Give reduced coordinates 8 and 14 a degree allowance of two, and every
-other coordinate an allowance of one. The 46-column coefficient minor
-tests all shifts within these allowances. For a polynomial relation whose
-degrees exceed their allowances by at most $D>0$, multiply the coefficient
-row by $N(x)$ and take either binary section. Each resulting relation has
-excess at most $\lfloor D/2\rfloor$. Induction from the coefficient test,
-reconstruction from both sections, and the nonzero determinant of $N(x)$
-give coordinate independence over $\mathbb Q[x]$.
+other coordinate an allowance of one. If $b_i$ is the allowance at coordinate
+$i$, the transition satisfies $\deg N_{ij}\le 2b_j-b_i$. The 46-column
+coefficient minor tests all shifts within these allowances. For a polynomial
+relation whose degrees exceed their allowances by at most $D>0$, multiply
+the coefficient row by $N(x)$ and take either binary section. Each resulting
+relation has excess at most $\lfloor D/2\rfloor$. Induction from the
+coefficient test, reconstruction from both sections, and the nonzero
+determinant of $N(x)$ give coordinate independence over $\mathbb Q[x]$.
 
 At level $s$, observation row $i$ is
 $c(x^{2^i})N(x^{2^i})\cdots N(x^{2^{s-1}})$ for $0\le i\le s$.
 Sections modulo $2^{21}$ transfer coordinate independence to the common
-dilation. The invertible level-21 observation matrix then gives independence
-of the first 22 scalar dilations. At level 22, deleting row $i$ and multiplying
-the resulting determinant by $(-1)^i$ gives the coefficient $p_i$. The signed
-minors annihilate the columns, yielding the full series identity. Clearing a
-common nonzero polynomial denominator preserves the order of any equation
-with rational-function coefficients in formal Laurent series.
+dilation. The nonzero level-21 observation determinant then gives polynomial
+independence of the first 22 scalar dilations. At level 22, deleting row $i$
+and multiplying the resulting determinant by $(-1)^i$ gives the coefficient
+$p_i$. The signed minors annihilate the columns, yielding the full series
+identity. Clearing a common nonzero polynomial denominator preserves the
+order of any equation with rational-function coefficients in formal Laurent
+series.
 
 ## Falsifier
 

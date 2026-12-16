@@ -38,6 +38,10 @@ Lean statement: `D5/S1/Recurrence/DingOriginalIndicator/ANineMahlerOrder.ding_q5
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingOriginalIndicator/ANineMahlerOrder.ding_q5_a_nine` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ding-2026-original-indicator-mahler-order-modulus-nine` (proved) by `D5/S1/Recurrence/DingOriginalIndicator/ANineMahlerOrder.ding_q5_a_nine`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ding-2026-original-indicator-mahler-order-modulus-nine","declaration_gid":"D5/S1/Recurrence/DingOriginalIndicator/ANineMahlerOrder.ding_q5_a_nine","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
