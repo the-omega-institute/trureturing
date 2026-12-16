@@ -15,7 +15,7 @@ export LEAN_SKIP_LOCK ?= 0
 export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
-.PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
+.PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open pr-open-only $(TOOLS_TARGETS)
 # The scoped runtime prepares the four judge targets for its nested Lean build.
 compiled_judge_without_installer := compiled-judge-test
 ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
@@ -185,7 +185,7 @@ tools-help:
 help:
 	@printf '%s\n' 'make tools-help  Show the pinned command reference for a tools source checkout'
 	@printf '%s\n' 'make formalization-setup  Install the pinned Lean build runtime and Reg interface inventory'
-	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make install-tools  Install the pinned tools release before invoking tools directly' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
+	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make install-tools  Install the pinned tools release before invoking tools directly' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a non-draft PR without waiting or requesting auto-merge' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
@@ -703,14 +703,25 @@ contribution-queue:
 
 pr: pr-open
 
+pr_open_command = mise exec http:chrono-pr -- chrono-pr pr-open --config .chrono-harness/pr-open.json --resolve-head \
+  --head "$$HEAD" --message-file "$$MESSAGE" \
+  $${PR_OPEN_REPO:+--repository "$$PR_OPEN_REPO"} $${PR_OPEN_BASE:+--base "$$PR_OPEN_BASE"} \
+  $${PR_OPEN_TIMEOUT_SECONDS:+--api-timeout-seconds "$$PR_OPEN_TIMEOUT_SECONDS"}
+
 pr-open:
-	@mise exec http:chrono-pr -- chrono-pr pr-open --config .chrono-harness/pr-open.json --resolve-head \
-	  --head "$$HEAD" --message-file "$$MESSAGE" --watch-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) \
+	@$(pr_open_command) --watch-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) \
 	  $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge)) \
-	  $${PR_OPEN_REPO:+--repository "$$PR_OPEN_REPO"} $${PR_OPEN_BASE:+--base "$$PR_OPEN_BASE"} \
-	  $${PR_OPEN_TIMEOUT_SECONDS:+--api-timeout-seconds "$$PR_OPEN_TIMEOUT_SECONDS"} \
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
 	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
+
+pr-open-only:
+	@command -v jq >/dev/null || { printf '%s\n' 'pr-open-only requires jq' >&2; exit 127; }; \
+	  set -o pipefail; \
+	  $(pr_open_command) | jq -ces ' \
+	        if length == 1 and (.[0] | type == "object" and has("command_exit_code")) \
+	        then .[0] | {pr, repository, base, expected_head, observed_head, outcome, command_exit_code} \
+	        else error("invalid chrono-pr open receipt") \
+	        end'
 
 pr-watch: export WATCH_PR_NUMBER := $(value PR)
 pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)

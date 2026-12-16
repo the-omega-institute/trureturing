@@ -922,6 +922,17 @@ checks pass, or enable auto-merge after review. If a contributor without write
 access pushes a new head while auto-merge is enabled, GitHub disables it. A
 maintainer can enable it again after the new head is reviewed.
 
+For a non-interactive caller that only needs to open or reuse a non-draft PR,
+use the following command with `jq` installed.
+
+```sh
+make pr-open-only HEAD=YOUR-USERNAME:lane/governance/first-docs MESSAGE=pr.md
+```
+
+The JSON summary includes the PR number and observed head. The target returns
+after the open readback, without waiting for checks or requesting auto-merge.
+Use the exact head for the required-check verification below before merging.
+
 Arrange the applicable independent review and address failures in GitHub's
 required checks on the current PR head. Replace `123` with your PR number and
 look up its head on GitHub.
