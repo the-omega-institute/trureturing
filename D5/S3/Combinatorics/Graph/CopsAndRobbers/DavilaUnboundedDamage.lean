@@ -1,25 +1,28 @@
 /- GID: D5/S3/Combinatorics/Graph/CopsAndRobbers/DavilaUnboundedDamage
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/CopsAndRobbers/DavilaUnboundedDamage
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Finite connected claw-free graphs have unbounded zombie-to-ordinary damage ratios. -/
+   digest: The order-5(B+2) claw-free cyclic witnesses have full zombie damage and ordinary damage between one and three. -/
 
 /-
 proof_shape: result: content through the uniform midpoint and damage bounds.
-escape_witness: none claimed for admission.
-admission_basis: open-problem-resolution (#44917)
+escape_witness: unique_midpoint forces the successor orbit used by zombie_eq_order.
+  stationary_scores_in_start_region and move_preserves_block give ordinary_at_most_three.
+admission_basis: escape-witness (#44917)
 -/
 
 import D5.S3.Combinatorics.Graph.CopsAndRobbers.DavilaClawFreeRefutation
 import Mathlib.Algebra.Group.Fin.Basic
 
-/-! # Davila's Problem 23
+/-! # Cyclic witnesses for unbounded damage ratios
 
 We use the damage rules of §2 of [arXiv:2607.16382v1](https://arxiv.org/html/2607.16382v1#Thmtheorem23).
 The witness is a cycle of order divisible by five with extra edges joining
 the vertices of residues zero and four into a clique.
+Its damage bounds give an alternative proof of the unboundedness established
+by Chen's Theorem 8 and Section 5 ([DOI](https://doi.org/10.5281/zenodo.25218172)).
 -/
 
 set_option autoImplicit false
@@ -389,15 +392,19 @@ private theorem zombie_eq_order (k : ℕ) : zdmg (graph k) (connected k) = 5 * k
 
 end Damage
 
-/-- Every natural multiplier is exceeded on a finite connected claw-free
-graph of positive ordinary damage. -/
+/-- For each multiplier `B`, the cyclic witness has order `5 * (B + 2)`,
+full zombie damage, and ordinary damage between one and three. Its zombie
+damage strictly exceeds `B` times its ordinary damage. -/
 theorem result (B : ℕ) :
     ∃ (n : ℕ) (G : SimpleGraph (Fin (n + 1))) (hG : G.Connected),
-      ClawFree G ∧ 0 < dmg G ∧ B * dmg G < zdmg G hG := by
-  refine ⟨5 * B + 9, graph B, connected B, claw_free B, ordinary_positive B, ?_⟩
+      ClawFree G ∧ 0 < dmg G ∧ B * dmg G < zdmg G hG ∧
+        dmg G ≤ 3 ∧ zdmg G hG = n + 1 ∧ n + 1 = 5 * (B + 2) := by
+  have hOrd := ordinary_at_most_three B
+  refine ⟨5 * B + 9, graph B, connected B, claw_free B, ordinary_positive B, ?_,
+    hOrd, zombie_eq_order B, by omega⟩
   rw [zombie_eq_order B]
   calc
-    B * dmg (graph B) ≤ B * 3 := Nat.mul_le_mul_left B (ordinary_at_most_three B)
+    B * dmg (graph B) ≤ B * 3 := Nat.mul_le_mul_left B hOrd
     _ < 5 * B + 10 := by omega
 
 end D5.S3.Combinatorics.Graph.CopsAndRobbers.DavilaUnboundedDamage

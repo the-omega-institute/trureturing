@@ -21,32 +21,41 @@ they are finite.
 
 ## Motivation
 
-Conjecture 22 asked for the bound $c_3\le 4$. Its finite counterexample leaves
-open whether a larger constant could bound the ratio uniformly over all
-finite connected claw-free graphs.
+Conjecture 22 asked for the bound $c_3\le 4$. Chen’s Section 2, Theorem 5
+refutes that bound with a nine-vertex claw-free graph of zombie damage nine
+and ordinary damage at most two. The fifteen-vertex formal refutation uses
+a cycle with a clique added at six vertices.
+[Chen’s preprint](../Library/GraphMetrics/chen2026zombiedamage.md)
 
 ## Gap
 
-The finiteness question is global over the graph class. For every integer
-$r\ge3$ and every real threshold $T$, it suffices to exhibit a finite
-connected simple graph $G$ with no induced $K_{1,r}$, with
-$\operatorname{dmg}(G)>0$, and with
-$\operatorname{zdmg}(G)/\operatorname{dmg}(G)>T$.
+Chen’s Section 4, Theorem 8 establishes unboundedness on claw-free graphs.
+For each $m\ge2$, his graph has two disjoint $m$-cliques and two nonadjacent
+apexes joined to every vertex of both cliques. It has
+$\operatorname{dmg}(H_m)=1$ and $\operatorname{zdmg}(H_m)\ge m+1$.
+The survivor responds to multiple shortest-path choices by alternating
+between apexes and clique vertices. Section 5 deduces $c_r=+\infty$ for every
+$r\ge3$.
+[Chen’s preprint](../Library/GraphMetrics/chen2026zombiedamage.md)
 
 ## Route
 
-For each natural $B$ there is a finite connected claw-free graph $G$ with
-$0<\operatorname{dmg}(G)$ and
-$B\operatorname{dmg}(G)<\operatorname{zdmg}(G)$. Start with the cycle of
-order $5m$ for $m=B+2$ and join the vertices with residue $0$ or $4$ modulo
-five into a clique. The survivor maintains a two-step lead, forcing each
-zombie move to the unique midpoint and scoring all $5m$ vertices. A cop at
-$0$ captures in the clique and otherwise waits, confining scored departures
-to one block of at most three vertices. Against any cop start the robber
+The formal theorem gives a finite connected claw-free graph $G$ for every
+natural $B$, with
+$|V(G)|=\operatorname{zdmg}(G)=5(B+2)$,
+$1\le\operatorname{dmg}(G)\le3$, and
+$B\operatorname{dmg}(G)<\operatorname{zdmg}(G)$.
+Start with the cycle of order $5m$ for $m=B+2$ and join the vertices with
+residue $0$ or $4$ modulo five into a clique. The survivor maintains a
+two-step lead, forcing each zombie move to the unique midpoint and scoring
+all $5m$ vertices. A cop at $0$ captures whenever possible and otherwise
+waits. The whole clique is within capture range, so scored departures stay
+in one block of at most three vertices. Against any cop start the robber
 can start two steps ahead and pass on the first turn, so
 $1\le\operatorname{dmg}(G)\le3$. The score counts each departure vertex
 once after a noncapturing pursuer turn and a completed evader move or pass.
 [Lean theorem](../D5/S3/Combinatorics/Graph/CopsAndRobbers/DavilaUnboundedDamage.lean) ·
+[Family preregistration and literature correction](https://github.com/the-omega-institute/trureturing/issues/44917) ·
 [Game model](../D5/S3/Combinatorics/Graph/Chordal/DavilaDamageRefutation.lean) ·
 [Paper's game rules](https://arxiv.org/html/2607.16382v1#S2)
 
@@ -65,10 +74,11 @@ every $r\ge3$, with the supremum taken in the extended reals.
 
 ## Triage
 
-Theorem. The finite connected claw-free family settles all the finiteness
-questions in Problem 23.
+Theorem. The cyclic family’s exact zombie damage and ordinary damage bounds
+give an alternative formal proof of Chen’s unboundedness consequence under
+the finite connected simple-graph conventions and the games in Davila’s
+Section 2.
 
 ## ASSUMED-UNVERIFIED
 
-The resolution uses the finite connected simple-graph conventions and the
-two damage games of Section 2.
+The literature comparison is limited to the cited versions of Davila and Chen.

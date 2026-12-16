@@ -30,7 +30,8 @@ private def rejected : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ B : ℕ, ∃ (n : ℕ) (G : SimpleGraph (Fin (n + 1))) (hG : G.Connected),
-    ClawFree G ∧ 0 < R.readout () n G ∧ B * dmg G < zdmg G hG
+    ClawFree G ∧ 0 < R.readout () n G ∧ B * dmg G < zdmg G hG ∧
+      dmg G ≤ 3 ∧ zdmg G hG = n + 1 ∧ n + 1 = 5 * (B + 2)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
