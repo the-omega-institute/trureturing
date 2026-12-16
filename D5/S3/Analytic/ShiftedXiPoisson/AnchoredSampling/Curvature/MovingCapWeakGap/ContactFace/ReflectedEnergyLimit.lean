@@ -103,9 +103,6 @@ private theorem secondCoordinateDerivative {rho k A D : ℝ}
   rw [show (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp includeZ =
     diagonalMap (10*A) (2*D) from hJac]
 
-private noncomputable def referenceEnergy (rho : ℝ) (p : CapRotation) : ℝ :=
-  normalizedReferenceExcess rho p.2.1 (p.1,p.2.2.1,p.2.2.2)
-
 private noncomputable def normalDerivative (rho : ℝ) (p : CapRotation) : ℝ :=
   fderiv ℝ (referenceEnergy rho) p (sampleInclusion (0,1))
 
