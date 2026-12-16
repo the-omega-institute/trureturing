@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mizukai_open_comparison` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mizukai-2026-negami-open-comparison` (proved) by `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mizukai_open_comparison`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mizukai-2026-negami-open-comparison","declaration_gid":"D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mizukai_open_comparison","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Iwao Mizukai (2026). *The Negami Polynomial and Broken-Circuit Stanley–Reisner Rings*. DOI: [10.48550/arXiv.2609.05936](https://doi.org/10.48550/arXiv.2609.05936). URL: <https://arxiv.org/abs/2609.05936v2>.

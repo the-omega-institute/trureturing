@@ -60,5 +60,8 @@ internal sealed class OpenComparisonDocument : IScribeDocumentDefinition
                         + "the output coordinates of nonzero edge–triangle products. The span "
                         + "therefore counts the edges covered by triangles. Its dimensions are "
                         + "11 for G and 12 for H."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mizukai-2026-negami-open-comparison"),
+                    ResolutionKind.Proved))), []));
 }
