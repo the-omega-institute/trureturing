@@ -24,16 +24,9 @@ private abbrev Series := PowerSeries ℚ
 private abbrev Poly := Polynomial ℚ
 private abbrev F := ZMod 101
 
--- Store each entry at a level before computing the next level.
-private def observationRows {R : Type*} [CommRing R] (x : R) :
-    (s : ℕ) → Vector (Vector R 16) (s + 1)
-  | 0 => Vector.ofFn fun _ => Vector.ofFn output
-  | s+1 =>
-    let prev := observationRows x s
-    let step := transition (x^(2^s))
-    let prevRow (i : Fin (s+1)) (j : Fin 16) := prev[i.val][j.val]
-    Vector.ofFn (Fin.snoc (fun i => Vector.ofFn (prevRow i ᵥ* step))
-      (Vector.ofFn output))
+private def observationRows {R : Type*} [CommRing R] (x : R) (s : ℕ) :
+    Vector (Vector R 16) (s + 1) :=
+  MahlerObservation.observationRows transition output x s
 
 /-- Observation rows at common dilation \(2^s\), ordered by increasing dilation. -/
 irreducible_def observation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
@@ -43,16 +36,13 @@ irreducible_def observation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
 private theorem observation_last {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     observation x s (Fin.last s) = output := by
   rw [observation_def]
-  cases s <;> funext j <;>
-    simp only [observationRows, of_apply, Vector.getElem_ofFn, Fin.eta, Fin.snoc_last]
+  exact MahlerObservation.observation_last transition output x s
 
 private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     (observation x (s + 1)).submatrix Fin.castSucc id =
       observation x s * transition (x^(2^s)) := by
   rw [observation_def x (s + 1), observation_def x s]
-  funext i j
-  simp only [observationRows, Matrix.submatrix_apply, id_eq, of_apply,
-    Vector.getElem_ofFn, Fin.eta, Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
+  exact MahlerObservation.observation_prefix transition output x s
 
 private theorem output_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     f ∘ (output : Fin 16 → R) = output := by
@@ -61,25 +51,9 @@ private theorem output_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* 
 
 private theorem map_observation {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (x : R) (s : ℕ) : (observation x s).map f = observation (f x) s := by
-  induction s with
-  | zero =>
-    funext i j
-    have e : i = Fin.last 0 := by
-      apply Fin.ext
-      have hi := i.isLt
-      simp at hi ⊢
-    simp only [e, Matrix.map_apply, observation_last]
-    exact congrFun (output_map f) j
-  | succ s ih =>
-    funext i j
-    refine Fin.lastCases ?_ (fun k => ?_) i
-    · simp only [Matrix.map_apply, observation_last]
-      exact congrFun (output_map f) j
-    · have h₁ := congrFun (congrFun (observation_prefix x s) k) j
-      have h₂ := congrFun (congrFun (observation_prefix (f x) s) k) j
-      change observation x (s + 1) k.castSucc j = _ at h₁
-      change observation (f x) (s + 1) k.castSucc j = _ at h₂
-      rw [Matrix.map_apply, h₁, h₂, RingHom.map_matrix_mul, ih, map_transition, map_pow]
+  rw [observation_def x s, observation_def (f x) s]
+  exact MahlerObservation.map_observation transition output f transition output
+    (map_transition f) (output_map f) x s
 
 private theorem dilate_coordinates (s : ℕ) : dilate s ∘ coordinates =
     transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s + 1) ∘ coordinates) := by
