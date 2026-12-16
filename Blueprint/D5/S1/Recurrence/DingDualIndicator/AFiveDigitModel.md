@@ -58,21 +58,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector`
 
 The initial coordinate is one at index zero. Positive indices occupy one of five two-coordinate blocks or the single divisible block. The active blocks store the consecutive pair (u, v) in order of the residue v/u modulo five, from 0 to 4.
 
-**Lemma 1.5 (First divisible positive index).**
-
-Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.first_freezing_index`
-
-*Proof.* Machine-checked in Lean as `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.first_freezing_index` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Yubo Ding (2026). *Reduction and Complexity of Meta-Automatic and Meta-Regular Sequences*. URL: <https://arxiv.org/abs/2612.17056v2>.
-
-*Commentary.*
-
-The first positive index with value divisible by five is 11, with value 5.
-
-**Lemma 1.6 (Even transition).**
+**Lemma 1.5 (Even transition).**
 
 Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_even`
 
@@ -86,7 +72,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_
 
 For every natural index, the even matrix sends the digit vector at that index to the vector at twice the index.
 
-**Lemma 1.7 (Odd transition).**
+**Lemma 1.6 (Odd transition).**
 
 Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_odd`
 
@@ -100,7 +86,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_
 
 For every natural index, the odd matrix sends the digit vector at that index to the vector at twice the index plus one.
 
-**Definition 1.8 (Output row).**
+**Definition 1.7 (Output row).**
 
 Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.output`
 
@@ -114,7 +100,7 @@ Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.output`
 
 The row selects the five active first entries and the divisible first entry.
 
-**Lemma 1.9 (Readout of the source value).**
+**Lemma 1.8 (Readout of the source value).**
 
 Lean statement: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_read`
 
@@ -136,7 +122,6 @@ The output row recovers the rational cast of every term of the original sequence
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_odd`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.digitVector_read`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.evenDigit`
-- Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.first_freezing_index`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.oddDigit`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.output`
 - Dependency: [D5/S1/Recurrence/DingDualIndicator/MahlerOrder](MahlerOrder.md)

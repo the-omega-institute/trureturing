@@ -55,8 +55,12 @@ internal sealed class DingAFiveMahlerOrderDocument : IScribeDocumentDefinition
                         + "The level-eleven observation determinant evaluates to 53 at x = 2 "
                         + "modulo 101. The adjugate then gives independence of the first twelve "
                         + "scalar dilations.")),
-                    Paragraph(Text("Cofactor expansion along a zero column gives the "
-                        + "operator identity. Its top coefficient is the product of the "
+                    Paragraph(Text("Adjoin a zero first column to the level-twelve observation "
+                        + "matrix to form a square matrix pad with determinant zero. The first "
+                        + "row of adj(pad) consists of the signed minors. The identity "
+                        + "adj(pad) · pad = det(pad) I = 0 shows that this row annihilates "
+                        + "the remaining columns, giving the operator identity. "
+                        + "Its top coefficient is the product of the "
                         + "level-eleven observation determinant and the determinant of "
                         + "M(x^(2^11)). The factors at x = 2 modulo 101 are 53 and 26, giving 65.")),
                     Paragraph(Text("This settles the modulus-five minimal-equation clause "

@@ -89,8 +89,7 @@ attaining identity.
 ## Evidence
 
 The digit laws apply to every natural index, including the zero and
-one seeds. The first divisible positive index is eleven, with value
-five. The integer coefficient determinant and the two finite-field
+one seeds. The integer coefficient determinant and the two finite-field
 evaluations certify independence and a nonzero top coefficient.
 [Digit model](../D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.lean) · [Coordinates](../D5/S1/Recurrence/DingDualIndicator/AFiveCoordinates.lean) · [Order theorem](../D5/S1/Recurrence/DingDualIndicator/AFiveMahlerOrder.lean)
 
@@ -107,6 +106,12 @@ evaluations certify independence and a nonzero top coefficient.
   minors give an attaining equation over $\mathbb Q[x]$ through
   `D5/S1/Recurrence/DingDualIndicator/AFiveMahlerOrder.ding_q5_a_five`.
   [Order theorem](../D5/S1/Recurrence/DingDualIndicator/AFiveMahlerOrder.lean)
-- **Open.** Question 5 at general modulus and the other branching
-  recurrences require their own coordinate and observation analyses.
+- **Previously proved.** The least orders for $b_2$ and $s_{\mathrm{TM}}$
+  are five and four, respectively, and the least orders for $a_2$,
+  $a_3$, and $a_4$ are six, eight, and eleven.
+  [Dual indicator](ding-2026-dual-indicator-mahler-order-modulus-two.md) · [Thue–Morse](ding-2026-thue-morse-mahler-order.md) · [Modulus two](ding-2026-original-indicator-mahler-order-modulus-two.md) · [Modulus three](ding-2026-original-indicator-mahler-order-modulus-three.md) · [Modulus four](ding-2026-original-indicator-mahler-order-modulus-four.md)
+- **Open.** The minimal-equation clause for $a_m$ remains for $m\ge 6$.
+  The transcendence over $\mathbb Q(x)$ of the series for $a_m$, $b_2$,
+  and $s_{\mathrm{TM}}$, and their algebraic independence relative to
+  the Stern generating function, remain unresolved in this assessment.
   [Question 5](https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1)

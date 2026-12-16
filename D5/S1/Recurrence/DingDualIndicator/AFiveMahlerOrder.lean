@@ -17,8 +17,7 @@ open Matrix
 
 namespace D5.S1.Recurrence.DingDualIndicator.AFive
 
-open private signedMinors signedMinors_mul det_ne_zero_of_evaluation
-  from D5.S1.Recurrence.DingDualIndicator.AFourMahlerOrder
+open AFour (signedMinors signedMinors_mul det_ne_zero_of_evaluation)
 
 private abbrev Series := PowerSeries ℚ
 private abbrev Poly := Polynomial ℚ

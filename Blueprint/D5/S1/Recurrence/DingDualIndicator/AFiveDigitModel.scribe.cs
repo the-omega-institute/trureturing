@@ -43,8 +43,6 @@ internal sealed class DingAFiveDigitModelDocument : IScribeDocumentDefinition
                 + "blocks store the consecutive pair (u, v) in order of the residue v/u "
                 + "modulo five, from 0 to 4.",
                 AssessedProvenance.FromRepo(Source)),
-            Formula("first-freezing-index", "first_freezing_index", "First divisible positive index",
-                "The first positive index with value divisible by five is 11, with value 5."),
             Formula("modulus-five-even-law", "digitVector_even", "Even transition",
                 "For every natural index, the even matrix sends the digit vector at that "
                 + "index to the vector at twice the index."),

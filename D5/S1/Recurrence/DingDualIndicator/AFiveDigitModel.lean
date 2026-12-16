@@ -169,11 +169,4 @@ theorem digitVector_read (n : ℕ) :
     generalize block (Fin.ofNat 5 (aFive n)) (Fin.ofNat 5 (aFive (n + 1))) = k
     fin_cases k <;> simp [place, output, dotProduct, Fin.sum_univ_succ]
 
-/-- The first positive index in the divisible state is eleven, with value five. -/
-theorem first_freezing_index :
-    aFive 11 = 5 ∧ ∀ n : Fin 11, n ≠ 0 → aFive n.val % 5 ≠ 0 := by
-  constructor
-  · decide +kernel
-  · decide +kernel
-
 end D5.S1.Recurrence.DingDualIndicator.AFive
