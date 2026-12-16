@@ -1,0 +1,222 @@
+/- GID: D5/S3/Combinatorics/Hamming/ConstantPowerCooling/BiplaneParity
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Hamming/ConstantPowerCooling/BiplaneParity
+   mirror-E: none(waiver:unbounded-symbolic-proof)
+   anchors: []
+   utility: none
+   digest: Odd rectangle certificates obstruct signings on five biplane supports. -/
+
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Data.List.Sort
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+
+/-! Masks from Research 21, comment 7668142004. Certificates from Research 23,
+comment 7761928405. Row and column indices start at zero, high bit first. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace CPECCBridge.Biplane
+
+abbrev Rectangle := ℕ × ℕ × ℕ × ℕ
+
+def corners (r : Rectangle) : List ℕ :=
+  let (a,b,c,d) := r
+  [56*a+c, 56*a+d, 56*b+c, 56*b+d]
+
+def supported (M : List ℕ) (r : Rectangle) : Bool :=
+  let (a,b,c,d) := r
+  decide (a < b ∧ b < 56 ∧ c < d ∧ d < 56) &&
+    (corners r).all fun i => (M[i / 56]?.getD 0).testBit (55 - i % 56)
+
+def Signable (M : List ℕ) : Prop :=
+  ∃ s : ℕ → ZMod 2, ∀ r, supported M r = true → ((corners r).map s).sum = 1
+
+private def paired : List ℕ → Bool
+  | [] => true
+  | [_] => false
+  | a :: b :: xs => a == b && paired xs
+
+private theorem cancel (s : ℕ → ZMod 2) (xs : List ℕ) (h : paired xs = true) :
+    (xs.map s).sum = 0 := by
+  match xs with
+  | [] => rfl
+  | [_] => contradiction
+  | a :: b :: ys =>
+    simp only [paired, Bool.and_eq_true, beq_iff_eq] at h
+    have twice : ∀ t : ZMod 2, t + t = 0 := by decide
+    simp [h.1, cancel s ys h.2, twice]
+
+private theorem obstruction (M : List ℕ) (L : List Rectangle)
+    (ok : L.all (supported M) = true)
+    (odd : (L.length : ZMod 2) = 1)
+    (pairs : paired (List.insertionSort (· ≤ ·) (L.flatMap corners)) = true) : ¬ Signable M := by
+  rintro ⟨s, hs⟩
+  have count (K : List Rectangle) (hk : K.all (supported M) = true) :
+      ((K.flatMap corners).map s).sum = (K.length : ZMod 2) := by
+    induction K with
+    | nil => simp
+    | cons r rs ih =>
+      simp only [List.all_cons, Bool.and_eq_true] at hk
+      simp [hs r hk.1, ih hk.2, add_comm]
+  have p := (List.perm_insertionSort (· ≤ ·) (L.flatMap corners)).map s
+  have bad := p.sum_eq
+  rw [cancel s _ pairs, count L ok, odd] at bad
+  exact zero_ne_one bad
+
+def supportA : List ℕ :=
+  [0x80204108848228, 0x420400a014009a, 0x201108004520a1, 0x18004804222818,
+    0x18008210148045, 0x04802105046042, 0x4200300821a104, 0x01411002064214,
+    0x0484005201082c, 0x01480099003009, 0x80208060423006, 0x2018022480410c,
+    0x00580100138c02, 0x408408008ad001, 0x00021902501148, 0x2101044028804a,
+    0x08209001094488, 0x90004482014103, 0x06002600420609, 0x03029004800823,
+    0x30060809000606, 0x00016401901884, 0x0810220a081032, 0x840a0100280095,
+    0x40404084480464, 0x00a1004c100511, 0x40300023200a41, 0x08c00010e00382,
+    0x82400a480048c0, 0x141010c4009280, 0x0182422200a480, 0x04408c21008130,
+    0x80141410802450, 0x2022209040c810, 0x12010130205420, 0x480a0440106220,
+    0x00058380082b00, 0xed000000041d00, 0x112c20000201e0, 0x2288c000011250,
+    0x8a0d0007408000, 0x0514c008704000, 0x36600002982000, 0x00660604251000,
+    0x108814284c0800, 0x0008a8c2a40400, 0x81002834190200, 0x021240510e0100,
+    0x6000851e020080, 0x0c0300a8830040, 0xa0801281320020, 0x51000341c10010,
+    0xd0d3a000000008, 0x0bb00d80000004, 0x44295a10000002, 0x28447160000001]
+
+private def witnessA : List Rectangle :=
+  [(0, 49, 28, 32),
+    (41, 44, 28, 33),
+    (6, 41, 28, 34),
+    (0, 44, 28, 37),
+    (6, 49, 28, 39),
+    (27, 51, 32, 33),
+    (27, 45, 32, 34),
+    (0, 45, 32, 37),
+    (49, 51, 32, 39),
+    (27, 41, 33, 34),
+    (2, 44, 33, 37),
+    (2, 51, 33, 39),
+    (43, 45, 34, 37),
+    (6, 43, 34, 39),
+    (2, 43, 37, 39)]
+
+def supportB : List ℕ :=
+  [0x80204108848228, 0x420400a014009a, 0x201108004520a1, 0x08004844220819,
+    0x18008210148045, 0x04800105246042, 0x4000288820a504, 0x01411000064314,
+    0x04048010092b08, 0x01480281803009, 0x80208060423006, 0x2018003e00400c,
+    0x00580100138c02, 0x40801020c8c801, 0x00021902501148, 0x2101244008804a,
+    0x08a0140101048c, 0x90004482014103, 0x02010530201601, 0x0106900c000423,
+    0x32020801800a06, 0x0001e009105880, 0x0840020a680282, 0x840a2100080095,
+    0x42404004091064, 0x10210006982410, 0x40342003020241, 0x08902010801132,
+    0x82101608002850, 0x141010c4009280, 0x001242610c0500, 0x04408c23008030,
+    0x804408508044c0, 0x2026020021d010, 0x16002200424428, 0x480a0440106220,
+    0x008503c2000824, 0xed000002041c00, 0x112800202009e0, 0x2088c080400650,
+    0x8a0d0005408100, 0x05144400f00004, 0x26e00048100101, 0x00622494440800,
+    0x108c0c080e1000, 0x0208b042a50000, 0x81802a24110200, 0x0382401202a080,
+    0x60008704820180, 0x0c0300a8830040, 0xa00010913a0020, 0x51000159410010,
+    0xd0d38000200008, 0x0b308980084000, 0x44295a10000002, 0x38447120002000]
+
+private def witnessB : List Rectangle :=
+  [(44, 55, 3, 13),
+    (51, 55, 3, 23),
+    (44, 51, 3, 28),
+    (36, 55, 13, 23),
+    (19, 44, 13, 28),
+    (19, 36, 13, 50),
+    (0, 51, 23, 28),
+    (0, 36, 23, 50),
+    (0, 19, 28, 50)]
+
+def supportC : List ℕ :=
+  [0x80204108848228, 0x020400b0940092, 0x201108004520a1, 0x08004884220819,
+    0x18008910508044, 0x04800105246042, 0x40082080258504, 0x01419000064214,
+    0x04048010092b08, 0x11480281c02008, 0x8000c482415002, 0x2018003e00400c,
+    0x02500208038842, 0x40801020c8c801, 0x00021202141149, 0x2101044038800a,
+    0x0aa0140101008c, 0x90200060022107, 0x06012120421408, 0x0904100c400522,
+    0x20020801801e06, 0x012880202018e0, 0x08482102080283, 0x84020208680094,
+    0x42404004183024, 0x10210006890450, 0x40340003720200, 0x5092a00000003a,
+    0x80181500102c10, 0x141010c4009280, 0x03320980084100, 0x04400c23008130,
+    0xc04408400044c8, 0x2824220000f010, 0x12000610204621, 0x480304a8002240,
+    0x008503c2000824, 0xff000002040800, 0x10016009104980, 0x22884040400350,
+    0x820f8005008001, 0x05146400800045, 0x24e08088100401, 0x00622454440800,
+    0x108c0c080e1000, 0x0200b84aa02000, 0x81802a24110200, 0x0182401202a480,
+    0x60008704820180, 0x0c0a0040934020, 0xa00030910a0060, 0x41000159011011,
+    0x88d10010a01100, 0x0810c2610c0400, 0x44295a10000002, 0x30465120210000]
+
+private def witnessC : List Rectangle :=
+  [(21, 54, 10, 12),
+    (0, 54, 10, 17),
+    (0, 25, 10, 32),
+    (21, 25, 10, 49),
+    (39, 54, 12, 17),
+    (21, 39, 12, 49),
+    (0, 41, 17, 32),
+    (39, 41, 17, 49),
+    (25, 41, 32, 49)]
+
+def supportD : List ℕ :=
+  [0x80204108848228, 0x420400a014009a, 0x201108004520a1, 0x08004844220819,
+    0x0800825014a044, 0x048001050c4043, 0x40003020c88805, 0x01411000064314,
+    0x04040410092b08, 0x01480281803009, 0x80200460427002, 0x2018003e00400c,
+    0x00580100138c02, 0x4080088820e500, 0x00021902501148, 0x3101240020804a,
+    0x0820b001014488, 0x9000c082010107, 0x02018130201601, 0x0302900c002822,
+    0x20060841800606, 0x00814409101884, 0x0840020a680282, 0x840a2100202094,
+    0x40640004211064, 0x10210006982410, 0x42106003022240, 0x08902010801132,
+    0x80141608000451, 0x141010c4009280, 0x010840600805e0, 0x04408c23008030,
+    0x924008108048c0, 0x2202420009d010, 0x1680020042042c, 0x580a0400104221,
+    0x000523c2004820, 0xed000002041c00, 0x10320221240900, 0x20a88080400a50,
+    0x8a0d0005408100, 0x0514c000f04000, 0x26602048100101, 0x00426494440400,
+    0x100ca8080e1000, 0x02881442a50000, 0x81802a24110200, 0x01a60012028081,
+    0x60008704820180, 0x0c0300a8830040, 0xa00010913a0020, 0x51000159410010,
+    0xc0d38040080008, 0x0b300d80080004, 0x44295a10000002, 0x38c45120002000]
+
+private def witnessD : List Rectangle :=
+  [(0, 21, 17, 28),
+    (0, 33, 17, 40),
+    (21, 33, 17, 43),
+    (0, 22, 28, 46),
+    (21, 22, 28, 48),
+    (29, 33, 40, 43),
+    (0, 29, 40, 46),
+    (21, 29, 43, 48),
+    (22, 29, 46, 48)]
+
+def supportE : List ℕ :=
+  [0x80204108848228, 0x420400a014009a, 0x00110c08452081, 0x09804dc0020010,
+    0x0800825014a044, 0x048001050c4043, 0x40406080c00445, 0x10411004060314,
+    0x04000682090a0c, 0x01088201820189, 0x80208420425006, 0x200c084c00440c,
+    0x00580100138c02, 0x4080020860c910, 0x00021902501148, 0x3101240020804a,
+    0x08405021216008, 0x90044042002903, 0x02010360201601, 0x0142028c003022,
+    0x20020051c10212, 0x208140011018a4, 0x0880b00a000682, 0x840a2100202094,
+    0x402000462300e0, 0x01210002986410, 0x400428010ab200, 0x08302014001819,
+    0x80141601000470, 0x141010c080d080, 0x010830604c0820, 0x24408822008031,
+    0x83400810004ac0, 0x22126202064000, 0x16800010422428, 0x580a0400104221,
+    0x0005a190014120, 0xed000000051500, 0x10228881240c00, 0x20b800a0002340,
+    0x8a090087408000, 0x0514c004700200, 0x06602449100100, 0x00024434088580,
+    0x1208c008091050, 0x00cc0412a41000, 0x90802a24910000, 0x03a61000018005,
+    0x62009504802800, 0x0c070028820840, 0xa00010983a0001, 0x5110013b000004,
+    0xc0d38040080008, 0x0a100800a80126, 0x44295a10000002, 0x38640300480080]
+
+private def witnessE : List Rectangle :=
+  [(37, 50, 0, 2),
+    (0, 50, 0, 28),
+    (0, 37, 0, 37),
+    (11, 50, 2, 28),
+    (33, 37, 2, 37),
+    (11, 33, 2, 41),
+    (0, 33, 17, 37),
+    (16, 33, 17, 41),
+    (0, 16, 17, 52),
+    (0, 11, 28, 52),
+    (11, 16, 41, 52)]
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 2000000 in
+theorem five_obstructions :
+    ¬ Signable supportA ∧ ¬ Signable supportB ∧ ¬ Signable supportC ∧
+    ¬ Signable supportD ∧ ¬ Signable supportE := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · apply obstruction supportA witnessA <;> decide +kernel
+  · apply obstruction supportB witnessB <;> decide +kernel
+  · apply obstruction supportC witnessC <;> decide +kernel
+  · apply obstruction supportD witnessD <;> decide +kernel
+  · apply obstruction supportE witnessE <;> decide +kernel
+
+end CPECCBridge.Biplane
