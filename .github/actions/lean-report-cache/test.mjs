@@ -556,23 +556,38 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const dir = await directory(t);
   const python = join(dir, 'python3');
   const calls = join(dir, 'calls');
+  const runtime = join(dir, 'runtime');
+  const mise = join(dir, 'mise');
+  await writeFile(mise, '#!/bin/sh\n' +
+    'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" && test "$2" = "$MISE_CEILING_PATHS/report-publisher-facts" || exit 1\n' +
+    'case "$3" in install) exit 0;; which) echo "$RUNTIME";; *) exit 1;; esac\n');
+  await writeFile(runtime, '#!/bin/sh\ntest "$1" = --help || exit 1\necho "$COMMANDS"\n');
+  await chmod(mise, 0o755);
+  await chmod(runtime, 0o755);
   await writeFile(python, '#!/bin/sh\n' +
     'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$RUNTIME" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
-    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls};
-  for (const [op, owner, expected] of [
+    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient'};
+  for (const [op, owner, expected, commands = 'report-assigned-facts'] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['backfill', '', 'report_cache_backfill.py --source'],
     ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
+    ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py', ''],
     ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
     ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
   ]) {
     await writeFile(calls, '');
-    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
+    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+      COMMANDS: commands, ASSIGNED: op === 'reuse' && commands ? runtime : ''}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
   }
+  const failed = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}});
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr.toString(), /Missing publisher facts runtime/);
 });
 
 test('report restore streams complete worker output through a backpressured runner pipe', async t => {
