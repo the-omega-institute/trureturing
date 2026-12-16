@@ -39,7 +39,10 @@ internal sealed class LiberCyclicProgressionRefutationDocument : IScribeDocument
                     + "For every base, indices 0 and 6 are distinct members of Fin 8 and give the same residue modulo 12. "
                     + "This defeats injectivity for every such step, including a least positive step. "
                     + "The forward direction of Liber’s Lemma 2.2, credited there to Berglund, gives the same period bound."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("liber-2025-cyclic-progression-conjecture-5-1"),
+                    ResolutionKind.Refuted)),
             Paragraph(Text(
                 "The target is the equality in Conjecture 5.1. Section 5 presents it as a step toward bounding b(mk, nk) and studying the corresponding chromatic and independence numbers. "
                 + "Liber says that this extension would not enhance the bounds on Wc(k, r). Those bounds and a general formula for D(mk, nk) fall outside this result.")))));
