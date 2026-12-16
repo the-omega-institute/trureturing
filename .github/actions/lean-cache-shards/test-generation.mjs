@@ -195,6 +195,23 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const args = process.argv.slice(2);
 const root = process.cwd();
+const profile = require('node:path').join(root, 'Meta/module-plan');
+if (args[1] === profile) {
+  assert.deepEqual(args, ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'compiler-receipts',
+    require('node:path').join(process.env.RUNNER_TEMP, 'module-plan.json')]);
+  assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, profile + '/mise.toml');
+  assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
+  require('node:fs').appendFileSync('receipt-reader', 'read\\n');
+  if (process.env.READER_FAILURE) {
+    process.stdout.write('{');
+    process.exit(7);
+  }
+  process.stdout.write('{}');
+  process.exit(0);
+}
 assert.deepEqual(args.slice(0, -4), [
   '-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
   '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root, 'compiler-units',
@@ -376,7 +393,7 @@ test('assigned compiler workers read parent receipts and legacy workers discover
 set -eu
 printf '%s\\n' "$3" >> compiler-calls
 case "$3" in
-  compiler-receipts) printf '%s' '{}' > "$7" ;;
+  compiler-receipts) exit 91 ;;
   compiler-units) cp "$9" received-receipts.json; echo "$LEAN_COMPILER_UNIT_LOOKUP" > lookup-enabled ;;
 esac
 `, { mode: 0o755 });
@@ -403,7 +420,12 @@ esac
   assert.equal(legacy.status, 0, legacy.stderr);
   assert.equal((await readFile(join(root, 'lookup-enabled'), 'utf8')).trim(), '0');
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), '{}');
-  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-receipts\ncompiler-units\n');
+  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-units\n');
+  assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\n');
+  env.READER_FAILURE = '1';
+  assert.notEqual(assigned('').status, 0);
+  assert.equal(await readFile(join(root, 'compiler-receipts.json'), 'utf8'), '{}');
+  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-units\n');
   const receiptDigest = createHash('sha256').update(receipts).digest('hex');
   const cacheKey = join(root, 'lean-generation-v1-' + receiptDigest);
   await writeFile(cacheKey + '.pending', receipts);
@@ -411,6 +433,7 @@ esac
   await writeFile(cacheKey + '.offline', '');
   const fromCache = assigned('', receiptDigest);
   assert.equal(fromCache.status, 0, fromCache.stderr);
+  assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\nread\n');
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), receipts);
   await rm(join(root, 'received-receipts.json'));
   await rm(cacheKey);
@@ -1478,9 +1501,7 @@ assert Path(args[args.index("--plan")+1]).name == "module-plan.json"
 dest = Path(args[args.index("--output")+1])
 with open("commands", "a") as out:
     print(op, file=out)
-if op == "compiler-receipts":
-    dest.write_text("{}")
-elif op == "compiler-units":
+if op == "compiler-units":
     assert json.loads(Path(args[args.index("--receipts")+1]).read_text()) == {}
     keys = json.loads(Path(args[args.index("--assignment")+1]).read_text())
     dest.write_text(json.dumps(dict.fromkeys(keys, "receipt")))
@@ -1528,7 +1549,8 @@ else:
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
   assert.equal(await readFile(join(root, 'commands'), 'utf8'),
-    'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\ncompiler-units\nworker\n');
+    'compiler-units\nworker\nworker\ncompiler-units\nworker\n');
+  assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\nread\n');
 });
 
 test('release deployments follow the pinned source through cancellation, retry and completion', async t => {
