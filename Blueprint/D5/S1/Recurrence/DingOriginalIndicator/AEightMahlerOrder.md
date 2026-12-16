@@ -70,4 +70,5 @@ This settles the homogeneous scalar minimal-equation subcase for the original aâ
 - Truth anchor: `D5/S1/Recurrence/DingOriginalIndicator/AEightMahlerOrder.aEightSeries`
 - Truth anchor: `D5/S1/Recurrence/DingOriginalIndicator/AEightMahlerOrder.ding_q5_a_eight`
 - Dependency: [D5/S1/Recurrence/DingDualIndicator/AFiveMahlerOrder](../DingDualIndicator/AFiveMahlerOrder.md)
+- Dependency: [D5/S1/Recurrence/DingOriginalIndicator/AEightMahlerCertificateData](AEightMahlerCertificateData.md)
 - Dependency: [D5/S1/Recurrence/DingOriginalIndicator/Transcendence](Transcendence.md)
