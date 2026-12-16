@@ -714,14 +714,35 @@ pr-open:
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
 	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
 
+define pr_open_only_filter
+import json
+import sys
+
+def reject_constant(token):
+    raise ValueError
+
+fields = ("pr", "repository", "base", "expected_head", "observed_head",
+          "outcome", "command_exit_code")
+
+try:
+    # Decode the entire stream as UTF-8 before parsing exactly one JSON value.
+    receipt = json.loads(sys.stdin.buffer.read().decode("utf-8"),
+                         parse_constant=reject_constant)
+    if not isinstance(receipt, dict) or "command_exit_code" not in receipt:
+        raise ValueError
+    summary = json.dumps({key: receipt.get(key) for key in fields},
+                         allow_nan=False, separators=(",", ":"))
+except (ValueError, RecursionError):
+    sys.exit("invalid chrono-pr open receipt")
+
+print(summary)
+endef
+
+pr-open-only: export PR_OPEN_ONLY_FILTER := $(pr_open_only_filter)
 pr-open-only:
-	@command -v jq >/dev/null || { printf '%s\n' 'pr-open-only requires jq' >&2; exit 127; }; \
+	@command -v python3 >/dev/null || { printf '%s\n' 'pr-open-only requires python3' >&2; exit 127; }; \
 	  set -o pipefail; \
-	  $(pr_open_command) | jq -ces ' \
-	        if length == 1 and (.[0] | type == "object" and has("command_exit_code")) \
-	        then .[0] | {pr, repository, base, expected_head, observed_head, outcome, command_exit_code} \
-	        else error("invalid chrono-pr open receipt") \
-	        end'
+	  $(pr_open_command) | python3 -I -c "$$PR_OPEN_ONLY_FILTER"
 
 pr-watch: export WATCH_PR_NUMBER := $(value PR)
 pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
