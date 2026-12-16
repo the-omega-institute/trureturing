@@ -39,7 +39,10 @@ internal sealed class WuLouMixedZeroFreePINNLengthsDocument : IScribeDocumentDef
                         "For sufficiency, digits 1 and 4 with sum 27 give the first five lengths. "
                         + "Thirty-nine copies of 1 and three copies of 8 give length 42. "
                         + "The divisibility checks apply to every permutation of each witness."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("wu-lou-mixed-zero-free-pinn-lengths"),
+                    ResolutionKind.Proved)))));
 
     private static Formula ResultFormula()
     {

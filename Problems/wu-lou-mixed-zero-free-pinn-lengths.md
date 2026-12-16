@@ -75,6 +75,10 @@ structure, whose `permutation_divisibility` field quantifies over every
 [Lean endpoint](../D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.lean)
 · [Library source](../Library/Digit/wu2025pinn.md)
 
+The typed Proved resolution has one member, the length classification above.
+[Frozen state](../Golden/Frozen/state/D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.lean.json)
+· [Rendered theorem](../Blueprint/D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.md)
+
 ## Triage
 
 Tier 1. The proof shows that the primitive digit sum controls the possible

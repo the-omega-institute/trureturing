@@ -12,6 +12,10 @@ $$\forall k \in \mathbb{N},\; 10\le k\implies((\exists d \in DecimalPINN,\; leng
 
 *Proof.* Machine-checked in Lean as `D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/wu-lou-mixed-zero-free-pinn-lengths` (proved) by `D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"wu-lou-mixed-zero-free-pinn-lengths","declaration_gid":"D5/S1/Digit/Admissibility/WuLouMixedZeroFreePINNLengths.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Huiling Wu, Senyue Lou (2026). *Permutation-Invariant Niven Numbers*. DOI: [10.3390/sym18010186](https://doi.org/10.3390/sym18010186). URL: <https://arxiv.org/abs/2508.01611>.
