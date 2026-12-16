@@ -7,7 +7,8 @@
    digest: A common growing box for the reflected Hessian volume limit. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ReflectedGrowingBoxVolume
-import Mathlib.Data.Nat.Find
+
+/-! The reflected Hessian volume limit on feasible boxes with a common divergent width. -/
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ActualGrowingBoxVolume
 
@@ -19,7 +20,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open MovingCapWeakGap.ContactSublevelVolume MovingCapWeakGap.ContactSignedDensity
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume
-open MovingCapWeakGap.ContactBranchVariableGeometry (variable_depth_geometry)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchVariableGeometry
+  (variable_depth_geometry)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ReflectedBoxVolume
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ReflectedEnergyLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.ReflectedGrowingBoxVolume
@@ -63,10 +65,10 @@ private theorem growing_width {k T : ℝ} (W : ℝ → ℝ)
   exact ⟨(le_max_right 1 N).trans hLe, hValid _ hPos t w ht ht' hw' hw⟩
 
 private theorem normalized_model_transfer {V M B K C ε : ℝ} (hB : 1 ≤ B) (hε : 0 < ε)
-    (hLarge : (C+1)/ε < B)
-    (hCompare : |V-M| < 1)
-    (hModel : |M-K*(Real.sqrt B)^3| ≤ C*Real.sqrt B) :
-    |V/(Real.sqrt B)^3-K| < ε := by
+    (hLarge : (C + 1) / ε < B)
+    (hCompare : |V - M| < 1)
+    (hModel : |M - K * (Real.sqrt B)^3| ≤ C * Real.sqrt B) :
+    |V / (Real.sqrt B)^3 - K| < ε := by
   let s := Real.sqrt B
   have hs : 1 ≤ s := by
     dsimp [s]
