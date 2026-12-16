@@ -72,6 +72,7 @@ private def place (k : Fin 8) (u v : ℕ) : Fin 16 → ℕ :=
   else fun i => if i.val = 1 + 2*k.val then u else if i.val = 2 + 2*k.val then v else 0
 
 set_option maxHeartbeats 6000000 in
+-- Check both 16-entry digit transitions for each of the eight blocks.
 private theorem place_routes (k : Fin 8) (u v : ℕ) :
     let w := if k = 7 then u+u else u+v
     place (evenBlock k) u w = evenDigit *ᵥ place k u v ∧
@@ -115,7 +116,7 @@ private theorem pair_digits (u v : ℕ) :
   change place (block r (Fin.ofNat 7 w)) u w = _ ∧
     place (block (Fin.ofNat 7 w) s) w v = _
   rw [routes.1, routes.2]
-  simpa only [hstate] using place_routes (block r s) u v
+  simpa only [hstate, pairState] using place_routes (block r s) u v
 
 /-- The source coefficients at consecutive indices in their digit coordinates. -/
 def digitVector (n : ℕ) : Fin 16 → ℕ :=
@@ -123,14 +124,16 @@ def digitVector (n : ℕ) : Fin 16 → ℕ :=
 
 private theorem source_odd (n : ℕ) (hn : 0 < n) :
     source (2*n+1) = if 7 ∣ source n then source n + source n else source n + source (n+1) := by
-  rw [(sourceSolution 7).property.2.2 n hn |>.2]
+  have h : source (2*n+1) = source n + source (n + if 7 ∣ source n then 0 else 1) :=
+    ((sourceSolution 7).property.2.2 n hn).2
+  rw [h]
   split <;> simp [*]
 
 theorem digitVector_even (n : ℕ) : digitVector (2*n) = evenDigit *ᵥ digitVector n := by
   by_cases hn : n = 0
   · subst n
     decide +kernel
-  · have he := ((sourceSolution 7).property.2.2 n (by omega)).1
+  · have he : source (2*n) = source n := ((sourceSolution 7).property.2.2 n (by omega)).1
     rw [digitVector, ite_eq_right (by omega), he, source_odd _ (by omega),
       digitVector, ite_eq_right hn]
     exact (pair_digits _ _).1
@@ -143,7 +146,8 @@ theorem digitVector_odd (n : ℕ) : digitVector (2*n+1) = oddDigit *ᵥ digitVec
     simp only [Nat.mul_zero, Nat.zero_add, digitVector, one_ne_zero, ite_false, ite_true,
       h₁, h₂, Nat.reduceAdd]
     decide +kernel
-  · have he := ((sourceSolution 7).property.2.2 (n+1) (by omega)).1
+  · have he : source (2*(n+1)) = source (n+1) :=
+      ((sourceSolution 7).property.2.2 (n+1) (by omega)).1
     rw [digitVector, ite_eq_right (by omega), show 2*n+1+1 = 2*(n+1) by omega,
       he, source_odd _ (by omega), digitVector, ite_eq_right hn]
     exact (pair_digits _ _).2
