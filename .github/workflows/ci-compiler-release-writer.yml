@@ -168,10 +168,8 @@ jobs:
           install_args: http:trureturing-reg-workspace
           env: false
           cache: false
-      - name: Install release tools and the protected compiler coordinator
-        run: |
-          bash release-workflow/.github/scripts/install-release-tools.sh
-          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
+      - name: Select the protected compiler coordinator
+        run: cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ github.run_id }}
@@ -244,10 +242,8 @@ jobs:
           install_args: http:trureturing-reg-workspace
           env: false
           cache: false
-      - name: Install release tools and the protected compiler coordinator
-        run: |
-          bash release-workflow/.github/scripts/install-release-tools.sh
-          cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
+      - name: Select the protected compiler coordinator
+        run: cp release-workflow/.github/scripts/compiler-release-coordinator.py .github/scripts/compiler-release-coordinator.py
       - uses: actions/download-artifact@v8
         if: github.run_attempt == 1
         with:
