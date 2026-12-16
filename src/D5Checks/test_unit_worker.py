@@ -261,6 +261,42 @@ class WorkerTests(unittest.TestCase):
         self.assertTrue(all(receipt["consumerModules"] == [] for receipt in receipts))
         self.assertCountEqual([row for receipt in receipts for row in receipt["declarations"]], rows)
 
+    def test_audits_group_compatible_foundations_and_keep_native_init_separate(self):
+        specs = [
+            ("D5.First", ("OmegaInit.Core",), ["strict", "hosted"]),
+            ("D5.Second", ("OmegaInit.Data.Bool",), ["strict", "hosted"]),
+            ("D5.Native", (), ["strict"]),
+            ("D5.Mixed", ("OmegaInit.Core",), ["hosted"]),
+        ]
+        units = [(name, {"module": name, "basis": list(basis), "comparisons": backends,
+                         "owners": [name]}) for name, basis, backends in specs]
+        found = {}
+
+        def compare(search, reference, clients, basis, env, *, report, hosted, executable):
+            identity = (search, tuple(clients))
+            self.assertNotIn(identity, found)
+            found[identity] = basis
+            worker.put_json(report, {"declarations": [
+                {"module": name, "name": name + ".proof", "axioms": []} for name in clients
+            ]})
+
+        paths = {"strict": "strict", "hosted": "hosted", "reference": "reference"}
+        selections = {name: {} for name, _ in units}
+        with patch.object(worker.portable, "compare_consumers", side_effect=compare):
+            worker.write_audits(units, selections, paths, self.directory, "audit", ("raw", "view"), {})
+
+        self.assertEqual(found, {
+            ("strict", ("D5.First", "D5.Second")): ["OmegaInit.Core", "OmegaInit.Data.Bool"],
+            ("strict", ("D5.Native",)): [],
+            ("hosted", ("D5.First", "D5.Mixed", "D5.Second")): ["OmegaInit.Core", "OmegaInit.Data.Bool"],
+        })
+        for name, _ in units:
+            receipt = worker.json.loads((self.directory / name).read_bytes())
+            self.assertEqual(receipt["consumerModules"], [name])
+            self.assertEqual(receipt["declarations"], [
+                {"module": name, "name": name + ".proof", "axioms": []}
+            ])
+
     def test_audit_preserves_shared_foundation_and_checks_all_planned_views(self):
         name = "D5.M"
         row = {"module": "Init.Core", "name": "Nat", "values": []}

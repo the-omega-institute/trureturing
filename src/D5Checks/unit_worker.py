@@ -378,41 +378,34 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
                 if row["module"] == name:
                     reports[key]["declarations"][row["name"], name] = row
         else:
-            # Basis-only units have no consumer declarations. Their official
-            # report is a union of the declarations from the imported ports.
-            basis = None if basis_only else tuple(unit["basis"])
             for backend in unit["comparisons"]:
-                comparisons[backend, basis].append((key, unit))
+                # The isolated foundation and official Init define common names.
+                # The hosted projection already reconciles those definitions.
+                raw_foundation = backend == "strict" and bool(unit["basis"])
+                comparisons[backend, basis_only, raw_foundation].append((key, unit))
     cache_directory = environment.get("OMEGA_AUDIT_CACHE")
-    for (backend, basis), group in comparisons.items():
+    for (backend, basis_only, _), group in comparisons.items():
         clients = {n: key for key, _ in group for n in reports[key]["consumerModules"]}
         owners = {name for _, unit in group for name in unit["owners"]}
-        ports = sorted({unit["module"] for _, unit in group}) if basis is None else list(basis)
-        basis_receipts = {unit["module"].removeprefix("Omega"): key for key, unit in group} if basis is None else {}
+        ports = sorted({port for _, unit in group for port in unit["basis"]})
+        basis_receipts = ({unit["module"].removeprefix("Omega"): key for key, unit in group}
+                          if basis_only else {})
         file = directory / "comparison.json"
         portable.compare_consumers(paths[backend], paths["reference"], sorted(owners), ports,
                                    environment, report=file, executable=executable,
                                    hosted=hosted if backend == "hosted" else None)
         if cache_directory:
             reuse_local_audit_records(Path(cache_directory))
-        # The original Lean report contains declarations of explicitly named clients
-        # and the shared strict foundation. All clients in this call have that same basis.
         for row in json.loads(file.read_bytes())["declarations"]:
             module = row["module"]
-            # Supporting project modules have their own audit receipts. Other rows
-            # come from the shared standard basis and belong in each client report.
+            # Supporting project modules get their own receipts. The collector
+            # consumes the union of the remaining foundation rows.
             if module in owners and module not in clients:
                 continue
-            if basis is None:
-                # Keep the union of the measured rows without writing the same
-                # imported declaration into multiple foundation receipts.
-                keys = [basis_receipts.get(module, group[0][0])]
-            else:
-                keys = [clients[module]] if module in clients else [key for key, _ in group]
-            for key in keys:
-                rows = reports[key]["declarations"]
-                if rows.setdefault((row["name"], module), row) != row:
-                    raise ValueError("inconsistent official axiom measurement: " + row["name"])
+            owner = clients.get(module, basis_receipts.get(module, group[0][0]))
+            rows = reports[owner]["declarations"]
+            if rows.setdefault((row["name"], module), row) != row:
+                raise ValueError("inconsistent official axiom measurement: " + row["name"])
     for key, report in reports.items():
         report["declarations"] = [report["declarations"][k] for k in sorted(report["declarations"])]
         put_json(directory / key, report)
