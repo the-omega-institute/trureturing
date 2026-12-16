@@ -21,7 +21,7 @@ import report_progress_reuse as reuse
 import report_compiler_units as checkpoints
 
 from lean_artifact_inventory import Module
-from lean_module_cache import expanded, finish, make_plan, shard_row, validate_report_pair
+from lean_module_cache import expanded, finish, make_plan, shard_fingerprint, shard_row, validate_report_pair
 from lean_module_dag import receipt_cache_id, unit_key, unit_row
 from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
 from lean_module_shards import report_paths
@@ -1078,7 +1078,7 @@ class ProgressTest(unittest.TestCase):
             captured.extend(names)
             return set(names)
         def pack(_, modules, names, path, fingerprint, *, kind):
-            self.assertEqual(fingerprint, progress.shard_fingerprint(self.mathlib, self.targets, names, "report"))
+            self.assertEqual(fingerprint, shard_fingerprint(self.mathlib, self.targets, names, "report"))
             path.write_bytes(b"verified")
             return {"members": list(names), "artifact_kind": kind}
         with (patch.object(progress, "install_compilers"), patch.object(progress, "materialize") as extract,

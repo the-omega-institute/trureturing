@@ -34,8 +34,8 @@ from lean_generation_checkpoints import publisher
 from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
-    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
-    checkout_targets, shard_row, validate_report_pair, work as publication_work,
+    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts,
+    checkout_targets, shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
@@ -44,6 +44,7 @@ from report_progress_units import select_units as compiler_report_units
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
+from restore_report_progress import _archive_checks, report_fingerprint
 
 
 LAYOUT = "report-progress-v1.json"
@@ -55,6 +56,16 @@ REPORTS_PER_GROUP = 16
 REPORTS_PER_BUILD = 64
 POLL_SECONDS = 30
 ACTIVE_PROGRESS = ContextVar("report_worker_progress", default=None)
+
+
+def shard_row(mathlib, mathlib_version, targets, name, members, *, kind=None, compiler_key=None):
+    if kind == "report" and (runtime := os.environ.get("TRURETURING_REPORT_ROW")):
+        request = [mathlib, compiler_key, [(n, targets[n]["key"]) for n in members]]
+        row = _archive_checks(runtime)("report-row", request)
+        if not isinstance(row, dict) or row.get("artifact_kind") != "report":
+            raise ValueError("invalid report group or Actions key")
+        return row
+    return legacy_shard_row(mathlib, mathlib_version, targets, name, members, kind=kind, compiler_key=compiler_key)
 
 
 def report_keys(targets):
@@ -134,7 +145,7 @@ def make_layout(compiler_plan, targets, workers):
     # stable tie-breaker across deserializations of the compiler DAG.
     for (owner, _), names in sorted(by_shard.items(), key=lambda pair: (pair[0][1].bit_count(), pair[1][0])):
         for members in batched(names, REPORTS_PER_GROUP):
-            fingerprint = shard_fingerprint(compiler_plan["mathlib"], targets, members, "report")
+            fingerprint = report_fingerprint(compiler_plan["mathlib"], targets, members)
             positions[owner] += 1
             name = f"{owner}-early-{positions[owner]}"
             groups[name] = {"members": {n: keys[n] for n in sorted(members)}, "fingerprint": fingerprint,
@@ -190,7 +201,7 @@ def check_layout(layout, compiler_plan, targets):
                 raise ValueError("report group differs from the pinned inputs: " + name)
         if layout.get("layout_kind") == "compiler-owners":
             continue
-        fingerprint = shard_fingerprint(layout["mathlib"], targets, members, "report")
+        fingerprint = report_fingerprint(layout["mathlib"], targets, members)
         if row.get("fingerprint") != fingerprint or row.get("asset") != f"early-report-{fingerprint}.tar.gz":
             raise ValueError("report group differs from its fingerprint or asset: " + group)
     if remaining:
@@ -877,7 +888,7 @@ def previous_report_shard(plan, group, targets, base):
     row = base["shards"][owner]
     if row["members"] != names or any(previous[n]["shard"] != owner for n in names):
         return None
-    fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
+    fingerprint = report_fingerprint(plan["mathlib"], targets, names)
     address = TAG.fullmatch(row["version"])
     if (not address or not address[2] or row.get("artifact_kind") != "report" or row["asset"] != row["key"]
             or row["fingerprint"] != fingerprint or shard["fingerprint"] != fingerprint
@@ -1281,7 +1292,7 @@ def cache_local_reports(root, modules, targets, names, plan, cache):
         tracker.activity("verify module reports", f"{len(names)} reports including {names[0]}")
     with tempfile.TemporaryDirectory(prefix="ready-module-reports-") as directory:
         path = Path(directory) / "batch.tar.gz"
-        fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
+        fingerprint = report_fingerprint(plan["mathlib"], targets, names)
         descriptor = pack_shard(root, modules, names, path, fingerprint, kind="report")
         return cache(names[0], path, descriptor, names)
 
