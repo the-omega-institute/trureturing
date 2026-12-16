@@ -9,7 +9,10 @@ runs:
   steps:
     - uses: actions/download-artifact@v8
       with:
-        name: lean-compile-${{ github.run_id }}-${{ inputs.stage }}
+        github-token: ${{ github.token }}
+        run-id: 49488796640
+        artifact-ids: 17017750824
+        merge-multiple: true
         path: ${{ runner.temp }}/lean-compile
         digest-mismatch: error
     - shell: bash
