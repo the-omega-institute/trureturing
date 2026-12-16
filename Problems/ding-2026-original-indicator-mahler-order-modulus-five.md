@@ -89,7 +89,10 @@ attaining identity.
 ## Evidence
 
 The digit laws apply to every natural index, including the zero and
-one seeds. The integer coefficient determinant and the two finite-field
+one seeds. The recurrence gives the values
+$1,1,2,1,3,2,3,1,4,3,5$ at indices $1$ through $11$, so $11$ is
+the first positive index with a value divisible by five. The integer
+coefficient determinant and the two finite-field
 evaluations certify independence and a nonzero top coefficient.
 [Digit model](../D5/S1/Recurrence/DingDualIndicator/AFiveDigitModel.lean) · [Coordinates](../D5/S1/Recurrence/DingDualIndicator/AFiveCoordinates.lean) · [Order theorem](../D5/S1/Recurrence/DingDualIndicator/AFiveMahlerOrder.lean)
 
