@@ -2,7 +2,7 @@
 bibkey: vinh2011finitefieldincidence
 authors: Le Anh Vinh
 year: 2011
-title: A Szemerédi–Trotter type theorem and sum-product estimate over finite fields
+title: The Szemerédi–Trotter type theorem and the sum-product estimate in finite fields
 doi: 10.1016/j.ejc.2011.06.008
 url: https://doi.org/10.1016/j.ejc.2011.06.008
 claim: "Vinh’s point–line incidence estimate in the affine plane over a finite field implies that a nonincident point–line rectangle has product at most q cubed."
@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-# A Szemerédi–Trotter type theorem and sum-product estimate over finite fields
+# The Szemerédi–Trotter type theorem and the sum-product estimate in finite fields
 
 ## Verified locator
 

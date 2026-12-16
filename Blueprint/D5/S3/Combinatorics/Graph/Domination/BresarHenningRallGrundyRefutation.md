@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRef
 
 *Acknowledgement.* Boštjan Brešar, Michael A. Henning, Douglas F. Rall (2016). *Total dominating sequences in graphs*. DOI: [10.1016/j.disc.2016.01.017](https://doi.org/10.1016/j.disc.2016.01.017). URL: <https://arxiv.org/abs/1601.07525>.
 
-*Acknowledgement.* Le Anh Vinh (2011). *A Szemerédi–Trotter type theorem and sum-product estimate over finite fields*. DOI: [10.1016/j.ejc.2011.06.008](https://doi.org/10.1016/j.ejc.2011.06.008). URL: <https://doi.org/10.1016/j.ejc.2011.06.008>.
+*Acknowledgement.* Le Anh Vinh (2011). *The Szemerédi–Trotter type theorem and the sum-product estimate in finite fields*. DOI: [10.1016/j.ejc.2011.06.008](https://doi.org/10.1016/j.ejc.2011.06.008). URL: <https://doi.org/10.1016/j.ejc.2011.06.008>.
 
 *Acknowledgement.* Stefaan De Winter, Jeroen Schillewaert, Jacques Verstraete (2012). *Large incidence-free sets in geometries*. DOI: [10.37236/2831](https://doi.org/10.37236/2831). URL: <https://doi.org/10.37236/2831>.
 
@@ -42,3 +42,5 @@ Vinh’s 2011 affine incidence estimate already implies the negative answer thro
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRefutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Domination/BresarHenningRallGrundyRefutation.result`
+- Dependency: [D5/S3/Combinatorics/Graph/SubQuorum/C4RepresentativeBounds](../SubQuorum/C4RepresentativeBounds.md)
+- Dependency: [D5/S3/Geometry/FiniteGeometry/AffinePlaneLines](../../../Geometry/FiniteGeometry/AffinePlaneLines.md)

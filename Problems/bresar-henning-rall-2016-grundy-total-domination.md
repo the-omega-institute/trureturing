@@ -79,8 +79,8 @@ projective graph has $2(q^2+q+1)$ vertices, degree $q+1$, and no
 four-cycles. Applying the balanced prefix and suffix construction
 gives a sublinear bound in both families. These are literature
 implications via the sequence reduction.
-[Vinh](../Library/FiniteGeometry/vinh2011finitefieldincidence.md) ·
-[De Winter et al.](../Library/FiniteGeometry/dewinterschillewaertverstraete2012incidencefree.md)
+[Vinh](../Library/LinearAlgebra/vinh2011finitefieldincidence.md) ·
+[De Winter et al.](../Library/LinearAlgebra/dewinterschillewaertverstraete2012incidencefree.md)
 
 ## ASSUMED-UNVERIFIED
 

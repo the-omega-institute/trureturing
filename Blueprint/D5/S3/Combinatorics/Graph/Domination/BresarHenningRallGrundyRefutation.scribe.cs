@@ -9,9 +9,9 @@ internal sealed class BresarHenningRallGrundyRefutationDocument : IScribeDocumen
         LibraryNoteRef.Create("D5/L/GraphMetrics/bresarhenningrall2016totaldomination");
 
     private static readonly LibraryNoteRef Vinh =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/vinh2011finitefieldincidence");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/vinh2011finitefieldincidence");
     private static readonly LibraryNoteRef Projective =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/dewinterschillewaertverstraete2012incidencefree");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/dewinterschillewaertverstraete2012incidencefree");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Prime-field incidence graphs have sublinear Grundy total domination number.",
