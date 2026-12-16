@@ -72,7 +72,7 @@ private theorem volume_strip_le {f : ℝ × ℝ → ℝ} {B c ell η : ℝ} (hf 
     _ = _ := by
       rw [lintegral_indicator_const hBase,volume_baseBox hB,← ENNReal.ofReal_mul (by positivity : 0 ≤ 2*η/c)]
 
-private def sublevel (B ell : ℝ) (e : Domain → ℝ) : Set Domain :=
+def sublevel (B ell : ℝ) (e : Domain → ℝ) : Set Domain :=
   box B ∩ {p | e p < ell}
 
 private theorem error_strip {e e₀ : Domain → ℝ} {B ell η : ℝ}
@@ -200,7 +200,7 @@ private theorem volume_slice_disagreement {B : ℝ} (hB : 0 ≤ B) (c d : ℝ) :
   · rw [hOrdered c d h,abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr (clip_mono B h))]
   · rw [symmDiff_comm,hOrdered d c h,abs_of_nonneg (sub_nonneg.mpr (clip_mono B h))]
 
-private theorem model_disagreement_integral
+theorem model_disagreement_integral
     {fP fN : ℝ × ℝ → ℝ} {B a ell : ℝ}
     (hB : 0 ≤ B) (ha : 0 < a) (hP : Measurable fP) (hN : Measurable fN) :
     let model := sublevel B ell (fun p => fP p.1-2*a*p.2) ∆
