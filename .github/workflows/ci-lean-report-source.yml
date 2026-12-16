@@ -95,6 +95,7 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
+            /Meta/report-publisher-facts/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh

@@ -2,8 +2,10 @@
 
 from contextlib import ExitStack
 from itertools import batched
+import json
 import os
 from pathlib import Path
+import subprocess
 
 import report_progress as progress
 from lean_artifact_inventory import Module
@@ -15,6 +17,14 @@ from restore_report_progress import check_tag, matching_groups, restore_actions,
 def assigned_fact_graph(root, writes, targets, assigned):
     keys = {n: value for unit in writes for n, value in unit.get("facts", {}).items()}
     producer = producer_pin(root)
+    if runtime := os.environ.get("TRURETURING_REPORT_ASSIGNED_FACTS"):
+        request = [producer, keys, {n: targets[n]["key"] for n in keys}, {n: assigned.get(n) for n in keys}]
+        result = subprocess.run([runtime, "report-assigned-facts"], input=json.dumps(request).encode(),
+                                stdout=subprocess.PIPE)
+        if result.returncode:
+            raise ValueError("Report fact assignment differs from its protected input")
+        verified, parents = json.loads(result.stdout)
+        return verified, {n: set(deps) for n, deps in parents.items()}
     parents = {}
     for name in list(keys):
         deps = assigned.get(name)
