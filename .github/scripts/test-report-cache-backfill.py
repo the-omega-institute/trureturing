@@ -684,6 +684,7 @@ class MigrationTests(unittest.TestCase):
         self.observe = self.enterContext(patch.object(job.progress, "current_compilers", side_effect=current))
         self.extract = self.enterContext(patch.object(job.progress, "materialize", side_effect=AssertionError))
         self.enterContext(patch("lean_module_shards.verify_backend_hashes"))
+        self.enterContext(patch("restore_report_progress._report_traces", return_value=[]))
 
     def migrate(self, names):
         f = self.f

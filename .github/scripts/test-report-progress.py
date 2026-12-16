@@ -1324,6 +1324,7 @@ class ProgressTest(unittest.TestCase):
         lane_b = self.make_remote(kind="report", lane=1, lanes=2)
         with (patch.object(progress, "materialize", side_effect=extract),
               patch.object(progress, "restore_artifacts", side_effect=restore) as install,
+              patch("restore_report_progress._report_traces", return_value=[]),
               patch("lean_module_shards.verify_backend_hashes"),
               patch.object(progress.time, "sleep")):
             progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
