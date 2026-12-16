@@ -7,6 +7,7 @@ doi: null
 url: https://arxiv.org/abs/2612.17056v2
 claim: "Equation (10.1) defines the original indicator sequence a_m, and Theorem 7 gives its rational 2-kernel rank and digit representation. Equation (11.3) defines the Thue–Morse-coupled Stern sequence, and Proposition 13 gives its five digit coordinates and transition matrices. Question 5 asks for minimal 2-Mahler equations, transcendence, and algebraic independence."
 strata_touched:
+  - D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder
   - D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder
   - D5/S1/Recurrence/DingThueMorse/MahlerOrder
 license: citation-only
@@ -60,6 +61,16 @@ attaining operator.
 Theorem `D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.ding_q5_a_two`.
 [Blueprint](../../Blueprint/D5/S1/Recurrence/DingDualIndicator/ATwoMahlerOrder.md#L49) ·
 [Modulus-two dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-two.md)
+
+### Original indicator at modulus three
+
+The generating series of $a_3$ has least homogeneous 2-Mahler order
+eight. The repository proof gives an attaining operator by signed
+observation minors and proves polynomial independence of the first
+eight dilations.
+Theorem `D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.ding_q5_a_three`.
+[Blueprint](../../Blueprint/D5/S1/Recurrence/DingDualIndicator/AThreeMahlerOrder.md) ·
+[Modulus-three dossier](../../Problems/ding-2026-original-indicator-mahler-order-modulus-three.md)
 
 ### Thue–Morse-coupled Stern series
 
