@@ -161,6 +161,230 @@ private theorem unique_midpoint {u v : Vertex k} (huv : (graph k).Adj u v)
       · exact (core_separated u 3 (Or.inr rfl) hu (he ▸ hv)).elim
     · exact (core_separated u 2 (Or.inl rfl) hu hr).elim
 
+private theorem safe_two_steps (u : Vertex k) : ¬ Move (graph k) u (u + 2) := by
+  rintro (he | ha)
+  · have hne : (0 : Vertex k).val ≠ (2 : Vertex k).val := by
+      change 0 ≠ 2
+      decide
+    exact shift_ne hne u (by simpa only [add_zero] using he)
+  · exact two_steps_not_adjacent u ha
+
+private theorem move_preserves_block {u v : Vertex k} (hu : ¬ core u) (hv : ¬ core v)
+    (h : Move (graph k) u v) : u.val / 5 = v.val / 5 := by
+  have forward (a : Vertex k) (ha : ¬ core a) : a.val / 5 = (a + 1).val / 5 := by
+    have hlt := a.isLt
+    unfold core at ha
+    have hnowrap : a.val + (1 : Vertex k).val < 5 * k + 10 := by
+      change a.val + 1 < 5 * k + 10
+      omega
+    rw [Fin.val_add_eq_of_add_lt hnowrap]
+    change a.val / 5 = (a.val + 1) / 5
+    omega
+  rcases h with rfl | hadj
+  · rfl
+  · rcases cycle_adj_iff.mp (hadj.resolve_right (fun hcore => hu hcore.2.1)) with h | h
+    · rw [h]
+      exact forward u hu
+    · rw [h]
+      exact (forward v hv).symm
+
 end Graph
+
+section Strategies
+
+variable {V A : Type*} [Fintype V] {G : SimpleGraph V}
+
+/-- A cop that captures when possible and otherwise waits confines all scored
+departures to the robber's starting region, provided that legal moves between
+safe vertices preserve the region. -/
+private theorem stationary_scores_in_start_region (c : V) (region : V → A)
+    (preserves : ∀ u v, ¬ Move G c u → ¬ Move G c v → Move G u v → region u = region v) :
+    ∃ C : CopStrategy (ordinary G), ∀ R : RobberStrategy G, ∀ v ∈ damaged C R,
+      ¬ Move G c v ∧ region v = region (R.start c) := by
+  classical
+  let C : CopStrategy (ordinary G) :=
+    ⟨c, fun _ p =>
+      if h : Move G p.pursuer p.robber then ⟨p.robber, h⟩
+      else ⟨p.pursuer, Or.inl rfl⟩⟩
+  have step (R : RobberStrategy G) {n : ℕ} {p q : Position V} {past prior : List (Position V)}
+      (hp : play C R n = some (p, past)) (hq : play C R (n + 1) = some (q, prior))
+      (hc : p.pursuer = c) :
+      ¬ Move G c p.robber ∧ q.pursuer = c ∧ Move G p.robber q.robber := by
+    by_cases h : Move G p.pursuer p.robber
+    · simp [play, hp, C, h] at hq
+    · have hs : (C.turn past p).val ≠ p.robber := by
+        simpa [C, h] using (fun he : p.pursuer = p.robber => h (Or.inl he))
+      have he := congrArg Prod.fst (Option.some.inj ((play_succ_of_survives hp hs).symm.trans hq))
+      cases he
+      refine ⟨hc ▸ h, ?_, (R.turn past p (C.turn past p).val).property⟩
+      simpa [C, h] using hc
+  have track (R : RobberStrategy G) (n : ℕ) {p : Position V} {past : List (Position V)}
+      (hp : play C R n = some (p, past)) :
+      p.pursuer = c ∧ (¬ Move G c p.robber → region p.robber = region (R.start c)) := by
+    induction n generalizing p past with
+    | zero =>
+      cases (congrArg Prod.fst (Option.some.inj hp))
+      exact ⟨rfl, fun _ => rfl⟩
+    | succ n ih =>
+      cases hprev : play C R n with
+      | none => simp [play, hprev] at hp
+      | some prev =>
+        obtain ⟨q, prior⟩ := prev
+        obtain ⟨hc, hregion⟩ := ih hprev
+        obtain ⟨hsource, hpursuer, hmove⟩ := step R hprev hp hc
+        exact ⟨hpursuer, fun htarget =>
+          (preserves q.robber p.robber hsource htarget hmove).symm.trans (hregion hsource)⟩
+  refine ⟨C, fun R v hv => ?_⟩
+  obtain ⟨n, ⟨p, past⟩, ⟨q, prior⟩, hp, hq, rfl⟩ := mem_damaged.mp hv
+  obtain ⟨hc, hregion⟩ := track R n hp
+  have hsafe := (step R hp hq hc).1
+  exact ⟨hsafe, hregion hsafe⟩
+
+/-- A successor rule forcing the pursuer to remain two steps behind a robber
+with a spanning orbit lets the robber score every vertex. -/
+private theorem full_damage_of_forced_successor [Nonempty V] (P : PursuitRule V) (step : V → V)
+    (edge : ∀ u, G.Adj u (step u))
+    (forced : ∀ {c d}, P.legal c (step (step c)) d → d = step c)
+    (spans : ∀ c v, ∃ n : ℕ, step (step ((step^[n]) c)) = v) :
+    damageNumber G P = Fintype.card V := by
+  classical
+  let R : RobberStrategy G :=
+    ⟨fun c => step (step c), fun _ p _ => ⟨step p.robber, Or.inr (edge _)⟩⟩
+  have track (C : CopStrategy P) (n : ℕ) :
+      ∃ past, play C R n =
+        some (⟨(step^[n]) C.start, step (step ((step^[n]) C.start))⟩, past) := by
+    induction n with
+    | zero => exact ⟨[], rfl⟩
+    | succ n ih =>
+      obtain ⟨past, hp⟩ := ih
+      let c := (step^[n]) C.start
+      let p : Position V := ⟨c, step (step c)⟩
+      have hd : (C.turn past p).val = step c := forced (C.turn past p).property
+      have hs := play_succ_of_survives hp (hd.trans_ne (edge (step c)).ne)
+      refine ⟨p :: past, ?_⟩
+      rw [Function.iterate_succ_apply']
+      change play C R (n + 1) = some (⟨step c, step (step (step c))⟩, p :: past)
+      change play C R (n + 1) =
+        some (⟨(C.turn past p).val, step (step (step c))⟩, p :: past) at hs
+      rwa [hd] at hs
+  obtain ⟨C, hC⟩ := canBound_of_damageNumber_le G P _ le_rfl
+  have hall : damaged C R = Finset.univ := by
+    apply Finset.eq_univ_of_forall
+    intro v
+    obtain ⟨n, hn⟩ := spans C.start v
+    obtain ⟨past, hp⟩ := track C n
+    obtain ⟨prior, hq⟩ := track C (n + 1)
+    exact mem_damaged.mpr ⟨n, _, _, hp, hq, hn⟩
+  apply le_antisymm
+  · unfold damageNumber
+    exact Nat.find_min' _ (canBound_card G P C.start)
+  · simpa only [hall, Finset.card_univ] using hC R
+
+end Strategies
+
+section Damage
+
+variable {k : ℕ}
+
+private theorem ordinary_at_most_three (k : ℕ) : dmg (graph k) ≤ 3 := by
+  classical
+  have core_safe {v : Vertex k} (h : ¬ Move (graph k) 0 v) : ¬ core v := by
+    intro hv
+    apply h
+    by_cases he : (0 : Vertex k) = v
+    · exact Or.inl he
+    · exact Or.inr (Or.inr ⟨he, Or.inl rfl, hv⟩)
+  obtain ⟨C, hC⟩ := stationary_scores_in_start_region (G := graph k) 0
+    (fun v => v.val / 5) (fun _ _ hu hv => move_preserves_block (core_safe hu) (core_safe hv))
+  have hbound : CanBound (graph k) (ordinary (graph k)) 3 := by
+    refine ⟨C, fun R => ?_⟩
+    have hcard : ({1, 2, 3} : Finset ℕ).card = 3 := by decide
+    rw [← hcard]
+    apply Finset.card_le_card_of_injOn (fun v : Vertex k => v.val % 5)
+    · intro v hv
+      have hout := core_safe (hC R v hv).1
+      unfold core at hout
+      simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton]
+      omega
+    · intro u hu v hv hresidue
+      have hblock := (hC R u hu).2.trans (hC R v hv).2.symm
+      apply Fin.ext
+      change u.val % 5 = v.val % 5 at hresidue
+      omega
+  unfold dmg damageNumber
+  exact Nat.find_min' _ hbound
+
+private theorem ordinary_positive (k : ℕ) : 0 < dmg (graph k) := by
+  obtain ⟨C, hC⟩ := canBound_of_damageNumber_le (graph k) (ordinary (graph k)) _ le_rfl
+  let R : RobberStrategy (graph k) :=
+    ⟨fun c => c + 2, fun _ p _ => ⟨p.robber, Or.inl rfl⟩⟩
+  let p : Position (Vertex k) := ⟨C.start, C.start + 2⟩
+  have h₀ : play C R 0 = some (p, []) := rfl
+  have hs : (C.turn [] p).val ≠ p.robber := by
+    intro he
+    have hmove : Move (graph k) p.pursuer (C.turn [] p).val := (C.turn [] p).property
+    rw [he] at hmove
+    exact safe_two_steps C.start hmove
+  have h₁ := play_succ_of_survives h₀ hs
+  have hm : p.robber ∈ damaged C R := mem_damaged.mpr ⟨0, _, _, h₀, h₁, rfl⟩
+  exact (Finset.card_pos.mpr ⟨p.robber, hm⟩).trans_le (hC R)
+
+private theorem forced_step {c d : Vertex k} (h : (zombie (graph k) (connected k)).legal c (c + 2) d) :
+    d = c + 1 := by
+  have hmid : (graph k).Adj (c + 1) (c + 2) := by
+    change (graph k).Adj (c + 1) (c + (1 + 1))
+    rw [← add_assoc]
+    exact cycle_edge (c + 1)
+  have hd2 : (graph k).dist c (c + 2) = 2 := by
+    have hlow := (connected k).one_lt_dist_of_ne_of_not_adj
+      (fun he => safe_two_steps c (Or.inl he)) (two_steps_not_adjacent c)
+    have hu := (graph k).dist_le (.cons (cycle_edge c) (.cons hmid .nil))
+    simp only [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_nil] at hu
+    omega
+  rcases h with ⟨he, _⟩ | ⟨_, hcd, hd⟩
+  · exact (safe_two_steps c (Or.inl he)).elim
+  · rw [hd2] at hd
+    exact unique_midpoint hcd (SimpleGraph.dist_eq_one_iff_adj.mp hd)
+
+open Fin.NatCast in
+private theorem orbit_add (c : Vertex k) (n : ℕ) :
+    ((fun v : Vertex k => v + 1)^[n]) c = c + (n : Vertex k) := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [Function.iterate_succ_apply', ih, Nat.cast_succ, ← add_assoc]
+
+open Fin.NatCast in
+private theorem zombie_eq_order (k : ℕ) : zdmg (graph k) (connected k) = 5 * k + 10 := by
+  refine Eq.trans ?_ (Fintype.card_fin (5 * k + 10))
+  apply full_damage_of_forced_successor _ (fun v => v + 1) cycle_edge
+  · intro c d h
+    change (zombie (graph k) (connected k)).legal c ((c + 1) + 1) d at h
+    rw [add_assoc] at h
+    exact forced_step h
+  · intro c v
+    let offset := v - (c + 2)
+    have hc : (offset.val : Vertex k) = offset :=
+      Fin.ext (Nat.mod_eq_of_lt offset.isLt)
+    refine ⟨offset.val, ?_⟩
+    rw [orbit_add, hc]
+    change ((c + offset) + 1) + 1 = v
+    calc
+      ((c + offset) + 1) + 1 = offset + (c + 2) := by
+        rw [add_comm c offset, add_assoc, add_assoc]
+        rfl
+      _ = v := sub_add_cancel v (c + 2)
+
+end Damage
+
+/-- Every natural multiplier is exceeded on a finite connected claw-free
+graph of positive ordinary damage. -/
+theorem result (B : ℕ) :
+    ∃ (n : ℕ) (G : SimpleGraph (Fin (n + 1))) (hG : G.Connected),
+      ClawFree G ∧ 0 < dmg G ∧ B * dmg G < zdmg G hG := by
+  refine ⟨5 * B + 9, graph B, connected B, claw_free B, ordinary_positive B, ?_⟩
+  rw [zombie_eq_order B]
+  calc
+    B * dmg (graph B) ≤ B * 3 := Nat.mul_le_mul_left B (ordinary_at_most_three B)
+    _ < 5 * B + 10 := by omega
 
 end D5.S3.Combinatorics.Graph.CopsAndRobbers.DavilaUnboundedDamage
