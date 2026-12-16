@@ -20,14 +20,16 @@ Source: https://github.com/the-omega-institute/trureturing-books/issues/10592 .
 For integers `a, b, c, d` let `N = a² + b² + c² + d²`. The rotation `v ↦ q v q⁻¹` of
 `q = a + b i + c j + d k`, multiplied by `N`, has the integer matrix `rotNum a b c d`. If
 `8 ∣ N`, then all four components are even, so a quaternion whose components are not all even
-has `N` divisible by at most `4`. For every `k`, `2 ^ k` divides `N` exactly when it divides all
-nine numerators. So the power of two in `N` is the least power of two among the numerators, and
-every entry of the rotation matrix `rotNum a b c d / N` has odd denominator in lowest terms.
+has `N` divisible by at most `4`. For every `k` and every row, and likewise every column,
+`2 ^ k` divides `N` exactly when it divides the three numerators in that row or column. So the
+power of two in `N` is the least power of two among the numerators of any single row or column,
+and every entry of the rotation matrix `rotNum a b c d / N` has odd denominator in lowest terms.
 
 The forward direction is a descent. Squares are `0`, `1` or `4` modulo `8`, and odd squares are
 `1`. Hence `4 ∣ N` forces all four components to have one parity, which gives the cases `2 ∣ N`
 and `4 ∣ N`, and `8 ∣ N` forces them all to be even. Halving the components then divides `N` and
-every numerator by `4`. The converse holds because the squares of the first row sum to `N²`. -/
+every numerator by `4`. The converse holds because the squares in each row and in each column sum
+to `N²`. A diagonal version is false: `a = b = c = d = 1` gives `N = 4` and a zero diagonal. -/
 
 public section
 
@@ -190,18 +192,38 @@ private theorem forward (k : ℕ) :
       have h' := Int.dvd_of_mul_dvd_mul_left (by norm_num) h
       exact halve_rotNum a' b' c' d' (m + 1) (ih (m + 1) (by omega) a' b' c' d' h')
 
-/-- **The rotation numerators are integral at 2.** For every `k`, `2 ^ k` divides
-`a² + b² + c² + d²` exactly when it divides all nine entries of `rotNum a b c d`. -/
-theorem two_pow_dvd_normSq_iff (a b c d : ℤ) (k : ℕ) :
-    2 ^ k ∣ normSq a b c d ↔ ∀ i j, 2 ^ k ∣ rotNum a b c d i j := by
-  refine ⟨forward k a b c d, fun h => ?_⟩
-  have hrow : normSq a b c d ^ 2 =
-      rotNum a b c d 0 0 ^ 2 + rotNum a b c d 0 1 ^ 2 + rotNum a b c d 0 2 ^ 2 := by
-    simp [rotNum, normSq]; ring
-  have hsq : ((2 : ℤ) ^ k) ^ 2 ∣ normSq a b c d ^ 2 := by
-    rw [hrow]
-    exact dvd_add (dvd_add (pow_dvd_pow_of_dvd (h 0 0) 2) (pow_dvd_pow_of_dvd (h 0 1) 2))
-      (pow_dvd_pow_of_dvd (h 0 2) 2)
+private theorem row_sq_sum (a b c d : ℤ) (i : Fin 3) :
+    normSq a b c d ^ 2 =
+      rotNum a b c d i 0 ^ 2 + rotNum a b c d i 1 ^ 2 + rotNum a b c d i 2 ^ 2 := by
+  fin_cases i <;> simp [rotNum, normSq] <;> ring
+
+private theorem col_sq_sum (a b c d : ℤ) (j : Fin 3) :
+    normSq a b c d ^ 2 =
+      rotNum a b c d 0 j ^ 2 + rotNum a b c d 1 j ^ 2 + rotNum a b c d 2 j ^ 2 := by
+  fin_cases j <;> simp [rotNum, normSq] <;> ring
+
+private theorem dvd_of_sq_sum {n x y z : ℤ} (k : ℕ) (hn : n ^ 2 = x ^ 2 + y ^ 2 + z ^ 2)
+    (hx : 2 ^ k ∣ x) (hy : 2 ^ k ∣ y) (hz : 2 ^ k ∣ z) : 2 ^ k ∣ n := by
+  have hsq : ((2 : ℤ) ^ k) ^ 2 ∣ n ^ 2 := by
+    rw [hn]
+    exact dvd_add (dvd_add (pow_dvd_pow_of_dvd hx 2) (pow_dvd_pow_of_dvd hy 2))
+      (pow_dvd_pow_of_dvd hz 2)
   exact (Int.pow_dvd_pow_iff two_ne_zero).mp hsq
+
+/-- **Each row of the rotation numerators is integral at 2.** For every `k` and every row
+`i`, `2 ^ k` divides `a² + b² + c² + d²` exactly when it divides the three entries of row `i`
+of `rotNum a b c d`. -/
+theorem two_pow_dvd_normSq_iff_row (a b c d : ℤ) (k : ℕ) (i : Fin 3) :
+    2 ^ k ∣ normSq a b c d ↔ ∀ j, 2 ^ k ∣ rotNum a b c d i j :=
+  ⟨fun h j => forward k a b c d h i j,
+    fun h => dvd_of_sq_sum k (row_sq_sum a b c d i) (h 0) (h 1) (h 2)⟩
+
+/-- **Each column of the rotation numerators is integral at 2.** For every `k` and every
+column `j`, `2 ^ k` divides `a² + b² + c² + d²` exactly when it divides the three entries of
+column `j` of `rotNum a b c d`. -/
+theorem two_pow_dvd_normSq_iff_col (a b c d : ℤ) (k : ℕ) (j : Fin 3) :
+    2 ^ k ∣ normSq a b c d ↔ ∀ i, 2 ^ k ∣ rotNum a b c d i j :=
+  ⟨fun h i => forward k a b c d h i j,
+    fun h => dvd_of_sq_sum k (col_sq_sum a b c d j) (h 0) (h 1) (h 2)⟩
 
 end D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality

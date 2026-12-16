@@ -2,7 +2,7 @@ import D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound registrations. Both public theorems are rebuilt from the observed squared norm
+/-! Source-bound registrations. All three public theorems are rebuilt from the observed squared norm
 `normSq a b c d`, with the last component `d` as the state and `(a, b, c)` as parameters. -/
 
 namespace Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality
@@ -85,39 +85,39 @@ def evenAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-/-! ### Integrality at two -/
+/-! ### Integrality at two, row by row -/
 
-abbrev integralArena : Arena where
+abbrev rowArena : Arena where
   signature := normSignature
-  Law R := ∀ (a b c d : ℤ) (k : ℕ),
-    2 ^ k ∣ R.readout () ⟨a, b, c⟩ d ↔ ∀ i j, 2 ^ k ∣ rotNum a b c d i j
+  Law R := ∀ (a b c d : ℤ) (k : ℕ) (i : Fin 3),
+    2 ^ k ∣ R.readout () ⟨a, b, c⟩ d ↔ ∀ j, 2 ^ k ∣ rotNum a b c d i j
 
-private theorem integralConstFails : ¬ integralArena.Law (normConst 1) := by
+private theorem rowConstFails : ¬ rowArena.Law (normConst 1) := by
   intro law
-  have h := (law 0 0 0 0 1).2 (fun i j => by fin_cases i <;> fin_cases j <;> simp [rotNum])
+  have h := (law 0 0 0 0 1 0).2 (fun j => by fin_cases j <;> simp [rotNum])
   change (2 : ℤ) ^ 1 ∣ 1 at h
   norm_num at h
 
-def integralEvidence : Registration integralArena (type_of% @two_pow_dvd_normSq_iff) where
+def rowEvidence : Registration rowArena (type_of% @two_pow_dvd_normSq_iff_row) where
   actual := normActual
   bridge := Iff.rfl
-  variation := ⟨@two_pow_dvd_normSq_iff, normConst 1, integralConstFails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity integralArena.Law
-    normActual (normConst 1) integralConstFails
+  variation := ⟨@two_pow_dvd_normSq_iff_row, normConst 1, rowConstFails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity rowArena.Law
+    normActual (normConst 1) rowConstFails
   dependence := normDepends
 
-def integralAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    @two_pow_dvd_normSq_iff (Realization normSignature) Unit Unit where
-  unitName := `Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality.integralUnit
+def rowAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    @two_pow_dvd_normSq_iff_row (Realization normSignature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality.rowUnit
   realizationName :=
-    `Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality.integralEvidence
+    `Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality.rowEvidence
   realizationSource := none
   generated := false
-  arena := .source ⟨integralArena⟩
-  objectArena := .source ⟨integralArena⟩
+  arena := .source ⟨rowArena⟩
+  objectArena := .source ⟨rowArena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source integralArena ⟨integralEvidence⟩
+  realization := .source rowArena ⟨rowEvidence⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize normSignature (fun _ p d => normSq p.1 p.2.1 p.2.2 d)
@@ -131,7 +131,62 @@ def integralAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+/-! ### Integrality at two, column by column -/
+
+abbrev colArena : Arena where
+  signature := normSignature
+  Law R := ∀ (a b c d : ℤ) (k : ℕ) (j : Fin 3),
+    2 ^ k ∣ R.readout () ⟨a, b, c⟩ d ↔ ∀ i, 2 ^ k ∣ rotNum a b c d i j
+
+private theorem colConstFails : ¬ colArena.Law (normConst 1) := by
+  intro law
+  have h := (law 0 0 0 0 1 0).2 (fun i => by fin_cases i <;> simp [rotNum])
+  change (2 : ℤ) ^ 1 ∣ 1 at h
+  norm_num at h
+
+def colEvidence : Registration colArena (type_of% @two_pow_dvd_normSq_iff_col) where
+  actual := normActual
+  bridge := Iff.rfl
+  variation := ⟨@two_pow_dvd_normSq_iff_col, normConst 1, colConstFails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity colArena.Law
+    normActual (normConst 1) colConstFails
+  dependence := normDepends
+
+def colAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    @two_pow_dvd_normSq_iff_col (Realization normSignature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality.colUnit
+  realizationName :=
+    `Reg.D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality.colEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨colArena⟩
+  objectArena := .source ⟨colArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source colArena ⟨colEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize normSignature (fun _ p d => normSq p.1 p.2.1 p.2.2 d)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.Rotations.QuaternionRotationTwoIntegrality
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
