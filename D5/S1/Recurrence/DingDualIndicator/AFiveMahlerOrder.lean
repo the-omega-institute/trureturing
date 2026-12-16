@@ -32,7 +32,7 @@ def observationRows (x : R) : (s : ℕ) → Vector (Vector R n) (s + 1)
       (Vector.ofFn output))
 
 /-- Observation rows at common dilation \(2^s\), ordered by increasing dilation. -/
-def observation (x : R) (s : ℕ) : Matrix (Fin (s + 1)) (Fin n) R :=
+def observationMatrix (x : R) (s : ℕ) : Matrix (Fin (s + 1)) (Fin n) R :=
   of fun i j => ((observationRows pencil output x s).get i).get j
 
 private theorem get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
@@ -41,21 +41,21 @@ private theorem get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
   rw [Vector.getElem_ofFn]
 
 theorem observation_last (x : R) (s : ℕ) :
-    observation pencil output x s (Fin.last s) = output := by
+    observationMatrix pencil output x s (Fin.last s) = output := by
   cases s <;> funext j <;>
-    simp only [observation, observationRows, of_apply, get_ofFn, Fin.snoc_last]
+    simp only [observationMatrix, observationRows, of_apply, get_ofFn, Fin.snoc_last]
 
 theorem observation_prefix (x : R) (s : ℕ) :
-    (observation pencil output x (s + 1)).submatrix Fin.castSucc id =
-      observation pencil output x s * pencil (x ^ (2 ^ s)) := by
+    (observationMatrix pencil output x (s + 1)).submatrix Fin.castSucc id =
+      observationMatrix pencil output x s * pencil (x ^ (2 ^ s)) := by
   funext i j
-  simp only [observation, observationRows, Matrix.submatrix_apply, id_eq, of_apply, get_ofFn,
+  simp only [observationMatrix, observationRows, Matrix.submatrix_apply, id_eq, of_apply, get_ofFn,
     Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
 
 theorem map_observation (f : R →+* S) (pencil' : S → Matrix (Fin n) (Fin n) S)
     (output' : Fin n → S) (pencil_map : ∀ y, (pencil y).map f = pencil' (f y))
     (output_map : f ∘ output = output') (x : R) (s : ℕ) :
-    (observation pencil output x s).map f = observation pencil' output' (f x) s := by
+    (observationMatrix pencil output x s).map f = observationMatrix pencil' output' (f x) s := by
   induction s with
   | zero =>
     funext i j
@@ -69,8 +69,8 @@ theorem map_observation (f : R →+* S) (pencil' : S → Matrix (Fin n) (Fin n) 
       exact congrFun output_map j
     · have h₁ := congrFun (congrFun (observation_prefix pencil output x s) k) j
       have h₂ := congrFun (congrFun (observation_prefix pencil' output' (f x) s) k) j
-      change observation pencil output x (s + 1) k.castSucc j = _ at h₁
-      change observation pencil' output' (f x) (s + 1) k.castSucc j = _ at h₂
+      change observationMatrix pencil output x (s + 1) k.castSucc j = _ at h₁
+      change observationMatrix pencil' output' (f x) (s + 1) k.castSucc j = _ at h₂
       rw [Matrix.map_apply, h₁, h₂, RingHom.map_matrix_mul, ih, pencil_map, map_pow]
 
 end D5.S1.Recurrence.DingDualIndicator.MahlerObservation
