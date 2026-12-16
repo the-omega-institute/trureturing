@@ -21,7 +21,7 @@ open MovingCapWeakGap.ContactSublevelVolume
 
 noncomputable section
 
-private theorem lineHessian_neg (f : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) :
+theorem lineHessian_neg (f : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) :
     lineHessian f z (-d) = lineHessian f z d := by
   let g (r : ℝ) := f (r • d + z)
   have h (r : ℝ) : f (r • (-d) + z) = g (-r) := by
@@ -31,7 +31,7 @@ private theorem lineHessian_neg (f : (ℝ × ℝ) → ℝ) (z d : ℝ × ℝ) :
   rw [funext h]
   simpa using iteratedDeriv_comp_neg 2 g (0 : ℝ)
 
-private theorem angleDirection_neg (d : ℝ × ℝ) (θ : ℝ) :
+theorem angleDirection_neg (d : ℝ × ℝ) (θ : ℝ) :
     angleDirection (-d) θ = -angleDirection d θ := by
   ext <;> simp [angleDirection] <;> ring
 
