@@ -386,6 +386,7 @@ private theorem det_of_triangular_factors {n : ℕ} {A L U : Matrix (Fin n) (Fin
     (hv : ((Equiv.Perm.sign perm : ℤˣ) : F) * v =
       (∏ i, L i i) * ∏ i, U i i) :
     A.det = v := by
+  letI : Fact (Nat.Prime 101) := ⟨by decide⟩
   have ht := congrArg Matrix.det he
   rw [Matrix.det_permute, Matrix.det_mul, Matrix.det_of_isLowerTriangular _ hL,
     Matrix.det_of_isUpperTriangular hU, ← hv] at ht
