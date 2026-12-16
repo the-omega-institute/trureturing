@@ -16,7 +16,7 @@ triage: anchor
 
 ## Verified locator
 
-The source is arXiv:1512.02127v1. The introduction on pp. 1–2 fixes the graph class, induced deletion and the edge-sum Randić convention. Section 2 defines the equality family on p. 4 and states Conjecture 1 on p. 5. The submission record lists v1 and has no journal reference. [Version 1 record](https://arxiv.org/abs/1512.02127v1) · [Definitions](https://arxiv.org/pdf/1512.02127v1#page=2) · [Equality family](https://arxiv.org/pdf/1512.02127v1#page=4) · [Conjecture 1](https://arxiv.org/pdf/1512.02127v1#page=5)
+The source is arXiv:1512.02127v1. The introduction on pp. 1–2 fixes the graph class, induced deletion and the edge-sum Randić convention. Section 2 defines the equality family on p. 4 and states Conjecture 1 on p. 5. The submission record lists v1 and has no journal reference. [DOI](https://doi.org/10.48550/arXiv.1512.02127) · [Version 1 record](https://arxiv.org/abs/1512.02127v1) · [Definitions](https://arxiv.org/pdf/1512.02127v1#page=2) · [Equality family](https://arxiv.org/pdf/1512.02127v1#page=4) · [Conjecture 1](https://arxiv.org/pdf/1512.02127v1#page=5)
 
 ## Definitions and statement
 
