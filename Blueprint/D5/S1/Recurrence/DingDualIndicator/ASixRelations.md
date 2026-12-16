@@ -53,4 +53,5 @@ The identity H(x)T(x) = ΠH(x²) exchanges the latter two selector rows. A relat
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixRelations.W_recurrence`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixRelations.polynomial_relations`
 - Truth anchor: `D5/S1/Recurrence/DingDualIndicator/ASixRelations.selector_series`
+- Dependency: [D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder](AFourMahlerOrder.md)
 - Dependency: [D5/S1/Recurrence/DingDualIndicator/ASixDigitModel](ASixDigitModel.md)
