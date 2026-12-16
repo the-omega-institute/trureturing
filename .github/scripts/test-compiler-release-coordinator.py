@@ -638,6 +638,36 @@ class ScheduleTests(unittest.TestCase):
                 github.json.assert_called_once_with("actions/runs/1001")
 
 
+class CheckpointHandoffTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_dispatch_preserves_named_volume(self):
+        import shlex
+        import yaml
+
+        action = Path(__file__).resolve().parents[1] / "actions/lean-cache-release-seed/action.yml"
+        steps = yaml.safe_load(action.read_text())["runs"]["steps"]
+        script = next(s["run"] for s in steps if s.get("env", {}).get("SAVED"))
+        env = dict(GITHUB_SHA="a" * 40, GITHUB_RUN_ID="1234", GITHUB_REPOSITORY="owner/repo",
+                   GITHUB_REF_NAME="integration-ci-example-tests", MODE="none", INTERVAL="10800", SAVED="2033")
+        for volume in ("", "registered-lean-indexed-d0ddddd9143f"):
+            with self.subTest(volume=volume):
+                result = subprocess.run(["bash", "-eu", "-c", script], capture_output=True, text=True,
+                                        env=dict(env, LEAN_CACHE_VOLUME_TEST_ID=volume))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("gh run rerun 1234 --repo owner/repo --failed", result.stderr)
+                command = result.stderr.split("continue in a new run with ")[1].strip()
+                expected = ["gh", "workflow", "run", "ci-publication-verify.yml", "--repo", "owner/repo",
+                            "--ref", env["GITHUB_REF_NAME"], "-f", "mode=none", "-f", "checkpoint_run=1234",
+                            "-f", "checkpoint_seconds=10800"]
+                if volume:
+                    expected.extend(["-f", "volume_test_id=" + volume])
+                self.assertEqual(shlex.split(command), expected)
+        empty = subprocess.run(["bash", "-eu", "-c", script], capture_output=True, text=True,
+                               env=dict(env, SAVED="0"))
+        self.assertEqual(empty.returncode, 2)
+        self.assertNotIn("gh workflow run", empty.stderr)
+
+
 class GitHubTransportTests(unittest.TestCase):
     def setUp(self):
         self.sleep = self.enterContext(patch.object(controller.time, "sleep"))
