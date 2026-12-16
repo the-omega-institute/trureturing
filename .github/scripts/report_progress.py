@@ -1257,6 +1257,30 @@ class ReportProgress:
             self.emit("heartbeat", force=True)
 
 
+def check_wave(layout, lanes, canonical):
+    if runtime := os.environ.get("TRURETURING_REPORT_WAVE"):
+        known = [n for group in layout["groups"].values() for n in group["members"]]
+        assignments = [[scope["modules"], scope["owners"]] for scope in lanes]
+        result = _archive_checks(runtime)("report-wave", [canonical, known, assignments])
+        if result == "admit":
+            return
+        if result == "layout":
+            raise ValueError("invalid report wave layout")
+        raise ValueError("invalid or overlapping report wave assignment")
+    # Publishers through .42 do not expose the worker admission command.
+    if not canonical or len(lanes) > 64:
+        raise ValueError("invalid report wave layout")
+    known = {n for group in layout["groups"].values() for n in group["members"]}
+    assigned, owners = set(), set()
+    for scope in lanes:
+        names, packs = scope["modules"], scope["owners"]
+        if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
+                or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
+            raise ValueError("invalid or overlapping report wave assignment")
+        assigned.update(names)
+        owners.update(packs)
+
+
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):
     publisher("report")
     lanes = layout["lanes"] if lanes is None else lanes
@@ -1264,17 +1288,7 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
         raise ValueError("worker lane is outside the report progress plan")
     canonical = layout.get("layout_kind") == "compiler-owners"
     if isinstance(lanes[lane], dict):
-        if not canonical or len(lanes) > 64:
-            raise ValueError("invalid report wave layout")
-        known = {n for group in layout["groups"].values() for n in group["members"]}
-        assigned, owners = set(), set()
-        for scope in lanes:
-            names, packs = scope["modules"], scope["owners"]
-            if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
-                    or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
-                raise ValueError("invalid or overlapping report wave assignment")
-            assigned.update(names)
-            owners.update(packs)
+        check_wave(layout, lanes, canonical)
         owned = set(lanes[lane]["modules"])
         total = len(owned)
         packs = lanes[lane]["owners"]
