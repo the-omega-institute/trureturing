@@ -27,13 +27,6 @@ private theorem u_pos (t : ℕ) : 0 < u t := by
   rw [u_eq_centralBinom]
   exact div_pos (by exact_mod_cast Nat.centralBinom_pos t) (by positivity)
 
-/-- The normalization assigns limit one to the empty queue. -/
-theorem tendsto_normalized_empty :
-    Tendsto (fun t : ℕ => q (2 * t) [] / q (2 * t) []) atTop (𝓝 1) := by
-  change Tendsto (fun t => u t / u t) atTop (𝓝 1)
-  simpa only [div_self (u_pos _).ne'] using
-    (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1))
-
 private theorem u_succ (n : ℕ) :
     u (n + 1) = u n * ((2 * (n : ℝ) + 1) / (2 * (n : ℝ) + 2)) := by
   have h : ((n : ℝ) + 1) * ((n + 1).centralBinom : ℝ) =

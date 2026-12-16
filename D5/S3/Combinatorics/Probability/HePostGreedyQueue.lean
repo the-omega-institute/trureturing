@@ -64,31 +64,6 @@ theorem step_last_match (bit : Bool) (b : ℕ) :
     step (twoRuns bit 1 b) bit = twoRuns (!bit) b 0 := by
   rw [step_match, twoRuns_zero]
 
-/-- Every reachable queue is empty or consists of a nonempty head run and at most
-one complementary run. -/
-theorem reachable_twoRuns (input : List Bool) :
-    run [] input = [] ∨ ∃ bit a b, run [] input = twoRuns bit (a + 1) b := by
-  induction input using List.reverseRecOn with
-  | nil => exact Or.inl rfl
-  | append_singleton input bit ih =>
-    rw [run_append]
-    rcases ih with he | ⟨head, a, b, h⟩
-    · rw [he]
-      exact Or.inr ⟨bit, 0, 0, rfl⟩
-    · rw [h, run_cons, run_nil]
-      by_cases hbit : bit = head
-      · subst bit
-        cases a with
-        | zero =>
-          rw [step_last_match]
-          cases b with
-          | zero => exact Or.inl rfl
-          | succ b => exact Or.inr ⟨!head, b, 0, rfl⟩
-        | succ a => exact Or.inr ⟨head, a, b, step_match head (a + 1) b⟩
-      · have hb : bit = !head := by cases bit <;> cases head <;> simp_all
-        subst bit
-        exact Or.inr ⟨head, a, b + 1, step_mismatch head a b⟩
-
 /-- The excess of input length over the resulting queue length is twice the
 number of deletions when the initial queue is empty. -/
 theorem length_run (input : List Bool) :
