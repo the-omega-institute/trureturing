@@ -204,7 +204,6 @@ private theorem observation_relation_of_annihilation (s : ℕ)
     refine Fin.addCases (m := 3) (n := s+1) (fun j => ?_) (fun j => ?_) i
     · rw [Fin.append_left]
     · rw [Fin.append_right]
-      exact rfl
   have h := ha
   rw [hsplit, stacked_mul] at h
   have hvec : (fun i => a (Fin.natAdd 3 i)) ᵥ* observation (Polynomial.X : Poly) s =
@@ -750,14 +749,16 @@ theorem order_lower_bound (k : ℕ)
 row with its nonzero last coefficient is supplied. -/
 theorem order_of_annihilating_row (a : Fin (3+(21+1)) → Poly)
     (ha : a ᵥ* stacked (Polynomial.X : Poly) 21 = 0)
-    (htop : a (Fin.last 24) ≠ 0) :
+    (htop : a (Fin.last 24) =
+      ((stacked (Polynomial.X : Poly) 21).submatrix (Fin.cast rfl ∘ Fin.castSucc) id).det) :
     IsLeast (homogeneousMahlerOrders aSixSeries) 21 ∧
     IsLeast {k | HasRationalMahlerOrder aSixSeries k} 21 ∧
     (∑ i : Fin 22, (a (Fin.natAdd 3 i) : Series) * dilate i.val aSixSeries) = 0 := by
   have hop : (∑ i : Fin 22, (a (Fin.natAdd 3 i) : Series) * dilate i.val aSixSeries) = 0 :=
     observation_relation_of_annihilation 21 a ha
   have hmem : HasHomogeneousMahlerOrder aSixSeries 21 :=
-    ⟨(fun i => a (Fin.natAdd 3 i)), htop, hop⟩
+    ⟨(fun i => a (Fin.natAdd 3 i)), htop.trans_ne
+      (eval_stack_det _ 28 top_minor_value (by decide)), hop⟩
   exact ⟨⟨hmem, fun k hk => order_lower_bound k (Or.inl hk)⟩,
     ⟨(rational_order_iff _ _).mpr hmem, fun k hk => order_lower_bound k (Or.inr hk)⟩, hop⟩
 
