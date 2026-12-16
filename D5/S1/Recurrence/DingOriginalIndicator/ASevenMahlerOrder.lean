@@ -31,27 +31,28 @@ private def observationRows {R : Type*} [CommRing R] (x : R) :
   | s+1 =>
     let prev := observationRows x s
     let step := transition (x^(2^s))
-    Vector.ofFn (Fin.snoc (fun i => Vector.ofFn ((prev.get i).get ᵥ* step))
+    let prevRow (i : Fin (s+1)) (j : Fin 16) := prev[i.val][j.val]
+    Vector.ofFn (Fin.snoc (fun i => Vector.ofFn (prevRow i ᵥ* step))
       (Vector.ofFn output))
 
 /-- Observation rows at common dilation \(2^s\), ordered by increasing dilation. -/
 irreducible_def observation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     Matrix (Fin (s + 1)) (Fin 16) R :=
-  of fun i j => ((observationRows x s).get i).get j
+  of fun i j => (observationRows x s)[i.val][j.val]
 
 private theorem observation_last {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     observation x s (Fin.last s) = output := by
   rw [observation_def]
   cases s <;> funext j <;>
-    simp only [observationRows, of_apply, Vector.get, Vector.getElem_ofFn, Fin.snoc_last]
+    simp only [observationRows, of_apply, Vector.getElem_ofFn, Fin.snoc_last]
 
 private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     (observation x (s + 1)).submatrix Fin.castSucc id =
       observation x s * transition (x^(2^s)) := by
   rw [observation_def x (s + 1), observation_def x s]
   funext i j
-  simp only [observationRows, Matrix.submatrix_apply, id_eq, of_apply, Vector.get, Vector.getElem_ofFn,
-    Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
+  simp only [observationRows, Matrix.submatrix_apply, id_eq, of_apply,
+    Vector.getElem_ofFn, Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
 
 private theorem output_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     f ∘ (output : Fin 16 → R) = output := by
@@ -159,8 +160,8 @@ private theorem last_minor {R : Type*} [CommRing R] (x : R) :
   rw [Fin.val_last, (show Even (16 : ℕ) by decide).neg_one_pow, one_mul]
 
 set_option maxRecDepth 4000 in
-set_option maxHeartbeats 6000000 in
 set_option cbv.maxSteps 4000000 in
+set_option maxHeartbeats 6000000 in
 -- Evaluate the observation and digit matrices over the finite field.
 private theorem observation_and_transition_det_ne_zero :
     (observation (Polynomial.X : Poly) 15).det ≠ 0 ∧
@@ -172,7 +173,8 @@ private theorem observation_and_transition_det_ne_zero :
     cbv
   constructor
   · refine det_ne_zero_of_evaluation _ (observation (2 : ℤ) 15) (observation (2 : F) 15) 2 ?_ ?_ ?_
-    · rw [map_observation, map_observation, Polynomial.coe_evalRingHom, Polynomial.eval_X, map_ofNat]
+    · rw [map_observation, map_observation, Polynomial.coe_evalRingHom, Polynomial.eval_X,
+        map_ofNat]
     · rw [map_observation, map_ofNat]
     · rw [observationDet]
       decide
