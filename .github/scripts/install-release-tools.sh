@@ -2,6 +2,13 @@
 # Build tools follow the source. Release transport follows the protected publisher.
 set -euo pipefail
 publisher=$(cd "$(dirname "$0")/../.." && pwd)
+pin=Meta/tools-release.json
+# A source without an archive uses its individual pins. Checkpoint dispatch
+# also runs from sparse controller checkouts without either archive.
+if [[ ${1:-} != --compiler-checkpoints-only ]]; then
+  [[ -e "$pin" || -L "$pin" ]] || exit 0
+  [[ -f "$pin" && ! -L "$pin" ]]
+fi
 # Historical producers call run.mjs both as a local action and from Python.
 # Route only its compiler checkpoint CLI to the protected publisher.
 cache_action=.github/actions/lean-cache-shards
@@ -23,8 +30,11 @@ fi
 if [[ ${1:-} != --transport-only ]]; then
   python3 .github/scripts/install-tools.py
 fi
+# Keep the source's original transport after the controller retires its archive.
+[[ -e "$publisher/$pin" || -L "$publisher/$pin" ]] || exit 0
+[[ -f "$publisher/$pin" && ! -L "$publisher/$pin" ]]
 transport=tools/scripts/worktree
-if ! cmp -s Meta/tools-release.json "$publisher/Meta/tools-release.json"; then
+if ! cmp -s "$pin" "$publisher/$pin"; then
   python3 "$publisher/.github/scripts/install-tools.py" --archive-only --cache-from "$PWD"
   cp "$publisher/$transport/lean_module_remote.py" "$publisher/$transport/lean_generation_objects.py" "$transport/"
 fi
