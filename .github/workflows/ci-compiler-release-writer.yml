@@ -230,6 +230,7 @@ jobs:
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /Meta/module-plan/mise.toml
+            /Meta/compiler-matrix-publisher/mise.toml
             /Meta/staged-compiler-check/mise.toml
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
