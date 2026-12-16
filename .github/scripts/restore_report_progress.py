@@ -276,6 +276,11 @@ def _install_staged_reports(root, stage, selected, grouped, destination, trusted
                     bad_traces.append(name)
         inventory = {n: sorted(map(str, paths)) for n, paths in grouped.items()}
         request = [str(destination.absolute()), str(stage.absolute()), inventory, bad_traces]
+        if os.environ.get("TRURETURING_REPORT_INSTALL") == runtime:
+            restored = _archive_checks(runtime)("report-install", request)
+            if not isinstance(restored, list) or any(not isinstance(n, str) or n not in inventory for n in restored):
+                raise ValueError("invalid report installation")
+            return set(restored)
         result = _archive_checks(runtime)("report-conflicts", request)
         if result is None:
             raise ValueError("invalid local report workspace")
