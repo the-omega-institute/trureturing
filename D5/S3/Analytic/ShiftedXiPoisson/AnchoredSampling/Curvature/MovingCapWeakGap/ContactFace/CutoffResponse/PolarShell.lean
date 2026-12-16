@@ -81,7 +81,7 @@ private theorem ellipse_tangent_cleanup {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
     change volume tang = 0
     exact measure_mono_null hOne (measure_singleton θ)
 
-private theorem polar_cutoff_coefficient {H D G k : ℝ} (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) :
+theorem polar_cutoff_coefficient {H D G k : ℝ} (hH : 0 < H) (hD : 0 < D) (hG : 0 < G) :
     let a := H * D / (H + D)
     let radialWeight (r θ : ℝ) := 8 * D * k * r * |sin θ| / (√D * G) * (r / (√H * √D))
     (∫ θ in (-π)..π, radialWeight (√a) θ / (2 * √a)) = 16 * k * √a / (G * √H) := by
@@ -375,7 +375,7 @@ private theorem ellipse_value_via_ellipse {H D : ℝ} (hH : 0 < H) (hD : 0 < D)
   field_simp
   rw [cos_sq_add_sin_sq, mul_one]
 
-private theorem planar_cutoff_shell_polar_identity
+theorem planar_cutoff_shell_polar_identity
     {ι : Type*} {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR₀ : 0 ≤ R)
     {energy : ι → (ℝ × ℝ) × ℝ → ℝ} {w : ι → ℝ × ℝ → ℝ}
     {b₁ b₂ step cap : ι → ℝ} :
@@ -383,7 +383,7 @@ private theorem planar_cutoff_shell_polar_identity
     let units := Icc (0:ℝ) 1
     let μ := (volume : Measure ℝ).restrict angles
     let ν := (volume : Measure ℝ).restrict units
-    let P (z : ℝ × ℝ) (r : ℝ) := viaEllipse H D r z.1
+    let P (z : ℝ × ℝ) (r : ℝ) := (r * cos z.1 / √H, r * sin z.1 / √D)
     let radWeight (i : ι) (z : ℝ × ℝ) (r : ℝ) := (r / (√H * √D)) * w i (P z r)
     let Disk := {p : ℝ × ℝ | H * p.1^2 + D * p.2^2 ≤ R^2}
     let A (i : ι) := {q : (ℝ × ℝ) × ℝ |
@@ -507,7 +507,7 @@ private theorem planar_cutoff_shell_polar_identity
       · rw [hExt i (P z r, z.2) (hRadius r hr)]
         tauto
       · tauto
-    have hGraph : Measurable (fun r : ℝ => (P z r, z.2)) := by unfold P viaEllipse; fun_prop
+    have hGraph : Measurable (fun r : ℝ => (P z r, z.2)) := by unfold P; fun_prop
     have hFin : MeasurableSet S := (hEnergy.comp hGraph measurableSet_Ico).inter
       (measurableSet_le (measurable_id.mul_const _) measurable_const)
     rw [hSet, inter_comm, ← Measure.restrict_restrict hFin, ← integral_indicator hFin]

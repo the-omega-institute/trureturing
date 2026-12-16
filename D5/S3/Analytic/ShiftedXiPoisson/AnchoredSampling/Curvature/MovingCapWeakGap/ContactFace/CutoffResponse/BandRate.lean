@@ -10,7 +10,6 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell
 import Mathlib.Tactic
-import Batteries.Tactic.OpenPrivate
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -31,9 +30,8 @@ open Real Set
 open MeasureTheory Filter Topology
 open Set MeasureTheory Filter Real Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.RadialShell
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell
 
-open private viaEllipse planar_cutoff_shell_polar_identity polar_cutoff_coefficient from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell
 
 private theorem weighted_secant_error {w w₀ slope slope₀ ε δ : ℝ}
     (hs : 0 < slope₀) (hs' : slope₀ / 2 ≤ slope)
@@ -102,7 +100,6 @@ private theorem interval_band_weight_error {f f' weight : ℝ → ℝ}
   exact hRatio
 
 
-open private radial_shell_interval from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.RadialShell
 private theorem clipped_interval_band_weight_error
     {f f' weight : ℝ → ℝ}
     {lo hi b₁ b₂ slope₀ w₀ ε δ S Wmax : ℝ}
@@ -607,7 +604,6 @@ private theorem clipped_elliptic_band_quantitative
 
 open Real Set
 
-open private radial_shell_quadratic_bracket from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.RadialShell
 
 private theorem uniform_quadratic_band_bracket {Z : Type*} (f : Z → ℝ → ℝ)
     {a R e U b₁ b₂ : ℝ} (hR : 0 ≤ R) (he : 0 < e) (hU : 0 ≤ U)
@@ -830,7 +826,7 @@ theorem normalized_planar_cutoff_shell_rate
     let r₀ := √a
     let samples := Icc (0:ℝ) 1
     let ν := (volume : Measure ℝ).restrict samples
-    let P (z : ℝ × ℝ) (r : ℝ) := viaEllipse H D r z.1
+    let P (z : ℝ × ℝ) (r : ℝ) := (r * cos z.1 / √H, r * sin z.1 / √D)
     let f (z : ℝ × ℝ) (r : ℝ) := energy (P z r,z.2)
     let radWeight (z : ℝ × ℝ) (r : ℝ) := (r/(√H*√D))*w (P z r)
     let model (θ : ℝ) := 8*k*|sin θ|/(G*√H)

@@ -25,7 +25,7 @@ open Filter Topology
 open Set MeasureTheory
 open Set MeasureTheory Filter Topology
 
-private theorem radial_shell_interval {f f' : ℝ → ℝ} {lo hi b₁ b₂ lower upper : ℝ}
+theorem radial_shell_interval {f f' : ℝ → ℝ} {lo hi b₁ b₂ lower upper : ℝ}
     (hlo : lo ≤ hi) (hb : b₁ < b₂) (hStart : f lo < b₁) (hEnd : b₂ < f hi)
     (hLower : 0 < lower)
     (hDiff : ∀ r ∈ Icc lo hi, HasDerivAt f (f' r) r)
@@ -239,7 +239,7 @@ private theorem clipped_radial_integral_tendsto {I : Type*} {F : Filter I}
     simp [hEmpty]
 
 
-private theorem radial_shell_quadratic_bracket
+theorem radial_shell_quadratic_bracket
     {f : ℝ → ℝ} {R a b₁ b₂ err extra : ℝ}
     (hR : 0 ≤ R) (hcut : b₁ ≤ b₂) (hErr : 0 ≤ err) (hExtra : 0 < extra)
     (hf : ∀ r ∈ Icc 0 R, |f r - r^2| ≤ err) :

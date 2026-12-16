@@ -46,7 +46,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveRate
 
-private theorem fixed_cutoff_depth_support {ι : Type*} {F : Filter ι}
+theorem fixed_cutoff_depth_support {ι : Type*} {F : Filter ι}
     {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1))^((5:ℝ)⁻¹))
     {t w d b : ι → ℝ} {x : ι → ℝ × ℝ} {bmax : ℝ} (hbmax : 0 < bmax)
@@ -88,7 +88,7 @@ private theorem fixed_cutoff_depth_support {ι : Type*} {F : Filter ι}
     exact (div_lt_iff₀ hr).mp hq
   exact hv.trans_le (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hp.2.2.2) hR.le)
 
-private theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
+theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadialNumerator rho = 0) :
     let k := (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
     let a := 5 * anchorScaleCoefficient rho 1 * radialCoefficient rho rho 1/
       (5 * anchorScaleCoefficient rho 1 + radialCoefficient rho rho 1)
@@ -170,7 +170,7 @@ private theorem actual_cutoff_reference_window {rho : ℝ} (hRoot : anchorRadial
     hVal.trans (hM (by dsimp [K]; linarith only [hA, hB])), ?_⟩
   exact hPosition.trans (mul_le_mul_of_nonneg_right (hM (by dsimp [K]; linarith only [hA, hB])) hd.le)
 
-private theorem disk_norm_bound {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 ≤ R)
+theorem disk_norm_bound {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 ≤ R)
     {p : ℝ × ℝ} (hp : H * p.1^2 + D * p.2^2 ≤ R^2) :
     ‖p‖ ≤ max (R / √H) (R / √D) := by
   have hAbs (q : ℝ) (a : ℝ) (ha : 0 < a) (h : a * q^2 ≤ R^2) : |q| ≤ R / √a := by
@@ -182,7 +182,7 @@ private theorem disk_norm_bound {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 
   exact max_le_max (hAbs p.1 H hH (by nlinarith only [hp, mul_nonneg hD.le (sq_nonneg p.2)]))
     (hAbs p.2 D hD (by nlinarith only [hp, mul_nonneg hH.le (sq_nonneg p.1)]))
 
-private theorem ellipse_unit (θ : ℝ) {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
+theorem ellipse_unit (θ : ℝ) {H D : ℝ} (hH : 0 < H) (hD : 0 < D) :
     let v := (cos θ / √H, sin θ / √D)
     H * v.1^2 + D * v.2^2 = 1 := by
   dsimp
