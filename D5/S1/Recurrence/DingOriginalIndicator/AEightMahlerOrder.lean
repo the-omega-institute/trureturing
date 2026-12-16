@@ -87,7 +87,7 @@ private def oddRows (i : Fin 24) : List (Fin 24) :=
   | 22 => [8]
   | _ => [15, 16, 23, 23]
 
-private def sumRow {R : Type*} [AddMonoid R] (row : List (Fin 24)) (v : Fin 24 → R) : R :=
+def sumRow {R : Type*} [AddMonoid R] (row : List (Fin 24)) (v : Fin 24 → R) : R :=
   (row.map v).sum
 
 private def initial (i : Fin 24) : ℕ := if i = 0 then 1 else 0
@@ -234,12 +234,12 @@ private theorem digit_read (n : ℕ) : source n = sumRow outputRows (digitVector
     fin_cases k <;> norm_num [place, outputRows, sumRow]
 
 
-private theorem map_sumRow {R S H : Type*} [AddMonoid R] [AddMonoid S]
+theorem map_sumRow {R S H : Type*} [AddMonoid R] [AddMonoid S]
     [FunLike H R S] [AddMonoidHomClass H R S] (f : H) (row : List (Fin 24)) (v : Fin 24 → R) :
     f (sumRow row v) = sumRow row (f ∘ v) := by
   simp only [sumRow, map_list_sum, List.map_map, Function.comp_def]
 
-private theorem sumRow_mulVec {R : Type*} [Semiring R] {m : ℕ}
+theorem sumRow_mulVec {R : Type*} [Semiring R] {m : ℕ}
     (row : List (Fin 24)) (A : Matrix (Fin 24) (Fin m) R) (u : Fin m → R) :
     (fun j => sumRow row (fun k => A k j)) ⬝ᵥ u = sumRow row (A *ᵥ u) := by
   induction row with
@@ -417,19 +417,19 @@ private theorem coordinates_recurrence :
 
 /-! Triangular certificates over the field of 101 elements. -/
 
-private def lowerTerms {m : ℕ} (rows : Array (List (Fin m × ℕ))) (i : Fin m) :
+def lowerTerms {m : ℕ} (rows : Array (List (Fin m × ℕ))) (i : Fin m) :
     List (Fin m × ℕ) :=
   (rows.getD i.val []).filter (fun t => decide (t.1 ≤ i))
 
-private def lowerFactor {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
+def lowerFactor {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
     Matrix (Fin m) (Fin m) F :=
   of fun i j => ((lowerTerms rows i).map fun t => if j = t.1 then (t.2 : F) else 0).sum
 
-private def upperFactor {m : ℕ} (rows : Array (Array ℕ)) :
+def upperFactor {m : ℕ} (rows : Array (Array ℕ)) :
     Matrix (Fin m) (Fin m) F :=
   of fun (i j : Fin m) => if i ≤ j then ((rows.getD i.val #[]).getD (j.val-i.val) 0 : F) else 0
 
-private theorem lowerFactor_triangular {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
+theorem lowerFactor_triangular {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
     (lowerFactor rows).IsLowerTriangular := by
   intro i j hij
   change i < j at hij
@@ -447,13 +447,13 @@ private theorem lowerFactor_triangular {m : ℕ} (rows : Array (List (Fin m × �
     rw [List.map_cons, List.sum_cons, ite_eq_right (h t (by simp)), zero_add]
     exact ih (fun u hu => h u (List.mem_cons_of_mem _ hu))
 
-private theorem upperFactor_triangular {m : ℕ} (rows : Array (Array ℕ)) :
+theorem upperFactor_triangular {m : ℕ} (rows : Array (Array ℕ)) :
     (upperFactor (m := m) rows).IsUpperTriangular := by
   intro i j hij
   change j < i at hij
   simp [upperFactor, not_le_of_gt hij]
 
-private theorem sparse_mul {m : ℕ} (ts : List (Fin m × ℕ)) (v : Fin m → F) :
+theorem sparse_mul {m : ℕ} (ts : List (Fin m × ℕ)) (v : Fin m → F) :
     (∑ k, ((ts.map fun t => if k = t.1 then (t.2 : F) else 0).sum) * v k) =
       (ts.map fun t => (t.2 : F) * v t.1).sum := by
   induction ts with
@@ -487,38 +487,44 @@ private theorem det_ne_zero_of_permuted_rows {m : ℕ} (A : Matrix (Fin m) (Fin 
   rw [Matrix.det_permute] at h
   exact right_ne_zero_of_mul h
 
-private theorem vector_get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
+theorem vector_get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
     (Vector.ofFn f).get i = f i := by
   change (Vector.ofFn f)[i.val]'i.isLt = f i
   exact Vector.getElem_ofFn i.isLt
 
-private def sample : ℕ → ℕ → Vector ℕ 24
-  | 0, _ => Vector.ofFn initial
-  | t+1, n =>
-    let prev := sample t (n/2)
+/-- Sample a binary digit system by materializing the state at each digit. -/
+def sample (seed : Fin 24 → ℕ) (evenRows oddRows : Fin 24 → List (Fin 24)) :
+    ℕ → ℕ → Vector ℕ 24
+  | 0, _ => Vector.ofFn seed
+  | t + 1, n =>
+    let prev := sample seed evenRows oddRows t (n / 2)
     let rows := if n % 2 = 0 then evenRows else oddRows
     Vector.ofFn fun i => sumRow (rows i) prev.get
 
-private theorem sample_eq (t n : ℕ) (hn : n < 2 ^ t) : (sample t n).get = digitVector n := by
+/-- The sampler agrees with any source satisfying the seed and binary digit laws. -/
+theorem sample_eq (seed : Fin 24 → ℕ) (evenRows oddRows : Fin 24 → List (Fin 24))
+    (digitVector : ℕ → Fin 24 → ℕ) (seed_eq : digitVector 0 = seed)
+    (digit_even : ∀ n, digitVector (2 * n) = fun i => sumRow (evenRows i) (digitVector n))
+    (digit_odd : ∀ n, digitVector (2 * n + 1) = fun i => sumRow (oddRows i) (digitVector n))
+    (t n : ℕ) (hn : n < 2 ^ t) :
+    (sample seed evenRows oddRows t n).get = digitVector n := by
   induction t generalizing n with
   | zero =>
     have : n = 0 := by simpa using hn
     subst n
     funext i
-    change (Vector.ofFn initial)[i.val]'i.isLt = digitVector 0 i
-    rw [Vector.getElem_ofFn]
-    simp only [digitVector, ite_true]
+    rw [sample, vector_get_ofFn, seed_eq]
   | succ t ih =>
-    have hm : n/2 < 2^t := by rw [pow_succ] at hn; omega
-    have hstep : (sample (t+1) n).get =
-        fun i => sumRow ((if n % 2 = 0 then evenRows else oddRows) i) (sample t (n/2)).get := by
-      funext i
-      change (Vector.ofFn _)[i.val]'i.isLt = _
-      exact Vector.getElem_ofFn i.isLt
+    have hm : n / 2 < 2 ^ t := by rw [pow_succ] at hn; omega
+    have hstep : (sample seed evenRows oddRows (t + 1) n).get =
+        fun i => sumRow ((if n % 2 = 0 then evenRows else oddRows) i)
+          (sample seed evenRows oddRows t (n / 2)).get := by
+      rw [sample]
+      exact funext (vector_get_ofFn _)
     rw [hstep, ih _ hm]
     by_cases h : n % 2 = 0
-    · rw [ite_eq_left h, ← digit_even, show 2*(n/2) = n by omega]
-    · rw [ite_eq_right h, ← digit_odd, show 2*(n/2)+1 = n by omega]
+    · rw [ite_eq_left h, ← digit_even, show 2 * (n / 2) = n by omega]
+    · rw [ite_eq_right h, ← digit_odd, show 2 * (n / 2) + 1 = n by omega]
 
 private def coefficientColumn : Fin 84 ≃ Fin 4 × Fin 21 :=
   (finProdFinEquiv (m := 4) (n := 21)).symm
@@ -529,7 +535,7 @@ set_option maxRecDepth 4000 in
 set_option maxHeartbeats 8000000 in
 -- Verify the stored vectors against the digit recurrence at each sampled index.
 private theorem sampleRows_eq (n : Fin 101) :
-    sampleRows.get n = Vector.ofFn (fun i => (sample 7 n.val).get (keep i)) := by
+    sampleRows.get n = Vector.ofFn (fun i => (sample initial evenRows oddRows 7 n.val).get (keep i)) := by
   fin_cases n <;> decide +kernel
 
 private theorem testIndex_lt (i : Fin 84) : testIndex i < 101 := by
@@ -555,7 +561,8 @@ private theorem coefficientTest_entry (i j : Fin 84) :
   split_ifs
   · rw [sampleRows_eq]
     simp only [vector_get_ofFn, coordinates, raw, PowerSeries.coeff_mk]
-    have h := sample_eq 7 (testIndex i - (coefficientColumn j).1.val) (by
+    have h := sample_eq initial evenRows oddRows digitVector (by simp [digitVector])
+      digit_even digit_odd 7 (testIndex i - (coefficientColumn j).1.val) (by
       have := testIndex_lt i
       omega)
     exact congrArg (Nat.cast : ℕ → ℚ) (congrFun h (keep (coefficientColumn j).2))
@@ -574,7 +581,7 @@ private theorem coefficient_det :
   · intro i
     fin_cases i <;> decide +kernel
 
-private theorem coeff_poly_mul_of_degree_le_three (p : Poly) (hp : p.natDegree ≤ 3)
+theorem coeff_poly_mul_of_degree_le_three (p : Poly) (hp : p.natDegree ≤ 3)
     (f : Series) (n : ℕ) :
     PowerSeries.coeff n (emb p * f) =
       ∑ j : Fin 4, p.coeff j.val * if j.val ≤ n then PowerSeries.coeff (n-j.val) f else 0 := by
@@ -670,58 +677,67 @@ private theorem independent_coordinates (hdet : (transition (Polynomial.X : Poly
     exact eq_zero_of_sections (by decide) _ (fun k => congrFun (hs k) i)
 
 
-private def argument {R : Type*} [Monoid R] (x : R) : ℕ → R
+def argument {R : Type*} [Monoid R] (x : R) : ℕ → R
   | 0 => x
   | s+1 => argument x s ^ 2
 
-private theorem argument_eq {R : Type*} [Monoid R] (x : R) (s : ℕ) :
+theorem argument_eq {R : Type*} [Monoid R] (x : R) (s : ℕ) :
     argument x s = x ^ (2 ^ s) := by
   induction s with
   | zero => simp [argument]
   | succ s ih => rw [argument, ih, pow_succ (2 : ℕ), pow_mul]
 
-private def observationRow {R : Type*} [CommRing R] (x : R) :
-    (s : ℕ) → Fin (s + 1) → Vector R 21
-  | 0, _ => Vector.ofFn (output x)
-  | s+1, i => Fin.lastCases (Vector.ofFn (output (argument x (s+1))))
-      (fun k => Vector.ofFn ((observationRow x s k).get ᵥ* transition (argument x s))) i
+/-- A table of materialized rows agrees with the observation matrix when its
+last row and each step agree with the observation recurrence. -/
+theorem observation_eq_stored {R : Type*} [CommRing R] {n levels : ℕ}
+    (transition : R → Matrix (Fin n) (Fin n) R) (output : R → Fin n → R)
+    (x : R) (storedRow : ℕ → ℕ → Vector R n)
+    (last : ∀ s : Fin levels, storedRow s.val s.val = Vector.ofFn (output (argument x s.val)))
+    (step : ∀ s, s + 1 < levels → ∀ i : Fin (s + 1),
+      storedRow (s + 1) i.val =
+        Vector.ofFn ((storedRow s i.val).get ᵥ* transition (argument x s)))
+    (s : ℕ) (hs : s < levels) (i : Fin (s + 1)) :
+    MahlerObservation.dilatedMatrix transition output x s i = (storedRow s i.val).get := by
+  have hlast (k : ℕ) (hk : k < levels) :
+      MahlerObservation.dilatedMatrix transition output x k (Fin.last k) =
+        (storedRow k k).get := by
+    rw [MahlerObservation.dilated_last, ← argument_eq]
+    have h : storedRow k k = Vector.ofFn (output (argument x k)) := last ⟨k, hk⟩
+    exact (congrArg Vector.get h |>.trans (funext (vector_get_ofFn _))).symm
+  induction s with
+  | zero =>
+    have hi : i = Fin.last 0 := (Fin.eq_zero i).trans (Fin.eq_zero (Fin.last 0)).symm
+    rw [hi]
+    exact hlast 0 hs
+  | succ s ih =>
+    refine Fin.lastCases (hlast (s + 1) hs) (fun k => ?_) i
+    have h := congrFun (MahlerObservation.dilated_prefix transition output x s) k
+    change MahlerObservation.dilatedMatrix transition output x (s + 1) k.castSucc =
+      MahlerObservation.dilatedMatrix transition output x s k ᵥ*
+        transition (x ^ (2 ^ s)) at h
+    rw [h, ih (by omega), ← argument_eq]
+    exact (congrArg Vector.get (step s hs k) |>.trans (funext (vector_get_ofFn _))).symm
 
 private irreducible_def observation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
-    Matrix (Fin (s + 1)) (Fin 21) R := of fun i => (observationRow x s i).get
+    Matrix (Fin (s + 1)) (Fin 21) R :=
+  MahlerObservation.dilatedMatrix transition output x s
 
 private theorem observation_last {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     observation x s (Fin.last s) = output (x^(2^s)) := by
   rw [observation_def]
-  cases s <;> funext j <;>
-    simp [observationRow, vector_get_ofFn, argument_eq]
+  exact MahlerObservation.dilated_last transition output x s
 
 private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     (observation x (s+1)).submatrix Fin.castSucc id =
       observation x s * transition (x^(2^s)) := by
-  funext i j
   rw [observation_def x (s + 1), observation_def x s]
-  simp [observationRow, vector_get_ofFn, argument_eq, Matrix.mul_apply,
-    vecMul, dotProduct]
+  exact MahlerObservation.dilated_prefix transition output x s
 
 private theorem map_observation {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (x : R) (s : ℕ) : (observation x s).map f = observation (f x) s := by
-  induction s with
-  | zero =>
-    funext i j
-    have e : i = Fin.last 0 := (Fin.eq_zero i).trans (Fin.eq_zero (Fin.last 0)).symm
-    simp only [e, Matrix.map_apply, observation_last, pow_zero, pow_one]
-    exact congrFun (map_output f x) j
-  | succ s ih =>
-    funext i j
-    refine Fin.lastCases ?_ (fun k => ?_) i
-    · simp only [Matrix.map_apply, observation_last]
-      rw [← map_pow]
-      exact congrFun (map_output f (x^(2^(s+1)))) j
-    · have h₁ := congrFun (congrFun (observation_prefix x s) k) j
-      have h₂ := congrFun (congrFun (observation_prefix (f x) s) k) j
-      change observation x (s+1) k.castSucc j = _ at h₁
-      change observation (f x) (s+1) k.castSucc j = _ at h₂
-      rw [Matrix.map_apply, h₁, h₂, RingHom.map_matrix_mul, ih, map_transition, map_pow]
+  rw [observation_def x s, observation_def (f x) s]
+  exact MahlerObservation.map_dilatedMatrix transition output f transition output
+    (map_transition f) (map_output f) x s
 
 private theorem dilate_coordinates (s : ℕ) : dilate s ∘ coordinates =
     transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s + 1) ∘ coordinates) := by
@@ -825,20 +841,13 @@ private theorem storedRow_step (s : Fin 20) :
       true := by
   fin_cases s <;> decide +kernel
 
-private theorem storedRow_eq (s : ℕ) (hs : s < 21) (i : Fin (s+1)) :
-    observationRow (2 : F) s i = storedRow s i.val := by
-  induction s with
-  | zero =>
-    have h := storedRow_last ⟨0, by decide⟩
-    rw [show i.val = 0 from congrArg Fin.val (Fin.eq_zero i)]
-    exact h.symm
-  | succ s ih =>
-    refine Fin.lastCases ?_ (fun k => ?_) i
-    · rw [observationRow, Fin.lastCases_last]
-      exact (storedRow_last ⟨s+1, hs⟩).symm
-    · rw [observationRow, Fin.lastCases_castSucc, ih (by omega)]
-      exact (of_decide_eq_true (List.all_eq_true.mp
-        (storedRow_step ⟨s, by omega⟩) k (by simp))).symm
+private theorem storedRow_eq (s : ℕ) (hs : s < 21) (i : Fin (s + 1)) :
+    observation (2 : F) s i = (storedRow s i.val).get := by
+  rw [observation_def]
+  exact observation_eq_stored transition output (2 : F) storedRow storedRow_last
+    (fun k hk j =>
+      of_decide_eq_true (List.all_eq_true.mp (storedRow_step ⟨k, by omega⟩) j (by simp)))
+    s hs i
 
 private def storedObservation : Matrix (Fin 21) (Fin 21) F :=
   of fun i j => (storedRow 20 i.val).get j
@@ -848,9 +857,8 @@ set_option maxHeartbeats 8000000 in
 -- Check the sparse factorization of the first twenty-one observation rows.
 private theorem observation_mod : (observation (2 : F) 20).det ≠ 0 := by
   have h : observation (2 : F) 20 = storedObservation := by
-    rw [observation_def]
     funext i j
-    exact congrArg (fun r : Vector F 21 => r.get j) (storedRow_eq 20 (by decide) i)
+    exact congrFun (storedRow_eq 20 (by decide) i) j
   rw [h]
   apply det_ne_zero_of_factors _ observationLower observationUpper
   · intro i
