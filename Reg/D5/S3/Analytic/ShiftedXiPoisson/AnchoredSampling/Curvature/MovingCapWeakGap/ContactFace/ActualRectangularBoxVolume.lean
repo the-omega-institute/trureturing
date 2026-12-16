@@ -42,13 +42,14 @@ private noncomputable def rectangularVolumeArena : Arena where
       let energy (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
         readH (capAt rho p,p.1^5,y.1,y.2)
       let Q (p : ℝ × ℝ) := sInf (energy p '' cappedUnitDirections)
-      ∃ (W : ℝ → ℝ) (R T : ℝ),
-        W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 < R ∧ 0 < T ∧
+      ∃ (W : ℝ → ℝ) (R T K : ℝ),
+        W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 < R ∧ 0 < T ∧ 0 ≤ K ∧
         (∀ t w : ℝ, 0 < t → t < T → |w-k| < T →
           ∃ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) ∧
             ∀ z ∈ cappedUnitDirections, energy (t,w) z = Q (t,w) →
               z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
-        ∀ ell : ℝ, ∃ Rbox > 0, ∃ C ≥ 0, ∃ L ≥ 0, ∃ B₀ ≥ 1, ∃ δ > 0, δ ≤ T ∧
+        ∃ δ > 0, δ ≤ T ∧
+        ∀ ell : ℝ, ∃ Rbox > 0, ∃ C ≥ 0, ∃ L ≥ 0, ∃ B₀ ≥ 1,
           ∀ t w width : ℝ, 0 < t → t < δ → |w-k| < δ → W t < w →
           B₀ ≤ width → (t+|w-k|)*width < 1 →
           ∀ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) →
@@ -62,12 +63,17 @@ private noncomputable def rectangularVolumeArena : Arena where
               (∀ r ∈ I, E r = E m → r = m) ∧
               (∀ p ∈ box width, let z := sampleMap t d m p;
                 depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) ∧
+              (∀ level : ℝ, level ≤ ell+K*width →
+                sublevel width level (fun p => (H+D)*p.1.1^2+G*p.1.2^2-4*k*a*p.1.2-2*a*p.2) ⊆ region ∧
+                sublevel width level (fun p => (H+D)*p.1.1^2+G*p.1.2^2+4*k*a*p.1.2-2*a*p.2) ⊆ region) ∧
               let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
               let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
               let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
               let whole := (plus ∆ minus) ∩ sampleMap t d m '' box width
               let restricted := (plus ∆ minus) ∩ sampleMap t d m '' region
               let V := volume.real whole
+              plus ∩ sampleMap t d m '' box width = plus ∩ sampleMap t d m '' region ∧
+              minus ∩ sampleMap t d m '' box width = minus ∩ sampleMap t d m '' region ∧
               whole = restricted ∧
               |V/(t^4*d^3*(Real.sqrt width)^3) -
                 16*k*(Real.sqrt (2*a))^3/(3*G*Real.sqrt (H+D))| ≤ C*width⁻¹ + L*(e*width)
@@ -76,7 +82,7 @@ private theorem actual_rectangular_volume_bound_zero_rejected : ¬ rectangularVo
   intro law
   obtain ⟨rho, _, hRoot, _, _, _⟩ := fixed_cap_anchor_radial_threshold.2.1
   let k := (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
-  obtain ⟨_, _, δ, _, _, _, hδ, hOpt, _⟩ := law hRoot
+  obtain ⟨_, _, δ, _, _, _, _, hδ, _, hOpt, _⟩ := law hRoot
   let t := δ/2
   have ht : 0 < t := by dsimp [t]; positivity
   have htδ : t < δ := by dsimp [t]; linarith

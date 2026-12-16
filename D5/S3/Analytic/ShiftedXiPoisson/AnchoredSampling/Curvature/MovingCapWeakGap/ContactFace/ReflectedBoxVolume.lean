@@ -376,7 +376,7 @@ theorem actual_box_error_on_subregion
     {region : Set Domain} (hRegion : region ⊆ box B)
     (supportP : sublevel B ell (fun p => fP p.1 - 2*a*p.2) ⊆ region)
     (supportN : sublevel B ell (fun p => fN p.1 - 2*a*p.2) ⊆ region)
-    (hFeasible : ∀ p ∈ box B, let z := sampleMap t d m p;
+    (hFeasible : ∀ p ∈ region, let z := sampleMap t d m p;
       depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) :
     let gate := contactSamples (contactHessian rho (t,w)) dir (Q+t^2*E+t^4*d^2*ell)
     let invP (b : ℝ) := Real.arcsin (t*b)
@@ -388,8 +388,10 @@ theorem actual_box_error_on_subregion
     (∀ p ∈ box B, read invP p < ell ∨ read invN p < ell → p ∈ region) →
     (∀ p ∈ region, |read invP p-(fP p.1-2*a*p.2)| ≤ η) →
     (∀ p ∈ region, |read invN p-(fN p.1-2*a*p.2)| ≤ η) →
-    ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' box B) =
-      ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' region) ∧
+    branchGate t invP gate ∩ sampleMap t d m '' box B =
+      branchGate t invP gate ∩ sampleMap t d m '' region ∧
+    branchGate t invN gate ∩ sampleMap t d m '' box B =
+      branchGate t invN gate ∩ sampleMap t d m '' region ∧
       |volume.real ((branchGate t invP gate ∆ branchGate t invN gate) ∩
         sampleMap t d m '' region)/(t^4*d^3) -
         (∫⁻ y in baseBox B, ENNReal.ofReal
@@ -423,21 +425,30 @@ theorem actual_box_error_on_subregion
   rw [hybrid_sublevel fP (read invP) supportP, hybrid_sublevel fN (read invN) supportN] at h
   change |volume.real actual-volume.real model| ≤ boundP + boundN at h
   have hImageRegion := sample_gate_image (rho := rho) (w := w) (Q := Q)
-    (E := E) (ell := ell) (region := region) ht hd dir (fun p hp => hFeasible p (hRegion hp))
+    (E := E) (ell := ell) (region := region) ht hd dir hFeasible
   change ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' region) =
     sampleMap t d m '' actual at hImageRegion
-  have hImageBox := sample_gate_image (rho := rho) (w := w) (Q := Q)
-    (E := E) (ell := ell) ht hd dir hFeasible
-  change ((branchGate t invP gate ∆ branchGate t invN gate) ∩ sampleMap t d m '' box B) =
-    sampleMap t d m '' ((box B ∩ {p | read invP p < ell}) ∆ (box B ∩ {p | read invN p < ell}))
-    at hImageBox
-  have restrict {g : Domain → ℝ} (hg : ∀ p ∈ box B, g p < ell → p ∈ region) :
-      box B ∩ {p | g p < ell} = region ∩ {p | g p < ell} := by
-    ext p
-    exact ⟨fun hp => ⟨hg p hp.1 hp.2,hp.2⟩,fun hp => ⟨hRegion hp.1,hp.2⟩⟩
-  rw [restrict (fun p hp h => supportActual p hp (Or.inl h)),
-      restrict (fun p hp h => supportActual p hp (Or.inr h))] at hImageBox
-  refine ⟨hImageBox.trans hImageRegion.symm,?_⟩
+  have restrict (angle : ℝ → ℝ)
+      (hSupport : ∀ p ∈ box B, read angle p < ell → p ∈ region) :
+      branchGate t angle gate ∩ sampleMap t d m '' box B =
+        branchGate t angle gate ∩ sampleMap t d m '' region := by
+    apply le_antisymm
+    · rintro z ⟨hz,⟨p,hp,rfl⟩⟩
+      refine ⟨hz,p,hSupport p hp ?_,rfl⟩
+      change |t*(sampleMap t d m p).2| < 1 ∧
+        restoredDepth t (sampleMap t d m p).1 ∈ depthTriangle 1 ∧
+        contactHessian rho (t,w) (restoredDepth t (sampleMap t d m p).1,
+          angleDirection dir (angle (sampleMap t d m p).2)) < Q+t^2*E+t^4*d^2*ell at hz
+      have hDepth : restoredDepth t (sampleMap t d m p).1 =
+          depths (t,(sampleMap t d m p).1) := by
+        ext <;> dsimp [restoredDepth,depths] <;> ring
+      rw [hDepth] at hz
+      change (contactHessian rho (t,w) (depths (t,(sampleMap t d m p).1),
+        angleDirection dir (angle (sampleMap t d m p).2))-(Q+t^2*E))/(t^4*d^2) < ell
+      exact (div_lt_iff₀ (by positivity)).mpr (by linarith only [hz.2.2])
+    · exact inter_subset_inter Subset.rfl (Set.image_mono hRegion)
+  refine ⟨restrict invP (fun p hp h => supportActual p hp (Or.inl h)),
+    restrict invN (fun p hp h => supportActual p hp (Or.inr h)),?_⟩
   have hModel := model_disagreement_integral (ell := ell) hB ha hP₀ hN₀
   change volume model = _ at hModel
   rw [hImageRegion,Measure.real,sample_image_volume ht hd,ENNReal.toReal_mul,
@@ -472,7 +483,7 @@ theorem actual_box_error_from_strips
   by_cases hη : 0 ≤ η
   · exact (actual_box_error_on_subregion ht hd hB ha hη dir hP₀ hN₀
       hBoundP hBoundN hStripP hStripN Subset.rfl (fun _ h => h.1) (fun _ h => h.1)
-      hFeasible (fun _ hp _ => hp) hPlus hMinus).2
+      hFeasible (fun _ hp _ => hp) hPlus hMinus).2.2
   · have hZero : ((0, 0), 0) ∈ box B := by
       exact ⟨⟨⟨by linarith, hB⟩, ⟨by linarith, hB⟩⟩, ⟨le_rfl, hB⟩⟩
     exact (hη ((abs_nonneg _).trans (hPlus _ hZero))).elim

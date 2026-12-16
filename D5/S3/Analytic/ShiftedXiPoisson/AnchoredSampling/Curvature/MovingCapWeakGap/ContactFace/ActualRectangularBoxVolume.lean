@@ -111,13 +111,14 @@ theorem actual_rectangular_volume_bound :
       let energy (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
         readH (capAt rho p,p.1^5,y.1,y.2)
       let Q (p : ℝ × ℝ) := sInf (energy p '' cappedUnitDirections)
-      ∃ (W : ℝ → ℝ) (R T : ℝ),
-        W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 < R ∧ 0 < T ∧
+      ∃ (W : ℝ → ℝ) (R T K : ℝ),
+        W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 < R ∧ 0 < T ∧ 0 ≤ K ∧
         (∀ t w : ℝ, 0 < t → t < T → |w-k| < T →
           ∃ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) ∧
             ∀ z ∈ cappedUnitDirections, energy (t,w) z = Q (t,w) →
               z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
-        ∀ ell : ℝ, ∃ Rbox > 0, ∃ C ≥ 0, ∃ L ≥ 0, ∃ B₀ ≥ 1, ∃ δ > 0, δ ≤ T ∧
+        ∃ δ > 0, δ ≤ T ∧
+        ∀ ell : ℝ, ∃ Rbox > 0, ∃ C ≥ 0, ∃ L ≥ 0, ∃ B₀ ≥ 1,
           ∀ t w width : ℝ, 0 < t → t < δ → |w-k| < δ → W t < w →
           B₀ ≤ width → (t+|w-k|)*width < 1 →
           ∀ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) →
@@ -131,12 +132,17 @@ theorem actual_rectangular_volume_bound :
               (∀ r ∈ I, E r = E m → r = m) ∧
               (∀ p ∈ box width, let z := sampleMap t d m p;
                 depths (t,z.1) ∈ depthTriangle 1 ∧ |t*z.2| < 1) ∧
+              (∀ level : ℝ, level ≤ ell+K*width →
+                sublevel width level (fun p => (H+D)*p.1.1^2+G*p.1.2^2-4*k*a*p.1.2-2*a*p.2) ⊆ region ∧
+                sublevel width level (fun p => (H+D)*p.1.1^2+G*p.1.2^2+4*k*a*p.1.2-2*a*p.2) ⊆ region) ∧
               let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
               let plus := branchGate t (fun b => Real.arcsin (t*b)) gate
               let minus := branchGate t (fun b => Real.pi-Real.arcsin (t*b)) gate
               let whole := (plus ∆ minus) ∩ sampleMap t d m '' box width
               let restricted := (plus ∆ minus) ∩ sampleMap t d m '' region
               let V := volume.real whole
+              plus ∩ sampleMap t d m '' box width = plus ∩ sampleMap t d m '' region ∧
+              minus ∩ sampleMap t d m '' box width = minus ∩ sampleMap t d m '' region ∧
               whole = restricted ∧
               |V/(t^4*d^3*(Real.sqrt width)^3) -
                 16*k*(Real.sqrt (2*a))^3/(3*G*Real.sqrt (H+D))| ≤ C*width⁻¹ + L*(e*width) := by
@@ -150,7 +156,7 @@ theorem actual_rectangular_volume_bound :
 
   obtain ⟨W,R,T,K,h0,hW,hR,hT,hK,hClass,δ₀,hδ₀,hδT,hUniform⟩ :=
     actual_reflected_face_rate hRoot
-  refine ⟨W,R,T,h0,hW,hR,hT,hClass,?_⟩
+  refine ⟨W,R,T,K,h0,hW,hR,hT,hK,hClass,δ₀,hδ₀,hδT,?_⟩
   intro ell
   obtain ⟨Rbox,hRbox,hSupport⟩ := quadratic_model_sublevels_localized
     (ell := ell) (L := 4*k*a) (add_pos hH hD) hG (show 0 < 2*a by positivity) hK
@@ -163,7 +169,7 @@ theorem actual_rectangular_volume_bound :
   obtain ⟨Cn,hCn,hStripN⟩ := quadratic_strip_linear_base (L := -(4*k*a)) (ell := ell)
     (add_pos hH hD) hG (show 0 < 2*a by positivity) hL0
   let L := (Cp+Cn)*L0
-  refine ⟨C,hC,L,by dsimp [L]; positivity,max 1 (max B₀ (Rbox^2)),le_max_left ..,δ₀,hδ₀,hδT,?_⟩
+  refine ⟨C,hC,L,by dsimp [L]; positivity,max 1 (max B₀ (Rbox^2)),le_max_left ..,?_⟩
   intro t w width ht htδ hwδ hw hWidth hFitWidth y hy hQ x d E I e region
   have hwidth : 1 ≤ width := (le_max_left ..).trans hWidth
   have hB₀ : B₀ ≤ width := ((le_max_left ..).trans (le_max_right ..)).trans hWidth
@@ -193,8 +199,6 @@ theorem actual_rectangular_volume_bound :
     obtain ⟨hz,hb,_,_⟩ := hWide u v b (abs_le.mpr hp.1.1)
       ((abs_of_nonneg hp.2.1) ▸ hp.2.2) (abs_le.mpr hp.1.2) hp.2.1
     exact ⟨hz,hb⟩
-  refine ⟨m,hm,hMin,hUnique,hFit,?_⟩
-  intro gate plus minus whole restricted V
   let fP (z : ℝ × ℝ) := (H+D)*z.1^2+G*z.2^2-4*k*a*z.2
   let fN (z : ℝ × ℝ) := (H+D)*z.1^2+G*z.2^2+4*k*a*z.2
   have hP₀ : Measurable fP := by dsimp [fP]; fun_prop
@@ -230,6 +234,11 @@ theorem actual_rectangular_volume_bound :
   have hSupportN : sublevel width (ell+K*width) (fun p => fN p.1-2*a*p.2) ⊆ region := by
     simpa only [fN, neg_mul, sub_neg_eq_add] using
       hSupport width hwidth (-(4*k*a)) (by rw [abs_neg])
+  refine ⟨m,hm,hMin,hUnique,hFit,?_,?_⟩
+  · intro level hLevel
+    exact ⟨fun _ hp => hSupportP ⟨hp.1,hp.2.trans_le hLevel⟩,
+      fun _ hp => hSupportN ⟨hp.1,hp.2.trans_le hLevel⟩⟩
+  intro gate plus minus whole restricted V
   have hShift : ell ≤ ell+K*width := le_add_of_nonneg_right (by positivity)
   let invP (β : ℝ) := Real.arcsin (t*β)
   let invN (β : ℝ) := Real.pi-invP β
@@ -273,8 +282,11 @@ theorem actual_rectangular_volume_bound :
     ((zero_le_one : (0:ℝ) ≤ 1).trans hwidth) ha hη y.2 hP₀ hN₀
     (by positivity) (by positivity) hsp hsn' hSubset
     (fun _ hp => hSupportP ⟨hp.1,hp.2.trans_le hShift⟩)
-    (fun _ hp => hSupportN ⟨hp.1,hp.2.trans_le hShift⟩) hFit hActual
-  have hCompared : whole = restricted ∧
+    (fun _ hp => hSupportN ⟨hp.1,hp.2.trans_le hShift⟩)
+    (fun p hp => hFit p (hSubset hp)) hActual
+  have hCompared :
+      plus ∩ sampleMap t d m '' box width = plus ∩ sampleMap t d m '' region ∧
+      minus ∩ sampleMap t d m '' box width = minus ∩ sampleMap t d m '' region ∧
       |volume.real restricted/(t^4*d^3)-modelMass width (H+D) G a k ell| ≤
         Cp*width*η+Cn*width*η := by
     refine hCmp ?_ ?_
@@ -297,8 +309,11 @@ theorem actual_rectangular_volume_bound :
       rw [hScaleBound]
       exact he
 
-  obtain ⟨hEquality,hError⟩ := hCompared
-  refine ⟨hEquality,?_⟩
+  obtain ⟨hPlusEq,hMinusEq,hError⟩ := hCompared
+  have hEquality : whole = restricted := by
+    dsimp only [whole,restricted]
+    rw [Set.inter_symmDiff_distrib_right, Set.inter_symmDiff_distrib_right, hPlusEq, hMinusEq]
+  refine ⟨hPlusEq,hMinusEq,hEquality,?_⟩
   change |V / (t^4*d^3*(Real.sqrt width)^3) - _| ≤ C*width⁻¹ + L*(e*width)
   rw [← div_div]
   change |(volume.real whole / (t^4*d^3)) / (Real.sqrt width)^3 - _| ≤ _
