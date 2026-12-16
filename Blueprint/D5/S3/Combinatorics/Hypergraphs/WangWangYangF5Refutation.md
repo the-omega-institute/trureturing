@@ -40,41 +40,23 @@ $$\forall n \in \mathbb{N},\; \forall U \in \operatorname{KHypergraph}\left(3, \
 
 FeasibleTotals(U) is the set of natural numbers m for which there exist two layers on the same vertices whose edge sets have union equal to edges(U), which have no exactly-two-color F5, and whose edge counts sum to m. IsGreatest asserts both membership in that set and an upper bound on every element. This holds for every support U, including the empty support. If a support copy has a doubled edge, choose available colors on its other two edges. If those colors agree, choose the opposite color on the doubled edge. Otherwise choose either color there. The resulting exactly-two-color copy forces the overlap to lie among the unused edges. The total is the cardinality of the union plus that of the overlap. The pair with all of U in layer 0 and just the unused edges in layer 1 attains the bound. Every exactly-two-color copy would have to use a layer 1 edge in a support copy, contradicting its unusedness.
 
-**Definition 1.4 (The published conjecture).**
+## The published conjecture
 
-$$claim \Leftrightarrow (\forall n \in \mathbb{N},\; \forall p \in \mathbb{N},\; \forall H \in \operatorname{Fin}\left(p\right) \to \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; (0 < n) \Rightarrow \left((2 \le p) \Rightarrow \left((\neg \operatorname{HasTwoColoredF5}\left(H\right)) \Rightarrow \sum_{i \in \operatorname{Fin}\left(p\right)} \left|\operatorname{edges}\left(H_{i}\right)\right| \le \operatorname{max}\left(\operatorname{choose}\left(n, 3\right), p \times \left\lfloor\frac{n}{3}\right\rfloor \times \left\lfloor\frac{n + 1}{3}\right\rfloor \times \left\lfloor\frac{n + 2}{3}\right\rfloor\right)\right)\right))$$
+Wang, Wang, and Yang's Conjecture 23 in Section 5, page 22 of the journal article is Conjecture 5.2 in arXiv v2. The vertex count n is positive and the layer count p is at least two. The sum counts each triple once per layer containing it.
 
-*Formalization.* `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.claim` (`✓ std3`).
+$$
+\forall n \in \mathbb{N},\; \forall p \in \mathbb{N},\; \forall H \in \operatorname{Fin}\left(p\right) \to \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; (0 < n) \Rightarrow \left((2 \le p) \Rightarrow \left((\neg \operatorname{HasTwoColoredF5}\left(H\right)) \Rightarrow \sum_{i \in \operatorname{Fin}\left(p\right)} \left|\operatorname{edges}\left(H_{i}\right)\right| \le \operatorname{max}\left(\operatorname{choose}\left(n, 3\right), p \times \left\lfloor\frac{n}{3}\right\rfloor \times \left\lfloor\frac{n + 1}{3}\right\rfloor \times \left\lfloor\frac{n + 2}{3}\right\rfloor\right)\right)\right)
+$$
 
-*Citation.* Jian Wang, Wenbin Wang, Weihua Yang (2026). *Hypergraph Turán problem of the generalized triangle with bounded matching number*. DOI: [10.37236/14444](https://doi.org/10.37236/14444). URL: <https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i4p18>.
+## The repeated star refutes the conjecture
 
-*Commentary.*
+Set n to 5 and p to 2. Take U to be the six triples 012, 013, 014, 023, 024, and 034 on vertices 0 through 4. Every vertex occurs. An embedded F5 would have three image edges containing 0. Injectivity would give 0 a single preimage in all three pattern edges. The first two pattern edges intersect in the pair 0, 1, which is disjoint from the third edge 2, 3, 4. Thus every edge of U is unused.
 
-The Electronic Journal of Combinatorics, Section 5, page 22, Conjecture 23, is Conjecture 5.2 in arXiv v2. The vertex count n is positive and the layer count p is at least two. The sum counts each selected triple once per layer containing it. The two terms are the binomial coefficient and p times the product of the three displayed floors. Natural-number division by three implements those floors.
-
-**Theorem 1.5 (The repeated star refutes the conjecture).**
-
-$$\neg (\forall n \in \mathbb{N},\; \forall p \in \mathbb{N},\; \forall H \in \operatorname{Fin}\left(p\right) \to \operatorname{KHypergraph}\left(3, \operatorname{Fin}\left(n\right)\right),\; (0 < n) \Rightarrow \left((2 \le p) \Rightarrow \left((\neg \operatorname{HasTwoColoredF5}\left(H\right)) \Rightarrow \sum_{i \in \operatorname{Fin}\left(p\right)} \left|\operatorname{edges}\left(H_{i}\right)\right| \le \operatorname{max}\left(\operatorname{choose}\left(n, 3\right), p \times \left\lfloor\frac{n}{3}\right\rfloor \times \left\lfloor\frac{n + 1}{3}\right\rfloor \times \left\lfloor\frac{n + 2}{3}\right\rfloor\right)\right)\right))$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result` (`✓ std3`). ∎
-
-*Resolves.* `Problems/wang-wang-yang-2026-two-colored-f5` (refuted) by `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"wang-wang-yang-2026-two-colored-f5","declaration_gid":"D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result","resolution_kind":"refuted"} -->
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Jian Wang, Wenbin Wang, Weihua Yang (2026). *Hypergraph Turán problem of the generalized triangle with bounded matching number*. DOI: [10.37236/14444](https://doi.org/10.37236/14444). URL: <https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i4p18>.
-
-*Commentary.*
-
-Take U to be the six triples containing 0 on Fin 5. Every vertex occurs. An embedded F5 would have three edges containing 0. Injectivity would give 0 a single preimage in all three pattern edges, whose intersection is empty. Thus every edge of the star is unused. The attaining pair repeats the star and contributes twelve edge copies, exceeding both the binomial bound of ten and the floor-product bound of eight. The version restricted to sufficiently large n remains unresolved in the sources inspected.
+The fixed-support theorem supplies a feasible attaining pair with both layers equal to U. Its total is 6 + 6 = 12. The binomial term is 10 and the floor-product term is 2 × 1 × 2 × 2 = 8. This violates the proposed bound of 10 under the conjecture's hypotheses. A version restricted to sufficiently large n remains unresolved in the sources inspected.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.HasTwoColoredF5`
-- Truth anchor: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.fixedSupportMaximum`
-- Truth anchor: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.result`
 - Truth anchor: `D5/S3/Combinatorics/Hypergraphs/WangWangYangF5Refutation.unusedEdges`
 - Dependency: [D5/S3/Combinatorics/Hypergraphs/ZhangThresholdIndependenceRefutation](ZhangThresholdIndependenceRefutation.md)
