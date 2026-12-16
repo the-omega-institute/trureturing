@@ -5,17 +5,20 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Probability;
 internal sealed class HePostRenewalLimitDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Probability/HePostRenewalLimit.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Combinatorics/hepost2025shufflesquares");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The fixed-word renewal limit.",
         H("The fixed-word renewal limit"),
         Blocks(
-            Node("tendsto_normalized_empty", "The empty word has limit one", DescribeRole.Theorem,
+            Paragraph(Text(
                 "At times 2t the empty-queue probability is positive by the central binomial count. Dividing this " +
-                "probability by itself gives limit one."),
+                "probability by itself gives c(ε)=1 in the normalization of He and Post."),
             Node("summable_r", "First-excursion visit probabilities are summable", DescribeRole.Theorem,
-                "For a fixed nonempty queue, the ballot bound and the central binomial bounds give decay of order " +
-                "(j+1) to the power minus three halves for the first-excursion visit probabilities."),
+                "For a fixed nonempty queue, the ballot bound and the central binomial bounds give an upper bound " +
+                "by a constant times (j+1) to the power minus three halves for the first-excursion visit " +
+                "probabilities."),
             Node("tendsto_normalized_queue", "Convergence at a fixed nonempty word", DescribeRole.Theorem,
                 "For a fixed nonempty word of length k, divide its probability at time 2t+k by the empty-queue " +
                 "probability at time 2t, as in Section 5 of He and Post, arXiv 2512.12077v1. The renewal sum over j at " +
@@ -28,7 +31,7 @@ internal sealed class HePostRenewalLimitDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(Prefix + name),
             H(title),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))),
             role);
 }

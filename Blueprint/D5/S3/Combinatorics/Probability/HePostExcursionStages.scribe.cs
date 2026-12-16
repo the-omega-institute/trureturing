@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Probability;
 internal sealed class HePostExcursionStagesDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Probability/HePostExcursionStages.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Combinatorics/hepost2025shufflesquares");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The He–Post limit for every two-run word.",
@@ -20,15 +22,21 @@ internal sealed class HePostExcursionStagesDocument : IScribeDocumentDefinition
                 "positive and b arbitrary. The ratio of the probability of w at time 2t+a+b to the empty-queue " +
                 "probability at time 2t tends to the sum over h from zero of h to the power a−1 times (h+1) to the " +
                 "power b divided by (h+1) to the power a times (h+2) to the power b+1. All exponents are natural, so " +
-                "the h=0 term uses 0⁰=1 when a=1. The case b=0 gives the monochromatic word."))));
+                "the h=0 term uses 0⁰=1 when a=1. The case b=0 gives the monochromatic word. " +
+                "The stage decomposition and last-empty renewal give this series for the general limit requested " +
+                "in Section 5 of He and Post.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("he-post-2025-greedy-queue-two-run-limit"), ResolutionKind.Proved)))));
 
-    private static DocumentBlock Node(string name, string title, DescribeRole role, string prose) =>
+    private static DocumentBlock Node(string name, string title, DescribeRole role, string prose,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(
             DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name),
             H(title),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))),
-            role);
+            role,
+            openProblemResolutionClaim: resolution);
 }

@@ -18,7 +18,8 @@ internal sealed class HePostStageLawDocument : IScribeDocumentDefinition
                 "At stage index h, the positive length l+1 has mass h to the power l divided by (h+1) to the power " +
                 "l+2, conditional on the initial color. The initial length is one. Summing the binomial transition " +
                 "weights over l gives the same law at index h+1 for each positive exit length. Exits of length zero " +
-                "terminate the excursion."),
+                "terminate the excursion. Summing the geometric law over positive lengths gives the survival " +
+                "mass 1/(h+1) at stage h, also equal to one at h=0."),
             Node("hasSum_lengthMass_mul_visitMass", "One term of the visit series", DescribeRole.Theorem,
                 "With a positive and b arbitrary, sum the binomial visit weights over starting lengths a+d. The factor " +
                 "one half accounts for the fair initial color and the alternating stage colors. The result is h to the " +
