@@ -198,19 +198,22 @@ const root = process.cwd();
 const profile = require('node:path').join(root, 'Meta/module-plan');
 const shards = require('node:path').join(root, 'Meta/compiler-shard-worker');
 if (args[1] === shards) {
-  const lane = args[11];
+  const fromTemp = file => require('node:path').join(process.env.RUNNER_TEMP, file);
   assert.deepEqual(args, ['-C', shards, 'exec', 'http:trureturing-compiler-cache',
-    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'run-compiler-shard-lane',
-    require('node:path').join(process.env.RUNNER_TEMP, 'module-plan.json'), lane,
-    require('node:path').join(process.env.RUNNER_TEMP, 'compiler-receipts.json')]);
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'run-compiler-shard-batch',
+    fromTemp('module-plan.json'), fromTemp('compiler-assignment.json'),
+    fromTemp('compiler-receipts.json'), fromTemp('compiler-result/result.json')]);
   assert.equal(process.env.LEAN_MODULE_ACTIONS_CACHE, '1');
   assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
   assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, shards + '/mise.toml');
   assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
   const fs = require('node:fs');
   assert.deepEqual(JSON.parse(fs.readFileSync(args[12])), {});
-  fs.appendFileSync('native-lanes', lane + '\\n');
-  process.exit(lane === process.env.FAIL_LANE ? 7 : 0);
+  const lanes = JSON.parse(fs.readFileSync(args[11]));
+  fs.appendFileSync('native-batches', JSON.stringify(lanes) + '\\n');
+  if (process.env.FAIL_BATCH) process.exit(7);
+  fs.writeFileSync(args[13], JSON.stringify({ lanes }));
+  process.exit(0);
 }
 if (args[1] === profile) {
   assert.deepEqual(args, ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
@@ -1417,6 +1420,38 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
   assert.match(empty.stdout, /No published module cache yet/);
 });
 
+test('Omega restores a nonempty fixed assignment through the scoped publication profile', async t => {
+  const { root, env, run } = await fixture(t);
+  const file = join(root, 'batch targets.txt');
+  const version = 'lean-modules-' + 'b'.repeat(40);
+  const profile = join(root, 'Meta/omega-published-restore');
+  Object.assign(env, { GITHUB_JOB: 'omega-batch', INPUT_VERSION: version, 'INPUT_TARGETS-FILE': file });
+  await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
+const fs = require('node:fs');
+fs.writeFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
+  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]));
+if (process.env.FAIL_RESTORE) process.exit(9);
+`, { mode: 0o755 });
+  await writeFile(file, '  \n');
+  assert.equal(run('pull_request', 'restore-published').status, 0);
+  await assert.rejects(readFile(join(root, 'invocation')), { code: 'ENOENT' });
+  await writeFile(file, 'D5.S0.Foo.Root\n');
+  for (const [event, flag, seeded] of [['pull_request', 'true', true], ['push', 'true', false],
+    ['pull_request', 'false', false]]) {
+    env['INPUT_LAKE-SEED'] = flag;
+    const result = run(event, 'restore-published');
+    assert.equal(result.status, 0, result.stderr);
+    const args = ['-C', profile, 'exec', 'http:trureturing-compiler-cache', 'http:trureturing-compiled-judge-runtime',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'restore-published-compiler', version, file];
+    if (seeded) args.push('--lake-seed');
+    args.push('--reports', 'trureturing-compiled-judge-runtime');
+    assert.deepEqual(JSON.parse(await readFile(join(root, 'invocation'), 'utf8')),
+      [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')]);
+  }
+  env.FAIL_RESTORE = '1';
+  assert.notEqual(run('push', 'restore-published').status, 0);
+});
+
 test('Lake seeds require PR opt-in and admit the Omega plan’s pinned compiler version', async t => {
   const { root, env, run } = await fixture(t);
   const directory = join(root, 'tools/scripts/worktree');
@@ -1541,7 +1576,7 @@ else:
   await writeFile(join(root, 'module-plan.json'), JSON.stringify(plan));
   const native = execute();
   assert.equal(native.status, 0, native.stderr);
-  assert.equal(await readFile(join(root, 'native-lanes'), 'utf8'), '0\n');
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0]\n[0]\n');
   await writeFile(join(root, 'lean-generation-v1-' + address), 'tampered');
   assert.match(execute().stderr, /corrupt Actions generation index/);
   env.COMPILER_BUNDLE = encode(bundle);
@@ -1625,24 +1660,24 @@ else:
   env.COMPILER_ASSIGNMENT = '[3,3]';
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
-  assert.equal(await readFile(join(root, 'commands'), 'utf8'),
-    'compiler-units\nworker\nworker\ncompiler-units\nworker\n');
+  assert.equal(await readFile(join(root, 'commands'), 'utf8'), 'compiler-units\ncompiler-units\n');
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0,3]\n[0]\n');
   assert.equal(await readFile(join(root, 'receipt-reader'), 'utf8'), 'read\nread\n');
 });
 
-test('coherent compiler shard lanes stop on a failed native publication', async t => {
+test('a failed native compiler batch leaves no success receipt', async t => {
   const { root, env, run } = await compilerUnitFixture(t);
   await writeFile(join(root, 'module-plan.json'), JSON.stringify({kind: 'compiler', compiler_dag: {coherent: true}}));
   env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev';
   env.COMPILER_PHASE = 'shards';
   env.COMPILER_ASSIGNMENT = '[0,3,5]';
   env.COMPILER_RECEIPTS = gzipSync('{}').toString('base64');
-  env.FAIL_LANE = '3';
+  env.FAIL_BATCH = '1';
   const child = run('workflow_dispatch', 'compiler-assigned');
   assert.notEqual(child.status, 0);
-  assert.equal(await readFile(join(root, 'native-lanes'), 'utf8'), '0\n3\n');
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0,3,5]\n');
   await assert.rejects(readFile(join(root, 'compiler-result/result.json')), {code: 'ENOENT'});
-  delete env.FAIL_LANE;
+  delete env.FAIL_BATCH;
   const retried = run('workflow_dispatch', 'compiler-assigned');
   assert.equal(retried.status, 0, retried.stderr);
   assert.deepEqual(JSON.parse(await readFile(join(root, 'compiler-result/result.json'))), {lanes: [0,3,5]});

@@ -220,6 +220,22 @@ class CoordinatorTests(unittest.TestCase):
             coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage, lambda: False)
         dispatch.dispatch.assert_not_called()
 
+    def test_rejected_dispatch_cannot_upload_a_batch_or_fall_back(self):
+        host = Mock(phase="current", attempt="1")
+        host.children.return_value = []
+        stage = Mock(side_effect=AssertionError("unexpected upload"))
+        batch = dict(lanes=[dict(modules=["A"])])
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_DISPATCH="/pinned/reader"),
+              patch.dict(sys.modules, restore_report_progress=reader)):
+            for result in ("conflict", "capacity", None):
+                reader._archive_checks.return_value.return_value = result
+                with self.subTest(result=result), self.assertRaises(ValueError):
+                    coordinator.supervise(host, "a"*40, 1, lambda *_: batch, stage, lambda: False)
+                reader._archive_checks.return_value.assert_called_with("report-dispatch", [1, [], [["A"]]])
+        stage.assert_not_called()
+        host.dispatch.assert_not_called()
+
     def test_overlapping_or_empty_assignment_is_rejected_before_dispatch(self):
         host = Mock()
         host.children.return_value = []
