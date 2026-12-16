@@ -6,7 +6,7 @@ internal sealed class IbarraStarUnimodalityDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/PluckingPolynomial/ibarra2023plucking");
+        LibraryNoteRef.Create("D5/L/Algebra/ibarra2023plucking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The coefficients of the delayed plucking polynomial of every finite plane star with delays 1 or 2 are unimodal.",
