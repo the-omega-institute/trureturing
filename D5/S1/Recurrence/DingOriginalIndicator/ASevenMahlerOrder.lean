@@ -44,7 +44,7 @@ private theorem observation_last {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     observation x s (Fin.last s) = output := by
   rw [observation_def]
   cases s <;> funext j <;>
-    simp only [observationRows, of_apply, Vector.getElem_ofFn, Fin.snoc_last]
+    simp only [observationRows, of_apply, Vector.getElem_ofFn, Fin.eta, Fin.snoc_last]
 
 private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     (observation x (s + 1)).submatrix Fin.castSucc id =
@@ -52,7 +52,7 @@ private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
   rw [observation_def x (s + 1), observation_def x s]
   funext i j
   simp only [observationRows, Matrix.submatrix_apply, id_eq, of_apply,
-    Vector.getElem_ofFn, Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
+    Vector.getElem_ofFn, Fin.eta, Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
 
 private theorem output_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     f ∘ (output : Fin 16 → R) = output := by
