@@ -53,7 +53,7 @@ theorem step_match (bit : Bool) (a b : ℕ) :
 /-- A mismatch increments the complementary run, including when it is initially empty. -/
 theorem step_mismatch (bit : Bool) (a b : ℕ) :
     step (twoRuns bit (a + 1) b) (!bit) = twoRuns bit (a + 1) (b + 1) := by
-  change step (bit :: twoRuns bit a b) (!bit) = twoRuns bit (a + 1) (b + 1)
+  change step (bit :: twoRuns bit a b) (!bit) = bit :: twoRuns bit a (b + 1)
   simp only [step, ite_eq_right (by cases bit <;> decide : (!bit) ≠ bit)]
   simp [twoRuns, List.replicate_succ', List.append_assoc]
 
