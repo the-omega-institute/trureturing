@@ -14,9 +14,11 @@ internal sealed class AdjacentPeakMachineDocument : IScribeDocumentDefinition
         Blocks(
             Node("adjacent-peak-stack-pattern-avoidance", "The sortable inputs", "peak_sortable_iff_avoid",
                 "For each word with distinct natural-number entries, the stack output avoids 231 if and only "
-                + "if the input avoids 1324 and 2314. The guard comparison uses distinct stack entries "
-                + "and an incoming value absent from the stack. At each new left-to-right minimum the stack "
-                + "emits the entries above the previous minimum. Each resulting block must avoid 213, "
+                + "if the input avoids 1324 and 2314. The two push guards agree whenever the incoming value "
+                + "is absent from the tail below the top of the stack. During a run on distinct entries, "
+                + "the unread input and the stack stay disjoint, which gives this hypothesis at every push. "
+                + "At each new left-to-right minimum the classical stack emits the entries above the previous "
+                + "minimum. Each resulting block must avoid 213, "
                 + "and their output concatenation must decrease. Baril and coauthors give the classical "
                 + "avoidance characterization in Section 3. The transfer to the adjacent rule is derived here."),
             Node("adjacent-peak-pattern-sublist", "Pattern containment in a subword", "has1324Or2314_mono",
