@@ -40,5 +40,8 @@ internal sealed class MaZhangDuCubicDistanceRefutationDocument : IScribeDocument
                         + "{9, 12, 16, 21, 25, 28}. Both blocks have weight six, so the nonzero "
                         + "word has weight twelve and the minimum distance is at most twelve. "
                         + "The conjectured value is thirteen."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ma-zhang-du-2026-cubic-distance"),
+                    ResolutionKind.Refuted))), []));
 }

@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Arith/Coding/MaZhangDuCubicDistanceRefutation.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Coding/MaZhangDuCubicDistanceRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ma-zhang-du-2026-cubic-distance` (refuted) by `D5/S3/Arith/Coding/MaZhangDuCubicDistanceRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ma-zhang-du-2026-cubic-distance","declaration_gid":"D5/S3/Arith/Coding/MaZhangDuCubicDistanceRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Wanchu Ma, Cuiping Zhang, Xiaoni Du (2026). *The minimum distance of double circulant cubic residue codes*. DOI: [10.48550/arXiv.2612.19877](https://doi.org/10.48550/arXiv.2612.19877). URL: <https://arxiv.org/abs/2612.19877>.
