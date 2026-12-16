@@ -320,7 +320,7 @@ def _install_staged_reports(root, stage, selected, grouped, destination, trusted
 
 
 def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *,
-                           projection_receipts=False, hash_reader=None, trusted_report_cache=False):
+                           projection_receipts=False, hash_reader=None, trusted_report_cache=False, candidates=()):
     if row.get("artifact_kind") == "report" and (runtime := os.environ.get("TRURETURING_REPORT_SHARD")):
         wanted = set(members)
         if not wanted <= modules.keys() or any(not modules[n].report for n in wanted):
@@ -332,15 +332,29 @@ def install_report_archive(root, archive, row, members, modules, destination, fi
             stage = Path(temporary) / "verified"
             request = [str(archive.absolute()), row["bytes"], row["sha256"], fingerprint,
                        sorted(row["members"]), sorted(wanted), str(stage.absolute())]
-            result = _archive_checks(runtime)("report-shard", request)
-            if "error" in result or result["members"].keys() != wanted:
+            native = os.environ.get("TRURETURING_REPORT_PROJECTIONS") == runtime
+            check = _archive_checks(runtime)
+            if candidates:
+                if not native or trusted_report_cache:
+                    raise ValueError("projection candidates require authenticated report shards")
+                result = check("report-projection-shard", [request, sorted(candidates)])
+            else:
+                result = check("report-shard", request)
+            if "error" in result or result["members"].keys() != wanted.difference(candidates):
                 raise ValueError("invalid report shard")
             grouped = {n: set(map(Path, paths)) for n, paths in result["members"].items()}
-            selected = {n: modules[n] for n in wanted}
-            restored = _install_staged_reports(root, stage, selected, grouped, destination,
-                                               trusted_report_cache and HAS_TRUSTED_REPORT_CACHE, hash_reader)
-            if projection_receipts and HAS_PROJECTION_RECEIPTS and result["proofs"]:
-                lean_module_shards.stage_report_candidates(stage, destination, set(), result["proofs"])
+            selected = {n: modules[n] for n in grouped}
+            restored = set()
+            if selected:
+                restored = _install_staged_reports(root, stage, selected, grouped, destination,
+                                                   trusted_report_cache and HAS_TRUSTED_REPORT_CACHE, hash_reader)
+            proofs = result["proofs"] if projection_receipts else {}
+            if native and (candidates or proofs):
+                evidence = [str(stage.absolute()), str(destination.absolute()), sorted(candidates), proofs]
+                if check("report-projections", evidence) is not True:
+                    raise ValueError("cannot stage report projection evidence")
+            elif proofs and HAS_PROJECTION_RECEIPTS:
+                lean_module_shards.stage_report_candidates(stage, destination, set(), proofs)
             return restored
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
     if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
@@ -649,13 +663,13 @@ def restore_artifacts(root, modules, targets, index, names, remote, destination,
             staged = set(members).intersection(candidates)
             started = time.monotonic_ns()
             try:
-                if staged:
+                if staged and os.environ.get("TRURETURING_REPORT_PROJECTIONS") != runtime:
                     # A mismatched projection is evidence only, never an exact cache hit.
                     added = restore_shard(archive, row, members, modules, destination, root=root, kind=kind,
                                           report_candidates=staged, projection_receipts=True)
                 elif row.get("artifact_kind") == "report":
                     added = install_report_archive(root, archive, row, members, modules, destination,
-                                                   row["fingerprint"], projection_receipts=capture)
+                                                   row["fingerprint"], projection_receipts=capture, candidates=staged)
                 else:
                     added = restore_shard(archive, row, members, modules, destination, root=root, kind=kind)
             except REPORT_READ_ERRORS:
