@@ -496,16 +496,16 @@ theorem vector_get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
 def sample (seed : Fin 24 → ℕ) (evenRows oddRows : Fin 24 → List (Fin 24)) :
     ℕ → ℕ → Vector ℕ 24
   | 0, _ => Vector.ofFn seed
-  | t+1, n =>
-    let prev := sample seed evenRows oddRows t (n/2)
+  | t + 1, n =>
+    let prev := sample seed evenRows oddRows t (n / 2)
     let rows := if n % 2 = 0 then evenRows else oddRows
     Vector.ofFn fun i => sumRow (rows i) prev.get
 
 /-- The sampler agrees with any source satisfying the seed and binary digit laws. -/
 theorem sample_eq (seed : Fin 24 → ℕ) (evenRows oddRows : Fin 24 → List (Fin 24))
     (digitVector : ℕ → Fin 24 → ℕ) (seed_eq : digitVector 0 = seed)
-    (digit_even : ∀ n, digitVector (2*n) = fun i => sumRow (evenRows i) (digitVector n))
-    (digit_odd : ∀ n, digitVector (2*n+1) = fun i => sumRow (oddRows i) (digitVector n))
+    (digit_even : ∀ n, digitVector (2 * n) = fun i => sumRow (evenRows i) (digitVector n))
+    (digit_odd : ∀ n, digitVector (2 * n + 1) = fun i => sumRow (oddRows i) (digitVector n))
     (t n : ℕ) (hn : n < 2 ^ t) :
     (sample seed evenRows oddRows t n).get = digitVector n := by
   induction t generalizing n with
@@ -515,11 +515,16 @@ theorem sample_eq (seed : Fin 24 → ℕ) (evenRows oddRows : Fin 24 → List (F
     funext i
     rw [sample, vector_get_ofFn, seed_eq]
   | succ t ih =>
-    have hm : n/2 < 2^t := by rw [pow_succ] at hn; omega
-    rw [sample, show (Vector.ofFn _).get = _ from funext (vector_get_ofFn _), ih _ hm]
+    have hm : n / 2 < 2 ^ t := by rw [pow_succ] at hn; omega
+    have hstep : (sample seed evenRows oddRows (t + 1) n).get =
+        fun i => sumRow ((if n % 2 = 0 then evenRows else oddRows) i)
+          (sample seed evenRows oddRows t (n / 2)).get := by
+      rw [sample]
+      exact funext (vector_get_ofFn _)
+    rw [hstep, ih _ hm]
     by_cases h : n % 2 = 0
-    · rw [ite_eq_left h, ← digit_even, show 2*(n/2) = n by omega]
-    · rw [ite_eq_right h, ← digit_odd, show 2*(n/2)+1 = n by omega]
+    · rw [ite_eq_left h, ← digit_even, show 2 * (n / 2) = n by omega]
+    · rw [ite_eq_right h, ← digit_odd, show 2 * (n / 2) + 1 = n by omega]
 
 private def coefficientColumn : Fin 84 ≃ Fin 4 × Fin 21 :=
   (finProdFinEquiv (m := 4) (n := 21)).symm
@@ -682,6 +687,37 @@ theorem argument_eq {R : Type*} [Monoid R] (x : R) (s : ℕ) :
   | zero => simp [argument]
   | succ s ih => rw [argument, ih, pow_succ (2 : ℕ), pow_mul]
 
+/-- A table of materialized rows agrees with the observation matrix when its
+last row and each step agree with the observation recurrence. -/
+theorem observation_eq_stored {R : Type*} [CommRing R] {n levels : ℕ}
+    (transition : R → Matrix (Fin n) (Fin n) R) (output : R → Fin n → R)
+    (x : R) (storedRow : ℕ → ℕ → Vector R n)
+    (last : ∀ s : Fin levels, storedRow s.val s.val = Vector.ofFn (output (argument x s.val)))
+    (step : ∀ s, s + 1 < levels → ∀ i : Fin (s + 1),
+      storedRow (s + 1) i.val =
+        Vector.ofFn ((storedRow s i.val).get ᵥ* transition (argument x s)))
+    (s : ℕ) (hs : s < levels) (i : Fin (s + 1)) :
+    MahlerObservation.dilatedMatrix transition output x s i = (storedRow s i.val).get := by
+  have hlast (k : ℕ) (hk : k < levels) :
+      MahlerObservation.dilatedMatrix transition output x k (Fin.last k) =
+        (storedRow k k).get := by
+    rw [MahlerObservation.dilated_last, ← argument_eq]
+    have h : storedRow k k = Vector.ofFn (output (argument x k)) := last ⟨k, hk⟩
+    exact (congrArg Vector.get h |>.trans (funext (vector_get_ofFn _))).symm
+  induction s with
+  | zero =>
+    have hi : i = Fin.last 0 := (Fin.eq_zero i).trans (Fin.eq_zero (Fin.last 0)).symm
+    rw [hi]
+    exact hlast 0 hs
+  | succ s ih =>
+    refine Fin.lastCases (hlast (s + 1) hs) (fun k => ?_) i
+    have h := congrFun (MahlerObservation.dilated_prefix transition output x s) k
+    change MahlerObservation.dilatedMatrix transition output x (s + 1) k.castSucc =
+      MahlerObservation.dilatedMatrix transition output x s k ᵥ*
+        transition (x ^ (2 ^ s)) at h
+    rw [h, ih (by omega), ← argument_eq]
+    exact (congrArg Vector.get (step s hs k) |>.trans (funext (vector_get_ofFn _))).symm
+
 private irreducible_def observation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     Matrix (Fin (s + 1)) (Fin 21) R :=
   MahlerObservation.dilatedMatrix transition output x s
@@ -805,25 +841,13 @@ private theorem storedRow_step (s : Fin 20) :
       true := by
   fin_cases s <;> decide +kernel
 
-private theorem storedRow_eq (s : ℕ) (hs : s < 21) (i : Fin (s+1)) :
+private theorem storedRow_eq (s : ℕ) (hs : s < 21) (i : Fin (s + 1)) :
     observation (2 : F) s i = (storedRow s i.val).get := by
-  induction s with
-  | zero =>
-    rw [show i = Fin.last 0 from Subsingleton.elim _ _, observation_last,
-      ← argument_eq, storedRow_last ⟨0, by decide⟩]
-    exact (funext (vector_get_ofFn _)).symm
-  | succ s ih =>
-    refine Fin.lastCases ?_ (fun k => ?_) i
-    · rw [observation_last, ← argument_eq, storedRow_last ⟨s+1, hs⟩]
-      exact (funext (vector_get_ofFn _)).symm
-    · have h := congrFun (observation_prefix (2 : F) s) k
-      change observation (2 : F) (s+1) k.castSucc =
-        observation (2 : F) s k ᵥ* transition ((2 : F)^(2^s)) at h
-      rw [h, ih (by omega), ← argument_eq]
-      have hstep := of_decide_eq_true (List.all_eq_true.mp
-        (storedRow_step ⟨s, by omega⟩) k (by simp))
-      rw [hstep]
-      exact (funext (vector_get_ofFn _)).symm
+  rw [observation_def]
+  exact observation_eq_stored transition output (2 : F) storedRow storedRow_last
+    (fun k hk j =>
+      of_decide_eq_true (List.all_eq_true.mp (storedRow_step ⟨k, by omega⟩) j (by simp)))
+    s hs i
 
 private def storedObservation : Matrix (Fin 21) (Fin 21) F :=
   of fun i j => (storedRow 20 i.val).get j

@@ -19,7 +19,7 @@ namespace D5.S1.Recurrence.DingOriginalIndicator.ANine
 open CertificateData
 open AEight (sample sample_eq sumRow map_sumRow sumRow_mulVec vector_get_ofFn
   lowerTerms lowerFactor upperFactor lowerFactor_triangular upperFactor_triangular sparse_mul
-  coeff_poly_mul_of_degree_le_three argument argument_eq)
+  coeff_poly_mul_of_degree_le_three argument argument_eq observation_eq_stored)
 open DingDualIndicator
 open AFive (rationalOrders rational_order_iff)
 open AFour (signedMinors signedMinors_mul det_ne_zero_of_evaluation rational_det_of_modular)
@@ -737,25 +737,13 @@ private theorem storedRow_step (s : Fin 21) :
       true := by
   fin_cases s <;> decide +kernel
 
-private theorem storedRow_eq (s : ℕ) (hs : s < 22) (i : Fin (s+1)) :
+private theorem storedRow_eq (s : ℕ) (hs : s < 22) (i : Fin (s + 1)) :
     observation (2 : F) s i = (storedRow s i.val).get := by
-  induction s with
-  | zero =>
-    rw [show i = Fin.last 0 from Subsingleton.elim _ _, observation_last,
-      ← argument_eq, storedRow_last ⟨0, by decide⟩]
-    exact (funext (vector_get_ofFn _)).symm
-  | succ s ih =>
-    refine Fin.lastCases ?_ (fun k => ?_) i
-    · rw [observation_last, ← argument_eq, storedRow_last ⟨s+1, hs⟩]
-      exact (funext (vector_get_ofFn _)).symm
-    · have h := congrFun (observation_prefix (2 : F) s) k
-      change observation (2 : F) (s+1) k.castSucc =
-        observation (2 : F) s k ᵥ* transition ((2 : F)^(2^s)) at h
-      rw [h, ih (by omega), ← argument_eq]
-      have hstep := of_decide_eq_true (List.all_eq_true.mp
-        (storedRow_step ⟨s, by omega⟩) k (by simp))
-      rw [hstep]
-      exact (funext (vector_get_ofFn _)).symm
+  rw [observation_def]
+  exact observation_eq_stored transition output (2 : F) storedRow storedRow_last
+    (fun k hk j =>
+      of_decide_eq_true (List.all_eq_true.mp (storedRow_step ⟨k, by omega⟩) j (by simp)))
+    s hs i
 
 private def storedObservation : Matrix (Fin 22) (Fin 22) F :=
   of fun i j => (storedRow 21 i.val).get j
