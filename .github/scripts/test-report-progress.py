@@ -1511,6 +1511,22 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
+    def test_worker_requires_admission_for_the_entire_wave_before_lane_work(self):
+        layout = dict(layout_kind="compiler-owners", groups={"x": dict(members={"A": 1, "B": 2})})
+        lanes = [dict(modules=["A"], owners=["x"]), dict(modules=["B"], owners=[])]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_WAVE="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader,
+              patch.object(progress, "run_lane", return_value="complete") as run):
+            for result in ("layout", "conflict", None, True):
+                reader.return_value.return_value = result
+                with self.subTest(result=result), self.assertRaises(ValueError):
+                    progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
+            run.assert_not_called()
+            reader.return_value.return_value = "admit"
+            progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
+            reader.return_value.assert_called_with("report-wave", [True, ["A", "B"], [[["A"], ["x"]], [["B"], []]]])
+            run.assert_called_once()
+
     def test_publication_reader_checks_compiler_and_final_lane_before_work(self):
         plan = dict(self.compiler, kind="report", version=self.compiler["version"] + "-report", lanes=[[]])
         with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
