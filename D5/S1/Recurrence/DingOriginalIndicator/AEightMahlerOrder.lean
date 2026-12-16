@@ -87,7 +87,7 @@ private def oddRows (i : Fin 24) : List (Fin 24) :=
   | 22 => [8]
   | _ => [15, 16, 23, 23]
 
-private def sumRow {R : Type*} [AddMonoid R] (row : List (Fin 24)) (v : Fin 24 → R) : R :=
+def sumRow {R : Type*} [AddMonoid R] (row : List (Fin 24)) (v : Fin 24 → R) : R :=
   (row.map v).sum
 
 private def initial (i : Fin 24) : ℕ := if i = 0 then 1 else 0
@@ -234,12 +234,12 @@ private theorem digit_read (n : ℕ) : source n = sumRow outputRows (digitVector
     fin_cases k <;> norm_num [place, outputRows, sumRow]
 
 
-private theorem map_sumRow {R S H : Type*} [AddMonoid R] [AddMonoid S]
+theorem map_sumRow {R S H : Type*} [AddMonoid R] [AddMonoid S]
     [FunLike H R S] [AddMonoidHomClass H R S] (f : H) (row : List (Fin 24)) (v : Fin 24 → R) :
     f (sumRow row v) = sumRow row (f ∘ v) := by
   simp only [sumRow, map_list_sum, List.map_map, Function.comp_def]
 
-private theorem sumRow_mulVec {R : Type*} [Semiring R] {m : ℕ}
+theorem sumRow_mulVec {R : Type*} [Semiring R] {m : ℕ}
     (row : List (Fin 24)) (A : Matrix (Fin 24) (Fin m) R) (u : Fin m → R) :
     (fun j => sumRow row (fun k => A k j)) ⬝ᵥ u = sumRow row (A *ᵥ u) := by
   induction row with
@@ -417,15 +417,15 @@ private theorem coordinates_recurrence :
 
 /-! Triangular certificates over the field of 101 elements. -/
 
-private def lowerTerms {m : ℕ} (rows : Array (List (Fin m × ℕ))) (i : Fin m) :
+def lowerTerms {m : ℕ} (rows : Array (List (Fin m × ℕ))) (i : Fin m) :
     List (Fin m × ℕ) :=
   (rows.getD i.val []).filter (fun t => decide (t.1 ≤ i))
 
-private def lowerFactor {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
+def lowerFactor {m : ℕ} (rows : Array (List (Fin m × ℕ))) :
     Matrix (Fin m) (Fin m) F :=
   of fun i j => ((lowerTerms rows i).map fun t => if j = t.1 then (t.2 : F) else 0).sum
 
-private def upperFactor {m : ℕ} (rows : Array (Array ℕ)) :
+def upperFactor {m : ℕ} (rows : Array (Array ℕ)) :
     Matrix (Fin m) (Fin m) F :=
   of fun (i j : Fin m) => if i ≤ j then ((rows.getD i.val #[]).getD (j.val-i.val) 0 : F) else 0
 
@@ -462,7 +462,7 @@ private theorem sparse_mul {m : ℕ} (ts : List (Fin m × ℕ)) (v : Fin m → F
     simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib, ih, ite_mul, zero_mul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-private theorem det_ne_zero_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
+theorem det_ne_zero_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
     (lower : Array (List (Fin m × ℕ))) (upper : Array (Array ℕ))
     (hl : ∀ i : Fin m, lowerFactor lower i i ≠ 0)
     (hu : ∀ i : Fin m, upperFactor upper i i ≠ 0)
@@ -482,12 +482,12 @@ private theorem det_ne_zero_of_factors {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
   exact mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ => hl i)
     (Finset.prod_ne_zero_iff.mpr fun i _ => hu i)
 
-private theorem det_ne_zero_of_permuted_rows {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
+theorem det_ne_zero_of_permuted_rows {m : ℕ} (A : Matrix (Fin m) (Fin m) F)
     (perm : Equiv.Perm (Fin m)) (h : (A.submatrix perm id).det ≠ 0) : A.det ≠ 0 := by
   rw [Matrix.det_permute] at h
   exact right_ne_zero_of_mul h
 
-private theorem vector_get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
+theorem vector_get_ofFn {α : Type*} {m : ℕ} (f : Fin m → α) (i : Fin m) :
     (Vector.ofFn f).get i = f i := by
   change (Vector.ofFn f)[i.val]'i.isLt = f i
   exact Vector.getElem_ofFn i.isLt
@@ -574,7 +574,7 @@ private theorem coefficient_det :
   · intro i
     fin_cases i <;> decide +kernel
 
-private theorem coeff_poly_mul_of_degree_le_three (p : Poly) (hp : p.natDegree ≤ 3)
+theorem coeff_poly_mul_of_degree_le_three (p : Poly) (hp : p.natDegree ≤ 3)
     (f : Series) (n : ℕ) :
     PowerSeries.coeff n (emb p * f) =
       ∑ j : Fin 4, p.coeff j.val * if j.val ≤ n then PowerSeries.coeff (n-j.val) f else 0 := by
@@ -670,11 +670,11 @@ private theorem independent_coordinates (hdet : (transition (Polynomial.X : Poly
     exact eq_zero_of_sections (by decide) _ (fun k => congrFun (hs k) i)
 
 
-private def argument {R : Type*} [Monoid R] (x : R) : ℕ → R
+def argument {R : Type*} [Monoid R] (x : R) : ℕ → R
   | 0 => x
   | s+1 => argument x s ^ 2
 
-private theorem argument_eq {R : Type*} [Monoid R] (x : R) (s : ℕ) :
+theorem argument_eq {R : Type*} [Monoid R] (x : R) (s : ℕ) :
     argument x s = x ^ (2 ^ s) := by
   induction s with
   | zero => simp [argument]
