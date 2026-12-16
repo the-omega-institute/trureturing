@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2311.18059v1
 claim: "Conjecture 4.1 asks whether the delayed plucking polynomial is unimodal for every plane star with delays taking values in {1, 2}."
 strata_touched:
   - D5/S3/Combinatorics/PluckingPolynomial/IbarraStarUnimodality
+  - D5/S3/Combinatorics/PluckingPolynomial/IbarraOpenProblem42
 license: citation-only
 triage: anchor
 ---
@@ -20,7 +21,9 @@ triage: anchor
 - Definition 1.7 and Example 1.8, [PDF p. 4](https://arxiv.org/pdf/2311.18059v1#page=4).
 - Propositions 2.5 and 2.6, [PDF p. 7](https://arxiv.org/pdf/2311.18059v1#page=7).
 - Corollary 2.7, [PDF p. 8](https://arxiv.org/pdf/2311.18059v1#page=8).
-- Conjecture 4.1, [PDF p. 12](https://arxiv.org/pdf/2311.18059v1#page=12).
+- Definition 1.2, [PDF p. 2](https://arxiv.org/pdf/2311.18059v1#page=2).
+- Section 2.1, [PDF pp. 5–6](https://arxiv.org/pdf/2311.18059v1#page=5).
+- Conjecture 4.1 and Open Problem 4.2, [PDF p. 12](https://arxiv.org/pdf/2311.18059v1#page=12).
 
 ## Source statement
 
@@ -38,3 +41,10 @@ q-factorial of the number of remaining rays. Proposition 2.6 gives the
 first uniform convolution. Corollary 2.7 treats symmetric eligibility
 data. The full conjecture permits every ordering, including homogeneous
 assignments by the displayed recurrence.
+
+Open Problem 4.2 asks whether the delayed plucking polynomial of a plane
+rooted tree is unimodal whenever its positive leaf delays are anti-unimodal.
+Section 2.1 orders the leaves from left to right and uses weak decrease to
+a valley followed by weak increase. Definition 1.2 counts the edges to
+the right of the root-to-leaf path. Definition 1.7 sets the delay of a
+newly exposed leaf to one.
