@@ -10,6 +10,10 @@ $$\forall V \in \mathrm{Type}\left(u\right),\; \forall p \in Nat,\; \forall q \i
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime.sharp_iff_twisted_difference` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gupta-ferguson-2026-sharp-distinct-odd-semiprime-labelings` (proved) by `D5/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime.sharp_iff_twisted_difference`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gupta-ferguson-2026-sharp-distinct-odd-semiprime-labelings","declaration_gid":"D5/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime.sharp_iff_twisted_difference","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Vishal Gupta, Sam Ferguson, Alex Iosevich, Joshua Iosevich, Haoyuan Tian, Ben Song (2026). *Additive energy and Fourier complexity of graphs*. DOI: [10.48550/arXiv.2610.31807](https://doi.org/10.48550/arXiv.2610.31807). URL: <https://arxiv.org/abs/2610.31807v1>.

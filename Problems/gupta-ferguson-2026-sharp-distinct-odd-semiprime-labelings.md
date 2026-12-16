@@ -6,6 +6,7 @@ url: https://arxiv.org/abs/2610.31807v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/GuptaSharpTwoPower/Classification.result
+  - D5/S3/Combinatorics/Graph/Fourier/GuptaSharpOddSemiprime.sharp_iff_twisted_difference
 ---
 
 # Sharp cyclic labelings at distinct odd semiprime orders
