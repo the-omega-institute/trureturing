@@ -10,7 +10,6 @@ from itertools import islice
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tarfile
@@ -160,9 +159,7 @@ def report_candidates(remote, plan):
     source = TAG.fullmatch(version)[1]
     check_tag(remote, version, source)
     wanted = {row["asset"]: group for group, row in plan["shards"].items()}
-    runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE")
     candidates = []
-    rows, conflicts = {}, set()
     for tag, assets in remote.candidates(plan):
         names = wanted.keys() & assets.keys()
         if names and tag != version:
@@ -173,24 +170,23 @@ def report_candidates(remote, plan):
                 continue
         for name in names:
             asset = assets[name]
-            group = wanted[name]
-            digest = asset.get("digest")
-            size = asset.get("size")
-            if runtime:
-                candidates.append((group, tag, asset.get("state"), size, digest))
-                continue
-            if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
-                    or not isinstance(digest, str) or not digest.startswith("sha256:")
-                    or not valid_digest(digest[7:])):
-                continue
-            row = dict(plan["shards"][group], version=tag, bytes=size, sha256=digest[7:])
-            previous = rows.setdefault(group, row)
-            if (previous["sha256"], previous["bytes"]) != (row["sha256"], size):
-                conflicts.add(group)
-    if runtime and candidates:
-        selected = _archive_checks(runtime)("candidates", candidates)
-        return {group: dict(plan["shards"][group], version=tag, bytes=size, sha256=digest)
-                for group, (tag, size, digest) in selected.items()}
+            candidates.append((wanted[name], tag, asset.get("state"), asset.get("size"), asset.get("digest")))
+    return {group: dict(plan["shards"][group], version=tag, bytes=size, sha256=digest)
+            for group, (tag, size, digest) in _report_addresses(candidates).items()}
+
+
+def _report_addresses(candidates):
+    if candidates and (runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE")):
+        return _archive_checks(runtime)("candidates", candidates)
+    rows, conflicts = {}, set()
+    for group, tag, state, size, digest in candidates:
+        if (state != "uploaded" or type(size) is not int or size < 75
+                or not isinstance(digest, str) or not digest.startswith("sha256:")
+                or not valid_digest(digest[7:])):
+            continue
+        previous = rows.setdefault(group, (tag, size, digest[7:]))
+        if previous[1:] != (size, digest[7:]):
+            conflicts.add(group)
     for group in conflicts:
         del rows[group]
         warn(group, ValueError("conflicting early report addresses"))
@@ -423,28 +419,19 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
             # The pinned compiler accepts both historical commit keys and tag keys.
             expected.update((f'{layout["mathlib_version"]}-{owner}.tar.gz-report',
                              f"{mathlib}-{owner}.tar.gz-report", f"{mathlib}-{owner}-report"))
-    rows = {}
-    conflicts = set()
+    candidates = []
     for tag, assets in remote.candidates(plan):
         overlap = expected & assets.keys()
         if overlap and tag != version:
             check_tag(remote, tag, source)
         for name in overlap:
             asset = assets[name]
-            digest = asset.get("digest") or ""
-            size = asset.get("size")
-            if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
-                    or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)):
-                continue
-            row = dict(key=name, asset=name, artifact_kind="report", version=tag, sha256=digest[7:], bytes=size)
-            previous = rows.setdefault(name, row)
-            if previous["sha256"] != row["sha256"] or previous["bytes"] != size:
-                conflicts.add(name)
-    for name in sorted(rows.keys() - conflicts):
+            candidates.append((name, tag, asset.get("state"), asset.get("size"), asset.get("digest")))
+    for name, (tag, size, digest) in sorted(_report_addresses(candidates).items()):
         try:
             with tempfile.TemporaryDirectory() as directory:
                 archive = Path(directory) / "report.tar.gz"
-                row = rows[name]
+                row = dict(key=name, asset=name, artifact_kind="report", version=tag, sha256=digest, bytes=size)
                 remote.download(row, archive)
                 if runtime := os.environ.get("TRURETURING_REPORT_CONFLICTS"):
                     members = _archive_checks(runtime)("report-members", str(archive.absolute()))
