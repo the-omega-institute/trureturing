@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2504.20975v1
 claim: Conjecture 5.1 asserts that every reversing listing of a finite poset has nonzero Euler character for its family of compatible compositions.
 strata_touched:
   - D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation
+  - D5/S3/Combinatorics/Poset/MitrovicConjectureFiveThreeRefutation
 license: citation-only
 triage: anchor
 ---
@@ -25,3 +26,5 @@ The disjoint chains $5 <_P 3 <_P 1$ and $4 <_P 2$, listed in increasing label or
 For longer decreasing parity chains, the compatible border sets are vertex covers of a path on the internal borders. Taking complements identifies the Euler character with the path independence polynomial at $-1$. Levit and Mandrescu, Lemma 2.3(i), give the vanishing criterion for nonempty paths. [Levit and Mandrescu, Lemma 2.3(i)](https://arxiv.org/pdf/0904.4819v1#page=4)
 
 The bounded literature search found no published resolution of Conjecture 5.1 in the arXiv version history, the author’s follow-up, or the citation indexes consulted. [arXiv record](https://arxiv.org/abs/2504.20975) · [Author follow-up](https://arxiv.org/abs/2506.08841) · [OpenAlex](https://openalex.org/W4417172990) · [DataCite](https://api.datacite.org/dois/10.48550/arxiv.2504.20975)
+
+Conjecture 5.3 groups all listings of a finite poset by equality of their compatible families. It asserts that the smallest group size equals the number of order automorphisms. The disjoint union of two dual three-element forks has four automorphisms and a smallest compatibility fiber of eight listings. [Conjecture 5.3, p. 24](https://arxiv.org/pdf/2504.20975v1#page=24) · [Formalization](../../D5/S3/Combinatorics/Poset/MitrovicConjectureFiveThreeRefutation.lean)

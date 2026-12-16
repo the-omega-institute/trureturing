@@ -24,7 +24,7 @@ namespace D5.S3.Combinatorics.Poset.MitrovicConjectureFiveOneRefutation
 
 universe u
 
-private abbrev Cuts (n : ℕ) := Finset (Fin (n - 1))
+abbrev Cuts (n : ℕ) := Finset (Fin (n - 1))
 
 /-- A cut at index c follows the position c. Positions and cuts are zero-based. -/
 private def SameBlock {n : ℕ} (T : Cuts n) (i j : Fin n) : Prop :=
@@ -59,18 +59,18 @@ private def blockListing {n : ℕ} {α : Type u} (ω : Fin n ≃ α) (T : Cuts n
   right_inv x := Subtype.ext (ω.apply_symm_apply x.val)
 
 /-- Every consecutive induced block is listed in a linear extension of its order. -/
-private def Compatible {n : ℕ} {α : Type u} (r : α → α → Prop) (ω : Fin n ≃ α)
+def Compatible {n : ℕ} {α : Type u} (r : α → α → Prop) (ω : Fin n ≃ α)
     (T : Cuts n) : Prop :=
   ∀ (a : Fin n) (i j : BlockPosition T a), i.val < j.val →
     ¬ r (blockListing ω T a j).val (blockListing ω T a i).val
 
 /-- Every reversed pair is separated by an internal cut. -/
-private def Hits {n : ℕ} {α : Type u} (r : α → α → Prop) (ω : Fin n ≃ α)
+def Hits {n : ℕ} {α : Type u} (r : α → α → Prop) (ω : Fin n ≃ α)
     (T : Cuts n) : Prop :=
   ∀ i j : Fin n, i < j → r (ω j) (ω i) →
     ∃ c ∈ T, i.val ≤ c.val ∧ c.val < j.val
 
-private theorem compatible_iff_hits {n : ℕ} {α : Type u} (r : α → α → Prop)
+theorem compatible_iff_hits {n : ℕ} {α : Type u} (r : α → α → Prop)
     (ω : Fin n ≃ α) (T : Cuts n) : Compatible r ω T ↔ Hits r ω T := by
   classical
   constructor
@@ -83,7 +83,7 @@ private theorem compatible_iff_hits {n : ℕ} {α : Type u} (r : α → α → P
       j.property
     exact (sameBlock_iff_no_cut (le_of_lt hij)).mp hsame (h i.val j.val hij hr)
 
-private noncomputable def compatibleCuts {n : ℕ} {α : Type u}
+noncomputable def compatibleCuts {n : ℕ} {α : Type u}
     (r : α → α → Prop) (ω : Fin n ≃ α) : Finset (Cuts n) :=
   @Finset.filter _ (Compatible r ω) (Classical.decPred _) Finset.univ
 
