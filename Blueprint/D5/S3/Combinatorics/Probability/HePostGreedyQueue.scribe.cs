@@ -6,7 +6,7 @@ internal sealed class HePostGreedyQueueDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Probability/HePostGreedyQueue.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/hepost2025shufflesquares");
+        LibraryNoteRef.Create("D5/L/Words/hepost2025shufflesquares");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite input and last-empty renewal in the greedy binary queue.",

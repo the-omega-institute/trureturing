@@ -37,7 +37,7 @@ The source asks for the normalized probabilities of individual words, which can 
 
 ## Gap
 
-The source gives the empty-return count and describes the fixed-word normalization. The general series supplies the values requested in Section 5. The bounded literature screen in #44915 records the checked arXiv version and related-work searches. Wider literature coverage and publication priority remain unverified. [Canonical source note](../Library/Combinatorics/hepost2025shufflesquares.md)
+The source gives the empty-return count and describes the fixed-word normalization. The general series supplies the values requested in Section 5. The bounded literature screen in #44915 records the checked arXiv version and related-work searches. Wider literature coverage and publication priority remain unverified. [Canonical source note](../Library/Words/hepost2025shufflesquares.md)
 
 ## Route
 
