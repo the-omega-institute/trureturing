@@ -41,14 +41,14 @@ def assigned_fact_graph(root, writes, targets, assigned):
 
 def worker_inputs(root, execution, compiler, source, parent, lane, reports):
     layout = execution["layout"]
-    mathlib, version = progress.publication_mathlib(root)
-    if (progress.checkout(root) != source or layout.get("schema") != progress.SCHEMA_PROGRESS
+    mathlib, version = layout.get("mathlib"), layout.get("mathlib_version")
+    if (not isinstance(source, str) or layout.get("schema") != progress.SCHEMA_PROGRESS
             or layout.get("layout_kind") != "compiler-owners" or layout.get("source") != source
-            or layout.get("mathlib") != mathlib or layout.get("mathlib_version") != version
             or compiler.get("schema") != progress.SCHEMA or compiler.get("kind") != "compiler"
             or compiler.get("source") != source or compiler.get("version") != "lean-modules-" + source
             or (compiler.get("mathlib"), compiler.get("mathlib_version")) != (mathlib, version)
-            or execution["parent"] != parent or not 0 <= lane < len(execution["lanes"]) <= 64):
+            or execution["parent"] != parent or type(lane) is not int or len(execution["lanes"]) > 64
+            or not progress.publication_matches(root, source, dict(layout, lanes=execution["lanes"]), lane=lane)):
         raise ValueError("report reuse differs from the protected assignment")
     tag = reports.version(source)
     check_tag(reports, tag, source)
