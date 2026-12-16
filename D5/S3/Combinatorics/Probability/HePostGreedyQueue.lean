@@ -39,9 +39,6 @@ theorem run_append (queue first second : List Bool) :
 def twoRuns (bit : Bool) (a b : ℕ) : List Bool :=
   List.replicate a bit ++ List.replicate b (!bit)
 
-private theorem twoRuns_succ (bit : Bool) (a b : ℕ) :
-    twoRuns bit (a + 1) b = bit :: twoRuns bit a b := rfl
-
 private theorem twoRuns_zero (bit : Bool) (b : ℕ) :
     twoRuns bit 0 b = twoRuns (!bit) b 0 := by
   simp [twoRuns]
@@ -50,12 +47,14 @@ private theorem twoRuns_zero (bit : Bool) (b : ℕ) :
 the previously accumulated complementary run. -/
 theorem step_match (bit : Bool) (a b : ℕ) :
     step (twoRuns bit (a + 1) b) bit = twoRuns bit a b := by
-  simp [twoRuns_succ, step]
+  change step (bit :: twoRuns bit a b) bit = twoRuns bit a b
+  simp [step]
 
 /-- A mismatch increments the complementary run, including when it is initially empty. -/
 theorem step_mismatch (bit : Bool) (a b : ℕ) :
     step (twoRuns bit (a + 1) b) (!bit) = twoRuns bit (a + 1) (b + 1) := by
-  simp only [twoRuns_succ, step, ite_eq_right (by cases bit <;> decide : (!bit) ≠ bit)]
+  change step (bit :: twoRuns bit a b) (!bit) = twoRuns bit (a + 1) (b + 1)
+  simp only [step, ite_eq_right (by cases bit <;> decide : (!bit) ≠ bit)]
   simp [twoRuns, List.replicate_succ', List.append_assoc]
 
 /-- The last match of a stage ends it with a monochromatic queue of the opposite
