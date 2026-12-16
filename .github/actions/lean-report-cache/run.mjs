@@ -491,10 +491,12 @@ function publisherFacts(helpers, env, op) {
   delete env.TRURETURING_REPORT_ARCHIVE;
   delete env.TRURETURING_REPORT_SHARD;
   delete env.TRURETURING_REPORT_CONFLICTS;
+  delete env.TRURETURING_REPORT_TRACE;
   const commands = execFileSync(command, ['--help'], options).split(/\s+/);
   if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
   if (commands.includes('report-shard')) env.TRURETURING_REPORT_SHARD = command;
   if (commands.includes('report-conflicts')) env.TRURETURING_REPORT_CONFLICTS = command;
+  if (commands.includes('report-traces')) env.TRURETURING_REPORT_TRACE = command;
   if (op === 'coordinate') return;
   if (op === 'reuse' && commands.includes('report-assigned-facts')) {
     env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
