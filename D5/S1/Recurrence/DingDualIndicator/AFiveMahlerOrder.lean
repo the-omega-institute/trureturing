@@ -148,33 +148,6 @@ private def observationAtTwoRows : Vector (Vector F 12) 12 :=
      #v[5,6,5,6,5,6,5,6,5,6,5,11],
      #v[0,1,0,1,0,1,0,1,0,1,0,1]]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 6000000 in
--- Check all eleven matrix multiplications at the finite-field evaluation.
-private theorem observationRows_at_two : observationRows (2 : F) 11 = observationAtTwoRows := by
-  decide +kernel
-
-set_option cbv.maxSteps 4000000 in
-set_option maxHeartbeats 4000000 in
--- Evaluate the determinant on the checked rows.
-private theorem observation_at_two : (observation (2 : F) 11).det = 53 := by
-  rw [observation_def, observationRows_at_two, det_small]
-  cbv
-
-private theorem observation_det_ne_zero : (observation (Polynomial.X : Poly) 11).det ≠ 0 := by
-  refine det_ne_zero_of_evaluation _ (observation (2 : ℤ) 11) (observation (2 : F) 11) 2 ?_ ?_ ?_
-  · rw [map_observation, map_observation, Polynomial.coe_evalRingHom, Polynomial.eval_X, map_ofNat]
-  · rw [map_observation, map_ofNat]
-  · rw [observation_at_two]
-    decide
-
-set_option cbv.maxSteps 4000000 in
-set_option maxHeartbeats 4000000 in
--- Evaluate the last transition over the same field.
-private theorem transition_at_last : (transition ((2 : F)^(2^11))).det = 26 := by
-  rw [show (2 : F)^(2^11) = 25 by decide +kernel, det_small]
-  cbv
-
 /-- The coefficient of each dilation is the signed maximal minor deleting that row. -/
 noncomputable def aFiveOperator : Fin 13 → Polynomial ℚ :=
   signedMinors (observation (Polynomial.X : Poly) 12)
@@ -185,22 +158,37 @@ private theorem last_minor {R : Type*} [CommRing R] (x : R) :
   rw [signedMinors, Fin.succAbove_last, observation_prefix, Matrix.det_mul]
   rw [Fin.val_last, (show Even (12 : ℕ) by decide).neg_one_pow, one_mul]
 
-private theorem last_minor_at_two :
-    signedMinors (observation (2 : F) 12) (Fin.last 12) = 65 := by
-  rw [last_minor, observation_at_two, transition_at_last]
-  decide +kernel
-
-private theorem transition_last_ne_zero :
-    (transition ((Polynomial.X : Poly)^(2^11))).det ≠ 0 := by
-  refine det_ne_zero_of_evaluation _ (transition ((2 : ℤ)^(2^11)))
-    (transition ((2 : F)^(2^11))) 2 ?_ ?_ ?_
-  · rw [map_transition, map_transition, map_pow, map_pow, Polynomial.coe_evalRingHom,
-      Polynomial.eval_X, map_ofNat]
-  · rw [map_transition, map_pow, map_ofNat]
-  · intro h
-    have hlast := last_minor_at_two
-    rw [last_minor, h, mul_zero] at hlast
-    exact (by decide : (0 : F) ≠ 65) hlast
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 6000000 in
+set_option cbv.maxSteps 4000000 in
+private theorem observation_and_transition_det_ne_zero :
+    (observation (Polynomial.X : Poly) 11).det ≠ 0 ∧
+      (transition ((Polynomial.X : Poly)^(2^11))).det ≠ 0 := by
+  have observationDet : (observation (2 : F) 11).det = 53 := by
+    -- Check all eleven matrix multiplications before evaluating the determinant.
+    have rowsEq : observationRows (2 : F) 11 = observationAtTwoRows := by decide +kernel
+    rw [observation_def, rowsEq, det_small]
+    cbv
+  constructor
+  · refine det_ne_zero_of_evaluation _ (observation (2 : ℤ) 11) (observation (2 : F) 11) 2 ?_ ?_ ?_
+    · rw [map_observation, map_observation, Polynomial.coe_evalRingHom, Polynomial.eval_X, map_ofNat]
+    · rw [map_observation, map_ofNat]
+    · rw [observationDet]
+      decide
+  · have transitionDet : (transition ((2 : F)^(2^11))).det = 26 := by
+      rw [show (2 : F)^(2^11) = 25 by decide +kernel, det_small]
+      cbv
+    have lastMinor : signedMinors (observation (2 : F) 12) (Fin.last 12) = 65 := by
+      rw [last_minor, observationDet, transitionDet]
+      decide +kernel
+    refine det_ne_zero_of_evaluation _ (transition ((2 : ℤ)^(2^11)))
+      (transition ((2 : F)^(2^11))) 2 ?_ ?_ ?_
+    · rw [map_transition, map_transition, map_pow, map_pow, Polynomial.coe_evalRingHom,
+        Polynomial.eval_X, map_ofNat]
+    · rw [map_transition, map_pow, map_ofNat]
+    · intro h
+      rw [last_minor, h, mul_zero] at lastMinor
+      exact (by decide : (0 : F) ≠ 65) lastMinor
 
 set_option maxRecDepth 16000 in
 private theorem operator_spec :
@@ -208,7 +196,8 @@ private theorem operator_spec :
       (∑ i : Fin 13, (aFiveOperator i : PowerSeries ℚ) * dilate i.val aFiveSeries) = 0 := by
   constructor
   · rw [aFiveOperator, last_minor]
-    exact mul_ne_zero observation_det_ne_zero transition_last_ne_zero
+    exact mul_ne_zero observation_and_transition_det_ne_zero.1
+      observation_and_transition_det_ne_zero.2
   · have h : (emb ∘ aFiveOperator) ⬝ᵥ (fun i => dilate i.val aFiveSeries) = 0 := by
       rw [scalar_relation, aFiveOperator, signedMinors_mul]
       simp [dotProduct, emb]
@@ -220,7 +209,7 @@ private theorem independent_observations (p : Fin 12 → Poly)
   let q := p ᵥ* observation (Polynomial.X : Poly) 11
   have hs (r : Fin (2^11)) : sectionPoly r ∘ q = 0 :=
     independent_coordinates _ (section_relation (by decide) r q coordinates hp)
-  apply vecMul_eq_zero_of_det_ne_zero observation_det_ne_zero
+  apply vecMul_eq_zero_of_det_ne_zero observation_and_transition_det_ne_zero.1
   funext i
   exact eq_zero_of_sections (by decide) _ (fun r => congrFun (hs r) i)
 

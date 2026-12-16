@@ -93,12 +93,10 @@ private theorem transition_degree (i j : Fin 12) :
       (Polynomial.natDegree_X (R := ℚ)).le (Polynomial.natDegree_natCast (oddDigit i j)).le
 
 set_option cbv.maxSteps 4000000 in
--- Evaluate the twelve-coordinate transition at zero by the division-free recurrence.
-theorem transition_det_at_zero : (transition (0 : ℤ)).det = 1 := by
-  rw [det_small]
-  cbv
-
 private theorem transition_det_ne_zero : (transition (Polynomial.X : Poly)).det ≠ 0 := by
+  have detAtZero : (transition (0 : ℤ)).det = 1 := by
+    rw [det_small]
+    cbv
   intro h
   have e := congrArg (Polynomial.evalRingHom (0 : ℚ)) h
   rw [map_zero, RingHom.map_det] at e
@@ -106,7 +104,7 @@ private theorem transition_det_ne_zero : (transition (Polynomial.X : Poly)).det 
   rw [map_transition, Polynomial.coe_evalRingHom, Polynomial.eval_X,
     ← (Int.castRingHom ℚ).map_zero, ← map_transition] at e
   change ((Int.castRingHom ℚ).mapMatrix (transition (0 : ℤ))).det = 0 at e
-  rw [← RingHom.map_det, transition_det_at_zero, map_one] at e
+  rw [← RingHom.map_det, detAtZero, map_one] at e
   exact one_ne_zero e
 
 private def testIndex : Fin 24 → ℕ :=
@@ -144,11 +142,6 @@ private def coefficientRows : Matrix (Fin 24) (Fin 24) ℤ :=
      0,0,0,2,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10;
      0,7,5,0,0,0,0,0,0,0,0,0,0,0,0,2,7,0,0,0,0,0,0,0;
      0,0,0,1,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5]
-
-set_option maxHeartbeats 2000000 in
--- Check each finite entry against the sequence defined by the original recurrence.
-private theorem coefficientRows_eq : coefficientRows = coefficientTest := by
-  decide +kernel
 
 private def pivotOrder : Equiv.Perm (Fin 24) :=
     Equiv.swap (1 : Fin 24) 16 *
@@ -197,45 +190,38 @@ private def elimination : Matrix (Fin 24) (Fin 24) ℤ :=
 private def triangularTest : Matrix (Fin 24) (Fin 24) ℤ :=
   elimination * coefficientRows.submatrix pivotOrder id
 
-private theorem lower_elimination : elimination.IsLowerTriangular := by
-  decide +kernel
-
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
--- Check the entries below the diagonal after the recorded row operations.
-private theorem upper_test : triangularTest.IsUpperTriangular := by
-  have h : ((List.finRange 24).all fun i => (List.finRange 24).all fun j =>
-      decide (j < i → triangularTest i j = 0)) = true := by
-    decide +kernel
-  intro i j hij
-  exact (of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp h i (by simp)) j
-    (by simp))) hij
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
--- Compute the two diagonal products from the certified triangular matrices.
-private theorem diagonal_products :
-    (∏ i : Fin 24, elimination i i) = 6 ∧
-    (∏ i : Fin 24, triangularTest i i) = 5859375000 := by
-  decide +kernel
-
-private theorem coefficientTest_det : coefficientTest.det = 976562500 := by
-  rw [← coefficientRows_eq]
-  have hsign : Equiv.Perm.sign pivotOrder = 1 := by
-    simp [pivotOrder, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
-  have h := det_of_isUpperTriangular upper_test
-  rw [diagonal_products.2, triangularTest, det_mul, det_permute, hsign,
-    det_of_isLowerTriangular elimination lower_elimination, diagonal_products.1] at h
-  norm_num at h
-  linarith
-
 private theorem bounded_relation_zero (p : Fin 12 → Poly)
     (hdegree : ∀ i, (p i).natDegree ≤ 1) (hp : (emb ∘ p) ⬝ᵥ coordinates = 0) : p = 0 := by
   let A := coefficientTest.map (Int.castRingHom ℚ)
   let v : Fin 24 → ℚ := fun j => (p (coefficientColumn j).2).coeff (coefficientColumn j).1.val
   have hA : A.det ≠ 0 := by
+    have detCoefficientTest : coefficientTest.det = 976562500 := by
+      -- Check the sampled rows against the original recurrence.
+      have rowsEq : coefficientRows = coefficientTest := by decide +kernel
+      have lower : elimination.IsLowerTriangular := by decide +kernel
+      have upper : triangularTest.IsUpperTriangular := by
+        have h : ((List.finRange 24).all fun i => (List.finRange 24).all fun j =>
+            decide (j < i → triangularTest i j = 0)) = true := by
+          decide +kernel
+        intro i j hij
+        exact (of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp h i (by simp)) j
+          (by simp))) hij
+      have diagonalProducts :
+          (∏ i : Fin 24, elimination i i) = 6 ∧
+          (∏ i : Fin 24, triangularTest i i) = 5859375000 := by
+        decide +kernel
+      rw [← rowsEq]
+      have hsign : Equiv.Perm.sign pivotOrder = 1 := by
+        simp [pivotOrder, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap']
+      have h := det_of_isUpperTriangular upper
+      rw [diagonalProducts.2, triangularTest, det_mul, det_permute, hsign,
+        det_of_isLowerTriangular elimination lower, diagonalProducts.1] at h
+      norm_num at h
+      linarith
     change ((Int.castRingHom ℚ).mapMatrix coefficientTest).det ≠ _
-    rw [← RingHom.map_det, coefficientTest_det]
+    rw [← RingHom.map_det, detCoefficientTest]
     norm_num
   have hAv : A *ᵥ v = 0 := by
     funext i

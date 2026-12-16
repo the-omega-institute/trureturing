@@ -76,8 +76,8 @@ so the first twelve scalar dilations are independent. Put
 $p_i(x)=(-1)^i\det O_{12}^{\widehat i}(x)$ by deleting row $i$.
 The operator is $\sum_{i=0}^{12}p_i(x)T^i$, where
 $Tf(x)=f(x^2)$. The top coefficient is
-$\det O_{11}(x)\det M(x^{2048})$ and evaluates to $65\bmod 101$
-at $x=2$.
+$\det O_{11}(x)\det M(x^{2048})$. At $x=2$ the factors are
+$53$ and $26$ modulo $101$, giving $65$ modulo $101$.
 
 ## Falsifier
 
@@ -115,3 +115,9 @@ evaluations certify independence and a nonzero top coefficient.
   and $s_{\mathrm{TM}}$, and their algebraic independence relative to
   the Stern generating function, remain unresolved in this assessment.
   [Question 5](https://arxiv.org/html/2612.17056v2#S13.I1.i5.p1.1)
+
+## ASSUMED-UNVERIFIED
+
+Completeness of the literature search and publication priority for the
+modulus-five order result remain unverified. The remaining minimal-equation,
+transcendence, and algebraic-independence claims are outside this settlement.

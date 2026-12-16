@@ -85,14 +85,6 @@ private def place (k : Fin 6) (u v : ℕ) : Fin 12 → ℕ :=
   if k = 5 then ![0,0,0,0,0,0,0,0,0,0,0,u]
   else fun i => if i.val = 1 + 2*k.val then u else if i.val = 2 + 2*k.val then v else 0
 
-private theorem block_routes :
-    ∀ r s : Fin 5, let w := if r = 0 then 0 else r+s
-      block r w = evenBlock (block r s) ∧ block w s = oddBlock (block r s) := by
-  decide +kernel
-
-private theorem block_frozen : ∀ r s : Fin 5, block r s = 5 ↔ r = 0 := by
-  decide +kernel
-
 set_option maxHeartbeats 4000000 in
 -- Each of the six blocks is checked against both twelve-coordinate digit rows.
 private theorem place_routes (k : Fin 6) (u v : ℕ) :
@@ -125,10 +117,16 @@ private theorem pair_digits (u v : ℕ) :
       rw [h, zero_add]
     · rw [show w = u+v from ite_eq_right (mt hr.mpr h), hadd, ite_eq_right h]
   change pairState u w = _ ∧ pairState w v = _
-  have routes := block_routes r s
+  have blockRoutes :
+      ∀ r s : Fin 5, let w := if r = 0 then 0 else r+s
+        block r w = evenBlock (block r s) ∧ block w s = oddBlock (block r s) := by
+    decide +kernel
+  have blockDivisible : ∀ r s : Fin 5, block r s = 5 ↔ r = 0 := by
+    decide +kernel
+  have routes := blockRoutes r s
   rw [← hw] at routes
   have hstate : (if block r s = 5 then u+u else u+v) = w := by
-    rw [if_congr ((block_frozen r s).trans hr) rfl rfl]
+    rw [if_congr ((blockDivisible r s).trans hr) rfl rfl]
   simp only [pairState]
   change place (block r (Fin.ofNat 5 w)) u w = _ ∧ place (block (Fin.ofNat 5 w) s) w v = _
   rw [routes.1, routes.2]
