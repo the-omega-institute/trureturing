@@ -25,7 +25,7 @@ $a_4(2n+1)=a_4(n)+a_4(n+\mathbf 1_{4\nmid a_4(n)})$ for $n\ge1$.
 | --- | --- |
 | The initial values and both branches of the original recurrence | The defining equations of `aFour` use the indicator of nondivisibility by four. |
 | The ordinary generating series | `aFourSeries` casts the natural coefficients to $\mathbb Q$. |
-| A homogeneous order-$k$ equation | `HasHomogeneousMahlerOrder` quantifies over all rational polynomials $p_0,\ldots,p_k$ with $p_k\ne0$ and requires $\sum_i p_i(x)A(x^{2^i})=0$ in $\mathbb Q[[x]]$. |
+| A homogeneous order-$k$ equation | For $k\in\mathbb N$, `HasHomogeneousMahlerOrder` requires polynomials $p_0,\ldots,p_k\in\mathbb Q[x]$ with $p_k\ne0$ and $\sum_{i=0}^k p_i(x)A(x^{2^i})=0$ in $\mathbb Q[[x]]$. |
 | An attaining operator and exclusion of every smaller order | `aFourOperator` supplies the signed minors. `ding_q5_a_four` states least order eleven and certifies that this operator satisfies the whole-series identity and has nonzero last coefficient. |
 
 ## Motivation
@@ -66,7 +66,9 @@ $41$, $44$ through $46$, and $52$. Its determinant is $84$ modulo
 $101$. Multiplying by $B$ and taking the even and odd sections of
 a relation lowers the degree bound $D>3$ to $\lfloor(D+3)/2\rfloor$.
 Since $B$ has nonzero determinant, the coefficient test thus rules
-out every nonzero polynomial row relation on $U$.
+out every nonzero polynomial row relation on $U$. The adjugate identity
+gives the needed injectivity of right multiplication by $B$ on
+$\mathbb Q[x]^{11}$.
 [Chyzak, Dreyfus, Dumas and Mezzarobba, §4, Lemma 4.1](https://arxiv.org/abs/1612.05518v2)
 
 At common dilation $2^s$, each observation row is the dilated output
@@ -85,17 +87,28 @@ proposed witness.
 
 ## Evidence
 
-The independent exact probe checked the scalar recurrence through
-index 65536 and the normalized cofactor equation through exponent
-2498. The formal proof uses the universal digit laws, the coordinate
-identity, the exact modular determinants and the adjugate identity.
-[Lean](../D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder.lean) · [Blueprint](../Blueprint/D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder.md)
+Lean checks both digit transitions and the scalar readout at every
+natural index. The order proof checks the coordinate identity, the
+modular determinant computations and the adjugate identities. The
+attaining equation holds coefficientwise in $\mathbb Q[[x]]$.
+[Digit model](../D5/S1/Recurrence/DingDualIndicator/AFourDigitModel.lean) · [Order proof](../D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder.lean) · [Blueprint](../Blueprint/D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder.md)
 
 ## Triage
 
-The result addresses the least homogeneous order and an attaining
-equation for $a_4$ in Question 5. Transcendence, algebraic independence
-and the other generating series are separate clauses.
+The twelve digit series satisfy $V_9=xV_6$ with zero-based indices.
+Removing coordinate nine gives eleven polynomially independent
+coordinates. At common dilation the level-ten observation determinant
+excludes orders through ten, and the level-eleven signed minors give
+an equation with nonzero coefficient at index eleven. The least
+homogeneous 2-Mahler order of $A$ is exactly $11$, attained by
+`aFourOperator` in
+`D5/S1/Recurrence/DingDualIndicator/AFourMahlerOrder.ding_q5_a_four`.
+
+This settles the $a_4$ minimal-equation clause of Question 5. The
+transcendence of $A$ over $\mathbb Q(x)$ and its algebraic independence
+relative to the Stern generating function remain open in this
+formalization. The minimal equations for other series are separate
+clauses.
 
 ## ASSUMED-UNVERIFIED
 
