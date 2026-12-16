@@ -566,7 +566,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   await chmod(runtime, 0o755);
   await writeFile(python, '#!/bin/sh\n' +
     'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$RUNTIME" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
+    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$FACT_INPUTS" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
     'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
     'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
@@ -576,6 +576,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
     'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
     'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
@@ -587,13 +588,18 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
+    TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
     TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const previous = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
   const last = previous + ' report-fingerprint report-source report-install report-row report-hash-stream';
-  const current = last + ' report-index report-owners report-projections';
-  for (const [op, owner, expected, commands = current] of [
+  const prior = last + ' report-index report-owners report-projections';
+  const current = prior + ' report-unit-row';
+  for (const [op, owner, expected, advertised = current] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['coordinate', '', 'report_coordinator.py coordinate', prior],
+    ['finalize-lane', '', 'report_progress.py cache-final-lane'],
+    ['finalize-lane', '', 'report_progress.py cache-final-lane', prior],
     ['coordinate', '', 'report_coordinator.py coordinate', last + ' report-index report-projections'],
     ['coordinate', '', 'report_coordinator.py coordinate', last + ' report-index'],
     ['coordinate', '', 'report_coordinator.py coordinate', last],
@@ -613,8 +619,11 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
   ]) {
     await writeFile(calls, '');
+    const commands = op === 'finalize-lane' ? '' : advertised;
     execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
-      COMMANDS: commands, ASSIGNED: op === 'reuse' && commands ? runtime : '',
+      COMMANDS: advertised, ASSIGNED: op === 'reuse' && commands ? runtime : '',
+      FACT_INPUTS: op === 'finalize-lane' ? '' : runtime,
+      UNIT_ROW: advertised.includes('report-unit-row') ? runtime : '',
       ARCHIVE: commands.includes('report-archive-checks') ? runtime : '',
       SHARD: commands.includes('report-shard') ? runtime : '',
       CONFLICTS: commands.includes('report-conflicts') ? runtime : '',
