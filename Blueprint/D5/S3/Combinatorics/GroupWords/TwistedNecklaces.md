@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/GroupWords/TwistedNecklaces.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupWords/TwistedNecklaces.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/grinberg-mao-2024-k-product-necklaces` (proved) by `D5/S3/Combinatorics/GroupWords/TwistedNecklaces.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"grinberg-mao-2024-k-product-necklaces","declaration_gid":"D5/S3/Combinatorics/GroupWords/TwistedNecklaces.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Darij Grinberg and Peter Mao (2024). *Necklaces over a group with identity product*. DOI: [10.48550/arXiv.2405.08937](https://doi.org/10.48550/arXiv.2405.08937). URL: <https://arxiv.org/abs/2405.08937>.

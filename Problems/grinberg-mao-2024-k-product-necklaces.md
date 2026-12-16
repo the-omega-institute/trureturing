@@ -57,7 +57,7 @@ classes to cyclic K-product necklaces that sends each representative to
 the cyclic class of its ordered increment word. The witness is
 `necklaceEquiv`. Ordered prefixes give its inverse and quotient induction
 gives uniqueness from the representative rule.
-[Lean source](../D5/S3/Combinatorics/GroupWords/TwistedNecklaces.lean) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/44829)
+[Lean source](../D5/S3/Combinatorics/GroupWords/TwistedNecklaces.lean) · [Frozen state](../Golden/Frozen/state/D5/S3/Combinatorics/GroupWords/TwistedNecklaces.lean.json) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/44829)
 
 ## Triage
 

@@ -41,5 +41,8 @@ internal sealed class TwistedNecklacesDocument : IScribeDocumentDefinition
                         + "and the right-rotation and common-left-multiplication orbits of vertex words in §7. "
                         + "The theorem answers the question at the end of §8 in arXiv v4, p. 24, "
                         + "and in the journal, p. 21 after Theorem 24. It includes length one and empty K."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("grinberg-mao-2024-k-product-necklaces"),
+                    ResolutionKind.Proved))), []));
 }
