@@ -115,10 +115,15 @@ private theorem pair_digits (u v : ℕ) :
   let s := Fin.ofNat 5 v
   have hr : r = 0 ↔ u % 5 = 0 := Fin.ext_iff
   let w := if u % 5 = 0 then u+u else u+v
+  have hadd (a b : ℕ) : Fin.ofNat 5 (a+b) = Fin.ofNat 5 a + Fin.ofNat 5 b := by
+    apply Fin.ext
+    exact Nat.add_mod a b 5
   have hw : Fin.ofNat 5 w = if r = 0 then 0 else r+s := by
     by_cases h : r = 0
-    · simp only [w, if_pos (hr.mp h), if_pos h, Fin.ofNat_add, ← r, h, zero_add]
-    · simp only [w, if_neg (mt hr.mpr h), if_neg h, Fin.ofNat_add, r, s]
+    · rw [show w = u+u from ite_eq_left (hr.mp h), hadd, ite_eq_left h]
+      change r+r = 0
+      rw [h, zero_add]
+    · rw [show w = u+v from ite_eq_right (mt hr.mpr h), hadd, ite_eq_right h]
   change pairState u w = _ ∧ pairState w v = _
   have routes := block_routes r s
   rw [← hw] at routes

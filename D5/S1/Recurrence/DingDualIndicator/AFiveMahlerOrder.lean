@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S1/Recurrence/DingDualIndicator/AFiveMahlerOrder
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.RingTheory.PowerSeries.Expand, mathlib/module/Mathlib.RingTheory.LaurentSeries]
+   anchors: [mathlib/module/Mathlib.RingTheory.LaurentSeries]
    utility: none
    digest: Ding’s original modulus-five series has least homogeneous 2-Mahler order twelve. -/
 
@@ -17,7 +17,7 @@ open Matrix
 
 namespace D5.S1.Recurrence.DingDualIndicator.AFive
 
-open private AFour.signedMinors AFour.signedMinors_mul AFour.det_ne_zero_of_evaluation
+open private signedMinors signedMinors_mul det_ne_zero_of_evaluation
   from D5.S1.Recurrence.DingDualIndicator.AFourMahlerOrder
 
 private abbrev Series := PowerSeries ℚ
@@ -26,28 +26,37 @@ private abbrev F := ZMod 101
 
 -- Store each entry at a level before computing the next level.
 private def observationRows {R : Type*} [CommRing R] (x : R) :
-    (s : ℕ) → Vector (Vector R 12) (s+1)
-  | 0 => #v[Vector.ofFn output]
+    (s : ℕ) → Vector (Vector R 12) (s + 1)
+  | 0 => Vector.ofFn fun _ => Vector.ofFn output
   | s+1 =>
     let prev := observationRows x s
     let step := transition (x^(2^s))
-    Vector.ofFn (Fin.snoc (fun i => Vector.ofFn (prev[i.val].get ᵥ* step))
+    Vector.ofFn (Fin.snoc (fun i => Vector.ofFn ((prev.get i).get ᵥ* step))
       (Vector.ofFn output))
 
 /-- Observation rows at common dilation \(2^s\), ordered by increasing dilation. -/
 irreducible_def observation {R : Type*} [CommRing R] (x : R) (s : ℕ) :
-    Matrix (Fin (s+1)) (Fin 12) R :=
+    Matrix (Fin (s + 1)) (Fin 12) R :=
   of fun i j => ((observationRows x s).get i).get j
+
+private theorem get_ofFn {α : Type*} {n : ℕ} (f : Fin n → α) (i : Fin n) :
+    (Vector.ofFn f).get i = f i := by
+  change (Vector.ofFn f)[i.val]'i.isLt = f i
+  rw [Vector.getElem_ofFn]
 
 private theorem observation_last {R : Type*} [CommRing R] (x : R) (s : ℕ) :
     observation x s (Fin.last s) = output := by
-  cases s <;> funext j <;> simp [observation_def, observationRows, Vector.get]
+  rw [observation_def]
+  cases s <;> funext j <;>
+    simp only [observationRows, of_apply, get_ofFn, Fin.snoc_last]
 
 private theorem observation_prefix {R : Type*} [CommRing R] (x : R) (s : ℕ) :
-    (observation x (s+1)).submatrix Fin.castSucc id =
+    (observation x (s + 1)).submatrix Fin.castSucc id =
       observation x s * transition (x^(2^s)) := by
+  rw [observation_def x (s + 1), observation_def x s]
   funext i j
-  simp [observation_def, observationRows, Vector.get, mul_apply, vecMul, dotProduct]
+  simp only [observationRows, Matrix.submatrix_apply, id_eq, of_apply, get_ofFn,
+    Fin.snoc_castSucc, Matrix.mul_apply, vecMul, dotProduct]
 
 private theorem output_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     f ∘ (output : Fin 12 → R) = output := by
@@ -59,7 +68,10 @@ private theorem map_observation {R S : Type*} [CommRing R] [CommRing S]
   induction s with
   | zero =>
     funext i j
-    have e : i = Fin.last 0 := Subsingleton.elim _ _
+    have e : i = Fin.last 0 := by
+      apply Fin.ext
+      have hi := i.isLt
+      simp at hi ⊢
     simp only [e, Matrix.map_apply, observation_last]
     exact congrFun (output_map f) j
   | succ s ih =>
@@ -69,46 +81,59 @@ private theorem map_observation {R S : Type*} [CommRing R] [CommRing S]
       exact congrFun (output_map f) j
     · have h₁ := congrFun (congrFun (observation_prefix x s) k) j
       have h₂ := congrFun (congrFun (observation_prefix (f x) s) k) j
-      change observation x (s+1) k.castSucc j = _ at h₁
-      change observation (f x) (s+1) k.castSucc j = _ at h₂
-      rw [Matrix.map_apply, h₁, h₂, ← Matrix.map_apply, RingHom.mapMatrix_mul,
-        ih, map_transition, map_pow]
+      change observation x (s + 1) k.castSucc j = _ at h₁
+      change observation (f x) (s + 1) k.castSucc j = _ at h₂
+      rw [Matrix.map_apply, h₁, h₂, RingHom.map_matrix_mul, ih, map_transition, map_pow]
 
 private theorem dilate_coordinates (s : ℕ) : dilate s ∘ coordinates =
-    transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s+1) ∘ coordinates) := by
-  have h := congrArg (fun v => dilate s ∘ v) coordinates_recurrence
-  rw [RingHom.map_mulVec, map_transition, dilate_X] at h
-  simpa only [Function.comp_assoc, Function.comp_def, ← dilate_succ] using h
+    transition ((PowerSeries.X : Series)^(2^s)) *ᵥ (dilate (s + 1) ∘ coordinates) := by
+  funext i
+  change (dilate s).toRingHom (coordinates i) = _
+  rw [congrFun coordinates_recurrence i, RingHom.map_mulVec, map_transition]
+  change (transition (dilate s PowerSeries.X) *ᵥ _) i = _
+  rw [dilate_X]
+  have h : (dilate s).toRingHom ∘ (twice ∘ coordinates) = dilate (s + 1) ∘ coordinates :=
+    funext fun j => (dilate_succ s (coordinates j)).symm
+  rw [h]
 
-private theorem read_dilate (s : ℕ) : dilate s aFiveSeries = output ⬝ᵥ (dilate s ∘ coordinates) := by
+private theorem read_dilate (s : ℕ) :
+    dilate s aFiveSeries = output ⬝ᵥ (dilate s ∘ coordinates) := by
+  change (dilate s).toRingHom aFiveSeries = _
   rw [series_output, RingHom.map_dotProduct, output_map]
+  rfl
 
-private theorem observation_series (s : ℕ) (i : Fin (s+1)) :
+private theorem observation_series (s : ℕ) (i : Fin (s + 1)) :
     dilate i.val aFiveSeries =
       observation (PowerSeries.X : Series) s i ⬝ᵥ (dilate s ∘ coordinates) := by
   induction s with
   | zero =>
-    have e : i = Fin.last 0 := Subsingleton.elim _ _
+    have e : i = Fin.last 0 := by
+      apply Fin.ext
+      have hi := i.isLt
+      simp at hi ⊢
     rw [e, observation_last]
     exact read_dilate 0
   | succ s ih =>
     refine Fin.lastCases ?_ (fun k => ?_) i
     · rw [observation_last]
-      exact read_dilate (s+1)
+      exact read_dilate (s + 1)
     · rw [show k.castSucc.val = k.val from rfl, ih k, dilate_coordinates s,
         dotProduct_mulVec]
       congr 1
       exact (congrFun (observation_prefix (PowerSeries.X : Series) s) k).symm
 
-private theorem scalar_relation (s : ℕ) (p : Fin (s+1) → Poly) :
+private theorem scalar_relation (s : ℕ) (p : Fin (s + 1) → Poly) :
     (emb ∘ p) ⬝ᵥ (fun i => dilate i.val aFiveSeries) =
       (emb ∘ (p ᵥ* observation (Polynomial.X : Poly) s)) ⬝ᵥ (dilate s ∘ coordinates) := by
-  rw [show (fun i : Fin (s+1) => dilate i.val aFiveSeries) =
+  rw [show (fun i : Fin (s + 1) => dilate i.val aFiveSeries) =
     observation (PowerSeries.X : Series) s *ᵥ (dilate s ∘ coordinates) from
       funext (observation_series s), dotProduct_mulVec]
   congr 1
+  funext i
+  symm
+  change emb ((p ᵥ* observation (Polynomial.X : Poly) s) i) = _
   rw [RingHom.map_vecMul, map_observation]
-  rfl
+  simp [emb]
 
 private def observationAtTwoRows : Vector (Vector F 12) 12 :=
   #v[#v[14,18,18,63,56,100,57,70,31,44,51,48],
@@ -151,16 +176,6 @@ private theorem transition_at_last : (transition ((2 : F)^(2^11))).det = 26 := b
   rw [show (2 : F)^(2^11) = 25 by decide +kernel, det_small]
   cbv
 
-private theorem transition_last_ne_zero :
-    (transition ((Polynomial.X : Poly)^(2^11))).det ≠ 0 := by
-  refine det_ne_zero_of_evaluation _ (transition ((2 : ℤ)^(2^11)))
-    (transition ((2 : F)^(2^11))) 2 ?_ ?_ ?_
-  · rw [map_transition, map_transition, map_pow, map_pow, Polynomial.coe_evalRingHom,
-      Polynomial.eval_X, map_ofNat]
-  · rw [map_transition, map_pow, map_ofNat]
-  · rw [transition_at_last]
-    decide
-
 /-- The coefficient of each dilation is the signed maximal minor deleting that row. -/
 noncomputable def aFiveOperator : Fin 13 → Polynomial ℚ :=
   signedMinors (observation (Polynomial.X : Poly) 12)
@@ -169,22 +184,36 @@ private theorem last_minor {R : Type*} [CommRing R] (x : R) :
     signedMinors (observation x 12) (Fin.last 12) =
       (observation x 11).det * (transition (x^(2^11))).det := by
   rw [signedMinors, Fin.succAbove_last, observation_prefix, Matrix.det_mul]
-  simp [Fin.last]
+  rw [Fin.val_last, (show Even (12 : ℕ) by decide).neg_one_pow, one_mul]
 
 private theorem last_minor_at_two :
     signedMinors (observation (2 : F) 12) (Fin.last 12) = 65 := by
   rw [last_minor, observation_at_two, transition_at_last]
   decide +kernel
 
+private theorem transition_last_ne_zero :
+    (transition ((Polynomial.X : Poly)^(2^11))).det ≠ 0 := by
+  refine det_ne_zero_of_evaluation _ (transition ((2 : ℤ)^(2^11)))
+    (transition ((2 : F)^(2^11))) 2 ?_ ?_ ?_
+  · rw [map_transition, map_transition, map_pow, map_pow, Polynomial.coe_evalRingHom,
+      Polynomial.eval_X, map_ofNat]
+  · rw [map_transition, map_pow, map_ofNat]
+  · intro h
+    have hlast := last_minor_at_two
+    rw [last_minor, h, mul_zero] at hlast
+    exact (by decide : (0 : F) ≠ 65) hlast
+
+set_option maxRecDepth 16000 in
 private theorem operator_spec :
     aFiveOperator (Fin.last 12) ≠ 0 ∧
       (∑ i : Fin 13, (aFiveOperator i : PowerSeries ℚ) * dilate i.val aFiveSeries) = 0 := by
   constructor
   · rw [aFiveOperator, last_minor]
     exact mul_ne_zero observation_det_ne_zero transition_last_ne_zero
-  · change (emb ∘ aFiveOperator) ⬝ᵥ (fun i => dilate i.val aFiveSeries) = 0
-    rw [scalar_relation, aFiveOperator, signedMinors_mul]
-    simp [dotProduct, emb]
+  · have h : (emb ∘ aFiveOperator) ⬝ᵥ (fun i => dilate i.val aFiveSeries) = 0 := by
+      rw [scalar_relation, aFiveOperator, signedMinors_mul]
+      simp [dotProduct, emb]
+    simpa only [dotProduct, Function.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply] using h
 
 private theorem independent_observations (p : Fin 12 → Poly)
     (hp : (emb ∘ p) ⬝ᵥ (fun i => dilate i.val aFiveSeries) = 0) : p = 0 := by
@@ -204,23 +233,35 @@ private theorem exclude_lower (k : ℕ) (hk : k < 12)
   have hq : (emb ∘ q) ⬝ᵥ (fun i => dilate i.val aFiveSeries) = 0 := by
     rw [dotProduct, ← Finset.sum_subset (Finset.subset_univ (Finset.univ.map e))]
     · rw [Finset.sum_map]
-      simpa only [Function.comp_apply, q, e.injective.extend_apply, emb, dilate, expand]
+      have he (i : Fin (k+1)) : (e i).val = i.val := rfl
+      simpa only [Function.comp_apply, q, e.injective.extend_apply, he, emb,
+        Polynomial.coeToPowerSeries.ringHom_apply, dilate, expand]
         using hp
     · intro i _ hi
-      rw [Function.comp_apply, q, Function.extend_apply' _ _ _ (by simpa using hi),
-        Pi.zero_apply, map_zero, zero_mul]
+      have hq_i : q i = 0 :=
+        Function.extend_apply' p (0 : Fin 12 → Poly) i (by simpa using hi)
+      simp [Function.comp_apply, hq_i]
   have he := congrFun (independent_observations q hq) (e (Fin.last k))
   exact hnz ((e.injective.extend_apply p 0 (Fin.last k)).symm.trans he)
+
+private noncomputable abbrev seriesL : Series →+* ℚ⸨X⸩ := HahnSeries.ofPowerSeries ℤ ℚ
+
+private noncomputable def toL : RatFunc ℚ →+* ℚ⸨X⸩ :=
+  IsFractionRing.lift (g := seriesL.comp emb)
+    ((HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := ℚ)).comp
+      (Polynomial.coe_injective ℚ))
+
+private theorem toL_polynomial (p : Poly) :
+    toL (algebraMap Poly (RatFunc ℚ) p) = seriesL (emb p) := by
+  exact IsLocalization.lift_eq _ p
 
 /-- Orders with rational-function coefficients acting in the Laurent series field at zero. -/
 def rationalOrders (f : PowerSeries ℚ) : Set ℕ :=
   {k | ∃ p : Fin (k+1) → RatFunc ℚ, p (Fin.last k) ≠ 0 ∧
-    (∑ i, (p i : ℚ⸨X⸩) * (dilate i.val f : ℚ⸨X⸩)) = 0}
+    (∑ i, toL (p i) * seriesL (dilate i.val f)) = 0}
 
 private theorem rational_order_iff (f : Series) (k : ℕ) :
     k ∈ rationalOrders f ↔ HasHomogeneousMahlerOrder f k := by
-  let toL := algebraMap (RatFunc ℚ) ℚ⸨X⸩
-  let seriesL := algebraMap (PowerSeries ℚ) ℚ⸨X⸩
   change (∃ p : Fin (k+1) → RatFunc ℚ, p (Fin.last k) ≠ 0 ∧
       (∑ i, toL (p i) * seriesL (dilate i.val f)) = 0) ↔ _
   constructor
@@ -229,26 +270,26 @@ private theorem rational_order_iff (f : Series) (k : ℕ) :
       (nonZeroDivisors Poly) p
     choose b hb using hd
     have he (i : Fin (k+1)) :
-        toL (algebraMap Poly (RatFunc ℚ) (b i)) =
-          toL (algebraMap Poly (RatFunc ℚ) d.val) * toL (p i) := by
-      rw [hb i, Algebra.smul_def, map_mul]
+        algebraMap Poly (RatFunc ℚ) (b i) = algebraMap Poly (RatFunc ℚ) d.val * p i := by
+      simpa only [Algebra.smul_def] using hb i
+    have hden : algebraMap Poly (RatFunc ℚ) d.val ≠ 0 :=
+      fun hz => nonZeroDivisors.ne_zero d.property
+        ((IsFractionRing.injective Poly (RatFunc ℚ)) (by simp [hz]))
     refine ⟨b, ?_, ?_⟩
     · intro hz
-      have htop := hb (Fin.last k)
-      rw [hz, map_zero, Algebra.smul_def, mul_eq_zero] at htop
-      exact htop.elim (fun hd₀ => nonZeroDivisors.ne_zero d.property
-        ((IsFractionRing.injective Poly (RatFunc ℚ)) (by simpa using hd₀))) hp
-    · apply IsFractionRing.injective Series ℚ⸨X⸩
-      simp only [map_zero, map_sum, map_mul]
-      change (∑ i : Fin (k+1), seriesL ((b i : Poly) : Series) * seriesL (dilate i.val f)) = 0
-      simpa only [seriesL, toL, RatFunc.coe_coe, RatFunc.coe_def, RatFunc.coePolynomial,
-        he, mul_assoc, ← Finset.mul_sum, h, mul_zero]
+      have ht := he (Fin.last k)
+      rw [hz, map_zero] at ht
+      exact mul_ne_zero hden hp ht.symm
+    · apply HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := ℚ)
+      change seriesL (∑ i : Fin (k+1), emb (b i) * dilate i.val f) = seriesL 0
+      simp only [map_zero, map_sum, map_mul, ← toL_polynomial, he, mul_assoc,
+        ← Finset.mul_sum, h, mul_zero]
   · rintro ⟨p, hp, h⟩
     refine ⟨fun i => algebraMap Poly (RatFunc ℚ) (p i), ?_, ?_⟩
     · exact fun hz => hp ((IsFractionRing.injective Poly (RatFunc ℚ)) (by simpa using hz))
     · have h' := congrArg seriesL h
-      simpa only [seriesL, toL, map_zero, map_sum, map_mul, RatFunc.coe_coe,
-        RatFunc.coe_def, RatFunc.coePolynomial, dilate, expand] using h'
+      simpa only [map_zero, map_sum, map_mul, toL_polynomial, emb,
+        Polynomial.coeToPowerSeries.ringHom_apply, dilate, expand] using h'
 
 /-- The signed-minor operator attains order twelve, which is least over both coefficient rings. -/
 theorem ding_q5_a_five :
