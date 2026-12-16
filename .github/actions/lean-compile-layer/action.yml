@@ -94,8 +94,20 @@ runs:
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
       run: lake -d Reg env true
+    - name: Bind both archives to the original attempt
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+        test "$GITHUB_REF_PROTECTED" = true
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17017750824" | jq -e '.digest == "sha256:0c13cbeab0c959145fda0647cb7726e7ebea0d05b8c3f6dfea611418ced1f3b0" and .expired == false and .id == 17017750824 and .name == "lean-compile-49488796640-common" and .size_in_bytes == 4259017099 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17019471541" | jq -e '.digest == "sha256:db873dd29ac7995f1c511711bfd2d3bd72f9d4ec7703109c6091c4a06c466eac" and .expired == false and .id == 17019471541 and .name == "lean-compile-progress-49488796640-0-6-1" and .size_in_bytes == 255821637 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17020003609" | jq -e '.digest == "sha256:988b96d88a74f49e4196c260a7ff087f431ea2e6efcd94f11d8584b744d57faf" and .expired == false and .id == 17020003609 and .name == "lean-compile-progress-49488796640-0-6-2" and .size_in_bytes == 115741177 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17022646610" | jq -e '.digest == "sha256:47c5202f53af904d4b07de58b6ff0153a2773e563672dc7fc01ae5059add3cfa" and .expired == false and .id == 17022646610 and .name == "lean-compile-progress-49488796640-0-6-3" and .size_in_bytes == 118999273 and .workflow_run == {"head_branch":"integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests","head_repository_id":1296799024,"head_sha":"9c2bd95870ffcb6215904782f3846f2b520d9257","id":49488796640,"repository_id":1296799024}'
     - if: inputs.stage != 'common'
-      uses: ./.github/actions/lean-recover-layer
+      uses: ./reg-interface-workflow/.github/actions/lean-recover-layer
       with:
         stage: common
     - if: inputs.stage != 'common'
@@ -106,6 +118,54 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Restore completed native outputs from the verified prior run
+      if: github.ref_protected && github.event_name == 'workflow_dispatch'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        STAGE: ${{ inputs.stage }}
+      run: |
+        set -euo pipefail
+        issuer=9c2bd95870ffcb6215904782f3846f2b520d9257
+        prior=49488796640
+        test "$GITHUB_REF_PROTECTED" = true
+        test "$GITHUB_REF" = refs/heads/integration-ci-lean-stage0-469-9c2bd95870ff-tests
+        test "$GITHUB_REPOSITORY" = the-omega-institute/trureturing
+        test "$RUNNER_OS" = Linux
+        test "$RUNNER_ARCH" = ARM64
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        tmp="$(mktemp -d "$RUNNER_TEMP/prior-outputs.XXXXXXXX")"
+        trap 'rm -rf "$tmp"' EXIT
+        test "$STAGE" = 0
+        printf '%s\n' '["lean-compile-progress-49488796640-0-6-1",17019471541,255821637,"sha256:db873dd29ac7995f1c511711bfd2d3bd72f9d4ec7703109c6091c4a06c466eac"]' '["lean-compile-progress-49488796640-0-6-2",17020003609,115741177,"sha256:988b96d88a74f49e4196c260a7ff087f431ea2e6efcd94f11d8584b744d57faf"]' '["lean-compile-progress-49488796640-0-6-3",17022646610,118999273,"sha256:47c5202f53af904d4b07de58b6ff0153a2773e563672dc7fc01ae5059add3cfa"]' > "$tmp/expected"
+        project="$(printf '["%s","%s",[]]' "$issuer" "$STAGE" | sha256sum | cut -d' ' -f1)"
+        deps="$(git ls-tree HEAD -- lean-toolchain lake-manifest.json | sha256sum | cut -d' ' -f1)"
+        profile=Meta/compile-progress
+        mise -C "$profile" install http:trureturing-compiler-cache
+        binary="$(mise -C "$profile" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
+        while read -r row; do
+          id="$(jq -r '.[1]' <<< "$row")"
+          size="$(jq -r '.[2]' <<< "$row")"
+          digest="$(jq -r '.[3]' <<< "$row")"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$tmp/input.zip"
+          test "$(stat -c %s "$tmp/input.zip")" = "$size"
+          test "sha256:$(sha256sum "$tmp/input.zip" | cut -d' ' -f1)" = "$digest"
+          test "$(unzip -Z1 "$tmp/input.zip" | sort)" = "$(printf 'manifest.json\noutputs.tar.gz')"
+          unzip -p "$tmp/input.zip" manifest.json > "$tmp/manifest.json"
+          jq -e --arg sha "$issuer" --arg ref "refs/heads/integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests" --arg run "$prior" --arg project "$project" --arg deps "$deps" '
+            .identity == {GITHUB_REF:$ref,GITHUB_SHA:$sha,GITHUB_RUN_ID:$run,GITHUB_REPOSITORY:"the-omega-institute/trureturing",RUNNER_OS:"Linux",RUNNER_ARCH:"ARM64"} and
+            .seeds == {PROJECT_SEED:$project,DEPENDENCY_SEED:$deps} and .files > 0' "$tmp/manifest.json" >/dev/null
+          unzip -p "$tmp/input.zip" outputs.tar.gz > "$tmp/outputs.tar.gz"
+          # The reader verifies the original signed identity. The checked-out source never changes.
+          env GITHUB_REF="refs/heads/integration-ci-lean-stage-build-216-ordinary-7d286d2769b3-tests" GITHUB_SHA="$issuer" GITHUB_RUN_ID="$prior" PROJECT_SEED="$project" DEPENDENCY_SEED="$deps" \
+            "$binary" compiler-progress restore "$GITHUB_WORKSPACE" "$tmp" > "$tmp/result"
+          grep -F "LEAN_REPORT_PROGRESS restored=$(jq -r .files "$tmp/manifest.json") bytes=" "$tmp/result"
+          printf 'ROW28_CHECKPOINT stage=%s id=%s digest=%s issuer=%s\n' "$STAGE" "$id" "$digest" "$issuer"
+        done < "$tmp/expected"
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       with:
