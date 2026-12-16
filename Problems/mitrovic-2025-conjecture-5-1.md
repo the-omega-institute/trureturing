@@ -32,7 +32,7 @@ A compatible family must have both full coverage by its inclusion-minimal member
 
 ## Evidence
 
-The Lean module proves the equivalence between compatibility on induced consecutive blocks and hitting the intervals of reversed pairs. It checks the two-chain partial order, the complete compatible family, the minimal members, and the integer sum. Its public theorem has type `¬ claim`. [Lean module](../D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.md)
+The Lean module proves the equivalence between compatibility on induced consecutive blocks and hitting the intervals of reversed pairs. It checks the two-chain partial order, the complete compatible family, the minimal members, and the integer sum. Its public theorem has type `¬ claim`. [Lean module](../D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.md) · [Frozen state](../Golden/Frozen/state/D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.lean.json)
 
 ## Triage
 

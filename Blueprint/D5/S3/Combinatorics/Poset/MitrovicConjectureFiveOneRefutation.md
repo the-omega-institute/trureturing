@@ -26,6 +26,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mitrovic-2025-conjecture-5-1` (refuted) by `D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mitrovic-2025-conjecture-5-1","declaration_gid":"D5/S3/Combinatorics/Poset/MitrovicConjectureFiveOneRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Stefan Mitrović (2025). *Linear function of a poset*. DOI: [10.48550/arXiv.2504.20975](https://doi.org/10.48550/arXiv.2504.20975). URL: <https://arxiv.org/abs/2504.20975v1>.

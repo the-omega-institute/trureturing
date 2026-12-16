@@ -36,5 +36,8 @@ internal sealed class MitrovicConjectureFiveOneRefutationDocument : IScribeDocum
                         "Use the disjoint chains 5 < 3 < 1 and 4 < 2 and list the labels as (1, 2, 3, 4, 5). With one-based numbering of borders, reversed pairs at distance two require hits on {1, 2}, {2, 3}, and {3, 4}. The remaining reversed pair (1, 5) requires a hit on all four borders taken as an interval, which any set meeting those three requirements already achieves.")),
                     Paragraph(Text(
                         "The inclusion-minimal compatible sets are {1, 3}, {2, 3}, and {2, 4}. Their union contains every border. The compatible family consists of these three pairs, all four triples, and the full set. Their signed contributions add to 3 − 4 + 1 = 0."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mitrovic-2025-conjecture-5-1"),
+                    ResolutionKind.Refuted)))));
 }
