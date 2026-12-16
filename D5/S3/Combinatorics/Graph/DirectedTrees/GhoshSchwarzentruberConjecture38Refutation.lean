@@ -142,10 +142,11 @@ open Finset
 namespace Ghosh38
 
 /-- The proportion of equally weighted outcomes satisfying an event. -/
-private noncomputable def proportion {Ω : Type} [Fintype Ω] (event : Ω → Prop) : ℝ := by
+noncomputable def proportion {Ω : Type} [Fintype Ω] (event : Ω → Prop) : ℝ := by
   exact (Nat.card {ω // event ω} : ℝ) / Fintype.card Ω
 
-private theorem proportion_congr {Ω Ω' : Type} [Fintype Ω] [Fintype Ω']
+/-- An event has the same proportion under an equivalence of finite sample spaces. -/
+theorem proportion_congr {Ω Ω' : Type} [Fintype Ω] [Fintype Ω']
     (e : Ω ≃ Ω') {event : Ω → Prop} {event' : Ω' → Prop}
     (he : ∀ ω, event ω ↔ event' (e ω)) : proportion event = proportion event' := by
   simp only [proportion, Nat.card_congr (e.subtypeEquiv he), Fintype.card_congr e]
@@ -187,7 +188,8 @@ private theorem card_leafBlock (m : ℕ) : Fintype.card (LeafBlock m) = 4 ^ m :=
   rw [← mul_pow]
   rfl
 
-private abbrev Atom := Bool
+/-- The two-atom alphabet of the counting-modal grammar. -/
+abbrev Atom := Bool
 
 /-- A level at the root, an indexed child level, and an indexed leaf block at every child. -/
 private abbrev Vertex (r m : ℕ) := Unit ⊕ (Fin r ⊕ (Fin r × Fin m))
@@ -289,14 +291,15 @@ open scoped Topology
 
 namespace Ghosh38
 
-/- The paper's two mutually recursive syntactic categories on the two-atom alphabet. -/
 mutual
-  private inductive Formula where
+  /-- Counting-modal formulas on the two-atom alphabet. -/
+  inductive Formula where
     | atom (p : Atom)
     | neg (f : Formula)
     | or (f g : Formula)
     | nonneg (e : Expr)
-  private inductive Expr where
+  /-- Integer-valued expressions in the counting-modal grammar. -/
+  inductive Expr where
     | const (c : ℤ)
     | indicator (f : Formula)
     | count (f : Formula)
@@ -346,15 +349,16 @@ mutual
     | .scale _ e => e.atoms
 end
 
-/- Truth conditions with exactly the indicated immediate successors. -/
 mutual
-  private def Formula.eval {V : Type} (succ : V → Finset V) (v : V → Atom → Bool) :
+  /-- Evaluate a formula using the indicated valuations and immediate successors. -/
+  def Formula.eval {V : Type} (succ : V → Finset V) (v : V → Atom → Bool) :
       Formula → V → Bool
     | .atom a, w => v w a
     | .neg f, w => !(f.eval succ v w)
     | .or f g, w => f.eval succ v w || g.eval succ v w
     | .nonneg e, w => decide (0 ≤ e.eval succ v w)
-  private def Expr.eval {V : Type} (succ : V → Finset V) (v : V → Atom → Bool) :
+  /-- Evaluate an integer expression, counting only the indicated immediate successors. -/
+  def Expr.eval {V : Type} (succ : V → Finset V) (v : V → Atom → Bool) :
       Expr → V → ℤ
     | .const c, _ => c
     | .indicator f, w => if f.eval succ v w then 1 else 0
