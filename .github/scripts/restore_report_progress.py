@@ -27,8 +27,9 @@ sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 from lean_artifact_inventory import PROJECT_BUILD, import_closure
 from lean_cache import publication_mathlib
 from lean_cache_release import remaining
+import lean_module_cache as transport
 from lean_module_cache import (
-    REPORT_READ_ERRORS, SCHEMA, checkout_targets, restore as restore_scoped, restore_artifacts,
+    REPORT_READ_ERRORS, SCHEMA, checkout_targets, restore as restore_scoped,
     shard_fingerprint, validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
@@ -43,7 +44,7 @@ LAYOUT = PROGRESS_SCHEMA + ".json"
 MAX_VERSIONS = 5
 READ_SECONDS = 120
 # These keywords are present in pins that support independently verified reports.
-HAS_REPORT_CANDIDATES = "report_candidates" in signature(restore_artifacts).parameters
+HAS_REPORT_CANDIDATES = "report_candidates" in signature(transport.restore_artifacts).parameters
 HAS_TRUSTED_REPORT_CACHE = "trusted_report_cache" in signature(restore_shard).parameters
 HAS_PROJECTION_RECEIPTS = "projection_receipts" in signature(restore_shard).parameters
 READ_ERRORS = REPORT_READ_ERRORS + (AttributeError, HTTPException, IndexError, RuntimeError, zlib.error)
@@ -615,6 +616,62 @@ def restore_pr_reports(root, bridge, mathlib, modules, targets, roots, reports, 
     if restored:
         result.update(actions_cache_module_names=sorted(restored), restored_module_names=sorted(restored))
     return result
+
+
+def restore_artifacts(root, modules, targets, index, names, remote, destination, kind, **options):
+    runtime = os.environ.get("TRURETURING_REPORT_INDEX")
+    if (kind != "report" or not runtime or not index or runtime != os.environ.get("TRURETURING_REPORT_SHARD")
+            or options.keys() - {"restored", "report_candidates"} or not hasattr(transport, "downloaded_shards")):
+        return transport.restore_artifacts(root, modules, targets, index, names, remote, destination, kind, **options)
+    if index["schema"] != SCHEMA or index.get("kind") not in (None, "report"):
+        raise ValueError("unexpected report publication schema")
+    restored = options.get("restored")
+    if restored is None:
+        restored = set()
+    capture = options.get("report_candidates", False)
+    rows = {}
+    for name in names:
+        published = index["targets"].get(name)
+        previous = None if published is None else [published["key"], published["shard"], "report_inputs" in published]
+        rows[name] = [targets.get(name, {}).get("key"), previous]
+    plan = _archive_checks(runtime)("report-index", [index.get("kind") == "report", capture, rows])
+    if plan is None:
+        raise ValueError("invalid published report selection")
+    selected, candidates, reasons = plan
+    for name, reason in reasons.items():
+        transport.observe_restore(kind, name, reason)
+    if not selected:
+        return restored
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
+        for group, members, row, archive, source, size, download_ns in transport.downloaded_shards(
+                index, dict(selected), kind, remote, temporary):
+            staged = set(members).intersection(candidates)
+            started = time.monotonic_ns()
+            try:
+                if staged:
+                    # A mismatched projection is evidence only, never an exact cache hit.
+                    added = restore_shard(archive, row, members, modules, destination, root=root, kind=kind,
+                                          report_candidates=staged, projection_receipts=True)
+                elif row.get("artifact_kind") == "report":
+                    added = install_report_archive(root, archive, row, members, modules, destination,
+                                                   row["fingerprint"], projection_receipts=capture)
+                else:
+                    added = restore_shard(archive, row, members, modules, destination, root=root, kind=kind)
+            except REPORT_READ_ERRORS:
+                for name in members:
+                    transport.observe_restore(kind, name, "restore-failed")
+                transport.observe_transfer(kind, group, members, source, size, download_ns,
+                                           time.monotonic_ns() - started, "failed")
+                raise
+            transport.observe_transfer(kind, group, members, source, size, download_ns,
+                                       time.monotonic_ns() - started, "completed")
+            archive.unlink(missing_ok=True)
+            for name in members:
+                status = "candidate-staged" if name in staged else "installed" if name in added else "conflict"
+                transport.observe_restore(kind, name, status)
+            restored.update(added - staged)
+    return restored
 
 
 def promoted_reports(root, mathlib, modules, targets, wanted, restored, *, report_candidates=False):
