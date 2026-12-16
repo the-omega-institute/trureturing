@@ -1417,6 +1417,38 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
   assert.match(empty.stdout, /No published module cache yet/);
 });
 
+test('Omega restores a nonempty fixed assignment through the scoped publication profile', async t => {
+  const { root, env, run } = await fixture(t);
+  const file = join(root, 'batch targets.txt');
+  const version = 'lean-modules-' + 'b'.repeat(40);
+  const profile = join(root, 'Meta/omega-published-restore');
+  Object.assign(env, { GITHUB_JOB: 'omega-batch', INPUT_VERSION: version, 'INPUT_TARGETS-FILE': file });
+  await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
+const fs = require('node:fs');
+fs.writeFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
+  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]));
+if (process.env.FAIL_RESTORE) process.exit(9);
+`, { mode: 0o755 });
+  await writeFile(file, '  \n');
+  assert.equal(run('pull_request', 'restore-published').status, 0);
+  await assert.rejects(readFile(join(root, 'invocation')), { code: 'ENOENT' });
+  await writeFile(file, 'D5.S0.Foo.Root\n');
+  for (const [event, flag, seeded] of [['pull_request', 'true', true], ['push', 'true', false],
+    ['pull_request', 'false', false]]) {
+    env['INPUT_LAKE-SEED'] = flag;
+    const result = run(event, 'restore-published');
+    assert.equal(result.status, 0, result.stderr);
+    const args = ['-C', profile, 'exec', 'http:trureturing-compiler-cache', 'http:trureturing-compiled-judge-runtime',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'restore-published-compiler', version, file];
+    if (seeded) args.push('--lake-seed');
+    args.push('--reports', 'trureturing-compiled-judge-runtime');
+    assert.deepEqual(JSON.parse(await readFile(join(root, 'invocation'), 'utf8')),
+      [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')]);
+  }
+  env.FAIL_RESTORE = '1';
+  assert.notEqual(run('push', 'restore-published').status, 0);
+});
+
 test('Lake seeds require PR opt-in and admit the Omega plan’s pinned compiler version', async t => {
   const { root, env, run } = await fixture(t);
   const directory = join(root, 'tools/scripts/worktree');

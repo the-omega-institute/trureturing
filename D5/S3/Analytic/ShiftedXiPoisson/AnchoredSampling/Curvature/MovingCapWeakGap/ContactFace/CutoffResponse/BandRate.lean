@@ -279,7 +279,7 @@ private theorem chord_bound_from_polar_distance {r s a b θ φ : ℝ}
   rw [div_pow, le_div_iff₀ (sq_pos_of_pos ha)]
   nlinarith only [hcd,hdist,sq_nonneg (r-s)]
 
-private theorem polar_face_radius {H D cap r θ : ℝ}
+theorem polar_face_radius {H D cap r θ : ℝ}
     (hH : 0 < H) (hD : 0 < D) (hCap : 0 < cap) (hr : 0 ≤ r)
     (hOutside : cap < r * (cos θ / √H - sin θ / √D)) :
     let a := H * D / (H + D)
@@ -366,7 +366,7 @@ private theorem measure_face_clipped_angles
   ring
 
 
-private theorem polar_coordinates_of_affine_face {H D X Y cap : ℝ} (hH : 0 < H)
+theorem polar_coordinates_of_affine_face {H D X Y cap : ℝ} (hH : 0 < H)
     (hD : 0 < D) (hCap : 0 < cap) (hDiff : X-Y = cap) :
     let a := H*D/(H+D)
     ∃ r θ : ℝ, cap * √a ≤ r ∧ θ ∈ Icc (-π) π ∧
