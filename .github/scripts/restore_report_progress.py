@@ -391,11 +391,15 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
     return restored
 
 
-def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
-                          *, destination=None, verified_shard=None, projection_receipts=False):
-    if (layout.get("schema") != PROGRESS_SCHEMA or layout.get("layout_kind") != "compiler-owners"
-            or layout.get("source") != source or layout.get("mathlib") != mathlib):
-        return
+def _owner_plan(layout, mathlib, targets, wanted):
+    if runtime := os.environ.get("TRURETURING_REPORT_OWNERS"):
+        current = {name: targets[name]["key"] for name in wanted if name in targets}
+        request = [mathlib, layout["mathlib_version"], layout["groups"], current]
+        plan = _archive_checks(runtime)("report-owners", request)
+        if plan is None:
+            raise ValueError("invalid canonical report member inputs")
+        keys, requested, expected = plan
+        return keys, set(requested), set(expected)
     # The physical compiler can split a planned owner at a namespace boundary.
     # Its canonical key identifies the owner; the archived manifest binds the
     # exact subset. Recompute its fingerprint with every published member key.
@@ -409,16 +413,25 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
             keys[n] = key
             owners[n] = owner
     requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
-    if not requested:
-        return
-    check_tag(remote, version, source)
-    plan = dict(kind="report", version=version, source_only=True)
     expected = set()
     for n in requested:
         for owner in (owners[n], *prefixes(n)):
             # The pinned compiler accepts both historical commit keys and tag keys.
             expected.update((f'{layout["mathlib_version"]}-{owner}.tar.gz-report',
                              f"{mathlib}-{owner}.tar.gz-report", f"{mathlib}-{owner}-report"))
+    return keys, requested, expected
+
+
+def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
+                          *, destination=None, verified_shard=None, projection_receipts=False):
+    if (layout.get("schema") != PROGRESS_SCHEMA or layout.get("layout_kind") != "compiler-owners"
+            or layout.get("source") != source or layout.get("mathlib") != mathlib):
+        return
+    keys, requested, expected = _owner_plan(layout, mathlib, targets, wanted)
+    if not requested:
+        return
+    check_tag(remote, version, source)
+    plan = dict(kind="report", version=version, source_only=True)
     candidates = []
     for tag, assets in remote.candidates(plan):
         overlap = expected & assets.keys()
