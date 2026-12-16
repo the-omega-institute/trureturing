@@ -17,7 +17,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.VincularStack.AdjacentPeakMachine
 
-open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213)
+open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213 has213_mono)
 
 
 
@@ -718,7 +718,7 @@ private theorem has213_insert_max_iff (u v : List ℕ) (maximum : ℕ)
       · have hm : maximum ∈ [x, y, z] := by rw [hlr]; simp
         simp [Ne.symm hx, Ne.symm hy, Ne.symm hz] at hm
   · rintro (h | h)
-    · exact h.mono ((List.sublist_cons_self _ _).append_left _)
+    · exact has213_mono h ((List.sublist_cons_self _ _).append_left _)
     · rw [pairwise_le_iff_no_descent, not_not] at h
       obtain ⟨x, y, hxy, hyx⟩ := h
       refine ⟨x, y, maximum, hxy.append (List.singleton_sublist.mpr (by simp)), hyx, ?_⟩

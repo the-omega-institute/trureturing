@@ -18,7 +18,7 @@ internal sealed class ClassicalPattern213Document : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Three entries in their original order form an occurrence when the middle "
                     + "entry is the smallest and the last is the largest."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("classical-pattern-213-sublist"),
-                DeclarationHandle.Create(Prefix + "Has213.mono"),
+                DeclarationHandle.Create(Prefix + "has213_mono"),
                 H("Containment survives sublist inclusion"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The three positions in a sublist give three positions in the original "

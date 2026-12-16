@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 
 namespace MarkedSuffix
 
-open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213)
+open D5.S3.Combinatorics.Permutation.ClassicalPattern213 (Has213 has213_mono)
 
 def Has1324 (w : List Nat) : Prop :=
   ∃ a b c d : Nat, [a,b,c,d].Sublist w ∧ a < c ∧ c < b ∧ b < d ∧ a < d
@@ -265,7 +265,7 @@ theorem filter_preserves_pattern (cut : Nat) (bs : List Block) (trail : List Nat
         rw [hword]
         exact ((List.sublist_append_right (render b) (word bs)).append_left pre).append_right trail
       have ha'' : ¬ Has213 (oldOnly cut (pre ++ word bs ++ trail)) :=
-        fun h => ha (h.mono (oldOnly_mono hsub))
+        fun h => ha (has213_mono h (oldOnly_mono hsub))
       have hi := ih hvs hds pre hpre' hend ha''
       intro h
       have hd' : Has1324 (pre ++ word bs ++ trail) := by
@@ -333,7 +333,7 @@ theorem marked_suffix_deletion (cut : Nat) (bs : List Block) (trail : List Nat)
       (by simp) (Or.inl rfl) (by simpa only [List.nil_append, hOld] using ha)
     simpa only [List.nil_append] using aux (by simpa only [List.nil_append] using hfull)
   · intro hfull hcore
-    exact hfull (hcore.mono ((word_filter_sublist bs).append_right trail))
+    exact hfull (has213_mono hcore ((word_filter_sublist bs).append_right trail))
 
 
 end MarkedSuffix

@@ -18,7 +18,7 @@ def Has213 (word : List Nat) : Prop :=
   ∃ first second third : Nat, [first, second, third].Sublist word ∧
     second < first ∧ first < third
 
-theorem Has213.mono {subword word : List Nat} (occurrence : Has213 subword)
+theorem has213_mono {subword word : List Nat} (occurrence : Has213 subword)
     (inclusion : subword.Sublist word) : Has213 word := by
   obtain ⟨first, second, third, positions, lower, upper⟩ := occurrence
   exact ⟨first, second, third, positions.trans inclusion, lower, upper⟩
