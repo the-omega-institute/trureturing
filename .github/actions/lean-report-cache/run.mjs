@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {createReadStream, createWriteStream} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
-import {spawn} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {Transform, Writable} from 'node:stream';
 import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
@@ -475,6 +475,24 @@ function python(file, args, env) {
   return runWorker('python3', ['-B', file, ...args], env);
 }
 
+function publisherFacts(helpers, env, op) {
+  // The protected owner supplies the profile, even for historical source checkouts.
+  const profile = resolve(helpers, '../../Meta/report-publisher-facts');
+  const runtime = 'trureturing-compiled-judge-runtime';
+  const tool = 'http:' + runtime;
+  const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
+    MISE_CEILING_PATHS: dirname(profile), MISE_TRUSTED_CONFIG_PATHS: profile}};
+  execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
+  const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
+  if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
+  env.TRURETURING_REPORT_FACT_INPUTS = command;
+  delete env.TRURETURING_REPORT_ASSIGNED_FACTS;
+  // The preceding runtime can derive the full graph but lacks partial assignments.
+  if (op === 'reuse' && execFileSync(command, ['--help'], options).split(/\s+/).includes('report-assigned-facts')) {
+    env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
+  }
+}
+
 async function runWorker(command, args, env) {
   // Give the worker a blocking stdout and let Node handle the runner's backpressure.
   const child = spawn(command, args, {env, stdio: ['inherit', 'pipe', 'inherit']});
@@ -540,6 +558,7 @@ async function action() {
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
+  if (['coordinate', 'backfill', 'publish', 'reuse'].includes(op)) publisherFacts(helpers, env, op);
   if (op === 'coordinate') {
     return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
   }
