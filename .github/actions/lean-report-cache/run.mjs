@@ -485,7 +485,7 @@ function publisherFacts(helpers, env, op) {
   execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
   if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
-  env.TRURETURING_REPORT_FACT_INPUTS = command;
+  delete env.TRURETURING_REPORT_FACT_INPUTS;
   delete env.TRURETURING_REPORT_ASSIGNED_FACTS;
   delete env.TRURETURING_REPORT_COMPOSER;
   delete env.TRURETURING_REPORT_ARCHIVE;
@@ -496,11 +496,15 @@ function publisherFacts(helpers, env, op) {
   delete env.TRURETURING_REPORT_SOURCE;
   delete env.TRURETURING_REPORT_INSTALL;
   delete env.TRURETURING_REPORT_ROW;
+  delete env.TRURETURING_REPORT_UNIT_ROW;
   delete env.TRURETURING_REPORT_HASH_STREAM;
   delete env.TRURETURING_REPORT_INDEX;
   delete env.TRURETURING_REPORT_OWNERS;
   delete env.TRURETURING_REPORT_PROJECTIONS;
   const commands = execFileSync(command, ['--help'], options).split(/\s+/);
+  if (commands.includes('report-unit-row')) env.TRURETURING_REPORT_UNIT_ROW = command;
+  if (op === 'finalize-lane') return;
+  env.TRURETURING_REPORT_FACT_INPUTS = command;
   if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
   if (commands.includes('report-shard')) env.TRURETURING_REPORT_SHARD = command;
   if (commands.includes('report-conflicts')) env.TRURETURING_REPORT_CONFLICTS = command;
@@ -585,7 +589,7 @@ async function action() {
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
-  if (['coordinate', 'backfill', 'publish', 'reuse'].includes(op)) publisherFacts(helpers, env, op);
+  if (['coordinate', 'backfill', 'publish', 'reuse', 'finalize-lane'].includes(op)) publisherFacts(helpers, env, op);
   if (op === 'coordinate') {
     return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
   }
