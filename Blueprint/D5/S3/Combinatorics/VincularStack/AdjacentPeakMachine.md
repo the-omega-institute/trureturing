@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/VincularStack/AdjacentPeakMachine.peak_sort
 
 *Commentary.*
 
-For each word with distinct natural-number entries, the stack output avoids 231 if and only if the input avoids 1324 and 2314. The two push guards agree whenever the incoming value is absent from the tail below the top of the stack. During a run on distinct entries, the unread input and the stack stay disjoint, which gives this hypothesis at every push. Split the input at its left-to-right minima. Each input block between minima must avoid 213. The concatenation of the corresponding outputs from the 12-stack must be decreasing. The full output of the first stack then avoids 231, so the second stack sorts it. Baril and coauthors give the classical characterization in Section 3. The transfer to the adjacent rule is derived here.
+For each word with distinct natural-number entries, the stack output avoids 231 if and only if the input avoids 1324 and 2314. The two push guards agree whenever the incoming value is absent from the tail below the top of the stack. During a run on distinct entries, the unread input and the stack stay disjoint, which gives this hypothesis at every push. Split the input at its left-to-right minima. Every input block must avoid 213, including the block after the final minimum. The concatenation of the corresponding outputs from the 12-stack must be decreasing. The full output of the first stack then avoids 231, so the second stack sorts it. Baril and coauthors give the classical characterization in Section 3. The transfer to the adjacent rule is derived here.
 
 **Theorem 1.2 (Pattern containment in a subword).**
 
