@@ -40,7 +40,17 @@ def receipt(plan, k):
     return {**row, "bytes": 16, "version": "test", "sha256": key(42)}
 
 
-class Actions:
+class CompilerRuns:
+    repo = "owner/repo"
+    workflow_id = 74
+
+    def row(self, **fields):
+        return dict(workflow_id=self.workflow_id, event="workflow_dispatch", head_branch="dev",
+                    actor={"login": "github-actions[bot]"}, repository={"full_name": self.repo},
+                    head_repository={"full_name": self.repo}, **fields)
+
+
+class Actions(CompilerRuns):
     def __init__(self, plan, latency=0):
         self.plan = plan
         self.latency = latency
@@ -63,12 +73,9 @@ class Actions:
 
     def runs(self, *args, **options):
         self.tick += 1
-        return [dict(id=run, display_title=self.title(batch, phase),
+        return [self.row(id=run, display_title=self.title(batch, phase),
                      status="completed" if self.tick >= due else "in_progress", conclusion="success")
                 for run, (batch, phase, _, due) in self.jobs.items()]
-
-    def matches(self, row, title):
-        return row["display_title"] == title
 
     def result(self, run, batch):
         assert self.jobs[run][0] == batch
@@ -78,7 +85,7 @@ class Actions:
         return {k: receipt(self.plan, k) for k in assignment}
 
 
-class MatrixActions:
+class MatrixActions(CompilerRuns):
     def __init__(self, plan, latency=1):
         self.plan = plan
         self.latency = latency
@@ -113,7 +120,7 @@ class MatrixActions:
     def run_row(self, run):
         matrix = self.matrices[run]
         terminal = all(self.tick >= due for _, _, due in matrix.values())
-        return dict(id=run, display_title=self.title(min(matrix), "matrix"),
+        return self.row(id=run, display_title=self.title(min(matrix), "matrix"),
                     status="completed" if terminal else "in_progress",
                     conclusion="success" if terminal else None)
 
@@ -129,9 +136,6 @@ class MatrixActions:
                      status="completed" if self.tick >= due else "in_progress",
                      conclusion=self.conclusions.get(batch, "success") if self.tick >= due else None)
                 for batch, (_, _, due) in self.matrices[run].items() if batch not in self.missing_jobs]
-
-    def matches(self, row, title):
-        return row["display_title"] == title
 
     def result(self, run, batch):
         self.accepted.append((run, batch))
@@ -695,7 +699,7 @@ class ScheduleTests(unittest.TestCase):
     def test_failed_physical_worker_can_have_completed_the_release_artifact(self):
         plan, pending = example([], [[]])
         github = Actions(plan)
-        github.runs = Mock(return_value=[dict(id=1001, display_title="1/shards", status="completed",
+        github.runs = Mock(return_value=[github.row(id=1001, display_title="1/shards", status="completed",
                                               conclusion="cancelled")])
         with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
             controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 1, 1,
@@ -779,7 +783,7 @@ class ScheduleTests(unittest.TestCase):
             with self.subTest(exact_title=exact_title), contextlib.redirect_stdout(io.StringIO()):
                 github = Actions(plan)
                 github.runs = Mock(return_value=[dict(id=1001, status="completed", display_title=None)])
-                github.json = Mock(return_value=dict(id=1001, status="completed", conclusion="success",
+                github.json = Mock(return_value=github.row(id=1001, status="completed", conclusion="success",
                                                      display_title=exact_title))
                 schedule = controller.Schedule(plan, pending, {})
                 if exact_title == "1/units":
@@ -1215,18 +1219,22 @@ class ApiTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "i/o timeout"):
                 self.github.runs(None, all_pages=False)
             self.assertEqual(call.call_count, 4)
-        with (patch.object(controller.subprocess, "run", return_value=timeout) as call,
+        real_run = subprocess.run
+        def timeout_for_gh(args, **options):
+            return timeout if args[0] == "gh" else real_run(args, **options)
+        with (patch.object(controller.subprocess, "run", side_effect=timeout_for_gh) as call,
               patch.object(self.github, "runs", return_value=[self.row]),
               patch.object(controller.time, "sleep")):
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
-            call.assert_called_once()
+            self.assertEqual(sum(c.args[0][0] == "gh" for c in call.call_args_list), 1)
 
     def test_wrong_repository_event_or_workflow_rejected(self):
         for field, value in (("workflow_id",75), ("event","push"), ("head_branch","feature"),
                              ("actor", None), ("head_repository", {"full_name":"other/repo"}),
                              ("head_repository", None), ("display_title","other")):
             with self.subTest(field=field):
-                self.assertFalse(self.github.matches(dict(self.row, **{field:value}), self.row["display_title"]))
+                self.assertEqual(self.github.matching_runs([dict(self.row, **{field:value})],
+                                                           self.row["display_title"]), [])
 
 
 if __name__ == "__main__":

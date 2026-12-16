@@ -52,9 +52,11 @@ def check_publisher(command, request, profile=None):
         path = Path(directory) / "request.json"
         path.write_text(json.dumps(request, separators=(",", ":")))
         result = subprocess.run([ready_publisher(profile or READY_PROFILE), command, str(path)],
-                                stderr=subprocess.PIPE, text=True)
+                                capture_output=True, text=True)
         if result.returncode:
             raise ValueError(result.stderr.strip() or f"{command} rejected the request")
+        if result.stdout:
+            return json.loads(result.stdout)
 
 
 def validate_receipts(plan, receipts, profile=None):
@@ -340,12 +342,8 @@ class GitHub(GitHubAPI):
     def title(self, batch, phase):
         return f"Compiler release {self.parent}/{self.attempt}/{batch} {phase}"
 
-    def matches(self, row, title):
-        return (row.get("workflow_id") == self.workflow_id and row.get("display_title") == title
-                and (row.get("actor") or {}).get("login") == "github-actions[bot]"
-                and row.get("event") == "workflow_dispatch" and row.get("head_branch") == "dev"
-                and (row.get("repository") or {}).get("full_name") == self.repo
-                and (row.get("head_repository") or {}).get("full_name") == self.repo)
+    def matching_runs(self, rows, title):
+        return check_publisher("select-compiler-runs", dict(dispatch=compiler_dispatch(self, title), rows=rows))
 
     def dispatch(self, batch, phase, assignment, receipts):
         inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
@@ -403,7 +401,7 @@ class GitHub(GitHubAPI):
         # A lost response or a successful 204 must not dispatch the assignment a second time.
         for delay in (1, 4, 10, 20, 40):
             time.sleep(delay)
-            matches = [row["id"] for row in self.runs(since) if self.matches(row, title)]
+            matches = self.matching_runs(self.runs(since), title)
             if len(matches) == 1:
                 return matches[0]
             if matches:
@@ -536,45 +534,21 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None, *
         heartbeat.join()
 
 
-def matrix_results(github, identifier, first, batches, row):
-    title = github.title(first, "matrix")
-    if row is None or not github.matches(row, title):
-        row = github.json(f"actions/runs/{identifier}")
-    if row.get("id") != identifier or row.get("run_attempt", 1) != 1:
-        raise ValueError(f"untrusted compiler workflow run {identifier}")
-    if not github.matches(row, title):
-        if row.get("status") == "completed":
-            raise ValueError(f"untrusted compiler workflow run {identifier}")
-        return
-    if row.get("status") not in ("in_progress", "completed"):
-        return
-    jobs = {}
-    for job in github.jobs(identifier):
-        name = job["name"]
-        if not name.startswith("compiler batch "):
-            continue
-        if name in jobs or job["run_id"] != identifier or job.get("run_attempt", 1) != 1:
-            raise ValueError(f"ambiguous or untrusted job {name} in compiler run {identifier}")
-        jobs[name] = job
-    for batch in batches:
-        job = jobs.get(f"compiler batch {batch}")
-        if job and job["status"] == "completed":
-            yield batch, job["conclusion"]
-        elif row["status"] == "completed":
-            yield batch, f"missing completed job in {row['conclusion']} matrix"
+def compiler_dispatch(github, title):
+    return dict(repo=github.repo, workflow_id=github.workflow_id, title=title)
 
 
-def single_result(github, identifier, batch, phase, row):
-    if row is not None and row.get("status") != "completed":
-        return
-    title = github.title(batch, phase)
-    if row is None or not github.matches(row, title):
-        row = github.json(f"actions/runs/{identifier}")
-    if row.get("status") != "completed":
-        return
-    if row.get("id") != identifier or not github.matches(row, title):
-        raise ValueError(f"untrusted compiler workflow run {identifier}")
-    yield batch, row["conclusion"]
+def compiler_results(github, identifier, title, batches, row, matrix):
+    request = dict(dispatch=compiler_dispatch(github, title), identifier=identifier,
+                   batches=list(batches), row=row, matrix=matrix)
+    result = check_publisher("compiler-job-results", request)
+    if result.get("fetch") == "run":
+        request.update(row=github.json(f"actions/runs/{identifier}"), exact=True)
+        result = check_publisher("compiler-job-results", request)
+    if result.get("fetch") == "jobs":
+        request.update(jobs=github.jobs(identifier))
+        result = check_publisher("compiler-job-results", request)
+    return result["results"]
 
 
 def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, active, progress, matrix):
@@ -624,11 +598,8 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
         failed = []
         for identifier, (_, first, batches) in list(runs.items()):
             row = recent.get(identifier)
-            if matrix:
-                results = matrix_results(github, identifier, first, batches, row)
-            else:
-                results = single_result(github, identifier, first, active[first][1], row)
-            for batch, conclusion in list(results):
+            title = github.title(first, "matrix" if matrix else active[first][1])
+            for batch, conclusion in compiler_results(github, identifier, title, batches, row, matrix):
                 _, phase, values = active.pop(batch)
                 if conclusion == "success":
                     schedule.accept(phase, values, github.result(identifier, batch))
