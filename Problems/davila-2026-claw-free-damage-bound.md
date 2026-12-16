@@ -58,6 +58,15 @@ the strict inequality.
 
 ## Evidence
 
+Chen’s Section 2, Theorem 5 gives a nine-vertex refutation using a hexagon,
+a triangle attached along one edge, and a two-edge pendant path. It proves
+zombie damage nine and ordinary damage at most two, with equality for
+ordinary damage in the appendix. Section 4, Theorem 8 establishes the
+unbounded ratio using two cliques and two apexes, and Section 5 deduces the
+answer to Problem 23. The fifteen-vertex formal refutation is a different
+graph whose cyclic strategy visits every vertex with a fixed two-step gap.
+[Chen’s preprint](../Library/GraphMetrics/chen2026zombiedamage.md)
+
 Lean checks the finite graph and orbit certificates and proves both bounds
 by induction on play in the Conjecture 21 game model.
 [Lean refutation](../D5/S3/Combinatorics/Graph/CopsAndRobbers/DavilaClawFreeRefutation.lean) ·
