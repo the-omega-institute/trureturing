@@ -1,20 +1,20 @@
-# Source 0dba13fc3c0c37956cdc4fe085445f3c7c49c022
+# Source f970baa8949ae7570e9a904e542ac5d6be208a2e
 [tools."http:trureturing-frozen-refresh"]
-version = "0.1.0-alpha.13.pr.514"
+version = "0.1.0-alpha.14.pr.515"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-frozen-refresh".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.13.pr.514/trureturing-frozen-refresh-linux-aarch64.tar.gz"
-checksum = "sha256:10e1a3d6a19b9ad9eeda971f9b91ee4fdf85470126fc12185c95d9adf263c1c3"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.14.pr.515/trureturing-frozen-refresh-linux-aarch64.tar.gz"
+checksum = "sha256:59716c88209e186bd3da149503b71a2e5f8495cda49e76d45cff492aa3c8c391"
 
 [tools."http:trureturing-frozen-refresh".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.13.pr.514/trureturing-frozen-refresh-linux-x86_64.tar.gz"
-checksum = "sha256:542253ef97d9834a89cd9ca4a45c4b24a6214f89f6e7879d8187324ae868f2a0"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.14.pr.515/trureturing-frozen-refresh-linux-x86_64.tar.gz"
+checksum = "sha256:bf73ce33deb2f4864acc9d3a26da40a53566b8d8754e0f1f6b6e529d4453a500"
 
 [tools."http:trureturing-frozen-refresh".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.13.pr.514/trureturing-frozen-refresh-macos-aarch64.tar.gz"
-checksum = "sha256:417b8750bd49cbcb91d274f4950f0032bedf27b9fbd9bd44b9ab788d997da4eb"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.14.pr.515/trureturing-frozen-refresh-macos-aarch64.tar.gz"
+checksum = "sha256:ea474d46a1f9753cfe534990cfe9104c8b5c63ccc3d3f5dd11cad5cbb3499b7a"
 
 # Source ccf28e0b6d91299a4dbb3306f021ab4ee0f0b76a
 [tools."http:trureturing-compiled-judge-runtime"]
