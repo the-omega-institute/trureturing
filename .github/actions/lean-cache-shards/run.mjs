@@ -776,7 +776,6 @@ async function runCompilerDispatch() {
   const temp = process.env.RUNNER_TEMP;
   const plan = join(temp, 'module-plan.json');
   const resume = join(temp, 'compiler-resume');
-  const tool = 'tools/scripts/worktree/lean_module_cache.py';
   const env = { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' };
   const run = (script, ...args) => execFileSync('python3', ['-B', script, ...args], { env, stdio: 'inherit' });
   if (!assigned) {
@@ -834,10 +833,10 @@ async function runCompilerDispatch() {
     });
     await writeFile(receipts, data);
   }
+  const assignment = join(temp, 'compiler-assignment.json');
+  await writeFile(assignment, JSON.stringify(assignments));
   if (units) {
     env.LEAN_COMPILER_UNIT_LOOKUP = await compilerLookupInDev() ? '1' : '0';
-    const assignment = join(temp, 'compiler-assignment.json');
-    await writeFile(assignment, JSON.stringify(assignments));
     const root = process.cwd();
     execFileSync('mise', ['-C', 'Meta/compiler-assigned-units', 'exec', 'http:trureturing-compiled-judge-runtime',
       '--', '/usr/bin/env', '-C', root, 'trureturing-compiled-judge-runtime', '--host-root', root,
@@ -845,22 +844,13 @@ async function runCompilerDispatch() {
   } else {
     const root = process.cwd();
     const profile = join(root, 'Meta/compiler-shard-worker');
-    const coherent = JSON.parse(await readFile(plan, 'utf8')).compiler_dag?.coherent === true;
-    for (const lane of assignments) {
-      if (coherent) {
-        execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
-          '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication',
-          'run-compiler-shard-lane', plan, String(lane), receipts], {
-          env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
-            MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
-          stdio: 'inherit',
-        });
-      } else {
-        run(tool, 'worker', '--plan', plan, '--lane', String(lane), '--receipts', receipts,
-          '--output', join(temp, 'compiler-shards-' + lane));
-      }
-    }
-    await writeFile(result, JSON.stringify({ lanes: assignments }));
+    execFileSync('mise', ['-C', profile, 'exec', 'http:trureturing-compiler-cache',
+      '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication',
+      'run-compiler-shard-batch', plan, assignment, receipts, result], {
+      env: { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(profile),
+        MISE_TRUSTED_CONFIG_PATHS: join(profile, 'mise.toml') },
+      stdio: 'inherit',
+    });
   }
 }
 
