@@ -333,7 +333,7 @@ theorem marked_suffix_deletion (cut : Nat) (bs : List Block) (trail : List Nat)
       (by simp) (Or.inl rfl) (by simpa only [List.nil_append, hOld] using ha)
     simpa only [List.nil_append] using aux (by simpa only [List.nil_append] using hfull)
   · intro hfull hcore
-    exact hfull (has213_mono hcore ((word_filter_sublist bs).append_right trail))
+    exact hfull (hcore.mono ((word_filter_sublist bs).append_right trail))
 
 
 end MarkedSuffix
