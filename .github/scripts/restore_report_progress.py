@@ -185,8 +185,71 @@ def report_candidates(remote, plan):
     return rows
 
 
+def _install_staged_reports(root, stage, selected, grouped, destination, trusted, hash_reader):
+    """Apply checkout-specific trace and conflict checks to already authenticated files."""
+    shards = lean_module_shards
+    if not trusted:
+        invalid = shards.verify_backend_hashes(root, stage, selected, grouped, destination=destination,
+                                               reports_only=True, hash_reader=hash_reader)
+    else:
+        traces = []
+        for name in selected:
+            relative = report_paths(name)[2]
+            live = destination / relative
+            if (not has_unsafe_parent(destination, relative) and not live.is_symlink() and live.is_file()
+                    and live.read_bytes() != (stage / relative).read_bytes()):
+                traces.append(live)
+        invalid = set()
+        if traces:
+            request = dict(files=[], traces=[], localTraces=[str(path.absolute()) for path in traces])
+            statuses = hash_reader(request) if hash_reader else shards.read_artifact_hashes(root, request)
+            invalid = {path for path, status in zip(traces, statuses, strict=True) if status != "valid"}
+    install, restored = set(), set()
+    for name, paths in grouped.items():
+        missing = set()
+        conflict = False
+        for relative in paths:
+            live = destination / relative
+            if live.is_symlink() or has_unsafe_parent(destination, relative):
+                raise ValueError("unsafe local report artifact")
+            if not live.exists():
+                missing.add(relative)
+            elif not live.is_file():
+                conflict = True
+            elif relative.suffix == ".trace":
+                conflict |= live in invalid or not shards.traces_match(live, stage / relative)
+            else:
+                conflict |= shards.archive_sha(live, None) != shards.archive_sha(stage / relative, None)
+        if not conflict:
+            install.update(missing)
+            restored.add(name)
+    shards.install_scoped(destination, stage, install, None)
+    return restored
+
+
 def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *,
                            projection_receipts=False, hash_reader=None, trusted_report_cache=False):
+    if row.get("artifact_kind") == "report" and (runtime := os.environ.get("TRURETURING_REPORT_SHARD")):
+        wanted = set(members)
+        if not wanted <= modules.keys() or any(not modules[n].report for n in wanted):
+            raise ValueError("requested report is outside the checkout")
+        if destination.is_symlink() or destination.parent.is_symlink():
+            raise ValueError("unsafe report destination")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
+            stage = Path(temporary) / "verified"
+            request = [str(archive.absolute()), row["bytes"], row["sha256"], fingerprint,
+                       sorted(row["members"]), sorted(wanted), str(stage.absolute())]
+            result = _archive_checks(runtime)("report-shard", request)
+            if "error" in result or result["members"].keys() != wanted:
+                raise ValueError("invalid report shard")
+            grouped = {n: set(map(Path, paths)) for n, paths in result["members"].items()}
+            selected = {n: modules[n] for n in wanted}
+            restored = _install_staged_reports(root, stage, selected, grouped, destination,
+                                               trusted_report_cache and HAS_TRUSTED_REPORT_CACHE, hash_reader)
+            if projection_receipts and HAS_PROJECTION_RECEIPTS and result["proofs"]:
+                lean_module_shards.stage_report_candidates(stage, destination, set(), result["proofs"])
+            return restored
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
     if runtime := os.environ.get("TRURETURING_REPORT_ARCHIVE"):
         matches = _archive_checks(runtime)("fingerprint", [str(archive.absolute()), fingerprint])
