@@ -97,8 +97,7 @@ open QuarticDepthInfima FixedCapWeakGap WeightedCappedLimit FixedCapAnchorRadial
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition SignedDirectionGain
 open private direction_basis_image from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.GlobalDirectionGain
-open private coordinateMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
 open private jointSeparation_exact from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 open private moving_joint_mixed_exact from

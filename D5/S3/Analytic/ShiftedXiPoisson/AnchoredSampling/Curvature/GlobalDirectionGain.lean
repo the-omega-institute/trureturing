@@ -25,8 +25,8 @@ open AllPathWeakGap ProfileHalfGap FiniteScaleWeightedComparison FiniteScaleWeak
 open FiniteScaleWeakGapLocalization
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
   (recovery_basis_quadratic meanDirection gapDirection half_sqrt_two_sq gap_direction_unit)
-open private coordinateMixed anchor_mixed radial_numerator_slope exact_directional_minimum mean_direction_unit
-  positive_collision_separation from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
+open private anchor_mixed radial_numerator_slope exact_directional_minimum mean_direction_unit positive_collision_separation from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 open private mixedCoefficient from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
@@ -263,7 +263,7 @@ private theorem diagonal_path {rho z : ℝ} {gapRatio deficitRatio : ℝ → ℝ
   have hAdd := hessian_add_weights (α := 1) (β := 0) (γ := t ^ 5) ⟨hrho.1, hrho.2.le⟩ hp
   simpa only [anchor, outer, zero_mul, add_zero] using hAdd.symm
 
-private theorem direction_norm (a b : ℝ) :
+theorem direction_norm (a b : ℝ) :
     euclideanSquare (a • meanDirection + b • gapDirection) = a ^ 2 + b ^ 2 := by
   let s := Real.sqrt 2 / 2
   have hs : s ^ 2 = 1 / 2 := half_sqrt_two_sq

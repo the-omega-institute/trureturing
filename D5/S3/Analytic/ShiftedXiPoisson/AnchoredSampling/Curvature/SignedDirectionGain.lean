@@ -86,7 +86,7 @@ open private normalized_anchor_hessian_formula hessianQuadraticNumerator meanEnt
 open private D mixedCoefficient mixed_decomposition from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
 
-private noncomputable def coordinateMixed (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ :=
+noncomputable def coordinateMixed (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ :=
   (lineHessian f x (0,1)-lineHessian f x (1,0))/2
 
 private theorem anchor_mixed {c m g : ℝ} (hm : 0 < m) (hg : |g| < m)
