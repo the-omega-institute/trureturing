@@ -376,8 +376,6 @@ private theorem normalized_relation_zero
 
 private abbrev F := ZMod 101
 
-private instance : Fact (Nat.Prime 101) := ⟨by decide⟩
-
 private def load (n : ℕ) (rows : Array (Array F)) : Matrix (Fin n) (Fin n) F :=
   of fun i j => (rows.getD i.val #[]).getD j.val 0
 
