@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Probability/HePostStageLaw.hasSum_lengthMas
 
 *Commentary.*
 
-At stage index h, the positive length l+1 has mass h to the power l divided by (h+1) to the power l+2, conditional on the initial color. The initial length is one. Summing the binomial transition weights over l gives the same law at index h+1 for each positive exit length. Exits of length zero terminate the excursion.
+At stage index h, the positive length l+1 has mass h to the power l divided by (h+1) to the power l+2, conditional on the initial color. The initial length is one. Summing the binomial transition weights over l gives the same law at index h+1 for each positive exit length. Exits of length zero terminate the excursion. Summing the geometric law over positive lengths gives the survival mass 1/(h+1) at stage h, also equal to one at h=0.
 
 **Theorem 1.3 (One term of the visit series).**
 
