@@ -63,8 +63,9 @@ def OriginalRecurrence (m : ℕ) (f : ℕ → ℕ) : Prop :=
   f 0 = 0 ∧ f 1 = 1 ∧ ∀ n : ℕ, 0 < n →
     f (2*n) = f n ∧ f (2*n+1) = f n + f (n + if m ∣ f n then 0 else 1)
 
-private theorem source_recurrence (m : ℕ) : OriginalRecurrence m (a m) :=
-  ⟨a_zero m, a_one m, fun n hn => ⟨even m n, odd m n hn⟩⟩
+/-- The coefficients bundled with their source recurrence. -/
+def sourceSolution (m : ℕ) : { f : ℕ → ℕ // OriginalRecurrence m f } :=
+  ⟨a m, a_zero m, a_one m, fun n hn => ⟨even m n, odd m n hn⟩⟩
 
 private theorem eq_a_of_original (m : ℕ) (f : ℕ → ℕ) (hf : OriginalRecurrence m f) :
     f = a m := by
@@ -78,7 +79,10 @@ private theorem eq_a_of_original (m : ℕ) (f : ℕ → ℕ) (hf : OriginalRecur
       · simpa using hf.2.1
     have hpos : 0 < n/2 := by omega
     have hz := hf.2.2 (n/2) hpos
-    have ha := (source_recurrence m).2.2 (n/2) hpos
+    have ha := (sourceSolution m).property.2.2 (n/2) hpos
+    change a m (2*(n/2)) = a m (n/2) ∧
+      a m (2*(n/2)+1) = a m (n/2) +
+        a m (n/2 + if m ∣ a m (n/2) then 0 else 1) at ha
     have heq := ih (n/2) (by omega)
     by_cases hEven : n % 2 = 0
     · have he : 2 * (n/2) = n := by omega
@@ -228,7 +232,11 @@ private theorem dyadic_upper (m k : ℕ) (hm : 2 ≤ m) :
   split <;> omega
 
 private theorem dyadic_bounds (m k : ℕ) (hm : 2 ≤ m) (hk : m-1 ≤ k) :
-    m * 3^(k-(m-1)) ≤ block (a m) 1 k ∧ block (a m) 1 k ≤ 2 * 3^k := by
+    m * 3^(k-(m-1)) ≤ ∑ n ∈ Ico (2^k) (2^(k+1)), a m n ∧
+      (∑ n ∈ Ico (2^k) (2^(k+1)), a m n) ≤ 2 * 3^k := by
+  have hblock : block (a m) 1 k = ∑ n ∈ Ico (2^k) (2^(k+1)), a m n := by
+    rw [block_eq_Ico, mul_one, pow_succ, mul_two]
+  rw [← hblock]
   constructor
   · let q := 2^(m-1)+1
     let d := k-(m-1)
@@ -424,7 +432,9 @@ private theorem radial_lower (m k : ℕ) (hm : 2 ≤ m) (hk : m-1 ≤ k) :
   calc
     _ ≤ Real.exp (-4) * ((block (a m) 1 k : ℕ) : ℝ) := by
       rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (by exact_mod_cast (dyadic_bounds m k hm hk).1) (Real.exp_pos _).le
+      apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+      rw [block_eq_Ico, mul_one, ← mul_two, ← pow_succ]
+      exact_mod_cast (dyadic_bounds m k hm hk).1
     _ = block (fun n => Real.exp (-4) * (a m n : ℝ)) 1 k := by simp [block, mul_sum]
     _ ≤ block (weight m k) 1 k := by
       apply sum_le_sum
