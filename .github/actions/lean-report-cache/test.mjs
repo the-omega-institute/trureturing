@@ -603,7 +603,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'report-index', 'report-owners', 'report-projections'];
   const compose = [...facts, 'report-compose-facts'];
   const required = {
-    coordinate: [...facts, 'report-dispatch', 'report-plan-job', 'report-plan-source'],
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source'],
     'finalize-lane': final,
     backfill: compose,
     publish: [...compose, 'report-wave'],
