@@ -89,17 +89,12 @@ private theorem degree_bounds_of_no_triple
     exact (degree_le_touching G (show v ∈ ({a, b, v} : Finset V) by simp)).trans htouch
   refine ⟨hdegree, ?_⟩
   intro a b hab
-  have hcup : (closedNeighbors G a ∪ closedNeighbors G b).card ≤ 12 := by
-    have hc := card_union_le (closedNeighbors G a) (closedNeighbors G b)
-    rw [card_closedNeighbors, card_closedNeighbors] at hc
-    have := hdegree a
-    have := hdegree b
-    omega
-  obtain ⟨c, _, hc⟩ := exists_mem_notMem_of_card_lt_card
-    (t := (univ : Finset V)) (show (closedNeighbors G a ∪ closedNeighbors G b).card <
-      (univ : Finset V).card by rw [card_univ]; omega)
-  have ⟨hac, hnac⟩ := outside_closedNeighbors G (fun h => hc (mem_union_left _ h))
-  have ⟨hbc, hnbc⟩ := outside_closedNeighbors G (fun h => hc (mem_union_right _ h))
+  obtain ⟨c, _, hac, hbc, hnac, hnbc⟩ :=
+    exists_outside_neighborhoods G (univ : Finset V) a b (by
+      rw [card_univ]
+      have := hdegree a
+      have := hdegree b
+      omega)
   exact (Nat.le_add_right _ _).trans (degree_sum_of_no_triple G hno hab hac hbc hnac hnbc)
 
 private theorem degree_le_three_of_no_triple
@@ -223,41 +218,6 @@ private theorem no_degree_three
         exact htwo ⟨b, hbc, by omega⟩)
     omega
 
-private theorem no_max_degree_two
-    (hexcess : Fintype.card V + 7 ≤ 2 * G.edgeFinset.card)
-    (hno : ∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 → (touching G T).card ≤ 5)
-    (hdegree : ∀ v, G.degree v ≤ 2) : False := by
-  let S := (univ : Finset V).filter fun v => G.degree v = 2
-  have hS : 7 ≤ S.card := by
-    have hle (v : V) : G.degree v ≤ 1 + (if G.degree v = 2 then 1 else 0) := by
-      have := hdegree v
-      split_ifs <;> omega
-    have hsum := sum_le_sum (s := univ) (fun v _ => hle v)
-    rw [G.sum_degrees_eq_twice_card_edges, sum_add_distrib] at hsum
-    simp only [sum_const, smul_eq_mul, mul_one, card_univ, sum_boole] at hsum
-    change 2 * G.edgeFinset.card ≤ Fintype.card V + S.card at hsum
-    omega
-  obtain ⟨a, ha⟩ := card_pos.mp (show 0 < S.card by omega)
-  have hca (v : V) : (closedNeighbors G v).card ≤ 3 := by
-    rw [card_closedNeighbors]
-    have := hdegree v
-    omega
-  obtain ⟨b, hb, hba⟩ := exists_mem_notMem_of_card_lt_card
-    (show (closedNeighbors G a).card < S.card by have := hca a; omega)
-  obtain ⟨c, hc, hcout⟩ := exists_mem_notMem_of_card_lt_card
-    (show (closedNeighbors G a ∪ closedNeighbors G b).card < S.card by
-      have := card_union_le (closedNeighbors G a) (closedNeighbors G b)
-      have := hca a
-      have := hca b
-      omega)
-  have ⟨hab, hnab⟩ := outside_closedNeighbors G hba
-  have ⟨hac, hnac⟩ := outside_closedNeighbors G (fun h => hcout (mem_union_left _ h))
-  have ⟨hbc, hnbc⟩ := outside_closedNeighbors G (fun h => hcout (mem_union_right _ h))
-  have hsum := degree_sum_of_no_triple G hno hab hac hbc hnac hnbc
-  rw [ite_eq_right hnab, (mem_filter.mp ha).2, (mem_filter.mp hb).2,
-    (mem_filter.mp hc).2] at hsum
-  omega
-
 /-- With at least ten edges and the indicated order bounds, some triple
 spans at most one edge and touches at least six. -/
 private theorem exists_triple_of_degree_excess
@@ -272,11 +232,13 @@ private theorem exists_triple_of_degree_excess
     omega
   obtain ⟨hdegree, hpair⟩ := degree_bounds_of_no_triple G hsparse hlarge hno
   have hthree := degree_le_three_of_no_triple G hlarge hno hdegree hpair
-  apply no_max_degree_two G hexcess hno
-  intro a
-  by_contra! ha
-  have := hthree a
-  exact no_degree_three G hlarge hexcess hno hthree hpair (a := a) (by omega)
+  have hdegree2 (a : V) : G.degree a ≤ 2 := by
+    by_contra! ha
+    have := hthree a
+    exact no_degree_three G hlarge hexcess hno hthree hpair (a := a) (by omega)
+  obtain ⟨T, hT, hI, htouch⟩ := exists_triple_of_max_degree_two G hdegree2 hexcess
+  have := hno T hT hI
+  omega
 
 end
 
