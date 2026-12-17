@@ -27,7 +27,7 @@ noncomputable section
 def depthGradient (F : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (fderiv ℝ F x (1,0), fderiv ℝ F x (0,1))
 
-private def leadingProfile (A b D w : ℝ) (x : ℝ × ℝ) : ℝ :=
+def leadingProfile (A b D w : ℝ) (x : ℝ × ℝ) : ℝ :=
   A*x.1^2 + b/x.1^3 + D*(x.2-w)^2
 
 def diagonalMap (a d : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
@@ -72,7 +72,7 @@ private theorem leading_stationary {A b D w k : ℝ} (hk : 0 < k)
     linear_combination hScale
   simp [hh]
 
-private theorem leading_gradient_derivative {A b D w k : ℝ} (hk : 0 < k)
+theorem leading_gradient_derivative {A b D w k : ℝ} (hk : 0 < k)
     (hScale : 2*A*k^5 = 3*b) :
     HasFDerivAt (depthGradient (leadingProfile A b D w)) (diagonalMap (10*A) (2*D)) (k,w) := by
   have hEq : depthGradient (leadingProfile A b D w) =ᶠ[𝓝 (k,w)]

@@ -118,9 +118,10 @@ open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial PureAnchorCurvatureLimit WeightedCappedLimit
 
-open private normalized_anchor_hessian_formula hessianQuadraticNumerator meanEntry mixedEntry gapEntry
-  diagonalCurvature_unique_minimum from
+open private normalized_anchor_hessian_formula hessianQuadraticNumerator mixedEntry diagonalCurvature_unique_minimum from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
 open private anchorCost_hessian_floor_open le_on_extended_anchor_triangle
   anchorCompactDirections_compact anchorCompactDirections extendedAnchorTriangle from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.PureAnchorCurvatureLimit

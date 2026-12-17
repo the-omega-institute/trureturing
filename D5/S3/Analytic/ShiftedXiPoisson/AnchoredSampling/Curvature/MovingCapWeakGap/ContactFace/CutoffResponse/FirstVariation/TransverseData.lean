@@ -78,7 +78,7 @@ private theorem transverse_cutoff_energy_jet {rho k : ℝ}
     exact hAt
   · exact hw he
 
-private theorem zero_scale_rotation_data {rho k w : ℝ} {u : ℝ × ℝ}
+theorem zero_scale_rotation_data {rho k w : ℝ} {u : ℝ × ℝ}
     (hr : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
     let G := jointSeparation rho (0,k,k)
     let B := -(rho*(-76+106*rho-72*rho^2)/(2*(1-rho)^2))
@@ -152,7 +152,7 @@ private theorem transverse_cutoff_mixed_germ {rho k : ℝ}
     exact congrArg (fun b : ℝ => b * k * p.2.2) hCoeff'.symm
   · exact hp he
 
-private theorem cutoff_radial_root_directional_derivative
+theorem cutoff_radial_root_directional_derivative
     {F : ℝ × ℝ → ℝ} {p₀ a S : ℝ}
     (ha : 0 < a) (hS : √a < S) (hF : ContDiffAt ℝ 1 F (p₀,√a))
     (hCont : ∀ r ∈ Icc (√a/2) S, ContinuousAt F (p₀,r))
