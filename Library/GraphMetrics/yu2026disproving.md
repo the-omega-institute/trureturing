@@ -14,7 +14,9 @@ triage: anchor
 
 # Tighter bounds for vertex-weighted graph burning
 
-## Verified locators
+## Verified locator
+
+[arXiv version 1](https://arxiv.org/abs/2612.24508v1)
 
 - Conjecture 1.1 on p. 2 gives the ceiling bound for connected vertex-weighted graphs. Theorem 1.3 on pp. 2–3 gives the two-arm lower bound. [Version 1, p. 2](https://arxiv.org/pdf/2612.24508v1#page=2)
 - Proposition 2.1 on pp. 3–4 characterizes uniform-delay burning by walk balls. Section 3.2 and Lemma 3.1 on pp. 5–6 give the tree, the terminal-pair set, and its short-ball bound. [Version 1, §3.2](https://arxiv.org/pdf/2612.24508v1#page=5)
