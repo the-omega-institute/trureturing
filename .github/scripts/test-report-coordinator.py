@@ -10,7 +10,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from unittest.mock import Mock, patch
+from unittest.mock import ANY, Mock, patch
 
 import report_coordinator as coordinator
 
@@ -38,6 +38,8 @@ class CoordinatorTests(unittest.TestCase):
             reader = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
                                               "--", "/usr/bin/which", tool], env=env, text=True).strip()
             cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_DISPATCH=reader))
+        from restore_report_progress import _archive_checks
+        cls.reader = staticmethod(_archive_checks(os.environ["TRURETURING_REPORT_DISPATCH"]))
 
     def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
         reads = []
@@ -128,14 +130,14 @@ class CoordinatorTests(unittest.TestCase):
                 dispatch = coordinator.Dispatch()
                 headers = f"HTTP/2.0 {status}\r\nRetry-After: 12\r\nX-GitHub-Request-Id: A:B\r\n\r\n" if status else ""
                 response = subprocess.CompletedProcess([], returncode, headers.encode() + body, stderr)
-                row = dict(id=91, display_title="Report worker 700/1 backlog/3/1")
+                row = dict(id=91, display_title="Report worker 700/1 backlog/3/1", status="queued")
                 # The real classifier subprocess can sleep while waiting for its child.
                 clock = Mock(wraps=coordinator.time, sleep=Mock())
                 with (dispatch_transport(response) as run,
                       patch.object(coordinator, "time", clock),
                       patch.object(dispatch, "children", return_value=[row]) as observe,
                       contextlib.redirect_stdout(io.StringIO()) as log):
-                    self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)), 91)
+                    self.assertEqual(dispatch.dispatch(3, 1, 25, "a"*40, (42, 1), ["D5.A"], self.reader), 91)
                     run.assert_called_once()
                     observe.assert_called_once()
                     clock.sleep.assert_called_once_with(1)
@@ -150,13 +152,36 @@ class CoordinatorTests(unittest.TestCase):
             [], 1, b"HTTP/2.0 500\r\n\r\n", b"unexpected end of JSON input")
         with patch.dict(os.environ, env):
             dispatch = coordinator.Dispatch()
+        clock = Mock(wraps=coordinator.time, sleep=Mock())
         with (dispatch_transport(response) as run,
-              patch.object(coordinator.time, "sleep"),
+              patch.object(coordinator, "time", clock),
               patch.object(dispatch, "children", return_value=[]) as observe):
-            self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)),
+            self.assertEqual(dispatch.dispatch(3, 1, 25, "a"*40, (42, 1), ["D5.A"], self.reader),
                              "Report worker 700/1 current/3/1")
         run.assert_called_once()
         self.assertEqual(observe.call_count, 5)
+        self.assertEqual([c.args[0] for c in clock.sleep.call_args_list], [1, 4, 10, 20, 40])
+
+    def test_late_report_confirmation_requires_one_run_for_the_reservation(self):
+        with patch.dict(os.environ, GITHUB_RUN_ID="700", GITHUB_RUN_ATTEMPT="1", PHASE="current"):
+            dispatch = coordinator.Dispatch()
+        name = "Report worker 700/1 current/3/1"
+        row = dict(id=91, display_title=name, status="completed", conclusion="success")
+        other = dict(row, id=90, display_title="Report worker 700/1 current/3/0")
+        for matches in ([row], [row, dict(row, id=92)], [row, row], [dict(row, id=0)]):
+            reader = Mock(wraps=self.reader)
+            with (self.subTest(matches=matches), patch.object(dispatch, "json", return_value={}) as send,
+                  patch.object(dispatch, "children", side_effect=[[other], [other, *matches]]) as observe,
+                  patch.object(coordinator.time, "sleep")):
+                args = (3, 1, 25, "a"*40, (42, 1), ["D5.A"], reader)
+                if matches == [row]:
+                    self.assertEqual(dispatch.dispatch(*args), 91)
+                else:
+                    with self.assertRaisesRegex(ValueError, "invalid report worker observations"):
+                        dispatch.dispatch(*args)
+                send.assert_called_once()
+                self.assertEqual(observe.call_count, 2)
+                reader.assert_called_with("report-workers", [1, False, ANY, [], {name: (["D5.A"], ANY)}, {}, ANY])
 
     def test_supervisor_reserves_unconfirmed_lane_and_drains_visible_workers(self):
         worker = "Report worker 700/1 current/1/0"
@@ -240,7 +265,7 @@ class CoordinatorTests(unittest.TestCase):
                                   lambda: bool(dispatch.dispatch.call_count))
         self.assertEqual([call.args for call in stage.call_args_list],
                          [(execution, "report-work-backlog-1-1"), (execution, "report-work-backlog-1-2")])
-        dispatch.dispatch.assert_called_once_with(2, 0, 123, {"source": "source"}, (21, 1))
+        dispatch.dispatch.assert_called_once_with(2, 0, 123, "source", (21, 1), ["D5.A"], ANY)
         dispatch.reset_mock()
         stage.side_effect = failure
         with patch.object(coordinator.time, "sleep"), self.assertRaises(subprocess.CalledProcessError):
