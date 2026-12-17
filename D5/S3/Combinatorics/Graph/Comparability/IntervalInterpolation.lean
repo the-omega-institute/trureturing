@@ -683,7 +683,6 @@ private theorem bilinearIntervalCount_existsEqualHeightDivision {c p : ℕ} {μ 
     ExistsEqualHeightDivision realNaturalRounding c p (bilinearIntervalCount μ) := by
   obtain ⟨x, start, finish, ordered, equal⟩ := D5.S3.Analysis.IntervalDivision.EqualHeight.exists_division_of_intervalFunction
     positive (Nat.cast_nonneg c) (bilinearIntervalCount_continuousOnSquare μ c)
-    (fun s => by linarith [bilinearIntervalCount_antisymm diag s s])
     (bilinearIntervalCount_intervalMono counts diag)
   exact ⟨fun i => (x i : ℝ), bilinearIntervalCount μ (x 0) (x 1),
     ⟨by simpa only [realNaturalRounding, Nat.cast_zero] using start, finish, ordered, equal⟩⟩

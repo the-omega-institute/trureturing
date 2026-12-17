@@ -26,15 +26,14 @@ noncomputable def rejected : Realization intervalSignature :=
 abbrev arena : Arena where
   signature := intervalSignature
   Law R := ∀ {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ},
-    0 < p → 0 ≤ N → ContinuousOnSquare N f →
-    (∀ s : Segment N, f s s = 0) → IntervalMono N f →
+    0 < p → 0 ≤ N → ContinuousOnSquare N f → IntervalMono N f →
     ∃ x, IsDivision N p (R.readout () () f) x
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
   obtain ⟨x, first, last, _, equal⟩ := law (N := 1) (f := fun _ _ => 0) (p := 2)
     (by decide) zero_le_one (by simp [ContinuousOnSquare, continuousOn_const])
-    (by simp) (by simp [IntervalMono])
+    (by simp [IntervalMono])
   have e := equal 1 (by decide)
   change obstructed (x 1) (x (1 + 1)) = obstructed (x 0) (x 1) at e
   change (x (1 + 1) : ℝ) = 1 at last
@@ -75,7 +74,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "fn", "arg"]
       stateBinder := 1
       functionOperand := false

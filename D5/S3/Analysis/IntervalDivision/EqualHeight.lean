@@ -209,13 +209,10 @@ private theorem strictMonoOn_perturb {N : ℝ} {f : ℝ → ℝ → ℝ}
 
 /-- Closed projection from the compact space of cut coordinates passes the
 equal-height equations to zero perturbation. -/
-private theorem exists_division {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
-    (hp : 0 < p) (hN : 0 ≤ N) (hf : ContinuousOnSquare N f)
-    (hdiag : ∀ s : Segment N, f s s = 0) (hmono : IntervalMono N f) :
+private theorem exists_division_of_perturb {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
+    (hf : ContinuousOnSquare N f)
+    (hpositive : ∀ e > 0, ∃ x, IsDivision N p (perturb f e) x) :
     ∃ x, IsDivision N p f x := by
-  rcases hN.eq_or_lt with h | h
-  · let s : Segment N := ⟨0, le_rfl, hN⟩
-    exact ⟨fun _ => s, rfl, h, fun _ _ => le_rfl, fun _ _ => rfl⟩
   let Cuts := ℕ → Segment N
   let : CompactSpace (Segment N) := isCompact_iff_compactSpace.mp isCompact_Icc
   let solutions : Set (ℝ × Cuts) := {z | IsDivision N p (perturb f z.1) z.2}
@@ -243,26 +240,93 @@ private theorem exists_division {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
       exact isClosed_iInter fun _ => isClosed_eq (hv i) (hv 0)
     exact hstart.inter (hfinish.inter (horder.inter hequal))
   have hproj : IsClosed (Prod.fst '' solutions) := isClosedMap_fst_of_compactSpace _ hclosed
-  have hpositive : Ioi (0 : ℝ) ⊆ Prod.fst '' solutions := by
+  have hsubset : Ioi (0 : ℝ) ⊆ Prod.fst '' solutions := by
     intro e he
-    obtain ⟨x, hx⟩ := exists_division_of_strictMono hp h (continuousOnSquare_perturb hf e)
-      (fun s => by simp [perturb, hdiag s]) (intervalMono_perturb hmono he.le)
-      (strictMonoOn_perturb hmono he)
+    obtain ⟨x, hx⟩ := hpositive e he
     exact ⟨(e, x), hx, rfl⟩
   have hclosure : closure (Ioi (0 : ℝ)) ⊆ Prod.fst '' solutions :=
-    closure_minimal hpositive hproj
+    closure_minimal hsubset hproj
   have h0 : (0 : ℝ) ∈ closure (Ioi (0 : ℝ)) := by rw [closure_Ioi]; exact self_mem_Ici
   obtain ⟨⟨e, x⟩, hx, he⟩ := hclosure h0
   change e = 0 at he
   subst e
   exact ⟨x, by simpa only [solutions, mem_ofPred_eq, IsDivision, perturb, zero_mul, add_zero] using hx⟩
 
-/-- Equal-height division on a real segment for a continuous interval function
-that vanishes on the diagonal and is monotone under interval inclusion. -/
+private theorem exists_division_of_zero_diagonal {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
+    (hp : 0 < p) (hN : 0 < N) (hf : ContinuousOnSquare N f)
+    (hdiag : ∀ s : Segment N, f s s = 0) (hmono : IntervalMono N f) :
+    ∃ x, IsDivision N p f x := by
+  apply exists_division_of_perturb hf
+  intro e he
+  exact exists_division_of_strictMono hp hN (continuousOnSquare_perturb hf e)
+    (fun s => by simp [perturb, hdiag s]) (intervalMono_perturb hmono he.le)
+    (strictMonoOn_perturb hmono he)
+
+/-- The nondegenerate pieces of a sorted division cover the whole segment,
+including both endpoints when cuts repeat. -/
+private theorem exists_positive_piece {x : ℕ → ℝ} {p : ℕ}
+    (horder : ∀ i < p, x i ≤ x (i + 1)) (hspan : x 0 < x p)
+    {z : ℝ} (hz : z ∈ Icc (x 0) (x p)) :
+    ∃ i < p, x i < x (i + 1) ∧ z ∈ Icc (x i) (x (i + 1)) := by
+  induction p with
+  | zero => exact (lt_irrefl _ hspan).elim
+  | succ p ih =>
+    by_cases hlast : x p < x (p + 1) ∧ x p ≤ z
+    · exact ⟨p, Nat.lt_succ_self _, hlast.1, hlast.2, hz.2⟩
+    · have hz' : z ≤ x p := by
+        by_contra! h
+        exact hlast ⟨h.trans_le hz.2, h.le⟩
+      have hspan' : x 0 < x p := by
+        by_contra! h
+        exact hlast ⟨h.trans_lt hspan, h.trans hz.1⟩
+      obtain ⟨i, hi, hlen, hmem⟩ := ih (fun j hj => horder j (Nat.lt_succ_of_lt hj))
+        hspan' ⟨hz.1, hz'⟩
+      exact ⟨i, Nat.lt_succ_of_lt hi, hlen, hmem⟩
+
+/-- Equal-height division on a real segment for a continuous function that
+is monotone under interval inclusion. -/
 theorem exists_division_of_intervalFunction {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
     (hp : 0 < p) (hN : 0 ≤ N) (hf : ContinuousOnSquare N f)
-    (hdiag : ∀ s : Segment N, f s s = 0) (hmono : IntervalMono N f) :
-    ∃ x, IsDivision N p f x :=
-  exists_division hp hN hf hdiag hmono
+    (hmono : IntervalMono N f) : ∃ x, IsDivision N p f x := by
+  rcases hN.eq_or_lt with hzero | hpos
+  · let s : Segment N := ⟨0, le_rfl, hN⟩
+    exact ⟨fun _ => s, rfl, hzero, fun _ _ => le_rfl, fun _ _ => rfl⟩
+  have hdiagCont : ContinuousOn (fun z => f z z) (Icc 0 N) :=
+    hf.comp (continuous_id.prodMk continuous_id).continuousOn (fun _ hz => ⟨hz, hz⟩)
+  obtain ⟨z, hz, hmax⟩ := isCompact_Icc.exists_isMaxOn
+    ⟨0, left_mem_Icc.mpr hN⟩ hdiagCont
+  let M := f z z
+  apply exists_division_of_perturb hf
+  intro e he
+  let clipped (s t : ℝ) := max (perturb f e s t - M) 0
+  have hsub : ContinuousOn (fun w : ℝ × ℝ => perturb f e w.1 w.2 - M) (Icc 0 N ×ˢ Icc 0 N) :=
+    (continuousOnSquare_perturb hf e).sub continuousOn_const
+  have hcont : ContinuousOnSquare N clipped :=
+    continuous_max.comp_continuousOn (hsub.prodMk continuousOn_const)
+  have hdiag (s : Segment N) : clipped s s = 0 := by
+    simpa only [clipped, perturb, sub_self, mul_zero, add_zero] using
+      max_eq_right (sub_nonpos.mpr (hmax s.property))
+  have hclipped : IntervalMono N clipped := by
+    intro a b c d ha hab hbc hcd hd
+    exact max_le_max (sub_le_sub_right (intervalMono_perturb hmono he.le ha hab hbc hcd hd) M) le_rfl
+  obtain ⟨x, hstart, hfinish, horder, hequal⟩ :=
+    exists_division_of_zero_diagonal hp hpos hcont hdiag hclipped
+  obtain ⟨j, hj, hlen, hmem⟩ := exists_positive_piece (x := fun i => (x i : ℝ)) (z := z) horder
+    (by rw [hstart, hfinish]; exact hpos) (by rwa [hstart, hfinish])
+  have hjpos : 0 < perturb f e (x j) (x (j + 1)) - M := by
+    have hle : M ≤ f (x j) (x (j + 1)) :=
+      hmono (x j).property.1 hmem.1 le_rfl hmem.2 (x (j + 1)).property.2
+    exact sub_pos.mpr (lt_add_of_le_of_pos hle (mul_pos he (sub_pos.mpr hlen)))
+  have hcommon : 0 < clipped (x 0) (x 1) :=
+    (hjpos.trans_le (le_max_left _ _)).trans_le (hequal j hj).le
+  have hunclip (i : ℕ) (hi : i < p) :
+      perturb f e (x i) (x (i + 1)) - M = clipped (x 0) (x 1) := by
+    have h := hequal i hi
+    change max (perturb f e (x i) (x (i + 1)) - M) 0 = _ at h
+    have hpos' : 0 < perturb f e (x i) (x (i + 1)) - M := by
+      simpa only [← h, lt_max_iff, lt_irrefl, or_false] using hcommon
+    rwa [max_eq_left hpos'.le] at h
+  exact ⟨x, hstart, hfinish, horder, fun i hi =>
+    sub_left_injective ((hunclip i hi).trans (hunclip 0 hp).symm)⟩
 
 end D5.S3.Analysis.IntervalDivision.EqualHeight
