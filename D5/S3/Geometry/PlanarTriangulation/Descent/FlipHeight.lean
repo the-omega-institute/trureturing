@@ -12,28 +12,6 @@ namespace D5.S3.Geometry.PlanarTriangulation
 
 open Set Finset
 
-theorem mesh_face_plane {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (p : ι → Point) (hp : Function.Injective p)
-    (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
-    {A : Set Point} (hA : A ∈ T.val) :
-    ∃ f : Point →ᵃ[ℝ] ℝ, (∀ i, p i ∈ A → f (p i) = h i) ∧
-      EqOn (meshHeight p hp hgp h T) f (convexHull ℝ A) := by
-  classical
-  let S := univ.filter (fun i => p i ∈ A)
-  have hpre : (S : Set ι) = p ⁻¹' A := by ext i; simp [S]
-  have he : p '' (S : Set ι) = A :=
-    hpre ▸ image_preimage_eq_of_subset (T.property.1 A hA).1
-  have hs := (T.property.1 A hA).2
-  rw [← he,ncard_image_of_injective _ hp,ncard_coe_finset] at hs
-  have hi : AffineIndependent ℝ (fun i : S => p i) :=
-    (affineIndepOn_iff_image (k := ℝ) hp.injOn).mpr
-      (hgp _ (image_subset_range _ _) (by rw [he]; exact (T.property.1 A hA).2))
-  obtain ⟨f,hf⟩ := exists_face_plane p h S hs hi
-  have hin : indexedMesh p T S := by unfold indexedMesh; rwa [he]
-  have hinterp := meshHeight_eq_face_plane p hp hgp h T S hin f hf
-  rw [he] at hinterp
-  exact ⟨f,fun i hi => hf i (mem_filter.mpr ⟨Finset.mem_univ _,hi⟩),hinterp⟩
-
 theorem meshes_agree_on_common_face {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ι → Point) (hp : Function.Injective p)
     (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T U : Mesh (range p))
@@ -45,10 +23,9 @@ theorem meshes_agree_on_common_face {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hv (x : Point) (hx : x ∈ A) : f x = g x := by
     obtain ⟨i,rfl⟩ := (T.property.1 A hA).1 hx
     exact (hfs i hx).trans (hgs i hx).symm
-  have hAf := (finite_range p).subset (T.property.1 A hA).1
   have he := le_antisymm
-    (affine_le_on_hull hAf f g (fun x hx => (hv x hx).le) x hx)
-    (affine_le_on_hull hAf g f (fun x hx => (hv x hx).ge) x hx)
+    (affine_le_on_hull f g (fun x hx => (hv x hx).le) x hx)
+    (affine_le_on_hull g f (fun x hx => (hv x hx).ge) x hx)
   rw [hf hx,hg hx,he]
 
 /-- Pointwise strict descent across an improving diagonal exchange. -/
@@ -81,7 +58,6 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
       ∀ x ∈ convexHull ℝ W,
         meshHeight p hp hgp h U x ≤ f x ∧ meshHeight p hp hgp h U x ≤ g x := by
     obtain ⟨k,hks,hk⟩ := mesh_face_plane p hp hgp h U hW
-    have hWf := (finite_range q).subset hWq
     have fbound (x : Point) (hx : x ∈ W) : k x ≤ f x := by
       obtain ⟨i,rfl⟩ := hWq hx
       rw [show k (q i) = h (e i) from hks (e i) hx]
@@ -96,7 +72,7 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
       · exact (hg i hi).ge
     intro x hx
     rw [hk hx]
-    exact ⟨affine_le_on_hull hWf k f fbound x hx,affine_le_on_hull hWf k g gbound x hx⟩
+    exact ⟨affine_le_on_hull k f fbound x hx,affine_le_on_hull k g gbound x hx⟩
   refine ⟨U,Or.inl hflip,?_,?_⟩
   · intro x hx
     obtain ⟨W,hW,hxW⟩ := U.property.2.2.1 x hx

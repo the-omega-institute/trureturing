@@ -26,11 +26,6 @@ theorem minimum_on_supported_face {ι : Type*} [Fintype ι] [DecidableEq ι]
     {x : Point} {w : ι → ℝ} (hw : represents p x w) (hwS : supportedOn S w) :
     ∀ u, represents p x u → (∑ i, w i * h i) ≤ (∑ i, u i * h i) := by
   classical
-  have map_w (u : ι → ℝ) (hu : represents p x u) : f x = ∑ i, u i * f (p i) := by
-    have hh := Finset.map_affineCombination (Finset.univ : Finset ι) p u hu.2.1 f
-    rw [Finset.affineCombination_eq_linear_combination _ _ _ hu.2.1,
-      Finset.affineCombination_eq_linear_combination _ _ _ hu.2.1,hu.2.2] at hh
-    simpa only [Function.comp_apply,smul_eq_mul] using hh
   intro u hu
   calc
     (∑ i, w i * h i) = ∑ i, w i * f (p i) := by
@@ -39,8 +34,8 @@ theorem minimum_on_supported_face {ι : Type*} [Fintype ι] [DecidableEq ι]
       by_cases hi : i ∈ S
       · rw [hs i hi]
       · rw [hwS i hi,zero_mul,zero_mul]
-    _ = f x := (map_w w hw).symm
-    _ ≤ ∑ i, u i * h i := (map_w u hu).symm ▸
+    _ = f x := (affine_map_respects_weights p f hw).symm
+    _ ≤ ∑ i, u i * h i := (affine_map_respects_weights p f hu).symm ▸
       (sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hf i) (hu.1 i)))
 
 /-- With generic lifting heights, two meshes supported from below consist

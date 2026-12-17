@@ -12,6 +12,14 @@ namespace D5.S3.Geometry.PlanarTriangulation
 
 open Set Finset
 
+theorem affine_map_respects_weights {ι : Type*} [Fintype ι] (p : ι → Point)
+    (f : Point →ᵃ[ℝ] ℝ) {w : ι → ℝ} {x : Point}
+    (hw : represents p x w) : f x = ∑ i, w i * f (p i) := by
+  have hm := Finset.map_affineCombination (Finset.univ : Finset ι) p w hw.2.1 f
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hw.2.1,
+    Finset.affineCombination_eq_linear_combination _ _ _ hw.2.1,hw.2.2] at hm
+  simpa only [Function.comp_apply,smul_eq_mul] using hm
+
 def indexedMesh {ι : Type*} (p : ι → Point) (T : Set (Set Point))
     (S : Finset ι) : Prop := p '' (S : Set ι) ∈ T
 

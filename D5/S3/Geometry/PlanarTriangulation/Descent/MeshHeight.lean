@@ -13,14 +13,6 @@ namespace D5.S3.Geometry.PlanarTriangulation
 
 open Set Finset
 
-theorem affine_map_respects_weights {ι : Type*} [Fintype ι] (p : ι → Point)
-    (f : Point →ᵃ[ℝ] ℝ) {w : ι → ℝ} {x : Point}
-    (hw : represents p x w) : f x = ∑ i, w i * f (p i) := by
-  have hm := Finset.map_affineCombination (Finset.univ : Finset ι) p w hw.2.1 f
-  rw [Finset.affineCombination_eq_linear_combination _ _ _ hw.2.1,
-    Finset.affineCombination_eq_linear_combination _ _ _ hw.2.1,hw.2.2] at hm
-  simpa only [Function.comp_apply,smul_eq_mul] using hm
-
 private theorem sum_affine_apply {ι : Type*} {s : Finset ι}
     (f : ι → Point →ᵃ[ℝ] ℝ) (x : Point) :
     (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
@@ -104,5 +96,27 @@ theorem meshHeight_at_vertex {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hs : indexedMesh p T S := by unfold indexedMesh; rwa [hEq]
   rw [meshHeight_of_weights p hp hgp h T S hs hw hws]
   simp [w]
+
+theorem mesh_face_plane {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (p : ι → Point) (hp : Function.Injective p)
+    (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
+    {A : Set Point} (hA : A ∈ T.val) :
+    ∃ f : Point →ᵃ[ℝ] ℝ, (∀ i, p i ∈ A → f (p i) = h i) ∧
+      EqOn (meshHeight p hp hgp h T) f (convexHull ℝ A) := by
+  classical
+  let S := univ.filter (fun i => p i ∈ A)
+  have hpre : (S : Set ι) = p ⁻¹' A := by ext i; simp [S]
+  have he : p '' (S : Set ι) = A :=
+    hpre ▸ image_preimage_eq_of_subset (T.property.1 A hA).1
+  have hs := (T.property.1 A hA).2
+  rw [← he,ncard_image_of_injective _ hp,ncard_coe_finset] at hs
+  have hi : AffineIndependent ℝ (fun i : S => p i) :=
+    (affineIndepOn_iff_image (k := ℝ) hp.injOn).mpr
+      (hgp _ (image_subset_range _ _) (by rw [he]; exact (T.property.1 A hA).2))
+  obtain ⟨f,hf⟩ := exists_face_plane p h S hs hi
+  have hin : indexedMesh p T S := by unfold indexedMesh; rwa [he]
+  have hinterp := meshHeight_eq_face_plane p hp hgp h T S hin f hf
+  rw [he] at hinterp
+  exact ⟨f,fun i hi => hf i (mem_filter.mpr ⟨Finset.mem_univ _,hi⟩),hinterp⟩
 
 end D5.S3.Geometry.PlanarTriangulation

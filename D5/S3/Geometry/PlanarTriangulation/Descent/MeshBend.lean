@@ -32,30 +32,14 @@ theorem unsupported_mesh_has_bend {ι : Type*} [Fintype ι] [DecidableEq ι]
   have ht : T.val.Finite :=
     (finite_range p).powerset.subset fun A hA => (T.property.1 A hA).1
   let _ := ht.to_subtype
-  let vertices (A : T.val) := univ.filter (fun i => p i ∈ A.val)
-  have heq (A : T.val) : p '' (vertices A : Set ι) = A.val := by
-    have he : (vertices A : Set ι) = p ⁻¹' A.val := by ext i; simp [vertices]
-    rw [he]
-    exact image_preimage_eq_of_subset (T.property.1 A A.property).1
-  have hcard (A : T.val) : (vertices A).card = 3 := by
-    have hc := (T.property.1 A A.property).2
-    rw [← heq A,ncard_image_of_injective _ hp,ncard_coe_finset] at hc
-    exact hc
-  have hAI (A : T.val) : AffineIndependent ℝ (fun i : vertices A => p i) :=
-    (affineIndepOn_iff_image (k := ℝ) hp.injOn).mpr
-      (hgp _ (image_subset_range _ _) (by rw [heq A]; exact (T.property.1 A A.property).2))
-  choose f hf using fun A : T.val => exists_face_plane p h _ (hcard A) (hAI A)
-  have face_interp (A : T.val) : EqOn (meshHeight p hp hgp h T) (f A) (convexHull ℝ A.val) := by
-    have hA : indexedMesh p T (vertices A) := by unfold indexedMesh; rw [heq]; exact A.property
-    rw [← heq A]
-    exact meshHeight_eq_face_plane p hp hgp h T (vertices A) hA (f A) (hf A)
+  choose f hf face_interp using
+    fun A : T.val => mesh_face_plane p hp hgp h T A.property
   have hbad : ∃ A : T.val, ∃ i, h i < f A (p i) := by
     by_contra! hall
     apply hn
     intro S hS
     let A : T.val := ⟨p '' (S : Set ι),hS⟩
-    refine ⟨f A,fun i hi => hf A i ?_,hall A⟩
-    exact mem_filter.mpr ⟨mem_univ _,⟨i,hi,rfl⟩⟩
+    exact ⟨f A, fun i hi => hf A i ⟨i, hi, rfl⟩, hall A⟩
   obtain ⟨A,i,hi⟩ := hbad
   let y := p i
   obtain ⟨x,hx,hxy,havoid⟩ := exists_segment_avoiding_vertices (finite_range p)

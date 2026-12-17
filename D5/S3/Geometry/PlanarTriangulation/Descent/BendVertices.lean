@@ -12,20 +12,16 @@ namespace D5.S3.Geometry.PlanarTriangulation
 
 open Set Finset
 
-/-- On a triangular hull, an affine inequality is determined by the three
-    vertex inequalities. -/
-theorem affine_le_on_hull {A : Set Point} (hA : A.Finite)
+/-- Affine inequalities on a set extend to its convex hull. -/
+theorem affine_le_on_hull {A : Set Point}
     (f g : Point →ᵃ[ℝ] ℝ) (h : ∀ x ∈ A, f x ≤ g x) :
     ∀ x ∈ convexHull ℝ A, f x ≤ g x := by
-  classical
-  let _ := hA.fintype
-  let p : A → Point := Subtype.val
-  have hr : range p = A := Subtype.range_coe
+  have hsub : A ⊆ (f - g) ⁻¹' Set.Iic (0 : ℝ) := by
+    intro x hx
+    exact sub_nonpos.mpr (h x hx)
+  have hconv := (convex_Iic (𝕜 := ℝ) (0 : ℝ)).affine_preimage (f - g)
   intro x hx
-  rw [← hr] at hx
-  obtain ⟨w,hw,_⟩ := exists_min_height p Subtype.val_injective (fun _ => 0) hx
-  rw [affine_map_respects_weights p f hw,affine_map_respects_weights p g hw]
-  exact sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (h i i.property) (hw.1 i))
+  exact sub_nonpos.mp (convexHull_min hsub hconv hx)
 
 theorem bend_vertex_inequality (q : Fin 4 → Point) (f g : Point →ᵃ[ℝ] ℝ)
     {a b : Fin 4}
@@ -34,7 +30,7 @@ theorem bend_vertex_inequality (q : Fin 4 → Point) (f g : Point →ᵃ[ℝ] �
     f (q b) < g (q b) := by
   by_contra! hn
   apply hlt.not_ge
-  refine affine_le_on_hull ((finite_range q).subset Set.sdiff_subset) g f ?_ _ hx
+  refine affine_le_on_hull g f ?_ _ hx
   rintro _ ⟨⟨i,rfl⟩,hi⟩
   have hia : i ≠ a := fun e => hi (congrArg q e)
   by_cases hib : i = b
