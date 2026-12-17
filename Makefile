@@ -402,15 +402,20 @@ endif
 
 build: lean
 
+# Discover the SDK host in the recipe shell so only its children inherit it.
+define bind_scribe_sdk_host
+  if [ -z "$${SCRIBE_DOTNET+x}" ] && [ -z "$${DOTNET_HOST_PATH+x}" ] && [ -z "$${DOTNET_ROOT:-}" ] && \
+     sdk_host="$$(command -v dotnet)" && [ -f "$$sdk_host" ] && [ -x "$$sdk_host" ]; then \
+    if [[ "$$sdk_host" != /* ]]; then \
+      sdk_host="$$PWD/$$sdk_host"; \
+    fi; \
+    export SCRIBE_DOTNET="$$sdk_host"; \
+  fi;
+endef
+
 emit:
 	@set -e; \
-	  if [ -z "$${SCRIBE_DOTNET+x}" ] && [ -z "$${DOTNET_HOST_PATH+x}" ] && [ -z "$${DOTNET_ROOT:-}" ] && \
-	     sdk_host="$$(command -v dotnet)" && [ -f "$$sdk_host" ] && [ -x "$$sdk_host" ]; then \
-	    if [[ "$$sdk_host" != /* ]]; then \
-	      sdk_host="$$PWD/$$sdk_host"; \
-	    fi; \
-	    export SCRIBE_DOTNET="$$sdk_host"; \
-	  fi; \
+	  $(bind_scribe_sdk_host) \
 	  $(resolve_lean_producer) \
 	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-emit exec http:trureturing-scribe -- trureturing-scribe emit
 
@@ -765,7 +770,8 @@ endif
 
 gate: | $(if $(wildcard Meta/tools-release.json),install-tools)
 gate:
-	@$(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
+	@$(bind_scribe_sdk_host) \
+	  $(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
 gate: export GATE_BASE := $(value BASE)
 gate: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
