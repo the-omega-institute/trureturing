@@ -40,3 +40,4 @@ The even tail puts twice the third-largest gap in the swap. Differences between 
 
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes`
+- Dependency: [D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStabilityParity](SerradillaMerineroTriOrdinarizationStabilityParity.md)

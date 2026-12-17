@@ -14,6 +14,10 @@ triage: anchor
 
 # Serradilla-Merinero on tri-ordinarization counts
 
+## Verified locator
+
+https://doi.org/10.48550/arXiv.2612.26281
+
 The v1 PDF has SHA-256
 `1dddd7ab34e609c4619ef9c98ae94033261276b39cfd53872ba1606cef4be797`.
 Its metadata identifies the versioned abstract URL. [arXiv v1](https://arxiv.org/abs/2612.26281v1)

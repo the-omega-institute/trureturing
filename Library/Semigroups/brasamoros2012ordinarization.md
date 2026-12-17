@@ -14,6 +14,10 @@ triage: anchor
 
 # Bras-Amorós on high ordinarization
 
+## Verified locator
+
+https://doi.org/10.48550/arXiv.1203.5000
+
 The v1 PDF has SHA-256
 `d6835da98b7d4643d3270f8b8526817c7c0cff080a9f3cde9deff51f758c04e8`.
 The journal citation is Journal of Pure and Applied Algebra 216 (2012),
