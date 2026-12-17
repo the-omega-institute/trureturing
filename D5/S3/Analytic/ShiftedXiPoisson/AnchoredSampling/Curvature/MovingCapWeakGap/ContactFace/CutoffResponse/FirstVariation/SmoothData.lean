@@ -379,7 +379,7 @@ private theorem stationary_inverse_cube_quotient {A b k d u : ℝ}
 open MovingCapWeakGap.ContactProfile
 open FixedCapAnchorRadial FixedCapWeakGap
 
-private theorem zero_scale_normalized_energy_rational_extension
+theorem zero_scale_normalized_energy_rational_extension
     {rho k w d : ℝ} {q : ℝ × ℝ} (hRho : rho ∈ Ioo 0 1)
     (hk : k ≠ 0) (hd : d ≠ 0) (hs : k+d*q.1 ≠ 0)
     (hBalance : 2 * anchorScaleCoefficient rho 1 * k^5 = 3 * leadingGap rho 1) :
