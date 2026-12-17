@@ -68,11 +68,15 @@ The Lean module defines the real spectral comparison and proves its literal
 negation using the concrete plane. The checked comparison applies to
 every plane of order five and supplies both attained gaps, both connected
 balanced bipartite conditions, and all matched counts. [Lean source](../D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.lean) ·
-[Source note](../Library/SpectralGraphTheory/guozhang2025projectiveplanes.md)
+[Source note](../Library/LinearAlgebra/guozhang2025projectiveplanes.md)
 
 ## Triage
 
-The order-five witness suffices for a negative answer to Question 2. For an
+Question 2 has a negative answer, witnessed at order five by `D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.result`.
+
+### Uniform family
+
+For an
 arbitrary $q\ge 5$, the proposed competitor uses $d=q+1$ core vertices and
 $q^2$ peripheral vertices on each side. It uses cyclic attachments of
 lengths $r=\lfloor d/2\rfloor$ on the left and $s=d-r$ on the right.

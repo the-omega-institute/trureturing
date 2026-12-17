@@ -9,7 +9,7 @@ internal sealed class GuoZhangLaplacianGapRefutationDocument : IScribeDocumentDe
     private const string Owner =
         "D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/SpectralGraphTheory/guozhang2025projectiveplanes");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/guozhang2025projectiveplanes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A connected balanced bipartite graph exceeds the order-five projective plane's "
@@ -70,5 +70,8 @@ internal sealed class GuoZhangLaplacianGapRefutationDocument : IScribeDocumentDe
                         + "adjacency matrix by the common degree. Formalizing the proposed "
                         + "uniform family for orders at least five begins with uniform counts "
                         + "for the cyclic attachments."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("guo-zhang-2025-question-2-laplacian-gap"),
+                    ResolutionKind.Refuted))), []));
 }

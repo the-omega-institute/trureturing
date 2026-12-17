@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/guo-zhang-2025-question-2-laplacian-gap` (refuted) by `D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"guo-zhang-2025-question-2-laplacian-gap","declaration_gid":"D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yuhan Guo and Dong Zhang (2025). *Finite projective planes meet spectral gaps*. DOI: [10.48550/arXiv.2509.06247](https://doi.org/10.48550/arXiv.2509.06247). URL: <https://arxiv.org/abs/2509.06247v2>.

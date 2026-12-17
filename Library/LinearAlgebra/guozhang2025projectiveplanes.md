@@ -11,7 +11,7 @@ strata_touched:
 license: citation-only
 triage: anchor
 ---
-<!-- GID: D5/L/SpectralGraphTheory/guozhang2025projectiveplanes -->
+<!-- GID: D5/L/LinearAlgebra/guozhang2025projectiveplanes -->
 # Finite projective planes meet spectral gaps
 
 Proposition 2 gives the adjacency eigenvalues of a plane of order $q$ as
