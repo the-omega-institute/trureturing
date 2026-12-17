@@ -16,8 +16,8 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWe
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapWeakGap QuarticDepthInfima
-open private outerScaledDiagonal outerScaledMixed from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+  (outerScaledDiagonal outerScaledMixed)
 
 noncomputable section
 
@@ -97,7 +97,7 @@ private theorem moving_cap_smooth_at_zero (rho w r q : ℝ) :
   unfold cap
   fun_prop (disch := norm_num)
 
-private theorem moving_outer_diagonal_smooth {rho r w q : ℝ}
+theorem moving_outer_diagonal_smooth {rho r w q : ℝ}
     (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) (d : ℝ × ℝ) :
     ContDiffAt ℝ 3 (fun p : ℝ × ℝ × ℝ × ℝ =>
       outerScaledDiagonal (cap rho p) d (p.1,p.2.2)) (0,w,r,q) := by

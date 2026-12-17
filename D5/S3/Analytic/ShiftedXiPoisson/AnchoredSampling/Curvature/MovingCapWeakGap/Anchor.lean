@@ -92,13 +92,14 @@ theorem moving_radial_identity {c rho t m : ℝ} (hc : 0 < c) (hRho : rho ∈ Io
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit
-open private meanEntry gapEntry from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
   (gapCoefficient gap_coefficient_at_zero)
-open private meanDiagonal gapDiagonal mixedCoefficient D diagonals_at_zero_gap mixed_coefficient_at_root
-  anchor_hessian_lower_by_schur from
+open private mixedCoefficient diagonals_at_zero_gap mixed_coefficient_at_root anchor_hessian_lower_by_schur from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (meanDiagonal gapDiagonal D)
 
 theorem moving_anchor_schur {rho K : ℝ} (hr : rho ∈ Ioo 0 1) (hRoot : anchorRadialNumerator rho = 0)
     (hK : K < (30*rho^2-33*rho+36)/(1-rho)) :

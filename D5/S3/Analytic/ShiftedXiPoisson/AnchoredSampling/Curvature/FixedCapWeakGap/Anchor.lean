@@ -18,14 +18,16 @@ open FixedCapAnchorRadial PureAnchorCurvatureLimit WeightedCappedLimit
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial WeightedCappedLimit
 
-open private normalized_anchor_hessian_formula hessianQuadraticNumerator meanEntry mixedEntry gapEntry
-  from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+open private normalized_anchor_hessian_formula hessianQuadraticNumerator mixedEntry from
+  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
 
-private noncomputable def D (c m g : ℝ) :=
+noncomputable def D (c m g : ℝ) :=
   m^5*(1-c*m)^3*(1-(g/m)^2)^4
 
-private noncomputable def meanDiagonal (c m g : ℝ) := meanEntry (c*m) (g/m) / (2 * D c m g)
-private noncomputable def gapDiagonal (c m g : ℝ) := gapEntry (c*m) (g/m) / (2 * D c m g)
+noncomputable def meanDiagonal (c m g : ℝ) := meanEntry (c*m) (g/m) / (2 * D c m g)
+noncomputable def gapDiagonal (c m g : ℝ) := gapEntry (c*m) (g/m) / (2 * D c m g)
 
 noncomputable def gapCoefficient (c m g : ℝ) : ℝ :=
   let x := c*m
