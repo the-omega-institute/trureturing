@@ -1200,6 +1200,130 @@ private theorem cap_eight_impossible_of_dense {n : ℕ} (hn : 100 ≤ n)
     simp only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset, hH]
     omega
 
+open scoped Classical in
+private theorem two_center_matching_omissions {n k : ℕ} (hn : 100 ≤ n)
+    (hlo : 2 * n - 9 ≤ k) (hhi : k ≤ 2 * n - 13 + (n - 2) / 2) :
+    ∃ Y : Finset (Edge n), Y.card = k + 10 ∧ OmissionFeasible Y 2 k := by
+  let p := k + 13 - 2 * n
+  have hp : 2 * p ≤ n - 2 := by dsimp [p]; omega
+  let a : Fin n := ⟨n - 2, by omega⟩
+  let b : Fin n := ⟨n - 1, by omega⟩
+  have hab : a ≠ b := by
+    intro h
+    have hv := congrArg Fin.val h
+    dsimp [a, b] at hv
+    omega
+  let A := SimpleGraph.starGraph a
+  let B := SimpleGraph.starGraph b
+  let R := offsetMatching n p
+  let G := (A ⊔ B) ⊔ R
+  let _ : DecidableRel G.Adj := Classical.decRel _
+  let _ : Fintype G.edgeSet := G.fintypeEdgeSet
+  have ha : G.IsUniversal a :=
+    SimpleGraph.starGraph_le_iff.mp (le_sup_left.trans le_sup_left)
+  have hb : G.IsUniversal b :=
+    SimpleGraph.starGraph_le_iff.mp (le_sup_right.trans le_sup_left)
+  have hstarCard (v : Fin n) : (SimpleGraph.starGraph v).edgeFinset.card = n - 1 := by
+    let S := SimpleGraph.starGraph v
+    have h := S.card_incidenceFinset_eq_degree (v := v)
+    rw [SimpleGraph.degree_starGraph_center, Fintype.card_fin] at h
+    have hinc : S.incidenceFinset v = S.edgeFinset := by
+      ext e
+      induction e using Sym2.inductionOn with
+      | _ x y =>
+        simp [S, SimpleGraph.incidenceFinset_eq_filter, Sym2.mem_iff, eq_comm (a := v)]
+    rw [hinc] at h
+    exact h
+  have hAB : A ⊓ B = SimpleGraph.edge a b := by
+    ext x y
+    simp only [A, B, SimpleGraph.inf_adj, SimpleGraph.starGraph_adj, SimpleGraph.edge_adj]
+    grind
+  have hcardAB : (A ⊔ B).edgeFinset.card = 2 * n - 3 := by
+    have h := card_union_add_card_inter A.edgeFinset B.edgeFinset
+    rw [← SimpleGraph.edgeFinset_sup, ← SimpleGraph.edgeFinset_inf] at h
+    have hedge : (A ⊓ B).edgeFinset = {s(a, b)} := by
+      ext e
+      rw [SimpleGraph.mem_edgeFinset, hAB, SimpleGraph.edgeSet_edge_of_ne hab]
+      simp
+    rw [hedge, card_singleton, hstarCard a, hstarCard b] at h
+    omega
+  have hdis : Disjoint (A ⊔ B).edgeFinset R.edgeFinset := by
+    apply disjoint_left.mpr
+    intro e he hR
+    induction e using Sym2.inductionOn with
+    | _ x y =>
+      have hR' : R.Adj x y := SimpleGraph.mem_edgeFinset.mp hR
+      change (_ ∧ _) ∨ (_ ∧ _) at hR'
+      have hx : x.val < 2 * p := by rcases hR' with h | h <;> omega
+      have hy : y.val < 2 * p := by rcases hR' with h | h <;> omega
+      have he' : (A ⊔ B).Adj x y := SimpleGraph.mem_edgeFinset.mp he
+      simp only [SimpleGraph.sup_adj, A, B, SimpleGraph.starGraph_adj] at he'
+      rcases he' with ⟨_, rfl | rfl⟩ | ⟨_, rfl | rfl⟩ <;> dsimp [a, b] at hx hy <;> omega
+  have hG : G.edgeFinset.card = k + 10 := by
+    change ((A ⊔ B) ⊔ R).edgeFinset.card = _
+    rw [SimpleGraph.edgeFinset_sup, card_union_of_disjoint hdis,
+      hcardAB, offsetMatching_card (show 2 * p ≤ n by omega)]
+    dsimp [p]
+    omega
+  let Y := graphOmissions G
+  have hY : Y.card = k + 10 := (graphOmissions_card G).trans hG
+  refine ⟨Y, hY, (omissionFeasible_iff_touching Y).mpr ?_⟩
+  intro T hT hactive
+  rw [show omittedGraph Y = G from graphOmissions_roundtrip G] at hactive ⊢
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+  change 2 + (internal G {x, y, z}).card ≤ 3 at hactive
+  obtain ⟨hxa, hya, hza⟩ := active_triple_avoids_center G ha hxy hxz hyz (by omega)
+  obtain ⟨hxb, hyb, hzb⟩ := active_triple_avoids_center G hb hxy hxz hyz (by omega)
+  have hd {v : Fin n} (hva : v ≠ a) (hvb : v ≠ b) : G.degree v ≤ 3 := by
+    have h := degree_sup_le (A ⊔ B) R v
+    have h' := degree_sup_le A B v
+    have hA := SimpleGraph.degree_starGraph_of_ne_center hva
+    have hB := SimpleGraph.degree_starGraph_of_ne_center hvb
+    have hR := offsetMatching_degree_le n p v
+    simp only [← SimpleGraph.ncard_neighborSet] at h h' hA hB hR ⊢
+    change (G.neighborSet v).ncard ≤ ((A ⊔ B).neighborSet v).ncard + (R.neighborSet v).ncard at h
+    change (A.neighborSet v).ncard = 1 at hA
+    change (B.neighborSet v).ncard = 1 at hB
+    change (R.neighborSet v).ncard ≤ 1 at hR
+    omega
+  have htouch := touching_add_internal G hxy hxz hyz
+  have := hd hxa hxb
+  have := hd hya hyb
+  have := hd hza hzb
+  change (touching G {x, y, z}).card + (k + 1) ≤ Y.card
+  omega
+
+/-- The greatest mutual shortest-path visibility cardinality on the subsequent
+two-center interval in Cicerone's Problem 1. -/
+theorem mutual_two_center_matching_exact (n k : ℕ) (hn : 100 ≤ n)
+    (hlo : 2 * n - 9 ≤ k) (hhi : k ≤ 2 * n - 13 + (n - 2) / 2) :
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ MutualShortest X k}
+      (n.choose 2 - (k + 10)) := by
+  have hchoose : k + 10 ≤ commonNeighborCount n := by
+    have hsmall := choose_ge_pred (n := n - 5) (by omega)
+    rw [commonNeighborCount, show n - 3 = (n - 4) + 1 by omega, Nat.choose_succ_succ,
+      Nat.choose_one_right, show n - 4 = (n - 5) + 1 by omega, Nat.choose_succ_succ,
+      Nat.choose_one_right]
+    change k + 10 ≤ (n - 5 + 1) + (n - 5 + (n - 5).choose 2)
+    omega
+  have hbudget : k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n := by
+    omega
+  have htotal := hchoose.trans (Nat.choose_le_choose 2 (show n - 3 ≤ n by omega))
+  constructor
+  · obtain ⟨Y, hY, hF⟩ := two_center_matching_omissions hn hlo hhi
+    refine ⟨univ \ Y, ?_, (mutual_shortest_bridge _ hbudget).mpr
+      ((tripleFeasible_compl_of_budget hbudget Y).mpr hF)⟩
+    rw [card_sdiff_of_subset (subset_univ _), card_all_pairs, hY]
+  · rintro _ ⟨X, rfl, hX⟩
+    by_contra! hlarge
+    obtain ⟨Y, hy, hY⟩ := thin_to_omissions_of_budget (m := k + 9) hbudget
+      (by omega) X ((mutual_shortest_bridge X hbudget).mp hX) (by omega)
+    have hcard := (omitted_card Y).trans hy
+    apply cap_eight_impossible_of_dense hn (omittedGraph Y) (by omega) (by omega)
+    intro T hT hi
+    have h := (omissionFeasible_iff_touching Y).mp hY T hT (by omega)
+    omega
+
 end ExtendedTwoCenter
 
 end
