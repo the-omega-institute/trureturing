@@ -30,11 +30,11 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-For a ray whose slope differs from the tangent slope of the contact curve, the zero-cutoff coefficient in the uniform expansion equals a finite sum of Taylor coefficients. The expansion applies where the ray lies above the contact curve. The same stationary reference and normalized face level enter the expansion and the finite formula.
+Assume that the radial numerator vanishes at ρ. For a fixed ray whose slope differs from the tangent slope of the contact curve, the zero-cutoff coefficient of the smooth polar mass equals a finite sum of Taylor coefficients. The volume expansion applies where the ray lies above the contact curve. The same stationary reference and normalized face level enter the expansion and the finite formula.
 
 Expand the regularized profile through total degree four in time, cap and the two depths. Correct the stationary depths through degree three using the diagonal Hessian. This gives the quadratic Taylor approximations to the contact distance and extended gap ratio. Average the spatial derivatives of the rotated energy and mixed entry to obtain the face and polar series. For the centered face energy with coefficients aᵢⱼ, the quadratic coefficient of its stationary value is a₂₀−a₁₁²/(4(H+D)).
 
-At each angular node, evaluate the polar cutoff at β=√(1/3). Read the two coefficients of the implicit clipping radius from the cutoff series at the contact radius and substitute them into the weight. The separation is positive at contact, so the radical correction contributes no term through degree two. Use the radial nodes 3/5 and 1 with weights 125/216 and 1/8 and retain the four angular Gauss–Legendre nodes. The resulting coefficient sum is an exact expression. Its interval evaluation requires a separate certificate.
+At each angular node, evaluate the polar cutoff at β=√(1/3). Read the two coefficients of the implicit clipping radius from the cutoff series at the contact radius and substitute them into the weight. The separation is positive at contact, so the radical correction contributes no term through degree two. Let L(θ) be the sum of the two resulting weight coefficients at radial nodes 3/5 and 1, multiplied by 125/216 and 1/8, respectively. At each of the four Gauss–Legendre nodes c in the cosine coordinate, use (L(arccos c) − L(−arccos c))/√(1−c²). The difference comes from the sign of the contact weight and the denominator is the Jacobian. Summing these values with the Gauss–Legendre weights gives the coefficient defined by reducedQuadraticCoefficient. Its interval evaluation requires a separate certificate.
 
 ## References
 
