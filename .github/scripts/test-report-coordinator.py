@@ -317,6 +317,26 @@ class CoordinatorTests(unittest.TestCase):
               patch.object(coordinator.subprocess, "run", side_effect=replies) as fetch):
             self.assertEqual(coordinator.verify_worker(coordinator.common.GitHubAPI(repo), env), sha)
             self.assertTrue(all("POST" not in call.args[0] for call in fetch.call_args_list))
+        with patch.dict(env, TRURETURING_REPORT_WORKER_OWNER=os.environ["TRURETURING_REPORT_DISPATCH"]):
+            api.json.reset_mock()
+            self.assertEqual(coordinator.verify_worker(api, env), sha)
+            self.assertEqual(api.json.call_count, 3)
+            self.assertTrue(api.json.call_args.kwargs["pages"])
+            for target, change, calls in [
+                (parent, dict(run_attempt=3), 1),
+                (parent, dict(status="completed"), 1),
+                (artifact, dict(expired=True), 2),
+                (artifact, dict(name="report-work-current-2-3"), 2),
+                (job, dict(started_at="2026-11-29T22:00:11Z"), 3),
+                (job, dict(status="completed"), 3),
+            ]:
+                api.json.reset_mock()
+                with self.subTest(change=change), patch.dict(target, change), self.assertRaises(ValueError):
+                    coordinator.verify_worker(api, env)
+                self.assertEqual(api.json.call_count, calls)
+            with patch.object(api, "json", side_effect=[parent, artifact, [dict(jobs=[job]), dict(jobs=[job])]]), \
+                    self.assertRaisesRegex(ValueError, "active phase coordinator"):
+                coordinator.verify_worker(api, env)
         with patch.dict(job, name="writer / backlog / coordinate"):
             self.assertEqual(coordinator.verify_worker(api, env), sha)
         with patch.dict(job, name="other / backlog / coordinate"), self.assertRaises(ValueError):
