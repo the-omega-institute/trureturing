@@ -309,6 +309,16 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(result["0-0"]["exports"], [key(0), key(1)])
         self.assertEqual(result["1-0"]["exports"], [key(2)])
 
+    def test_sealed_result_still_requires_a_valid_compiler_receipt(self):
+        layout = self.write_plan([unit(0, [])])
+        first = self.parts / "0-0"
+        first.mkdir()
+        rows = {key(0): dict(self.units[key(0)], bytes=1 << 64, sha256="7"*64, version="1")}
+        workers.dump(first / "result.json", rows)
+        workers.seal(self.plan, "0-0", first / "result.json")
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            workers.complete(self.plan, layout, self.parts, ["0-0"])
+
     def test_assignment_only_receives_verified_ancestors_and_seals_exact_results(self):
         self.write_plan([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2])])
         layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "inputs": [], "exports": [key(0)], "seconds": 3600},
