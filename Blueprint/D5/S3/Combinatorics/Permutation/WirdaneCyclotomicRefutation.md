@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/WirdaneCyclotomicRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/wirdane-2026-cyclotomic-catalan` (refuted) by `D5/S3/Combinatorics/Permutation/WirdaneCyclotomicRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"wirdane-2026-cyclotomic-catalan","declaration_gid":"D5/S3/Combinatorics/Permutation/WirdaneCyclotomicRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Wirdane Youssouf (2026). *Combinatorial study of the q-Catalan triangle and its generalizations*. DOI: [10.48550/arXiv.2605.14682](https://doi.org/10.48550/arXiv.2605.14682). URL: <https://arxiv.org/abs/2605.14682v1>.

@@ -40,5 +40,8 @@ internal sealed class WirdaneCyclotomicRefutationDocument : IScribeDocumentDefin
                     + "They contribute 1 and ω respectively. The proposed value is the binomial "
                     + "coefficient choosing one from three, divided by three, which equals 1. "
                     + "The primitive cube root ω is nonzero, so the equality 1 + ω = 1 is impossible."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("wirdane-2026-cyclotomic-catalan"),
+                    ResolutionKind.Refuted)))));
 }

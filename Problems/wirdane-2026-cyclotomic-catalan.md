@@ -5,6 +5,7 @@ doi: 10.48550/arXiv.2605.14682
 url: https://arxiv.org/abs/2605.14682v1
 triage: theorem
 motivation_gids:
+  - D5/S3/Combinatorics/Permutation/WirdaneCyclotomicRefutation.result
   - D5/S3/Combinatorics/ArrowThirtyTwoOneThreeCatalan.ncard_avoid132
 ---
 
@@ -56,6 +57,9 @@ one inversions. Thus the left side is 1 + ω, while the right side is
 binom(3, 1)/3 = 1. The complex exponential exp(2πi/3) is a nonzero primitive
 cube root. The source's size-two diagonal also appears in Example 5.5
 before specialization. [v1, p. 7](https://arxiv.org/pdf/2605.14682v1#page=7)
+
+The Lean theorem `D5/S3/Combinatorics/Permutation/WirdaneCyclotomicRefutation.result`
+checks this witness and proves the literal negation of the universal claim.
 
 ## Triage
 
