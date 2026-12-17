@@ -392,6 +392,65 @@ def internalRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   familyRecord := none
   options := #[]
 
+abbrev degreeBoundsArena : Arena where
+  signature := graphSignature.{u}
+  Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+    (∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 →
+      R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ T ≤ 5) →
+    (∀ {a b c : V}, a ≠ b → a ≠ c → b ≠ c → ¬G.Adj a c → ¬G.Adj b c →
+      G.degree a + G.degree b + G.degree c ≤ 5 + (if G.Adj a b then 1 else 0)) ∧
+    (G.edgeFinset.card + 3 ≤ Fintype.card V → ∀ v, G.degree v ≤ 5)
+
+private theorem degree_bounds_rejected : ¬ degreeBoundsArena.{u}.Law (constantReadout 0) := by
+  intro h
+  obtain ⟨htriple, _⟩ := h cycle.{u} (fun _ _ _ => Nat.zero_le _)
+  have hsum := htriple
+    (a := ULift.up 0) (b := ULift.up 2) (c := ULift.up 4)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact (by decide : ¬ (6 : ℕ) ≤ 5) hsum
+
+def degreeBoundsSource :
+    Registration degreeBoundsArena.{u} (type_of% (@degree_bounds_of_no_triple.{u})) where
+  actual := touchingActual
+  bridge := Iff.rfl
+  variation := ⟨@degree_bounds_of_no_triple, constantReadout 0, degree_bounds_rejected⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity degreeBoundsArena.Law
+    touchingActual (constantReadout 0) degree_bounds_rejected
+  dependence := touching_depends
+
+def degreeBoundsRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@degree_bounds_of_no_triple.{u}) (Realization graphSignature.{u}) Unit Unit where
+  unitName := Lean.Name.str ``degree_bounds_of_no_triple "__information_unit"
+  realizationName := ``degreeBoundsSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨degreeBoundsArena⟩
+  objectArena := .source ⟨degreeBoundsArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source degreeBoundsArena ⟨degreeBoundsSource⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize graphSignature touchingActual.readout touchingActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
+    definition := none
+    coordinates := #[0, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain", "body", "body", "body",
+        "fn", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Triples
 
 end Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff

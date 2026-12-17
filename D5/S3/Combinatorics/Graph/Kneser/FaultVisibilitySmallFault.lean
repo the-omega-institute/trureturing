@@ -57,16 +57,6 @@ private theorem sum_bound_at_vertex (a : V) (S : Finset V) (l r : ℕ)
   simpa only [sum_ite_eq', mem_univ, ite_true, sum_ite_mem, sum_const, smul_eq_mul,
     univ_inter, G.card_neighborFinset_eq_degree] using hsum
 
-private theorem degree_sum_of_no_triple
-    (hno : ∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 → (touching G T).card ≤ 5)
-    {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hnac : ¬G.Adj a c) (hnbc : ¬G.Adj b c) :
-    G.degree a + G.degree b + G.degree c ≤ 5 + (if G.Adj a b then 1 else 0) := by
-  have htouch := hno {a, b, c} (by simp [hab, hac, hbc])
-    (internal_triple_le_one G hnac hnbc)
-  rw [← touching_triple G hab hac hbc hnac hnbc]
-  exact Nat.add_le_add_right htouch _
-
 /-- A graph with no triple of the indicated kind has degree at most five
 and satisfies a pairwise degree bound. -/
 private theorem degree_bounds_of_no_triple
@@ -75,18 +65,8 @@ private theorem degree_bounds_of_no_triple
     (hno : ∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 → (touching G T).card ≤ 5) :
     (∀ v, G.degree v ≤ 5) ∧
       (∀ a b, a ≠ b → G.degree a + G.degree b ≤ 5 + (if G.Adj a b then 1 else 0)) := by
-  have hdegree (v : V) : G.degree v ≤ 5 := by
-    have hinc := G.degree_le_card_edgeFinset v
-    let S := (univ : Finset V) \ closedNeighbors G v
-    have hS : 1 < S.card := by
-      rw [card_sdiff_of_subset (subset_univ _), card_univ, card_closedNeighbors]
-      omega
-    obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.mp hS
-    have ⟨hva, hnva⟩ := outside_closedNeighbors G (mem_sdiff.mp ha).2
-    have ⟨hvb, hnvb⟩ := outside_closedNeighbors G (mem_sdiff.mp hb).2
-    have htouch := hno {a, b, v} (by simp [hab, hva.symm, hvb.symm])
-      (internal_triple_le_one G (fun h => hnva h.symm) (fun h => hnvb h.symm))
-    exact (degree_le_touching G (show v ∈ ({a, b, v} : Finset V) by simp)).trans htouch
+  obtain ⟨htriple, hmax⟩ := DegreeTriple.degree_bounds_of_no_triple G hno
+  have hdegree := hmax hsparse
   refine ⟨hdegree, ?_⟩
   intro a b hab
   obtain ⟨c, _, hac, hbc, hnac, hnbc⟩ :=
@@ -95,7 +75,7 @@ private theorem degree_bounds_of_no_triple
       have := hdegree a
       have := hdegree b
       omega)
-  exact (Nat.le_add_right _ _).trans (degree_sum_of_no_triple G hno hab hac hbc hnac hnbc)
+  exact (Nat.le_add_right _ _).trans (htriple hab hac hbc hnac hnbc)
 
 private theorem degree_le_three_of_no_triple
     (hlarge : 10 ≤ G.edgeFinset.card)
@@ -118,7 +98,7 @@ private theorem degree_le_three_of_no_triple
     by_contra hnbc
     have ⟨hab, hnab⟩ := outside_closedNeighbors G (mem_filter.mp hb).2.1
     have ⟨hac, hnac⟩ := outside_closedNeighbors G (mem_filter.mp hc).2.1
-    have hs := degree_sum_of_no_triple G hno hbc hab.symm hac.symm
+    have hs := (DegreeTriple.degree_bounds_of_no_triple G hno).1 hbc hab.symm hac.symm
       (fun h => hnab h.symm) (fun h => hnac h.symm)
     rw [ite_eq_right hnbc] at hs
     have := (mem_filter.mp hb).2.2
@@ -162,7 +142,7 @@ private theorem no_adjacent_degree_three
   have hzero (c : V) (hc : c ∉ C) : G.degree c = 0 := by
     have ⟨hac, hnac⟩ := outside_closedNeighbors G (fun h => hc (mem_union_left _ h))
     have ⟨hbc, hnbc⟩ := outside_closedNeighbors G (fun h => hc (mem_union_right _ h))
-    have hs := degree_sum_of_no_triple G hno hab.ne hac hbc hnac hnbc
+    have hs := (DegreeTriple.degree_bounds_of_no_triple G hno).1 hab.ne hac hbc hnac hnbc
     rw [ite_eq_left hab] at hs
     omega
   have hsum := sum_le_card_nsmul C (fun c : V => G.degree c) 3 (fun c _ => hdegree c)
@@ -197,7 +177,7 @@ private theorem no_degree_three
       by_contra hcb
       have ⟨hac, hnac⟩ := outside_closedNeighbors G (mem_filter.mp hc).2.1
       have ⟨hbc, hnbc⟩ := outside_closedNeighbors G hcb
-      have hs := degree_sum_of_no_triple G hno hab hac hbc hnac hnbc
+      have hs := (DegreeTriple.degree_bounds_of_no_triple G hno).1 hab hac hbc hnac hnbc
       rw [ite_eq_right hnab] at hs
       have := (mem_filter.mp hc).2.2
       omega
