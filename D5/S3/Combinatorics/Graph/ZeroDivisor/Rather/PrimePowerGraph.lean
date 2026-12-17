@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroDivisor/Rather/PrimePowerGraph
    mirror-E: none(waiver:unbounded-prime-power-graph-family)
-   anchors: [mathlib/module/Mathlib.Data.ZMod.Basic]
+   anchors: [mathlib/module/Mathlib.Data.Nat.Factorization.Basic]
    utility: none
    digest: Valuation layers count the independence polynomial of the prime-power times prime zero-divisor graph. -/
 import D5.S3.Combinatorics.Graph.ZeroDivisor.RatherProblemOne
