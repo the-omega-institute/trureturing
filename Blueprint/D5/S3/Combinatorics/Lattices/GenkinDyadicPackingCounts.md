@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingCounts.card_le_
 
 *Commentary.*
 
-Count one point per label and bound the remaining points using the number of repeated labels and the uniform cap on their fiber sizes.
+Count one point per attained label. Each repeated fiber of size at most cap then contributes at most cap minus one additional points.
 
 **Theorem 1.3 (Binary labels near two centers).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingCounts.card_bin
 
 *Commentary.*
 
-At coordinates where the centers differ, two unit-distance constraints force the midpoint. The two exception budgets add, and coordinates outside the differing set can contribute arbitrary bits.
+On the selected coordinates where the centers differ, two unit-distance constraints force the midpoint. Both exception budgets count only coordinates in that set. The budgets add, and coordinates outside the set can contribute arbitrary bits.
 
 **Theorem 1.4 (Equality of parity labels).**
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingCounts.card_sec
 
 *Commentary.*
 
-When the affine half-scale points differ from a fixed exterior center by vectors in the one-sided difference set, a stars-and-bars argument bounds each secondary parity fiber by twice the binomial count.
+Fix a secondary parity label. If the affine half-scale points in that fiber differ from the fixed center by vectors in the one-sided difference set, a stars-and-bars argument bounds the fiber by twice the binomial count choosing ⌊n/4⌋ from n + ⌊n/4⌋.
 
 **Theorem 1.6 (Number of words near a binary center).**
 

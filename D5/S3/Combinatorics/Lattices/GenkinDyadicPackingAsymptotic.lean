@@ -274,10 +274,10 @@ private theorem card_primary_fiber_le {d : ℕ} (P : Finset (Coord (d + 1))) (hP
     apply inD_of_parity_ne (hP.2 x (Finset.mem_filter.mp hx).1 y hy)
     rwa [hclass x hx]
   have hcount := card_le_image_add_mul_repeatedLabels Q parity _
-    (fun b _ => card_secondary_fiber_le Q a y hD b)
+    (fun b _ => card_secondary_fiber_le Q a y b (fun q hq _ => hD q hq))
   rw [card_halfShift_image C a hclass] at hcount
   exact hcount.trans (Nat.add_le_add (card_parity_le Q hQ.1)
-    (Nat.mul_le_mul_right _ (card_repeated_parity_le Q hQ)))
+    (Nat.mul_le_mul (card_repeated_parity_le Q hQ) (Nat.sub_le _ _)))
 
 /-- A feasible packing of at least two points has a cardinality-preserving
 normalization that occupies at least two parity classes. -/
@@ -340,14 +340,20 @@ private theorem card_primary_subset_near_two_centers_le {d : ℕ}
     rw [two_halfShift_eq_sub (hclass x hx), add_sub_cancel]
     exact inD_of_parity_ne (hP.2 x (hC hx) y hy) ((hclass x hx).trans_ne hay)
   have hlabels := card_binary_image_le_of_two_centers C id
-    (fun i value => parity (fun j => (value - a j) / 2) i) y z I r s hdiff hnearY hnearZ
+    (fun i value => parity (fun j => (value - a j) / 2) i) y z I r s hdiff
+    (fun x hx => (Finset.card_le_card (Finset.filter_subset_filter
+      (fun i => |x i - y i| ≠ 1) (Finset.subset_univ I))).trans
+      (hnearY x hx))
+    (fun x hx => (Finset.card_le_card (Finset.filter_subset_filter
+      (fun i => |x i - z i| ≠ 1) (Finset.subset_univ I))).trans
+      (hnearZ x hx))
   change (C.image (parity ∘ halfShift a)).card ≤ _ at hlabels
   rw [← Finset.image_image, Fintype.card_fin] at hlabels
   have hcount := card_le_image_add_mul_repeatedLabels Q parity _
-    (fun b _ => card_secondary_fiber_le Q a y hD b)
+    (fun b _ => card_secondary_fiber_le Q a y b (fun q hq _ => hD q hq))
   rw [card_halfShift_image C a hclass] at hcount
   exact hcount.trans (Nat.add_le_add hlabels
-    (Nat.mul_le_mul_right _ (card_repeated_parity_le Q hQ)))
+    (Nat.mul_le_mul (card_repeated_parity_le Q hQ) (Nat.sub_le _ _)))
 
 /-- The secondary parity label of a point relative to the primary anchor. -/
 private def secondaryLabel {n : ℕ} (a x : Coord n) : Fin n → Fin 2 := parity (halfShift a x)
@@ -409,14 +415,15 @@ private theorem card_le_secondary_image_add {d : ℕ}
     rw [two_halfShift_eq_sub (hclass x hx), add_sub_cancel]
     exact inD_of_parity_ne (hP.2 x (hS hx) y hy) ((hclass x hx).trans_ne hay)
   have hcount := card_le_image_add_mul_repeatedLabels Q parity _
-    (fun b _ => card_secondary_fiber_le Q a y hD b)
+    (fun b _ => card_secondary_fiber_le Q a y b (fun q hq _ => hD q hq))
   rw [hcard] at hcount
   have hlabels : (Q.image parity).card = (S.image (secondaryLabel a)).card := by
     rw [show Q = S.image (halfShift a) from rfl, Finset.image_image]
     rfl
   rw [hlabels] at hcount
   exact hcount.trans (Nat.add_le_add_left
-    (Nat.mul_le_mul_right _ (by simpa [repeatedBound] using card_repeated_parity_le Q hQ)) _)
+    (Nat.mul_le_mul (by simpa [repeatedBound] using card_repeated_parity_le Q hQ)
+      (Nat.sub_le _ _)) _)
 
 private theorem sum_indicator {n : ℕ} (p : Fin n → Prop) [DecidablePred p] :
     (∑ i, if p i then (1 : ℤ) else 0) = ((Finset.univ.filter p).card : ℤ) := by
@@ -664,7 +671,8 @@ private theorem card_le_image_add_repeated {d : ℕ} (P : Finset (Coord (d+1)))
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hb).1
     exact hcap a ha
   · apply Nat.add_le_add_left
-    exact Nat.mul_le_mul_right _ (by simpa [repeatedBound] using card_repeated_parity_le P hP)
+    exact Nat.mul_le_mul (by simpa [repeatedBound] using card_repeated_parity_le P hP)
+      (Nat.sub_le _ _)
 
 /-- Global finite cardinality bound in Genkin's dyadic packing problem. -/
 private theorem card_feasible_le_add_packingError {d : ℕ} (P : Finset (Coord (d+1)))

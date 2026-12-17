@@ -109,20 +109,21 @@ theorem card_repeatedLabels_le
       omega
   simpa [labels, pow_two, Fintype.card_prod] using Fintype.card_le_of_injective code hinj
 
-/-- Counting by fibers incurs at most one charge per label plus the bounded
-contribution of repeated labels. -/
+/-- Count one point per label and at most `cap - 1` additional points per repeated label. -/
 theorem card_le_image_add_mul_repeatedLabels {α β : Type*} [DecidableEq β]
     (P : Finset α) (label : α → β) (cap : ℕ)
     (hcap : ∀ b ∈ repeatedLabels P label, (P.filter fun x => label x = b).card ≤ cap) :
-    P.card ≤ (P.image label).card + (repeatedLabels P label).card * cap := by
+    P.card ≤ (P.image label).card + (repeatedLabels P label).card * (cap - 1) := by
   rw [Finset.card_eq_sum_card_image label P]
   calc
-    _ ≤ ∑ b ∈ P.image label, (1 + if 1 < (P.filter fun x => label x = b).card then cap else 0) := by
+    _ ≤ ∑ b ∈ P.image label,
+      (1 + if 1 < (P.filter fun x => label x = b).card then cap - 1 else 0) := by
       apply Finset.sum_le_sum
       intro b hb
       split
       · rename_i h
-        exact (hcap b (Finset.mem_filter.mpr ⟨hb, h⟩)).trans (Nat.le_add_left _ _)
+        have hbound := hcap b (Finset.mem_filter.mpr ⟨hb, h⟩)
+        omega
       · omega
     _ = _ := by
       simp [Finset.sum_add_distrib, ← Finset.sum_filter, repeatedLabels]
@@ -233,30 +234,30 @@ private theorem card_binary_words_le {ι : Type*} [Fintype ι] [DecidableEq ι]
       simpa [masks] using
         (Finset.card_biUnion_le (s := Finset.range (r+1)) (t := fun k => I.powersetCard k))
 
-/-- If an integer vector is at unit distance from each of two centers outside
-at most `r` and `s` exceptional coordinates, any coordinatewise binary encoding
-of the vector is pinned by the midpoints on the differing coordinates of the
-centers, with at most `r+s` exceptions. -/
+/-- On the differing coordinates `I`, the two unit-distance constraints force the
+midpoint except at the coordinates counted by the two budgets. A coordinatewise
+binary encoding therefore differs from the midpoint encoding on at most `r+s`
+coordinates of `I`. -/
 theorem card_binary_image_le_of_two_centers {α ι : Type*} [Fintype ι] [DecidableEq ι]
     (P : Finset α) (coord : α → ι → ℤ) (encode : ι → ℤ → Fin 2)
     (a b : ι → ℤ) (I : Finset ι) (r s : ℕ)
     (hdiff : ∀ i ∈ I, a i ≠ b i)
-    (ha : ∀ x ∈ P, ((Finset.univ : Finset ι).filter fun i => |coord x i - a i| ≠ 1).card ≤ r)
-    (hb : ∀ x ∈ P, ((Finset.univ : Finset ι).filter fun i => |coord x i - b i| ≠ 1).card ≤ s) :
+    (ha : ∀ x ∈ P, (I.filter fun i => |coord x i - a i| ≠ 1).card ≤ r)
+    (hb : ∀ x ∈ P, (I.filter fun i => |coord x i - b i| ≠ 1).card ≤ s) :
     (P.image (fun x i => encode i (coord x i))).card ≤
       2^(Fintype.card ι - I.card) * ∑ k ∈ Finset.range (r+s+1), I.card.choose k := by
   let ref (i : ι) := encode i ((a i + b i) / 2)
   apply card_binary_words_le _ I ref (r+s)
   intro word hword
   obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hword
-  let badA := Finset.univ.filter fun i => |coord x i - a i| ≠ 1
-  let badB := Finset.univ.filter fun i => |coord x i - b i| ≠ 1
+  let badA := I.filter fun i => |coord x i - a i| ≠ 1
+  let badB := I.filter fun i => |coord x i - b i| ≠ 1
   have hsub : (I.filter fun i => encode i (coord x i) ≠ ref i) ⊆ badA ∪ badB := by
     intro i hi
     obtain ⟨hi, hne⟩ := Finset.mem_filter.mp hi
     by_contra! hgood
-    have hA : |coord x i - a i| = 1 := by simpa [badA] using (Finset.notMem_union.mp hgood).1
-    have hB : |coord x i - b i| = 1 := by simpa [badB] using (Finset.notMem_union.mp hgood).2
+    have hA : |coord x i - a i| = 1 := by simpa [badA, hi] using (Finset.notMem_union.mp hgood).1
+    have hB : |coord x i - b i| = 1 := by simpa [badB, hi] using (Finset.notMem_union.mp hgood).2
     have hmid : coord x i = (a i + b i) / 2 := by
       have hd := hdiff i hi
       rw [abs_eq (by decide : (0 : ℤ) ≤ 1)] at hA hB
@@ -283,8 +284,8 @@ theorem parity_eq_iff {n : ℕ} (x y : Coord n) :
 /-- In an affine half-scale packing, one secondary parity fiber has the stated
 stars-and-bars bound if all its differences to a fixed point are in `Dₙ`. -/
 theorem card_secondary_fiber_le {n : ℕ} (Q : Finset (Coord n)) (a y : Coord n)
-    (hD : ∀ q ∈ Q, InD (a + (2 : ℤ) • q - y))
-    (b : Fin n → Fin 2) :
+    (b : Fin n → Fin 2)
+    (hD : ∀ q ∈ Q, parity q = b → InD (a + (2 : ℤ) • q - y)) :
     (Q.filter fun q => parity q = b).card ≤
       2 * (n + n / 4).choose (n / 4) := by
   classical
@@ -303,10 +304,10 @@ theorem card_secondary_fiber_le {n : ℕ} (Q : Finset (Coord n)) (a y : Coord n)
     omega
   have hsMass : ∑ i, s i ≤ (n : ℤ) := by
     simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ => (hs i).2)
-  have hmass (q) (hq : q ∈ Q) :
+  have hmass (q) (hq : q ∈ A) :
       (∑ i, tPlus q i) ≤ 2 * (↑(n / 4) : ℤ) + 1 ∧
       (∑ i, tMinus q i) ≤ 2 * (↑(n / 4) : ℤ) + 1 := by
-    have hzero := (hD q hq).1
+    have hzero := (hD q (Finset.mem_filter.mp hq).1 (Finset.mem_filter.mp hq).2).1
     change ∑ i, z q i = 0 at hzero
     have hp : ∑ i, z q i = 2 * ∑ i, tPlus q i - ∑ i, s i := by
       rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
@@ -330,7 +331,7 @@ theorem card_secondary_fiber_le {n : ℕ} (Q : Finset (Coord n)) (a y : Coord n)
       have hsi := hs i
       omega
     · intro q hq
-      exact (hmass q (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1).1
+      exact (hmass q (Finset.mem_filter.mp hq).1).1
     · intro q hq r hr i
       have hq' := (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).2
       have hr' := (Finset.mem_filter.mp (Finset.mem_filter.mp hr).1).2
@@ -352,7 +353,7 @@ theorem card_secondary_fiber_le {n : ℕ} (Q : Finset (Coord n)) (a y : Coord n)
       have hsi := hs i
       omega
     · intro q hq
-      exact (hmass q (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1).2
+      exact (hmass q (Finset.mem_filter.mp hq).1).2
     · intro q hq r hr i
       have hq' := (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).2
       have hr' := (Finset.mem_filter.mp (Finset.mem_filter.mp hr).1).2
@@ -363,7 +364,7 @@ theorem card_secondary_fiber_le {n : ℕ} (Q : Finset (Coord n)) (a y : Coord n)
     · rw [Fintype.card_fin]
   have hcover : A ⊆ plus ∪ minus := by
     intro q hq
-    rcases (hD q (Finset.mem_filter.mp hq).1).2 with h | h
+    rcases (hD q (Finset.mem_filter.mp hq).1 (Finset.mem_filter.mp hq).2).2 with h | h
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hq, h⟩)
     · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hq, h⟩)
   have h := (Finset.card_le_card hcover).trans (Finset.card_union_le plus minus)

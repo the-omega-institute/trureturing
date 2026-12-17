@@ -28,8 +28,8 @@ internal sealed class GenkinDyadicPackingCountsDocument : IScribeDocumentDefinit
                 H("Total count from labeled fibers"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "Count one point per label and bound the remaining points using the "
-                    + "number of repeated labels and the uniform cap on their fiber sizes."))),
+                    "Count one point per attained label. Each repeated fiber of size at most cap "
+                    + "then contributes at most cap minus one additional points."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("two-center-binary-count"),
@@ -37,9 +37,10 @@ internal sealed class GenkinDyadicPackingCountsDocument : IScribeDocumentDefinit
                 H("Binary labels near two centers"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "At coordinates where the centers differ, two unit-distance constraints "
-                    + "force the midpoint. The two exception budgets add, and coordinates "
-                    + "outside the differing set can contribute arbitrary bits."))),
+                    "On the selected coordinates where the centers differ, two unit-distance "
+                    + "constraints force the midpoint. Both exception budgets count only coordinates "
+                    + "in that set. The budgets add, and coordinates outside the set can contribute "
+                    + "arbitrary bits."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("parity-equality"),
@@ -56,9 +57,10 @@ internal sealed class GenkinDyadicPackingCountsDocument : IScribeDocumentDefinit
                 H("Bound on one secondary parity fiber"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "When the affine half-scale points differ from a fixed exterior center "
-                    + "by vectors in the one-sided difference set, a stars-and-bars argument "
-                    + "bounds each secondary parity fiber by twice the binomial count."))),
+                    "Fix a secondary parity label. If the affine half-scale points in that fiber "
+                    + "differ from the fixed center by vectors in the one-sided difference set, "
+                    + "a stars-and-bars argument bounds the fiber by twice the binomial count "
+                    + "choosing ⌊n/4⌋ from n + ⌊n/4⌋."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("binary-ball-count"),
