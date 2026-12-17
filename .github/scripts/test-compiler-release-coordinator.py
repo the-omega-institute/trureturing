@@ -1196,6 +1196,16 @@ class ApiTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.github.result(91, 1)
 
+    def test_only_missing_artifacts_are_retried_before_download(self):
+        row = dict(id=133, name="compiler-result-2-1", expired=False)
+        self.github.api = Mock()
+        for rows, calls in [([], 4), ([row, row], 1), ([dict(row, expired=True)], 1)]:
+            self.github.json = Mock(return_value={"artifacts": rows})
+            with patch.object(controller.time, "sleep"), self.assertRaises(ValueError):
+                self.github.result(91, 1)
+            self.assertEqual(self.github.json.call_count, calls)
+            self.github.api.assert_not_called()
+
     def test_reads_recover_from_timeout_and_recent_404_without_dispatch(self):
         args = ["gh", "api"]
         events = [subprocess.TimeoutExpired(args, 120),

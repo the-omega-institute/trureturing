@@ -6,7 +6,6 @@ from collections import deque
 from datetime import timedelta
 import gzip
 import hashlib
-import io
 import math
 import json
 import os
@@ -20,7 +19,6 @@ import time
 from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from urllib.parse import urlencode
-import zipfile
 
 
 WORKFLOW = "ci-lean-generation-compile.yml"
@@ -47,12 +45,16 @@ def valid_ids(values, valid):
     return isinstance(values, list) and all(valid(v) for v in values) and len(values) == len(set(values))
 
 
-def check_publisher(command, request, profile=None):
+def check_publisher(command, request, profile=None, *, archive=None):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "request.json"
         path.write_text(json.dumps(request, separators=(",", ":")))
-        result = subprocess.run([ready_publisher(profile or READY_PROFILE), command, str(path)],
-                                capture_output=True, text=True)
+        args = [ready_publisher(profile or READY_PROFILE), command, str(path)]
+        if archive is not None:
+            payload = path.with_name("result.zip")
+            payload.write_bytes(archive)
+            args.append(str(payload))
+        result = subprocess.run(args, capture_output=True, text=True)
         if result.returncode:
             raise ValueError(result.stderr.strip() or f"{command} rejected the request")
         if result.stdout:
@@ -414,21 +416,13 @@ class GitHub(GitHubAPI):
         for delay in (0, 2, 4, 8):
             if delay:
                 time.sleep(delay)
-            artifacts = [a for a in self.json(endpoint)["artifacts"] if a["name"] == name]
-            if artifacts:
-                break
-        if len(artifacts) != 1 or artifacts[0]["expired"]:
-            raise ValueError(f"child {identifier} has no unique live result artifact")
-        if "workflow_run" in artifacts[0] and artifacts[0]["workflow_run"].get("id") != identifier:
-            raise ValueError(f"child {identifier} has no unique result artifact")
-        artifact = artifacts[0]
-        raw = self.api(f"actions/artifacts/{artifact['id']}/zip")
-        if artifact.get("digest") != "sha256:" + hashlib.sha256(raw).hexdigest():
-            raise ValueError("child result archive digest differs")
-        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-            if archive.namelist() != ["result.json"]:
-                raise ValueError("unexpected child result archive contents")
-            return json.loads(archive.read("result.json"))
+            request = dict(identifier=identifier, attempt=int(self.attempt), batch=batch,
+                           artifacts=self.json(endpoint)["artifacts"])
+            artifact = check_publisher("compiler-result-artifact", request)
+            if artifact is not None:
+                raw = self.api(f"actions/artifacts/{artifact}/zip")
+                return check_publisher("compiler-result-artifact", request, archive=raw)
+        raise ValueError(f"child {identifier} has no unique live result artifact")
 
 
 class CompilerProgress:
