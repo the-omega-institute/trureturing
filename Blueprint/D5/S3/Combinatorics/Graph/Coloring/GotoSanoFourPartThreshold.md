@@ -38,6 +38,10 @@ $$\forall s:\mathbb{N}, (\forall d:\mathbb{N}, (\exists c:\operatorname{C}\left(
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/GotoSanoFourPartThreshold.exact_threshold_and_allRebel_utility` (`✓ std3`). ∎
 
+*Resolves.* `Problems/goto-sano-four-part-all-rebel` (proved) by `D5/S3/Combinatorics/Graph/Coloring/GotoSanoFourPartThreshold.exact_threshold_and_allRebel_utility`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"goto-sano-four-part-all-rebel","declaration_gid":"D5/S3/Combinatorics/Graph/Coloring/GotoSanoFourPartThreshold.exact_threshold_and_allRebel_utility","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yuki Goto and Yoshio Sano (2026). *The fashion game on complete multipartite graphs*. DOI: [10.48550/arXiv.2612.25267](https://doi.org/10.48550/arXiv.2612.25267). URL: <https://arxiv.org/abs/2612.25267v1>.

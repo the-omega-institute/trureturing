@@ -367,7 +367,7 @@ private theorem rowCounts_thresholdColoring (h : ℕ) (hs : h ≤ s) (i : Fin 4)
     ext x
     by_cases hx : x.val < h <;> simp [hx, Ne.symm ha, Ne.symm ha']
 
-/-- The paper's explicit coloring has defect at most `⌈3s/4⌉` at every vertex. -/
+/-- The split coloring constructed here has defect at most `⌈3s/4⌉` at every vertex. -/
 private theorem vertexDefect_thresholdColoring_le (s : ℕ) (v : Vertex s) :
     vertexDefect (thresholdColoring s ((3 * s + 3) / 4)) v ≤ (3 * s + 3) / 4 := by
   let h := (3 * s + 3) / 4

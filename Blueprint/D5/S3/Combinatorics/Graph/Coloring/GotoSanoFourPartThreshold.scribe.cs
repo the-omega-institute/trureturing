@@ -59,7 +59,10 @@ internal sealed class GotoSanoFourPartThresholdDocument : IScribeDocumentDefinit
                         + "with the latter applying to vertices of color 2 when that color is used. "
                         + "This proves the upper bound. On nonempty graphs, maximizing the least "
                         + "utility is equivalent to minimizing the greatest defect."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("goto-sano-four-part-all-rebel"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {
