@@ -29,8 +29,10 @@ open private mixedCoefficient from
 
 open scoped D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
 
-open private regularized_hessian_smooth_in_cap moving_cap_smooth_at_zero moving_outer_diagonal_smooth from
+open private regularized_hessian_smooth_in_cap moving_cap_smooth_at_zero from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
+  (moving_outer_diagonal_smooth)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
   (moving_joint_mixed_smooth)
 
@@ -156,7 +158,7 @@ private theorem moving_profile_smooth {rho r w q : ℝ} (hrho : rho ∈ Ioo 0 1)
   fun_prop (disch := simpa [p₀] using pow_ne_zero 3 hr)
 
 
-private def movingScaledMixed (rho c t w r q : ℝ) : ℝ :=
+def movingScaledMixed (rho c t w r q : ℝ) : ℝ :=
   moving_anchor_mixed% rho c t w r q
 
 private theorem moving_scaled_mixed_exact {rho c t w r q : ℝ}
@@ -195,9 +197,10 @@ private theorem moving_scaled_mixed_exact {rho c t w r q : ℝ}
   field_simp [hm.ne', hX, hJNe]
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain (coordinateMixed)
-open private outerScaledMixed outerScaledMixed_exact jointSeparation_exact
-  pointwise_direction_minimum scaledGain_factor from
+open private outerScaledMixed_exact jointSeparation_exact pointwise_direction_minimum scaledGain_factor from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+  (outerScaledMixed)
 
 def movingJointMixed (rho c w : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   movingScaledMixed rho c p.1 w p.2.1 p.2.2 + outerScaledMixed c p
@@ -302,12 +305,14 @@ theorem reduced_moving_exact :
   rwa [hStarEq, hValueEq] at hMinAt
 
 
-open private anchorSeparation anchorSeparation_zero_pos outerScaledDiagonal smooth_scaledGain from
+open private anchorSeparation_zero_pos smooth_scaledGain from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
-open private meanEntry gapEntry from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private meanDiagonal gapDiagonal D from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+  (anchorSeparation outerScaledDiagonal)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (meanDiagonal gapDiagonal D)
 
 def movingJointProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   reducedMovingProfile rho (movingCap rho p) p.2.1 (p.1, p.2.2)

@@ -22,7 +22,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionG
 
 noncomputable section
 
-private def outerScaledMixed (rho : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def outerScaledMixed (rho : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   (regularizedHessian (outerResidue rho) (depths p) (0, 1) -
     regularizedHessian (outerResidue rho) (depths p) (1, 0)) / (2 * p.2.1 ^ 3)
 
@@ -140,12 +140,14 @@ private theorem anchorScaledMixed_exact {rho t r q : ℝ}
 open FixedCapWeakGap WeightedCappedLimit SignedDirectionGain
 open private positive_collision_separation from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
-open private normalized_anchor_hessian_formula hessianQuadraticNumerator meanEntry gapEntry mixedEntry from
+open private normalized_anchor_hessian_formula hessianQuadraticNumerator mixedEntry from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private D meanDiagonal gapDiagonal from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (D meanDiagonal gapDiagonal)
 
-private def anchorSeparation (rho : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def anchorSeparation (rho : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   meanDiagonal rho (1 - p.1 * p.2.2) (p.1 * p.2.1) -
     gapDiagonal rho (1 - p.1 * p.2.2) (p.1 * p.2.1)
 
@@ -235,7 +237,7 @@ private theorem jointScaledMixed_smooth_zero {c r q : ℝ} (hc : c ∈ Ioo 0 1) 
   refine ⟨(anchorScaledMixed_smooth hc.2.ne).add (outerScaledMixed_smooth hc hr.ne'), ?_⟩
   rw [jointScaledMixed, outerScaledMixed_zero, add_zero, anchorScaledMixed_zero]
 
-private def outerScaledDiagonal (c : ℝ) (d : ℝ × ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def outerScaledDiagonal (c : ℝ) (d : ℝ × ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   regularizedHessian (outerResidue c) (depths p) d / p.2.1 ^ 3
 
 private theorem outerScaledDiagonal_exact {c t r q : ℝ} (d : ℝ × ℝ)

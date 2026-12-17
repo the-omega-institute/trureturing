@@ -25,12 +25,16 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FiniteScale
 
 open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private meanEntry gapEntry anchor_radial_root anchorRadialNumerator_strictAnti from
+open private anchor_radial_root anchorRadialNumerator_strictAnti from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
   (gapCoefficient gap_coefficient_at_zero)
-open private meanDiagonal gapDiagonal mixedCoefficient D diagonals_at_zero_gap mixed_coefficient_at_root from
+open private mixedCoefficient diagonals_at_zero_gap mixed_coefficient_at_root from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (meanDiagonal gapDiagonal D)
 
 private theorem gap_coefficients_lipschitz {rho : ℝ} (hr : rho ∈ Ioo 0 1)
     (hRoot : anchorRadialNumerator rho = 0) :
