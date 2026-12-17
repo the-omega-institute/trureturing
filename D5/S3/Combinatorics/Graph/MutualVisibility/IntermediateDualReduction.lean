@@ -413,7 +413,7 @@ private theorem literal_neighbors (l : Lit n) :
     · rintro rfl
       exact ⟨t, rfl⟩
     · rintro ⟨_, h⟩
-      exact (congrArg Sigma.fst (Vertex.literalLeaf.inj h)).symm
+      exact congrArg Sigma.fst (Vertex.literalLeaf.inj h)
   all_goals simp [H, adj, incidentTriangles, helpers, literalLeaves, occurrences, eq_comm]
 
 private theorem clause_edge_neighbors (c : Fin m) {i j : Fin 3} (hij : i ≠ j) :
@@ -1108,7 +1108,7 @@ end ExactThree
 
 open ExactThree in
 /-- Word semantics of the graph reduction for unary-prefix exact-three CNF. -/
-theorem encoded_exact_three_iff_dual (w : Word) :
+theorem encoded_exact_three_iff_dual (w : Complexity.SAT.Word) :
     Language w ↔ ∃ f : CNF, encode f = w ∧
       ∃ hf : WellFormed f, ∃ X : Finset (Vertex (formula hf)),
         DualShortest (G (formula hf)) X (k (formula hf)) := by
