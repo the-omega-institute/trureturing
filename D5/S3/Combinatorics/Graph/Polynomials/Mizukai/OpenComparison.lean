@@ -2,11 +2,13 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.Algebra.Algebra.Equiv, mathlib/module/Mathlib.Data.Finset.Image, mathlib/module/Mathlib.LinearAlgebra.Basis.Basic, mathlib/module/Mathlib.LinearAlgebra.Dimension.Finrank, mathlib/module/Mathlib.RingTheory.MvPolynomial.Ideal]
+   anchors: [mathlib/module/Mathlib.Algebra.Algebra.Equiv, mathlib/module/Mathlib.Data.Finset.Image, mathlib/module/Mathlib.LinearAlgebra.Basis.Basic, mathlib/module/Mathlib.LinearAlgebra.Dimension.Finrank]
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mizukai_open_comparison; instance=D5/S3/Combinatorics/Graph/Polynomials/Mizukai/GraphCertificates.gCertificate
    digest: Mizukai's open comparison problem. -/
 
 import D5.S3.Combinatorics.Graph.Polynomials.Mizukai.GraphCertificates
+import D5.S3.Combinatorics.Graph.Polynomials.Mizukai.RankFiltration
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Algebra.Module.Submodule.Equiv
 import Mathlib.Data.Finset.Image
@@ -14,16 +16,17 @@ import Mathlib.Data.Fintype.Powerset
 import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Finsupp.Supported
 import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.RingTheory.MvPolynomial.Ideal
 
-/-! # Mizukai's open comparison problem -/
+/-! # Mizukai's open comparison problem
 
-/-! Unelaborated scratch proof of invariance under an arbitrary bigraded
-algebra equivalence. The homogeneous pieces are submodules of the algebra. -/
+For the two graphs with equal Negami polynomials, the square-zero quotient gives
+genuine rank subquotients and their multiplication. Their readout supplies
+the subset presentation used in the obstruction.
+The dimension of the kernel span is invariant under every bigraded algebra equivalence.
+-/
 
 namespace MizukaiCertificate
 
@@ -124,28 +127,8 @@ private def coordinateKernelSpan (K : Type*) [Field K] (rank : Finset E → ℕ)
     Submodule K (SubsetsOfDegree rank (1, 1) → K) :=
   Submodule.span K {a | ∃ b, b ≠ 0 ∧ subsetMul rank a b = 0}
 
-/-- Restrict the algebra equivalence to a homogeneous piece and express it in the two bases. -/
-private def coordinateTransport {r : Finset E → ℕ} {s : Finset F → ℕ}
-    {P : Degree → Submodule K A} {Q : Degree → Submodule K B} {d : Degree}
-    (e : A ≃ₐ[K] B) (he : PreservesBigrading e P Q)
-    (source : Module.Basis (SubsetsOfDegree r d) K (P d))
-    (target : Module.Basis (SubsetsOfDegree s d) K (Q d)) :
-    (SubsetsOfDegree r d → K) ≃ₗ[K] (SubsetsOfDegree s d → K) :=
-  (source.equivFun.symm.trans (e.toLinearEquiv.ofSubmodules _ _ (he d))).trans target.equivFun
-
 variable {r : Finset E → ℕ} {s : Finset F → ℕ}
 variable {P : Degree → Submodule K A} {Q : Degree → Submodule K B}
-
-omit [DecidableEq E] [DecidableEq F] in
-private theorem decode_transport {d : Degree}
-    (e : A ≃ₐ[K] B) (he : PreservesBigrading e P Q)
-    (source : Module.Basis (SubsetsOfDegree r d) K (P d))
-    (target : Module.Basis (SubsetsOfDegree s d) K (Q d))
-    (a : SubsetsOfDegree r d → K) :
-    (target.equivFun.symm (coordinateTransport e he source target a) : B) =
-      e (source.equivFun.symm a : A) := by
-  simp only [coordinateTransport, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
-    LinearEquiv.ofSubmodules_apply, AlgEquiv.coe_toLinearEquiv]
 
 private theorem decode_subsetMul (c : SubsetPresentation r P)
     (a : SubsetsOfDegree r (1, 1) → K) (b : SubsetsOfDegree r (2, 3) → K) :
@@ -217,23 +200,12 @@ private theorem coordinateKernelSpan_finrank (c : SubsetPresentation r P) :
   rw [← hmap]
   exact (Submodule.equivMapOfInjective f hf _).finrank_eq
 
-/-- The subset-coordinate product intertwines the three restrictions of any
-bigraded algebra equivalence. Its coordinate kernel-span dimensions are the
-ambient dimensions used by `kernelSpanDim_eq`. -/
-private theorem subsetMultiplication_transport (source : SubsetPresentation r P)
+/-- The coordinate kernel-span dimensions agree under a bigraded algebra equivalence. -/
+private theorem coordinateKernelSpan_finrank_eq (source : SubsetPresentation r P)
     (target : SubsetPresentation s Q) (e : A ≃ₐ[K] B) (he : PreservesBigrading e P Q) :
-    (∀ a b, coordinateTransport e he source.outputs target.outputs (subsetMul r a b) =
-      subsetMul s (coordinateTransport e he source.edges target.edges a)
-        (coordinateTransport e he source.triples target.triples b)) ∧
     Module.finrank K (coordinateKernelSpan K r) = Module.finrank K (coordinateKernelSpan K s) := by
-  constructor
-  · intro a b
-    apply (Subtype.val_injective.comp target.outputs.equivFun.symm.injective)
-    change (target.outputs.equivFun.symm _ : B) = (target.outputs.equivFun.symm _ : B)
-    rw [decode_transport, decode_subsetMul source, decode_subsetMul target,
-      decode_transport, decode_transport, map_mul]
-  · rw [coordinateKernelSpan_finrank source, coordinateKernelSpan_finrank target]
-    exact kernelSpanDim_eq P Q e he
+  rw [coordinateKernelSpan_finrank source, coordinateKernelSpan_finrank target]
+  exact kernelSpanDim_eq P Q e he
 
 end
 end MizukaiCertificate
@@ -373,9 +345,6 @@ open MizukaiNegami (graphNegami state)
 private abbrev G := state (sym gExtra) Finset.univ
 private abbrev H := state (sym hExtra) Finset.univ
 
-private theorem graph_negami_equal : graphNegami G = graphNegami H :=
-  MizukaiNegami.graph_negami_eq
-
 private theorem finite_kernel_dimensions (K : Type*) [Field K] :
     Module.finrank K (coordinateKernelSpan K (graphRank gExtra)) = 11 ∧
     Module.finrank K (coordinateKernelSpan K (graphRank hExtra)) = 12 :=
@@ -390,7 +359,7 @@ private theorem no_bigraded_equiv_of_presentations
     (target : SubsetPresentation (graphRank hExtra) Q) :
     ¬ ∃ e : A ≃ₐ[K] B, PreservesBigrading e P Q := by
   rintro ⟨e, he⟩
-  have h := (subsetMultiplication_transport source target e he).2
+  have h := coordinateKernelSpan_finrank_eq source target e he
   rw [(finite_kernel_dimensions K).1, (finite_kernel_dimensions K).2] at h
   omega
 
@@ -555,189 +524,10 @@ private theorem basis_mul_basis (S T : Finset Label) :
 end NegamiAlgebra
 end MizukaiCompose
 
-namespace MizukaiCompose
-
-open MizukaiCertificate
-
-namespace NegamiAlgebra
-
-variable {K : Type*} [Field K] {extra : Endpoints}
-
-/-- A homogeneous piece consists of functions supported on subsets of the given bidegree. -/
-private noncomputable def piece (d : Degree) : Submodule K (NegamiAlgebra K extra) :=
-  Finsupp.supported K K {S | graphRank extra S = d.1 ∧ S.card = d.2}
-
-private noncomputable def pieceBasis (d : Degree) :
-    Module.Basis (SubsetsOfDegree (graphRank extra) d) K
-      (piece (K := K) (extra := extra) d) :=
-  Finsupp.basisSingleOne.map (Finsupp.supportedEquivFinsupp _).symm
-
-@[simp] private theorem coe_pieceBasis {d : Degree} (S : SubsetsOfDegree (graphRank extra) d) :
-    (pieceBasis (K := K) d S : NegamiAlgebra K extra) = basis S.val := by
-  change ((Finsupp.supportedEquivFinsupp (M := K) (R := K)
-    {T | graphRank extra T = d.1 ∧ T.card = d.2}).symm
-      (Finsupp.basisSingleOne S)).val = Finsupp.basisSingleOne S.val
-  simp
-
-private noncomputable def presentation :
-    SubsetPresentation (K := K) (graphRank extra) (piece (extra := extra)) where
-  edges := pieceBasis (1, 1)
-  triples := pieceBasis (2, 3)
-  outputs := pieceBasis (3, 4)
-  mul_basis S T := by
-    classical
-    rw [coe_pieceBasis, coe_pieceBasis, basis_mul_basis]
-    have hS : graphRank extra S.val = 1 := S.prop.1
-    have hT : graphRank extra T.val = 2 := T.prop.1
-    simp only [basisProduct, hS, hT, show 1 + 2 = 3 by rfl]
-    split <;> simp_all
-
-end NegamiAlgebra
-
-/-- The finite pair has equal Negami polynomials and distinct rank/edge-bigraded
-algebras over every field, in the full subset-basis realization of Lemma 9.2. -/
-private theorem mizukai_counterexample (K : Type*) [Field K] :
-    MizukaiNegami.graphNegami G = MizukaiNegami.graphNegami H ∧
-    (¬ ∃ e : NegamiAlgebra K gExtra ≃ₐ[K] NegamiAlgebra K hExtra,
-      PreservesBigrading e NegamiAlgebra.piece NegamiAlgebra.piece) :=
-  ⟨graph_negami_equal,
-    no_bigraded_equiv_of_presentations NegamiAlgebra.presentation NegamiAlgebra.presentation⟩
-
-end MizukaiCompose
-
-open scoped BigOperators
-
-namespace MizukaiCompose
-
-open MvPolynomial
-
-variable (K : Type*) [Field K] {E : Type*}
-
-/-- The ideal generated by the squares of the individual edge variables. -/
-private noncomputable def edgeSquareIdeal (E : Type*) : Ideal (MvPolynomial E K) :=
-  Ideal.span (Set.range fun i : E => (X i : MvPolynomial E K) ^ 2)
-
-private theorem mem_edgeSquareIdeal (p : MvPolynomial E K) :
-    p ∈ edgeSquareIdeal K E ↔ ∀ d ∈ p.support, ∃ i, 2 ≤ d i := by
-  classical
-  rw [edgeSquareIdeal, show Set.range (fun i : E => (X i : MvPolynomial E K) ^ 2) =
-      (fun d => monomial d (1 : K)) '' Set.range (fun i : E => Finsupp.single i 2) by
-    ext z
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨_, ⟨i, rfl⟩, (X_pow_eq_monomial).symm⟩
-    · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
-      exact ⟨i, X_pow_eq_monomial⟩]
-  rw [mem_ideal_span_monomial_image]
-  simp [Finsupp.single_le_iff]
-
-private noncomputable def squareFree (S : Finset E) : E →₀ ℕ :=
-  Finsupp.indicator S fun _ _ => 1
-
-private theorem squareFree_apply [DecidableEq E] (S : Finset E) (i : E) :
-    squareFree S i = if i ∈ S then 1 else 0 :=
-  Finsupp.indicator_apply _ _ _
-
-private theorem squareFree_support (S : Finset E) : (squareFree S).support = S := by
-  classical
-  ext i
-  by_cases hi : i ∈ S <;> simp [Finsupp.mem_support_iff, squareFree_apply, hi]
-
-private theorem squareFree_injective : Function.Injective (squareFree (E := E)) :=
-  fun S T h => by simpa only [squareFree_support] using congrArg Finsupp.support h
-
-/-- The product of the distinct edge variables indexed by a subset. -/
-private noncomputable def edgeMonomial (S : Finset E) : MvPolynomial E K :=
-  ∏ i ∈ S, X i
-
-private theorem edgeMonomial_eq (S : Finset E) :
-    edgeMonomial K S = monomial (squareFree S) 1 := by
-  simpa only [pow_one, edgeMonomial, squareFree] using (prod_X_pow (R := K) (fun _ : E => 1) S)
-
-private noncomputable def squareFreeCoeffs : MvPolynomial E K →ₗ[K] (Finset E → K) :=
-  LinearMap.pi fun S => lcoeff K (squareFree S)
-
-private theorem squareFreeCoeffs_ker :
-    LinearMap.ker (squareFreeCoeffs (E := E) K) =
-      (edgeSquareIdeal K E).restrictScalars K := by
-  classical
-  ext p
-  rw [LinearMap.mem_ker, funext_iff]
-  change (∀ S, p.coeff (squareFree S) = 0) ↔ p ∈ edgeSquareIdeal K E
-  rw [mem_edgeSquareIdeal]
-  constructor
-  · intro h d hd
-    by_contra! hn
-    have he : squareFree d.support = d := by
-      ext i
-      have hni := hn i
-      by_cases hi : d i = 0
-      · simp [squareFree_apply, hi, Finsupp.mem_support_iff]
-      · have h1 : d i = 1 := by omega
-        simp [squareFree_apply, h1, Finsupp.mem_support_iff]
-    exact (mem_support_iff.mp hd) (he ▸ h d.support)
-  · intro h S
-    by_contra hn
-    obtain ⟨i, hi⟩ := h _ (mem_support_iff.mpr hn)
-    simp only [squareFree_apply] at hi
-    split at hi <;> omega
-
-private theorem squareFreeCoeffs_surjective [Finite E] :
-    Function.Surjective (squareFreeCoeffs (E := E) K) := by
-  classical
-  let : Fintype E := Fintype.ofFinite E
-  intro f
-  refine ⟨∑ S : Finset E, monomial (squareFree S) (f S), ?_⟩
-  funext T
-  change (∑ S : Finset E, monomial (squareFree S) (f S)).coeff (squareFree T) = f T
-  simp [coeff_monomial, squareFree_injective.eq_iff]
-
-/-- Coordinates on the literal polynomial quotient, indexed by all edge subsets. -/
-private noncomputable def squareZeroCoordinates [Finite E] :
-    (MvPolynomial E K ⧸ edgeSquareIdeal K E) ≃ₗ[K] (Finset E → K) := by
-  let I := (edgeSquareIdeal K E).restrictScalars K
-  let map := I.liftQ (squareFreeCoeffs K) (squareFreeCoeffs_ker K).ge
-  refine LinearEquiv.ofBijective map ⟨?_, ?_⟩
-  · apply (LinearMap.ker_eq_bot).mp
-    rw [Submodule.eq_bot_iff]
-    intro x hx
-    obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective I x
-    rw [Submodule.Quotient.mk_eq_zero]
-    change p ∈ (edgeSquareIdeal K E).restrictScalars K
-    rw [← squareFreeCoeffs_ker K]
-    exact hx
-  · intro f
-    obtain ⟨p, hp⟩ := squareFreeCoeffs_surjective K f
-    exact ⟨Submodule.Quotient.mk p, hp⟩
-
-private theorem squareZeroCoordinates_monomial [Finite E] [DecidableEq E] (S T : Finset E) :
-    squareZeroCoordinates K (Ideal.Quotient.mk _ (edgeMonomial K S)) T =
-      (if S = T then 1 else 0) := by
-  change (edgeMonomial K S).coeff (squareFree T) = _
-  rw [edgeMonomial_eq]
-  simp [coeff_monomial, squareFree_injective.eq_iff]
-
-private theorem edgeMonomial_mul_quotient [DecidableEq E] (S T : Finset E) :
-    let q := Ideal.Quotient.mk (edgeSquareIdeal K E)
-    q (edgeMonomial K S) * q (edgeMonomial K T) =
-      if Disjoint S T then q (edgeMonomial K (S ∪ T)) else 0 := by
-  classical
-  dsimp only
-  rw [← map_mul]
-  split
-  · rename_i hd
-    simp only [edgeMonomial, Finset.prod_union hd]
-  · rename_i hd
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    rw [edgeMonomial_eq, edgeMonomial_eq, monomial_mul_monomial, mem_edgeSquareIdeal]
-    intro d hd'
-    have he : d = squareFree S + squareFree T := by
-      simpa [support_monomial, one_ne_zero] using hd'
-    subst d
-    obtain ⟨i, hS, hT⟩ := Finset.not_disjoint_iff.mp hd
-    exact ⟨i, by simp [squareFree_apply, hS, hT]⟩
-
-end MizukaiCompose
+open private edgeSquareIdeal edgeMonomial squareZeroCoordinates squareZeroCoordinates_monomial
+  RankGrade coordinateSubspace rankGradeEquiv rankGradeEquiv_monomial rankGradeMul
+  rankMonomialClass rankGradeEquiv_mul_monomial subspaceBasis subspaceBasis_coe
+  from D5.S3.Combinatorics.Graph.Polynomials.Mizukai.RankFiltration
 
 open SimpleGraph MizukaiCertificate
 
@@ -843,23 +633,6 @@ private noncomputable def actualBasis :
     Module.Basis (Finset (fullGraph extra).edgeSet) K (NegamiAlgebra K extra) :=
   NegamiAlgebra.basis.reindex e.finsetCongr
 
-private noncomputable def actualPieceBasis
-    (he : ∀ i, (e i).val = sym (endpoints extra i)) (d : Degree) :
-    Module.Basis (SubsetsOfDegree (actualRank (X := fullGraph extra)) d) K
-      (NegamiAlgebra.piece (K := K) (extra := extra) d) :=
-  (NegamiAlgebra.pieceBasis (K := K) d).reindex
-    (e.finsetCongr.subtypeEquiv fun S => by
-      change (graphRank extra S = d.1 ∧ S.card = d.2) ↔
-        (actualRank (e.finsetCongr S) = d.1 ∧ (e.finsetCongr S).card = d.2)
-      rw [rank_reindex e he, card_reindex])
-
-private theorem actualPieceBasis_coe
-    (he : ∀ i, (e i).val = sym (endpoints extra i)) {d : Degree}
-    (S : SubsetsOfDegree (actualRank (X := fullGraph extra)) d) :
-    (actualPieceBasis K e he d S : NegamiAlgebra K extra) = actualBasis K e S.val := by
-  simp only [actualPieceBasis, actualBasis, Module.Basis.reindex_apply, NegamiAlgebra.coe_pieceBasis]
-  rfl
-
 /-- The unfiltered square-zero edge quotient and the associated graded have the
 same subset coordinates. This map is a linear equivalence. -/
 private noncomputable def quotientToSubset :
@@ -894,41 +667,166 @@ private theorem actualBasis_mul
     Finset.disjoint_map e.toEmbedding
   simp only [hd, NegamiAlgebra.basisProduct]
 
-private theorem actualBasis_empty : actualBasis K e ∅ = 1 := by
-  rw [actualBasis, Module.Basis.reindex_apply]
-  have h : e.finsetCongr (∅ : Finset Label) = ∅ := Finset.map_empty _
-  rw [← h, Equiv.symm_apply_apply]
-  rfl
+local notation "edgeRank" => actualRank (X := fullGraph extra)
 
-/-- Keep the quotient product at the sum of the input rank degrees, discarding
-products of smaller rank. The square ideal handles repeated edges. -/
-private theorem quotient_product_in_grade
-    (he : ∀ i, (e i).val = sym (endpoints extra i)) (S T : Finset (fullGraph extra).edgeSet) :
-    let q := Ideal.Quotient.mk (edgeSquareIdeal K (fullGraph extra).edgeSet)
-    actualBasis K e S * actualBasis K e T =
-      if actualRank (S ∪ T) = actualRank S + actualRank T then
-        quotientToSubset K e (q (edgeMonomial K S) * q (edgeMonomial K T))
-      else 0 := by
+/-- Include a rank grade in the existing basis algebra by reading its top-rank coordinates. -/
+private noncomputable def rankGradeReadout (d : ℕ) :
+    RankGrade K edgeRank d →ₗ[K] NegamiAlgebra K extra :=
+  (quotientToSubset K e).toLinearMap.comp
+    ((coordinateSubspace K (fun S => edgeRank S = d)).subtype.comp
+      (rankGradeEquiv K edgeRank d).toLinearMap)
+
+private theorem rankGradeReadout_monomial {d : ℕ} (S : Finset (fullGraph extra).edgeSet)
+    (hS : edgeRank S = d) :
+    rankGradeReadout K e d (rankMonomialClass K edgeRank S hS.le) = actualBasis K e S := by
+  change quotientToSubset K e (rankGradeEquiv K edgeRank d
+    (rankMonomialClass K edgeRank S hS.le)).val = _
+  rw [rankGradeEquiv_monomial, ite_eq_left hS]
+  exact quotientToSubset_monomial K e S
+
+private theorem rankGradeReadout_mul_monomial
+    (he : ∀ i, (e i).val = sym (endpoints extra i)) {d f : ℕ}
+    (S T : Finset (fullGraph extra).edgeSet) (hS : edgeRank S = d) (hT : edgeRank T = f) :
+    rankGradeReadout K e (d + f) (rankGradeMul K edgeRank (actualRank_subadd e he) d f
+      (rankMonomialClass K edgeRank S hS.le) (rankMonomialClass K edgeRank T hT.le)) =
+      if Disjoint S T ∧ edgeRank (S ∪ T) = d + f then actualBasis K e (S ∪ T) else 0 := by
   classical
-  dsimp only
-  rw [actualBasis_mul K e he, edgeMonomial_mul_quotient]
-  by_cases hRank : actualRank (S ∪ T) = actualRank S + actualRank T
-  · by_cases hDisjoint : Disjoint S T <;>
-      simp [hRank, hDisjoint, quotientToSubset_monomial]
-  · simp [hRank]
+  change quotientToSubset K e (rankGradeEquiv K edgeRank _ _).val = _
+  rw [rankGradeEquiv_mul_monomial]
+  split
+  · exact quotientToSubset_monomial K e (S ∪ T)
+  · exact map_zero _
+
+private noncomputable def rankGradeBasis (d : ℕ) :
+    Module.Basis {S // edgeRank S = d} K (RankGrade K edgeRank d) :=
+  (subspaceBasis K (fun S => edgeRank S = d)).map (rankGradeEquiv K edgeRank d).symm
+
+private theorem rankGradeBasis_eq_class {d : ℕ} (S : {S // edgeRank S = d}) :
+    rankGradeBasis K d S = rankMonomialClass K edgeRank S.val S.prop.le := by
+  apply (rankGradeEquiv K edgeRank d).injective
+  apply Subtype.ext
+  simp [rankGradeBasis, Module.Basis.map_apply, subspaceBasis_coe, rankGradeEquiv_monomial, S.prop]
+
+/-- Reading out the genuine class product agrees with multiplication in the basis algebra. -/
+private theorem rankGradeReadout_mul
+    (he : ∀ i, (e i).val = sym (endpoints extra i)) {d f : ℕ}
+    (x : RankGrade K edgeRank d) (y : RankGrade K edgeRank f) :
+    rankGradeReadout K e (d + f) (rankGradeMul K edgeRank (actualRank_subadd e he) d f x y) =
+      rankGradeReadout K e d x * rankGradeReadout K e f y := by
+  let lhs := (rankGradeMul K edgeRank (actualRank_subadd e he) d f).compr₂ₛₗ
+    (rankGradeReadout K e (d + f))
+  let rhs := ((LinearMap.mul K (NegamiAlgebra K extra)).comp
+    (rankGradeReadout K e d)).compl₂ (rankGradeReadout K e f)
+  change lhs x y = rhs x y
+  suffices h : lhs = rhs by rw [h]
+  apply (rankGradeBasis (extra := extra) K d).ext
+  intro S
+  apply (rankGradeBasis (extra := extra) K f).ext
+  intro T
+  have hS := S.prop
+  have hT := T.prop
+  change rankGradeReadout K e (d + f) (rankGradeMul K edgeRank (actualRank_subadd e he) d f
+      (rankGradeBasis K d S) (rankGradeBasis K f T)) =
+    rankGradeReadout K e d (rankGradeBasis K d S) *
+      rankGradeReadout K e f (rankGradeBasis K f T)
+  rw [rankGradeBasis_eq_class K S, rankGradeBasis_eq_class K T,
+    rankGradeReadout_mul_monomial K e he S.val T.val hS hT,
+    rankGradeReadout_monomial K e S.val hS, rankGradeReadout_monomial K e T.val hT,
+    actualBasis_mul K e he, hS, hT]
+
+/-- The edge-count subspace of the genuine rank filtration quotient. -/
+private noncomputable def rankGradeBidegree (d : Degree) :
+    Submodule K (RankGrade K edgeRank d.1) :=
+  Submodule.span K (Set.range fun S : SubsetsOfDegree edgeRank d =>
+    rankMonomialClass K edgeRank S.val S.prop.1.le)
 
 /-- The span of the actual square-zero edge monomial coordinates in bidegree `d`. -/
 private noncomputable def paperPiece (d : Degree) : Submodule K (NegamiAlgebra K extra) :=
   Submodule.span K (Set.range fun S : SubsetsOfDegree (actualRank (X := fullGraph extra)) d =>
     quotientToSubset K e (Ideal.Quotient.mk _ (edgeMonomial K S.val)))
 
-private theorem paperPiece_eq (he : ∀ i, (e i).val = sym (endpoints extra i)) (d : Degree) :
-    paperPiece K e d = NegamiAlgebra.piece (K := K) (extra := extra) d := by
-  unfold paperPiece
-  simp_rw [quotientToSubset_monomial, ← actualPieceBasis_coe K e he]
-  let P := NegamiAlgebra.piece (K := K) (extra := extra) d
-  change Submodule.span K (Set.range (P.subtype ∘ actualPieceBasis K e he d)) = P
-  rw [Set.range_comp, ← Submodule.map_span, Module.Basis.span_eq, Submodule.map_subtype_top]
+private theorem rankGradeBidegree_map (d : Degree) :
+    (rankGradeBidegree (extra := extra) K d).map (rankGradeReadout K e d.1) = paperPiece K e d := by
+  unfold rankGradeBidegree paperPiece
+  rw [Submodule.map_span, ← Set.range_comp]
+  apply congrArg (Submodule.span K)
+  apply congrArg Set.range
+  funext S
+  exact (rankGradeReadout_monomial K e S.val S.prop.1).trans
+    (quotientToSubset_monomial K e S.val).symm
+
+/-- The paper's edge-count subspace maps isomorphically onto the piece in the claim. -/
+private noncomputable def rankGradeBidegreeEquiv (d : Degree) :
+    rankGradeBidegree (extra := extra) K d ≃ₗ[K] paperPiece K e d := by
+  have hinj : Function.Injective (rankGradeReadout K e d.1) :=
+    (quotientToSubset K e).injective.comp
+      (Subtype.val_injective.comp (rankGradeEquiv K edgeRank d.1).injective)
+  exact (Submodule.equivMapOfInjective _ hinj _).trans
+    (LinearEquiv.ofEq _ _ (rankGradeBidegree_map K e d))
+
+private def bidegreeReindex (he : ∀ i, (e i).val = sym (endpoints extra i)) (d : Degree) :
+    SubsetsOfDegree (graphRank extra) d ≃ SubsetsOfDegree edgeRank d :=
+  e.finsetCongr.subtypeEquiv fun S => by
+    change (graphRank extra S = d.1 ∧ S.card = d.2) ↔
+      (edgeRank (e.finsetCongr S) = d.1 ∧ (e.finsetCongr S).card = d.2)
+    rw [rank_reindex e he, card_reindex]
+
+private noncomputable def rankGradeBidegreeBasis (d : Degree) :
+    Module.Basis (SubsetsOfDegree edgeRank d) K (rankGradeBidegree (extra := extra) K d) := by
+  apply Module.Basis.span
+  let incl : SubsetsOfDegree edgeRank d → {S // edgeRank S = d.1} :=
+    fun S => ⟨S.val, S.prop.1⟩
+  have hi : Function.Injective incl := fun _ _ h =>
+    Subtype.ext (congrArg (fun T : {S // edgeRank S = d.1} => T.val) h)
+  have h := (rankGradeBasis (extra := extra) K d.1).linearIndependent.comp incl hi
+  have hvec : (rankGradeBasis (extra := extra) K d.1) ∘ incl =
+      (fun S : SubsetsOfDegree edgeRank d => rankMonomialClass K edgeRank S.val S.prop.1.le) :=
+    funext fun S => rankGradeBasis_eq_class K (incl S)
+  exact hvec ▸ h
+
+private noncomputable def paperPieceBasis
+    (he : ∀ i, (e i).val = sym (endpoints extra i)) (d : Degree) :
+    Module.Basis (SubsetsOfDegree (graphRank extra) d) K (paperPiece K e d) :=
+  ((rankGradeBidegreeBasis (extra := extra) K d).map (rankGradeBidegreeEquiv K e d)).reindex
+    (bidegreeReindex e he d).symm
+
+private theorem paperPieceBasis_coe
+    (he : ∀ i, (e i).val = sym (endpoints extra i)) {d : Degree}
+    (S : SubsetsOfDegree (graphRank extra) d) :
+    (paperPieceBasis K e he d S : NegamiAlgebra K extra) = actualBasis K e (e.finsetCongr S.val) := by
+  simp only [paperPieceBasis, Module.Basis.reindex_apply, Equiv.symm_symm,
+    Module.Basis.map_apply]
+  let T := bidegreeReindex e he d S
+  change rankGradeReadout K e d.1 ((rankGradeBidegreeBasis K d T).val) = _
+  have hT : (rankGradeBidegreeBasis K d T).val =
+      rankMonomialClass K edgeRank T.val T.prop.1.le := Module.Basis.coe_span_apply _ _
+  rw [hT]
+  exact rankGradeReadout_monomial K e T.val T.prop.1
+
+/-- The obstruction uses the product descended to the actual filtration classes. -/
+private noncomputable def filtrationPresentation
+    (he : ∀ i, (e i).val = sym (endpoints extra i)) :
+    SubsetPresentation (graphRank extra) (paperPiece K e) where
+  edges := paperPieceBasis K e he (1, 1)
+  triples := paperPieceBasis K e he (2, 3)
+  outputs := paperPieceBasis K e he (3, 4)
+  mul_basis S T := by
+    classical
+    have hS : edgeRank (e.finsetCongr S.val) = 1 :=
+      (rank_reindex e he S.val).trans S.prop.1
+    have hT : edgeRank (e.finsetCongr T.val) = 2 :=
+      (rank_reindex e he T.val).trans T.prop.1
+    have hm := (rankGradeReadout_mul K e he
+      (rankMonomialClass K edgeRank _ hS.le) (rankMonomialClass K edgeRank _ hT.le)).symm.trans
+      (rankGradeReadout_mul_monomial K e he _ _ hS hT)
+    rw [rankGradeReadout_monomial K e _ hS, rankGradeReadout_monomial K e _ hT,
+      ← reindex_union, rank_reindex e he] at hm
+    have hd : Disjoint (e.finsetCongr S.val) (e.finsetCongr T.val) ↔ Disjoint S.val T.val :=
+      Finset.disjoint_map e.toEmbedding
+    simp only [hd] at hm
+    rw [paperPieceBasis_coe, paperPieceBasis_coe]
+    by_cases h : Disjoint S.val T.val ∧ graphRank extra (S.val ∪ T.val) = 3 <;>
+      simpa [h, paperPieceBasis_coe] using hm
 
 end Basis
 
@@ -945,9 +843,9 @@ def claim : Prop :=
 /-- A counterexample to Mizukai's unnumbered open comparison problem in §10. -/
 theorem mizukai_open_comparison : claim.{u} := by
   intro K inst
-  have hG : paperPiece K gLabels = NegamiAlgebra.piece := funext (paperPiece_eq K gLabels gLabels_endpoints)
-  have hH : paperPiece K hLabels = NegamiAlgebra.piece := funext (paperPiece_eq K hLabels hLabels_endpoints)
-  rw [hG, hH]
-  exact mizukai_counterexample K
+  exact ⟨MizukaiNegami.graph_negami_eq,
+    no_bigraded_equiv_of_presentations
+      (filtrationPresentation K gLabels gLabels_endpoints)
+      (filtrationPresentation K hLabels hLabels_endpoints)⟩
 
 end MizukaiCompose

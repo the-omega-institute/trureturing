@@ -32,7 +32,7 @@ A mismatch in the actual-edge bijections, the spanning component counts, the squ
 
 ## Evidence
 
-The Lean proof checks polynomial equality on actual edge subsets. The square-zero quotient has a subset basis and the rank-grade product agrees with Lemma 9.2. The obstruction transports across every rank/edge-bigraded algebra equivalence. [Lean source](../D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.lean) · [Literature note](../Library/GraphMetrics/mizukai2026negami.md)
+The Lean proof checks polynomial equality on actual edge subsets. It constructs the rank subquotients of the square-zero edge quotient in Definition 9.1 of arXiv v2. Multiplication descends to those classes and gives the subset-basis rule in Lemma 9.2. The proof identifies each edge-count piece with the corresponding piece of the basis algebra and uses the induced product from bidegrees (1,1) and (2,3) into (3,4) to compute the obstruction. The obstruction transports across every rank/edge-bigraded algebra equivalence. [Rank filtration](../D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.lean) · [Lean settlement](../D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.lean) · [Literature note](../Library/GraphMetrics/mizukai2026negami.md)
 
 ## Triage
 

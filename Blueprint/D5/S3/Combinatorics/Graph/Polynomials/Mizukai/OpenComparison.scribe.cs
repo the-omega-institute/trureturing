@@ -28,7 +28,7 @@ internal sealed class OpenComparisonDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Equation (1) sums over actual edge subsets. The three exponents count "
                         + "spanning components, selected edges and omitted edges. Isolated vertices "
-                        + "are retained. The algebra in Definition 9.1 is the rank-associated graded "
+                        + "are retained. The algebra in Definition 9.1 of arXiv v2 is the rank-associated graded "
                         + "of the polynomial quotient by the squares of the individual edge variables. "
                         + "Lemma 9.2 describes its subset basis. A product is the union basis vector "
                         + "when the subsets are disjoint and their ranks add, and zero otherwise."))),
@@ -48,10 +48,12 @@ internal sealed class OpenComparisonDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The endpoint labels biject to the actual graph edges. Reindexing each "
                         + "subset preserves its spanning subgraph, rank and cardinality. Squarefree "
-                        + "monomials give coordinates on the literal quotient by squares. Their quotient "
-                        + "products vanish on overlap. The rank-grade product also drops terms of "
-                        + "smaller rank. The empty subset represents the unit. The homogeneous pieces "
-                        + "are the spans of the corresponding actual-edge monomial classes.")),
+                        + "monomials form a basis of the quotient by squares. In rank d, Lean takes "
+                        + "the subspace spanned by monomials of rank at most d modulo the subspace "
+                        + "of smaller ranks. The edge-count pieces are spanned by the classes of "
+                        + "the prescribed size. Their readout into the basis algebra preserves "
+                        + "the product induced by quotient multiplication. This gives the "
+                        + "product from (1,1) and (2,3) into (3,4) used by the obstruction.")),
                     Paragraph(Text(
                         "In bidegree (1,1), take the span of the kernels of multiplication by all "
                         + "nonzero elements in bidegree (2,3). A bigraded isomorphism transports "
