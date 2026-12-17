@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Coloring;
 internal sealed class GotoSanoFourPartThresholdDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/Coloring/GotoSanoFourPartThreshold";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/gotosano2026fashion");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/SpinModels/gotosano2026fashion");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The three-color defect threshold and greatest minimum all-rebel utility on four equal parts.",

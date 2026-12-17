@@ -41,10 +41,6 @@ private def rowSupport (A : Counts) (i : Fin 4) : Finset (Fin 3) :=
     i ∈ columnSupport A j ↔ A i j ≠ 0 := by
   simp [columnSupport]
 
-@[simp] private theorem mem_rowSupport {A : Counts} {i : Fin 4} {j : Fin 3} :
-    j ∈ rowSupport A i ↔ A i j ≠ 0 := by
-  simp [rowSupport]
-
 private theorem defect_add_entry (A : Counts) (i : Fin 4) (j : Fin 3) :
     defect A i j + A i j = columnMass A j :=
   Finset.sum_erase_add _ _ (Finset.mem_univ i)
