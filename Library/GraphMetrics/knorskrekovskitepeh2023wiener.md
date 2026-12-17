@@ -31,3 +31,12 @@ The conjecture originates in Section 4 of Knor, Imran, Jamil, and
 Škrekovski's paper on generalized Wiener indices of apex trees.
 The journal version of the survey retains it as Conjecture 9.3.
 [2020 paper, Section 4](https://mdpi-res.com/d_attachment/symmetry/symmetry-12-00802/article_deploy/symmetry-12-00802-v2.pdf#page=8) · [Journal version, Conjecture 9.3](https://amc-journal.eu/index.php/amc/article/download/3077/2063#page=23)
+
+## Verified locator
+
+arXiv v1 (DOI `10.48550/arXiv.2303.11405`) defines exact apex index in
+Section 9 on page 24. Page 25 gives the dumbbell construction, Figure 16,
+and Conjecture 67 for ℓ ≥ 3 and n ≥ ℓ + 1. The journal edition gives the
+same definition on page 22 and the same conjecture as Conjecture 9.3 on
+page 23.
+[arXiv v1, p. 25](https://arxiv.org/pdf/2303.11405v1#page=25)
