@@ -121,7 +121,7 @@ private theorem smooth_contact_face_level
     partial_derivative_on_face hG.differentiableAt_one (hLin.congr_of_eventuallyEq hGrad)
   exact stationary_value_contDiffAt_two hF hFirst (hSecond ▸ by positivity)
 
-theorem actual_face_level_smooth_on_ray
+theorem actual_face_level_smooth_on_ray_with_witness
     {rho k R slope : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ} {τ : ℝ × ℝ → ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
@@ -136,8 +136,13 @@ theorem actual_face_level_smooth_on_ray
     let E (t r : ℝ) := normalizedReferenceExcess rho (p t).2 (t,x (p t),(r,r))
     let face (z : (ℝ × ℝ) × ℝ) :=
       energyAverage rho ((z.1.1,z.1.2,x z.1),z.1.2-W z.1.1,(z.2,z.2-τ z.1))
+    let F (z : ℝ × ℝ) := face (p z.1,z.2)
     ∃ B : ℝ → ℝ, B 0 = H*D/(H+D) ∧ ContDiffAt ℝ 2 B 0 ∧
       HasDerivAt B (fderiv ℝ face ((0,k),D/(H+D)) ((1,slope),0)) 0 ∧
+      (∃ u : ℝ → ℝ, u 0 = D/(H+D) ∧ ContDiffAt ℝ 1 u 0 ∧
+        ContDiffAt ℝ 2 F (0,D/(H+D)) ∧
+        (∀ᶠ t in 𝓝 0, fderiv ℝ F (t,u t) (0,1) = 0) ∧
+        B = fun t => F (t,u t)) ∧
       ∀ {I : Type} {l : Filter I} {t m : I → ℝ},
         Tendsto t l (𝓝 0) →
         Tendsto (fun i => (m i-(x (p (t i))).1)/d (t i)) l (𝓝 (D/(H+D))) →
@@ -145,7 +150,7 @@ theorem actual_face_level_smooth_on_ray
           ((x (p (t i))).2-(x (p (t i))).1)/d (t i) = τ (p (t i)) ∧
           IsMinOn (E (t i)) (Icc (k-R) (k+R)) (m i)) →
         ∀ᶠ i in l, E (t i) (m i)/(d (t i))^2 = B (t i) := by
-  intro H D p d E face
+  intro H D p d E face Fr
   let a := D/(H+D)
   let chart (z : ℝ × ℝ) : ChartParameter :=
     ((z.1,(p z.1).2,x (p z.1)),d z.1,(z.2,z.2-τ (p z.1)))
@@ -183,7 +188,7 @@ theorem actual_face_level_smooth_on_ray
     field_simp [hHD.ne']
     ring
   obtain ⟨u,hu₀,hu,hB,hUnique⟩ := smooth_contact_face_level hHD hF hBase
-  refine ⟨fun t => F (t,u t),by simp [hu₀,hBase],hB,?_,?_⟩
+  refine ⟨fun t => F (t,u t),by simp [hu₀,hBase],hB,?_,?_,?_⟩
   · let j (z : ℝ × ℝ) : (ℝ × ℝ) × ℝ := (p z.1,z.2)
     have hj₀ : j (0,a) = ((0,k),a) := by simp [j,hp₀]
     have hj : ContDiffAt ℝ 1 j (0,a) := by unfold j p; fun_prop
@@ -234,6 +239,9 @@ theorem actual_face_level_smooth_on_ray
       simp
     rw [hLine,map_add,map_smul,hVert,smul_zero,add_zero] at hDeriv
     exact hDeriv
+  · have hPath : Tendsto (fun t => (t,u t)) (𝓝 0) (𝓝 (0,a)) :=
+      tendsto_id.prodMk_nhds (hu₀ ▸ hu.continuousAt.tendsto)
+    exact ⟨u,hu₀,hu,hF,(hPath.eventually hUnique).mono fun _ ht => ht.mpr rfl,rfl⟩
   intro I l t m ht hm hData
   let v (i : I) := (m i-(x (p (t i))).1)/d (t i)
   have hTV : Tendsto (fun i => (t i,v i)) l (𝓝 (0,a)) := ht.prodMk_nhds hm
@@ -312,6 +320,35 @@ theorem actual_face_level_smooth_on_ray
   rw [hSame]
   have hVal := hEvEq.self_of_nhds
   simpa [hr] using hVal.symm
+theorem actual_face_level_smooth_on_ray
+    {rho k R slope : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ} {τ : ℝ × ℝ → ℝ}
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
+    (hR : 0 < R)
+    (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 2 W 0)
+    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
+    (hτ₀ : τ (0,k) = 1) (hτ : ContDiffAt ℝ 2 τ (0,k)) :
+    let H := 5*anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let p (t : ℝ) : ℝ × ℝ := (t,k+slope*t)
+    let d (t : ℝ) := (p t).2-W t
+    let E (t r : ℝ) := normalizedReferenceExcess rho (p t).2 (t,x (p t),(r,r))
+    let face (z : (ℝ × ℝ) × ℝ) :=
+      energyAverage rho ((z.1.1,z.1.2,x z.1),z.1.2-W z.1.1,(z.2,z.2-τ z.1))
+    ∃ B : ℝ → ℝ, B 0 = H*D/(H+D) ∧ ContDiffAt ℝ 2 B 0 ∧
+      HasDerivAt B (fderiv ℝ face ((0,k),D/(H+D)) ((1,slope),0)) 0 ∧
+      ∀ {I : Type} {l : Filter I} {t m : I → ℝ},
+        Tendsto t l (𝓝 0) →
+        Tendsto (fun i => (m i-(x (p (t i))).1)/d (t i)) l (𝓝 (D/(H+D))) →
+        (∀ᶠ i in l, d (t i) ≠ 0 ∧ movingGradient rho (p (t i),x (p (t i))) = 0 ∧
+          ((x (p (t i))).2-(x (p (t i))).1)/d (t i) = τ (p (t i)) ∧
+          IsMinOn (E (t i)) (Icc (k-R) (k+R)) (m i)) →
+        ∀ᶠ i in l, E (t i) (m i)/(d (t i))^2 = B (t i) := by
+  intro H D p d E face
+  obtain ⟨B,hB₀,hB,hDeriv,_,hRule⟩ :=
+    actual_face_level_smooth_on_ray_with_witness (slope := slope) hRoot hk hR hW₀ hW hx₀ hx hτ₀ hτ
+  exact ⟨B,hB₀,hB,hDeriv,hRule⟩
+
 end
 end
 
