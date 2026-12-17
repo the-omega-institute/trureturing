@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Lattices/FourGridCollinearTriples
 ---
 
-# Integral generator representations at positive even radii
+# Integral generator representations in higher-dimensional zonotopes
 
 ## Problem
 
@@ -20,25 +20,25 @@ The planar representation theorem gives a way to choose neighboring points in ea
 
 ## Gap
 
-The planar proof and the radius-one numerical check in dimension three leave the higher-dimensional question open in the paper. The construction below applies to each dimension at least seven and all positive even radii. [Paper](https://arxiv.org/pdf/2611.18633v1#page=17)
+The planar proof and the radius-one numerical check in dimension three leave the higher-dimensional question open in the paper. The construction below applies to each dimension at least seven at radius two and every radius at least four. [Paper](https://arxiv.org/pdf/2611.18633v1#page=17)
 
 ## Route
 
-In the first seven coordinates, choose a linear functional whose zero set in the integer box imposes
-$$a_0+a_3=a_1+a_2,\qquad a_0+a_1=2na_4,\qquad a_0+a_2=2na_5,\qquad 2a_0=n(a_4+a_5+a_6).$$
-Additional coordinates vanish on this zero set. The functional encodes these conditions with successive powers of a radix larger than the absolute value of each possible residual. To form a maximizing integral corner, take each direction of positive height at its bound and each other direction at zero.
+Let $q=2\lfloor n/2\rfloor$. In the stated range $q>0$, $q\le n<2q$ and $2n<3q$. The box and capacities use $n$. In the first seven coordinates choose a linear functional whose zero set in the box imposes
+$$a_0+a_3=a_1+a_2,\qquad a_0+a_1=2qa_4,\qquad a_0+a_2=2qa_5,\qquad 2a_0=q(a_4+a_5+a_6).$$
+Additional coordinates vanish. The functional encodes the conditions with successive powers of a radix larger than the absolute value of each residual. To form a maximizing integral corner, take each direction of positive height at its bound and each other direction at zero.
 
-The directions $(n,n,n,n,1,1,0)$, $(n,n,-n,-n,1,0,1)$, and $(n,-n,n,-n,0,1,1)$ all have height zero and capacity one. Extend them by zeros in larger dimension. Half of their sum is the lattice increment $(3n/2,n/2,n/2,-n/2,1,1,1)$ with the same zero extension.
+The directions $(q,q,q,q,1,1,0)$, $(q,q,-q,-q,1,0,1)$ and $(q,-q,q,-q,0,1,1)$ all have height zero and capacity one. Extend them by zeros in larger dimension. Half their sum is the lattice increment $(3q/2,q/2,q/2,-q/2,1,1,1)$ with the same zero extension.
 
 ## Falsifier
 
-The fourth equation gives the third divisibility condition needed in addition to the first two pair sums. Write $x=n(a_4+a_5)-a_0$, $y=a_0-na_5$, and $z=a_0-na_4$. All three pair sums are multiples of $n$. The first four coordinate bounds give $|x|+|y|+|z|\le n$. A nonzero pair sum consumes the whole bound, forcing the remaining variable to vanish. If all three pair sums vanish then the total is zero. Thus every direction on the face has first coordinate divisible by $n$.
+Write $x=q(a_4+a_5)-a_0$, $y=a_0-qa_5$ and $z=a_0-qa_4$. All three pair sums are multiples of $q$. The first four coordinate bounds give $|x|+|y|+|z|\le n$. A nonzero pair sum has magnitude at least $q$. The other two divisibilities imply that twice the remaining variable is divisible by $q$. If that variable were nonzero, the sum of absolute values would be at least $3q/2$, exceeding $n$. When the three pair sums all vanish, the total is zero. Every direction on the face therefore has first coordinate divisible by $q$.
 
-The maximizing property fixes all coefficients at nonzero height. An integral representation of the chosen point would then give an increment with first coordinate divisible by $n$, whereas $3n/2$ is not divisible by $n$ for positive even $n$.
+The maximizing property fixes all coefficients at nonzero height. An integral representation would yield a first-coordinate increment in $q\mathbb Z$. The midpoint has first-coordinate increment $3q/2$, a nonmultiple of $q$.
 
 ## Evidence
 
-The Lean declaration constructs a bounded real representation and rules out every bounded integer representation. Its dimension-seven, radius-two specialization refutes the exact original platform proposition. [Lean source](../D5/S3/Geometry/Polygons/MehrdadEvenRadiusZonotope.lean) · [Blueprint](../Blueprint/D5/S3/Geometry/Polygons/MehrdadEvenRadiusZonotope.md)
+The Lean declaration constructs a bounded real representation and rules out every bounded integer representation. Its dimension-seven, radius-two specialization refutes the exact original platform proposition. [Lean source](../D5/S3/Geometry/Polygons/MehrdadIntegralZonotope.lean) · [Blueprint](../Blueprint/D5/S3/Geometry/Polygons/MehrdadIntegralZonotope.md)
 
 ## Triage
 
@@ -48,4 +48,4 @@ The failure mechanism is a divisibility restriction within a maximizing face. Th
 
 ## ASSUMED-UNVERIFIED
 
-The smallest admissible radius and dimension and the scope at odd radii remain open under this proof.
+The construction leaves radii one and three open. At radius three, the vector $(3,1,1,-1,1,1,1)$ obeys these four equations with $q=2$ and violates the face divisibility. The smallest dimension with a counterexample remains open.

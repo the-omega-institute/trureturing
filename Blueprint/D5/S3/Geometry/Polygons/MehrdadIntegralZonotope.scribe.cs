@@ -4,17 +4,17 @@ using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Polygons;
 
-internal sealed class MehrdadEvenRadiusZonotopeDocument : IScribeDocumentDefinition
+internal sealed class MehrdadIntegralZonotopeDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/FiniteGeometry/mehrdad2026minimum");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Every dimension at least seven and every positive even radius has a lattice point without bounded integer generator coefficients.",
-        H("Integral representation fails at every positive even radius in dimension at least seven"),
+        "At radius two and every radius at least four, each dimension at least seven has a lattice point without bounded integer generator coefficients.",
+        H("Integral generator representation fails at radius two and above radius three"),
         Blocks(Describe.Lean(
-            DescribeId.Create("mehrdad-even-radius-zonotope-counterexample"),
-            DeclarationHandle.Create("D5/S3/Geometry/Polygons/MehrdadEvenRadiusZonotope.counterexample"),
+            DescribeId.Create("mehrdad-integral-zonotope-counterexample"),
+            DeclarationHandle.Create("D5/S3/Geometry/Polygons/MehrdadIntegralZonotope.counterexample"),
             H("A lattice point with only a bounded real representation"),
             StatementSource.FromAuthor(Disp(Statement())),
             AssessedProvenance.FromRepo(Source),
@@ -27,9 +27,11 @@ internal sealed class MehrdadEvenRadiusZonotopeDocument : IScribeDocumentDefinit
                 Paragraph(Text(
                     "A supporting functional encodes four linear relations in the first seven "
                     + "coordinates and forces all additional coordinates to vanish on its zero set. "
-                    + "On the corresponding maximizing face, the first coordinate of every direction "
-                    + "is divisible by n. Half the sum of three primitive face directions has integral "
-                    + "coordinates and first coordinate 3n/2. Translating this midpoint by the integral "
+                    + "Set q to the largest even integer at most n. The sum of three absolute values is "
+                    + "at most n, and each pair sum is divisible by q. Since 2n < 3q, the first "
+                    + "coordinate of every face direction is divisible by q. Half the sum of three "
+                    + "primitive face directions has integral coordinates and first coordinate 3q/2. "
+                    + "Translating this midpoint by the integral "
                     + "maximizing corner gives the desired point. Every representation fixes the "
                     + "contribution from the directions of nonzero height."))),
             DescribeRole.Theorem))));
@@ -45,11 +47,13 @@ internal sealed class MehrdadEvenRadiusZonotopeDocument : IScribeDocumentDefinit
             Call("RealRep", m, n, p), FormulaLogicOperator.And,
             new Formula.Not(Call("IntegerRep", m, n, p)));
         var exists = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("p"), lattice, witness);
-        var even = Call("Even", n);
-        var positive = new Formula.Relation(D(1), FormulaRelationOperator.LessThanOrEqual, n);
+        var radius = new Formula.Logic(
+            new Formula.Relation(n, FormulaRelationOperator.Equal, D(2)),
+            FormulaLogicOperator.Or,
+            new Formula.Relation(D(4), FormulaRelationOperator.LessThanOrEqual, n));
         var dimension = new Formula.Relation(D(7), FormulaRelationOperator.LessThanOrEqual, m);
         return All("m", naturals, Imp(dimension,
-            All("n", naturals, Imp(positive, Imp(even, exists)))));
+            All("n", naturals, Imp(Seq(Open, radius, Close), exists))));
     }
 
     private static Formula All(string name, Formula type, Formula body) =>

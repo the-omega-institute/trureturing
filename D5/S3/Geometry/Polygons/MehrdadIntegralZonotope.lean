@@ -1,15 +1,15 @@
-/- GID: D5/S3/Geometry/Polygons/MehrdadEvenRadiusZonotope
+/- GID: D5/S3/Geometry/Polygons/MehrdadIntegralZonotope
    generality: G
-   mirror-B: D5/B/S3/Geometry/Polygons/MehrdadEvenRadiusZonotope
+   mirror-B: D5/B/S3/Geometry/Polygons/MehrdadIntegralZonotope
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Ring.Finset]
    utility: none
-   digest: At positive even radii, integral generator representations fail in dimension seven and up. -/
+   digest: Integral generator representations fail in dimension at least seven at radius two and at every radius at least four. -/
 
 /- proof_shape: counterexample: content
    admission_basis: escape-witness
    escape_witness: The absolute-value budget forces divisibility of the sum
-     when each pair sum is divisible by the same positive integer.
+     when each pair sum is divisible by a positive integer exceeding two thirds of the budget.
    Direct frozen dependencies: none (pinned Mathlib only). -/
 
 module
@@ -39,37 +39,47 @@ import Lean.Elab.Tactic.Omega
 open scoped BigOperators
 open Finset
 
-namespace D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+namespace D5.S3.Geometry.Polygons.MehrdadIntegralZonotope
 
 
 section
 
-private theorem dvd_total_of_pair_sums {n x y z : ℤ} (hn : 0 < n)
-    (hbox : |x| + |y| + |z| ≤ n)
-    (hxy : n ∣ x + y) (hxz : n ∣ x + z) (hyz : n ∣ y + z) :
-    n ∣ x + y + z := by
-  have kill {a b c : ℤ} (hb : |a| + |b| + |c| ≤ n)
-      (hd : n ∣ a + b) (hnez : a + b ≠ 0) : c = 0 := by
-    have hle := abs_add_le a b
-    have hlarge : n ≤ |a + b| := by
-      obtain ⟨u, hu⟩ := hd
-      have hu0 : u ≠ 0 := by intro hz; simp [hz] at hu; exact hnez hu
-      rw [hu, abs_mul, abs_of_pos hn]
-      exact le_mul_of_one_le_right hn.le (by
-        have := abs_pos.mpr hu0
-        omega)
-    exact abs_eq_zero.mp (by linarith [abs_nonneg c])
+private theorem dvd_total_of_pair_sums {q r x y z : ℤ} (hq : 0 < q)
+    (hbudget : 2 * r < 3 * q) (hbox : |x| + |y| + |z| ≤ r)
+    (hxy : q ∣ x + y) (hxz : q ∣ x + z) (hyz : q ∣ y + z) :
+    q ∣ x + y + z := by
+  have large {v : ℤ} (hd : q ∣ v) (hv : v ≠ 0) : q ≤ |v| := by
+    obtain ⟨u, rfl⟩ := hd
+    have hu : u ≠ 0 := by
+      intro hz
+      exact hv (by simp [hz])
+    rw [abs_mul, abs_of_pos hq]
+    exact le_mul_of_one_le_right hq.le (by have := abs_pos.mpr hu; omega)
+  have kill {a b c : ℤ} (hb : |a| + |b| + |c| ≤ r)
+      (hd : q ∣ a + b) (hac : q ∣ a + c) (hbc : q ∣ b + c)
+      (hnez : a + b ≠ 0) : c = 0 := by
+    by_contra hc
+    have h1 := (large hd hnez).trans (abs_add_le a b)
+    have hdiv : q ∣ 2 * c := by
+      have h := dvd_sub (dvd_add hac hbc) hd
+      convert h using 1
+      ring
+    have h2 := large hdiv (mul_ne_zero (by decide) hc)
+    rw [abs_mul, abs_of_nonneg (by decide : 0 ≤ (2 : ℤ))] at h2
+    linarith
   by_cases he : x + y = 0
   · by_cases hf : x + z = 0
     · by_cases hg : y + z = 0
       · have htotal : x + y + z = 0 := by omega
         rw [htotal]
         exact dvd_zero _
-      · have hx := kill (a := y) (b := z) (c := x) (by linarith) hyz hg
+      · have hx := kill (a := y) (b := z) (c := x) (by linarith) hyz
+          (by simpa [add_comm] using hxy) (by simpa [add_comm] using hxz) hg
         simpa [hx] using hyz
-    · have hy := kill (a := x) (b := z) (c := y) (by linarith) hxz hf
+    · have hy := kill (a := x) (b := z) (c := y) (by linarith) hxz
+        hxy (by simpa [add_comm] using hyz) hf
       simpa [hy] using hxz
-  · have hz := kill hbox hxy he
+  · have hz := kill hbox hxy hxz hyz he
     simpa [hz] using hxy
 
 end
@@ -143,15 +153,15 @@ private def radix {S : Type*} [Ring S] (n : S) : S := 8 * (n + 1)^2
 private def height {S : Type*} [CommRing S] (n : S) (x : Dim d → S) : S :=
   ∑ i : Dim d, (radix n) ^ i.val * digit d n x i
 
-private theorem face_dvd_of_rows {n : ℤ} (hn : 0 < n) (w : Dim d → ℤ)
-    (hb : ∀ i, |w i| ≤ n) (he₀ : row0 d w = 0) (he₁ : row1 d n w = 0)
+private theorem face_dvd_of_rows {n r : ℤ} (hn : 0 < n) (hsmall : 2 * r < 3 * n)
+    (w : Dim d → ℤ) (hb : ∀ i, |w i| ≤ r) (he₀ : row0 d w = 0) (he₁ : row1 d n w = 0)
     (he₂ : row2 d n w = 0) (he₃ : row3 d n w = 0) :
     n ∣ w (front d 0) := by
   let x := n * (w (front d 4) + w (front d 5)) - w (front d 0)
   let y := w (front d 0) - n * w (front d 5)
   let z := w (front d 0) - n * w (front d 4)
   rw [show w (front d 0) = x + y + z by dsimp [x, y, z]; ring]
-  apply dvd_total_of_pair_sums hn
+  apply dvd_total_of_pair_sums hn hsmall
   · have h0 := hb (front d 0)
     have h1 := hb (front d 1)
     have h2 := hb (front d 2)
@@ -171,13 +181,13 @@ private theorem face_dvd_of_rows {n : ℤ} (hn : 0 < n) (w : Dim d → ℤ)
   · exact ⟨w (front d 6), by dsimp [y, z]; unfold row3 at he₃; linarith⟩
 
 
-private theorem height_zero_digits {n : ℤ} (hn : 0 < n) (w : Dim d → ℤ)
-    (hb : ∀ i, |w i| ≤ n) (hh : height d n w = 0) :
+private theorem height_zero_digits {n r : ℤ} (hn : 0 < n) (hsmall : 2 * r < 3 * n)
+    (w : Dim d → ℤ) (hb : ∀ i, |w i| ≤ r) (hh : height d n w = 0) :
     ∀ i, digit d n w i = 0 := by
   have hr : 0 < radix n := by unfold radix; positivity
   apply base_sum_zero hr _ _ hh
   intro i
-  have hbound (j : Fin 7) : -n ≤ w (front d j) ∧ w (front d j) ≤ n :=
+  have hbound (j : Fin 7) : -r ≤ w (front d j) ∧ w (front d j) ≤ r :=
     abs_le.mp (hb (front d j))
   have h0 := hbound 0
   have h1 := hbound 1
@@ -186,8 +196,11 @@ private theorem height_zero_digits {n : ℤ} (hn : 0 < n) (w : Dim d → ℤ)
   have h4 := hbound 4
   have h5 := hbound 5
   have h6 := hbound 6
-  have hprod (j : Fin 7) : -n * n ≤ n * w (front d j) ∧ n * w (front d j) ≤ n * n :=
-    ⟨by simpa only [mul_neg, neg_mul] using mul_le_mul_of_nonneg_left (hbound j).1 hn.le,
+  have hlim : r ≤ 2 * n := by linarith
+  have hmul : n * r ≤ 2 * n ^ 2 := by
+    nlinarith [mul_le_mul_of_nonneg_left hlim hn.le]
+  have hprod (j : Fin 7) : -(n * r) ≤ n * w (front d j) ∧ n * w (front d j) ≤ n * r :=
+    ⟨by simpa only [mul_neg] using mul_le_mul_of_nonneg_left (hbound j).1 hn.le,
       mul_le_mul_of_nonneg_left (hbound j).2 hn.le⟩
   have p4 := hprod 4
   have p5 := hprod 5
@@ -196,15 +209,15 @@ private theorem height_zero_digits {n : ℤ} (hn : 0 < n) (w : Dim d → ℤ)
   split_ifs <;> rw [abs_lt] <;>
     simp only [row0, row1, row2, row3, radix] <;>
     have hs := sq_nonneg n <;>
-    try obtain ⟨_, _⟩ := abs_le.mp (hb i) <;>
+    obtain ⟨_, _⟩ := abs_le.mp (hb i) <;>
     constructor
   all_goals nlinarith
 
-private theorem height_zero_face_dvd {n : ℤ} (hn : 0 < n) (w : Dim d → ℤ)
-    (hb : ∀ i, |w i| ≤ n) (hh : height d n w = 0) :
+private theorem height_zero_face_dvd {n r : ℤ} (hn : 0 < n) (hsmall : 2 * r < 3 * n)
+    (w : Dim d → ℤ) (hb : ∀ i, |w i| ≤ r) (hh : height d n w = 0) :
     n ∣ w (front d 0) := by
-  have h := height_zero_digits d hn w hb hh
-  apply face_dvd_of_rows d hn w hb
+  have h := height_zero_digits d hn hsmall w hb hh
+  apply face_dvd_of_rows d hn hsmall w hb
   · simpa [digit, front] using h (front d 0)
   · simpa [digit, front] using h (front d 1)
   · simpa [digit, front] using h (front d 2)
@@ -301,26 +314,23 @@ private theorem direction_of_first_and_unit (a : Grid d n) (h0 : 0 < coord d n a
   simp only [Int.natAbs_natCast, Int.natAbs_one] at hh
   omega
 
-private theorem capacity_eq_one (hn : 0 < n) (a : Grid d n) (ha : coord d n a 0 = (n : ℤ)) :
-    capacity d n a = 1 := by
+private theorem capacity_pos (a : Grid d n) (h0 : coord d n a 0 ≠ 0) : 0 < capacity d n a := by
   have hle : width d n a ≤ n := by
     apply Finset.sup_le
     intro i _
     have h := coord_bound d n a i
     rw [Int.abs_eq_natAbs] at h
     exact_mod_cast h
-  have hge : n ≤ width d n a := by
-    have h := Finset.le_sup (f := fun i => (coord d n a i).natAbs) (mem_univ (0 : Dim d))
-    change (coord d n a 0).natAbs ≤ width d n a at h
-    simpa only [ha, Int.natAbs_natCast] using h
-  rw [capacity, le_antisymm hle hge, Nat.div_self hn]
+  have hge : (coord d n a 0).natAbs ≤ width d n a :=
+    Finset.le_sup (f := fun i => (coord d n a i).natAbs) (mem_univ (0 : Dim d))
+  have hpos := (Int.natAbs_pos.mpr h0).trans_le hge
+  exact Nat.div_pos hle hpos
 
 end
 
 section
 
 variable (d k : ℕ)
-local notation "n" => (2 * k)
 local notation "N" => ((2 * k : ℕ) : ℤ)
 
 private def gen₁ : Fin 7 → ℤ := ![N, N, N, N, 1, 1, 0]
@@ -348,37 +358,52 @@ private theorem gen₃_bound (hk : 0 < k) : ∀ i, |extend d (gen₃ k) i| ≤ N
   intro j
   fin_cases j <;> simp [gen₃, Matrix.cons_val_zero] <;> omega
 
-private def w₁ (hk : 0 < k) : Grid d n := encode d n (extend d (gen₁ k)) (gen₁_bound d k hk)
-private def w₂ (hk : 0 < k) : Grid d n := encode d n (extend d (gen₂ k)) (gen₂_bound d k hk)
-private def w₃ (hk : 0 < k) : Grid d n := encode d n (extend d (gen₃ k)) (gen₃_bound d k hk)
+variable (n : ℕ)
 
-private theorem coord_w₁ (hk : 0 < k) : coord d n (w₁ d k hk) = extend d (gen₁ k) :=
+private def w₁ (hk : 0 < k) (hkn : 2 * k ≤ n) : Grid d n :=
+  encode d n (extend d (gen₁ k)) fun i => (gen₁_bound d k hk i).trans (by exact_mod_cast hkn)
+private def w₂ (hk : 0 < k) (hkn : 2 * k ≤ n) : Grid d n :=
+  encode d n (extend d (gen₂ k)) fun i => (gen₂_bound d k hk i).trans (by exact_mod_cast hkn)
+private def w₃ (hk : 0 < k) (hkn : 2 * k ≤ n) : Grid d n :=
+  encode d n (extend d (gen₃ k)) fun i => (gen₃_bound d k hk i).trans (by exact_mod_cast hkn)
+
+private theorem coord_w₁ (hk : 0 < k) (hkn : 2 * k ≤ n) :
+    coord d n (w₁ d k n hk hkn) = extend d (gen₁ k) :=
   coord_encode d n _ _
-private theorem coord_w₂ (hk : 0 < k) : coord d n (w₂ d k hk) = extend d (gen₂ k) :=
+private theorem coord_w₂ (hk : 0 < k) (hkn : 2 * k ≤ n) :
+    coord d n (w₂ d k n hk hkn) = extend d (gen₂ k) :=
   coord_encode d n _ _
-private theorem coord_w₃ (hk : 0 < k) : coord d n (w₃ d k hk) = extend d (gen₃ k) :=
+private theorem coord_w₃ (hk : 0 < k) (hkn : 2 * k ≤ n) :
+    coord d n (w₃ d k n hk hkn) = extend d (gen₃ k) :=
   coord_encode d n _ _
 
 private theorem gen₁_height : height d N (extend d (gen₁ k)) = 0 := by
   apply height_of_rows_zero
   · simp [row0, gen₁, Matrix.cons_val_zero]
-  · simp [row1, gen₁, Matrix.cons_val_zero] <;> ring
-  · simp [row2, gen₁, Matrix.cons_val_zero] <;> ring
-  · simp [row3, gen₁, Matrix.cons_val_zero] <;> ring
+  · simp [row1, gen₁, Matrix.cons_val_zero]
+    ring
+  · simp [row2, gen₁, Matrix.cons_val_zero]
+    ring
+  · simp [row3, gen₁, Matrix.cons_val_zero]
+    ring
   · exact extend_tail d _
 private theorem gen₂_height : height d N (extend d (gen₂ k)) = 0 := by
   apply height_of_rows_zero
-  · simp [row0, gen₂, Matrix.cons_val_zero] <;> ring
-  · simp [row1, gen₂, Matrix.cons_val_zero] <;> ring
+  · simp [row0, gen₂, Matrix.cons_val_zero]
+  · simp [row1, gen₂, Matrix.cons_val_zero]
+    ring
   · simp [row2, gen₂, Matrix.cons_val_zero]
-  · simp [row3, gen₂, Matrix.cons_val_zero] <;> ring
+  · simp [row3, gen₂, Matrix.cons_val_zero]
+    ring
   · exact extend_tail d _
 private theorem gen₃_height : height d N (extend d (gen₃ k)) = 0 := by
   apply height_of_rows_zero
-  · simp [row0, gen₃, Matrix.cons_val_zero] <;> ring
+  · simp [row0, gen₃, Matrix.cons_val_zero]
   · simp [row1, gen₃, Matrix.cons_val_zero]
-  · simp [row2, gen₃, Matrix.cons_val_zero] <;> ring
-  · simp [row3, gen₃, Matrix.cons_val_zero] <;> ring
+  · simp [row2, gen₃, Matrix.cons_val_zero]
+    ring
+  · simp [row3, gen₃, Matrix.cons_val_zero]
+    ring
   · exact extend_tail d _
 
 private theorem twice_increment : (2 : ℤ) • increment d k =
@@ -390,7 +415,8 @@ private theorem twice_increment : (2 : ℤ) • increment d k =
     have h (j : Fin 7) :
         2 * (![(3 : ℤ) * k, k, k, -(k : ℤ), 1, 1, 1] j) =
           gen₁ k j + gen₂ k j + gen₃ k j := by
-      fin_cases j <;> simp [gen₁, gen₂, gen₃, Matrix.cons_val_zero] <;> ring
+      fin_cases j <;> simp [gen₁, gen₂, gen₃, Matrix.cons_val_zero]
+      all_goals ring
     exact h ⟨i.val, hi⟩
   · simp
 
@@ -398,13 +424,12 @@ end
 
 section
 
-variable (d k : ℕ) (hk : 0 < k)
-local notation "n" => (2 * k)
+variable (d k n : ℕ) (hk : 0 < k) (hkn : 2 * k ≤ n)
 local notation "N" => ((2 * k : ℕ) : ℤ)
 local notation "G" => (Grid d n)
-local notation "v₁" => (w₁ d k hk)
-local notation "v₂" => (w₂ d k hk)
-local notation "v₃" => (w₃ d k hk)
+local notation "v₁" => (w₁ d k n hk hkn)
+local notation "v₂" => (w₂ d k n hk hkn)
+local notation "v₃" => (w₃ d k n hk hkn)
 local notation "c₀" => (coord d n)
 local notation "D" => (directions d n)
 local notation "K" => (capacity d n)
@@ -464,16 +489,16 @@ private noncomputable def triple : Finset G := by
   classical
   exact {v₁, v₂, v₃}
 
-private theorem triple_subset : triple d k hk ⊆ D := by
+private theorem triple_subset : triple d k n hk hkn ⊆ D := by
   classical
   intro a ha
   simp only [triple, mem_insert, mem_singleton] at ha
   rcases ha with rfl | rfl | rfl
-  · exact mem₁ d k hk
-  · exact mem₂ d k hk
-  · exact mem₃ d k hk
+  · exact mem₁ d k n hk hkn
+  · exact mem₂ d k n hk hkn
+  · exact mem₃ d k n hk hkn
 
-private theorem triple_height {a : G} (ha : a ∈ triple d k hk) : L (c₀ a) = 0 := by
+private theorem triple_height {a : G} (ha : a ∈ triple d k n hk hkn) : L (c₀ a) = 0 := by
   classical
   simp only [triple, mem_insert, mem_singleton] at ha
   change height d N (c₀ a) = 0
@@ -482,47 +507,49 @@ private theorem triple_height {a : G} (ha : a ∈ triple d k hk) : L (c₀ a) = 
   · rw [coord_w₂]; exact gen₂_height d k
   · rw [coord_w₃]; exact gen₃_height d k
 
-private theorem triple_capacity {a : G} (ha : a ∈ triple d k hk) : K a = 1 := by
+private theorem triple_capacity {a : G} (ha : a ∈ triple d k n hk hkn) : 0 < K a := by
   classical
-  apply capacity_eq_one d n (by omega)
+  apply capacity_pos d n a
   simp only [triple, mem_insert, mem_singleton] at ha
   rcases ha with rfl | rfl | rfl
-  · exact first₁ d k hk
-  · exact first₂ d k hk
-  · exact first₃ d k hk
+  · rw [first₁]; omega
+  · rw [first₂]; omega
+  · rw [first₃]; omega
 
 private def cornerCoeff (a : G) : ℤ := if 0 < L (c₀ a) then (K a : ℤ) else 0
 
 private noncomputable def corner : Dim d → ℤ :=
-  ∑ a ∈ D, cornerCoeff d k a • c₀ a
+  ∑ a ∈ D, cornerCoeff d k n a • c₀ a
 
-private noncomputable def point : Dim d → ℤ := corner d k + increment d k
+private noncomputable def point : Dim d → ℤ := corner d k n + increment d k
 
 private noncomputable def faceWeight (a : G) : ℝ := by
   classical
-  exact if a ∈ triple d k hk then 1/2 else 0
+  exact if a ∈ triple d k n hk hkn then 1/2 else 0
 
 private noncomputable def weights (a : G) : ℝ :=
-  (cornerCoeff d k a : ℝ) + faceWeight d k hk a
+  (cornerCoeff d k n a : ℝ) + faceWeight d k n hk hkn a
 
-private theorem weights_bounds (a : G) : 0 ≤ weights d k hk a ∧ weights d k hk a ≤ (K a : ℝ) := by
+private theorem weights_bounds (a : G) : 0 ≤ weights d k n hk hkn a ∧ weights d k n hk hkn a ≤ (K a : ℝ) := by
   classical
-  by_cases ha : a ∈ triple d k hk
-  · simp only [weights, faceWeight, ite_eq_left ha, cornerCoeff, triple_height d k hk ha,
-      lt_irrefl, ite_false, Int.cast_zero, zero_add, triple_capacity d k hk ha]
-    norm_num
+  by_cases ha : a ∈ triple d k n hk hkn
+  · simp only [weights, faceWeight, ite_eq_left ha, cornerCoeff, triple_height d k n hk hkn ha,
+      lt_irrefl, ite_false, Int.cast_zero, zero_add]
+    have hc : (1 : ℝ) ≤ (K a : ℝ) := by
+      exact_mod_cast (triple_capacity d k n hk hkn ha)
+    constructor <;> linarith
   · simp only [weights, faceWeight, ite_eq_right ha, add_zero, cornerCoeff]
     split <;> simp
 
 private theorem faceWeight_sum (i : Dim d) :
-    (∑ a ∈ D, faceWeight d k hk a * (c₀ a i : ℝ)) = (increment d k i : ℝ) := by
+    (∑ a ∈ D, faceWeight d k n hk hkn a * (c₀ a i : ℝ)) = (increment d k i : ℝ) := by
   classical
   simp only [faceWeight, ite_mul, zero_mul]
   rw [← Finset.sum_filter]
-  have h : (directions d n).filter (· ∈ triple d k hk) = triple d k hk := by
+  have h : (directions d n).filter (· ∈ triple d k n hk hkn) = triple d k n hk hkn := by
     ext a
     simp only [mem_filter]
-    exact ⟨And.right, fun ha => ⟨triple_subset d k hk ha, ha⟩⟩
+    exact ⟨And.right, fun ha => ⟨triple_subset d k n hk hkn ha, ha⟩⟩
   rw [h, triple, Finset.sum_insert, Finset.sum_insert, Finset.sum_singleton,
     coord_w₁, coord_w₂, coord_w₃]
   · have he := congrFun (twice_increment d k) i
@@ -531,11 +558,11 @@ private theorem faceWeight_sum (i : Dim d) :
         ((extend d (gen₁ k) i : ℤ) : ℝ) + ((extend d (gen₂ k) i : ℤ) : ℝ) +
         ((extend d (gen₃ k) i : ℤ) : ℝ) := by exact_mod_cast he
     linarith
-  · simpa using ne₂₃ d k hk
-  · simp [ne₁₂ d k hk, ne₁₃ d k hk]
+  · simpa using ne₂₃ d k n hk hkn
+  · simp [ne₁₂ d k n hk hkn, ne₁₃ d k n hk hkn]
 
 private theorem real_representation (i : Dim d) :
-    (point d k i : ℝ) = ∑ a ∈ D, weights d k hk a * (c₀ a i : ℝ) := by
+    (point d k n i : ℝ) = ∑ a ∈ D, weights d k n hk hkn a * (c₀ a i : ℝ) := by
   classical
   simp only [weights, add_mul, Finset.sum_add_distrib, faceWeight_sum, point, Pi.add_apply,
     Int.cast_add, corner, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul]
@@ -544,8 +571,7 @@ end
 
 section
 
-variable (d k : ℕ)
-local notation "n" => (2 * k)
+variable (d k n : ℕ)
 local notation "N" => ((2 * k : ℕ) : ℤ)
 local notation "G" => (Grid d n)
 local notation "coordinates" => (coord d n)
@@ -564,10 +590,10 @@ private theorem increment_has_zero_height : L (increment d k) = 0 := by
 
 private theorem maximizing_saturation (c : G → ℤ)
     (hc : ∀ a ∈ dirs, 0 ≤ c a ∧ c a ≤ (K a : ℤ))
-    (hp : ∀ i : Dim d, point d k i = ∑ a ∈ dirs, c a * coordinates a i) :
-    ∀ a ∈ dirs, L (coordinates a) ≠ 0 → c a = cornerCoeff d k a := by
+    (hp : ∀ i : Dim d, point d k n i = ∑ a ∈ dirs, c a * coordinates a i) :
+    ∀ a ∈ dirs, L (coordinates a) ≠ 0 → c a = cornerCoeff d k n a := by
   classical
-  have hn (a : G) (ha : a ∈ dirs) : 0 ≤ (cornerCoeff d k a - c a) * L (coordinates a) := by
+  have hn (a : G) (ha : a ∈ dirs) : 0 ≤ (cornerCoeff d k n a - c a) * L (coordinates a) := by
     by_cases hh : 0 < L (coordinates a)
     · apply mul_nonneg _ hh.le
       unfold cornerCoeff
@@ -575,13 +601,13 @@ private theorem maximizing_saturation (c : G → ℤ)
       exact sub_nonneg.mpr (hc a ha).2
     · rw [cornerCoeff, ite_eq_right hh, zero_sub]
       exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr (hc a ha).1) (le_of_not_gt hh)
-  have he : point d k = ∑ a ∈ dirs, c a • coordinates a := by
+  have he : point d k n = ∑ a ∈ dirs, c a • coordinates a := by
     funext i
     simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hp i
   have hsum := congrArg L he
   simp only [point, map_add, increment_has_zero_height, add_zero, corner,
     map_sum, map_smul, smul_eq_mul] at hsum
-  have hzero : (∑ a ∈ dirs, (cornerCoeff d k a - c a) * L (coordinates a)) = 0 := by
+  have hzero : (∑ a ∈ dirs, (cornerCoeff d k n a - c a) * L (coordinates a)) = 0 := by
     simp_rw [sub_mul]
     rw [Finset.sum_sub_distrib, hsum, sub_self]
   intro a ha hne
@@ -598,21 +624,23 @@ private theorem n_not_dvd_increment (hk : 0 < k) : ¬ (N ∣ increment d k 0) :=
     (mul_eq_zero.mp hcancel).resolve_left (by exact_mod_cast hk.ne')
   omega
 
-private theorem no_integer_representation (hk : 0 < k) (c : G → ℤ)
+private theorem no_integer_representation (hk : 0 < k)
+    (hsmall : 2 * n < 3 * (2 * k)) (c : G → ℤ)
     (hc : ∀ a ∈ dirs, 0 ≤ c a ∧ c a ≤ (K a : ℤ))
-    (hp : ∀ i : Dim d, point d k i = ∑ a ∈ dirs, c a * coordinates a i) : False := by
+    (hp : ∀ i : Dim d, point d k n i = ∑ a ∈ dirs, c a * coordinates a i) : False := by
   classical
-  have hsat := maximizing_saturation d k c hc hp
+  have hsat := maximizing_saturation d k n c hc hp
   have h := hp 0
   simp only [point, Pi.add_apply, corner, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
-  have hdiff : (∑ a ∈ dirs, (c a - cornerCoeff d k a) * coordinates a 0) = increment d k 0 := by
+  have hdiff : (∑ a ∈ dirs, (c a - cornerCoeff d k n a) * coordinates a 0) = increment d k 0 := by
     simp_rw [sub_mul]
     rw [Finset.sum_sub_distrib, ← h]
     ring
-  have ht (a : G) (ha : a ∈ dirs) : (N ∣ (c a - cornerCoeff d k a) * coordinates a 0) := by
+  have ht (a : G) (ha : a ∈ dirs) : (N ∣ (c a - cornerCoeff d k n a) * coordinates a 0) := by
     by_cases hz : L (coordinates a) = 0
     · have hpos : 0 < N := by omega
-      have he := height_zero_face_dvd d hpos (coordinates a) (coord_bound d n a) hz
+      have hsmall' : 2 * (n : ℤ) < 3 * N := by exact_mod_cast hsmall
+      have he := height_zero_face_dvd d hpos hsmall' (coordinates a) (coord_bound d n a) hz
       change N ∣ coordinates a 0 at he
       exact dvd_mul_of_dvd_right he _
     · simp [hsat a ha hz]
@@ -624,7 +652,7 @@ end
 
 section
 
-theorem counterexample (m n : ℕ) (hm : 7 ≤ m) (hn : 0 < n) (he : Even n) :
+theorem counterexample (m n : ℕ) (hm : 7 ≤ m) (hn : n = 2 ∨ 4 ≤ n) :
     let Grid := Fin m → Fin (2 * n + 1)
     let coordinate (a : Grid) (i : Fin m) : ℤ := ((a i).val : ℤ) - (n : ℤ)
     let norm (a : Grid) : ℕ := Finset.univ.sup (fun i : Fin m => (coordinate a i).natAbs)
@@ -643,19 +671,18 @@ theorem counterexample (m n : ℕ) (hm : 7 ≤ m) (hn : 0 < n) (he : Even n) :
         (∀ a ∈ directions, 0 ≤ c a ∧ c a ≤ (multiplicity a : ℤ)) ∧
         (∀ i : Fin m, p i = ∑ a ∈ directions, c a * coordinate a i) := by
   classical
-  obtain ⟨k, he⟩ := he
-  have hn' : n = 2 * k := by omega
+  let k := n / 2
   have hk : 0 < k := by omega
+  have hkn : 2 * k ≤ n := by omega
+  have hsmall : 2 * n < 3 * (2 * k) := by omega
   have hm' : m = 7 + (m - 7) := by omega
   generalize h : m - 7 = d at hm'
   subst m
-  clear he
-  subst n
-  refine ⟨point d k, ⟨weights d k hk, fun a _ => weights_bounds d k hk a,
-    real_representation d k hk⟩, ?_⟩
+  refine ⟨point d k n, ⟨weights d k n hk hkn, fun a _ => weights_bounds d k n hk hkn a,
+    real_representation d k n hk hkn⟩, ?_⟩
   rintro ⟨c, hc, hp⟩
-  exact no_integer_representation d k hk c hc hp
+  exact no_integer_representation d k n hk hsmall c hc hp
 
 end
 
-end D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+end D5.S3.Geometry.Polygons.MehrdadIntegralZonotope

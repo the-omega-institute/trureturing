@@ -1,4 +1,4 @@
-import D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+import D5.S3.Geometry.Polygons.MehrdadIntegralZonotope
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import Mathlib.Tactic.Linarith
@@ -7,9 +7,9 @@ import Lean.Elab.Tactic.Omega
 
 /-! The integer coordinate readout in the real representation. -/
 
-namespace Reg.D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+namespace Reg.D5.S3.Geometry.Polygons.MehrdadIntegralZonotope
 
-open _root_.D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+open _root_.D5.S3.Geometry.Polygons.MehrdadIntegralZonotope
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open scoped BigOperators
@@ -28,7 +28,7 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (m n : ℕ), 7 ≤ m → 0 < n → Even n →
+  Law R := ∀ (m n : ℕ), 7 ≤ m → (n = 2 ∨ 4 ≤ n) →
     let Grid := Fin m → Fin (2 * n + 1)
     let coordinate (a : Grid) (i : Fin m) : ℤ := ((a i).val : ℤ) - (n : ℤ)
     let norm (a : Grid) : ℕ := Finset.univ.sup (fun i : Fin m => (coordinate a i).natAbs)
@@ -52,7 +52,7 @@ private theorem bridge : (type_of% @counterexample) ↔ arena.Law actual := Iff.
 private theorem rejected_law : ¬ arena.Law rejected := by
   classical
   intro h
-  obtain ⟨_, ⟨t, ht, hp⟩, _⟩ := h 7 2 (by decide) (by decide) ⟨1, by decide⟩
+  obtain ⟨_, ⟨t, ht, hp⟩, _⟩ := h 7 2 (by decide) (Or.inl rfl)
   have hfirst := hp 0
   change (1000000 : ℝ) = _ at hfirst
   have sumBound (s : Finset (Fin 7 → Fin 5))
@@ -92,8 +92,8 @@ def evidence : Registration arena (type_of% @counterexample) where
 
 def registration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@counterexample) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope.unit
-  realizationName := `Reg.D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope.evidence
+  unitName := `Reg.D5.S3.Geometry.Polygons.MehrdadIntegralZonotope.unit
+  realizationName := `Reg.D5.S3.Geometry.Polygons.MehrdadIntegralZonotope.evidence
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -109,11 +109,11 @@ def registration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+    owner := `D5.S3.Geometry.Polygons.MehrdadIntegralZonotope
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "fn", "arg", "arg", "body", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
@@ -124,4 +124,4 @@ def registration : Contract.Registration.{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   options := #[]
 
 end
-end Reg.D5.S3.Geometry.Polygons.MehrdadEvenRadiusZonotope
+end Reg.D5.S3.Geometry.Polygons.MehrdadIntegralZonotope
