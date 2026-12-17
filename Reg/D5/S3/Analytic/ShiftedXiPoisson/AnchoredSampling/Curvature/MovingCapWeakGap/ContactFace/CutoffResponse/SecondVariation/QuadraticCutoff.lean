@@ -24,6 +24,10 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.QuarticDe
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.QuadraticCutoff
 
 
+open Filter
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.PolarMass
+open MovingCapWeakGap.ContactCurve
+
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.QuadraticCutoff
 
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
@@ -59,7 +63,15 @@ private noncomputable def quadraticCutoffArena : Arena where
           let E (r : ℝ) := normalizedReferenceExcess rho w (t, scaledDepth t y.1, (r, r))
           ∃ m ∈ Ioo (k - R) (k + R), IsMinOn E (Icc (k - R) (k + R)) m ∧
             ∀ r ∈ Icc (k - R) (k + R), E r = E m → r = m) ∧
-      HasDerivAt W s 0 ∧ ∀ slope : ℝ, ∃ B₀ : ℝ,
+      HasDerivAt W s 0 ∧ ∀ slope : ℝ,
+        ∃ (B₀ : ℝ) (Wc : ℝ → ℝ) (x : ℝ × ℝ → ℝ × ℝ) (b : ℝ → ℝ),
+        Wc 0 = k ∧ ContDiffAt ℝ 2 Wc 0 ∧ (∀ᶠ t in 𝓝[>] 0, W t = Wc t) ∧
+        x (0,k) = (k,k) ∧ ContDiffAt ℝ 2 x (0,k) ∧
+        (∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) ∧
+        (∀ᶠ t in 𝓝 0, (x (t,Wc t)).2 = (x (t,Wc t)).1) ∧
+        b 0 = a ∧ ContDiffAt ℝ 2 b 0 ∧
+        (let mass := fixedSignPolarMassOnRay rho k slope (√a+1) Wc x b
+         ContDiffAt ℝ 2 mass 0 ∧ B₀ = iteratedDeriv 2 mass 0/2) ∧
         ∀ L ε : ℝ, 0 < L → 0 < ε → ∃ δ > 0, δ ≤ T ∧
           ∀ t : ℝ, 0 < t → t < δ →
           let w := k+slope*t
@@ -69,6 +81,7 @@ private noncomputable def quadraticCutoffArena : Arena where
             let d := w-W t
             let E (r : ℝ) := normalizedReferenceExcess rho w (t,x,(r,r))
             ∀ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m →
+              E m/d^2 = b t ∧
               ∀ ell ∈ Icc (-L) L,
                 let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
                 let P := branchGate t (fun β => arcsin (t*β)) gate

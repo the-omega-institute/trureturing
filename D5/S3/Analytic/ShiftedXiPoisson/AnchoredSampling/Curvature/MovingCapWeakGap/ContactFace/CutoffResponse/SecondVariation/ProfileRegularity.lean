@@ -72,8 +72,6 @@ private theorem moving_profile_smooth_four {rho r w q : ℝ} (hrho : rho ∈ Ioo
         (p.2.2.2-p.2.1)^2*radialCoefficient (c p) rho (m p) + R (c p,x p)/p.2.2.1^3) p₀
   fun_prop (disch := simpa [p₀] using pow_ne_zero 3 hr)
 
-open private anchorSeparation_zero_pos smooth_scaledGain from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
   (anchorSeparation outerScaledDiagonal)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
@@ -106,10 +104,8 @@ theorem moving_joint_profile_smooth_four {rho r w q : ℝ}
   have hSep : ContDiffAt ℝ 4 sep p₀ :=
     hAnchor.add ((by fun_prop : ContDiffAt ℝ 4 (fun p : ℝ × ℝ × ℝ × ℝ => p.1^2) p₀).mul
       ((hOuter meanDirection).sub (hOuter gapDirection)))
-  have hSepPos : 0 < sep p₀ := by
-    change 0 < jointSeparation (c p₀) (0,r,q)
-    rw [hc₀]
-    simpa [jointSeparation] using anchorSeparation_zero_pos (r := r) (q := q) hrho.2
+  have hSepPos : 0 < sep p₀ :=
+    (moving_joint_profile_smooth (w := w) (q := q) hrho hr).2.2.1
   let mix (p : ℝ × ℝ × ℝ × ℝ) := movingJointMixed rho (c p) p.2.1 (lift p)
   have hMix : ContDiffAt ℝ 4 mix p₀ := moving_joint_mixed_smooth_four hrho hr
   let gain (p : ℝ × ℝ × ℝ × ℝ) := scaledGain (movingJointMixed rho (c p) p.2.1)

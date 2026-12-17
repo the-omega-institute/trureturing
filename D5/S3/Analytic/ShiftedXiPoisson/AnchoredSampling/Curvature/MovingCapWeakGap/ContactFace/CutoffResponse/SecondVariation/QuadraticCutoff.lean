@@ -232,7 +232,15 @@ theorem actual_cutoff_quadratic_expansion :
           let E (r : ℝ) := normalizedReferenceExcess rho w (t, scaledDepth t y.1, (r, r))
           ∃ m ∈ Ioo (k - R) (k + R), IsMinOn E (Icc (k - R) (k + R)) m ∧
             ∀ r ∈ Icc (k - R) (k + R), E r = E m → r = m) ∧
-      HasDerivAt W s 0 ∧ ∀ slope : ℝ, ∃ B₀ : ℝ,
+      HasDerivAt W s 0 ∧ ∀ slope : ℝ,
+        ∃ (B₀ : ℝ) (Wc : ℝ → ℝ) (x : ℝ × ℝ → ℝ × ℝ) (b : ℝ → ℝ),
+        Wc 0 = k ∧ ContDiffAt ℝ 2 Wc 0 ∧ (∀ᶠ t in 𝓝[>] 0, W t = Wc t) ∧
+        x (0,k) = (k,k) ∧ ContDiffAt ℝ 2 x (0,k) ∧
+        (∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) ∧
+        (∀ᶠ t in 𝓝 0, (x (t,Wc t)).2 = (x (t,Wc t)).1) ∧
+        b 0 = a ∧ ContDiffAt ℝ 2 b 0 ∧
+        (let mass := fixedSignPolarMassOnRay rho k slope (√a+1) Wc x b
+         ContDiffAt ℝ 2 mass 0 ∧ B₀ = iteratedDeriv 2 mass 0/2) ∧
         ∀ L ε : ℝ, 0 < L → 0 < ε → ∃ δ > 0, δ ≤ T ∧
           ∀ t : ℝ, 0 < t → t < δ →
           let w := k+slope*t
@@ -242,6 +250,7 @@ theorem actual_cutoff_quadratic_expansion :
             let d := w-W t
             let E (r : ℝ) := normalizedReferenceExcess rho w (t,x,(r,r))
             ∀ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m →
+              E m/d^2 = b t ∧
               ∀ ell ∈ Icc (-L) L,
                 let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
                 let P := branchGate t (fun β => arcsin (t*β)) gate
@@ -390,7 +399,8 @@ theorem actual_cutoff_quadratic_expansion :
     have hValue := hBfRule ht hCoordLimit hData
     filter_upwards [hValue,hCoords,hRay] with i hb hc hw
     simpa only [b,l,mul_zero,add_zero,E,hw,hc.1,hc.2] using hb
-  obtain ⟨Bm,hBm,hBmApprox⟩ := actual_polar_mass_smooth_approximation (slope := slope) (S := S₀)
+  let Bm := fixedSignPolarMassOnRay rho k slope S₀ W' branch Bf
+  obtain ⟨hBm,hBmApprox⟩ := actual_polar_mass_smooth_approximation (slope := slope) (S := S₀)
     hRoot (k := k) rfl hW'₀ hW' ((hW'.differentiableAt (by norm_num)).hasDerivAt)
     hBranch₀ hBranch hStationary hBf hBf₀ (by dsimp [S₀]; linarith)
   obtain ⟨hv,hDeriv⟩ := actual_smooth_polar_mass_on_ray_has_closed_jet
@@ -403,8 +413,9 @@ theorem actual_cutoff_quadratic_expansion :
     ring
   let B₀ := iteratedDeriv 2 Bm 0/2
   let polynomial (t : ℝ) := C₀+(At+slope*Aw)*t+B₀*t^2
+  have hValue : Bm 0 = C₀ := hv
   have hTaylor : Tendsto (fun t => (Bm t-polynomial t)/t^2) (𝓝[>] 0) (𝓝 0) := by
-    simpa only [hv,hDerivative,polynomial,B₀] using second_order_germ_taylor hBm
+    simpa only [hValue,hDerivative,polynomial,B₀] using second_order_germ_taylor (f := Bm) hBm
   have hbVol : Tendsto (fun i => b (l i) i) F (𝓝 a) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero' (.of_forall fun _ => norm_nonneg _)
@@ -463,11 +474,12 @@ theorem actual_cutoff_quadratic_expansion :
     refine (by simpa only [add_zero] using hTot.add hTaylorF :
       Tendsto (fun i => (result i-Bm (t i))/(t i)^2+(Bm (t i)-polynomial (t i))/(t i)^2)
         F (𝓝 0)).congr' (Eventually.of_forall fun i => by ring)
-  refine ⟨B₀,?_⟩
+  refine ⟨B₀,W',branch,Bf,hW'₀,hW',hWMatch,hBranch₀,hBranch,hStationary,hRootW,
+    hBf₀,hBf,⟨hBm,rfl⟩,?_⟩
   intro L ε hL hε
   have hLim := (Metric.tendsto_nhds.mp hFinal (ε/2) (half_pos hε)).mono
     (fun i h => by simpa only [Real.dist_eq,sub_zero] using h)
-  have hPredicate := Filter.eventually_comap.mp (Filter.eventually_inf_principal.mp (hLim.and hAgree))
+  have hPredicate := Filter.eventually_comap.mp (Filter.eventually_inf_principal.mp (hLim.and (hAgree.and hFaceEq)))
   obtain ⟨r,hr,hBall⟩ := Metric.eventually_nhds_iff_ball.mp hPredicate
   obtain ⟨Csec,hCsec,δsec,hδsec,hSecant⟩ :=
     uniform_secant_rate_in_reference_window (rho := rho)
@@ -479,7 +491,7 @@ theorem actual_cutoff_quadratic_expansion :
   let δ := min T (min (r₀/(1+|slope|)) threshold)
   have hδ : 0 < δ := by dsimp [δ,r₀]; positivity
   refine ⟨δ,hδ,min_le_left ..,?_⟩
-  intro t₀ ht₀ htt w₀ hAbove y₀ hy₀ hyQ x₀ d₀ E₀ m₀ hm₀ hMin ell hEll
+  intro t₀ ht₀ htt w₀ hAbove y₀ hy₀ hyQ x₀ d₀ E₀ m₀ hm₀ hMin
   have htR : t₀ < r₀/(1+|slope|) :=
     htt.trans_le ((min_le_right ..).trans (min_le_left ..))
   have hSmall := (lt_div_iff₀ hDen).mp htR
@@ -496,7 +508,10 @@ theorem actual_cutoff_quadratic_expansion :
   have hi : i ∈ S := ⟨⟨ht₀,sub_pos.mpr hAbove,⟨hy₀,hyQ⟩,hm₀,hMin,by
     change (0:ℝ) ∈ Icc (-1) 1
     norm_num⟩,rfl⟩
-  obtain ⟨hLimit,hEq⟩ := hBall (t₀,w₀) hp₀ i rfl hi
+  obtain ⟨hLimit,hEq,hFace⟩ := hBall (t₀,w₀) hp₀ i rfl hi
+  refine ⟨?_,?_⟩
+  · simpa only [b,l,mul_zero,add_zero,E,Interval,i,p,t,w,y,m,d,x] using hFace
+  intro ell hEll
   dsimp only [result] at hLimit
   rw [hEq (l i),abs_div,abs_of_pos (sq_pos_of_pos ht₀),div_lt_iff₀ (sq_pos_of_pos ht₀)] at hLimit
   simp only [l,mul_zero,add_zero,i,p,t,w,y,m,d,contactInfimum] at hLimit

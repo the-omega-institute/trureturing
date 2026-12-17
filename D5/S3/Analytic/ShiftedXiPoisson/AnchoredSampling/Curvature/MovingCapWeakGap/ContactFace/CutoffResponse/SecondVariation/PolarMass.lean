@@ -28,6 +28,26 @@ open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.PolarMass
 
 noncomputable section
 
+/-- The polar mass on a ray with the sign of the mixed weight fixed at contact. -/
+noncomputable def fixedSignPolarMassOnRay (rho k slope S : ℝ) (W : ℝ → ℝ)
+    (x : ℝ × ℝ → ℝ × ℝ) (b : ℝ → ℝ) (t : ℝ) : ℝ :=
+  let H := 5*anchorScaleCoefficient rho 1
+  let D := radialCoefficient rho rho 1
+  let a := H*D/(H+D)
+  let chart := polarChart (H := H) (D := D) W x
+  let c := mixedAverage rho ∘ chart
+  let g := capRotationSeparation rho ∘ fun u => sampleSegment (chart u,1)
+  let U (u : PolarArguments) := √((g u)^2+4*(u.1.1.1.1)^4*(chart u).2.1^2*(c u)^2)
+  let F (u : PolarArguments) := energyAverage rho (chart u) -
+    (u.1.1.1.1)^2*(2*(c u)^2/(U u+g u))*(1-u.1.2.2^2)-u.1.1.2
+  let rad (u : LevelParameter × (ℝ × ℝ)) := sSup {r ∈ Icc (√a/2) S | F (u,r) = 0}
+  let c₁ (u : LevelParameter × PolarPoint) := c ((u.1,u.2.1,u.2.2.1),rad (u.1,u.2.1,u.2.2.1)*u.2.2.2)
+  let g₁ (u : LevelParameter × PolarPoint) :=
+    let r := rad (u.1,u.2.1,u.2.2.1)
+    4*r^2*u.2.2.2/(√H*√D*U ((u.1,u.2.1,u.2.2.1),r*u.2.2.2))
+  let p (t : ℝ) : LevelParameter := ((t,k+slope*t),b t)
+  ∫ z, (if 0 < sin z.1 then 1 else -1)*(c₁ (p t,z)*g₁ (p t,z)) ∂polarUnitMeasure
+
 theorem actual_polar_mass_smooth_approximation
     {rho k slope speed S : ℝ} {W b : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
@@ -41,9 +61,10 @@ theorem actual_polar_mass_smooth_approximation
     let a := H*D/(H+D)
     b 0 = a → √a < S →
     let M (t : ℝ) := actualPolarMass rho S W x ((t,k+slope*t),b t)
-    ∃ M₂ : ℝ → ℝ, ContDiffAt ℝ 2 M₂ 0 ∧
+    let M₂ := fixedSignPolarMassOnRay rho k slope S W x b
+    ContDiffAt ℝ 2 M₂ 0 ∧
       Tendsto (fun t : ℝ => (M t-M₂ t)/t^2) (𝓝[>] 0) (𝓝 0) := by
-  intro H D a hb₀ hS M
+  intro H D a hb₀ hS M M₂
   obtain ⟨hρ,hA,_,hD,hk₀,_⟩ := moving_stationary_branch hRoot hk
   have hH : 0 < H := mul_pos (by norm_num) hA
   have ha : 0 < a := by dsimp [a]; positivity
@@ -67,7 +88,8 @@ theorem actual_polar_mass_smooth_approximation
   let p (t : ℝ) : LevelParameter := ((t,k+slope*t),b t)
   let A : Set PolarPoint := {z | 0 < sin z.1}
   let Sgn (z : PolarPoint) : ℝ := if 0 < sin z.1 then 1 else -1
-  let M₂ (t : ℝ) := ∫ z, Sgn z*(c₁ (p t,z)*g₁ (p t,z)) ∂polarUnitMeasure
+  have hM₂ (t : ℝ) : M₂ t =
+      ∫ z, Sgn z*(c₁ (p t,z)*g₁ (p t,z)) ∂polarUnitMeasure := rfl
   have hp₀ : p 0 = p₀ := by simp [p,p₀,hb₀]
   have hp : ContDiffAt ℝ 2 p 0 := by unfold p; fun_prop (disch := assumption)
   have hA : MeasurableSet A :=
@@ -90,8 +112,9 @@ theorem actual_polar_mass_smooth_approximation
     (F := fun u : LevelParameter × PolarPoint => c₁ u*g₁ u)
     A hA hK hK.measurableSet polarUnitMeasure_ae_mem
     (fun z hz => (hPair z hz).1.mul (hPair z hz).2)
-  refine ⟨M₂,?_,?_⟩
+  refine ⟨?_,?_⟩
   · rw [← hp₀] at hSmooth
+    rw [funext hM₂]
     exact hSmooth.comp 0 hp
   have hW₁ : ContDiffAt ℝ 1 W 0 := hW.of_le (by norm_num)
   have hx₁ : ContDiffAt ℝ 1 x (0,k) := hx.of_le (by norm_num)
@@ -125,8 +148,7 @@ theorem actual_polar_mass_smooth_approximation
   congr 1
   change (∫ z, (|c₁ (p t,z)|-Sgn z*c₁ (p t,z))*g₁ (p t,z) ∂polarUnitMeasure) =
     (∫ z, |c₁ (p t,z)| * g₁ (p t,z) ∂polarUnitMeasure) - M₂ t
-  dsimp only [M₂]
-  rw [← integral_sub hAbs' hSigned']
+  rw [hM₂,← integral_sub hAbs' hSigned']
   congr 1
   funext z
   ring
