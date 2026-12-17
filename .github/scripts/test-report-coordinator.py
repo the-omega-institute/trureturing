@@ -118,14 +118,16 @@ class CoordinatorTests(unittest.TestCase):
                 headers = f"HTTP/2.0 {status}\r\nRetry-After: 12\r\nX-GitHub-Request-Id: A:B\r\n\r\n" if status else ""
                 response = subprocess.CompletedProcess([], returncode, headers.encode() + body, stderr)
                 row = dict(id=91, display_title="Report worker 700/1 backlog/3/1")
+                # The real classifier subprocess can sleep while waiting for its child.
+                clock = Mock(wraps=coordinator.time, sleep=Mock())
                 with (dispatch_transport(response) as run,
-                      patch.object(coordinator.time, "sleep") as sleep,
+                      patch.object(coordinator, "time", clock),
                       patch.object(dispatch, "children", return_value=[row]) as observe,
                       contextlib.redirect_stdout(io.StringIO()) as log):
                     self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)), 91)
                     run.assert_called_once()
                     observe.assert_called_once()
-                    sleep.assert_called_once_with(1)
+                    clock.sleep.assert_called_once_with(1)
                     if status:
                         self.assertIn(f"HTTP {status}", log.getvalue())
                         self.assertIn("Retry-After: 12", log.getvalue())

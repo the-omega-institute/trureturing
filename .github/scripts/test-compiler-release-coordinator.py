@@ -1033,7 +1033,8 @@ class ApiTests(unittest.TestCase):
 
     def test_uncertain_dispatch_accepts_the_last_poll_or_exhausts_without_reposting(self):
         for last in ([], [self.row]):
-            with self.subTest(last=last), patch.object(controller.time, "sleep") as sleep:
+            clock = Mock(wraps=controller.time, sleep=Mock())
+            with self.subTest(last=last), patch.object(controller, "time", clock):
                 self.github.json = Mock(return_value=None)
                 self.github.runs = Mock(side_effect=[[], [], [], [], last])
                 if last:
@@ -1043,7 +1044,7 @@ class ApiTests(unittest.TestCase):
                         self.github.dispatch(1, "units", [key(1)], {})
                 self.github.json.assert_called_once()
                 self.assertEqual(self.github.runs.call_count, 5)
-                self.assertEqual([call.args[0] for call in sleep.call_args_list[1:]], [1, 4, 10, 20, 40])
+                self.assertEqual([call.args[0] for call in clock.sleep.call_args_list[1:]], [1, 4, 10, 20, 40])
 
     def test_dispatch_return_run_details_variants(self):
         for response in ({"workflow_run_id":91,"run_url":"example"}, {"run_id":91}, {"id":91}):
