@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityMutual.mutual_s
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityMutual.mutual_source_exact` (`✓ std3`). ∎
 
+*Resolves.* `Problems/cicerone-2026-kneser-high-fault-mutual` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityMutual.mutual_source_exact`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-high-fault-mutual","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityMutual.mutual_source_exact","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Serafino Cicerone (2026). *Co-degree conditions for fault-tolerant mutual-visibility problems in graphs of diameter two*. DOI: [10.48550/arXiv.2612.20000](https://doi.org/10.48550/arXiv.2612.20000). URL: <https://arxiv.org/abs/2612.20000v1>.

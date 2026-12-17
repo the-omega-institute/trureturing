@@ -21,5 +21,8 @@ internal sealed class FaultVisibilityMutualDocument : IScribeDocumentDefinition
                     Paragraph(Text("The greatest admissible cardinality is n−1+r for n≥2r+5 and n+r for n=2r+3 or 2r+4, subject to four groups of exceptions. It is 10 for r=1 and n in {7,8,9}, 11 for r=2 and n in {7,8,9}, 15 for r=3 and n in {9,10,11,12}, and 16 at (n,r)=(11,4).")),
                     Paragraph(Text("The mutual shortest-path bridge identifies the feasible cardinalities with those of the threshold-two counting theorem. At high maximum degree every active triple contains a fixed center and the remaining edges form a matching. At low maximum degree an incidence count over neighbor pairs gives the bound, with a finite arithmetic reduction and a saturated-neighborhood contradiction at the small orders. Stars with leaf matchings and cliques with an optional disjoint edge attain the bounds.")),
                     Paragraph(Text("Cicerone gives the mutual value n−1 at r=0 in equation (23), and Table 3 and its caption give the overlapping finite values 11 and 10 at n=7 and r=2 and 1, respectively."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cicerone-2026-kneser-high-fault-mutual"),
+                    ResolutionKind.Proved)))));
 }
