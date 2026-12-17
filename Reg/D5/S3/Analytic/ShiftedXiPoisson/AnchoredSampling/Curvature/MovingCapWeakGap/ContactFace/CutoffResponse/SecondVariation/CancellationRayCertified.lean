@@ -13,7 +13,7 @@ open scoped symmDiff Topology
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
-open FixedCapAnchorRadial FixedCapWeakGap QuarticDepthInfima JointDirectionReduction
+open FixedCapAnchorRadial FixedCapWeakGap QuarticDepthInfima JointDirectionReduction WeightedCappedLimit SignedDirectionGain
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume MovingCapWeakGap.ContactSublevelVolume
 open MovingCapWeakGap.ContactSignedDensity
@@ -78,7 +78,6 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
     ⟨⟨by norm_num [v], by norm_num [v], by norm_num [v]⟩, gap_direction_unit⟩
   have hValue :
       (0 : ℝ) = sInf ((fun _ : (ℝ × ℝ) × (ℝ × ℝ) => (0 : ℝ)) '' cappedUnitDirections) := by
-    change 0 = sInf _
     have hNonempty : cappedUnitDirections.Nonempty := ⟨_,hu⟩
     rw [hNonempty.image_const, csInf_singleton]
   have hU : u = y.1 := hUnique _ hu hValue
