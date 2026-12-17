@@ -25,9 +25,16 @@ shortest paths in this graph with internal vertices outside the selection.
 
 The two orders lie in the mutual branch of Problem 1. Both satisfy
 $7\le n\le 2k+5$ and $k+1<B$ for $B=\binom{n-3}{2}$.
-With $r=B-(k+1)$, both satisfy $n<2r+3$. The nearby exact range
-$k+9\le n\le 2k+5$ supplies the upper bound after padding.
-[Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1) · [Theorem 6.8](https://arxiv.org/html/2612.20000v1#S6.Thmtheorem8)
+With $r=B-(k+1)$, both satisfy $n<2r+3$.
+[Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1)
+
+Cicerone's Theorem 6.8 covers $k\ge 1$ and $n\ge 2k+6$.
+[Theorem 6.8](https://arxiv.org/html/2612.20000v1#S6.Thmtheorem8)
+
+The repository theorem `mutual_below_cutoff_exact` covers $k\ge 60$
+and $k+9\le n\le 2k+5$. Its instance at $n=k+9$ supplies the upper
+bound after padding.
+[Frozen subrange theorem](../Blueprint/D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBelowCutoff.md)
 
 ## Gap
 
