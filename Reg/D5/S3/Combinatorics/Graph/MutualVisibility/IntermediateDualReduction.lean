@@ -47,7 +47,10 @@ private theorem nonedge_with_available_neighbor :
   have hF : Normalized F := fun c => Fin.elim0 c
   obtain ⟨_, _, _, _, _, _, _, hk, _, he, _⟩ := constructor_correct F hF (by decide)
   obtain ⟨a, b, hne, hna, hcard⟩ := he.2.1
-  exact ⟨F, a, b, hF, hne, hna, hcard.symm ▸ hk⟩
+  refine ⟨F, a, b, hF, hne, hna, ?_⟩
+  change 1 ≤ Codegree F a b
+  rw [hcard]
+  exact hk
 
 private theorem graphRejected_law : ¬ graphArena.Law graphRejected := by
   intro h
