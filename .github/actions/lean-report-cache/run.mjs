@@ -485,55 +485,40 @@ function publisherFacts(helpers, env, op) {
   execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
   if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
-  delete env.TRURETURING_REPORT_FACT_INPUTS;
-  delete env.TRURETURING_REPORT_ASSIGNED_FACTS;
-  delete env.TRURETURING_REPORT_COMPOSER;
-  delete env.TRURETURING_REPORT_ARCHIVE;
-  delete env.TRURETURING_REPORT_SHARD;
-  delete env.TRURETURING_REPORT_CONFLICTS;
-  delete env.TRURETURING_REPORT_TRACE;
-  delete env.TRURETURING_REPORT_FINGERPRINT;
-  delete env.TRURETURING_REPORT_SOURCE;
-  delete env.TRURETURING_REPORT_INSTALL;
-  delete env.TRURETURING_REPORT_ROW;
-  delete env.TRURETURING_REPORT_UNIT_ROW;
-  delete env.TRURETURING_REPORT_PUBLICATION;
-  delete env.TRURETURING_REPORT_DISPATCH;
-  delete env.TRURETURING_REPORT_WAVE;
-  delete env.TRURETURING_REPORT_PLAN;
-  delete env.TRURETURING_REPORT_HASH_STREAM;
-  delete env.TRURETURING_REPORT_INDEX;
-  delete env.TRURETURING_REPORT_OWNERS;
-  delete env.TRURETURING_REPORT_PROJECTIONS;
-  const commands = execFileSync(command, ['--help'], options).split(/\s+/);
-  if (commands.includes('report-unit-row')) env.TRURETURING_REPORT_UNIT_ROW = command;
-  if (commands.includes('report-publication')) env.TRURETURING_REPORT_PUBLICATION = command;
-  if (op === 'finalize-lane') return;
-  env.TRURETURING_REPORT_FACT_INPUTS = command;
-  if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
-  if (commands.includes('report-shard')) env.TRURETURING_REPORT_SHARD = command;
-  if (commands.includes('report-conflicts')) env.TRURETURING_REPORT_CONFLICTS = command;
-  if (commands.includes('report-traces')) env.TRURETURING_REPORT_TRACE = command;
-  if (commands.includes('report-fingerprint')) env.TRURETURING_REPORT_FINGERPRINT = command;
-  if (commands.includes('report-source')) env.TRURETURING_REPORT_SOURCE = command;
-  if (commands.includes('report-install')) env.TRURETURING_REPORT_INSTALL = command;
-  if (commands.includes('report-row')) env.TRURETURING_REPORT_ROW = command;
-  if (commands.includes('report-hash-stream')) env.TRURETURING_REPORT_HASH_STREAM = command;
-  if (commands.includes('report-index')) env.TRURETURING_REPORT_INDEX = command;
-  if (commands.includes('report-owners')) env.TRURETURING_REPORT_OWNERS = command;
-  if (commands.includes('report-projections')) env.TRURETURING_REPORT_PROJECTIONS = command;
-  if (op === 'coordinate') {
-    if (commands.includes('report-dispatch')) env.TRURETURING_REPORT_DISPATCH = command;
-    if (commands.includes('report-plan-job') && commands.includes('report-plan-source')) {
-      env.TRURETURING_REPORT_PLAN = command;
+  const commands = new Set(execFileSync(command, ['--help'], options).split(/\s+/));
+  // An incomplete protected runtime must stop the operation before Python can use its legacy policy.
+  const bind = (key, enabled, ...required) => {
+    const variable = 'TRURETURING_REPORT_' + key;
+    if (!enabled) {
+      delete env[variable];
+      return;
     }
-    return;
-  }
-  if (op === 'publish' && commands.includes('report-wave')) env.TRURETURING_REPORT_WAVE = command;
-  if (op === 'reuse' && commands.includes('report-assigned-facts')) {
-    env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
-  }
-  if (commands.includes('report-compose-facts')) env.TRURETURING_REPORT_COMPOSER = command;
+    for (const name of required) {
+      if (!commands.has(name)) throw Error(`Report publisher ${op} requires ${name}`);
+    }
+    env[variable] = command;
+  };
+  const facts = op !== 'finalize-lane';
+  bind('UNIT_ROW', true, 'report-unit-row');
+  bind('PUBLICATION', true, 'report-publication');
+  bind('FACT_INPUTS', facts, 'report-fact-inputs');
+  bind('ARCHIVE', facts, 'report-archive-checks');
+  bind('SHARD', facts, 'report-shard');
+  bind('CONFLICTS', facts, 'report-conflicts');
+  bind('TRACE', facts, 'report-traces');
+  bind('FINGERPRINT', facts, 'report-fingerprint');
+  bind('SOURCE', facts, 'report-source');
+  bind('INSTALL', facts, 'report-install');
+  bind('ROW', facts, 'report-row');
+  bind('HASH_STREAM', facts, 'report-hash-stream');
+  bind('INDEX', facts, 'report-index');
+  bind('OWNERS', facts, 'report-owners');
+  bind('PROJECTIONS', facts, 'report-projections');
+  bind('DISPATCH', op === 'coordinate', 'report-dispatch');
+  bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
+  bind('WAVE', op === 'publish', 'report-wave');
+  bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
+  bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
 }
 
 async function runWorker(command, args, env) {
