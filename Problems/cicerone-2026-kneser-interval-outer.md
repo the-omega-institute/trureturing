@@ -119,11 +119,10 @@ $k+5$, and $k+6$ through
 The orders $n=k+7$ and $k+8$ have the same $k\ge60$ scope in
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact` and
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact`.
-Problem 1 still calls for results covering the outer cases outside
-the ranges established by this theorem, the adjacent-order results,
-and other special cases. In particular, the interval theorem leaves
-orders below $59$ and parameters above the subcubic edge budget to
-separate arguments wherever they fall in the published question.
+Within Problem 1, the interval and adjacent-order theorems leave
+outer cases with $n<59$, $k+10>\lfloor3n/2\rfloor$, or
+$k+9\le n\le2k+5$ to separate results, as well as orders $k+4$
+through $k+8$ when $k<60$.
 [Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1)
 
 ## ASSUMED-UNVERIFIED

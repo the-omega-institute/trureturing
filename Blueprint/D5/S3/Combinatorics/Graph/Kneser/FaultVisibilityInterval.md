@@ -58,4 +58,4 @@ For attainment, take the cycle on the n ground vertices indexed from 0 to n − 
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.mutual_interval_exact`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.outer_interval_exact`
-- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilitySix](FaultVisibilitySix.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFour](FaultVisibilityFour.md)
