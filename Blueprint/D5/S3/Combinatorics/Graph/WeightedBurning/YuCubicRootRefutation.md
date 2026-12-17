@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Two-arm trees with uniform delay below twice the cubic root of their order exceed the weighted burning ceiling.
+For every integer q ≥ 2, the two-arm tree with q² core vertices and arms of length q has uniform delay W = 2q + 1 and order n = q²W. It satisfies W < 2∛n, and its weighted burning number exceeds the ceiling ⌈√(nW)⌉ = qW.
 
 **Definition 1.1 (The cubic-root growth assertion).**
 
