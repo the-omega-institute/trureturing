@@ -52,11 +52,12 @@ For $i=0,1,2$, the maximum number of edges in a noncomplete
 omission graph with active-triple touch cap $3d+i$ is $b_i$.
 When the total degree is at least $dn$, pairs outside the closed
 neighborhood of a maximum-degree vertex give a degree bound of
-$d+i$. At cap $3d+1$, the vertices of degree $d+1$ form a clique.
-At cap $3d+2$, a degree-$d+2$ vertex neighbors every other vertex
-above degree $d$. If there is no degree-$d+2$ vertex, at most two
-closed neighborhoods cover all degree-$d+1$ vertices. These facts
-bound the total degree at each cap.
+$d+i$. With total degree at least $dn$ and cap $3d+1$, the vertices of
+degree $d+1$ form a clique. With total degree at least $dn$ and cap
+$3d+2$, a degree-$d+2$ vertex neighbors every other vertex above degree
+$d$. Under the same density and cap, if there is no degree-$d+2$ vertex,
+at most two closed neighborhoods cover all degree-$d+1$ vertices.
+These facts bound the total degree at each cap.
 
 The lower endpoint makes $m_0>b_0$. Thin any putative larger selection
 to $m_i$ omissions at the last failed capacity test. The resulting

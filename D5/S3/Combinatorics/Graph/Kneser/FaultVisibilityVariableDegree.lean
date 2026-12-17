@@ -342,11 +342,9 @@ private theorem degree_add_degree_le_of_dense_touchCap {c d : ℕ} (hd : 1 ≤ d
     G.degree a + G.degree b + d ≤ c + (if G.Adj a b then 1 else 0) := by
   obtain ⟨w, hw, haw, hbw, hnaw, hnbw⟩ :=
     exists_common_nonneighbor_of_degree_ge G hd hn hdense hdegree a b
-  have hi := internal_triple_card G hab haw hbw
-  simp only [ite_eq_right hnaw, ite_eq_right hnbw, add_zero] at hi
-  have htouch := hcap {a, b, w} (by simp [hab, haw, hbw]) (by rw [hi]; split_ifs <;> decide)
-  have hsum := touching_add_internal G hab haw hbw
-  rw [hi] at hsum
+  have htouch := hcap {a, b, w} (by simp [hab, haw, hbw])
+    ((internal_triple_le_one G hnaw hnbw).trans (by decide))
+  have hsum := touching_triple G hab haw hbw hnaw hnbw
   omega
 
 /-- The edge capacity upper bound at active-triple touch cap `3*d`. -/
@@ -536,9 +534,7 @@ private theorem outerShortest_card_le_variableDegree {n d k : ℕ} (hd : 4 ≤ d
       exact hcount_lt.ne hcount.symm
     have hcap : ActiveTripleTouchCap (omittedGraph Y) (3 * d + i) := by
       intro T hT hactive
-      rw [omitted_internal] at hactive
-      have hresidual := hfeasible T hT (show 1 + (Y ∩ pairs T).card ≤ 3 by omega)
-      have htouch := touching_count Y T
+      have htouch := (omissionFeasible_iff_touching Y).mp hfeasible T hT (by omega)
       dsimp [m] at hY
       omega
     exact hB.not_ge (hY ▸ capacity Y hnotComplete hcap)
