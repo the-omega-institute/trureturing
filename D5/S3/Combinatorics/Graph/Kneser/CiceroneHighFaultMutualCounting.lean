@@ -138,9 +138,6 @@ variable {n r : ℕ} {X : Finset (Edge n)}
 private def edge (u v : Fin n) (h : u ≠ v) : Edge n :=
   ⟨{u, v}, by simp [h]⟩
 
-@[simp] private theorem edge_val (u v : Fin n) (h : u ≠ v) :
-    (edge u v h).val = {u, v} := rfl
-
 private theorem other_endpoint {e : Edge n} {v : Fin n} (hv : v ∈ e.val) :
     ∃ w, w ≠ v ∧ e.val = {v, w} := by
   obtain ⟨a, b, hab, he⟩ := card_eq_two.mp e.property
@@ -589,7 +586,8 @@ private theorem clique_degree (A : Finset (Fin n)) {a : Fin n} (ha : a ∈ A) :
       exact ⟨hba, mem_pairs.mp he (by simp [hab])⟩
     · rintro ⟨hba, hb⟩
       refine ⟨hba, edge a b hba.symm, ?_, rfl⟩
-      simp [insert_subset_iff, ha, hb]
+      apply mem_pairs.mpr
+      exact insert_subset_iff.mpr ⟨ha, singleton_subset_iff.mpr hb⟩
   rw [heq, card_erase_of_mem ha]
 
 /-- In the remaining arithmetic case, equality in the incidence bound forces

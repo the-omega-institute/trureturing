@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Combinatorics.SetFamily.KruskalKatona
 
 /-! Omega original.
 
@@ -369,15 +370,15 @@ end BoundaryOrders
 
 /-! ### Counting cross edges and residual pairs at two disjoint selected edges -/
 
-section DisjointPairs
-
-variable {n r : ℕ} {X : Finset (Edge n)}
-
+variable {n : ℕ} in
 private def edgeOf (a b : Fin n) (h : a ≠ b) : Edge n :=
   ⟨{a, b}, card_eq_two.mpr ⟨a, b, h, rfl⟩⟩
 
-@[simp] private theorem edgeOf_val (a b : Fin n) (h : a ≠ b) :
-    (edgeOf a b h).val = {a, b} := rfl
+attribute [local simp] edgeOf
+
+section DisjointPairs
+
+variable {n r : ℕ} {X : Finset (Edge n)}
 
 private theorem edge_eq_of_mem {e : Edge n} {a b : Fin n}
     (ha : a ∈ e.val) (hb : b ∈ e.val) (hne : a ≠ b) : e = edgeOf a b hne := by
@@ -423,7 +424,8 @@ private theorem card_fan {a : Fin n} {S : Finset (Fin n)} (ha : a ∉ S) :
       have hb : b.val ∈ (edgeOf a c (fun h => ha (h ▸ c.property))).val := by
         rw [← h]
         simp
-      simp only [edgeOf_val, mem_insert, mem_singleton] at hb
+      change b.val ∈ ({a, c.val} : Finset (Fin n)) at hb
+      simp only [mem_insert, mem_singleton] at hb
       exact hb.resolve_left (fun hh => ha (hh ▸ b.property))⟩
   have hEq : fan a S = S.attach.map emb := by
     ext e
@@ -434,70 +436,6 @@ private theorem card_fan {a : Fin n} {S : Finset (Fin n)} (ha : a ∉ S) :
     · rintro ⟨b, rfl⟩
       exact ⟨b, b.property, fun h => ha (h ▸ b.property), rfl⟩
   simp [hEq]
-
-private theorem intersecting_bound (hn : 4 ≤ n)
-    (hi : ∀ e ∈ X, ∀ f ∈ X, ¬ Disjoint e.val f.val) : X.card ≤ n - 1 := by
-  by_cases hstar : ∃ a : Fin n, ∀ e ∈ X, a ∈ e.val
-  · obtain ⟨a, ha⟩ := hstar
-    let S : Finset (Fin n) := univ.erase a
-    have hsub : X ⊆ fan a S := by
-      intro e he
-      exact mem_filter.mpr ⟨mem_pairs.mpr (by simp [S]), ha e he⟩
-    have hcard := card_le_card hsub
-    simpa [card_fan (a := a) (S := S) (by simp [S]), S, card_erase_of_mem] using hcard
-  · by_cases hsmall : X.card ≤ 1
-    · omega
-    · obtain ⟨e, he, f, hf, hef⟩ := one_lt_card.mp (by omega : 1 < X.card)
-      obtain ⟨a, hae, haf⟩ := intersects_iff.mp (hi e he f hf)
-      have exc (g : Edge n) (ha : a ∈ g.val) :
-          ∃ b : Fin n, ∃ hab : a ≠ b, g = edgeOf a b hab := by
-        have hcc : (g.val.erase a).card = 1 := by rw [card_erase_of_mem ha, g.property]
-        obtain ⟨b, hb⟩ := card_eq_one.mp hcc
-        have hbm : b ∈ g.val.erase a := by simp [hb]
-        exact ⟨b,(mem_erase.mp hbm).1.symm, edge_eq_of_mem ha
-          (mem_erase.mp hbm).2 (mem_erase.mp hbm).1.symm⟩
-      obtain ⟨b, hab, rfl⟩ := exc e hae
-      obtain ⟨c, hac, rfl⟩ := exc f haf
-      have hbc : b ≠ c := by
-        intro hh
-        subst c
-        exact hef rfl
-      push Not at hstar
-      obtain ⟨g, hg, hga⟩ := hstar a
-      obtain ⟨x, hx, hxe⟩ := intersects_iff.mp (hi g hg _ he)
-      obtain ⟨y, hy, hyf⟩ := intersects_iff.mp (hi g hg _ hf)
-      have hxb : x = b := mem_singleton.mp ((mem_insert.mp hxe).resolve_left
-          (fun h => hga (h ▸ hx)))
-      have hyc : y = c := mem_singleton.mp ((mem_insert.mp hyf).resolve_left
-          (fun h => hga (h ▸ hy)))
-      subst x
-      subst y
-      have hgEq := edge_eq_of_mem hx hy hbc
-      let T : Finset (Fin n) := {a, b, c}
-      have hsub : X ⊆ pairs T := by
-        intro w hw
-        apply mem_pairs.mpr
-        by_cases ha : a ∈ w.val
-        · obtain ⟨z, hz, hzg⟩ := intersects_iff.mp (hi w hw g hg)
-          have hzb : z = b ∨ z = c := by simpa [hgEq] using hzg
-          have haz : a ≠ z := hzb.elim (fun h => h ▸ hab) (fun h => h ▸ hac)
-          rw [edge_eq_of_mem ha hz haz]
-          rcases hzb with rfl | rfl <;> simp [T, insert_subset_iff, singleton_subset_iff]
-        · obtain ⟨x, hx, hxe⟩ := intersects_iff.mp (hi w hw _ he)
-          obtain ⟨y, hy, hyf⟩ := intersects_iff.mp (hi w hw _ hf)
-          have hxb : x = b := mem_singleton.mp ((mem_insert.mp hxe).resolve_left
-              (fun h => ha (h ▸ hx)))
-          have hyc : y = c := mem_singleton.mp ((mem_insert.mp hyf).resolve_left
-              (fun h => ha (h ▸ hy)))
-          subst x
-          subst y
-          rw [edge_eq_of_mem hx hy hbc]
-          simp [T]
-      have hT : T.card = 3 := card_eq_three.mpr ⟨a, b, c, hab, hac, hbc, rfl⟩
-      have hh := card_le_card hsub
-      rw [card_pairs, hT] at hh
-      change X.card ≤ 3 at hh
-      omega
 
 /-- Count the edges that miss one of two disjoint edges, and the four possible crosses. -/
 private theorem opposite_count {e f : Edge n} (he : e ∈ X) (hf : f ∈ X)
@@ -934,7 +872,22 @@ private theorem outer_upper (hn : 7 ≤ n) (hvr : 2 * r + 3 ≤ n)
     · exact hsmall.trans (le_max_right _ _)
   have hD := disjoint_degree_of_large hn hvr (by omega) hX
   by_cases hi : ∀ e ∈ X, ∀ f ∈ X, ¬ Disjoint e.val f.val
-  · have hStar := intersecting_bound (by omega) hi
+  · let pairsImage : Finset (Finset (Fin n)) := X.image Subtype.val
+    have hIntersecting : (pairsImage : Set (Finset (Fin n))).Intersecting := by
+      intro s hs t ht
+      obtain ⟨e, he, rfl⟩ := mem_image.mp hs
+      obtain ⟨f, hf, rfl⟩ := mem_image.mp ht
+      exact hi e he f hf
+    have hSized : (pairsImage : Set (Finset (Fin n))).Sized 2 := by
+      intro s hs
+      obtain ⟨e, _, rfl⟩ := mem_image.mp hs
+      exact e.property
+    have hCover : 4 ≤ n := le_trans (by decide : 4 ≤ 7) hn
+    have hHalf : 2 ≤ n / 2 := Nat.le_div_iff_mul_le (by decide : 0 < 2) |>.mpr hCover
+    have hBound := Finset.erdos_ko_rado hIntersecting hSized hHalf
+    have hCard : pairsImage.card = X.card := card_image_of_injective _ Subtype.val_injective
+    have hStar : X.card ≤ n - 1 := by
+      simpa only [hCard, Nat.reduceSub, Nat.choose_one_right] using hBound
     unfold outerValue
     split
     · rename_i hex
