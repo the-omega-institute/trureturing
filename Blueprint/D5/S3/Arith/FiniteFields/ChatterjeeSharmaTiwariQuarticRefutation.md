@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Arith/FiniteFields/ChatterjeeSharmaTiwariQuarticRefutatio
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/FiniteFields/ChatterjeeSharmaTiwariQuarticRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chatterjee-sharma-tiwari-2025-quartic` (refuted) by `D5/S3/Arith/FiniteFields/ChatterjeeSharmaTiwariQuarticRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chatterjee-sharma-tiwari-2025-quartic","declaration_gid":"D5/S3/Arith/FiniteFields/ChatterjeeSharmaTiwariQuarticRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Kaustav Chatterjee; Rajendra K. Sharma; Shailesh K. Tiwari (2025). *$r$-primitive $k$-normal polynomials over finite fields with last two coefficients prescribed*. DOI: [10.48550/arXiv.2501.04999](https://doi.org/10.48550/arXiv.2501.04999). URL: <https://arxiv.org/abs/2501.04999v3>.

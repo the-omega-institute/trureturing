@@ -47,5 +47,8 @@ internal sealed class ChatterjeeSharmaTiwariQuarticRefutationDocument : IScribeD
                         + "factors as (z+2)(z⁴+z²+1). Hence z = 3 or z⁶ = 1. "
                         + "Since 3⁴ = 1, both cases contradict order 52. "
                         + "The obstruction already holds before imposing 1-normality."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chatterjee-sharma-tiwari-2025-quartic"),
+                    ResolutionKind.Refuted)))));
 }
