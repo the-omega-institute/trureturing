@@ -158,13 +158,13 @@ theorem contact_curve_quadratic_remainder
 
 noncomputable def exponent (i j : ℕ) : Fin 2 →₀ ℕ := single 0 i + single 1 j
 
-private theorem exponent_apply_zero (i j : ℕ) : exponent i j 0 = i := by
+theorem exponent_apply_zero (i j : ℕ) : exponent i j 0 = i := by
   simp [exponent]
-private theorem exponent_apply_one (i j : ℕ) : exponent i j 1 = j := by
+theorem exponent_apply_one (i j : ℕ) : exponent i j 1 = j := by
   simp [exponent, show (1 : Fin 2) ≠ 0 by decide]
-private theorem degree_exponent (i j : ℕ) : (exponent i j).degree = i + j := by
+theorem degree_exponent (i j : ℕ) : (exponent i j).degree = i + j := by
   simp [exponent, Finsupp.degree_single]
-private theorem exponent_inj {i j u v : ℕ} : exponent i j = exponent u v ↔ i = u ∧ j = v := by
+theorem exponent_inj {i j u v : ℕ} : exponent i j = exponent u v ↔ i = u ∧ j = v := by
   constructor
   · intro h
     exact ⟨by simpa [exponent_apply_zero] using congrArg (fun m : Fin 2 →₀ ℕ => m 0) h,

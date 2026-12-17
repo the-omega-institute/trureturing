@@ -197,7 +197,7 @@ theorem spatial_source_taylor {rho k : ℝ} (v : ℝ × ℝ)
   exact ⟨hA.1.congr hEqA,hA.2.congr hEqA,hC.1.congr hEqC,hC.2.congr hEqC,
     hS.1.congr hEqS,hS.2.congr hEqS⟩
 
-private theorem affine_line_derivatives {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem affine_line_derivatives {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {f : V → ℝ} (x e : V) (hf : ContDiffAt ℝ 2 f x) :
     let g (s : ℝ) := f (x+s • e)
     deriv g 0 = fderiv ℝ f x e ∧

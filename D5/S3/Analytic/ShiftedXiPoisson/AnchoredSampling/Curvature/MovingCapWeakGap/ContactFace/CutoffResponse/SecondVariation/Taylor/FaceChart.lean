@@ -22,28 +22,6 @@ open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 namespace NymanTaylor
 noncomputable section
 
-private theorem affine_line_derivatives {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {f : V → ℝ} (x e : V) (hf : ContDiffAt ℝ 2 f x) :
-    let g (s : ℝ) := f (x+s • e)
-    deriv g 0 = fderiv ℝ f x e ∧
-      iteratedDeriv 2 g 0 = fderiv ℝ (fderiv ℝ f) x e e := by
-  intro g
-  let line (s : ℝ) := x+s • e
-  have hline : ContDiffAt ℝ 2 line 0 := by unfold line; fun_prop
-  have hzero : line 0 = x := by simp [line]
-  have hD (s : ℝ) : HasDerivAt line e s := by
-    simpa [line] using ((hasDerivAt_id s).smul_const e).const_add x
-  have hDf : deriv line = fun _ => e := funext fun s => (hD s).deriv
-  have hD₂ : iteratedDeriv 2 line 0 = 0 := by
-    rw [show (2 : ℕ) = 1+1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, hDf, deriv_const]
-  change deriv (f ∘ line) 0 = _ ∧ iteratedDeriv 2 (f ∘ line) 0 = _
-  have h := (hzero.symm ▸ hf).differentiableAt (by norm_num : (2 : ℕ∞ω) ≠ 0)
-  constructor
-  · simpa only [hzero] using (h.hasFDerivAt.comp_hasDerivAt 0 (hD 0)).deriv
-  · rw [iteratedDeriv_vcomp_two (hzero.symm ▸ hf) hline, hzero, hDf, hD₂, map_zero, add_zero]
-    rw [iteratedFDeriv_two_apply]
-
-
 noncomputable def quadraticForm (a00 a10 a01 a20 a11 a02 : ℝ) (x : ℝ × ℝ) : ℝ :=
   a00+a10*x.1+a01*x.2+a20*x.1^2+a11*x.1*x.2+a02*x.2^2
 
@@ -206,19 +184,6 @@ theorem actual_face_polynomial_remainder
   simpa only [Function.comp_def,twoCoordinates_norm,face_chartInput,centeredFace,facePolynomial,
     rayEnergyPolynomial] using h.comp_tendsto twoCoordinates_tendsto
 
-private theorem exponent_zero (i j : ℕ) : exponent i j 0 = i := by simp [exponent]
-private theorem exponent_one (i j : ℕ) : exponent i j 1 = j := by
-  simp [exponent, show (1 : Fin 2) ≠ 0 by decide]
-private theorem exponent_degree (i j : ℕ) : (exponent i j).degree = i+j := by
-  simp [exponent,Finsupp.degree_single]
-private theorem exponent_eq {i j u v : ℕ} : exponent i j = exponent u v ↔ i = u ∧ j = v := by
-  constructor
-  · intro h
-    exact ⟨by simpa [exponent_zero] using congrArg (fun d : Fin 2 →₀ ℕ => d 0) h,
-      by simpa [exponent_one] using congrArg (fun d : Fin 2 →₀ ℕ => d 1) h⟩
-  · rintro ⟨rfl,rfl⟩
-    rfl
-
 private theorem polynomial_quadratic_eval (P : MvPolynomial (Fin 2) ℝ) (z : ℝ × ℝ) :
     ((P : MvPowerSeries (Fin 2) ℝ).truncTotal 3).eval (twoCoordinates z) =
       quadraticForm (P.coeff (exponent 0 0)) (P.coeff (exponent 1 0)) (P.coeff (exponent 0 1))
@@ -229,21 +194,21 @@ private theorem polynomial_quadratic_eval (P : MvPolynomial (Fin 2) ℝ) (z : �
     have hm : exponent (m 0) (m 1) = m := by
       ext i
       fin_cases i
-      · exact exponent_zero ..
-      · exact exponent_one ..
+      · exact exponent_apply_zero ..
+      · exact exponent_apply_one ..
     let x := m 0
     let y := m 1
     change exponent x y = m at hm
-    rw [← hm,MvPowerSeries.coeff_truncTotal_eq_ite,exponent_degree,MvPolynomial.coeff_coe]
+    rw [← hm,MvPowerSeries.coeff_truncTotal_eq_ite,degree_exponent,MvPolynomial.coeff_coe]
     by_cases h : x+y < 3
     · have hx : x < 3 := by omega
       have hy : y < 3 := by omega
       interval_cases x <;> interval_cases y <;>
-        first | (exfalso; omega) | norm_num [cubicPolynomial, MvPolynomial.coeff_monomial, exponent_eq,a]
+        first | (exfalso; omega) | norm_num [cubicPolynomial, MvPolynomial.coeff_monomial, exponent_inj,a]
     · have hd {i j : ℕ} (hs : i+j < 3) : ¬ (i=x ∧ j=y) := by
         rintro ⟨rfl,rfl⟩
         exact h hs
-      simp [cubicPolynomial,MvPolynomial.coeff_monomial,exponent_eq,a,h,hd (by decide : 0+0<3),
+      simp [cubicPolynomial,MvPolynomial.coeff_monomial,exponent_inj,a,h,hd (by decide : 0+0<3),
         hd (by decide : 1+0<3),hd (by decide : 0+1<3),hd (by decide : 2+0<3),
         hd (by decide : 1+1<3),hd (by decide : 0+2<3)]
   rw [hp,cubicPolynomial_eval]
