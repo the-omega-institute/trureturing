@@ -38,6 +38,10 @@ Lean statement: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.not_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.not_uniform_packing_gain` (`✓ std3`). ∎
 
+*Resolves.* `Problems/genkin-2026-uniform-dyadic-packing-gain` (refuted) by `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.not_uniform_packing_gain`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"genkin-2026-uniform-dyadic-packing-gain","declaration_gid":"D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.not_uniform_packing_gain","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Vadim Genkin (2026). *Unique multiset sums in finite abelian groups: odd order, gluing, and the small cases*. DOI: [10.48550/arXiv.2612.19109](https://doi.org/10.48550/arXiv.2612.19109). URL: <https://arxiv.org/abs/2612.19109v1>.

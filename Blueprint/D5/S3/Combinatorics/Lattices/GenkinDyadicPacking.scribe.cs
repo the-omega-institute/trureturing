@@ -36,5 +36,8 @@ internal sealed class GenkinDyadicPackingDocument : IScribeDocumentDefinition
                     + "in [−5, 5]⁶ containing zero, with every pairwise difference in the dyadic "
                     + "difference set. This exceeds the paper’s reported 42 points in [−2, 2]⁶ "
                     + "and answers the six-dimensional clause of the question following Theorem 15."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("genkin-2026-larger-box-six"),
+                    ResolutionKind.Proved, [])))));
 }

@@ -47,5 +47,8 @@ internal sealed class GenkinDyadicPackingAsymptoticDocument : IScribeDocumentDef
                     + "For any proposed ε, its threshold dimension already contradicts the "
                     + "weak lower inequality. Finiteness and the uniform cap make the largest "
                     + "attainable cardinality well defined in every positive dimension."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("genkin-2026-uniform-dyadic-packing-gain"),
+                    ResolutionKind.Refuted, [])))));
 }
