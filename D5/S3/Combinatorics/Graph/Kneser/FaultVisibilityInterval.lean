@@ -10,7 +10,7 @@ import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityFour
 
 /-! Omega original.
 
-For `59 ≤ n`, `n ≤ k + 3` and `k + 10 ≤ (3 * n) / 2`, the mutual and
+For `52 ≤ n`, `n ≤ k + 3` and `k + 10 ≤ (3 * n) / 2`, the mutual and
 outer shortest-path visibility maxima in `K(n, 2)` are `n.choose 2 - k - 7` and
 `n.choose 2 - k - 10`, respectively. This interval is part of Problem 1 in
 Cicerone, arXiv:2612.20000v1.
@@ -30,13 +30,13 @@ open scoped BigOperators
 
 noncomputable section
 
-private theorem interval_choose_budget {k n : ℕ} (hn : 59 ≤ n)
+private theorem interval_choose_budget {k n : ℕ} (hn : 52 ≤ n)
     (hkn : k + 10 ≤ (3 * n) / 2) : k + 10 ≤ (n - 3).choose 2 := by
   rw [show n - 3 = (n - 4) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
     show n - 4 = (n - 5) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right]
   omega
 
-private theorem interval_budget {k n : ℕ} (hn : 59 ≤ n)
+private theorem interval_budget {k n : ℕ} (hn : 52 ≤ n)
     (hkn : k + 10 ≤ (3 * n) / 2) :
     k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n := by
   rw [commonNeighborCount]
@@ -44,7 +44,7 @@ private theorem interval_budget {k n : ℕ} (hn : 59 ≤ n)
   omega
 
 private theorem outer_interval_omissions_forbidden (k n : ℕ)
-    (hn : 59 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
+    (hn : 52 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
     (Y : Finset (Edge n)) (hcard : Y.card = k + 9) : ¬ OmissionFeasible Y 1 k := by
   classical
   intro hY
@@ -53,112 +53,16 @@ private theorem outer_interval_omissions_forbidden (k n : ℕ)
     have h := hc.trans (Nat.choose_le_choose 2 (show n - 3 ≤ n - 1 by omega))
     omega
   let G := omittedGraph Y
-  have triple_bound {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-      (hnac : ¬G.Adj a c) (hnbc : ¬G.Adj b c) :
-      G.degree a + G.degree b + G.degree c ≤ 8 + (if G.Adj a b then 1 else 0) := by
-    have hT : ({a, b, c} : Finset (Fin n)).card = 3 := by simp [hab, hac, hbc]
-    have hi := internal_triple_card G hab hac hbc
-    simp only [ite_eq_right hnac, ite_eq_right hnbc, Nat.add_zero] at hi
-    have ht := touching_add_internal G hab hac hbc
-    have h := (omissionFeasible_iff_touching Y).mp hY _ hT (by
-      change 1 + (internal G {a, b, c}).card ≤ 3
-      rw [hi]
-      split_ifs <;> decide)
-    change (touching G {a, b, c}).card + (k + 1) ≤ Y.card at h
-    omega
-  have hd8 (v : Fin n) : G.degree v ≤ 8 := by
-    have h := incident_bound Y hY (meets_active_outer_next Y hchoose) v
-    rw [← omitted_degree] at h
-    change G.degree v + (k + 1) ≤ Y.card at h
-    omega
-  let S : Finset (Fin n) := {v | 1 < G.degree v}
-  have hS11 : 11 ≤ S.card := by
-    have h := degree_sum_le_of_degree_le (low := 1) G hd8
-    rw [Fintype.card_fin] at h
-    change 2 * G.edgeFinset.card ≤ n * 1 + (8 - 1) * S.card at h
-    rw [omitted_card Y, hcard] at h
-    omega
-  have hd6 (a : Fin n) : G.degree a ≤ 6 := by
-    obtain ⟨b, hb, hout⟩ := exists_mem_notMem_of_card_lt_card
-      (show (closedNeighbors G a).card < S.card by
-        rw [card_closedNeighbors]
-        have := hd8 a
-        omega)
-    obtain ⟨hab, hnab⟩ := outside_closedNeighbors G hout
-    obtain ⟨c, _, hac, hbc, hnac, hnbc⟩ :=
-      exists_outside_neighborhoods G univ a b (by
-        rw [card_univ, Fintype.card_fin]
-        have := hd8 a
-        have := hd8 b
-        omega)
-    have h := triple_bound hab hac hbc hnac hnbc
-    rw [ite_eq_right hnab] at h
-    have hdb := (mem_filter.mp hb).2
-    omega
-  have hS15 : 15 ≤ S.card := by
-    have h := degree_sum_le_of_degree_le (low := 1) G hd6
-    rw [Fintype.card_fin] at h
-    change 2 * G.edgeFinset.card ≤ n * 1 + (6 - 1) * S.card at h
-    rw [omitted_card Y, hcard] at h
-    omega
-  have hd4 (a : Fin n) : G.degree a ≤ 4 := by
-    obtain ⟨b, hb, hab, _, hnab, _⟩ :=
-      exists_outside_neighborhoods G S a a (by have := hd6 a; omega)
-    obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
-      exists_outside_neighborhoods G S a b (by have := hd6 a; have := hd6 b; omega)
-    have h := triple_bound hab hac hbc hnac hnbc
-    rw [ite_eq_right hnab] at h
-    have hdb := (mem_filter.mp hb).2
-    have hdc := (mem_filter.mp hc).2
-    omega
   have hE : G.edgeFinset.card = k + 9 := (omitted_card Y).trans hcard
-  let A : Finset (Fin n) := {v | 2 < G.degree v}
-  -- A degree-four vertex constrains all vertices of degree at least three.
-  by_cases h3 : ∀ v, G.degree v ≤ 3
-  · have hA : 12 ≤ A.card := by
-      have h := degree_sum_le_of_degree_le (low := 2) G h3
-      rw [Fintype.card_fin, hE] at h
-      change 2 * (k + 9) ≤ n * 2 + (3 - 2) * A.card at h
-      omega
-    obtain ⟨a, ha⟩ := card_pos.mp (show 0 < A.card by omega)
-    obtain ⟨b, hb, hab, _, hnab, _⟩ :=
-      exists_outside_neighborhoods G A a a (by have := h3 a; omega)
-    obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
-      exists_outside_neighborhoods G A a b (by have := h3 a; have := h3 b; omega)
-    have hbnd := triple_bound hab hac hbc hnac hnbc
-    rw [ite_eq_right hnab] at hbnd
-    have hda : 2 < G.degree a := (mem_filter.mp ha).2
-    have hdb : 2 < G.degree b := (mem_filter.mp hb).2
-    have hdc : 2 < G.degree c := (mem_filter.mp hc).2
-    omega
-  push Not at h3
-  obtain ⟨a, ha⟩ := h3
-  have hda : G.degree a = 4 := le_antisymm (hd4 a) ha
-  have clique_neighbor (x : Fin n) (hx : G.degree x = 4)
-      {b : Fin n} (hb : b ∈ A) (hxb : x ≠ b) : G.Adj x b := by
-    by_contra hnxb
-    obtain ⟨c, hc, hxc, hbc, hnxc, hnbc⟩ :=
-      exists_outside_neighborhoods G S x b (by have := hd4 b; omega)
-    have hbnd := triple_bound hxb hxc hbc hnxc hnbc
-    rw [ite_eq_right hnxb] at hbnd
-    have hdb : 2 < G.degree b := (mem_filter.mp hb).2
-    have hdc : 1 < G.degree c := (mem_filter.mp hc).2
-    omega
-  have hA_le : A.card ≤ 5 := by
-    have hsub : A ⊆ closedNeighbors G a := by
-      intro b hb
-      by_contra hout
-      obtain ⟨hab, hnab⟩ := outside_closedNeighbors G hout
-      exact hnab (clique_neighbor a hda hb hab)
-    have h := card_le_card hsub
-    rw [card_closedNeighbors, hda] at h
-    exact h
+  obtain ⟨hd4, hhigh, _⟩ :=
+    outer_omission_structure Y hcard hY hchoose (by omega) (by omega) (by omega)
+  change ∀ v, G.degree v ≤ 4 at hd4
   have h := degree_sum_le_of_degree_le (low := 2) G hd4
   rw [Fintype.card_fin, hE] at h
-  change 2 * (k + 9) ≤ n * 2 + (4 - 2) * A.card at h
+  have hA_le := hhigh {v | 2 < G.degree v} (fun _ hv => (mem_filter.mp hv).2)
   omega
 
-private theorem outer_interval_upper (k n : ℕ) (hn : 59 ≤ n)
+private theorem outer_interval_upper (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) {X : Finset (Edge n)}
     (hX : OuterShortest X k) : X.card ≤ n.choose 2 - k - 10 := by
   have hc := (interval_choose_budget hn hkn).trans (Nat.choose_le_choose 2
@@ -269,12 +173,12 @@ private theorem cycle_diameter_subcubic (n : ℕ) (hn : 4 ≤ n) :
   let M := offsetMatching n (n / 2)
   have hdeg (v : Fin n) : C.degree v = 2 := cycle_degree n (by omega) v
   refine ⟨?_, ?_⟩
-  · have hc := C.sum_degrees_eq_twice_card_edges
-    simp only [hdeg, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hc
-    have hm : M.edgeFinset.card = n / 2 := offsetMatching_card (by omega)
+  · have hm : M.edgeFinset.card = n / 2 := offsetMatching_card (by omega)
     have hC : C.edgeSet.ncard = n := by
       rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
-      omega
+      change (SimpleGraph.cycleGraph n).edgeFinset.card = n
+      have h := cycle_card (n - 3)
+      rwa [Nat.sub_add_cancel (by omega : 3 ≤ n)] at h
     have hM : M.edgeSet.ncard = n / 2 := by
       rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, hm]
     rw [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
@@ -300,7 +204,7 @@ private theorem omittedGraph_mono {n : ℕ} {Y Z : Finset (Edge n)} (h : Y ⊆ Z
   obtain ⟨p, hp, hpe⟩ := (omitted_mem Y e).mp he
   exact (omitted_mem Z e).mpr ⟨p, h hp, hpe⟩
 
-private theorem outer_interval_attains (k n : ℕ) (hn : 59 ≤ n) (hkn : k + 10 ≤ (3 * n) / 2) :
+private theorem outer_interval_attains (k n : ℕ) (hn : 52 ≤ n) (hkn : k + 10 ≤ (3 * n) / 2) :
     ∃ X : Finset (Edge n), X.card = n.choose 2 - k - 10 ∧ OuterShortest X k := by
   classical
   let G := cycleDiameterGraph n
@@ -328,7 +232,7 @@ private theorem outer_interval_attains (k n : ℕ) (hn : 59 ≤ n) (hkn : k + 10
   omega
 
 /-- The attained outer shortest-path visibility maximum over the subcubic interval. -/
-theorem outer_interval_exact (k n : ℕ) (hn : 59 ≤ n)
+theorem outer_interval_exact (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ OuterShortest X k}
       (n.choose 2 - k - 10) :=
@@ -336,7 +240,7 @@ theorem outer_interval_exact (k n : ℕ) (hn : 59 ≤ n)
     rintro _ ⟨X, rfl, hX⟩
     exact outer_interval_upper k n hn hnk hkn hX⟩
 
-private theorem mutual_interval_attains_omissions (k n : ℕ) (hn : 59 ≤ n)
+private theorem mutual_interval_attains_omissions (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     ∃ Y : Finset (Edge n), Y.card = k + 7 ∧ OmissionFeasible Y 2 k := by
   classical
@@ -344,80 +248,17 @@ private theorem mutual_interval_attains_omissions (k n : ℕ) (hn : 59 ≤ n)
   let a : Fin n := ⟨n - 1, by omega⟩
   have hm : 2 * m ≤ n - 1 := by dsimp only [m]; omega
   let M := offsetMatching n m
-  let S := SimpleGraph.starGraph a
-  let G := S ⊔ M
-  let _ : DecidableRel G.Adj := Classical.decRel _
-  let Y := graphOmissions G
   have hM : ∀ v, ¬M.Adj a v := by
     intro v hv
     have h := (offsetMatching_right_bound hv).1
     change n - 1 < 2 * m at h
     omega
-  have hs_eq : S.edgeFinset = S.incidenceFinset a := by
-    ext e
-    induction e using Sym2.inductionOn with
-    | _ x y =>
-      rw [S.incidenceFinset_eq_filter, mem_filter, SimpleGraph.mem_edgeFinset]
-      change S.Adj x y ↔ S.Adj x y ∧ a ∈ s(x, y)
-      simp only [S, SimpleGraph.starGraph_adj, Sym2.mem_iff]
-      grind
-  have hDis : Disjoint S M := by
-    rw [SimpleGraph.disjoint_left]
-    intro x y hs h
-    rcases (SimpleGraph.starGraph_adj.mp hs).2 with rfl | rfl
-    · exact hM _ h
-    · exact hM _ h.symm
-  have hs : S.edgeSet.ncard = n - 1 := by
-    rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, hs_eq,
-      S.card_incidenceFinset_eq_degree, SimpleGraph.degree_starGraph_center, Fintype.card_fin]
-  have hmc : M.edgeSet.ncard = m := by
-    rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, offsetMatching_card (by omega)]
-  have hY : Y.card = k + 7 := by
-    rw [show Y = graphOmissions G from rfl, graphOmissions_card,
-      ← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
-    change (S ⊔ M).edgeSet.ncard = _
-    rw [SimpleGraph.edgeSet_sup, Set.ncard_union_eq (SimpleGraph.disjoint_edgeSet.mpr hDis),
-      hs, hmc]
-    dsimp only [m]
-    omega
-  have hdeg (v : Fin n) (hv : v ≠ a) : G.degree v ≤ 2 := by
-    have hG := degree_sup_le S M v
-    have hS : (S.neighborSet v).ncard = 1 := by
-      simpa only [SimpleGraph.ncard_neighborSet] using SimpleGraph.degree_starGraph_of_ne_center hv
-    have hMd : (M.neighborSet v).ncard ≤ 1 := by
-      simpa only [SimpleGraph.ncard_neighborSet] using offsetMatching_degree_le n m v
-    simp only [← SimpleGraph.ncard_neighborSet] at hG ⊢
-    change ((S ⊔ M).neighborSet v).ncard ≤ 2
-    omega
-  have hau : G.IsUniversal a :=
-    SimpleGraph.starGraph_le_iff.mp (show S ≤ G from le_sup_left)
-  refine ⟨Y, hY, (omissionFeasible_iff_touching Y).mpr ?_⟩
-  intro T hT hAct
-  have hRound : omittedGraph Y = G := graphOmissions_roundtrip G
-  rw [hRound] at hAct ⊢
-  have hTouch : (touching G T).card ≤ 6 := by
-    obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
-    have hi := internal_triple_card G hxy hxz hyz
-    have hxa : x ≠ a := by
-      rintro rfl
-      simp only [ite_eq_left (hau hxy), ite_eq_left (hau hxz)] at hi
-      split_ifs at hi <;> omega
-    have hya : y ≠ a := by
-      rintro rfl
-      simp only [ite_eq_left ((hau hxy.symm).symm), ite_eq_left (hau hyz)] at hi
-      split_ifs at hi <;> omega
-    have hza : z ≠ a := by
-      rintro rfl
-      simp only [ite_eq_left ((hau hxz.symm).symm), ite_eq_left ((hau hyz.symm).symm)] at hi
-      split_ifs at hi <;> omega
-    have ht := touching_add_internal G hxy hxz hyz
-    have := hdeg x hxa
-    have := hdeg y hya
-    have := hdeg z hza
-    omega
+  apply mutual_star_matching_omissions M a _ (offsetMatching_degree_le n m) hM
+  rw [show M.edgeFinset.card = m from offsetMatching_card (by omega)]
+  dsimp only [m]
   omega
 
-private theorem mutual_interval_attains (k n : ℕ) (hn : 59 ≤ n)
+private theorem mutual_interval_attains (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     ∃ X : Finset (Edge n), X.card = n.choose 2 - k - 7 ∧ MutualShortest X k := by
   obtain ⟨Y, hY, hF⟩ := mutual_interval_attains_omissions k n hn hnk hkn
@@ -467,7 +308,7 @@ private theorem mutual_active_of_no_universal {n : ℕ} (G : SimpleGraph (Fin n)
   rcases hn with hn | hn <;> rw [ite_eq_right hn] <;> split_ifs <;> decide
 
 private theorem mutual_interval_omissions_forbidden_of_no_universal (k n : ℕ)
-    (hn : 59 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
+    (hn : 52 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
     (Y : Finset (Edge n)) (hy : Y.card = k + 6)
     (hne : ∀ a, ¬(omittedGraph Y).IsUniversal a) : ¬OmissionFeasible Y 2 k := by
   classical
@@ -481,12 +322,9 @@ private theorem mutual_interval_omissions_forbidden_of_no_universal (k n : ℕ)
     omega
   have hd (v : Fin n) : G.degree v ≤ 5 := by
     obtain ⟨T, hT, hv, hi⟩ := mutual_active_of_no_universal G hne (by omega) v
-    have h := card_le_card (show G.incidenceFinset v ⊆ touching G T from
-      fun e he => mem_biUnion.mpr ⟨v, hv, he⟩)
-    rw [G.card_incidenceFinset_eq_degree] at h
-    exact h.trans (hcap T hT hi)
+    exact (degree_le_touching G hv).trans (hcap T hT hi)
   let S : Finset (Fin n) := {v | 1 < G.degree v}
-  have hS : 17 ≤ S.card := by
+  have hS : 15 ≤ S.card := by
     have h := degree_sum_le_of_degree_le (low := 1) G hd
     rw [Fintype.card_fin, hc] at h
     change 2 * (k + 6) ≤ n * 1 + (5 - 1) * S.card at h
@@ -630,9 +468,8 @@ private theorem universal_interval_triple {n : ℕ} (G : SimpleGraph (Fin n))
       rw [mem_filter, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
         SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, hAdj, Sym2.mem_iff]
       simp only [not_or, ne_eq, eq_comm (a := a)]
-  have hsum := card_filter_add_card_filter_not (s := G.edgeFinset) (fun e => a ∈ e)
-  rw [← G.incidenceFinset_eq_filter, G.card_incidenceFinset_eq_degree,
-    (G.degree_eq_card_sub_one a).mpr ha, Fintype.card_fin, ← hE] at hsum
+  have hsum := card_residual_edges G a
+  rw [← hE, (G.degree_eq_card_sub_one a).mpr ha, Fintype.card_fin] at hsum
   have hH : H.edgeFinset.card = G.edgeFinset.card - (n - 1) := by omega
   obtain ⟨x, y, z, hxy, hxz, hyz, hxa, hya, hza, hi, ht⟩ :=
     sparse_triple H a hiso (by
@@ -668,7 +505,7 @@ private theorem universal_interval_triple {n : ℕ} (G : SimpleGraph (Fin n))
   rw [hI, hdeg x hxa, hdeg y hya, hdeg z hza] at hTouch
   exact ⟨{x, y, z}, by simp [hxy, hxz, hyz], by rwa [hI], by omega⟩
 
-private theorem mutual_interval_omissions_forbidden (k n : ℕ) (hn : 59 ≤ n)
+private theorem mutual_interval_omissions_forbidden (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
     (Y : Finset (Edge n)) (hy : Y.card = k + 6) : ¬OmissionFeasible Y 2 k := by
   classical
@@ -684,7 +521,7 @@ private theorem mutual_interval_omissions_forbidden (k n : ℕ) (hn : 59 ≤ n)
   · push Not at hu
     exact mutual_interval_omissions_forbidden_of_no_universal k n hn hnk hkn Y hy hu
 
-private theorem mutual_interval_upper (k n : ℕ) (hn : 59 ≤ n)
+private theorem mutual_interval_upper (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) {X : Finset (Edge n)}
     (hX : MutualShortest X k) : X.card ≤ n.choose 2 - k - 7 := by
   have hc := (interval_choose_budget hn hkn).trans (Nat.choose_le_choose 2
@@ -696,7 +533,7 @@ private theorem mutual_interval_upper (k n : ℕ) (hn : 59 ≤ n)
   exact mutual_interval_omissions_forbidden k n hn hnk hkn Y hY hF
 
 /-- The attained mutual shortest-path visibility maximum over the subcubic interval. -/
-theorem mutual_interval_exact (k n : ℕ) (hn : 59 ≤ n)
+theorem mutual_interval_exact (k n : ℕ) (hn : 52 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ MutualShortest X k}
       (n.choose 2 - k - 7) :=

@@ -14,7 +14,7 @@ motivation_gids:
 
 ## Problem
 
-For natural numbers $k,n$ with $59\le n$, $n\le k+3$,
+For natural numbers $k,n$ with $52\le n$, $n\le k+3$,
 and $k+10\le\lfloor3n/2\rfloor$, the greatest attainable outer
 cardinality in $K(n,2)$ is $\binom n2-k-10$. Its vertices are
 two-element ground subsets, adjacent when disjoint. Each distinct
@@ -49,15 +49,18 @@ For any ground vertex, a selected pair avoiding it exists since
 $k+9<\binom{n-1}2$. Combining them gives an active triple, so the
 omitted degree is at most eight.
 
-The degree sum forces at least eleven vertices of degree at least
+The degree sum forces at least ten vertices of degree at least
 two. For any vertex, choose one of these outside its closed
 neighborhood and a third vertex outside both closed neighborhoods.
 The independent triple meets at least the first vertex's degree
 plus two omissions, so the degree cap falls to six. The degree sum
-now forces at least fifteen vertices of degree at least two, while
-two closed neighborhoods have at most fourteen vertices. This
-allows both additional vertices to have degree at least two and
-reduces the cap to four.
+now forces at least thirteen vertices of degree at least two.
+For any vertex $a$, choose a nonneighbor $b$ of degree at least
+two outside its closed neighborhood. Extend $a,b$ to an independent
+triple using any common nonneighbor distinct from them. The triple
+bound gives $d(a)+d(b)\le8$, so their closed neighborhoods cover at
+most ten vertices. A vertex of degree at least two outside both
+neighborhoods completes an independent triple and forces $d(a)\le4$.
 
 A degree-four vertex must neighbor every other vertex of degree at
 least three. Otherwise, extend their nonedge to an independent
@@ -102,14 +105,18 @@ budget for a graph of maximum degree three.
 ### What the settlement shows
 
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.outer_interval_exact`
-proves the sharp maximum $\binom n2-k-10$ for $59\le n\le k+3$
+proves the sharp maximum $\binom n2-k-10$ for $52\le n\le k+3$
 and $k+10\le\lfloor3n/2\rfloor$. With $k+9$ omissions, the
-active-triple constraints and degree sum force an independent
-triple meeting at least nine omitted edges. A spanning cycle and
-an edge-disjoint matching of offset $\lfloor n/2\rfloor$ supply the
-full subcubic edge budget, so taking $k+10$ of their edges attains
-the bound. The refined interval drops the former $k\ge60$
-requirement and lowers the minimum order from $61$ to $59$.
+active-triple constraints cap the omitted degree at four. A
+degree-four vertex confines all vertices of degree at least three
+to its closed neighborhood, so the degree sum is at most $2n+10$,
+below $2(k+9)$. If every degree is at most three, the degree sum
+forces an independent triple meeting at least nine omitted edges.
+A spanning cycle and an edge-disjoint matching of offset
+$\lfloor n/2\rfloor$ supply the full subcubic edge budget, so taking
+$k+10$ of their edges attains the bound. The refined interval drops
+the former $k\ge60$ requirement and lowers the minimum order from
+$61$ to $52$.
 
 For $k\ge60$, separate results settle the adjacent orders $n=k+4$,
 $k+5$, and $k+6$ through
@@ -120,7 +127,7 @@ The orders $n=k+7$ and $k+8$ have the same $k\ge60$ scope in
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact` and
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact`.
 Within Problem 1, the interval and adjacent-order theorems leave
-outer cases with $n<59$, $k+10>\lfloor3n/2\rfloor$, or
+outer cases with $n<52$, $k+10>\lfloor3n/2\rfloor$, or
 $k+9\le n\le2k+5$ to separate results, as well as orders $k+4$
 through $k+8$ when $k<60$.
 [Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1)

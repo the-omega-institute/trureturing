@@ -24,30 +24,30 @@ private def rejected : Realization signature :=
 
 abbrev mutualArena : Arena where
   signature := signature
-  Law R := ∀ (k n : ℕ), 59 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
+  Law R := ∀ (k n : ℕ), 52 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
     IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () ⟨k, n⟩ X = q ∧ MutualShortest X k}
       (n.choose 2 - k - 7)
 
 abbrev outerArena : Arena where
   signature := signature
-  Law R := ∀ (k n : ℕ), 59 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
+  Law R := ∀ (k n : ℕ), 52 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
     IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () ⟨k, n⟩ X = q ∧ OuterShortest X k}
       (n.choose 2 - k - 10)
 
 private theorem rejected_law (visibility : (k n : ℕ) → Finset (Edge n) → Prop)
-    (offset : ℕ) (hpositive : 0 < (61 : ℕ).choose 2 - 60 - offset) :
-    ¬ (∀ (k n : ℕ), 59 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
+    (offset : ℕ) (hpositive : 0 < (52 : ℕ).choose 2 - 49 - offset) :
+    ¬ (∀ (k n : ℕ), 52 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
       IsGreatest {q : ℕ | ∃ X : Finset (Edge n), rejected.readout () ⟨k, n⟩ X = q ∧ visibility k n X}
         (n.choose 2 - k - offset)) := by
   intro h
-  obtain ⟨_, hcard, _⟩ := (h 60 61 (by decide) (by decide) (by decide)).1
+  obtain ⟨_, hcard, _⟩ := (h 49 52 (by decide) (by decide) (by decide)).1
   exact (Nat.ne_of_gt hpositive) hcard.symm
 
 private theorem actual_depends : ObservationalDependence signature actual := by
   intro role
   cases role
-  let e : Edge 61 := ⟨{0, 1}, by decide⟩
-  refine ⟨⟨60, 61⟩, ∅, {e}, ?_⟩
+  let e : Edge 52 := ⟨{0, 1}, by decide⟩
+  refine ⟨⟨49, 52⟩, ∅, {e}, ?_⟩
   simp [actual, realize]
 
 def mutualSource : Registration mutualArena (type_of% (@mutual_interval_exact)) where

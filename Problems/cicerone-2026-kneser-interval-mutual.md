@@ -14,7 +14,7 @@ motivation_gids:
 
 ## Problem
 
-For natural numbers $k,n$ with $59\le n$, $n\le k+3$,
+For natural numbers $k,n$ with $52\le n$, $n\le k+3$,
 and $k+10\le\lfloor 3n/2\rfloor$, the greatest attainable mutual
 cardinality in $K(n,2)$ is $\binom n2-k-7$. Its vertices are
 two-element ground subsets, adjacent when disjoint. Each distinct
@@ -52,7 +52,7 @@ one nonneighbor, the two endpoints cannot both be adjacent to all
 other vertices because their combined incidence would require
 $2(n-2)>k+6$ omitted edges. Extend the nonedge using a third vertex
 nonadjacent to one endpoint. The resulting degree cap of five and the
-degree sum force at least seventeen vertices of degree at least two.
+degree sum force at least fifteen vertices of degree at least two.
 The union of two closed neighborhoods has size at most twelve, so
 these vertices contain an independent triple that meets at least
 six omitted edges.
@@ -99,14 +99,14 @@ residual graph, while the other case uses independent triples.
 ### What the settlement shows
 
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.mutual_interval_exact`
-proves the sharp maximum $\binom n2-k-7$ for $59\le n\le k+3$
+proves the sharp maximum $\binom n2-k-7$ for $52\le n\le k+3$
 and $k+10\le\lfloor3n/2\rfloor$. With $k+6$ omissions, an active
 triple meeting at least six omitted edges defeats feasibility. An
 independent triple gives the obstruction when there is no universal
 vertex, and a triple of leaves meeting at least three residual edges
 gives it when there is one. A spanning star and a matching on its
 leaves attain the bound. The refined interval drops the former
-$k\ge60$ requirement and lowers the minimum order from $61$ to $59$.
+$k\ge60$ requirement and lowers the minimum order from $61$ to $52$.
 
 For $k\ge60$, separate results settle the adjacent orders $n=k+4$,
 $k+5$, and $k+6$ through
@@ -117,7 +117,7 @@ The orders $n=k+7$ and $k+8$ have the same $k\ge60$ scope in
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_seven_exact` and
 `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact`.
 Within Problem 1, the interval and adjacent-order theorems leave
-mutual cases with $n<59$, $k+10>\lfloor3n/2\rfloor$, or
+mutual cases with $n<52$, $k+10>\lfloor3n/2\rfloor$, or
 $k+9\le n\le2k+5$ to separate results, as well as orders $k+4$
 through $k+8$ when $k<60$. Equation (23) independently supplies the
 mutual value at $k+1=\binom{n-3}{2}$.
