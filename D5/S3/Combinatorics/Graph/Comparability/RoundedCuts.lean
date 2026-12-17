@@ -48,18 +48,6 @@ theorem seek_exact {test : Nat → Bool} {boundary pointer fuel : Nat}
         exact congrArg (fun calls => (boundary, calls)) (by omega)
       · omega
 
-theorem seek_calls_le (test : Nat → Bool) (fuel pointer : Nat) :
-    (seek test fuel pointer).2 ≤ fuel + 1 := by
-  induction fuel generalizing pointer with
-  | zero => simp [seek]
-  | succ fuel ih =>
-    simp only [seek]
-    split
-    · simp
-    · have prev := ih (pointer + 1)
-      change (seek test fuel (pointer + 1)).2 + 1 ≤ fuel + 1 + 1
-      omega
-
 structure Scan where
   ends : Array Nat
   pointer : Nat
@@ -133,7 +121,7 @@ theorem scan_first {test : Nat → Nat → Bool} {rows columns : Nat}
     scanPrefix_exact bounded monotone miss hit rows rows (Nat.le_refl rows)
   exact ⟨size, vals, bound, calls⟩
 
-theorem scan_exact {test : Nat → Nat → Bool} {rows columns : Nat}
+private theorem scan_exact {test : Nat → Nat → Bool} {rows columns : Nat}
     {boundary : Nat → Nat}
     (bounded : ∀ i < rows, boundary i ≤ columns)
     (monotone : ∀ i, i + 1 < rows → boundary i ≤ boundary (i + 1))
@@ -222,7 +210,7 @@ private theorem backtrack_exists_iff (edge : Fin m → Fin m → Bool)
       obtain ⟨path, hpath⟩ := Option.isSome_iff_exists.1 hreconstruct
       simp [backtrack, h, hpath]
 
-theorem backtrack_sound {edge : Fin m → Fin m → Bool}
+private theorem backtrack_sound {edge : Fin m → Fin m → Bool}
     {start finish : Fin m} {steps : Nat} {path : List (Fin m)}
     (h : backtrack start (build edge start steps).2 finish = some path) :
     AcceptedReverse edge start finish steps path := by
@@ -329,14 +317,14 @@ def search (edge : Fin m → Fin m → Bool) (start finish : Fin m)
     (steps : Nat) : Option (List (Fin m)) :=
   (backtrack start (build edge start steps).2 finish).map List.reverse
 
-theorem search_sound {edge : Fin m → Fin m → Bool} {start finish : Fin m}
+private theorem search_sound {edge : Fin m → Fin m → Bool} {start finish : Fin m}
     {steps : Nat} {path : List (Fin m)} (h : search edge start finish steps = some path) :
     Accepted edge start finish steps path := by
   obtain ⟨revPath, hrev, rfl⟩ := Option.map_eq_some_iff.1 h
   apply (accepted_iff_reverse _ _ _ _ _).2
   simpa using backtrack_sound hrev
 
-theorem search_iff (edge : Fin m → Fin m → Bool) (start finish : Fin m) (steps : Nat) :
+private theorem search_iff (edge : Fin m → Fin m → Bool) (start finish : Fin m) (steps : Nat) :
     (search edge start finish steps).isSome ↔ ∃ path, Accepted edge start finish steps path := by
   constructor
   · intro h
@@ -367,15 +355,11 @@ theorem bounds (z : Cut c) : z.lo ≤ z.hi ∧ z.hi ≤ z.lo + 1 ∧ z.hi ≤ c 
   unfold lo hi
   omega
 
-theorem index_eq (z : Cut c) : z.lo + z.hi = z.val := by
-  unfold lo hi
-  omega
-
-theorem lo_le {x y : Cut c} (h : x.val ≤ y.val) : x.lo ≤ y.lo := by
+private theorem lo_le {x y : Cut c} (h : x.val ≤ y.val) : x.lo ≤ y.lo := by
   unfold lo
   omega
 
-theorem hi_le {x y : Cut c} (h : x.val ≤ y.val) : x.hi ≤ y.hi := by
+private theorem hi_le {x y : Cut c} (h : x.val ≤ y.val) : x.hi ≤ y.hi := by
   unfold hi
   omega
 
@@ -403,12 +387,12 @@ private theorem acceptedPath_iff {c : Nat} (μ : Nat → Nat → Nat) (h p : Nat
     Layered.Accepted (step μ h) (Cut.first c) (Cut.last c) p path ↔ AcceptedPath μ h p path := by
   simp only [Layered.Accepted, AcceptedPath, step_iff]
 
-theorem route_sound {c : Nat} {μ : Nat → Nat → Nat} {h p : Nat} {path : List (Cut c)}
+private theorem route_sound {c : Nat} {μ : Nat → Nat → Nat} {h p : Nat} {path : List (Cut c)}
     (hr : route c μ h p = some path) :
     AcceptedPath μ h p path :=
   (acceptedPath_iff _ _ _ _).1 (Layered.search_sound hr)
 
-theorem route_iff (c : Nat) (μ : Nat → Nat → Nat) (h p : Nat) :
+private theorem route_iff (c : Nat) (μ : Nat → Nat → Nat) (h p : Nat) :
     (route c μ h p).isSome ↔
       ∃ path : List (Cut c), AcceptedPath μ h p path := by
   simp only [route, Layered.search_iff, acceptedPath_iff]
@@ -425,7 +409,7 @@ theorem mem_heights {p n h : Nat} : h ∈ heights p n ↔ 2 * p + 2 ≤ h ∧ h 
 def scanHeights (c n p : Nat) (μ : Nat → Nat → Nat) : Option (Nat × List (Cut c)) :=
   (heights p n).findSome? fun h => (route c μ h p).map (h, ·)
 
-theorem scanHeights_sound {c n p h : Nat} {μ : Nat → Nat → Nat} {path : List (Cut c)}
+private theorem scanHeights_sound {c n p h : Nat} {μ : Nat → Nat → Nat} {path : List (Cut c)}
     (returned : scanHeights c n p μ = some (h, path)) :
     2 * p + 2 ≤ h ∧ h < n ∧ AcceptedPath μ h p path := by
   obtain ⟨j, hj, hit⟩ := List.exists_of_findSome?_eq_some returned
@@ -637,7 +621,7 @@ def fixedPadded? (ranking : List α) (before : α → α → Bool)
     some (padded ranking inside outside h)
   else none
 
-theorem padded_spec {ranking : List α} {inside outside : α → Bool} {h : Nat}
+private theorem padded_spec {ranking : List α} {inside outside : α → Bool} {h : Nat}
     (distinct : ranking.Nodup)
     (subset : ∀ v ∈ ranking, inside v = true → outside v = true)
     (inner_le : (ranking.filter inside).length ≤ h)
@@ -781,7 +765,7 @@ theorem accepted_of_rounded_endpoints {c p h : Nat} (μ : Nat → Nat → Nat)
     simpa only [Transition, ha.1, ha.2, hb.1, hb.2] using edges i hip
 
 /-- Transfer the previously checked index-coverage lemma to a reconstructed path. -/
-theorem accepted_covers_indices {c p h : Nat} {μ : Nat → Nat → Nat} {path : List (Cut c)}
+private theorem accepted_covers_indices {c p h : Nat} {μ : Nat → Nat → Nat} {path : List (Cut c)}
     (accepted : AcceptedPath μ h p path) {j : Nat} (hj : j ≤ c) :
     (∃ cut ∈ path, j = cut.lo ∨ j = cut.hi) ∨
       ∃ pair ∈ path.zip path.tail, pair.1.hi < j ∧ j < pair.2.lo := by
@@ -962,7 +946,7 @@ def CountTable.lookup {c : Nat} (table : CountTable c) (i j : Nat) : Nat :=
     if hj : j < c + 1 then table[i][j] else 0
   else 0
 
-theorem CountTable.lookup_eq {c : Nat} (table : CountTable c)
+private theorem CountTable.lookup_eq {c : Nat} (table : CountTable c)
     {μ : Nat → Nat → Nat}
     (represents : ∀ i j, ∀ (hi : i < c + 1) (hj : j < c + 1),
       table[i][j] = μ i j) {i j : Nat} (hi : i ≤ c) (hj : j ≤ c) :

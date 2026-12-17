@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Int.Basic, mathlib/module/Mathlib.Data.Nat.Find]
    utility: none
-   digest: The indexed layered solver recovers the fixed padded witness for a maximal chain. -/
+   digest: A table query extends a clique and recovers a containing fixed-family witness. -/
 
 import D5.S3.Combinatorics.Graph.Comparability.IntervalInterpolation
 import Mathlib.Data.Int.Basic
@@ -317,12 +317,6 @@ private theorem predecessors_exact (source : Source) (rows columns : Nat)
   · rw [ite_eq_right (show ¬0 < (multiplicity source columns j.val rows : Int) by omega)]
     exact fun i hi cover => positive ((multiplicity_pos_iff _ _ _ _).mpr ⟨i, hi, cover⟩)
 
-private theorem predecessorScan_calls (source : Source) (rows columns : Nat) :
-    (predecessorScan source rows columns).calls ≤ columns + rows := by
-  obtain ⟨_, _, bound, works⟩ := predecessorScan_exact source rows columns
-  rw [works]
-  omega
-
 end D5.S3.Combinatorics.Graph.Comparability.RangeLayer
 
 namespace D5.S3.Combinatorics.Graph.Comparability.Fast
@@ -525,12 +519,6 @@ def build {m : Nat} (w : Windows) (start : Fin m) :
     let (previous, history) := build w start p
     let next := advance w previous
     (next, next :: history)
-
-private theorem build_history_length {m : Nat} (w : Windows) (start : Fin m) (p : Nat) :
-    (build w start p).2.length = p := by
-  induction p with
-  | zero => rfl
-  | succ p ih => simp [build, ih]
 
 private theorem build_eq {c : Nat} {μ : Nat → Nat → Nat}
     (counts : IntervalCounts c μ) (h : Nat) (start : Cut c) (p : Nat) :

@@ -11,7 +11,7 @@ open _root_.D5.S3.Combinatorics.Graph.Comparability.Fast
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout
 
-abbrev Params := Σ n : Nat, Nat × ComparisonTable n
+abbrev Params := Σ n : Nat, Σ _ : Nat, ComparisonTable n
 
 abbrev querySignature : Signature :=
   signature Params (fun p => Vector Bool p.1) (fun p => Option (QueryResult p.1))
@@ -48,7 +48,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
   obtain ⟨r, found, _⟩ := law antichain (#v[false, false]) antichain_order (p := 1)
     (by decide) (by decide)
-  exact Option.noConfusion found
+  change (none : Option (QueryResult 2)) = some r at found
+  cases found
 
 private theorem actual_dependence : ObservationalDependence querySignature actual := by
   rintro ⟨⟩
@@ -87,7 +88,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Comparability.CliqueQuery
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "fn", "arg", "fn", "arg"]
