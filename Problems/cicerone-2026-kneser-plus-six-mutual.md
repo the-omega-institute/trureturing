@@ -47,9 +47,11 @@ degree two or more, enough to choose three pairwise nonadjacent
 vertices of degree at least two. This active triple touches at
 least six omissions, while at most three may touch it.
 
-For attainment, omit the full star. An active triple consists
-of three leaves and touches exactly three of the $k+5$ omitted
-pairs, leaving exactly $k+1$ disjoint omissions.
+For attainment, omit all $k+5$ edges of the full star. A triple
+containing the center has only one selected pair, so every active
+triple consists of three leaves. It touches exactly three omitted
+edges, one per leaf, leaving exactly $k+2$ disjoint omissions.
+This meets the threshold of $k+1$.
 
 ## Falsifier
 

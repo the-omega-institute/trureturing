@@ -20,7 +20,7 @@ internal sealed class FaultVisibilitySixDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("For k ≥ 60 and n = k + 6, the greatest attainable mutual cardinality is (n choose 2) − k − 5. Each distinct nonadjacent pair of selected vertices requires k + 1 internally disjoint original shortest paths whose internal vertices are outside the selection.")),
                     Paragraph(Text("A triple containing at least two selected pairs requires k + 1 omitted pairs disjoint from the triple. Thin any larger family to one with k + 4 omissions. Each ground vertex lies in an active triple, so each omitted degree is at most three. The degree sum forces enough vertices of degree at least two to choose three pairwise nonadjacent ones. Their triple is active and meets more than three omitted edges, contradicting the required number of disjoint omissions.")),
-                    Paragraph(Text("Omit a full star. An active triple consists of three leaves, so it meets three omitted edges and leaves exactly k + 1 omitted edges disjoint from it."))),
+                    Paragraph(Text("Omit all k + 5 edges of a full star. A triple containing the center has only one selected pair, so every active triple consists of three leaves. It meets exactly three omitted edges, one per leaf, leaving exactly k + 2 omitted edges disjoint from it. This meets the threshold of k + 1."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("cicerone-2026-kneser-plus-six-mutual"),
