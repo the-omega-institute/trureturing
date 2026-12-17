@@ -58,5 +58,4 @@ For attainment, omit the edges of two disjoint four-vertex cliques and a cycle o
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFive.mutual_five_exact`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFive.outer_five_exact`
-- Dependency: [D5/S3/Combinatorics/Graph/Coloring/YoshidaTargetRamsey](../Coloring/YoshidaTargetRamsey.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilitySix](FaultVisibilitySix.md)
