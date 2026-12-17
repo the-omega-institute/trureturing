@@ -121,6 +121,7 @@ theorem fixed_sign_polar_mass_finite_quadrature_on_ray
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 2 W 0)
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
     (hb : ContDiffAt ℝ 2 b 0) :
+    let readDerivative (mass : ℝ → ℝ) := iteratedDeriv 2 mass 0
     let H := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let a := H*D/(H+D)
@@ -151,9 +152,9 @@ theorem fixed_sign_polar_mass_finite_quadrature_on_ray
     let R (x : ℝ) := (L (arccos x)-L (-arccos x))/√(1-x^2)
     let cₛ := √smallNodeSquared
     let cₗ := √largeNodeSquared
-    iteratedDeriv 2 (fixedSignPolarMassOnRay rho k slope S W x b) 0 =
+    readDerivative (fixedSignPolarMassOnRay rho k slope S W x b) =
       smallWeight*(R (-cₛ)+R cₛ)+largeWeight*(R (-cₗ)+R cₗ) := by
-  intro H D a hb₀ hS chart c g U F ray q cutoff weight d₁ d₂ J Q L R cₛ cₗ
+  intro readDerivative H D a hb₀ hS chart c g U F ray q cutoff weight d₁ d₂ J Q L R cₛ cₗ
   have degJ (β z : ℝ) : AngularDegree.AtMost 7 (fun θ => J (θ,β,z)) := by
     have hF := actual_polar_cutoff_angular_degrees (slope := slope)
       hRoot hk hW₀ hW hx₀ hx hb β (√a) hb₀
@@ -200,6 +201,7 @@ theorem fixed_sign_polar_mass_finite_quadrature_on_ray
     filter_upwards with θ
     dsimp only [L]
     ring
+  change iteratedDeriv 2 (fixedSignPolarMassOnRay rho k slope S W x b) 0 = _
   rw [hInt]
   simp_rw [hEval]
   rw [quadrature_contact_angular_sign P hP]
