@@ -687,8 +687,11 @@ private theorem residualGraph_card_degree {q d : ℕ} (h : d + 1 ≤ q) :
         Set.ncard_union_eq (SimpleGraph.disjoint_edgeSet.mpr hdisj), hc, hm, hmul,
         Nat.mul_add_div (by decide : 2 > 0)]
     · intro x
-      apply (degree_sup_le (shortCyclicGraph q (d / 2)) (offsetMatching q (q / 2)) x).trans
-      rw [hdeg, offsetMatching_half_degree]
+      have hbound := degree_sup_le (shortCyclicGraph q (d / 2)) (offsetMatching q (q / 2)) x
+      have hmatch := offsetMatching_half_degree q x
+      simp only [← SimpleGraph.ncard_neighborSet] at hbound hdeg hmatch ⊢
+      apply hbound.trans
+      rw [hdeg, hmatch]
       split <;> omega
 
 /-- A bound on incident edges for every triple of vertices. -/
