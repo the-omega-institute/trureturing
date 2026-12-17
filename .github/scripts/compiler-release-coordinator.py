@@ -379,9 +379,6 @@ class GitHub(GitHubAPI):
     def title(self, batch, phase):
         return f"Compiler release {self.parent}/{self.attempt}/{batch} {phase}"
 
-    def matching_runs(self, rows, title):
-        return check_publisher("select-compiler-runs", dict(dispatch=compiler_dispatch(self, title), rows=rows))
-
     def encode(self, batch, phase, assignment, path):
         request = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
                        batch=batch, phase=phase, assignment=assignment,
@@ -419,14 +416,15 @@ class GitHub(GitHubAPI):
         except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
             print(f"Recovering dispatch {title} after {error}", file=sys.stderr, flush=True)
         # A lost response or a successful 204 must not dispatch the assignment a second time.
-        for delay in (1, 4, 10, 20, 40):
-            time.sleep(delay)
-            matches = self.matching_runs(self.runs(since), title)
-            if len(matches) == 1:
-                return matches[0]
-            if matches:
-                raise ValueError("multiple workflow runs match dispatch " + title)
-        raise RuntimeError("cannot identify the child run for " + title)
+        request = dict(dispatch=compiler_dispatch(self, title), poll=0, rows=[])
+        while True:
+            decision = check_publisher("resolve-compiler-dispatch", request)
+            if "identifier" in decision:
+                return decision["identifier"]
+            if "error" in decision:
+                raise RuntimeError(decision["error"])
+            time.sleep(decision["delay"])
+            request.update(poll=decision["poll"], rows=self.runs(since))
 
     def result(self, identifier, batch):
         name = f"compiler-result-{self.attempt}-{batch}"
