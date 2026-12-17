@@ -23,7 +23,7 @@ import Mathlib.Combinatorics.SimpleGraph.Copy
 open Finset
 open scoped Sym2 SimpleGraph
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
-open D5.S3.Combinatorics.Hamming.InducedSubcubes (cube_map_image)
+open D5.S3.Combinatorics.Hamming.InducedSubcubes (cube_map_image hamming_one_iff_toggle toggle)
 
 namespace D5.S3.Combinatorics.Graph.Saturation.CodimensionOneSubcube
 
@@ -417,46 +417,39 @@ private theorem missing_edges_bound {m : ℕ} (hm : 2 ≤ m) {F : EdgeSet (m + 1
 
 private def axisWord {n : ℕ} (i : Fin n) : Vertex n := fun j => decide (j = i)
 
-private theorem update_pair_dist {n : ℕ} (u : Vertex n) (i : Fin n) :
-    hammingDist u (Function.update u i (!u i)) = 1 := by
-  change (univ.filter fun j => u j ≠ Function.update u i (!u i) j).card = 1
-  have h : (univ.filter fun j => u j ≠ Function.update u i (!u i) j) = {i} := by
-    ext j
-    by_cases hj : j = i
-    · subst j
-      cases hi : u i <;> simp [hi]
-    · simp [hj]
-  rw [h, card_singleton]
+private theorem toggle_dist {n : ℕ} (u : Vertex n) (i : Fin n) :
+    hammingDist u (toggle u i) = 1 :=
+  (hamming_one_iff_toggle u (toggle u i)).2 ⟨i, rfl⟩
 
 private def parallel {m : ℕ} (j : Fin m) : Finset (Vertex (m+1)) :=
   let u := axisWord j.succ
-  {u, Function.update u 0 (!u 0)}
+  {u, toggle u 0}
 
 private def crossing {m : ℕ} (i : Fin (m+1)) (b : Bool) : Finset (Vertex (m+1)) :=
   let u := fun j : Fin (m+1) => if j = 0 then b else false
-  {u, Function.update u i (!u i)}
+  {u, toggle u i}
 
 private theorem parallel_mem {m : ℕ} (j : Fin m) : parallel j ∈ cubeEdges (m+1) :=
-  pair_edge_iff.mpr (update_pair_dist _ _)
+  pair_edge_iff.mpr (toggle_dist _ _)
 
 private theorem crossing_mem {m : ℕ} (i : Fin (m+1)) (b : Bool) :
-    crossing i b ∈ cubeEdges (m+1) := pair_edge_iff.mpr (update_pair_dist _ _)
+    crossing i b ∈ cubeEdges (m+1) := pair_edge_iff.mpr (toggle_dist _ _)
 
 private theorem parallel_facet {m : ℕ} (j : Fin m) (i : Fin (m+1)) (b : Bool) :
     parallel j ∈ facetEdges i b ↔ i ≠ 0 ∧ decide (i = j.succ) = b := by
-  rw [parallel, facet_pair (update_pair_dist _ _)]
+  rw [parallel, facet_pair (toggle_dist _ _)]
   by_cases hi : i = 0
   · subst i
-    simp [axisWord, Fin.succ_ne_zero, Ne.symm]
-  · simp [axisWord, hi]
+    simp [toggle, axisWord, Fin.succ_ne_zero, Ne.symm]
+  · simp [toggle, axisWord, hi]
 
 private theorem crossing_facet {m : ℕ} (i j : Fin (m+1)) (b c : Bool) :
     crossing i b ∈ facetEdges j c ↔ j ≠ i ∧ (if j = 0 then b else false) = c := by
-  rw [crossing, facet_pair (update_pair_dist _ _)]
+  rw [crossing, facet_pair (toggle_dist _ _)]
   by_cases hj : j = i
   · subst j
-    cases hi : (if i = 0 then b else false) <;> cases c <;> simp
-  · simp [hj]
+    by_cases hi : i = 0 <;> cases b <;> cases c <;> simp [toggle, hi]
+  · simp [toggle, hj]
 
 
 private def deletedEdge {m : ℕ} (hm : 2 ≤ m) : Bool ⊕ Fin m → Finset (Vertex (m+1))
