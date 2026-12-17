@@ -61,6 +61,14 @@ Remark 6.5 reports an exhaustive enumeration through genus 32 and
 fixed-depth monotonicity within that computed range.
 [Beyond quasi-ordinarization, Remark 6.5](https://arxiv.org/pdf/2612.26281v1#page=16)
 
+The Lean theorem `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes`
+proves that, for every natural number j and every g ≥ 6j + 18, the count at
+depth ⌊g/2⌋ − 2 − j equals the count at genus 6j + 18 and depth 2j + 7.
+The shift is a bijection on the two native semigroup families at adjacent
+genera. It preserves the multiplicity and translates the three largest
+gaps together, so the even differences used in the closure test are
+unchanged. Induction gives the asserted equality at all larger genera.
+
 ## Triage
 
 The theorem supplies the uniform sufficient bound g ≥ 6j + 18 for the

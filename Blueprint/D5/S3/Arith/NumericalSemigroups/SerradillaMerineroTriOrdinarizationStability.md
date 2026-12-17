@@ -22,6 +22,10 @@ $$\forall j \in \mathbb{N}, g \in \mathbb{N},\; 6 \cdot j + 18 \le g \Rightarrow
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes` (`✓ std3`). ∎
 
+*Resolves.* `Problems/serradilla-merinero-2026-tri-ordinarization-stabilization` (proved) by `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"serradilla-merinero-2026-tri-ordinarization-stabilization","declaration_gid":"D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* José Miguel Serradilla-Merinero (2026). *Beyond quasi-ordinarization: swapping the multiplicity for a large gap*. DOI: [10.48550/arXiv.2612.26281](https://doi.org/10.48550/arXiv.2612.26281). URL: <https://arxiv.org/abs/2612.26281v1>.
