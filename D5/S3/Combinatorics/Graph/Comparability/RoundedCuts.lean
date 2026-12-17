@@ -800,7 +800,7 @@ def assemble {c : Nat} (ranking : List α) (before : α → α → Bool)
   (path.flatMap fun cut => [chain cut.lo, chain cut.hi]) ++
     ((path.zip path.tail).flatMap fun pair => forTransition ranking before chain h pair.1 pair.2)
 
-theorem assemble_contains_chain {ranking : List α} {before : α → α → Bool}
+private theorem assemble_contains_chain {ranking : List α} {before : α → α → Bool}
     {chain : Nat → α} {c h p : Nat} {path : List (Cut c)}
     (distinct : ranking.Nodup)
     (ranked : ∀ i ≤ c, chain i ∈ ranking)
