@@ -592,7 +592,7 @@ open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.TransverseData (zero_scale_rotation_data)
 
-private theorem actual_mixed_offset_jet {rho k : ℝ}
+theorem actual_mixed_offset_jet {rho k : ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (q : ℝ × ℝ) :

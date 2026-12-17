@@ -111,7 +111,7 @@ open private normalized_zero_time from
 
 def movingCap (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ := rho / (1 - p.1 * p.2.1)
 
-private def movingProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
+def movingProfile (rho : ℝ) (p : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   movingNormalized rho (movingCap rho p) p.1 p.2.1 p.2.2.1 p.2.2.2
 
 private theorem moving_profile_zero {rho r : ℝ} (hrho : rho ∈ Ioo 0 1) (w q : ℝ) :

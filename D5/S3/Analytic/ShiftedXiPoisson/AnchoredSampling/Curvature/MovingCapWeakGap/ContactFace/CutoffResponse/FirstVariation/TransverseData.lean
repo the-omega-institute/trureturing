@@ -109,7 +109,7 @@ theorem zero_scale_rotation_data {rho k w : ℝ} {u : ℝ × ℝ}
     unfold B
     ring
 
-private theorem transverse_cutoff_mixed_germ {rho k : ℝ}
+theorem transverse_cutoff_mixed_germ {rho k : ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0)

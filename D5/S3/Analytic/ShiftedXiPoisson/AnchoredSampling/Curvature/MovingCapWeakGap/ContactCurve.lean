@@ -102,7 +102,7 @@ theorem leading_gradient_derivative {A b D w k : ℝ} (hk : 0 < k)
   rw [he] at h
   exact h.congr_of_eventuallyEq hEq
 
-private theorem diagonalMap_invertible {a d : ℝ} (ha : a ≠ 0) (hd : d ≠ 0) :
+theorem diagonalMap_invertible {a d : ℝ} (ha : a ≠ 0) (hd : d ≠ 0) :
     (diagonalMap a d).IsInvertible := by
   let e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := {
     toLinearEquiv := {

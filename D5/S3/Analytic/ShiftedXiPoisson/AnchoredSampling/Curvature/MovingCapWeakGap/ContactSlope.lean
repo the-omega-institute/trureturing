@@ -549,7 +549,7 @@ private theorem contact_slope_candidate_negative {rho k : ℝ}
     exact div_pos (by linarith only [hSum]) hDen
   exact mul_neg_of_neg_of_pos (neg_neg_of_pos (pow_pos hk 2)) hP
 
-private theorem coefficients_cap_derivative {rho : ℝ} (hρ : rho ∈ Ioo 0 1) :
+theorem coefficients_cap_derivative {rho : ℝ} (hρ : rho ∈ Ioo 0 1) :
     let P := 30*rho^2-33*rho+36
     let R := rho^2-2*rho+4
     deriv (fun x => anchorScaleCoefficient x 1) rho =
