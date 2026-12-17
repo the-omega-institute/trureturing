@@ -29,9 +29,9 @@ abbrev arena : Arena where
     (inputVertices input).Pairwise (fun u v => table.adjacent u v = true) →
     ∃ result, R.readout () ⟨n, p, table⟩ input = some result ∧
       result.extension.Certifies table input ∧ result.extension.clique ⊆ result.vertices ∧
-      (if result.extension.clique.length ≤ shortLimit p then
-        result.recovery = none ∧ result.vertices = result.extension.clique
-      else
+      (result.extension.clique.length ≤ shortLimit p →
+        result.recovery = none ∧ result.vertices = result.extension.clique) ∧
+      (shortLimit p < result.extension.clique.length →
         ∃ rec : Recovery n, result.recovery = some rec ∧ rec.Valid table p result.vertices)
 
 private def antichain : ComparisonTable 2 :=

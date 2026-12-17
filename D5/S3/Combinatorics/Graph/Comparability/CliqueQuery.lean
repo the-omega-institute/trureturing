@@ -935,19 +935,17 @@ theorem query_correct {n p : Nat} (table : ComparisonTable n) (input : Vector Bo
     (clique : (inputVertices input).Pairwise (fun u v => table.adjacent u v = true)) :
     ∃ result, query table p input = some result ∧ result.extension.Certifies table input ∧
       result.extension.clique ⊆ result.vertices ∧
-      (if result.extension.clique.length ≤ shortLimit p then
-        result.recovery = none ∧ result.vertices = result.extension.clique
-      else
+      (result.extension.clique.length ≤ shortLimit p →
+        result.recovery = none ∧ result.vertices = result.extension.clique) ∧
+      (shortLimit p < result.extension.clique.length →
         ∃ rec : Recovery n, result.recovery = some rec ∧ rec.Valid table p result.vertices) := by
   let extension := maximalExtension table input
   have cert := maximalExtension_certifies table input clique
   by_cases short : extension.clique.length ≤ shortLimit p
-  · refine ⟨⟨extension, extension.clique, none⟩, ?_, cert, fun _ h => h, ?_⟩
-    · change (if extension.clique.length ≤ shortLimit p then _ else _) = _
-      rw [ite_eq_left short]
-    · change (if extension.clique.length ≤ shortLimit p then _ else _)
-      rw [ite_eq_left short]
-      exact ⟨rfl, rfl⟩
+  · refine ⟨⟨extension, extension.clique, none⟩, ?_, cert, fun _ h => h,
+      fun _ => ⟨rfl, rfl⟩, fun h => (Nat.not_lt_of_ge short h).elim⟩
+    change (if extension.clique.length ≤ shortLimit p then _ else _) = _
+    rw [ite_eq_left short]
   · let xs := orderClique table extension.clique
     have perm := orderClique_perm table extension.clique
     have max : ∀ v ∉ xs, ∃ u ∈ xs, table.adjacent v u = false := by
@@ -960,15 +958,13 @@ theorem query_correct {n p : Nat} (table : ComparisonTable n) (input : Vector Bo
         rw [perm.length_eq]
         exact Nat.lt_of_not_ge short)
       (orderClique_pairwise order cert.1) max
-    refine ⟨⟨extension, members, some rec⟩, ?_, cert, ?_, ?_⟩
+    refine ⟨⟨extension, members, some rec⟩, ?_, cert, ?_,
+      fun h => (short h).elim, fun _ => ⟨rec, rfl, valid⟩⟩
     · change (if extension.clique.length ≤ shortLimit p then _ else _) = _
       rw [ite_eq_right short]
       change (recoverClique table p xs).map _ = _
       rw [found]
       rfl
     · exact fun _ hu => contains (perm.mem_iff.mpr hu)
-    · change (if extension.clique.length ≤ shortLimit p then _ else _)
-      rw [ite_eq_right short]
-      exact ⟨rec, rfl, valid⟩
 
 end D5.S3.Combinatorics.Graph.Comparability.Fast
