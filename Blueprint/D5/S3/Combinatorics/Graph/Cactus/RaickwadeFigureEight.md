@@ -34,6 +34,10 @@ $$\forall p,q \in \mathbb{N}, 3 \leq p \land 3 \leq q \implies (\operatorname{Ha
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/RaickwadeFigureEight.figureEight_hasPropertyP_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/raickwade-figure-eight-property-p` (proved) by `D5/S3/Combinatorics/Graph/Cactus/RaickwadeFigureEight.figureEight_hasPropertyP_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"raickwade-figure-eight-property-p","declaration_gid":"D5/S3/Combinatorics/Graph/Cactus/RaickwadeFigureEight.figureEight_hasPropertyP_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pavankumar Raickwade (2026). *Graph operations preserving property (P)*. DOI: [10.48550/arXiv.2612.24884](https://doi.org/10.48550/arXiv.2612.24884). URL: <https://arxiv.org/abs/2612.24884v1>.

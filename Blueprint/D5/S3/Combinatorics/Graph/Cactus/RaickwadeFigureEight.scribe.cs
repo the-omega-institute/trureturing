@@ -54,7 +54,10 @@ internal sealed class RaickwadeFigureEightDocument : IScribeDocumentDefinition
                         + "to the common vertex and adjust its free diagonal entry so the Schur complement "
                         + "equals the cycle witness. This preserves the exact off-diagonal pattern and the "
                         + "zero inverse diagonal. Either cycle can supply the even path."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("raickwade-figure-eight-property-p"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Classification()
     {
