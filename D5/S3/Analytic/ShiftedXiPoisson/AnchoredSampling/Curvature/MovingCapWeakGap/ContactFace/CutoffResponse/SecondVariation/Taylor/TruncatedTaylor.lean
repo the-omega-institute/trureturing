@@ -181,7 +181,7 @@ theorem iteratedFDeriv_zero_of_isLittleO
   simp only [iteratedFDeriv_zero] at hIdentity
   simp only [hPerm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hIdentity
   exact (mul_eq_zero.mp hIdentity.symm).resolve_left (by exact_mod_cast Fintype.card_ne_zero)
- 
+
 
 private theorem analytic_isBigO_of_zero_iteratedFDeriv
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
