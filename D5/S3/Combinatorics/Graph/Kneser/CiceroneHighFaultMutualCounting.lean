@@ -6,7 +6,7 @@
    utility: none
    digest: Exact mutual pair and triple counting in the high-fault Kneser strip. -/
 
-import D5.S3.Combinatorics.Graph.Kneser.Distance
+import D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
@@ -24,15 +24,11 @@ maximum degree and constructing attaining stars and cliques.
 namespace D5.S3.Combinatorics.Graph.Kneser.CiceroneHighFaultMutualCounting
 
 open Finset
+open FaultVisibility (TripleFeasible pairs mem_pairs card_pairs)
 
 set_option autoImplicit false
 
 private abbrev Edge (n : ℕ) := Kneser.Vertex n 2
-
-private def Feasible {n : ℕ} (r : ℕ) (X : Finset (Edge n)) : Prop :=
-  ∀ T : Finset (Fin n), T.card = 3 →
-    2 ≤ (X.filter (fun e => e.val ⊆ T)).card →
-    (X.filter (fun e => Disjoint e.val T)).card ≤ r
 
 /-- Exact size of a mutual pair family on `n` points with residual cap `r`
 in the strip `7 ≤ n` and `2 * r + 3 ≤ n`. -/
@@ -44,7 +40,7 @@ def mutualValue (n r : ℕ) : ℕ :=
   else if 2 * r + 5 ≤ n then n - 1 + r else n + r
 
 private theorem feasible_mono {n r : ℕ} {X Y : Finset (Edge n)} (hYX : Y ⊆ X)
-    (hX : Feasible r X) : Feasible r Y := by
+    (hX : TripleFeasible X 2 r) : TripleFeasible Y 2 r := by
   intro T hT ht
   exact (card_le_card (filter_subset_filter _ hYX)).trans
     (hX T hT (ht.trans (card_le_card (filter_subset_filter _ hYX))))
@@ -212,24 +208,6 @@ private theorem card_residual_add_incident (X : Finset (Edge n)) (v : Fin n) :
   rw [add_comm]
   exact card_filter_add_card_filter_not (s := X) (fun e => v ∈ e.val)
 
-private def inside (A : Finset (Fin n)) : Finset (Edge n) :=
-  univ.filter (fun e => e.val ⊆ A)
-
-@[simp] private theorem mem_inside {e : Edge n} {A : Finset (Fin n)} :
-    e ∈ inside A ↔ e.val ⊆ A := by simp [inside]
-
-private theorem inside_map (A : Finset (Fin n)) :
-    (inside A).map ⟨Subtype.val, Subtype.val_injective⟩ = A.powersetCard 2 := by
-  ext e
-  simp only [mem_map, mem_inside, Function.Embedding.coeFn_mk, mem_powersetCard]
-  constructor
-  · rintro ⟨f, hf, rfl⟩
-    exact ⟨hf, f.property⟩
-  · exact fun ⟨he, hc⟩ => ⟨⟨e, hc⟩, he, rfl⟩
-
-private theorem card_inside (A : Finset (Fin n)) : (inside A).card = A.card.choose 2 := by
-  rw [← card_powersetCard, ← inside_map, card_map]
-
 private def hits (X : Finset (Edge n)) (T : Finset (Fin n)) :=
   X.filter (fun e => ¬ Disjoint e.val T)
 
@@ -272,7 +250,7 @@ private theorem wedge_exists {X : Finset (Edge n)} (h : n < 2 * X.card) :
     simpa using card_le_card (subset_univ (X.biUnion (fun e => e.val)))
   omega
 
-private theorem wedge_degree_bound (hX : Feasible r X) {d : ℕ}
+private theorem wedge_degree_bound (hX : TripleFeasible X 2 r) {d : ℕ}
     (hdegree : ∀ v, (incident X v).card ≤ d) (hn : n < 2 * X.card) :
     X.card - r ≤ 3 * d - 2 := by
   obtain ⟨v, a, b, ha, hb, hab⟩ := wedge_exists hn
@@ -301,6 +279,7 @@ private theorem wedge_degree_bound (hX : Feasible r X) {d : ℕ}
   have he' := card_union_le ((incident X a).erase e) ((incident X b).erase f)
   rw [card_erase_of_mem hea', card_erase_of_mem hfb'] at he'
   have hpa := hX {v, a, b} hcard hactive
+  change (X.filter (fun e => Disjoint e.val {v, a, b})).card ≤ r at hpa
   have hcards := hits_add_outside X {v, a, b}
   have hposA := card_pos.mpr ⟨e, hea'⟩
   have hposB := card_pos.mpr ⟨f, hfb'⟩
@@ -359,7 +338,7 @@ private theorem pair_hits_bound (A : Finset (Fin n)) {e : Edge n} (hd : 2 ≤ A.
 Every neighbor pair forms an active triple with `v`. A residual edge meeting
 the neighborhood accounts for at most `d - 1` incidences, plus `d - 2`
 when both of its endpoints are neighbors. -/
-private theorem paired_neighbor_count (hX : Feasible r X) (v : Fin n)
+private theorem paired_neighbor_count (hX : TripleFeasible X 2 r) (v : Fin n)
     (hd : 2 ≤ (incident X v).card) :
     let A := neighbors X v
     let R := residual X v
@@ -381,6 +360,7 @@ private theorem paired_neighbor_count (hX : Feasible r X) (v : Fin n)
     have hb := hpa (show b ∈ ({a, b} : Finset (Fin n)) by simp)
     obtain ⟨hcard, hactive⟩ := wedge_active ha hb hab
     have h := hX _ hcard hactive
+    change (X.filter (fun e => Disjoint e.val {v, a, b})).card ≤ r at h
     rw [outside_insert] at h
     change (R.filter (fun e => Disjoint e.val {a, b})).card ≤ r at h
     have hs := hits_add_outside R {a, b}
@@ -408,7 +388,7 @@ private theorem paired_neighbor_count (hX : Feasible r X) (v : Fin n)
   rw [hP] at hs
   simpa only [mul_comm] using hs.trans hu
 
-private theorem paired_neighbor_inequalities (hX : Feasible r X) (v : Fin n)
+private theorem paired_neighbor_inequalities (hX : TripleFeasible X 2 r) (v : Fin n)
     {d : ℕ} (hdeg : (incident X v).card = d) (hd : 2 ≤ d) :
     d.choose 2 * (X.card - r - d) ≤ (d - 1) * (X.card - d) +
         (d - 2) * min (X.card - d) (d.choose 2) ∧
@@ -427,8 +407,8 @@ private theorem paired_neighbor_inequalities (hX : Feasible r X) (v : Fin n)
     apply le_min
     · rw [← hRA]
       exact card_filter_le _ _
-    · rw [← hdeg, ← card_neighbors X v, ← card_inside]
-      exact card_le_card (fun e he => mem_inside.mpr (mem_filter.mp he).2)
+    · rw [← hdeg, ← card_neighbors X v, ← card_pairs]
+      exact card_le_card (fun e he => mem_pairs.mpr (mem_filter.mp he).2)
   have hs := hc.trans (Nat.add_le_add (Nat.mul_le_mul_left _ hhit) (Nat.mul_le_mul_left _ hboth))
   refine ⟨hs, hs.trans ?_⟩
   have hcoef : d - 1 + (d - 2) = 2 * d - 3 := by omega
@@ -436,7 +416,7 @@ private theorem paired_neighbor_inequalities (hX : Feasible r X) (v : Fin n)
   gcongr
   exact min_le_left _ _
 
-private theorem active_contains_large_center (hX : Feasible r X) {v : Fin n}
+private theorem active_contains_large_center (hX : TripleFeasible X 2 r) {v : Fin n}
     (hd : r + 4 ≤ (incident X v).card) {T : Finset (Fin n)}
     (hT : T.card = 3) (ha : 2 ≤ (X.filter (fun e => e.val ⊆ T)).card) : v ∈ T := by
   by_contra hv
@@ -457,9 +437,10 @@ private theorem active_contains_large_center (hX : Feasible r X) {v : Fin n}
   rw [card_neighbors, hT] at hH
   have hbound := (card_le_card hsub).trans (card_union_le _ _)
   have hr := hX T hT ha
+  change (X.filter (fun e => Disjoint e.val T)).card ≤ r at hr
   omega
 
-private theorem residual_matching (hX : Feasible r X) {v : Fin n}
+private theorem residual_matching (hX : TripleFeasible X 2 r) {v : Fin n}
     (hd : r + 4 ≤ (incident X v).card) :
     (residual X v : Set (Edge n)).PairwiseDisjoint (fun e => e.val) := by
   intro e he f hf hne
@@ -498,7 +479,7 @@ private theorem hits_pair (M : Finset (Edge n)) (a b : Fin n) :
 /-- All active triples contain a large center. Its residual edges form a
 matching, and each pair of center neighbors meets enough matching edges to
 bound the size of that matching. -/
-private theorem large_center_bound (hX : Feasible r X) {v : Fin n}
+private theorem large_center_bound (hX : TripleFeasible X 2 r) {v : Fin n}
     (hd : r + 4 ≤ (incident X v).card) :
     X.card ≤ n + r ∧ (2 * r + 5 ≤ n → X.card ≤ n - 1 + r) := by
   let A := neighbors X v
@@ -512,6 +493,7 @@ private theorem large_center_bound (hX : Feasible r X) {v : Fin n}
     intro a ha b hb hab
     have ⟨ht, ha⟩ := wedge_active ha hb hab
     have h := hX _ ht ha
+    change (X.filter (fun e => Disjoint e.val {v, a, b})).card ≤ r at h
     rw [outside_insert] at h
     change (M.filter (fun e => Disjoint e.val {a, b})).card ≤ r at h
     have hc := hits_add_outside M {a, b}
@@ -597,14 +579,14 @@ private theorem large_center_bound (hX : Feasible r X) {v : Fin n}
   simp [hz ha.2, hz hb.2, hmcard] at h
 
 private theorem clique_degree (A : Finset (Fin n)) {a : Fin n} (ha : a ∈ A) :
-    (incident (inside A) a).card = A.card - 1 := by
+    (incident (pairs A) a).card = A.card - 1 := by
   rw [← card_neighbors]
-  have heq : neighbors (inside A) a = A.erase a := by
+  have heq : neighbors (pairs A) a = A.erase a := by
     ext b
     rw [mem_neighbors, mem_erase]
     constructor
     · rintro ⟨hba, e, he, hab⟩
-      exact ⟨hba, mem_inside.mp he (by simp [hab])⟩
+      exact ⟨hba, mem_pairs.mp he (by simp [hab])⟩
     · rintro ⟨hba, hb⟩
       refine ⟨hba, edge a b hba.symm, ?_, rfl⟩
       simp [insert_subset_iff, ha, hb]
@@ -613,7 +595,7 @@ private theorem clique_degree (A : Finset (Fin n)) {a : Fin n} (ha : a ∈ A) :
 /-- In the remaining arithmetic case, equality in the incidence bound forces
 all six edges among the four neighbors. Each neighbor has degree four with its
 edge to the center, so no other residual edge can meet the neighborhood. -/
-private theorem saturated_neighborhood (hX : Feasible 2 X) (v : Fin n) (hq : X.card = 12)
+private theorem saturated_neighborhood (hX : TripleFeasible X 2 2) (v : Fin n) (hq : X.card = 12)
     (hdeg : (incident X v).card = 4) (hmax : ∀ a, (incident X a).card ≤ 4) : False := by
   let A := neighbors X v
   let R := residual X v
@@ -624,28 +606,28 @@ private theorem saturated_neighborhood (hX : Feasible 2 X) (v : Fin n) (hq : X.c
     have hs := card_residual_add_incident X v
     change R.card + (incident X v).card = X.card at hs
     omega
-  have hI : I ⊆ inside A := fun e he => mem_inside.mpr (mem_filter.mp he).2
-  have hC : (inside A).card = 6 := by rw [card_inside, hA]; decide
+  have hI : I ⊆ pairs A := fun e he => mem_pairs.mpr (mem_filter.mp he).2
+  have hC : (pairs A).card = 6 := by rw [card_pairs, hA]; decide
   have hIcard := card_le_card hI
   have hHR : H.card ≤ R.card := card_filter_le _ _
   have hcnt := paired_neighbor_count hX v (by omega)
   dsimp only at hcnt
   rw [hdeg, hq] at hcnt
   change 36 ≤ 3 * H.card + 2 * I.card at hcnt
-  have heq : I = inside A := eq_of_subset_of_card_le hI (by omega)
-  have hclique : inside A ⊆ R := by
+  have heq : I = pairs A := eq_of_subset_of_card_le hI (by omega)
+  have hclique : pairs A ⊆ R := by
     rw [← heq]
     exact filter_subset _ _
-  have hsub : H ⊆ inside A := by
+  have hsub : H ⊆ pairs A := by
     intro e he
     obtain ⟨heR, hhit⟩ := mem_filter.mp he
     obtain ⟨a, hae, haA⟩ := Finset.not_disjoint_iff.mp hhit
     obtain ⟨_, f, hfX, hfa⟩ := mem_neighbors.mp haA
-    have hfnot : f ∉ incident (inside A) a := by
+    have hfnot : f ∉ incident (pairs A) a := by
       intro hf
-      have hvA := mem_inside.mp (mem_incident.mp hf).1 (show v ∈ f.val by simp [hfa])
+      have hvA := mem_pairs.mp (mem_incident.mp hf).1 (show v ∈ f.val by simp [hfa])
       exact (mem_neighbors.mp hvA).1 rfl
-    let S := insert f (incident (inside A) a)
+    let S := insert f (incident (pairs A) a)
     have hS : S.card = 4 := by
       rw [card_insert_of_notMem hfnot, clique_degree A haA, hA]
     have hSsub : S ⊆ incident X a := by
@@ -663,7 +645,7 @@ private theorem saturated_neighborhood (hX : Feasible 2 X) (v : Fin n) (hq : X.c
   omega
 
 private theorem mutual_upper {n r : ℕ} (hn : 7 ≤ n) (hr : 2 * r + 3 ≤ n)
-    (X : Finset (Edge n)) (hX : Feasible r X) : X.card ≤ mutualValue n r := by
+    (X : Finset (Edge n)) (hX : TripleFeasible X 2 r) : X.card ≤ mutualValue n r := by
   by_contra! hbig
   obtain ⟨Y, hYX, hYq⟩ := le_card_iff_exists_subset_card.mp
     (show mutualValue n r + 1 ≤ X.card by omega)
@@ -771,10 +753,10 @@ private theorem matching_inside_small {M : Finset (Edge n)}
 
 private theorem exists_star_matching (hn : 0 < n) (m r : ℕ) (hm : 2 * m ≤ n - 1)
     (hfeas : m ≤ r ∨ (m = r + 1 ∧ n - 1 ≤ 2 * m + 1)) :
-    ∃ X : Finset (Edge n), X.card = n - 1 + m ∧ Feasible r X := by
+    ∃ X : Finset (Edge n), X.card = n - 1 + m ∧ TripleFeasible X 2 r := by
   let v : Fin n := ⟨0, hn⟩
   let S := (univ : Finset (Fin n)).erase v
-  let C := incident (inside (univ : Finset (Fin n))) v
+  let C := incident (pairs (univ : Finset (Fin n))) v
   have hS : S.card = n - 1 := by simp [S, card_erase_of_mem]
   have hC : C.card = n - 1 := by simpa [C] using clique_degree univ (mem_univ v)
   obtain ⟨M, hM, hMS, hpair⟩ := exists_matching S m (by omega)
@@ -793,7 +775,7 @@ private theorem exists_star_matching (hn : 0 < n) (m r : ℕ) (hm : 2 * m ≤ n 
       · exact (hvT (heT (mem_incident.mp heC).2)).elim
       · exact mem_filter.mpr ⟨heM, heT⟩
     have h := (card_le_card hsub).trans (matching_inside_small hpair hT)
-    omega
+    exact (by decide : ¬ (2 : ℕ) ≤ 1) (ha.trans h)
   have hsub : ((C ∪ M).filter (fun e => Disjoint e.val T)) ⊆
       M.filter (fun e => Disjoint e.val T) := by
     intro e he
@@ -830,23 +812,23 @@ private theorem exists_star_matching (hn : 0 < n) (m r : ℕ) (hm : 2 * m ≤ n 
 
 private theorem exists_clique_matching (s m : ℕ) (hs : s + 2 * m ≤ n)
     (hr : (s - 3).choose 2 + m ≤ r) :
-    ∃ X : Finset (Edge n), X.card = s.choose 2 + m ∧ Feasible r X := by
+    ∃ X : Finset (Edge n), X.card = s.choose 2 + m ∧ TripleFeasible X 2 r := by
   let U : Finset (Fin n) := univ
   obtain ⟨C, hCU, hC⟩ := (le_card_iff_exists_subset_card (s := U)).mp
     (show s ≤ U.card by simp [U]; omega)
   have hrest : (U \ C).card = n - s := by rw [card_sdiff_of_subset hCU, hC]; simp [U]
   obtain ⟨M, hM, hMS, hpair⟩ := exists_matching (U \ C) m (by omega)
-  have hdis : Disjoint (inside C) M := by
+  have hdis : Disjoint (pairs C) M := by
     apply disjoint_left.mpr
     intro e heC heM
     have hne : e.val.Nonempty := card_pos.mp (by rw [e.property]; decide)
     obtain ⟨a, ha⟩ := hne
-    exact (mem_sdiff.mp (hMS e heM ha)).2 (mem_inside.mp heC ha)
-  refine ⟨inside C ∪ M, by rw [card_union_of_disjoint hdis, card_inside, hC, hM], ?_⟩
+    exact (mem_sdiff.mp (hMS e heM ha)).2 (mem_pairs.mp heC ha)
+  refine ⟨pairs C ∪ M, by rw [card_union_of_disjoint hdis, card_pairs, hC, hM], ?_⟩
   intro T hT hactive
-  have hnoM : ∀ e ∈ ((inside C ∪ M).filter (fun e => e.val ⊆ T)), e ∉ M := by
+  have hnoM : ∀ e ∈ ((pairs C ∪ M).filter (fun e => e.val ⊆ T)), e ∉ M := by
     intro e he heM
-    have hother : (((inside C ∪ M).filter (fun e => e.val ⊆ T)).erase e).Nonempty :=
+    have hother : (((pairs C ∪ M).filter (fun e => e.val ⊆ T)).erase e).Nonempty :=
       card_pos.mp (by rw [card_erase_of_mem he]; omega)
     obtain ⟨f, hf⟩ := hother
     obtain ⟨hfe, hf⟩ := mem_erase.mp hf
@@ -856,15 +838,15 @@ private theorem exists_clique_matching (s m : ℕ) (hs : s + 2 * m ≤ n)
     rcases mem_union.mp hfU with hfC | hfM
     · apply disjoint_left.mpr
       intro a haf hae
-      exact (mem_sdiff.mp (hMS e heM hae)).2 (mem_inside.mp hfC haf)
+      exact (mem_sdiff.mp (hMS e heM hae)).2 (mem_pairs.mp hfC haf)
     · exact hpair hfM heM hfe
   have hTC : T ⊆ C := by
     obtain ⟨Q, hQA, hQ⟩ := le_card_iff_exists_subset_card.mp hactive
     obtain ⟨e, f, hef, rfl⟩ := card_eq_two.mp hQ
     have he := hQA (show e ∈ ({e, f} : Finset (Edge n)) by simp)
     have hf := hQA (show f ∈ ({e, f} : Finset (Edge n)) by simp)
-    have heC : e ∈ inside C := (mem_union.mp (mem_filter.mp he).1).resolve_right (hnoM e he)
-    have hfC : f ∈ inside C := (mem_union.mp (mem_filter.mp hf).1).resolve_right (hnoM f hf)
+    have heC : e ∈ pairs C := (mem_union.mp (mem_filter.mp he).1).resolve_right (hnoM e he)
+    have hfC : f ∈ pairs C := (mem_union.mp (mem_filter.mp hf).1).resolve_right (hnoM f hf)
     have hsub : e.val ∪ f.val ⊆ T := union_subset (mem_filter.mp he).2 (mem_filter.mp hf).2
     have hunion : 3 ≤ (e.val ∪ f.val).card := by
       by_contra! h
@@ -873,21 +855,21 @@ private theorem exists_clique_matching (s m : ℕ) (hs : s + 2 * m ≤ n)
       have hfe : f.val ⊆ e.val := heq ▸ subset_union_right
       exact hef (Subtype.ext (eq_of_subset_of_card_le hfe (by rw [e.property, f.property])).symm)
     rw [← eq_of_subset_of_card_le hsub (hT ▸ hunion)]
-    exact union_subset (mem_inside.mp heC) (mem_inside.mp hfC)
-  have hout : ((inside C ∪ M).filter (fun e => Disjoint e.val T)) ⊆ inside (C \ T) ∪ M := by
+    exact union_subset (mem_pairs.mp heC) (mem_pairs.mp hfC)
+  have hout : ((pairs C ∪ M).filter (fun e => Disjoint e.val T)) ⊆ pairs (C \ T) ∪ M := by
     intro e he
     obtain ⟨he, heT⟩ := mem_filter.mp he
     rcases mem_union.mp he with heC | heM
     · apply mem_union_left
-      exact mem_inside.mpr fun a ha =>
-        mem_sdiff.mpr ⟨mem_inside.mp heC ha, disjoint_left.mp heT ha⟩
+      exact mem_pairs.mpr fun a ha =>
+        mem_sdiff.mpr ⟨mem_pairs.mp heC ha, disjoint_left.mp heT ha⟩
     · exact mem_union_right _ heM
   have hcard := (card_le_card hout).trans (card_union_le _ _)
-  rw [card_inside, card_sdiff_of_subset hTC, hC, hT, hM] at hcard
+  rw [card_pairs, card_sdiff_of_subset hTC, hC, hT, hM] at hcard
   exact hcard.trans hr
 
 private theorem mutual_attained (hn : 7 ≤ n) (hr : 2 * r + 3 ≤ n) :
-    ∃ X : Finset (Edge n), X.card = mutualValue n r ∧ Feasible r X := by
+    ∃ X : Finset (Edge n), X.card = mutualValue n r ∧ TripleFeasible X 2 r := by
   unfold mutualValue
   split_ifs with h1 h2 h3 h4 hfar
   · exact exists_clique_matching 5 0 (by omega) (by change 1 ≤ r; omega)

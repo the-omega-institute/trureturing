@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Kneser/FaultVisibilityMutual
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
-   anchors: [lit/cicerone2026faultvisibility]
+   anchors: []
    utility: none
    digest: Exact high-fault mutual visibility of the two-element Kneser graph. -/
 

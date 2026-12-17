@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Kneser/FaultVisibility
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
-   anchors: [lit/cicerone2026faultvisibility]
+   anchors: []
    utility: none
    digest: Original Kneser shortest paths and active triples for fault-tolerant visibility. -/
 

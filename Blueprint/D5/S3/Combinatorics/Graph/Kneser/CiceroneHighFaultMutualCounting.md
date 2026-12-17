@@ -38,3 +38,4 @@ A vertex of sufficiently high degree forces every active triple to contain it an
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/CiceroneHighFaultMutualCounting.mutualValue`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/CiceroneHighFaultMutualCounting.mutual_exact`
+- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibility](FaultVisibility.md)

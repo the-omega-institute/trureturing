@@ -7,7 +7,10 @@ doi: 10.48550/arXiv.2612.20000
 url: https://arxiv.org/abs/2612.20000v1
 claim: The mutual and outer fault-tolerant visibility definitions, reported Kneser values, and the remaining range in Problem 1.
 strata_touched:
-  - D5/S3/Combinatorics/Graph/Kneser/Transport
+  - D5/S3/Combinatorics/Graph/Kneser/CiceroneHighFaultMutualCounting
+  - D5/S3/Combinatorics/Graph/Kneser/FaultVisibility
+  - D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityMutual
+  - D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityOuter
 license: citation-only
 triage: anchor
 ---
