@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { copyFile, lstat, mkdir, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, open, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -861,6 +861,46 @@ async function replayCompilerPlan(tool, plan) {
   return true;
 }
 
+// The controller supplies the planner, but the source checkout owns both Inspector packages.
+async function registerInspectorWorkspace(env = process.env) {
+  const issuer = await lstat(join(workspace, 'Meta/tools-release.json')).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
+  if (issuer) return;
+  const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
+  if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
+  const scoped = { ...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
+    MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' };
+  execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
+    '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
+    env: scoped, stdio: 'inherit',
+  });
+  return { checkpoint, scoped };
+}
+
+async function checkoutPlanEnvironment() {
+  const env = { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' };
+  delete env.TRURETURING_CACHE_RUNTIME_HOST;
+  delete env.TRURETURING_CACHE_RUNTIME_PACKAGE;
+  delete env.TRURETURING_CACHE_RUNTIME_FILES;
+  const registration = await registerInspectorWorkspace(env);
+  if (!registration) return env;
+  // The planner cannot discover git-ignored Inspector sources without the registered release's manifest.
+  const runtime = execFileSync('mise', ['-q', '-C', registration.checkpoint, 'which', '--tool',
+    'http:trureturing-compiled-judge-runtime', 'trureturing-compiled-judge-runtime'], {
+    env: registration.scoped, encoding: 'utf8',
+  }).trim();
+  if (!isAbsolute(runtime)) throw new Error('Missing checkpoint workspace runtime');
+  const directory = dirname(await realpath(runtime));
+  const manifest = join(directory, 'runtime-files.txt');
+  if (!(await lstat(manifest)).isFile()) throw new Error('Invalid checkpoint workspace manifest');
+  const files = await readFile(manifest, 'utf8');
+  if (!files.trim()) throw new Error('Empty checkpoint workspace manifest');
+  return { ...env, TRURETURING_CACHE_RUNTIME_HOST: await realpath(workspace),
+    TRURETURING_CACHE_RUNTIME_PACKAGE: directory, TRURETURING_CACHE_RUNTIME_FILES: files };
+}
+
 async function runModuleCache() {
   const temp = process.env.RUNNER_TEMP;
   const plan = join(temp, 'module-plan.json');
@@ -884,20 +924,7 @@ async function runModuleCache() {
     if (job === 'omega-batch' && !kind && targetsFile && process.env.INPUT_VERSION
         && process.env.INPUT_STAGED !== 'true') {
       // Both report selection and compiler keys read the Inspector workspace before restoration.
-      const issuer = await lstat(join(workspace, 'Meta/tools-release.json')).catch(error => {
-        if (error.code !== 'ENOENT') throw error;
-      });
-      if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
-      if (!issuer) {
-        const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
-        if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
-        execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
-          '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
-          env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
-            MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
-          stdio: 'inherit',
-        });
-      }
+      await registerInspectorWorkspace();
       const profile = join(workspace, 'Meta/omega-published-restore');
       const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
       if (args.includes('--lake-seed')) restore.push('--lake-seed');
@@ -915,7 +942,7 @@ async function runModuleCache() {
     const publisher = planPublisher(kind);
     if (kind === 'report' && process.env.LEAN_REPORT_PLAN_CHECKOUT === 'true') {
       return execFileSync(publisher, ['plan-report-checkout'], {
-        stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+        stdio: 'inherit', env: await checkoutPlanEnvironment(),
       });
     }
     const request = execFileSync(publisher, ['module-request', operation], {
@@ -928,7 +955,7 @@ async function runModuleCache() {
       if (await replayCompilerPlan(publisher, plan)) return;
       if (planned.checkout === true) {
         return execFileSync(publisher, ['plan-compiler-checkout'], {
-          stdio: 'inherit', env: { ...process.env, INPUT_KIND: 'compiler', LEAN_MODULE_ACTIONS_CACHE: '1' },
+          stdio: 'inherit', env: { ...await checkoutPlanEnvironment(), INPUT_KIND: 'compiler' },
         });
       }
     }
