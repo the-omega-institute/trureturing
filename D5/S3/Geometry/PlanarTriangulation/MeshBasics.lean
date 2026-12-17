@@ -14,14 +14,15 @@ namespace D5.S3.Geometry.PlanarTriangulation
 
 open Set
 
-theorem affineIndependent_small {ι : Type*} [DecidableEq ι]
-    (p : ι → Point) (hp : Function.Injective p) (hgp : GeneralPosition (range p))
-    (S : Finset ι) (hS : S.card ≤ 3) : AffineIndependent ℝ (fun i : S => p i) := by
+theorem affineIndependent_small {ι : Type*} (p : ι → Point)
+    (S : Finset ι) (hp : InjOn p (S : Set ι))
+    (hgp : GeneralPosition (p '' (S : Set ι))) (hS : S.card ≤ 3) :
+    AffineIndependent ℝ (fun i : S => p i) := by
+  classical
   by_cases h₃ : S.card = 3
   · have hsize : (p '' (S : Set ι)).ncard = 3 := by
-      simpa [ncard_image_of_injective _ hp] using h₃
-    exact (affineIndepOn_iff_image (k := ℝ) hp.injOn).mpr
-      (hgp _ (image_subset_range _ _) hsize)
+      simpa [hp.ncard_image] using h₃
+    exact (affineIndepOn_iff_image (k := ℝ) hp).mpr (hgp _ Subset.rfl hsize)
   by_cases h₂ : S.card = 2
   · obtain ⟨i, j, hij, rfl⟩ := Finset.card_eq_two.mp h₂
     have hpair : (({i, j} : Finset ι) : Set ι) = {i, j} := by
@@ -29,7 +30,8 @@ theorem affineIndependent_small {ι : Type*} [DecidableEq ι]
       simp
     change AffineIndepOn ℝ p (({i, j} : Finset ι) : Set ι)
     rw [hpair]
-    exact (affineIndepOn_pair_iff ℝ hij).mpr (hp.ne hij)
+    exact (affineIndepOn_pair_iff ℝ hij).mpr
+      (fun he => hij (hp (by simp) (by simp) he))
   · let _ : Subsingleton S := Finset.card_le_one_iff_subsingleton_coe.mp (by omega)
     exact affineIndependent_of_subsingleton ℝ _
 

@@ -97,14 +97,13 @@ theorem last_three_independent {P : Set Point} (hgp : GeneralPosition P)
     AffineIndependent ℝ (fun i : Fin 3 => p i.succ) := by
   let q (i : Fin 3) := p i.succ
   have hq : Function.Injective q := hp.comp (Fin.succ_injective 3)
-  have hcard : (range q).ncard = 3 := by
-    rw [← image_univ,ncard_image_of_injective _ hq,ncard_univ]
-    simp
-  let e : Fin 3 ↪ range q :=
-    ⟨fun i => ⟨q i,mem_range_self i⟩,fun _ _ h => hq (congrArg Subtype.val h)⟩
   have hqsub : range q ⊆ P := by
-    rintro _ ⟨i,rfl⟩
+    rintro _ ⟨i, rfl⟩
     exact hsub (mem_range_self i.succ)
-  exact (hgp _ hqsub hcard).comp_embedding e
+  have hlocal : GeneralPosition (q '' ((Finset.univ : Finset (Fin 3)) : Set (Fin 3))) :=
+    fun Q hQ => hgp Q (hQ.trans ((image_subset_range _ _).trans hqsub))
+  have hi := affineIndependent_small q Finset.univ hq.injOn hlocal (by simp)
+  exact hi.comp_embedding
+    ⟨fun i => ⟨i, Finset.mem_univ i⟩, fun _ _ he => congrArg Subtype.val he⟩
 
 end D5.S3.Geometry.PlanarTriangulation

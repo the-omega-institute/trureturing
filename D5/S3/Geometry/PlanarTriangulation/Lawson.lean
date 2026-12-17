@@ -23,7 +23,10 @@ private theorem full_mesh_data {P : Set Point} (hP : P.Finite) (hc : 3 ≤ P.nca
   have hcard : 3 ≤ Fintype.card P := by simpa using hc
   have hr : Set.range p = P := Subtype.range_coe
   have hgr : GeneralPosition (range p) := hr.symm ▸ hg
-  have all_indep := affineIndependent_small p hp hgr
+  have all_indep (S : Finset P) (hS : S.card ≤ 3) :
+      AffineIndependent ℝ (fun i : S => p i) :=
+    affineIndependent_small p S hp.injOn
+      (fun Q hQ => hgr Q (hQ.trans (image_subset_range _ _))) hS
   have tri_indep (S : Finset P) (hs : S.card = 3) :
       AffineIndependent ℝ (fun i : S => p i) := all_indep S hs.le
   have htop : affineSpan ℝ (Set.range p) = ⊤ := by

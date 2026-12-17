@@ -98,6 +98,11 @@ theorem meshes_connected {ι : Type*} [Fintype ι] [DecidableEq ι]
       by_contra hn
       obtain ⟨U,hTU,himp⟩ := unsupported_mesh_has_improving_flip p hp hgp h T hexp hn
       exact hT U (Or.inl hTU) himp
-    exact Subtype.ext (mesh_unique_of_support p hp h hg (affineIndependent_small p hp hgp) X.property Y.property (gs X hX) (gs Y hY))
+    have all_indep (S : Finset ι) (hS : S.card ≤ 3) :
+        AffineIndependent ℝ (fun i : S => p i) :=
+      affineIndependent_small p S hp.injOn
+        (fun Q hQ => hgp Q (hQ.trans (image_subset_range _ _))) hS
+    exact Subtype.ext
+      (mesh_unique_of_support p hp h hg all_indep X.property Y.property (gs X hX) (gs Y hY))
 
 end D5.S3.Geometry.PlanarTriangulation
