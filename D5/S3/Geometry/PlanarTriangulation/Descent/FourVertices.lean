@@ -12,13 +12,12 @@ namespace D5.S3.Geometry.PlanarTriangulation
 
 open Set Finset
 
-theorem two_triangles_as_omissions {P A B : Set Point}
-    (hP : P.Finite) (hA : A ⊆ P) (hB : B ⊆ P)
+theorem two_triangles_as_omissions {A B : Set Point}
     (hcA : A.ncard = 3) (hcB : B.ncard = 3) (hX : (A ∩ B).ncard = 2) :
-    ∃ p : Fin 4 → Point, Function.Injective p ∧ range p ⊆ P ∧
+    ∃ p : Fin 4 → Point, Function.Injective p ∧ range p = A ∪ B ∧
       A = range p \ {p 0} ∧ B = range p \ {p 1} := by
-  have hAf := hP.subset hA
-  have hBf := hP.subset hB
+  have hAf : A.Finite := finite_of_ncard_pos (by omega)
+  have hBf : B.Finite := finite_of_ncard_pos (by omega)
   obtain ⟨c,d,hcd,hcdEq⟩ := ncard_eq_two.mp hX
   have hBA : (B \ A).ncard = 1 := by
     have he := ncard_inter_add_ncard_sdiff_eq_ncard B A hBf
@@ -51,13 +50,15 @@ theorem two_triangles_as_omissions {P A B : Set Point}
     ext z
     simp [p,Matrix.range_cons]
     tauto
-  have hRp : range p ⊆ P := by
-    rw [hR]
-    rintro x (rfl | rfl | rfl | rfl)
-    · exact hB haa.1
-    · exact hA hbb.1
-    · exact hA hcc.1
-    · exact hA hdd.1
+  have hRp : range p = A ∪ B := by
+    have hAparts : A = (A \ B) ∪ (A ∩ B) := by rw [Set.sdiff_union_inter]
+    have hBparts : B = (B \ A) ∪ (A ∩ B) := by rw [inter_comm A B, Set.sdiff_union_inter]
+    have hAset : A = {b} ∪ {c,d} := hAparts.trans (by rw [hb, hcdEq])
+    have hBset : B = {a} ∪ {c,d} := hBparts.trans (by rw [ha, hcdEq])
+    rw [hR, hAset, hBset]
+    ext x
+    simp only [mem_union, mem_insert_iff, mem_singleton_iff]
+    tauto
   refine ⟨p,hp,hRp,?_,?_⟩
   · change A = range p \ {a}
     rw [hR]
@@ -91,19 +92,5 @@ theorem two_triangles_as_omissions {P A B : Set Point}
       · exact (hn rfl).elim
       · exact Or.inr (Or.inl hc)
       · exact Or.inr (Or.inr hd)
-
-theorem last_three_independent {P : Set Point} (hgp : GeneralPosition P)
-    (p : Fin 4 → Point) (hp : Function.Injective p) (hsub : range p ⊆ P) :
-    AffineIndependent ℝ (fun i : Fin 3 => p i.succ) := by
-  let q (i : Fin 3) := p i.succ
-  have hq : Function.Injective q := hp.comp (Fin.succ_injective 3)
-  have hqsub : range q ⊆ P := by
-    rintro _ ⟨i, rfl⟩
-    exact hsub (mem_range_self i.succ)
-  have hlocal : GeneralPosition (q '' ((Finset.univ : Finset (Fin 3)) : Set (Fin 3))) :=
-    fun Q hQ => hgp Q (hQ.trans ((image_subset_range _ _).trans hqsub))
-  have hi := affineIndependent_small q Finset.univ hq.injOn hlocal (by simp)
-  exact hi.comp_embedding
-    ⟨fun i => ⟨i, Finset.mem_univ i⟩, fun _ _ he => congrArg Subtype.val he⟩
 
 end D5.S3.Geometry.PlanarTriangulation

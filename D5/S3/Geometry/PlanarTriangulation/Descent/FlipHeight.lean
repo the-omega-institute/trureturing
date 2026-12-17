@@ -28,7 +28,7 @@ theorem meshes_agree_on_common_face {ι : Type*} [Fintype ι] [DecidableEq ι]
     (affine_le_on_hull g f (fun x hx => (hv x hx).ge) x hx)
   rw [hf hx,hg hx,he]
 
-/-- The prescribed exchange weakly lowers the mesh height on the hull and strictly lowers it at every diagonal crossing. -/
+/-- The prescribed exchange weakly lowers the mesh height on the hull and strictly lowers it along the open replacement diagonal. -/
 theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ι → Point) (hp : Function.Injective p)
     (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
@@ -41,7 +41,7 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
       U.val = (T.val \ {range (p ∘ e) \ {p (e 0)}, range (p ∘ e) \ {p (e 1)}}) ∪
         {range (p ∘ e) \ {p (e 2)}, range (p ∘ e) \ {p (e 3)}} ∧
       (∀ x ∈ convexHull ℝ (range p), meshHeight p hp hgp h U x ≤ meshHeight p hp hgp h T x) ∧
-      ∀ x ∈ openSegment ℝ (p (e 0)) (p (e 1)) ∩ openSegment ℝ (p (e 2)) (p (e 3)),
+      ∀ x ∈ openSegment ℝ (p (e 0)) (p (e 1)),
         meshHeight p hp hgp h U x < meshHeight p hp hgp h T x := by
   let q : Fin 4 → Point := p ∘ e
   have hq : Function.Injective q := hp.comp e.injective
@@ -111,32 +111,37 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
       rcases hQ with hxA | hxB
       · exact hWle.1.trans_eq (hTf hxA).symm
       · exact hWle.2.trans_eq (hTg hxB).symm
-  · rintro x ⟨hnew,hold⟩
+  · intro x hnew
     have new_in (i : Fin 4) (hi : i ≠ 2) : q i ∈ C :=
-      ⟨mem_range_self i,fun he => hi (hq he)⟩
-    have old_in (i : Fin 4) (hi : i ≠ 0) : q i ∈ A :=
-      ⟨mem_range_self i,fun he => hi (hq he)⟩
-    have hxC : x ∈ convexHull ℝ C := by
-      apply (convex_convexHull ℝ C).segment_subset
+      ⟨mem_range_self i, fun he => hi (hq he)⟩
+    have hxC : x ∈ convexHull ℝ C :=
+      (convex_convexHull ℝ C).segment_subset
         (subset_convexHull ℝ C (new_in 0 (by decide)))
         (subset_convexHull ℝ C (new_in 1 (by decide)))
-      exact openSegment_subset_segment _ _ _ hnew
-    have hxA : x ∈ convexHull ℝ A := by
-      apply (convex_convexHull ℝ A).segment_subset
-        (subset_convexHull ℝ A (old_in 2 (by decide)))
-        (subset_convexHull ℝ A (old_in 3 (by decide)))
-      exact openSegment_subset_segment _ _ _ hold
+        (openSegment_subset_segment _ _ _ hnew)
     obtain ⟨k,hks,hk⟩ := mesh_face_plane p hp hgp h U hC
-    have hk0 : k (q 0) < f (q 0) := by rw [show k (q 0) = h (e 0) from hks _ (new_in 0 (by decide))]; exact hf0
-    have hk1 : k (q 1) = f (q 1) :=
-      (hks _ (new_in 1 (by decide))).trans (hf 1 (by decide)).symm
-    rw [hk hxC,hTf hxA]
-    change x ∈ openSegment ℝ (q 0) (q 1) at hnew
-    rw [openSegment_eq_image_lineMap] at hnew
-    obtain ⟨t,ht,rfl⟩ := hnew
-    rw [k.apply_lineMap,f.apply_lineMap,AffineMap.lineMap_apply_module,AffineMap.lineMap_apply_module]
-    change (1-t) * k (q 0) + t * k (q 1) < (1-t) * f (q 0) + t * f (q 1)
-    rw [hk1]
-    exact add_lt_add_left (mul_lt_mul_of_pos_left hk0 (sub_pos.mpr ht.2)) _
+    have hk0 : k (q 0) = h (e 0) := hks _ (new_in 0 (by decide))
+    have hk1 : k (q 1) = h (e 1) := hks _ (new_in 1 (by decide))
+    have lower : k x < f x ∧ k x < g x := by
+      change x ∈ openSegment ℝ (q 0) (q 1) at hnew
+      rw [openSegment_eq_image_lineMap] at hnew
+      obtain ⟨t,ht,rfl⟩ := hnew
+      constructor
+      · rw [k.apply_lineMap, f.apply_lineMap, AffineMap.lineMap_apply_module,
+          AffineMap.lineMap_apply_module, hk0, hk1]
+        change (1-t) * h (e 0) + t * h (e 1) < (1-t) * f (p (e 0)) + t * f (p (e 1))
+        rw [hf 1 (by decide)]
+        exact add_lt_add_left (mul_lt_mul_of_pos_left hf0 (sub_pos.mpr ht.2)) _
+      · rw [k.apply_lineMap, g.apply_lineMap, AffineMap.lineMap_apply_module,
+          AffineMap.lineMap_apply_module, hk0, hk1]
+        change (1-t) * h (e 0) + t * h (e 1) < (1-t) * g (p (e 0)) + t * g (p (e 1))
+        rw [hg 0 (by decide)]
+        exact add_lt_add_right (mul_lt_mul_of_pos_left hg1 ht.1) _
+    have hQ := convexHull_mono (show C ⊆ range q from Set.sdiff_subset) hxC
+    rw [hull_covered_by_diagonal_triangles q hq hc] at hQ
+    rw [hk hxC]
+    rcases hQ with hxA | hxB
+    · exact lower.1.trans_eq (hTf hxA).symm
+    · exact lower.2.trans_eq (hTg hxB).symm
 
 end D5.S3.Geometry.PlanarTriangulation

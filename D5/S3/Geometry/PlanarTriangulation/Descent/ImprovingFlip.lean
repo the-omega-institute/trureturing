@@ -28,8 +28,10 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
   classical
   obtain ⟨A,B,f,g,x,y,s,t,r,hA,hB,_,hX,hTf,hTg,hs,_,hr,_,_,hslt,hrlt⟩ :=
     unsupported_mesh_has_bend p hp hgp h T hn
-  obtain ⟨q,hq,hqsub,hAe,hBe⟩ := two_triangles_as_omissions (finite_range p)
-    (T.property.1 A hA).1 (T.property.1 B hB).1 (T.property.1 A hA).2 (T.property.1 B hB).2 hX
+  obtain ⟨q,hq,hqunion,hAe,hBe⟩ := two_triangles_as_omissions
+    (T.property.1 A hA).2 (T.property.1 B hB).2 hX
+  have hqsub : range q ⊆ range p :=
+    hqunion ▸ union_subset (T.property.1 A hA).1 (T.property.1 B hB).1
   have hmem (i : Fin 4) : q i ∈ range p := hqsub (mem_range_self i)
   let e0 (i : Fin 4) := (hmem i).choose
   have heq (i : Fin 4) : p (e0 i) = q i := (hmem i).choose_spec
@@ -56,7 +58,23 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
     (fun i hi hj => (hg i hi).trans (hf i hj).symm) hr' hrlt
   rw [hf 1 (by decide)] at h1
   rw [hg 0 (by decide)] at h0
-  have hAI := last_three_independent hgp q hq hqsub
+  let last (i : Fin 3) := q i.succ
+  have hlast : Function.Injective last := hq.comp (Fin.succ_injective 3)
+  have hlastRange : range last = A := by
+    rw [hAe]
+    ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact ⟨mem_range_self i.succ, fun he => i.succ_ne_zero (hq he)⟩
+    · rintro ⟨⟨i, rfl⟩, hi⟩
+      refine Fin.cases ?_ (fun j => ?_) i hi
+      · intro h; exact (h rfl).elim
+      · intro _; exact ⟨j, rfl⟩
+  let onFace : Fin 3 ↪ A :=
+    ⟨fun i => ⟨last i, hlastRange ▸ mem_range_self i⟩,
+      fun _ _ eq => hlast (congrArg Subtype.val eq)⟩
+  have hAI : AffineIndependent ℝ last :=
+    (hgp A (T.property.1 A hA).1 (T.property.1 A hA).2).comp_embedding onFace
   have hexp' (j : Fin 4) (w : Fin 4 → ℝ) (hw : represents q (q j) w) :
       h (e j) ≤ ∑ i, w i * h (e i) := by
     apply exposed_under_embedding e p h hexp j w
@@ -76,7 +94,7 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
     (subset_convexHull ℝ _ (mem_range_self (e 0)))
     (subset_convexHull ℝ _ (mem_range_self (e 1)))
     (openSegment_subset_segment _ _ _ hz.1)
-  exact ⟨U, hTU, hweak, z, hzhull, hstrict z hz⟩
+  exact ⟨U, hTU, hweak, z, hzhull, hstrict z hz.1⟩
 
 /-- Every full triangulation can be improved towards the unique lower
     triangulation, giving connectivity of the flip graph. -/

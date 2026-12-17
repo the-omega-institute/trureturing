@@ -20,7 +20,7 @@ A full triangulation exists. Any two full triangulations of the same point set c
 
 Choose generic lifting heights near the squared Euclidean norm. The small perturbation keeps all input vertices exposed, and the lower faces project to a full triangulation. Four lifted points are never coplanar, even when four projected points lie on a common circle.
 
-The affine planes of the triangles define a height function over the hull. If a face plane is too high at a vertex, a segment from inside that triangle to the vertex meets a downward bend. Exposure of the four vertices at the bend guarantees that the two diagonals properly cross. Flipping lowers the height strictly at the intersection of the two open diagonals and weakly lowers it throughout the convex hull. Finiteness and the uniqueness of the lower triangulation give a path from each triangulation to the same terminal mesh.
+The affine planes of the triangles define a height function over the hull. If a face plane is too high at a vertex, a segment from inside that triangle to the vertex meets a downward bend. Exposure of the four vertices at the bend guarantees that the two diagonals properly cross. Flipping lowers the height strictly along the open replacement diagonal and weakly lowers it throughout the convex hull. Finiteness and the uniqueness of the lower triangulation give a path from each triangulation to the same terminal mesh.
 
 ## References
 
