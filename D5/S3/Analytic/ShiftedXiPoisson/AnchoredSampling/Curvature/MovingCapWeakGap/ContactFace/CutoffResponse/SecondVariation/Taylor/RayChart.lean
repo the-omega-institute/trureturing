@@ -25,22 +25,22 @@ noncomputable section
 private def timeProjection : (Fin 2 → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj 0
 
-private def rayProjection (slope : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
+def rayProjection (slope : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
   ContinuousLinearMap.pi ![timeProjection, slope • timeProjection]
 
-private theorem rayProjection_apply (slope : ℝ) (z : Fin 2 → ℝ) :
+theorem rayProjection_apply (slope : ℝ) (z : Fin 2 → ℝ) :
     rayProjection slope z = ![z 0,slope*z 0] := by
   ext i
   fin_cases i <;> rfl
 
-private def timeVariable : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
-private def directionVariable : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1
+def timeVariable : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
+def directionVariable : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1
 
 def rayDepth (rho k slope : ℝ) (i : Fin 2) : MvPolynomial (Fin 2) ℝ :=
   MvPolynomial.bind₁ ![timeVariable, MvPolynomial.C slope*timeVariable]
     ((stationarySeries (stationaryGradientSeries rho k) (stationaryCurvature rho) 3 i).truncTotal 4)
 
-private theorem rayDepth_eval (rho k slope : ℝ) (i : Fin 2) (z : Fin 2 → ℝ) :
+theorem rayDepth_eval (rho k slope : ℝ) (i : Fin 2) (z : Fin 2 → ℝ) :
     (rayDepth rho k slope i).eval z =
       ((stationarySeries (stationaryGradientSeries rho k) (stationaryCurvature rho) 3 i).truncTotal 4).eval
         (rayProjection slope z) := by
