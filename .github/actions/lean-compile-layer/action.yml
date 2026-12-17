@@ -14,6 +14,7 @@ runs:
       with:
         global-json-file: global.json
     - name: Set up Mise for the compiler layer managed assembly
+      if: env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       with:
         version: 2026.11.12
@@ -22,6 +23,7 @@ runs:
         cache: false
         env: false
     - name: Select the published StrataLint.Lean assembly
+      if: env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       shell: bash
       env:
         MISE_ACTIVATE_AGGRESSIVE: "1"
