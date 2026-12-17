@@ -10,6 +10,11 @@ internal sealed class FaultVisibilityPostSubcubicMutualDocument : IScribeDocumen
         "Take m = k + 7 if k + 7 ≤ ⌊(3n − 3)/2⌋. Otherwise take m = k + 8 if " +
         "k + 8 ≤ ⌊3n/2⌋, then m = k + 9 if k + 9 ≤ ⌊(3n + 3)/2⌋, and m = k + 10 " +
         "if all three tests fail. The value is attained.";
+    private const string TwoCenterStatement =
+        "For natural n and k with n ≥ 100 and 2n − 13 ≤ k ≤ 2n − 10, the greatest " +
+        "cardinality of a MutualShortest selection in K(n, 2) is (n choose 2) − m. " +
+        "The attained omission counts at k = 2n − 13, 2n − 12, 2n − 11, and 2n − 10 " +
+        "are respectively m = 2n − 4, 2n − 4, 2n − 4, and 2n − 3.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/SetFamilies/cicerone2026faultvisibility");
 
@@ -31,5 +36,20 @@ internal sealed class FaultVisibilityPostSubcubicMutualDocument : IScribeDocumen
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("cicerone-2026-kneser-post-subcubic-mutual"),
+                    ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("kneser-two-center-mutual-exact"),
+                DeclarationHandle.Create(
+                    "D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual.mutual_two_center_exact"),
+                H("Mutual maximum with two-center omissions"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text(TwoCenterStatement)),
+                    Paragraph(Text("In this range of Cicerone's Problem 1, the vertices of K(n, 2) are ground pairs and adjacency is disjointness. MutualShortest requires k + 1 internally disjoint shortest paths in the original graph for each distinct nonadjacent pair of selected vertices, with all internal vertices outside the selection.")),
+                    Paragraph(Text("Omit every pair joining two fixed centers to the other n − 2 points. At k = 2n − 10 also omit the pair of centers. A triple meeting a center spans at least two omitted edges. Each triple on the other points meets exactly six omitted edges and leaves at least k + 1 disjoint omitted pairs. Taking the complement gives attainment.")),
+                    Paragraph(Text("For the first three values of k, retaining a subfamily of the shortest paths gives the mutual condition at k = 2n − 14. The preceding interval already requires at least 2n − 4 omissions there.")),
+                    Paragraph(Text("At the fourth value, a larger selection could be thinned to 2n − 4 omissions. Every triple spanning at most one omitted edge would then have to meet at most five omitted edges. A universal vertex leaves a graph with n − 3 edges and a residual cap of two, contradicting the residual bound. If every vertex lies in such a triple, all degrees are at most five and the degree sum yields three independent vertices of degree at least two. In the remaining case a vertex outside every such triple and a nonneighbor are adjacent to all other vertices. Their edges exhaust the graph, and three of the other vertices meet six edges."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cicerone-2026-kneser-two-center-mutual"),
                     ResolutionKind.Proved)))));
 }
