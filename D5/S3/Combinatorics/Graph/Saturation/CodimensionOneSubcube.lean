@@ -328,10 +328,12 @@ private theorem codimension_one_copies {m : ℕ} (c : EdgeSet (m + 1)) :
 
 private theorem edge_direction {n : ℕ} {u v : Vertex n} (h : hammingDist u v = 1) :
     ∃ i : Fin n, ∀ j, u j ≠ v j ↔ j = i := by
-  change (univ.filter fun i => u i ≠ v i).card = 1 at h
-  obtain ⟨i, hi⟩ := card_eq_one.mp h
-  exact ⟨i, fun j => by simpa only [mem_filter, mem_univ, true_and, mem_singleton]
-    using ((Finset.ext_iff.mp hi) j)⟩
+  obtain ⟨i, rfl⟩ := (hamming_one_iff_toggle u v).mp h
+  refine ⟨i, fun j => ?_⟩
+  by_cases hj : j = i
+  · subst j
+    cases hbit : u i <;> simp [toggle, hbit]
+  · simp [toggle, hj]
 
 private theorem facet_pair {n : ℕ} {u v : Vertex n} {i : Fin n} {b : Bool}
     (h : hammingDist u v = 1) :
