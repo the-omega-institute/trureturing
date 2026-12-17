@@ -13,7 +13,7 @@ motivation_gids:
 ## Problem
 
 For all natural numbers $k,n$ with $60\le k$ and
-$k+9\le n\le 2k+5$, the greatest attainable size of a outer
+$k+9\le n\le 2k+5$, the greatest attainable size of an outer
 set $X$ in the original $K(n,2)$ is $\binom{n}{2}-k-7$.
 The vertices of $K(n,2)$ are the two-element ground subsets, with
 adjacency given by disjointness. Every distinct nonadjacent pair

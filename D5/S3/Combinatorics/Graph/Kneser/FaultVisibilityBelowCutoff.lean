@@ -50,21 +50,12 @@ private def internal (T : Finset V) : Finset (Sym2 V) :=
 private theorem incidence_inter (a b : V) (hab : a ≠ b) :
     G.incidenceFinset a ∩ G.incidenceFinset b =
       if G.Adj a b then {s(a, b)} else ∅ := by
-  ext e
-  simp only [Finset.mem_inter, G.incidenceFinset_eq_filter, Finset.mem_filter]
-  have hm := Sym2.mem_and_mem_iff (z := e) hab
-  by_cases h : G.Adj a b
-  · simp only [ite_eq_left h, Finset.mem_singleton]
-    constructor
-    · rintro ⟨⟨_, ha⟩, ⟨_, hb⟩⟩
-      exact hm.mp ⟨ha, hb⟩
-    · rintro rfl
-      exact ⟨⟨SimpleGraph.mem_edgeFinset.mpr h, Sym2.mem_mk_left a b⟩,
-        ⟨SimpleGraph.mem_edgeFinset.mpr h, Sym2.mem_mk_right a b⟩⟩
-  · simp only [ite_eq_right h, Finset.notMem_empty, iff_false]
-    rintro ⟨⟨he, ha⟩, ⟨_, hb⟩⟩
-    rw [hm.mp ⟨ha, hb⟩] at he
-    exact h (SimpleGraph.mem_edgeFinset.mp he)
+  apply Finset.coe_injective
+  split_ifs with h
+  · simpa only [Finset.coe_inter, G.coe_incidenceFinset, Finset.coe_singleton] using
+      G.incidenceSet_inter_incidenceSet_of_adj h
+  · simpa only [Finset.coe_inter, G.coe_incidenceFinset, Finset.coe_empty] using
+      G.incidenceSet_inter_incidenceSet_of_not_adj h hab
 
 private theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
