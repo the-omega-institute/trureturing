@@ -21,6 +21,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakG
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.BandRate
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ReferenceChart
 import Mathlib.Tactic
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Taylor.Coefficient
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.FaceLevel
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.ContactRatio
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.PolarMass
@@ -202,7 +203,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ClippingRadius
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ReferenceChart
-theorem actual_cutoff_quadratic_expansion :
+theorem actual_cutoff_quadratic_expansion_with_series :
     let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
       let (cap, weight, depth, direction) := input
       lineHessian (normalizeCost 1 0 weight cap) depth direction
@@ -241,6 +242,7 @@ theorem actual_cutoff_quadratic_expansion :
         b 0 = a ∧ ContDiffAt ℝ 2 b 0 ∧
         (let mass := fixedSignPolarMassOnRay rho k slope (√a+1) Wc x b
          ContDiffAt ℝ 2 mass 0 ∧ B₀ = iteratedDeriv 2 mass 0/2) ∧
+        (slope ≠ s → B₀ = NymanTaylor.reducedQuadraticCoefficient rho k s slope) ∧
         ∀ L ε : ℝ, 0 < L → 0 < ε → ∃ δ > 0, δ ≤ T ∧
           ∀ t : ℝ, 0 < t → t < δ →
           let w := k+slope*t
@@ -365,8 +367,35 @@ theorem actual_cutoff_quadratic_expansion :
     rw [abs_div,abs_of_pos hd₀,abs_mul]
     exact add_le_add ((div_le_iff₀ hd₀).mpr hi.2.2.2.2.2.2) le_rfl
 
-  obtain ⟨Bf, hBf₀, hBf, hBfDeriv, hBfRule⟩ := actual_face_level_smooth_on_ray
-    (slope := slope) hRoot (k := k) rfl hR hW'₀ hW' hBranch₀ hBranch hτ₀ hτ
+  let face (z : (ℝ × ℝ) × ℝ) :=
+    energyAverage rho ((z.1.1,z.1.2,branch z.1),z.1.2-W' z.1.1,(z.2,z.2-τ z.1))
+  let ray (t : ℝ) := (t,k+slope*t)
+  let rayDistance (t : ℝ) := (ray t).2-W' t
+  let rayEnergy (t r : ℝ) := normalizedReferenceExcess rho (ray t).2 (t,branch (ray t),(r,r))
+  let faceRemainder (B : ℝ → ℝ) :=
+    Asymptotics.IsLittleO (𝓝 0)
+      (fun t => B t-(a+NymanTaylor.faceCoefficient rho k s slope 1 0*t+
+        NymanTaylor.faceValueQuadratic rho k s slope*t^2)) (fun t => t^2)
+  have hFaceLevel : ∃ B : ℝ → ℝ, B 0 = a ∧ ContDiffAt ℝ 2 B 0 ∧
+      HasDerivAt B (fderiv ℝ face ((0,k),D/(H+D)) ((1,slope),0)) 0 ∧
+      (slope ≠ s → faceRemainder B) ∧
+      ∀ {I : Type} {l : Filter I} {t m : I → ℝ},
+        Tendsto t l (𝓝 0) →
+        Tendsto (fun i => (m i-(branch (ray (t i))).1)/rayDistance (t i)) l (𝓝 (D/(H+D))) →
+        (∀ᶠ i in l, rayDistance (t i) ≠ 0 ∧
+          movingGradient rho (ray (t i),branch (ray (t i))) = 0 ∧
+          ((branch (ray (t i))).2-(branch (ray (t i))).1)/rayDistance (t i) = τ (ray (t i)) ∧
+          IsMinOn (rayEnergy (t i)) (Icc (k-R) (k+R)) (m i)) →
+        ∀ᶠ i in l, rayEnergy (t i) (m i)/(rayDistance (t i))^2 = B (t i) := by
+    by_cases hEq : slope = s
+    · obtain ⟨B,hB₀,hB,hB',hRule⟩ := actual_face_level_smooth_on_ray
+        (slope := slope) hRoot (k := k) rfl hR hW'₀ hW' hBranch₀ hBranch hτ₀ hτ
+      exact ⟨B,hB₀,hB,hB',fun hNe => (hNe hEq).elim,hRule⟩
+    · obtain ⟨B,hB₀,hB,hB',hTaylor,hRule⟩ := NymanTaylor.actual_face_level_polynomial_on_ray
+        (slope := slope) hRoot (k := k) rfl hR hW'₀ hW' hUSlope hEq
+        hBranch₀ hBranch hStationary hRootW hτ₀ hτ hQuot
+      exact ⟨B,hB₀,hB,hB',fun _ => hTaylor,hRule⟩
+  obtain ⟨Bf,hBf₀,hBf,hBfDeriv,hBfTaylor,hBfRule⟩ := hFaceLevel
   have hPath : ∀ᶠ i in F, p i = (t i,k+slope*t i) :=
     hRay.mono fun _ hi => Prod.ext rfl hi
   have hCoords :
@@ -412,6 +441,11 @@ theorem actual_cutoff_quadratic_expansion :
     dsimp only [At,Aw]
     ring
   let B₀ := iteratedDeriv 2 Bm 0/2
+  have hB₀Series (hSlopeNe : slope ≠ s) :
+      B₀ = NymanTaylor.reducedQuadraticCoefficient rho k s slope :=
+    NymanTaylor.polar_quadratic_mass_matches_series hRoot (k := k) rfl hBranch hBranch₀ hStationary
+      hW' hUSlope hW'₀ hSlopeNe hRootW hBf hBf₀ (hBfTaylor hSlopeNe)
+      (show √a < S₀ by dsimp [S₀]; linarith)
   let polynomial (t : ℝ) := C₀+(At+slope*Aw)*t+B₀*t^2
   have hValue : Bm 0 = C₀ := hv
   have hTaylor : Tendsto (fun t => (Bm t-polynomial t)/t^2) (𝓝[>] 0) (𝓝 0) := by
@@ -475,7 +509,7 @@ theorem actual_cutoff_quadratic_expansion :
       Tendsto (fun i => (result i-Bm (t i))/(t i)^2+(Bm (t i)-polynomial (t i))/(t i)^2)
         F (𝓝 0)).congr' (Eventually.of_forall fun i => by ring)
   refine ⟨B₀,W',branch,Bf,hW'₀,hW',hWMatch,hBranch₀,hBranch,hStationary,hRootW,
-    hBf₀,hBf,⟨hBm,rfl⟩,?_⟩
+    hBf₀,hBf,⟨hBm,rfl⟩,hB₀Series,?_⟩
   intro L ε hL hε
   have hLim := (Metric.tendsto_nhds.mp hFinal (ε/2) (half_pos hε)).mono
     (fun i h => by simpa only [Real.dist_eq,sub_zero] using h)
@@ -559,6 +593,70 @@ theorem actual_cutoff_quadratic_expansion :
     ring
   rw [hSplit]
   exact (abs_add_le ..).trans ((add_le_add hZero hRate').trans (by ring_nf; linarith))
+
+
+theorem actual_cutoff_quadratic_expansion :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
+    ∀ {rho : ℝ}, anchorRadialNumerator rho = 0 →
+    let k := (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)
+    let H := 5 * anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let a := H*D/(H+D)
+    let G := jointSeparation rho (0,k,k)
+    let C₀ := 32*k*(√a)^3/(3*G*√H)
+    let α := 7*anchorScaleCoefficient rho 1-rho*deriv (fun r => anchorScaleCoefficient r 1) rho
+    let γ := 2*leadingGap rho 1-rho*deriv (fun r => leadingGap r 1) rho
+    let E₁₂ := k*α-3*γ/(2*k^4)
+    let s := (k^2*α+γ/k^3)/(2*D)-k^2
+    let At := C₀*(4*k-3*E₁₂/(H+D)+2*s*(D/(H+D))^2/k)
+    let Aw := -2*C₀*(D/(H+D))^2/k
+    let B₁ := 16*k*√a/(G*√H)
+    let energy (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
+      readH (capAt rho p, p.1^5, y.1, y.2)
+    let Q (p : ℝ × ℝ) := sInf (energy p '' cappedUnitDirections)
+    ∃ (W : ℝ → ℝ) (R T : ℝ), W 0 = k ∧ ContDiffAt ℝ 2 W 0 ∧ 0 < R ∧ 0 < T ∧
+      (∀ t w : ℝ, 0 < t → t < T → |w - k| < T →
+        (∃ y ∈ cappedUnitDirections, energy (t, w) y = Q (t, w) ∧
+          ∀ z ∈ cappedUnitDirections, energy (t, w) z = Q (t, w) →
+            z.1 = y.1 ∧ (z.1.2 = 1 ↔ w ≤ W t)) ∧
+        ∀ y ∈ cappedUnitDirections, energy (t, w) y = Q (t, w) → W t < w →
+          let E (r : ℝ) := normalizedReferenceExcess rho w (t, scaledDepth t y.1, (r, r))
+          ∃ m ∈ Ioo (k - R) (k + R), IsMinOn E (Icc (k - R) (k + R)) m ∧
+            ∀ r ∈ Icc (k - R) (k + R), E r = E m → r = m) ∧
+      HasDerivAt W s 0 ∧ ∀ slope : ℝ,
+        ∃ (B₀ : ℝ) (Wc : ℝ → ℝ) (x : ℝ × ℝ → ℝ × ℝ) (b : ℝ → ℝ),
+        Wc 0 = k ∧ ContDiffAt ℝ 2 Wc 0 ∧ (∀ᶠ t in 𝓝[>] 0, W t = Wc t) ∧
+        x (0,k) = (k,k) ∧ ContDiffAt ℝ 2 x (0,k) ∧
+        (∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) ∧
+        (∀ᶠ t in 𝓝 0, (x (t,Wc t)).2 = (x (t,Wc t)).1) ∧
+        b 0 = a ∧ ContDiffAt ℝ 2 b 0 ∧
+        (let mass := fixedSignPolarMassOnRay rho k slope (√a+1) Wc x b
+         ContDiffAt ℝ 2 mass 0 ∧ B₀ = iteratedDeriv 2 mass 0/2) ∧
+        ∀ L ε : ℝ, 0 < L → 0 < ε → ∃ δ > 0, δ ≤ T ∧
+          ∀ t : ℝ, 0 < t → t < δ →
+          let w := k+slope*t
+          W t < w →
+          ∀ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) →
+            let x := scaledDepth t y.1
+            let d := w-W t
+            let E (r : ℝ) := normalizedReferenceExcess rho w (t,x,(r,r))
+            ∀ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m →
+              E m/d^2 = b t ∧
+              ∀ ell ∈ Icc (-L) L,
+                let gate := contactSamples (energy (t,w)) y.2 (Q (t,w)+t^2*E m+t^4*d^2*ell)
+                let P := branchGate t (fun β => arcsin (t*β)) gate
+                let N := branchGate t (fun β => π-arcsin (t*β)) gate
+                |volume.real (P ∆ N)/(t*d^3)-(C₀+(At+slope*Aw)*t+(B₀+B₁*ell)*t^2)| ≤ ε*t^2 := by
+  intro readH rho hRoot k H D a G C₀ α γ E₁₂ s At Aw B₁ energy Q
+  obtain ⟨W,R,T,hW₀,hW,hR,hT,hRef,hSlope,hRay⟩ :=
+    actual_cutoff_quadratic_expansion_with_series hRoot
+  refine ⟨W,R,T,hW₀,hW,hR,hT,hRef,hSlope,?_⟩
+  intro raySlope
+  obtain ⟨B,Wc,x,b,hWc₀,hWc,hSame,hx₀,hx,hStat,hContact,hb₀,hb,hMass,_,hUniform⟩ :=
+    hRay raySlope
+  exact ⟨B,Wc,x,b,hWc₀,hWc,hSame,hx₀,hx,hStat,hContact,hb₀,hb,hMass,hUniform⟩
 
 end
 end
