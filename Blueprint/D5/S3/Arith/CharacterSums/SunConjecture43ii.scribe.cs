@@ -37,5 +37,8 @@ internal sealed class SunConjecture43iiDocument : IScribeDocumentDefinition
                         + "has both readings equal to 30 ≡ 17². At 41, the triangle (12, 35, 37) "
                         + "has perimeter 84 ≡ 17² and area 210 ≡ 13². These cases cover the "
                         + "range of Sun’s Conjecture 4.3(ii)."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sun-2015-conjecture-4-3-ii"),
+                    ResolutionKind.Proved)))));
 }
