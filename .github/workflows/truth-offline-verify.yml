@@ -145,7 +145,9 @@ jobs:
           project=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
           dotnet restore --locked-mode "$project"
           results=$(mktemp -d "$RUNNER_TEMP/truth-tests.XXXXXXXX")
+          unset TRUTH_RELEASE_NATIVE_DOCUMENTS
           dotnet test --no-restore -c Release "$project" \
+            --logger "console;verbosity=detailed" \
             --logger "trx;LogFileName=truth.trx" --results-directory "$results" \
             --filter 'FullyQualifiedName~AllNativeTruthPrograms|FullyQualifiedName~NativeDocumentsKeepResolvedEdgesAndUnresolvedCount|FullyQualifiedName~PublicationProjectsPackWithAnExternalLiteratureReference' \
             -- RunConfiguration.TreatNoTestsAsError=true xUnit.FailSkips=true
