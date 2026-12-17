@@ -22,14 +22,22 @@ def actual : Realization signature :=
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun a => nomatch a)
 
-abbrev arena (visibility : (n : ℕ) → Finset (Edge n) → ℕ → Prop) : Arena where
+abbrev mutualArena : Arena where
   signature := signature
   Law R := ∀ (k n : ℕ), 60 ≤ k → k + 9 ≤ n → n ≤ 2 * k + 5 →
-    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () n X = q ∧ visibility n X k}
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () n X = q ∧ MutualShortest X k}
+      (n.choose 2 - k - 7)
+
+abbrev outerArena : Arena where
+  signature := signature
+  Law R := ∀ (k n : ℕ), 60 ≤ k → k + 9 ≤ n → n ≤ 2 * k + 5 →
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () n X = q ∧ OuterShortest X k}
       (n.choose 2 - k - 7)
 
 private theorem rejected_law (visibility : (n : ℕ) → Finset (Edge n) → ℕ → Prop) :
-    ¬ (arena visibility).Law rejected := by
+    ¬ (∀ (k n : ℕ), 60 ≤ k → k + 9 ≤ n → n ≤ 2 * k + 5 →
+      IsGreatest {q : ℕ | ∃ X : Finset (Edge n), rejected.readout () n X = q ∧ visibility n X k}
+        (n.choose 2 - k - 7)) := by
   intro h
   obtain ⟨_, hcard, _⟩ := (h 60 69 (by decide) (by decide) (by decide)).1
   exact (by decide : (0 : ℕ) ≠ (69 : ℕ).choose 2 - 60 - 7) hcard
@@ -41,11 +49,11 @@ private theorem actual_depends : ObservationalDependence signature actual := by
   refine ⟨69, ∅, {e}, ?_⟩
   simp [actual, realize]
 
-def mutualSource : Registration (arena @MutualShortest) (type_of% (@mutual_below_cutoff_exact)) where
+def mutualSource : Registration mutualArena (type_of% (@mutual_below_cutoff_exact)) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@mutual_below_cutoff_exact, rejected, rejected_law @MutualShortest⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity (arena @MutualShortest).Law
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity mutualArena.Law
     actual rejected (rejected_law @MutualShortest)
   dependence := actual_depends
 
@@ -55,11 +63,11 @@ def mutualRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   realizationName := ``mutualSource
   realizationSource := none
   generated := false
-  arena := .source ⟨arena @MutualShortest⟩
-  objectArena := .source ⟨arena @MutualShortest⟩
+  arena := .source ⟨mutualArena⟩
+  objectArena := .source ⟨mutualArena⟩
   catalog := .anonymous
   localNames := false
-  realization := .source (arena @MutualShortest) ⟨mutualSource⟩
+  realization := .source mutualArena ⟨mutualSource⟩
   correspondence := {stage := .evidence, objectStage := .evidence}
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ X => X.card) (fun a => nomatch a))
@@ -82,11 +90,11 @@ def mutualRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   familyRecord := none
   options := #[]
 
-def outerSource : Registration (arena @OuterShortest) (type_of% (@outer_below_cutoff_exact)) where
+def outerSource : Registration outerArena (type_of% (@outer_below_cutoff_exact)) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@outer_below_cutoff_exact, rejected, rejected_law @OuterShortest⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity (arena @OuterShortest).Law
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity outerArena.Law
     actual rejected (rejected_law @OuterShortest)
   dependence := actual_depends
 
@@ -96,11 +104,11 @@ def outerRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   realizationName := ``outerSource
   realizationSource := none
   generated := false
-  arena := .source ⟨arena @OuterShortest⟩
-  objectArena := .source ⟨arena @OuterShortest⟩
+  arena := .source ⟨outerArena⟩
+  objectArena := .source ⟨outerArena⟩
   catalog := .anonymous
   localNames := false
-  realization := .source (arena @OuterShortest) ⟨outerSource⟩
+  realization := .source outerArena ⟨outerSource⟩
   correspondence := {stage := .evidence, objectStage := .evidence}
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ X => X.card) (fun a => nomatch a))
