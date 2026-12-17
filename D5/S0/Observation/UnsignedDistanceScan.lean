@@ -429,6 +429,10 @@ theorem classified {p M : Nat} {qs : List Nat}
     simp [top,Nat.lt_succ_of_le le]
   exact Or.inr ⟨j,divisibleRow _ _ _ j hd h⟩
 
+end PowerCoverage
+
+open LargeModulus ScanBridge PowerCoverage
+
 /-- Eighteen unsigned observations determine every coefficient in the family. -/
 theorem recovery {p : Nat} (hp : p.Prime) {a b : Row} (ha : Family p a) (hb : Family p b)
     (e : ∀ i : Slot, |scan a i.val| = |scan b i.val|) : a = b := by
@@ -442,5 +446,4 @@ theorem recovery {p : Nat} (hp : p.Prime) {a b : Row} (ha : Family p a) (hb : Fa
   obtain ⟨k,hk⟩ := y
   exact LargeModulus.unique (by omega : 34 < (M:ℤ)) hj hk e
 
-end PowerCoverage
 end D5.S0.Observation.UnsignedDistanceScan
