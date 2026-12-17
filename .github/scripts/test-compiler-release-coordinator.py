@@ -143,6 +143,32 @@ class MatrixActions:
 
 
 class CompilerReaderTests(unittest.TestCase):
+    def test_matrix_uses_protected_workflow_and_stops_on_failure(self):
+        self.assertEqual(controller.MATRIX_PROFILE, Path("release-workflow/Meta/compiler-matrix-publisher"))
+        with tempfile.TemporaryDirectory() as work:
+            profile = Path(work).resolve() / controller.MATRIX_PROFILE
+            profile.mkdir(parents=True)
+            (profile / "mise.toml").touch()
+            error = subprocess.CalledProcessError(1, "compose-compiler-matrix")
+            with (patch.object(controller, "MATRIX_PROFILE", profile),
+                  patch.object(subprocess, "check_output", side_effect=error) as run,
+                  patch.object(controller, "upload_matrix") as upload,
+                  patch.object(controller.GitHub, "submit") as submit):
+                github = object.__new__(controller.GitHub)
+                with self.assertRaisesRegex(ValueError, "compiler matrix rejected"):
+                    github.dispatch_group([(1, "shards", [0], {})])
+                upload.assert_not_called()
+                submit.assert_not_called()
+                run.assert_called_once()
+                command = run.call_args.args[0]
+                self.assertEqual(command[:-2], ["mise", "-q", "-C", str(profile), "exec",
+                                                "http:trureturing-compiler-cache", "--",
+                                                "trureturing-compiler-publication", "compose-compiler-matrix"])
+                env = run.call_args.kwargs["env"]
+                self.assertEqual(env["MISE_OVERRIDE_CONFIG_FILENAMES"], "mise.toml")
+                self.assertEqual(env["MISE_CEILING_PATHS"], str(profile.parent))
+                self.assertEqual(env["MISE_TRUSTED_CONFIG_PATHS"], str(profile / "mise.toml"))
+
     def test_read_and_resume_with_installed_compiler(self):
         with tempfile.TemporaryDirectory() as work, patch.object(controller, "compiler_reader", return_value="/pin/reader"):
             root = Path(work)
@@ -177,6 +203,20 @@ class CompilerReaderTests(unittest.TestCase):
 
 
 class ScheduleTests(unittest.TestCase):
+    def setUp(self):
+        profile = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
+        self.enterContext(patch.object(controller, "READY_PROFILE", profile))
+
+    def test_compiler_controller_takes_a_whole_wave_without_claiming_receipts(self):
+        plan, pending = example([[], [], [0, 1]], [[], [2]])
+        schedule = controller.Schedule(plan, pending, {})
+        batches = schedule.take_batches(1, 1, slots=3, limit=256)
+        self.assertEqual(batches, [["shards", [0]], ["units", [key(0)]], ["units", [key(1)]]])
+        self.assertEqual(schedule.waiting, {key(2)})
+        self.assertEqual(schedule.lanes, {1})
+        self.assertEqual(schedule.receipts, {})
+        self.assertEqual(schedule.take_batches(1, 1, slots=1, limit=1), [])
+
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_publication_plan_requires_a_source_archive_for_historical_tools(self):
         import yaml
@@ -473,9 +513,27 @@ class ScheduleTests(unittest.TestCase):
         pending["lane_units"]["0"] = [key(3)]  # The other physical piece was previously assembled.
         rows = {k: receipt(plan, k) for k in (key(0), key(1), key(4))}
         schedule = controller.Schedule(plan, pending, rows)
-        self.assertEqual(set(schedule.assignment_receipts("units", [key(1), key(2)])), {key(0), key(1)})
+        units, = schedule.receipt_groups(controller.READY_PROFILE, [["units", [key(1), key(2)]]], plan)
+        self.assertEqual(set(units), {key(0), key(1)})
         schedule.accept("units", [key(2), key(3)], {k: receipt(plan, k) for k in (key(2), key(3))})
-        self.assertEqual(set(schedule.assignment_receipts("shards", [0])), {key(0), key(1), key(2), key(3)})
+        shard, = schedule.receipt_groups(controller.READY_PROFILE, [["shards", [0]]], plan)
+        self.assertEqual(set(shard), {key(0), key(1), key(2), key(3)})
+
+    def test_retry_scopes_keep_order_across_dispatch_groups(self):
+        plan, pending = example([[], [0], []], [[1]])
+        rows = {k: receipt(plan, k) for k in (key(0), key(2))}
+        schedule = controller.Schedule(plan, pending, rows)
+        groups = [["shards", [0]]] * 256 + [["units", [key(2)]]]
+        projected = schedule.receipt_groups(controller.READY_PROFILE, groups, plan)
+        self.assertEqual(projected, [{key(0): rows[key(0)]}] * 256 + [{key(2): rows[key(2)]}])
+
+    def test_incomplete_receipt_scopes_prevent_dispatch(self):
+        plan, pending = example([[], []], [])
+        schedule = controller.Schedule(plan, pending, {})
+        with patch.object(schedule, "query", return_value=[[]]):
+            with self.assertRaises(ValueError):
+                schedule.receipt_groups(controller.READY_PROFILE,
+                                        [["units", [key(0)]], ["units", [key(1)]]], plan)
 
     def test_one_inventory_refresh_recovers_a_wave_of_failed_children(self):
         plan, pending = example([[], [], []], [])
@@ -680,6 +738,14 @@ class ScheduleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             schedule.accept("shards", [0], {"lanes": [False]})
 
+    def test_invalid_artifact_size_never_reaches_the_receipt_inventory(self):
+        plan, pending = example([[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        for size in (True, 0, 1 << 64):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "receipt"):
+                schedule.accept("units", [key(0)], {key(0): dict(receipt(plan, key(0)), bytes=size)})
+            self.assertEqual(schedule.receipts, {})
+
     def test_cycle_fails_without_dispatch(self):
         plan, pending = example([[1], [0]], [[0, 1]])
         with self.assertRaisesRegex(ValueError, "do not admit"):
@@ -849,6 +915,10 @@ class GitHubTransportTests(unittest.TestCase):
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
+        ready = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
+        self.enterContext(patch.object(controller, "READY_PROFILE", ready))
+        profile = Path(__file__).resolve().parents[2] / "Meta/compiler-matrix-publisher"
+        self.enterContext(patch.object(controller, "MATRIX_PROFILE", profile))
         self.github = object.__new__(controller.GitHub)
         self.github.repo = "owner/repo"
         self.github.workflow_id = 74
@@ -1009,26 +1079,31 @@ class ApiTests(unittest.TestCase):
         opaque = base64.b64encode(random.Random(1).randbytes(70_000)).decode()
         rows = {key(1): {"physical": [opaque]}}
         assignments = [(batch, "shards", [batch], rows) for batch in range(1, 257)]
-        def save(command, **options):
-            data = Path(command[-1]).read_bytes()
+        def save(digest, path):
+            data = path.read_bytes()
             manifest = json.loads(data)
+            self.assertEqual(data, json.dumps(manifest, separators=(",", ":"), sort_keys=True).encode("ascii"))
             self.assertEqual(len(manifest["batches"]), 256)
             self.assertEqual(manifest["receipts"], rows)
             self.assertEqual(data.count(opaque.encode()), 1)
             for batch, phase, values, _ in assignments:
                 self.assertEqual(manifest["batches"][str(batch)],
                                  dict(phase=phase, assignment=values, receipts=[key(1)]))
-            self.assertEqual(hashlib.sha256(data).hexdigest(), command[-2])
-            self.assertEqual(command[-3], "compiler-receipts-put")
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+            with patch.object(controller.subprocess, "run") as run:
+                original_upload(digest, path)
+                run.assert_called_once_with(["node", ".github/actions/lean-cache-shards/run.mjs",
+                                             "compiler-receipts-put", digest, str(path)], check=True)
+        original_upload = controller.upload_matrix
         self.github.json = Mock(return_value={"id": 91})
-        with patch.object(controller.subprocess, "run", side_effect=save) as upload:
+        with patch.object(controller, "upload_matrix", side_effect=save) as upload:
             self.assertEqual(self.github.dispatch_group(assignments), 91)
         upload.assert_called_once()
         self.github.json.assert_called_once()
         payload = self.github.json.call_args.kwargs["payload"]
         self.assertEqual(json.loads(payload["inputs"]["assignment"]),
                          [{"batch": n, "phase": "shards"} for n in range(1, 257)])
-        self.assertEqual(payload["inputs"]["bundle"], "sha256:" + upload.call_args.args[0][-2])
+        self.assertEqual(payload["inputs"]["bundle"], "sha256:" + upload.call_args.args[0])
         self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
 
     def test_matrix_rejects_duplicate_batches_and_conflicting_receipts_before_dispatch(self):
@@ -1057,17 +1132,17 @@ class ApiTests(unittest.TestCase):
             "8": dict(phase="units", assignment=[key(1)], receipts=[key(0)]),
             "9": dict(phase="shards", assignment=[0], receipts=[])}))
         size = len(json.dumps(payload).encode())
-        with (patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run") as upload,
+        with (patch.object(controller.time, "sleep"), patch.object(controller, "upload_matrix") as upload,
               patch.object(controller, "DISPATCH_INPUT_LIMIT", size)):
             self.github.dispatch_group(group)
             upload.assert_not_called()
             self.assertEqual(self.github.json.call_args.kwargs["payload"], payload)
-        with (patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run") as upload,
+        with (patch.object(controller.time, "sleep"), patch.object(controller, "upload_matrix") as upload,
               patch.object(controller, "DISPATCH_INPUT_LIMIT", size - 1)):
             self.github.dispatch_group(group)
             upload.assert_called_once()
             self.assertEqual(self.github.json.call_args.kwargs["payload"]["inputs"]["bundle"],
-                             "sha256:" + upload.call_args.args[0][-2])
+                             "sha256:" + upload.call_args.args[0])
 
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])

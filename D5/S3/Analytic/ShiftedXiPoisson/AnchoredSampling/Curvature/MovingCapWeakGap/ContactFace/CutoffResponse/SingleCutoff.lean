@@ -7,7 +7,6 @@
    digest: Weighted feasibility loss and volume remainder for one actual cutoff. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.ChartWindow
-import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SingleCutoffChart
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointGeometry
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.FaceMinimumChartVolume
@@ -17,6 +16,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakG
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchActiveRate
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FixedReference
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.BandRate
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ReferenceChart
 import Mathlib.Tactic
 
 
@@ -59,7 +59,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open MovingCapWeakGap.ContactBranchActiveRateGeometry
 
 
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SingleCutoffChart
+
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ReferenceChart
 
 theorem moving_cap_fixed_reference_single_cutoff_clipping :
     let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
@@ -141,129 +142,20 @@ theorem moving_cap_fixed_reference_single_cutoff_clipping :
   let F := comap p (𝓝 ((0, k) : ℝ × ℝ)) ⊓ 𝓟 S
   let _ : F.IsCountablyGenerated := by dsimp [F]; infer_instance
   have hp : Tendsto p F (𝓝 (0, k)) := tendsto_comap.mono_left inf_le_left
-  have ht : Tendsto t F (𝓝 0) := continuous_fst.continuousAt.tendsto.comp hp
-  have hw : Tendsto w F (𝓝 k) := continuous_snd.continuousAt.tendsto.comp hp
-  have hS : ∀ᶠ i in F, i ∈ S := (show ∀ᶠ i in 𝓟 S, i ∈ S from mem_principal_self _).filter_mono inf_le_right
-  have hWnear : Tendsto (fun i => W (t i)) F (𝓝 k) := by
-    rw [← show W 0 = k from hW₀]
-    exact hW.continuousAt.tendsto.comp ht
-  have hd : Tendsto d F (𝓝 0) := by simpa only [sub_self] using hw.sub hWnear
-  have he : Tendsto e F (𝓝 0) := by
-    simpa only [sub_self, abs_zero, add_zero] using (ht.add hd).add (hw.sub_const k).abs
-  have hLocal : ∀ᶠ i in F,
-      |(x i).2 - (x i).1| ≥ 0 ∧ ‖x i - (k, k)‖ ≤ K * (t i + |w i - k|) ∧
-        movingGradient rho ((t i, w i), x i) = 0 ∧
-        |((x i).2 - (x i).1) / d i - 1| ≤ K * (t i + |w i - k|) ∧
-        |E i (m i) / (d i)^2 - a| ≤ K * (t i + |w i - k|) ∧
-        m i ∈ Ioo (k - R) (k + R) ∧
-        |m i - (H * (x i).1 + D * (x i).2) / (H + D)| ≤ K * (t i + |w i - k|) * d i := by
-    filter_upwards [hS, hp.eventually hRef] with i hi h
-    obtain ⟨ht, hd, ⟨hy, hyQ⟩, hm, hMin, _⟩ := hi
-    obtain ⟨hClose, hGrad, hGap, r, hr, hrMin, hrUnique, hE, hPos⟩ :=
-      (h ht).2 (y i) hy hyQ (sub_pos.mp hd)
-    have hEr : E i (m i) = E i r :=
-      le_antisymm (hMin (Ioo_subset_Icc_self hr)) (hrMin hm)
-    have hmEq : m i = r := hrUnique _ hm hEr
-    exact ⟨abs_nonneg _, hClose, hGrad, hGap, hEr.symm ▸ hE, hmEq.symm ▸ hr,
-      hmEq.symm ▸ hPos⟩
-  have hBase : Tendsto (fun i => t i + |w i - k|) F (𝓝 0) := by
-    simpa only [sub_self, abs_zero, add_zero] using ht.add (hw.sub_const k).abs
-  have hBound : Tendsto (fun i => K * (t i + |w i - k|)) F (𝓝 0) := by simpa only [mul_zero] using hBase.const_mul K
-  have hClose : Tendsto x F (𝓝 (k, k)) := by
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    exact squeeze_zero' (.of_forall fun _ => norm_nonneg _) (hLocal.mono fun _ h => h.2.1) hBound
-  have hCapRatio : Tendsto (fun i => ((x i).2 - (x i).1) / d i) F (𝓝 1) := by
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    apply squeeze_zero' (.of_forall fun _ => norm_nonneg _) _ hBound
-    exact hLocal.mono fun _ h => by simpa only [Real.norm_eq_abs] using h.2.2.2.1
-  let b (ell : ℝ) (i : I) := E i (m i) / (d i)^2 + (t i)^2 * ell
-  have hB (ell : I → ℝ) (hEll : ∀ᶠ i in F, ell i ∈ Icc (-L) L) :
-      ∀ᶠ i in F, |b (ell i) i - a| ≤ (K + L) * e i := by
-    filter_upwards [hEll, hLocal, hS, ht.eventually (Iic_mem_nhds zero_lt_one)] with i hEll hLoc hi hti
-    have hte : t i ≤ e i := by dsimp [e]; linarith only [hi.2.1, abs_nonneg (w i - k)]
-    have hbase : t i + |w i - k| ≤ e i := by dsimp [e]; linarith only [hi.2.1]
-    have hEll' := abs_le.mpr hEll
-    have hTerm : |(t i)^2 * ell i| ≤ L * e i := by
-      rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
-      exact (mul_le_mul_of_nonneg_left hEll' (sq_nonneg _)).trans
-        (by rw [mul_comm]; apply mul_le_mul_of_nonneg_left _ hL.le
-            nlinarith only [mul_nonneg hi.1.le (sub_nonneg.mpr hti), hte])
-    calc
-      _ ≤ |E i (m i) / (d i)^2 - a| + |(t i)^2 * ell i| := by
-        convert abs_add_le (E i (m i) / (d i)^2 - a) ((t i)^2 * ell i) using 2
-        dsimp only [b]
-        ring
-      _ ≤ (K + L) * e i := by
-        rw [add_mul]
-        exact add_le_add (hLoc.2.2.2.2.1.trans (mul_le_mul_of_nonneg_left hbase hK)) hTerm
-  have hBand : ∀ᶠ i in F, |b (l i) i - a| ≤ (K + L) * e i ∧
-      b (l i) i - E i (m i) / (d i)^2 ≤ L * (t i)^2 := by
-    filter_upwards [hS, hB l (hS.mono fun _ h => h.2.2.2.2.2)] with i hi h
-    refine ⟨h,?_⟩
-    dsimp only [b]
-    rw [add_sub_cancel_left, mul_comm L]
-    exact mul_le_mul_of_nonneg_left hi.2.2.2.2.2.2 (sq_nonneg _)
-  have hLocalMin : ∀ᶠ i in F, IsLocalMin (E i) (m i) := by
-    filter_upwards [hS,hLocal] with i hi loc
-    exact hi.2.2.2.2.1.isLocalMin (Icc_mem_nhds loc.2.2.2.2.2.1.1 loc.2.2.2.2.2.1.2)
-  obtain ⟨c₀, hc₀, hGrowth⟩ := reference_face_growth_on_filter hRoot (k := k) rfl hK ht hw hd
-    (hS.mono fun _ hi => ⟨hi.1,hi.2.1⟩) hClose (hLocal.mono fun _ hi => hi.2.1)
-    (hLocal.mono fun _ hi => hi.2.2.2.2.2.2) hLocalMin
-  let dir (i : I) := movingJointDirection rho (capAt rho (t i, w i)) (w i) (t i, x i)
-  have hNear : ∀ᶠ i in F, 0 < t i ∧ 0 < d i ∧ t i ≤ e i ∧ d i ≤ e i ∧
-      |w i - k| ≤ max 1 K * e i ∧ ‖x i - (k, k)‖ ≤ max 1 K * e i ∧ movingGradient rho ((t i, w i), x i) = 0 := by
-    filter_upwards [hS, hLocal] with i hi h
-    obtain ⟨ht, hd, _, _, _⟩ := hi
-    have hE : 0 ≤ e i := by dsimp [e]; positivity
-    refine ⟨ht, hd, by dsimp [e]; linarith only [hd, abs_nonneg (w i - k)], by dsimp [e]; linarith only [ht, abs_nonneg (w i - k)],
-      ?_, ?_, h.2.2.1⟩
-    · exact (show |w i - k| ≤ e i by dsimp [e]; linarith only [ht, hd]).trans
-        (le_mul_of_one_le_left hE (le_max_left ..))
-    · exact h.2.1.trans (mul_le_mul (le_max_right ..)
-        (by dsimp [e]; linarith only [hd]) (by positivity) (hK.trans (le_max_right ..)))
-  have hCanonical : ∀ᶠ i in F, (depths (t i, x i), dir i) ∈ cappedUnitDirections ∧
-      contactHessian rho (p i) (depths (t i, x i), dir i) = contactInfimum rho (p i) := by
-    filter_upwards [hS, hp.eventually (capAt_admissible hRho),
-      (ht.prodMk_nhds (hw.prodMk_nhds hClose)).eventually (variable_depth_geometry hRho hk)] with i hi hCap hGeo
-    exact canonical_reference hRoot hRho hi.1 hCap.1 hCap.2 hi.2.2.1.1 hi.2.2.1.2 hGeo.1 hGeo.2.2
-  let V (ell : ℝ) (i : I) := volume.real (branchDisagreementEvent rho (w i) ((d i)^2 * b ell i) (dir i) (t i))
-  have hCapLower : ∀ᶠ i in F, 1 / 2 ≤ ((x i).2 - (x i).1) / d i :=
-    hCapRatio.eventually (Ici_mem_nhds (by norm_num))
-  obtain ⟨S₁,hS₁,C,hC,J,hJ,hModel⟩ := actual_cutoff_clipping_on_filter hRoot (k := k) rfl
-    hL.le (add_nonneg hK hL.le) hc₀ (hK.trans (le_max_right ..)) he
-    hNear hCanonical hCapLower hBand hGrowth
-  have hAgree : ∀ᶠ i in F, ∀ ell,
-      V ell i =
-        let gate := contactSamples (contactHessian rho (p i)) (y i).2
-          (contactInfimum rho (p i) + (t i)^2 * E i (m i) + (t i)^4 * (d i)^2 * ell)
-        let P := branchGate (t i) (fun β => arcsin (t i * β)) gate
-        let N := branchGate (t i) (fun β => π - arcsin (t i * β)) gate
-        volume.real (P ∆ N) := by
-    filter_upwards [hS, hCanonical, hp.eventually (moving_cap_contact_observation_independent hRoot)] with i hi hCan hInv
-    intro ell
-    have hLevel : contactInfimum rho (p i) + (d i)^2 * b ell i * (t i)^2 =
-        contactInfimum rho (p i) + (t i)^2 * E i (m i) + (t i)^4 * (d i)^2 * ell := by
-      dsimp only [b]
-      field_simp [hi.2.1.ne']
-      ring
-    obtain ⟨_, hAxis, _⟩ := hInv hi.1 (depths (t i, x i), dir i) hCan.1 hCan.2
-      (y i) hi.2.2.1.1 hi.2.2.1.2
-    have hGate : contactSamples (contactHessian rho (p i)) (y i).2
-        (contactInfimum rho (p i) + (d i)^2 * b ell i * (t i)^2) =
-        contactSamples (contactHessian rho (p i)) (dir i)
-        (contactInfimum rho (p i) + (d i)^2 * b ell i * (t i)^2) := by
-      rcases hAxis with hEq | hEq
-      · rw [hEq]
-      · rw [hEq]
-        exact contactSamples_neg (normalizeCost 1 0 ((t i)^5) (capAt rho (p i))) _
-          (contactInfimum rho (p i) + (d i)^2 * b ell i * (t i)^2)
-    dsimp only [V, branchDisagreementEvent]
-    change (volume.real _) = (volume.real _)
-    rw [← hLevel, hGate]
-    rfl
+  have hS : ∀ᶠ i in F, i ∈ S :=
+    (show ∀ᶠ i in 𝓟 S, i ∈ S from mem_principal_self _).filter_mono inf_le_right
+  let b (ell : ℝ) (i : I) := E i (m i)/(d i)^2+(t i)^2*ell
+  let dir (i : I) := movingJointDirection rho (capAt rho (t i,w i)) (w i) (t i,x i)
+  let V (ell : ℝ) (i : I) :=
+    volume.real (branchDisagreementEvent rho (w i) ((d i)^2*b ell i) (dir i) (t i))
+  obtain ⟨ht,hw,hd,he,hClose,hCapRatio,hBound,hLocal,hBand,hNear,hAgree,S₁,hS₁,C,hC,J,hJ,hModel⟩ :=
+    actual_cutoff_data_on_filter hRoot (k := k) rfl hK hL hW₀ hW.continuousAt
+      (m := m) (y := y) (l := l) hp hRef hS
+  have hS₁pos := (sqrt_nonneg a).trans_lt hS₁
+  change (∀ᶠ i in F, ∀ ell, V ell i = _) at hAgree
   have hPredicate := Filter.eventually_comap.mp (Filter.eventually_inf_principal.mp (hModel.and hAgree))
   obtain ⟨r,hr,hBall⟩ := Metric.eventually_nhds_iff_ball.mp hPredicate
-  refine ⟨C,hC,J,hJ,S₁,hS₁,min T r,lt_min hT hr,min_le_left ..,?_⟩
+  refine ⟨C,hC,J,hJ,S₁,hS₁pos,min T r,lt_min hT hr,min_le_left ..,?_⟩
   intro t₀ w₀ ht₀ htt hw₀ hAbove y₀ hy₀ hyQ x₀ d₀ E₀ m₀ hm₀ hMin ell hEll
   have hp₀ : (t₀, w₀) ∈ Metric.ball ((0, k) : ℝ × ℝ) r := by
     rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq, sub_zero, abs_of_pos ht₀]

@@ -196,6 +196,27 @@ const { spawnSync } = require('node:child_process');
 const args = process.argv.slice(2);
 const root = process.cwd();
 const profile = require('node:path').join(root, 'Meta/module-plan');
+const matrix = require('node:path').join(root, 'Meta/compiler-matrix');
+if (args[1] === matrix) {
+  const fs = require('node:fs');
+  const temp = name => require('node:path').join(process.env.RUNNER_TEMP, name);
+  assert.deepEqual(args, ['-C', matrix, 'exec', 'http:trureturing-compiler-cache',
+    '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'select-compiler-matrix',
+    temp('module-plan.json'), temp('compiler-bundle.json'), temp('compiler-receipts.json')]);
+  assert.equal(process.env.MISE_OVERRIDE_CONFIG_FILENAMES, 'mise.toml');
+  assert.equal(process.env.MISE_TRUSTED_CONFIG_PATHS, matrix + '/mise.toml');
+  assert.equal(process.env.MISE_CEILING_PATHS, root + '/Meta');
+  const bundle = JSON.parse(fs.readFileSync(args[11]));
+  assert.equal(JSON.parse(fs.readFileSync(args[10])).source, process.env.COMPILER_SOURCE);
+  assert.equal(bundle.receipts['a'.repeat(64)].version, 'verified');
+  const id = process.env.COMPILER_BATCH;
+  fs.appendFileSync('selector', id + '\\n');
+  if (process.env.REJECT_MATRIX) process.exit(7);
+  const { phase, assignment } = bundle.batches[id];
+  fs.writeFileSync(args[12], JSON.stringify(id === '10' ? bundle.receipts : {}));
+  process.stdout.write(JSON.stringify({ phase, assignment }));
+  process.exit(0);
+}
 const shards = require('node:path').join(root, 'Meta/compiler-shard-worker');
 if (args[1] === shards) {
   const fromTemp = file => require('node:path').join(process.env.RUNNER_TEMP, file);
@@ -1580,22 +1601,12 @@ else:
   await writeFile(join(root, 'lean-generation-v1-' + address), 'tampered');
   assert.match(execute().stderr, /corrupt Actions generation index/);
   env.COMPILER_BUNDLE = encode(bundle);
-  env.COMPILER_BATCH = '12';
-  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
-  env.COMPILER_BATCH = '10';
-  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
-  env.COMPILER_BATCH_PHASE = 'units';
-  bundle.batches[10].phase = 'shards';
-  env.COMPILER_BUNDLE = encode(bundle);
-  assert.match(execute().stderr, /differs from pinned plan/);
-  bundle.batches[10].phase = 'units';
-  bundle.batches[10].receipts = ['f'.repeat(64)];
-  env.COMPILER_BUNDLE = encode(bundle);
-  assert.match(execute().stderr, /invalid matrix prerequisite/);
-  bundle.batches[10].receipts = [];
-  bundle.batches[10].assignment = ['f'.repeat(64)];
-  env.COMPILER_BUNDLE = encode(bundle);
-  assert.match(execute().stderr, /differs from pinned plan/);
+  assert.equal(await readFile(join(root, 'selector'), 'utf8'), '10\n11\n11\n');
+  env.REJECT_MATRIX = '1';
+  const rejected = execute();
+  assert.notEqual(rejected.status, 0);
+  assert.equal(await readFile(join(root, 'selector'), 'utf8'), '10\n11\n11\n11\n');
+  assert.equal(await readFile(join(root, 'native-batches'), 'utf8'), '[0]\n[0]\n');
 });
 
 
