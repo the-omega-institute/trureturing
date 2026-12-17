@@ -41,7 +41,18 @@ def verify_worker(api, env):
     if not WORKER.fullmatch(title(args)) or int(args["lane"]) >= 64:
         raise ValueError("invalid report worker identity")
     parent = api.json("actions/runs/" + args["owner_run"])
-    if (parent.get("path") != ".github/workflows/" + WORKFLOW or parent["status"] != "in_progress"
+    # The initial verifier runs before checkout and installation. Reuse and
+    # publication recheck the same observations with the protected runtime.
+    runtime = env.get("TRURETURING_REPORT_WORKER_OWNER")
+    if runtime:
+        from report_schedule import timestamp_us
+        from restore_report_progress import _archive_checks
+        reader = _archive_checks(runtime)
+        identity = [int(args["owner_run"]), int(args["owner_attempt"]), args["phase"],
+                    int(args["batch"]), env.get("SOURCE"), parent]
+        if reader("report-worker-owner", [*identity, None, None]) != "parent":
+            raise ValueError("dispatch owner is not the active exclusive report publisher")
+    elif (parent.get("path") != ".github/workflows/" + WORKFLOW or parent["status"] != "in_progress"
             or parent["id"] != int(args["owner_run"]) or parent["run_attempt"] != int(args["owner_attempt"])
             or parent["repository"]["full_name"] != REPOSITORY or parent["head_repository"]["full_name"] != REPOSITORY
             or parent["head_branch"] != "dev" or not re.fullmatch("[0-9a-f]{40}", parent["head_sha"])
@@ -51,14 +62,28 @@ def verify_worker(api, env):
     artifact = api.json(f"actions/artifacts/{common.positive(env['ARTIFACT'])}")
     owner = artifact["workflow_run"]
     prefix, source, _ = artifact_stats(artifact["name"])
-    if ((source is not None and source != env.get("SOURCE")) or prefix != artifact_name(args["phase"], args["owner_attempt"], args["batch"])
+    if runtime:
+        assignment = [prefix, source, artifact["expired"], owner["id"], owner["head_sha"],
+                      artifact["digest"], timestamp_us(artifact["created_at"])]
+        if reader("report-worker-owner", [*identity, assignment, None]) != "artifact":
+            raise ValueError("batch artifact does not belong to the active report owner")
+    elif ((source is not None and source != env.get("SOURCE")) or prefix != artifact_name(args["phase"], args["owner_attempt"], args["batch"])
             or artifact["expired"] or owner["id"] != parent["id"] or owner["head_sha"] != parent["head_sha"]
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", artifact["digest"])):
         raise ValueError("batch artifact does not belong to the active report owner")
-    prefix = f"{REPOSITORY}/.github/workflows/ci-lean-report-source.yml@"
-    helpers = [r["sha"] for r in parent["referenced_workflows"] if r["path"] == prefix + r["sha"]
-               and r["ref"] == "refs/heads/dev" and re.fullmatch("[0-9a-f]{40}", r["sha"])]
+    if not runtime:
+        prefix = f"{REPOSITORY}/.github/workflows/ci-lean-report-source.yml@"
+        helpers = [r["sha"] for r in parent["referenced_workflows"] if r["path"] == prefix + r["sha"]
+                   and r["ref"] == "refs/heads/dev" and re.fullmatch("[0-9a-f]{40}", r["sha"])]
     jobs = api.json(f"actions/runs/{parent['id']}/attempts/{parent['run_attempt']}/jobs?per_page=100", pages=True)
+    if runtime:
+        rows = [[job["name"], job["run_id"], job["run_attempt"], job["status"],
+                 timestamp_us(job["started_at"]) if job.get("started_at") else None]
+                for page in jobs for job in page["jobs"]]
+        sha = reader("report-worker-owner", [*identity, assignment, rows])
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("report batch lacks its active phase coordinator or protected workflow revision")
+        return sha
     owners = [job for page in jobs for job in page["jobs"] if job["name"].removeprefix("writer / ") == args["phase"] + " / coordinate"
               and job["run_id"] == parent["id"] and job["run_attempt"] == parent["run_attempt"]
               and job["status"] == "in_progress"
