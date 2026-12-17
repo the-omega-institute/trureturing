@@ -262,6 +262,118 @@ private theorem residual_edge_bounds (hn : 99 ≤ Fintype.card V)
 
 end ActiveTriples
 
+section Leaves
+
+variable {n : ℕ}
+
+private abbrev Leaves (a : Fin n) := ↥(({a} : Set (Fin n))ᶜ)
+
+open scoped Classical in
+private theorem card_leaves (a : Fin n) : Fintype.card (Leaves a) = n - 1 := by
+  rw [Fintype.card_compl_set, Fintype.card_fin]
+  congr 1
+
+open scoped Classical in
+private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
+    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 := by
+  have hxa : x.val ≠ a := x.property
+  have hmem : a ∈ G.neighborFinset x.val := (G.mem_neighborFinset _ _).mpr (ha hxa.symm).symm
+  have hset : G.neighborFinset x.val ∩ (({a} : Set (Fin n))ᶜ).toFinset =
+      (G.neighborFinset x.val).erase a := by
+    ext v
+    simp [and_comm]
+  have h := congrArg Finset.card (G.map_neighborFinset_induce x)
+  rw [hset, card_map, card_erase_of_mem hmem, SimpleGraph.card_neighborFinset_eq_degree,
+    SimpleGraph.card_neighborFinset_eq_degree] at h
+  have hd : 0 < G.degree x.val := (ha hxa.symm).degree_pos_right
+  omega
+
+open scoped Classical in
+private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
+    (ha : G.IsUniversal a) {x y z : Leaves a} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    let H := G.induce ({a} : Set (Fin n))ᶜ
+    (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
+      (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 := by
+  intro H
+  have hxy' := Subtype.val_injective.ne hxy
+  have hxz' := Subtype.val_injective.ne hxz
+  have hyz' := Subtype.val_injective.ne hyz
+  have hi : (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card := by
+    rw [internal_triple_card G hxy' hxz' hyz', internal_triple_card H hxy hxz hyz]
+    congr 2
+  refine ⟨hi, ?_⟩
+  have h := touching_add_internal G hxy' hxz' hyz'
+  have h' := touching_add_internal H hxy hxz hyz
+  have hdx : G.degree x.val = H.degree x + 1 := leaf_degree G ha x
+  have hdy : G.degree y.val = H.degree y + 1 := leaf_degree G ha y
+  have hdz : G.degree z.val = H.degree z + 1 := leaf_degree G ha z
+  rw [hi, hdx, hdy, hdz] at h
+  omega
+
+open scoped Classical in
+private theorem active_triple_avoids_center (G : SimpleGraph (Fin n)) {a x y z : Fin n}
+    (ha : G.IsUniversal a) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hi : (internal G {x, y, z}).card ≤ 1) : x ≠ a ∧ y ≠ a ∧ z ≠ a := by
+  rw [internal_triple_card G hxy hxz hyz] at hi
+  refine ⟨?_, ?_, ?_⟩
+  · rintro rfl
+    rw [ite_eq_left (ha hxy), ite_eq_left (ha hxz)] at hi
+    omega
+  · rintro rfl
+    rw [ite_eq_left (ha hxy.symm).symm, ite_eq_left (ha hyz)] at hi
+    omega
+  · rintro rfl
+    rw [ite_eq_left (ha hxz.symm).symm, ite_eq_left (ha hyz.symm).symm] at hi
+    omega
+
+open scoped Classical in
+private theorem omission_capacity {n k d : ℕ} (hn : 100 ≤ n)
+    (hlo : (3 * n) / 2 < k + 10) (hhi : k + 10 ≤ 2 * n - 4) (hd : d ≤ 3)
+    {Y : Finset (Edge n)} (hy : Y.card = k + 6 + d) (hY : OmissionFeasible Y 2 k) :
+    d ≠ 0 ∧ k + 6 + d ≤ (3 * n + 3 * d - 6) / 2 := by
+  let G := omittedGraph Y
+  have hG : G.edgeFinset.card = k + 6 + d := (omitted_card Y).trans hy
+  have hcap : ActiveTouchCap G (5 + d) := by
+    intro T hT hI
+    have h := (omissionFeasible_iff_touching Y).mp hY T hT (by
+      change 2 + (internal G T).card ≤ 3
+      omega)
+    change (touching G T).card + (k + 1) ≤ Y.card at h
+    omega
+  obtain ⟨a, ha⟩ := universal_of_dense_activeTouchCap G (by simpa) (by
+    rw [Fintype.card_fin, hG]
+    omega) (by rw [Fintype.card_fin, hG]; omega)
+    (fun T hT hi => (hcap T hT hi).trans (by omega))
+  let H := G.induce ({a} : Set (Fin n))ᶜ
+  have hH : H.edgeFinset.card = k + 6 + d - (n - 1) := by
+    change (G.induce ({a} : Set (Fin n))ᶜ).edgeFinset.card = _
+    rw [G.card_edgeFinset_induce_compl_singleton, G.card_edgeFinset_deleteIncidenceSet,
+      (G.degree_eq_card_sub_one a).mpr ha, Fintype.card_fin, hG]
+  have hcapH : ActiveTouchCap H (2 + d) := by
+    intro T hT hI
+    obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+    obtain ⟨hi, ht⟩ := leaf_triple_counts G ha hxy hxz hyz
+    have h := hcap {x.val, y.val, z.val}
+      (by simp [Subtype.val_injective.ne hxy, Subtype.val_injective.ne hxz,
+        Subtype.val_injective.ne hyz]) (by rwa [hi])
+    change (touching G {x.val, y.val, z.val}).card =
+      (touching H {x, y, z}).card + 3 at ht
+    omega
+  obtain ⟨h₂, h₃, h₄, h₅⟩ := residual_edge_bounds H
+    (by rw [card_leaves]; omega) (by rw [card_leaves, hH]; omega)
+    (by rw [card_leaves, hH]; omega) (by omega) hcapH
+  have hd0 : d ≠ 0 := fun h => h₂ (by omega)
+  refine ⟨hd0, ?_⟩
+  have hsum : 2 * H.edgeFinset.card ≤ Fintype.card (Leaves a) + 3 * (d - 1) := by
+    rcases (show d = 1 ∨ d = 2 ∨ d = 3 by omega) with rfl | rfl | rfl
+    · simpa using h₃ rfl
+    · exact h₄ rfl
+    · exact h₅ rfl
+  rw [card_leaves, hH] at hsum
+  omega
+
+end Leaves
+
 end
 
 end D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
