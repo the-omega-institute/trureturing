@@ -26,7 +26,8 @@ theorem cancelling_coefficient_interval {rho k : ℝ} (hRoot : anchorRadialNumer
     (Bounds.mk 95.60426 95.60429).Holds
       (reducedQuadraticCoefficient rho k (contactSlope rho k) (cancellingSlope rho k)) := by
   have hNodes := finalBounds_sound (node := nodeBounds) (rho := rho) (k := k)
-  refine Bounds.of_refines (hNodes ?_) finalBounds_refine
+  refine Bounds.of_refines
+    (Bounds.of_refines (hNodes ?_) (Bounds.dyadic_refines 24 _)) finalBounds_refine
   intro small horizontal vertical shorter
   cases small <;> cases horizontal <;> cases vertical
 

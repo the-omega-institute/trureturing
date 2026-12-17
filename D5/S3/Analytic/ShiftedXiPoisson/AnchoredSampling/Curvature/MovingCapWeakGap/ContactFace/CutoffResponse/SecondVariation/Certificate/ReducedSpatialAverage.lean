@@ -53,7 +53,7 @@ theorem spatialAverage_retainSpatialOffset (P : MvPolynomial (Fin 7) ℝ)
   rw [eval_spatialAveragePolynomial, eval_spatialAveragePolynomial]
   apply intervalIntegral.integral_congr
   intro u _
-  simpa only [evaluate_retainSpatialOffset] 
+  simpa only [evaluate_retainSpatialOffset]
 
 
 end

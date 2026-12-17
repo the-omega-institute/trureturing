@@ -29,7 +29,8 @@ def nodeBounds (small horizontal vertical shorter : Bool) : Bounds :=
     | true, true, true => (Bounds111.node0, Bounds111.node1)
   if shorter then pair.2 else pair.1
 
-theorem finalBounds_refine : (finalBounds nodeBounds).refines ⟨95.60426,95.60429⟩ = true := by
+theorem finalBounds_refine :
+    ((finalBounds nodeBounds).dyadic 24).refines ⟨95.60426,95.60429⟩ = true := by
   decide +kernel
 
 end NymanTaylor.NodeCertificate
