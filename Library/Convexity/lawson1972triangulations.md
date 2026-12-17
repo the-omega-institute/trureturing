@@ -17,7 +17,9 @@ triage: anchor
 ## Verified locator
 
 Lawson, *Transforming triangulations*, Discrete Mathematics 3(4), 365–372.
-The publisher record identifies Lawson and the planar triangulation transformations.
+The publisher record is https://www.sciencedirect.com/science/article/pii/0012365X72900933
+(DOI 10.1016/0012-365X(72)90093-3). It identifies Lawson and the planar triangulation
+transformations.
 The Open Problems Project, Problem 28, under [Partial and Related Results](https://topp.openproblem.net/p28),
 explicitly states planar flip connectivity. The
 [fixed catalogue source](https://github.com/edemaine/topp/blob/f351b28cdf824f3863ab526ae230303789cee27f/Problems/P.000028)

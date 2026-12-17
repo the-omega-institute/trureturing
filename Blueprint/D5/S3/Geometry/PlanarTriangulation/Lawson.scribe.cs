@@ -1,10 +1,12 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.PlanarTriangulation;
 
 internal sealed class LawsonDocument : IScribeDocumentDefinition
 {
     private const string Declaration = "D5/S3/Geometry/PlanarTriangulation/Lawson.exists_and_connected";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/lawson1972triangulations");
+        LibraryNoteRef.Create("D5/L/Convexity/lawson1972triangulations");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Full planar triangulations exist and any two are connected by diagonal flips.",
