@@ -789,7 +789,11 @@ private theorem insertOrdered_pairwise {n : Nat} {table : ComparisonTable n}
       · exact h.trans hvu (hu w hw)
     · rename_i hvu
       have huv : table.before u v = true := by
-        simpa [ComparisonTable.adjacent, Bool.not_eq_true.mp hvu] using comp u (by simp)
+        have both := comp u (List.mem_cons_self ..)
+        change (table.before v u || table.before u v) = true at both
+        cases hbefore : table.before v u
+        · simpa [hbefore] using both
+        · exact (hvu hbefore).elim
       apply List.pairwise_cons.2
       refine ⟨?_, ih hrest (fun w hw => comp w (by simp [hw]))⟩
       intro w hw
@@ -838,7 +842,7 @@ private def recoverClique {n : Nat} (table : ComparisonTable n) (p : Nat) :
     List (Fin n) → Option (List (Fin n) × Recovery n)
   | [] => none
   | v :: rest =>
-    let chain : RankedChain n rest.length := (v :: rest).toVector
+    let chain : RankedChain n rest.length := ⟨(v :: rest).toArray, by simp⟩
     (recoverFromTable table (List.finRange n) chain p).map fun (height, path, vertices) =>
       (vertices, ⟨rest.length, chain, height, path⟩)
 
@@ -859,8 +863,21 @@ def Recovery.Valid {n : Nat} (rec : Recovery n) (table : ComparisonTable n)
   (∀ i j, i < j → j ≤ rec.last → table.before (rec.chain.vertex i) (rec.chain.vertex j) = true) ∧
   AcceptedPath (FixedFamily.intervalCount (List.finRange n) table.before rec.chain.vertex)
     rec.height p rec.path ∧
-  members = FixedFamily.assemble (List.finRange n) table.before rec.chain.vertex rec.height rec.path
+  members = FixedFamily.assemble (List.finRange n) table.before rec.chain.vertex rec.height rec.path ∧
+  ∀ (x y : Cut rec.last), (x, y) ∈ rec.path.zip rec.path.tail →
+    let v := rec.chain.vertex
+    let rank := List.finRange n
+    let piece := FixedFamily.forTransition rank table.before v rec.height x y
+    (v x.lo = v x.hi ∨ table.before (v x.lo) (v x.hi) = true) ∧
+    (v x.hi = v y.lo ∨ table.before (v x.hi) (v y.lo) = true) ∧
+    (v y.lo = v y.hi ∨ table.before (v y.lo) (v y.hi) = true) ∧
+    FixedFamily.fixedPadded? rank table.before (v x.lo) (v x.hi) (v y.lo) (v y.hi)
+      rec.height = some piece ∧
+    piece.Nodup ∧ piece.length = rec.height ∧
+    ∀ u ∈ piece, FixedFamily.inOpen table.before (v x.lo) (v y.hi) u = true
 
+set_option maxHeartbeats 1000000 in
+-- Abstract the array-to-list conversion before matching the long recovery certificate.
 private theorem recoverClique_correct {n p : Nat} {table : ComparisonTable n}
     (order : table.IsStrictOrder) (positive : 0 < p) {xs : List (Fin n)}
     (long : shortLimit p < xs.length)
@@ -871,7 +888,7 @@ private theorem recoverClique_correct {n p : Nat} {table : ComparisonTable n}
   cases xs with
   | nil => simp at long
   | cons v rest =>
-    let chain : RankedChain n rest.length := (v :: rest).toVector
+    let chain : RankedChain n rest.length := ⟨(v :: rest).toArray, by simp⟩
     have vertex (i : Nat) (hi : i ≤ rest.length) :
         chain.vertex i = (v :: rest)[i]'(by simpa using hi) := by
       simp [RankedChain.vertex, chain, show i < rest.length + 1 by omega]
@@ -892,20 +909,37 @@ private theorem recoverClique_correct {n p : Nat} {table : ComparisonTable n}
         have e : chain.vertex i = u := (vertex i hi').trans eq
         rcases comparables i hi' with same | a | b
         · exact (mem (same.trans e ▸ hu)).elim
-        · simp [e, ComparisonTable.adjacent, a] at blocked
-        · simp [e, ComparisonTable.adjacent, b] at blocked
+        · rw [e] at a
+          simp [ComparisonTable.adjacent, a] at blocked
+        · rw [e] at b
+          simp [ComparisonTable.adjacent, b] at blocked
     obtain ⟨height, path, members, output, low, high, accepted, assembled, contains⟩ :=
       recoverFromTable_of_bilinear table (List.finRange n) chain positive
         (by simpa [shortLimit] using long) (List.nodup_finRange n) (by simp)
         order.irrefl order.trans before chainMax
     refine ⟨members, ⟨rest.length, chain, height, path⟩, ?_, ?_, ?_⟩
     · simp [recoverClique, chain, output]
-    · exact ⟨low, by simpa using high, fun _ _ => before, accepted, assembled⟩
+    · refine ⟨low, by simpa using high, fun _ _ => before, accepted, assembled, ?_⟩
+      intro x y pair
+      have edge := accepted.2.2.2 (x, y) pair
+      have weak {i j : Nat} (le : i ≤ j) (hj : j ≤ rest.length) :
+          chain.vertex i = chain.vertex j ∨ table.before (chain.vertex i) (chain.vertex j) = true :=
+        (Nat.eq_or_lt_of_le le).elim (fun eq => Or.inl (congrArg chain.vertex eq))
+          (fun lt => Or.inr (before lt hj))
+      obtain ⟨key, nd, size, _, outer⟩ := FixedFamily.transition_has_fixed_padded
+        (before := table.before) (chain := chain.vertex)
+        (List.nodup_finRange n) (fun h₁ h₂ => order.trans h₁ h₂)
+        (fun h₁ h₂ => before h₁ h₂) high edge
+      refine ⟨weak x.bounds.1 x.bounds.2.2, weak edge.1 (Nat.le_trans y.bounds.1 y.bounds.2.2),
+        weak y.bounds.1 y.bounds.2.2, key, nd, size, ?_⟩
+      exact fun u hu => (List.mem_filter.1 (outer u hu)).2
     · intro u hu
       obtain ⟨i, hi, eq⟩ := List.getElem_of_mem hu
       have hi' : i ≤ rest.length := by simpa using hi
       exact ((vertex i hi').trans eq) ▸ contains i hi'
 
+set_option maxHeartbeats 1000000 in
+-- Keep the equality of the dependent recovery records explicit at the branch boundary.
 /-- Every valid input returns a containing list. The short branch returns the maximal
 clique itself. The long branch returns the certified rounded witness for that clique. -/
 theorem query_correct {n p : Nat} (table : ComparisonTable n) (input : Vector Bool n)
@@ -920,8 +954,12 @@ theorem query_correct {n p : Nat} (table : ComparisonTable n) (input : Vector Bo
   let extension := maximalExtension table input
   have cert := maximalExtension_certifies table input clique
   by_cases short : extension.clique.length ≤ shortLimit p
-  · exact ⟨⟨extension, extension.clique, none⟩, by simpa only [query, if_pos short], cert,
-      fun _ h => h, by simp [short]⟩
+  · refine ⟨⟨extension, extension.clique, none⟩, ?_, cert, fun _ h => h, ?_⟩
+    · change (if extension.clique.length ≤ shortLimit p then _ else _) = _
+      rw [ite_eq_left short]
+    · change (if extension.clique.length ≤ shortLimit p then _ else _)
+      rw [ite_eq_left short]
+      exact ⟨rfl, rfl⟩
   · let xs := orderClique table extension.clique
     have perm := orderClique_perm table extension.clique
     have max : ∀ v ∉ xs, ∃ u ∈ xs, table.adjacent v u = false := by
@@ -929,12 +967,20 @@ theorem query_correct {n p : Nat} (table : ComparisonTable n) (input : Vector Bo
       obtain ⟨u, hu⟩ := cert.2.2.2 v (fun h => absent (perm.mem_iff.mpr h))
       exact ⟨u, perm.mem_iff.mpr (cert.2.2.1 v u hu).1, (cert.2.2.1 v u hu).2⟩
     obtain ⟨members, rec, found, valid, contains⟩ := recoverClique_correct order positive
-      (xs := xs) (by simpa only [perm.length_eq] using Nat.lt_of_not_ge short)
+      (xs := xs) (by
+        change shortLimit p < (orderClique table extension.clique).length
+        rw [perm.length_eq]
+        exact Nat.lt_of_not_ge short)
       (orderClique_pairwise order cert.1) max
     refine ⟨⟨extension, members, some rec⟩, ?_, cert, ?_, ?_⟩
     · change (if extension.clique.length ≤ shortLimit p then _ else _) = _
-      simp [short, ← show xs = orderClique table extension.clique from rfl, found]
+      rw [ite_eq_right short]
+      change (recoverClique table p xs).map _ = _
+      rw [found]
+      rfl
     · exact fun _ hu => contains (perm.mem_iff.mpr hu)
-    · simpa only [if_neg short] using ⟨rec, rfl, valid⟩
+    · change (if extension.clique.length ≤ shortLimit p then _ else _)
+      rw [ite_eq_right short]
+      exact ⟨rec, rfl, valid⟩
 
 end D5.S3.Combinatorics.Graph.Comparability.Fast
