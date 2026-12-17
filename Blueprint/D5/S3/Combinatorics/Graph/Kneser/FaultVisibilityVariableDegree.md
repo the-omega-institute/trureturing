@@ -1,8 +1,8 @@
-# Exact outer Kneser visibility on variable-degree intervals
+# Exact outer Kneser visibility on post-subcubic and variable-degree intervals
 
 ## Abstract
 
-An attained piecewise formula for outer fault-tolerant visibility in K(n, 2) on variable-degree intervals.
+Attained piecewise formulas for outer fault-tolerant visibility in K(n, 2) on post-subcubic and variable-degree intervals.
 
 **Theorem 1.1 (Exact outer maximum).**
 
@@ -32,7 +32,32 @@ At (n, d, k) = (49, 4, 86), the first cap gives 100 omissions and the outer maxi
 
 This uniform outer interval is a partial resolution of Problem 1 in Cicerone (arXiv:2612.20000v1). Theorem 6.8 starts at n = 2k + 6, and the source's high-fault mutual endpoint and finite table have different scopes. The preceding exact outer results concern separate fault or order ranges. Bounded searches of arXiv, OpenAlex and repository declarations found no covering exact result. The linear order threshold here is sufficient. Its optimal value and literature priority beyond the checked sources remain unverified. Cyclic nearest-neighbor and antipodal constructions are classical.
 
+**Theorem 1.2 (Exact post-subcubic outer maximum).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_postSubcubic_exact`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_postSubcubic_exact` (`✓ std3`). ∎
+
+*Resolves.* `Problems/cicerone-2026-kneser-post-subcubic-outer` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_postSubcubic_exact`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-post-subcubic-outer","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_postSubcubic_exact","resolution_kind":"proved"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Serafino Cicerone (2026). *Co-degree conditions for fault-tolerant mutual-visibility problems in graphs of diameter two*. DOI: [10.48550/arXiv.2612.20000](https://doi.org/10.48550/arXiv.2612.20000). URL: <https://arxiv.org/abs/2612.20000v1>.
+
+*Commentary.*
+
+Let n and k be natural numbers with n ≥ 61, ⌊3n/2⌋ < k + 10 and k + 13 ≤ 2n. Set j = k + 10 − ⌊3n/2⌋. The greatest attainable cardinality under OuterShortest is (n choose 2) − (k + 11) if j = 1 or if j = 2 and n is odd. In the remaining cases with j ≤ 3 it is (n choose 2) − (k + 12). For j ≥ 4 it is (n choose 2) − (k + 13).
+
+Each distinct nonadjacent pair with at least one selected endpoint needs k + 1 internally disjoint shortest paths in the original K(n, 2) whose internal vertices are outside the selection. For the upper bound, thin a putative larger selection to k + 10, k + 11, or k + 12 omissions according to the branch. The corresponding active-triple touch caps of 9, 10, and 11 bound the edge counts by ⌊3n/2⌋, ⌊(3n + 5)/2⌋, and ⌊(3n + 10)/2⌋. The last violated capacity forces one more omission.
+
+For attainment in the first two branches, take one or two disjoint five-cliques and put a cycle and a matching of offset ⌊q/2⌋ on the remaining q vertices. These graphs attain the capacities at touch caps 10 and 11 even when q is odd. In the last branch, the square of the n-cycle has 2n edges and touch cap 12. In each case retain exactly the required number of omitted edges.
+
+This settles the outer branch of Problem 1 in Cicerone (arXiv:2612.20000v1) on the stated interval. The strict lower endpoint follows the subcubic interval, and k + 13 ≤ 2n ends the interval just before the degree-four range begins. At j = 2, the maximum is 1736 for (n, k) = (61, 83) and 1794 for (n, k) = (62, 85).
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_postSubcubic_exact`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_variableDegree_exact`
 - Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval](FaultVisibilityInterval.md)
