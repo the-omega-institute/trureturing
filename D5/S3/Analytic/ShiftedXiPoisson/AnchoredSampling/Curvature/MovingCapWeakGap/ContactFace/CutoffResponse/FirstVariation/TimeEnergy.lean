@@ -18,7 +18,6 @@ noncomputable section
 
 set_option maxHeartbeats 3000000
 
-
 section
 
 open Set Filter Real
@@ -140,19 +139,89 @@ open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCurve (leadingProfile leading_gradient_derivative)
 
+theorem stationary_contact_germ {rho k : ℝ} {x : ℝ × ℝ → ℝ × ℝ}
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
+    (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) :
+    ContDiffAt ℝ 2 x (0,k) ∧ ∀ᶠ w in 𝓝 k, x (0,w) = (k,w) := by
+  obtain ⟨_,_,_,_,_,_,_,_,branch,_,hBranch,_,hUnique,hZero⟩ :=
+    moving_stationary_branch hRoot hk
+  have near : Tendsto (fun p : ℝ × ℝ => (p,x p)) (𝓝 (0,k)) (𝓝 ((0,k),(k,k))) := by
+    rw [← hx₀]
+    exact tendsto_id.prodMk_nhds hx.tendsto
+  have hxEq : x =ᶠ[𝓝 (0,k)] branch := by
+    filter_upwards [near.eventually hUnique,hStat] with p hu hstat
+    exact (hu.mp hstat).symm
+  have line : Tendsto (fun w : ℝ => ((0:ℝ),w)) (𝓝 k) (𝓝 (0,k)) :=
+    tendsto_const_nhds.prodMk_nhds tendsto_id
+  refine ⟨hBranch.congr_of_eventuallyEq hxEq, ?_⟩
+  filter_upwards [line.eventually hxEq,hZero] with w hxw hw
+  exact hxw.trans hw
+
+theorem actual_cutoff_contact_root_of_ratio
+    {k : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ} {τ : ℝ × ℝ → ℝ}
+    (hW₀ : W 0 = k) (hW : ContinuousAt W 0)
+    (hx : ContDiffAt ℝ 1 x (0,k)) (hτ : ContDiffAt ℝ 1 τ (0,k))
+    (hMatch : ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 → ((x p).2-(x p).1)/(p.2-W p.1) = τ p) :
+    ∀ᶠ t in 𝓝 0, (x (t,W t)).2 = (x (t,W t)).1 := by
+  obtain ⟨O,hO,hOpen,hAt⟩ := mem_nhds_iff.mp hMatch
+  have hPath : Tendsto (fun t : ℝ => (t,W t)) (𝓝 0) (𝓝 (0,k)) := by
+    rw [← hW₀]
+    exact tendsto_id.prodMk_nhds hW.tendsto
+  filter_upwards [hPath.eventually (hOpen.mem_nhds hAt),
+    hPath.eventually (hx.eventually (by norm_num)),hPath.eventually (hτ.eventually (by norm_num))] with t ht hxt hτt
+  let line (w : ℝ) := (t,w)
+  have hLine : Tendsto line (𝓝[>] W t) (𝓝 (t,W t)) :=
+    tendsto_const_nhds.prodMk_nhds (tendsto_id.mono_left nhdsWithin_le_nhds)
+  let G (w : ℝ) := (x (t,w)).2-(x (t,w)).1
+  let K (w : ℝ) := (w-W t)*τ (t,w)
+  have hX := hxt.continuousAt.tendsto.comp hLine
+  have hL : Tendsto G (𝓝[>] W t) (𝓝 (G (W t))) :=
+    (continuous_snd.tendsto _ |>.comp hX).sub (continuous_fst.tendsto _ |>.comp hX)
+  have hR : Tendsto K (𝓝[>] W t) (𝓝 (K (W t))) :=
+    (tendsto_id.sub_const (W t) |>.mono_left nhdsWithin_le_nhds).mul
+      (hτt.continuousAt.tendsto.comp hLine)
+  have hEq : G =ᶠ[𝓝[>] W t] K := by
+    filter_upwards [hLine.eventually (hOpen.mem_nhds ht),
+      self_mem_nhdsWithin (s := Ioi (W t))] with w hw hgt
+    have hgt' : W t < w := hgt
+    have h := hO hw hgt'.ne'
+    change ((x (t,w)).2-(x (t,w)).1)/(w-W t) = τ (t,w) at h
+    exact (div_eq_iff (sub_ne_zero.mpr hgt'.ne')).mp h |>.trans (mul_comm _ _)
+  have h := tendsto_nhds_unique_of_eventuallyEq hL hR hEq
+  exact sub_eq_zero.mp (by simpa [G,K] using h)
+
+theorem contact_ratio_at_zero {k : ℝ} {W : ℝ → ℝ}
+    {x : ℝ × ℝ → ℝ × ℝ} {τ : ℝ × ℝ → ℝ}
+    (hW₀ : W 0 = k) (hτ : ContinuousAt τ (0,k))
+    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
+    (hMatch : ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 → ((x p).2-(x p).1)/(p.2-W p.1) = τ p) :
+    τ (0,k) = 1 := by
+  have hLine : Tendsto (fun w : ℝ => ((0:ℝ),w)) (𝓝[>] k) (𝓝 (0,k)) :=
+    tendsto_const_nhds.prodMk_nhds (tendsto_id.mono_left nhdsWithin_le_nhds)
+  have hEq : (fun w : ℝ => τ (0,w)) =ᶠ[𝓝[>] k] (fun _ => (1:ℝ)) := by
+    filter_upwards [hLine.eventually hMatch,hxLine.filter_mono nhdsWithin_le_nhds,
+      self_mem_nhdsWithin (s := Ioi k)] with w hm hxw hw
+    have hne : w ≠ k := (show k < w from hw).ne'
+    have h := hm (show w ≠ W 0 by rwa [hW₀])
+    simpa only [hxw,hW₀,div_self (sub_ne_zero.mpr hne)] using h.symm
+  exact tendsto_nhds_unique_of_eventuallyEq (hτ.tendsto.comp hLine) tendsto_const_nhds hEq
+
 theorem stationary_branch_time_jet {rho k : ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hkDef : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     {x : ℝ × ℝ → ℝ × ℝ}
-    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w)) :
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
+    (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) :
     let A (z : ℝ) := anchorScaleCoefficient z 1
     let b (z : ℝ) := leadingGap z 1
     let D := radialCoefficient rho rho 1
     let m := k^2*(7*A rho-rho*deriv A rho)+(2*b rho-rho*deriv b rho)/k^3
     ∀ᶠ w in 𝓝 k, HasDerivAt (fun t => x (t,w)) (-k*w,-m/(2*D)) 0 := by
   intro A b D m
+  have hx := (stationary_contact_germ hRoot hkDef hx₀ hx hStat).1
+  have hxLine := (stationary_contact_germ hRoot hkDef hx₀ hx.continuousAt hStat).2
   obtain ⟨hRho,hA,_,hD,hk,hScale,_,_,_⟩ := moving_stationary_branch hRoot hkDef
   have hAxis : Tendsto (fun w : ℝ => ((0:ℝ),w)) (𝓝 k) (𝓝 (0,k)) :=
     tendsto_const_nhds.prodMk_nhds tendsto_id
@@ -225,7 +294,7 @@ section
 open Filter
 open scoped Topology
 
-noncomputable def stationaryTimeProfile (A D k alpha gamma beta r q : ℝ) : ℝ :=
+private noncomputable def stationaryTimeProfile (A D k alpha gamma beta r q : ℝ) : ℝ :=
   r^2*(7*k*A+alpha*(q-k))+(q-k)^2*(7*k*D+beta*(q-k))+
     (2*k*(2*A*k^5/3)+gamma*(q-k))/r^3-
     k^2*(2*A*r-3*(2*A*k^5/3)/r^4)-(k^2*alpha+gamma/k^3)*(q-k)
@@ -329,7 +398,6 @@ open FixedCapAnchorRadial FixedCapWeakGap
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSlope (movingCap_hasDerivAt moving_profile_time_derivative)
-
 
 private theorem moving_profile_along_stationary_velocity
     {rho k : ℝ} {r q : ℝ} {z : ℝ → ℝ × ℝ}
@@ -445,17 +513,15 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume MovingCapWeakGap.ContactFace.UpperFaceMinimum
-open MovingCapWeakGap.ContactBranchVariableGeometry (CapRotation)
-open MovingCapWeakGap.ContactBranchJointGeometry (axis_coordinates_smooth)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchVariableGeometry (CapRotation)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointGeometry (axis_coordinates_smooth)
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
-
 
 private theorem actual_centered_energy_time_jet
     {rho k : ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (q : ℝ × ℝ) :
     let A := anchorScaleCoefficient rho 1
@@ -500,7 +566,7 @@ private theorem actual_centered_energy_time_jet
     intro hd
     exact (hp hd hS).1.symm
   have hAtVel : HasDerivAt (fun t => x (t,k)) (-k^2,-(k^2*α+γ/k^3)/(2*D)) 0 := by
-    have h := (stationary_branch_time_jet hRoot hk hx₀ hx hStat hxLine).self_of_nhds
+    have h := (stationary_branch_time_jet hRoot hk hx₀ hx.continuousAt hStat).self_of_nhds
     convert h using 1
     simp only [A,D,α,γ]
     congr 1
@@ -664,13 +730,11 @@ open FixedCapAnchorRadial FixedCapWeakGap
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 
-
 theorem actual_energy_chart_time_jet
     {rho k s : ℝ} {x : ℝ × ℝ → ℝ × ℝ} {gap : ℝ → ℝ} {dir : ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
-    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (hGap₀ : gap 0 = 0) (hGap : HasDerivAt gap s 0)
     {q v : ℝ × ℝ} (hDir₀ : dir 0 = q) (hDir : HasDerivAt dir v 0) :
@@ -683,6 +747,7 @@ theorem actual_energy_chart_time_jet
       (7*k*H*q.1^2+(2*k*α-3*γ/k^4)*q.1*q.2+7*k*D*q.2^2 -
         s*(4/3)*H*q.1^3/k + 2*H*q.1*v.1+2*D*q.2*v.2) 0 := by
   intro A H D α γ
+  have hx := (stationary_contact_germ hRoot hk hx₀ hx hStat).1
   obtain ⟨hRho,_,_,_,hkPos,_,_⟩ := moving_stationary_branch hRoot hk
   let p₀ : ChartParameter := ((0,k,k,k),0,q)
   let L := fderiv ℝ (energyAverage rho) p₀
@@ -707,7 +772,7 @@ theorem actual_energy_chart_time_jet
     have hPath : HasDerivAt (fun t => (base t,(0:ℝ),q)) (deriv base 0,0,0) 0 :=
       hBase.prodMk (hasDerivAt_const 0 ((0:ℝ),q))
     exact (hL.comp_hasDerivAt_of_eq 0 hPath (by simp [p₀,hBase₀])).unique
-      (actual_centered_energy_time_jet hRoot hk hx₀ hx hxLine hStat q)
+      (actual_centered_energy_time_jet hRoot hk hx₀ hx hStat q)
   have hOffset : L (0,1,0) = -(20/3)*A*q.1^3/k := by
     have hPath : HasDerivAt (fun d : ℝ => (((0,k,k,k) : ℝ × ℝ × ℝ × ℝ),d,q))
         (0,1,0) 0 :=
@@ -813,7 +878,6 @@ private theorem smooth_quotient_time_slope
     rw [ht]
     ring
 
-
 private theorem actual_contact_gap_ratio_time_slope
     {rho k : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ} {τ : ℝ × ℝ → ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
@@ -821,14 +885,14 @@ private theorem actual_contact_gap_ratio_time_slope
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
     (hGRoot : ∀ᶠ t in 𝓝 0, (x (t,W t)).2 = (x (t,W t)).1)
     (hτ₀ : τ (0,k) = 1) (hτ : ContDiffAt ℝ 1 τ (0,k))
     (hForm : ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 → ((x p).2-(x p).1)/(p.2-W p.1) = τ p) :
     HasDerivAt (fun t => τ (t,k)) k 0 := by
+  have hxLine := (stationary_contact_germ hRoot hk hx₀ hx.continuousAt hStat).2
   let G (p : ℝ × ℝ) := (x p).2-(x p).1
   have hG : ContDiffAt ℝ 2 G (0,k) := hx.snd.sub hx.fst
-  have hStatT := stationary_branch_time_jet hRoot hk hx₀ hx hStat hxLine
+  have hStatT := stationary_branch_time_jet hRoot hk hx₀ hx.continuousAt hStat
   have hMixed : HasDerivAt (fun w => deriv (fun t => G (t,w)) 0) k k := by
     let A (z : ℝ) := anchorScaleCoefficient z 1
     let b (z : ℝ) := leadingGap z 1
@@ -881,11 +945,9 @@ theorem actual_cutoff_face_level_time_jet
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
-    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
-    (hGRoot : ∀ᶠ t in 𝓝 0, (x (t,W t)).2 = (x (t,W t)).1)
-    (hτ₀ : τ (0,k) = 1) (hτ : ContDiffAt ℝ 1 τ (0,k))
+    (hτ : ContDiffAt ℝ 1 τ (0,k))
     (hMatch : ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 → ((x p).2-(x p).1)/(p.2-W p.1) = τ p) :
     let A := anchorScaleCoefficient rho 1
     let H := 5*A
@@ -897,18 +959,23 @@ theorem actual_cutoff_face_level_time_jet
     HasDerivAt (fun t => energyAverage rho ((t,k,x (t,k)),k-W t,(u,u-τ (t,k))))
       (7*k*a - (2*k*α-3*γ/k^4)*u*(1-u) + (4/3)*H*(deriv W 0)*u^3/k + 2*k*a) 0 := by
   intro A H D α γ u a
+  have hx := (stationary_contact_germ hRoot hk hx₀ hx hStat).1
   obtain ⟨_,hA,_,hD,_,_,_⟩ := moving_stationary_branch hRoot hk
   have hH : 0 < H := mul_pos (by norm_num) hA
   have hDen : H+D ≠ 0 := (add_pos hH hD).ne'
+  have hGRoot := actual_cutoff_contact_root_of_ratio hW₀ hW.continuousAt
+    (hx.of_le (by norm_num)) hτ hMatch
+  have hτ₀ := contact_ratio_at_zero hW₀ hτ.continuousAt
+    (stationary_contact_germ hRoot hk hx₀ hx.continuousAt hStat).2 hMatch
   have hτT := actual_contact_gap_ratio_time_slope hRoot hk hW₀ hW hx₀ hx hStat
-    hxLine hGRoot hτ₀ hτ hMatch
+    hGRoot hτ₀ hτ hMatch
   let dir (t : ℝ) : ℝ × ℝ := (u,u-τ (t,k))
   have hDir₀ : dir 0 = (u,u-1) := by simp [dir,hτ₀]
   have hDir : HasDerivAt dir (0,-k) 0 :=
     (hasDerivAt_const 0 u).prodMk (hτT.const_sub u)
   have hGap : HasDerivAt (fun t => k-W t) (-(deriv W 0)) 0 :=
     (hW.differentiableAt (by simp)).hasDerivAt.const_sub k
-  have h := actual_energy_chart_time_jet hRoot hk hx₀ hx hxLine hStat
+  have h := actual_energy_chart_time_jet hRoot hk hx₀ hx.continuousAt hStat
     (show k-W 0 = 0 by simp [hW₀]) hGap hDir₀ hDir
   convert h using 1
   simp only

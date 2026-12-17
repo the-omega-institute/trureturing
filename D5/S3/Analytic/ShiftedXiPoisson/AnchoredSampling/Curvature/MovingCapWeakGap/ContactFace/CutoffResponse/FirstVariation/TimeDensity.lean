@@ -38,7 +38,6 @@ private theorem actual_cutoff_root_time_jet
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) (z : ℝ × ℝ) :
     let A := anchorScaleCoefficient rho 1
     let H := 5*A
@@ -82,7 +81,7 @@ private theorem actual_cutoff_root_time_jet
   have hGap : HasDerivAt (fun t => k-W t) (-(deriv W 0)) 0 :=
     (hW.differentiableAt (by simp)).hasDerivAt.const_sub k
   have hE : HasDerivAt (fun t => energyAverage rho (C t (√a))) (E q) 0 := by
-    have h := actual_energy_chart_time_jet hRoot hk hx₀ hx hxLine hStat
+    have h := actual_energy_chart_time_jet hRoot hk hx₀ hx.continuousAt hStat
       (gap := fun t => k-W t) (sub_eq_zero.mpr hW₀.symm) hGap
       (q := q) rfl (hasDerivAt_const (0:ℝ) q)
     convert h using 1
@@ -176,8 +175,7 @@ theorem actual_cutoff_density_time_jet
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
-    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (z : ℝ × ℝ) {u : ℝ} (hu : 0 < u) (hθ : sin z.1 ≠ 0) :
     let A := anchorScaleCoefficient rho 1
@@ -211,6 +209,7 @@ theorem actual_cutoff_density_time_jet
       ((SignType.sign c₀ : ℝ)*c'*(4*(√a)^2*u/(J*G)) +
         |c₀| *((8*√a*r'*u-20*k*(√a)^2*u)/(J*G))) 0 := by
   intro A H D a hS α γ E speed C₁ q G J b C c g U F R r' q₀ q' c₀ c'
+  have hx := (stationary_contact_germ hRoot hk hx₀ hx hStat).1
   obtain ⟨hRho,hA,_,hD,hk₀,_⟩ := moving_stationary_branch hRoot hk
   have hH : 0 < H := mul_pos (by norm_num) hA
   have ha : 0 < a := by unfold a; positivity
@@ -219,7 +218,7 @@ theorem actual_cutoff_density_time_jet
     obtain ⟨_,_,hG,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk₀.ne'
     simpa [G,movingCap] using hG
   have ⟨hR₀,hR⟩ : R 0 = √a ∧ HasDerivAt R r' 0 :=
-    actual_cutoff_root_time_jet (b' := b') hRoot hk hW₀ hW hx₀ hx hxLine hStat z hS
+    actual_cutoff_root_time_jet (b' := b') hRoot hk hW₀ hW hx₀ hx hStat z hS
   let gap (t : ℝ) := k-W t
   have hGap₀ : gap 0 = 0 := by simp [gap,hW₀]
   have hGap : HasDerivAt gap (-(deriv W 0)) 0 :=
@@ -239,7 +238,7 @@ theorem actual_cutoff_density_time_jet
     change mixedAverage rho (C 0 (R 0*u)) = c₀
     rw [hChart,hx₀,hGap₀,hDir₀,mixed_average_at_contact hRoot hk]
   have hc : HasDerivAt (fun t => c t (R t*u)) c' 0 := by
-    have h := actual_moving_mixed_chart_time_jet hRoot hk hx₀ hx hxLine hStat hGap₀ hGap hDir₀ hDir
+    have h := actual_moving_mixed_chart_time_jet hRoot hk hx₀ hx.continuousAt hStat hGap₀ hGap hDir₀ hDir
     convert h using 1
     · funext t
       exact congrArg (mixedAverage rho) (hChart t)

@@ -27,7 +27,7 @@ internal sealed class TimeCoefficientDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For the actual signed branch disagreement volume, divide by td³ with d=w−W(t)>0. The linear terms have coefficients C₀(4k−3E₁₂/(H+D)+2W′(0)u²/k) and −2C₀u²/k. For each bounded cutoff interval the o(t+|w−k|) remainder is uniform over all attaining references and all positive ratios d/t."))),
+                    Paragraph(Text("For the actual signed branch disagreement volume, divide by td³ with d=w−W(t)>0. The linear terms have coefficients C₀(4k−3E₁₂/(H+D)+2su²/k) and −2C₀u²/k with W′(0)=Wₛ′(0)=s=(k²α+γ/k³)/(2D)−k². For each bounded cutoff interval the o(t+|w−k|) remainder is uniform over all attaining references and all positive ratios d/t."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/FirstVariation/TimeEnergy")),

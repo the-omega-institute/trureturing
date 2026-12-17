@@ -18,7 +18,7 @@ internal sealed class TimeDensityDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Implicit differentiation gives the radial endpoint slope (b′−E′)/(2√a) for level slope b′. The correction with a factor t² has zero derivative. Away from the angular zero set, the density derivative combines the mixed weight, endpoint motion and separation."))),
+                    Paragraph(Text("Implicit differentiation gives the radial endpoint slope (b′−E′)/(2√a) for level slope b′. The correction with a factor t² has zero derivative. For a positive radial fraction away from the angular zero set, the density derivative combines the mixed weight, endpoint motion and separation."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/FirstVariation/TimeEnergy")),

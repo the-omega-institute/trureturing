@@ -36,7 +36,6 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile (movingScaledMixed)
 open scoped D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
 
-
 private theorem moving_anchor_mixed_time_jet {rho k r q : ℝ} (hRho : rho ∈ Ioo 0 1) :
     let delta := q-k
     let n := -76+106*rho-72*rho^2
@@ -139,7 +138,6 @@ open MovingCapWeakGap.ContactProfile
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction (outerScaledMixed)
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSlope (movingCap_hasDerivAt)
 
-
 private theorem moving_outer_mixed_time_jet {rho k r q : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     HasDerivAt (fun t => outerScaledMixed (movingCap rho (t,k,r,q)) (t,r,q))
@@ -208,11 +206,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume
-open MovingCapWeakGap.ContactRegularity (moving_joint_mixed_smooth)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity (moving_joint_mixed_smooth)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
   (mixed_at_zero)
-open MovingCapWeakGap.ContactBranchSmallExcess (radial_mixed_identity)
-
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchSmallExcess (radial_mixed_identity)
 
 noncomputable def mixedMovingTimeProfile (rho k speed r q : ℝ) : ℝ :=
   let δ := q-k
@@ -382,10 +379,9 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume
-open MovingCapWeakGap.ContactBranchJointGeometry (axis_coordinates_smooth)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchJointGeometry (axis_coordinates_smooth)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
   (mixed_at_zero separation_at_zero)
-
 
 private theorem actual_rotated_mixed_time_at_offset
     {rho k r q speed : ℝ} {x z : ℝ → ℝ × ℝ}
@@ -453,13 +449,11 @@ open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactBranchDisagreementVolume
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 
-
 private theorem actual_centered_mixed_time_jet
     {rho k : ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (q : ℝ × ℝ) :
     let A := anchorScaleCoefficient rho 1
@@ -505,7 +499,7 @@ private theorem actual_centered_mixed_time_jet
     exact (hp hd hS).2.symm
   obtain ⟨U,hEq,hOpen,hU₀⟩ := mem_nhds_iff.mp hExact
   have hVel : HasDerivAt (fun t => x (t,k)) (-k^2,speed) 0 := by
-    have h := (stationary_branch_time_jet hRoot hk hx₀ hx hStat hxLine).self_of_nhds
+    have h := (stationary_branch_time_jet hRoot hk hx₀ hx.continuousAt hStat).self_of_nhds
     convert h using 1
     simp only [speed,A,D,α,γ]
     congr 1
@@ -639,7 +633,6 @@ private theorem actual_mixed_chart_time_jet
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (hGap₀ : gap 0 = 0) (hGap : HasDerivAt gap s 0) (q : ℝ × ℝ) :
     let A := anchorScaleCoefficient rho 1
@@ -673,7 +666,7 @@ private theorem actual_mixed_chart_time_jet
     have hPath : HasDerivAt (fun t => (base t,(0:ℝ),q)) (deriv base 0,0,0) 0 :=
       hBase.prodMk (hasDerivAt_const 0 ((0:ℝ),q))
     exact (hL.comp_hasDerivAt_of_eq 0 hPath (by simp [p₀,hBase₀])).unique
-      (actual_centered_mixed_time_jet hRoot hk hx₀ hx hxLine hStat q)
+      (actual_centered_mixed_time_jet hRoot hk hx₀ hx hStat q)
   have hOffset : L (0,1,0) = 2*D*q.1*q.2 := by
     have hPath : HasDerivAt (fun d : ℝ => (((0,k,k,k) : ℝ × ℝ × ℝ × ℝ),d,q)) (0,1,0) 0 :=
       (hasDerivAt_const 0 ((0,k,k,k) : ℝ × ℝ × ℝ × ℝ)).prodMk
@@ -697,13 +690,11 @@ open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass
 
-
 theorem actual_moving_mixed_chart_time_jet
     {rho k s : ℝ} {x : ℝ × ℝ → ℝ × ℝ} {gap : ℝ → ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
-    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (hGap₀ : gap 0 = 0) (hGap : HasDerivAt gap s 0)
     {dir : ℝ → ℝ × ℝ} {q v : ℝ × ℝ} (hDir₀ : dir 0 = q) (hDir : HasDerivAt dir v 0) :
@@ -716,6 +707,7 @@ theorem actual_moving_mixed_chart_time_jet
     HasDerivAt (fun t => mixedAverage rho ((t,k,x (t,k)),gap t,dir t))
       (C₁*q.1+12*D*k^2*q.2+s*(2*D*q.1*q.2)+2*D*k*v.2) 0 := by
   intro A D α γ speed C₁
+  have hx := (stationary_contact_germ hRoot hk hx₀ hx hStat).1
   obtain ⟨hRho,_,_,_,hk₀,_⟩ := moving_stationary_branch hRoot hk
   let p₀ : ChartParameter := ((0,k,k,k),0,q)
   let L := fderiv ℝ (mixedAverage rho) p₀
@@ -734,7 +726,7 @@ theorem actual_moving_mixed_chart_time_jet
   have hFix₀ : ((0,k,X 0),gap 0,q) = p₀ := by simp [p₀,X,hx₀,hGap₀]
   have hTime : L ((1,0,V),s,(0,0)) = C₁*q.1+12*D*k^2*q.2+s*(2*D*q.1*q.2) :=
     (hL.comp_hasDerivAt_of_eq 0 hFix hFix₀.symm).unique
-      (actual_mixed_chart_time_jet hRoot hk hx₀ hx hxLine hStat hGap₀ hGap q)
+      (actual_mixed_chart_time_jet hRoot hk hx₀ hx hStat hGap₀ hGap q)
   have hMove : HasDerivAt (fun t => (((0:ℝ),k,k,k),(0:ℝ),dir t)) (0,0,v) 0 :=
     (hasDerivAt_const 0 ((0,k,k,k) : ℝ × ℝ × ℝ × ℝ)).prodMk
       ((hasDerivAt_const 0 (0:ℝ)).prodMk hDir)
@@ -876,7 +868,6 @@ open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
 open MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactBranchDisagreement
 open MovingCapWeakGap.ContactBranchDisagreementVolume MovingCapWeakGap.ContactBranchJointGeometry
 open MovingCapWeakGap.ContactBranchVariableGeometry
-
 
 theorem actual_rotated_separation_time_jet {rho k : ℝ}
     {ref sample : ℝ → ℝ × ℝ} {v w : ℝ × ℝ}

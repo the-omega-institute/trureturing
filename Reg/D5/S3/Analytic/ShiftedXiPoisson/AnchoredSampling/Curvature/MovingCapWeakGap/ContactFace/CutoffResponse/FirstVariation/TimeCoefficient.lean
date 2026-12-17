@@ -63,8 +63,10 @@ private noncomputable def closedCoefficientsArena : Arena where
         let α := 7*anchorScaleCoefficient rho 1-rho*deriv (fun y => anchorScaleCoefficient y 1) rho
         let γ := 2*leadingGap rho 1-rho*deriv (fun y => leadingGap y 1) rho
         let E₁₂ := k*α-3*γ/(2*k^4)
+        let contactSlope := (k^2*α+γ/k^3)/(2*D)-k^2
         let timeCoefficient := (32*k*(√a)^3/(3*G*√H))*
-          (4*k-3*E₁₂/(H+D)+2*(deriv Wₛ 0)*(D/(H+D))^2/k)
+          (4*k-3*E₁₂/(H+D)+2*contactSlope*(D/(H+D))^2/k)
+        HasDerivAt W contactSlope 0 ∧ HasDerivAt Wₛ contactSlope 0 ∧
         ∀ L ε : ℝ, 0 < L → 0 < ε → ∃ δ > 0, δ ≤ T ∧
           ∀ t w : ℝ, 0 < t → t < δ → |w-k| < δ → W t < w →
           ∀ y ∈ cappedUnitDirections, energy (t,w) y = Q (t,w) →

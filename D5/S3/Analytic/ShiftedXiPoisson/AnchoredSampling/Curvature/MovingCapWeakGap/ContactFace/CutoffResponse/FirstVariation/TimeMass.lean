@@ -17,6 +17,8 @@ noncomputable section
 set_option maxHeartbeats 3000000
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.TimeDensity
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.TimeEnergy (stationary_contact_germ)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.TimeMixed (mixedMovingTimeProfile)
 
 section
 
@@ -322,8 +324,7 @@ theorem actual_time_mass_jet
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
-    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
-    (hxLine : ∀ᶠ w in 𝓝 k, x (0,w) = (k,w))
+    (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0) :
     let H := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
@@ -333,6 +334,7 @@ theorem actual_time_mass_jet
     HasDerivAt (fun t => actualPolarMass rho S W x ((t,k),a+b'*t))
       ((k+3*(b'-7*k*a)/(2*a))*(32*k*(√a)^3/(3*G*√H))) 0 := by
   intro H D a hS G
+  have hx := (stationary_contact_germ hRoot hk hx₀ hx hStat).1
   let p₀ : LevelParameter := ((0,k),a)
   let chart := polarChart (H := H) (D := D) W x
   let c := mixedAverage rho ∘ chart
@@ -410,7 +412,7 @@ theorem actual_time_mass_jet
       (fun t => |c₁ (path t,z)| * g₁ (path t,z)) (pder z) 0 := by
     filter_upwards [hK,polarUnitMeasure_ae_mem] with z hNZ hz
     have hu : 0 < z.2.2 := lt_of_le_of_ne hz.2.2.1 (left_ne_zero_of_mul hNZ).symm
-    have hJet := actual_cutoff_density_time_jet (b' := b') hRoot hk hW₀ hW hx₀ hx hxLine hStat
+    have hJet := actual_cutoff_density_time_jet (b' := b') hRoot hk hW₀ hW hx₀ hx.continuousAt hStat
       (z.1,z.2.1) hu (right_ne_zero_of_mul hNZ) hS
     have hVal := cutoff_time_density_decomposition (θ := z.1) (b := b') (m := m)
       (W := deriv W 0) (C := C) hH hD hG hk₀ ha hu
