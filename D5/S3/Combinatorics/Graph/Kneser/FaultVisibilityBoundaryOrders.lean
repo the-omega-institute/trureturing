@@ -29,20 +29,24 @@ noncomputable section
 
 variable {n p k t d : ℕ}
 
-private theorem choose_ge_pred (hn : 1 ≤ n) : n - 1 ≤ n.choose 2 := by
+theorem choose_ge_pred (hn : 1 ≤ n) : n - 1 ≤ n.choose 2 := by
   have hs : n = (n - 1) + 1 := by omega
   conv_rhs => rw [hs, Nat.choose_succ_succ, Nat.choose_one_right]
   omega
 
-private theorem budget (hn : k + 7 ≤ n) :
+theorem budget_six_le (hn : k + 6 ≤ n) :
     k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n := by
   have h := choose_ge_pred (n := n - 3) (by omega)
   unfold commonNeighborCount
   omega
 
+private theorem budget (hn : k + 7 ≤ n) :
+    k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n :=
+  budget_six_le (by omega)
+
 private abbrev internal (Y : Finset (Edge n)) (T : Finset (Fin n)) := Y ∩ pairs T
 
-private abbrev OmissionFeasible (Y : Finset (Edge n)) (t k : ℕ) :=
+abbrev OmissionFeasible (Y : Finset (Edge n)) (t k : ℕ) :=
   ∀ T : Finset (Fin n), T.card = 3 → t + (internal Y T).card ≤ 3 →
     k + 1 ≤ (residual Y T).card
 
@@ -53,31 +57,38 @@ private theorem pair_partition (Y P : Finset (Edge n)) :
     simp [and_comm]
   rw [heq, inter_comm Y P, card_sdiff_add_card_inter]
 
-private theorem tripleFeasible_compl (hn : k + 7 ≤ n) (Y : Finset (Edge n)) :
+theorem tripleFeasible_compl_of_budget
+    (hb : k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n)
+    (Y : Finset (Edge n)) :
     TripleFeasible (univ \ Y) t (commonNeighborCount n - (k + 1)) ↔
       OmissionFeasible Y t k := by
   have hact (T : Finset (Fin n)) (hT : T.card = 3) :
-      ((univ \ Y).filter (fun e => e.val ⊆ T)).card + (internal Y T).card = 3 := by
+      ((univ \ Y).filter (fun e => e.val ⊆ T)).card + (Y ∩ pairs T).card = 3 := by
     have heq : (univ \ Y) ∩ pairs T = (univ \ Y).filter (fun e => e.val ⊆ T) := by
       ext e
       simp only [mem_inter, mem_pairs, mem_filter]
     have h := pair_partition Y (pairs T)
     rw [heq, card_pairs, hT] at h
     exact h
-  have hb := budget hn
   constructor
   · intro h T hT ha
     have h' := h T hT (show t ≤ ((univ \ Y).filter (fun e => e.val ⊆ T)).card by
       have := hact T hT
+      change t + (Y ∩ pairs T).card ≤ 3 at ha
       omega)
     have hres := residual_complement_count Y hT
     omega
   · intro h T hT ha
-    have h' := h T hT (show t + (internal Y T).card ≤ 3 by
+    have h' := h T hT (show t + (Y ∩ pairs T).card ≤ 3 by
       have := hact T hT
       omega)
     have hres := residual_complement_count Y hT
     omega
+
+private theorem tripleFeasible_compl (hn : k + 7 ≤ n) (Y : Finset (Edge n)) :
+    TripleFeasible (univ \ Y) t (commonNeighborCount n - (k + 1)) ↔
+      OmissionFeasible Y t k :=
+  tripleFeasible_compl_of_budget (budget hn) Y
 
 /-- Transport a ground pair along an embedding of ground vertices. -/
 private def mapEdge (f : Fin n ↪ Fin p) : Edge n ↪ Edge p where
@@ -194,11 +205,29 @@ private def graphEdgeEmbedding (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     have he : a.val.toFinset = b.val.toFinset := congrArg Subtype.val h
     exact Sym2.ext (fun v => by simp only [← Sym2.mem_toFinset, he])
 
-private def graphOmissions (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Edge n) :=
+def graphOmissions (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Edge n) :=
   G.edgeFinset.attach.map (graphEdgeEmbedding G)
 
-private theorem graphOmissions_card (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+theorem graphOmissions_card (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (graphOmissions G).card = G.edgeFinset.card := by simp [graphOmissions]
+
+open scoped Classical in
+theorem graphOmissions_roundtrip (G : SimpleGraph (Fin n)) :
+    omittedGraph (graphOmissions G) = G := by
+  ext a b
+  change s(a,b) ∈ (omittedGraph (graphOmissions G)).edgeSet ↔ s(a,b) ∈ G.edgeSet
+  rw [← SimpleGraph.mem_edgeFinset, omitted_mem, ← SimpleGraph.mem_edgeFinset]
+  constructor
+  · rintro ⟨e, he, hz⟩
+    rw [graphOmissions, mem_map] at he
+    obtain ⟨z, _, rfl⟩ := he
+    change s(a,b).toFinset = z.val.toFinset at hz
+    have heq : s(a,b) = z.val := Sym2.ext (fun v => by simp only [← Sym2.mem_toFinset, hz])
+    rw [heq]
+    exact z.property
+  · intro hab
+    let z : ↥G.edgeFinset := ⟨s(a,b), hab⟩
+    exact ⟨graphEdgeEmbedding G z, mem_map.mpr ⟨z, mem_attach _ _, rfl⟩, rfl⟩
 
 private theorem graphOmissions_degree (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (v : Fin n) :
     ((graphOmissions G).filter (fun e => v ∈ e.val)).card = G.degree v := by
@@ -248,7 +277,7 @@ private theorem triple_active_of_pairs {Y : Finset (Edge n)} {T : Finset (Fin n)
   have h3 : (3 : ℕ).choose 2 = 3 := rfl
   omega
 
-private theorem meets_active_mutual (hn : 3 ≤ n) (Y : Finset (Edge n))
+theorem meets_active_mutual (hn : 3 ≤ n) (Y : Finset (Edge n))
     (hY : Y.card = n - 2) (v : Fin n) :
     ∃ T : Finset (Fin n), T.card = 3 ∧ v ∈ T ∧ 2 + (internal Y T).card ≤ 3 := by
   let F := (univ : Finset (Edge n)).filter (fun e => v ∈ e.val)
@@ -294,27 +323,30 @@ private theorem meets_active_mutual (hn : 3 ≤ n) (Y : Finset (Edge n))
         g, mem_sdiff.mpr ⟨mem_pairs.mpr (by simp [g, T]), hgY⟩,
         fun h => hvgn (h ▸ (mem_filter.mp heF).2)⟩))⟩
 
-private theorem meets_active_outer (hn : 6 ≤ n) (Y : Finset (Edge n))
-    (hY : Y.card ≤ n - 1) (v : Fin n) :
-    ∃ T : Finset (Fin n), T.card = 3 ∧ v ∈ T ∧ 1 + (internal Y T).card ≤ 3 := by
+theorem meets_active_outer_next (Y : Finset (Edge n))
+    (hY : Y.card < (n - 1).choose 2) (v : Fin n) :
+    ∃ T : Finset (Fin n), T.card = 3 ∧ v ∈ T ∧ 1 + (Y ∩ pairs T).card ≤ 3 := by
   let S := (univ : Finset (Fin n)).erase v
-  have hS : S.card = n - 1 := by
-    simp [S, card_erase_of_mem (mem_univ v)]
-  have hchoose : n - 1 < (n - 1).choose 2 := by
-    have hstep : n - 1 = (n - 2) + 1 := by omega
-    have hstep' : n - 2 = (n - 3) + 1 := by omega
-    conv_rhs => rw [hstep, Nat.choose_succ_succ, Nat.choose_one_right,
-      hstep', Nat.choose_succ_succ, Nat.choose_one_right]
-    omega
+  have hS : S.card = n - 1 := by simp [S, card_erase_of_mem (mem_univ v)]
   obtain ⟨e, he, heY⟩ := exists_mem_notMem_of_card_lt_card
-    (show Y.card < (pairs S).card by rw [card_pairs, hS]; omega)
+    (show Y.card < (pairs S).card by rwa [card_pairs, hS])
   have hv : v ∉ e.val := fun hv => (notMem_erase _ _) ((mem_pairs.mp he) hv)
   let T := insert v e.val
   have hT : T.card = 3 := by dsimp only [T]; rw [card_insert_of_notMem hv, e.property]
   exact ⟨T, hT, mem_insert_self _ _, triple_active_of_pairs hT
     (card_pos.mpr ⟨e, mem_sdiff.mpr ⟨mem_pairs.mpr (subset_insert _ _), heY⟩⟩)⟩
 
-private theorem incident_bound (Y : Finset (Edge n)) (hY : OmissionFeasible Y t k)
+private theorem meets_active_outer (hn : 6 ≤ n) (Y : Finset (Edge n))
+    (hY : Y.card ≤ n - 1) (v : Fin n) :
+    ∃ T : Finset (Fin n), T.card = 3 ∧ v ∈ T ∧ 1 + (internal Y T).card ≤ 3 := by
+  apply meets_active_outer_next Y _ v
+  have hstep : n - 1 = (n - 2) + 1 := by omega
+  have hstep' : n - 2 = (n - 3) + 1 := by omega
+  rw [hstep, Nat.choose_succ_succ, Nat.choose_one_right,
+    hstep', Nat.choose_succ_succ, Nat.choose_one_right]
+  omega
+
+theorem incident_bound (Y : Finset (Edge n)) (hY : OmissionFeasible Y t k)
     (hcover : ∀ v, ∃ T : Finset (Fin n), T.card = 3 ∧ v ∈ T ∧ t + (internal Y T).card ≤ 3)
     (v : Fin n) : (Y.filter (fun e => v ∈ e.val)).card + (k + 1) ≤ Y.card := by
   obtain ⟨T, hT, hv, ha⟩ := hcover v
@@ -354,7 +386,9 @@ private theorem forbidden_by_padding (hk : 60 ≤ k) (hn : k + 7 ≤ n) (hn' : n
       exact (mutual_below_cutoff_exact k (k + 9) hk (le_refl _) (by omega)).2 ⟨_, rfl, hs⟩
   omega
 
-private theorem thin_to_omissions {m : ℕ} (hn : k + 7 ≤ n) (hm : m ≤ n.choose 2)
+theorem thin_to_omissions_of_budget {m : ℕ}
+    (hb : k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n)
+    (hm : m ≤ n.choose 2)
     (X : Finset (Edge n)) (hX : TripleFeasible X t (commonNeighborCount n - (k + 1)))
     (hc : n.choose 2 - m ≤ X.card) :
     ∃ Y : Finset (Edge n), Y.card = m ∧ OmissionFeasible Y t k := by
@@ -362,15 +396,20 @@ private theorem thin_to_omissions {m : ℕ} (hn : k + 7 ≤ n) (hm : m ≤ n.cho
   let Y := (univ : Finset (Edge n)) \ Z
   have hY : Y.card = m := by
     dsimp only [Y]
-    rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_finset_len, Fintype.card_fin,
-      hZcard]
+    rw [card_sdiff_of_subset (subset_univ _), card_all_pairs, hZcard]
     omega
   have hZ : univ \ Y = Z := by ext e; simp [Y]
-  refine ⟨Y, hY, (tripleFeasible_compl hn Y).mp ?_⟩
+  refine ⟨Y, hY, (tripleFeasible_compl_of_budget hb Y).mp ?_⟩
   rw [hZ]
   intro T hT ha
   exact (card_le_card (filter_subset_filter _ hZX)).trans
     (hX T hT (ha.trans (card_le_card (filter_subset_filter _ hZX))))
+
+private theorem thin_to_omissions {m : ℕ} (hn : k + 7 ≤ n) (hm : m ≤ n.choose 2)
+    (X : Finset (Edge n)) (hX : TripleFeasible X t (commonNeighborCount n - (k + 1)))
+    (hc : n.choose 2 - m ≤ X.card) :
+    ∃ Y : Finset (Edge n), Y.card = m ∧ OmissionFeasible Y t k :=
+  thin_to_omissions_of_budget (budget hn) hm X hX hc
 
 private theorem mutual_upper_aux (hk : 60 ≤ k) (hn : k + 7 ≤ n) (hn' : n ≤ k + 8)
     {X : Finset (Edge n)} (hX : TripleFeasible X 2 (commonNeighborCount n - (k + 1))) :
@@ -418,19 +457,14 @@ private theorem residual_lower (Y : Finset (Edge n)) (T : Finset (Fin n)) :
   rw [ht] at hmeet
   exact hcount.symm.le.trans (Nat.add_le_add_left hmeet _)
 
-private theorem star_attains (k : ℕ) (hk : 60 ≤ k) :
-    ∃ X : Finset (Edge (k + 7)), X.card = (k + 7).choose 2 - k - 6 ∧ MutualShortest X k := by
-  let v : Fin (k + 7) := ⟨0, by omega⟩
+theorem star_attains_omissions (v : Fin n) (hn : k + 5 ≤ n) :
+    (graphOmissions (SimpleGraph.starGraph v)).card = n - 1 ∧
+      OmissionFeasible (graphOmissions (SimpleGraph.starGraph v)) 2 k := by
   let Y := graphOmissions (SimpleGraph.starGraph v)
-  have hY : Y.card = k + 6 := by
+  have hY : Y.card = n - 1 := by
     dsimp only [Y]
     rw [star_omissions_eq, fan_card]
-    omega
-  refine ⟨univ \ Y, ?_, (mutual_shortest_bridge _ (budget (le_refl (k + 7)))).mpr
-    ((tripleFeasible_compl (le_refl (k + 7)) Y).mpr ?_)⟩
-  · rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_finset_len, Fintype.card_fin,
-      hY]
-    omega
+  refine ⟨hY, ?_⟩
   intro T hT ha
   have hv : v ∉ T := by
     intro hvT
@@ -450,13 +484,25 @@ private theorem star_attains (k : ℕ) (hk : 60 ≤ k) :
     have h3 : (3 : ℕ).choose 2 = 3 := rfl
     have h2 : ((3 : ℕ) - 1).choose 2 = 1 := rfl
     omega
-  have hdeg (w : Fin (k + 7)) (hw : w ∈ T) : (Y.filter (fun e => w ∈ e.val)).card = 1 :=
+  have hdeg (w : Fin n) (hw : w ∈ T) :
+      (Y.filter (fun e => w ∈ e.val)).card = 1 :=
     (graphOmissions_degree (SimpleGraph.starGraph v) w).trans
       (SimpleGraph.degree_starGraph_of_ne_center (fun h => hv (h ▸ hw)))
   have hsum : (∑ w ∈ T, (Y.filter (fun e => w ∈ e.val)).card) = 3 := calc
     _ = ∑ _w ∈ T, 1 := sum_congr rfl hdeg
     _ = _ := by simp [hT]
   have hres := residual_lower Y T
+  change k + 1 ≤ (residual Y T).card
+  omega
+
+private theorem star_attains (k : ℕ) (hk : 60 ≤ k) :
+    ∃ X : Finset (Edge (k + 7)), X.card = (k + 7).choose 2 - k - 6 ∧ MutualShortest X k := by
+  let v : Fin (k + 7) := ⟨0, by omega⟩
+  let Y := graphOmissions (SimpleGraph.starGraph v)
+  obtain ⟨hY, hF⟩ := star_attains_omissions (k := k) v (by omega)
+  refine ⟨univ \ Y, ?_, (mutual_shortest_bridge _ (budget (le_refl (k + 7)))).mpr
+    ((tripleFeasible_compl (le_refl (k + 7)) Y).mpr hF)⟩
+  rw [card_sdiff_of_subset (subset_univ _), card_all_pairs, show Y.card = _ from hY]
   omega
 
 private theorem degree_two_omission_feasible (Y : Finset (Edge n)) (hcard : k + 7 ≤ Y.card)
