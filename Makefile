@@ -159,6 +159,7 @@ install-reg-interface:
 
 # SL-001 reads each snapshot with its own inventory. Never execute an
 # arbitrary mise configuration from a caller-supplied base revision.
+# HistoricalRegGitInventory uses the #240 reader for pre-#240 Git pins.
 .PHONY: install-base-reg-interface
 install-base-reg-interface: export REG_BASE := $(value BASE)
 install-base-reg-interface:
@@ -171,6 +172,7 @@ install-base-reg-interface:
 	  current=$$(git hash-object "$$pin"); \
 	  [[ "$$blob" != "$$current" ]] || exit 0; \
 	  case "$$blob" in \
+	    eee8817441f53218219a5846994eb42a47cd9f3e) blob=964f24b7913370dd0a4c539c7c68f0382bdb5048 ;; \
 	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8) ;; \
 	    *) echo "unregistered base Reg inventory pin: $$blob" >&2; exit 2 ;; \
 	  esac; \
