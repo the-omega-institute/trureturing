@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Kneser/CiceroneHighFaultMutualCounting
    generality: G
-   mirror-B: none(waiver:internal-proof-support)
+   mirror-B: D5/B/S3/Combinatorics/Graph/Kneser/CiceroneHighFaultMutualCounting
    mirror-E: none(waiver:pure-mathematics-no-experimental-evidence-claim)
    anchors: []
    utility: none

@@ -27,21 +27,23 @@ Kneser graph whose internal vertices lie outside $X$.
 Problem 1 asks for both the mutual and outer numbers when $k\ge 1$,
 $7\le n\le 2k+5$ and $k<B$, and cites (23) for the mutual value
 when $k=B-1$. The selected outer branch always lies in this range.
-The mutual maximum and the part of the published outer range with
-$n<2r+3$ are outside this proposition. The paper treats $n\ge 2k+6$
-in Theorem 6.8. [Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1) · [Theorem 6.8](https://arxiv.org/html/2612.20000v1#S6.Thmtheorem8)
+The part of the published outer range with $n<2r+3$ is outside this
+proposition. The paper treats $n\ge 2k+6$ in Theorem 6.8.
+[Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1) · [Theorem 6.8](https://arxiv.org/html/2612.20000v1#S6.Thmtheorem8)
 
 ## Gap
 
 Lemma 4.1 gives the co-degree criterion for outer visibility, and
-Lemma 6.5 identifies the relevant triples for mutual visibility. Scott and Wilmer bound
-non-star graphs by $2s+3$ for $s>13$ once every edge has at most
-$s$ disjoint companions. Liu, Wang and Yao give the pair-family
-bound for $s\ge 7$, and their small-$s$ examples include the
-five-clique at $s=3$. The visibility calculation must derive a
-disjointness bound from triples, including the boundary orders, and
-account for exactly where the five-clique changes the maximum.
-[Cicerone](https://arxiv.org/html/2612.20000v1#S6.Thmtheorem5) · [Scott–Wilmer](https://arxiv.org/html/1306.4236#S4.Thmtheorem2) · [Liu–Wang–Yao](https://arxiv.org/html/2410.20185v4#S1.Thmthm3)
+Lemma 6.5 identifies the relevant triples for mutual visibility. Scott
+and Wilmer's sharp bounds for $s>13$ are $2s+2$ when each edge has
+between $1$ and $s$ disjoint companions, and $2s+3$ for non-star
+graphs with at most $s$ disjoint companions per edge. Liu, Wang and
+Yao give the $2s+3$ pair-family bound for $s\ge 7$ when there are
+disjoint members. Their small-$s$ examples include the five-clique at
+$s=3$. The visibility calculation derives a disjointness bound from
+triples at both boundary orders and identifies the orders at which
+the five-clique increases the maximum.
+[Cicerone](https://arxiv.org/html/2612.20000v1#S6.Thmtheorem5) · [Scott–Wilmer Theorem 4.1](https://arxiv.org/html/1306.4236#S4.Thmtheorem1) · [Scott–Wilmer Theorem 4.2](https://arxiv.org/html/1306.4236#S4.Thmtheorem2) · [Liu–Wang–Yao](https://arxiv.org/html/2410.20185v4#S1.Thmthm3)
 
 ## Route
 
