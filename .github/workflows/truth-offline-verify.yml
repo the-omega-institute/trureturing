@@ -53,7 +53,7 @@ jobs:
           cd "$RUNNER_TEMP/truth-public-mirror"
           echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $MIRROR_TAG.tar.gz" | sha256sum -c -
       - id: verify
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-public-mirror
           digest: sha256:c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
