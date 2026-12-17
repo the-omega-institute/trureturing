@@ -499,6 +499,8 @@ function publisherFacts(helpers, env, op) {
   delete env.TRURETURING_REPORT_UNIT_ROW;
   delete env.TRURETURING_REPORT_PUBLICATION;
   delete env.TRURETURING_REPORT_DISPATCH;
+  delete env.TRURETURING_REPORT_WAVE;
+  delete env.TRURETURING_REPORT_PLAN;
   delete env.TRURETURING_REPORT_HASH_STREAM;
   delete env.TRURETURING_REPORT_INDEX;
   delete env.TRURETURING_REPORT_OWNERS;
@@ -522,8 +524,12 @@ function publisherFacts(helpers, env, op) {
   if (commands.includes('report-projections')) env.TRURETURING_REPORT_PROJECTIONS = command;
   if (op === 'coordinate') {
     if (commands.includes('report-dispatch')) env.TRURETURING_REPORT_DISPATCH = command;
+    if (commands.includes('report-plan-job') && commands.includes('report-plan-source')) {
+      env.TRURETURING_REPORT_PLAN = command;
+    }
     return;
   }
+  if (op === 'publish' && commands.includes('report-wave')) env.TRURETURING_REPORT_WAVE = command;
   if (op === 'reuse' && commands.includes('report-assigned-facts')) {
     env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
   }

@@ -66,15 +66,21 @@ def parent_source(run, attempt):
         time.sleep(20)
 
 
-def effective_plan_artifact(run, attempt):
-    path = f"actions/runs/{run}/jobs"
-    try:
-        pages = pin.api(f"{path}?filter=latest&per_page=100", pages=True)
-    except RuntimeError as error:
-        if not re.search(r"\(HTTP (500|502|503|504)\)\s*$", str(error)):
-            raise
-        pages = pin.api(f"{path}?filter=all&per_page=20", pages=True)
-        jobs = [job for page in pages for job in page["jobs"]]
+def plan_job(run, attempt, jobs, history):
+    if runtime := os.environ.get("TRURETURING_REPORT_PLAN"):
+        from restore_report_progress import _archive_checks
+        rows = [[job["name"], job["run_id"], job["run_attempt"], job.get("conclusion"), job.get("status")]
+                for job in jobs]
+        index = _archive_checks(runtime)("report-plan-job", [run, attempt, history, rows])
+        if index == "wait":
+            return None
+        if index == "ambiguous":
+            raise ValueError("expected a single effective compiler plan job")
+        if type(index) is not int or not 0 <= index < len(jobs):
+            raise ValueError("invalid compiler job selection, different run or later attempt")
+        return jobs[index]
+    # Older publishers do not expose the job and source checks.
+    if history:
         # A failed-job rerun inherits earlier jobs that were not rerun. Keep
         # every job tied at the newest attempt so ambiguous plans still fail.
         newest = {}
@@ -85,8 +91,6 @@ def effective_plan_artifact(run, attempt):
             name = job["name"]
             newest[name] = max(newest.get(name, 0), job_attempt)
         jobs = [job for job in jobs if job["run_attempt"] == newest[job["name"]]]
-    else:
-        jobs = [job for page in pages for job in page["jobs"]]
     plans = [job for job in jobs if job["name"] in ("publish / plan", "writer / publish / plan")]
     if len(plans) > 1:
         raise ValueError("expected a single effective compiler plan job")
@@ -101,6 +105,22 @@ def effective_plan_artifact(run, attempt):
     if plan_attempt < attempt and not any(
             current["name"] == job["name"].removesuffix("plan") + "coordinate" and current["run_id"] == run
             and current["run_attempt"] == attempt and current["status"] == "in_progress" for current in jobs):
+        return None
+    return job
+
+
+def effective_plan_artifact(run, attempt):
+    path = f"actions/runs/{run}/jobs"
+    history = False
+    try:
+        pages = pin.api(f"{path}?filter=latest&per_page=100", pages=True)
+    except RuntimeError as error:
+        if not re.search(r"\(HTTP (500|502|503|504)\)\s*$", str(error)):
+            raise
+        pages = pin.api(f"{path}?filter=all&per_page=20", pages=True)
+        history = True
+    job = plan_job(run, attempt, [job for page in pages for job in page["jobs"]], history)
+    if job is None:
         return None
     artifact = named_artifact(run_artifacts(run), f"module-plan-{run}")
     if artifact is None:
@@ -140,6 +160,18 @@ def compiler_session(source, saved_run=None):
     return session if session is not None and current_attempt(run, attempt) else None
 
 
+def plan_matches(source, plan):
+    if not isinstance(plan, dict):
+        return False
+    dag = isinstance(plan.get("compiler_dag"), dict)
+    if runtime := os.environ.get("TRURETURING_REPORT_PLAN"):
+        from restore_report_progress import _archive_checks
+        metadata = [source, plan.get("schema"), plan.get("source"), plan.get("version"), plan.get("kind"), dag]
+        return _archive_checks(runtime)("report-plan-source", metadata) is True
+    expected = dict(schema=INDEX_SCHEMA, source=source, version=PREFIX + source, kind="compiler")
+    return dag and all(plan.get(key) == value for key, value in expected.items())
+
+
 def read_compiler_plan(source, session):
     """Read the exact authenticated plan, or return None if its attempt ended."""
     require_first_parent(source)
@@ -166,9 +198,7 @@ def read_compiler_plan(source, session):
                 or not 0 < archive.getinfo("module-plan.json").file_size <= MAX_INDEX):
             raise ValueError(f"invalid compiler plan archive {artifact}")
         plan = json.loads(archive.read("module-plan.json"), object_pairs_hook=unique_object)
-    expected = dict(schema=INDEX_SCHEMA, source=source, version=PREFIX + source, kind="compiler")
-    if (not isinstance(plan, dict) or any(plan.get(key) != value for key, value in expected.items())
-            or not isinstance(plan.get("compiler_dag"), dict)):
+    if not plan_matches(source, plan):
         raise ValueError(f"compiler plan {run}/{attempt} has invalid metadata for source {source}")
     return plan if current_attempt(run, attempt) else None
 
