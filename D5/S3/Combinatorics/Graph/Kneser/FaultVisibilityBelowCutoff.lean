@@ -105,7 +105,7 @@ theorem touching_add_internal {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc :
   rw [hshape, internal_triple_card G hab hac hbc]
   omega
 
-private theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
     (touching G {a, b, c}).card + (if G.Adj a b then 1 else 0) =
       G.degree a + G.degree b + G.degree c := by
@@ -114,7 +114,7 @@ private theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc
   rw [← hin]
   exact touching_add_internal G hab hac hbc
 
-private theorem internal_triple_le_one {a b c : V} (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
+theorem internal_triple_le_one {a b c : V} (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
     (internal G {a, b, c}).card ≤ 1 := by
   calc
     _ ≤ ({s(a, b)} : Finset (Sym2 V)).card := by
@@ -502,7 +502,7 @@ private def pathEdgeEmbedding {m : ℕ} (hn : m + 1 ≤ n) : Fin m ↪ Edge n :=
     dsimp only at hi' hj'
     omega⟩
 
-private theorem path_attainment (hn : k + 9 ≤ n) :
+theorem path_attainment (hn : k + 9 ≤ n) :
     ∃ X : Finset (Edge n), X.card = n.choose 2 - k - 7 ∧
       TripleFeasible X 0 (commonNeighborCount n - (k + 1)) := by
   -- Omit the consecutive pairs on the first k + 8 ground vertices.
