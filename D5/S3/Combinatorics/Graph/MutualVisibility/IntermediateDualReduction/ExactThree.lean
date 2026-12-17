@@ -10,6 +10,7 @@ module
 
 public import D5.S3.Combinatorics.Graph.MutualVisibility.IntermediateDualReduction
 public import D5.S0.Computability.BinaryMachine.UnaryWords
+import Mathlib.Data.List.MinMax
 import Mathlib.Data.List.Nodup
 
 /-! Source-word semantics for the intermediate-fault dual visibility reduction. -/
@@ -55,12 +56,8 @@ private def variableBound (f : CNF) : ℕ :=
 
 private theorem lt_foldr {xs : List Literal} {l : Literal} (h : l ∈ xs) :
     l.1 < xs.foldr (fun a b => max (a.1 + 1) b) 0 := by
-  induction xs with
-  | nil => simp at h
-  | cons a xs ih =>
-    rcases List.mem_cons.mp h with rfl | h
-    · exact (Nat.lt_succ_self _).trans_le (le_max_left _ _)
-    · exact (ih h).trans_le (le_max_right _ _)
+  rw [← List.foldr_map (f := fun a : Literal => a.1 + 1) (g := max)]
+  exact Nat.lt_of_succ_le (List.le_max_of_le' 0 (List.mem_map_of_mem h) le_rfl)
 
 /-- Three fresh variables for a satisfiable final clause, including on empty input. -/
 @[no_expose] def variableCount (f : CNF) : ℕ := variableBound f + 3
