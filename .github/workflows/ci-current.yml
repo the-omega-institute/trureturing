@@ -434,6 +434,10 @@ jobs:
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
+      - name: Install the protected Reg inventory when its pin differs
+        env:
+          BASE: ${{ needs.detect.outputs.base }}
+        run: make install-base-reg-interface BASE="$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |

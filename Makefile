@@ -157,6 +157,27 @@ endif
 install-reg-interface:
 	@$(REG_INTERFACE_MISE) install http:trureturing-interface-inventory
 
+# SL-001 reads each snapshot with its own inventory. Never execute an
+# arbitrary mise configuration from a caller-supplied base revision.
+.PHONY: install-base-reg-interface
+install-base-reg-interface: export REG_BASE := $(value BASE)
+install-base-reg-interface:
+	@set -eu; pin=.config/mise/conf.d/reg-interface.toml; \
+	  tree=$$(git rev-parse --verify --end-of-options "$$REG_BASE^{tree}"); \
+	  entry=$$(git ls-tree "$$tree" -- "$$pin"); \
+	  [[ -n "$$entry" ]] || exit 0; \
+	  [[ "$$entry" == "100644 blob "* ]] || { echo "invalid base Reg inventory pin" >&2; exit 2; }; \
+	  blob=$$(git rev-parse "$$tree:$$pin"); \
+	  current=$$(git hash-object "$$pin"); \
+	  [[ "$$blob" != "$$current" ]] || exit 0; \
+	  case "$$blob" in \
+	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8) ;; \
+	    *) echo "unregistered base Reg inventory pin: $$blob" >&2; exit 2 ;; \
+	  esac; \
+	  work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
+	  git cat-file blob "$$blob" > "$$work/reg-interface.toml"; \
+	  $(MAKE) --no-print-directory install-reg-interface TRURETURING_REG_CONFIG_DIR="$$work"
+
 .PHONY: formalization-setup
 formalization-setup: install-reg-interface
 	@mise -C Meta/lean-build-workspace install http:trureturing-compiled-judge-runtime
@@ -778,7 +799,7 @@ pr-watch:
 	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 endif
 
-gate: | $(if $(wildcard Meta/tools-release.json),install-tools)
+gate: | $(if $(wildcard Meta/tools-release.json),install-tools) install-base-reg-interface
 gate:
 	@$(bind_scribe_sdk_host) \
 	  $(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
