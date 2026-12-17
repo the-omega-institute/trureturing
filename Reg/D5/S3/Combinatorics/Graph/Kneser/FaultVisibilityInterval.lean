@@ -13,7 +13,7 @@ open _root_.D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ)
     (fun p => Finset (Edge p.2)) (fun _ => ℕ)
 
 def actual : Realization signature :=
@@ -25,19 +25,19 @@ private def rejected : Realization signature :=
 abbrev mutualArena : Arena where
   signature := signature
   Law R := ∀ (k n : ℕ), 60 ≤ k → 61 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
-    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () (k, n) X = q ∧ MutualShortest X k}
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () ⟨k, n⟩ X = q ∧ MutualShortest X k}
       (n.choose 2 - k - 7)
 
 abbrev outerArena : Arena where
   signature := signature
   Law R := ∀ (k n : ℕ), 60 ≤ k → 61 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
-    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () (k, n) X = q ∧ OuterShortest X k}
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () ⟨k, n⟩ X = q ∧ OuterShortest X k}
       (n.choose 2 - k - 10)
 
 private theorem rejected_law (visibility : (k n : ℕ) → Finset (Edge n) → Prop)
     (offset : ℕ) (hpositive : 0 < (61 : ℕ).choose 2 - 60 - offset) :
     ¬ (∀ (k n : ℕ), 60 ≤ k → 61 ≤ n → n ≤ k + 3 → k + 10 ≤ (3 * n) / 2 →
-      IsGreatest {q : ℕ | ∃ X : Finset (Edge n), rejected.readout () (k, n) X = q ∧ visibility k n X}
+      IsGreatest {q : ℕ | ∃ X : Finset (Edge n), rejected.readout () ⟨k, n⟩ X = q ∧ visibility k n X}
         (n.choose 2 - k - offset)) := by
   intro h
   obtain ⟨_, hcard, _⟩ := (h 60 61 (by decide) (by decide) (by decide) (by decide)).1
@@ -47,7 +47,7 @@ private theorem actual_depends : ObservationalDependence signature actual := by
   intro role
   cases role
   let e : Edge 61 := ⟨{0, 1}, by decide⟩
-  refine ⟨(60, 61), ∅, {e}, ?_⟩
+  refine ⟨⟨60, 61⟩, ∅, {e}, ?_⟩
   simp [actual, realize]
 
 def mutualSource : Registration mutualArena (type_of% (@mutual_interval_exact)) where

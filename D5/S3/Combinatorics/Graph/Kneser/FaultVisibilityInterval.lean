@@ -730,4 +730,3 @@ theorem mutual_interval_exact (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
 end
 
 end D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
-
