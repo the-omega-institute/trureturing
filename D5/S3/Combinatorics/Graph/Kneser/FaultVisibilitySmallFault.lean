@@ -237,7 +237,7 @@ private theorem exists_triple_of_degree_excess
     have := hthree a
     exact no_degree_three G hlarge hexcess hno hthree hpair (a := a) (by omega)
   obtain ⟨T, hT, hI, htouch⟩ := exists_triple_of_max_degree_two G hdegree2 hexcess
-  have := hno T hT hI
+  have := hno T hT (hI.trans_le (Nat.zero_le 1))
   omega
 
 end

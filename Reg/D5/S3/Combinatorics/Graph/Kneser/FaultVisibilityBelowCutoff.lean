@@ -221,13 +221,13 @@ abbrev degreeTwoArena : Arena where
   signature := graphSignature.{u}
   Law R := ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
     (∀ v, G.degree v ≤ 2) → Fintype.card V + 7 ≤ 2 * G.edgeFinset.card →
-      ∃ T : Finset V, T.card = 3 ∧ (internal G T).card ≤ 1 ∧
-        6 ≤ R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ T
+      ∃ T : Finset V, T.card = 3 ∧ (internal G T).card = 0 ∧
+        R.readout () ⟨V, inferInstance, inferInstance, G, inferInstance⟩ T = 6
 
 private theorem degree_two_rejected : ¬ degreeTwoArena.{u}.Law (constantReadout 0) := by
   intro h
   obtain ⟨_, _, _, hcount⟩ := h cycle.{u} (by decide) (by decide)
-  exact (by decide : ¬ 6 ≤ (0 : ℕ)) hcount
+  exact (by decide : (0 : ℕ) ≠ 6) hcount
 
 private theorem touching_depends : ObservationalDependence graphSignature.{u} touchingActual := by
   intro role
@@ -268,7 +268,7 @@ def degreeTwoRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "arg", "body", "arg", "arg", "arg"]
+        "arg", "body", "arg", "arg", "fn", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none

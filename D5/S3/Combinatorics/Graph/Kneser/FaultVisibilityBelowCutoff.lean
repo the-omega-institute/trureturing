@@ -186,11 +186,11 @@ private theorem exists_pos_outside_pair
       fun h => hxout (Finset.mem_union_right _ h)⟩
 
 /-- A graph of maximum degree at most two and with excess degree has a triple
-spanning at most one edge and meeting at least six edges. -/
+spanning no edges and meeting exactly six edges. -/
 theorem exists_triple_of_max_degree_two
     (hdegree2 : ∀ v, G.degree v ≤ 2)
     (hexcess : Fintype.card V + 7 ≤ 2 * G.edgeFinset.card) :
-    ∃ T : Finset V, T.card = 3 ∧ (internal G T).card ≤ 1 ∧ 6 ≤ (touching G T).card := by
+    ∃ T : Finset V, T.card = 3 ∧ (internal G T).card = 0 ∧ (touching G T).card = 6 := by
   let S := (Finset.univ : Finset V).filter fun v => G.degree v = 2
   have hS : 7 ≤ S.card := by
     have hle (v : V) : G.degree v ≤ 1 + (if G.degree v = 2 then 1 else 0) := by
@@ -218,11 +218,11 @@ theorem exists_triple_of_max_degree_two
   have ⟨hab, hnab⟩ := outside_closedNeighbors G hba
   have ⟨hac, hnac⟩ := outside_closedNeighbors G (fun h => hcout (Finset.mem_union_left _ h))
   have ⟨hbc, hnbc⟩ := outside_closedNeighbors G (fun h => hcout (Finset.mem_union_right _ h))
-  refine ⟨{a, b, c}, by simp [hab, hac, hbc], internal_triple_le_one G hnac hnbc, ?_⟩
-  have hsum := touching_triple G hab hac hbc hnac hnbc
-  rw [ite_eq_right hnab, (Finset.mem_filter.mp ha).2, (Finset.mem_filter.mp hb).2,
-    (Finset.mem_filter.mp hc).2] at hsum
-  omega
+  refine ⟨{a, b, c}, by simp [hab, hac, hbc], ?_, ?_⟩
+  · simp [internal_triple_card G hab hac hbc, hnab, hnac, hnbc]
+  · simpa only [ite_eq_right hnab, Nat.add_zero, (Finset.mem_filter.mp ha).2,
+      (Finset.mem_filter.mp hb).2, (Finset.mem_filter.mp hc).2] using
+      touching_triple G hab hac hbc hnac hnbc
 
 /-- A sufficiently sparse graph with enough edges and excess degree has a triple
 spanning at most one edge and meeting at least six edges. -/
@@ -301,7 +301,7 @@ private theorem exists_triple_of_degree_excess
       have := hdegree3 v
       omega
     obtain ⟨T, hT, hI, htouch⟩ := exists_triple_of_max_degree_two G hdegree2 hexcess
-    have := h T hT hI
+    have := h T hT (hI.trans_le (Nat.zero_le 1))
     omega
 
 /-- The triple witness at the specified orders and omitted edge count. -/
