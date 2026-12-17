@@ -26,6 +26,8 @@ import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakG
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.PolarMass
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.QuadraticCutoff
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.GapRegularity D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.ReferenceWindowSecant
+
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecantRate D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.FaceLevel D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.ContactRatio D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.PolarMass
 
@@ -277,7 +279,7 @@ theorem actual_cutoff_quadratic_expansion :
     have hb := stationary_contact_germ_three hRoot (k := k) rfl hBranch₀
       hBranch.continuousAt hStationary
     exact hb.snd.sub hb.fst
-  obtain ⟨τ,hτ,_,hQuot⟩ := contact_gap_ratio_second_order_extension gapSmooth hW' hW'₀
+  obtain ⟨τ,hτ,_,hQuot⟩ := contact_gap_ratio_extension (.inr rfl) gapSmooth hW' hW'₀
     (hRootW.mono fun _ h => sub_eq_zero.mpr h)
   have hτ₀ := contact_ratio_at_zero hW'₀ hτ.continuousAt hZero hQuot
   have hW'₁ : ContDiffAt ℝ 1 W' 0 := hW'.of_le (by norm_num)

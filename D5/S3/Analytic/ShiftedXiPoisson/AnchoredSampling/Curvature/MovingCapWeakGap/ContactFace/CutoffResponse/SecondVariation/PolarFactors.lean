@@ -34,6 +34,38 @@ open scoped Topology ContDiff
 open Real MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass
 open MovingCapWeakGap.ContactCurve
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.ProfileRegularity
+
+private theorem eigenvalueGap_smooth_four {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+    ContDiffAt ℝ 4 (eigenvalueGap rho) (0,k,k,k) := by
+  let o : Param := (0,k,k,k)
+  obtain ⟨hSep,hM,_,_⟩ := axis_coordinates_smooth_four hRho hk
+  obtain ⟨_,_,hSepPos,_⟩ := moving_joint_profile_smooth_four (w := k) (q := k) hRho hk
+  have hTime : ContDiffAt ℝ 4 (fun p : Param => p.1) o := by fun_prop
+  have hArg : 0 < (capSep rho o)^2 + 4*(o.1^2*capMix rho o)^2 :=
+    add_pos_of_pos_of_nonneg (sq_pos_of_pos hSepPos) (by positivity)
+  unfold eigenvalueGap
+  exact ((hSep.pow 2).add (contDiffAt_const.mul (((hTime.pow 2).mul hM).pow 2))).sqrt hArg.ne'
+
+private theorem referenceSmooth_four {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+    ContDiffAt ℝ 4 (fun p : CapRotation =>
+      normalizedReferenceExcess rho p.2.1 (p.1,p.2.2.1,p.2.2.2))
+      (0,k,(k,k),(k,k)) := by
+  let p₀ : CapRotation := (0,k,(k,k),(k,k))
+  let ref (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.1)
+  let sample (p : CapRotation) : Param := (p.1,p.2.1,p.2.2.2)
+  have hRef : ContDiffAt ℝ 4 ref p₀ := by unfold ref; fun_prop
+  have hSample : ContDiffAt ℝ 4 sample p₀ := by unfold sample; fun_prop
+  obtain ⟨_,_,hU,hV⟩ := axis_coordinates_smooth_four hRho hk
+  obtain ⟨hProfile,_,_,_⟩ := moving_joint_profile_smooth_four (w := k) (q := k) hRho hk
+  have hGap := eigenvalueGap_smooth_four hRho hk
+  have hScale : ContDiffAt ℝ 4 (fun p : CapRotation => p.1^2) p₀ := by fun_prop
+  have hContrast :=
+    (((hU.comp p₀ hSample).mul (hV.comp p₀ hRef)).sub
+      ((hV.comp p₀ hSample).mul (hU.comp p₀ hRef))).pow 2
+  exact ((hProfile.comp p₀ hSample).sub (hProfile.comp p₀ hRef)).add
+    ((hScale.mul (hGap.comp p₀ hSample)).mul hContrast)
+
 theorem actual_energy_has_second_order_hessian_average {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) (q : ℝ × ℝ) :
     ContDiffAt ℝ 2 (fun p : ChartParameter =>
