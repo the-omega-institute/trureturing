@@ -14,7 +14,7 @@ $$\forall d:\mathbb{N}, 3 \leq d \Rightarrow d \times 2^{d - 1} - (d+1) = \opera
 
 *Commentary.*
 
-Let Q denote the Boolean cube graph, with edges joining vertices that differ in one coordinate. For the displayed minimum, a graph G spans Q of dimension d. It avoids ordinary copies of the cube of dimension d minus one, and adding any missing host edge creates a copy. The minimum is attained and bounds the cardinality of the edge set of every such G. In dimension two the forbidden one-dimensional cube is a single edge. The edgeless spanning graph is then the unique saturated graph, with zero edges. The displayed expression gives one in that dimension.
+Let Q denote the Boolean cube graph, with edges joining vertices that differ in one coordinate. For the displayed minimum, a graph G spans Q of dimension d. It avoids ordinary copies of the cube of dimension d minus one, and adding any missing host edge creates a copy. The minimum is attained and bounds the cardinality of the edge set of every such G. The dimension-two boundary can be checked by hand. The forbidden one-dimensional cube is a single edge. The edgeless spanning graph is then the unique saturated graph, with zero edges. The displayed expression gives one in that dimension.
 
 Each forbidden copy in the host is a coordinate facet. The deleted edges meet every facet, and each deleted edge lies alone in some facet. Choose one such facet for each deleted edge. If both facets at one coordinate are chosen, every deleted edge besides their two witnesses varies in that coordinate. With at least five deletions, two different coordinates therefore cannot both have two chosen facets. At most four deletions already satisfy the bound for d at least three. There are at most d plus one deletions.
 

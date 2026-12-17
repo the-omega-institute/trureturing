@@ -6,8 +6,10 @@
    utility: none
    digest: Exact ordinary saturation number for facets of the Boolean hypercube. -/
 
+import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Finset.Image
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fin.Tuple.Basic
@@ -15,6 +17,7 @@ import Mathlib.Data.Sym.Sym2
 import Mathlib.InformationTheory.Hamming
 import D5.S3.Combinatorics.Graph.Hypercube
 import D5.S3.Combinatorics.Hamming.InducedSubcubes
+import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.Copy
 
 open Finset

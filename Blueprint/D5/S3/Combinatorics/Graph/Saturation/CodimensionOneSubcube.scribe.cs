@@ -20,7 +20,7 @@ internal sealed class CodimensionOneSubcubeDocument : IScribeDocumentDefinition
                     + "For the displayed minimum, a graph G spans Q of dimension d. It avoids ordinary copies of "
                     + "the cube of dimension d minus one, and adding any missing host edge creates a copy. "
                     + "The minimum is attained and bounds the cardinality of the edge set of every such G. "
-                    + "In dimension two the forbidden one-dimensional cube is a single edge. "
+                    + "The dimension-two boundary can be checked by hand. The forbidden one-dimensional cube is a single edge. "
                     + "The edgeless spanning graph is then the unique saturated graph, with zero edges. "
                     + "The displayed expression gives one in that dimension.")),
                 Paragraph(Text("Each forbidden copy in the host is a coordinate facet. The deleted edges meet every facet, "
