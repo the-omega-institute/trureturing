@@ -30,5 +30,8 @@ internal sealed class AlvirConjectureElevenDocument : IScribeDocumentDefinition
                     Paragraph(Text("In a product of two fields, each nonzero zero-divisor lies on exactly one coordinate axis. Each axis gives one annihilator class. The two classes are adjacent, giving an isomorphism to the two-vertex complete graph for each product.")),
                     Paragraph(Text("The Type 0 instance of the conjecture is refuted by the products below. Any instance of the conjecture in a pair of carrier universes implies the Type 0 statement by lifting both rings. The ring equivalences preserve ordinary adjacency, annihilator equality, compressed adjacency, and the cardinalities of the complements.")),
                     Paragraph(Text("The fields of sizes 3 and 7 give 8 ordinary vertices. The fields of sizes 2 and 13 give 13 ordinary vertices. In both products exactly 12 elements have both coordinates nonzero, so the complements of the zero-divisor sets have the same cardinality. The two compressed graphs are isomorphic through the single edge, while the different ordinary vertex counts rule out ordinary graph isomorphism."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alvir-2015-conjecture-11"),
+                    ResolutionKind.Refuted)))));
 }
