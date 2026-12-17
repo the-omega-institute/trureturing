@@ -333,6 +333,27 @@ class ReportScheduleTest(unittest.TestCase):
                 schedule.wait_compiler_plan(42, 2)
             self.outputs.assert_not_called()
 
+    def test_publisher_selects_one_job_before_requesting_the_compiler_artifact(self):
+        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=2,
+                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
+              patch.dict("sys.modules", restore_report_progress=reader),
+              patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan])]),
+              patch.object(schedule, "run_artifacts", return_value=[]) as artifacts):
+            query = reader._archive_checks.return_value
+            for invalid in (None, True, -1, 1, "ambiguous", "invalid"):
+                query.return_value = invalid
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    schedule.effective_plan_artifact(42, 2)
+            query.return_value = "wait"
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            artifacts.assert_not_called()
+            query.return_value = 0
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            artifacts.assert_called_once_with(42)
+            query.assert_called_with("report-plan-job", [42, 2, False, [["publish / plan", 42, 2, "success", None]]])
+
     def test_gateway_fallback_keeps_the_effective_plan_across_attempts(self):
         plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
                     started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
@@ -447,6 +468,17 @@ class ReportScheduleTest(unittest.TestCase):
         download = self.enterContext(patch.object(schedule.pin, "gh_read", return_value=(data, {})))
         self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
         download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
+              patch.dict("sys.modules", restore_report_progress=reader)):
+            query = reader._archive_checks.return_value
+            query.return_value = None
+            with self.assertRaisesRegex(ValueError, "invalid metadata"):
+                schedule.read_compiler_plan(self.old, session)
+            query.assert_called_with("report-plan-source", [self.old, schedule.INDEX_SCHEMA, self.old,
+                                                             schedule.PREFIX + self.old, "compiler", True])
+            query.return_value = True
+            self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
         live.side_effect = [True, False]
         self.assertIsNone(schedule.read_compiler_plan(self.old, session))
         live.side_effect = None
