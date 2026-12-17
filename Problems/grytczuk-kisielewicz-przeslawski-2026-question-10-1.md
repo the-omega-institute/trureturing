@@ -28,9 +28,8 @@ questions about the actual faces, with sign convention
 ## Gap
 
 The paper states shift independence for lattice tilings. The converse
-characterizes a translate of a lattice. The question's general wording about
-dependence also allows questions about jointly prescribing collections at
-several shifts, which remain open in this formulation.
+characterizes a translate of a lattice. The finite criterion for jointly
+realizing collections at prescribed shifts is outside the scope of these results.
 
 ## Route
 
