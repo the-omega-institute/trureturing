@@ -919,24 +919,18 @@ async function runModuleCache() {
     }
   } else {
     requirePublisher(kind || 'compiler');
-    if (operation === 'module-worker') {
-      const lane = process.env.MODULE_LANE;
-      if (!/^(0|[1-9][0-9]*)$/.test(lane)) throw new Error('invalid module lane');
-      args = ['worker', '--plan', plan, '--lane', lane, '--output', join(temp, 'module-worker')];
-    } else {
-      const profile = resolve(actionPath, '../../../Meta/module-stage');
-      const output = join(temp, 'module-index.json');
-      const pending = await open(output + '.partial', 'w');
-      try {
-        execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache',
-          '--', '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', 'stage-module-index', plan], {
-          stdio: ['ignore', pending.fd, 'inherit'], env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
-        });
-      } finally {
-        await pending.close();
-      }
-      return rename(output + '.partial', output);
+    const profile = resolve(actionPath, '../../../Meta/module-stage');
+    const output = join(temp, 'module-index.json');
+    const pending = await open(output + '.partial', 'w');
+    try {
+      execFileSync('mise', ['-q', '-C', profile, 'exec', 'http:trureturing-compiler-cache',
+        '--', '/usr/bin/env', '-C', workspace, 'trureturing-compiler-publication', 'stage-module-index', plan], {
+        stdio: ['ignore', pending.fd, 'inherit'], env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+      });
+    } finally {
+      await pending.close();
     }
+    return rename(output + '.partial', output);
   }
   try {
     execFileSync('python3', ['-B', tool, ...args], {
@@ -1173,7 +1167,7 @@ async function main() {
     }
     return;
   }
-  if (['module-plan', 'module-worker', 'module-stage', 'restore-published'].includes(operation)) return runModuleCache();
+  if (['module-plan', 'module-stage', 'restore-published'].includes(operation)) return runModuleCache();
   if (['compiler-cache-list', 'compiler-cache-lookup', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
     return compilerCheckpoint(...process.argv.slice(3));
   }

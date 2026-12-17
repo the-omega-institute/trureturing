@@ -1181,7 +1181,7 @@ test('the same readable module key retrieves either version and readers cannot p
   assert.equal(entry('push', 'module-get', hash, 'restored').status, 5);
 });
 
-test('the two protected publishers feed type-specific plans to their workers', async t => {
+test('the two protected publishers stage type-specific plans and reject retired workers', async t => {
   const { root, env, run } = await fixture(t);
   const dir = join(root, 'tools/scripts/worktree');
   await mkdir(dir, { recursive: true });
@@ -1190,7 +1190,7 @@ import argparse, json, os
 from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("command")
-for option in ["kind", "capacity", "workers", "output", "plan", "lane", "version", "targets-file"]:
+for option in ["kind", "capacity", "workers", "output", "version", "targets-file"]:
     parser.add_argument("--" + option)
 parser.add_argument("--prepare-release", action="store_true")
 parser.add_argument("--staged", action="store_true")
@@ -1204,9 +1204,6 @@ if args.command == "plan":
     assert args.compiler_dag == (kind == "compiler")
     assert args.workers == (os.environ.get("LEAN_COMPILER_WORKERS", "500") if kind == "compiler" else None)
     Path(args.output).write_text(kind)
-elif args.command == "worker":
-    assert Path(args.plan).read_text() == kind and args.lane == "2"
-    Path("shard").write_text(kind)
 elif args.command == "restore":
     assert args.staged == (os.environ.get("INPUT_STAGED") == "true")
     assert Path(args.targets_file).read_text() == "D5.A\\n"
@@ -1312,7 +1309,6 @@ if (process.env.REPORT_CASE === 'rejected') process.exit(3);
 require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TEMP,'module-plan.json'), 'native-report');
 `, { mode: 0o755 });
   env.SHARD_MIB = '32';
-  env.MODULE_LANE = '2';
   const source = 'b'.repeat(40);
   await writeFile(join(root, 'target-list'), 'D5.A\n');
   env['INPUT_TARGETS-FILE'] = join(root, 'target-list');
@@ -1382,10 +1378,18 @@ require('node:fs').writeFileSync(require('node:path').join(process.env.RUNNER_TE
       delete env.REPORT_CASE;
       delete env.LEAN_REPORT_PLAN_CHECKOUT;
     }
-    for (const operation of ['module-plan', 'module-worker', 'module-stage']) {
-      const result = run(event, operation);
-      assert.equal(result.status, 0, result.stderr);
-    }
+    const planned = run(event, 'module-plan');
+    assert.equal(planned.status, 0, planned.stderr);
+    delete env['INPUT_TARGETS-FILE'];
+    env.MODULE_LANE = '2';
+    const retired = run(event, 'module-worker');
+    assert.equal(retired.status, 1);
+    assert.match(retired.stderr, /invalid Actions shard operation/);
+    delete env.MODULE_LANE;
+    env['INPUT_TARGETS-FILE'] = join(root, 'target-list');
+    await writeFile(join(root, 'shard'), kind);
+    const stage = run(event, 'module-stage');
+    assert.equal(stage.status, 0, stage.stderr);
     const output = join(root, 'module-index.json');
     assert.equal(await readFile(output, 'utf8'), kind);
     await rm(output);

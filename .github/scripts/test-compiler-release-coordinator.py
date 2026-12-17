@@ -40,7 +40,17 @@ def receipt(plan, k):
     return {**row, "bytes": 16, "version": "test", "sha256": key(42)}
 
 
-class Actions:
+class CompilerRuns:
+    repo = "owner/repo"
+    workflow_id = 74
+
+    def row(self, **fields):
+        return dict(workflow_id=self.workflow_id, event="workflow_dispatch", head_branch="dev",
+                    actor={"login": "github-actions[bot]"}, repository={"full_name": self.repo},
+                    head_repository={"full_name": self.repo}, **fields)
+
+
+class Actions(CompilerRuns):
     def __init__(self, plan, latency=0):
         self.plan = plan
         self.latency = latency
@@ -63,12 +73,9 @@ class Actions:
 
     def runs(self, *args, **options):
         self.tick += 1
-        return [dict(id=run, display_title=self.title(batch, phase),
+        return [self.row(id=run, display_title=self.title(batch, phase),
                      status="completed" if self.tick >= due else "in_progress", conclusion="success")
                 for run, (batch, phase, _, due) in self.jobs.items()]
-
-    def matches(self, row, title):
-        return row["display_title"] == title
 
     def result(self, run, batch):
         assert self.jobs[run][0] == batch
@@ -78,7 +85,7 @@ class Actions:
         return {k: receipt(self.plan, k) for k in assignment}
 
 
-class MatrixActions:
+class MatrixActions(CompilerRuns):
     def __init__(self, plan, latency=1):
         self.plan = plan
         self.latency = latency
@@ -113,7 +120,7 @@ class MatrixActions:
     def run_row(self, run):
         matrix = self.matrices[run]
         terminal = all(self.tick >= due for _, _, due in matrix.values())
-        return dict(id=run, display_title=self.title(min(matrix), "matrix"),
+        return self.row(id=run, display_title=self.title(min(matrix), "matrix"),
                     status="completed" if terminal else "in_progress",
                     conclusion="success" if terminal else None)
 
@@ -129,9 +136,6 @@ class MatrixActions:
                      status="completed" if self.tick >= due else "in_progress",
                      conclusion=self.conclusions.get(batch, "success") if self.tick >= due else None)
                 for batch, (_, _, due) in self.matrices[run].items() if batch not in self.missing_jobs]
-
-    def matches(self, row, title):
-        return row["display_title"] == title
 
     def result(self, run, batch):
         self.accepted.append((run, batch))
@@ -333,6 +337,18 @@ class ScheduleTests(unittest.TestCase):
                  if step.get("with", {}).get("operation") == "compiler-coordinate-prepare"]
         self.assertEqual([step["if"] for step in retry],
                          ["github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'"])
+
+    def test_dispatch_rejects_mismatched_source_before_loading_receipts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            path.write_text(json.dumps(dict(kind="compiler", source="a" * 40, version="lean-modules-" + "b" * 40)))
+            argv = ["coordinator", "--plan", str(path), "--pending", str(path)]
+            with (patch.object(controller.sys, "argv", argv), patch.object(controller, "cache") as cache,
+                  patch.object(controller, "GitHub") as github,
+                  self.assertRaisesRegex(ValueError, "invalid pinned compiler release")):
+                controller.main()
+            cache.assert_not_called()
+            github.assert_not_called()
 
     def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
         plan, pending = example([[]], [[0]])
@@ -720,7 +736,7 @@ class ScheduleTests(unittest.TestCase):
     def test_failed_physical_worker_can_have_completed_the_release_artifact(self):
         plan, pending = example([], [[]])
         github = Actions(plan)
-        github.runs = Mock(return_value=[dict(id=1001, display_title="1/shards", status="completed",
+        github.runs = Mock(return_value=[github.row(id=1001, display_title="1/shards", status="completed",
                                               conclusion="cancelled")])
         with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
             controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 1, 1,
@@ -804,7 +820,7 @@ class ScheduleTests(unittest.TestCase):
             with self.subTest(exact_title=exact_title), contextlib.redirect_stdout(io.StringIO()):
                 github = Actions(plan)
                 github.runs = Mock(return_value=[dict(id=1001, status="completed", display_title=None)])
-                github.json = Mock(return_value=dict(id=1001, status="completed", conclusion="success",
+                github.json = Mock(return_value=github.row(id=1001, status="completed", conclusion="success",
                                                      display_title=exact_title))
                 schedule = controller.Schedule(plan, pending, {})
                 if exact_title == "1/units":
@@ -946,6 +962,16 @@ class GitHubTransportTests(unittest.TestCase):
         self.sleep.assert_not_called()
 
 
+@contextlib.contextmanager
+def transport(program, **options):
+    actual = subprocess.run
+    fake = Mock(**options)
+    def run(args, **kwargs):
+        return (fake if args[0] == program else actual)(args, **kwargs)
+    with patch.object(controller.subprocess, "run", side_effect=run):
+        yield fake
+
+
 class ApiTests(unittest.TestCase):
     def setUp(self):
         ready = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
@@ -1048,7 +1074,7 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), command[-2])
             self.assertEqual(command[-3], "compiler-receipts-put")
         self.github.json = Mock(return_value={"id": 91})
-        with patch.object(controller.subprocess, "run", side_effect=save) as upload:
+        with transport("node", side_effect=save) as upload:
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], rows), 91)
         upload.assert_called_once()
         payload = self.github.json.call_args.kwargs["payload"]
@@ -1065,7 +1091,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(assignment), 940)
         with (patch.object(self.github, "json", return_value={"id": 91}) as api,
               patch.object(controller, "INLINE_RECEIPT_LIMIT", 1),
-              patch.object(controller.subprocess, "run")):
+              transport("node")):
             self.github.dispatch(1, "units", assignment, {})
         payload = api.call_args.kwargs["payload"]
         self.assertIn("receipt_digest", payload["inputs"])
@@ -1077,10 +1103,10 @@ class ApiTests(unittest.TestCase):
         accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
         self.github.runs = Mock(side_effect=AssertionError("rejection cannot have created a child"))
         with patch.object(controller.time, "sleep") as sleep, patch.object(controller.time, "time", return_value=100), \
-                patch.object(controller.subprocess, "run", side_effect=[rejected, accepted]):
+                transport("gh", side_effect=[rejected, accepted]):
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
         sleep.assert_any_call(401)
-        with patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run", return_value=rejected), \
+        with patch.object(controller.time, "sleep"), transport("gh", return_value=rejected), \
                 self.assertRaises(controller.DispatchRejected):
             self.github.dispatch(1, "units", [key(1)], {})
         self.github.runs.assert_not_called()
@@ -1092,7 +1118,7 @@ class ApiTests(unittest.TestCase):
                 headers = f"HTTP/2.0 {status}\r\n{retry}X-GitHub-Request-Id: A:B\r\n\r\n"
                 response = subprocess.CompletedProcess([], 1, headers.encode(), b"unexpected end of JSON input")
                 accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
-                with (patch.object(controller.subprocess, "run", side_effect=[response, accepted]) as run,
+                with (transport("gh", side_effect=[response, accepted]) as run,
                       patch.object(controller.time, "sleep") as sleep,
                       patch.object(self.github, "runs") as observe,
                       contextlib.redirect_stderr(io.StringIO()) as log):
@@ -1177,6 +1203,13 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.github.json.call_args.kwargs["payload"]["inputs"]["bundle"],
                              "sha256:" + upload.call_args.args[0])
 
+    def test_oversized_assignment_fails_before_upload_or_dispatch(self):
+        with (patch.object(controller, "upload_matrix") as upload, patch.object(self.github, "json") as api,
+              self.assertRaisesRegex(ValueError, "exceeds the workflow dispatch limit")):
+            self.github.dispatch(1, "units", [key(i) for i in range(1000)], {})
+        upload.assert_not_called()
+        api.assert_not_called()
+
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])
         receipts = {key(0): receipt(plan, key(0))}
@@ -1186,7 +1219,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(inputs["receipts"]))), receipts)
         limit = len(json.dumps(api.call_args.kwargs["payload"]).encode()) - 1
         with (patch.object(controller, "DISPATCH_INPUT_LIMIT", limit),
-              patch.object(controller.subprocess, "run") as upload,
+              transport("node") as upload,
               patch.object(self.github, "json", return_value={"id": 91}) as api,
               patch.object(controller.time, "sleep")):
             self.github.dispatch(1, "units", [key(1)], receipts)
@@ -1217,6 +1250,16 @@ class ApiTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.github.result(91, 1)
 
+    def test_only_missing_artifacts_are_retried_before_download(self):
+        row = dict(id=133, name="compiler-result-2-1", expired=False)
+        self.github.api = Mock()
+        for rows, calls in [([], 4), ([row, row], 1), ([dict(row, expired=True)], 1)]:
+            self.github.json = Mock(return_value={"artifacts": rows})
+            with patch.object(controller.time, "sleep"), self.assertRaises(ValueError):
+                self.github.result(91, 1)
+            self.assertEqual(self.github.json.call_count, calls)
+            self.github.api.assert_not_called()
+
     def test_reads_recover_from_timeout_and_recent_404_without_dispatch(self):
         args = ["gh", "api"]
         events = [subprocess.TimeoutExpired(args, 120),
@@ -1240,18 +1283,22 @@ class ApiTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "i/o timeout"):
                 self.github.runs(None, all_pages=False)
             self.assertEqual(call.call_count, 4)
-        with (patch.object(controller.subprocess, "run", return_value=timeout) as call,
+        real_run = subprocess.run
+        def timeout_for_gh(args, **options):
+            return timeout if args[0] == "gh" else real_run(args, **options)
+        with (patch.object(controller.subprocess, "run", side_effect=timeout_for_gh) as call,
               patch.object(self.github, "runs", return_value=[self.row]),
               patch.object(controller.time, "sleep")):
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
-            call.assert_called_once()
+            self.assertEqual(sum(c.args[0][0] == "gh" for c in call.call_args_list), 1)
 
     def test_wrong_repository_event_or_workflow_rejected(self):
         for field, value in (("workflow_id",75), ("event","push"), ("head_branch","feature"),
                              ("actor", None), ("head_repository", {"full_name":"other/repo"}),
                              ("head_repository", None), ("display_title","other")):
             with self.subTest(field=field):
-                self.assertFalse(self.github.matches(dict(self.row, **{field:value}), self.row["display_title"]))
+                self.assertEqual(self.github.matching_runs([dict(self.row, **{field:value})],
+                                                           self.row["display_title"]), [])
 
 
 if __name__ == "__main__":
