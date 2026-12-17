@@ -60,15 +60,17 @@ Remark 6.5 reports an exhaustive enumeration through genus 32 and
 fixed-depth monotonicity within that computed range.
 [Beyond quasi-ordinarization, Remark 6.5](https://arxiv.org/pdf/2612.26281v1#page=16)
 
-At the pinned Stage A snapshot, the exact Lean check verifies the equality
-with the count at genus 6j + 20 for every natural j and every g ≥ 6j + 20.
-The proof transports the full eligible families between adjacent genera by
-inverse odd-member shifts. Membership below 2g determines a semigroup of
-genus g, giving finiteness. Induction on the genus yields the stated bound.
+The Lean theorem `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes`
+proves that, for every natural number j and every g ≥ 6j + 20, the count at
+depth ⌊g/2⌋ − 2 − j equals the count at the corresponding depth for genus
+6j + 20. The shift is a bijection on the two native semigroup families at
+adjacent genera. It preserves the multiplicity and translates the three
+largest gaps together, so the even differences used in the closure test
+are unchanged. Induction gives the asserted equality at all larger genera.
 
 ## Triage
 
-The theorem target is an explicit uniform bound for the second clause.
+The theorem target is an explicit uniform bound for the second clause. The proof establishes the same stabilization from genus 6j + 18, where the depth is 2j + 7. The named theorem states stabilization from 6j + 20. The terminal and support Reg audits remain incomplete. [Reg #45133](https://github.com/the-omega-institute/trureturing/issues/45133) · [Reg #45140](https://github.com/the-omega-institute/trureturing/issues/45140)
 The fixed-depth monotonicity clause is a separate question.
 
 ## ASSUMED-UNVERIFIED

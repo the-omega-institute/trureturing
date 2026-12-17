@@ -39,7 +39,10 @@ internal sealed class SerradillaMerineroTriOrdinarizationStabilityDocument : ISc
                         + "the largest gaps remain the same even integers, so the closure test for the swap is invariant. "
                         + "Depth increases by one when g is odd and stays fixed when g is even. Induction on the resulting "
                         + "bijections at adjacent genera compares every admissible genus with 6j + 20."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("serradilla-merinero-2026-tri-ordinarization-stabilization"),
+                    ResolutionKind.Proved)))));
 
     private static Formula TheoremStatement()
     {
