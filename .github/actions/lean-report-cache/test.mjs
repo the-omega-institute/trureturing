@@ -581,6 +581,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
     'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
@@ -594,7 +595,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
     TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
-    TRURETURING_REPORT_PLAN: 'ambient',
+    TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
     TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const final = ['report-unit-row', 'report-publication'];
@@ -603,7 +604,8 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'report-index', 'report-owners', 'report-projections'];
   const compose = [...facts, 'report-compose-facts'];
   const required = {
-    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source'],
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
+      'report-session', 'report-writer', 'report-plan-artifact'],
     'finalize-lane': final,
     backfill: compose,
     publish: [...compose, 'report-wave'],
