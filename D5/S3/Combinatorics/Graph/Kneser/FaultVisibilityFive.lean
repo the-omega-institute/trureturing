@@ -7,8 +7,6 @@
    digest: Exact mutual and outer Kneser visibility at order k + 5. -/
 
 import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilitySix
-import D5.S3.Combinatorics.Graph.Coloring.YoshidaTargetRamsey
-import D5.S3.Combinatorics.Graph.UnicyclicMinimization.ConstructionParameters
 
 /-! Omega original.
 
@@ -245,20 +243,6 @@ private def twoCliquesCycleIso {n : ℕ} (hn : 11 ≤ n) :
   SimpleGraph.Iso.map (splitFiveVertices n hn) _
 
 open scoped Classical in
-private theorem twoCliquesCycle_card {n : ℕ} (hn : 11 ≤ n) :
-    (twoCliquesCycle n hn).edgeFinset.card = n + 4 := by
-  rw [← (twoCliquesCycleIso hn).card_edgeFinset_eq, ← SimpleGraph.card_edgeSet,
-    Set.fintypeCard_eq_ncard, twoCliquesCycleSum, Coloring.YoshidaTargetRamsey.sum_edgeCount,
-    Coloring.YoshidaTargetRamsey.sum_edgeCount]
-  have hK : cliqueFour.edgeSet.ncard = 6 := by
-    rw [← Set.fintypeCard_eq_ncard, SimpleGraph.card_edgeSet,
-      SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin]
-    decide
-  have hC : (SimpleGraph.cycleGraph (n - 11 + 3)).edgeSet.ncard = n - 11 + 3 := by
-    rw [← Nat.card_coe_set_eq, UnicyclicMinimization.Score.edgeCount_cycle]
-  omega
-
-open scoped Classical in
 private theorem twoCliquesCycle_degree_left {n : ℕ} (hn : 11 ≤ n) (v : Fin 4 ⊕ Fin 4) :
     (twoCliquesCycle n hn).degree (twoCliquesCycleIso hn (Sum.inl v)) = 3 := by
   rw [(twoCliquesCycleIso hn).degree_eq, ← SimpleGraph.ncard_neighborSet, twoCliquesCycleSum,
@@ -278,6 +262,19 @@ private theorem twoCliquesCycle_degree_right {n : ℕ} (hn : 11 ≤ n) (v : Fin 
     SimpleGraph.neighborSet_sum_inr, Set.ncard_image_of_injective _ Sum.inr_injective,
     SimpleGraph.ncard_neighborSet]
   exact SimpleGraph.cycleGraph_degree_three_le
+
+open scoped Classical in
+private theorem twoCliquesCycle_card {n : ℕ} (hn : 11 ≤ n) :
+    (twoCliquesCycle n hn).edgeFinset.card = n + 4 := by
+  have hsum := (twoCliquesCycle n hn).sum_degrees_eq_twice_card_edges
+  have hparts := (twoCliquesCycleIso hn).toEquiv.sum_comp
+    (fun v => (twoCliquesCycle n hn).degree v)
+  change (∑ v, (twoCliquesCycle n hn).degree (twoCliquesCycleIso hn v)) =
+    (∑ v, (twoCliquesCycle n hn).degree v) at hparts
+  simp only [Fintype.sum_sum_type] at hparts
+  simp only [twoCliquesCycle_degree_left, twoCliquesCycle_degree_right,
+    sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hparts
+  omega
 
 open scoped Classical in
 private theorem twoCliquesCycle_touching {n : ℕ} (hn : 11 ≤ n) (T : Finset (Fin n))
