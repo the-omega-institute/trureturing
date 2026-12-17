@@ -35,12 +35,12 @@ private noncomputable def shifted : Realization derivativeSignature :=
 private noncomputable def derivativeArena : Arena where
   signature := derivativeSignature
   Law model :=
-    let readDerivative := model.readout () ()
     ∀ {rho k slope S : ℝ} {W b : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ},
     anchorRadialNumerator rho = 0 →
     k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹) →
     W 0 = k → ContDiffAt ℝ 2 W 0 → x (0,k) = (k,k) → ContDiffAt ℝ 2 x (0,k) →
     ContDiffAt ℝ 2 b 0 →
+    let readDerivative := model.readout () ()
     let H := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let a := H*D/(H+D)
@@ -138,7 +138,10 @@ noncomputable def finiteSumAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["value"]
+      path := #[
+        "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body",
+        "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
