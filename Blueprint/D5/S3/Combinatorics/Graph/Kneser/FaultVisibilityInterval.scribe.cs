@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Kneser;
 internal sealed class FaultVisibilityIntervalDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.";
-    private const string Range = "For natural k and n with 60 ≤ k, 61 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, ";
+    private const string Range = "For natural k and n with 59 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, ";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/SetFamilies/cicerone2026faultvisibility");
 

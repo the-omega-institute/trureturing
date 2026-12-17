@@ -10,7 +10,7 @@ import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilitySix
 
 /-! Omega original.
 
-For `60 ≤ k`, `61 ≤ n`, `n ≤ k + 3` and `k + 10 ≤ (3 * n) / 2`, the mutual and
+For `59 ≤ n`, `n ≤ k + 3` and `k + 10 ≤ (3 * n) / 2`, the mutual and
 outer shortest-path visibility maxima in `K(n, 2)` are `n.choose 2 - k - 7` and
 `n.choose 2 - k - 10`, respectively. This interval is part of Problem 1 in
 Cicerone, arXiv:2612.20000v1.
@@ -30,13 +30,13 @@ open scoped BigOperators
 
 noncomputable section
 
-private theorem interval_choose_budget {k n : ℕ} (hn : 61 ≤ n)
+private theorem interval_choose_budget {k n : ℕ} (hn : 59 ≤ n)
     (hkn : k + 10 ≤ (3 * n) / 2) : k + 10 ≤ (n - 3).choose 2 := by
   rw [show n - 3 = (n - 4) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
     show n - 4 = (n - 5) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right]
   omega
 
-private theorem interval_budget {k n : ℕ} (hn : 61 ≤ n)
+private theorem interval_budget {k n : ℕ} (hn : 59 ≤ n)
     (hkn : k + 10 ≤ (3 * n) / 2) :
     k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n := by
   rw [commonNeighborCount]
@@ -62,8 +62,8 @@ private theorem omissionFeasible_iff_touching {n t k : ℕ} (Y : Finset (Edge n)
     have := touching_count Y T
     omega
 
-private theorem outer_interval_omissions_forbidden (k n : ℕ) (hk : 60 ≤ k)
-    (hn : 61 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
+private theorem outer_interval_omissions_forbidden (k n : ℕ)
+    (hn : 59 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
     (Y : Finset (Edge n)) (hcard : Y.card = k + 9) : ¬ OmissionFeasible Y 1 k := by
   classical
   intro hY
@@ -177,7 +177,7 @@ private theorem outer_interval_omissions_forbidden (k n : ℕ) (hk : 60 ≤ k)
   change 2 * (k + 9) ≤ n * 2 + (4 - 2) * A.card at h
   omega
 
-private theorem outer_interval_upper (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
+private theorem outer_interval_upper (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) {X : Finset (Edge n)}
     (hX : OuterShortest X k) : X.card ≤ n.choose 2 - k - 10 := by
   have hc := (interval_choose_budget hn hkn).trans (Nat.choose_le_choose 2
@@ -186,7 +186,7 @@ private theorem outer_interval_upper (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
   by_contra! hlarge
   obtain ⟨Y, hY, hF⟩ := thin_to_omissions_of_budget (m := k + 9)
     hb (by omega) X ((outer_shortest_bridge X hb).mp hX) (by omega)
-  exact outer_interval_omissions_forbidden k n hk hn hnk hkn Y hY hF
+  exact outer_interval_omissions_forbidden k n hn hnk hkn Y hY hF
 
 /-- The matching joining each index below `m` to the index `m` places after it. -/
 private def offsetMatching (n m : ℕ) : SimpleGraph (Fin n) where
@@ -323,7 +323,7 @@ private theorem omittedGraph_mono {n : ℕ} {Y Z : Finset (Edge n)} (h : Y ⊆ Z
   obtain ⟨p, hp, hpe⟩ := (omitted_mem Y e).mp he
   exact (omitted_mem Z e).mpr ⟨p, h hp, hpe⟩
 
-private theorem outer_interval_attains (k n : ℕ) (hn : 61 ≤ n) (hkn : k + 10 ≤ (3 * n) / 2) :
+private theorem outer_interval_attains (k n : ℕ) (hn : 59 ≤ n) (hkn : k + 10 ≤ (3 * n) / 2) :
     ∃ X : Finset (Edge n), X.card = n.choose 2 - k - 10 ∧ OuterShortest X k := by
   classical
   let G := cycleDiameterGraph n
@@ -351,15 +351,15 @@ private theorem outer_interval_attains (k n : ℕ) (hn : 61 ≤ n) (hkn : k + 10
   omega
 
 /-- The attained outer shortest-path visibility maximum over the subcubic interval. -/
-theorem outer_interval_exact (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
+theorem outer_interval_exact (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ OuterShortest X k}
       (n.choose 2 - k - 10) :=
   ⟨outer_interval_attains k n hn hkn, by
     rintro _ ⟨X, rfl, hX⟩
-    exact outer_interval_upper k n hk hn hnk hkn hX⟩
+    exact outer_interval_upper k n hn hnk hkn hX⟩
 
-private theorem mutual_interval_attains_omissions (k n : ℕ) (hn : 61 ≤ n)
+private theorem mutual_interval_attains_omissions (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     ∃ Y : Finset (Edge n), Y.card = k + 7 ∧ OmissionFeasible Y 2 k := by
   classical
@@ -440,7 +440,7 @@ private theorem mutual_interval_attains_omissions (k n : ℕ) (hn : 61 ≤ n)
     omega
   omega
 
-private theorem mutual_interval_attains (k n : ℕ) (hn : 61 ≤ n)
+private theorem mutual_interval_attains (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     ∃ X : Finset (Edge n), X.card = n.choose 2 - k - 7 ∧ MutualShortest X k := by
   obtain ⟨Y, hY, hF⟩ := mutual_interval_attains_omissions k n hn hnk hkn
@@ -489,8 +489,8 @@ private theorem mutual_active_of_no_universal {n : ℕ} (G : SimpleGraph (Fin n)
   rw [internal_triple_card G hab hac hbc, ite_eq_right hnab, Nat.zero_add]
   rcases hn with hn | hn <;> rw [ite_eq_right hn] <;> split_ifs <;> decide
 
-private theorem mutual_interval_omissions_forbidden_of_no_universal (k n : ℕ) (hk : 60 ≤ k)
-    (hn : 61 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
+private theorem mutual_interval_omissions_forbidden_of_no_universal (k n : ℕ)
+    (hn : 59 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
     (Y : Finset (Edge n)) (hy : Y.card = k + 6)
     (hne : ∀ a, ¬(omittedGraph Y).IsUniversal a) : ¬OmissionFeasible Y 2 k := by
   classical
@@ -691,7 +691,7 @@ private theorem universal_interval_triple {n : ℕ} (G : SimpleGraph (Fin n))
   rw [hI, hdeg x hxa, hdeg y hya, hdeg z hza] at hTouch
   exact ⟨{x, y, z}, by simp [hxy, hxz, hyz], by rwa [hI], by omega⟩
 
-private theorem mutual_interval_omissions_forbidden (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
+private theorem mutual_interval_omissions_forbidden (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
     (Y : Finset (Edge n)) (hy : Y.card = k + 6) : ¬OmissionFeasible Y 2 k := by
   classical
@@ -705,9 +705,9 @@ private theorem mutual_interval_omissions_forbidden (k n : ℕ) (hk : 60 ≤ k) 
     have h := (omissionFeasible_iff_touching Y).mp hY T hT (by omega)
     omega
   · push Not at hu
-    exact mutual_interval_omissions_forbidden_of_no_universal k n hk hn hnk hkn Y hy hu
+    exact mutual_interval_omissions_forbidden_of_no_universal k n hn hnk hkn Y hy hu
 
-private theorem mutual_interval_upper (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
+private theorem mutual_interval_upper (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) {X : Finset (Edge n)}
     (hX : MutualShortest X k) : X.card ≤ n.choose 2 - k - 7 := by
   have hc := (interval_choose_budget hn hkn).trans (Nat.choose_le_choose 2
@@ -716,16 +716,16 @@ private theorem mutual_interval_upper (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n
   by_contra! hlarge
   obtain ⟨Y, hY, hF⟩ := thin_to_omissions_of_budget (m := k + 6)
     hb (by omega) X ((mutual_shortest_bridge X hb).mp hX) (by omega)
-  exact mutual_interval_omissions_forbidden k n hk hn hnk hkn Y hY hF
+  exact mutual_interval_omissions_forbidden k n hn hnk hkn Y hY hF
 
 /-- The attained mutual shortest-path visibility maximum over the subcubic interval. -/
-theorem mutual_interval_exact (k n : ℕ) (hk : 60 ≤ k) (hn : 61 ≤ n)
+theorem mutual_interval_exact (k n : ℕ) (hn : 59 ≤ n)
     (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2) :
     IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ MutualShortest X k}
       (n.choose 2 - k - 7) :=
   ⟨mutual_interval_attains k n hn hnk hkn, by
     rintro _ ⟨X, rfl, hX⟩
-    exact mutual_interval_upper k n hk hn hnk hkn hX⟩
+    exact mutual_interval_upper k n hn hnk hkn hX⟩
 
 end
 

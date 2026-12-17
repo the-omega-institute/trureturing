@@ -14,7 +14,7 @@ motivation_gids:
 
 ## Problem
 
-For natural numbers $k,n$ with $60\le k$, $61\le n$, $n\le k+3$,
+For natural numbers $k,n$ with $59\le n$, $n\le k+3$,
 and $k+10\le\lfloor 3n/2\rfloor$, the greatest attainable mutual
 cardinality in $K(n,2)$ is $\binom n2-k-7$. Its vertices are
 two-element ground subsets, adjacent when disjoint. Each distinct
