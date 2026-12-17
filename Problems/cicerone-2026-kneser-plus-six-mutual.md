@@ -68,3 +68,9 @@ The declaration states `IsGreatest` on attainable cardinalities under
 
 Tier 1. The proof is uniform for all natural $k\ge 60$.
 [Issue #45091](https://github.com/the-omega-institute/trureturing/issues/45091)
+
+## ASSUMED-UNVERIFIED
+
+Literature priority outside the bounded search for order $n=k+6$
+remains unverified.
+[Issue #45091](https://github.com/the-omega-institute/trureturing/issues/45091)
