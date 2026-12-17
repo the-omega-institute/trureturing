@@ -473,7 +473,7 @@ theorem uniform_secant_rate_in_reference_window :
     let energy (p : ℝ × ℝ) (y : (ℝ × ℝ) × (ℝ × ℝ)) :=
       readH (capAt rho p, p.1^5, y.1, y.2)
     let Q (p : ℝ × ℝ) := sInf (energy p '' cappedUnitDirections)
-    ∀ {W : ℝ → ℝ} {R K : ℝ}, W 0 = k → ContDiffAt ℝ 2 W 0 → 0 ≤ K →
+    ∀ {W : ℝ → ℝ} {R K : ℝ}, W 0 = k → ContDiffAt ℝ 1 W 0 → 0 ≤ K →
       (∀ᶠ p in 𝓝 ((0, k) : ℝ × ℝ), 0 < p.1 →
         (∃ y ∈ cappedUnitDirections, contactHessian rho p y = contactInfimum rho p ∧
           ∀ z ∈ cappedUnitDirections, contactHessian rho p z = contactInfimum rho p →
@@ -600,7 +600,7 @@ theorem uniform_secant_rate_in_reference_window :
   obtain ⟨c₀, hc₀, hGrowth⟩ := reference_face_growth_on_filter hRoot (k := k) rfl hK ht hw hd
     (hS.mono fun _ hi => ⟨hi.1,hi.2.1⟩) hClose (hLocal.mono fun _ hi => hi.2.1)
     (hLocal.mono fun _ hi => hi.2.2.2.2.2.2) hLocalMin
-  obtain ⟨Lip, U, hU, hLip⟩ := (hW.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)).exists_lipschitzOnWith
+  obtain ⟨Lip, U, hU, hLip⟩ := hW.exists_lipschitzOnWith
   have hEscale : ∀ᶠ i in F, e i ≤ (2 + (Lip : ℝ)) * (t i + |w i - k|) := by
     filter_upwards [hS, ht.eventually hU] with i hi hp
     have hWbound := hLip.dist_le_mul (t i) hp 0 (mem_of_mem_nhds hU)

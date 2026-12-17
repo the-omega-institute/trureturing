@@ -401,7 +401,7 @@ theorem actual_cutoff_quadratic_expansion :
     simpa only [b,l,mul_zero,add_zero,E,hw,hc.1,hc.2] using hb
   let Bm := fixedSignPolarMassOnRay rho k slope S₀ W' branch Bf
   obtain ⟨hBm,hBmApprox⟩ := actual_polar_mass_smooth_approximation (slope := slope) (S := S₀)
-    hRoot (k := k) rfl hW'₀ hW' ((hW'.differentiableAt (by norm_num)).hasDerivAt)
+    hRoot (k := k) rfl hW'₀ hW'
     hBranch₀ hBranch hStationary hBf hBf₀ (by dsimp [S₀]; linarith)
   obtain ⟨hv,hDeriv⟩ := actual_smooth_polar_mass_on_ray_has_closed_jet
     hRoot (k := k) rfl hW'₀ hW'₁ hBranch₀ (hBranch.of_le (by norm_num)) hStationary
@@ -483,7 +483,7 @@ theorem actual_cutoff_quadratic_expansion :
   obtain ⟨r,hr,hBall⟩ := Metric.eventually_nhds_iff_ball.mp hPredicate
   obtain ⟨Csec,hCsec,δsec,hδsec,hSecant⟩ :=
     uniform_secant_rate_in_reference_window (rho := rho)
-      hRoot hW₀ hW hK hRef L hL
+      hRoot hW₀ (hW.of_le (by norm_num)) hK hRef L hL
   have hDen : 0 < 1+|slope| := by positivity
   let threshold := ε/(2*(Csec*(1+|slope|)*L))
   have hThreshold : 0 < threshold := by dsimp [threshold]; positivity

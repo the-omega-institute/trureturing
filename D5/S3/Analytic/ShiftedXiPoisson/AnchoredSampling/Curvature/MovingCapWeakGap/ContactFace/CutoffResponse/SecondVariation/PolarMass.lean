@@ -49,10 +49,10 @@ noncomputable def fixedSignPolarMassOnRay (rho k slope S : ℝ) (W : ℝ → ℝ
   ∫ z, (if 0 < sin z.1 then 1 else -1)*(c₁ (p t,z)*g₁ (p t,z)) ∂polarUnitMeasure
 
 theorem actual_polar_mass_smooth_approximation
-    {rho k slope speed S : ℝ} {W b : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
+    {rho k slope S : ℝ} {W b : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
-    (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 2 W 0) (hW' : HasDerivAt W speed 0)
+    (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 2 W 0)
     (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 2 x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (hb : ContDiffAt ℝ 2 b 0) :
@@ -120,7 +120,7 @@ theorem actual_polar_mass_smooth_approximation
   have hx₁ : ContDiffAt ℝ 1 x (0,k) := hx.of_le (by norm_num)
   have hB₁ : ContDiffAt ℝ 1 b 0 := hb.of_le (by norm_num)
   have hLoss := actual_polar_sign_loss_on_ray (slope := slope)
-    hRoot hk hW₀ hW₁ hW' hx₀ hx.continuousAt hStat hB₁ hb₀ hS
+    hRoot hk hW₀ hW₁ hx₀ hx.continuousAt hStat hB₁ hb₀ hS
   have hpT : Tendsto p (𝓝[>] 0) (𝓝 p₀) :=
     (hp₀ ▸ hp.continuousAt.tendsto).mono_left nhdsWithin_le_nhds
   have hAbs := (actual_fixed_interval_polar_mass_hasFDerivAt hRoot hk hW₀ hW₁ hx₀ hx₁ hS).2.1

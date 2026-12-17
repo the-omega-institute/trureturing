@@ -619,10 +619,10 @@ private theorem mixed_average_factor
   simp only [sampleDisplacement,map_smul,smul_eq_mul]
 
 theorem actual_polar_sign_loss_on_ray
-    {rho k slope speed S : ℝ} {W b : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
+    {rho k slope S : ℝ} {W b : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
-    (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0) (hW' : HasDerivAt W speed 0)
+    (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
     (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
     (hb : ContDiffAt ℝ 1 b 0) :
@@ -722,7 +722,8 @@ theorem actual_polar_sign_loss_on_ray
       nhdsWithin_le_nhds (Metric.closedBall_mem_nhds (x := (0:ℝ)) (half_pos hδ))
     filter_upwards [h] with t ht z hz
     exact ((Real.norm_eq_abs _).symm ▸ hBound (t,z) ⟨ht,hz⟩).trans (le_max_left _ _)
-  have hResult := actual_factored_polar_sign_replacement hRoot hk hx₀ hx hStat hW₀ hW hW'
+  have hResult := actual_factored_polar_sign_replacement hRoot hk hx₀ hx hStat hW₀ hW
+    (hW.differentiableAt_one.hasDerivAt)
     hR₀ hRSmooth weight (le_max_right M 0) hWeight (slope := slope)
   have hRadPos : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ z ∈ polarUnitBox, 0 < R (t,z) :=
     nhdsWithin_le_nhds (hBox.eventually_forall_of_forall_eventually

@@ -103,7 +103,7 @@ theorem moving_cap_fixed_reference_uniform_secant_rate :
     exact ⟨m, hm, hMin, hUnique⟩
   intro L hL
   obtain ⟨C, hC, δ, hδ, hSecant⟩ :=
-    uniform_secant_rate_in_reference_window hRoot hW₀ hW hK hRef L hL
+    uniform_secant_rate_in_reference_window hRoot hW₀ (hW.of_le (by norm_num)) hK hRef L hL
   refine ⟨C, hC, min T δ, lt_min hT hδ, min_le_left .., ?_⟩
   intro t w ht htt hw
   exact hSecant t w ht (htt.trans_le (min_le_right ..)) (hw.trans_le (min_le_right ..))
