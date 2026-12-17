@@ -26,37 +26,37 @@ open scoped BigOperators
 
 noncomputable section
 
-private theorem degree_sum_le_of_degree_le {d n : ℕ} (H : SimpleGraph (Fin n))
-    [DecidableRel H.Adj] (hd : ∀ v, H.degree v ≤ d) :
-    2 * H.edgeFinset.card ≤ n + (d - 1) * ({v | 2 ≤ H.degree v} : Finset (Fin n)).card := by
-  let S : Finset (Fin n) := univ.filter (fun v => 2 ≤ H.degree v)
-  have hsum : ∑ v, H.degree v ≤ ∑ v, (1 + if v ∈ S then d - 1 else 0) := by
-    apply sum_le_sum
-    intro v _
-    by_cases hv : v ∈ S
-    · simpa only [ite_eq_left hv] using (hd v).trans (show d ≤ 1 + (d - 1) by omega)
-    · have hl : ¬2 ≤ H.degree v := by simpa [S] using hv
-      simpa only [ite_eq_right hv, add_zero] using (show H.degree v ≤ 1 by omega)
-  rw [H.sum_degrees_eq_twice_card_edges, sum_add_distrib, sum_ite, sum_const, sum_const_zero,
-    add_zero, sum_const, card_univ, Fintype.card_fin, filter_mem_eq_inter, univ_inter] at hsum
-  simpa [S, Nat.mul_comm] using hsum
-
-
 section
+
 variable {V : Type*} [Fintype V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private theorem exists_outside_neighborhoods (S : Finset V) {d : ℕ} (hd : ∀ v, G.degree v ≤ d)
-    (a b : V) (hS : 2 * (d + 1) < S.card) :
+/-- Bound the edge count using a degree cap and the number of vertices above a threshold. -/
+theorem degree_sum_le_of_degree_le {low cap : ℕ} (hcap : ∀ v, G.degree v ≤ cap) :
+    2 * G.edgeFinset.card ≤ Fintype.card V * low +
+      (cap - low) * ({v | low < G.degree v} : Finset V).card := by
+  classical
+  let S : Finset V := univ.filter (fun v => low < G.degree v)
+  have hsum : ∑ v, G.degree v ≤ ∑ v, (low + if v ∈ S then cap - low else 0) := by
+    apply sum_le_sum
+    intro v _
+    by_cases hv : v ∈ S
+    · simpa only [ite_eq_left hv] using (hcap v).trans (show cap ≤ low + (cap - low) by omega)
+    · have hl : ¬low < G.degree v := by simpa [S] using hv
+      simpa only [ite_eq_right hv, add_zero] using (show G.degree v ≤ low by omega)
+  rw [G.sum_degrees_eq_twice_card_edges, sum_add_distrib, sum_ite, sum_const, sum_const_zero,
+    add_zero, sum_const, card_univ, filter_mem_eq_inter, univ_inter] at hsum
+  simpa [S, Nat.mul_comm] using hsum
+
+/-- Select a vertex distinct from and nonadjacent to both given vertices. -/
+theorem exists_outside_neighborhoods (S : Finset V) (a b : V)
+    (hS : G.degree a + G.degree b + 2 < S.card) :
     ∃ c ∈ S, a ≠ c ∧ b ≠ c ∧ ¬G.Adj a c ∧ ¬G.Adj b c := by
   classical
   have hcard := card_union_le (closedNeighbors G a) (closedNeighbors G b)
   rw [card_closedNeighbors, card_closedNeighbors] at hcard
   obtain ⟨c, hc, hout⟩ := exists_mem_notMem_of_card_lt_card
-    (show (closedNeighbors G a ∪ closedNeighbors G b).card < S.card by
-      have := hd a
-      have := hd b
-      omega)
+    (show (closedNeighbors G a ∪ closedNeighbors G b).card < S.card by omega)
   have ha := outside_closedNeighbors G (a := a) (b := c) (fun h => hout (mem_union_left _ h))
   have hb := outside_closedNeighbors G (a := b) (b := c) (fun h => hout (mem_union_right _ h))
   exact ⟨c, hc, ha.1, hb.1, ha.2, hb.2⟩
@@ -77,15 +77,19 @@ private theorem mutual_omissions_forbidden (k : ℕ) (hk : 60 ≤ k) (Y : Finset
     omega
   let S : Finset (Fin (k + 6)) := {v | 2 ≤ G.degree v}
   have hS : 31 ≤ S.card := by
-    have h := degree_sum_le_of_degree_le G hd
+    have h := degree_sum_le_of_degree_le (low := 1) G hd
+    rw [Fintype.card_fin, Nat.mul_one] at h
     change 2 * G.edgeFinset.card ≤ (k + 6) + (3 - 1) * S.card at h
     rw [omitted_card Y, hcard] at h
     omega
   obtain ⟨a, ha⟩ := card_pos.mp (show 0 < S.card by omega)
   obtain ⟨b, hb, hab, _, hnab, _⟩ :=
-    exists_outside_neighborhoods G S hd a a (by omega)
+    exists_outside_neighborhoods G S a a (by have haDegree := hd a; omega)
   obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
-    exists_outside_neighborhoods G S hd a b (by omega)
+    exists_outside_neighborhoods G S a b (by
+      have haDegree := hd a
+      have hbDegree := hd b
+      omega)
   have hda : 2 ≤ G.degree a := (mem_filter.mp ha).2
   have hdb : 2 ≤ G.degree b := (mem_filter.mp hb).2
   have hdc : 2 ≤ G.degree c := (mem_filter.mp hc).2
@@ -120,7 +124,8 @@ private theorem outer_omissions_forbidden (k : ℕ) (hk : 60 ≤ k) (Y : Finset 
     omega
   let S : Finset (Fin (k + 6)) := {v | 2 ≤ G.degree v}
   have hS : 14 ≤ S.card := by
-    have h := degree_sum_le_of_degree_le G hd
+    have h := degree_sum_le_of_degree_le (low := 1) G hd
+    rw [Fintype.card_fin, Nat.mul_one] at h
     change 2 * G.edgeFinset.card ≤ (k + 6) + (6 - 1) * S.card at h
     rw [omitted_card Y, hcard] at h
     omega
@@ -159,7 +164,10 @@ private theorem outer_omissions_forbidden (k : ℕ) (hk : 60 ≤ k) (Y : Finset 
       exact ⟨b, hbS, fun h => hba (by simp [h]), hvb.1, hvb.2, by split_ifs <;> omega⟩
     · have hd3 (x : Fin (k + 6)) : G.degree x ≤ 3 := (hmax x).trans (by omega)
       obtain ⟨b, hb, hvb, hab, hnvb, hnab⟩ :=
-        exists_outside_neighborhoods G S hd3 v a (by omega)
+        exists_outside_neighborhoods G S v a (by
+          have hvDegree := hd3 v
+          have haDegree := hd3 a
+          omega)
       refine ⟨b, hb, hab, hvb, hnvb, ?_⟩
       rw [ite_eq_right hnab]
       omega
