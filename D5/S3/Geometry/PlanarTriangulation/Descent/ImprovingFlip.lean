@@ -89,12 +89,16 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
       (convexHull ℝ (range (p ∘ e) \ {p (e 0)})) := by rwa [hqe, he, ← hAe]
   obtain ⟨U, hTU, _, hweak, hstrict⟩ :=
     flip_lowers_interpolant p hp hgp h T e f (heq 0 ▸ h0) hcross hA' hB' hTf'
-  obtain ⟨z, hz⟩ := hcross
-  have hzhull := (convex_convexHull ℝ (range p)).segment_subset
-    (subset_convexHull ℝ _ (mem_range_self (e 0)))
-    (subset_convexHull ℝ _ (mem_range_self (e 1)))
-    (openSegment_subset_segment _ _ _ hz.1)
-  exact ⟨U, hTU, hweak, z, hzhull, hstrict z hz.1⟩
+  have hpatch : (interior (convexHull ℝ (range (p ∘ e)))).Nonempty := by
+    have htriangle := triangle_full_dimensional hgp
+      (T.property.1 _ hA').1 (T.property.1 _ hA').2
+    exact htriangle.mono (interior_mono (convexHull_mono Set.sdiff_subset))
+  obtain ⟨z, hz⟩ := hpatch
+  have hsub : range (p ∘ e) ⊆ range p := by
+    rw [hqe]
+    exact hqsub
+  exact ⟨U, hTU, fun x _ => hweak x, z, convexHull_mono hsub (interior_subset hz),
+    (hstrict z).mpr hz⟩
 
 /-- Every full triangulation can be improved towards the unique lower
     triangulation, giving connectivity of the flip graph. -/
