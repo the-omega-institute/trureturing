@@ -46,7 +46,7 @@ private theorem budget_four (k : ℕ) (hk : 60 ≤ k) :
   omega
 
 open scoped Classical in
-private theorem omissionFeasible_iff_touching {n t k : ℕ} (Y : Finset (Edge n)) :
+theorem omissionFeasible_iff_touching {n t k : ℕ} (Y : Finset (Edge n)) :
     OmissionFeasible Y t k ↔
       ∀ T : Finset (Fin n), T.card = 3 →
         t + (internal (omittedGraph Y) T).card ≤ 3 →

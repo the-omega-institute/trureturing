@@ -96,6 +96,33 @@ mutual predicate. The universal-center case uses the sparsity of the
 residual graph, while the other case uses independent triples.
 [Issue #45138](https://github.com/the-omega-institute/trureturing/issues/45138)
 
+### What the settlement shows
+
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.mutual_interval_exact`
+proves the sharp maximum $\binom n2-k-7$ for $59\le n\le k+3$
+and $k+10\le\lfloor3n/2\rfloor$. With $k+6$ omissions, an active
+triple meeting at least six omitted edges defeats feasibility. An
+independent triple gives the obstruction when there is no universal
+vertex, and a triple of leaves meeting at least three residual edges
+gives it when there is one. A spanning star and a matching on its
+leaves attain the bound. The refined interval drops the former
+$k\ge60$ requirement and lowers the minimum order from $61$ to $59$.
+
+For $k\ge60$, separate results settle the adjacent orders $n=k+4$,
+$k+5$, and $k+6$ through
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFour.mutual_four_exact`,
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFive.mutual_five_exact`, and
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilitySix.mutual_six_exact`.
+The orders $n=k+7$ and $k+8$ have the same $k\ge60$ scope in
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_seven_exact` and
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact`.
+Problem 1 still calls for results covering the mutual cases outside
+the ranges established by this theorem, the adjacent-order results,
+and other special cases. In particular, the interval theorem leaves
+orders below $59$ and parameters above the subcubic edge budget to
+separate arguments wherever they fall in the published question.
+[Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1) · [Equation (23)](https://arxiv.org/html/2612.20000v1#S6.E23)
+
 ## ASSUMED-UNVERIFIED
 
 Literature priority beyond the scope recorded in the preregistration

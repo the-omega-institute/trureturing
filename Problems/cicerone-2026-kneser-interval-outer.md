@@ -99,6 +99,33 @@ outer predicate. The cycle and matching achieve the full edge
 budget for a graph of maximum degree three.
 [Issue #45138](https://github.com/the-omega-institute/trureturing/issues/45138)
 
+### What the settlement shows
+
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.outer_interval_exact`
+proves the sharp maximum $\binom n2-k-10$ for $59\le n\le k+3$
+and $k+10\le\lfloor3n/2\rfloor$. With $k+9$ omissions, the
+active-triple constraints and degree sum force an independent
+triple meeting at least nine omitted edges. A spanning cycle and
+an edge-disjoint matching of offset $\lfloor n/2\rfloor$ supply the
+full subcubic edge budget, so taking $k+10$ of their edges attains
+the bound. The refined interval drops the former $k\ge60$
+requirement and lowers the minimum order from $61$ to $59$.
+
+For $k\ge60$, separate results settle the adjacent orders $n=k+4$,
+$k+5$, and $k+6$ through
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFour.outer_four_exact`,
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityFive.outer_five_exact`, and
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilitySix.outer_six_exact`.
+The orders $n=k+7$ and $k+8$ have the same $k\ge60$ scope in
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact` and
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact`.
+Problem 1 still calls for results covering the outer cases outside
+the ranges established by this theorem, the adjacent-order results,
+and other special cases. In particular, the interval theorem leaves
+orders below $59$ and parameters above the subcubic edge budget to
+separate arguments wherever they fall in the published question.
+[Problem 1](https://arxiv.org/html/2612.20000v1#Thmproblem1)
+
 ## ASSUMED-UNVERIFIED
 
 Literature priority beyond the scope recorded in the preregistration

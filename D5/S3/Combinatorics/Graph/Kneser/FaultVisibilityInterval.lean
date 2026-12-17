@@ -6,7 +6,7 @@
    utility: none
    digest: Exact mutual and outer Kneser visibility on the subcubic interval. -/
 
-import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilitySix
+import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityFour
 
 /-! Omega original.
 
@@ -42,25 +42,6 @@ private theorem interval_budget {k n : ℕ} (hn : 59 ≤ n)
   rw [commonNeighborCount]
   have h := interval_choose_budget hn hkn
   omega
-
-open scoped Classical in
-private theorem omissionFeasible_iff_touching {n t k : ℕ} (Y : Finset (Edge n)) :
-    OmissionFeasible Y t k ↔
-      ∀ T : Finset (Fin n), T.card = 3 →
-        t + (internal (omittedGraph Y) T).card ≤ 3 →
-        (touching (omittedGraph Y) T).card + (k + 1) ≤ Y.card := by
-  constructor
-  · intro h T hT hactive
-    rw [omitted_internal] at hactive
-    have := h T hT hactive
-    have := touching_count Y T
-    omega
-  · intro h T hT hactive
-    change t + (Y ∩ pairs T).card ≤ 3 at hactive
-    rw [← omitted_internal] at hactive
-    have := h T hT hactive
-    have := touching_count Y T
-    omega
 
 private theorem outer_interval_omissions_forbidden (k n : ℕ)
     (hn : 59 ≤ n) (hnk : n ≤ k + 3) (hkn : k + 10 ≤ (3 * n) / 2)
@@ -286,11 +267,7 @@ private theorem cycle_diameter_subcubic (n : ℕ) (hn : 4 ≤ n) :
       ∀ v, (cycleDiameterGraph n).degree v ≤ 3 := by
   let C := SimpleGraph.cycleGraph n
   let M := offsetMatching n (n / 2)
-  have hdeg (v : Fin n) : C.degree v = 2 := by
-    dsimp only [C]
-    obtain ⟨j, rfl⟩ : ∃ j, n = j + 3 := ⟨n - 3, by omega⟩
-    rw [← SimpleGraph.ncard_neighborSet, SimpleGraph.ncard_neighborSet]
-    exact SimpleGraph.cycleGraph_degree_three_le
+  have hdeg (v : Fin n) : C.degree v = 2 := cycle_degree n (by omega) v
   refine ⟨?_, ?_⟩
   · have hc := C.sum_degrees_eq_twice_card_edges
     simp only [hdeg, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hc
