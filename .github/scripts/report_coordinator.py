@@ -263,14 +263,15 @@ def supervise(dispatch, source, maximum, discover, stage, published):
 
 
 def refresh_compiler_session(source, session, preferred_run):
-    from report_schedule import compiler_run, compiler_session, live
+    from report_schedule import compiler_run, compiler_session
+    from report_backlog import session_state
     if session:
         row = compiler_run(session["run"])
-        same_attempt = row["run_attempt"] == session["attempt"]
-        if same_attempt and live(row):
+        state = session_state(session["run"], session["attempt"], row)
+        if state == "active":
             return session
         replacement = compiler_session(source, preferred_run)
-        return replacement or (session if same_attempt else None)
+        return replacement or (session if state == "ended" else None)
     return compiler_session(source, preferred_run)
 
 

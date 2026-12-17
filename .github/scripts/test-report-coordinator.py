@@ -177,7 +177,8 @@ class CoordinatorTests(unittest.TestCase):
 
     def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
         session = dict(run=77, attempt=1)
-        with patch("report_schedule.compiler_run", return_value=dict(run_attempt=2)), patch(
+        row = dict(id=77, run_attempt=2, status="in_progress", conclusion=None)
+        with patch("report_schedule.compiler_run", return_value=row), patch(
                 "report_schedule.compiler_session", return_value=None):
             self.assertIsNone(coordinator.refresh_compiler_session("a"*40, session, 77))
 

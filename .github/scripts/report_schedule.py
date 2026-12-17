@@ -1,7 +1,7 @@
 """Select and observe protected compiler runs for the exclusive report publisher."""
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -13,7 +13,7 @@ import zipfile
 
 import report_backlog as backlog
 from report_backlog import (DIGEST, INDEX_SCHEMA, LIVE_RUN_STATES, MAX_INDEX, PREFIX, SHA, compiler_origin,
-                            named_artifact, outputs, pin, positive_id, run_artifacts, unique_object)
+                            named_artifact, outputs, pin, positive_id, run_artifacts, session_state, unique_object)
 
 
 def require_first_parent(source):
@@ -34,8 +34,7 @@ def live(row):
 
 
 def current_attempt(run, attempt):
-    row = compiler_run(run)
-    return row["run_attempt"] == attempt and live(row)
+    return session_state(run, attempt, compiler_run(run)) == "active"
 
 
 def parent_finished(run, attempt):
@@ -109,6 +108,10 @@ def plan_job(run, attempt, jobs, history):
     return job
 
 
+def timestamp_us(value):
+    return (datetime.fromisoformat(value) - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(microseconds=1)
+
+
 def effective_plan_artifact(run, attempt):
     path = f"actions/runs/{run}/jobs"
     history = False
@@ -122,7 +125,20 @@ def effective_plan_artifact(run, attempt):
     job = plan_job(run, attempt, [job for page in pages for job in page["jobs"]], history)
     if job is None:
         return None
-    artifact = named_artifact(run_artifacts(run), f"module-plan-{run}")
+    artifacts = run_artifacts(run)
+    if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
+        from restore_report_progress import _archive_checks
+        candidates = [dict(name=row["name"], id=row["id"], digest=row.get("digest"), expired=row["expired"],
+                           created=timestamp_us(row["created_at"])) for row in artifacts
+                      if row["name"] == f"module-plan-{run}"]
+        result = _archive_checks(runtime)("report-plan-artifact", [
+            run, timestamp_us(job["started_at"]), timestamp_us(job["completed_at"]), candidates])
+        if result == "wait":
+            return None
+        if not isinstance(result, dict):
+            raise ValueError("invalid or expired compiler artifact for the effective plan job")
+        return dict(run=run, attempt=attempt, artifact_id=result["artifact_id"], digest=result["digest"])
+    artifact = named_artifact(artifacts, f"module-plan-{run}")
     if artifact is None:
         return None
     if not DIGEST.fullmatch(artifact.get("digest") or ""):
