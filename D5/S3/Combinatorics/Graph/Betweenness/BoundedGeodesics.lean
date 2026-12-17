@@ -3,10 +3,14 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Metric]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order; instance=D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.attainmentGraph
    digest: Compute finite geodesic betweenness by finding the first nonempty native walk layer. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.MostafaSpearmanGraph
+
+/-! The attainment proof for Mostafa's Problem 4 checks the walk layers and
+scores of `MostafaMinimumOrder.attainmentGraph` in the kernel. It applies both
+soundness theorems below to establish connectivity and native betweenness. -/
 
 open SimpleGraph Finset
 

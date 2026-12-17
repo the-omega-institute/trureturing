@@ -3,11 +3,16 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.claim; result=D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.result; claim=D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.claim
    digest: Exclude strict degree–betweenness reversal at diversity two through order seven. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BoundedGeodesics
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.PrefixCover
+
+/-! The lower-bound obligation in Mostafa's Problem 4 is to exclude connected
+graphs of order one through seven, with two degree values and strict reversal
+across degree classes. The Yoshida catalogues cover these orders up to
+relabeling and complement. We check both orientations of every entry. -/
 
 open SimpleGraph Finset MostafaBoundedGeodesics MostafaGeometry YoshidaCycleProbe
 open scoped Sym2
@@ -308,6 +313,28 @@ private theorem small_graph_pair {n : ℕ} (hn : n < 7) (G : SimpleGraph (Fin (n
   exact ⟨x, y, by simpa only [e.degree_eq] using hd,
     (iso_score e hG x).trans_le (hb.trans_eq (iso_score e hG y).symm)⟩
 
+/-- The strict cross-class reversal required for an order below eight in
+Mostafa's two-degree problem. -/
+def claim : Prop :=
+  ∃ (n : Fin 7) (G : SimpleGraph (Fin (n.val + 1))),
+    letI := Classical.decRel G.Adj
+    G.Connected ∧ (univ.image fun v => G.degree v).card = 2 ∧
+      ∀ x y, G.degree x < G.degree y →
+        MostafaSpearmanGraph.betweenness G y < MostafaSpearmanGraph.betweenness G x
+
+/-- The finite catalogues rule out strict reversal at every order below eight. -/
+theorem result : ¬ claim := by
+  rintro ⟨n, G, hG, hdegree, hstrict⟩
+  letI := Classical.decRel G.Adj
+  have hchecked (i : ℕ) (hi : i < catalogSize (n.val + 1)) : checkEntry n.val i = true := by
+    by_cases h : n.val < 6
+    · exact check_through_six n.val i h hi
+    · have hn6 : n.val = 6 := by have := n.isLt; omega
+      rw [hn6] at hi ⊢
+      exact check_seven i hi
+  obtain ⟨x, y, hd, hb⟩ := small_graph_pair n.isLt G hG hdegree hchecked
+  exact (not_lt_of_ge hb) (hstrict x y hd)
+
 /-- Every connected graph of order below eight with two degree values has a
 cross-class pair whose betweenness fails strict reversal. -/
 theorem exists_nondiscordant {V : Type*} [Fintype V] (G : SimpleGraph V)
@@ -322,23 +349,19 @@ theorem exists_nondiscordant {V : Type*} [Fintype V] (G : SimpleGraph V)
     omega
   let e := (Fintype.equivFin V).trans (finCongr hcard)
   let H := G.comap e.symm
-  let : DecidableRel H.Adj := fun a b =>
-    ‹DecidableRel G.Adj› (e.symm a) (e.symm b)
+  let : DecidableRel H.Adj := Classical.decRel H.Adj
   let iso : G ≃g H := (SimpleGraph.Iso.comap e.symm G).symm
   have hconn := hG.map iso.toHom iso.surjective
   have hdiv : (univ.image fun w => H.degree w).card = 2 := by
     rwa [← degree_image_eq iso]
   have hn' : n < 7 := by omega
-  have hchecked (i : ℕ) (hi : i < catalogSize (n + 1)) : checkEntry n i = true := by
-    by_cases h : n < 6
-    · exact check_through_six n i h hi
-    · have hn6 : n = 6 := by omega
-      rw [hn6] at hi ⊢
-      exact check_seven i hi
-  obtain ⟨x, y, hd, hb⟩ := small_graph_pair hn' H hconn hdiv hchecked
+  by_contra h
+  apply result
+  refine ⟨⟨n, hn'⟩, H, hconn, hdiv, ?_⟩
+  intro x y hd
   obtain ⟨x, rfl⟩ := iso.surjective x
   obtain ⟨y, rfl⟩ := iso.surjective y
-  exact ⟨x, y, by simpa only [iso.degree_eq] using hd,
-    (iso_score iso hG x).trans_le (hb.trans_eq (iso_score iso hG y).symm)⟩
+  rw [← iso_score iso hG y, ← iso_score iso hG x]
+  exact lt_of_not_ge fun hb => h ⟨x, y, by simpa only [iso.degree_eq] using hd, hb⟩
 
 end MostafaSmallGraphs

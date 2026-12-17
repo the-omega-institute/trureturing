@@ -60,25 +60,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BoundedGeodesics.score_eq
 
 Each nonempty shortest layer gives the denominator and its restriction to walks through the vertex gives the numerator. The ordered representatives enumerate the unordered pairs outside the vertex once.
 
-**Theorem 1.5 (Eight-vertex witness).**
+**Theorem 1.5 (Exclusion through order seven).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaReversalWitness.witness`
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.result`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/MostafaReversalWitness.witness` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
-
-*Commentary.*
-
-Match a triangle to an independent triple. Join all three independent vertices to both vertices of an adjacent pair. The six degree-three vertices have betweenness two, and the two degree-four vertices have betweenness three halves. The twelve pairs across classes are discordant and all sixteen other pairs are ties in both scores. The resulting gamma, tau-b and rho each equal minus one.
-
-**Theorem 1.6 (Exclusion through order seven).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.exists_nondiscordant`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.exists_nondiscordant` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -86,9 +72,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.exists
 
 *Commentary.*
 
-The Yoshida prefix catalogues cover every graph through order seven after a permutation and a possible complement. Kernel reduction checks both choices for each entry. Every connected entry with two degree values has a cross-class comparison that fails strict reversal. A graph isomorphism preserves degree and bijects the shortest walks, preserving membership of the scored vertex.
+The refuted claim asserts strict cross-class reversal in a connected graph of order one through seven with two degree values. The Yoshida prefix catalogues cover these graphs after a permutation and a possible complement. Kernel reduction checks both orientations of every entry. A graph isomorphism preserves degree and bijects the shortest walks, preserving membership of the scored vertex.
 
-**Theorem 1.7 (Attained minimum order).**
+**Theorem 1.6 (Attained minimum order).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order`
 
@@ -100,7 +86,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minim
 
 *Commentary.*
 
-Every connected finite simple graph with simultaneous reversal and two degree values has at least eight vertices. The eight-vertex witness attains this bound.
+Every connected finite simple graph with simultaneous reversal and two degree values has at least eight vertices. Perfect Kendall reversal forces strict cross-class reversal, which the finite refutation excludes through order seven.
+
+For attainment, match a triangle to an independent triple and join all three independent vertices to both vertices of an adjacent pair. The proof checks reachability from vertex zero and checks the shortest-walk scores. The search and score soundness theorems establish connectivity and native betweenness. The six degree-three vertices have betweenness two, and the two degree-four vertices have betweenness three halves. The twelve cross-class pairs are discordant, and the other sixteen pairs tie in both scores. The resulting gamma, tau-b and rho each equal minus one.
 
 ## References
 
@@ -109,5 +97,4 @@ Every connected finite simple graph with simultaneous reversal and two degree va
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/MostafaPerfectReversal.Reverses`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/MostafaPerfectReversal.strict_cross_class`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/MostafaReversalWitness.witness`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.exists_nondiscordant`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.result`
