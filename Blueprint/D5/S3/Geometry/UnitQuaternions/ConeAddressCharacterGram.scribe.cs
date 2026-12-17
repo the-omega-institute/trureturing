@@ -26,6 +26,11 @@ internal sealed class ConeAddressCharacterGramDocument : IScribeDocumentDefiniti
                 "Each translation of the two corner bits acts by its character signs. The four "
                 + "characters are distinct, so commuting with every translation is equivalent to "
                 + "having no entries between different characters."),
+            Entry("normal-commutant-product", "The extending algebra is a product of four matrix algebras",
+                "normal_commutant_alg_equiv",
+                "Fourier conjugation preserves products. A commuting matrix is block diagonal in the four "
+                + "characters. Extracting the four two-by-two blocks preserves addition, multiplication "
+                + "and scalars, and inverse Fourier conjugation reconstructs every four-block tuple."),
             Entry("physical-gram-adjoint", "The physical adjoint on the cone commutant",
                 "commutant_adjoint_iff",
                 "The physical Gram becomes the four blocks above, with common factor 1/729. "

@@ -129,7 +129,7 @@ private theorem graft_eq_delete_edge (h : ∀ v, T.Adj z v ↔ v = l) :
   change (graft T z r).Adj u.val v.val ↔ T.Adj u.val v.val
   simp [graft, sup_adj, deleteIncidenceSet_adj, edge_adj, u.property, v.property]
 
-private theorem graft_isTree (hT : T.IsTree) (hz : (T.neighborSet z).Subsingleton) (hr : r ≠ z) :
+theorem graft_isTree (hT : T.IsTree) (hz : (T.neighborSet z).Subsingleton) (hr : r ≠ z) :
     (graft T z r).IsTree := by
   have hU := surviving_connected hT.connected hz ⟨r, hr⟩
   have hreach : ∀ v, (graft T z r).Reachable v r := by

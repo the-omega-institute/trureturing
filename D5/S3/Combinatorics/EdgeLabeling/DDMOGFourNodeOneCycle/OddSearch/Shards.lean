@@ -51,7 +51,7 @@ private theorem sublist_of_common_nodup {xs ys zs : List ℕ}
 
 private theorem rest_mem {n a : ℕ} {rest : List ℕ} {s : Split}
     (hs : s ∈ splitsOfRest n a rest) : ∀ x ∈ rest, x ∈ s.points := by
-  unfold splitsOfRest at hs
+  rw [splitsOfRest_eq] at hs
   obtain ⟨p, _, hp⟩ := List.mem_filterMap.mp hs
   simp only [Bool.cond_eq_ite] at hp
   split at hp

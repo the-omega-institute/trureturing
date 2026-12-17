@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {createReadStream, createWriteStream} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
-import {spawn} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {Transform, Writable} from 'node:stream';
 import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
@@ -45,6 +45,7 @@ async function checkedFetch(url, options) {
   const error = Error('cache request returned HTTP ' + response.status);
   error.status = response.status;
   error.retryAfter = response.headers.get('retry-after');
+  error.rateLimitExhausted = response.headers.get('x-ratelimit-remaining') === '0';
   await response.body?.cancel();
   throw error;
 }
@@ -113,8 +114,19 @@ async function inventoryPage(requestPrefix, page) {
   const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
   url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
     sort: 'created_at', direction: 'desc', page: String(page)});
-  const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
-    Accept: 'application/vnd.github+json'}});
+  let response;
+  try {
+    response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
+      Accept: 'application/vnd.github+json'}});
+  } catch (error) {
+    if (error.status) {
+      const details = [`page ${page}`];
+      if (error.rateLimitExhausted) details.push('x-ratelimit-remaining=0');
+      if (error.retryAfter) details.push('retry-after present');
+      error.message += ' (protected inventory ' + details.join(', ') + ')';
+    }
+    throw error;
+  }
   return response.json();
 }
 
@@ -131,6 +143,7 @@ async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
     for (const page of pages) {
       if (page.status === 'rejected') throw page.reason;
       const {actions_caches: rows, total_count: total} = page.value;
+      if (!Array.isArray(rows)) throw Error('Invalid protected inventory page ' + next);
       for (const row of rows) {
         if (row.ref === 'refs/heads/dev' && row.version === version && row.key.startsWith(requestPrefix) && visit(row)) return;
       }
@@ -144,6 +157,23 @@ async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
 function reportInputId(row, address) {
   const match = address.exec(row.key);
   if (match && Number.isSafeInteger(+match[3]) && row.size_in_bytes === +match[3]) return match[1];
+}
+
+async function findCatalogKeys(id, sources) {
+  if (typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id) || !Array.isArray(sources) ||
+      sources.some(source => source !== undefined && (typeof source !== 'string' || !/^[0-9a-f]{40}$/.test(source)))) {
+    throw Error('Invalid Report catalog lookup');
+  }
+  const pending = new Set(sources);
+  const keys = new Map();
+  if (pending.size) await inventory(catalogCache.prefix + id + '-', catalogCache, row => {
+    if (reportInputId(row, catalogCache.address) !== id) return false;
+    const source = pending.has(undefined) ? undefined : row.key.slice(-40);
+    if (!pending.delete(source)) return false;
+    keys.set(source, row.key);
+    return pending.size === 0;
+  });
+  return keys;
 }
 
 class InvalidCachePayload extends Error {}
@@ -178,14 +208,20 @@ function publisherCacheProgress(operation, totals) {
 
 export async function get(request, directory, operation = 'get', family = facetCache, catalogSource) {
   const {prefix, version, address} = family;
+  const strictCatalog = operation === 'get-catalog-base';
+  const assignedCatalog = strictCatalog && family === catalogCache && !Array.isArray(request);
   let assigned;
   let ids = request;
-  if (operation === 'get-assigned') {
+  if (operation === 'get-assigned' || assignedCatalog) {
     requirePublisher(process.env);
     assigned = Object.entries(request);
+    if (assignedCatalog && (assigned.length !== 1 || !/^[0-9a-f]{40}$/.test(catalogSource))) {
+      throw Error('Invalid assigned Report catalog lookup');
+    }
     for (const [id, key] of assigned) {
       const match = typeof key === 'string' && address.exec(key);
-      if (!match || match[1] !== id || !Number.isSafeInteger(Number(match[3]))) throw Error('Invalid assigned report address');
+      if (!match || match[1] !== id || !Number.isSafeInteger(Number(match[3])) ||
+          (assignedCatalog && match[4] !== catalogSource)) throw Error('Invalid assigned report address');
     }
     ids = Object.keys(request);
   }
@@ -210,14 +246,9 @@ export async function get(request, directory, operation = 'get', family = facetC
   }
   async function discover(firstPage) {
     if (family === catalogCache) {
-      if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
-      const found = [];
-      await inventory(prefix + ids[0] + '-', family, row => {
-        if (reportInputId(row, address) !== ids[0] || (catalogSource && !row.key.endsWith('-' + catalogSource))) return false;
-        found.push([ids[0], row.key]);
-        return true;
-      });
-      return found;
+      if (ids.length !== 1) throw Error('Invalid Report catalog lookup');
+      const key = (await findCatalogKeys(ids[0], [catalogSource])).get(catalogSource);
+      return key ? [[ids[0], key]] : [];
     }
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
@@ -247,7 +278,7 @@ export async function get(request, directory, operation = 'get', family = facetC
       const preliminary = candidates.get(id);
       const exact = preliminary?.key === key ? preliminary : await cacheStep('lookup', () => lookup(key, false, version));
       if (!exact || exact.key !== key) {
-        if (operation === 'get-catalog-base') throw Error('Listed protected catalog unavailable');
+        if (strictCatalog) throw Error('Listed protected catalog unavailable');
         return;
       }
       const [, , sha256, size, source] = address.exec(key);
@@ -261,7 +292,7 @@ export async function get(request, directory, operation = 'get', family = facetC
       hits[id] = identity;
       downloaded++;
     } catch (error) {
-      if (operation === 'get-catalog-base') throw error;
+      if (strictCatalog) throw error;
       unavailable++;
     }
   }
@@ -444,6 +475,53 @@ function python(file, args, env) {
   return runWorker('python3', ['-B', file, ...args], env);
 }
 
+function publisherFacts(helpers, env, op) {
+  // The protected owner supplies the profile, even for historical source checkouts.
+  const profile = resolve(helpers, '../../Meta/report-publisher-facts');
+  const runtime = 'trureturing-compiled-judge-runtime';
+  const tool = 'http:' + runtime;
+  const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
+    MISE_CEILING_PATHS: dirname(profile), MISE_TRUSTED_CONFIG_PATHS: profile}};
+  execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
+  const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
+  if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
+  const commands = new Set(execFileSync(command, ['--help'], options).split(/\s+/));
+  // An incomplete protected runtime must stop the operation before Python can use its legacy policy.
+  const bind = (key, enabled, ...required) => {
+    const variable = 'TRURETURING_REPORT_' + key;
+    if (!enabled) {
+      delete env[variable];
+      return;
+    }
+    for (const name of required) {
+      if (!commands.has(name)) throw Error(`Report publisher ${op} requires ${name}`);
+    }
+    env[variable] = command;
+  };
+  const facts = op !== 'finalize-lane';
+  bind('UNIT_ROW', true, 'report-unit-row');
+  bind('PUBLICATION', true, 'report-publication');
+  bind('FACT_INPUTS', facts, 'report-fact-inputs');
+  bind('ARCHIVE', facts, 'report-archive-checks');
+  bind('SHARD', facts, 'report-shard');
+  bind('CONFLICTS', facts, 'report-conflicts');
+  bind('TRACE', facts, 'report-traces');
+  bind('FINGERPRINT', facts, 'report-fingerprint');
+  bind('SOURCE', facts, 'report-source');
+  bind('INSTALL', facts, 'report-install');
+  bind('ROW', facts, 'report-row');
+  bind('HASH_STREAM', facts, 'report-hash-stream');
+  bind('INDEX', facts, 'report-index');
+  bind('OWNERS', facts, 'report-owners');
+  bind('PROJECTIONS', facts, 'report-projections');
+  bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
+  bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
+  bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
+  bind('WAVE', op === 'publish', 'report-wave');
+  bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
+  bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
+}
+
 async function runWorker(command, args, env) {
   // Give the worker a blocking stdout and let Node handle the runner's backpressure.
   const child = spawn(command, args, {env, stdio: ['inherit', 'pipe', 'inherit']});
@@ -509,6 +587,7 @@ async function action() {
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
+  if (['coordinate', 'backfill', 'publish', 'reuse', 'finalize-lane'].includes(op)) publisherFacts(helpers, env, op);
   if (op === 'coordinate') {
     return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
   }
@@ -544,6 +623,12 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   if (!op) await action();
   else if (op === 'compiler-unit') {
     if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
+  }
+  else if (op === 'list-catalog-sources') {
+    requirePublisher(process.env);
+    const {id, sources} = JSON.parse(await readFile(request, 'utf8'));
+    const keys = await findCatalogKeys(id, sources);
+    await writeFile(directory, JSON.stringify(Object.fromEntries(keys)));
   }
   else if (['get', 'get-assigned', 'get-unit', 'get-unit-assigned', 'get-catalog', 'get-catalog-base'].includes(op)) {
     const family = op.includes('unit') ? unitCache : op.startsWith('get-catalog') ? catalogCache : facetCache;

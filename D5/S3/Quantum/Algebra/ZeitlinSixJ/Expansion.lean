@@ -9,6 +9,9 @@
 kernel_recurrence_interior:
   proof_shape: content
   escape_witness: Local kernel_wz_step: the i-scaled three-term factorial-kernel residual equals racahPrefactor N i j * (kernelFlux N i j (k+1)-kernelFlux N i j k), uniformly in the finite k range; both boundary fluxes vanish.
+racah_polynomial_recurrence:
+  proof_shape: content
+  escape_witness: The Newton difference operator acts by two adjacent basis terms. The coefficient recurrence cancels their sum to give the eigenvalue identity.
 racah_expansion_open:
   proof_shape: content
   escape_witness: kernel_recurrence_interior: the actual zero-extended kernelSequence satisfies the displayed second-order recurrence for 1<=i and i+1<N. This constructed identity remains live in recurrence_unique.
@@ -181,8 +184,9 @@ private lemma kernel_recurrence_interior (N j i : ℕ) (hN : 2 ≤ N)
     simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum] at hs
     linear_combination hs
   exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hi0)
-theorem racah_expansion_open (N i j : ℕ) (hN : 2 ≤ N)
-    (hi : i < N) (hj : j < N) : (-1 : ℝ)^(N-1+i+j) * N * Wij N i j = (racahPolynomial N j i : ℝ) := by
+/-- The terminating Racah sum satisfies the rational grid recurrence, including both endpoints. -/
+theorem racah_polynomial_recurrence (N j i : ℕ) (hj : j < N) : ((i : ℚ)+1)*((N : ℚ)^2-(i+1)^2)*(racahPolynomial N j i-racahPolynomial N j (i+1)) + (i : ℚ)*((N : ℚ)^2-i^2)*(racahPolynomial N j i-racahPolynomial N j (i-1)) =
+      2*(2*(i : ℚ)+1)*(j : ℚ)*(j+1)*racahPolynomial N j i := by
   let newtonPolynomial (N j : ℕ) (x : ℚ) : ℚ := ∑ k ∈ range (j+1), racahCoefficient N j k * newtonBasis k x
   have newtonBasis_shift_down (k : ℕ) (x : ℚ) : newtonBasis (k+1) (x-1) = (x-k-1)*(x-k)*newtonBasis k x := by
     unfold newtonBasis
@@ -317,38 +321,39 @@ theorem racah_expansion_open (N i j : ℕ) (hN : 2 ≤ N)
     · rw [racahMonomial, if_neg hk, newtonBasis]
       apply prod_eq_zero (mem_range.mpr (by omega : i < k))
       simp
-  have polynomial_recurrence (N j i : ℕ) (hN : 2 ≤ N) (hj : j < N) : ((i : ℚ)+1)*((N : ℚ)^2-(i+1)^2)*(racahPolynomial N j i-racahPolynomial N j (i+1)) + (i : ℚ)*((N : ℚ)^2-i^2)*(racahPolynomial N j i-racahPolynomial N j (i-1)) =
-      2*(2*(i : ℚ)+1)*(j : ℚ)*(j+1)*racahPolynomial N j i := by
-    have newtonBasis_zero (x : ℚ) : newtonBasis 0 x = 1 := by
-      simp only [newtonBasis, prod_range_zero]
-    have racahCoefficient_zero (N j : ℕ) (hN : 1 ≤ N) : racahCoefficient N j 0 = 1 := by
-      have hn0 : (N : ℚ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-      have hf0 : (Nat.factorial (N-1) : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
-      simp only [racahCoefficient, pow_zero, Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero, Nat.add_zero]
-      rw [show Nat.factorial N = N*Nat.factorial (N-1) by
-        have he : N-1+1 = N := by omega
-        simpa only [he] using Nat.factorial_succ (N-1)]
-      push_cast
-      field_simp
-    have newtonPolynomial_nat (N j i : ℕ) (hN : 1 ≤ N) : newtonPolynomial N j (i : ℚ) = racahPolynomial N j i := by
-      dsimp only [newtonPolynomial]
-      rw [sum_range_succ']
-      simp only [racahCoefficient_zero N j hN, newtonBasis_zero, mul_one]
-      rw [add_comm]
-      simp only [racahPolynomial, newtonBasis_eq_monomial]
-    have hp := newtonPolynomial_operator N j hj (i : ℚ)
-    have hn : 1 ≤ N := by omega
-    by_cases hi : i = 0
-    · subst i
-      have hp0 : newtonPolynomial N j 0 = racahPolynomial N j 0 := newtonPolynomial_nat N j 0 hn
-      have hp1 : newtonPolynomial N j 1 = racahPolynomial N j 1 := newtonPolynomial_nat N j 1 hn
-      simpa only [Nat.cast_zero, zero_mul, zero_add, add_zero, hp0, hp1] using hp
-    · have hcsub : (i : ℚ)-1 = ((i-1 : ℕ) : ℚ) := by
-        rw [Nat.cast_sub (by omega : 1 ≤ i)]; rfl
-      have hcadd : (i : ℚ)+1 = ((i+1 : ℕ) : ℚ) := by push_cast; rfl
-      rw [hcsub, hcadd] at hp
-      rw [newtonPolynomial_nat N j i hn, newtonPolynomial_nat N j (i-1) hn, newtonPolynomial_nat N j (i+1) hn] at hp
-      simpa only [Nat.cast_add, Nat.cast_one] using hp
+  have newtonBasis_zero (x : ℚ) : newtonBasis 0 x = 1 := by
+    simp only [newtonBasis, prod_range_zero]
+  have racahCoefficient_zero (N j : ℕ) (hN : 1 ≤ N) : racahCoefficient N j 0 = 1 := by
+    have hn0 : (N : ℚ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
+    have hf0 : (Nat.factorial (N-1) : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
+    simp only [racahCoefficient, pow_zero, Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero, Nat.add_zero]
+    rw [show Nat.factorial N = N*Nat.factorial (N-1) by
+      have he : N-1+1 = N := by omega
+      simpa only [he] using Nat.factorial_succ (N-1)]
+    push_cast
+    field_simp
+  have newtonPolynomial_nat (N j i : ℕ) (hN : 1 ≤ N) : newtonPolynomial N j (i : ℚ) = racahPolynomial N j i := by
+    dsimp only [newtonPolynomial]
+    rw [sum_range_succ']
+    simp only [racahCoefficient_zero N j hN, newtonBasis_zero, mul_one]
+    rw [add_comm]
+    simp only [racahPolynomial, newtonBasis_eq_monomial]
+  have hp := newtonPolynomial_operator N j hj (i : ℚ)
+  have hn : 1 ≤ N := by omega
+  by_cases hi : i = 0
+  · subst i
+    have hp0 : newtonPolynomial N j 0 = racahPolynomial N j 0 := newtonPolynomial_nat N j 0 hn
+    have hp1 : newtonPolynomial N j 1 = racahPolynomial N j 1 := newtonPolynomial_nat N j 1 hn
+    simpa only [Nat.cast_zero, zero_mul, zero_add, add_zero, hp0, hp1] using hp
+  · have hcsub : (i : ℚ)-1 = ((i-1 : ℕ) : ℚ) := by
+      rw [Nat.cast_sub (by omega : 1 ≤ i)]; rfl
+    have hcadd : (i : ℚ)+1 = ((i+1 : ℕ) : ℚ) := by push_cast; rfl
+    rw [hcsub, hcadd] at hp
+    rw [newtonPolynomial_nat N j i hn, newtonPolynomial_nat N j (i-1) hn, newtonPolynomial_nat N j (i+1) hn] at hp
+    simpa only [Nat.cast_add, Nat.cast_one] using hp
+
+theorem racah_expansion_open (N i j : ℕ) (hN : 2 ≤ N)
+    (hi : i < N) (hj : j < N) : (-1 : ℝ)^(N-1+i+j) * N * Wij N i j = (racahPolynomial N j i : ℝ) := by
   have normalizedRacah_initial (N j : ℕ) (hN : 2 ≤ N) (hj : j < N) : normalizedRacah N 0 j = 1 := by
     have deltaSq_equal (N i : ℕ) (hi : i < N) : deltaSq (2*i) (N-1) (N-1) = ((Nat.factorial i : ℚ)^2*Nat.factorial (N-1-i))/Nat.factorial (N+i) := by
       unfold deltaSq
@@ -625,7 +630,7 @@ theorem racah_expansion_open (N i j : ℕ) (hN : 2 ≤ N)
     rw [← racah_kernel_identification N 0 j hN (by omega) hj, normalizedRacah_initial N j hN hj, polynomial_initial]
   have he := recurrence_unique N j (kernelSequence N j) (racahPolynomial N j) hN h0
     (fun i hit => kernel_recurrence N j i hN hj hit)
-    (fun i _ => polynomial_recurrence N j i hN hj)
+    (fun i _ => racah_polynomial_recurrence N j i hj)
   rw [← normalizedRacah_real N i j hi hj, racah_kernel_identification N i j hN hi hj]
   exact congrArg (fun x : ℚ => (x : ℝ)) (he i hi)
 def rawAlpha (a b c d y : ℚ) : ℚ := (((y+1)^2-(a-d)^2)*((y+1)^2-(b-c)^2))/(2*(y+1)*(2*y+1))

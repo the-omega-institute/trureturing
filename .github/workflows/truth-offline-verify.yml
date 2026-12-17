@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
+      - '.github/scripts/read-module-reports.py'
+      - '.github/scripts/test-read-module-reports.py'
       - '.github/scripts/truth-mirror.py'
       - '.github/scripts/test-truth-mirror.py'
   push:
@@ -11,6 +13,8 @@ on:
     paths:
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
+      - '.github/scripts/read-module-reports.py'
+      - '.github/scripts/test-read-module-reports.py'
       - '.github/scripts/truth-mirror.py'
       - '.github/scripts/test-truth-mirror.py'
 permissions:
@@ -25,7 +29,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Exercise public mirror verification and Latest recovery
-        run: python3 -B .github/scripts/test-truth-mirror.py
+        run: |
+          python3 -B .github/scripts/test-read-module-reports.py
+          python3 -B .github/scripts/test-truth-mirror.py
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with:
           global-json-file: global.json

@@ -52,7 +52,19 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.commuta
 
 Each translation of the two corner bits acts by its character signs. The four characters are distinct, so commuting with every translation is equivalent to having no entries between different characters.
 
-**Theorem 1.5 (The physical adjoint on the cone commutant).**
+**Theorem 1.5 (The extending algebra is a product of four matrix algebras).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.normal_commutant_alg_equiv`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.normal_commutant_alg_equiv` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fourier conjugation preserves products. A commuting matrix is block diagonal in the four characters. Extracting the four two-by-two blocks preserves addition, multiplication and scalars, and inverse Fourier conjugation reconstructs every four-block tuple.
+
+**Theorem 1.6 (The physical adjoint on the cone commutant).**
 
 Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.commutant_adjoint_iff`
 
@@ -69,6 +81,7 @@ The physical Gram becomes the four blocks above, with common factor 1/729. The d
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.character_basis_orthogonal`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.commutant_adjoint_iff`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.commutant_fourier_blocks_iff`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.normal_commutant_alg_equiv`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.phase_fixed_character_pairing`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressCharacterGram.twelve_copy_blocks`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants](ConeAddressCommutants.md)

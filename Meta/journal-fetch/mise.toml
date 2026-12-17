@@ -1,0 +1,17 @@
+# Source bb15bd7d48573556de0d65227e20c368b3eff998
+[tools."http:trureturing-journal-fetch"]
+version = "0.1.0-alpha.1.pr.369"
+bin = "trureturing-journal-fetch"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-journal-fetch".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/journal-fetch-v0.1.0-alpha.1.pr.369/trureturing-journal-fetch-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:bca1b21e8f7d80c028bbb8d56e3c5408d83e961a865a51ab5f1ab8615b50abe1"
+
+[tools."http:trureturing-journal-fetch".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/journal-fetch-v0.1.0-alpha.1.pr.369/trureturing-journal-fetch-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:94e0418b8b2eea28486f6b3b97e11ba534dbfb24ca3b9894514221ff4e03cc0e"
+
+[tools."http:trureturing-journal-fetch".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/journal-fetch-v0.1.0-alpha.1.pr.369/trureturing-journal-fetch-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:423a9c01b35ed696d6bc4a0d84d0bb3cfefde8803240fb9da1b336423fa3bb87"

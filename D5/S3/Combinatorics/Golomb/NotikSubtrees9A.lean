@@ -24,31 +24,31 @@ namespace Group9
 
 theorem certificate13493 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path13493 Archive9.subtree13493 leaves13493 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate13494 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path13494 Archive9.subtree13494 leaves13494 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate9897 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path9897 Archive9.subtree9897 leaves9897 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate9899 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path9899 Archive9.subtree9899 leaves9899 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate9901 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path9901 Archive9.subtree9901 leaves9901 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate9903 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path9903 Archive9.subtree9903 leaves9903 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 theorem certificate9904 :
     SubtreeCertificate Archive9.target Archive9.data Archive9.witnesses path9904 Archive9.subtree9904 leaves9904 :=
-  ⟨by decide +kernel, finishedCover_sound (by decide +kernel)⟩
+  ⟨by rw [← Tree.checkArchive_eq]; decide +kernel, finishedCover_sound (by decide +kernel)⟩
 
 end Group9
 

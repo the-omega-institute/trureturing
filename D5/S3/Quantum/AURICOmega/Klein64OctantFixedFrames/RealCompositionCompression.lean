@@ -8,6 +8,8 @@
 
 import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.QutritSharpPurity
 import D5.S3.VertexAlgebra.MonsterTwistedOctonionNorm
+import D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 open Matrix
 open scoped BigOperators
@@ -288,5 +290,297 @@ theorem sharp_compression_purity :
   · rintro q ⟨G, hG, rfl⟩
     rw [normalized_trace]
     exact div_le_div_of_nonneg_right (five_by_five_complement_purity G hG).2 (by norm_num)
+
+section SingletHerald
+
+open Complex
+open scoped ComplexOrder Kronecker
+open D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite (partialTranspose)
+open D5.S3.Quantum.Entanglement.AbsolutePPT.RealProductFlatTranspose
+  (partialTranspose_ofReal_flat_gram)
+
+private abbrev Octonion := Fin 8
+private abbrev Local := Fin 5
+private abbrev Qubit := Fin 2
+
+private abbrev octonionFiveFactor : Matrix Octonion (Local × Local) ℝ :=
+  restrictColumns octonionFactor Sum.inl Sum.inl
+
+private theorem octonionFiveFactor_norm : NormComposing octonionFiveFactor := by
+  intro x y
+  let u : Fin 5 ⊕ Fin 3 → ℝ := Sum.elim x 0
+  let v : Fin 5 ⊕ Fin 3 → ℝ := Sum.elim y 0
+  have hmul : octonionFactor *ᵥ productVector u v = octonionFiveFactor *ᵥ productVector x y := by
+    ext k
+    simp only [Matrix.mulVec, dotProduct, productVector, Fintype.sum_prod_type,
+      Fintype.sum_sum_type, u, v, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply,
+      zero_mul, mul_zero, Finset.sum_const_zero, add_zero, octonionFiveFactor,
+      restrictColumns, Matrix.submatrix_apply, id_eq, Prod.map_apply]
+  have hu : u ⬝ᵥ u = x ⬝ᵥ x := by simp [u, dotProduct, Fintype.sum_sum_type]
+  have hv : v ⬝ᵥ v = y ⬝ᵥ y := by simp [v, dotProduct, Fintype.sum_sum_type]
+  simpa only [hmul, hu, hv] using octonionFactor_norm u v
+
+private abbrev factor : Matrix Octonion (Local × Local) ℂ :=
+  octonionFiveFactor.map Complex.ofReal
+
+private theorem octonion_gram_map :
+    (octonionFiveFactorᵀ * octonionFiveFactor).map Complex.ofReal = factorᴴ * factor := by
+  ext p q
+  simp [factor, Matrix.mul_apply, Matrix.conjTranspose_apply, ← Complex.ofReal_mul,
+    ← Complex.ofReal_sum]
+
+local notation "ρ" => Matrix.map (compression octonionFactor) Complex.ofReal
+
+private theorem octonion_compression_eq : ρ = (1 / 25 : ℂ) • (factorᴴ * factor) := by
+  rw [← octonion_gram_map]
+  ext p q
+  change (↑((25 : ℝ)⁻¹ * (octonionFiveFactorᵀ * octonionFiveFactor) p q) : ℂ) = _
+  push_cast
+  simp [one_div]
+
+private theorem octonion_partial_transpose :
+    partialTranspose (factorᴴ * factor) = (2 : ℂ) • 1 - factorᴴ * factor := by
+  rw [← octonion_gram_map]
+  apply partialTranspose_ofReal_flat_gram
+  · simp [Matrix.transpose_mul]
+  · intro u v
+    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec]
+    exact octonionFiveFactor_norm u v
+
+section ProductBound
+
+variable {m n : Type*} [Fintype m] [Fintype n]
+
+private def cprod (x : m → ℂ) (y : n → ℂ) : m × n → ℂ := fun ij => x ij.1 * y ij.2
+
+private def reading (M : Matrix (m × n) (m × n) ℂ) (x : m → ℂ) (y : n → ℂ) : ℂ :=
+  star (cprod x y) ⬝ᵥ (M *ᵥ cprod x y)
+
+private def normSquared {ι : Type*} [Fintype ι] (v : ι → ℂ) : ℝ :=
+  ∑ i, Complex.normSq (v i)
+
+private theorem normSquared_nonneg {ι : Type*} [Fintype ι] (v : ι → ℂ) :
+    0 ≤ normSquared v :=
+  Finset.sum_nonneg fun i _ => Complex.normSq_nonneg (v i)
+
+private def swapSecond : ((m × n) × (m × n)) ≃ ((m × n) × (m × n)) where
+  toFun p := ((p.1.1, p.2.2), (p.2.1, p.1.2))
+  invFun p := ((p.1.1, p.2.2), (p.2.1, p.1.2))
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private theorem reading_partial_transpose (M : Matrix (m × n) (m × n) ℂ)
+    (x : m → ℂ) (y : n → ℂ) :
+    reading (partialTranspose M) x y = reading M x (star y) := by
+  let f : (m × n) × (m × n) → ℂ := fun p =>
+    star (cprod x y) p.1 * (partialTranspose M p.1 p.2 * cprod x y p.2)
+  let g : (m × n) × (m × n) → ℂ := fun p =>
+    star (cprod x (star y)) p.1 * (M p.1 p.2 * cprod x (star y) p.2)
+  suffices (∑ p, f p) = ∑ p, g p by
+    simpa only [Fintype.sum_prod_type, f, g, reading, mulVec, dotProduct, Finset.mul_sum]
+      using this
+  apply Fintype.sum_equiv swapSecond
+  intro ⟨⟨i, j⟩, ⟨k, l⟩⟩
+  simp [f, g, partialTranspose, swapSecond, cprod]
+  ring
+
+private theorem star_dot_self {ι : Type*} [Fintype ι] (v : ι → ℂ) :
+    star v ⬝ᵥ v = (normSquared v : ℂ) := by
+  simp only [dotProduct, Pi.star_apply, normSquared, Complex.ofReal_sum,
+    Complex.normSq_eq_conj_mul_self, Complex.star_def]
+
+private theorem normSquared_cprod (x : m → ℂ) (y : n → ℂ) :
+    normSquared (cprod x y) = normSquared x * normSquared y := by
+  simp only [normSquared, cprod, Fintype.sum_prod_type, Complex.normSq_mul]
+  rw [Finset.sum_mul]
+  simp_rw [Finset.mul_sum]
+
+private theorem reading_complement [DecidableEq m] [DecidableEq n]
+    (M : Matrix (m × n) (m × n) ℂ)
+    (htranspose : partialTranspose M = (2 : ℂ) • 1 - M)
+    (x : m → ℂ) (y : n → ℂ) :
+    reading M x y + reading M x (star y) = (2 * (normSquared x * normSquared y) : ℝ) := by
+  rw [← reading_partial_transpose, htranspose]
+  simp [reading, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub,
+    dotProduct_smul, smul_eq_mul, star_dot_self, normSquared_cprod]
+
+private theorem reading_le [DecidableEq m] [DecidableEq n]
+    (M : Matrix (m × n) (m × n) ℂ)
+    (hM : M.PosSemidef) (htranspose : partialTranspose M = (2 : ℂ) • 1 - M)
+    (x : m → ℂ) (y : n → ℂ) :
+    (reading M x y).re ≤ 2 * (normSquared x * normSquared y) := by
+  have h := congrArg Complex.re (reading_complement M htranspose x y)
+  simp only [Complex.add_re, Complex.ofReal_re] at h
+  have hn : 0 ≤ (reading M x (star y)).re :=
+    (Complex.nonneg_iff.mp (hM.dotProduct_mulVec_nonneg (cprod x (star y)))).1
+  linarith
+
+end ProductBound
+
+private def left : Matrix Local Qubit ℂ := !![1, 0; I, 0; 0, 1; 0, I; 0, 0]
+private def right : Matrix Local Qubit ℂ := !![0, 1; 0, I; 1, 0; -I, 0; 0, 0]
+
+private abbrev embedding : Matrix (Local × Local) (Qubit × Qubit) ℂ := left ⊗ₖ right
+
+private def w (q : Qubit × Qubit) : ℂ := (!![0, 1; -1, 0] : Matrix Qubit Qubit ℂ) q.1 q.2
+private def v : Octonion → ℂ := ![1, I, 0, 0, 0, 0, 0, 0]
+private def output : Matrix Octonion (Qubit × Qubit) ℂ := fun k q => v k * w q
+
+private def singletSignMatrix : Matrix (Qubit × Qubit) (Qubit × Qubit) ℂ :=
+  fun p q => w p * w q
+
+private theorem left_orthogonality : leftᴴ * left = (2 : ℂ) • (1 : Matrix Qubit Qubit ℂ) := by
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ,
+      left, Matrix.one_apply, Complex.I_mul_I]
+
+private theorem right_orthogonality : rightᴴ * right = (2 : ℂ) • (1 : Matrix Qubit Qubit ℂ) := by
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ,
+      right, Matrix.one_apply, Complex.I_mul_I]
+
+set_option maxHeartbeats 1800000 in
+private theorem factor_embedding : factor * embedding = (2 : ℂ) • output := by
+  have hcoord (i : Fin 5) : coordinate (Sum.inl i) = (![0, 1, 2, 3, 4] : Fin 5 → Fin 8) i := by
+    fin_cases i <;> rfl
+  ext k ⟨a, b⟩
+  fin_cases a <;> fin_cases b <;>
+    norm_num [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_succ,
+      embedding, Matrix.kronecker_apply, left, right, Complex.I_mul_I]
+  all_goals
+    fin_cases k <;>
+      norm_num [factor, octonionFiveFactor, octonionFactor, restrictColumns, octonionCoefficients,
+        hcoord, MonsterTwistedOctonionNorm.mul, Pi.single_apply,
+        output, v, w, Complex.I_mul_I]
+  all_goals ring
+
+private theorem output_gram : outputᴴ * output = (2 : ℂ) • singletSignMatrix := by
+  ext ⟨a, b⟩ ⟨c, d⟩
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
+    norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ, output,
+      v, w, singletSignMatrix, Complex.I_mul_I]
+
+private noncomputable def normalizedEmbedding : Matrix (Local × Local) (Qubit × Qubit) ℂ :=
+  (1 / 2 : ℂ) • embedding
+
+private theorem heralded_singlet :
+    normalizedEmbeddingᴴ * ρ * normalizedEmbedding =
+      (2 / 25 : ℂ) • singletSignMatrix := by
+  have h : factor * normalizedEmbedding = output := by
+    rw [normalizedEmbedding, Matrix.mul_smul, factor_embedding, smul_smul]
+    norm_num
+  calc
+    _ = (1 / 25 : ℂ) •
+        ((factor * normalizedEmbedding)ᴴ * (factor * normalizedEmbedding)) := by
+      simp only [octonion_compression_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.conjTranspose_mul,
+        Matrix.mul_assoc]
+    _ = _ := by
+      rw [h, output_gram, smul_smul]
+      congr 1
+      ring
+
+private noncomputable def compress (A B : Matrix Local Qubit ℂ) :
+    Matrix (Qubit × Qubit) (Qubit × Qubit) ℂ :=
+  (A ⊗ₖ B)ᴴ * ρ * (A ⊗ₖ B)
+
+private theorem compress_diag (A B : Matrix Local Qubit ℂ) (q : Qubit × Qubit) :
+    compress A B q q = (1 / 25 : ℂ) *
+      reading (factorᴴ * factor) (A.col q.1) (B.col q.2) := by
+  have he : compress A B = (1 / 25 : ℂ) •
+      ((A ⊗ₖ B)ᴴ * ((factorᴴ * factor) * (A ⊗ₖ B))) := by
+    simp only [compress, octonion_compression_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
+  rw [he]
+  simp [reading, dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.col_apply,
+    cprod, Matrix.conjTranspose_apply]
+
+private theorem compress_diag_le (A B : Matrix Local Qubit ℂ) (q : Qubit × Qubit)
+    (hA : normSquared (A.col q.1) ≤ 1) (hB : normSquared (B.col q.2) ≤ 1) :
+    (compress A B q q).re ≤ 2 / 25 := by
+  have h := reading_le (factorᴴ * factor) (Matrix.posSemidef_conjTranspose_mul_self factor)
+    octonion_partial_transpose (A.col q.1) (B.col q.2)
+  have hp : normSquared (A.col q.1) * normSquared (B.col q.2) ≤ 1 := by
+    simpa using mul_le_mul hA hB (normSquared_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
+  rw [compress_diag]
+  simp [Complex.mul_re]
+  linarith
+
+/-- Only the diagonal pattern of a scaled singlet is needed for the sharp obstruction.
+In particular, the column assumptions are weaker than contraction of the adjoints. -/
+private theorem singlet_herald_le (A B : Matrix Local Qubit ℂ)
+    (hA : ∀ j, normSquared (A.col j) ≤ 1)
+    (hB : ∀ j, normSquared (B.col j) ≤ 1)
+    {t : ℂ} (hs : compress A B = t • singletSignMatrix) :
+    (compress A B).trace.re ≤ 4 / 25 := by
+  have h := compress_diag_le A B (0, 1) (hA 0) (hB 1)
+  rw [hs] at h ⊢
+  simp [Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
+    singletSignMatrix, w] at h ⊢
+  linarith
+
+private theorem column_le_of_contraction (A : Matrix Local Qubit ℂ)
+    (hA : (1 - Aᴴ * A).PosSemidef) (j : Qubit) :
+    normSquared (A.col j) ≤ 1 := by
+  have h := (Complex.nonneg_iff.mp (hA.diag_nonneg (i := j))).1
+  rw [Matrix.sub_apply, Matrix.one_apply_eq, Complex.sub_re, Complex.one_re] at h
+  have he : (Aᴴ * A) j j = (normSquared (A.col j) : ℂ) := by
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, normSquared, Matrix.col_apply,
+      Complex.ofReal_sum, Complex.normSq_eq_conj_mul_self]
+  rwa [he, Complex.ofReal_re, sub_nonneg] at h
+
+private noncomputable def normalization : ℂ := ↑(Real.sqrt (1 / 2))
+
+private theorem normalization_square : normalization * normalization = 1 / 2 := by
+  unfold normalization
+  rw [← Complex.ofReal_mul, ← sq, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+  norm_num
+
+private theorem normalized_orthogonality (A : Matrix Local Qubit ℂ)
+    (h : Aᴴ * A = (2 : ℂ) • 1) :
+    (normalization • A)ᴴ * (normalization • A) = 1 := by
+  have hstar : star normalization = normalization := by simp [normalization]
+  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hstar,
+    normalization_square, h, smul_smul]
+  norm_num
+
+/-- For the octonion compression, the greatest one-copy singlet herald rate over
+one pair of local success contractions is 4/25. -/
+theorem optimal_singlet_herald :
+    let input := (compression octonionFactor).map Complex.ofReal
+    let w := fun q : Fin 2 × Fin 2 => (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) ℂ) q.1 q.2
+    IsGreatest {p : ℝ | ∃ (A B : Matrix (Fin 5) (Fin 2) ℂ) (t : ℂ),
+      let S := (A ⊗ₖ B)ᴴ * input * (A ⊗ₖ B)
+      (1 - Aᴴ * A).PosSemidef ∧ (1 - Bᴴ * B).PosSemidef ∧
+        S = t • (fun a b => w a * w b : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) ∧
+        p = S.trace.re} (4 / 25 : ℝ) := by
+  change IsGreatest {p : ℝ | ∃ (A B : Matrix Local Qubit ℂ) (t : ℂ),
+    (1 - Aᴴ * A).PosSemidef ∧ (1 - Bᴴ * B).PosSemidef ∧
+      compress A B = t • singletSignMatrix ∧ p = (compress A B).trace.re} _
+  constructor
+  · have hW : (normalization • left) ⊗ₖ (normalization • right) =
+        normalizedEmbedding := by
+      ext p q
+      change (normalization * left p.1 q.1) * (normalization * right p.2 q.2) =
+        (1 / 2 : ℂ) * (left p.1 q.1 * right p.2 q.2)
+      rw [← normalization_square]
+      ring
+    have hc : compress (normalization • left) (normalization • right) =
+        normalizedEmbeddingᴴ * ρ * normalizedEmbedding := by
+      rw [compress, hW]
+    refine ⟨normalization • left, normalization • right, 2 / 25, ?_, ?_, ?_, ?_⟩
+    · rw [normalized_orthogonality left left_orthogonality, sub_self]
+      exact Matrix.PosSemidef.zero
+    · rw [normalized_orthogonality right right_orthogonality, sub_self]
+      exact Matrix.PosSemidef.zero
+    · exact hc.trans heralded_singlet
+    · rw [hc, heralded_singlet]
+      norm_num [Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
+        singletSignMatrix, w]
+  · rintro p ⟨A, B, t, hA, hB, hs, rfl⟩
+    exact singlet_herald_le A B (column_le_of_contraction A hA)
+      (column_le_of_contraction B hB) hs
+
+end SingletHerald
 
 end D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RealCompositionCompression

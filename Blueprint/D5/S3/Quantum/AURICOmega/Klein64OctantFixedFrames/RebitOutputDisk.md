@@ -56,5 +56,5 @@ A nonsymmetric counterexample shows why the two cross blocks must be transposes.
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.actual_cross_energy_endpoints`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitOutputDisk.reaches_iff_disk`
-- Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/Invariant](Invariant.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/ControlGeometry](ControlGeometry.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RebitProductStatistics](RebitProductStatistics.md)

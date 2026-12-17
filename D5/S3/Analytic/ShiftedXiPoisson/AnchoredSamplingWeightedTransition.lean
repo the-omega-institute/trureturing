@@ -70,7 +70,7 @@ private theorem log_add_sq_convex_comp {E : Type*} [AddCommGroup E] [Module ℝ 
 def depthTriangle (w : ℝ) : Set (ℝ × ℝ) :=
   {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ w}
 
-private theorem depthTriangle_convex (w : ℝ) : Convex ℝ (depthTriangle w) := by
+theorem depthTriangle_convex (w : ℝ) : Convex ℝ (depthTriangle w) := by
   intro x hx y hy θ η hθ hη hsum
   change 0 < x.1 ∧ x.1 < x.2 ∧ x.2 ≤ w at hx
   change 0 < y.1 ∧ y.1 < y.2 ∧ y.2 ≤ w at hy
@@ -96,7 +96,7 @@ private theorem anchorDeviation_norm_sq (z : ℝ × ℝ) :
   rw [Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow, div_pow, Real.sq_sqrt (by norm_num)]
   ring
 
-private theorem log_anchor_numerator_convex :
+theorem log_anchor_numerator_convex :
     ConvexOn ℝ (depthTriangle 1) (fun z =>
       Real.log ((1 - z.1)^2 + (1 - z.1) * (1 - z.2) + (1 - z.2)^2 - (1 - z.1) - (1 - z.2) + 3)) := by
   have hn : ConvexOn ℝ (depthTriangle 1) (fun z => ‖anchorDeviation z‖) := by
@@ -136,7 +136,7 @@ private theorem log_anchor_numerator_convex :
 
 def physicalDepth (a : ℝ) : ℝ := a * (2 - a)
 
-private def depthCoordinate (u : ℝ) : ℝ := 1 - Real.sqrt (1 - u)
+def depthCoordinate (u : ℝ) : ℝ := 1 - Real.sqrt (1 - u)
 
 private theorem depthCoordinate_physicalDepth {a : ℝ} (ha : a ≤ 1) :
     depthCoordinate (physicalDepth a) = a := by
@@ -145,7 +145,7 @@ private theorem depthCoordinate_physicalDepth {a : ℝ} (ha : a ≤ 1) :
     abs_of_nonneg (sub_nonneg.mpr ha)]
   ring
 
-private theorem physicalDepth_depthCoordinate {u : ℝ} (hu : u ≤ 1) :
+theorem physicalDepth_depthCoordinate {u : ℝ} (hu : u ≤ 1) :
     physicalDepth (depthCoordinate u) = u := by
   unfold depthCoordinate physicalDepth
   nlinarith only [Real.sq_sqrt (sub_nonneg.mpr hu)]
@@ -201,7 +201,7 @@ theorem weightedCost_eq_transformed {α β γ t a b : ℝ}
   field_simp [ht.1.ne', ha.ne', hb₀.ne', (sub_pos.mpr hab).ne', hth.ne',
     show 2 - a ≠ 0 by linarith, show 2 - b ≠ 0 by linarith] <;> ring
 
-private theorem log_quad_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem log_quad_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} (hs : Convex ℝ s) (f : E →ᵃ[ℝ] ℝ)
     (hf : ∀ x ∈ s, f x ∈ Icc 0 1) :
     ConvexOn ℝ s (fun x => Real.log (f x ^ 2 + 3)) := by
@@ -213,7 +213,7 @@ private theorem log_quad_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ 
     dsimp only
     rw [add_comm]
 
-private theorem neglog_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem neglog_affine_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} (hs : Convex ℝ s) (f : E →ᵃ[ℝ] ℝ) (hf : ∀ x ∈ s, 0 < f x) :
     ConvexOn ℝ s (fun x => -Real.log (f x)) :=
   ((strictConcaveOn_log_Ioi.concaveOn.neg.comp_affineMap f).subset hf hs)
@@ -245,7 +245,7 @@ private theorem log_div_affine {E : Type*} [AddCommGroup E] [Module ℝ E]
   refine (hc.add (neglog_affine_convex hc.1 l hl)).congr fun x hx => ?_
   simp [Real.log_div (hf x hx).ne' (hl x hx).ne', sub_eq_add_neg]
 
-private theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem convex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} (hf : ∀ x ∈ s, 0 < f x)
     (hc : ConvexOn ℝ s (fun x => Real.log (f x))) : ConvexOn ℝ s f := by
   refine ⟨hc.1, fun x hx y hy θ η hθ hη hsum => ?_⟩
@@ -271,17 +271,17 @@ private theorem strictConvex_of_log {E : Type*} [AddCommGroup E] [Module ℝ E]
       simpa [Real.exp_log (hf x hx), Real.exp_log (hf y hy)] using
         (convexOn_exp.2 (mem_univ (Real.log (f x))) (mem_univ (Real.log (f y))) hθ.le hη.le hsum)
 
-private def divideByAffines {E : Type*} [AddCommGroup E] [Module ℝ E]
+def divideByAffines {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : E → ℝ) (factors : List (E →ᵃ[ℝ] ℝ)) (x : E) : ℝ :=
   f x / (factors.map (fun l => l x)).prod
 
-private theorem divideByAffines_pos {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem divideByAffines_pos {E : Type*} [AddCommGroup E] [Module ℝ E]
     {f : E → ℝ} {factors : List (E →ᵃ[ℝ] ℝ)} {x : E}
     (hf : 0 < f x) (hl : ∀ l ∈ factors, 0 < l x) : 0 < divideByAffines f factors x := by
   apply div_pos hf
   exact List.prod_pos (by simpa using hl)
 
-private theorem log_divideByAffines_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
+theorem log_divideByAffines_convex {E : Type*} [AddCommGroup E] [Module ℝ E]
     {s : Set E} {f : E → ℝ} (hf : ∀ x ∈ s, 0 < f x)
     (hc : ConvexOn ℝ s (fun x => Real.log (f x))) (factors : List (E →ᵃ[ℝ] ℝ))
     (hl : ∀ l ∈ factors, ∀ x ∈ s, 0 < l x) :
@@ -475,13 +475,13 @@ private theorem physicalDepth_strictMono : StrictMonoOn physicalDepth (Iic 1) :=
   unfold physicalDepth
   nlinarith only [mul_pos (sub_pos.mpr hxy) (show 0 < 2 - x - y by linarith)]
 
-private def transformRatios (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
+def transformRatios (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (depthCoordinate (t * z.1), depthCoordinate (t * z.2))
 
 private def inverseRatios (t : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (physicalDepth z.1 / t, physicalDepth z.2 / t)
 
-private theorem transformRatios_mem {t : ℝ} (ht : t ∈ Ioc 0 1) {z : ℝ × ℝ}
+theorem transformRatios_mem {t : ℝ} (ht : t ∈ Ioc 0 1) {z : ℝ × ℝ}
     (hz : z ∈ legalRatios) : transformRatios t z ∈ depthTriangle (depthCoordinate t) := by
   have hu : t * z.2 ≤ t := mul_le_of_le_one_right ht.1.le hz.2.2
   have hxy : t * z.1 < t * z.2 := mul_lt_mul_of_pos_left hz.2.1 ht.1
@@ -522,7 +522,7 @@ private theorem weightedCost_inverseRatios {α β γ t : ℝ} (hα : 0 ≤ α) (
   rw [physicalDepth_depthCoordinate ht.2] at hpt
   exact weightedCost_eq_transformed hα hβ hγ ht hz.1 hz.2.1 hb hpt
 
-private theorem transformed_min_of_original {α β γ t : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+theorem transformed_min_of_original {α β γ t : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1) {z : ℝ × ℝ} (hz : z ∈ legalRatios)
     (hm : IsMinOn (fun z : ℝ × ℝ => weightedCost α β γ t z.1 z.2) legalRatios z) :
     IsMinOn (transformedCost α β γ) (depthTriangle (depthCoordinate t)) (transformRatios t z) := by

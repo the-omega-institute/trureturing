@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 import D5.S3.StatisticalMechanics.BoseSelectionFixedBathConstruction
 
 namespace Reg.D5.S3.StatisticalMechanics.BoseSelectionFixedBathConstruction
@@ -109,6 +109,73 @@ def supportRegistrationAttempt :
   continuation := .unknown
   familyRecord := none
   options := #[] }
+
+private abbrev determinantSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => Matrix (Fin 4) (Fin 4) ℝ) (fun _ => ℝ)
+
+private def determinantActual : Realization determinantSignature :=
+  realize determinantSignature (fun _ _ A => A.det) (fun e => nomatch e)
+
+private def determinantRejected : Realization determinantSignature :=
+  realize determinantSignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev determinantArena : Arena where
+  signature := determinantSignature
+  Law R := ∀ (A : Matrix (Fin 4) (Fin 4) ℝ), (∀ i j, A j i = -A i j) →
+    R.readout () () A = (A 0 1 * A 2 3 - A 0 2 * A 1 3 + A 0 3 * A 1 2) ^ 2
+
+private theorem determinantRejected_not_law : ¬ determinantArena.Law determinantRejected := by
+  intro h
+  have bad := h 0 (fun _ _ => by simp)
+  norm_num [determinantRejected, realize] at bad
+
+/-- The determinant readout preserves the skew premise and the full Pfaffian square. -/
+def determinantSource : Registration determinantArena (type_of% @det_skew_four) where
+  actual := determinantActual
+  bridge := Iff.rfl
+  variation := ⟨@det_skew_four, determinantRejected, determinantRejected_not_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    determinantArena.Law determinantActual determinantRejected determinantRejected_not_law
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    change (0 : Matrix (Fin 4) (Fin 4) ℝ).det ≠ (1 : Matrix (Fin 4) (Fin 4) ℝ).det
+    simp
+
+/-- Source-bound audit of the public four-by-four skew determinant. -/
+def determinantAudit : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@det_skew_four) (Realization determinantSignature) Unit Unit where
+  unitName := `D5.S3.StatisticalMechanics.BoseSelectionFixedBathConstruction.det_skew_four.audit
+  realizationName :=
+    `Reg.D5.S3.StatisticalMechanics.BoseSelectionFixedBathConstruction.determinantSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨determinantArena⟩
+  objectArena := .source ⟨determinantArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source determinantArena ⟨determinantSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize determinantSignature (fun _ _ A => A.det) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.StatisticalMechanics.BoseSelectionFixedBathConstruction
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 end
 

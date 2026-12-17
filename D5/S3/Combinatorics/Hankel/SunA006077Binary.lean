@@ -56,7 +56,7 @@ private theorem epsilon_odd (n : ℕ) : epsilon (2*n+1) = if n=0 then 1 else 0 :
       exact ⟨0, rfl⟩
   simp only [epsilon, h]
 
-private def parityEquiv (N a b : ℕ) (ha : a=(N+1)/2) (hb : b=N/2) :
+def parityEquiv (N a b : ℕ) (ha : a=(N+1)/2) (hb : b=N/2) :
     Fin a ⊕ Fin b ≃ Fin N :=
   Equiv.ofBijective (fun i => match i with
     | Sum.inl j => ⟨2*j.val, by have := j.isLt; omega⟩
@@ -119,7 +119,7 @@ private theorem s_even (k : ℕ) : S (2*k) = (S k)^2 := by
   simp only [pow_two]
   rfl
 
-private def oddEquiv (k : ℕ) : Fin 1 ⊕ (Fin k ⊕ Fin k) ≃ Fin (2*k+1) :=
+def oddEquiv (k : ℕ) : Fin 1 ⊕ (Fin k ⊕ Fin k) ≃ Fin (2*k+1) :=
   Equiv.ofBijective (fun i => match i with
     | Sum.inl _ => 0
     | Sum.inr (Sum.inl j) => ⟨2*j.val+2, by omega⟩

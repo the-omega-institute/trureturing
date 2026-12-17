@@ -74,7 +74,7 @@ $$claim\iff (\forall (m: \mathbb{N}), 0<m \implies \forall (A: \mathbb{N} \to \m
 
 *Commentary.*
 
-Conjecture 7.1 (page 10): “For m∈ℕ and A∈ℕ^ℕ₀ an m-palindromic sequence that is not eventually periodic, we have dₘ([A])≤1/φ. Furthermore, for r,s∈ℕ with r≠s, we have dₘ([F(m,r,s)])=1/φ.” Only the first sentence is asserted by claim. Lean ℕ includes zero, so m>0 and positivity of every digit are explicit. Eventual periodicity means ∃s p:ℕ, p>0 ∧ ∀t, A(s+t+p)=A(s+t). Real.goldenRatio is (1+√5)/2. The separate Fibonacci equality is left open.
+Conjecture 7.1 (page 10): “For m∈ℕ and A∈ℕ^ℕ₀ an m-palindromic sequence that is not eventually periodic, we have dₘ([A])≤1/φ. Furthermore, for r,s∈ℕ with r≠s, we have dₘ([F(m,r,s)])=1/φ.” Only the first sentence is asserted by claim. Lean ℕ includes zero, so m>0 and positivity of every digit are explicit. Eventual periodicity means ∃s p:ℕ, p>0 ∧ ∀t, A(s+t+p)=A(s+t). Real.goldenRatio is (1+√5)/2. The Fibonacci equality is proved separately by FreemanFibonacciDensity.goldenDigit_density for positive m, r and s with r ≠ s.
 
 **Theorem 1.7 (Density one refutes the upper bound).**
 

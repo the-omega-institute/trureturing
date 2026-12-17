@@ -34,10 +34,78 @@ def Split.imbalance (s : Split) : ℤ :=
 def shiftedSum (n : ℕ) (xs : List ℕ) : ℕ := xs.sum + n * xs.length
 
 -- The positive side contains the least offset of the group.
-def splitsOfRest (n a : ℕ) (rest : List ℕ) : List Split :=
+private def splitEnumeration (n a : ℕ) (rest : List ℕ) : List Split :=
   rest.sublists.filterMap fun p =>
     let q := rest.filter fun x => !p.contains x
     bif shiftedSum n (a :: p) == shiftedSum n q then some ⟨a :: p, q⟩ else none
+
+private theorem split_complement_perm (xs p : List ℕ) (uniq : xs.Nodup) (sub : p.Sublist xs) :
+    (p ++ xs.filter (fun x => !p.contains x)).Perm xs := by
+  have nd : (p ++ xs.filter (fun x => !p.contains x)).Nodup := by
+    apply List.nodup_append.mpr
+    exact ⟨uniq.sublist sub, uniq.filter _, by
+      intro x hx y other same
+      subst y
+      simp [hx] at other⟩
+  apply (List.perm_ext_iff_of_nodup nd uniq).mpr
+  intro x
+  by_cases h : x ∈ p
+  · simp [h, sub.subset h]
+  · simp [h]
+
+-- A balanced split satisfies two times the positive tail sum plus the anchor
+-- weight equals the total tail sum. Filter by this equality before building
+-- the complementary list. Duplicate labels retain the general enumeration.
+def splitsOfRest (n a : ℕ) (xs : List ℕ) : List Split :=
+  if xs.Nodup then
+    let total := shiftedSum n xs
+    let head := n+a
+    if (head+total)%2 != 0 then [] else
+      xs.sublists.filterMap fun p =>
+        if head+2*shiftedSum n p == total then some ⟨a :: p, xs.filter fun x => !p.contains x⟩ else none
+  else splitEnumeration n a xs
+
+/-- The faster enumeration returns exactly the original ordered list of splits. -/
+theorem splitsOfRest_eq (n a : ℕ) (xs : List ℕ) :
+    splitsOfRest n a xs = xs.sublists.filterMap (fun p =>
+      let q := xs.filter fun x => !p.contains x
+      bif shiftedSum n (a :: p) == shiftedSum n q then some ⟨a :: p, q⟩ else none) := by
+  unfold splitsOfRest
+  split
+  · rename_i uniq
+    have eq (p : List ℕ) (hp : p ∈ xs.sublists) :
+        shiftedSum n p + shiftedSum n (xs.filter fun x => !p.contains x) = shiftedSum n xs := by
+      have perm := split_complement_perm xs p uniq (List.mem_sublists.mp hp)
+      have sm := perm.sum_eq
+      have len := perm.length_eq
+      simp only [List.sum_append] at sm
+      simp only [List.length_append] at len
+      simp only [shiftedSum, ← len, Nat.mul_add, ← sm]
+      omega
+    have head (p : List ℕ) : shiftedSum n (a :: p) = n + a + shiftedSum n p := by
+      simp [shiftedSum, Nat.mul_add, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    dsimp only
+    split
+    · rename_i parity
+      symm
+      apply List.filterMap_eq_nil_iff.mpr
+      intro p hp
+      have := eq p hp
+      simp only [Bool.cond_eq_ite, beq_iff_eq, head]
+      have impossible : n+a+shiftedSum n p ≠ shiftedSum n (List.filter (fun x => !p.contains x) xs) := by
+        have odd : (n+a+shiftedSum n xs)%2 ≠ 0 := by simpa using parity
+        omega
+      simp only [impossible, ite_false]
+    · apply List.filterMap_congr
+      intro p hp
+      have := eq p hp
+      simp only [Bool.cond_eq_ite, beq_iff_eq, head]
+      by_cases h : n+a+2*shiftedSum n p = shiftedSum n xs
+      · have hz : n+a+shiftedSum n p = shiftedSum n (List.filter (fun x => !p.contains x) xs) := by omega
+        simp only [h, hz, ite_true]
+      · have hz : n+a+shiftedSum n p ≠ shiftedSum n (List.filter (fun x => !p.contains x) xs) := by omega
+        simp only [h, hz, ite_false]
+  · rfl
 
 -- Choose the complete class before assigning signs.
 def splits (n maxSize a : ℕ) (later : List ℕ) : List Split :=

@@ -77,9 +77,21 @@ theorem tabulate_of_map {α : Type} {width : ℕ} {f : ℕ → α}
 
 open Lean Meta Elab Tactic
 
+-- Write v as its odd part shifted left by its number of trailing zero bits.
+-- Large certificate literals sharing their low 64 bits collide in the pinned exporter.
+private meta def quoteShiftedNat (v : Nat) : Expr :=
+  let shift := (v ^^^ (v - 1)).log2
+  mkApp2 (mkConst ``Nat.shiftLeft) (mkRawNatLit (v >>> shift)) (mkRawNatLit shift)
+
+private meta def quoteMagnitude (v : Nat) : Expr :=
+  if v < 2 ^ 64 then mkRawNatLit v
+  else if v % 2 ^ 64 == 0 then quoteShiftedNat v
+  else if (v + 1) % 2 ^ 64 == 0 then mkApp (mkConst ``Nat.pred) (quoteShiftedNat (v + 1))
+  else mkRawNatLit v
+
 meta def quoteInt : ℤ → Expr
-  | .ofNat n => mkApp (mkConst ``Int.ofNat) (mkRawNatLit n)
-  | .negSucc n => mkApp (mkConst ``Int.negSucc) (mkRawNatLit n)
+  | .ofNat n => mkApp (mkConst ``Int.ofNat) (quoteMagnitude n)
+  | .negSucc n => mkApp (mkConst ``Int.negSucc) (quoteMagnitude n)
 
 meta def quoteArray (type : Expr) (quoteElem : α → Expr) (xs : Array α) : Expr :=
   let nil := mkApp (mkConst ``List.nil [.zero]) type

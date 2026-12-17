@@ -20,6 +20,6 @@ namespace D5.S3.Quantum.Schatten.NikiforovS6
 /-- For every finite order, a real symmetric sign matrix cannot have exactly
 six equal nonzero singular values. -/
 theorem result : ¬ claim :=
-  refute_from_catalog catalog catalog_checked catalog_covers
+  refute_from_evidence catalog catalog_evidence catalog_covers
 
 end D5.S3.Quantum.Schatten.NikiforovS6

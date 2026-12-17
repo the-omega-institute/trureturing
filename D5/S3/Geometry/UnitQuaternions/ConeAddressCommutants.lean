@@ -6,6 +6,7 @@
    utility: none
    digest: The conjugate cone meridians fix the Klein-four commutant on the eight addresses, with explicit coordinates for three levels of holonomy. -/
 
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
 import Mathlib.Tactic
@@ -30,7 +31,9 @@ def transport (p : Equiv.Perm Corner) : Equiv.Perm Address :=
 def fixedAlgebra {H : Type} (moves : H → Equiv.Perm Corner) : Subalgebra ℚ Operator :=
   Subalgebra.centralizer ℚ (Set.range fun h => (transport (moves h)).permMatrix ℚ)
 
-private theorem fixed_iff {H : Type} (moves : H → Equiv.Perm Corner) (A : Operator) :
+/-- An address operator commutes with the permuted markings exactly when
+the two corner indices of each matrix entry can be permuted together. -/
+theorem fixed_iff {H : Type} (moves : H → Equiv.Perm Corner) (A : Operator) :
     A ∈ fixedAlgebra moves ↔
       ∀ h (i j : Fin 2) (x y : Corner), A (i, moves h x) (j, moves h y) = A (i,x) (j,y) := by
   rw [fixedAlgebra, Subalgebra.mem_centralizer_iff]
@@ -143,4 +146,100 @@ theorem flat_coordinates :
     ⟨fullChart.coordinates, by intros; rfl⟩⟩
 
 end
+open scoped Kronecker
+
+private abbrev SideOperators := Matrix (Fin 2) (Fin 2) ℚ
+
+private def cornerAverage : Matrix Corner Corner ℚ := fun _ _ => 1/4
+private def cornerRemainder : Matrix Corner Corner ℚ := 1-cornerAverage
+
+private theorem average_square : cornerAverage*cornerAverage = cornerAverage := by
+  ext i j
+  simp [Matrix.mul_apply, cornerAverage, Corner, Fintype.card_prod]
+
+private theorem average_remainder : cornerAverage*cornerRemainder = 0 := by
+  rw [cornerRemainder, mul_sub, mul_one, average_square, sub_self]
+
+private theorem remainder_average : cornerRemainder*cornerAverage = 0 := by
+  rw [cornerRemainder, sub_mul, one_mul, average_square, sub_self]
+
+private theorem remainder_square : cornerRemainder*cornerRemainder = cornerRemainder := by
+  change (1-cornerAverage)*cornerRemainder = cornerRemainder
+  rw [sub_mul, one_mul, average_remainder, sub_zero]
+
+private def globalLift (blocks : SideOperators × SideOperators) : Operator :=
+  blocks.1 ⊗ₖ cornerAverage + blocks.2 ⊗ₖ cornerRemainder
+
+private theorem globalLift_entry (X : SideOperators × SideOperators) (i j : Fin 2) (a b : Corner) :
+    globalLift X (i,a) (j,b) =
+      if a=b then (X.1 i j + 3 * X.2 i j)/4 else (X.1 i j - X.2 i j)/4 := by
+  by_cases h : a=b <;>
+    simp [globalLift,cornerAverage,cornerRemainder, Matrix.kronecker_apply,Matrix.one_apply,h] <;> ring
+
+local notation "Full" => fixedAlgebra (id : Equiv.Perm Corner → Equiv.Perm Corner)
+
+private def globalLiftFixed (X : SideOperators × SideOperators) : Full := ⟨globalLift X, by
+  apply (fixed_iff _ _).2
+  intro h i j a b
+  simp only [id_eq, globalLift_entry, EmbeddingLike.apply_eq_iff_eq]⟩
+
+private def globalBlocks (A : Full) : SideOperators × SideOperators :=
+  let d := fun i j => A.val (i,(0,0)) (j,(0,0))
+  let o := fun i j => A.val (i,(0,0)) (j,(0,1))
+  (fun i j => d i j + 3 * o i j, fun i j => d i j - o i j)
+
+private theorem globalBlocks_lift (X : SideOperators × SideOperators) :
+    globalBlocks (globalLiftFixed X) = X := by
+  apply Prod.ext
+  · ext i j
+    change globalLift X (i,(0,0)) (j,(0,0)) + 3 * globalLift X (i,(0,0)) (j,(0,1)) = X.1 i j
+    norm_num [globalLift_entry] <;> ring
+  · ext i j
+    change globalLift X (i,(0,0)) (j,(0,0)) - globalLift X (i,(0,0)) (j,(0,1)) = X.2 i j
+    norm_num [globalLift_entry] <;> ring
+
+private theorem globalLift_blocks (A : Full) : globalLiftFixed (globalBlocks A) = A := by
+  obtain ⟨e, he⟩ := flat_coordinates.2.2
+  apply e.injective
+  funext ⟨i,j,d⟩
+  cases d <;> simp only [he]
+  · change globalLift (globalBlocks A) (i,(0,0)) (j,(0,1)) = A.val (i,(0,0)) (j,(0,1))
+    norm_num [globalLift_entry,globalBlocks] <;> ring
+  · change globalLift (globalBlocks A) (i,(0,0)) (j,(0,0)) = A.val (i,(0,0)) (j,(0,0))
+    norm_num [globalLift_entry,globalBlocks] <;> ring
+
+private theorem globalLift_mul (X Y : SideOperators × SideOperators) :
+    globalLift (X*Y) = globalLift X * globalLift Y := by
+  simp only [globalLift, Prod.fst_mul, Prod.snd_mul, add_mul, mul_add]
+  rw [← Matrix.mul_kronecker_mul X.1 Y.1 cornerAverage cornerAverage,
+    ← Matrix.mul_kronecker_mul X.1 Y.2 cornerAverage cornerRemainder,
+    ← Matrix.mul_kronecker_mul X.2 Y.1 cornerRemainder cornerAverage,
+    ← Matrix.mul_kronecker_mul X.2 Y.2 cornerRemainder cornerRemainder]
+  simp [average_square, remainder_square, average_remainder, remainder_average]
+
+private theorem globalLift_add (X Y : SideOperators × SideOperators) :
+    globalLift (X+Y) = globalLift X + globalLift Y := by
+  simp only [globalLift, Prod.fst_add, Prod.snd_add]
+  rw [Matrix.add_kronecker X.1 Y.1 cornerAverage, Matrix.add_kronecker X.2 Y.2 cornerRemainder]
+  abel
+
+/-- The global fixed address algebra has independent operators on the constant and sum-zero corner spaces. -/
+theorem full_commutant_alg_equiv :
+    Nonempty (Full ≃ₐ[ℚ] (SideOperators × SideOperators)) :=
+  ⟨(show (SideOperators × SideOperators) ≃ₐ[ℚ] Full from
+  { toFun := globalLiftFixed
+    invFun := globalBlocks
+    left_inv := globalBlocks_lift
+    right_inv := globalLift_blocks
+    map_mul' := fun X Y => Subtype.ext (globalLift_mul X Y)
+    map_add' := fun X Y => Subtype.ext (globalLift_add X Y)
+    commutes' := by
+      intro q
+      apply Subtype.ext
+      ext ⟨i,a⟩ ⟨j,b⟩
+      change globalLift (algebraMap ℚ (SideOperators × SideOperators) q) (i,a) (j,b) =
+        algebraMap ℚ Operator q (i,a) (j,b)
+      by_cases hij : i=j <;> by_cases hab : a=b <;>
+        simp [globalLift_entry, Algebra.algebraMap_eq_smul_one, Matrix.one_apply, hij,hab] <;> ring }).symm⟩
+
 end D5.S3.Geometry.UnitQuaternions.ConeAddressCommutants

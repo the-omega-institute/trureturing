@@ -6,7 +6,7 @@
    utility: none
    digest: The attainable single-rebit output readings of a normalized-square beat form a sharp closed disk. -/
 
-import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.Invariant
+import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.ControlGeometry
 import D5.S3.Quantum.AURICOmega.Klein64OctantFixedFrames.RebitProductStatistics
 import Mathlib.Analysis.Real.Sqrt
 
@@ -621,73 +621,18 @@ end
 private theorem radial_attainment (m c r : ℝ) (hm : 2 ≤ m) (hr : 0 ≤ r)
     (hrmax : r ≤ radius m c) :
     ∃ t ∈ Set.Icc (0 : ℝ) 1, radius m (c*t) = r := by
-  let s := c^2 * (m-2)
-  have hs : 0 ≤ s := mul_nonneg (sq_nonneg c) (sub_nonneg.mpr hm)
-  change r ≤ s / (4 + s) at hrmax
-  have hdn : 0 < 4+s := by linarith
-  have hlt : r < 1 := hrmax.trans_lt ((div_lt_iff₀ hdn).2 (by linarith))
-  by_cases hz : s = 0
-  · have hr0 : r = 0 := le_antisymm (by simpa [hz] using hrmax) hr
-    exact ⟨0, ⟨le_rfl, zero_le_one⟩, by simp [radius, hr0]⟩
-  · have hs' : 0 < s := lt_of_le_of_ne hs (Ne.symm hz)
-    have hpos : 0 < s * (1-r) := mul_pos hs' (sub_pos.mpr hlt)
-    let q := 4*r/(s*(1-r))
-    have hq : 0 ≤ q := div_nonneg (mul_nonneg (by norm_num) hr) hpos.le
-    have hq1 : q ≤ 1 := by
-      have h := (le_div_iff₀ hdn).1 hrmax
-      apply (div_le_iff₀ hpos).2
-      nlinarith
-    let t := Real.sqrt q
-    have ht : t^2 = q := Real.sq_sqrt hq
-    have ht0 : 0 ≤ t := Real.sqrt_nonneg q
-    have ht1 : t ≤ 1 := by nlinarith
-    refine ⟨t, ⟨ht0,ht1⟩, ?_⟩
-    have hst : (c*t)^2*(m-2) = s*q := by
-      rw [mul_pow, ht]
-      dsimp [s]
-      ring
-    have hsq : s*q = 4*r / (1-r) := by
-      dsimp [q]
-      field_simp
-    unfold radius
-    rw [hst, hsq]
-    have hd' : 0 < 4 + 4*r/(1-r) := by positivity
-    apply (div_eq_iff hd'.ne').2
-    field_simp
-    ring
+  exact ControlGeometry.interpolated_ratio c 4 (m - 2) (by norm_num)
+    (sub_nonneg.mpr hm) r ⟨hr, hrmax⟩
 
 private def rotation (s t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![s, -t; t, s]
 
 private theorem rotation_orthogonal (s t : ℝ) (hn : s^2+t^2=1) :
     rotation s t * (rotation s t)ᵀ = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rotation, Matrix.mul_apply, Fin.sum_univ_two] <;> nlinarith
+  exact ControlGeometry.rotation_orthogonal s t hn
 
 private theorem real_rotation_for_axis (x z : ℝ) (hzx : x^2+z^2=1) :
     ∃ s t : ℝ, s^2+t^2=1 ∧ 2*s*t=x ∧ s^2-t^2=z := by
-  have hzmin : -1 ≤ z := by nlinarith
-  by_cases h : z = -1
-  · have hx0 : x = 0 := by rw [h] at hzx; nlinarith
-    exact ⟨0, 1, by norm_num, by simp [hx0], by simp [h]⟩
-  · have hlt : 0 < (1+z)/2 := by
-      have hz' := lt_of_le_of_ne hzmin (Ne.symm h)
-      linarith
-    let s := Real.sqrt ((1+z)/2)
-    have hs2 : s^2=(1+z)/2 := Real.sq_sqrt hlt.le
-    have hs : 0<s := Real.sqrt_pos.2 hlt
-    let t := x/(2*s)
-    have hst : 2*s*t=x := by
-      dsimp [t]
-      field_simp
-    have ht2 : t^2=(1-z)/2 := by
-      have hd : (2*s)^2 ≠ 0 := by positivity
-      show (x/(2*s))^2 = _
-      rw [div_pow]
-      apply (div_eq_iff hd).2
-      rw [mul_pow, hs2]
-      nlinarith
-    exact ⟨s, t, by linarith, hst, by linarith⟩
+  exact ControlGeometry.real_rotation_for_axis x z hzx
 
 
 noncomputable section
@@ -698,14 +643,12 @@ def zComponent (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := M 0 0 - M 1 1
 private theorem rotate_x (M : Matrix (Fin 2) (Fin 2) ℝ) (s t : ℝ) :
     xComponent (rotation s t * M * (rotation s t)ᵀ) =
       (s^2-t^2) * xComponent M + (2*s*t) * zComponent M := by
-  simp [rotation, xComponent, zComponent, Matrix.mul_apply, Matrix.vecMul_apply, dotProduct, Fin.sum_univ_two]
-  ring
+  exact ControlGeometry.rotate_x M s t
 
 private theorem rotate_z (M : Matrix (Fin 2) (Fin 2) ℝ) (s t : ℝ) :
     zComponent (rotation s t * M * (rotation s t)ᵀ) =
       (s^2-t^2) * zComponent M - (2*s*t) * xComponent M := by
-  simp [rotation, xComponent, zComponent, Matrix.mul_apply, Matrix.vecMul_apply, dotProduct, Fin.sum_univ_two]
-  ring
+  exact ControlGeometry.rotate_z M s t
 
 private theorem zComponent_contract (n : ℕ) (A : Frame (Word n)) :
     zComponent (contract n A) = zReadout A := contract_zReadout n A

@@ -32,11 +32,11 @@ A finite simple graph with positive degrees and an attained cut minimum strictly
 
 ## Evidence
 
-The scoped Lean build checks the exclusion with `propext`, `Classical.choice`, and `Quot.sound`. The pre-registration records the upper interval, its source, and the project overlap search. A supplementary literature search using the title, arXiv identifier, and exact thresholds found the original question and the separate `(3/4, 1)` exclusion. The search found no proof or refutation of the selected interval. The source registration audit records an unresolved template binding. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/42132) · [Registration issue](https://github.com/the-omega-institute/trureturing/issues/42219)
+The scoped Lean build checks the exclusion with `propext`, `Classical.choice`, and `Quot.sound`. [Lean theorem](../D5/S3/Combinatorics/Graph/Conductance/UpperInterval.lean) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/42132)
 
 ## Triage
 
-Theorem-level result for the upper interval of this Tier 1 question. The lower interval remains open. Disconnected graphs of positive degrees are included in the theorem and have conductance zero.
+Theorem-level result for the upper interval of this Tier 1 question. Disconnected graphs of positive degrees are included in the theorem and have conductance zero. A separate Lean theorem proves the lower interval exclusion. [Lower interval problem](bassan2026-conductance-lower-interval.md)
 
 ## ASSUMED-UNVERIFIED
 

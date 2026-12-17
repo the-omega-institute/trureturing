@@ -79,6 +79,24 @@ internal sealed class TwoPulseOrderDocument : IScribeDocumentDefinition
                         + "equal 1 − 1/(2λ), and the joint maximum squared chord is 4. "
                         + "In either branch with positive λ, the probe must be perpendicular to the relative vector w "
                         + "of the chosen axis pair. These conditions are also sufficient."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("two-pulse-unit-pure-imaginary-norm"),
+                DeclarationHandle.Create(Prefix + "normSq_im"),
+                H("Imaginary norm of a pure unit quaternion"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A pure unit quaternion has zero scalar part, "
+                    + "so its imaginary part has squared norm one. This supplies the unit-axis "
+                    + "hypothesis for the pulse lift."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("two-pulse-unit-relative-lift"),
+                DeclarationHandle.Create(Prefix + "relative_unit"),
+                H("Unit relative lift"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any real pulse areas and axes with unit imaginary parts, "
+                    + "the relative lift C = P̄Q has squared norm one. "
+                    + "Conjugation preserves the squared norm, and the squared norm is multiplicative."))),
                 DescribeRole.Theorem))));
 
     private static Formula ChordFormula()

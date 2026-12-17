@@ -1,0 +1,17 @@
+# Source d8c77733a3c637498164b7f5acec136fe9c171f0
+[tools."http:trureturing-candidate-mine"]
+version = "0.1.0-alpha.3.pr.398"
+bin = "trureturing-prereg-readings"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-candidate-mine".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.3.pr.398/trureturing-prereg-readings-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:747554e396a5685b2ce2c288d372c380ab519bfea77af754f9c282bb7f41234a"
+
+[tools."http:trureturing-candidate-mine".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.3.pr.398/trureturing-prereg-readings-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:a58c844e6be597ff22886b3b41292b1519d61142b3b649c442b0de179fbd76b0"
+
+[tools."http:trureturing-candidate-mine".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/oeis-readings-v0.1.0-alpha.3.pr.398/trureturing-prereg-readings-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:f22f472089fb3941737155dfdcaceeb5dc05fe1bf8750f14945669f4f356fd3e"

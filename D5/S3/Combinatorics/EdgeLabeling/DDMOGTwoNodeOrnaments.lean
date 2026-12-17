@@ -30,12 +30,12 @@ def twoNodeLengths (p : ℕ) : Set ℕ :=
       Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
         WeightedSum.UnshiftedAttachment 2 G g (WeightedSum.cycles p L) h }
 
-private def FitsTwo {m : ℕ} {α : Type*} [Fintype α] (n : ℕ)
+def FitsTwo {m : ℕ} {α : Type*} [Fintype α] (n : ℕ)
     (e : α ≃ Fin m) (w : α → ℤ) : Prop :=
   (∀ v, 0 < (w v).natAbs ∧ (w v).natAbs ≤ n) ∧
     Balanced n e w ∧ (magnitudes w).card = 2
 
-private theorem mem_twoNodeLengths_iff {p L : ℕ} :
+theorem mem_twoNodeLengths_iff {p L : ℕ} :
     L ∈ twoNodeLengths p ↔
       3 ≤ L ∧ ∃ (n : ℕ) (e : Fin p × Fin L ≃ Fin (p * L)), FitsTwo n e (rowWeight e) := by
   constructor
@@ -341,5 +341,35 @@ theorem twoNode_minimum_lengths {p : ℕ} (hp : 0 < p) :
           obtain ⟨k, hk⟩ := hodd
           omega
         exact no_three_triangles e he
+
+/-- The least count of directed pentagons for an ornament with exactly two attachment nodes. -/
+theorem twoNode_pentagon_minimum_count :
+    IsLeast {p : ℕ | 5 ∈ twoNodeLengths p} 3 := by
+  refine ⟨?_, ?_⟩
+  · let e := table (p := 3) (L := 5)
+      #v[0, 4, 1, 2, 3,  5, 9, 6, 7, 8,  13, 12, 11, 14, 10] (by decide)
+    have witness : HasMagnitudes 2 3 5 {1, 2} := by
+      refine ⟨e, ?_, by decide⟩
+      unfold Balanced
+      decide
+    exact HasMagnitudes.feasible witness (by decide) (by decide) (by decide)
+  · intro p hp
+    change 5 ∈ twoNodeLengths p at hp
+    obtain ⟨_, n, e, hfit⟩ := mem_twoNodeLengths_iff.mp hp
+    by_contra! hsmall
+    by_cases h₂ : p = 2
+    · subst p
+      have hEven := even_label_sum_of_balanced e (rowWeight e) (fun v => (hfit.1 v).1) hfit.2.1
+      change Even (10 * n + 55) at hEven
+      obtain ⟨k, hk⟩ := hEven
+      omega
+    · obtain ⟨a, b, ha, hab, _, hs⟩ := two_magnitudes hfit
+      have ha' : a ∈ magnitudes (rowWeight e) := by simp [hs]
+      have hb' : b ∈ magnitudes (rowWeight e) := by simp [hs]
+      have hₐ := group_card_ge_three e (rowWeight e) hfit.2.1 ha' ha
+      have hᵦ := group_card_ge_three e (rowWeight e) hfit.2.1 hb' (by omega)
+      have hcard := card_groups e (rowWeight e)
+      rw [hs, sum_insert (by simpa only [mem_singleton] using hab.ne), sum_singleton] at hcard
+      omega
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGTwoNodeOrnaments

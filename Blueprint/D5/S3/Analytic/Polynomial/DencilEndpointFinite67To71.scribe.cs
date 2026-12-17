@@ -23,13 +23,13 @@ internal sealed class DencilEndpointFinite67To71Document : IScribeDocumentDefini
                     + "from Conjecture 24.1 in arXiv:2612.04540v1, §24, p. 42."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "The three complete certificate families use four contiguous fuel-eight batches "
-                + "for each degree. Their ranges contain 133, 137, and 141 rows, "
-                + "for 411 parameter rows in total. The shared packed support checks the signed "
-                + "radix identities, dense coefficient tables, Bernstein transforms, and midpoint "
-                + "subdivisions in the kernel.")),
+                "The analytic threshold theorem gives the inequality for every odd n ≥ 67. "
+                + "Writing t = α−1 and x = −cos u, the proof separates the oscillatory "
+                + "estimate at (n+t)u = 3 and bounds the smooth error on the unit disk "
+                + "using the reciprocal moduli of the two complex phase factors. "
+                + "On x ≥ 3/4 it uses the finite Chebyshev partial-sum bound.")),
             Paragraph(Text(
-                "The proof uses the standalone endpoint minimum theorems for degrees 67 and 69. "
-                + "For degree 71, endpoint certificate soundness transports the checked certificate "
-                + "to the full real parameter and comparison intervals.")))));
+                "The earlier independent certificates for 67, 69, and 71 remain available "
+                + "in the degree-specific modules. They certify 133, 137, and 141 "
+                + "parameter rows, respectively.")))));
 }

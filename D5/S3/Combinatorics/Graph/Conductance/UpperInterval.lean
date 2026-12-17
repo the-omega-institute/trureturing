@@ -221,16 +221,16 @@ universe u
 variable {V : Type u} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private def IsStar : Prop := ∃ c, ∀ x y, G.Adj x y ↔ (x = c ∧ y ≠ c) ∨ (y = c ∧ x ≠ c)
+def IsStar : Prop := ∃ c, ∀ x y, G.Adj x y ↔ (x = c ∧ y ≠ c) ∨ (y = c ∧ x ≠ c)
 
 private def UpperGapTheorem : Prop :=
   (∀ v, 0 < G.degree v) → 2 ≤ Fintype.card V →
     (∃ S, GoodCut G S) ∨ IsStar G ∨
     (G = ⊤ ∧ (Fintype.card V = 3 ∨ Fintype.card V = 5))
 
-private abbrev Without (a : V) := ↥(({a} : Set V)ᶜ)
+abbrev Without (a : V) := ↥(({a} : Set V)ᶜ)
 
-private theorem degree_induce_without_leaf {a b : V} (hab : G.Adj a b)
+theorem degree_induce_without_leaf {a b : V} (hab : G.Adj a b)
     (hunique : ∀ v, G.Adj a v → v = b) (x : Without a) :
     G.degree x.val = (G.induce ({a}ᶜ : Set V)).degree x + if x.val = b then 1 else 0 := by
   classical
@@ -354,7 +354,7 @@ private theorem star_of_universal_of_no_other_edges {c : V} (hc : G.IsUniversal 
     · exact hc h.symm
     · exact (hc h.symm).symm
 
-private theorem star_of_card_two (hdeg : ∀ x, 0 < G.degree x) (hcard : Fintype.card V = 2) :
+theorem star_of_card_two (hdeg : ∀ x, 0 < G.degree x) (hcard : Fintype.card V = 2) :
     IsStar G := by
   have hpos : 0 < Fintype.card V := by omega
   obtain ⟨c⟩ := Fintype.card_pos_iff.mp hpos
@@ -374,7 +374,7 @@ private theorem star_of_card_two (hdeg : ∀ x, 0 < G.degree x) (hcard : Fintype
       (mem_compl.mpr (notMem_singleton.mpr hx))
       (mem_compl.mpr (notMem_singleton.mpr hy)))
 
-private theorem star_of_induced_star_at_neighbor {a b : V}
+theorem star_of_induced_star_at_neighbor {a b : V}
     (hab : G.Adj a b) (hunique : ∀ v, G.Adj a v → v = b) (c : Without a)
     (hcenter : ∀ x y : Without a, (G.induce ({a}ᶜ : Set V)).Adj x y ↔
       (x = c ∧ y ≠ c) ∨ (y = c ∧ x ≠ c)) (hbc : b = c.val) : IsStar G := by
@@ -398,11 +398,11 @@ private theorem star_of_induced_star_at_neighbor {a b : V}
     · exact Or.inl (congrArg Subtype.val hx)
     · exact Or.inr (congrArg Subtype.val hy)
 
-private theorem volume_leaf_pair {a b : V} (ha : G.degree a = 1) (hab : G.Adj a b) :
+theorem volume_leaf_pair {a b : V} (ha : G.degree a = 1) (hab : G.Adj a b) :
     volume G {a, b} = G.degree b + 1 := by
   rw [volume, sum_insert (by simpa using hab.ne), sum_singleton, ha, Nat.add_comm]
 
-private theorem crossing_leaf_pair {a b : V} (ha : G.degree a = 1) (hab : G.Adj a b) :
+theorem crossing_leaf_pair {a b : V} (ha : G.degree a = 1) (hab : G.Adj a b) :
     crossing G {a, b} = G.degree b - 1 := by
   have hfilter (x y : V) (hxy : G.Adj x y) :
       (G.neighborFinset x).filter (· ∈ ({x, y} : Finset V)) = {y} := by
@@ -738,7 +738,7 @@ private theorem star_crossing_eq_min_volume (hStar : IsStar G) (S : Finset V) :
     rw [← hEq, min_eq_left]
     simpa only [crossing_compl] using hLe Sᶜ
 
-private theorem rationalConductance_star (hStar : IsStar G) {S : Finset V}
+theorem rationalConductance_star (hStar : IsStar G) {S : Finset V}
     (hS : NontrivialSplit S) : rationalConductance G S = 1 := by
   have hPos : 0 < crossing G S := by
     obtain ⟨c, hAdj⟩ := hStar
@@ -774,7 +774,7 @@ private theorem rationalConductance_top (S : Finset V) :
         ((min (S.card * (Fintype.card V - 1)) (Sᶜ.card * (Fintype.card V - 1)) : ℕ) : Rat) := by
   rw [rationalConductance, crossing_top, volume_top, volume_top, Nat.cast_min]
 
-private theorem rationalConductance_K3 (hCard : Fintype.card V = 3) {S : Finset V}
+theorem rationalConductance_K3 (hCard : Fintype.card V = 3) {S : Finset V}
     (hS : NontrivialSplit S) : rationalConductance (⊤ : SimpleGraph V) S = 1 := by
   have hLeft := card_pos.mpr hS.1
   have hRight := card_pos.mpr hS.2
@@ -795,7 +795,7 @@ private theorem rationalConductance_K5 (hCard : Fintype.card V = 5) {S : Finset 
   rcases hSizes with ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ <;>
     rw [rationalConductance_top, hCard, hA, hB] <;> norm_num
 
-private theorem exists_min_rationalConductance_K5 (hCard : Fintype.card V = 5) :
+theorem exists_min_rationalConductance_K5 (hCard : Fintype.card V = 5) :
     ∃ S : Finset V, S.card = 2 ∧ NontrivialSplit S ∧
       rationalConductance (⊤ : SimpleGraph V) S = 3 / 4 ∧
       ∀ T, NontrivialSplit T →

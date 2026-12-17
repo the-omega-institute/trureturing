@@ -19,32 +19,52 @@ private def row3470 : CatalogRow := ⟨3470, .singular ![0, 0, 0, 0, -1, 1]⟩
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3470_checked : row3470.check = true := by
+private theorem row3470_evidence : row3470.evidence.check row3470.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3470_checked : row3470.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3470_evidence⟩
 
 private def row3471 : CatalogRow := ⟨3471, .singular ![0, 0, 0, 0, -1, 1]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3471_checked : row3471.check = true := by
+private theorem row3471_evidence : row3471.evidence.check row3471.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3471_checked : row3471.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3471_evidence⟩
 
 private def row3474 : CatalogRow := ⟨3474, .singular ![0, 0, 0, 0, -1, 1]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3474_checked : row3474.check = true := by
+private theorem row3474_evidence : row3474.evidence.check row3474.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3474_checked : row3474.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3474_evidence⟩
 
 private def row3475 : CatalogRow := ⟨3475, .singular ![0, -1, 1, 0, 0, 0]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3475_checked : row3475.check = true := by
+private theorem row3475_evidence : row3475.evidence.check row3475.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3475_checked : row3475.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3475_evidence⟩
 
 private def row3476 : CatalogRow := ⟨3476, .eligible [.one 0, .one 0, .one 0, .one 0, .one 1, .one 0] ⟨2, ![![0, 0, 0, 1, 1, 0], ![0, 0, 0, 0, -1, 1], ![0, 0, -1, 0, 0, 1], ![1, 0, 0, 0, 0, -1], ![1, -1, 0, 0, 1, -1], ![0, 1, 1, -1, -1, 0]]⟩ [
   ⟨[0, 9, 6, 26, 5, 4, 16, 24, 22, 25], [⟨![28, 55, 13, 13, -41, 64], true, 223122⟩, ⟨![65, -37, -37, -38, -40, 3], false, 777330⟩], 3987182880, 3312461952⟩,
@@ -77,8 +97,13 @@ private def row3476 : CatalogRow := ⟨3476, .eligible [.one 0, .one 0, .one 0, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3476_checked : row3476.check = true := by
+private theorem row3476_evidence : row3476.evidence.check row3476.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3476_checked : row3476.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3476_evidence⟩
 
 private def row3477 : CatalogRow := ⟨3477, .eligible [.one 0, .one 0, .one 2, .one 0, .one 0, .one 0] ⟨2, ![![0, 0, 0, 1, 1, 0], ![0, 0, 0, 0, -1, 1], ![0, 0, -1, 0, 1, 0], ![1, 0, 0, 0, 0, -1], ![1, -1, 1, 0, 0, -1], ![0, 1, 0, -1, -1, 1]]⟩ [
   ⟨[0, 11, 7, 26, 5, 4, 8, 24, 20, 27, 23], [⟨![63, 19, 9, 36, 49, 43], true, 34775⟩, ⟨![45, 1, -22, -67, -55, -7], false, 773960⟩, ⟨![-20, 6, -40, 54, -20, -68], true, 88448⟩, ⟨![37, -49, 56, -10, -55, -6], false, 96880⟩], 5606256167, 1881284615⟩,
@@ -111,8 +136,13 @@ private def row3477 : CatalogRow := ⟨3477, .eligible [.one 0, .one 0, .one 2, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3477_checked : row3477.check = true := by
+private theorem row3477_evidence : row3477.evidence.check row3477.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3477_checked : row3477.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3477_evidence⟩
 
 private def row3478 : CatalogRow := ⟨3478, .eligible [.one 0, .one 0, .one 0, .one 0, .one 0, .one 0] ⟨2, ![![0, 0, 0, 1, 0, 1], ![0, 0, 0, 0, -1, 1], ![0, 0, -1, 0, 0, 1], ![1, 0, 0, 0, 0, -1], ![0, -1, 0, 0, 1, 0], ![1, 1, 1, -1, 0, -2]]⟩ [
   ⟨[0, 13, 6, 27, 5, 4, 24, 18, 26, 25, 7], [⟨![6, 58, 11, -37, -59, 41], true, 742791⟩, ⟨![-54, 28, 24, 64, 29, 28], false, 253423⟩], 3885839503, 4674001663⟩,
@@ -146,8 +176,13 @@ private def row3478 : CatalogRow := ⟨3478, .eligible [.one 0, .one 0, .one 0, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3478_checked : row3478.check = true := by
+private theorem row3478_evidence : row3478.evidence.check row3478.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3478_checked : row3478.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3478_evidence⟩
 
 private def row3479 : CatalogRow := ⟨3479, .eligible [.one 0, .one 0, .one 1, .one 1, .one 0, .one 0] ⟨2, ![![0, 0, 0, 1, 0, 1], ![0, 0, 0, 0, -1, 1], ![0, 0, -1, 0, 1, 0], ![1, 0, 0, 0, 0, -1], ![0, -1, 1, 0, 0, 0], ![1, 1, 0, -1, 0, -1]]⟩ [
   ⟨[0, 15, 7, 27, 5, 4, 16, 8, 24, 12, 19], [⟨![-40, 53, -32, 43, 40, 33], false, 449726⟩, ⟨![40, 62, -4, -46, -6, 49], true, 48455⟩, ⟨![-28, -50, 41, 32, -39, 51], false, 497537⟩], 4279439838, 1433202118⟩,
@@ -185,40 +220,65 @@ private def row3479 : CatalogRow := ⟨3479, .eligible [.one 0, .one 0, .one 1, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3479_checked : row3479.check = true := by
+private theorem row3479_evidence : row3479.evidence.check row3479.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3479_checked : row3479.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3479_evidence⟩
 
 private def row3484 : CatalogRow := ⟨3484, .singular ![0, -1, -1, 1, 1, 0]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3484_checked : row3484.check = true := by
+private theorem row3484_evidence : row3484.evidence.check row3484.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3484_checked : row3484.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3484_evidence⟩
 
 private def row3485 : CatalogRow := ⟨3485, .singular ![0, 0, 0, 0, -1, 1]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3485_checked : row3485.check = true := by
+private theorem row3485_evidence : row3485.evidence.check row3485.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3485_checked : row3485.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3485_evidence⟩
 
 private def row3486 : CatalogRow := ⟨3486, .singular ![0, 0, 0, 0, -1, 1]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3486_checked : row3486.check = true := by
+private theorem row3486_evidence : row3486.evidence.check row3486.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3486_checked : row3486.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3486_evidence⟩
 
 private def row3487 : CatalogRow := ⟨3487, .singular ![0, 0, 0, 0, -1, 1]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3487_checked : row3487.check = true := by
+private theorem row3487_evidence : row3487.evidence.check row3487.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3487_checked : row3487.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3487_evidence⟩
 
 private def row3492 : CatalogRow := ⟨3492, .eligible [.one 0, .one 0, .one 0, .one 1, .one 0, .one 0] ⟨4, ![![0, 0, 0, 2, 2, 0], ![0, -1, 1, 0, -1, 1], ![0, 1, -1, 0, -1, 1], ![2, 0, 0, 0, 0, -2], ![2, -1, -1, 0, 1, -1], ![0, 1, 1, -2, -1, 1]]⟩ [
   ⟨[0, 9, 10, 24, 7, 4, 22, 21, 27], [⟨![-48, 17, 17, 54, 65, -5], false, 862565⟩, ⟨![-28, -37, -33, -53, 43, 46], true, 133081⟩], 8010513360, 973229316⟩,
@@ -231,16 +291,26 @@ private def row3492 : CatalogRow := ⟨3492, .eligible [.one 0, .one 0, .one 0, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3492_checked : row3492.check = true := by
+private theorem row3492_evidence : row3492.evidence.check row3492.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3492_checked : row3492.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3492_evidence⟩
 
 private def row3493 : CatalogRow := ⟨3493, .singular ![0, -1, 1, 0, 0, 0]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3493_checked : row3493.check = true := by
+private theorem row3493_evidence : row3493.evidence.check row3493.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3493_checked : row3493.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3493_evidence⟩
 
 private def row3494 : CatalogRow := ⟨3494, .eligible [.one 0, .one 0, .one 0, .one 0, .one 0, .one 0] ⟨4, ![![-1, -1, 1, 2, 1, 2], ![-1, -1, 1, 0, -1, 2], ![1, 1, -1, 0, -1, 0], ![2, 0, 0, 0, 0, -2], ![1, -1, -1, 0, 1, 0], ![2, 2, 0, -2, 0, -2]]⟩ [
   ⟨[0, 13, 10, 25, 7, 4, 16, 14], [⟨![21, -39, -43, -6, 78, -6], true, 917679⟩, ⟨![-42, 34, -38, 59, 14, 44], false, 85546⟩], 454180345, 2577845857⟩,
@@ -252,16 +322,26 @@ private def row3494 : CatalogRow := ⟨3494, .eligible [.one 0, .one 0, .one 0, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3494_checked : row3494.check = true := by
+private theorem row3494_evidence : row3494.evidence.check row3494.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3494_checked : row3494.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3494_evidence⟩
 
 private def row3495 : CatalogRow := ⟨3495, .singular ![-1, -1, 1, 0, 0, 1]⟩
 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3495_checked : row3495.check = true := by
+private theorem row3495_evidence : row3495.evidence.check row3495.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3495_checked : row3495.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3495_evidence⟩
 
 private def row3496 : CatalogRow := ⟨3496, .eligible [.one 0, .one 0, .one 0, .one 1, .one 0, .one 0] ⟨4, ![![-1, 1, 1, 1, 1, 1], ![1, -1, -1, 1, 1, -1], ![1, -1, -1, 1, -1, 1], ![1, 1, 1, -1, -1, -1], ![1, 1, -1, -1, 1, -1], ![1, -1, 1, -1, -1, 1]]⟩ [
   ⟨[0, 17, 10, 24, 6, 5, 20, 23], [⟨![28, -33, 33, -28, -24, 75], true, 127655⟩, ⟨![49, 26, -26, -49, -61, -5], false, 881840⟩], 4173325695, 1791599855⟩,
@@ -273,8 +353,13 @@ private def row3496 : CatalogRow := ⟨3496, .eligible [.one 0, .one 0, .one 0, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3496_checked : row3496.check = true := by
+private theorem row3496_evidence : row3496.evidence.check row3496.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3496_checked : row3496.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3496_evidence⟩
 
 private def row3497 : CatalogRow := ⟨3497, .eligible [.one 0, .one 0, .one 3, .one 0, .one 1, .one 0] ⟨8, ![![-1, 1, 1, 3, 2, 2], ![1, -1, -1, 1, 2, -2], ![1, -1, -1, 1, -2, 2], ![3, 1, 1, -1, -2, -2], ![2, 2, -2, -2, 0, 0], ![2, -2, 2, -2, 0, 0]]⟩ [
   ⟨[0, 19, 11, 24, 6, 5, 16, 8, 22, 3, 27], [⟨![10, -56, 56, -10, 37, -47], false, 995025⟩], 7020896400, 99502500⟩,
@@ -284,8 +369,13 @@ private def row3497 : CatalogRow := ⟨3497, .eligible [.one 0, .one 0, .one 3, 
 set_option maxHeartbeats 0 in
 -- Replay the finite integer calculation in the proof term.
 set_option maxRecDepth 10000 in
-private theorem row3497_checked : row3497.check = true := by
+private theorem row3497_evidence : row3497.evidence.check row3497.code = true := by
   decide
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 10000 in
+private theorem row3497_checked : row3497.check = true := by
+  exact Bool.and_eq_true_iff.mpr ⟨by decide, row3497_evidence⟩
 
 def rowsB13 : List CatalogRow := [row3470, row3471, row3474, row3475, row3476, row3477, row3478, row3479, row3484, row3485, row3486, row3487, row3492, row3493, row3494, row3495, row3496, row3497]
 
@@ -296,6 +386,14 @@ theorem rowsB13_checked : (rowsB13.all CatalogRow.check) = true := by
     row3484_checked, row3485_checked, row3486_checked, row3487_checked,
     row3492_checked, row3493_checked, row3494_checked, row3495_checked,
     row3496_checked, row3497_checked]
+
+theorem rowsB13_evidence : (rowsB13.all (fun r => r.evidence.check r.code)) = true := by
+  simp only [rowsB13, List.all_cons, List.all_nil, Bool.true_and,
+    row3470_evidence, row3471_evidence, row3474_evidence, row3475_evidence,
+    row3476_evidence, row3477_evidence, row3478_evidence, row3479_evidence,
+    row3484_evidence, row3485_evidence, row3486_evidence, row3487_evidence,
+    row3492_evidence, row3493_evidence, row3494_evidence, row3495_evidence,
+    row3496_evidence, row3497_evidence]
 
 def maskB13 : Nat := 0x4060000004600000446088802060000060088800246000840608080002600000426000800608880460088000226088820608080260088006000800000000000040600000046000004460888020600000600888002460008406080800026000004260008006088804600880002260888206080802600880060008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010120000000000521052000020a0021212000000a0800252404800208080000010120000000000521052000020a0021212000000a0800252404800208080001a101a0000002000485200a080a000021a084820a080801a004800a0008000001a101a0000002000485200a080a000021a084820a080801a004800a0008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001014041414000000101404141400000000000000c080000000000000c08000341034043420280034103404342028000040c000408080000040c000408080001c101c041c0828001c101c041c08280000004040c080800000004040c08080002834001c002800002834001c002800c080c000c0008000c080c000c0008000000011110505000000001414141400000303000000000000020200000000000000001212040400000000fefe5656000012120000000000003636000000000000000010100606000000005656fefe000006060000000000001e1e000000000000000036361e1e00000000808080800000fefe0000000000008080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001102050215020000000000002a0000001102050215020000000000002a0001221020052244080000a8000200880001221020052244080000a80002008800010a110a0408502000000200a800a000010a110a0408502000000200a800a000012a048810a040802a008800a0008000012a048810a040802a008800a00080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011040000110401441040014410400304130403041304034422080344220800000000000000000000c8000000c80000004c0000004c000400880004008800010c110c010c110c014c0288014c0288020830400208304010c0208010c0208000000400000004004c0088004c008800c800c000c800c000c0008000c000800000001111000011440055000011440000000011220000ffee00440000556600000033000000220000000000000000000011220000336600000000000000000000000011000000556600660000ffee0000000033660000880011ee0000880000000066000011ee00000000000000000000ffee000088000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000510051001500150044004400310031007100710035003500a200a2001300130053005300170017002a002a0022002200c400c4004c004c008800880000000000000000000000000e000e000000000007000700010001000a000a000000000001000100070007000a000a000e000e000c000c000c000c000800080000000000005050550005505500000000000000000050afffa0050555a00000000000000000500555a005afffa00000000000000000f5aa00005faa00000000000000f000a000000000000000000000000050a0f5a000000000000000000000000005a05fa000000000000000000000000fffaa00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003030330030cfffc0300333c0f3cc000003303300030333c003cfffc03fcc00000000000000000000000000000000000000f000c030c0f3c003c03fcfffcc000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 

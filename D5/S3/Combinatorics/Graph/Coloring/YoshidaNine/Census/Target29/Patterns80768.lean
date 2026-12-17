@@ -1,0 +1,140 @@
+/- GID: D5/S3/Combinatorics/Graph/Coloring/YoshidaNine/Census/Target29/Patterns80768
+   generality: I
+   mirror-B: none(waiver:covered-by-yoshida-threshold-blueprints)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/YoshidaNine/Census/Target29/Upper.forces_nine; instance=D5/S3/Combinatorics/Graph/Coloring/YoshidaNine/Census/Target29/Patterns80768.checked768_899
+   digest: Check patterns on eight vertices for FG?[o. -/
+
+import D5.S3.Combinatorics.Graph.Coloring.YoshidaNine.Census.Target29.Data
+
+namespace D5.S3.Combinatorics.Graph.Coloring.YoshidaNine.Census.Target29.Patterns80768
+
+open YoshidaCycleProbe
+open D5.S3.Combinatorics.Graph.Coloring
+open YoshidaTargetRamsey YoshidaSeven.ChainWitness Replay
+
+set_option maxRecDepth 8192
+set_option exponentiation.threshold 4096
+
+set_option maxHeartbeats 500000 in
+private theorem checked768_776 : ∀ i, 768 ≤ i → i < 776 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 768) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked776_784 : ∀ i, 776 ≤ i → i < 784 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 776) (count := 8) rfl
+
+private theorem checked768_784 : ∀ i, 768 ≤ i → i < 784 → checkPattern8 edges grouped i = true :=
+  replay_split checked768_776 checked776_784
+
+set_option maxHeartbeats 500000 in
+private theorem checked784_792 : ∀ i, 784 ≤ i → i < 792 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 784) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked792_800 : ∀ i, 792 ≤ i → i < 800 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 792) (count := 8) rfl
+
+private theorem checked784_800 : ∀ i, 784 ≤ i → i < 800 → checkPattern8 edges grouped i = true :=
+  replay_split checked784_792 checked792_800
+
+private theorem checked768_800 : ∀ i, 768 ≤ i → i < 800 → checkPattern8 edges grouped i = true :=
+  replay_split checked768_784 checked784_800
+
+set_option maxHeartbeats 500000 in
+private theorem checked800_808 : ∀ i, 800 ≤ i → i < 808 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 800) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked808_816 : ∀ i, 808 ≤ i → i < 816 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 808) (count := 8) rfl
+
+private theorem checked800_816 : ∀ i, 800 ≤ i → i < 816 → checkPattern8 edges grouped i = true :=
+  replay_split checked800_808 checked808_816
+
+set_option maxHeartbeats 500000 in
+private theorem checked816_824 : ∀ i, 816 ≤ i → i < 824 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 816) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked824_832 : ∀ i, 824 ≤ i → i < 832 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 824) (count := 8) rfl
+
+private theorem checked816_832 : ∀ i, 816 ≤ i → i < 832 → checkPattern8 edges grouped i = true :=
+  replay_split checked816_824 checked824_832
+
+private theorem checked800_832 : ∀ i, 800 ≤ i → i < 832 → checkPattern8 edges grouped i = true :=
+  replay_split checked800_816 checked816_832
+
+private theorem checked768_832 : ∀ i, 768 ≤ i → i < 832 → checkPattern8 edges grouped i = true :=
+  replay_split checked768_800 checked800_832
+
+set_option maxHeartbeats 500000 in
+private theorem checked832_840 : ∀ i, 832 ≤ i → i < 840 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 832) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked840_848 : ∀ i, 840 ≤ i → i < 848 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 840) (count := 8) rfl
+
+private theorem checked832_848 : ∀ i, 832 ≤ i → i < 848 → checkPattern8 edges grouped i = true :=
+  replay_split checked832_840 checked840_848
+
+set_option maxHeartbeats 500000 in
+private theorem checked848_856 : ∀ i, 848 ≤ i → i < 856 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 848) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked856_864 : ∀ i, 856 ≤ i → i < 864 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 856) (count := 8) rfl
+
+private theorem checked848_864 : ∀ i, 848 ≤ i → i < 864 → checkPattern8 edges grouped i = true :=
+  replay_split checked848_856 checked856_864
+
+private theorem checked832_864 : ∀ i, 832 ≤ i → i < 864 → checkPattern8 edges grouped i = true :=
+  replay_split checked832_848 checked848_864
+
+set_option maxHeartbeats 500000 in
+private theorem checked864_872 : ∀ i, 864 ≤ i → i < 872 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 864) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked872_880 : ∀ i, 872 ≤ i → i < 880 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 872) (count := 8) rfl
+
+private theorem checked864_880 : ∀ i, 864 ≤ i → i < 880 → checkPattern8 edges grouped i = true :=
+  replay_split checked864_872 checked872_880
+
+set_option maxHeartbeats 500000 in
+private theorem checked880_888 : ∀ i, 880 ≤ i → i < 888 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 880) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked888_896 : ∀ i, 888 ≤ i → i < 896 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 888) (count := 8) rfl
+
+set_option maxHeartbeats 500000 in
+private theorem checked896_899 : ∀ i, 896 ≤ i → i < 899 → checkPattern8 edges grouped i = true :=
+  checkBlock_sound (start := 896) (count := 3) rfl
+
+private theorem checked888_899 : ∀ i, 888 ≤ i → i < 899 → checkPattern8 edges grouped i = true :=
+  replay_split checked888_896 checked896_899
+
+private theorem checked880_899 : ∀ i, 880 ≤ i → i < 899 → checkPattern8 edges grouped i = true :=
+  replay_split checked880_888 checked888_899
+
+private theorem checked864_899 : ∀ i, 864 ≤ i → i < 899 → checkPattern8 edges grouped i = true :=
+  replay_split checked864_880 checked880_899
+
+private theorem checked832_899 : ∀ i, 832 ≤ i → i < 899 → checkPattern8 edges grouped i = true :=
+  replay_split checked832_864 checked864_899
+
+theorem checked768_899 :
+     ∀ i, 768 ≤ i → i < 899 → checkPattern8 edges grouped i = true :=
+  replay_split checked768_832 checked832_899
+
+-- The utility header and packed data can contain long lines.
+set_option linter.style.longLine.maxLineLength 223
+
+end D5.S3.Combinatorics.Graph.Coloring.YoshidaNine.Census.Target29.Patterns80768

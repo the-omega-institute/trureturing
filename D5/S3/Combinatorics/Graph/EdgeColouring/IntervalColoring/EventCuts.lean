@@ -11,6 +11,7 @@ admission_basis: escape-witness
 Direct frozen dependencies: none.
 proof_shape and live content
 Coloring.exists_cut_profile ranks tied events and bounds the symmetric difference by injections into intervening ranks.
+Coloring.exists_actual_even_cut_profile retains the cut vertices and the number of edges inside each cut.
 The mathematical source is Lin, arXiv:2612.05310v1, §§1–3. The Lean proof is repository-derived.
 -/
 
@@ -256,6 +257,41 @@ private lemma cut_shape (x : ℕ) (hx : x ≤ n) :
   have ha : (entered G (2*x)).card ≤ n := by simpa using (card_le_univ (entered G (2*x)))
   refine ⟨x - (exited G (2*x)).card, ?_, ?_, ?_⟩ <;> omega
 
+private lemma even_cut_distance_le (x : ℕ) (t : Fin span) :
+    (atCut G (2 * x) \ G.active (t.val + 1)).card +
+      (G.active (t.val + 1) \ atCut G (2 * x)).card ≤
+      2 * max (x - coord G t) (coord G t - x) := by
+  rw [← atCut_coord G t]
+  by_cases h : x ≤ coord G t
+  · have hd := cut_distance_le G (2 * x) (2 * coord G t) (by omega)
+    omega
+  · have hd := cut_distance_le G (2 * coord G t) (2 * x) (by omega)
+    omega
+
+/-- Every coloring admits an even-cut profile with the active vertices and their internal
+edge count at each cut. -/
+theorem Coloring.exists_actual_even_cut_profile (G : Coloring n span) :
+    ∃ c : Fin span → ℕ, ∃ b : ℕ → ℕ,
+      (∀ t, 1 ≤ c t ∧ c t < n) ∧
+      ∀ x ≤ n, b x ≤ x ∧ x + b x ≤ n ∧
+        (b x = 0 → ∀ t, c t ≠ x) ∧
+        ∃ S : Finset (Vertex n), S.card = 2 * b x ∧
+          (∑ t, weight x (b x) (c t)) ≤ ((inside S G.edges).card : ℤ) := by
+  let width (x : ℕ) := (atCut G (2 * x)).card / 2
+  refine ⟨coord G, width, coord_bounds G, ?_⟩
+  intro x hx
+  obtain ⟨b, hS, hleft, hright⟩ := cut_shape G x hx
+  have hwidth : width x = b := by
+    dsimp only [width]
+    omega
+  rw [hwidth]
+  refine ⟨hleft, hright, ?_, atCut G (2 * x), hS,
+    G.sum_weight_le_inside (coord G) x b (atCut G (2 * x)) hS (even_cut_distance_le G x)⟩
+  intro hb t ht
+  have hactive := active_positive G t
+  rw [← atCut_coord G t, ht, hS, hb] at hactive
+  omega
+
 /-- Every coloring induces a cut profile. -/
 theorem Coloring.exists_cut_profile (G : Coloring n span) : ∃ y : Fin span → ℕ, IsCutProfile n y := by
   refine ⟨coord G, coord_bounds G, ?_⟩
@@ -269,14 +305,8 @@ theorem Coloring.exists_cut_profile (G : Coloring n span) : ∃ y : Fin span →
     rw [← atCut_coord G t, ht, hS] at hp
     omega
   · right
-    refine ⟨b, by omega, hbl, hbr, G.sum_weight_le_cap (coord G) x b (atCut G (2*x)) hS ?_⟩
-    intro t
-    rw [← atCut_coord G t]
-    by_cases h : x ≤ coord G t
-    · have hd := cut_distance_le G (2*x) (2*coord G t) (by omega)
-      omega
-    · have hd := cut_distance_le G (2*coord G t) (2*x) (by omega)
-      omega
+    exact ⟨b, by omega, hbl, hbr,
+      G.sum_weight_le_cap (coord G) x b (atCut G (2*x)) hS (even_cut_distance_le G x)⟩
 
 
 /-- The refined path retains the actual half-cardinality at every even cut, including
@@ -322,14 +352,8 @@ theorem Coloring.exists_refined_cut_profile (G : Coloring n span) :
     rw [← atCut_coord G t, ht, (shape x (by omega)).1, hz] at hp
     omega
   · intro x hx hx' hb
-    apply G.sum_weight_le_cap (coord G) x (b x) (atCut G (2*x)) (shape x (by omega)).1
-    intro t
-    rw [← atCut_coord G t]
-    by_cases h : x ≤ coord G t
-    · have hd := cut_distance_le G (2*x) (2*coord G t) (by omega)
-      omega
-    · have hd := cut_distance_le G (2*coord G t) (2*x) (by omega)
-      omega
+    exact G.sum_weight_le_cap (coord G) x (b x) (atCut G (2*x)) (shape x (by omega)).1
+      (even_cut_distance_le G x)
   · intro x hx
     have h₁ := shape x (by omega)
     have h₂ := shape (x+1) (by omega)

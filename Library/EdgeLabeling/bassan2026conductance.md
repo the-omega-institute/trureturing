@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2612.13221
 url: https://arxiv.org/abs/2612.13221v1
 claim: Question 1.7 asks whether graph conductance avoids the open intervals (2/3, 5/7) and (5/7, 3/4).
 strata_touched:
+  - D5/S3/Combinatorics/Graph/Conductance/LowerInterval
   - D5/S3/Combinatorics/Graph/Conductance/UpperInterval
 license: citation-only
 triage: anchor
@@ -22,4 +23,7 @@ triage: anchor
 
 ## Scope
 
-The canonical result addresses only the upper-interval subproblem. It excludes an attained rational minimum strictly inside `(5/7, 3/4)` under the finite-graph and positive-degree premises. The lower interval and other conductance ranges remain outside this entry.
+Two separate Lean theorems answer the two subproblems of Question 1.7. Both apply to finite simple graphs with at least two vertices and positive degree at every vertex. Each excludes an attained rational conductance minimum in its open interval, with the minimum taken over splits with two nonempty sides.
+
+- The lower theorem excludes `(2/3, 5/7)`. [Lower interval problem](../../Problems/bassan2026-conductance-lower-interval.md) · [Lean theorem](../../D5/S3/Combinatorics/Graph/Conductance/LowerInterval.lean)
+- The upper theorem excludes `(5/7, 3/4)`. [Upper interval problem](../../Problems/bassan2026-conductance-upper-interval.md) · [Lean theorem](../../D5/S3/Combinatorics/Graph/Conductance/UpperInterval.lean)

@@ -20,13 +20,13 @@ variable {L R : Type*} {r : L → R → Prop}
 
 private abbrev transpose (r : L → R → Prop) : R → L → Prop := fun v u => r u v
 
-private def edgeSwap (r : L → R → Prop) : Edge r ≃ Edge (transpose r) where
+def edgeSwap (r : L → R → Prop) : Edge r ≃ Edge (transpose r) where
   toFun e := ⟨e.val.swap, e.property⟩
   invFun e := ⟨e.val.swap, e.property⟩
   left_inv := by rintro ⟨⟨u, v⟩, h⟩; rfl
   right_inv := by rintro ⟨⟨v, u⟩, h⟩; rfl
 
-private def swapEdges (P : Edge r → Prop) : Edge (transpose r) → Prop :=
+def swapEdges (P : Edge r → Prop) : Edge (transpose r) → Prop :=
   P ∘ (edgeSwap r).symm
 
 private def swapFlow (f : Flow r) : Flow (transpose r) :=

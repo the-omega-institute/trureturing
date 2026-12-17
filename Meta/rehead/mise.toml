@@ -1,0 +1,17 @@
+# Scribe source 06551c08da9143dcd67a69b4aa00a75554a170c2
+[tools."http:trureturing-scribe-rehead"]
+version = "0.1.0-alpha.1.pr.140"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-rehead".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-rehead-v0.1.0-alpha.1.pr.140/trureturing-scribe-rehead-linux-aarch64.tar.gz"
+checksum = "sha256:1b03513d8eb9b071aa56c9470cc02106b0abc5f3f4bc2c162d011e6993869067"
+
+[tools."http:trureturing-scribe-rehead".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-rehead-v0.1.0-alpha.1.pr.140/trureturing-scribe-rehead-linux-x86_64.tar.gz"
+checksum = "sha256:c65785985c7fe5796ede1a16a505da1c11cda6527674a239f32801b17de5d3ee"
+
+[tools."http:trureturing-scribe-rehead".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-rehead-v0.1.0-alpha.1.pr.140/trureturing-scribe-rehead-macos-aarch64.tar.gz"
+checksum = "sha256:c0923b0d703405ad266e26dc1554914bc553bb08e6b07b916c149087fcb3e5e9"

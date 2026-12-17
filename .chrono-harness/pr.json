@@ -8,5 +8,5 @@
   ],
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 3600,
-  "output_limit_bytes": 1048576
+  "output_limit_bytes": 16777216
 }

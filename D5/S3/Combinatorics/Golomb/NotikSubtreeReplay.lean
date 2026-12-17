@@ -69,7 +69,9 @@ theorem SubtreeCertificate.branch {n : ℕ} {target : ℤ} {data : Array (Static
     rfl
   have hc : left.cover target data witnesses (path ++ [branchRow false witnesses[rel].normal]) (first ++ second) =
       some second := Tree.cover_append (tree := left) second hl.covered
-  exact ⟨by simp only [Tree.check, hm, hl.checked, hr.checked, Bool.and_self],
+  exact ⟨by
+    simp only [Tree.check, Tree.checkWith, hm, Bool.and_eq_true]
+    exact ⟨hl.checked, hr.checked⟩,
     by simpa [Tree.cover, hw, hc] using hr.covered⟩
 
 end D5.S3.Combinatorics.Golomb.Replay

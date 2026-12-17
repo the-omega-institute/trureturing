@@ -41,7 +41,7 @@ def GoodCut (S : Finset V) : Prop :=
 @[simp] private theorem volume_univ : volume G univ = 2 * G.edgeFinset.card :=
   G.sum_degrees_eq_twice_card_edges
 
-private theorem volume_add_compl (S : Finset V) :
+theorem volume_add_compl (S : Finset V) :
     volume G S + volume G Sᶜ = 2 * G.edgeFinset.card := by
   rw [← volume_univ G]
   exact sum_add_sum_compl S _
@@ -126,7 +126,7 @@ theorem internal_add_one_ge_card {S : Finset V} (h : (G.induce (S : Set V)).Conn
     (Fintype.card_congr (Equiv.refl (↑(S : Set V)))).trans (Fintype.card_coe S)] at hh
   exact hh
 
-private theorem crossing_le_card_of_boundary {S : Finset V} {v : V}
+theorem crossing_le_card_of_boundary {S : Finset V} {v : V}
     (h : ∀ x ∈ S, ∀ y ∉ S, G.Adj x y → y = v) : crossing G S ≤ S.card := by
   unfold crossing
   apply card_le_card_of_injOn (fun p : V × V => p.1)
@@ -215,8 +215,12 @@ private theorem one_volume_le_of_disjoint {S T : Finset V} (h : Disjoint S T) :
   have := volume_add_compl G S
   omega
 
-theorem connected_of_no_goodCut [Nonempty V] (h : ¬ ∃ S, GoodCut G S) : G.Connected := by
+/-- A disconnected nonempty graph has a nontrivial cut with no crossing edges. -/
+theorem exists_zero_crossing_of_not_connected [Nonempty V] (h : ¬ G.Connected) :
+    ∃ S : Finset V, S.Nonempty ∧ Sᶜ.Nonempty ∧ crossing G S = 0 := by
   classical
+  by_contra hcut
+  apply h
   refine { preconnected := ?_, nonempty := inferInstance }
   intro a b
   let S := univ.filter (G.Reachable a)
@@ -228,7 +232,12 @@ theorem connected_of_no_goodCut [Nonempty V] (h : ¬ ∃ S, GoodCut G S) : G.Con
     intro x hx y hy hxy
     have hax : G.Reachable a x := by simpa [S] using hx
     exact hy (by simpa [S] using hax.trans hxy.reachable)
-  exact h ⟨S, ⟨⟨a, ha⟩, ⟨b, hb⟩, by simp [hc]⟩⟩
+  exact hcut ⟨S, ⟨a, ha⟩, ⟨b, hb⟩, hc⟩
+
+theorem connected_of_no_goodCut [Nonempty V] (h : ¬ ∃ S, GoodCut G S) : G.Connected := by
+  by_contra hc
+  obtain ⟨S, hS, hSc, hcross⟩ := exists_zero_crossing_of_not_connected G hc
+  exact h ⟨S, hS, hSc, by simp [hcross]⟩
 
 private theorem exists_neighbor_ne_of_two_le_degree {x v : V} (h : 2 ≤ G.degree x) :
     ∃ y, G.Adj x y ∧ y ≠ v := by
@@ -240,9 +249,13 @@ private theorem exists_neighbor_ne_of_two_le_degree {x v : V} (h : 2 ≤ G.degre
   simp only [card_singleton, SimpleGraph.card_neighborFinset_eq_degree] at this
   omega
 
-/-- The cut inequality and minimum degree two rule out an articulation vertex. -/
-private theorem preconnected_delete_of_no_goodCut
-    (h : ¬ ∃ S, GoodCut G S) (hdeg : ∀ x, 2 ≤ G.degree x) (v : V) :
+/-- Deleting a vertex preserves preconnectedness if smaller connected sides with that
+single boundary vertex are ruled out. -/
+theorem preconnected_delete_of_no_small_single_boundary
+    (hdeg : ∀ x, 2 ≤ G.degree x) (v : V)
+    (hsmall : ∀ S : Finset V, Sᶜ.Nonempty → 2 ≤ S.card → volume G S ≤ G.edgeFinset.card →
+      (G.induce (S : Set V)).Connected →
+      (∀ x ∈ S, ∀ y ∉ S, G.Adj x y → y = v) → False) :
     (G.induce ((univ.erase v : Finset V) : Set V)).Preconnected := by
   let T : Finset V := univ.erase v
   let H := G.induce (T : Set V)
@@ -251,10 +264,10 @@ private theorem preconnected_delete_of_no_goodCut
   let C := H.connectedComponentMk a
   let D := H.connectedComponentMk b
   have hcd : C ≠ D := fun heq => hreach (ConnectedComponent.exact heq)
-  suffices hsmall : ∀ E : H.ConnectedComponent,
+  suffices hcomponent : ∀ E : H.ConnectedComponent,
       volume G (componentVertices G E) ≤ G.edgeFinset.card → False by
     exact (one_volume_le_of_disjoint G (componentVertices_disjoint G hcd)).elim
-      (hsmall C) (hsmall D)
+      (hcomponent C) (hcomponent D)
   intro E hvol
   let S := componentVertices G E
   have hv : v ∈ Sᶜ := by
@@ -274,8 +287,15 @@ private theorem preconnected_delete_of_no_goodCut
     have hs : {x,y} ⊆ S := by simp [insert_subset_iff, hx, hy]
     have := card_le_card hs
     simpa [hxy.ne] using this
-  exact h ⟨S, goodCut_of_connected_single_boundary G ⟨v, hv⟩ hcard hvol
-    (componentVertices_connected G E) hb⟩
+  exact hsmall S ⟨v, hv⟩ hcard hvol (componentVertices_connected G E) hb
+
+/-- The cut inequality and minimum degree two rule out an articulation vertex. -/
+private theorem preconnected_delete_of_no_goodCut
+    (h : ¬ ∃ S, GoodCut G S) (hdeg : ∀ x, 2 ≤ G.degree x) (v : V) :
+    (G.induce ((univ.erase v : Finset V) : Set V)).Preconnected := by
+  apply preconnected_delete_of_no_small_single_boundary G hdeg v
+  intro S hc hcard hvol hconn hboundary
+  exact h ⟨S, goodCut_of_connected_single_boundary G hc hcard hvol hconn hboundary⟩
 
 end ConductanceUpper
 
@@ -610,10 +630,15 @@ private theorem degree_lt_edges_of_preconnected_delete (hn : 3 ≤ Fintype.card 
   rw [hsingle, ← herase] at hpartition
   omega
 
-/-- Equation (2) for a nonempty graph with minimum degree at least two and no good cut. -/
-theorem twice_edges_ge_half_volume_density [Nonempty V]
-    (h : ¬ ∃ S, GoodCut G S) (hdeg : ∀ x, 2 ≤ G.degree x) :
-    7 * (Fintype.card V - 3) + G.minDegree + 2 ≤ 2 * G.edgeFinset.card := by
+/-- The connected prefix and suffix on either side of the half-volume pivot. -/
+theorem exists_connected_half_volume_pivot [Nonempty V]
+    (hdeg : ∀ x, 2 ≤ G.degree x) (hc : G.Preconnected)
+    (hd : ∀ v, (G.induce ((univ.erase v : Finset V) : Set V)).Preconnected) :
+    ∃ (A B : Finset V) (v : V), v ∉ A ∧ v ∉ B ∧
+      (G.induce (A : Set V)).Connected ∧ (G.induce (B : Set V)).Connected ∧
+      A.card + B.card + 1 = Fintype.card V ∧
+      volume G A + volume G B + G.degree v = 2 * G.edgeFinset.card ∧
+      volume G A ≤ G.edgeFinset.card ∧ volume G B ≤ G.edgeFinset.card := by
   classical
   let s : V := Classical.choice ‹Nonempty V›
   obtain ⟨t, hst, _⟩ := exists_neighbor_ne_of_two_le_degree G (v := s) (hdeg s)
@@ -621,8 +646,6 @@ theorem twice_edges_ge_half_volume_density [Nonempty V]
     have htwo := hdeg s
     have hlt := G.degree_lt_card_verts s
     omega
-  have hd := preconnected_delete_of_no_goodCut G h hdeg
-  have hc := (connected_of_no_goodCut G h).preconnected
   obtain ⟨r, ord⟩ := connectedOrder_of_preconnected_delete G hst hc hd
   have hrmax (x : V) : r x ≤ r t := ord.upper x (mem_univ x)
 
@@ -705,16 +728,26 @@ theorem twice_edges_ge_half_volume_density [Nonempty V]
     have := hrmax y
     exact ⟨y, (hB y).mpr (((hB x).mp hx).trans hxy), hadj, by omega⟩
   have hvB : v ∈ Bᶜ := mem_compl.mpr fun hmem => (Nat.ne_of_gt ((hB v).mp hmem)) hv
-  have ha := high_of_no_goodCut G h hAne ⟨v, mem_compl.mpr hvP⟩ hbelow
-  have hb := high_of_no_goodCut G h hBne ⟨v, hvB⟩ hBvol.le
-  have hAcard := internal_add_one_ge_card G hAconn
-  have hBcard := internal_add_one_ge_card G hBconn
   have hcard : (P (k + 1)).card + B.card = Fintype.card V := by
     calc
       (P (k + 1)).card + B.card = (P (k + 1) ∪ (P (k + 1))ᶜ).card := by
         rw [hcompl, card_union_of_disjoint disjoint_compl_right]
       _ = Fintype.card V := by simp
   rw [hinsert, card_insert_of_notMem hvP] at hcard
+  exact ⟨P k, B, v, hvP, mem_compl.mp hvB, hAconn, hBconn, by omega, by omega,
+    hbelow, hBvol.le⟩
+
+/-- Equation (2) for a nonempty graph with minimum degree at least two and no good cut. -/
+theorem twice_edges_ge_half_volume_density [Nonempty V]
+    (h : ¬ ∃ S, GoodCut G S) (hdeg : ∀ x, 2 ≤ G.degree x) :
+    7 * (Fintype.card V - 3) + G.minDegree + 2 ≤ 2 * G.edgeFinset.card := by
+  obtain ⟨A, B, v, hvA, hvB, hA, hB, hcard, hvol, hAv, hBv⟩ :=
+    exists_connected_half_volume_pivot G hdeg (connected_of_no_goodCut G h).preconnected
+      (preconnected_delete_of_no_goodCut G h hdeg)
+  have ha := high_of_no_goodCut G h (nonempty_coe_sort.mp hA.nonempty) ⟨v, mem_compl.mpr hvA⟩ hAv
+  have hb := high_of_no_goodCut G h (nonempty_coe_sort.mp hB.nonempty) ⟨v, mem_compl.mpr hvB⟩ hBv
+  have hAcard := internal_add_one_ge_card G hA
+  have hBcard := internal_add_one_ge_card G hB
   have hδ := G.minDegree_le_degree v
   omega
 
