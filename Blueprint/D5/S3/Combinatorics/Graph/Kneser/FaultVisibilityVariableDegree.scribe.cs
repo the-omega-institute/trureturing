@@ -8,8 +8,8 @@ internal sealed class FaultVisibilityVariableDegreeDocument : IScribeDocumentDef
         LibraryNoteRef.Create("D5/L/SetFamilies/cicerone2026faultvisibility");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An attained piecewise formula for outer fault-tolerant visibility in K(n, 2) on variable-degree intervals.",
-        H("Exact outer Kneser visibility on variable-degree intervals"),
+        "Attained piecewise formulas for outer fault-tolerant visibility in K(n, 2) on post-subcubic and variable-degree intervals.",
+        H("Exact outer Kneser visibility on post-subcubic and variable-degree intervals"),
         Blocks(
             Describe.Lean(DescribeId.Create("kneser-variable-degree-outer-exact"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_variableDegree_exact"),
@@ -25,5 +25,18 @@ internal sealed class FaultVisibilityVariableDegreeDocument : IScribeDocumentDef
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("cicerone-2026-kneser-variable-degree-outer"),
+                    ResolutionKind.Proved)),
+            Describe.Lean(DescribeId.Create("kneser-post-subcubic-outer-exact"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityVariableDegree.outerShortest_postSubcubic_exact"),
+                H("Exact post-subcubic outer maximum"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Let n and k be natural numbers with n ≥ 61, ⌊3n/2⌋ < k + 10 and k + 13 ≤ 2n. Set j = k + 10 − ⌊3n/2⌋. The greatest attainable cardinality under OuterShortest is (n choose 2) − (k + 11) if j = 1 or if j = 2 and n is odd. In the remaining cases with j ≤ 3 it is (n choose 2) − (k + 12). For j ≥ 4 it is (n choose 2) − (k + 13).")),
+                    Paragraph(Text("Each distinct nonadjacent pair with at least one selected endpoint needs k + 1 internally disjoint shortest paths in the original K(n, 2) whose internal vertices are outside the selection. For the upper bound, thin a putative larger selection to k + 10, k + 11, or k + 12 omissions according to the branch. The corresponding active-triple touch caps of 9, 10, and 11 bound the edge counts by ⌊3n/2⌋, ⌊(3n + 5)/2⌋, and ⌊(3n + 10)/2⌋. The last violated capacity forces one more omission.")),
+                    Paragraph(Text("For attainment in the first two branches, take one or two disjoint five-cliques and put a cycle and a matching of offset ⌊q/2⌋ on the remaining q vertices. These graphs attain the capacities at touch caps 10 and 11 even when q is odd. In the last branch, the square of the n-cycle has 2n edges and touch cap 12. In each case retain exactly the required number of omitted edges.")),
+                    Paragraph(Text("This settles the outer branch of Problem 1 in Cicerone (arXiv:2612.20000v1) on the stated interval. The strict lower endpoint follows the subcubic interval, and k + 13 ≤ 2n ends the interval just before the degree-four range begins. At j = 2, the maximum is 1736 for (n, k) = (61, 83) and 1794 for (n, k) = (62, 85)."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cicerone-2026-kneser-post-subcubic-outer"),
                     ResolutionKind.Proved)))));
 }
