@@ -1,3 +1,11 @@
+/- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/SecondVariation/Certificate/PolarNodeInputs
+   generality: I
+   mirror-B: none(waiver:internal-detail)
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
+   anchors: []
+   utility: none
+   digest: Polar Node Inputs for the cancelling-ray coefficient proof. -/
+
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.PolarRootBounds
 
 open Real

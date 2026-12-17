@@ -1,3 +1,11 @@
+/- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/SecondVariation/Certificate/CoefficientTable
+   generality: I
+   mirror-B: none(waiver:internal-detail)
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
+   anchors: []
+   utility: none
+   digest: Coefficient Table for the cancelling-ray coefficient proof. -/
+
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.JetSubstitution
 
 open Finset Finsupp MvPowerSeries

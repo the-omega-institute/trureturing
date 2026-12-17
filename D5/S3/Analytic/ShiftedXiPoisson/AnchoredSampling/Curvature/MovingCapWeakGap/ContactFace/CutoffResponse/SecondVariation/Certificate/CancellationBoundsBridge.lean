@@ -1,3 +1,11 @@
+/- GID: D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/SecondVariation/Certificate/CancellationBoundsBridge
+   generality: I
+   mirror-B: none(waiver:internal-detail)
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
+   anchors: []
+   utility: none
+   digest: Cancellation Bounds Bridge for the cancelling-ray coefficient proof. -/
+
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.CancellationSlopeIdentity
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.QuadraticCutoff
 
@@ -41,7 +49,7 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
     let At := C*(4*k-3*(k*α-3*γ/(2*k^4))/(H+D)+2*s*u^2/k)
     let Aw := -2*C*u^2/k
     let criticalSlope := At/(-Aw)
-    ∃ (W : ℝ → ℝ) (R b₀ : ℝ), W 0 = k ∧ 0 < R ∧ criticalSlope > s ∧
+    ∃ (W b : ℝ → ℝ) (R b₀ : ℝ), W 0 = k ∧ HasDerivAt W s 0 ∧ 0 < R ∧ criticalSlope > s ∧
       b₀ = NymanTaylor.reducedQuadraticCoefficient rho k s criticalSlope ∧
       (95:ℝ) < b₀ ∧ b₀ < 96 ∧
       ∀ L ε : ℝ, 0 < L → 0 < ε → ∀ᶠ t in 𝓝[>] (0:ℝ),
@@ -55,7 +63,8 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
           let E (m : ℝ) := normalizedReferenceExcess rho w (t,scaledDepth t y.1,(m,m))
           ∃ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m ∧
             ∀ m' ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m' →
-            ∀ ell ∈ Icc (-L) L,
+              E m'/d^2 = b t ∧
+              ∀ ell ∈ Icc (-L) L,
               let S := contactSamples e y.2 (Q+t^2*E m'+t^4*d^2*ell)
               let V := volume.real (branchGate t (fun β => arcsin (t*β)) S ∆
                 branchGate t (fun β => π-arcsin (t*β)) S)
@@ -84,7 +93,7 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
   have hStrict : (95:ℝ) < b₀ ∧ b₀ < 96 := by
     rw [hSeriesEq, ← hRay]
     exact hBound
-  refine ⟨W,R,b₀,hW₀,hR,hAbove,hSeriesEq,hStrict.1,hStrict.2,?_⟩
+  refine ⟨W,b,R,b₀,hW₀,hSlope,hR,hAbove,hSeriesEq,hStrict.1,hStrict.2,?_⟩
   intro L ε hL hε
   obtain ⟨δ,hδ,hδT,hResult⟩ := hBounds L ε hL hε
   have hDen : 0 < 1+|criticalSlope| := by positivity
@@ -106,8 +115,11 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
   intro y' hy' hQ' E
   obtain ⟨m,hm,hmMin,_⟩ := hMin y' hy' hQ' hWt
   refine ⟨m,Ioo_subset_Icc_self hm,hmMin,?_⟩
-  intro m' hm' hmMin' ell hEll S V
-  have h := (hResult t htpos htδ hWt y' hy' hQ' m' hm' hmMin').2 ell hEll
+  intro m' hm' hmMin'
+  obtain ⟨hFace,hVolume⟩ := hResult t htpos htδ hWt y' hy' hQ' m' hm' hmMin'
+  refine ⟨hFace,?_⟩
+  intro ell hEll S V
+  have h := hVolume ell hEll
   change |V/(t*(w-W t)^3)-(C+(At+criticalSlope*Aw)*t+(b₀+(16*k*√a/(G*√H))*ell)*t^2)| ≤ ε*t^2 at h
   rw [hLinear,zero_mul,add_zero] at h
   have hEq : (V/(t*(w-W t)^3)-C)/t^2-b₀-16*k*√a/(G*√H)*ell =

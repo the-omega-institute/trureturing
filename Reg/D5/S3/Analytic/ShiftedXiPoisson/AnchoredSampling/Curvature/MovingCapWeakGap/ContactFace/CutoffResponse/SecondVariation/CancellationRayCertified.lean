@@ -44,7 +44,7 @@ private noncomputable def arena : Arena where
     let At := C*(4*k-3*(k*α-3*γ/(2*k^4))/(H+D)+2*s*u^2/k)
     let Aw := -2*C*u^2/k
     let criticalSlope := At/(-Aw)
-    ∃ (W : ℝ → ℝ) (R b₀ : ℝ), W 0 = k ∧ 0 < R ∧ criticalSlope > s ∧
+    ∃ (W b : ℝ → ℝ) (R b₀ : ℝ), W 0 = k ∧ HasDerivAt W s 0 ∧ 0 < R ∧ criticalSlope > s ∧
       b₀ = NymanTaylor.reducedQuadraticCoefficient rho k s criticalSlope ∧
       (95:ℝ) < b₀ ∧ b₀ < 96 ∧
       ∀ L ε : ℝ, 0 < L → 0 < ε → ∀ᶠ t in 𝓝[>] (0:ℝ),
@@ -58,7 +58,8 @@ private noncomputable def arena : Arena where
           let E (m : ℝ) := normalizedReferenceExcess rho w (t,scaledDepth t y.1,(m,m))
           ∃ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m ∧
             ∀ m' ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m' →
-            ∀ ell ∈ Icc (-L) L,
+              E m'/d^2 = b t ∧
+              ∀ ell ∈ Icc (-L) L,
               let S := contactSamples e y.2 (Q+t^2*E m'+t^4*d^2*ell)
               let V := volume.real (branchGate t (fun β => arcsin (t*β)) S ∆
                 branchGate t (fun β => π-arcsin (t*β)) S)
@@ -67,7 +68,7 @@ private noncomputable def arena : Arena where
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro law
   obtain ⟨rho,_,hRoot,_,_,_⟩ := fixed_cap_anchor_radial_threshold.2.1
-  obtain ⟨W,R,b₀,_,_,_,_,_,_,hNear⟩ := law hRoot
+  obtain ⟨W,b,R,b₀,_,_,_,_,_,_,_,hNear⟩ := law hRoot
   obtain ⟨t,ht⟩ := (hNear 1 1 (by norm_num) (by norm_num)).exists
   obtain ⟨_,⟨y,hy,_,hUnique⟩,_⟩ := ht
   let u : ℝ × ℝ := (1/2,1)
