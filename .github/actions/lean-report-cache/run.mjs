@@ -517,7 +517,9 @@ function publisherFacts(helpers, env, op) {
   bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
+  bind('WORKER_OWNER', (op === 'publish' || op === 'reuse') && env.OWNER_RUN, 'report-worker-owner');
   bind('WAVE', op === 'publish', 'report-wave');
+  bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
 }
