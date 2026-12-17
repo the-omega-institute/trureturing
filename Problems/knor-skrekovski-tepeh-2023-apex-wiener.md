@@ -4,6 +4,8 @@ bibkey: knorskrekovskitepeh2023wiener
 doi: 10.48550/arXiv.2303.11405
 url: https://arxiv.org/pdf/2303.11405v1#page=25
 triage: theorem
+motivation_gids:
+  - D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40Bound.wiener_ge_2496_of_diam_ge_seven
 ---
 
 # Wiener maximizers at fixed apex index
@@ -23,6 +25,9 @@ disjoint path on n − ℓ vertices?
 
 The conjecture proposes a single isomorphism type for all maximizers when
 the graph order and the minimum deletion number are fixed.
+The frozen order-40 bound gives a related example of how structural
+constraints control the Wiener index. It gives a lower bound of 2496
+for cubic graphs on forty vertices with diameter at least seven.
 
 ## Gap
 
@@ -65,3 +70,8 @@ The Lean theorem `D5/S3/Combinatorics/Graph/Distances/ApexWienerRefutation.resul
 The witness has exact apex index six and W = 52. The native upper bound
 establishes maximality over the entire nine-vertex comparator class.
 The difference in edge counts rules out the required isomorphism.
+
+## ASSUMED-UNVERIFIED
+
+The maximizing isomorphism types at parameter pairs other than
+$(n, \ell) = (9, 6)$ are outside the scope of this refutation.
