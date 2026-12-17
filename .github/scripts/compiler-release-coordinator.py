@@ -27,7 +27,6 @@ WORKFLOW = "ci-lean-generation-compile.yml"
 MATRIX_PROFILE = Path("release-workflow/Meta/compiler-matrix-publisher")
 CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 SHA = re.compile(r"[0-9a-f]{40}")
-DIGEST = re.compile(r"[0-9a-f]{64}")
 DISPATCH_INPUT_LIMIT = 65_535
 INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
 RUN_PAGE_CACHE_LIMIT = 4 * 1024 * 1024
@@ -48,6 +47,16 @@ def valid_ids(values, valid):
     return isinstance(values, list) and all(valid(v) for v in values) and len(values) == len(set(values))
 
 
+def check_publisher(command, request, profile=None):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "request.json"
+        path.write_text(json.dumps(request, separators=(",", ":")))
+        result = subprocess.run([ready_publisher(profile or READY_PROFILE), command, str(path)],
+                                stderr=subprocess.PIPE, text=True)
+        if result.returncode:
+            raise ValueError(result.stderr.strip() or f"{command} rejected the request")
+
+
 def validate_receipts(plan, receipts, profile=None):
     if not isinstance(receipts, dict):
         raise ValueError("compiler receipts must be keyed by unit")
@@ -55,12 +64,7 @@ def validate_receipts(plan, receipts, profile=None):
         return
     units = plan["compiler_dag"]["units"]
     selected = {key: units[key] for key in receipts if key in units}
-    with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "results.json"
-        path.write_text(json.dumps(dict(units=selected, receipts=receipts), separators=(",", ":")))
-        command = [ready_publisher(profile or READY_PROFILE), "check-compiler-results", str(path)]
-        if subprocess.run(command).returncode:
-            raise ValueError("invalid compiler receipts")
+    check_publisher("check-compiler-results", dict(units=selected, receipts=receipts), profile)
 
 
 READY_PROFILE = Path("release-workflow/Meta/compiler-ready")
@@ -127,22 +131,13 @@ class Schedule(ReadyUnits):
     def __init__(self, plan, pending, receipts):
         self.units = plan["compiler_dag"]["units"]
         self.plan = plan
-        validate_receipts(plan, receipts)
+        request = dict(units=self.units, lane_count=len(plan["lanes"]), pending=pending, receipts=receipts)
+        check_publisher("check-compiler-schedule", request)
         keys, lanes = pending["units"], pending["lanes"]
-        if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
-            raise ValueError("unknown or duplicate pending compiler unit")
-        if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
-            raise ValueError("unknown or duplicate pending physical lane")
         super().__init__(self.units, keys, receipts)
         self.lanes = set(lanes)
         self.finished_lanes = set(range(len(plan["lanes"]))) - self.lanes
         self.lane_units = pending["lane_units"]
-        if set(self.lane_units) != {str(n) for n in lanes}:
-            raise ValueError("missing or unexpected physical lane dependency list")
-        known = set(keys) | self.receipts.keys()
-        for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
-            if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
-                raise ValueError("physical plan omits a compiler prerequisite")
 
     def take_batches(self, unit_size, shard_size, slots, limit):
         if not self.waiting and not self.lanes:
@@ -158,14 +153,12 @@ class Schedule(ReadyUnits):
         return tuple(batches[0]) if batches else None
 
     def accept(self, phase, assignment, result):
+        units = {key: self.units[key] for key in assignment if key in self.units}
+        check_publisher("check-compiler-batch", dict(phase=phase, assignment=assignment,
+                                                   units=units, receipts=result))
         if phase == "shards":
-            if result != {"lanes": assignment} or not valid_ids(result["lanes"], lambda n: type(n) is int):
-                raise ValueError("incomplete or unexpected physical shard result")
             self.finished_lanes.update(assignment)
             return
-        if not isinstance(result, dict) or set(result) != set(assignment):
-            raise ValueError("incomplete or unexpected compiler unit result")
-        validate_receipts(self.plan, result)
         self.receipts.update(result)
 
 

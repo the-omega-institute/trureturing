@@ -378,6 +378,19 @@ class ScheduleTests(unittest.TestCase):
                             patch.object(controller, "coordinate", side_effect=dispatch):
                         controller.main()
 
+    def test_schedule_admission_uses_pending_and_recovered_prerequisites(self):
+        plan, pending = example([[], [0]], [[0, 1]])
+        pending["units"] = [key(1)]
+        recovered = {key(0): receipt(plan, key(0))}
+        schedule = controller.Schedule(plan, pending, recovered)
+        self.assertEqual(schedule.waiting, {key(1)})
+        with self.assertRaises(ValueError):
+            controller.Schedule(plan, pending, {})
+        for change in [dict(units=[key(1)] * 2), dict(lanes=[False]), dict(lanes=[0, 0]),
+                       dict(lane_units={}), dict(lane_units={"0": [key(0)] * 2})]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                controller.Schedule(plan, {**pending, **change}, recovered)
+
     def test_progress_counts_only_accepted_work_and_uses_the_pinned_scope(self):
         plan, pending = example([[], [], []], [[0], [1]])
         pending = dict(units=[key(0), key(1)], lanes=[1], lane_units={"1": [key(1)]})
@@ -737,6 +750,26 @@ class ScheduleTests(unittest.TestCase):
                 schedule.accept("units", [key(0)], rows)
         with self.assertRaises(ValueError):
             schedule.accept("shards", [0], {"lanes": [False]})
+
+    def test_rejected_batch_leaves_received_units_and_finished_lanes_unchanged(self):
+        plan, pending = example([[], []], [[], []])
+        schedule = controller.Schedule(plan, pending, {})
+        first = {key(0): receipt(plan, key(0))}
+        for phase, assignment, result in [
+            ("units", [key(0), key(1)], first),
+            ("units", [key(1)], first),
+            ("shards", [0, 1], {"lanes": [1, 0]}),
+            ("shards", [0, 1], {"lanes": [False, 1]}),
+            ("shards", [1], {"lanes": [1], "extra": True}),
+        ]:
+            with self.subTest(phase=phase, result=result), self.assertRaises(ValueError):
+                schedule.accept(phase, assignment, result)
+            self.assertEqual(schedule.receipts, {})
+            self.assertEqual(schedule.finished_lanes, set())
+        schedule.accept("units", [key(0)], first)
+        schedule.accept("shards", [0, 1], {"lanes": [0, 1]})
+        self.assertEqual(schedule.receipts, first)
+        self.assertEqual(schedule.finished_lanes, {0, 1})
 
     def test_invalid_artifact_size_never_reaches_the_receipt_inventory(self):
         plan, pending = example([[]], [])
