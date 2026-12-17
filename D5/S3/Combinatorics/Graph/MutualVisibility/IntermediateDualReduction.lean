@@ -240,13 +240,13 @@ def p (n m : ℕ) : ℕ := d n m - n - 8
 
 private def slot (F : Formula n m) (c : Fin m) (l : Lit n) : Prop := ∃ j, F c j = l
 
-instance (F : Formula n m) (c : Fin m) (l : Lit n) : Decidable (slot F c l) :=
+private instance (F : Formula n m) (c : Fin m) (l : Lit n) : Decidable (slot F c l) :=
   inferInstanceAs (Decidable (∃ j, F c j = l))
 
 private def occurrences (F : Formula n m) (l : Lit n) : Finset (Fin m) :=
   univ.filter fun c => slot F c l
 
-def pad (F : Formula n m) (l : Lit n) : ℕ :=
+@[no_expose] def pad (F : Formula n m) (l : Lit n) : ℕ :=
   d n m - (1 + (occurrences F l).card * (u n + 3))
 
 inductive Vertex (F : Formula n m)
@@ -271,7 +271,7 @@ private def adj : Vertex F → Vertex F → Prop
   | .literal l, .literalLeaf owner | .literalLeaf owner, .literal l => l = owner.1
   | _, _ => False
 
-def H : SimpleGraph (Vertex F) where
+@[no_expose] def H : SimpleGraph (Vertex F) where
   Adj := adj F
   symm := by
     constructor
@@ -285,7 +285,7 @@ def H : SimpleGraph (Vertex F) where
     intro a h
     cases a <;> simp_all [adj]
 
-instance : DecidableRel (H F).Adj := by
+@[no_expose] instance : DecidableRel (H F).Adj := by
   intro a b
   change Decidable (adj F a b)
   cases a <;> cases b <;> simp only [adj] <;> infer_instance
@@ -404,17 +404,17 @@ private theorem literal_neighbors (l : Lit n) :
       helpers F (occurrences F l) ∪ literalLeaves F l := by
   ext v
   rw [SimpleGraph.mem_neighborFinset]
-  cases v <;> simp only [H, adj, incidentTriangles, helpers, literalLeaves, occurrences,
-    singleton_union, insert_union, union_assoc, mem_insert, mem_union, reduceCtorEq, false_or]
-  all_goals try solve | simp [Finset.mem_image, eq_comm]
-  rename_i owner
-  simp only [Finset.mem_image, Finset.mem_univ, true_and]
-  rcases owner with ⟨owner, t⟩
-  constructor
-  · rintro rfl
-    exact ⟨t, rfl⟩
-  · rintro ⟨_, h⟩
-    exact (congrArg Sigma.fst h).symm
+  cases v
+  case literalLeaf owner =>
+    rcases owner with ⟨owner, t⟩
+    simp only [H, adj, literalLeaves, incidentTriangles, helpers, mem_union, mem_singleton,
+      reduceCtorEq, false_or, mem_image, mem_univ, true_and, Sigma.eta]
+    constructor
+    · rintro rfl
+      exact ⟨t, rfl⟩
+    · rintro ⟨_, h⟩
+      exact (congrArg Sigma.fst h).symm
+  all_goals simp [H, adj, incidentTriangles, helpers, literalLeaves, occurrences, eq_comm]
 
 private theorem clause_edge_neighbors (c : Fin m) {i j : Fin 3} (hij : i ≠ j) :
     (H F).neighborFinset (.triangle c i) ∪ (H F).neighborFinset (.triangle c j) =
@@ -466,8 +466,8 @@ private theorem clause_edge_count (hF : Normalized F) (c : Fin m) {i j : Fin 3} 
     ((H F).neighborFinset (.triangle c i) ∪ (H F).neighborFinset (.triangle c j)).card =
       D n m - n + 1 := by
   rw [clause_edge_neighbors F c hij, card_triangle_blocks F hF]
-  simp only [card_univ, Fintype.card_fin, card_insert_of_notMem (by simpa using hij),
-    card_singleton]
+  have hnot : i ∉ ({j} : Finset (Fin 3)) := mt mem_singleton.mp hij
+  rw [card_insert_of_notMem hnot, card_singleton, card_univ, Fintype.card_fin]
   unfold D p u d
   omega
 
@@ -563,7 +563,7 @@ private inductive EdgeFamily : Vertex F → Vertex F → Prop
 
 private theorem edge_family {a b : Vertex F} (hab : (H F).Adj a b) :
     EdgeFamily F a b ∨ EdgeFamily F b a := by
-  cases a <;> cases b <;> simp only [H, adj] at hab
+  cases a <;> cases b <;> simp only [H, adj, false_and, and_false] at hab
   · subst_vars
     exact Or.inl (.pair _)
   · exact Or.inr (.mixed _ _ _ hab)
@@ -1025,7 +1025,7 @@ private theorem lt_foldr {xs : List Literal} {l : Literal} (h : l ∈ xs) :
     · exact (ih h).trans_le (le_max_right _ _)
 
 /-- Three fresh variables for a satisfiable final clause, including on empty input. -/
-def variableCount (f : CNF) : ℕ := variableBound f + 3
+@[no_expose] def variableCount (f : CNF) : ℕ := variableBound f + 3
 
 private theorem clauseLength {f : CNF} (hf : WellFormed f)
     (c : Fin f.length) : (f[c.val]).length = 3 :=
@@ -1046,7 +1046,7 @@ private def inputClause {f : CNF} (hf : WellFormed f)
     (literalBound hf c j).trans_le (Nat.le_add_right _ _)⟩, (getLiteral hf c j).2)
 
 /-- Preserve clause and slot order and append one fresh all-negative clause. -/
-def formula {f : CNF} (hf : WellFormed f) : Formula (variableCount f) (f.length + 1) :=
+@[no_expose] def formula {f : CNF} (hf : WellFormed f) : Formula (variableCount f) (f.length + 1) :=
   fun c j =>
     if h : c.val < f.length then inputClause hf ⟨c.val, h⟩ j
     else (Fin.natAdd (variableBound f) j, false)
