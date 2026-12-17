@@ -51,4 +51,4 @@ Section 9 asks whether there is a single ε > 0 such that in each positive dimen
 - Truth anchor: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.eventually_ncard_set_lt_mul`
 - Truth anchor: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.finite_and_ncard_le`
 - Truth anchor: `D5/S3/Combinatorics/Lattices/GenkinDyadicPackingAsymptotic.not_uniform_packing_gain`
-- Dependency: [D5/S3/Combinatorics/Lattices/GenkinDyadicPacking](GenkinDyadicPacking.md)
+- Dependency: [D5/S3/Combinatorics/Lattices/GenkinDyadicPackingCounts](GenkinDyadicPackingCounts.md)
