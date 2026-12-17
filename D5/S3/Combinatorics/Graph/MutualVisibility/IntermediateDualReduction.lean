@@ -408,7 +408,7 @@ private theorem literal_neighbors (l : Lit n) :
   case literalLeaf owner =>
     rcases owner with ⟨owner, t⟩
     simp only [H, adj, literalLeaves, incidentTriangles, helpers, mem_union, mem_singleton,
-      reduceCtorEq, false_or, mem_image, mem_univ, true_and, Sigma.eta]
+      reduceCtorEq, false_or, mem_image, mem_univ, true_and, and_false, exists_false]
     constructor
     · rintro rfl
       exact ⟨t, rfl⟩
@@ -482,7 +482,7 @@ private theorem literal_pair_disjoint (hF : Normalized F) (l : Lit n) :
   rw [Finset.disjoint_left]
   intro x ha hb
   rw [SimpleGraph.mem_neighborFinset] at ha hb
-  cases x <;> simp only [H, adj, false_and] at ha hb
+  cases x <;> simp only [H, adj, flip_flip] at ha hb
   · exact flip_ne l (ha.trans hb.symm)
   · exact opposite_not_same_clause F hF _ l ⟨ha, hb⟩
   · exact opposite_not_same_clause F hF _ l ⟨ha, hb⟩
@@ -563,7 +563,7 @@ private inductive EdgeFamily : Vertex F → Vertex F → Prop
 
 private theorem edge_family {a b : Vertex F} (hab : (H F).Adj a b) :
     EdgeFamily F a b ∨ EdgeFamily F b a := by
-  cases a <;> cases b <;> simp only [H, adj, false_and, and_false] at hab
+  cases a <;> cases b <;> simp only [H, adj] at hab
   · subst_vars
     exact Or.inl (.pair _)
   · exact Or.inr (.mixed _ _ _ hab)
