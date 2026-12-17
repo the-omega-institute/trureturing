@@ -86,9 +86,8 @@ noncomputable def actualPolarMass (rho S : ℝ) (W : ℝ → ℝ) (x : ℝ × �
       4*r^2*u.2.2.2/(√H*√D*U ((u.1,u.2.1,u.2.2.1),r*u.2.2.2))
     ∫ z, |c₁ (p,z)| * g₁ (p,z) ∂polarUnitMeasure
 
-theorem actual_fixed_interval_polar_mass_hasFDerivAt
-    {rho k S : ℝ}
-    {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
+theorem actual_polar_contact_data
+    {rho k : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
@@ -96,7 +95,6 @@ theorem actual_fixed_interval_polar_mass_hasFDerivAt
     let H := 5*anchorScaleCoefficient rho 1
     let D := radialCoefficient rho rho 1
     let a := H*D/(H+D)
-    √a < S →
     let p₀ : LevelParameter := ((0,k),a)
     let chart := polarChart (H := H) (D := D) W x
     let c := mixedAverage rho ∘ chart
@@ -104,40 +102,14 @@ theorem actual_fixed_interval_polar_mass_hasFDerivAt
     let U (u : PolarArguments) := √((g u)^2+4*(u.1.1.1.1)^4*(chart u).2.1^2*(c u)^2)
     let F (u : PolarArguments) := energyAverage rho (chart u) -
       (u.1.1.1.1)^2*(2*(c u)^2/(U u+g u))*(1-u.1.2.2^2)-u.1.1.2
-    let rad (u : LevelParameter × (ℝ × ℝ)) := sSup {r ∈ Icc (√a/2) S | F (u,r) = 0}
-    let c₁ (u : LevelParameter × PolarPoint) := c ((u.1,u.2.1,u.2.2.1),rad (u.1,u.2.1,u.2.2.1)*u.2.2.2)
-    let g₁ (u : LevelParameter × PolarPoint) :=
-      let r := rad (u.1,u.2.1,u.2.2.1)
-      4*r^2*u.2.2.2/(√H*√D*U ((u.1,u.2.1,u.2.2.1),r*u.2.2.2))
-    let M := actualPolarMass rho S W x
-    let c' (z : PolarPoint) := (fderiv ℝ c₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ LevelParameter PolarPoint)
-    let g' (z : PolarPoint) := (fderiv ℝ g₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ LevelParameter PolarPoint)
-    (∀ᶠ p in 𝓝 p₀, ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1,
-      rad (p,z) ∈ Ioo (√a/2) S ∧
-        {r | r ∈ Icc (0:ℝ) S ∧ F ((p,z),r) < 0} = Ico 0 (rad (p,z))) ∧
-    (∀ᶠ p in 𝓝 p₀, Integrable (fun z => |c₁ (p,z)| * g₁ (p,z)) polarUnitMeasure) ∧
-    (∀ᶠ p in 𝓝 p₀, let d := p.1.2-W p.1.1
-      d ≠ 0 → movingGradient rho (p.1,x p.1) = 0 →
-        let v (q : ℝ × ℝ) := x p.1+d • q
-        let E (q : ℝ × ℝ) := normalizedReferenceExcess rho p.1.2 (p.1.1,x p.1,v q)/d^2
-        let c (q : ℝ × ℝ) := scaledRotatedMixed rho p.1.2 (p.1.1,x p.1,v q)/d
-        let g (q : ℝ × ℝ) := rotatedSeparation rho p.1.2 (p.1.1,x p.1,v q)
-        let U (q : ℝ × ℝ) := √((g q)^2+4*p.1.1^4*d^2*(c q)^2)
-        let A := {q : (ℝ × ℝ) × ℝ | H*q.1.1^2+D*q.1.2^2 ≤ S^2 ∧ q.2 ∈ Icc (0:ℝ) 1 ∧
-          E q.1-p.1.1^2*(2*(c q.1)^2/(U q.1+g q.1))*(1-q.2^2) < p.2}
-        let ν := (volume : Measure ℝ).restrict (Icc (0:ℝ) 1)
-        (∫ q, A.indicator (fun q => 4*|c q.1|/U q.1) q ∂volume.prod ν) =
-          M p) ∧
-    M p₀ =
-      32*k*(√a)^3/(3*jointSeparation rho (0,k,k)*√H) ∧
-    HasFDerivAt M
-      (∫ z, (SignType.sign (c₁ (p₀,z)) : ℝ) • (g₁ (p₀,z) • c' z) +
-        |c₁ (p₀,z)| • g' z ∂polarUnitMeasure) p₀ := by
-  classical
-  intro H D a hS p₀ chart c g U F rad c₁ g₁ Mass c' g'
+    ∀ (z : ℝ × ℝ) (r : ℝ),
+      chart ((p₀,z),r) = ((0,k,k,k),0,(r*cos z.1/√H,r*sin z.1/√D)) ∧
+      ContDiffAt ℝ 1 c ((p₀,z),r) ∧
+      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) = jointSeparation rho (0,k,k) ∧
+      ContDiffAt ℝ 1 F ((p₀,z),r) ∧ F ((p₀,z),r) = r^2-a := by
+  intro H D a p₀ chart c g U F
   obtain ⟨hRho,hA,_,hD,hk₀,_⟩ := moving_stationary_branch hRoot hk
   have hH : 0 < H := mul_pos (by norm_num) hA
-  have ha : 0 < a := by dsimp [a]; positivity
   let G := jointSeparation rho (0,k,k)
   have hG : 0 < G := by
     obtain ⟨_,_,hG,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk₀.ne'
@@ -206,6 +178,76 @@ theorem actual_fixed_interval_polar_mass_hasFDerivAt
     simp only [p₀,zero_pow (by decide : (2:ℕ) ≠ 0),zero_mul,sub_zero,sub_left_inj]
     change H*(r*cos z.1/√H)^2+D*(r*sin z.1/√D)^2 = r^2
     exact D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell.ellipse_value_via_ellipse hH hD r z.1
+  intro z r
+  exact ⟨hChart z r,hC z r,(hU z r).1,(hU z r).2,hFSmooth z r,hBase z r⟩
+
+theorem actual_fixed_interval_polar_mass_hasFDerivAt
+    {rho k S : ℝ}
+    {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
+    (hRoot : anchorRadialNumerator rho = 0)
+    (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
+    (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
+    (hx₀ : x (0,k) = (k,k)) (hx : ContDiffAt ℝ 1 x (0,k)) :
+    let H := 5*anchorScaleCoefficient rho 1
+    let D := radialCoefficient rho rho 1
+    let a := H*D/(H+D)
+    √a < S →
+    let p₀ : LevelParameter := ((0,k),a)
+    let chart := polarChart (H := H) (D := D) W x
+    let c := mixedAverage rho ∘ chart
+    let g := capRotationSeparation rho ∘ fun u => sampleSegment (chart u,1)
+    let U (u : PolarArguments) := √((g u)^2+4*(u.1.1.1.1)^4*(chart u).2.1^2*(c u)^2)
+    let F (u : PolarArguments) := energyAverage rho (chart u) -
+      (u.1.1.1.1)^2*(2*(c u)^2/(U u+g u))*(1-u.1.2.2^2)-u.1.1.2
+    let rad (u : LevelParameter × (ℝ × ℝ)) := sSup {r ∈ Icc (√a/2) S | F (u,r) = 0}
+    let c₁ (u : LevelParameter × PolarPoint) := c ((u.1,u.2.1,u.2.2.1),rad (u.1,u.2.1,u.2.2.1)*u.2.2.2)
+    let g₁ (u : LevelParameter × PolarPoint) :=
+      let r := rad (u.1,u.2.1,u.2.2.1)
+      4*r^2*u.2.2.2/(√H*√D*U ((u.1,u.2.1,u.2.2.1),r*u.2.2.2))
+    let M := actualPolarMass rho S W x
+    let c' (z : PolarPoint) := (fderiv ℝ c₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ LevelParameter PolarPoint)
+    let g' (z : PolarPoint) := (fderiv ℝ g₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ LevelParameter PolarPoint)
+    (∀ᶠ p in 𝓝 p₀, ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1,
+      rad (p,z) ∈ Ioo (√a/2) S ∧
+        {r | r ∈ Icc (0:ℝ) S ∧ F ((p,z),r) < 0} = Ico 0 (rad (p,z))) ∧
+    (∀ᶠ p in 𝓝 p₀, Integrable (fun z => |c₁ (p,z)| * g₁ (p,z)) polarUnitMeasure) ∧
+    (∀ᶠ p in 𝓝 p₀, let d := p.1.2-W p.1.1
+      d ≠ 0 → movingGradient rho (p.1,x p.1) = 0 →
+        let v (q : ℝ × ℝ) := x p.1+d • q
+        let E (q : ℝ × ℝ) := normalizedReferenceExcess rho p.1.2 (p.1.1,x p.1,v q)/d^2
+        let c (q : ℝ × ℝ) := scaledRotatedMixed rho p.1.2 (p.1.1,x p.1,v q)/d
+        let g (q : ℝ × ℝ) := rotatedSeparation rho p.1.2 (p.1.1,x p.1,v q)
+        let U (q : ℝ × ℝ) := √((g q)^2+4*p.1.1^4*d^2*(c q)^2)
+        let A := {q : (ℝ × ℝ) × ℝ | H*q.1.1^2+D*q.1.2^2 ≤ S^2 ∧ q.2 ∈ Icc (0:ℝ) 1 ∧
+          E q.1-p.1.1^2*(2*(c q.1)^2/(U q.1+g q.1))*(1-q.2^2) < p.2}
+        let ν := (volume : Measure ℝ).restrict (Icc (0:ℝ) 1)
+        (∫ q, A.indicator (fun q => 4*|c q.1|/U q.1) q ∂volume.prod ν) =
+          M p) ∧
+    M p₀ =
+      32*k*(√a)^3/(3*jointSeparation rho (0,k,k)*√H) ∧
+    HasFDerivAt M
+      (∫ z, (SignType.sign (c₁ (p₀,z)) : ℝ) • (g₁ (p₀,z) • c' z) +
+        |c₁ (p₀,z)| • g' z ∂polarUnitMeasure) p₀ := by
+  classical
+  intro H D a hS p₀ chart c g U F rad c₁ g₁ Mass c' g'
+  obtain ⟨hRho,hA,_,hD,hk₀,_⟩ := moving_stationary_branch hRoot hk
+  have hH : 0 < H := mul_pos (by norm_num) hA
+  have ha : 0 < a := by dsimp [a]; positivity
+  let G := jointSeparation rho (0,k,k)
+  have hG : 0 < G := by
+    obtain ⟨_,_,hG,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk₀.ne'
+    simpa [G,movingCap] using hG
+  have hContact := actual_polar_contact_data hRoot hk hW₀ hW hx₀ hx
+  have hChart (z : ℝ × ℝ) (r : ℝ) :
+      chart ((p₀,z),r) = ((0,k,k,k),0,(r*cos z.1/√H,r*sin z.1/√D)) := (hContact z r).1
+  have hC (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 c ((p₀,z),r) := (hContact z r).2.1
+  have hU (z : ℝ × ℝ) (r : ℝ) :
+      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) = G :=
+    ⟨(hContact z r).2.2.1,(hContact z r).2.2.2.1⟩
+  have hFSmooth (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 F ((p₀,z),r) :=
+    (hContact z r).2.2.2.2.1
+  have hBase (z : ℝ × ℝ) (r : ℝ) : F ((p₀,z),r) = r^2-a :=
+    (hContact z r).2.2.2.2.2
   have hSquared := fixed_interval_polar_mass_hasFDerivAt (J := √H*√D) ha hS
     (mul_ne_zero (sqrt_ne_zero'.mpr hH) (sqrt_ne_zero'.mpr hD))
     (α := 2*D*k/√D) (by positivity) (fun z _ r _ => hFSmooth z r) (fun z _ r => hBase z r)

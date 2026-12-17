@@ -282,10 +282,10 @@ theorem polarUnitMeasure_ae_mem : ∀ᵐ z ∂polarUnitMeasure, z ∈ polarUnitB
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [ProperSpace P]
 
-theorem fixed_interval_polar_mass_hasFDerivAt
+theorem fixed_interval_polar_factors_at_contact
     {F : (P × (ℝ × ℝ)) × ℝ → ℝ} {c U : (P × (ℝ × ℝ)) × ℝ → ℝ}
-    {p₀ : P} {a R J α : ℝ}
-    (ha : 0 < a) (hR : √a < R) (hJ : J ≠ 0) (hα : α ≠ 0)
+    {p₀ : P} {a R J : ℝ}
+    (ha : 0 < a) (hR : √a < R) (hJ : J ≠ 0)
     (hF : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (√a/2) R,
       ContDiffAt ℝ 1 F ((p₀,z),r))
     (hBase : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r : ℝ,
@@ -293,21 +293,15 @@ theorem fixed_interval_polar_mass_hasFDerivAt
     (hc : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (0:ℝ) (√a),
       ContDiffAt ℝ 1 c ((p₀,z),r))
     (hU : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (0:ℝ) (√a),
-      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) ≠ 0)
-    (hcBase : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (0:ℝ) (√a),
-      c ((p₀,z),r) = α*r*sin z.1) :
+      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) ≠ 0) :
     let rad (x : P × (ℝ × ℝ)) := sSup {r ∈ Icc (√a/2) R | F (x,r) = 0}
     let c₁ (x : P × PolarPoint) := c ((x.1,x.2.1,x.2.2.1),rad (x.1,x.2.1,x.2.2.1)*x.2.2.2)
     let g₁ (x : P × PolarPoint) :=
       let k := rad (x.1,x.2.1,x.2.2.1)
       4*k^2*x.2.2.2/(J*U ((x.1,x.2.1,x.2.2.1),k*x.2.2.2))
-    let c' (z : PolarPoint) := (fderiv ℝ c₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ P PolarPoint)
-    let g' (z : PolarPoint) := (fderiv ℝ g₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ P PolarPoint)
-    (∀ᶠ p in 𝓝 p₀, Integrable (fun z => |c₁ (p,z)| * g₁ (p,z)) polarUnitMeasure) ∧
-    HasFDerivAt (fun p => ∫ z, |c₁ (p,z)| * g₁ (p,z) ∂polarUnitMeasure)
-      (∫ z, (SignType.sign (c₁ (p₀,z)) : ℝ) • (g₁ (p₀,z) • c' z) +
-        |c₁ (p₀,z)| • g' z ∂polarUnitMeasure) p₀ := by
-  intro rad c₁ g₁ c' g'
+    ∀ z ∈ polarUnitBox, rad (p₀,z.1,z.2.1) = √a ∧
+      ContDiffAt ℝ 1 c₁ (p₀,z) ∧ ContDiffAt ℝ 1 g₁ (p₀,z) := by
+  intro rad c₁ g₁
   have hr₀ := sqrt_pos.mpr ha
   have hr := show √a ∈ Ioo (√a/2) R from ⟨half_lt_self hr₀,hR⟩
   have hrData (z : ℝ × ℝ) (hz : z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1) :
@@ -341,26 +335,60 @@ theorem fixed_interval_polar_mass_hasFDerivAt
     exact hProj.prodMk (hR'.mul (by fun_prop : ContDiffAt ℝ 1 (fun x : P × PolarPoint => x.2.2.2) (p₀,z)))
   have hRunit (z : PolarPoint) (hz : z ∈ polarUnitBox) : √a*z.2.2 ∈ Icc (0:ℝ) (√a) :=
     ⟨mul_nonneg hr₀.le hz.2.2.1,mul_le_of_le_one_right hr₀.le hz.2.2.2⟩
-  apply integral_smooth_compact_weighted_abs (K := polarUnitBox)
-    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)) polarUnitMeasure_ae_mem
-  · intro z hz
-    obtain ⟨hAt,hAtDiff,_⟩ := hAt z hz
-    have h := hc (z.1,z.2.1) ⟨hz.1,hz.2.1⟩ _ (hRunit z hz)
+  intro z hz
+  obtain ⟨hAt,hAtDiff,hRadDiff⟩ := hAt z hz
+  have hBox : (z.1,z.2.1) ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1 := ⟨hz.1,hz.2.1⟩
+  refine ⟨(hrData _ hBox).1,?_,?_⟩
+  · have h := hc (z.1,z.2.1) hBox _ (hRunit z hz)
     rw [← hAt] at h
     exact h.comp (p₀,z) hAtDiff
-  · intro z hz
-    obtain ⟨hAt,hAtDiff,hRadDiff⟩ := hAt z hz
-    obtain ⟨hU,hU₀⟩ := hU (z.1,z.2.1) ⟨hz.1,hz.2.1⟩ _ (hRunit z hz)
+  · obtain ⟨hU,hU₀⟩ := hU (z.1,z.2.1) hBox _ (hRunit z hz)
     rw [← hAt] at hU hU₀
     have hNum : ContDiffAt ℝ 1 (fun x : P × PolarPoint => 4*(rad ∘ project) x^2*x.2.2.2) (p₀,z) := by
       exact (contDiffAt_const.mul (hRadDiff.pow 2)).mul
         (by fun_prop : ContDiffAt ℝ 1 (fun x : P × PolarPoint => x.2.2.2) (p₀,z))
     exact hNum.div (contDiffAt_const.mul (hU.comp (p₀,z) hAtDiff)) (mul_ne_zero hJ hU₀)
+
+theorem fixed_interval_polar_mass_hasFDerivAt
+    {F : (P × (ℝ × ℝ)) × ℝ → ℝ} {c U : (P × (ℝ × ℝ)) × ℝ → ℝ}
+    {p₀ : P} {a R J α : ℝ}
+    (ha : 0 < a) (hR : √a < R) (hJ : J ≠ 0) (hα : α ≠ 0)
+    (hF : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (√a/2) R,
+      ContDiffAt ℝ 1 F ((p₀,z),r))
+    (hBase : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r : ℝ,
+      F ((p₀,z),r) = r^2-a)
+    (hc : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (0:ℝ) (√a),
+      ContDiffAt ℝ 1 c ((p₀,z),r))
+    (hU : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (0:ℝ) (√a),
+      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) ≠ 0)
+    (hcBase : ∀ z ∈ Icc (-π) π ×ˢ Icc (0:ℝ) 1, ∀ r ∈ Icc (0:ℝ) (√a),
+      c ((p₀,z),r) = α*r*sin z.1) :
+    let rad (x : P × (ℝ × ℝ)) := sSup {r ∈ Icc (√a/2) R | F (x,r) = 0}
+    let c₁ (x : P × PolarPoint) := c ((x.1,x.2.1,x.2.2.1),rad (x.1,x.2.1,x.2.2.1)*x.2.2.2)
+    let g₁ (x : P × PolarPoint) :=
+      let k := rad (x.1,x.2.1,x.2.2.1)
+      4*k^2*x.2.2.2/(J*U ((x.1,x.2.1,x.2.2.1),k*x.2.2.2))
+    let c' (z : PolarPoint) := (fderiv ℝ c₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ P PolarPoint)
+    let g' (z : PolarPoint) := (fderiv ℝ g₁ (p₀,z)).comp (ContinuousLinearMap.inl ℝ P PolarPoint)
+    (∀ᶠ p in 𝓝 p₀, Integrable (fun z => |c₁ (p,z)| * g₁ (p,z)) polarUnitMeasure) ∧
+    HasFDerivAt (fun p => ∫ z, |c₁ (p,z)| * g₁ (p,z) ∂polarUnitMeasure)
+      (∫ z, (SignType.sign (c₁ (p₀,z)) : ℝ) • (g₁ (p₀,z) • c' z) +
+        |c₁ (p₀,z)| • g' z ∂polarUnitMeasure) p₀ := by
+  intro rad c₁ g₁ c' g'
+  have hFactors := fixed_interval_polar_factors_at_contact ha hR hJ hF hBase hc hU
+  have hr₀ := sqrt_pos.mpr ha
+  apply integral_smooth_compact_weighted_abs (K := polarUnitBox)
+    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)) polarUnitMeasure_ae_mem
+  · exact fun z hz => (hFactors z hz).2.1
+  · exact fun z hz => (hFactors z hz).2.2
   · have hd := polar_radius_sine_nonzero_ae (mul_ne_zero hα hr₀.ne')
     change ∀ᵐ z ∂polarUnitMeasure, (α*√a)*z.2.2*sin z.1 ≠ 0 at hd
     filter_upwards [polarUnitMeasure_ae_mem,hd] with z hz hd
-    change c (atRadius (p₀,z)) ≠ 0
-    rw [(hAt z hz).1,hcBase (z.1,z.2.1) ⟨hz.1,hz.2.1⟩ _ (hRunit z hz),← mul_assoc]
+    have hRunit : √a*z.2.2 ∈ Icc (0:ℝ) (√a) :=
+      ⟨mul_nonneg hr₀.le hz.2.2.1,mul_le_of_le_one_right hr₀.le hz.2.2.2⟩
+    change c ((p₀,z.1,z.2.1),rad (p₀,z.1,z.2.1)*z.2.2) ≠ 0
+    have hRadius : rad (p₀,z.1,z.2.1) = √a := (hFactors z hz).1
+    rw [hRadius,hcBase (z.1,z.2.1) ⟨hz.1,hz.2.1⟩ _ hRunit,← mul_assoc]
     exact hd
 
 

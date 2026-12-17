@@ -25,7 +25,7 @@ open MovingCapWeakGap.ContactBranchDisagreementVolume MovingCapWeakGap.ContactBr
 open MovingCapWeakGap.ContactBranchVariableGeometry MovingCapWeakGap.ContactBranchJointGeometry
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.RadialSublevel D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.PolarMass
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.TransverseData
-open private polarChart_smooth mixed_average_at_contact from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass
+open private mixed_average_at_contact from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass
 open private polar_radius_sine_nonzero_ae from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.PolarMass
 
 private theorem integral_odd_cos_poly (C₁ C₃ : ℝ) :
@@ -251,113 +251,22 @@ theorem actual_transverse_mass_jet
   have hG : 0 < G := by
     obtain ⟨_,_,hG,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk₀.ne'
     simpa [G,movingCap] using hG
+  have hContact := actual_polar_contact_data hRoot hk hW₀ hW hx₀ hx
   have hChart (z : ℝ × ℝ) (r : ℝ) :
-      chart ((p₀,z),r) = ((0,k,k,k),0,(r*cos z.1/√H,r*sin z.1/√D)) := by
-    simp [chart,polarChart,p₀,hW₀,hx₀]
-  have hChartSmooth (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 chart ((p₀,z),r) :=
-    polarChart_smooth hW hx z r
-  have hC (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 c ((p₀,z),r) := by
-    have h : ContDiffAt ℝ 1 (mixedAverage rho) (chart ((p₀,z),r)) := by
-      rw [hChart]
-      exact actual_mixed_has_smooth_derivative_average hRho hk₀.ne' _
-    exact h.comp _ (hChartSmooth z r)
-  have hg (z : ℝ × ℝ) (r : ℝ) :
-      ContDiffAt ℝ 1 g ((p₀,z),r) ∧ g ((p₀,z),r) = G := by
-    let lift (u : PolarArguments) := (chart u,(1:ℝ))
-    have hLift : ContDiffAt ℝ 1 lift ((p₀,z),r) := (hChartSmooth z r).prodMk contDiffAt_const
-    have hSeg : ContDiff ℝ 1 sampleSegment := by unfold sampleSegment sampleBase; fun_prop
-    have hBase : sampleSegment (lift ((p₀,z),r)) = (0,k,(k,k),(k,k)) := by
-      change sampleSegment (chart ((p₀,z),r),1) = _
-      rw [hChart]
-      simp [sampleSegment,sampleBase]
-    have h := cap_rotation_separation_smooth hRho hk₀
-    have hs := h.1
-    change ContDiffAt ℝ 1 (capRotationSeparation rho) (0,k,(k,k),(k,k)) at hs
-    rw [← hBase] at hs
-    refine ⟨hs.comp ((p₀,z),r) (hSeg.contDiffAt.comp ((p₀,z),r) hLift),?_⟩
-    change capRotationSeparation rho (sampleSegment (lift ((p₀,z),r))) = G
-    rw [hBase]
-    exact h.2
+      chart ((p₀,z),r) = ((0,k,k,k),0,(r*cos z.1/√H,r*sin z.1/√D)) := (hContact z r).1
+  have hC (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 c ((p₀,z),r) := (hContact z r).2.1
   have hU (z : ℝ × ℝ) (r : ℝ) :
-      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) = G := by
-    let u₀ := ((p₀,z),r)
-    let inside (u : PolarArguments) := (g u)^2+4*(u.1.1.1.1)^4*(chart u).2.1^2*(c u)^2
-    have h : inside u₀ = G^2 := by simp [inside,u₀,p₀,(hg z r).2]
-    have hSmooth : ContDiffAt ℝ 1 inside u₀ := by
-      have hg' := (hg z r).1
-      have hc' := hC z r
-      have hh := hChartSmooth z r
-      unfold inside u₀
-      fun_prop (disch := assumption)
-    refine ⟨hSmooth.sqrt (by rw [h]; positivity),?_⟩
-    change √(inside u₀) = G
-    rw [h,sqrt_sq hG.le]
-  have hFSmooth (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 F ((p₀,z),r) := by
-    let u₀ := ((p₀,z),r)
-    have hES : ContDiffAt ℝ 1 (energyAverage rho) (chart u₀) := by
-      rw [hChart]
-      exact actual_energy_has_smooth_hessian_average hRho hk₀.ne' _
-    have hE' := hES.comp u₀ (hChartSmooth z r)
-    have hDen : U u₀+g u₀ ≠ 0 := by
-      rw [(hU z r).2,(hg z r).2]
-      positivity
-    have hQuot := ((contDiffAt_const (c := (2:ℝ))).mul ((hC z r).pow 2)).div
-      ((hU z r).1.add (hg z r).1) hDen
-    have ht : ContDiffAt ℝ 1 (fun u : PolarArguments => u.1.1.1.1^2) u₀ := by fun_prop
-    have hz : ContDiffAt ℝ 1 (fun u : PolarArguments => 1-u.1.2.2^2) u₀ := by fun_prop
-    have hb : ContDiffAt ℝ 1 (fun u : PolarArguments => u.1.1.2) u₀ := by fun_prop
-    exact (hE'.sub ((ht.mul hQuot).mul hz)).sub hb
-  have hBase (z : ℝ × ℝ) (r : ℝ) : F ((p₀,z),r) = r^2-a := by
-    have hE := energy_average_at_contact hRoot hk (r*cos z.1/√H,r*sin z.1/√D)
-    change energyAverage rho (chart ((p₀,z),r)) -
-      (p₀.1.1)^2*(2*(c ((p₀,z),r))^2/(U ((p₀,z),r)+g ((p₀,z),r)))*(1-z.2^2)-p₀.2 = _
-    rw [hChart,hE]
-    simp only [p₀,zero_pow (by decide : (2:ℕ) ≠ 0),zero_mul,sub_zero,sub_left_inj]
-    change H*(r*cos z.1/√H)^2+D*(r*sin z.1/√D)^2 = r^2
-    exact D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.PolarShell.ellipse_value_via_ellipse hH hD r z.1
-  have hRad (z : ℝ × ℝ) :
-      rad (p₀,z) = √a ∧ ContDiffAt ℝ 1 rad (p₀,z) := by
-    have hSlope := smooth_radial_derivative_of_base_quadratic
-      ((hFSmooth z (√a)).differentiableAt (by simp)) (hBase z)
-    have hZero (r : ℝ) (hr' : r ∈ Icc (√a/2) S) : F ((p₀,z),r) = 0 ↔ r = √a := by
-      rw [hBase z, sub_eq_zero]
-      have hSq : (√a)^2 = a := sq_sqrt ha.le
-      have hrNonneg : 0 ≤ r := (by positivity : 0 ≤ √a/2).trans hr'.1
-      constructor
-      · intro he
-        have hProd : (r-√a)*(r+√a) = 0 := by nlinarith only [he,hSq]
-        exact sub_eq_zero.mp ((mul_eq_zero.mp hProd).resolve_right
-          (add_pos_of_nonneg_of_pos hrNonneg (sqrt_pos.mpr ha)).ne')
-      · rintro rfl
-        exact hSq
-    have h := smooth_unique_radial_root (show √a ∈ Ioo (√a/2) S from ⟨half_lt_self (sqrt_pos.mpr ha),hS⟩)
-      (hFSmooth z (√a)) (by rw [hSlope]; positivity)
-      (fun r _ => (hFSmooth z r).continuousAt) hZero
-    exact ⟨h.1,h.2.1⟩
-  let project (y : LevelParameter × PolarPoint) : LevelParameter × (ℝ × ℝ) :=
-    (y.1,y.2.1,y.2.2.1)
-  let atRadius (y : LevelParameter × PolarPoint) : PolarArguments :=
-    (project y,rad (project y)*y.2.2.2)
-  have hRD (z : PolarPoint) : ContDiffAt ℝ 1 (rad ∘ project) (p₀,z) :=
-    (hRad (z.1,z.2.1)).2.comp (p₀,z) (by unfold project; fun_prop)
-  have hAtS (z : PolarPoint) : ContDiffAt ℝ 1 atRadius (p₀,z) :=
-    (show ContDiffAt ℝ 1 project (p₀,z) by unfold project; fun_prop).prodMk
-      ((hRD z).mul (by fun_prop : ContDiffAt ℝ 1 (fun y : LevelParameter × PolarPoint => y.2.2.2) (p₀,z)))
-  have hCD (z : PolarPoint) : ContDiffAt ℝ 1 c₁ (p₀,z) := by
-    change ContDiffAt ℝ 1 (c ∘ atRadius) (p₀,z)
-    exact (hC (z.1,z.2.1) (rad (project (p₀,z))*z.2.2)).comp (p₀,z) (hAtS z)
-  have hGD (z : PolarPoint) : ContDiffAt ℝ 1 g₁ (p₀,z) := by
-    have hNum : ContDiffAt ℝ 1 (fun y : LevelParameter × PolarPoint => 4*(rad ∘ project) y^2*y.2.2.2) (p₀,z) :=
-      (contDiffAt_const.mul ((hRD z).pow 2)).mul
-        (by fun_prop : ContDiffAt ℝ 1 (fun y : LevelParameter × PolarPoint => y.2.2.2) (p₀,z))
-    have hDen := (contDiffAt_const (c := √H*√D)).mul
-      (((hU (z.1,z.2.1) (rad (project (p₀,z))*z.2.2)).1).comp (p₀,z) (hAtS z))
-    refine hNum.div hDen ?_
-    change √H*√D*U (atRadius (p₀,z)) ≠ 0
-    rw [show atRadius (p₀,z) = ((p₀,z.1,z.2.1),rad (project (p₀,z))*z.2.2) from rfl,
-      (hU (z.1,z.2.1) _).2]
-    positivity
-  have hrform (z : PolarPoint) : rad (p₀,z.1,z.2.1) = √a := (hRad (z.1,z.2.1)).1
+      ContDiffAt ℝ 1 U ((p₀,z),r) ∧ U ((p₀,z),r) = G :=
+    ⟨(hContact z r).2.2.1,(hContact z r).2.2.2.1⟩
+  have hFSmooth (z : ℝ × ℝ) (r : ℝ) : ContDiffAt ℝ 1 F ((p₀,z),r) :=
+    (hContact z r).2.2.2.2.1
+  have hBase (z : ℝ × ℝ) (r : ℝ) : F ((p₀,z),r) = r^2-a :=
+    (hContact z r).2.2.2.2.2
+  have hFactors := fixed_interval_polar_factors_at_contact (J := √H*√D) ha hS
+    (mul_ne_zero (sqrt_ne_zero'.mpr hH) (sqrt_ne_zero'.mpr hD))
+    (fun z _ r _ => hFSmooth z r) (fun z _ r => hBase z r)
+    (fun z _ r _ => hC z r)
+    (fun z _ r _ => ⟨(hU z r).1,(hU z r).2.trans_ne hG.ne'⟩)
   let b (w : ℝ) := a+b'*(w-k)
   let path (w : ℝ) : LevelParameter := ((0,w),b w)
   let v : LevelParameter := ((0,1),b')
@@ -372,9 +281,10 @@ theorem actual_transverse_mass_jet
   have hK : ∀ᵐ z ∂polarUnitMeasure, z.2.2*sin z.1 ≠ 0 := by
     simpa [polarUnitMeasure] using (polar_radius_sine_nonzero_ae (k := 1) one_ne_zero)
   have hNonzero : ∀ᵐ z ∂polarUnitMeasure, c₁ (p₀,z) ≠ 0 := by
-    filter_upwards [hK] with z hz
+    filter_upwards [hK,polarUnitMeasure_ae_mem] with z hz hBox
     change c ((p₀,z.1,z.2.1),rad (p₀,z.1,z.2.1)*z.2.2) ≠ 0
-    rw [hrform z]
+    have hRadius : rad (p₀,z.1,z.2.1) = √a := (hFactors z hBox).1
+    rw [hRadius]
     change mixedAverage rho (chart ((p₀,z.1,z.2.1),√a*z.2.2)) ≠ 0
     rw [hChart,mixed_average_at_contact hRoot hk]
     change (2*D)*k*(√a*z.2.2*sin z.1/√D) ≠ 0
@@ -403,7 +313,7 @@ theorem actual_transverse_mass_jet
       ring
   have hMass := (actual_fixed_interval_polar_mass_hasFDerivAt hRoot hk hW₀ hW hx₀ hx hS).2.2.2.2
   have hResult := weighted_polar_derivative_of_path ho hPath
-    (fun z _ => hCD z) (fun z _ => hGD z) hPoint hNonzero hMass
+    (fun z hz => (hFactors z hz).2.1) (fun z hz => (hFactors z hz).2.2) hPoint hNonzero hMass
   change HasDerivAt (fun w => actualPolarMass rho S W x (path w))
     (∫ z, pder z ∂polarUnitMeasure) k at hResult
   have hInt := transverse_cutoff_density_integral (G := G) (k := k) (b := b') hH ha
