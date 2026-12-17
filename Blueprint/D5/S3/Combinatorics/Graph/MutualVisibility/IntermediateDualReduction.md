@@ -40,25 +40,7 @@ Conversely, select only the literals made true by a satisfying assignment. Every
 
 The exact count satisfies N + 2mu + 6m = 2nd + 3mp + D + 2, and N is at most 4(n + m + 20)³. With unary headers consisting of N and k ones each followed by a zero and a full row-major adjacency matrix, the prescribed bit length N + 1 + k + 1 + N² is at most 36(n + m + 20)⁶.
 
-**Theorem 1.3 (Exact-three CNF words).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction.encoded_exact_three_iff_dual`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction.encoded_exact_three_iff_dual` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Serafino Cicerone (2026). *Co-degree conditions for fault-tolerant mutual-visibility problems in graphs of diameter two*. DOI: [10.48550/arXiv.2612.20000](https://doi.org/10.48550/arXiv.2612.20000). URL: <https://arxiv.org/abs/2612.20000v1>.
-
-*Commentary.*
-
-The source word starts with the unary clause count. Each clause encodes its unary length, then its literals in order. Each literal begins with its sign bit, one for positive, followed by its unary variable index. Each unary numeral ends in a zero.
-
-The word is in the satisfiable exact-three language exactly when it encodes a well-formed clause list whose constructed graph has a dual set at its prescribed fault level. Preserve the original clause and slot order and append one all-negative clause on three fresh variables. Extending an assignment by setting these variables false satisfies the appended clause, and restricting a graph-derived assignment satisfies the original list. The appended clause also gives the empty formula a valid constructor input.
-
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction.DualShortest`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction.constructor_correct`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction.encoded_exact_three_iff_dual`
-- Dependency: [D5/S0/Computability/BinaryMachine/UnaryWords](../../../../S0/Computability/BinaryMachine/UnaryWords.md)
