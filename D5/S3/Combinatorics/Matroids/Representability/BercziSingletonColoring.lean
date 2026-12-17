@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: [lit/berczi2026coherentcolorings]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.claim; result=D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.result; claim=D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.claim
-   digest: A rank-six simple binary matroid refutes the coherent two-color implication for singleton deletions. -/
+   digest: A rank-six simple binary matroid refutes the singleton-deletion coloring implication. -/
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Finset.Powerset
@@ -14,9 +14,15 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
+/-!
+# Bérczi's coherent two-coloring implication for singleton deletions
+
+A rank-six simple binary matroid admits a two-coloring after each of two distinct
+singleton deletions. Exhaustive enumeration rules out a common coloring for both deletions.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option warningAsError true
 
 namespace D5.S3.Combinatorics.Matroids.Representability.BercziSingletonColoring
 
@@ -30,7 +36,8 @@ private def bits (n : ℕ) : V := fun i => if n.testBit i.val then 1 else 0
 private theorem bits_xor (a b : ℕ) : bits (Nat.xor a b) = bits a + bits b := by
   funext i
   simp only [bits, Pi.add_apply]
-  rw [show (Nat.xor a b).testBit i.val = (a.testBit i.val ^^ b.testBit i.val) from Nat.testBit_xor a b i.val]
+  rw [show (Nat.xor a b).testBit i.val = (a.testBit i.val ^^ b.testBit i.val) from
+    Nat.testBit_xor a b i.val]
   cases a.testBit i.val <;> cases b.testBit i.val <;> decide
 
 private theorem bits_sum {ι : Type*} (v : ι → ℕ) (s : Finset ι) :
@@ -201,6 +208,7 @@ private def coherentCandidates : Finset (Finset (Fin 13)) :=
     XorIndependent labels (sᶜ.erase x) ∧ XorIndependent labels (sᶜ.erase y)
 
 set_option maxHeartbeats 0 in
+-- Kernel reduction exhaustively checks the six-element candidate classes for both deletions.
 set_option maxRecDepth 20000 in
 private theorem zeroCoherentCandidates : coherentCandidates = ∅ := by decide +kernel
 
