@@ -47,7 +47,7 @@ private theorem eigenvalueGap_smooth_four {rho k : ℝ} (hRho : rho ∈ Ioo 0 1)
   unfold eigenvalueGap
   exact ((hSep.pow 2).add (contDiffAt_const.mul (((hTime.pow 2).mul hM).pow 2))).sqrt hArg.ne'
 
-private theorem referenceSmooth_four {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+theorem referenceSmooth_four {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
     ContDiffAt ℝ 4 (fun p : CapRotation =>
       normalizedReferenceExcess rho p.2.1 (p.1,p.2.2.1,p.2.2.2))
       (0,k,(k,k),(k,k)) := by
@@ -118,7 +118,7 @@ private theorem actual_mixed_has_second_order_derivative_average {rho k : ℝ}
     exact cap_rotation_smooth hRho hk
   exact (((hMixed.fderiv_right (m := 2) (by norm_num)).comp o hSegment).clm_apply hDirection)
 
-private theorem polarChart_smooth_two {H D k a : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
+theorem polarChart_smooth_two {H D k a : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hW : ContDiffAt ℝ 2 W 0) (hx : ContDiffAt ℝ 2 x (0,k))
     (z : ℝ × ℝ) (r : ℝ) :
     ContDiffAt ℝ 2 (polarChart (H := H) (D := D) W x) ((((0,k),a),z),r) := by
@@ -129,7 +129,7 @@ private theorem polarChart_smooth_two {H D k a : ℝ} {W : ℝ → ℝ} {x : ℝ
   unfold polarChart
   fun_prop (disch := assumption)
 
-private theorem cap_rotation_separation_smooth_two {rho k : ℝ}
+theorem cap_rotation_separation_smooth_two {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : 0 < k) :
     let o : CapRotation := (0,k,(k,k),(k,k))
     ContDiffAt ℝ 2 (capRotationSeparation rho) o ∧
@@ -253,7 +253,7 @@ open Filter Set Metric
 open scoped Topology ContDiff
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.RadialSublevel
 
-private theorem smooth_unique_radial_root_two {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+theorem smooth_unique_radial_root_two {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [CompleteSpace X] {F : X × ℝ → ℝ} {x₀ : X} {r₀ a b : ℝ}
     (hr : r₀ ∈ Ioo a b) (hF : ContDiffAt ℝ 2 F (x₀,r₀))
     (hRad : fderiv ℝ F (x₀,r₀) (0,1) ≠ 0)
