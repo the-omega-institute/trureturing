@@ -47,8 +47,7 @@ theorem faceEnergyInterval_certified {rho k : ℝ} (hRoot : anchorRadialNumerato
   have hInputs : FaceReplay.Inputs env :=
     faceInputs_certified hRoot hk (certifiedStationaryDepth hRoot hk)
   have hP := FaceReplay.bound899 env hInputs
-  have hEq : FaceReplay.term899 env = FaceReplayShape.term899 env := rfl
-  rw [hEq, faceEnergy_shape rho k s slope] at hP
+  rw [faceEnergy_shape rho k s slope] at hP
   exact rayExpression_energy_bounds hP (cutoffOffsetBounds_certified hRoot hk)
 
 theorem faceLevelInterval_certified {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)

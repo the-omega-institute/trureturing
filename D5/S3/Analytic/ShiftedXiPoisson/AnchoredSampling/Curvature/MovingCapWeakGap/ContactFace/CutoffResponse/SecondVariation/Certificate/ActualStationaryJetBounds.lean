@@ -25,21 +25,4 @@ theorem stationarySeries_constantCoeff_zero
       simp
     simp [h]
 
-def actualStationaryJetBounds (profile : JetBounds (Fin 4)) (diagonal : Fin 2 → Bounds)
-    (bits : ℕ) : Fin 2 → JetBounds (Fin 2) :=
-  JetBounds.stationarySeries (fun i => profile.pderiv (if i = 0 then 2 else 3)) diagonal 4 bits 3
-
-theorem actualStationaryJetBounds_sound {rho k : ℝ} {profile : JetBounds (Fin 4)}
-    {diagonal : Fin 2 → Bounds} {bits : ℕ}
-    (hProfile : profile.Encloses (profileExpression rho k).series 5)
-    (hDiagonal : ∀ i, (diagonal i).Holds (stationaryCurvature rho i))
-    (hNonzero : ∀ i, (diagonal i).avoidsZero = true)
-    (i : Fin 2) :
-    (actualStationaryJetBounds profile diagonal bits i).Encloses
-      (_root_.stationarySeries (stationaryGradientSeries rho k) (stationaryCurvature rho) 3 i) 4 :=
-  JetBounds.stationarySeries_sound
-    (fun j => JetBounds.pderiv_sound hProfile (if j = 0 then 2 else 3)) hDiagonal hNonzero
-    (stationarySeries_constantCoeff_zero _ _) 3 i
-
-
 end NymanTaylor

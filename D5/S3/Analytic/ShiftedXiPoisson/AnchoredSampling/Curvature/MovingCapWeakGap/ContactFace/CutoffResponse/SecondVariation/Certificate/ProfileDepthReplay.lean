@@ -53,15 +53,4 @@ theorem curvatureCertifiedFromRoot {rho k : ℝ} (hRoot : anchorRadialNumerator 
   · norm_num [stationaryCurvature, curvatureIntervals, Bounds.Holds]
     constructor <;> linarith [hD.1,hD.2]
 
-def depthIntervals : Fin 2 → JetBounds (Fin 2) :=
-  actualStationaryJetBounds intervals491 curvatureIntervals 112
-
-theorem depthCertifiedFromRoot {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
-    (hDepth : k = (3 * leadingGap rho 1 / (2 * anchorScaleCoefficient rho 1)) ^ ((5 : ℝ)⁻¹)) :
-    ∀ i : Fin 2, (depthIntervals i).Encloses
-      (_root_.stationarySeries (stationaryGradientSeries rho k) (stationaryCurvature rho) 3 i) 4 := by
-  exact actualStationaryJetBounds_sound (profileCertifiedFromRoot hRoot hDepth)
-    (curvatureCertifiedFromRoot hRoot hDepth) (by intro i; fin_cases i <;> decide +kernel)
-
-
 end NymanTaylor.ProfileReplay

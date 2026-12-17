@@ -195,7 +195,5 @@ theorem bound899 (env : Environment) (input : Inputs env) :
     intervals899.Encloses (FaceReplayShape.term899 env).series 5 :=
   jetTableRefines_sound (JetBounds.add_sound (bound894 env input) (bound898 env input)) (by decide +kernel)
 
-abbrev term899 (env : Environment) : TaylorExpression (Fin 3) := FaceReplayShape.term899 env
-
 end
 end NymanTaylor.FaceReplay

@@ -97,7 +97,8 @@ noncomputable def cancellationRayFamily :
 
 set_option linter.style.longLine false in
 noncomputable def cancellationRayAudit :
-    Contract.Registration (@cancellation_ray_certified) (Realization signature) Unit Unit where
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@cancellation_ray_certified) (Realization signature) Unit Unit where
   unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.CancellationRayCertified.cancellation_ray_certified.audit
   realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.CancellationRayCertified.cancellationRayFamily
   realizationSource := none

@@ -20,14 +20,6 @@ theorem jetTableRefines_sound {d n : ℕ} {computed candidate : JetBounds (Fin d
   intro m hm
   exact Bounds.of_refines (h m hm) ((List.all_eq_true.mp check) m ((mem_monomialWindow m).mpr hm))
 
-def replayMul {d : ℕ} (n : ℕ) (lhs rhs candidate : JetBounds (Fin d)) : Bool :=
-  jetTableRefines n (lhs.mul rhs) candidate
-
-theorem replayMul_sound {d n : ℕ} {lhs rhs candidate : JetBounds (Fin d)}
-    {p q : MvPowerSeries (Fin d) ℝ} (hp : lhs.Encloses p n) (hq : rhs.Encloses q n)
-    (check : replayMul n lhs rhs candidate = true) : candidate.Encloses (p*q) n :=
-  jetTableRefines_sound (JetBounds.mul_sound hp hq) check
-
 def replayReciprocal {d : ℕ} (n : ℕ) (input candidate : JetBounds (Fin d)) : Bool :=
   (input 0).avoidsZero && (monomialWindow d n).all fun m =>
     let computed := if m = 0 then (input 0).inv

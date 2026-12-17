@@ -285,9 +285,5 @@ theorem bound917 (env : Environment) (input : Inputs env) :
     intervals917.Encloses (NodeReplayShape.term917 env).series 5 :=
   jetTableRefines_sound (JetBounds.sub_sound (bound912 env input) (bound916 env input)) (by decide +kernel)
 
-abbrev term899 (env : Environment) : TaylorExpression (Fin 3) := NodeReplayShape.term899 env
-abbrev term910 (env : Environment) : TaylorExpression (Fin 3) := NodeReplayShape.term910 env
-abbrev term917 (env : Environment) : TaylorExpression (Fin 3) := NodeReplayShape.term917 env
-
 end
 end NymanTaylor.NodeReplay0100

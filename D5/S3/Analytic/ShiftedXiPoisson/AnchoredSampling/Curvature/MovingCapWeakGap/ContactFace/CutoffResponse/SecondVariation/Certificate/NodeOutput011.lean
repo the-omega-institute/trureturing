@@ -21,34 +21,31 @@ private theorem E0_shape (rho k : ℝ) :
     let v := ruleDirection rho false true true
     let p := (√(contactLevel rho)*radialNode false) • v
     let env := NodeReplayShape.nodeEnv rho k (contactSlope rho k) (cancellingSlope rho k) p v
-    NodeReplay0110.term899 env =
+    NodeReplayShape.term899 env =
       (rayExpression rho k (contactSlope rho k) (cancellingSlope rho k) p v 0).1 := by
   intro v p env
-  have hShape : NodeReplay0110.term899 env = NodeReplayShape.term899 env := rfl
   have hReadout := NodeReplayShape.trace_shape rho k (contactSlope rho k) (cancellingSlope rho k) p v
-  exact hShape.trans (congrArg (·.1) hReadout)
+  exact congrArg (·.1) hReadout
 
 private theorem C0_shape (rho k : ℝ) :
     let v := ruleDirection rho false true true
     let p := (√(contactLevel rho)*radialNode false) • v
     let env := NodeReplayShape.nodeEnv rho k (contactSlope rho k) (cancellingSlope rho k) p v
-    NodeReplay0110.term910 env =
+    NodeReplayShape.term910 env =
       (rayExpression rho k (contactSlope rho k) (cancellingSlope rho k) p v 0).2.1 := by
   intro v p env
-  have hShape : NodeReplay0110.term910 env = NodeReplayShape.term910 env := rfl
   have hReadout := NodeReplayShape.trace_shape rho k (contactSlope rho k) (cancellingSlope rho k) p v
-  exact hShape.trans (congrArg (·.2.1) hReadout)
+  exact congrArg (·.2.1) hReadout
 
 private theorem G0_shape (rho k : ℝ) :
     let v := ruleDirection rho false true true
     let p := (√(contactLevel rho)*radialNode false) • v
     let env := NodeReplayShape.nodeEnv rho k (contactSlope rho k) (cancellingSlope rho k) p v
-    NodeReplay0110.term917 env =
+    NodeReplayShape.term917 env =
       (rayExpression rho k (contactSlope rho k) (cancellingSlope rho k) p v 0).2.2 := by
   intro v p env
-  have hShape : NodeReplay0110.term917 env = NodeReplayShape.term917 env := rfl
   have hReadout := NodeReplayShape.trace_shape rho k (contactSlope rho k) (cancellingSlope rho k) p v
-  exact hShape.trans (congrArg (·.2.2) hReadout)
+  exact congrArg (·.2.2) hReadout
 
 private theorem trace0_checked {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
@@ -79,23 +76,21 @@ private theorem C1_shape (rho k : ℝ) :
     let v := ruleDirection rho false true true
     let p := (√(contactLevel rho)*radialNode true) • v
     let env := NodeReplayShape.nodeEnv rho k (contactSlope rho k) (cancellingSlope rho k) p v
-    NodeReplay0111.term910 env =
+    NodeReplayShape.term910 env =
       (rayExpression rho k (contactSlope rho k) (cancellingSlope rho k) p v 0).2.1 := by
   intro v p env
-  have hShape : NodeReplay0111.term910 env = NodeReplayShape.term910 env := rfl
   have hReadout := NodeReplayShape.trace_shape rho k (contactSlope rho k) (cancellingSlope rho k) p v
-  exact hShape.trans (congrArg (·.2.1) hReadout)
+  exact congrArg (·.2.1) hReadout
 
 private theorem G1_shape (rho k : ℝ) :
     let v := ruleDirection rho false true true
     let p := (√(contactLevel rho)*radialNode true) • v
     let env := NodeReplayShape.nodeEnv rho k (contactSlope rho k) (cancellingSlope rho k) p v
-    NodeReplay0111.term917 env =
+    NodeReplayShape.term917 env =
       (rayExpression rho k (contactSlope rho k) (cancellingSlope rho k) p v 0).2.2 := by
   intro v p env
-  have hShape : NodeReplay0111.term917 env = NodeReplayShape.term917 env := rfl
   have hReadout := NodeReplayShape.trace_shape rho k (contactSlope rho k) (cancellingSlope rho k) p v
-  exact hShape.trans (congrArg (·.2.2) hReadout)
+  exact congrArg (·.2.2) hReadout
 
 private theorem trace1_checked {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹)) :
