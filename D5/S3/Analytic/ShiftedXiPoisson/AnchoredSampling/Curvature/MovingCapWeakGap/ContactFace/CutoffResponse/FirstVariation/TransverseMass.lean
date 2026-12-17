@@ -47,7 +47,7 @@ private theorem integral_odd_cos_poly (C₁ C₃ : ℝ) :
       (hC.intervalIntegrable (-π) 0) (hC.intervalIntegrable 0 π), ← hShift,hInt]
   ring
 
-private theorem polar_odd_mixed_moment (F : ℝ → ℝ) (C₁ C₃ : ℝ) :
+theorem polar_odd_mixed_moment (F : ℝ → ℝ) (C₁ C₃ : ℝ) :
     (∫ z : PolarPoint, (|sin z.1| * (C₁*cos z.1 + C₃*(cos z.1)^3)) * F z.2.2 ∂polarUnitMeasure) = 0 := by
   unfold polarUnitMeasure
   rw [integral_prod_mul (fun θ => |sin θ| * (C₁ * cos θ + C₃ * (cos θ)^3))
@@ -157,7 +157,7 @@ private theorem integral_weighted_derivative_apply
   filter_upwards with z
   simp [L]
 
-private theorem weighted_polar_derivative_of_path
+theorem weighted_polar_derivative_of_path
     {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {o : P} {k : ℝ} {path : ℝ → P} {v : P} {c g : P × PolarPoint → ℝ}
     (ho : path k = o) (hPath : HasDerivAt path v k)

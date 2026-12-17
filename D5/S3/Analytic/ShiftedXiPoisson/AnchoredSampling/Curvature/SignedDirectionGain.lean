@@ -81,10 +81,14 @@ private theorem radial_numerator_slope {rho g : ℝ} (hrho : anchorRadialNumerat
   linear_combination -hrho
 
 open FiniteScaleGapComparison
-open private normalized_anchor_hessian_formula hessianQuadraticNumerator meanEntry gapEntry from
+open private normalized_anchor_hessian_formula hessianQuadraticNumerator from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
-open private D mixedCoefficient mixed_decomposition from
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapAnchorRadial
+  (meanEntry gapEntry)
+open private mixedCoefficient mixed_decomposition from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (D)
 
 noncomputable def coordinateMixed (f : (ℝ × ℝ) → ℝ) (x : ℝ × ℝ) : ℝ :=
   (lineHessian f x (0,1)-lineHessian f x (1,0))/2
@@ -358,8 +362,10 @@ private theorem actual_diagonal_limit {rho z : ℝ} (hr : rho ∈ Ioo 0 1) (hz :
 
 open private rationalDomain isOpen_rationalDomain normalizeCost_slice_smoothOn from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.WeightedCappedLimit
-open private meanDiagonal gapDiagonal diagonals_at_zero_gap from
+open private diagonals_at_zero_gap from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap.Anchor
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.FixedCapWeakGap
+  (meanDiagonal gapDiagonal)
 
 noncomputable def meanDirection : ℝ × ℝ := (Real.sqrt 2/2,Real.sqrt 2/2)
 noncomputable def gapDirection : ℝ × ℝ := (-(Real.sqrt 2/2),Real.sqrt 2/2)

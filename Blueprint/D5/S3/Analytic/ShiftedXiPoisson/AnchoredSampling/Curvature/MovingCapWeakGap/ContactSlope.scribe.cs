@@ -12,6 +12,15 @@ internal sealed class ContactSlopeDocument : IScribeDocumentDefinition
         H("First-order motion at the radial threshold"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("stationary-gradient-time-jet"),
+                DeclarationHandle.Create(Curvature + "MovingCapWeakGap/ContactSlope.stationary_gradient_time_jet"),
+                H("Time derivative of the gradient on the zero-time stationary line"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("For radial parameter ρ in (0,1) and positive balanced depth k, the time derivative of the gradient at the fixed depth pair (k,w) has components 10Akw and k²α+γ/k³. Here α=7A−ρA′ and γ=2b−ρb′, with the cap derivatives taken at mean depth one. Balance means 2Ak⁵=3b. The second component is independent of the offset w."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("moving-cap-contact-slope"),
                 DeclarationHandle.Create(Curvature + "MovingCapWeakGap/ContactSlope.moving_cap_contact_slope"),
                 H("Exact derivative and interior side at the nominal offset"),

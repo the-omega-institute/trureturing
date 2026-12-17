@@ -77,7 +77,7 @@ private theorem eval_second (p : ℝ[X]) (x : ℝ) :
   have h : deriv (fun t => p.eval t) = fun t => p.derivative.eval t := funext fun _ => p.deriv
   rw [h, Polynomial.deriv]
 
-private def meanEntry (c g : ℝ) : ℝ :=
+def meanEntry (c g : ℝ) : ℝ :=
   g^6*c^3 + 6*g^4*c^4 - 22*g^4*c^3 + 18*g^4*c^2 - g^4*c
     + 36*g^2*c^4 - 99*g^2*c^3 + 108*g^2*c^2 - 74*g^2*c + 24*g^2
     + 6*c^4 - 24*c^3 + 66*c^2 - 69*c + 24
@@ -86,7 +86,7 @@ private def mixedEntry (c g : ℝ) : ℝ :=
   (1-c) * (-g^5*c^2 + 24*g^3*c^3 - 42*g^3*c^2 + 20*g^3*c - 8*g^3
     + 24*g*c^3 - 53*g*c^2 + 76*g*c - 40*g)
 
-private def gapEntry (c g : ℝ) : ℝ :=
+def gapEntry (c g : ℝ) : ℝ :=
   (1-c)^2 * (6*g^4*c^2 - 3*g^4*c + 36*g^2*c^2 - 38*g^2*c + 40*g^2
     + 6*c^2 - 7*c + 8)
 
