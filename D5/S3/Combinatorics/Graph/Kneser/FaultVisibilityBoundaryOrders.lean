@@ -6,6 +6,7 @@
    utility: none
    digest: Exact mutual and outer Kneser visibility at the orders k+7 and k+8. -/
 
+import D5.S3.Combinatorics.Graph.Kneser.CiceroneHighFaultMutualCounting
 import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Star
@@ -63,35 +64,19 @@ private theorem tripleFeasible_compl (hn : k + 7 ≤ n) (Y : Finset (Edge n)) :
     have h := pair_partition Y (pairs T)
     rw [heq, card_pairs, hT] at h
     exact h
-  have hres (T : Finset (Fin n)) (hT : T.card = 3) :
-      (residual (univ \ Y) T).card = commonNeighborCount n - (residual Y T).card := by
-    let P := pairs (univ \ T)
-    have hmem (e : Edge n) : e ∈ P ↔ Disjoint e.val T := by
-      simp only [P, mem_pairs, Finset.subset_iff, mem_sdiff, mem_univ, true_and,
-        Finset.disjoint_left]
-    have hsel : residual (univ \ Y) T = P \ Y := by
-      ext e
-      simp only [mem_filter, mem_sdiff, mem_univ, true_and, hmem, and_comm]
-    have homit : Y ∩ P = residual Y T := by
-      ext e
-      simp only [mem_inter, mem_filter, hmem, and_comm]
-    rw [hsel, card_sdiff, homit]
-    dsimp only [P]
-    rw [card_pairs, card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin, hT,
-      commonNeighborCount]
   have hb := budget hn
   constructor
   · intro h T hT ha
     have h' := h T hT (show t ≤ ((univ \ Y).filter (fun e => e.val ⊆ T)).card by
       have := hact T hT
       omega)
-    rw [hres T hT] at h'
+    have hres := residual_complement_count Y hT
     omega
   · intro h T hT ha
     have h' := h T hT (show t + (internal Y T).card ≤ 3 by
       have := hact T hT
       omega)
-    rw [hres T hT]
+    have hres := residual_complement_count Y hT
     omega
 
 /-- Transport a ground pair along an embedding of ground vertices. -/
@@ -227,7 +212,6 @@ private theorem graphOmissions_degree (G : SimpleGraph (Fin n)) [DecidableRel G.
 private theorem star_omissions_eq (v : Fin n) :
     graphOmissions (SimpleGraph.starGraph v) = univ.filter (fun e => v ∈ e.val) := by
   ext e
-  obtain ⟨a, b, hab, he⟩ := card_eq_two.mp e.property
   simp only [graphOmissions, mem_filter, mem_univ, true_and, mem_map, mem_attach]
   constructor
   · rintro ⟨z, rfl⟩
@@ -239,10 +223,10 @@ private theorem star_omissions_eq (v : Fin n) :
       · exact Sym2.mem_toFinset.mpr (Sym2.mem_mk_left _ _)
       · exact Sym2.mem_toFinset.mpr (Sym2.mem_mk_right _ _)
   · intro hv
-    have hv' : v = a ∨ v = b := by simpa [he] using hv
-    have hadj : (SimpleGraph.starGraph v).Adj a b :=
-      SimpleGraph.starGraph_adj.mpr ⟨hab, hv'.elim (Or.inl ∘ Eq.symm) (Or.inr ∘ Eq.symm)⟩
-    exact ⟨⟨s(a, b), SimpleGraph.mem_edgeFinset.mpr hadj⟩,
+    obtain ⟨w, hwv, he⟩ := CiceroneHighFaultMutualCounting.other_endpoint hv
+    have hadj : (SimpleGraph.starGraph v).Adj v w :=
+      SimpleGraph.starGraph_adj.mpr ⟨hwv.symm, Or.inl rfl⟩
+    exact ⟨⟨s(v, w), SimpleGraph.mem_edgeFinset.mpr hadj⟩,
       Subtype.ext (Sym2.toFinset_mk_eq.trans he.symm)⟩
 
 private theorem fan_card (v : Fin n) :
@@ -270,23 +254,14 @@ private theorem meets_active_mutual (hn : 3 ≤ n) (Y : Finset (Edge n))
   let F := (univ : Finset (Edge n)).filter (fun e => v ∈ e.val)
   let L := F \ Y
   have hF : F.card = n - 1 := fan_card v
-  have hremaining (e : Edge n) (he : e ∈ F) : ∃ a, e.val.erase v = {a} :=
-    card_eq_one.mp (by rw [card_erase_of_mem (mem_filter.mp he).2, e.property])
-  have hrestore (e : Edge n) (he : e ∈ F) {a : Fin n} (ha : e.val.erase v = {a}) :
-      a ≠ v ∧ e.val = {v, a} := by
-    have hne : v ∉ e.val.erase v := notMem_erase _ _
-    rw [ha, mem_singleton] at hne
-    exact ⟨Ne.symm hne, by simpa only [ha] using (insert_erase (mem_filter.mp he).2).symm⟩
   have hpart := card_sdiff_add_card_inter F Y
   have hI : (F ∩ Y).card ≤ Y.card := card_le_card inter_subset_right
   by_cases hL : 1 < L.card
   · obtain ⟨e, he, g, hg, heg⟩ := one_lt_card.mp hL
     obtain ⟨heF, heY⟩ := mem_sdiff.mp he
     obtain ⟨hgF, hgY⟩ := mem_sdiff.mp hg
-    obtain ⟨a, ha⟩ := hremaining e heF
-    obtain ⟨hav, hea⟩ := hrestore e heF ha
-    obtain ⟨b, hb⟩ := hremaining g hgF
-    obtain ⟨hbv, hgb⟩ := hrestore g hgF hb
+    obtain ⟨a, hav, hea⟩ := CiceroneHighFaultMutualCounting.other_endpoint (mem_filter.mp heF).2
+    obtain ⟨b, hbv, hgb⟩ := CiceroneHighFaultMutualCounting.other_endpoint (mem_filter.mp hgF).2
     have hab : a ≠ b := fun h => heg (Subtype.ext (hea.trans (h ▸ hgb.symm)))
     let T : Finset (Fin n) := {v, a, b}
     have hT : T.card = 3 := by simp [T, hav.symm, hbv.symm, hab]
@@ -297,8 +272,7 @@ private theorem meets_active_mutual (hn : 3 ≤ n) (Y : Finset (Edge n))
     have hLpos : 0 < L.card := by change L.card + (F ∩ Y).card = _ at hpart; omega
     obtain ⟨e, he⟩ := card_pos.mp hLpos
     obtain ⟨heF, heY⟩ := mem_sdiff.mp he
-    obtain ⟨a, ha⟩ := hremaining e heF
-    obtain ⟨hav, hea⟩ := hrestore e heF ha
+    obtain ⟨a, hav, hea⟩ := CiceroneHighFaultMutualCounting.other_endpoint (mem_filter.mp heF).2
     have hEq : F ∩ Y = Y := eq_of_subset_of_card_le inter_subset_right (by
       change L.card + (F ∩ Y).card = _ at hpart
       omega)
