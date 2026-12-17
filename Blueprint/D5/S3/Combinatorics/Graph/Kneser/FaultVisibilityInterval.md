@@ -2,7 +2,7 @@
 
 ## Abstract
 
-For natural k and n with 60 ≤ k, 61 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, the attained mutual and outer fault-visibility maxima in K(n, 2) are (n choose 2) − k − 7 and (n choose 2) − k − 10, respectively.
+For natural k and n with 59 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, the attained mutual and outer fault-visibility maxima in K(n, 2) are (n choose 2) − k − 7 and (n choose 2) − k − 10, respectively.
 
 This interval lies within Problem 1 of Cicerone (arXiv:2612.20000v1). Vertices of K(n, 2) are ground pairs, adjacent when disjoint. Distinct nonadjacent vertices have a ground triple as their union. Their original shortest paths have length two, with one possible internal vertex for each ground pair disjoint from the triple. A triple requiring the visibility condition must leave at least k + 1 omitted pairs disjoint from it.
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.mutual
 
 *Commentary.*
 
-For natural k and n with 60 ≤ k, 61 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, the greatest attainable cardinality under MutualShortest is (n choose 2) − k − 7. The condition applies to distinct nonadjacent pairs of selected vertices, so a ground triple is active when it contains at least two selected pairs.
+For natural k and n with 59 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, the greatest attainable cardinality under MutualShortest is (n choose 2) − k − 7. The condition applies to distinct nonadjacent pairs of selected vertices, so a ground triple is active when it contains at least two selected pairs.
 
 For the upper bound, thin a putative larger selection to k + 6 omissions. An active triple can meet at most five omitted edges. If the omitted graph has no universal vertex, every vertex belongs to an active triple. A vertex with two nonneighbors can use both. If a vertex has a unique nonneighbor, their nonedge extends to an active triple because the two endpoints cannot both be adjacent to every other vertex under the edge budget. Thus the maximum degree is at most five. The degree sum forces at least seventeen vertices of degree at least two, including an independent triple that meets at least six edges.
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval.outer_
 
 *Commentary.*
 
-For natural k and n with 60 ≤ k, 61 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, the greatest attainable cardinality under OuterShortest is (n choose 2) − k − 10. The condition applies to distinct nonadjacent pairs with at least one selected endpoint, so a ground triple is active when it contains at least one selected pair.
+For natural k and n with 59 ≤ n, n ≤ k + 3, and k + 10 ≤ ⌊3n/2⌋, the greatest attainable cardinality under OuterShortest is (n choose 2) − k − 10. The condition applies to distinct nonadjacent pairs with at least one selected endpoint, so a ground triple is active when it contains at least one selected pair.
 
 Thin a putative larger selection to k + 9 omissions. Every vertex belongs to an active triple, giving omitted degree at most eight. An active triple can meet at most eight omitted edges. The degree sum first supplies at least eleven vertices of degree at least two. Extending any vertex to an independent triple with one such vertex reduces the degree cap to six. The degree sum then gives at least fifteen vertices of degree at least two. Both extra vertices can now have degree at least two, reducing the cap to four.
 
