@@ -34,7 +34,7 @@ abbrev arena : Arena.{1, 0, 0, 0, 0} where
   signature := recoverySignature
   Law R := ∀ {α : Type} {ranking : List α} {before : α → α → Bool}
     {chain : ℕ → α} {c p : ℕ},
-    0 < p → (2 * p + 3) * p ≤ c → ranking.Nodup →
+    0 < p → (2 * p + 3) * p ≤ c →
     (∀ i ≤ c, chain i ∈ ranking) → (∀ u, before u u = false) →
     (∀ {u v w}, before u v = true → before v w = true → before u w = true) →
     (∀ {i j}, i < j → j ≤ c → before (chain i) (chain j) = true) →
@@ -53,7 +53,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
   obtain ⟨h, path, members, found, _⟩ :=
     law (ranking := rank) (before := before) (chain := vertex) (c := 5) (p := 1)
-      (by decide) (by decide) (List.nodup_finRange 6) (by simp [rank])
+      (by decide) (by decide) (by simp [rank])
       (by simp [before]) (by
         intro u v w uv vw
         simpa only [before, decide_eq_true_eq] using
@@ -114,7 +114,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 1, 2, 3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "arg", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 5
       functionOperand := false

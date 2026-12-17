@@ -802,11 +802,8 @@ def assemble {c : Nat} (ranking : List α) (before : α → α → Bool)
 
 private theorem assemble_contains_chain {ranking : List α} {before : α → α → Bool}
     {chain : Nat → α} {c h p : Nat} {path : List (Cut c)}
-    (distinct : ranking.Nodup)
     (ranked : ∀ i ≤ c, chain i ∈ ranking)
-    (trans : ∀ {u v w}, before u v = true → before v w = true → before u w = true)
     (chainOrder : ∀ {i j}, i < j → j ≤ c → before (chain i) (chain j) = true)
-    (height : h < ranking.length)
     (accepted : AcceptedPath (intervalCount ranking before chain) h p path)
     {j : Nat} (hj : j ≤ c) :
     chain j ∈ assemble ranking before chain h path := by
@@ -817,15 +814,13 @@ private theorem assemble_contains_chain {ranking : List α} {before : α → α 
   · apply List.mem_append_right
     apply List.mem_flatMap.2
     refine ⟨pair, hpair, ?_⟩
-    have fixed := transition_has_fixed_padded (before := before) (chain := chain) distinct trans chainOrder height
-      (accepted.2.2.2 pair hpair)
-    apply fixed.2.2.2.1
     have hrightBound := Nat.le_trans pair.2.bounds.1 pair.2.bounds.2.2
+    apply List.mem_append_left
     exact List.mem_filter.2 ⟨ranked j hj, by
       simp only [inOpen, Bool.and_eq_true]
       exact ⟨chainOrder hleft hj, chainOrder hright hrightBound⟩⟩
 
-/-- The discrete long-chain query given a fixed rank, transitive order and chain. -/
+/-- The discrete long-chain query given a fixed ranking, relation and chain. -/
 def recoverLongChain (ranking : List α) (before : α → α → Bool)
     (chain : Nat → α) (c p : Nat) : Option (Nat × List (Cut c) × List α) :=
   (scanHeights c ranking.length p (intervalCount ranking before chain)).map fun (h, path) =>
@@ -833,9 +828,7 @@ def recoverLongChain (ranking : List α) (before : α → α → Bool)
 
 theorem recoverLongChain_sound {ranking : List α} {before : α → α → Bool}
     {chain : Nat → α} {c p h : Nat} {path : List (Cut c)} {members : List α}
-    (distinct : ranking.Nodup)
     (ranked : ∀ i ≤ c, chain i ∈ ranking)
-    (trans : ∀ {u v w}, before u v = true → before v w = true → before u w = true)
     (chainOrder : ∀ {i j}, i < j → j ≤ c → before (chain i) (chain j) = true)
     (returned : recoverLongChain ranking before chain c p = some (h, path, members)) :
     2 * p + 2 ≤ h ∧ h < ranking.length ∧
@@ -846,7 +839,7 @@ theorem recoverLongChain_sound {ranking : List α} {before : α → α → Bool}
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj rest
   obtain ⟨hr, hn, accepted⟩ := scanHeights_sound scan
   exact ⟨hr, hn, accepted, rfl,
-    fun _ hj => assemble_contains_chain (before := before) distinct ranked trans chainOrder hn accepted hj⟩
+    fun _ hj => assemble_contains_chain (before := before) ranked chainOrder accepted hj⟩
 
 end FixedFamily
 end D5.S3.Combinatorics.Graph.Comparability

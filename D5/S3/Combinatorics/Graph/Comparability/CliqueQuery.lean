@@ -614,7 +614,6 @@ private theorem recoverFromTable_eq {n c : Nat} (table : ComparisonTable n)
 private theorem recoverFromTable_of_bilinear {n c : Nat} (table : ComparisonTable n)
     (ranking : List (Fin n)) (chain : RankedChain n c) {p : Nat}
     (positive : 0 < p) (long : (2 * p + 3) * p ≤ c)
-    (distinct : ranking.Nodup)
     (ranked : ∀ i ≤ c, chain.vertex i ∈ ranking)
     (irrefl : ∀ u, table.before u u = false)
     (trans : ∀ {u v w}, table.before u v = true → table.before v w = true →
@@ -629,7 +628,7 @@ private theorem recoverFromTable_of_bilinear {n c : Nat} (table : ComparisonTabl
       ∀ j ≤ c, chain.vertex j ∈ members := by
   rw [recoverFromTable_eq table ranking chain p
     (fun h₁ h₂ => trans h₁ h₂) (fun h₁ h₂ => chainOrder h₁ h₂)]
-  exact FixedFamily.recoverLongChain_of_bilinear positive long distinct ranked irrefl
+  exact FixedFamily.recoverLongChain_of_bilinear positive long ranked irrefl
     (fun h₁ h₂ => trans h₁ h₂) (fun h₁ h₂ => chainOrder h₁ h₂) maximal
 
 end D5.S3.Combinatorics.Graph.Comparability.Fast
@@ -903,7 +902,7 @@ private theorem recoverClique_correct {n p : Nat} {table : ComparisonTable n}
           simp [ComparisonTable.adjacent, b] at blocked
     obtain ⟨height, path, members, output, low, high, accepted, assembled, contains⟩ :=
       recoverFromTable_of_bilinear table (List.finRange n) chain positive
-        (by simpa [shortLimit] using long) (List.nodup_finRange n) (by simp)
+        (by simpa [shortLimit] using long) (by simp)
         order.irrefl order.trans before chainMax
     refine ⟨members, ⟨rest.length, chain, height, path⟩, ?_, ?_, ?_⟩
     · simp [recoverClique, chain, output]

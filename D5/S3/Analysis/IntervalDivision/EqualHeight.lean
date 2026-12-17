@@ -257,11 +257,12 @@ private theorem exists_division {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
   subst e
   exact ⟨x, by simpa only [solutions, mem_ofPred_eq, IsDivision, perturb, zero_mul, add_zero] using hx⟩
 
-/-- Section 6's interval-function hypotheses, with arbitrary right boundary. -/
+/-- Equal-height division on a real segment for a continuous interval function
+that vanishes on the diagonal and is monotone under interval inclusion. -/
 theorem exists_division_of_intervalFunction {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ}
     (hp : 0 < p) (hN : 0 ≤ N) (hf : ContinuousOnSquare N f)
-    (hanti : ∀ (s t : Segment N), f s t = -f t s) (hmono : IntervalMono N f) :
+    (hdiag : ∀ s : Segment N, f s s = 0) (hmono : IntervalMono N f) :
     ∃ x, IsDivision N p f x :=
-  exists_division hp hN hf (fun s => by linarith [hanti s s]) hmono
+  exists_division hp hN hf hdiag hmono
 
 end D5.S3.Analysis.IntervalDivision.EqualHeight

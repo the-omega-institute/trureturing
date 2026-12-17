@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Comparability/RoundedCuts.recoverLong
 
 *Commentary.*
 
-For a duplicate-free ranking containing the chain, a transitive relation and an increasing chain, a successful direct recovery returns an admissible height, an accepted path, and its exact assembled list. Each chain index is either a cut endpoint or in a successive strict inner interval. The assembled list therefore contains every chain vertex.
+When the ranking contains every vertex of an increasing chain, a successful direct recovery returns an admissible height, an accepted path, and its exact assembled list. Each chain index is either a cut endpoint or in a successive strict inner interval. The padded list starts with the entire filtered inner list, so membership in that list gives coverage directly.
 
 **Theorem 1.2 (Fixed padding for an accepted transition).**
 

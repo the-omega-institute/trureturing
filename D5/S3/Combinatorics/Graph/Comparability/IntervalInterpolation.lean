@@ -341,7 +341,6 @@ private theorem recoverLongChain_of_equalHeightDivision {ρ : NaturalRounding R}
     {ranking : List α} {before : α → α → Bool} {chain : Nat → α} {c p : Nat}
     {f : R → R → R}
     (positive : 0 < p) (long : (2 * p + 3) * p ≤ c)
-    (distinct : ranking.Nodup)
     (ranked : ∀ i ≤ c, chain i ∈ ranking)
     (irrefl : ∀ u, before u u = false)
     (trans : ∀ {u v w}, before u v = true → before v w = true → before u w = true)
@@ -370,7 +369,7 @@ private theorem recoverLongChain_of_equalHeightDivision {ρ : NaturalRounding R}
         some (h, cuts, assemble ranking before chain h cuts) := by
       simp [recoverLongChain, scan]
     exact ⟨h, cuts, _, returned,
-      recoverLongChain_sound distinct ranked trans chainOrder returned⟩
+      recoverLongChain_sound ranked chainOrder returned⟩
 
 end D5.S3.Combinatorics.Graph.Comparability.FixedFamily
 
@@ -684,7 +683,8 @@ private theorem bilinearIntervalCount_existsEqualHeightDivision {c p : ℕ} {μ 
     ExistsEqualHeightDivision realNaturalRounding c p (bilinearIntervalCount μ) := by
   obtain ⟨x, start, finish, ordered, equal⟩ := D5.S3.Analysis.IntervalDivision.EqualHeight.exists_division_of_intervalFunction
     positive (Nat.cast_nonneg c) (bilinearIntervalCount_continuousOnSquare μ c)
-    (bilinearIntervalCount_antisymm diag) (bilinearIntervalCount_intervalMono counts diag)
+    (fun s => by linarith [bilinearIntervalCount_antisymm diag s s])
+    (bilinearIntervalCount_intervalMono counts diag)
   exact ⟨fun i => (x i : ℝ), bilinearIntervalCount μ (x 0) (x 1),
     ⟨by simpa only [realNaturalRounding, Nat.cast_zero] using start, finish, ordered, equal⟩⟩
 
@@ -697,7 +697,6 @@ maximal chain, with both analytic premises supplied by bilinear interpolation. -
 theorem recoverLongChain_of_bilinear {α : Type} {ranking : List α}
     {before : α → α → Bool} {chain : ℕ → α} {c p : ℕ}
     (positive : 0 < p) (long : (2 * p + 3) * p ≤ c)
-    (distinct : ranking.Nodup)
     (ranked : ∀ i ≤ c, chain i ∈ ranking)
     (irrefl : ∀ u, before u u = false)
     (trans : ∀ {u v w}, before u v = true → before v w = true → before u w = true)
@@ -714,7 +713,7 @@ theorem recoverLongChain_of_bilinear {α : Type} {ranking : List α}
   have diag (i : ℕ) (hi : i ≤ c) : intervalCount ranking before chain i i = 0 :=
     (intervalCount_rounding_bounds ranked irrefl trans chainOrder maximal).2.1
       le_rfl (Nat.le_succ i) hi
-  exact recoverLongChain_of_equalHeightDivision positive long distinct ranked irrefl trans
+  exact recoverLongChain_of_equalHeightDivision positive long ranked irrefl trans
     chainOrder maximal (bilinearIntervalCount_bounds counts)
     (bilinearIntervalCount_existsEqualHeightDivision positive counts diag)
 

@@ -27,7 +27,7 @@ abbrev arena : Arena where
   signature := intervalSignature
   Law R := ∀ {N : ℝ} {f : ℝ → ℝ → ℝ} {p : ℕ},
     0 < p → 0 ≤ N → ContinuousOnSquare N f →
-    (∀ s t : Segment N, f s t = -f t s) → IntervalMono N f →
+    (∀ s : Segment N, f s s = 0) → IntervalMono N f →
     ∃ x, IsDivision N p (R.readout () () f) x
 
 private theorem rejected_law : ¬ arena.Law rejected := by
