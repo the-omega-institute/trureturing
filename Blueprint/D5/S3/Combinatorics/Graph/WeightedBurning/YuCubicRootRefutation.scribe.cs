@@ -56,7 +56,10 @@ internal sealed class YuCubicRootRefutationDocument : IScribeDocumentDefinition
                     "The positive constant C=2 works for the delay bound of every member of the family. Its order tends to infinity, "
                     + "so for each proposed threshold N there is a tree above that threshold whose minimum completion round exceeds the ceiling. "
                     + "The fixed-delay questions for 2, 3 and 4 remain separate."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("yu-2026-weighted-graph-burning-cubic-root"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] args) =>

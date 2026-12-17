@@ -44,6 +44,10 @@ $$\neg \operatorname{claim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/WeightedBurning/YuCubicRootRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/yu-2026-weighted-graph-burning-cubic-root` (refuted) by `D5/S3/Combinatorics/Graph/WeightedBurning/YuCubicRootRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"yu-2026-weighted-graph-burning-cubic-root","declaration_gid":"D5/S3/Combinatorics/Graph/WeightedBurning/YuCubicRootRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tianxing Yu (2026). *Disproving the Vertex-Weighted Graph Burning Conjecture and Tighter General Upper Bounds*. URL: <https://arxiv.org/abs/2612.24508v1>.
