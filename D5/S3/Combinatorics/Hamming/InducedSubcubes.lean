@@ -82,7 +82,7 @@ private theorem toggle_injective {ι : Type*} [DecidableEq ι] (u : ι → Bool)
   have hh := congrFun h i
   simp [toggle_other, hij, ne_comm] at hh
 
-private theorem hamming_one_iff_toggle {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem hamming_one_iff_toggle {ι : Type*} [Fintype ι] [DecidableEq ι]
     (u v : ι → Bool) : hammingDist u v = 1 ↔ ∃ i, v = toggle u i := by
   constructor
   · intro h
