@@ -79,7 +79,8 @@ private theorem card_fiber_of_injOn {ι : Type*} (s : Finset ι) (e : ι → ℕ
   exact he (mem_filter.mp hx).1 (mem_filter.mp hy).1
     ((mem_filter.mp hx).2.trans (mem_filter.mp hy).2.symm)
 
-/-- Negative monomials with distinct gaps at least `b`. -/
+/-- Negative monomials whose gaps have pairwise distinct lower bounds at least `b`.
+The gaps themselves may repeat. -/
 private theorem outer_distinct_gap_bound {ι : Type*} (s : Finset ι) {y : ℂ}
     (hy : 2 ≤ ‖y‖) (b : ℕ) (gap baseline : ι → ℕ)
     (hgap : ∀ i ∈ s, baseline i ≤ gap i)

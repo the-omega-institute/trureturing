@@ -46,11 +46,13 @@ $h\ge3$ in the inspected sources. [Library note](../Library/ArithUnits/rather202
 Count the independent sets by the greatest selected $q$-divisible valuation
 layer, together with the sets avoiding all such layers. Set $y=1+x$.
 On $0<|y|\le1/2$, factor out the least power and compare the last clique term
-with the remainder. On $|y|\ge2$, divide by the greatest power. The positive
-exponents are even, with strictly decreasing successive differences in their
-indexed sequence, and an exponent occurs at most twice. Bound the other
-terms by their exponent gaps and weights. Direct estimates cover $p=2$
-with $h=3$ or $4$.
+with the remainder. On $|y|\ge2$, divide by the greatest power. The indexed
+family consisting of the term that avoids all $q$-divisible layers followed by
+the positive parts of the low layers in valuation-layer order has even
+exponents. Strictly decreasing successive differences give exponent
+multiplicity at most two within this family. Bound the negative low-layer
+terms by their exponent gaps and the separate clique terms by their gaps and
+weights. Direct estimates cover $p=2$ with $h=3$ or $4$.
 
 ## Falsifier
 
