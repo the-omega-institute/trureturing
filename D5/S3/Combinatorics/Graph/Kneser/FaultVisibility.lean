@@ -248,13 +248,17 @@ def MutualShortest (X : Finset (Edge n)) (k : ℕ) : Prop :=
 
 /-- Count the available middle vertices once for either rule for selecting endpoints. -/
 private theorem shortest_bridge (X : Finset (Edge n)) {k r threshold : ℕ}
-    (hn : 5 ≤ n) (hkr : k + 1 + r = commonNeighborCount n)
+    (hkr : k + 1 + r = commonNeighborCount n)
     (accept : Edge n → Edge n → Prop)
     (activation : ∀ T : Finset (Fin n), T.card = 3 →
       (threshold ≤ (X.filter fun e => e.val ⊆ T).card ↔
         ∃ a b, accept a b ∧ a ≠ b ∧ a.val ∪ b.val = T)) :
     (∀ a b, accept a b → a ≠ b → ¬ (host n).Adj a b → ShortestClear X k a b) ↔
       TripleFeasible X threshold r := by
+  have hn : 5 ≤ n := by
+    by_contra! hn
+    rw [commonNeighborCount, Nat.choose_eq_zero_of_lt (by omega : n - 3 < 2)] at hkr
+    omega
   constructor
   · intro h T hT hactive
     obtain ⟨a, b, hab, hne, rfl⟩ := (activation T hT).mp hactive
@@ -274,16 +278,16 @@ private theorem shortest_bridge (X : Finset (Edge n)) {k r threshold : ℕ}
     omega
 
 /-- Outer visibility activates a triple as soon as it contains one selected pair. -/
-theorem outer_shortest_bridge (hn : 5 ≤ n) (X : Finset (Edge n)) {k r : ℕ}
+theorem outer_shortest_bridge (X : Finset (Edge n)) {k r : ℕ}
     (hkr : k + 1 + r = commonNeighborCount n) :
     OuterShortest X k ↔ TripleFeasible X 1 r :=
-  shortest_bridge X hn hkr (fun a b => a ∈ X ∨ b ∈ X) (fun _ hT => outer_activation X hT)
+  shortest_bridge X hkr (fun a b => a ∈ X ∨ b ∈ X) (fun _ hT => outer_activation X hT)
 
 /-- Mutual visibility activates a triple if it contains two selected pairs. -/
-theorem mutual_shortest_bridge (hn : 5 ≤ n) (X : Finset (Edge n)) {k r : ℕ}
+theorem mutual_shortest_bridge (X : Finset (Edge n)) {k r : ℕ}
     (hkr : k + 1 + r = commonNeighborCount n) :
     MutualShortest X k ↔ TripleFeasible X 2 r :=
-  shortest_bridge X hn hkr (fun a b => a ∈ X ∧ b ∈ X) (fun _ hT => mutual_activation X hT)
+  shortest_bridge X hkr (fun a b => a ∈ X ∧ b ∈ X) (fun _ hT => mutual_activation X hT)
 
 /-- In the high-fault range, the residual budget defines an admissible fault count
 for Cicerone's Problem 1. -/

@@ -29,13 +29,12 @@ theorem mutual_source_exact (n r : ℕ) (hn : 7 ≤ n) (hr : 2 * r + 3 ≤ n) :
         MutualShortest X (commonNeighborCount n - 1 - r)}
       (mutualValue n r) := by
   have hkr := (high_fault_parameters hn hr).1
-  have h5 : 5 ≤ n := by omega
   have feasible_sizes :
       {q : ℕ | ∃ X : Finset (Kneser.Vertex n 2), X.card = q ∧
         MutualShortest X (commonNeighborCount n - 1 - r)} =
       {q : ℕ | ∃ X : Finset (Kneser.Vertex n 2), X.card = q ∧ TripleFeasible X 2 r} := by
     ext q
-    simp only [Set.mem_ofPred_eq, mutual_shortest_bridge h5 _ hkr]
+    simp only [Set.mem_ofPred_eq, mutual_shortest_bridge _ hkr]
   rw [feasible_sizes]
   exact CiceroneHighFaultMutualCounting.mutual_exact n r hn hr
 

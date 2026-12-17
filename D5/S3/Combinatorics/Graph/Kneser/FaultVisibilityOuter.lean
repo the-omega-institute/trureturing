@@ -988,7 +988,7 @@ theorem outer_source_exact {r : ℕ} (hn : 7 ≤ n) (hvr : 2 * r + 3 ≤ n) :
       s = X.card ∧ OuterShortest X (commonNeighborCount n - 1 - r)} =
       {s : ℕ | ∃ X : Finset (Kneser.Vertex n 2), s = X.card ∧ TripleFeasible X 1 r} := by
     ext s
-    simp only [Set.mem_ofPred_eq, outer_shortest_bridge (by omega : 5 ≤ n) _ h]
+    simp only [Set.mem_ofPred_eq, outer_shortest_bridge _ h]
   rw [hSets]
   exact outer_exact hn hvr
 

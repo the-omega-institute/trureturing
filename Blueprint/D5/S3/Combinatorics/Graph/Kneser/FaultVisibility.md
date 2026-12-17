@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibility.outer_shortest
 
 *Commentary.*
 
-For n at least 5 and k+1+r equal to the binomial coefficient (n−3 choose 2), the outer shortest-path condition is equivalent to triple feasibility with threshold 1. The union of two distinct nonadjacent endpoint pairs is a triple. Every available middle vertex is a pair in its complement outside the selected family. Each triple containing a selected pair is the union of such endpoints.
+If k+1+r equals the binomial coefficient (n−3 choose 2), the outer shortest-path condition is equivalent to triple feasibility with threshold 1. The equality forces n to be at least 5 because the coefficient is positive. The union of two distinct nonadjacent endpoint pairs is a triple. The equality makes the bound of r selected pairs in the complement equivalent to having at least k+1 available middle vertices there. Each triple containing a selected pair is the union of such endpoints.
 
 **Theorem 1.4 (Mutual visibility uses triples containing two selected pairs).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibility.mutual_shortes
 
 *Commentary.*
 
-Under the same hypotheses, the mutual shortest-path condition is equivalent to triple feasibility with threshold 2. Two distinct selected pairs in a triple supply the endpoints, and each middle vertex in its complement supplies a length-two geodesic.
+If k+1+r equals the binomial coefficient (n−3 choose 2), the mutual shortest-path condition is equivalent to triple feasibility with threshold 2. The positive coefficient forces n to be at least 5. Two distinct selected pairs in a triple supply the endpoints. Each pair in the complement outside the selected family supplies a length-two geodesic, and the equality translates the required path count into the bound of r selected pairs in the complement.
 
 **Theorem 1.5 (The high-fault parameters lie in Problem 1).**
 

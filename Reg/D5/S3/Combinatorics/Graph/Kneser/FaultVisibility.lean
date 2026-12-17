@@ -205,15 +205,15 @@ private def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {n : ℕ}, 5 ≤ n → ∀ (X : Finset (Edge n)) {k r : ℕ},
+  Law R := ∀ {n : ℕ} (X : Finset (Edge n)) {k r : ℕ},
     k + 1 + r = R.readout () () n → (OuterShortest X k ↔ TripleFeasible X 1 r)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hkr : 0 + 1 + 2 = commonNeighborCount 6 := by decide
-  have hpath := (outer_shortest_bridge (by decide) threeEdges hkr).mpr
+  have hpath := (outer_shortest_bridge threeEdges hkr).mpr
     (threeEdges_feasible (by decide))
-  have hfalse := (h (by decide) threeEdges (k := 0) (r := 0) (by decide)).mp hpath
+  have hfalse := (h threeEdges (k := 0) (r := 0) (by decide)).mp hpath
   exact threeEdges_not_feasible (by decide) hfalse
 
 def family : Registration arena (type_of% (@outer_shortest_bridge)) where
@@ -248,7 +248,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "domain", "arg"]
+      path := #["body", "body", "body", "body", "domain", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
@@ -275,15 +275,15 @@ private def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {n : ℕ}, 5 ≤ n → ∀ (X : Finset (Edge n)) {k r : ℕ},
+  Law R := ∀ {n : ℕ} (X : Finset (Edge n)) {k r : ℕ},
     k + 1 + r = R.readout () () n → (MutualShortest X k ↔ TripleFeasible X 2 r)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hkr : 0 + 1 + 2 = commonNeighborCount 6 := by decide
-  have hpath := (mutual_shortest_bridge (by decide) threeEdges hkr).mpr
+  have hpath := (mutual_shortest_bridge threeEdges hkr).mpr
     (threeEdges_feasible (by decide))
-  have hfalse := (h (by decide) threeEdges (k := 0) (r := 0) (by decide)).mp hpath
+  have hfalse := (h threeEdges (k := 0) (r := 0) (by decide)).mp hpath
   exact threeEdges_not_feasible (by decide) hfalse
 
 def family : Registration arena (type_of% (@mutual_shortest_bridge)) where
@@ -318,7 +318,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "domain", "arg"]
+      path := #["body", "body", "body", "body", "domain", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
