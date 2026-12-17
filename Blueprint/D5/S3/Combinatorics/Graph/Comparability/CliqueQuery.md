@@ -4,7 +4,7 @@
 
 One fixed Section 6 aggregator for a comparability graph admits deterministic clique queries in O(p n²) word operations and O(n²+pn) words on a supplied transitive order table.
 
-Fix 0<ε<1, p=⌈16/ε⌉, r=2p+2 and s=(r+1)p. Fix the transitive orientation and vertex ranks before any query. The family contains every maximal clique of size at most s. For every weakly ordered quadruple and integer size h from 0 to n−1, take all vertices of the inner open interval and then the first eligible extra vertices of the outer open interval in rank order to reach h, whenever feasible. The family also contains each ε-dense union of p such fixed sets and 2p+2 singletons, allowing overlaps. [Published question](https://arxiv.org/html/2612.27179v1#S1.SS5.p8.1) · [Section 6 family](https://arxiv.org/html/2612.27179v1#S6.p11.1)
+Fix 0<ε<1, p=⌈16/ε⌉, r=2p+2 and s=(r+1)p. Fix the transitive orientation and vertex ranks before any query. The family contains every maximal clique of size at most s. For every weakly ordered quadruple and integer size h from 0 to n−1, take all vertices of the inner open interval and then the first eligible extra vertices of the outer open interval in rank order to reach h, whenever feasible. The family also contains each ε-dense union of p such fixed sets and 2p+2 singletons, allowing overlaps. There are at most (n+1) to the power s short candidates and at most n to the power 7p+2 long candidates, since there are at most n⁵ interval keys. [Published question](https://arxiv.org/html/2612.27179v1#S1.SS5.p8.1) · [Section 6 family](https://arxiv.org/html/2612.27179v1#S6.p11.1)
 
 **Theorem 1.1 (Correct discrete recovery for arbitrary input cliques).**
 
