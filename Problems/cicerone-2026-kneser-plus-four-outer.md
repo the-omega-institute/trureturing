@@ -91,8 +91,9 @@ omissions.
 ## Falsifier
 
 An outer selection of size $N-k-9$ contradicts the upper bound.
-An active triple with fewer than $k+1$ disjoint omissions in the
-complement of the three cliques and cycle invalidates the construction.
+The construction fails if a triple is active in the complement of
+the three cliques and cycle and fewer than $k+1$ edges of the omitted
+graph are disjoint from that triple.
 
 ## Evidence
 

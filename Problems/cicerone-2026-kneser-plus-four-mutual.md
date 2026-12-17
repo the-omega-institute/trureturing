@@ -88,8 +88,9 @@ and leaves at least $k+1$ disjoint from it.
 ## Falsifier
 
 A mutual selection of size $N-k-6$ contradicts the upper bound.
-An active triple with fewer than $k+1$ disjoint omissions in the
-complement of the star and matching invalidates the construction.
+The construction fails if a triple is active in the complement of
+the star and matching and fewer than $k+1$ edges of the omitted graph
+are disjoint from that triple.
 
 ## Evidence
 
