@@ -580,6 +580,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
     'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
@@ -593,6 +594,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
     TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
+    TRURETURING_REPORT_PLAN: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
     TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const previous = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
@@ -601,9 +603,12 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const rows = prior + ' report-unit-row';
   const publication = rows + ' report-publication';
   const dispatch = publication + ' report-dispatch';
-  const current = dispatch + ' report-wave';
+  const wave = dispatch + ' report-wave';
+  const current = wave + ' report-plan-job report-plan-source';
   for (const [op, owner, expected, advertised = current] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['coordinate', '', 'report_coordinator.py coordinate', wave],
+    ['coordinate', '', 'report_coordinator.py coordinate', wave + ' report-plan-job'],
     ['coordinate', '', 'report_coordinator.py coordinate', publication],
     ['coordinate', '', 'report_coordinator.py coordinate', prior],
     ['finalize-lane', '', 'report_progress.py cache-final-lane'],
@@ -638,6 +643,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
       PUBLICATION: advertised.includes('report-publication') ? runtime : '',
       DISPATCH: op === 'coordinate' && advertised.includes('report-dispatch') ? runtime : '',
       WAVE: op === 'publish' && advertised.includes('report-wave') ? runtime : '',
+      PLAN: op === 'coordinate' && advertised === current ? runtime : '',
       ARCHIVE: commands.includes('report-archive-checks') ? runtime : '',
       SHARD: commands.includes('report-shard') ? runtime : '',
       CONFLICTS: commands.includes('report-conflicts') ? runtime : '',
