@@ -62,22 +62,18 @@ private theorem full_mesh_data {P : Set Point} (hP : P.Finite) (hc : 3 ≤ P.nca
       Eq.mp (congrArg (fun Q => FullMesh Q M.val) hr) M.property⟩
     have liftRel {S T : Mesh (range p)} (hST : Flip S T) : Flip (toP S) (toP T) :=
       Eq.mp (congrArg (fun Q => DiagonalFlip Q S.val T.val ∨ DiagonalFlip Q T.val S.val) hr) hST
-    have hmap {M : Mesh (range p)} (hXM : Relation.ReflTransGen Flip X M) :
-        Relation.ReflTransGen Flip (toP X) (toP M) := by
-      induction hXM with
-      | refl => exact Relation.ReflTransGen.refl
-      | tail _ hstep ih => exact ih.tail (liftRel hstep)
-    exact hmap hXY
+    exact Relation.ReflTransGen.lift toP (fun _ _ => liftRel) X Y hXY
 
 /-- Lawson's planar triangulation theorem, with the full-mesh condition
     retained throughout the finite sequence. -/
-theorem exists_and_connected (P : Set Point) (hP : P.Finite) (hcard : 3 ≤ P.ncard)
+theorem exists_and_connected (P : Set Point) (hcard : 3 ≤ P.ncard)
     (hgp : GeneralPosition P) :
     (∃ T, FullMesh P T) ∧
     ∀ T U, FullMesh P T → FullMesh P U →
       ∃ (m : ℕ) (F : ℕ → Set (Set Point)),
         F 0 = T ∧ F m = U ∧ (∀ i ≤ m, FullMesh P (F i)) ∧
         (∀ i < m, DiagonalFlip P (F i) (F (i + 1)) ∨ DiagonalFlip P (F (i + 1)) (F i)) := by
+  have hP : P.Finite := Set.finite_of_ncard_pos (by omega)
   obtain ⟨existsMesh, connected⟩ := full_mesh_data hP hcard hgp
   refine ⟨existsMesh, ?_⟩
   intro T U hT hU

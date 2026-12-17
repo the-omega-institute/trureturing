@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/PlanarTriangulation/Lawson.exists_and_connected`
 
 *Commentary.*
 
-Consider a finite set of at least three points in the real plane. Assume every three distinct points are affinely independent. A full triangulation uses every vertex, covers the convex hull, and has the convex hull of the common vertices as the intersection of each pair of triangle hulls.
+Consider a set of points in the real plane with Mathlib set cardinality at least three. This implies the set is finite. Assume every three distinct points are affinely independent. A full triangulation uses every vertex, covers the convex hull, and has the convex hull of the common vertices as the intersection of each pair of triangle hulls.
 
 A full triangulation exists. Any two full triangulations of the same point set can be joined by a finite sequence of full triangulations. At each move the two triangles along one diagonal of a convex quadrilateral are replaced by the two along the other diagonal.
 

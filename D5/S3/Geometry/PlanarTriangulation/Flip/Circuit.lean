@@ -6,7 +6,9 @@
    utility: none
    digest: Internal circuit lemmas for the planar triangulation proof. -/
 
-import D5.S3.Geometry.PlanarTriangulation.Weights.OptimalMesh
+import D5.S3.Geometry.PlanarTriangulation.Definitions
+import Mathlib.Analysis.Convex.Segment
+import Mathlib.Tactic.Linarith
 
 namespace D5.S3.Geometry.PlanarTriangulation
 

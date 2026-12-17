@@ -7,6 +7,7 @@
    digest: Unsupported meshes admit height-decreasing flips toward the unique lower triangulation. -/
 
 import D5.S3.Geometry.PlanarTriangulation.Descent.FlipHeight
+import D5.S3.Geometry.PlanarTriangulation.Descent.PartialOrderDescent
 
 namespace D5.S3.Geometry.PlanarTriangulation
 
@@ -63,7 +64,6 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
     exact hw
   obtain ⟨_,_,_,_,_,_,_,_,hc⟩ := lower_crossing_of_bend q hAI (fun i => h (e i)) f g hf hg h0 h1 hexp'
   refine flip_lowers_interpolant p hp hgp h T e f g
-    (fun i hi => heq i ▸ hf i hi) (fun i hi => heq i ▸ hg i hi)
     (heq 0 ▸ h0) (heq 1 ▸ h1) ?_ ?_ ?_ ?_ ?_
   · simpa only [he] using hc
   · rw [hqe,he,← hAe]; exact hA

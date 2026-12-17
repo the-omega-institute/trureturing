@@ -30,7 +30,7 @@ private def constantThree : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (P : Set Point), P.Finite → 3 ≤ R.readout () () P → GeneralPosition P →
+  Law R := ∀ (P : Set Point), 3 ≤ R.readout () () P → GeneralPosition P →
     (∃ T, FullMesh P T) ∧
     ∀ T U, FullMesh P T → FullMesh P U →
       ∃ (m : ℕ) (F : ℕ → Set (Set Point)),
@@ -46,7 +46,7 @@ private theorem constantThree_fails : ¬ arena.Law constantThree := by
     intro S hSP hS
     have hc := Set.ncard_le_ncard hSP hP
     omega
-  obtain ⟨T, hT⟩ := (h P hP (show 3 ≤ 3 from le_rfl) hgp).1
+  obtain ⟨T, hT⟩ := (h P (show 3 ≤ 3 from le_rfl) hgp).1
   obtain ⟨S, hST, _⟩ := hT.2.1 (0 : Point) (by simp [P])
   obtain ⟨hSP, hS⟩ := hT.1 S hST
   have hc := Set.ncard_le_ncard hSP hP
@@ -89,7 +89,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "domain", "arg"]
+      path := #["body", "domain", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

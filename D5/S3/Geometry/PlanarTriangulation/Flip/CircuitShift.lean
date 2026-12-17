@@ -7,6 +7,7 @@
    digest: Internal circuit shift lemmas for the planar triangulation proof. -/
 
 import D5.S3.Geometry.PlanarTriangulation.Flip.Circuit
+import D5.S3.Geometry.PlanarTriangulation.Weights.OptimalMesh
 
 namespace D5.S3.Geometry.PlanarTriangulation
 

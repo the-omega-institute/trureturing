@@ -6,7 +6,7 @@
    utility: none
    digest: Internal mesh height lemmas for the planar triangulation proof. -/
 
-import D5.S3.Geometry.PlanarTriangulation.Descent.PartialOrderDescent
+import D5.S3.Geometry.PlanarTriangulation.Descent.MeshOptimality
 import Mathlib.Topology.LocallyFinite
 
 namespace D5.S3.Geometry.PlanarTriangulation

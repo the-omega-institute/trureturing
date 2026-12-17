@@ -6,7 +6,7 @@
    utility: none
    digest: Internal finite descent lemmas for the planar triangulation proof. -/
 
-import D5.S3.Geometry.PlanarTriangulation.Flip.DiagonalSwap
+import D5.S3.Geometry.PlanarTriangulation.MeshBasics
 
 namespace D5.S3.Geometry.PlanarTriangulation
 

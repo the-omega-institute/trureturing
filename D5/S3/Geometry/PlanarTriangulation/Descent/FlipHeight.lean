@@ -33,7 +33,6 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ι → Point) (hp : Function.Injective p)
     (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
     (e : Fin 4 ↪ ι) (f g : Point →ᵃ[ℝ] ℝ)
-    (hf : ∀ i ≠ 0, f (p (e i)) = h (e i)) (hg : ∀ i ≠ 1, g (p (e i)) = h (e i))
     (hf0 : h (e 0) < f (p (e 0))) (hg1 : h (e 1) < g (p (e 1)))
     (hc : (openSegment ℝ (p (e 0)) (p (e 1)) ∩ openSegment ℝ (p (e 2)) (p (e 3))).Nonempty)
     (hA : range (p ∘ e) \ {p (e 0)} ∈ T.val) (hB : range (p ∘ e) \ {p (e 1)} ∈ T.val)
@@ -47,6 +46,12 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hqsub : range q ⊆ range p := by rintro _ ⟨i,rfl⟩; exact mem_range_self (e i)
   let A := range q \ {q 0}
   let B := range q \ {q 1}
+  have hf (i : Fin 4) (hi : i ≠ 0) : f (p (e i)) = h (e i) := by
+    have hmem : p (e i) ∈ A := ⟨mem_range_self i, fun he => hi (hq he)⟩
+    rw [← hTf (subset_convexHull ℝ A hmem), meshHeight_at_vertex]
+  have hg (i : Fin 4) (hi : i ≠ 1) : g (p (e i)) = h (e i) := by
+    have hmem : p (e i) ∈ B := ⟨mem_range_self i, fun he => hi (hq he)⟩
+    rw [← hTg (subset_convexHull ℝ B hmem), meshHeight_at_vertex]
   let C := range q \ {q 2}
   let D := range q \ {q 3}
   obtain ⟨V,hV,hflip,he⟩ := flip_crossing_diagonal (finite_range p) hgp T.property q hq hqsub hc hA hB
