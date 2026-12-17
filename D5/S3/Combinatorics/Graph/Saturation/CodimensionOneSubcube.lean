@@ -255,11 +255,8 @@ private theorem insertBit_copy_eq_facet {m : ℕ} (i : Fin (m+1)) (b : Bool) :
     exact mem_image.mpr ⟨{x,y}, pair_edge_iff.mpr hxy, by simp [← hx, ← hy]⟩
 
 private theorem insertBit_injective {m : ℕ} (i : Fin (m+1)) (b : Bool) :
-    Function.Injective (insertBit i b) := by
-  intro x y h
-  funext j
-  have hj := congrFun h (i.succAbove j)
-  simpa [insertBit] using hj
+    Function.Injective (insertBit i b) :=
+  Fin.insertNth_right_injective (α := fun _ : Fin (m + 1) => Bool) (p := i) b
 
 private theorem copy_eq_of_range {m d : ℕ} (f g : Vertex m → Vertex d)
     (hf : embeddedCube f ⊆ cubeEdges d)
