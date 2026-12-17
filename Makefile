@@ -258,9 +258,10 @@ test:
 
 test: export CHECK_BASE := $(value BASE)
 
+lean-cache-ensure: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-cache-ensure
 lean-cache-ensure: require-full-build
-	@test -f Meta/lean-cache-ensure/mise.toml
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
+	@test -f "$(TRURETURING_RELEASE_COMPILER_PROFILE)/mise.toml"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$(TRURETURING_RELEASE_COMPILER_PROFILE)" exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
 ifneq ($(origin FULL_BUILD),command line)
 lean-cache-ensure: override FULL_BUILD := 0
 endif
@@ -335,10 +336,11 @@ install-tools: | require-full-build
 endif
 endif
 endif
+lean: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-build-workspace
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
-	@test -f Meta/lean-build-workspace/mise.toml
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
+	@test -f "$(TRURETURING_RELEASE_COMPILER_PROFILE)/mise.toml"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$(TRURETURING_RELEASE_COMPILER_PROFILE)" exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
