@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilitySix.outer_six_e
 
 For k ≥ 60 and n = k + 6, the greatest attainable outer cardinality is (n choose 2) − k − 8. Each distinct nonadjacent pair with at least one selected endpoint requires k + 1 internally disjoint original shortest paths whose internal vertices are outside the selection.
 
-A triple containing at least one selected pair requires k + 1 omitted pairs disjoint from the triple. Thin any larger family to one with k + 7 omissions. The bound of six touching omissions on active triples first caps the omitted degrees, then restricts how high-degree vertices can be adjacent. The resulting degree sum is smaller than twice k + 7.
+A triple containing at least one selected pair requires k + 1 omitted pairs disjoint from the triple. Thin any larger family to one with k + 7 omissions. Every ground vertex lies in an active triple, so its omitted degree is at most six. The degree sum gives at least fourteen vertices of degree at least two and a vertex of maximum degree at least three. An active triple through that vertex and two of the high-degree vertices outside its closed neighborhood meets at least seven omissions. When the maximum degree is three, choose the two other vertices nonadjacent as well.
 
 Omit a disjoint four-vertex clique and a cycle on the remaining vertices. An active triple has at most two clique vertices. With two, the clique vertices share an omitted edge, which limits the total number of touched omissions to seven. There are k + 8 omissions, so each active triple leaves at least k + 1 disjoint from it.
 
