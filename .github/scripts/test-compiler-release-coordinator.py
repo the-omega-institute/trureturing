@@ -954,6 +954,7 @@ class ApiTests(unittest.TestCase):
         profile = Path(__file__).resolve().parents[2] / "Meta/compiler-matrix-publisher"
         self.enterContext(patch.object(controller, "MATRIX_PROFILE", profile))
         self.github = object.__new__(controller.GitHub)
+        self.github.dispatch_profile = ready.parent / "publisher-dispatch"
         self.github.repo = "owner/repo"
         self.github.workflow_id = 74
         self.github.parent = "700"
@@ -1071,6 +1072,16 @@ class ApiTests(unittest.TestCase):
         payload = api.call_args.kwargs["payload"]
         self.assertIn("receipt_digest", payload["inputs"])
         self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
+
+    def test_classifier_failure_after_post_only_observes_the_child(self):
+        result = subprocess.CompletedProcess([], 1, b"HTTP/2 429\r\n\r\n", b"")
+        with (transport("gh", return_value=result) as send,
+              patch.object(controller, "dispatch_classifier", return_value="/missing/chrono-ci"),
+              patch.object(self.github, "runs", return_value=[self.row]) as observe,
+              patch.object(controller.time, "sleep")):
+            self.assertEqual(self.github.submit({}, title=self.row["display_title"]), 91)
+        send.assert_called_once()
+        observe.assert_called_once()
 
     def test_dispatch_rate_reset_retries_rejections_without_looking_for_phantom_runs(self):
         rejected = subprocess.CompletedProcess([], 1, b"HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\n"
