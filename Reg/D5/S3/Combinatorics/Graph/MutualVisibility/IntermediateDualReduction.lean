@@ -45,9 +45,9 @@ private theorem nonedge_with_available_neighbor :
       a ≠ b ∧ ¬ (G F).Adj a b ∧ 1 ≤ (commonOutside (G F) ∅ a b).card := by
   let F : Formula 3 0 := fun c => Fin.elim0 c
   have hF : Normalized F := fun c => Fin.elim0 c
-  obtain ⟨_, _, _, _, _, _, _, hk, _, ⟨_, a, b, hne, hna, hcard⟩, _⟩ :=
-    constructor_correct F hF (by decide)
-  exact ⟨F, a, b, hF, hne, hna, hcard ▸ hk⟩
+  obtain ⟨_, _, _, _, _, _, _, hk, _, he, _⟩ := constructor_correct F hF (by decide)
+  obtain ⟨a, b, hne, hna, hcard⟩ := he.2.1
+  exact ⟨F, a, b, hF, hne, hna, hcard.symm ▸ hk⟩
 
 private theorem graphRejected_law : ¬ graphArena.Law graphRejected := by
   intro h
