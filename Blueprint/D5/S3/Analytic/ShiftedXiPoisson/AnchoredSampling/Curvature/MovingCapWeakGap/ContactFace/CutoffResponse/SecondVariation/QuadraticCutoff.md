@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-Fix a slope λ and set w=k+λt and d=w−W(t). In the local regime with t>0 and d>0, the normalized volume at cutoff Q+t²E(m)+t⁴d²ℓ is C₀+(Aₜ+λA_w)t+(B₀(λ)+16k√a ℓ/(G√H))t²+o(t²). For each fixed bounded interval of ℓ, the remainder is uniform over the interval, all attaining references and their face minima.
+Assume that the radial numerator vanishes at ρ. Fix a slope λ, set w=k+λt and d=w−W(t), and take small t>0 with d>0. The two strict gates at cutoff Q+t²E(m)+t⁴d²ℓ have symmetric-difference volume V(ℓ). The ratio V(ℓ)/(td³) is C₀+(Aₜ+λA_w)t+(B₀(λ)+16k√a ℓ/(G√H))t²+o(t²). For every fixed bounded interval of ℓ, the remainder is uniform over that interval, all references attaining Q, and all their minima m on the common face interval [k−R,k+R]. For each attaining reference, that minimum exists in the interior and is unique.
 
 At the stationary face, the nonzero second derivative in the minimized coordinate gives a smooth minimizing branch and a twice differentiable minimum. The radial root gives a polar integral over a fixed compact set. At the angular zeros the first variation of the mixed weight vanishes, so replacing its changing sign by the sign at contact incurs o(t²) error. The zero-cutoff coefficient is half the second time derivative of that fixed-sign integral along the smooth face level. The common-reference secant supplies the linear dependence on ℓ.
 
