@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.ArithUnits;
 internal sealed class MinacNguyenTanRemark514Document : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/ArithUnits/minacnguyentan2026isomorphic");
+        LibraryNoteRef.Create("D5/L/Algebra/minacnguyentan2026isomorphic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Distinct divisor sets give isomorphic gcd-graphs at a fixed polynomial modulus "
