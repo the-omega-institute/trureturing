@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Quotient.Bilinear, mathlib/module/Mathlib.RingTheory.MvPolynomial.Ideal]
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mizukai_open_comparison; instance=D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv_mul_monomial
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Polynomials/Mizukai/OpenComparison.mizukai_open_comparison; instance=D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeToQuotient_mul_monomial
    digest: Square-zero edge monomials and their rank filtration subquotients. -/
 
 import Mathlib.Data.Fintype.Powerset
@@ -105,9 +105,17 @@ private theorem squareFreeCoeffs_surjective [Finite E] :
   change (∑ S : Finset E, monomial (squareFree S) (f S)).coeff (squareFree T) = f T
   simp [coeff_monomial, squareFree_injective.eq_iff]
 
+/-- The polynomial quotient by the squares of the edge variables. -/
+abbrev EdgeQuotient (K : Type*) [Field K] (E : Type*) :=
+  MvPolynomial E K ⧸ edgeSquareIdeal K E
+
+/-- The class of a squarefree edge monomial in the polynomial quotient. -/
+noncomputable def quotientMonomial (S : Finset E) : EdgeQuotient K E :=
+  Ideal.Quotient.mk _ (edgeMonomial K S)
+
 /-- Coordinates on the literal polynomial quotient, indexed by all edge subsets. -/
-private noncomputable def squareZeroCoordinates [Finite E] :
-    (MvPolynomial E K ⧸ edgeSquareIdeal K E) ≃ₗ[K] (Finset E → K) := by
+noncomputable def squareZeroCoordinates [Finite E] :
+    EdgeQuotient K E ≃ₗ[K] (Finset E → K) := by
   let I := (edgeSquareIdeal K E).restrictScalars K
   let map := I.liftQ (squareFreeCoeffs K) (squareFreeCoeffs_ker K).ge
   refine LinearEquiv.ofBijective map ⟨?_, ?_⟩
@@ -123,8 +131,9 @@ private noncomputable def squareZeroCoordinates [Finite E] :
     obtain ⟨p, hp⟩ := squareFreeCoeffs_surjective K f
     exact ⟨Submodule.Quotient.mk p, hp⟩
 
-private theorem squareZeroCoordinates_monomial [Finite E] [DecidableEq E] (S T : Finset E) :
-    squareZeroCoordinates K (Ideal.Quotient.mk _ (edgeMonomial K S)) T =
+/-- A subset monomial has coordinate one at its subset and zero elsewhere. -/
+theorem squareZeroCoordinates_monomial [Finite E] [DecidableEq E] (S T : Finset E) :
+    squareZeroCoordinates K (quotientMonomial K S) T =
       (if S = T then 1 else 0) := by
   change (edgeMonomial K S).coeff (squareFree T) = _
   rw [edgeMonomial_eq]
@@ -154,12 +163,6 @@ section RankFiltration
 
 variable (K : Type*) [Field K] {E : Type*} [Finite E]
 
-private abbrev EdgeQuotient (K : Type*) [Field K] (E : Type*) :=
-  MvPolynomial E K ⧸ edgeSquareIdeal K E
-
-private noncomputable def quotientMonomial (S : Finset E) : EdgeQuotient K E :=
-  Ideal.Quotient.mk _ (edgeMonomial K S)
-
 /-- The subspace of the square-zero quotient supported on the specified monomials. -/
 private noncomputable def coordinateSubspace (p : Finset E → Prop) :
     Submodule K (EdgeQuotient K E) where
@@ -173,7 +176,7 @@ private theorem quotientMonomial_mem {p : Finset E → Prop} {S : Finset E} (hS 
   classical
   intro T hT
   have hne : S ≠ T := fun h => hT (h ▸ hS)
-  simp [quotientMonomial, squareZeroCoordinates_monomial, hne]
+  simp [squareZeroCoordinates_monomial, hne]
 
 private noncomputable def subspaceCoordinates (p : Finset E → Prop) :
     coordinateSubspace K p ≃ₗ[K] ({S // p S} → K) := by
@@ -217,7 +220,7 @@ private theorem subspaceBasis_coe {p : Finset E → Prop} (S : {S // p S}) :
     change subspaceCoordinates K p (subspaceBasis K p S) T =
       squareZeroCoordinates K (quotientMonomial K S.val) T.val
     rw [← hcoord]
-    simp [quotientMonomial, squareZeroCoordinates_monomial, Subtype.ext_iff]
+    simp [squareZeroCoordinates_monomial, Subtype.ext_iff]
   exact congrArg Subtype.val h
 
 variable (rank : Finset E → ℕ)
@@ -232,7 +235,8 @@ private noncomputable def rankLT (d : ℕ) : Submodule K (EdgeQuotient K E) :=
 private noncomputable def lowerRank (d : ℕ) : Submodule K (rankLE K rank d) :=
   (rankLT K rank d).comap (rankLE K rank d).subtype
 
-private abbrev RankGrade (d : ℕ) := rankLE K rank d ⧸ lowerRank K rank d
+/-- The subquotient of rank at most `d` modulo the ranks strictly below `d`. -/
+abbrev RankGrade (d : ℕ) := rankLE K rank d ⧸ lowerRank K rank d
 
 private noncomputable def topRankCoordinates (d : ℕ) :
     rankLE K rank d →ₗ[K] ({S // rank S = d} → K) :=
@@ -330,7 +334,7 @@ private noncomputable def boundedRankMul
 
 /-- Multiplication of filtration classes induced by multiplication in the
 square-zero polynomial quotient. -/
-private noncomputable def rankGradeMul
+noncomputable def rankGradeMul
     (hRank : ∀ S T, rank (S ∪ T) ≤ rank S + rank T) (d f : ℕ) :
     RankGrade K rank d →ₗ[K] RankGrade K rank f →ₗ[K] RankGrade K rank (d + f) := by
   let m := (boundedRankMul K rank hRank d f).compr₂ₛₗ (lowerRank K rank (d + f)).mkQ
@@ -358,15 +362,29 @@ private theorem rankGradeMul_mk
     rankGradeMul K rank hRank d f (Submodule.Quotient.mk x) (Submodule.Quotient.mk y) =
       Submodule.Quotient.mk (boundedRankMul K rank hRank d f x y) := rfl
 
-private noncomputable def rankMonomialClass {d : ℕ} (S : Finset E) (hS : rank S ≤ d) :
+/-- The class of a subset monomial in the rank subquotient at the given bound. -/
+noncomputable def rankMonomialClass {d : ℕ} (S : Finset E) (hS : rank S ≤ d) :
     RankGrade K rank d :=
   Submodule.Quotient.mk (⟨quotientMonomial K S, quotientMonomial_mem K hS⟩ : rankLE K rank d)
 
+/-- Include the top-rank coordinates of a grade into the square-zero quotient. -/
+noncomputable def rankGradeToQuotient (d : ℕ) : RankGrade K rank d →ₗ[K] EdgeQuotient K E :=
+  (coordinateSubspace K (fun S => rank S = d)).subtype.comp
+    (rankGradeEquiv K rank d).toLinearMap
+
 omit [DecidableEq E] in
-private theorem rankGradeEquiv_monomial {d : ℕ} (S : Finset E) (hS : rank S ≤ d) :
-    (rankGradeEquiv K rank d (rankMonomialClass K rank S hS)).val =
+/-- The top-rank coordinates determine a class in the rank subquotient. -/
+theorem rankGradeToQuotient_injective (d : ℕ) :
+    Function.Injective (rankGradeToQuotient K rank d) :=
+  Subtype.val_injective.comp (rankGradeEquiv K rank d).injective
+
+omit [DecidableEq E] in
+/-- A monomial contributes to the readout precisely in its own rank. -/
+theorem rankGradeToQuotient_monomial {d : ℕ} (S : Finset E) (hS : rank S ≤ d) :
+    rankGradeToQuotient K rank d (rankMonomialClass K rank S hS) =
       if rank S = d then quotientMonomial K S else 0 := by
   classical
+  change (rankGradeEquiv K rank d (rankMonomialClass K rank S hS)).val = _
   apply (squareZeroCoordinates K).injective
   funext T
   rw [rankMonomialClass, rankGradeEquiv_mk]
@@ -374,15 +392,17 @@ private theorem rankGradeEquiv_monomial {d : ℕ} (S : Finset E) (hS : rank S �
   · subst T
     split <;> simp_all
   · have hzero : squareZeroCoordinates K (quotientMonomial K S) T = 0 := by
-      simp [quotientMonomial, squareZeroCoordinates_monomial, hST]
+      simp [squareZeroCoordinates_monomial, hST]
     by_cases h1 : rank S = d <;> by_cases h2 : rank T = d <;> simp [h1, h2, hzero]
 
-private theorem rankGradeEquiv_mul_monomial
+/-- A product of monomial classes contributes its union precisely when the subsets
+are disjoint and the union has the output rank. -/
+theorem rankGradeToQuotient_mul_monomial
     (hRank : ∀ S T, rank (S ∪ T) ≤ rank S + rank T)
     {d f : ℕ} (S T : Finset E) (hS : rank S ≤ d) (hT : rank T ≤ f) :
-    (rankGradeEquiv K rank (d + f)
+    rankGradeToQuotient K rank (d + f)
       (rankGradeMul K rank hRank d f
-        (rankMonomialClass K rank S hS) (rankMonomialClass K rank T hT))).val =
+        (rankMonomialClass K rank S hS) (rankMonomialClass K rank T hT)) =
       if Disjoint S T ∧ rank (S ∪ T) = d + f then quotientMonomial K (S ∪ T) else 0 := by
   classical
   rw [rankMonomialClass, rankMonomialClass, rankGradeMul_mk]
@@ -396,7 +416,7 @@ private theorem rankGradeEquiv_mul_monomial
       change quotientMonomial K S * quotientMonomial K T = _
       simpa [quotientMonomial, hD] using edgeMonomial_mul_quotient K S T
     rw [h]
-    simpa [hD, rankMonomialClass] using rankGradeEquiv_monomial K rank (S ∪ T)
+    simpa [hD, rankMonomialClass] using rankGradeToQuotient_monomial K rank (S ∪ T)
       ((hRank S T).trans (Nat.add_le_add hS hT))
   · have h : boundedRankMul K rank hRank d f
         ⟨quotientMonomial K S, quotientMonomial_mem K hS⟩
@@ -407,7 +427,21 @@ private theorem rankGradeEquiv_mul_monomial
     rw [h]
     simp [hD, ← Submodule.mkQ_apply]
 
-end RankFiltration
+/-- The basis of a rank grade indexed by subsets of exactly that rank. -/
+noncomputable def rankGradeBasis (d : ℕ) :
+    Module.Basis {S // rank S = d} K (RankGrade K rank d) :=
+  (subspaceBasis K (fun S => rank S = d)).map (rankGradeEquiv K rank d).symm
 
+omit [DecidableEq E] in
+/-- Each basis vector is the class of its indexing monomial. -/
+theorem rankGradeBasis_eq_class {d : ℕ} (S : {S // rank S = d}) :
+    rankGradeBasis K rank d S = rankMonomialClass K rank S.val S.prop.le := by
+  classical
+  apply (rankGradeToQuotient_injective K rank d)
+  rw [rankGradeToQuotient_monomial, ite_eq_left S.prop]
+  change (rankGradeEquiv K rank d (rankGradeBasis K rank d S)).val = _
+  simp [rankGradeBasis, Module.Basis.map_apply, subspaceBasis_coe]
+
+end RankFiltration
 
 end MizukaiRankFiltration

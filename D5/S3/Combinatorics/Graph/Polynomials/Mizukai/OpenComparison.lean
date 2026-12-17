@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.Polynomials.Mizukai.GraphCertificates
 import D5.S3.Combinatorics.Graph.Polynomials.Mizukai.RankFiltration
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Algebra.Algebra.Equiv
 import Mathlib.Algebra.Module.Submodule.Equiv
 import Mathlib.Data.Finset.Image
@@ -524,12 +523,7 @@ private theorem basis_mul_basis (S T : Finset Label) :
 end NegamiAlgebra
 end MizukaiCompose
 
-open private edgeSquareIdeal edgeMonomial squareZeroCoordinates squareZeroCoordinates_monomial
-  RankGrade coordinateSubspace rankGradeEquiv rankGradeEquiv_monomial rankGradeMul
-  rankMonomialClass rankGradeEquiv_mul_monomial subspaceBasis subspaceBasis_coe
-  from D5.S3.Combinatorics.Graph.Polynomials.Mizukai.RankFiltration
-
-open SimpleGraph MizukaiCertificate
+open SimpleGraph MizukaiCertificate MizukaiRankFiltration
 
 namespace MizukaiCompose
 
@@ -636,19 +630,18 @@ private noncomputable def actualBasis :
 /-- The unfiltered square-zero edge quotient and the associated graded have the
 same subset coordinates. This map is a linear equivalence. -/
 private noncomputable def quotientToSubset :
-    (MvPolynomial (fullGraph extra).edgeSet K ⧸ edgeSquareIdeal K (fullGraph extra).edgeSet)
-      ≃ₗ[K] NegamiAlgebra K extra := by
+    EdgeQuotient K (fullGraph extra).edgeSet ≃ₗ[K] NegamiAlgebra K extra := by
   classical
   exact (squareZeroCoordinates K).trans (actualBasis K e).equivFun.symm
 
 private theorem quotientToSubset_monomial (S : Finset (fullGraph extra).edgeSet) :
-    quotientToSubset K e (Ideal.Quotient.mk _ (edgeMonomial K S)) = actualBasis K e S := by
+    quotientToSubset K e (quotientMonomial K S) = actualBasis K e S := by
   classical
   apply (actualBasis K e).equivFun.injective
   funext T
   rw [show (actualBasis K e).equivFun
-      (quotientToSubset K e (Ideal.Quotient.mk _ (edgeMonomial K S))) =
-      squareZeroCoordinates K (Ideal.Quotient.mk _ (edgeMonomial K S)) by
+      (quotientToSubset K e (quotientMonomial K S)) =
+      squareZeroCoordinates K (quotientMonomial K S) by
     exact (actualBasis K e).equivFun.apply_symm_apply _]
   rw [squareZeroCoordinates_monomial, Module.Basis.equivFun_apply, Module.Basis.repr_self_apply]
 
@@ -673,15 +666,14 @@ local notation "edgeRank" => actualRank (X := fullGraph extra)
 private noncomputable def rankGradeReadout (d : ℕ) :
     RankGrade K edgeRank d →ₗ[K] NegamiAlgebra K extra :=
   (quotientToSubset K e).toLinearMap.comp
-    ((coordinateSubspace K (fun S => edgeRank S = d)).subtype.comp
-      (rankGradeEquiv K edgeRank d).toLinearMap)
+    (rankGradeToQuotient K edgeRank d)
 
 private theorem rankGradeReadout_monomial {d : ℕ} (S : Finset (fullGraph extra).edgeSet)
     (hS : edgeRank S = d) :
     rankGradeReadout K e d (rankMonomialClass K edgeRank S hS.le) = actualBasis K e S := by
-  change quotientToSubset K e (rankGradeEquiv K edgeRank d
-    (rankMonomialClass K edgeRank S hS.le)).val = _
-  rw [rankGradeEquiv_monomial, ite_eq_left hS]
+  change quotientToSubset K e (rankGradeToQuotient K edgeRank d
+    (rankMonomialClass K edgeRank S hS.le)) = _
+  rw [rankGradeToQuotient_monomial, ite_eq_left hS]
   exact quotientToSubset_monomial K e S
 
 private theorem rankGradeReadout_mul_monomial
@@ -691,21 +683,11 @@ private theorem rankGradeReadout_mul_monomial
       (rankMonomialClass K edgeRank S hS.le) (rankMonomialClass K edgeRank T hT.le)) =
       if Disjoint S T ∧ edgeRank (S ∪ T) = d + f then actualBasis K e (S ∪ T) else 0 := by
   classical
-  change quotientToSubset K e (rankGradeEquiv K edgeRank _ _).val = _
-  rw [rankGradeEquiv_mul_monomial]
+  change quotientToSubset K e (rankGradeToQuotient K edgeRank _ _) = _
+  rw [rankGradeToQuotient_mul_monomial]
   split
   · exact quotientToSubset_monomial K e (S ∪ T)
   · exact map_zero _
-
-private noncomputable def rankGradeBasis (d : ℕ) :
-    Module.Basis {S // edgeRank S = d} K (RankGrade K edgeRank d) :=
-  (subspaceBasis K (fun S => edgeRank S = d)).map (rankGradeEquiv K edgeRank d).symm
-
-private theorem rankGradeBasis_eq_class {d : ℕ} (S : {S // edgeRank S = d}) :
-    rankGradeBasis K d S = rankMonomialClass K edgeRank S.val S.prop.le := by
-  apply (rankGradeEquiv K edgeRank d).injective
-  apply Subtype.ext
-  simp [rankGradeBasis, Module.Basis.map_apply, subspaceBasis_coe, rankGradeEquiv_monomial, S.prop]
 
 /-- Reading out the genuine class product agrees with multiplication in the basis algebra. -/
 private theorem rankGradeReadout_mul
@@ -719,17 +701,17 @@ private theorem rankGradeReadout_mul
     (rankGradeReadout K e d)).compl₂ (rankGradeReadout K e f)
   change lhs x y = rhs x y
   suffices h : lhs = rhs by rw [h]
-  apply (rankGradeBasis (extra := extra) K d).ext
+  apply (rankGradeBasis K edgeRank d).ext
   intro S
-  apply (rankGradeBasis (extra := extra) K f).ext
+  apply (rankGradeBasis K edgeRank f).ext
   intro T
   have hS := S.prop
   have hT := T.prop
   change rankGradeReadout K e (d + f) (rankGradeMul K edgeRank (actualRank_subadd e he) d f
-      (rankGradeBasis K d S) (rankGradeBasis K f T)) =
-    rankGradeReadout K e d (rankGradeBasis K d S) *
-      rankGradeReadout K e f (rankGradeBasis K f T)
-  rw [rankGradeBasis_eq_class K S, rankGradeBasis_eq_class K T,
+      (rankGradeBasis K edgeRank d S) (rankGradeBasis K edgeRank f T)) =
+    rankGradeReadout K e d (rankGradeBasis K edgeRank d S) *
+      rankGradeReadout K e f (rankGradeBasis K edgeRank f T)
+  rw [rankGradeBasis_eq_class K edgeRank S, rankGradeBasis_eq_class K edgeRank T,
     rankGradeReadout_mul_monomial K e he S.val T.val hS hT,
     rankGradeReadout_monomial K e S.val hS, rankGradeReadout_monomial K e T.val hT,
     actualBasis_mul K e he, hS, hT]
@@ -743,7 +725,7 @@ private noncomputable def rankGradeBidegree (d : Degree) :
 /-- The span of the actual square-zero edge monomial coordinates in bidegree `d`. -/
 private noncomputable def paperPiece (d : Degree) : Submodule K (NegamiAlgebra K extra) :=
   Submodule.span K (Set.range fun S : SubsetsOfDegree (actualRank (X := fullGraph extra)) d =>
-    quotientToSubset K e (Ideal.Quotient.mk _ (edgeMonomial K S.val)))
+    quotientToSubset K e (quotientMonomial K S.val))
 
 private theorem rankGradeBidegree_map (d : Degree) :
     (rankGradeBidegree (extra := extra) K d).map (rankGradeReadout K e d.1) = paperPiece K e d := by
@@ -759,8 +741,7 @@ private theorem rankGradeBidegree_map (d : Degree) :
 private noncomputable def rankGradeBidegreeEquiv (d : Degree) :
     rankGradeBidegree (extra := extra) K d ≃ₗ[K] paperPiece K e d := by
   have hinj : Function.Injective (rankGradeReadout K e d.1) :=
-    (quotientToSubset K e).injective.comp
-      (Subtype.val_injective.comp (rankGradeEquiv K edgeRank d.1).injective)
+    (quotientToSubset K e).injective.comp (rankGradeToQuotient_injective K edgeRank d.1)
   exact (Submodule.equivMapOfInjective _ hinj _).trans
     (LinearEquiv.ofEq _ _ (rankGradeBidegree_map K e d))
 
@@ -778,10 +759,10 @@ private noncomputable def rankGradeBidegreeBasis (d : Degree) :
     fun S => ⟨S.val, S.prop.1⟩
   have hi : Function.Injective incl := fun _ _ h =>
     Subtype.ext (congrArg (fun T : {S // edgeRank S = d.1} => T.val) h)
-  have h := (rankGradeBasis (extra := extra) K d.1).linearIndependent.comp incl hi
-  have hvec : (rankGradeBasis (extra := extra) K d.1) ∘ incl =
+  have h := (rankGradeBasis K edgeRank d.1).linearIndependent.comp incl hi
+  have hvec : (rankGradeBasis K edgeRank d.1) ∘ incl =
       (fun S : SubsetsOfDegree edgeRank d => rankMonomialClass K edgeRank S.val S.prop.1.le) :=
-    funext fun S => rankGradeBasis_eq_class K (incl S)
+    funext fun S => rankGradeBasis_eq_class K edgeRank (incl S)
   exact hvec ▸ h
 
 private noncomputable def paperPieceBasis
@@ -799,7 +780,8 @@ private theorem paperPieceBasis_coe
   let T := bidegreeReindex e he d S
   change rankGradeReadout K e d.1 ((rankGradeBidegreeBasis K d T).val) = _
   have hT : (rankGradeBidegreeBasis K d T).val =
-      rankMonomialClass K edgeRank T.val T.prop.1.le := Module.Basis.coe_span_apply _ _
+      rankMonomialClass K edgeRank T.val T.prop.1.le :=
+    Module.Basis.coe_span_apply _ _
   rw [hT]
   exact rankGradeReadout_monomial K e T.val T.prop.1
 

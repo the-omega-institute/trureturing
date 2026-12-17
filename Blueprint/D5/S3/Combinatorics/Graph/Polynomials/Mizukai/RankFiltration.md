@@ -6,9 +6,9 @@ Rank subquotients of the square-zero edge algebra and multiplication of their cl
 
 **Definition 1.1 (The exact-rank monomial coordinates).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv`
+Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeBasis`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeBasis` (`✓ std3`).
 
 *Citation.* Iwao Mizukai (2026). *The Negami Polynomial and Broken-Circuit Stanley–Reisner Rings*. DOI: [10.48550/arXiv.2609.05936](https://doi.org/10.48550/arXiv.2609.05936). URL: <https://arxiv.org/abs/2609.05936v2>.
 
@@ -18,9 +18,9 @@ The polynomial quotient has squarefree edge monomials as a basis. The rank-d quo
 
 **Theorem 1.2 (Multiplication in the rank subquotients).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv_mul_monomial`
+Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeToQuotient_mul_monomial`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv_mul_monomial` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeToQuotient_mul_monomial` (`✓ std3`). ∎
 
 *Citation.* Iwao Mizukai (2026). *The Negami Polynomial and Broken-Circuit Stanley–Reisner Rings*. DOI: [10.48550/arXiv.2609.05936](https://doi.org/10.48550/arXiv.2609.05936). URL: <https://arxiv.org/abs/2609.05936v2>.
 
@@ -30,5 +30,5 @@ Rank subadditivity gives multiplication at the sum of the rank bounds. A lower-r
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeEquiv_mul_monomial`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeBasis`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/Mizukai/RankFiltration.rankGradeToQuotient_mul_monomial`

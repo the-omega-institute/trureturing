@@ -13,7 +13,7 @@ internal sealed class RankFiltrationDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(
                 DescribeId.Create("mizukai-rank-grade"),
-                DeclarationHandle.Create(Owner + "rankGradeEquiv"),
+                DeclarationHandle.Create(Owner + "rankGradeBasis"),
                 H("The exact-rank monomial coordinates"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
@@ -25,7 +25,7 @@ internal sealed class RankFiltrationDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("mizukai-rank-grade-multiplication"),
-                DeclarationHandle.Create(Owner + "rankGradeEquiv_mul_monomial"),
+                DeclarationHandle.Create(Owner + "rankGradeToQuotient_mul_monomial"),
                 H("Multiplication in the rank subquotients"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
