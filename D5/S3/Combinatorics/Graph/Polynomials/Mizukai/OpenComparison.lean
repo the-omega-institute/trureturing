@@ -44,7 +44,7 @@ private def kernelSpan (P : Degree → Submodule K A) : Submodule K A :=
 private noncomputable def kernelSpanDim (P : Degree → Submodule K A) : ℕ :=
   Module.finrank K (kernelSpan P)
 
-private def PreservesBigrading (e : A ≃ₐ[K] B)
+def PreservesBigrading (e : A ≃ₐ[K] B)
     (P : Degree → Submodule K A) (Q : Degree → Submodule K B) : Prop :=
   ∀ d, (P d).map e.toLinearEquiv.toLinearMap = Q d
 
@@ -368,16 +368,16 @@ open scoped BigOperators
 namespace MizukaiCompose
 
 /-- The subset-basis model of Mizukai's rank-filtered algebra (N(G)). -/
-private def NegamiAlgebra (K : Type*) [Field K] (_extra : Endpoints) := Finset Label →₀ K
+def NegamiAlgebra (K : Type*) [Field K] (_extra : Endpoints) := Finset Label →₀ K
 
 namespace NegamiAlgebra
 
 variable {K : Type*} [Field K] {extra : Endpoints}
 
-private noncomputable instance : AddCommGroup (NegamiAlgebra K extra) :=
+private noncomputable instance instAddCommGroupNegamiAlgebra : AddCommGroup (NegamiAlgebra K extra) :=
   inferInstanceAs (AddCommGroup (Finset Label →₀ K))
 
-private noncomputable instance : Module K (NegamiAlgebra K extra) :=
+private noncomputable instance instModuleNegamiAlgebra : Module K (NegamiAlgebra K extra) :=
   inferInstanceAs (Module K (Finset Label →₀ K))
 
 private noncomputable def basis : Module.Basis (Finset Label) K (NegamiAlgebra K extra) :=
@@ -498,7 +498,7 @@ private theorem mulLinear_assoc (a b c : NegamiAlgebra K extra) :
       · intro t U
         simp only [map_smul, mulLinear_assoc_basis]
 
-private noncomputable instance : CommRing (NegamiAlgebra K extra) where
+private noncomputable instance instCommRingNegamiAlgebra : CommRing (NegamiAlgebra K extra) where
   __ := (inferInstance : AddCommGroup (NegamiAlgebra K extra))
   mul a b := mulLinear a b
   one := basis ∅
@@ -511,7 +511,7 @@ private noncomputable instance : CommRing (NegamiAlgebra K extra) where
   zero_mul a := DFunLike.congr_fun (mulLinear.map_zero) a
   mul_zero a := (mulLinear a).map_zero
 
-private noncomputable instance : Algebra K (NegamiAlgebra K extra) :=
+private noncomputable instance instAlgebraNegamiAlgebra : Algebra K (NegamiAlgebra K extra) :=
   Algebra.ofModule
     (fun r a b => DFunLike.congr_fun (mulLinear.map_smul r a) b)
     (fun r a b => (mulLinear a).map_smul r b)
@@ -553,13 +553,13 @@ private noncomputable def edgeLabelEquiv (extra : Endpoints)
       obtain ⟨i, hi⟩ := (edge_mem_fullGraph extra loopless a).1 ha
       exact ⟨i, Subtype.ext hi⟩⟩
 
-private noncomputable def gLabels : Label ≃ G.edgeSet :=
+noncomputable def gLabels : Label ≃ G.edgeSet :=
   edgeLabelEquiv gExtra
     (fun i j => (by decide : ∀ i j, sym (endpoints gExtra i) =
       sym (endpoints gExtra j) → i = j) i j)
     (by decide)
 
-private noncomputable def hLabels : Label ≃ H.edgeSet :=
+noncomputable def hLabels : Label ≃ H.edgeSet :=
   edgeLabelEquiv hExtra
     (fun i j => (by decide : ∀ i j, sym (endpoints hExtra i) =
       sym (endpoints hExtra j) → i = j) i j)
@@ -723,7 +723,7 @@ private noncomputable def rankGradeBidegree (d : Degree) :
     rankMonomialClass K edgeRank S.val S.prop.1.le)
 
 /-- The span of the actual square-zero edge monomial coordinates in bidegree `d`. -/
-private noncomputable def paperPiece (d : Degree) : Submodule K (NegamiAlgebra K extra) :=
+noncomputable def paperPiece (d : Degree) : Submodule K (NegamiAlgebra K extra) :=
   Submodule.span K (Set.range fun S : SubsetsOfDegree (actualRank (X := fullGraph extra)) d =>
     quotientToSubset K e (quotientMonomial K S.val))
 

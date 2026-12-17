@@ -3,14 +3,10 @@ import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.D5.S3.Combinatorics.Graph.Polynomials.Mizukai.GraphCertificates
 import Mathlib.Algebra.Field.ULift
-import Batteries.Tactic.OpenPrivate
-
-open private G H NegamiAlgebra PreservesBigrading paperPiece gLabels hLabels
-  from D5.S3.Combinatorics.Graph.Polynomials.Mizukai.OpenComparison
 
 open LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open MizukaiCompose MizukaiNegami
+open MizukaiCertificate MizukaiCompose MizukaiNegami
 
 namespace Reg.D5.S3.Combinatorics.Graph.Polynomials.Mizukai.OpenComparison
 noncomputable section
@@ -26,7 +22,8 @@ abbrev comparisonSignature :=
 abbrev comparisonArena : Arena where
   signature := comparisonSignature
   Law R := ∀ (K : Type u) [Field K],
-    R.readout () () G = graphNegami H ∧
+    R.readout () () (state (sym gExtra) Finset.univ) =
+      graphNegami (state (sym hExtra) Finset.univ) ∧
       (¬ ∃ e : NegamiAlgebra K gExtra ≃ₐ[K] NegamiAlgebra K hExtra,
         PreservesBigrading e (paperPiece K gLabels) (paperPiece K hLabels))
 
@@ -34,12 +31,14 @@ def comparisonActual : Realization comparisonSignature :=
   realize comparisonSignature (fun _ _ X => graphNegami X) (fun e => nomatch e)
 
 private def comparisonRejected : Realization comparisonSignature :=
-  realize comparisonSignature (fun _ _ _ => graphNegami H + 1) (fun e => nomatch e)
+  realize comparisonSignature
+    (fun _ _ _ => graphNegami (state (sym hExtra) Finset.univ) + 1) (fun e => nomatch e)
 
 private theorem comparisonRejectedLaw : ¬ comparisonArena.{u}.Law comparisonRejected := by
   intro h
   have h' := (h (ULift.{u} ℚ)).1
-  change graphNegami H + 1 = graphNegami H at h'
+  change graphNegami (state (sym hExtra) Finset.univ) + 1 =
+    graphNegami (state (sym hExtra) Finset.univ) at h'
   exact one_ne_zero (add_left_cancel (h'.trans (add_zero _).symm))
 
 def comparisonFamily : Registration comparisonArena.{u} (type_of% @MizukaiCompose.mizukai_open_comparison.{u}) where

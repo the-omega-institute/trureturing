@@ -2,10 +2,6 @@ import D5.S3.Combinatorics.Graph.Polynomials.Mizukai.GraphCertificates
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Mathlib.Algebra.MvPolynomial.Eval
-import Batteries.Tactic.OpenPrivate
-
-open private MizukaiNegami.gExtra MizukaiNegami.hExtra
-  from D5.S3.Combinatorics.Graph.Polynomials.Mizukai.GraphCertificates
 
 open LeanInformationAudit
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -487,17 +483,19 @@ abbrev negamiSignature :=
 
 abbrev negamiArena : Arena where
   signature := negamiSignature
-  Law R := R.readout () () (state MizukaiNegami.gExtra Finset.univ) = graphNegami (state MizukaiNegami.hExtra Finset.univ)
+  Law R :=
+    R.readout () () (state (sym gExtra) Finset.univ) = graphNegami (state (sym hExtra) Finset.univ)
 
 def negamiActual : Realization negamiSignature :=
   realize negamiSignature (fun _ _ G => graphNegami G) (fun e => nomatch e)
 
 private def negamiRejected : Realization negamiSignature :=
-  realize negamiSignature (fun _ _ _ => graphNegami (state MizukaiNegami.hExtra Finset.univ) + 1) (fun e => nomatch e)
+  realize negamiSignature (fun _ _ _ => graphNegami (state (sym hExtra) Finset.univ) + 1) (fun e => nomatch e)
 
 private theorem negamiRejectedLaw : ¬ negamiArena.Law negamiRejected := by
   intro h
-  change graphNegami (state MizukaiNegami.hExtra Finset.univ) + 1 = graphNegami (state MizukaiNegami.hExtra Finset.univ) at h
+  change graphNegami (state (sym hExtra) Finset.univ) + 1 =
+    graphNegami (state (sym hExtra) Finset.univ) at h
   exact one_ne_zero (add_left_cancel (h.trans (add_zero _).symm))
 
 def negamiFamily : Registration negamiArena (type_of% @MizukaiNegami.graph_negami_eq) where
