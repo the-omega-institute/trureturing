@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/berczi2026coherentcolorings]
+   anchors: [mathlib/module/Mathlib.Algebra.Field.ZMod]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.claim; result=D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.result; claim=D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.claim
    digest: A rank-six simple binary matroid refutes the singleton-deletion coloring implication. -/
 
