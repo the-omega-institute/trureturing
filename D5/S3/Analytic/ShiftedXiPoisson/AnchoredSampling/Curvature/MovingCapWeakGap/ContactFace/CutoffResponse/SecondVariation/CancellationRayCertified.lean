@@ -17,6 +17,9 @@ noncomputable section
 
 theorem cancellation_ray_certified {rho : ℝ}
     (hr : anchorRadialNumerator rho = 0) :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
     let A := anchorScaleCoefficient rho 1
     let g := leadingGap rho 1
     let k := (3*g/(2*A))^((5 : ℝ)⁻¹)
@@ -37,10 +40,11 @@ theorem cancellation_ray_certified {rho : ℝ}
       (95:ℝ) < b₀ ∧ b₀ < 96 ∧
       ∀ L ε : ℝ, 0 < L → 0 < ε → ∀ᶠ t in 𝓝[>] (0:ℝ),
         let w := k+criticalSlope*t
-        let e := contactHessian rho (t,w)
+        let e (y : (ℝ × ℝ) × (ℝ × ℝ)) := readH (capAt rho (t,w),t^5,y.1,y.2)
         let Q := sInf (e '' cappedUnitDirections)
         let d := w-W t
-        0 < d ∧ (∃ y ∈ cappedUnitDirections, e y = Q) ∧
+        0 < d ∧ (∃ y ∈ cappedUnitDirections, e y = Q ∧
+          ∀ z ∈ cappedUnitDirections, e z = Q → z.1 = y.1) ∧
         ∀ y ∈ cappedUnitDirections, e y = Q →
           let E (m : ℝ) := normalizedReferenceExcess rho w (t,scaledDepth t y.1,(m,m))
           ∃ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m ∧

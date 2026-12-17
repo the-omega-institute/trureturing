@@ -23,6 +23,9 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
       let b := NymanTaylor.reducedQuadraticCoefficient rho k (NymanTaylor.contactSlope rho k)
         (NymanTaylor.cancellingSlope rho k)
       (95:ℝ) < b ∧ b < 96) :
+    let readH (input : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) :=
+      let (cap, weight, depth, direction) := input
+      lineHessian (normalizeCost 1 0 weight cap) depth direction
     let A := anchorScaleCoefficient rho 1
     let g := leadingGap rho 1
     let k := (3*g/(2*A))^((5 : ℝ)⁻¹)
@@ -43,10 +46,11 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
       (95:ℝ) < b₀ ∧ b₀ < 96 ∧
       ∀ L ε : ℝ, 0 < L → 0 < ε → ∀ᶠ t in 𝓝[>] (0:ℝ),
         let w := k+criticalSlope*t
-        let e := contactHessian rho (t,w)
+        let e (y : (ℝ × ℝ) × (ℝ × ℝ)) := readH (capAt rho (t,w),t^5,y.1,y.2)
         let Q := sInf (e '' cappedUnitDirections)
         let d := w-W t
-        0 < d ∧ (∃ y ∈ cappedUnitDirections, e y = Q) ∧
+        0 < d ∧ (∃ y ∈ cappedUnitDirections, e y = Q ∧
+          ∀ z ∈ cappedUnitDirections, e z = Q → z.1 = y.1) ∧
         ∀ y ∈ cappedUnitDirections, e y = Q →
           let E (m : ℝ) := normalizedReferenceExcess rho w (t,scaledDepth t y.1,(m,m))
           ∃ m ∈ Icc (k-R) (k+R), IsMinOn E (Icc (k-R) (k+R)) m ∧
@@ -56,7 +60,7 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
               let V := volume.real (branchGate t (fun β => arcsin (t*β)) S ∆
                 branchGate t (fun β => π-arcsin (t*β)) S)
               |(V/(t*d^3)-C)/t^2-b₀-16*k*√a/(G*√H)*ell| ≤ ε := by
-  intro A g k D H a G C u α γ s At Aw criticalSlope
+  intro readH A g k D H a G C u α γ s At Aw criticalSlope
   obtain ⟨hρ,hA,_,hD,hk,_⟩ := moving_stationary_branch hr (k := k) rfl
   have hH : 0 < H := mul_pos (by norm_num) hA
   have hG : 0 < G := by
@@ -97,8 +101,8 @@ theorem cancellation_ray_bounds_of_series_comparison {rho : ℝ}
   have hwδ : |w-k| < δ := by
     rw [show w-k = criticalSlope*t by dsimp [w]; ring,abs_mul,abs_of_pos htpos]
     nlinarith only [hδ',htpos]
-  obtain ⟨⟨y,hy,hQ,_⟩,hMin⟩ := hWindow t w htpos (htδ.trans_le hδT) (hwδ.trans_le hδT)
-  refine ⟨sub_pos.mpr hWt,⟨y,hy,hQ⟩,?_⟩
+  obtain ⟨⟨y,hy,hQ,hUnique⟩,hMin⟩ := hWindow t w htpos (htδ.trans_le hδT) (hwδ.trans_le hδT)
+  refine ⟨sub_pos.mpr hWt,⟨y,hy,hQ,fun z hz hZ => (hUnique z hz hZ).1⟩,?_⟩
   intro y' hy' hQ' E
   obtain ⟨m,hm,hmMin,_⟩ := hMin y' hy' hQ' hWt
   refine ⟨m,Ioo_subset_Icc_self hm,hmMin,?_⟩
