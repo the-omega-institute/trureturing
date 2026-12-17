@@ -56,6 +56,9 @@ internal sealed class ApexWienerRefutationDocument : IScribeDocumentDefinition
                         + "distance two, so its Wiener index is 52. It attains the global "
                         + "maximum, and its twenty edges differ from the ten of the "
                         + "specified dumbbell D₃(3,3)."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("knor-skrekovski-tepeh-2023-apex-wiener"),
+                    ResolutionKind.Refuted))),
         []));
 }

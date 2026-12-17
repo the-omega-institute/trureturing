@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/ApexWienerRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/knor-skrekovski-tepeh-2023-apex-wiener` (refuted) by `D5/S3/Combinatorics/Graph/Distances/ApexWienerRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"knor-skrekovski-tepeh-2023-apex-wiener","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/ApexWienerRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Martin Knor, Riste Škrekovski, and Aleksandra Tepeh (2023). *Selected topics on Wiener index*. DOI: [10.48550/arXiv.2303.11405](https://doi.org/10.48550/arXiv.2303.11405). URL: <https://arxiv.org/pdf/2303.11405v1#page=25>.

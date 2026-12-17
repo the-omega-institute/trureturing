@@ -58,3 +58,10 @@ The target is Conjecture 67 as stated, including its exact apex index
 and full comparator class. The journal version uses the same statement
 under Conjecture 9.3.
 [Journal version](https://amc-journal.eu/index.php/amc/article/download/3077/2063#page=23)
+
+## Evidence
+
+The Lean theorem `D5/S3/Combinatorics/Graph/Distances/ApexWienerRefutation.result` refutes the full claim.
+The witness has exact apex index six and W = 52. The native upper bound
+establishes maximality over the entire nine-vertex comparator class.
+The difference in edge counts rules out the required isomorphism.
