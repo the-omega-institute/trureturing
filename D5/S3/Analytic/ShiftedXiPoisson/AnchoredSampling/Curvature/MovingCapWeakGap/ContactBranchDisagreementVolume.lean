@@ -110,8 +110,8 @@ open MovingCapWeakGap.ContactSublevelVolume
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactRegularity
   (moving_joint_mixed_smooth)
-open private mixed_at_zero separation_at_zero from
-  D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactBranchDisagreement
+  (mixed_at_zero separation_at_zero)
 
 noncomputable section
 

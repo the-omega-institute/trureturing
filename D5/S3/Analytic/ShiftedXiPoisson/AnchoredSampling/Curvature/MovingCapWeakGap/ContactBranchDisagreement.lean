@@ -24,7 +24,7 @@ open private movingScaledMixed from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamp
 
 noncomputable section Proof
 
-private theorem mixed_at_zero (rho w r q : ℝ) :
+theorem mixed_at_zero (rho w r q : ℝ) :
     movingJointMixed rho (movingCap rho (0,w,r,q)) w (0,r,q) =
       r*(rho*(q-w))*(-76+106*rho-72*rho^2)/(2*(1-rho)^2) := by
   unfold movingJointMixed
@@ -32,7 +32,7 @@ private theorem mixed_at_zero (rho w r q : ℝ) :
   simp [movingScaledMixed, movingCap]
   ring
 
-private theorem separation_at_zero {rho w r q k : ℝ} (hrho : rho < 1) :
+theorem separation_at_zero {rho w r q k : ℝ} (hrho : rho < 1) :
     jointSeparation (movingCap rho (0,w,r,q)) (0,r,q) =
       jointSeparation rho (0,k,k) := by
   simp only [movingCap, zero_mul, sub_zero, div_one, jointSeparation,

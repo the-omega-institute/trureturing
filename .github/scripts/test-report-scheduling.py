@@ -316,6 +316,35 @@ class ReportScheduleTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "identity or attempt"):
                     schedule.parent_finished(42, 2)
 
+    def test_protected_session_and_plan_lifetime(self):
+        import report_backlog as backlog
+        runtime = os.environ.get("TRURETURING_REPORT_SESSION")
+        if not runtime:
+            profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
+            env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+                       MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
+            tool = "trureturing-compiled-judge-runtime"
+            runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
+                                               "--", "/usr/bin/which", tool], env=env, text=True).strip()
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime))
+        row = self.run_row(2, status="in_progress", conclusion=None)
+        self.assertEqual(backlog.session_state(42, 2, row), "active")
+        self.assertEqual(backlog.session_state(42, 1, row), "changed")
+        self.assertEqual(backlog.session_state(42, 2, dict(row, conclusion="failure")), "ended")
+        job = dict(name="writer / publish / plan", run_id=42, run_attempt=2, runner_id=8,
+                   conclusion="success", started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        artifact = dict(id=33, name="module-plan-42", digest="sha256:" + "f" * 64,
+                        expired=False, created_at="2026-01-01T11:05:00+01:00")
+        with (patch.object(schedule.pin, "api", return_value=[dict(jobs=[job])]),
+              patch.object(schedule, "run_artifacts", return_value=[artifact])):
+            self.assertTrue(backlog.compiler_writer_started(row))
+            self.assertFalse(backlog.compiler_writer_started(dict(row, run_attempt=3)))
+            self.assertEqual(schedule.effective_plan_artifact(42, 2),
+                             dict(run=42, attempt=2, artifact_id=33, digest=artifact["digest"]))
+            for change in [dict(expired=True), dict(created_at="2026-01-01T10:05:00.000001Z")]:
+                with patch.dict(artifact, change), self.assertRaisesRegex(ValueError, "effective plan job"):
+                    schedule.effective_plan_artifact(42, 2)
+
     def test_compiler_plan_artifact_must_be_created_by_the_effective_plan_job(self):
         job = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
@@ -332,6 +361,29 @@ class ReportScheduleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "effective plan job"):
                 schedule.wait_compiler_plan(42, 2)
             self.outputs.assert_not_called()
+
+    def test_publisher_selects_one_job_before_requesting_the_compiler_artifact(self):
+        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=2,
+                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report",
+                         TRURETURING_REPORT_SESSION="/pinned/report"),
+              patch.dict("sys.modules", restore_report_progress=reader),
+              patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan])]),
+              patch.object(schedule, "run_artifacts", return_value=[]) as artifacts):
+            query = reader._archive_checks.return_value
+            for invalid in (None, True, -1, 1, "ambiguous", "invalid"):
+                query.return_value = invalid
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    schedule.effective_plan_artifact(42, 2)
+            query.return_value = "wait"
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            artifacts.assert_not_called()
+            query.side_effect = [0, "wait"]
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            artifacts.assert_called_once_with(42)
+            query.assert_any_call("report-plan-job", [42, 2, False, [["publish / plan", 42, 2, "success", None]]])
+            self.assertEqual(query.call_args.args[0], "report-plan-artifact")
 
     def test_gateway_fallback_keeps_the_effective_plan_across_attempts(self):
         plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
@@ -447,6 +499,17 @@ class ReportScheduleTest(unittest.TestCase):
         download = self.enterContext(patch.object(schedule.pin, "gh_read", return_value=(data, {})))
         self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
         download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
+              patch.dict("sys.modules", restore_report_progress=reader)):
+            query = reader._archive_checks.return_value
+            query.return_value = None
+            with self.assertRaisesRegex(ValueError, "invalid metadata"):
+                schedule.read_compiler_plan(self.old, session)
+            query.assert_called_with("report-plan-source", [self.old, schedule.INDEX_SCHEMA, self.old,
+                                                             schedule.PREFIX + self.old, "compiler", True])
+            query.return_value = True
+            self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
         live.side_effect = [True, False]
         self.assertIsNone(schedule.read_compiler_plan(self.old, session))
         live.side_effect = None

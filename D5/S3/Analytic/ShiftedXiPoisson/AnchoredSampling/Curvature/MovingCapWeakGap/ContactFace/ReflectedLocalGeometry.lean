@@ -30,7 +30,7 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCap
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.UpperFaceMinimum (referenceEnergy eigenvalueGap_smooth differentiateSample sampleInclusion zeroScaleSample faceDerivative reference_face_difference reference_face_slice)
 open MovingCapWeakGap.ContactCurve
 
-private theorem reference_sample_derivative_zero {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+theorem reference_sample_derivative_zero {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
     ∀ᶠ b : Param in 𝓝 (0,k,k,k),
       movingGradient rho ((b.1,b.2.1),b.2.2) = 0 →
         (fderiv ℝ (referenceEnergy rho) (b.1,b.2.1,b.2.2,b.2.2)).comp sampleInclusion = 0 := by
@@ -103,7 +103,7 @@ private theorem secondCoordinateDerivative {rho k A D : ℝ}
   rw [show (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp includeZ =
     diagonalMap (10*A) (2*D) from hJac]
 
-private noncomputable def normalDerivative (rho : ℝ) (p : CapRotation) : ℝ :=
+noncomputable def normalDerivative (rho : ℝ) (p : CapRotation) : ℝ :=
   fderiv ℝ (referenceEnergy rho) p (sampleInclusion (0,1))
 
 private theorem zeroScaleNormal {rho k : ℝ} (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
@@ -148,7 +148,7 @@ private theorem normalDerivativeJacobian {rho k A D : ℝ} (hRho : rho ∈ Ioo 0
     ((moving_gradient_smooth (w := k) (q := k) hRho hk).differentiableAt (by norm_num)) hJac
 
 
-private theorem reference_normal_difference {rho k A D : ℝ}
+theorem reference_normal_difference {rho k A D : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0)
     (hJac : (fderiv ℝ (movingGradient rho) ((0,k),(k,k))).comp
       (ContinuousLinearMap.inr ℝ (ℝ × ℝ) (ℝ × ℝ)) = diagonalMap (10*A) (2*D)) :

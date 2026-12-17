@@ -244,6 +244,26 @@ class ProgressTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from metadata"):
             self.remote.matches_publication_layout(tag, name, layout)
 
+    def test_reuse_rejects_invalid_publication_before_reading_the_owner_layout(self):
+        layout = self.prepare(1)
+        parent = {"run": 123, "attempt": 2}
+        batch = dict(parent=parent, layout=layout, lanes=[{}])
+        args = (self.root, batch, self.compiler, self.source, parent, 0, self.remote)
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader, patch.object(reuse, "check_tag") as remote,
+              patch.object(progress, "checkout", side_effect=AssertionError),
+              patch.object(progress, "publication_mathlib", side_effect=AssertionError)):
+            reader.return_value.return_value = None
+            with self.assertRaisesRegex(ValueError, "protected assignment"):
+                reuse.worker_inputs(*args)
+            reader.return_value.assert_called_once_with("report-publication", [
+                str(self.root), self.source, self.mathlib, self.mathlib_version, [0, 1]])
+            reader.return_value.return_value = self.source
+            batch["lanes"] *= 65
+            with self.assertRaisesRegex(ValueError, "protected assignment"):
+                reuse.worker_inputs(*args)
+            remote.assert_not_called()
+
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
         name = "D5.A"
@@ -561,6 +581,25 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(set(restored["facts"]), set(keys))
         for n in (dep, leaf):
             self.assertIsNone(inspector.module_zip(fixture.destination, n))
+
+    def test_unit_row_delegates_members_and_optional_facts_and_honors_rejection(self):
+        helpers = progress.report_units
+        names = ["D5.B", "D5.A"]
+        key, origin = "e" * 64, ["c" * 64, "d" * 64, 11]
+        members = [(n, self.targets[n]["key"]) for n in names]
+        args = (key, origin, self.mathlib, self.targets, names)
+        for facts in (None, {"D5.A": "a" * 64}):
+            with patch.dict(helpers.os.environ):
+                helpers.os.environ.pop("TRURETURING_REPORT_UNIT_ROW", None)
+                prior = helpers.unit_row(*args, facts=facts)
+            with (patch.dict(helpers.os.environ, TRURETURING_REPORT_UNIT_ROW="/pinned/reader"),
+                  patch("restore_report_progress._archive_checks") as reader):
+                reader.return_value.side_effect = [prior, None]
+                self.assertEqual(helpers.unit_row(*args, facts=facts), prior)
+                reader.assert_called_once_with("/pinned/reader")
+                reader.return_value.assert_called_once_with("report-unit-row", [key, origin, self.mathlib, members, facts])
+                with self.assertRaisesRegex(ValueError, "invalid report unit"):
+                    helpers.unit_row(*args, facts=facts)
 
     def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
         helpers = progress.report_units
@@ -1471,6 +1510,39 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(progress, "restore_artifacts", return_value=set()),
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
+
+    def test_worker_requires_admission_for_the_entire_wave_before_lane_work(self):
+        layout = dict(layout_kind="compiler-owners", groups={"x": dict(members={"A": 1, "B": 2})})
+        lanes = [dict(modules=["A"], owners=["x"]), dict(modules=["B"], owners=[])]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_WAVE="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader,
+              patch.object(progress, "run_lane", return_value="complete") as run):
+            for result in ("layout", "conflict", None, True):
+                reader.return_value.return_value = result
+                with self.subTest(result=result), self.assertRaises(ValueError):
+                    progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
+            run.assert_not_called()
+            reader.return_value.return_value = "admit"
+            progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
+            reader.return_value.assert_called_with("report-wave", [True, ["A", "B"], [[["A"], ["x"]], [["B"], []]]])
+            run.assert_called_once()
+
+    def test_publication_reader_checks_compiler_and_final_lane_before_work(self):
+        plan = dict(self.compiler, kind="report", version=self.compiler["version"] + "-report", lanes=[[]])
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader,
+              patch.object(progress, "publish_final_lane", return_value={}) as publish):
+            reader.return_value.side_effect = [self.source, self.source, None, None]
+            progress.check_inputs(self.root, self.source, self.compiler)
+            common = [str(self.root), self.source, self.mathlib, self.mathlib_version]
+            reader.return_value.assert_called_once_with("report-publication", [*common, None])
+            progress.cache_final_lane(self.root, plan, 0)
+            reader.return_value.assert_called_with("report-publication", [*common, [0, 1]])
+            with self.assertRaises(ValueError):
+                progress.check_inputs(self.root, self.source, self.compiler)
+            with self.assertRaises(ValueError):
+                progress.cache_final_lane(self.root, plan, 0)
+            publish.assert_called_once()
 
     def test_final_lane_repairs_once_using_original_compiler_index_and_lane_dependencies(self):
         plan = dict(self.compiler, kind="report", compiler_version=self.compiler["version"],

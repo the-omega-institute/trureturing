@@ -330,14 +330,15 @@ def backfill(root, source):
     owners = remote.publication_layout(version, progress.OWNER_LAYOUT)
     compiler = progress.Remote(root)
     compiler_plan = compiler.publication_layout(compiler.version(source), COMPILER_PLAN)
-    if os.environ.get("REPORT_PUBLISHED_BACKFILL") == "true" and not (
-            compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent")):
+    coherent = compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent")
+    if os.environ.get("REPORT_PUBLISHED_BACKFILL") == "true" and not coherent:
         raise ValueError("exact Report unit backfill requires a coherent compiler plan")
     if not compiler_plan and layout is None and owners is None:
         return 0
-    mathlib, _ = progress.publication_mathlib(root)
+    if not coherent:
+        mathlib, _ = progress.publication_mathlib(root)
     modules, targets = progress.checkout_targets(root, kind="report")
-    if compiler_plan and compiler_plan.get("compiler_dag", {}).get("coherent"):
+    if coherent:
         build = root / progress.PROJECT_BUILD
         build.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=build.parent) as directory:

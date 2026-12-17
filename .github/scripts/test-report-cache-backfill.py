@@ -82,6 +82,25 @@ class BackfillTests(unittest.TestCase):
             job.backfill(self.root, self.source)
         self.migrate.assert_not_called()
 
+    def test_coherent_backfill_validates_mathlib_once_before_reading_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = dict(schema=job.progress.SCHEMA, kind="compiler", source=self.source, mathlib="b" * 40,
+                        mathlib_version="v1.2.3", compiler_dag={"coherent": True, "units": {}},
+                        version="lean-modules-" + self.source, targets={})
+            self.layouts[job.COMPILER_PLAN] = plan
+            self.selection.return_value = ({}, {})
+            with (patch.dict(os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+                  patch.object(job.progress, "publication_mathlib", side_effect=AssertionError),
+                  patch.object(job.progress, "_archive_checks") as reader,
+                  patch.object(job.progress, "ReportCompilerInputs") as receipts):
+                reader.return_value.return_value = None
+                with self.assertRaisesRegex(ValueError, "compiler plan differs"):
+                    job.backfill(root, self.source)
+                reader.return_value.assert_called_once_with("report-publication", [
+                    str(root), self.source, plan["mathlib"], plan["mathlib_version"], None])
+                receipts.assert_not_called()
+
     def test_pending_without_layout_costs_no_target_inventory(self):
         self.assertEqual(job.backfill(self.root, self.source), 0)
         self.publisher.assert_called_once_with("report")

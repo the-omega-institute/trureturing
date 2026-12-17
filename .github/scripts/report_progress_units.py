@@ -22,6 +22,14 @@ CATALOG_SCHEMA = "lean-report-catalog-v1"
 
 
 def unit_row(key, origin, mathlib, targets, members, *, facts=None):
+    if runtime := os.environ.get("TRURETURING_REPORT_UNIT_ROW"):
+        from restore_report_progress import _archive_checks
+        request = [key, origin, mathlib, [(n, targets[n]["key"]) for n in members], facts]
+        row = _archive_checks(runtime)("report-unit-row", request)
+        if not isinstance(row, dict):
+            raise ValueError("invalid report unit inputs")
+        return row
+    # Previous publisher releases only implement the fingerprint operation.
     members = sorted(members)
     from restore_report_progress import report_fingerprint
     fingerprint = report_fingerprint(mathlib, targets, members)

@@ -28,6 +28,17 @@ def dispatch_transport(response):
 
 
 class CoordinatorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if "TRURETURING_REPORT_DISPATCH" not in os.environ:
+            profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
+            tool = "trureturing-compiled-judge-runtime"
+            env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+                       MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
+            reader = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
+                                              "--", "/usr/bin/which", tool], env=env, text=True).strip()
+            cls.enterClassContext(patch.dict(os.environ, TRURETURING_REPORT_DISPATCH=reader))
+
     def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
         reads = []
         limits = [RuntimeError("gh: API rate limit exceeded for installation. (HTTP 403)"),
@@ -180,7 +191,8 @@ class CoordinatorTests(unittest.TestCase):
 
     def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
         session = dict(run=77, attempt=1)
-        with patch("report_schedule.compiler_run", return_value=dict(run_attempt=2)), patch(
+        row = dict(id=77, run_attempt=2, status="in_progress", conclusion=None)
+        with patch("report_schedule.compiler_run", return_value=row), patch(
                 "report_schedule.compiler_session", return_value=None):
             self.assertIsNone(coordinator.refresh_compiler_session("a"*40, session, 77))
 
@@ -217,6 +229,7 @@ class CoordinatorTests(unittest.TestCase):
 
     def test_ambiguous_artifact_upload_uses_new_name_and_dispatches_only_confirmed_id(self):
         dispatch = Mock(phase="backlog", attempt="1")
+        dispatch.dispatch.return_value = 51
         dispatch.children.return_value = []
         dispatch.json.return_value = dict(status="completed", conclusion="success")
         execution = dict(lanes=[dict(modules=["D5.A"])], parent=dict(run=21, attempt=1))
@@ -233,6 +246,37 @@ class CoordinatorTests(unittest.TestCase):
         with patch.object(coordinator.time, "sleep"), self.assertRaises(subprocess.CalledProcessError):
             coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage, lambda: False)
         dispatch.dispatch.assert_not_called()
+
+    def test_rejected_dispatch_cannot_upload_a_batch_or_fall_back(self):
+        host = Mock(phase="current", attempt="1")
+        host.children.return_value = []
+        stage = Mock(side_effect=AssertionError("unexpected upload"))
+        batch = dict(lanes=[dict(modules=["A"])])
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_DISPATCH="/pinned/reader"),
+              patch.dict(sys.modules, restore_report_progress=reader)):
+            for result in ("conflict", "capacity", None):
+                reader._archive_checks.return_value.side_effect = [
+                    dict(active=[], pending={}, cooldown={}, occupied=[], confirmed={}, completed=[], free=1, done=False),
+                    result,
+                ]
+                with self.subTest(result=result), self.assertRaises(ValueError):
+                    coordinator.supervise(host, "a"*40, 1, lambda *_: batch, stage, lambda: False)
+                reader._archive_checks.return_value.assert_called_with("report-dispatch", [1, [], [["A"]]])
+        stage.assert_not_called()
+        host.dispatch.assert_not_called()
+
+    def test_invalid_worker_observations_stop_before_discovery(self):
+        host = Mock(phase="current", attempt="1")
+        host.children.return_value = []
+        stage, discover, reader = Mock(), Mock(), Mock()
+        reader._archive_checks.return_value.return_value = None
+        with (patch.dict(sys.modules, restore_report_progress=reader),
+              self.assertRaisesRegex(ValueError, "invalid report worker observations")):
+            coordinator.supervise(host, "a"*40, 2, discover, stage, lambda: False)
+        discover.assert_not_called()
+        stage.assert_not_called()
+        host.dispatch.assert_not_called()
 
     def test_overlapping_or_empty_assignment_is_rejected_before_dispatch(self):
         host = Mock()

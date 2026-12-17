@@ -566,7 +566,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   await chmod(runtime, 0o755);
   await writeFile(python, '#!/bin/sh\n' +
     'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
-    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$RUNTIME" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
+    'test "$TRURETURING_REPORT_FACT_INPUTS" = "$FACT_INPUTS" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
     'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
     'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
@@ -576,8 +576,15 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
     'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
+    'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
+    'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_HASH_STREAM" = "$HASH_STREAM" || exit 1\n' +
     'test "$TRURETURING_REPORT_INDEX" = "$INDEX_READER" || exit 1\n' +
+    'test "$TRURETURING_REPORT_OWNERS" = "$OWNERS_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_PROJECTIONS" = "$PROJECTIONS" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
@@ -586,47 +593,60 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
+    TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
+    TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
+    TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
-    TRURETURING_REPORT_PROJECTIONS: 'ambient'};
-  const previous = 'report-assigned-facts report-compose-facts report-archive-checks report-shard report-conflicts report-traces';
-  const last = previous + ' report-fingerprint report-source report-install report-row report-hash-stream';
-  const current = last + ' report-index report-projections';
-  for (const [op, owner, expected, commands = current] of [
+    TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
+  const final = ['report-unit-row', 'report-publication'];
+  const facts = [...final, 'report-fact-inputs', 'report-archive-checks', 'report-shard', 'report-conflicts',
+    'report-traces', 'report-fingerprint', 'report-source', 'report-install', 'report-row', 'report-hash-stream',
+    'report-index', 'report-owners', 'report-projections'];
+  const compose = [...facts, 'report-compose-facts'];
+  const required = {
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
+      'report-session', 'report-writer', 'report-plan-artifact'],
+    'finalize-lane': final,
+    backfill: compose,
+    publish: [...compose, 'report-wave'],
+    reuse: [...compose, 'report-assigned-facts'],
+  };
+  const current = [...new Set(Object.values(required).flat())];
+  for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
-    ['coordinate', '', 'report_coordinator.py coordinate', last + ' report-index'],
-    ['coordinate', '', 'report_coordinator.py coordinate', last],
-    ['coordinate', '', 'report_coordinator.py coordinate', previous + ' report-fingerprint report-source report-install'],
-    ['coordinate', '', 'report_coordinator.py coordinate', previous + ' report-fingerprint report-source'],
-    ['coordinate', '', 'report_coordinator.py coordinate', previous + ' report-fingerprint'],
-    ['coordinate', '', 'report_coordinator.py coordinate', previous],
-    ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks report-shard report-conflicts'],
-    ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks report-shard'],
-    ['coordinate', '', 'report_coordinator.py coordinate', 'report-archive-checks'],
+    ['finalize-lane', '', 'report_progress.py cache-final-lane'],
     ['backfill', '', 'report_cache_backfill.py --source'],
     ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py'],
-    ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py', 'report-assigned-facts'],
-    ['reuse', '41', 'report_coordinator.py verify\nreport_progress_reuse.py', ''],
     ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
-    ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work', 'report-assigned-facts report-compose-facts'],
-    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
+    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work'],
   ]) {
-    await writeFile(calls, '');
-    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
-      COMMANDS: commands, ASSIGNED: op === 'reuse' && commands ? runtime : '',
-      ARCHIVE: commands.includes('report-archive-checks') ? runtime : '',
-      SHARD: commands.includes('report-shard') ? runtime : '',
-      CONFLICTS: commands.includes('report-conflicts') ? runtime : '',
-      TRACE: commands.includes('report-traces') ? runtime : '',
-      FINGERPRINT: commands.includes('report-fingerprint') ? runtime : '',
-      SOURCE_READER: commands.includes('report-source') ? runtime : '',
-      INSTALL: commands.includes('report-install') ? runtime : '',
-      ROW: commands.includes('report-row') ? runtime : '',
-      HASH_STREAM: commands.includes('report-hash-stream') ? runtime : '',
-      INDEX_READER: commands.includes('report-index') ? runtime : '',
-      PROJECTIONS: commands.includes('report-projections') ? runtime : '',
-      COMPOSER: op !== 'coordinate' && commands.includes('report-compose-facts') ? runtime : ''}});
-    assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+    const reader = op === 'finalize-lane' ? '' : runtime;
+    for (const commands of [current, required[op]]) {
+      await writeFile(calls, '');
+      execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+        COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
+        FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
+        DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
+        WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
+        ARCHIVE: reader, SHARD: reader, CONFLICTS: reader, TRACE: reader, FINGERPRINT: reader,
+        SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
+        INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader}});
+      assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+    }
   }
+  await writeFile(calls, '');
+  for (const [op, missing] of [
+    ...required.coordinate.map(name => ['coordinate', name]),
+    ['publish', 'report-wave'], ['backfill', 'report-compose-facts'], ['reuse', 'report-assigned-facts'],
+    ['finalize-lane', 'report-publication'], ['finalize-lane', 'report-unit-row'],
+  ]) {
+    const commands = current.filter(name => name !== missing);
+    const result = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op,
+      COMMANDS: [...commands, missing + '-old'].join(' ')}});
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.toString().includes(`Report publisher ${op} requires ${missing}`));
+  }
+  assert.equal(await readFile(calls, 'utf8'), '');
   const failed = spawnSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: 'coordinate', RUNTIME: ''}});
   assert.equal(failed.status, 1);
   assert.match(failed.stderr.toString(), /Missing publisher facts runtime/);

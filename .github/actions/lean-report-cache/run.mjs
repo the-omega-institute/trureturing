@@ -485,37 +485,41 @@ function publisherFacts(helpers, env, op) {
   execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
   if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
-  env.TRURETURING_REPORT_FACT_INPUTS = command;
-  delete env.TRURETURING_REPORT_ASSIGNED_FACTS;
-  delete env.TRURETURING_REPORT_COMPOSER;
-  delete env.TRURETURING_REPORT_ARCHIVE;
-  delete env.TRURETURING_REPORT_SHARD;
-  delete env.TRURETURING_REPORT_CONFLICTS;
-  delete env.TRURETURING_REPORT_TRACE;
-  delete env.TRURETURING_REPORT_FINGERPRINT;
-  delete env.TRURETURING_REPORT_SOURCE;
-  delete env.TRURETURING_REPORT_INSTALL;
-  delete env.TRURETURING_REPORT_ROW;
-  delete env.TRURETURING_REPORT_HASH_STREAM;
-  delete env.TRURETURING_REPORT_INDEX;
-  delete env.TRURETURING_REPORT_PROJECTIONS;
-  const commands = execFileSync(command, ['--help'], options).split(/\s+/);
-  if (commands.includes('report-archive-checks')) env.TRURETURING_REPORT_ARCHIVE = command;
-  if (commands.includes('report-shard')) env.TRURETURING_REPORT_SHARD = command;
-  if (commands.includes('report-conflicts')) env.TRURETURING_REPORT_CONFLICTS = command;
-  if (commands.includes('report-traces')) env.TRURETURING_REPORT_TRACE = command;
-  if (commands.includes('report-fingerprint')) env.TRURETURING_REPORT_FINGERPRINT = command;
-  if (commands.includes('report-source')) env.TRURETURING_REPORT_SOURCE = command;
-  if (commands.includes('report-install')) env.TRURETURING_REPORT_INSTALL = command;
-  if (commands.includes('report-row')) env.TRURETURING_REPORT_ROW = command;
-  if (commands.includes('report-hash-stream')) env.TRURETURING_REPORT_HASH_STREAM = command;
-  if (commands.includes('report-index')) env.TRURETURING_REPORT_INDEX = command;
-  if (commands.includes('report-projections')) env.TRURETURING_REPORT_PROJECTIONS = command;
-  if (op === 'coordinate') return;
-  if (op === 'reuse' && commands.includes('report-assigned-facts')) {
-    env.TRURETURING_REPORT_ASSIGNED_FACTS = command;
-  }
-  if (commands.includes('report-compose-facts')) env.TRURETURING_REPORT_COMPOSER = command;
+  const commands = new Set(execFileSync(command, ['--help'], options).split(/\s+/));
+  // An incomplete protected runtime must stop the operation before Python can use its legacy policy.
+  const bind = (key, enabled, ...required) => {
+    const variable = 'TRURETURING_REPORT_' + key;
+    if (!enabled) {
+      delete env[variable];
+      return;
+    }
+    for (const name of required) {
+      if (!commands.has(name)) throw Error(`Report publisher ${op} requires ${name}`);
+    }
+    env[variable] = command;
+  };
+  const facts = op !== 'finalize-lane';
+  bind('UNIT_ROW', true, 'report-unit-row');
+  bind('PUBLICATION', true, 'report-publication');
+  bind('FACT_INPUTS', facts, 'report-fact-inputs');
+  bind('ARCHIVE', facts, 'report-archive-checks');
+  bind('SHARD', facts, 'report-shard');
+  bind('CONFLICTS', facts, 'report-conflicts');
+  bind('TRACE', facts, 'report-traces');
+  bind('FINGERPRINT', facts, 'report-fingerprint');
+  bind('SOURCE', facts, 'report-source');
+  bind('INSTALL', facts, 'report-install');
+  bind('ROW', facts, 'report-row');
+  bind('HASH_STREAM', facts, 'report-hash-stream');
+  bind('INDEX', facts, 'report-index');
+  bind('OWNERS', facts, 'report-owners');
+  bind('PROJECTIONS', facts, 'report-projections');
+  bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
+  bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
+  bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
+  bind('WAVE', op === 'publish', 'report-wave');
+  bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
+  bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
 }
 
 async function runWorker(command, args, env) {
@@ -583,7 +587,7 @@ async function action() {
   }
   requirePublisher(env);
   env.LEAN_MODULE_ACTIONS_CACHE = '1';
-  if (['coordinate', 'backfill', 'publish', 'reuse'].includes(op)) publisherFacts(helpers, env, op);
+  if (['coordinate', 'backfill', 'publish', 'reuse', 'finalize-lane'].includes(op)) publisherFacts(helpers, env, op);
   if (op === 'coordinate') {
     return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
   }

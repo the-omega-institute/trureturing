@@ -123,10 +123,32 @@ def active_compiler_runs():
     return sorted(live, key=lambda row: (row["run_started_at"], row["id"]), reverse=True)
 
 
+def session_state(run, attempt, row):
+    if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
+        from restore_report_progress import _archive_checks
+        state = _archive_checks(runtime)("report-session", [
+            run, attempt, row["id"], row["run_attempt"], row["status"], row["conclusion"]])
+        if state not in ("active", "ended", "changed"):
+            raise ValueError("invalid compiler session observation")
+        return state
+    # The phase pin is read before the report runtime is installed.
+    if row["run_attempt"] != attempt:
+        return "changed"
+    return "active" if row["status"] in LIVE_RUN_STATES and row["conclusion"] is None else "ended"
+
+
 def compiler_writer_started(row):
     """A waiting wrapper (including a retry with a durable pin) cannot own the writer yet."""
     run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
     pages = pin.api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
+    if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
+        from restore_report_progress import _archive_checks
+        jobs = [[job["run_id"], job["run_attempt"], job["name"], job.get("runner_id")]
+                for page in pages for job in page["jobs"]]
+        result = _archive_checks(runtime)("report-writer", [run, attempt, jobs])
+        if type(result) is not bool:
+            raise ValueError("invalid compiler writer observation")
+        return result
     for page in pages:
         for job in page["jobs"]:
             name = job["name"].removeprefix("writer / ")
@@ -156,7 +178,7 @@ def matching_parent(source, *saved_runs):
             # The artifact is stable across attempts. Refresh the current attempt
             # after reading it, and let the planner verify that attempt's plan.
             row = read_run(run)
-            if row["status"] in LIVE_RUN_STATES and row["conclusion"] is None:
+            if session_state(run, row["run_attempt"], row) == "active":
                 # A first-attempt pin is created under the writer lock. A retry
                 # can have inherited this same artifact before obtaining the lock.
                 if row["run_attempt"] == 1 or compiler_writer_started(row):

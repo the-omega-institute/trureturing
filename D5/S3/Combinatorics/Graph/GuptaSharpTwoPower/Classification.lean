@@ -27,7 +27,7 @@ noncomputable def cyclicAdjacency {V : Type*} {N : ℕ}
   classical
   exact (G.comap π).adjMatrix ℚ
 
-private theorem cyclicAdjacency_apply {V : Type*} {N : ℕ}
+theorem cyclicAdjacency_apply {V : Type*} {N : ℕ}
     (G : SimpleGraph V) (π : ZMod N ≃ V) (i j : ZMod N) :
     letI := Classical.propDecidable (G.Adj (π i) (π j))
     cyclicAdjacency G π i j = if G.Adj (π i) (π j) then 1 else 0 := by
@@ -35,7 +35,7 @@ private theorem cyclicAdjacency_apply {V : Type*} {N : ℕ}
   rw [cyclicAdjacency, SimpleGraph.adjMatrix_apply]
   rfl
 
-private theorem zero_frequency_nonzero {N : ℕ} [NeZero N]
+theorem zero_frequency_nonzero {N : ℕ} [NeZero N]
     (A : Matrix (ZMod N) (ZMod N) ℚ)
     (hA : ∀ x y, 0 ≤ A x y) {i j : ZMod N} (h : 0 < A i j) :
     fourierMatrix A 0 0 ≠ 0 := by
@@ -79,7 +79,7 @@ private theorem fourierAdjacency_eq_fourierMatrix {V : Type*} {N : ℕ} [NeZero 
   · simp
 
 open scoped Classical in
-private theorem columnSparse_iff_sparseColumns {V : Type*} {N : ℕ} [NeZero N]
+theorem columnSparse_iff_sparseColumns {V : Type*} {N : ℕ} [NeZero N]
     (G : SimpleGraph V) (π : ZMod N ≃ V) :
     ColumnSparse (fourierAdjacency (G.comap π)) ↔
       SparseColumns (fourierMatrix (cyclicAdjacency G π)) := by
