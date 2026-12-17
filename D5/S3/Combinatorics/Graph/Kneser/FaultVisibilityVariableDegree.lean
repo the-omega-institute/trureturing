@@ -64,7 +64,7 @@ private theorem maxDegree_le_touchCap {c : ℕ} (hn : 3 ≤ Fintype.card V)
   have haw : a ≠ w := fun h => hw (by simp [← h])
   have hwb : w ≠ b := fun h => hw (by simp [h])
   have hdegree {v x : V} (hax : a ≠ x) (hxb : x ≠ b) (hv : v ∈ ({a, x, b} : Finset V)) :
-      G.degree v ≤ c := by
+      G.degree v ≤ c :=
     (degree_le_touching G hv).trans (touching_le_of_nonedge G hcap hax hab hxb hnab)
   apply G.maxDegree_le_of_forall_degree_le
   intro v
@@ -85,16 +85,19 @@ private theorem degree_add_degree_le_of_outside_closedNeighbors {c : ℕ}
   obtain ⟨hvx, hnvx⟩ := outside_closedNeighbors G hx
   obtain ⟨hvy, hnvy⟩ := outside_closedNeighbors G hy
   have h := touching_add_internal G hvx hvy hxy
-  rw [internal_triple_card G hvx hvy hxy, ite_eq_right hnvx, ite_eq_right hnvy, zero_add, zero_add] at h
+  rw [internal_triple_card G hvx hvy hxy, ite_eq_right hnvx, ite_eq_right hnvy,
+    zero_add, zero_add] at h
   have ht := touching_le_of_nonedge G hcap hvx hvy hxy hnvy
   omega
 
+omit [DecidableEq V] in
 /-- A pair bound with an allowance of one for adjacency controls the degree sum
 on a set of at least three vertices. -/
 private theorem twice_sum_degree_le_of_pair_cap (B : Finset V) {k : ℕ} (ht : 3 ≤ B.card)
     (hpair : ∀ x ∈ B, ∀ y ∈ B, x ≠ y →
       G.degree x + G.degree y ≤ k + (if G.Adj x y then 1 else 0)) :
     2 * (∑ x ∈ B, G.degree x) ≤ (B.card + 1) * k := by
+  classical
   obtain ⟨x, hx, hmax⟩ := B.exists_max_image (fun v => G.degree v) (card_pos.mp (by omega))
   by_cases hsmall : 2 * G.degree x ≤ k
   · calc
@@ -125,11 +128,13 @@ private theorem twice_sum_degree_le_of_pair_cap (B : Finset V) {k : ℕ} (ht : 3
   have hmul := Nat.mul_le_mul_left u (show k ≤ 2 * G.degree x by omega)
   nlinarith only [hrow', hsum, hmul]
 
+omit [DecidableEq V] in
 private theorem sum_degree_le_of_pair_cap_at_one (B : Finset V) {d : ℕ}
     (ht : 2 ≤ B.card) (hd : 1 ≤ d)
     (hpair : ∀ x ∈ B, ∀ y ∈ B, x ≠ y →
       G.degree x + G.degree y ≤ 2 * d - 1 + (if G.Adj x y then 1 else 0)) :
     (∑ x ∈ B, G.degree x) ≤ B.card * (d - 1) + (d + 1) := by
+  classical
   have hpair' (x : V) (hx : x ∈ B) (y : V) (hy : y ∈ B) (hxy : x ≠ y) :
       G.degree x + G.degree y ≤ 2 * d := by
     have h := hpair x hx y hy hxy
@@ -556,8 +561,6 @@ private theorem outerShortest_card_le_variableDegree {n d k : ℕ} (hd : 4 ≤ d
 
 noncomputable section
 
-open scoped Classical
-
 /-- Join two cyclic indices by the undirected jumps of lengths 1 through `r`. -/
 private def shortCyclicGraph (q r : ℕ) [NeZero q] : SimpleGraph (Fin q) :=
   SimpleGraph.circulantGraph {x : Fin q | 0 < x.val ∧ x.val ≤ r}
@@ -570,6 +573,7 @@ private theorem shortCyclicGraph_adj {q r : ℕ} [NeZero q] {x y : Fin q} :
   rintro rfl
   simp only [sub_self, Fin.val_zero, lt_irrefl, false_and, or_self] at h
 
+open scoped Classical in
 /-- Short jumps and their negatives give two disjoint sets of `r` neighbors. -/
 private theorem shortCyclicGraph_degree_card {q r : ℕ} [NeZero q] (hr : 2 * r < q) :
     (∀ x, (shortCyclicGraph q r).degree x = 2 * r) ∧
@@ -621,6 +625,7 @@ private def diameterMatching (q : ℕ) : SimpleGraph (Fin q) where
   symm.symm _ _ := Or.symm
   loopless.irrefl x := by omega
 
+open scoped Classical in
 /-- The matching saturates the first twice `q / 2` vertices. -/
 private theorem diameterMatching_degree (q : ℕ) (x : Fin q) :
     (diameterMatching q).degree x = if x.val < 2 * (q / 2) then 1 else 0 := by
@@ -640,6 +645,7 @@ private theorem diameterMatching_degree (q : ℕ) (x : Fin q) :
     change (_ ∧ _) ∨ (_ ∧ _) at hy
     omega
 
+open scoped Classical in
 private theorem diameterMatching_card (q : ℕ) :
     (diameterMatching q).edgeFinset.card = q / 2 := by
   have hs := (diameterMatching q).sum_degrees_eq_twice_card_edges
@@ -681,6 +687,7 @@ private def residualGraph (q d : ℕ) (h : d + 1 ≤ q) : SimpleGraph (Fin q) :=
   if d % 2 = 0 then shortCyclicGraph q (d / 2)
   else shortCyclicGraph q (d / 2) ⊔ diameterMatching q
 
+open scoped Classical in
 /-- For every feasible order and degree, the witness attains the degree-sum bound. -/
 private theorem residualGraph_card_degree {q d : ℕ} (h : d + 1 ≤ q) :
     (residualGraph q d h).edgeFinset.card = d * q / 2 ∧
@@ -718,6 +725,7 @@ private def AllTripleTouchCap {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (c : ℕ) : Prop :=
   ∀ T : Finset V, T.card = 3 → (touching G T).card ≤ c
 
+open scoped Classical in
 private theorem touching_mono {V : Type*} [Fintype V] [DecidableEq V]
     {G H : SimpleGraph V} (hGH : G ≤ H) (T : Finset V) :
     touching G T ⊆ touching H T := by
@@ -727,6 +735,7 @@ private theorem touching_mono {V : Type*} [Fintype V] [DecidableEq V]
   exact mem_biUnion.mpr ⟨v, hv, H.mem_incidenceFinset.mpr
     ⟨SimpleGraph.edgeSet_mono hGH he.1, he.2⟩⟩
 
+open scoped Classical in
 /-- An all-triple cap survives trimming the omission graph to the required size. -/
 private theorem outerShortest_attains_of_allTripleTouchCap {n k c : ℕ}
     (hbudget : k + 1 ≤ commonNeighborCount n) (G : SimpleGraph (Fin n))
@@ -750,6 +759,7 @@ private theorem outerShortest_attains_of_allTripleTouchCap {n k c : ℕ}
 private def cliqueBlocks (r d : ℕ) : SimpleGraph (Fin r × Fin (d + 2)) :=
   (⊥ : SimpleGraph (Fin r)).boxProd (SimpleGraph.completeGraph (Fin (d + 2)))
 
+open scoped Classical in
 private theorem cliqueBlocks_degree (r d : ℕ) (x : Fin r × Fin (d + 2)) :
     (cliqueBlocks r d).degree x = d + 1 := by
   rw [cliqueBlocks, SimpleGraph.degree_boxProd]
@@ -761,7 +771,9 @@ private abbrev cliqueResidualSum {r n d : ℕ} (h : r * (d + 2) + d + 1 ≤ n) :
 
 private def cliqueResidualEquiv {r n d : ℕ} (h : r * (d + 2) + d + 1 ≤ n) :
     (Fin r × Fin (d + 2)) ⊕ Fin (n - r * (d + 2)) ≃ Fin n :=
-  Fintype.equivOfCardEq (by simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; omega)
+  Fintype.equivOfCardEq (by
+    simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
+    omega)
 
 /-- A disjoint union of `r` cliques of order `d + 2` and a residual witness. -/
 private def cliqueResidualGraph {r n d : ℕ} (h : r * (d + 2) + d + 1 ≤ n) :
@@ -772,6 +784,7 @@ private def cliqueResidualIso {r n d : ℕ} (h : r * (d + 2) + d + 1 ≤ n) :
     cliqueResidualSum h ≃g cliqueResidualGraph h :=
   SimpleGraph.Iso.map (cliqueResidualEquiv h) _
 
+open scoped Classical in
 /-- Up to two clique blocks give the stated capacity and bound all triple incidences. -/
 private theorem cliqueResidualGraph_card_touchCap {r n d : ℕ}
     (hr : r ≤ 2) (h : r * (d + 2) + d + 1 ≤ n) :
@@ -878,6 +891,7 @@ private theorem cliqueResidualGraph_card_touchCap {r n d : ℕ}
       omega
     · omega
 
+open scoped Classical in
 private theorem allTripleTouchCap_of_degree_le {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) {d : ℕ} (hd : ∀ v, G.degree v ≤ d) :
     AllTripleTouchCap G (3 * d) := by
@@ -897,6 +911,7 @@ private theorem outerShortest_attains_variableDegree {n d k : ℕ}
     ∃ X : Finset (Edge n),
       X.card = n.choose 2 - (if m 1 ≤ b 1 then m 1 else if m 2 ≤ b 2 then m 2 else m 3) ∧
         OuterShortest X k := by
+  classical
   let m (i : ℕ) := k + 1 + 3 * d + i
   let b (i : ℕ) := (d * n + i * (d + 2)) / 2
   change ∃ X : Finset (Edge n),

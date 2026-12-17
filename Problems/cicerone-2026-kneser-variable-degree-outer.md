@@ -16,7 +16,8 @@ motivation_gids:
 
 Let $n,d,k$ be natural numbers with $d\ge4$, $n>6d+24$, and
 $L_d\le k<L_{d+1}$, where $L_d=\lfloor dn/2\rfloor-3d$.
-Put $m_i=k+1+3d+i$ and $b_i=\lfloor(dn+i(d+2))/2\rfloor$.
+Put $m_i=k+1+3d+i$ for $i=0,1,2,3$ and
+$b_i=\lfloor(dn+i(d+2))/2\rfloor$ for $i=0,1,2$.
 The greatest attainable outer cardinality in $K(n,2)$ is
 $\binom n2-m_1$ if $m_1\le b_1$, $\binom n2-m_2$ if
 $m_1>b_1$ and $m_2\le b_2$, and $\binom n2-m_3$ otherwise.
@@ -49,7 +50,7 @@ minus the number of omitted edges internal to the triple.
 
 For $i=0,1,2$, the maximum number of edges in a noncomplete
 omission graph with active-triple touch cap $3d+i$ is $b_i$.
-Above the degree-density threshold $dn$, pairs outside the closed
+When the total degree is at least $dn$, pairs outside the closed
 neighborhood of a maximum-degree vertex give a degree bound of
 $d+i$. At cap $3d+1$, the vertices of degree $d+1$ form a clique.
 At cap $3d+2$, a degree-$d+2$ vertex neighbors every other vertex
