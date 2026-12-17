@@ -51,7 +51,10 @@ internal sealed class ColorSurvivalProbabilityHullDocument : IScribeDocumentDefi
                         + "denominators and matching reciprocal stubs on two sheets realizes that weighting. "
                         + "A cyclic lift removes parallel edges while preserving neighbor counts, and the "
                         + "walk recurrence then recovers the specified probabilities."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("gray-johnson-2025-question-15"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);

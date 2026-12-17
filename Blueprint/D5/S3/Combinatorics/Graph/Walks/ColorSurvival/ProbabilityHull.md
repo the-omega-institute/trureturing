@@ -24,6 +24,10 @@ $$\forall (d : \mathbb{N}), \forall (t : \mathbb{N}), 0 < d \implies \exists (V 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Walks/ColorSurvival/ProbabilityHull.probability_pairs_eq_rational_hull` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gray-johnson-2025-question-15` (proved) by `D5/S3/Combinatorics/Graph/Walks/ColorSurvival/ProbabilityHull.probability_pairs_eq_rational_hull`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gray-johnson-2025-question-15","declaration_gid":"D5/S3/Combinatorics/Graph/Walks/ColorSurvival/ProbabilityHull.probability_pairs_eq_rational_hull","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ron Gray and J. Robert Johnson (2025). *Asymmetry of 2-step Transit Probabilities in 2-Coloured Regular Graphs*. DOI: [10.1016/j.disc.2025.114645](https://doi.org/10.1016/j.disc.2025.114645). URL: <https://arxiv.org/abs/2307.06054v2>.
