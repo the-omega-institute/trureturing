@@ -2,8 +2,8 @@
    generality: I
    mirror-B: D5/B/S3/Midline/GoldenSpectralMarker
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: []
-   digest: The reciprocal first golden exponent is the golden spectral marker. -/
+   anchors: [https://invalid]
+   digest: The reciprocal of the first golden exponent is the golden spectral marker. -/
 
 import D5.S3.Analytic.GoldenEulerBeta
 
