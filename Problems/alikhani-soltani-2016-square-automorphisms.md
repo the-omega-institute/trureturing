@@ -62,7 +62,54 @@ vertex 6. It sends edge 06 to nonedge 16. The Lean source proves
 
 ## Triage
 
-Both clauses admit the same seven-vertex counterexample.
+- **Proved (Theorem 2.2(i)).** For a connected graph and every integer
+  k ≥ 2, Aut(G) ≤ Aut(Gᵏ) as groups of permutations of the same
+  vertices. An automorphism and its inverse send walks to walks of equal
+  length, so they preserve shortest-path distances and hence the
+  distance-at-most-k adjacency test on distinct vertices. In
+  particular, a vertex coloring that distinguishes G² also distinguishes
+  G, giving D(G) ≤ D(G²). Corollary 2.3(i) derives this bound for all
+  k ≥ 2 directly from the inclusion.
+  [Theorem 2.2(i) and Corollary 2.3(i), p. 3](https://arxiv.org/pdf/1604.03839v1#page=3)
+- **Proved (Lean witness).** The inclusion for the square is strict
+  even when both hypotheses are imposed together. The same connected
+  bipartite graph has r = 3 and d = 4, so 3 < 4 ≤ 2·3 − 2 and r > 2.
+  The certified square automorphism (0 1)(3 4) sends edge 06 to 16,
+  whose original distance is two. The square merges distances one and
+  two into a single adjacency relation, and this permutation exploits
+  that loss. Equality holds exactly when every square automorphism
+  preserves the original edge set. The paper asks which graphs have
+  equality. This example rules out the two proposed tests, even in
+  combination, as sufficient conditions for that characterization.
+  [Conjecture 2.17 and the characterization question, p. 7](https://arxiv.org/pdf/1604.03839v1#page=7) · [Lean witness](../D5/S3/Combinatorics/Graph/Distances/AlikhaniSoltaniSquareAutomorphismRefutation.lean)
+- **Unresolved by these bounds.** What is the least order of a
+  counterexample satisfying both hypotheses and having minimum degree
+  at least two? The following bounds reduce the question to orders
+  seven through nine.
+  - **Proved (lower bound).** The hypotheses require r ≥ 3 and d ≥ 4.
+    A length-four geodesic needs five vertices. If a geodesic spans
+    the graph on five or six vertices, the graph is a path. The
+    five-vertex path has radius two, and the six-vertex path has
+    r = 3 and d = 5, which violates d ≤ 2r − 2. The remaining case
+    has six vertices and diameter four. The sixth vertex must attach
+    to the length-four geodesic. Any attachment at an internal vertex
+    puts it within distance two of the midpoint, giving radius at
+    most two. Attaching only at one endpoint gives the six-vertex
+    path, and attaching at both gives the six-cycle of diameter three.
+  - **Proved (upper bound).** Replace vertices 0 and 1 of the Lean
+    witness by two independent copies each and replace each original
+    edge by all edges between its vertex sets. This nine-vertex graph
+    is connected and bipartite. Its former leaf has two neighbors, and
+    all other vertices have at least two. Distances between copies of
+    distinct original vertices equal the original distances, since
+    paths project to walks and original shortest paths lift. Two
+    copies of the same vertex have distance two. Thus r = 3 and
+    d = 4 still hold. The two copies of each doubled vertex are
+    adjacent in the square. Swapping the copy sets of 0 and 1
+    bijectively and swapping 3 and 4 therefore preserves square
+    adjacency within and between the vertex sets.
+    It sends an edge from a copy of 0 to vertex 6 to a nonedge.
+    [Starting witness](../D5/S3/Combinatorics/Graph/Distances/AlikhaniSoltaniSquareAutomorphismRefutation.lean)
 
 ## ASSUMED-UNVERIFIED
 
