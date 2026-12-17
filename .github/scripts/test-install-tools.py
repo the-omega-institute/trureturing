@@ -449,6 +449,16 @@ class Installation(unittest.TestCase):
             saved, = self.cache.glob("previous-*/tools/local-notes")
             self.assertEqual(saved.read_text(), "local")
 
+    def test_cache_revision_without_a_pin_never_requests_an_archive(self):
+        with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
+              patch.object(sys, "argv", ["install-tools.py", "--cache-revision", OLD]),
+              patch.object(installer.subprocess, "check_output", side_effect=[
+                  (ROOT_PIN + "\n").encode(), b"",
+              ]), patch.object(installer, "cached_archive") as fetch, chdir(self.other)):
+            installer.main()
+        fetch.assert_not_called()
+        self.assertFalse((self.root / "tools").exists())
+
     def test_cache_revision_only_caches_the_historical_release(self):
         with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
               patch.object(sys, "argv", ["install-tools.py", "--cache-revision", OLD, "--archive", str(self.archive)]),
