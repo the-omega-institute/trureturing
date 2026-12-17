@@ -24,7 +24,7 @@ open MovingCapWeakGap.ContactBranchJointGeometry MovingCapWeakGap.ContactFace.Up
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactBranchSmallExcess
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.RadialSublevel D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.PolarMass D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.SmoothData
 
-private theorem mixed_average_at_contact {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
+theorem mixed_average_at_contact {rho k : ℝ} (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (q : ℝ × ℝ) :
     mixedAverage rho ((0,k,k,k),0,q) = (2*radialCoefficient rho rho 1)*k*q.2 := by

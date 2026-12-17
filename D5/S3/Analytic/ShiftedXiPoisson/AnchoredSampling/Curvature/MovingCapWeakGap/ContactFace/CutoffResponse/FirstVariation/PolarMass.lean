@@ -59,7 +59,7 @@ private theorem sin_nonzero_ae_polar :
   exact fun hz => hn ((sin_eq_zero_iff_of_lt_of_lt hθ.1 hθ.2).mp hz)
 
 
-private theorem polar_radius_sine_nonzero_ae {k : ℝ} (hk : k ≠ 0) :
+theorem polar_radius_sine_nonzero_ae {k : ℝ} (hk : k ≠ 0) :
     let θ := (volume : Measure ℝ).restrict (Ioo (-π) π)
     let u := (volume : Measure ℝ).restrict (Icc (0:ℝ) 1)
     ∀ᵐ z ∂θ.prod (u.prod u), k*z.2.2*sin z.1 ≠ 0 := by
