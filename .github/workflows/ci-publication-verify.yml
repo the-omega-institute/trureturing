@@ -14,7 +14,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage3-469-9c2bd95870ff-tests' && inputs.mode == 'compile-only'
+    if: github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage3-long-469-9c2bd95870ff-tests' && inputs.mode == 'compile-only'
     strategy:
       fail-fast: false
       matrix:

@@ -127,7 +127,7 @@ runs:
         issuer=9c2bd95870ffcb6215904782f3846f2b520d9257
         prior=49488796640
         test "$GITHUB_REF_PROTECTED" = true
-        test "$GITHUB_REF" = refs/heads/integration-ci-lean-stage3-469-9c2bd95870ff-tests
+        test "$GITHUB_REF" = refs/heads/integration-ci-lean-stage3-long-469-9c2bd95870ff-tests
         test "$GITHUB_REPOSITORY" = the-omega-institute/trureturing
         test "$RUNNER_OS" = Linux
         test "$RUNNER_ARCH" = ARM64
@@ -164,8 +164,62 @@ runs:
         done < "$tmp/expected"
         test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
         test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+    - name: Recover all 32 verified checkpoints of the first two stage 3 attempts
+      if: github.ref_protected && github.event_name == 'workflow_dispatch'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        STAGE: ${{ inputs.stage }}
+      run: |
+        set -euo pipefail
+        issuer=9c2bd95870ffcb6215904782f3846f2b520d9257
+        prior=49846494174
+        controller=e0cfd60666bb1592f7e83af5deb93ab0518ca632
+        test "$GITHUB_REF_PROTECTED" = true
+        test "$GITHUB_REF" = refs/heads/integration-ci-lean-stage3-long-469-9c2bd95870ff-tests
+        test "$GITHUB_REPOSITORY" = the-omega-institute/trureturing
+        test "$RUNNER_OS" = Linux
+        test "$RUNNER_ARCH" = ARM64
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
+        test -z "${LEAN_LAYER_TARGETS:-}"
+        tmp="$(mktemp -d "$RUNNER_TEMP/prior-outputs.XXXXXXXX")"
+        trap 'rm -rf "$tmp"' EXIT
+        test "$STAGE" = 3
+        gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$prior/artifacts?per_page=100" | jq -ce --arg sha "$controller" '
+          [.[].artifacts[] |
+            select(.expired == false and .workflow_run == {id:49846494174, head_sha:$sha, head_branch:"integration-ci-lean-stage3-469-9c2bd95870ff-tests", head_repository_id:1296799024, repository_id:1296799024}) |
+            [.name,.id,.size_in_bytes,.digest]] | sort_by(.[0] | split("-")[-2:] | map(tonumber))' > "$tmp/actual"
+        jq -e --argjson expected '[["lean-compile-progress-49846494174-3-1-1",17022499884,14852808,"sha256:2deaddcb9fa0f594facdf75cfd5bb0a95e1f4632fd17300b018f9a3d5a444d63"],["lean-compile-progress-49846494174-3-1-2",17024754537,4830851,"sha256:ac88d063ac5f3439014108551e5be7495a15e1b342b15257fd5361ab89986b58"],["lean-compile-progress-49846494174-3-1-3",17026903853,63616351,"sha256:3afac2408d7cc2ae1a6b0fa7d955ce891cd558dbf5bef03736b3a5d932cbf722"],["lean-compile-progress-49846494174-3-1-4",17030546205,196314499,"sha256:6eb749071f82674b2c309e273ee8198ceb47ddd6473970b151e48118333ac97e"],["lean-compile-progress-49846494174-3-1-5",17028609685,50891365,"sha256:7dd685f1f37cd7867d2fa53e760a196c55c999e463cf74ebe4c1045e340522d4"],["lean-compile-progress-49846494174-3-1-6",17032628998,12007068,"sha256:045ca1ce0adee72ec0c3b46a900b30b7df63f871ba0aab7025339b8979dd0984"],["lean-compile-progress-49846494174-3-1-7",17034041794,33687527,"sha256:9fdcb0319fd494170d4db6dc7912e4d75de536f3147f743eac3823f34adb3836"],["lean-compile-progress-49846494174-3-1-8",17035808135,38035189,"sha256:d2ade94d19cbb0808bed13e4cff1cc6bc0650651411012f4301aff9a3d81f651"],["lean-compile-progress-49846494174-3-1-9",17037895165,38343789,"sha256:e7833e6e4ee7a8fc2594ba3d37cd44b7e203cd9e0e1c25d3b282707a18cb8ada"],["lean-compile-progress-49846494174-3-1-10",17038510769,40979058,"sha256:884529ad176b4840327a86af6fa91a29b6fedf41c0759b8aefe8c52209bd217b"],["lean-compile-progress-49846494174-3-1-11",17040041980,20327817,"sha256:c8f0574c154843d18f76751e9c224e386661ee663a66ea8f19cf0abfe2624f8b"],["lean-compile-progress-49846494174-3-1-12",17038474981,14067692,"sha256:572e7d07e024e4f41f1318b90c966ed7f3ad36a69bb250e7218d0665d62af095"],["lean-compile-progress-49846494174-3-1-13",17043290218,49366285,"sha256:53d91870b22d614526013fd5390764446469f2af3ac016544dc8ea05b77151ef"],["lean-compile-progress-49846494174-3-1-14",17043502816,35342698,"sha256:1a0c93d133e24bcdd730a6cd06d11ded1333d765cd56564f7302ed6bc71a21aa"],["lean-compile-progress-49846494174-3-1-15",17044597301,31993880,"sha256:09cc0c0f4e3e426e21b2375fc79d896aa8f055ee1594d6910df6311bcd913025"],["lean-compile-progress-49846494174-3-1-16",17046577302,76844,"sha256:ba30978a1d6adb6e46fbc9849b9c04fc2e0416b9c76e392684e7314359803442"],["lean-compile-progress-49846494174-3-1-17",17047374496,54108,"sha256:db63f52951ea96734dc11981b6f704ff4136a5b731c2dac188cf1df2aa79b847"],["lean-compile-progress-49846494174-3-1-18",17047808144,65764,"sha256:e90453f1c78bddeda9a0fea35e46a21a102232f247cc59e32c589c68acb8fc26"],["lean-compile-progress-49846494174-3-1-19",17051160407,72939,"sha256:e322f1d8a033ef9cb071bbcd198941d541020285af2abcf7d8439bfbb072c10b"],["lean-compile-progress-49846494174-3-1-20",17052315879,114336,"sha256:0d73ed71e4cbd282052d632aa45a854fe144e931e75f99581b4e168cd4e45eaa"],["lean-compile-progress-49846494174-3-1-21",17052278991,116340,"sha256:a55655e3ec8101c3f1a3e08b8d20a630f970611deb6ee986f0f587b773357d4d"],["lean-compile-progress-49846494174-3-1-22",17054586895,20485728,"sha256:d7824c49a013384a2dfc8242b71daf619d69a49e2160be91336402488a42b532"],["lean-compile-progress-49846494174-3-1-23",17055730521,50098006,"sha256:06d52fa11494caa188f71c9b13b63fecb8907d9acfd5397fac1a05ec6dbd5a22"],["lean-compile-progress-49846494174-3-2-1",17057254858,32575203,"sha256:caa2e59ed06772216207adc0b966e891b317d4deec7285cfe5039ee2ec7b8c07"],["lean-compile-progress-49846494174-3-2-2",17058029849,55621720,"sha256:baa1b682c056fe43d8ce0a146e8723a0308a715cd7b6cdc3a5a5cc4946ff9a4b"],["lean-compile-progress-49846494174-3-2-3",17060486889,28915183,"sha256:c007b1658b38fe6ebb0ba8cb4c378a6e26f86a4d937f7c04bee1361bab70f571"],["lean-compile-progress-49846494174-3-2-4",17062785069,30227335,"sha256:cf706fc4caf2635ecc7b1b6db352a77e93c404f0987dfc1b94fff6607e4b049b"],["lean-compile-progress-49846494174-3-2-5",17062689780,33244206,"sha256:bb54b5a1aff9adda3cf4526237d2a3a8d6c194417fc1e08ec77ada4a6b37fb19"],["lean-compile-progress-49846494174-3-2-6",17064263472,21425871,"sha256:b0a827cd4d3b910f077c53f639a2985ab844810a735f19cece10735e52ae5485"],["lean-compile-progress-49846494174-3-2-7",17065720868,22228676,"sha256:3a9d9da0e36f8920807bd571b98fb71af7d4e1d95d75c94d1fbd1c5eb704ce8c"],["lean-compile-progress-49846494174-3-2-8",17065448532,6477609,"sha256:a29c0bf2e02a57ab67d43247b3bd1a137884f71caf2c239b5ba94bd11676d3a9"],["lean-compile-progress-49846494174-3-2-10",17069643778,12736580,"sha256:745bb481591bcbf831a323014b76c80f04974d9373007242b1c6713a9d964b31"]]' '. == $expected' "$tmp/actual"
+        jq -c '.[]' "$tmp/actual" > "$tmp/expected"
+        project="$(printf '["%s","%s",[]]' "$issuer" "$STAGE" | sha256sum | cut -d' ' -f1)"
+        deps="$(git ls-tree HEAD -- lean-toolchain lake-manifest.json | sha256sum | cut -d' ' -f1)"
+        profile=Meta/compile-progress
+        mise -C "$profile" install http:trureturing-compiler-cache
+        binary="$(mise -C "$profile" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
+        while read -r row; do
+          id="$(jq -r '.[1]' <<< "$row")"
+          size="$(jq -r '.[2]' <<< "$row")"
+          digest="$(jq -r '.[3]' <<< "$row")"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$tmp/input.zip"
+          test "$(stat -c %s "$tmp/input.zip")" = "$size"
+          test "sha256:$(sha256sum "$tmp/input.zip" | cut -d' ' -f1)" = "$digest"
+          test "$(unzip -Z1 "$tmp/input.zip" | sort)" = "$(printf 'manifest.json\noutputs.tar.gz')"
+          unzip -p "$tmp/input.zip" manifest.json > "$tmp/manifest.json"
+          jq -e --arg sha "$controller" --arg ref "refs/heads/integration-ci-lean-stage3-469-9c2bd95870ff-tests" --arg run "$prior" --arg project "$project" --arg deps "$deps" '
+            .identity == {GITHUB_REF:$ref,GITHUB_SHA:$sha,GITHUB_RUN_ID:$run,GITHUB_REPOSITORY:"the-omega-institute/trureturing",RUNNER_OS:"Linux",RUNNER_ARCH:"ARM64"} and
+            .seeds == {PROJECT_SEED:$project,DEPENDENCY_SEED:$deps} and .files > 0' "$tmp/manifest.json" >/dev/null
+          unzip -p "$tmp/input.zip" outputs.tar.gz > "$tmp/outputs.tar.gz"
+          # The reader verifies the original signed identity. The checked-out source never changes.
+          env GITHUB_REF="refs/heads/integration-ci-lean-stage3-469-9c2bd95870ff-tests" GITHUB_SHA="$controller" GITHUB_RUN_ID="$prior" PROJECT_SEED="$project" DEPENDENCY_SEED="$deps" \
+            "$binary" compiler-progress restore "$GITHUB_WORKSPACE" "$tmp" > "$tmp/result"
+          grep -F "LEAN_REPORT_PROGRESS restored=$(jq -r .files "$tmp/manifest.json") bytes=" "$tmp/result"
+          printf 'ROW28_CHECKPOINT stage=%s id=%s digest=%s issuer=%s\n' "$STAGE" "$id" "$digest" "$issuer"
+        done < "$tmp/expected"
+        test "$(git rev-parse HEAD)" = "9c2bd95870ffcb6215904782f3846f2b520d9257"
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
     - name: Compile the assigned targets and persist finished outputs
-      uses: ./.github/actions/lean-compile-checkpoint
+      uses: ./reg-interface-workflow/.github/actions/lean-compile-checkpoint
       with:
         supervisor-profile: ${{ inputs.supervisor-profile }}
       env:
