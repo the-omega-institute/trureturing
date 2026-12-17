@@ -514,7 +514,7 @@ function publisherFacts(helpers, env, op) {
   bind('INDEX', facts, 'report-index');
   bind('OWNERS', facts, 'report-owners');
   bind('PROJECTIONS', facts, 'report-projections');
-  bind('DISPATCH', op === 'coordinate', 'report-dispatch');
+  bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('WAVE', op === 'publish', 'report-wave');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
