@@ -7,6 +7,10 @@
    digest: Taylor coefficient enclosures in the QuadratureNodes/Node0000 replay. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.QuadratureNodes.Node0000.Part02
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.SharedQuadrature.Checks00
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.SharedQuadrature.Checks01
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.SharedQuadrature.Checks02
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.Certificate.SharedQuadrature.Checks03
 
 open Real NymanTaylor
 namespace NymanTaylor.NodeReplay0000
@@ -18,192 +22,192 @@ set_option maxRecDepth 16000
 private def intervals432 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![4,0,0], ⟨(84981576331762481542419035273217/1298074214633706907132624082305024), (169963152663524963111718639105009/2596148429267413814265248164610048)⟩)]
 private theorem bound432 (env : Environment) (input : Inputs env) :
     intervals432.Encloses (NodeReplayShape.term432 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound431 env input) (bound416 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound431 env input) (bound416 env input)) SharedQuadrature.check373
 
 private def intervals433 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![4,0,0], ⟨(8567256112940491374372118888848121/5192296858534827628530496329220096), (8567256112940491375729369019461135/5192296858534827628530496329220096)⟩)]
 private theorem bound433 (env : Environment) (input : Inputs env) :
     intervals433.Encloses (NodeReplayShape.term433 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound430 env input) (bound432 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound430 env input) (bound432 env input)) SharedQuadrature.check374
 
 private def intervals434 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(75674072501831860510995032024459901/1298074214633706907132624082305024), (18918518125457965127754101850890943/324518553658426726783156020576256)⟩), (ofCoordinates ![1,0,0], ⟨(-1762995488923041/649037107316853453566312041152512), (1762995488923041/649037107316853453566312041152512)⟩), (ofCoordinates ![2,0,0], ⟨(-12742599674763372167953050138897335/1298074214633706907132624082305024), (-3185649918690834632518036679491157/324518553658426726783156020576256)⟩), (ofCoordinates ![3,0,0], ⟨(-238047568848115077933/5192296858534827628530496329220096), (58012721131136984591/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(-9547329931616163348801615604178055/5192296858534827628530496329220096), (-4773664965802318546160125942473779/2596148429267413814265248164610048)⟩)]
 private theorem bound434 (env : Environment) (input : Inputs env) :
     intervals434.Encloses (NodeReplayShape.term434 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound429 env input) (bound433 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound429 env input) (bound433 env input)) SharedQuadrature.check375
 
 private def intervals435 : JetBounds (Fin 3) := lookupCoefficient []
 private theorem bound435 (env : Environment) (input : Inputs env) :
     intervals435.Encloses (NodeReplayShape.term435 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound432 env input) (bound416 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound432 env input) (bound416 env input)) SharedQuadrature.check376
 
 private def intervals436 : JetBounds (Fin 3) := lookupCoefficient []
 private theorem bound436 (env : Environment) (input : Inputs env) :
     intervals436.Encloses (NodeReplayShape.term436 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound418 env input) (bound435 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound418 env input) (bound435 env input)) SharedQuadrature.check377
 
 private def intervals437 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(75674072501831860510995032024459901/1298074214633706907132624082305024), (18918518125457965127754101850890943/324518553658426726783156020576256)⟩), (ofCoordinates ![1,0,0], ⟨(-1762995488923041/649037107316853453566312041152512), (1762995488923041/649037107316853453566312041152512)⟩), (ofCoordinates ![2,0,0], ⟨(-12742599674763372167953050138897335/1298074214633706907132624082305024), (-3185649918690834632518036679491157/324518553658426726783156020576256)⟩), (ofCoordinates ![3,0,0], ⟨(-238047568848115077933/5192296858534827628530496329220096), (58012721131136984591/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(-9547329931616163348801615604178055/5192296858534827628530496329220096), (-4773664965802318546160125942473779/2596148429267413814265248164610048)⟩)]
 private theorem bound437 (env : Environment) (input : Inputs env) :
     intervals437.Encloses (NodeReplayShape.term437 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound434 env input) (bound436 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound434 env input) (bound436 env input)) SharedQuadrature.check378
 
 private def intervals438 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![1,0,0], ⟨(-9192504975524536514829448263938933/2596148429267413814265248164610048), (-4596252487762268257232993741920745/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,0], ⟨(-106192874341492832535972814740967655/5192296858534827628530496329220096), (-106192874341492826306243837877076437/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(383824475320743755823138251667001895/5192296858534827628530496329220096), (191912237660371897373230377981843927/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(969475572537870318528673367517705345/5192296858534827628530496329220096), (969475572537871073996337957163077689/5192296858534827628530496329220096)⟩)]
 private theorem bound438 (env : Environment) (input : Inputs env) :
     intervals438.Encloses (NodeReplayShape.term438 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound299 env input) (bound34 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound299 env input) (bound34 env input)) SharedQuadrature.check379
 
 private def intervals439 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨2, 2⟩), (ofCoordinates ![1,0,0], ⟨(-9192504975524536514829448263938933/1298074214633706907132624082305024), (-4596252487762268257232993741920745/649037107316853453566312041152512)⟩), (ofCoordinates ![2,0,0], ⟨(-106192874341492832535972814740967655/2596148429267413814265248164610048), (-106192874341492826306243837877076437/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(383824475320743755823138251667001895/2596148429267413814265248164610048), (191912237660371897373230377981843927/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(969475572537870318528673367517705345/2596148429267413814265248164610048), (969475572537871073996337957163077689/2596148429267413814265248164610048)⟩)]
 private theorem bound439 (env : Environment) (input : Inputs env) :
     intervals439.Encloses (NodeReplayShape.term439 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound42 env input) (bound438 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound42 env input) (bound438 env input)) SharedQuadrature.check380
 
 private def intervals440 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(230733440696642369669921801916377/649037107316853453566312041152512), (461466881393284739340103218675681/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(-3267946127752477713472125918031909/2596148429267413814265248164610048), (-102123316492264928536555527513067/81129638414606681695789005144064)⟩), (ofCoordinates ![2,0,0], ⟨(-9394189913287047437605285641329763/1298074214633706907132624082305024), (-37576759653148185900360746311006941/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(135830648532422272132943030038060683/5192296858534827628530496329220096), (67915324266211148732741912209178449/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(43030126648709354650155957738823453/649037107316853453566312041152512), (344241013189675298792298409703629217/5192296858534827628530496329220096)⟩)]
 private theorem bound440 (env : Environment) (input : Inputs env) :
     intervals440.Encloses (NodeReplayShape.term440 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound439 env input) (bound301 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound439 env input) (bound301 env input)) SharedQuadrature.check381
 
 private def intervals441 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![2,0,0], ⟨(-1328532380968936704859781581329023/5192296858534827628530496329220096), (-332133095242234176188681095402185/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-5066440013317351/2596148429267413814265248164610048), (7172180337923253/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(920364665760948105204158417817249/5192296858534827628530496329220096), (460182332880474629619350597874085/2596148429267413814265248164610048)⟩)]
 private theorem bound441 (env : Environment) (input : Inputs env) :
     intervals441.Encloses (NodeReplayShape.term441 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound29 env input) (bound416 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound29 env input) (bound416 env input)) SharedQuadrature.check382
 
 private def intervals442 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![2,0,0], ⟨(-1328532380968936704859781581329023/5192296858534827628530496329220096), (-332133095242234176188681095402185/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-5066440013317351/2596148429267413814265248164610048), (7172180337923253/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(920364665760948105204158417817249/5192296858534827628530496329220096), (460182332880474629619350597874085/2596148429267413814265248164610048)⟩)]
 private theorem bound442 (env : Environment) (input : Inputs env) :
     intervals442.Encloses (NodeReplayShape.term442 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound441 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound441 env input)) SharedQuadrature.check383
 
 private def intervals443 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![2,0,0], ⟨(-1328532380968936704859781581329023/2596148429267413814265248164610048), (-332133095242234176188681095402185/649037107316853453566312041152512)⟩), (ofCoordinates ![3,0,0], ⟨(-5066440013317351/1298074214633706907132624082305024), (7172180337923253/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(1090327818424473068288996488363683/2596148429267413814265248164610048), (1090327818424474222350419834853179/2596148429267413814265248164610048)⟩)]
 private theorem bound443 (env : Environment) (input : Inputs env) :
     intervals443.Encloses (NodeReplayShape.term443 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound442 env input) (bound441 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound442 env input) (bound441 env input)) SharedQuadrature.check384
 
 private def intervals444 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![2,0,0], ⟨(-3985597142906810114579344743987069/5192296858534827628530496329220096), (-996399285726702528566043286206555/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-15199320039952053/2596148429267413814265248164610048), (21516541013769759/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(236304557078999630882593979795647/324518553658426726783156020576256), (945218228315999389096603855468641/1298074214633706907132624082305024)⟩)]
 private theorem bound444 (env : Environment) (input : Inputs env) :
     intervals444.Encloses (NodeReplayShape.term444 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound443 env input) (bound441 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound443 env input) (bound441 env input)) SharedQuadrature.check385
 
 private def intervals445 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![2,0,0], ⟨(-1328532380968936704859781581329023/1298074214633706907132624082305024), (-332133095242234176188681095402185/324518553658426726783156020576256)⟩), (ofCoordinates ![3,0,0], ⟨(-5066440013317351/649037107316853453566312041152512), (7172180337923253/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(2860508247503045988917345258913103/2596148429267413814265248164610048), (1430254123751524148573857113063197/1298074214633706907132624082305024)⟩)]
 private theorem bound445 (env : Environment) (input : Inputs env) :
     intervals445.Encloses (NodeReplayShape.term445 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound444 env input) (bound441 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound444 env input) (bound441 env input)) SharedQuadrature.check386
 
 private def intervals446 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(230733440696642369669921801916377/649037107316853453566312041152512), (461466881393284739340103218675681/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(-3267946127752477713472125918031909/2596148429267413814265248164610048), (-102123316492264928536555527513067/81129638414606681695789005144064)⟩), (ofCoordinates ![2,0,0], ⟨(-39465938831855560688590988034829539/5192296858534827628530496329220096), (-39465938831855556838380137131629677/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(142519899733989864269356236922293713/5192296858534827628530496329220096), (71259949866994944813826381989677143/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(192366653162919615906206923424852115/2596148429267413814265248164610048), (192366653162919849537597445223909167/2596148429267413814265248164610048)⟩)]
 private theorem bound446 (env : Environment) (input : Inputs env) :
     intervals446.Encloses (NodeReplayShape.term446 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound440 env input) (bound445 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound440 env input) (bound445 env input)) SharedQuadrature.check387
 
 private def intervals447 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(14605569627094240604801424062165493/5192296858534827628530496329220096), (912848101693390037800602559518679/324518553658426726783156020576256)⟩), (ofCoordinates ![1,0,0], ⟨(12928938302780332798730917729308771/1298074214633706907132624082305024), (25857876605560665599883290176908871/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(495393681149221526984158811789751961/5192296858534827628530496329220096), (123848420287305389370948555572244311/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(866060568761215646105199393307864515/2596148429267413814265248164610048), (866060568761215854496349712642689161/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(605486327661121467566200404589998113/324518553658426726783156020576256), (2421945310644487762725151591873746269/1298074214633706907132624082305024)⟩)]
 private theorem bound447 (env : Environment) (input : Inputs env) :
     intervals447.Encloses (NodeReplayShape.term447 env).series 5 :=
-  replayReciprocal_expression_sound (bound446 env input) (by decide) (by decide +kernel)
+  replayReciprocal_expression_sound (bound446 env input) (by decide) SharedQuadrature.check388
 
 private def intervals448 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(425731796545688309153440191787490877/2596148429267413814265248164610048), (851463593091376618307599914952286701/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(94215088346508038076630212659897855/162259276829213363391578010288128), (3014882827088257218814693332346113833/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(1796042552735595520294932599601891029/324518553658426726783156020576256), (14368340421884765240767534042901964637/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(100470116371259459610898147058260279689/5192296858534827628530496329220096), (100470116371259486573400102015512844531/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(559880465640018297868471844728706340773/5192296858534827628530496329220096), (559880465640018789420140695303404854245/5192296858534827628530496329220096)⟩)]
 private theorem bound448 (env : Environment) (input : Inputs env) :
     intervals448.Encloses (NodeReplayShape.term448 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound437 env input) (bound447 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound437 env input) (bound447 env input)) SharedQuadrature.check389
 
 private def intervals449 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(54465152198426873513749440453862213/1298074214633706907132624082305024), (217860608793707494072409767321107657/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(275502177947517950515275391451676841/2596148429267413814265248164610048), (551004355895035903996139251735085845/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(4869640994403392664369533765935726501/5192296858534827628530496329220096), (4869640994403393338431247422707313735/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(6604887255812971655422500496281747637/2596148429267413814265248164610048), (1651221813953244043256797201156330699/649037107316853453566312041152512)⟩), (ofCoordinates ![4,0,0], ⟨(4170328222605709159836198035515636557/324518553658426726783156020576256), (33362625780845746266673589962451969865/2596148429267413814265248164610048)⟩)]
 private theorem bound449 (env : Environment) (input : Inputs env) :
     intervals449.Encloses (NodeReplayShape.term449 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound277 env input) (bound448 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound277 env input) (bound448 env input)) SharedQuadrature.check390
 
 private def intervals450 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-51922968585349/2596148429267413814265248164610048), (51922968585349/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(106372668815119804924211778474869/5192296858534827628530496329220096), (106372668815120798416259759137893/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-13451675406087836521151301080527/1298074214633706907132624082305024), (-53806701624348488110455983249589/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(1536763012912517848522056397676655/5192296858534827628530496329220096), (1536763012912596261476569298966889/5192296858534827628530496329220096)⟩)]
 private theorem bound450 (env : Environment) (input : Inputs env) :
     intervals450.Encloses (NodeReplayShape.term450 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound236 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound236 env input)) SharedQuadrature.check391
 
 private def intervals451 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-1/5192296858534827628530496329220096), (1/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-2127453376303/2596148429267413814265248164610048), (2127453376303/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(1089608797333295273416501757961/2596148429267413814265248164610048), (2179217594666631257747145986363/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-1102318031472536823418518190757/2596148429267413814265248164610048), (-1102318031472467916333505979159/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(63523780740168010653868408440879/5192296858534827628530496329220096), (31761890370085935404414269663379/2596148429267413814265248164610048)⟩)]
 private theorem bound451 (env : Environment) (input : Inputs env) :
     intervals451.Encloses (NodeReplayShape.term451 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound450 env input) (bound236 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound450 env input) (bound236 env input)) SharedQuadrature.check392
 
 private def intervals452 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(14942770835118903524476014621540569/2596148429267413814265248164610048), (7471385417559451762238915962720529/1298074214633706907132624082305024)⟩)]
 private theorem bound452 (env : Environment) (input : Inputs env) :
     intervals452.Encloses (NodeReplayShape.term452 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound383 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound383 env input) (bound3 env input)) SharedQuadrature.check393
 
 private def intervals453 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(2913208299510203494822076695719663/1298074214633706907132624082305024), (5826416599020406989645970695339815/2596148429267413814265248164610048)⟩)]
 private theorem bound453 (env : Environment) (input : Inputs env) :
     intervals453.Encloses (NodeReplayShape.term453 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound273 env input) (bound452 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound273 env input) (bound452 env input)) SharedQuadrature.check394
 
 private def intervals454 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(10531444025610244533996889720829775/2596148429267413814265248164610048), (10531444025610244533999451338687231/2596148429267413814265248164610048)⟩)]
 private theorem bound454 (env : Environment) (input : Inputs env) :
     intervals454.Encloses (NodeReplayShape.term454 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound325 env input) (bound247 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound325 env input) (bound247 env input)) SharedQuadrature.check395
 
 private def intervals455 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(16357860624630651523641043112269101/2596148429267413814265248164610048), (8178930312315325761822711017013523/1298074214633706907132624082305024)⟩)]
 theorem bound455 (env : Environment) (input : Inputs env) :
     intervals455.Encloses (NodeReplayShape.term455 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound453 env input) (bound454 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound453 env input) (bound454 env input)) SharedQuadrature.check396
 
 private def intervals456 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-259614842927/2596148429267413814265248164610048), (259614842927/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-21412476228567/1298074214633706907132624082305024), (21412476228567/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,0], ⟨(-21866216387889628291936469623971/1298074214633706907132624082305024), (-87464865551557696092630000230477/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-1515612840751401635/5192296858534827628530496329220096), (667670595715009499/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-1584495896656251845456162851909201/5192296858534827628530496329220096), (-792247948328091128997228153727997/2596148429267413814265248164610048)⟩)]
 private theorem bound456 (env : Environment) (input : Inputs env) :
     intervals456.Encloses (NodeReplayShape.term456 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound238 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound238 env input) (bound3 env input)) SharedQuadrature.check397
 
 private def intervals457 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(2134681547874129074925144945934367/2596148429267413814265248164610048), (1067340773937064537462702280388647/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(2159580546185227902239244240193637/5192296858534827628530496329220096), (2159580546185227902324894145107905/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(2094492055931441068276399646624469/649037107316853453566312041152512), (8377968223725764315843440063277929/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(8199407480731127891170026107339849/2596148429267413814265248164610048), (16398814961462255869417353604149611/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(69769665395074738280227199009363801/5192296858534827628530496329220096), (69769665395074738973315821962853587/5192296858534827628530496329220096)⟩)]
 private theorem bound457 (env : Environment) (input : Inputs env) :
     intervals457.Encloses (NodeReplayShape.term457 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound32 env input)) SharedQuadrature.check127
 
 private def intervals458 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(3510481341870081511332296573609925/5192296858534827628530496329220096), (3510481341870081511333150446229077/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(443928464482133137713072887110479/649037107316853453566312041152512), (1775713857928532550922933091388557/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(7113332768114118353375562510227273/1298074214633706907132624082305024), (7113332768114118388535377557559875/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(1278315414749212345008535470197139/162259276829213363391578010288128), (20453046635987397627564920219531391/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(91225003583650873707327232235367437/2596148429267413814265248164610048), (45612501791825437294775079369439557/1298074214633706907132624082305024)⟩)]
 private theorem bound458 (env : Environment) (input : Inputs env) :
     intervals458.Encloses (NodeReplayShape.term458 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound457 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound457 env input) (bound32 env input)) SharedQuadrature.check128
 
 private def intervals459 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(2886491257651658577216841217839103/5192296858534827628530496329220096), (2886491257651658577217894362241667/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(1095059771262978810411528044662813/1298074214633706907132624082305024), (136882471407872351306903118643203/162259276829213363391578010288128)⟩), (ofCoordinates ![2,0,0], ⟨(36201435169017208995913748528687295/5192296858534827628530496329220096), (36201435169017209169466851309388699/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(17004298191269008111449894445417607/1298074214633706907132624082305024), (68017192765076032799228262269080711/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(9913795722754979509416420405125757/162259276829213363391578010288128), (158620731564079673646529528007520117/2596148429267413814265248164610048)⟩)]
 private theorem bound459 (env : Environment) (input : Inputs env) :
     intervals459.Encloses (NodeReplayShape.term459 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound458 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound458 env input) (bound32 env input)) SharedQuadrature.check398
 
 private def intervals460 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(1186707885486292410942609190229617/2596148429267413814265248164610048), (1186707885486292410943186488481149/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(1200549686698242145578112569874173/1298074214633706907132624082305024), (4802198746792968582504659668686539/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(10225841294092995282016445069185191/1298074214633706907132624082305024), (40903365176371981318439160105362775/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(94235762108670943399133088562337315/5192296858534827628530496329220096), (94235762108670943883610597961422395/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(229293208068570164467105116113281663/2596148429267413814265248164610048), (229293208068570166578828147949321723/2596148429267413814265248164610048)⟩)]
 private theorem bound460 (env : Environment) (input : Inputs env) :
     intervals460.Encloses (NodeReplayShape.term460 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound459 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound459 env input) (bound32 env input)) SharedQuadrature.check399
 
 private def intervals461 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(975769874058837586348435147309713/2596148429267413814265248164610048), (487884937029418793174514250626229/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(4935756435590197839172560370189517/5192296858534827628530496329220096), (4935756435590197839370715719218045/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(21644646166631951138507451498720925/2596148429267413814265248164610048), (43289292333263902472787492280302465/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(117490843925112057174292127295250755/5192296858534827628530496329220096), (58745421962556028885999429617678369/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(595323939349569989526886681975646465/5192296858534827628530496329220096), (297661969674784997444194556198290355/2596148429267413814265248164610048)⟩)]
 private theorem bound461 (env : Environment) (input : Inputs env) :
     intervals461.Encloses (NodeReplayShape.term461 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound460 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound460 env input) (bound32 env input)) SharedQuadrature.check400
 
 private def intervals462 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(802326215883055849548504227935917/2596148429267413814265248164610048), (1604652431766111699098179379720709/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(1217526864305118578327452650758111/1298074214633706907132624082305024), (1217526864305118578376480659869505/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,0], ⟨(43945242908593390575652374216397547/5192296858534827628530496329220096), (43945242908593390768924548161729887/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(136703267635914292161540192490199101/5192296858534827628530496329220096), (68351633817957146424889882793131195/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(719881116645091940561780495851352915/5192296858534827628530496329220096), (719881116645091946909186871040766751/5192296858534827628530496329220096)⟩)]
 private theorem bound462 (env : Environment) (input : Inputs env) :
     intervals462.Encloses (NodeReplayShape.term462 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound461 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound461 env input) (bound32 env input)) SharedQuadrature.check401
 
 private def intervals463 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(1319424536065166658441066467922817/5192296858534827628530496329220096), (659712268032583329221094862312529/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(4671850220840697738064960769331053/5192296858534827628530496329220096), (2335925110420348869126828729401797/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(5417232679674476585606908806829443/649037107316853453566312041152512), (10834465359348953217589774016362285/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(151466067594816828372035782466537587/5192296858534827628530496329220096), (151466067594816829126783875920196643/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(827537303586852710901058998657936051/5192296858534827628530496329220096), (827537303586852718052425824407796939/5192296858534827628530496329220096)⟩)]
 theorem bound463 (env : Environment) (input : Inputs env) :
     intervals463.Encloses (NodeReplayShape.term463 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound462 env input) (bound32 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound462 env input) (bound32 env input)) SharedQuadrature.check402
 
 private def intervals464 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(230733440696642369669921801916377/1298074214633706907132624082305024), (461466881393284739340103218675681/2596148429267413814265248164610048)⟩)]
 private theorem bound464 (env : Environment) (input : Inputs env) :
     intervals464.Encloses (NodeReplayShape.term464 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound29 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound29 env input) (bound3 env input)) SharedQuadrature.check403
 
 private def intervals465 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(2886491257651658577216841217839103/5192296858534827628530496329220096), (2886491257651658577217894362241667/5192296858534827628530496329220096)⟩)]
 private theorem bound465 (env : Environment) (input : Inputs env) :
     intervals465.Encloses (NodeReplayShape.term465 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound247 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound247 env input) (bound3 env input)) SharedQuadrature.check404
 
 private def intervals466 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(1186707885486292410942609190229617/2596148429267413814265248164610048), (1186707885486292410943186488481149/2596148429267413814265248164610048)⟩)]
 private theorem bound466 (env : Environment) (input : Inputs env) :
     intervals466.Encloses (NodeReplayShape.term466 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound465 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound465 env input) (bound3 env input)) SharedQuadrature.check405
 
 private def intervals467 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(975769874058837586348435147309713/2596148429267413814265248164610048), (487884937029418793174514250626229/1298074214633706907132624082305024)⟩)]
 private theorem bound467 (env : Environment) (input : Inputs env) :
     intervals467.Encloses (NodeReplayShape.term467 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound466 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound466 env input) (bound3 env input)) SharedQuadrature.check406
 
 private def intervals468 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(346887316351563473599666684772779/5192296858534827628530496329220096), (86721829087890868400018194189755/1298074214633706907132624082305024)⟩)]
 private theorem bound468 (env : Environment) (input : Inputs env) :
     intervals468.Encloses (NodeReplayShape.term468 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound464 env input) (bound467 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound464 env input) (bound467 env input)) SharedQuadrature.check407
 
 private def intervals469 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(1040661949054690420799000054318337/2596148429267413814265248164610048), (260165487263672605200054582569265/649037107316853453566312041152512)⟩)]
 private theorem bound469 (env : Environment) (input : Inputs env) :
     intervals469.Encloses (NodeReplayShape.term469 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound325 env input) (bound468 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound325 env input) (bound468 env input)) SharedQuadrature.check408
 
 private def intervals470 : JetBounds (Fin 3) := JetBounds.constant (constantBounds 10)
 private theorem bound470 (env : Environment) (input : Inputs env) :
@@ -213,7 +217,7 @@ private theorem bound470 (env : Environment) (input : Inputs env) :
 private def intervals471 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(14432456288258292886084206089195515/2596148429267413814265248164610048), (14432456288258292886089471811208335/2596148429267413814265248164610048)⟩)]
 private theorem bound471 (env : Environment) (input : Inputs env) :
     intervals471.Encloses (NodeReplayShape.term471 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound470 env input) (bound465 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound470 env input) (bound465 env input)) SharedQuadrature.check409
 
 private def intervals472 : JetBounds (Fin 3) := JetBounds.constant (constantBounds 15)
 private theorem bound472 (env : Environment) (input : Inputs env) :
@@ -223,47 +227,47 @@ private theorem bound472 (env : Environment) (input : Inputs env) :
 private def intervals473 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(17800618282294386164139137853444255/2596148429267413814265248164610048), (17800618282294386164147797327217235/2596148429267413814265248164610048)⟩)]
 private theorem bound473 (env : Environment) (input : Inputs env) :
     intervals473.Encloses (NodeReplayShape.term473 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound472 env input) (bound466 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound472 env input) (bound466 env input)) SharedQuadrature.check410
 
 private def intervals474 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-421020249254511659757948904752715/324518553658426726783156020576256), (-210510124627255829878104127639745/162259276829213363391578010288128)⟩)]
 private theorem bound474 (env : Environment) (input : Inputs env) :
     intervals474.Encloses (NodeReplayShape.term474 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound471 env input) (bound473 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound471 env input) (bound473 env input)) SharedQuadrature.check411
 
 private def intervals475 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-42444356292192079404707127551519437/5192296858534827628530496329220096), (-21222178146096039702260142564961221/2596148429267413814265248164610048)⟩)]
 private theorem bound475 (env : Environment) (input : Inputs env) :
     intervals475.Encloses (NodeReplayShape.term475 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound455 env input) (bound474 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound455 env input) (bound474 env input)) SharedQuadrature.check412
 
 private def intervals476 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(11131420047575365061529571309639779/1298074214633706907132624082305024), (44525680190301460246307564212073557/5192296858534827628530496329220096)⟩)]
 theorem bound476 (env : Environment) (input : Inputs env) :
     intervals476.Encloses (NodeReplayShape.term476 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound469 env input) (bound475 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound469 env input) (bound475 env input)) SharedQuadrature.check413
 
 private def intervals477 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-1635786062465/2596148429267413814265248164610048), (1635786062465/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-134916131075739/1298074214633706907132624082305024), (134916131075739/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,0], ⟨(-551100262263579950316355989282151/5192296858534827628530496329220096), (-137775065565893700518505546402577/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-4774800880107587927/2596148429267413814265248164610048), (525858923585897415/324518553658426726783156020576256)⟩), (ofCoordinates ![4,0,0], ⟨(-9983621408393819457019999183546593/5192296858534827628530496329220096), (-9983621408393380999035885744927675/5192296858534827628530496329220096)⟩)]
 private theorem bound477 (env : Environment) (input : Inputs env) :
     intervals477.Encloses (NodeReplayShape.term477 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound455 env input) (bound456 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound455 env input) (bound456 env input)) SharedQuadrature.check414
 
 private def intervals478 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(14432456288258292886084206089195515/1298074214633706907132624082305024), (14432456288258292886089471811208335/1298074214633706907132624082305024)⟩)]
 private theorem bound478 (env : Environment) (input : Inputs env) :
     intervals478.Encloses (NodeReplayShape.term478 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound270 env input) (bound465 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound270 env input) (bound465 env input)) SharedQuadrature.check415
 
 private def intervals479 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(17552406709350407556661482868049625/2596148429267413814265248164610048), (17552406709350407556665752231145385/2596148429267413814265248164610048)⟩)]
 private theorem bound479 (env : Environment) (input : Inputs env) :
     intervals479.Encloses (NodeReplayShape.term479 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound470 env input) (bound247 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound470 env input) (bound247 env input)) SharedQuadrature.check416
 
 private def intervals480 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(11312505867166178215502659947245645/2596148429267413814265248164610048), (11312505867166178215517460754367045/2596148429267413814265248164610048)⟩)]
 theorem bound480 (env : Environment) (input : Inputs env) :
     intervals480.Encloses (NodeReplayShape.term480 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound478 env input) (bound479 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound478 env input) (bound479 env input)) SharedQuadrature.check417
 
 private def intervals481 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(52657220128051222669984448604148875/5192296858534827628530496329220096), (52657220128051222669997256693436155/5192296858534827628530496329220096)⟩)]
 private theorem bound481 (env : Environment) (input : Inputs env) :
     intervals481.Encloses (NodeReplayShape.term481 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound472 env input) (bound247 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound472 env input) (bound247 env input)) SharedQuadrature.check418
 
 private def intervals482 : JetBounds (Fin 3) := JetBounds.constant (constantBounds 5)
 private theorem bound482 (env : Environment) (input : Inputs env) :
@@ -273,227 +277,227 @@ private theorem bound482 (env : Environment) (input : Inputs env) :
 private def intervals483 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(10673407739370645374625724729671835/2596148429267413814265248164610048), (5336703869685322687313511401943235/1298074214633706907132624082305024)⟩)]
 private theorem bound483 (env : Environment) (input : Inputs env) :
     intervals483.Encloses (NodeReplayShape.term483 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound482 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound482 env input) (bound3 env input)) SharedQuadrature.check419
 
 private def intervals484 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(31310404649309931920730402996375935/5192296858534827628530496329220096), (31310404649309931920745807234092485/5192296858534827628530496329220096)⟩)]
 theorem bound484 (env : Environment) (input : Inputs env) :
     intervals484.Encloses (NodeReplayShape.term484 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound481 env input) (bound483 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound481 env input) (bound483 env input)) SharedQuadrature.check420
 
 private def intervals485 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-3131040464935/5192296858534827628530496329220096), (3131040464935/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-516483023622303/5192296858534827628530496329220096), (516483023622303/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-527427534986810832282811124546299/5192296858534827628530496329220096), (-131856883746701476296280431423273/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-9139394882173071299/5192296858534827628530496329220096), (1006540895765626013/649037107316853453566312041152512)⟩), (ofCoordinates ![4,0,0], ⟨(-4777385523319038787277742135813891/2596148429267413814265248164610048), (-9554771046637657950703397155209603/5192296858534827628530496329220096)⟩)]
 private theorem bound485 (env : Environment) (input : Inputs env) :
     intervals485.Encloses (NodeReplayShape.term485 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound484 env input) (bound456 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound484 env input) (bound456 env input)) SharedQuadrature.check421
 
 private def intervals486 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(22625011734332356431002188854026355/5192296858534827628530496329220096), (22625011734332356431038052549199025/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-516483023622303/5192296858534827628530496329220096), (516483023622303/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-527427534986810832282811124546299/5192296858534827628530496329220096), (-131856883746701476296280431423273/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-9139394882173071299/5192296858534827628530496329220096), (1006540895765626013/649037107316853453566312041152512)⟩), (ofCoordinates ![4,0,0], ⟨(-4777385523319038787277742135813891/2596148429267413814265248164610048), (-9554771046637657950703397155209603/5192296858534827628530496329220096)⟩)]
 private theorem bound486 (env : Environment) (input : Inputs env) :
     intervals486.Encloses (NodeReplayShape.term486 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound480 env input) (bound485 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound480 env input) (bound485 env input)) SharedQuadrature.check422
 
 private def intervals487 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(6404044643622387224775434837803101/1298074214633706907132624082305024), (3202022321811193612388106841165941/649037107316853453566312041152512)⟩)]
 private theorem bound487 (env : Environment) (input : Inputs env) :
     intervals487.Encloses (NodeReplayShape.term487 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound325 env input) (bound3 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound325 env input) (bound3 env input)) SharedQuadrature.check423
 
 private def intervals488 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(5105970428988680317642810755498077/1298074214633706907132624082305024), (2552985214494340158821794800013429/649037107316853453566312041152512)⟩)]
 theorem bound488 (env : Environment) (input : Inputs env) :
     intervals488.Encloses (NodeReplayShape.term488 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound487 env input) (bound29 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound487 env input) (bound29 env input)) SharedQuadrature.check424
 
 private def intervals489 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-259614842927/2596148429267413814265248164610048), (259614842927/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-21412476228567/1298074214633706907132624082305024), (21412476228567/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,0], ⟨(-21866216387889628291936469623971/1298074214633706907132624082305024), (-87464865551557696092630000230477/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-1515612840751401635/5192296858534827628530496329220096), (667670595715009499/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-1584495896656251845456162851909201/5192296858534827628530496329220096), (-792247948328091128997228153727997/2596148429267413814265248164610048)⟩)]
 private theorem bound489 (env : Environment) (input : Inputs env) :
     intervals489.Encloses (NodeReplayShape.term489 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound456 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound456 env input)) SharedQuadrature.check425
 
 private def intervals490 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-1/5192296858534827628530496329220096), (1/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-1/2596148429267413814265248164610048), (1/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-17492973113/5192296858534827628530496329220096), (17492973113/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-180347869689/324518553658426726783156020576256), (180347869689/324518553658426726783156020576256)⟩), (ofCoordinates ![4,0,0], ⟨(368339046975772536016243718733/1298074214633706907132624082305024), (1473356187903117672156121264537/5192296858534827628530496329220096)⟩)]
 private theorem bound490 (env : Environment) (input : Inputs env) :
     intervals490.Encloses (NodeReplayShape.term490 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound489 env input) (bound456 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound489 env input) (bound456 env input)) SharedQuadrature.check426
 
 private def intervals491 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-1/1298074214633706907132624082305024), (1/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(-1/649037107316853453566312041152512), (1/649037107316853453566312041152512)⟩), (ofCoordinates ![2,0,0], ⟨(-68808549175/5192296858534827628530496329220096), (68808549175/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-5675181768081/2596148429267413814265248164610048), (5675181768081/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(5795441463971686740300184955113/5192296858534827628530496329220096), (1448860365992948755488070957217/1298074214633706907132624082305024)⟩)]
 private theorem bound491 (env : Environment) (input : Inputs env) :
     intervals491.Encloses (NodeReplayShape.term491 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound488 env input) (bound490 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound488 env input) (bound490 env input)) SharedQuadrature.check427
 
 private def intervals492 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(22625011734332356431002188854026351/5192296858534827628530496329220096), (22625011734332356431038052549199029/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-516483023622311/5192296858534827628530496329220096), (516483023622311/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-263713767493405416141439966547737/2596148429267413814265248164610048), (-527427534986805905185052917143917/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-9139406232536607461/5192296858534827628530496329220096), (4026169258244272133/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-9548975605174105887815184086672669/5192296858534827628530496329220096), (-9548975605173686155681444871380735/5192296858534827628530496329220096)⟩)]
 private theorem bound492 (env : Environment) (input : Inputs env) :
     intervals492.Encloses (NodeReplayShape.term492 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound486 env input) (bound491 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound486 env input) (bound491 env input)) SharedQuadrature.check428
 
 private def intervals493 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-1/5192296858534827628530496329220096), (1/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-1/2596148429267413814265248164610048), (1/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-3/5192296858534827628530496329220096), (3/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-1/1298074214633706907132624082305024), (1/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(-110501715/1298074214633706907132624082305024), (110501715/1298074214633706907132624082305024)⟩)]
 private theorem bound493 (env : Environment) (input : Inputs env) :
     intervals493.Encloses (NodeReplayShape.term493 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound490 env input) (bound456 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound490 env input) (bound456 env input)) SharedQuadrature.check429
 
 private def intervals494 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(11312505867166178215501094427013175/2596148429267413814265248164610048), (11312505867166178215519026274599515/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-516483023622313/5192296858534827628530496329220096), (516483023622313/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-527427534986810832282879933095477/5192296858534827628530496329220096), (-263713767493402952592526458571957/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(-9139406232536607465/5192296858534827628530496329220096), (4026169258244272135/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-9548975605174105887815184528679529/5192296858534827628530496329220096), (-9548975605173686155681444429373875/5192296858534827628530496329220096)⟩)]
 private theorem bound494 (env : Environment) (input : Inputs env) :
     intervals494.Encloses (NodeReplayShape.term494 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound492 env input) (bound493 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound492 env input) (bound493 env input)) SharedQuadrature.check430
 
 private def intervals495 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-14255609749005/5192296858534827628530496329220096), (14255609749005/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-146971520114543/324518553658426726783156020576256), (146971520114543/324518553658426726783156020576256)⟩), (ofCoordinates ![2,0,0], ⟨(-600343655236690532811028591031151/1298074214633706907132624082305024), (-1200687310473369849095960685990791/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(-41611723489149110997/5192296858534827628530496329220096), (18331155124798192433/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-21723419539502479527482326183528093/2596148429267413814265248164610048), (-43446839079003047463933515282115787/5192296858534827628530496329220096)⟩)]
 private theorem bound495 (env : Environment) (input : Inputs env) :
     intervals495.Encloses (NodeReplayShape.term495 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound477 env input) (bound494 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound477 env input) (bound494 env input)) SharedQuadrature.check431
 
 private def intervals496 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(44525680190301460246104029628810111/5192296858534827628530496329220096), (22262840095150730123160909910911281/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-146971520114543/324518553658426726783156020576256), (146971520114543/324518553658426726783156020576256)⟩), (ofCoordinates ![2,0,0], ⟨(-600343655236690532811028591031151/1298074214633706907132624082305024), (-1200687310473369849095960685990791/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(-41611723489149110997/5192296858534827628530496329220096), (18331155124798192433/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-21723419539502479527482326183528093/2596148429267413814265248164610048), (-43446839079003047463933515282115787/5192296858534827628530496329220096)⟩)]
 private theorem bound496 (env : Environment) (input : Inputs env) :
     intervals496.Encloses (NodeReplayShape.term496 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound476 env input) (bound495 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound476 env input) (bound495 env input)) SharedQuadrature.check432
 
 private def intervals497 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(1414313273313406707341242836083855/649037107316853453566312041152512), (11314506186507253658794918074759569/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(40062676402681815101015350789859127/5192296858534827628530496329220096), (40062676402681815104024558966353047/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(371026422098974637612251287804240175/5192296858534827628530496329220096), (371026422098974644909564579414952429/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(648355728331383576488929575601512951/2596148429267413814265248164610048), (648355728331383599785312860087192857/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(7065325242079349965758859609032736869/5192296858534827628530496329220096), (7065325242079350770767291463077819325/5192296858534827628530496329220096)⟩)]
 private theorem bound497 (env : Environment) (input : Inputs env) :
     intervals497.Encloses (NodeReplayShape.term497 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound463 env input) (bound496 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound463 env input) (bound496 env input)) SharedQuadrature.check433
 
 private def intervals498 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(346887316351563473599666684772779/2596148429267413814265248164610048), (86721829087890868400018194189755/649037107316853453566312041152512)⟩)]
 theorem bound498 (env : Environment) (input : Inputs env) :
     intervals498.Encloses (NodeReplayShape.term498 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound42 env input) (bound468 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound42 env input) (bound468 env input)) SharedQuadrature.check434
 
 private def intervals499 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(975769874058837586348435147309713/2596148429267413814265248164610048), (487884937029418793174514250626229/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(-195754249655125/5192296858534827628530496329220096), (195754249655125/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-99951185844102531876237877553187/2596148429267413814265248164610048), (-12493898230512699769620134180477/324518553658426726783156020576256)⟩), (ofCoordinates ![3,0,0], ⟨(-865993455125891835/1298074214633706907132624082305024), (1525980018111499215/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-903300117674827261044702567286881/1298074214633706907132624082305024), (-3613200470699149847872300010956895/5192296858534827628530496329220096)⟩)]
 private theorem bound499 (env : Environment) (input : Inputs env) :
     intervals499.Encloses (NodeReplayShape.term499 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound327 env input) (bound238 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound327 env input) (bound238 env input)) SharedQuadrature.check435
 
 private def intervals500 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(346887316351563473599666684772779/5192296858534827628530496329220096), (86721829087890868400018194189755/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(-66987194598983/5192296858534827628530496329220096), (66987194598983/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-166177497895614871275822966789/324518553658426726783156020576256), (-1329419983164599451027029791669/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(-139702722274670385/649037107316853453566312041152512), (556070854783249535/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-50078495937025766361265381336269/5192296858534827628530496329220096), (-50078495936971251562581087371651/5192296858534827628530496329220096)⟩)]
 private theorem bound500 (env : Environment) (input : Inputs env) :
     intervals500.Encloses (NodeReplayShape.term500 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound301 env input) (bound499 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound301 env input) (bound499 env input)) SharedQuadrature.check436
 
 private def intervals501 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(11587435534217977710801347038501/1298074214633706907132624082305024), (46349742136871910843313909036487/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-8950569968343/5192296858534827628530496329220096), (8950569968343/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-355263917166978124660250374503/5192296858534827628530496329220096), (-88815979291723184706206721591/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-149332301252260979/5192296858534827628530496329220096), (37150018916967813/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(-1672823755633599635747208575395/1298074214633706907132624082305024), (-3345647511263557243168110485825/2596148429267413814265248164610048)⟩)]
 private theorem bound501 (env : Environment) (input : Inputs env) :
     intervals501.Encloses (NodeReplayShape.term501 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound498 env input) (bound500 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound498 env input) (bound500 env input)) SharedQuadrature.check437
 
 private def intervals502 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(581663358288753030775149855737213581/5192296858534827628530496329220096), (290831679144376515388255866079256575/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-14040581312757797/649037107316853453566312041152512), (14040581312757797/649037107316853453566312041152512)⟩), (ofCoordinates ![2,0,0], ⟨(4458363598396889992414683629968031/5192296858534827628530496329220096), (557295449799745192118346222129503/649037107316853453566312041152512)⟩), (ofCoordinates ![3,0,0], ⟨(-1864849616843216526229/5192296858534827628530496329220096), (468509659669007946183/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(5250386585649673659463832196093111/324518553658426726783156020576256), (42003092685243102909051359643869075/2596148429267413814265248164610048)⟩)]
 private theorem bound502 (env : Environment) (input : Inputs env) :
     intervals502.Encloses (NodeReplayShape.term502 env).series 5 :=
-  replayReciprocal_expression_sound (bound501 env input) (by decide) (by decide +kernel)
+  replayReciprocal_expression_sound (bound501 env input) (by decide) SharedQuadrature.check438
 
 private def intervals503 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(633749749400864057498104243324316575/2596148429267413814265248164610048), (1267499498801728115006454965600444013/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(4487992796504930008364820299048877105/5192296858534827628530496329220096), (2243996398252465004600982370309274011/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(41573685934316624629292619821523418889/5192296858534827628530496329220096), (41573685934316627783596596151147344321/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(2270274646590182226679131839449833417/81129638414606681695789005144064), (36324394345442921039646545449909265773/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(24749677135593446579159388400344674107/162259276829213363391578010288128), (197997417084747671356104780241886674207/1298074214633706907132624082305024)⟩)]
 private theorem bound503 (env : Environment) (input : Inputs env) :
     intervals503.Encloses (NodeReplayShape.term503 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound497 env input) (bound502 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound497 env input) (bound502 env input)) SharedQuadrature.check439
 
 private def intervals504 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-245/5192296858534827628530496329220096), (245/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-1038671771533209/5192296858534827628530496329220096), (1038671771533209/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(531972127995632717936709667355279/5192296858534827628530496329220096), (66496515999455332912476238308983/649037107316853453566312041152512)⟩), (ofCoordinates ![3,0,0], ⟨(84090167034823920448323565309605/324518553658426726783156020576256), (672721336278625813207037313493043/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(15524928729656693629448296441088441/2596148429267413814265248164610048), (15524928729657388107181488511115535/2596148429267413814265248164610048)⟩)]
 private theorem bound504 (env : Environment) (input : Inputs env) :
     intervals504.Encloses (NodeReplayShape.term504 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound451 env input) (bound503 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound451 env input) (bound503 env input)) SharedQuadrature.check440
 
 private def intervals505 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(217860608793707494054997761815448607/5192296858534827628530496329220096), (108930304396853747036204883660553951/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(551004355895035901029512111131820473/5192296858534827628530496329220096), (275502177947517951998588961753309527/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(1217543241632847074271867618900770445/1298074214633706907132624082305024), (4870172966531388981094547232613785599/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(6605559977149250246786087084804224477/2596148429267413814265248164610048), (6605559977149254798840395841938815839/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(33378150709575329972319032580566180897/2596148429267413814265248164610048), (4172268838696925456847596431370385675/324518553658426726783156020576256)⟩)]
 private theorem bound505 (env : Environment) (input : Inputs env) :
     intervals505.Encloses (NodeReplayShape.term505 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound449 env input) (bound504 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound449 env input) (bound504 env input)) SharedQuadrature.check441
 
 private def intervals506 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(72620202931235831350502323219794881/2596148429267413814265248164610048), (36310101465617915679583100435610017/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,0], ⟨(183668118631678633231265788915786027/2596148429267413814265248164610048), (367336237263357269415434464330356575/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(52687344089549418663567173326317429/81129638414606681695789005144064), (3371990021731163124392229171818792167/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(2268667273295293455468443636261295515/1298074214633706907132624082305024), (9074669093181177105288357792375451253/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(48132597999888408925119965530097097243/5192296858534827628530496329220096), (12033149499972112730591186453737440043/1298074214633706907132624082305024)⟩)]
 private theorem bound506 (env : Environment) (input : Inputs env) :
     intervals506.Encloses (NodeReplayShape.term506 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound112 env input) (bound398 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound112 env input) (bound398 env input)) SharedQuadrature.check442
 
 private def intervals507 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(363101014656179156756002408255038369/5192296858534827628530496329220096), (181550507328089578395371084531773985/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(918340593158393167492043688963392527/5192296858534827628530496329220096), (918340593158393173412612387836975629/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(2060540747065637772888942392121849309/1298074214633706907132624082305024), (4121081494131276052743388202216288883/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(11142894523739837157722974357326815507/2596148429267413814265248164610048), (22285789047479686702969149476253082931/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(114888899419039068869758030691229459037/5192296858534827628530496329220096), (28722224854759814557981572179218982743/1298074214633706907132624082305024)⟩)]
 private theorem bound507 (env : Environment) (input : Inputs env) :
     intervals507.Encloses (NodeReplayShape.term507 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound505 env input) (bound506 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound505 env input) (bound506 env input)) SharedQuadrature.check443
 
 private def intervals508 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![2,0,0], ⟨(-1/5192296858534827628530496329220096), (1/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-21947747639134635/5192296858534827628530496329220096), (21947747639134635/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(45981320672418989689724729034951113/2596148429267413814265248164610048), (91962641344838189608849098291080643/5192296858534827628530496329220096)⟩)]
 private theorem bound508 (env : Environment) (input : Inputs env) :
     intervals508.Encloses (NodeReplayShape.term508 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound286 env input) (bound415 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound286 env input) (bound415 env input)) SharedQuadrature.check444
 
 private def intervals509 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(363101014656179156756002408255038369/5192296858534827628530496329220096), (181550507328089578395371084531773985/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(918340593158393167492043688963392527/5192296858534827628530496329220096), (918340593158393173412612387836975629/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(8242162988262551091555769568487397235/5192296858534827628530496329220096), (8242162988262552105486776404432577767/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(22285789047479674315424000967014496379/5192296858534827628530496329220096), (11142894523739843351495548611946108783/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(57398468388847115340074590796469189197/2596148429267413814265248164610048), (57398468388847210126273419629403014373/2596148429267413814265248164610048)⟩)]
 theorem bound509 (env : Environment) (input : Inputs env) :
     intervals509.Encloses (NodeReplayShape.term509 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound507 env input) (bound508 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound507 env input) (bound508 env input)) SharedQuadrature.check445
 
 private def intervals510 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![4,0,0], ⟨1, 1⟩)]
 theorem bound510 (env : Environment) (input : Inputs env) :
     intervals510.Encloses (NodeReplayShape.term510 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound287 env input) (bound0 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound287 env input) (bound0 env input)) SharedQuadrature.check446
 
 private def intervals511 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![4,0,0], ⟨(-1/5192296858534827628530496329220096), (1/5192296858534827628530496329220096)⟩)]
 private theorem bound511 (env : Environment) (input : Inputs env) :
     intervals511.Encloses (NodeReplayShape.term511 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound510 env input) (bound415 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound510 env input) (bound415 env input)) SharedQuadrature.check447
 
 private def intervals512 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(31449232599601451169724344041786763/324518553658426726783156020576256), (503187721593623218727951638595073305/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(1272642300809512467173806469691254771/5192296858534827628530496329220096), (1272642300809512471358072923742155965/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(10982020782290775877501532769667610293/5192296858534827628530496329220096), (2745505195572698983755661892269739641/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(14919692328970724990092090645422042579/2596148429267413814265248164610048), (14919692328970791425714906713976298061/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(73657975917592062693156389762255205875/2596148429267413814265248164610048), (73657975917593346148411723497110643279/2596148429267413814265248164610048)⟩)]
 private theorem bound512 (env : Environment) (input : Inputs env) :
     intervals512.Encloses (NodeReplayShape.term512 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound400 env input) (bound511 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound400 env input) (bound511 env input)) SharedQuadrature.check448
 
 private def intervals513 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(31449232599601451169724344041786763/324518553658426726783156020576256), (503187721593623218727951638595073305/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(1272642300809512467173806469691254771/5192296858534827628530496329220096), (1272642300809512471358072923742155965/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(10982020782290775877501532769667610293/5192296858534827628530496329220096), (2745505195572698983755661892269739641/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(14919692328970724990092090645422042579/2596148429267413814265248164610048), (14919692328970791425714906713976298061/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(73657975917592062693156389762255205875/2596148429267413814265248164610048), (73657975917593346148411723497110643279/2596148429267413814265248164610048)⟩)]
 private theorem bound513 (env : Environment) (input : Inputs env) :
     intervals513.Encloses (NodeReplayShape.term513 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound512 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound512 env input)) SharedQuadrature.check449
 
 private def intervals514 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(48764138503827675777974126882773899309/5192296858534827628530496329220096), (48764138503827675780370166313484944063/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(123332312692288581786637308356395308055/2596148429267413814265248164610048), (3854134771634018193598948549271866853/81129638414606681695789005144064)⟩), (ofCoordinates ![2,0,0], ⟨(1220235938248614696836335830383702264293/2596148429267413814265248164610048), (1220235938248616641671051833197344471735/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(5583462765239201814900783940295606359289/2596148429267413814265248164610048), (1395865691309804904142432949660750042275/649037107316853453566312041152512)⟩), (ofCoordinates ![4,0,0], ⟨(16601981380562637223630939737068730494465/1298074214633706907132624082305024), (66407925522251196443866854214109541394059/5192296858534827628530496329220096)⟩)]
 private theorem bound514 (env : Environment) (input : Inputs env) :
     intervals514.Encloses (NodeReplayShape.term514 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound513 env input) (bound512 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound513 env input) (bound512 env input)) SharedQuadrature.check450
 
 private def intervals515 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(48764138503827675777974126882773899309/5192296858534827628530496329220096), (48764138503827675780370166313484944063/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(123332312692288581786637308356395308055/2596148429267413814265248164610048), (3854134771634018193598948549271866853/81129638414606681695789005144064)⟩), (ofCoordinates ![2,0,0], ⟨(1220235938248614696836335830383702264293/2596148429267413814265248164610048), (1220235938248616641671051833197344471735/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(5583462765239201814900783940295606359289/2596148429267413814265248164610048), (1395865691309804904142432949660750042275/649037107316853453566312041152512)⟩), (ofCoordinates ![4,0,0], ⟨(66407925522250548894523758948274921977859/5192296858534827628530496329220096), (16601981380562799110966713553527385348515/1298074214633706907132624082305024)⟩)]
 private theorem bound515 (env : Environment) (input : Inputs env) :
     intervals515.Encloses (NodeReplayShape.term515 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound405 env input) (bound514 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound405 env input) (bound514 env input)) SharedQuadrature.check451
 
 private def intervals516 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(503187721593623218715589504668588207/5192296858534827628530496329220096), (251593860796811609363975819297536653/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(1272642300809512467142540653996641251/5192296858534827628530496329220096), (1272642300809512471389338739436754587/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(1372752597786346983321246812644580727/649037107316853453566312041152512), (10982020782290795945954205837589832653/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(1864961541121337445694878965088221945/324518553658426726783156020576256), (29839384657941633700495931277385337775/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(147315951835183222482694295815082415213/5192296858534827628530496329220096), (36828987958796898800110482675912275371/1298074214633706907132624082305024)⟩)]
 private theorem bound516 (env : Environment) (input : Inputs env) :
     intervals516.Encloses (NodeReplayShape.term516 env).series 5 :=
-  replaySquareRoot_expression_sound (bound515 env input) (by decide) (by decide +kernel)
+  replaySquareRoot_expression_sound (bound515 env input) (by decide) SharedQuadrature.check452
 
 private def intervals517 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-25669609476570455/5192296858534827628530496329220096), (25669609476570455/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(215115020326430383767120399507652239/5192296858534827628530496329220096), (215115020326430629384532595790772797/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(544060323133255234150524604151985151/5192296858534827628530496329220096), (544060323133257041829815418348044951/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(5290265941245761942655418456530266447/5192296858534827628530496329220096), (1322566485311448912774020511408536941/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(14500626458884415742257496096431067387/5192296858534827628530496329220096), (14500626458884585555429540007522090631/5192296858534827628530496329220096)⟩)]
 private theorem bound517 (env : Environment) (input : Inputs env) :
     intervals517.Encloses (NodeReplayShape.term517 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound36 env input) (bound319 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound36 env input) (bound319 env input)) SharedQuadrature.check453
 
 private def intervals518 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(53578307876366705337591193535321/5192296858534827628530496329220096), (53578307876366705338907486022397/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-135508117712631908498264900793857/5192296858534827628530496329220096), (-135508117712631908039417070449693/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-51663711924043951234439523331641/324518553658426726783156020576256), (-826619390784701079389725448060197/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(1870872419631449093311671965168927/5192296858534827628530496329220096), (935436209815742453766284058124323/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(176843753582042705201839363772159/162259276829213363391578010288128), (5659000114626065655390349149401759/5192296858534827628530496329220096)⟩)]
 private theorem bound518 (env : Environment) (input : Inputs env) :
     intervals518.Encloses (NodeReplayShape.term518 env).series 5 :=
-  replayReciprocal_expression_sound (bound516 env input) (by decide) (by decide +kernel)
+  replayReciprocal_expression_sound (bound516 env input) (by decide) SharedQuadrature.check454
 
 private def intervals519 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-264879739559015/5192296858534827628530496329220096), (264879739559015/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(1109865161978879659723738230426249/2596148429267413814265248164610048), (2219730323957761855320467623900969/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-6132954363826492267/2596148429267413814265248164610048), (3206151942313320397/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(1535960907873487512956613426236903/1298074214633706907132624082305024), (1535960907873618226065823263581015/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(2458833726828494867568311658762385/5192296858534827628530496329220096), (1229416863416605855460082346782481/2596148429267413814265248164610048)⟩)]
 theorem bound519 (env : Environment) (input : Inputs env) :
     intervals519.Encloses (NodeReplayShape.term519 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound517 env input) (bound518 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound517 env input) (bound518 env input)) SharedQuadrature.check455
 
 private def intervals520 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(2596148429267413814201466929102127/2596148429267413814265248164610048), (5192296858534827628658058800235877/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-5518064332959849/649037107316853453566312041152512), (5518064332959891/649037107316853453566312041152512)⟩), (ofCoordinates ![2,0,0], ⟨(-12956857383876261881/324518553658426726783156020576256), (207309718142020191609/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-736444898597296789051/1298074214633706907132624082305024), (1472889797194593573667/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-14275828726784482226087/1298074214633706907132624082305024), (28551657453568964453201/2596148429267413814265248164610048)⟩)]
 theorem bound520 (env : Environment) (input : Inputs env) :
     intervals520.Encloses (NodeReplayShape.term520 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound512 env input) (bound518 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound512 env input) (bound518 env input)) SharedQuadrature.check456
 
 private def intervals521 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,1], ⟨(2141639400527579963745933741135817/5192296858534827628530496329220096), (2141639400527580053859144699189191/5192296858534827628530496329220096)⟩), (ofCoordinates ![0,1,1], ⟨(156150410532559020251748046741907/5192296858534827628530496329220096), (78075205266279510601983215029675/2596148429267413814265248164610048)⟩)]
 private theorem bound521 (env : Environment) (input : Inputs env) :
     intervals521.Encloses (NodeReplayShape.term521 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound2 env input) (bound20 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound2 env input) (bound20 env input)) SharedQuadrature.check457
 
 private def intervals522 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(656607498251752608176141963131535/1298074214633706907132624082305024), (1313214996503505216404206894848419/2596148429267413814265248164610048)⟩), (ofCoordinates ![0,0,1], ⟨(2141639400527579963745933741135817/5192296858534827628530496329220096), (2141639400527580053859144699189191/5192296858534827628530496329220096)⟩), (ofCoordinates ![0,1,1], ⟨(156150410532559020251748046741907/5192296858534827628530496329220096), (78075205266279510601983215029675/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-166066547621117088973960510814907/649037107316853453566312041152512), (-332133095242234173724064432902807/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,0], ⟨(-2649868829446042748877709169366619/1298074214633706907132624082305024), (-10599475317784170331936204557135641/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(243699742646609272463145264567045/2596148429267413814265248164610048), (487399485293224683705325594593031/5192296858534827628530496329220096)⟩)]
 theorem bound522 (env : Environment) (input : Inputs env) :
     intervals522.Encloses (NodeReplayShape.term522 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound10 env input) (bound521 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound10 env input) (bound521 env input)) SharedQuadrature.check458
 
 private def intervals523 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,1], ⟨(1158569349932044965713683066072089/2596148429267413814265248164610048), (2317138699864090062255566448930205/5192296858534827628530496329220096)⟩), (ofCoordinates ![0,1,1], ⟨(168946349770892800052683309283307/5192296858534827628530496329220096), (84473174885446401756558514698879/2596148429267413814265248164610048)⟩)]
 private theorem bound523 (env : Environment) (input : Inputs env) :
     intervals523.Encloses (NodeReplayShape.term523 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound2 env input) (bound27 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound2 env input) (bound27 env input)) SharedQuadrature.check459
 
 private def intervals524 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(656607498251752608176141963131535/1298074214633706907132624082305024), (1313214996503505216404206894848419/2596148429267413814265248164610048)⟩), (ofCoordinates ![0,0,1], ⟨(1158569349932044965713683066072089/2596148429267413814265248164610048), (2317138699864090062255566448930205/5192296858534827628530496329220096)⟩), (ofCoordinates ![0,1,1], ⟨(168946349770892800052683309283307/5192296858534827628530496329220096), (84473174885446401756558514698879/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(19156007763120071015471321583569415/5192296858534827628530496329220096), (19156007763120071905117432393535885/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-13451675406087836521151301080527/1298074214633706907132624082305024), (-53806701624348488110455983249589/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(1536763012912517848522056397676655/5192296858534827628530496329220096), (1536763012912596261476569298966889/5192296858534827628530496329220096)⟩)]
 theorem bound524 (env : Environment) (input : Inputs env) :
     intervals524.Encloses (NodeReplayShape.term524 env).series 5 :=
-  jetTableRefines_sound (JetBounds.add_sound (bound12 env input) (bound523 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.add_sound (bound12 env input) (bound523 env input)) SharedQuadrature.check460
 
 private def intervals525 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![1,0,0], ⟨(656607498251752608176141963131535/1298074214633706907132624082305024), (1313214996503505216404206894848419/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,1], ⟨(1158569349932044965713683066072089/2596148429267413814265248164610048), (2317138699864090062255566448930205/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,1,1], ⟨(168946349770892800052683309283307/5192296858534827628530496329220096), (84473174885446401756558514698879/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(19156007763120071015471321583569415/5192296858534827628530496329220096), (19156007763120071905117432393535885/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-13451675406087836521151301080527/1298074214633706907132624082305024), (-53806701624348488110455983249589/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(1536763012912517848522056397676655/5192296858534827628530496329220096), (1536763012912596261476569298966889/5192296858534827628530496329220096)⟩)]
 private theorem bound525 (env : Environment) (input : Inputs env) :
     intervals525.Encloses (NodeReplayShape.term525 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound0 env input) (bound524 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound0 env input) (bound524 env input)) SharedQuadrature.check461
 
 private def intervals526 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![1,0,0], ⟨(-1313214996503505216404206894848419/2596148429267413814265248164610048), (-656607498251752608176141963131535/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,1], ⟨(-2317138699864090062255566448930205/5192296858534827628530496329220096), (-1158569349932044965713683066072089/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,1,1], ⟨(-84473174885446401756558514698879/2596148429267413814265248164610048), (-168946349770892800052683309283307/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-19156007763120071905117432393535885/5192296858534827628530496329220096), (-19156007763120071015471321583569415/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(53806701624348488110455983249589/5192296858534827628530496329220096), (13451675406087836521151301080527/1298074214633706907132624082305024)⟩), (ofCoordinates ![4,0,0], ⟨(-1536763012912596261476569298966889/5192296858534827628530496329220096), (-1536763012912517848522056397676655/5192296858534827628530496329220096)⟩)]
 theorem bound526 (env : Environment) (input : Inputs env) :
     intervals526.Encloses (NodeReplayShape.term526 env).series 5 :=
-  jetTableRefines_sound (JetBounds.sub_sound (bound29 env input) (bound525 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.sub_sound (bound29 env input) (bound525 env input)) SharedQuadrature.check462
 
 private def intervals527 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![1,0,0], ⟨(656607498251752608176141963131535/1298074214633706907132624082305024), (1313214996503505216404206894848419/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,1], ⟨(2141639400527579963745933741135817/5192296858534827628530496329220096), (2141639400527580053859144699189191/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,1,1], ⟨(156150410532559020251748046741907/5192296858534827628530496329220096), (78075205266279510601983215029675/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-166066547621117088973960510814907/649037107316853453566312041152512), (-332133095242234173724064432902807/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-2649868829446042748877709169366619/1298074214633706907132624082305024), (-10599475317784170331936204557135641/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(243699742646609272463145264567045/2596148429267413814265248164610048), (487399485293224683705325594593031/5192296858534827628530496329220096)⟩)]
 theorem bound527 (env : Environment) (input : Inputs env) :
     intervals527.Encloses (NodeReplayShape.term527 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound0 env input) (bound522 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound0 env input) (bound522 env input)) SharedQuadrature.check463
 
 private def intervals528 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨1, 1⟩), (ofCoordinates ![1,0,0], ⟨(-1313214996503505216404206894848419/1298074214633706907132624082305024), (-656607498251752608176141963131535/649037107316853453566312041152512)⟩), (ofCoordinates ![1,0,1], ⟨(-1114694525097917529028677787029849/1298074214633706907132624082305024), (-4458778100391669895173299873279995/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,1,1], ⟨(-81274190075862956179270864864277/1298074214633706907132624082305024), (-162548380151725910152215678012607/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-17827475382151135210221174661924657/5192296858534827628530496329220096), (-17827475382151134303679637497050159/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(5326641009704259410023330270192615/2596148429267413814265248164610048), (1331660252426065292699430235223573/649037107316853453566312041152512)⟩), (ofCoordinates ![4,0,0], ⟨(-126510156137863809073868430847495/324518553658426726783156020576256), (-2024162498205736393448346926810745/5192296858534827628530496329220096)⟩)]
 private theorem bound528 (env : Environment) (input : Inputs env) :
@@ -603,12 +607,12 @@ theorem bound548 (env : Environment) (input : Inputs env) :
 private def intervals549 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(14605569627094240604801424062165493/5192296858534827628530496329220096), (912848101693390037800602559518679/324518553658426726783156020576256)⟩), (ofCoordinates ![1,0,0], ⟨(-126941019831603/324518553658426726783156020576256), (126941019831603/324518553658426726783156020576256)⟩), (ofCoordinates ![1,0,1], ⟨(-30151128653517325289619574068858533/5192296858534827628530496329220096), (-30151128653517322414642766344663631/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,1,1], ⟨(-34349497020446395268440149224543/81129638414606681695789005144064), (-2198367809308569239759009421821975/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(-346036258301112574546856673375367/1298074214633706907132624082305024), (-1384145033204437147315119506180123/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(-3812851555686904601140538017219243/1298074214633706907132624082305024), (-7625703111373808466466250087031697/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,2], ⟨(62242732210494121458697894045177247/5192296858534827628530496329220096), (31121366105247066664313628161850073/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,1,1], ⟨(-556002411585767965015261294449505/2596148429267413814265248164610048), (-1112004823171535899718270379088535/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(-1772546659917985133/324518553658426726783156020576256), (12753959904886232905/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,1], ⟨(-3519348743368846734868877650647413/162259276829213363391578010288128), (-112619159787803028779160586571960713/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(-6235929925707115613358079688015461/1298074214633706907132624082305024), (-12471859851413636805444238149690625/2596148429267413814265248164610048)⟩)]
 theorem bound549 (env : Environment) (input : Inputs env) :
     intervals549.Encloses (NodeReplayShape.term549 env).series 5 :=
-  replayReciprocal_expression_sound (bound536 env input) (by decide) (by decide +kernel)
+  replayReciprocal_expression_sound (bound536 env input) (by decide) SharedQuadrature.check464
 
 private def intervals550 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-576431972313/2596148429267413814265248164610048), (576431972313/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-85211009418331/2596148429267413814265248164610048), (85211009418331/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,1], ⟨(-1189962117257/2596148429267413814265248164610048), (1189962117257/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,1,1], ⟨(-86762072589/2596148429267413814265248164610048), (86762072589/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-170015317103007033/5192296858534827628530496329220096), (170015317103007033/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(-353015948252415/5192296858534827628530496329220096), (353015948252415/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,2], ⟨(-4913016309021/5192296858534827628530496329220096), (4913016309021/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,1,1], ⟨(-12869483357137/2596148429267413814265248164610048), (12869483357137/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(-43304258747766321/1298074214633706907132624082305024), (43304258747766321/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,1], ⟨(-175579574978506227/2596148429267413814265248164610048), (175579574978506227/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-697349235679512825/2596148429267413814265248164610048), (697349235679512825/2596148429267413814265248164610048)⟩)]
 private theorem bound550 (env : Environment) (input : Inputs env) :
     intervals550.Encloses (NodeReplayShape.term550 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound72 env input) (bound549 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound72 env input) (bound549 env input)) SharedQuadrature.check465
 
 private def intervals551 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(4779744196340207697195929291893745/5192296858534827628530496329220096), (4779744196340207697198904496270383/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-2201799420440025814180990813226139/5192296858534827628530496329220096), (-275224927555003226673389319250897/649037107316853453566312041152512)⟩), (ofCoordinates ![1,0,1], ⟨(77170082191309368463751590398697/1298074214633706907132624082305024), (308680328765237862466859678979089/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,1,1], ⟨(22506384617383870660058506960473/5192296858534827628530496329220096), (22506384617383878421685986102199/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,0], ⟨(9084280055020868055829483869469537/2596148429267413814265248164610048), (18168560110041738133511492528700449/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(103913954627998364194482104279103/5192296858534827628530496329220096), (51956977313999247874175474862923/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,2], ⟨(3480792665335106520958869790261/2596148429267413814265248164610048), (6961585330670237767728435615583/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,1,1], ⟨(947066921678460130938964131215/649037107316853453566312041152512), (7576535373427683713739023183687/5192296858534827628530496329220096)⟩), (ofCoordinates ![3,0,0], ⟨(1617437802898266092670794966082467/5192296858534827628530496329220096), (808718901449136661720479487393671/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,1], ⟨(2512716638643604688517911213125867/5192296858534827628530496329220096), (2512716638643608661890060162058705/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(70293420879724989039890300573216649/5192296858534827628530496329220096), (17573355219931289176105180078161101/1298074214633706907132624082305024)⟩)]
 private theorem bound551 (env : Environment) (input : Inputs env) :
@@ -648,12 +652,12 @@ theorem bound557 (env : Environment) (input : Inputs env) :
 private def intervals558 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-576431972313/2596148429267413814265248164610048), (576431972313/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,0], ⟨(-85211009418331/2596148429267413814265248164610048), (85211009418331/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,1], ⟨(-1189962117257/2596148429267413814265248164610048), (1189962117257/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,1,1], ⟨(-86762072589/2596148429267413814265248164610048), (86762072589/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-170015317103007033/5192296858534827628530496329220096), (170015317103007033/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(-353015948252415/5192296858534827628530496329220096), (353015948252415/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,2], ⟨(-4913016309021/5192296858534827628530496329220096), (4913016309021/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,1,1], ⟨(-12869483357137/2596148429267413814265248164610048), (12869483357137/2596148429267413814265248164610048)⟩), (ofCoordinates ![3,0,0], ⟨(-43304258747766321/1298074214633706907132624082305024), (43304258747766321/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,1], ⟨(-175579574978506227/2596148429267413814265248164610048), (175579574978506227/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-697349235679512825/2596148429267413814265248164610048), (697349235679512825/2596148429267413814265248164610048)⟩)]
 private theorem bound558 (env : Environment) (input : Inputs env) :
     intervals558.Encloses (NodeReplayShape.term558 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound550 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound550 env input)) SharedQuadrature.check466
 
 private def intervals559 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(-1/5192296858534827628530496329220096), (1/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(-1/2596148429267413814265248164610048), (1/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,1], ⟨(-1/2596148429267413814265248164610048), (1/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,1,1], ⟨(-1/2596148429267413814265248164610048), (1/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-3/5192296858534827628530496329220096), (3/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(-1/1298074214633706907132624082305024), (1/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,2], ⟨(-3/5192296858534827628530496329220096), (3/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,1,1], ⟨(-1/1298074214633706907132624082305024), (1/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-1/1298074214633706907132624082305024), (1/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,1], ⟨(-3/2596148429267413814265248164610048), (3/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-5/2596148429267413814265248164610048), (5/2596148429267413814265248164610048)⟩)]
 private theorem bound559 (env : Environment) (input : Inputs env) :
     intervals559.Encloses (NodeReplayShape.term559 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound558 env input) (bound550 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound558 env input) (bound550 env input)) SharedQuadrature.check467
 
 private def intervals560 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![0,0,0], ⟨(6457703245172379733676448028582799/5192296858534827628530496329220096), (6457703245172379733677153356676765/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,0,0], ⟨(271739652435981256068720249297551/649037107316853453566312041152512), (543479304871962512280729897621975/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,0,1], ⟨(72819431612702518666063235342389/1298074214633706907132624082305024), (72819431612702647932887110464647/1298074214633706907132624082305024)⟩), (ofCoordinates ![1,1,1], ⟨(5309383147447692458247274447381/1298074214633706907132624082305024), (1327345786861923759992728499175/324518553658426726783156020576256)⟩), (ofCoordinates ![2,0,0], ⟨(13141733437044014111376400668896171/1298074214633706907132624082305024), (52566933748176058653442907098140043/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(-4809283770081804224280255534671/162259276829213363391578010288128), (-38474270160654385344481726038649/1298074214633706907132624082305024)⟩), (ofCoordinates ![2,0,2], ⟨(19909490589935766864545942879705/5192296858534827628530496329220096), (38885723808468392566164078913/10141204801825835211973625643008)⟩), (ofCoordinates ![2,1,1], ⟨(-5610443176425306491151754395985/2596148429267413814265248164610048), (-701305397053163069307330918923/324518553658426726783156020576256)⟩), (ofCoordinates ![3,0,0], ⟨(10844916004683598636438260347863035/1298074214633706907132624082305024), (10844916004683600952799766585597269/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,1], ⟨(204194893180772338898885403941765/324518553658426726783156020576256), (204194893180772748944234471260753/324518553658426726783156020576256)⟩), (ofCoordinates ![4,0,0], ⟨(161596777909749767536784603178592169/2596148429267413814265248164610048), (80798388954874940913439762585912027/1298074214633706907132624082305024)⟩)]
 private theorem bound560 (env : Environment) (input : Inputs env) :
@@ -728,12 +732,12 @@ theorem bound573 (env : Environment) (input : Inputs env) :
 private def intervals574 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![1,0,0], ⟨(656607498251752608176141963131535/1298074214633706907132624082305024), (1313214996503505216404206894848419/2596148429267413814265248164610048)⟩), (ofCoordinates ![1,0,1], ⟨(2141639400527579963745933741135817/5192296858534827628530496329220096), (2141639400527580053859144699189191/5192296858534827628530496329220096)⟩), (ofCoordinates ![1,1,1], ⟨(156150410532559020251748046741907/5192296858534827628530496329220096), (78075205266279510601983215029675/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,0], ⟨(-166066547621117088973960510814907/649037107316853453566312041152512), (-332133095242234173724064432902807/1298074214633706907132624082305024)⟩), (ofCoordinates ![3,0,0], ⟨(-2649868829446042748877709169366619/1298074214633706907132624082305024), (-10599475317784170331936204557135641/5192296858534827628530496329220096)⟩), (ofCoordinates ![4,0,0], ⟨(243699742646609272463145264567045/2596148429267413814265248164610048), (487399485293224683705325594593031/5192296858534827628530496329220096)⟩)]
 private theorem bound574 (env : Environment) (input : Inputs env) :
     intervals574.Encloses (NodeReplayShape.term574 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound527 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound29 env input) (bound527 env input)) SharedQuadrature.check468
 
 private def intervals575 : JetBounds (Fin 3) := lookupCoefficient [(ofCoordinates ![2,0,0], ⟨(332133095242234176188681095402185/1298074214633706907132624082305024), (1328532380968936704859781581329023/5192296858534827628530496329220096)⟩), (ofCoordinates ![2,0,1], ⟨(541654888867277266525787668209653/1298074214633706907132624082305024), (1083309777734554578676555385013315/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,0,2], ⟨(883350749553713534564555938843659/5192296858534827628530496329220096), (441675374776856804450800562384489/2596148429267413814265248164610048)⟩), (ofCoordinates ![2,1,1], ⟨(78985877120823696638645329147185/2596148429267413814265248164610048), (2468308660025740535107215089091/81129638414606681695789005144064)⟩), (ofCoordinates ![3,0,0], ⟨(-672014213964347182509595105414803/2596148429267413814265248164610048), (-168003553491086793484194216498491/649037107316853453566312041152512)⟩), (ofCoordinates ![3,0,1], ⟨(-273986384973630608827426143814453/1298074214633706907132624082305024), (-547972769947261187629175072163489/2596148429267413814265248164610048)⟩), (ofCoordinates ![4,0,0], ⟨(-10383181653728072621200829941650971/5192296858534827628530496329220096), (-10383181653728071940816330374137955/5192296858534827628530496329220096)⟩)]
 theorem bound575 (env : Environment) (input : Inputs env) :
     intervals575.Encloses (NodeReplayShape.term575 env).series 5 :=
-  jetTableRefines_sound (JetBounds.mul_sound (bound574 env input) (bound527 env input)) (by decide +kernel)
+  jetTableRefines_sound (JetBounds.mul_sound (bound574 env input) (bound527 env input)) SharedQuadrature.check469
 
 end
 end NymanTaylor.NodeReplay0000
