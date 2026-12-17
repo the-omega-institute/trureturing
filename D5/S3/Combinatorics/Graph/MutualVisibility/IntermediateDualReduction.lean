@@ -413,7 +413,7 @@ private theorem literal_neighbors (l : Lit n) :
     · rintro rfl
       exact ⟨t, rfl⟩
     · rintro ⟨_, h⟩
-      exact (congrArg Sigma.fst h).symm
+      exact (congrArg Sigma.fst (Vertex.literalLeaf.inj h)).symm
   all_goals simp [H, adj, incidentTriangles, helpers, literalLeaves, occurrences, eq_comm]
 
 private theorem clause_edge_neighbors (c : Fin m) {i j : Fin 3} (hij : i ≠ j) :
@@ -1104,6 +1104,9 @@ private theorem formula_satisfiable_iff {f : CNF} (hf : WellFormed f) :
     have hb : (getLiteral hf c j).1 < variableCount f := (inputClause hf c j).1.isLt
     exact ⟨j, by simpa [formula_input, inputClause, a, hb] using hj⟩
 
+end ExactThree
+
+open ExactThree in
 /-- Word semantics of the graph reduction for unary-prefix exact-three CNF. -/
 theorem encoded_exact_three_iff_dual (w : Word) :
     Language w ↔ ∃ f : CNF, encode f = w ∧
@@ -1122,5 +1125,4 @@ theorem encoded_exact_three_iff_dual (w : Word) :
   · rintro ⟨f, hw, hf, hs⟩
     exact ⟨f, hw, hf, (graph f hf).mpr hs⟩
 
-end ExactThree
 end D5.S3.Combinatorics.Graph.MutualVisibility.IntermediateDualReduction

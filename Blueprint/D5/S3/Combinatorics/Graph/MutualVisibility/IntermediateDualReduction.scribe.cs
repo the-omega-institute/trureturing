@@ -36,7 +36,7 @@ internal sealed class IntermediateDualReductionDocument : IScribeDocumentDefinit
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("encoded-exact-three-dual"),
-                DeclarationHandle.Create(Module + ".ExactThree.encoded_exact_three_iff_dual"),
+                DeclarationHandle.Create(Module + ".encoded_exact_three_iff_dual"),
                 H("Exact-three CNF words"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
