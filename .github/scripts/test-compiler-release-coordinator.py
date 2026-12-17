@@ -513,9 +513,27 @@ class ScheduleTests(unittest.TestCase):
         pending["lane_units"]["0"] = [key(3)]  # The other physical piece was previously assembled.
         rows = {k: receipt(plan, k) for k in (key(0), key(1), key(4))}
         schedule = controller.Schedule(plan, pending, rows)
-        self.assertEqual(set(schedule.assignment_receipts("units", [key(1), key(2)])), {key(0), key(1)})
+        units, = schedule.receipt_groups(controller.READY_PROFILE, [["units", [key(1), key(2)]]], plan)
+        self.assertEqual(set(units), {key(0), key(1)})
         schedule.accept("units", [key(2), key(3)], {k: receipt(plan, k) for k in (key(2), key(3))})
-        self.assertEqual(set(schedule.assignment_receipts("shards", [0])), {key(0), key(1), key(2), key(3)})
+        shard, = schedule.receipt_groups(controller.READY_PROFILE, [["shards", [0]]], plan)
+        self.assertEqual(set(shard), {key(0), key(1), key(2), key(3)})
+
+    def test_retry_scopes_keep_order_across_dispatch_groups(self):
+        plan, pending = example([[], [0], []], [[1]])
+        rows = {k: receipt(plan, k) for k in (key(0), key(2))}
+        schedule = controller.Schedule(plan, pending, rows)
+        groups = [["shards", [0]]] * 256 + [["units", [key(2)]]]
+        projected = schedule.receipt_groups(controller.READY_PROFILE, groups, plan)
+        self.assertEqual(projected, [{key(0): rows[key(0)]}] * 256 + [{key(2): rows[key(2)]}])
+
+    def test_incomplete_receipt_scopes_prevent_dispatch(self):
+        plan, pending = example([[], []], [])
+        schedule = controller.Schedule(plan, pending, {})
+        with patch.object(schedule, "query", return_value=[[]]):
+            with self.assertRaises(ValueError):
+                schedule.receipt_groups(controller.READY_PROFILE,
+                                        [["units", [key(0)]], ["units", [key(1)]]], plan)
 
     def test_one_inventory_refresh_recovers_a_wave_of_failed_children(self):
         plan, pending = example([[], [], []], [])
@@ -719,6 +737,14 @@ class ScheduleTests(unittest.TestCase):
                 schedule.accept("units", [key(0)], rows)
         with self.assertRaises(ValueError):
             schedule.accept("shards", [0], {"lanes": [False]})
+
+    def test_invalid_artifact_size_never_reaches_the_receipt_inventory(self):
+        plan, pending = example([[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        for size in (True, 0, 1 << 64):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "receipt"):
+                schedule.accept("units", [key(0)], {key(0): dict(receipt(plan, key(0)), bytes=size)})
+            self.assertEqual(schedule.receipts, {})
 
     def test_cycle_fails_without_dispatch(self):
         plan, pending = example([[1], [0]], [[0, 1]])
