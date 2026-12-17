@@ -22,19 +22,10 @@ private theorem full_mesh_data {P : Set Point} (hP : P.Finite) (hc : 3 ≤ P.nca
   have hp : Function.Injective p := Subtype.val_injective
   have hcard : 3 ≤ Fintype.card P := by simpa using hc
   have hr : Set.range p = P := Subtype.range_coe
+  have hgr : GeneralPosition (range p) := hr.symm ▸ hg
+  have all_indep := affineIndependent_small p hp hgr
   have tri_indep (S : Finset P) (hs : S.card = 3) :
-      AffineIndependent ℝ (fun i : S => p i) := by
-    have hsub : p '' (S : Set P) ⊆ P := by
-      rintro _ ⟨i,_,rfl⟩
-      exact i.property
-    have hsize : (p '' (S : Set P)).ncard = 3 := by simpa [ncard_image_of_injective _ hp]
-    exact (affineIndepOn_iff_image (k := ℝ) hp.injOn).mpr (hg _ hsub hsize)
-  have all_indep (S : Finset P) (hs : S.card ≤ 3) :
-      AffineIndependent ℝ (fun i : S => p i) := by
-    obtain ⟨T,hST,_,hT⟩ := Finset.exists_subsuperset_card_eq (subset_univ S) hs (by simpa using hcard)
-    exact (tri_indep T hT).comp_embedding
-      (⟨fun i : S => (⟨i.val,hST i.property⟩ : T),
-        fun _ _ h => Subtype.ext (congrArg (fun i : T => i.val) h)⟩)
+      AffineIndependent ℝ (fun i : S => p i) := all_indep S hs.le
   have htop : affineSpan ℝ (Set.range p) = ⊤ := by
     obtain ⟨S,_,hcS⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset P)) (by simpa using hcard)
     let v : S → Point := fun i => p i
@@ -54,10 +45,9 @@ private theorem full_mesh_data {P : Set Point} (hP : P.Finite) (hc : 3 ≤ P.nca
   · obtain ⟨T, hT⟩ := mesh_of_exposed_heights p hp h hh all_indep hin hv
     exact ⟨T, hr ▸ hT⟩
   · intro A B
-    have hgr : GeneralPosition (range p) := hr.symm ▸ hg
     let X : Mesh (range p) := ⟨A.val,hr.symm ▸ A.property⟩
     let Y : Mesh (range p) := ⟨B.val,hr.symm ▸ B.property⟩
-    have hXY := meshes_connected p hp hgr h hh all_indep hv X Y
+    have hXY := meshes_connected p hp hgr h hh hv X Y
     let toP (M : Mesh (range p)) : Mesh P := ⟨M.val,
       Eq.mp (congrArg (fun Q => FullMesh Q M.val) hr) M.property⟩
     have liftRel {S T : Mesh (range p)} (hST : Flip S T) : Flip (toP S) (toP T) :=

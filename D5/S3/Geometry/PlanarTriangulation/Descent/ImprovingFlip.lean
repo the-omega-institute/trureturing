@@ -24,7 +24,7 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
     (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
     (hexp : ∀ j w, represents p (p j) w → h j ≤ ∑ i, w i * h i)
     (hn : ¬ globallySupported p h T) :
-    ∃ U : Mesh (range p), Flip T U ∧ HeightImproves p hp hgp h U T := by
+    ∃ U : Mesh (range p), DiagonalFlip (range p) T.val U.val ∧ HeightImproves p hp hgp h U T := by
   classical
   obtain ⟨A,B,f,g,x,y,s,t,r,hA,hB,_,hX,hTf,hTg,hs,_,hr,_,_,hslt,hrlt⟩ :=
     unsupported_mesh_has_bend p hp hgp h T hn
@@ -63,17 +63,20 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
     rw [hqe,he j]
     exact hw
   obtain ⟨_,_,_,_,_,_,_,_,hc⟩ := lower_crossing_of_bend q hAI (fun i => h (e i)) f g hf hg h0 h1 hexp'
-  suffices ∃ U : Mesh (range p), DiagonalFlip (range p) T.val U.val ∧
-      HeightImproves p hp hgp h U T by
-    obtain ⟨U, hTU, hheight⟩ := this
-    exact ⟨U, Or.inl hTU, hheight⟩
-  refine flip_lowers_interpolant p hp hgp h T e f g
-    (heq 0 ▸ h0) ?_ ?_ ?_ ?_ ?_
-  · simpa only [he] using hc
-  · rw [hqe,he,← hAe]; exact hA
-  · rw [hqe,he,← hBe]; exact hB
-  · rw [hqe,he,← hAe]; exact hTf
-  · rw [hqe,he,← hBe]; exact hTg
+  have hcross : (openSegment ℝ (p (e 0)) (p (e 1)) ∩
+      openSegment ℝ (p (e 2)) (p (e 3))).Nonempty := by simpa only [he] using hc
+  have hA' : range (p ∘ e) \ {p (e 0)} ∈ T.val := by rwa [hqe, he, ← hAe]
+  have hB' : range (p ∘ e) \ {p (e 1)} ∈ T.val := by rwa [hqe, he, ← hBe]
+  have hTf' : EqOn (meshHeight p hp hgp h T) f
+      (convexHull ℝ (range (p ∘ e) \ {p (e 0)})) := by rwa [hqe, he, ← hAe]
+  obtain ⟨U, hTU, _, hweak, hstrict⟩ :=
+    flip_lowers_interpolant p hp hgp h T e f (heq 0 ▸ h0) hcross hA' hB' hTf'
+  obtain ⟨z, hz⟩ := hcross
+  have hzhull := (convex_convexHull ℝ (range p)).segment_subset
+    (subset_convexHull ℝ _ (mem_range_self (e 0)))
+    (subset_convexHull ℝ _ (mem_range_self (e 1)))
+    (openSegment_subset_segment _ _ _ hz.1)
+  exact ⟨U, hTU, hweak, z, hzhull, hstrict z hz⟩
 
 /-- Every full triangulation can be improved towards the unique lower
     triangulation, giving connectivity of the flip graph. -/
@@ -81,7 +84,6 @@ theorem meshes_connected {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ι → Point) (hp : Function.Injective p)
     (hgp : GeneralPosition (range p)) (h : ι → ℝ)
     (hg : GeneralHeights p h)
-    (hind : ∀ S : Finset ι, S.card ≤ 3 → AffineIndependent ℝ (fun i : S => p i))
     (hexp : ∀ j w, represents p (p j) w → h j ≤ ∑ i, w i * h i)
     (A B : Mesh (range p)) : Relation.ReflTransGen Flip A B := by
   apply flip_graph_connected_of_unique_minimum (finite_range p) (HeightImproves p hp hgp h) _ _ _ A B
@@ -95,7 +97,7 @@ theorem meshes_connected {ι : Type*} [Fintype ι] [DecidableEq ι]
         globallySupported p h T := by
       by_contra hn
       obtain ⟨U,hTU,himp⟩ := unsupported_mesh_has_improving_flip p hp hgp h T hexp hn
-      exact hT U hTU himp
-    exact Subtype.ext (mesh_unique_of_support p hp h hg hind X.property Y.property (gs X hX) (gs Y hY))
+      exact hT U (Or.inl hTU) himp
+    exact Subtype.ext (mesh_unique_of_support p hp h hg (affineIndependent_small p hp hgp) X.property Y.property (gs X hX) (gs Y hY))
 
 end D5.S3.Geometry.PlanarTriangulation

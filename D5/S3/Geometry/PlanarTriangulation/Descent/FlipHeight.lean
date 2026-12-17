@@ -28,19 +28,21 @@ theorem meshes_agree_on_common_face {ι : Type*} [Fintype ι] [DecidableEq ι]
     (affine_le_on_hull g f (fun x hx => (hv x hx).ge) x hx)
   rw [hf hx,hg hx,he]
 
-/-- Pointwise strict descent across an improving diagonal exchange. -/
+/-- The prescribed exchange weakly lowers the mesh height on the hull and strictly lowers it at every diagonal crossing. -/
 theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ι → Point) (hp : Function.Injective p)
     (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
-    (e : Fin 4 ↪ ι) (f g : Point →ᵃ[ℝ] ℝ)
+    (e : Fin 4 ↪ ι) (f : Point →ᵃ[ℝ] ℝ)
     (hf0 : h (e 0) < f (p (e 0)))
     (hc : (openSegment ℝ (p (e 0)) (p (e 1)) ∩ openSegment ℝ (p (e 2)) (p (e 3))).Nonempty)
     (hA : range (p ∘ e) \ {p (e 0)} ∈ T.val) (hB : range (p ∘ e) \ {p (e 1)} ∈ T.val)
-    (hTf : EqOn (meshHeight p hp hgp h T) f (convexHull ℝ (range (p ∘ e) \ {p (e 0)})))
-    (hTg : EqOn (meshHeight p hp hgp h T) g (convexHull ℝ (range (p ∘ e) \ {p (e 1)}))) :
+    (hTf : EqOn (meshHeight p hp hgp h T) f (convexHull ℝ (range (p ∘ e) \ {p (e 0)}))) :
     ∃ U : Mesh (range p), DiagonalFlip (range p) T.val U.val ∧
+      U.val = (T.val \ {range (p ∘ e) \ {p (e 0)}, range (p ∘ e) \ {p (e 1)}}) ∪
+        {range (p ∘ e) \ {p (e 2)}, range (p ∘ e) \ {p (e 3)}} ∧
       (∀ x ∈ convexHull ℝ (range p), meshHeight p hp hgp h U x ≤ meshHeight p hp hgp h T x) ∧
-      ∃ x ∈ convexHull ℝ (range p), meshHeight p hp hgp h U x < meshHeight p hp hgp h T x := by
+      ∀ x ∈ openSegment ℝ (p (e 0)) (p (e 1)) ∩ openSegment ℝ (p (e 2)) (p (e 3)),
+        meshHeight p hp hgp h U x < meshHeight p hp hgp h T x := by
   let q : Fin 4 → Point := p ∘ e
   have hq : Function.Injective q := hp.comp e.injective
   have hqsub : range q ⊆ range p := by rintro _ ⟨i,rfl⟩; exact mem_range_self (e i)
@@ -49,9 +51,9 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hf (i : Fin 4) (hi : i ≠ 0) : f (p (e i)) = h (e i) := by
     have hmem : p (e i) ∈ A := ⟨mem_range_self i, fun he => hi (hq he)⟩
     rw [← hTf (subset_convexHull ℝ A hmem), meshHeight_at_vertex]
-  have hg (i : Fin 4) (hi : i ≠ 1) : g (p (e i)) = h (e i) := by
-    have hmem : p (e i) ∈ B := ⟨mem_range_self i, fun he => hi (hq he)⟩
-    rw [← hTg (subset_convexHull ℝ B hmem), meshHeight_at_vertex]
+  obtain ⟨g, hgface, hTg⟩ := mesh_face_plane p hp hgp h T hB
+  have hg (i : Fin 4) (hi : i ≠ 1) : g (p (e i)) = h (e i) :=
+    hgface (e i) ⟨mem_range_self i, fun he => hi (hq he)⟩
   have hg1 : h (e 1) < g (p (e 1)) := by
     obtain ⟨x, hx01, hx23⟩ := hc
     have hxfg : f x = g x := by
@@ -76,7 +78,6 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
   let U : Mesh (range p) := ⟨V,hV⟩
   have hU : U.val = (T.val \ {A,B}) ∪ {C,D} := he
   have hC : C ∈ U.val := by rw [hU]; exact Or.inr (Or.inl rfl)
-  have hD : D ∈ U.val := by rw [hU]; exact Or.inr (Or.inr rfl)
   have lower_on_new_face (W : Set Point) (hW : W ∈ U.val) (hWq : W ⊆ range q) :
       ∀ x ∈ convexHull ℝ W,
         meshHeight p hp hgp h U x ≤ f x ∧ meshHeight p hp hgp h U x ≤ g x := by
@@ -96,7 +97,7 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     intro x hx
     rw [hk hx]
     exact ⟨affine_le_on_hull k f fbound x hx,affine_le_on_hull k g gbound x hx⟩
-  refine ⟨U,hflip,?_,?_⟩
+  refine ⟨U,hflip,hU,?_,?_⟩
   · intro x hx
     obtain ⟨W,hW,hxW⟩ := U.property.2.2.1 x hx
     have hmem : W ∈ (T.val \ {A,B}) ∪ {C,D} := hU ▸ hW
@@ -110,7 +111,7 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
       rcases hQ with hxA | hxB
       · exact hWle.1.trans_eq (hTf hxA).symm
       · exact hWle.2.trans_eq (hTg hxB).symm
-  · obtain ⟨x,hnew,hold⟩ := hc
+  · rintro x ⟨hnew,hold⟩
     have new_in (i : Fin 4) (hi : i ≠ 2) : q i ∈ C :=
       ⟨mem_range_self i,fun he => hi (hq he)⟩
     have old_in (i : Fin 4) (hi : i ≠ 0) : q i ∈ A :=
@@ -125,7 +126,6 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
         (subset_convexHull ℝ A (old_in 2 (by decide)))
         (subset_convexHull ℝ A (old_in 3 (by decide)))
       exact openSegment_subset_segment _ _ _ hold
-    refine ⟨x,(convexHull_mono (Set.sdiff_subset.trans hqsub)) hxC,?_⟩
     obtain ⟨k,hks,hk⟩ := mesh_face_plane p hp hgp h U hC
     have hk0 : k (q 0) < f (q 0) := by rw [show k (q 0) = h (e 0) from hks _ (new_in 0 (by decide))]; exact hf0
     have hk1 : k (q 1) = f (q 1) :=
