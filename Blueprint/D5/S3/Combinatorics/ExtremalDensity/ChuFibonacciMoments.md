@@ -67,3 +67,11 @@ Lean statement: `D5/S3/Combinatorics/ExtremalDensity/ChuFibonacciMoments.pure_di
 *Commentary.*
 
 For a set B of m positive Fibonacci values, B − B has at least m² − 3m elements. Gaps between nonconsecutive Fibonacci indices identify the larger summand, and sign reversal supplies negative differences. Chu’s proof of Proposition 3.2 gives m² − 3m + 3 for m ≥ 1. The weaker bound also holds for the empty set.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/ExtremalDensity/ChuFibonacciMoments.PositiveFib`
+- Truth anchor: `D5/S3/Combinatorics/ExtremalDensity/ChuFibonacciMoments.first_moment`
+- Truth anchor: `D5/S3/Combinatorics/ExtremalDensity/ChuFibonacciMoments.freshDiff`
+- Truth anchor: `D5/S3/Combinatorics/ExtremalDensity/ChuFibonacciMoments.increasing_overlap_le`
+- Truth anchor: `D5/S3/Combinatorics/ExtremalDensity/ChuFibonacciMoments.pure_difference_lower`

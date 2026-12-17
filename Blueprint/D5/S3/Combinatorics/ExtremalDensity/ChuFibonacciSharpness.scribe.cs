@@ -33,5 +33,7 @@ internal sealed class ChuFibonacciSharpnessDocument : IScribeDocumentDefinition
                     + "products of Chu's eight-element example witness a nonempty infimum domain. "
                     + "Since 1−α₀ < √2−1, this refutes the proposed equality. "
                     + "The value of β(F) and Question 3.4 are outside this resolution."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chu-2026-fibonacci-discrepancy-sharpness"), ResolutionKind.Refuted)))));
 }
