@@ -25,118 +25,6 @@ open scoped Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
 open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactSlope (movingCap_hasDerivAt moving_profile_time_derivative swap_time_and_depth_derivatives)
-
-private theorem stationary_gradient_time_jet {rho k w : ℝ} (hrho : rho ∈ Ioo 0 1)
-    (hk : 0 < k) (hScale : 2*anchorScaleCoefficient rho 1*k^5 = 3*leadingGap rho 1) :
-    let A (z : ℝ) := anchorScaleCoefficient z 1
-    let b (z : ℝ) := leadingGap z 1
-    let M := (10*A rho*k*w,
-      k^2*(7*A rho-rho*deriv A rho)+(2*b rho-rho*deriv b rho)/k^3)
-    HasDerivAt (fun t : ℝ => movingGradient rho ((t,w),(k,w))) M 0 := by
-  intro A b M
-  let F (v : ℝ × (ℝ × ℝ)) := movingJointProfile rho (v.1,w,v.2)
-  let Z : ℝ × ℝ := (k,w)
-  have hC := (moving_joint_profile_extension (w := w) (q := w) hrho hk.ne').1
-  have hLift : ContDiffAt ℝ 2 (fun v : ℝ × (ℝ × ℝ) => (v.1,w,v.2)) (0,Z) := by fun_prop
-  have hF : ContDiffAt ℝ 2 F (0,Z) :=
-    (show ContDiffAt ℝ 2 (movingJointProfile rho ∘ fun v : ℝ × (ℝ × ℝ) => (v.1,w,v.2))
-      (0,Z) from (hC.of_le (by norm_num)).comp (0,Z) hLift)
-  let R (p : ℝ × ℝ) := radialCoefficient p.1 rho p.2
-  have hR : DifferentiableAt ℝ R (rho,1) := by
-    unfold R radialCoefficient U
-    dsimp only
-    fun_prop (disch := norm_num [hrho.1.ne',(sub_pos.mpr hrho.2).ne'])
-  let T (q : ℝ) := fderiv ℝ R (rho,1) (rho*w,-q)
-  have hRder (r q : ℝ) :
-      deriv (fun t => radialCoefficient (movingCap rho (t,w,r,q)) rho (1-t*q)) 0 = T q := by
-    have hc : HasDerivAt (fun t => movingCap rho (t,w,r,q)) (rho*w) 0 := movingCap_hasDerivAt _ _
-    have hm : HasDerivAt (fun t : ℝ => 1-t*q) (-q) 0 := by
-      simpa using ((hasDerivAt_id (0:ℝ)).mul_const q).const_sub 1
-    exact (hR.hasFDerivAt.comp_hasDerivAt_of_eq 0 (hc.prodMk hm) (by simp [movingCap])).deriv
-  let a (q : ℝ) := rho*(w-q)*deriv A rho+7*q*A rho
-  let e (q : ℝ) := rho*(w-q)*deriv b rho+2*q*b rho
-  let P (x : ℝ × ℝ) := x.1^2*a x.2+(x.2-w)^2*T x.2+e x.2/x.1^3
-  have hEv : (fun x : ℝ × ℝ => deriv (fun t => F (t,x)) 0) =ᶠ[𝓝 Z] P := by
-    filter_upwards [continuous_fst.continuousAt.eventually
-      (Ioi_mem_nhds (show 0 < Z.1 from hk))] with x hx
-    exact ((moving_profile_time_derivative (w := w) (q := x.2) hrho
-      (show (0:ℝ)<x.1 from hx).ne').deriv).trans (by
-      dsimp only [P,a,e]
-      rw [hRder])
-  have hPC : DifferentiableAt ℝ P Z := by
-    unfold P a e T
-    fun_prop (disch := exact pow_ne_zero _ hk.ne')
-  have hPartial₁ : fderiv ℝ P Z (1,0) = M.1 := by
-    let line (r : ℝ) := (r,w)
-    have hl : HasDerivAt line (1,0) k := (hasDerivAt_id k).prodMk (hasDerivAt_const k w)
-    have h := hPC.hasFDerivAt.comp_hasDerivAt (f := line) k hl
-    have hEval : P ∘ line = fun r => r^2*(7*w*A rho)+(2*w*b rho)/(r^3) := by
-      funext r
-      simp [P,line,a,e]
-    rw [hEval] at h
-    have hR := (((hasDerivAt_id k).pow 2).mul_const (7*w*A rho)).add
-      ((hasDerivAt_const k (2*w*b rho)).div ((hasDerivAt_id k).pow 3) (pow_ne_zero _ hk.ne'))
-    have hR' : HasDerivAt (fun r => r^2*(7*w*A rho)+(2*w*b rho)/(r^3))
-        (14*w*k*A rho-6*w*b rho/k^4) k := by
-      convert hR using 1
-      · rfl
-      · simp only [id_eq, Pi.pow_apply]
-        field_simp [hk.ne']
-        ring
-    rw [h.unique hR']
-    change 14*w*k*A rho-6*w*b rho/k^4 = 10*A rho*k*w
-    field_simp [hk.ne']
-    dsimp [A,b] at *
-    linear_combination 2*w*hScale
-  have hPartial₂ : fderiv ℝ P Z (0,1) = M.2 := by
-    let line (q : ℝ) := (k,q)
-    have hl : HasDerivAt line (0,1) w := (hasDerivAt_const w k).prodMk (hasDerivAt_id w)
-    have h := hPC.hasFDerivAt.comp_hasDerivAt (f := line) w hl
-    have hTd : DifferentiableAt ℝ T w := by unfold T; fun_prop
-    have hD : HasDerivAt (fun q : ℝ => (q-w)^2*T q) 0 w := by
-      have hs := (((hasDerivAt_id w).sub_const w).pow 2).mul hTd.hasDerivAt
-      convert hs using 1
-      · rfl
-      · simp
-    have ha : HasDerivAt a (7*A rho-rho*deriv A rho) w := by
-      have hh := (((hasDerivAt_id w).const_sub w).const_mul rho).mul_const (deriv A rho)
-      have hh' := ((hasDerivAt_id w).const_mul 7).mul_const (A rho)
-      convert hh.add hh' using 1
-      · funext x
-        dsimp [a,e]
-      · simp
-        ring
-    have he : HasDerivAt e (2*b rho-rho*deriv b rho) w := by
-      have hh := (((hasDerivAt_id w).const_sub w).const_mul rho).mul_const (deriv b rho)
-      have hh' := ((hasDerivAt_id w).const_mul 2).mul_const (b rho)
-      convert hh.add hh' using 1
-      · funext x
-        dsimp [a,e]
-      · simp
-        ring
-    have hy : HasDerivAt (P ∘ line) M.2 w := by
-      convert ((ha.const_mul (k^2)).add hD).add (he.div_const (k^3)) using 1
-      · rfl
-      · simp [M]
-    exact h.unique hy
-  have hEq := hEv.fderiv_eq (𝕜 := ℝ)
-  have h₁ := swap_time_and_depth_derivatives ((1,0) : ℝ × ℝ) hF
-  have h₂ := swap_time_and_depth_derivatives ((0,1) : ℝ × ℝ) hF
-  rw [hEq,hPartial₁] at h₁
-  rw [hEq,hPartial₂] at h₂
-  have hM : (M.1,M.2) = M := Prod.eta _
-  exact hM ▸ h₁.prodMk h₂
-
-end
-
-section
-
-open Set Filter Real
-open scoped Topology
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
-open FixedCapAnchorRadial FixedCapWeakGap JointDirectionReduction
-open MovingCapWeakGap.ContactCurve MovingCapWeakGap.ContactProfile
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactCurve (leadingProfile leading_gradient_derivative)
 
 theorem stationary_contact_germ {rho k : ℝ} {x : ℝ × ℝ → ℝ × ℝ}
@@ -245,7 +133,7 @@ theorem stationary_branch_time_jet {rho k : ℝ}
     filter_upwards [ht.continuousAt.eventually (hUo.mem_nhds hw)] with t ht'
     exact hStatOpen ht'
   have hsum := hComp.unique hZero
-  have hFixed := stationary_gradient_time_jet (w := w) hRho hk hScale
+  have hFixed := MovingCapWeakGap.ContactSlope.stationary_gradient_time_jet (w := w) hRho hk hScale
   have hHold : HasDerivAt (fun t => (time t,(k,w))) ((1,0),(0,0)) 0 :=
     ht.prodMk (hasDerivAt_const 0 (k,w))
   have hDTime : fderiv ℝ F p₀ ((1,0),(0,0)) = (10*A rho*k*w,m) :=

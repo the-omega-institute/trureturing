@@ -4,7 +4,19 @@
 
 Slope of the moving upper-depth contact threshold
 
-**Theorem 1.1 (Exact derivative and interior side at the nominal offset).**
+**Theorem 1.1 (Time derivative of the gradient on the zero-time stationary line).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactSlope.stationary_gradient_time_jet`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactSlope.stationary_gradient_time_jet` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For radial parameter ρ in (0,1) and positive balanced depth k, the time derivative of the gradient at the fixed depth pair (k,w) has components 10Akw and k²α+γ/k³. Here α=7A−ρA′ and γ=2b−ρb′, with the cap derivatives taken at mean depth one. Balance means 2Ak⁵=3b. The second component is independent of the offset w.
+
+**Theorem 1.2 (Exact derivative and interior side at the nominal offset).**
 
 Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactSlope.moving_cap_contact_slope`
 
@@ -27,6 +39,7 @@ Localization places global minimizers in the neighborhood where the reduced dept
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactSlope.moving_cap_contact_slope`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactSlope.stationary_gradient_time_jet`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/BoundaryDepthOptimization](../BoundaryDepthOptimization.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/FixedCapAnchorRadial](../FixedCapAnchorRadial.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactCurve](ContactCurve.md)
