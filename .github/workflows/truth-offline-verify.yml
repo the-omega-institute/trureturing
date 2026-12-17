@@ -144,6 +144,26 @@ jobs:
           export TRUTH_RELEASE_NATIVE_CLOSURE="$checker"
           project=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
           dotnet restore --locked-mode "$project"
+          results=$(mktemp -d "$RUNNER_TEMP/truth-tests.XXXXXXXX")
           dotnet test --no-restore -c Release "$project" \
+            --logger "trx;LogFileName=truth.trx" --results-directory "$results" \
             --filter 'FullyQualifiedName~AllNativeTruthPrograms|FullyQualifiedName~NativeDocumentsKeepResolvedEdgesAndUnresolvedCount|FullyQualifiedName~PublicationProjectsPackWithAnExternalLiteratureReference' \
             -- RunConfiguration.TreatNoTestsAsError=true xUnit.FailSkips=true
+          python3 -I - "$results/truth.trx" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          prefix = "StrataLint.Tests.TruthReleaseCommandTests."
+          matrix = "AllNativeTruthProgramsMatchTheManagedPredecessorAndRequireEachSelection"
+          expected = [
+              f"{matrix}(documents: False)",
+              f"{matrix}(documents: True)",
+              "NativeDocumentsKeepResolvedEdgesAndUnresolvedCount",
+              "PublicationProjectsPackWithAnExternalLiteratureReference",
+          ]
+          results = ET.parse(sys.argv[1]).findall("./{*}Results/{*}UnitTestResult")
+          actual = sorted((r.attrib["testName"], r.attrib["outcome"]) for r in results)
+          if actual != sorted((prefix + name, "Passed") for name in expected):
+              sys.exit(f"Unexpected Truth comparison results: {actual}")
+          print("Verified all four Truth publication comparisons")
+          PY
