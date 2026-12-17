@@ -138,7 +138,7 @@ variable {n r : ℕ} {X : Finset (Edge n)}
 private def edge (u v : Fin n) (h : u ≠ v) : Edge n :=
   ⟨{u, v}, by simp [h]⟩
 
-private theorem other_endpoint {e : Edge n} {v : Fin n} (hv : v ∈ e.val) :
+theorem other_endpoint {e : Edge n} {v : Fin n} (hv : v ∈ e.val) :
     ∃ w, w ≠ v ∧ e.val = {v, w} := by
   obtain ⟨a, b, hab, he⟩ := card_eq_two.mp e.property
   rw [he, mem_insert, mem_singleton] at hv
