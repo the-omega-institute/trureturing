@@ -84,18 +84,18 @@ $4802$ for $n=101,k=238$.
 
 ## Evidence
 
-`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual.mutual_two_center_matching_exact`
+`D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityTwoCenterMatching.mutual_two_center_matching_exact`
 proves `IsGreatest` on the cardinalities of selections satisfying
 `MutualShortest`. The greatest value belongs to that set, which gives
 attainment throughout the inclusive interval.
-[Lean source](../D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual.md)
+[Lean source](../D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityTwoCenterMatching.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityTwoCenterMatching.md)
 
 ## Triage
 
 Tier 1. This resolves the mutual maximum on the matching interval of
 Problem 1. Mutual values outside this interval and outer visibility have
 separate classification obligations.
-[Approved interval](https://github.com/the-omega-institute/trureturing/issues/45238#issuecomment-7820985885)
+[Preregistered interval](https://github.com/the-omega-institute/trureturing/issues/45238#issuecomment-7820985885)
 
 ## ASSUMED-UNVERIFIED
 

@@ -1,4 +1,4 @@
-import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityPostSubcubicMutual
+import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityTwoCenterMatching
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -6,7 +6,7 @@ import Reg.Support.SingleDependentReadout
 
 set_option autoImplicit false
 
-namespace Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityPostSubcubicMutual
+namespace Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityTwoCenterMatching
 
 open LeanInformationAudit
 open _root_.D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
@@ -68,7 +68,7 @@ def matchingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityPostSubcubicMutual
+    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityTwoCenterMatching
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -83,4 +83,4 @@ def matchingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, 
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityPostSubcubicMutual
+end Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityTwoCenterMatching
