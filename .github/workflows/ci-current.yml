@@ -622,6 +622,9 @@ jobs:
               *) exit "$outside_profile" ;;
             esac
           fi
+          if [[ ! -f Meta/tools-release.json ]]; then
+            make install-inspector-manifests
+          fi
           # A pinned Tools archive may omit TOWER. Current checks always need
           # the released material reader, while delta retains the base route.
           route=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
