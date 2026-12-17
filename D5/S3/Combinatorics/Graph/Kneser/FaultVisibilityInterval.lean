@@ -74,7 +74,7 @@ private theorem outer_interval_upper (k n : ℕ) (hn : 52 ≤ n)
   exact outer_interval_omissions_forbidden k n hn hnk hkn Y hY hF
 
 /-- The matching joining each index below `m` to the index `m` places after it. -/
-private def offsetMatching (n m : ℕ) : SimpleGraph (Fin n) where
+def offsetMatching (n m : ℕ) : SimpleGraph (Fin n) where
   Adj x y := (x.val < m ∧ y.val = x.val + m) ∨ (y.val < m ∧ x.val = y.val + m)
   symm.symm _ _ := Or.symm
   loopless.irrefl x := by omega
@@ -83,7 +83,8 @@ private instance offsetMatchingDecidableAdj (n m : ℕ) : DecidableRel (offsetMa
   unfold offsetMatching
   infer_instance
 
-private theorem offsetMatching_degree_le (n m : ℕ) (x : Fin n) :
+/-- Each vertex of the offset matching has at most one neighbor. -/
+theorem offsetMatching_degree_le (n m : ℕ) (x : Fin n) :
     (offsetMatching n m).degree x ≤ 1 := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree, ← not_lt, one_lt_card]
   rintro ⟨y, hy, z, hz, hyz⟩
@@ -98,7 +99,8 @@ private theorem offsetMatching_degree_le (n m : ℕ) (x : Fin n) :
 private def offsetEdge {n m : ℕ} (h : 2 * m ≤ n) (i : Fin m) : Sym2 (Fin n) :=
   s(⟨i.val, by have := i.isLt; omega⟩, ⟨i.val + m, by have := i.isLt; omega⟩)
 
-private theorem offsetMatching_card {n m : ℕ} (h : 2 * m ≤ n) :
+/-- When both index blocks fit, the offset matching has one edge per initial index. -/
+theorem offsetMatching_card {n m : ℕ} (h : 2 * m ≤ n) :
     (offsetMatching n m).edgeFinset.card = m := by
   have he : (offsetMatching n m).edgeFinset = univ.image (offsetEdge h) := by
     ext e
@@ -155,7 +157,8 @@ private theorem offsetMatching_disjoint_cycle {n : ℕ} (hn : 4 ≤ n) :
   · exact cycle_nonadj_of_shift (by omega) (by omega) he hC.symm
 
 open scoped Classical in
-private theorem degree_sup_le {V : Type*} [Fintype V] (G H : SimpleGraph V) (v : V) :
+/-- The degree in the union of two graphs is at most the sum of their degrees. -/
+theorem degree_sup_le {V : Type*} [Fintype V] (G H : SimpleGraph V) (v : V) :
     (G ⊔ H).degree v ≤ G.degree v + H.degree v := by
   simp only [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_sup]
   exact card_union_le _ _
@@ -196,7 +199,8 @@ private theorem cycle_diameter_subcubic (n : ℕ) (hn : 4 ≤ n) :
     change ((C ⊔ M).neighborSet v).ncard ≤ 3
     omega
 
-private theorem omittedGraph_mono {n : ℕ} {Y Z : Finset (Edge n)} (h : Y ⊆ Z) :
+/-- Enlarging the omitted pairs enlarges the corresponding graph. -/
+theorem omittedGraph_mono {n : ℕ} {Y Z : Finset (Edge n)} (h : Y ⊆ Z) :
     omittedGraph Y ≤ omittedGraph Z := by
   classical
   rw [← SimpleGraph.edgeFinset_subset_edgeFinset]

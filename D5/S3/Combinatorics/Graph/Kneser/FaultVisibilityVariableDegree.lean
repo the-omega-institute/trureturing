@@ -6,7 +6,7 @@
    utility: none
    digest: Exact outer Kneser visibility on variable-degree fault intervals. -/
 
-import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityFour
+import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityInterval
 import Mathlib.Combinatorics.SimpleGraph.Circulant
 import Mathlib.Order.Interval.Finset.Fin
 
@@ -618,54 +618,26 @@ private theorem shortCyclicGraph_degree_card {q r : ℕ} [NeZero q] (hr : 2 * r 
   simp only [hdeg, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at hs
   rwa [mul_left_comm, Nat.mul_comm q r, Nat.mul_left_cancel_iff (by decide : 0 < 2), eq_comm] at hs
 
-/-- Pair every index below `q / 2` with the index `q / 2` places after it. -/
-private def diameterMatching (q : ℕ) : SimpleGraph (Fin q) where
-  Adj x y := (x.val < q / 2 ∧ y.val = x.val + q / 2) ∨
-    (y.val < q / 2 ∧ x.val = y.val + q / 2)
-  symm.symm _ _ := Or.symm
-  loopless.irrefl x := by omega
-
 open scoped Classical in
 /-- The matching saturates the first twice `q / 2` vertices. -/
-private theorem diameterMatching_degree (q : ℕ) (x : Fin q) :
-    (diameterMatching q).degree x = if x.val < 2 * (q / 2) then 1 else 0 := by
+private theorem offsetMatching_half_degree (q : ℕ) (x : Fin q) :
+    (offsetMatching q (q / 2)).degree x = if x.val < 2 * (q / 2) then 1 else 0 := by
   by_cases hx : x.val < 2 * (q / 2)
-  · rw [ite_eq_left hx, SimpleGraph.degree_eq_one_iff_existsUnique_adj]
-    by_cases hl : x.val < q / 2
-    · refine ⟨⟨x.val + q / 2, by omega⟩, Or.inl ⟨hl, rfl⟩, ?_⟩
-      intro y hy
-      change (_ ∧ _) ∨ (_ ∧ _) at hy
-      exact Fin.ext (by dsimp; omega)
-    · refine ⟨⟨x.val - q / 2, by omega⟩, Or.inr ⟨by dsimp; omega, by dsimp; omega⟩, ?_⟩
-      intro y hy
-      change (_ ∧ _) ∨ (_ ∧ _) at hy
-      exact Fin.ext (by dsimp; omega)
+  · rw [ite_eq_left hx]
+    apply Nat.le_antisymm
+    · simpa only [← SimpleGraph.ncard_neighborSet] using offsetMatching_degree_le q (q / 2) x
+    · apply ((offsetMatching q (q / 2)).degree_pos_iff_exists_adj x).mpr
+      by_cases hl : x.val < q / 2
+      · exact ⟨⟨x.val + q / 2, by omega⟩, Or.inl ⟨hl, rfl⟩⟩
+      · exact ⟨⟨x.val - q / 2, by omega⟩, Or.inr ⟨by dsimp; omega, by dsimp; omega⟩⟩
   · rw [ite_eq_right hx, SimpleGraph.degree_eq_zero]
     intro y hy
     change (_ ∧ _) ∨ (_ ∧ _) at hy
     omega
 
-open scoped Classical in
-private theorem diameterMatching_card (q : ℕ) :
-    (diameterMatching q).edgeFinset.card = q / 2 := by
-  have hs := (diameterMatching q).sum_degrees_eq_twice_card_edges
-  rw [show (∑ x : Fin q, (diameterMatching q).degree x) = 2 * (q / 2) by
-    rcases Nat.mod_two_eq_zero_or_one q with hq | hq
-    · have hsat (x : Fin q) : x.val < 2 * (q / 2) := by have := x.isLt; omega
-      simp only [diameterMatching_degree, hsat, ite_true, sum_const, card_univ,
-        Fintype.card_fin, smul_eq_mul, mul_one]
-      omega
-    · let top : Fin q := ⟨2 * (q / 2), by omega⟩
-      have hset : (univ.filter fun x : Fin q => x.val < 2 * (q / 2)) = Iio top := by
-        ext x
-        simp [top, Fin.lt_def]
-      simp only [diameterMatching_degree, sum_ite, sum_const_zero, add_zero, sum_const,
-        smul_eq_mul, mul_one, hset, Fin.card_Iio, top]] at hs
-  omega
-
 /-- The diameter edges are outside the short-jump circulant. -/
-private theorem shortCyclicGraph_disjoint_diameterMatching {q r : ℕ} [NeZero q] (hr : r < q / 2) :
-    Disjoint (shortCyclicGraph q r) (diameterMatching q) := by
+private theorem shortCyclicGraph_disjoint_offsetMatching {q r : ℕ} [NeZero q] (hr : r < q / 2) :
+    Disjoint (shortCyclicGraph q r) (offsetMatching q (q / 2)) := by
   have hno {x y : Fin q} (hy : y.val = x.val + q / 2) :
       ¬(shortCyclicGraph q r).Adj x y := by
     have hxy : x ≤ y := by change x.val ≤ y.val; omega
@@ -685,7 +657,7 @@ private theorem shortCyclicGraph_disjoint_diameterMatching {q r : ℕ} [NeZero q
 private def residualGraph (q d : ℕ) (h : d + 1 ≤ q) : SimpleGraph (Fin q) :=
   letI : NeZero q := ⟨by omega⟩
   if d % 2 = 0 then shortCyclicGraph q (d / 2)
-  else shortCyclicGraph q (d / 2) ⊔ diameterMatching q
+  else shortCyclicGraph q (d / 2) ⊔ offsetMatching q (q / 2)
 
 open scoped Classical in
 /-- For every feasible order and degree, the witness attains the degree-sum bound. -/
@@ -703,21 +675,20 @@ private theorem residualGraph_card_degree {q d : ℕ} (h : d + 1 ≤ q) :
   · have hmul : d * q = 2 * (d / 2 * q) + q := by
       conv_lhs => rw [show d = 2 * (d / 2) + 1 by omega]
       rw [Nat.add_mul, Nat.mul_assoc, one_mul]
-    have hdisj := shortCyclicGraph_disjoint_diameterMatching (q := q) (r := d / 2) (by omega)
+    have hdisj := shortCyclicGraph_disjoint_offsetMatching (q := q) (r := d / 2) (by omega)
     rw [residualGraph, ite_eq_right (by omega : d % 2 ≠ 0)]
     refine ⟨?_, ?_⟩
     · have hc : (shortCyclicGraph q (d / 2)).edgeSet.ncard = d / 2 * q := by
         rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, hcard]
-      have hm : (diameterMatching q).edgeSet.ncard = q / 2 := by
-        rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, diameterMatching_card]
+      have hm : (offsetMatching q (q / 2)).edgeSet.ncard = q / 2 := by
+        simpa only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset] using
+          (offsetMatching_card (n := q) (m := q / 2) (by omega))
       rw [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset, SimpleGraph.edgeSet_sup,
         Set.ncard_union_eq (SimpleGraph.disjoint_edgeSet.mpr hdisj), hc, hm, hmul,
         Nat.mul_add_div (by decide : 2 > 0)]
     · intro x
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_sup]
-      apply (card_union_le _ _).trans
-      rw [SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.card_neighborFinset_eq_degree,
-        hdeg, diameterMatching_degree]
+      apply (degree_sup_le (shortCyclicGraph q (d / 2)) (offsetMatching q (q / 2)) x).trans
+      rw [hdeg, offsetMatching_half_degree]
       split <;> omega
 
 /-- A bound on incident edges for every triple of vertices. -/
@@ -746,7 +717,7 @@ private theorem outerShortest_attains_of_allTripleTouchCap {n k c : ℕ}
   obtain ⟨Y, hYZ, hY⟩ := exists_subset_card_eq (show k + 1 + c ≤ Z.card by omega)
   have hsub : omittedGraph Y ≤ G := by
     rw [← graphOmissions_roundtrip G]
-    exact SimpleGraph.fromEdgeSet_mono (fun _ ⟨p, hp, he⟩ => ⟨p, hYZ hp, he⟩)
+    exact omittedGraph_mono hYZ
   have hF : OmissionFeasible Y 1 k := (omissionFeasible_iff_touching Y).mpr (by
     intro T hT _
     have htouch := (card_le_card (touching_mono hsub T)).trans (hcap T hT)

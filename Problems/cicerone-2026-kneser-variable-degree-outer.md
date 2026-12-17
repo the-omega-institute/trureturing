@@ -87,6 +87,14 @@ states `IsGreatest` on attainable cardinalities under the original
 `OuterShortest` predicate. At $(n,d,k)=(49,4,86)$, the first branch
 gives $100$ omissions and maximum $1076$.
 
+The odd-degree construction uses `FaultVisibility.offsetMatching q (q / 2)`
+from `FaultVisibilityInterval`. Its edge count specializes
+`offsetMatching_card` using $2\lfloor q/2\rfloor\le q$. The bound
+`offsetMatching_degree_le` and the existence of the paired index give degree
+one throughout the first $2\lfloor q/2\rfloor$ vertices. The other vertices
+have degree zero. The construction uses `degree_sup_le` to bound the degree
+after adding the matching and `omittedGraph_mono` to trim the omission graph.
+
 ## Triage
 
 Tier 1 for this explicit uniform outer interval. Bounded arXiv,
