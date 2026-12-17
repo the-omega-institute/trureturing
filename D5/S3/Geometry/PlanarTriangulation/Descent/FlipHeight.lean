@@ -33,12 +33,12 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     (p : ι → Point) (hp : Function.Injective p)
     (hgp : GeneralPosition (range p)) (h : ι → ℝ) (T : Mesh (range p))
     (e : Fin 4 ↪ ι) (f g : Point →ᵃ[ℝ] ℝ)
-    (hf0 : h (e 0) < f (p (e 0))) (hg1 : h (e 1) < g (p (e 1)))
+    (hf0 : h (e 0) < f (p (e 0)))
     (hc : (openSegment ℝ (p (e 0)) (p (e 1)) ∩ openSegment ℝ (p (e 2)) (p (e 3))).Nonempty)
     (hA : range (p ∘ e) \ {p (e 0)} ∈ T.val) (hB : range (p ∘ e) \ {p (e 1)} ∈ T.val)
     (hTf : EqOn (meshHeight p hp hgp h T) f (convexHull ℝ (range (p ∘ e) \ {p (e 0)})))
     (hTg : EqOn (meshHeight p hp hgp h T) g (convexHull ℝ (range (p ∘ e) \ {p (e 1)}))) :
-    ∃ U : Mesh (range p), Flip T U ∧
+    ∃ U : Mesh (range p), DiagonalFlip (range p) T.val U.val ∧
       (∀ x ∈ convexHull ℝ (range p), meshHeight p hp hgp h U x ≤ meshHeight p hp hgp h T x) ∧
       ∃ x ∈ convexHull ℝ (range p), meshHeight p hp hgp h U x < meshHeight p hp hgp h T x := by
   let q : Fin 4 → Point := p ∘ e
@@ -52,6 +52,24 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hg (i : Fin 4) (hi : i ≠ 1) : g (p (e i)) = h (e i) := by
     have hmem : p (e i) ∈ B := ⟨mem_range_self i, fun he => hi (hq he)⟩
     rw [← hTg (subset_convexHull ℝ B hmem), meshHeight_at_vertex]
+  have hg1 : h (e 1) < g (p (e 1)) := by
+    obtain ⟨x, hx01, hx23⟩ := hc
+    have hxfg : f x = g x := by
+      rw [openSegment_eq_image_lineMap] at hx23
+      obtain ⟨u, hu, rfl⟩ := hx23
+      rw [f.apply_lineMap, g.apply_lineMap, hf 2 (by decide), hg 2 (by decide),
+        hf 3 (by decide), hg 3 (by decide)]
+    rw [openSegment_eq_image_lineMap] at hx01
+    obtain ⟨t, ht, rfl⟩ := hx01
+    rw [f.apply_lineMap, g.apply_lineMap, AffineMap.lineMap_apply_module,
+      AffineMap.lineMap_apply_module, hf 1 (by decide), hg 0 (by decide)] at hxfg
+    have hleft : 0 < (1-t) * (f (p (e 0)) - h (e 0)) :=
+      mul_pos (sub_pos.mpr ht.2) (sub_pos.mpr hf0)
+    by_contra! hle
+    have hright : 0 ≤ t * (h (e 1) - g (p (e 1))) :=
+      mul_nonneg ht.1.le (sub_nonneg.mpr hle)
+    simp only [smul_eq_mul] at hxfg
+    nlinarith only [hxfg, hleft, hright]
   let C := range q \ {q 2}
   let D := range q \ {q 3}
   obtain ⟨V,hV,hflip,he⟩ := flip_crossing_diagonal (finite_range p) hgp T.property q hq hqsub hc hA hB
@@ -78,7 +96,7 @@ theorem flip_lowers_interpolant {ι : Type*} [Fintype ι] [DecidableEq ι]
     intro x hx
     rw [hk hx]
     exact ⟨affine_le_on_hull k f fbound x hx,affine_le_on_hull k g gbound x hx⟩
-  refine ⟨U,Or.inl hflip,?_,?_⟩
+  refine ⟨U,hflip,?_,?_⟩
   · intro x hx
     obtain ⟨W,hW,hxW⟩ := U.property.2.2.1 x hx
     have hmem : W ∈ (T.val \ {A,B}) ∪ {C,D} := hU ▸ hW

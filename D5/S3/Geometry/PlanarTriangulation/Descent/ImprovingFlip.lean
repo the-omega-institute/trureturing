@@ -63,8 +63,12 @@ theorem unsupported_mesh_has_improving_flip {ι : Type*} [Fintype ι] [Decidable
     rw [hqe,he j]
     exact hw
   obtain ⟨_,_,_,_,_,_,_,_,hc⟩ := lower_crossing_of_bend q hAI (fun i => h (e i)) f g hf hg h0 h1 hexp'
+  suffices ∃ U : Mesh (range p), DiagonalFlip (range p) T.val U.val ∧
+      HeightImproves p hp hgp h U T by
+    obtain ⟨U, hTU, hheight⟩ := this
+    exact ⟨U, Or.inl hTU, hheight⟩
   refine flip_lowers_interpolant p hp hgp h T e f g
-    (heq 0 ▸ h0) (heq 1 ▸ h1) ?_ ?_ ?_ ?_ ?_
+    (heq 0 ▸ h0) ?_ ?_ ?_ ?_ ?_
   · simpa only [he] using hc
   · rw [hqe,he,← hAe]; exact hA
   · rw [hqe,he,← hBe]; exact hB
