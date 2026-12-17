@@ -22,10 +22,10 @@ abbrev Rows (H U : ℕ) := {r : Fin H → Fin (U + 1) // Antitone r}
 /-- Source column heights, from left to right, including all ambient zero columns. -/
 abbrev Board (U H : ℕ) := {b : Fin U → Fin (H + 1) // Monotone b}
 
-private def rowList {H U : ℕ} (r : Rows H U) : List ℕ :=
+def rowList {H U : ℕ} (r : Rows H U) : List ℕ :=
   List.ofFn (fun i => (r.val i).val)
 
-private theorem rowList_sorted {H U : ℕ} (r : Rows H U) : (rowList r).SortedGE := by
+theorem rowList_sorted {H U : ℕ} (r : Rows H U) : (rowList r).SortedGE := by
   apply List.sortedGE_iff_pairwise.mpr
   rw [rowList, List.pairwise_ofFn]
   intro i j hij

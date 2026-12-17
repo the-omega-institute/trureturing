@@ -28,6 +28,22 @@ internal sealed class RealCompositionCompressionDocument : IScribeDocumentDefini
                         "of the square at most 21. The relation adds 68 to its trace of the square. " +
                         "The signed octonion multiplication attains equality when both input " +
                         "subspaces use the first five basis vectors."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("octonion-singlet-one-branch"),
+                DeclarationHandle.Create(
+                    "D5/S3/Quantum/AURICOmega/Klein64OctantFixedFrames/RealCompositionCompression.optimal_singlet_herald"),
+                H("A fixed product branch produces a singlet at optimal probability 4/25"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Complexify the normalized five-by-five octonion compression and take " +
+                        "one local success contraction on each factor. Among pairs whose " +
+                        "product success output is proportional to the two-qubit singlet, " +
+                        "the greatest joint success probability is 4/25.")),
+                    Paragraph(Text(
+                        "Two fixed local isometries attain it. The complement identity under " +
+                        "partial transpose bounds the complex product readout at one singlet " +
+                        "diagonal entry, which yields the upper bound."))),
                 DescribeRole.Theorem)),
         []));
 }

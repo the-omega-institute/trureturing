@@ -5,8 +5,9 @@ year: 2026
 title: "Graphs with a given number of cut vertices and the fewest connected induced subgraphs"
 doi: 10.48550/arXiv.2612.00029
 url: https://arxiv.org/abs/2612.00029v1
-claim: "Conjecture 51 gives a lower bound on connected induced vertex sets containing a nonempty marked set in a 2-connected graph. Section 8.4(4) asks for the unicyclic minimizers of the connected induced vertex set count at fixed order and cut count."
+claim: "Conjecture 1 gives the least chain score and all minimizing graphs at fixed order and cut count. Conjecture 51 gives a lower bound for a marked set in a 2-connected graph. Section 8.4(4) asks for the unicyclic minimizers at fixed order and cut count."
 strata_touched:
+  - D5/S3/Combinatorics/Graph/CutVertexChains/Conjecture1
   - D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51
   - D5/S3/Combinatorics/Graph/UnicyclicMinimization/GlobalMinimum
 license: CC-BY-4.0
@@ -30,6 +31,7 @@ marks on a common cycle, and order at most nine.
 - DOI: 10.48550/arXiv.2612.00029
 - URL: https://arxiv.org/abs/2612.00029v1
 - Locator: §8.3, “Blocks with more roots,” including the definition of the gap minimum immediately before Conjecture 51 and the three restricted cases in Lemma 52. [Source text](https://arxiv.org/html/2612.00029v1#S8.SS3)
+- Version 1, §1.2, Conjecture 1 and Eq. (1). The minimum ranges over all finite simple connected graphs of order $n$ with exactly $c$ cut vertices, for $n\ge3$ and $1\le c\le n-2$. The conjecture identifies the least score and all minimizers by the ordered chains. [Conjecture 1](https://arxiv.org/html/2612.00029v1#Thmtheorem1)
 
 ## Unicyclic graphs at fixed order and cut count
 

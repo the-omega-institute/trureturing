@@ -6,6 +6,7 @@
    utility: none
    digest: Doubling the real child dimension preserves every normalized complex cell reading. -/
 
+import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import D5.S3.Quantum.AURICOmega.RetainedChildReadout.DensityReading
 import D5.S3.LinearAlgebra.Matrix.ComplexRealification
 
@@ -103,33 +104,67 @@ private theorem trace_relabel {A B : Type*} [Fintype A] [Fintype B]
   unfold trace
   exact Equiv.sum_comp view (fun a => M a a)
 
-/-- Twice as many real child levels preserve the normalized reading of
-every complex density matrix. -/
-theorem realify_density {p : I → I → ℝ} (h : DensityAttainable (H := H) p) :
-    ∃ Y : Matrix (I × (H × Bool)) (I × (H × Bool)) ℝ,
-      Y.PosSemidef ∧ trace Y = 1 ∧ ∀ i j, realDensityReading Y i j = p i j := by
+private def realificationView {I H : Type*} : (I × (H × Bool)) ≃ ((I × H) × Bool) :=
+  (Equiv.prodAssoc I H Bool).symm
+
+/-- The explicit trace-one realification doubles the child space and preserves the parent labels. -/
+noncomputable def realifiedDensity {I H : Type*} (M : Matrix (I × H) (I × H) ℂ) :
+    Matrix (I × (H × Bool)) (I × (H × Bool)) ℝ :=
+  (1/2 : ℝ) • (realify M).submatrix realificationView realificationView
+
+/-- The integer block lift of the Gaussian numerator. -/
+def integerRealification {I H : Type*} (N : Matrix (I × H) (I × H) GaussianInt) :
+    Matrix (I × (H × Bool)) (I × (H × Bool)) ℤ :=
+  fun a b =>
+    let n := N (a.1,a.2.1) (b.1,b.2.1)
+    match a.2.2, b.2.2 with
+    | false, false => n.re
+    | false, true => -n.im
+    | true, false => n.im
+    | true, true => n.re
+
+theorem realified_density_budget {I H : Type*}
+    (G : Matrix (I × H) (I × H) GaussianInt) (d : ℕ) :
+    realifiedDensity ((1/(d : ℝ) : ℝ) • G.map GaussianInt.toComplex) =
+      (1 / (2*d : ℝ) : ℝ) • (integerRealification G).map (Int.cast : ℤ → ℝ) := by
+  ext ⟨i,h,s⟩ ⟨j,k,t⟩
+  cases s <;> cases t <;>
+    simp [realifiedDensity, realificationView, realify, scalarReal, integerRealification,
+      Complex.real_smul, Complex.mul_re, Complex.mul_im]
+  all_goals ring
+
+theorem realified_density_reading {I H : Type*} [Fintype I] [Fintype H]
+    (M : Matrix (I × H) (I × H) ℂ) (positive : M.PosSemidef) (traceOne : M.trace = 1) :
+    (realifiedDensity M).PosSemidef ∧ (realifiedDensity M).trace = 1 ∧
+      realDensityReading (realifiedDensity M) = densityReading M := by
   classical
-  obtain ⟨M,hM,traceM,reads⟩ := h
-  let view := (Equiv.prodAssoc I H Bool).symm
-  let lifted := (realify M).submatrix view view
-  let Y := (1/2:ℝ) • lifted
-  have pos : Y.PosSemidef := ((realify_psd M hM).submatrix view).smul (by norm_num)
-  have tr : trace Y = 1 := by
-    unfold Y lifted
-    rw [trace_smul,trace_relabel,realify_trace,traceM]
+  have pos : (realifiedDensity M).PosSemidef :=
+    ((realify_psd M positive).submatrix realificationView).smul (by norm_num)
+  have tr : (realifiedDensity M).trace = 1 := by
+    unfold realifiedDensity
+    rw [trace_smul, trace_relabel, realify_trace, traceOne]
     norm_num
-  have denominator : trace (Y*Y) = (1/2:ℝ) * (trace (M*M)).re := by
-    unfold Y lifted
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.submatrix_mul_equiv _ _ _ view,
+  have denominator : trace (realifiedDensity M * realifiedDensity M) =
+      (1/2:ℝ) * (trace (M*M)).re := by
+    unfold realifiedDensity
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.submatrix_mul_equiv _ _ _ realificationView,
       trace_smul, trace_relabel, ← realify_mul, realify_trace]
     simp only [smul_eq_mul]
     ring
   have block_entries (i j : I) (a b : H × Bool) :
-      Y (i,a) (j,b) = (1/2:ℝ) * realify (block M i j) a b := rfl
-  refine ⟨Y,pos,tr,fun i j => ?_⟩
-  rw [realDensityReading,denominator]
+      realifiedDensity M (i,a) (j,b) = (1/2:ℝ) * realify (block M i j) a b := rfl
+  refine ⟨pos,tr,funext fun i => funext fun j => ?_⟩
+  rw [realDensityReading, denominator]
   simp_rw [block_entries, mul_pow, ← Finset.mul_sum]
-  rw [realify_energy, ← reads i j, densityReading]
+  rw [realify_energy, densityReading]
   ring
+
+/-- Twice as many real child levels preserve the normalized parent reading. -/
+theorem realify_density {p : I → I → ℝ} (h : DensityAttainable (H := H) p) :
+    ∃ Y : Matrix (I × (H × Bool)) (I × (H × Bool)) ℝ,
+      Y.PosSemidef ∧ trace Y = 1 ∧ ∀ i j, realDensityReading Y i j = p i j := by
+  obtain ⟨M,hM,traceM,reads⟩ := h
+  obtain ⟨pos,tr,reading⟩ := realified_density_reading M hM traceM
+  exact ⟨realifiedDensity M,pos,tr,fun i j => (congrFun₂ reading i j).trans (reads i j)⟩
 
 end D5.S3.Quantum.AURICOmega.RetainedChildReadout

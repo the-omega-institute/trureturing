@@ -128,7 +128,8 @@ theorem gram_to_density {K : Type*} [Fintype K] {p : I → I → ℝ}
     energy, reading, mul_one]
   field_simp
 
-private theorem trace_hermitian_product_real
+/-- The trace of the product of two Hermitian complex matrices is real. -/
+theorem trace_hermitian_product_real
     {K : Type*} [Fintype K] {A B : Matrix K K ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     trace (A * B) = ((trace (A * B)).re : ℂ) := by

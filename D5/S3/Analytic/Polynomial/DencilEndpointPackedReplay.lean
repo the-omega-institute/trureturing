@@ -769,9 +769,18 @@ meta def readArray (read : Expr → Option α) (literal : Expr) : Option (Array 
   let (_, entries) ← literal.appArg!.listLit?
   return (← entries.mapM read).toArray
 
+private meta def readShiftedNat (e : Expr) : Option Nat := do
+  guard (e.isAppOfArity ``Nat.shiftLeft 2)
+  let high ← e.appFn!.appArg!.rawNatLit?
+  let shift ← e.appArg!.rawNatLit?
+  return high <<< shift
+
 meta def readInt (literal : Expr) : Option ℤ := do
   let .app _ arg := literal | none
-  let n ← arg.rawNatLit?
+  let n ← arg.rawNatLit? <|> (do
+    if arg.isAppOfArity ``Nat.pred 1 then
+      return (← readShiftedNat arg.appArg!).pred
+    readShiftedNat arg)
   if literal.isAppOfArity ``Int.ofNat 1 then
     return Int.ofNat n
   else if literal.isAppOfArity ``Int.negSucc 1 then

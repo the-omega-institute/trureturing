@@ -59,7 +59,7 @@ class WorkerTests(unittest.TestCase):
         for name in ("Core.olean", "Core.olean.private", "Unrelated.olean"):
             (source / "OmegaInit" / name).write_text(name)
         target = self.directory / "staging"
-        with patch("host_lake.hosted_foundation") as helper:
+        with patch("host_lake.upstream_portable") as helper:
             helper.return_value.PARTS = (".olean", ".olean.private")
             worker.stage_foundations(source, target, ["OmegaInit.Core"])
             with self.assertRaisesRegex(FileNotFoundError, "OmegaInit.Missing"):
@@ -233,6 +233,69 @@ class WorkerTests(unittest.TestCase):
             bad = dict(rows["one"], sha256="1"*64)
             with self.assertRaisesRegex(ValueError, "member differs"):
                 consumer.get(bad)
+
+    def test_foundation_audits_share_one_comparison_and_keep_their_receipts(self):
+        ports = ["OmegaInit.Core", "OmegaInit.Data.Bool", "OmegaMathlib.Data.Nat.Fib.Basic"]
+        units = [(f"basis-{index}", {"module": name, "basis_only": True, "owners": [],
+                                   "basis": [name], "comparisons": ["strict"]})
+                 for index, name in enumerate(ports)]
+        # Two ports can share an upstream module and can import other ports.
+        # The collector consumes the union of their official declaration rows.
+        rows = [{"module": "Init.Core", "name": "Bool", "axioms": []},
+                {"module": "Init.Core", "name": "Nat", "axioms": []},
+                {"module": "Mathlib.Data.Nat.Fib.Basic", "name": "Nat.fib", "axioms": []}]
+        paths = {"strict": "strict-path", "reference": "reference-path"}
+        executable = self.directory / "omegaAudit"
+
+        def compare(strict, reference, clients, basis, env, *, report, **kwargs):
+            self.assertEqual((strict, reference), ("strict-path", "reference-path"))
+            self.assertEqual(clients, [])
+            self.assertEqual(basis, ports)
+            worker.put_json(report, {"declarations": rows})
+
+        with patch.object(worker.portable, "compare_consumers", side_effect=compare) as audit:
+            worker.write_audits(units, {}, paths, self.directory, executable, None, {})
+
+        audit.assert_called_once()
+        receipts = [worker.json.loads((self.directory / key).read_text()) for key, _ in units]
+        self.assertTrue(all(receipt["consumerModules"] == [] for receipt in receipts))
+        self.assertCountEqual([row for receipt in receipts for row in receipt["declarations"]], rows)
+
+    def test_audits_group_compatible_foundations_and_keep_native_init_separate(self):
+        specs = [
+            ("D5.First", ("OmegaInit.Core",), ["strict", "hosted"]),
+            ("D5.Second", ("OmegaInit.Data.Bool",), ["strict", "hosted"]),
+            ("D5.Native", (), ["strict"]),
+            ("D5.Mixed", ("OmegaInit.Core",), ["hosted"]),
+        ]
+        units = [(name, {"module": name, "basis": list(basis), "comparisons": backends,
+                         "owners": [name]}) for name, basis, backends in specs]
+        found = {}
+
+        def compare(search, reference, clients, basis, env, *, report, hosted, executable):
+            identity = (search, tuple(clients))
+            self.assertNotIn(identity, found)
+            found[identity] = basis
+            worker.put_json(report, {"declarations": [
+                {"module": name, "name": name + ".proof", "axioms": []} for name in clients
+            ]})
+
+        paths = {"strict": "strict", "hosted": "hosted", "reference": "reference"}
+        selections = {name: {} for name, _ in units}
+        with patch.object(worker.portable, "compare_consumers", side_effect=compare):
+            worker.write_audits(units, selections, paths, self.directory, "audit", ("raw", "view"), {})
+
+        self.assertEqual(found, {
+            ("strict", ("D5.First", "D5.Second")): ["OmegaInit.Core", "OmegaInit.Data.Bool"],
+            ("strict", ("D5.Native",)): [],
+            ("hosted", ("D5.First", "D5.Mixed", "D5.Second")): ["OmegaInit.Core", "OmegaInit.Data.Bool"],
+        })
+        for name, _ in units:
+            receipt = worker.json.loads((self.directory / name).read_bytes())
+            self.assertEqual(receipt["consumerModules"], [name])
+            self.assertEqual(receipt["declarations"], [
+                {"module": name, "name": name + ".proof", "axioms": []}
+            ])
 
     def test_audit_preserves_shared_foundation_and_checks_all_planned_views(self):
         name = "D5.M"

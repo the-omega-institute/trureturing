@@ -44,13 +44,13 @@ def RInfinity (B : Finset (ℙ F (Fin 3 → F))) : Prop :=
   ∃ p ∈ B, ∃ t : ℙ F (Fin 3 → F), TangentAt B p t ∧
     ∀ l : ℙ F (Fin 3 → F), p ∈ l → l ≠ t → ∃ x ∈ B, x ∈ l ∧ x ≠ p
 
-private def affine (x y : F) : ℙ F (Fin 3 → F) :=
+def affine (x y : F) : ℙ F (Fin 3 → F) :=
   mk F ![x, y, 1] (by
     intro h
     have h2 := congrFun h (2 : Fin 3)
     simp at h2)
 
-private def verticalPoint : ℙ F (Fin 3 → F) :=
+def verticalPoint : ℙ F (Fin 3 → F) :=
   mk F ![0, 1, 0] (by
     intro h
     have h1 := congrFun h (1 : Fin 3)
@@ -69,7 +69,7 @@ private def direction (m : F) : ℙ F (Fin 3 → F) :=
     simp at h0)
 
 /-- Extend the repository's affine lines into Mathlib's projective plane. -/
-private def closeLine : AffineLine F → ℙ F (Fin 3 → F)
+def closeLine : AffineLine F → ℙ F (Fin 3 → F)
   | .vertical c => mk F ![1, 0, -c] (by
       intro h
       have h0 := congrFun h (0 : Fin 3)
@@ -79,7 +79,7 @@ private def closeLine : AffineLine F → ℙ F (Fin 3 → F)
       have h1 := congrFun h (1 : Fin 3)
       simp at h1)
 
-private theorem affine_incidence (p : F × F) (l : AffineLine F) :
+theorem affine_incidence (p : F × F) (l : AffineLine F) :
     affine p.1 p.2 ∈ closeLine l ↔ p ∈ l := by
   cases l with
   | vertical c =>
@@ -107,7 +107,7 @@ private theorem direction_ne_verticalPoint (m : F) : direction m ≠ verticalPoi
   have h0 := congrFun ha (0 : Fin 3)
   simp at h0
 
-private theorem verticalPoint_not_graph (m b : F) :
+theorem verticalPoint_not_graph (m b : F) :
     (verticalPoint : ℙ F (Fin 3 → F)) ∉ closeLine (.graph m b) := by
   simp [verticalPoint, closeLine, ofField.mem_iff, orthogonal_mk, dotProduct, Fin.sum_univ_succ]
 
@@ -143,7 +143,7 @@ private theorem classify_line (l : ℙ F (Fin 3 → F)) : l = infinity ∨ ∃ a
       funext i
       fin_cases i <;> simp [hb, mul_div_cancel₀, mul_comm]
 
-private theorem affine_injective : Function.Injective (fun p : F × F => affine p.1 p.2) := by
+theorem affine_injective : Function.Injective (fun p : F × F => affine p.1 p.2) := by
   intro p r h
   obtain ⟨a, ha⟩ := (mk_eq_mk_iff' _ _ _ _ _).mp h
   have ha1 : a = 1 := by simpa using congrFun ha (2 : Fin 3)

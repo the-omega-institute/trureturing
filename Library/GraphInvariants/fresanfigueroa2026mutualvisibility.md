@@ -5,10 +5,11 @@ year: 2026
 title: "Reconfiguration graphs of mutual-visibility sets"
 doi: 10.48550/arXiv.2610.24324
 url: https://arxiv.org/html/2610.24324v1
-claim: "The question after Theorem 3.6 asks whether the full mixed reconfiguration graph of mutual-visibility sets is maximally connected for every connected host."
+claim: "The question after Theorem 3.6 asks whether the full mixed reconfiguration graph of mutual-visibility sets is maximally connected for every connected host. Section 7 also asks for closed formulas for tree layer-component counts."
 strata_touched:
   - D5/S3/Combinatorics/Graph/MutualVisibility/Model
   - D5/S3/Combinatorics/Graph/MutualVisibility/Geodesics
+  - D5/S3/Combinatorics/Graph/MutualVisibility/TreeLayerCount
 license: citation-only
 triage: anchor
 ---
@@ -57,6 +58,22 @@ using rooted comparability and simultaneous cut payments in addition to the
 model and inward-replacement geometry. Its
 [problem dossier](../../Problems/fresan-figueroa-goldfeder-lozano-2026-mutual-visibility-maximal-connectivity.md)
 states the full conclusion and its fixed-layer boundary.
+
+## Tree layer-component counts
+
+Section 7 asks, “For trees, can Theorem 5.5 yield closed formulas for
+layer-component counts?” Section 2 defines the layer as the fixed-cardinality
+induced subgraph, whose edges are admissible host-edge token slides. Theorem
+5.5 identifies the component of a supplied configuration of size at least
+three with the Cartesian product of its occupied pendant subtrees.
+
+The coefficient theorem in
+`D5/S3/Combinatorics/Graph/MutualVisibility/TreeLayerCount` gives a uniform
+count for every finite nonempty tree and every layer size. It indexes
+components by connected induced cores and qualifying subsets of neighbors
+outside the core, then counts these choices by binomial coefficients. Layers
+zero and one have one component each. Layer two has one when the tree has at
+least two vertices. Empty layers have count zero.
 
 ## Verified locator
 

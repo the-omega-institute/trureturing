@@ -1,0 +1,17 @@
+# Source 7424945d00e95b33c7f033a43cbc264726d0e5f6
+[tools."http:trureturing-scribe-final-ci-body"]
+version = "0.1.0-alpha.1.pr.154"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-scribe-final-ci-body".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-final-ci-body-v0.1.0-alpha.1.pr.154/trureturing-scribe-final-ci-body-linux-aarch64.tar.gz"
+checksum = "sha256:46362273a10c79fd9efeaa84ebf51fbb2d8c9e615633e62a8953571bb739176e"
+
+[tools."http:trureturing-scribe-final-ci-body".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-final-ci-body-v0.1.0-alpha.1.pr.154/trureturing-scribe-final-ci-body-linux-x86_64.tar.gz"
+checksum = "sha256:44639b0ca500bcfabb56dcf03b91d5efa8325b274fd853b83f9ac3edf2a66b19"
+
+[tools."http:trureturing-scribe-final-ci-body".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-final-ci-body-v0.1.0-alpha.1.pr.154/trureturing-scribe-final-ci-body-macos-aarch64.tar.gz"
+checksum = "sha256:966d34e521d1f063eb4eff259db0351b56c15cf9dcc87cf8821a81f6e5c8248c"

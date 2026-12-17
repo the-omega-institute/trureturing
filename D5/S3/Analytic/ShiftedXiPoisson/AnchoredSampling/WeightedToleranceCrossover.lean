@@ -30,7 +30,7 @@ noncomputable def reciprocal (x : ℝ) : ℝ := 1 / x ^ 2 + 1 / x + 1 / (1 - x)
 noncomputable def reciprocalDeriv (x : ℝ) : ℝ :=
   -2 / x ^ 3 - 1 / x ^ 2 + 1 / (1 - x) ^ 2
 
-private theorem profile_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
+theorem profile_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
     HasDerivAt (profile t p) (profileDeriv t p x) x := by
   have hz := hasDerivAt_id x
   have hs := (Real.hasDerivAt_sqrt hx.ne').comp x ((hz.const_mul t).const_sub 1)
@@ -43,7 +43,7 @@ private theorem profile_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
     field_simp [hs0]
     ring
 
-private theorem profile_deriv_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
+theorem profile_deriv_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
     HasDerivAt (profileDeriv t p) (-(t ^ 2) / (8 * Real.sqrt (1 - t * x) ^ 3)) x := by
   have hz := hasDerivAt_id x
   have hs := (Real.hasDerivAt_sqrt hx.ne').comp x ((hz.const_mul t).const_sub 1)
@@ -56,7 +56,7 @@ private theorem profile_deriv_deriv {t p x : ℝ} (hx : 0 < 1 - t * x) :
     field_simp [hs0]
     ring
 
-private theorem reciprocal_deriv {x : ℝ} (hx : 0 < x) (hg : 0 < 1 - x) :
+theorem reciprocal_deriv {x : ℝ} (hx : 0 < x) (hg : 0 < 1 - x) :
     HasDerivAt reciprocal (reciprocalDeriv x) x := by
   have hz := hasDerivAt_id x
   have h₁ := ((hz.pow 2).inv (pow_ne_zero _ hx.ne'))
@@ -70,7 +70,7 @@ private theorem reciprocal_deriv {x : ℝ} (hx : 0 < x) (hg : 0 < 1 - x) :
     field_simp [hx.ne', hg.ne']
     ring
 
-private theorem reciprocal_deriv_deriv {x : ℝ} (hx : 0 < x) (hg : 0 < 1 - x) :
+theorem reciprocal_deriv_deriv {x : ℝ} (hx : 0 < x) (hg : 0 < 1 - x) :
     HasDerivAt reciprocalDeriv (6 / x ^ 4 + 2 / x ^ 3 + 2 / (1 - x) ^ 3) x := by
   have hz := hasDerivAt_id x
   have h₁ := ((hz.pow 3).inv (pow_ne_zero _ hx.ne')).const_mul (-2)
@@ -169,7 +169,7 @@ noncomputable def endpoint (γ q t p x : ℝ) : ℝ :=
 noncomputable def outer (t : ℝ) : ℝ := (1 + Real.sqrt (1 - t)) / 2
 noncomputable def anchor (t : ℝ) : ℝ := outer t - t / 4
 
-private theorem slice_eq {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+theorem slice_eq {γ q t p x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hp : p ∈ Icc (0 : ℝ) 1) (hq : 0 ≤ q) (hγ : 0 ≤ γ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     endpoint γ q t p x =
       8 * (γ * outer t - q * p * anchor t) +

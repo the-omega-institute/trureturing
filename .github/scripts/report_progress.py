@@ -27,15 +27,13 @@ if producer := os.environ.get("STRATALINT_LEAN_PRODUCER_DLL"):
         sys.path.insert(0, str(readers))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
-from lean_cache import publication_mathlib
 import lean_cache_release as host
-from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
 from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
-    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
-    checkout_targets, shard_row, validate_report_pair, work as publication_work,
+    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching,
+    checkout_targets, shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
@@ -44,6 +42,7 @@ from report_progress_units import select_units as compiler_report_units
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
+from restore_report_progress import _archive_checks, report_fingerprint, restore_artifacts
 
 
 LAYOUT = "report-progress-v1.json"
@@ -57,6 +56,16 @@ POLL_SECONDS = 30
 ACTIVE_PROGRESS = ContextVar("report_worker_progress", default=None)
 
 
+def shard_row(mathlib, mathlib_version, targets, name, members, *, kind=None, compiler_key=None):
+    if kind == "report" and (runtime := os.environ.get("TRURETURING_REPORT_ROW")):
+        request = [mathlib, compiler_key, [(n, targets[n]["key"]) for n in members]]
+        row = _archive_checks(runtime)("report-row", request)
+        if not isinstance(row, dict) or row.get("artifact_kind") != "report":
+            raise ValueError("invalid report group or Actions key")
+        return row
+    return legacy_shard_row(mathlib, mathlib_version, targets, name, members, kind=kind, compiler_key=compiler_key)
+
+
 def report_keys(targets):
     keys = {name: row["key"] for name, row in targets.items() if "report_inputs" in row}
     for name, key in keys.items():
@@ -66,13 +75,34 @@ def report_keys(targets):
     return keys
 
 
+# Reuse, backfill and historical publishers import these helpers through this module.
+def checkout(root):
+    from lean_compile_layers import checkout as read_checkout
+    return read_checkout(root)
+
+
+def publication_mathlib(root):
+    from lean_cache import publication_mathlib as read_mathlib
+    return read_mathlib(root)
+
+
+def publication_matches(root, source, plan, *, lane=None):
+    bounds = None if lane is None else [lane, len(plan["lanes"])]
+    if runtime := os.environ.get("TRURETURING_REPORT_PUBLICATION"):
+        request = [str(root), source, plan.get("mathlib"), plan.get("mathlib_version"), bounds]
+        result = _archive_checks(runtime)("report-publication", request)
+        return isinstance(result, str) and result == source
+    # Historic publishers predate the native checkout and manifest reader.
+    return (checkout(root) == source and publication_mathlib(root) == (plan.get("mathlib"), plan.get("mathlib_version"))
+            and (lane is None or 0 <= lane < len(plan["lanes"])))
+
+
 def check_inputs(root, source, compiler_plan, *, inventory=None):
-    if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source) or checkout(root) != source:
+    if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source):
         raise ValueError("report checkout differs from its pinned source")
-    mathlib, version = publication_mathlib(root)
     if (compiler_plan.get("schema") != SCHEMA or compiler_plan.get("kind") != "compiler"
             or compiler_plan.get("source") != source or compiler_plan.get("version") != "lean-modules-" + source
-            or compiler_plan.get("mathlib") != mathlib or compiler_plan.get("mathlib_version") != version):
+            or not publication_matches(root, source, compiler_plan)):
         raise ValueError("compiler plan differs from the report checkout")
     modules, targets = inventory if inventory is not None else checkout_targets(root, kind="report")
     expected = {name: (row.get("compiler_input", row["key"]), row["deps"]) for name, row in targets.items()}
@@ -134,7 +164,7 @@ def make_layout(compiler_plan, targets, workers):
     # stable tie-breaker across deserializations of the compiler DAG.
     for (owner, _), names in sorted(by_shard.items(), key=lambda pair: (pair[0][1].bit_count(), pair[1][0])):
         for members in batched(names, REPORTS_PER_GROUP):
-            fingerprint = shard_fingerprint(compiler_plan["mathlib"], targets, members, "report")
+            fingerprint = report_fingerprint(compiler_plan["mathlib"], targets, members)
             positions[owner] += 1
             name = f"{owner}-early-{positions[owner]}"
             groups[name] = {"members": {n: keys[n] for n in sorted(members)}, "fingerprint": fingerprint,
@@ -190,7 +220,7 @@ def check_layout(layout, compiler_plan, targets):
                 raise ValueError("report group differs from the pinned inputs: " + name)
         if layout.get("layout_kind") == "compiler-owners":
             continue
-        fingerprint = shard_fingerprint(layout["mathlib"], targets, members, "report")
+        fingerprint = report_fingerprint(layout["mathlib"], targets, members)
         if row.get("fingerprint") != fingerprint or row.get("asset") != f"early-report-{fingerprint}.tar.gz":
             raise ValueError("report group differs from its fingerprint or asset: " + group)
     if remaining:
@@ -272,11 +302,13 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
-def cached_report_addresses(remote, keys, *, units=False):
+def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
     if not keys:
         return {}
+    if read_page is None:
+        read_page = remote.api
     state = "_report_unit_listing" if units else "_report_cache_listing"
     refresh_at, since, present = getattr(remote, state, (0, None, {}))
     started = time.monotonic()
@@ -290,7 +322,7 @@ def cached_report_addresses(remote, keys, *, units=False):
     updates = {}
     while True:
         path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
-        rows = remote.api(path)["actions_caches"]
+        rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
         for row in rows:
@@ -875,7 +907,7 @@ def previous_report_shard(plan, group, targets, base):
     row = base["shards"][owner]
     if row["members"] != names or any(previous[n]["shard"] != owner for n in names):
         return None
-    fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
+    fingerprint = report_fingerprint(plan["mathlib"], targets, names)
     address = TAG.fullmatch(row["version"])
     if (not address or not address[2] or row.get("artifact_kind") != "report" or row["asset"] != row["key"]
             or row["fingerprint"] != fingerprint or shard["fingerprint"] != fingerprint
@@ -1031,11 +1063,10 @@ def publish_final_lane(root, plan, lane, remote, wanted):
 def cache_final_lane(root, plan, lane):
     from restore_report_progress import restore_actions
     publisher("report")
-    source = checkout(root)
-    if (plan.get("kind") != "report" or plan["source"] != source
+    source = plan.get("source")
+    if (plan.get("kind") != "report" or not isinstance(source, str)
             or plan["version"] != "lean-modules-" + source + "-report"
-            or publication_mathlib(root) != (plan["mathlib"], plan["mathlib_version"])
-            or not 0 <= lane < len(plan["lanes"])):
+            or not publication_matches(root, source, plan, lane=lane)):
         raise ValueError("final report cache lane differs from its pinned checkout")
     remote = Remote(root, kind="report", lane=lane, lanes=len(plan["lanes"]))
     groups = plan["lanes"][lane]
@@ -1226,6 +1257,30 @@ class ReportProgress:
             self.emit("heartbeat", force=True)
 
 
+def check_wave(layout, lanes, canonical):
+    if runtime := os.environ.get("TRURETURING_REPORT_WAVE"):
+        known = [n for group in layout["groups"].values() for n in group["members"]]
+        assignments = [[scope["modules"], scope["owners"]] for scope in lanes]
+        result = _archive_checks(runtime)("report-wave", [canonical, known, assignments])
+        if result == "admit":
+            return
+        if result == "layout":
+            raise ValueError("invalid report wave layout")
+        raise ValueError("invalid or overlapping report wave assignment")
+    # Publishers through .42 do not expose the worker admission command.
+    if not canonical or len(lanes) > 64:
+        raise ValueError("invalid report wave layout")
+    known = {n for group in layout["groups"].values() for n in group["members"]}
+    assigned, owners = set(), set()
+    for scope in lanes:
+        names, packs = scope["modules"], scope["owners"]
+        if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
+                or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
+            raise ValueError("invalid or overlapping report wave assignment")
+        assigned.update(names)
+        owners.update(packs)
+
+
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):
     publisher("report")
     lanes = layout["lanes"] if lanes is None else lanes
@@ -1233,17 +1288,7 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
         raise ValueError("worker lane is outside the report progress plan")
     canonical = layout.get("layout_kind") == "compiler-owners"
     if isinstance(lanes[lane], dict):
-        if not canonical or len(lanes) > 64:
-            raise ValueError("invalid report wave layout")
-        known = {n for group in layout["groups"].values() for n in group["members"]}
-        assigned, owners = set(), set()
-        for scope in lanes:
-            names, packs = scope["modules"], scope["owners"]
-            if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
-                    or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
-                raise ValueError("invalid or overlapping report wave assignment")
-            assigned.update(names)
-            owners.update(packs)
+        check_wave(layout, lanes, canonical)
         owned = set(lanes[lane]["modules"])
         total = len(owned)
         packs = lanes[lane]["owners"]
@@ -1279,7 +1324,7 @@ def cache_local_reports(root, modules, targets, names, plan, cache):
         tracker.activity("verify module reports", f"{len(names)} reports including {names[0]}")
     with tempfile.TemporaryDirectory(prefix="ready-module-reports-") as directory:
         path = Path(directory) / "batch.tar.gz"
-        fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
+        fingerprint = report_fingerprint(plan["mathlib"], targets, names)
         descriptor = pack_shard(root, modules, names, path, fingerprint, kind="report")
         return cache(names[0], path, descriptor, names)
 

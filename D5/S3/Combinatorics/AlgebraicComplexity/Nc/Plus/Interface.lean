@@ -14,6 +14,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 import Mathlib
+import OmegaMath.Combinatorics.GroupBoundary
 
 set_option autoImplicit false
 
@@ -24,10 +25,7 @@ set_option autoImplicit false
 namespace Nc.Plus
 
 /-- The unit has exactly one holder in the group `g`. -/
-def OneIn {A mm : ℕ} {U : Type} (h0 h1 : U → Fin A) (a : Fin A → Fin mm) (g : Fin mm) (id : U) : Prop :=
-  (a (h0 id) = g ∧ a (h1 id) ≠ g) ∨ (a (h0 id) ≠ g ∧ a (h1 id) = g)
-
-instance {A mm : ℕ} {U : Type} (h0 h1 : U → Fin A) (a : Fin A → Fin mm) (g : Fin mm) (id : U) :
-    Decidable (OneIn h0 h1 a g id) := by unfold OneIn; infer_instance
+abbrev OneIn {A mm : ℕ} {U : Type} (h0 h1 : U → Fin A) (a : Fin A → Fin mm) (g : Fin mm) (id : U) : Prop :=
+  Omega.GroupBoundary.OneIn h0 h1 a g id
 
 end Nc.Plus

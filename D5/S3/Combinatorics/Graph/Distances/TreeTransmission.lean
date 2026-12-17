@@ -27,7 +27,7 @@ theorem treePath_isPath (hG : G.IsTree) (u x : V) :
   (hG.existsUnique_path u x).exists.choose_spec
 
 omit [DecidableEq V] in
-private theorem path_length_eq_dist (hG : G.IsTree) {u x : V} (p : G.Walk u x) (hp : p.IsPath) :
+theorem path_length_eq_dist (hG : G.IsTree) {u x : V} (p : G.Walk u x) (hp : p.IsPath) :
     p.length = G.dist u x := by
   obtain ⟨w, hw⟩ := hG.connected.exists_walk_length_eq_dist u x
   rw [(hG.existsUnique_path u x).unique hp (w.isPath_of_length_eq_dist hw)]

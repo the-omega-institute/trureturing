@@ -163,7 +163,7 @@ jobs:
             Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
-            Meta/verification-selected-base/mise.toml
+            Meta/sparse-compiler-handoff/mise.toml
             Meta/verification-indexed-runtime/mise.toml
             Meta/verification-indexed-writer/mise.toml
             Meta/verification-sparse-base/mise.toml
@@ -193,6 +193,7 @@ jobs:
             Meta/omegamath-release.json
             src/D5Checks/portable.py
             src/D5Checks/host_lake.py
+            src/D5Checks/omega_package.py
             lean-toolchain
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}

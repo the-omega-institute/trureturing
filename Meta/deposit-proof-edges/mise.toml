@@ -1,0 +1,17 @@
+# Source e6d4ca2b39087e6277d68209dd23aa1d8390c37c
+[tools."http:trureturing-proof-edges"]
+version = "0.1.0-alpha.1.pr.315"
+bin = "trureturing-proof-edges"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-proof-edges".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/proof-edges-v0.1.0-alpha.1.pr.315/trureturing-proof-edges-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:a2dc240d44ea53cd44886fcc45df5865a26eb1eed079789bc312905b170cce64"
+
+[tools."http:trureturing-proof-edges".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/proof-edges-v0.1.0-alpha.1.pr.315/trureturing-proof-edges-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:2da192eaac3840d75cfde5e0df6b0473e59e2c9c5830b784786fa2040acd16a6"
+
+[tools."http:trureturing-proof-edges".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/proof-edges-v0.1.0-alpha.1.pr.315/trureturing-proof-edges-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:e117ba47158c532bf4ee08f50a9a186461bae9cf3a1adb922bdf4289e8ef3f3f"

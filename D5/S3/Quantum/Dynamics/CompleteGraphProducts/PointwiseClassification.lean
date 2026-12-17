@@ -231,7 +231,7 @@ private theorem tripleSpectrum_periodic (a b c : ℕ) :
   have h : phase (t + 2 * Real.pi) 1 = phase t 1 := phase_one_periodic t
   rw [h]
 
-private theorem positive_floor_of_periodic_nonzero (f : ℝ → ℂ) {p : ℝ}
+theorem positive_floor_of_periodic_nonzero (f : ℝ → ℂ) {p : ℝ}
     (hp : 0 < p) (hc : Continuous f) (hperiod : Function.Periodic f p)
     (hn : ∀ t, f t ≠ 0) : ∃ C : ℝ, 0 < C ∧ ∀ t, C ≤ ‖f t‖ := by
   obtain ⟨s, _, hs⟩ := isCompact_Icc.exists_isMinOn

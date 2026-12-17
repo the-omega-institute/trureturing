@@ -9,7 +9,16 @@ internal sealed class GaussianTetrahedralLowerDocument : IScribeDocumentDefiniti
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Gaussian-rational lower bound for the tetrahedral reading",
         H("Gaussian-rational lower bound for the tetrahedral reading"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("equal-mass-subset-disagreement"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.subset_disagreement"),
+                H("Total variation bounds every subset disagreement"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For two finite tables with equal total mass, the differences on any subset sum to the negative of the differences on its complement. The two triangle inequalities bound the absolute subset difference by half the full sum of absolute differences."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("tetrahedral-gaussian-rational-lower"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RetainedChildReadout/UnboundedChild/GaussianTetrahedralLower.gaussian_density_error_lower"),
             H("Total variation lower bound with one child level"),

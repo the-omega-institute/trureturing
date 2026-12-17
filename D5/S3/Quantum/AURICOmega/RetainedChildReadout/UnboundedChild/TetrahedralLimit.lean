@@ -119,7 +119,8 @@ namespace D5.S3.Quantum.AURICOmega.RetainedChildReadout.UnboundedChild
 noncomputable def tetraProjection (a : CellLabel) : Matrix (Fin 2) (Fin 2) ℂ :=
   bloch (tetraDir a 0) (tetraDir a 1) (tetraDir a 2)
 
-private theorem projection_law (a b : CellLabel) :
+/-- The tetrahedral projection overlaps give the target probability table scaled by 32. -/
+theorem projection_law (a b : CellLabel) :
     trace (tetraProjection a * tetraProjection b) =
       ((32 * parameterTable 0 a b : ℝ) : ℂ) := by
   unfold tetraProjection

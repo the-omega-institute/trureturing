@@ -22,6 +22,14 @@ internal sealed class ConeAddressCommutantsDocument : IScribeDocumentDefinition
                 + "commutes with the corresponding permutation matrices. Equivalently, changing "
                 + "both corners in a matrix entry leaves its value unchanged.")),
             Describe.Lean(
+                DescribeId.Create("cone-address-fixed-entry-criterion"),
+                DeclarationHandle.Create(Module + "fixed_iff"),
+                H("Fixed operators and entry invariance"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any family of corner permutations, simultaneous invariance of each entry is equivalent to commuting with the whole family of corresponding transport matrices. Reading the matrix equality at a permuted column gives the forward direction, and using the inverse permutation recovers the matrix equality."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("cone-address-normal-constraints"),
                 DeclarationHandle.Create(Module + "all_cones_iff"),
                 H("Transporting a cone constraint to every marking"),
@@ -65,5 +73,16 @@ internal sealed class ConeAddressCommutantsDocument : IScribeDocumentDefinition
                         + "of copy indices and respectively eight, four or two choices of orbit "
                         + "label. This gives 32, 16 or 8 free entries among the original 64. "
                         + "Multiplication is the inherited matrix product in each commutant."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("full-commutant-product"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ConeAddressCommutants.full_commutant_alg_equiv"),
+                H("The global fixed algebra is a product of two matrix algebras"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The average on the four corner coordinates and its complementary projection "
+                    + "are orthogonal idempotents. Their two side-multiplicity matrices determine the "
+                    + "diagonal and off-diagonal entries of a fixed operator. The two projections have zero "
+                    + "cross products, so this correspondence is an algebra equivalence."))),
                 DescribeRole.Theorem))));
 }

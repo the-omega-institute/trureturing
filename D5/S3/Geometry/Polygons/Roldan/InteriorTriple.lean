@@ -22,30 +22,29 @@ open Set
 
 open _root_.D5.S3.Geometry.Polygons.Roldan.TripleIncidence
 
-private def axisOf : Fin 3 → Axis := ![.x,.y,.sum]
-private def level (x y : ℤ) : Fin 3 → ℤ := ![x,y,x+y]
+def axisOf : Fin 3 → Axis := ![.x,.y,.sum]
+def level (x y : ℤ) : Fin 3 → ℤ := ![x,y,x+y]
 
 private def incidentCell (x y : ℤ) : Fin 6 → Cell :=
-  ![⟨x,y,false⟩, ⟨x-1,y,true⟩, ⟨x-1,y,false⟩, ⟨x-1,y-1,true⟩,
-    ⟨x,y-1,false⟩, ⟨x,y-1,true⟩]
+  Lattice.incidentCell x y
 
 private noncomputable def rayMidpoint (x y : ℤ) : Fin 6 → Plane :=
   ![(↑x+1/2,↑y), (↑x,↑y+1/2), (↑x-1/2,↑y+1/2),
     (↑x-1/2,↑y), (↑x,↑y-1/2), (↑x+1/2,↑y-1/2)]
 
-private theorem vertex_mem_cell (x y : ℤ) (j : Fin 6) :
+theorem vertex_mem_cell (x y : ℤ) (j : Fin 6) :
     latticePoint x y ∈ (incidentCell x y j).region := by
   fin_cases j <;>
-    norm_num [latticePoint, incidentCell, Cell.region, Cell.bounds, Bounds.region,
+    norm_num [latticePoint, incidentCell, Lattice.incidentCell, Cell.region, Cell.bounds, Bounds.region,
       between, Cell.bit] <;> (repeat' constructor) <;> linarith
 
-private theorem midpoint_mem_cells (x y : ℤ) (j : Fin 6) :
+theorem midpoint_mem_cells (x y : ℤ) (j : Fin 6) :
     rayMidpoint x y j ∈ (incidentCell x y j).region ∩ (incidentCell x y (previous j)).region := by
   fin_cases j <;>
-    norm_num [rayMidpoint, incidentCell, previous, Cell.region, Cell.bounds, Bounds.region,
+    norm_num [rayMidpoint, incidentCell, Lattice.incidentCell, previous, Cell.region, Cell.bounds, Bounds.region,
       between, Cell.bit] <;> (repeat' constructor) <;> linarith
 
-private theorem cell_incident {x y : ℤ} {c : Cell} (hc : latticePoint x y ∈ c.region) :
+theorem cell_incident {x y : ℤ} {c : Cell} (hc : latticePoint x y ∈ c.region) :
     ∃ j : Fin 6, incidentCell x y j = c := by
   obtain ⟨u,v,b⟩ := c
   have h : (u : ℝ) ≤ x ∧ (x : ℝ) ≤ ↑(u+1 : ℤ) ∧
@@ -78,7 +77,7 @@ private theorem cell_incident {x y : ℤ} {c : Cell} (hc : latticePoint x y ∈ 
     | simp [Cell.bit] at hsl hsu
   all_goals omega
 
-private theorem midpoint_nonlattice (x y : ℤ) (j : Fin 6) :
+theorem midpoint_nonlattice (x y : ℤ) (j : Fin 6) :
     ¬ IsLatticePoint (rayMidpoint x y j) := by
   rintro ⟨u,v,h⟩
   have noHalf (a b : ℤ) (d : ℤ) (hd : d = 1 ∨ d = -1)
@@ -96,7 +95,7 @@ private theorem midpoint_nonlattice (x y : ℤ) (j : Fin 6) :
     | exact noHalf y v 1 (Or.inl rfl) (by simpa using hy)
     | exact noHalf y v (-1) (Or.inr rfl) (by push_cast; linarith)
 
-private theorem axis_level_of_ray {x y : ℤ} {j : Fin 6} {a : Axis} {k : ℤ}
+theorem axis_level_of_ray {x y : ℤ} {j : Fin 6} {a : Axis} {k : ℤ}
     (hvertex : latticePoint x y ∈ a.line k)
     (hmid : rayMidpoint x y j ∈ a.line k) :
     a = axisOf (rayAxis j) ∧ k = level x y (rayAxis j) := by
@@ -109,13 +108,13 @@ private theorem axis_level_of_ray {x y : ℤ} {j : Fin 6} {a : Axis} {k : ℤ}
     | subst k; linarith
     | linarith
 
-private theorem center_has_side (x y : ℤ) (j : Fin 6) (a : Fin 3) :
+theorem center_has_side (x y : ℤ) (j : Fin 6) (a : Fin 3) :
     (incidentCell x y j).center ∈ strictSide (axisOf a) (level x y a) (triangleSide j a) := by
   fin_cases j <;> fin_cases a <;>
-    norm_num [incidentCell, axisOf, level, triangleSide, strictSide, Axis.coord, Cell.center,
+    norm_num [incidentCell, Lattice.incidentCell, axisOf, level, triangleSide, strictSide, Axis.coord, Cell.center,
       Cell.bit] <;> linarith
 
-private theorem distinct_side (a : Axis) (k : ℤ) {u v : Bool} {z : Plane}
+theorem distinct_side (a : Axis) (k : ℤ) {u v : Bool} {z : Plane}
     (hu : z ∈ strictSide a k u) (hv : z ∈ side a k v) : u = v := by
   cases u <;> cases v <;> try rfl
   · exact (disjoint_left.mp (strictSide_excludes a k false) hu hv).elim
@@ -194,7 +193,7 @@ private theorem interior_coloring {n x y : ℤ} {p : Pieces} (hp : p.Partitions 
   by_contra h
   exact Finset.disjoint_left.mp (cells_disjoint hp h) (hf j) hc
 
-private theorem perm_of_triple {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+theorem perm_of_triple {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     ∃ σ : Equiv.Perm (Fin 3), σ 0 = i ∧ σ 1 = j ∧ σ 2 = k := by
   obtain ⟨σ,hi,hj⟩ := perm_of_pair hij
   obtain ⟨v,rfl⟩ := σ.surjective k
