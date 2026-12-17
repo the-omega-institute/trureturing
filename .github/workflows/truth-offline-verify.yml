@@ -146,6 +146,7 @@ jobs:
           dotnet restore --locked-mode "$project"
           results=$(mktemp -d "$RUNNER_TEMP/truth-tests.XXXXXXXX")
           dotnet test --no-restore -c Release "$project" \
+            --logger "console;verbosity=detailed" \
             --logger "trx;LogFileName=truth.trx" --results-directory "$results" \
             --filter 'FullyQualifiedName~AllNativeTruthPrograms|FullyQualifiedName~NativeDocumentsKeepResolvedEdgesAndUnresolvedCount|FullyQualifiedName~PublicationProjectsPackWithAnExternalLiteratureReference' \
             -- RunConfiguration.TreatNoTestsAsError=true xUnit.FailSkips=true
