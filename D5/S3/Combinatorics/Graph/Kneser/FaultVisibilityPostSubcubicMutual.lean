@@ -275,11 +275,13 @@ private theorem card_leaves (a : Fin n) : Fintype.card (Leaves a) = n - 1 := by
   congr 1
 
 open scoped Classical in
-private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
-    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 := by
+private theorem degree_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a : V} (ha : G.IsUniversal a)
+    (x : ↥(({a} : Set V)ᶜ)) :
+    G.degree x.val = (G.induce ({a} : Set V)ᶜ).degree x + 1 := by
   have hxa : x.val ≠ a := x.property
   have hmem : a ∈ G.neighborFinset x.val := (G.mem_neighborFinset _ _).mpr (ha hxa.symm).symm
-  have hset : G.neighborFinset x.val ∩ (({a} : Set (Fin n))ᶜ).toFinset =
+  have hset : G.neighborFinset x.val ∩ (({a} : Set V)ᶜ).toFinset =
       (G.neighborFinset x.val).erase a := by
     ext v
     simp [and_comm]
@@ -290,9 +292,18 @@ private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniv
   omega
 
 open scoped Classical in
-private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
-    (ha : G.IsUniversal a) {x y z : Leaves a} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    let H := G.induce ({a} : Set (Fin n))ᶜ
+private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
+    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 :=
+  degree_induce_without_universal G ha x
+
+open scoped Classical in
+private theorem triple_counts_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a : V}
+    (hdegree : ∀ x : ↥(({a} : Set V)ᶜ),
+      G.degree x.val = (G.induce ({a} : Set V)ᶜ).degree x + 1)
+    {x y z : ↥(({a} : Set V)ᶜ)}
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    let H := G.induce ({a} : Set V)ᶜ
     (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
       (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 := by
   intro H
@@ -305,11 +316,19 @@ private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
   refine ⟨hi, ?_⟩
   have h := touching_add_internal G hxy' hxz' hyz'
   have h' := touching_add_internal H hxy hxz hyz
-  have hdx : G.degree x.val = H.degree x + 1 := leaf_degree G ha x
-  have hdy : G.degree y.val = H.degree y + 1 := leaf_degree G ha y
-  have hdz : G.degree z.val = H.degree z + 1 := leaf_degree G ha z
+  have hdx : G.degree x.val = H.degree x + 1 := hdegree x
+  have hdy : G.degree y.val = H.degree y + 1 := hdegree y
+  have hdz : G.degree z.val = H.degree z + 1 := hdegree z
   rw [hi, hdx, hdy, hdz] at h
   omega
+
+open scoped Classical in
+private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
+    (ha : G.IsUniversal a) {x y z : Leaves a} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    let H := G.induce ({a} : Set (Fin n))ᶜ
+    (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
+      (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 :=
+  triple_counts_induce_without_universal G (leaf_degree G ha) hxy hxz hyz
 
 open scoped Classical in
 private theorem active_triple_avoids_center (G : SimpleGraph (Fin n)) {a x y z : Fin n}
@@ -913,6 +932,146 @@ theorem mutual_two_center_exact (n k : ℕ) (hn : 100 ≤ n)
       intro T hT hi
       have h := (omissionFeasible_iff_touching Y).mp hY T hT (by omega)
       omega
+
+section ExtendedTwoCenter
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+omit [DecidableEq V] in
+private theorem independent_triple_of_large_set (S : Finset V) {d : ℕ}
+    (hd : ∀ v, G.degree v ≤ d) (hS : 2 * d + 2 < S.card) :
+    ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,
+      a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ ¬G.Adj a b ∧ ¬G.Adj a c ∧ ¬G.Adj b c := by
+  classical
+  obtain ⟨a, ha⟩ := card_pos.mp (show 0 < S.card by omega)
+  obtain ⟨b, hb, hab, _, hnab, _⟩ :=
+    exists_outside_neighborhoods G S a a (by have := hd a; omega)
+  obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
+    exists_outside_neighborhoods G S a b (by have := hd a; have := hd b; omega)
+  exact ⟨a, ha, b, hb, c, hc, hab, hac, hbc, hnab, hnac, hnbc⟩
+
+private theorem cap_eight_impossible_of_all_active (hn : 100 ≤ Fintype.card V)
+    (he : 2 * Fintype.card V ≤ G.edgeFinset.card) (hcap : ActiveTouchCap G 8)
+    (hall : ∀ a, ∃ T : Finset V, T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1) :
+    False := by
+  have hd (a : V) : G.degree a ≤ 8 := by
+    obtain ⟨T, hT, ha, hi⟩ := hall a
+    exact (degree_le_touching G ha).trans (hcap T hT hi)
+  let S : Finset V := {v | 2 < G.degree v}
+  have hS : 34 ≤ S.card := by
+    have h := degree_sum_le_of_degree_le (low := 2) G hd
+    change 2 * G.edgeFinset.card ≤ Fintype.card V * 2 + (8 - 2) * S.card at h
+    omega
+  have hex : ∃ a, 4 ≤ G.degree a := by
+    by_contra! h
+    have hsum := degree_sum_le_of_degree_le (low := 3) G
+      (fun v => show G.degree v ≤ 3 by have := h v; omega)
+    simp only [Nat.sub_self, Nat.zero_mul, add_zero] at hsum
+    omega
+  obtain ⟨a, ha⟩ := hex
+  let U := S \ closedNeighbors G a
+  have hU : 1 < U.card := by
+    have h := card_sdiff_add_card_inter S (closedNeighbors G a)
+    have hi := card_le_card (inter_subset_right (s₁ := S) (s₂ := closedNeighbors G a))
+    rw [card_closedNeighbors] at hi
+    change U.card + (S ∩ closedNeighbors G a).card = S.card at h
+    have := hd a
+    omega
+  obtain ⟨b, hb, c, hc, hbc⟩ := one_lt_card.mp hU
+  obtain ⟨hab, hnab⟩ := outside_closedNeighbors G (mem_sdiff.mp hb).2
+  obtain ⟨hac, hnac⟩ := outside_closedNeighbors G (mem_sdiff.mp hc).2
+  have hi := internal_triple_card G hab hac hbc
+  simp only [hnab, hnac, ite_false, Nat.zero_add] at hi
+  have hI : (internal G {a, b, c}).card ≤ 1 := by rw [hi]; split_ifs <;> decide
+  have ht := touching_add_internal G hab hac hbc
+  have h := hcap {a, b, c} (by simp [hab, hac, hbc]) hI
+  have hdb := (mem_filter.mp (mem_sdiff.mp hb).1).2
+  have hdc := (mem_filter.mp (mem_sdiff.mp hc).1).2
+  omega
+
+private theorem cap_five_impossible_of_dense_no_universal (hn : 99 ≤ Fintype.card V)
+    (hdense : Fintype.card V + 2 ≤ G.edgeFinset.card)
+    (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (hcap : ActiveTouchCap G 5)
+    (hne : ∀ a, ¬G.IsUniversal a) : False := by
+  have hd := degree_le_of_activeTouchCap G hcap he hne
+  let S : Finset V := {v | 1 < G.degree v}
+  have hS : 12 < S.card := by
+    have h := degree_sum_le_of_degree_le (low := 1) G hd
+    change 2 * G.edgeFinset.card ≤ Fintype.card V * 1 + (5 - 1) * S.card at h
+    omega
+  obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc, hnab, hnac, hnbc⟩ :=
+    independent_triple_of_large_set G S hd hS
+  have ht := touching_triple G hab hac hbc hnac hnbc
+  rw [ite_eq_right hnab, add_zero] at ht
+  have h := hcap {a, b, c} (by simp [hab, hac, hbc]) (internal_triple_le_one G hnac hnbc)
+  have hda := (mem_filter.mp ha).2
+  have hdb := (mem_filter.mp hb).2
+  have hdc := (mem_filter.mp hc).2
+  omega
+
+private theorem cap_two_impossible_of_sparse (hn : 98 ≤ Fintype.card V)
+    (hlo : 3 ≤ G.edgeFinset.card) (hhi : 2 * G.edgeFinset.card ≤ Fintype.card V)
+    (hcap : ActiveTouchCap G 2) : False := by
+  have hne (x : V) : ¬G.IsUniversal x := by
+    intro hx
+    have h := (G.degree_eq_card_sub_one x).mpr hx
+    have hle := G.degree_le_card_edgeFinset (v := x)
+    omega
+  have hd := degree_le_of_activeTouchCap G hcap (by omega) hne
+  by_cases hex : ∃ a, G.degree a = 2
+  · obtain ⟨a, ha⟩ := hex
+    have hisolate : ∃ z, G.degree z = 0 := by
+      by_contra! h
+      have hsum : (∑ _ : V, 1) < ∑ v, G.degree v :=
+        sum_lt_sum (fun v _ => Nat.one_le_iff_ne_zero.mpr (h v))
+          ⟨a, mem_univ _, by omega⟩
+      exact (Nat.not_lt_of_ge hhi) (by simpa [G.sum_degrees_eq_twice_card_edges] using hsum)
+    obtain ⟨z, hz⟩ := hisolate
+    obtain ⟨e, he, hnot⟩ := exists_mem_notMem_of_card_lt_card
+      (show (G.incidenceFinset a).card < G.edgeFinset.card by
+        rw [G.card_incidenceFinset_eq_degree, ha]
+        omega)
+    obtain ⟨x, y, rfl⟩ := Sym2.exists.mp (show ∃ e' : Sym2 V, e = e' from ⟨e, rfl⟩)
+    have hxy : G.Adj x y := SimpleGraph.mem_edgeFinset.mp he
+    have hne' : a ≠ x ∧ a ≠ y := by
+      simpa [G.incidenceFinset_eq_filter, he, Sym2.mem_iff, not_or] using hnot
+    have hax := hne'.1
+    have hxpos := hxy.degree_pos_left
+    have haz : a ≠ z := by rintro rfl; omega
+    have hxz : x ≠ z := by rintro rfl; omega
+    have hnaz : ¬G.Adj a z := fun h => by have := h.degree_pos_right; omega
+    have hnxz : ¬G.Adj x z := fun h => by have := h.degree_pos_right; omega
+    have ht := touching_triple G hax haz hxz hnaz hnxz
+    have h := hcap {a, x, z} (by simp [hax, haz, hxz]) (internal_triple_le_one G hnaz hnxz)
+    by_cases hax' : G.Adj a x
+    · have hxdeg : 2 ≤ G.degree x := by
+        rw [← card_pair hne'.2, ← G.card_neighborFinset_eq_degree]
+        exact card_le_card (by simp [insert_subset_iff, hax'.symm, hxy])
+      rw [ite_eq_left hax'] at ht
+      omega
+    · rw [ite_eq_right hax', add_zero] at ht
+      omega
+  · have hd' (v : V) : G.degree v ≤ 1 := by
+      have := hd v
+      by_contra! h
+      exact hex ⟨v, by omega⟩
+    let S : Finset V := {v | 0 < G.degree v}
+    have hS : 4 < S.card := by
+      have h := degree_sum_le_of_degree_le (low := 0) G hd'
+      change 2 * G.edgeFinset.card ≤ Fintype.card V * 0 + (1 - 0) * S.card at h
+      omega
+    obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc, hnab, hnac, hnbc⟩ :=
+      independent_triple_of_large_set G S hd' hS
+    have ht := touching_triple G hab hac hbc hnac hnbc
+    rw [ite_eq_right hnab, add_zero] at ht
+    have h := hcap {a, b, c} (by simp [hab, hac, hbc]) (internal_triple_le_one G hnac hnbc)
+    have hda := (mem_filter.mp ha).2
+    have hdb := (mem_filter.mp hb).2
+    have hdc := (mem_filter.mp hc).2
+    omega
+
+end ExtendedTwoCenter
 
 end
 
