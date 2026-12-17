@@ -13,9 +13,11 @@ license: citation-only
 triage: anchor
 ---
 
-## Pinned source
+## Verified locator
 
 Hùng Việt Chu, *When Undergraduates Become Discoverers: Finite Reduction, MSTD Sets, and Fibonacci Numbers*, arXiv:2612.25432v1, 15 December 2026. [Version record](https://arxiv.org/abs/2612.25432v1) · [PDF](https://arxiv.org/pdf/2612.25432v1)
+
+The source spans used are the definitions and Example 1.1 (pp. 2–3), the lower-bound derivation and Question 3.3 (pp. 22–23), and Appendix B’s proofs of estimates (3.1) and (3.2) (pp. 31–35). [Preprint DOI](https://doi.org/10.48550/arXiv.2612.25432)
 
 ## Source definitions and question
 
