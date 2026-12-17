@@ -6,6 +6,7 @@
    utility: none
    digest: Smooth energy, mixed and feasibility quotients and the face minimum differential. -/
 
+import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.CompactIntegral
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactDeficit
 import Mathlib.Analysis.Calculus.TaylorIntegral
@@ -26,103 +27,17 @@ open scoped Topology ContDiff
 
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [ProperSpace P]
 
-private theorem contDiffAt_compact_interval_average
-    {F : P × ℝ → ℝ} {F' : P × ℝ → P →L[ℝ] ℝ} {o : P} {R : ℝ} (hR : 0 < R)
-    (hF : ContinuousOn F (closedBall o R ×ˢ Icc (0:ℝ) 1))
-    (hF' : ContinuousOn F' (closedBall o R ×ˢ Icc (0:ℝ) 1))
-    (hDeriv : ∀ x ∈ ball o R, ∀ a ∈ Icc (0:ℝ) 1,
-      HasFDerivAt (fun y => F (y,a)) (F' (x,a)) x) :
-    ContDiffAt ℝ 1 (fun x => ∫ a in Icc (0:ℝ) 1, F (x,a)) o := by
-  let I := Icc (0:ℝ) 1
-  let μ := (volume : Measure ℝ).restrict I
-  have hI : MeasurableSet I := measurableSet_Icc
-  have hCompact := (isCompact_closedBall o R).prod (isCompact_Icc (a := (0:ℝ)) (b := 1))
-  obtain ⟨C, hBound⟩ := hCompact.exists_bound_of_continuousOn hF'
-  have hAeI : ∀ᵐ a ∂μ, a ∈ I := ae_restrict_mem hI
-  have hFslice (x : P) (hx : x ∈ ball o R) : ContinuousOn (fun a => F (x,a)) I :=
-    hF.comp (continuousOn_const.prodMk continuousOn_id)
-      (fun a ha => ⟨ball_subset_closedBall hx, ha⟩)
-  have hDslice (x : P) (hx : x ∈ ball o R) : ContinuousOn (fun a => F' (x,a)) I :=
-    hF'.comp (continuousOn_const.prodMk continuousOn_id)
-      (fun a ha => ⟨ball_subset_closedBall hx, ha⟩)
-  have hDbound (a : ℝ) (ha : a ∈ I) (x : P) (hx : x ∈ ball o R) :
-      ‖F' (x,a)‖ ≤ C :=
-    hBound (x,a) ⟨ball_subset_closedBall hx, ha⟩
-  have hConst : Integrable (fun _ : ℝ => C) μ := integrable_const C
-  have hAverage (x : P) (hx : x ∈ ball o R) :
-      HasFDerivAt (fun y => ∫ a, F (y,a) ∂μ) (∫ a, F' (x,a) ∂μ) x := by
-    apply (hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (F := fun y a => F (y,a)) (F' := fun y a => F' (y,a))
-      (s := ball o R) (bound := fun _ => C) (isOpen_ball.mem_nhds hx)
-      ?_ ?_ ?_ ?_ hConst ?_)
-    · exact mem_of_superset (isOpen_ball.mem_nhds hx) fun y hy =>
-        (hFslice y hy).aestronglyMeasurable_of_isCompact isCompact_Icc hI
-    · exact (hFslice x hx).integrableOn_compact isCompact_Icc
-    · exact (hDslice x hx).aestronglyMeasurable_of_isCompact isCompact_Icc hI
-    · exact hAeI.mono hDbound
-    · exact hAeI.mono fun a ha y hy => hDeriv y hy a ha
-  have hContinuous : ContinuousOn (fun x => ∫ a, F' (x,a) ∂μ) (ball o R) := by
-    intro x hx
-    apply continuousWithinAt_of_dominated (bound := fun _ => C) ?_ ?_ hConst ?_
-    · exact Filter.Eventually.mono self_mem_nhdsWithin fun y hy =>
-        (hDslice y hy).aestronglyMeasurable_of_isCompact isCompact_Icc hI
-    · exact Filter.Eventually.mono self_mem_nhdsWithin fun y hy =>
-        hAeI.mono fun a ha => hDbound a ha y hy
-    · apply hAeI.mono
-      intro a ha
-      have hSlice : ContinuousOn (fun y => F' (y,a)) (ball o R) :=
-        hF'.comp (continuousOn_id.prodMk continuousOn_const)
-          (fun y hy => ⟨ball_subset_closedBall hy, ha⟩)
-      exact hSlice x hx
-  have hOn : ContDiffOn ℝ 1 (fun x => ∫ a, F (x,a) ∂μ) (ball o R) := by
-    rw [show (1:WithTop ℕ∞) = 0+1 by simp, contDiffOn_succ_iff_hasFDerivWithinAt (by simp)]
-    intro x hx
-    refine ⟨ball o R, ?_, by simp, (fun y => ∫ a, F' (y,a) ∂μ), ?_, ?_⟩
-    · rw [insert_eq_of_mem hx]
-      exact self_mem_nhdsWithin
-    · exact fun y hy => (hAverage y hy).hasFDerivWithinAt
-    · simpa only [contDiffOn_zero] using hContinuous
-  exact hOn.contDiffAt (ball_mem_nhds o hR)
-
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation.CompactIntegral
 
 private theorem contDiffAt_interval_average_of_joint
     {F : P × ℝ → ℝ} {o : P}
     (hF : ∀ s ∈ Icc (0:ℝ) 1, ContDiffAt ℝ 1 F (o,s)) :
     ContDiffAt ℝ 1 (fun x => ∫ s in (0:ℝ)..1, F (x,s)) o := by
-  let N : Set (P × ℝ) := {p | ContDiffAt ℝ 1 F p}
-  have hN : IsOpen N := isOpen_iff_mem_nhds.mpr fun p hp => by
-    change ContDiffAt ℝ 1 F p at hp
-    exact hp.eventually (by norm_num)
-  obtain ⟨u,v,hu,hv,hou,hiv,hSub⟩ :=
-    generalized_tube_lemma (isCompact_singleton (x := o)) (isCompact_Icc (a := (0:ℝ)) (b := 1)) hN
-      (fun p hp => by
-        obtain ⟨x,a⟩ := p
-        obtain ⟨hx,ha⟩ := hp
-        have he : x = o := Set.mem_singleton_iff.mp hx
-        subst x
-        exact hF a ha)
-  obtain ⟨R,hR,hBall⟩ := Metric.mem_nhds_iff.mp (hu.mem_nhds (hou (mem_singleton o)))
-  let part : P →L[ℝ] P × ℝ := ContinuousLinearMap.inl ℝ P ℝ
-  let F' (p : P × ℝ) := (fderiv ℝ F p).comp part
-  have hC (p : P × ℝ) (hp : p ∈ closedBall o (R/2) ×ˢ Icc (0:ℝ) 1) :
-      ContDiffAt ℝ 1 F p :=
-    hSub ⟨hBall (closedBall_subset_ball (half_lt_self hR) hp.1), hiv hp.2⟩
-  have hFcont : ContinuousOn F (closedBall o (R/2) ×ˢ Icc (0:ℝ) 1) :=
-    fun p hp => (hC p hp).continuousAt.continuousWithinAt
-  have hDcont : ContinuousOn F' (closedBall o (R/2) ×ˢ Icc (0:ℝ) 1) := by
-    intro p hp
-    exact (((ContinuousLinearMap.compL ℝ P (P × ℝ) ℝ).flip part).continuous.continuousAt.comp
-      ((hC p hp).continuousAt_fderiv (by norm_num))).continuousWithinAt
-  have hDeriv (x : P) (hx : x ∈ ball o (R/2)) (a : ℝ) (ha : a ∈ Icc (0:ℝ) 1) :
-      HasFDerivAt (fun y => F (y,a)) (F' (x,a)) x := by
-    have hIn : HasFDerivAt (fun y : P => (y,a)) part x := by
-      convert (part.hasFDerivAt (x := x)).add_const ((0,a) : P × ℝ) using 1
-      ext <;> simp [part]
-    exact ((hC (x,a) ⟨ball_subset_closedBall hx,ha⟩).differentiableAt
-      (by norm_num)).hasFDerivAt.comp x hIn
-  have hAvg := contDiffAt_compact_interval_average (half_pos hR) hFcont hDcont hDeriv
-  simpa only [intervalIntegral.integral_of_le zero_le_one, MeasureTheory.integral_Icc_eq_integral_Ioc] using hAvg
-
+  have hAverage := contDiffAt_compact_general_average_of_joint
+    (μ := volume.restrict (Icc (0:ℝ) 1)) isCompact_Icc measurableSet_Icc
+    (ae_restrict_mem measurableSet_Icc) hF
+  simpa only [intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc]
+    using hAverage.1
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open MovingCapWeakGap.ContactBranchDisagreementVolume MovingCapWeakGap.ContactBranchVariableGeometry
@@ -303,6 +218,51 @@ theorem full_chart_quotients_match_averages {rho k : ℝ}
     simpa only [hC₀,sub_zero,sampleSegment,sampleDisplacement,x,q] using hTaylorC
 
 
+private theorem contact_gap_eq_derivative_average
+    {k : ℝ} {G : ℝ × ℝ → ℝ} {W : ℝ → ℝ}
+    (hG : ContDiffAt ℝ 2 G (0,k)) (hW : ContinuousAt W 0) (hW₀ : W 0 = k)
+    (hZero : ∀ᶠ t in 𝓝 0, G (t,W t) = 0) :
+    let e : ℝ × ℝ := (0,1)
+    ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 →
+      G p/(p.2-W p.1) = ∫ s in (0:ℝ)..1,
+        fderiv ℝ G ((p.1,W p.1) + s • ((p.2-W p.1) • e)) e := by
+  intro e
+  let b : ℝ × ℝ := (0,k)
+  let path (r : (ℝ × ℝ) × ℝ) : ℝ × ℝ :=
+    (r.1.1,W r.1.1) + r.2 • ((r.1.2-W r.1.1) • e)
+  have hb (s : ℝ) : path (b,s) = b := by simp [path,b,hW₀]
+  have hc (s : ℝ) : ContinuousAt path (b,s) := by
+    have hp : ContinuousAt (fun r : (ℝ × ℝ) × ℝ => r.1.1) (b,s) := by fun_prop
+    have hw : ContinuousAt (fun r : (ℝ × ℝ) × ℝ => W r.1.1) (b,s) :=
+      hW.comp_of_eq hp rfl
+    unfold path
+    fun_prop (disch := assumption)
+  have hN (s : ℝ) (hs : s ∈ Icc (0:ℝ) 1) :
+      ∀ᶠ r in 𝓝 (b,s), ContDiffAt ℝ 2 G (path r) :=
+    (hc s).eventually (by rw [hb]; exact hG.eventually (by norm_num))
+  let N : Set ((ℝ × ℝ) × ℝ) := {r | ContDiffAt ℝ 2 G (path r)}
+  have hTube : N ∈ (𝓝 b) ×ˢ (𝓝ˢ (Icc (0:ℝ) 1)) :=
+    isCompact_Icc.mem_prod_nhdsSet_of_forall (fun s hs => by
+      rw [← nhds_prod_eq]
+      exact hN s hs)
+  rcases mem_prod_iff.mp hTube with ⟨U,hU,V,hV,hUV⟩
+  have hV' : Icc (0:ℝ) 1 ⊆ V := subset_of_mem_nhdsSet hV
+  have ht : Tendsto Prod.fst (𝓝 b) (𝓝 0) := continuous_fst.continuousAt
+  filter_upwards [hU, ht.eventually hZero] with p hp hz
+  intro hd
+  have hSmooth (s : ℝ) (hs : s ∈ Icc (0:ℝ) 1) :
+      ContDiffAt ℝ 1 G ((p.1,W p.1) + s • ((p.2-W p.1) • e)) :=
+    by
+      have hLocal : (p,s) ∈ N := hUV ⟨hp,hV' hs⟩
+      change ContDiffAt ℝ 2 G (path (p,s)) at hLocal
+      exact hLocal.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
+  have h := scaled_increment_eq_derivative_average (f := G) (x := (p.1,W p.1))
+    (q := e) (d := p.2-W p.1) (sub_ne_zero.mpr hd) hSmooth
+  have hend : (p.1,W p.1) + (p.2-W p.1) • e = p := by
+    ext <;> simp [e,sub_eq_add_neg] <;> ring
+  rw [hend,hz,sub_zero] at h
+  exact h
+
 theorem contact_gap_ratio_smooth_extension
     {k : ℝ} {G : ℝ × ℝ → ℝ} {W : ℝ → ℝ}
     (hG : ContDiffAt ℝ 2 G (0,k)) (hW : ContDiffAt ℝ 1 W 0) (hW₀ : W 0 = k)
@@ -330,31 +290,37 @@ theorem contact_gap_ratio_smooth_extension
       exact hG.fderiv_right (by norm_num)
     exact (hs.comp _ (hc s)).clm_apply contDiffAt_const
   · simp [τ,hb,b,e]
-  · have hN (s : ℝ) (hs : s ∈ Icc (0:ℝ) 1) :
-        ∀ᶠ r in 𝓝 (b,s), ContDiffAt ℝ 2 G (path r) :=
-      (hc s).continuousAt.eventually (by rw [hb]; exact hG.eventually (by norm_num))
-    let N : Set ((ℝ × ℝ) × ℝ) := {r | ContDiffAt ℝ 2 G (path r)}
-    have hTube : N ∈ (𝓝 b) ×ˢ (𝓝ˢ (Icc (0:ℝ) 1)) :=
-      isCompact_Icc.mem_prod_nhdsSet_of_forall (fun s hs => by
-        rw [← nhds_prod_eq]
-        exact hN s hs)
-    rcases mem_prod_iff.mp hTube with ⟨U,hU,V,hV,hUV⟩
-    have hV' : Icc (0:ℝ) 1 ⊆ V := subset_of_mem_nhdsSet hV
-    have ht : Tendsto Prod.fst (𝓝 b) (𝓝 0) := continuous_fst.continuousAt
-    filter_upwards [hU, ht.eventually hZero] with p hp hz
-    intro hd
-    have hSmooth (s : ℝ) (hs : s ∈ Icc (0:ℝ) 1) :
-        ContDiffAt ℝ 1 G ((p.1,W p.1) + s • ((p.2-W p.1) • e)) :=
-      by
-        have hLocal : (p,s) ∈ N := hUV ⟨hp,hV' hs⟩
-        change ContDiffAt ℝ 2 G (path (p,s)) at hLocal
-        exact hLocal.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)
-    have h := scaled_increment_eq_derivative_average (f := G) (x := (p.1,W p.1))
-      (q := e) (d := p.2-W p.1) (sub_ne_zero.mpr hd) hSmooth
-    have hend : (p.1,W p.1) + (p.2-W p.1) • e = p := by
-      ext <;> simp [e,sub_eq_add_neg] <;> ring
-    rw [hend,hz,sub_zero] at h
-    exact h
+  · exact contact_gap_eq_derivative_average hG hW.continuousAt hW₀ hZero
+
+
+theorem contact_gap_ratio_second_order_extension
+    {k : ℝ} {G : ℝ × ℝ → ℝ} {W : ℝ → ℝ}
+    (hG : ContDiffAt ℝ 3 G (0,k)) (hW : ContDiffAt ℝ 2 W 0) (hW₀ : W 0 = k)
+    (hZero : ∀ᶠ t in 𝓝 0, G (t,W t) = 0) :
+    ∃ τ : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 τ (0,k) ∧
+      τ (0,k) = fderiv ℝ G (0,k) (0,1) ∧
+      ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 → G p/(p.2-W p.1) = τ p := by
+  let b : ℝ × ℝ := (0,k)
+  let e : ℝ × ℝ := (0,1)
+  let path (r : (ℝ × ℝ) × ℝ) : ℝ × ℝ :=
+    (r.1.1,W r.1.1) + r.2 • ((r.1.2-W r.1.1) • e)
+  let τ (p : ℝ × ℝ) := ∫ s in (0:ℝ)..1, (fderiv ℝ G (path (p,s))) e
+  have hb (s : ℝ) : path (b,s) = b := by simp [path,b,hW₀]
+  have hc (s : ℝ) : ContDiffAt ℝ 2 path (b,s) := by
+    have hp : ContDiffAt ℝ 2 (fun r : (ℝ × ℝ) × ℝ => r.1.1) (b,s) := by fun_prop
+    have hw : ContDiffAt ℝ 2 (fun r : (ℝ × ℝ) × ℝ => W r.1.1) (b,s) := hW.comp (b,s) hp
+    unfold path
+    fun_prop (disch := assumption)
+  refine ⟨τ,?_,?_,?_⟩
+  · refine contDiffAt_two_interval_average_of_joint
+      (F := fun r : (ℝ × ℝ) × ℝ => fderiv ℝ G (path r) e) ?_
+    intro s _
+    have hs : ContDiffAt ℝ 2 (fderiv ℝ G) (path (b,s)) := by
+      rw [hb]
+      exact hG.fderiv_right (by norm_num)
+    exact (hs.comp _ (hc s)).clm_apply contDiffAt_const
+  · simp [τ,hb,b,e]
+  · exact contact_gap_eq_derivative_average (hG.of_le (by norm_num)) hW.continuousAt hW₀ hZero
 
 
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition

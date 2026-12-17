@@ -65,50 +65,64 @@ def capRotationMixed (rho : ℝ) (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)
   scaledRotatedMixed rho p.2.1 (p.1,p.2.2)
 
 /-- The spanning axis coordinates are smooth near the contact configuration. -/
-theorem axis_coordinates_smooth {rho k : ℝ}
+theorem axis_coordinates_smooth_four {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
     let p₀ : Param := (0,k,k,k)
-    ContDiffAt ℝ 3 (capSep rho) p₀ ∧ ContDiffAt ℝ 3 (capMix rho) p₀ ∧
-      ContDiffAt ℝ 3 (axisScaledMean rho) p₀ ∧ ContDiffAt ℝ 3 (axisGapCoord rho) p₀ := by
+    ContDiffAt ℝ 4 (capSep rho) p₀ ∧ ContDiffAt ℝ 4 (capMix rho) p₀ ∧
+      ContDiffAt ℝ 4 (axisScaledMean rho) p₀ ∧ ContDiffAt ℝ 4 (axisGapCoord rho) p₀ := by
   intro p₀
-  obtain ⟨_,hS,hSpos,hE⟩ := moving_joint_profile_smooth (w := k) (q := k) hRho hk
-  have hM : ContDiffAt ℝ 3 (capMix rho) p₀ := moving_joint_mixed_smooth hRho hk
-  have hSep : ContDiffAt ℝ 3 (capSep rho) p₀ := hS
-  have hGain : ContDiffAt ℝ 3 (capGain rho) p₀ := hE
-  have hScale : ContDiffAt ℝ 3 (fun p : Param => p.1) p₀ := by fun_prop
-  have hGap : ContDiffAt ℝ 3 (axisGap rho) p₀ := by
+  obtain ⟨_,hS,hSpos,hE⟩ := moving_joint_profile_smooth_four (w := k) (q := k) hRho hk
+  have hM : ContDiffAt ℝ 4 (capMix rho) p₀ := moving_joint_mixed_smooth_four hRho hk
+  have hSep : ContDiffAt ℝ 4 (capSep rho) p₀ := hS
+  have hGain : ContDiffAt ℝ 4 (capGain rho) p₀ := hE
+  have hScale : ContDiffAt ℝ 4 (fun p : Param => p.1) p₀ := by fun_prop
+  have hGap : ContDiffAt ℝ 4 (axisGap rho) p₀ := by
     unfold axisGap
     exact hSep.add ((hScale.pow 4).mul hGain)
   have hGapPos : 0 < axisGap rho p₀ := by simpa [axisGap,capSep,p₀] using hSpos
   have hLenArg : 0 < (p₀.1^2*capMix rho p₀)^2+(axisGap rho p₀)^2 := by
     exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hGapPos)
-  have hLen : ContDiffAt ℝ 3 (axisLength rho) p₀ := by
+  have hLen : ContDiffAt ℝ 4 (axisLength rho) p₀ := by
     unfold axisLength
     exact ((((hScale.pow 2).mul hM).pow 2).add (hGap.pow 2)).sqrt hLenArg.ne'
   have hLenPos : 0 < axisLength rho p₀ := Real.sqrt_pos.2 hLenArg
-  have hU : ContDiffAt ℝ 3 (axisScaledMean rho) p₀ := by
+  have hU : ContDiffAt ℝ 4 (axisScaledMean rho) p₀ := by
     unfold axisScaledMean
     exact hM.neg.div hLen hLenPos.ne'
-  have hV : ContDiffAt ℝ 3 (axisGapCoord rho) p₀ := hGap.div hLen hLenPos.ne'
+  have hV : ContDiffAt ℝ 4 (axisGapCoord rho) p₀ := hGap.div hLen hLenPos.ne'
   exact ⟨hSep,hM,hU,hV⟩
 
-/-- The scaled mixed entry is smooth jointly in the cap offset and both depth pairs. -/
-theorem cap_rotation_smooth {rho k : ℝ}
+theorem axis_coordinates_smooth {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
-    ContDiffAt ℝ 3 (capRotationMixed rho) (0,k,(k,k),(k,k)) := by
+    let p₀ : Param := (0,k,k,k)
+    ContDiffAt ℝ 3 (capSep rho) p₀ ∧ ContDiffAt ℝ 3 (capMix rho) p₀ ∧
+      ContDiffAt ℝ 3 (axisScaledMean rho) p₀ ∧ ContDiffAt ℝ 3 (axisGapCoord rho) p₀ := by
+  obtain ⟨hSep, hMixed, hMean, hGap⟩ := axis_coordinates_smooth_four hRho hk
+  exact ⟨hSep.of_le (by norm_num), hMixed.of_le (by norm_num),
+    hMean.of_le (by norm_num), hGap.of_le (by norm_num)⟩
+
+/-- The scaled mixed entry is smooth jointly in the cap offset and both depth pairs. -/
+theorem cap_rotation_smooth_four {rho k : ℝ}
+    (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+    ContDiffAt ℝ 4 (capRotationMixed rho) (0,k,(k,k),(k,k)) := by
   let o : (ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) := (0,k,(k,k),(k,k))
-  obtain ⟨hSep,hM,hU,hV⟩ := axis_coordinates_smooth hRho hk
+  obtain ⟨hSep,hM,hU,hV⟩ := axis_coordinates_smooth_four hRho hk
   let ref (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) : Param := (p.1,p.2.1,p.2.2.1)
   let sample (p : ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) : Param := (p.1,p.2.1,p.2.2.2)
-  have hRef : ContDiffAt ℝ 3 ref o := by unfold ref; fun_prop
-  have hSample : ContDiffAt ℝ 3 sample o := by unfold sample; fun_prop
+  have hRef : ContDiffAt ℝ 4 ref o := by unfold ref; fun_prop
+  have hSample : ContDiffAt ℝ 4 sample o := by unfold sample; fun_prop
   have hRefU := hU.comp o hRef
   have hRefV := hV.comp o hRef
   have hSampleSep := hSep.comp o hSample
   have hSampleM := hM.comp o hSample
-  have ht : ContDiffAt ℝ 3 (fun p : (ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) => p.1) o := by fun_prop
+  have ht : ContDiffAt ℝ 4 (fun p : (ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)) => p.1) o := by fun_prop
   exact ((hSampleSep.neg.mul hRefU).mul hRefV).add
     (hSampleM.mul ((((ht.pow 2).mul hRefU).pow 2).sub (hRefV.pow 2)))
+
+theorem cap_rotation_smooth {rho k : ℝ}
+    (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :
+    ContDiffAt ℝ 3 (capRotationMixed rho) (0,k,(k,k),(k,k)) := by
+  exact (cap_rotation_smooth_four hRho hk).of_le (by norm_num)
 
 private theorem scaled_rotation_smooth_at_contact {rho k : ℝ}
     (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0) :

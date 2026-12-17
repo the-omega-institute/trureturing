@@ -33,7 +33,7 @@ open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.ChartMass
 open MovingCapWeakGap.ContactFace.CutoffResponse.FirstVariation.TransverseCoefficient
 
 
-private theorem cutoff_contact_curve_slope
+theorem cutoff_contact_curve_slope
     {rho k : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
