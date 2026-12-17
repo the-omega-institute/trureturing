@@ -30,7 +30,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- Edges with at least one endpoint in the set. -/
-private def touching (T : Finset V) : Finset (Sym2 V) :=
+def touching (T : Finset V) : Finset (Sym2 V) :=
   T.biUnion (fun v => G.incidenceFinset v)
 
 private theorem mem_touching {T : Finset V} {e : Sym2 V} :
@@ -44,7 +44,7 @@ private theorem mem_touching {T : Finset V} {e : Sym2 V} :
     exact ⟨v, hv, he, hve⟩
 
 /-- Edges with both endpoints in the set. -/
-private def internal (T : Finset V) : Finset (Sym2 V) :=
+def internal (T : Finset V) : Finset (Sym2 V) :=
   G.edgeFinset.filter fun e => e.toFinset ⊆ T
 
 private theorem incidence_inter (a b : V) (hab : a ≠ b) :
@@ -57,26 +57,62 @@ private theorem incidence_inter (a b : V) (hab : a ≠ b) :
   · simpa only [Finset.coe_inter, G.coe_incidenceFinset, Finset.coe_empty] using
       G.incidenceSet_inter_incidenceSet_of_not_adj h hab
 
+theorem internal_triple_card {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    (internal G {a, b, c}).card =
+      (if G.Adj a b then 1 else 0) + (if G.Adj a c then 1 else 0) +
+        (if G.Adj b c then 1 else 0) := by
+  have hshape : internal G {a, b, c} =
+      (({s(a,b), s(a,c), s(b,c)} : Finset (Sym2 V)).filter (· ∈ G.edgeFinset)) := by
+    ext z
+    induction z using Sym2.inductionOn with
+    | _ x y =>
+      simp only [internal, mem_filter, SimpleGraph.mem_edgeFinset, Sym2.toFinset_mk_eq,
+        insert_subset_iff, singleton_subset_iff, mem_insert, mem_singleton, Sym2.eq_iff]
+      constructor
+      · rintro ⟨hxy, hx, hy⟩
+        refine ⟨?_, hxy⟩
+        rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
+        all_goals first | exact (G.irrefl hxy).elim | tauto
+      · rintro ⟨h, hxy⟩
+        exact ⟨hxy, by aesop, by aesop⟩
+  have h₁ : s(a,b) ≠ s(a,c) := by simp [hbc, hac]
+  have h₂ : s(a,b) ≠ s(b,c) := by simp [hab, hac]
+  have h₃ : s(a,c) ≠ s(b,c) := by simp [hab, hac]
+  rw [hshape]
+  simp only [filter_insert, filter_singleton, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+  split_ifs <;> simp [h₁, h₂, h₃]
+
+/-- Each internal edge is counted twice by the three degrees. -/
+theorem touching_add_internal {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    (touching G {a, b, c}).card + (internal G {a, b, c}).card =
+      G.degree a + G.degree b + G.degree c := by
+  let I := G.incidenceFinset
+  have hp (x y : V) (hxy : x ≠ y) :
+      (I x ∩ I y).card = if G.Adj x y then 1 else 0 := by
+    rw [incidence_inter G x y hxy]
+    split_ifs <;> simp
+  have hdis : Disjoint (I a ∩ I c) (I b ∩ I c) := by
+    rw [incidence_inter G a c hac, incidence_inter G b c hbc]
+    split_ifs <;> simp [hab, hac]
+  have habCount := card_union_add_card_inter (I a) (I b)
+  rw [hp a b hab, G.card_incidenceFinset_eq_degree, G.card_incidenceFinset_eq_degree]
+    at habCount
+  have hcCount := card_union_add_card_inter (I a ∪ I b) (I c)
+  rw [union_inter_distrib_right, card_union_of_disjoint hdis, hp a c hac, hp b c hbc,
+    G.card_incidenceFinset_eq_degree] at hcCount
+  have hshape : touching G {a, b, c} = (I a ∪ I b) ∪ I c := by
+    simp [touching, I, union_assoc]
+  rw [hshape, internal_triple_card G hab hac hbc]
+  omega
+
 private theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
     (touching G {a, b, c}).card + (if G.Adj a b then 1 else 0) =
       G.degree a + G.degree b + G.degree c := by
-  have hdis : Disjoint (G.incidenceFinset a ∪ G.incidenceFinset b) (G.incidenceFinset c) := by
-    rw [Finset.disjoint_union_left, Finset.disjoint_iff_inter_eq_empty,
-      Finset.disjoint_iff_inter_eq_empty, incidence_inter G a c hac, incidence_inter G b c hbc,
-      ite_eq_right hna, ite_eq_right hnb]
-    exact ⟨rfl, rfl⟩
-  have huv := Finset.card_union_add_card_inter (G.incidenceFinset a) (G.incidenceFinset b)
-  rw [incidence_inter G a b hab] at huv
-  have hcard : (if G.Adj a b then ({s(a, b)} : Finset (Sym2 V)) else ∅).card =
-      (if G.Adj a b then 1 else 0) := by
-    split_ifs <;> simp
-  rw [hcard, G.card_incidenceFinset_eq_degree, G.card_incidenceFinset_eq_degree] at huv
-  have hshape : touching G {a, b, c} =
-      (G.incidenceFinset a ∪ G.incidenceFinset b) ∪ G.incidenceFinset c := by
-    simp [touching, union_assoc]
-  rw [hshape, Finset.card_union_of_disjoint hdis, G.card_incidenceFinset_eq_degree]
-  omega
+  have hin := internal_triple_card G hab hac hbc
+  simp only [ite_eq_right hna, ite_eq_right hnb, Nat.add_zero] at hin
+  rw [← hin]
+  exact touching_add_internal G hab hac hbc
 
 private theorem internal_triple_le_one {a b c : V} (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
     (internal G {a, b, c}).card ≤ 1 := by
@@ -103,15 +139,15 @@ private theorem internal_triple_le_one {a b c : V} (hna : ¬G.Adj a c) (hnb : ¬
           | exact (hnb hxy.symm).elim
     _ = 1 := Finset.card_singleton _
 
-private def closedNeighbors (v : V) : Finset V :=
+def closedNeighbors (v : V) : Finset V :=
   insert v (G.neighborFinset v)
 
-private theorem card_closedNeighbors (v : V) :
+theorem card_closedNeighbors (v : V) :
     (closedNeighbors G v).card = G.degree v + 1 := by
   rw [closedNeighbors, Finset.card_insert_of_notMem, G.card_neighborFinset_eq_degree]
   simp
 
-private theorem outside_closedNeighbors {a b : V} (h : b ∉ closedNeighbors G a) :
+theorem outside_closedNeighbors {a b : V} (h : b ∉ closedNeighbors G a) :
     a ≠ b ∧ ¬G.Adj a b := by
   simpa [closedNeighbors, eq_comm, not_or] using h
 
@@ -277,7 +313,7 @@ noncomputable section
 
 variable {n k : ℕ}
 
-private theorem card_all_pairs : (univ : Finset (Edge n)).card = n.choose 2 := by
+theorem card_all_pairs : (univ : Finset (Edge n)).card = n.choose 2 := by
   have h : pairs (univ : Finset (Fin n)) = univ := by
     ext e
     simp
@@ -310,10 +346,10 @@ theorem residual_complement_count (Y : Finset (Edge n)) {T : Finset (Fin n)}
     rfl
   simpa only [hsel, homit, hcount] using card_sdiff_add_card_inter P Y
 
-private def omittedGraph (Y : Finset (Edge n)) : SimpleGraph (Fin n) :=
+def omittedGraph (Y : Finset (Edge n)) : SimpleGraph (Fin n) :=
   SimpleGraph.fromEdgeSet {z | ∃ e ∈ Y, z.toFinset = e.val}
 
-private theorem omitted_mem (Y : Finset (Edge n)) (z : Sym2 (Fin n)) :
+theorem omitted_mem (Y : Finset (Edge n)) (z : Sym2 (Fin n)) :
     z ∈ (omittedGraph Y).edgeFinset ↔ ∃ e ∈ Y, z.toFinset = e.val := by
   rw [SimpleGraph.mem_edgeFinset, omittedGraph, SimpleGraph.edgeSet_fromEdgeSet]
   refine ⟨And.left, ?_⟩
@@ -360,6 +396,24 @@ private theorem card_omitted_filter (Y : Finset (Edge n)) (P : Finset (Fin n) �
     have hv : z.val.toFinset = y.val := congrArg Subtype.val h
     exact ⟨z.val, mem_filter.mpr ⟨z.property, hv ▸ (mem_filter.mp hy).2⟩, h⟩
 
+theorem omitted_degree (Y : Finset (Edge n)) (v : Fin n) :
+    (omittedGraph Y).degree v = (Y.filter (fun e => v ∈ e.val)).card := by
+  rw [← (omittedGraph Y).card_incidenceFinset_eq_degree,
+    (omittedGraph Y).incidenceFinset_eq_filter]
+  simp_rw [← Sym2.mem_toFinset]
+  exact card_omitted_filter Y (fun T => v ∈ T)
+
+theorem omitted_internal (Y : Finset (Edge n)) (T : Finset (Fin n)) :
+    (DegreeTriple.internal (omittedGraph Y) T).card = (Y ∩ pairs T).card := by
+  rw [DegreeTriple.internal, card_omitted_filter Y (fun S => S ⊆ T)]
+  congr 1
+  ext e
+  simp [mem_pairs]
+
+theorem omitted_card (Y : Finset (Edge n)) :
+    (omittedGraph Y).edgeFinset.card = Y.card := by
+  simpa only [Fintype.card_coe] using Fintype.card_congr (omittedEquiv Y)
+
 private theorem active_of_internal_le_one (Y : Finset (Edge n)) {T : Finset (Fin n)}
     (hT : T.card = 3) (hI : (DegreeTriple.internal (omittedGraph Y) T).card ≤ 1) :
     2 ≤ ((univ \ Y).filter fun e => e.val ⊆ T).card := by
@@ -375,7 +429,7 @@ private theorem active_of_internal_le_one (Y : Finset (Edge n)) {T : Finset (Fin
   change _ + (DegreeTriple.internal (omittedGraph Y) T).card = _ at h
   omega
 
-private theorem touching_count (Y : Finset (Edge n)) (T : Finset (Fin n)) :
+theorem touching_count (Y : Finset (Edge n)) (T : Finset (Fin n)) :
     (DegreeTriple.touching (omittedGraph Y) T).card + (residual Y T).card = Y.card := by
   have htouch : DegreeTriple.touching (omittedGraph Y) T =
       (omittedGraph Y).edgeFinset.filter (fun z => ¬ Disjoint z.toFinset T) := by
