@@ -6,7 +6,6 @@ url: https://arxiv.org/abs/2612.25511v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order
-  - D5/S3/Combinatorics/Graph/Betweenness/MostafaSmallGraphs.result
 ---
 
 # Mostafa Problem 4 on minimum order at degree diversity two
