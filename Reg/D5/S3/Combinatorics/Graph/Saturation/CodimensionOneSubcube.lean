@@ -1,5 +1,9 @@
+import D5.S3.Combinatorics.Graph.Hypercube
 import D5.S3.Combinatorics.Graph.Saturation.CodimensionOneSubcube
+import D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 import LeanInformationAuditInterface.Contract.Registration
+import Mathlib.Combinatorics.SimpleGraph.Copy
+import Mathlib.InformationTheory.Hamming
 import Reg.Support.SingleDependentReadout
 
 /-! The retained edge count as a readout of a spanning subgraph. -/

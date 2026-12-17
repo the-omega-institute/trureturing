@@ -23,4 +23,5 @@ To attain the bound, delete a direction-zero edge at each unit word in the remai
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Saturation/CodimensionOneSubcube.codimension_one_saturation`
+- Dependency: [D5/S3/Combinatorics/Graph/Hypercube](../Hypercube.md)
 - Dependency: [D5/S3/Combinatorics/Hamming/InducedSubcubes](../../Hamming/InducedSubcubes.md)

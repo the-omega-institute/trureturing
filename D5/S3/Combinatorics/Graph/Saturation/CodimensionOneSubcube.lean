@@ -11,6 +11,9 @@ import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Data.Sym.Sym2
+import Mathlib.InformationTheory.Hamming
+import D5.S3.Combinatorics.Graph.Hypercube
 import D5.S3.Combinatorics.Hamming.InducedSubcubes
 import Mathlib.Combinatorics.SimpleGraph.Copy
 
@@ -279,15 +282,8 @@ private theorem copy_eq_of_range {m d : ℕ} (f g : Vertex m → Vertex d)
     exact mem_image.mpr ⟨{x,y}, pair_edge_iff.mpr hxy, by simp [hx, hy]⟩
   apply eq_of_subset_of_card_le hs
   have cardinal (a : Vertex m → Vertex d) (ha : Function.Injective a) :
-      (embeddedCube a).card = (cubeEdges m).card := by
-    apply card_image_of_injOn
-    intro x _ y _ hxy
-    change x.image a = y.image a at hxy
-    ext u
-    have hm (s : Finset (Vertex m)) : a u ∈ s.image a ↔ u ∈ s := by
-      rw [mem_image]
-      exact ⟨fun ⟨v, hv, hvu⟩ => ha hvu ▸ hv, fun hu => ⟨u, hu, rfl⟩⟩
-    rw [← hm x, ← hm y, hxy]
+      (embeddedCube a).card = (cubeEdges m).card :=
+    card_image_of_injective _ (Finset.image_injective ha)
   rw [cardinal f hfi, cardinal g hgi]
 
 private theorem codimension_one_copies {m : ℕ} (c : EdgeSet (m + 1)) :
@@ -551,46 +547,9 @@ private theorem facet_saturation_exact {m : ℕ} (hm : 2 ≤ m) :
 private theorem sym2_toFinset_injective {α : Type*} [DecidableEq α] :
     Function.Injective (Sym2.toFinset : Sym2 α → Finset α) := by
   intro a b h
-  induction a using Sym2.inductionOn with
-  | _ x y =>
-    induction b using Sym2.inductionOn with
-    | _ u v =>
-      rw [Sym2.toFinset_mk_eq, Sym2.toFinset_mk_eq] at h
-      have memx : x ∈ ({u,v} : Finset α) := h ▸ (by simp)
-      have memy : y ∈ ({u,v} : Finset α) := h ▸ (by simp)
-      have memu : u ∈ ({x,y} : Finset α) := h.symm ▸ (by simp)
-      have memv : v ∈ ({x,y} : Finset α) := h.symm ▸ (by simp)
-      simp only [mem_insert, mem_singleton] at memx memy memu memv
-      rcases memx with rfl | rfl <;> rcases memy with rfl | rfl
-      · rcases memv with rfl | rfl <;> rfl
-      · rfl
-      · exact Sym2.eq_swap
-      · rcases memu with rfl | rfl <;> rfl
-
-private theorem cube_edges_card (d : ℕ) : (cubeEdges d).card = d * 2 ^ (d - 1) := by
-  classical
-  let G := D5.S3.Combinatorics.Graph.Hypercube.hypercube d
-  have h : G.edgeFinset.image Sym2.toFinset = cubeEdges d := by
-    ext e
-    constructor
-    · intro he
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp he
-      induction p using Sym2.inductionOn with
-      | _ u v =>
-        rw [Sym2.toFinset_mk_eq]
-        exact pair_edge_iff.mpr (SimpleGraph.mem_edgeFinset.mp hp)
-    · intro he
-      obtain ⟨u,v,huv,rfl⟩ := edge_mem.mp he
-      exact mem_image.mpr ⟨s(u,v), SimpleGraph.mem_edgeFinset.mpr huv, Sym2.toFinset_mk_eq⟩
-  rw [← h, card_image_of_injective _ sym2_toFinset_injective]
-  exact D5.S3.Combinatorics.Graph.Hypercube.hypercube_edge_count d
-
-private theorem facet_saturation_formula (d : ℕ) (hd : 3 ≤ d) :
-    HasSaturationNumber (cubeEdges d) (embeddedCubes d (d - 1)) (d * 2 ^ (d - 1) - (d + 1)) := by
-  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
-  have h := facet_saturation_exact (m := m) (by omega)
-  rw [cube_edges_card] at h
-  simpa [Nat.succ_eq_add_one, Nat.add_assoc] using h
+  apply Sym2.ext
+  intro x
+  rw [← Sym2.mem_toFinset, ← Sym2.mem_toFinset, h]
 
 private def view {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
     Finset (Finset V) :=
@@ -647,6 +606,21 @@ private theorem view_cube (d : ℕ) : view (hypercube d) = cubeEdges d := by
   · intro he
     obtain ⟨u,v,huv,rfl⟩ := edge_mem.mp he
     exact (pair_view _).mpr huv
+
+private theorem view_card {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
+    (view G).card = G.edgeFinset.card :=
+  card_image_of_injective _ sym2_toFinset_injective
+
+private theorem cube_edges_card (d : ℕ) : (cubeEdges d).card = d * 2 ^ (d - 1) := by
+  rw [← view_cube, view_card]
+  exact D5.S3.Combinatorics.Graph.Hypercube.hypercube_edge_count d
+
+private theorem facet_saturation_formula (d : ℕ) (hd : 3 ≤ d) :
+    HasSaturationNumber (cubeEdges d) (embeddedCubes d (d - 1)) (d * 2 ^ (d - 1) - (d + 1)) := by
+  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
+  have h := facet_saturation_exact (m := m) (by omega)
+  rw [cube_edges_card] at h
+  simpa [Nat.succ_eq_add_one, Nat.add_assoc] using h
 
 private def restrictedGraph {V : Type} [Fintype V] [DecidableEq V] (F : Finset (Finset V)) :
     SimpleGraph V where
@@ -723,10 +697,6 @@ private theorem sat_maximal {d m : ℕ} (G : SimpleGraph (Vertex d)) :
         exact hn (view_le.mpr hm (hv ▸ mem_insert_self e (view G)))
       have hh := (graph_copy_iff H hH).mp hc
       rwa [hv] at hh
-
-private theorem view_card {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) :
-    (view G).card = G.edgeFinset.card :=
-  card_image_of_injective _ sym2_toFinset_injective
 
 /-- The least number of edges in a spanning subgraph of Q_d maximal subject to
 containing no ordinary copy of Q_(d-1). -/
