@@ -29,5 +29,8 @@ internal sealed class AlikhaniSoltaniSquareAutomorphismRefutationDocument : IScr
                 Blocks(
                     Paragraph(Text("Take the cycle 0–1–2–3–4–5–0 and attach leaf 6 at 0. The two sides are {0,2,4} and {1,3,5,6}. For each target vertex the certified distance label can decrease by at most one along an edge, and every other vertex has an adjacent vertex whose label is one less. This bounds the length of every Mathlib walk from below and constructs one of the stated length. The eccentricities in vertex order are 3, 3, 3, 4, 3, 3, 4, giving radius 3 and diameter 4.")),
                     Paragraph(Text("On the first six vertices, the square omits exactly the three opposite pairs 03, 14, and 25. The permutation (0 1)(3 4) preserves those pairs as a set and preserves the square neighbors {0,1,5} of vertex 6. The same permutation sends the original edge 06 to the nonedge 16. The two independent negations use 3 < 4 ≤ 2·3 − 2 for clause (i) and the bipartition with 3 > 2 for clause (ii)."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alikhani-soltani-2016-square-automorphisms"),
+                    ResolutionKind.Refuted))), []));
 }
