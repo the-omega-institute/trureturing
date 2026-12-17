@@ -241,7 +241,7 @@ jobs:
       - name: Verify the assembled Truth archive before upload
         id: verify
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-assets
       - name: Save the prepared Scribe resources
@@ -356,7 +356,7 @@ jobs:
           global-json-file: truth-workflow/global.json
       - name: Verify the public archive and its external record
         id: archive
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-public-mirror
           digest: ${{ steps.public.outputs.digest }}
