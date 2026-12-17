@@ -1071,6 +1071,135 @@ private theorem cap_two_impossible_of_sparse (hn : 98 ≤ Fintype.card V)
     have hdc := (mem_filter.mp hc).2
     omega
 
+open scoped Classical in
+private theorem cap_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a : V} (ha : G.IsUniversal a)
+    {c : ℕ} (hcap : ActiveTouchCap G (c + 3)) :
+    ActiveTouchCap (G.induce ({a} : Set V)ᶜ) c := by
+  intro T hT hI
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+  obtain ⟨hi, ht⟩ :=
+    triple_counts_induce_without_universal G (degree_induce_without_universal G ha) hxy hxz hyz
+  have h := hcap {x.val, y.val, z.val}
+    (by simp [Subtype.val_injective.ne hxy, Subtype.val_injective.ne hxz,
+      Subtype.val_injective.ne hyz]) (by rwa [hi])
+  omega
+
+open scoped Classical in
+private theorem card_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a : V} (ha : G.IsUniversal a) :
+    (G.induce ({a} : Set V)ᶜ).edgeFinset.card = G.edgeFinset.card - (Fintype.card V - 1) := by
+  rw [G.card_edgeFinset_induce_compl_singleton, G.card_edgeFinset_deleteIncidenceSet,
+    (G.degree_eq_card_sub_one a).mpr ha]
+
+open scoped Classical in
+private theorem cap_eight_impossible_of_two_universal {n : ℕ} (hn : 100 ≤ n)
+    (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
+    {b : Leaves a} (hb : (G.induce ({a} : Set (Fin n))ᶜ).IsUniversal b)
+    (hlo : 2 * n ≤ G.edgeFinset.card)
+    (hhi : G.edgeFinset.card ≤ 2 * n - 3 + (n - 2) / 2)
+    (hcap : ActiveTouchCap G 8) : False := by
+  let H := G.induce ({a} : Set (Fin n))ᶜ
+  let R := H.induce ({b} : Set (Leaves a))ᶜ
+  have hH : H.edgeFinset.card = G.edgeFinset.card - (n - 1) := by
+    rw [card_induce_without_universal G ha, Fintype.card_fin]
+  have hR : R.edgeFinset.card = H.edgeFinset.card - (n - 2) := by
+    have h := card_induce_without_universal H hb
+    rw [card_leaves] at h
+    simp only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset] at h ⊢
+    omega
+  have horder : Fintype.card (↥(({b} : Set (Leaves a))ᶜ)) = n - 2 := by
+    rw [Fintype.card_compl_set, Fintype.card_unique (α := ↥({b} : Set (Leaves a))), card_leaves]
+    omega
+  have hcapH : ActiveTouchCap H 5 := cap_induce_without_universal G ha hcap
+  have hcapR : ActiveTouchCap R 2 := cap_induce_without_universal H hb hcapH
+  exact cap_two_impossible_of_sparse R (by rw [horder]; omega) (by rw [hR, hH]; omega)
+    (by rw [hR, hH, horder]; omega) hcapR
+
+open scoped Classical in
+private theorem cap_eight_impossible_of_dense {n : ℕ} (hn : 100 ≤ n)
+    (G : SimpleGraph (Fin n)) (hlo : 2 * n ≤ G.edgeFinset.card)
+    (hhi : G.edgeFinset.card ≤ 2 * n - 4 + (n - 2) / 2)
+    (hcap : ActiveTouchCap G 8) : False := by
+  by_cases hu : ∃ a, G.IsUniversal a
+  · obtain ⟨a, ha⟩ := hu
+    let H := G.induce ({a} : Set (Fin n))ᶜ
+    by_cases hsecond : ∃ b, H.IsUniversal b
+    · obtain ⟨b, hb⟩ := hsecond
+      exact cap_eight_impossible_of_two_universal hn G ha hb hlo (by omega) hcap
+    · push Not at hsecond
+      have hH : H.edgeFinset.card = G.edgeFinset.card - (n - 1) := by
+        rw [card_induce_without_universal G ha, Fintype.card_fin]
+      exact cap_five_impossible_of_dense_no_universal H (by rw [card_leaves]; omega)
+        (by rw [card_leaves, hH]; omega) (by rw [card_leaves, hH]; omega)
+        (cap_induce_without_universal G ha hcap) hsecond
+  push Not at hu
+  by_cases hall : ∀ a : Fin n,
+      ∃ T : Finset (Fin n), T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1
+  · exact cap_eight_impossible_of_all_active G (by simpa) (by simpa) hcap hall
+  push Not at hall
+  obtain ⟨a, ha⟩ := hall
+  have hna : ¬ ∀ b, a ≠ b → G.Adj a b := hu a
+  push Not at hna
+  obtain ⟨b, hab, hnab⟩ := hna
+  have hcross (x : Fin n) (hax : a ≠ x) (hbx : b ≠ x) : G.Adj a x ∧ G.Adj b x := by
+    by_contra h
+    have hi := internal_triple_card G hab hax hbx
+    rw [ite_eq_right hnab, Nat.zero_add] at hi
+    have hlarge := ha {a, b, x} (by simp [hab, hax, hbx]) (mem_insert_self _ _)
+    have hI : (internal G {a, b, x}).card ≤ 1 := by
+      rw [hi]
+      split_ifs with hax' hbx'
+      · exact (h ⟨hax', hbx'⟩).elim
+      all_goals decide
+    omega
+  -- Adding the center edge leaves the degrees and adjacencies of the leaves intact.
+  let H := G ⊔ SimpleGraph.edge a b
+  let _ : DecidableRel H.Adj := Classical.decRel _
+  have hHa : H.IsUniversal a := by
+    intro x hax
+    by_cases h : x = b
+    · subst x
+      exact Or.inr ((SimpleGraph.edge_adj _ _ _ _).mpr ⟨Or.inl ⟨rfl, rfl⟩, hab⟩)
+    · exact Or.inl (hcross x hax (Ne.symm h)).1
+  have hHb' : H.IsUniversal b := by
+    intro v hbv
+    by_cases h : v = a
+    · subst v
+      exact (hHa hab).symm
+    · exact Or.inl (hcross v (Ne.symm h) hbv).2
+  let b' : Leaves a := ⟨b, hab.symm⟩
+  have hHb : (H.induce ({a} : Set (Fin n))ᶜ).IsUniversal b' := by
+    intro x hbx
+    exact hHb' (fun h => hbx (Subtype.ext h))
+  have hH : H.edgeSet.ncard = G.edgeSet.ncard + 1 := by
+    simpa only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset] using
+      G.card_edgeFinset_sup_edge hnab hab
+  have hadj {x y : Fin n} (hxa : x ≠ a) (hxb : x ≠ b) : H.Adj x y ↔ G.Adj x y := by
+    simp [H, SimpleGraph.sup_adj, SimpleGraph.edge_adj, hxa, hxb]
+  have hdeg {x : Fin n} (hxa : x ≠ a) (hxb : x ≠ b) : H.degree x = G.degree x := by
+    rw [← H.card_neighborFinset_eq_degree, ← G.card_neighborFinset_eq_degree]
+    congr 1
+    ext y
+    rw [H.mem_neighborFinset, G.mem_neighborFinset, hadj hxa hxb]
+  have hcapH : ActiveTouchCap H 8 := by
+    intro T hT hI
+    obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+    obtain ⟨hxa, hya, hza⟩ := active_triple_avoids_center H hHa hxy hxz hyz hI
+    obtain ⟨hxb, hyb, hzb⟩ := active_triple_avoids_center H hHb' hxy hxz hyz hI
+    have hi : (internal H {x, y, z}).card = (internal G {x, y, z}).card := by
+      simp only [internal_triple_card _ hxy hxz hyz, hadj hxa hxb, hadj hya hyb]
+    have ht := touching_add_internal H hxy hxz hyz
+    rw [hi, hdeg hxa hxb, hdeg hya hyb, hdeg hza hzb] at ht
+    have ht' := touching_add_internal G hxy hxz hyz
+    have h := hcap {x, y, z} hT (by rw [hi] at hI; exact hI)
+    omega
+  simp only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset] at hlo hhi
+  apply cap_eight_impossible_of_two_universal hn H hHa hHb _ _ hcapH
+  all_goals
+    simp only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset, hH]
+    omega
+
 end ExtendedTwoCenter
 
 end
