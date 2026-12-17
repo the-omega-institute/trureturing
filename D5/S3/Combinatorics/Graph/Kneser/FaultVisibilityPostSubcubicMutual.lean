@@ -275,13 +275,11 @@ private theorem card_leaves (a : Fin n) : Fintype.card (Leaves a) = n - 1 := by
   congr 1
 
 open scoped Classical in
-private theorem degree_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) {a : V} (ha : G.IsUniversal a)
-    (x : ↥(({a} : Set V)ᶜ)) :
-    G.degree x.val = (G.induce ({a} : Set V)ᶜ).degree x + 1 := by
+private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
+    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 := by
   have hxa : x.val ≠ a := x.property
   have hmem : a ∈ G.neighborFinset x.val := (G.mem_neighborFinset _ _).mpr (ha hxa.symm).symm
-  have hset : G.neighborFinset x.val ∩ (({a} : Set V)ᶜ).toFinset =
+  have hset : G.neighborFinset x.val ∩ (({a} : Set (Fin n))ᶜ).toFinset =
       (G.neighborFinset x.val).erase a := by
     ext v
     simp [and_comm]
@@ -292,18 +290,9 @@ private theorem degree_induce_without_universal {V : Type*} [Fintype V] [Decidab
   omega
 
 open scoped Classical in
-private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
-    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 :=
-  degree_induce_without_universal G ha x
-
-open scoped Classical in
-private theorem triple_counts_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) {a : V}
-    (hdegree : ∀ x : ↥(({a} : Set V)ᶜ),
-      G.degree x.val = (G.induce ({a} : Set V)ᶜ).degree x + 1)
-    {x y z : ↥(({a} : Set V)ᶜ)}
-    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    let H := G.induce ({a} : Set V)ᶜ
+private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
+    (ha : G.IsUniversal a) {x y z : Leaves a} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    let H := G.induce ({a} : Set (Fin n))ᶜ
     (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
       (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 := by
   intro H
@@ -316,19 +305,11 @@ private theorem triple_counts_induce_without_universal {V : Type*} [Fintype V] [
   refine ⟨hi, ?_⟩
   have h := touching_add_internal G hxy' hxz' hyz'
   have h' := touching_add_internal H hxy hxz hyz
-  have hdx : G.degree x.val = H.degree x + 1 := hdegree x
-  have hdy : G.degree y.val = H.degree y + 1 := hdegree y
-  have hdz : G.degree z.val = H.degree z + 1 := hdegree z
+  have hdx : G.degree x.val = H.degree x + 1 := leaf_degree G ha x
+  have hdy : G.degree y.val = H.degree y + 1 := leaf_degree G ha y
+  have hdz : G.degree z.val = H.degree z + 1 := leaf_degree G ha z
   rw [hi, hdx, hdy, hdz] at h
   omega
-
-open scoped Classical in
-private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
-    (ha : G.IsUniversal a) {x y z : Leaves a} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    let H := G.induce ({a} : Set (Fin n))ᶜ
-    (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
-      (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 :=
-  triple_counts_induce_without_universal G (leaf_degree G ha) hxy hxz hyz
 
 open scoped Classical in
 private theorem active_triple_avoids_center (G : SimpleGraph (Fin n)) {a x y z : Fin n}
@@ -1070,6 +1051,49 @@ private theorem cap_two_impossible_of_sparse (hn : 98 ≤ Fintype.card V)
     have hdb := (mem_filter.mp hb).2
     have hdc := (mem_filter.mp hc).2
     omega
+
+open scoped Classical in
+private theorem degree_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a : V} (ha : G.IsUniversal a)
+    (x : ↥(({a} : Set V)ᶜ)) :
+    G.degree x.val = (G.induce ({a} : Set V)ᶜ).degree x + 1 := by
+  have hxa : x.val ≠ a := x.property
+  have hmem : a ∈ G.neighborFinset x.val := (G.mem_neighborFinset _ _).mpr (ha hxa.symm).symm
+  have hset : G.neighborFinset x.val ∩ (({a} : Set V)ᶜ).toFinset =
+      (G.neighborFinset x.val).erase a := by
+    ext v
+    simp [and_comm]
+  have h := congrArg Finset.card (G.map_neighborFinset_induce x)
+  rw [hset, card_map, card_erase_of_mem hmem, SimpleGraph.card_neighborFinset_eq_degree,
+    SimpleGraph.card_neighborFinset_eq_degree] at h
+  have hd : 0 < G.degree x.val := (ha hxa.symm).degree_pos_right
+  omega
+
+open scoped Classical in
+private theorem triple_counts_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) {a : V}
+    (hdegree : ∀ x : ↥(({a} : Set V)ᶜ),
+      G.degree x.val = (G.induce ({a} : Set V)ᶜ).degree x + 1)
+    {x y z : ↥(({a} : Set V)ᶜ)}
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    let H := G.induce ({a} : Set V)ᶜ
+    (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
+      (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 := by
+  intro H
+  have hxy' := Subtype.val_injective.ne hxy
+  have hxz' := Subtype.val_injective.ne hxz
+  have hyz' := Subtype.val_injective.ne hyz
+  have hi : (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card := by
+    rw [internal_triple_card G hxy' hxz' hyz', internal_triple_card H hxy hxz hyz]
+    congr 2
+  refine ⟨hi, ?_⟩
+  have h := touching_add_internal G hxy' hxz' hyz'
+  have h' := touching_add_internal H hxy hxz hyz
+  have hdx : G.degree x.val = H.degree x + 1 := hdegree x
+  have hdy : G.degree y.val = H.degree y + 1 := hdegree y
+  have hdz : G.degree z.val = H.degree z + 1 := hdegree z
+  rw [hi, hdx, hdy, hdz] at h
+  omega
 
 open scoped Classical in
 private theorem cap_induce_without_universal {V : Type*} [Fintype V] [DecidableEq V]
