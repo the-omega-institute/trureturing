@@ -106,66 +106,78 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
-    - name: Restore completed native outputs from the verified prior run
-      if: github.ref_protected && github.event_name == 'workflow_dispatch'
+    - id: prior
+      name: Bind an existing complete layer to its source and original job
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         STAGE: ${{ inputs.stage }}
       run: |
         set -euo pipefail
-        issuer=bc6f3117b45f2e6f1a29e59c944cfdd2f2578a0f
-        prior=48879293128
         test "$GITHUB_REF_PROTECTED" = true
-        test "$GITHUB_REF" = refs/heads/integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests
         test "$GITHUB_REPOSITORY" = the-omega-institute/trureturing
-        test "$RUNNER_OS" = Linux
-        test "$RUNNER_ARCH" = ARM64
+        test "$GITHUB_REF_NAME" = integration-ci-sparse-handoff-seed-b8d7839bca3a-tests
+        test "$GITHUB_EVENT_NAME" = workflow_dispatch
+        test "$GITHUB_SHA" = "$GITHUB_WORKFLOW_SHA"
         test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        test "$RUNNER_OS/$RUNNER_ARCH" = Linux/ARM64
         test -z "${LEAN_LAYER_TARGETS:-}"
-        git fetch --quiet --no-tags --depth=1 origin "$issuer"
-        test "$(git diff --name-only "$issuer" HEAD)" = .github/actions/lean-compile-layer/action.yml
-        tmp="$(mktemp -d "$RUNNER_TEMP/prior-outputs.XXXXXXXX")"
-        trap 'rm -rf "$tmp"' EXIT
-        gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$prior/artifacts?per_page=100" |
-          jq -c --arg prefix "lean-compile-progress-$prior-$STAGE-" --arg sha "$issuer" --arg branch "$GITHUB_REF_NAME" '
-            [.[].artifacts[] | select(.name | startswith($prefix)) |
-              select(.expired == false and .workflow_run.id == 48879293128 and .workflow_run.head_sha == $sha and
-                     .workflow_run.head_branch == $branch and .workflow_run.repository_id == 1296799024 and .workflow_run.head_repository_id == 1296799024) |
-              [.name,.id,.size_in_bytes,.digest]] | sort_by(.[0] | split("-")[-2:] | map(tonumber)) | .[]' > "$tmp/expected"
         case "$STAGE" in
-          common) manifest=9c73f49af5835cf57e94f92bba2244afc500342dce7c19c317c2dd1512488971 ;;
-          0) manifest=223f8381567a58b8a7e32b80ca01a9257addddd13eef178009faf6fb3257db59 ;;
-          1) manifest=7ddee4a175a39154f65ca42f32fa9e0f30e393dde1a4f35fffbcae3043ed977d ;;
-          2) manifest=517c67b4baaf49ad066165d0f5527d8601d5b2a836221d89a255a7c3c03135db ;;
-          3) manifest=9fbd1b1849e4e97e1b52a51467221a14fb6e551d23c58d5e150f2d956cbbd914 ;;
+          3) expected='{"id":17063682995,"name":"lean-compile-49683124846-3","digest":"sha256:26cdeb6ba3dd10bf12880f850e1913acd50bf636f420dfa981d6e4c521264b60","size_in_bytes":4173865304,"workflow_run":{"head_branch":"integration-ci-sparse-handoff-long-stage3-b8d7839bca3a-tests","head_repository_id":1296799024,"head_sha":"5f176439e68c75107de8cbc4b8f3c4dc175d9ef8","id":49683124846,"repository_id":1296799024}}' ;;
+          common) expected='{"id":16692886386,"name":"lean-compile-49151969993-common","digest":"sha256:39f052f2b93e2919ffbf3e5d5fa217b395ce424c2e0e2aab02afdb20c24194c5","size_in_bytes":4077316212,"workflow_run":{"head_branch":"integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests","head_repository_id":1296799024,"head_sha":"b8d7839bca3a50ebedba35cc02d319064bed2370","id":49151969993,"repository_id":1296799024}}' ;;
+          0) expected='{"id":16938100304,"name":"lean-compile-49151969993-0","digest":"sha256:2b4eb497001e4f8d5632216f1701bbb7a1d7aa6ba0e31fb0686c1f6e1469bc53","size_in_bytes":4246992965,"workflow_run":{"head_branch":"integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests","head_repository_id":1296799024,"head_sha":"b8d7839bca3a50ebedba35cc02d319064bed2370","id":49151969993,"repository_id":1296799024}}' ;;
+          1) expected='{"id":16877260599,"name":"lean-compile-49151969993-1","digest":"sha256:baffd61e422578ebf3439af15e41b8558f12a3066be567174ab177ac82fc7d7f","size_in_bytes":8235457239,"workflow_run":{"head_branch":"integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests","head_repository_id":1296799024,"head_sha":"b8d7839bca3a50ebedba35cc02d319064bed2370","id":49151969993,"repository_id":1296799024}}' ;;
+          2) expected='{"id":16701475034,"name":"lean-compile-49151969993-2","digest":"sha256:2bd003993485dd2dfd2481fb7e2a228d3f753e38283c08d23d32599c3b57ff32","size_in_bytes":2750626515,"workflow_run":{"head_branch":"integration-ci-sparse-handoff-ordinary-common-141b37377eb1-tests","head_repository_id":1296799024,"head_sha":"b8d7839bca3a50ebedba35cc02d319064bed2370","id":49151969993,"repository_id":1296799024}}' ;;
           *) exit 2 ;;
         esac
-        test "$(sha256sum "$tmp/expected" | cut -d' ' -f1)" = "$manifest"
-        project="$(printf '["%s","%s",[]]' "$issuer" "$STAGE" | sha256sum | cut -d' ' -f1)"
-        deps="$(git ls-tree HEAD -- lean-toolchain lake-manifest.json | sha256sum | cut -d' ' -f1)"
-        profile=Meta/compile-progress
-        mise -C "$profile" install http:trureturing-compiler-cache
-        binary="$(mise -C "$profile" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
-        while read -r row; do
-          id="$(jq -r '.[1]' <<< "$row")"
-          size="$(jq -r '.[2]' <<< "$row")"
-          digest="$(jq -r '.[3]' <<< "$row")"
-          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$tmp/input.zip"
-          test "$(stat -c %s "$tmp/input.zip")" = "$size"
-          test "sha256:$(sha256sum "$tmp/input.zip" | cut -d' ' -f1)" = "$digest"
-          test "$(unzip -Z1 "$tmp/input.zip" | sort)" = "$(printf 'manifest.json\noutputs.tar.gz')"
-          unzip -p "$tmp/input.zip" manifest.json > "$tmp/manifest.json"
-          jq -e --arg sha "$issuer" --arg ref "$GITHUB_REF" --arg run "$prior" --arg project "$project" --arg deps "$deps" '
-            .identity == {GITHUB_REF:$ref,GITHUB_SHA:$sha,GITHUB_RUN_ID:$run,GITHUB_REPOSITORY:"the-omega-institute/trureturing",RUNNER_OS:"Linux",RUNNER_ARCH:"ARM64"} and
-            .seeds == {PROJECT_SEED:$project,DEPENDENCY_SEED:$deps} and .files > 0' "$tmp/manifest.json" >/dev/null
-          unzip -p "$tmp/input.zip" outputs.tar.gz > "$tmp/outputs.tar.gz"
-          # The reader verifies the original signed identity. The checked-out source never changes.
-          env GITHUB_SHA="$issuer" GITHUB_RUN_ID="$prior" PROJECT_SEED="$project" DEPENDENCY_SEED="$deps" \
-            "$binary" compiler-progress restore "$GITHUB_WORKSPACE" "$tmp" > "$tmp/result"
-          grep -F "LEAN_REPORT_PROGRESS restored=$(jq -r .files "$tmp/manifest.json") bytes=" "$tmp/result"
-          printf 'ROW36_CHECKPOINT stage=%s id=%s digest=%s issuer=%s\n' "$STAGE" "$id" "$digest" "$issuer"
-        done < "$tmp/expected"
+        id="$(jq -r .id <<< "$expected")"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" | jq -e --argjson expected "$expected" '
+          .expired == false and ({id,name,digest,size_in_bytes,workflow_run} == $expected)'
+        echo "artifact=$id" >> "$GITHUB_OUTPUT"
+        echo "run=$(jq -r .workflow_run.id <<< "$expected")" >> "$GITHUB_OUTPUT"
+    - name: Check out the exact compiler inputs that produced the layer
+      uses: actions/checkout@v5
+      with:
+        ref: b8d7839bca3a50ebedba35cc02d319064bed2370
+        path: build/row36-issuer
+        persist-credentials: false
+    - uses: actions/download-artifact@v8
+      with:
+        artifact-ids: ${{ steps.prior.outputs.artifact }}
+        run-id: ${{ steps.prior.outputs.run }}
+        repository: the-omega-institute/trureturing
+        github-token: ${{ github.token }}
+        merge-multiple: true
+        path: ${{ runner.temp }}/row36-issuer-layer
+        digest-mismatch: error
+    - name: Recover the original layer before the new seed's regular stage build
+      shell: bash
+      env:
+        STAGE: ${{ inputs.stage }}
+      run: |
+        set -euo pipefail
+        issuer=build/row36-issuer
+        test "$(git -C "$issuer" rev-parse HEAD)" = b8d7839bca3a50ebedba35cc02d319064bed2370
+        inputs() {
+          git -C "$1" ls-tree -r HEAD | awk -F '\t' '
+            $2 != ".github/actions/lean-compile-layer/action.yml" &&
+            $2 != ".github/actions/lean-cache-release-seed/action.yml" &&
+            $2 != "Meta/compile-layer-verify/mise.toml"'
+        }
+        inputs . > "$RUNNER_TEMP/seed-tree"
+        inputs "$issuer" > "$RUNNER_TEMP/issuer-tree"
+        cmp "$RUNNER_TEMP/seed-tree" "$RUNNER_TEMP/issuer-tree"
+        directory="$RUNNER_TEMP/row36-issuer-layer"
+        (
+          cd "$issuer"
+          python3 .github/scripts/install-tools.py
+          lake -d Reg env true
+          python3 tools/scripts/worktree/lean_compile_layers.py recover --stage "$STAGE" --artifacts "$directory"
+        )
+        rm -- "$directory/$STAGE.tar.gz"
+        mkdir -p .lake/build
+        cp -al --remove-destination "$issuer/.lake/build/." .lake/build/
+        rm -rf -- "$issuer"
         test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
         bin="$RUNNER_TEMP/row36-bin"
         mkdir -p "$bin"
