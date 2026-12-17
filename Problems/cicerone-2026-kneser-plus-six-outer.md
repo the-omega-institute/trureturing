@@ -43,11 +43,15 @@ and attainment at order $k+6$ follow by controlling these omissions.
 Thin a putative larger selection to exactly $k+7$ omissions.
 Each vertex lies in an active triple because some pair of other
 vertices is selected. An active triple touches at most six omitted
-edges. The degree sum supplies positive-degree vertices outside
-the union of two closed neighborhoods. Extending triples with
-these vertices rules out degrees above four, adjacent or
-nonadjacent pairs of degree-four vertices, and enough other
-high-degree configurations to contradict the degree sum $2(k+7)$.
+edges, so all degrees are at most six. The degree sum $2(k+7)$
+requires at least fourteen vertices of degree at least two and
+a vertex of maximum degree at least three. If the maximum degree
+is at least four, choose two vertices of degree at least two
+outside the closed neighborhood of the maximum-degree vertex.
+The triple has at most one internal omission and touches at
+least seven omitted edges. If the maximum degree is three, the
+two outside vertices can also be chosen nonadjacent, again
+giving an active triple that touches at least seven omissions.
 
 For attainment, omit a disjoint four-vertex clique and a cycle
 on the remaining $n-4$ vertices. An active triple contains at

@@ -211,9 +211,7 @@ def graphOmissions (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Edge
 theorem graphOmissions_card (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (graphOmissions G).card = G.edgeFinset.card := by simp [graphOmissions]
 
-section
-open scoped Classical
-
+open scoped Classical in
 theorem graphOmissions_roundtrip (G : SimpleGraph (Fin n)) :
     omittedGraph (graphOmissions G) = G := by
   ext a b
@@ -230,8 +228,6 @@ theorem graphOmissions_roundtrip (G : SimpleGraph (Fin n)) :
   · intro hab
     let z : ↥G.edgeFinset := ⟨s(a,b), hab⟩
     exact ⟨graphEdgeEmbedding G z, mem_map.mpr ⟨z, mem_attach _ _, rfl⟩, rfl⟩
-
-end
 
 private theorem graphOmissions_degree (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (v : Fin n) :
     ((graphOmissions G).filter (fun e => v ∈ e.val)).card = G.degree v := by

@@ -22,7 +22,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
 
 open Finset DegreeTriple
-open scoped BigOperators Classical
+open scoped BigOperators
 
 noncomputable section
 
@@ -43,12 +43,13 @@ private theorem degree_sum_le_of_degree_le {d n : ℕ} (H : SimpleGraph (Fin n))
 
 
 section
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type*} [Fintype V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 private theorem exists_outside_neighborhoods (S : Finset V) {d : ℕ} (hd : ∀ v, G.degree v ≤ d)
     (a b : V) (hS : 2 * (d + 1) < S.card) :
     ∃ c ∈ S, a ≠ c ∧ b ≠ c ∧ ¬G.Adj a c ∧ ¬G.Adj b c := by
+  classical
   have hcard := card_union_le (closedNeighbors G a) (closedNeighbors G b)
   rw [card_closedNeighbors, card_closedNeighbors] at hcard
   obtain ⟨c, hc, hout⟩ := exists_mem_notMem_of_card_lt_card
@@ -66,6 +67,7 @@ variable {n : ℕ}
 
 private theorem mutual_omissions_forbidden (k : ℕ) (hk : 60 ≤ k) (Y : Finset (Edge (k + 6)))
     (hcard : Y.card = (k + 6) - 2) : ¬ OmissionFeasible Y 2 k := by
+  classical
   intro hY
   let G := omittedGraph Y
   have hd (v : Fin (k + 6)) : G.degree v ≤ 3 := by
@@ -103,6 +105,7 @@ private theorem mutual_omissions_forbidden (k : ℕ) (hk : 60 ≤ k) (Y : Finset
 
 private theorem outer_omissions_forbidden (k : ℕ) (hk : 60 ≤ k) (Y : Finset (Edge (k + 6)))
     (hcard : Y.card = (k + 6) + 1) : ¬ OmissionFeasible Y 1 k := by
+  classical
   intro hY
   have hchoose : Y.card < ((k + 6) - 1).choose 2 := by
     have he : k + 6 - 1 = (k + 4) + 1 := by omega
@@ -196,18 +199,21 @@ private theorem cycle_degree (m : ℕ) (hm : 3 ≤ m) (v : Fin m) :
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 3 := ⟨m - 3, by omega⟩
   exact SimpleGraph.cycleGraph_degree_three_le
 
+open scoped Classical in
 private theorem sum_degree_inl (m : ℕ) (v : Fin 4) :
     (cliqueCycleSum m).degree (Sum.inl v) = 3 := by
   rw [← SimpleGraph.ncard_neighborSet, cliqueCycleSum, SimpleGraph.neighborSet_sum_inl,
     Set.ncard_image_of_injective _ Sum.inl_injective, SimpleGraph.ncard_neighborSet]
   simp
 
+open scoped Classical in
 private theorem sum_degree_inr (m : ℕ) (hm : 3 ≤ m) (v : Fin m) :
     (cliqueCycleSum m).degree (Sum.inr v) = 2 := by
   rw [← SimpleGraph.ncard_neighborSet, cliqueCycleSum, SimpleGraph.neighborSet_sum_inr,
     Set.ncard_image_of_injective _ Sum.inr_injective, SimpleGraph.ncard_neighborSet]
   exact cycle_degree m hm v
 
+open scoped Classical in
 private theorem cliqueCycle_degree (hn : 7 ≤ n) (v : Fin 4 ⊕ Fin (n - 4)) :
     (cliqueCycle n hn).degree (splitVertices n hn v) = (cliqueCycleSum (n - 4)).degree v := by
   have h := SimpleGraph.degree_map_apply (cliqueCycleSum (n - 4))
@@ -217,10 +223,12 @@ private theorem cliqueCycle_degree (hn : 7 ≤ n) (v : Fin 4 ⊕ Fin (n - 4)) :
     ((splitVertices n hn).toEmbedding v)).ncard = _
   simpa only [← SimpleGraph.ncard_neighborSet] using h
 
+open scoped Classical in
 private theorem degree_inl (hn : 7 ≤ n) (v : Fin 4) :
     (cliqueCycle n hn).degree (splitVertices n hn (Sum.inl v)) = 3 :=
   (cliqueCycle_degree hn (Sum.inl v)).trans (sum_degree_inl _ v)
 
+open scoped Classical in
 private theorem degree_inr (hn : 7 ≤ n) (v : Fin (n - 4)) :
     (cliqueCycle n hn).degree (splitVertices n hn (Sum.inr v)) = 2 :=
   (cliqueCycle_degree hn (Sum.inr v)).trans (sum_degree_inr _ (by omega) v)
@@ -230,6 +238,7 @@ private theorem cliqueCycle_adj (hn : 7 ≤ n) (a b : Fin 4 ⊕ Fin (n - 4)) :
       (cliqueCycleSum (n - 4)).Adj a b :=
   SimpleGraph.map_adj_apply
 
+open scoped Classical in
 private theorem cliqueCycle_card (hn : 7 ≤ n) : (cliqueCycle n hn).edgeFinset.card = n + 2 := by
   let C := SimpleGraph.cycleGraph (n - 4)
   let K := SimpleGraph.completeGraph (Fin 4)
@@ -250,6 +259,7 @@ private theorem cliqueCycle_card (hn : 7 ≤ n) : (cliqueCycle n hn).edgeFinset.
   simp only [Fintype.card_sum, SimpleGraph.card_edgeSet] at h
   omega
 
+open scoped Classical in
 private theorem cliqueCycle_touching (hn : 7 ≤ n) (T : Finset (Fin n)) (hT : T.card = 3)
     (ha : (internal (cliqueCycle n hn) T).card ≤ 2) :
     (touching (cliqueCycle n hn) T).card ≤ 7 := by
@@ -267,6 +277,7 @@ private theorem cliqueCycle_touching (hn : 7 ≤ n) (T : Finset (Fin n)) (hT : T
 
 private theorem cliqueCycle_attains_omissions (k : ℕ) (hk : 1 ≤ k) :
     ∃ Y : Finset (Edge (k + 6)), Y.card = k + 8 ∧ OmissionFeasible Y 1 k := by
+  classical
   have hn : 7 ≤ k + 6 := by omega
   let G := cliqueCycle (k + 6) hn
   let Y := graphOmissions G
