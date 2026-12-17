@@ -123,6 +123,143 @@ private theorem universal_of_dense_activeTouchCap (hn : 100 ≤ Fintype.card V)
   have hdc := (mem_filter.mp hc).2
   omega
 
+private theorem residual_pair_bound (hn : 99 ≤ Fintype.card V)
+    (hdense : Fintype.card V - 4 ≤ 2 * G.edgeFinset.card)
+    (he : G.edgeFinset.card < Fintype.card V - 1)
+    {c : ℕ} (hc : c ≤ 5) (hcap : ActiveTouchCap G c) :
+    19 ≤ (univ.filter fun v => 0 < G.degree v).card ∧
+      (∀ x, G.degree x ≤ c - 2) ∧
+      ∀ x y, x ≠ y → G.degree x + G.degree y ≤ c - 1 + (if G.Adj x y then 1 else 0) := by
+  have hne (x : V) : ¬ G.IsUniversal x := by
+    intro hx
+    have h := (G.degree_eq_card_sub_one x).mpr hx
+    have hle := G.degree_le_card_edgeFinset (v := x)
+    omega
+  have hd := degree_le_of_activeTouchCap G hcap (by omega) hne
+  have hd5 (x : V) : G.degree x ≤ 5 := (hd x).trans hc
+  let P : Finset V := univ.filter fun v => 0 < G.degree v
+  have hP : 19 ≤ P.card := by
+    have h := degree_sum_le_of_degree_le (low := 0) G hd5
+    change 2 * G.edgeFinset.card ≤ Fintype.card V * 0 + (5 - 0) * P.card at h
+    omega
+  have hpair (x y : V) (hxy : x ≠ y) :
+      G.degree x + G.degree y ≤ c - 1 + (if G.Adj x y then 1 else 0) := by
+    obtain ⟨z, hz, hxz, hyz, hnxz, hnyz⟩ :=
+      exists_outside_neighborhoods G P x y (by have := hd5 x; have := hd5 y; omega)
+    have ht := touching_triple G hxy hxz hyz hnxz hnyz
+    have h := hcap {x, y, z} (by simp [hxy, hxz, hyz]) (internal_triple_le_one G hnxz hnyz)
+    have hpos := (mem_filter.mp hz).2
+    omega
+  refine ⟨hP, fun x => ?_, hpair⟩
+  obtain ⟨y, hy, hxy, _, hnxy, _⟩ :=
+    exists_outside_neighborhoods G P x x (by have := hd5 x; omega)
+  have h := hpair x y hxy
+  have hpos := (mem_filter.mp hy).2
+  rw [ite_eq_right hnxy, add_zero] at h
+  omega
+
+private theorem residual_edge_bounds (hn : 99 ≤ Fintype.card V)
+    (hdense : Fintype.card V - 4 ≤ 2 * G.edgeFinset.card)
+    (he : G.edgeFinset.card < Fintype.card V - 1)
+    {c : ℕ} (hc : c ≤ 5) (hcap : ActiveTouchCap G c) :
+    (c = 2 → False) ∧
+    (c = 3 → 2 * G.edgeFinset.card ≤ Fintype.card V) ∧
+    (c = 4 → 2 * G.edgeFinset.card ≤ Fintype.card V + 3) ∧
+    (c = 5 → 2 * G.edgeFinset.card ≤ Fintype.card V + 6) := by
+  obtain ⟨hP, hd, hpair⟩ := residual_pair_bound G hn hdense he hc hcap
+  let S : Finset V := {v | 1 < G.degree v}
+  have hS (x : V) : x ∈ S ↔ 1 < G.degree x := by simp [S]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hc2
+    obtain ⟨x, hx⟩ := card_pos.mp (show 0 < (univ.filter fun v => 0 < G.degree v).card by omega)
+    have := (mem_filter.mp hx).2
+    have := hd x
+    omega
+  · intro hc3
+    have h := degree_sum_le_of_degree_le (low := 1) G (fun x => show G.degree x ≤ 1 by
+      have := hd x
+      omega)
+    simpa using h
+  · intro hc4
+    have hd2 (x : V) : G.degree x ≤ 2 := by have := hd x; omega
+    have hcard : S.card ≤ 3 := by
+      by_contra! hlarge
+      obtain ⟨x, hx⟩ := card_pos.mp (show 0 < S.card by omega)
+      have hsub : S ⊆ closedNeighbors G x := by
+        intro y hy
+        by_contra hy'
+        obtain ⟨hxy, hnxy⟩ := outside_closedNeighbors G hy'
+        have h := hpair x y hxy
+        rw [ite_eq_right hnxy, add_zero] at h
+        have := (hS x).mp hx
+        have := (hS y).mp hy
+        omega
+      have h := card_le_card hsub
+      rw [card_closedNeighbors] at h
+      have := hd2 x
+      omega
+    have h := degree_sum_le_of_degree_le (low := 1) G hd2
+    change 2 * G.edgeFinset.card ≤ Fintype.card V * 1 + (2 - 1) * S.card at h
+    omega
+  · intro hc5
+    by_cases hall : ∀ x, G.degree x ≤ 2
+    · have hcard : S.card ≤ 6 := by
+        by_contra! hlarge
+        obtain ⟨x, hx⟩ := card_pos.mp (show 0 < S.card by omega)
+        have hxcard : (closedNeighbors G x).card ≤ 3 := by
+          rw [card_closedNeighbors]
+          have := hall x
+          omega
+        obtain ⟨y, hy, hy'⟩ := exists_mem_notMem_of_card_lt_card
+          (show (closedNeighbors G x).card < S.card by omega)
+        obtain ⟨hxy, hnxy⟩ := outside_closedNeighbors G hy'
+        obtain ⟨z, hz, hxz, hyz, hnxz, hnyz⟩ :=
+          exists_outside_neighborhoods G S x y (by have := hall x; have := hall y; omega)
+        have ht := touching_triple G hxy hxz hyz hnxz hnyz
+        rw [ite_eq_right hnxy, add_zero] at ht
+        have h := hcap {x, y, z} (by simp [hxy, hxz, hyz])
+          (internal_triple_le_one G hnxz hnyz)
+        have := (hS x).mp hx
+        have := (hS y).mp hy
+        have := (hS z).mp hz
+        omega
+      have h := degree_sum_le_of_degree_le (low := 1) G hall
+      change 2 * G.edgeFinset.card ≤ Fintype.card V * 1 + (2 - 1) * S.card at h
+      omega
+    · push Not at hall
+      obtain ⟨a, ha⟩ := hall
+      have ha3 : G.degree a = 3 := by have := hd a; omega
+      have hsub : S.erase a ⊆ G.neighborFinset a := by
+        intro x hx
+        obtain ⟨hxa, hx⟩ := mem_erase.mp hx
+        have h := hpair a x (Ne.symm hxa)
+        rw [G.mem_neighborFinset]
+        by_contra hnax
+        rw [ite_eq_right hnax, add_zero] at h
+        have := (hS x).mp hx
+        omega
+      have hcard := card_le_card hsub
+      rw [G.card_neighborFinset_eq_degree, ha3] at hcard
+      have hsum : ∑ x, G.degree x ≤ ∑ x, (1 + (if x ∈ S.erase a then 1 else 0) +
+          (if x = a then 2 else 0)) := by
+        apply sum_le_sum
+        intro x _
+        by_cases hxa : x = a
+        · subst x
+          simp [ha3]
+        · have h := hpair a x (Ne.symm hxa)
+          have hx2 : G.degree x ≤ 2 := by split_ifs at h <;> omega
+          by_cases hx : x ∈ S
+          · simp [mem_erase.mpr ⟨hxa, hx⟩, hxa, hx2]
+          · have hx1 : G.degree x ≤ 1 := by have := (hS x).not.mp hx; omega
+            simpa [hxa, hx] using hx1
+      rw [G.sum_degrees_eq_twice_card_edges, sum_add_distrib, sum_add_distrib] at hsum
+      have hfilter : (univ.filter fun x => ¬x = a ∧ x ∈ S) = S.erase a := by
+        ext x
+        simp
+      simp [hfilter] at hsum
+      omega
+
 end ActiveTriples
 
 end
