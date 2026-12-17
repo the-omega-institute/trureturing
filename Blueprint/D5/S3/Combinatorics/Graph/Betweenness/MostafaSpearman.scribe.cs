@@ -6,6 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Betweenness;
 
 internal sealed class MostafaSpearmanDocument : IScribeDocumentDefinition
 {
+    private const string Slug = "mostafa-2026-spearman-positivity";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Strict positivity of Spearman's degree–betweenness correlation.",
@@ -21,7 +22,8 @@ internal sealed class MostafaSpearmanDocument : IScribeDocumentDefinition
                 + "The scores d and b are native degree and unnormalized geodesic betweenness. "
                 + "Both centered midrank sums of squares are positive, so the Pearson denominator is positive. "
                 + "Combined with Mostafa's Theorem 1.1, this gives a common positive sign with Kendall's tau-b."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(new Formula.NamedConstant(FormulaIdentifier.Create(name)), [.. args]);

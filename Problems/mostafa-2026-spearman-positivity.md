@@ -5,6 +5,7 @@ doi: 10.48550/arXiv.2612.25511
 url: https://arxiv.org/abs/2612.25511v1
 triage: theorem
 motivation_gids:
+  - D5/S3/Combinatorics/Graph/Betweenness/MostafaSpearman.spearman_pos
   - D5/S3/Combinatorics/Graph/ZeroForcing/Unicyclic/NativeForest.root_eq_of_reachable
 ---
 
@@ -44,6 +45,8 @@ An eligible graph with a zero centered sum of squares for either midrank vector,
 ## Evidence
 
 The Lean result gives the two positive sums of squares and strict positivity of rho on the full source domain. The absence of a sign split follows by combining it with the paper's separate Kendall positivity theorem. [Lean theorem](../D5/S3/Combinatorics/Graph/Betweenness/MostafaSpearman.lean) · [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Betweenness/MostafaSpearman.md) · [Theorem 1.1](https://arxiv.org/pdf/2612.25511v1#page=2) · [Issue #45199](https://github.com/the-omega-institute/trureturing/issues/45199)
+
+The typed Blueprint resolution points to `D5/S3/Combinatorics/Graph/Betweenness/MostafaSpearman.spearman_pos`.
 
 ## Triage
 
