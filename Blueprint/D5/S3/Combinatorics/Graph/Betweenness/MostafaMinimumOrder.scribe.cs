@@ -5,6 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Betweenness;
 internal sealed class MostafaMinimumOrderDocument : IScribeDocumentDefinition
 {
     private const string Dir = "D5/S3/Combinatorics/Graph/Betweenness/";
+    private const string Slug = "mostafa-2026-minimum-order";
     private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/GraphMetrics/mostafa2026cyclomatic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -41,6 +42,8 @@ internal sealed class MostafaMinimumOrderDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
                 Blocks(
                     Paragraph(Text("Every connected finite simple graph with simultaneous reversal and two degree values has at least eight vertices. Perfect Kendall reversal forces strict cross-class reversal, which the finite refutation excludes through order seven.")),
-                    Paragraph(Text("For attainment, match a triangle to an independent triple and join all three independent vertices to both vertices of an adjacent pair. The proof checks reachability from vertex zero and checks the shortest-walk scores. The search and score soundness theorems establish connectivity and native betweenness. The six degree-three vertices have betweenness two, and the two degree-four vertices have betweenness three halves. The twelve cross-class pairs are discordant, and the other sixteen pairs tie in both scores. The resulting gamma, tau-b and rho each equal minus one."))),
-                DescribeRole.Theorem))));
+                    Paragraph(Text("For attainment, match a triangle to an independent triple and join all three independent vertices to both vertices of an adjacent pair. The proof checks reachability from vertex zero and checks the shortest-walk scores. The search and score soundness theorems establish connectivity and native betweenness. The six degree-three vertices have betweenness two, and the two degree-four vertices have betweenness three halves. The twelve cross-class pairs are discordant, and the other sixteen pairs tie in both scores. All three denominators are positive, and gamma, tau-b and rho each equal minus one.")),
+                    Paragraph(Text("This settles the order component at degree diversity two. The minimum cyclomatic number and the minima at larger degree diversity remain separate questions."))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Proved)))));
 }

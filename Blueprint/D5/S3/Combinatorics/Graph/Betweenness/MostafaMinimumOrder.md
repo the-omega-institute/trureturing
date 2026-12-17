@@ -80,6 +80,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minim
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mostafa-2026-minimum-order` (proved) by `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mostafa-2026-minimum-order","declaration_gid":"D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minimum_order","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
@@ -88,7 +92,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaMinimumOrder.minim
 
 Every connected finite simple graph with simultaneous reversal and two degree values has at least eight vertices. Perfect Kendall reversal forces strict cross-class reversal, which the finite refutation excludes through order seven.
 
-For attainment, match a triangle to an independent triple and join all three independent vertices to both vertices of an adjacent pair. The proof checks reachability from vertex zero and checks the shortest-walk scores. The search and score soundness theorems establish connectivity and native betweenness. The six degree-three vertices have betweenness two, and the two degree-four vertices have betweenness three halves. The twelve cross-class pairs are discordant, and the other sixteen pairs tie in both scores. The resulting gamma, tau-b and rho each equal minus one.
+For attainment, match a triangle to an independent triple and join all three independent vertices to both vertices of an adjacent pair. The proof checks reachability from vertex zero and checks the shortest-walk scores. The search and score soundness theorems establish connectivity and native betweenness. The six degree-three vertices have betweenness two, and the two degree-four vertices have betweenness three halves. The twelve cross-class pairs are discordant, and the other sixteen pairs tie in both scores. All three denominators are positive, and gamma, tau-b and rho each equal minus one.
+
+This settles the order component at degree diversity two. The minimum cyclomatic number and the minima at larger degree diversity remain separate questions.
 
 ## References
 
