@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: d4219592d22985c6e996328171c4f8bf69dfdb9c
+  TRUTH_TOOLS_COMMIT: 0e76bf9e724286c8f221db9c6a83639a2075e10a
 
 concurrency:
   group: >-
@@ -174,7 +174,7 @@ jobs:
       - name: Build the Scribe Truth exporter
         id: exporter
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@39312cab3416167627e557b8d78a89b8af6e3efe
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@6075130c53e7f4e989c71367e9152f997cbc7c06
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
@@ -214,6 +214,7 @@ jobs:
           TRUTH_RELEASE_NATIVE_SNAPSHOT: ${{ steps.exporter.outputs.executable }}
           TRUTH_RELEASE_NATIVE_REUSE: ${{ steps.exporter.outputs.executable }}
           TRUTH_RELEASE_NATIVE_GRAPH: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_TOPOLOGY: ${{ steps.exporter.outputs.executable }}
         run: |
           python3 -u - <<'PY' &
           from datetime import UTC, datetime
