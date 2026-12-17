@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityInterval
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+import Mathlib.Combinatorics.SimpleGraph.Prod
 
 /-! Omega original.
 
@@ -373,6 +374,293 @@ private theorem omission_capacity {n k d : ℕ} (hn : 100 ≤ n)
   omega
 
 end Leaves
+
+section ResidualWitnesses
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+private def triangles (i : ℕ) : SimpleGraph (Fin i × Fin 3) :=
+  (⊥ : SimpleGraph (Fin i)).boxProd (SimpleGraph.completeGraph (Fin 3))
+
+open scoped Classical in
+private theorem triangles_degree (i : ℕ) (x : Fin i × Fin 3) : (triangles i).degree x = 2 := by
+  rw [triangles, SimpleGraph.degree_boxProd]
+  simp
+
+open scoped Classical in
+/-- A touched triangle uses at most one more edge than the number of its selected
+vertices. For three selected vertices, the internal edges account for this bound. -/
+private theorem triangle_matching_witness {i q : ℕ} (hi : i ≤ 2)
+    (hq : 3 * i ≤ q) (hV : Fintype.card V = q) :
+    ∃ G : SimpleGraph V, G.edgeFinset.card = (q + 3 * i) / 2 ∧
+      ∀ T : Finset V, T.card = 3 → (touching G T).card ≤ 3 + i := by
+  let r := q - 3 * i
+  let M := offsetMatching r (r / 2)
+  let S := (triangles i).sum M
+  let e : (Fin i × Fin 3) ⊕ Fin r ≃ V := Fintype.equivOfCardEq (by
+    simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, hV]
+    dsimp [r]
+    omega)
+  let G := S.map e.toEmbedding
+  let _ : DecidableRel G.Adj := Classical.decRel _
+  let φ : S ≃g G := SimpleGraph.Iso.map e S
+  refine ⟨G, ?_, ?_⟩
+  · have htri := (triangles i).sum_degrees_eq_twice_card_edges
+    simp only [triangles_degree, sum_const, card_univ, Fintype.card_prod, Fintype.card_fin,
+      smul_eq_mul] at htri
+    have hM : M.edgeFinset.card = r / 2 := offsetMatching_card (by omega)
+    have hS : S.edgeFinset.card = (triangles i).edgeFinset.card + M.edgeFinset.card := by
+      simpa only [Fintype.card_sum, SimpleGraph.card_edgeSet] using
+        Fintype.card_congr (SimpleGraph.edgeSetSumEquiv (G := triangles i) (H := M))
+    have hG : G.edgeFinset.card = S.edgeFinset.card := φ.card_edgeFinset_eq.symm
+    change G.edgeFinset.card = _
+    rw [hG, hS, hM]
+    dsimp [r]
+    omega
+  intro T hT
+  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := card_eq_three.mp hT
+  obtain ⟨a, rfl⟩ := φ.surjective a
+  obtain ⟨b, rfl⟩ := φ.surjective b
+  obtain ⟨c, rfl⟩ := φ.surjective c
+  change (touching G {φ a, φ b, φ c}).card ≤ 3 + i
+  have ht := touching_add_internal G hab hac hbc
+  have hI := internal_triple_card G hab hac hbc
+  have hbound (x : (Fin i × Fin 3) ⊕ Fin r) :
+      G.degree (φ x) ≤ x.elim (fun _ => 2) (fun _ => 1) := by
+    rw [φ.degree_eq, ← SimpleGraph.ncard_neighborSet]
+    cases x with
+    | inl x =>
+      change (((triangles i).sum M).neighborSet (.inl x)).ncard ≤ 2
+      rw [SimpleGraph.neighborSet_sum_inl, Set.ncard_image_of_injective _ Sum.inl_injective,
+        SimpleGraph.ncard_neighborSet, triangles_degree]
+    | inr x =>
+      change (((triangles i).sum M).neighborSet (.inr x)).ncard ≤ 1
+      rw [SimpleGraph.neighborSet_sum_inr, Set.ncard_image_of_injective _ Sum.inr_injective,
+        SimpleGraph.ncard_neighborSet]
+      exact offsetMatching_degree_le r (r / 2) x
+  have hadj {x y : Fin i × Fin 3} (hne : φ (.inl x) ≠ φ (.inl y)) (hs : x.1 = y.1) :
+      G.Adj (φ (.inl x)) (φ (.inl y)) := by
+    have hd : x.2 ≠ y.2 := fun he => hne (congrArg (fun z => φ (.inl z)) (Prod.ext hs he))
+    apply φ.map_rel_iff.mpr
+    exact SimpleGraph.sum_adj_inl.mpr (by simp [triangles, SimpleGraph.boxProd_adj, hs, hd])
+  have hsame (x y : Fin i) (h : i ≤ 1) : x = y := by
+    have := x.isLt
+    have := y.isLt
+    exact Fin.ext (by omega)
+  have hpigeon (x y z : Fin i) : x = y ∨ x = z ∨ y = z := by
+    by_contra! hne
+    have := x.isLt
+    have := y.isLt
+    have := z.isLt
+    have hxy : x.val ≠ y.val := fun he => hne.1 (Fin.ext he)
+    have hxz : x.val ≠ z.val := fun he => hne.2.1 (Fin.ext he)
+    have hyz : y.val ≠ z.val := fun he => hne.2.2 (Fin.ext he)
+    omega
+  have hpos (x : (Fin i × Fin 3) ⊕ Fin r) : x.elim (fun _ => 0 < i) (fun _ => True) := by
+    cases x with
+    | inl x => exact Nat.zero_lt_of_lt x.1.isLt
+    | inr _ => trivial
+  have ha := hbound a
+  have hb := hbound b
+  have hc := hbound c
+  have hpa := hpos a
+  have hpb := hpos b
+  have hpc := hpos c
+  rcases a with a | a <;> rcases b with b | b <;> rcases c with c | c
+  all_goals simp only [Sum.elim_inl, Sum.elim_inr] at ha hb hc hpa hpb hpc
+  all_goals try omega
+  · by_cases h : i ≤ 1
+    · rw [ite_eq_left (hadj hab (hsame _ _ h)), ite_eq_left (hadj hac (hsame _ _ h)),
+        ite_eq_left (hadj hbc (hsame _ _ h))] at hI
+      omega
+    · rcases hpigeon a.1 b.1 c.1 with hs | hs | hs
+      · rw [ite_eq_left (hadj hab hs)] at hI
+        omega
+      · rw [ite_eq_left (hadj hac hs)] at hI
+        omega
+      · rw [ite_eq_left (hadj hbc hs)] at hI
+        omega
+  · by_cases h : i ≤ 1
+    · rw [ite_eq_left (hadj hab (hsame _ _ h))] at hI
+      omega
+    · omega
+  · by_cases h : i ≤ 1
+    · rw [ite_eq_left (hadj hac (hsame _ _ h))] at hI
+      omega
+    · omega
+  · by_cases h : i ≤ 1
+    · rw [ite_eq_left (hadj hbc (hsame _ _ h))] at hI
+      omega
+    · omega
+
+open scoped Classical in
+private theorem cycle_witness {q : ℕ} (hq : 3 ≤ q) (hV : Fintype.card V = q) :
+    ∃ G : SimpleGraph V, G.edgeFinset.card = q ∧
+      ∀ T : Finset V, T.card = 3 → (touching G T).card ≤ 6 := by
+  let C := SimpleGraph.cycleGraph q
+  let e : Fin q ≃ V := Fintype.equivOfCardEq (by simp [hV])
+  let G := C.map e.toEmbedding
+  let _ : DecidableRel G.Adj := Classical.decRel _
+  let φ : C ≃g G := SimpleGraph.Iso.map e C
+  refine ⟨G, ?_, ?_⟩
+  · have h := cycle_card (q - 3)
+    rw [Nat.sub_add_cancel hq] at h
+    exact φ.card_edgeFinset_eq.symm.trans h
+  intro T hT
+  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := card_eq_three.mp hT
+  have hdeg (x : V) : G.degree x = 2 := by
+    obtain ⟨x, rfl⟩ := φ.surjective x
+    rw [φ.degree_eq]
+    exact cycle_degree q hq x
+  change (touching G {a, b, c}).card ≤ 6
+  have ht := touching_add_internal G hab hac hbc
+  rw [hdeg a, hdeg b, hdeg c] at ht
+  omega
+
+open scoped Classical in
+private theorem touching_mono {G H : SimpleGraph V} (hGH : G ≤ H) (T : Finset V) :
+    touching G T ⊆ touching H T := by
+  intro z hz
+  obtain ⟨v, hv, hzv⟩ := mem_biUnion.mp hz
+  have he := G.mem_incidenceFinset.mp hzv
+  exact mem_biUnion.mpr ⟨v, hv, H.mem_incidenceFinset.mpr
+    ⟨SimpleGraph.edgeSet_mono hGH he.1, he.2⟩⟩
+
+open scoped Classical in
+omit [DecidableEq V] in
+private theorem trim_residual (G : SimpleGraph V) {m : ℕ} (hm : m ≤ G.edgeFinset.card) :
+    ∃ H : SimpleGraph V, H ≤ G ∧ H.edgeFinset.card = m := by
+  obtain ⟨S, hS, hcard⟩ := exists_subset_card_eq hm
+  let H := SimpleGraph.fromEdgeSet (S : Set (Sym2 V))
+  have hsub : (S : Set (Sym2 V)) ⊆ G.edgeSet := by
+    rw [← G.coe_edgeFinset]
+    exact Finset.coe_subset.mpr hS
+  have he : H.edgeSet = S := by
+    rw [SimpleGraph.edgeSet_fromEdgeSet, sdiff_eq_left]
+    exact Set.subset_compl_iff_disjoint_right.mp (hsub.trans G.edgeSet_subset_compl_diagSet)
+  refine ⟨H, SimpleGraph.edgeSet_subset_edgeSet.mp (he ▸ hsub), ?_⟩
+  rw [← Set.ncard_coe_finset]
+  simp only [SimpleGraph.coe_edgeFinset, he, Set.ncard_coe_finset, hcard]
+
+end ResidualWitnesses
+
+private theorem touching_congr {V : Type*} [Fintype V] [DecidableEq V]
+    {G H : SimpleGraph V} [dg : DecidableRel G.Adj] [dh : DecidableRel H.Adj]
+    (h : G = H) (T : Finset V) : touching G T = touching H T := by
+  subst H
+  congr 1
+
+open scoped Classical in
+private theorem attaining_omissions {n k i : ℕ} (hn : 100 ≤ n)
+    (hlo : (3 * n) / 2 < k + 10) (hhi : k + 10 ≤ 2 * n - 4) (hi : i ≤ 3)
+    (hfit : i = 3 ∨ k + 7 + i ≤ (3 * n + 3 * i - 3) / 2) :
+    ∃ Y : Finset (Edge n), Y.card = k + 7 + i ∧ OmissionFeasible Y 2 k := by
+  let a : Fin n := ⟨0, by omega⟩
+  let m := k + 7 + i - (n - 1)
+  have hm : m + (n - 1) = k + 7 + i := by dsimp [m]; omega
+  have hex : ∃ R : SimpleGraph (Leaves a), m ≤ R.edgeFinset.card ∧
+      ∀ T : Finset (Leaves a), T.card = 3 → (touching R T).card ≤ 3 + i := by
+    by_cases h : i = 3
+    · subst i
+      obtain ⟨R, hR, hcap⟩ := cycle_witness (by omega : 3 ≤ n - 1) (card_leaves a)
+      exact ⟨R, by rw [hR]; omega, hcap⟩
+    · obtain ⟨R, hR, hcap⟩ := triangle_matching_witness (show i ≤ 2 by omega)
+        (show 3 * i ≤ n - 1 by omega) (card_leaves a)
+      refine ⟨R, ?_, hcap⟩
+      rw [hR]
+      rcases hfit with h' | h'
+      · exact (h h').elim
+      · omega
+  obtain ⟨R, hR, hcap⟩ := hex
+  obtain ⟨H, hsub, hH⟩ := trim_residual R hR
+  let f : Leaves a ↪ Fin n := Function.Embedding.subtype _
+  let G := SimpleGraph.starGraph a ⊔ H.map f
+  let _ : DecidableRel G.Adj := Classical.decRel _
+  let _ : Fintype G.edgeSet := G.fintypeEdgeSet
+  have ha : G.IsUniversal a := SimpleGraph.starGraph_le_iff.mp le_sup_left
+  have hleaf : G.induce ({a} : Set (Fin n))ᶜ = H := by
+    ext x y
+    change (SimpleGraph.starGraph a ⊔ H.map f).Adj (f x) (f y) ↔ H.Adj x y
+    have hx : x.val ≠ a := x.property
+    have hy : y.val ≠ a := y.property
+    rw [SimpleGraph.sup_adj, SimpleGraph.starGraph_adj, SimpleGraph.map_adj_apply]
+    simp only [show f x = x.val from rfl, show f y = y.val from rfl, hx, hy,
+      or_self, and_false, false_or]
+  have hGcard : G.edgeFinset.card = k + 7 + i := by
+    have hdeg := (G.degree_eq_card_sub_one a).mpr ha
+    rw [Fintype.card_fin] at hdeg
+    have hle := G.degree_le_card_edgeFinset (v := a)
+    have h := (G.card_edgeFinset_induce_compl_singleton a).trans
+      (G.card_edgeFinset_deleteIncidenceSet a)
+    simp only [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset] at h hH hle ⊢
+    rw [hleaf, hH, hdeg] at h
+    omega
+  let Y := graphOmissions G
+  have hY : Y.card = k + 7 + i := (graphOmissions_card G).trans hGcard
+  refine ⟨Y, hY, (omissionFeasible_iff_touching Y).mpr ?_⟩
+  intro T hT hactive
+  have hround : omittedGraph Y = G := graphOmissions_roundtrip G
+  rw [hround] at hactive ⊢
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+  have ⟨hxa, hya, hza⟩ := active_triple_avoids_center G ha hxy hxz hyz (by omega)
+  let xl : Leaves a := ⟨x, hxa⟩
+  let yl : Leaves a := ⟨y, hya⟩
+  let zl : Leaves a := ⟨z, hza⟩
+  have hxy' : xl ≠ yl := fun h => hxy (congrArg Subtype.val h)
+  have hxz' : xl ≠ zl := fun h => hxz (congrArg Subtype.val h)
+  have hyz' : yl ≠ zl := fun h => hyz (congrArg Subtype.val h)
+  have ht := (leaf_triple_counts G ha hxy' hxz' hyz').2
+  rw [touching_congr hleaf {xl, yl, zl}] at ht
+  have ht' : (touching G {x, y, z}).card = (touching H {xl, yl, zl}).card + 3 := ht
+  have h := (card_le_card (touching_mono hsub {xl, yl, zl})).trans
+    (hcap {xl, yl, zl} (by simp [hxy', hxz', hyz']))
+  have htouch := ht'.le.trans (Nat.add_le_add_right h 3)
+  change (touching G {x, y, z}).card + (k + 1) ≤ Y.card
+  omega
+
+private theorem post_subcubic_exact_branch {n k i : ℕ} (hn : 100 ≤ n)
+    (hlo : (3 * n) / 2 < k + 10) (hhi : k + 10 ≤ 2 * n - 4) (hi : i ≤ 3)
+    (hfail : i = 0 ∨ (3 * n + 3 * i - 6) / 2 < k + 6 + i)
+    (hfit : i = 3 ∨ k + 7 + i ≤ (3 * n + 3 * i - 3) / 2) :
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ MutualShortest X k}
+      (n.choose 2 - (k + 7 + i)) := by
+  have hchoose : k + 10 ≤ (n - 3).choose 2 := by
+    have hsmall := choose_ge_pred (n := n - 5) (by omega)
+    rw [show n - 3 = (n - 4) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right,
+      show n - 4 = (n - 5) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right]
+    change k + 10 ≤ (n - 5 + 1) + (n - 5 + (n - 5).choose 2)
+    omega
+  have hbudget : k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n := by
+    rw [commonNeighborCount]
+    omega
+  have htotal := hchoose.trans (Nat.choose_le_choose 2 (show n - 3 ≤ n by omega))
+  constructor
+  · obtain ⟨Y, hY, hF⟩ := attaining_omissions hn hlo hhi hi hfit
+    refine ⟨univ \ Y, ?_, (mutual_shortest_bridge _ hbudget).mpr
+      ((tripleFeasible_compl_of_budget hbudget Y).mpr hF)⟩
+    rw [card_sdiff_of_subset (subset_univ _), card_all_pairs, hY]
+  · rintro _ ⟨X, rfl, hX⟩
+    by_contra! hlarge
+    obtain ⟨Y, hy, hY⟩ := thin_to_omissions_of_budget (m := k + 6 + i) hbudget
+      (by omega) X ((mutual_shortest_bridge X hbudget).mp hX) (by omega)
+    obtain ⟨hi0, hbound⟩ := omission_capacity hn hlo hhi hi hy hY
+    omega
+
+/-- The greatest mutual shortest-path visibility cardinality for the
+post-subcubic interval in Cicerone's Problem 1. -/
+theorem mutual_post_subcubic_exact (n k : ℕ) (hn : 100 ≤ n)
+    (hlo : (3 * n) / 2 < k + 10) (hhi : k + 10 ≤ 2 * n - 4) :
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ MutualShortest X k}
+      (n.choose 2 -
+        (if k + 7 ≤ (3 * n - 3) / 2 then k + 7
+         else if k + 8 ≤ (3 * n) / 2 then k + 8
+         else if k + 9 ≤ (3 * n + 3) / 2 then k + 9
+         else k + 10)) := by
+  split_ifs <;> first
+    | exact post_subcubic_exact_branch (i := 0) hn hlo hhi (by omega) (by omega) (by omega)
+    | exact post_subcubic_exact_branch (i := 1) hn hlo hhi (by omega) (by omega) (by omega)
+    | exact post_subcubic_exact_branch (i := 2) hn hlo hhi (by omega) (by omega) (by omega)
+    | exact post_subcubic_exact_branch (i := 3) hn hlo hhi (by omega) (by omega) (by omega)
 
 end
 
