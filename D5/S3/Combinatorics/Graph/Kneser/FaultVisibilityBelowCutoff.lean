@@ -291,7 +291,7 @@ private theorem fault_budget (hn : k + 9 ≤ n) :
   rw [hstep, Nat.choose_succ_succ, Nat.choose_one_right]
   omega
 
-private theorem residual_complement_count (Y : Finset (Edge n)) {T : Finset (Fin n)}
+theorem residual_complement_count (Y : Finset (Edge n)) {T : Finset (Fin n)}
     (hT : T.card = 3) :
     (residual (univ \ Y) T).card + (residual Y T).card = commonNeighborCount n := by
   let P := pairs (univ \ T)
