@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/berczi-et-al-2026-simple-binary-singletons` (refuted) by `D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"berczi-et-al-2026-simple-binary-singletons","declaration_gid":"D5/S3/Combinatorics/Matroids/Representability/BercziSingletonColoring.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Kristóf Bérczi; Karthekeyan Chandrasekaran; Tamás Király; Daniel P. Szabo (2026). *Coherent Colorings of Matroids*. URL: <https://arxiv.org/abs/2612.26857v1>.

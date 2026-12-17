@@ -40,5 +40,8 @@ internal sealed class BercziSingletonColoringDocument : IScribeDocumentDefinitio
                         + "and avoid both marks. Binary linear independence is equivalent to having nonzero "
                         + "XOR on every nonempty subset. Kernel reduction rules out all 462 candidates "
                         + "for the smaller class by checking it and both deletions of its complement."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("berczi-et-al-2026-simple-binary-singletons"),
+                    ResolutionKind.Refuted)))));
 }
