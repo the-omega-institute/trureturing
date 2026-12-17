@@ -1,0 +1,126 @@
+import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.SingleDependentReadout
+
+/-! Selected-pair cardinality in the two original-graph visibility maxima. -/
+
+set_option autoImplicit false
+
+namespace Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
+
+open LeanInformationAudit
+open _root_.D5.S3.Combinatorics.Graph.Kneser.FaultVisibility
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℕ
+    (fun n => Finset (Edge n)) (fun _ => ℕ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ X => X.card) (fun a => nomatch a)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun a => nomatch a)
+
+abbrev arena (visibility : (n : ℕ) → Finset (Edge n) → ℕ → Prop) : Arena where
+  signature := signature
+  Law R := ∀ (k n : ℕ), 60 ≤ k → k + 9 ≤ n → n ≤ 2 * k + 5 →
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), R.readout () n X = q ∧ visibility n X k}
+      (n.choose 2 - k - 7)
+
+private theorem rejected_law (visibility : (n : ℕ) → Finset (Edge n) → ℕ → Prop) :
+    ¬ (arena visibility).Law rejected := by
+  intro h
+  obtain ⟨_, hcard, _⟩ := (h 60 69 (by decide) (by decide) (by decide)).1
+  exact (by decide : (0 : ℕ) ≠ (69 : ℕ).choose 2 - 60 - 7) hcard
+
+private theorem actual_depends : ObservationalDependence signature actual := by
+  intro role
+  cases role
+  let e : Edge 69 := ⟨{0, 1}, by decide⟩
+  refine ⟨69, ∅, {e}, ?_⟩
+  simp [actual, realize]
+
+def mutualSource : Registration (arena @MutualShortest) (type_of% (@mutual_below_cutoff_exact)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@mutual_below_cutoff_exact, rejected, rejected_law @MutualShortest⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity (arena @MutualShortest).Law
+    actual rejected (rejected_law @MutualShortest)
+  dependence := actual_depends
+
+def mutualRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@mutual_below_cutoff_exact) (Realization signature) Unit Unit where
+  unitName := Lean.Name.str ``mutual_below_cutoff_exact "__information_unit"
+  realizationName := ``mutualSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena @MutualShortest⟩
+  objectArena := .source ⟨arena @MutualShortest⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source (arena @MutualShortest) ⟨mutualSource⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ X => X.card) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg",
+        "arg", "body", "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def outerSource : Registration (arena @OuterShortest) (type_of% (@outer_below_cutoff_exact)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@outer_below_cutoff_exact, rejected, rejected_law @OuterShortest⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity (arena @OuterShortest).Law
+    actual rejected (rejected_law @OuterShortest)
+  dependence := actual_depends
+
+def outerRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@outer_below_cutoff_exact) (Realization signature) Unit Unit where
+  unitName := Lean.Name.str ``outer_below_cutoff_exact "__information_unit"
+  realizationName := ``outerSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena @OuterShortest⟩
+  objectArena := .source ⟨arena @OuterShortest⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source (arena @OuterShortest) ⟨outerSource⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ X => X.card) (fun a => nomatch a))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg",
+        "arg", "body", "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityBelowCutoff
