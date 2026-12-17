@@ -979,6 +979,7 @@ class ApiTests(unittest.TestCase):
         profile = Path(__file__).resolve().parents[2] / "Meta/compiler-matrix-publisher"
         self.enterContext(patch.object(controller, "MATRIX_PROFILE", profile))
         self.github = object.__new__(controller.GitHub)
+        self.github.dispatch_profile = ready.parent / "publisher-dispatch"
         self.github.repo = "owner/repo"
         self.github.workflow_id = 74
         self.github.parent = "700"
@@ -1055,6 +1056,21 @@ class ApiTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "multiple"):
                 self.github.dispatch(1, "units", [key(1)], {})
 
+    def test_uncertain_dispatch_accepts_the_last_poll_or_exhausts_without_reposting(self):
+        for last in ([], [self.row]):
+            clock = Mock(wraps=controller.time, sleep=Mock())
+            with self.subTest(last=last), patch.object(controller, "time", clock):
+                self.github.json = Mock(return_value=None)
+                self.github.runs = Mock(side_effect=[[], [], [], [], last])
+                if last:
+                    self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "cannot identify the child run"):
+                        self.github.dispatch(1, "units", [key(1)], {})
+                self.github.json.assert_called_once()
+                self.assertEqual(self.github.runs.call_count, 5)
+                self.assertEqual([call.args[0] for call in clock.sleep.call_args_list[1:]], [1, 4, 10, 20, 40])
+
     def test_dispatch_return_run_details_variants(self):
         for response in ({"workflow_run_id":91,"run_url":"example"}, {"run_id":91}, {"id":91}):
             self.github.json = Mock(return_value=response)
@@ -1096,6 +1112,16 @@ class ApiTests(unittest.TestCase):
         payload = api.call_args.kwargs["payload"]
         self.assertIn("receipt_digest", payload["inputs"])
         self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
+
+    def test_classifier_failure_after_post_only_observes_the_child(self):
+        result = subprocess.CompletedProcess([], 1, b"HTTP/2 429\r\n\r\n", b"")
+        with (transport("gh", return_value=result) as send,
+              patch.object(controller, "dispatch_classifier", return_value="/missing/chrono-ci"),
+              patch.object(self.github, "runs", return_value=[self.row]) as observe,
+              patch.object(controller.time, "sleep")):
+            self.assertEqual(self.github.submit({}, title=self.row["display_title"]), 91)
+        send.assert_called_once()
+        observe.assert_called_once()
 
     def test_dispatch_rate_reset_retries_rejections_without_looking_for_phantom_runs(self):
         rejected = subprocess.CompletedProcess([], 1, b"HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\n"
@@ -1297,8 +1323,12 @@ class ApiTests(unittest.TestCase):
                              ("actor", None), ("head_repository", {"full_name":"other/repo"}),
                              ("head_repository", None), ("display_title","other")):
             with self.subTest(field=field):
-                self.assertEqual(self.github.matching_runs([dict(self.row, **{field:value})],
-                                                           self.row["display_title"]), [])
+                self.github.json = Mock(return_value=None)
+                self.github.runs = Mock(side_effect=[[dict(self.row, **{field:value})], [self.row]])
+                with patch.object(controller.time, "sleep"):
+                    self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                self.assertEqual(self.github.runs.call_count, 2)
+                self.github.json.assert_called_once()
 
 
 if __name__ == "__main__":
