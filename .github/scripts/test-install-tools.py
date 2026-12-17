@@ -30,6 +30,31 @@ def pin(source, number, run):
     return {"version": f"v0.1.1-pr.{number}.{run}.g{source[:12]}", "source_sha": source, "sha256": DIGEST}
 
 
+class HistoricalInstall(unittest.TestCase):
+    def test_bundle_requests_require_a_selected_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Meta").mkdir()
+            (root / "Makefile").write_bytes((installer.ROOT / "Makefile").read_bytes())
+            for pinned in (False, True, False):
+                pin_file = root / "Meta/tools-release.json"
+                if pinned:
+                    pin_file.write_text("{}")
+                else:
+                    pin_file.unlink(missing_ok=True)
+                for args in (["install-tools"],
+                             ["lean-cache-from-github-without-mathlib", "LEAN_COMPILER_CACHE=bundle"],
+                             ["lean-cache-to-github-without-mathlib", "LEAN_CACHE_PUBLISHER=bundle", "FULL_BUILD=1"]):
+                    with self.subTest(pinned=pinned, target=args[0]):
+                        result = subprocess.run(["make", "-n", *args],
+                                                cwd=root, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 0 if pinned else 2, result.stderr)
+                        self.assertEqual("scripts/install-tools.py" in result.stdout, pinned)
+                        if not pinned:
+                            self.assertIn("Meta/tools-release.json", result.stderr)
+                            self.assertNotIn("install http:", result.stdout)
+
+
 class Admission(unittest.TestCase):
     def setUp(self):
         self.objects = {}
