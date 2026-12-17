@@ -16,9 +16,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_seven_exact` (`✓ std3`). ∎
 
-*Resolves.* `Problems/cicerone-2026-kneser-boundary-orders-mutual` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_seven_exact`.
+*Resolves.* `Problems/cicerone-2026-kneser-boundary-orders-mutual` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_seven_exact` and `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-boundary-orders-mutual","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_seven_exact","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-boundary-orders-mutual","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -36,10 +38,6 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact` (`✓ std3`). ∎
 
-*Resolves.* `Problems/cicerone-2026-kneser-boundary-orders-mutual` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-boundary-orders-mutual","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.mutual_eight_exact","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Serafino Cicerone (2026). *Co-degree conditions for fault-tolerant mutual-visibility problems in graphs of diameter two*. DOI: [10.48550/arXiv.2612.20000](https://doi.org/10.48550/arXiv.2612.20000). URL: <https://arxiv.org/abs/2612.20000v1>.
@@ -56,9 +54,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact` (`✓ std3`). ∎
 
-*Resolves.* `Problems/cicerone-2026-kneser-boundary-orders-outer` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact`.
+*Resolves.* `Problems/cicerone-2026-kneser-boundary-orders-outer` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact` and `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-boundary-orders-outer","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_seven_exact","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-boundary-orders-outer","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -75,10 +75,6 @@ Omit the k + 7 edges of a spanning cycle. Its degree-two bound leaves at least k
 Lean statement: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact` (`✓ std3`). ∎
-
-*Resolves.* `Problems/cicerone-2026-kneser-boundary-orders-outer` (proved) by `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cicerone-2026-kneser-boundary-orders-outer","declaration_gid":"D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBoundaryOrders.outer_eight_exact","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

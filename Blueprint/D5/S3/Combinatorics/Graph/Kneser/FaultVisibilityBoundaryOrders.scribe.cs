@@ -27,7 +27,9 @@ internal sealed class FaultVisibilityBoundaryOrdersDocument : IScribeDocumentDef
                     Paragraph(Text("For every k ≥ 60, the mutual maximum is N − k − 6. With k + 5 omissions, every vertex belongs to a triple containing at least two selected pairs. If exactly one selected pair contains a vertex, all omitted pairs contain that vertex, so the other endpoint of its selected pair can be joined to a third point by another selected pair.")),
                     Paragraph(Text("Omit the k + 6 edges of a full star. A triple through the center contains at most one selected pair. Every other triple meets exactly three star edges and leaves at least k + 1 disjoint omissions."))),
                 DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(MutualProblem, ResolutionKind.Proved)),
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    MutualProblem, ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Prefix + "mutual_eight_exact")])),
             Describe.Lean(DescribeId.Create("kneser-boundary-mutual-eight-exact"),
                 DeclarationHandle.Create(Prefix + "mutual_eight_exact"),
                 H("Exact mutual maximum at order k + 8"),
@@ -35,8 +37,7 @@ internal sealed class FaultVisibilityBoundaryOrdersDocument : IScribeDocumentDef
                 Blocks(
                     Paragraph(Text("For every k ≥ 60, the mutual maximum is N − k − 7. With k + 6 omissions, the same count of n − 2 omissions ensures an active triple through each vertex. The upper bound follows by padding to order k + 9.")),
                     Paragraph(Text("Omit the k + 7 edges of a spanning path. Each triple meets at most six path edges, so the selection satisfies the outer rule and hence the mutual rule."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(MutualProblem, ResolutionKind.Proved)),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("kneser-boundary-outer-seven-exact"),
                 DeclarationHandle.Create(Prefix + "outer_seven_exact"),
                 H("Exact outer maximum at order k + 7"),
@@ -45,15 +46,16 @@ internal sealed class FaultVisibilityBoundaryOrdersDocument : IScribeDocumentDef
                     Paragraph(Text("For every k ≥ 60, the outer maximum is N − k − 7. With k + 6 omissions there is a selected pair avoiding each given vertex, since there are more than k + 6 ground pairs avoiding it. The pair and the vertex form an outer-active triple, so the upper bound follows by padding.")),
                     Paragraph(Text("Omit the k + 7 edges of a spanning cycle. Its degree-two bound leaves at least k + 1 disjoint omissions for every triple."))),
                 DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(OuterProblem, ResolutionKind.Proved)),
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    OuterProblem, ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Prefix + "outer_eight_exact")])),
             Describe.Lean(DescribeId.Create("kneser-boundary-outer-eight-exact"),
                 DeclarationHandle.Create(Prefix + "outer_eight_exact"),
                 H("Exact outer maximum at order k + 8"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("For every k ≥ 60, the outer maximum is N − k − 7. Every outer set is mutual, giving the upper bound. The omitted spanning path has k + 7 edges and leaves at least k + 1 disjoint omissions for every triple, giving attainment."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(OuterProblem, ResolutionKind.Proved))),
+                DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Graph/Kneser/FaultVisibility")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityBelowCutoff"))
