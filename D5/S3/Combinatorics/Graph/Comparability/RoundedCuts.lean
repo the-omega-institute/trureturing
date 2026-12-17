@@ -1,13 +1,15 @@
 /- GID: D5/S3/Combinatorics/Graph/Comparability/RoundedCuts
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Comparability/RoundedCuts
-   mirror-E: none(waiver:kernel-checked-proof)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Nat.Basic]
    utility: none
    digest: Rounded cut paths cover the chain and admit monotone transition windows. -/
 
 import Lean
 import Mathlib.Data.Nat.Basic
+
+/-! Rounded cuts, exact layered reachability and fixed interval padding. -/
 
 namespace D5.S3.Combinatorics.Graph.Comparability.ForwardWindows
 
@@ -145,9 +147,6 @@ theorem scan_exact {test : Nat → Nat → Bool} {rows columns : Nat}
       (bounded i hi))).mp hitj))
     (fun i hi hb => (hit i hi _ hb).mpr (Nat.le_refl _))
 
-/-- Abstract word costs for setup, a reserved output word, a row step,
-    and one seek call, respectively. The caller supplies upper bounds for
-    those machine blocks, including its implementation of the test. -/
 end D5.S3.Combinatorics.Graph.Comparability.ForwardWindows
 
 namespace D5.S3.Combinatorics.Graph.Comparability

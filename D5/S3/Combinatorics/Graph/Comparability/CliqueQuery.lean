@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/Comparability/CliqueQuery
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Comparability/CliqueQuery
-   mirror-E: none(waiver:kernel-checked-proof)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Int.Basic, mathlib/module/Mathlib.Data.Nat.Find]
    utility: none
    digest: The indexed layered solver recovers the fixed padded witness for a maximal chain. -/
@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.Graph.Comparability.IntervalInterpolation
 import Mathlib.Data.Int.Basic
 import Mathlib.Data.Nat.Find
+
+/-! Fixed-family clique queries on a supplied comparison table. -/
 
 namespace D5.S3.Combinatorics.Graph.Comparability.RangeLayer
 
@@ -641,5 +643,298 @@ private theorem recoverFromTable_of_bilinear {n c : Nat} (table : ComparisonTabl
     (fun h₁ h₂ => trans h₁ h₂) (fun h₁ h₂ => chainOrder h₁ h₂)]
   exact FixedFamily.recoverLongChain_of_bilinear positive long distinct ranked irrefl
     (fun h₁ h₂ => trans h₁ h₂) (fun h₁ h₂ => chainOrder h₁ h₂) maximal
+
+end D5.S3.Combinatorics.Graph.Comparability.Fast
+
+namespace D5.S3.Combinatorics.Graph.Comparability.Fast
+
+/-- Vertex labels give the fixed order used for padding and for the extension scan. -/
+def ComparisonTable.adjacent {n : Nat} (table : ComparisonTable n) (u v : Fin n) : Bool :=
+  table.before u v || table.before v u
+
+/-- The supplied table is a strict order, with adjacency given by comparability. -/
+structure ComparisonTable.IsStrictOrder {n : Nat} (table : ComparisonTable n) : Prop where
+  irrefl : ∀ u, table.before u u = false
+  trans : ∀ {u v w}, table.before u v = true → table.before v w = true →
+    table.before u w = true
+
+/-- An arbitrary input clique, represented by its array of membership bits. -/
+def inputVertices {n : Nat} (input : Vector Bool n) : List (Fin n) :=
+  (List.finRange n).filter fun v => input[v.val]
+
+/-- The maximal clique and the recorded incomparable vertex for each rejection. -/
+structure Extension (n : Nat) where
+  clique : List (Fin n)
+  blockers : List (Fin n × Fin n)
+
+private def extend {n : Nat} (table : ComparisonTable n) :
+    List (Fin n) → Extension n → Extension n
+  | [], state => state
+  | v :: rest, state =>
+    if v ∈ state.clique then
+      extend table rest state
+    else
+      match state.clique.find? (fun u => !table.adjacent v u) with
+      | none => extend table rest { state with clique := v :: state.clique }
+      | some u => extend table rest { state with blockers := (v, u) :: state.blockers }
+
+/-- The greedy extension starts with every input vertex and scans all labels. -/
+def maximalExtension {n : Nat} (table : ComparisonTable n) (input : Vector Bool n) : Extension n :=
+  extend table (List.finRange n) ⟨inputVertices input, []⟩
+
+private theorem extend_spec {n : Nat} (table : ComparisonTable n)
+    (candidates : List (Fin n)) (state : Extension n)
+    (hc : state.clique.Pairwise (fun u v => table.adjacent u v = true))
+    (hb : ∀ v u, (v, u) ∈ state.blockers → u ∈ state.clique ∧ table.adjacent v u = false) :
+    let out := extend table candidates state
+    out.clique.Pairwise (fun u v => table.adjacent u v = true) ∧
+      state.clique ⊆ out.clique ∧ state.blockers ⊆ out.blockers ∧
+      (∀ v u, (v, u) ∈ out.blockers → u ∈ out.clique ∧ table.adjacent v u = false) ∧
+      ∀ v ∈ candidates, v ∈ out.clique ∨ ∃ u, (v, u) ∈ out.blockers := by
+  induction candidates generalizing state with
+  | nil =>
+    exact ⟨hc, fun _ h => h, fun _ h => h, hb, by simp⟩
+  | cons v rest ih =>
+    simp only [extend]
+    split
+    · rename_i hv
+      obtain ⟨clique, kept, keepsBlockers, valid, seen⟩ := ih state hc hb
+      exact ⟨clique, kept, keepsBlockers, valid, by
+        intro w hw
+        rcases List.mem_cons.1 hw with rfl | hw
+        · exact Or.inl (kept hv)
+        · exact seen w hw⟩
+    · split
+      · rename_i found
+        let next : Extension n := { state with clique := v :: state.clique }
+        have pairwise : next.clique.Pairwise (fun u v => table.adjacent u v = true) :=
+          List.pairwise_cons.2 ⟨by
+            intro u hu
+            have h := List.find?_eq_none.1 found u hu
+            simpa using h, hc⟩
+        obtain ⟨clique, kept, keepsBlockers, valid, seen⟩ := ih next pairwise (by
+          intro w u h
+          exact ⟨List.mem_cons_of_mem _ (hb w u h).1, (hb w u h).2⟩)
+        exact ⟨clique, fun _ h => kept (List.mem_cons_of_mem _ h), keepsBlockers, valid, by
+          intro w hw
+          rcases List.mem_cons.1 hw with rfl | hw
+          · exact Or.inl (kept (List.mem_cons_self ..))
+          · exact seen w hw⟩
+      · rename_i u found
+        let next : Extension n := { state with blockers := (v, u) :: state.blockers }
+        have hit : u ∈ state.clique ∧ table.adjacent v u = false := by
+          exact ⟨List.mem_of_find?_eq_some found, by simpa using List.find?_some found⟩
+        obtain ⟨clique, kept, keepsBlockers, valid, seen⟩ := ih next hc (by
+          intro w x h
+          rcases List.mem_cons.1 h with h | h
+          · cases h
+            exact hit
+          · exact hb w x h)
+        exact ⟨clique, kept, fun _ h => keepsBlockers (List.mem_cons_of_mem _ h), valid, by
+          intro w hw
+          rcases List.mem_cons.1 hw with rfl | hw
+          · exact Or.inr ⟨u, keepsBlockers (List.mem_cons_self ..)⟩
+          · exact seen w hw⟩
+
+/-- A blocker certifies that a vertex cannot be added to the maximal clique. -/
+def Extension.Certifies {n : Nat} (out : Extension n) (table : ComparisonTable n)
+    (input : Vector Bool n) : Prop :=
+  out.clique.Pairwise (fun u v => table.adjacent u v = true) ∧
+  inputVertices input ⊆ out.clique ∧
+  (∀ v u, (v, u) ∈ out.blockers → u ∈ out.clique ∧ table.adjacent v u = false) ∧
+  ∀ v ∉ out.clique, ∃ u, (v, u) ∈ out.blockers
+
+private theorem maximalExtension_certifies {n : Nat} (table : ComparisonTable n)
+    (input : Vector Bool n)
+    (clique : (inputVertices input).Pairwise (fun u v => table.adjacent u v = true)) :
+    (maximalExtension table input).Certifies table input := by
+  obtain ⟨hc, keeps, _, valid, seen⟩ :=
+    extend_spec table (List.finRange n) ⟨inputVertices input, []⟩ clique (by simp)
+  exact ⟨hc, keeps, valid, fun v hv => (seen v (List.mem_finRange v)).resolve_left hv⟩
+
+private def insertOrdered {n : Nat} (table : ComparisonTable n) (v : Fin n) :
+    List (Fin n) → List (Fin n)
+  | [] => [v]
+  | u :: rest =>
+    if table.before v u then v :: u :: rest
+    else u :: insertOrdered table v rest
+
+private theorem insertOrdered_perm {n : Nat} (table : ComparisonTable n) (v : Fin n)
+    (xs : List (Fin n)) : (insertOrdered table v xs).Perm (v :: xs) := by
+  induction xs with
+  | nil => rfl
+  | cons u rest ih =>
+    unfold insertOrdered
+    split
+    · rfl
+    · exact (ih.cons u).trans (List.Perm.swap v u rest)
+
+private theorem insertOrdered_pairwise {n : Nat} {table : ComparisonTable n}
+    (h : table.IsStrictOrder) (v : Fin n) {xs : List (Fin n)}
+    (hs : xs.Pairwise (fun u w => table.before u w = true))
+    (comp : ∀ u ∈ xs, table.adjacent v u = true) :
+    (insertOrdered table v xs).Pairwise (fun u w => table.before u w = true) := by
+  induction xs with
+  | nil => simp [insertOrdered]
+  | cons u rest ih =>
+    obtain ⟨hu, hrest⟩ := List.pairwise_cons.1 hs
+    unfold insertOrdered
+    split
+    · rename_i hvu
+      apply List.pairwise_cons.2
+      refine ⟨?_, hs⟩
+      intro w hw
+      rcases List.mem_cons.1 hw with rfl | hw
+      · exact hvu
+      · exact h.trans hvu (hu w hw)
+    · rename_i hvu
+      have huv : table.before u v = true := by
+        simpa [ComparisonTable.adjacent, Bool.not_eq_true.mp hvu] using comp u (by simp)
+      apply List.pairwise_cons.2
+      refine ⟨?_, ih hrest (fun w hw => comp w (by simp [hw]))⟩
+      intro w hw
+      rcases List.mem_cons.1 ((insertOrdered_perm table v rest).mem_iff.1 hw) with rfl | hw
+      · exact huv
+      · exact hu w hw
+
+private def orderClique {n : Nat} (table : ComparisonTable n) : List (Fin n) → List (Fin n)
+  | [] => []
+  | v :: rest => insertOrdered table v (orderClique table rest)
+
+private theorem orderClique_perm {n : Nat} (table : ComparisonTable n) (xs : List (Fin n)) :
+    (orderClique table xs).Perm xs := by
+  induction xs with
+  | nil => rfl
+  | cons v rest ih => exact (insertOrdered_perm table v _).trans (ih.cons v)
+
+private theorem orderClique_pairwise {n : Nat} {table : ComparisonTable n}
+    (h : table.IsStrictOrder) {xs : List (Fin n)}
+    (hc : xs.Pairwise (fun u v => table.adjacent u v = true)) :
+    (orderClique table xs).Pairwise (fun u v => table.before u v = true) := by
+  induction xs with
+  | nil => exact List.Pairwise.nil
+  | cons v rest ih =>
+    obtain ⟨hv, hr⟩ := List.pairwise_cons.1 hc
+    exact insertOrdered_pairwise h v (ih hr)
+      (fun u hu => hv u ((orderClique_perm table rest).mem_iff.mp hu))
+
+/-- The short branch includes all maximal cliques of size at most this bound. -/
+def shortLimit (p : Nat) : Nat := (2 * p + 3) * p
+
+/-- A long witness records its chain, common padding height and rounded cuts. -/
+structure Recovery (n : Nat) where
+  last : Nat
+  chain : RankedChain n last
+  height : Nat
+  path : List (Cut last)
+
+/-- A list of vertices representing an induced subgraph by membership. -/
+structure QueryResult (n : Nat) where
+  extension : Extension n
+  vertices : List (Fin n)
+  recovery : Option (Recovery n)
+
+private def recoverClique {n : Nat} (table : ComparisonTable n) (p : Nat) :
+    List (Fin n) → Option (List (Fin n) × Recovery n)
+  | [] => none
+  | v :: rest =>
+    let chain : RankedChain n rest.length := (v :: rest).toVector
+    (recoverFromTable table (List.finRange n) chain p).map fun (height, path, vertices) =>
+      (vertices, ⟨rest.length, chain, height, path⟩)
+
+/-- Extend an arbitrary clique and select a containing member using the fixed rank policy. -/
+def query {n : Nat} (table : ComparisonTable n) (p : Nat) (input : Vector Bool n) :
+    Option (QueryResult n) :=
+  let extension := maximalExtension table input
+  if extension.clique.length ≤ shortLimit p then
+    some ⟨extension, extension.clique, none⟩
+  else
+    (recoverClique table p (orderClique table extension.clique)).map fun (vertices, recovery) =>
+      ⟨extension, vertices, some recovery⟩
+
+/-- The discrete long-branch conditions used in the density and fixed-family arguments. -/
+def Recovery.Valid {n : Nat} (rec : Recovery n) (table : ComparisonTable n)
+    (p : Nat) (members : List (Fin n)) : Prop :=
+  2 * p + 2 ≤ rec.height ∧ rec.height < n ∧
+  (∀ i j, i < j → j ≤ rec.last → table.before (rec.chain.vertex i) (rec.chain.vertex j) = true) ∧
+  AcceptedPath (FixedFamily.intervalCount (List.finRange n) table.before rec.chain.vertex)
+    rec.height p rec.path ∧
+  members = FixedFamily.assemble (List.finRange n) table.before rec.chain.vertex rec.height rec.path
+
+private theorem recoverClique_correct {n p : Nat} {table : ComparisonTable n}
+    (order : table.IsStrictOrder) (positive : 0 < p) {xs : List (Fin n)}
+    (long : shortLimit p < xs.length)
+    (sorted : xs.Pairwise (fun u v => table.before u v = true))
+    (maximal : ∀ v ∉ xs, ∃ u ∈ xs, table.adjacent v u = false) :
+    ∃ members rec, recoverClique table p xs = some (members, rec) ∧
+      rec.Valid table p members ∧ xs ⊆ members := by
+  cases xs with
+  | nil => simp at long
+  | cons v rest =>
+    let chain : RankedChain n rest.length := (v :: rest).toVector
+    have vertex (i : Nat) (hi : i ≤ rest.length) :
+        chain.vertex i = (v :: rest)[i]'(by simpa using hi) := by
+      simp [RankedChain.vertex, chain, show i < rest.length + 1 by omega]
+    have before {i j : Nat} (hij : i < j) (hj : j ≤ rest.length) :
+        table.before (chain.vertex i) (chain.vertex j) = true := by
+      rw [vertex i (by omega), vertex j hj]
+      exact List.pairwise_iff_getElem.1 sorted i j _ _ hij
+    have chainMax : FixedFamily.MaximalChainIn (List.finRange n) table.before
+        chain.vertex rest.length := by
+      intro w _ comparables
+      by_cases mem : w ∈ v :: rest
+      · obtain ⟨j, hj, e⟩ := List.getElem_of_mem mem
+        have hj' : j ≤ rest.length := by simpa using hj
+        exact ⟨j, hj', (vertex j hj').trans e |>.symm⟩
+      · obtain ⟨u, hu, blocked⟩ := maximal w mem
+        obtain ⟨i, hi, eq⟩ := List.getElem_of_mem hu
+        have hi' : i ≤ rest.length := by simpa using hi
+        have e : chain.vertex i = u := (vertex i hi').trans eq
+        rcases comparables i hi' with same | a | b
+        · exact (mem (same.trans e ▸ hu)).elim
+        · simp [e, ComparisonTable.adjacent, a] at blocked
+        · simp [e, ComparisonTable.adjacent, b] at blocked
+    obtain ⟨height, path, members, output, low, high, accepted, assembled, contains⟩ :=
+      recoverFromTable_of_bilinear table (List.finRange n) chain positive
+        (by simpa [shortLimit] using long) (List.nodup_finRange n) (by simp)
+        order.irrefl order.trans before chainMax
+    refine ⟨members, ⟨rest.length, chain, height, path⟩, ?_, ?_, ?_⟩
+    · simp [recoverClique, chain, output]
+    · exact ⟨low, by simpa using high, fun _ _ => before, accepted, assembled⟩
+    · intro u hu
+      obtain ⟨i, hi, eq⟩ := List.getElem_of_mem hu
+      have hi' : i ≤ rest.length := by simpa using hi
+      exact ((vertex i hi').trans eq) ▸ contains i hi'
+
+/-- Every valid input returns a containing list. The short branch returns the maximal
+clique itself. The long branch returns the certified rounded witness for that clique. -/
+theorem query_correct {n p : Nat} (table : ComparisonTable n) (input : Vector Bool n)
+    (order : table.IsStrictOrder) (positive : 0 < p)
+    (clique : (inputVertices input).Pairwise (fun u v => table.adjacent u v = true)) :
+    ∃ result, query table p input = some result ∧ result.extension.Certifies table input ∧
+      result.extension.clique ⊆ result.vertices ∧
+      (if result.extension.clique.length ≤ shortLimit p then
+        result.recovery = none ∧ result.vertices = result.extension.clique
+      else
+        ∃ rec : Recovery n, result.recovery = some rec ∧ rec.Valid table p result.vertices) := by
+  let extension := maximalExtension table input
+  have cert := maximalExtension_certifies table input clique
+  by_cases short : extension.clique.length ≤ shortLimit p
+  · exact ⟨⟨extension, extension.clique, none⟩, by simpa only [query, if_pos short], cert,
+      fun _ h => h, by simp [short]⟩
+  · let xs := orderClique table extension.clique
+    have perm := orderClique_perm table extension.clique
+    have max : ∀ v ∉ xs, ∃ u ∈ xs, table.adjacent v u = false := by
+      intro v absent
+      obtain ⟨u, hu⟩ := cert.2.2.2 v (fun h => absent (perm.mem_iff.mpr h))
+      exact ⟨u, perm.mem_iff.mpr (cert.2.2.1 v u hu).1, (cert.2.2.1 v u hu).2⟩
+    obtain ⟨members, rec, found, valid, contains⟩ := recoverClique_correct order positive
+      (xs := xs) (by simpa only [perm.length_eq] using Nat.lt_of_not_ge short)
+      (orderClique_pairwise order cert.1) max
+    refine ⟨⟨extension, members, some rec⟩, ?_, cert, ?_, ?_⟩
+    · change (if extension.clique.length ≤ shortLimit p then _ else _) = _
+      simp [short, ← show xs = orderClique table extension.clique from rfl, found]
+    · exact fun _ hu => contains (perm.mem_iff.mpr hu)
+    · simpa only [if_neg short] using ⟨rec, rfl, valid⟩
 
 end D5.S3.Combinatorics.Graph.Comparability.Fast

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/Comparability/IntervalInterpolation
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Comparability/IntervalInterpolation
-   mirror-E: none(waiver:kernel-checked-proof)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Order.Archimedean.Real.Basic, mathlib/module/Mathlib.Algebra.Order.Floor.Semiring, mathlib/module/Mathlib.Topology.LocallyFinite, mathlib/module/Mathlib.Tactic.Ring]
    utility: none
    digest: Bilinear interval counts give a feasible discrete recovery of each long maximal chain. -/
@@ -12,6 +12,8 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Topology.LocallyFinite
 import Mathlib.Tactic.Ring
+
+/-! Bilinear interpolation and rounding for long maximal chains. -/
 
 namespace D5.S3.Combinatorics.Graph.Comparability
 

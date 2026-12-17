@@ -1,7 +1,7 @@
 /- GID: D5/S3/Analysis/IntervalDivision/EqualHeight
    generality: I
    mirror-B: D5/B/S3/Analysis/IntervalDivision/EqualHeight
-   mirror-E: none(waiver:kernel-checked-proof)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Instances.Real.Lemmas, mathlib/module/Mathlib.Topology.Maps.Proper.Basic, mathlib/module/Mathlib.Topology.Order.IntermediateValue, mathlib/module/Mathlib.Tactic.Linarith]
    utility: none
    digest: Continuous interval functions admit ordered divisions of equal height. -/
@@ -10,6 +10,8 @@ import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Maps.Proper.Basic
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Linarith
+
+/-! Equal-height divisions for monotone continuous interval functions. -/
 
 open Set
 
