@@ -25,7 +25,7 @@ open MovingCapWeakGap.ContactCurve
 
 noncomputable section
 
-private theorem movingCap_hasDerivAt (rho w : ℝ) :
+theorem movingCap_hasDerivAt (rho w : ℝ) :
     HasDerivAt (fun t => movingCap rho (t,w,0,0)) (rho*w) 0 := by
   have h := (hasDerivAt_const (0:ℝ) rho).div
     (((hasDerivAt_id (0:ℝ)).mul_const w).const_sub 1) (by simp)
@@ -208,7 +208,7 @@ private theorem moving_collision_coefficient_derivatives {rho w r q : ℝ} (hrho
     · simp only [Function.comp_apply, Pi.mul_apply, Pi.pow_apply, hc₀, hm₀, mul_one, one_pow]
       ring
 
-private theorem moving_profile_time_derivative {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
+theorem moving_profile_time_derivative {rho w r q : ℝ} (hrho : rho ∈ Ioo 0 1) (hr : r ≠ 0) :
     let A (z : ℝ) := anchorScaleCoefficient z 1
     let b (z : ℝ) := leadingGap z 1
     let c (t : ℝ) := movingCap rho (t,w,r,q)
@@ -254,7 +254,7 @@ private theorem moving_profile_time_derivative {rho w r q : ℝ} (hrho : rho ∈
   · rw [sub_zero]
 
 set_option maxHeartbeats 800000 in
-private theorem swap_time_and_depth_derivatives {E : Type*}
+theorem swap_time_and_depth_derivatives {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {F : ℝ × E → ℝ}
     {x : E} (v : E) (hF : ContDiffAt ℝ 2 F (0,x)) :
     HasDerivAt (fun t : ℝ => fderiv ℝ (fun y : E => F (t,y)) x v)

@@ -18,9 +18,12 @@ open Set Filter Topology
 open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature
 open MovingCapWeakGap.ContactProfile MovingCapWeakGap.ContactRegularity MovingCapWeakGap.ContactCurve
 open JointDirectionReduction
-open private outerScaledMixed outerScaledMixed_zero anchorSeparation_zero_eq from
+open private outerScaledMixed_zero anchorSeparation_zero_eq from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
-open private movingScaledMixed from D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+  (outerScaledMixed)
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactProfile
+  (movingScaledMixed)
 
 noncomputable section Proof
 

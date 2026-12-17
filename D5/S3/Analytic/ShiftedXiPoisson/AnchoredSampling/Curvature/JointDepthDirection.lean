@@ -21,9 +21,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedTransition
 open FixedCapWeakGap WeightedCappedLimit QuarticDepthInfima
 open FixedCapAnchorRadial SignedDirectionGain
 open JointDirectionReduction
-open private jointScaledMixed_smooth_zero jointSeparation_smooth_pos smooth_scaledGain
-  anchorSeparation_zero_eq outerScaledDiagonal outerScaledDiagonal_exact from
+open private jointScaledMixed_smooth_zero jointSeparation_smooth_pos smooth_scaledGain anchorSeparation_zero_eq outerScaledDiagonal_exact from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.JointDirectionReduction
+  (outerScaledDiagonal)
 open private positive_collision_separation from
   D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.SignedDirectionGain
 
