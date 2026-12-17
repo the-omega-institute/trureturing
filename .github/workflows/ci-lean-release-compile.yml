@@ -251,6 +251,8 @@ jobs:
           cache: false
       - run: python3 .github/scripts/install-tools.py
       - uses: ./.github/actions/lean-compile-layer
+        env:
+          LEAN_NUM_THREADS: '1'
         with:
           stage: ${{ matrix.stage }}
           supervisor-profile: reg-interface-workflow/Meta/compiler-supervisor
