@@ -27,7 +27,7 @@ internal sealed class TimeMixedDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The separation along the actual moving depths has time derivative 5kG₀ at contact. The rotation factors have vanishing first derivatives there."))),
+                    Paragraph(Text("For nonzero k, the separation along the actual moving depths has time derivative 5kG₀ at contact. The rotation factors have vanishing first derivatives there."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/FirstVariation/TimeEnergy")),

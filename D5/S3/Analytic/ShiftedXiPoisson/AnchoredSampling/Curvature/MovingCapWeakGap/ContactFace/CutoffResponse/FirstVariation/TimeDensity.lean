@@ -177,7 +177,7 @@ theorem actual_cutoff_density_time_jet
     (hW₀ : W 0 = k) (hW : ContDiffAt ℝ 1 W 0)
     (hx₀ : x (0,k) = (k,k)) (hx : ContinuousAt x (0,k))
     (hStat : ∀ᶠ p in 𝓝 (0,k), movingGradient rho (p,x p) = 0)
-    (z : ℝ × ℝ) {u : ℝ} (hu : 0 < u) (hθ : sin z.1 ≠ 0) :
+    (z : ℝ × ℝ) {u : ℝ} (h : u = 0 ∨ sin z.1 ≠ 0) :
     let A := anchorScaleCoefficient rho 1
     let H := 5*A
     let D := radialCoefficient rho rho 1
@@ -209,6 +209,10 @@ theorem actual_cutoff_density_time_jet
       ((SignType.sign c₀ : ℝ)*c'*(4*(√a)^2*u/(J*G)) +
         |c₀| *((8*√a*r'*u-20*k*(√a)^2*u)/(J*G))) 0 := by
   intro A H D a hS α γ E speed C₁ q G J b C c g U F R r' q₀ q' c₀ c'
+  by_cases hu : u = 0
+  · subst u
+    simpa using (hasDerivAt_const (0 : ℝ) (0 : ℝ))
+  have hθ := h.resolve_left hu
   have hx := (stationary_contact_germ hRoot hk hx₀ hx hStat).1
   obtain ⟨hRho,hA,_,hD,hk₀,_⟩ := moving_stationary_branch hRoot hk
   have hH : 0 < H := mul_pos (by norm_num) hA
@@ -261,7 +265,7 @@ theorem actual_cutoff_density_time_jet
     rw [hSeg,show X 0 = (k,k) from hx₀,hY₀]
     exact (cap_rotation_separation_smooth hRho hk₀).2
   have hg : HasDerivAt (fun t => g t (R t*u)) (5*k*G) 0 := by
-    apply (actual_rotated_separation_time_jet hRho hk₀ hx₀ hY₀ hX.hasDerivAt hY.hasDerivAt).congr_of_eventuallyEq
+    apply (actual_rotated_separation_time_jet hRho hk₀.ne' hx₀ hY₀ hX.hasDerivAt hY.hasDerivAt).congr_of_eventuallyEq
     filter_upwards with t
     exact congrArg (capRotationSeparation rho) (hSeg t)
   let h (t : ℝ) := 4*(gap t)^2*(c t (R t*u))^2
@@ -297,7 +301,7 @@ theorem actual_cutoff_density_time_jet
   have hcNZ : c 0 (R 0*u) ≠ 0 := by
     rw [hc₀]
     have hqa : q₀.2 ≠ 0 := div_ne_zero
-      (mul_ne_zero (by positivity) hθ) (by positivity)
+      (mul_ne_zero (mul_ne_zero (sqrt_ne_zero'.mpr ha) hu) hθ) (by positivity)
     exact mul_ne_zero (by positivity) hqa
   have hAbs : HasDerivAt (fun t => |c t (R t*u)|) ((SignType.sign c₀ : ℝ)*c') 0 := by
     have h := (hasDerivAt_abs hcNZ).comp 0 hc

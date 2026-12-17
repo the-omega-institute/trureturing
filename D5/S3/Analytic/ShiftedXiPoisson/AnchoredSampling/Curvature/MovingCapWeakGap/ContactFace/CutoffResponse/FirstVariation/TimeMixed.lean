@@ -871,7 +871,7 @@ open MovingCapWeakGap.ContactBranchVariableGeometry
 
 theorem actual_rotated_separation_time_jet {rho k : ℝ}
     {ref sample : ℝ → ℝ × ℝ} {v w : ℝ × ℝ}
-    (hRho : rho ∈ Ioo 0 1) (hk : 0 < k)
+    (hRho : rho ∈ Ioo 0 1) (hk : k ≠ 0)
     (hr₀ : ref 0 = (k,k)) (hs₀ : sample 0 = (k,k))
     (href : HasDerivAt ref v 0) (hsample : HasDerivAt sample w 0) :
     HasDerivAt (fun t => capRotationSeparation rho (t,k,ref t,sample t))
@@ -879,16 +879,16 @@ theorem actual_rotated_separation_time_jet {rho k : ℝ}
   let o : Param := (0,k,k,k)
   let G := jointSeparation rho (0,k,k)
   have hG : 0 < G := by
-    obtain ⟨_,_,hG,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk.ne'
+    obtain ⟨_,_,hG,_⟩ := moving_joint_profile_extension (w := k) (q := k) hRho hk
     simpa [G,movingCap] using hG
   let S (p : Param) := capSep rho p
   have hL : DifferentiableAt ℝ S o :=
-    (axis_coordinates_smooth hRho hk.ne').1.differentiableAt (by norm_num)
+    (axis_coordinates_smooth hRho hk).1.differentiableAt (by norm_num)
   have htime : HasDerivAt (fun t : ℝ => (t,k,(k,k))) (1,0,(0,0)) 0 :=
     (hasDerivAt_id 0).prodMk ((hasDerivAt_const 0 k).prodMk (hasDerivAt_const 0 (k,k)))
   have htimeval : fderiv ℝ S o (1,0,(0,0)) = 5*k*G :=
     (hL.hasFDerivAt.comp_hasDerivAt_of_eq 0 htime rfl).unique
-      (cutoff_sample_separation_time_jet hRho hk.ne')
+      (cutoff_sample_separation_time_jet hRho hk)
   have hspace : HasDerivAt (fun t : ℝ => ((0:ℝ),k,sample t)) (0,0,w) 0 :=
     (hasDerivAt_const 0 (0:ℝ)).prodMk ((hasDerivAt_const 0 k).prodMk hsample)
   have hspace₀ : (0,k,sample 0) = o := by simp [hs₀,o]
@@ -914,15 +914,15 @@ theorem actual_rotated_separation_time_jet {rho k : ℝ}
   have hRef₀ : refPath 0 = o := by simp [refPath,hr₀,o]
   have hSamp₀ : sampPath 0 = o := hspace₀
   have hGap : DifferentiableAt ℝ (axisGap rho) o := by
-    have h := (axis_coordinates_smooth hRho hk.ne').1
-    have hGain := (moving_joint_profile_smooth (w := k) (q := k) hRho hk.ne').2.2.2
+    have h := (axis_coordinates_smooth hRho hk).1
+    have hGain := (moving_joint_profile_smooth (w := k) (q := k) hRho hk).2.2.2
     have hpow : ContDiffAt ℝ 3 (fun p : Param => p.1^4) o := by fun_prop
     exact (h.add (hpow.mul hGain)).differentiableAt (by norm_num)
   let gap (t : ℝ) := axisGap rho (refPath t)
   let m (t : ℝ) := capMix rho (refPath t)
   let n (t : ℝ) := capMix rho (sampPath t)
   have hMix : DifferentiableAt ℝ (capMix rho) o :=
-    (axis_coordinates_smooth hRho hk.ne').2.1.differentiableAt (by norm_num)
+    (axis_coordinates_smooth hRho hk).2.1.differentiableAt (by norm_num)
   have hm : DifferentiableAt ℝ m 0 := by
     rw [← hRef₀] at hMix
     exact hMix.comp 0 hRef.differentiableAt

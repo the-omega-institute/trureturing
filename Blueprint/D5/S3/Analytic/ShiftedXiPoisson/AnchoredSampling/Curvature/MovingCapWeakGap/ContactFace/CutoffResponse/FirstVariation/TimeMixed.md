@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-The separation along the actual moving depths has time derivative 5kG₀ at contact. The rotation factors have vanishing first derivatives there.
+For nonzero k, the separation along the actual moving depths has time derivative 5kG₀ at contact. The rotation factors have vanishing first derivatives there.
 
 ## References
 

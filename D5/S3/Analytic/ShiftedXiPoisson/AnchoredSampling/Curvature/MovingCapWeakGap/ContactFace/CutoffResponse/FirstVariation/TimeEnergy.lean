@@ -162,7 +162,7 @@ theorem stationary_contact_germ {rho k : ℝ} {x : ℝ × ℝ → ℝ × ℝ}
 theorem actual_cutoff_contact_root_of_ratio
     {k : ℝ} {W : ℝ → ℝ} {x : ℝ × ℝ → ℝ × ℝ} {τ : ℝ × ℝ → ℝ}
     (hW₀ : W 0 = k) (hW : ContinuousAt W 0)
-    (hx : ContDiffAt ℝ 1 x (0,k)) (hτ : ContDiffAt ℝ 1 τ (0,k))
+    (hx : ContDiffAt ℝ 0 x (0,k)) (hτ : ContDiffAt ℝ 0 τ (0,k))
     (hMatch : ∀ᶠ p in 𝓝 (0,k), p.2 ≠ W p.1 → ((x p).2-(x p).1)/(p.2-W p.1) = τ p) :
     ∀ᶠ t in 𝓝 0, (x (t,W t)).2 = (x (t,W t)).1 := by
   obtain ⟨O,hO,hOpen,hAt⟩ := mem_nhds_iff.mp hMatch
@@ -964,7 +964,7 @@ theorem actual_cutoff_face_level_time_jet
   have hH : 0 < H := mul_pos (by norm_num) hA
   have hDen : H+D ≠ 0 := (add_pos hH hD).ne'
   have hGRoot := actual_cutoff_contact_root_of_ratio hW₀ hW.continuousAt
-    (hx.of_le (by norm_num)) hτ hMatch
+    (hx.of_le (by norm_num)) (hτ.of_le (by norm_num)) hMatch
   have hτ₀ := contact_ratio_at_zero hW₀ hτ.continuousAt
     (stationary_contact_germ hRoot hk hx₀ hx.continuousAt hStat).2 hMatch
   have hτT := actual_contact_gap_ratio_time_slope hRoot hk hW₀ hW hx₀ hx hStat

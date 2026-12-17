@@ -413,7 +413,7 @@ theorem actual_time_mass_jet
     filter_upwards [hK,polarUnitMeasure_ae_mem] with z hNZ hz
     have hu : 0 < z.2.2 := lt_of_le_of_ne hz.2.2.1 (left_ne_zero_of_mul hNZ).symm
     have hJet := actual_cutoff_density_time_jet (b' := b') hRoot hk hW₀ hW hx₀ hx.continuousAt hStat
-      (z.1,z.2.1) hu (right_ne_zero_of_mul hNZ) hS
+      (z.1,z.2.1) (u := z.2.2) (Or.inr (right_ne_zero_of_mul hNZ)) hS
     have hVal := cutoff_time_density_decomposition (θ := z.1) (b := b') (m := m)
       (W := deriv W 0) (C := C) hH hD hG hk₀ ha hu
     change HasDerivAt (fun t => |c₁ (path t,z)| * g₁ (path t,z)) _ 0 at hJet

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-Implicit differentiation gives the radial endpoint slope (b′−E′)/(2√a) for level slope b′. The correction with a factor t² has zero derivative. For a positive radial fraction away from the angular zero set, the density derivative combines the mixed weight, endpoint motion and separation.
+Implicit differentiation gives the radial endpoint slope (b′−E′)/(2√a) for level slope b′. The correction with a factor t² has zero derivative. Away from the angular zero set, the density derivative combines the mixed weight, endpoint motion and separation. At radial fraction zero the density and its time derivative vanish at every angle.
 
 ## References
 

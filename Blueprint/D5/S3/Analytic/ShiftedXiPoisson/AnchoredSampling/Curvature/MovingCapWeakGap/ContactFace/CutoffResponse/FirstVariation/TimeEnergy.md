@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/Movi
 
 *Commentary.*
 
-The smooth quotient identifies the gap off the contact curve. Continuity extends the zero-gap relation to the curve itself.
+The quotient identifies the gap off the contact curve. Continuity extends the zero-gap relation to the curve itself.
 
 **Theorem 1.3 (Value of the contact quotient).**
 

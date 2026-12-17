@@ -256,8 +256,8 @@ theorem moving_cap_fixed_reference_closed_coefficients :
 
   have hS : √a < √a+1 := by linarith
   have hU₁ : ContDiffAt ℝ 1 U 0 := hU.of_le (by norm_num)
-  have hx₁ : ContDiffAt ℝ 1 x (0,k) := hx.of_le (by norm_num)
-  have hRootU := actual_cutoff_contact_root_of_ratio hU₀ hU₁.continuousAt hx₁ hτ hMatch
+  have hRootU := actual_cutoff_contact_root_of_ratio hU₀ hU₁.continuousAt
+    (hx.of_le (by norm_num)) (hτ.of_le (by norm_num)) hMatch
   have hU' : deriv U 0 = contactSlope :=
     cutoff_contact_curve_slope hRoot rfl hU₀ (hU₁.differentiableAt (by norm_num))
       hx₀ hx hStat hRootU

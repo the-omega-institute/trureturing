@@ -27,7 +27,7 @@ internal sealed class TimeEnergyDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The smooth quotient identifies the gap off the contact curve. Continuity extends the zero-gap relation to the curve itself."))),
+                    Paragraph(Text("The quotient identifies the gap off the contact curve. Continuity extends the zero-gap relation to the curve itself."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("contact-ratio-at-zero"),
