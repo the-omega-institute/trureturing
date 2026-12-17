@@ -202,7 +202,7 @@ private def cliqueCycleSum (m : ℕ) : SimpleGraph (Fin 4 ⊕ Fin m) :=
 private def cliqueCycle (n : ℕ) (hn : 7 ≤ n) : SimpleGraph (Fin n) :=
   (cliqueCycleSum (n - 4)).map (splitVertices n hn).toEmbedding
 
-private theorem cycle_degree (m : ℕ) (hm : 3 ≤ m) (v : Fin m) :
+theorem cycle_degree (m : ℕ) (hm : 3 ≤ m) (v : Fin m) :
     (SimpleGraph.cycleGraph m).degree v = 2 := by
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 3 := ⟨m - 3, by omega⟩
   exact SimpleGraph.cycleGraph_degree_three_le

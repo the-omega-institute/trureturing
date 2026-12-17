@@ -331,6 +331,161 @@ def universalThreeResidualRegistration : Contract.Registration.{_, _, _, 0, 0, 0
   familyRecord := none
   options := #[]
 
+abbrev outerStructureSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℕ (fun n => Finset (Edge n)) (fun _ => ℕ)
+
+private def outerStructureActual : Realization outerStructureSignature :=
+  realize outerStructureSignature (fun _ _ Y => Y.card) (fun e => nomatch e)
+
+private def outerStructureRejected : Realization outerStructureSignature :=
+  realize outerStructureSignature (fun _ _ _ => 42) (fun e => nomatch e)
+
+open scoped Classical in
+abbrev outerStructureArena : Arena where
+  signature := outerStructureSignature
+  Law F := ∀ {k n : ℕ} (Y : Finset (Edge n)),
+    let m := F.readout () n Y
+    m = k + 9 → OmissionFeasible Y 1 k → m < (n - 1).choose 2 → 18 < n →
+    n + 64 ≤ 2 * m → n + 5 ≤ m →
+    let G := omittedGraph Y
+    (∀ v, G.degree v ≤ 4) ∧
+      (∀ A : Finset (Fin n), (∀ v ∈ A, 2 < G.degree v) → A.card ≤ 5) ∧
+      ∀ (a : Fin n), G.degree a = 4 →
+        ∀ {b : Fin n}, 2 < G.degree b → a ≠ b → G.Adj a b
+
+private theorem outerStructureRejectedLaw :
+    ¬ outerStructureArena.Law outerStructureRejected := by
+  classical
+  intro h
+  have feasible : OmissionFeasible (univ : Finset (Edge 20)) 1 33 := by
+    intro T hT hAct
+    change 1 + (univ ∩ pairs T).card ≤ 3 at hAct
+    rw [univ_inter, card_pairs, hT] at hAct
+    exact ((by decide : ¬ 1 + (3 : ℕ).choose 2 ≤ 3) hAct).elim
+  have hdegree := (@h 33 20 univ rfl feasible (by decide) (by decide) (by decide) (by decide)).1 0
+  have ha : (omittedGraph (univ : Finset (Edge 20))).IsUniversal 0 := by
+    intro v hv
+    change s(0, v) ∈ (omittedGraph (univ : Finset (Edge 20))).edgeSet
+    rw [← SimpleGraph.mem_edgeFinset, omitted_mem]
+    exact ⟨⟨{0, v}, card_pair hv⟩, mem_univ _, Sym2.toFinset_mk_eq⟩
+  rw [((omittedGraph (univ : Finset (Edge 20))).degree_eq_card_sub_one 0).mpr ha,
+    Fintype.card_fin] at hdegree
+  omega
+
+private theorem outerStructureDepends :
+    ObservationalDependence outerStructureSignature outerStructureActual := by
+  intro i
+  let e : Edge 2 := ⟨{0, 1}, by decide⟩
+  exact ⟨2, ∅, {e}, by simp [outerStructureActual, realize]⟩
+
+def outerStructureSource : Registration outerStructureArena (type_of% @outer_omission_structure) where
+  actual := outerStructureActual
+  bridge := Iff.rfl
+  variation := ⟨@outer_omission_structure, outerStructureRejected, outerStructureRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity outerStructureArena.Law
+    outerStructureActual outerStructureRejected outerStructureRejectedLaw
+  dependence := outerStructureDepends
+
+def outerStructureRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@outer_omission_structure) (Realization outerStructureSignature) Unit Unit where
+  unitName := Lean.Name.str ``outer_omission_structure "__information_unit"
+  realizationName := ``outerStructureSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨outerStructureArena⟩
+  objectArena := .source ⟨outerStructureArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source outerStructureArena ⟨outerStructureSource⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize outerStructureSignature (fun _ _ Y => Y.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityFour
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "value"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+abbrev matchingSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℕ (fun n => Finset (Sym2 (Fin n))) (fun _ => ℕ)
+
+private def matchingActual : Realization matchingSignature :=
+  realize matchingSignature (fun _ _ E => E.card) (fun e => nomatch e)
+
+private def matchingRejected : Realization matchingSignature :=
+  realize matchingSignature (fun _ _ _ => 7) (fun e => nomatch e)
+
+abbrev matchingArena : Arena where
+  signature := matchingSignature
+  Law F := ∀ {k n : ℕ} (M : SimpleGraph (Fin n)) [DecidableRel M.Adj] (a : Fin n),
+    n - 1 + F.readout () n M.edgeFinset = k + 7 →
+    (∀ v, M.degree v ≤ 1) → (∀ v, ¬M.Adj a v) →
+    ∃ Y : Finset (Edge n), Y.card = k + 7 ∧ OmissionFeasible Y 2 k
+
+private theorem matchingRejectedLaw : ¬ matchingArena.Law matchingRejected := by
+  intro h
+  obtain ⟨Y, hY, _⟩ := @h 0 1 ⊥ (fun _ _ => isFalse not_false) 0 rfl
+    (fun v => by rw [SimpleGraph.bot_degree]; decide) (fun _ => id)
+  have hmax := card_le_card (subset_univ Y)
+  rw [card_all_pairs, hY] at hmax
+  exact (by decide : ¬ 0 + 7 ≤ (1 : ℕ).choose 2) hmax
+
+private theorem matchingDepends : ObservationalDependence matchingSignature matchingActual := by
+  intro i
+  exact ⟨2, ∅, {s(0, 1)}, by simp [matchingActual, realize]⟩
+
+def matchingSource : Registration matchingArena (type_of% @mutual_star_matching_omissions) where
+  actual := matchingActual
+  bridge := Iff.rfl
+  variation := ⟨@mutual_star_matching_omissions, matchingRejected, matchingRejectedLaw⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity matchingArena.Law
+    matchingActual matchingRejected matchingRejectedLaw
+  dependence := matchingDepends
+
+def matchingRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@mutual_star_matching_omissions) (Realization matchingSignature) Unit Unit where
+  unitName := Lean.Name.str ``mutual_star_matching_omissions "__information_unit"
+  realizationName := ``matchingSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨matchingArena⟩
+  objectArena := .source ⟨matchingArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source matchingArena ⟨matchingSource⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize matchingSignature (fun _ _ E => E.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityFour
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain", "fn", "arg", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 
 end Reg.D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityFour

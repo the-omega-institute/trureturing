@@ -46,7 +46,7 @@ private theorem budget_four (k : ℕ) (hk : 60 ≤ k) :
   omega
 
 open scoped Classical in
-private theorem omissionFeasible_iff_touching {n t k : ℕ} (Y : Finset (Edge n)) :
+theorem omissionFeasible_iff_touching {n t k : ℕ} (Y : Finset (Edge n)) :
     OmissionFeasible Y t k ↔
       ∀ T : Finset (Fin n), T.card = 3 →
         t + (internal (omittedGraph Y) T).card ≤ 3 →
@@ -222,12 +222,12 @@ section Incidence
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private theorem degree_le_touching {v : V} {T : Finset V} (hv : v ∈ T) :
+theorem degree_le_touching {v : V} {T : Finset V} (hv : v ∈ T) :
     G.degree v ≤ (touching G T).card := by
   rw [← G.card_incidenceFinset_eq_degree]
   exact card_le_card (fun e he => mem_biUnion.mpr ⟨v, hv, he⟩)
 
-private theorem card_residual_edges (a : V) :
+theorem card_residual_edges (a : V) :
     (G.edgeFinset.filter (fun e => a ∉ e)).card + G.degree a = G.edgeFinset.card := by
   rw [← G.card_incidenceFinset_eq_degree, G.incidenceFinset_eq_filter, add_comm]
   exact card_filter_add_card_filter_not _
@@ -427,10 +427,12 @@ private theorem fourMatching_properties {n : ℕ} (hn : 9 ≤ n) :
     have hCenter : fourMatchingBase.degree 0 = 0 := by decide
     exact hCenter
 
-private theorem mutual_four_attains_omissions (k : ℕ) (hk : 60 ≤ k) :
-    ∃ Y : Finset (Edge (k + 4)), Y.card = k + 7 ∧ OmissionFeasible Y 2 k := by
+/-- A spanning star with a matching on its leaves supplies feasible mutual omissions. -/
+theorem mutual_star_matching_omissions {k n : ℕ} (M : SimpleGraph (Fin n))
+    [DecidableRel M.Adj] (a : Fin n) (hMc : n - 1 + M.edgeFinset.card = k + 7)
+    (hMd : ∀ v, M.degree v ≤ 1) (ha : ∀ v, ¬M.Adj a v) :
+    ∃ Y : Finset (Edge n), Y.card = k + 7 ∧ OmissionFeasible Y 2 k := by
   classical
-  obtain ⟨M, a, hMc, hMd, ha⟩ := fourMatching_properties (n := k + 4) (by omega)
   let S := SimpleGraph.starGraph a
   let G := S ⊔ M
   let _ : DecidableRel G.Adj := Classical.decRel _
@@ -443,10 +445,9 @@ private theorem mutual_four_attains_omissions (k : ℕ) (hk : 60 ≤ k) :
       change S.Adj x y ↔ S.Adj x y ∧ a ∈ s(x, y)
       simp only [S, SimpleGraph.starGraph_adj, Sym2.mem_iff]
       tauto
-  have hs : S.edgeFinset.card = k + 3 := by
+  have hs : S.edgeFinset.card = n - 1 := by
     rw [hs_eq, S.card_incidenceFinset_eq_degree, SimpleGraph.degree_starGraph_center,
       Fintype.card_fin]
-    omega
   have hdis : Disjoint S.edgeFinset M.edgeFinset := by
     rw [hs_eq]
     refine disjoint_left.mpr (fun e heS heM => ?_)
@@ -456,15 +457,16 @@ private theorem mutual_four_attains_omissions (k : ℕ) (hk : 60 ≤ k) :
   have hY : Y.card = k + 7 := by
     have hDisjoint : Disjoint S.edgeSet M.edgeSet := by
       simpa only [← Finset.disjoint_coe, SimpleGraph.coe_edgeFinset] using hdis
-    have hs' : S.edgeSet.ncard = k + 3 := by
+    have hs' : S.edgeSet.ncard = n - 1 := by
       rw [← SimpleGraph.coe_edgeFinset S, Set.ncard_coe_finset, hs]
-    have hm' : M.edgeSet.ncard = 4 := by
-      rw [← SimpleGraph.coe_edgeFinset M, Set.ncard_coe_finset, hMc]
+    have hm' : M.edgeSet.ncard = M.edgeFinset.card := by
+      rw [← SimpleGraph.coe_edgeFinset M, Set.ncard_coe_finset]
     rw [show Y = graphOmissions G from rfl, graphOmissions_card,
       ← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
     change (S ⊔ M).edgeSet.ncard = _
     rw [SimpleGraph.edgeSet_sup, Set.ncard_union_eq hDisjoint, hs', hm']
-  have hdeg (v : Fin (k + 4)) (hv : v ≠ a) : G.degree v ≤ 2 := calc
+    exact hMc
+  have hdeg (v : Fin n) (hv : v ≠ a) : G.degree v ≤ 2 := calc
     G.degree v = (S.neighborFinset v ∪ M.neighborFinset v).card := by
       rw [← G.card_neighborFinset_eq_degree]
       change ((S ⊔ M).neighborFinset v).card = _
@@ -503,6 +505,12 @@ private theorem mutual_four_attains_omissions (k : ℕ) (hk : 60 ≤ k) :
     omega
   omega
 
+private theorem mutual_four_attains_omissions (k : ℕ) (hk : 60 ≤ k) :
+    ∃ Y : Finset (Edge (k + 4)), Y.card = k + 7 ∧ OmissionFeasible Y 2 k := by
+  classical
+  obtain ⟨M, a, hMc, hMd, ha⟩ := fourMatching_properties (n := k + 4) (by omega)
+  exact mutual_star_matching_omissions M a (by rw [hMc]; omega) hMd ha
+
 private theorem mutual_four_attains (k : ℕ) (hk : 60 ≤ k) :
     ∃ X : Finset (Edge (k + 4)), X.card = (k + 4).choose 2 - k - 7 ∧ MutualShortest X k := by
   obtain ⟨Y, hY, hF⟩ := mutual_four_attains_omissions k hk
@@ -517,42 +525,53 @@ theorem mutual_four_exact (k : ℕ) (hk : 60 ≤ k) :
       ((k + 4).choose 2 - k - 7) :=
   ⟨mutual_four_attains k hk, by rintro _ ⟨X, rfl, hX⟩; exact mutual_four_upper k hk hX⟩
 
-private theorem outer_four_omissions_forbidden (k : ℕ) (hk : 60 ≤ k)
-    (Y : Finset (Edge (k + 4))) (hcard : Y.card = k + 9) : ¬ OmissionFeasible Y 1 k := by
-  classical
-  intro hY
-  have hchoose : Y.card < (k + 4 - 1).choose 2 := by
-    have h := choose_ge_pred (n := k + 2) (by omega)
-    rw [show k + 4 - 1 = (k + 2) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right]
-    change Y.card < k + 2 + (k + 2).choose 2
-    omega
-  let G := omittedGraph Y
-  have triple_bound {a b c : Fin (k + 4)} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-      (hnac : ¬G.Adj a c) (hnbc : ¬G.Adj b c) :
+open scoped Classical in
+private theorem outer_omission_triple_bound {k n : ℕ} {Y : Finset (Edge n)}
+    (hcard : Y.card = k + 9) (hY : OmissionFeasible Y 1 k) :
+    let G := omittedGraph Y
+    ∀ {a b c : Fin n}, a ≠ b → a ≠ c → b ≠ c → ¬G.Adj a c → ¬G.Adj b c →
       G.degree a + G.degree b + G.degree c ≤ 8 + (if G.Adj a b then 1 else 0) := by
-    have hT : ({a, b, c} : Finset (Fin (k + 4))).card = 3 := by simp [hab, hac, hbc]
-    have hi := internal_triple_card G hab hac hbc
-    simp only [ite_eq_right hnac, ite_eq_right hnbc, Nat.add_zero] at hi
-    have ht := touching_add_internal G hab hac hbc
-    have h := (omissionFeasible_iff_touching Y).mp hY _ hT (by
-      change 1 + (internal G {a, b, c}).card ≤ 3
-      rw [hi]
-      split_ifs <;> decide)
-    change (touching G {a, b, c}).card + (k + 1) ≤ Y.card at h
-    omega
-  have hd8 (v : Fin (k + 4)) : G.degree v ≤ 8 := by
+  intro G a b c hab hac hbc hnac hnbc
+  have hT : ({a, b, c} : Finset (Fin n)).card = 3 := by simp [hab, hac, hbc]
+  have hi := internal_triple_card G hab hac hbc
+  simp only [ite_eq_right hnac, ite_eq_right hnbc, Nat.add_zero] at hi
+  have ht := touching_add_internal G hab hac hbc
+  have h := (omissionFeasible_iff_touching Y).mp hY _ hT (by
+    change 1 + (internal G {a, b, c}).card ≤ 3
+    rw [hi]
+    split_ifs <;> decide)
+  change (touching G {a, b, c}).card + (k + 1) ≤ Y.card at h
+  omega
+
+open scoped Classical in
+/-- Under the outer triple budget, an omission graph of this density has degree at
+most four and at most five vertices of degree at least three. Every degree-four
+vertex neighbors all other vertices of degree at least three. -/
+theorem outer_omission_structure {k n : ℕ} (Y : Finset (Edge n)) :
+    let m := Y.card
+    m = k + 9 → OmissionFeasible Y 1 k → m < (n - 1).choose 2 → 18 < n →
+    n + 64 ≤ 2 * m → n + 5 ≤ m →
+    let G := omittedGraph Y
+    (∀ v, G.degree v ≤ 4) ∧
+      (∀ A : Finset (Fin n), (∀ v ∈ A, 2 < G.degree v) → A.card ≤ 5) ∧
+      ∀ (a : Fin n), G.degree a = 4 →
+        ∀ {b : Fin n}, 2 < G.degree b → a ≠ b → G.Adj a b := by
+  classical
+  intro m hcard hY hchoose hn hdensity hsurplus
+  let G := omittedGraph Y
+  have hE : G.edgeFinset.card = m := omitted_card Y
+  have hd8 (v : Fin n) : G.degree v ≤ 8 := by
     have h := incident_bound Y hY (meets_active_outer_next Y hchoose) v
     rw [← omitted_degree] at h
     change G.degree v + (k + 1) ≤ Y.card at h
     omega
-  let S : Finset (Fin (k + 4)) := {v | 1 < G.degree v}
-  have hS11 : 11 ≤ S.card := by
+  let S : Finset (Fin n) := {v | 1 < G.degree v}
+  have hS10 : 10 ≤ S.card := by
     have h := degree_sum_le_of_degree_le (low := 1) G hd8
     rw [Fintype.card_fin] at h
-    change 2 * G.edgeFinset.card ≤ (k + 4) * 1 + (8 - 1) * S.card at h
-    rw [omitted_card Y, hcard] at h
+    change 2 * G.edgeFinset.card ≤ n * 1 + (8 - 1) * S.card at h
     omega
-  have hd6 (a : Fin (k + 4)) : G.degree a ≤ 6 := by
+  have hd6 (a : Fin n) : G.degree a ≤ 6 := by
     obtain ⟨b, hb, hout⟩ := exists_mem_notMem_of_card_lt_card
       (show (closedNeighbors G a).card < S.card by
         rw [card_closedNeighbors]
@@ -565,46 +584,57 @@ private theorem outer_four_omissions_forbidden (k : ℕ) (hk : 60 ≤ k)
         have := hd8 a
         have := hd8 b
         omega)
-    have h := triple_bound hab hac hbc hnac hnbc
+    have h := outer_omission_triple_bound hcard hY hab hac hbc hnac hnbc
+    change G.degree a + G.degree b + G.degree c ≤ _ at h
     rw [ite_eq_right hnab] at h
     have hdb := (mem_filter.mp hb).2
     omega
-  have hS15 : 15 ≤ S.card := by
+  have hS13 : 13 ≤ S.card := by
     have h := degree_sum_le_of_degree_le (low := 1) G hd6
     rw [Fintype.card_fin] at h
-    change 2 * G.edgeFinset.card ≤ (k + 4) * 1 + (6 - 1) * S.card at h
-    rw [omitted_card Y, hcard] at h
+    change 2 * G.edgeFinset.card ≤ n * 1 + (6 - 1) * S.card at h
     omega
-  have hd4 (a : Fin (k + 4)) : G.degree a ≤ 4 := by
-    obtain ⟨b, hb, hab, _, hnab, _⟩ :=
-      exists_outside_neighborhoods G S a a (by have := hd6 a; omega)
-    obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
-      exists_outside_neighborhoods G S a b (by have := hd6 a; have := hd6 b; omega)
-    have h := triple_bound hab hac hbc hnac hnbc
+  have hd4 (a : Fin n) : G.degree a ≤ 4 := by
+    obtain ⟨b, hb, hout⟩ := exists_mem_notMem_of_card_lt_card
+      (show (closedNeighbors G a).card < S.card by
+        rw [card_closedNeighbors]
+        have := hd6 a
+        omega)
+    obtain ⟨hab, hnab⟩ := outside_closedNeighbors G hout
+    obtain ⟨c, _, hac, hbc, hnac, hnbc⟩ :=
+      exists_outside_neighborhoods G univ a b (by
+        rw [card_univ, Fintype.card_fin]
+        have := hd6 a
+        have := hd6 b
+        omega)
+    have habound : G.degree a + G.degree b ≤ 8 := by
+      have h := outer_omission_triple_bound hcard hY hab hac hbc hnac hnbc
+      change G.degree a + G.degree b + G.degree c ≤ _ at h
+      rw [ite_eq_right hnab] at h
+      omega
+    -- The degree sum bounds the union of the two closed neighborhoods by ten.
+    obtain ⟨d, hd, had, hbd, hnad, hnbd⟩ :=
+      exists_outside_neighborhoods G S a b (by omega)
+    have h := outer_omission_triple_bound hcard hY hab had hbd hnad hnbd
+    change G.degree a + G.degree b + G.degree d ≤ _ at h
     rw [ite_eq_right hnab] at h
     have hdb := (mem_filter.mp hb).2
-    have hdc := (mem_filter.mp hc).2
+    have hdd := (mem_filter.mp hd).2
     omega
-  have hS25 : 25 ≤ S.card := by
-    have h := degree_sum_le_of_degree_le (low := 1) G hd4
-    rw [Fintype.card_fin] at h
-    change 2 * G.edgeFinset.card ≤ (k + 4) * 1 + (4 - 1) * S.card at h
-    rw [omitted_card Y, hcard] at h
-    omega
-  have hE : G.edgeFinset.card = k + 9 := (omitted_card Y).trans hcard
-  let A : Finset (Fin (k + 4)) := {v | 2 < G.degree v}
+  let A : Finset (Fin n) := {v | 2 < G.degree v}
   by_cases h3 : ∀ v, G.degree v ≤ 3
   · have hA : 10 ≤ A.card := by
       have h := degree_sum_le_of_degree_le (low := 2) G h3
-      rw [Fintype.card_fin, hE] at h
-      change 2 * (k + 9) ≤ (k + 4) * 2 + (3 - 2) * A.card at h
+      rw [Fintype.card_fin] at h
+      change 2 * G.edgeFinset.card ≤ n * 2 + (3 - 2) * A.card at h
       omega
     obtain ⟨a, ha⟩ := card_pos.mp (show 0 < A.card by omega)
     obtain ⟨b, hb, hab, _, hnab, _⟩ :=
       exists_outside_neighborhoods G A a a (by have := h3 a; omega)
     obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
       exists_outside_neighborhoods G A a b (by have := h3 a; have := h3 b; omega)
-    have hbnd := triple_bound hab hac hbc hnac hnbc
+    have hbnd := outer_omission_triple_bound hcard hY hab hac hbc hnac hnbc
+    change G.degree a + G.degree b + G.degree c ≤ _ at hbnd
     rw [ite_eq_right hnab] at hbnd
     have hda : 2 < G.degree a := (mem_filter.mp ha).2
     have hdb : 2 < G.degree b := (mem_filter.mp hb).2
@@ -613,25 +643,44 @@ private theorem outer_four_omissions_forbidden (k : ℕ) (hk : 60 ≤ k)
   push Not at h3
   obtain ⟨a, ha⟩ := h3
   have hda : G.degree a = 4 := le_antisymm (hd4 a) ha
-  have clique_neighbor (x : Fin (k + 4)) (hx : G.degree x = 4)
-      {b : Fin (k + 4)} (hb : b ∈ A) (hxb : x ≠ b) : G.Adj x b := by
+  have clique_neighbor (x : Fin n) (hx : G.degree x = 4)
+      {b : Fin n} (hb : 2 < G.degree b) (hxb : x ≠ b) : G.Adj x b := by
     by_contra hnxb
     obtain ⟨c, hc, hxc, hbc, hnxc, hnbc⟩ :=
       exists_outside_neighborhoods G S x b (by have := hd4 b; omega)
-    have hbnd := triple_bound hxb hxc hbc hnxc hnbc
+    have hbnd := outer_omission_triple_bound hcard hY hxb hxc hbc hnxc hnbc
+    change G.degree x + G.degree b + G.degree c ≤ _ at hbnd
     rw [ite_eq_right hnxb] at hbnd
-    have hdb : 2 < G.degree b := (mem_filter.mp hb).2
     have hdc : 1 < G.degree c := (mem_filter.mp hc).2
     omega
-  have hA_le : A.card ≤ 5 := by
-    have hsub : A ⊆ closedNeighbors G a := by
-      intro b hb
-      by_contra hout
-      obtain ⟨hab, hnab⟩ := outside_closedNeighbors G hout
-      exact hnab (clique_neighbor a hda hb hab)
-    have h := card_le_card hsub
-    rw [card_closedNeighbors, hda] at h
-    exact h
+  refine ⟨hd4, ?_, clique_neighbor⟩
+  intro B hB
+  have hsub : B ⊆ closedNeighbors G a := by
+    intro b hb
+    by_contra hout
+    obtain ⟨hab, hnab⟩ := outside_closedNeighbors G hout
+    exact hnab (clique_neighbor a hda (hB b hb) hab)
+  have h := card_le_card hsub
+  rw [card_closedNeighbors, hda] at h
+  exact h
+
+private theorem outer_four_omissions_forbidden (k : ℕ) (hk : 60 ≤ k)
+    (Y : Finset (Edge (k + 4))) (hcard : Y.card = k + 9) : ¬ OmissionFeasible Y 1 k := by
+  classical
+  intro hY
+  have hchoose : Y.card < (k + 4 - 1).choose 2 := by
+    have h := choose_ge_pred (n := k + 2) (by omega)
+    rw [show k + 4 - 1 = (k + 2) + 1 by omega, Nat.choose_succ_succ, Nat.choose_one_right]
+    change Y.card < k + 2 + (k + 2).choose 2
+    omega
+  let G := omittedGraph Y
+  have hE : G.edgeFinset.card = k + 9 := (omitted_card Y).trans hcard
+  obtain ⟨hd4, hhigh, clique_neighbor⟩ :=
+    outer_omission_structure Y hcard hY hchoose (by omega) (by omega) (by omega)
+  let A : Finset (Fin (k + 4)) := {v | 2 < G.degree v}
+  change ∀ v, G.degree v ≤ 4 at hd4
+  have hA_le : A.card ≤ 5 := hhigh A (fun _ hv => (mem_filter.mp hv).2)
+  let S : Finset (Fin (k + 4)) := {v | 1 < G.degree v}
   have hA : 5 ≤ A.card := by
     have h := degree_sum_le_of_degree_le (low := 2) G hd4
     rw [Fintype.card_fin, hE] at h
@@ -664,10 +713,16 @@ private theorem outer_four_omissions_forbidden (k : ℕ) (hk : 60 ≤ k)
   obtain ⟨x, hx, b, hb, hxb⟩ := one_lt_card.mp (show 1 < A.card by omega)
   have hdx := all_high_degree_four x hx
   have hdb := all_high_degree_four b hb
-  have hxbAdj := clique_neighbor x hdx hb hxb
+  have hxbAdj := clique_neighbor x hdx (mem_filter.mp hb).2 hxb
+  have hS : 25 ≤ S.card := by
+    have h := degree_sum_le_of_degree_le (low := 1) G hd4
+    rw [Fintype.card_fin, hE] at h
+    change 2 * (k + 9) ≤ (k + 4) * 1 + (4 - 1) * S.card at h
+    omega
   obtain ⟨c, hc, hxc, hbc, hnxc, hnbc⟩ :=
     exists_outside_neighborhoods G S x b (by omega)
-  have hbnd := triple_bound hxb hxc hbc hnxc hnbc
+  have hbnd := outer_omission_triple_bound hcard hY hxb hxc hbc hnxc hnbc
+  change G.degree x + G.degree b + G.degree c ≤ _ at hbnd
   rw [ite_eq_left hxbAdj] at hbnd
   have hdc : 1 < G.degree c := (mem_filter.mp hc).2
   omega
@@ -706,7 +761,7 @@ private def cliquesCycleIso {n : ℕ} (hn : 15 ≤ n) :
     cliquesCycleSum (n - 15) ≃g cliquesCycle hn :=
   SimpleGraph.Iso.map (cliquesCycleSplit hn) _
 
-private theorem cycle_card (m : ℕ) :
+theorem cycle_card (m : ℕ) :
     (SimpleGraph.cycleGraph (m + 3)).edgeFinset.card = m + 3 := by
   have h := (SimpleGraph.cycleGraph (m + 3)).sum_degrees_eq_twice_card_edges
   simp only [SimpleGraph.cycleGraph_degree_three_le, sum_const, card_univ,
