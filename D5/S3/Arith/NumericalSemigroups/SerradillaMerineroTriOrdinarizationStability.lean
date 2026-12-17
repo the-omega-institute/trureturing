@@ -100,7 +100,7 @@ private theorem tail_of_gap_count_le (S : AddSubmonoid ℕ) {h L : ℕ}
         (by omega) (by omega)
 
 private theorem even_tail_of_high_depth (S : AddSubmonoid ℕ) {g h : ℕ}
-    (hGenusBound : 6 * h + 14 ≤ g)
+    (hGenusBound : 6 * h + 12 ≤ g)
     (hDepth : (nongapsUpTo S (g - 2)).card = g / 2 - h)
     (hParity : ∀ n, n ≤ g - 2 → n ∈ S → 2 ∣ n) :
     (gapsUpTo (half S) (g / 2 - 1)).card = h ∧
@@ -139,7 +139,7 @@ private theorem even_tail_of_high_depth (S : AddSubmonoid ℕ) {g h : ℕ}
   exact hTail a (by omega)
 
 private theorem high_ordinarization_of_high_depth (S : AddSubmonoid ℕ) {g h : ℕ}
-    (hGenusBound : 6 * h + 14 ≤ g)
+    (hGenusBound : 6 * h + 12 ≤ g)
     (hDepth : (nongapsUpTo S (g - 2)).card = g / 2 - h) :
     g + 5 ≤ 3 * (nongapsUpTo S g).card := by
   have hPrefix : nongapsUpTo S (g - 2) ⊆ nongapsUpTo S g := by
@@ -150,7 +150,7 @@ private theorem high_ordinarization_of_high_depth (S : AddSubmonoid ℕ) {g h : 
   omega
 
 private theorem even_tail_of_question_8_1_depth (S : AddSubmonoid ℕ) {g j : ℕ}
-    (hGenusBound : 6 * j + 20 ≤ g)
+    (hGenusBound : 6 * j + 18 ≤ g)
     (hDepth : (nongapsUpTo S (g - 2)).card = (g / 2 - 2 - j) + 1)
     (hParity : ∀ n, n ≤ g → n ∈ S → 2 ∣ n) :
     (gapsUpTo (half S) (g / 2 - 1)).card = j + 1 ∧
@@ -587,7 +587,7 @@ private theorem t3Depth_add_one (S : AddSubmonoid ℕ) (g : ℕ) :
   card_erase_add_one (mem_nongapsUpTo.mpr ⟨Nat.zero_le _, S.zero_mem⟩)
 
 private theorem tail_parity_of_high_t3Depth {S : AddSubmonoid ℕ} {g j : ℕ}
-    (hBound : 6 * j + 20 ≤ g) (hGenus : HasGenus S g)
+    (hBound : 6 * j + 18 ≤ g) (hGenus : HasGenus S g)
     (hDepth : t3Depth S g = g / 2 - 2 - j) :
     EvenTailAndParity S (4 * (j + 1)) (g + 1) := by
   obtain ⟨G, hG, hCard⟩ := hGenus
@@ -612,7 +612,7 @@ private theorem genus_shift_iff {e l g : ℕ} (hBound : e ≤ 2 * l)
     rw [Equiv.symm_apply_apply] at hH
     exact ⟨H, hH, by omega⟩
 
-private theorem depth_shift_iff {g j : ℕ} (hBound : 6 * j + 20 ≤ g)
+private theorem depth_shift_iff {g j : ℕ} (hBound : 6 * j + 18 ≤ g)
     (hb : 4 * (j + 1) ≤ 2 * g)
     (S : {S : AddSubmonoid ℕ // EvenTailAndParity S (4 * (j + 1)) g}) :
     t3Depth S.val g = g / 2 - 2 - j ↔
@@ -733,7 +733,7 @@ private def T3Eligible (g r : ℕ) (S : AddSubmonoid ℕ) : Prop :=
       ∀ a b : ℕ, a ∈ thirdGapSwap S m F3 → b ∈ thirdGapSwap S m F3 →
         a + b ∈ thirdGapSwap S m F3
 
-private theorem t3Eligible_shift_iff {g j : ℕ} (hBound : 6 * j + 20 ≤ g)
+private theorem t3Eligible_shift_iff {g j : ℕ} (hBound : 6 * j + 18 ≤ g)
     (hb : 4 * (j + 1) ≤ 2 * g)
     (S : {S : AddSubmonoid ℕ // EvenTailAndParity S (4 * (j + 1)) g}) :
     T3Eligible g (g / 2 - 2 - j) S.val ↔
@@ -806,7 +806,7 @@ private def withTailEquiv {e l : ℕ} {p : AddSubmonoid ℕ → Prop}
   right_inv _ := rfl
 
 /-- Odd membership shifts by two on the eligible families of adjacent genera. -/
-private noncomputable def t3FamilyShift {g j : ℕ} (hBound : 6 * j + 20 ≤ g) :
+private noncomputable def t3FamilyShift {g j : ℕ} (hBound : 6 * j + 18 ≤ g) :
     T3Family g (g / 2 - 2 - j) ≃ T3Family (g + 1) ((g + 1) / 2 - 2 - j) := by
   have hb : 4 * (j + 1) ≤ 2 * g := by omega
   let left := withTailEquiv (e := 4 * (j + 1)) (l := g)
@@ -815,7 +815,7 @@ private noncomputable def t3FamilyShift {g j : ℕ} (hBound : 6 * j + 20 ≤ g) 
       exact ⟨hEven, fun n hn => hParity n (by omega)⟩)
   let right := withTailEquiv (e := 4 * (j + 1)) (l := g + 2)
     (p := T3Eligible (g + 1) ((g + 1) / 2 - 2 - j)) (fun _ h =>
-      tail_parity_of_high_t3Depth (by omega : 6 * j + 20 ≤ g + 1) h.1 h.2.1)
+      tail_parity_of_high_t3Depth (by omega : 6 * j + 18 ≤ g + 1) h.1 h.2.1)
   exact left.trans (((oddMembershipShift _ _ hb).subtypeEquiv
     (t3Eligible_shift_iff hBound hb)).trans right.symm)
 
@@ -846,18 +846,25 @@ noncomputable def t3Count (g r : ℕ) : ℕ :=
   letI := finite_t3Family g r
   @Fintype.card (T3Family g r) (Fintype.ofFinite _)
 
-private theorem t3Count_succ_eq {g j : ℕ} (hBound : 6 * j + 20 ≤ g) :
+private theorem t3Count_succ_eq {g j : ℕ} (hBound : 6 * j + 18 ≤ g) :
     t3Count g (g / 2 - 2 - j) = t3Count (g + 1) ((g + 1) / 2 - 2 - j) := by
   have leftFinite := finite_t3Family g (g / 2 - 2 - j)
   have rightFinite := finite_t3Family (g + 1) ((g + 1) / 2 - 2 - j)
   exact @Fintype.card_congr _ _ (@Fintype.ofFinite _ leftFinite) (@Fintype.ofFinite _ rightFinite) (t3FamilyShift hBound)
 
+private theorem t3Count_stabilizes_from_eighteen (j : ℕ) {g : ℕ} (hBound : 6 * j + 18 ≤ g) :
+    t3Count g (g / 2 - 2 - j) =
+      t3Count (6 * j + 18) ((6 * j + 18) / 2 - 2 - j) := by
+  induction g, hBound using Nat.le_induction with
+  | base => rfl
+  | succ n hn ih => exact (t3Count_succ_eq (j := j) hn).symm.trans ih
+
 /-- The stabilization part of Question 8.1, with threshold `6 * j + 20`. -/
 theorem t3Count_stabilizes (j : ℕ) {g : ℕ} (hBound : 6 * j + 20 ≤ g) :
     t3Count g (g / 2 - 2 - j) =
       t3Count (6 * j + 20) ((6 * j + 20) / 2 - 2 - j) := by
-  induction g, hBound using Nat.le_induction with
-  | base => rfl
-  | succ n hn ih => exact (t3Count_succ_eq (j := j) hn).symm.trans ih
+  have hg := t3Count_stabilizes_from_eighteen j (g := g) (by omega)
+  have hbase := t3Count_stabilizes_from_eighteen j (g := 6 * j + 20) (by omega)
+  exact hg.trans hbase.symm
 
 end D5.S3.Arith.NumericalSemigroups.SerradillaMerineroTriOrdinarizationStability
