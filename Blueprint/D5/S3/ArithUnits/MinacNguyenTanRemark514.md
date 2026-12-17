@@ -10,6 +10,10 @@ Lean statement: `D5/S3/ArithUnits/MinacNguyenTanRemark514.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/ArithUnits/MinacNguyenTanRemark514.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/minac-nguyen-tan-remark-5-14` (refuted) by `D5/S3/ArithUnits/MinacNguyenTanRemark514.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"minac-nguyen-tan-remark-5-14","declaration_gid":"D5/S3/ArithUnits/MinacNguyenTanRemark514.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ján Mináč, Tung T. Nguyen, Nguyen Duy Tân (2026). *Isomorphic gcd-graphs over polynomial rings*. DOI: [10.1017/S1446788726101712](https://doi.org/10.1017/S1446788726101712). URL: <https://arxiv.org/abs/2411.01768v2>.

@@ -42,5 +42,8 @@ internal sealed class MinacNguyenTanRemark514Document : IScribeDocumentDefinitio
                         + "differ. Each coordinate is represented by the three coefficients of "
                         + "its unique remainder of degree below three, including zero. Swapping those coefficient "
                         + "vectors gives the graph isomorphism."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("minac-nguyen-tan-remark-5-14"),
+                    ResolutionKind.Refuted))), []));
 }
