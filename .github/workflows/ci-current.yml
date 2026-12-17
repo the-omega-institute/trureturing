@@ -221,7 +221,6 @@ jobs:
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -432,7 +431,6 @@ jobs:
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -623,6 +621,9 @@ jobs:
               1) ;;
               *) exit "$outside_profile" ;;
             esac
+          fi
+          if [[ ! -f Meta/tools-release.json ]]; then
+            make install-inspector-manifests
           fi
           # A pinned Tools archive may omit TOWER. Current checks always need
           # the released material reader, while delta retains the base route.
