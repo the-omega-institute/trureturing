@@ -958,8 +958,9 @@ private theorem matrix_length_bound (hF : Normalized F) :
     _ ≤ (6 * T ^ 3) ^ 2 := Nat.pow_le_pow_left (by omega) 2
     _ = 36 * T ^ 6 := by ring
 
-/-- Correctness and size of the graph for every normalized clause list. Repeated
-clauses and the empty clause list are allowed. -/
+/-- Correctness and size of the graph for every normalized formula on at least
+three indexed variables, including diameter two and the exact attained co-degree
+extrema. Repeated clauses and the empty clause list are allowed. -/
 theorem constructor_correct (hF : Normalized F) (hn : 3 ≤ n) :
     (∀ a b (X : Finset (Vertex F)) f, a ≠ b → ¬ (G F).Adj a b →
       (ShortestClear (G F) X f a b ↔

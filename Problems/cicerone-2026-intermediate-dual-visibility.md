@@ -55,7 +55,8 @@ outside the claimed interval would invalidate the construction.
 - `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction.constructor_correct`
   proves the original shortest-path criterion, connectedness, diameter two,
   both attained extrema, satisfiability equivalence, and the vertex and
-  adjacency-matrix length bounds for every normalized indexed formula.
+  adjacency-matrix length bounds for every normalized formula on at least
+  three indexed variables, including formulas with an empty clause list.
 - `D5/S3/Combinatorics/Graph/MutualVisibility/IntermediateDualReduction/ExactThree.encoded_exact_three_iff_dual`
   proves the binary source-word equivalence using the same graph and
   preserves the order of clauses and literals.
