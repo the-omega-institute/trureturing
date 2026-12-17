@@ -313,6 +313,18 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual([step["if"] for step in retry],
                          ["github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'"])
 
+    def test_dispatch_rejects_mismatched_source_before_loading_receipts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            path.write_text(json.dumps(dict(kind="compiler", source="a" * 40, version="lean-modules-" + "b" * 40)))
+            argv = ["coordinator", "--plan", str(path), "--pending", str(path)]
+            with (patch.object(controller.sys, "argv", argv), patch.object(controller, "cache") as cache,
+                  patch.object(controller, "GitHub") as github,
+                  self.assertRaisesRegex(ValueError, "invalid pinned compiler release")):
+                controller.main()
+            cache.assert_not_called()
+            github.assert_not_called()
+
     def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
         plan, pending = example([[]], [[0]])
         source = "a" * 40
@@ -925,6 +937,16 @@ class GitHubTransportTests(unittest.TestCase):
         self.sleep.assert_not_called()
 
 
+@contextlib.contextmanager
+def transport(program, **options):
+    actual = subprocess.run
+    fake = Mock(**options)
+    def run(args, **kwargs):
+        return (fake if args[0] == program else actual)(args, **kwargs)
+    with patch.object(controller.subprocess, "run", side_effect=run):
+        yield fake
+
+
 class ApiTests(unittest.TestCase):
     def setUp(self):
         ready = Path(__file__).resolve().parents[2] / "Meta/compiler-ready"
@@ -1027,7 +1049,7 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), command[-2])
             self.assertEqual(command[-3], "compiler-receipts-put")
         self.github.json = Mock(return_value={"id": 91})
-        with patch.object(controller.subprocess, "run", side_effect=save) as upload:
+        with transport("node", side_effect=save) as upload:
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], rows), 91)
         upload.assert_called_once()
         payload = self.github.json.call_args.kwargs["payload"]
@@ -1044,7 +1066,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(assignment), 940)
         with (patch.object(self.github, "json", return_value={"id": 91}) as api,
               patch.object(controller, "INLINE_RECEIPT_LIMIT", 1),
-              patch.object(controller.subprocess, "run")):
+              transport("node")):
             self.github.dispatch(1, "units", assignment, {})
         payload = api.call_args.kwargs["payload"]
         self.assertIn("receipt_digest", payload["inputs"])
@@ -1056,10 +1078,10 @@ class ApiTests(unittest.TestCase):
         accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
         self.github.runs = Mock(side_effect=AssertionError("rejection cannot have created a child"))
         with patch.object(controller.time, "sleep") as sleep, patch.object(controller.time, "time", return_value=100), \
-                patch.object(controller.subprocess, "run", side_effect=[rejected, accepted]):
+                transport("gh", side_effect=[rejected, accepted]):
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
         sleep.assert_any_call(401)
-        with patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run", return_value=rejected), \
+        with patch.object(controller.time, "sleep"), transport("gh", return_value=rejected), \
                 self.assertRaises(controller.DispatchRejected):
             self.github.dispatch(1, "units", [key(1)], {})
         self.github.runs.assert_not_called()
@@ -1071,7 +1093,7 @@ class ApiTests(unittest.TestCase):
                 headers = f"HTTP/2.0 {status}\r\n{retry}X-GitHub-Request-Id: A:B\r\n\r\n"
                 response = subprocess.CompletedProcess([], 1, headers.encode(), b"unexpected end of JSON input")
                 accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
-                with (patch.object(controller.subprocess, "run", side_effect=[response, accepted]) as run,
+                with (transport("gh", side_effect=[response, accepted]) as run,
                       patch.object(controller.time, "sleep") as sleep,
                       patch.object(self.github, "runs") as observe,
                       contextlib.redirect_stderr(io.StringIO()) as log):
@@ -1156,6 +1178,13 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.github.json.call_args.kwargs["payload"]["inputs"]["bundle"],
                              "sha256:" + upload.call_args.args[0])
 
+    def test_oversized_assignment_fails_before_upload_or_dispatch(self):
+        with (patch.object(controller, "upload_matrix") as upload, patch.object(self.github, "json") as api,
+              self.assertRaisesRegex(ValueError, "exceeds the workflow dispatch limit")):
+            self.github.dispatch(1, "units", [key(i) for i in range(1000)], {})
+        upload.assert_not_called()
+        api.assert_not_called()
+
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])
         receipts = {key(0): receipt(plan, key(0))}
@@ -1165,7 +1194,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(inputs["receipts"]))), receipts)
         limit = len(json.dumps(api.call_args.kwargs["payload"]).encode()) - 1
         with (patch.object(controller, "DISPATCH_INPUT_LIMIT", limit),
-              patch.object(controller.subprocess, "run") as upload,
+              transport("node") as upload,
               patch.object(self.github, "json", return_value={"id": 91}) as api,
               patch.object(controller.time, "sleep")):
             self.github.dispatch(1, "units", [key(1)], receipts)
