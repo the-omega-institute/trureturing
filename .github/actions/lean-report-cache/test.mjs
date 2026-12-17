@@ -580,6 +580,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
+    'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_PLAN" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_SESSION" = "$PLAN" || exit 1\n' +
     'test "$TRURETURING_REPORT_WORKER_OWNER" = "$WORKER_OWNER" || exit 1\n' +
@@ -598,6 +599,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
     TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
+    TRURETURING_REPORT_READY_WAVE: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
     TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const final = ['report-unit-row', 'report-publication'];
@@ -607,7 +609,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const compose = [...facts, 'report-compose-facts'];
   const required = {
     coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
-      'report-session', 'report-writer', 'report-plan-artifact'],
+      'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
     'finalize-lane': final,
     backfill: compose,
     publish: [...compose, 'report-wave'],

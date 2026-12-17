@@ -465,6 +465,30 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(execution["lanes"], [])
         self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[]}', "has_work=false"])
 
+    def test_prepare_groups_published_reads_before_binding_the_unit_inventory(self):
+        units = {k: {"members": [f"{k}.M{i}" for i in range(32)], "id": k * 64} for k in "abcd"}
+        shards = {g: {"members": units[x]["members"] + units[y]["members"]}
+                  for g, x, y in [("left", "a", "c"), ("right", "b", "d")]}
+        targets = {n: dict(key="a" * 64, deps=[], report_inputs=[n])
+                   for u in units.values() for n in u["members"]}
+        modules = dict.fromkeys(targets, self.modules["D5.A"])
+        plan = dict(self.compiler, compiler_dag={"coherent": True})
+        with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE=""),
+              patch.object(progress, "check_inputs", return_value=(modules, targets)),
+              patch.object(progress, "ensure_owner_layout", return_value={}),
+              patch.object(progress, "warm_compilers", return_value={}),
+              patch.object(progress, "current_compilers", return_value={}),
+              patch.object(progress.report_units, "producer_fact_graph", return_value=({}, {})),
+              patch.object(progress, "compiler_report_units", return_value=units),
+              patch.object(progress, "paired_rows", return_value=shards),
+              patch.object(progress, "wave_evidence", return_value=({}, set(), set(), set(shards)))):
+            execution = progress.prepare(self.root, self.source, plan, 2, self.remote, 123, 2, compiler_remote=Mock())
+        self.assertEqual(len(execution["lanes"]), 2)
+        for lane, keys, shard in zip(execution["lanes"], ["ac", "bd"], ["left", "right"]):
+            self.assertEqual(lane["source_shards"], [shard])
+            self.assertEqual(lane["modules"], sorted(shards[shard]["members"]))
+            self.assertEqual(lane["unit_ids"], {k: units[k]["id"] for k in keys})
+
     def test_ready_microbatches_leave_incomplete_siblings_and_busy_modules_unassigned(self):
         names = [f"D5.M{i}" for i in range(4300)]
         layout = {"groups": {"D5": {"members": dict.fromkeys(names, "key")}}}
