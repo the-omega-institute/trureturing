@@ -6,8 +6,11 @@
    utility: none
    digest: Normalized three-literal CNF reduces to intermediate-fault dual visibility. -/
 
-import Mathlib.Combinatorics.SimpleGraph.Diam
-import Mathlib.Combinatorics.SimpleGraph.Finite
+module
+
+public import D5.S0.Computability.BinaryMachine.UnaryWords
+public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Fintype.Sigma
@@ -17,6 +20,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.GCongr
 
 /-! The complement construction for intermediate-fault dual visibility. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -145,7 +150,7 @@ private theorem exists_same_class (P : Fin 3 → Prop) : ∃ i j, i ≠ j ∧ (P
   classical
   obtain ⟨i, j, hij, hval⟩ :=
     Fintype.exists_ne_map_eq_of_card_lt (fun i => decide (P i)) (by simp)
-  exact ⟨i, j, hij, by simpa [Bool.eq_iff_iff] using hval⟩
+  exact ⟨i, j, hij, decide_eq_decide.mp hval⟩
 
 /-- Complementary pairs and clause triangles force a satisfying assignment. -/
 private theorem assignment_of_dual {n m D : ℕ} (X : Finset V)
@@ -399,8 +404,11 @@ private theorem literal_neighbors (l : Lit n) :
       helpers F (occurrences F l) ∪ literalLeaves F l := by
   ext v
   rw [SimpleGraph.mem_neighborFinset]
-  cases v <;> simp [H, adj, incidentTriangles, helpers, literalLeaves, occurrences, eq_comm]
+  cases v <;> simp only [H, adj, incidentTriangles, helpers, literalLeaves, occurrences,
+    singleton_union, insert_union, union_assoc, mem_insert, mem_union, reduceCtorEq, false_or]
+  all_goals try solve | simp [Finset.mem_image, eq_comm]
   rename_i owner
+  simp only [Finset.mem_image, Finset.mem_univ, true_and]
   rcases owner with ⟨owner, t⟩
   constructor
   · rintro rfl
@@ -458,7 +466,8 @@ private theorem clause_edge_count (hF : Normalized F) (c : Fin m) {i j : Fin 3} 
     ((H F).neighborFinset (.triangle c i) ∪ (H F).neighborFinset (.triangle c j)).card =
       D n m - n + 1 := by
   rw [clause_edge_neighbors F c hij, card_triangle_blocks F hF]
-  simp [hij]
+  simp only [card_univ, Fintype.card_fin, card_insert_of_notMem (by simpa using hij),
+    card_singleton]
   unfold D p u d
   omega
 
@@ -473,7 +482,7 @@ private theorem literal_pair_disjoint (hF : Normalized F) (l : Lit n) :
   rw [Finset.disjoint_left]
   intro x ha hb
   rw [SimpleGraph.mem_neighborFinset] at ha hb
-  cases x <;> simp [H, adj] at ha hb
+  cases x <;> simp only [H, adj, false_and] at ha hb
   · exact flip_ne l (ha.trans hb.symm)
   · exact opposite_not_same_clause F hF _ l ⟨ha, hb⟩
   · exact opposite_not_same_clause F hF _ l ⟨ha, hb⟩
@@ -554,7 +563,7 @@ private inductive EdgeFamily : Vertex F → Vertex F → Prop
 
 private theorem edge_family {a b : Vertex F} (hab : (H F).Adj a b) :
     EdgeFamily F a b ∨ EdgeFamily F b a := by
-  cases a <;> cases b <;> simp [H, adj] at hab
+  cases a <;> cases b <;> simp only [H, adj] at hab
   · subst_vars
     exact Or.inl (.pair _)
   · exact Or.inr (.mixed _ _ _ hab)
@@ -882,7 +891,8 @@ private theorem padding_sum (hF : Normalized F) :
     omega
   have h := congrArg (fun f : Lit n → ℕ => ∑ l : Lit n, f l) (funext he)
   simp only [Finset.sum_add_distrib, ← Finset.sum_mul, occurrence_sum F hF] at h
-  simp [Fintype.card_prod] at h
+  simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, sum_const,
+    card_univ, smul_eq_mul, mul_one] at h
   calc
     _ = (∑ l : Lit n, pad F l) + n * 2 + m * 3 * (u n + 3) := by ring
     _ = n * 2 * d n m := by
@@ -952,22 +962,165 @@ private theorem matrix_length_bound (hF : Normalized F) :
 /-- Correctness and size of the graph for every normalized clause list. Repeated
 clauses and the empty clause list are allowed. -/
 theorem constructor_correct (hF : Normalized F) (hn : 3 ≤ n) :
+    (∀ a b (X : Finset (Vertex F)) f, a ≠ b → ¬ (G F).Adj a b →
+      (ShortestClear (G F) X f a b ↔
+        f + 1 ≤ (commonOutside (G F) X a b).card)) ∧
     matrixLength F ≤ 36 * (n + m + 20) ^ 6 ∧
     N F ≤ 4 * (n + m + 20) ^ 3 ∧
     N F + 2 * m * u n + 6 * m = 2 * n * d n m + 3 * m * p n m + (D n m + 2) ∧
     (G F).Connected ∧ (G F).ediam = 2 ∧
     k F = N F - 2 * d n m ∧ 1 ≤ k F ∧ k F < maxCodegree F ∧
     CodegreeExtrema F (k F) (maxCodegree F) ∧
-    (∀ (X : Finset (Vertex F)) f a b, a ≠ b → ¬ (G F).Adj a b →
-      (ShortestClear (G F) X f a b ↔
-        f + 1 ≤ (commonOutside (G F) X a b).card)) ∧
     ((∃ s : Fin n → Bool, ∀ c, Satisfies F s c) ↔
       ∃ X : Finset (Vertex F), DualShortest (G F) X (k F)) := by
   have hpos : 0 < n := by omega
   have hk : k F = N F - 2 * d n m := by unfold k D d; omega
-  exact ⟨matrix_length_bound F hF, vertex_card_bound F hF, vertex_card_exact F hF,
+  exact ⟨fun _ _ X f => shortest_nonadj_iff F X f,
+    matrix_length_bound F hF, vertex_card_bound F hF, vertex_card_exact F hF,
     connected F hpos, diameter_two F hpos, hk, fault_positive F, fault_lt_max F,
-    codegree_extrema F hF hpos, fun X f _ _ => shortest_nonadj_iff F X f,
-    satisfiable_iff_dual F hF⟩
+    codegree_extrema F hF hpos, satisfiable_iff_dual F hF⟩
 
+namespace ExactThree
+
+/- The source CNF format follows Complexity/SAT.lean and Complexity/SATVariants.lean
+   in RBarish-UTokyo/NPCompleteness-Lean4 at revision
+   3e603e795b44fedcf7d6dd65b7d1e30547ead925 (Apache-2.0).
+   The unary prefix comes from the existing UnaryWords port. The local list encoding
+   and semantics retain just the operations used by the graph reduction.
+   See docs/reports/licenses/RBarishBinaryMachine-LICENSE.txt. -/
+
+/-- A variable index and its satisfying polarity. -/
+abbrev Literal := ℕ × Bool
+abbrev CNF := List (List Literal)
+
+/-- Each clause has exactly three slots on distinct variables. -/
+def WellFormed (f : CNF) : Prop :=
+  ∀ c ∈ f, c.length = 3 ∧ (c.map Prod.fst).Nodup
+
+/-- Each clause contains a literal whose polarity agrees with the assignment. -/
+def Satisfiable (f : CNF) : Prop :=
+  ∃ a : ℕ → Bool, ∀ c ∈ f, ∃ l ∈ c, a l.1 = l.2
+
+open Complexity.SAT (Word writeNat)
+
+/-- Unary list lengths and variable indices, with one sign bit before each variable index. -/
+def encode (f : CNF) : Word :=
+  writeNat f.length ++ f.flatMap fun c =>
+    writeNat c.length ++ c.flatMap fun l => l.2 :: writeNat l.1
+
+/-- The binary language of encoded satisfiable exact-three formulas. -/
+def Language (w : Word) : Prop :=
+  ∃ f : CNF, encode f = w ∧ WellFormed f ∧ Satisfiable f
+
+private def variableBound (f : CNF) : ℕ :=
+  f.flatten.foldr (fun l b => max (l.1 + 1) b) 0
+
+private theorem lt_foldr {xs : List Literal} {l : Literal} (h : l ∈ xs) :
+    l.1 < xs.foldr (fun a b => max (a.1 + 1) b) 0 := by
+  induction xs with
+  | nil => simp at h
+  | cons a xs ih =>
+    rcases List.mem_cons.mp h with rfl | h
+    · exact (Nat.lt_succ_self _).trans_le (le_max_left _ _)
+    · exact (ih h).trans_le (le_max_right _ _)
+
+/-- Three fresh variables for a satisfiable final clause, including on empty input. -/
+def variableCount (f : CNF) : ℕ := variableBound f + 3
+
+private theorem clauseLength {f : CNF} (hf : WellFormed f)
+    (c : Fin f.length) : (f[c.val]).length = 3 :=
+  (hf _ (List.getElem_mem c.isLt)).1
+
+private def getLiteral {f : CNF} (hf : WellFormed f)
+    (c : Fin f.length) (j : Fin 3) : Literal :=
+  f[c.val][j.val]'(by rw [clauseLength hf c]; exact j.isLt)
+
+private theorem literalBound {f : CNF} (hf : WellFormed f)
+    (c : Fin f.length) (j : Fin 3) :
+    (getLiteral hf c j).1 < variableBound f :=
+  lt_foldr (List.mem_flatten.mpr ⟨f[c.val], List.getElem_mem c.isLt, List.getElem_mem _⟩)
+
+private def inputClause {f : CNF} (hf : WellFormed f)
+    (c : Fin f.length) (j : Fin 3) : Lit (variableCount f) :=
+  (⟨(getLiteral hf c j).1,
+    (literalBound hf c j).trans_le (Nat.le_add_right _ _)⟩, (getLiteral hf c j).2)
+
+/-- Preserve clause and slot order and append one fresh all-negative clause. -/
+def formula {f : CNF} (hf : WellFormed f) : Formula (variableCount f) (f.length + 1) :=
+  fun c j =>
+    if h : c.val < f.length then inputClause hf ⟨c.val, h⟩ j
+    else (Fin.natAdd (variableBound f) j, false)
+
+private theorem formula_input {f : CNF} (hf : WellFormed f)
+    (c : Fin f.length) (j : Fin 3) : formula hf c.castSucc j = inputClause hf c j := by
+  simp [formula, c.isLt]
+
+private theorem formula_normalized {f : CNF} (hf : WellFormed f) :
+    Normalized (formula hf) := by
+  intro c i j hij
+  by_cases hc : c.val < f.length
+  · simp only [formula, dite_eq_left hc] at hij
+    let a : Fin f.length := ⟨c.val, hc⟩
+    have he : (getLiteral hf a i).1 = (getLiteral hf a j).1 := congrArg Fin.val hij
+    have hlen := clauseLength hf a
+    have hi : i.val < (f[a.val].map Prod.fst).length := by simp [hlen]
+    have hj : j.val < (f[a.val].map Prod.fst).length := by simp [hlen]
+    apply Fin.ext
+    apply (hf f[a.val] (List.getElem_mem a.isLt)).2.eq_of_getElem_eq hi hj
+    simpa only [List.getElem_map, getLiteral] using he
+  · simp only [formula, dite_eq_right hc] at hij
+    have h := congrArg Fin.val hij
+    change variableBound f + i.val = variableBound f + j.val at h
+    exact Fin.ext (Nat.add_left_cancel h)
+
+private theorem sat_iff_input_clauses {f : CNF} (hf : WellFormed f) (a : ℕ → Bool) :
+    (∀ c ∈ f, ∃ l ∈ c, a l.1 = l.2) ↔
+      ∀ c : Fin f.length, ∃ j : Fin 3, a (getLiteral hf c j).1 = (getLiteral hf c j).2 := by
+  constructor
+  · intro h c
+    obtain ⟨l, hl, he⟩ := h f[c.val] (List.getElem_mem c.isLt)
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hl
+    exact ⟨⟨j, clauseLength hf c ▸ hj⟩, he⟩
+  · intro h c hc
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
+    obtain ⟨j, hj⟩ := h ⟨i, hi⟩
+    exact ⟨getLiteral hf ⟨i, hi⟩ j, List.getElem_mem _, hj⟩
+
+private theorem formula_satisfiable_iff {f : CNF} (hf : WellFormed f) :
+    Satisfiable f ↔ ∃ s : Fin (variableCount f) → Bool, ∀ c, Satisfies (formula hf) s c := by
+  constructor
+  · rintro ⟨a, ha⟩
+    let s : Fin (variableCount f) → Bool :=
+      fun v => if v.val < variableBound f then a v.val else false
+    refine ⟨s, fun c => ?_⟩
+    by_cases hc : c.val < f.length
+    · obtain ⟨j, hj⟩ := (sat_iff_input_clauses hf a).mp ha ⟨c.val, hc⟩
+      exact ⟨j, by simpa [formula, hc, inputClause, s, literalBound] using hj⟩
+    · exact ⟨0, by simp [formula, hc, s]⟩
+  · rintro ⟨s, hs⟩
+    let a : ℕ → Bool := fun v => if h : v < variableCount f then s ⟨v, h⟩ else false
+    refine ⟨a, (sat_iff_input_clauses hf a).mpr fun c => ?_⟩
+    obtain ⟨j, hj⟩ := hs c.castSucc
+    have hb : (getLiteral hf c j).1 < variableCount f := (inputClause hf c j).1.isLt
+    exact ⟨j, by simpa [formula_input, inputClause, a, hb] using hj⟩
+
+/-- Word semantics of the graph reduction for unary-prefix exact-three CNF. -/
+theorem encoded_exact_three_iff_dual (w : Word) :
+    Language w ↔ ∃ f : CNF, encode f = w ∧
+      ∃ hf : WellFormed f, ∃ X : Finset (Vertex (formula hf)),
+        DualShortest (G (formula hf)) X (k (formula hf)) := by
+  have graph (f : CNF) (hf : WellFormed f) :
+      Satisfiable f ↔ ∃ X : Finset (Vertex (formula hf)),
+        DualShortest (G (formula hf)) X (k (formula hf)) := by
+    have hn : 3 ≤ variableCount f := Nat.le_add_left _ _
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, hsat⟩ :=
+      constructor_correct (formula hf) (formula_normalized hf) hn
+    exact (formula_satisfiable_iff hf).trans hsat
+  constructor
+  · rintro ⟨f, hw, hf, hs⟩
+    exact ⟨f, hw, hf, (graph f hf).mp hs⟩
+  · rintro ⟨f, hw, hf, hs⟩
+    exact ⟨f, hw, hf, (graph f hf).mpr hs⟩
+
+end ExactThree
 end D5.S3.Combinatorics.Graph.MutualVisibility.IntermediateDualReduction
