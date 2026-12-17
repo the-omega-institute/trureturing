@@ -28,5 +28,8 @@ internal sealed class FaultVisibilityPostSubcubicMutualDocument : IScribeDocumen
                     Paragraph(Text("The upper bound tests one fewer omission than the proposed value. A feasible omission graph at any tested count has a universal vertex. Without one, every vertex lies in an active triple and has degree at most eight. The degree sum forces at least sixteen vertices of degree at least three. Two of them outside the closed neighborhood of a vertex of degree at least four would touch at least nine edges together with it. With maximum degree three, an independent triple of degree-three vertices also touches nine edges.")),
                     Paragraph(Text("Delete the universal center. On the leaves, every pair extends to an active triple with a positive-degree leaf nonadjacent to both. At k + 6 omissions the residual touch cap is two, which forces degree zero and contradicts the positive residual edge count. For caps three, four, and five, the degree sums are at most n − 1, n − 1 + 3, and n − 1 + 6, respectively. Adding the full star gives the three tested capacities.")),
                     Paragraph(Text("For attainment, keep the full star and build zero, one, or two disjoint triangles with a matching on the other leaves, or a cycle for the last branch. A triangle touched by t selected leaves contributes at most t + 1 edges for positive t. Every leaf triple therefore satisfies its branch cap, which survives deleting residual edges to reach m. Each triple through the center spans at least two omitted star edges. The complement of the omitted pairs attains the stated cardinality."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cicerone-2026-kneser-post-subcubic-mutual"),
+                    ResolutionKind.Proved)))));
 }
