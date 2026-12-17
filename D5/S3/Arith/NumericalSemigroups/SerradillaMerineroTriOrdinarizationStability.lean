@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Stabilization of tri-ordinarization depth counts from genus 6j + 20. -/
+   digest: Stabilization of tri-ordinarization depth counts from genus 6j + 18. -/
 import D5.S3.Arith.NumericalSemigroups.SerradillaMerineroTriOrdinarizationStabilityParity
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.SetTheory.Cardinal.Finite
@@ -852,19 +852,12 @@ private theorem t3Count_succ_eq {g j : ℕ} (hBound : 6 * j + 18 ≤ g) :
   have rightFinite := finite_t3Family (g + 1) ((g + 1) / 2 - 2 - j)
   exact @Fintype.card_congr _ _ (@Fintype.ofFinite _ leftFinite) (@Fintype.ofFinite _ rightFinite) (t3FamilyShift hBound)
 
-private theorem t3Count_stabilizes_from_eighteen (j : ℕ) {g : ℕ} (hBound : 6 * j + 18 ≤ g) :
+/-- The stabilization part of Question 8.1, from genus `6 * j + 18` at reference depth `2 * j + 7`. -/
+theorem t3Count_stabilizes (j : ℕ) {g : ℕ} (hBound : 6 * j + 18 ≤ g) :
     t3Count g (g / 2 - 2 - j) =
       t3Count (6 * j + 18) ((6 * j + 18) / 2 - 2 - j) := by
   induction g, hBound using Nat.le_induction with
   | base => rfl
   | succ n hn ih => exact (t3Count_succ_eq (j := j) hn).symm.trans ih
-
-/-- The stabilization part of Question 8.1, with threshold `6 * j + 20`. -/
-theorem t3Count_stabilizes (j : ℕ) {g : ℕ} (hBound : 6 * j + 20 ≤ g) :
-    t3Count g (g / 2 - 2 - j) =
-      t3Count (6 * j + 20) ((6 * j + 20) / 2 - 2 - j) := by
-  have hg := t3Count_stabilizes_from_eighteen j (g := g) (by omega)
-  have hbase := t3Count_stabilizes_from_eighteen j (g := 6 * j + 20) (by omega)
-  exact hg.trans hbase.symm
 
 end D5.S3.Arith.NumericalSemigroups.SerradillaMerineroTriOrdinarizationStability

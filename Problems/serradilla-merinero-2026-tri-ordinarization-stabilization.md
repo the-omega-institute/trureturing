@@ -15,7 +15,8 @@ motivation_gids:
 > Do the numbers t_{g,⌊g/2⌋−2−j} stabilize for fixed j, as the corresponding
 > ordinarization numbers do [4, Theorem 13]?
 
-This is the second clause of Question 8.1. Here g is the number of gaps of
+This is the second clause of Question 8.1. It asks for eventual stabilization
+for each fixed j. Here g is the number of gaps of
 a numerical semigroup, m is its least positive element, and the depth
 is the count of its positive elements at most g − 2. Section 6 counts
 the semigroup at that depth when m ≤ g − 2 and swapping m for the third-largest
@@ -51,8 +52,8 @@ at both endpoints.
 
 ## Falsifier
 
-An admissible j and two genera at least 6j + 20 with unequal counts would
-contradict the proposed stabilization bound.
+A natural number j and two genera at least 6j + 18 with unequal counts at
+their respective depths ⌊g/2⌋ − 2 − j would contradict the bound.
 
 ## Evidence
 
@@ -60,25 +61,25 @@ Remark 6.5 reports an exhaustive enumeration through genus 32 and
 fixed-depth monotonicity within that computed range.
 [Beyond quasi-ordinarization, Remark 6.5](https://arxiv.org/pdf/2612.26281v1#page=16)
 
-The Lean theorem `D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability.t3Count_stabilizes`
-proves that, for every natural number j and every g ≥ 6j + 20, the count at
-depth ⌊g/2⌋ − 2 − j equals the count at the corresponding depth for genus
-6j + 20. The shift is a bijection on the two native semigroup families at
-adjacent genera. It preserves the multiplicity and translates the three
-largest gaps together, so the even differences used in the closure test
-are unchanged. Induction gives the asserted equality at all larger genera.
-
 ## Triage
 
-The theorem target is an explicit uniform bound for the second clause. The proof establishes the same stabilization from genus 6j + 18, where the depth is 2j + 7. The named theorem states stabilization from 6j + 20. The terminal and support Reg audits remain incomplete. [Reg #45133](https://github.com/the-omega-institute/trureturing/issues/45133) · [Reg #45140](https://github.com/the-omega-institute/trureturing/issues/45140)
-The fixed-depth monotonicity clause is a separate question.
+The theorem supplies the uniform sufficient bound g ≥ 6j + 18 for the
+eventual stabilization clause. The fixed-depth monotonicity clause is a
+separate question.
 
 ## ASSUMED-UNVERIFIED
 
-The four-slot Reg audit remains incomplete. At fixed j both count
-readouts are constant across eligible genera. Successor interventions
-supply negative law witnesses, while actual observational dependence
-still needs evidence. [Reg #45133](https://github.com/the-omega-institute/trureturing/issues/45133)
+The optimal stabilization threshold is unverified here.
+
+The terminal theorem’s four-slot Reg audit remains incomplete. At fixed j,
+both actual count readouts are constant across genera g ≥ 6j + 18.
+Successor interventions give negative law witnesses. Binding the guarded
+genus subtype was rejected against the original natural-number binder in
+the prior attempt. [Terminal audit #45133](https://github.com/the-omega-institute/trureturing/issues/45133)
+
+The support declarations `Internal.mem_nongapsUpTo` and
+`Internal.parity_of_high_ordinarization` still lack current validated
+owner-mirror binding evidence. [Support audit #45140](https://github.com/the-omega-institute/trureturing/issues/45140)
 
 Question 8.1 also asks about monotonicity at fixed depth for all genera.
 The finite check in Remark 6.5 leaves that general assertion unresolved

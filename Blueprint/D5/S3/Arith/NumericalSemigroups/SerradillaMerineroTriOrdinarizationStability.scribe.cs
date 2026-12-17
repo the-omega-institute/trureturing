@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.NumericalSemigroups;
 internal sealed class SerradillaMerineroTriOrdinarizationStabilityDocument : IScribeDocumentDefinition
 {
     private const string Gid = "D5/S3/Arith/NumericalSemigroups/SerradillaMerineroTriOrdinarizationStability";
-    private const string Digest = "Stabilization of tri-ordinarization depth counts from genus 6j + 20.";
+    private const string Digest = "Stabilization of tri-ordinarization depth counts from genus 6j + 18.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Semigroups/serradillamerinero2026beyondquasiordinarization");
     private static readonly LibraryNoteRef ParitySource =
@@ -29,7 +29,8 @@ internal sealed class SerradillaMerineroTriOrdinarizationStabilityDocument : ISc
                 DeclarationHandle.Create(Gid + ".t3Count_stabilizes"),
                 H("The counts stabilize for every fixed depth deficit"),
                 StatementSource.FromAuthor(F.Disp(TheoremStatement())), AssessedProvenance.FromRepo(Source, ParitySource),
-                Blocks(Paragraph(Text("This answers the second clause of Question 8.1. The bound makes the compared depths positive.")),
+                Blocks(Paragraph(Text("This answers the eventual stabilization clause of Question 8.1. "
+                        + "The reference genus is 6j + 18, where the depth is 2j + 7. All compared depths are positive.")),
                     Paragraph(Text("High ordinarization forces even membership up to genus g, as in the parity argument "
                         + "of Bras-Amorós. There is an even tail starting at 4(j + 1), and the three largest gaps are odd "
                         + "and above the start of that tail. Shift the odd members up by two and fix the even members. "
@@ -38,17 +39,14 @@ internal sealed class SerradillaMerineroTriOrdinarizationStabilityDocument : ISc
                     Paragraph(Text("The even tail puts twice the third-largest gap in the swap. Differences between "
                         + "the largest gaps remain the same even integers, so the closure test for the swap is invariant. "
                         + "Depth increases by one when g is odd and stays fixed when g is even. Induction on the resulting "
-                        + "bijections at adjacent genera compares every admissible genus with 6j + 20."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("serradilla-merinero-2026-tri-ordinarization-stabilization"),
-                    ResolutionKind.Proved)))));
+                        + "bijections at adjacent genera compares every admissible genus with 6j + 18."))),
+                DescribeRole.Theorem))));
 
     private static Formula TheoremStatement()
     {
         var g = Id("g");
         var j = Id("j");
-        var threshold = Add(Multiply(Num(6), j), Num(20));
+        var threshold = Add(Multiply(Num(6), j), Num(18));
         var naturals = F.Seq(F.Mathbb, F.Grp(Id("N")));
         var guard = new Formula.Relation(threshold, FormulaRelationOperator.LessThanOrEqual, g);
         return new Formula.BindMany(FormulaQuantifier.ForAll,
