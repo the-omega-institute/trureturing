@@ -105,7 +105,7 @@ theorem touching_add_internal {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc :
   rw [hshape, internal_triple_card G hab hac hbc]
   omega
 
-private theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
     (touching G {a, b, c}).card + (if G.Adj a b then 1 else 0) =
       G.degree a + G.degree b + G.degree c := by
@@ -114,7 +114,7 @@ private theorem touching_triple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc
   rw [← hin]
   exact touching_add_internal G hab hac hbc
 
-private theorem internal_triple_le_one {a b c : V} (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
+theorem internal_triple_le_one {a b c : V} (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
     (internal G {a, b, c}).card ≤ 1 := by
   calc
     _ ≤ ({s(a, b)} : Finset (Sym2 V)).card := by
@@ -151,6 +151,41 @@ theorem outside_closedNeighbors {a b : V} (h : b ∉ closedNeighbors G a) :
     a ≠ b ∧ ¬G.Adj a b := by
   simpa [closedNeighbors, eq_comm, not_or] using h
 
+/-- If every triple spanning at most one edge meets at most five edges, the degree
+sum of a triple with its third vertex adjacent to neither of the first two is at
+most five plus the indicator of the first edge. Under the sparsity hypothesis,
+every vertex has degree at most five. -/
+theorem degree_bounds_of_no_triple
+    (hno : ∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 → (touching G T).card ≤ 5) :
+    (∀ {a b c : V}, a ≠ b → a ≠ c → b ≠ c → ¬G.Adj a c → ¬G.Adj b c →
+      G.degree a + G.degree b + G.degree c ≤ 5 + (if G.Adj a b then 1 else 0)) ∧
+    (G.edgeFinset.card + 3 ≤ Fintype.card V → ∀ v, G.degree v ≤ 5) := by
+  have htriple {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+      (hnac : ¬G.Adj a c) (hnbc : ¬G.Adj b c) :
+      G.degree a + G.degree b + G.degree c ≤ 5 + (if G.Adj a b then 1 else 0) := by
+    rw [← touching_triple G hab hac hbc hnac hnbc]
+    exact Nat.add_le_add_right
+      (hno {a, b, c} (by simp [hab, hac, hbc]) (internal_triple_le_one G hnac hnbc)) _
+  refine ⟨htriple, ?_⟩
+  intro hsparse v
+  have hv := G.degree_le_card_edgeFinset v
+  let S := (Finset.univ : Finset V) \ closedNeighbors G v
+  have hS : 1 < S.card := by
+    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
+      card_closedNeighbors G v]
+    omega
+  obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hS
+  have ⟨hva, hnva⟩ := outside_closedNeighbors G (Finset.mem_sdiff.mp ha).2
+  have ⟨hvb, hnvb⟩ := outside_closedNeighbors G (Finset.mem_sdiff.mp hb).2
+  have hbound := htriple hab hva.symm hvb.symm
+    (fun h => hnva h.symm) (fun h => hnvb h.symm)
+  have hindicator : (if G.Adj a b then 1 else 0) ≤ G.degree a := by
+    split_ifs with hadj
+    · rw [← G.card_neighborFinset_eq_degree]
+      exact Finset.card_pos.mpr ⟨b, (G.mem_neighborFinset a b).mpr hadj⟩
+    · exact Nat.zero_le _
+  omega
+
 private theorem exists_pos_outside_pair
     (hlarge : 66 ≤ G.edgeFinset.card) (hdegree : ∀ v, G.degree v ≤ 5) (a b : V) :
     ∃ c, 0 < G.degree c ∧ c ∉ closedNeighbors G a ∧ c ∉ closedNeighbors G b := by
@@ -185,6 +220,45 @@ private theorem exists_pos_outside_pair
     exact ⟨x, hxpos, fun h => hxout (Finset.mem_union_left _ h),
       fun h => hxout (Finset.mem_union_right _ h)⟩
 
+/-- A graph of maximum degree at most two and with excess degree has a triple
+spanning no edges and meeting exactly six edges. -/
+theorem exists_triple_of_max_degree_two
+    (hdegree2 : ∀ v, G.degree v ≤ 2)
+    (hexcess : Fintype.card V + 7 ≤ 2 * G.edgeFinset.card) :
+    ∃ T : Finset V, T.card = 3 ∧ (internal G T).card = 0 ∧ (touching G T).card = 6 := by
+  let S := (Finset.univ : Finset V).filter fun v => G.degree v = 2
+  have hS : 7 ≤ S.card := by
+    have hle (v : V) : G.degree v ≤ 1 + (if G.degree v = 2 then 1 else 0) := by
+      have := hdegree2 v
+      split_ifs <;> omega
+    have hsum := Finset.sum_le_sum (s := Finset.univ) (fun v _ => hle v)
+    rw [G.sum_degrees_eq_twice_card_edges, Finset.sum_add_distrib] at hsum
+    simp only [Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ,
+      Finset.sum_boole] at hsum
+    change 2 * G.edgeFinset.card ≤ Fintype.card V + S.card at hsum
+    omega
+  obtain ⟨a, ha⟩ := Finset.card_pos.mp (show 0 < S.card by omega)
+  have hca (v : V) : (closedNeighbors G v).card ≤ 3 := by
+    rw [card_closedNeighbors]
+    have := hdegree2 v
+    omega
+  obtain ⟨b, hb, hba⟩ := Finset.exists_mem_notMem_of_card_lt_card
+    (show (closedNeighbors G a).card < S.card by have := hca a; omega)
+  obtain ⟨c, hc, hcout⟩ := Finset.exists_mem_notMem_of_card_lt_card
+    (show (closedNeighbors G a ∪ closedNeighbors G b).card < S.card by
+      have := Finset.card_union_le (closedNeighbors G a) (closedNeighbors G b)
+      have := hca a
+      have := hca b
+      omega)
+  have ⟨hab, hnab⟩ := outside_closedNeighbors G hba
+  have ⟨hac, hnac⟩ := outside_closedNeighbors G (fun h => hcout (Finset.mem_union_left _ h))
+  have ⟨hbc, hnbc⟩ := outside_closedNeighbors G (fun h => hcout (Finset.mem_union_right _ h))
+  refine ⟨{a, b, c}, by simp [hab, hac, hbc], ?_, ?_⟩
+  · simp [internal_triple_card G hab hac hbc, hnab, hnac, hnbc]
+  · simpa only [ite_eq_right hnab, Nat.add_zero, (Finset.mem_filter.mp ha).2,
+      (Finset.mem_filter.mp hb).2, (Finset.mem_filter.mp hc).2] using
+      touching_triple G hab hac hbc hnac hnbc
+
 /-- A sufficiently sparse graph with enough edges and excess degree has a triple
 spanning at most one edge and meeting at least six edges. -/
 private theorem exists_triple_of_degree_excess
@@ -193,42 +267,19 @@ private theorem exists_triple_of_degree_excess
     (hexcess : Fintype.card V + 7 ≤ 2 * G.edgeFinset.card) :
     ∃ T : Finset V, T.card = 3 ∧ (internal G T).card ≤ 1 ∧ 6 ≤ (touching G T).card := by
   by_contra! h
-  have ht (a b c : V) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-      (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
-      (touching G {a, b, c}).card ≤ 5 := by
-    have hcard : ({a, b, c} : Finset V).card = 3 := by simp [hab, hac, hbc]
-    have := h {a, b, c} hcard (internal_triple_le_one G hna hnb)
+  have hno (T : Finset V) (hT : T.card = 3) (hI : (internal G T).card ≤ 1) :
+      (touching G T).card ≤ 5 := by
+    have := h T hT hI
     omega
-  have hd (a b c : V) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-      (hna : ¬G.Adj a c) (hnb : ¬G.Adj b c) :
-      G.degree a + G.degree b + G.degree c ≤ 5 + (if G.Adj a b then 1 else 0) := by
-    rw [← touching_triple G hab hac hbc hna hnb]
-    exact Nat.add_le_add_right (ht a b c hab hac hbc hna hnb) _
-  have hdegree (v : V) : G.degree v ≤ 5 := by
-    have hv := G.degree_le_card_edgeFinset v
-    let S := (Finset.univ : Finset V) \ closedNeighbors G v
-    have hS : 1 < S.card := by
-      rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
-        card_closedNeighbors G v]
-      omega
-    obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hS
-    have ⟨hav, hna⟩ := outside_closedNeighbors G (Finset.mem_sdiff.mp ha).2
-    have ⟨hbv, hnb⟩ := outside_closedNeighbors G (Finset.mem_sdiff.mp hb).2
-    have hbound := ht a b v hab hav.symm hbv.symm
-      (fun hv => hna hv.symm) (fun hv => hnb hv.symm)
-    have hsub : G.incidenceFinset v ⊆ touching G {a, b, v} := by
-      intro e he
-      exact Finset.mem_biUnion.mpr ⟨v, by simp, he⟩
-    have hc := Finset.card_le_card hsub
-    rw [G.card_incidenceFinset_eq_degree] at hc
-    omega
+  obtain ⟨htriple, hmax⟩ := degree_bounds_of_no_triple G hno
+  have hdegree := hmax hsparse
   have hdegree3 (a : V) : G.degree a ≤ 3 := by
     obtain ⟨b, hbp, hba, _⟩ := exists_pos_outside_pair G hlarge hdegree a a
     obtain ⟨c, hcp, hca, hcb⟩ := exists_pos_outside_pair G hlarge hdegree a b
     have ⟨hab, hnab⟩ := outside_closedNeighbors G hba
     have ⟨hac, hnac⟩ := outside_closedNeighbors G hca
     have ⟨hbc, hnbc⟩ := outside_closedNeighbors G hcb
-    have hsum := hd a b c hab hac hbc hnac hnbc
+    have hsum := htriple hab hac hbc hnac hnbc
     rw [ite_eq_right hnab] at hsum
     omega
   have hshake := G.sum_degrees_eq_twice_card_edges
@@ -239,7 +290,7 @@ private theorem exists_triple_of_degree_excess
       obtain ⟨c, hcp, hca, hcb⟩ := exists_pos_outside_pair G hlarge hdegree a b
       have ⟨hac, hnac⟩ := outside_closedNeighbors G hca
       have ⟨hbc, hnbc⟩ := outside_closedNeighbors G hcb
-      have hsum := hd a b c hab hac hbc hnac hnbc
+      have hsum := htriple hab hac hbc hnac hnbc
       simpa only [G.mem_neighborFinset a b] using
         (show G.degree b ≤ 1 + (if G.Adj a b then 1 else 0) by omega)
     have hle (b : V) : G.degree b ≤
@@ -261,36 +312,8 @@ private theorem exists_triple_of_degree_excess
       have := hthree v
       have := hdegree3 v
       omega
-    let S := (Finset.univ : Finset V).filter fun v => G.degree v = 2
-    have hS : 7 ≤ S.card := by
-      have hle (v : V) : G.degree v ≤ 1 + (if G.degree v = 2 then 1 else 0) := by
-        have := hdegree2 v
-        split_ifs <;> omega
-      have hsum := Finset.sum_le_sum (s := Finset.univ) (fun v _ => hle v)
-      rw [hshake, Finset.sum_add_distrib] at hsum
-      simp only [Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ,
-        Finset.sum_boole] at hsum
-      change 2 * G.edgeFinset.card ≤ Fintype.card V + S.card at hsum
-      omega
-    obtain ⟨a, ha⟩ := Finset.card_pos.mp (show 0 < S.card by omega)
-    have hca (v : V) : (closedNeighbors G v).card ≤ 3 := by
-      rw [card_closedNeighbors]
-      have := hdegree2 v
-      omega
-    obtain ⟨b, hb, hba⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (show (closedNeighbors G a).card < S.card by have := hca a; omega)
-    obtain ⟨c, hc, hcout⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (show (closedNeighbors G a ∪ closedNeighbors G b).card < S.card by
-        have := Finset.card_union_le (closedNeighbors G a) (closedNeighbors G b)
-        have := hca a
-        have := hca b
-        omega)
-    have ⟨hab, hnab⟩ := outside_closedNeighbors G hba
-    have ⟨hac, hnac⟩ := outside_closedNeighbors G (fun h => hcout (Finset.mem_union_left _ h))
-    have ⟨hbc, hnbc⟩ := outside_closedNeighbors G (fun h => hcout (Finset.mem_union_right _ h))
-    have hsum := hd a b c hab hac hbc hnac hnbc
-    rw [ite_eq_right hnab, (Finset.mem_filter.mp ha).2, (Finset.mem_filter.mp hb).2,
-      (Finset.mem_filter.mp hc).2] at hsum
+    obtain ⟨T, hT, hI, htouch⟩ := exists_triple_of_max_degree_two G hdegree2 hexcess
+    have := h T hT (hI.trans_le (Nat.zero_le 1))
     omega
 
 /-- The triple witness at the specified orders and omitted edge count. -/
@@ -502,7 +525,7 @@ private def pathEdgeEmbedding {m : ℕ} (hn : m + 1 ≤ n) : Fin m ↪ Edge n :=
     dsimp only at hi' hj'
     omega⟩
 
-private theorem path_attainment (hn : k + 9 ≤ n) :
+theorem path_attainment (hn : k + 9 ≤ n) :
     ∃ X : Finset (Edge n), X.card = n.choose 2 - k - 7 ∧
       TripleFeasible X 0 (commonNeighborCount n - (k + 1)) := by
   -- Omit the consecutive pairs on the first k + 8 ground vertices.
