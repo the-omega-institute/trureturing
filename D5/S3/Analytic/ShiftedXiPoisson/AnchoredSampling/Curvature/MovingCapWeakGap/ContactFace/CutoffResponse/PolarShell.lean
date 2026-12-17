@@ -341,7 +341,7 @@ private theorem elliptic_polar_integral_on_radius {H D R : ℝ} (hH : 0 < H) (hD
   exact integral_prod_symm F (by simpa only [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] using hInt)
 
 
-private theorem elliptic_polar_unit_average {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 ≤ R)
+theorem elliptic_polar_unit_average {H D R : ℝ} (hH : 0 < H) (hD : 0 < D) (hR : 0 ≤ R)
     (f : (ℝ × ℝ) × ℝ → ℝ)
     (hSupport : ∀ p : ℝ × ℝ, ∀ u : ℝ, R^2 < H * p.1^2 + D * p.2^2 → f (p, u) = 0) :
     let μ := (volume : Measure ℝ).restrict (Ioo (-π) π)
@@ -367,7 +367,7 @@ private theorem elliptic_polar_unit_average {H D R : ℝ} (hH : 0 < H) (hD : 0 <
 private noncomputable def viaEllipse (H D r θ : ℝ) : ℝ × ℝ :=
   (r * cos θ / √H, r * sin θ / √D)
 
-private theorem ellipse_value_via_ellipse {H D : ℝ} (hH : 0 < H) (hD : 0 < D)
+theorem ellipse_value_via_ellipse {H D : ℝ} (hH : 0 < H) (hD : 0 < D)
     (r θ : ℝ) :
     H * (viaEllipse H D r θ).1^2 + D * (viaEllipse H D r θ).2^2 = r^2 := by
   dsimp [viaEllipse]
