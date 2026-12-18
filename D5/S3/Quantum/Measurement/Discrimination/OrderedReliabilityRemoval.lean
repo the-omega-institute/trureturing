@@ -163,15 +163,4 @@ theorem top_block_budget (a x : I → R) (c z : K → R) (m v l : R)
   have h := (mul_le_mul_of_nonneg_left (le_max_left (v-l) 0) hm0).trans hDom
   linarith only [h]
 
-/-- Rational ordered fields need no analytic root search on an affine segment:
-    if its endpoint values bracket the target, this explicit coefficient hits it. -/
-theorem exact_segment_parameter (p q x : R) (hp : p≤x) (hq : x≤q) (hpq : p<q) :
-    let h := (x-p)/(q-p)
-    0≤h ∧ h≤1 ∧ (1-h)*p+h*q=x := by
-  let h := (x-p)/(q-p)
-  have hd := sub_pos.mpr hpq
-  refine ⟨div_nonneg (sub_nonneg.mpr hp) hd.le,
-    (div_le_iff₀ hd).2 (by linarith only [hq]),?_⟩
-  field_simp [hd.ne']; ring
-
 end ShadowRemoval

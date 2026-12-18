@@ -41,38 +41,6 @@ theorem opt_attained (p r : ℝ) :
     exact ⟨fun e _ h1 => by nlinarith only [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h)],
       ⟨1,Or.inr rfl,by simp⟩⟩
 
-theorem abs_pair_max (x y : ℝ) :
-    |x+y|+|x-y|=2*max |x| |y| := by
-  rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
-  · rw [abs_of_nonneg hx,abs_of_nonneg hy,abs_of_nonneg (by linarith : 0≤x+y)]
-    rcases le_total x y with h|h
-    · rw [max_eq_right h,abs_of_nonpos (by linarith : x-y≤0)]; ring
-    · rw [max_eq_left h,abs_of_nonneg (by linarith : 0≤x-y)]; ring
-  · rw [abs_of_nonneg hx,abs_of_nonpos hy,abs_of_nonneg (by linarith : 0≤x-y)]
-    rcases le_total x (-y) with h|h
-    · rw [max_eq_right h,abs_of_nonpos (by linarith : x+y≤0)]; ring
-    · rw [max_eq_left h,abs_of_nonneg (by linarith : 0≤x+y)]; ring
-  · rw [abs_of_nonpos hx,abs_of_nonneg hy,abs_of_nonpos (by linarith : x-y≤0)]
-    rcases le_total (-x) y with h|h
-    · rw [max_eq_right h,abs_of_nonneg (by linarith : 0≤x+y)]; ring
-    · rw [max_eq_left h,abs_of_nonpos (by linarith : x+y≤0)]; ring
-  · rw [abs_of_nonpos hx,abs_of_nonpos hy,abs_of_nonpos (by linarith : x+y≤0)]
-    rcases le_total x y with h|h
-    · rw [max_eq_left (neg_le_neg h),abs_of_nonpos (by linarith : x-y≤0)]; ring
-    · rw [max_eq_right (neg_le_neg h),abs_of_nonneg (by linarith : 0≤x-y)]; ring
-
-theorem paired_prior_opt (p r : ℝ) :
-    (opt p r+opt p (-r))/2=1/2+max |2*p-1| |r|/2 := by
-  have mx (u v : ℝ) : max u v=(u+v+|u-v|)/2 := by
-    rcases le_total u v with h|h
-    · rw [max_eq_right h,abs_of_nonpos (sub_nonpos.mpr h)]; ring
-    · rw [max_eq_left h,abs_of_nonneg (sub_nonneg.mpr h)]; ring
-  unfold opt
-  rw [mx,mx]
-  rw [show p*(1+r)-(1-p)*(1-r)=(2*p-1)+r by ring,
-    show p*(1+ -r)-(1-p)*(1- -r)=(2*p-1)-r by ring]
-  linear_combination (1/4 : ℝ)*abs_pair_max (2*p-1) r
-
 def prim (r x : ℝ) : ℝ := x^2/2+r^2/2-(max 0 (r-x))^2/2
 def trap (r x y : ℝ) : ℝ := (y-x)*(max x r+max y r)/2
 
@@ -162,7 +130,6 @@ def both : List Bool := [false,true]
 def words : ℕ → List (List Bool)
   | 0 => [[]]
   | n+1 => (words n).flatMap fun w => both.map fun bit => bit::w
-def word (w : List Bool) : ℤ := (w.map fun b => 2*eps b).sum
 def parity (w : List Bool) : ℤ := (w.map eps).prod
 theorem parity_balanced (n : ℕ) :
     ((words (n+1)).map parity).sum=0 := by
@@ -175,30 +142,6 @@ theorem parity_balanced (n : ℕ) :
       simp [List.flatMap_cons,both,parity,eps] at ih ⊢
       rw [ih]
   exact h (words n)
-
-def clip (q : ℕ) (x : ℤ) : ℕ := if q ≤ x.natAbs then x.natAbs else q
-def S (q : ℕ) : ℕ :=
-  ((words 4).flatMap fun w => both.map fun j => clip q (word w+eps j*(2+parity w))).sum
-def I (q : ℕ) : ℕ :=
-  ((words 4).flatMap fun w => both.flatMap fun j => both.map fun k =>
-    clip q (word w+2*eps j+eps k)).sum
-def E (q : ℕ) : ℕ :=
-  ((words 4).flatMap fun w => both.map fun j => clip q (word w+2*eps j)).sum
-
-def selected (q : ℕ) : ℚ := 1/2+(S q : ℚ)/(64*11)
-def independent (q : ℕ) : ℚ := 1/2+(I q : ℚ)/(128*11)
-def erased (q : ℕ) : ℚ := 1/2+(E q : ℚ)/(64*11)
-
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 0 in
-theorem fixture_counts : S 0=132 ∧ S 3=132 ∧ I 0=240 ∧ I 3=280 ∧ E 0=120 ∧ E 3=140 := by
-  decide
-
-theorem actual_four_weight_crossing :
-    selected 0-independent 0=3/176 ∧ selected 3-independent 3=-(1/88) ∧
-    independent 0=erased 0 ∧ independent 3=erased 3 := by
-  obtain ⟨s0,s3,i0,i3,e0,e3⟩ := fixture_counts
-  norm_num [selected,independent,erased,s0,s3,i0,i3,e0,e3]
 
 
 end

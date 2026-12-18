@@ -5,11 +5,16 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Discrimination;
 internal sealed class WalshPriorCrossingDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Exact prior crossing for a literal Walsh readout",
-        H("Exact prior crossing for a literal Walsh readout"), Blocks(
-            Describe.Lean(DescribeId.Create("actual-four-weight-crossing"),
-                DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.actual_four_weight_crossing"),
-                H("Equal-prior superiority reverses at the second exact prior"),
+        "Exact finite prior areas and Walsh second moments",
+        H("Exact finite prior areas and Walsh second moments"), Blocks(
+            Describe.Lean(DescribeId.Create("weighted-finite-prior-area"),
+                DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.average_finite_area"),
+                H("The finite-knot prior areas are exact"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Enumerating all four-bit sites and every physical readout sign gives exact integer totals. The selected record beats the complete independent record by 3/176 at prior 1/2 and loses by 1/88 at prior 7/11. The independent and actually erased records agree at both priors. Separate statements prove the optimal scalar decision, the finite-knot area formula and parity cancellation of the second-moment difference. The full higher-moment classifier and transport interpretation for all parameters are written separately; no arbitrary noncommuting comparison is asserted."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The partition runs from zero to one in nondecreasing order. Every reliability lies in that interval, and each partition segment stays on one side of each reliability breakpoint. The weighted area then equals the sum of the displayed quadratic terms."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("walsh-parity-second-moments"),
+                DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.no_second_gain_from_parity"),
+                H("Parity balance equates the selected and independent second moments"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Each parity sign has square one. If the total weight is one and the weighted signs sum to zero, the selected and independent second moments agree, and the independent moment exceeds the erased moment by b²."))), DescribeRole.Theorem))));
 }

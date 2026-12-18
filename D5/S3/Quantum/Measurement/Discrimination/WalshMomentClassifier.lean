@@ -178,11 +178,6 @@ theorem leading_pos (l : List ℝ) (h : ∀ x ∈ l, 0 < x) : 0 < leading l := b
       exact ih (by intro y hy; exact h y (by simp [hy]))
   exact mul_pos (mul_pos (pow_pos (by norm_num) _) (by exact_mod_cast Nat.factorial_pos l.length)) hp
 
-theorem even_pow (m : ℕ) (hm : Even m) (x : ℝ) :
-    (-x)^m = x^m := by
-  obtain ⟨k,hk⟩ := hm
-  rw [hk, ← two_mul, pow_mul, pow_mul, neg_sq]
-
 /-- All even observables agree exactly in the odd centered case.
 In every other case a first even power has an explicit nonzero gap. -/
 theorem all_even_tests_iff (l : List ℝ) (a b t : ℝ) (p : Bool)
@@ -208,7 +203,7 @@ theorem all_even_tests_iff (l : List ℝ) (a b t : ℝ) (p : Bool)
         rw [hlen]
         exact he.add (by decide)
       have hz := literal_gap_signed (fun x => x^L.length) l a b t p
-      rw [H (fun x : ℝ => x^L.length) (even_pow _ he'),mul_zero] at hz
+      rw [H (fun x : ℝ => x^L.length) (he'.neg_pow),mul_zero] at hz
       change (0:ℝ) = signValue p * powMoment L L.length t at hz
       rw [moment_at_support] at hz
       exact (mul_ne_zero hp (ne_of_gt hpos)) hz.symm
@@ -217,7 +212,7 @@ theorem all_even_tests_iff (l : List ℝ) (a b t : ℝ) (p : Bool)
         rw [hlen, Nat.add_assoc]
         exact ho.add_odd (by decide)
       have hz := literal_gap_signed (fun x => x^(L.length+1)) l a b t p
-      rw [H (fun x : ℝ => x^(L.length+1)) (even_pow _ he'),mul_zero] at hz
+      rw [H (fun x : ℝ => x^(L.length+1)) (he'.neg_pow),mul_zero] at hz
       change (0:ℝ) = signValue p * powMoment L (L.length+1) t at hz
       rw [moment_after_support] at hz
       by_contra ht
@@ -354,7 +349,7 @@ theorem stop_zero_even (l : List ℝ) (t : ℝ) (n : ℕ) (hn : Even n) :
   rw [sub_zero,max_eq_right (abs_nonneg x)]
   rcases le_total 0 x with h|h
   · rw [abs_of_nonneg h]
-  · exact (congrArg (fun a : ℝ => a^n) (abs_of_nonpos h)).trans (even_pow n hn x)
+  · exact (congrArg (fun a : ℝ => a^n) (abs_of_nonpos h)).trans (hn.neg_pow x)
 
 /-- If one stop-power vanishes throughout the interval, the next power
 also vanishes there, because its derivative is a multiple of the prior one

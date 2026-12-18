@@ -4,7 +4,7 @@
    mirror-E: none(waiver:literal-coherent-binary-Walsh-witness)
    anchors: []
    utility: none
-   digest: A common pure-state qubit ancilla preserves strict Walsh prior reversal with explicit noncommuting states and an exact signed-gap bound. -/
+   digest: Exact characteristic roots for weighted qubit block entries and a summed scalar score bound. -/
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -89,29 +89,6 @@ theorem coherent_gain {I : Type*} (s : Finset I) (a b : I → ℝ) (h : ℝ)
   unfold classicalScore coherentScore
   constructor <;> linarith
 
-theorem coherent_crossing (s0 i0 s1 i1 S0 I0 S1 I1 h : ℝ)
-    (gap0 : h / 2 < s0 - i0) (gap1 : h / 2 < i1 - s1)
-    (hs0 : s0 ≤ S0) (hi0 : I0 ≤ i0 + h / 2)
-    (hs1 : S1 ≤ s1 + h / 2) (hi1 : i1 ≤ I1) :
-    I0 < S0 ∧ S1 < I1 := by constructor <;> linarith
-
-theorem rational_ancilla :
-    ((16383:ℝ)/16385)^2+((256:ℝ)/16385)^2=1 ∧
-    (256:ℝ)/16385/2 < 1/88 ∧ (256:ℝ)/16385/2 < 3/176 := by norm_num
-
-/-- The (0,1) entry of the literal weighted rank-one commutator. -/
-theorem flag_commutator_nonzero (a b r h : ℝ)
-    (ha : 0<a) (hb : 0<b) (hr : 0<r) (hh : 0<h) :
-    a*(b*r*h) + (0:ℝ)*(b*h^2) - ((b*r^2)*0+(b*r*h)*0) ≠ 0 := by
-  have hp : 0<a*(b*r*h) := by positivity
-  simpa using ne_of_gt hp
 
 end
 end D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla
-
-#print axioms D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla.coherent_eigenvalues
-#print axioms D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla.coherent_advantage_block
-#print axioms D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla.coherent_gain
-#print axioms D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla.coherent_crossing
-#print axioms D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla.rational_ancilla
-#print axioms D5.S3.Quantum.FourierCircuit.WalshCoherentAncilla.flag_commutator_nonzero

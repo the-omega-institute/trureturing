@@ -21,10 +21,5 @@ internal sealed class OrderedReliabilityRemovalDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.top_block_budget"),
                 H("The highest block cannot undershoot the target moment"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Evaluate domination exactly at the lower boundary of the top block. The complement contributes zero and the top call is its moment minus the cut times mass."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("reliability-exact-segment-parameter"),
-                DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.exact_segment_parameter"),
-                H("Explicit rational interpolation reaches the target moment"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An affine segment with bracketing values and nonzero slope needs only one division. Quantile-window enumeration and the global transport induction are not formalized in this module."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Evaluate domination exactly at the lower boundary of the top block. The complement contributes zero and the top call is its moment minus the cut times mass."))), DescribeRole.Theorem))));
 }

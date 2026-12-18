@@ -4,21 +4,16 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.FourierCircuit;
 internal sealed class WalshCoherentAncillaDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A coherent qubit preserves the strict Walsh prior reversal",
-        H("A coherent qubit preserves the strict Walsh prior reversal"), Blocks(
+        "Characteristic roots and gain bounds for weighted qubit blocks",
+        H("Characteristic roots and gain bounds for weighted qubit blocks"), Blocks(
             Describe.Lean(DescribeId.Create("dag-coherent-walsh-eigenvalues"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_eigenvalues"),
-                H("The literal noncommuting block has an exact Helstrom radical"),
+                H("The characteristic roots of the weighted block have an exact radical"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Attach the same label-dependent pure qubit to both classical experiments. Each record block is the weighted difference of the two rank-one projectors. Its determinant is minus the product of the two weights times the squared transverse amplitude. The native eigenvalue formulas certify the sum of absolute eigenvalues, including zero weights."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For nonnegative weights a and b and parameters r²+h²=1, the two displayed roots have the trace and determinant of the block. The roots have opposite weak signs, and the sum of their absolute values is the stated radical."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("dag-coherent-walsh-one-sided"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_gain"),
-                H("Each experiment gains between zero and half the transverse amplitude"),
+                H("The summed scalar score increases by at most h/2"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The upper certificate uses four times the product of the two joint flag weights at most their summed weight squared. Summing the one-sided block bounds over the literal flags yields a bound for the change in the difference of the two scores, not twice that bound."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("dag-coherent-walsh-prior-crossing"),
-                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_crossing"),
-                H("Both strict prior reversals survive in a noncommuting pair"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Use the four-weight Walsh fixture, and attach qubit vectors (1,0) and (16383,256)/16385. The rational transverse amplitude is smaller than twice either classical advantage. The actual label state commutator has a nonzero flag block. Pulling measurements back along a quantum channel would give same-prior score monotonicity, so neither lifted experiment can be simulated from the other by a label-independent quantum channel. Quantum effect and channel assembly are written; no arbitrary noncommuting or diamond-embedding classifier is claimed."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For nonnegative site weights and h≥0, each block’s radical is between the absolute weight difference and that difference plus h times the total weight. When the weights sum to one over the finite set, the summed score gain is between zero and h/2."))), DescribeRole.Theorem))));
 }

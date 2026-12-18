@@ -36,19 +36,11 @@ theorem weight_nonnegative (s : ℕ → ℝ) (b r : ℝ) (i : ℕ)
   unfold weight clip
   exact sub_nonneg.mpr (min_le_min le_rfl (max_le_max le_rfl (sub_le_sub_right hs _)))
 
-theorem weight_telescope (n : ℕ) (s : ℕ → ℝ) (b r : ℝ) :
-    ∑ i ∈ Finset.range n, weight s b r i = clip b r (s n) - clip b r (s 0) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ, ih]
-    unfold weight
-    ring
-
 theorem total_window_mass (n : ℕ) (s : ℕ → ℝ) (b r : ℝ) (hs : s 0=0)
     (hb : 0 ≤ b) (hr : 0 ≤ r) (hend : r+b ≤ s n) :
     ∑ i ∈ Finset.range n, weight s b r i = b := by
-  rw [weight_telescope,hs]
+  unfold weight
+  rw [Finset.sum_range_sub,hs]
   unfold clip
   have h1 : 0 ≤ s n-r := by linarith
   have h2 : 0-r ≤ (0:ℝ) := by linarith

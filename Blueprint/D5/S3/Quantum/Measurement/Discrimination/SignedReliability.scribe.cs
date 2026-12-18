@@ -21,5 +21,5 @@ internal sealed class SignedReliabilityDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/SignedReliability.budget_iff_common_channel"),
                 H("A reliability budget certifies one stochastic channel for both binary labels"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Normalize the same-sign and flipped masses by the strictly positive source mass. The two target signs and both source labels are transported by the resulting single equivariant kernel. Conversely its action recovers the signed joint masses. No hypothesis or conclusion about arbitrary noncommuting experiments is used."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Normalize the same-sign and flipped masses by the strictly positive source mass. The two target signs and both source labels are transported by the resulting single equivariant kernel. Conversely its action recovers the signed joint masses. For the probability-law interpretation, the source and target masses each sum to one and all reliabilities lie in [0,1]."))), DescribeRole.Theorem))));
 }
