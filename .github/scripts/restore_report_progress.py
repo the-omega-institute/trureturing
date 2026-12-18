@@ -1,9 +1,7 @@
 """Restore exact report inputs from the protected publisher's in-progress Releases."""
 
 import argparse
-import atexit
 from contextlib import nullcontext
-from functools import cache
 from http.client import HTTPException
 from inspect import signature
 from itertools import islice
@@ -14,7 +12,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from threading import Lock
 import time
 import zlib
 import zipfile
@@ -35,7 +32,7 @@ from lean_module_remote import TAG, Remote
 import lean_module_shards
 from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
 from lean_release_index import valid_digest
-from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, first_parents
+from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, first_parents
 
 
 PROGRESS_SCHEMA = "report-progress-v1"
@@ -121,26 +118,6 @@ def matching_groups(layout, source, mathlib, wanted, targets):
         selections[group] = matches
         selected.update(matches)
     return shards, selections
-
-
-@cache
-def _archive_checks(runtime):
-    # Reuse one reader per worker, including large restores with many tiny archives.
-    child = subprocess.Popen([runtime, "report-archive-checks"], stdin=subprocess.PIPE,
-                             stdout=subprocess.PIPE, text=True, encoding="utf-8")
-    lock = Lock()
-
-    @atexit.register
-    def close():
-        child.stdin.close()
-        child.stdout.close()
-        child.wait()
-
-    def check(operation, request):
-        with lock:
-            print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
-            return json.loads(child.stdout.readline())
-    return check
 
 
 def report_fingerprint(mathlib, targets, members):
