@@ -2,33 +2,15 @@
 
 ## Abstract
 
-For a complex tau and h(s) = tau s + 2, translating by the fixed point p = 2 / (1 - tau) (tau != 1) conjugates h to multiplication by tau; the condition |tau| < 1 together with the one-disc condition |tau|^k < Re h^k(1) for every k >= 1 is equivalent to a finite certificate, namely a K with the instances 1 <= k < K and the tail inequality |tau|^K (1 + |1 - p|) < Re p; and the instances hold for every k from some index on exactly when |tau| < 1 or tau is a real number at least 1.
+For a complex tau and h(s) = tau s + 2 with fixed point p = 2 / (1 - tau), the condition |tau| < 1 together with the one-disc condition |tau|^k < Re h^k(1) for every k >= 1 is equivalent to a finite certificate, namely a K with the instances 1 <= k < K and the tail inequality |tau|^K (1 + |1 - p|) < Re p; and the instances hold for every k from some index on exactly when |tau| < 1 or tau is a real number at least 1.
 
 Let tau be a complex number and h(s) = tau s + 2. Write e_k = h^k(1), rho = |tau|, a = Re tau, b = Im tau and n = rho^2 = a^2 + b^2. The frozen condition OneDisc tau of MirrorConjugateDisc asks rho^k < Re e_k for every k >= 1; the inequality for a given k is called the layer k. For tau != 1 the map h has the fixed point p = 2 / (1 - tau), since tau p + 2 = p.
 
 The question. OneDisc tau is infinitely many inequalities. When is it decided by finitely many of them, and what does it force on tau? This module answers both. For |tau| < 1, OneDisc tau is equivalent to finitely many layers together with one tail inequality at the fixed point (exists_tail_iff). The layers hold from some index on exactly when |tau| < 1 or tau is a real number at least 1 (tail_layers_iff); so outside the open unit disc only the real points tau >= 1 satisfy OneDisc tau, and for every other point with |tau| >= 1 some layer fails beyond any given index.
 
-Literature. OneDisc is a definition of this repository, and the three statements are derived in this repository; the search covered the frozen mirror-line modules of this repository and the pinned library. The oscillation step below is an instance of a standard fact about real second-order linear recurrences whose characteristic roots are not real: such a recurrence does not stay positive from some index on. Positivity of second-order linear recurrences is treated in V. Halava, T. Harju, M. Hirvensalo, Positivity of second order linear recurrent sequences, Discrete Applied Mathematics 154 (2006) 447-451; the statement used here was not checked against that paper. No novelty is claimed.
+Literature. OneDisc is a definition of this repository, and the two statements are derived in this repository; the search covered the frozen mirror-line modules of this repository and the pinned library. For non-real tau the oscillation step below is an instance of a standard fact about real second-order linear recurrences whose characteristic roots are not real: such a recurrence does not stay positive from some index on; the step also covers negative real tau, where the characteristic root is a real double root. Positivity of second-order linear recurrences is treated in V. Halava, T. Harju, M. Hirvensalo, Positivity of second order linear recurrent sequences, Discrete Applied Mathematics 154 (2006) 447-451; the statement used here was not checked against that paper. No novelty is claimed.
 
-**Theorem 1.1 (One-step conjugacy at the fixed point).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.semiconj_fix`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.semiconj_fix` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Let tau != 1 and p = 2 / (1 - tau). The translation s -> s - p semiconjugates h to the multiplication s -> tau s: h(s) - p = tau (s - p) for every complex s.
-
-Proof. tau s + 2 - p = tau (s - p) is equivalent to 2 = (1 - tau) p, which is the definition of p.
-
-Iteration. A semiconjugacy from f to g is a semiconjugacy from the k-th iterate of f to the k-th iterate of g, and the k-th iterate of s -> tau s is s -> tau^k s. At the start s = 1 this gives e_k - p = tau^k (1 - p) for every k. Both proofs below use the identity in this form, obtained at the place of use from this statement by Function.Semiconj.iterate_right (iteration of a semiconjugacy) and mul_left_iterate (iterate of a left multiplication) of the pinned Mathlib; no separate statement of the iterated identity is made.
-
-The hypothesis tau != 1 cannot be dropped: at tau = 1 the formula 2 / (1 - tau) is 2 / 0 = 0 in Lean, and the conjugacy would say s + 2 = s. This is compiled as the rejected reading of the registration of this theorem (at s = 0 it reads 2 = 0).
-
-**Theorem 1.2 (Finite tail certificate).**
+**Theorem 1.1 (Finite tail certificate).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.exists_tail_iff`
 
@@ -40,17 +22,17 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.exists_t
 
 For every complex tau the following are equivalent: (i) there is a natural number K such that rho^k < Re e_k for every k with 1 <= k < K, and rho^K (1 + |1 - p|) < Re p, where p = 2 / (1 - tau); (ii) rho < 1 and OneDisc tau.
 
-Reading. (i) is a finite certificate: K - 1 layers and one tail inequality, each a single real inequality in tau. For rho < 1 it replaces the infinitely many layers of OneDisc tau, and (ii) says that it exists whenever rho < 1 and OneDisc tau hold; the index K depends on the margin Re p - rho^K (1 + |1 - p|).
+Reading. (i) is a finite certificate: the layers 1 <= k < K and one tail inequality, each a single real inequality in tau. For rho < 1 it replaces the infinitely many layers of OneDisc tau, and (ii) says that it exists whenever rho < 1 and OneDisc tau hold; the index K depends on the margin Re p - rho^K (1 + |1 - p|).
 
-Two estimates. Since e_k - p = tau^k (1 - p), Re e_k = Re p + Re (tau^k (1 - p)) >= Re p - rho^k |1 - p|. So for tau != 1 the tail inequality at k gives the layer k: rho^k = rho^k (1 + |1 - p|) - rho^k |1 - p| < Re p - rho^k |1 - p| <= Re e_k. The real part of p is Re p = 2 (1 - a) / |1 - tau|^2 with |1 - tau|^2 = 1 - 2 a + n; for rho < 1 it is positive, since a <= rho < 1.
+Two estimates. For tau != 1, iter_sub_fix of MirrorConjugateDisc at the start 1 gives e_k - p = tau^k (1 - p) for every k, so Re e_k = Re p + Re (tau^k (1 - p)) >= Re p - rho^k |1 - p|. So for tau != 1 the tail inequality at k gives the layer k: rho^k = rho^k (1 + |1 - p|) - rho^k |1 - p| < Re p - rho^k |1 - p| <= Re e_k. The real part of p is Re p = 2 (1 - a) / |1 - tau|^2 with |1 - tau|^2 = 1 - 2 a + n; for rho < 1 it is positive, since a <= rho < 1.
 
 Proof that (i) gives (ii). First rho < 1: otherwise rho^K >= 1, so 1 + |1 - p| < Re p, while Re p = 1 - Re (1 - p) <= 1 + |1 - p|. Hence tau != 1. For k < K the layer k is part of the certificate. For k >= K, rho^k <= rho^K, so the tail inequality holds at k, and the first estimate gives the layer k.
 
 Proof that (ii) gives (i). Re p > 0 and rho < 1, so rho^K < Re p / (1 + |1 - p|) for some K; this is the tail inequality at K, and the layers below K are instances of OneDisc tau.
 
-The conjunct rho < 1 cannot be dropped from (ii). At tau = 1, OneDisc 1 holds (the frozen oneDisc_neg_real_iff at -1), while 2 / (1 - 1) = 0 in Lean and the tail inequality reads 1 * (1 + 1) < 0, so no K works; this is compiled as the rejected reading of the registration of this theorem. At tau = 2 (hand computation, not compiled): e_k = 3 * 2^k - 2 > 2^k for k >= 1, so OneDisc 2 holds, while p = -2 and the tail inequality fails for every K.
+The conjunct rho < 1 cannot be dropped from (ii). At tau = 2, e_k = 3 * 2^k - 2 > 2^k for k >= 1, so OneDisc 2 holds, while p = 2 / (1 - 2) = -2 has negative real part and the tail inequality fails for every K; this is compiled as the rejected reading of the registration of this theorem.
 
-**Theorem 1.3 (Eventual layers).**
+**Theorem 1.2 (Eventual layers).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.tail_layers_iff`
 
@@ -78,11 +60,10 @@ The first failing layer has no uniform bound, so the conclusion cannot be replac
 
 Consequences (hand derivations, not compiled; no separate declarations). (a) OneDisc tau holds if and only if tau is a real number at least 1 or a finite certificate as in (i) of exists_tail_iff exists. Indeed, OneDisc tau is the left side of tail_layers_iff with N = 1, so rho < 1 or tau is real and at least 1; for rho < 1, exists_tail_iff gives a certificate. Conversely a certificate gives OneDisc tau by exists_tail_iff, and a real tau >= 1 satisfies OneDisc tau by the frozen oneDisc_neg_real_iff. (b) A non-real tau with OneDisc tau has rho < 1, by (a) and exists_tail_iff, or directly by tail_layers_iff. For a non-real conjugate y of a multiplier and tau = 1 / y, the one-disc criterion of the frozen mirrorStep_hits_iff_of_oneDisc therefore needs |y| = 1 / rho > 1.
 
-Classification of the statements: the one-step conjugacy carries the fixed-point identity tau p + 2 = p; the finite tail certificate carries the estimate Re e_k >= Re p - rho^k |1 - p| and the bound Re p <= 1 + |1 - p|; the eventual-layers criterion carries the oscillation lemma and the bound Re p <= 1 for rho >= 1.
+Classification of the statements: the finite tail certificate carries the estimate Re e_k >= Re p - rho^k |1 - p| and the bound Re p <= 1 + |1 - p|; the eventual-layers criterion carries the oscillation lemma and the bound Re p <= 1 for rho >= 1.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.exists_tail_iff`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.semiconj_fix`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.tail_layers_iff`
 - Dependency: [D5/S3/Quantum/AURICOmega/Subdivision/MirrorConjugateDisc](MirrorConjugateDisc.md)

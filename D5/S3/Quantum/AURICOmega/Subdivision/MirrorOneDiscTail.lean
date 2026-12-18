@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For a complex tau and h(s) = tau s + 2, translating by the fixed point p = 2 / (1 - tau) (tau != 1) conjugates h to multiplication by tau; the condition |tau| < 1 together with the one-disc condition |tau|^k < Re h^k(1) for every k >= 1 is equivalent to a finite certificate, namely a K with the instances 1 <= k < K and the tail inequality |tau|^K (1 + |1 - p|) < Re p; and the instances hold for every k from some index on exactly when |tau| < 1 or tau is a real number at least 1. -/
+   digest: For a complex tau and h(s) = tau s + 2 with fixed point p = 2 / (1 - tau), the condition |tau| < 1 together with the one-disc condition |tau|^k < Re h^k(1) for every k >= 1 is equivalent to a finite certificate, namely a K with the instances 1 <= k < K and the tail inequality |tau|^K (1 + |1 - p|) < Re p; and the instances hold for every k from some index on exactly when |tau| < 1 or tau is a real number at least 1. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
 import Mathlib.Tactic.FieldSimp
@@ -19,9 +19,8 @@ import Mathlib.Tactic.Ring
 `h s = τ * s + 2`; the instance `k` is called the layer `k`. This module describes the tail of the
 layers through the fixed point `p = 2 / (1 - τ)` of `h`.
 
-`semiconj_fix` is the one-step conjugacy: `s ↦ s - p` semiconjugates `h` to `s ↦ τ * s`. Each use
-of the iterated identity `h^[k] 1 - p = τ ^ k * (1 - p)` is obtained from it at the use site by
-Mathlib's `Function.Semiconj.iterate_right` and `mul_left_iterate`.
+The iterated identity `h^[k] 1 - p = τ ^ k * (1 - p)` is `iter_sub_fix` of `MirrorConjugateDisc`
+at the start `1`.
 `exists_tail_iff` shows that `‖τ‖ < 1` together with `OneDisc τ` is decided by finitely many
 layers and one tail inequality at the fixed point. `tail_layers_iff` shows that all layers from
 some index on hold exactly when `‖τ‖ < 1` or `τ` is a real number `≥ 1`.
@@ -31,17 +30,6 @@ namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorOneDiscTail
 
 open Complex
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
-
-/-- **One-step conjugacy at the fixed point.** For `τ ≠ 1`, translating by the fixed point
-`p = 2 / (1 - τ)` of `h s = τ * s + 2` turns `h` into multiplication by `τ`:
-`h s - p = τ * (s - p)`. -/
-theorem semiconj_fix (τ : ℂ) (hτ1 : τ ≠ 1) :
-    Function.Semiconj (fun s : ℂ => s - 2 / (1 - τ)) (fun s : ℂ => τ * s + 2)
-      (fun s : ℂ => τ * s) := by
-  have h1 : (1 : ℂ) - τ ≠ 0 := sub_ne_zero.mpr (Ne.symm hτ1)
-  intro s
-  field_simp
-  ring
 
 /-- For `‖τ‖ < 1` the fixed point has positive real part. -/
 private theorem re_fix_pos (τ : ℂ) (hlt : ‖τ‖ < 1) : 0 < (2 / (1 - τ)).re := by
@@ -90,10 +78,8 @@ private theorem layer_of_tail (τ : ℂ) (hτ1 : τ ≠ 1) (k : ℕ)
     (ht : ‖τ‖ ^ k * (1 + ‖1 - 2 / (1 - τ)‖) < (2 / (1 - τ)).re) :
     ‖τ‖ ^ k < ((fun s : ℂ => τ * s + 2)^[k] 1).re := by
   set p : ℂ := 2 / (1 - τ) with hp
-  have e : (fun s : ℂ => τ * s + 2)^[k] 1 - p = τ ^ k * (1 - p) := by
-    have := (semiconj_fix τ hτ1).iterate_right k 1
-    simp only [mul_left_iterate] at this
-    exact this
+  have e : (fun s : ℂ => τ * s + 2)^[k] 1 - p = τ ^ k * (1 - p) :=
+    iter_sub_fix τ 1 hτ1 k
   have hre : ((fun s : ℂ => τ * s + 2)^[k] 1).re = p.re + (τ ^ k * (1 - p)).re := by
     rw [← Complex.add_re, ← e]; ring_nf
   have hle : -‖τ ^ k * (1 - p)‖ ≤ (τ ^ k * (1 - p)).re := by
@@ -227,10 +213,8 @@ theorem tail_layers_iff (τ : ℂ) :
       intro h; apply hne; rw [h]; simp
     obtain ⟨k, hk, hkre⟩ := exists_re_nonpos τ (1 - 2 / (1 - τ)) hor N
     set p : ℂ := 2 / (1 - τ) with hp
-    have e : (fun s : ℂ => τ * s + 2)^[k] 1 - p = τ ^ k * (1 - p) := by
-      have := (semiconj_fix τ hτ1).iterate_right k 1
-      simp only [mul_left_iterate] at this
-      exact this
+    have e : (fun s : ℂ => τ * s + 2)^[k] 1 - p = τ ^ k * (1 - p) :=
+      iter_sub_fix τ 1 hτ1 k
     have hre : ((fun s : ℂ => τ * s + 2)^[k] 1).re = p.re + (τ ^ k * (1 - p)).re := by
       rw [← Complex.add_re, ← e]; ring_nf
     have hp1 := re_fix_le_one τ hlt hτ1

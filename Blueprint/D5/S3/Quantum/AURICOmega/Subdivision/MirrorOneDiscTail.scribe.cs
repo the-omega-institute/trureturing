@@ -7,7 +7,7 @@ internal sealed class MirrorOneDiscTailDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/Subdivision/MirrorOneDiscTail.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For a complex tau and h(s) = tau s + 2, translating by the fixed point p = 2 / (1 - tau) (tau != 1) conjugates h to multiplication by tau; the condition |tau| < 1 together with the one-disc condition |tau|^k < Re h^k(1) for every k >= 1 is equivalent to a finite certificate, namely a K with the instances 1 <= k < K and the tail inequality |tau|^K (1 + |1 - p|) < Re p; and the instances hold for every k from some index on exactly when |tau| < 1 or tau is a real number at least 1.",
+        "For a complex tau and h(s) = tau s + 2 with fixed point p = 2 / (1 - tau), the condition |tau| < 1 together with the one-disc condition |tau|^k < Re h^k(1) for every k >= 1 is equivalent to a finite certificate, namely a K with the instances 1 <= k < K and the tail inequality |tau|^K (1 + |1 - p|) < Re p; and the instances hold for every k from some index on exactly when |tau| < 1 or tau is a real number at least 1.",
         H("The tail of the one-disc layers"),
         Blocks(
             Paragraph(Text(
@@ -19,28 +19,10 @@ internal sealed class MirrorOneDiscTailDocument : IScribeDocumentDefinition
                 "This module answers both. For |tau| < 1, OneDisc tau is equivalent to finitely many layers together with one tail inequality at the fixed point (exists_tail_iff). " +
                 "The layers hold from some index on exactly when |tau| < 1 or tau is a real number at least 1 (tail_layers_iff); so outside the open unit disc only the real points tau >= 1 satisfy OneDisc tau, and for every other point with |tau| >= 1 some layer fails beyond any given index.")),
             Paragraph(Text(
-                "Literature. OneDisc is a definition of this repository, and the three statements are derived in this repository; the search covered the frozen mirror-line modules of this repository and the pinned library. " +
-                "The oscillation step below is an instance of a standard fact about real second-order linear recurrences whose characteristic roots are not real: such a recurrence does not stay positive from some index on. " +
+                "Literature. OneDisc is a definition of this repository, and the two statements are derived in this repository; the search covered the frozen mirror-line modules of this repository and the pinned library. " +
+                "For non-real tau the oscillation step below is an instance of a standard fact about real second-order linear recurrences whose characteristic roots are not real: such a recurrence does not stay positive from some index on; the step also covers negative real tau, where the characteristic root is a real double root. " +
                 "Positivity of second-order linear recurrences is treated in V. Halava, T. Harju, M. Hirvensalo, Positivity of second order linear recurrent sequences, Discrete Applied Mathematics 154 (2006) 447-451; " +
                 "the statement used here was not checked against that paper. No novelty is claimed.")),
-            Describe.Lean(
-                DescribeId.Create("mirror-one-disc-tail-semiconj"),
-                DeclarationHandle.Create(Module + "semiconj_fix"),
-                H("One-step conjugacy at the fixed point"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Let tau != 1 and p = 2 / (1 - tau). The translation s -> s - p semiconjugates h to the multiplication s -> tau s: h(s) - p = tau (s - p) for every complex s.")),
-                    Paragraph(Text(
-                        "Proof. tau s + 2 - p = tau (s - p) is equivalent to 2 = (1 - tau) p, which is the definition of p.")),
-                    Paragraph(Text(
-                        "Iteration. A semiconjugacy from f to g is a semiconjugacy from the k-th iterate of f to the k-th iterate of g, and the k-th iterate of s -> tau s is s -> tau^k s. " +
-                        "At the start s = 1 this gives e_k - p = tau^k (1 - p) for every k. Both proofs below use the identity in this form, obtained at the place of use from this statement by Function.Semiconj.iterate_right (iteration of a semiconjugacy) and mul_left_iterate (iterate of a left multiplication) of the pinned Mathlib; no separate statement of the iterated identity is made.")),
-                    Paragraph(Text(
-                        "The hypothesis tau != 1 cannot be dropped: at tau = 1 the formula 2 / (1 - tau) is 2 / 0 = 0 in Lean, and the conjugacy would say s + 2 = s. " +
-                        "This is compiled as the rejected reading of the registration of this theorem (at s = 0 it reads 2 = 0)."))),
-                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-one-disc-tail-certificate"),
                 DeclarationHandle.Create(Module + "exists_tail_iff"),
@@ -52,10 +34,10 @@ internal sealed class MirrorOneDiscTailDocument : IScribeDocumentDefinition
                         "For every complex tau the following are equivalent: (i) there is a natural number K such that rho^k < Re e_k for every k with 1 <= k < K, and rho^K (1 + |1 - p|) < Re p, where p = 2 / (1 - tau); " +
                         "(ii) rho < 1 and OneDisc tau.")),
                     Paragraph(Text(
-                        "Reading. (i) is a finite certificate: K - 1 layers and one tail inequality, each a single real inequality in tau. " +
+                        "Reading. (i) is a finite certificate: the layers 1 <= k < K and one tail inequality, each a single real inequality in tau. " +
                         "For rho < 1 it replaces the infinitely many layers of OneDisc tau, and (ii) says that it exists whenever rho < 1 and OneDisc tau hold; the index K depends on the margin Re p - rho^K (1 + |1 - p|).")),
                     Paragraph(Text(
-                        "Two estimates. Since e_k - p = tau^k (1 - p), Re e_k = Re p + Re (tau^k (1 - p)) >= Re p - rho^k |1 - p|. " +
+                        "Two estimates. For tau != 1, iter_sub_fix of MirrorConjugateDisc at the start 1 gives e_k - p = tau^k (1 - p) for every k, so Re e_k = Re p + Re (tau^k (1 - p)) >= Re p - rho^k |1 - p|. " +
                         "So for tau != 1 the tail inequality at k gives the layer k: rho^k = rho^k (1 + |1 - p|) - rho^k |1 - p| < Re p - rho^k |1 - p| <= Re e_k. " +
                         "The real part of p is Re p = 2 (1 - a) / |1 - tau|^2 with |1 - tau|^2 = 1 - 2 a + n; for rho < 1 it is positive, since a <= rho < 1.")),
                     Paragraph(Text(
@@ -64,9 +46,8 @@ internal sealed class MirrorOneDiscTailDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Proof that (ii) gives (i). Re p > 0 and rho < 1, so rho^K < Re p / (1 + |1 - p|) for some K; this is the tail inequality at K, and the layers below K are instances of OneDisc tau.")),
                     Paragraph(Text(
-                        "The conjunct rho < 1 cannot be dropped from (ii). At tau = 1, OneDisc 1 holds (the frozen oneDisc_neg_real_iff at -1), while 2 / (1 - 1) = 0 in Lean and the tail inequality reads 1 * (1 + 1) < 0, so no K works; " +
-                        "this is compiled as the rejected reading of the registration of this theorem. " +
-                        "At tau = 2 (hand computation, not compiled): e_k = 3 * 2^k - 2 > 2^k for k >= 1, so OneDisc 2 holds, while p = -2 and the tail inequality fails for every K."))),
+                        "The conjunct rho < 1 cannot be dropped from (ii). At tau = 2, e_k = 3 * 2^k - 2 > 2^k for k >= 1, so OneDisc 2 holds, while p = 2 / (1 - 2) = -2 has negative real part and the tail inequality fails for every K; " +
+                        "this is compiled as the rejected reading of the registration of this theorem."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-one-disc-tail-layers"),
@@ -112,6 +93,6 @@ internal sealed class MirrorOneDiscTailDocument : IScribeDocumentDefinition
                 "(b) A non-real tau with OneDisc tau has rho < 1, by (a) and exists_tail_iff, or directly by tail_layers_iff. " +
                 "For a non-real conjugate y of a multiplier and tau = 1 / y, the one-disc criterion of the frozen mirrorStep_hits_iff_of_oneDisc therefore needs |y| = 1 / rho > 1.")),
             Paragraph(Text(
-                "Classification of the statements: the one-step conjugacy carries the fixed-point identity tau p + 2 = p; the finite tail certificate carries the estimate Re e_k >= Re p - rho^k |1 - p| and the bound Re p <= 1 + |1 - p|; " +
+                "Classification of the statements: the finite tail certificate carries the estimate Re e_k >= Re p - rho^k |1 - p| and the bound Re p <= 1 + |1 - p|; " +
                 "the eventual-layers criterion carries the oscillation lemma and the bound Re p <= 1 for rho >= 1.")))));
 }
