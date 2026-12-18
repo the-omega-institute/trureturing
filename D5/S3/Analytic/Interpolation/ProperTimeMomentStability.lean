@@ -108,7 +108,7 @@ private theorem hasDerivAt_properTime {a β w : ℝ} (ha : 0 < a) (hw : a < w) :
   rw [show (-1 / 2 - 1 : ℝ) = -3 / 2 by norm_num]
   ring
 
-private theorem norm_deriv_properTime_le {a b β x : ℝ} (ha : 0 < a) (hβ : 0 ≤ β)
+theorem norm_deriv_properTime_le {a b β x : ℝ} (ha : 0 < a) (hβ : 0 ≤ β)
     (hx : 0 < x) (hb : a + x ≤ b) :
     |deriv (properTime a β) (a + x)| ≤ β * b * ((2 * a) ^ (-3 / 2 : ℝ)) * x ^ (-3 / 2 : ℝ) := by
   have hax : a < a + x := lt_add_of_pos_right a hx
@@ -457,7 +457,7 @@ private theorem local_energy {a b l r : ℝ} (hlr : l ≤ r)
   simp only [mixed_local_energy hlr]
   ring
 
-private theorem local_energy_le {a b l r ε : ℝ} (hlr : l ≤ r)
+theorem local_energy_le {a b l r ε : ℝ} (hlr : l ≤ r)
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hObs : ∀ t ∈ Icc l r, |stopLoss μ t - stopLoss ν t| ≤ ε) :
     (∫ t in Icc l r, (tail μ t - tail ν t) ^ 2) ≤
@@ -534,7 +534,7 @@ private theorem upper_tail_eq {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) :
       simp [step, hx]
   simp_rw [tail, h, integral_indicator_one (measurable_subtype_coe measurableSet_Ioi)]
 
-private theorem centered_mass_bound {a b ε : ℝ} (ha : 0 < a)
+theorem centered_mass_bound {a b ε : ℝ} (ha : 0 < a)
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hMean : (∫ x, (x.1 : ℝ) ∂μ) = ∫ x, (x.1 : ℝ) ∂ν)
     (hObs : |stopLoss μ a - stopLoss ν a| ≤ ε) :
@@ -560,7 +560,7 @@ private theorem upper_tail_mass_split {a b : ℝ}
   ext x
   exact (not_le (a := x.1) (b := t)).symm
 
-private theorem centered_tail_bound {a b t B : ℝ}
+theorem centered_tail_bound {a b t B : ℝ}
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hMass : |μ.real univ - ν.real univ| ≤ B) :
     |tail μ t - tail ν t| ≤ B + μ.real (Subtype.val ⁻¹' Iic t) +
@@ -621,7 +621,7 @@ private theorem inverse_measure_cut_le {a b : ℝ} (ha : 0 < a)
   exact mul_le_mul_of_nonneg_right ((inv_le_inv₀ (ha.trans_le x.2.1) ha).mpr x.2.1)
     (hBounds x).1
 
-private theorem weightedTail_eq_tail_inverse {a b : ℝ} (ha : 0 < a)
+theorem weightedTail_eq_tail_inverse {a b : ℝ} (ha : 0 < a)
     (Q : Measure (Icc a b)) (t : ℝ) :
     weightedTail Q t = tail (inverseMeasure Q) t :=
   (integral_inverseMeasure ha Q _).symm
@@ -730,7 +730,7 @@ private theorem properTimeTailDistanceDensity_measurable {a b β : ℝ}
   exact (continuous_abs.measurable.comp (((tail_measurable Q₁).sub (tail_measurable Q₂)).comp shift)).mul
     (continuous_abs.measurable.comp ((measurable_deriv (properTime a β)).comp shift))
 
-private theorem near_proper_time_bound {a b β δ M p : ℝ}
+theorem near_proper_time_bound {a b β δ M p : ℝ}
     (ha : 0 < a) (hβ : 0 ≤ β) (hδ : 0 ≤ δ) (hδL : δ ≤ b - a) (hp : 1 / 2 < p)
     (Q₁ Q₂ : Measure (Icc a b)) [IsProbabilityMeasure Q₁] [IsProbabilityMeasure Q₂]
     (hPos₁ : ∀ᵐ w ∂Q₁, a < w.1) (hPos₂ : ∀ᵐ w ∂Q₂, a < w.1)
