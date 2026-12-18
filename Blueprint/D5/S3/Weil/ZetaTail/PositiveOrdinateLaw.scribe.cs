@@ -8,8 +8,8 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
     private const string Digest =
         "The corrected positive zero spectrum has a sharp logarithmic moment threshold.";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        Header(Gid, Digest),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        Digest,
         H("The logarithmic moment of the corrected positive zero spectrum"),
         Blocks(
             Describe.Lean(DescribeId.Create("positive-ordinate-reference-law"),
