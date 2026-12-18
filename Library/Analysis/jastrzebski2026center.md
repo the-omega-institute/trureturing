@@ -44,7 +44,7 @@ the factor $q/(1-q)$ for literal distances.
 The fixed preprint and its stated results provide the source scope.
 Publication priority beyond the screened material is unverified.
 
-## Verified locators
+## Verified locator
 
 - Fixed source: https://arxiv.org/abs/2612.09143v1
 - Section 2.2, geometric construction: https://arxiv.org/html/2612.09143v1#S2.SS2
