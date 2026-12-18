@@ -14,7 +14,8 @@ internal sealed class SphericalCoordinateFacesDocument : IScribeDocumentDefiniti
         Blocks(
             Paragraph(Text("Let I be a finite index type with decidable equality, E the real Euclidean "
                 + "space with coordinates I, and B the two Boolean signs. The notation B^I denotes "
-                + "functions from I to B. For i in I, write I_i for the other coordinates.")),
+                + "functions from I to B. For i in I, write I_i for the other coordinates. "
+                + "The expression extend(i, a, b) assigns b at i and retains a on I_i.")),
             Node("signed", "Oriented coordinate", SignFormula(),
                 "A positive sign keeps the coordinate and a negative sign reverses it.", DescribeRole.Definition),
             Node("chamber", "Closed chamber", ChamberFormula(),
@@ -25,19 +26,11 @@ internal sealed class SphericalCoordinateFacesDocument : IScribeDocumentDefiniti
                 "A unit coordinate vector in the orientation of the wall tests each retained sign. "
                 + "Agreement on those signs suffices because the omitted coordinate vanishes on the wall.",
                 DescribeRole.Theorem),
-            Node("chamber_intersection_is_wall", "Intersection across one sign change", IntersectionFormula(),
-                "At the changed coordinate the two opposite inequalities force zero. "
-                + "The other inequalities are shared.", DescribeRole.Theorem),
-            Node("wall_incidence_count", "Two incident chambers", CountFormula(),
-                "A containing chamber agrees on the retained signs, with either sign available "
-                + "at the omitted coordinate.", DescribeRole.Theorem),
-            Node("quarterCircle", "Positive coordinate arc", ArcFormula(),
-                "For the first-coordinate plane in dimension three, use cosine and sine as the "
-                + "two nonzero coordinate functions.", DescribeRole.Definition),
-            Node("positive_wall_quarter_circle", "The positive wall is a quarter circle", QuarterFormula(),
-                "For a point on this wall, the arccosine of the second coordinate lies between zero "
-                + "and a right angle. The unit norm and nonnegative third coordinate recover its sine.",
-                DescribeRole.Theorem))));
+            Node("wall_chambers", "The two incident chamber point sets", ChambersFormula(),
+                "A containing chamber has the specified signs away from the omitted coordinate. "
+                + "The omitted coordinate has either sign. A positive unit vector on that axis "
+                + "belongs to just one of the two sets. The two opposite inequalities force this "
+                + "coordinate to vanish in their intersection.", DescribeRole.Theorem))));
 
     private static DocumentBlock.Describe Node(string name, string title, Formula statement,
         string prose, DescribeRole role) =>
@@ -102,33 +95,20 @@ internal sealed class SphericalCoordinateFacesDocument : IScribeDocumentDefiniti
             Iff(Subset(Wall(i, a), Chamber(s)), Par(All(j, At(Index, i), EqTo(At(a, j), At(s, j))))))));
     }
 
-    private static Formula IntersectionFormula()
+    private static Formula ChambersFormula()
     {
-        Formula i = F.Id("i"), s = F.Id("s"), t = F.Id("t"), j = F.Id("j");
-        return All(i, Index, All(s, Signs(Index), All(t, Signs(Index),
-            Implies(Par(And(Ne(At(s, i), At(t, i)), Par(All(j, At(Index, i), EqTo(At(s, j), At(t, j)))))),
-                EqTo(Call("Inter", Chamber(s), Chamber(t)), Wall(i, Call("restrict", s, At(Index, i))))))));
-    }
-
-    private static Formula CountFormula()
-    {
-        Formula i = F.Id("i"), a = F.Id("a"), s = F.Id("s");
-        Formula incident = Seq(OpenBrace, s, Sp, InMacro, Sp, Signs(Index), Sp, Mid, Sp,
-            Subset(Wall(i, a), Chamber(s)), CloseBrace);
-        return All(i, Index, All(a, Signs(At(Index, i)), EqTo(Call("card", incident), D(2))));
-    }
-
-    private static Formula ArcFormula()
-    {
-        Formula t = F.Id("t");
-        Formula triple = Par(Seq(D(0), Comma, Sp, Call("cos", t), Comma, Sp, Call("sin", t)));
-        return All(t, Real, EqTo(Call("quarterCircle", t), triple));
-    }
-
-    private static Formula QuarterFormula()
-    {
-        Formula interval = Seq(OpenBracket, D(0), Comma, Sp, Seq(Frac, Grp(Pi), Grp(D(2))), CloseBracket);
-        return EqTo(Wall(D(0), Call("constant", F.Id("true"))),
-            Call("image", F.Id("quarterCircle"), interval));
+        Formula i = F.Id("i"), a = F.Id("a"), b = F.Id("b"), c = F.Id("C");
+        Formula wall = Wall(i, a);
+        Formula positive = Chamber(Call("extend", i, a, F.Id("true")));
+        Formula negative = Chamber(Call("extend", i, a, F.Id("false")));
+        Formula condition = And(EqTo(c, Chamber(b)), Subset(wall, c));
+        Formula exists = Seq(Exists, Sp, Par(Seq(b, Sp, Colon, Sp, Signs(Index))),
+            Comma, Sp, Par(condition));
+        Formula incident = Seq(OpenBrace, c, Sp, InMacro, Sp, Call("Set", Space),
+            Sp, Mid, Sp, exists, CloseBrace);
+        Formula two = Seq(OpenBrace, positive, Comma, Sp, negative, CloseBrace);
+        Formula intersection = EqTo(Call("Inter", positive, negative), wall);
+        return All(i, Index, All(a, Signs(At(Index, i)),
+            And(Par(EqTo(incident, two)), And(Par(Ne(positive, negative)), Par(intersection)))));
     }
 }

@@ -9,8 +9,6 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-public import Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -76,7 +74,7 @@ theorem wall_sub_chamber_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     · exact (same ⟨j, e⟩) ▸ hx.2.2 ⟨j, e⟩
 
 /-- Flipping one chamber sign makes the intersection precisely its shared wall. -/
-theorem chamber_intersection_is_wall {ι : Type*} [Fintype ι] [DecidableEq ι]
+private theorem chamber_intersection_is_wall {ι : Type*} [Fintype ι] [DecidableEq ι]
     (i : ι) (s t : ι → Bool) (hd : s i ≠ t i) (hs : ∀ j ≠ i, s j = t j) :
     chamber s ∩ chamber t = wall i (fun j => s j) := by
   ext x
@@ -90,72 +88,58 @@ theorem chamber_intersection_is_wall {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact ⟨(wall_sub_chamber_iff i _ s).2 (fun _ => rfl) hx,
       (wall_sub_chamber_iff i _ t).2 (fun j => hs j j.2) hx⟩
 
-/-- Each wall lies in exactly two closed coordinate chambers. -/
-theorem wall_incidence_count {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- Exactly two distinct chamber point sets contain the wall, and their intersection is the wall. -/
+theorem wall_chambers {ι : Type*} [Fintype ι] [DecidableEq ι]
     (i : ι) (a : {j // j ≠ i} → Bool) :
-    Nat.card {s : ι → Bool // wall i a ⊆ chamber s} = 2 := by
+    let split := Equiv.funSplitAt i Bool
+    let s := split.symm (true, a)
+    let t := split.symm (false, a)
+    {C : Set (V ι) | ∃ b : ι → Bool, C = chamber b ∧ wall i a ⊆ C} =
+        {chamber s, chamber t} ∧
+      chamber s ≠ chamber t ∧ chamber s ∩ chamber t = wall i a := by
+  dsimp only
   let split := Equiv.funSplitAt i Bool
-  let incidentEquiv : {s : ι → Bool // wall i a ⊆ chamber s} ≃ Bool :=
-    { toFun := fun s => (split s).1
-      invFun := fun b => ⟨split.symm (b, a), by
-        apply (wall_sub_chamber_iff i a _).2
-        intro j
-        exact (congrFun (congrArg Prod.snd (split.apply_symm_apply (b, a))) j).symm⟩
-      left_inv := fun s => Subtype.ext (split.injective (by
-        rw [split.apply_symm_apply]
-        apply Prod.ext
-        · rfl
-        · exact funext ((wall_sub_chamber_iff i a s).mp s.property)))
-      right_inv := fun b => congrArg Prod.fst (split.apply_symm_apply (b, a)) }
-  rw [Nat.card_congr incidentEquiv, Nat.card_eq_fintype_card, Fintype.card_bool]
-
-/-- The positive coordinate arc in the plane with first coordinate zero. -/
-@[expose] noncomputable def quarterCircle (t : ℝ) : V (Fin 3) :=
-  WithLp.toLp 2 ![0, Real.cos t, Real.sin t]
-
-/-- The positive wall in the first coordinate plane is parametrized by a right angle. -/
-theorem positive_wall_quarter_circle :
-    wall (0 : Fin 3) (fun _ => true) = quarterCircle '' Set.Icc 0 (Real.pi / 2) := by
-  ext x
-  constructor
-  · intro hx
-    have hx₀ := hx.2.1
-    have hx₁ : 0 ≤ x 1 := hx.2.2 ⟨1, by decide⟩
-    have hx₂ : 0 ≤ x 2 := hx.2.2 ⟨2, by decide⟩
-    have hxunit := EuclideanSpace.real_norm_sq_eq x
-    rw [hx.1, Fin.sum_univ_three, hx₀] at hxunit
-    have hUpper : x 1 ≤ 1 := by nlinarith [sq_nonneg (x 2)]
-    let t := Real.arccos (x 1)
-    have ht : t ∈ Set.Icc 0 (Real.pi / 2) :=
-      ⟨Real.arccos_nonneg _, Real.arccos_le_pi_div_two.mpr hx₁⟩
-    have htCos : Real.cos t = x 1 := Real.cos_arccos (by linarith) hUpper
-    have htSin : Real.sin t = x 2 := by
-      dsimp [t]
-      rw [Real.sin_arccos, show 1 - (x 1)^2 = (x 2)^2 by nlinarith,
-        Real.sqrt_sq hx₂]
-    refine ⟨t, ht, PiLp.ext fun j => ?_⟩
-    fin_cases j
-    · exact hx₀.symm
-    · exact htCos
-    · exact htSin
-  · rintro ⟨t, ht, rfl⟩
-    have hnorm := EuclideanSpace.real_norm_sq_eq (quarterCircle t)
-    rw [Fin.sum_univ_three] at hnorm
-    change ‖quarterCircle t‖ ^ 2 = 0 ^ 2 + (Real.cos t)^2 + (Real.sin t)^2 at hnorm
-    have hu : ‖quarterCircle t‖ = 1 := by
-      have hs := Real.sin_sq_add_cos_sq t
-      have hn := norm_nonneg (quarterCircle t)
-      nlinarith
-    refine ⟨hu, rfl, ?_⟩
-    intro j
-    have hc : 0 ≤ Real.cos t :=
-      Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos, ht.1], ht.2⟩
-    have hs : 0 ≤ Real.sin t :=
-      Real.sin_nonneg_of_nonneg_of_le_pi ht.1 (by linarith [Real.pi_pos, ht.2])
-    obtain ⟨j, hj⟩ := j
-    fin_cases j
-    · exact (hj rfl).elim
-    · exact hc
-    · exact hs
+  let s := split.symm (true, a)
+  let t := split.symm (false, a)
+  change _ = {chamber s, chamber t} ∧ chamber s ≠ chamber t ∧ _
+  have hs : split s = (true, a) := split.apply_symm_apply _
+  have ht : split t = (false, a) := split.apply_symm_apply _
+  have hsi : s i = true := congrArg Prod.fst hs
+  have hti : t i = false := congrArg Prod.fst ht
+  have hsa (j : {j // j ≠ i}) : s j = a j := congrFun (congrArg Prod.snd hs) j
+  have hta (j : {j // j ≠ i}) : t j = a j := congrFun (congrArg Prod.snd ht) j
+  refine ⟨?_, ?_, ?_⟩
+  · ext C
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨b, rfl, hb⟩
+      have restrict := funext (((wall_sub_chamber_iff i a b).mp hb) · |>.symm)
+      have eq : split b = ((split b).1, a) := Prod.ext rfl restrict
+      cases e : (split b).1
+      · right
+        congr 1
+        exact split.injective (by rw [eq, e, ht])
+      · left
+        congr 1
+        exact split.injective (by rw [eq, e, hs])
+    · rintro (rfl | rfl)
+      · exact ⟨s, rfl, (wall_sub_chamber_iff i a s).mpr fun j => (hsa j).symm⟩
+      · exact ⟨t, rfl, (wall_sub_chamber_iff i a t).mpr fun j => (hta j).symm⟩
+  · intro e
+    let x : V ι := EuclideanSpace.single i 1
+    have hx : x ∈ chamber s := by
+      refine ⟨by simp [x, PiLp.norm_single], ?_⟩
+      intro j
+      by_cases ej : j = i
+      · subst j
+        simp [x, hsi, signed]
+      · simp [x, ej, signed_zero]
+    rw [e] at hx
+    have impossible := hx.2 i
+    norm_num [x, hti, signed] at impossible
+  · have hd : s i ≠ t i := by simp [hsi, hti]
+    have same (j : ι) (hj : j ≠ i) : s j = t j := (hsa ⟨j, hj⟩).trans (hta ⟨j, hj⟩).symm
+    have hRestrict : (fun j : {j // j ≠ i} => s j) = a := funext hsa
+    simpa only [hRestrict] using chamber_intersection_is_wall i s t hd same
 
 end SphericalCoordinateFaces
