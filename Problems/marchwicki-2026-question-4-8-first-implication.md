@@ -60,3 +60,7 @@ literal negation. [Lean source](../D5/S3/Topology/Measures/MarchwickiOddCentre.l
 The counterexample family varies $C$ with $p$. Question 4.8 also asks
 about a multigeometric example at $p=3$ and about the powers of a fixed
 central Cantor set.
+
+## ASSUMED-UNVERIFIED
+
+Publication priority beyond the fixed paper and searched repository scope remains unverified. [Fixed source](https://arxiv.org/abs/2612.25562v1)
