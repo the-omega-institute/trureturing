@@ -81,8 +81,9 @@ The proof consumes
 and `D5/S3/Arith/Factorization/TotientSupportSumFibers.exists_large_fiber`.
 The source equation is expressed as a sum of integer casts of actual prime
 totients. The proof of the positive-c exclusion uses nonnegativity of the
-sum. The source's erroneous bound φ(m) ≥ m/2 in the proof of Theorem 4.4
-is unnecessary for this construction.
+sum. Theorem 4.4 uses the bound φ(m) ≥ √(m/2) to prove finiteness for
+each fixed pair (c, α). The construction is independent of that finiteness
+proof. [Theorem 4.4 proof, printed p. 6](https://arxiv.org/pdf/2610.36260v1#page=6)
 
 ## Triage
 

@@ -28,7 +28,9 @@ by gcd(c,α) and the divisor structure of α.
 ## Verified locator
 
 - URL [arXiv:2610.36260v1](https://arxiv.org/pdf/2610.36260v1).
-- Equation (4), §2, and Theorems 4.2 and 4.4, printed p. 5.
+- §2, notation and preliminaries, [printed p. 2](https://arxiv.org/pdf/2610.36260v1#page=2).
+- Equation (4) in §4, [printed p. 4](https://arxiv.org/pdf/2610.36260v1#page=4).
+- Theorems 4.2 and 4.4, [printed p. 5](https://arxiv.org/pdf/2610.36260v1#page=5).
 - Question 9.1, printed p. 17, “Is sup_c |F(c, α)| finite for each fixed α?” and “Is |F(c, α)| governed by gcd(c, α) and the divisor structure of α?”
 - Fixed PDF SHA-256 `460a8ee63bcce963b7fe69c06a5c36c78a97a328d9edfe0928bbeacf48ad35f4`.
 
