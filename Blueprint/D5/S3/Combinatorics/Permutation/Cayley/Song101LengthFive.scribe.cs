@@ -12,13 +12,14 @@ internal sealed class Song101LengthFiveDocument : IScribeDocumentDefinition
         H("The full exact-maximum equivalence class of 1112"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("rankavoidercount-five-three-eq-137-iff"),
-                DeclarationHandle.Create(Module + ".rankAvoiderCount_five_three_eq_137_iff"),
-                H("A separating coefficient"),
+                DescribeId.Create("outside-match-refutation"),
+                DeclarationHandle.Create(Module + ".result"),
+                H("No outside pattern matches the separating coefficient"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/PermutationPatterns/song2026cayley"), LibraryNoteRef.Create("D5/L/PermutationPatterns/cerbai2026pattern")),
                 Blocks(
-                    Paragraph(Text("At host length five and exact maximum three, the native avoidance count equals 137 precisely for the eight listed patterns. The finite checker enumerates surjective length-four patterns of each possible rank, uses the verified adjacent-length deletion test on surjective hosts, and checks its Boolean assertion by kernel reduction."))),
+                    Paragraph(Text("The claim posits a length-four Cayley pattern outside the eight listed patterns with native avoidance count 137 at host length five and exact maximum three. The refutation enumerates surjective length-four patterns of each possible rank, applies the verified adjacent-length deletion test on surjective hosts, and checks the Boolean result by kernel reduction.")),
+                    Paragraph(Text("The existing rank-three witness gives 137 for 1112 at this index. The graded-class theorem gives the same count for the other listed patterns, so the count is 137 exactly for the eight listed patterns."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("exact-maximum-equivalent-1112-iff"),

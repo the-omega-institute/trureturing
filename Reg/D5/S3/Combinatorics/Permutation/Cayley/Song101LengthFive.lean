@@ -58,10 +58,8 @@ def registration : Registration arena (type_of% (@exact_maximum_equivalent_1112_
     refine ⟨(⟨5, 3⟩ : Params), pattern1111, pattern1112, ?_⟩
     change rankAvoiderCount 5 3 pattern1111 ≠ rankAvoiderCount 5 3 pattern1112
     intro h
-    have hp : pattern1112 ∈ triplePatterns :=
-      (exact_maximum_equivalent_1112_iff pattern1112).1 (fun _ _ => rfl)
-    have hc := (rankAvoiderCount_five_three_eq_137_iff pattern1112).2 hp
-    exact pattern1111_not_mem ((rankAvoiderCount_five_three_eq_137_iff pattern1111).1 (h.trans hc))
+    exact Song101LengthFive.result
+      ⟨pattern1111, pattern1111_not_mem, h.trans MaximumAvoidanceRefutation.witness_rank_three.2⟩
 
 set_option linter.style.longLine false in
 def registration_1 :
