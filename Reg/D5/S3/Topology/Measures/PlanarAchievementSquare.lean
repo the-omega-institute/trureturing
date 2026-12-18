@@ -34,7 +34,7 @@ private def emptyReadout :=
 
 private abbrev arena : DependentFamily.Arena where
   signature := signature
-  Law R := ∀ (q δ : ℝ), 1 / 2 < q → q < 1 → 0 ≤ δ →
+  Law R := ∀ (q δ : ℝ), 0 < q → q < 1 → 0 ≤ δ →
     (∀ a : Terms, NearCorners q δ a → Summable (fun i => ‖a i‖)) ∧
       ∀ r : ℝ, 0 ≤ r →
         ((∀ a : Terms, NearCorners q δ a →

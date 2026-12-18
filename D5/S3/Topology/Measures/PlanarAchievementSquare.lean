@@ -255,13 +255,12 @@ private lemma axial_signed_fst_bound {q : ℝ} {w : ℕ → ℝ} (b c : ℕ → 
   rw [← Real.norm_eq_abs, ← hfst.tsum_eq]
   exact (norm_tsum_le_tsum_norm hs).trans (hs.tsum_le_tsum hnorm hg)
 
-private lemma center_missing {q δ : ℝ} (hq : 1 / 2 < q) (hq1 : q < 1)
-    (hδ : 2 * q - 1 < δ) :
+private lemma center_missing {q δ : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    (hδ0 : 0 ≤ δ) (hδ : 2 * q - 1 < δ) :
     ∃ a : Terms, NearCorners q δ a ∧ center a ∉ achievement a := by
-  have hq0 : 0 < q := by linarith
   let d := min δ q
   have hd : 2 * q - 1 < d := lt_min hδ (by linarith)
-  have hd0 : 0 ≤ d := by linarith
+  have hd0 : 0 ≤ d := le_min hδ0 hq0.le
   have hd1 : d < 1 := (min_le_right _ _).trans_lt hq1
   let w : ℕ → ℝ := fun n => if n = 0 then 1 + d else 1 - d
   let a := axial q w
@@ -326,18 +325,17 @@ private lemma radius_bound {q δ r : ℝ} (hq : 0 < q) (hq1 : q < 1) (hδ : 0 �
   nlinarith
 
 /-- Absolute convergence and the exact uniform range of nonnegative centered radii. -/
-public theorem uniform_centered_square (q δ : ℝ) (hq : 1 / 2 < q) (hq1 : q < 1)
+public theorem uniform_centered_square (q δ : ℝ) (hq0 : 0 < q) (hq1 : q < 1)
     (hδ : 0 ≤ δ) :
     (∀ a : Terms, NearCorners q δ a → Summable (fun i => ‖a i‖)) ∧
       ∀ r : ℝ, 0 ≤ r →
         ((∀ a : Terms, NearCorners q δ a → Metric.closedBall (center a) r ⊆ achievement a) ↔
           δ ≤ 2 * q - 1 ∧ r ≤ (1 - δ) / (2 * (1 - q))) := by
-  have hq0 : 0 < q := by linarith
   refine ⟨fun a ha => summable_norm_of_nearCorners hq0 hq1 ha, fun r hr => ⟨?_, ?_⟩⟩
   · intro h
     have hδq : δ ≤ 2 * q - 1 := by
       by_contra! hgt
-      obtain ⟨a, ha, hm⟩ := center_missing hq hq1 hgt
+      obtain ⟨a, ha, hm⟩ := center_missing hq0 hq1 hδ hgt
       exact hm (h a ha (Metric.mem_closedBall_self hr))
     exact ⟨hδq, radius_bound hq0 hq1 hδ hδq hr h⟩
   · rintro ⟨hδq, hrmax⟩ a ha x hx
