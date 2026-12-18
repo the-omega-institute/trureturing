@@ -509,7 +509,12 @@ abbrev arena : Arena where
   signature := family.{u}
   Law r := ∀ {A : Type u} [ring : CommRing A] {M : A[X]} {a b : A} {l : List Bool},
     M ∣ C a * (edgePair l).2 - C b * (edgePair l).1 →
-    (M.eval (-1) ∣ a - b ∨ M.eval (-1) ∣ a ∨ M.eval (-1) ∣ b) ∧
+    (((edgePair (R := A) l).1.eval (-1) = 1 ∧ (edgePair (R := A) l).2.eval (-1) = 1 ∧
+          M.eval (-1) ∣ a - b) ∨
+        ((edgePair (R := A) l).1.eval (-1) = -1 ∧ (edgePair (R := A) l).2.eval (-1) = 0 ∧
+          M.eval (-1) ∣ b) ∨
+        ((edgePair (R := A) l).1.eval (-1) = 0 ∧ (edgePair (R := A) l).2.eval (-1) = -1 ∧
+          M.eval (-1) ∣ a)) ∧
       (r.readout () ⟨A, ring⟩ M ∈ nonZeroDivisors A →
         M.leadingCoeff ∣ a - b ∧
           (C a * (edgePair l).2 - C b * (edgePair l).1 ≠ 0 →
@@ -597,13 +602,13 @@ end Regular
 
 namespace Zero
 
-/-- Parameter: a commutative ring `A` with its structure. State: a pair of polynomials over `A`.
+/-- Parameter: a ring `A` with its structure. State: a pair of polynomials over `A`.
 Observation: the polynomial multiplied by `C a`. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature ((A : Type u) × CommRing A)
-    (fun p => @Polynomial p.1 (@CommSemiring.toSemiring p.1 (@CommRing.toCommSemiring p.1 p.2)) ×
-      @Polynomial p.1 (@CommSemiring.toSemiring p.1 (@CommRing.toCommSemiring p.1 p.2)))
-    (fun p => @Polynomial p.1 (@CommSemiring.toSemiring p.1 (@CommRing.toCommSemiring p.1 p.2)))
+  Reg.Support.UniverseSingleReadout.signature ((A : Type u) × Ring A)
+    (fun p => @Polynomial p.1 (@Ring.toSemiring p.1 p.2) ×
+      @Polynomial p.1 (@Ring.toSemiring p.1 p.2))
+    (fun p => @Polynomial p.1 (@Ring.toSemiring p.1 p.2))
 
 /-- The second projection. -/
 def actual : Realization family.{u} :=
@@ -615,7 +620,7 @@ private def rejected : Realization family.{u} :=
 
 abbrev arena : Arena where
   signature := family.{u}
-  Law r := ∀ {A : Type u} [ring : CommRing A] {a b : A} {l : List Bool},
+  Law r := ∀ {A : Type u} [ring : Ring A] {a b : A} {l : List Bool},
     C a * r.readout () ⟨A, ring⟩ (edgePair l) - C b * (edgePair l).1 = 0 ↔
       a = b ∧ (l = [] ∨ a = 0)
 
