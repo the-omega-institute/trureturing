@@ -23,12 +23,12 @@ private def rejected : Realization signature :=
 private def oneCount : Count3 := ⟨0,1,0,0⟩
 private theorem hull3one : UrnHull 3 oneCount := by
   have h := UrnHull.row (n := 3) 1 (by decide)
-  have eq : scaled ((3 : ℕ) : ℚ) ((1 : ℕ) : ℚ) = oneCount := by
-    apply Count3.ext' <;> norm_num [scaled, raw, c₂, c₃, oneCount]
+  have eq : literalRow 3 1 = oneCount := by
+    apply Count3.ext' <;> norm_num [literalRow, oneCount, Nat.choose]
   simpa only [eq] using h
 private theorem hull4cap {x : Count3} (h : UrnHull 4 x) : x.p₁ ≤ (3:ℚ)/4 := by
   induction h with
-  | row j hj => interval_cases j <;> norm_num [scaled, raw, c₂, c₃]
+  | row j hj => interval_cases j <;> norm_num [literalRow, Nat.choose]
   | mix w x y hw hw' hx hy ihx ihy =>
     change w*x.p₁ + (1-w)*y.p₁ ≤ (3:ℚ)/4
     have a := mul_nonneg hw (sub_nonneg.mpr ihx)

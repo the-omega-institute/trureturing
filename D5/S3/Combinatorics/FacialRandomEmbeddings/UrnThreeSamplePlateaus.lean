@@ -56,16 +56,17 @@ theorem cast_choose_three (n : ℕ) : (n.choose 3 : ℚ)=c₃ n := by
     nlinarith only [e']
   · interval_cases n <;> norm_num [c₃,Nat.choose]
 
-/-- All four count entries are the actual without-replacement
-binomial rows, rather than an abstract polynomial relaxation. -/
-theorem literal_scaled (n k : ℕ) (hk : k≤n) :
-    scaled n k =
-      ⟨(((n-k).choose 3 : ℕ):ℚ)/(n.choose 3 : ℚ),
-       (k:ℚ)*((n-k).choose 2 : ℚ)/(n.choose 3 : ℚ),
-       (k.choose 2 : ℚ)*((n-k:ℕ):ℚ)/(n.choose 3 : ℚ),
-       (k.choose 3 : ℚ)/(n.choose 3 : ℚ)⟩ := by
+/-- The four hypergeometric probabilities, indexed by the sampled cap count. -/
+def literalRow (n k : ℕ) : Count3 :=
+  ⟨((n-k).choose 3 : ℚ)/(n.choose 3 : ℚ),
+   (k:ℚ)*((n-k).choose 2 : ℚ)/(n.choose 3 : ℚ),
+   (k.choose 2 : ℚ)*((n-k:ℕ):ℚ)/(n.choose 3 : ℚ),
+   (k.choose 3 : ℚ)/(n.choose 3 : ℚ)⟩
+
+/-- The rational polynomial formulas evaluate to the literal urn probabilities. -/
+theorem literal_scaled (n k : ℕ) (hk : k≤n) : scaled n k = literalRow n k := by
   have e : ((n-k:ℕ):ℚ)=(n:ℚ)-k := Nat.cast_sub hk
-  simp [scaled,raw,Nat.cast_choose_two,cast_choose_three,c₂,e]
+  simp [scaled, raw, literalRow, Nat.cast_choose_two, cast_choose_three, c₂, e]
 
 def blend (w : ℚ) (x y : Count3) : Count3 :=
   ⟨w*x.p₀+(1-w)*y.p₀,w*x.p₁+(1-w)*y.p₁,w*x.p₂+(1-w)*y.p₂,w*x.p₃+(1-w)*y.p₃⟩
@@ -209,13 +210,19 @@ theorem tv_dual (S B : ℚ) (x y : Count3)
 
 /-- Convex hull of genuine integer-occupied urn rows at ambient size n. -/
 inductive UrnHull (n : ℕ) : Count3 → Prop
-  | row (j : ℕ) : j≤n → UrnHull n (scaled n j)
+  | row (j : ℕ) : j≤n → UrnHull n (literalRow n j)
   | mix (w : ℚ) (x y : Count3) : 0≤w → w≤1 → UrnHull n x → UrnHull n y →
       UrnHull n (blend w x y)
+
+private theorem scaled_mem_urnHull {n j : ℕ} (hj : j ≤ n) :
+    UrnHull n (scaled n j) := by
+  rw [literal_scaled n j hj]
+  exact UrnHull.row j hj
 
 theorem hull_mass (n : ℕ) (hn : 3≤n) (x : Count3) (hx : UrnHull n x) : mass x=1 := by
   induction hx with
   | row j hj =>
+    rw [← literal_scaled n j hj]
     apply scaled_mass
     have hq : (3:ℚ)≤n := by exact_mod_cast hn
     have h0 : 0<(n:ℚ) := by linarith
@@ -228,7 +235,9 @@ theorem hull_supporting (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
     (hsl : (k:ℚ)-2≤(n:ℚ)-k) (x : Count3) (hx : UrnHull n x) :
     eval (slope n k) (offset n k) x≤0 := by
   induction hx with
-  | row j hj => exact (urn_supporting n k j hn hk hs hsl).1
+  | row j hj =>
+    rw [← literal_scaled n j hj]
+    exact (urn_supporting n k j hn hk hs hsl).1
   | mix w x y hw hw' hx hy ihx ihy =>
     rw [eval_blend]
     exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos hw ihx)
@@ -462,8 +471,8 @@ theorem plateau_at_knot_strong (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
     dsimp [x,blend,target]
     rw [show z.p₀=1 by rw [ez]]
     nlinarith only [q,ha]
-  have hCn : UrnHull n c := UrnHull.row k (by omega)
-  have hZn : UrnHull n z := UrnHull.row 0 (by omega)
+  have hCn : UrnHull n c := scaled_mem_urnHull (by omega)
+  have hZn : UrnHull n z := scaled_mem_urnHull (j := 0) (Nat.zero_le n)
   have hxn : UrnHull n x := UrnHull.mix w c z hw hw' hCn hZn
   have hkN : (k:ℚ)-2≤(n:ℚ)-k := by
     have hh : (s:ℚ)≤d := by exact_mod_cast hle
@@ -486,9 +495,9 @@ theorem plateau_at_knot_strong (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
     exact delete_uniform n k hnq
   have hcn' : UrnHull (n-1) c := by
     rw [del]
-    exact UrnHull.mix u _ _ hu hu' (UrnHull.row (k-1) (by omega)) (UrnHull.row k (by omega))
+    exact UrnHull.mix u _ _ hu hu' (scaled_mem_urnHull (by omega)) (scaled_mem_urnHull (by omega))
   have hzn' : UrnHull (n-1) z := by
-    rw [←ezy]; exact UrnHull.row 0 (by omega)
+    rw [←ezy]; exact scaled_mem_urnHull (j := 0) (Nat.zero_le (n - 1))
   have hxn' : UrnHull (n-1) x := UrnHull.mix w c z hw hw' hcn' hzn'
   have en : eval (slope (n-1:ℕ) k) (offset (n-1:ℕ) k) x=0 := by
     have hnn : 3≤n-1 := by omega
