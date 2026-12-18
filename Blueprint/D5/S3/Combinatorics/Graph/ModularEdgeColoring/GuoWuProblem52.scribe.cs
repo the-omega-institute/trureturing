@@ -48,7 +48,9 @@ internal sealed class GuoWuProblem52Document : IScribeDocumentDefinition
                     Paragraph(Text("For each 1 ≤ t < k, which also forces k ≥ 2, a connected finite simple graph has the displayed part sizes and degree profile. The displayed set contains exactly the natural palettes admitting a modular coloring. IsLeast gives both a modular coloring using the ceiling palette and a lower bound on every palette admitting such a coloring.")),
                     Paragraph(Text("GPT Pro's construction uses one vertex of Y for each size-k matching of the cyclic matrix. An entry pairs a vertex of X with a color. Injectivity on both coordinates gives at most one edge per pair of vertices and k distinct incident colors at each vertex of Y. The local color degrees on X are the original matrix entries. Every high vertex is adjacent to all of Y, and every other vertex of X has a neighbor in Y. The bipartite lower bound gives minimality.")),
                     Paragraph(Text("Guo and Wu allow edges inside the specified parts. Their hypotheses give equal degree sums on X and Y, so the two parts have the same internal edge count. This graph realizes the zero-internal-edge case for every parameter pair. The quantifier over every feasible triple fails at k = 2, t = 1 and one internal edge on each side. For odd t, a palette of k would give one color of degree one everywhere because only the t high vertices can supply heavy colors. Such a color would form a perfect matching on an odd number of vertices."))),
-                DescribeRole.Theorem)
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("guo-wu-2026-modular-edge-coloring-problem-5-2"), ResolutionKind.Proved))
         ),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Graph/ModularEdgeColoring/Coloring")),

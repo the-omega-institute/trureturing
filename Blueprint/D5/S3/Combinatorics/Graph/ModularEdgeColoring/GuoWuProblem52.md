@@ -66,6 +66,10 @@ $$\forall k, t : \operatorname{Nat}, (0 < t \land t < k) \Rightarrow (\exists G 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ModularEdgeColoring/GuoWuProblem52.problem52_sharp_bipartite` (`✓ std3`). ∎
 
+*Resolves.* `Problems/guo-wu-2026-modular-edge-coloring-problem-5-2` (proved) by `D5/S3/Combinatorics/Graph/ModularEdgeColoring/GuoWuProblem52.problem52_sharp_bipartite`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"guo-wu-2026-modular-edge-coloring-problem-5-2","declaration_gid":"D5/S3/Combinatorics/Graph/ModularEdgeColoring/GuoWuProblem52.problem52_sharp_bipartite","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Chunqiang Guo, Baoyindureng Wu (2026). *Counterexamples to two conjectures on modular edge colorings of graphs*. DOI: [10.48550/arXiv.2608.10687](https://doi.org/10.48550/arXiv.2608.10687). URL: <https://arxiv.org/abs/2608.10687v1>.
