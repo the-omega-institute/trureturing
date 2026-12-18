@@ -19,3 +19,4 @@ A literal cyclic orbit of orthonormal matched-site rows and unit original-site d
 ## References
 
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/SiteEquivariantBellExclusion.cyclic_site_frame_has_no_bell_pair`
+- Dependency: [D5/S3/Quantum/FourierCircuit/OrbitFreeBellExclusion](OrbitFreeBellExclusion.md)

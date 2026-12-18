@@ -14,8 +14,10 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/ArrowheadEnergyExclusion.actual_fo
 
 *Commentary.*
 
-For the three literal cyclic arrowhead Gram matrices in any real orthogonal site frame with simultaneous unit diagonals, the sharp shear and rank-two Bell inequalities force total edge energy above 45/8. At least one original site pair then has energy above 15/16. In that pair the measured three-sector dot profile has sum zero, and one of its signed Heron polynomials is below minus 33/256. Equal Fourier norms in both physical overlap arrays would make both signed polynomials nonnegative, a contradiction. Neither a literal site orbit nor particular choices of overlap phases are assumed. The sharp shear and Bell inequalities are inputs; extracting the cyclic arrowheads and paired overlaps in an unrestricted MUB configuration is not asserted.
+For the three literal cyclic arrowhead Gram matrices in any real orthogonal site frame with simultaneous unit diagonals, the sharp shear and rank-two Bell inequalities force total edge energy above 45/8. At least one original site pair then has energy above 15/16. In that pair the measured three-sector dot profile has sum zero, and at least one signed Heron polynomial is negative. Equal Fourier norms in both physical overlap arrays would make both signed polynomials nonnegative, a contradiction. The conclusion uses the literal cyclic arrowhead chart and the specified overlap magnitudes.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/ArrowheadEnergyExclusion.actual_fourier_Born_exclusion`
+- Dependency: [D5/S3/Quantum/FourierCircuit/AdjacentBalancedSpokes](AdjacentBalancedSpokes.md)
+- Dependency: [D5/S3/Quantum/FourierCircuit/OrbitFreeBellExclusion](OrbitFreeBellExclusion.md)

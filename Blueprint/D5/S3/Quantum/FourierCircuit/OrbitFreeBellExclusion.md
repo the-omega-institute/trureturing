@@ -19,3 +19,5 @@ In the cyclic rank-three arrowhead chart, the three simultaneous unit diagonals 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/OrbitFreeBellExclusion.arbitrary_site_frame_has_no_bell_pair`
+- Dependency: [D5/S3/Quantum/FourierCircuit/SharpArrowheadBoundary](SharpArrowheadBoundary.md)
+- Dependency: [D5/S3/Quantum/FourierCircuit/SiteSignParityObstruction](SiteSignParityObstruction.md)
