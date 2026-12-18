@@ -45,5 +45,30 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
                         "The frozen riemannHypothesis from D5.S3.Zeros.GRH gives Re(ρ) = 1/2 for each "
                         + "counted strip zero. This identifies the critical-line coordinates in the "
                         + "positive-spectrum Li kernel."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("positive-ordinate-log-moment-two-terms"),
+                DeclarationHandle.Create(Gid + ".referenceLaw_logMomentTail_twoTerms"),
+                H("Two-term asymptotic at a strict cutoff"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix a real exponent s > 2 and let Wₛ(G) be the integral of t/(log t)^s "
+                        + "against the corrected reference measure on the strict tail (G,∞). "
+                        + "There exist G₀ > 1 and C ≥ 0 such that for every G ≥ G₀, the absolute "
+                        + "difference between Wₛ(G) and "
+                        + "[(log G)^(2−s)/(s−2) − log(2π)(log G)^(1−s)/(s−1)]/(πM) "
+                        + "is at most C(log G)^(2−s)/G.")),
+                    Paragraph(Text(
+                        "Apply partial summation to the multiplicity-counting measure on (G,V]. "
+                        + "The cumulative zero-count residual controls both the endpoint term and "
+                        + "its integral against the derivative of the logarithmic weight. The smooth "
+                        + "density integrates to the two displayed terms. The correction from "
+                        + "t² to t²+1/4 is bounded by 1/(4G²) times the uncorrected tail integral.")),
+                    Paragraph(Text(
+                        "The strict count and its error are unconditional. Brent, Platt and Trudgian "
+                        + "use half weights at zero ordinates at an endpoint in Theorem 1 and Lemma 3 "
+                        + "of A reliable upper bound for the tail of a sum over zeta zeros "
+                        + "(arXiv:2009.13791). Here the right-closed count gives the boundary term for "
+                        + "a strict lower cutoff. The result estimates the reference moment."))),
                 DescribeRole.Theorem))));
 }
