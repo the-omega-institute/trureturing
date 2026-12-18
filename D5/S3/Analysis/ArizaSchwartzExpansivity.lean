@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Odd real polynomial composition has unbounded first derivative orbits on Schwartz space. -/
+   digest: First derivative orbits of odd polynomial composition are unbounded. -/
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
@@ -153,6 +153,129 @@ private theorem inverseIterates_tendsto_fixed (q r : ℝ → ℝ) (hq : Continuo
     (hq.tendsto t).comp hshift
   simp only [Function.iterate_succ_apply', show ∀ x, q (r x) = x from hinv] at hforward
   exact ⟨t, tendsto_nhds_unique hforward ht, ht⟩
+
+private theorem eval_tails (Q : ℝ[X]) (hodd : Odd Q.natDegree) (hQ : 1 < Q.natDegree)
+    (hpos : 0 < Q.leadingCoeff) :
+    Tendsto Q.eval atBot atBot ∧ Tendsto Q.eval atTop atTop := by
+  have hdeg : 0 < Q.degree := natDegree_pos_iff_degree_pos.mp (by omega)
+  refine ⟨?_, Q.tendsto_atTop_of_leadingCoeff_nonneg hdeg hpos.le⟩
+  have h : Tendsto (Q.comp (-X)).eval atTop atBot :=
+    (Q.comp (-X)).tendsto_atBot_of_leadingCoeff_nonpos
+      (by simpa only [degree_comp_neg_X] using hdeg)
+      (by rw [comp_neg_X_leadingCoeff_eq, hodd.neg_one_pow]; linarith)
+  simpa only [Function.comp_def, eval_comp, eval_neg, eval_X, neg_neg] using
+    h.comp tendsto_neg_atBot_atTop
+
+private theorem derivative_unbounded_of_inverse_orbits
+    (Q : ℝ[X]) (hQ : 1 < Q.natDegree)
+    (h_bot : Tendsto Q.eval atBot atBot) (h_top : Tendsto Q.eval atTop atTop)
+    (f : 𝓢(ℝ, E)) (hf : f ≠ 0) (B : ℝ) :
+    ∃ n : ℕ, ∃ x : ℝ, B < ‖deriv (f ∘ Q.eval^[n]) x‖ := by
+  by_contra! hbound
+  obtain ⟨r, hr, hinv⟩ :=
+    greatestPreimage Q.eval Q.continuous h_bot h_top (finite_eval_fiber Q hQ)
+  let g (n : ℕ) : 𝓢(ℝ, E) := (polynomialCompCLM (𝕜 := ℝ) Q hQ)^[n] f
+  have happly (n : ℕ) : (g n : ℝ → E) = f ∘ Q.eval^[n] :=
+    funext (polynomialCompCLM_iterate_apply (𝕜 := ℝ) Q hQ f n)
+  have himage : range (f : ℝ → E) ⊆ f '' {t | Q.eval t = t} := by
+    rintro _ ⟨y, rfl⟩
+    obtain ⟨t, ht, hlim⟩ := inverseIterates_tendsto_fixed Q.eval r Q.continuous
+      (eventually_abs_lt_abs_eval Q hQ) hr.monotone hinv y
+    refine ⟨t, ht, ?_⟩
+    have hfix (n : ℕ) : Q.eval^[n] t = t := by
+      induction n with
+      | zero => rfl
+      | succ n ih => rw [Function.iterate_succ_apply, ht, ih]
+    have hdiff (n : ℕ) : ‖f y - f t‖ ≤ B * ‖r^[n] y - t‖ := by
+      have h := (convex_univ : Convex ℝ (univ : Set ℝ)).norm_image_sub_le_of_norm_deriv_le
+        (f := g n) (fun x _ => (g n).differentiableAt)
+        (fun x _ => by rw [happly n]; exact hbound n x)
+        (mem_univ t) (mem_univ (r^[n] y))
+      rw [happly n, Function.comp_apply, Function.comp_apply, hfix n, hinv.iterate n y] at h
+      exact h
+    have hzero : Tendsto (fun n : ℕ => B * ‖r^[n] y - t‖) atTop (𝓝 0) := by
+      simpa using (tendsto_const_nhds (x := B)).mul
+        (hlim.sub (tendsto_const_nhds (x := t))).norm
+    have hle : ‖f y - f t‖ ≤ 0 :=
+      le_of_tendsto_of_tendsto' tendsto_const_nhds hzero hdiff
+    exact (sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hle (norm_nonneg _)))).symm
+  have hfinite := ((finite_eval_fixed Q hQ).image (f : ℝ → E)).subset himage
+  have hsingleton := (isPreconnected_range f.continuous).isDiscrete_iff_subsingleton.mp
+    hfinite.isDiscrete
+  have hconst (x : ℝ) : f x = f 0 := hsingleton (mem_range_self _) (mem_range_self _)
+  have hdecay : Tendsto (f : ℝ → E) atTop (𝓝 0) :=
+    f.tendsto_cocompact.mono_left atTop_le_cocompact
+  have hfun : (f : ℝ → E) = fun _ => f 0 := funext hconst
+  rw [hfun] at hdecay
+  have h0 : f 0 = 0 := tendsto_nhds_unique tendsto_const_nhds hdecay
+  exact hf (SchwartzMap.ext fun x => (hconst x).trans h0)
+
+/-- The weighted Schwartz norm from Ariza's equation (2.1). The outer supremum is a
+maximum over the derivative orders from zero through `m`. -/
+def arizaNorm (m : ℕ) (f : 𝓢(ℝ, E)) : ℝ :=
+  ⨆ j : Fin (m + 1), ⨆ x : ℝ, (1 + |x|) ^ m * ‖iteratedDeriv j.val f x‖
+
+private theorem weightedDeriv_le_arizaNorm (m : ℕ) (f : 𝓢(ℝ, E))
+    (j : Fin (m + 1)) (x : ℝ) :
+    (1 + |x|) ^ m * ‖iteratedDeriv j.val f x‖ ≤ arizaNorm m f := by
+  have hbound :
+      ∃ C : ℝ, ∀ (i : Fin (m + 1)) (t : ℝ),
+        (1 + |t|) ^ m * ‖iteratedDeriv i.val f t‖ ≤ C := by
+    refine ⟨2 ^ m * ((Finset.Iic (m, m)).sup
+      (fun a => SchwartzMap.seminorm ℝ a.1 a.2)) f, fun i t => ?_⟩
+    simpa only [Real.norm_eq_abs, norm_iteratedFDeriv_eq_norm_iteratedDeriv] using
+      (SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (m, m))
+        le_rfl (Nat.le_of_lt_succ i.isLt) f t)
+  obtain ⟨C, hC⟩ := hbound
+  unfold arizaNorm
+  refine (le_ciSup (f := fun t : ℝ => (1 + |t|) ^ m * ‖iteratedDeriv j.val f t‖)
+    ⟨C, forall_mem_range.mpr (hC j)⟩ x).trans ?_
+  exact le_ciSup (f := fun i : Fin (m + 1) =>
+    ⨆ t : ℝ, (1 + |t|) ^ m * ‖iteratedDeriv i.val f t‖) (Finite.bddAbove_range _) j
+
+/-- Ariza's question in §6(1). Every nonzero Schwartz function has an unbounded
+positive orbit in the norm of index one, already witnessed by its unweighted
+first derivatives. -/
+theorem oddPolynomial_positiveExpansivity (P : ℝ[X]) (hodd : Odd P.natDegree)
+    (hdeg : 3 ≤ P.natDegree) :
+    let T := polynomialCompCLM (𝕜 := 𝕜) (E := E) P (by omega)
+    (∀ (f : 𝓢(ℝ, E)) (n : ℕ) (x : ℝ), (T^[n] f) x = f (P.eval^[n] x)) ∧
+    ∀ (f : 𝓢(ℝ, E)), f ≠ 0 → ∀ B : ℝ, ∃ (n : ℕ) (x : ℝ),
+      B < ‖deriv (T^[n] f : ℝ → E) x‖ ∧
+      ‖deriv (T^[n] f : ℝ → E) x‖ ≤ arizaNorm 1 (T^[n] f) := by
+  dsimp only
+  refine ⟨polynomialCompCLM_iterate_apply P (by omega), fun f hf B => ?_⟩
+  let Q := P.comp P
+  have hP : 1 < P.natDegree := by omega
+  have hdegree : 1 < Q.natDegree := by
+    rw [show Q.natDegree = P.natDegree * P.natDegree from natDegree_comp]
+    have h := Nat.mul_le_mul hdeg hdeg
+    omega
+  have hQodd : Odd Q.natDegree := by
+    simpa only [Q, natDegree_comp] using hodd.mul hodd
+  have hlead : 0 < Q.leadingCoeff := by
+    rw [show Q.leadingCoeff = P.leadingCoeff * P.leadingCoeff ^ P.natDegree from
+      leadingCoeff_comp (by omega), ← pow_succ']
+    exact (hodd.add_odd odd_one).pow_pos
+      (leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt (by omega)))
+  obtain ⟨hbot, htop⟩ := eval_tails Q hQodd hdegree hlead
+  obtain ⟨n, x, hx⟩ := derivative_unbounded_of_inverse_orbits Q hdegree hbot htop f hf B
+  let g := (polynomialCompCLM (𝕜 := 𝕜) P hP)^[2 * n] f
+  have hiter : P.eval^[2 * n] = Q.eval^[n] := by
+    rw [Function.iterate_mul]
+    congr 1
+    funext t
+    simp [Q, eval_comp, Function.iterate_succ_apply]
+  have hfun : (g : ℝ → E) = f ∘ Q.eval^[n] := by
+    funext t
+    exact (polynomialCompCLM_iterate_apply (𝕜 := 𝕜) P hP f (2 * n) t).trans
+      (congrArg (fun k : ℝ → ℝ => f (k t)) hiter)
+  refine ⟨2 * n, x, ?_, ?_⟩
+  · exact hfun ▸ hx
+  · have hweighted : (1 + |x|) * ‖deriv (g : ℝ → E) x‖ ≤ arizaNorm 1 g := by
+      simpa only [pow_one, iteratedDeriv_one] using weightedDeriv_le_arizaNorm 1 g ⟨1, by decide⟩ x
+    exact (le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (abs_nonneg x))).trans
+      hweighted
 
 end
 
