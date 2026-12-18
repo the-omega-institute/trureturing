@@ -18,13 +18,14 @@ open OrderedSlots (slots weighted probabilityColumns identityColumn)
 noncomputable section
 
 namespace SuccessBranches
-open scoped Matrix BigOperators ComplexOrder MatrixOrder
+open scoped _root_.Matrix BigOperators ComplexOrder MatrixOrder
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 private theorem trace_pair_im_zero (E X : Matrix I I ℂ)
     (effect : E.IsHermitian) (state : X.IsHermitian) : 0 = (E * X).trace.im := by
   symm
   apply Complex.conj_eq_iff_im.mp
+  change star (E * X).trace = (E * X).trace
   rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, state.eq, effect.eq,
     Matrix.trace_mul_comm]
 
@@ -66,7 +67,7 @@ private theorem unitary_success_probability (U X : Matrix I I ℂ) (α : ℝ)
 end SuccessBranches
 
 namespace OrderedReadout
-open scoped Matrix BigOperators ComplexOrder MatrixOrder CStarAlgebra
+open scoped _root_.Matrix BigOperators ComplexOrder MatrixOrder CStarAlgebra
 open Dichotomy (completely_positive_readout_dichotomy)
 open OrderedSlots (monomial_slots identity_column_conditions constant_column_conditions)
 open SuccessBranches (fixed_success_probability unitary_success_probability)
