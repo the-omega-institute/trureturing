@@ -124,7 +124,7 @@ private theorem different_of_zero_of_pos {a b : ℕ}
     (ha : a = 0) (hb : 0 < b) : a ≠ b := by
   omega
 
-private def family : Registration arena (type_of% (@exact_worst_case)) where
+def family : Registration arena (type_of% (@exact_worst_case)) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨exact_worst_case, changed 0, changed_fails 0⟩
@@ -151,7 +151,7 @@ def exactWorstCaseRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@exact_worst_case) (Realization signature) Unit Unit where
   unitName := `ReflexivityWalk.exact_worst_case.__information_unit
-  realizationName := `family
+  realizationName := `Reg.D5.S3.Geometry.Polygons.WeightedReflexivity.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩

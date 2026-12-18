@@ -53,7 +53,7 @@ internal sealed class WeightedReflexivityExactFormulaDocument : IScribeDocumentD
                     + "Finite monomial reduction, a characteristic polynomial, and the Cauchy root "
                     + "bound provide a feasible point in the explicit radius. Grid rounding preserves "
                     + "the inequalities' signs, so the grid computation covers all real input "
-                    + "families and supplies the attaining family.")))),
+                    + "families and supplies the attaining family."))))),
         []));
 
     private static Formula ExactFormula()
