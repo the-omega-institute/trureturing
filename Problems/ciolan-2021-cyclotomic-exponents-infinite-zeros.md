@@ -36,6 +36,7 @@ and a noncyclotomic polynomial.
 ## Route
 
 Put $T=\langle3,4,5\rangle$ and $S_k=\langle3,4k,5k\rangle$.
+For the family argument, take $k\in\mathbb N$ with $\gcd(k,3)=1$.
 The classes $3a+kT$ for $0\le a<k$ are disjoint and fill $S_k$.
 Every $n\ge5k-2$ belongs to $S_k$. This is sharp because
 $5k-3=3(k-1)+2k$ has the unique residue representative $k-1$ and $2\notin T$.
@@ -46,9 +47,9 @@ $$
   =(1-x)(1-x^{3k})(1-x^k+x^{3k}).
 $$
 The proof uses the integral Euler factor laws for products and substitution $x\mapsto x^k$.
-The finite-gap polynomial at cutoff $6k$ has constant coefficient one
-for every natural $k$, including $k=0$, and thus has its unique Euler
-ledger. For eligible $k$ coprime to $3$ and all positive $j$,
+For every natural $k$, including $k=0$, the finite-gap polynomial at
+cutoff $6k$ has constant coefficient one and thus has its unique Euler
+ledger. For $k$ coprime to $3$ and all positive $j$, the exponents satisfy
 $$
 e_j(S_k)=\mathbf 1_{j=1}+\mathbf 1_{j=3k}-\mathbf 1_{j=3}
  -\mathbf 1_{j=k}+\begin{cases} e_{j/k}(T)& k\mid j\\ 0& k\nmid j.\end{cases}
