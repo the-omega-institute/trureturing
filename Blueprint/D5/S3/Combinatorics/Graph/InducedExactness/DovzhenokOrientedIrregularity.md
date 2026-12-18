@@ -10,6 +10,10 @@ $$\forall (n: \mathbb{N}), \forall (h: 3 \leq n), \forall (c: \operatorname{Bool
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/InducedExactness/DovzhenokOrientedIrregularity.exists_irregular_host` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dovzhenok-et-al-2026-induced-oriented-path-cycle-irregularity` (proved) by `D5/S3/Combinatorics/Graph/InducedExactness/DovzhenokOrientedIrregularity.exists_irregular_host`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dovzhenok-et-al-2026-induced-oriented-path-cycle-irregularity","declaration_gid":"D5/S3/Combinatorics/Graph/InducedExactness/DovzhenokOrientedIrregularity.exists_irregular_host","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tatiana Dovzhenok; Ilya Lukashenko; Andrei Mikhalev; Yahor Filiuta (2026). *On infinite families of [P_n]-irregular graphs*. DOI: [10.48550/arXiv.2609.24707](https://doi.org/10.48550/arXiv.2609.24707). URL: <https://arxiv.org/abs/2609.24707v1>.

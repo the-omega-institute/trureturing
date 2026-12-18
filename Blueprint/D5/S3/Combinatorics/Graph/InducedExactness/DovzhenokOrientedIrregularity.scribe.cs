@@ -31,7 +31,9 @@ internal sealed class DovzhenokOrientedIrregularityDocument : IScribeDocumentDef
                     Paragraph(Text("For orders three, four and five, the layer widths are (3,6,5), (3,6,5,1), and (2,2,2,3,2), respectively. Finite certificates verify the entire degree table and distinctness for each choice of pattern.")),
                     Paragraph(Text("For n = k + 5 with k at least one, use width two and transitions U,L,U repeated k times,L,L, where U has rows (1,1),(0,1) and L is its transpose. The middle degrees at offset i from zero through k are 9(k-i)+3 and 9i+6. The eight exterior degrees are 3k plus 1,2,4,5 and 6k plus 4,5,7,8. Distinct residues separate the middle progressions from each other and the exterior values, and the exterior groups are separated by 3k-1. All degrees are positive. The construction has 2n vertices in this range.")),
                     Paragraph(Text("Dovzhenok, Lukashenko and Filiuta, arXiv:2512.05487v2, Theorem 6, already settle directed triangles, because their ordinary copies are induced in simple oriented hosts. Theorem 3 treats ordinary directed quadrangles and Theorem 7 ordinary directed cycles of every order. Longer cycles can have chords. The transversal correspondence accounts for induced copies in these hosts. The paper's broader conjecture concerns infinite families for connected undirected patterns."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("dovzhenok-et-al-2026-induced-oriented-path-cycle-irregularity"), ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {
