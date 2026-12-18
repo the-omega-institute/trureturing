@@ -171,6 +171,8 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "tree, and q a positive integer, Theorem 2.9 says that the entries are " +
                 "distinct positive rational numbers in lowest terms, and the remark after it " +
                 "notes that for q > 1 not every positive rational appears. " +
+                "Klavzar, Milutinovic and Petr, Stern polynomials, Adv. in Appl. Math. 39 " +
+                "(2007) 86-95: see the paragraph on Stern polynomials below. " +
                 "Bates and Mansour, The q-Calkin-Wilf tree, J. Combin. Theory Ser. A 118 " +
                 "(2011) 1143-1151: abstract only, as given by search results. " +
                 "Nathanson, A forest of linear fractional transformations, arXiv:1401.0012, " +
@@ -215,12 +217,16 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "B_a(mu) / B_b(mu), with a and b odd and a + b = 2^m, to B_a(mu) / B_(a + " +
                 "2b)(mu) and to B_(2a + b)(mu) / B_b(mu). Hence the slopes reached from 1 in " +
                 "n steps are the B_a(mu) / B_b(mu) with a and b odd and a + b = 2^(n+1), and " +
-                "every such pair occurs. At lam = 1/2, mu = 2 and the value B_n(2) = n turns " +
+                "every such pair occurs: a pair with a < b comes by a left step from (a, (b - " +
+                "a) / 2), and a pair with a > b by a right step from ((a - b) / 2, b). " +
+                "At lam = 1/2, mu = 2 and the value B_n(2) = n turns " +
                 "this into the slopes a / b with a and b odd and a + b a power of two, which " +
-                "is the classification of this module over the rationals, with j = b. Of that " +
-                "paper, the abstract, the definition and the sentence on the value at 2 were " +
-                "read, in a text extracted from a preprint scan; the identification of the " +
-                "edge subdivision with these ratios was not found there. The identity and the " +
+                "is the classification of this module over the rationals, with j = b. " +
+                "The whole text of that paper was read, extracted from a scan of the published " +
+                "article; it states neither the identity above nor the identification of the " +
+                "edge subdivision with these ratios, and its closest statement is Lemma 7, a " +
+                "recurrence reflected around 2^k for the coefficient of t in B_(2n-1). " +
+                "The identity and the " +
                 "identification were checked by exact computation outside the repository, for " +
                 "m <= 8 and for all words of length at most 10.")),
             Paragraph(Text(
