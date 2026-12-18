@@ -175,8 +175,9 @@ theorem actual_slice_metric_det
     · rfl
   rw [metric_det h hh B C D, hparts, det_submatrix_equiv_self, slice_gram_det G x hx]
 
-/-- The metric matrix obtained by differentiating affine normalization
-onto the norm-minus-one quadric, using the actual polar cut energy. -/
+/-- Schur form for affine normalization at a negative Gram square. For a
+Lorentzian form of signature (3,1), this is the induced metric on the
+chosen sheet of the unit timelike hyperboloid. -/
 def sliceMetric (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   let A := (SeamDensity.basis x)ᵀ * G * SeamDensity.basis x

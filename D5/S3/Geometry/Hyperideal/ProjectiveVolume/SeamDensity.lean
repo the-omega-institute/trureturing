@@ -4,7 +4,7 @@
    mirror-E: none(waiver:projective-seam-jacobian-and-density)
    anchors: []
    utility: none
-   digest: The exact oriented projective Jacobian cancels the change in physical Gram volume density. -/
+   digest: The oriented projective Jacobian and the pullback of the scalar density formula. -/
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -146,8 +146,8 @@ private theorem timeNorm_pullback (A G : Matrix (Fin 4) (Fin 4) ℝ) (u : Fin 3 
   simp [div_eq_mul_inv]
   ring
 
-/-- Positive projective denominator keeps the same hyperboloid sheet:
-the original normalized ray mapped by A is exactly the target ray. -/
+/-- With positive projective denominator and positive normalization energy,
+the affine target ray equals the linear image of the normalized source ray. -/
 theorem normalized_point (A G : Matrix (Fin 4) (Fin 4) ℝ) (u : Fin 3 → ℝ)
     (hd : 0 < denom A u) (ht : 0 < timeNorm (Aᵀ * G * A) u) (i : Fin 4) :
     affine (project A u) i / Real.sqrt (timeNorm G (project A u)) =
@@ -156,8 +156,9 @@ theorem normalized_point (A G : Matrix (Fin 4) (Fin 4) ℝ) (u : Fin 3 → ℝ)
     Real.sqrt_div ht.le, Real.sqrt_sq hd.le]
   field_simp
 
-/-- Pull back the actual density, not an unrelated scalar surrogate. The
-absolute Jacobian is needed even if the seam reverses orientation. -/
+/-- Pull back the scalar density formula using the absolute Jacobian. In a
+Lorentzian form of signature (3,1), this represents hyperbolic volume on
+charts contained in the chosen sheet of the unit timelike hyperboloid. -/
 theorem density_pullback (A G : Matrix (Fin 4) (Fin 4) ℝ) (u : Fin 3 → ℝ)
     (h : denom A u ≠ 0) (ha : A.det ≠ 0)
     (ht : timeNorm (Aᵀ * G * A) u ≠ 0) :
