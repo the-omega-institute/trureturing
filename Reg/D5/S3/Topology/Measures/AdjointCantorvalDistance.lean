@@ -117,4 +117,71 @@ noncomputable def registration :
   familyRecord := none
   options := #[]
 
+
+private abbrev allDistancesArena : DependentFamily.Arena where
+  signature := signature
+  Law R := ∀ q : ℝ, 0 < q → q ≤ 1 / 4 →
+    R.readout () () q =
+      {0} ∪ ⋃ j : ℕ, (fun d => (q ^ 2) ^ j * d) ''
+        ({q} ∪ (range fun n : ℕ => q - q ^ (n + 2)) ∪ Icc q (1 / 2 - q) ∪
+          (fun t => 1 / 2 - q + q / 2 * t) '' missingSums q)
+
+private theorem erased_fails_all : ¬ allDistancesArena.Law erased := by
+  intro h
+  have he := h (1 / 4) (by norm_num) (by norm_num)
+  have hzero : (0 : ℝ) ∈ erased.readout () () (1 / 4) := by
+    rw [he]
+    exact Or.inl rfl
+  exact hzero
+
+noncomputable def allDistancesFamily :
+    DependentFamily.Registration allDistancesArena (type_of% (@all_distance_formula)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨all_distance_formula, erased, erased_fails_all⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨erased, ?_, rfl, erased_fails_all⟩
+      intro j hj
+      exact (hj (Subsingleton.elim j i)).elim
+    · intro e
+      exact nomatch e
+  dependence := by
+    rintro ⟨⟩
+    exact ⟨(), 1 / 4, 1 / 5, observation_varies⟩
+
+noncomputable def allDistancesRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (@all_distance_formula) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Topology.Measures.AdjointCantorvalDistance.all_distance_formula.__information_unit
+  realizationName := `Reg.D5.S3.Topology.Measures.AdjointCantorvalDistance.allDistancesFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨allDistancesArena⟩
+  objectArena := .source ⟨allDistancesArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source allDistancesArena ⟨allDistancesFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature observe (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.Measures.AdjointCantorvalDistance
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Topology.Measures.AdjointCantorvalDistance

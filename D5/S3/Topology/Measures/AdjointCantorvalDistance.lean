@@ -976,4 +976,100 @@ private theorem lower_band_iff {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
       ring
 
 
+private def fundamentalBand (q : ℝ) : Set ℝ :=
+  {q} ∪ (range fun n : ℕ => q - q ^ (n + 2)) ∪ Icc q (1 / 2 - q) ∪
+    (fun t => 1 / 2 - q + q / 2 * t) '' missingSums q
+
+private theorem fundamental_subset {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    fundamentalBand q ⊆ distanceCenter (adjoint q) := by
+  have hb := (band_formula q hq hq').2.2.2.2
+  intro d hd
+  rcases hd with ((hd | ⟨n, rfl⟩) | hd) | hd
+  · have he : d = q := hd
+    exact middle_distance hq hq' he.ge (by linarith)
+  · have hp : q ^ (n + 2) ≤ q ^ 2 := by
+      rw [pow_add]
+      exact mul_le_of_le_one_left (sq_nonneg q) (pow_le_one₀ hq.le (by linarith))
+    exact (lower_band_iff hq hq' (by linarith) (sub_le_self _ (pow_nonneg hq.le _))).mpr
+      (Or.inr ⟨n, rfl⟩)
+  · exact middle_distance hq hq' hd.1 hd.2
+  · exact (show d ∈ distanceCenter (adjoint q) ∩ Icc (1 / 2 - q) ((1 - q) / 2) by rwa [hb]).1
+
+private theorem mem_fundamentalBand {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd : d ∈ distanceCenter (adjoint q)) (hbig : q ^ 2 / 2 < d) : d ∈ fundamentalBand q := by
+  have hb := (band_formula q hq hq').2.2.2.2
+  by_cases hqD : d ≤ q
+  · have hlow := le_of_not_gt (fun hh => lower_exclusion hq hq' hbig hh hd)
+    rcases (lower_band_iff hq hq' hlow hqD).mp hd with he | ⟨n, hn⟩
+    · exact Or.inl (Or.inl (Or.inl he))
+    · exact Or.inl (Or.inl (Or.inr ⟨n, hn.symm⟩))
+  by_cases hh : d ≤ 1 / 2 - q
+  · exact Or.inl (Or.inr ⟨le_of_not_ge hqD, hh⟩)
+  · have hu := le_of_not_gt (fun hu => upper_exclusion hq hq' hu hd)
+    exact Or.inr (hb ▸ ⟨hd, le_of_not_ge hh, hu⟩)
+
+private theorem scale_distance {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd : d ∈ distanceCenter (adjoint q)) : q ^ 2 * d ∈ distanceCenter (adjoint q) := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hu := le_of_not_gt (fun hu => upper_exclusion hq hq' hu hd)
+  have he : q ^ 2 * d / q ^ 2 = d := by field_simp
+  exact (small_distance_iff hq hq' (mul_nonneg hr.le hd.1)
+    (by nlinarith [mul_le_mul_of_nonneg_left (show d ≤ 1 / 2 by linarith) hr.le])).mpr
+      (he.symm ▸ hd)
+
+/-- For ratios through one quarter the entire distance center is zero
+    together with the scaled copies of the discrete, middle and upper bands. -/
+public theorem all_distance_formula (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    distanceCenter (adjoint q) =
+      {0} ∪ ⋃ j : ℕ, (fun d => (q ^ 2) ^ j * d) ''
+        ({q} ∪ (range fun n : ℕ => q - q ^ (n + 2)) ∪ Icc q (1 / 2 - q) ∪
+          (fun t => 1 / 2 - q + q / 2 * t) '' missingSums q) := by
+  change distanceCenter (adjoint q) = {0} ∪ ⋃ j : ℕ, (fun d => (q ^ 2) ^ j * d) '' fundamentalBand q
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hqr := four_sq_le hq hq'
+  have hr1 : q ^ 2 < 1 := by linarith
+  ext d
+  constructor
+  · intro hd
+    have hd0 := hd.1
+    rcases eq_or_lt_of_le hd0 with hd0 | hdpos
+    · exact Or.inl hd0.symm
+    right
+    have descend (n : ℕ) (s : ℝ) (hs : s ∈ distanceCenter (adjoint q))
+        (hp : (q ^ 2) ^ n < s) :
+        s ∈ ⋃ j : ℕ, (fun d => (q ^ 2) ^ j * d) '' fundamentalBand q := by
+      induction n generalizing s with
+      | zero =>
+        exfalso
+        have h := le_of_not_gt (fun hh => upper_exclusion hq hq' hh hs)
+        rw [pow_zero] at hp
+        linarith
+      | succ n ih =>
+        by_cases hl : s ≤ q ^ 2 / 2
+        · have hs' := (small_distance_iff hq hq' hs.1 hl).mp hs
+          have hp' : (q ^ 2) ^ n < s / q ^ 2 :=
+            (lt_div_iff₀ hr).mpr (by simpa only [pow_succ] using hp)
+          obtain ⟨j, t, ht, he⟩ := mem_iUnion.mp (ih _ hs' hp')
+          exact mem_iUnion.mpr ⟨j + 1, t, ht, by
+            change (q ^ 2) ^ j * t = s / q ^ 2 at he
+            change (q ^ 2) ^ (j + 1) * t = s
+            rw [pow_succ, mul_right_comm, he]
+            field_simp⟩
+        · exact mem_iUnion.mpr ⟨0, s, mem_fundamentalBand hq hq' hs (lt_of_not_ge hl), by simp⟩
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hdpos hr1
+    exact descend n d hd hn
+  · rintro (hd | hd)
+    · have he : d = 0 := hd
+      rw [he]
+      exact ⟨le_rfl, fun x hx => ⟨x, hx, by simp⟩⟩
+    · obtain ⟨j, t, ht, rfl⟩ := mem_iUnion.mp hd
+      clear hd
+      induction j with
+      | zero => simpa using fundamental_subset hq hq' ht
+      | succ j ih =>
+        change (q ^ 2) ^ (j + 1) * t ∈ distanceCenter (adjoint q)
+        rw [pow_succ', mul_assoc]
+        exact scale_distance hq hq' ih
+
+
 end D5.S3.Topology.Measures.AdjointCantorvalDistance
