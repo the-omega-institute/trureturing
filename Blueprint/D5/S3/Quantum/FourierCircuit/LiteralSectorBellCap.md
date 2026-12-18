@@ -4,7 +4,7 @@
 
 The actual spinor complement and its rank-two Bell cap
 
-Wenlin Zhang (AlyciaBHZ) derived the literal complement and Bell cap in PR #41616. Original registration https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7505589044.
+Wenlin Zhang (AlyciaBHZ) derived the literal complement and Bell cap. Source https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7505589044
 
 **Theorem 1.1 (The actual complement of four spinor pairs becomes the literal Pauli operator).**
 
@@ -32,7 +32,7 @@ Supply two real unit orthogonal axes on each site, a two-mode expression for the
 
 Zhang also reported an exact rational interval replay excluding the common real Hadamard joint-eigenframe slice with three rank-three sector Grams and orthogonal kernels, including unbalanced profiles. The reported [0,3]³ certificate has 688 splits and 689 leaves (14 PSD, 331 paired Heron, 344 cap) and depth 16. The original registration records this written certificate and its replay. The exclusion concerns that slice.
 
-General extraction of the real SVD axes and rank-to-frame assembly remain open for the literal chart. Physical assembly of the chart and sector positivity for arbitrary common-C3 inputs, general shared-frame existence, and unrestricted MUB6 also remain open. The #41463 and #43224 developments concern separate routes.
+General extraction of the real SVD axes and rank-to-frame assembly remain open for the literal chart. Physical assembly of the chart and sector positivity for arbitrary common-C3 inputs, general shared-frame existence, and unrestricted MUB6 also remain open.
 
 ## References
 

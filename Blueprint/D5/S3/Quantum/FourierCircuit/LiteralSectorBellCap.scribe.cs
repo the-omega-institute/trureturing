@@ -7,8 +7,8 @@ internal sealed class LiteralSectorBellCapDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The actual spinor complement and its rank-two Bell cap",
         H("The actual spinor complement and its rank-two Bell cap"), Blocks(
-            Paragraph(Text("Wenlin Zhang (AlyciaBHZ) derived the literal complement and Bell cap in PR #41616. " +
-                "Original registration https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7505589044.")),
+            Paragraph(Text("Wenlin Zhang (AlyciaBHZ) derived the literal complement and Bell cap. " +
+                "Source https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7505589044")),
             Describe.Lean(DescribeId.Create("mub-literal-sector-complement"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/LiteralSectorBellCap.actual_complement_as_tensor"),
                 H("The actual complement of four spinor pairs becomes the literal Pauli operator"),
@@ -40,6 +40,5 @@ internal sealed class LiteralSectorBellCapDocument : IScribeDocumentDefinition
                 "The exclusion concerns that slice.")),
             Paragraph(Text("General extraction of the real SVD axes and rank-to-frame assembly remain open for the " +
                 "literal chart. Physical assembly of the chart and sector positivity for arbitrary common-C3 inputs, " +
-                "general shared-frame existence, and unrestricted MUB6 also remain open. " +
-                "The #41463 and #43224 developments concern separate routes.")))));
+                "general shared-frame existence, and unrestricted MUB6 also remain open.")))));
 }
