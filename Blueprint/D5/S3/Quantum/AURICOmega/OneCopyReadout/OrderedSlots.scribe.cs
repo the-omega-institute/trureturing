@@ -12,7 +12,6 @@ internal sealed class OrderedSlotsDocument : IScribeDocumentDefinition
         "Pure-state probes determine stochastic columns",
         H("Pure-state probes determine stochastic columns"),
         Blocks(
-            Result("purity-trace-square", "purity_eq_trace_square", "The purity equals the trace of the square", "On Hermitian matrices, reverse slots are complex conjugates. Therefore the dot products in the trace give the same squared-entry weights."),
             Result("diagonal-and-pair-columns", "rows_agree_iff", "Singletons and balanced pairs determine column sums", "Basis states read each diagonal column. Balanced two-label states determine the sum of the two opposite columns. All Hermitian inputs have equal weights on opposite slots."),
             Result("constant-columns", "constant_column_conditions", "Fixed-state output constrains opposite columns", "Each diagonal column equals the output readout. Each pair of opposite columns sums to twice that readout."),
             Result("permutation-columns", "identity_column_conditions", "The permutation case allows a two-column block per edge", "Undo the same monomial permutation on both slot coordinates. Every diagonal column is fixed. Nonnegativity confines each pair of opposite columns to its two slots, and their column sums give the symmetric block."))));

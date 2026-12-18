@@ -33,36 +33,8 @@ open scoped Matrix BigOperators ComplexConjugate
 
 variable {I K : Type*} [Fintype I] [Fintype K] [DecidableEq I]
 
-def columnMass (A : K → Matrix I I ℂ) (r j : I) : ℝ :=
-  ∑ k, Complex.normSq (A k r j)
-
 def image (A : K → Matrix I I ℂ) (X : Matrix I I ℂ) : Matrix I I ℂ :=
   ∑ k, A k * X * (A k)ᴴ
-
-/-- Each output diagonal is a nonnegative linear combination of the input
-diagonal entries, with coefficients given by the squared Kraus columns. -/
-theorem diagonal_image (A : K → Matrix I I ℂ) (x : I → ℝ) (r : I) :
-    image A (Matrix.diagonal fun j => (x j : ℂ)) r r =
-      ↑(∑ j, columnMass A r j * x j) := by
-  have component (k : K) :
-      (A k * Matrix.diagonal (fun j => (x j : ℂ)) * (A k)ᴴ) r r =
-        ∑ j, ((Complex.normSq (A k r j) * x j : ℝ) : ℂ) := by
-    rw [Matrix.mul_apply]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Matrix.mul_diagonal, Matrix.conjTranspose_apply]
-    change A k r j * (x j : ℂ) * conj (A k r j) = _
-    rw [mul_right_comm, Complex.mul_conj, Complex.ofReal_mul]
-  simp only [image, Matrix.sum_apply, component, columnMass,
-    Finset.sum_mul, Complex.ofReal_sum]
-  exact Finset.sum_comm
-
-/-- A zero coefficient forces every Kraus operator to vanish at that entry. -/
-theorem zero_columnMass_forces_zero (A : K → Matrix I I ℂ) {r j : I}
-    (zero : columnMass A r j = 0) (k : K) : A k r j = 0 := by
-  apply Complex.normSq_eq_zero.mp
-  exact (Finset.sum_eq_zero_iff_of_nonneg (fun k _ =>
-    Complex.normSq_nonneg (A k r j))).mp zero k (Finset.mem_univ k)
 
 /-- When the Kraus supports follow one permutation, each reindexed matrix slot
 is multiplied by precisely the inner product of the associated Kraus columns. -/

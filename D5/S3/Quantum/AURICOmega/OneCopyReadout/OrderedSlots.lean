@@ -302,24 +302,6 @@ open scoped BigOperators ComplexConjugate ComplexOrder Matrix
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- The sum of the ordered squared magnitudes is the Hermitian matrixPurity. -/
-theorem purity_eq_trace_square (X : Matrix I I ℂ) (h : X.IsHermitian) :
-    (matrixPurity X : ℂ) = (X * X).trace := by
-  simp only [matrixPurity, Complex.ofReal_sum, Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by
-    have adjoint := congrArg (fun M : Matrix I I ℂ => M b a) h
-    change conj (X a b) = X b a at adjoint
-    rw [← adjoint, Complex.mul_conj]
-
-theorem slots_smul (c : ℂ) (nonzero : c ≠ 0) (X : Matrix I I ℂ) (i j : I) :
-    slots (c • X) i j = slots X i j := by
-  have val (a b : I) : Complex.normSq ((c • X) a b) = Complex.normSq c * Complex.normSq (X a b) := by
-    exact Complex.normSq_mul c (X a b)
-  have scaled : matrixPurity (c • X) = Complex.normSq c * matrixPurity X := by
-    simp only [matrixPurity, val, Finset.mul_sum]
-  change Complex.normSq ((c • X) i j) / matrixPurity (c • X) = Complex.normSq (X i j) / matrixPurity X
-  rw [val, scaled, mul_div_mul_left _ _ (fun h => nonzero (Complex.normSq_eq_zero.mp h))]
-
 private theorem monomial_entry (p : Equiv.Perm I) (U X : Matrix I I ℂ)
     (support : ∀ a b, a ≠ p b → U a b = 0) (i j : I) :
     (U * X * Uᴴ) (p i) (p j) = U (p i) i * X i j * conj (U (p j) j) := by
