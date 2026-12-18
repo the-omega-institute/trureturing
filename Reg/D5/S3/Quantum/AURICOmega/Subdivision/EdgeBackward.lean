@@ -7,9 +7,11 @@ import Mathlib.Algebra.Field.ULift
 /-! Source-realized audits of the backward reading on an edge. The first registration reads the
 equation `(edgeBack lam)^[n] t = 1` in the disjunctive hypothesis of the hitting criterion; the
 rejected target `0` fails for the constant `0`, whose backward step sends the slope `2`, which is
-not a vertex, to the vertex `0`. The other three read the comparison `0 < lam` of the hypothesis;
+not a vertex, to the vertex `0`. The next three read the comparison `0 < lam` of the hypothesis;
 the rejected reading that is always true fails for the constant `0`, whose vertex `0` is fixed by
-the backward step. The field `Q`, the signature `signFamily`, the observation
+the backward step. The registration of the test at any step of the reading reads the same
+comparison, and there the rejected reading fails for the constant `0` because the slope `2`, which
+is not a vertex, reads in one step to the vertex `0`. The field `Q`, the signature `signFamily`, the observation
 `EdgeSubdivision.Positive.actual` and its dependence are those of the edge subdivision
 registration. -/
 
@@ -312,5 +314,72 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 end Cycle
+
+namespace Step
+
+private abbrev arena : Arena where
+  signature := signFamily.{u}
+  Law r := ∀ {F : Type u} [field : Field F] [order : LinearOrder F] [IsStrictOrderedRing F]
+    {lam : F}, r.readout () ⟨F, field, order⟩ lam = true → ∀ (t : F) (n : ℕ),
+      EdgeVertex lam t ↔
+        EdgeVertex lam ((edgeBack lam)^[n] t) ∨
+          ((edgeBack lam)^[n] t = 0 ∧ ∃ j < n, (edgeBack lam)^[j] t = 1)
+
+/-- For the constant `0`, the slope `2` and `n = 1`, the first reading `0 * (2 - 1) = 0` is a
+vertex, so the right side holds, while `2` is not a vertex, since for the constant `0` the
+vertices are `1` and `0`. -/
+private theorem rejected_law : ¬ arena.{u}.Law posRejected.{u} := by
+  intro h
+  have he : (edgeBack (0 : Q.{u}))^[1] 2 = 0 := by
+    change edgeBack (0 : Q.{u}) 2 = 0
+    simp [edgeBack]
+  have hv := (h (F := Q.{u}) (lam := 0) rfl 2 1).2 (Or.inl (by rw [he]; exact vertex_zero))
+  rcases vertex_zero_cases hv with h2 | h2
+  · exact absurd (congrArg ULift.down h2) (by norm_num)
+  · exact absurd (congrArg ULift.down h2) (by norm_num)
+
+def source : Registration arena.{u} (type_of% @edgeVertex_iff_iterate_edgeBack.{u}) where
+  actual := EdgeSubdivision.Positive.actual
+  bridge := by simp only [EdgeSubdivision.Positive.actual, realize, decide_eq_true_eq]
+  variation := ⟨by simpa only [arena, EdgeSubdivision.Positive.actual, realize,
+      decide_eq_true_eq] using @edgeVertex_iff_iterate_edgeBack.{u}, posRejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
+    EdgeSubdivision.Positive.actual posRejected rejected_law
+  dependence := EdgeSubdivision.Positive.dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@edgeVertex_iff_iterate_edgeBack.{u}) (Realization signFamily.{u}) Unit Unit where
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward.edgeVertex_iff_iterate_edgeBack.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward.Step.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨source.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signFamily.{u}
+    (fun _ p t => letI := p.2.1; letI := p.2.2; decide (0 < t)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "domain"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end Step
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward
