@@ -350,20 +350,16 @@ private theorem slope_difference_of_le (a : ℤ) (ha : 3 ∣ a) (r t k : ℕ)
   have hdiv : (((t+3*b : ℕ) : ℤ) - (t : ℤ))/3 = b := by push_cast; omega
   rw [hdiv]
 
-private theorem exceptional_dvd (a : ℤ) (ha : a ≡ 6 [ZMOD 9]) : 3 ∣ a := by
-  change a%9 = 6%9 at ha
-  omega
-
 private theorem within_sign_slope_difference (a : ℤ) (r t k : ℕ)
-    (ha : a ≡ 6 [ZMOD 9]) (_hr : ¬ 3 ∣ r) (hrt : r ≡ t [MOD 3]) :
+    (ha : (3 : ℤ) ∣ a) (hrt : r ≡ t [MOD 3]) :
   (fun (raw : ℕ → QuadraticAlgebra (ZMod (3^k)) (a : ZMod (3^k)) 0) =>
     (raw r).im * (raw r).re⁻¹ = (raw t).im * (raw t).re⁻¹ ↔
       (3 : ℤ)^k ∣ (3+a)*(((r : ℤ)-(t : ℤ))/3))
   (fun i => (⟨1, 1⟩ : QuadraticAlgebra (ZMod (3^k)) (a : ZMod (3^k)) 0)^i) := by
   change slope a k r = slope a k t ↔ _
   by_cases h : t ≤ r
-  · exact slope_difference_of_le a (exceptional_dvd a ha) r t k h hrt
-  · have he := slope_difference_of_le a (exceptional_dvd a ha) t r k (by omega) hrt.symm
+  · exact slope_difference_of_le a ha r t k h hrt
+  · have he := slope_difference_of_le a ha t r k (by omega) hrt.symm
     have hm : (r : ℤ) % 3 = (t : ℤ) % 3 := by exact_mod_cast hrt
     have hneg : ((r : ℤ)-(t : ℤ))/3 = -(((t : ℤ)-(r : ℤ))/3) := by omega
     rw [eq_comm, he, hneg, mul_neg, dvd_neg]
@@ -565,12 +561,12 @@ private theorem full_gap_descent (a : ℤ) (ha : 3 ∣ a) (s : ℕ) (hs : 1 ≤ 
   have he := gap_lift a ha s (s-1) (by omega) x y h
   exact reduction_injective (by omega) (by omega) he
 
-private theorem gap_same_sign (a : ℤ) (ha : a ≡ 6 [ZMOD 9]) (s : ℕ) (hs : 2 ≤ s)
+private theorem gap_same_sign (a : ℤ) (ha3 : 3 ∣ a) (ha9 : ¬ 9 ∣ a)
+    (s : ℕ) (hs : 2 ≤ s)
     (x y : R s) (hxy : reduction (by omega : 1 ≤ s) x = reduction (by omega : 1 ≤ s) y)
     (hx : reduction (by omega : 1 ≤ s) x ≠ 0) :
     gap a s x = gap a s y ↔
       reduction (Nat.sub_le s 1) x = reduction (Nat.sub_le s 1) y := by
-  have ha3 := exceptional_dvd a ha
   constructor
   · intro h
     have hd := (gap_eq_iff a ha3 s x y).mp h
@@ -589,7 +585,6 @@ private theorem gap_same_sign (a : ℤ) (ha : a ≡ 6 [ZMOD 9]) (s : ℕ) (hs : 
       simpa using hz'
     obtain ⟨c,hc⟩ := ha3
     have hc3 : ¬ 3 ∣ c := by
-      change a%9 = 6%9 at ha
       omega
     have hd' : (3:ℤ)^s ∣ a*(u-v)*(u+v) := by
       have hzero : ((a*(u-v)*(u+v):ℤ):R s) = 0 := by
@@ -655,23 +650,26 @@ private theorem slope_add_neg (a : ℤ) (ha : 3 ∣ a) (k r t : ℕ)
 
 -- The positive primitive branch has one distinct readout per exponent.
 private theorem branch_injective (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
-    (ha : a ≡ 6 [ZMOD 9]) (r t : ℕ)
+    (ha3 : 3 ∣ a) (hscope : ¬ 9 ∣ a ∨ s = 2) (r t : ℕ)
     (hr : r % 3 = 1) (ht : t % 3 = 1)
     (hrt : r < 3^(1+(s-1-depth s a))) (htt : t < 3^(1+(s-1-depth s a)))
     (he : gap a s (slope a s r) = gap a s (slope a s t)) : r = t := by
-  have ha3 := exceptional_dvd a ha
   have hmod : r ≡ t [MOD 3] := hr.trans ht.symm
   have heq : reduction (by omega : 1 ≤ s) (slope a s r) =
       reduction (by omega : 1 ≤ s) (slope a s t) := by
     rw [reduce_slope a ha3, reduce_slope a ha3, slope_mod_three a ha3, slope_mod_three a ha3]
     exact (ZMod.natCast_eq_natCast_iff r t 3).mpr hmod
-  have hne : reduction (by omega : 1 ≤ s) (slope a s r) ≠ 0 := by
-    rw [reduce_slope a ha3, slope_mod_three a ha3, ne_eq, ZMod.natCast_eq_zero_iff]
-    change ¬ 3 ∣ r
-    omega
-  have hred := (gap_same_sign a ha s hs _ _ heq hne).mp he
+  have hred : reduction (Nat.sub_le s 1) (slope a s r) =
+      reduction (Nat.sub_le s 1) (slope a s t) := by
+    rcases hscope with ha9 | rfl
+    · have hne : reduction (by omega : 1 ≤ s) (slope a s r) ≠ 0 := by
+        rw [reduce_slope a ha3, slope_mod_three a ha3, ne_eq, ZMod.natCast_eq_zero_iff]
+        change ¬ 3 ∣ r
+        omega
+      exact (gap_same_sign a ha3 ha9 s hs _ _ heq hne).mp he
+    · exact heq
   rw [reduce_slope a ha3, reduce_slope a ha3] at hred
-  have h := (within_sign_slope_difference a r t (s-1) ha (by omega) hmod).mp hred
+  have h := (within_sign_slope_difference a r t (s-1) ha3 hmod).mp hred
   rw [depth_product s a _ _ (by omega)] at h
   obtain ⟨c,hc⟩ := h
   have heq' : (r:ℤ) - (t:ℤ) = (3:ℤ)^(1+(s-1-depth s a))*c := by
@@ -686,15 +684,14 @@ private theorem branch_injective (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
   omega
 
 private theorem branch_lands (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
-    (ha : a ≡ 6 [ZMOD 9]) (r : ℕ) (hr : r % 3 = 1) :
+    (ha3 : 3 ∣ a) (r : ℕ) (hr : r % 3 = 1) :
     3^(min s (depth s a+1)) ∣ (gap a s (slope a s r) - gap a s 1).val := by
-  have ha3 := exceptional_dvd a ha
   let l := min (s-1) (depth s a)
   have hl : l ≤ s-1 := min_le_left _ _
   have hlj : l ≤ depth s a := min_le_right _ _
   have hmod : r ≡ 1 [MOD 3] := hr
   have hred : slope a l r = slope a l 1 :=
-    (within_sign_slope_difference a r 1 l ha (by omega) hmod).mpr
+    (within_sign_slope_difference a r 1 l ha3 hmod).mpr
       (dvd_mul_of_dvd_left ((depth_iff s a l (by omega)).mpr hlj) _)
   have hred' : reduction (by omega : l ≤ s) (slope a s r) =
       reduction (by omega : l ≤ s) 1 := by
@@ -708,10 +705,9 @@ private theorem branch_lands (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
   rwa [hmin] at hd
 
 private theorem mirror_gap (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
-    (ha : a ≡ 6 [ZMOD 9]) (r t : ℕ)
+    (ha3 : 3 ∣ a) (r t : ℕ)
     (he : r+t = 3^(1+(s-1-depth s a))) :
     gap a s (slope a s r) = gap a s (slope a s t) := by
-  have ha3 := exceptional_dvd a ha
   have hz : slope a (s-1) (r+t) = 0 :=
     (slope_order s a ha3 (s-1) (r+t) (by omega) (by omega)).mpr (he ▸ dvd_rfl)
   have h := slope_add_neg a ha3 (s-1) r t hz
@@ -721,7 +717,7 @@ private theorem mirror_gap (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
   rw [full_gap_descent a ha3 s (by omega) _ _ hred, gap_neg]
 
 private theorem branch_fiber (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
-    (ha : a ≡ 6 [ZMOD 9]) (y : R s) :
+    (ha3 : 3 ∣ a) (hscope : ¬ 9 ∣ a ∨ s = 2) (y : R s) :
     ((Finset.range (3^(1+(s-1-depth s a)))).filter
       (fun r => ¬ 3 ∣ r ∧ gap a s (slope a s r) = y)).card =
       if 3^(min s (depth s a+1)) ∣ (y-gap a s 1).val then 2 else 0 := by
@@ -740,10 +736,10 @@ private theorem branch_fiber (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
   let F := fun r => gap a s (slope a s r)
   let C := gap a s 1
   have hland : ∀ r : ℕ, r % 3 = 1 → M ∣ (F r-C).val :=
-    fun r hr => branch_lands s a hs ha r hr
+    fun r hr => branch_lands s a hs ha3 r hr
   have hinj : ∀ r t : ℕ, r%3=1 → t%3=1 → r<L → t<L → F r=F t → r=t :=
-    fun r t hr ht hrt htt he => branch_injective s a hs ha r t hr ht hrt htt he
-  have hmir : ∀ r t : ℕ, r+t=L → F r=F t := fun r t h => mirror_gap s a hs ha r t h
+    fun r t hr ht hrt htt he => branch_injective s a hs ha3 hscope r t hr ht hrt htt he
+  have hmir : ∀ r t : ℕ, r+t=L → F r=F t := fun r t h => mirror_gap s a hs ha3 r t h
   let f : Fin N → Fin N := fun i =>
     ⟨(F (3*i.val+1)-C).val/M, by
       have hlt := ZMod.val_lt (F (3*i.val+1)-C)
@@ -817,7 +813,7 @@ private theorem branch_fiber (s : ℕ) (a : ℤ) (hs : 2 ≤ s)
       exact hland _ hpos
 
 theorem exceptional_orbit_fiber (s : ℕ) (a : ℤ)
-    (hs : 2 ≤ s) (ha : a ≡ 6 [ZMOD 9]) :
+    (hs : 2 ≤ s) (ha : (3 : ℤ) ∣ a) (hscope : ¬ (9 : ℤ) ∣ a ∨ s = 2) :
   (fun (j : ℕ) =>
     (fun (L : ℕ)
         (raw : ℕ → QuadraticAlgebra (ZMod (3^s)) (a : ZMod (3^s)) 0)
@@ -839,7 +835,6 @@ theorem exceptional_orbit_fiber (s : ℕ) (a : ℤ)
     (fun x => 16*(a : ZMod (3^s))*x^2 * ((1-(a : ZMod (3^s))*x^2)^2)⁻¹))
   (((Finset.range (s+1)).filter (fun k => (3 : ℤ)^k ∣ 3+a)).sup id)
  := by
-  have ha3 := exceptional_dvd a ha
   change (∀ r : ℕ, IsUnit (finiteRaw a s r).re) ∧
     (∀ r : ℕ, reduction (Nat.sub_le s 1) (slope a s r) = 0 ↔
       3^(1+(s-1-depth s a)) ∣ r) ∧
@@ -849,10 +844,10 @@ theorem exceptional_orbit_fiber (s : ℕ) (a : ℤ)
     (∀ y : R s, ((Finset.range (3^(1+(s-1-depth s a)))).filter
       (fun r => ¬3 ∣ r ∧ gap a s (slope a s r)=y)).card =
       if 3^(min s (depth s a+1)) ∣ (y-gap a s 1).val then 2 else 0)
-  refine ⟨re_unit a ha3 s, ?_, fun x => unit_one_sub a ha3 s (x^2),
-    full_gap_descent a ha3 s (by omega), branch_fiber s a hs ha⟩
+  refine ⟨re_unit a ha s, ?_, fun x => unit_one_sub a ha s (x^2),
+    full_gap_descent a ha s (by omega), branch_fiber s a hs ha hscope⟩
   intro r
-  rw [reduce_slope a ha3]
-  exact slope_order s a ha3 (s-1) r (by omega) (by omega)
+  rw [reduce_slope a ha]
+  exact slope_order s a ha (s-1) r (by omega) (by omega)
 
 end D5.S3.Arith.CyclotomicFields.ExceptionalCayley

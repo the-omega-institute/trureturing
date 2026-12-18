@@ -119,7 +119,7 @@ abbrev orbitActual : Realization orbitSignature :=
 
 abbrev orbitArena : Arena where
   signature := orbitSignature
-  Law obs := ∀ (s : ℕ) (a : ℤ), 2 ≤ s → a ≡ 6 [ZMOD 9] →
+  Law obs := ∀ (s : ℕ) (a : ℤ), 2 ≤ s → (3 : ℤ) ∣ a → (¬ (9 : ℤ) ∣ a ∨ s = 2) →
     (fun (j : ℕ) =>
       (fun (L : ℕ)
           (raw : ℕ → QuadraticAlgebra (ZMod (3^s)) (a : ZMod (3^s)) 0)
@@ -150,7 +150,7 @@ def orbitErased : Realization orbitSignature :=
 
 theorem orbitErased_fails : ¬ orbitArena.Law orbitErased := by
   intro h
-  have hh := (h 4 6 (by decide) (by decide)).2.1 1
+  have hh := (h 4 6 (by decide) (by decide) (by decide)).2.1 1
   have hz : ZMod.castHom (pow_dvd_pow (3 : ℕ) (Nat.sub_le 4 1)) (ZMod (3^(4-1)))
       ((0 : ZMod (3^4))*1⁻¹) = 0 := by simp
   have hd := hh.mp hz
@@ -202,7 +202,7 @@ noncomputable def orbitRegistration :
     definition := none
     coordinates := #[0,1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "body", "fn", "fn", "arg", "body"]
+      path := #["body", "body", "body", "body", "body", "fn", "body", "fn", "fn", "arg", "body"]
       stateBinder := 0, functionOperand := false, stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
