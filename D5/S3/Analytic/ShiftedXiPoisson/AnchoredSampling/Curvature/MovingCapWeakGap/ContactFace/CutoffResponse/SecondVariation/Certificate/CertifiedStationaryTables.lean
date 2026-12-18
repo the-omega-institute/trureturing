@@ -30,7 +30,9 @@ theorem certifiedStationaryDepth {rho k : ℝ} (hRoot : anchorRadialNumerator rh
   have h0 : ∀ i : Fin 2, (![stage0Axis0,stage0Axis1] i).Encloses (stationarySeries p c 0 i) 4 := by
     intro i
     fin_cases i <;> intro m _ <;>
-      simpa [stage0Axis0,stage0Axis1,lookupCoefficient,stationarySeries] using (constantBounds_sound 0)
+      change (lookupCoefficient [] m).Holds 0 <;>
+      rw [show lookupCoefficient [] m = constantBounds 0 from rfl] <;>
+      simpa only [Rat.cast_zero] using (constantBounds_sound 0)
   have h1 := stationaryStep_certifies (result := ![stage1Axis0,stage1Axis1]) hG hC hnz h0
     (by intro i; fin_cases i; exact stageCheck1Axis0; exact stageCheck1Axis1)
   have h2 := stationaryStep_certifies (result := ![stage2Axis0,stage2Axis1]) hG hC hnz h1
