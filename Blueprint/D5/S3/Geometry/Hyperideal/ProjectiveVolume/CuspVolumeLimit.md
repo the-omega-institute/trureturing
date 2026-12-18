@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/Hyperideal/ProjectiveVolume/CuspVolumeLimit.phys
 
 *Commentary.*
 
-The two polar rows corresponding to the nearby ideal midpoint constrain the difference of its two principal barycentric coordinates. The literal signed Gram quadratic then dominates the transverse sum plus one quarter of the edge's own small Gram gap. No comparability among distinct edge gaps is required.
+The two polar rows corresponding to the nearby ideal midpoint constrain the difference of its two principal barycentric coordinates. The negative of the signed Gram quadratic is at least the transverse sum plus one quarter of the edge's own small Gram gap. No comparability among distinct edge gaps is required.
 
 **Theorem 1.2 (Shrinking transverse width controls the inverse-square density uniformly).**
 
