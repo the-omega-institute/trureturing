@@ -82,11 +82,22 @@ convergence or the digit obstruction would invalidate the counterexample.
 closed negation of the universal survey proposition. The consumed
 private `horizontal_section` proof establishes the exact horizontal
 witness including both endpoints, and `vertical_swap` transports the
-same subsets. The planar construction and perfectness argument are
-attributed to the published sources. Publication priority is unverified.
+same subsets.
 
 [Lean source](../D5/S3/Topology/Measures/KulaPlanarSectionRefutation.lean) ·
 [Planar source note](../Library/Analysis/kulanowakowski2024planar.md) ·
 [Survey note](../Library/Topology/glabpruswisniowski2025achievement.md) ·
 [Nymann–Sáenz note](../Library/Analysis/nymannsaenz1997psums.md) ·
 [Issue #45378](https://github.com/the-omega-institute/trureturing/issues/45378)
+
+## Triage
+
+The witness refutes the universal vertical-section assertion even at
+level zero. It gives an affirmative answer to Question 6.1 in the
+original horizontal orientation. The proof combines a planar section
+calculation with the separate obstruction for independent digit sums.
+
+## ASSUMED-UNVERIFIED
+
+Broader publication priority is unverified. The section construction
+and the perfectness argument have the published antecedents cited above.
