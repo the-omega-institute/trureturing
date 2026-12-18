@@ -18,8 +18,8 @@ internal sealed class WeightedReflexivityExactFormulaDocument : IScribeDocumentD
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "For n at least three, let R be 2 raised to 2 raised to 80n. "
-                    + "The value V(n) is the frozen problem's scan66 at grid width 128R². "
+                    "For n at least three, let R = 2^(2^(80n)). "
+                    + "The value V(n) is the weighted-walk scan at grid width 128R². "
                     + "The scan sums over labelled placements in the closed integer grid. "
                     + "It uses the placements with label zero uniquely leftmost and every ordered triple "
                     + "of distinct labels having nonzero determinant. The radix is (w+1)^(2n) + 2^(n²)n^n + 1. "

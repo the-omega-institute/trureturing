@@ -68,12 +68,6 @@ theorem unroundCoord_error {R : ℕ} (hR : 1 ≤ R) (x : ℝ) (hx : |x| ≤ (R :
       (div_le_iff₀ hScale).2 (by simpa [mul_comm] using hlo)
     linarith [show 0 ≤ 1 / (64 * (R : ℝ)) from by positivity]
 
-theorem unroundPoint_error {R : ℕ} (hR : 1 ≤ R) (x : Pt66)
-    (hx : |x.1| ≤ (R : ℝ) ∧ |x.2| ≤ (R : ℝ)) :
-    |(unroundPoint R x).1 - x.1| ≤ 1 / (64 * (R : ℝ)) ∧
-    |(unroundPoint R x).2 - x.2| ≤ 1 / (64 * (R : ℝ)) :=
-  ⟨unroundCoord_error hR x.1 hx.1,unroundCoord_error hR x.2 hx.2⟩
-
 theorem turn_roundGrid {R : ℕ} (hR : 1 ≤ R) (a b c : Pt66)
     (ha : |a.1| ≤ (R : ℝ) ∧ |a.2| ≤ (R : ℝ))
     (hb : |b.1| ≤ (R : ℝ) ∧ |b.2| ≤ (R : ℝ))
@@ -86,7 +80,6 @@ theorem turn_roundGrid {R : ℕ} (hR : 1 ≤ R) (a b c : Pt66)
   dsimp [gridInReal, roundGrid, unroundPoint, unroundCoord]
   field_simp
   ring
-
 
 end ReflexivityWalk
 
@@ -158,7 +151,6 @@ theorem turn_rounding_error {R : ℕ} (hR : 1 ≤ R) (a b c : Pt66)
   rw [he]
   refine hsum.trans ?_
   nlinarith only [hmul, husq]
-
 
 end ReflexivityWalk
 
@@ -239,7 +231,6 @@ theorem valid_roundGrid {n R : ℕ} (hR : 1 ≤ R)
     exact (rounded_turn_sign hR _ _ _ (hbounded i) (hbounded j) (hbounded k)
       (ht i j k hij hik hjk)).2
 
-
 end ReflexivityWalk
 
 end
@@ -310,7 +301,6 @@ theorem scan_eq_of_weight_brackets (n w k : ℕ) (score : (Fin n → Grid66 w) �
       _ = b^(2*(k+1)) := by
         rw [← pow_succ']
         congr 1
-
 
 end ReflexivityWalk
 
@@ -392,7 +382,6 @@ theorem grid_general {n w : ℕ} (hn : 3 ≤ n) (q : Fin n → Grid66 w)
   have hk' : k ≠ i ∧ k ≠ j := by simpa using hk
   exact hturn i j k hnij (Ne.symm hk'.1) (Ne.symm hk'.2) (by rw [he]; simp [turn66])
 
-
 end ReflexivityWalk
 
 end
@@ -452,7 +441,6 @@ theorem minimum_under_same_signs {n k : ℕ} (hn : 3 ≤ n) (p q : Fin n → Pt6
   rw [← (commute σ hs hσpos).2,hσ] at hlk
   exact (le_antisymm hkl hlk) ▸ hl
 
-
 end ReflexivityWalk
 
 end
@@ -510,7 +498,6 @@ theorem bounds_of_grid_max {n w k : ℕ}
   · obtain ⟨q,_,hg,hm⟩ := attains
     obtain ⟨σ,hs,_⟩ := hm.1
     exact ⟨gridInReal ∘ q,hg,σ,hs,hm.2⟩
-
 
 end ReflexivityWalk
 

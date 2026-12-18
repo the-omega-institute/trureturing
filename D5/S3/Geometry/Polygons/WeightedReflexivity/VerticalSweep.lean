@@ -57,59 +57,10 @@ theorem section_point (a b : Pt66) (h : a.1 < b.1) (x : ℝ)
     field_simp
     ring
 
-theorem section_heights_ne (a b c d : Pt66) (x : ℝ)
-    (ha : a.1 < x) (hb : x < b.1) (hc : c.1 < x) (hd : x < d.1)
-    (hdis : Disjoint (openSegment ℝ a b) (openSegment ℝ c d)) :
-    edgeHeight a b x ≠ edgeHeight c d x := by
-  intro h
-  have h1 := section_point a b (ha.trans hb) x ha hb
-  have h2 := section_point c d (hc.trans hd) x hc hd
-  exact Set.disjoint_left.mp hdis h1 (h.symm ▸ h2)
-
 theorem height_interpolate (a b : Pt66) (x y t : ℝ) :
     edgeHeight a b ((1-t)*x+t*y) = (1-t)*edgeHeight a b x+t*edgeHeight a b y := by
   unfold edgeHeight
   ring
-
-theorem section_order_constant (a b c d : Pt66) (x y : ℝ)
-    (xa : a.1 < x) (xb : x < b.1) (xc : c.1 < x) (xd : x < d.1)
-    (ya : a.1 < y) (yb : y < b.1) (yc : c.1 < y) (yd : y < d.1)
-    (hdis : Disjoint (openSegment ℝ a b) (openSegment ℝ c d)) :
-    edgeHeight a b x < edgeHeight c d x ↔ edgeHeight a b y < edgeHeight c d y := by
-  have no_switch (x y : ℝ) (xa : a.1 < x) (xb : x < b.1) (xc : c.1 < x) (xd : x < d.1)
-      (ya : a.1 < y) (yb : y < b.1) (yc : c.1 < y) (yd : y < d.1)
-      (hx : edgeHeight a b x < edgeHeight c d x) :
-      edgeHeight a b y < edgeHeight c d y := by
-    by_contra! hy
-    let u := edgeHeight a b x - edgeHeight c d x
-    let v := edgeHeight a b y - edgeHeight c d y
-    have hu : u < 0 := sub_neg.mpr hx
-    have hv : 0 < v := sub_pos.mpr
-      (lt_of_le_of_ne hy (section_heights_ne a b c d y ya yb yc yd hdis).symm)
-    let t := u/(u-v)
-    have hden : u-v ≠ 0 := by linarith
-    obtain ⟨ht,ht'⟩ := ratio_between (mul_neg_of_neg_of_pos hu hv)
-    have hz : (1-t)*u+t*v = 0 := by
-      dsimp [t]
-      field_simp
-      ring
-    let z := (1-t)*x+t*y
-    have lower {w : ℝ} (hw₁ : w < x) (hw₂ : w < y) : w < z := by
-      dsimp [z]
-      nlinarith [mul_pos (sub_pos.mpr ht') (sub_pos.mpr hw₁),
-        mul_pos ht (sub_pos.mpr hw₂)]
-    have upper {w : ℝ} (hw₁ : x < w) (hw₂ : y < w) : z < w := by
-      dsimp [z]
-      nlinarith [mul_pos (sub_pos.mpr ht') (sub_pos.mpr hw₁),
-        mul_pos ht (sub_pos.mpr hw₂)]
-    apply section_heights_ne a b c d z (lower xa ya) (upper xb yb)
-      (lower xc yc) (upper xd yd) hdis
-    dsimp [z]
-    rw [height_interpolate, height_interpolate]
-    dsimp [u,v] at hz
-    linarith only [hz]
-  exact ⟨no_switch x y xa xb xc xd ya yb yc yd, no_switch y x ya yb yc yd xa xb xc xd⟩
-
 
 end ReflexivityWalk
 
@@ -167,7 +118,6 @@ theorem section_intersects_even {n : ℕ} (p : Fin n → Pt66) (x : ℝ)
   · apply Finset.disjoint_left.mpr
     intro i hi hj
     exact (Finset.mem_filter.mp hi).2.1.not_gt (Finset.mem_filter.mp hj).2.2
-
 
 end ReflexivityWalk
 
@@ -234,7 +184,6 @@ theorem area_sum_trap {n : ℕ} (p : Fin n → Pt66) (h : ∀ i, (p i).1 ≠ (p 
   rw [twiceArea66]
   simp_rw [edge_trapezoid_rewrite _ _ (h _)]
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hcancel, sub_self, zero_sub, neg_neg]
-
 
 end ReflexivityWalk
 
@@ -306,7 +255,6 @@ theorem alternating_heights_pos (m : ℕ) (hm : 0 < m) (f : Fin (2*m) → ℝ)
   apply hf.monotone
   change 2*j.val ≤ 2*j.val+1
   omega
-
 
 end ReflexivityWalk
 
@@ -387,7 +335,6 @@ theorem slab_trap_sum {m : ℕ} (X : Fin (m+1) → ℝ) (hX : StrictMono X)
   · rw [← hb]
     exact no_gridpoint_between hX j jb
 
-
 end ReflexivityWalk
 
 namespace ReflexivityWalk
@@ -458,7 +405,6 @@ theorem area_sum_slabs {n m : ℕ} (p : Fin n → Pt66) (X : Fin (m+1) → ℝ)
   intro i _
   exact (sum_slabTerm_edge X hX _ _ (covers i) (covers (next66 i)) (hne i)).symm
 
-
 end ReflexivityWalk
 
 end
@@ -470,24 +416,6 @@ open scoped BigOperators
 namespace ReflexivityWalk
 
 open Finset
-
-/-- One event can remove or insert a pair, or replace one crossing by one
-crossing. The unchanged crossings keep the parity of their ranks. -/
-theorem rank_parity_at_event {ι : Type*} [DecidableEq ι] (old new keep : Finset ι)
-    (inEdge outEdge : ι) (hie : inEdge ≠ outEdge)
-    (hnin : inEdge ∉ keep) (hnout : outEdge ∉ keep)
-    (hshape :
-      (old = keep ∧ new = insert inEdge (insert outEdge keep)) ∨
-      (old = insert inEdge (insert outEdge keep) ∧ new = keep) ∨
-      (old = insert inEdge keep ∧ new = insert outEdge keep) ∨
-      (old = insert outEdge keep ∧ new = insert inEdge keep) ∨
-      (old = keep ∧ new = keep)) :
-    old.card % 2 = new.card % 2 := by
-  have hpair : (insert inEdge (insert outEdge keep)).card = keep.card + 2 := by
-    rw [card_insert_of_notMem (by simp [hie, hnin]), card_insert_of_notMem hnout]
-  have hsingle_in := card_insert_of_notMem hnin
-  have hsingle_out := card_insert_of_notMem hnout
-  rcases hshape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> omega
 
 /-- This is the count of crossings below a given edge. Local geometric
 comparisons decide which incident edges lie in its filter. -/
@@ -521,7 +449,6 @@ theorem rank_parity_of_local_counts {ι : Type*} [DecidableEq ι]
         exact hkeep
   rw [hdecomp _ hkeepOld, hdecomp _ hkeepNew]
   omega
-
 
 end ReflexivityWalk
 
@@ -565,11 +492,6 @@ theorem heights_ne_of_simple {n : ℕ} (p : Fin n → Pt66) (hp : simple66 p)
   have hb := edgeAt_mem p x j hj
   exact Set.disjoint_left.mp (hp i j hne) ha (he.symm ▸ hb)
 
-theorem height_diff_continuous {n : ℕ} (p : Fin n → Pt66) (i j : Fin n) :
-    Continuous (fun x : ℝ => edgeAt p i x - edgeAt p j x) := by
-  unfold edgeAt edgeHeight
-  fun_prop
-
 theorem height_order_near_cut {n : ℕ} (p : Fin n → Pt66) (i j : Fin n) (x : ℝ)
     (h : edgeAt p i x ≠ edgeAt p j x) :
     ∀ᶠ z in 𝓝 x, edgeAt p i z < edgeAt p j z ↔ edgeAt p i x < edgeAt p j x := by
@@ -595,7 +517,6 @@ theorem spans_cut_eventually {n : ℕ} (p : Fin n → Pt66) (i : Fin n) (x : ℝ
       exact ⟨iff_of_false hy.not_gt ha.not_gt, iff_of_true hy ha⟩
   filter_upwards [localSign _ hi, localSign _ hj] with y h₁ h₂
   simp only [crossesLine, rises, falls, h₁.1, h₁.2, h₂.1, h₂.2]
-
 
 end ReflexivityWalk
 
@@ -643,34 +564,6 @@ noncomputable def unaffectedBelow {n : ℕ} (p : Fin n → Pt66) (v : Fin n) :
     Finset (Fin n) :=
   univ.filter fun i => (i ≠ v ∧ i ≠ before v) ∧ crossesLine p i (p v).1 ∧
     edgeAt p i (p v).1 < (p v).2
-
-theorem unaffected_stable_at_vertex {n : ℕ} (hn : 2 ≤ n) (p : Fin n → Pt66)
-    (hp : general66 p) (hx : Function.Injective fun i => (p i).1)
-    (v i : Fin n) (hi : i = v ∨ i = before v) :
-    ∀ᶠ z in 𝓝 (p v).1,
-      ((sectionBelow p i z).erase v).erase (before v) = unaffectedBelow p v := by
-  classical
-  have hxy (j : Fin n) : (p j).1 ≠ (p (next66 j)).1 :=
-    fun h => next_ne_self hn j (hx h).symm
-  have hv : edgeAt p i (p v).1 = (p v).2 := by
-    apply edgeAt_at_vertex p i v _ (hxy i)
-    exact hi.elim Or.inl (fun h => Or.inr (by rw [h,next_before]))
-  have local_mem (j : Fin n) : ∀ᶠ z in 𝓝 (p v).1,
-      j ∈ ((sectionBelow p i z).erase v).erase (before v) ↔ j ∈ unaffectedBelow p v := by
-    by_cases h1 : j = v
-    · exact Eventually.of_forall fun z => by simp [unaffectedBelow, h1]
-    by_cases h2 : j = before v
-    · exact Eventually.of_forall fun z => by simp [unaffectedBelow, h2]
-    have h3 : next66 j ≠ v := fun h => h2 ((before_next j).symm.trans (congrArg before h))
-    have ha := spans_cut_eventually p j (p v).1 (hx.ne h1) (hx.ne h3)
-    have hne := nonincident_height_ne p hp hn v j h1 h3 (hxy j)
-    have hne' : edgeAt p j (p v).1 ≠ edgeAt p i (p v).1 := hv.symm ▸ hne
-    have hb := height_order_near_cut p j i (p v).1 hne'
-    filter_upwards [ha,hb] with z hza hzb
-    simp [sectionBelow, unaffectedBelow, h1, hza, hzb, hv]
-  filter_upwards [Filter.eventually_all.mpr local_mem] with z hz
-  exact Finset.ext hz
-
 
 end ReflexivityWalk
 
@@ -720,16 +613,6 @@ theorem incident_order_right {n : ℕ} (p : Fin n → Pt66) (v : Fin n)
   rw [← sub_neg, edgeAt_sub_at_vertex p v hin, mul_neg_iff]
   have he := sub_pos.mpr hx
   simp [he, he.not_gt, sub_neg]
-
-theorem incident_order_left {n : ℕ} (p : Fin n → Pt66) (v : Fin n)
-    (hin : (p (before v)).1 ≠ (p v).1)
-    {x : ℝ} (hx : x < (p v).1) :
-    edgeAt p (before v) x < edgeAt p v x ↔
-      raySlope (p v) (p (next66 v)) < raySlope (p v) (p (before v)) := by
-  rw [← sub_neg, edgeAt_sub_at_vertex p v hin, mul_neg_iff]
-  have he := sub_neg.mpr hx
-  simp [he, he.not_gt, sub_pos]
-
 
 end ReflexivityWalk
 
