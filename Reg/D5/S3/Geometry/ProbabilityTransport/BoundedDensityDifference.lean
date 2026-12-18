@@ -29,9 +29,8 @@ def rejected : Realization signature :=
   signature := signature
   Law O := ∀ {X : Type u} [MeasurableSpace X]
     (P : Measure X) [IsProbabilityMeasure P] (h : X → ℝ)
-    (_ : Measurable h) (_ : Integrable h P) {lo upp : ℝ}
-    (_ : lo ≤ 1) (_ : 1 ≤ upp),
-    (∃ p q : X → ℝ, Measurable p ∧ Measurable q ∧ Integrable p P ∧ Integrable q P ∧
+    (_ : Measurable h) {lo upp : ℝ},
+    (∃ p q : X → ℝ, Measurable p ∧ Measurable q ∧
       (∫ x, p x ∂P) = 1 ∧ (∫ x, q x ∂P) = 1 ∧
       (∀ᵐ x ∂P, (lo ≤ p x ∧ p x ≤ upp) ∧ (lo ≤ q x ∧ q x ≤ upp)) ∧
       (∀ᵐ x ∂P, p x - q x = h x)) ↔
@@ -43,10 +42,9 @@ private theorem rejected_law : ¬ (arena.{u}).Law rejected := by
   letI : MeasurableSpace (ULift.{u} Unit) := ⊤
   let P := Measure.dirac (ULift.up ())
   let h : ULift.{u} Unit → ℝ := fun _ => 0
-  have law_at_zero := @law _ _ P inferInstance h measurable_const (integrable_const 0)
-    0 2 zero_le_one (by norm_num)
+  have law_at_zero := @law _ _ P inferInstance h measurable_const 0 2
   have H := law_at_zero.mp ⟨fun _ => 1, fun _ => 1, measurable_const, measurable_const,
-    integrable_const 1, integrable_const 1, by simp, by simp,
+    by simp, by simp,
     Filter.Eventually.of_forall (fun _ => by norm_num),
     Filter.Eventually.of_forall (fun _ => by simp [h])⟩
   have hbad := H.2.2
@@ -88,9 +86,9 @@ def registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "arg", "arg", "arg", "arg", "fn", "arg"]
-      stateBinder := 8
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

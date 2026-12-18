@@ -24,18 +24,29 @@ namespace CostTransport
 common interval if its positive part fits both normalization budgets. -/
 theorem exists_bounded_density_difference_iff {X : Type*} [MeasurableSpace X]
     (P : Measure X) [IsProbabilityMeasure P] (h : X → ℝ)
-    (hm : Measurable h) (hi : Integrable h P) {lo upp : ℝ}
-    (hlo : lo ≤ 1) (hupp : 1 ≤ upp) :
-    (∃ p q : X → ℝ, Measurable p ∧ Measurable q ∧ Integrable p P ∧ Integrable q P ∧
+    (hm : Measurable h) {lo upp : ℝ} :
+    (∃ p q : X → ℝ, Measurable p ∧ Measurable q ∧
       (∫ x, p x ∂P) = 1 ∧ (∫ x, q x ∂P) = 1 ∧
       (∀ᵐ x ∂P, (lo ≤ p x ∧ p x ≤ upp) ∧ (lo ≤ q x ∧ q x ≤ upp)) ∧
       (∀ᵐ x ∂P, p x - q x = h x)) ↔
     (∫ x, h x ∂P) = 0 ∧ (∀ᵐ x ∂P, |h x| ≤ upp - lo) ∧
       (∫ x, max (h x) 0 ∂P) ≤ min (1 - lo) (upp - 1) := by
-  have hpos : Integrable (fun x => max (h x) 0) P :=
-    hi.sup (integrable_const 0)
   constructor
-  · rintro ⟨p, q, _, _, hp, hq, hp1, hq1, hbounds, hdiff⟩
+  · rintro ⟨p, q, hmp, hmq, hp1, hq1, hbounds, hdiff⟩
+    have within_bound {f : X → ℝ} (hf : Measurable f)
+        (hb : ∀ᵐ x ∂P, lo ≤ f x ∧ f x ≤ upp) : Integrable f P := by
+      apply (integrable_const (max |lo| |upp|)).mono' hf.aestronglyMeasurable
+      filter_upwards [hb] with x hx
+      rw [Real.norm_eq_abs, abs_le]
+      have hlo' : -max |lo| |upp| ≤ lo := by
+        linarith [neg_abs_le lo, le_max_left |lo| |upp|]
+      have hupp' : upp ≤ max |lo| |upp| := (le_abs_self _).trans (le_max_right _ _)
+      exact ⟨hlo'.trans hx.1, hx.2.trans hupp'⟩
+    have hp := within_bound hmp (hbounds.mono (fun _ hx => hx.1))
+    have hq := within_bound hmq (hbounds.mono (fun _ hx => hx.2))
+    have hi : Integrable h P := (hp.sub hq).congr hdiff
+    have hpos : Integrable (fun x => max (h x) 0) P :=
+      hi.sup (integrable_const 0)
     refine ⟨?_, ?_, le_min ?_ ?_⟩
     · have he : h =ᵐ[P] (fun x => p x - q x) :=
         hdiff.mono (fun _ hx => hx.symm)
@@ -59,6 +70,10 @@ theorem exists_bounded_density_difference_iff {X : Type*} [MeasurableSpace X]
           exact max_le (sub_le_sub_right hx.1.2 _) (sub_nonneg.mpr hx.2.2)
         _ = upp - 1 := by simp [integral_sub (integrable_const upp) hq, hq1]
   · rintro ⟨hmean, hcap, hmass⟩
+    have hi : Integrable h P := (integrable_const (upp - lo)).mono'
+      hm.aestronglyMeasurable (by simpa only [Real.norm_eq_abs] using hcap)
+    have hpos : Integrable (fun x => max (h x) 0) P :=
+      hi.sup (integrable_const 0)
     let m := ∫ x, max (h x) 0 ∂P
     let room := upp - lo - 2 * m
     let needed := 1 - lo - m
@@ -96,7 +111,7 @@ theorem exists_bounded_density_difference_iff {X : Type*} [MeasurableSpace X]
       unfold q
       rw [integral_sub hp hi, hp1, hmean, sub_zero]
     refine ⟨p, q, by dsimp [p, common]; fun_prop, by dsimp [q, p, common]; fun_prop,
-      hp, hq, hp1, hq1, ?_, ?_⟩
+      hp1, hq1, ?_, ?_⟩
     · filter_upwards [hcap] with x hx
       have hwidth : 0 ≤ upp - lo - |h x| := sub_nonneg.mpr hx
       have hlow : lo ≤ common x := le_add_of_nonneg_right (mul_nonneg hweight0 hwidth)
