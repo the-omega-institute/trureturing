@@ -7,7 +7,7 @@ doi: 10.1016/j.laa.2025.11.007
 url: https://arxiv.org/abs/2506.24053v2
 claim: "Conjecture 1 proposes a universal ordinary Euler totient lower bound for the ordered homogeneous resultant of GCD tensors and an equality characterization by factor-closure."
 strata_touched:
-  - D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation
+  - D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation
 license: citation-only
 triage: anchor
 ---

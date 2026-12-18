@@ -8,9 +8,9 @@ Choudhury and Panigrahy's Conjecture 1 in arXiv:2506.24053v2 proposes a determin
 
 **Theorem 1.1 (The lower bound fails at order five and dimension two).**
 
-Lean statement: `D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.result`
+Lean statement: `D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.result` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -28,4 +28,4 @@ The theorem negates the lower bound in the binary order-five scope. This instanc
 
 ## References
 
-- Truth anchor: `D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.result`
+- Truth anchor: `D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result`

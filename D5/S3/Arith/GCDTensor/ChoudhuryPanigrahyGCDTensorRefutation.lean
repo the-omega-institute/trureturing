@@ -1,9 +1,9 @@
-/- GID: D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation
+/- GID: D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation
    generality: I
-   mirror-B: D5/B/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation
+   mirror-B: D5/B/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/choudhury2026positivity, mathlib/module/Mathlib.RingTheory.Polynomial.Resultant.Basic]
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.claim; result=D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.result; claim=D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.claim
+   anchors: [mathlib/module/Mathlib.RingTheory.Polynomial.Resultant.Basic]
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.claim; result=D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result; claim=D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.claim
    digest: The order-five binary GCD tensor on (5, 7) has resultant 91408 below totient bound 331776. -/
 
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
@@ -20,7 +20,7 @@ four, so the resultant uses degree parameters 4 and 4.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Arith.ChoudhuryPanigrahyGCDTensorRefutation
+namespace D5.S3.Arith.GCDTensor.ChoudhuryPanigrahyGCDTensorRefutation
 
 open scoped BigOperators
 open Polynomial
@@ -234,4 +234,4 @@ theorem result : ¬ claim := by
   exact (not_le_of_gt witness_strict_reverse) (h witness witness_distinct witness_positive)
 
 end
-end D5.S3.Arith.ChoudhuryPanigrahyGCDTensorRefutation
+end D5.S3.Arith.GCDTensor.ChoudhuryPanigrahyGCDTensorRefutation

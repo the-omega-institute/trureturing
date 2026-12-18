@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.GCDTensor;
 
 internal sealed class ChoudhuryPanigrahyGCDTensorRefutationDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Arith/choudhury2026positivity");
+        LibraryNoteRef.Create("D5/L/Algebra/choudhury2026positivity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The order-five binary GCD tensor on (5, 7) has resultant 91408 below the totient bound 331776.",
@@ -19,7 +19,7 @@ internal sealed class ChoudhuryPanigrahyGCDTensorRefutationDocument : IScribeDoc
                     + "powers of the two ordinary Euler totients.")),
             Describe.Lean(
                 DescribeId.Create("choudhury-panigrahy-binary-lower-bound-refuted"),
-                DeclarationHandle.Create("D5/S3/Arith/ChoudhuryPanigrahyGCDTensorRefutation.result"),
+                DeclarationHandle.Create("D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result"),
                 H("The lower bound fails at order five and dimension two"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
