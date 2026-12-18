@@ -20,6 +20,8 @@ import Mathlib.Tactic
 import Mathlib.Topology.Algebra.Module.Star
 import D5.S3.Geometry.Clairaut.ParameterIntegration
 
+/-! The directed axis obtained from unit normal marks. -/
+
 namespace D5.S3.Geometry.Clairaut
 
 open Quaternion Filter
@@ -27,7 +29,7 @@ open scoped Quaternion Topology
 
 /-- The real component of a differentiable unit spin lift is stationary at the
 identity. Hence its scale derivative contributes no term to the divided skew jet. -/
-theorem unit_spin_real_derivative_zero {q : ℝ → ℍ[ℝ]}
+private theorem unit_spin_real_derivative_zero {q : ℝ → ℍ[ℝ]}
     (h0 : q 0 = 1) (hDiff : DifferentiableAt ℝ q 0)
     (hUnit : ∀ᶠ l in 𝓝 (0:ℝ), normSq (q l) = 1) :
     HasDerivAt (fun l => (q l).re) 0 0 := by
@@ -64,7 +66,7 @@ open scoped Quaternion Topology
 
 /-- The directed minor-arc axis of two nearby normals extends smoothly through
 zero separation when their divided displacement is nonzero in the base tangent. -/
-theorem smooth_positive_scale_connector_axis
+private theorem smooth_positive_scale_connector_axis
     {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {N₀ N₁ W : P → ℍ[ℝ]} {scale : P → ℝ} {a : P} {n : ℕ}
     (hN₀ : ContDiffAt ℝ n N₀ a) (hW : ContDiffAt ℝ n W a)
@@ -110,7 +112,7 @@ theorem smooth_positive_scale_connector_axis
 
 /-- The leading difference of two unit normal marks is tangent to the common
 base normal, so the directed connector axis can be normalized across collapse. -/
-theorem tangent_axis_of_divided_unit_normals
+private theorem tangent_axis_of_divided_unit_normals
     {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {N₀ N₁ W : ℝ × E → ℍ[ℝ]} {a : E} {n : ℕ} (hn : 0 < n)
     (hN₀ : ContDiffAt ℝ n N₀ (0,a)) (hW : ContDiffAt ℝ n W (0,a))

@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic
 import D5.S3.Geometry.Clairaut.ParameterIntegration
 
+/-! Regular Clairaut shooting and cubic transport differences. -/
+
 namespace D5.S3.Geometry.Clairaut
 
 open MeasureTheory Set
@@ -24,7 +26,7 @@ open scoped Interval
 
 /-- If two latitude graphs have equal total azimuth, the difference of their transport
 integrals is cubic in the latitude span, with coefficient given by a centered moment. -/
-theorem centered_transport_moment {d c w₀ : ℝ} {s b Δ : ℝ → ℝ}
+private theorem centered_transport_moment {d c w₀ : ℝ} {s b Δ : ℝ → ℝ}
     (hs : ContinuousOn s (Icc (0:ℝ) 1)) (hb : ContinuousOn b (Icc (0:ℝ) 1))
     (hΔ : ∀ t ∈ Icc (0:ℝ) 1, Δ t = c+d*b t)
     (hMatch : (∫ t in (0:ℝ)..1, Δ t) = 0) :
@@ -63,7 +65,7 @@ theorem centered_transport_moment {d c w₀ : ℝ} {s b Δ : ℝ → ℝ}
   ring
 
 /-- The centered quadratic moment of a unit latitude interval gives the factor (1/12). -/
-theorem centered_transport_linear_coefficient (a b : ℝ) :
+private theorem centered_transport_linear_coefficient (a b : ℝ) :
     (∫ t in (0:ℝ)..1, (a*t)*(b*t)) -
       (∫ t in (0:ℝ)..1, a*t) * (∫ t in (0:ℝ)..1, b*t) = a*b/12 := by
   have h : (fun t : ℝ => a*t*(b*t)) = fun t => (a*b)*t^2 := by
@@ -80,7 +82,7 @@ theorem centered_transport_linear_coefficient (a b : ℝ) :
 
 /-- At equal local azimuth slopes the latitude derivatives for the physical and round
 sections differ by the stated regular coefficient. -/
-theorem equal_slope_latitude_derivative_contrast {b c f m s : ℝ}
+private theorem equal_slope_latitude_derivative_contrast {b c f m s : ℝ}
     (hb : b ≠ 0) (hc : c ≠ 0) (hf : f ≠ 0) (hRadius : f = b*c-1/2) :
     m*s*((b/f)*(2 + f^2*m^2/b^2) - (1/c)*(2+c^2*m^2)) =
       m*s*(1/(f*c) - m^2/(2*b)) := by
@@ -93,7 +95,7 @@ open scoped Interval Topology
 
 /-- Two nearby latitude graphs with equal azimuth have a smooth divided
 difference of the weighted rotations across zero latitude span. -/
-theorem smooth_connector_cubic_moment
+private theorem smooth_connector_cubic_moment
     {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [ProperSpace P]
     {weight contrast : ℝ × P → ℝ} {p : P} {n : ℕ}
     (hW : ContDiffAt ℝ (n+1 : ℕ) weight (0,p))
@@ -179,7 +181,7 @@ open scoped Interval Topology
 noncomputable def kernel (b : ℝ) (f : ℝ → ℝ) (latitude p : ℝ) : ℝ :=
   b * p / (f latitude * Real.sqrt ((f latitude)^2-p^2))
 
-theorem kernel_contDiffAt {f : ℝ → ℝ} {b a p : ℝ} {n : ℕ}
+private theorem kernel_contDiffAt {f : ℝ → ℝ} {b a p : ℝ} {n : ℕ}
     (hF : ContDiffAt ℝ n f a) (hf : 0 < f a) (hp : p^2 < (f a)^2) :
     ContDiffAt ℝ n (uncurry (kernel b f)) (a,p) := by
   have hRadius := hF.comp (a,p) (contDiffAt_fst : ContDiffAt ℝ n Prod.fst (a,p))
@@ -187,7 +189,7 @@ theorem kernel_contDiffAt {f : ℝ → ℝ} {b a p : ℝ} {n : ℕ}
   exact (contDiffAt_const.mul contDiffAt_snd).div (hRadius.mul hSqrt)
     (mul_ne_zero hf.ne' (Real.sqrt_pos.mpr (sub_pos.mpr hp)).ne')
 
-theorem momentum_gain {f : ℝ → ℝ} {b a p : ℝ} (hb : 0 < b)
+private theorem momentum_gain {f : ℝ → ℝ} {b a p : ℝ} (hb : 0 < b)
     (hf : 0 < f a) (hp : p^2 < (f a)^2) :
     0 < deriv (kernel b f a) p := by
   let r := f a
@@ -211,7 +213,7 @@ theorem momentum_gain {f : ℝ → ℝ} {b a p : ℝ} (hb : 0 < b)
 
 /-- A smooth regular warped latitude graph has a smooth momentum chart for its
 signed average azimuth slope, including coincident latitude endpoints. -/
-theorem momentum_chart {f : ℝ → ℝ} {b a p : ℝ} {n : ℕ} (hn : 0 < n) (hb : 0 < b)
+private theorem momentum_chart {f : ℝ → ℝ} {b a p : ℝ} {n : ℕ} (hn : 0 < n) (hb : 0 < b)
     (hf : 0 < f a) (hp : p^2 < (f a)^2) (hF : ContDiffAt ℝ n f a) :
     ∃ momentum : ℝ × ℝ × ℝ → ℝ,
       ContDiffAt ℝ n momentum (kernel b f a p,a,a) ∧
@@ -239,15 +241,15 @@ open scoped Interval Topology
 
 abbrev ConnectorInput := ℝ × (ℝ × ℝ)
 
-def asEndpoints (z : ConnectorInput) : ℝ × ℝ × ℝ :=
+private def asEndpoints (z : ConnectorInput) : ℝ × ℝ × ℝ :=
   (z.2.1, z.2.2, z.2.2+z.1)
 
-noncomputable def slopeDifference (b c : ℝ) (f g : ℝ → ℝ)
+private noncomputable def slopeDifference (b c : ℝ) (f g : ℝ → ℝ)
     (u a p q : ℝ) : ℝ := kernel b f (a+u) p - kernel c g (a+u) q
 
 /-- Two regular latitude charts with the same normalized azimuth give an exact
 difference of frame integrals with a smooth cubic coefficient. -/
-theorem matched_latitude_connector_cubic
+private theorem matched_latitude_connector_cubic
     {b c a p q : ℝ} {f g : ℝ → ℝ} {n : ℕ}
     (hb : 0 < b) (hc : 0 < c) (hf : 0 < f a) (hg : 0 < g a)
     (hp : p^2 < (f a)^2) (hq : q^2 < (g a)^2)
@@ -377,7 +379,7 @@ private noncomputable def azimuthSlope (b p r : ℝ) : ℝ :=
 
 /-- Latitude derivative of the azimuth slope in a warped metric with constant
 meridional scale and fixed signed momentum. -/
-theorem azimuth_slope_latitude_derivative {f : ℝ → ℝ} {a u b p : ℝ}
+private theorem azimuth_slope_latitude_derivative {f : ℝ → ℝ} {a u b p : ℝ}
     (hf : HasDerivAt f u a) (hb : b ≠ 0) (hr : 0 < f a) (hp : p^2 < f a^2) :
     HasDerivAt (fun z => azimuthSlope b p (f z))
       (-azimuthSlope b p (f a) * (u/f a) *
@@ -410,7 +412,7 @@ open scoped Interval Topology
 
 noncomputable def warpedRadius (b : ℝ) (a : ℝ) : ℝ := b * Real.cos a - 1/2
 
-theorem warped_round_slope_contrast {b a p q : ℝ} (hb : 0 < b)
+private theorem warped_round_slope_contrast {b a p q : ℝ} (hb : 0 < b)
     (hf : 0 < warpedRadius b a) (hp : p^2 < (warpedRadius b a)^2)
     (hq : q^2 < (Real.cos a)^2)
     (hSlope : kernel b (warpedRadius b) a p = kernel 1 Real.cos a q) :
@@ -452,7 +454,7 @@ theorem warped_round_slope_contrast {b a p q : ℝ} (hb : 0 < b)
 
 
 /-- Every finite signed azimuth slope has a regular momentum in the angular chart. -/
-theorem exists_regular_momentum_for_azimuth {b a m : ℝ} {f : ℝ → ℝ}
+private theorem exists_regular_momentum_for_azimuth {b a m : ℝ} {f : ℝ → ℝ}
     (hb : 0 < b) (hf : 0 < f a) :
     ∃ p, p^2 < (f a)^2 ∧ kernel b f a p = m := by
   let r := f a

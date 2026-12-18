@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic
 
+/-! Joint smoothness of integrals and divided endpoint profiles. -/
+
 namespace D5.S3.Geometry.Clairaut
 
 universe u
@@ -95,7 +97,7 @@ private theorem hasFDerivAt_integral_compact_parameters
   · exact integrable_const M
   · exact (ae_restrict_mem hK.measurableSet).mono fun t ht y hy => hDiff y (hClosed hy) t ht
 
-theorem contDiffOn_integral_of_compact_parameters {v : Set ℝ} (hs : IsOpen s)
+private theorem contDiffOn_integral_of_compact_parameters {v : Set ℝ} (hs : IsOpen s)
     (hv : IsOpen v) (hK : IsCompact K) (hKv : K ⊆ v) {n : ℕ}
     (hF : ContDiffOn ℝ n (uncurry F) (s ×ˢ v)) :
     ContDiffOn ℝ n (fun x => ∫ t in K, F x t ∂μ) s := by
@@ -153,7 +155,7 @@ private theorem scaleDerivative_contDiffAt {f : ℝ → H → E} {z : ℝ × H} 
     (contDiffAt_const : ContDiffAt ℝ n (fun _ : ℝ × H => (1 : ℝ)) z)
 
 /-- Smooth division of a parameterized germ by the scale, after subtracting its value at zero. -/
-theorem exists_scale_factor {f : ℝ → H → E} {s : Set H} {r : ℝ} {n : ℕ}
+private theorem exists_scale_factor {f : ℝ → H → E} {s : Set H} {r : ℝ} {n : ℕ}
     (hs : IsOpen s) (hr : 0 < r)
     (hf : ContDiffOn ℝ (n+1 : ℕ) (uncurry f) (Ioo (-r) r ×ˢ s)) :
     ∃ q : ℝ × H → E, ContDiffOn ℝ n q (Ioo (-(r/2)) (r/2) ×ˢ s) ∧
@@ -224,7 +226,7 @@ theorem exists_divided_germ {P E : Type} [NormedAddCommGroup P] [NormedSpace ℝ
   have hLocal := hF.eventually (by simp)
   obtain ⟨u,hu,v,hv,hs⟩ := mem_nhds_prod_iff.mp hLocal
   obtain ⟨r,hr,hR⟩ := Metric.mem_nhds_iff.mp hu
-  obtain ⟨s,hSV,hOpen,hP⟩ := mem_nhds_iff.mp (inter_mem hv hZero)
+  obtain ⟨s,hSV,hOpen,hP⟩ := _root_.mem_nhds_iff.mp (inter_mem hv hZero)
   have hWin : Ioo (-r) r ⊆ u := by
     intro l hl
     apply hR
@@ -346,12 +348,6 @@ theorem intervalIntegral_factor_coalescing {F : ℝ → H → E} {a : ℝ} {p : 
   intro x y
   simp [K]
 
-theorem contDiffAt_intervalIntegral_coalescing {F : ℝ → H → E} {a : ℝ} {p : H} {n : ℕ}
-    (hF : ContDiffAt ℝ n (uncurry F) (a,p)) :
-    ContDiffAt ℝ n (fun z : ℝ × ℝ × H => ∫ t in z.1..z.2.1, F t z.2.2) (a,a,p) := by
-  obtain ⟨Q,hQ,_,heq⟩ := intervalIntegral_factor_coalescing hF
-  rw [funext heq]
-  exact (by fun_prop : ContDiffAt ℝ n (fun z : ℝ × ℝ × H => z.2.1-z.1) (a,a,p)).smul hQ
 
 end
 

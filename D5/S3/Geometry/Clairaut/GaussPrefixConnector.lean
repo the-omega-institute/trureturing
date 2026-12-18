@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import D5.S3.Geometry.Clairaut.LatitudeTransport
 import D5.S3.Geometry.Clairaut.ConnectorAxis
 
+/-! The induced and round spin comparison for a short prefix connector. -/
+
 namespace D5.S3.Geometry.Clairaut
 
 open Filter
@@ -20,7 +22,7 @@ open scoped Quaternion Topology
 
 /-- A signed axis correction with a cubic angle has an exact and jointly smooth
 divided spin lift. Its leading imaginary vector is half the angle coefficient. -/
-theorem cubic_axis_spin_correction
+private theorem cubic_axis_spin_correction
     {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {scale coefficient : P → ℝ} {axis : P → ℍ[ℝ]} {p : P} {n : ℕ}
     (hScale : ContDiffAt ℝ n scale p) (hCoeff : ContDiffAt ℝ n coefficient p)
@@ -67,7 +69,7 @@ open scoped Topology
 /-- The endpoint coordinates for the Clairaut shooting chart extend smoothly when
 both marks coalesce, as long as the limiting angular chord and latitude span
 are nonzero. The positive-length angle is the shorter angular arc. -/
-theorem smooth_prefix_connector_coordinates
+private theorem smooth_prefix_connector_coordinates
     {E H : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {a₀ a₁ slope : ℝ × E → ℝ} {w₀ w₁ direction : ℝ × E → H}
@@ -133,7 +135,7 @@ open scoped Quaternion Interval Topology
 /-- For a jointly smooth family of connector endpoints with linearly divided
 latitude span, the actual relative frame integral and its signed axis lift both
 factor through the same cubic length scale. -/
-theorem parameterized_warped_round_spin
+private theorem parameterized_warped_round_spin
     {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {b a p : ℝ} {e : E} {n : ℕ}
     {readout : ℝ × E → ConnectorInput} {span : ℝ × E → ℝ} {axis : ℝ × E → ℍ[ℝ]}
@@ -188,7 +190,7 @@ open scoped Quaternion Interval Topology
 /-- The coalescing prefix marks themselves supply the common latitude and
 azimuth endpoints. Their exact frame defect and signed axis correction admit
 smooth divided profiles in the same scale. -/
-theorem prefix_marks_clairaut_connection
+private theorem prefix_marks_clairaut_connection
     {E H : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {a₀ a₁ slope : ℝ × E → ℝ} {w₀ w₁ direction : ℝ × E → H}
