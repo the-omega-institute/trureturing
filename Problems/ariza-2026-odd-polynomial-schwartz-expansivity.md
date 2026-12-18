@@ -20,7 +20,20 @@ $\sup_{n\ge 0}\|C_P^n f\|_m=\infty$. Equation (2.1) defines $\|g\|_m$ as
 $\max_{0\le j\le m}\sup_{x\in\mathbb R}(1+|x|)^m|g^{(j)}(x)|$.
 [Question (1)](https://arxiv.org/html/2612.27181v1#S6.I1.i1) · [Definition 2.1](https://arxiv.org/html/2612.27181v1#S2.Thmtheorem1) · [Equation (2.1)](https://arxiv.org/html/2612.27181v1#S2.E1)
 
-## Resolution
+## Motivation
+
+Ariza's cubic Chebyshev example gives positive expansivity for one odd
+polynomial. The question asks whether the conclusion holds uniformly
+over symbols of every allowed odd degree.
+[Ariza, §6(1)](https://arxiv.org/html/2612.27181v1#S6.I1.i1)
+
+## Gap
+
+Surjectivity alone gives preimages but does not provide convergence
+of a backward orbit to a fixed point. For a polynomial with several
+real preimages, a coherent selection is needed for that argument.
+
+## Route
 
 The degree and parity constraints are on the natural degree of $P$.
 Polynomial evaluation has temperate growth, and the ratio $|P(x)|/|x|$
@@ -45,6 +58,15 @@ $\|f(y)-f(t)\|\le M|r^n(y)-t|$. Taking the limit makes every value of
 $f$ occur at a root of $Q-X$. The image of $f$ is therefore finite.
 It is also connected, so $f$ is constant. Schwartz decay forces zero.
 
+## Falsifier
+
+A counterexample to the source claim would give an allowed polynomial
+and a nonzero Schwartz function whose orbit is bounded in every norm
+from equation (2.1). A uniform bound on the unweighted first derivatives
+would already falsify the stronger derivative claim.
+
+## Evidence
+
 The even iterates of $C_P$ give the iterates for $Q$. For arbitrary
 real $B$ and nonzero $f$, some $n$ and $x$ satisfy
 $B<\|(C_P^n f)'(x)\|\le\|C_P^n f\|_1$. The last bound uses the actual
@@ -52,7 +74,12 @@ weight $1+|x|$ in the $j=1$ term of equation (2.1). Thus $m=1$ works
 for every $f$, including both real-valued and complex-valued functions.
 [Lean source](../D5/S3/Analysis/ArizaSchwartzExpansivity.lean)
 
-## Related work
+## Triage
+
+The affirmative theorem uses norm index one for every nonzero function
+and proves the stronger pointwise derivative statement.
+
+## ASSUMED-UNVERIFIED
 
 Henriquez-Amador and Rojas, arXiv:2608.22450v1, Theorem 7(1), use monotone
 inverse trajectories for invertible symbols under a derivative expansion
