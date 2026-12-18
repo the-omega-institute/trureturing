@@ -4,7 +4,7 @@
    mirror-E: none(waiver:ordinary-split-golden-trace-filtration)
    anchors: []
    utility: none
-   digest: A sharp logarithmic width delay controls p-power precision in ordinary norm trace quotients. -/
+   digest: A logarithmic width bound gives sufficient p-power precision in ordinary norm trace quotients. -/
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Nat.Prime.Pow
 import Mathlib.Algebra.BigOperators.Ring.Finset

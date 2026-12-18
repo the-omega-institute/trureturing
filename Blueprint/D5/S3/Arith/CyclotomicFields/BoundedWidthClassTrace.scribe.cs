@@ -4,8 +4,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.CyclotomicFields;
 internal sealed class BoundedWidthClassTraceDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Bounded ordinary class width gives sharp p-power norm stabilization",
-        H("Bounded ordinary class width gives sharp p-power norm stabilization"), Blocks(
+        "Bounded ordinary class width gives a sufficient p-power norm precision threshold",
+        H("Bounded ordinary class width gives a sufficient p-power norm precision threshold"), Blocks(
             Describe.Lean(DescribeId.Create("wss-width-compensates-digit"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/BoundedWidthClassTrace.width_compensates"),
                 H("Every extra coefficient valuation digit costs a full nilpotent block"),
@@ -18,9 +18,9 @@ internal sealed class BoundedWidthClassTraceDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A block of r powers of the rotation minus identity gains one p-digit. The exact binomial identity supplies the coefficient valuation bound. Combining them term by term makes the trace a p to the j minus s multiple, with no assumption about cancellation between coefficients."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-width-norm-precision"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/BoundedWidthClassTrace.norm_precision_core"),
-                H("The ordinary norm preserves the full p-power truncation after the sharp delay"),
+                H("The ordinary norm preserves the p-power truncation at the certified precision"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Given the arithmetic norm quotient by the indicated trace, surjectivity and the trace precision give the exact pullback criterion for divisibility by any p-power of height h at j at least h plus s. In the actual tower norm commutes with reflection. An abstract cyclic signed monomial model meets the ordinary genus requirement and fails one level earlier; it is not a realized number field."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Given the arithmetic norm quotient by the indicated trace, surjectivity and the trace precision give the exact pullback criterion for divisibility by any p-power of height h at j at least h plus s."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("wss-width-stop-minus-growth"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/BoundedWidthClassTrace.norm_stops_if_lower_exponent"),
                 H("A finite p-primary group cannot hide a new digit beyond a vanished one"),
