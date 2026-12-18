@@ -3,7 +3,6 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 import Reg.Support.UniverseSingleReadout
 import Mathlib.Algebra.Field.ULift
-import Mathlib.Algebra.Order.Ring.InjSurj
 
 /-! Source-realized audits of the backward reading on an edge. The first registration reads the
 equation `(edgeBack lam)^[n] t = 1` in the disjunctive hypothesis of the hitting criterion; the
@@ -261,7 +260,7 @@ private abbrev arena : Arena where
     {lam : F}, r.readout () ⟨F, field, order⟩ lam = true → ∀ (m : ℕ),
       lam ^ m * (1 + lam ^ 2) = 1 → ∀ {t : F},
       (∃ n, ((edgeBack lam)^[n] t = 2 ∨ (edgeBack lam)^[n] t = lam ∨
-        ∃ k ≤ m + 1, (edgeBack lam)^[n] t * (1 - lam) = lam ^ k * (1 + lam) - lam)) →
+        ∃ k, (edgeBack lam)^[n] t * (1 - lam) = lam ^ k * (1 + lam) - lam)) →
       ¬ EdgeVertex lam t
 
 /-- For the constant `0` and `m = 0` the relation `0 ^ 0 * (1 + 0 ^ 2) = 1` holds, and the
