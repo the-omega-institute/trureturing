@@ -19,19 +19,21 @@ internal sealed class RelativeBandRecoveryDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Let Q, L and R be probabilities on [a,b], with a > 0. "
-                        + "Suppose L is carried by [l₁,l₂] and R by [r₁,r₂], where a ≤ l₁ and l₂ ≤ r₁. "
-                        + "Take m ≥ 0 and 0 ≤ η ≤ 1, with mL ≤ ηQ and mR ≤ ηQ.")),
+                        + "Suppose L is carried by [l₁,l₂] and R by [r₁,r₂], with l₂ ≤ r₁. "
+                        + "Take m ≥ 0 and finite η ≥ 0, with mL ≤ min(η,1)Q and mR ≤ ηQ.")),
                     Paragraph(Text(
                         "The measure A = Q − mL + mR is a probability between (1−η)Q and (1+η)Q. "
                         + "For every real Q-integrable readout, its integral against A minus its integral against Q "
                         + "is m times the difference between the integrals against R and L.")),
                     Paragraph(Text(
-                        "At every nonnegative threshold t, integrating the kernel max(1−t/w,0) "
-                        + "gives a survival increase between zero and m(r₂−l₁)/r₂. The factor (r₂−l₁)/r₂ "
-                        + "is the maximal oscillation of the kernel on [l₁,r₂] over nonnegative thresholds. "
-                        + "Throughout [l₂,r₁), the difference of the strict upper tails equals m.")),
+                        "Write Kₜ(w) = max(1−t/w,0), lo = max(a,l₁), and hi = min(b,r₂). "
+                        + "At every nonnegative threshold t the survival increase is at least "
+                        + "m(Kₜ(r₁)−Kₜ(l₂)) and at most m(Kₜ(hi)−Kₜ(lo)). "
+                        + "The uniform upper bound m(hi−lo)/hi follows by maximizing the kernel "
+                        + "oscillation over t. The difference of the strict upper tails equals m throughout [l₂,r₁).")),
                     Paragraph(Text(
-                        "The two transferred measures have equal mass. For t in the separating gap, L "
+                        "The two transferred measures have equal mass. The bound on mL ensures it can be removed from Q. "
+                        + "The finite cap on mR preserves integrability of Q-integrable readouts. For t in the separating gap, L "
                         + "contributes zero to the strict upper tail and R contributes all its mass. "
                         + "When m = 0 the transfer gives A = Q. When l₂ = r₁ the gap is empty."))),
                 DescribeRole.Theorem))));

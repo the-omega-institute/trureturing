@@ -26,11 +26,11 @@ private def rejected : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law V := ∀ {a b l₁ l₂ r₁ r₂ m : ℝ}
-    (_ha : 0 < a) (_hal : a ≤ l₁) (_hLR : l₂ ≤ r₁)
+    (_ha : 0 < a) (_hLR : l₂ ≤ r₁)
     (_hm : 0 ≤ m) (Q left right : Measure (Icc a b))
     [IsProbabilityMeasure Q] [IsProbabilityMeasure left] [IsProbabilityMeasure right]
-    {η : ℝ≥0∞} (_hη : η ≤ 1)
-    (_hL : ENNReal.ofReal m • left ≤ η • Q)
+    {η : ℝ≥0∞} (_hη : η ≠ ∞)
+    (_hL : ENNReal.ofReal m • left ≤ min η 1 • Q)
     (_hR : ENNReal.ofReal m • right ≤ η • Q)
     (_hLSupport : ∀ᵐ x ∂left, x.1 ∈ Icc l₁ l₂)
     (_hRSupport : ∀ᵐ x ∂right, x.1 ∈ Icc r₁ r₂),
@@ -40,8 +40,13 @@ private abbrev arena : Arena where
       (∀ f : Icc a b → ℝ, Integrable f Q →
         (∫ x, f x ∂A) - (∫ x, f x ∂Q) =
           m * ((∫ x, f x ∂right) - (∫ x, f x ∂left))) ∧
-      (∀ t ≥ 0, 0 ≤ survival A t - survival Q t ∧
-        survival A t - survival Q t ≤ m * ((r₂ - l₁) / r₂)) ∧
+      (∀ t ≥ 0,
+        let K := fun w : ℝ => max (1 - t / w) 0
+        let lo := max a l₁
+        let hi := min b r₂
+        m * (K r₁ - K l₂) ≤ survival A t - survival Q t ∧
+        survival A t - survival Q t ≤ m * (K hi - K lo) ∧
+        survival A t - survival Q t ≤ m * ((hi - lo) / hi)) ∧
       ∀ t ∈ Ico l₂ r₁, V.readout () () (tail A t - tail Q t) m
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -54,7 +59,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     (ae_dirac_iff (measurable_subtype_coe measurableSet_Icc)).2 ⟨le_rfl, le_rfl⟩
   obtain ⟨_, _, _, _, _, _, _, hFalse⟩ := h
     (a := 1) (b := 2) (l₁ := 1) (l₂ := 1) (r₁ := 2) (r₂ := 2) (m := 0)
-    zero_lt_one le_rfl (by norm_num) le_rfl
+    zero_lt_one (by norm_num) le_rfl
     (Measure.dirac l) (Measure.dirac l) (Measure.dirac r)
     (η := 0) (by simp) (by simp) (by simp) hl hr
   exact hFalse 1 ⟨le_rfl, by norm_num⟩
@@ -96,7 +101,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg", "body", "body", "fn", "fn"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

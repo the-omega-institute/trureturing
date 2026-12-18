@@ -66,11 +66,13 @@ private theorem survivalBand {a b l r t : ℝ} (ha : 0 < a) (hal : a ≤ l)
     max (1 - t / l) 0 ≤ survival μ t ∧ survival μ t ≤ max (1 - t / r) 0 := by
   have hInt := survivalIntegrable ha μ ht
   constructor
-  · simpa only [survival, integral_const, Measure.real_def, measure_univ, ENNReal.toReal_one, one_smul] using
+  · simpa only [survival, integral_const, Measure.real_def, measure_univ,
+      ENNReal.toReal_one, one_smul] using
       integral_mono_ae (integrable_const (max (1 - t / l) 0)) hInt (by
         filter_upwards [hsupport] with x hx
         exact sub_nonneg.mp (survivalKernel_swing ha hal hx.1 ht).1)
-  · simpa only [survival, integral_const, Measure.real_def, measure_univ, ENNReal.toReal_one, one_smul] using
+  · simpa only [survival, integral_const, Measure.real_def, measure_univ,
+      ENNReal.toReal_one, one_smul] using
       integral_mono_ae hInt (integrable_const (max (1 - t / r) 0)) (by
         filter_upwards [hsupport] with x hx
         exact sub_nonneg.mp (survivalKernel_swing ha x.2.1 hx.2 ht).1)
@@ -78,11 +80,11 @@ private theorem survivalBand {a b l r t : ℝ} (ha : 0 < a) (hal : a ≤ l)
 /-- Moving mass between two ordered bands preserves relative measure bounds and
 gives the transferred mass as the strict-tail discrepancy on the gap. -/
 theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂ m : ℝ}
-    (ha : 0 < a) (hal : a ≤ l₁) (hLR : l₂ ≤ r₁)
+    (ha : 0 < a) (hLR : l₂ ≤ r₁)
     (hm : 0 ≤ m) (Q left right : Measure (Icc a b))
     [IsProbabilityMeasure Q] [IsProbabilityMeasure left] [IsProbabilityMeasure right]
-    {η : ℝ≥0∞} (hη : η ≤ 1)
-    (hL : ENNReal.ofReal m • left ≤ η • Q)
+    {η : ℝ≥0∞} (hη : η ≠ ∞)
+    (hL : ENNReal.ofReal m • left ≤ min η 1 • Q)
     (hR : ENNReal.ofReal m • right ≤ η • Q)
     (hLSupport : ∀ᵐ x ∂left, x.1 ∈ Icc l₁ l₂)
     (hRSupport : ∀ᵐ x ∂right, x.1 ∈ Icc r₁ r₂) :
@@ -92,23 +94,33 @@ theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂
       (∀ f : Icc a b → ℝ, Integrable f Q →
         (∫ x, f x ∂A) - (∫ x, f x ∂Q) =
           m * ((∫ x, f x ∂right) - (∫ x, f x ∂left))) ∧
-      (∀ t ≥ 0, 0 ≤ survival A t - survival Q t ∧
-        survival A t - survival Q t ≤ m * ((r₂ - l₁) / r₂)) ∧
+      (∀ t ≥ 0,
+        let K := fun w : ℝ => max (1 - t / w) 0
+        let lo := max a l₁
+        let hi := min b r₂
+        m * (K r₁ - K l₂) ≤ survival A t - survival Q t ∧
+        survival A t - survival Q t ≤ m * (K hi - K lo) ∧
+        survival A t - survival Q t ≤ m * ((hi - lo) / hi)) ∧
       ∀ t ∈ Ico l₂ r₁, tail A t - tail Q t = m := by
-  have hLL : l₁ ≤ l₂ := by
-    obtain ⟨_, hx⟩ := hLSupport.exists
+  let lo := max a l₁
+  let hi := min b r₂
+  have hLS : ∀ᵐ x ∂left, x.1 ∈ Icc lo l₂ :=
+    hLSupport.mono fun x hx => ⟨max_le x.2.1 hx.1, hx.2⟩
+  have hRS : ∀ᵐ x ∂right, x.1 ∈ Icc r₁ hi :=
+    hRSupport.mono fun x hx => ⟨hx.1, le_min x.2.2 hx.2⟩
+  have hLL : lo ≤ l₂ := by
+    obtain ⟨_, hx⟩ := hLS.exists
     exact hx.1.trans hx.2
-  have hRR : r₁ ≤ r₂ := by
-    obtain ⟨_, hx⟩ := hRSupport.exists
+  have hRR : r₁ ≤ hi := by
+    obtain ⟨_, hx⟩ := hRS.exists
     exact hx.1.trans hx.2
   let P := ENNReal.ofReal m • left
   let N := ENNReal.ofReal m • right
-  have hηQ : η • Q ≤ Q := by
+  have hPQ : P ≤ Q := by
+    refine hL.trans ?_
     intro s
     rw [Measure.smul_apply, smul_eq_mul]
-    exact mul_le_of_le_one_left' hη
-  have hPQ : P ≤ Q := hL.trans hηQ
-  have hNQ : N ≤ Q := hR.trans hηQ
+    exact mul_le_of_le_one_left' (min_le_right _ _)
   let _ : IsFiniteMeasure P := isFiniteMeasure_of_le Q hPQ
   let C := Q - P
   have hC : C + P = Q := Measure.sub_add_cancel_of_le hPQ
@@ -116,11 +128,15 @@ theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂
     rw [← hC]
     exact Measure.le_add_right le_rfl
   have hLow : (1 - η) • Q ≤ C := by
-    apply Measure.le_of_add_le_add_left (μ := P)
-    calc
-      P + (1 - η) • Q ≤ η • Q + (1 - η) • Q := add_le_add_left hL _
-      _ = Q := by rw [← add_smul, add_comm η, tsub_add_cancel_of_le hη, one_smul]
-      _ = P + C := by rw [add_comm P, hC]
+    by_cases hηone : η ≤ 1
+    · have hL' : P ≤ η • Q := by simpa only [min_eq_left hηone] using hL
+      apply Measure.le_of_add_le_add_left (μ := P)
+      calc
+        P + (1 - η) • Q ≤ η • Q + (1 - η) • Q := add_le_add_left hL' _
+        _ = Q := by rw [← add_smul, add_comm η, tsub_add_cancel_of_le hηone, one_smul]
+        _ = P + C := by rw [add_comm P, hC]
+    · rw [tsub_eq_zero_of_le (le_of_not_ge hηone), zero_smul]
+      exact C.zero_le
   have hPtotal : P univ = N univ := by
     simp [P, N, Measure.smul_apply]
   have hProb : IsProbabilityMeasure (C + N) := by
@@ -135,7 +151,7 @@ theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂
         m * ((∫ x, f x ∂right) - (∫ x, f x ∂left)) := by
     have hCInt := hf.mono_measure hCQ
     have hPInt := hf.mono_measure hPQ
-    have hNInt := hf.mono_measure hNQ
+    have hNInt := (hf.smul_measure hη).mono_measure hR
     rw [integral_add_measure hCInt hNInt, ← hC, integral_add_measure hCInt hPInt]
     rw [show (∫ x, f x ∂N) = m * ∫ x, f x ∂right by
         change (∫ x, f x ∂(ENNReal.ofReal m • right)) = _
@@ -148,13 +164,15 @@ theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂
   · intro t ht
     have hEq := hRead (fun x => max (1 - t / x.1) 0) (survivalIntegrable ha Q ht)
     change survival (C + N) t - survival Q t = m * (survival right t - survival left t) at hEq
+    dsimp only
     rw [hEq]
-    have hLeft := survivalBand ha hal ht left hLSupport
-    have har : a ≤ r₁ := hal.trans (hLL.trans hLR)
-    have hRight := survivalBand ha har ht right hRSupport
-    have hGap := (survivalKernel_swing ha (hal.trans hLL) hLR ht).1
-    have hSpan := (survivalKernel_swing ha hal (hLL.trans (hLR.trans hRR)) ht).2
-    exact ⟨mul_nonneg hm (by linarith [hRight.1, hLeft.2]),
+    have haLo : a ≤ lo := le_max_left _ _
+    have hLeft := survivalBand ha haLo ht left hLS
+    have har : a ≤ r₁ := haLo.trans (hLL.trans hLR)
+    have hRight := survivalBand ha har ht right hRS
+    have hSpan := (survivalKernel_swing ha haLo (hLL.trans (hLR.trans hRR)) ht).2
+    exact ⟨mul_le_mul_of_nonneg_left (by linarith [hRight.1, hLeft.2]) hm,
+      mul_le_mul_of_nonneg_left (by linarith [hLeft.1, hRight.2]) hm,
       mul_le_mul_of_nonneg_left (by linarith [hLeft.1, hRight.2]) hm⟩
   · intro t ht
     have hlstep : (fun x : Icc a b => step t x.1) =ᵐ[left] fun _ => 0 := by
