@@ -911,21 +911,20 @@ private theorem sedenion_nullity (i j : Index 3) :
   cases he : exceptional i j <;> simp_all
   omega
 
-private theorem sedenion_zero_divisor (r : Index 4) :
-    left (1 : Index 4) 10 r 4 - left (1 : Index 4) 10 r 15 = 0 := by
-  apply sub_eq_zero.mpr
-  change (((if r = 5 then 1 else 0) + (if r = 14 then -1 else 0) : Int) : ℚ) =
-    (((if r = 14 then -1 else 0) + (if r = 5 then 1 else 0) : Int) : ℚ)
-  exact congrArg (fun z : Int => (z : ℚ)) (add_comm _ _)
-
-private theorem signed_zero_product :
-    multiply (axis (1 : Index 4) + axis 10) (axis 4 - axis 15) = 0 := by
-  have haxis (k : Index 4) : axis k = Pi.single k (1 : ℚ) := by
+private theorem discarded_column_kernel {n : Nat} (a b k : Index n) (hab : a ≠ b)
+    (hk : keep a b k = false) :
+    multiply (axis a + axis b) ((scale a b k : ℚ) • axis (partner a b k) - axis k) = 0 := by
+  have haxis (j : Index n) : axis j = Pi.single j (1 : ℚ) := by
     ext r
     simp [axis, Pi.single_apply]
-  rw [← left_is_multiply, haxis, haxis, Matrix.mulVec_sub, Matrix.mulVec_single_one,
-    Matrix.mulVec_single_one]
-  exact funext sedenion_zero_divisor
+  rw [← left_is_multiply, haxis, haxis, Matrix.mulVec_sub, Matrix.mulVec_smul,
+    Matrix.mulVec_single_one, Matrix.mulVec_single_one]
+  funext r
+  apply sub_eq_zero.mpr
+  have h := ((sparse_pair_geometry a b hab).2 r k).2
+  simp only [coefficient, target, hk, Bool.false_eq_true, ↓reduceIte] at h
+  simp only [Pi.smul_apply, smul_eq_mul, Matrix.col_apply, left]
+  exact_mod_cast h.symm
 
 private theorem tensor_rank
     {M N P Q : Type} [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [AddCommGroup Q]
@@ -988,8 +987,11 @@ theorem sedenion_statistics :
         (if exceptional i j then 2368 else 0)) ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2 = true)).card = 42 ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => !exceptional ij.1 ij.2 = true)).card = 22 ∧
-    multiply (axis (1 : Index 4) + axis 10) (axis 4 - axis 15) = 0 :=
-  ⟨fun i j => ⟨sedenion_nullity i j, tensor_cube_rank i j, tensor_cube_nullity i j⟩, sedenion_count.1,
-    sedenion_count.2, signed_zero_product⟩
+    multiply (axis (1 : Index 4) + axis 10) (axis 4 - axis 15) = 0 := by
+  refine ⟨fun i j => ⟨sedenion_nullity i j, tensor_cube_rank i j, tensor_cube_nullity i j⟩,
+    sedenion_count.1, sedenion_count.2, ?_⟩
+  have h := discarded_column_kernel (1 : Index 4) 10 15 (by decide) rfl
+  simpa only [show partner (1 : Index 4) 10 15 = 4 by rfl,
+    show (scale (1 : Index 4) 10 15 : ℚ) = 1 by rfl, one_smul] using h
 
 end CayleyDicksonRank
