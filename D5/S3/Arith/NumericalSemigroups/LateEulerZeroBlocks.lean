@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/ciolan2021cyclotomicexponents, lit/byszewskigraffward2021doldsequences]
+   anchors: []
    utility: none
    digest: Arbitrarily late degree-length blocks of zero Euler exponents constrain the inverse-root modes. -/
 
@@ -91,12 +91,12 @@ private theorem norm_moments_at_zero {r : ℕ} {u : Fin r → ℂ} {m : Fin r �
       gcongr
       exact_mod_cast (card_erase_le.trans (Nat.card_divisors_le_self n))
 
-/-- For distinct modes with positive multiplicities, recurring zero windows
-as long as the total multiplicity rule out any mode of modulus greater than one. -/
+/-- For distinct modes with positive multiplicities, arbitrarily late zero blocks
+of length equal to the number of modes rule out any mode of modulus greater than one. -/
 theorem norm_modes_le_one_of_late_zero_blocks {r : ℕ} (u : Fin r → ℂ)
     (m : Fin r → ℕ) (hu : Function.Injective u) (hm : ∀ i, 0 < m i)
     {e : ℕ → ℤ} (h : ∀ n > 0, moments u m n = ∑ j ∈ n.divisors, (j : ℂ) * (e j : ℂ))
-    (hz : LateZeroBlocks e (∑ i, m i)) : ∀ i, ‖u i‖ ≤ 1 := by
+    (hz : LateZeroBlocks e r) : ∀ i, ‖u i‖ ≤ 1 := by
   classical
   by_contra! hlarge
   obtain ⟨i, hi⟩ := hlarge
@@ -108,9 +108,6 @@ theorem norm_modes_le_one_of_late_zero_blocks {r : ℕ} (u : Fin r → ℂ)
   have hM : 1 < M := lt_of_not_ge fun h => hR.not_ge (Real.sqrt_le_one.mp h)
   have hMR : M ^ 2 = R := Real.sq_sqrt (by linarith)
   have huM : ∀ i, ‖u i‖ ≤ M ^ 2 := fun i => hMR ▸ hk i (mem_univ _)
-  have hr : r ≤ ∑ i, m i := by
-    simpa using (sum_le_sum (s := (univ : Finset (Fin r))) fun i _ => hm i :
-      ∑ _i : Fin r, 1 ≤ ∑ i, m i)
   choose N hN hzero using hz
   have hNt : Tendsto N atTop atTop :=
     tendsto_atTop_mono (fun b => (le_max_right 1 b).trans (hN b)) tendsto_id
@@ -128,7 +125,7 @@ theorem norm_modes_le_one_of_late_zero_blocks {r : ℕ} (u : Fin r → ℂ)
       ‖V (A b) j‖ ≤ ((∑ i, m i : ℕ) : ℝ) * M ^ (j : ℕ) *
         ((N b : ℝ) * (M⁻¹) ^ N b + (j : ℝ) * (M⁻¹) ^ N b) := by
     have hn : 0 < N b + (j : ℕ) := by have := hN b; omega
-    have hb := norm_moments_at_zero h hM.le huM hn (hzero b j (j.isLt.trans_le hr))
+    have hb := norm_moments_at_zero h hM.le huM hn (hzero b j j.isLt)
     rw [hVa, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (by linarith : 0 < R)]
     refine (div_le_div_of_nonneg_right hb (by positivity)).trans_eq ?_
@@ -217,12 +214,12 @@ theorem exponent_eq_zero_of_bounded_moments {a : ℕ → ℂ} {e : ℕ → ℤ} 
   have : (↑(2 * n.sqrt) : ℝ) * (d : ℝ) < n := by exact_mod_cast hstrict
   linarith
 
-/-- The prescribed window is exactly the total multiplicity, including degree zero. -/
+/-- Late zero blocks of distinct-mode length force the integer exponents to vanish above
+four times the square of the total multiplicity. -/
 theorem exponent_eq_zero_of_late_zero_blocks {r : ℕ} (u : Fin r → ℂ) (m : Fin r → ℕ)
     (hu : Function.Injective u) (hm : ∀ i, 0 < m i) {e : ℕ → ℤ}
     (h : ∀ n > 0, moments u m n = ∑ j ∈ n.divisors, (j : ℂ) * (e j : ℂ))
-    (hz : LateZeroBlocks e (∑ i, m i)) {n : ℕ} (hn : 4 * (∑ i, m i) ^ 2 < n) :
-    e n = 0 := by
+    (hz : LateZeroBlocks e r) {n : ℕ} (hn : 4 * (∑ i, m i) ^ 2 < n) : e n = 0 := by
   apply exponent_eq_zero_of_bounded_moments h _ hn
   intro j _
   simpa using norm_moments_le u m (norm_modes_le_one_of_late_zero_blocks u m hu hm h hz) j

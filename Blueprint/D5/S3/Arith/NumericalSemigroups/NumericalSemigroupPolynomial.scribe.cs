@@ -28,7 +28,7 @@ internal sealed class NumericalSemigroupPolynomialDocument : IScribeDocumentDefi
                 DeclarationHandle.Create("D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.constantCoeff_semigroupPolynomial"),
                 H("constantCoeff_semigroupPolynomial"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Semigroups/ciolan2021cyclotomicexponents")),
-                Blocks(Paragraph(Text("For a cofinite additive submonoid and a conductor bound, the constant coefficient equals one because zero belongs to the submonoid."))),
+                Blocks(Paragraph(Text("For every additive submonoid of ℕ and every cutoff B, the finite gap polynomial has constant coefficient one. Zero belongs to the submonoid, so every monomial in the gap sum has positive degree."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("numericalsemigrouppolynomial-eval-one-semigrouppolynomial"),
                 DeclarationHandle.Create("D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.eval_one_semigroupPolynomial"),

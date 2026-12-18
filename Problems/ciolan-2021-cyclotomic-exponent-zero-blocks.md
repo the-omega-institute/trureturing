@@ -44,15 +44,17 @@ criterion and finite support define the same class.
 
 ## Route
 
-Factor the monic reverse over $\mathbb C$. Its distinct roots $u_i$ have
-positive multiplicities $m_i$ summing to $d$. The negative formal
+Factor the monic reverse over $\mathbb C$. Its $r$ distinct roots $u_i$ have
+positive multiplicities $m_i$ summing to $d$, so $r\le d$. The negative formal
 logarithmic derivative of $P_S$ gives
 $a_n=\sum_i m_i u_i^n=\sum_{j\mid n}j e_j$ for $n>0$. If the maximum
 modulus $R$ exceeds one, Möbius inversion at a zero exponent bounds
 $|a_n|$ by $ndR^{n/2}$ because the sum contains only proper divisors.
-Divide a late window by $R^N$ and apply the inverse Vandermonde map.
-The normalized coefficients would tend to zero, contradicting the
-constant positive norm of a maximal mode. Hence $|a_n|\le d$.
+Use the first $r$ exponents of each late degree-length block. Normalize the
+corresponding moments by $R^N$ and apply the inverse Vandermonde map to the
+$r$ readings. The normalized mode coefficients would tend to zero,
+contradicting the constant positive norm of a maximal mode. Hence
+$|a_n|\le d$, with $d$ counting multiplicities.
 
 The bounded-Dold argument of Byszewski–Graff–Ward, Lemma 2.8, credited to
 Babenko and Bogatyĭ, gives finite support. The divisor pair bound
@@ -60,7 +62,9 @@ $\tau(n)\le2\sqrt n$ gives the explicit cutoff $e_n=0$ for $n>4d^2$.
 With finite support, the integral Euler factor laws clear the Euler denominators in $\mathbb Z[x]$.
 Every normalized irreducible factor then divides a binomial $x^j-1$
 and is a cyclotomic polynomial. Evaluation at one excludes $\Phi_1$,
-and the constant coefficient fixes the unit. For $d=0$, $P_S=1$ and
+and the constant coefficient fixes the unit. The finite gap formula gives
+constant coefficient one for every cutoff since zero belongs to $S$.
+For $d=0$, $P_S=1$ and
 the product is empty.
 [Lemma 2.8](https://arxiv.org/pdf/2007.04031v4#page=8) · [Proposition 2.4](https://arxiv.org/pdf/2101.08826v1#page=4)
 
@@ -72,11 +76,12 @@ cyclotomic factorization, would refute the corresponding conclusion.
 
 ## Evidence
 
-The Lean proof uses arbitrary cofinite additive submonoids, arbitrary
-conductor bounds and the actual coefficientwise Euler representation.
-It concludes equality in $\mathbb Z[x]$ to a finite product of positive
+The Lean proof works for the finite-gap polynomial of any additive
+submonoid and cutoff, given its coefficientwise Euler representation.
+For a cofinite submonoid, choosing a conductor bound identifies the finite-gap
+polynomial with $P_S$. The conclusion is equality in $\mathbb Z[x]$ to a finite product of positive
 powers of positive-index cyclotomic polynomials.
-[Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
+[Mode estimate and cutoff](../Blueprint/D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks.md) · [Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
 
 ## Triage
 

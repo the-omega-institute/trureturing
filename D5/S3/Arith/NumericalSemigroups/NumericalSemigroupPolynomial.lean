@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/ciolan2021cyclotomicexponents]
+   anchors: []
    utility: none
    digest: A finite gap formula gives the numerical semigroup polynomial and its Hilbert series. -/
 
@@ -49,14 +49,20 @@ theorem coe_semigroupPolynomial (M : AddSubmonoid ℕ) (B : ℕ)
   change 1 + (X - 1) * gaps = 1 - (1 - X) * gaps
   ring
 
-/-- A numerical semigroup polynomial has constant coefficient one. -/
-theorem constantCoeff_semigroupPolynomial (M : AddSubmonoid ℕ) (B : ℕ)
-    (hB : ∀ n ≥ B, n ∈ M) :
+/-- The finite gap polynomial has constant coefficient one for every cutoff. -/
+theorem constantCoeff_semigroupPolynomial (M : AddSubmonoid ℕ) (B : ℕ) :
     constantCoeff (semigroupPolynomial M B : ℤ⟦X⟧) = 1 := by
-  rw [coe_semigroupPolynomial M B hB]
-  rw [map_mul, map_sub, map_one, constantCoeff_X, sub_zero, one_mul,
-    ← coeff_zero_eq_constantCoeff_apply]
-  simp [hilbert, M.zero_mem]
+  classical
+  have hgap : ∀ n ∈ (range B).filter (fun n => n ∉ M), n ≠ 0 := by
+    intro n hn he
+    subst n
+    exact (mem_filter.mp hn).2 M.zero_mem
+  rw [← Polynomial.coeToPowerSeries.ringHom_apply]
+  simp only [semigroupPolynomial, map_add, map_mul, map_one, map_sub, map_sum, map_pow,
+    Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_X, constantCoeff_X]
+  have hs : ∑ n ∈ (range B).filter (fun n => n ∉ M), (0 : ℤ) ^ n = 0 :=
+    sum_eq_zero fun n hn => zero_pow (hgap n hn)
+  rw [hs, mul_zero, add_zero]
 
 /-- The value at one is independent of the gaps. -/
 theorem eval_one_semigroupPolynomial (M : AddSubmonoid ℕ) (B : ℕ) :

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/NumericalSemigroups/FiniteEulerCyclotomic
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/ciolan2021cyclotomicexponents]
+   anchors: []
    utility: none
    digest: A finite Euler ledger of a normalized integral polynomial gives an actual cyclotomic product. -/
 
@@ -77,12 +77,14 @@ private theorem factor_eq_cyclotomic {p : Polynomial ℤ} (hp : p.eval 1 ≠ 0)
   exact ⟨d, by omega, he⟩
 
 /-- The finite-support implication of Proposition 2.4. The evaluation at one
-excludes the factor of index one, and the constant term fixes the unit. -/
+excludes the factor of index one. The represented constant term fixes the unit. -/
 theorem isCyclotomic_of_finite_euler_ledger {p : Polynomial ℤ}
-    (hp : p.coeff 0 = 1) (hp1 : p.eval 1 ≠ 0)
+    (hp1 : p.eval 1 ≠ 0)
     {c : ℕ → ℤ} (hc : Represents (p : ℤ⟦X⟧) c)
     {N : ℕ} (hN : ∀ i ≥ N, c i = 0) : IsCyclotomic p := by
   classical
+  have hp : p.coeff 0 = 1 := by
+    simpa [ledgerProduct] using (hc 0 0 (Nat.le_refl 0)).symm
   have hp0 : p ≠ 0 := by rintro rfl; simp at hp
   let factors := normalizedFactors p
   have hfactor (q : Polynomial ℤ) (hq : q ∈ factors) :

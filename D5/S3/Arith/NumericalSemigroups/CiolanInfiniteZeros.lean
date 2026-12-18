@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/ciolan2021cyclotomicexponents]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim; result=D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result; claim=D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim
    digest: The Ciolan infinite-zero suggestion fails for a parametric family of numerical semigroups. -/
 
@@ -84,9 +84,14 @@ private theorem residue_unique {k a b t u : ℕ} (hk : Nat.Coprime k 3)
   subst b
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (Nat.zero_lt_of_lt ha) (Nat.add_left_cancel h)⟩
 
+private theorem ne_zero_of_coprime_three {k : ℕ} (hc : Nat.Coprime k 3) : k ≠ 0 := by
+  rintro rfl
+  exact (by decide : ¬ Nat.Coprime 0 3) hc
+
 /-- The family has conductor at most 6 * k. -/
-theorem mem_S_of_large {k n : ℕ} (hk : 0 < k) (hc : Nat.Coprime k 3)
+theorem mem_S_of_large {k n : ℕ} (hc : Nat.Coprime k 3)
     (hn : 6 * k ≤ n) : n ∈ S k := by
+  have hk := (ne_zero_of_coprime_three hc).pos
   let residue (a : Fin k) : Fin k := ⟨(3 * a.val) % k, Nat.mod_lt _ hk⟩
   have hinj : Function.Injective residue := by
     intro a b h
@@ -172,10 +177,11 @@ private theorem geom_identity (k : ℕ) :
   linear_combination -(geom_sum_mul ((X : ℤ⟦X⟧) ^ 3) k)
 
 /-- Division-free form of the semigroup-polynomial identity for the family. -/
-theorem polynomial_identity (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) :
+theorem polynomial_identity (k : ℕ) (hc : Nat.Coprime k 3) :
     let x : Polynomial ℤ := Polynomial.X
     ((1 - x ^ 3) * (1 - x ^ k)) * semigroupPolynomial (S k) (6 * k) =
       ((1 - x) * (1 - x ^ (3 * k))) * (1 - x ^ k + x ^ (3 * k)) := by
+  have hk := ne_zero_of_coprime_three hc
   dsimp
   apply Polynomial.coe_injective ℤ
   simp only [Polynomial.coe_mul, Polynomial.coe_sub, Polynomial.coe_one,
@@ -191,7 +197,7 @@ theorem polynomial_identity (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) :
       Polynomial.coe_pow, map_add, map_pow] at h
     rw [← pow_mul, Nat.mul_comm k 3] at h
     exact h
-  rw [coe_semigroupPolynomial _ _ (fun _ => mem_S_of_large hk.pos hc), hilbert_S k hk hc]
+  rw [coe_semigroupPolynomial _ _ (fun _ => mem_S_of_large hc), hilbert_S k hk hc]
   calc
     _ = ((1 - X) * ((1 - X ^ 3) * ∑ a ∈ range k, X ^ (3 * a))) *
         ((1 - X ^ k) * expand k hk (hilbert T)) := by ring
@@ -300,13 +306,13 @@ private theorem ledger_spec (f : ℤ⟦X⟧) (h : constantCoeff f = 1) :
     Represents f (ledger f h) :=
   (Classical.choose_spec (unique_primitive_euler_ledger f h)).1
 
-private def ledgerS (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) : ℕ → ℤ :=
+private def ledgerS (k : ℕ) (_hk : k ≠ 0) (_hc : Nat.Coprime k 3) : ℕ → ℤ :=
   ledger (semigroupPolynomial (S k) (6 * k))
-    (constantCoeff_semigroupPolynomial _ _ (fun _ => mem_S_of_large hk.pos hc))
+    (constantCoeff_semigroupPolynomial _ _)
 
 private def ledgerT : ℕ → ℤ :=
   ledger (semigroupPolynomial T 3)
-    (constantCoeff_semigroupPolynomial _ _ (fun n hn => (mem_T n).mpr (Or.inr hn)))
+    (constantCoeff_semigroupPolynomial _ _)
 
 /-- Paper convention: e_j is the exponent of (1-X^j), for j ≥ 1. -/
 def exponentS (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) (j : ℕ) : ℤ :=
@@ -316,24 +322,25 @@ def exponentS (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) (j : ℕ) : ℤ :=
 def exponentT (j : ℕ) : ℤ := -(ledgerT (j - 1))
 
 /-- The model uses the paper's coefficientwise product, with the ledger's sign and offset. -/
-theorem exponentS_spec (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) :
+theorem exponentS_spec (k : ℕ) (hc : Nat.Coprime k 3) :
     Represents (semigroupPolynomial (S k) (6 * k))
-      (fun n => -exponentS k hk hc (n + 1)) := by
+      (fun n => -exponentS k (ne_zero_of_coprime_three hc) hc (n + 1)) := by
   simpa [exponentS, ledgerS] using
     ledger_spec (semigroupPolynomial (S k) (6 * k))
-      (constantCoeff_semigroupPolynomial _ _ (fun _ => mem_S_of_large hk.pos hc))
+      (constantCoeff_semigroupPolynomial _ _)
 
 /-- Compare the ledgers on the two sides of the cross-multiplied identity. -/
-theorem exponent_formula (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) (j : ℕ) (hj : 0 < j) :
-    exponentS k hk hc j =
+theorem exponent_formula (k : ℕ) (hc : Nat.Coprime k 3) (j : ℕ) (hj : 0 < j) :
+    exponentS k (ne_zero_of_coprime_three hc) hc j =
       (if j = 1 then 1 else 0) + (if j = 3 * k then 1 else 0) -
       (if j = 3 then 1 else 0) - (if j = k then 1 else 0) +
       (if k ∣ j then exponentT (j / k) else 0) := by
+  have hk := ne_zero_of_coprime_three hc
   let f : ℤ⟦X⟧ := semigroupPolynomial (S k) (6 * k)
   let g : ℤ⟦X⟧ := semigroupPolynomial T 3
   let L := ((1 - X ^ 3) * (1 - X ^ k)) * f
   have hpoly : L = ((1 - X) * (1 - X ^ (3 * k))) * expand k hk g := by
-    have h := congrArg (fun p : Polynomial ℤ => (p : ℤ⟦X⟧)) (polynomial_identity k hk hc)
+    have h := congrArg (fun p : Polynomial ℤ => (p : ℤ⟦X⟧)) (polynomial_identity k hc)
     simp only [Polynomial.coe_mul, Polynomial.coe_sub, Polynomial.coe_one,
       Polynomial.coe_add, Polynomial.coe_pow, Polynomial.coe_X] at h
     have hg : expand k hk g = (1 - X ^ k + X ^ (3 * k) : ℤ⟦X⟧) := by
@@ -344,8 +351,9 @@ theorem exponent_formula (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) (j : �
       rw [← pow_mul, Nat.mul_comm k 3]
     rw [hg]
     exact h
+  have hf : constantCoeff f = 1 := constantCoeff_semigroupPolynomial _ _
   have hLc : constantCoeff L = 1 := by
-    simp [L, f, hk, constantCoeff_semigroupPolynomial _ _ (fun _ => mem_S_of_large hk.pos hc)]
+    simp [L, hk, hf]
   have hS : Represents f (ledgerS k hk hc) := ledger_spec _ _
   have hT : Represents g ledgerT := ledger_spec _ _
   have hleft := represents_mul (represents_mul (represents_single 2) (represents_single (k - 1))) hS
@@ -370,12 +378,12 @@ theorem exponent_formula (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) (j : �
     simp only [exponentS, ite_eq_right hd]
     omega
 
-theorem exponent_zero_of_not_dvd (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3)
+theorem exponent_zero_of_not_dvd (k : ℕ) (hc : Nat.Coprime k 3)
     (j : ℕ) (hj : 3 < j) (hd : ¬ k ∣ j) :
-    exponentS k hk hc j = 0 := by
+    exponentS k (ne_zero_of_coprime_three hc) hc j = 0 := by
   have hk' : j ≠ k := fun h => hd (h ▸ dvd_refl k)
   have h3k : j ≠ 3 * k := fun h => hd ⟨3, by omega⟩
-  rw [exponent_formula k hk hc j (by omega)]
+  rw [exponent_formula k hc j (by omega)]
   simp [hd, hk', h3k, show j ≠ 1 by omega, show j ≠ 3 by omega]
 
 private theorem cubic_root :
@@ -407,7 +415,7 @@ private theorem has_root_outside_unit_circle (k : ℕ) (hk : k ≠ 0) (hc : Nat.
     rw [Nat.mul_comm, pow_mul, hz]
   have hcubic : (1 : ℂ) - (y : ℂ) + (y : ℂ) ^ 3 = 0 := by exact_mod_cast hy0
   have hvanishes := congrArg (Polynomial.eval₂RingHom (Int.castRingHom ℂ) z)
-    (polynomial_identity k hk hc)
+    (polynomial_identity k hc)
   have hx : Polynomial.eval₂RingHom (Int.castRingHom ℂ) z Polynomial.X = z :=
     Polynomial.eval₂_X (Int.castRingHom ℂ) z
   simp only [map_mul, map_sub, map_add, map_one, map_pow, hx] at hvanishes
@@ -422,10 +430,10 @@ private theorem has_root_outside_unit_circle (k : ℕ) (hk : k ≠ 0) (hc : Nat.
 
 /-- The polynomial cannot be a finite product of cyclotomic polynomials. -/
 
-theorem noncyclotomic (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3) :
+theorem noncyclotomic (k : ℕ) (hc : Nat.Coprime k 3) :
     ¬ IsCyclotomic (semigroupPolynomial (S k) (6 * k)) := by
   rintro ⟨D, m, _, h⟩
-  obtain ⟨z, hz, hzero⟩ := has_root_outside_unit_circle k hk hc
+  obtain ⟨z, hz, hzero⟩ := has_root_outside_unit_circle k (ne_zero_of_coprime_three hc) hc
   let eval := Polynomial.eval₂RingHom (Int.castRingHom ℂ) z
   change eval (semigroupPolynomial (S k) (6 * k)) = 0 at hzero
   rw [h, map_prod] at hzero
@@ -450,7 +458,7 @@ theorem arbitrarily_late_zero_runs (k : ℕ) (hk : 2 ≤ k) (hc : Nat.Coprime k 
   have hle := Nat.le_mul_of_pos_left (m := M + 4) hk0.pos
   refine ⟨k * (M + 4) + 1, by omega, ?_⟩
   intro i hi
-  apply exponent_zero_of_not_dvd k hk0 hc _ (by omega)
+  apply exponent_zero_of_not_dvd k hc _ (by omega)
   rw [Nat.dvd_iff_mod_eq_zero]
   have he : k * (M + 4) + 1 + i = (1 + i) + k * (M + 4) := by omega
   rw [he, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
@@ -459,14 +467,14 @@ theorem arbitrarily_late_zero_runs (k : ℕ) (hk : 2 ≤ k) (hc : Nat.Coprime k 
 /-- For any prescribed run length, one noncyclotomic semigroup realizes that
 length arbitrarily late in its exponent sequence. -/
 theorem noncyclotomic_with_arbitrarily_late_zero_runs (L : ℕ) :
-    ∃ (k : ℕ) (hk : k ≠ 0) (hc : Nat.Coprime k 3),
+    ∃ (k : ℕ) (hc : Nat.Coprime k 3),
       (¬ IsCyclotomic (semigroupPolynomial (S k) (6 * k))) ∧
-      ∀ M, ∃ j > M, ∀ i < L, exponentS k hk hc (j + i) = 0 := by
+      ∀ M, ∃ j > M, ∀ i < L, exponentS k (ne_zero_of_coprime_three hc) hc (j + i) = 0 := by
   let k := 1 + 3 * (L + 1)
   have hk : 2 ≤ k := by dsimp [k]; omega
   have hc : Nat.Coprime k 3 :=
     (Nat.coprime_add_mul_left_left 1 3 (L + 1)).mpr (Nat.coprime_one_left 3)
-  refine ⟨k, by omega, hc, noncyclotomic k (by omega) hc, ?_⟩
+  refine ⟨k, hc, noncyclotomic k hc, ?_⟩
   intro M
   obtain ⟨j, hj, hzero⟩ := arbitrarily_late_zero_runs k hk hc M
   refine ⟨j, hj, fun i hi => hzero i ?_⟩
@@ -475,7 +483,7 @@ theorem noncyclotomic_with_arbitrarily_late_zero_runs (L : ℕ) :
 
 private theorem odd_exponent_zero (j : ℕ) (hj : 5 ≤ j) (ho : Odd j) :
     exponentS 2 (by decide) (by decide) j = 0 :=
-  exponent_zero_of_not_dvd 2 (by decide) (by decide) j (by omega) ho.not_two_dvd_nat
+  exponent_zero_of_not_dvd 2 (by decide) j (by omega) ho.not_two_dvd_nat
 
 /-- The proposed infinite-zero criterion after Question 7.9. -/
 def claim : Prop :=
@@ -488,9 +496,9 @@ def claim : Prop :=
 theorem result : ¬ claim := by
   intro h
   let c := fun n => -exponentS 2 (by decide) (by decide) (n + 1)
-  apply noncyclotomic 2 (by decide) (by decide)
-  refine h (S 2) 12 (fun n hn => mem_S_of_large (by decide) (by decide) hn) c
-    (exponentS_spec 2 (by decide) (by decide)) ?_
+  apply noncyclotomic 2 (by decide)
+  refine h (S 2) 12 (fun n hn => mem_S_of_large (by decide) hn) c
+    (exponentS_spec 2 (by decide)) ?_
   apply Set.infinite_of_not_bddAbove
   rintro ⟨B, hB⟩
   apply (not_le_of_gt (show B < 2 * (B + 4) + 1 by omega))

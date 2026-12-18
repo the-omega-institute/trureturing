@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/ciolan2021cyclotomicexponents]
+   anchors: []
    utility: none
    digest: Arbitrarily late degree-length zero blocks imply cyclotomic factorization for numerical semigroups. -/
 
@@ -207,38 +207,46 @@ private theorem moments_eq_euler_ghost {r : ℕ} (u : Fin r → ℂ) (m : Fin r 
   simp only [coeff_mk, hn.ne', ite_false, map_neg] at h
   simpa [a, divisorGhost, eulerExponent, mul_neg, sum_neg_distrib] using h
 
-/-- For every constant-term-one integral polynomial, arbitrarily late blocks
-of exactly its degree force its Euler exponents to vanish above four times
+/-- For an integral polynomial with a represented Euler ledger, arbitrarily late
+blocks of degree length force its Euler exponents to vanish above four times
 the square of the degree. -/
 theorem polynomial_exponent_eq_zero_of_late_zero_blocks (p : Polynomial ℤ)
-    (hp : p.coeff 0 = 1) (c : ℕ → ℤ) (hc : Represents (p : ℤ⟦X⟧) c)
+    (c : ℕ → ℤ) (hc : Represents (p : ℤ⟦X⟧) c)
     (hz : LateZeroBlocks (eulerExponent c) p.natDegree) {n : ℕ}
     (hn : 4 * p.natDegree ^ 2 < n) : eulerExponent c n = 0 := by
+  have hp : p.coeff 0 = 1 := by
+    simpa [ledgerProduct] using (hc 0 0 (Nat.le_refl 0)).symm
   let q := p.map (Int.castRingHom ℂ)
   have hq : q.coeff 0 = 1 := by simp [q, hp]
   have hdeg : q.natDegree = p.natDegree :=
     Polynomial.natDegree_map_eq_of_injective (f := Int.castRingHom ℂ) Int.cast_injective p
   obtain ⟨r, u, m, hu, hm, hsum, hfactor⟩ := exists_inverse_root_factorization q hq
   rw [hdeg] at hsum
+  have hr : r ≤ p.natDegree := by
+    rw [← hsum]
+    simpa using (sum_le_sum (s := (univ : Finset (Fin r))) fun i _ => hm i :
+      ∑ _i : Fin r, 1 ≤ ∑ i, m i)
+  have hzModes : LateZeroBlocks (eulerExponent c) r := by
+    intro B
+    obtain ⟨N, hN, hzero⟩ := hz B
+    exact ⟨N, hN, fun j hj => hzero j (hj.trans_le hr)⟩
   exact exponent_eq_zero_of_late_zero_blocks u m hu hm
     (moments_eq_euler_ghost u m p hp c hc hfactor)
-    (hsum.symm ▸ hz) (hsum.symm ▸ hn)
-
+    hzModes (hsum.symm ▸ hn)
 
 /-- Arbitrarily late blocks of degree length force an actual cyclotomic
-factorization of the numerical semigroup polynomial. -/
+factorization of the finite-gap polynomial. -/
 theorem cyclotomic_of_late_zero_blocks (S : AddSubmonoid ℕ) (B : ℕ)
-    (hB : ∀ n ≥ B, n ∈ S) (c : ℕ → ℤ)
+    (c : ℕ → ℤ)
     (hc : Represents (semigroupPolynomial S B : ℤ⟦X⟧) c)
     (hz : LateZeroBlocks (eulerExponent c) (semigroupPolynomial S B).natDegree) :
     IsCyclotomic (semigroupPolynomial S B) := by
   let p := semigroupPolynomial S B
-  have hp : p.coeff 0 = 1 := constantCoeff_semigroupPolynomial S B hB
-  refine isCyclotomic_of_finite_euler_ledger hp ?_ hc
+  refine isCyclotomic_of_finite_euler_ledger ?_ hc
     (N := 4 * p.natDegree ^ 2) ?_
   · simp [eval_one_semigroupPolynomial]
   · intro i hi
-    have h := polynomial_exponent_eq_zero_of_late_zero_blocks p hp c hc hz
+    have h := polynomial_exponent_eq_zero_of_late_zero_blocks p c hc hz
       (n := i + 1) (by omega)
     simpa [eulerExponent] using h
 
