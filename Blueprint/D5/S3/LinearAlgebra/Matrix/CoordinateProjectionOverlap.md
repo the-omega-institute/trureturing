@@ -30,7 +30,7 @@ $$\forall (f : \operatorname{Word}\left(4\right) \to \operatorname{Fin}\left(64\
 
 *Commentary.*
 
-The block convention gives U = {0, 9, 18, 27, 36, 45, 54, 63}. The Morton convention gives U = {0, 3, 12, 15, 48, 51, 60, 63}. Both contain 0 and omit 42. The intersection with a singleton is empty if the index is absent and otherwise gives the singleton itself. Each address map is injective, so transporting a vector along it gives the same coordinate test as dephase.
+Successive remainders and quotients recover the digits of each address. The diagonal set therefore keeps its eight elements under either map. In the block convention the low and high bits of every retained digit agree, so U consists of the multiples of nine from 0 to 63. In the Morton convention U = {0, 3, 12, 15, 48, 51, 60, 63} by taking the subset sums of 3, 12 and 48. Every Morton address on the diagonal has remainder 0 or 3 modulo four. Both supports contain 0 and omit 42. The intersection with a singleton is empty if the index is absent and otherwise gives the singleton itself. Address injectivity lets us use the diagonal test of dephase after reindexing.
 
 ## References
 
