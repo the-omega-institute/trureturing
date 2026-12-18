@@ -781,4 +781,199 @@ private theorem middle_distance {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
   · exact Or.inl (middle_mem hq (by linarith) ⟨by linarith, by linarith [hx.1.2]⟩)
 
 
+/-- Reflection of the part of the adjoint at or below the endpoint m. -/
+private def symmetricTruncation (q m : ℝ) : Prop :=
+  ∀ x ∈ adjoint q, x ≤ m → m - x ∈ adjoint q
+
+private theorem lower_band_test {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hb : q - q ^ 2 ≤ d) (hd : d ≤ q) :
+    d ∈ distanceCenter (adjoint q) ↔ symmetricTruncation q (q - d) := by
+  have hqr := four_sq_le hq hq'
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hd0 : 0 ≤ d := by linarith
+  rw [distance_mem hd0]
+  constructor
+  · intro h x hx hxm
+    have hI : q - d - x ∈ Icc 0 q := ⟨by linarith, by linarith [hx.1.1]⟩
+    rcases h x hx with hl | hu
+    · linarith [hl.1.1]
+    · apply (left_reflect hq hq' hI).mp
+      convert hu using 1
+      ring
+  · intro h
+    have left {x : ℝ} (hx : x ∈ adjoint q) (hx' : x ≤ 1 / 2) : x + d ∈ adjoint q := by
+      by_cases hxm : x ≤ q - d
+      · have hI : q - d - x ∈ Icc 0 q := ⟨by linarith, by linarith [hx.1.1]⟩
+        convert (left_reflect hq hq' hI).mpr (h x hx hxm) using 1
+        ring
+      · exact middle_mem hq (by linarith) ⟨by linarith, by linarith⟩
+    intro x hx
+    by_cases hx' : x ≤ 1 / 2
+    · exact Or.inr (left hx hx')
+    · apply Or.inl
+      convert adjoint_reflect.mpr (left (adjoint_reflect.mpr hx) (by linarith)) using 1
+      ring
+
+private theorem truncation_scale {q m : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hm : m ∈ Icc 0 1) :
+    symmetricTruncation q (q ^ 2 * m) ↔ symmetricTruncation q m := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hull {x : ℝ} (hx : x ∈ adjoint q) (hxm : x ≤ m) : m - x ∈ Icc 0 1 :=
+    ⟨sub_nonneg.mpr hxm, by linarith [hm.2, hx.1.1]⟩
+  constructor
+  · intro h x hx hxm
+    have hmem := h _ ((left_copy hq hq' hx.1).mpr hx) (mul_le_mul_of_nonneg_left hxm hr.le)
+    rw [← mul_sub] at hmem
+    exact (left_copy hq hq' (hull hx hxm)).mp hmem
+  · intro h x hx hxm
+    obtain ⟨u, hu, rfl⟩ := left_small_rep hq hq' hx
+      (hxm.trans (by simpa using mul_le_mul_of_nonneg_left hm.2 hr.le))
+    have hum : u ≤ m := (mul_le_mul_iff_right₀ hr).mp hxm
+    rw [← mul_sub]
+    exact (left_copy hq hq' (hull hu hum)).mpr (h u hu hum)
+
+private theorem first_gap_endpoints {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    q ^ 2 ∈ adjoint q ∧ q - q ^ 2 ∈ adjoint q := by
+  have hqr := four_sq_le hq hq'
+  have hr : q ^ 2 ∈ adjoint q := by
+    simpa using (left_copy hq hq' (x := 1) (by simp)).mpr
+      (by simpa using adjoint_reflect.mpr (adjoint_zero hq hq'))
+  exact ⟨hr, (left_reflect hq hq' ⟨sq_nonneg q, by linarith [sq_nonneg q]⟩).mpr hr⟩
+
+/-- Any gap longer than a side copy is one of the two first even-order gaps. -/
+private theorem large_gap {q l u : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hl : l ∈ adjoint q) (hu : u ∈ adjoint q) (hlen : q ^ 2 < u - l)
+    (hgap : ∀ z ∈ Ioo l u, z ∉ adjoint q) :
+    (l = q ^ 2 ∧ u = q - q ^ 2) ∨ (l = 1 - (q - q ^ 2) ∧ u = 1 - q ^ 2) := by
+  have hqr := four_sq_le hq hq'
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  obtain ⟨hrm, hbm⟩ := first_gap_endpoints hq hq'
+  have left {a b : ℝ} (ha : a ∈ adjoint q) (hb : b ∈ adjoint q) (hw : q ^ 2 < b - a)
+      (hg : ∀ z ∈ Ioo a b, z ∉ adjoint q) (hm : (a + b) / 2 ≤ 1 / 2) :
+      a = q ^ 2 ∧ b = q - q ^ 2 := by
+    let x := (a + b) / 2
+    have hx : x ∈ Ioo a b := ⟨by dsimp [x]; linarith, by dsimp [x]; linarith⟩
+    have hn := hg x hx
+    have bracket {s t : ℝ} (hs : s ∈ adjoint q) (ht : t ∈ adjoint q)
+        (hsx : s < x) (hxt : x < t) : s ≤ a ∧ b ≤ t := by
+      constructor
+      · exact le_of_not_gt (fun h => hg s ⟨h, hsx.trans hx.2⟩ hs)
+      · exact le_of_not_gt (fun h => hg t ⟨hx.1.trans hxt, h⟩ ht)
+    have hxq : x < q := by
+      by_contra he
+      exact hn (middle_mem hq (by linarith) ⟨le_of_not_gt he,
+        by dsimp [x]; linarith⟩)
+    rcases lt_trichotomy x (q ^ 2) with hs | hs | hs
+    · have hh := bracket (adjoint_zero hq hq') hrm (hx.1.trans_le' ha.1.1) hs
+      exfalso
+      linarith [hh.1, hh.2]
+    · exact (hn (hs.symm ▸ hrm)).elim
+    rcases lt_trichotomy x (q - q ^ 2) with ht | ht | ht
+    · have hh := bracket hrm hbm hs ht
+      have hla : a ≤ q ^ 2 := by
+        by_contra he
+        exact first_gap hq ⟨lt_of_not_ge he, hx.1.trans ht⟩ ha
+      have hub : q - q ^ 2 ≤ b := by
+        by_contra he
+        exact first_gap hq ⟨hs.trans hx.2, lt_of_not_ge he⟩ hb
+      exact ⟨le_antisymm hla hh.1, le_antisymm hh.2 hub⟩
+    · exact (hn (ht.symm ▸ hbm)).elim
+    · have hh := bracket hbm (middle_mem hq (by linarith) ⟨le_rfl, by linarith⟩) ht hxq
+      exfalso
+      linarith [hh.1, hh.2]
+  by_cases hm : (l + u) / 2 ≤ 1 / 2
+  · exact Or.inl (left hl hu hlen hgap hm)
+  · have h := left (adjoint_reflect.mpr hu) (adjoint_reflect.mpr hl)
+      (by linarith) (fun z hz hz' => hgap (1 - z) ⟨by linarith [hz.2], by linarith [hz.1]⟩
+        (adjoint_reflect.mpr hz')) (by linarith)
+    exact Or.inr ⟨by linarith [h.2], by linarith [h.1]⟩
+
+private theorem truncation_above_side {q m : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hm : q ^ 2 < m) (hs : symmetricTruncation q m) : m = q ∨ m = 1 := by
+  have hqr := four_sq_le hq hq'
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hma : m ∈ adjoint q := by
+    simpa using hs 0 (adjoint_zero hq hq') (by linarith)
+  have hb : q - q ^ 2 ≤ m := by
+    by_contra hn
+    exact first_gap hq ⟨hm, lt_of_not_ge hn⟩ hma
+  obtain ⟨hrm, hbm⟩ := first_gap_endpoints hq hq'
+  have hg : ∀ z ∈ Ioo (m - (q - q ^ 2)) (m - q ^ 2), z ∉ adjoint q := by
+    intro z hz hz'
+    exact first_gap hq ⟨by linarith [hz.2], by linarith [hz.1]⟩
+      (hs z hz' (by linarith [hz.2]))
+  rcases large_gap hq hq' (hs _ hbm hb) (hs _ hrm hm.le) (by linarith) hg with h | h
+  · exact Or.inl (by linarith [h.1])
+  · exact Or.inr (by linarith [h.1])
+
+private theorem truncation_iff {q m : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hm : m ∈ Icc 0 1) : symmetricTruncation q m ↔ m = 0 ∨ ∃ n : ℕ, m = q ^ n := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hqr := four_sq_le hq hq'
+  have hr1 : q ^ 2 < 1 := by linarith
+  have hq1 : q ≤ 1 := by linarith
+  constructor
+  · intro hs
+    rcases eq_or_lt_of_le hm.1 with hm0 | hm0
+    · exact Or.inl hm0.symm
+    right
+    have descend (n : ℕ) (t : ℝ) (ht : t ∈ Icc 0 1)
+        (hpow : (q ^ 2) ^ n < t) (hst : symmetricTruncation q t) : ∃ k : ℕ, t = q ^ k := by
+      induction n generalizing t with
+      | zero => simp only [pow_zero] at hpow; exact (not_lt_of_ge ht.2 hpow).elim
+      | succ n ih =>
+        by_cases hts : q ^ 2 < t
+        · rcases truncation_above_side hq hq' hts hst with he | he
+          · exact ⟨1, by simpa using he⟩
+          · exact ⟨0, by simpa using he⟩
+        · have hT : t / q ^ 2 ∈ Icc 0 1 :=
+            ⟨div_nonneg ht.1 hr.le, (div_le_iff₀ hr).mpr (by simpa using le_of_not_gt hts)⟩
+          have he : q ^ 2 * (t / q ^ 2) = t := by field_simp
+          have hnext : symmetricTruncation q (t / q ^ 2) :=
+            (truncation_scale hq hq' hT).mp (he.symm ▸ hst)
+          have hp : (q ^ 2) ^ n < t / q ^ 2 :=
+            (lt_div_iff₀ hr).mpr (by simpa only [pow_succ] using hpow)
+          obtain ⟨k, hk⟩ := ih _ hT hp hnext
+          exact ⟨k + 2, by rw [pow_add, mul_comm, ← hk, he]⟩
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hm0 hr1
+    exact descend n m hm hn hs
+  · rintro (rfl | ⟨n, rfl⟩)
+    · intro x hx hx'
+      have he : x = 0 := le_antisymm hx' hx.1.1
+      simpa [he] using hx
+    · clear hm
+      induction n using Nat.strong_induction_on with
+      | h n ih =>
+        rcases n with _ | _ | n
+        · rw [pow_zero]
+          exact fun _ hx _ => adjoint_reflect.mpr hx
+        · rw [pow_one]
+          exact fun x hx hx' => (left_reflect hq hq' ⟨hx.1.1, hx'⟩).mpr hx
+        · rw [show q ^ (n + 1 + 1) = q ^ 2 * q ^ n by rw [← pow_add]; congr 1; omega]
+          exact (truncation_scale hq hq'
+            ⟨pow_nonneg hq.le _, pow_le_one₀ hq.le hq1⟩).mpr (ih n (by omega))
+
+private theorem lower_band_iff {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hb : q - q ^ 2 ≤ d) (hd : d ≤ q) :
+    d ∈ distanceCenter (adjoint q) ↔ d = q ∨ ∃ n : ℕ, d = q - q ^ (n + 2) := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hm : (q - d) / q ^ 2 ∈ Icc 0 1 :=
+    ⟨div_nonneg (sub_nonneg.mpr hd) hr.le, (div_le_iff₀ hr).mpr (by linarith)⟩
+  have he : q ^ 2 * ((q - d) / q ^ 2) = q - d := by field_simp
+  rw [lower_band_test hq hq' hb hd, ← he, truncation_scale hq hq' hm, truncation_iff hq hq' hm]
+  constructor
+  · rintro (h | ⟨n, hn⟩)
+    · exact Or.inl (by rw [h, mul_zero] at he; linarith)
+    · right
+      refine ⟨n, ?_⟩
+      rw [hn, mul_comm, ← pow_add] at he
+      linarith
+  · rintro (rfl | ⟨n, rfl⟩)
+    · exact Or.inl (by simp)
+    · right
+      refine ⟨n, (div_eq_iff hr.ne').mpr ?_⟩
+      rw [← pow_add]
+      ring
+
+
 end D5.S3.Topology.Measures.AdjointCantorvalDistance
