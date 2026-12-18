@@ -165,6 +165,20 @@ Lemma 8.2 and Theorem 8.4 on $q\le1/3$. For $n\ge3$ the variable-exponent
 reduction supplies the map criterion asked for in Problem 10.2 over its
 entire interval.
 
+## High ratios
+
+Problem 10.1 asks whether the center is trivial for $0.474<q<1/2$.
+The paper reports three chains of 24, 42 and 9 triples covering $(0.474,0.485]$.
+Section 2.2 gives the affine gap geometry, Lemma 3.2 the two-neighbor
+exclusion test, Lemma 3.8 the scale-down step, and Theorem 8.1 the
+exclusion at $q-q^2$. The uniform translated-gap proof in
+`HighRatio.normalized_center_eq_singleton` gives the center $\{0\}$
+on $[47/100,1/2)$. The positive scaling in
+`HighRatio.literal_center_eq_singleton` gives the same result for the
+one-based series in survey Problem 35.
+[Problem 10.1](https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1) ·
+[Survey Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35)
+
 ## Verified locator
 
 - Fixed source: https://arxiv.org/abs/2612.09143v1
@@ -190,3 +204,7 @@ entire interval.
 - Problem 10.2, the center and variable exponent: https://arxiv.org/html/2612.09143v1#S10.Thmtheorem2
 - Section 12, interactive companion: https://arxiv.org/html/2612.09143v1#S12
 - Companion Problem 10.2 grid: https://cantorvals.piojas.pl/results/problem-10-2/
+- Lemma 3.2, exclusion from two gaps: https://arxiv.org/html/2612.09143v1#S3.Thmtheorem2
+- Lemma 3.8, scaling down: https://arxiv.org/html/2612.09143v1#S3.Thmtheorem8
+- Theorem 8.1, exclusion at q−q²: https://arxiv.org/html/2612.09143v1#S8.Thmtheorem1
+- Problem 10.1 and its finite reported coverage: https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1
