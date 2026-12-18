@@ -12,13 +12,6 @@ namespace CompatibleTriangulations
 
 open Set
 
-private theorem triangle_cyclic (a b c : CTPoint) :
-    convexHull ℝ ({a,b,c} : Set CTPoint) = convexHull ℝ ({b,c,a} : Set CTPoint) := by
-  congr 1
-  ext z
-  simp only [mem_insert_iff, mem_singleton_iff]
-  tauto
-
 /-- A convex combination is in the subtriangle opposite a coordinate whose
 ratio to the splitting point's positive coordinate is minimal. -/
 private theorem in_split_of_min_ratio (a b c p x : CTPoint)
