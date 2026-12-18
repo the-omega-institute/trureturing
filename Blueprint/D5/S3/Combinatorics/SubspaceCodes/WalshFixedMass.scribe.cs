@@ -20,20 +20,23 @@ internal sealed class WalshFixedMassDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass.exists_mass_clamp"),
                 H("One clamp level realizes the prescribed total"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let U be any finite set, with lᵢ ≤ uᵢ on U and S between the sums "
-                    + "of the lower and upper endpoints. Clamp one level m to all intervals by xᵢ = max(lᵢ, min(uᵢ, m)). "
-                    + "The sum is continuous in m and saturates at the two endpoint sums. A level with sum S "
-                    + "therefore exists, and its vector lies in every interval. The empty set has S = 0 and "
-                    + "admits every level. Ties, point intervals and either endpoint mass are allowed."))),
+                Blocks(Paragraph(Text("Let U be any finite set and clamp one level m by xᵢ = max(lᵢ, min(uᵢ, m)). "
+                    + "There is a level with sum S and lᵢ ≤ xᵢ ≤ uᵢ on U exactly when lᵢ ≤ uᵢ on U and S lies "
+                    + "between the endpoint sums. The sum is continuous in m and saturates at the two endpoint sums. "
+                    + "Conversely, coordinate membership implies interval consistency, and summing both coordinate "
+                    + "bounds gives the total bounds. The empty set has S = 0 and admits every level. "
+                    + "Ties, point intervals and either endpoint mass are allowed."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("walsh-fixed-mass-rank-extrema"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass.clamp_rank_extrema"),
                 H("The clamp contracts ranked subset sums"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For any box competitor y and any A ⊆ U, there is a subset B of the same "
-                    + "cardinality with Σ_A xᵢ ≤ Σ_B yᵢ if Σ_U xᵢ ≤ Σ_U yᵢ. There is a subset of the same "
-                    + "cardinality with the reversed comparison if the total inequality reverses. At equal totals, "
-                    + "the minimum rank sum increases and the maximum decreases, simultaneously at every rank.")),
+                Blocks(Paragraph(Text("For any box competitor y, Σ_U xᵢ ≤ Σ_U yᵢ holds exactly when every A ⊆ U "
+                    + "has a subset B ⊆ U of the same cardinality with Σ_A xᵢ ≤ Σ_B yᵢ. The reverse total "
+                    + "inequality is equivalent to the corresponding reversed subset comparison, with its own "
+                    + "choice of B. Each converse takes A = U, which forces B = U even on the empty "
+                    + "carrier. At equal totals both comparisons hold, so the minimum rank sum increases and "
+                    + "the maximum decreases simultaneously at every rank.")),
                     Paragraph(Text("For thresholds h ≥ m, the upper positive parts max(xᵢ − h, 0) are minimized "
                     + "coordinatewise by the clamp. For h ≤ m this holds for the lower parts max(h − xᵢ, 0). "
                     + "Upper minus lower equals xᵢ − h. Comparing totals controls that signed term and cancels it "

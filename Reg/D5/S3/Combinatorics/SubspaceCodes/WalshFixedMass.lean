@@ -62,16 +62,14 @@ private theorem sumSensitivity (A : Arena) (hA : A.signature = sumSignature.{u})
 
 abbrev massArena : Arena where
   signature := sumSignature.{u}
-  Law r := ∀ {ι : Type u} (U : Finset ι) (l u : ι → ℝ) (S : ℝ)
-    (_hbox : ∀ i ∈ U, l i ≤ u i)
-    (_hlo : (∑ i ∈ U, l i) ≤ S) (_hhi : S ≤ ∑ i ∈ U, u i),
-    ∃ m : ℝ, r.readout () ⟨ι, U⟩ (fun i => clamp (l i) (u i) m) = S ∧
-      ∀ i ∈ U, l i ≤ clamp (l i) (u i) m ∧ clamp (l i) (u i) m ≤ u i
+  Law r := ∀ {ι : Type u} (U : Finset ι) (l u : ι → ℝ) (S : ℝ),
+    ((∀ i ∈ U, l i ≤ u i) ∧ (∑ i ∈ U, l i) ≤ S ∧ S ≤ ∑ i ∈ U, u i) ↔
+      ∃ m : ℝ, r.readout () ⟨ι, U⟩ (fun i => clamp (l i) (u i) m) = S ∧
+        ∀ i ∈ U, l i ≤ clamp (l i) (u i) m ∧ clamp (l i) (u i) m ≤ u i
 
 private theorem massRejected : ¬ massArena.{u}.Law sumBad.{u} := by
   intro h
-  obtain ⟨m, hm, _⟩ := h (ι := ULift.{u} Unit) ∅ (fun _ => 0) (fun _ => 0) 0
-    (by simp) (by simp) (by simp)
+  obtain ⟨_, hm, _⟩ := (h (ι := ULift.{u} Unit) ∅ (fun _ => 0) (fun _ => 0) 0).mp (by simp)
   norm_num [sumBad, realize] at hm
 
 def massFamily : Registration massArena.{u} (type_of% @exists_mass_clamp.{u}) where
@@ -85,19 +83,18 @@ abbrev rankArena : Arena where
   signature := sumSignature.{u}
   Law r := ∀ {ι : Type u} (U : Finset ι) (l u y : ι → ℝ) (m : ℝ)
     (_hb : ∀ i ∈ U, l i ≤ y i ∧ y i ≤ u i),
-    ∀ A ⊆ U,
-      ((∑ i ∈ U, clamp (l i) (u i) m) ≤ r.readout () ⟨ι, U⟩ (fun i => y i) →
-        ∃ B ⊆ U, B.card = A.card ∧
-          (∑ i ∈ A, clamp (l i) (u i) m) ≤ ∑ i ∈ B, y i) ∧
-      ((∑ i ∈ U, y i) ≤ ∑ i ∈ U, clamp (l i) (u i) m →
-        ∃ B ⊆ U, B.card = A.card ∧
-          (∑ i ∈ B, y i) ≤ ∑ i ∈ A, clamp (l i) (u i) m)
+    (((∑ i ∈ U, clamp (l i) (u i) m) ≤ r.readout () ⟨ι, U⟩ (fun i => y i)) ↔
+      ∀ A ⊆ U, ∃ B ⊆ U, B.card = A.card ∧
+        (∑ i ∈ A, clamp (l i) (u i) m) ≤ ∑ i ∈ B, y i) ∧
+    (((∑ i ∈ U, y i) ≤ ∑ i ∈ U, clamp (l i) (u i) m) ↔
+      ∀ A ⊆ U, ∃ B ⊆ U, B.card = A.card ∧
+        (∑ i ∈ B, y i) ≤ ∑ i ∈ A, clamp (l i) (u i) m)
 
 private theorem rankRejected : ¬ rankArena.{u}.Law sumBad.{u} := by
   intro h
   let index : ULift.{u} Unit := ⟨()⟩
   obtain ⟨B, _, _, hsum⟩ := (h {index} (fun _ => 0) (fun _ => 1) (fun _ => 0) 1
-    (by simp) {index} (by simp)).1 (by norm_num [sumBad, realize, clamp])
+    (by simp)).1.mp (by norm_num [sumBad, realize, clamp]) {index} Subset.rfl
   norm_num [clamp] at hsum
 
 def rankFamily : Registration rankArena.{u} (type_of% @clamp_rank_extrema.{u}) where
@@ -130,8 +127,8 @@ def massRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "body", "fn", "arg", "fn", "arg", "fn"]
+      path := #["body", "body", "body", "body", "body", "arg", "arg",
+        "body", "fn", "arg", "fn", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -164,7 +161,7 @@ def rankRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "fn", "arg", "domain", "arg", "fn"]
+        "body", "fn", "arg", "fn", "arg", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

@@ -7,6 +7,7 @@
    digest: A box clamp matches the prescribed total and contracts ranked subset sums. -/
 
 import D5.S3.Combinatorics.SubspaceCodes.WalshRankBox
+import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Data.Finset.Max
@@ -43,13 +44,6 @@ private theorem lower_at_low {m l u h : ℝ} (hm : h ≤ m) (hlu : l ≤ u) :
         max_eq_right (sub_nonpos.mpr hu)]
   · rw [clamp, min_eq_left (hu.trans hm), max_eq_right hlu]
 
-private theorem hinge_balance (v h : ℝ) :
-    max (v - h) 0 - max (h - v) 0 = v - h := by
-  rcases le_total h v with hv | hv
-  · rw [max_eq_left (sub_nonneg.mpr hv), max_eq_right (sub_nonpos.mpr hv), sub_zero]
-  · rw [max_eq_right (sub_nonpos.mpr hv), max_eq_left (sub_nonneg.mpr hv)]
-    linarith
-
 private theorem summed_upper_hinge (U : Finset ι) (l u y : ι → ℝ) (m h : ℝ)
     (hb : ∀ i ∈ U, l i ≤ y i ∧ y i ≤ u i)
     (hsum : (∑ i ∈ U, clamp (l i) (u i) m) ≤ ∑ i ∈ U, y i) :
@@ -70,7 +64,8 @@ private theorem summed_upper_hinge (U : Finset ι) (l u y : ι → ℝ) (m h : �
         (∑ i ∈ U, max (z i - h) 0) - (∑ i ∈ U, max (h - z i) 0) =
           (∑ i ∈ U, z i) - ∑ _i ∈ U, h := by
       rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => hinge_balance (z i) h
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simpa only [neg_sub] using max_zero_sub_max_neg_zero_eq_self (z i - h)
     linarith [ident y, ident (fun i => clamp (l i) (u i) m)]
 
 private theorem exists_cut (U A : Finset ι) (y : ι → ℝ) (hAU : A ⊆ U) :
@@ -148,52 +143,66 @@ private theorem subset_upper (U A : Finset ι) (hAU : A ⊆ U) (l u y : ι → �
   linarith
 
 
-/-- A clamp has smaller top rank sums than a box competitor of at least its total,
-and larger bottom rank sums than one of at most its total. At equal total both comparisons
-hold for every subset, with possibly different comparing subsets of the same cardinality. -/
+/-- Each total comparison is equivalent to its rank comparison for all subsets of the
+carrier, including full rank. At equal total both comparisons hold, with possibly different
+comparing subsets of the same cardinality. -/
 theorem clamp_rank_extrema (U : Finset ι) (l u y : ι → ℝ) (m : ℝ)
     (hb : ∀ i ∈ U, l i ≤ y i ∧ y i ≤ u i) :
-    ∀ A ⊆ U,
-      ((∑ i ∈ U, clamp (l i) (u i) m) ≤ ∑ i ∈ U, y i →
-        ∃ B ⊆ U, B.card = A.card ∧
-          (∑ i ∈ A, clamp (l i) (u i) m) ≤ ∑ i ∈ B, y i) ∧
-      ((∑ i ∈ U, y i) ≤ ∑ i ∈ U, clamp (l i) (u i) m →
-        ∃ B ⊆ U, B.card = A.card ∧
-          (∑ i ∈ B, y i) ≤ ∑ i ∈ A, clamp (l i) (u i) m) := by
-  intro A hAU
-  refine ⟨subset_upper U A hAU l u y m hb, ?_⟩
-  intro hmass
-  have flip (i : ι) (hi : i ∈ U) :
-      clamp (-u i) (-l i) (-m) = -clamp (l i) (u i) m := by
-    have hlu := (hb i hi).1.trans (hb i hi).2
-    rcases le_total m (l i) with hl | hl
-    · simp [clamp, min_eq_right (hl.trans hlu), max_eq_left hl,
-        min_eq_left (neg_le_neg hl), max_eq_right (neg_le_neg hlu)]
-    · rcases le_total m (u i) with hu | hu
-      · simp [clamp, min_eq_right hu, max_eq_right hl,
-          min_eq_right (neg_le_neg hl), max_eq_right (neg_le_neg hu)]
-      · simp [clamp, min_eq_left hu, max_eq_right hlu,
-          min_eq_right (neg_le_neg hl), max_eq_left (neg_le_neg hu)]
-  have sum_flip (V : Finset ι) (hVU : V ⊆ U) :
-      (∑ i ∈ V, clamp (-u i) (-l i) (-m)) = -(∑ i ∈ V, clamp (l i) (u i) m) := by
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun i hi => flip i (hVU hi)
-  have hmass' : (∑ i ∈ U, clamp (-u i) (-l i) (-m)) ≤ ∑ i ∈ U, -y i := by
-    rw [sum_flip U (fun _ hi => hi), Finset.sum_neg_distrib]
-    exact neg_le_neg hmass
-  obtain ⟨B, hB, hcard, hsum⟩ := subset_upper U A hAU (fun i => -u i) (fun i => -l i)
-    (fun i => -y i) (-m) (fun i hi => ⟨neg_le_neg (hb i hi).2, neg_le_neg (hb i hi).1⟩) hmass'
-  have hsum' : (∑ i ∈ A, clamp (-u i) (-l i) (-m)) ≤ ∑ i ∈ B, -y i := hsum
-  rw [sum_flip A hAU, Finset.sum_neg_distrib, neg_le_neg_iff] at hsum'
-  exact ⟨B, hB, hcard, hsum'⟩
+    (((∑ i ∈ U, clamp (l i) (u i) m) ≤ ∑ i ∈ U, y i) ↔
+      ∀ A ⊆ U, ∃ B ⊆ U, B.card = A.card ∧
+        (∑ i ∈ A, clamp (l i) (u i) m) ≤ ∑ i ∈ B, y i) ∧
+    (((∑ i ∈ U, y i) ≤ ∑ i ∈ U, clamp (l i) (u i) m) ↔
+      ∀ A ⊆ U, ∃ B ⊆ U, B.card = A.card ∧
+        (∑ i ∈ B, y i) ≤ ∑ i ∈ A, clamp (l i) (u i) m) := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · intro hmass A hAU
+    exact subset_upper U A hAU l u y m hb hmass
+  · intro h
+    obtain ⟨B, hBU, hcard, hsum⟩ := h U Subset.rfl
+    rwa [Finset.eq_of_subset_of_card_le hBU hcard.ge] at hsum
+  · intro hmass A hAU
+    have flip (i : ι) (hi : i ∈ U) :
+        clamp (-u i) (-l i) (-m) = -clamp (l i) (u i) m := by
+      have hlu := (hb i hi).1.trans (hb i hi).2
+      rcases le_total m (l i) with hl | hl
+      · simp [clamp, min_eq_right (hl.trans hlu), max_eq_left hl,
+          min_eq_left (neg_le_neg hl), max_eq_right (neg_le_neg hlu)]
+      · rcases le_total m (u i) with hu | hu
+        · simp [clamp, min_eq_right hu, max_eq_right hl,
+            min_eq_right (neg_le_neg hl), max_eq_right (neg_le_neg hu)]
+        · simp [clamp, min_eq_left hu, max_eq_right hlu,
+            min_eq_right (neg_le_neg hl), max_eq_left (neg_le_neg hu)]
+    have sum_flip (V : Finset ι) (hVU : V ⊆ U) :
+        (∑ i ∈ V, clamp (-u i) (-l i) (-m)) = -(∑ i ∈ V, clamp (l i) (u i) m) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl fun i hi => flip i (hVU hi)
+    have hmass' : (∑ i ∈ U, clamp (-u i) (-l i) (-m)) ≤ ∑ i ∈ U, -y i := by
+      rw [sum_flip U (fun _ hi => hi), Finset.sum_neg_distrib]
+      exact neg_le_neg hmass
+    obtain ⟨B, hB, hcard, hsum⟩ := subset_upper U A hAU (fun i => -u i) (fun i => -l i)
+      (fun i => -y i) (-m) (fun i hi => ⟨neg_le_neg (hb i hi).2, neg_le_neg (hb i hi).1⟩) hmass'
+    have hsum' : (∑ i ∈ A, clamp (-u i) (-l i) (-m)) ≤ ∑ i ∈ B, -y i := hsum
+    rw [sum_flip A hAU, Finset.sum_neg_distrib, neg_le_neg_iff] at hsum'
+    exact ⟨B, hB, hcard, hsum'⟩
+  · intro h
+    obtain ⟨B, hBU, hcard, hsum⟩ := h U Subset.rfl
+    rwa [Finset.eq_of_subset_of_card_le hBU hcard.ge] at hsum
 
-/-- One clamp level meets any total between the sums of the endpoints of a consistent box.
-Every entry on the finite carrier belongs to its interval. -/
-theorem exists_mass_clamp (U : Finset ι) (l u : ι → ℝ) (S : ℝ)
-    (hbox : ∀ i ∈ U, l i ≤ u i)
-    (hlo : (∑ i ∈ U, l i) ≤ S) (hhi : S ≤ ∑ i ∈ U, u i) :
-    ∃ m : ℝ, (∑ i ∈ U, clamp (l i) (u i) m) = S ∧
-      ∀ i ∈ U, l i ≤ clamp (l i) (u i) m ∧ clamp (l i) (u i) m ≤ u i := by
+/-- A common clamp level realizes the prescribed total with all coordinates in their
+intervals exactly when the box is consistent and the total lies between the endpoint sums. -/
+theorem exists_mass_clamp (U : Finset ι) (l u : ι → ℝ) (S : ℝ) :
+    ((∀ i ∈ U, l i ≤ u i) ∧ (∑ i ∈ U, l i) ≤ S ∧ S ≤ ∑ i ∈ U, u i) ↔
+      ∃ m : ℝ, (∑ i ∈ U, clamp (l i) (u i) m) = S ∧
+        ∀ i ∈ U, l i ≤ clamp (l i) (u i) m ∧ clamp (l i) (u i) m ≤ u i := by
+  refine ⟨?_, ?_⟩
+  swap
+  · rintro ⟨m, hm, hmem⟩
+    refine ⟨fun i hi => (hmem i hi).1.trans (hmem i hi).2, ?_, ?_⟩
+    · rw [← hm]
+      exact Finset.sum_le_sum fun i hi => (hmem i hi).1
+    · rw [← hm]
+      exact Finset.sum_le_sum fun i hi => (hmem i hi).2
+  rintro ⟨hbox, hlo, hhi⟩
   suffices ∃ m : ℝ, (∑ i ∈ U, clamp (l i) (u i) m) = S by
     obtain ⟨m, hm⟩ := this
     exact ⟨m, hm, fun i hi => (Set.projIcc (l i) (u i) (hbox i hi) m).property⟩
