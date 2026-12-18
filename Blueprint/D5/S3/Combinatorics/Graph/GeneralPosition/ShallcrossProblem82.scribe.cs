@@ -31,7 +31,10 @@ internal sealed class ShallcrossProblem82Document : IScribeDocumentDefinition
                     Paragraph(Text("For legal moves of at least three robots, two properties are invariant: having at most one robot in the set {y, q, r}, and having exactly three robots with b and c occupied. A visit to y forces the first property. A visit to x with that property forces the second. Thus every covering team of size at least three has size three, and b and c stay occupied.")),
                     Paragraph(Text("The third robot can start at any of a, x, p, y, q, r. A certified search propagates its position and a bit mask of all visited vertices. Legal successors include each newly occupied vertex in the mask. Deduplication compares both components. None of the states through six moves covers the graph. The route a → x → p → x → y → q → y → r covers it in seven moves with b and c fixed.")),
                     Paragraph(Text("Two robots visit at most two vertices initially and at most one new vertex per move, so at least six moves are needed. Starting at b and q, move the first robot along b → c → a → x → p and then the second along q → y → r. This covers all eight vertices in six moves, so a largest team is strictly slower under each rule."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("shallcross-et-al-2025-fastest-mobile-position-coverage"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula ClaimBody() =>

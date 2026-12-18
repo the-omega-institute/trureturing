@@ -24,6 +24,10 @@ $$\neg (P\left(gp\right) \lor P\left(mv\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/GeneralPosition/ShallcrossProblem82.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/shallcross-et-al-2025-fastest-mobile-position-coverage` (refuted) by `D5/S3/Combinatorics/Graph/GeneralPosition/ShallcrossProblem82.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"shallcross-et-al-2025-fastest-mobile-position-coverage","declaration_gid":"D5/S3/Combinatorics/Graph/GeneralPosition/ShallcrossProblem82.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* E. Shallcross, J. Tuite, A. Evans, A. Krishnakumar, S. Boshar (2025). *Solution to some conjectures on mobile position problems*. DOI: [10.48550/arXiv.2507.16622](https://doi.org/10.48550/arXiv.2507.16622). URL: <https://arxiv.org/abs/2507.16622v1>.
