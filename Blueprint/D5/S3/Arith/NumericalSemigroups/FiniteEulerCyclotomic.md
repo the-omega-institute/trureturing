@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A finite Euler ledger of a normalized integral polynomial gives an actual cyclotomic product.
+A finite Euler ledger gives an actual cyclotomic product for an integral polynomial with nonzero evaluation at one.
 
 **Theorem 1.1 (isCyclotomic_of_finite_euler_ledger).**
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/FiniteEulerCyclotomic.isCycloto
 
 *Commentary.*
 
-The forward implication of Ciolan et al., Proposition 2.4, follows from a denominator-clearing identity over ℤ[X]. Each normalized irreducible factor divides some X^j-1, whose factors are the cyclotomic polynomials at positive divisors of j. Evaluation at one excludes Φ₁. The constant coefficient one fixes the unit, and counting equal indices gives positive multiplicities.
+The forward implication of Ciolan et al., Proposition 2.4, follows from a denominator-clearing identity over ℤ[X]. Each normalized irreducible factor divides some X^j-1, whose factors are the cyclotomic polynomials at positive divisors of j. Evaluation at one excludes Φ₁. The Euler representation at cutoff zero forces constant coefficient one, which fixes the unit. Counting equal indices gives positive multiplicities.
 
 ## References
 

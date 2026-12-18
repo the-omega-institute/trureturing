@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Arbitrarily late degree-length blocks of zero Euler exponents constrain the inverse-root modes.
+Arbitrarily late zero blocks of length r constrain r distinct inverse-root modes.
 
 **Definition 1.1 (moments).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks.norm_modes_
 
 *Commentary.*
 
-Let distinct complex modes with positive multiplicities give the divisor ghosts of an integer sequence. At a zero exponent, Möbius inversion restricts the ghost estimate to proper divisors. If the maximal modulus R exceeded one, the moments on every sufficiently late zero window normalized by R^N would tend to zero. Invert the fixed Vandermonde map on the distinct modes to contradict the positive norm of the maximal mode.
+Let r distinct complex modes with positive multiplicities give the divisor ghosts of an integer sequence. Assume arbitrarily late blocks of r consecutive zeros. At each zero exponent, Möbius inversion restricts the ghost estimate to proper divisors. If the maximal modulus R exceeded one, the r moments at offsets j<r normalized by R^N would tend to zero along the late blocks. Invert the fixed Vandermonde map on those r readings to contradict the positive norm of the maximal mode. For r=0 there are no modes to bound.
 
 **Theorem 1.4 (exponent_eq_zero_of_bounded_moments).**
 
@@ -70,7 +70,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks.exponent_eq
 
 *Commentary.*
 
-Blocks of length the total multiplicity force the integer exponents to vanish for n greater than four times the square of that multiplicity.
+Let r be the number of distinct modes and d the sum of their positive multiplicities. Late zero blocks of length r give the mode bound, hence all positive-index moments have norm at most d. The bounded-moments estimate gives e_n=0 for n>4d².
 
 ## References
 

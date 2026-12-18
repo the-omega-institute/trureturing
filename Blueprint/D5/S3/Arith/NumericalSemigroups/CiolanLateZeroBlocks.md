@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.polynomial
 
 *Commentary.*
 
-For an integral polynomial with constant coefficient one, factor its monic reverse over ℂ retaining all root multiplicities. The negative formal logarithmic derivative identifies the inverse-root moments with the Euler ghosts. Degree-length late zero blocks give e_n=0 for n>4d².
+The Euler representation at cutoff zero forces the polynomial’s constant coefficient to be one. Factor the resulting monic reverse over ℂ retaining all root multiplicities. The negative formal logarithmic derivative identifies the inverse-root moments with the Euler ghosts. The r distinct inverse roots have positive multiplicities summing to the degree d. Thus r≤d, and truncating each degree-length block to its first r entries supplies the hypothesis of the distinct-mode theorem. The full multiplicity d gives e_n=0 for n>4d².
 
 **Theorem 1.3 (cyclotomic_of_late_zero_blocks).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.cyclotomic
 
 *Commentary.*
 
-For a cofinite additive submonoid, take d to be the degree of its semigroup polynomial. If there are d consecutive zero exponents beyond every bound, the polynomial equals a finite product of positive integral powers of cyclotomic polynomials. This includes the degree-zero polynomial one and its empty product. Finite support implies late blocks of every fixed length. Priority for the precise degree-length criterion remains open.
+For an additive submonoid and a cutoff, let d be the degree of the finite-gap polynomial. If there are d consecutive zero exponents beyond every bound, this polynomial equals a finite product of positive integral powers of cyclotomic polynomials. A conductor cutoff gives the semigroup polynomial. This includes the degree-zero polynomial one and its empty product. Finite support implies late blocks of every fixed length. Priority for the precise degree-length criterion remains open.
 
 ## References
 
@@ -54,3 +54,4 @@ For a cofinite additive submonoid, take d to be the degree of its semigroup poly
 - Dependency: [D5/S1/Recurrence/Witt/HannaDiagonalGhostPowerIntegrality](../../../S1/Recurrence/Witt/HannaDiagonalGhostPowerIntegrality.md)
 - Dependency: [D5/S3/Arith/NumericalSemigroups/FiniteEulerCyclotomic](FiniteEulerCyclotomic.md)
 - Dependency: [D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks](LateEulerZeroBlocks.md)
+- Narrative reference: [D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial](NumericalSemigroupPolynomial.md)

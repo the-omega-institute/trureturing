@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.co
 
 *Commentary.*
 
-For a cofinite additive submonoid and a conductor bound, the constant coefficient equals one because zero belongs to the submonoid.
+For every additive submonoid of ℕ and every cutoff B, the finite gap polynomial has constant coefficient one. Zero belongs to the submonoid, so every monomial in the gap sum has positive degree.
 
 **Theorem 1.5 (eval_one_semigroupPolynomial).**
 

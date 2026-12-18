@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.mem_S_of_la
 
 *Commentary.*
 
-For k>0 coprime to 3, every n ≥ 6k lies in S_k. Multiplication by three permutes the residue classes modulo k, and each sufficiently large element is 3a+kt with 0≤a<k and t in T.
+For k coprime to 3, every n ≥ 6k lies in S_k. Multiplication by three permutes the residue classes modulo k, and each sufficiently large element is 3a+kt with 0≤a<k and t in T.
 
 **Theorem 1.4 (polynomial_identity).**
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.polynomial_
 
 *Commentary.*
 
-The disjoint residue decomposition S_k = ⋃_{0≤a<k}(3a+kT) and P_T = 1-X+X^3 give (1-X^3)(1-X^k)P_{S_k}=(1-X)(1-X^{3k})(1-X^k+X^{3k}).
+For k coprime to 3, the disjoint residue decomposition S_k = ⋃_{0≤a<k}(3a+kT) and P_T = 1-X+X^3 give (1-X^3)(1-X^k)P_{S_k}=(1-X)(1-X^{3k})(1-X^k+X^{3k}).
 
 **Definition 1.5 (exponentS).**
 
@@ -100,7 +100,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.exponentS_s
 
 *Commentary.*
 
-For k>0 coprime to 3, the exponents represent the exact integral semigroup polynomial coefficientwise.
+For k coprime to 3, the exponents represent the exact integral semigroup polynomial coefficientwise.
 
 **Theorem 1.8 (exponent_formula).**
 
@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.exponent_fo
 
 *Commentary.*
 
-For every positive j the exponent is [j=1]+[j=3k]-[j=3]-[j=k] plus e_{j/k}(T) if k divides j. Multiply the representations on both sides of the polynomial identity and use ledger uniqueness.
+For k coprime to 3 and positive j, the exponent is [j=1]+[j=3k]-[j=3]-[j=k] plus e_{j/k}(T) if k divides j. Multiply the representations on both sides of the polynomial identity and use ledger uniqueness.
 
 **Theorem 1.9 (exponent_zero_of_not_dvd).**
 
@@ -128,7 +128,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.exponent_ze
 
 *Commentary.*
 
-Every j>3 outside the multiples of k has exponent zero.
+For k coprime to 3, every j>3 outside the multiples of k has exponent zero.
 
 **Theorem 1.10 (noncyclotomic).**
 
@@ -142,7 +142,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotom
 
 *Commentary.*
 
-Every k>0 coprime to 3 has a root of modulus greater than one. Take a complex kth root of a zero of 1-y+y^3 in (-2,-1). Both denominator binomials in the cross-multiplied identity are nonzero there, while every cyclotomic root has modulus one.
+For each k coprime to 3, the polynomial for S_k has a root of modulus greater than one. Take a complex kth root of a zero of 1-y+y^3 in (-2,-1). Both denominator binomials in the cross-multiplied identity are nonzero there, while every cyclotomic root has modulus one.
 
 **Theorem 1.11 (arbitrarily_late_zero_runs).**
 
