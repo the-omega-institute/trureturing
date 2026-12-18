@@ -15,14 +15,14 @@ abbrev signature : Signature where
   Params := Σ _ : ℕ, ℤ
   State := fun _ => ℤ
   Role := Bool
-  finiteRole := inferInstance
+  finiteRole := Bool.fintype
   nonemptyRole := inferInstance
   Output := fun _ _ => ℤ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 abbrev actual : Realization signature :=
-  realize signature (fun odd p x => if odd then oddPart p.1 p.2 x else evenPart p.1 p.2 x)
+  realize signature (fun odd p x => Bool.rec (evenPart p.1 p.2 x) (oddPart p.1 p.2 x) odd)
     (fun e => nomatch e)
 
 abbrev arena : Arena where
@@ -86,7 +86,9 @@ noncomputable def registration :
   realization := .source arena ⟨audit⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature actual.readout actual.anchor)
+  readout := some (realize signature
+    (fun odd p x => Bool.rec (evenPart p.1 p.2 x) (oddPart p.1 p.2 x) odd)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -95,13 +97,14 @@ noncomputable def registration :
     owner := `D5.S3.Arith.CyclotomicFields.CayleyGapSpectrum
     definition := none
     coordinates := #[0, 1]
+    -- Bool.fintype enumerates true before false.
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "fn", "arg", "body", "body", "body",
-          "domain", "fn", "arg", "arg"]
+          "domain", "arg", "arg"]
         stateBinder := 5, functionOperand := false, stateOperand := none
         booleanPredicate := false },
       { path := #["body", "body", "body", "body", "body", "fn", "arg", "body", "body", "body",
-          "domain", "arg", "arg"]
+          "domain", "fn", "arg", "arg"]
         stateBinder := 5, functionOperand := false, stateOperand := none
         booleanPredicate := false }] }
   continuation := .unknown
