@@ -144,35 +144,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotom
 
 For each k coprime to 3, the polynomial for S_k has a root of modulus greater than one. Take a complex kth root of a zero of 1-y+y^3 in (-2,-1). Both denominator binomials in the cross-multiplied identity are nonzero there, while every cyclotomic root has modulus one.
 
-**Theorem 1.11 (arbitrarily_late_zero_runs).**
-
-Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.arbitrarily_late_zero_runs`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.arbitrarily_late_zero_runs` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
-
-*Commentary.*
-
-For every k coprime to 3, above every bound there is a run of k−1 consecutive zero exponents. Start just after a sufficiently large multiple of k. For k=1 this is an empty block.
-
-**Theorem 1.12 (noncyclotomic_with_arbitrarily_late_zero_runs).**
-
-Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotomic_with_arbitrarily_late_zero_runs`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotomic_with_arbitrarily_late_zero_runs` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
-
-*Commentary.*
-
-For each L, one noncyclotomic semigroup, with parameter k=1+3(L+1), has L consecutive zero exponents beyond every bound.
-
-**Definition 1.13 (claim).**
+**Definition 1.11 (claim).**
 
 Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim`
 
@@ -186,15 +158,11 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim`
 
 The authors’ suggestion would say that every cofinite additive submonoid whose integral Euler exponents have infinitely many zeros at positive indices has a cyclotomic polynomial.
 
-**Theorem 1.14 (result).**
+**Theorem 1.12 (result).**
 
 Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result` (`✓ std3`). ∎
-
-*Resolves.* `Problems/ciolan-2021-cyclotomic-exponents-infinite-zeros` (refuted) by `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ciolan-2021-cyclotomic-exponents-infinite-zeros","declaration_gid":"D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
@@ -208,7 +176,6 @@ The submonoid ⟨3,8,10⟩ has conductor 8, so cutoff 12 represents its full gap
 
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.S`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.T`
-- Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.arbitrarily_late_zero_runs`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.exponentS`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.exponentS_spec`
@@ -217,7 +184,6 @@ The submonoid ⟨3,8,10⟩ has conductor 8, so cutoff 12 represents its full gap
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.exponent_zero_of_not_dvd`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.mem_S_of_large`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotomic`
-- Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotomic_with_arbitrarily_late_zero_runs`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.polynomial_identity`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result`
 - Dependency: [D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial](NumericalSemigroupPolynomial.md)

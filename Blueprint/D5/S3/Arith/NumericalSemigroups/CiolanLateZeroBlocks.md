@@ -94,10 +94,6 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.cyclotomic
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.cyclotomic_of_distinct_inverse_root_blocks` (`✓ std3`). ∎
 
-*Resolves.* `Problems/ciolan-2021-cyclotomic-exponent-zero-blocks` (proved) by `D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.cyclotomic_of_distinct_inverse_root_blocks`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ciolan-2021-cyclotomic-exponent-zero-blocks","declaration_gid":"D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.cyclotomic_of_distinct_inverse_root_blocks","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
