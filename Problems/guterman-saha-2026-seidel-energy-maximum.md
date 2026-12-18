@@ -63,6 +63,9 @@ It gives the bound, both equality equivalences and attainment by the
 complete graph. Its Scribe attaches the Proved resolution claim for this
 dossier. The paper's question and the full target are recorded in [#45576](https://github.com/the-omega-institute/trureturing/issues/45576).
 
+The four-slot registration and current binding evidence are tracked in
+[#45581](https://github.com/the-omega-institute/trureturing/issues/45581).
+
 ## Triage
 
 Proved in Lean for every real p > 2 and every n ≥ 2. The maximum is
