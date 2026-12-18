@@ -5,6 +5,8 @@
    anchors: []
    utility: none
    digest: The literal cyclic-arrowhead frame energy forces an original site pair that cannot pass both physical Fourier flatness tests under the sharp shear and Bell inequalities. -/
+import D5.S3.Quantum.FourierCircuit.AdjacentBalancedSpokes
+import D5.S3.Quantum.FourierCircuit.OrbitFreeBellExclusion
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -17,15 +19,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 namespace D5.S3.Quantum.FourierCircuit.ArrowheadEnergyExclusion
+
+open OrbitFreeBellExclusion (A B C)
 open Matrix
 open scoped ComplexConjugate
 noncomputable section
 set_option maxHeartbeats 600000
 
 abbrev M4 := Matrix (Fin 4) (Fin 4) ℝ
-def A (a t : ℝ) : M4 := !![0,0,0,0;0,a,0,t;0,0,3-a,-t;0,t,-t,1]
-def B (a t : ℝ) : M4 := !![3-a,0,0,-t;0,0,0,0;0,0,a,t;-t,0,t,1]
-def C (a t : ℝ) : M4 := !![a,0,0,t;0,3-a,0,-t;0,0,0,0;t,-t,0,1]
 def castFrame (H J : M4) : M4 := H*J*Hᵀ
 def U (x y z : ℝ) : ℝ := x^2+y^2+z^2
 
@@ -109,19 +110,12 @@ def OverlapTriangle (x y z : ℝ) : Prop :=
   ∃ a b c : ℂ, Complex.normSq a=(1+x)/2 ∧ Complex.normSq b=(1+y)/2 ∧
     Complex.normSq c=(1+z)/2 ∧ a*conj b+b*conj c+c*conj a=0
 
-theorem complex_triangle_heron (a b c : ℂ) (h : a+b+c=0) :
-    0 ≤ Heron (Complex.normSq a) (Complex.normSq b) (Complex.normSq c) := by
-  have hc : c=-(a+b) := by linear_combination h
-  rw [hc]
-  simp only [Heron, Complex.normSq_apply, Complex.neg_re, Complex.neg_im,
-    Complex.add_re, Complex.add_im]
-  nlinarith [sq_nonneg (a.re*b.im-a.im*b.re)]
-
 theorem spinor_triangle_polynomial (x y z : ℝ) (h : x+y+z=0)
     (ht : OverlapTriangle x y z) :
     0 ≤ 12-12*U x y z-(U x y z)^2+48*x*y*z := by
   obtain ⟨a,b,c,ha,hb,hc,hs⟩ := ht
-  have he := complex_triangle_heron _ _ _ hs
+  have he : 0 ≤ Heron (Complex.normSq (a*conj b)) (Complex.normSq (b*conj c))
+      (Complex.normSq (c*conj a)) := MUB.AdjacentBalanced.triangle_heron _ _ _ hs
   simp only [Complex.normSq_mul, Complex.normSq_conj, ha,hb,hc] at he
   have hz : z= -x-y := by linarith
   subst z
@@ -178,14 +172,6 @@ theorem actual_pair_energy_witness (H : M4) (a t : ℝ) (hh : H*Hᵀ=1)
   unfold edges at et
   unfold U at h01 h02 h03 h12 h13 h23
   linarith only [h01,h02,h03,h12,h13,h23,lo,et]
-
-theorem signed_heron_gap (x y z : ℝ) (h : 15/16 < U x y z) :
-    12-12*U x y z-(U x y z)^2+48*x*y*z < -(33/256) ∨
-      12-12*U x y z-(U x y z)^2-48*x*y*z < -(33/256) := by
-  have hs : (15/16:ℝ)^2 ≤ (U x y z)^2 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr h.le) (show 0 ≤ U x y z+15/16 by linarith)]
-  by_contra! hc
-  nlinarith only [hc.1,hc.2,h,hs]
 
 /-- No simultaneous Bell cap and flat paired spinor triangles on the entire
 cyclic rank-three arrowhead chart with the sharp row-energy shear cap. -/

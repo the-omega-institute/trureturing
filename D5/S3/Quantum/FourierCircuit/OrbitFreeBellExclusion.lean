@@ -5,6 +5,8 @@
    anchors: []
    utility: none
    digest: Original unit diagonals in an arbitrary real orthogonal site frame bound the shear below the rank-two Bell gate without assuming a cyclic row orbit. -/
+import D5.S3.Quantum.FourierCircuit.SiteSignParityObstruction
+import D5.S3.Quantum.FourierCircuit.SharpArrowheadBoundary
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Tactic.FinCases
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -15,6 +17,9 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 
 namespace D5.S3.Quantum.FourierCircuit.OrbitFreeBellExclusion
+
+open SharpArrowheadBoundary (energy)
+open SiteSignParityObstruction (Gate)
 noncomputable section
 
 set_option maxHeartbeats 350000
@@ -66,33 +71,6 @@ theorem spectral_identity (δ m x d e f n : ℝ)
   have hprod : n*(l^2*n/6-(w^2+27*x^2))=0 := by nlinarith
   exact sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_left hp.ne')
 
-def energy (δ l t m z : ℝ) : ℝ := (2*m*l+6*δ*(t*z))^2 + 27*(t*z)^2
-
-theorem empty_row_bound (δ l t m z : ℝ) (hl : l = 9/4+3*δ^2)
-    (hd0 : -1/2 ≤ δ) (hd1 : δ ≤ 1/2) (hn : 3*m^2+z^2=1)
-    (he : energy δ l t m z = l^2+12*l*t^2) : t^2 ≤ 1/8 := by
-  have hl0 : 0 < l := by nlinarith [sq_nonneg δ]
-  have hd : δ^2 ≤ 1/4 := by
-    nlinarith [mul_nonneg (show 0 ≤ δ+1/2 by linarith) (show 0 ≤ 1/2-δ by linarith)]
-  have hl' : l ≤ 3 := by nlinarith
-  have hl2 : l^2 ≤ 9 := by nlinarith [mul_nonneg (sub_nonneg.mpr hl') (show 0 ≤ 3+l by linarith)]
-  have hs : 0 = (l*z-12*δ*t*m)^2 + ((81-36*δ^2)*t^2-l^2)*m^2 := by
-    unfold energy at he
-    linear_combination he - (l^2+12*l*t^2)*hn + (36*t^2*m^2+12*t^2*z^2)*hl
-  by_contra! ht
-  have hcoef : 0 < (81-36*δ^2)*t^2-l^2 := by
-    nlinarith [mul_nonneg (show 0 ≤ 9-36*δ^2 by nlinarith) (sq_nonneg t)]
-  have hm : m=0 := by
-    by_contra h
-    have := mul_pos hcoef (sq_pos_of_ne_zero h)
-    nlinarith [sq_nonneg (l*z-12*δ*t*m)]
-  subst m
-  have hz : l*z=0 := by
-    simp only [mul_zero, zero_pow (by norm_num : 2 ≠ 0), sub_zero, add_zero] at hs
-    nlinarith
-  have hz0 := (mul_eq_zero.mp hz).resolve_left hl0.ne'
-  norm_num [hz0] at hn
-
 theorem four_rows (δ l t : ℝ) (m z n : Fin 4 → ℝ) (hl : l = 9/4+3*δ^2)
     (hd0 : -1/2 ≤ δ) (hd1 : δ ≤ 1/2)
     (hnon : ∀ i, 0 ≤ n i)
@@ -102,62 +80,17 @@ theorem four_rows (δ l t : ℝ) (m z n : Fin 4 → ℝ) (hl : l = 9/4+3*δ^2)
     (htot : energy δ l t (m 0) (z 0)+energy δ l t (m 1) (z 1)+
       energy δ l t (m 2) (z 2)+energy δ l t (m 3) (z 3)
       = 4*l^2/3+12*l*t^2) : t^2 ≤ 1/8 := by
-  have hl0 : 0 < l := by nlinarith [sq_nonneg δ]
-  have hi : ∀ i, n i < 1 := by
-    intro i
-    by_contra! h
-    have hmi : m i=0 := by nlinarith [hn i, sq_nonneg (z i)]
-    have hzi : z i=0 := by nlinarith [hn i, sq_nonneg (m i)]
-    have hni : n i=1 := by simpa [hmi,hzi] using hn i
-    have hqi := he i (by linarith)
-    norm_num [hmi,hzi,hni,energy] at hqi
-    nlinarith [sq_pos_of_pos hl0]
-  have hpair : ∀ i j, i ≠ j → n i = 0 → 0 < n j := by
-    intro i j hij h
-    by_contra! h'
-    have hz : n j = 0 := le_antisymm h' (hnon j)
-    have h0 := hi 0
-    have h1 := hi 1
-    have h2 := hi 2
-    have h3 := hi 3
-    fin_cases i <;> fin_cases j
-    all_goals first
-      | exact hij rfl
-      | (first | change n 0 = 0 at h | change n 1 = 0 at h | change n 2 = 0 at h | change n 3 = 0 at h)
-        (first | change n 0 = 0 at hz | change n 1 = 0 at hz | change n 2 = 0 at hz | change n 3 = 0 at hz)
-        linarith only [h0,h1,h2,h3,hs,h,hz]
-  by_cases h : ∃ i, n i=0
-  · obtain ⟨i,hi⟩ := h
-    apply empty_row_bound δ l t (m i) (z i) hl hd0 hd1 (by linarith [hn i])
-    fin_cases i
-    · change n 0=0 at hi
-      change energy δ l t (m 0) (z 0) = _
-      have h1 := he 1 (hpair 0 1 (by decide) hi)
-      have h2 := he 2 (hpair 0 2 (by decide) hi)
-      have h3 := he 3 (hpair 0 3 (by decide) hi)
-      linear_combination htot-h1-h2-h3-(l^2/6)*(hs-hi)
-    · change n 1=0 at hi
-      change energy δ l t (m 1) (z 1) = _
-      have h0 := he 0 (hpair 1 0 (by decide) hi)
-      have h2 := he 2 (hpair 1 2 (by decide) hi)
-      have h3 := he 3 (hpair 1 3 (by decide) hi)
-      linear_combination htot-h0-h2-h3-(l^2/6)*(hs-hi)
-    · change n 2=0 at hi
-      change energy δ l t (m 2) (z 2) = _
-      have h0 := he 0 (hpair 2 0 (by decide) hi)
-      have h1 := he 1 (hpair 2 1 (by decide) hi)
-      have h3 := he 3 (hpair 2 3 (by decide) hi)
-      linear_combination htot-h0-h1-h3-(l^2/6)*(hs-hi)
-    · change n 3=0 at hi
-      change energy δ l t (m 3) (z 3) = _
-      have h0 := he 0 (hpair 3 0 (by decide) hi)
-      have h1 := he 1 (hpair 3 1 (by decide) hi)
-      have h2 := he 2 (hpair 3 2 (by decide) hi)
-      linear_combination htot-h0-h1-h2-(l^2/6)*(hs-hi)
-  · have hp : ∀ i, 0 < n i := fun i => lt_of_le_of_ne (hnon i) (by intro heq; exact h ⟨i,heq.symm⟩)
-    have hz : 0 = l^2+12*l*t^2 := by
-      linear_combination htot-he 0 (hp 0)-he 1 (hp 1)-he 2 (hp 2)-he 3 (hp 3)-(l^2/6)*hs
-    nlinarith [sq_pos_of_pos hl0, mul_nonneg hl0.le (sq_nonneg t)]
+  obtain ⟨i, _, _, hnorm, henergy⟩ := SharpArrowheadBoundary.row_energy_structure
+    δ l t m z n hl hnon hn hs he htot
+  let u := (9/4 : ℝ) - δ^2
+  have hδ : δ^2 ≤ 1/4 := by
+    nlinarith [mul_nonneg (show 0 ≤ δ+1/2 by linarith) (show 0 ≤ 1/2-δ by linarith)]
+  have hu : 2 ≤ u := by dsimp [u]; linarith
+  have hupper : u ≤ 9/4 := by dsimp [u]; nlinarith [sq_nonneg δ]
+  have hshear := SharpArrowheadBoundary.inactive_shear δ l t (m i) (z i) u hl rfl hnorm henergy
+  have hcap : (3-u)^2 ≤ 1 := by
+    nlinarith [mul_nonneg (show 0 ≤ u-2 by linarith) (show 0 ≤ 4-u by linarith)]
+  nlinarith [mul_nonneg (show 0 ≤ u-2 by linarith) (sq_nonneg t)]
 
 def siteWeight (a t _x y v z : ℝ) : ℝ :=
   a*y^2+(3-a)*v^2+z^2+2*t*z*(y-v)
@@ -169,12 +102,7 @@ abbrev M4 := Matrix (Fin 4) (Fin 4) ℝ
 def A (a t : ℝ) : M4 := !![0,0,0,0;0,a,0,t;0,0,3-a,-t;0,t,-t,1]
 def B (a t : ℝ) : M4 := !![3-a,0,0,-t;0,0,0,0;0,0,a,t;-t,0,t,1]
 
-def Gate (G J : M4) :=
-  let T := trace (G*J)
-  let W := trace ((G*J)*(G*J))
-  T ≤ 4 ∧ 2*(T^2-W) ≤ (4-T)^2
-
-private theorem actual_pair_gate (a t : ℝ) :
+theorem actual_pair_gate (a t : ℝ) :
     Gate (A a t) (B a t) ↔
       (a*(3-a)-1)*(9-a*(3-a)) ≤ 4*(6-a*(3-a))*t^2 := by
   have hT : trace (A a t * B a t) = 1+a*(3-a)-2*t^2 := by
@@ -187,7 +115,7 @@ private theorem actual_pair_gate (a t : ℝ) :
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_succ]
     ring
   have hcap : 1+a*(3-a)-2*t^2 ≤ 4 := by nlinarith [sq_nonneg (a-3/2), sq_nonneg t]
-  unfold Gate
+  unfold SiteSignParityObstruction.Gate
   rw [hT,hW]
   constructor
   · intro h
@@ -195,7 +123,7 @@ private theorem actual_pair_gate (a t : ℝ) :
   · intro h
     exact ⟨hcap, by nlinarith⟩
 
-private theorem chart_row_dot (H : M4) (i j : Fin 4) :
+theorem chart_row_dot (H : M4) (i j : Fin 4) :
     (H*Hᵀ) i j = H i 0*H j 0 + H i 1*H j 1 + H i 2*H j 2 + H i 3*H j 3 := by
   simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_succ, add_assoc]
 
@@ -247,11 +175,7 @@ theorem active_energy (a t x y v z : ℝ)
     linear_combination h2-hn
   exact (spectral_identity δ m (t*z) d e f n hsum hnorm hp h0' h1' h2').symm
 
-private theorem chart_col_dot (H : M4) (i j : Fin 4) :
-    (Hᵀ*H) i j = H 0 i*H 0 j + H 1 i*H 1 j + H 2 i*H 2 j + H 3 i*H 3 j := by
-  simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_succ, add_assoc]
-
-private theorem literal_diagonals (H : M4) (i : Fin 4) (a t : ℝ) :
+theorem literal_diagonals (H : M4) (i : Fin 4) (a t : ℝ) :
     (H*A a t*Hᵀ) i i = siteWeight a t (H i 0) (H i 1) (H i 2) (H i 3) ∧
     (H*B a t*Hᵀ) i i = siteWeight a t (H i 1) (H i 2) (H i 0) (H i 3) ∧
     (H*C a t*Hᵀ) i i = siteWeight a t (H i 2) (H i 0) (H i 1) (H i 3) := by

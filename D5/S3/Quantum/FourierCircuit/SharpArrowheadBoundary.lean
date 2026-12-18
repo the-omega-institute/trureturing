@@ -173,16 +173,6 @@ theorem branch_excluded (u t : ℝ) (hu : 0 < u) (hmax : u ≤ 9/4)
   have := (exact_scalar_window u hu hmax).mp ⟨t^2,sq_nonneg t,hp,hs,hg⟩
   linarith
 
-theorem balanced_shear_attained :
-    ∃ m : ℝ, 3*m^2+(0:ℝ)^2=1 ∧
-      energy 0 (9/4) (1/4) m 0 = (9/4:ℝ)^2+12*(9/4)*(1/4)^2 ∧
-      4*(9/4:ℝ)*(1/4)^2=(3-9/4)^2 := by
-  let m := Real.sqrt (1/3)
-  have hm : m^2=1/3 := Real.sq_sqrt (by norm_num)
-  refine ⟨m, by nlinarith only [hm], ?_, by norm_num⟩
-  unfold energy
-  nlinarith only [hm]
-
 /-- Orthogonality to the inactive row turns each active energy into the same
 multiple of its off-plane norm. This identifies the signed orbit's planar
 radius without assuming any site equivariance. -/
