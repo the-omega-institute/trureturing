@@ -24,7 +24,7 @@ internal sealed class CycleChromaticPolynomialDocument : IScribeDocumentDefiniti
                 H("Cycles attached along edges"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/zhangdong2026welsh")),
-                Blocks(Paragraph(Text("Start with one edge. Each step identifies a labelled edge of the existing graph with a labelled edge of an incoming cycle of length at least four, keeping all other vertices of the incoming cycle fresh."))),
+                Blocks(Paragraph(Text("Start with one edge. Each step identifies a labelled edge of the existing graph with a labelled edge of an incoming cycle of length at least four, keeping all other vertices of the incoming cycle fresh. The corresponding list entry is that cycle's length minus one."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("edge-glued-cycle-classification"),
@@ -61,9 +61,9 @@ internal sealed class CycleChromaticPolynomialDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("mixed-cycle-clique-chromatic-midpoint"),
                 DeclarationHandle.Create(Prefix + "mixed_cycle_clique_chromatic_midpoint"),
-                H("Strictness at clique number at least three"),
+                H("Strictness at the clique threshold and at least three"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/zhangdong2026welsh")),
-                Blocks(Paragraph(Text("Every mixed assembly with clique number at least three has positive midpoint deficit at each real center at least its clique number. The clique gluing identity gives the normalized cycle factors and a consecutive block of linear factors for each complete piece."))),
+                Blocks(Paragraph(Text("Every mixed assembly has positive midpoint deficit at each real center at least three and at least its clique number. The clique gluing identity gives the normalized cycle factors and a consecutive block of linear factors for each complete piece."))),
                 DescribeRole.Theorem)), []));
 }

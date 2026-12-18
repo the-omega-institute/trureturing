@@ -389,13 +389,12 @@ private theorem mixed_correspondence {V : Type} [Finite V] {G : SimpleGraph V}
 /-- Mixed clique and cycle assemblies have a strict deficit on the real
 clique-threshold interval whenever their clique number is at least three. -/
 theorem mixed_cycle_clique_chromatic_midpoint {V : Type} [Finite V] {G : SimpleGraph V}
-    (h : CycleCliqueAssembly G) (hc : 3 ≤ G.cliqueNum)
-    {x : ℝ} (hx : (G.cliqueNum : ℝ) ≤ x) :
+    (h : CycleCliqueAssembly G) {x : ℝ} (hThree : 3 ≤ x)
+    (hx : (G.cliqueNum : ℝ) ≤ x) :
     0 < midpointDeficit (chromaticPolynomial G) x := by
   obtain ⟨pieces, offsets, vertices, hp, hoffsets, hpoly⟩ := mixed_correspondence h
   rw [hpoly]
-  apply mixed_cycle_clique_midpoint pieces offsets vertices hp
-    ((by exact_mod_cast hc : (3 : ℝ) ≤ G.cliqueNum).trans hx)
+  apply mixed_cycle_clique_midpoint pieces offsets vertices hp hThree
   intro j hj
   have hj' : j + 1 ≤ G.cliqueNum := hoffsets j hj
   exact (by exact_mod_cast hj' : (j : ℝ) + 1 ≤ G.cliqueNum).trans hx
