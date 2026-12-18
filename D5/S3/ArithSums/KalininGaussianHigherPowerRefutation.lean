@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/ArithSums/KalininGaussianHigherPowerRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/kalinin2025wolstenholme, lit/jiangsun2025padic, mathlib/module/Mathlib.NumberTheory.Zsqrtd.GaussianInt]
+   anchors: [mathlib/module/Mathlib.NumberTheory.Zsqrtd.GaussianInt]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/ArithSums/KalininGaussianHigherPowerRefutation.claim; result=D5/S3/ArithSums/KalininGaussianHigherPowerRefutation.result; claim=D5/S3/ArithSums/KalininGaussianHigherPowerRefutation.claim
    digest: Kalinin's Gaussian higher-power congruence fails at p = 29 and k = 25. -/
 
