@@ -6,8 +6,9 @@ import Mathlib.Tactic.ComputeDegree
 /-! Source-realized audit of the two-adic module. The registration reads the number `lam` in the
 positivity `0 < lam` of the third alternative of the arrival at `1` and rejects the constant `1`
 there. Witness: `lam = (1 - √3)/2`, where the hypothesis on linear coefficients holds and
-`4 = c^[0] (h^[2] 1)` with `h s = lam⁻¹ s + 2`; the rejected law demands that `4` is at `1` after
-two steps, but `4` never reaches `1` or `2` (`4 ↦ 1 - √3 ↦ -2 - √3`). -/
+`4 = c^[0] (h^[2] 1)` with `h s = lam⁻¹ s + 2` and `2 = d` or `2 = d + 1` for the degree `d` of the
+minimal polynomial of `lam⁻¹`; the rejected law demands that `4` is at `1` after two steps, but `4`
+never reaches `1` or `2` (`4 ↦ 1 - √3 ↦ -2 - √3`). -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -16,6 +17,7 @@ noncomputable section
 namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+open _root_.D5.S3.Quantum.AURICOmega.Subdivision
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Polynomial
 open scoped Real
@@ -38,8 +40,11 @@ abbrev arena : Arena where
     ∀ (q : ℚ) (n : ℕ),
     ((mirrorStep lam)^[n] (q : ℝ) = 2 ↔ 4 * (-2) ^ n * (q - 1) = q + 2) ∧
     ((mirrorStep lam)^[n] (q : ℝ) = 1 ↔
-      q = 1 ∨ 0 < R.readout () () lam ∧ ∃ j k : ℕ, j + k ≤ n ∧ (q : ℝ) =
-        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1))
+      q = 1 ∨ 0 < R.readout () () lam ∧ ∃ j k : ℕ, j + k ≤ n ∧
+        (k = (minpoly ℚ lam⁻¹).natDegree ∨ k = (minpoly ℚ lam⁻¹).natDegree + 1) ∧ (q : ℝ) =
+        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1)) ∧
+    (0 < lam → ∀ k : ℕ, 1 ≤ k → ∀ r : ℚ, (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 = r →
+      k = (minpoly ℚ lam⁻¹).natDegree ∨ k = (minpoly ℚ lam⁻¹).natDegree + 1)
 
 private theorem sqrt3_sq : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
 
@@ -127,14 +132,25 @@ private theorem four_not_hit : ¬ ∃ n : ℕ, (mirrorStep ((1 - √3) / 2))^[n]
     norm_num at habs
     nlinarith
 
+/-- `k = 2` is the degree `d` of the minimal polynomial of `((1 - √3)/2)⁻¹` or `d + 1`: the
+rational value `u 2 = 4` gives `1 ≤ d ≤ 2` by the frozen `iterate_two_adic_iff_shape`. -/
+private theorem two_eq_deg :
+    2 = (minpoly ℚ ((1 - √3) / 2 : ℝ)⁻¹).natDegree ∨
+      2 = (minpoly ℚ ((1 - √3) / 2 : ℝ)⁻¹).natDegree + 1 := by
+  have hu : (fun s : ℝ => ((1 - √3) / 2)⁻¹ * s + 2)^[2] 1 = ((4 : ℚ) : ℝ) := by
+    rw [rhs_four, Function.iterate_zero, id]
+  obtain ⟨h1, h2⟩ := (MirrorIterateShape.iterate_two_adic_iff_shape (K := ℝ)
+    (μ := ((1 - √3) / 2 : ℝ)⁻¹) (k := 2) (by norm_num)).1 4 |>.1 hu
+  omega
+
 /-- With the constant `1`, the multiplier `(1 - √3)/2 ≤ 0` passes the positivity condition of the
 third alternative, and the hypothesis on linear coefficients holds there. The start `4` lies on the
-right-hand side with `j = 0`, `k = 2` and `n = 2`, so it would be at `1` after two steps, but it
-never reaches `1` or `2`. -/
+right-hand side with `j = 0`, `k = 2` and `n = 2`, where `k = 2` is the degree `d` or `d + 1`, so
+it would be at `1` after two steps, but it never reaches `1` or `2`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  refine four_not_hit ⟨2, Or.inl (((h (lam := (1 - √3) / 2) (fun _ => H_lamW) 4 2).2).2
-    (Or.inr ⟨by simp only [rejected, realize]; norm_num, 0, 2, le_rfl, rhs_four⟩))⟩
+  refine four_not_hit ⟨2, Or.inl (((h (lam := (1 - √3) / 2) (fun _ => H_lamW) 4 2).2.1).2
+    (Or.inr ⟨by simp only [rejected, realize]; norm_num, 0, 2, le_rfl, two_eq_deg, rhs_four⟩))⟩
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
@@ -177,7 +193,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "arg", "fn", "arg", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
