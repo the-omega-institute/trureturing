@@ -16,7 +16,8 @@ internal sealed class DensityClippingCostDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(Gid + ".coupling_clipping_density_difference"),
             H("An upper bound for the cost lost by clipping"),
             StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
+            AssessedProvenance.FromRepo(
+                LibraryNoteRef.Create("D5/L/Geometry/peyrecuturi2019computational")),
             Blocks(
                 Paragraph(Text(
                     "Let P be a real probability measure with finite first absolute moment. "
@@ -40,8 +41,8 @@ internal sealed class DensityClippingCostDocument : IScribeDocumentDefinition
                     + "and the penalty both equal one, and the clipped cost is zero. Thus one "
                     + "is the smallest universal coefficient of the penalty.")),
                 Paragraph(Text(
-                    "Peyré and Cuturi, Computational Optimal Transport, arXiv:1803.00567v4, "
-                    + "Proposition 2.5 gives the Kantorovich dual. Equation (6.1) gives the "
-                    + "1-Lipschitz test formulation for the absolute-distance cost."))),
+                    "Proposition 2.5 in the cited source gives the Kantorovich dual. "
+                    + "Equation (6.1) gives the 1-Lipschitz test formulation for the "
+                    + "absolute-distance cost."))),
             DescribeRole.Theorem))));
 }

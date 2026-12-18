@@ -12,6 +12,8 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/DensityClippingCost.couplin
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Gabriel Peyré and Marco Cuturi (2019). *Computational Optimal Transport with Applications to Data Sciences*. DOI: [10.1561/2200000073](https://doi.org/10.1561/2200000073). URL: <https://arxiv.org/abs/1803.00567v4>.
+
 *Commentary.*
 
 Let P be a real probability measure with finite first absolute moment. Let p and q be measurable nonnegative densities with a common almost-everywhere finite bound and probability laws μ and ν relative to P. Clip both laws by sending x to min(x,R) for a real threshold R. The absolute-distance coupling cost of μ and ν is at most the clipped coupling cost plus the integral of |p−q| times max(x−R,0) against P.
@@ -20,7 +22,7 @@ Write T(x) = min(x,R) and let Δf be the difference of the two expectations of a
 
 At R = 0, use the equal mixture of point masses at 0 and 1 for P and take the two laws to be the individual point masses. The original cost and the penalty both equal one, and the clipped cost is zero. Thus one is the smallest universal coefficient of the penalty.
 
-Peyré and Cuturi, Computational Optimal Transport, arXiv:1803.00567v4, Proposition 2.5 gives the Kantorovich dual. Equation (6.1) gives the 1-Lipschitz test formulation for the absolute-distance cost.
+Proposition 2.5 in the cited source gives the Kantorovich dual. Equation (6.1) gives the 1-Lipschitz test formulation for the absolute-distance cost.
 
 ## References
 
