@@ -2,6 +2,8 @@ import D5.S3.Analytic.Interpolation.FirstTransitionStability
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Source-bound audit for the first-transition stability bound. -/
+
 open MeasureTheory Real Set LeanInformationAudit
 open D5.S3.Analytic.Interpolation.FirstTransitionStability
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -11,7 +13,7 @@ namespace Reg.D5.S3.Analytic.Interpolation.FirstTransitionStability
 noncomputable section
 
 abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (ℝ × ℝ) (fun _ => ℝ) (fun _ => ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _a : ℝ, ℝ) (fun _ => ℝ) (fun _ => ℝ)
 
 def actual : Realization signature :=
   realize signature (fun _ p ε => (p.2 - p.1) * ε + p.2 * √(2 * (p.2 - p.1) * ε / p.1))
@@ -25,7 +27,7 @@ def arena : Arena where
   Law V := ∀ {a b ε : ℝ}, 0 < a → a ≤ b → 0 ≤ ε →
     ∀ (μ ν : Measure (Icc a b)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν],
       (∀ t ∈ Icc a b, |survival μ t - survival ν t| ≤ ε) →
-      (∫ t in Icc a b, |tail μ t - tail ν t|) ≤ V.readout () (a, b) ε
+      (∫ t in Icc a b, |tail μ t - tail ν t|) ≤ V.readout () ⟨a, b⟩ ε
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -39,7 +41,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem actual_dependence : ObservationalDependence signature actual := by
   intro role
   cases role
-  refine ⟨(1, 2), 1, 0, ?_⟩
+  refine ⟨⟨1, 2⟩, 1, 0, ?_⟩
   change (2 - 1 : ℝ) * 1 + 2 * √(2 * (2 - 1) * 1 / 1) ≠
     (2 - 1 : ℝ) * 0 + 2 * √(2 * (2 - 1) * 0 / 1)
   norm_num
