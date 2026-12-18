@@ -55,7 +55,10 @@ internal sealed class KalininGaussianHigherPowerRefutationDocument : IScribeDocu
                         "Jiang and Sun's Theorem 1.1 gives a related obstruction at exponent "
                         + "28 modulo 29 by specializing the split root polynomial. The "
                         + "certificate here concerns exponent 25 modulo 29⁴."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kalinin-2025-gaussian-higher-power-congruence-refutation"),
+                    ResolutionKind.Refuted))),
         anchors: [
             Anchor.ParseCanonical("lit/kalinin2025wolstenholme"),
             Anchor.ParseCanonical("lit/jiangsun2025padic"),

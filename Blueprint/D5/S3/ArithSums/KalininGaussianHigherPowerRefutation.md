@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/ArithSums/KalininGaussianHigherPowerRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kalinin-2025-gaussian-higher-power-congruence-refutation` (refuted) by `D5/S3/ArithSums/KalininGaussianHigherPowerRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kalinin-2025-gaussian-higher-power-congruence-refutation","declaration_gid":"D5/S3/ArithSums/KalininGaussianHigherPowerRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nikita Kalinin (2025). *Wolstenholme's theorem over Gaussian integers*. DOI: [10.48550/arXiv.2504.07978](https://doi.org/10.48550/arXiv.2504.07978). URL: <https://arxiv.org/abs/2504.07978v1>.
