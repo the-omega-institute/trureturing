@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: A word l in left and right steps of the edge subdivision gives a pair (P_l, Q_l) of polynomials over a semiring, with (P, Q) -> (X P, Q + X P) for a left step and (P, Q) -> (X Q + P, X Q) for a right step, the head acting last; exchanging the steps swaps the pair; in every field, for every constant lam, a slope t is a vertex exactly when Q_l(lam) != 0 and t Q_l(lam) = P_l(lam) for some word l; both polynomials have degree at most the length n of l and coefficient 1 at X^n, at a root x of x + 1 = 0 the pair of values is (1, 1), (x, 0) or (0, x), and their reflections at degree n sum to 2^(n+1) at 2; over a commutative ring, a divisor M of a Q_l - b P_l has M(-1) dividing a - b, a or b, M = 0 only when a = b, and, when its leading coefficient is a non-zero-divisor, that coefficient divides a - b, its degree is at most n when a != b, and its reverse at 2 divides 2^(n+1) a - (a + b) times the reflection of P_l at 2. -/
+   digest: A word l in left and right steps of the edge subdivision gives a pair (P_l, Q_l) of polynomials over a semiring, with (P, Q) -> (X P, Q + X P) for a left step and (P, Q) -> (X Q + P, X Q) for a right step, the head acting last; exchanging the steps swaps the pair; in every field, for every constant lam, a slope t is a vertex exactly when Q_l(lam) != 0 and t Q_l(lam) = P_l(lam) for some word l; both polynomials have degree at most the length n of l and coefficient 1 at X^n, at a root x of x + 1 = 0 the pair of values is (1, 1), (x, 0) or (0, x), and their reflections at degree n sum to 2^(n+1) at 2; over a commutative ring, N = a Q_l - b P_l is zero exactly when a = b and either l is empty or a = 0, and a divisor M of N has M(-1) dividing a - b, a or b and, when its leading coefficient is a non-zero-divisor, that coefficient divides a - b, its degree is at most n when N != 0 and less than n when moreover a = b, and its reverse at 2 divides 2^(n+1) a - (a + b) times the reflection of P_l at 2. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 import Mathlib.Algebra.Polynomial.AlgebraMap
@@ -34,10 +34,13 @@ at `X ^ n`. `edgePair_eval_of_add_one_eq_zero`: in a semiring, at an element `x`
 `edgePair_reflect_eval_two`: the reflections of `P_l` and `Q_l` at degree `n` sum to
 `2 ^ (n + 1)` at `2`.
 
-**Divisors.** `dvd_of_dvd_edgePair`: over a commutative ring `A`, let `M` divide
-`C a * Q_l - C b * P_l`. Then `M(-1)` divides `a - b`, `a` or `b`; `M = 0` only when `a = b`;
-and when the leading coefficient of `M` is a non-zero-divisor, it divides `a - b`, the degree of
-`M` is at most `n` when `a ≠ b`, and the reverse of `M` at `2` divides
+**Zero combinations.** `edgePair_sub_eq_zero_iff`: over a commutative ring `A`, the polynomial
+`N = C a * Q_l - C b * P_l` is zero exactly when `a = b` and either `l` is empty or `a = 0`.
+
+**Divisors.** `dvd_of_dvd_edgePair`: over a commutative ring `A`, let `M` divide `N`. Then
+`M(-1)` divides `a - b`, `a` or `b`. When the leading coefficient of `M` is a non-zero-divisor,
+it divides `a - b`; when moreover `N ≠ 0`, the degree of `M` is at most `n`, and less than `n`
+when `a = b`; and the reverse of `M` at `2` divides
 `2 ^ (n + 1) * a - (a + b) * (reflect n P_l)(2)`.
 -/
 
@@ -210,19 +213,72 @@ theorem edgePair_reflect_eval_two {R : Type*} [Semiring R] (l : List Bool) :
       rw [pow_succ, ← ih, mul_two, mul_two]
       abel
 
-/-- Over a commutative ring, let `M` divide `C a * Q_l - C b * P_l` for a word `l` of length `n`.
-Then `M(-1)` divides `a - b`, `a` or `b`, and `M = 0` only when `a = b`. When the leading
-coefficient of `M` is a non-zero-divisor, it divides `a - b`, the degree of `M` is at most `n`
-when `a ≠ b`, and the reverse of `M` at `2` divides
+/-- Over a commutative ring, `C a * Q_l - C b * P_l` is the zero polynomial exactly when `a = b`
+and either `l` is empty or `a = 0`. -/
+theorem edgePair_sub_eq_zero_iff {A : Type*} [CommRing A] {a b : A} {l : List Bool} :
+    C a * (edgePair l).2 - C b * (edgePair l).1 = 0 ↔ a = b ∧ (l = [] ∨ a = 0) := by
+  constructor
+  · intro h
+    have hab : a = b := by
+      have := congrArg (coeff · l.length) h
+      simp only [coeff_sub, coeff_C_mul, coeff_zero,
+        (edgePair_natDegree_le_and_coeff (R := A) l).1.2,
+        (edgePair_natDegree_le_and_coeff (R := A) l).2.2, mul_one] at this
+      exact sub_eq_zero.mp this
+    subst hab
+    refine ⟨rfl, ?_⟩
+    cases l with
+    | nil => exact Or.inl rfl
+    | cons c l =>
+      right
+      obtain ⟨⟨-, hP1⟩, -, hQ1⟩ := edgePair_natDegree_le_and_coeff (R := A) l
+      cases c with
+      | true =>
+        have e : C a * (edgePair (true :: l)).2 - C a * (edgePair (R := A) (true :: l)).1 =
+            C a * (edgePair l).2 := by simp only [edgePair]; ring
+        have := congrArg (coeff · l.length) (e.symm.trans h)
+        simpa [coeff_C_mul, hQ1] using this
+      | false =>
+        have e : C a * (edgePair (false :: l)).2 - C a * (edgePair (R := A) (false :: l)).1 =
+            -(C a * (edgePair l).1) := by simp only [edgePair]; ring
+        have := congrArg (coeff · l.length) (e.symm.trans h)
+        simpa [coeff_C_mul, hP1] using this
+  · rintro ⟨rfl, h | rfl⟩
+    · subst h; simp [edgePair]
+    · simp
+
+/-- Over a commutative ring, let `M` divide `N = C a * Q_l - C b * P_l` for a word `l` of length
+`n`. Then `M(-1)` divides `a - b`, `a` or `b`. When the leading coefficient of `M` is a
+non-zero-divisor, it divides `a - b`; when moreover `N ≠ 0`, the degree of `M` is at most `n`, and
+less than `n` when `a = b`; and the reverse of `M` at `2` divides
 `2 ^ (n + 1) * a - (a + b) * (reflect n P_l)(2)`. -/
 theorem dvd_of_dvd_edgePair {A : Type*} [CommRing A] {M : A[X]} {a b : A} {l : List Bool}
     (h : M ∣ C a * (edgePair l).2 - C b * (edgePair l).1) :
     (M.eval (-1) ∣ a - b ∨ M.eval (-1) ∣ a ∨ M.eval (-1) ∣ b) ∧
-      (M = 0 → a = b) ∧
       (M.leadingCoeff ∈ nonZeroDivisors A →
-        M.leadingCoeff ∣ a - b ∧ (a ≠ b → M.natDegree ≤ l.length) ∧
+        M.leadingCoeff ∣ a - b ∧
+          (C a * (edgePair l).2 - C b * (edgePair l).1 ≠ 0 →
+            M.natDegree ≤ l.length ∧ (a = b → M.natDegree < l.length)) ∧
           M.reverse.eval 2 ∣
             2 ^ (l.length + 1) * a - (a + b) * ((edgePair l).1.reflect l.length).eval 2) := by
+  have hstrict : a = b → C a * (edgePair (R := A) l).2 - C b * (edgePair l).1 ≠ 0 →
+      (C a * (edgePair (R := A) l).2 - C b * (edgePair l).1).natDegree < l.length := by
+    rintro rfl hN
+    cases l with
+    | nil => exact absurd (by simp [edgePair]) hN
+    | cons c l =>
+      obtain ⟨⟨hP', -⟩, hQ', -⟩ := edgePair_natDegree_le_and_coeff (R := A) l
+      cases c with
+      | true =>
+        have e : C a * (edgePair (true :: l)).2 - C a * (edgePair (R := A) (true :: l)).1 =
+            C a * (edgePair l).2 := by simp only [edgePair]; ring
+        rw [e, List.length_cons]
+        exact Nat.lt_succ_of_le ((natDegree_C_mul_le _ _).trans hQ')
+      | false =>
+        have e : C a * (edgePair (false :: l)).2 - C a * (edgePair (R := A) (false :: l)).1 =
+            -(C a * (edgePair l).1) := by simp only [edgePair]; ring
+        rw [e, natDegree_neg, List.length_cons]
+        exact Nat.lt_succ_of_le ((natDegree_C_mul_le _ _).trans hP')
   obtain ⟨⟨hP, hP1⟩, hQ, hQ1⟩ := edgePair_natDegree_le_and_coeff (R := A) l
   have h2 := edgePair_reflect_eval_two (R := A) l
   set n := l.length
@@ -239,7 +295,7 @@ theorem dvd_of_dvd_edgePair {A : Type*} [CommRing A] {M : A[X]} {a b : A} {l : L
     rw [← h2]
     ring
   obtain ⟨K, hK⟩ := h
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · have hm : (-1 : A) + 1 = 0 := neg_add_cancel 1
     have hd : M.eval (-1) ∣ N.eval (-1) := ⟨K.eval (-1), by rw [hK, eval_mul]⟩
     simp only [N, eval_sub, eval_mul, eval_C] at hd
@@ -250,23 +306,21 @@ theorem dvd_of_dvd_edgePair {A : Type*} [CommRing A] {M : A[X]} {a b : A} {l : L
       exact Or.inr (Or.inr hd)
     · rw [h1, h2, mul_zero, sub_zero, mul_neg_one, dvd_neg] at hd
       exact Or.inr (Or.inl hd)
-  · rintro rfl
-    rw [zero_mul] at hK
-    rw [← sub_eq_zero, ← hNn, hK, coeff_zero]
   · intro hM
     by_cases hK0 : K = 0
     · rw [hK0, mul_zero] at hK
       have hab : a - b = 0 := by rw [← hNn, hK, coeff_zero]
-      refine ⟨hab ▸ dvd_zero _, fun hne => absurd (sub_eq_zero.mp hab) hne, ?_⟩
+      refine ⟨hab ▸ dvd_zero _, fun hN => absurd hK hN, ?_⟩
       rw [← hNr, hK, reflect_zero, eval_zero]
       exact dvd_zero _
     · have hlc : M.leadingCoeff * K.leadingCoeff ≠ 0 := fun h0 =>
         leadingCoeff_ne_zero.mpr hK0 ((mem_nonZeroDivisors_iff.mp hM).1 _ h0)
-      have hdeg : M.natDegree + K.natDegree ≤ n := by
-        rw [← natDegree_mul' hlc, ← hK]; exact hNdeg
+      have hMK : M.natDegree + K.natDegree = N.natDegree := by
+        rw [hK, natDegree_mul' hlc]
       have hKd : K.natDegree ≤ n - M.natDegree := by omega
       have hn : M.natDegree + (n - M.natDegree) = n := by omega
-      refine ⟨⟨K.coeff (n - M.natDegree), ?_⟩, fun _ => by omega, ?_⟩
+      refine ⟨⟨K.coeff (n - M.natDegree), ?_⟩,
+        fun hN => ⟨by omega, fun hab => by have := hstrict hab hN; omega⟩, ?_⟩
       · rw [← hNn, hK, ← hn, coeff_mul_add_eq_of_natDegree_le le_rfl hKd, hn]
         rfl
       · refine ⟨(K.reflect (n - M.natDegree)).eval 2, ?_⟩
