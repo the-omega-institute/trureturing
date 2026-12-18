@@ -178,8 +178,9 @@ theorem leading_pos (l : List ℝ) (h : ∀ x ∈ l, 0 < x) : 0 < leading l := b
       exact ih (by intro y hy; exact h y (by simp [hy]))
   exact mul_pos (mul_pos (pow_pos (by norm_num) _) (by exact_mod_cast Nat.factorial_pos l.length)) hp
 
-/-- All even observables agree exactly in the odd centered case.
-In every other case a first even power has an explicit nonzero gap. -/
+/-- For positive site widths and positive measured widths, all even observables
+agree exactly when the list has odd length and zero center shift. The empty
+word is allowed. Otherwise a first even power has an explicit nonzero gap. -/
 theorem all_even_tests_iff (l : List ℝ) (a b t : ℝ) (p : Bool)
     (hl : ∀ x ∈ l, 0 < x) (ha : 0 < a) (hb : 0 < b) :
     (∀ f : ℝ → ℝ, (∀ x, f (-x)=f x) → readoutGap f l a b t p = 0) ↔

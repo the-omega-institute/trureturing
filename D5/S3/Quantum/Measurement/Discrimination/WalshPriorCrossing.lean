@@ -55,8 +55,10 @@ theorem finite_area (n : ℕ) (x : ℕ → ℝ) (r : ℝ)
   rw [max_eq_left (sub_nonpos.mpr hr1),max_eq_right (by linarith : 0≤r-0)]
   ring
 
-/-- The exact weighted sum of trapezoid areas on a partition that includes
-each reliability breakpoint. The formula holds for arbitrary real weights. -/
+/-- For reliabilities in the unit interval, use a nondecreasing partition
+of that interval whose segments do not straddle a reliability breakpoint.
+The weighted term is half of one plus the exact trapezoid sum. The weights
+can be arbitrary real numbers. -/
 theorem average_finite_area (n : ℕ) (x : ℕ → ℝ) {ι : Type*} [Fintype ι]
     (r w : ι → ℝ) (h0 : x 0=0) (h1 : x n=1)
     (hx : ∀ k < n, x k≤x (k+1))
