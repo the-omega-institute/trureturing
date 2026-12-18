@@ -40,7 +40,7 @@ is the logarithm of the contact spectral radius divided by $\log 3$.
 The paper gives explicit matrices for both parities. The existing spectral
 results on row lower bounds and Gelfand's formula motivate a uniform
 estimate in the digit-word length. [Contact rule](https://arxiv.org/html/2612.11349v1#S3.E6) ·
-[Library note](../Library/Geometry/frank2026cantorval.md)
+[Library note](../Library/Analysis/frank2026cantorval.md)
 
 ## Gap
 
@@ -162,10 +162,9 @@ The direct theorem is
 The same module gives `dimH_frontier_eq_contactRadius_all`,
 `dimH_frontier_lt_one` and
 `exists_maximal_signedComponent_overlap_dimH_eq`.
-The checked scratch theorem and its explicit axiom check use
-`propext`, `Classical.choice` and `Quot.sound`. The Lean exact-statement
-checks and kernel replays for the eleven source modules passed. Canonical
-repository admission and freezing remain integration obligations.
+The checked theorem uses `propext`, `Classical.choice` and `Quot.sound`.
+The proof has eleven frozen Lean modules and three validated source-equivalence
+registrations. The auxiliary registration gaps are documented in #45267.
 [Formal source](../D5/S3/Geometry/FrankTiles/BoundaryDimension.lean) ·
 [Checked theorem report in #45267](https://github.com/the-omega-institute/trureturing/issues/45267#issuecomment-7827903101)
 
