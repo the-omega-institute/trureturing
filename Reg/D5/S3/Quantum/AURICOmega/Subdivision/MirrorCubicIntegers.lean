@@ -1,14 +1,15 @@
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
+import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions.Mechanism
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate.Common
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorOneDiscExact
 
 /-! Source-realized audits of the cubic integer module. The classification reads the real
 conjugate `σ lam` in the hypothesis that every real conjugate is below `1`; the radius form of the
 left half-plane criterion reads the rational start `q` as it enters the mirror-line orbit; the
-lemma on roots and embeddings reads the root `y` in the hypothesis that it is a root of the
-minimal polynomial. The classification is witnessed by `2 - √2` with the start `28/13`, the
-radius form by the multiplier `-2`, and the lemma on roots by `lam = 0` with `y = 1`. -/
+lemma on roots and embeddings reads the number `lam` in the hypothesis that it is integral over
+`ℤ`. The classification is witnessed by `2 - √2` with the start `28/13`, the radius form by the
+multiplier `-2`, and the lemma on roots by `lam = 1/2` with the root `0`. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -19,6 +20,7 @@ open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc (rhs_ten)
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress (exists_conj_sqrt_two)
+open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions (not_isIntegral_half)
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
   (minpoly_lamS polyS_natDegree orbit_start rhs_start)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -195,73 +197,59 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Left
 
-/-! ### `exists_emb`: the root -/
+/-! ### `exists_emb`: the number in the integrality hypothesis -/
 
 namespace Emb
 
-/-- Parameters: the number `lam` and the field `F` of universe `u` with its field structure and
-its `ℚ`-algebra structure. State: the root. Observation: the root itself. -/
-abbrev Params := Σ _ : ℝ, Σ F : Type u, Σ inst : Field F, letI := inst; Algebra ℚ F
-
+/-- No parameter. State: the number `lam`. Observation: the number itself. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature Params.{u} (fun p => p.2.1) (fun p => p.2.1)
+  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
 
-/-- The root. -/
-def actual : Realization family.{u} :=
-  realize family (fun _ _ y => y) (fun e => nomatch e)
+/-- The number `lam`. -/
+def actual : Realization family :=
+  realize family (fun _ _ lam => lam) (fun e => nomatch e)
 
-open Classical in
-/-- A root of the minimal polynomial over `ℤ` in `F` when there is one, else the given point;
-this reading drops the hypothesis that the given point is a root whenever a root exists. -/
-private def rejected : Realization family.{u} :=
-  realize family (fun _ p y => letI := p.2.2.1; letI := p.2.2.2;
-    if h : ∃ z : p.2.1, aeval z (minpoly ℤ p.1) = 0 then h.choose else y) (fun e => nomatch e)
+/-- The constant `0`, which drops the integrality hypothesis. -/
+private def rejected : Realization family :=
+  realize family (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
-  signature := family.{u}
-  Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam → ∀ {F : Type u} [instF : Field F] [instA : Algebra ℚ F]
-    (y : F), aeval (R.readout () ⟨lam, F, instF, instA⟩ y) (minpoly ℤ lam) = 0 →
+  signature := family
+  Law R := ∀ {lam : ℝ}, IsIntegral ℤ (R.readout () () lam) → ∀ {F : Type u} [Field F]
+    [Algebra ℚ F] (y : F), aeval y (minpoly ℤ lam) = 0 →
     ∃ σ : ℚ⟮lam⟯ →+* F, σ (AdjoinSimple.gen ℚ lam) = y
 
-/-- `0` generates `ℚ⟮0⟯` as the element `0`. -/
-private theorem gen_zero : AdjoinSimple.gen ℚ (0 : ℝ) = 0 :=
-  Subtype.ext (AdjoinSimple.coe_gen ℚ (0 : ℝ))
-
-/-- With the reading that drops the root condition, `lam = 0`, `F = ULift ℚ` and `y = 1`: the
-minimal polynomial `X` has the root `0`, so the condition holds, but every embedding sends `0`
-to `0`, not to `1`. -/
-theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
+/-- With the constant `0`, `lam = 1/2`, `F = ULift ℚ` and `y = 0`: `1/2` is not integral over
+`ℤ`, so its minimal polynomial over `ℤ` is `0` and every point is a root, but an embedding sends
+the non-zero generator to a non-zero value. -/
+theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
-  have hc : (minpoly ℤ (0 : ℝ)).coeff 0 = 0 := by
-    have h0 := minpoly.aeval ℤ (0 : ℝ)
-    rw [← coeff_zero_eq_aeval_zero'] at h0
-    simpa using h0
-  have hex : ∃ z : ULift.{u} ℚ, aeval z (minpoly ℤ (0 : ℝ)) = 0 :=
-    ⟨0, by rw [← coeff_zero_eq_aeval_zero', hc, map_zero]⟩
-  obtain ⟨σ, hσ⟩ := h (lam := 0) isIntegral_zero (F := ULift.{u} ℚ) 1 (by
-    simp only [rejected, realize]
-    rw [dite_eq_left_of_eq_true (eq_true hex)]
-    exact hex.choose_spec)
-  rw [gen_zero, map_zero] at hσ
-  exact zero_ne_one hσ
+  have hP : minpoly ℤ (1 / 2 : ℝ) = 0 := minpoly.eq_zero not_isIntegral_half
+  obtain ⟨σ, hσ⟩ := h (lam := 1 / 2) (by simp only [rejected, realize]; exact isIntegral_zero)
+    (F := ULift.{u} ℚ) 0 (by rw [hP, map_zero])
+  have hg : AdjoinSimple.gen ℚ (1 / 2 : ℝ) ≠ 0 := fun h0 => by
+    have := congrArg Subtype.val h0
+    rw [AdjoinSimple.coe_gen] at this
+    norm_num at this
+  exact hg (σ.injective (hσ.trans (map_zero σ).symm))
 
-private theorem dependence : ObservationalDependence family.{u} actual.{u} := by
+private theorem dependence : ObservationalDependence family actual := by
   intro _
-  refine ⟨⟨0, ULift.{u} ℚ, inferInstance, inferInstance⟩, 0, 1, fun h => ?_⟩
-  change (0 : ULift.{u} ℚ) = 1 at h
-  exact zero_ne_one h
+  refine ⟨(), 0, 1, ?_⟩
+  change (0 : ℝ) ≠ 1
+  norm_num
 
 def source : Registration arena.{u} (type_of% @exists_emb.{u}) where
-  actual := actual.{u}
+  actual := actual
   bridge := by simp only [actual, realize]
   variation := ⟨by simpa only [arena, actual, realize] using @exists_emb.{u},
-    rejected.{u}, rejected_law⟩
+    rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@exists_emb.{u}) (Realization family.{u}) Unit Unit where
+    (@exists_emb.{u}) (Realization family) Unit Unit where
   unitName :=
     `D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers.exists_emb.__information_unit
   realizationName :=
@@ -275,7 +263,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize family.{u} actual.readout actual.anchor)
+  readout := some (realize family actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -283,11 +271,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "domain", "fn", "arg", "fn",
-        "arg", "arg"]
-      stateBinder := 5
+      path := #["body", "domain", "arg"]
+      stateBinder := 0
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
