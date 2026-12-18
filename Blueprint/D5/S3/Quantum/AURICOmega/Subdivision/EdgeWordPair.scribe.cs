@@ -7,7 +7,7 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/Subdivision/EdgeWordPair.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A word l in left and right steps of the edge subdivision gives a pair (P_l, Q_l) of polynomials over a semiring, with (P, Q) -> (X P, Q + X P) for a left step and (P, Q) -> (X Q + P, X Q) for a right step, the head acting last; exchanging the steps swaps the pair; in every field, for every constant lam, a slope t is a vertex exactly when Q_l(lam) != 0 and t Q_l(lam) = P_l(lam) for some word l; both polynomials have degree at most the length n of l and coefficient 1 at X^n, at a root x of x + 1 = 0 the pair of values is (1, 1), (x, 0) or (0, x), and their reflections at degree n sum to 2^(n+1) at 2; over a commutative ring, a divisor M of a Q_l - b P_l has M(-1) dividing a - b, a or b, M = 0 only when a = b, and, when its leading coefficient is a non-zero-divisor, that coefficient divides a - b, its degree is at most n when a != b, and its reverse at 2 divides 2^(n+1) a - (a + b) times the reflection of P_l at 2.",
+        "A word l in left and right steps of the edge subdivision gives a pair (P_l, Q_l) of polynomials over a semiring, with (P, Q) -> (X P, Q + X P) for a left step and (P, Q) -> (X Q + P, X Q) for a right step, the head acting last; exchanging the steps swaps the pair; in every field, for every constant lam, a slope t is a vertex exactly when Q_l(lam) != 0 and t Q_l(lam) = P_l(lam) for some word l; both polynomials have degree at most the length n of l and coefficient 1 at X^n, at a root x of x + 1 = 0 the pair of values is (1, 1), (x, 0) or (0, x), and their reflections at degree n sum to 2^(n+1) at 2; over a commutative ring, N = a Q_l - b P_l is zero exactly when a = b and either l is empty or a = 0, and a divisor M of N has M(-1) dividing a - b, a or b and, when its leading coefficient is a non-zero-divisor, that coefficient divides a - b, its degree is at most n when N != 0 and less than n when moreover a = b, and its reverse at 2 divides 2^(n+1) a - (a + b) times the reflection of P_l at 2.",
         H("Polynomial pairs of edge subdivision words"),
         Blocks(
             Paragraph(Text(
@@ -27,8 +27,11 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                 "coefficients in any commutative semiring R; R is explicit because its consumer " +
                 "takes the words directly in A[X]. The degree bound, the values at a root of x + " +
                 "1 = 0 and the sum of the reflections at 2 hold over every semiring, commutative " +
-                "or not, and have as consumer the divisor theorem, whose three groups of " +
-                "conclusions each use their own hypotheses.")),
+                "or not, and have as consumer the divisor theorem, whose two groups of " +
+                "conclusions each use their own hypotheses. The zero criterion characterises when " +
+                "the polynomial a Q_l - b P_l read by the divisor theorem is zero; it is an " +
+                "independent equivalence, neither a consequence of the divisor theorem nor " +
+                "implying it.")),
             Describe.Lean(
                 DescribeId.Create("edge-word-pair"),
                 DeclarationHandle.Create(Module + "edgePair"),
@@ -91,13 +94,15 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                         "Necessity of Q_l(lam) != 0. It cannot be dropped: at lam = 0 the word [false, " +
                         "true] has both polynomials X (1 + X) and X (1 + X) + X vanishing at 0, so t * 0 " +
                         "= 0 holds for every t, while the vertices of the constant 0 are 1 and 0; so t = " +
-                        "2 would be a vertex (compiled in the registration of this theorem, over the " +
+                        "2 would be a vertex (checked in Lean in a file outside this repository, over the " +
                         "rationals). Both polynomials of a word vanish together at lam only for lam = 0 " +
                         "(hand derivation, not compiled).")),
                     Paragraph(Text(
-                        "Registration. The registration reads the condition Q_l(lam) != 0 as the truth " +
-                        "value of a != 0 at a = Q_l(lam); the reading that is always true fails by the " +
-                        "example above."))),
+                        "Registration. The registration reads the polynomial Q_l of the condition " +
+                        "Q_l(lam) != 0 as the second projection of the pair (P_l, Q_l). The first " +
+                        "projection fails at lam = 0 over the rationals: the left map sends the root 1 to " +
+                        "0, so 0 is a vertex, while no word has P_l(0) != 0 and 0 * Q_l(0) = P_l(0) " +
+                        "(compiled in the registration of this theorem)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("edge-word-pair-degree"),
@@ -143,12 +148,13 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                         "determined by its image in that group; the statement does not record it, since " +
                         "there is no closed form without a new definition and it has no consumer.")),
                     Paragraph(Text(
-                        "Necessity of x + 1 = 0. It cannot be dropped: at x = 1 the word [true] has the " +
-                        "values (1, 2), none of the three pairs (compiled in the registration of this " +
-                        "theorem, over the rationals).")),
+                        "Necessity of x + 1 = 0. It cannot be dropped: at x = 0 the word [true] has the " +
+                        "values (0, 1), which is neither (1, 1) nor (x, 0) = (0, x) = (0, 0) (compiled in " +
+                        "the registration of this theorem, over the rationals).")),
                     Paragraph(Text(
-                        "Registration. The registration reads the hypothesis x + 1 = 0 as its truth value " +
-                        "at x; the reading that is always true fails by the example above."))),
+                        "Registration. The registration reads the term x + 1 of the hypothesis x + 1 = 0 " +
+                        "as the function x -> x + 1; the function x -> x fails by the example above, " +
+                        "where the hypothesis becomes x = 0."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("edge-word-pair-half"),
@@ -176,6 +182,34 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                         "!= 4 (compiled in the registration of this theorem, over the rationals)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("edge-word-pair-zero"),
+                DeclarationHandle.Create(Module + "edgePair_sub_eq_zero_iff"),
+                H("When a Q_l - b P_l is zero"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let A be a commutative ring, a and b in A and l a word. Then N = C a Q_l - C b " +
+                        "P_l is the zero polynomial exactly when a = b and either l is empty or a = 0.")),
+                    Paragraph(Text(
+                        "Proof (compiled in this module). If N = 0, its coefficient at X^n, where n is " +
+                        "the length of l, is a - b by the degree bound, so a = b. If moreover l = c :: l' " +
+                        "with pair (P', Q') for l', then N = C a (Q_l - P_l), and Q_l - P_l is Q' for c a " +
+                        "left step and -P' for c a right step; both have coefficient 1 or -1 at X^(n-1) " +
+                        "by the degree bound, so a = 0. Conversely, the empty word gives N = C a - C a = " +
+                        "0, and a = b = 0 gives N = 0.")),
+                    Paragraph(Text(
+                        "Necessity. The statement has no hypothesis beyond the commutative ring. Both " +
+                        "alternatives of the right side occur: l empty with a = b = 1, and l = [true] " +
+                        "with a = b = 0 (checked in Lean in a file outside this repository, over the " +
+                        "integers).")),
+                    Paragraph(Text(
+                        "Registration. The registration reads the polynomial Q_l multiplied by C a as the " +
+                        "second projection of the pair (P_l, Q_l). The first projection fails over the " +
+                        "rationals at a = b = 1 and l = [true]: then C 1 X - C 1 X = 0, while [true] is " +
+                        "not empty and 1 != 0 (compiled in the registration of this theorem)."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("edge-word-pair-sieve"),
                 DeclarationHandle.Create(Module + "dvd_of_dvd_edgePair"),
                 H("Divisors of a Q_l - b P_l"),
@@ -185,64 +219,80 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Let A be a commutative ring, a and b in A, l a word of length n, and M a " +
                         "polynomial over A dividing N = C a Q_l - C b P_l. Then M(-1) divides a - b, a or " +
-                        "b; M = 0 only when a = b; and when the leading coefficient of M is a " +
-                        "non-zero-divisor, it divides a - b, the degree of M is at most n when a != b, " +
+                        "b. When the leading coefficient of M is a non-zero-divisor, it divides a - b; " +
+                        "when moreover N != 0, the degree of M is at most n, and less than n when a = b; " +
                         "and the reverse of M at 2 divides 2^(n+1) a - (a + b) times the reflection of " +
                         "P_l at degree n, evaluated at 2.")),
+                    Paragraph(Text(
+                        "Consequences. With the zero criterion this contains two further statements (both " +
+                        "compiled in a check file outside this repository from the two theorems alone). " +
+                        "If M = 0, then N = 0, so a = b by the zero criterion. If a != b, then N != 0 by " +
+                        "the zero criterion, so the degree of M is at most n.")),
                     Paragraph(Text(
                         "Proof (compiled in this module). Three readings of N: it has degree at most n " +
                         "and coefficient a - b at X^n (degree bound); its value at -1 is a - b, b or -a " +
                         "(values at a root of x + 1); and its reflection at n, evaluated at 2, is 2^(n+1) " +
                         "a - (a + b) times the reflection of P_l at 2 (sum of the reflections). Write N = " +
                         "M K. Evaluation at -1 is multiplicative, which gives the first conclusion for " +
-                        "every divisor. If M = 0 then N = 0 and its coefficient at X^n gives a = b. If " +
-                        "the leading coefficient of M is a non-zero-divisor and K != 0, the product of " +
-                        "the leading coefficients is nonzero, so the degree of N is deg M + deg K <= n; " +
-                        "the coefficient of N at X^n is the leading coefficient of M times the " +
+                        "every divisor. If the leading coefficient of M is a non-zero-divisor and K != 0, " +
+                        "the product of the leading coefficients is nonzero, so deg M + deg K = deg N <= " +
+                        "n; the coefficient of N at X^n is the leading coefficient of M times the " +
                         "coefficient of K at n - deg M (coeff_mul_add_eq_of_natDegree_le of Mathlib), and " +
                         "the reflection of N at n is the reverse of M times the reflection of K at n - " +
-                        "deg M (reflect_mul of Mathlib). If K = 0 then N = 0, a = b, and all three " +
+                        "deg M (reflect_mul of Mathlib). When a = b and N != 0, N = C a (Q_l - P_l) and " +
+                        "the word is not empty; for l = c :: l' the difference Q_l - P_l is the second " +
+                        "polynomial of l' or minus its first, of degree at most n - 1, so deg M <= deg N " +
+                        "< n. If K = 0 then N = 0, a = b, the degree clause is vacuous and the other " +
                         "conclusions hold trivially.")),
                     Paragraph(Text(
                         "Necessity of the regular leading coefficient. It cannot be dropped: over the " +
                         "integers modulo 4, with l the empty word, a = 1, b = 0 and M = 2 X + 1, the " +
-                        "square M M = 1 shows that M divides 1 = C a * 1 - C b * 1, while the leading " +
+                        "square M M = 1 shows that M divides N = C a * 1 - C b * 1 = 1, while the leading " +
                         "coefficient 2 does not divide a - b = 1 (compiled in the registration of this " +
-                        "theorem). In the same example the degree 1 exceeds the word length 0, and the " +
-                        "reverse X + 2 of M is 0 at 2, which does not divide 2 * 1 - 1 * 1 = 1 (exact " +
-                        "computation, not compiled in this repository). Over a domain the hypothesis " +
-                        "reduces to M != 0. The conclusion at -1 holds for every divisor, and the " +
-                        "conclusion for M = 0 uses only the degree bound.")),
+                        "theorem). In the same example N = 1 != 0 and the degree 1 exceeds the word " +
+                        "length 0, and the reverse X + 2 of M is 0 at 2, which does not divide 2 * 1 - 1 " +
+                        "* 1 = 1 (checked in Lean in a file outside this repository, except the value 2 * " +
+                        "1 - 1 * 1 = 1 of the right side, which is a hand computation). Over a domain the " +
+                        "hypothesis reduces to M != 0. The conclusion at -1 holds for every divisor.")),
                     Paragraph(Text(
-                        "Strength. Two stronger forms of the last two groups hold and were compiled in a " +
-                        "draft outside this repository; they are not declarations of this module. First, " +
-                        "N = 0 exactly when a = b and either l is empty or a = 0, so M = 0 gives a = b " +
-                        "together with l empty or a = 0. Second, when the leading coefficient of M is a " +
-                        "non-zero-divisor, the degree of M is at most n whenever N != 0, a weaker " +
-                        "hypothesis than a != b. The form a != b is the one read by the sieve on vertices " +
-                        "below, where a = b means the vertex 1.")),
+                        "Necessity of N != 0 in the degree clause. It cannot be dropped: for the empty " +
+                        "word and a = b, N = 0 is divisible by every M, for example by X^5 over the " +
+                        "integers, with leading coefficient 1 and degree 5 > 0 (checked in Lean in a file " +
+                        "outside this repository).")),
                     Paragraph(Text(
-                        "Form. The last conclusion keeps the value of the reflection of P_l at 2, which " +
-                        "is known to anyone who knows the word, instead of only its consequence that a " +
-                        "common factor of the reverse of M at 2 and a + b divides 2^(n+1) a. There is no " +
-                        "sieve at 0: the constant terms of P_l and Q_l are 0 or 1, and both can be 0 (the " +
-                        "bridge example above), so the constant term of N can be 0.")),
+                        "The bounds are attained (checked in Lean in a file outside this repository, over " +
+                        "the integers). For l = [true], a = 1 and b = 0, N = 1 + X, and M = 1 + X has " +
+                        "degree 1 = n. For l = [true, true] and a = b = 1, N = 1 + X, and M = 1 + X has " +
+                        "degree 1 = n - 1.")),
                     Paragraph(Text(
-                        "Registration. The registration reads the hypothesis on the leading coefficient " +
-                        "as the truth value of c in nonZeroDivisors A at c = M.leadingCoeff; the reading " +
-                        "that is always true fails by the example above."))),
+                        "Form. The degree clause is stated under N != 0, not under a != b: by the zero " +
+                        "criterion a != b implies N != 0, and the converse fails for a = b != 0 and a " +
+                        "nonempty word. The last conclusion keeps the value of the reflection of P_l at " +
+                        "2, which is known to anyone who knows the word, instead of only its consequence " +
+                        "that a common factor of the reverse of M at 2 and a + b divides 2^(n+1) a. There " +
+                        "is no sieve at 0: the constant terms of P_l and Q_l are 0 or 1, and both can be " +
+                        "0 (the bridge example above), so the constant term of N can be 0.")),
+                    Paragraph(Text(
+                        "Registration. The registration reads the leading coefficient in the hypothesis " +
+                        "M.leadingCoeff in nonZeroDivisors A as the function M -> M.leadingCoeff; the " +
+                        "constant 1, which is always a non-zero-divisor, fails by the example over the " +
+                        "integers modulo 4 above."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "The sieve on vertices (hand derivation, not a declaration). Let A be a domain, F " +
-                "a field, lam in F, and M in A[X] such that M divides every polynomial over A " +
-                "that vanishes at lam: for A = the integers and lam algebraic, the primitive " +
-                "minimal polynomial; for lam transcendental, M = 0. If t is a vertex with t b = a " +
-                "for a, b in A and b nonzero in F, the bridge gives a word l, the polynomial a " +
-                "Q_l - b P_l vanishes at lam, so M divides it, and the divisor theorem gives: the " +
-                "leading coefficient of M divides a - b; M(-1) divides a - b, a or b; a common " +
-                "factor of the reverse of M at 2 and a + b divides 2^(n+1) a; when a != b the " +
-                "degree of M is at most the length of the word, so a rational vertex other than 1 " +
-                "lies at depth at least deg M; and when M = 0 the only rational vertex is 1.")),
+                "a field with an algebra map from A, lam in F, and M in A[X] such that M divides " +
+                "every polynomial over A that vanishes at lam: for A = the integers and lam " +
+                "algebraic, the primitive minimal polynomial; for lam transcendental, M = 0. Let " +
+                "t be a vertex with t b = a for a, b in A and b nonzero in F. The bridge gives a " +
+                "word l of length n with Q_l(lam) != 0 and t Q_l(lam) = P_l(lam), so N = a Q_l - " +
+                "b P_l vanishes at lam and M divides N. Since b != 0, the case a = b = 0 is " +
+                "excluded, so by the zero criterion N = 0 exactly when a = b and l is empty. The " +
+                "divisor theorem gives: M(-1) divides a - b, a or b; and when M != 0, the leading " +
+                "coefficient of M divides a - b, a common factor of the reverse of M at 2 and a + " +
+                "b divides 2^(n+1) a, every word representing a vertex t != 1 has length at least " +
+                "deg M, and, taking a = b = 1, every nonempty word representing the vertex 1 has " +
+                "length at least deg M + 1. When M = 0, N = 0, so a = b and l is empty: the only vertex of the form a " +
+                "/ b is 1, and every word l with Q_l(lam) != 0 and Q_l(lam) = P_l(lam) is empty.")),
             Paragraph(Text(
                 "Readings for rational constants (hand derivation). For lam in the rationals and " +
                 "M = lam.den X - lam.num the leading coefficient is lam.den, M(-1) = -(lam.num + " +
@@ -269,20 +319,41 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                 "q-Calkin-Wilf tree, J. Combin. Theory Ser. A 118 (2011), abstract and snippets; " +
                 "Mansour and Shattuck, Two further generalizations of the Calkin-Wilf tree, J. " +
                 "Combinatorics 2 (2011) 507-524, the Introduction, Section 2 and the start of " +
-                "Section 3; Mansour and Shattuck, arXiv:1503.03949, abstract and introduction; " +
-                "Han, Masuda, Singh and Thiel, The (u,v)-Calkin-Wilf forest, arXiv:1411.1747, and " +
-                "Han et al., arXiv:1503.05263, read through a summary by a fetch tool; Nathanson, " +
-                "arXiv:1406.2054, read through a summary with Theorem 1 and Section 4 read " +
-                "verbatim; Nathanson, arXiv:1401.0012, and McConville, Propp and Sagan, " +
-                "arXiv:2508.20026, abstracts only. The maps there are unimodular or, for lam != 0 " +
-                "and lam != 1/2, conjugate to the two maps of this module by a fractional linear " +
-                "transformation. Within that recorded extent no sieve at the three points leading " +
-                "coefficient, -1 and 1/2 is stated; no further reading was done for this module. " +
-                "Not finding a statement does not show that none exists; no novelty is claimed.")),
+                "Section 3; Han, Masuda, Singh and Thiel, The (u,v)-Calkin-Wilf forest, " +
+                "arXiv:1411.1747, and Han et al., arXiv:1503.05263, read through a summary by a " +
+                "fetch tool; Nathanson, arXiv:1406.2054, read through a summary with Theorem 1 " +
+                "and Section 4 read verbatim; Nathanson, arXiv:1401.0012, and McConville, Propp " +
+                "and Sagan, arXiv:2508.20026, abstracts only. The maps there are unimodular or, " +
+                "for lam != 0 and lam != 1/2, conjugate to the two maps of this module by a " +
+                "fractional linear transformation.")),
+            Paragraph(Text(
+                "For the statements of this module the following works on polynomial analogues of " +
+                "the Stern sequence were read in addition. Mansour and Shattuck, Generalized " +
+                "q-Calkin-Wilf trees and c-hyper m-expansions of integers, arXiv:1503.03949 " +
+                "(2015): the full text was extracted, the Introduction, Section 2 and the start " +
+                "of Section 3 were read verbatim and the remaining theorem statements were " +
+                "scanned; it interprets the polynomials f_(m,c)(n; q) by hyper m-expansions, " +
+                "labels m-ary trees by their ratios, and treats q = 1; the read part and a keyword " +
+                "scan of the rest show no value at q = -1, no degree or leading-coefficient " +
+                "statement and no divisibility statement. " +
+                "Klavzar, Milutinovic and Petr, Stern polynomials, Adv. in Appl. Math. 39 (2007) " +
+                "86-95, doi:10.1016/j.aam.2006.01.003: the full text was extracted, the abstract " +
+                "and introduction were read and the numbered statements were scanned; it gives a " +
+                "representation by hyperbinary expansions, the values B_n(2) = n, a Gray-code " +
+                "reading of a derivative at 0 and the degree via the non-adjacent form; its " +
+                "recursion differs from the one of this module, and the scan shows no statement " +
+                "at -1 and no divisibility statement. Wakhare et al., Hyper b-ary expansions and " +
+                "Stern polynomials, arXiv:1810.11096 (2018): read through a summary by a fetch " +
+                "tool; it gives product and matrix representations and specialises only at z = 1, " +
+                "with no degree, leading-coefficient or divisibility statement. Within this " +
+                "recorded extent no statement equivalent to the bridge, the zero criterion or the " +
+                "sieve at the leading coefficient, -1 and 1/2 was found. Not finding a statement " +
+                "does not show that none exists; no novelty is claimed.")),
             Paragraph(Text(
                 "Private lemmas: none. Classification of the statements: the bridge, the values " +
-                "at a root of x + 1, the sum of the reflections at 2 and the divisor theorem " +
+                "at a root of x + 1, the sum of the reflections at 2, the zero criterion and the " +
+                "divisor theorem " +
                 "carry new content; the swap symmetry is a helper consumed by the bridge, and the " +
-                "degree bound is consumed by the sum of the reflections and by the divisor " +
-                "theorem.")))));
+                "degree bound is consumed by the sum of the reflections, the zero criterion and " +
+                "the divisor theorem.")))));
 }
