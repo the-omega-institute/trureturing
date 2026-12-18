@@ -583,4 +583,202 @@ public theorem upper_band_formula (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 4) :
     have hmul := mul_le_mul_of_nonneg_left (hm.2 ht) (show 0 ≤ q / 2 by positivity)
     linarith
 
+private theorem four_sq_le {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    4 * q ^ 2 ≤ q := by
+  nlinarith [mul_nonneg hq.le (show 0 ≤ 1 - 4 * q by linarith)]
+
+private theorem adjoint_reflect {q x : ℝ} : 1 - x ∈ adjoint q ↔ x ∈ adjoint q := by
+  have reflect {y : ℝ} (hy : y ∈ adjoint q) : 1 - y ∈ adjoint q := by
+    refine ⟨⟨by linarith [hy.1.2], by linarith [hy.1.1]⟩, ?_⟩
+    intro he
+    obtain ⟨n, hn⟩ := mem_iUnion.mp he
+    apply hy.2
+    exact mem_iUnion.mpr ⟨n, by simpa using gaps_reflect q _ hn⟩
+  exact ⟨fun h => by simpa using reflect h, reflect⟩
+
+private theorem even_mul_iff {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hx : x ≤ 1) : q * x ∈ evenGaps q ↔ x ∈ oddGaps q := by
+  constructor
+  · intro he
+    rcases even_mem.mp he with ⟨u, hu, he⟩ | ⟨u, hu, he⟩
+    · rwa [show x = u from (mul_left_cancel₀ hq.ne' he).symm]
+    · have hu0 := (odd_bounds hq (by linarith) hu).1
+      nlinarith [mul_pos hq hu0, mul_le_mul_of_nonneg_left hx hq.le]
+  · exact fun h => even_mem.mpr (Or.inl ⟨x, h, rfl⟩)
+
+private theorem odd_mul_iff {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hx : x ≤ 1) : q * x ∈ oddGaps q ↔ x ∈ evenGaps q := by
+  constructor
+  · intro ho
+    obtain ⟨n, hn⟩ := mem_iUnion.mp ho
+    cases n with
+    | zero =>
+      change q < q * x ∧ _ at hn
+      nlinarith [mul_le_mul_of_nonneg_left hx hq.le]
+    | succ n =>
+      rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega] at hn
+      rcases hn with ⟨u, hu, he⟩ | ⟨u, hu, he⟩
+      · exact mem_iUnion.mpr ⟨n, (mul_left_cancel₀ hq.ne' he) ▸ hu⟩
+      · have hu0 := (gaps_bounds hq (by linarith) _ hu).1
+        nlinarith [mul_pos hq hu0, mul_le_mul_of_nonneg_left hx hq.le]
+  · intro he
+    obtain ⟨n, hn⟩ := mem_iUnion.mp he
+    apply mem_iUnion.mpr
+    refine ⟨n + 1, ?_⟩
+    rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega]
+    exact Or.inl ⟨x, hn, rfl⟩
+
+private theorem left_reflect {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hx : x ∈ Icc 0 q) : q - x ∈ adjoint q ↔ x ∈ adjoint q := by
+  have hy : x / q ∈ Icc 0 1 :=
+    ⟨div_nonneg hx.1 hq.le, (div_le_iff₀ hq).mpr (by simpa using hx.2)⟩
+  have h1 : q * (x / q) = x := by field_simp
+  have h2 : q * (1 - x / q) = q - x := by rw [mul_sub, mul_one, h1]
+  have h3 : (1 - x / q) ∈ oddGaps q ↔ x / q ∈ oddGaps q :=
+    ⟨fun h => by simpa using odd_reflect h, odd_reflect⟩
+  change (q - x ∈ Icc 0 1 ∧ q - x ∉ evenGaps q) ↔
+    (x ∈ Icc 0 1 ∧ x ∉ evenGaps q)
+  have h4 : q - x ∈ Icc 0 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  have h5 : x ∈ Icc 0 1 := ⟨hx.1, by linarith [hx.2]⟩
+  have he : (q - x) ∈ evenGaps q ↔ x ∈ evenGaps q :=
+    calc
+      (q - x) ∈ evenGaps q ↔ (1 - x / q) ∈ oddGaps q :=
+        h2 ▸ even_mul_iff hq hq' (by linarith [hy.1])
+      _ ↔ x / q ∈ oddGaps q := h3
+      _ ↔ x ∈ evenGaps q := (h1 ▸ even_mul_iff hq hq' hy.2).symm
+  rw [he]
+  exact ⟨fun h => ⟨h5, h.2⟩, fun h => ⟨h4, h.2⟩⟩
+
+private theorem left_copy {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hx : x ∈ Icc 0 1) : q ^ 2 * x ∈ adjoint q ↔ x ∈ adjoint q := by
+  have hm : q * x ∈ Icc 0 1 :=
+    ⟨mul_nonneg hq.le hx.1, by nlinarith [mul_le_mul_of_nonneg_left hx.2 hq.le]⟩
+  have hsq : q ^ 2 * x ∈ Icc 0 1 :=
+    ⟨mul_nonneg (sq_nonneg _) hx.1, by
+      nlinarith [mul_le_mul_of_nonneg_left hx.2 (sq_nonneg q), four_sq_le hq hq']⟩
+  change (q ^ 2 * x ∈ Icc 0 1 ∧ q ^ 2 * x ∉ evenGaps q) ↔
+    (x ∈ Icc 0 1 ∧ x ∉ evenGaps q)
+  have he : q ^ 2 * x ∈ evenGaps q ↔ x ∈ evenGaps q := by
+    rw [show q ^ 2 * x = q * (q * x) by ring, even_mul_iff hq hq' hm.2,
+      odd_mul_iff hq hq' hx.2]
+  rw [he]
+  exact ⟨fun h => ⟨hx, h.2⟩, fun h => ⟨hsq, h.2⟩⟩
+
+private theorem adjoint_zero {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    (0 : ℝ) ∈ adjoint q := by
+  refine ⟨by simp, ?_⟩
+  intro h
+  obtain ⟨n, hn⟩ := mem_iUnion.mp h
+  exact (lt_irrefl (0 : ℝ)) (gaps_bounds hq (by linarith) _ hn).1
+
+private theorem first_gap {q x : ℝ} (hq : 0 < q)
+    (hx : x ∈ Ioo (q ^ 2) (q - q ^ 2)) : x ∉ adjoint q := by
+  intro h
+  apply h.2
+  refine even_mem.mpr (Or.inl ⟨x / q, mem_iUnion.mpr ⟨0, ?_⟩, ?_⟩)
+  · exact ⟨(lt_div_iff₀ hq).mpr (by nlinarith [hx.1]),
+      (div_lt_iff₀ hq).mpr (by nlinarith [hx.2])⟩
+  · field_simp
+
+private theorem left_small_rep {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hx : x ∈ adjoint q) (hx' : x ≤ q ^ 2) : ∃ u ∈ adjoint q, q ^ 2 * u = x := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have h : x / q ^ 2 ∈ Icc 0 1 :=
+    ⟨div_nonneg hx.1.1 hr.le, (div_le_iff₀ hr).mpr (by simpa using hx')⟩
+  have he : q ^ 2 * (x / q ^ 2) = x := by field_simp
+  exact ⟨_, (left_copy hq hq' h).mp (he.symm ▸ hx), he⟩
+
+private theorem left_distance {q d x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (h : d ∈ distanceCenter (adjoint q)) (hx : x ∈ adjoint q) (hx' : x ≤ q) :
+    ∃ y ∈ adjoint q, y ≤ q ∧ |x - y| = q ^ 2 * d := by
+  have side {z : ℝ} (hz : z ∈ adjoint q) (hz' : z ≤ q ^ 2) :
+      ∃ y ∈ adjoint q, y ≤ q ^ 2 ∧ |z - y| = q ^ 2 * d := by
+    obtain ⟨u, hu, rfl⟩ := left_small_rep hq hq' hz hz'
+    obtain ⟨v, hv, he⟩ := h.2 u hu
+    refine ⟨q ^ 2 * v, (left_copy hq hq' hv.1).mpr hv, ?_, ?_⟩
+    · simpa using mul_le_mul_of_nonneg_left hv.1.2 (sq_nonneg q)
+    · rw [← mul_sub, abs_mul, abs_of_nonneg (sq_nonneg q), he]
+  have hqr := four_sq_le hq hq'
+  by_cases hs : x ≤ q ^ 2
+  · obtain ⟨y, hy, hy', he⟩ := side hx hs
+    exact ⟨y, hy, by linarith, he⟩
+  · have hb : q - q ^ 2 ≤ x := by
+      by_contra hn
+      exact first_gap hq ⟨lt_of_not_ge hs, lt_of_not_ge hn⟩ hx
+    obtain ⟨y, hy, hy', he⟩ :=
+      side ((left_reflect hq hq' ⟨hx.1.1, hx'⟩).mpr hx) (by linarith)
+    refine ⟨q - y, (left_reflect hq hq' ⟨hy.1.1, by linarith⟩).mpr hy,
+      by linarith [hy.1.1], ?_⟩
+    rwa [show x - (q - y) = -((q - x) - y) by ring, abs_neg]
+
+/-- Distances through half the first side length are tested inside the four
+    side copies, with the closed middle interval furnishing its own partners. -/
+private theorem small_distance_iff {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd : 0 ≤ d) (hd' : d ≤ q ^ 2 / 2) :
+    d ∈ distanceCenter (adjoint q) ↔ d / q ^ 2 ∈ distanceCenter (adjoint q) := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hqr := four_sq_le hq hq'
+  have he : q ^ 2 * (d / q ^ 2) = d := by field_simp
+  constructor
+  · intro h
+    refine ⟨div_nonneg hd hr.le, fun u hu => ?_⟩
+    obtain ⟨y, hy, hy'⟩ := h.2 (q ^ 2 * u) ((left_copy hq hq' hu.1).mpr hu)
+    have hupper : y ≤ 3 * q ^ 2 / 2 := by
+      have h1 := (abs_le.mp hy'.le).1
+      nlinarith [mul_le_mul_of_nonneg_left hu.1.2 hr.le]
+    have hy0 : y ≤ q ^ 2 := by
+      by_contra hn
+      exact first_gap hq ⟨lt_of_not_ge hn, by linarith⟩ hy
+    obtain ⟨v, hv, rfl⟩ := left_small_rep hq hq' hy hy0
+    refine ⟨v, hv, (eq_div_iff hr.ne').mpr ?_⟩
+    rw [← mul_sub, abs_mul, abs_of_pos hr, mul_comm] at hy'
+    exact hy'
+  · intro h
+    refine ⟨hd, fun x hx => ?_⟩
+    have side {z : ℝ} (hz : z ∈ adjoint q) (hz' : z ≤ q) :
+        ∃ y ∈ adjoint q, |z - y| = d := by
+      obtain ⟨y, hy, _, hy'⟩ := left_distance hq hq' h hz hz'
+      exact ⟨y, hy, hy'.trans he⟩
+    by_cases hxL : x ≤ q
+    · exact side hx hxL
+    by_cases hxR : 1 - q ≤ x
+    · obtain ⟨y, hy, hy'⟩ := side (adjoint_reflect.mpr hx) (by linarith)
+      exact ⟨1 - y, adjoint_reflect.mpr hy, by
+        rwa [show x - (1 - y) = -((1 - x) - y) by ring, abs_neg]⟩
+    have middle : (∀ z ∈ Icc q (1 - q), z - d ∈ adjoint q ∨ z + d ∈ adjoint q) := by
+      intro z hz
+      by_cases hz' : z ≤ 1 / 2
+      · exact Or.inr (middle_mem hq (by linarith) ⟨by linarith [hz.1], by linarith⟩)
+      · exact Or.inl (middle_mem hq (by linarith) ⟨by linarith, by linarith [hz.2]⟩)
+    rcases middle x ⟨by linarith, by linarith⟩ with hl | hu
+    · exact ⟨x - d, hl, by rw [show x - (x - d) = d by ring, abs_of_nonneg hd]⟩
+    · exact ⟨x + d, hu, by rw [show x - (x + d) = -d by ring, abs_neg, abs_of_nonneg hd]⟩
+
+private theorem lower_exclusion {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd : q ^ 2 / 2 < d) (hd' : d < q - q ^ 2) : d ∉ distanceCenter (adjoint q) := by
+  have hr : 0 < q ^ 2 := pow_pos hq _
+  have hqr := four_sq_le hq hq'
+  rw [distance_mem (by linarith)]
+  intro h
+  by_cases hd'' : d ≤ q ^ 2
+  · have hx : q ^ 2 / 2 ∈ adjoint q := by
+      rw [show q ^ 2 / 2 = q ^ 2 * (1 / 2) by ring]
+      exact (left_copy hq hq' (by norm_num)).mpr
+        (middle_mem hq (by linarith) ⟨by linarith, by linarith⟩)
+    rcases h _ hx with hl | hh
+    · linarith [hl.1.1]
+    · exact first_gap hq ⟨by linarith, by linarith⟩ hh
+  · rcases h 0 (adjoint_zero hq hq') with hl | hh
+    · linarith [hl.1.1]
+    · exact first_gap hq ⟨by linarith, by linarith⟩ hh
+
+private theorem middle_distance {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 4)
+    (hd : q ≤ d) (hd' : d ≤ 1 / 2 - q) : d ∈ distanceCenter (adjoint q) := by
+  rw [distance_mem (by linarith)]
+  intro x hx
+  by_cases hm : x ≤ 1 / 2
+  · exact Or.inr (middle_mem hq (by linarith) ⟨by linarith [hx.1.1], by linarith⟩)
+  · exact Or.inl (middle_mem hq (by linarith) ⟨by linarith, by linarith [hx.1.2]⟩)
+
+
 end D5.S3.Topology.Measures.AdjointCantorvalDistance
