@@ -159,7 +159,8 @@ theorem paired_raw_cap (u v R : ℝ) :
       linarith
 
 /-- If the three blocks sum to three times the identity and the last block
-has determinant zero, the two contractions with it depend only on its trace. -/
+has determinant zero, the sum of the two contractions with it depends only
+on its trace. -/
 theorem aggregate_contraction (a b c d e f z w u ν : ℝ)
     (hdiag₀ : a+c+e=3) (hdiag₁ : b+d+f=3) (hoff : z+w+u=0)
     (hrank : u^2=e*f) (htrace : ν=e+f) :

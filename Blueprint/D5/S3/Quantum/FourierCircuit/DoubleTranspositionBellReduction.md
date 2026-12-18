@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.e
 
 The two real symmetric blocks act by their traces along complementary unit lines and vanish on their respective kernel lines. A nonzero trace gives rank one, and a zero trace gives the zero block. The third block is fixed when the three blocks sum to three times the identity.
 
-**Theorem 1.4 (With block sum three times the identity, the two contractions with a determinant-zero block depend only on its trace).**
+**Theorem 1.4 (The sum of the two contractions depends only on the trace of the determinant-zero block).**
 
 Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.aggregate_contraction`
 
