@@ -163,7 +163,8 @@ private theorem scale_pow_iff {q μ : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
         (pow_le_one₀ (sq_nonneg q) (by nlinarith [three_sq_le hq hq']))⟩
 
 /-- A total real-valued version of Φ_q, using absorbing 0 for acceptance
-    and 2 for rejection. The other outputs are the paper's two inverse branches. -/
+    and 2 for rejection. The other outputs are the paper's two forward
+    continuation branches. -/
 public noncomputable def itineraryStep (q m : ℝ) : ℝ := by
   classical
   exact if m = 0 then 0 else

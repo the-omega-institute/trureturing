@@ -5,7 +5,7 @@ year: 2026
 title: Center of distances of geometric Cantorvals
 doi: null
 url: https://arxiv.org/abs/2612.09143v1
-claim: Section 2.2 specifies the normalized odd-filled geometric Cantorval, its two-step affine recursion, and its reflection symmetry. Sections 3 and 5 prove exclusions, scaling and small-ratio inclusions in its distance center. Lemma 8.3 gives the exact affine recursion for the missing-sum set after rescaling.
+claim: Section 2.2 gives the normalized odd-filled geometric Cantorval. Lemma 5.4 and Theorem 5.5 give the roots and discrete inclusions. Theorem 6.2 and Section 8 classify the middle range. Lemma 8.3 gives the affine missing-sum recursion, and Theorem 8.4 gives the full nonrejection criterion, including infinite orbits.
 strata_touched:
   - D5/S3/Topology/Measures
 license: citation-only
@@ -28,8 +28,8 @@ union of open even-order gaps. Section 8.2 defines
 $M_q=[0,1]\setminus(V+V)$ through its bad-point test on $[0,m]$.
 Since $V=qU\cup(1-q+qU)$, only the first copy can contribute
 to a sum in $[0,q]$. For $K=[0,1]\setminus(U+U)$ this gives
-$M_q\cap[0,q]=qK$. For $0<q\le1/3$, Lemma 8.3(ii) excludes
-$(q^2,q]$ from $M_q$, and Lemma 8.3(i) gives
+$M_q\cap[0,q]=qK$. For $0<q\le1/3$, the first forbidden interval
+$(q^2,2q-q^2)$ in Lemma 8.3(ii) contains $(q^2,q]$, and Lemma 8.3(i) gives
 $w\in M_q\iff q^2w\in M_q$ for $w\in[0,1]$.
 Consequently $qK=q^2M_q$, or $K=qM_q$. Lemma 8.3(i)–(iv)
 gives the exact recurrence
@@ -41,7 +41,11 @@ $$
 Multiplication by $q$ yields
 $K=rK\cup(2r-rK)\cup[2r,b]\cup(b+rK)$, including the connecting
 interval. The greatest element $b/(1-r)$ follows algebraically
-from this recurrence.
+from this recurrence. The frozen `upper_band_formula` at $0<q\le1/4$
+uses `fixed_subset` and `fixed_unique` to prove compact fixed-point
+uniqueness by repeated affine approximation and closedness.
+`Intersection.compact_missing_sums` extends this construction through
+$q=1/3$, deriving the same recursion directly from the odd-gap sums.
 
 Lemmas 3.2 and 8.2 use overlapping gap pairs to construct
 midpoint failure witnesses. Lemma 3.5 excludes $(r/2,b)$ for
@@ -50,14 +54,24 @@ by division by $r$, and Theorem 5.1 descends by multiplication by
 $r$ when the resulting distance is at most $h$. Together they give
 the small-distance equivalence on $[0,r/2]$ for $0<q\le1/4$,
 including zero directly. Theorem 5.3 supplies the scaled intervals
-$r^j[q,h]$. Theorem 5.5 and Corollaries 5.6–5.7 give the positive
-discrete inclusions $q-q^n$ on their stated ranges, including every
-$n\ge2$ for $q\le1/4$ and their scaled copies. Theorem 5.14
+$r^j[q,h]$ on its stated range. For each $n\ge2$, Lemma 5.4 gives
+the unique root $q_n$ of $1-4q+2q^n=0$ in $[1/4,1]$, with $q_n$
+decreasing to $1/4$. Theorem 5.5 gives $q-q^n\in\mathcal C(A)$ for
+$0<q\le q_n$ in the geometric range. Corollary 5.6 gives the
+inclusions for smaller exponents under the same bound. Corollary 5.7
+gives the inclusions and their scaled copies at $q=1/4$. Theorem 5.14
 gives the general upper inclusion $h+(q/2)[2r,b]$ for
 $1-4q+2q^3>0$, equivalently $q<q_3\approx0.258652$
 in the geometric range. Theorem 5.13 is its $q=1/4$ case
-$[17/64,35/128]$. Theorem 6.2 and Section 8 describe the center
-on $[0.276,0.474]$.
+$[17/64,35/128]$. On $[69/250,0.474]$, Theorem 6.2 says the center
+consists of zero and, when $b$ belongs, all $r^j b$. Theorem 5.5
+with $n=2$, Theorems 8.1 and 8.4, and the explicit subranges in
+Theorem 8.7 supply the membership classification there. In particular,
+Theorem 8.7 gives the trivial center on $(q^*,0.474]$ and the scaled
+copies of $b$ at $q^*$ and throughout $[69/250,q_2]$, where $q^*$ is
+the root of $2q^3-q^2-3q+1=0$ in $(0,1/2)$. Remark 6.3 extends chain A
+of Theorem 6.1 to $q>\rho\approx0.275823$ and gives $q-q^3$ membership
+at $q=0.27$ and $q=0.275$ by the §8.3 decision procedure.
 
 For $0<q\le1/4$,
 `D5.S3.Topology.Measures.AdjointCantorvalDistance.upper_band_formula`
@@ -85,6 +99,33 @@ multiplied by $q/(1-q)$. This computes the small-ratio part of survey
 Problem 35. Publication priority beyond the screened sources
 remains unverified.
 
+Problem 10.2 asks for the whole center on $(q_3,69/250)$ and a map
+criterion for $q-q^n$ with $n\ge3$. The Lean theorems
+`Intersection.intersection_formula` and `Intersection.literal_intersection_formula`
+give the full normalized and literal centers through $q=1/3$ by intersecting
+the side and central tests, including their overlapping bands. They recover
+the frozen formulas on $0<q\le1/4$ and the published classification on
+$[69/250,1/3]$. The literal formula uses the frozen gap-order and scaling
+bridges.
+
+For $0<q\le1/3$ and $0<m\le1$, Theorem 8.4 gives $m\in M_q$ if and
+only if the orbit under $\Phi_q$ never rejects, including infinite orbits.
+The paper proves the infinite case by growth of bad-set measure.
+`Itinerary.itinerary_iff` formalizes this core with a total real map that
+fixes zero, sends finite acceptance to zero, and sends rejection and inputs
+outside $[0,1]$ to the absorbing value $2$. The independent Lean proof
+pulls approximants back under the affine branches and uses closedness of
+$M_q$. Iterate zero accounts for the initial input's range.
+
+`Itinerary.candidate_itinerary_iff` evaluates the same map at
+$m_n=(4q-2q^n-1)/q^2$ for every $n\ge2$. The side test holds for each
+$q-q^n$. The central test is automatic when $m_n\le0$, recovering
+Theorem 5.5, and reduces to $m_n\in M_q$ for positive $m_n$ by $K=qM_q$.
+For $n=2$ and $q>q_2$, this recovers the exceptional-set criterion of
+Lemma 8.2 and Theorem 8.4 on $q\le1/3$. For $n\ge3$ the variable-exponent
+reduction supplies the map criterion asked for in Problem 10.2 over its
+entire interval.
+
 ## Verified locator
 
 - Fixed source: https://arxiv.org/abs/2612.09143v1
@@ -92,9 +133,16 @@ remains unverified.
 - Fact 2.1, scaling: https://arxiv.org/html/2612.09143v1#S2.Thmtheorem1
 - Section 3, exclusion and lifting: https://arxiv.org/html/2612.09143v1#S3
 - Section 5, small ratios: https://arxiv.org/html/2612.09143v1#S5
+- Lemma 5.4, threshold roots: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem4
+- Theorem 5.5, discrete inclusions: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem5
 - Section 6, structure theorem: https://arxiv.org/html/2612.09143v1#S6
+- Theorem 6.2, conditional center formula: https://arxiv.org/html/2612.09143v1#S6.Thmtheorem2
+- Remark 6.3, lower-range overlap: https://arxiv.org/html/2612.09143v1#S6.Thmtheorem3
 - Theorem 5.14, general upper inclusion: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem14
+- Lemma 8.2, quadratic candidate: https://arxiv.org/html/2612.09143v1#S8.Thmtheorem2
 - Lemma 8.3, exact recurrence: https://arxiv.org/html/2612.09143v1#S8.Thmtheorem3
+- Theorem 8.4, infinite nonrejection and the quadratic candidate: https://arxiv.org/html/2612.09143v1#S8.Thmtheorem4
+- Theorem 8.7, explicit center ranges: https://arxiv.org/html/2612.09143v1#S8.Thmtheorem7
 - Section 8, exceptional set: https://arxiv.org/html/2612.09143v1#S8
-- Section 10, open problems: https://arxiv.org/html/2612.09143v1#S10
+- Problem 10.2, the center and variable exponent: https://arxiv.org/html/2612.09143v1#S10.Thmtheorem2
 - Section 12, interactive companion: https://arxiv.org/html/2612.09143v1#S12
