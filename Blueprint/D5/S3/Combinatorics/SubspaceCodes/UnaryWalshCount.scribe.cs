@@ -4,19 +4,19 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SubspaceCodes;
 internal sealed class UnaryWalshCountDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Unary-weight signed readout decodes a level count, and the marked bipartite shell detects perfect matchings.",
+        "Unary-weight signed readout decodes level counts and counts perfect matchings over the odd-degree shell of a finite bipartite graph.",
         H("Unary-weight Walsh count readout"),
         Blocks(
             Describe.Lean(DescribeId.Create("unary-single-readout-count"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/UnaryWalshCount.unarySingleReadout_count"),
                 H("Decode a target multiplicity from one weighted sign readout"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An independent target selector folds by sign reversal. Among the shifted unit-sign tail assignments, only the all-minus assignment contributes the residual carry, and sufficiently spaced nonzero integer shells remain linear. Dividing the aggregate by eight leaves a residue exactly equal to the prescribed level multiplicity."))),
+                Blocks(Paragraph(Text("The signed statistic on the finite input domain admits a sign-reversing bijection. After adding the independent target selector and the shifted unit-sign tail, divide the aggregate by eight and take its residue modulo two to the power k. When the input domain has strictly fewer elements than that modulus, the residue is the exact target multiplicity."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("odd-edge-shell-perfect-matching"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/UnaryWalshCount.oddEdgeShell_perfectMatching"),
-                H("Identify the odd-degree edge shell of a bipartite matching"), StatementSource.WithoutFormula(),
+            Describe.Lean(DescribeId.Create("unary-readout-bipartite-matchings"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/UnaryWalshCount.unaryReadout_bipartite_matchings"),
+                H("Count perfect matchings by reading out the edge count"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In a square bipartite graph a subset with one edge per left vertex on average and positive odd degrees has exactly one edge at every vertex, by counting incidences on both sides. The selector-weight lemma isolates the required shell from the even sector and its complement."))),
+                Blocks(Paragraph(Text("Restrict the finite sum to subsets of the graph edges with odd degree at every vertex on both sides. With m vertices on each side, the subsets of size m are precisely the perfect matchings by incidence counting. Divide the unary aggregate over the restricted domain by four and take its residue modulo two to the power k. The residue equals the matching count when the restricted domain has cardinality strictly below the modulus."))),
                 DescribeRole.Theorem))));
 }
