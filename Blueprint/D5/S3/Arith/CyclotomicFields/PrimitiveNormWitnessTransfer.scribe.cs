@@ -9,7 +9,7 @@ internal sealed class PrimitiveNormWitnessTransferDocument : IScribeDocumentDefi
         H("Primitive marked-norm witness transfer"), Blocks(
             Describe.Lean(DescribeId.Create("wild-golden-primitive-norm-witness-transfer"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/PrimitiveNormWitnessTransfer.primitive_norm_witness_transfer"),
-                H("Transport of a corrected norm witness scales its quotient class by the exact exponent ratio"),
+                H("Transport of a corrected norm witness scales its quotient class by the supplied coefficient"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("The ideal transport descends modulo the sum of principal and rotation-invariant ideals. The assumed exponent relation m h = k m′ with k nonzero sends the chosen corrected class to k times the target class. A natural multiple t is killed exactly when the target additive order divided by its gcd with k divides t. The theorem assumes compatibility of ideal transport, norm and rotation, and a divisor-level receiving-layer Hilbert 90 condition.")),

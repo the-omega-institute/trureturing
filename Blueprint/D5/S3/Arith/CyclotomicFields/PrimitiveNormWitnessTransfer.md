@@ -4,7 +4,7 @@
 
 Primitive marked-norm witness transfer
 
-**Theorem 1.1 (Transport of a corrected norm witness scales its quotient class by the exact exponent ratio).**
+**Theorem 1.1 (Transport of a corrected norm witness scales its quotient class by the supplied coefficient).**
 
 Lean statement: `D5/S3/Arith/CyclotomicFields/PrimitiveNormWitnessTransfer.primitive_norm_witness_transfer`
 
