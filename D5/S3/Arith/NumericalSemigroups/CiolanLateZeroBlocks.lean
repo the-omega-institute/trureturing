@@ -4,13 +4,19 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Arbitrarily late degree-length zero blocks imply cyclotomic factorization for numerical semigroups. -/
+   digest: Arbitrarily late zero blocks of distinct inverse-root length imply cyclotomicity. -/
 
 import D5.S3.Arith.NumericalSemigroups.LateEulerZeroBlocks
 import D5.S3.Arith.NumericalSemigroups.FiniteEulerCyclotomic
 import D5.S1.Recurrence.Witt.HannaDiagonalGhostPowerIntegrality
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Reverse
+
+/-!
+# Late zero blocks and cyclotomic numerical semigroups
+
+Arbitrarily late zero blocks of distinct inverse-root length force cyclotomicity.
+-/
 
 noncomputable section
 
@@ -46,41 +52,52 @@ private theorem reverse_linear (u : ℂ) :
     Polynomial.natDegree_X, pow_one]
   simp [sub_eq_add_neg]
 
+/-- The number of distinct complex roots of the reverse polynomial. With
+constant coefficient one these are the distinct inverse roots. -/
+def distinctInverseRootCount (p : Polynomial ℤ) : ℕ := by
+  classical
+  exact (p.map (Int.castRingHom ℂ)).reverse.roots.toFinset.card
+
 /-- Factor over the distinct roots of the monic reverse, with the original
 polynomial degree retained as the sum of root multiplicities. -/
-private theorem exists_inverse_root_factorization (p : Polynomial ℂ) (hp : p.coeff 0 = 1) :
-    ∃ (r : ℕ) (u : Fin r → ℂ) (m : Fin r → ℕ),
+private theorem exists_inverse_root_factorization (p : Polynomial ℤ) (hp : p.coeff 0 = 1) :
+    ∃ (u : Fin (distinctInverseRootCount p) → ℂ) (m : Fin (distinctInverseRootCount p) → ℕ),
       Function.Injective u ∧ (∀ i, 0 < m i) ∧ (∑ i, m i) = p.natDegree ∧
-        p = ∏ i, (1 - Polynomial.C (u i) * Polynomial.X) ^ m i := by
+        p.map (Int.castRingHom ℂ) = ∏ i, (1 - Polynomial.C (u i) * Polynomial.X) ^ m i := by
   classical
-  have hp0 : p.coeff 0 ≠ 0 := by simp [hp]
-  have hdeg : p.reverse.natDegree = p.natDegree := by
+  let q := p.map (Int.castRingHom ℂ)
+  have hq : q.coeff 0 = 1 := by simp [q, hp]
+  have hp0 : q.coeff 0 ≠ 0 := by simp [hq]
+  have hmap : q.natDegree = p.natDegree :=
+    Polynomial.natDegree_map_eq_of_injective (f := Int.castRingHom ℂ) Int.cast_injective p
+  have hdeg : q.reverse.natDegree = q.natDegree := by
     simp [Polynomial.reverse_natDegree, Polynomial.natTrailingDegree_eq_zero.mpr (.inr hp0)]
-  have hmonic : p.reverse.Monic := by
+  have hmonic : q.reverse.Monic := by
     rw [Polynomial.Monic, Polynomial.reverse_leadingCoeff,
-      Polynomial.trailingCoeff_eq_coeff_zero hp0, hp]
-  have hrev : p.reverse.reverse = p := by
+      Polynomial.trailingCoeff_eq_coeff_zero hp0, hq]
+  have hrev : q.reverse.reverse = q := by
     rw [Polynomial.reverse, hdeg, Polynomial.reverse, Polynomial.reflect_reflect]
-  let s := p.reverse.roots.toFinset
+  let s := q.reverse.roots.toFinset
   let f : Fin s.card ≃ s := (Fintype.equivFinOfCardEq (Fintype.card_coe s)).symm
   let u (i : Fin s.card) : ℂ := f i
-  let m (i : Fin s.card) := p.reverse.roots.count (u i)
-  have hprod := (IsAlgClosed.splits p.reverse).eq_prod_roots_of_monic hmonic
+  let m (i : Fin s.card) := q.reverse.roots.count (u i)
+  have hprod := (IsAlgClosed.splits q.reverse).eq_prod_roots_of_monic hmonic
   rw [Finset.prod_multiset_map_count] at hprod
-  refine ⟨s.card, u, m, Subtype.val_injective.comp f.injective, ?_, ?_, ?_⟩
+  refine ⟨u, m, Subtype.val_injective.comp f.injective, ?_, ?_, ?_⟩
   · intro i
     apply Multiset.count_pos.mpr
     exact Multiset.mem_toFinset.mp (f i).property
   · calc
-      _ = ∑ a ∈ s, p.reverse.roots.count a := by
+      _ = ∑ a ∈ s, q.reverse.roots.count a := by
         rw [← Finset.sum_coe_sort s]
         exact Fintype.sum_equiv f _ _ (fun _ => rfl)
-      _ = p.reverse.roots.card := Multiset.toFinset_sum_count_eq _
-      _ = p.natDegree := (IsAlgClosed.splits p.reverse).natDegree_eq_card_roots.symm.trans hdeg
+      _ = q.reverse.roots.card := Multiset.toFinset_sum_count_eq _
+      _ = p.natDegree :=
+        (IsAlgClosed.splits q.reverse).natDegree_eq_card_roots.symm.trans (hdeg.trans hmap)
   · calc
-      p = (∏ a ∈ s, (Polynomial.X - Polynomial.C a) ^ p.reverse.roots.count a).reverse :=
+      q = (∏ a ∈ s, (Polynomial.X - Polynomial.C a) ^ q.reverse.roots.count a).reverse :=
         hrev.symm.trans (congrArg Polynomial.reverse hprod)
-      _ = ∏ a ∈ s, (1 - Polynomial.C a * Polynomial.X) ^ p.reverse.roots.count a := by
+      _ = ∏ a ∈ s, (1 - Polynomial.C a * Polynomial.X) ^ q.reverse.roots.count a := by
         rw [reverse_prod]
         simp only [reverse_pow, reverse_linear]
       _ = _ := by
@@ -141,7 +158,8 @@ private theorem derivative_prod_factors {ι : Type*} (s : Finset ι)
       rw [show -(X * (linearFactor (u i) ^ m i * derivative (∏ j ∈ s, linearFactor (u j) ^ m j) +
            (∏ j ∈ s, linearFactor (u j) ^ m j) * derivative (linearFactor (u i) ^ m i))) =
           linearFactor (u i) ^ m i * (-(X * derivative (∏ j ∈ s, linearFactor (u j) ^ m j))) +
-          (∏ j ∈ s, linearFactor (u j) ^ m j) * (-(X * derivative (linearFactor (u i) ^ m i))) by ring]
+          (∏ j ∈ s, linearFactor (u j) ^ m j) *
+            (-(X * derivative (linearFactor (u i) ^ m i))) by ring]
       rw [ih, derivative_linearFactor_pow]
       ring
 
@@ -161,16 +179,13 @@ private theorem derivative_polynomial_factors {r : ℕ} (u : Fin r → ℂ) (m :
   | zero => simp [rootGhost, coeff_mk]
   | succ n => simp [rootGhost, moments, coeff_mk]
 
-
-
-
 /-- The ledger uses degree `n+1` and the opposite sign from the paper. -/
 def eulerExponent (c : ℕ → ℤ) (n : ℕ) : ℤ := -c (n - 1)
 
-/-- The power sums for any inverse-root factorization agree with the ghost
-coefficients of the unique integer Euler product. -/
+/-- The ghost form of Ciolan et al., Lemma 3.5, equation (16), for an
+integral polynomial and its represented Euler product. -/
 private theorem moments_eq_euler_ghost {r : ℕ} (u : Fin r → ℂ) (m : Fin r → ℕ)
-    (p : Polynomial ℤ) (hp : p.coeff 0 = 1) (c : ℕ → ℤ)
+    (p : Polynomial ℤ) (c : ℕ → ℤ)
     (hc : Represents (p : ℤ⟦X⟧) c)
     (hfactor : p.map (Int.castRingHom ℂ) =
       ∏ i, (1 - Polynomial.C (u i) * Polynomial.X) ^ m i)
@@ -194,6 +209,8 @@ private theorem moments_eq_euler_ghost {r : ℕ} (u : Fin r → ℂ) (m : Fin r 
     simpa only [mul_zero, zero_mul, map_zero, sub_zero] using hd
   have hroot := derivative_polynomial_factors u m hfactor
   change -(X * derivative f) = _ at hroot
+  have hp : p.coeff 0 = 1 := by
+    simpa [ledgerProduct] using (hc 0 0 (Nat.le_refl 0)).symm
   have hunit : IsUnit f := by
     apply isUnit_iff_constantCoeff.mpr
     change IsUnit ((p.map (Int.castRingHom ℂ)).coeff 0)
@@ -207,47 +224,84 @@ private theorem moments_eq_euler_ghost {r : ℕ} (u : Fin r → ℂ) (m : Fin r 
   simp only [coeff_mk, hn.ne', ite_false, map_neg] at h
   simpa [a, divisorGhost, eulerExponent, mul_neg, sum_neg_distrib] using h
 
-/-- For an integral polynomial with a represented Euler ledger, arbitrarily late
-blocks of degree length force its Euler exponents to vanish above four times
-the square of the degree. -/
+/-- The distinct roots of the reverse are no more numerous than the original degree. -/
+theorem distinctInverseRootCount_le_natDegree (p : Polynomial ℤ) :
+    distinctInverseRootCount p ≤ p.natDegree := by
+  classical
+  let q := p.map (Int.castRingHom ℂ)
+  calc
+    distinctInverseRootCount p ≤ q.reverse.roots.card := Multiset.toFinset_card_le _
+    _ ≤ q.reverse.natDegree := Polynomial.card_roots' _
+    _ ≤ q.natDegree := Polynomial.reverse_natDegree_le _
+    _ ≤ p.natDegree := Polynomial.natDegree_map_le
+
+private theorem lateZeroBlocks_of_le {e : ℕ → ℤ} {r d : ℕ}
+    (hr : r ≤ d) (hz : LateZeroBlocks e d) : LateZeroBlocks e r := by
+  intro B
+  obtain ⟨N, hN, hzero⟩ := hz B
+  exact ⟨N, hN, fun j hj => hzero j (hj.trans_le hr)⟩
+
+/-- A window of distinct inverse-root length gives the divisor-count test for
+the Euler exponents. The degree still counts all root multiplicities. -/
+theorem polynomial_exponent_eq_zero_of_distinct_inverse_root_blocks (p : Polynomial ℤ)
+    (c : ℕ → ℤ) (hc : Represents (p : ℤ⟦X⟧) c)
+    (hz : LateZeroBlocks (eulerExponent c) (distinctInverseRootCount p)) {n : ℕ}
+    (hn : n.divisors.card * p.natDegree < n) : eulerExponent c n = 0 := by
+  have hp : p.coeff 0 = 1 := by
+    simpa [ledgerProduct] using (hc 0 0 (Nat.le_refl 0)).symm
+  obtain ⟨u, m, hu, hm, hsum, hfactor⟩ := exists_inverse_root_factorization p hp
+  exact exponent_eq_zero_of_late_zero_blocks_of_divisor_count u m hu hm
+    (moments_eq_euler_ghost u m p c hc hfactor) hz (hsum.symm ▸ hn)
+
+/-- Arbitrarily late degree-length blocks force the Euler exponents to vanish
+above four times the square of the degree. -/
 theorem polynomial_exponent_eq_zero_of_late_zero_blocks (p : Polynomial ℤ)
     (c : ℕ → ℤ) (hc : Represents (p : ℤ⟦X⟧) c)
     (hz : LateZeroBlocks (eulerExponent c) p.natDegree) {n : ℕ}
     (hn : 4 * p.natDegree ^ 2 < n) : eulerExponent c n = 0 := by
-  have hp : p.coeff 0 = 1 := by
-    simpa [ledgerProduct] using (hc 0 0 (Nat.le_refl 0)).symm
-  let q := p.map (Int.castRingHom ℂ)
-  have hq : q.coeff 0 = 1 := by simp [q, hp]
-  have hdeg : q.natDegree = p.natDegree :=
-    Polynomial.natDegree_map_eq_of_injective (f := Int.castRingHom ℂ) Int.cast_injective p
-  obtain ⟨r, u, m, hu, hm, hsum, hfactor⟩ := exists_inverse_root_factorization q hq
-  rw [hdeg] at hsum
-  have hr : r ≤ p.natDegree := by
-    rw [← hsum]
-    simpa using (sum_le_sum (s := (univ : Finset (Fin r))) fun i _ => hm i :
-      ∑ _i : Fin r, 1 ≤ ∑ i, m i)
-  have hzModes : LateZeroBlocks (eulerExponent c) r := by
-    intro B
-    obtain ⟨N, hN, hzero⟩ := hz B
-    exact ⟨N, hN, fun j hj => hzero j (hj.trans_le hr)⟩
-  exact exponent_eq_zero_of_late_zero_blocks u m hu hm
-    (moments_eq_euler_ghost u m p hp c hc hfactor)
-    hzModes (hsum.symm ▸ hn)
+  exact polynomial_exponent_eq_zero_of_distinct_inverse_root_blocks p c hc
+    (lateZeroBlocks_of_le (distinctInverseRootCount_le_natDegree p) hz)
+    (card_divisors_mul_lt_of_four_mul_sq_lt hn)
 
-/-- Arbitrarily late blocks of degree length force an actual cyclotomic
-factorization of the finite-gap polynomial. -/
+/-- For a represented polynomial, arbitrarily late degree-length zero blocks
+are equivalent to a zero tail in the ledger. -/
+theorem lateZeroBlocks_natDegree_iff_finite_euler_ledger (p : Polynomial ℤ) (c : ℕ → ℤ)
+    (hc : Represents (p : ℤ⟦X⟧) c) :
+    LateZeroBlocks (eulerExponent c) p.natDegree ↔ ∃ N : ℕ, ∀ i ≥ N, c i = 0 := by
+  constructor
+  · intro hz
+    use 4 * p.natDegree ^ 2
+    intro i hi
+    have h := polynomial_exponent_eq_zero_of_late_zero_blocks p c hc hz (n := i + 1) (by omega)
+    simpa [eulerExponent] using h
+  · rintro ⟨N, hN⟩ B
+    refine ⟨max 1 B + N, by omega, fun j _ => ?_⟩
+    have h := hN (max 1 B + N + j - 1) (by have := le_max_left 1 B; omega)
+    simp [eulerExponent, h]
+
+/-- Arbitrarily late blocks of distinct inverse-root length force an actual
+cyclotomic factorization of the finite-gap polynomial. -/
+theorem cyclotomic_of_distinct_inverse_root_blocks (S : AddSubmonoid ℕ) (B : ℕ)
+    (c : ℕ → ℤ)
+    (hc : Represents (semigroupPolynomial S B : ℤ⟦X⟧) c)
+    (hz : LateZeroBlocks (eulerExponent c) (distinctInverseRootCount (semigroupPolynomial S B))) :
+    IsCyclotomic (semigroupPolynomial S B) := by
+  let p := semigroupPolynomial S B
+  refine isCyclotomic_of_finite_euler_ledger ?_ hc (N := 4 * p.natDegree ^ 2) ?_
+  · simp [eval_one_semigroupPolynomial]
+  · intro i hi
+    have h := polynomial_exponent_eq_zero_of_distinct_inverse_root_blocks p c hc hz
+      (n := i + 1) (card_divisors_mul_lt_of_four_mul_sq_lt (by omega))
+    simpa [eulerExponent] using h
+
+/-- The original degree-length criterion as a specialization of the
+distinct inverse-root criterion. -/
 theorem cyclotomic_of_late_zero_blocks (S : AddSubmonoid ℕ) (B : ℕ)
     (c : ℕ → ℤ)
     (hc : Represents (semigroupPolynomial S B : ℤ⟦X⟧) c)
     (hz : LateZeroBlocks (eulerExponent c) (semigroupPolynomial S B).natDegree) :
     IsCyclotomic (semigroupPolynomial S B) := by
-  let p := semigroupPolynomial S B
-  refine isCyclotomic_of_finite_euler_ledger ?_ hc
-    (N := 4 * p.natDegree ^ 2) ?_
-  · simp [eval_one_semigroupPolynomial]
-  · intro i hi
-    have h := polynomial_exponent_eq_zero_of_late_zero_blocks p c hc hz
-      (n := i + 1) (by omega)
-    simpa [eulerExponent] using h
+  exact cyclotomic_of_distinct_inverse_root_blocks S B c hc
+    (lateZeroBlocks_of_le (distinctInverseRootCount_le_natDegree _) hz)
 
 end D5.S3.Arith.NumericalSemigroups.CiolanLateZeroBlocks

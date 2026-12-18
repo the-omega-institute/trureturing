@@ -4,9 +4,15 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Arbitrarily late degree-length blocks of zero Euler exponents constrain the inverse-root modes. -/
+   digest: Arbitrarily late zero blocks of length r constrain r distinct inverse-root modes. -/
 
 import D5.S3.Analytic.GoldenTomography.FiniteVandermondeTomography
+
+/-!
+# Late zero blocks and inverse-root modes
+
+Vandermonde interpolation bounds the modes and gives a cutoff for the Euler exponents.
+-/
 
 open Finset Filter
 open scoped Topology
@@ -145,7 +151,8 @@ theorem norm_modes_le_one_of_late_zero_blocks {r : ℕ} (u : Fin r → ℂ)
           (((∑ i, m i : ℕ) : ℝ) * M ^ (j : ℕ))).comp hNt
   have hinv := (V.symm.toLinearMap.continuous_of_finiteDimensional.tendsto 0).comp hread
   have hA : Tendsto A atTop (𝓝 0) := by
-    simpa only [Function.comp_def, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, map_zero] using hinv
+    simpa only [Function.comp_def, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, map_zero]
+      using hinv
   have hnorm := (tendsto_pi_nhds.mp hA k).norm
   have hconstant (b : ℕ) : ‖A b k‖ = (m k : ℝ) := by
     dsimp [A]
@@ -179,12 +186,12 @@ private theorem card_divisors_le_twice_sqrt (n : ℕ) : n.divisors.card ≤ 2 * 
     _ ≤ small.card + small.card := Nat.add_le_add_left card_image_le _
     _ = _ := by simp [small, Nat.card_Icc, two_mul]
 
-/-- Bounded power sums and integral exponents give an explicit finite-support bound. -/
-theorem exponent_eq_zero_of_bounded_moments {a : ℕ → ℂ} {e : ℕ → ℤ} {d : ℕ}
+/-- The divisor-count bound on the Möbius sum forces the integral exponent to vanish. -/
+theorem exponent_eq_zero_of_bounded_moments_of_divisor_count {a : ℕ → ℂ} {e : ℕ → ℤ} {d : ℕ}
     (h : ∀ n > 0, a n = ∑ j ∈ n.divisors, (j : ℂ) * (e j : ℂ))
-    (ha : ∀ n > 0, ‖a n‖ ≤ d) {n : ℕ} (hn : 4 * d ^ 2 < n) : e n = 0 := by
+    (ha : ∀ n > 0, ‖a n‖ ≤ d) {n : ℕ} (hn : n.divisors.card * d < n) : e n = 0 := by
   have hpos : 0 < n := by omega
-  have hb : (n : ℝ) * ‖(e n : ℂ)‖ ≤ (2 * n.sqrt : ℕ) * (d : ℝ) := calc
+  have hb : (n : ℝ) * ‖(e n : ℂ)‖ ≤ (n.divisors.card : ℝ) * (d : ℝ) := calc
     _ = ‖(∑ j ∈ n.divisors, (ArithmeticFunction.moebius (n / j) : ℂ) * a j)‖ := by
       rw [inverted h hpos, norm_mul, Complex.norm_natCast]
     _ ≤ ∑ j ∈ n.divisors, ‖(ArithmeticFunction.moebius (n / j) : ℂ) * a j‖ := norm_sum_le _ _
@@ -193,10 +200,18 @@ theorem exponent_eq_zero_of_bounded_moments {a : ℕ → ℂ} {e : ℕ → ℤ} 
       rw [norm_mul]
       exact (mul_le_mul_of_nonneg_right (norm_moebius_le _) (norm_nonneg _)).trans
         (by simpa using ha j (Nat.pos_of_mem_divisors hj))
-    _ ≤ _ := by
-      rw [sum_const, nsmul_eq_mul]
-      gcongr
-      exact_mod_cast card_divisors_le_twice_sqrt n
+    _ = _ := by rw [sum_const, nsmul_eq_mul]
+  by_contra he
+  have he' : 1 ≤ ‖(e n : ℂ)‖ := by
+    rw [Complex.norm_intCast]
+    exact_mod_cast (Int.one_le_abs he)
+  have hn' : (n : ℝ) ≤ (n : ℝ) * ‖(e n : ℂ)‖ := by nlinarith
+  have : (n.divisors.card : ℝ) * (d : ℝ) < n := by exact_mod_cast hn
+  linarith
+
+/-- The divisor-count test follows from the uniform quadratic cutoff. -/
+theorem card_divisors_mul_lt_of_four_mul_sq_lt {d n : ℕ} (hn : 4 * d ^ 2 < n) :
+    n.divisors.card * d < n := by
   have hs : 2 * d < n.sqrt ∨ 2 * d = n.sqrt := by
     apply lt_or_eq_of_le
     apply Nat.le_sqrt'.mpr
@@ -206,22 +221,32 @@ theorem exponent_eq_zero_of_bounded_moments {a : ℕ → ℂ} {e : ℕ → ℤ} 
     rcases hs with hs | hs
     · nlinarith
     · nlinarith
-  by_contra he
-  have he' : 1 ≤ ‖(e n : ℂ)‖ := by
-    rw [Complex.norm_intCast]
-    exact_mod_cast (Int.one_le_abs he)
-  have hn' : (n : ℝ) ≤ (n : ℝ) * ‖(e n : ℂ)‖ := by nlinarith
-  have : (↑(2 * n.sqrt) : ℝ) * (d : ℝ) < n := by exact_mod_cast hstrict
-  linarith
+  exact (Nat.mul_le_mul_right d (card_divisors_le_twice_sqrt n)).trans_lt hstrict
+
+/-- Bounded power sums and integral exponents give an explicit finite-support bound. -/
+theorem exponent_eq_zero_of_bounded_moments {a : ℕ → ℂ} {e : ℕ → ℤ} {d : ℕ}
+    (h : ∀ n > 0, a n = ∑ j ∈ n.divisors, (j : ℂ) * (e j : ℂ))
+    (ha : ∀ n > 0, ‖a n‖ ≤ d) {n : ℕ} (hn : 4 * d ^ 2 < n) : e n = 0 :=
+  exponent_eq_zero_of_bounded_moments_of_divisor_count h ha
+    (card_divisors_mul_lt_of_four_mul_sq_lt hn)
+
+/-- Late zero blocks of distinct-mode length give the divisor-count vanishing test. -/
+theorem exponent_eq_zero_of_late_zero_blocks_of_divisor_count {r : ℕ} (u : Fin r → ℂ)
+    (m : Fin r → ℕ) (hu : Function.Injective u) (hm : ∀ i, 0 < m i) {e : ℕ → ℤ}
+    (h : ∀ n > 0, moments u m n = ∑ j ∈ n.divisors, (j : ℂ) * (e j : ℂ))
+    (hz : LateZeroBlocks e r) {n : ℕ}
+    (hn : n.divisors.card * (∑ i, m i) < n) : e n = 0 := by
+  apply exponent_eq_zero_of_bounded_moments_of_divisor_count h _ hn
+  intro j _
+  simpa using norm_moments_le u m (norm_modes_le_one_of_late_zero_blocks u m hu hm h hz) j
 
 /-- Late zero blocks of distinct-mode length force the integer exponents to vanish above
 four times the square of the total multiplicity. -/
 theorem exponent_eq_zero_of_late_zero_blocks {r : ℕ} (u : Fin r → ℂ) (m : Fin r → ℕ)
     (hu : Function.Injective u) (hm : ∀ i, 0 < m i) {e : ℕ → ℤ}
     (h : ∀ n > 0, moments u m n = ∑ j ∈ n.divisors, (j : ℂ) * (e j : ℂ))
-    (hz : LateZeroBlocks e r) {n : ℕ} (hn : 4 * (∑ i, m i) ^ 2 < n) : e n = 0 := by
-  apply exponent_eq_zero_of_bounded_moments h _ hn
-  intro j _
-  simpa using norm_moments_le u m (norm_modes_le_one_of_late_zero_blocks u m hu hm h hz) j
+    (hz : LateZeroBlocks e r) {n : ℕ} (hn : 4 * (∑ i, m i) ^ 2 < n) : e n = 0 :=
+  exponent_eq_zero_of_late_zero_blocks_of_divisor_count u m hu hm h hz
+    (card_divisors_mul_lt_of_four_mul_sq_lt hn)
 
 end D5.S3.Arith.NumericalSemigroups.LateEulerZeroBlocks

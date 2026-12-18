@@ -12,6 +12,12 @@ import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
+/-!
+# Numerical semigroup polynomials
+
+The finite gap formula gives the semigroup polynomial and relates it to the Hilbert series.
+-/
+
 noncomputable section
 
 namespace D5.S3.Arith.NumericalSemigroups.NumericalSemigroupPolynomial
@@ -81,10 +87,16 @@ private theorem factor_eq_expand_binomial (n : ℕ) (hn : n ≠ 0) (c : ℤ) :
   ext k
   simp [coeff_eulerFactor, coeff_expand, coeff_rescale, binomialSeries_coeff]
 
+private theorem factor_index_zero (c : ℤ) : eulerFactor 0 c = 1 := by
+  ext j
+  simp
+
 /-- Adding ledger exponents multiplies their Euler factors. -/
-theorem factor_add (n : ℕ) (hn : n ≠ 0) (a b : ℤ) :
+theorem factor_add (n : ℕ) (a b : ℤ) :
     eulerFactor n (a + b) = eulerFactor n a * eulerFactor n b := by
-  simp only [factor_eq_expand_binomial n hn, neg_add, binomialSeries_add, map_mul]
+  obtain rfl | hn := eq_or_ne n 0
+  · simp [factor_index_zero]
+  · simp only [factor_eq_expand_binomial n hn, neg_add, binomialSeries_add, map_mul]
 
 /-- A nonpositive ledger entry gives an ordinary polynomial factor. -/
 theorem factor_neg_nat (n : ℕ) (hn : n ≠ 0) (a : ℕ) :
@@ -92,13 +104,17 @@ theorem factor_neg_nat (n : ℕ) (hn : n ≠ 0) (a : ℕ) :
   simp [factor_eq_expand_binomial n hn, binomialSeries_nat, rescale_X, sub_eq_add_neg]
 
 /-- A zero ledger entry has unit Euler factor. -/
-theorem factor_zero (n : ℕ) (hn : n ≠ 0) : eulerFactor n 0 = 1 := by
-  simpa using factor_neg_nat n hn 0
+theorem factor_zero (n : ℕ) : eulerFactor n 0 = 1 := by
+  obtain rfl | hn := eq_or_ne n 0
+  · exact factor_index_zero 0
+  · simpa using factor_neg_nat n hn 0
 
 /-- Substitution by a positive power multiplies the factor index. -/
-theorem expand_factor (k n : ℕ) (hk : k ≠ 0) (hn : n ≠ 0) (c : ℤ) :
+theorem expand_factor (k n : ℕ) (hk : k ≠ 0) (c : ℤ) :
     expand k hk (eulerFactor n c) = eulerFactor (k * n) c := by
-  rw [factor_eq_expand_binomial n hn, factor_eq_expand_binomial (k * n) (mul_ne_zero hk hn),
-    expand_mul _ _ n hn]
+  obtain rfl | hn := eq_or_ne n 0
+  · simp [factor_index_zero]
+  · rw [factor_eq_expand_binomial n hn, factor_eq_expand_binomial (k * n) (mul_ne_zero hk hn),
+      expand_mul _ _ n hn]
 
 end D5.S3.Arith.NumericalSemigroups.NumericalSemigroupPolynomial
