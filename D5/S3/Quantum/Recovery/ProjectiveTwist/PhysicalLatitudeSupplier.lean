@@ -163,8 +163,6 @@ private theorem mode_product (k i : F) : mode k i * mode (-k) i = 1 := by
   rw [← mode_add,add_neg_cancel]
   simp [mode,root]
 
-private theorem mode_zero (i : F) : mode 0 i=1 := by simp [mode,root]
-
 private theorem mode_twist (l : F) (C : Mat) (k : F) :
     gramTest (fun i j => (mode l i * cc (mode l j))*C i j) (mode k) =
       gramTest C (mode (k-l)) := by
