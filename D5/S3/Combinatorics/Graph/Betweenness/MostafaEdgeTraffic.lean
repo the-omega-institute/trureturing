@@ -195,7 +195,7 @@ private theorem neighborFinset_eq_pair {x l r : V} (hd : G.degree x = 2)
   · simp [hlr, hd]
 
 /-- At degree two, a simple path through x as an internal vertex uses every incident edge. -/
-private theorem mem_edges_of_degree_two {x y a b : V} (hxy : G.Adj x y) (hd : G.degree x = 2)
+theorem mem_edges_of_degree_two {x y a b : V} (hxy : G.Adj x y) (hd : G.degree x = 2)
     (ha : a ≠ x) (hb : b ≠ x) {p : G.Walk a b} (hp : p.IsPath) (hx : x ∈ p.support) :
     s(x, y) ∈ p.edges := by
   classical

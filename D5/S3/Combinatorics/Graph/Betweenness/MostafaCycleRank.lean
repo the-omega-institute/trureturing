@@ -48,31 +48,6 @@ private theorem exists_adj_outside_finset {v : V} (s : Finset V)
   have hsub : G.neighborFinset v ⊆ s := fun y hy => hn y ((G.mem_neighborFinset _ _).mp hy)
   exact (not_lt_of_ge (Finset.card_le_card hsub)) h
 
-private theorem edge_mem_of_adj_at_internal_degree_two
-    {a b v y : V} {p : G.Walk a b} (hp : p.IsPath)
-    (hv : v ∈ p.support) (ha : v ≠ a) (hb : v ≠ b) (hd : G.degree v = 2)
-    (hy : G.Adj v y) : s(v, y) ∈ p.edges := by
-  obtain ⟨i, hi, hiL⟩ := Walk.mem_support_iff_exists_getVert.mp hv
-  have hi0 : 0 < i := by
-    by_contra! h
-    exact ha (by simpa [Nat.eq_zero_of_le_zero h] using hi.symm)
-  have hiLt : i < p.length := by
-    refine lt_of_le_of_ne hiL fun h => hb ?_
-    simpa [h] using hi.symm
-  have hstep : i - 1 + 1 = i := by omega
-  have hl : G.Adj v (p.getVert (i - 1)) := by
-    simpa only [hstep, hi] using (p.adj_getVert_succ (i := i - 1) (by omega)).symm
-  have hr : G.Adj v (p.getVert (i + 1)) := by
-    simpa only [hi] using p.adj_getVert_succ hiLt
-  have hne : p.getVert (i - 1) ≠ p.getVert (i + 1) := by
-    intro he
-    have he' := hp.getVert_injOn (show i - 1 ≤ p.length by omega)
-      (show i + 1 ≤ p.length by omega) he
-    omega
-  rcases adj_eq_of_degree_two G hd hl hr hne hy with rfl | rfl
-  · exact p.mk_mem_edges_iff_exists.mpr ⟨i - 1, by omega, by rw [hstep, hi, Sym2.eq_swap]⟩
-  · exact p.mk_mem_edges_iff_exists.mpr ⟨i, hiLt, by rw [hi]⟩
-
 private theorem exists_path_to_first_high {d : ℕ} (hclasses : ∀ v, G.degree v = 2 ∨ G.degree v = d)
     (hG : G.Connected) {x t : V} (ht : G.degree t = d) :
     ∃ a, G.degree a = d ∧ ∃ p : G.Walk x a,
@@ -187,7 +162,7 @@ private theorem exists_degree_two_chain_with_bypass {d : ℕ} (hd : 2 < d) (hG :
       · exact Or.inr (Or.inr rfl)
     · apply hys
       exact p.snd_mem_support_of_mem_edges
-        (edge_mem_of_adj_at_internal_degree_two G hp hv.1 hvu hv.2 (hlow v hv.1 hv.2) hvy)
+        (mem_edges_of_degree_two G hvy (hlow v hv.1 hv.2) hvu.symm hv.2.symm hp hv.1)
   -- At most two neighbors of a lie in the segment.
   have hcard : ({p.penultimate, u} : Finset V).card < G.degree a := by
     rw [ha]
@@ -202,8 +177,8 @@ private theorem exists_degree_two_chain_with_bypass {d : ℕ} (hd : 2 < d) (hG :
   have hzS : z ∉ S := by
     rintro ⟨hzp, _⟩
     have hzu : z ≠ u := fun h => hzpair (by simp [h])
-    have hedge := edge_mem_of_adj_at_internal_degree_two G hp hzp hzu hza
-      (hlow z hzp hza) haz.symm
+    have hedge := mem_edges_of_degree_two G haz.symm (hlow z hzp hza)
+      hzu.symm hza.symm hp hzp
     have hzpen : z = p.penultimate :=
       hp.eq_penultimate_of_mem_edges (by rwa [Sym2.eq_swap])
     exact hzpair (by simp [hzpen])
