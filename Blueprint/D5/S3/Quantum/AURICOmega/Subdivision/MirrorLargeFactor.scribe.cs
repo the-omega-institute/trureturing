@@ -7,7 +7,7 @@ internal sealed class MirrorLargeFactorDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/Subdivision/MirrorLargeFactor.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Let lam be a real number, sigma a ring hom from Q(lam) to C, g the generator of Q(lam), y = sigma(g) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If y is not real when Re y > 0 and c <= |y^2 (1 - y^2)|^2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; with N = |y|^2 and W = (N + 1)^2 - 4 (Re y)^2, |y^2 (1 - y^2)|^2 = N^2 W, and N^2 W >= c puts (Re y, |y|) in the inequalities of the right half-plane criterion or those of the left half-plane criterion in radius form, because c is the maximum of N^2 (4 - N)(3N - 2); c is also the supremum of N^2 W over the non-real y covered by neither criterion.",
+        "Let lam be a real number, sigma a ring hom from Q(lam) to C, g the generator of Q(lam), y = sigma(g) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If y is not real when Re y > 0 and c <= |y^2 (1 - y^2)|^2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; with N = |y|^2 and W = (N + 1)^2 - 4 (Re y)^2, |y^2 (1 - y^2)|^2 = N^2 W, and N^2 W >= c puts (Re y, |y|) in the inequalities of the right half-plane criterion or those of the left half-plane criterion in radius form, because c is the maximum of N^2 (4 - N)(3N - 2); c is also the supremum of N^2 W over the non-real y covered by neither criterion (hand derivation).",
         H("One conjugate with a large factor"),
         Blocks(
             Paragraph(Text(
@@ -48,7 +48,8 @@ internal sealed class MirrorLargeFactorDocument : IScribeDocumentDefinition
                         "The degree-3 classification of MirrorCubicIntegers and mirrorStep_hits_iff of MirrorLineAddress are not used.")),
                     Paragraph(Text(
                         "Range of the argument. The constant c is exact for this argument: on the set of non-real y covered by neither half-plane criterion the supremum of N^2 W is c, and it is not attained, so hbig is written with <=. " +
-                        "The points with N = N* (about 3.06498) and Re y decreasing to N* - 3/2 (about 1.56498), where (Im y)^2 tends to about 0.61582, are covered by neither criterion and have N^2 W tending to c (hand derivation; c is about 63.19800472, high-precision floating point).")),
+                        "The points with N = N* (about 3.06498) and Re y decreasing to N* - 3/2 (about 1.56498), where (Im y)^2 tends to about 0.61582, are covered by neither criterion and have N^2 W tending to c (hand derivation; c is about 63.19800472, high-precision floating point). " +
+                        "For Re y <= 0 the values of N^2 W on the set not covered by the left half-plane criterion are at most (n0^2 (n0^2 + 1))^2, about 11.80, with n0 the real root of 2 n^3 - 2 n - 1 (hand derivation; floating point); a separate threshold for that half-plane is not stated, because there the left half-plane criterion has the weaker hypothesis.")),
                     Paragraph(Text(
                         "Necessity of hne. For lam = 3 let sigma be the embedding of Q(3) into C through R, so y = 3 is real with Re y > 0. " +
                         "Then |y^2 (1 - y^2)|^2 = |9 (1 - 9)|^2 = 5184 >= c, the start 7/3 goes to 3 (7/3 - 2) = 1 in one step, and 7/3 is not on the trivial list, since 4 (-2)^k (4/3) = 13/3 has no solution; this example is compiled in the registration of this theorem. " +
@@ -60,7 +61,7 @@ internal sealed class MirrorLargeFactorDocument : IScribeDocumentDefinition
                         "Corollary by the norm and the real places (a consequence, not a declaration of this module). Let lam be real, n the degree of lam over Q, r1 the number of real places of K = Q(lam), x = g^2 (1 - g^2), P the product of w(x) over the real places w and N(x) the norm of x from K to Q. " +
                         "If r1 < n and c^(n - r1) P^2 <= N(x)^2, then lam is algebraic, n - r1 = 2 r2 with r2 >= 1 complex places, x != 0, and the product formula |N(x)| = P Q, with Q the product of w(x)^2 over the complex places (NumberField.InfinitePlace.prod_eq_abs_norm), turns the hypothesis into c^r2 <= Q; by pigeonhole some complex place w has w(x)^2 >= c. " +
                         "The embedding of that place sends g to a non-real number and w(x) = |sigma_w(x)|, so the theorem applies to it. " +
-                        "This derivation of the corollary from the theorem of this module is compiled in Lean in a scratch file outside the repository; it is not part of this module.")),
+                        "This derivation of the corollary from the theorem of this module is a hand derivation; it is not compiled in this repository and is not part of this module.")),
                     Paragraph(Text(
                         "Special cases of the corollary. On the interval [-rho, rho] with rho^2 = (1 + sqrt 2)/2 (rho about 1.0987), |r^2 (1 - r^2)| <= 1/4, so for an algebraic integer with a non-real conjugate, x != 0 and all real conjugates in [-rho, rho], c^r2 <= 4^r1 suffices (hand derivation). " +
                         "For a root lam of X^4 - 3 X^3 + 2 X^2 + 3 X - 2, irreducible over Q (exact computation), r1 = 2, r2 = 1 and N(x) = 4 (exact computation); the real-place product P is about 0.02955 and c P is about 1.868 <= 4 (high-precision floating point), so the corollary applies.")),

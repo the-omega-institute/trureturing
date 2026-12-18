@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Let lam be a real number, sigma a ring hom from Q(lam) to C, g the generator of Q(lam), y = sigma(g) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If y is not real when Re y > 0 and c <= |y^2 (1 - y^2)|^2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; with N = |y|^2 and W = (N + 1)^2 - 4 (Re y)^2, |y^2 (1 - y^2)|^2 = N^2 W, and N^2 W >= c puts (Re y, |y|) in the inequalities of the right half-plane criterion or those of the left half-plane criterion in radius form, because c is the maximum of N^2 (4 - N)(3N - 2); c is also the supremum of N^2 W over the non-real y covered by neither criterion. -/
+   digest: Let lam be a real number, sigma a ring hom from Q(lam) to C, g the generator of Q(lam), y = sigma(g) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If y is not real when Re y > 0 and c <= |y^2 (1 - y^2)|^2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; with N = |y|^2 and W = (N + 1)^2 - 4 (Re y)^2, |y^2 (1 - y^2)|^2 = N^2 W, and N^2 W >= c puts (Re y, |y|) in the inequalities of the right half-plane criterion or those of the left half-plane criterion in radius form, because c is the maximum of N^2 (4 - N)(3N - 2); c is also the supremum of N^2 W over the non-real y covered by neither criterion (hand derivation). -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConeCriterion
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
