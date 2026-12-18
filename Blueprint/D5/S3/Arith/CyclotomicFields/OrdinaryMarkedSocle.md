@@ -26,9 +26,9 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/OrdinaryMarkedSocle.marked_truncat
 
 *Commentary.*
 
-For a vector with the stated support and shift hypotheses, truncation to a width at most the original width is nonzero exactly when the two widths agree and the terminal coefficient is nonzero.
+For positive width r, take a vector supported below r and killed by the shift at width r. Truncation to width s≤r is nonzero exactly when s=r and the terminal coefficient is nonzero.
 
-**Theorem 1.3 (Actual trace image and top exponent kill the lower p-multiples).**
+**Theorem 1.3 (A map into the final target layer kills source p-multiples).**
 
 Lean statement: `D5/S3/Arith/CyclotomicFields/OrdinaryMarkedSocle.extension_kills_base_digit`
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/OrdinaryMarkedSocle.extension_kill
 
 *Commentary.*
 
-When the upper class exponent divides p to depth n and extension has image in its final additive layer, the map factors through the actual base mod-p class quotient. The lower group itself need not have exponent p at the critical width.
+Let n>0 and let J be an additive homomorphism from A to B. If J(A) is contained in p^(n−1)B and p^n annihilates B, then J kills pA and factors through A/pA.
 
 **Theorem 1.4 (Existence of preimages in the preceding final layer).**
 
