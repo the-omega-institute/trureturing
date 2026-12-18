@@ -13,6 +13,8 @@ triage: anchor
 
 # Positive-ordinate partial summation
 
+## Verified locator
+
 [Journal article](https://doi.org/10.1090/mcom/3652) · [Preprint](https://arxiv.org/abs/2009.13791v1)
 
 Theorem 1 estimates a convergent weighted sum of positive zero
