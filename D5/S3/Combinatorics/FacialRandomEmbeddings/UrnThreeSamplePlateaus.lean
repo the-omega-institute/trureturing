@@ -132,6 +132,17 @@ theorem integral_adjacent_nonneg (j k : ℕ) : 0 ≤ ((j:ℚ)-k)*((j:ℚ)-k+1) :
   · have hh : ((j:ℚ)+1)≤k := by exact_mod_cast (show j+1≤k by omega)
     exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
 
+/-- The literal three-sample chord slack of a row, after normalizing its mass. -/
+theorem normalized_chord_slack (n l j : ℚ) (hn : c₃ n ≠ 0)
+    (h : n-l ≠ 0) (h' : n-l+1 ≠ 0) (hs : slope n l ≠ 0) :
+    -eval (slope n l) (offset n l) (scaled n j) =
+      j*(j-l)*(j-l+1)*(n-1)*(n-2)/(6*(n-l)*(n-l+1)*(c₃ n)*slope n l) := by
+  have t := supporting_factor n l j h h'
+  unfold eval scaled
+  dsimp
+  field_simp [hn,hs,h,h'] at t ⊢
+  linarith only [t]
+
 theorem urn_supporting (n k j : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
     (hsl : (k:ℚ)-2≤(n:ℚ)-k) :
     eval (slope n k) (offset n k) (scaled n j) ≤ 0 ∧
@@ -145,26 +156,18 @@ theorem urn_supporting (n k j : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
   have hn1 : 0<(n:ℚ)-1 := by linarith
   have hn2 : 0<(n:ℚ)-2 := by linarith
   have hnc : 0<c₃ n := by unfold c₃; positivity
-  have he := supporting_factor (n:ℚ) (k:ℚ) (j:ℚ) hp.ne' hp'.ne'
+  have hnSlack := normalized_chord_slack n k j hnc.ne' hp.ne' hp'.ne' hs0.ne'
   have hf : eval (slope n k) (offset n k) (scaled n j) =
       -(j*((j:ℚ)-k)*((j:ℚ)-k+1)*((n:ℚ)-1)*((n:ℚ)-2)/
-        (6*((n:ℚ)-k)*((n:ℚ)-k+1)))/(slope n k*c₃ n) := by
-    have hh : eval (slope n k) (offset n k) (scaled n j) =
-        -((1-offset n k)*(raw n j).p₁+(1-slope n k)*(raw n j).p₂+(raw n j).p₃)/
-        (slope n k*c₃ n) := by
-      unfold eval scaled
-      dsimp only
-      field_simp
-      ring
-    rw [hh,he]
+        (6*((n:ℚ)-k)*((n:ℚ)-k+1)*c₃ n*slope n k)) := by
+    linarith only [hnSlack]
   rw [hf]
   constructor
   · have h0 := integral_adjacent_nonneg j k
     have hj : 0≤(j:ℚ) := by positivity
     have hprod : 0≤(j:ℚ)*((j:ℚ)-k)*((j:ℚ)-k+1) := by
       rw [mul_assoc]; exact mul_nonneg hj h0
-    exact div_nonpos_of_nonpos_of_nonneg (by
-       exact neg_nonpos.mpr (div_nonneg (by positivity) (by positivity))) (by positivity)
+    exact neg_nonpos.mpr (div_nonneg (by positivity) (by positivity))
   · intro h
     rcases h with (rfl|h|rfl)
     · simp
@@ -499,15 +502,6 @@ theorem plateau_at_knot_strong (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
     fun y hy ht => exact_hull_tv_unique n k hn hk hnk hkN x hxn hx0 hx1 hx3 eN y hy ht,
     fun y hy ht => exact_hull_tv_unique (n-1) k (by omega) hk hnk' hkn x hxn' hx0 hx1 hx3 en y hy ht⟩
 
-theorem plateau_at_knot (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
-    (hle : s≤d) (hle' : d≤2*s) (h : knotPoly d s=0) :
-    let n := d+s+2
-    ∃ x, UrnHull n x ∧ UrnHull (n-1) x ∧
-      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
-      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
-  obtain ⟨x,ha,hb,hc,hd',_,_⟩ := plateau_at_knot_strong d s hd hs hle hle' h
-  exact ⟨x,ha,hb,hc,hd'⟩
-
 end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
 
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
@@ -520,18 +514,6 @@ theorem orbit_bounds (i : ℕ) :
   cases i with
   | zero => decide
   | succ i => simp only [pellKnot]; omega
-
-/-- There is a single optimal three-count law for two consecutive
-arbitrarily large ambient sizes, obtained by exact sampling and deletion. -/
-theorem unbounded_exact_tv_plateaus (bound : ℕ) :
-    ∃ n x, bound≤n ∧ UrnHull n x ∧ UrnHull (n-1) x ∧
-      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
-      (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
-  let ds := pellKnot bound
-  obtain ⟨hd,hs,hp,hq⟩ := orbit_bounds bound
-  have e : knotPoly ds.1 ds.2=0 := pell_zero bound
-  obtain ⟨x,hx⟩ := plateau_at_knot ds.1 ds.2 hd hs hp hq e
-  exact ⟨ds.1+ds.2+2,x,knotAmbient_ge bound,hx⟩
 
 /-- The very same law is the unique optimizer in both ambient hulls. -/
 theorem unbounded_unique_tv_plateaus (bound : ℕ) :
@@ -560,21 +542,15 @@ theorem urn_supporting_exact (n k j : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
   have hn1 : 0<(n:ℚ)-1 := by linarith
   have hn2 : 0<(n:ℚ)-2 := by linarith
   have hnc : 0<c₃ n := by unfold c₃; positivity
-  have ee := supporting_factor (n:ℚ) (k:ℚ) (j:ℚ) hp.ne' hp'.ne'
-  have hh : eval (slope n k) (offset n k) (scaled n j) =
-      -((1-offset n k)*(raw n j).p₁+(1-slope n k)*(raw n j).p₂+(raw n j).p₃)/
-      (slope n k*c₃ n) := by
-    unfold eval scaled
-    dsimp only
-    field_simp
-    ring
   constructor
   · intro h
-    rw [hh,ee] at h
+    have hh := normalized_chord_slack n k j hnc.ne' hp.ne' hp'.ne' hs0.ne'
+    rw [h, neg_zero] at hh
     have hz : (j:ℚ)*((j:ℚ)-k)*((j:ℚ)-k+1)=0 := by
-      simp only [div_eq_zero_iff,mul_eq_zero, neg_eq_zero,
-        hs0.ne',hnc.ne', hp.ne',hp'.ne',hn1.ne',hn2.ne',show (6:ℚ)≠0 by decide,or_false] at h ⊢
-      exact h
+      have hzero := hh.symm
+      simp only [div_eq_zero_iff,mul_eq_zero,
+        hs0.ne',hnc.ne', hp.ne',hp'.ne',hn1.ne',hn2.ne',show (6:ℚ)≠0 by decide,or_false] at hzero ⊢
+      exact hzero
     rcases mul_eq_zero.mp hz with h|h
     · rcases mul_eq_zero.mp h with h|h
       · left; exact_mod_cast h
@@ -755,8 +731,6 @@ theorem exposed_mixture_identifiable (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k
 #print axioms unbounded_unique_tv_plateaus
 #print axioms literal_scaled
 #print axioms delete_uniform
-#print axioms plateau_at_knot
-#print axioms unbounded_exact_tv_plateaus
 
 end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus.FourPellRays
@@ -930,51 +904,6 @@ theorem knot_iff_four_rays (d s : ℕ) :
     have h' : (14*(s:ℤ)^2+(42*(d:ℤ)+28)*(s:ℤ)-27*(d:ℤ)*((d:ℤ)+1))=0 := by omega
     exact_mod_cast h'
 
-/-- These three plateau pairs lie strictly between the first two examples of
-the originally exhibited single ray. Optimization is over the rational urn hull. -/
-theorem three_intervening_plateaus :
-    ∀ n ∈ ([54707,769285,8255227] : List ℕ),
-      ∃ x, UrnHull n x ∧ UrnHull (n-1) x ∧
-        (∀ y, UrnHull n y → tv target x≤tv target y) ∧
-        (∀ y, UrnHull (n-1) y → tv target x≤tv target y) := by
-  intro n h
-  simp at h
-  rcases h with rfl | rfl | rfl
-  · exact plateau_at_knot 35427 19278 (by decide) (by decide) (by decide) (by decide) (by norm_num [knotPoly])
-  · exact plateau_at_knot 498190 271093 (by decide) (by decide) (by decide) (by decide) (by norm_num [knotPoly])
-  · exact plateau_at_knot 5346110 2909115 (by decide) (by decide) (by decide) (by decide) (by norm_num [knotPoly])
-
 #print axioms knot_iff_four_rays
-#print axioms three_intervening_plateaus
 
 end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus.FourPellRays
-
-namespace D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
-
-/-- The literal three-sample chord slack of a row, after normalizing its mass. -/
-theorem normalized_chord_slack (n l j : ℚ) (hn : c₃ n ≠ 0)
-    (h : n-l ≠ 0) (h' : n-l+1 ≠ 0) (hs : slope n l ≠ 0) :
-    -eval (slope n l) (offset n l) (scaled n j) =
-      j*(j-l)*(j-l+1)*(n-1)*(n-2)/(6*(n-l)*(n-l+1)*(c₃ n)*slope n l) := by
-  have t := supporting_factor n l j h h'
-  unfold eval scaled
-  dsimp
-  field_simp [hn,hs,h,h'] at t ⊢
-  linarith only [t]
-
-/-- For laws matching the first two target coordinates, the third-count chord slack
-is exactly the loss in total variation relative to the supporting law. -/
-theorem exact_chord_tv_gap (S B : ℚ) (x y : Count3)
-    (hx : mass x=1) (hy : mass y=1)
-    (x₀ : x.p₀=target.p₀) (y₀ : y.p₀=target.p₀)
-    (x₁ : x.p₁=target.p₁) (y₁ : y.p₁=target.p₁)
-    (x₃ : 0≤x.p₃) (y₃ : 0≤y.p₃) (hs : 1<S) (hz : eval S B y=0) :
-    tv target x-tv target y = -eval S B x := by
-  rw [tv_match_first S B x hx x₀ x₁ x₃ hs,
-      tv_match_first S B y hy y₀ y₁ y₃ hs, hz]
-  ring
-
-#print axioms normalized_chord_slack
-#print axioms exact_chord_tv_gap
-
-end D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus

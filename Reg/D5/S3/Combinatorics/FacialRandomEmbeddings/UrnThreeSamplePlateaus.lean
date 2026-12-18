@@ -20,16 +20,6 @@ private def actual : Realization signature :=
   realize signature (fun _ _ n => UrnHull n) (fun e => nomatch e)
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ _ => False) (fun e => nomatch e)
-private abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ bound : ℕ,
-    ∃ n x, bound≤n ∧ R.readout () () n x ∧ UrnHull (n-1) x ∧
-      (∀ y, UrnHull n y → tv target x≤tv target y) ∧
-      (∀ y, UrnHull (n-1) y → tv target x≤tv target y)
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  obtain ⟨n,x,_,hf,_⟩ := h 0
-  exact hf
 private def oneCount : Count3 := ⟨0,1,0,0⟩
 private theorem hull3one : UrnHull 3 oneCount := by
   have h := UrnHull.row (n := 3) 1 (by decide)
@@ -51,47 +41,6 @@ private theorem dependence : ObservationalDependence signature actual := by
   have h' : UrnHull 3 oneCount = UrnHull 4 oneCount := congrFun h oneCount
   have bad := hull4cap (h' ▸ hull3one)
   norm_num [oneCount] at bad
-def family : Registration arena (type_of% @unbounded_exact_tv_plateaus) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨unbounded_exact_tv_plateaus, rejected, rejected_law⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law actual rejected rejected_law
-  dependence := dependence
-
-def registration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@unbounded_exact_tv_plateaus) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus.unit
-  realizationName := `Reg.D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => UrnHull n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.FacialRandomEmbeddings.UrnThreeSamplePlateaus
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "arg", "body", "arg", "body", "arg", "fn", "arg", "fn", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
 private abbrev uniqueArena : Arena where
   signature := signature
   Law R := ∀ bound : ℕ,
