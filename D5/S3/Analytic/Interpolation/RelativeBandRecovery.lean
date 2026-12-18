@@ -30,14 +30,12 @@ noncomputable section
 private theorem survivalKernel_swing {a l r t : ℝ}
     (ha : 0 < a) (hal : a ≤ l) (hlr : l ≤ r) (ht : 0 ≤ t) :
     0 ≤ max (1 - t / r) 0 - max (1 - t / l) 0 ∧
-      max (1 - t / r) 0 - max (1 - t / l) 0 ≤ (r - l) / a := by
+      max (1 - t / r) 0 - max (1 - t / l) 0 ≤ (r - l) / r := by
   have hl : 0 < l := ha.trans_le hal
   have hr : 0 < r := hl.trans_le hlr
   have hmono : max (1 - t / l) 0 ≤ max (1 - t / r) 0 := by
     exact max_le_max (sub_le_sub_left (div_le_div_of_nonneg_left ht hl hlr) 1) le_rfl
-  have hchange : (r - l) / r ≤ (r - l) / a :=
-    div_le_div_of_nonneg_left (sub_nonneg.mpr hlr) ha (hal.trans hlr)
-  refine ⟨sub_nonneg.mpr hmono, le_trans ?_ hchange⟩
+  refine ⟨sub_nonneg.mpr hmono, ?_⟩
   by_cases htl : t ≤ l
   · rw [max_eq_left (sub_nonneg.mpr ((div_le_one hl).2 htl)),
         max_eq_left (sub_nonneg.mpr ((div_le_one hr).2 (htl.trans hlr)))]
@@ -80,7 +78,7 @@ private theorem survivalBand {a b l r t : ℝ} (ha : 0 < a) (hal : a ≤ l)
 /-- Moving mass between two ordered bands preserves relative measure bounds and
 gives the transferred mass as the strict-tail discrepancy on the gap. -/
 theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂ m : ℝ}
-    (ha : 0 < a) (hal : a ≤ l₁) (hLL : l₁ ≤ l₂) (hLR : l₂ ≤ r₁) (hRR : r₁ ≤ r₂)
+    (ha : 0 < a) (hal : a ≤ l₁) (hLR : l₂ ≤ r₁)
     (hm : 0 ≤ m) (Q left right : Measure (Icc a b))
     [IsProbabilityMeasure Q] [IsProbabilityMeasure left] [IsProbabilityMeasure right]
     {η : ℝ≥0∞} (hη : η ≤ 1)
@@ -88,10 +86,21 @@ theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂
     (hR : ENNReal.ofReal m • right ≤ η • Q)
     (hLSupport : ∀ᵐ x ∂left, x.1 ∈ Icc l₁ l₂)
     (hRSupport : ∀ᵐ x ∂right, x.1 ∈ Icc r₁ r₂) :
-    ∃ A : Measure (Icc a b), IsProbabilityMeasure A ∧
-      (1 - η) • Q ≤ A ∧ A ≤ (1 + η) • Q ∧
-      (∀ t ≥ 0, |survival A t - survival Q t| ≤ m * ((r₂ - l₁) / a)) ∧
+    ∃ A : Measure (Icc a b),
+      A = Q - ENNReal.ofReal m • left + ENNReal.ofReal m • right ∧
+      IsProbabilityMeasure A ∧ (1 - η) • Q ≤ A ∧ A ≤ (1 + η) • Q ∧
+      (∀ f : Icc a b → ℝ, Integrable f Q →
+        (∫ x, f x ∂A) - (∫ x, f x ∂Q) =
+          m * ((∫ x, f x ∂right) - (∫ x, f x ∂left))) ∧
+      (∀ t ≥ 0, 0 ≤ survival A t - survival Q t ∧
+        survival A t - survival Q t ≤ m * ((r₂ - l₁) / r₂)) ∧
       ∀ t ∈ Ico l₂ r₁, tail A t - tail Q t = m := by
+  have hLL : l₁ ≤ l₂ := by
+    obtain ⟨_, hx⟩ := hLSupport.exists
+    exact hx.1.trans hx.2
+  have hRR : r₁ ≤ r₂ := by
+    obtain ⟨_, hx⟩ := hRSupport.exists
+    exact hx.1.trans hx.2
   let P := ENNReal.ofReal m • left
   let N := ENNReal.ofReal m • right
   have hηQ : η • Q ≤ Q := by
@@ -135,18 +144,18 @@ theorem exists_relative_recovery_law_of_separated_bands {a b l₁ l₂ r₁ r₂
         change (∫ x, f x ∂(ENNReal.ofReal m • left)) = _
         rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal hm]]
     ring
-  refine ⟨C + N, hProb, hLow.trans (Measure.le_add_right le_rfl), hUpper, ?_, ?_⟩
+  refine ⟨C + N, rfl, hProb, hLow.trans (Measure.le_add_right le_rfl), hUpper, hRead, ?_, ?_⟩
   · intro t ht
     have hEq := hRead (fun x => max (1 - t / x.1) 0) (survivalIntegrable ha Q ht)
     change survival (C + N) t - survival Q t = m * (survival right t - survival left t) at hEq
-    rw [hEq, abs_mul, abs_of_nonneg hm]
-    apply mul_le_mul_of_nonneg_left _ hm
-    have hLeft := survivalBand ha hal ht left
-      (hLSupport.mono fun x hx => ⟨hx.1, hx.2.trans (hLR.trans hRR)⟩)
-    have hRight := survivalBand ha hal ht right
-      (hRSupport.mono fun x hx => ⟨(hLL.trans hLR).trans hx.1, hx.2⟩)
+    rw [hEq]
+    have hLeft := survivalBand ha hal ht left hLSupport
+    have har : a ≤ r₁ := hal.trans (hLL.trans hLR)
+    have hRight := survivalBand ha har ht right hRSupport
+    have hGap := (survivalKernel_swing ha (hal.trans hLL) hLR ht).1
     have hSpan := (survivalKernel_swing ha hal (hLL.trans (hLR.trans hRR)) ht).2
-    exact abs_le.2 ⟨by linarith [hLeft.2, hRight.1], by linarith [hLeft.1, hRight.2]⟩
+    exact ⟨mul_nonneg hm (by linarith [hRight.1, hLeft.2]),
+      mul_le_mul_of_nonneg_left (by linarith [hLeft.1, hRight.2]) hm⟩
   · intro t ht
     have hlstep : (fun x : Icc a b => step t x.1) =ᵐ[left] fun _ => 0 := by
       filter_upwards [hLSupport] with x hx

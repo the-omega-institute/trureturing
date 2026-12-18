@@ -18,17 +18,21 @@ internal sealed class RelativeBandRecoveryDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix a reference probability Q on [a,b] with a > 0. Let L and R be probabilities "
-                        + "carried almost everywhere by [l₁,l₂] and [r₁,r₂], where a ≤ l₁ ≤ l₂ ≤ r₁ ≤ r₂. "
-                        + "Let m ≥ 0 and 0 ≤ η ≤ 1. Assume that mL and mR are each bounded by ηQ.")),
+                        "Let Q, L and R be probabilities on [a,b], with a > 0. "
+                        + "Suppose L is carried by [l₁,l₂] and R by [r₁,r₂], where a ≤ l₁ and l₂ ≤ r₁. "
+                        + "Take m ≥ 0 and 0 ≤ η ≤ 1, with mL ≤ ηQ and mR ≤ ηQ.")),
                     Paragraph(Text(
-                        "There is a probability A between (1−η)Q and (1+η)Q. Its first-transition survival "
-                        + "differs from that of Q by at most m(r₂−l₁)/a at every nonnegative threshold. "
-                        + "For every threshold in [l₂,r₁), its strict upper tail exceeds that of Q by exactly m.")),
+                        "The measure A = Q − mL + mR is a probability between (1−η)Q and (1+η)Q. "
+                        + "For every real Q-integrable readout, its integral against A minus its integral against Q "
+                        + "is m times the difference between the integrals against R and L.")),
                     Paragraph(Text(
-                        "Subtract mL from Q and add mR. The two removed and added measures have equal mass. "
-                        + "Their integrals of the survival kernel differ by at most m times the kernel's "
-                        + "oscillation on [l₁,r₂]. On the separating gap the left band contributes zero "
-                        + "to the strict tail and the right band contributes all its mass."))),
+                        "At every nonnegative threshold t, integrating the kernel max(1−t/w,0) "
+                        + "gives a survival increase between zero and m(r₂−l₁)/r₂. The factor (r₂−l₁)/r₂ "
+                        + "is the maximal oscillation of the kernel on [l₁,r₂] over nonnegative thresholds. "
+                        + "Throughout [l₂,r₁), the difference of the strict upper tails equals m.")),
+                    Paragraph(Text(
+                        "The two transferred measures have equal mass. For t in the separating gap, L "
+                        + "contributes zero to the strict upper tail and R contributes all its mass. "
+                        + "When m = 0 the transfer gives A = Q. When l₂ = r₁ the gap is empty."))),
                 DescribeRole.Theorem))));
 }
