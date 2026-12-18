@@ -8,6 +8,7 @@
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -98,10 +99,18 @@ private theorem star_return_first_jet (m : ℕ) :
     simp only [powers,ih,Nat.cast_succ]
     congr 1 <;> apply Screen.ext <;> simp [coeff,dot,add,shear,jet] <;> ring
 
+private theorem axis_cap_intersections (tau T X U V : ℝ) (hX : X=tau*T) (hU : U=0) :
+    T-tau*X+tau*V = (1-tau^2)*T+tau*V ∧
+    T-tau*X-tau*V = (1-tau^2)*T-tau*V ∧
+    -T^2+X^2+(U^2+V^2)/2 = -(1-tau^2)*T^2+V^2/2 := by
+  rw [hX,hU]
+  refine ⟨?_,?_,?_⟩ <;> ring
+
+
 /-- The two physical cap endpoints have opposite V and are unit future vectors.
 This makes the Lorentz distance on the regular axis explicit in terms of its
 measured face angle cosine, rather than a limit with uncontrolled scale. -/
-theorem regular_axis_length_angle (tau T V : ℝ)
+private theorem regular_axis_length_angle (tau T V : ℝ)
     (hlo : 1<3*tau^2) (hhi : tau^2<1)
     (hcap : tau*V=(1-tau^2)*T)
     (hunit : -(1-tau^2)*T^2+V^2/2 = -1) :
@@ -127,9 +136,42 @@ theorem regular_axis_length_angle (tau T V : ℝ)
   nlinarith only [hu, hv, hs]
 
 
+/-- The negative Lorentz pairing of opposite regular axial endpoints. -/
+theorem regular_axis_cap_pairing (tau T X U V : ℝ)
+    (hX : X = tau * T) (hU : U = 0)
+    (hcap : T - tau * X - tau * V = 0)
+    (hunit : -T ^ 2 + X ^ 2 + (U ^ 2 + V ^ 2) / 2 = -1) :
+    T ^ 2 - X ^ 2 + V ^ 2 / 2 = c (1 - tau ^ 2) / (2 * c (1 - tau ^ 2) - 1) := by
+  obtain ⟨_, hplane, hnorm⟩ := axis_cap_intersections tau T X U V hX hU
+  rw [hplane] at hcap
+  rw [hnorm] at hunit
+  have hV : tau * V = (1 - tau ^ 2) * T := by linarith only [hcap]
+  have hHigh : tau ^ 2 < 1 := by
+    by_contra! hn
+    nlinarith only [hunit, sq_nonneg V,
+      mul_nonneg (sub_nonneg.mpr hn) (sq_nonneg T)]
+  have hTau : tau ≠ 0 := by
+    intro hz
+    subst tau
+    norm_num at hV hunit
+    rw [← hV] at hunit
+    nlinarith only [hunit, sq_nonneg V]
+  have hSq := congrArg (fun x : ℝ => x ^ 2) hV
+  have hBalance : (1 - tau ^ 2) * (3 * tau ^ 2 - 1) * T ^ 2 = 2 * tau ^ 2 := by
+    have hn := congrArg (fun x : ℝ => 2 * tau ^ 2 * x) hunit
+    nlinarith only [hSq, hn]
+  have hLow : 1 < 3 * tau ^ 2 := by
+    by_contra! hn
+    have hn' : 0 ≤ (1 - tau ^ 2) * (1 - 3 * tau ^ 2) * T ^ 2 :=
+      mul_nonneg (mul_nonneg (sub_nonneg.mpr hHigh.le) (sub_nonneg.mpr hn)) (sq_nonneg T)
+    nlinarith only [hBalance, hn', sq_pos_of_ne_zero hTau]
+  calc
+    _ = (1 - tau ^ 2) * T ^ 2 + V ^ 2 / 2 := by rw [hX]; ring
+    _ = _ := regular_axis_length_angle tau T V hLow hHigh hV hunit
+
 /-- Renormalizing W by the vanishing normal scale gives an exact Euclidean rotation.
 Its conjugating scale r²=ε/2 is the only singular step at the cusp. -/
-theorem rotation_conjugate (e r w u : ℝ) (he : 0<e) (hr : 0<r)
+theorem rotation_conjugate (e r w u : ℝ) (hr : r ≠ 0)
     (hhalf : r^2=e/2) :
     let s := h e*r
     let C := (c e)^2-s^2
@@ -140,6 +182,7 @@ theorem rotation_conjugate (e r w u : ℝ) (he : 0<e) (hr : 0<r)
     (dot (firstReflection e) (secondReflection e)).c*(r*w)
         +(dot (firstReflection e) (secondReflection e)).d*u = S*w+C*u := by
   dsimp [dot,firstReflection,secondReflection]
+  have he : 0 < e := by nlinarith only [hhalf, sq_pos_of_ne_zero hr]
   have hD : 2+e ≠ 0 := by linarith
   have hx : x e = h e*r^2 := by
     unfold x h
@@ -151,7 +194,7 @@ theorem rotation_conjugate (e r w u : ℝ) (he : 0<e) (hr : 0<r)
     field_simp [hD]
     linarith only [hhalf]
   refine ⟨hunit,?_,?_⟩ <;> rw [hx]
-  · field_simp [hr.ne']
+  · field_simp [hr]
     ring
   · ring
 
@@ -184,17 +227,21 @@ private theorem dot_hasScreenJet {f g : ℝ → Screen} {fv fd gv gd : Screen}
   · convert (HasDerivAt.fun_add (HasDerivAt.fun_mul hfc hgb) (HasDerivAt.fun_mul hfd hgd)) using 1 <;>
       simp only [dot, add, hf0, hg0] <;> ring
 
-private theorem screen_functions_deriv :
-    HasDerivAt c (-1) 0 ∧ HasDerivAt x 1 0 ∧ HasDerivAt h (-1) 0 := by
-  have hdenom : HasDerivAt (fun e : ℝ => 2 + e) 1 0 := by
-    simpa using HasDerivAt.fun_add (hasDerivAt_const (0 : ℝ) (2 : ℝ)) (hasDerivAt_id' (x := (0 : ℝ)))
-  have hnum : HasDerivAt (fun e : ℝ => 2 - e) (-1) 0 := by
-    simpa using HasDerivAt.fun_sub (hasDerivAt_const (0 : ℝ) (2 : ℝ)) (hasDerivAt_id' (x := (0 : ℝ)))
-  have hlinear : HasDerivAt (fun e : ℝ => 2 * e) 2 0 := hasDerivAt_const_mul 2
-  refine ⟨?_, ?_, ?_⟩
-  · convert (HasDerivAt.fun_div hnum hdenom (by norm_num)) using 1 <;> first | rfl | norm_num [c]
-  · convert (HasDerivAt.fun_div hlinear hdenom (by norm_num)) using 1 <;> first | rfl | norm_num [x]
-  · convert (HasDerivAt.fun_div (hasDerivAt_const (0 : ℝ) (4 : ℝ)) hdenom (by norm_num)) using 1 <;> first | rfl | norm_num [h]
+private theorem deriv_from_quadratic_remainder {f g : ℝ → ℝ} (v slope : ℝ)
+    (hg : DifferentiableAt ℝ g 0)
+    (hEq : ∀ e, 2 + e ≠ 0 → f e = v + slope * e + e ^ 2 * g e) :
+    HasDerivAt f slope 0 := by
+  have hz : HasDerivAt (fun e : ℝ => e ^ 2) 0 0 := by
+    simpa using (hasDerivAt_pow 2 (0 : ℝ))
+  have hrem := HasDerivAt.fun_mul hz hg.hasDerivAt
+  have hmain := HasDerivAt.fun_add
+    (HasDerivAt.fun_add (hasDerivAt_const (0 : ℝ) v) (hasDerivAt_const_mul slope)) hrem
+  have hlinear : HasDerivAt (fun e => v + slope * e + e ^ 2 * g e) slope 0 := by
+    simpa using hmain
+  have hden : ContinuousAt (fun e : ℝ => 2 + e) 0 := by fun_prop
+  apply hlinear.congr_of_eventuallyEq
+  filter_upwards [hden.eventually_ne (by norm_num : (fun e : ℝ => 2 + e) 0 ≠ 0)] with e hne
+  exact hEq e hne
 
 /-- The ordered product of the rational two-reflection screen maps at parameter e. -/
 def actualScreenReturn : ℕ → ℝ → Screen
@@ -203,21 +250,29 @@ def actualScreenReturn : ℕ → ℝ → Screen
 
 private theorem pair_hasScreenJet :
     HasScreenJet (fun e => dot (firstReflection e) (secondReflection e)) (shear 1) (jet 1) := by
-  rcases screen_functions_deriv with ⟨hc,hx,hh⟩
-  have hnc : HasDerivAt (fun e => -c e) 1 0 := by
-    change HasDerivAt (-c) 1 0
-    simpa only [neg_neg] using HasDerivAt.neg hc
-  have hnx : HasDerivAt (fun e => -x e) (-1) 0 :=
-    HasDerivAt.neg hx
-  have hnh : HasDerivAt (fun e => -h e) 1 0 := by
-    change HasDerivAt (-h) 1 0
-    simpa only [neg_neg] using HasDerivAt.neg hh
-  have hFirst : HasScreenJet firstReflection ⟨1,0,2,-1⟩ ⟨-1,1,-1,1⟩ :=
-    ⟨by norm_num [firstReflection,c,x,h], hc, hx, hh, hnc⟩
-  have hSecond : HasScreenJet secondReflection ⟨1,0,-2,-1⟩ ⟨-1,-1,1,1⟩ :=
-    ⟨by norm_num [secondReflection,c,x,h], hc, hnx, hnh, hnc⟩
-  convert dot_hasScreenJet hFirst hSecond using 1 <;>
-    apply Screen.ext <;> norm_num [add,dot,shear,jet]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · apply Screen.ext <;> norm_num [dot, firstReflection, secondReflection, c, x, h, shear]
+  · have hD := deriv_from_quadratic_remainder
+      (f := fun e => (dot (firstReflection e) (secondReflection e)).a) (g := fun e => (16 + 4 * e) / (2 + e) ^ 2)
+      1 (-4) (by fun_prop (disch := norm_num))
+      (fun e he => by simpa only [sub_eq_add_neg, neg_mul, mul_div_assoc] using (exact_pair_remainder e he).1)
+    simpa [jet] using hD
+  · have hD := deriv_from_quadratic_remainder
+      (f := fun e => (dot (firstReflection e) (secondReflection e)).b) (g := fun e => (12 + 2 * e) / (2 + e) ^ 2)
+      0 (-2) (by fun_prop (disch := norm_num))
+      (fun e he => by simpa [mul_div_assoc] using (exact_pair_remainder e he).2.1)
+    simpa [jet] using hD
+  · have hD := deriv_from_quadratic_remainder
+      (f := fun e => (dot (firstReflection e) (secondReflection e)).c) (g := fun e => (20 + 6 * e) / (2 + e) ^ 2)
+      4 (-6) (by fun_prop (disch := norm_num))
+      (fun e he => by simpa only [sub_eq_add_neg, neg_mul, mul_div_assoc] using (exact_pair_remainder e he).2.2.1)
+    norm_num [jet] at hD ⊢
+    exact hD
+  · have hD := deriv_from_quadratic_remainder
+      (f := fun e => (dot (firstReflection e) (secondReflection e)).d) (g := fun e => (16 + 4 * e) / (2 + e) ^ 2)
+      1 (-4) (by fun_prop (disch := norm_num))
+      (fun e he => by simpa only [sub_eq_add_neg, neg_mul, mul_div_assoc] using (exact_pair_remainder e he).2.2.2)
+    simpa [jet] using hD
 
 private theorem return_hasScreenJet (m : ℕ) :
     HasScreenJet (actualScreenReturn m) (powers m).1 (powers m).2 := by
@@ -298,6 +353,27 @@ theorem physicalReturn_screenAction (m : ℕ) (tau : ℝ) (hp : 3 - tau ^ 2 ≠ 
   | succ m ih =>
     rw [Function.iterate_succ_apply, ih, actualScreenReturn, screenAction_dot, physicalPair_action tau hp]
 
+
+/-- The two coordinates complementary to the normal screen. -/
+def axialCoordinates (tau : ℝ) (p : LorentzPoint) : ℝ × ℝ :=
+  (p.t - tau * p.x, p.y - p.z)
+
+private theorem physicalReflection_axialCoordinates (tau sign : ℝ) (p : LorentzPoint) :
+    axialCoordinates tau (physicalReflection tau sign p) = axialCoordinates tau p := by
+  simp only [axialCoordinates, physicalReflection, Prod.mk.injEq]
+  constructor <;> ring
+
+/-- Both axial coordinates are fixed by every iterated physical pair. -/
+theorem physicalReturn_axialCoordinates (m : ℕ) (tau : ℝ) (p : LorentzPoint) :
+    axialCoordinates tau ((physicalPair tau)^[m] p) = axialCoordinates tau p := by
+  induction m generalizing p with
+  | zero => rfl
+  | succ m ih =>
+    rw [Function.iterate_succ_apply, ih, physicalPair,
+      physicalReflection_axialCoordinates, physicalReflection_axialCoordinates]
+
+#print axioms regular_axis_cap_pairing
+#print axioms physicalReturn_axialCoordinates
 
 #print axioms actualScreenReturn_hasDerivAt
 #print axioms physicalReturn_screenAction
