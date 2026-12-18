@@ -27,8 +27,8 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "With the exact RiemannHypothesis input, the reference measure is a probability. "
-                        + "There is a cutoff G ≥ 2 such that for every g ≥ G and s ≥ 0, let T be the "
+                        "The exact RiemannHypothesis input proves that the reference measure is a probability. "
+                        + "For the tail estimate, there is an unconditional cutoff G ≥ 2. For g ≥ G and s ≥ 0, let T be the "
                         + "extended nonnegative integral of t/(log t)^s against that measure on (g,∞). "
                         + "For s > 2 write I = (log g)^(2−s)/[(s−2)log 2]. "
                         + "Then T is at least (1/M)[I/(4π 2^(s+1))] and at most "

@@ -189,20 +189,37 @@ open Filter
 open scoped Topology
 open D5.S3.Analytic.Oscillation.OrdinateCounting
 
-private theorem actual_dyadic_count_bound (hRH : RiemannHypothesis) :
+private theorem actual_dyadic_count_bound :
     ∃ G : ℝ, 2 ≤ G ∧
       ∀ x : ℝ, G ≤ x →
       (1 / (4 * Real.pi)) * (x * Real.log x) ≤ (Zeta23.Ncount x (2 * x) : ℝ) ∧
       (Zeta23.Ncount x (2 * x) : ℝ) ≤ (1 / Real.pi) * (x * Real.log x) := by
-  let S := zetaSpectrum hRH
-  have hN : CountAsymptotic S := zetaSpectrum_countAsymptotic hRH
   let c : ℝ := 1 / (2 * Real.pi)
   have hc : 0 < c := by dsimp [c]; positivity
   have hlimit : Tendsto
       (fun x : ℝ => (Zeta23.Ncount x (2 * x) : ℝ) / (x * Real.log x))
       atTop (𝓝 c) := by
-    have h₂ := count_scaled_limit S hN (u := 2) (by norm_num)
-    have h₁ : Tendsto (fun x : ℝ => (S.N x : ℝ) / (x * Real.log x)) atTop (𝓝 c) := hN
+    have h₁ : Tendsto (fun x : ℝ => (Zeta23.Ncount 0 x : ℝ) / (x * Real.log x)) atTop (𝓝 c) := by
+      simpa only [Zeta23.zetaZeroConfig_N, c] using
+        D5.S3.Weil.ZeroData.CumulativeRiemannVonMangoldt.cumulative_count_asymptotic
+    have hscale : Tendsto (fun x : ℝ => 2 * x) atTop atTop :=
+      tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)
+    have hratio : Tendsto (fun x : ℝ => 2 * (1 + Real.log 2 / Real.log x)) atTop (𝓝 2) := by
+      have hzero : Tendsto (fun x : ℝ => Real.log 2 / Real.log x) atTop (𝓝 0) := by
+        simpa [div_eq_mul_inv] using
+          (tendsto_inv_atTop_zero.comp Real.tendsto_log_atTop).const_mul (Real.log 2)
+      simpa only [add_zero, mul_one] using ((tendsto_const_nhds (x := (1 : ℝ))).add hzero).const_mul 2
+    have h₂ : Tendsto (fun x : ℝ => (Zeta23.Ncount 0 (2 * x) : ℝ) / (x * Real.log x))
+        atTop (𝓝 (c * 2)) := by
+      apply ((h₁.comp hscale).mul hratio).congr'
+      filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+      simp only [Function.comp_def]
+      have hxne : x ≠ 0 := by linarith
+      have hlog := (Real.log_pos hx).ne'
+      have hlog₂ := (Real.log_pos (by linarith : 1 < 2 * x)).ne'
+      rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hxne] at hlog₂ ⊢
+      field_simp [hxne, hlog, hlog₂]
+      ring
     have hd := h₂.sub h₁
     change Tendsto _ atTop (𝓝 (c * 2 - c)) at hd
     rw [show c * 2 - c = c by ring] at hd
@@ -211,10 +228,9 @@ private theorem actual_dyadic_count_bound (hRH : RiemannHypothesis) :
     have hcount : (Zeta23.Ncount 0 (2 * x) : ℝ) =
         (Zeta23.Ncount 0 x : ℝ) + (Zeta23.Ncount x (2 * x) : ℝ) := by
       exact_mod_cast Zeta23.Ncount_add hx (by linarith : x ≤ 2 * x)
-    change (S.N (x * 2) : ℝ) / (x * Real.log x) -
-      (S.N x : ℝ) / (x * Real.log x) = _
-    rw [mul_comm x (2 : ℝ)]
-    simp only [S, zetaSpectrum_N, Zeta23.zetaZeroConfig_N, ← sub_div, hcount, add_sub_cancel_left]
+    change (Zeta23.Ncount 0 (2 * x) : ℝ) / (x * Real.log x) -
+      (Zeta23.Ncount 0 x : ℝ) / (x * Real.log x) = _
+    simp only [← sub_div, hcount, add_sub_cancel_left]
   have hbounds := hlimit.eventually (Ioo_mem_nhds
     (show c / 2 < c by linarith) (show c < 2 * c by linarith))
   obtain ⟨G, hG⟩ := eventually_atTop.1 hbounds
@@ -276,11 +292,16 @@ private theorem density_readout_bounds (s t : ℝ) (ht : 2 ≤ t) :
       ← ENNReal.ofReal_mul (by positivity : 0 ≤ 2 / firstLiMass)]
     exact ENNReal.ofReal_le_ofReal h₂
 
-private theorem positiveOrdinateLaw_tail_compare (hRH : RiemannHypothesis) (s : ℝ)
+/-- The corrected spectrum weights the positive ordinate counting measure. -/
+def referenceLaw : Measure ℝ :=
+  ((zeroCountingMeasure zetaZeroData).restrict (Ioi 0)).withDensity
+    (fun t => ENNReal.ofReal ((2 / firstLiMass) * (1 / (t ^ 2 + 1 / 4))))
+
+private theorem positiveOrdinateLaw_tail_compare (s : ℝ)
     {G : ℝ} (hG : 2 ≤ G) :
     let ν := (zeroCountingMeasure zetaZeroData).restrict (Ioi 0)
     let I := ∫⁻ t in Ioi G, ENNReal.ofReal (1 / (t * Real.log t ^ s)) ∂ν
-    let T := ∫⁻ t in Ioi G, ENNReal.ofReal (t / Real.log t ^ s) ∂spectrumOrdinateLaw hRH
+    let T := ∫⁻ t in Ioi G, ENNReal.ofReal (t / Real.log t ^ s) ∂referenceLaw
     ENNReal.ofReal (1 / firstLiMass) * I ≤ T ∧
       T ≤ ENNReal.ofReal (2 / firstLiMass) * I := by
   dsimp only
@@ -291,10 +312,10 @@ private theorem positiveOrdinateLaw_tail_compare (hRH : RiemannHypothesis) (s : 
   have hf : Measurable f := by dsimp [f]; fun_prop
   have hg : Measurable g := by dsimp [g]; fun_prop
   have hk : Measurable k := by dsimp [k]; fun_prop
-  have heq : ν.withDensity f = spectrumOrdinateLaw hRH := positiveOrdinateLaw_density hRH
+  have heq : ν.withDensity f = referenceLaw := rfl
   change ENNReal.ofReal (1 / firstLiMass) * (∫⁻ t in Ioi G, k t ∂ν) ≤
-      (∫⁻ t in Ioi G, g t ∂spectrumOrdinateLaw hRH) ∧
-    (∫⁻ t in Ioi G, g t ∂spectrumOrdinateLaw hRH) ≤
+      (∫⁻ t in Ioi G, g t ∂referenceLaw) ∧
+    (∫⁻ t in Ioi G, g t ∂referenceLaw) ≤
       ENNReal.ofReal (2 / firstLiMass) * (∫⁻ t in Ioi G, k t ∂ν)
   rw [← heq, setLIntegral_withDensity_eq_setLIntegral_mul ν hf hg measurableSet_Ioi]
   constructor
@@ -307,15 +328,10 @@ private theorem positiveOrdinateLaw_tail_compare (hRH : RiemannHypothesis) (s : 
 
 open D5.S3.Weil.ZetaTail.DyadicLogMoment
 
-/-- The corrected spectrum weights the positive ordinate counting measure. -/
-def referenceLaw : Measure ℝ :=
-  ((zeroCountingMeasure zetaZeroData).restrict (Ioi 0)).withDensity
-    (fun t => ENNReal.ofReal ((2 / firstLiMass) * (1 / (t ^ 2 + 1 / 4))))
-
 /-- The corrected reference is a probability. Above a fixed cutoff its logarithmic
 readout has the stated two-sided bounds or an infinite first moment. -/
-theorem referenceLaw_logMomentTail (hRH : RiemannHypothesis) :
-    IsProbabilityMeasure referenceLaw ∧
+theorem referenceLaw_logMomentTail :
+    (RiemannHypothesis → IsProbabilityMeasure referenceLaw) ∧
     ∃ G : ℝ, 2 ≤ G ∧ ∀ g : ℝ, G ≤ g → ∀ s : ℝ, 0 ≤ s →
       let tail := ∫⁻ t in Ioi g, ENNReal.ofReal (t / Real.log t ^ s) ∂referenceLaw
       (2 < s →
@@ -325,10 +341,13 @@ theorem referenceLaw_logMomentTail (hRH : RiemannHypothesis) :
           tail ≤ ENNReal.ofReal (2 / firstLiMass) *
             ENNReal.ofReal ((1 / Real.pi) * (Real.log g ^ (1 - s) + bound))) ∧
       (s ≤ 2 → tail = ∞) := by
-  have hreference : referenceLaw = spectrumOrdinateLaw hRH := positiveOrdinateLaw_density hRH
-  rw [hreference]
-  obtain ⟨G, hG, hcount⟩ := actual_dyadic_count_bound hRH
-  refine ⟨spectrumOrdinateLaw_probability hRH, G, hG, ?_⟩
+  refine ⟨?_, ?_⟩
+  · intro hRH
+    have hreference : referenceLaw = spectrumOrdinateLaw hRH := positiveOrdinateLaw_density hRH
+    rw [hreference]
+    exact spectrumOrdinateLaw_probability hRH
+  obtain ⟨G, hG, hcount⟩ := actual_dyadic_count_bound
+  refine ⟨G, hG, ?_⟩
   intro g hg s hs
   dsimp only
   let ν := (zeroCountingMeasure zetaZeroData).restrict (Ioi 0)
@@ -349,7 +368,7 @@ theorem referenceLaw_logMomentTail (hRH : RiemannHypothesis) :
       ENNReal.ofReal_le_ofReal (hcount x (hg.trans hgx)).2⟩
   have htail := logMomentTail_of_dyadic_count ν hs (hG.trans hg)
     (by positivity : 0 < 1 / (4 * Real.pi)) heach
-  have hcomp := positiveOrdinateLaw_tail_compare hRH s (hG.trans hg)
+  have hcomp := positiveOrdinateLaw_tail_compare s (hG.trans hg)
   constructor
   · intro hs'
     have h := htail.1 hs'
