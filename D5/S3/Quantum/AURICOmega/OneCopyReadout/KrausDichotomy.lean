@@ -538,6 +538,7 @@ private def effect (A : K → Matrix I I ℂ) : Matrix I I ℂ :=
 /-- Success probability is the trace against the positive Kraus effect. -/
 private theorem trace_image_eq_effect (A : K → Matrix I I ℂ) (X : Matrix I I ℂ) :
     (image A X).trace = (effect A * X).trace := by
+  classical
   simpa only [image, effect, MatrixMap.of_kraus, LinearMap.sum_apply,
     LinearMap.coe_mk, AddHom.coe_mk] using MatrixMap.trace_of_kraus A A X
 
