@@ -527,6 +527,7 @@ end DensitySpan
 
 namespace KrausEffect
 
+open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
 open scoped Matrix ComplexOrder BigOperators
 
 variable {I K : Type*} [Fintype I] [Fintype K]
