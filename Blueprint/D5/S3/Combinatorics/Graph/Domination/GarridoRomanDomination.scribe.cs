@@ -37,7 +37,10 @@ internal sealed class GarridoRomanDominationDocument : IScribeDocumentDefinition
                     Paragraph(Text("An omitted vertex in A has Roman label zero and sees a selected two in B. An omitted zero in B sees a selected Roman-two vertex in A, whose color is one. An omitted Roman-one vertex in B sees its chosen neighbor of color one. Every selected vertex has positive color.")),
                     Paragraph(Text("The cost is the number of distinct selected vertices in A plus twice the number of Roman-twos in B. The chosen neighbors contribute at most the number of Roman-ones in B, even when choices overlap. The construction thus saves one unit per Roman-two vertex in A compared with the Roman optimum. This proves the strict bound on finite nontrivial connected bipartite graphs.")),
                     Paragraph(Text("On a singleton, both minima are one. The sole vertex must have positive Roman label and must also be selected with positive color. A finite tree is connected and bipartite, so the strict case and the singleton case give the displayed inequality."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("garrido-2025-up-color-domination-problem-5-6"),
+                    ResolutionKind.Proved)),
             Describe.Lean(DescribeId.Create("garrido-roman-graph-pairs"),
                 DeclarationHandle.Create(Owner + "graph_pairs_iff"), H("Realizable pairs in the adjacent paragraph"),
                 StatementSource.FromAuthor(Disp(GraphPairs())), AssessedProvenance.FromRepo(Source),
@@ -46,7 +49,10 @@ internal sealed class GarridoRomanDominationDocument : IScribeDocumentDefinition
                     Paragraph(Text("Both minima add over disjoint unions. Restricting a witness to each summand preserves feasibility because every edge stays in its summand. Conversely, witnesses on the summands combine and their costs add.")),
                     Paragraph(Text("Garrido and coauthors give the minima q and two for a complete graph of order q + 1 with q at least one on p. 11. Its colors are distinct and its largest color is at least q. The maximal-color vertex must be selected, and colors zero through q attain cost q by selecting only that vertex. A Roman labeling of weight below two cannot cover a graph with at least two vertices, and one vertex labeled two covers the clique.")),
                     Paragraph(Text("For natural numbers a and b with 2 ≤ a, 2 ≤ b, and b ≤ 2a, the Lean proof combines these components to attain both minima on a single graph. For even b = 2t, the bound gives t ≤ a. Use one clique of order a − t + 2 and t − 1 copies of the two-vertex clique. The component costs sum to a and 2t. For odd b = 2t + 1 the bound gives t ≤ a − 1. Use an even witness for a − 1 and 2t and add one isolated vertex, increasing each minimum by one."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("garrido-2025-up-color-roman-graph-pairs"),
+                    ResolutionKind.Proved))),
         anchors: [Anchor.ParseCanonical("lit/garrido2025upcolordomination")]));
 
     private static Formula TreeBound() =>

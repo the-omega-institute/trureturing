@@ -38,6 +38,10 @@ $$\forall T \in \operatorname{FiniteTrees}, \operatorname{upColorWeight}\left(T\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/GarridoRomanDomination.problem_5_6` (`✓ std3`). ∎
 
+*Resolves.* `Problems/garrido-2025-up-color-domination-problem-5-6` (proved) by `D5/S3/Combinatorics/Graph/Domination/GarridoRomanDomination.problem_5_6`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"garrido-2025-up-color-domination-problem-5-6","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/GarridoRomanDomination.problem_5_6","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* María A. Garrido-Vizuete, Mucuy–kak Guevara, Alberto Márquez, Rafael Robles (2025). *Domination on vertex–weighted graphs induced by a coloring*. DOI: [10.48550/arXiv.2502.07248](https://doi.org/10.48550/arXiv.2502.07248). URL: <https://arxiv.org/abs/2502.07248v1>.
@@ -59,6 +63,10 @@ On a singleton, both minima are one. The sole vertex must have positive Roman la
 $$\forall a, b \in \mathbb{N}, ((2 \le a) \land (2 \le b)) \Rightarrow ((\exists G \in \operatorname{FiniteSimpleGraphs}, (\operatorname{upColorWeight}\left(G\right) = a) \land (\operatorname{romanNumber}\left(G\right) = b)) \Leftrightarrow (b \le 2 \cdot a))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/GarridoRomanDomination.graph_pairs_iff` (`✓ std3`). ∎
+
+*Resolves.* `Problems/garrido-2025-up-color-roman-graph-pairs` (proved) by `D5/S3/Combinatorics/Graph/Domination/GarridoRomanDomination.graph_pairs_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"garrido-2025-up-color-roman-graph-pairs","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/GarridoRomanDomination.graph_pairs_iff","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
