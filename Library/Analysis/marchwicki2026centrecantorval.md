@@ -29,3 +29,7 @@ asks for sufficiency under the Cantorval premise.
 The formal refutation adapts the residue and Baire argument of Lemma 2.3
 to the signed base-nine digit alphabet of the normalized
 two-coefficient witness. [Lemma 2.3](https://arxiv.org/html/2612.25562v1#S2.Thmtheorem3)
+
+## Verified locator
+
+[arXiv v1](https://arxiv.org/abs/2612.25562v1) · [Question 5.1](https://arxiv.org/html/2612.25562v1#S5.Thmtheorem1) · [Lemma 2.3](https://arxiv.org/html/2612.25562v1#S2.Thmtheorem3)
