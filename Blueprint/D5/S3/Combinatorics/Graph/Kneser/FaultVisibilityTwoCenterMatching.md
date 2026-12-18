@@ -35,4 +35,4 @@ After removing two universal centers, the residual graph has between three and â
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityTwoCenterMatching.mutual_two_center_matching_exact`
-- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval](FaultVisibilityInterval.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual](FaultVisibilityPostSubcubicMutual.md)
