@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: A word l in left and right steps of the edge subdivision gives a pair (P_l, Q_l) of polynomials over a semiring, with (P, Q) -> (X P, Q + X P) for a left step and (P, Q) -> (X Q + P, X Q) for a right step, the head acting last; exchanging the steps swaps the pair; in every field, for every constant lam, a slope t is a vertex exactly when Q_l(lam) != 0 and t Q_l(lam) = P_l(lam) for some word l; both polynomials have degree at most the length n of l and coefficient 1 at X^n, at a root x of x + 1 = 0 the pair of values is (1, 1), (x, 0) or (0, x), and their reflections at degree n sum to 2^(n+1) at 2; over a commutative ring, N = a Q_l - b P_l is zero exactly when a = b and either l is empty or a = 0, and a divisor M of N has M(-1) dividing a - b, a or b and, when its leading coefficient is a non-zero-divisor, that coefficient divides a - b, its degree is at most n when N != 0 and less than n when moreover a = b, and its reverse at 2 divides 2^(n+1) a - (a + b) times the reflection of P_l at 2. -/
+   digest: A word l in left and right steps of the edge subdivision gives a pair (P_l, Q_l) of polynomials over a semiring, with (P, Q) -> (X P, Q + X P) for a left step and (P, Q) -> (X Q + P, X Q) for a right step, the head acting last; exchanging the steps swaps the pair; in every field, for every constant lam, a slope t is a vertex exactly when Q_l(lam) != 0 and t Q_l(lam) = P_l(lam) for some word l; both polynomials have degree at most the length n of l and coefficient 1 at X^n, at a root x of x + 1 = 0 the pair of values is (1, 1), (x, 0) or (0, x), and their reflections at degree n sum to 2^(n+1) at 2; over a ring, N = a Q_l - b P_l is zero exactly when a = b and either l is empty or a = 0; over a commutative ring, a divisor M of N has M(-1) dividing a - b, b or a according as the values of (P_l, Q_l) at -1 are (1, 1), (-1, 0) or (0, -1) and, when its leading coefficient is a non-zero-divisor, that coefficient divides a - b, its degree is at most n when N != 0 and less than n when moreover a = b, and its reverse at 2 divides 2^(n+1) a - (a + b) times the reflection of P_l at 2. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 import Mathlib.Algebra.Polynomial.AlgebraMap
@@ -34,11 +34,12 @@ at `X ^ n`. `edgePair_eval_of_add_one_eq_zero`: in a semiring, at an element `x`
 `edgePair_reflect_eval_two`: the reflections of `P_l` and `Q_l` at degree `n` sum to
 `2 ^ (n + 1)` at `2`.
 
-**Zero combinations.** `edgePair_sub_eq_zero_iff`: over a commutative ring `A`, the polynomial
+**Zero combinations.** `edgePair_sub_eq_zero_iff`: over a ring `A`, the polynomial
 `N = C a * Q_l - C b * P_l` is zero exactly when `a = b` and either `l` is empty or `a = 0`.
 
-**Divisors.** `dvd_of_dvd_edgePair`: over a commutative ring `A`, let `M` divide `N`. Then
-`M(-1)` divides `a - b`, `a` or `b`. When the leading coefficient of `M` is a non-zero-divisor,
+**Divisors.** `dvd_of_dvd_edgePair`: over a commutative ring `A`, let `M` divide `N`. Then the
+pair of values of `(P_l, Q_l)` at `-1` is `(1, 1)`, `(-1, 0)` or `(0, -1)`, and `M(-1)` divides
+`a - b`, `b` or `a` respectively. When the leading coefficient of `M` is a non-zero-divisor,
 it divides `a - b`; when moreover `N ≠ 0`, the degree of `M` is at most `n`, and less than `n`
 when `a = b`; and the reverse of `M` at `2` divides
 `2 ^ (n + 1) * a - (a + b) * (reflect n P_l)(2)`.
@@ -213,9 +214,9 @@ theorem edgePair_reflect_eval_two {R : Type*} [Semiring R] (l : List Bool) :
       rw [pow_succ, ← ih, mul_two, mul_two]
       abel
 
-/-- Over a commutative ring, `C a * Q_l - C b * P_l` is the zero polynomial exactly when `a = b`
-and either `l` is empty or `a = 0`. -/
-theorem edgePair_sub_eq_zero_iff {A : Type*} [CommRing A] {a b : A} {l : List Bool} :
+/-- Over a ring, `C a * Q_l - C b * P_l` is the zero polynomial exactly when `a = b` and either
+`l` is empty or `a = 0`. -/
+theorem edgePair_sub_eq_zero_iff {A : Type*} [Ring A] {a b : A} {l : List Bool} :
     C a * (edgePair l).2 - C b * (edgePair l).1 = 0 ↔ a = b ∧ (l = [] ∨ a = 0) := by
   constructor
   · intro h
@@ -235,12 +236,12 @@ theorem edgePair_sub_eq_zero_iff {A : Type*} [CommRing A] {a b : A} {l : List Bo
       cases c with
       | true =>
         have e : C a * (edgePair (true :: l)).2 - C a * (edgePair (R := A) (true :: l)).1 =
-            C a * (edgePair l).2 := by simp only [edgePair]; ring
+            C a * (edgePair l).2 := by simp only [edgePair]; noncomm_ring
         have := congrArg (coeff · l.length) (e.symm.trans h)
         simpa [coeff_C_mul, hQ1] using this
       | false =>
         have e : C a * (edgePair (false :: l)).2 - C a * (edgePair (R := A) (false :: l)).1 =
-            -(C a * (edgePair l).1) := by simp only [edgePair]; ring
+            -(C a * (edgePair l).1) := by simp only [edgePair]; noncomm_ring
         have := congrArg (coeff · l.length) (e.symm.trans h)
         simpa [coeff_C_mul, hP1] using this
   · rintro ⟨rfl, h | rfl⟩
@@ -248,13 +249,19 @@ theorem edgePair_sub_eq_zero_iff {A : Type*} [CommRing A] {a b : A} {l : List Bo
     · simp
 
 /-- Over a commutative ring, let `M` divide `N = C a * Q_l - C b * P_l` for a word `l` of length
-`n`. Then `M(-1)` divides `a - b`, `a` or `b`. When the leading coefficient of `M` is a
+`n`. Then the pair of values of `(P_l, Q_l)` at `-1` is `(1, 1)`, `(-1, 0)` or `(0, -1)`, and
+`M(-1)` divides `a - b`, `b` or `a` respectively. When the leading coefficient of `M` is a
 non-zero-divisor, it divides `a - b`; when moreover `N ≠ 0`, the degree of `M` is at most `n`, and
 less than `n` when `a = b`; and the reverse of `M` at `2` divides
 `2 ^ (n + 1) * a - (a + b) * (reflect n P_l)(2)`. -/
 theorem dvd_of_dvd_edgePair {A : Type*} [CommRing A] {M : A[X]} {a b : A} {l : List Bool}
     (h : M ∣ C a * (edgePair l).2 - C b * (edgePair l).1) :
-    (M.eval (-1) ∣ a - b ∨ M.eval (-1) ∣ a ∨ M.eval (-1) ∣ b) ∧
+    (((edgePair (R := A) l).1.eval (-1) = 1 ∧ (edgePair (R := A) l).2.eval (-1) = 1 ∧
+          M.eval (-1) ∣ a - b) ∨
+        ((edgePair (R := A) l).1.eval (-1) = -1 ∧ (edgePair (R := A) l).2.eval (-1) = 0 ∧
+          M.eval (-1) ∣ b) ∨
+        ((edgePair (R := A) l).1.eval (-1) = 0 ∧ (edgePair (R := A) l).2.eval (-1) = -1 ∧
+          M.eval (-1) ∣ a)) ∧
       (M.leadingCoeff ∈ nonZeroDivisors A →
         M.leadingCoeff ∣ a - b ∧
           (C a * (edgePair l).2 - C b * (edgePair l).1 ≠ 0 →
@@ -294,18 +301,18 @@ theorem dvd_of_dvd_edgePair {A : Type*} [CommRing A] {M : A[X]} {a b : A} {l : L
     simp only [N, reflect_sub, reflect_C_mul, eval_sub, eval_mul, eval_C]
     rw [← h2]
     ring
+  have hd : M.eval (-1) ∣ N.eval (-1) := eval_dvd h
   obtain ⟨K, hK⟩ := h
   refine ⟨?_, ?_⟩
   · have hm : (-1 : A) + 1 = 0 := neg_add_cancel 1
-    have hd : M.eval (-1) ∣ N.eval (-1) := ⟨K.eval (-1), by rw [hK, eval_mul]⟩
     simp only [N, eval_sub, eval_mul, eval_C] at hd
     rcases edgePair_eval_of_add_one_eq_zero hm l with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2, mul_one, mul_one] at hd
-      exact Or.inl hd
+      exact Or.inl ⟨h1, h2, hd⟩
     · rw [h1, h2, mul_zero, zero_sub, mul_neg_one, neg_neg] at hd
-      exact Or.inr (Or.inr hd)
+      exact Or.inr (Or.inl ⟨h1, h2, hd⟩)
     · rw [h1, h2, mul_zero, sub_zero, mul_neg_one, dvd_neg] at hd
-      exact Or.inr (Or.inl hd)
+      exact Or.inr (Or.inr ⟨h1, h2, hd⟩)
   · intro hM
     by_cases hK0 : K = 0
     · rw [hK0, mul_zero] at hK
