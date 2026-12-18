@@ -45,32 +45,48 @@ internal sealed class SphericalSimplexPolarDocument : IScribeDocumentDefinition
     private static Formula Unit(Formula x) => EqTo(Call("norm", x), D(1));
     private static Formula And(Formula x, Formula y) => new Formula.Logic(x, FormulaLogicOperator.And, y);
     private static Formula Iff(Formula x, Formula y) => new Formula.Logic(x, FormulaLogicOperator.Iff, y);
+    private static Formula Implies(Formula x, Formula y) =>
+        new Formula.Logic(x, FormulaLogicOperator.Implies, y);
     private static Formula Par(Formula x) => Seq(Open, x, Close);
     private static Formula Simplex(Formula n) => Call("simplex", n);
     private static Formula Polar(Formula s) => Call("polar", s);
     private static Formula ForEvery(Formula binding, Formula body) =>
         Seq(Forall, Sp, binding, Comma, Sp, body);
+    private static Formula All(Formula x, Formula type, Formula body) =>
+        ForEvery(Par(Seq(x, Sp, Colon, Sp, type)), body);
+    private static Formula Index => F.Id("I");
+    private static Formula Space => F.Id("E");
+    private static Formula Normals => new Formula.Power(Space, Index);
 
     private static Formula SimplexFormula()
     {
         Formula x = F.Id("x"), n = F.Id("n"), i = F.Id("i");
-        return Iff(In(x, Simplex(n)), And(Unit(x),
-            ForEvery(In(i, F.Id("I")), Nonnegative(Inner(ApplyAt(n, i), x)))));
+        return All(n, Normals, All(x, Space, Iff(In(x, Simplex(n)), And(Unit(x),
+            Par(All(i, Index, Nonnegative(Inner(ApplyAt(n, i), x))))))));
     }
 
     private static Formula PolarFormula()
     {
         Formula x = F.Id("x"), y = F.Id("y"), s = F.Id("S");
-        return Iff(In(y, Polar(s)),
-            And(Unit(y), ForEvery(In(x, s), Nonnegative(Inner(x, y)))));
+        return All(s, Call("Set", Space), All(y, Space, Iff(In(y, Polar(s)),
+            And(Unit(y), Par(ForEvery(In(x, s), Nonnegative(Inner(x, y))))))));
     }
 
     private static Formula CriterionFormula()
     {
-        Formula n = F.Id("n"), b = F.Id("b"), i = F.Id("i");
+        Formula n = F.Id("n"), b = F.Id("b"), i = F.Id("i"), j = F.Id("j");
         Formula t = Simplex(n);
-        return Iff(EqTo(Polar(t), t), And(
-            Par(ForEvery(In(i, F.Id("I")), EqTo(ApplyAt(n, i), ApplyAt(b, i)))),
-            Call("Orthonormal", b)));
+        Formula units = And(Par(All(i, Index, Unit(ApplyAt(b, i)))),
+            Par(All(i, Index, Unit(ApplyAt(n, i)))));
+        Formula different = new Formula.Relation(j, FormulaRelationOperator.NotEqual, i);
+        Formula offDiagonal = All(i, Index, All(j, Index,
+            Implies(different, EqTo(Inner(ApplyAt(n, i), ApplyAt(b, j)), D(0)))));
+        Formula diagonal = All(i, Index, new Formula.Relation(D(0), FormulaRelationOperator.LessThan,
+            Inner(ApplyAt(n, i), ApplyAt(b, i))));
+        Formula assumptions = And(units, And(Par(offDiagonal), Par(diagonal)));
+        Formula result = Iff(EqTo(Polar(t), t), And(
+            Par(All(i, Index, EqTo(ApplyAt(n, i), ApplyAt(b, i)))), Call("Orthonormal", b)));
+        return All(b, Call("Basis", Index, F.Id("R"), Space), All(n, Normals,
+            Implies(Par(assumptions), Par(result))));
     }
 }

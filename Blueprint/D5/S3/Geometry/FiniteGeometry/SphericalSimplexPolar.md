@@ -8,7 +8,7 @@ Work in a real inner product space. A finite basis of unit vertices b is indexed
 
 **Definition 1.1 (The spherical simplex).**
 
-$$x \in \operatorname{simplex}\left(n\right) \Leftrightarrow \left(\operatorname{norm}\left(x\right) = 1 \land \forall i \in I, 0 \le \operatorname{inner}\left(n_{i}, x\right)\right)$$
+$$\forall (n : E^{I}), \forall (x : E), x \in \operatorname{simplex}\left(n\right) \Leftrightarrow \left(\operatorname{norm}\left(x\right) = 1 \land (\forall (i : I), 0 \le \operatorname{inner}\left(n_{i}, x\right))\right)$$
 
 *Formalization.* `D5/S3/Geometry/FiniteGeometry/SphericalSimplexPolar.simplex` (`✓ std3`).
 
@@ -20,7 +20,7 @@ Intersect the unit sphere with all the closed inward half-spaces.
 
 **Definition 1.2 (The inward polar).**
 
-$$y \in \operatorname{polar}\left(S\right) \Leftrightarrow \left(\operatorname{norm}\left(y\right) = 1 \land \forall x \in S, 0 \le \operatorname{inner}\left(x, y\right)\right)$$
+$$\forall (S : \operatorname{Set}\left(E\right)), \forall (y : E), y \in \operatorname{polar}\left(S\right) \Leftrightarrow \left(\operatorname{norm}\left(y\right) = 1 \land (\forall x \in S, 0 \le \operatorname{inner}\left(x, y\right))\right)$$
 
 *Formalization.* `D5/S3/Geometry/FiniteGeometry/SphericalSimplexPolar.polar` (`✓ std3`).
 
@@ -32,7 +32,7 @@ Intersect the unit sphere with the inner dual cone of the set.
 
 **Theorem 1.3 (The self-polar criterion).**
 
-$$\operatorname{polar}\left(\operatorname{simplex}\left(n\right)\right) = \operatorname{simplex}\left(n\right) \Leftrightarrow \left((\forall i \in I, n_{i} = b_{i}) \land \operatorname{Orthonormal}\left(b\right)\right)$$
+$$\forall (b : \operatorname{Basis}\left(I, R, E\right)), \forall (n : E^{I}), (\left((\forall (i : I), \operatorname{norm}\left(b_{i}\right) = 1) \land (\forall (i : I), \operatorname{norm}\left(n_{i}\right) = 1)\right) \land \left((\forall (i : I), \forall (j : I), j \ne i \Rightarrow \operatorname{inner}\left(n_{i}, b_{j}\right) = 0) \land (\forall (i : I), 0 < \operatorname{inner}\left(n_{i}, b_{i}\right))\right)) \Rightarrow (\operatorname{polar}\left(\operatorname{simplex}\left(n\right)\right) = \operatorname{simplex}\left(n\right) \Leftrightarrow \left((\forall (i : I), n_{i} = b_{i}) \land \operatorname{Orthonormal}\left(b\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/SphericalSimplexPolar.self_polar_iff` (`✓ std3`). ∎
 
