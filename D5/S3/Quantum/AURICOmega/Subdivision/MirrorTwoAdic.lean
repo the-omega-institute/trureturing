@@ -141,29 +141,30 @@ private theorem inv_h_ne_rat {μ s : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 �
   rw [Nat.Coprime.gcd_eq_one ρ.reduced] at this
   omega
 
-/-- For `k ≥ 1`, `u k = W(μ)` with `W(0) = 2`. -/
-private theorem exists_poly_iterate (μ : ℝ) (k : ℕ) :
-    ∃ W : ℤ[X], aeval μ W = (fun s : ℝ => μ * s + 2)^[k + 1] 1 ∧ W.coeff 0 = 2 := by
-  induction k with
-  | zero =>
-    refine ⟨X + C 2, ?_, by simp⟩
-    simp only [map_add, aeval_X, map_ofNat, zero_add, Function.iterate_one, mul_one]
-  | succ k ih =>
-    obtain ⟨W, hW, hW0⟩ := ih
-    refine ⟨X * W + C 2, ?_, by simp⟩
-    rw [Function.iterate_succ_apply', ← hW]
-    simp only [map_add, map_mul, aeval_X, map_ofNat]
+/-- The integer polynomials `W 0 = 1`, `W (k + 1) = X * W k + C 2`. -/
+private noncomputable def W : ℕ → ℤ[X]
+  | 0 => 1
+  | k + 1 => X * W k + C 2
 
-/-- For `k ≥ 1`, `Inv μ (c (u k))` with the pair `(1, W + 1)`. -/
+/-- `u k = W k (μ)`. -/
+private theorem aeval_W (μ : ℝ) (k : ℕ) :
+    aeval μ (W k) = (fun s : ℝ => μ * s + 2)^[k] 1 := by
+  induction k with
+  | zero => simp [W]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', ← ih]
+    simp only [W, map_add, map_mul, aeval_X, map_ofNat]
+
+/-- For `k ≥ 1`, `Inv μ (c (u k))` with the pair `(1, W k + 1)`; `W k` has constant term `2`. -/
 private theorem inv_c_iterate {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.coeff 1))
     (k : ℕ) : Inv μ (2 / ((fun s : ℝ => μ * s + 2)^[k + 1] 1 + 1)) := by
-  obtain ⟨W, hW, hW0⟩ := exists_poly_iterate μ k
-  have hodd : Odd ((W + 1).coeff 0) := by
+  have hW0 : (W (k + 1)).coeff 0 = 2 := by simp [W]
+  have hodd : Odd ((W (k + 1) + 1).coeff 0) := by
     rw [coeff_add, hW0, coeff_one_zero]; decide
   have hne := aeval_ne_zero hH hodd
-  rw [map_add, map_one, hW] at hne
-  refine ⟨1, W + 1, by simp, hodd, ?_⟩
-  rw [map_add, map_one, hW, mul_one]
+  rw [map_add, map_one, aeval_W] at hne
+  refine ⟨1, W (k + 1) + 1, by simp, hodd, ?_⟩
+  rw [map_add, map_one, aeval_W, mul_one]
   field_simp
 
 /-! ### The invariant set -/
@@ -243,7 +244,7 @@ every `T ∈ ℤ[X]` with `T(lam⁻¹) = 0` has an even linear coefficient. A ra
 `1` or `2` under `mirrorStep lam` exactly when `q = 1`, or `4 * (-2) ^ k * (q - 1) = q + 2` for
 some `k`, or `q = c^[j] (h^[k] 1)` for some `j, k`, with `h s = lam⁻¹ * s + 2` and
 `c s = 2 / (s + 1)`. -/
-theorem mirrorStep_hits_iff_of_linear_coeff_even {lam : ℝ} (hpos : 0 < lam)
+private theorem hits_iff_all_iterates {lam : ℝ} (hpos : 0 < lam)
     (H : ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) (q : ℚ) :
     (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
       (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ∨
