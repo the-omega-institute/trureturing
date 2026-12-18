@@ -42,7 +42,6 @@ def properTime (a β w : ℝ) : ℝ :=
 
 namespace NegativeMoment
 
-
 private theorem mass_at_most {a b p d M : ℝ} (hd : 0 < d) (hp : 0 ≤ p)
     (Q : Measure (Icc a b)) [IsFiniteMeasure Q]
     (hpos : ∀ᵐ w ∂Q, a < w.1)
@@ -422,7 +421,6 @@ private theorem mixed_local_energy {a b l r : ℝ} (hlr : l ≤ r)
     integral_const_mul, integral_const_mul, integral_indicator hs]
   rfl
 
-
 private theorem local_tail_mul_integrable {a b l r : ℝ}
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     IntegrableOn (fun t => tail μ t * tail ν t) (Icc l r) := by
@@ -459,9 +457,6 @@ private theorem local_energy {a b l r : ℝ} (hlr : l ≤ r)
   simp only [mixed_local_energy hlr]
   ring
 
-
-
-
 private theorem local_energy_le {a b l r ε : ℝ} (hlr : l ≤ r)
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hObs : ∀ t ∈ Icc l r, |stopLoss μ t - stopLoss ν t| ≤ ε) :
@@ -495,8 +490,6 @@ private theorem local_energy_le {a b l r ε : ℝ} (hlr : l ≤ r)
   change D l * (tail μ l - tail ν l) - D r * (tail μ r - tail ν r) -
     ((∫ x in cut, D x.1 ∂μ) - (∫ x in cut, D x.1 ∂ν)) ≤ _
   linarith only [hL, hR, hμ, hν]
-
-
 
 private theorem local_abs_tail_le {a b l r E : ℝ} (hlr : l ≤ r)
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
@@ -559,8 +552,6 @@ private theorem centered_mass_bound {a b ε : ℝ} (ha : 0 < a)
   rw [h, abs_neg, abs_mul, abs_of_pos ha] at hObs
   exact (le_div_iff₀ ha).2 (by simpa only [mul_comm] using hObs)
 
-
-
 private theorem upper_tail_mass_split {a b : ℝ}
     (q : Measure (Icc a b)) [IsFiniteMeasure q] (t : ℝ) :
     tail q t = q.real univ - q.real (Subtype.val ⁻¹' Iic t) := by
@@ -607,8 +598,6 @@ private theorem centered_shell_abs_tail_le {a b l r ε M : ℝ} (ha : 0 < a) (ha
   apply mul_le_mul_of_nonneg_left _ he
   rw [mul_div_assoc]
   linarith only [hL, hR, hμL, hνL, hμC, hνC, hLow]
-
-
 
 private theorem inverse_measure_cut_le {a b : ℝ} (ha : 0 < a)
     (Q : Measure (Icc a b)) [IsFiniteMeasure Q] {s : Set (Icc a b)}
@@ -930,7 +919,6 @@ private theorem small_error_bound {a b β M p : ℝ}
     have hNear := (near L hL.le le_rfl).2.trans (mul_le_mul_of_nonneg_left hx hC₁)
     rw [show δ ^ (p - 1 / 2) = CutoffScale.rate ε p from CutoffScale.near_power he.le] at hNear
     exact hNear.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC₂) hRate)
-
 
 /-- A negative sector-time moment controls recovery through the singular proper-time map. -/
 theorem proper_time_tail_distance_le {a b β M p : ℝ}
