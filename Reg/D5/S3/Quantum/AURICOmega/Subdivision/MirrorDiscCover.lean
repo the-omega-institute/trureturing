@@ -8,7 +8,7 @@ criterion reads `y` in `y ≠ 0`, and the constant reading `1` fails at `y = z =
 disc-cover criterion reads the rational start `q` as it enters the mirror-line orbit, and the
 constant reading `1` fails at the multiplier `-2` with the real embedding, one cell `Set.univ`
 and the single disc `closedBall 1 1`, where every hypothesis holds. The failure of the
-containment criterion without `ϱ < ‖z + 1‖` (at `z = 0`, `ϱ = 2`, `m = 0`, `R = -10`) and two
+containment criterion without `ϱ < ‖z + 1‖` (at `z = 0`, `ϱ = 2`, `m = 0`, `R = -10`) and three
 specialisations of the disc-cover criterion are compiled as examples. -/
 
 set_option autoImplicit false
@@ -388,7 +388,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Cover
 
-/-! ### Two specialisations of the disc-cover criterion -/
+/-! ### Three specialisations of the disc-cover criterion -/
 
 /-- One disc for the whole ray: with `J := fun _ => Set.univ`, the criterion gives the form in
 which every point of the plane is allowed in a cell, `hh` and `hc` are asked cell by cell, and the
@@ -449,5 +449,78 @@ example {lam : ℝ} {U : Set ℚ⟮lam⟯} (h1U : (1 : ℚ⟮lam⟯) ∈ U) (h2U
     (fun _ t ht _ => ⟨(), hh t ht, fun e => e.elim⟩)
     (fun _ t ht _ => ⟨(), hc t ht, fun e => e.elim⟩)
     (fun _ x hx hm => absurd hm (hray x hx)) q
+
+/-- The one-disc chain: with `α := ℕ`, `ι := Unit`, `J := fun _ => Set.univ`, centres `h^[k] 1`
+and radii `‖τ‖ ^ k`, where `τ = (σ lam)⁻¹` and `h s = τ * s + 2`, the criterion gives the
+conclusion of the frozen `mirrorStep_hits_iff_of_oneDisc` from `OneDisc τ`, `(σ lam).re ≤ 0` and
+`σ lam ≠ 0`. The step from cell `k` to cell `k + 1` holds with equality, every cell is sent into
+cell `0` by `s ↦ 2 / (s + 1)`, and the ray stays in the closed left half-plane. -/
+example {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ)
+    (H : OneDisc (σ (AdjoinSimple.gen ℚ lam))⁻¹) (hre : (σ (AdjoinSimple.gen ℚ lam)).re ≤ 0)
+    (hg : σ (AdjoinSimple.gen ℚ lam) ≠ 0) (q : ℚ) :
+    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+      q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2 := by
+  set y := σ (AdjoinSimple.gen ℚ lam) with hy
+  set τ := y⁻¹
+  let h : ℂ → ℂ := fun s => τ * s + 2
+  have cont_one : ∀ s : ℂ, 0 ≤ s.re → ‖2 / (s + 1) - 1‖ ≤ 1 := by
+    intro s hs
+    have hne : s + 1 ≠ 0 := by
+      intro h0; have := congrArg Complex.re h0; simp at this; linarith
+    have e : 2 / (s + 1) - 1 = (1 - s) / (s + 1) := by field_simp; ring
+    rw [e, norm_div, div_le_one (norm_pos_iff.mpr hne)]
+    refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
+    rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+    simp; nlinarith
+  have hR : ∀ k : ℕ, ‖τ‖ ^ k ≤ (h^[k] 1).re := by
+    intro k; rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp
+    · exact (H k hk).le
+  have hpt : ∀ k : ℕ, ∀ s : ℂ, ‖s - h^[k] 1‖ ≤ ‖τ‖ ^ k → 0 ≤ s.re := by
+    intro k s hs
+    have := Complex.abs_re_le_norm (s - h^[k] 1)
+    rw [Complex.sub_re] at this
+    linarith [hR k, abs_le.mp (this.trans hs), neg_abs_le ((s - h^[k] 1).re)]
+  refine mirrorStep_hits_iff_of_discCover σ (α := ℕ) (ι := Unit) (fun _ => Set.univ)
+    (fun k _ => h^[k] 1) (fun k _ => ‖τ‖ ^ k) ⟨0, trivial, fun _ => by simp⟩
+    ⟨0, trivial, fun _ => by norm_num⟩ ?_ ?_ ?_ q
+  · intro k _ _ _
+    refine ⟨k + 1, trivial, fun _ => ⟨(), ?_⟩⟩
+    rw [Function.iterate_succ_apply']
+    change ‖τ * h^[k] 1 + 2 - (τ * h^[k] 1 + 2)‖ + ‖τ‖ * ‖τ‖ ^ k ≤ ‖τ‖ ^ (k + 1)
+    rw [sub_self, norm_zero, zero_add, pow_succ, mul_comm]
+  · intro k _ _ _
+    refine ⟨0, trivial, fun _ => ⟨(), ?_⟩⟩
+    have h0 : 0 ≤ ‖τ‖ ^ k := by positivity
+    have hlt : ‖τ‖ ^ k < ‖h^[k] 1 + 1‖ := by
+      have := Complex.re_le_norm (h^[k] 1 + 1)
+      simp at this; linarith [hR k]
+    refine ⟨hlt, ?_⟩
+    have := (two_div_add_one_closedBall_subset_iff (m := 1) (R := 1) h0 hlt).mp
+      (fun s hs => cont_one s (hpt k s hs))
+    simpa using this
+  · intro k x hx _
+    refine ⟨(), ?_⟩
+    have hx' : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
+    have hyx : (y * (x : ℂ)).re ≤ 0 := by
+      have : (y * (x : ℂ)).re = y.re * x := by simp
+      rw [this]; exact mul_nonpos_of_nonpos_of_nonneg hre hx'.le
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp only [Function.iterate_zero, id, pow_zero]
+      have hne : y * (x : ℂ) ≠ 0 := mul_ne_zero hg (by exact_mod_cast hx.ne')
+      by_contra hc; push Not at hc
+      have := hpt 0 (y * (x : ℂ)) (by simpa [norm_sub_rev] using hc)
+      have hre0 : (y * (x : ℂ)).re = 0 := le_antisymm hyx this
+      have h2 : ‖y * (x : ℂ) - 1‖ ^ 2 ≤ 1 := by
+        have := pow_le_pow_left₀ (norm_nonneg _) hc 2; simpa using this
+      rw [Complex.sq_norm, Complex.normSq_apply] at h2
+      simp only [Complex.sub_re, Complex.sub_im, Complex.one_re, Complex.one_im] at h2
+      rw [hre0] at h2
+      have him : (y * (x : ℂ)).im = 0 := by nlinarith
+      exact hne (Complex.ext hre0 him)
+    · have := Complex.re_le_norm (h^[k] 1 - y * (x : ℂ))
+      rw [norm_sub_rev] at this
+      simp only [Complex.sub_re] at this
+      linarith [H k hk]
 
 end Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorDiscCover

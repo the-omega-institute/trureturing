@@ -21,8 +21,11 @@ internal sealed class MirrorDiscCoverDocument : IScribeDocumentDefinition
                 "For a given y, no statement said how to write down another U and check its three properties. " +
                 "This module gives such a shape: U is a union of cells, each cell an intersection of closed discs (cut, in the field, by an arbitrary side condition), and each of the three properties becomes one explicit inequality in centres and radii per requirement.")),
             Paragraph(Text(
-                "Literature. That inversion maps a circle not through the centre of inversion onto a circle not through the centre is a classical fact of elementary geometry; the inversion lemma below is its explicit form, with the centre and the radius of the image disc, and the claim of surjectivity onto the closed disc. " +
-                "No source was cited for it here. The containment criterion, the ray lemma and the disc-cover criterion are derived in this repository; the search covered the frozen mirror-line modules of this repository and the pinned library, " +
+                "Literature. That inversion in a circle maps a circle not through the centre of inversion onto a circle not through the centre is a classical fact of elementary geometry, and so are the centre and the radius of the image: " +
+                "E. W. Weisstein, Inversion, MathWorld, A Wolfram Resource (mathworld.wolfram.com/Inversion.html), equations (6) to (9), gives, for a circle of centre (x, y) and radius a that does not pass through the inversion centre (x_0, y_0), with inversion radius k, " +
+                "the image centre (x_0, y_0) + s ((x, y) - (x_0, y_0)) and the image radius |s| a, where s = k^2 / ((x - x_0)^2 + (y - y_0)^2 - a^2). " +
+                "The map u -> 1 / u is the inversion of centre 0 and radius 1 followed by complex conjugation, so these are the data of the inversion lemma below; the lemma states them for closed discs and adds that the image is the whole closed disc. " +
+                "The containment criterion, the ray lemma and the disc-cover criterion are derived in this repository; the search covered the frozen mirror-line modules of this repository and the pinned library, " +
                 "which has inversion of spheres through the centre and distance formulas for inversion but no image of a closed disc under u -> 1 / u, only a one-way ball containment and no statement on the distance from a ray to a point. No novelty is claimed.")),
             Describe.Lean(
                 DescribeId.Create("mirror-disc-cover-image-inv"),
@@ -44,7 +47,8 @@ internal sealed class MirrorDiscCoverDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The hypothesis |rho| < |w| cannot be weakened to rho < |w|: at w = 1, rho = -2 the left side is empty, while N = -3 and the right side B(-1/3, 2/3) contains its centre. " +
                         "This example is compiled as the rejected reading of the registration of this theorem. " +
-                        "For rho >= |w| > 0 the disc contains 0 and the image is unbounded (hand derivation, not compiled), so the hypothesis is not weaker on that side either."))),
+                        "For rho >= |w| > 0 the disc contains 0 and the image is unbounded (hand derivation, not compiled), so the hypothesis is not weaker on that side either. " +
+                        "Outside |rho| < |w| the equality holds only at w = 0, rho = 0, where both sides are {0} because 1 / 0 = 0 in Lean; that case is not part of the statement (hand derivation, not compiled)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-disc-cover-containment"),
@@ -86,6 +90,7 @@ internal sealed class MirrorDiscCoverDocument : IScribeDocumentDefinition
                         "If rho > |z|, x = (rho - |z|) / |y| > 0 gives |y x - z| <= |y| x + |z| = rho, a contradiction; hence rho <= |z|.")),
                     Paragraph(Text(
                         "The hypothesis y != 0 is needed: at y = z = 0, rho = 0 the left side fails and the first alternative of the right side holds; this example is compiled as the rejected reading of the registration of this theorem. " +
+                        "At y = 0 the ray is the single point 0, the left side reads rho < |z| and the right side reads rho <= |z|, so the equivalence fails exactly when rho = |z| (hand derivation, not compiled). " +
                         "The lemma is stated for real x. Quantified over rational x only, the direction from left to right fails when the foot point is irrational and the disc is tangent to the ray there (hand derivation, not compiled).")),
                     Paragraph(Text(
                         "Role. The lemma is the tool that verifies the ray hypothesis of the disc-cover criterion on a cell whose side condition is the whole field: one disc of the cell whose data satisfy the right side is missed by the whole ray. " +
@@ -127,25 +132,25 @@ internal sealed class MirrorDiscCoverDocument : IScribeDocumentDefinition
                         "hh with equality 1/2 + 1/2 <= 1, hc reading 3 <= 3, and the ray -2 x staying at distance 2 x + 1 > 1 from 1.")),
                     Paragraph(Text(
                         "What the hypotheses are (hand derivations, not compiled). For rho a j >= 0 the inequality in hc is equivalent, by the containment criterion, to c mapping B(z a j, rho a j) into B(z b i, rho b i); " +
-                        "the inequality in hh is equivalent to h mapping the first disc into the second, because h maps B(z, r) onto B(tau z + 2, |tau| r) and B(c, r) lies in B(m, R) exactly when |c - m| + r <= R for r >= 0; " +
+                        "for rho a j >= 0 the inequality in hh is equivalent to h mapping the first disc into the second, because h maps B(z, r) onto B(tau z + 2, |tau| r) and B(c, r) lies in B(m, R) exactly when |c - m| + r <= R, both for r >= 0; " +
+                        "for rho a j < 0 the source disc is empty, so each containment holds whether or not the inequality does; " +
                         "and on a cell with J a the whole field, the ray lemma makes the right side of its statement for a disc equivalent to the real ray missing that disc. " +
                         "So, relative to the ray criterion, the only losses are the shape of U, a union of intersections of discs cut by side conditions, and that each target constraint is guaranteed by a single source disc. " +
                         "Guaranteeing a target constraint by a non-negative combination of several source discs, or allowing half-planes and disc exteriors as constraints, is strictly more general; both need another representation, by quadratic forms, and are not part of this module. " +
                         "The same index type iota for all cells is no loss: a cell with fewer discs repeats one. " +
                         "h2 is not derived from the other hypotheses: the proof uses 2 in U; whether the conclusion survives without it is not known.")),
                     Paragraph(Text(
-                        "The one-disc condition as an instance (hand derivation, not compiled; not stated as a declaration). Take alpha = the natural numbers, iota a single index, J a the whole field, z k = h^k(1) and rho k = |tau|^k. " +
+                        "The one-disc condition as an instance, compiled as an example in the registration file of this module and not stated as a declaration. Take alpha = the natural numbers, iota a single index, J a the whole field, z k = h^k(1) and rho k = |tau|^k. " +
                         "h1 and h2 hold at cell 0, since |1 - 1| = 0 and |2 - 1| = 1. hh holds from cell k to cell k + 1 with equality, since h^{k+1}(1) = tau h^k(1) + 2. " +
-                        "hc with target cell 0, B(1, 1), says that c maps B(h^k(1), |tau|^k) into B(1, 1), which, since |2 / (s + 1) - 1| <= 1 exactly when Re s >= 0 for s != -1, is |tau|^k <= Re h^k(1); this holds for k = 0, and for k >= 1 under OneDisc tau. " +
+                        "hc is taken with target cell 0, B(1, 1): |tau|^k <= Re h^k(1) holds for k = 0, and for k >= 1 under OneDisc tau, so every point s of B(h^k(1), |tau|^k) has Re s >= 0 and hence |2 / (s + 1) - 1| <= 1; " +
+                        "the containment criterion from left to right turns this containment into the inequality of hc. " +
                         "hray holds when Re y <= 0 and y != 0: for k >= 1 every point of the disc has positive real part under OneDisc tau, while Re (y x) <= 0; for k = 0 the only point of B(1, 1) with real part at most 0 is 0, and y x != 0. " +
-                        "So the frozen mirrorStep_hits_iff_of_oneDisc is this instance for lam != 0. At lam = 0, y = 0 and the ray point 0 lies in B(1, 1), so hray fails at cell 0; the frozen theorem covers that case through mirrorStep_hits_iff.")),
+                        "So the conclusion of the frozen mirrorStep_hits_iff_of_oneDisc follows from this instance when y != 0, that is, when lam != 0; the example has no sign condition on lam. " +
+                        "At lam = 0, y = 0 and the ray point 0 lies in B(1, 1), so hray fails at cell 0; the frozen theorem covers that case through mirrorStep_hits_iff (hand derivation, not compiled).")),
                     Paragraph(Text(
-                        "Finite certificates (readings, not results). A finite certificate takes cells a < K with discs (h^a(m_i), |tau|^a r_i) and a last cell, a disc (p, delta) around the fixed point p = 2 / (1 - tau) of h, with all targets of c in cell 0; the step from cell a to a + 1 for a < K - 1 holds with equality by construction. " +
-                        "For five quintics from the census of the mirror line, x^5 - x^4 + x^3 - x^2 + 2x - 1, x^5 + x^2 - 1, x^5 + x^4 + x^3 - x - 1, x^5 + x^4 + x^3 + x^2 - 1 and x^5 + x^3 + x - 1, such certificates with K = 9, 5, 4, 3, 6 cells and smallest margins 0.091, 0.020, 0.10, 0.048 and 0.0045 " +
-                        "were checked in interval arithmetic for the form with J the whole field and the ray condition through the ray lemma, the conjugate y enclosed by a Krawczyk test. " +
-                        "This is a machine check of finite instances; it is not a Lean proof, and these instances are not formalised. " +
-                        "Coverage readings from a random search in floating point (not results; a search that finds nothing does not show that nothing exists): on 600 samples of tau in the upper left quarter of the unit disc, the one-disc condition held on 83.7%, a certificate with one general disc on 89.3% and with two discs on 90.7%, " +
-                        "and orbits of 1 and 2 kept a distance of more than 0.02, respectively 0.005, from the ray on 95.3%, respectively 96.5%, an estimate of the limit of any method working in one conjugate plane."))),
+                        "A finite shape (hand description; no instance of it is formalised in this module). For tau != 1 take cells a < K with discs (h^a(m_i), |tau|^a r_i) and a last cell, one disc (p, delta) around the fixed point p = 2 / (1 - tau) of h, with all targets of c in cell 0. " +
+                        "The step of hh from cell a to cell a + 1 holds with equality for a < K - 1, and from the last cell to itself it reads |tau| delta <= delta; the remaining requirements are finitely many inequalities in the data: " +
+                        "the step from cell K - 1 into the last cell, the inequality of hc for each cell, the two memberships and the ray condition of each cell."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "Classification of the statements: the inversion lemma carries the identity rho^2 |u|^2 - |rho^2 + conj w d|^2 = (rho^2 - |d|^2)(|w|^2 - rho^2) and the involution; the containment criterion carries the far-point construction; the ray lemma carries the imaginary part of conj y (y x - z) and the foot point; " +

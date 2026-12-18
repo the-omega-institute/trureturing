@@ -58,7 +58,7 @@ private theorem inv_real (p q x y r : ℝ) (h : (x - p) ^ 2 + (y - q) ^ 2 ≤ r 
   rw [mul_pow, Real.sq_sqrt (by positivity)]
   nlinarith [mul_nonneg (sub_nonneg.mpr h) hN]
 
-/-- **P, pointwise inversion bound.** If `ϱ < ‖w‖` and `‖u - w‖ ≤ ϱ`, then `u⁻¹` lies in the
+/-- **Pointwise inversion bound.** If `ϱ < ‖w‖` and `‖u - w‖ ≤ ϱ`, then `u⁻¹` lies in the
 closed disc about `conj w / N` of radius `ϱ / N`, `N = ‖w‖ ^ 2 - ϱ ^ 2`. -/
 private theorem inv_bound {w u : ℂ} {ϱ : ℝ} (hϱ : ϱ < ‖w‖) (hu : ‖u - w‖ ≤ ϱ) :
     ‖u⁻¹ - (starRingEnd ℂ) w / ((‖w‖ ^ 2 - ϱ ^ 2 : ℝ) : ℂ)‖ ≤ ϱ / (‖w‖ ^ 2 - ϱ ^ 2) := by
