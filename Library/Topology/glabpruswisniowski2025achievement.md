@@ -209,3 +209,24 @@ give an open interval of continuum-sized fibers.
 [Survey Problem 31](https://arxiv.org/html/2512.17285v1#Thmproblem31)
 [Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7303919351)
 [Density counterexample and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7305235188)
+
+## An interval union of two achievable Cantorvals
+
+Problem 20 asks whether two achievable Cantorvals can have a closed interval
+as their union. The blocks $(4,3,2)6^{-n}$ for $n\ge1$ give the first
+sequence. Prepending $6/5$ to one third of this sequence gives the second.
+Both totals are $9/5$. The point $9/10$ belongs to the first achievement set
+and lies in the gap between the two scaled copies that make up the second.
+The two distinct sets have union $[0,9/5]$.
+
+`D5.S3.Topology.Measures.GlabCantorvalUnion.result` proves compactness and
+accumulation by other gaps and by nondegenerate connected components at
+every finite gap endpoint directly for both indexed achievement sets,
+including the endpoints $0$ and $9/5$ of the exterior rays.
+Marchwicki, Nowakowski, and Prus-Wiśniowski's multigeometric criterion
+also gives Cantorval type for the first set. Publication priority for
+the interval union remains unverified.
+[Problem 20](https://arxiv.org/html/2512.17285v1#Thmproblem20) ·
+[Survey definition](https://arxiv.org/html/2512.17285v1#S1.p2) ·
+[Multigeometric criterion](https://arxiv.org/html/2309.01589v1#S4.Thmtheorem1) ·
+[Problem dossier](../../Problems/glab-2025-cantorval-union.md)
