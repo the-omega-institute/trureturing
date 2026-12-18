@@ -14,6 +14,12 @@ triage: anchor
 
 # Lopsided independent transversals
 
+## Verified locator
+
+The exact-transversal theorem is stated at lines 582–591 and proved through line 612 of the pinned Lean source. [Pinned Lean source](https://github.com/google-deepmind/formal-papers/blob/658b2fbcb57f796710fef90180ea45e5f169d282/PaperLib/Combinatorics/SimpleGraph/VertexStability/King.lean)
+
+## Scope
+
 The Lean supplier is google-deepmind/formal-papers, revision
 `658b2fbcb57f796710fef90180ea45e5f169d282`,
 `PaperLib/Combinatorics/SimpleGraph/VertexStability/King.lean`.
