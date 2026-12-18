@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Joint reading of two unit-quaternion cells with a weight on the joint orthogonal channel: expansion in the two overlaps, least value, zero set and the configurations of reading one.
+Joint reading of two unit-quaternion cells with a weight on the product of complementary readings: expansion in the two overlaps, least value, zero set and the configurations of reading one.
 
 **Definition 1.1 (Joint reading with weight epsilon).**
 
@@ -14,7 +14,7 @@ $$\kappa_{\varepsilon}(x,y) = \kappa(x_{1},y_{1})\kappa(x_{2},y_{2}) + \varepsil
 
 *Commentary.*
 
-A configuration is a pair x = (x1, x2) of unit quaternions. The single-cell reading kappa(q, p) = (1 + inner(q, p))/2 is the quaternion comparison already present in the repository. The joint reading multiplies the two single-cell readings and adds epsilon times the product of the two complementary readings, so epsilon weighs the channel in which both cells come out orthogonal. The parameter epsilon is an arbitrary real number.
+A configuration is a pair x = (x1, x2) of unit quaternions. The single-cell reading kappa(q, p) = (1 + inner(q, p))/2 is the quaternion comparison already present in the repository. The joint reading multiplies the two single-cell readings and adds epsilon times the product of the two complementary readings. The parameter epsilon can be any real number.
 
 **Theorem 1.2 (Expansion in the two overlaps).**
 
@@ -91,3 +91,4 @@ At epsilon = 1 the reading is (1 + ab)/2, which equals one exactly when ab = 1. 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/TwoCellReading.reading_one_eq_one_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/TwoCellReading.reading_zero_set_of_pos`
 - Dependency: [D5/S3/Quantum/AURICOmega/QuaternionComparisonModel](../QuaternionComparisonModel.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/TernaryComparisonProduct](../TernaryComparisonProduct.md)
