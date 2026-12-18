@@ -13,11 +13,14 @@ internal sealed class ConnectorAxisDocument : IScribeDocumentDefinition
             H("Transverse axis of coalescing angular marks"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/LieTheory/omegainstitute2026quantumgeometry")),
-            Blocks(Paragraph(Text("Two pure imaginary unit angular marks have a jointly smooth divided"
-                + " displacement with nonzero collapse value. Their normalized angular cross product,"
-                + " left-translated by the initial Gauss normal, extends smoothly across collapse."
-                + " Its orientation comes from multiplying the left-translated meridian and positive"
-                + " azimuth tangents. For positive scale, the resulting axis is pure imaginary and"
-                + " has norm one."))),
+            Blocks(Paragraph(Text("Take a positive integer n. The starting latitude, the first angular mark"
+                + " and the divided angular displacement are jointly C^n at collapse. Both angular"
+                + " marks are pure imaginary unit quaternions nearby, and their difference is the"
+                + " scale times the divided displacement, which is nonzero at collapse."
+                + " At positive scale, let d be the imaginary part of the first angular mark times"
+                + " the second, and N₀ the starting Gauss normal. The signed axis is minus"
+                + " star(N₀) times d divided by its norm. It is the ordered quaternion product of"
+                + " the left-translated latitude and positive azimuth tangents. It is pure imaginary,"
+                + " has norm one and extends jointly C^n across collapse."))),
             DescribeRole.Theorem))));
 }
