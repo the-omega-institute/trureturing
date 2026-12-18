@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphR
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/aharoni-berger-joo-2026-line-graph-independent-domination` (refuted) by `D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"aharoni-berger-joo-2026-line-graph-independent-domination","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ron Aharoni, Eli Berger, Attila Joó (2026). *Global and local degree conditions for matchability*. DOI: [10.48550/arXiv.2609.07161](https://doi.org/10.48550/arXiv.2609.07161). URL: <https://arxiv.org/abs/2609.07161v1>.

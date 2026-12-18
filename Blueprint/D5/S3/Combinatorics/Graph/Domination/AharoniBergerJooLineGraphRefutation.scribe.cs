@@ -39,5 +39,8 @@ internal sealed class AharoniBergerJooLineGraphRefutationDocument : IScribeDocum
                         + "a dominator of size at most one, whose size times five is strictly below six. "
                         + "The witness is connected and simple, so it also belongs to the convention "
                         + "that permits loops."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("aharoni-berger-joo-2026-line-graph-independent-domination"),
+                    ResolutionKind.Refuted)))));
 }
