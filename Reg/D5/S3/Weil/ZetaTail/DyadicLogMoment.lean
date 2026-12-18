@@ -130,7 +130,7 @@ def registration_1 :
   sourceSelection := some {
     owner := `D5.S3.Weil.ZetaTail.DyadicLogMoment,
     definition := none,
-    coordinates := #[0],
+    coordinates := #[],
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body",
         "body", "body", "body", "value", "fn", "arg", "fn", "arg"]
