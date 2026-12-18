@@ -167,12 +167,6 @@ theorem aggregate_contraction (a b c d e f z w u ν : ℝ)
   rw [htrace]
   linear_combination e*hdiag₀+f*hdiag₁+2*u*hoff-2*hrank
 
-/-- From the actual two singular amplitudes with one fixed even component. -/
-theorem rank_one_cap_sq (x y : ℝ) (_hx : 0≤x) (hy : 0≤y) (hcap : x+y≤2) :
-    y^2≤(2-x)^2 := by
-  have hm := mul_nonneg (show 0≤2-x-y by linarith) (show 0≤2-x+y by linarith)
-  nlinarith only [hm]
-
 /-- General two-dimensional odd overlap: trace plus twice the product of the
 singular amplitudes, written in determinant form without dividing by a pivot. -/
 theorem cross_two_sq (u v X Y : ℝ) (hu : 0≤u) (hv : 0≤v)
