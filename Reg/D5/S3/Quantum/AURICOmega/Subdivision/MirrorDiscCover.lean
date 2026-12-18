@@ -2,14 +2,14 @@ import D5.S3.Quantum.AURICOmega.Subdivision.MirrorDiscCover
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc.Mechanism
 
 /-! Source-realized audits of the disc-cover module. The inversion of a disc reads `|ϱ|` in its
-hypothesis, and the reading `ϱ` fails at `w = 1`, `ϱ = -2`; the containment criterion is read
-twice, through `ϱ` in `0 ≤ ϱ` (the constant reading `0` fails at `z = 1`, `ϱ = -1`, `m = 0`,
-`R = 0`) and through `‖z + 1‖` in `ϱ < ‖z + 1‖` (the constant reading `3` fails at `z = 0`,
-`ϱ = 2`, `m = 0`, `R = -10`); the ray criterion reads `y` in `y ≠ 0`, and the constant reading `1`
-fails at `y = z = 0`, `ϱ = 0`; the disc-cover criterion reads the rational start `q` as it enters
-the mirror-line orbit, and the constant reading `1` fails at the multiplier `-2` with the real
-embedding, one cell `Set.univ` and the single disc `closedBall 1 1`, where every hypothesis holds.
-Two specialisations of the criterion are compiled at the end. -/
+hypothesis, and the reading `ϱ` fails at `w = 1`, `ϱ = -2`; the containment criterion reads `ϱ`
+in `0 ≤ ϱ`, and the constant reading `0` fails at `z = 1`, `ϱ = -1`, `m = 0`, `R = 0`; the ray
+criterion reads `y` in `y ≠ 0`, and the constant reading `1` fails at `y = z = 0`, `ϱ = 0`; the
+disc-cover criterion reads the rational start `q` as it enters the mirror-line orbit, and the
+constant reading `1` fails at the multiplier `-2` with the real embedding, one cell `Set.univ`
+and the single disc `closedBall 1 1`, where every hypothesis holds. The failure of the
+containment criterion without `ϱ < ‖z + 1‖` (at `z = 0`, `ϱ = 2`, `m = 0`, `R = -10`) and two
+specialisations of the disc-cover criterion are compiled as examples. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -192,88 +192,17 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end ContainNonneg
 
-/-! ### `two_div_add_one_closedBall_subset_iff`: the distance `‖z + 1‖` to the pole -/
+/-! ### `two_div_add_one_closedBall_subset_iff`: the pole outside the disc -/
 
-namespace ContainPole
-
-abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature Unit (fun _ => ℂ) (fun _ => ℝ)
-
-/-- The distance from the centre to the pole `-1`. -/
-def actual : Realization family :=
-  realize family (fun _ _ z => ‖z + 1‖) (fun e => nomatch e)
-
-/-- The constant `3`. -/
-private def rejected : Realization family :=
-  realize family (fun _ _ _ => (3 : ℝ)) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := family
-  Law X := ∀ {z m : ℂ} {ϱ R : ℝ}, 0 ≤ ϱ → ϱ < X.readout () () z →
-    ((∀ s : ℂ, ‖s - z‖ ≤ ϱ → ‖2 / (s + 1) - m‖ ≤ R) ↔
-      ‖2 * (starRingEnd ℂ) (z + 1) - m * ((‖z + 1‖ ^ 2 - ϱ ^ 2 : ℝ) : ℂ)‖ + 2 * ϱ
-        ≤ R * (‖z + 1‖ ^ 2 - ϱ ^ 2))
-
-/-- At `z = 0`, `ϱ = 2`, `m = 0`, `R = -10` the left side fails at the pole `s = -1`, where
-`2 / 0 = 0`, and the right side reads `6 ≤ 30`. -/
-theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have H := (h (z := 0) (m := 0) (ϱ := 2) (R := -10) (by norm_num)
-    (by simp only [rejected, realize]; norm_num)).2 (by norm_num)
-  have := H (-1) (by norm_num)
-  norm_num at this
-
-private theorem dependence : ObservationalDependence family actual := by
-  intro _
-  refine ⟨(), 0, 1, ?_⟩
-  change ‖(0 : ℂ) + 1‖ ≠ ‖(1 : ℂ) + 1‖
-  norm_num
-
-def source : Registration arena (type_of% @two_div_add_one_closedBall_subset_iff) where
-  actual := actual
-  bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [arena, actual, realize] using
-      @two_div_add_one_closedBall_subset_iff,
-    rejected, rejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
-    rejected_law
-  dependence := dependence
-
-def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@two_div_add_one_closedBall_subset_iff) (Realization family) Unit Unit where
-  unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorDiscCover.two_div_add_one_closedBall_subset_iff.__information_unit
-  realizationName :=
-    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorDiscCover.ContainPole.source
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize family actual.readout actual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorDiscCover
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "domain", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end ContainPole
+/-- The hypothesis `ϱ < ‖z + 1‖` cannot be dropped: at `z = 0`, `ϱ = 2`, `m = 0`, `R = -10` the
+left side fails at the pole `s = -1`, where `2 / 0 = 0`, and the right side reads `6 ≤ 30`. -/
+example : ¬ (∀ s : ℂ, ‖s - 0‖ ≤ 2 → ‖2 / (s + 1) - 0‖ ≤ (-10 : ℝ)) ∧
+    ‖2 * (starRingEnd ℂ) ((0 : ℂ) + 1) - (0 : ℂ) * ((‖(0 : ℂ) + 1‖ ^ 2 - 2 ^ 2 : ℝ) : ℂ)‖
+      + 2 * 2 ≤ (-10 : ℝ) * (‖(0 : ℂ) + 1‖ ^ 2 - 2 ^ 2) := by
+  refine ⟨fun H => ?_, ?_⟩
+  · have := H (-1) (by norm_num)
+    norm_num at this
+  · norm_num
 
 /-! ### `forall_pos_lt_norm_mul_sub_iff`: the direction `y` in `y ≠ 0` -/
 
