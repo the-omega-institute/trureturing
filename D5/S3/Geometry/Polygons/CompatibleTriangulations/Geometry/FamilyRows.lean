@@ -7,6 +7,7 @@
    digest: Family rows for compatible planar triangulations. -/
 
 import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.FamilyCertificate
+import D5.S3.Geometry.Polygons.CompatibleTriangulations.SignPatterns.FastSignIndex
 
 namespace CompatibleTriangulations
 
@@ -56,10 +57,71 @@ structure FamilyRow where
 def FamilyRow.checkItem (n : Nat) (row : FamilyRow) (item : Nat × Nat) : Bool :=
   (readWitness n row.hull item.2).check (orderedSign row.signs) (unpackFaces (n+1) item.1)
 
-def FamilyRow.check (n : Nat) (row : FamilyRow) : Bool :=
+/-- Use the closed-form index when it agrees with the census order. -/
+private def certificateSigns {n : Nat} (mask : Nat) (a b c : Fin n) : Bool :=
+  if 3 ≤ n ∧ n ≤ 8 ∧ a ≠ b ∧ b ≠ c ∧ c ≠ a then signsAt mask a b c
+  else orderedSign mask a b c
+
+private theorem certificate_signs_eq {n : Nat} (mask : Nat) :
+    (certificateSigns (n := n) mask) = orderedSign mask := by
+  funext a b c
+  unfold certificateSigns
+  split
+  · rename_i checks
+    obtain ⟨lower,upper,ab,bc,ca⟩ := checks
+    exact signsAt_eq (fastIndex_eq lower upper) mask a b c ab bc ca
+  · rfl
+
+private def certificateFaces (n code : Nat) : Faces (Fin n) :=
+  ((signKeys n).filter (fun (a,b,c) => code.testBit (fastIndex a b c))).toFinset.image
+    (fun (a,b,c) => {a,b,c})
+
+private theorem keys_increasing {n : Nat} {a b c : Fin n}
+    (h : (a,b,c) ∈ signKeys n) : a < b ∧ b < c := by
+  unfold signKeys at h
+  obtain ⟨z,_,zPart⟩ := List.mem_flatMap.mp h
+  obtain ⟨x,_,xPart⟩ := List.mem_flatMap.mp zPart
+  obtain ⟨y,yPart,equal⟩ := List.mem_map.mp xPart
+  cases equal
+  exact (by simpa only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] using yPart :
+    b ∈ List.ofFn (fun v : Fin n => v) ∧ a < b ∧ b < c).2
+
+private theorem certificate_faces_eq {n : Nat} (lower : 3 ≤ n) (upper : n ≤ 8) (code : Nat) :
+    certificateFaces n code = unpackFaces n code := by
+  unfold certificateFaces unpackFaces
+  congr 2
+  apply List.filter_congr
+  rintro ⟨a,b,c⟩ present
+  obtain ⟨ab,bc⟩ := keys_increasing present
+  change code.testBit (fastIndex a b c) = code.testBit (bitIndex a b c)
+  rw [fastIndex_eq lower upper _ _ _ ab bc]
+
+private def FamilyRow.checkByCensus (n : Nat) (row : FamilyRow) : Bool :=
   let signs := orderedSign (n:=n+1) row.signs
   ((boundaryLabels signs).card == row.hull % 16) &&
     row.items.all (row.checkItem n)
+
+def FamilyRow.check (n : Nat) (row : FamilyRow) : Bool :=
+  if 3 ≤ n+1 ∧ n+1 ≤ 8 then
+    let signs := certificateSigns (n := n+1) row.signs
+    ((boundaryLabels signs).card == row.hull % 16) &&
+      row.items.all (fun (code,packed) =>
+        (readWitness n row.hull packed).check signs (certificateFaces (n+1) code))
+  else row.checkByCensus n
+
+private theorem FamilyRow.check_eq_census (n : Nat) (r : FamilyRow) :
+    r.check n = r.checkByCensus n := by
+  unfold FamilyRow.check
+  split
+  · rename_i bounds
+    simp only [FamilyRow.checkByCensus, certificate_signs_eq]
+    apply congrArg (fun checked => ((boundaryLabels (orderedSign (n:=n+1) r.signs)).card == r.hull % 16) && checked)
+    refine List.all_congr rfl ?_
+    rintro ⟨code,packed⟩
+    change (readWitness n r.hull packed).check (orderedSign r.signs) (certificateFaces (n+1) code) =
+      (readWitness n r.hull packed).check (orderedSign r.signs) (unpackFaces (n+1) code)
+    rw [certificate_faces_eq bounds.1 bounds.2]
+  · rfl
 
 theorem FamilyRow.check_sound {n : Nat} {p : Fin (n+1) → CTPoint}
     (hp : ctGeneral p) (row : FamilyRow) (hMatch : Matches p (orderedSign row.signs))
@@ -68,6 +130,7 @@ theorem FamilyRow.check_sound {n : Nat} {p : Fin (n+1) → CTPoint}
     ∃ e : Equiv.Perm (Fin (n+1)),
       ctMesh (p ∘ e) (convexHull ℝ (range p)) (labels (unpackFaces (n+1) code)) := by
   obtain ⟨w,hw⟩ := hCode
+  rw [row.check_eq_census] at hCheck
   change (((boundaryLabels (orderedSign (n:=n+1) row.signs)).card == row.hull % 16) &&
     row.items.all (row.checkItem n)) = true at hCheck
   have hAll := (Bool.and_eq_true_iff.mp hCheck).2
@@ -79,6 +142,7 @@ theorem FamilyRow.check_hull {n : Nat} [Nontrivial (Fin (n+1))]
     {p : Fin (n+1) → CTPoint} (hp : ctGeneral p) (row : FamilyRow)
     (hMatch : Matches p (orderedSign row.signs)) (hCheck : row.check n = true) :
     (ctBoundary p).ncard = row.hull % 16 := by
+  rw [row.check_eq_census] at hCheck
   rw [← boundaryLabels_card hp hMatch]
   exact beq_iff_eq.mp (Bool.and_eq_true_iff.mp hCheck).1
 
