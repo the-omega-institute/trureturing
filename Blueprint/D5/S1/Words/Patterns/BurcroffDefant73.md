@@ -110,6 +110,10 @@ $$\forall t: \mathbb{N}, 0 < t \implies \operatorname{Finite}\left(\xi\left(t\ri
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/Patterns/BurcroffDefant73.conjecture73` (`✓ std3`). ∎
 
+*Resolves.* `Problems/burcroff-defant-conjecture-7-3` (proved) by `D5/S1/Words/Patterns/BurcroffDefant73.conjecture73`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"burcroff-defant-conjecture-7-3","declaration_gid":"D5/S1/Words/Patterns/BurcroffDefant73.conjecture73","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Amanda Burcroff and Colin Defant (2020). *Pattern-avoiding permutation powers*. DOI: [10.1016/j.disc.2020.112017](https://doi.org/10.1016/j.disc.2020.112017). URL: <https://arxiv.org/abs/1907.09451v2>.

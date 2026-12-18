@@ -110,7 +110,9 @@ internal sealed class BurcroffDefant73Document : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 "At t = 1 the order set is a singleton. For t ≥ 2 it is a subset of the "
                 + "finite interval from 0 through (2(t−1)³)!. This proves Conjecture 7.3.",
-                AssessedProvenance.FromRepo(Source))),
+                AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("burcroff-defant-conjecture-7-3"), ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string name, string title, Formula formula, DescribeRole role,
