@@ -62,9 +62,9 @@ internal sealed class CayleyDicksonCrossHalfRankDocument : IScribeDocumentDefini
                 + "has rank |S| and D(S)D(T) = D(S ∩ T); its kernel consists of vectors vanishing on S. "
                 + "Supports {0,9,18,27,36,45,54,63} and {42} in dimension 64 give ranks 8 and 1 and zero product in both orders. "
                 + "The rational downshift on three coordinates with entries one at (1,0) and (2,1) has successive power ranks 3,2,1,0.")),
-            Paragraph(Text("For Q = F₂[x]/(x⁴+x+1), the Frobenius sums z+z⁴ and z+z²+z⁴+z⁸ have ranks 2 and 1 "
+            Paragraph(Text("For the field Q = F₂[x]/(x⁴+x+1), the relative trace to the fixed field of z ↦ z⁴ and the absolute trace to F₂ are z+z⁴ and z+z²+z⁴+z⁸, respectively. They have ranks 2 and 1 "
                 + "over F₂ in the power basis. On three copies, the identity and these two maps have ranks 12,6,3 "
-                + "and nullities 0,6,9; the last kernel has 512 elements. The application concerns the indicated additive maps on Q.")))));
+                + "and nullities 0,6,9; the last kernel has 512 elements.")))));
 
     private static DocumentBlock Definition(string id, string name, string title, string statement) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
