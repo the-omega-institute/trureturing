@@ -4,13 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For a real lam such that every integer polynomial vanishing at 1 / lam has an even linear coefficient, a rational start q reaches 1 or 2 on the mirror line exactly when q is on the trivial list or lam > 0 and q = c^j(h^k(1)) for some j and k, with h(s) = s / lam + 2 and c(s) = 2 / (s + 1); and whenever c^j(h^k(1)) is rational with k >= 1, k is the degree d of lam over Q or d + 1, 1 / lam is a root of a primitive integer polynomial p of degree d that is X^d modulo 2, with p_1 = 2 mod 4 when k = d and p_0 = 2 mod 4 when k = d + 1, and h^k(1) has even numerator and odd denominator, the numerator 2 mod 4 when k = d + 1; the proof uses the invariant s Q(1 / lam) = 2 P(1 / lam) with integer polynomials P, Q of odd constant term, which is preserved by h and c and forces h(s) to be irrational, and, via Gauss's lemma, a comparison of b W_k - a = p S modulo 2 and 4, where h^k(1) = a / b and W_k = X^k + 2 X^(k-1) + ... + 2. -/
+   digest: On the mirror line, for lam > 0 and x >= 0 the point c^j(h^k(x)) returns to x after k + j steps, with h(s) = s / lam + 2 and c(s) = 2 / (s + 1); for a real lam such that, when lam > 0, every integer polynomial vanishing at 1 / lam has an even linear coefficient, a rational start q reaches 1 or 2 exactly when q is on the trivial list or lam > 0 and q = c^j(h^k(1)) for some j and k; and with m the minimal polynomial of 1 / lam over Q and d its degree, h^k(1) is rational when k = d and m_i = 2 for 1 <= i < d, or k = d + 1 and m_i = h_a^(d-i)(1) for i <= d with h_a(s) = a s + 2, a rational, while under the parity hypothesis a rational c^j(h^k(1)) with k >= 1 forces d >= 2 and one of these two shapes; the proofs use the invariant s Q(1 / lam) = 2 P(1 / lam) with integer polynomials P, Q of odd constant term, preserved by h and c and forcing h(s) to be irrational, Gauss's lemma with a comparison modulo 2 and 4 of b W_k - a = p S, where h^k(1) = a / b and W_k = X^k + 2 X^(k-1) + ... + 2, and the divisibility of W_k - h^k(1) by m. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Degree.TrailingDegree
-import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.FieldTheory.Minpoly.Field
 import Mathlib.RingTheory.Algebraic.Integral
@@ -24,19 +22,25 @@ import Mathlib.Tactic.Positivity
 /-!
 The mirror-line reading `mirrorStep lam` of `MirrorLineAddress` has the trivial list: the rational
 starts reaching `1` or `2` are `q = 1` and the solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. Write
-`μ = lam⁻¹`, `h s = μ * s + 2`, `c s = 2 / (s + 1)`, `u k = h^[k] 1` and `d` for the degree of
-`lam` over `ℚ`. The hypothesis `H` says that every `T ∈ ℤ[X]` with `T(μ) = 0` has an even linear
+`μ = lam⁻¹`, `h s = μ * s + 2`, `c s = 2 / (s + 1)`, `u k = h^[k] 1`, `m = minpoly ℚ μ` and `d` for
+the degree of `m`. The hypothesis `H` says that every `T ∈ ℤ[X]` with `T(μ) = 0` has an even linear
 coefficient.
 
-`mirrorStep_hits_iff_of_linear_coeff_even`: under `H`, a rational start reaches `1` or `2` exactly
-when it is on the trivial list, or `lam > 0` and it equals `c^[j] (u k)` for some `j, k`.
-`iterate_rational_of_linear_coeff_even`: under `H`, if `c^[j] (u k)` is rational and `k ≥ 1`, then
-`k = d` or `k = d + 1`, `μ` is a root of a primitive `p ∈ ℤ[X]` of degree `d` with `p ≡ X ^ d`
-modulo `2`, `p₁ ≡ 2 (mod 4)` if `k = d` and `p₀ ≡ 2 (mod 4)` if `k = d + 1`, and `u k` is a rational
-number with even numerator and odd denominator, the numerator `≡ 2 (mod 4)` if `k = d + 1`.
+`mirrorStep_iterate_central_iterate_corner`: for `lam > 0` and `x ≥ 0`,
+`(mirrorStep lam)^[k + j] (c^[j] (h^[k] x)) = x`.
+`mirrorStep_hits_iff_of_linear_coeff_even`: if `H` holds whenever `lam > 0`, a rational start
+reaches `1` or `2` exactly when it is on the trivial list, or `lam > 0` and it equals
+`c^[j] (u k)` for some `j, k`.
+`iterate_rational_iff_shape`: `u k` is rational when `k = d` and `m.coeff i = 2` for `1 ≤ i < d`,
+or `k = d + 1` and `m.coeff i = h_a^[d - i] 1` for `i ≤ d` with `h_a s = a * s + 2`, `a ∈ ℚ`; and
+under `H`, if `c^[j] (u k)` is rational and `k ≥ 1`, then `d ≥ 2` and one of these two shapes holds.
 
-Applied to `X * T`, `H` gives that such `T` also have an even constant term (`F0`), so `Q(μ) ≠ 0`
-whenever `Q(0)` is odd. The invariant `Inv μ s` says that `s * Q(μ) = 2 * P(μ)` for some
+Orbits. For every multiplier and `y ≥ 0`, `c y ∈ (0, 2]` and `mirrorStep lam' (c y) = y`. For
+`lam > 0` and `x ≥ 0`, `h x ≥ 2` and `mirrorStep lam (h x) = x` (at `x = 0`, `h x = 2` and
+`mirrorStep lam 2 = 0`).
+
+The invariant. Applied to `X * T`, `H` gives that such `T` also have an even constant term (`F0`),
+so `Q(μ) ≠ 0` whenever `Q(0)` is odd. `Inv μ s` says that `s * Q(μ) = 2 * P(μ)` for some
 `P, Q ∈ ℤ[X]` with odd constant terms. It holds at `2`, it is preserved by `c` (pair
 `(Q, Q + 2 P)`) and by `h` (pair `(X P + Q, Q)`), and `Inv μ s` forces `h s ∉ ℚ`: from
 `h s = r` with `r - 2 = m / n` reduced, `2 n X P - m Q` vanishes at `μ`, `F0` gives `m = 2 m'`,
@@ -44,27 +48,28 @@ then `n X P - m' Q` vanishes at `μ`, `F0` gives `m'` even and `H` gives `n` eve
 With `W 0 = 1`, `W (k + 1) = X * W k + 2`, `u k = W k (μ)`, and for `k ≥ 1` the constant term of
 `W k` is `2`, so `Inv μ (c (u k))` with the pair `(1, W k + 1)`.
 
-The set `U` of the numbers `u k` and of the numbers `s` with `Inv μ s` that are in
-`G = {c^[j] 2} ∪ {c^[j] (u k)}` whenever rational contains `1` and `2` and is mapped into itself
+The classification. The set `U` of the numbers `u k` and of the numbers `s` with `Inv μ s` that are
+in `G = {c^[j] 2} ∪ {c^[j] (u k)}` whenever rational contains `1` and `2` and is mapped into itself
 by `h` and `c`, so the frozen `mirrorStep_iterate_ne_of_not_mem` puts every rational start
 reaching `1` or `2` in `U`. A start `c^[j] 2` reaches `2` under `mirrorStep 0`, and the frozen
-`mirrorStep_hits_iff` at the multiplier `0` puts it on the trivial list. Conversely
-`mirrorStep lam (c y) = y` for `y > 0` and `mirrorStep lam (u (k + 1)) = u k` for `lam > 0`
-(`hits_iff_all_iterates`). For `lam ≤ 0` the frozen `mirrorStep_hits_iff` gives the trivial list.
+`mirrorStep_hits_iff` at the multiplier `0` puts it on the trivial list. Conversely the starts
+`c^[j] (u k)` reach `1` by the first theorem at `x = 1`. For `lam ≤ 0` the frozen
+`mirrorStep_hits_iff` gives the trivial list.
 
-Rational values: `c x = r` forces `x = -1` or `x = 2 / r - 1`, so `c^[j] (u k)` rational makes
-`u k` rational. If `u k = a / b` in lowest terms, `b > 0` and `k ≥ 1`, then `T₀ = b W k - a` has
-degree `k` and vanishes at `μ`. Let `p` be a primitive integer polynomial with root `μ` whose image
-in `ℚ[X]` divides the minimal polynomial of `μ` and has its degree. By Gauss's lemma
-(`IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast`), `T₀ = p S` in `ℤ[X]`, and `S` has degree
-`f = k - d`, since `μ` and `lam` generate the same subfield and so have the same degree. `H` on `p`
-and on `X p` makes `p₀`, `p₁` even. The constant term `2 b - a = p₀ s₀` of `T₀` is then even, so
-`a` is even and `b` is odd. Modulo `2`, `T₀ ≡ X^k`; additivity of the trailing degree in
-`(ZMod 2)[X]` makes the coefficients of `S` of index below `f` and of `p` of index below `d` even,
-and `b = p_d s_f` makes both leading coefficients odd, so `d ≥ 2`. The linear coefficient of `T₀`
-gives `2 b = p₀ s₁ + p₁ s₀`. If `f ≥ 2` the right side is divisible by `4`, against `b` odd, so
-`f ≤ 1`. If `f = 0` then `s₁ = 0` and `s₀` is odd, so `p₁ ≡ 2 (mod 4)`; if `f = 1` then `s₁` is
-odd and `s₀` even, so `p₀ ≡ 2 (mod 4)`, and `a = 2 b - p₀ s₀ ≡ 2 (mod 4)`.
+Rational values. `c x = r` forces `x = -1` or `x = 2 / r - 1`, so `c^[j] (u k)` rational makes
+`u k = r` rational. For `k ≥ 1`, `V = W k - r ∈ ℚ[X]` is monic of degree `k` and vanishes at `μ`.
+If `u k = a / b` in lowest terms, `T₀ = b W k - a ∈ ℤ[X]` vanishes at `μ`. Let `p` be a primitive
+integer polynomial with root `μ` whose image in `ℚ[X]` divides `m` and has degree `d`. By Gauss's
+lemma (`IsPrimitive.Int.dvd_iff_map_cast_dvd_map_cast`), `T₀ = p S` in `ℤ[X]`, and `S` has degree
+`f = k - d`. `H` on `p` and on `X p` makes `p₀`, `p₁` even, so `a` is even and `b` is odd. Modulo
+`2`, `T₀ ≡ X^k`; additivity of the trailing degree in `(ZMod 2)[X]` makes the coefficients of `S`
+of index below `f` even, and `b = p_d s_f` makes the leading coefficient of `p` odd, so `d ≥ 2`.
+The linear coefficient of `T₀` is `2 b = p₀ s₁ + p₁ s₀`; if `f ≥ 2` the right side is divisible by
+`4`, against `b` odd, so `k ≤ d + 1`. Since `m ∣ V`: if `k = d`, then `V = m`, so `m.coeff i = 2`
+for `1 ≤ i < d`; if `k = d + 1`, then `V = m * (X - C a)` for some `a ∈ ℚ`, so `m.coeff d = 1` and
+`m.coeff i = a * m.coeff (i + 1) + 2` for `i < d`, that is `m.coeff i = h_a^[d - i] 1`.
+Conversely, each shape gives `m = W d - (2 - m.coeff 0)` or
+`m * (X - C a) = W (d + 1) - h_a^[d + 1] 1`, and evaluating at `μ` makes `u k` rational.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
@@ -72,6 +77,57 @@ namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
 open IntermediateField Polynomial
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
+
+/-! ### Orbits -/
+
+/-- The central step: for every multiplier `lam'` and `y ≥ 0`,
+`(mirrorStep lam')^[j] (c^[j] y) = y`. -/
+private theorem iterate_c_iterate (lam' : ℝ) (j : ℕ) :
+    ∀ y : ℝ, 0 ≤ y → (mirrorStep lam')^[j] ((fun s : ℝ => 2 / (s + 1))^[j] y) = y := by
+  induction j with
+  | zero => intro y _; rfl
+  | succ j ih =>
+    intro y hy
+    have hc : 0 ≤ 2 / (y + 1) := by positivity
+    rw [Function.iterate_succ_apply' (mirrorStep lam'), Function.iterate_succ_apply, ih _ hc]
+    have hle : ¬ 2 < 2 / (y + 1) := by
+      rw [not_lt, div_le_iff₀ (by linarith)]; linarith
+    simp only [mirrorStep, hle, ↓reduceIte]
+    field_simp
+    ring
+
+/-- The corner step: for `lam > 0` and `x ≥ 0`, `h^[k] x ≥ 0` and
+`(mirrorStep lam)^[k] (h^[k] x) = x`. -/
+private theorem iterate_h_iterate {lam : ℝ} (hpos : 0 < lam) (k : ℕ) :
+    ∀ x : ℝ, 0 ≤ x → 0 ≤ (fun s : ℝ => lam⁻¹ * s + 2)^[k] x ∧
+      (mirrorStep lam)^[k] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] x) = x := by
+  have hμ : 0 < lam⁻¹ := inv_pos.mpr hpos
+  induction k with
+  | zero => intro x hx; exact ⟨hx, rfl⟩
+  | succ k ih =>
+    intro x hx
+    have hhx : 0 ≤ lam⁻¹ * x + 2 := by positivity
+    obtain ⟨h1, h2⟩ := ih (lam⁻¹ * x + 2) hhx
+    rw [Function.iterate_succ_apply' (mirrorStep lam), Function.iterate_succ_apply]
+    rw [h2]
+    refine ⟨h1, ?_⟩
+    unfold mirrorStep
+    split_ifs with hgt
+    · rw [add_sub_cancel_right, ← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul]
+    · have h0 : lam⁻¹ * x = 0 := le_antisymm (by linarith) (by positivity)
+      have hx0 : x = 0 := (mul_eq_zero.mp h0).resolve_left hμ.ne'
+      subst hx0
+      norm_num
+
+/-- **Third-alternative points flow back.** For `lam > 0` and `x ≥ 0`, with
+`h s = lam⁻¹ * s + 2` and `c s = 2 / (s + 1)`, the point `c^[j] (h^[k] x)` returns to `x` after
+`k + j` steps of `mirrorStep lam`. -/
+theorem mirrorStep_iterate_central_iterate_corner {lam x : ℝ} (hlam : 0 < lam) (hx : 0 ≤ x)
+    (j k : ℕ) :
+    (mirrorStep lam)^[k + j]
+      ((fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] x)) = x := by
+  obtain ⟨hu, hit⟩ := iterate_h_iterate hlam k x hx
+  rw [Function.iterate_add_apply, iterate_c_iterate lam j _ hu, hit]
 
 /-! ### Parity facts at `μ` -/
 
@@ -223,6 +279,63 @@ private theorem aeval_T0 (μ : ℝ) (a b : ℤ) (k : ℕ) :
     aeval μ (T0 a b k) = (b : ℝ) * aeval μ (W k) - a := by
   simp [T0]
 
+/-- The rational polynomial `V = W k - r`. -/
+private noncomputable def V (k : ℕ) (r : ℚ) : ℚ[X] := (W k).map (Int.castRingHom ℚ) - C r
+
+/-- The coefficients of `V`. -/
+private theorem coeff_V (k : ℕ) (r : ℚ) (i : ℕ) :
+    (V k r).coeff i = (if i = k then 1 else if i < k then 2 else 0) - (if i = 0 then r else 0) := by
+  simp only [V, coeff_sub, coeff_map, coeff_W, coeff_C]
+  split_ifs <;> simp
+
+/-- `V(μ) = W k (μ) - r`. -/
+private theorem aeval_V (μ : ℝ) (k : ℕ) (r : ℚ) :
+    aeval μ (V k r) = aeval μ (W k) - r := by
+  rw [V, map_sub, aeval_C, ← algebraMap_int_eq, aeval_map_algebraMap, eq_ratCast]
+
+/-- For `k ≥ 1`, `V` is monic of degree `k`. -/
+private theorem monic_V {k : ℕ} (hk : 1 ≤ k) (r : ℚ) :
+    (V k r).natDegree = k ∧ (V k r).Monic := by
+  have hdeg : (V k r).natDegree = k := by
+    apply natDegree_eq_of_le_of_coeff_ne_zero
+    · rw [natDegree_le_iff_coeff_eq_zero]
+      intro i hi
+      rw [coeff_V]
+      simp [show i ≠ k by omega, show ¬ i < k by omega, show i ≠ 0 by omega]
+    · rw [coeff_V]
+      simp [show k ≠ 0 by omega]
+  refine ⟨hdeg, ?_⟩
+  rw [Monic, leadingCoeff, hdeg, coeff_V]
+  simp [show k ≠ 0 by omega]
+
+/-- If `V (d + 1) r = m * (X - C a)` with `m` of degree `d`, then `m.coeff i = h_a^[d - i] 1` for
+`i ≤ d`, where `h_a s = a * s + 2`. -/
+private theorem coeff_of_eq_mul {m : ℚ[X]} {d : ℕ} (hd : m.natDegree = d) {a r : ℚ}
+    (h : V (d + 1) r = m * (X - C a)) :
+    ∀ i < d + 1, m.coeff i = (fun s : ℚ => a * s + 2)^[d + 1 - 1 - i] 1 := by
+  have hc : ∀ i, (V (d + 1) r).coeff (i + 1) = m.coeff i - m.coeff (i + 1) * a := by
+    intro i; rw [h, coeff_mul_X_sub_C]
+  have key : ∀ n ≤ d, m.coeff (d - n) = (fun s : ℚ => a * s + 2)^[n] 1 := by
+    intro n
+    induction n with
+    | zero =>
+      intro _
+      have h1 := hc d
+      rw [coeff_V, coeff_eq_zero_of_natDegree_lt (by omega : m.natDegree < d + 1)] at h1
+      simp only [ite_true, Nat.add_one_ne_zero, ite_false, sub_zero, zero_mul] at h1
+      simpa using h1.symm
+    | succ n ih =>
+      intro hn
+      have h1 := hc (d - (n + 1))
+      rw [show d - (n + 1) + 1 = d - n by omega, ih (by omega), coeff_V] at h1
+      rw [Function.iterate_succ_apply']
+      simp only [show d - n ≠ d + 1 by omega, show d - n < d + 1 by omega,
+        show d - n ≠ 0 by omega, ite_false, ite_true, sub_zero] at h1
+      linear_combination -h1
+  intro i hi
+  rw [show d + 1 - 1 - i = d - i by omega, ← key (d - i) (by omega),
+    show d - (d - i) = i by omega]
+
 /-- An algebraic `μ` is a root of a primitive integer polynomial of the degree of `minpoly ℚ μ`
 whose image in `ℚ[X]` divides `minpoly ℚ μ`. -/
 private theorem exists_primitive {μ : ℝ} (hμ : IsIntegral ℚ μ) :
@@ -257,30 +370,11 @@ private theorem exists_primitive {μ : ℝ} (hμ : IsIntegral ℚ μ) :
     rw [hNmap, dvd_C_mul hβ0] at h1
     exact h1
 
-/-- `x⁻¹` and `x` have the same degree over `ℚ`: they generate the same subfield. -/
-private theorem natDegree_minpoly_inv {x : ℝ} (hx : IsIntegral ℚ x) :
-    (minpoly ℚ x⁻¹).natDegree = (minpoly ℚ x).natDegree := by
-  rw [← IntermediateField.adjoin.finrank hx, ← IntermediateField.adjoin.finrank hx.inv]
-  have : IntermediateField.adjoin ℚ {x⁻¹} = IntermediateField.adjoin ℚ {x} := by
-    apply le_antisymm
-    · rw [IntermediateField.adjoin_simple_le_iff]
-      exact inv_mem (IntermediateField.mem_adjoin_simple_self ℚ x)
-    · rw [IntermediateField.adjoin_simple_le_iff]
-      simpa using inv_mem (IntermediateField.mem_adjoin_simple_self ℚ x⁻¹)
-  rw [this]
-
-/-- Under `H` at `μ`, if `W k (μ) = r` is rational with `k ≥ 1`, then `μ` is algebraic, `k` is the
-degree `d` of `μ` or `d + 1`, `μ` is a root of a primitive integer polynomial `p` of degree `d` that
-is `X ^ d` modulo `2`, with `p₁ ≡ 2 (mod 4)` when `k = d` and `p₀ ≡ 2 (mod 4)` when `k = d + 1`, and
-`r` has an even numerator, `≡ 2 (mod 4)` when `k = d + 1`, and an odd denominator. -/
+/-- Under `H` at `μ`, if `W k (μ) = r` is rational with `k ≥ 1`, then `μ` is algebraic, its
+degree `d` is at least `2`, and `k = d` or `k = d + 1`. -/
 private theorem degree_aux {μ : ℝ} (H : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.coeff 1)) {k : ℕ}
     (hk : 1 ≤ k) {r : ℚ} (hr : aeval μ (W k) = (r : ℝ)) :
-    IsIntegral ℚ μ ∧
-      (∃ p : ℤ[X], p.IsPrimitive ∧ aeval μ p = 0 ∧ p.natDegree = (minpoly ℚ μ).natDegree ∧
-        Odd p.leadingCoeff ∧ (∀ i < p.natDegree, Even (p.coeff i)) ∧
-        (k = (minpoly ℚ μ).natDegree → p.coeff 1 % 4 = 2) ∧
-        (k = (minpoly ℚ μ).natDegree + 1 → p.coeff 0 % 4 = 2)) ∧
-      Even r.num ∧ Odd (r.den : ℤ) ∧ (k = (minpoly ℚ μ).natDegree + 1 → r.num % 4 = 2) ∧
+    IsIntegral ℚ μ ∧ 2 ≤ (minpoly ℚ μ).natDegree ∧
       (k = (minpoly ℚ μ).natDegree ∨ k = (minpoly ℚ μ).natDegree + 1) := by
   set a : ℤ := r.num with ha_def
   set b : ℤ := (r.den : ℤ) with hb_def
@@ -386,15 +480,6 @@ private theorem degree_aux {μ : ℝ} (H : ∀ T : ℤ[X], aeval μ T = 0 → Ev
   rw [hS, leadingCoeff_mul] at hlcT
   have hlcodd : Odd (p.leadingCoeff * S.leadingCoeff) := hlcT ▸ hbodd
   have hplc : Odd p.leadingCoeff := (Int.odd_mul.mp hlcodd).1
-  have hSlc : Odd S.leadingCoeff := (Int.odd_mul.mp hlcodd).2
-  -- `p ≡ X ^ d (mod 2)`
-  have hlow : ∀ i < p.natDegree, Even (p.coeff i) := by
-    intro i hi
-    have hSt := natTrailingDegree_le_natDegree (S.map φ)
-    have hSd : (S.map φ).natDegree ≤ S.natDegree := natDegree_map_le
-    have h0 := coeff_eq_zero_of_lt_natTrailingDegree (p := p.map φ) (n := i) (by omega)
-    rw [coeff_map] at h0
-    exact (ZMod.intCast_eq_zero_iff_even).mp (by simpa [φ] using h0)
   -- `d ≥ 2`, since `p₀`, `p₁` are even and `p_d` is odd
   have hd2 : 2 ≤ d := by
     by_contra hd
@@ -402,52 +487,7 @@ private theorem degree_aux {μ : ℝ} (H : ∀ T : ℤ[X], aeval μ T = 0 → Ev
     rcases (show d = 0 ∨ d = 1 by omega) with h | h
     · rw [h] at hplc; exact Int.not_even_iff_odd.mpr hplc hpc0
     · rw [h] at hplc; exact Int.not_even_iff_odd.mpr hplc hpc1
-  -- the linear coefficient `2 b = p₀ s₁ + p₁ s₀` of `T₀`
-  have hTc1 : b * 2 = p.coeff 0 * S.coeff 1 + p.coeff 1 * S.coeff 0 := by
-    have h : T.coeff 1 = b * 2 := by
-      rw [hTdef, coeff_T0]
-      simp [show (1 : ℕ) ≠ k by omega, show 1 < k by omega]
-    rw [hS, mul_coeff_one] at h
-    exact h.symm
-  have hp1 : k = d → p.coeff 1 % 4 = 2 := by
-    intro hkd
-    have hS0 : S.natDegree = 0 := by omega
-    have hs1 : S.coeff 1 = 0 := coeff_eq_zero_of_natDegree_lt (by omega)
-    have hs0 : Odd (S.coeff 0) := by
-      rwa [Polynomial.leadingCoeff, hS0] at hSlc
-    obtain ⟨x1, hx1⟩ := hpc1
-    rw [hs1, hx1, mul_zero, zero_add] at hTc1
-    have hb' : b = x1 * S.coeff 0 := by linarith
-    have hodd : Odd (x1 * S.coeff 0) := by rw [← hb']; exact hbodd
-    have hx1o : Odd x1 := (Int.odd_mul.mp hodd).1
-    obtain ⟨m, hm⟩ := hx1o
-    rw [hx1, hm]; omega
-  have hp0 : k = d + 1 → p.coeff 0 % 4 = 2 := by
-    intro hkd
-    have hS1 : S.natDegree = 1 := by omega
-    have hs1 : Odd (S.coeff 1) := by
-      rwa [Polynomial.leadingCoeff, hS1] at hSlc
-    obtain ⟨y0, hy0⟩ := hSeven 0 (by omega)
-    obtain ⟨x0, hx0⟩ := hpc0
-    obtain ⟨x1, hx1⟩ := hpc1
-    rw [hx0, hx1, hy0] at hTc1
-    have hb' : x0 * S.coeff 1 = b - 2 * (x1 * y0) := by linarith
-    have hodd : Odd (x0 * S.coeff 1) := by
-      rw [hb']; exact hbodd.sub_even (even_two_mul _)
-    obtain ⟨m, hm⟩ := (Int.odd_mul.mp hodd).1
-    rw [hx0, hm]; omega
-  -- the numerator of `r` modulo `4` when `k = d + 1`
-  have hmod4 : k = d + 1 → r.num % 4 = 2 := by
-    intro hkd
-    obtain ⟨y0, hy0⟩ := hSeven 0 (by omega)
-    obtain ⟨x0, hx0⟩ := hpc0
-    obtain ⟨m, hm⟩ := hbodd
-    have h := hTc0
-    rw [hS, mul_coeff_zero, hx0, hy0] at h
-    have : a = b * 2 - (x0 + x0) * (y0 + y0) := by linarith
-    rw [ha_def] at this
-    rw [this, hm]; ring_nf; omega
-  exact ⟨⟨p, hpprim, hpμ, hpdeg, hplc, hlow, hp1, hp0⟩, haeven, hbodd, hmod4, by omega⟩
+  exact ⟨hd2, by omega⟩
 
 /-- For `k ≥ 1`, `Inv μ (c (u k))` with the pair `(1, W k + 1)`; `W k` has constant term `2`. -/
 private theorem inv_c_iterate {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.coeff 1))
@@ -496,84 +536,68 @@ private theorem U_c {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.
     push_cast
     rw [← hr]; field_simp; ring
 
-/-! ### Orbits -/
-
-/-- **Forward lemma.** For every multiplier `lam'` and `x > 0`,
-`(mirrorStep lam')^[j] (c^[j] x) = x`. -/
-private theorem iterate_c_iterate (lam' : ℝ) (j : ℕ) :
-    ∀ x : ℝ, 0 < x → (mirrorStep lam')^[j] ((fun s : ℝ => 2 / (s + 1))^[j] x) = x := by
-  induction j with
-  | zero => intro x _; rfl
-  | succ j ih =>
-    intro x hx
-    have hc : 0 < 2 / (x + 1) := by positivity
-    rw [Function.iterate_succ_apply' (mirrorStep lam'), Function.iterate_succ_apply, ih _ hc]
-    have hle : ¬ 2 < 2 / (x + 1) := by
-      rw [not_lt, div_le_iff₀ (by linarith)]; linarith
-    simp only [mirrorStep, hle, ↓reduceIte]
-    field_simp
-    ring
-
-/-- For `lam > 0`, `u k > 0` and `(mirrorStep lam)^[k] (u k) = 1`. -/
-private theorem iterate_h_iterate {lam : ℝ} (hpos : 0 < lam) (k : ℕ) :
-    0 < (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 ∧
-      (mirrorStep lam)^[k] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1) = 1 := by
-  induction k with
-  | zero => exact ⟨one_pos, rfl⟩
-  | succ k ih =>
-    obtain ⟨hu, hit⟩ := ih
-    have hμ : 0 < lam⁻¹ := inv_pos.mpr hpos
-    rw [Function.iterate_succ_apply' (fun s : ℝ => lam⁻¹ * s + 2),
-      Function.iterate_succ_apply (mirrorStep lam)]
-    refine ⟨by positivity, ?_⟩
-    have hgt : 2 < lam⁻¹ * (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 + 2 := by
-      have := mul_pos hμ hu; linarith
-    simp only [mirrorStep, hgt, ↓reduceIte]
-    rw [add_sub_cancel_right, ← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul, hit]
-
 /-! ### The classification -/
 
-/-- For `lam > 0` and `H`, a rational start `q` reaches `1` or `2` under `mirrorStep lam` exactly
-when `q = 1`, or `4 * (-2) ^ k * (q - 1) = q + 2` for some `k`, or `q = c^[j] (h^[k] 1)` for some
-`j, k`, with `h s = lam⁻¹ * s + 2` and `c s = 2 / (s + 1)`. -/
-private theorem hits_iff_all_iterates {lam : ℝ} (hpos : 0 < lam)
-    (H : ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) (q : ℚ) :
-    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
-      (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ∨
+/-- Under `H`, a rational start `q` reaching `1` or `2` under `mirrorStep lam` is on the trivial
+list or equals `c^[j] (h^[k] 1)` for some `j, k`. -/
+private theorem hits_forward {lam : ℝ} (H : ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1))
+    {q : ℚ} (hn : ∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) :
+    (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ∨
       ∃ j k : ℕ, (q : ℝ) =
         (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1) := by
-  constructor
-  · rintro ⟨n, hn⟩
-    -- the start lies in `U`
-    have hU : (q : ℝ) ∈ U lam⁻¹ := by
-      by_contra hq
-      let σ : ℚ⟮lam⟯ →+* ℝ := (ℚ⟮lam⟯).val.toRingHom
-      have hσ : σ (AdjoinSimple.gen ℚ lam) = lam := AdjoinSimple.coe_gen ℚ lam
-      have hq' : ((q : ℚ⟮lam⟯) : ℝ) = q := by
-        change algebraMap ℚ⟮lam⟯ ℝ (q : ℚ⟮lam⟯) = q
-        rw [map_ratCast]
-      have hne := mirrorStep_iterate_ne_of_not_mem σ (U := U lam⁻¹) (Or.inl ⟨0, rfl⟩)
-        (Or.inr ⟨inv_two _, fun _ _ => Or.inl ⟨0, rfl⟩⟩)
-        (fun s hs => by rw [hσ]; exact U_h H hs) (fun s hs => U_c H hs)
-        (t₀ := (q : ℚ⟮lam⟯)) (by rw [map_ratCast]; exact hq) n
-      rw [hq'] at hne
-      rcases hn with h | h
-      · exact hne.1 h
-      · exact hne.2 h
-    rcases hU with ⟨k, hk⟩ | ⟨-, hG⟩
-    · exact Or.inr ⟨0, k, hk⟩
-    · rcases hG q rfl with ⟨j, hj⟩ | hjk
-      · left
-        refine (mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) q).mp ⟨j, Or.inr ?_⟩
-        rw [hj]
-        exact iterate_c_iterate 0 j 2 two_pos
-      · exact Or.inr hjk
-  · rintro ((rfl | ⟨k, hk⟩) | ⟨j, k, hjk⟩)
-    · exact ⟨0, Or.inl (by simp)⟩
-    · exact ⟨k, Or.inr (iterate_eq_two lam k q (by exact_mod_cast hk))⟩
-    · obtain ⟨hu, hit⟩ := iterate_h_iterate hpos k
-      refine ⟨k + j, Or.inl ?_⟩
-      rw [Function.iterate_add_apply, hjk, iterate_c_iterate lam j _ hu, hit]
+  obtain ⟨n, hn⟩ := hn
+  -- the start lies in `U`
+  have hU : (q : ℝ) ∈ U lam⁻¹ := by
+    by_contra hq
+    let σ : ℚ⟮lam⟯ →+* ℝ := (ℚ⟮lam⟯).val.toRingHom
+    have hσ : σ (AdjoinSimple.gen ℚ lam) = lam := AdjoinSimple.coe_gen ℚ lam
+    have hq' : ((q : ℚ⟮lam⟯) : ℝ) = q := by
+      change algebraMap ℚ⟮lam⟯ ℝ (q : ℚ⟮lam⟯) = q
+      rw [map_ratCast]
+    have hne := mirrorStep_iterate_ne_of_not_mem σ (U := U lam⁻¹) (Or.inl ⟨0, rfl⟩)
+      (Or.inr ⟨inv_two _, fun _ _ => Or.inl ⟨0, rfl⟩⟩)
+      (fun s hs => by rw [hσ]; exact U_h H hs) (fun s hs => U_c H hs)
+      (t₀ := (q : ℚ⟮lam⟯)) (by rw [map_ratCast]; exact hq) n
+    rw [hq'] at hne
+    rcases hn with h | h
+    · exact hne.1 h
+    · exact hne.2 h
+  rcases hU with ⟨k, hk⟩ | ⟨-, hG⟩
+  · exact Or.inr ⟨0, k, hk⟩
+  · rcases hG q rfl with ⟨j, hj⟩ | hjk
+    · left
+      refine (mirrorStep_hits_iff (lam := 0) (Or.inl le_rfl) q).mp ⟨j, Or.inr ?_⟩
+      rw [hj]
+      exact iterate_c_iterate 0 j 2 zero_le_two
+    · exact Or.inr hjk
+
+/-- **Classification under the linear-coefficient parity condition.** Let `lam` be a real number
+such that, if `lam > 0`, every `T ∈ ℤ[X]` with `T(lam⁻¹) = 0` has an even linear coefficient. A
+rational start `q` reaches `1` or `2` under `mirrorStep lam` exactly when `q = 1`, or
+`4 * (-2) ^ k * (q - 1) = q + 2` for some `k`, or `lam > 0` and `q = c^[j] (h^[k] 1)` for some
+`j, k`, with `h s = lam⁻¹ * s + 2` and `c s = 2 / (s + 1)`. -/
+theorem mirrorStep_hits_iff_of_linear_coeff_even {lam : ℝ}
+    (H : 0 < lam → ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) (q : ℚ) :
+    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+      (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ∨
+      0 < lam ∧ ∃ j k : ℕ, (q : ℝ) =
+        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1) := by
+  rcases le_or_gt lam 0 with h0 | h0
+  · rw [mirrorStep_hits_iff (Or.inl h0) q]
+    simp only [show ¬ (0 < lam) from not_lt.mpr h0, false_and, or_false]
+  · constructor
+    · intro hn
+      rcases hits_forward (H h0) hn with h | h
+      · exact Or.inl h
+      · exact Or.inr ⟨h0, h⟩
+    · rintro ((rfl | ⟨k, hk⟩) | ⟨-, j, k, hjk⟩)
+      · exact ⟨0, Or.inl (by simp)⟩
+      · exact ⟨k, Or.inr (iterate_eq_two lam k q (by exact_mod_cast hk))⟩
+      · refine ⟨k + j, Or.inl ?_⟩
+        rw [hjk]
+        exact mirrorStep_iterate_central_iterate_corner h0 zero_le_one j k
+
+/-! ### Rational values -/
 
 /-- If `c^[j] x` is rational then `x` is rational: `c x = r` gives `x = -1` when `x + 1 = 0`, and
 `x = 2 / r - 1` otherwise. -/
@@ -594,48 +618,117 @@ private theorem rat_of_iterate_c (j : ℕ) :
       field_simp
       ring
 
-/-- **Classification under the linear-coefficient parity condition.** Let `lam` be a real number
-such that every `T ∈ ℤ[X]` with `T(lam⁻¹) = 0` has an even linear coefficient. A rational start `q`
-reaches `1` or `2` under `mirrorStep lam` exactly when `q = 1`, or `4 * (-2) ^ k * (q - 1) = q + 2`
-for some `k`, or `lam > 0` and `q = c^[j] (h^[k] 1)` for some `j, k`, with `h s = lam⁻¹ * s + 2` and
-`c s = 2 / (s + 1)`. -/
-theorem mirrorStep_hits_iff_of_linear_coeff_even {lam : ℝ}
-    (H : ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) (q : ℚ) :
-    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
-      (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ∨
-      0 < lam ∧ ∃ j k : ℕ, (q : ℝ) =
-        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1) := by
-  rcases le_or_gt lam 0 with h0 | h0
-  · rw [mirrorStep_hits_iff (Or.inl h0) q]
-    simp only [show ¬ (0 < lam) from not_lt.mpr h0, false_and, or_false]
-  · rw [hits_iff_all_iterates h0 H q]
-    simp only [h0, true_and]
-
-/-- **Rational values of the iterates.** Let `lam` be a real number such that every `T ∈ ℤ[X]` with
-`T(lam⁻¹) = 0` has an even linear coefficient, and let `d` be the degree of `lam` over `ℚ`. If
-`c^[j] (h^[k] 1)` is a rational number `q` with `k ≥ 1`, where `h s = lam⁻¹ * s + 2` and
-`c s = 2 / (s + 1)`, then `k = d` or `k = d + 1`; `lam⁻¹` is a root of a primitive integer
-polynomial `p` of degree `d` with odd leading coefficient and even lower coefficients, with
-`p₁ ≡ 2 (mod 4)` when `k = d` and `p₀ ≡ 2 (mod 4)` when `k = d + 1`; and `h^[k] 1` is a rational
-number with even numerator and odd denominator, the numerator `≡ 2 (mod 4)` when `k = d + 1`. -/
-theorem iterate_rational_of_linear_coeff_even {lam : ℝ}
-    (H : ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) {j k : ℕ} (hk : 1 ≤ k) {q : ℚ}
-    (hq : (q : ℝ) =
-      (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1)) :
-    (k = (minpoly ℚ lam).natDegree ∨ k = (minpoly ℚ lam).natDegree + 1) ∧
-      (∃ p : ℤ[X], p.IsPrimitive ∧ aeval lam⁻¹ p = 0 ∧
-        p.natDegree = (minpoly ℚ lam).natDegree ∧ Odd p.leadingCoeff ∧
-        (∀ i < p.natDegree, Even (p.coeff i)) ∧
-        (k = (minpoly ℚ lam).natDegree → p.coeff 1 % 4 = 2) ∧
-        (k = (minpoly ℚ lam).natDegree + 1 → p.coeff 0 % 4 = 2)) ∧
-      ∃ r : ℚ, (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 = (r : ℝ) ∧ Even r.num ∧ Odd (r.den : ℤ) ∧
-        (k = (minpoly ℚ lam).natDegree + 1 → r.num % 4 = 2) := by
-  obtain ⟨r, hr⟩ := rat_of_iterate_c j _ q hq.symm
-  have hW : aeval lam⁻¹ (W k) = (r : ℝ) := by rw [aeval_W]; exact hr
-  obtain ⟨hint, hp, hnum, hden, hmod, hkd⟩ := degree_aux H hk hW
-  have e := natDegree_minpoly_inv hint
-  rw [inv_inv] at e
-  rw [e]
-  exact ⟨hkd, hp, r, hr, hnum, hden, hmod⟩
+/-- **Rational iterates and the shape of the minimal polynomial.** Let `lam` be real, `μ = lam⁻¹`,
+`m = minpoly ℚ μ` of degree `d`, `h s = μ * s + 2`, `c s = 2 / (s + 1)` and `h_a s = a * s + 2`.
+If `k = d` and `m.coeff i = 2` for `1 ≤ i < d`, or `k = d + 1` and `m.coeff i = h_a^[d - i] 1` for
+`i ≤ d` with some `a ∈ ℚ`, then `h^[k] 1` is rational. If every `T ∈ ℤ[X]` with `T(μ) = 0` has an
+even linear coefficient, `k ≥ 1` and `c^[j] (h^[k] 1)` is rational for some `j`, then `d ≥ 2` and
+one of these two shapes holds. -/
+theorem iterate_rational_iff_shape {lam : ℝ} {k : ℕ} :
+    (((k = (minpoly ℚ lam⁻¹).natDegree ∧
+          ∀ i, 1 ≤ i → i < k → (minpoly ℚ lam⁻¹).coeff i = 2) ∨
+        (k = (minpoly ℚ lam⁻¹).natDegree + 1 ∧ ∃ a : ℚ, ∀ i < k,
+          (minpoly ℚ lam⁻¹).coeff i = (fun s : ℚ => a * s + 2)^[k - 1 - i] 1)) →
+      ∃ r : ℚ, (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 = (r : ℝ)) ∧
+    ((∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) → 1 ≤ k →
+      (∃ (j : ℕ) (q : ℚ), (q : ℝ) =
+        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1)) →
+      2 ≤ (minpoly ℚ lam⁻¹).natDegree ∧
+        ((k = (minpoly ℚ lam⁻¹).natDegree ∧
+            ∀ i, 1 ≤ i → i < k → (minpoly ℚ lam⁻¹).coeff i = 2) ∨
+          (k = (minpoly ℚ lam⁻¹).natDegree + 1 ∧ ∃ a : ℚ, ∀ i < k,
+            (minpoly ℚ lam⁻¹).coeff i = (fun s : ℚ => a * s + 2)^[k - 1 - i] 1))) := by
+  set m := minpoly ℚ lam⁻¹ with hm
+  generalize hd : m.natDegree = d
+  have hmμ : aeval lam⁻¹ m = 0 := minpoly.aeval ℚ lam⁻¹
+  constructor
+  · rintro (⟨hkd, hc⟩ | ⟨hkd, a, hc⟩)
+    · rcases Nat.eq_zero_or_pos k with hk0 | hk0
+      · exact ⟨1, by subst hk0; simp⟩
+      · -- `m = V d (2 - m.coeff 0)`
+        have hint : IsIntegral ℚ lam⁻¹ := by
+          by_contra hni
+          have h0 : m = 0 := minpoly.eq_zero hni
+          rw [h0, natDegree_zero] at hd
+          omega
+        have hmon : m.coeff k = 1 := by
+          have := minpoly.monic hint
+          rwa [Monic, leadingCoeff, ← hm, hd, ← hkd] at this
+        have hV : V k (2 - m.coeff 0) = m := by
+          ext i
+          rw [coeff_V]
+          rcases Nat.lt_trichotomy i k with hi | rfl | hi
+          · rcases Nat.eq_zero_or_pos i with rfl | hi0
+            · simp [show (0 : ℕ) ≠ k by omega, hk0]
+            · simp [show i ≠ k by omega, hi, show i ≠ 0 by omega, hc i hi0 hi]
+          · simp [show i ≠ 0 by omega, hmon]
+          · rw [coeff_eq_zero_of_natDegree_lt (p := m) (n := i) (by omega)]
+            simp [show i ≠ k by omega, show ¬ i < k by omega, show i ≠ 0 by omega]
+        refine ⟨2 - m.coeff 0, ?_⟩
+        have h := congrArg (aeval lam⁻¹) hV
+        rw [aeval_V, hmμ, aeval_W] at h
+        linear_combination h
+    · -- `V (d + 1) (h_a^[d + 1] 1) = m * (X - C a)`
+      set ha := fun s : ℚ => a * s + 2 with hha
+      have hc' : ∀ i < d + 1, m.coeff i = ha^[d - i] 1 := by
+        intro i hi
+        rw [hc i (by omega), show k - 1 - i = d - i by omega]
+      have hstep : ∀ n : ℕ, ha^[n + 1] 1 - ha^[n] 1 * a = 2 := fun n => by
+        rw [Function.iterate_succ_apply']
+        show a * ha^[n] 1 + 2 - ha^[n] 1 * a = 2
+        ring
+      have hV : V (d + 1) (ha^[d + 1] 1) = m * (X - C a) := by
+        ext n
+        rw [coeff_V]
+        rcases n with _ | i
+        · rw [mul_coeff_zero, hc' 0 (by omega), Function.iterate_succ_apply']
+          simp [hha]
+          ring
+        · rw [coeff_mul_X_sub_C]
+          rcases Nat.lt_trichotomy i d with hi | hi | hi
+          · rw [hc' i (by omega), hc' (i + 1) (by omega),
+              show d - i = (d - (i + 1)) + 1 by omega, hstep]
+            simp [show i ≠ d by omega, show i < d by omega]
+          · rw [hc' i (by omega), coeff_eq_zero_of_natDegree_lt (by omega : m.natDegree < i + 1),
+              show d - i = 0 by omega]
+            simp [hi]
+          · rw [coeff_eq_zero_of_natDegree_lt (by omega : m.natDegree < i),
+              coeff_eq_zero_of_natDegree_lt (by omega : m.natDegree < i + 1)]
+            simp [show i ≠ d by omega, show ¬ i < d by omega]
+      refine ⟨ha^[d + 1] 1, ?_⟩
+      have h := congrArg (aeval lam⁻¹) hV
+      rw [aeval_V, map_mul, hmμ, zero_mul, aeval_W] at h
+      rw [hkd]
+      linear_combination h
+  · rintro H hk ⟨j, q, hq⟩
+    obtain ⟨r, hr⟩ := rat_of_iterate_c j _ q hq.symm
+    have hW : aeval lam⁻¹ (W k) = (r : ℝ) := by rw [aeval_W]; exact hr
+    obtain ⟨hint, hd2, hkd⟩ := degree_aux H hk hW
+    rw [← hm, hd] at hd2 hkd
+    refine ⟨hd2, ?_⟩
+    obtain ⟨hVdeg, hVmon⟩ := monic_V hk r
+    have hVμ : aeval lam⁻¹ (V k r) = 0 := by rw [aeval_V, hW, sub_self]
+    have hdvd : m ∣ V k r := minpoly.dvd ℚ lam⁻¹ hVμ
+    have hmmon : m.Monic := minpoly.monic hint
+    rcases hkd with hkd | hkd
+    · -- `V = m`
+      have heq : V k r = m := eq_of_monic_of_dvd_of_natDegree_le hmmon hVmon hdvd (by omega)
+      refine Or.inl ⟨hkd, fun i hi1 hik => ?_⟩
+      rw [← heq, coeff_V]
+      simp [show i ≠ k by omega, hik, show i ≠ 0 by omega]
+    · -- `V = m * (X - C a)`
+      obtain ⟨S, hS⟩ := hdvd
+      have hSmon : S.Monic := hmmon.of_mul_monic_left (hS ▸ hVmon)
+      have hSdeg : S.natDegree = 1 := by
+        have := hmmon.natDegree_mul hSmon
+        rw [← hS, hVdeg] at this
+        omega
+      have hSeq : S = X - C (-S.coeff 0) := by
+        rw [C_neg, sub_neg_eq_add]; exact hSmon.eq_X_add_C hSdeg
+      refine Or.inr ⟨hkd, -S.coeff 0, ?_⟩
+      have h := coeff_of_eq_mul (m := m) (d := d) hd (r := r) (a := -S.coeff 0)
+        (by rw [← hkd, hS, ← hSeq])
+      rw [hkd]
+      exact h
 
 end D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
