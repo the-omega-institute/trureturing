@@ -25,7 +25,7 @@ private def rejected : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law V := ∀ {a b cut ε : ℝ} (ha : 0 < a)
-    (hac : a ≤ cut) (hcb : cut ≤ b) (he : 0 ≤ ε)
+    (hac : a ≤ cut)
     (μ ν : Measure (Icc a b)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (N : ℕ) (endpoint : ℕ → ℝ) (hmono : Monotone endpoint)
     (hfirst : endpoint 0 = cut) (hlast : endpoint N = b)
@@ -33,13 +33,13 @@ private abbrev arena : Arena where
     (hν : ∀ i < N, ν (Subtype.val ⁻¹' Ioo (endpoint i) (endpoint (i + 1))) = 0)
     (hobs : ∀ t ∈ Icc a b, |survival μ t - survival ν t| ≤ ε),
     V.readout () () (∫ t in Icc a b, |tail μ t - tail ν t|)
-      ((b - a) * ε + b * Real.sqrt ((cut - a) * (ε * (4 * a⁻¹))) + N * (2 * b * ε))
+      ((cut - a) * ε + cut * Real.sqrt ((cut - a) * (2 * ε / a)) + N * (2 * b * ε))
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   let base : Icc (1 : ℝ) 1 := ⟨1, le_rfl, le_rfl⟩
   let μ := Measure.dirac base
-  exact h (a := 1) (b := 1) (cut := 1) (ε := 0) zero_lt_one le_rfl le_rfl le_rfl
+  exact h (a := 1) (b := 1) (cut := 1) (ε := 0) zero_lt_one le_rfl
     μ μ 0 (fun _ => 1) (fun _ _ _ => le_rfl) rfl rfl
     (by simp) (by simp) (by simp)
 
@@ -80,7 +80,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
