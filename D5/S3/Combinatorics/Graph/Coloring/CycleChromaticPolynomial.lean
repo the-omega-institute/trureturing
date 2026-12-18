@@ -249,43 +249,12 @@ private theorem assembly_correspondence {V : Type} [Finite V] {G : SimpleGraph V
 classification applies to its ordinary chromatic polynomial at its clique threshold. -/
 theorem edge_glued_cycle_classification {V : Type} [Finite V] {G : SimpleGraph V}
     {pieces : List ℕ} (h : EdgeCycleAssembly G pieces) :
-    G.cliqueNum = 2 ∧
+    G.cliqueNum = 2 ∧ chromaticPolynomial G = edgeCyclePolynomial pieces ∧
     ((∀ x : ℝ, (G.cliqueNum : ℝ) ≤ x → 0 ≤ midpointDeficit (chromaticPolynomial G) x) ↔
       Odd (oddPieceCount pieces) ∨ ((∀ a ∈ pieces, a = 3) ∧ pieces.length ≤ 2)) := by
   obtain ⟨hs, hc, hp⟩ := assembly_correspondence h
-  refine ⟨hc, ?_⟩
+  refine ⟨hc, hp, ?_⟩
   simpa [hc, hp] using edge_cycle_classification pieces hs
-
-/-- The ordinary chromatic polynomial of each even simple cycle of length at
-least six has negative midpoint deficit at the same real center. -/
-theorem even_cycle_chromatic_obstruction {n : ℕ} (hn : 5 ≤ n) (ho : Odd n) :
-    midpointDeficit (chromaticPolynomial (cycleGraph (n + 1))) (9 / 4) < 0 := by
-  rw [chromaticPolynomial_cycle (by omega : 1 ≤ n)]
-  apply sub_neg.mpr
-  simp only [eval_mul, eval_X, eval_sub, eval_one, eval_comp]
-  have h := cycleFactor_long_even_obstruction hn ho
-  norm_num at ⊢
-  ring_nf at h ⊢
-  linarith
-
-/-- The exact equality and failure ranges also apply to the ordinary chromatic
-polynomial of each edge-glued cycle assembly. -/
-theorem edge_glued_cycle_boundaries {V : Type} [Finite V] {G : SimpleGraph V}
-    {pieces : List ℕ} (h : EdgeCycleAssembly G pieces) :
-    midpointDeficit (chromaticPolynomial G) 2 =
-      (if oddPieceCount pieces = 0 then 4 else 0) ∧
-    (Odd (oddPieceCount pieces) → ∀ x : ℝ, 2 ≤ x →
-      (midpointDeficit (chromaticPolynomial G) x = 0 ↔ x = 2)) ∧
-    (((∀ a ∈ pieces, a = 3) ∧ pieces.length ≤ 2) → ∀ x : ℝ, 2 ≤ x →
-      0 < midpointDeficit (chromaticPolynomial G) x) ∧
-    (Even (oddPieceCount pieces) → oddPieceCount pieces ≠ 0 →
-      ∃ ε : ℝ, 0 < ε ∧ ∀ x : ℝ, 2 < x → x < 2 + ε →
-        midpointDeficit (chromaticPolynomial G) x < 0) ∧
-    (oddPieceCount pieces = 0 → ¬ ((∀ a ∈ pieces, a = 3) ∧ pieces.length ≤ 2) →
-      midpointDeficit (chromaticPolynomial G) (9 / 4) < 0) := by
-  obtain ⟨hs, _, hp⟩ := assembly_correspondence h
-  rw [hp]
-  exact edge_cycle_boundaries pieces hs
 
 /-- Start at a vertex and glue on complete graphs along proper nonempty cliques
 or cycles of length at least four along vertices or edges. -/

@@ -89,35 +89,26 @@ private def paste (c₁ : G₁.Coloring α) (c₂ : G₂.Coloring α)
     · obtain ⟨i, rfl⟩ := hw
       rw [embedRight_clique A B i]
       exact hc i
-    · simp [embedRight, hw, color]
+    · rw [embedRight_outside A B w hw]
+      rfl
   apply SimpleGraph.Coloring.mk color
-  have hforward (p q : V₁ ⊕ {w : V₂ // w ∉ Set.range B})
-      (h : (∃ a b, p = .inl a ∧ q = .inl b ∧ G₁.Adj a b) ∨
-        (∃ a b, p = embedRight A B a ∧ q = embedRight A B b ∧ G₂.Adj a b)) :
-      color p ≠ color q := by
-    rcases h with ⟨a, b, rfl, rfl, hab⟩ | ⟨a, b, rfl, rfl, hab⟩
-    · exact c₁.valid hab
-    · rw [hr, hr]
-      exact c₂.valid hab
   intro p q h
-  rw [glue, SimpleGraph.fromRel_adj] at h
-  exact h.2.elim (hforward p q) (fun hh => (hforward q p hh).symm)
+  rcases (glue_adj A B G₁ G₂ p q).mp h with
+    ⟨a, b, rfl, rfl, hab⟩ | ⟨a, b, rfl, rfl, hab⟩
+  · exact c₁.valid hab
+  · rw [hr, hr]
+    exact c₂.valid hab
 
 private def restrictLeft (c : (glue G₁ G₂ A B).Coloring α) : G₁.Coloring α :=
-  SimpleGraph.Coloring.mk (fun v => c (.inl v)) fun h =>
-    c.valid (by
-      rw [glue, SimpleGraph.fromRel_adj]
-      exact ⟨fun e => h.ne (Sum.inl.inj e), Or.inl (Or.inl ⟨_, _, rfl, rfl, h⟩)⟩)
+  SimpleGraph.Coloring.mk (fun v => c (.inl v)) fun {u v} h =>
+    c.valid ((glue_adj A B G₁ G₂ _ _).mpr (Or.inl ⟨u, v, rfl, rfl, h⟩))
 
 private def leftEmbedding : V₁ ↪ V₁ ⊕ {w : V₂ // w ∉ Set.range B} :=
   ⟨Sum.inl, Sum.inl_injective⟩
 
 private def restrictRight (c : (glue G₁ G₂ A B).Coloring α) : G₂.Coloring α :=
-  SimpleGraph.Coloring.mk (fun v => c (embedRight A B v)) fun {v w} h =>
-    c.valid (by
-      rw [glue, SimpleGraph.fromRel_adj]
-      exact ⟨fun he => h.ne ((rightEmbedding A B).injective he),
-        Or.inl (Or.inr ⟨v, w, rfl, rfl, h⟩)⟩)
+  SimpleGraph.Coloring.mk (fun v => c (embedRight A B v)) fun {u v} h =>
+    c.valid ((glue_adj A B G₁ G₂ _ _).mpr (Or.inr ⟨u, v, rfl, rfl, h⟩))
 
 private def cliqueColors {V : Type*} {G : SimpleGraph V}
     (E : Fin r ↪ V) (hE : G.IsClique (Set.range E)) (c : G.Coloring α) : Fin r ↪ α :=
@@ -140,7 +131,7 @@ private def compatibleEquiv
     | inl v => rfl
     | inr w =>
       change c (embedRight A B w.val) = c (.inr w)
-      simp [embedRight, w.property]
+      rw [embedRight_outside A B w.val w.property]
   right_inv pair := by
     rcases pair with ⟨c₁, c₂, hc⟩
     suffices restrictRight G₁ G₂ A B (paste G₁ G₂ A B c₁ c₂
@@ -155,7 +146,8 @@ private def compatibleEquiv
       exact (congrArg (fun f : Fin r ↪ α => f i) hc).symm
     · change Sum.elim c₁ (fun w : {w : V₂ // w ∉ Set.range B} => c₂ w.val)
         (embedRight A B w) = c₂ w
-      simp [embedRight, hw]
+      rw [embedRight_outside A B w hw]
+      rfl
 
 private noncomputable def paletteChange (s t : Fin r ↪ α) : Equiv.Perm α :=
   (Equiv.Perm.exists_extending_pair s t s.injective t.injective).choose
@@ -217,18 +209,12 @@ theorem chromaticPolynomial_glue [Finite V₁] [Finite V₂]
 private theorem glue_eq_sup :
     glue G₁ G₂ A B = G₁.map (leftEmbedding B) ⊔ G₂.map (rightEmbedding A B) := by
   ext u v
-  rw [glue, SimpleGraph.fromRel_adj, SimpleGraph.sup_adj]
+  rw [glue_adj, SimpleGraph.sup_adj]
   constructor
-  · rintro ⟨_, h | h⟩
-    · rcases h with ⟨a, b, rfl, rfl, hab⟩ | ⟨a, b, rfl, rfl, hab⟩
-      · exact Or.inl (SimpleGraph.map_adj_apply.mpr hab)
-      · exact Or.inr (SimpleGraph.map_adj_apply.mpr hab)
-    · rcases h with ⟨a, b, rfl, rfl, hab⟩ | ⟨a, b, rfl, rfl, hab⟩
-      · exact Or.inl (SimpleGraph.map_adj_apply.mpr hab.symm)
-      · exact Or.inr (SimpleGraph.map_adj_apply.mpr hab.symm)
-  · intro h
-    refine ⟨h.elim SimpleGraph.Adj.ne SimpleGraph.Adj.ne, Or.inl ?_⟩
-    rcases h with h | h
+  · rintro (⟨a, b, rfl, rfl, hab⟩ | ⟨a, b, rfl, rfl, hab⟩)
+    · exact Or.inl (SimpleGraph.map_adj_apply.mpr hab)
+    · exact Or.inr (SimpleGraph.map_adj_apply.mpr hab)
+  · rintro (h | h)
     · obtain ⟨a, b, hab, ha, hb⟩ := (SimpleGraph.map_adj _ _ _ _).mp h
       exact Or.inl ⟨a, b, ha.symm, hb.symm, hab⟩
     · obtain ⟨a, b, hab, ha, hb⟩ := (SimpleGraph.map_adj _ _ _ _).mp h
