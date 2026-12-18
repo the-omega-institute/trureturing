@@ -1,7 +1,7 @@
 /- GID: D5/S3/Topology/Measures/AdjointCantorvalDistance/Itinerary
    generality: G
-   mirror - B: D5 / B / S3 / Topology / Measures / AdjointCantorvalDistance / Itinerary
-   mirror - E: none(waiver:evidence - not - specified - by - formal - manifest)
+   mirror-B: D5/B/S3/Topology/Measures/AdjointCantorvalDistance/Itinerary
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Exact nonrejection criterion for the discrete distance candidates. -/
