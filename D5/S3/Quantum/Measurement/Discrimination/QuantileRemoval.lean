@@ -40,7 +40,7 @@ theorem total_window_mass (n : ℕ) (s : ℕ → ℝ) (b r : ℝ) (hs : s 0=0)
     (hb : 0 ≤ b) (hr : 0 ≤ r) (hend : r+b ≤ s n) :
     ∑ i ∈ Finset.range n, weight s b r i = b := by
   unfold weight
-  rw [Finset.sum_range_sub,hs]
+  rw [Finset.sum_range_sub (fun i => clip b r (s i)) n, hs]
   unfold clip
   have h1 : 0 ≤ s n-r := by linarith
   have h2 : 0-r ≤ (0:ℝ) := by linarith
