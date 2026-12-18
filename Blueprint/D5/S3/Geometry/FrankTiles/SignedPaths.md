@@ -156,7 +156,7 @@ Lean statement: `D5/S3/Geometry/FrankTiles/SignedPaths.expansion_eq_prefix_add_t
 
 *Commentary.*
 
-The real expansion is the sum of its chronological integer prefix and its tail expansion divided by 3^n.
+For a prefix of length n, add the chronological integer prefix to the tail expansion and divide the entire sum by 3^n to obtain the real expansion.
 
 **Theorem 1.12 (The path realizes the initial displacement).**
 

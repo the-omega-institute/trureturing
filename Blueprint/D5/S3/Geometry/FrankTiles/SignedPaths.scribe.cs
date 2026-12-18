@@ -109,7 +109,7 @@ internal sealed class SignedPathsDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("The real expansion is the sum of its chronological integer prefix and its tail expansion divided by 3^n."))),
+                    Paragraph(Text("For a prefix of length n, add the chronological integer prefix to the tail expansion and divide the entire sum by 3^n to obtain the real expansion."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("expansions-of-path-sub"),

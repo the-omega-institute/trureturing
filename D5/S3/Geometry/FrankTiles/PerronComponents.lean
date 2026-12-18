@@ -6,6 +6,7 @@
    utility: none
    digest: Spectral radius and positive Perron weights of strongly connected principal blocks. -/
 
+import D5.S3.Geometry.FrankTiles.ContactRadius
 import D5.S3.Geometry.FrankTiles.SignedContactMatrix
 
 /-! Spectral radius and positive Perron weights of strongly connected principal blocks. -/
@@ -204,23 +205,7 @@ namespace FrankContact
 
 noncomputable section
 
-private theorem perron_radius_pow {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (A : Matrix ι ι ℝ) (n : ℕ) (hn : 0 < n) :
-    realRadius (A ^ n) = realRadius A ^ n := by
-  have hmap := map_pow Complex.ofRealHom.mapMatrix A n
-  have hsub : Tendsto (fun m : ℕ => n * m) atTop atTop :=
-    tendsto_atTop_mono (fun m => Nat.le_mul_of_pos_left m hn) tendsto_id
-  have hlimit := ((gelfand A).comp hsub).pow n
-  apply tendsto_nhds_unique (gelfand (A ^ n))
-  apply hlimit.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with m hm
-  dsimp only [Function.comp_def]
-  rw [hmap, ← pow_mul, ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
-  congr 1
-  push_cast
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hm' : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
-  field_simp
+open private realRadius_pow from D5.S3.Geometry.FrankTiles.ContactRadius
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
 
@@ -332,7 +317,7 @@ private theorem exists_positive_fixed_of_radius_one
     have hl := weighted_rate_le_radius (A ^ N) (positive_pow A hA N) v ⟨j, hj⟩ q
       (by linarith) hqv
     have hub : realRadius (A ^ N) ≤ 1 := by
-      rw [perron_radius_pow A N (Nat.pos_of_ne_zero hN), hρ, one_pow]
+      rw [realRadius_pow A N (Nat.pos_of_ne_zero hN), hρ, one_pow]
     exact hq.not_ge (hl.trans hub)
   refine ⟨v, fun a => ?_, hfix⟩
   have ha := hconn a j
