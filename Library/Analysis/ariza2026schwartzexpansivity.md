@@ -14,6 +14,10 @@ triage: anchor
 
 # Ariza's odd polynomial expansivity question
 
+## Verified locator
+
+[ArXiv v1 record](https://arxiv.org/abs/2612.27181v1) · [DOI 10.48550/arXiv.2612.27181](https://doi.org/10.48550/arXiv.2612.27181)
+
 Equation (2.1) defines the norm of index $m$ as the maximum over derivative
 orders $0\le j\le m$ of $\sup_x (1+|x|)^m |f^{(j)}(x)|$.
 Definition 2.1 asks, for every nonzero Schwartz function, for some index $m$
