@@ -4,15 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: If two real embeddings of Q(lam) send lam to different values y1, y2 with y1 > 1 and 3 (y1 - 1)(y2 - 1) >= 2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; the proof applies the frozen ray criterion to the set of field elements whose two images a, b satisfy 0 < a, 0 < b <= 2 y2 / (y2 - 1), b / y2 < a / y1, y1 (1 + a) < y2 (1 + b) and a - b < 3 (y2 - y1) for y1 < y2; consequently the same holds for every algebraic integer lam of degree at least 2 all of whose complex conjugates are real and greater than 1, through the norm of g - 1 and its two largest factors. -/
+   digest: If two real embeddings of Q(lam) send lam to different values y1, y2 with y1 > 1 and 3 (y1 - 1)(y2 - 1) >= 2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; the proof applies the frozen ray criterion to the set of field elements whose two images a, b satisfy 0 < a, 0 < b <= 2 y2 / (y2 - 1), b / y2 < a / y1, y1 (1 + a) < y2 (1 + b) and a - b < 3 (y2 - y1) for y1 < y2; consequently the same holds for every real lam of degree at least 2 over Q all of whose complex conjugates are real and greater than 1 and whose norm N(lam - 1) is at least 2/3, in particular for every such algebraic integer, through the two largest factors of that norm. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
-import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 import Mathlib.FieldTheory.PrimitiveElement
 import Mathlib.RingTheory.Norm.Transitivity
-import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -25,9 +22,10 @@ frozen criterion `mirrorStep_hits_iff_of_ray` of `MirrorConjugateDisc` gives the
 soon as some field embedding `σ` of `ℚ⟮lam⟯` and a set `U` containing `1` and `2`, mapped into
 itself by `s ↦ (σ lam)⁻¹ * s + 2` and by `s ↦ 2 / (s + 1)`, miss the ray `σ lam * ℚ_{>0}`.
 
-Every frozen application uses a set cut out by one conjugate. A single real conjugate above `1`
-cannot give a criterion, since `lam` itself may be that conjugate and `lam = 2 + √2` has a start
-off the trivial list. `mirrorStep_hits_iff_of_two_real` uses two real conjugates jointly: for
+The frozen criteria with a concrete hypothesis on conjugates each constrain one conjugate. That
+some real conjugate exceeds `1` is not sufficient: for `lam = 2 + √2` the start `28/13`, which is
+off the trivial list, reaches `2`. `mirrorStep_hits_iff_of_two_real` uses two real conjugates
+jointly: for
 `1 < y₁ < y₂`, `y_i = σ_i lam`, and `3 (y₁ - 1) (y₂ - 1) ≥ 2`, the set `U ⊆ ℚ⟮lam⟯` of elements
 `s` with `a = σ₁ s`, `b = σ₂ s` satisfying
 
@@ -35,13 +33,15 @@ off the trivial list. `mirrorStep_hits_iff_of_two_real` uses two real conjugates
 * `b / y₂ < a / y₁` (P1), `y₁ (1 + a) < y₂ (1 + b)` (P2), `a - b < 3 (y₂ - y₁)` (P3),
 
 contains `1` and `2`, is stable under both maps, and misses the ray, where P1 reads `x < x`. The
-step `s ↦ s / y + 2` turns P3 into P2 and uses `3 (y₁ - 1) (y₂ - 1) ≥ 2` once, through
-`2 y₂ / (y₂ - 1) ≤ 3 y₂ (y₁ - 1)`; the step `s ↦ 2 / (s + 1)` turns P2 into P1.
+hypothesis `3 (y₁ - 1) (y₂ - 1) ≥ 2` gives `y₂ > 1`, and in the step `s ↦ s / y + 2`, which turns
+P3 into P2, it is the inequality `2 y₂ / (y₂ - 1) ≤ 3 y₂ (y₁ - 1)`; the step `s ↦ 2 / (s + 1)`
+turns P2 into P1.
 
-`mirrorStep_hits_iff_of_totally_real` applies it to algebraic integers of degree at least `2`
-whose complex conjugates are all real and greater than `1`: the norm of `g - 1` is a positive
-integer and the product of the numbers `σ g - 1`, so the two largest factors have product at
-least `1`.
+`mirrorStep_hits_iff_of_totally_real` applies it to real `lam` of degree at least `2` whose
+complex conjugates are all real and greater than `1` and with `N(lam - 1) ≥ 2/3`: the norm of
+`g - 1` is the product of the positive numbers `σ g - 1`, so the two largest factors have product
+at least `2/3`. Algebraic integers satisfy the norm bound, since the norm is then a positive
+integer.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoReal
@@ -49,7 +49,6 @@ namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoReal
 open IntermediateField Polynomial
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
-open D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 
 /-! ### The joint invariant of two real conjugates -/
 
@@ -161,13 +160,13 @@ theorem mirrorStep_hits_iff_of_two_real {lam : ℝ} (σ₁ σ₂ : ℚ⟮lam⟯ 
   · exact two_real_core σ₁ σ₂ h1 h hH q
   · exact two_real_core σ₂ σ₁ h2 h (by linarith) q
 
-/-! ### Totally real algebraic integers -/
+/-! ### Totally real conjugates above one with a norm bound -/
 
-/-- Positive reals on a finite type with at least two elements and product at least `1`: two
-distinct indices have product at least `1`. -/
-private theorem exists_pair_one_le {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℝ)
-    (hp : ∀ i, 0 < p i) (hcard : 2 ≤ Fintype.card ι) (hprod : 1 ≤ ∏ i, p i) :
-    ∃ a b, a ≠ b ∧ 1 ≤ p a * p b := by
+/-- Positive reals on a finite type with at least two elements and product at least `c ≤ 1`: two
+distinct indices have product at least `c`. -/
+private theorem exists_pair_le_mul {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℝ)
+    (hp : ∀ i, 0 < p i) (hcard : 2 ≤ Fintype.card ι) {c : ℝ} (hc : c ≤ 1)
+    (hprod : c ≤ ∏ i, p i) : ∃ a b, a ≠ b ∧ c ≤ p a * p b := by
   have hne : (Finset.univ : Finset ι).Nonempty := by
     rw [← Finset.card_pos, Finset.card_univ]; omega
   obtain ⟨a, -, ha⟩ := Finset.exists_max_image Finset.univ p hne
@@ -192,82 +191,77 @@ private theorem exists_pair_one_le {ι : Type*} [Fintype ι] [DecidableEq ι] (p
     have h4 := mul_le_mul_of_nonneg_left (h2.trans h3) hpa.le
     linarith
 
-/-- **Totally real algebraic integers.** If `lam` is an algebraic integer of degree at least `2`
-and every embedding of `ℚ⟮lam⟯` into `ℂ` sends `lam` to a real number greater than `1`, the
-rational starts reaching `1` or `2` under `mirrorStep lam` are exactly `q = 1` and the solutions
-of `4 * (-2) ^ k * (q - 1) = q + 2`. -/
-theorem mirrorStep_hits_iff_of_totally_real {lam : ℝ} (hint : IsIntegral ℤ lam)
+/-- **Totally real conjugates above one, with a norm bound.** If `lam` is real with minimal
+polynomial over `ℚ` of degree at least `2`, every embedding of `ℚ⟮lam⟯` into `ℂ` sends `lam` to a
+real number greater than `1`, and the norm of `lam - 1` from `ℚ⟮lam⟯` to `ℚ` is at least `2/3`,
+the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly `q = 1` and the
+solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. -/
+theorem mirrorStep_hits_iff_of_totally_real {lam : ℝ}
+    (hnorm : 2 ≤ 3 * Algebra.norm ℚ (AdjoinSimple.gen ℚ lam - 1))
     (hdeg : 2 ≤ (minpoly ℚ lam).natDegree)
     (hreal : ∀ σ : ℚ⟮lam⟯ →+* ℂ,
       (σ (AdjoinSimple.gen ℚ lam)).im = 0 ∧ 1 < (σ (AdjoinSimple.gen ℚ lam)).re) (q : ℚ) :
     (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
       q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2 := by
   classical
+  have halg : IsIntegral ℚ lam := by
+    by_contra h; rw [minpoly.eq_zero h] at hdeg; simp at hdeg
   set K := ℚ⟮lam⟯
   set g : K := AdjoinSimple.gen ℚ lam
-  set P := minpoly ℤ lam
-  have hintQ : IsIntegral ℚ lam := hint.tower_top
-  have : FiniteDimensional ℚ K := adjoin.finiteDimensional hintQ
+  have : FiniteDimensional ℚ K := adjoin.finiteDimensional halg
   have hr : ∀ σ : K →ₐ[ℚ] ℂ, (σ g).im = 0 ∧ 1 < (σ g).re := fun σ => hreal σ.toRingHom
-  -- `g` is integral over `ℤ` and a root of `P`
-  let ι : K →+* ℝ := (IntermediateField.val K : K →ₐ[ℚ] ℝ)
-  have hιg : ι.toIntAlgHom g = lam := AdjoinSimple.coe_gen ℚ lam
-  have hgint : IsIntegral ℤ g :=
-    (isIntegral_algHom_iff ι.toIntAlgHom ι.injective).1 (by rw [hιg]; exact hint)
-  have hPg : aeval g P = 0 := by
-    apply ι.toIntAlgHom.toRingHom.injective
-    change ι.toIntAlgHom (aeval g P) = ι.toIntAlgHom 0
-    rw [← aeval_algHom_apply, hιg, map_zero]
-    exact minpoly.aeval ℤ lam
-  -- the norm of `g - 1` is an integer
-  have hNint : IsIntegral ℤ (Algebra.norm ℚ (g - 1)) :=
-    Algebra.isIntegral_norm ℚ (hgint.sub isIntegral_one)
-  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.1 hNint
-  -- and it is the product of the positive reals `p σ`
+  -- the norm of `g - 1` is the product of the positive reals `p σ`
   let p : (K →ₐ[ℚ] ℂ) → ℝ := fun σ => (σ g).re - 1
   have hp : ∀ σ, 0 < p σ := fun σ => by simp only [p]; linarith [(hr σ).2]
   have hfac : ∀ σ : K →ₐ[ℚ] ℂ, σ (g - 1) = ((p σ : ℝ) : ℂ) := by
     intro σ
     apply Complex.ext <;> simp [p, (hr σ).1]
-  have hnorm := Algebra.norm_eq_prod_embeddings (K := ℚ) (E := ℂ) (g - 1)
-  rw [← hn, Finset.prod_congr rfl (fun σ _ => hfac σ), ← Complex.ofReal_prod] at hnorm
-  have hnR : ((n : ℝ) : ℂ) = ((∏ σ, p σ : ℝ) : ℂ) := by
-    rw [← hnorm]; simp
-  have hnR' : (n : ℝ) = ∏ σ, p σ := Complex.ofReal_injective hnR
-  have hprodpos : 0 < ∏ σ, p σ := Finset.prod_pos (fun σ _ => hp σ)
-  have hn1 : 1 ≤ ∏ σ, p σ := by
-    rw [← hnR'] at hprodpos ⊢
-    have : (0 : ℤ) < n := by exact_mod_cast hprodpos
-    exact_mod_cast this
-  -- there are at least two embeddings
+  have hN := Algebra.norm_eq_prod_embeddings (K := ℚ) (E := ℂ) (g - 1)
+  rw [Finset.prod_congr rfl (fun σ _ => hfac σ), ← Complex.ofReal_prod] at hN
+  have hNR : (((Algebra.norm ℚ (g - 1) : ℚ) : ℝ) : ℂ) = ((∏ σ, p σ : ℝ) : ℂ) := by
+    rw [← hN]; simp
+  have hNR' : ((Algebra.norm ℚ (g - 1) : ℚ) : ℝ) = ∏ σ, p σ := Complex.ofReal_injective hNR
+  have hN' : (2 / 3 : ℝ) ≤ ∏ σ, p σ := by
+    have h : ((2 : ℚ) : ℝ) ≤ ((3 * Algebra.norm ℚ (g - 1) : ℚ) : ℝ) := Rat.cast_le.mpr hnorm
+    rw [Rat.cast_mul, hNR'] at h
+    push_cast at h
+    linarith
+  -- there are at least two embeddings, and two of them carry the two largest factors
   have hcard : 2 ≤ Fintype.card (K →ₐ[ℚ] ℂ) := by
-    rw [AlgHom.card ℚ K ℂ, adjoin.finrank hintQ]; exact hdeg
-  obtain ⟨a, b, hab, hpab⟩ := exists_pair_one_le p hp hcard hn1
+    rw [AlgHom.card ℚ K ℂ, adjoin.finrank halg]; exact hdeg
+  obtain ⟨a, b, hab, hpab⟩ := exists_pair_le_mul p hp hcard (by norm_num) hN'
   -- distinct embeddings take distinct values at `g`
   have hval : a g ≠ b g := by
     intro h
     apply hab
     exact adjoin_algHom_ext ℚ (by rintro x rfl; exact h)
-  -- the real parts are real roots of `P`
-  have hroot : ∀ σ : K →ₐ[ℚ] ℂ, aeval (σ g).re P = 0 := by
+  -- the real parts are real roots of the minimal polynomial, hence values of real embeddings
+  have hroot : ∀ σ : K →ₐ[ℚ] ℂ, (σ g).re ∈ (minpoly ℚ lam).aroots ℝ := by
     intro σ
     have hσ : ((σ g).re : ℂ) = σ g := Complex.ext (by simp) (by simp [(hr σ).1])
-    have h1 : aeval (σ g) P = 0 := by
-      have := aeval_algHom_apply (σ : K →+* ℂ).toIntAlgHom g P
-      rw [hPg, map_zero] at this
-      exact this
-    have h2 := aeval_algHom_apply (Complex.ofRealHom.toIntAlgHom) (σ g).re P
-    change aeval ((σ g).re : ℂ) P = ((aeval (σ g).re P : ℝ) : ℂ) at h2
+    rw [mem_aroots]
+    refine ⟨minpoly.ne_zero halg, ?_⟩
+    have h1 : aeval (σ g) (minpoly ℚ lam) = 0 := by
+      have e : aeval g (minpoly ℚ lam) = 0 := by
+        have hv := aeval_algHom_apply (IntermediateField.val K) g (minpoly ℚ lam)
+        have hg : (IntermediateField.val K) g = lam := AdjoinSimple.coe_gen ℚ lam
+        rw [hg, minpoly.aeval] at hv
+        exact (IntermediateField.val K).injective (hv.symm.trans (map_zero _).symm)
+      rw [aeval_algHom_apply, e, map_zero]
+    have h2 := aeval_algHom_apply (Complex.ofRealAm.restrictScalars ℚ) (σ g).re (minpoly ℚ lam)
+    change aeval ((σ g).re : ℂ) (minpoly ℚ lam) = ((aeval (σ g).re (minpoly ℚ lam) : ℝ) : ℂ) at h2
     rw [hσ, h1] at h2
     exact_mod_cast h2.symm
-  obtain ⟨τa, hτa⟩ := exists_emb hint _ (hroot a)
-  obtain ⟨τb, hτb⟩ := exists_emb hint _ (hroot b)
-  refine mirrorStep_hits_iff_of_two_real τa τb ?_ ?_ ?_ q
-  · rw [hτa]; exact (hr a).2
-  · rw [hτa, hτb]
+  let τ : (K →ₐ[ℚ] ℂ) → (K →+* ℝ) := fun σ =>
+    ((algHomAdjoinIntegralEquiv ℚ halg).symm ⟨(σ g).re, hroot σ⟩ : K →ₐ[ℚ] ℝ)
+  have hτ : ∀ σ, τ σ g = (σ g).re := fun σ => by
+    simp only [τ]; rw [RingHom.coe_coe, algHomAdjoinIntegralEquiv_symm_apply_gen]
+  refine mirrorStep_hits_iff_of_two_real (τ a) (τ b) ?_ ?_ ?_ q
+  · rw [hτ]; exact (hr a).2
+  · rw [hτ, hτ]
     intro h
     exact hval (Complex.ext h (by rw [(hr a).1, (hr b).1]))
-  · rw [hτa, hτb]
+  · rw [hτ, hτ]
     simp only [p] at hpab
     nlinarith
 
