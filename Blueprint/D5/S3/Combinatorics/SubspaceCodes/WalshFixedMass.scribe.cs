@@ -4,17 +4,20 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SubspaceCodes;
 
 internal sealed class WalshFixedMassDocument : IScribeDocumentDefinition
 {
+    private static readonly LibraryNoteRef Fujishige =
+        LibraryNoteRef.Create("D5/L/Combinatorics/fujishige1980lexicographically");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact Walsh shift repair at a prescribed total",
         H("Exact Walsh shift repair at a prescribed total"), Blocks(
             Paragraph(Text("Wenlin Zhang (AlyciaBHZ) gave the fixed-total clamp and the signed positive-part proof "
-                + "in #41649. The least-majorized-base principle belongs to the polymatroid literature. "
-                + "For a finite ground set U, subtract the lower endpoints and put dᵢ = uᵢ − lᵢ. "
+                + "in #41649. Fujishige's lexicographically optimal polymatroid bases provide a literature "
+                + "antecedent for the equal-total comparison. For a finite ground set U, assume lᵢ ≤ uᵢ "
+                + "for every i ∈ U and Σᵢ∈U lᵢ ≤ S ≤ Σᵢ∈U uᵢ. Subtract the lower endpoints and put dᵢ = uᵢ − lᵢ. "
                 + "The translated feasible vectors are the bases of the truncated modular rank function "
                 + "A ↦ min(Σᵢ∈A dᵢ, S − Σᵢ∈U lᵢ). When lower endpoints vary, the unshifted vectors are "
                 + "the bases of the submodular function obtained by adding the modular lower sums. "
-                + "The argument below works directly with the original signed coordinates. "
-                + "https://doi.org/10.1287/moor.5.2.186 "
+                + "The rank equivalence below is derived directly in the original signed coordinates. "
                 + "https://github.com/the-omega-institute/trureturing/commit/21e0136087e1cbd30a0d0da9148251332d8bf2cf")),
             Describe.Lean(DescribeId.Create("walsh-fixed-mass-clamp"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass.exists_mass_clamp"),
@@ -30,7 +33,7 @@ internal sealed class WalshFixedMassDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("walsh-fixed-mass-rank-extrema"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass.clamp_rank_extrema"),
                 H("The clamp contracts ranked subset sums"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Fujishige),
                 Blocks(Paragraph(Text("For any box competitor y, Σ_U xᵢ ≤ Σ_U yᵢ holds exactly when every A ⊆ U "
                     + "has a subset B ⊆ U of the same cardinality with Σ_A xᵢ ≤ Σ_B yᵢ. The reverse total "
                     + "inequality is equivalent to the corresponding reversed subset comparison, with its own "

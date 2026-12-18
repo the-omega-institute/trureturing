@@ -4,7 +4,7 @@
 
 Exact Walsh shift repair at a prescribed total
 
-Wenlin Zhang (AlyciaBHZ) gave the fixed-total clamp and the signed positive-part proof in #41649. The least-majorized-base principle belongs to the polymatroid literature. For a finite ground set U, subtract the lower endpoints and put dᵢ = uᵢ − lᵢ. The translated feasible vectors are the bases of the truncated modular rank function A ↦ min(Σᵢ∈A dᵢ, S − Σᵢ∈U lᵢ). When lower endpoints vary, the unshifted vectors are the bases of the submodular function obtained by adding the modular lower sums. The argument below works directly with the original signed coordinates. https://doi.org/10.1287/moor.5.2.186 https://github.com/the-omega-institute/trureturing/commit/21e0136087e1cbd30a0d0da9148251332d8bf2cf
+Wenlin Zhang (AlyciaBHZ) gave the fixed-total clamp and the signed positive-part proof in #41649. Fujishige's lexicographically optimal polymatroid bases provide a literature antecedent for the equal-total comparison. For a finite ground set U, assume lᵢ ≤ uᵢ for every i ∈ U and Σᵢ∈U lᵢ ≤ S ≤ Σᵢ∈U uᵢ. Subtract the lower endpoints and put dᵢ = uᵢ − lᵢ. The translated feasible vectors are the bases of the truncated modular rank function A ↦ min(Σᵢ∈A dᵢ, S − Σᵢ∈U lᵢ). When lower endpoints vary, the unshifted vectors are the bases of the submodular function obtained by adding the modular lower sums. The rank equivalence below is derived directly in the original signed coordinates. https://github.com/the-omega-institute/trureturing/commit/21e0136087e1cbd30a0d0da9148251332d8bf2cf
 
 **Theorem 1.1 (One clamp level realizes the prescribed total).**
 
@@ -25,6 +25,8 @@ Lean statement: `D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass.clamp_rank_ext
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass.clamp_rank_extrema` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
+
+*Acknowledgement.* Satoru Fujishige (1980). *Lexicographically Optimal Base of a Polymatroid with Respect to a Weight Vector*. DOI: [10.1287/moor.5.2.186](https://doi.org/10.1287/moor.5.2.186).
 
 *Commentary.*
 
