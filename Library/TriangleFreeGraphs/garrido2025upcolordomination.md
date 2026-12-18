@@ -21,5 +21,5 @@ A proper coloring assigns nonnegative integer labels. An up-color dominating set
 [DOI 10.48550/arXiv.2502.07248](https://doi.org/10.48550/arXiv.2502.07248) · [Original arXiv v1 abstract](https://arxiv.org/abs/2502.07248v1)
 
 - Sections 1–2, printed and PDF pp. 1–3, give the graph and coloring conventions, up-color domination, and the two weight minima. [Definitions](https://arxiv.org/pdf/2502.07248v1#page=1)
-- Section 4, Theorem 4.1, printed and PDF pp. 11–12, gives the domination-weight bound and the coloring construction cited in the question. [Theorem and proof](https://arxiv.org/pdf/2502.07248v1#page=11)
+- Section 4, Theorem 4.1, printed and PDF pp. 11–13, gives the domination-weight bound and the coloring construction cited in the question. [Theorem and proof](https://arxiv.org/pdf/2502.07248v1#page=11)
 - Section 5, Problem 5.4, printed and PDF p. 22, asks about the number of colors at the global minimum. [Problem 5.4](https://arxiv.org/pdf/2502.07248v1#page=22)

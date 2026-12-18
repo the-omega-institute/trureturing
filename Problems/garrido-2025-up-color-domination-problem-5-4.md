@@ -20,7 +20,7 @@ For every finite simple undirected graph $G=(V,E)$, the assertion asks for a pro
 
 ## Motivation
 
-Theorem 4.1 constructs a coloring with at most $2\chi(G)-1$ colors for an upper bound on $\Omega_{uc}(G)$ in its stated domain of connected graphs of order at least five. Problem 5.4 asks whether a coloring with that color budget attains the global minimum. [Theorem 4.1, pp. 11–12](https://arxiv.org/pdf/2502.07248v1#page=11)
+Theorem 4.1 constructs a coloring with at most $2\chi(G)-1$ colors for an upper bound on $\Omega_{uc}(G)$ in its stated domain of connected graphs of order at least five. Problem 5.4 asks whether a coloring with that color budget attains the global minimum. [Theorem 4.1, pp. 11–13](https://arxiv.org/pdf/2502.07248v1#page=11)
 
 ## Gap
 
