@@ -1,5 +1,5 @@
 /- GID: D5/S3/Arith/CyclotomicFields/GoldenUnitTopBlock
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Arith/CyclotomicFields/GoldenUnitTopBlock
    mirror-E: none(waiver:wild-golden-unit-top-rotation)
    anchors: []

@@ -1,5 +1,5 @@
 /- GID: D5/S3/Arith/CyclotomicFields/PrimitiveNormWitnessTransfer
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Arith/CyclotomicFields/PrimitiveNormWitnessTransfer
    mirror-E: none(waiver:wild-golden-primitive-norm-witness-transfer)
    anchors: []
