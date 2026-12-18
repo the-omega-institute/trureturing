@@ -31,7 +31,10 @@ internal sealed class GarridoUpColorDominationDocument : IScribeDocumentDefiniti
                     Paragraph(Text("Each center or tip and its private leaves form a block of weight at least one. Omitting a center costs at least four in its block. At total weight at most eleven, the other center and its tips would all have color one, contradicting properness. Giving a center color one forces its four neighboring blocks to cost at least two, which raises the total to at least twelve.")),
                     Paragraph(Text("At weight at most eleven both centers are selected and have distinct labels at least two. The resulting lower bound is eleven. Selecting the eight nonleaves with center labels two and three, tip labels one, and leaf labels zero attains it.")),
                     Paragraph(Text("Equality fixes the center labels to two and three in either order and the tip labels to one. All leaves lie outside the set. A tip leaf has label zero and each center leaf has a smaller label than its center. Every optimal coloring therefore uses exactly the labels zero, one, two, and three."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("garrido-2025-up-color-domination-problem-5-4"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Question()
     {

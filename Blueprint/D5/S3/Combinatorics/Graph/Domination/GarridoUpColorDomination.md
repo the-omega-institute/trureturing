@@ -24,6 +24,10 @@ $$\neg \operatorname{claim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/GarridoUpColorDomination.problem_5_4_false` (`✓ std3`). ∎
 
+*Resolves.* `Problems/garrido-2025-up-color-domination-problem-5-4` (refuted) by `D5/S3/Combinatorics/Graph/Domination/GarridoUpColorDomination.problem_5_4_false`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"garrido-2025-up-color-domination-problem-5-4","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/GarridoUpColorDomination.problem_5_4_false","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* María A. Garrido-Vizuete, Mucuy-kak Guevara, Alberto Márquez, Rafael Robles (2025). *Domination on vertex–weighted graphs induced by a coloring*. DOI: [10.48550/arXiv.2502.07248](https://doi.org/10.48550/arXiv.2502.07248). URL: <https://arxiv.org/abs/2502.07248v1>.
