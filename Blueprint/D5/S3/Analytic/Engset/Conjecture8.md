@@ -34,6 +34,10 @@ Lean statement: `D5/S3/Analytic/Engset/Conjecture8.conjecture8`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Engset/Conjecture8.conjecture8` (`✓ std3`). ∎
 
+*Resolves.* `Problems/azimzadeh-carpenter-2016-engset-convexity` (proved) by `D5/S3/Analytic/Engset/Conjecture8.conjecture8`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"azimzadeh-carpenter-2016-engset-convexity","declaration_gid":"D5/S3/Analytic/Engset/Conjecture8.conjecture8","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Parsiad Azimzadeh and Tommy Carpenter (2016). *Fast Engset computation*. DOI: [10.1016/j.orl.2016.02.011](https://doi.org/10.1016/j.orl.2016.02.011). URL: <https://arxiv.org/abs/1511.00291v5>.

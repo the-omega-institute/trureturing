@@ -60,7 +60,10 @@ internal sealed class Conjecture8Document : IScribeDocumentDefinition
                     Paragraph(Text("The reciprocal extension has positive second derivative throughout "
                         + "P > −1/alpha. Its strict convexity on the closed nonnegative half-line "
                         + "gives the source's convexity conclusion."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("azimzadeh-carpenter-2016-engset-convexity"),
+                    ResolutionKind.Proved))),
         anchors: [
             Anchor.ParseCanonical("lit/azimzadehcarpenter2016engset"),
             Anchor.ParseCanonical("lit/karpsitnik2010logconvexity")]));
