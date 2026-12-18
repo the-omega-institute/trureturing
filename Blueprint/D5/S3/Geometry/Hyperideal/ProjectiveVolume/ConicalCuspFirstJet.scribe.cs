@@ -11,7 +11,7 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
         "The unnormalized Lorentz screen of the regular conical return has an exact first derivative.",
         H("First derivative of the conical return"),
         Blocks(
-            Paragraph(Text("The reflection formulas, first-order coefficients, and regular cap calculation are due to Wenlin Zhang. The projection of the iterated physical return and the derivative of the rational screen product identify where those coefficients apply.")),
+            Paragraph(Text("Wenlin Zhang derived the reflection formulas, the exact remainder for one pair, the first-order coefficients, the rotation conjugacy, and the regular cap calculation in commit 722675d883e933deb4ccc14c35fedb57f2338ae3. The projection theorem and derivative apply to the iterated local reflection pair.")),
             Describe.Lean(DescribeId.Create("physical-return-screen"),
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.physicalReturn_screenAction"),
                 H("The screen reads the iterated physical reflection pair"),
@@ -24,7 +24,7 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
                 H("The entrywise derivative at the cusp"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For m pairs, the rational screen product at zero is the shear with lower-left entry four times m. Its derivative with respect to the screen parameter has diagonal entries minus four times m squared, top-right entry minus twice m, and lower-left entry minus the sum of sixteen times m cubed and twice m divided by three. The parameter is one minus tau squared. The value and derivative are taken in the unnormalized screen."))),
+                    "For m pairs, the rational screen product at zero is the shear with lower-left entry four times m. The rational extension has a two-sided derivative at zero, with diagonal entries −4m², upper-right entry −2m, and lower-left entry −(16m³ + 2m)/3. The screen parameter is one minus tau squared. Both the value and the derivative use the unnormalized screen."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("physical-return-axial-coordinates"),
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ConicalCuspFirstJet.physicalReturn_axialCoordinates"),
@@ -45,6 +45,6 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
                 H("The regular axial pairing from the angle"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(RidgeLength),
                 Blocks(Paragraph(Text(
-                    "For opposite axial endpoints with complementary coordinates of opposite sign, the left side is their negative Lorentz pairing. On the future unit sheet it is the hyperbolic cosine of the axial distance. The cap plane and unit-norm equations force tau squared between one third and one. The pairing is the angle cosine divided by twice that cosine minus one."))),
+                    "For the endpoints with coordinates (T, X, 0, V) and (T, X, 0, −V) in the axial chart, the left side is their negative Lorentz pairing. On the future unit sheet this equals the hyperbolic cosine of the distance between them. The cap plane and unit-norm equations force tau squared between one third and one. The pairing is the angle cosine divided by twice that cosine minus one."))),
                 DescribeRole.Theorem))));
 }
