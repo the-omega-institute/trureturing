@@ -68,9 +68,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/Coloring.bipartit
 
 *Commentary.*
 
-Let k be at least two and t be any natural number. Suppose the bipartition has parts X and Y of sizes 2k−t and 2k, with t vertices of degree 2k in X and all other vertices of the two parts of degree k. A modular edge coloring then needs at least k plus the ceiling term with numerator t(k−t) and denominator 2k−t, using natural subtraction. For t < k this is the bipartite case of Guo–Wu Lemma 3.1. The sharpness theorem uses 0 < t < k.
+Let k be at least two and t be any natural number. Suppose the bipartition has parts X and Y of sizes 2k−t and 2k, with t vertices of degree 2k in X and all other vertices of the two parts of degree k. A modular edge coloring then needs at least k plus the ceiling term with numerator t(k−t) and denominator 2k−t, using natural subtraction. For 0 < t < k this is the bipartite case of Guo–Wu Lemma 3.1. The repository extends the bound to t = 0 and k ≤ t. The sharpness theorem uses 0 < t < k.
 
-When t < k and the palette has fewer than 2k colors, the degree counts force exactly k colors at each vertex. Each vertex of A adds one heavy contribution of k to one color, and every appearing color contributes one on Y. Equality of the two color degree sums gives the column capacity on X. Summing the missing occurrences over the heavy colors yields the ceiling bound. A palette of at least 2k colors already meets the bound.
+When t < k and the palette has fewer than 2k colors, the degree counts force exactly k colors at each vertex of X and Y. Each of the t high-degree vertices in X adds one heavy contribution of k to one color, and every color appearing at a vertex of Y contributes one to its degree there. Equality of the two color degree sums gives the column capacity on X. Summing the missing occurrences over the heavy colors yields the ceiling bound. A palette of at least 2k colors already meets the bound.
 
 When k ≤ t, the numerator is zero. Since Y has 2k vertices, it contains a vertex of degree k. Each color contributes at most one there by the modular rule and the degree bound, so this vertex uses k distinct colors.
 

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.witn
 
 *Commentary.*
 
-Write n = 2k − t, r = floor(kt/n), and s = t − r. The t high rows use r cyclic distinguished colors and all k − r ordinary colors. A high row adds k copies of its own distinguished color. The low rows use cyclic intervals starting at consecutive multiples of r. For t = 1 the high row uses its distinguished color k + 1 times and k − 1 ordinary colors once each. The low rows use all k ordinary colors. The cyclic construction is due to GPT Pro.
+For 0 < t < k, write n = 2k − t, r = floor(kt/n), and s = t − r. When t ≥ 2, the t high rows use r cyclic distinguished colors and all k − r ordinary colors. A high row adds k copies of its own distinguished color. The low rows use cyclic intervals of r distinguished colors starting at consecutive multiples of r, as well as all k − r ordinary colors. When t = 1, r = 0 and the high row uses its distinguished color k + 1 times and k − 1 ordinary colors once each. The low rows use all k ordinary colors. The cyclic construction is due to GPT Pro.
 
 **Theorem 1.2 (Ceiling of the palette increment).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intM
 
 *Commentary.*
 
-A distinguished column gets one heavy contribution of k, exactly r high-row incidences and at most the ceiling of the average low-row load. An ordinary column has at most one occurrence per row.
+Every column of a witness has total multiplicity at most 2k. In the cyclic construction for 2 ≤ t < k, a distinguished column gets one heavy contribution of k, exactly r high-row incidences and at most the ceiling of the average low-row load. In the construction for t = 1, the distinguished column gets k + 1 from the single high row and zero from the low rows. An ordinary column has at most one occurrence per row.
 
 **Theorem 1.8 (Total multiplicity).**
 
