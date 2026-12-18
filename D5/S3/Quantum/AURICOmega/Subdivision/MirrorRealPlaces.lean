@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Let lam be a real number of degree n over Q, R the number of ring homs Q(lam) -> R, g the generator of Q(lam), x = g^2 (1 - g^2) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If R < n and c^(n - R) P^2 <= N(x)^2, with P the product of the values of x under the ring homs to R and N the norm to Q, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; R < n makes lam algebraic with R = r1 real places and n - R = 2 r2, r2 >= 1, and forces x != 0, the product formula |N(x)| = |P| Q with Q the product of w(x)^2 over the complex places turns the second hypothesis into c^r2 <= Q, so some complex place has w(x)^2 = N^2 W >= c with N = |y|^2, W = (N + 1)^2 - 4 (Re y)^2 and y = sigma g, and then y lies in the region of the right half-plane criterion or of the left half-plane criterion in radius form; c is the maximum of N^2 (4 - N)(3N - 2) and the supremum of N^2 W over the non-real y covered by neither criterion. -/
+   digest: Let lam be a real number of degree n over Q, r1 the number of real places of K = Q(lam), g the generator of K, x = g^2 (1 - g^2) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If r1 < n and c^(n - r1) P^2 <= N(x)^2, with P >= 0 the product of w(x) over the real places w of K and N the norm to Q, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; r1 < n makes lam algebraic with n - r1 = 2 r2, r2 >= 1, and forces x != 0, the product formula |N(x)| = P Q with Q the product of w(x)^2 over the complex places turns the second hypothesis into c^r2 <= Q, so some complex place has w(x)^2 = N^2 W >= c with N = |y|^2, W = (N + 1)^2 - 4 (Re y)^2 and y the image of g under the embedding of that place, and then (Re y, |y|) satisfies the inequalities of the right half-plane criterion or those of the left half-plane criterion in radius form; c is the maximum of N^2 (4 - N)(3N - 2) and the supremum of N^2 W over the non-real y covered by neither criterion. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConeCriterion
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
@@ -26,16 +26,16 @@ region: `Re y > 0` and `3/2 ≤ |y|² - Re y` (`mirrorStep_hits_iff_of_right` of
 `MirrorCubicIntegers`).
 
 `mirrorStep_hits_iff_of_real_places` states the trivial list through the norm and the real
-embeddings. Let `n` be the degree of `lam` over `ℚ`, `R` the number of ring homs `ℚ⟮lam⟯ →+* ℝ`,
+places. Let `n` be the degree of `lam` over `ℚ`, `r₁` the number of real places `w` of `ℚ⟮lam⟯`,
 `g` the generator of `ℚ⟮lam⟯`, `x = g² (1 - g²)` and `c = 3011/96 + 581 √249 / 288`. The
-hypotheses are `R < n` and `c ^ (n - R) P² ≤ N(x)²`, where `P` is the product of the values of `x`
-under the ring homs to `ℝ` and `N` is the norm to `ℚ`. The first makes `lam` algebraic, so `R` is
-the number `r₁` of real places and `n - R = 2 r₂` with `r₂ ≥ 1` complex places; it also forces
-`x ≠ 0`. The product formula gives `|N(x)| = |P| Q` with `Q` the product of `w(x)²` over the
-complex places `w`, so the second hypothesis reads `c ^ r₂ ≤ Q`, and some complex place has
-`w(x)² ≥ c`. With `y = σ g` at that place, `w(x)² = |y|⁴ W` with `W = (|y|² + 1)² - 4 (Re y)²`.
-The constant `c` is the maximum over real `t` of `t² (4 - t) (3 t - 2)`, and the core inequality
-puts `y` in the region of the right or of the left half-plane criterion.
+hypotheses are `r₁ < n` and `c ^ (n - r₁) P² ≤ N(x)²`, where `P ≥ 0` is the product of `w(x)` over
+the real places and `N` is the norm to `ℚ`. The first makes `lam` algebraic, so
+`n - r₁ = 2 r₂` with `r₂ ≥ 1` complex places; it also forces `x ≠ 0`. The product formula gives
+`|N(x)| = P Q` with `Q` the product of `w(x)²` over the complex places `w`, so the second
+hypothesis reads `c ^ r₂ ≤ Q`, and some complex place has `w(x)² ≥ c`. With `y` the image of `g`
+under the embedding of that place, `w(x)² = |y|⁴ W` with `W = (|y|² + 1)² - 4 (Re y)²`. The
+constant `c` is the maximum over real `t` of `t² (4 - t) (3 t - 2)`, and the core inequality shows
+that `(Re y, |y|)` satisfies the inequalities of the right or of the left half-plane criterion.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorRealPlaces
@@ -70,9 +70,9 @@ private theorem poly_le_const (N : ℝ) :
     mul_nonneg (sq_nonneg (N - M)) (sq_nonneg (N - (7 - s) / 12)),
     mul_nonneg (sq_nonneg (N - M)) hq]
 
-/-- Core inequality: with `N = n ^ 2` and `W = (N + 1) ^ 2 - 4 a ^ 2`,
-`N ^ 2 W ≥ 3011/96 + 581 √249 / 288` puts `a + b i` (`n = ‖a + b i‖`) in the right region or in
-the left region. -/
+/-- Core inequality: with `N = n ^ 2` and `W = (N + 1) ^ 2 - 4 a ^ 2`, if
+`N ^ 2 W ≥ 3011/96 + 581 √249 / 288` then `(a, n)` satisfies the inequalities of the right
+half-plane criterion or those of the left half-plane criterion. -/
 private theorem core_ineq (a n : ℝ) (hn0 : 0 ≤ n)
     (h : 3011 / 96 + 581 * √249 / 288 ≤ (n ^ 2) ^ 2 * ((n ^ 2 + 1) ^ 2 - 4 * a ^ 2)) :
     (0 < a ∧ 3 / 2 ≤ n ^ 2 - a) ∨ (a ≤ 0 ∧ 1 + 2 * n < 2 * n ^ 3) := by
@@ -139,27 +139,18 @@ private theorem isReal_of_im_gen {lam : ℝ} (φ : ℚ⟮lam⟯ →+* ℂ)
   ext z
   exact congrArg (fun F => F z) hA
 
-/-- The ring homs `K →+* ℝ` are the real embeddings `K →+* ℂ`: compose with `ℂ`, and back through
-the real part. -/
-private def realEmbeddingsEquiv (K : Type*) [Field K] :
-    (K →+* ℝ) ≃ {φ : K →+* ℂ // ComplexEmbedding.IsReal φ} where
-  toFun f := ⟨Complex.ofRealHom.comp f, by
-    rw [ComplexEmbedding.isReal_iff]; ext z; simp [ComplexEmbedding.conjugate_coe_eq]⟩
-  invFun φ := φ.2.embedding
-  left_inv f := by ext z; rfl
-  right_inv φ := Subtype.ext (by ext z; exact ComplexEmbedding.IsReal.coe_embedding_apply φ.2 z)
-
-/-- **Real-places theorem.** Let `n` be the degree of `lam` over `ℚ`, `R` the number of ring homs
-`ℚ⟮lam⟯ →+* ℝ`, `g` the generator of `ℚ⟮lam⟯` and `x = g ^ 2 (1 - g ^ 2)`. If `R < n` and
-`c ^ (n - R) (∏ σ, σ x) ^ 2 ≤ N(x) ^ 2` with `c = 3011/96 + 581 √249 / 288` and `N` the norm from
-`ℚ⟮lam⟯` to `ℚ`, the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly
-`q = 1` and the solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. -/
+/-- **Real-places theorem.** Let `n` be the degree of `lam` over `ℚ`, `r₁` the number of real
+places `w` of `ℚ⟮lam⟯`, `g` the generator of `ℚ⟮lam⟯` and `x = g ^ 2 (1 - g ^ 2)`. If `r₁ < n` and
+`c ^ (n - r₁) (∏ w, w x) ^ 2 ≤ N(x) ^ 2`, with the product over the real places,
+`c = 3011/96 + 581 √249 / 288` and `N` the norm from `ℚ⟮lam⟯` to `ℚ`, the rational starts reaching
+`1` or `2` under `mirrorStep lam` are exactly `q = 1` and the solutions of
+`4 * (-2) ^ k * (q - 1) = q + 2`. -/
 theorem mirrorStep_hits_iff_of_real_places {lam : ℝ}
-    (hcx : Nat.card (ℚ⟮lam⟯ →+* ℝ) < (minpoly ℚ lam).natDegree)
+    (hcx : Nat.card {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal} < (minpoly ℚ lam).natDegree)
     (hprod : (3011 / 96 + 581 * √249 / 288 : ℝ) ^
-          ((minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ)) *
-        (∏ᶠ σ : ℚ⟮lam⟯ →+* ℝ,
-          σ (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2))) ^ 2 ≤
+          ((minpoly ℚ lam).natDegree - Nat.card {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal}) *
+        (∏ᶠ w : {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal},
+          w.1 (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2))) ^ 2 ≤
         ((Algebra.norm ℚ
           (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2)) : ℚ) : ℝ) ^ 2)
     (q : ℚ) :
@@ -172,12 +163,12 @@ theorem mirrorStep_hits_iff_of_real_places {lam : ℝ}
   have : FiniteDimensional ℚ ℚ⟮lam⟯ := IntermediateField.adjoin.finiteDimensional hQ
   have : NumberField ℚ⟮lam⟯ := ⟨⟩
   have hgen : ((AdjoinSimple.gen ℚ lam : ℚ⟮lam⟯) : ℝ) = lam := AdjoinSimple.coe_gen ℚ lam
-  -- counting: `n - R = 2 r₂` and `1 ≤ r₂`
-  have hR : Nat.card (ℚ⟮lam⟯ →+* ℝ) = nrRealPlaces ℚ⟮lam⟯ := by
-    rw [Nat.card_congr (realEmbeddingsEquiv _), Nat.card_eq_fintype_card, card_real_embeddings]
+  -- counting: `n - r₁ = 2 r₂` and `1 ≤ r₂`
+  have hR : Nat.card {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal} = nrRealPlaces ℚ⟮lam⟯ :=
+    Nat.card_eq_fintype_card
   have hrank := card_add_two_mul_card_eq_rank ℚ⟮lam⟯
   rw [IntermediateField.adjoin.finrank hQ] at hrank
-  have hexp : (minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ) =
+  have hexp : (minpoly ℚ lam).natDegree - Nat.card {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal} =
       2 * nrComplexPlaces ℚ⟮lam⟯ := by omega
   have hr2 : 0 < nrComplexPlaces ℚ⟮lam⟯ := by omega
   -- the element `x`
@@ -197,17 +188,10 @@ theorem mirrorStep_hits_iff_of_real_places {lam : ℝ}
         · exact ⟨-1, by push_cast; linarith⟩
     have hn1 : (minpoly ℚ lam).natDegree = 1 := by
       rw [← hr, ← eq_ratCast (algebraMap ℚ ℝ) r, minpoly.eq_X_sub_C, Polynomial.natDegree_X_sub_C]
-    have : Nonempty (ℚ⟮lam⟯ →+* ℝ) := ⟨(IntermediateField.val ℚ⟮lam⟯).toRingHom⟩
-    have hpos : 0 < Nat.card (ℚ⟮lam⟯ →+* ℝ) := Nat.card_pos
     omega
-  -- the product formula: `|N x| = |P| Q`
-  set P : ℝ := ∏ σ : ℚ⟮lam⟯ →+* ℝ, σ x with hPdef
+  -- the product formula: `|N x| = P Q`
+  set P : ℝ := ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x with hPdef
   set Q : ℝ := ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ 2 with hQdef
-  have hreal : ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x = |P| := by
-    rw [hPdef, Finset.abs_prod]
-    symm
-    refine Fintype.prod_equiv ((realEmbeddingsEquiv ℚ⟮lam⟯).trans mkReal) _ _ (fun σ => ?_)
-    simp [realEmbeddingsEquiv, mkReal_coe, InfinitePlace.apply]
   have hnorm := prod_eq_abs_norm x
   rw [prod_eq_prod_mul_prod] at hnorm
   have hre : ∀ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x ^ mult w.1 = w.1 x :=
@@ -215,15 +199,14 @@ theorem mirrorStep_hits_iff_of_real_places {lam : ℝ}
   have hcw : ∀ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ mult w.1 = w.1 x ^ 2 :=
     fun w => by rw [mult_isComplex]
   simp only [hre, hcw] at hnorm
-  rw [hreal] at hnorm
-  have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun σ _ => (map_ne_zero σ).mpr hx0)
+  have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun w _ => (pos_iff.mpr hx0).ne')
   have hPpos : 0 < P ^ 2 := lt_of_le_of_ne (sq_nonneg P) (pow_ne_zero 2 hP0).symm
   have hQ0 : 0 ≤ Q := Finset.prod_nonneg (fun w _ => sq_nonneg _)
   -- `hprod` cancels the real places: `c ^ r₂ ≤ Q`
   set c : ℝ := 3011 / 96 + 581 * √249 / 288 with hcdef
   rw [finprod_eq_prod_of_fintype, ← hxdef, hexp] at hprod
   have hN : ((Algebra.norm ℚ x : ℚ) : ℝ) ^ 2 = Q ^ 2 * P ^ 2 := by
-    rw [← sq_abs, ← Rat.cast_abs, ← hnorm, mul_pow, sq_abs, mul_comm]
+    rw [← sq_abs, ← Rat.cast_abs, ← hnorm, mul_pow, mul_comm]
   rw [hN] at hprod
   have hcQ : c ^ nrComplexPlaces ℚ⟮lam⟯ ≤ Q := by
     have h1 : (c ^ nrComplexPlaces ℚ⟮lam⟯) ^ 2 ≤ Q ^ 2 := by
