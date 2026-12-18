@@ -33,7 +33,7 @@ internal sealed class TensorReadingFeatureRankDocument : IScribeDocumentDefiniti
         Seq(Subscript(Tau, N), Pair(left, right));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Tensor reading of N unit-quaternion cells and its least feature dimension one plus four to the N.",
+        "For N ≥ 1 unit-quaternion cells, the tensor reading has least feature dimension 1 + 4^N.",
         H("Feature dimension of the tensor reading of quaternion cells"),
         Blocks(
             Describe.Lean(DescribeId.Create("tensor-reading"),

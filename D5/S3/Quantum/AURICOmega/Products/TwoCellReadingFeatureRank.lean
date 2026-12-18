@@ -34,6 +34,7 @@ noncomputable section
 namespace D5.S3.Quantum.AURICOmega.Products.TwoCellReadingFeatureRank
 
 open D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
+open D5.S3.Quantum.AURICOmega.QuaternionModelMaximality (basis4 inner_basis4)
 open D5.S3.Quantum.AURICOmega.Products.TwoCellReading
 open D5.S3.Quantum.AURICOmega.Products.TensorReadingFeatureRank
 open Quaternion (equivTuple equivTuple_apply)

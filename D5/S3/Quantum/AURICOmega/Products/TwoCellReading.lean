@@ -7,6 +7,7 @@
    digest: Joint readings of two unit-quaternion cells: flips, least value, zeros, reading one. -/
 
 import D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
+import D5.S3.Quantum.AURICOmega.TernaryComparisonProduct
 
 /-! Joint readings of two unit-quaternion cells.
 
@@ -29,6 +30,7 @@ noncomputable section
 namespace D5.S3.Quantum.AURICOmega.Products.TwoCellReading
 
 open D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
+open D5.S3.Quantum.AURICOmega.TernaryComparisonProduct (kappa_le_one)
 
 /-- The joint reading of two unit-quaternion cells with parameter `ε`:
 `k₁ k₂ + ε (1 - k₁) (1 - k₂)`, where `kₐ` is the single-cell reading in cell `a`. -/
@@ -40,12 +42,6 @@ def reading (ε : ℝ) (x y : unitary ℍ[ℝ] × unitary ℍ[ℝ]) : ℝ :=
 private theorem kappa_def (a b : unitary ℍ[ℝ]) :
     quaternionModel.kappa a b = (1 + ⟪(a : ℍ[ℝ]), (b : ℍ[ℝ])⟫_ℝ) / 2 :=
   rfl
-
-/-- The single-cell reading is at most one. -/
-private theorem kappa_le_one (a b : unitary ℍ[ℝ]) : quaternionModel.kappa a b ≤ 1 := by
-  rw [kappa_def]
-  linarith [real_inner_le_one_of_norm_eq_one (CStarRing.norm_coe_unitary a)
-    (CStarRing.norm_coe_unitary b)]
 
 /-- The joint reading in terms of the overlaps `nₐ = ⟪xₐ, yₐ⟫`:
 `(1 + ε) / 4 + (1 - ε) / 4 (n₁ + n₂) + (1 + ε) / 4 n₁ n₂`. -/
@@ -98,7 +94,7 @@ theorem reading_neg_snd (ε : ℝ) (x : unitary ℍ[ℝ] × unitary ℍ[ℝ]) :
 theorem reading_isLeast (ε : ℝ) :
     IsLeast (Set.range fun p : (unitary ℍ[ℝ] × unitary ℍ[ℝ]) × (unitary ℍ[ℝ] × unitary ℍ[ℝ]) =>
       reading ε p.1 p.2) (min 0 ε) := by
-  have hk := kappa_le_one
+  have hk := kappa_le_one quaternionModel
   refine ⟨?_, ?_⟩
   · rcases le_total 0 ε with h | h
     · rw [min_eq_left h]
@@ -141,7 +137,7 @@ configurations obtained by flipping one cell, and these two are distinct. -/
 theorem reading_zero_set_of_pos {ε : ℝ} (hε : 0 < ε) (x : unitary ℍ[ℝ] × unitary ℍ[ℝ]) :
     {y | reading ε x y = 0} = {(x.1, -x.2), (-x.1, x.2)} ∧
       ((x.1, -x.2) : unitary ℍ[ℝ] × unitary ℍ[ℝ]) ≠ (-x.1, x.2) := by
-  have hk := kappa_le_one
+  have hk := kappa_le_one quaternionModel
   obtain ⟨a, b⟩ := x
   refine ⟨Set.ext fun y => ?_, fun h => ne_neg a (congrArg Prod.fst h)⟩
   obtain ⟨c, d⟩ := y
@@ -170,7 +166,7 @@ theorem reading_zero_set_of_pos {ε : ℝ} (hε : 0 < ε) (x : unitary ℍ[ℝ] 
 /-- For `ε < 1` the only configuration with reading one against `x` is `x` itself. -/
 theorem reading_eq_one_iff_of_lt_one {ε : ℝ} (hε : ε < 1)
     (x y : unitary ℍ[ℝ] × unitary ℍ[ℝ]) : reading ε x y = 1 ↔ y = x := by
-  have hk := kappa_le_one
+  have hk := kappa_le_one quaternionModel
   have key : ∀ k₁ k₂ : ℝ, 0 ≤ k₁ → k₁ ≤ 1 → 0 ≤ k₂ → k₂ ≤ 1 →
       k₁ * k₂ + ε * ((1 - k₁) * (1 - k₂)) = 1 → k₁ = 1 ∧ k₂ = 1 := by
     intro k₁ k₂ h₁ h₁' h₂ h₂' h
