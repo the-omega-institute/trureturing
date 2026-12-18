@@ -1,13 +1,14 @@
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorIterateShape
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
-import Mathlib.Algebra.Field.ULift
+import Reg.Support.FieldLift
 
 /-! Source-realized audit of the two-adic iterate theorem. The registration reads the iterate
-count `k` of the value `h^[k] 1` on the left side of the equivalence, with `h s = μ * s + 2`, as
-the map `n ↦ h^[n] 1` of the field `K` and the multiplier `μ`. Reading that count as `0` is refuted
-over `ULift ℚ` at `μ = 2`, `k = 1`: the left side then asks for `b * 1 = a` with `a` even and `b`
-odd, which fails, while `1 * 2 = 2` puts `μ` in the first branch of the right side. -/
+count `k` of the value `h^[k] 1` on the left side of the two-adic equivalence in the second
+conjunct, with `h s = μ * s + 2`, as the map `n ↦ h^[n] 1` of the field `K` and the multiplier
+`μ`. Reading that count as `0` is refuted over `ULift ℚ` at `μ = 2`, `k = 1`: the left side then
+asks for `b * 1 = a` with `a` even and `b` odd, which fails, while `1 * 2 = 2` puts `μ` in the
+first branch of the right side. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -21,9 +22,6 @@ open LeanInformationAudit
 universe u
 
 private abbrev Q := ULift.{u} ℚ
-
-private instance : CharZero Q.{u} :=
-  ⟨fun a b h => by simpa using congrArg ULift.down h⟩
 
 /-- Parameters: a field `K` with its field structure and the multiplier `μ`. State: the iterate
 count. Observation: the value `h^[n] 1` with `h s = μ * s + 2`. -/
@@ -44,12 +42,17 @@ private def rejected : Realization family.{u} :=
 abbrev arena : Arena where
   signature := family.{u}
   Law r := ∀ {K : Type u} [field : Field K] [CharZero K] {μ : K} {k : ℕ}, 1 ≤ k →
-    ((k = (minpoly ℚ μ).natDegree →
-        (∀ i, 1 ≤ i → i < k → (minpoly ℚ μ).coeff i = 2) →
-        (fun s : K => μ * s + 2)^[k] 1 = ((2 - (minpoly ℚ μ).coeff 0 : ℚ) : K)) ∧
-      (∀ c : ℚ, k = (minpoly ℚ μ).natDegree + 1 →
-        (∀ i < k, (minpoly ℚ μ).coeff i = (fun s : ℚ => c * s + 2)^[k - 1 - i] 1) →
-        (fun s : K => μ * s + 2)^[k] 1 = (((fun s : ℚ => c * s + 2)^[k] 1 : ℚ) : K))) ∧
+    (∀ r : ℚ,
+        ((fun s : K => μ * s + 2)^[k] 1 = (r : K) →
+          1 ≤ (minpoly ℚ μ).natDegree ∧ (minpoly ℚ μ).natDegree ≤ k) ∧
+        (k = (minpoly ℚ μ).natDegree →
+          ((fun s : K => μ * s + 2)^[k] 1 = (r : K) ↔
+            (∀ i, 1 ≤ i → i < k → (minpoly ℚ μ).coeff i = 2) ∧
+              (minpoly ℚ μ).coeff 0 = 2 - r)) ∧
+        (k = (minpoly ℚ μ).natDegree + 1 →
+          ((fun s : K => μ * s + 2)^[k] 1 = (r : K) ↔
+            ∃ c : ℚ, (∀ i < k, (minpoly ℚ μ).coeff i = (fun s : ℚ => c * s + 2)^[k - 1 - i] 1) ∧
+              r = (fun s : ℚ => c * s + 2)^[k] 1))) ∧
     ((∃ a b : ℤ, Even a ∧ Odd b ∧ (b : K) * r.readout () ⟨K, field, μ⟩ k = (a : K)) ↔
       (∃ a b : ℤ, Even a ∧ Odd b ∧ (b : K) * μ = (a : K)) ∨
       (k = (minpoly ℚ μ).natDegree ∧
