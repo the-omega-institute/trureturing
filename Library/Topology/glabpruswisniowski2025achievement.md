@@ -315,6 +315,11 @@ For $0<q\le1/4$,
 computes the entire normalized distance center. Its greatest distance
 is $1/2-q+q^2/(2(1+q))$. The theorem `literal_all_distance_formula`
 uses actual one-based subseries sums and the odd-order gap filling to
-give the literal center, obtained by multiplication by $q/(1-q)$.
+give the literal center, obtained by multiplication by $q/(1-q)$
+using Fact 2.1 of Jastrzębski–Marchwicki. Their Lemma 8.3 supplies
+the compact recurrence after rescaling. The complete small-ratio
+equality uses the exact variable-distance upper-band converse and
+the necessary symmetric truncation endpoints. This is partial
+progress on Problem 35, whose full range extends to $q<1/2$.
 [Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35) ·
 [Geometric Cantorval construction and small-ratio results](../Analysis/jastrzebski2026center.md)
