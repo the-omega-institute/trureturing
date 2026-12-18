@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.one_level_bu
 
 Propagation under arity at least four bounds paired occupancies by eight thirds from the mean. The one rational point gives one linear term and one constant in the centered square sum; the halved variance is bounded by thirty-two ninths per bin plus nineteen sixths per level.
 
-**Theorem 1.4 (The aggregate finite collision budget is no more than seven times the degree).**
+**Theorem 1.4 (The finite collision budget is bounded by seven times the degree under the supplied level and terminal bounds).**
 
 Lean statement: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.across_levels_sandwich`
 
@@ -52,35 +52,9 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.across_level
 
 Combining the geometric bin budget, level count and a terminal excess of at most the degree yields the additive seven-degree bound. The actual residue-tree assembly and its global number-field interpretation are separate written suppliers.
 
-**Theorem 1.5 (The first-level balanced cost forces a four-point even fixed bin).**
-
-Lean statement: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.q2_n13_level_one`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.q2_n13_level_one` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Four bins and thirteen points at auxiliary prime two have relaxed collision cost fifteen. The rational bin is odd, the other fixed bin even, and the two conjugate bins have equal load, so the only way to attain fifteen is with four points in the even fixed bin.
-
-**Theorem 1.6 (The four-point even fixed bin forces an additional collision).**
-
-Lean statement: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.q2_n13_one_extra`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.q2_n13_one_extra` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Both fixed children remain even while the two conjugate children have equal load. At least one next-level collision is unavoidable. Thus the relaxed certificate cannot generally be substituted for the true optimum.
-
 ## References
 
 - Truth anchor: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.across_levels_sandwich`
 - Truth anchor: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.balanced_collision_lower`
 - Truth anchor: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.even_pair_shortfall`
 - Truth anchor: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.one_level_budget`
-- Truth anchor: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.q2_n13_level_one`
-- Truth anchor: `D5/S3/Arith/CyclotomicFields/InertIndexCertificate.q2_n13_one_extra`

@@ -1,8 +1,8 @@
-# Exact balanced allocation in the auxiliary inert tree
+# Local digit compatibility in the auxiliary inert tree
 
 ## Abstract
 
-Exact balanced allocation in the auxiliary inert tree
+Local digit compatibility in the auxiliary inert tree
 
 **Theorem 1.1 (Even prefixes have a sharp upper digit bound).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/AuxiliaryInertSharpDigits.scan_cor
 
 *Commentary.*
 
-Scan from high digit to low, carrying only the prefix parity. The last digit uses the actual marked root with odd total occupancy. The theorem decides the list of exact local feasibility conditions; the compatible finite-tree lift is written separately.
+For q≥2, even M and radix M+q, the scan carries the prefix parity and decides the local feasibility conditions on the supplied digit list. The singleton case uses the separate marked-root condition. Constructing a finite tree from the local choices requires a further argument.
 
 **Theorem 1.4 (Every unmarked fixed parent pays for an incompatible level).**
 
