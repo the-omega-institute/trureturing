@@ -23,20 +23,7 @@ theorem pellTerminalCompatibleRow_of_centerAxis (gs : List (Fin 64)) :
       ∃ r : Fin 3, (r = 0 ∨ r = 1) ∧ ∀ (c : ℚ) (Y : Mat),
         Γᵀ * frameDephase c 0 (Γ * Y * Γᵀ) * Γ = frameDephase c r Y := by
   intro Q Γ hQ
-  have gateProduct_orthogonal (word : List (Fin 64)) :
-      (gateProduct word)ᵀ * gateProduct word = 1 := by
-    induction word with
-    | nil => simp [gateProduct]
-    | cons g tail ih =>
-      have hg : (gate g)ᵀ * gate g = 1 := by
-        rw [gate_eq_table]
-        exact table_orthogonal g
-      change (gate g * gateProduct tail)ᵀ * (gate g * gateProduct tail) = 1
-      calc
-        _ = (gateProduct tail)ᵀ * ((gate g)ᵀ * gate g) * gateProduct tail := by
-          simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-        _ = 1 := by rw [hg, Matrix.mul_one, ih]
-  have horth : Γᵀ * Γ = 1 := gateProduct_orthogonal gs
+  have horth : Γᵀ * Γ = 1 := gateProduct_transpose_mul_self gs
   have horth' : Γ * Γᵀ = 1 := mul_eq_one_comm.mp horth
   have labPos : frameDephase 0 0 Q = 0 := by decide +kernel
   have labNeg : frameDephase 0 0 (-Q) = 0 := by decide +kernel
