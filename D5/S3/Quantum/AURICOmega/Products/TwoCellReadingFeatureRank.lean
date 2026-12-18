@@ -37,6 +37,7 @@ open D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
 open D5.S3.Quantum.AURICOmega.QuaternionModelMaximality (basis4 inner_basis4)
 open D5.S3.Quantum.AURICOmega.Products.TwoCellReading
 open D5.S3.Quantum.AURICOmega.Products.TensorReadingFeatureRank
+  (tensorReading tensorReading_least_feature_rank)
 open Quaternion (equivTuple equivTuple_apply)
 
 /-- A kernel that is a nonnegatively weighted sum of products of coordinates over a finite index
