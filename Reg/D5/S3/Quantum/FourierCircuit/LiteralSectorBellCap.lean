@@ -105,7 +105,7 @@ private abbrev capArena : Arena where
     (r s p q : Fin 3 → ℝ) (a b : ℝ)
     (_ : DOT r r = 1) (_ : DOT s s = 1) (_ : DOT p p = 1) (_ : DOT q q = 1)
     (_ : DOT r s = 0) (_ : DOT p q = 0)
-    (_ : tensor u v = (a : ℂ) • (PA r ⊗ₖ PA p) + (b : ℂ) • (PA s ⊗ₖ PA q))
+    (_ : tensor u v = (a : ℂ) • (PA r ⊗ₖ PA p) + (b : ℂ) • (PA s ⊗ₖ PA q)),
     (R.readout () u v).PosSemidef ↔ |a| + |b| ≤ 2
 
 private theorem one_fails : ¬ capArena.Law oneReadout := by
