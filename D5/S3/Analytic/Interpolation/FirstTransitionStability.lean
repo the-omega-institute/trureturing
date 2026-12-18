@@ -275,7 +275,7 @@ private theorem inverseMeasure_mass_le {a b : ℝ} (ha : 0 < a)
         (fun x => (inv_le_inv₀ (ha.trans_le x.2.1) ha).mpr x.2.1)
     _ = a⁻¹ := by simp
 
-private theorem survival_energy_le {a b ε : ℝ} (ha : 0 < a) (he : 0 ≤ ε)
+theorem survival_energy_le {a b ε : ℝ} (ha : 0 < a) (he : 0 ≤ ε)
     (μ ν : Measure (Icc a b)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hobs : ∀ t ∈ Icc a b, |survival μ t - survival ν t| ≤ ε) :
     (∫ t in Icc 0 b, (weightedTail μ t - weightedTail ν t)^2) ≤ 2 * ε / a := by

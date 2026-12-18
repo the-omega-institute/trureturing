@@ -491,7 +491,7 @@ theorem local_energy_le {a b l r ε : ℝ} (hlr : l ≤ r)
     ((∫ x in cut, D x.1 ∂μ) - (∫ x in cut, D x.1 ∂ν)) ≤ _
   linarith only [hL, hR, hμ, hν]
 
-private theorem local_abs_tail_le {a b l r E : ℝ} (hlr : l ≤ r)
+theorem local_abs_tail_le {a b l r E : ℝ} (hlr : l ≤ r)
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hEnergy : (∫ t in Icc l r, (tail μ t - tail ν t) ^ 2) ≤ E) :
     (∫ t in Icc l r, |tail μ t - tail ν t|) ≤ Real.sqrt ((r - l) * E) := by
