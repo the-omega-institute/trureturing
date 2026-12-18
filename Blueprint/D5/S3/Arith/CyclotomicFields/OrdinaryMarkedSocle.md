@@ -64,11 +64,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/OrdinaryMarkedSocle.marked_exponen
 
 Given the stated equality between the extended lower marker and the multiple of the upper marker, multiplication by p^i gives the exact equivalence of the two vanishing tests.
 
-In the signed finite model the alternating chart starts with positive sign. If the width is even, the terminal line then has negative sign, so a reflection-fixed marker vanishes. Applying this result to a tower requires an identification of the actual marker with a vector in that specific chart and the stated extension-image hypotheses.
-
-At odd width the finite last-layer test uses the supplied nonzero base marker and the full supported terminal width. Applying the test to actual class groups requires proofs of the norm and extension identities and an identification of the base marker. The relation of that marker to norms of integral golden units remains an arithmetic question in this delivery.
-
-If every adjacent extension has the stated image of all p-multiples, it surjects on the next final additive layer. Under those hypotheses the corresponding layer cardinalities are nonincreasing.
+Applying these finite results to actual class groups requires identifying the marker and verifying the norm and extension identities. Its relation to norms of integral golden units remains open here.
 
 ## References
 
