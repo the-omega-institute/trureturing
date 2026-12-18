@@ -10,5 +10,5 @@ internal sealed class InertIndexMarginalsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/InertIndexMarginals.merged_prefix_minimum"),
                 H("One cutoff certifies the minimum over every compatible allocation"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Within each child, the selected items form a prefix. The common cutoff supports every individual prefix cost with an affine term. Those terms cancel exactly over any competing allocation with the same total number of conjugate pairs. Finite capacities use only marginal indices within the selected and competing prefixes."))), DescribeRole.Theorem))))));
+                Blocks(Paragraph(Text("Within each child, the selected items form a prefix. The common cutoff supports every individual prefix cost with an affine term. Those terms cancel exactly over any competing allocation with the same total number of conjugate pairs. Finite capacities use only marginal indices within the selected and competing prefixes."))), DescribeRole.Theorem))));
 }

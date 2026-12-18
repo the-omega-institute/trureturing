@@ -26,5 +26,5 @@ internal sealed class InertIndexCertificateDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/InertIndexCertificate.across_levels_sandwich"),
                 H("The finite collision budget is bounded by seven times the degree under the supplied level and terminal bounds"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Combining the geometric bin budget, level count and a terminal excess of at most the degree yields the additive seven-degree bound. The actual residue-tree assembly and its global number-field interpretation are separate written suppliers."))), DescribeRole.Theorem))))));
+                Blocks(Paragraph(Text("Combining the geometric bin budget, level count and a terminal excess of at most the degree yields the additive seven-degree bound. The actual residue-tree assembly and its global number-field interpretation are separate written suppliers."))), DescribeRole.Theorem))));
 }
