@@ -135,11 +135,6 @@ theorem scan_correct (q M : ℕ) (hq : 2 ≤ q) (hM : M%2=0)
         · rintro ⟨hr,ht,hc⟩
           exact ⟨⟨hr,(odd_prefix M q r hM (by omega) hr).1 ht⟩,hc⟩
 
-/-- The first trap rejects even though the preceding level alone can balance. -/
-theorem first_trap :
-    accepts 4 2 2 0 [2,3] = true ∧ accepts 4 2 2 0 [3,1] = false := by decide
-
-
 /-- An infinite symbolic family fails at the first ordinary digit, though
 the number itself is odd and both base digits are legal. -/
 theorem symbolic_trap (q M : ℕ) (hq : 2 ≤ q) (hM : M%2=0) :
@@ -174,9 +169,6 @@ theorem trap_bin_cost (M k c : ℤ) (hM : M%2=0) (hk : k%2=0)
     have hp : 0 ≤ (k-(M+1))*(k-(M+2)) := by
       exact mul_nonneg (by omega) (by omega)
     omega
-
-theorem trap_bin_attainment (M : ℤ) :
-    ((M+2)-(M+1))*((M+2)-(M+2)) + 2*1 = 2 := by ring
 
 /-- In the literal quadratic alphabet the number of free children is even. -/
 theorem square_radix (q : ℕ) (hq : 2 ≤ q) :

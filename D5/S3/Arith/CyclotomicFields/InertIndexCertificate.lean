@@ -135,34 +135,6 @@ theorem uniform_seven_budget (N bins J tail : ℝ) (hN : 0≤N)
 
 def nCollision (n : ℕ) : ℕ := n*(n-1)/2
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 3000000 in
-/-- A first-level cost at most fifteen forces the one odd fixed bin,
-one even fixed bin and the equal free pair to be (3,4,3,3). -/
-theorem q2_n13_level_one (x y z : Fin 14) :
-    x.val%2=1 → y.val%2=0 → x.val+y.val+2*z.val=13 →
-    nCollision x.val+nCollision y.val+2*nCollision z.val≤15 →
-      x.val=3 ∧ y.val=4 ∧ z.val=3 := by
-  have H : ∀ x y z : Fin 14, x.val%2=1 → y.val%2=0 →
-      x.val+y.val+2*z.val=13 →
-      nCollision x.val+nCollision y.val+2*nCollision z.val≤15 →
-        x.val=3 ∧ y.val=4 ∧ z.val=3 := by decide +kernel
-  exact H x y z
-
-/-- The even fixed bin of load four cannot discharge without a next-level
-collision: only a pair of free unit children can be populated when the
-two fixed children are even and all four children have at most one point. -/
-theorem q2_n13_one_extra (a b c : ℕ)
-    (ha : a%2=0) (hb : b%2=0) (h : a+b+2*c=4) :
-    1 ≤ nCollision a+nCollision b+2*nCollision c := by
-  have ha' : a < 5 := by omega
-  have hb' : b < 5 := by omega
-  have hc' : c < 5 := by omega
-  have H : ∀ a b c : Fin 5, a.val%2=0 → b.val%2=0 →
-      a.val+b.val+2*c.val=4 →
-        1 ≤ nCollision a.val+nCollision b.val+2*nCollision c.val := by decide +kernel
-  exact H ⟨a,ha'⟩ ⟨b,hb'⟩ ⟨c,hc'⟩ ha hb h
-
 theorem terminal_pair_capacity (q m : ℕ) (hq : 2≤q)
     (hm : m≤q^2+3) (he : m%2=0) :
     m ≤ q^2+q := by
