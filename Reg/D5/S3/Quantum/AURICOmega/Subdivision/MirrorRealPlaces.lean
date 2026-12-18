@@ -3,8 +3,8 @@ import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate.Common
 
 /-! Source-realized audit of the real-places module. The registration reads the degree of the
-minimal polynomial of `lam` over `ℚ` in the hypothesis that it exceeds the number of ring homs
-`ℚ⟮lam⟯ →+* ℝ`. It is witnessed by `lam = 1`, which has one such ring hom and passes the product
+minimal polynomial of `lam` over `ℚ` in the hypothesis that it exceeds the number of real places
+of `ℚ⟮lam⟯`. It is witnessed by `lam = 1`, whose field has one real place and passes the product
 hypothesis because `x = g² (1 - g²)` is `0`, and by the start `28/13`, which reaches `2` in
 seven steps and is not on the trivial list. -/
 
@@ -18,7 +18,7 @@ open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
   (minpoly_lamS polyS_natDegree rhs_start)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open LeanInformationAudit IntermediateField Polynomial
+open LeanInformationAudit IntermediateField NumberField Polynomial
 open scoped Real
 
 /-! ### `mirrorStep_hits_iff_of_real_places`: the degree in `R < deg` -/
@@ -34,17 +34,19 @@ abbrev family : Signature :=
 def actual : Realization family :=
   realize family (fun _ _ lam => (minpoly ℚ lam).natDegree) (fun e => nomatch e)
 
-/-- The constant `2`, which drops the hypothesis on the degree. -/
+/-- The constant `2`, which replaces the degree in `R < n`; the hypotheses hold with it at
+`lam = 1`. -/
 private def rejected : Realization family :=
   realize family (fun _ _ _ => 2) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {lam : ℝ}, Nat.card (ℚ⟮lam⟯ →+* ℝ) < R.readout () () lam →
+  Law R := ∀ {lam : ℝ},
+    Nat.card {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal} < R.readout () () lam →
     (3011 / 96 + 581 * √249 / 288 : ℝ) ^
-          ((minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ)) *
-        (∏ᶠ σ : ℚ⟮lam⟯ →+* ℝ,
-          σ (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2))) ^ 2 ≤
+          ((minpoly ℚ lam).natDegree - Nat.card {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal}) *
+        (∏ᶠ w : {w : InfinitePlace ℚ⟮lam⟯ // w.IsReal},
+          w.1 (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2))) ^ 2 ≤
         ((Algebra.norm ℚ
           (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2)) : ℚ) : ℝ) ^ 2 →
     ∀ (q : ℚ),
@@ -55,36 +57,37 @@ abbrev arena : Arena where
 private theorem gen_one : AdjoinSimple.gen ℚ (1 : ℝ) = 1 :=
   (ℚ⟮(1 : ℝ)⟯).val.injective (by rw [map_one]; exact AdjoinSimple.coe_gen ℚ (1 : ℝ))
 
-/-- `ℚ⟮1⟯` has at most one ring hom to `ℝ`: composing with `ℂ` is injective, and there is one
-ring hom to `ℂ` because the degree of `1` is `1`. -/
-private theorem card_one : Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ) < 2 := by
+/-- `ℚ⟮1⟯` has one real place: its degree is `1`, and `r₁ + 2 r₂` is the degree. -/
+private theorem card_one : Nat.card {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal} = 1 := by
+  classical
   have : FiniteDimensional ℚ ℚ⟮(1 : ℝ)⟯ := adjoin.finiteDimensional isIntegral_one
   have : NumberField ℚ⟮(1 : ℝ)⟯ := ⟨⟩
-  have h1 : Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ) ≤ Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℂ) := by
-    refine Nat.card_le_card_of_injective (fun f => Complex.ofRealHom.comp f) (fun f f' h => ?_)
-    ext z
-    have := congrArg (fun φ : ℚ⟮(1 : ℝ)⟯ →+* ℂ => φ z) h
-    simpa using this
-  rw [Nat.card_eq_fintype_card (α := ℚ⟮(1 : ℝ)⟯ →+* ℂ), NumberField.Embeddings.card,
-    adjoin.finrank isIntegral_one, minpoly.one, ← C_1, natDegree_X_sub_C] at h1
+  have h := InfinitePlace.card_add_two_mul_card_eq_rank ℚ⟮(1 : ℝ)⟯
+  rw [adjoin.finrank isIntegral_one, minpoly.one, ← C_1, natDegree_X_sub_C] at h
+  have hR : Nat.card {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal} =
+      InfinitePlace.nrRealPlaces ℚ⟮(1 : ℝ)⟯ := Nat.card_eq_fintype_card
   omega
 
-/-- At `lam = 1` the element `g² (1 - g²)` is `0`, so both sides of the product hypothesis are
-`0`. -/
+/-- At `lam = 1` the element `g² (1 - g²)` is `0`; the field has a real place, so the product
+over the real places is `0` and both sides of the product hypothesis are `0`. -/
 private theorem prod_one :
     (3011 / 96 + 581 * √249 / 288 : ℝ) ^
-          ((minpoly ℚ (1 : ℝ)).natDegree - Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ)) *
-        (∏ᶠ σ : ℚ⟮(1 : ℝ)⟯ →+* ℝ,
-          σ (AdjoinSimple.gen ℚ (1 : ℝ) ^ 2 * (1 - AdjoinSimple.gen ℚ (1 : ℝ) ^ 2))) ^ 2 ≤
+          ((minpoly ℚ (1 : ℝ)).natDegree - Nat.card {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal}) *
+        (∏ᶠ w : {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal},
+          w.1 (AdjoinSimple.gen ℚ (1 : ℝ) ^ 2 * (1 - AdjoinSimple.gen ℚ (1 : ℝ) ^ 2))) ^ 2 ≤
         ((Algebra.norm ℚ
-          (AdjoinSimple.gen ℚ (1 : ℝ) ^ 2 * (1 - AdjoinSimple.gen ℚ (1 : ℝ) ^ 2)) : ℚ) : ℝ) ^ 2 := by
+          (AdjoinSimple.gen ℚ (1 : ℝ) ^ 2 * (1 - AdjoinSimple.gen ℚ (1 : ℝ) ^ 2)) : ℚ) : ℝ) ^
+            2 := by
   have : FiniteDimensional ℚ ℚ⟮(1 : ℝ)⟯ := adjoin.finiteDimensional isIntegral_one
   have : NumberField ℚ⟮(1 : ℝ)⟯ := ⟨⟩
   have hx : AdjoinSimple.gen ℚ (1 : ℝ) ^ 2 * (1 - AdjoinSimple.gen ℚ (1 : ℝ) ^ 2) = 0 := by
     rw [gen_one]; ring
-  have h0 : (∏ᶠ σ : ℚ⟮(1 : ℝ)⟯ →+* ℝ, σ 0) = 0 := by
+  obtain ⟨⟨w⟩, -⟩ := Nat.card_pos_iff.mp
+    (card_one ▸ Nat.one_pos : 0 < Nat.card {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal})
+  have h0 : (∏ᶠ w : {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal}, w.1 0) = 0 := by
+    classical
     rw [finprod_eq_prod_of_fintype]
-    exact Finset.prod_eq_zero (Finset.mem_univ (ℚ⟮(1 : ℝ)⟯).val.toRingHom) (map_zero _)
+    exact Finset.prod_eq_zero (Finset.mem_univ w) (by simp)
   rw [hx, Algebra.norm_zero, h0]
   simp
 
@@ -93,13 +96,14 @@ private theorem orbit_one : (mirrorStep 1)^[7] ((28/13 : ℚ) : ℝ) = 2 := by
   simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id]
   norm_num [mirrorStep]
 
-/-- With the constant `2`, the multiplier `1`, which has one ring hom `ℚ⟮1⟯ →+* ℝ` and
+/-- With the constant `2`, the multiplier `1`, whose field has one real place and
 `x = 0`, passes every hypothesis, and `28/13` reaches `2` in seven steps while it is not on the
 trivial list. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  exact rhs_start ((h (lam := 1) (by simp only [rejected, realize]; exact card_one) prod_one
-    (28/13)).1 ⟨7, Or.inr orbit_one⟩)
+  have hc : Nat.card {w : InfinitePlace ℚ⟮(1 : ℝ)⟯ // w.IsReal} < rejected.readout () () 1 := by
+    simp only [rejected, realize]; rw [card_one]; norm_num
+  exact rhs_start ((h hc prod_one (28/13)).1 ⟨7, Or.inr orbit_one⟩)
 
 /-- `lam = 0` has degree `1` and `lam = 2 - √2` has degree `2`. -/
 private theorem dependence : ObservationalDependence family actual := by
