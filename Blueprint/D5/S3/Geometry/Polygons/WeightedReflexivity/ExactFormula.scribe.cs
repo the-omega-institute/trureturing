@@ -57,9 +57,10 @@ internal sealed class WeightedReflexivityExactFormulaDocument : IScribeDocumentD
                     + "records unit margins for the leftmost label and every determinant sign. "
                     + "Regularization produces stationary equations with fifth-power leading terms. "
                     + "Finite monomial reduction, a characteristic polynomial, and the Cauchy root "
-                    + "bound provide a feasible point in the explicit radius. Grid rounding preserves "
-                    + "the inequalities' signs, so the grid computation covers all real input "
-                    + "families and supplies the attaining family."))))),
+                    + "bound provide a feasible point in the explicit radius. Grid rounding keeps "
+                    + "label zero strictly leftmost and preserves every orientation determinant sign. "
+                    + "The grid computation therefore covers all real input families and supplies "
+                    + "the attaining family."))))),
         []));
 
     private static Formula ExactFormula()
