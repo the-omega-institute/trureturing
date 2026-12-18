@@ -22,21 +22,27 @@ internal sealed class WeightedReflexivityExactFormulaDocument : IScribeDocumentD
                     + "The value V(n) is the weighted-walk scan at grid width 128R². "
                     + "The scan sums over labelled placements in the closed integer grid. "
                     + "It uses the placements with label zero uniquely leftmost and every ordered triple "
-                    + "of distinct labels having nonzero determinant. The radix is (w+1)^(2n) + 2^(n²)n^n + 1. "
-                    + "At each placement the walk weight is the absolute value of a sum over planar, "
-                    + "reversal-closed arc sets. For each such set the trace of the nth step-matrix power "
-                    + "is summed by inclusion–exclusion over allowed vertex sets. A positive turn has "
-                    + "weight b², a negative turn at zero has weight zero, and another negative turn has "
-                    + "weight one. The scan takes the base-b² integer logarithm of the sum of integer "
-                    + "quotients b^(2n+1) divided by the placement weights.")),
+                    + "of distinct labels having nonzero determinant. The radix b is (w+1)^(2n) + 2^(n²)n^n + 1. "
+                    + "At each placement the walk weight is the absolute value of a sum over loopless, "
+                    + "reversal-closed arc sets with no crossing between two arcs on four distinct labels.")),
+                Paragraph(Text(
+                    "The step matrix for an arc set and an allowed vertex set gives zero weight unless "
+                    + "both arcs are in the arc set, the first ends where the second starts, the next "
+                    + "vertex differs from the previous one, and the middle vertex is in the allowed "
+                    + "vertex set. For such a step a positive turn weighs b². A negative turn at label "
+                    + "zero weighs zero, and any other negative turn weighs one. The walk sum takes "
+                    + "the trace of the nth power of this matrix, with the sign (-1)^(n-|A|) for each "
+                    + "allowed vertex set A. The scan takes the base-b² integer logarithm of the sum "
+                    + "of integer quotients b^(2n+1) divided by the placement weights.")),
                 Paragraph(Text(
                     "Upper(n,k) asserts that every labelled injective real plane point family of size n "
                     + "with nonzero determinants on triples of distinct labels admits a cyclic ordering "
                     + "whose distinct open edges are disjoint and whose reflex count is at most k. "
                     + "Lower(n,k) gives a point family meeting the same general-position condition. "
                     + "It admits at least one such ordering and every such ordering has reflex count at "
-                    + "least k. The reflex count uses the turn determinant multiplied by the signed "
-                    + "doubled area. Thus the two bounds together give attainment.")),
+                    + "least k. A vertex contributes to the reflex count exactly when its turn determinant "
+                    + "times the signed doubled area is strictly negative. The two bounds together give "
+                    + "attainment.")),
                 Paragraph(Text(
                     "Inclusion–exclusion retains the closed walks using every vertex, which visit each "
                     + "label once as they have length n. The planar arc test agrees with proper segment "

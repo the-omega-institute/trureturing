@@ -396,8 +396,6 @@ theorem integerLength_sum {J : Type*} (s : Finset J) (p : J → ℤ[X]) :
 @[simp] theorem integerLength_one : integerLength 1 = 1 := by
   simpa only [monomial_zero_left, C_1, Int.natAbs_one] using integerLength_monomial 0 1
 
-@[simp] theorem bivariateLength_zero : bivariateLength 0 = 0 := by simp [bivariateLength, coefficientLength]
-
 theorem bivariateLength_add (p q : ℤ[X][X]) :
     bivariateLength (p+q) ≤ bivariateLength p + bivariateLength q :=
   coefficientLength_add integerLength_zero integerLength_add _ _
