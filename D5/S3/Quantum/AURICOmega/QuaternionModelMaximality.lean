@@ -58,10 +58,10 @@ open D5.S3.Quantum.AURICOmega.GramRankFeatureMap
 section Quaternion
 
 /-- The four unit quaternions `1, i, j, k`. -/
-private def basis4 : Fin 4 → unitary ℍ[ℝ] := ![1, unitI, unitJ, unitI * unitJ]
+def basis4 : Fin 4 → unitary ℍ[ℝ] := ![1, unitI, unitJ, unitI * unitJ]
 
 /-- The unit quaternions `1, i, j, k` are orthonormal. -/
-private lemma inner_basis4 (k l : Fin 4) :
+lemma inner_basis4 (k l : Fin 4) :
     ⟪(basis4 k : ℍ[ℝ]), (basis4 l : ℍ[ℝ])⟫_ℝ = if k = l then 1 else 0 := by
   fin_cases k <;> fin_cases l <;> simp only [inner_eq_components] <;> simp [basis4, unitI, unitJ]
 

@@ -301,3 +301,25 @@ Rempe-Gillen–Urbański, Hare–Sidorov, Kovač, and Kula–Nowakowski.
 Those texts supply the related results above. The exact uniform
 perturbation threshold and radius were unlocated in that scope.
 Publication priority remains unverified.
+
+## Small-ratio distance center of the geometric adjoint
+
+Section 7, Problem 35 asks for the center of distances of the adjoint
+of the geometric achievement set $E(q^n)$ for $0<q<1/2$.
+The sequence starts at exponent one and has total $q/(1-q)$.
+The normalized geometric model fills the odd-order open gaps,
+retains the segment endpoints, and removes the even-order open gaps.
+
+For $0<q\le1/4$,
+`D5.S3.Topology.Measures.AdjointCantorvalDistance.Classification.all_distance_formula`
+computes the entire normalized distance center. Its greatest distance
+is $1/2-q+q^2/(2(1+q))$. The theorem `literal_all_distance_formula`
+uses actual one-based subseries sums and the odd-order gap filling to
+give the literal center, obtained by multiplication by $q/(1-q)$
+using Fact 2.1 of Jastrzębski–Marchwicki. Their Lemma 8.3 supplies
+the compact recurrence after rescaling. The complete small-ratio
+equality uses the exact variable-distance upper-band converse and
+the necessary symmetric truncation endpoints. This is partial
+progress on Problem 35, whose full range extends to $q<1/2$.
+[Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35) ·
+[Geometric Cantorval construction and small-ratio results](../Analysis/jastrzebski2026center.md)

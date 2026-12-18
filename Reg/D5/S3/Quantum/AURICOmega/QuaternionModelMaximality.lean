@@ -251,5 +251,88 @@ def bijective_of_hasFeatureRank_five_of_kappa_registration :
   familyRecord := none
   options := #[] }
 
+/-! The overlap of two of the unit quaternions `1, i, j, k`. -/
+namespace OverlapTable
+
+abbrev signature : Signature where
+  Params := Fin 4
+  State _ := Fin 4
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ i j => if i = j then (1 : ℝ) else 0) (fun e => nomatch e)
+
+def constant : Realization signature :=
+  realize signature (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ i j : Fin 4, ⟪(basis4 i : ℍ[ℝ]), (basis4 j : ℍ[ℝ])⟫_ℝ = r.readout () i j
+
+theorem rejected : ¬ arena.Law constant := by
+  intro h
+  have h0 : (if (0 : Fin 4) = 0 then (1 : ℝ) else 0) = 0 := (inner_basis4 0 0).symm.trans (h 0 0)
+  simp at h0
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  cases i
+  refine ⟨(0 : Fin 4), 0, 1, fun h => ?_⟩
+  have h' : (if (0 : Fin 4) = 0 then (1 : ℝ) else 0) = (if (0 : Fin 4) = 1 then (1 : ℝ) else 0) := h
+  simp at h'
+
+def source_registration : Registration arena (type_of% @inner_basis4) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@inner_basis4, constant, rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      exact ⟨constant, fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected⟩
+    · intro e
+      exact nomatch e
+  dependence := dependence
+
+end OverlapTable
+
+def inner_basis4_registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@inner_basis4) (Realization OverlapTable.signature) Unit Unit := {
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.QuaternionModelMaximality.inner_basis4_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.QuaternionModelMaximality.OverlapTable.source_registration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨OverlapTable.arena⟩
+  objectArena := .source ⟨OverlapTable.arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source OverlapTable.arena ⟨OverlapTable.source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize OverlapTable.signature (fun _ i j => if i = j then (1 : ℝ) else 0) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.QuaternionModelMaximality
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
+
+
 end
 end Reg.D5.S3.Quantum.AURICOmega.QuaternionModelMaximality
