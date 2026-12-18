@@ -343,7 +343,7 @@ private theorem fderiv_eval_single {ι : Type*} [Fintype ι] [DecidableEq ι]
     0 hPath
   simpa only [hBase, e] using hChain.unique hCoordinate
 
-private theorem pderiv_truncTotal {ι : Type*} [Fintype ι] (n : ℕ)
+theorem pderiv_truncTotal {ι : Type*} [Fintype ι] (n : ℕ)
     (p : MvPowerSeries ι ℝ) (i : ι) :
     (p.truncTotal (n + 1)).pderiv i = (MvPowerSeries.pderiv i p).truncTotal n := by
   ext d
