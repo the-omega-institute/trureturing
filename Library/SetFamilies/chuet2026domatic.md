@@ -32,6 +32,12 @@ Theorem 19 gives a polychromatic bound for hyperedges via a union-size condition
 by missing vertex–color pairs, with a particular color specified by each pair.
 [Versioned paper](https://arxiv.org/html/2606.02030v1)
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2606.02030
+
+Source: https://arxiv.org/abs/2606.02030v1
+
 ## Literature search
 
 Searches for the paper title, DOM-bounded split graphs, and balanced double stars covered arXiv, citation indexes, and public proof discussions. They found the cograph case and related cover decomposition arguments. The sources checked yielded no proof covering every r. Citation coverage was incomplete. [Preregistration and search scope](https://github.com/the-omega-institute/trureturing/issues/45341) · [Cograph case](https://arxiv.org/pdf/2606.02030v1#page=3) · [Cover decomposition](https://arxiv.org/pdf/1009.6144v3)
