@@ -76,7 +76,7 @@ $$\lambda_1\leq\lambda_2+\lambda_3, \lambda_2\leq\lambda_3+\lambda_1, \lambda_3\
 
 *Commentary.*
 
-For every complex amplitude psi with sum of |psi(i,j,k)|^2 equal to one, the smaller eigenvalues of the three one-qubit marginals satisfy all three triangle inequalities. No reality or symmetry assumption on psi is made. The proof is variational: 1 - lambda_1 is the maximum of the Rayleigh quotient of rho_1, attained by a top vector w. Applying a Lagrange identity and the Cauchy-Schwarz inequality to the contraction of psi with w, and the Rayleigh upper bounds for rho_2 and rho_3 at the induced vectors, gives 1 - lambda_1 >= 1 - lambda_2 - lambda_3. The cyclic relabelling of the qubits yields the other two inequalities. Higuchi, Sudbery and Szulc (2003), display (2), state the polygon inequalities for n qubits; this is the necessity direction for three qubits.
+For every complex amplitude psi with sum of |psi(i,j,k)|^2 equal to one, the smaller eigenvalues of the three one-qubit marginals satisfy all three triangle inequalities. Let μᵢ = 1 − λᵢ. Choose Rayleigh-maximizing unit vectors on qubits two and three and contract the amplitude against their tensor product. Lagrange’s identity bounds the squared contraction norm below by μ₂ + μ₃ − 1. Cauchy–Schwarz and the first marginal’s Rayleigh bound put it at most μ₁. Cyclic relabelling gives the other two inequalities. Higuchi, Sudbery and Szulc (2003), display (2), state the polygon inequalities for n qubits. This is the necessity direction for three qubits.
 
 ## References
 
