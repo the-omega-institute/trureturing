@@ -165,6 +165,33 @@ Lemma 8.2 and Theorem 8.4 on $q\le1/3$. For $n\ge3$ the variable-exponent
 reduction supplies the map criterion asked for in Problem 10.2 over its
 entire interval.
 
+## High ratios
+
+Theorem 8.1 excludes $b=q-q^2$ from the center for all $1/3<q<1/2$.
+In its high-ratio case it translates the central interval $I=(q,2b)$
+by $b$ and bounds the lengths of filled components. The Lean proof
+exhibits an explicit reflected even gap inside the same interval $I+b$.
+[Theorem 8.1](https://arxiv.org/html/2612.09143v1#S8.Thmtheorem1)
+
+Theorem 8.7(a) gives the full center $\{0\}$ on $[0.47,0.474]$.
+Problem 10.1 asks whether the center is trivial for $0.474<q<1/2$
+and reports three chains of 24, 42 and 9 triples giving the full
+center on $(0.474,0.485]$. Prior checks report companion coverage beyond
+$0.485$ and pointwise rational chains including $q=49/100$. The full
+extent of companion overlap and publication priority remain unverified.
+[Theorem 8.7(a)](https://arxiv.org/html/2612.09143v1#S8.Thmtheorem7) ·
+[Problem 10.1](https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1) ·
+[Authors’ companion](https://cantorvals.piojas.pl/results/problem-10-1/)
+
+Using the affine geometry in §2.2, the two-neighbor exclusion of
+Lemma 3.2 and the scale-down step in Lemma 3.8,
+`HighRatio.normalized_center_eq_singleton` gives a uniform translated-gap
+proof of the center $\{0\}$ on $[47/100,1/2)$.
+`HighRatio.literal_center_eq_singleton` uses positive scaling to give
+the same center for the literal adjoint of the one-based series in
+survey Problem 35.
+[Survey Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35)
+
 ## Verified locator
 
 - Fixed source: https://arxiv.org/abs/2612.09143v1
@@ -190,3 +217,7 @@ entire interval.
 - Problem 10.2, the center and variable exponent: https://arxiv.org/html/2612.09143v1#S10.Thmtheorem2
 - Section 12, interactive companion: https://arxiv.org/html/2612.09143v1#S12
 - Companion Problem 10.2 grid: https://cantorvals.piojas.pl/results/problem-10-2/
+- Lemma 3.2, exclusion from two gaps: https://arxiv.org/html/2612.09143v1#S3.Thmtheorem2
+- Lemma 3.8, scaling down: https://arxiv.org/html/2612.09143v1#S3.Thmtheorem8
+- Theorem 8.1, exclusion at q−q²: https://arxiv.org/html/2612.09143v1#S8.Thmtheorem1
+- Problem 10.1 and its finite reported coverage: https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1
