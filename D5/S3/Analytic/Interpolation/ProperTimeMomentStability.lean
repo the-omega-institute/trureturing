@@ -428,10 +428,8 @@ private theorem local_tail_mul_integrable {a b l r : ℝ}
     IntegrableOn (fun t => tail μ t * tail ν t) (Icc l r) := by
   have : IsFiniteMeasure (volume.restrict (Icc l r)) := ⟨by simp [Real.volume_Icc]⟩
   have bounds (q : Measure (Icc a b)) [IsFiniteMeasure q] (t : ℝ) :
-      0 ≤ tail q t ∧ tail q t ≤ q.real univ := by
-    refine ⟨integral_nonneg (fun x => step_nonneg t x.1), ?_⟩
-    rw [← show (∫ _x, (1 : ℝ) ∂q) = q.real univ by simp]
-    exact integral_mono (step_integrable q t) (integrable_const 1) (fun x => step_le_one t x.1)
+      0 ≤ tail q t ∧ tail q t ≤ q.real univ :=
+    ⟨tail_nonneg q t, tail_le q t⟩
   refine Integrable.of_bound ((tail_measurable μ).mul (tail_measurable ν)).aestronglyMeasurable
     (μ.real univ * ν.real univ) (ae_of_all _ (fun t => ?_))
   rw [Real.norm_of_nonneg (mul_nonneg (bounds μ t).1 (bounds ν t).1)]
