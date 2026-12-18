@@ -7,7 +7,7 @@ internal sealed class CycleChromaticPolynomialDocument : IScribeDocumentDefiniti
     private const string Prefix = "D5/S3/Combinatorics/Graph/Coloring/CycleChromaticPolynomial.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The ordinary chromatic polynomial of a cycle assembly is given by the normalized factor of each piece.",
+        "The ordinary chromatic polynomial of an edge-glued cycle assembly is x(x−1) times the product of the normalized attachment factors.",
         H("Edge-glued cycles at the clique threshold"),
         Blocks(
             Describe.Lean(
@@ -48,7 +48,7 @@ internal sealed class CycleChromaticPolynomialDocument : IScribeDocumentDefiniti
                 H("Endpoint, equality, and failure for the graph"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/zhangdong2026welsh")),
-                Blocks(Paragraph(Text("For real centers at least two, an odd number of odd pieces gives equality only at two. At most two squares give strict positivity for every real center at least two. A positive even number of odd pieces fails immediately to the right of two. In the all-even case outside the square exception the deficit is negative at 9/4. At two itself the deficit equals four when there are no odd pieces and zero otherwise."))),
+                Blocks(Paragraph(Text("For real centers at least two, an odd number of odd pieces gives equality only at two. For zero, one, or two attachments, all of them squares, the deficit is strictly positive at every real center at least two. A positive even number of odd pieces fails immediately to the right of two. In the all-even case outside the square exception the deficit is negative at 9/4. At two itself the deficit equals four when there are no odd pieces and zero otherwise."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cycle-clique-assembly"),
