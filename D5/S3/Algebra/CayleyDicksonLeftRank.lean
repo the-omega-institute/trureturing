@@ -234,28 +234,34 @@ private theorem two_signs {x y u v : Int}
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
     rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;> norm_num
 
+private theorem distinct_rows {n : Nat} (a b k : Index n) (hab : a ≠ b) :
+    xor a k ≠ xor b k := by
+  rw [xor_commute a k, xor_commute b k]
+  exact (xor_left_cancel k a b).not.mpr hab
+
+private theorem pair_dot {n : Nat} (a b k : Index n) (hab : a ≠ b) :
+    dot a b k (partner a b k) =
+      sign n a.val k.val * sign n b.val (partner a b k).val +
+        sign n b.val k.val * sign n a.val (partner a b k).val := by
+  have hr := distinct_rows a b k hab
+  rw [dot, entry, entry]
+  simp [basisCoeff, (paired_rows a b k).1, (paired_rows a b k).2, hr, Ne.symm hr]
+
+private theorem sym_dot {n : Nat} (a b k l : Index n) : dot a b k l = dot a b l k := by
+  apply (Int.cast_injective (α := ℚ))
+  rw [← actual_dot, ← actual_dot]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply]
+  exact Finset.sum_congr rfl (fun _ _ => mul_comm _ _)
+
 private theorem sparse_pair_geometry {n : Nat} (a b : Index n) (hab : a ≠ b) :
     (∀ k l, keep a b k = true → keep a b l = true →
       dot a b k l = if k = l then 2 else 0) ∧
     (∀ r k, keep a b (target a b k) = true ∧
       entry a b r k = coefficient a b k * entry a b r (target a b k)) := by
-  have rows (k : Index n) : xor a k ≠ xor b k := by
-    rw [xor_commute a k, xor_commute b k]
-    exact (xor_left_cancel k a b).not.mpr hab
-  have pair_dot (k : Index n) :
-      dot a b k (partner a b k) =
-        sign n a.val k.val * sign n b.val (partner a b k).val +
-          sign n b.val k.val * sign n a.val (partner a b k).val := by
-    rw [dot, entry, entry]
-    simp [basisCoeff, (paired_rows a b k).1, (paired_rows a b k).2, rows k, Ne.symm (rows k)]
+  have rows (k : Index n) := distinct_rows a b k hab
   have pair_signs (k : Index n) :=
     two_signs (sign_unit n a.val k.val) (sign_unit n b.val k.val)
       (sign_unit n b.val (partner a b k).val) (sign_unit n a.val (partner a b k).val)
-  have sym_dot (k l : Index n) : dot a b k l = dot a b l k := by
-    apply (Int.cast_injective (α := ℚ))
-    rw [← actual_dot, ← actual_dot]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply]
-    exact Finset.sum_congr rfl (fun _ _ => mul_comm _ _)
   have keep_iff (k : Index n) : keep a b k = true ↔
       k ≤ partner a b k ∨ (dot a b k (partner a b k) ≠ 2 ∧
         dot a b k (partner a b k) ≠ -2) := by
@@ -277,9 +283,9 @@ private theorem sparse_pair_geometry {n : Nat} (a b : Index n) (hab : a ≠ b) :
         · rcases (keep_iff _).mp hl with h' | h'
           · rw [paired_column] at h'
             exact (he (le_antisymm h h')).elim
-          · rwa [paired_column, sym_dot] at h'
+          · rwa [paired_column, sym_dot a b (partner a b k) k] at h'
         · exact h
-      rw [pair_dot] at hn ⊢
+      rw [pair_dot _ _ _ hab] at hn ⊢
       exact (pair_signs k).1.resolve_left hn.1 |>.resolve_left hn.2
     · have hcross := (pair_cross a b k l).not.mpr hp
       have hcross' := (pair_cross b a k l).not.mpr (by simpa [← partner_symm a b k] using hp)
@@ -294,7 +300,7 @@ private theorem sparse_pair_geometry {n : Nat} (a b : Index n) (hab : a ≠ b) :
       have hd : dot a b k (partner a b k) = 2 ∨ dot a b k (partner a b k) = -2 := by
         by_contra h
         exact hn ((keep_iff k).mpr (Or.inr ⟨fun e => h (.inl e), fun e => h (.inr e)⟩))
-      rw [pair_dot] at hd
+      rw [pair_dot _ _ _ hab] at hd
       obtain ⟨s1, s2⟩ := (pair_signs k).2 hd
       exact ⟨by simpa [target, hk] using hp, by
         simp only [target, coefficient, hk, Bool.false_eq_true, ↓reduceIte, scale,
@@ -365,22 +371,8 @@ private theorem card_retained {n : Nat} (i j : Index n) :
     have hn : ¬ partner a b (low k) ≤ low k := by
       rw [show partner a b (low k) = high (xor i (xor j k)) from partner_low i j k]
       exact not_le_of_gt (lower _ _)
-    have hcomm : dot a b (partner a b (low k)) (low k) =
-        dot a b (low k) (partner a b (low k)) := by
-      apply (Int.cast_injective (α := ℚ))
-      rw [← actual_dot, ← actual_dot]
-      simp only [Matrix.mul_apply, Matrix.transpose_apply]
-      exact Finset.sum_congr rfl (fun _ _ => mul_comm _ _)
-    have hex (v : Index (n+1)) : xor a v ≠ xor b v := by
-      rw [xor_commute a v, xor_commute b v]
-      exact (xor_left_cancel v a b).not.mpr (low_ne_high i j)
-    have hx : dot a b (low k) (partner a b (low k)) =
-        sign (n+1) a.val (low k).val * sign (n+1) b.val (partner a b (low k)).val +
-        sign (n+1) b.val (low k).val * sign (n+1) a.val (partner a b (low k)).val := by
-      rw [dot, entry, entry]
-      simp [basisCoeff, (paired_rows a b (low k)).1, (paired_rows a b (low k)).2,
-        hex, Ne.symm (hex (low k))]
-    simp only [keep, paired_column, hn, false_or, hcomm, decide_eq_true_eq, hx]
+    simp only [keep, paired_column, hn, false_or, sym_dot a b (partner a b (low k)) (low k),
+      decide_eq_true_eq, pair_dot a b (low k) (low_ne_high i j)]
     have h := (two_signs
       (sign_unit (n+1) a.val (low k).val) (sign_unit (n+1) b.val (low k).val)
       (sign_unit (n+1) b.val (partner a b (low k)).val)
@@ -717,30 +709,16 @@ private noncomputable def encEquiv : Bits ≃ CayleyDicksonRank.Index 3 :=
     refine ⟨fun _ _ h => enc_injective (congrArg Fin.val h), ?_⟩
     simp)
 
-private theorem partner_high (a b p : Bits) :
-    CayleyDicksonRank.xor (CayleyDicksonRank.low (encEquiv a))
-      (CayleyDicksonRank.xor (CayleyDicksonRank.high (encEquiv b))
-        (CayleyDicksonRank.low (encEquiv p))) =
-      CayleyDicksonRank.high (encEquiv (a + b + p)) := by
-  have lowEq (x : Bits) : BitVec.ofFin (CayleyDicksonRank.low (encEquiv x)) =
-      (encBV x).cons false := by
-    apply BitVec.eq_of_toNat_eq
-    change enc x = ((encBV x).cons false).toNat
-    rw [BitVec.toNat_cons', encBV_toNat]
-    exact (Nat.zero_add _).symm
-  have highEq (x : Bits) : BitVec.ofFin (CayleyDicksonRank.high (encEquiv x)) =
-      (encBV x).cons true := by
-    apply BitVec.eq_of_toNat_eq
-    change 8 + enc x = ((encBV x).cons true).toNat
-    rw [BitVec.toNat_cons', encBV_toNat]
-    rfl
-  apply (BitVec.toFin_inj (w := 4)).mpr
-  change (BitVec.ofFin (CayleyDicksonRank.low (encEquiv a)) ^^^
-     (BitVec.ofFin (CayleyDicksonRank.high (encEquiv b)) ^^^
-      BitVec.ofFin (CayleyDicksonRank.low (encEquiv p)))) =
-     BitVec.ofFin (CayleyDicksonRank.high (encEquiv (a+b+p)))
-  rw [lowEq, highEq, lowEq, highEq]
-  simp [encBV_add, BitVec.xor_assoc]
+private theorem encode_pair {n : ℕ} {A : Type} [Add A] (e : A ≃ Index n)
+    (code : A → BitVec n) (hval : ∀ x, BitVec.ofFin (e x) = code x)
+    (hadd : ∀ x y, code (x+y) = code x ^^^ code y) (a b p : A) :
+    partner (low (e a)) (high (e b)) (low (e p)) = high (e (a+b+p)) := by
+  rw [partner_low]
+  congr 1
+  apply congrArg BitVec.toFin
+  change BitVec.ofFin (e a) ^^^ (BitVec.ofFin (e b) ^^^ BitVec.ofFin (e p)) =
+    BitVec.ofFin (e (a+b+p))
+  simp [hval, hadd, BitVec.xor_assoc]
 
 private abbrev TwoBits := F × F
 
@@ -829,11 +807,7 @@ private theorem paired_dot_zero_iff {n : Nat} (a b k : Index n) (hab : a ≠ b) 
       sign n a.val k.val * sign n b.val k.val * sign n b.val p.val * sign n a.val p.val = -1 :=
   by
     dsimp only
-    have hr : xor a k ≠ xor b k := by
-      rw [xor_commute a k, xor_commute b k]
-      exact (xor_left_cancel k a b).not.mpr hab
-    simp only [dot, entry, basisCoeff, (paired_rows a b k).1, (paired_rows a b k).2]
-    simp only [hr, Ne.symm hr, ↓reduceIte, zero_add, add_zero]
+    rw [pair_dot a b k hab]
     rcases sign_unit n a.val k.val with h₁ | h₁ <;>
       rcases sign_unit n b.val k.val with h₂ | h₂ <;>
       rcases sign_unit n b.val (partner a b k).val with h₃ | h₃ <;>
@@ -846,18 +820,9 @@ private theorem oct_dot_zero (i j k : Index 2) :
   obtain ⟨a,rfl⟩ := encEquiv2.surjective i
   obtain ⟨b,rfl⟩ := encEquiv2.surjective j
   obtain ⟨p,rfl⟩ := encEquiv2.surjective k
-  have hv (x : TwoBits) : BitVec.ofFin (encEquiv2 x) = encBV2 x := by
-    apply BitVec.eq_of_toNat_eq
-    change enc2Pair x = (encBV2 x).toNat
-    rw [encBV2_toNat]
-  have hx : xor (encEquiv2 a) (xor (encEquiv2 b) (encEquiv2 p)) =
-      encEquiv2 (a+b+p) := by
-    apply congrArg BitVec.toFin
-    change BitVec.ofFin (encEquiv2 a) ^^^ (BitVec.ofFin (encEquiv2 b) ^^^
-      BitVec.ofFin (encEquiv2 p)) = BitVec.ofFin (encEquiv2 (a+b+p))
-    simp [hv, encBV2_add, BitVec.xor_assoc]
   apply (paired_dot_zero_iff _ _ _ (low_ne_high _ _)).2
-  rw [partner_low, hx]
+  rw [encode_pair encEquiv2 encBV2 (fun x => BitVec.eq_of_toNat_eq (encBV2_toNat x).symm)
+    encBV2_add]
   exact paired_sign2 a b p
 
 private theorem card_oct (i j : Index 2) : (retained (low i) (high j)).card = 8 := by
@@ -871,9 +836,8 @@ private theorem sed_dot_zero (a b p : Bits) :
     det p a b = 0 := by
   apply Iff.trans (paired_dot_zero_iff (low (encEquiv a)) (high (encEquiv b))
     (low (encEquiv p)) (low_ne_high _ _))
-  have hp : partner (low (encEquiv a)) (high (encEquiv b)) (low (encEquiv p)) =
-      high (encEquiv (a+b+p)) := partner_high a b p
-  rw [hp]
+  rw [encode_pair encEquiv encBV (fun x => BitVec.eq_of_toNat_eq (encBV_toNat x).symm)
+    encBV_add]
   change sign 4 (enc a) (enc p) * sign 4 (8 + enc b) (enc p) *
       sign 4 (8 + enc b) (8 + enc (a+b+p)) * sign 4 (enc a) (8 + enc (a+b+p)) = -1 ↔
     det p a b = 0
@@ -921,58 +885,21 @@ private theorem sedenion_count :
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2)).card = 42 ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => !exceptional ij.1 ij.2)).card = 22 := by
   let nonzero : Finset (Index 3) := Finset.univ.erase 0
-  let diagonal := nonzero.image (fun i => (i, i))
-  have diagonal_subset : diagonal ⊆ nonzero.product nonzero := by
-    intro pair h
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp h
-    exact Finset.mem_product.mpr ⟨hi, hi⟩
-  have diagonal_card : diagonal.card = nonzero.card :=
-    Finset.card_image_of_injective nonzero (fun _ _ h => congrArg Prod.fst h)
   have nonzero_card : nonzero.card = 7 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
     rfl
-  have filter_eq :
-      Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2) =
-        nonzero.product nonzero \ diagonal := by
-    ext ⟨i, j⟩
-    have hdiag : (i, j) ∈ diagonal ↔ i = j ∧ i ∈ nonzero := by
-      constructor
-      · intro h
-        obtain ⟨x, hx, he⟩ := Finset.mem_image.mp h
-        cases he
-        exact ⟨rfl, hx⟩
-      · rintro ⟨rfl, hi⟩
-        exact Finset.mem_image.mpr ⟨i, hi, rfl⟩
-    have hp : (i, j) ∈ nonzero.product nonzero ↔ i ∈ nonzero ∧ j ∈ nonzero :=
-      Finset.mem_product
-    rw [Finset.mem_filter, Finset.mem_sdiff, hdiag, hp]
-    have hm (a : Index 3) : a ∈ nonzero ↔ a ≠ 0 := by simp [nonzero]
-    simp only [hm, Finset.mem_univ, true_and, exceptional, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, hj, hij⟩
-      exact ⟨⟨hi, hj⟩, fun hd => hij hd.1⟩
-    · rintro ⟨⟨hi, hj⟩, h⟩
-      exact ⟨hi, hj, fun hij => h ⟨hij, hi⟩⟩
-  have hex :
-      (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2)).card = 42 := by
-    have hp : (nonzero.product nonzero).card = nonzero.card * nonzero.card :=
-      Finset.card_product _ _
-    rw [filter_eq, Finset.card_sdiff_of_subset diagonal_subset, hp,
-      diagonal_card, nonzero_card]
+  let predicate (ij : Index 3 × Index 3) := exceptional ij.1 ij.2 = true
+  have filter_eq : Finset.univ.filter predicate = nonzero.offDiag := by
+    ext ij
+    simp [predicate, exceptional, nonzero, Finset.mem_offDiag]
+  have hex : (Finset.univ.filter predicate).card = 42 := by
+    rw [filter_eq, Finset.offDiag_card, nonzero_card]
   refine ⟨hex, ?_⟩
-  have hpart := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-    (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2 = true)
+  have hpart := Finset.card_filter_add_card_filter_not (s := Finset.univ) predicate
   rw [hex, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hpart
-  change 42 + (Finset.univ.filter
-    (fun ij : Index 3 × Index 3 => ¬ exceptional ij.1 ij.2 = true)).card = 64 at hpart
-  have hrest :
-    (Finset.univ.filter (fun ij : Index 3 × Index 3 => ¬ exceptional ij.1 ij.2 = true)).card =
-      22 := by omega
-  have heq : (fun ij : Index 3 × Index 3 => (!exceptional ij.1 ij.2) = true) =
-      (fun ij => ¬ exceptional ij.1 ij.2 = true) := by
-    funext ij
-    cases exceptional ij.1 ij.2 <;> simp
-  simpa only [heq] using hrest
+  change 42 + (Finset.univ.filter (fun ij => ¬ predicate ij)).card = 64 at hpart
+  have hrest : (Finset.univ.filter (fun ij => ¬ predicate ij)).card = 22 := by omega
+  simpa [predicate] using hrest
 
 private theorem sedenion_nullity (i j : Index 3) :
     Module.finrank ℚ (LinearMap.ker (left (low i) (high j)).mulVecLin) =
@@ -986,50 +913,19 @@ private theorem sedenion_nullity (i j : Index 3) :
 
 private theorem sedenion_zero_divisor (r : Index 4) :
     left (1 : Index 4) 10 r 4 - left (1 : Index 4) 10 r 15 = 0 := by
-  have h14 : xor (1 : Index 4) 4 = 5 := rfl
-  have h104 : xor (10 : Index 4) 4 = 14 := rfl
-  have h115 : xor (1 : Index 4) 15 = 14 := rfl
-  have h1015 : xor (10 : Index 4) 15 = 5 := rfl
-  have s14 : sign 4 (1 : Index 4).val (4 : Index 4).val = 1 := rfl
-  have s104 : sign 4 (10 : Index 4).val (4 : Index 4).val = -1 := rfl
-  have s115 : sign 4 (1 : Index 4).val (15 : Index 4).val = -1 := rfl
-  have s1015 : sign 4 (10 : Index 4).val (15 : Index 4).val = 1 := rfl
   apply sub_eq_zero.mpr
-  simp only [left, entry, basisCoeff, h14, h104, h115, h1015, s14, s104, s115, s1015]
+  change (((if r = 5 then 1 else 0) + (if r = 14 then -1 else 0) : Int) : ℚ) =
+    (((if r = 14 then -1 else 0) + (if r = 5 then 1 else 0) : Int) : ℚ)
   exact congrArg (fun z : Int => (z : ℚ)) (add_comm _ _)
-
-private theorem zero_divisor_vector :
-    let v : Index 4 → ℚ := fun k => if k = 4 then 1 else if k = 15 then -1 else 0
-    v ≠ 0 ∧ left (1 : Index 4) 10 *ᵥ v = 0 := by
-  dsimp only
-  refine ⟨?_, ?_⟩
-  · intro h
-    have h4 := congrFun h (4 : Index 4)
-    norm_num at h4
-  · funext r
-    change (∑ k, left (1 : Index 4) 10 r k *
-      (if k = 4 then 1 else if k = 15 then -1 else 0)) = 0
-    have h : ∀ k : Index 4,
-        (if k = 4 then (1 : ℚ) else if k = 15 then -1 else 0) =
-        (if k = 4 then 1 else 0) + (if k = 15 then -1 else 0) := by
-      intro k
-      by_cases h4 : k = 4
-      · subst k; norm_num
-      · simp [h4]
-    simp only [h, mul_add, Finset.sum_add_distrib, mul_ite, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_one, mul_neg_one, ← sub_eq_add_neg]
-    exact sedenion_zero_divisor r
 
 private theorem signed_zero_product :
     multiply (axis (1 : Index 4) + axis 10) (axis 4 - axis 15) = 0 := by
-  rw [← left_is_multiply]
-  have hv : axis (4 : Index 4) - axis 15 =
-      (fun k => if k = 4 then (1 : ℚ) else if k = 15 then -1 else 0) := by
-    funext k
-    by_cases h : k = 4
-    · subst k; norm_num [axis]
-    · by_cases h' : k = 15 <;> simp [axis, h, h']
-  exact hv ▸ zero_divisor_vector.2
+  have haxis (k : Index 4) : axis k = Pi.single k (1 : ℚ) := by
+    ext r
+    simp [axis, Pi.single_apply]
+  rw [← left_is_multiply, haxis, haxis, Matrix.mulVec_sub, Matrix.mulVec_single_one,
+    Matrix.mulVec_single_one]
+  exact funext sedenion_zero_divisor
 
 private theorem tensor_rank
     {M N P Q : Type} [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [AddCommGroup Q]
@@ -1071,22 +967,14 @@ private theorem tensor_cube_nullity (i j : Index 3) :
   have dimension : Module.finrank ℚ T = 4096 := by
     norm_num [T, V, Module.finrank_tensorProduct, Module.finrank_fintype_fun_eq_card]
   have : Module.Finite ℚ T := Module.finite_of_finrank_eq_succ (n := 4095) dimension
-  have h := LinearMap.finrank_range_add_finrank_ker (K := ℚ) (V := T) (V₂ := T)
-    (TensorProduct.map
-      (TensorProduct.map (left (low i) (high j)).mulVecLin (left (low i) (high j)).mulVecLin)
-      (left (low i) (high j)).mulVecLin)
-  rw [tensor_cube_rank i j, dimension] at h
   let f : V →ₗ[ℚ] V := (left (low i) (high j)).mulVecLin
-  let k := Module.finrank ℚ (LinearMap.ker (TensorProduct.map (TensorProduct.map f f) f))
-  change (if exceptional i j then 1728 else 4096) + k = 4096 at h
-  change k = (if exceptional i j then 2368 else 0)
-  let rank := if exceptional i j then 1728 else 4096
-  calc
-    k = rank + k - rank := (Nat.add_sub_cancel_left rank k).symm
-    _ = 4096 - rank := congrArg (fun n => n - rank) h
-    _ = (if exceptional i j then 2368 else 0) := by
-      dsimp only [rank]
-      cases exceptional i j <;> rfl
+  let triple : T →ₗ[ℚ] T := TensorProduct.map (TensorProduct.map f f) f
+  change Module.finrank ℚ triple.ker = _
+  have h := LinearMap.finrank_range_add_finrank_ker (K := ℚ) (V := T) (V₂ := T) triple
+  have hr : Module.finrank ℚ triple.range = _ := tensor_cube_rank i j
+  rw [hr, dimension] at h
+  cases hcase : exceptional i j <;> simp only [hcase, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;>
+    omega
 
 /-- Rank, nullity, signed zero product and tensor rank in the sixteen-dimensional
 doubling. The indices 0 and the equal-index pairs are the full-rank cases. -/
