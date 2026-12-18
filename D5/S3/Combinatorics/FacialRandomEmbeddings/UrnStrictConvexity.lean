@@ -14,6 +14,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+import Mathlib.RingTheory.Polynomial.Pochhammer
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
@@ -27,31 +28,33 @@ def rise (s : ℚ) : ℕ → ℚ
   | 0 => 1
   | n+1 => rise s n * (s+n)
 
-theorem fall_left (s : ℚ) (n : ℕ) :
-    fall (s+1) (n+1) = (s+1)*fall s n := by
+private theorem fall_eq_pochhammer (s : ℚ) (n : ℕ) :
+    fall s n = (descPochhammer ℚ n).eval s := by
   induction n with
   | zero => simp [fall]
   | succ n ih =>
-    simp only [fall, Nat.cast_succ] at ih ⊢
-    rw [← mul_assoc]
-    have hz : s + 1 - (↑n + 1) = s-↑n := by ring
-    rw [hz, ← ih]
+    rw [fall, descPochhammer_succ_eval, ih]
+
+private theorem rise_eq_pochhammer (s : ℚ) (n : ℕ) :
+    rise s n = (ascPochhammer ℚ n).eval s := by
+  induction n with
+  | zero => simp [rise]
+  | succ n ih =>
+    rw [rise, ascPochhammer_succ_eval, ih]
+
+theorem fall_left (s : ℚ) (n : ℕ) :
+    fall (s+1) (n+1) = (s+1)*fall s n := by
+  rw [fall_eq_pochhammer, fall_eq_pochhammer, descPochhammer_succ_left]
+  simp
 
 theorem rise_left (d : ℚ) (n : ℕ) :
     rise d (n+1) = d*rise (d+1) n := by
-  induction n with
-  | zero => simp [rise]
-  | succ n ih =>
-    change rise d (n+1)*(d+↑(n+1)) = d*(rise (d+1) n*(d+1+↑n))
-    rw [ih, Nat.cast_succ]
-    ring
+  rw [rise_eq_pochhammer, rise_eq_pochhammer, ascPochhammer_succ_left]
+  simp
 
 theorem rise_pos {d : ℚ} (hd : 0<d) (n : ℕ) : 0<rise d n := by
-  induction n with
-  | zero => simp [rise]
-  | succ n ih =>
-    change 0<rise d n*(d+n)
-    exact mul_pos ih (add_pos_of_pos_of_nonneg hd (Nat.cast_nonneg _))
+  rw [rise_eq_pochhammer]
+  exact ascPochhammer_pos n d hd
 
 /-- The exact one-step secant of a normalized falling/rising hypergeometric
 term in the variable s/d, with ambient s+d fixed. No asymptotics. -/
@@ -81,23 +84,12 @@ theorem adjacent_secant (s d : ℚ) (hd : 1<d) (n : ℕ) :
 
 /-- Literal falling factorials at natural arguments vanish past the last mark. -/
 theorem fall_zero {s n : ℕ} (h : s<n) : fall (s:ℚ) n = 0 := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    change fall (s:ℚ) n*((s:ℚ)-n)=0
-    by_cases he : s=n
-    · subst n; simp
-    · rw [ih (by omega),zero_mul]
+  rw [fall_eq_pochhammer, descPochhammer_eval_eq_descFactorial, Nat.descFactorial_of_lt h,
+    Nat.cast_zero]
 
 theorem fall_cast_nonneg (s n : ℕ) : 0≤fall (s:ℚ) n := by
-  induction n with
-  | zero => simp [fall]
-  | succ n ih =>
-    by_cases h : s<n+1
-    · rw [fall_zero h]
-    have hh : (n:ℚ)≤s := by exact_mod_cast (show n≤s by omega)
-    change 0≤fall (s:ℚ) n*((s:ℚ)-n)
-    exact mul_nonneg ih (sub_nonneg.mpr hh)
+  rw [fall_eq_pochhammer, descPochhammer_eval_eq_descFactorial]
+  exact Nat.cast_nonneg _
 
 theorem fall_clip (s n : ℕ) :
     fall (s:ℚ) (n+1) = fall (s:ℚ) n * max ((s:ℚ)-n) 0 := by
