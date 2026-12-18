@@ -102,7 +102,11 @@ variable {I K : Type*} [Fintype I] [Fintype K] [DecidableEq I]
 private theorem diagonal_image (A : K → Matrix I I ℂ) (x : I → ℝ) (r : I) :
     image A (Matrix.diagonal fun j => (x j : ℂ)) r r =
       ↑(∑ j, columnMass A r j * x j) := by
-  change MatrixMap.of_kraus A A (Matrix.diagonal fun j => (x j : ℂ)) r r = _
+  have action :
+      MatrixMap.of_kraus A A (Matrix.diagonal fun j => (x j : ℂ)) =
+        image A (Matrix.diagonal fun j => (x j : ℂ)) := by
+    simp only [MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk, image]
+  rw [← action]
   rw [D5.S3.Quantum.Measurement.DiagonalKrausInstrumentFactorization.diagonal_entry_expansion]
   simp only [columnMass, Complex.ofReal_sum, Complex.ofReal_mul]
   apply Finset.sum_congr rfl
