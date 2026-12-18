@@ -1,4 +1,4 @@
-# The exact-half exclusion and four signed pivots
+# The exact-half exclusion and a physical filter of at most four signed pivots
 
 ## Abstract
 
@@ -42,7 +42,7 @@ The Bézout factor is positive in this range, so M and C cannot both vanish. Wen
 
 ## The physical one-swap chart
 
-Fix the four distinct rays of the rank-two source Gram H. The actual product Gram G has rank three, the projective companion is invertible, the four coherent phases are distinct, and the stationary tester genuinely norms the error with full support. The error satisfies 0 < δ < 1/4. Consider the improper involution fixing labels 1 and 2 and interchanging labels 3 and 4.
+The physical necessary filter is a written consequence of the fixed-frame theorem below, conditional on the stationary-chart transport and the proper-stabilizer exclusion. Fix the four distinct rays of the rank-two source Gram H. The actual product Gram G has rank three, the projective companion is invertible, the four coherent phases are distinct, and the stationary tester genuinely norms the error with full support. The error satisfies 0 < δ < 1/4. Consider the improper involution fixing labels 1 and 2 and interchanging labels 3 and 4.
 
 Oppositely rephase the conjugate-permuted product Gram by the monomial gauge of the source. At fixed H this is a genuinely coherent comparator at the same δ. The stationarity slack comparison fixes its null ray and fixed-kernel uniqueness fixes the product Gram, hence also the actual joint readout K = H ∘ G. In real frames the source and companion vectors at 1 and 2 are real and the vectors at 4 conjugate those at 3. The coherent phase vector can be gauged to q = (1, −1, ζ, conj ζ). Conjugation fixes the first two ray labels and pairs the other two. The two fixed phases are real after a common phase change and their distinctness forces opposite signs. The twist and its conjugate agree projectively on three distinct source rays, so their projective class has a real representative.
 
@@ -68,7 +68,7 @@ The reported exact-half derivation in issue #39256 uses a discriminant parameter
 
 In the discriminant comparison suppose W ≠ 0, H ≠ 0, A² = W², 2AB = 0, B² + 2AC = 2Wf − 4H, and C² = f², with these letters denoting scalar coefficients. Then A ≠ 0, B = 0 and (AC)² = (Wf)². Applying Mathlib's eq_or_eq_neg_of_sq_eq_sq gives AC = Wf or AC = −Wf. The first case forces H = 0. The second gives H = Wf. This application uses the original ordered-field hypotheses.
 
-**Theorem 1.4 (Two errors and at most two signed scales per error in a fixed normalized frame).**
+**Theorem 1.4 (At most two errors and at most one nonzero signed scale per error in a fixed normalized frame).**
 
 Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/OneSwapExactHalf.chart_pivot_filter`
 
@@ -78,7 +78,11 @@ Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/OneSwapExactHalf.chart_p
 
 *Commentary.*
 
-The residual has at most two roots in v. On 0 < u < 1 the inverse is δ = (1 − 2x²√v)/2. For each δ the nonzero sum quadratic has at most two real roots. This gives at most four signed pivots. Lean checks the fixed-frame algebra and the cardinality bound. The written transport from the stationary physical chart, the remaining oriented equation and tester, the double-swap chart, and general RT retain their separate mathematical obligations.
+Fix any x ∈ ℝ and A, B ∈ ℂ with 1/2 < x < 1, A ≠ 0, B ≠ 0, |A|² + |B|² + 2x Re(A conj B) = 1, and |A|² ≠ |B|². Use U = (A + xB)² and V = (xA + B)², and the modulus equations P and Q defined above with u(δ) = (1 − 2δ)/(2x²). There exists a finite set of real errors of cardinality at most two. For every real δ there exists a finite set of real scales of cardinality at most one. Every real r with 0 < u(δ) < 1, r ≠ 0, P(δ,r) = 0, and Q(δ,r) = 0 satisfies δ ∈ errors and r ∈ scales. Either sign of a nonzero real scale is allowed. Equal coefficient norms lie outside this theorem's hypotheses.
+
+The nonzero residual has at most two roots in v. On 0 < u < 1 the inverse is δ = (1 − 2x²√v)/2. At a common root, S₂(P − Q) − D₂(P + Q) gives (S₂D₁ − S₁D₂)r + (S₂D₀ − S₀D₂) = 0. Its constant term is 2αβwu(qcross − p)(1 − u²), which is nonzero in an inhabited solution fiber. The linear coefficient must then also be nonzero, so the fiber has at most one scale. Empty solution fibers require no scale.
+
+This implies the original necessary bound of at most two errors and at most four signed pivots for each fixed admissible physical source, conditional on the written transport. The stationary comparison, real-frame transport, proper-stabilizer exclusion, discriminant identification and literal substitutions into M and C remain open in Lean. The oriented equality, phase, rank, invertibility and full-support tester conditions still apply to physical candidates. The double-swap chart and general RT remain open.
 
 ## References
 

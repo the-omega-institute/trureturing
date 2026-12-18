@@ -247,12 +247,6 @@ private theorem residual_degree_le (F : SourceFrame) : F.residual.natDegree ≤ 
   · exact (natDegree_C_mul_le _ _).trans (by simp)
   · exact natDegree_mul_le.trans (Nat.add_le_add (affine_degree_le _ _) (affine_degree_le _ _))
 
-private theorem quadratic_degree_le (a b c : ℝ) :
-    (affine a b + Polynomial.C c * X^2).natDegree ≤ 2 := by
-  refine (natDegree_add_le _ _).trans ?_
-  exact max_le ((affine_degree_le _ _).trans (by decide))
-    ((natDegree_C_mul_le _ _).trans (by simp))
-
 private theorem roots_card_le_two {f : ℝ[X]} (hf : f.natDegree ≤ 2) :
     f.roots.toFinset.card ≤ 2 :=
   (Multiset.toFinset_card_le _).trans ((card_roots' f).trans hf)
@@ -262,22 +256,6 @@ private theorem u_delta (F : SourceFrame) (δ : ℝ) (hx : F.x ≠ 0) :
   unfold SourceFrame.u
   field_simp
   ring
-
-private theorem nonzero_in_r (F : SourceFrame) (u : ℝ)
-    (hA : F.A ≠ 0) (hB : F.B ≠ 0) (hu : 0 < u) (hu' : u < 1)
-    (hpq : F.p ≠ F.q) :
-    affine (F.S₀ u) (F.S₁ u) + Polynomial.C (F.S₂ u) * X^2 ≠ 0 := by
-  intro h
-  have h0 := congrArg (fun f : ℝ[X] => f.eval 0) h
-  have h1 := congrArg (fun f : ℝ[X] => f.eval 1) h
-  have hm := congrArg (fun f : ℝ[X] => f.eval (-1)) h
-  simp [affine] at h0 h1 hm
-  have h2 : F.S₂ u = 0 := by linarith only [h0,h1,hm]
-  have ha := (mul_eq_zero.mp h0).resolve_left (normSq_pos.mpr hA).ne'
-  have hb := (mul_eq_zero.mp h2).resolve_left (normSq_pos.mpr hB).ne'
-  have hfac : (F.p - F.q) * (1 - u^2)=0 := by linarith only [ha,hb]
-  have hv : 0 < 1 - u^2 := by nlinarith [mul_pos hu (sub_pos.mpr hu')]
-  exact hpq (sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_right hv.ne'))
 
 private theorem profile_ne_zero (F : SourceFrame) (hx : 1 / 2 < F.x) (hx' : F.x < 1)
     (hunit : F.α + F.β + 2 * F.x * F.g = 1) : F.w ≠ 0 ∨ F.j ≠ 0 := by
@@ -348,12 +326,12 @@ private theorem norm_pos (F : SourceFrame) (u r : ℝ) (hu : 0 < u) (hu' : u < 1
     (mul_pos (mul_pos hv (normSq_pos.mpr hB)) (sq_pos_of_ne_zero hr))
 
 /-- A fixed source with distinct crossed intensities and nonzero difference profile has
-at most two errors and at most two signed scales per error in the interior chart. -/
+at most two errors and at most one signed scale per error in the interior chart. -/
 private theorem chart_pivot_filter_profile (F : SourceFrame)
     (hx : F.x ≠ 0) (hA : F.A ≠ 0) (hB : F.B ≠ 0)
     (hpq : normSq F.U ≠ normSq F.V) (hw : F.w ≠ 0) (hj : F.j ≠ 0) :
     ∃ errors : Finset ℝ, errors.card ≤ 2 ∧
-      ∀ δ : ℝ, ∃ scales : Finset ℝ, scales.card ≤ 2 ∧
+      ∀ δ : ℝ, ∃ scales : Finset ℝ, scales.card ≤ 1 ∧
         ∀ r : ℝ, 0 < F.u δ → F.u δ < 1 → F.P δ r = 0 → F.Q δ r = 0 →
           δ ∈ errors ∧ r ∈ scales := by
   classical
@@ -361,24 +339,45 @@ private theorem chart_pivot_filter_profile (F : SourceFrame)
   refine ⟨F.residual.roots.toFinset.image fromSquare,
     Finset.card_image_le.trans (roots_card_le_two (F.residual_degree_le)), ?_⟩
   intro δ
-  by_cases hu : 0 < F.u δ ∧ F.u δ < 1
-  · let f := affine (F.S₀ (F.u δ)) (F.S₁ (F.u δ)) + Polynomial.C (F.S₂ (F.u δ)) * X^2
-    refine ⟨f.roots.toFinset, roots_card_le_two (quadratic_degree_le _ _ _), ?_⟩
-    intro r hu₀ hu₁ hP hQ
-    constructor
-    · apply Finset.mem_image.mpr
-      refine ⟨(F.u δ)^2, Multiset.mem_toFinset.mpr
+  by_cases h : ∃ r : ℝ, 0 < F.u δ ∧ F.u δ < 1 ∧ F.P δ r = 0 ∧ F.Q δ r = 0
+  · obtain ⟨r₀, hu₀, hu₁, hP₀, hQ₀⟩ := h
+    let u := F.u δ
+    have herror : δ ∈ F.residual.roots.toFinset.image fromSquare := by
+      apply Finset.mem_image.mpr
+      refine ⟨u^2, Multiset.mem_toFinset.mpr
         ((mem_roots (F.residual_ne_zero hA hB hw hj hpq)).mpr
-          (F.residual_root δ r hx hA hB hu₁ hu₀ hP hQ)), ?_⟩
+          (F.residual_root δ r₀ hx hA hB hu₁ hu₀ hP₀ hQ₀)), ?_⟩
       dsimp [fromSquare]
       rw [Real.sqrt_sq hu₀.le]
       exact F.u_delta δ hx
-    · apply Multiset.mem_toFinset.mpr
-      apply (mem_roots (F.nonzero_in_r (F.u δ) hA hB hu₀ hu₁ hpq)).mpr
-      have h := (F.sum_diff δ r hx).1
-      rw [hP,hQ,add_zero] at h
-      simpa [IsRoot, f, affine, add_assoc] using h.symm
-  · exact ⟨∅, by simp, fun _ h₀ h₁ => (hu ⟨h₀,h₁⟩).elim⟩
+    let slope := F.S₂ u * F.D₁ u - F.S₁ u * F.D₂ u
+    let intercept := F.S₂ u * F.D₀ u - F.S₀ u * F.D₂ u
+    have eliminate (r : ℝ) (hP : F.P δ r = 0) (hQ : F.Q δ r = 0) :
+        slope * r + intercept = 0 := by
+      obtain ⟨hS, hD⟩ := F.sum_diff δ r hx
+      rw [hP, hQ, add_zero] at hS
+      rw [hP, hQ, sub_zero] at hD
+      dsimp only [slope, intercept, u]
+      linear_combination F.D₂ u * hS - F.S₂ u * hD
+    have hintercept : intercept ≠ 0 := by
+      have hfactor : intercept = 2 * F.α * F.β * F.w * u * (F.q - F.p) * (1 - u^2) := by
+        dsimp only [intercept, S₂, D₀, S₀, D₂]
+        ring
+      have hv : 0 < 1 - u^2 := by nlinarith [mul_pos hu₀ (sub_pos.mpr hu₁)]
+      rw [hfactor]
+      have hnorms : 2 * F.α * F.β ≠ 0 :=
+        (mul_pos (mul_pos (by norm_num) (normSq_pos.mpr hA)) (normSq_pos.mpr hB)).ne'
+      exact mul_ne_zero
+        (mul_ne_zero (mul_ne_zero (mul_ne_zero hnorms hw) hu₀.ne') (sub_ne_zero.mpr hpq.symm))
+        hv.ne'
+    have hroot := eliminate r₀ hP₀ hQ₀
+    have hslope : slope ≠ 0 := by
+      intro hs
+      exact hintercept (by simpa [hs] using hroot)
+    refine ⟨{r₀}, by simp, fun r _ _ hP hQ => ⟨herror, Finset.mem_singleton.mpr ?_⟩⟩
+    apply mul_left_cancel₀ hslope
+    linarith only [eliminate r hP hQ, hroot]
+  · exact ⟨∅, by simp, fun r hu₀ hu₁ hP hQ => (h ⟨r, hu₀, hu₁, hP, hQ⟩).elim⟩
 
 private theorem crossed_intensities_ne (F : SourceFrame) (hx : 1 / 2 < F.x) (hx' : F.x < 1)
     (hAB : normSq F.A ≠ normSq F.B) : normSq F.U ≠ normSq F.V := by
@@ -405,13 +404,13 @@ private theorem crossed_intensities_ne (F : SourceFrame) (hx : 1 / 2 < F.x) (hx'
   exact hAB (sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_left hpos.ne'))
 
 /-- For a fixed normalized source frame with unequal coefficient norms, the two
-real equations allow at most two errors and at most two signed pivots per error. -/
+real equations allow at most two errors and at most one nonzero signed scale per error. -/
 theorem chart_pivot_filter (F : SourceFrame)
     (hx : 1 / 2 < F.x) (hx' : F.x < 1) (hA : F.A ≠ 0) (hB : F.B ≠ 0)
     (hunit : normSq F.A + normSq F.B + 2 * F.x * (F.A * conj F.B).re = 1)
     (hAB : normSq F.A ≠ normSq F.B) :
     ∃ errors : Finset ℝ, errors.card ≤ 2 ∧
-      ∀ δ : ℝ, ∃ scales : Finset ℝ, scales.card ≤ 2 ∧
+      ∀ δ : ℝ, ∃ scales : Finset ℝ, scales.card ≤ 1 ∧
         ∀ r : ℝ, 0 < F.u δ → F.u δ < 1 → r ≠ 0 → F.P δ r = 0 → F.Q δ r = 0 →
           δ ∈ errors ∧ r ∈ scales := by
   classical
