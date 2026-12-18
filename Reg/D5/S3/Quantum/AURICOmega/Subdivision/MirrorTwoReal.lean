@@ -152,7 +152,8 @@ private def rejected : Realization family :=
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {lam : ℝ}, 2 ≤ 3 * Algebra.norm ℚ (AdjoinSimple.gen ℚ lam - 1) →
+  Law R := ∀ {lam : ℝ},
+    (2 / 3 : ℚ) ^ (minpoly ℚ lam).natDegree ≤ Algebra.norm ℚ (AdjoinSimple.gen ℚ lam - 1) ^ 2 →
     2 ≤ R.readout () () lam →
     (∀ σ : ℚ⟮lam⟯ →+* ℂ,
       (σ (AdjoinSimple.gen ℚ lam)).im = 0 ∧ 1 < (σ (AdjoinSimple.gen ℚ lam)).re) → ∀ (q : ℚ),
@@ -160,13 +161,14 @@ abbrev arena : Arena where
       q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
 
 /-- With the constant `2`, `lam = 2`, of degree `1`, passes every hypothesis: the norm of
-`2 - 1 = 1` is `1` and `3 * 1 ≥ 2`, and every embedding of `ℚ⟮2⟯ = ℚ` into `ℂ` sends `2` to the
+`2 - 1 = 1` is `1` and `(2/3)^d ≤ 1`, and every embedding of `ℚ⟮2⟯ = ℚ` into `ℂ` sends `2` to the
 real number `2 > 1`. The start `3` reaches `2` in one step while it is not on the trivial list. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hnorm : 2 ≤ 3 * Algebra.norm ℚ (AdjoinSimple.gen ℚ (2 : ℝ) - 1) := by
-    rw [gen_two, show (2 : ℚ⟮(2 : ℝ)⟯) - 1 = 1 by norm_num, map_one]
-    norm_num
+  have hnorm : (2 / 3 : ℚ) ^ (minpoly ℚ (2 : ℝ)).natDegree ≤
+      Algebra.norm ℚ (AdjoinSimple.gen ℚ (2 : ℝ) - 1) ^ 2 := by
+    rw [gen_two, show (2 : ℚ⟮(2 : ℝ)⟯) - 1 = 1 by norm_num, map_one, one_pow]
+    exact pow_le_one₀ (by norm_num) (by norm_num)
   refine rhs_three ((h (lam := 2) hnorm (by simp only [rejected, realize]; rfl) ?_ 3).1
     ⟨1, Or.inr orbit_three⟩)
   intro σ

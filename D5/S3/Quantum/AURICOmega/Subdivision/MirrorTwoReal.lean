@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: If two real embeddings of Q(lam) send lam to different values y1, y2 with y1 > 1 and 3 (y1 - 1)(y2 - 1) >= 2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; the proof applies the frozen ray criterion to the set of field elements whose two images a, b satisfy 0 < a, 0 < b <= 2 y2 / (y2 - 1), b / y2 < a / y1, y1 (1 + a) < y2 (1 + b) and a - b < 3 (y2 - y1) for y1 < y2; consequently the same holds for every real lam of degree at least 2 over Q all of whose complex conjugates are real and greater than 1 and whose norm N(lam - 1) is at least 2/3, in particular for every such algebraic integer, through the two largest factors of that norm. -/
+   digest: If two real embeddings of Q(lam) send lam to different values y1, y2 with y1 > 1 and 3 (y1 - 1)(y2 - 1) >= 2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; the proof applies the frozen ray criterion to the set of field elements whose two images a, b satisfy 0 < a, 0 < b <= 2 y2 / (y2 - 1), b / y2 < a / y1, y1 (1 + a) < y2 (1 + b) and a - b < 3 (y2 - y1) for y1 < y2; consequently the same holds for every real lam of degree d >= 2 over Q all of whose complex conjugates are real and greater than 1 and whose norm satisfies N(lam - 1)^2 >= (2/3)^d, in particular whenever N(lam - 1) >= 2/3 and for every such algebraic integer, through the two largest factors of that norm. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -37,11 +37,11 @@ hypothesis `3 (y₁ - 1) (y₂ - 1) ≥ 2` gives `y₂ > 1`, and in the step `s 
 P3 into P2, it is the inequality `2 y₂ / (y₂ - 1) ≤ 3 y₂ (y₁ - 1)`; the step `s ↦ 2 / (s + 1)`
 turns P2 into P1.
 
-`mirrorStep_hits_iff_of_totally_real` applies it to real `lam` of degree at least `2` whose
-complex conjugates are all real and greater than `1` and with `N(lam - 1) ≥ 2/3`: the norm of
-`g - 1` is the product of the positive numbers `σ g - 1`, so the two largest factors have product
-at least `2/3`. Algebraic integers satisfy the norm bound, since the norm is then a positive
-integer.
+`mirrorStep_hits_iff_of_totally_real` applies it to real `lam` of degree `d ≥ 2` whose complex
+conjugates are all real and greater than `1` and with `N(lam - 1)² ≥ (2/3)^d`: the norm of `g - 1`
+is the product of the `d` positive numbers `σ g - 1`, whose square is at most the `d`-th power of
+the product of the two largest factors, so these two have product at least `2/3`. Algebraic
+integers satisfy the norm bound, since the norm is then a positive integer.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoReal
@@ -162,42 +162,46 @@ theorem mirrorStep_hits_iff_of_two_real {lam : ℝ} (σ₁ σ₂ : ℚ⟮lam⟯ 
 
 /-! ### Totally real conjugates above one with a norm bound -/
 
-/-- Positive reals on a finite type with at least two elements and product at least `c ≤ 1`: two
-distinct indices have product at least `c`. -/
-private theorem exists_pair_le_mul {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℝ)
-    (hp : ∀ i, 0 < p i) (hcard : 2 ≤ Fintype.card ι) {c : ℝ} (hc : c ≤ 1)
-    (hprod : c ≤ ∏ i, p i) : ∃ a b, a ≠ b ∧ c ≤ p a * p b := by
+/-- Positive reals on a finite type with at least two elements: two distinct indices `a`, `b` have
+`(∏ i, p i) ^ 2 ≤ (p a * p b) ^ Fintype.card ι`. -/
+private theorem exists_pair_sq_prod_le {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ι → ℝ)
+    (hp : ∀ i, 0 < p i) (hcard : 2 ≤ Fintype.card ι) :
+    ∃ a b, a ≠ b ∧ (∏ i, p i) ^ 2 ≤ (p a * p b) ^ Fintype.card ι := by
+  obtain ⟨m, hm⟩ : ∃ m, Fintype.card ι = m + 2 := ⟨Fintype.card ι - 2, by omega⟩
   have hne : (Finset.univ : Finset ι).Nonempty := by
     rw [← Finset.card_pos, Finset.card_univ]; omega
   obtain ⟨a, -, ha⟩ := Finset.exists_max_image Finset.univ p hne
-  have hcard' : (Finset.univ.erase a).card = Fintype.card ι - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ]
+  have hcard' : (Finset.univ.erase a).card = m + 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ]; omega
   have hne' : (Finset.univ.erase a).Nonempty := by
     rw [← Finset.card_pos, hcard']; omega
   obtain ⟨b, hb, hbmax⟩ := Finset.exists_max_image (Finset.univ.erase a) p hne'
   refine ⟨a, b, (Finset.ne_of_mem_erase hb).symm, ?_⟩
   have h1 : ∏ i, p i = p a * ∏ i ∈ Finset.univ.erase a, p i :=
     (Finset.mul_prod_erase Finset.univ p (Finset.mem_univ a)).symm
-  have h2 : ∏ i ∈ Finset.univ.erase a, p i ≤ p b ^ (Finset.univ.erase a).card := by
-    rw [← Finset.prod_const]
+  have h2 : ∏ i ∈ Finset.univ.erase a, p i ≤ p b ^ (m + 1) := by
+    rw [← hcard', ← Finset.prod_const]
     exact Finset.prod_le_prod₀ (fun i _ => (hp i).le) hbmax
   have hab : p b ≤ p a := ha b (Finset.mem_univ _)
   have hpa := hp a
   have hpb := hp b
-  rcases le_or_gt 1 (p b) with h | h
-  · nlinarith
-  · have h3 : p b ^ (Finset.univ.erase a).card ≤ p b :=
-      pow_le_of_le_one hpb.le h.le (by rw [hcard']; omega)
-    have h4 := mul_le_mul_of_nonneg_left (h2.trans h3) hpa.le
-    linarith
+  have h3 : ∏ i, p i ≤ p a * p b ^ (m + 1) := h1 ▸ mul_le_mul_of_nonneg_left h2 hpa.le
+  have h0 : 0 ≤ ∏ i, p i := Finset.prod_nonneg fun i _ => (hp i).le
+  rw [hm]
+  calc (∏ i, p i) ^ 2 ≤ (p a * p b ^ (m + 1)) ^ 2 := pow_le_pow_left₀ h0 h3 2
+    _ = p a ^ 2 * p b ^ (m + 2) * p b ^ m := by ring
+    _ ≤ p a ^ 2 * p b ^ (m + 2) * p a ^ m :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hpb.le hab m) (by positivity)
+    _ = (p a * p b) ^ (m + 2) := by ring
 
 /-- **Totally real conjugates above one, with a norm bound.** If `lam` is real with minimal
-polynomial over `ℚ` of degree at least `2`, every embedding of `ℚ⟮lam⟯` into `ℂ` sends `lam` to a
-real number greater than `1`, and the norm of `lam - 1` from `ℚ⟮lam⟯` to `ℚ` is at least `2/3`,
-the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly `q = 1` and the
+polynomial over `ℚ` of degree `d ≥ 2`, every embedding of `ℚ⟮lam⟯` into `ℂ` sends `lam` to a real
+number greater than `1`, and the norm `N` of `lam - 1` from `ℚ⟮lam⟯` to `ℚ` satisfies
+`N² ≥ (2/3)^d`, the two largest factors of `N` have product at least `2/3`, and the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly `q = 1` and the
 solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. -/
 theorem mirrorStep_hits_iff_of_totally_real {lam : ℝ}
-    (hnorm : 2 ≤ 3 * Algebra.norm ℚ (AdjoinSimple.gen ℚ lam - 1))
+    (hnorm : (2 / 3 : ℚ) ^ (minpoly ℚ lam).natDegree ≤
+      Algebra.norm ℚ (AdjoinSimple.gen ℚ lam - 1) ^ 2)
     (hdeg : 2 ≤ (minpoly ℚ lam).natDegree)
     (hreal : ∀ σ : ℚ⟮lam⟯ →+* ℂ,
       (σ (AdjoinSimple.gen ℚ lam)).im = 0 ∧ 1 < (σ (AdjoinSimple.gen ℚ lam)).re) (q : ℚ) :
@@ -221,15 +225,20 @@ theorem mirrorStep_hits_iff_of_totally_real {lam : ℝ}
   have hNR : (((Algebra.norm ℚ (g - 1) : ℚ) : ℝ) : ℂ) = ((∏ σ, p σ : ℝ) : ℂ) := by
     rw [← hN]; simp
   have hNR' : ((Algebra.norm ℚ (g - 1) : ℚ) : ℝ) = ∏ σ, p σ := Complex.ofReal_injective hNR
-  have hN' : (2 / 3 : ℝ) ≤ ∏ σ, p σ := by
-    have h : ((2 : ℚ) : ℝ) ≤ ((3 * Algebra.norm ℚ (g - 1) : ℚ) : ℝ) := Rat.cast_le.mpr hnorm
-    rw [Rat.cast_mul, hNR'] at h
+  have hN' : (2 / 3 : ℝ) ^ (minpoly ℚ lam).natDegree ≤ (∏ σ, p σ) ^ 2 := by
+    have h : (((2 / 3 : ℚ) ^ (minpoly ℚ lam).natDegree : ℚ) : ℝ) ≤
+        ((Algebra.norm ℚ (g - 1) ^ 2 : ℚ) : ℝ) := Rat.cast_le.mpr hnorm
+    rw [Rat.cast_pow, Rat.cast_pow, hNR'] at h
     push_cast at h
-    linarith
-  -- there are at least two embeddings, and two of them carry the two largest factors
-  have hcard : 2 ≤ Fintype.card (K →ₐ[ℚ] ℂ) := by
-    rw [AlgHom.card ℚ K ℂ, adjoin.finrank halg]; exact hdeg
-  obtain ⟨a, b, hab, hpab⟩ := exists_pair_le_mul p hp hcard (by norm_num) hN'
+    exact h
+  -- there are `d ≥ 2` embeddings, and two of them carry the two largest factors
+  have hcardd : Fintype.card (K →ₐ[ℚ] ℂ) = (minpoly ℚ lam).natDegree := by
+    rw [AlgHom.card ℚ K ℂ, adjoin.finrank halg]
+  have hcard : 2 ≤ Fintype.card (K →ₐ[ℚ] ℂ) := hcardd ▸ hdeg
+  obtain ⟨a, b, hab, hsq⟩ := exists_pair_sq_prod_le p hp hcard
+  rw [hcardd] at hsq
+  have hpab : 2 / 3 ≤ p a * p b :=
+    le_of_pow_le_pow_left₀ (by omega) (mul_pos (hp a) (hp b)).le (hN'.trans hsq)
   -- distinct embeddings take distinct values at `g`
   have hval : a g ≠ b g := by
     intro h
