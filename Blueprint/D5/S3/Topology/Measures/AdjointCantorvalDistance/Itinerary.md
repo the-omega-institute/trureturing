@@ -36,6 +36,8 @@ Lean statement: `D5/S3/Topology/Measures/AdjointCantorvalDistance/Itinerary.cand
 
 For every 0<q≤1/3 and natural n≥2, let d_n=q−q^n and m_n=(4q−2q^n−1)/q². Then d_n∈C(A) iff m_n≤0 or every iterate of itineraryStep(q) at m_n is in [0,1]. For positive m_n, this requires m_n≤1 and no rejection, including an infinite itinerary. The m_n≤0 cases recover Theorem 5.5 up to the root q_n of Lemma 5.4. For n=2 and q>q₂, the criterion recovers the published exceptional-set application of Lemma 8.2 and Theorem 8.4. The variable-n reduction gives the map criterion for every n≥3, including the published Problem 10.2 interval (q₃,69/250) and the two positive examples in Remark 6.3.
 
+The bounded screen of the pinned preprint and companion found no uniform variable-exponent reduction across (q₃,69/250). The companion's finite grid gives decisions for n=3. Publication priority beyond the screened sources remains unverified. https://arxiv.org/html/2612.09143v1#S10.Thmtheorem2 · https://cantorvals.piojas.pl/results/problem-10-2/
+
 Every d_n passes the side test. When d_n≤h the central test is automatic, precisely m_n≤0. Otherwise the central test requires 2(d_n−h)/q∈K, so the scaling identity K=qM_q gives exactly m_n∈M_q. The itinerary theorem completes both directions. The result determines the set of real parameters by the stated mathematical map.
 
 ## References
