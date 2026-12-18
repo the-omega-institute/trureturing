@@ -1,0 +1,1 @@
+{"statement_id":"sha256:bd24d810407277c1ab5a81a5d14ed77893b3585b064be1e4721582ff5be5523d","declarations":[{"declaration_name_key":"ns(ns(n0,13:CostTransport),37:exists_bounded_density_difference_iff)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
