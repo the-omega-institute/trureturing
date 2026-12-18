@@ -191,7 +191,6 @@ internal sealed class TraceOneCyclicDifferenceSetDocument : IScribeDocumentDefin
     private static Formula Pair(Formula a, Formula b) => Paren(Seq(a, Comma, Sp, b));
     private static Formula Product(Formula a, Formula b) => Seq(a, Sp, Times, Sp, b);
     private static Formula Fst(Formula x) => Seq(Paren(x), Dot, F.D(1));
-    private static Formula Snd(Formula x) => Seq(Paren(x), Dot, F.D(2));
     private static Formula Sub(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Subtract, b);
     private static Formula Mul(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
     private static Formula Card(Formula x) => Call("NatCard", x);
