@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Combinatorics/Graph/Domination/GarridoUpColorDomination.problem_5_4_false
 ---
 
-# Realizable up-color and Roman domination pairs
+# Realizable up-color and Roman domination pairs for a, b ≥ 2
 
 ## Problem
 

@@ -58,7 +58,7 @@ The cost is the number of distinct selected vertices in A plus twice the number 
 
 On a singleton, both minima are one. The sole vertex must have positive Roman label and must also be selected with positive color. A finite tree is connected and bipartite, so the strict case and the singleton case give the displayed inequality.
 
-**Theorem 1.4 (Realizable pairs in the adjacent paragraph).**
+**Theorem 1.4 (Realizable pairs in the adjacent paragraph for a, b ≥ 2).**
 
 $$\forall a, b \in \mathbb{N}, ((2 \le a) \land (2 \le b)) \Rightarrow ((\exists G \in \operatorname{FiniteSimpleGraphs}, (\operatorname{upColorWeight}\left(G\right) = a) \land (\operatorname{romanNumber}\left(G\right) = b)) \Leftrightarrow (b \le 2 \cdot a))$$
 

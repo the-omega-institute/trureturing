@@ -42,7 +42,7 @@ internal sealed class GarridoRomanDominationDocument : IScribeDocumentDefinition
                     ProblemSlugRef.Create("garrido-2025-up-color-domination-problem-5-6"),
                     ResolutionKind.Proved)),
             Describe.Lean(DescribeId.Create("garrido-roman-graph-pairs"),
-                DeclarationHandle.Create(Owner + "graph_pairs_iff"), H("Realizable pairs in the adjacent paragraph"),
+                DeclarationHandle.Create(Owner + "graph_pairs_iff"), H("Realizable pairs in the adjacent paragraph for a, b ≥ 2"),
                 StatementSource.FromAuthor(Disp(GraphPairs())), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("The standard Roman construction labels an ordinary dominating set by twos and its complement by zeros. An up-color dominating set is an ordinary dominating set and each selected color is at least one. Together these facts bound the Roman minimum by twice the up-color minimum.")),
