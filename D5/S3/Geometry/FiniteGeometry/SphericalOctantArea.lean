@@ -11,6 +11,8 @@ module
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
+/-! The unit octant area from Euclidean volume and radial projection. -/
+
 public section
 
 noncomputable section
@@ -48,7 +50,8 @@ private theorem measurable_octantBall (s : Signs) : MeasurableSet (octantBall s)
     ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp
       (signedIsometry s).continuous.measurable)
 
-private theorem volume_equal (s : Signs) : volume (octantBall s) = volume (octantBall fun _ => true) := by
+private theorem volume_equal (s : Signs) :
+    volume (octantBall s) = volume (octantBall fun _ => true) := by
   have h : (signedIsometry s) ⁻¹' octantBall (fun _ => true) = octantBall s := by
     ext x
     change (signedIsometry s x ∈ ball 0 1 ∧
@@ -128,7 +131,7 @@ private theorem octant_ball_volume :
 
 /-- The closed positive octant of the unit sphere in three dimensions. -/
 @[expose] def positiveOctant : Set (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
-  {x | ∀ i : Fin 3, 0 ≤ (x : E) i}
+  {x | ∀ i : Fin 3, 0 ≤ (x : EuclideanSpace ℝ (Fin 3)) i}
 
 private theorem measurable_positiveOctant : MeasurableSet positiveOctant := by
   have eq : positiveOctant = ⋂ i : Fin 3, {x : sphere (0 : E) 1 | 0 ≤ (x : E) i} :=
@@ -186,7 +189,8 @@ private theorem cone_volume : volume octantCone = volume (octantBall fun _ => tr
 
 /-- The spherical area of the positive unit octant is π/2. -/
 theorem positiveOctant_area :
-    (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere positiveOctant = ENNReal.ofReal (Real.pi / 2) := by
+    (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere positiveOctant =
+      ENNReal.ofReal (Real.pi / 2) := by
   rw [Measure.toSphere_apply' _ measurable_positiveOctant]
   change ((Module.finrank ℝ E : ℕ) : ENNReal) * volume octantCone =
     ENNReal.ofReal (Real.pi / 2)
