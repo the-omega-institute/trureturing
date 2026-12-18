@@ -33,13 +33,31 @@ jobs:
         run: make check
 """
 OPERATIONAL_WORKFLOW = (WORKFLOW.replace(b"Run checks", b"Check consumers")
-                        .replace(b"max-parallel: 2", b"max-parallel: 4")
                         .replace(b"timeout-minutes: 20", b"timeout-minutes: 360"))
+WORKER_WORKFLOW = b"""on: {workflow_call: {}}
+jobs:
+  omega-consumer:
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(inputs.batches) }}
+      max-parallel: 2
+    uses: ./.github/workflows/ci-omega-batch.yml
+    with:
+      batch: ${{ matrix.batch }}
+"""
+OPERATIONAL_WORKER = WORKER_WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: 4")
 BASE = "a" * 40
 
 
 def consumer_manifest(paths):
     return b"".join(path.encode() + b"\0" for path in paths)
+
+
+def operational_edits(paths):
+    return [blob for path in paths for blob in (
+        (WORKER_WORKFLOW, OPERATIONAL_WORKER) if path == consumer.WORKER_WORKFLOW
+        else (WORKFLOW, OPERATIONAL_WORKFLOW)
+    )]
 
 
 def release_verifier():
@@ -183,14 +201,14 @@ jobs:
         variants = [
             (WORKFLOW, OPERATIONAL_WORKFLOW, False),
             (WORKFLOW, OPERATIONAL_WORKFLOW.replace(b"Check consumers", b"Check strategy"), False),
-            (WORKFLOW, WORKFLOW.replace(b"      max-parallel: 2\n", b""), False),
+            (WORKFLOW, WORKFLOW.replace(b"Run checks", b"Check consumers"), False),
+            (WORKFLOW, WORKFLOW.replace(b"timeout-minutes: 20", b"timeout-minutes: 360"), False),
+            (WORKFLOW, OPERATIONAL_WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: 4"), True),
+            (WORKFLOW, WORKFLOW.replace(b"      max-parallel: 2\n", b""), True),
             (OPERATIONAL_WORKFLOW, WORKFLOW, True),
             (WORKFLOW, WORKFLOW.replace(b"timeout-minutes: 20", b"timeout-minutes: 361"), True),
             (WORKFLOW, WORKFLOW.replace(b"timeout-minutes: 20", b"timeout-minutes: ${{ inputs.limit }}"), True),
             (WORKFLOW, WORKFLOW.replace(b"    timeout-minutes: 20\n", b""), True),
-            (WORKFLOW, WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: 0"), True),
-            (WORKFLOW, WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: '4'"), True),
-            (WORKFLOW, WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: ${{ inputs.limit }}"), True),
             (WORKFLOW, WORKFLOW.replace(b"Run checks", b"${{ matrix.version }}"), True),
             (WORKFLOW, WORKFLOW.replace(b"Omega job", b"Renamed job"), True),
             (WORKFLOW, WORKFLOW.replace(b"version: [a, b]", b"version: [a, c]"), True),
@@ -200,6 +218,8 @@ jobs:
             (WORKFLOW, OPERATIONAL_WORKFLOW.replace(b"    steps:", b"    steps: []\n    steps:"), True),
             (WORKFLOW, OPERATIONAL_WORKFLOW + b"  broken: [\n", True),
             (WORKFLOW, b"%YAML 1.2\n---\n" + OPERATIONAL_WORKFLOW, True),
+            (WORKFLOW.replace(b"    strategy:", b"    strategy: [invalid]\n    unused:"),
+             OPERATIONAL_WORKFLOW.replace(b"    strategy:", b"    strategy: [invalid]\n    unused:"), True),
         ]
         # An anchor in a job outside the selected closure can still feed an
         # Omega step. Equal expanded values also cannot prove alias safety.
@@ -214,7 +234,8 @@ jobs:
                                      [path, "other"] if retain else ["other"])
                     revisions = [hit.args[0][-1] for hit in blobs.call_args_list]
                     self.assertEqual(revisions[0], f"{BASE}:{path}")
-                    self.assertEqual(revisions[1:], [] if old == aliased else [f"HEAD:{path}"])
+                    self.assertEqual(revisions[1:], [] if old == aliased or b"strategy: [invalid]" in old
+                                     else [f"HEAD:{path}"])
 
         extra = WORKFLOW + b"  independent: {runs-on: ubuntu-latest, steps: [{run: make check}]}\n"
         changed = extra.replace(b"run: make check}", b"run: make test}")
@@ -225,38 +246,49 @@ jobs:
                                  [] if path == consumer.CURRENT_WORKFLOW else [path])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
-    def test_operational_max_parallel_changes_keep_jobs_that_can_read_strategy(self):
-        for step in (
-            b"      - run: echo ${{ strategy.max-parallel }}",
-            b"      - run: echo ${{ strategy['max-parallel'] }}",
-            b"      - run: echo ${{ toJSON(strategy) }}",
-            b"      - if: StRaTeGy.max-parallel > 1\n        run: make check",
-            rb'      - run: "echo ${{ \u0073trategy.max-parallel }}"',
-            b"      - name: ${{ strategy.max-parallel }}\n        run: make check",
-            b"      - name: Run composite\n        uses: ./.github/actions/check",
+    def test_operational_max_parallel_changes_keep_other_worker_job_shapes(self):
+        worker = ".github/workflows/ci-omega-worker.yml"
+        for before in (
+            WORKER_WORKFLOW.replace(b"ci-omega-batch.yml", b"another.yml"),
+            WORKER_WORKFLOW.replace(b"./.github/workflows/ci-omega-batch.yml",
+                                    b"owner/repo/.github/workflows/ci-omega-batch.yml@v1"),
+            WORKER_WORKFLOW + b"    outputs: {value: result}\n",
+            WORKER_WORKFLOW + b"    concurrency: omega\n",
+            WORKER_WORKFLOW + b"    steps: [{run: make check}]\n",
+            WORKER_WORKFLOW.replace(b"      fail-fast: false\n", b""),
+            WORKER_WORKFLOW.replace(b"fail-fast: false", b"fail-fast: true"),
+            WORKER_WORKFLOW.replace(b"fail-fast: false", b"fail-fast: 'false'"),
+            WORKER_WORKFLOW.replace(b"fail-fast: false", b"fail-fast: ${{ inputs.fail_fast }}"),
+            WORKER_WORKFLOW.replace(b"${{ matrix.batch }}", b"${{ strategy.max-parallel }}"),
+            WORKER_WORKFLOW.replace(b"${{ matrix.batch }}", b"${{ strategy['max-parallel'] }}"),
+            WORKER_WORKFLOW.replace(b"${{ matrix.batch }}", b"${{ toJSON(StRaTeGy) }}"),
+            WORKER_WORKFLOW.replace(b"${{ matrix.batch }}", rb'"${{ \u0073trategy.max-parallel }}"'),
+            WORKER_WORKFLOW.replace(b"batch: ${{ matrix.batch }}", b"'${{ strategy.job-index }}': batch"),
+            WORKER_WORKFLOW + b"    if: StRaTeGy.max-parallel > 1\n",
+            WORKFLOW.replace(b"        run: make check", b"        uses: ./.github/actions/check"),
         ):
-            before = WORKFLOW.replace(b"      - name: Run checks\n        run: make check", step)
             after = before.replace(b"max-parallel: 2", b"max-parallel: 1")
-            for path in sorted(consumer.OMEGA_WORKFLOWS):
-                with self.subTest(path=path, step=step), \
-                     patch.object(consumer.subprocess, "check_output", side_effect=[before, after]):
-                    self.assertEqual(consumer.effective_paths([path], BASE), [path])
+            with self.subTest(before=before), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=[before, after]):
+                self.assertEqual(consumer.effective_paths([worker], BASE), [worker])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
-    def test_operational_max_parallel_changes_allow_only_known_reusable_workflow(self):
+    def test_operational_max_parallel_changes_only_project_static_limits_in_worker(self):
         worker = ".github/workflows/ci-omega-worker.yml"
-        call_only = WORKFLOW.replace(b"    runs-on: ubuntu-latest\n    timeout-minutes: 20\n", b"")
-        steps = b"    steps:\n      - name: Run checks\n        run: make check\n"
-        for job, retain in (
-            (b"    uses: ./.github/workflows/ci-omega-batch.yml\n", False),
-            (b"    uses: ./.github/workflows/another.yml\n", True),
-            (b"    uses: ./.github/workflows/ci-omega-batch.yml\n"
-             b"    with: {limit: '${{ strategy.max-parallel }}'}\n", True),
+        for path in sorted(consumer.OMEGA_WORKFLOWS):
+            with self.subTest(path=path), patch.object(
+                consumer.subprocess, "check_output", side_effect=[WORKER_WORKFLOW, OPERATIONAL_WORKER]
+            ):
+                self.assertEqual(consumer.effective_paths([path], BASE), [] if path == worker else [path])
+
+        for after, retain in (
+            (WORKER_WORKFLOW.replace(b"      max-parallel: 2\n", b""), False),
+            (WORKER_WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: 0"), True),
+            (WORKER_WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: '4'"), True),
+            (WORKER_WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: ${{ inputs.limit }}"), True),
         ):
-            before = call_only.replace(steps, job)
-            after = before.replace(b"max-parallel: 2", b"max-parallel: 1")
-            with self.subTest(job=job), \
-                 patch.object(consumer.subprocess, "check_output", side_effect=[before, after]):
+            with self.subTest(after=after), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=[WORKER_WORKFLOW, after]):
                 self.assertEqual(consumer.effective_paths([worker], BASE), [worker] if retain else [])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
@@ -272,7 +304,7 @@ jobs:
             with self.subTest(remaining=remaining), \
                  patch.object(consumer, "classify_manifest", side_effect=["run", expected]) as classify, \
                  patch.object(consumer.subprocess, "check_output",
-                              side_effect=[WORKFLOW, OPERATIONAL_WORKFLOW] * len(workflows)) as blobs, \
+                              side_effect=operational_edits(workflows)) as blobs, \
                  patch.object(sys, "argv", ["omega-consumer", "--activation", "--changed", "changed", "--base", BASE]), \
                  patch.object(Path, "read_bytes", return_value=raw + tail), patch("builtins.print") as output:
                 consumer.main()
@@ -283,7 +315,7 @@ jobs:
         with patch.object(consumer, "classify_manifest", side_effect=["run", "run"]) as classify, \
              patch.object(consumer.subprocess, "check_output",
                           side_effect=[WORKFLOW, OPERATIONAL_WORKFLOW, subprocess.CalledProcessError(1, "git"),
-                                       WORKFLOW, WORKFLOW.replace(b"make check", b"make test")]):
+                                       WORKER_WORKFLOW, WORKER_WORKFLOW.replace(b"matrix.batch", b"inputs.batch")]):
             retained = consumer_manifest(workflows[1:])
             self.assertEqual(consumer.manifest_activation(raw, BASE), "run")
             self.assertEqual(classify.call_args_list, [call(raw), call(retained)])
@@ -308,7 +340,7 @@ jobs:
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_operational_workflows_skip_adapter_in_preflight_and_refine_host_impact(self):
         workflows = sorted(consumer.OMEGA_WORKFLOWS)
-        edits = [WORKFLOW, OPERATIONAL_WORKFLOW] * len(workflows)
+        edits = operational_edits(workflows)
         manifest = Path("changed")
         source = ["D5/Direct.lean"]
         release = ["Meta/omegamath-release.json"]
