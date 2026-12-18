@@ -12,7 +12,7 @@ internal sealed class SphericalSimplexPolarDocument : IScribeDocumentDefinition
         "Point-set self-duality for a spherical simplex with unit vertices and inward facet normals.",
         H("Inward Polar Duality for a Spherical Simplex"),
         Blocks(
-            Paragraph(Text("Work in a real inner product space. A finite basis of unit "
+            Paragraph(Text("Let E be a real inner product space and I a finite index type. A basis of unit "
                 + "vertices b is indexed by I. The unit inward normal n at index i is orthogonal "
                 + "to every other basis vector and pairs positively with the vertex at i.")),
             Node("simplex", "The spherical simplex", SimplexFormula(),
@@ -86,7 +86,7 @@ internal sealed class SphericalSimplexPolarDocument : IScribeDocumentDefinition
         Formula assumptions = And(units, And(Par(offDiagonal), Par(diagonal)));
         Formula result = Iff(EqTo(Polar(t), t), And(
             Par(All(i, Index, EqTo(ApplyAt(n, i), ApplyAt(b, i)))), Call("Orthonormal", b)));
-        return All(b, Call("Basis", Index, F.Id("R"), Space), All(n, Normals,
+        return All(b, Call("Basis", Index, Seq(Mathbb, Grp(F.Id("R"))), Space), All(n, Normals,
             Implies(Par(assumptions), Par(result))));
     }
 }
