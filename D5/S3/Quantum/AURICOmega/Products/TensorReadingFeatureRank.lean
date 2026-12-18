@@ -7,6 +7,7 @@
    digest: Tensor reading of N >= 1 unit-quaternion cells: least feature dimension 1 + 4^N. -/
 
 import D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
+import D5.S3.Quantum.AURICOmega.QuaternionModelMaximality
 
 /-! Least feature dimension of the tensor reading of several unit-quaternion cells.
 
@@ -81,10 +82,8 @@ def basis4 : Fin 4 → unitary ℍ[ℝ] := ![1, unitI, unitJ, unitI * unitJ]
 /-- The unit quaternions `1, i, j, k` are orthonormal. -/
 theorem inner_basis4 (i j : Fin 4) :
     ⟪(basis4 i : ℍ[ℝ]), (basis4 j : ℍ[ℝ])⟫_ℝ = if i = j then 1 else 0 := by
-  rw [inner_eq_components]
-  fin_cases i <;> fin_cases j <;>
-    norm_num [basis4, unitI, unitJ, OneMemClass.coe_one,
-      Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul]
+  simpa only [basis4, QuaternionModelMaximality.basis4] using
+    QuaternionModelMaximality.inner_basis4 i j
 
 /-- The grid configuration with cells `1, i, j, k` selected by `e`. -/
 private def grid {N : ℕ} (e : Fin N → Fin 4) : Fin N → unitary ℍ[ℝ] := fun a => basis4 (e a)
