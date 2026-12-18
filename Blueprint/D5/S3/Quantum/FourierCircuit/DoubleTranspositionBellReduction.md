@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.a
 
 Use the actual permutation of the four site labels. Individual sector matrices need not commute with one another.
 
-**Theorem 1.2 (A unique kernel uses one of the two actual parity signs).**
+**Theorem 1.2 (A nonzero vector proportional to its swap has swap factor 1 or −1).**
 
 Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.actual_kernel_sign`
 
@@ -26,9 +26,9 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.a
 
 *Commentary.*
 
-The actual swap sends a kernel into the same kernel. Applying it twice then forces the eigenvalue sign.
+Swap invariance preserves the kernel of a matrix. When the kernel is one-dimensional, this gives the proportionality for every nonzero kernel vector. Applying the swap twice forces the square of the proportionality factor to be one.
 
-**Theorem 1.3 (Two orthogonal kernels yield complementary rank-one blocks).**
+**Theorem 1.3 (Two orthogonal kernels give complementary line-supported blocks of rank at most one).**
 
 Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.even_block_parameters`
 
@@ -38,9 +38,9 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.e
 
 *Commentary.*
 
-When two actual orthogonal kernels lie in the same parity plane, their live blocks are the trace times their complementary lines, and the third even block is fixed by the physical sum.
+The two real symmetric blocks act by their traces along complementary unit lines and vanish on their respective kernel lines. A nonzero trace gives rank one, and a zero trace gives the zero block. The third block is fixed when the three blocks sum to three times the identity.
 
-**Theorem 1.4 (Two physical caps share an orientation-free trace term).**
+**Theorem 1.4 (With block sum three times the identity, the two contractions with a determinant-zero block depend only on its trace).**
 
 Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.aggregate_contraction`
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.a
 
 *Commentary.*
 
-The rank-one odd block eliminates its shear from the summed overlap and leaves its trace times three minus that trace. The complete box exclusion and transfer to the physical rank-two Bell interface are written and independently replayed, not a native Lean endpoint of this module.
+The three symmetric blocks sum to three times the identity. When the last block has determinant zero and trace ν, its contractions with the first two sum to ν(3−ν).
 
 ## References
 
