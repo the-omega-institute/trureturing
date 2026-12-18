@@ -28,7 +28,7 @@ $$\forall (i, j : \operatorname{Fin}\left(2^{2}\right)), \operatorname{rank}\lef
 
 *Commentary.*
 
-Each column has two entries of magnitude one. In dimension eight the chosen families have eight retained pairwise orthogonal columns.
+Each column has two entries of magnitude one. The product of the four signs in a paired block is negative: the two-bit exponent has zero polar term. Each block therefore contributes both columns, giving eight in all.
 
 **Theorem 1.3 (Exact rank classification in dimension sixteen).**
 
@@ -40,7 +40,7 @@ $$\forall (i, j : \operatorname{Fin}\left(2^{3}\right)), \operatorname{rank}\lef
 
 *Commentary.*
 
-Column k can share nonzero rows only with its partner obtained by XOR with the two left indices. Keep both columns in an orthogonal pair and one in a parallel pair. The retained Gram matrix has diagonal entries two on exactly the retained indices. It supplies a lower bound on rank. Reconstruction of every original column from the retained columns supplies the upper bound. The criterion E(i, j) means that both indices are nonzero and distinct.
+Column k can share nonzero rows only with its partner obtained by XOR with the two left indices. Keep both columns in an orthogonal pair and one in a parallel pair. The retained Gram matrix has diagonal entries two on exactly the retained indices. It supplies a lower bound on rank. Reconstruction of every original column from the retained columns supplies the upper bound. In three bits the sign product is positive precisely when the determinant of the two low index vectors and the low column vector is one over the field of two elements. The determinant is zero everywhere for dependent index vectors. If the index vectors are nonzero and distinct, the determinant is a nonzero linear functional in the column vector. Translating by any vector where it is one interchanges the two fibers, leaving four singular pairs and twelve independent columns.
 
 **Theorem 1.4 (Nullity, counts, signed zero product and tensor rank).**
 

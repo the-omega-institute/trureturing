@@ -422,20 +422,20 @@ private theorem card_retained {n : Nat} (i j : Index n) :
 
 namespace CDParity
 
-abbrev F := ZMod 2
-abbrev Bits := F × F × F
+private abbrev F := ZMod 2
+private abbrev Bits := F × F × F
 
-def twist (a b : Bits) : F :=
+private def twist (a b : Bits) : F :=
   a.1 * b.1 + a.2.1 * b.1 + a.2.1 * b.2.1 +
     b.2.2 * (a.2.1 * b.1 + a.1 * b.2.1) +
     a.2.2 * (b.1 + b.2.1 + b.1 * b.2.1) + a.2.2 * b.2.2
 
-def det (a b c : Bits) : F :=
+private def det (a b c : Bits) : F :=
   a.1 * (b.2.1 * c.2.2 + b.2.2 * c.2.1) +
     a.2.1 * (b.1 * c.2.2 + b.2.2 * c.1) +
     a.2.2 * (b.1 * c.2.1 + b.2.1 * c.1)
 
-theorem paired_exponent (a b p : Bits) :
+private theorem paired_exponent (a b p : Bits) :
     let r := a + b + p
     1 + twist a p + twist b p + twist r a + twist r b + twist p p + twist r r =
       1 + det p a b := by
@@ -453,24 +453,24 @@ private theorem bit_cases (a : F) : a = 0 ∨ a = 1 := by
   · exact Or.inl ((ZMod.val_eq_zero a).mp h)
   · exact Or.inr (ZMod.val_injective 2 (h.trans (ZMod.val_one'' (by decide)).symm))
 
-def pm (a : F) : Int := if a = 0 then 1 else -1
+private def pm (a : F) : Int := if a = 0 then 1 else -1
 
-theorem pm_add (a b : F) : pm (a + b) = pm a * pm b := by
+private theorem pm_add (a b : F) : pm (a + b) = pm a * pm b := by
   rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl <;> decide
 
-def enc2 (a0 a1 : F) : ℕ := a0.val + 2 * a1.val
+private def enc2 (a0 a1 : F) : ℕ := a0.val + 2 * a1.val
 
-def enc (a : Bits) : ℕ := enc2 a.1 a.2.1 + 4 * a.2.2.val
+private def enc (a : Bits) : ℕ := enc2 a.1 a.2.1 + 4 * a.2.2.val
 
-def nz2 (a0 a1 : F) : F := a0 + a1 + a0 * a1
+private def nz2 (a0 a1 : F) : F := a0 + a1 + a0 * a1
 
-theorem pm_nz2 (a0 a1 : F) : pm (nz2 a0 a1) = if enc2 a0 a1 = 0 then 1 else -1 := by
+private theorem pm_nz2 (a0 a1 : F) : pm (nz2 a0 a1) = if enc2 a0 a1 = 0 then 1 else -1 := by
   rcases bit_cases a0 with rfl | rfl <;> rcases bit_cases a1 with rfl | rfl <;> decide
 
-theorem sign1 (a b : F) : sign 1 a.val b.val = pm (a*b) := by
+private theorem sign1 (a b : F) : sign 1 a.val b.val = pm (a*b) := by
   rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl <;> decide
 
-theorem sign2 (a0 a1 b0 b1 : F) :
+private theorem sign2 (a0 a1 b0 b1 : F) :
     sign 2 (enc2 a0 a1) (enc2 b0 b1) = pm (a0*b0 + a1*b0 + a1*b1) := by
   have ha := ZMod.val_lt a0
   have hb := ZMod.val_lt b0
@@ -502,7 +502,7 @@ theorem sign2 (a0 a1 b0 b1 : F) :
     simp only [hc, sign1, pm_add]
     ac_rfl
 
-theorem sign3 (a b : Bits) : sign 3 (enc a) (enc b) = pm (twist a b) := by
+private theorem sign3 (a b : Bits) : sign 3 (enc a) (enc b) = pm (twist a b) := by
   rcases a with ⟨a0,a1,a2⟩
   rcases b with ⟨b0,b1,b2⟩
   have lo (x y : F) : enc2 x y < 4 := by
@@ -536,14 +536,14 @@ theorem sign3 (a b : Bits) : sign 3 (enc a) (enc b) = pm (twist a b) := by
     ring_nf
     simp [CharTwo.two_eq_zero]
 
-theorem enc_lt (a : Bits) : enc a < 8 := by
+private theorem enc_lt (a : Bits) : enc a < 8 := by
   have := ZMod.val_lt a.1
   have := ZMod.val_lt a.2.1
   have := ZMod.val_lt a.2.2
   unfold enc enc2
   omega
 
-theorem twist_self (a : Bits) :
+private theorem twist_self (a : Bits) :
     twist a a = nz2 a.1 a.2.1 + a.2.2 + nz2 a.1 a.2.1 * a.2.2 := by
   have sq (x : F) : x ^ 2 = x := by
     rcases bit_cases x with rfl | rfl <;> decide
@@ -552,7 +552,7 @@ theorem twist_self (a : Bits) :
   simp only [sq, show (3 : F) = 1 by decide]
   ring
 
-theorem pm_diagonal (a : Bits) : pm (twist a a) = if enc a = 0 then 1 else -1 := by
+private theorem pm_diagonal (a : Bits) : pm (twist a a) = if enc a = 0 then 1 else -1 := by
   rw [twist_self]
   rcases a with ⟨a0,a1,a2⟩
   rcases bit_cases a2 with h | h
@@ -562,7 +562,7 @@ theorem pm_diagonal (a : Bits) : pm (twist a a) = if enc a = 0 then 1 else -1 :=
     rw [add_comm (nz2 a0 a1) 1, add_assoc, CharTwo.add_self_eq_zero, add_zero]
     simp [pm]
 
-theorem paired_sign (a b p : Bits) :
+private theorem paired_sign (a b p : Bits) :
     let r := a + b + p
     sign 4 (enc a) (enc p) * sign 4 (8 + enc b) (enc p) *
       sign 4 (8 + enc b) (8 + enc r) * sign 4 (enc a) (8 + enc r) =
@@ -590,11 +590,11 @@ theorem paired_sign (a b p : Bits) :
   dsimp only [r]
   abel
 
-theorem det_add (a b p q : Bits) : det (p + q) a b = det p a b + det q a b := by
+private theorem det_add (a b p q : Bits) : det (p + q) a b = det p a b + det q a b := by
   simp only [det, Prod.fst_add, Prod.snd_add]
   ring
 
-theorem det_nonzero {a b : Bits} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
+private theorem det_nonzero {a b : Bits} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
     ∃ p, det p a b = 1 := by
   by_contra! h
   have hzero (p) : det p a b = 0 := (bit_cases _).resolve_right (h p)
@@ -632,7 +632,7 @@ theorem det_nonzero {a b : Bits} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
     · simp [g0] at e f
       exact hab (by simp [h0,g0,e,f])
 
-theorem det_zero_fiber (a b : Bits) :
+private theorem det_zero_fiber (a b : Bits) :
     (Finset.univ.filter fun p : Bits => det p a b = 0).card =
       if a ≠ 0 ∧ b ≠ 0 ∧ a ≠ b then 4 else 8 := by
   classical
@@ -679,26 +679,26 @@ theorem det_zero_fiber (a b : Bits) :
     rw [he, Finset.card_univ, htotal]
     simp [h]
 
-def bitBool (a : F) : Bool := decide (a = 1)
+private def bitBool (a : F) : Bool := decide (a = 1)
 
-theorem bitBool_toNat (a : F) : (bitBool a).toNat = a.val := by
+private theorem bitBool_toNat (a : F) : (bitBool a).toNat = a.val := by
   rcases bit_cases a with rfl | rfl <;> rfl
 
-theorem bitBool_add (a b : F) : bitBool (a + b) = (bitBool a ^^ bitBool b) := by
+private theorem bitBool_add (a b : F) : bitBool (a + b) = (bitBool a ^^ bitBool b) := by
   rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl <;> rfl
 
-def encBV (a : Bits) : BitVec 3 :=
+private def encBV (a : Bits) : BitVec 3 :=
   .cons (bitBool a.2.2) (.cons (bitBool a.2.1) (.ofBool (bitBool a.1)))
 
-theorem encBV_toNat (a : Bits) : (encBV a).toNat = enc a := by
+private theorem encBV_toNat (a : Bits) : (encBV a).toNat = enc a := by
   simp only [encBV, BitVec.toNat_cons', BitVec.toNat_ofBool, Nat.shiftLeft_eq,
     bitBool_toNat, enc, enc2]
   omega
 
-theorem encBV_add (a b : Bits) : encBV (a + b) = (encBV a ^^^ encBV b) := by
+private theorem encBV_add (a b : Bits) : encBV (a + b) = (encBV a ^^^ encBV b) := by
   simp [encBV, bitBool_add]
 
-theorem enc_injective : Function.Injective enc := by
+private theorem enc_injective : Function.Injective enc := by
   rintro ⟨a0,a1,a2⟩ ⟨b0,b1,b2⟩ he
   have h0 := ZMod.val_lt a0
   have h1 := ZMod.val_lt a1
@@ -711,13 +711,13 @@ theorem enc_injective : Function.Injective enc := by
   exact Prod.ext (ZMod.val_injective 2 e0)
     (Prod.ext (ZMod.val_injective 2 e1) (ZMod.val_injective 2 e2))
 
-noncomputable def encEquiv : Bits ≃ CayleyDicksonRank.Index 3 :=
+private noncomputable def encEquiv : Bits ≃ CayleyDicksonRank.Index 3 :=
   Equiv.ofBijective (fun a => ⟨enc a, enc_lt a⟩) (by
     apply (Fintype.bijective_iff_injective_and_card _).2
     refine ⟨fun _ _ h => enc_injective (congrArg Fin.val h), ?_⟩
     simp)
 
-theorem partner_high (a b p : Bits) :
+private theorem partner_high (a b p : Bits) :
     CayleyDicksonRank.xor (CayleyDicksonRank.low (encEquiv a))
       (CayleyDicksonRank.xor (CayleyDicksonRank.high (encEquiv b))
         (CayleyDicksonRank.low (encEquiv p))) =
@@ -742,13 +742,13 @@ theorem partner_high (a b p : Bits) :
   rw [lowEq, highEq, lowEq, highEq]
   simp [encBV_add, BitVec.xor_assoc]
 
-abbrev TwoBits := F × F
+private abbrev TwoBits := F × F
 
 private def enc2Pair (a : TwoBits) := enc2 a.1 a.2
 
 private def pad (a : TwoBits) : Bits := (a.1,a.2,0)
 
-theorem paired_sign2 (a b p : TwoBits) :
+private theorem paired_sign2 (a b p : TwoBits) :
     let r := a+b+p
     sign 3 (enc2Pair a) (enc2Pair p) * sign 3 (4 + enc2Pair b) (enc2Pair p) *
       sign 3 (4 + enc2Pair b) (4 + enc2Pair r) * sign 3 (enc2Pair a) (4 + enc2Pair r) =
@@ -793,17 +793,17 @@ theorem paired_sign2 (a b p : TwoBits) :
   convert hh using 1
   abel
 
-def encBV2 (a : TwoBits) : BitVec 2 := .cons (bitBool a.2) (.ofBool (bitBool a.1))
+private def encBV2 (a : TwoBits) : BitVec 2 := .cons (bitBool a.2) (.ofBool (bitBool a.1))
 
-theorem encBV2_toNat (a : TwoBits) : (encBV2 a).toNat = enc2Pair a := by
+private theorem encBV2_toNat (a : TwoBits) : (encBV2 a).toNat = enc2Pair a := by
   simp only [encBV2, BitVec.toNat_cons', BitVec.toNat_ofBool, Nat.shiftLeft_eq,
     bitBool_toNat, enc2Pair, enc2]
   omega
 
-theorem encBV2_add (a b : TwoBits) : encBV2 (a + b) = (encBV2 a ^^^ encBV2 b) := by
+private theorem encBV2_add (a b : TwoBits) : encBV2 (a + b) = (encBV2 a ^^^ encBV2 b) := by
   simp [encBV2, bitBool_add]
 
-noncomputable def encEquiv2 : TwoBits ≃ CayleyDicksonRank.Index 2 :=
+private noncomputable def encEquiv2 : TwoBits ≃ CayleyDicksonRank.Index 2 :=
   Equiv.ofBijective (fun a => ⟨enc2Pair a, by
     have := ZMod.val_lt a.1
     have := ZMod.val_lt a.2

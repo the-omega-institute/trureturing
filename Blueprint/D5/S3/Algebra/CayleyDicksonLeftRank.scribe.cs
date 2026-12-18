@@ -17,7 +17,8 @@ internal sealed class CayleyDicksonLeftRankDocument : IScribeDocumentDefinition
                 + "(ac minus conj(d)b, da plus b conj(c)). Conjugation fixes the real basis vector "
                 + "and negates the remaining basis vectors. Indices start at zero. Let L denote the "
                 + "matrix of left multiplication, and let L with subscripts n, i, j denote L for "
-                + "the sum of basis vectors i and 2 to the power n−1 plus j in dimension 2 to the power n.")),
+                + "the sum of basis vectors i and 2 to the power n−1 plus j in dimension 2 to the power n. "
+                + "The condition E(i, j) means that i and j are both nonzero and i differs from j.")),
             Theorem("left_is_multiply", "The column convention represents left multiplication", Action(),
                 "Apply the matrix to a vector and expand along the two basis terms on the left."),
             Theorem("octonion_rank", "All sixteen octonion matrices have rank eight", RankLaw(3),
