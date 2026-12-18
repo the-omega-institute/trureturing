@@ -65,10 +65,11 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
                         + "density integrates to the two displayed terms. The correction from "
                         + "t² to t²+1/4 is bounded by 1/(4G²) times the uncorrected tail integral.")),
                     Paragraph(Text(
-                        "The strict count and its error are unconditional. Brent, Platt and Trudgian "
-                        + "use half weights at zero ordinates at an endpoint in Theorem 1 and Lemma 3 "
-                        + "of A reliable upper bound for the tail of a sum over zeta zeros "
-                        + "(arXiv:2009.13791). Here the right-closed count gives the boundary term for "
-                        + "a strict lower cutoff. The result estimates the reference moment."))),
+                        "The two-term estimate and its error bound are unconditional. Probability "
+                        + "normalization uses the frozen critical-line theorem as above. Brent, Platt "
+                        + "and Trudgian use half weights at zero ordinates at an endpoint in Theorem 1 "
+                        + "and Lemma 3 of Accurate estimation of sums over zeros of the Riemann "
+                        + "zeta-function (arXiv:2009.13791). Here the right-closed count gives the "
+                        + "boundary term for a strict lower cutoff."))),
                 DescribeRole.Theorem))));
 }
