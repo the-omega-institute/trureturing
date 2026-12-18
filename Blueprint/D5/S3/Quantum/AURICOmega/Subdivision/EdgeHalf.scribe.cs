@@ -204,6 +204,26 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "of the two maps x -> 2 x / (1 + x) and x -> (x + 1) / 2 of the pair (p, q) = " +
                 "(2, 1/2).")),
             Paragraph(Text(
+                "Relation to Stern polynomials (hand derivation, not compiled in this " +
+                "repository). The Stern polynomials of Klavzar, Milutinovic and Petr, Stern " +
+                "polynomials, Adv. in Appl. Math. 39 (2007) 86-95, are defined by B_0 = 0, " +
+                "B_1 = 1, B_(2n) = x B_n and B_(2n+1) = B_n + B_(n+1); the introduction of " +
+                "that paper notes that B_n(2) = n. They satisfy B_(2^m + k) = B_(2^m - k) + x " +
+                "B_k for 0 <= k <= 2^m, by induction on m with the cases k even and k odd. " +
+                "Over the rationals, for lam > 0 and mu = 1 / lam, the left map is t -> t / " +
+                "(mu + t) and the right map is t -> 1 + mu t; by the identity they send " +
+                "B_a(mu) / B_b(mu), with a and b odd and a + b = 2^m, to B_a(mu) / B_(a + " +
+                "2b)(mu) and to B_(2a + b)(mu) / B_b(mu). Hence the slopes reached from 1 in " +
+                "n steps are the B_a(mu) / B_b(mu) with a and b odd and a + b = 2^(n+1), and " +
+                "every such pair occurs. At lam = 1/2, mu = 2 and the value B_n(2) = n turns " +
+                "this into the slopes a / b with a and b odd and a + b a power of two, which " +
+                "is the classification of this module over the rationals, with j = b. Of that " +
+                "paper, the abstract, the definition and the sentence on the value at 2 were " +
+                "read, in a text extracted from a preprint scan; the identification of the " +
+                "edge subdivision with these ratios was not found there. The identity and the " +
+                "identification were checked by exact computation outside the repository, for " +
+                "m <= 8 and for all words of length at most 10.")),
+            Paragraph(Text(
                 "Private lemmas and their consumers: the forward existence lemma, the reverse " +
                 "lemma for 2 != 0 and the characteristic-two lemma that every vertex is 0 or 1 " +
                 "are each consumed by the classification theorem.")))));
