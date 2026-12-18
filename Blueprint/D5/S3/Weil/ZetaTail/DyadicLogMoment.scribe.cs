@@ -37,7 +37,8 @@ internal sealed class DyadicLogMomentDocument : IScribeDocumentDefinition
                         "The theorem applies to any measure satisfying the specified band bounds. "
                         + "For zero ordinates the application requires a separate identification of the "
                         + "counting measure with the multiplicity-weighted spectrum and a separate "
-                        + "transport argument for the readout law. The frozen critical-line theorem "
-                        + "places the counted strip zeros on the carrier used by that application."))),
+                        + "transport argument for the readout law. The frozen theorem riemannHypothesis from "
+                        + "D5.S3.Zeros.GRH gives Re(ρ) = 1/2 for each counted strip zero ρ. "
+                        + "The strip conditions exclude both trivial zeros and 1."))),
                 DescribeRole.Theorem))));
 }
