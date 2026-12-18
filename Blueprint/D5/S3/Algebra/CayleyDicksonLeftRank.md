@@ -44,7 +44,7 @@ Column k can share nonzero rows only with its partner obtained by XOR with the t
 
 **Theorem 1.4 (Nullity, counts, signed zero product and tensor rank).**
 
-$$(\forall (i, j : \operatorname{Fin}\left(2^{3}\right)), \operatorname{nullity}\left(L_{4,i,j}\right) = \operatorname{if}\left(\operatorname{E}\left(i, j\right)\right) \operatorname{then}\left(4\right) \operatorname{else}\left(0\right) \land (\operatorname{E}\left(i, j\right) \longrightarrow \operatorname{rank}\left(\operatorname{tensorCube}\left(L_{4,i,j}\right)\right) = 1728)) \land \operatorname{card}\left((\{(i, j) \in \operatorname{Fin}\left(2^{3}\right) \times \operatorname{Fin}\left(2^{3}\right) \mid \operatorname{E}\left(i, j\right)\})\right) = 42 \land \operatorname{card}\left((\{(i, j) \in \operatorname{Fin}\left(2^{3}\right) \times \operatorname{Fin}\left(2^{3}\right) \mid \neg \operatorname{E}\left(i, j\right)\})\right) = 22 \land \operatorname{multiply}\left(e_{1} + e_{10}, e_{4} - e_{15}\right) = 0$$
+$$(\forall (i, j : \operatorname{Fin}\left(2^{3}\right)), \operatorname{nullity}\left(L_{4,i,j}\right) = \operatorname{if}\left(\operatorname{E}\left(i, j\right)\right) \operatorname{then}\left(4\right) \operatorname{else}\left(0\right) \land \operatorname{rank}\left(\operatorname{tensorCube}\left(L_{4,i,j}\right)\right) = \operatorname{if}\left(\operatorname{E}\left(i, j\right)\right) \operatorname{then}\left(1728\right) \operatorname{else}\left(4096\right) \land \operatorname{nullity}\left(\operatorname{tensorCube}\left(L_{4,i,j}\right)\right) = \operatorname{if}\left(\operatorname{E}\left(i, j\right)\right) \operatorname{then}\left(2368\right) \operatorname{else}\left(0\right)) \land \operatorname{card}\left((\{(i, j) \in \operatorname{Fin}\left(2^{3}\right) \times \operatorname{Fin}\left(2^{3}\right) \mid \operatorname{E}\left(i, j\right)\})\right) = 42 \land \operatorname{card}\left((\{(i, j) \in \operatorname{Fin}\left(2^{3}\right) \times \operatorname{Fin}\left(2^{3}\right) \mid \neg \operatorname{E}\left(i, j\right)\})\right) = 22 \land \operatorname{multiply}\left(e_{1} + e_{10}, e_{4} - e_{15}\right) = 0$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Algebra/CayleyDicksonLeftRank.sedenion_statistics` (`✓ std3`). ∎
 
@@ -52,7 +52,7 @@ $$(\forall (i, j : \operatorname{Fin}\left(2^{3}\right)), \operatorname{nullity}
 
 *Commentary.*
 
-Subtract the rank from sixteen to obtain the nullity. Count the pairs satisfying E and its complement. The specified signed vector cancels the two equal matrix columns numbered four and fifteen. The tensor cube means the tensor product of L with itself, tensored on the right by L once more. The image of a tensor product of linear maps is the tensor product of the images via their split inclusions, so the cube has rank twelve cubed in each exceptional case.
+Subtract the rank from sixteen to obtain the nullity. There are seven nonzero indices, so the exceptional set has forty-nine pairs minus seven diagonal pairs. The complement has sixty-four minus forty-two pairs. The signed vector cancels two equal matrix columns numbered four and fifteen. The tensor cube means the tensor product of L with itself, tensored on the right by L once more. The image of a tensor product of linear maps is the tensor product of the images via their split inclusions, so the cube rank is twelve cubed in the exceptional cases and sixteen cubed in the others. The cube's domain has dimension 4096, giving both nullities.
 
 ## References
 

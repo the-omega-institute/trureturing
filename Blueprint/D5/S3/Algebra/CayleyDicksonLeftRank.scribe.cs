@@ -21,15 +21,21 @@ internal sealed class CayleyDicksonLeftRankDocument : IScribeDocumentDefinition
             Theorem("left_is_multiply", "The column convention represents left multiplication", Action(),
                 "Apply the matrix to a vector and expand along the two basis terms on the left."),
             Theorem("octonion_rank", "All sixteen octonion matrices have rank eight", RankLaw(3),
-                "Each column has two entries of magnitude one. In dimension eight the chosen "
-                + "families have eight retained pairwise orthogonal columns."),
+                "Each column has two entries of magnitude one. The product of the four signs "
+                + "in a paired block is negative: the two-bit exponent has zero polar term. "
+                + "Each block therefore contributes both columns, giving eight in all."),
             Theorem("sedenion_rank", "Exact rank classification in dimension sixteen", RankLaw(4),
                 "Column k can share nonzero rows only with its partner obtained by XOR with the "
                 + "two left indices. Keep both columns in an orthogonal pair and one in a parallel "
                 + "pair. The retained Gram matrix has diagonal entries two on exactly the retained "
                 + "indices. It supplies a lower bound on rank. Reconstruction of every original "
-                + "column from the retained columns supplies the upper bound. The criterion E(i, j) "
-                + "means that both indices are nonzero and distinct."),
+                + "column from the retained columns supplies the upper bound. In three bits the "
+                + "sign product is positive precisely when the determinant of the two low index "
+                + "vectors and the low column vector is one over the field of two elements. "
+                + "The determinant is zero everywhere for dependent index vectors. If the index "
+                + "vectors are nonzero and distinct, the determinant is a nonzero linear functional "
+                + "in the column vector. Translating by any vector where it is one interchanges "
+                + "the two fibers, leaving four singular pairs and twelve independent columns."),
             Theorem("sedenion_statistics", "Nullity, counts, signed zero product and tensor rank", Statistics(),
                 "Subtract the rank from sixteen to obtain the nullity. There are seven nonzero "
                 + "indices, so the exceptional set has forty-nine pairs minus seven diagonal pairs. "
