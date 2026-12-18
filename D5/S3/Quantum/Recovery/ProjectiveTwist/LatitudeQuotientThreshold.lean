@@ -255,8 +255,9 @@ theorem rank_two_uniform_numeric_gap (d ell tStar : R)
   have hcap := mul_le_mul_of_nonneg_right ht hell
   linarith only [hsq,hcap,hleak,hrank,hsmall]
 
-/-- The quotient optimum is strictly subquarter at a source where the
-uniform physical rank-two gap already excludes subquarter. -/
+/-- At this source latitude the quotient optimum is below one quarter. Adding
+the numerical gap 1/5000 from the conditional estimate above puts it above
+one quarter. -/
 theorem explicit_separating_latitude :
     optN (1063/5000:R)/(4*sc (1063/5000:R))<1/4 ∧
     1/4<optN (1063/5000:R)/(4*sc (1063/5000:R))+1/5000 := by

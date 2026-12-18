@@ -16,7 +16,7 @@ internal sealed class LatitudeQuotientThresholdDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/LatitudeQuotientThreshold.attains"),
                 H("The three-mode quotient witness attains the bound"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The explicit Fourier witness has three positive modes and one zero mode. This is an attainment result for the quotient relaxation, not a physical two-spinor companion or full RT tester. Matrix-level cyclic averaging and the actual source assembly are written separately."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("The explicit Fourier witness has three positive modes and one zero mode and attains the lower bound in the scalar quotient."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-latitude-equality-sectors"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/LatitudeQuotientThreshold.equality_forces_sectors"),
                 H("Equality forces the absent and nonpreferred sectors"),
