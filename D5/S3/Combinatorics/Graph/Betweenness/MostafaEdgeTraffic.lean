@@ -6,7 +6,7 @@
    utility: none
    digest: Compare native geodesic traffic along a bypassed degree-two chain. -/
 
-import D5.S3.Combinatorics.Graph.Betweenness.MostafaPerfectReversal
+import D5.S3.Combinatorics.Graph.Betweenness.MostafaSpearmanGraph
 
 /-! Fractions of shortest walks give an edge traffic comparison along
 a degree-two chain with a bypass. -/
@@ -310,15 +310,10 @@ private theorem firstEdgeTraffic_add_eq_card_sub_one_of_degree_two (hG : G.Conne
   have hsum := sum_firstEdgeTraffic_eq_card_sub_one G hG x
   simpa [hn, hyz] using hsum
 
-/-- With the original simultaneous reversal hypotheses, the high-to-low traffic exceeds
-the low-to-high traffic along an edge whose low endpoint has degree two. -/
-private theorem firstEdgeTraffic_lt_of_reverses_of_degree_two [LinearOrder V]
-    (hrev : MostafaPerfectReversal.Reverses G) {x y : V}
-    (hxy : G.Adj x y) (hd : G.degree y = 2) (hlt : G.degree y < G.degree x) :
+/-- A strict score comparison with a degree-two neighbor forces a strict traffic comparison. -/
+private theorem firstEdgeTraffic_lt_of_betweenness_lt_of_degree_two {x y : V}
+    (hxy : G.Adj x y) (hd : G.degree y = 2) (hb : betweenness G x < betweenness G y) :
     firstEdgeTraffic G y x < firstEdgeTraffic G x y := by
-  obtain ⟨_, _, hpos, _, _, htau, _⟩ := hrev
-  have hb := MostafaPerfectReversal.strict_cross_class
-    (fun v => G.degree v) (betweenness G) hpos htau hlt
   have hq := firstEdgeTraffic_sub_le_betweenness_sub_of_degree_two G hxy hd
   linarith
 
@@ -328,20 +323,20 @@ private def chainForwardTraffic {a b : V} (p : G.Walk a b) (i : ℕ) : ℚ :=
   if i < p.length then firstEdgeTraffic G (p.getVert i) (p.getVert (i + 1))
   else (Fintype.card V : ℚ) - 1 - firstEdgeTraffic G b p.penultimate
 
-/-- A walk of length at least two whose degree-two boundary neighbors are strictly
-lower in degree than its endpoints violates forward traffic monotonicity under reversal. -/
-private theorem not_monotoneOn_chainForwardTraffic_of_reverses [LinearOrder V]
-    (hG : G.Connected) (hrev : MostafaPerfectReversal.Reverses G)
+/-- Strictly higher scores at both degree-two boundary neighbors contradict forward
+traffic monotonicity. -/
+private theorem not_monotoneOn_chainForwardTraffic_of_betweenness_lt (hG : G.Connected)
     {a b : V} {p : G.Walk a b} (hp : p.IsPath) (hlen : 2 ≤ p.length)
     (hsnd : G.degree p.snd = 2) (hpen : G.degree p.penultimate = 2)
-    (ha : G.degree p.snd < G.degree a) (hb : G.degree p.penultimate < G.degree b) :
+    (ha : betweenness G a < betweenness G p.snd)
+    (hb : betweenness G b < betweenness G p.penultimate) :
     ¬ MonotoneOn (chainForwardTraffic G p) (Set.Iic p.length) := by
   intro hmono
   have hn : ¬p.Nil := Walk.not_nil_iff_lt_length.mpr (by omega)
   have hfirst := p.adj_snd hn
   have hlast := p.adj_penultimate hn
-  have hltFirst := firstEdgeTraffic_lt_of_reverses_of_degree_two G hrev hfirst hsnd ha
-  have hltLast := firstEdgeTraffic_lt_of_reverses_of_degree_two G hrev hlast.symm hpen hb
+  have hltFirst := firstEdgeTraffic_lt_of_betweenness_lt_of_degree_two G hfirst hsnd ha
+  have hltLast := firstEdgeTraffic_lt_of_betweenness_lt_of_degree_two G hlast.symm hpen hb
   have hne : a ≠ p.getVert 2 := by
     intro he
     have hidx := hp.getVert_injOn
@@ -797,20 +792,29 @@ private theorem chainForwardTraffic_monotoneOn_of_bypass (hG : G.Connected)
   chainForwardTraffic_monotoneOn_of_alternate_edges G hG hp hdeg
     (fun _ hi => chain_edge_reachable_delete_of_bypass G hp hlen q havoid hi)
 
-/-- A simple chain of degree-two vertices with a bypass forbids perfect reversal
-when both endpoints have degree greater than two. -/
-theorem not_reverses_of_chain_bypass [LinearOrder V] (hG : G.Connected)
-    {a b : V} {p : G.Walk a b} (hp : p.IsPath) (hlen : 2 ≤ p.length)
+/-- On a bypassed simple chain with degree-two interior, the scores at the two
+endpoints cannot both be strictly below the scores at their adjacent chain vertices. -/
+theorem not_reverses_of_chain_bypass (hG : G.Connected)
+    {a b : V} {p : G.Walk a b} (hp : p.IsPath)
     (hdeg : ∀ j, 0 < j → j < p.length → G.degree (p.getVert j) = 2)
-    (ha : 2 < G.degree a) (hb : 2 < G.degree b) (q : G.Walk a b)
+    (q : G.Walk a b)
     (havoid : ∀ j, 0 < j → j < p.length → p.getVert j ∉ q.support) :
-    ¬ MostafaPerfectReversal.Reverses G := by
-  intro hrev
+    ¬ (betweenness G a < betweenness G p.snd ∧
+      betweenness G b < betweenness G p.penultimate) := by
+  rintro ⟨ha, hb⟩
+  have hlen : 2 ≤ p.length := by
+    by_contra! h
+    have hsnd : p.snd = b := p.getVert_of_length_le (by omega : p.length ≤ 1)
+    have hpen : p.penultimate = a := by
+      change p.getVert (p.length - 1) = a
+      rw [show p.length - 1 = 0 by omega, Walk.getVert_zero]
+    rw [hsnd] at ha
+    rw [hpen] at hb
+    exact (lt_asymm ha) hb
   have hsnd : G.degree p.snd = 2 := hdeg 1 (by omega) (by omega)
   have hpen : G.degree p.penultimate = 2 :=
     hdeg (p.length - 1) (by omega) (by omega)
-  exact not_monotoneOn_chainForwardTraffic_of_reverses G hG hrev hp hlen hsnd hpen
-    (by simpa [hsnd] using ha) (by simpa [hpen] using hb)
+  exact not_monotoneOn_chainForwardTraffic_of_betweenness_lt G hG hp hlen hsnd hpen ha hb
     (chainForwardTraffic_monotoneOn_of_bypass G hG hp hlen hdeg q havoid)
 
 end

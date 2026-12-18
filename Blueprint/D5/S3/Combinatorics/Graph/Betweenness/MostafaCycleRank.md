@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/MostafaCycleRank.minimum_
 
 *Commentary.*
 
-Every finite simple connected graph with simultaneous reversal and exactly two degree values has cycle rank at least six. A leaf has score zero and cannot strictly exceed the scores of the higher-degree vertices. If the smaller degree were two, `D5/B/S3/Combinatorics/Graph/Betweenness/MostafaCutVertex` supplies the deletion property used to obtain a chain between distinct higher-degree vertices and a bypass of its interior. The resulting chain is excluded by `D5/B/S3/Combinatorics/Graph/Betweenness/MostafaEdgeTraffic`.
+Every finite simple connected graph with simultaneous reversal and exactly two degree values has cycle rank at least six. A leaf has score zero and cannot strictly exceed the scores of the higher-degree vertices. If the smaller degree were two, `D5/B/S3/Combinatorics/Graph/Betweenness/MostafaCutVertex` supplies the deletion property used to obtain a chain between distinct higher-degree vertices and a bypass of its interior. Strict cross-class reversal makes each endpoint score lower than its adjacent interior score. Those two comparisons contradict `D5/B/S3/Combinatorics/Graph/Betweenness/MostafaEdgeTraffic`.
 
 With minimum degree at least three, handshaking makes a cycle rank below six possible only at order at most eight. The minimum-order theorem gives order at least eight. At order eight, a rank below six forces twelve edges and degree three at every vertex, violating degree diversity two.
 

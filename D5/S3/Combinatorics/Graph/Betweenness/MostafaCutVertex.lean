@@ -396,10 +396,15 @@ open MostafaSpearmanGraph
 among all remaining vertices. -/
 theorem preconnected_induce_compl_of_degree_eq_maxDegree_of_tauB_eq_neg_one
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
-    (hpos : 0 < tauDenominator (fun x => G.degree x) (betweenness G))
     (htau : tauB (fun x => G.degree x) (betweenness G) = -1)
     (v : V) (hv : G.degree v = G.maxDegree) :
     (G.induce ({v}ᶜ : Set V)).Preconnected := by
+  have hpos : 0 < tauDenominator (fun x => G.degree x) (betweenness G) := by
+    refine lt_of_le_of_ne ?_ ?_
+    · exact Real.sqrt_nonneg _
+    intro hzero
+    rw [tauB, ← hzero, div_zero] at htau
+    norm_num at htau
   apply preconnected_induce_compl_of_betweenness_minimizer hG v
   intro w
   have hdeg : G.degree w ≤ G.degree v := by

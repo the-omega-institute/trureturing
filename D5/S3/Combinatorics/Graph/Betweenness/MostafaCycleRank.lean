@@ -323,7 +323,7 @@ private theorem no_degree_two {V : Type u} [Fintype V] [LinearOrder V] (G : Simp
     simpa only [← hdegrees, mem_insert, mem_singleton] using hy
   have hdelete a (ha : G.degree a = G.maxDegree) :=
     preconnected_induce_compl_of_degree_eq_maxDegree_of_tauB_eq_neg_one
-      G hG hreverse.2.2.1 hreverse.2.2.2.2.2.1 a ha
+      G hG hreverse.2.2.2.2.2.1 a ha
   obtain ⟨a, b, p, q, ha, hb, _, hp, hlen, _, hlow, _, havoid⟩ :=
     MostafaSpearmanGraph.exists_degree_two_chain_with_bypass
       G hmax hG hclasses ⟨v, hv.symm⟩ hdelete hx
@@ -331,12 +331,20 @@ private theorem no_degree_two {V : Type u} [Fintype V] [LinearOrder V] (G : Simp
       p.getVert i ≠ a ∧ p.getVert i ≠ b :=
     ⟨fun h => hi.ne' ((hp.getVert_eq_start_iff hiLen.le).mp h),
       fun h => hiLen.ne ((hp.getVert_eq_end_iff hiLen.le).mp h)⟩
-  exact MostafaSpearmanGraph.not_reverses_of_chain_bypass G hG hp hlen
-    (fun i hi hil => hlow _ (p.getVert_mem_support i) (hInterior i hi hil).1 (hInterior i hi hil).2)
-    (ha.symm ▸ hmax) (hb.symm ▸ hmax) q
+  have hdeg (i : ℕ) (hi : 0 < i) (hil : i < p.length) :
+      G.degree (p.getVert i) = 2 :=
+    hlow _ (p.getVert_mem_support i) (hInterior i hi hil).1 (hInterior i hi hil).2
+  have hsnd : G.degree p.snd = 2 := hdeg 1 (by omega) (by omega)
+  have hpen : G.degree p.penultimate = 2 := hdeg (p.length - 1) (by omega) (by omega)
+  have hcross {lo hi : V} (hd : G.degree lo < G.degree hi) :
+      MostafaSpearmanGraph.betweenness G hi < MostafaSpearmanGraph.betweenness G lo :=
+    strict_cross_class _ _ hreverse.2.2.1 hreverse.2.2.2.2.2.1 hd
+  have hfirst := hcross (lo := p.snd) (hi := a) (by simpa only [hsnd, ha] using hmax)
+  have hlast := hcross (lo := p.penultimate) (hi := b) (by simpa only [hpen, hb] using hmax)
+  exact MostafaSpearmanGraph.not_reverses_of_chain_bypass G hG hp hdeg q
     (fun i hi hil => havoid _ (p.getVert_mem_support i)
       (hInterior i hi hil).1 (hInterior i hi hil).2)
-    hreverse
+    ⟨hfirst, hlast⟩
 
 /-- The minimum cycle rank of a connected perfect reversal is six, attained at order eight. -/
 theorem minimum_cycle_rank_all_orders :

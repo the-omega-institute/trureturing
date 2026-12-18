@@ -41,7 +41,6 @@ private abbrev arena : Arena where
   signature := tauSignature.{u}
   Law R := ∀ {V : Type u} [f : Fintype V] [l : LinearOrder V] (G : SimpleGraph V)
     [a : DecidableRel G.Adj], G.Connected →
-    0 < tauDenominator (fun x => G.degree x) (betweenness G) →
     R.readout () ⟨V, f, l, G, a⟩ (tauB (fun x => G.degree x) (betweenness G)) = true →
     ∀ (v : V), G.degree v = G.maxDegree → (G.induce ({v}ᶜ : Set V)).Preconnected
 
@@ -49,16 +48,16 @@ private theorem bridge :
     (type_of% @preconnected_induce_compl_of_degree_eq_maxDegree_of_tauB_eq_neg_one.{u}) ↔
     arena.{u}.Law actual.{u} := by
   constructor
-  · intro h V f l G a hc hp hb v hv
-    exact h G hc hp (@of_decide_eq_true _ (Classical.propDecidable _) hb) v hv
-  · intro h V f l G a hc hp he v hv
-    exact h G hc hp (@decide_eq_true _ (Classical.propDecidable _) he) v hv
+  · intro h V f l G a hc hb v hv
+    exact h G hc (@of_decide_eq_true _ (Classical.propDecidable _) hb) v hv
+  · intro h V f l G a hc he v hv
+    exact h G hc (@decide_eq_true _ (Classical.propDecidable _) he) v hv
 
 private theorem threeVertexStar :
     let V := ULift.{u} (Fin 3)
     let c : V := ⟨0⟩
     let G := starGraph c
-    G.Connected ∧ 0 < tauDenominator (fun x => G.degree x) (betweenness G) ∧
+    G.Connected ∧
     G.degree c = G.maxDegree ∧ ¬ (G.induce ({c}ᶜ : Set V)).Preconnected := by
   let V := ULift.{u} (Fin 3)
   let c : V := ⟨0⟩
@@ -71,28 +70,6 @@ private theorem threeVertexStar :
     simp [V]
   have hlc : l ≠ c := by decide
   have hrc : r ≠ c := by decide
-  have hl : G.degree l = 1 := degree_starGraph_of_ne_center hlc
-  have hcard : 3 ≤ Fintype.card V := by simp [V]
-  have hlzero := (tree_zero_iff_leaf G (isTree_starGraph c) hcard l).mpr hl
-  have hcnonzero : betweenness G c ≠ 0 := by
-    intro hz
-    have hone := (tree_zero_iff_leaf G (isTree_starGraph c) hcard c).mp hz
-    omega
-  have hcpos : 0 < betweenness G c := by
-    apply lt_of_le_of_ne _ hcnonzero.symm
-    rw [betweenness_eq_ordered]
-    exact MostafaGeometry.betweenness_nonneg c
-  have hconcordant : 0 < concordant (fun x => G.degree x) (betweenness G) := by
-    apply Finset.card_pos.mpr
-    refine ⟨(c, l), Finset.mem_filter.mpr ⟨?_, ?_⟩⟩
-    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by decide⟩
-    · simp [comparison, hc, hl, hlzero, hcpos]
-  have hpos : 0 < tauDenominator (fun x => G.degree x) (betweenness G) := by
-    unfold tauDenominator
-    have hcast : (0 : ℝ) < concordant (fun x => G.degree x) (betweenness G) := by
-      exact_mod_cast hconcordant
-    apply Real.sqrt_pos.2
-    positivity
   have hmax : G.degree c = G.maxDegree := by
     apply le_antisymm (G.degree_le_maxDegree c)
     apply G.maxDegree_le_of_forall_degree_le
@@ -108,7 +85,7 @@ private theorem threeVertexStar :
     have ha : a.val ≠ c := a.property
     have hb : b.val ≠ c := b.property
     simp [G, ha, hb]
-  refine ⟨connected_starGraph c, hpos, hmax, ?_⟩
+  refine ⟨connected_starGraph c, hmax, ?_⟩
   rw [hbot]
   intro h
   have heq := (reachable_bot (u := l') (v := r')).mp (h l' r')
@@ -117,8 +94,8 @@ private theorem threeVertexStar :
 private theorem replacementFails : ¬ arena.{u}.Law acceptAll.{u} := by
   intro h
   let c : ULift.{u} (Fin 3) := ⟨0⟩
-  obtain ⟨hc, hp, hm, hdel⟩ := threeVertexStar.{u}
-  exact hdel (h (starGraph c) hc hp rfl c hm)
+  obtain ⟨hc, hm, hdel⟩ := threeVertexStar.{u}
+  exact hdel (h (starGraph c) hc rfl c hm)
 
 private theorem sensitivity : Sensitivity arena.{u} actual.{u} := by
   constructor
@@ -180,7 +157,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "domain"]
+      path := #["body", "body", "body", "body", "body", "body", "domain"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

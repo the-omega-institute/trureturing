@@ -24,7 +24,7 @@ internal sealed class MostafaCycleRankDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Every finite simple connected graph with simultaneous reversal and exactly two degree values has cycle rank at least six. A leaf has score zero and cannot strictly exceed the scores of the higher-degree vertices. If the smaller degree were two, "),
                         Ref("D5/B/S3/Combinatorics/Graph/Betweenness/MostafaCutVertex"),
-                        Text(" supplies the deletion property used to obtain a chain between distinct higher-degree vertices and a bypass of its interior. The resulting chain is excluded by "),
+                        Text(" supplies the deletion property used to obtain a chain between distinct higher-degree vertices and a bypass of its interior. Strict cross-class reversal makes each endpoint score lower than its adjacent interior score. Those two comparisons contradict "),
                         Ref("D5/B/S3/Combinatorics/Graph/Betweenness/MostafaEdgeTraffic"), Text(".")),
                     Paragraph(Text("With minimum degree at least three, handshaking makes a cycle rank below six possible only at order at most eight. The minimum-order theorem gives order at least eight. At order eight, a rank below six forces twelve edges and degree three at every vertex, violating degree diversity two.")),
                     Paragraph(Text("The native minimum-order graph has eight vertices and thirteen edges, so it attains cycle rank six. The theorem quantifies over all finite orders at degree diversity two. The minima at degree diversity three and above are outside its scope."))),
