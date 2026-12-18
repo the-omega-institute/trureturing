@@ -40,7 +40,7 @@ $$\forall (x : (Z/4Z)^{I}), \operatorname{card}\left(\{y \mid \operatorname{Adj}
 
 *Commentary.*
 
-Each ordered pair of a coordinate and a sign gives a distinct neighbor. There are six neighbors when the index type has three elements.
+For this theorem I is finite. Each ordered pair of a coordinate and a sign gives a distinct neighbor. There are six neighbors when the index type has three elements.
 
 **Definition 1.4 (Coordinate symmetry from its three parameters).**
 

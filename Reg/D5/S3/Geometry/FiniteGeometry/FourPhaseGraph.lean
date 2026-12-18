@@ -13,14 +13,13 @@ open LeanInformationAudit
 
 universe u
 
-abbrev Parameters := Σ I : Type u, Σ _ : DecidableEq I, Σ _ : Finite I, (I → ZMod 4)
+abbrev Parameters := Σ I : Type u, Σ _ : DecidableEq I, (I → ZMod 4)
 
 namespace Parameters
 abbrev I (p : Parameters.{u}) : Type u := p.1
 abbrev decidable (p : Parameters.{u}) : DecidableEq p.I := p.2.1
-abbrev finite (p : Parameters.{u}) : Finite p.I := p.2.2.1
-abbrev vertex (p : Parameters.{u}) : p.I → ZMod 4 := p.2.2.2
-attribute [instance] decidable finite
+abbrev vertex (p : Parameters.{u}) : p.I → ZMod 4 := p.2.2
+attribute [instance] decidable
 end Parameters
 
 abbrev signature : Signature where
@@ -41,18 +40,18 @@ def erased : Realization signature.{u} :=
 
 abbrev arena : Arena where
   signature := signature.{u}
-  Law r := ∀ {I : Type u} [d : DecidableEq I] [f : Finite I] (x : I → ZMod 4),
-    r.readout () ⟨I, d, f, x⟩ (graph I) = 2 * Nat.card I
+  Law r := ∀ {I : Type u} [d : DecidableEq I] [Finite I] (x : I → ZMod 4),
+    r.readout () ⟨I, d, x⟩ (graph I) = 2 * Nat.card I
 
 private theorem bridge : (type_of% (@neighbor_count.{u})) ↔ arena.{u}.Law actual :=
   Iff.rfl
 
 private abbrev sample : Parameters.{u} :=
-  ⟨ULift.{u} Unit, inferInstance, inferInstance, 0⟩
+  ⟨ULift.{u} Unit, inferInstance, 0⟩
 
 private theorem erased_fails : ¬ arena.{u}.Law erased := by
   intro h
-  have hz := @h sample.I sample.decidable sample.finite sample.vertex
+  have hz := @h sample.I sample.decidable inferInstance sample.vertex
   change 0 = 2 * Nat.card (ULift.{u} Unit) at hz
   simpa using hz
 
@@ -95,12 +94,12 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.FiniteGeometry.FourPhaseGraph
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #[ "body", "body", "body", "body", "fn", "arg" ]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #[ "arg" ]
+      stateOperand := some #["arg", "arg", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
