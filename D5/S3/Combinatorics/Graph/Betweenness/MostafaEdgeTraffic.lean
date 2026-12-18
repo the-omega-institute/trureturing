@@ -61,11 +61,6 @@ private def unorderedPairs (S : Finset V) : Finset (Sym2 V) := by
   classical
   exact S.sym2.filter fun e => ¬e.IsDiag
 
-omit [Fintype V] in
-private theorem mem_unorderedPairs {S : Finset V} {a b : V} :
-    s(a, b) ∈ unorderedPairs S ↔ a ∈ S ∧ b ∈ S ∧ a ≠ b := by
-  simp only [unorderedPairs, mem_filter, mk_mem_sym2_iff, Sym2.mk_isDiag_iff, and_assoc]
-
 private def unorderedEdgeFraction (e : Sym2 V) : Sym2 V → ℚ :=
   Sym2.lift ⟨edgeFraction G e, edgeFraction_swap G e⟩
 
@@ -108,8 +103,8 @@ private theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
     ext p
     induction p using Sym2.ind with
     | _ a b =>
-      simp only [mem_unorderedPairs, mem_union, mem_univ, true_and, mem_erase, incident,
-        mem_image, and_true, Sym2.eq_iff]
+      simp only [mem_union, unorderedPairs, mem_filter, mk_mem_sym2_iff, Sym2.mk_isDiag_iff,
+        mem_univ, true_and, mem_erase, incident, mem_image, and_true, Sym2.eq_iff, and_assoc]
       constructor
       · intro hab
         by_cases ha : a = x
@@ -127,7 +122,7 @@ private theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
     rw [Finset.disjoint_left]
     intro p hp hi
     obtain ⟨t, _, rfl⟩ := mem_image.mp hi
-    exact (mem_erase.mp (mem_unorderedPairs.mp hp).1).1 rfl
+    exact (mem_erase.mp (mk_mem_sym2_iff.mp (mem_filter.mp hp).1).1).1 rfl
   rw [edgeBetweenness, hpartition, sum_union hdisjoint]
   congr 1
   change (∑ p ∈ (univ.erase x).image (fun t => s(x, t)), unorderedEdgeFraction G s(x, y) p) = _
@@ -250,7 +245,7 @@ private theorem edgeBetweenness_eq_betweenness_add_firstEdgeTraffic_of_degree_tw
   intro p hp
   induction p using Sym2.ind with
   | _ a b =>
-    obtain ⟨ha, hb, _⟩ := mem_unorderedPairs.mp hp
+    obtain ⟨ha, hb⟩ := mk_mem_sym2_iff.mp (mem_filter.mp hp).1
     exact edgeFraction_eq_pathFraction_of_degree_two G hxy hd
       (mem_erase.mp ha).1 (mem_erase.mp hb).1
 
