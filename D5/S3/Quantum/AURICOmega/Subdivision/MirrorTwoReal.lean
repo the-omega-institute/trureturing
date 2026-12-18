@@ -25,8 +25,8 @@ itself by `s ↦ (σ lam)⁻¹ * s + 2` and by `s ↦ 2 / (s + 1)`, miss the ray
 The frozen criteria with a concrete hypothesis on conjugates each constrain one conjugate. That
 some real conjugate exceeds `1` is not sufficient: for `lam = 2 + √2` the start `28/13`, which is
 off the trivial list, reaches `2`. `mirrorStep_hits_iff_of_two_real` uses two real conjugates
-jointly: for
-`1 < y₁ < y₂`, `y_i = σ_i lam`, and `3 (y₁ - 1) (y₂ - 1) ≥ 2`, the set `U ⊆ ℚ⟮lam⟯` of elements
+jointly: for `1 < y₁ < y₂`, `y_i = σ_i lam`, and `3 (y₁ - 1) (y₂ - 1) ≥ 2`, the set
+`U ⊆ ℚ⟮lam⟯` of elements
 `s` with `a = σ₁ s`, `b = σ₂ s` satisfying
 
 * `0 < a`, `0 < b ≤ 2 y₂ / (y₂ - 1)`,
@@ -252,12 +252,7 @@ theorem mirrorStep_hits_iff_of_totally_real {lam : ℝ}
     rw [mem_aroots]
     refine ⟨minpoly.ne_zero halg, ?_⟩
     have h1 : aeval (σ g) (minpoly ℚ lam) = 0 := by
-      have e : aeval g (minpoly ℚ lam) = 0 := by
-        have hv := aeval_algHom_apply (IntermediateField.val K) g (minpoly ℚ lam)
-        have hg : (IntermediateField.val K) g = lam := AdjoinSimple.coe_gen ℚ lam
-        rw [hg, minpoly.aeval] at hv
-        exact (IntermediateField.val K).injective (hv.symm.trans (map_zero _).symm)
-      rw [aeval_algHom_apply, e, map_zero]
+      rw [← minpoly_gen ℚ lam]; exact minpoly.aeval_algHom ℚ σ g
     have h2 := aeval_algHom_apply (Complex.ofRealAm.restrictScalars ℚ) (σ g).re (minpoly ℚ lam)
     change aeval ((σ g).re : ℂ) (minpoly ℚ lam) = ((aeval (σ g).re (minpoly ℚ lam) : ℝ) : ℂ) at h2
     rw [hσ, h1] at h2

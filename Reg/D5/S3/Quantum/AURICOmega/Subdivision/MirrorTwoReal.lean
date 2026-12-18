@@ -5,8 +5,8 @@ import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate.Common
 /-! Source-realized audits of the two real conjugates module. The criterion for two real
 conjugates reads the second conjugate `σ₂ lam` in the hypothesis `σ₁ lam ≠ σ₂ lam`; the
 criterion for totally real conjugates above one with a norm bound reads the degree of the minimal
-polynomial of `lam` over `ℚ` in the hypothesis that it is at least `2`. Both are witnessed by `lam = 2` with the start
-`3`, which reaches `2` in one step and is not on the trivial list. -/
+polynomial of `lam` over `ℚ` in the hypothesis that it is at least `2`. Both are witnessed by
+`lam = 2` with the start `3`, which reaches `2` in one step and is not on the trivial list. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false

@@ -53,13 +53,13 @@ internal sealed class MirrorTwoRealDocument : IScribeDocumentDefinition
                         "The ray: sigma_i(g x) = y_i x, and P1 at (y1 x, y2 x) reads x < x. So no point of the ray lies in U, and the ray criterion gives the conclusion.")),
                     Paragraph(Text(
                         "Necessity of the hypotheses. " +
-                        "The constant 2 is optimal: it cannot be replaced by any number below 1.99997, and a hand derivation identifies 2 as the limit. " +
+                        "The constant 2 cannot be replaced by any number below 1.99997 (the exact examples that follow), and a hand derivation identifies 2 as the limit of this family; that every constant below 2 fails would also need an irreducible example for every large k, which is not established here. " +
                         "In the family of words made of k steps s -> 2 + s/z followed by one step s -> 2/(1 + s), the following exceptions were computed (exact computation, not compiled: exact polynomials, irreducibility over Q, and exact orbits in the quotient field Q[X]/(P) with branch decisions from high-precision floating-point values that agree for both roots; the roots themselves are floating-point readings). " +
                         "For k = 12: 72 X^12 - 191 X^11 + 48 (X^10 + X^9 + ... + X + 1), real roots above 1 about 1.691062 and 1.955497, 3 (y1 - 1)(y2 - 1) about 1.98092, start 526/239, 14 steps to 2 under both roots. " +
                         "For k = 16: 303 X^16 - 798 X^15 + 202 (X^14 + X^13 + ... + X + 1), real roots about 1.79126557 and 1.84167979, product about 1.99797673, start 1101/500, 18 steps to 2 under both roots. " +
                         "For k = 24: an irreducible polynomial of degree 24, real roots about 1.74992819 and 1.88896150, product about 1.99997187, start 27521/12500, 26 steps to 2 under both roots. " +
                         "None of these starts is on the trivial list. " +
-                        "Hand derivation of the limit: as k grows the word tends to g_inf(z) = 2 (z - 1) / (z (3z - 1)), and g_inf(y1) = g_inf(y2) with y1 != y2 holds exactly when 3 (y1 - 1)(y2 - 1) = 2; the exceptional pairs for finite k approach this curve from the side below 2 (same family, floating-point readings of the product: about 1.3139 for k = 5 and 1.8537 for k = 8). " +
+                        "Hand derivation of the limit: as k grows the word tends to g_inf(z) = 2 (z - 1) / (z (3z - 1)), and g_inf(y1) = g_inf(y2) with y1 != y2 holds exactly when 3 (y1 - 1)(y2 - 1) = 2; the exceptional pairs for finite k approach this curve from the side below 2, as the three examples above show. " +
                         "None of these multipliers is an algebraic integer, and none has all conjugates real.")),
                     Paragraph(Text(
                         "y1 > 1 cannot be dropped (exact computation, not compiled): lam = (1 + sqrt 11)/10, about 0.4317, a root of 10 X^2 - 2X - 1 with the other root (1 - sqrt 11)/10, about -0.2317, has both conjugates below 1 and 3 (y1 - 1)(y2 - 1) = 21/10 >= 2, while the start 12, which is not on the trivial list, goes to 1 + sqrt 11 and then to 1. " +
@@ -101,7 +101,7 @@ internal sealed class MirrorTwoRealDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "This is not the strongest consequence of the two real conjugates theorem. Among totally real cubic algebraic integers with exactly one conjugate in (-1, 1) and the other two above 1, that theorem covers those with 3 (y2 - 1)(y3 - 1) >= 2. " +
                         "Among the irreducible cubics of this kind with coefficients of absolute value at most 9 there are 247; 225 satisfy the condition and 22 do not (computation, not compiled). " +
-                        "The 22 all have |P(1)| = 1 and the third root in (-1, -1/2], for example X^3 - 5X^2 + 2X + 3. In floating-point experiments no start off the trivial list reached 1 or 2 for them, but there is no proof; these 22 cubics are open. " +
+                        "The 22 all have |P(1)| = 1 and the third root in (-1, -1/2), for example X^3 - 5X^2 + 2X + 3. In floating-point experiments no start off the trivial list reached 1 or 2 for them, but there is no proof; these 22 cubics are open. " +
                         "Hand derivation of this description: with y1 the conjugate in (-1, 1), (y2 - 1)(y3 - 1) = |P(1)| / (1 - y1), which is greater than 1 when |P(1)| >= 2 and is below 2/3 exactly when y1 < -1/2 if |P(1)| = 1. " +
                         "A statement for this mixed case needs a grouping of the embeddings (a norm bound together with a bound on the distance of the remaining conjugates from 1) and is a separate candidate, not part of this module."))),
                 DescribeRole.Theorem),
