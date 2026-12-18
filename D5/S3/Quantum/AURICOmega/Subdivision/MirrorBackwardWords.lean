@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A word of corner and central steps acts on pairs of polynomials over a semiring by (P, Q) -> (X P + Q, Q) for a corner step and (P, Q) -> (Q, Q + 2 P) for a central step, the head acting last; write (P_l, Q_l) for the image of (P, Q) under the word l. Over any field F with w in F, if Q_l'(w) != 0 for every proper suffix l' of l, the backward reading of l at w from 2 P(w) / Q(w) is 2 P_l(w) / Q_l(w). Over an ordered field, Q(w) != 0, P(w) / Q(w) >= 0 and a word with w >= 0 or without corner steps give Q_l(w) != 0 and P_l(w) / Q_l(w) >= 0. For real lam, x >= 0, a real start t and n steps of the mirror-line reading, t = back(lam^(-1), x, l) for an admissible word l of length n (lam > 0 or no corner step) implies that the n-th point of the orbit of t is x, and the converse holds when x != 0 or lam != 0. Over an ordered field, for rho >= 0 and two words of equal length, each with w > 0 or without corner steps, the readings at w from rho are equal exactly when the words are equal, or rho = 0 and the words agree after dropping their last letters. -/
+   digest: A word of corner and central steps acts on pairs of polynomials over a semiring by (P, Q) -> (X P + Q, Q) for a corner step and (P, Q) -> (Q, Q + 2 P) for a central step, the head acting last; write (P_l, Q_l) for the image of (P, Q) under the word l. Over any field F with w in F, if Q_l'(w) != 0 for every proper suffix l' of l, the backward reading of l at w from 2 P(w) / Q(w) is 2 P_l(w) / Q_l(w). Over an ordered field, Q(w) != 0, P(w) / Q(w) >= 0 and a word with w >= 0 or without corner steps give Q_l(w) / Q(w) >= 1 and P_l(w) / Q_l(w) >= 0. For real lam, x >= 0, a real start t and n steps of the mirror-line reading, t = back(lam^(-1), x, l) for an admissible word l of length n (lam > 0 or no corner step) implies that the n-th point of the orbit of t is x, and the converse holds when x != 0 or lam != 0. Over an ordered field, for rho >= 0 and two words of equal length, each with w > 0 or without corner steps, the readings at w from rho are equal exactly when the words are equal, or rho = 0 and the words agree after dropping their last letters. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
 import Mathlib.Algebra.Polynomial.AlgebraMap
@@ -26,8 +26,9 @@ semiring, a corner step by `(P, Q) ↦ (X * P + Q, Q)` and a central step by
 `(P, Q) ↦ (Q, Q + 2 * P)`, the head acting last; write `(P_l, Q_l) = backPair l (P, Q)`.
 `back_eq_backPair`: over any field, if `Q_l'(w) ≠ 0` for every proper suffix `l'` of `l`, then
 the backward reading of `l` at `w` from `2 * P(w) / Q(w)` is `2 * P_l(w) / Q_l(w)`.
-`aeval_backPair_ne_zero_and_nonneg`: over an ordered field, `Q(w) ≠ 0`, `0 ≤ P(w) / Q(w)` and a
-word with `0 ≤ w` or without corner steps give `Q_l(w) ≠ 0` and `0 ≤ P_l(w) / Q_l(w)`.
+`one_le_aeval_backPair_div_and_nonneg`: over an ordered field, `Q(w) ≠ 0`, `0 ≤ P(w) / Q(w)`
+and a word with `0 ≤ w` or without corner steps give `1 ≤ Q_l(w) / Q(w)` and
+`0 ≤ P_l(w) / Q_l(w)`.
 
 **Reaching words.** `mirrorStep_iterate_eq_back`: for real `lam` and `x ≥ 0`, call a word
 admissible when `0 < lam` or it has no corner step. A start `t` that is the backward reading
@@ -93,21 +94,25 @@ theorem back_eq_backPair {R F : Type*} [CommSemiring R] [Field F] [Algebra R F] 
 
 /-- Let `F` be an ordered field, `w ∈ F`, `R` a commutative semiring with an algebra map to `F`,
 `P`, `Q` polynomials over `R` with `Q(w) ≠ 0` and `0 ≤ P(w) / Q(w)`, and `l` a word with `0 ≤ w`
-or without corner steps. Then `(P_l, Q_l) = backPair l (P, Q)` satisfies `Q_l(w) ≠ 0` and
+or without corner steps. Then `(P_l, Q_l) = backPair l (P, Q)` satisfies `1 ≤ Q_l(w) / Q(w)` and
 `0 ≤ P_l(w) / Q_l(w)`. -/
-theorem aeval_backPair_ne_zero_and_nonneg {R F : Type*} [CommSemiring R] [Field F]
+theorem one_le_aeval_backPair_div_and_nonneg {R F : Type*} [CommSemiring R] [Field F]
     [LinearOrder F] [IsStrictOrderedRing F] [Algebra R F] {w : F} {P Q : R[X]} {l : List Bool}
     (hl : 0 ≤ w ∨ true ∉ l) (hQ : aeval w Q ≠ 0) (hx : 0 ≤ aeval w P / aeval w Q) :
-    aeval w (backPair l (P, Q)).2 ≠ 0 ∧
+    1 ≤ aeval w (backPair l (P, Q)).2 / aeval w Q ∧
       0 ≤ aeval w (backPair l (P, Q)).1 / aeval w (backPair l (P, Q)).2 := by
   induction l with
-  | nil => exact ⟨hQ, hx⟩
+  | nil => exact ⟨by rw [backPair, div_self hQ], hx⟩
   | cons b l ih =>
     have hl' : 0 ≤ w ∨ true ∉ l :=
       hl.imp id fun h hm => h (List.mem_cons_of_mem _ hm)
-    obtain ⟨hq, hr⟩ := ih hl'
+    obtain ⟨hq1, hr⟩ := ih hl'
     set p := aeval w (backPair l (P, Q)).1 with hp
     set q := aeval w (backPair l (P, Q)).2 with hqdef
+    have hq : q ≠ 0 := by
+      intro h0
+      rw [h0, zero_div] at hq1
+      linarith
     cases b with
     | true =>
       have hw : 0 ≤ w := hl.resolve_right (by simp)
@@ -117,7 +122,7 @@ theorem aeval_backPair_ne_zero_and_nonneg {R F : Type*} [CommSemiring R] [Field 
         simp only [backPair, q]
       rw [hv1, hv2]
       have hratio : (w * p + q) / q = w * (p / q) + 1 := by field_simp
-      refine ⟨hq, ?_⟩
+      refine ⟨hq1, ?_⟩
       rw [hratio]
       have := mul_nonneg hw hr
       linarith
@@ -128,11 +133,53 @@ theorem aeval_backPair_ne_zero_and_nonneg {R F : Type*} [CommSemiring R] [Field 
         simp only [backPair, map_add, map_mul, map_ofNat, p, q]
       rw [hv1, hv2]
       have hfac : q + 2 * p = q * (1 + 2 * (p / q)) := by field_simp
-      have hpos : 0 < 1 + 2 * (p / q) := by linarith
-      have hne : q + 2 * p ≠ 0 := by rw [hfac]; exact mul_ne_zero hq hpos.ne'
-      refine ⟨hne, ?_⟩
-      rw [hfac, div_mul_eq_div_div, div_self hq]
-      positivity
+      have hgrow : 1 ≤ 1 + 2 * (p / q) := by linarith
+      refine ⟨?_, ?_⟩
+      · rw [hfac, mul_div_right_comm]
+        calc (1 : F) = 1 * 1 := (mul_one 1).symm
+          _ ≤ q / aeval w Q * (1 + 2 * (p / q)) :=
+            mul_le_mul hq1 hgrow zero_le_one (by linarith)
+      · rw [hfac, div_mul_eq_div_div, div_self hq]
+        have : 0 < 1 + 2 * (p / q) := by linarith
+        positivity
+
+/-- Let `F` be an ordered field, `w, ρ ∈ F` with `0 ≤ ρ`, and `l` a word with `0 ≤ w` or without
+corner steps. Then `0 ≤ back w ρ l`. This is more general than the frozen private
+`MirrorEvenBlocks.back_nonneg`, which takes real `w ≥ 0`: here the field is any ordered field and
+`w < 0` is allowed for words without corner steps. -/
+private theorem back_nonneg_of_admissible {F : Type*} [Field F] [LinearOrder F]
+    [IsStrictOrderedRing F] {w ρ : F} (hρ : 0 ≤ ρ) {l : List Bool} (hl : 0 ≤ w ∨ true ∉ l) :
+    0 ≤ back w ρ l := by
+  have hsuf : ∀ m : List Bool, m <:+ l →
+      1 ≤ aeval w (backPair m (C (ρ / 2), (1 : F[X]))).2 / aeval w (1 : F[X]) ∧
+        0 ≤ aeval w (backPair m (C (ρ / 2), (1 : F[X]))).1 /
+          aeval w (backPair m (C (ρ / 2), (1 : F[X]))).2 := fun m hm =>
+    one_le_aeval_backPair_div_and_nonneg (hl.imp id fun h hi => h (hm.subset hi)) (by simp)
+      (by simp; linarith)
+  have h := back_eq_backPair (w := w) (P := C (ρ / 2)) (Q := (1 : F[X])) (l := l)
+    fun m hm _ h0 => by
+      have h1 := (hsuf m hm).1
+      rw [h0, zero_div] at h1
+      linarith
+  have hρ2 : 2 * aeval w (C (ρ / 2)) / aeval w (1 : F[X]) = ρ := by simp; ring
+  rw [hρ2] at h
+  rw [h, mul_div_assoc]
+  exact mul_nonneg zero_le_two (hsuf l List.suffix_rfl).2
+
+/-- Let `F` be an ordered field, `w, ρ ∈ F` with `0 ≤ ρ`, and `b :: l` a nonempty word with
+`0 ≤ w` or without corner steps. Then `0 < back w ρ (b :: l)`. -/
+private theorem back_cons_pos {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+    {w ρ : F} (hρ : 0 ≤ ρ) {b : Bool} {l : List Bool} (hl : 0 ≤ w ∨ true ∉ b :: l) :
+    0 < back w ρ (b :: l) := by
+  have hs := back_nonneg_of_admissible hρ (hl.imp id fun h hm => h (List.mem_cons_of_mem _ hm))
+  cases b with
+  | true =>
+    have := mul_nonneg (hl.resolve_right (by simp)) hs
+    simp only [back]
+    linarith
+  | false =>
+    simp only [back]
+    positivity
 
 /-- Let `lam` be real, `x ≥ 0`, `t` real and `n` natural; call a word admissible when
 `0 < lam` or it has no corner step. If `t = back lam⁻¹ x l` for an admissible word `l` of
@@ -144,38 +191,11 @@ theorem mirrorStep_iterate_eq_back {lam x : ℝ} (hx : 0 ≤ x) (t : ℝ) (n : �
       (mirrorStep lam)^[n] t = x) ∧
     (x ≠ 0 ∨ lam ≠ 0 → (mirrorStep lam)^[n] t = x →
       ∃ l : List Bool, l.length = n ∧ (0 < lam ∨ true ∉ l) ∧ t = back lam⁻¹ x l) := by
-  -- Readings of admissible words are nonnegative: `aeval_backPair_ne_zero_and_nonneg` on every
-  -- suffix and `back_eq_backPair` at `P = x / 2`, `Q = 1`.
-  have hread : ∀ l : List Bool, (0 < lam ∨ true ∉ l) → 0 ≤ back lam⁻¹ x l := by
-    intro l hl
-    have hsuf : ∀ l' : List Bool, l' <:+ l →
-        aeval lam⁻¹ (backPair l' (C (x / 2), (1 : ℝ[X]))).2 ≠ 0 ∧
-          0 ≤ aeval lam⁻¹ (backPair l' (C (x / 2), (1 : ℝ[X]))).1 /
-            aeval lam⁻¹ (backPair l' (C (x / 2), (1 : ℝ[X]))).2 := fun l' hl' =>
-      aeval_backPair_ne_zero_and_nonneg
-        (hl.imp (fun h => (inv_pos.2 h).le) fun h hm => h (hl'.subset hm)) (by simp)
-        (by simp; linarith)
-    have h := back_eq_backPair (w := lam⁻¹) (P := C (x / 2)) (Q := (1 : ℝ[X])) (l := l)
-      fun l' hl' _ => (hsuf l' hl').1
-    have hx2 : 2 * aeval lam⁻¹ (C (x / 2)) / aeval lam⁻¹ (1 : ℝ[X]) = x := by simp; ring
-    rw [hx2] at h
-    rw [h, mul_div_assoc]
-    exact mul_nonneg zero_le_two (hsuf l List.suffix_rfl).2
+  have hw : ∀ l : List Bool, (0 < lam ∨ true ∉ l) → (0 ≤ lam⁻¹ ∨ true ∉ l) :=
+    fun l h => h.imp (fun h => (inv_pos.2 h).le) id
   have hadm : ∀ (b : Bool) (l : List Bool), (0 < lam ∨ true ∉ b :: l) →
       (0 < lam ∨ true ∉ l) :=
     fun b l h => h.imp id fun h hm => h (List.mem_cons_of_mem _ hm)
-  -- Readings of nonempty admissible words are positive.
-  have hpos : ∀ (b : Bool) (l : List Bool), (0 < lam ∨ true ∉ b :: l) →
-      0 < back lam⁻¹ x (b :: l) := by
-    intro b l hl
-    have hs := hread l (hadm b l hl)
-    cases b with
-    | true =>
-      have hlam : 0 < lam := hl.resolve_right (by simp)
-      have := mul_nonneg (inv_pos.2 hlam).le hs
-      simp only [back]; linarith
-    | false =>
-      simp only [back]; positivity
   -- ① the inverse corner step is a section for `0 < lam`.
   have hcorner : ∀ s : ℝ, 0 < lam → 0 ≤ s → mirrorStep lam (2 + lam⁻¹ * s) = s := by
     intro s hlam hs
@@ -230,7 +250,7 @@ theorem mirrorStep_iterate_eq_back {lam x : ℝ} (hx : 0 ≤ x) (t : ℝ) (n : �
     | cons b l ih =>
       have hl' := hadm b l hl
       rw [List.length_cons, Function.iterate_succ_apply]
-      have hs := hread l hl'
+      have hs := back_nonneg_of_admissible hx (hw l hl')
       have hstep : mirrorStep lam (back lam⁻¹ x (b :: l)) = back lam⁻¹ x l := by
         cases b with
         | true => exact hcorner _ (hl.resolve_right (by simp)) hs
@@ -253,7 +273,7 @@ theorem mirrorStep_iterate_eq_back {lam x : ℝ} (hx : 0 ≤ x) (t : ℝ) (n : �
           rcases hx.lt_or_eq with hx0 | rfl
           · exact Or.inl hx0
           · exact Or.inr ⟨rfl, hxl.resolve_left (by simp)⟩
-        | cons b l => exact Or.inl (hpos b l hl)
+        | cons b l => exact Or.inl (back_cons_pos hx (hw _ hl))
       rcases hpre t _ hy hycond with ⟨hlam, ht⟩ | ht
       · exact ⟨true :: l, by simp [hlen], Or.inl hlam, by rw [back]; exact ht⟩
       · refine ⟨false :: l, by simp [hlen], ?_, by rw [back]; exact ht⟩
@@ -266,43 +286,16 @@ theorem back_eq_back_iff {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedR
     {w ρ : F} (hρ : 0 ≤ ρ) {l l' : List Bool} (hlen : l.length = l'.length)
     (hl : 0 < w ∨ true ∉ l) (hl' : 0 < w ∨ true ∉ l') :
     back w ρ l = back w ρ l' ↔ l = l' ∨ (ρ = 0 ∧ l.dropLast = l'.dropLast) := by
-  -- Readings of admissible words are nonnegative: `aeval_backPair_ne_zero_and_nonneg` on every
-  -- suffix and `back_eq_backPair` at `P = ρ / 2`, `Q = 1`.
-  have hread : ∀ m : List Bool, (0 < w ∨ true ∉ m) → 0 ≤ back w ρ m := by
-    intro m hm
-    have hsuf : ∀ m' : List Bool, m' <:+ m →
-        aeval w (backPair m' (C (ρ / 2), (1 : F[X]))).2 ≠ 0 ∧
-          0 ≤ aeval w (backPair m' (C (ρ / 2), (1 : F[X]))).1 /
-            aeval w (backPair m' (C (ρ / 2), (1 : F[X]))).2 := fun m' hm' =>
-      aeval_backPair_ne_zero_and_nonneg (hm.imp le_of_lt fun h hi => h (hm'.subset hi))
-        (by simp) (by simp; linarith)
-    have h := back_eq_backPair (w := w) (P := C (ρ / 2)) (Q := (1 : F[X])) (l := m)
-      fun m' hm' _ => (hsuf m' hm').1
-    have hρ2 : 2 * aeval w (C (ρ / 2)) / aeval w (1 : F[X]) = ρ := by simp; ring
-    rw [hρ2] at h
-    rw [h, mul_div_assoc]
-    exact mul_nonneg zero_le_two (hsuf m List.suffix_rfl).2
+  have hread : ∀ m : List Bool, (0 < w ∨ true ∉ m) → 0 ≤ back w ρ m :=
+    fun m hm => back_nonneg_of_admissible hρ (hm.imp le_of_lt id)
   have hadm : ∀ (b : Bool) (m : List Bool), (0 < w ∨ true ∉ b :: m) → (0 < w ∨ true ∉ m) :=
     fun b m h => h.imp id fun h hi => h (List.mem_cons_of_mem _ hi)
-  -- Readings of nonempty admissible words are positive, so a reading is `0` only for the empty
-  -- word and `ρ = 0`.
+  -- A reading is `0` only for the empty word and `ρ = 0`.
   have hzero : ∀ m : List Bool, (0 < w ∨ true ∉ m) → back w ρ m = 0 → m = [] ∧ ρ = 0 := by
     intro m hm h0
     cases m with
     | nil => exact ⟨rfl, h0⟩
-    | cons b m =>
-      have hs := hread m (hadm b m hm)
-      exfalso
-      cases b with
-      | true =>
-        have hw : 0 < w := hm.resolve_right (by simp)
-        have := mul_nonneg hw.le hs
-        simp only [back] at h0
-        linarith
-      | false =>
-        simp only [back] at h0
-        have : 0 < 2 / (1 + back w ρ m) := by positivity
-        linarith
+    | cons b m => exact absurd h0 (back_cons_pos hρ (hm.imp le_of_lt id)).ne'
   -- A corner reading is at least `2`, a central reading at most `2`.
   have hmix : ∀ m m' : List Bool, (0 < w ∨ true ∉ true :: m) → (0 < w ∨ true ∉ false :: m') →
       back w ρ (true :: m) = back w ρ (false :: m') → m = [] ∧ m' = [] ∧ ρ = 0 := by
