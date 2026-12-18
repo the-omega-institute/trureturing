@@ -350,26 +350,57 @@ theorem lattice_tiling (p : ℤ × ℤ × ℤ) :
     ⟨bits_binary r, bits_binary_middle r, bits_binary_last hr8⟩ (hdw.trans hw.symm)
   exact Prod.ext (hdEq ▸ htEq) hdEq
 
-/-- The periods are precisely the shifts, and the axial shift by seven is nonzero. -/
+/-- The periods preserve the unique local chair cell and translate its shift.
+They are exactly the shifts of the tiling, including the nonzero axial shift by seven. -/
 theorem periods :
-    let isPeriod := fun v : ℤ × ℤ × ℤ => ∀ t : ℤ × ℤ × ℤ, t + v ∈ shifts ↔ t ∈ shifts
-    (∀ v, isPeriod v ↔ v ∈ shifts) ∧
-      (((7, 0, 0) : ℤ × ℤ × ℤ) ≠ 0 ∧ isPeriod (7, 0, 0)) := by
-  let isPeriod := fun v : ℤ × ℤ × ℤ => ∀ t : ℤ × ℤ × ℤ, t + v ∈ shifts ↔ t ∈ shifts
-  have classify (v : ℤ × ℤ × ℤ) : isPeriod v ↔ v ∈ shifts := by
+    let translate := fun v t : ℤ × ℤ × ℤ => t + v
+    let covers := fun (p : ℤ × ℤ × ℤ) (a : (ℤ × ℤ × ℤ) × (ℤ × ℤ × ℤ)) =>
+      a.1 ∈ shifts ∧ cell 1 a.2 ∧ a.1 + a.2 = p
+    let preservesTiling := fun v : ℤ × ℤ × ℤ =>
+      ∀ p a, covers p a →
+        ∀ b, covers (p + v) b ↔ b = (translate v a.1, a.2)
+    let preservesShifts := fun v : ℤ × ℤ × ℤ =>
+      ∀ t, translate v t ∈ shifts ↔ t ∈ shifts
+    (∀ v, preservesTiling v ↔ v ∈ shifts) ∧
+      (∀ v, preservesShifts v ↔ v ∈ shifts) ∧
+      (((7, 0, 0) : ℤ × ℤ × ℤ) ≠ 0 ∧
+        preservesTiling (7, 0, 0) ∧ preservesShifts (7, 0, 0)) := by
+  intro translate covers preservesTiling preservesShifts
+  have tiling_classification (v : ℤ × ℤ × ℤ) : preservesTiling v ↔ v ∈ shifts := by
     constructor
     · intro h
-      simpa only [zero_add] using (h 0).mpr shifts.zero_mem
+      obtain ⟨a, ha, _⟩ := lattice_tiling 0
+      have ht := ((h 0 a ha (translate v a.1, a.2)).mpr rfl).1
+      change a.1 + v ∈ shifts at ht
+      simpa only [neg_add_cancel_left] using shifts.add_mem (shifts.neg_mem ha.1) ht
+    · rintro hv p a ⟨ht, hc, he⟩ b
+      have translated : covers (p + v) (translate v a.1, a.2) := by
+        refine ⟨shifts.add_mem ht hv, hc, ?_⟩
+        change (a.1 + v) + a.2 = p + v
+        calc
+          (a.1 + v) + a.2 = (a.1 + a.2) + v := by ac_rfl
+          _ = p + v := congrArg (fun q => q + v) he
+      obtain ⟨_, _, unique⟩ := lattice_tiling (p + v)
+      constructor
+      · intro hb
+        exact (unique b hb).trans (unique _ translated).symm
+      · rintro rfl
+        exact translated
+  have shift_classification (v : ℤ × ℤ × ℤ) : preservesShifts v ↔ v ∈ shifts := by
+    constructor
+    · intro h
+      simpa only [translate, zero_add] using (h 0).mpr shifts.zero_mem
     · intro hv t
       constructor
       · intro h
-        simpa only [add_neg_cancel_right] using shifts.add_mem h (shifts.neg_mem hv)
+        simpa only [translate, add_neg_cancel_right] using shifts.add_mem h (shifts.neg_mem hv)
       · exact fun h => shifts.add_mem h hv
-  refine ⟨classify, ?_, (classify (7, 0, 0)).mpr ?_⟩
-  · intro h
-    have hx := congrArg Prod.fst h
-    change (7 : ℤ) = 0 at hx
-    omega
-  · rfl
+  have axial : ((7, 0, 0) : ℤ × ℤ × ℤ) ∈ shifts := rfl
+  refine ⟨tiling_classification, shift_classification, ?_,
+    (tiling_classification _).mpr axial, (shift_classification _).mpr axial⟩
+  intro h
+  have hx := congrArg Prod.fst h
+  change (7 : ℤ) = 0 at hx
+  omega
 
 end BareChair

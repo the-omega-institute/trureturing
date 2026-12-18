@@ -94,9 +94,9 @@ $$\forall (p : P), \operatorname{ExistsUnique}\left(((a : P \times P) \mapsto (a
 
 The bare unit chair has one representative for each residue modulo seven. Read the least nonnegative residue of the point's weight in binary to select the representative. Subtract that cell to recover the translation. On the unit chair the weight lies between zero and six and determines all three coordinates.
 
-**Theorem 1.8 (The exact period group and a nonzero period).**
+**Theorem 1.8 (Periods of the unique tiling decomposition).**
 
-$$(\forall (v : P), (\forall (t : P), ((t + v) \in shifts) \Leftrightarrow (t \in shifts)) \Leftrightarrow (v \in shifts)) \land ((\neg((7, 0, 0) = 0)) \land (\forall (t : P), ((t + (7, 0, 0)) \in shifts) \Leftrightarrow (t \in shifts)))$$
+$$(\forall (v : P), (\forall (p : P), \forall (a : P \times P), ((a.1 \in shifts) \land ((\operatorname{cell}\left(1, a.2\right)) \land (a.1 + a.2 = p))) \Rightarrow (\forall (b : P \times P), ((b.1 \in shifts) \land ((\operatorname{cell}\left(1, b.2\right)) \land (b.1 + b.2 = p + v))) \Leftrightarrow (b = (a.1 + v, a.2)))) \Leftrightarrow (v \in shifts)) \land ((\forall (v : P), (\forall (t : P), ((t + v) \in shifts) \Leftrightarrow (t \in shifts)) \Leftrightarrow (v \in shifts)) \land ((\neg((7, 0, 0) = 0)) \land ((\forall (p : P), \forall (a : P \times P), ((a.1 \in shifts) \land ((\operatorname{cell}\left(1, a.2\right)) \land (a.1 + a.2 = p))) \Rightarrow (\forall (b : P \times P), ((b.1 \in shifts) \land ((\operatorname{cell}\left(1, b.2\right)) \land (b.1 + b.2 = p + (7, 0, 0)))) \Leftrightarrow (b = (a.1 + (7, 0, 0), a.2)))) \land (\forall (t : P), ((t + (7, 0, 0)) \in shifts) \Leftrightarrow (t \in shifts)))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/BareChair.periods` (`✓ std3`). ∎
 
@@ -104,7 +104,7 @@ $$(\forall (v : P), (\forall (t : P), ((t + v) \in shifts) \Leftrightarrow (t \i
 
 *Commentary.*
 
-A shift preserves the translation set by subgroup closure under addition and negation. A period belongs to that subgroup because it takes the zero translation into the set. The triple (7,0,0) has weight seven and lies in the translation subgroup. Its first coordinate differs from zero.
+If a point is covered by a shift and a local cell, adding a subgroup vector to the shift gives a decomposition of the translated point with the same local cell. Uniqueness in the lattice tiling forces every decomposition of that point to be this pair. Conversely, take a decomposition of the origin. If the vector preserves the local cell and translates its shift, subtracting the original shift from the new shift shows that the vector belongs to the subgroup. The same vectors preserve the translation set. The axial vector (7,0,0) has weight seven and is nonzero.
 
 ## References
 

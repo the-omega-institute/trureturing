@@ -222,17 +222,28 @@ def erased : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R :=
-    let isPeriod := fun v : Point => ∀ t : Point, R.readout () v t ∈ shifts ↔ t ∈ shifts
-    (∀ v, isPeriod v ↔ v ∈ shifts) ∧
-      (((7, 0, 0) : Point) ≠ 0 ∧ isPeriod (7, 0, 0))
-
-private theorem one_not_shift : ((1, 0, 0) : Point) ∉ shifts := by
-  change ¬ (1 : ℤ) % 7 = 0
-  omega
+    let translate := fun v t : Point => R.readout () v t
+    let covers := fun (p : Point) (a : Point × Point) =>
+      a.1 ∈ shifts ∧ cell 1 a.2 ∧ a.1 + a.2 = p
+    let preservesTiling := fun v : Point =>
+      ∀ p a, covers p a →
+        ∀ b, covers (p + v) b ↔ b = (translate v a.1, a.2)
+    let preservesShifts := fun v : Point =>
+      ∀ t, translate v t ∈ shifts ↔ t ∈ shifts
+    (∀ v, preservesTiling v ↔ v ∈ shifts) ∧
+      (∀ v, preservesShifts v ↔ v ∈ shifts) ∧
+      (((7, 0, 0) : Point) ≠ 0 ∧
+        preservesTiling (7, 0, 0) ∧ preservesShifts (7, 0, 0))
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  exact one_not_shift (((h.1 0).mpr shifts.zero_mem (1, 0, 0)).mp shifts.zero_mem)
+  have origin : (0 : Point) ∈ shifts ∧ cell 1 (0 : Point) ∧ (0 : Point) + 0 = 0 :=
+    ⟨shifts.zero_mem, by unfold cell; decide, rfl⟩
+  have axial : ((7, 0, 0) : Point) ∈ shifts := rfl
+  have he := (((h.1 (7, 0, 0)).mpr axial 0 (0, 0) origin (0, 0)).mpr rfl).2.2
+  have hx := congrArg Prod.fst he
+  change (0 : ℤ) = 7 at hx
+  omega
 
 def family : Registration arena (type_of% periods) where
   actual := actual
@@ -270,7 +281,7 @@ noncomputable def audit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["value", "body", "body", "fn", "arg", "arg"]
+      path := #["value", "body", "body"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

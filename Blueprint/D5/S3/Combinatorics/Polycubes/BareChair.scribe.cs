@@ -50,11 +50,15 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
                 + "representative. Subtract that cell to recover the translation. On the unit chair "
                 + "the weight lies between zero and six and determines all three coordinates.",
                 DescribeRole.Theorem),
-            Node("periods", "The exact period group and a nonzero period", PeriodFormula(),
-                "A shift preserves the translation set by subgroup closure under addition and negation. "
-                + "A period belongs to that subgroup because it takes the zero translation into the set. "
-                + "The triple (7,0,0) has weight seven and lies in the translation subgroup. "
-                + "Its first coordinate differs from zero.", DescribeRole.Theorem))));
+            Node("periods", "Periods of the unique tiling decomposition", PeriodFormula(),
+                "If a point is covered by a shift and a local cell, adding a subgroup vector to "
+                + "the shift gives a decomposition of the translated point with the same local cell. "
+                + "Uniqueness in the lattice tiling forces every decomposition of that point to be "
+                + "this pair. Conversely, take a decomposition of the origin. If the vector preserves "
+                + "the local cell and translates its shift, subtracting the original shift from the "
+                + "new shift shows that the vector belongs to the subgroup. The same vectors preserve "
+                + "the translation set. The axial vector (7,0,0) has weight seven and is nonzero.",
+                DescribeRole.Theorem))));
 
     private static DocumentBlock.Describe Node(string name, string title, Formula formula,
         string commentary, DescribeRole role) =>
@@ -71,6 +75,7 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
     private static Formula Triple(Formula x, Formula y, Formula z) =>
         Paren(Seq(x, Comma, Sp, y, Comma, Sp, z));
+    private static Formula Pair(Formula x, Formula y) => Paren(Seq(x, Comma, Sp, y));
     private static Formula Part(Formula value, int index) => Seq(value, Dot, D((byte)index));
     private static Formula Product(Formula left, Formula right) => Seq(left, Sp, Times, Sp, right);
     private static Formula Add(Formula left, Formula right) => Seq(left, Sp, Plus, Sp, right);
@@ -159,12 +164,25 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
         return All(p, Points, IffTo(InShifts(p), EqTo(Call("mod", Call("weight", p), D(7)), D(0))));
     }
 
+    private static Formula Covers(Formula p, Formula a)
+    {
+        Formula shift = Part(a, 1), cell = Part(a, 2);
+        return And(InShifts(shift), And(Cell(D(1), cell), EqTo(Add(shift, cell), p)));
+    }
+
     private static Formula TilingFormula()
     {
         Formula p = F.Id("p"), a = F.Id("a");
-        Formula shift = Part(a, 1), cell = Part(a, 2);
-        return All(p, Points, Unique(a, Product(Points, Points),
-            And(InShifts(shift), And(Cell(D(1), cell), EqTo(Add(shift, cell), p)))));
+        return All(p, Points, Unique(a, Product(Points, Points), Covers(p, a)));
+    }
+
+    private static Formula TilingInvariance(Formula v)
+    {
+        Formula p = F.Id("p"), a = F.Id("a"), b = F.Id("b");
+        Formula placements = Product(Points, Points);
+        Formula translated = Pair(Add(Part(a, 1), v), Part(a, 2));
+        return All(p, Points, All(a, placements, Implies(Covers(p, a),
+            All(b, placements, IffTo(Covers(Add(p, v), b), EqTo(b, translated))))));
     }
 
     private static Formula ShiftInvariance(Formula v)
@@ -177,7 +195,9 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
     {
         Formula v = F.Id("v");
         Formula axial = Triple(D(7), D(0), D(0));
-        return And(All(v, Points, IffTo(ShiftInvariance(v), InShifts(v))),
-            And(Not(EqTo(axial, D(0))), ShiftInvariance(axial)));
+        return And(All(v, Points, IffTo(TilingInvariance(v), InShifts(v))),
+            And(All(v, Points, IffTo(ShiftInvariance(v), InShifts(v))),
+                And(Not(EqTo(axial, D(0))),
+                    And(TilingInvariance(axial), ShiftInvariance(axial)))));
     }
 }
