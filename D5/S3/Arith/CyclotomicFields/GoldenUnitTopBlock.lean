@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Saturated actual unit norms are detected by the reflection-odd top rotation block. -/
+import D5.S3.Arith.CyclotomicFields.OrdinaryWidthCapitulation
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.RingDivision
@@ -22,12 +23,10 @@ variable {K : Type*} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
 
 private theorem polyTrace :
     (∑ i ∈ range p, (X : K[X]) ^ i) = (X - 1) ^ (p - 1) := by
-  have hmul := geom_sum_mul (X : K[X]) p
-  have hpp : p - 1 + 1 = p := Nat.sub_add_cancel (Fact.out : p.Prime).one_le
-  have hpow : (X - 1 : K[X]) ^ (p - 1) * (X - 1) =
-      X ^ p - 1 := by
-    rw [← pow_succ, hpp, sub_pow_char (p := p), one_pow]
-  exact mul_right_cancel₀ (show (X - 1 : K[X]) ≠ 0 by simpa using X_sub_C_ne_zero (1 : K)) (hmul.trans hpow.symm)
+  obtain ⟨z, hz⟩ :=
+    D5.S3.Arith.CyclotomicFields.OrdinaryWidthCapitulation.prime_trace_split
+      p (Fact.out : p.Prime) (X - 1 : K[X])
+  simpa [CharP.cast_eq_zero (K[X]) p] using hz
 
 private theorem traceEnd {V : Type*}
     [AddCommGroup V] [Module K V] (S : Module.End K V) :

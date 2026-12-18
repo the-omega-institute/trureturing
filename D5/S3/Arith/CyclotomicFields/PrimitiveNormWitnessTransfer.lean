@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Exact norm and extension scaling of a distinguished corrected norm-witness class. -/
+import D5.S3.Arith.CyclotomicFields.OrdinaryGoldenGenus
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Module.NatInt
@@ -12,13 +13,13 @@ import Mathlib.Tactic.Abel
 
 namespace PrimitiveNormWitnessTransfer
 
+open D5.S3.Arith.CyclotomicFields.OrdinaryGoldenGenus (delta)
+
 set_option maxHeartbeats 400000
 
 variable {K I N C E L : Type*}
 variable [AddCommGroup K] [AddCommGroup I] [AddCommGroup N] [AddCommGroup C]
 variable [AddCommGroup E] [AddCommGroup L]
-
-def delta (s : I →+ I) : I →+ I := s - AddMonoidHom.id I
 
 def stronglyAmbiguousLift (div : K →+ I) (s : I →+ I) : AddSubgroup I :=
   div.range ⊔ (delta s).ker
