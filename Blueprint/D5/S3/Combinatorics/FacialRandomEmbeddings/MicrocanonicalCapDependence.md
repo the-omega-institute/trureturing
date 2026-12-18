@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/MicrocanonicalCapDep
 
 *Commentary.*
 
-The third-highest coefficient retains an additional term proportional to m−2. It vanishes at m=2 and is positive when m>2.
+The formula for the second ratio contains the factor 98+128(m−2). Its added summand 128(m−2) is zero at m=2.
 
 **Theorem 1.3 (The literal ratios cannot come from independent trials).**
 
