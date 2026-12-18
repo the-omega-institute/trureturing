@@ -11,13 +11,14 @@ import Mathlib.Tactic.NormNum
 reading `2 + 2 * 1 = 4` goes to `mirrorStep 2 4 = 4 ≠ 1`. The registration of `back_eq_backPair`
 reads the factor `2` of the right side `2 * P_l(w) / Q_l(w)` as the map `a ↦ 2 * a` of the
 field; replacing it by `a ↦ 1 * a` is refuted at the empty word with `P = Q = 1`, where the
-reading `2` would equal `1`. The registration of `aeval_backPair_ne_zero_and_nonneg` reads the
-bound `0` of the hypothesis `0 ≤ P(w) / Q(w)` as the truth value of `0 ≤ a` at the ratio `a`;
-the bound `-1` is refuted at `w = 1`, `(P, Q) = (-1, 2)`, `l = [false]`, where the ratio is
-`-1 / 2` and the image denominator is `2 + 2 * (-1) = 0`. The registration of
-`back_eq_back_iff` reads the bound `0` of the hypothesis `0 ≤ ρ` as the truth value of `0 ≤ ρ`;
-the bound `-1` is refuted at `ρ = -1`, `w = 2`, `l = [true]`, `l' = [false]`, where both
-readings are `0`, the words differ and `ρ ≠ 0`. -/
+reading `2` would equal `1`. The registration of `one_le_aeval_backPair_div_and_nonneg` reads
+the bound `0` of the hypothesis `0 ≤ P(w) / Q(w)` as the truth value of `0 ≤ a` at the ratio
+`a`; the bound `-1` is refuted at `w = 1`, `(P, Q) = (-1, 2)`, `l = [false]`, where the ratio is
+`-1 / 2`, the image denominator is `2 + 2 * (-1) = 0` and the quotient `0 / 2 = 0` is below `1`.
+The registration of `back_eq_back_iff` reads the bound `0` of the hypothesis `0 ≤ ρ` as the
+truth value of `0 ≤ ρ`; the bound `-1` is refuted at `ρ = -7/8`, `w = 4`, `l = [true, true]`,
+`l' = [false, true]`, where both readings are `-4`, the words differ, they differ after dropping
+their last letters and `ρ ≠ 0`. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -221,7 +222,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Factor
 
-/-! ### `aeval_backPair_ne_zero_and_nonneg`: the bound `0` of the seed ratio -/
+/-! ### `one_le_aeval_backPair_div_and_nonneg`: the bound `0` of the seed ratio -/
 
 namespace Bound
 
@@ -251,20 +252,20 @@ abbrev arena : Arena where
     {P Q : R[X]} {l : List Bool},
     (0 ≤ w ∨ true ∉ l) → aeval w Q ≠ 0 →
     r.readout () ⟨R, F, semiring, field, order, algebra⟩ (aeval w P / aeval w Q) = true →
-    aeval w (backPair l (P, Q)).2 ≠ 0 ∧
+    1 ≤ aeval w (backPair l (P, Q)).2 / aeval w Q ∧
       0 ≤ aeval w (backPair l (P, Q)).1 / aeval w (backPair l (P, Q)).2
 
 /-- With the bound `-1`, over `ℚ` at `w = 1` the constant seed `(P, Q) = (-1, 2)` has ratio
-`-1 / 2 ≥ -1`, and the word `[false]` sends it to `(2, 2 + 2 * (-1))` with denominator `0`. -/
+`-1 / 2 ≥ -1`, and the word `[false]` sends it to `(2, 2 + 2 * (-1))` with denominator `0`, so
+the quotient by the seed denominator is `0 / 2 = 0 < 1`. -/
 theorem rejected_law : ¬ arena.{u, v}.Law rejected.{u, v} := by
   intro h
   let _ : Algebra (ULift.{u} ℚ) Qv.{v} := liftAlgebra
   have h1 := (h (R := ULift.{u} ℚ) (F := Qv.{v}) (w := 1) (P := -1) (Q := 2) (l := [false])
     (Or.inl zero_le_one) (by simp only [map_ofNat]; norm_num)
     (by simp only [rejected, realize, map_neg, map_one, map_ofNat, decide_eq_true_eq]; norm_num)).1
-  apply h1
-  simp only [backPair, map_add, map_mul, map_neg, map_one, map_ofNat]
-  norm_num
+  simp only [backPair, map_add, map_mul, map_neg, map_one, map_ofNat] at h1
+  norm_num at h1
 
 /-- The ratios `0` and `-1` give the truth values `true` and `false`. -/
 private theorem dependence : ObservationalDependence family.{u, v} actual.{u, v} := by
@@ -274,19 +275,19 @@ private theorem dependence : ObservationalDependence family.{u, v} actual.{u, v}
   change decide ((0 : Qv.{v}) ≤ 0) ≠ decide ((0 : Qv.{v}) ≤ -1)
   norm_num
 
-def source : Registration arena.{u, v} (type_of% @aeval_backPair_ne_zero_and_nonneg.{u, v}) where
+def source : Registration arena.{u, v} (type_of% @one_le_aeval_backPair_div_and_nonneg.{u, v}) where
   actual := actual
   bridge := by simp only [actual, realize, decide_eq_true_eq]
   variation := ⟨by simpa only [arena, actual, realize, decide_eq_true_eq] using
-      @aeval_backPair_ne_zero_and_nonneg.{u, v}, rejected, rejected_law⟩
+      @one_le_aeval_backPair_div_and_nonneg.{u, v}, rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@aeval_backPair_ne_zero_and_nonneg.{u, v}) (Realization family.{u, v}) Unit Unit where
+    (@one_le_aeval_backPair_div_and_nonneg.{u, v}) (Realization family.{u, v}) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorBackwardWords.aeval_backPair_ne_zero_and_nonneg.__information_unit
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorBackwardWords.one_le_aeval_backPair_div_and_nonneg.__information_unit
   realizationName :=
     `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorBackwardWords.Bound.source
   realizationSource := none
@@ -348,15 +349,16 @@ abbrev arena : Arena where
     l.length = l'.length → (0 < w ∨ true ∉ l) → (0 < w ∨ true ∉ l') →
     (back w ρ l = back w ρ l' ↔ l = l' ∨ (ρ = 0 ∧ l.dropLast = l'.dropLast))
 
-/-- With the bound `-1`, over `ℚ` at `ρ = -1` and `w = 2` the words `[true]` and `[false]`
-both read `0` (`2 + 2 * (-1) = 0` and `2 / (1 + (-1)) = 2 / 0 = 0`), while they differ and
-`ρ ≠ 0`. -/
+/-- With the bound `-1`, over `ℚ` at `ρ = -7/8` and `w = 4` the tail `[true]` reads
+`2 + 4 * (-7/8) = -3/2`, and the words `[true, true]` and `[false, true]` both read `-4`
+(`2 + 4 * (-3/2)` and `2 / (1 - 3/2)`), while they differ, they differ after dropping their last
+letters and `ρ ≠ 0`. -/
 theorem rejected_law : ¬ arena.Law rejected.{v} := by
   intro h
-  have h1 := (h (F := Qv.{v}) (w := 2) (ρ := -1)
-    (by simp only [rejected, realize, decide_eq_true_eq, le_refl]) (l := [true]) (l' := [false])
-    rfl (Or.inl zero_lt_two) (Or.inl zero_lt_two)).1
-  have he : back (2 : Qv.{v}) (-1) [true] = back (2 : Qv.{v}) (-1) [false] := by
+  have h1 := (h (F := Qv.{v}) (w := 4) (ρ := -7 / 8)
+    (by simp only [rejected, realize, decide_eq_true_eq]; norm_num) (l := [true, true])
+    (l' := [false, true]) rfl (Or.inl (by norm_num)) (Or.inl (by norm_num))).1
+  have he : back (4 : Qv.{v}) (-7 / 8) [true, true] = back (4 : Qv.{v}) (-7 / 8) [false, true] := by
     simp only [back]
     norm_num
   rcases h1 he with h2 | ⟨h2, -⟩
