@@ -6,17 +6,13 @@
    utility: none
    digest: One point-mass decoder characterizes fixed-marginal signed decision quality at every real tolerance. -/
 
-module
-
-public import D5.S3.Estimation.SequentialDecisionRisk.FiniteDeficiencyRiskTransfer
-public import Mathlib.Data.Fintype.EquivFin
+import D5.S3.Estimation.SequentialDecisionRisk.FiniteDeficiencyRiskTransfer
+import Mathlib.Data.Fintype.EquivFin
 
 /-! Finite generic features and reconstruction. The real risk retains signed
 losses. The reconstruction indicator is inequality; the factor two agrees with
 full l1 distance. Source: van Rooyen and Williamson, Le Cam meets LeCun,
 arXiv:1402.4884v2, Definition 3 and Theorem 3. -/
-
-@[expose] public section
 
 noncomputable section
 open scoped BigOperators
