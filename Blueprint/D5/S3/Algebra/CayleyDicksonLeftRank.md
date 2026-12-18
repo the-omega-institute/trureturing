@@ -4,7 +4,7 @@
 
 Exact ranks for two-term basis elements in the octonions and sedenions.
 
-Start over the rationals. At each doubling the first block of basis vectors comes from the first summand. Multiply pairs (a, b) and (c, d) as (ac minus conj(d)b, da plus b conj(c)). Conjugation fixes the real basis vector and negates the remaining basis vectors. Indices start at zero. Let L denote the matrix of left multiplication, and let L with subscripts n, i, j denote L for the sum of basis vectors i and 2 to the power n−1 plus j in dimension 2 to the power n.
+Start over the rationals. At each doubling the first block of basis vectors comes from the first summand. Multiply pairs (a, b) and (c, d) as (ac minus conj(d)b, da plus b conj(c)). Conjugation fixes the real basis vector and negates the remaining basis vectors. Indices start at zero. Let L denote the matrix of left multiplication, and let L with subscripts n, i, j denote L for the sum of basis vectors i and 2 to the power n−1 plus j in dimension 2 to the power n. The condition E(i, j) means that i and j are both nonzero and i differs from j.
 
 **Theorem 1.1 (The column convention represents left multiplication).**
 
