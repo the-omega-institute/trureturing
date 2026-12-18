@@ -86,9 +86,8 @@ internal sealed class DataProcessingEqualityDocument : IScribeDocumentDefinition
                         "p and q. The result classifies equality for the fixed triple (p, q, W); " +
                         "it does not classify channels that preserve total variation for every " +
                         "input pair, and it states no measure-theoretic analogue.")),
-                    H("Application to a stress-labelled Ramsey record"),
                     Paragraph(Text(
-                        "Let each of finitely many bins carry nonnegative even and odd parity masses a and b, " +
+                        "For a stress-labelled Ramsey record, let each bin carry nonnegative even and odd parity masses a and b, " +
                         "with total mass one over all bins. For a visibility z between minus one and one, " +
                         "the two binary outputs in a bin have probabilities ((a + b) plus or minus " +
                         "z(a − b))/2. If the record also reads parity, swap the two odd outputs to align " +
