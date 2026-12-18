@@ -22,8 +22,9 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "This module answers which slopes are vertices at the constant 1/2, in every " +
                 "field.")),
             Paragraph(Text(
-                "Why 1/2 is special (hand derivation, not compiled in this repository). In the " +
-                "coordinate x = 1 / (1 + t), at lam = 1/2 the left map becomes x -> (x + 1) / 2 " +
+                "Why 1/2 is special (hand derivation, not compiled in this repository). Over " +
+                "the rationals, in the coordinate x = 1 / (1 + t), at lam = 1/2 the left map " +
+                "becomes x -> (x + 1) / 2 " +
                 "and the right map becomes x -> x / 2, and the root t = 1 becomes x = 1/2. " +
                 "Applying x -> x / 2 or x -> (x + 1) / 2 prepends the binary digit 0 or 1 to the " +
                 "expansion of x, and 1/2 has the expansion 0.1; so the orbit of 1/2 consists of " +
@@ -56,8 +57,9 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                         "map constantly 1, so the vertices are 1 and 0.")),
                     Paragraph(Text(
                         "Necessity of each condition (hand derivations, not compiled in this " +
-                        "repository; the three examples below were also checked by a Lean " +
-                        "compilation against this module outside the repository). " +
+                        "repository; the two examples and the redundancy argument below were " +
+                        "also checked by a Lean compilation against this module outside the " +
+                        "repository). " +
                         "The bound j < 2^k cannot be dropped: over the rationals t = -1/2 with " +
                         "k = 1 and j = 4 satisfies 0 < j and t j = -2 = 2^k - j, while -1/2 is " +
                         "not a vertex, since at a positive constant every vertex in an ordered " +
@@ -78,7 +80,8 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                         "Form of the equation. It is written t j = 2^k - j and not t = (2^k - j) " +
                         "/ j. In a field of positive characteristic the natural number j can be " +
                         "0 in the field, and the quotient form would then need a side condition. " +
-                        "The value 2^k - j can vanish as well, and then the equation says t = 0. " +
+                        "The value 2^k - j can vanish as well; when 2 != 0, j is then nonzero in " +
+                        "the field, since it equals 2^k there, and the equation says t = 0. " +
                         "In characteristic two, 0 is the left child of the root. In odd " +
                         "characteristic p, 0 is a vertex by the theorem, and two one-step " +
                         "computations exhibit it (hand derivation, not compiled in this " +
@@ -158,13 +161,16 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "Scope, with the extent read for each work. Mansour and Shattuck, Two further " +
                 "generalizations of the Calkin-Wilf tree, J. Combinatorics 2 (2011) 507-524: " +
                 "Sections 1 and 2 read in the text extracted from the publisher's PDF, and a " +
-                "word search of the whole text for dyadic points and binary expansions, with " +
-                "no hit; Definition 2.1 there gives the (p, q)-Calkin-Wilf tree with root 1/p " +
+                "word search of the whole text: no occurrence of dyadic, and binary expansion " +
+                "occurs only inside hyperbinary expansion, the subject of the paper; " +
+                "Definition 2.1 there gives the (p, q)-Calkin-Wilf tree with root 1/p " +
                 "in which a vertex a/b has the children pa / (pqa + b) and (pqa + b) / (pb), " +
                 "that is x -> p x / (1 + p q x) and x -> q x + 1/p, for p and q indeterminates " +
                 "or positive reals, and Section 2 states no vertex classification for " +
-                "numerical parameters other than the case p = 1 with integer q (Theorem 2.9 " +
-                "and the remark after it). " +
+                "numerical parameters; for the case p = 1, called there the q-Calkin-Wilf " +
+                "tree, and q a positive integer, Theorem 2.9 says that the entries are " +
+                "distinct positive rational numbers in lowest terms, and the remark after it " +
+                "notes that for q > 1 not every positive rational appears. " +
                 "Bates and Mansour, The q-Calkin-Wilf tree, J. Combin. Theory Ser. A 118 " +
                 "(2011) 1143-1151: abstract only, as given by search results. " +
                 "Nathanson, A forest of linear fractional transformations, arXiv:1401.0012, " +
@@ -190,8 +196,13 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "conjugacy onto a (p, q) pair, in either order of the two maps, would need q = " +
                 "2 and 1 - q = 2, which is impossible for real or complex parameters. So the " +
                 "pair at lam = 1/2 is not Moebius-conjugate to any pair of that family; this " +
-                "agrees with EdgeBackward, where the Moebius map conjugating the two families " +
-                "at p = 1/lam, q = lam is constant at lam = 1/2.")),
+                "agrees with the Blueprint of EdgeBackward, which records, as an exact " +
+                "symbolic computation not compiled in the repository, that the Moebius map " +
+                "conjugating the two families at p = 1/lam, q = lam is constant at lam = 1/2. " +
+                "The inverse maps are related: conjugation by t -> -t takes t -> t / (t + 2) " +
+                "and t -> 1 + 2 t to y -> y / (2 - y) and y -> 2 y - 1, which are the inverses " +
+                "of the two maps x -> 2 x / (1 + x) and x -> (x + 1) / 2 of the pair (p, q) = " +
+                "(2, 1/2).")),
             Paragraph(Text(
                 "Private lemmas and their consumers: the forward existence lemma, the reverse " +
                 "lemma for 2 != 0 and the characteristic-two lemma that every vertex is 0 or 1 " +
