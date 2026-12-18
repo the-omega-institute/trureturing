@@ -42,7 +42,7 @@ abbrev ratioArena : Arena where
   signature := ratioSignature.{u}
   Law F := ∀ {R : Type u} [f : Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (U V z w r j : R)
-    (_hU : 1/4<U) (_hU1 : U<1) (_hV : 1/4<V) (_hV1 : V<1)
+    (_hU : 0<U) (_hU1 : U<1) (_hV : 0<V)
     (_hw : 0<w) (_hz : w+1/2<z)
     (_hw2 : w^2=(1-U)*(1-V)) (_hr : 0<r) (_hrj : F.readout () ⟨R, f, r⟩ j=1),
     let a := 1-4*U^2
@@ -56,7 +56,7 @@ abbrev ratioArena : Arena where
 private theorem ratioBadFails : ¬ ratioArena.{u}.Law ratioBad := by
   intro h
   have hbad := h (3/4 : Scalar.{u}) (3/4) (5/4) (1/4) (1/9) (1/9)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num [ratioBad, realize])
   apply hbad
   norm_num [ratioBad, realize]
@@ -92,7 +92,7 @@ abbrev residualArena : Arena where
   signature := residualSignature.{u}
   Law F := ∀ {R : Type u} [f : Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (U V P Q r j k₁ k₂ k₃ : R)
-    (_hU : 1/4<U) (_hU1 : U<1) (_hV : 1/4<V) (_hV1 : V<1)
+    (_hU : 0<U) (_hU1 : U<1) (_hV : 0<V)
     (_hQ : 1/4<Q) (_hPQ : Q<P)
     (_hW : (P-Q)^2=(1-U)*(1-V)) (_hr : 0<r) (_hrj : r*j=1)
     (_h₁ : F.readout () ⟨R, f, U, V, P, Q, r, j⟩ k₁=0)
@@ -103,7 +103,7 @@ abbrev residualArena : Arena where
 private theorem residualBadFails : ¬ residualArena.{u}.Law residualBad := by
   intro h
   have hbad := h (3/4 : Scalar.{u}) (3/4) (5/8) (3/8) 1 1 0 (16/21) (48/17)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [residualBad, realize])
     (by norm_num [physicalResidual, physicalDeficit])
@@ -148,7 +148,7 @@ def ratioRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       path := #[
         "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "domain", "fn", "arg"]
+        "body", "domain", "fn", "arg"]
       stateBinder := 9
       functionOperand := false
       stateOperand := none
@@ -184,7 +184,7 @@ def residualRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       path := #[
         "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "domain", "fn",
+        "body", "body", "body", "body", "body", "domain", "fn",
         "arg"]
       stateBinder := 10
       functionOperand := false
