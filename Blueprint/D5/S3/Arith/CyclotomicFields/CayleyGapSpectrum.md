@@ -38,7 +38,7 @@ The written carrier has width two, a marked primitive even generator, odd p, pre
 
 At p = 7, the two original 15-versus-1 rotation-stable subgroup controls were reported with identical joint rotation/reflection counts. Their normalized square readouts use η represented by 1 and 3 and give disjoint nonzero sets {1,2,4} and {3,5,6}. Each nonzero value occurs twice and zero occurs once as z ranges modulo 7. The subgroup counts and identification with the chart orbit are author-reported.
 
-The original CayleyGapSpectrum source is by Wenlin Zhang (AlyciaBHZ), commit 976a8464e45e0001d09b0838b7699cdc1ce8af82 in PR #41671 at head 4fb2451b87b47e5b1d0363d7f9f970359773bbf9. The author credits Alexa for Lean and replay and a background derivation for the starting square-multiset reduction. The historical replay in issue #39202, comment 7508580087, reports 1,539 controlled carriers and 485,369 literal powers, including 121 square-side cubic carriers and 121 excluded carriers with some agreement at the shallow N = 1 cutoff.
+Wenlin Zhang (AlyciaBHZ) authored the modular Cayley argument and credits Alexa for Lean and replay and a background derivation for the starting square-multiset reduction. The author's historical replay reports 1,539 controlled carriers and 485,369 literal powers, including 121 square-side cubic carriers and 121 excluded carriers with some agreement at the shallow N = 1 cutoff.
 
 The actual global orbit permutation, finite indexing and surjectivity, assembly of orbit multiplicities and the labelled coefficient readout on the physical grouping remain open in the formal development. The paired-ideal Chebotarev identification remains a separate arithmetic obligation. Evaluation or exclusion of a Wall–Sun–Sun prime remains open.
 
