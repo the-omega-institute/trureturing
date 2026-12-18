@@ -138,8 +138,8 @@ private theorem metric_det (h : ℝ) (hh : h ≠ 0)
 private theorem slice_gram_det (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ)
     (hx : x 0+x 1+x 2+x 3=1) :
     ((SeamDensity.basis x)ᵀ * G * SeamDensity.basis x).det = G.det := by
-  rw [det_mul, det_mul, det_transpose, SeamDensity.basis_det]
-  simp [SeamDensity.sum4, ← add_assoc, hx]
+  rw [det_mul, det_mul, det_transpose, SeamDensity.basis_det, SeamDensity.sum4, hx]
+  ring
 
 /-- Same determinant identity consumed on the literal affine Gram,
 not an unrelated abstract block presentation. -/
