@@ -79,7 +79,8 @@ private theorem exists_of_edgeVertex_half {F : Type*} [Field F] {t : F}
 /-- When `2 ≠ 0`, every slope with `t * j = 2 ^ k - j` for naturals `0 < j < 2 ^ k` is a vertex
 at the constant `2⁻¹`. -/
 private theorem edgeVertex_half_of_exists {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {t : F}
-    {k j : ℕ} (hj0 : 0 < j) (hjk : j < 2 ^ k) (h : t * j = 2 ^ k - j) : EdgeVertex (2⁻¹ : F) t := by
+    {k j : ℕ} (hj0 : 0 < j) (hjk : j < 2 ^ k) (h : t * j = 2 ^ k - j) :
+    EdgeVertex (2⁻¹ : F) t := by
   induction k generalizing j t with
   | zero => omega
   | succ k ih =>

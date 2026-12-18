@@ -39,7 +39,8 @@ private abbrev arena : Arena where
   signature := invFamily.{u}
   Law r := ∀ {F : Type u} [field : Field F] (t : F),
     EdgeVertex (r.readout () ⟨F, field⟩ 2) t ↔
-      (∃ k j : ℕ, 0 < j ∧ j < 2 ^ k ∧ t * j = 2 ^ k - j) ∧ ((2 : F) ≠ 0 ∨ t = 0 ∨ t = 1)
+      (∃ k j : ℕ, 0 < j ∧ j < 2 ^ k ∧ t * j = 2 ^ k - j) ∧
+        ((2 : F) ≠ 0 ∨ t = 0 ∨ t = 1)
 
 /-- With the constant `1` the slope `2 = 1 + 1 / 1` is a vertex, while `2 * j = 2 ^ k - j`,
 that is `3 * j = 2 ^ k`, has no solution in naturals. -/
