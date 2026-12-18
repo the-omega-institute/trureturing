@@ -38,9 +38,11 @@ Lean statement: `D5/S3/Topology/Measures/AdjointCantorvalDistance/Intersection.i
 
 *Commentary.*
 
-For every real 0<q≤1/3, put B=({q} ∪ {q−q^n | n≥2} ∪ [q,D]) ∩ ([0,h] ∪ (h+(q/2)K)), where K=missingSums(q) is the compact set above. Then C(A)={0} ∪ ⋃_{j≥0} r^j B. The formula describes every real distance, in particular for q in the published Problem 10.2 interval (q₃,69/250), where q₃ is the root of 1−4q+2q³=0 between 1/4 and 1/3.
+For every real 0<q≤1/3, put B=({q} ∪ {q−q^n | n≥2} ∪ [q,D]) ∩ ([0,h] ∪ (h+(q/2)K)), where K=missingSums(q) is the compact set above. Then C(A)={0} ∪ ⋃_{j≥0} r^j B. The formula describes every real distance, in particular for q in the published Problem 10.2 interval (q₃,69/250), where q₃ is the root of 1−4q+2q³=0 between 1/4 and 69/250.
 
-Lemma 5.4 identifies the roots q_n of 1−4q+2q^n, and Theorem 5.5 gives q−q^n membership through q_n. Remark 6.3 extends chain A of Theorem 6.1 to q>ρ≈0.275823 and gives positive q−q³ examples at q=0.27 and q=0.275. On [69/250,1/3] the uniform formula recovers the classification from Theorem 6.2 and the §8 criterion for q−q², including the explicit cases of Theorem 8.7. On 0<q≤1/4 it recovers the frozen Classification.all_distance_formula.
+Lemma 5.4 identifies the roots q_n of 1−4q+2q^n, and Theorem 5.5 gives q−q^n membership through q_n. Remark 6.3 extends chain A of Theorem 6.1 down to the strict threshold ρ≈0.275823, the root in (0.275,69/250) of q⁶+q⁴+q³+q²−4q+1=0. For ρ<q<69/250 chain A excludes (b,1/2], and zero excludes (q²,b). Since q−2q²>q², Corollary 3.10 gives C(A)⊆{0}∪{r^j b | j≥0}. Theorem 5.2 gives the reverse inclusion since q<q₂=1−1/√2. The complete center on (ρ,69/250) is therefore already a consequence of the paper. The strict chain overlap fails at ρ. Remark 6.3 also gives positive q−q³ examples at q=0.27 and q=0.275.
+
+On [69/250,1/3] the uniform formula recovers Theorem 6.2 and the §8 criterion for q−q², including the explicit cases of Theorem 8.7. Thus the continuous prior classification recovered in the new theorem range is (ρ,1/3]. Within Problem 10.2 the remaining interval is (q₃,ρ], for which the pinned preprint and bounded prior literature search did not locate the full center formula. Priority beyond the screened sources remains unverified. On 0<q≤1/4 the formula recovers the frozen Classification.all_distance_formula.
 
 The equivalence d∈C(A) iff d/r∈C(A) for 0≤d≤r/2 uses the same four copies as the frozen quarter-range proof. The inequality 3r/2<b keeps all possible partners of the first copy within that copy. The central points can move toward 1/2. For r/2<d≤r, the point r/2 has a negative left neighbor and a right neighbor in the first gap. For r<d<b, zero witnesses failure.
 

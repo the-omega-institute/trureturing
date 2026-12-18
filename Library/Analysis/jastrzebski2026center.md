@@ -5,7 +5,7 @@ year: 2026
 title: Center of distances of geometric Cantorvals
 doi: null
 url: https://arxiv.org/abs/2612.09143v1
-claim: Section 2.2 gives the normalized odd-filled geometric Cantorval. Lemma 5.4 and Theorem 5.5 give the roots and discrete inclusions. Theorem 6.2 and Section 8 classify the middle range. Lemma 8.3 gives the affine missing-sum recursion, and Theorem 8.4 gives the full nonrejection criterion, including infinite orbits.
+claim: Section 2.2 gives the normalized odd-filled geometric Cantorval. Lemma 5.4 and Theorem 5.5 give the roots and discrete inclusions. Remark 6.3, Theorem 6.1 chain A, Corollary 3.10 and Theorem 5.2 give the complete center immediately below the range of Theorem 6.2. Theorem 6.2 and Section 8 classify the middle range. Lemma 8.3 gives the affine missing-sum recursion, and Theorem 8.4 gives the full nonrejection criterion, including infinite orbits.
 strata_touched:
   - D5/S3/Topology/Measures
 license: citation-only
@@ -70,8 +70,19 @@ Theorem 8.7 supply the membership classification there. In particular,
 Theorem 8.7 gives the trivial center on $(q^*,0.474]$ and the scaled
 copies of $b$ at $q^*$ and throughout $[69/250,q_2]$, where $q^*$ is
 the root of $2q^3-q^2-3q+1=0$ in $(0,1/2)$. Remark 6.3 extends chain A
-of Theorem 6.1 to $q>\rho\approx0.275823$ and gives $q-q^3$ membership
-at $q=0.27$ and $q=0.275$ by the §8.3 decision procedure.
+of Theorem 6.1 down to the strict threshold $\rho\approx0.275823$,
+the root in $(0.275,69/250)$ of
+$q^6+q^4+q^3+q^2-4q+1=0$. In particular, for $\rho<q<69/250$,
+chain A excludes the entire interval $(b,1/2]$. Since $q<1/3$,
+$q-2q^2>q^2$, and zero witnesses failure for every distance in
+$(q^2,b)$. Thus the hypothesis of Corollary 3.10 holds, giving
+$\mathcal C(A)\subset\{0\}\cup\{r^j b:j\ge0\}$. Theorem 5.2
+includes every $r^j b$ for $q\le1-1/\sqrt2=q_2$, which includes
+this interval. Hence the complete center $\{0\}\cup\{r^j b:j\ge0\}$
+already follows from the paper on $(\rho,69/250)$. The strict
+chain overlap $U_3>L_4$ fails at $q=\rho$, so the endpoint remains
+outside this prior classification. Remark 6.3 also gives $q-q^3$
+membership at $q=0.27$ and $q=0.275$ by the §8.3 decision procedure.
 
 For $0<q\le1/4$,
 `D5.S3.Topology.Measures.AdjointCantorvalDistance.upper_band_formula`
@@ -105,8 +116,13 @@ criterion for $q-q^n$ with $n\ge3$. The Lean theorems
 give the full normalized and literal centers through $q=1/3$ by intersecting
 the side and central tests, including their overlapping bands. They recover
 the frozen formulas on $0<q\le1/4$ and the published classification on
-$[69/250,1/3]$. The literal formula uses the frozen gap-order and scaling
-bridges.
+$(\rho,1/3]$, including the complete interval $(\rho,69/250)$
+recovered from the chain and inclusion results above. Within the first
+clause of Problem 10.2 the remaining interval is $(q_3,\rho]$.
+The fixed preprint and prior bounded literature search did not locate
+a full center formula for that interval or a uniform variable-exponent
+reduction. Publication priority beyond the screened sources remains
+unverified. The literal formula uses the frozen gap-order and scaling bridges.
 
 For $0<q\le1/3$ and $0<m\le1$, Theorem 8.4 gives $m\in M_q$ if and
 only if the orbit under $\Phi_q$ never rejects, including infinite orbits.
@@ -132,10 +148,13 @@ entire interval.
 - Section 2.2, geometric construction: https://arxiv.org/html/2612.09143v1#S2.SS2
 - Fact 2.1, scaling: https://arxiv.org/html/2612.09143v1#S2.Thmtheorem1
 - Section 3, exclusion and lifting: https://arxiv.org/html/2612.09143v1#S3
+- Corollary 3.10, lifting the exclusion: https://arxiv.org/html/2612.09143v1#S3.Thmtheorem10
 - Section 5, small ratios: https://arxiv.org/html/2612.09143v1#S5
+- Theorem 5.2, scaled quadratic distances: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem2
 - Lemma 5.4, threshold roots: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem4
 - Theorem 5.5, discrete inclusions: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem5
 - Section 6, structure theorem: https://arxiv.org/html/2612.09143v1#S6
+- Theorem 6.1, chain A exclusion: https://arxiv.org/html/2612.09143v1#S6.Thmtheorem1
 - Theorem 6.2, conditional center formula: https://arxiv.org/html/2612.09143v1#S6.Thmtheorem2
 - Remark 6.3, lower-range overlap: https://arxiv.org/html/2612.09143v1#S6.Thmtheorem3
 - Theorem 5.14, general upper inclusion: https://arxiv.org/html/2612.09143v1#S5.Thmtheorem14

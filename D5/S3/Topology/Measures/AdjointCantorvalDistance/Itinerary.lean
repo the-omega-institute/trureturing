@@ -143,13 +143,7 @@ private theorem even_small_iff {q m : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
 private theorem normalize_exists {q m : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
     (hm : m ∈ Ioc 0 1) : ∃ j : ℕ, (q ^ 2) ^ (j + 1) < m ∧ m ≤ (q ^ 2) ^ j := by
   have hr : q ^ 2 < 1 := by nlinarith [three_sq_le hq hq']
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hm.1 hr
-  let h : ∃ n : ℕ, (q ^ 2) ^ n < m := ⟨n, hn⟩
-  have hs := Nat.find_spec h
-  cases hj : Nat.find h with
-  | zero => rw [hj, pow_zero] at hs; linarith [hm.2]
-  | succ j =>
-    exact ⟨j, by simpa [hj] using hs, le_of_not_gt (Nat.find_min h (by omega))⟩
+  exact exists_nat_pow_near_of_lt_one hm.1 hm.2 (pow_pos hq 2) hr
 
 private theorem scale_pow_iff {q μ : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
     (hμ : μ ∈ Icc 0 1) (j : ℕ) :

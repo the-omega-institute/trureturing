@@ -52,16 +52,13 @@ private theorem odd_mul_iff_third {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
       nlinarith [mul_le_mul_of_nonneg_left hx hq.le]
     | succ n =>
       rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega] at hn
-      rcases hn with ⟨u, hu, he⟩ | ⟨u, hu, he⟩
-      · exact mem_iUnion.mpr ⟨n, (mul_left_cancel₀ hq.ne' he) ▸ hu⟩
-      · have hu0 := (gaps_bounds hq (by linarith) _ hu).1
-        nlinarith [mul_pos hq hu0, mul_le_mul_of_nonneg_left hx hq.le]
+      exact mem_iUnion.mpr ⟨n, (Classification.gap_left_succ hq (by linarith) hx (2 * n + 1)).mp hn⟩
   · intro he
     obtain ⟨n, hn⟩ := mem_iUnion.mp he
     apply mem_iUnion.mpr
     refine ⟨n + 1, ?_⟩
     rw [show 2 * (n + 1) = (2 * n + 1) + 1 by omega]
-    exact Or.inl ⟨x, hn, rfl⟩
+    exact (Classification.gap_left_succ hq (by linarith) hx (2 * n + 1)).mpr hn
 
 private theorem left_reflect_third {q x : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
     (hx : x ∈ Icc 0 q) : q - x ∈ adjoint q ↔ x ∈ adjoint q := by
