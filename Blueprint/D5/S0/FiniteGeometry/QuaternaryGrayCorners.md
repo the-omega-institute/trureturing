@@ -66,7 +66,7 @@ At each coordinate the old high bit becomes the new discrepancy, and the complem
 
 **Theorem 1.6 (The image of the diagonal).**
 
-$$\forall (I: \operatorname{Type}) [\operatorname{Fintype}\left(I\right)] (x: I \to \operatorname{Fin}\left(4\right)) (y: I \to \operatorname{Fin}\left(4\right)), \begin{aligned}\operatorname{L}\left(\operatorname{turn}\left(x\right), \operatorname{turn}\left(y\right)\right) = \operatorname{L}\left(x, y\right) \land\\((\forall i: I, 2 \leq \operatorname{turn}\left(x\right)_{i}) \iff (\forall i: I, \operatorname{g}\left(x\right)_{i} = \operatorname{p}\left(x\right)_{i}))\end{aligned}$$
+$$\forall (I: \operatorname{Type}) (x: I \to \operatorname{Fin}\left(4\right)), \begin{aligned}(\forall [\operatorname{Fintype}\left(I\right)] (y: I \to \operatorname{Fin}\left(4\right)), \operatorname{L}\left(\operatorname{turn}\left(x\right), \operatorname{turn}\left(y\right)\right) = \operatorname{L}\left(x, y\right)) \land\\((\forall i: I, 2 \leq \operatorname{turn}\left(x\right)_{i}) \iff (\forall i: I, \operatorname{g}\left(x\right)_{i} = \operatorname{p}\left(x\right)_{i}))\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/QuaternaryGrayCorners.turn_geometry` (`✓ std3`). ∎
 
@@ -74,7 +74,7 @@ $$\forall (I: \operatorname{Type}) [\operatorname{Fintype}\left(I\right)] (x: I 
 
 *Commentary.*
 
-Take any two words on finite I. Complementing both arguments preserves their Hamming distance and exchanging the two distances preserves the sum. All turned digits are at least two exactly when the two original bits agree at every index.
+For any index type I, all turned digits are at least two exactly when the two original bits agree at every index. When I is finite, complementing both arguments preserves their Hamming distance and exchanging the two distances preserves the sum.
 
 **Theorem 1.7 (One point for each orientation).**
 

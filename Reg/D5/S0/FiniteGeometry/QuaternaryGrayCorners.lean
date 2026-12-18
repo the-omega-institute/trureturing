@@ -118,29 +118,50 @@ end Distance
 
 namespace Isometry
 
+/-- The finite enumeration is local to the distance clause, after the first word. -/
+private abbrev turnedMetric : Signature where
+  Params := Σ I : Type u, Σ _ : I → Fin 4, Fintype I
+  State p := p.1 → Fin 4
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def originalDistance : Realization turnedMetric.{u} :=
+  realize turnedMetric (fun _ p y => @lee p.1 p.2.2 p.2.1 y) (fun e => nomatch e)
+
+private def one : Realization turnedMetric.{u} :=
+  realize turnedMetric (fun _ _ _ => 1) (fun e => nomatch e)
+
 private abbrev arena : Arena where
-  signature := metric.{u}
-  Law R := ∀ {I : Type u} [Fintype I] (x y : I → Fin 4),
-    lee (turn x) (turn y) = R.readout () ⟨I, inferInstance, x⟩ y ∧
+  signature := turnedMetric.{u}
+  Law R := ∀ {I : Type u} (x : I → Fin 4),
+    (∀ [Fintype I] (y : I → Fin 4), lee (turn x) (turn y) = R.readout () ⟨I, x, inferInstance⟩ y) ∧
     ((∀ i, 2 ≤ (turn x i).val) ↔ ∀ i, (x i).val / 2 = (x i).val % 2)
 
-private theorem rejected : ¬ arena.{u}.Law constantOne := by
+private theorem rejected : ¬ arena.{u}.Law one := by
   intro h
-  have bad := (h (fun _ : Axis.{u} => 0) (fun _ => 0)).1
+  have bad := (h (fun _ : Axis.{u} => 0)).1 (fun _ => 0)
   rw [gray_distance] at bad
-  simp [constantOne, realize] at bad
+  simp [one, realize] at bad
 
 def evidence : Registration arena.{u} (type_of% @turn_geometry.{u}) where
-  actual := measured
+  actual := originalDistance
   bridge := Iff.rfl
-  variation := ⟨@turn_geometry, constantOne, rejected⟩
-  sensitivity := ⟨fun i => ⟨constantOne, fun j hj => (hj (Subsingleton.elim j i)).elim,
+  variation := ⟨@turn_geometry, one, rejected⟩
+  sensitivity := ⟨fun i => ⟨one, fun j hj => (hj (Subsingleton.elim j i)).elim,
     rfl, rejected⟩, fun e => nomatch e⟩
-  dependence := distance_varies
+  dependence := by
+    intro _
+    refine ⟨⟨Axis.{u}, fun _ => 0, inferInstance⟩, fun _ => 0, fun _ => 1, ?_⟩
+    change lee (fun _ : Axis.{u} => 0) (fun _ => 0) ≠ lee (fun _ : Axis.{u} => 0) (fun _ => 1)
+    simp [lee, Finset.univ_unique]
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@turn_geometry.{u}) (Realization metric.{u}) Unit Unit where
+      (@turn_geometry.{u}) (Realization turnedMetric.{u}) Unit Unit where
   unitName := `D5.S0.FiniteGeometry.QuaternaryGrayCorners.turn_geometry.__information_unit
   realizationName := `Reg.D5.S0.FiniteGeometry.QuaternaryGrayCorners.Isometry.evidence
   realizationSource := none
@@ -152,7 +173,7 @@ def registration :
   realization := .source arena ⟨evidence⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize metric (fun _ p y => @lee p.1 p.2.1 p.2.2 y) (fun e => nomatch e))
+  readout := some (realize turnedMetric (fun _ p y => @lee p.1 p.2.2 p.2.1 y) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -160,9 +181,9 @@ def registration :
   sourceSelection := some {
     owner := `D5.S0.FiniteGeometry.QuaternaryGrayCorners
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "fn", "arg", "body", "body", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none

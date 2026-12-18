@@ -75,11 +75,12 @@ theorem gray_turn (x : ι → Fin 4) :
     (funext fun i => congrArg Prod.snd (column (x i)))
 
 /-- The turn preserves the metric and carries precisely the diagonal to the upper corner. -/
-theorem turn_geometry [Fintype ι] (x y : ι → Fin 4) :
-    lee (turn x) (turn y) = lee x y ∧
+theorem turn_geometry (x : ι → Fin 4) :
+    (∀ [Fintype ι] (y : ι → Fin 4), lee (turn x) (turn y) = lee x y) ∧
       ((∀ i, 2 ≤ (turn x i).val) ↔ ∀ i, (x i).val / 2 = (x i).val % 2) := by
   constructor
-  · rw [gray_distance, gray_distance, gray_turn, gray_turn, Nat.add_comm]
+  · intro _ y
+    rw [gray_distance, gray_distance, gray_turn, gray_turn, Nat.add_comm]
     simp [hammingDist]
   · apply forall_congr'
     intro i

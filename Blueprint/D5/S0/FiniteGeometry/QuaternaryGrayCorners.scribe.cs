@@ -37,13 +37,14 @@ internal sealed class QuaternaryGrayCornersDocument : IScribeDocumentDefinition
                 + "and the complement of the old discrepancy becomes the new high bit."),
             Node("diagonal", "turn_geometry", "The image of the diagonal", DescribeRole.Theorem,
                 new Formula.Aligned([
-                    Seq(Equal(Lee(Turn(X), Turn(Y)), Lee(X, Y)), Sp, Land),
+                    Seq(Open, Forall, Sp, OpenBracket, Fun("Fintype", Index), CloseBracket, Sp,
+                        Bound(Y, Fun("Fin", D(4))), Comma, Sp, Equal(Lee(Turn(X), Turn(Y)), Lee(X, Y)), Close, Sp, Land),
                     Seq(Open, Open, Forall, Sp, I, Colon, Sp, Index, Comma, Sp, D(2), Sp, Leq, Sp, At(Turn(X)), Close,
                         Sp, Iff, Sp, Open, Forall, Sp, I, Colon, Sp, Index, Comma, Sp, Equal(At(G(X)), At(Fun("p", X))), Close, Close)
                 ]),
-                "Take any two words on finite I. Complementing both arguments preserves their Hamming "
-                + "distance and exchanging the two distances preserves the sum. "
-                + "All turned digits are at least two exactly when the two original bits agree at every index."),
+                "For any index type I, all turned digits are at least two exactly when the two original "
+                + "bits agree at every index. When I is finite, complementing both arguments preserves "
+                + "their Hamming distance and exchanging the two distances preserves the sum."),
             Node("intersection", "middle_corner", "One point for each orientation", DescribeRole.Theorem,
                 Seq(Open, Open, Forall, Sp, I, Colon, Sp, Index, Comma, Sp, D(1), Sp, Leq, Sp, At(X), Sp, Leq, Sp, D(2),
                     Close, Sp, Land, Sp, Equal(G(X), F.Id("s")), Close, Sp, Iff, Sp,
@@ -69,7 +70,7 @@ internal sealed class QuaternaryGrayCornersDocument : IScribeDocumentDefinition
         Formula x = Bound(X, digits);
         Formula binders = name switch
         {
-            "lee" or "gray_distance" or "turn_geometry" => Seq(start, Sp, OpenBracket,
+            "lee" or "gray_distance" => Seq(start, Sp, OpenBracket,
                 Fun("Fintype", Index), CloseBracket, Sp, x, Sp, Bound(Y, digits)),
             "middle_corner" => Seq(start, Sp, x, Sp, Bound(F.Id("s"), Seq(Operatorname, Grp(F.Id("Bool"))))),
             _ => Seq(start, Sp, x)
