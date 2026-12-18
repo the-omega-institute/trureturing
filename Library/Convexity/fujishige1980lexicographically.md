@@ -10,7 +10,7 @@ strata_touched:
 license: citation-only
 triage: anchor
 ---
-<!-- GID: D5/L/Combinatorics/fujishige1980lexicographically -->
+<!-- GID: D5/L/Convexity/fujishige1980lexicographically -->
 # Lexicographically Optimal Base of a Polymatroid with Respect to a Weight Vector
 
 The article studies lexicographic optimality among polymatroid bases. This is

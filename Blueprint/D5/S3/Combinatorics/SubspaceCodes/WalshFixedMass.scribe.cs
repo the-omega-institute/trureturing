@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SubspaceCodes;
 internal sealed class WalshFixedMassDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Fujishige =
-        LibraryNoteRef.Create("D5/L/Combinatorics/fujishige1980lexicographically");
+        LibraryNoteRef.Create("D5/L/Convexity/fujishige1980lexicographically");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact Walsh shift repair at a prescribed total",
