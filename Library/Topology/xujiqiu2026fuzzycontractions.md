@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2609.03372v1
 claim: "Problems 3 and 4 ask whether non-Cauchy strict fuzzy contractions occur for the product and Łukasiewicz t-norms and whether the Cauchy implication can hold without strongness."
 strata_touched:
   - D5/S3/Topology/FuzzyMetric/NonStrongCauchy
+  - D5/S3/Topology/FuzzyMetric/NonCauchy
 license: citation-only
 triage: anchor
 ---
