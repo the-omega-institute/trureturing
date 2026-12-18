@@ -27,7 +27,7 @@ internal sealed class LateEulerZeroBlocksDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("lateeulerzeroblocks-exponent-eq-zero-of-bounded-moments"),
                 DeclarationHandle.Create("D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks.exponent_eq_zero_of_bounded_moments"),
                 H("exponent_eq_zero_of_bounded_moments"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Recurrence/byszewskigraffward2021doldsequences")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/byszewskigraffward2021doldsequences")),
                 Blocks(Paragraph(Text("For bounded divisor ghosts with |a_n|≤d, the Möbius sum for n e_n is at most 2d√n in norm. Integrality yields e_n=0 for n>4d². This is the bounded-to-finite-support argument of Byszewski–Graff–Ward, Lemma 2.8, credited to Babenko and Bogatyĭ, with an explicit divisor-pair bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("lateeulerzeroblocks-exponent-eq-zero-of-late-zero-blocks"),

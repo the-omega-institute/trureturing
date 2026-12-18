@@ -6,7 +6,6 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim; result=D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result; claim=D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim
    digest: The Ciolan infinite-zero suggestion fails for a parametric family of numerical semigroups. -/
 
-import D5.S3.Arith.NumericalSemigroups.IntegralEulerFactors
 import D5.S3.Arith.NumericalSemigroups.NumericalSemigroupPolynomial
 import Mathlib.Algebra.Group.Submonoid.Finsupp
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -18,7 +17,7 @@ namespace D5.S3.Arith.NumericalSemigroups.CiolanInfiniteZeros
 
 open Finset PowerSeries
 open D5.S1.Recurrence.Witt.PrimitiveEulerLedger
-open IntegralEulerFactors NumericalSemigroupPolynomial
+open NumericalSemigroupPolynomial
 
 attribute [local instance] Classical.propDecidable
 

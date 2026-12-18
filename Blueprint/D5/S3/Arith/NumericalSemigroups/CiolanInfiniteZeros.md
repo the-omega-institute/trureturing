@@ -216,5 +216,4 @@ The submonoid ⟨3,8,10⟩ is cofinite and its odd exponents vanish from index f
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotomic_with_arbitrarily_late_zero_runs`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.polynomial_identity`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result`
-- Dependency: [D5/S3/Arith/NumericalSemigroups/IntegralEulerFactors](IntegralEulerFactors.md)
 - Dependency: [D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial](NumericalSemigroupPolynomial.md)

@@ -8,7 +8,6 @@ url: https://arxiv.org/abs/2101.08826v1
 claim: "Question 7.9 asks for a weaker sufficient condition for cyclotomicity. The following paragraph suggests infinitely many zero cyclotomic exponents."
 strata_touched:
   - D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial
-  - D5/S3/Arith/NumericalSemigroups/IntegralEulerFactors
   - D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros
   - D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks
   - D5/S3/Arith/NumericalSemigroups/FiniteEulerCyclotomic

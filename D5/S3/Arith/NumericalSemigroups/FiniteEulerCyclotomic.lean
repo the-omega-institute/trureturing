@@ -6,7 +6,6 @@
    utility: none
    digest: A finite Euler ledger of a normalized integral polynomial gives an actual cyclotomic product. -/
 
-import D5.S3.Arith.NumericalSemigroups.IntegralEulerFactors
 import D5.S3.Arith.NumericalSemigroups.NumericalSemigroupPolynomial
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
@@ -17,7 +16,7 @@ namespace D5.S3.Arith.NumericalSemigroups.FiniteEulerCyclotomic
 
 open Finset PowerSeries UniqueFactorizationMonoid
 open D5.S1.Recurrence.Witt.PrimitiveEulerLedger
-open IntegralEulerFactors NumericalSemigroupPolynomial
+open NumericalSemigroupPolynomial
 
 private theorem eq_ledgerProduct_of_tail {f : ℤ⟦X⟧} {c : ℕ → ℤ} (hc : Represents f c)
     {N : ℕ} (hN : ∀ i ≥ N, c i = 0) : f = ledgerProduct c N := by

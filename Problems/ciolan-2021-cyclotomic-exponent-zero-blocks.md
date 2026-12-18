@@ -57,7 +57,7 @@ constant positive norm of a maximal mode. Hence $|a_n|\le d$.
 The bounded-Dold argument of Byszewski–Graff–Ward, Lemma 2.8, credited to
 Babenko and Bogatyĭ, gives finite support. The divisor pair bound
 $\tau(n)\le2\sqrt n$ gives the explicit cutoff $e_n=0$ for $n>4d^2$.
-Finite support clears the Euler denominators in $\mathbb Z[x]$.
+With finite support, the integral Euler factor laws clear the Euler denominators in $\mathbb Z[x]$.
 Every normalized irreducible factor then divides a binomial $x^j-1$
 and is a cyclotomic polynomial. Evaluation at one excludes $\Phi_1$,
 and the constant coefficient fixes the unit. For $d=0$, $P_S=1$ and
@@ -76,7 +76,7 @@ The Lean proof uses arbitrary cofinite additive submonoids, arbitrary
 conductor bounds and the actual coefficientwise Euler representation.
 It concludes equality in $\mathbb Z[x]$ to a finite product of positive
 powers of positive-index cyclotomic polynomials.
-[Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
+[Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
 
 ## Triage
 

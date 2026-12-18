@@ -42,7 +42,7 @@ $$
 (1-x^3)(1-x^k)P_{S_k}
   =(1-x)(1-x^{3k})(1-x^k+x^{3k}).
 $$
-The Euler ledger respects products and substitution $x\mapsto x^k$.
+The proof uses the integral Euler factor laws for products and substitution $x\mapsto x^k$.
 The only terms outside multiples of $k$ in $e_j(S_k)$ occur at the
 correction indices 1 and 3. More precisely for all $j>0$,
 $$
@@ -74,7 +74,7 @@ counterexample claim.
 The closed Lean negation uses the witness $S_2=\langle3,8,10\rangle$.
 The same owner gives the full family, its exponent identity and the
 quantifier order $\forall L\ \exists k\ \forall B\ \exists N>B$.
-[Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
+[Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
 
 ## Triage
 

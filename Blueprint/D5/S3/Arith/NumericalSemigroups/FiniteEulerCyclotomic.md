@@ -19,5 +19,4 @@ The forward implication of Ciolan et al., Proposition 2.4, follows from a denomi
 ## References
 
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/FiniteEulerCyclotomic.isCyclotomic_of_finite_euler_ledger`
-- Dependency: [D5/S3/Arith/NumericalSemigroups/IntegralEulerFactors](IntegralEulerFactors.md)
 - Dependency: [D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial](NumericalSemigroupPolynomial.md)
