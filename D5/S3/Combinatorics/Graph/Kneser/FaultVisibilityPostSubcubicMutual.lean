@@ -30,10 +30,10 @@ section ActiveTriples
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private def ActiveTouchCap (c : ℕ) : Prop :=
+def ActiveTouchCap (c : ℕ) : Prop :=
   ∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 → (touching G T).card ≤ c
 
-private theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
+theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
     (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (a : V) :
     ∃ T : Finset V, T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1 := by
   have hna : ¬ ∀ b, a ≠ b → G.Adj a b := hne a
@@ -72,7 +72,7 @@ private theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
   rw [internal_triple_card G hab hac hbc, ite_eq_right hnab, Nat.zero_add]
   rcases hn with hn | hn <;> rw [ite_eq_right hn] <;> split_ifs <;> decide
 
-private theorem degree_le_of_activeTouchCap {c : ℕ} (hcap : ActiveTouchCap G c)
+theorem degree_le_of_activeTouchCap {c : ℕ} (hcap : ActiveTouchCap G c)
     (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (hne : ∀ a, ¬G.IsUniversal a) :
     ∀ a, G.degree a ≤ c := by
   intro a
