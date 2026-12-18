@@ -7,7 +7,7 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/Subdivision/EdgeBackward.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For a positive constant lam in a linearly ordered field, a slope is a vertex of the edge subdivision exactly when its backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no point of the orbit 2, lam, u_0, ..., u_(m+1) with u_k (1 - lam) = lam^k (1 + lam) - lam is a vertex.",
+        "In a field with a linear order, a slope whose backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches 1 is a vertex of the edge subdivision; for a positive constant lam in a linearly ordered field, a slope is a vertex exactly when its backward reading reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no point of the orbit 2, lam, u_0, ..., u_(m+1) with u_k (1 - lam) = lam^k (1 + lam) - lam is a vertex.",
         H("Reading the vertices of an edge backward"),
         Blocks(
             Paragraph(Text(
@@ -15,7 +15,7 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                 "A left child of a positive slope lies below 1 and a right child lies at or above 1, so for a positive constant each vertex other than the root has a unique parent, and a slope can be tested by reading it backward until it reaches 1. " +
                 "This module states that test and uses it to exclude whole orbits from the vertices.")),
             Paragraph(Text(
-                "Relation between the statements. The hitting criterion has no hypothesis on lam. The characterization for 0 < lam has the hitting criterion as its reverse half; its forward half is the new content. " +
+                "Relation between the statements. The hitting criterion has no hypothesis on lam and holds in any field with a linear order, compatible with the operations or not. The characterization for 0 < lam has the hitting criterion as its reverse half; its forward half is the new content. " +
                 "The invariant-set exclusion follows from the characterization and the closure of the set under iteration of the backward step, and is used by the cycle exclusion. " +
                 "The cycle exclusion applies the invariant-set exclusion to the explicit orbit 2, lam, u_0, ..., u_(m+1), where u_k (1 - lam) = lam^k (1 + lam) - lam; this orbit is a cycle of length m + 3 through lam, entered from 2. Taking t = 2 gives the form in which the source states it: the slope 2 is not a vertex.")),
             Paragraph(Text(
@@ -36,9 +36,9 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a constant lam and a slope t in a linearly ordered field, edgeBack lam t is t / (lam (1 - t)) when t < 1 and lam (t - 1) otherwise. " +
-                    "The first branch inverts the left map and the second inverts the right map. Division follows the field convention x / 0 = 0. " +
-                    "After reaching 1 the reading continues 1 -> 0 -> 0, since edgeBack lam 1 = lam (1 - 1) = 0 and edgeBack lam 0 = 0 / lam = 0; so reaching 1 is a hitting condition on the orbit, not a statement about where it ends."))),
+                    "For a constant lam and a slope t in a field F with a linear order, edgeBack lam t is t / (lam (1 - t)) when t < 1 and lam (t - 1) otherwise. " +
+                    "The order only selects the branch; it need not be compatible with the field operations. The first branch inverts the left map and the second inverts the right map. Division follows the field convention x / 0 = 0. " +
+                    "After reaching 1 the reading continues 1 -> 0 -> 0, since edgeBack lam 1 = lam (1 - 1) = 0 and edgeBack lam 0 = 0 / lam = 0; so reaching 1 is a hitting condition on the orbit, not a statement about where it ends. In a linearly ordered field the reading passes through 1 at most once, since after 1 it stays at 0 and 0 != 1 (hand derivation)."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("edge-back-hits-vertex"),
@@ -48,7 +48,7 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For every constant lam, every slope t and every n, if the n-th iterate of edgeBack lam at t equals 1, then t is a vertex. There is no hypothesis on lam.")),
+                        "For every constant lam, every slope t and every n, if the n-th iterate of edgeBack lam at t equals 1, then t is a vertex. There is no hypothesis on lam, and the order need not be compatible with the field operations: the proof uses only that t < 1 implies t != 1, the case split lam = 0 or lam != 0, and 0 != 1 in a field.")),
                     Paragraph(Text(
                         "Proof (compiled in this module). Induction on n. For n = 0 the slope is 1, the root. For the step, if lam = 0 the backward step is constantly 0, which is fixed, so the iterate is 0 and the premise fails. " +
                         "If lam != 0 and t < 1, then t is the image of s = t / (lam (1 - t)) under the left map: lam s / (1 + lam s) = t. Otherwise t is the image of lam (t - 1) under the right map: 1 + lam (t - 1) / lam = t. " +
@@ -70,7 +70,7 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "Proof (compiled in this module). The reverse half is the hitting criterion. For the forward half, induction on the vertex: on positive slopes the backward step inverts both maps, edgeBack lam (lam t / (1 + lam t)) = t and edgeBack lam (1 + t / lam) = t, " +
                         "because a left child of a positive slope lies below 1 and a right child does not. Positivity of the vertices is the frozen lemma pos_of_edgeVertex of EdgeSubdivision.")),
                     Paragraph(Text(
-                        "Necessity of 0 < lam. The forward half fails without it. For lam = 0 the slope 0 is a vertex, the left child 0 * 1 / (1 + 0 * 1) of the root, while the backward reading stays at 0 (compiled in the registration of this theorem). " +
+                        "Necessity of 0 < lam. The forward half uses the compatibility of the order with the field operations through the positivity of the vertices (pos_of_edgeVertex), and so do the invariant-set and cycle exclusions. The forward half fails without 0 < lam. For lam = 0 the slope 0 is a vertex, the left child 0 * 1 / (1 + 0 * 1) of the root, while the backward reading stays at 0 (compiled in the registration of this theorem). " +
                         "For lam = -1 the slope 0 is a vertex, the left child -1 / 0 = 0 of the root under the field convention, and the backward reading stays at 0 (exact computation, not compiled in this repository). " +
                         "For every lam < -1 the vertex 1 + 1 / lam lies in (0, 1); the backward step sends (0, 1) into the negative slopes and the negative slopes into (0, 1 / |lam|), a subset of (0, 1), so the reading never reaches 1 (hand derivation, not compiled in this repository). " +
                         "For -1 < lam < 0 it is not determined whether the forward half holds for any constant. Individual vertices do read back: for lam = -1/2 the vertex 1 + 1 / lam = -1 goes to -1 / ((-1/2) * 2) = 1 in one step (exact computation, not compiled in this repository)."))),
