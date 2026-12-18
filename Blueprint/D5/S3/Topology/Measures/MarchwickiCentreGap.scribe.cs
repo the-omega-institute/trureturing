@@ -18,15 +18,15 @@ internal sealed class MarchwickiCentreGapDocument : IScribeDocumentDefinition
     private static Formula Term => Call("x", V("n"));
 
     private static Formula ClaimBody() => new Formula.Aligned([
-        Seq(Forall, Sp, V("x"), Colon, Nat, To, Real, Comma, Sp,
+        Seq(Forall, Sp, V("x"), Colon, Sp, Nat, Sp, To, Sp, Real, Comma, Sp,
             Par(Seq(Forall, Sp, V("n"), Comma, Sp, D(0), Lt, Term)), Arr,
             Call("Summable", V("x")), Arr, Call("tsum", V("x")), Eq, D(1), Arr),
         Seq(Par(Seq(Forall, Sp, V("n"), Comma, Sp, Tail, Lt, Term)), Arr,
-            Op("let"), Sp, V("C"), Colon, Eq, Call("achievement", V("x")), Semi),
+            Operatorname, Grp(V("let")), Sp, V("C"), Sp, Colon, Eq, Sp, Call("achievement", V("x")), Sp, Operatorname, Grp(V("in"))),
         Seq(Call("Nonempty", Interior), Arr,
             Neg, Call("finiteIntervals", Seq(V("C"), Minus, V("C"))), Arr),
-        Seq(Par(Seq(Exists, Sp, V("N"), Comma, Sp, Forall, Sp, V("n"), Geq, V("N"), Comma, Sp,
-            Call("runningGap", V("x"), V("n")), Lt, Tail)), Arr, D(0), In, Interior)
+        Seq(Par(Seq(Exists, Sp, V("N"), Comma, Sp, Forall, Sp, V("n"), Sp, Geq, Sp, V("N"), Comma, Sp,
+            Call("runningGap", V("x"), V("n")), Lt, Tail)), Arr, D(0), Sp, InMacro, Sp, Interior)
     ]);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
