@@ -12,6 +12,10 @@ Lean statement: `D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.res
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/choudhury-panigrahy-2026-gcd-tensor-lower-bound` (refuted) by `D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"choudhury-panigrahy-2026-gcd-tensor-lower-bound","declaration_gid":"D5/S3/Arith/GCDTensor/ChoudhuryPanigrahyGCDTensorRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Projesh Nath Choudhury, Krushnachandra Panigrahy (2026). *Positivity of GCD tensors and their determinants*. DOI: [10.1016/j.laa.2025.11.007](https://doi.org/10.1016/j.laa.2025.11.007). URL: <https://arxiv.org/abs/2506.24053v2>.

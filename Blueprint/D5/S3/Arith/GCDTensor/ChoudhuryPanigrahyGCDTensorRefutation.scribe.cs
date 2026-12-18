@@ -53,5 +53,8 @@ internal sealed class ChoudhuryPanigrahyGCDTensorRefutationDocument : IScribeDoc
                             + "scope. This instance refutes the universal lower-bound "
                             + "clause and therefore Conjecture 1 as stated. The conjecture's "
                             + "equality characterization is a separate assertion."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("choudhury-panigrahy-2026-gcd-tensor-lower-bound"),
+                    ResolutionKind.Refuted)))));
 }
