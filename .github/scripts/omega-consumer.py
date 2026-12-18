@@ -1,6 +1,7 @@
 """Select and check affected downstream Omega consumers using the frozen adapter."""
 
 import argparse
+import ast
 from collections import defaultdict
 from graphlib import TopologicalSorter
 import json
@@ -22,14 +23,15 @@ BATCH_WORKFLOW = ".github/workflows/ci-omega-batch.yml"
 OMEGA_WORKFLOWS = {CURRENT_WORKFLOW, WORKER_WORKFLOW, BATCH_WORKFLOW}
 SELECTOR_PATH = ".github/scripts/omega-consumer.py"
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
-          "Meta/ci-units.json", "Meta/tools-release.json",
+          "Meta/ci-units.json", "Meta/tools-release.json", CURRENT_WORKFLOW,
           "Meta/omega-compiler-context/mise.toml",
           "Meta/compiler-ready/mise.toml",
-          "Meta/analysis-toolchain/mise.toml", ".github/scripts/omega-ci-workers.py",
+          "Meta/analysis-toolchain/mise.toml", ".github/workflows/ci-omega-batch.yml",
+          ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
           ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
-          ".github/scripts/omega_command.py",
-          ".github/scripts/omega-audit-results.py"} | OMEGA_WORKFLOWS
+          ".github/scripts/omega-consumer.py", ".github/scripts/omega_command.py",
+          ".github/scripts/omega-audit-results.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
 RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
                   "Meta/omegamath-release.json", "Meta/omegamath-verifier/mise.toml",
@@ -187,28 +189,72 @@ def omega_workflow_inputs(content, yaml, *, path):
     return yaml.serialize(workflow), timeouts
 
 
+def selector_verification_inputs(content):
+    tree = ast.parse(content)
+    routing_helpers = {"omega_workflow_inputs", "effective_paths", "classify_manifest",
+                       "manifest_activation", "selector_verification_inputs"}
+    routing_declarations = ast.parse(f"""
+import ast
+from graphlib import TopologicalSorter
+WORKER_WORKFLOW = {WORKER_WORKFLOW!r}
+BATCH_WORKFLOW = {BATCH_WORKFLOW!r}
+OMEGA_WORKFLOWS = {{CURRENT_WORKFLOW, WORKER_WORKFLOW, BATCH_WORKFLOW}}
+SELECTOR_PATH = {SELECTOR_PATH!r}
+""")
+    routing_declarations = {ast.dump(node) for node in routing_declarations.body}
+    activation_test = ast.dump(ast.parse("args.activation", mode="eval").body)
+    verification = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            # A decorator or executable signature can affect the whole module.
+            if (node.name in routing_helpers and not (node.decorator_list or node.returns or node.type_params)
+                    and all(isinstance(part, (ast.arguments, ast.arg, ast.Constant, ast.Tuple, ast.Load))
+                            for part in ast.walk(node.args))):
+                continue
+            if node.name == "main":
+                for branch in node.body:
+                    if isinstance(branch, ast.If) and not branch.orelse and ast.dump(branch.test) == activation_test:
+                        branch.body = []
+        statement = ast.dump(node)
+        if statement not in routing_declarations:
+            verification.append(statement)
+    return verification
+
+
 def effective_paths(paths, base):
-    # The selector routes checks but does not enter a consumer build.
-    paths = [path for path in paths if path != SELECTOR_PATH]
     candidates = OMEGA_WORKFLOWS.intersection(paths)
-    if not candidates or not base or not re.fullmatch("[0-9a-f]{40}", base):
-        return paths
-    try:
-        import yaml  # Provided by python3-yaml on hosted Ubuntu.
-    except ImportError:
+    selector_changed = SELECTOR_PATH in paths
+    if not (candidates or selector_changed) or not base or not re.fullmatch("[0-9a-f]{40}", base):
         return paths
     # Disable lazy fetch on partial clones, including Git versions that
     # lack GIT_NO_LAZY_FETCH.
     env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+
+    def revisions(path):
+        return (subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=ROOT, env=env,
+                                        stderr=subprocess.DEVNULL) for rev in (base, "HEAD"))
+
     unchanged = set()
+    if selector_changed:
+        try:
+            before, after = (selector_verification_inputs(blob) for blob in revisions(SELECTOR_PATH))
+        except (OSError, subprocess.CalledProcessError, SyntaxError, ValueError, RecursionError, OverflowError):
+            pass
+        else:
+            if before == after:
+                unchanged.add(SELECTOR_PATH)
+
+    if candidates:
+        try:
+            import yaml  # Provided by python3-yaml on hosted Ubuntu.
+        except ImportError:
+            candidates.clear()
     for path in dict.fromkeys(paths):
         if path not in candidates:
             continue
         try:
-            (before, old_timeouts), (after, new_timeouts) = (
-                omega_workflow_inputs(subprocess.check_output(
-                    ["git", "show", f"{rev}:{path}"], cwd=ROOT, env=env, stderr=subprocess.DEVNULL),
-                    yaml, path=path) for rev in (base, "HEAD"))
+            (before, old_timeouts), (after, new_timeouts) = (omega_workflow_inputs(blob, yaml, path=path)
+                                                           for blob in revisions(path))
         except (OSError, subprocess.CalledProcessError, yaml.YAMLError, KeyError, TypeError, ValueError, RecursionError):
             continue
         if (before == after and old_timeouts.keys() == new_timeouts.keys()

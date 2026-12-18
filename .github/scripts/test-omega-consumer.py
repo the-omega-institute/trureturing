@@ -47,6 +47,7 @@ jobs:
 """
 OPERATIONAL_WORKER = WORKER_WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: 4")
 BASE = "a" * 40
+ACTIVATION_PRINT = b"        print(manifest_activation(manifest, args.base))"
 
 
 def consumer_manifest(paths):
@@ -161,7 +162,10 @@ class ConsumerTests(unittest.TestCase):
                 self.assertEqual(consumer.activation(source + [shared]), "run")
 
     def test_selector_changes_preserve_activation_and_discovery_for_real_inputs(self):
-        selector_paths = [".github/scripts/omega-consumer.py", ".github/scripts/test-omega-consumer.py"]
+        selector_paths = [consumer.SELECTOR_PATH, ".github/scripts/test-omega-consumer.py"]
+        before = Path(consumer.__file__).read_bytes()
+        after = before.replace(ACTIVATION_PRINT, b"        print(classify_manifest(manifest))")
+        self.assertNotEqual(before, after)
         manifest = Path("changed")
         adapter = Mock()
         adapter.import_graph.return_value = ({}, self.graph)
@@ -175,17 +179,68 @@ class ConsumerTests(unittest.TestCase):
             (["lake-manifest.json"], "run", all_consumers, True),
         ):
             paths = selector_paths + extra
-            with self.subTest(extra=extra):
-                with patch.object(sys, "argv", ["omega-consumer", "--activation", "--changed", str(manifest)]), \
+            # An absent release record makes a pin change use the full scope.
+            pin_probe = [b""] if consumer.PIN_FILES.intersection(extra) else []
+            with self.subTest(extra=extra), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=[before, after] * 2 + pin_probe) as blobs:
+                with patch.object(sys, "argv", ["omega-consumer", "--activation", "--changed", str(manifest),
+                                                 "--base", BASE]), \
                      patch.object(Path, "read_bytes", return_value=consumer_manifest(paths)), \
                      patch("builtins.print") as output:
                     consumer.main()
                     output.assert_called_once_with(route)
                 with patch.object(consumer, "read_changed", return_value=paths), \
                      patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")) as load_adapter:
-                    scope, _, _ = consumer.discover(manifest)
+                    scope, _, _ = consumer.discover(manifest, BASE)
                     self.assertEqual(scope, {"consumers": selected, "verify_release": verify})
                     self.assertEqual(load_adapter.call_count, int(bool(selected)))
+                self.assertEqual(blobs.call_count, 4 + len(pin_probe))
+                self.assertEqual([hit.args[0][-1] for hit in blobs.call_args_list[:4]],
+                                 [f"{BASE}:{consumer.SELECTOR_PATH}", f"HEAD:{consumer.SELECTOR_PATH}"] * 2)
+                for hit in blobs.call_args_list[:4]:
+                    self.assertEqual(hit.kwargs["env"]["GIT_NO_LAZY_FETCH"], "1")
+                    self.assertEqual(hit.kwargs["env"]["GIT_ALLOW_PROTOCOL"], "")
+
+    def test_selector_verification_edits_keep_consumers_active(self):
+        before = Path(consumer.__file__).read_bytes()
+        paths = [consumer.SELECTOR_PATH, "D5/Direct.lean"]
+        self.assertIn(consumer.SELECTOR_PATH, consumer.SHARED)
+        for old, new in (
+            (b"import tomllib", b"import json as tomllib"),
+            (b'"Meta/ci-units.json"', b'"Meta/other-units.json"'),
+            (b'"Meta/omegamath-release.json"', b'"Meta/other-release.json"'),
+            (b"def pin_delta(paths, base):", b"def pin_delta(paths, base=None):"),
+            (b"return collect_reports(args.collect_dag, args.reports, args.output)", b"return None"),
+            (b'"http:trureturing-omega-release"', b'"http:trureturing-other-release"'),
+            (b"if args.host_impact:", b"if args.write_scope:"),
+            (b'if args.activation:', b'if args.activation or args.host_impact:'),
+            (b"def classify_manifest(manifest):", b"@decorate\ndef classify_manifest(manifest):"),
+            (b"def classify_manifest(manifest):", b"def classify_manifest(manifest=initialize()):"),
+        ):
+            with self.subTest(old=old):
+                after = before.replace(old, new, 1)
+                self.assertNotEqual(before, after)
+                with patch.object(consumer.subprocess, "check_output", side_effect=[before, after]), \
+                     patch.object(consumer, "classify_manifest", return_value="run") as classify:
+                    self.assertEqual(consumer.manifest_activation(consumer_manifest(paths), BASE), "run")
+                    classify.assert_called_once_with(consumer_manifest(paths))
+
+    def test_selector_refinement_retains_unknown_changes(self):
+        paths = [consumer.SELECTOR_PATH]
+        with patch.object(consumer.subprocess, "check_output") as blobs:
+            for base in (None, "HEAD", "a" * 39):
+                self.assertEqual(consumer.effective_paths(paths, base), paths)
+            blobs.assert_not_called()
+        before = Path(consumer.__file__).read_bytes()
+        for failing_blobs in (
+            [subprocess.CalledProcessError(1, "git")],
+            [before, subprocess.CalledProcessError(1, "git")],
+            [before, b"def broken("],
+            [b"# coding: ascii\n# \xff", before],
+        ):
+            with self.subTest(reason=type(failing_blobs[0])), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=failing_blobs):
+                self.assertEqual(consumer.effective_paths(paths, BASE), paths)
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_workflow_changes_only_trigger_omega_when_its_inputs_change(self):
