@@ -24,6 +24,7 @@ internal sealed class MirrorCubicIntegersDocument : IScribeDocumentDefinition
                 "The multiplier 2 - sqrt 2, with the conjugate 2 + sqrt 2 and the start 28/13, shows that such multipliers exist.")),
             Paragraph(Text(
                 "Literature. The statement is derived in this repository. Sorting the conjugates of an algebraic integer by the coefficients of its minimal polynomial is a routine method of algebraic number theory. " +
+                "The search covered the frozen mirror-line modules of this repository and their registered layers, and the pinned Mathlib. " +
                 "No source stating this result was found; not finding a source does not show that none exists. No novelty is claimed.")),
             Describe.Lean(
                 DescribeId.Create("mirror-cubic-integers-main"),
@@ -75,7 +76,7 @@ internal sealed class MirrorCubicIntegersDocument : IScribeDocumentDefinition
                         "Neither 4 nor 6 is on the trivial list, both multipliers have degree at most 2 and all real conjugates below 1, and neither is an algebraic integer. " +
                         "The hypothesis on the real conjugates cannot be dropped, and < 1 cannot be relaxed to <= 1: lam = 2 - sqrt 2, a root of X^2 - 4X + 2 with the conjugate 2 + sqrt 2, sends 28/13 to 2 in five steps (28/13, (2/13)(2 - sqrt 2), 12 + (13/2) sqrt 2, 7 + 3 sqrt 2, 4 + sqrt 2, 2); " +
                         "for lam = 1 the start 4 goes to 2; for lam = 1 + sqrt 2 the start 3 goes to 1 + sqrt 2 and then to 1. None of 28/13, 4 and 3 is on the trivial list. " +
-                        "The orbit of 28/13 is compiled in the frozen MirrorLargeConjugate and again in the registration of this theorem, together with the integrality and the degree of 2 - sqrt 2; the other orbits are hand computations, rechecked for this text. " +
+                        "The orbit of 28/13 is compiled in the frozen MirrorLargeConjugate; the registration of this theorem uses the orbit and degree lemmas compiled in the registration helper file of MirrorLargeConjugate and compiles the integrality of 2 - sqrt 2 over Z; the other orbits are hand computations, rechecked for this text. " +
                         "Whether the bound on the degree can be dropped is not known; without it the statement becomes the same question for algebraic integers of every degree.")),
                     Paragraph(Text(
                         "The conclusion cannot be turned into an equivalence with the existence of a real conjugate at least 1: such a conjugate does not by itself give a start off the trivial list, and this module makes no claim about multipliers with such a conjugate."))),
@@ -103,9 +104,9 @@ internal sealed class MirrorCubicIntegersDocument : IScribeDocumentDefinition
                         "if 3n >= 2 the second bracket is at most 0, and if 3n < 2 then rho < 5/6 and a polynomial estimate in t and n closes the gap. " +
                         "Then mirrorStep_hits_iff_of_re_nonpos gives the conclusion.")),
                     Paragraph(Text(
-                        "Hypotheses. Whether Re y <= 0 can be dropped is not decided here: in the right half-plane 1 + 2|y| < 2|y|^3 does not imply the conditions of the frozen classification, and whether the conclusion still holds there is not known. " +
-                        "The condition 1 + 2|y| < 2|y|^3 is sharp on the imaginary axis, where it is equivalent to the hypotheses of the frozen theorem (hand derivation above); off the axis it is stronger than they are, as the roots of X^3 + X^2 - 1 show. " +
-                        "The example used in the registration of this theorem, the multiplier -2 with its real embedding, is compiled there."))),
+                        "Hypotheses. Re y <= 0 cannot be dropped: for lam = 2 - sqrt 2 and the embedding of Q(lam) into C that sends lam to y = 2 + sqrt 2, |y| >= 3 gives 1 + 2|y| < 2|y|^3 and Re y > 0, while the start 28/13, which is not on the trivial list, reaches 2 in five steps; this example is compiled in the registration of this theorem. " +
+                        "It is not known whether the hypothesis can be relaxed to Re y <= 0 or y not real. " +
+                        "The condition 1 + 2|y| < 2|y|^3 is sharp on the imaginary axis, where it is equivalent to the hypotheses of the frozen theorem (hand derivation above); off the axis it is stronger than they are, as the roots of X^3 + X^2 - 1 show."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("mirror-cubic-integers-emb"),
@@ -119,7 +120,8 @@ internal sealed class MirrorCubicIntegersDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Proof. Since Z is integrally closed, the minimal polynomial of lam over Q is the image of the one over Z (minpoly.isIntegrallyClosed_eq_field_fractions' of Mathlib), so y is a root of the minimal polynomial over Q, " +
                         "and the bijection between Q-algebra homomorphisms from Q(lam) to F and such roots (IntermediateField.algHomAdjoinIntegralEquiv of Mathlib) gives the embedding, which sends the generator to y. " +
-                        "This is an assembly of two Mathlib results; it carries no new mathematics. It is stated because the main theorem uses it in every case, to turn the real and the complex roots of the minimal polynomial into conjugates of lam.")),
+                        "This is an assembly of two Mathlib results; it carries no new mathematics. It is stated because the main theorem uses it in every case, to turn the real and the complex roots of the minimal polynomial into conjugates of lam. " +
+                        "The proof does not use that lam is real and goes through for lam in any field that is a Q-algebra; the statement is kept for real lam because the mirror step is defined for real multipliers and all uses have that form.")),
                     Paragraph(Text(
                         "Hypotheses. Integrality over Z cannot be dropped: for lam = 1/2 the minimal polynomial over Z is 0, since no monic integer polynomial vanishes at 1/2, so every y is a root, while an embedding sends the non-zero generator to a non-zero value, so y = 0 is not reached; this example is compiled in the registration of this lemma. " +
                         "The root condition cannot be dropped: for lam = 0 every embedding sends lam to 0, so y = 1 is not reached (hand derivation)."))),

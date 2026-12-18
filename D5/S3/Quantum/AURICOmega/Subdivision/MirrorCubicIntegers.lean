@@ -32,10 +32,10 @@ frozen criteria give the trivial list for one conjugate `y = σ lam` in a region
 integers of degree at most `3` whose real conjugates are all below `1`. Write
 `P = X³ - e₁ X² + e₂ X - e₃` for the minimal polynomial over `ℤ` and `0 < lam < 1`. Degree one is
 impossible and degree two gives a real conjugate below `-1`. In degree three
-`P = (X - lam) (X² - 2 X X + N)` with `X = (e₁ - lam) / 2` and `N = e₃ / lam`. Two real roots
+`P = (X - lam) (X² - 2 x X + N)` with `x = (e₁ - lam) / 2` and `N = e₃ / lam`. Two real roots
 have product `N` with `|N| > 1`, so one of them lies below `-1`. A non-real pair `y` has
-`Re y = X` and `|y|² = N`; for `X > 0` either `N - X ≥ 3/2` or the integers `e₁, e₂, e₃` admit
-no value (case A), and for `X ≤ 0` either `1 + 2 |y| < 2 |y|³`, handled by
+`Re y = x` and `|y|² = N`; for `x > 0` either `N - x ≥ 3/2` or the integers `e₁, e₂, e₃` admit
+no value (case A), and for `x ≤ 0` either `1 + 2 |y| < 2 |y|³`, handled by
 `mirrorStep_hits_iff_of_left`, or `P = X³ + X² - 1` (case B), whose complex roots satisfy the two
 inequalities of the closed left half-plane criterion directly.
 
