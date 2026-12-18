@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For a complex tau with Re tau <= 0 the one-disc condition |tau|^k < Re h^k(1) for every k >= 1, where h(s) = tau s + 2, holds if and only if its instances k = 2 and k = 3 hold, that is (Im tau)^2 < 1 + Re tau and |tau|^3 + (2 + 3 Re tau) |tau|^2 < (1 + Re tau)(2 + 4 (Re tau)^2); the proof rests on a nesting lemma (if h^m of the closed unit disc about 1 lies in a convex combination of its earlier images, the condition is decided by the instances k < m, and k = m when the weight of the first image is 1), and for an embedding sigma of Q(lam) with Re sigma(lam) <= 0 the two inequalities, written in Re sigma(lam), Im sigma(lam) and |sigma(lam)|, imply that the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list. -/
+   digest: For a complex tau the one-disc condition |tau|^k < Re h^k(1) for every k >= 1, where h(s) = tau s + 2, implies its instances k = 2 and k = 3, and for Re tau <= 0 it is implied by them; these instances are (Im tau)^2 < 1 + Re tau and |tau|^3 + (2 + 3 Re tau) |tau|^2 < (1 + Re tau)(2 + 4 (Re tau)^2); the proof rests on a nesting lemma (if h^m of the closed unit disc about 1 lies in a combination of its earlier images whose weights sum to at most 1, those after the first being nonnegative with sum at most 1, the condition is decided by the instances k < m, and k = m when the weights sum to the weight of the first image), and for an embedding sigma of Q(lam) with Re sigma(lam) <= 0 the two inequalities, written in Re sigma(lam), Im sigma(lam) and |sigma(lam)|, imply that the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc
 import Mathlib.Tactic.FieldSimp
@@ -23,12 +23,14 @@ a conjugate `y` of `lam` with `Re y ≤ 0` and `OneDisc y⁻¹`. This module dec
 closed left half-plane by two of these inequalities.
 
 `oneDisc_iff_of_nest` reduces `OneDisc τ` to finitely many instances: if the disc `h^[m] D`
-(`D` the closed unit disc about `1`) lies in the convex combination `∑ j < m, μ j • h^[j] D` of the
-earlier discs, then `OneDisc τ` is decided by the instances `k < m`, together with `k = m` when
-`μ 0 = 1`. `oneDisc_iff_of_re_nonpos` shows that for `Re τ ≤ 0` the instances `k = 2` and `k = 3`
-suffice, written as two real inequalities; the converse direction uses the nesting lemma with three
-explicit families of weights. `mirrorStep_hits_iff_of_re_nonpos` is the resulting hitting criterion
-for rational starts, written in `σ lam` rather than its inverse.
+(`D` the closed unit disc about `1`) lies in the combination `∑ j < m, μ j • h^[j] D` of the
+earlier discs, with weights of sum at most `1` and the weights `μ j`, `1 ≤ j`, nonnegative of sum
+at most `1`, then `OneDisc τ` is decided by the instances `k < m`, together with `k = m` when the
+weights sum to `μ 0`. `oneDisc_iff_of_re_nonpos` shows that the instances `k = 2` and `k = 3`,
+written as two real inequalities, are necessary for every `τ` and sufficient for `Re τ ≤ 0`; the
+sufficiency uses the nesting lemma with three explicit families of weights.
+`mirrorStep_hits_iff_of_re_nonpos` is the resulting hitting criterion for rational starts, written
+in `σ lam` rather than its inverse.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorOneDiscExact
@@ -112,10 +114,8 @@ private theorem sum_mul_pos (s : Finset ℕ) (μ x : ℕ → ℝ) (hμ : ∀ j �
   exact Finset.sum_pos' (fun i hi => mul_nonneg (hμ i hi) (hx i hi).le)
     ⟨j, hj, mul_pos hμj (hx j hj)⟩
 
-/-- **Nesting lemma.** If the disc `h^[m] (D)` lies in the convex combination
-`∑ j < m, μ j • h^[j] (D)` of the earlier discs (`D` the closed unit disc about `1`), then
-`OneDisc τ` is decided by its instances `k < m`, together with `k = m` when `μ 0 = 1`. -/
-theorem oneDisc_iff_of_nest (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ)
+/-- The nesting lemma for nonnegative weights summing to `1`. -/
+private theorem oneDisc_iff_of_nest_one (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ)
     (hμ : ∀ j < m, 0 ≤ μ j) (hsum : ∑ j ∈ Finset.range m, μ j = 1)
     (hnest : ‖(fun s : ℂ => τ * s + 2)^[m] 1
           - ∑ j ∈ Finset.range m, (μ j : ℂ) * (fun s : ℂ => τ * s + 2)^[j] 1‖ + ‖τ‖ ^ m
@@ -164,6 +164,57 @@ theorem oneDisc_iff_of_nest (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ)
           (by rw [hsum]; norm_num)
         linarith
 
+/-- **Nesting lemma.** If the disc `h^[m] (D)` lies in the combination
+`∑ j < m, μ j • h^[j] (D)` of the earlier discs (`D` the closed unit disc about `1`), with the
+weights `μ j`, `1 ≤ j`, nonnegative and of sum at most `1`, and all weights of sum at most `1`,
+then `OneDisc τ` is decided by its instances `k < m`, together with `k = m` when the weights sum
+to `μ 0`. Raising `μ 0` by `1 - ∑ μ j` reduces it to weights summing to `1`. -/
+theorem oneDisc_iff_of_nest (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ)
+    (hμ : ∀ j < m, 1 ≤ j → 0 ≤ μ j)
+    (htail : ∑ j ∈ Finset.range m, μ j - μ 0 ≤ 1)
+    (hsum : ∑ j ∈ Finset.range m, μ j ≤ 1)
+    (hnest : ‖(fun s : ℂ => τ * s + 2)^[m] 1
+          - ∑ j ∈ Finset.range m, (μ j : ℂ) * (fun s : ℂ => τ * s + 2)^[j] 1‖ + ‖τ‖ ^ m
+        ≤ ∑ j ∈ Finset.range m, μ j * ‖τ‖ ^ j) :
+    OneDisc τ ↔ ∀ k : ℕ, 1 ≤ k → (k < m ∨ (k = m ∧ ∑ j ∈ Finset.range m, μ j = μ 0)) →
+      ‖τ‖ ^ k < ((fun s : ℂ => τ * s + 2)^[k] 1).re := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exfalso; simp at hnest; linarith
+  set s := ∑ j ∈ Finset.range m, μ j with hs
+  set μ' : ℕ → ℝ := fun j => if j = 0 then μ 0 + (1 - s) else μ j with hμ'
+  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  have split : ∀ f : ℕ → ℂ, ∑ j ∈ Finset.range (m' + 1), (μ' j : ℂ) * f j
+      = ∑ j ∈ Finset.range (m' + 1), (μ j : ℂ) * f j + ((1 - s : ℝ) : ℂ) * f 0 := by
+    intro f
+    rw [Finset.sum_range_succ', Finset.sum_range_succ' (fun j => (μ j : ℂ) * f j)]
+    simp [μ']; ring
+  have splitR : ∀ f : ℕ → ℝ, ∑ j ∈ Finset.range (m' + 1), μ' j * f j
+      = ∑ j ∈ Finset.range (m' + 1), μ j * f j + (1 - s) * f 0 := by
+    intro f
+    rw [Finset.sum_range_succ', Finset.sum_range_succ' (fun j => μ j * f j)]
+    simp [μ']; ring
+  have hsum' : ∑ j ∈ Finset.range (m' + 1), μ' j = 1 := by
+    have := splitR (fun _ => 1); simp only [mul_one] at this; rw [this]; ring
+  have hμ'0 : ∀ j < m' + 1, 0 ≤ μ' j := by
+    intro j hj; by_cases h : j = 0
+    · subst h; simp [μ']; linarith
+    · simp only [hμ', if_neg h]; exact hμ j hj (by omega)
+  have hnest' : ‖(fun s : ℂ => τ * s + 2)^[m' + 1] 1
+          - ∑ j ∈ Finset.range (m' + 1), (μ' j : ℂ) * (fun s : ℂ => τ * s + 2)^[j] 1‖
+          + ‖τ‖ ^ (m' + 1) ≤ ∑ j ∈ Finset.range (m' + 1), μ' j * ‖τ‖ ^ j := by
+    rw [split, splitR]
+    simp only [Function.iterate_zero, id_eq, mul_one, pow_zero]
+    have h1 : 0 ≤ 1 - s := by linarith
+    have := norm_sub_le ((fun s : ℂ => τ * s + 2)^[m' + 1] 1
+          - ∑ j ∈ Finset.range (m' + 1), (μ j : ℂ) * (fun s : ℂ => τ * s + 2)^[j] 1)
+          (((1 - s : ℝ) : ℂ))
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h1, sub_sub] at this
+    linarith
+  rw [oneDisc_iff_of_nest_one τ μ' hμ'0 hsum' hnest']
+  have key : μ' 0 = 1 ↔ s = μ 0 := by
+    simp only [hμ', ↓reduceIte]; constructor <;> intro h <;> linarith
+  simp only [key]
+
 /-! ### Iterates and real coordinates -/
 
 private theorem iter_three (τ : ℂ) :
@@ -183,16 +234,16 @@ private theorem re_sq (τ : ℂ) : (τ ^ 2).re = τ.re ^ 2 - τ.im ^ 2 := by
 private theorem re_cube (τ : ℂ) : (τ ^ 3).re = τ.re ^ 3 - 3 * τ.re * τ.im ^ 2 := by
   rw [pow_succ, sq, Complex.mul_re, Complex.mul_re, Complex.mul_im]; ring
 
-private theorem re_two_mul (z : ℂ) : (2 * z).re = 2 * z.re := by simp
-
 private theorem re_e2 (τ : ℂ) :
     (τ ^ 2 + 2 * τ + 2).re = τ.re ^ 2 - τ.im ^ 2 + 2 * τ.re + 2 := by
-  simp only [Complex.add_re, Complex.re_ofNat, re_two_mul, re_sq]
+  simp only [Complex.add_re, Complex.re_ofNat, Complex.mul_re, Complex.im_ofNat, zero_mul,
+    sub_zero, re_sq]
 
 private theorem re_e3 (τ : ℂ) :
     (τ ^ 3 + 2 * τ ^ 2 + 2 * τ + 2).re
       = τ.re ^ 3 - 3 * τ.re * τ.im ^ 2 + 2 * (τ.re ^ 2 - τ.im ^ 2) + 2 * τ.re + 2 := by
-  simp only [Complex.add_re, Complex.re_ofNat, re_two_mul, re_sq, re_cube]
+  simp only [Complex.add_re, Complex.re_ofNat, Complex.mul_re, Complex.im_ofNat, zero_mul,
+    sub_zero, re_sq, re_cube]
 
 private theorem normSq_eq (τ : ℂ) : ‖τ‖ ^ 2 = τ.re ^ 2 + τ.im ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]; ring
@@ -245,9 +296,10 @@ private theorem nest3 (τ : ℂ) (μ0 μ1 μ2 : ℝ) (h0 : 0 ≤ μ0) (h1 : 0 �
     simp [μ]
   have hsR : ∑ j ∈ Finset.range 3, μ j * ‖τ‖ ^ j = μ0 + μ1 * ‖τ‖ + μ2 * ‖τ‖ ^ 2 := by
     simp [μ, Finset.sum_range_succ]
-  refine (oneDisc_iff_of_nest τ (m := 3) μ ?_ ?_ ?_).mpr ?_
-  · intro j hj
+  refine (oneDisc_iff_of_nest τ (m := 3) μ ?_ ?_ ?_ ?_).mpr ?_
+  · intro j hj _
     interval_cases j <;> simpa [μ]
+  · simp [μ, Finset.sum_range_succ]; linarith
   · simp [μ, Finset.sum_range_succ]; linarith
   · rw [hsC, hsR, e3]; exact hnest
   · intro k hk hk'
@@ -255,7 +307,7 @@ private theorem nest3 (τ : ℂ) (μ0 μ1 μ2 : ℝ) (h0 : 0 ≤ μ0) (h1 : 0 �
     · interval_cases k
       · rw [e1, pow_one, Complex.add_re, Complex.re_ofNat]; exact c1
       · rw [e2, re_e2]; exact c2
-    · exact absurd h (by simpa [μ] using hne)
+    · exact (hne (by simp [μ, Finset.sum_range_succ] at h; linarith)).elim
 
 /-- Nesting certificate of order `4` with explicit weights. -/
 private theorem nest4 (τ : ℂ) (μ0 μ1 μ2 μ3 : ℝ) (h0 : 0 ≤ μ0) (h1 : 0 ≤ μ1) (h2 : 0 ≤ μ2)
@@ -280,9 +332,10 @@ private theorem nest4 (τ : ℂ) (μ0 μ1 μ2 μ3 : ℝ) (h0 : 0 ≤ μ0) (h1 : 
   have hsR : ∑ j ∈ Finset.range 4, μ j * ‖τ‖ ^ j
       = μ0 + μ1 * ‖τ‖ + μ2 * ‖τ‖ ^ 2 + μ3 * ‖τ‖ ^ 3 := by
     simp [μ, Finset.sum_range_succ]
-  refine (oneDisc_iff_of_nest τ (m := 4) μ ?_ ?_ ?_).mpr ?_
-  · intro j hj
+  refine (oneDisc_iff_of_nest τ (m := 4) μ ?_ ?_ ?_ ?_).mpr ?_
+  · intro j hj _
     interval_cases j <;> simpa [μ]
+  · simp [μ, Finset.sum_range_succ]; linarith
   · simp [μ, Finset.sum_range_succ]; linarith
   · rw [hsC, hsR, e4]; exact hnest
   · intro k hk hk'
@@ -291,7 +344,7 @@ private theorem nest4 (τ : ℂ) (μ0 μ1 μ2 μ3 : ℝ) (h0 : 0 ≤ μ0) (h1 : 
       · rw [e1, pow_one, Complex.add_re, Complex.re_ofNat]; exact c1
       · rw [e2, re_e2]; exact c2
       · rw [e3, re_e3]; exact c3
-    · exact absurd h (by simpa [μ] using hne)
+    · exact (hne (by simp [μ, Finset.sum_range_succ] at h; linarith)).elim
 
 /-! ### The three families -/
 
@@ -398,10 +451,13 @@ private theorem famC (τ : ℂ) (ha2 : -1 / 2 ≤ τ.re) (ha0 : τ.re ≤ 0)
 
 /-! ### Main theorems -/
 
-/-- **Exact one-disc region on the closed left half-plane.** -/
-theorem oneDisc_iff_of_re_nonpos (τ : ℂ) (hre : τ.re ≤ 0) :
-    OneDisc τ ↔ τ.im ^ 2 < 1 + τ.re ∧
-      ‖τ‖ ^ 3 + (2 + 3 * τ.re) * ‖τ‖ ^ 2 < (1 + τ.re) * (2 + 4 * τ.re ^ 2) := by
+/-- **Exact one-disc region on the closed left half-plane.** For every `τ`, `OneDisc τ` implies
+the instances `k = 2` and `k = 3` in real form; for `Re τ ≤ 0` these two imply `OneDisc τ`. -/
+theorem oneDisc_iff_of_re_nonpos (τ : ℂ) :
+    (OneDisc τ → τ.im ^ 2 < 1 + τ.re ∧
+      ‖τ‖ ^ 3 + (2 + 3 * τ.re) * ‖τ‖ ^ 2 < (1 + τ.re) * (2 + 4 * τ.re ^ 2)) ∧
+    (τ.re ≤ 0 → τ.im ^ 2 < 1 + τ.re ∧
+      ‖τ‖ ^ 3 + (2 + 3 * τ.re) * ‖τ‖ ^ 2 < (1 + τ.re) * (2 + 4 * τ.re ^ 2) → OneDisc τ) := by
   obtain ⟨-, e2, e3⟩ := iter_three τ
   constructor
   · intro H
@@ -410,7 +466,7 @@ theorem oneDisc_iff_of_re_nonpos (τ : ℂ) (hre : τ.re ≤ 0) :
     rw [e2, re_e2] at h2
     rw [e3, re_e3] at h3
     exact ⟨(c2_iff τ).mp h2, (c3_iff τ).mp h3⟩
-  · rintro ⟨C2, C3⟩
+  · rintro hre ⟨C2, C3⟩
     have ha1 : -1 < τ.re := by nlinarith [sq_nonneg τ.im]
     rcases le_or_gt τ.re (-1 / 2) with ha | ha
     · exact famA τ ha1 ha C2
@@ -461,7 +517,7 @@ theorem mirrorStep_hits_iff_of_re_nonpos {lam : ℝ} (σ : ℚ⟮lam⟯ →+* �
             - (‖y‖ ^ 3 + 2 * ‖y‖ ^ 4 + 3 * y.re * ‖y‖ ^ 2)) / ‖y‖ ^ 6 := by
       field_simp; ring
     rw [e]; exact div_pos (by linarith) (by positivity)
-  have H := (oneDisc_iff_of_re_nonpos y⁻¹ hτre).mpr ⟨C2, C3⟩
+  have H := (oneDisc_iff_of_re_nonpos y⁻¹).2 hτre ⟨C2, C3⟩
   exact mirrorStep_hits_iff_of_oneDisc σ H hre q
 
 end D5.S3.Quantum.AURICOmega.Subdivision.MirrorOneDiscExact

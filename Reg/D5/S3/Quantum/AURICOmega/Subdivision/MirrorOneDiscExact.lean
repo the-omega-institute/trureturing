@@ -22,9 +22,6 @@ open LeanInformationAudit IntermediateField Polynomial Metric
 
 /-! ### The point `3/10 + (4/5) i` -/
 
-private theorem sq_norm_eq (τ : ℂ) : ‖τ‖ ^ 2 = τ.re ^ 2 + τ.im ^ 2 := by
-  rw [Complex.sq_norm, Complex.normSq_apply]; ring
-
 /-- The point `3/10 + (4/5) i` of the right half-plane. -/
 private def tauW : ℂ := (3 / 10 : ℂ) + (4 / 5 : ℂ) * Complex.I
 
@@ -33,7 +30,7 @@ private theorem tauW_re : tauW.re = 3 / 10 := by simp [tauW]
 private theorem tauW_im : tauW.im = 4 / 5 := by simp [tauW]
 
 private theorem tauW_sq_norm : ‖tauW‖ ^ 2 = 73 / 100 := by
-  rw [sq_norm_eq, tauW_re, tauW_im]; norm_num
+  rw [Complex.sq_norm, Complex.normSq_apply, tauW_re, tauW_im]; norm_num
 
 /-- Both inequalities hold at `3/10 + (4/5) i`. -/
 private theorem tauW_ineq : tauW.im ^ 2 < 1 + tauW.re ∧
@@ -69,26 +66,31 @@ abbrev family : Signature :=
 def actual : Realization family :=
   realize family (fun _ _ μ => μ 0) (fun e => nomatch e)
 
-/-- The constant `0`, which removes the instance `k = m` from the right side. -/
+/-- The weight `μ 0 - 1`. For `m ≥ 1` the weights sum to `μ 0` plus the nonnegative weights
+`μ j`, `1 ≤ j`, so they never sum to `μ 0 - 1`: this reading removes the instance `k = m` from the
+right side. -/
 private def rejected : Realization family :=
-  realize family (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
+  realize family (fun _ _ μ => μ 0 - 1) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := family
   Law R := ∀ (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ),
-    (∀ j < m, 0 ≤ μ j) → ∑ j ∈ Finset.range m, μ j = 1 →
+    (∀ j < m, 1 ≤ j → 0 ≤ μ j) →
+    ∑ j ∈ Finset.range m, μ j - μ 0 ≤ 1 →
+    ∑ j ∈ Finset.range m, μ j ≤ 1 →
     ‖(fun s : ℂ => τ * s + 2)^[m] 1
           - ∑ j ∈ Finset.range m, (μ j : ℂ) * (fun s : ℂ => τ * s + 2)^[j] 1‖ + ‖τ‖ ^ m
         ≤ ∑ j ∈ Finset.range m, μ j * ‖τ‖ ^ j →
-    (OneDisc τ ↔ ∀ k : ℕ, 1 ≤ k → (k < m ∨ (k = m ∧ R.readout () () μ = 1)) →
+    (OneDisc τ ↔ ∀ k : ℕ, 1 ≤ k →
+      (k < m ∨ (k = m ∧ ∑ j ∈ Finset.range m, μ j = R.readout () () μ)) →
       ‖τ‖ ^ k < ((fun s : ℂ => τ * s + 2)^[k] 1).re)
 
-/-- With the constant `0`, `τ = -1`, `m = 1` and the weight `1`: the nesting condition reads
+/-- With the reading `μ 0 - 1`, `τ = -1`, `m = 1` and the weight `1`: the nesting condition reads
 `‖1 - 1‖ + 1 ≤ 1`, the right side is vacuous, and the one-disc condition fails at `-1`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have H := (h ((-(1 : ℝ) : ℝ) : ℂ) (m := 1) (fun _ => 1) (fun _ _ => zero_le_one) (by simp)
-    (by simp; norm_num)).2 fun k hk hk' => ?_
+  have H := (h ((-(1 : ℝ) : ℝ) : ℂ) (m := 1) (fun _ => 1) (fun _ _ _ => zero_le_one) (by simp)
+    (by simp) (by simp; norm_num)).2 fun k hk hk' => ?_
   · exact lt_irrefl _ ((oneDisc_neg_real_iff 1).1 H)
   · rcases hk' with hk1 | ⟨_, h0⟩
     · omega
@@ -134,8 +136,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg", "body", "body", "domain",
-        "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "body",
+        "domain", "arg", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
@@ -158,20 +160,22 @@ abbrev family : Signature :=
 def actual : Realization family :=
   realize family (fun _ _ τ => τ.re) (fun e => nomatch e)
 
-/-- The constant `0`, which drops the half-plane condition. -/
+/-- The constant `0`, which drops the half-plane condition from the second half. -/
 private def rejected : Realization family :=
   realize family (fun _ _ _ => (0 : ℝ)) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ (τ : ℂ), R.readout () () τ ≤ 0 →
-    (OneDisc τ ↔ τ.im ^ 2 < 1 + τ.re ∧
-      ‖τ‖ ^ 3 + (2 + 3 * τ.re) * ‖τ‖ ^ 2 < (1 + τ.re) * (2 + 4 * τ.re ^ 2))
+  Law R := ∀ (τ : ℂ),
+    (OneDisc τ → τ.im ^ 2 < 1 + τ.re ∧
+      ‖τ‖ ^ 3 + (2 + 3 * τ.re) * ‖τ‖ ^ 2 < (1 + τ.re) * (2 + 4 * τ.re ^ 2)) ∧
+    (R.readout () () τ ≤ 0 → τ.im ^ 2 < 1 + τ.re ∧
+      ‖τ‖ ^ 3 + (2 + 3 * τ.re) * ‖τ‖ ^ 2 < (1 + τ.re) * (2 + 4 * τ.re ^ 2) → OneDisc τ)
 
 /-- With the constant `0` at `τ = 3/10 + (4/5) i`: both inequalities hold, and the one-disc
 condition fails at `k = 4`. -/
 theorem rejected_law : ¬ arena.Law rejected :=
-  fun h => not_oneDisc_tauW ((h tauW (by simp [rejected, realize])).2 tauW_ineq)
+  fun h => not_oneDisc_tauW ((h tauW).2 (by simp [rejected, realize]) tauW_ineq)
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
@@ -213,7 +217,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "domain", "fn", "arg"]
+      path := #["body", "arg", "domain", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
@@ -245,8 +249,8 @@ abbrev arena : Arena where
       (mirrorStep lam)^[n] (q : ℝ) = 2) ↔ q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
 
 /-- With the constant start `1`, the multiplier `-2` and the real embedding: `y = -2` passes
-`-2 ≤ 0`, `0 < 16 - 8` and `8 + 32 - 24 < 128 - 64 + 64 - 32`, and `10` would be on the trivial
-list. -/
+`-2 ≤ 0`, `0 < 16 - 8` and `8 + 32 - 24 < 128 - 64 + 64 - 32`, and the rejected law would put
+`10` on the trivial list. -/
 theorem rejected_law : ¬ arena.Law MirrorConjugateDisc.Ray.rejected := by
   intro h
   let σ : ℚ⟮(-2 : ℝ)⟯ →+* ℂ := Complex.ofRealHom.comp (algebraMap ℚ⟮(-2 : ℝ)⟯ ℝ)
