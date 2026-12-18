@@ -6,7 +6,8 @@
    utility: none
    digest: Exact mutual Kneser visibility on the post-subcubic interval. -/
 
-import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityActiveTriples
+import D5.S3.Combinatorics.Graph.Kneser.FaultVisibilityInterval
+import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 import Mathlib.Combinatorics.SimpleGraph.Prod
 
 /-! Omega original.
@@ -34,13 +35,49 @@ private def ActiveTouchCap (c : ℕ) : Prop :=
 
 private theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
     (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (a : V) :
-    ∃ T : Finset V, T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1 :=
-  ActiveTriples.active_triple_of_no_universal G hne he a
+    ∃ T : Finset V, T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1 := by
+  have hna : ¬ ∀ b, a ≠ b → G.Adj a b := hne a
+  push Not at hna
+  obtain ⟨b, hab, hnab⟩ := hna
+  -- If neither endpoint has a second nonneighbor, their incidence sets
+  -- are disjoint and each contains at least order minus two edges.
+  have hex : ∃ c, a ≠ c ∧ b ≠ c ∧ (¬G.Adj a c ∨ ¬G.Adj b c) := by
+    by_contra! hc
+    have hcard (v : V) (hv : ∀ c, a ≠ c → b ≠ c → G.Adj v c) :
+        Fintype.card V - 2 ≤ G.degree v := by
+      rw [← G.card_neighborFinset_eq_degree]
+      have hsub : univ \ ({a, b} : Finset V) ⊆ G.neighborFinset v := by
+        intro c h
+        have hn := (mem_sdiff.mp h).2
+        exact (G.mem_neighborFinset v c).mpr (hv c
+          (fun e => hn (by simp [← e])) (fun e => hn (by simp [← e])))
+      have h := card_le_card hsub
+      rwa [card_sdiff_of_subset (subset_univ _), card_univ, card_pair hab] at h
+    have ha := hcard a (fun c hac hbc => (hc c hac hbc).1)
+    have hb := hcard b (fun c hac hbc => (hc c hac hbc).2)
+    have hd : Disjoint (G.incidenceFinset a) (G.incidenceFinset b) := by
+      refine disjoint_left.mpr (fun e hea heb => ?_)
+      rw [G.incidenceFinset_eq_filter, mem_filter] at hea heb
+      have h := (Sym2.mem_and_mem_iff hab).mp ⟨hea.2, heb.2⟩
+      exact hnab (SimpleGraph.mem_edgeFinset.mp (h ▸ hea.1))
+    have hsub (v : V) : G.incidenceFinset v ⊆ G.edgeFinset := by
+      rw [G.incidenceFinset_eq_filter]
+      exact filter_subset _ _
+    have hsum := card_le_card (union_subset (hsub a) (hsub b))
+    rw [card_union_of_disjoint hd, G.card_incidenceFinset_eq_degree,
+      G.card_incidenceFinset_eq_degree] at hsum
+    omega
+  obtain ⟨c, hac, hbc, hn⟩ := hex
+  refine ⟨{a, b, c}, by simp [hab, hac, hbc], mem_insert_self _ _, ?_⟩
+  rw [internal_triple_card G hab hac hbc, ite_eq_right hnab, Nat.zero_add]
+  rcases hn with hn | hn <;> rw [ite_eq_right hn] <;> split_ifs <;> decide
 
 private theorem degree_le_of_activeTouchCap {c : ℕ} (hcap : ActiveTouchCap G c)
     (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (hne : ∀ a, ¬G.IsUniversal a) :
-    ∀ a, G.degree a ≤ c :=
-  ActiveTriples.degree_le_of_activeTouchCap G hcap he hne
+    ∀ a, G.degree a ≤ c := by
+  intro a
+  obtain ⟨T, hT, ha, hi⟩ := active_triple_of_no_universal G hne he a
+  exact (degree_le_touching G ha).trans (hcap T hT hi)
 
 private theorem universal_of_dense_activeTouchCap (hn : 100 ≤ Fintype.card V)
     (hdense : 3 * Fintype.card V - 7 ≤ 2 * G.edgeFinset.card)
@@ -234,26 +271,61 @@ private abbrev Leaves (a : Fin n) := ↥(({a} : Set (Fin n))ᶜ)
 
 open scoped Classical in
 private theorem card_leaves (a : Fin n) : Fintype.card (Leaves a) = n - 1 := by
-  simpa only [Fintype.card_fin] using ActiveTriples.card_compl_singleton a
+  rw [Fintype.card_compl_set, Fintype.card_fin]
+  congr 1
 
 open scoped Classical in
 private theorem leaf_degree (G : SimpleGraph (Fin n)) {a : Fin n} (ha : G.IsUniversal a)
-    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 :=
-  ActiveTriples.degree_induce_without_universal G ha x
+    (x : Leaves a) : G.degree x.val = (G.induce ({a} : Set (Fin n))ᶜ).degree x + 1 := by
+  have hxa : x.val ≠ a := x.property
+  have hmem : a ∈ G.neighborFinset x.val := (G.mem_neighborFinset _ _).mpr (ha hxa.symm).symm
+  have hset : G.neighborFinset x.val ∩ (({a} : Set (Fin n))ᶜ).toFinset =
+      (G.neighborFinset x.val).erase a := by
+    ext v
+    simp [and_comm]
+  have h := congrArg Finset.card (G.map_neighborFinset_induce x)
+  rw [hset, card_map, card_erase_of_mem hmem, SimpleGraph.card_neighborFinset_eq_degree,
+    SimpleGraph.card_neighborFinset_eq_degree] at h
+  have hd : 0 < G.degree x.val := (ha hxa.symm).degree_pos_right
+  omega
 
 open scoped Classical in
 private theorem leaf_triple_counts (G : SimpleGraph (Fin n)) {a : Fin n}
     (ha : G.IsUniversal a) {x y z : Leaves a} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     let H := G.induce ({a} : Set (Fin n))ᶜ
     (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card ∧
-      (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 :=
-  ActiveTriples.triple_counts_induce_without_universal G (leaf_degree G ha) hxy hxz hyz
+      (touching G {x.val, y.val, z.val}).card = (touching H {x, y, z}).card + 3 := by
+  intro H
+  have hxy' := Subtype.val_injective.ne hxy
+  have hxz' := Subtype.val_injective.ne hxz
+  have hyz' := Subtype.val_injective.ne hyz
+  have hi : (internal G {x.val, y.val, z.val}).card = (internal H {x, y, z}).card := by
+    rw [internal_triple_card G hxy' hxz' hyz', internal_triple_card H hxy hxz hyz]
+    congr 2
+  refine ⟨hi, ?_⟩
+  have h := touching_add_internal G hxy' hxz' hyz'
+  have h' := touching_add_internal H hxy hxz hyz
+  have hdx : G.degree x.val = H.degree x + 1 := leaf_degree G ha x
+  have hdy : G.degree y.val = H.degree y + 1 := leaf_degree G ha y
+  have hdz : G.degree z.val = H.degree z + 1 := leaf_degree G ha z
+  rw [hi, hdx, hdy, hdz] at h
+  omega
 
 open scoped Classical in
 private theorem active_triple_avoids_center (G : SimpleGraph (Fin n)) {a x y z : Fin n}
     (ha : G.IsUniversal a) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
-    (hi : (internal G {x, y, z}).card ≤ 1) : x ≠ a ∧ y ≠ a ∧ z ≠ a :=
-  ActiveTriples.active_triple_avoids_center G ha hxy hxz hyz hi
+    (hi : (internal G {x, y, z}).card ≤ 1) : x ≠ a ∧ y ≠ a ∧ z ≠ a := by
+  rw [internal_triple_card G hxy hxz hyz] at hi
+  refine ⟨?_, ?_, ?_⟩
+  · rintro rfl
+    rw [ite_eq_left (ha hxy), ite_eq_left (ha hxz)] at hi
+    omega
+  · rintro rfl
+    rw [ite_eq_left (ha hxy.symm).symm, ite_eq_left (ha hyz)] at hi
+    omega
+  · rintro rfl
+    rw [ite_eq_left (ha hxz.symm).symm, ite_eq_left (ha hyz.symm).symm] at hi
+    omega
 
 open scoped Classical in
 private theorem omission_capacity {n k d : ℕ} (hn : 100 ≤ n)

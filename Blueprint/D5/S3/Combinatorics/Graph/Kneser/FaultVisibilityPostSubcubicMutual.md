@@ -60,4 +60,4 @@ At the fourth value, a larger selection could be thinned to 2n − 4 omissions. 
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual.mutual_post_subcubic_exact`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityPostSubcubicMutual.mutual_two_center_exact`
-- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityActiveTriples](FaultVisibilityActiveTriples.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval](FaultVisibilityInterval.md)

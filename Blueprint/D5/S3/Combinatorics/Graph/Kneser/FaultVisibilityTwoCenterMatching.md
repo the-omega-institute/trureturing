@@ -26,6 +26,8 @@ This interval of Cicerone's Problem 1 uses ground pairs as vertices of K(n, 2), 
 
 Omit all pairs incident to either of two centers, including their common pair. Also omit a matching of k + 13 − 2n pairs on the n − 2 remaining points. An active triple spans at most one omitted pair, so it avoids both centers. It meets at most nine omitted pairs and leaves at least k + 1 omitted pairs disjoint from it.
 
+Deleting a universal vertex preserves adjacency inside each surviving triple and reduces each of its three vertex degrees by one. The degree sum counts internal edges twice, so subtracting the internal edge count gives the number of edges touching the triple. It falls by exactly three, which lowers the cap on active triples by three.
+
 A larger feasible selection could be thinned to k + 9 omissions. Every active triple would then meet at most eight omitted edges. If every vertex lies in an active triple, degree counting gives an active triple meeting at least nine edges. Removing a universal center lowers the cap to five, and the dense residual graph must have a second universal center. If the graph has no universal vertex and some vertex lies in no active triple, that vertex and a nonneighbor are adjacent to all the other vertices. Adding their common edge gives two universal centers and preserves the cap on active leaf triples.
 
 After removing two universal centers, the residual graph has between three and ⌊(n − 2)/2⌋ edges and active-triple cap two. The residual edge count puts every vertex in an active triple and bounds all degrees by two. A degree-two vertex forces an isolated vertex by the degree sum, and those two vertices together with an endpoint of an edge away from the degree-two vertex meet at least three edges in an active triple. With maximum degree one, take one endpoint of each of three different matching edges. This rules out cap two through the upper endpoint.
@@ -33,4 +35,4 @@ After removing two universal centers, the residual graph has between three and �
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityTwoCenterMatching.mutual_two_center_matching_exact`
-- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityActiveTriples](FaultVisibilityActiveTriples.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Kneser/FaultVisibilityInterval](FaultVisibilityInterval.md)
