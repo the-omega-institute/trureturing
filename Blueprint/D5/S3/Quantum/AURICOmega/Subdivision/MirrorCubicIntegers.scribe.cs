@@ -121,8 +121,8 @@ internal sealed class MirrorCubicIntegersDocument : IScribeDocumentDefinition
                         "and the bijection between Q-algebra homomorphisms from Q(lam) to F and such roots (IntermediateField.algHomAdjoinIntegralEquiv of Mathlib) gives the embedding, which sends the generator to y. " +
                         "This is an assembly of two Mathlib results; it carries no new mathematics. It is stated because the main theorem uses it in every case, to turn the real and the complex roots of the minimal polynomial into conjugates of lam.")),
                     Paragraph(Text(
-                        "Hypotheses. The root condition cannot be dropped: for lam = 0 every embedding sends lam to 0, so y = 1 is not reached; this example is compiled in the registration of this lemma. " +
-                        "Integrality over Z cannot be dropped: for lam = 1/2 the minimal polynomial over Z is 0 (no monic integer polynomial vanishes at 1/2), so every y is a root, while every embedding sends 1/2 to 1/2 (hand derivation)."))),
+                        "Hypotheses. Integrality over Z cannot be dropped: for lam = 1/2 the minimal polynomial over Z is 0, since no monic integer polynomial vanishes at 1/2, so every y is a root, while an embedding sends the non-zero generator to a non-zero value, so y = 0 is not reached; this example is compiled in the registration of this lemma. " +
+                        "The root condition cannot be dropped: for lam = 0 every embedding sends lam to 0, so y = 1 is not reached (hand derivation)."))),
                 DescribeRole.Lemma),
             Paragraph(Text(
                 "Classification of the statements: the main theorem carries the case analysis on the coefficients, with the exclusion of case (A), the reduction of case (B) to X^3 + X^2 - 1 and the two inequalities for its roots; " +
