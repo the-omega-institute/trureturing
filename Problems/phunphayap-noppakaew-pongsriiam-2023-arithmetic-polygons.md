@@ -98,8 +98,8 @@ The settling module is `D5/S3/Combinatorics/Graph/ArithmeticMaps/PhunphayapNoppa
 The source provenance is the shared citation `phunphayap2023digitsumarcs`.
 The sole public theorem is `result`. The private proof helpers are
 consumed in its proof path. The canonical Scribe presents the five public
-definitions and the expanded negation. The typed resolution claim is
-`Refuted` and is intended for the Scribe version after freezing.
+definitions and the expanded negation. The theorem `result : ¬ claim` is
+frozen, and the final Scribe carries the matching `Refuted` marker.
 
 The exact statement expands the range alternatives and each directed edge
 witness, including the closing edge. The Lean proof and exact statement
