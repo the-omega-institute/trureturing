@@ -177,8 +177,12 @@ theorem exists_signedComponentRadius_eq_contactRadius (k : ℕ) (hk : 0 < k) :
       realRadius (componentMatrix (signedContactMatrix k)
         (contactComponent (signedContactMatrix k) s))
         = contactRadius k := by
-  let i : State k := ⟨0, size_pos hk⟩
-  let : Nonempty (SignedCore k) := ⟨⟨displacement i, displacement_mem_core k i⟩⟩
+  have hcore : 0 < (contactCoreStates k).card := by
+    rw [contactCoreStates_card k]
+    exact Nat.mul_pos (by decide) (size_pos hk)
+  let : Nonempty (SignedCore k) := by
+    obtain ⟨s, hs⟩ := Finset.card_pos.mp hcore
+    exact ⟨⟨s, hs⟩⟩
   rw [← signedContactRadius_eq_contactRadius k hk]
   exact exists_componentRadius_eq _
     (fun i j => Finset.sum_nonneg fun _ _ => by split_ifs <;> positivity)
