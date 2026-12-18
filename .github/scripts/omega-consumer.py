@@ -20,6 +20,7 @@ CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
 WORKER_WORKFLOW = ".github/workflows/ci-omega-worker.yml"
 BATCH_WORKFLOW = ".github/workflows/ci-omega-batch.yml"
 OMEGA_WORKFLOWS = {CURRENT_WORKFLOW, WORKER_WORKFLOW, BATCH_WORKFLOW}
+SELECTOR_PATH = ".github/scripts/omega-consumer.py"
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json",
           "Meta/omega-compiler-context/mise.toml",
@@ -27,7 +28,7 @@ SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scri
           "Meta/analysis-toolchain/mise.toml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
           ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
-          ".github/scripts/omega-consumer.py", ".github/scripts/omega_command.py",
+          ".github/scripts/omega_command.py",
           ".github/scripts/omega-audit-results.py"} | OMEGA_WORKFLOWS
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
 RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
@@ -187,6 +188,8 @@ def omega_workflow_inputs(content, yaml, *, path):
 
 
 def effective_paths(paths, base):
+    # The selector routes checks but does not enter a consumer build.
+    paths = [path for path in paths if path != SELECTOR_PATH]
     candidates = OMEGA_WORKFLOWS.intersection(paths)
     if not candidates or not base or not re.fullmatch("[0-9a-f]{40}", base):
         return paths
@@ -318,7 +321,7 @@ def manifest_activation(manifest, base):
     # The pinned classifier validates the original bytes. Keep all other
     # entries byte for byte when reclassifying after host-side refinement.
     entries = manifest.split(b"\0")
-    candidates = [path for path in sorted(OMEGA_WORKFLOWS) if path.encode() in entries]
+    candidates = [path for path in sorted(OMEGA_WORKFLOWS | {SELECTOR_PATH}) if path.encode() in entries]
     removed = {path.encode() for path in set(candidates).difference(effective_paths(candidates, base))}
     if removed:
         try:

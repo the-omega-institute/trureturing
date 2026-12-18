@@ -160,6 +160,33 @@ class ConsumerTests(unittest.TestCase):
             with self.subTest(shared=shared):
                 self.assertEqual(consumer.activation(source + [shared]), "run")
 
+    def test_selector_changes_preserve_activation_and_discovery_for_real_inputs(self):
+        selector_paths = [".github/scripts/omega-consumer.py", ".github/scripts/test-omega-consumer.py"]
+        manifest = Path("changed")
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, self.graph)
+        adapter.consumers.return_value = self.eligible
+        all_consumers = sorted(name for name in self.eligible if consumer.namespace(name) in consumer.CONSUMER_ROOTS)
+        for extra, route, selected, verify in (
+            ([], "skip", [], False),
+            (["D5/Direct.lean"], "headers", ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"], False),
+            (["Meta/omegamath-release.json"], "run", [], True),
+            ([".github/scripts/omega_consumer_dag.py"], "run", all_consumers, False),
+            (["lake-manifest.json"], "run", all_consumers, True),
+        ):
+            paths = selector_paths + extra
+            with self.subTest(extra=extra):
+                with patch.object(sys, "argv", ["omega-consumer", "--activation", "--changed", str(manifest)]), \
+                     patch.object(Path, "read_bytes", return_value=consumer_manifest(paths)), \
+                     patch("builtins.print") as output:
+                    consumer.main()
+                    output.assert_called_once_with(route)
+                with patch.object(consumer, "read_changed", return_value=paths), \
+                     patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")) as load_adapter:
+                    scope, _, _ = consumer.discover(manifest)
+                    self.assertEqual(scope, {"consumers": selected, "verify_release": verify})
+                    self.assertEqual(load_adapter.call_count, int(bool(selected)))
+
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_workflow_changes_only_trigger_omega_when_its_inputs_change(self):
         base = b"""on: [push]
