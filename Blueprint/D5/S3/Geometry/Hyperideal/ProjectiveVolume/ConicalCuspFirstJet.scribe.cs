@@ -27,6 +27,6 @@ internal sealed class ConicalCuspFirstJetDocument : IScribeDocumentDefinition
                 H("The regular axial length from the angle"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The identity assumes tau squared strictly between one third and one, the polar-endpoint equation, and the unit Lorentz norm equation. Under these conditions the axial distance cosine is the angle cosine divided by twice that cosine minus one."))),
+                    "The identity assumes tau squared strictly between one third and one, the polar-endpoint equation, and the unit Lorentz norm equation. Under these conditions the hyperbolic cosine of the axial distance is the angle cosine divided by twice that cosine minus one."))),
                 DescribeRole.Theorem))));
 }

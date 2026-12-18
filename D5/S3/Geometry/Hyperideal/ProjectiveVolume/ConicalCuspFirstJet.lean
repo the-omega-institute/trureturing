@@ -155,7 +155,6 @@ theorem rotation_conjugate (e r w u : ℝ) (he : 0<e) (hr : 0<r)
     ring
   · ring
 
-#print axioms reflection_fixes_axial_coordinates
 #print axioms rotation_conjugate
 #print axioms regular_axis_length_angle
 #print axioms physical_first_reflection
