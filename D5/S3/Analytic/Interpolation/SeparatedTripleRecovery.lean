@@ -95,11 +95,11 @@ private theorem cell_probability_mass {u v w : ℝ} (huv : u < v) (hvw : v < w) 
   field_simp [sub_ne_zero.mpr (huv.trans hvw).ne']
   ring
 
-private def endpointLaw {a b : ℝ} (u v w : Icc a b) : Measure (Icc a b) :=
+def endpointLaw {a b : ℝ} (u v w : Icc a b) : Measure (Icc a b) :=
   ENNReal.ofReal (((w.1-v.1)/(w.1-u.1))*(u.1/v.1)) • Measure.dirac u +
     ENNReal.ofReal (((v.1-u.1)/(w.1-u.1))*(w.1/v.1)) • Measure.dirac w
 
-private theorem endpointLaw_probability {a b : ℝ} (ha : 0 < a) {u v w : Icc a b}
+theorem endpointLaw_probability {a b : ℝ} (ha : 0 < a) {u v w : Icc a b}
     (huv : u.1 < v.1) (hvw : v.1 < w.1) :
     IsProbabilityMeasure (endpointLaw u v w) := by
   have hu := ha.trans_le u.2.1
@@ -289,7 +289,7 @@ private theorem cell_bounds_of_width {a b d : ℝ} (ha : 0 < a) (hd : 0 < d)
       _ = (d*d/64)*(2*a) := by field_simp [hb.ne']; norm_num
       _ ≤ _ := mul_le_mul hd64 hA (by positivity) (mul_nonneg hright hleft)
 
-private def finiteMixture {X I : Type*} [MeasurableSpace X]
+def finiteMixture {X I : Type*} [MeasurableSpace X]
     (cells : Finset I) (mass : I → ℝ) (q : I → Measure X) : Measure X :=
   ∑ i ∈ cells, ENNReal.ofReal (mass i) • q i
 
@@ -308,7 +308,7 @@ private theorem survival_integrable_endpoint {a b : ℝ} (u v w : Icc a b) (t : 
   exact ((integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top).add_measure
     ((integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top)
 
-private theorem survival_of_disjoint_cells_le {I : Type*} {a b ε : ℝ} (ha : 0 < a) (he : 0 ≤ ε)
+theorem survival_of_disjoint_cells_le {I : Type*} {a b ε : ℝ} (ha : 0 < a) (he : 0 ≤ ε)
     (cells : Finset I) (mass : I → ℝ) (u v w : I → Icc a b)
     (hm : ∀ i ∈ cells, 0 ≤ mass i)
     (hl : ∀ i ∈ cells, (u i).1 < (v i).1)
@@ -378,7 +378,7 @@ private theorem tail_mixture_difference {I : Type*} {a b : ℝ}
     ← Finset.sum_sub_distrib]
   simp_rw [← mul_sub]
 
-private theorem weighted_tail_of_disjoint_cells {I : Type*} {a b : ℝ} (ha : 0 < a)
+theorem weighted_tail_of_disjoint_cells {I : Type*} {a b : ℝ} (ha : 0 < a)
     (cells : Finset I) (mass : I → ℝ) (u v w : I → Icc a b) (weight : ℝ → ℝ)
     (hm : ∀ i ∈ cells, 0 ≤ mass i)
     (hl : ∀ i ∈ cells, (u i).1 < (v i).1)
@@ -466,7 +466,7 @@ private theorem weighted_tail_of_disjoint_cells {I : Type*} {a b : ℝ} (ha : 0 
         inter_eq_left.mpr (hsubset i)]
       exact integral_const_mul _ _
 
-private theorem finiteMixture_univ {I X : Type*} [MeasurableSpace X]
+theorem finiteMixture_univ {I X : Type*} [MeasurableSpace X]
     (s : Finset I) (m : I → ℝ) (q : I → Measure X)
     (hm : ∀ i ∈ s, 0 ≤ m i) (hq : ∀ i ∈ s, q i univ = 1) :
     finiteMixture s m q univ = ENNReal.ofReal (∑ i ∈ s, m i) := by
@@ -632,7 +632,7 @@ private theorem exists_packed_recovery_pair {I : Type*} {a b ε M : ℝ} (ha : 0
     simp_rw [hEq]
     exact weighted_tail_of_disjoint_cells ha cells mass u v w weight hm hl hr hsep hWeight
 
-private theorem cell_weighted_area_lb {a b d j : ℝ} (ha : 0 < a) (hd : 0 < d)
+theorem cell_weighted_area_lb {a b d j : ℝ} (ha : 0 < a) (hd : 0 < d)
     {u v w : Icc a b}
     (hl : d / 8 ≤ v.1 - u.1) (hr : d / 8 ≤ w.1 - v.1) (hwid : w.1 - u.1 ≤ d)
     (hj : 0 ≤ j) {weight : ℝ → ℝ}
