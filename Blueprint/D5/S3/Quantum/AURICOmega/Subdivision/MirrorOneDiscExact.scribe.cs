@@ -91,9 +91,11 @@ internal sealed class MirrorOneDiscExactDocument : IScribeDocumentDefinition
                         "The three families cover every tau with Re tau <= 0, C2 and C3: a <= -1/2 is family A, and for a >= -1/2 the sign of P selects family B or family C.")),
                     Paragraph(Text(
                         "The half-plane condition cannot be dropped. At tau = 3/10 + (4/5) i, C2 reads 0.64 < 1.3 and C3 reads rho^3 + 2.9 * 0.73 = 2.7407... < 3.068, while Re e_4 = 0.4741 < rho^4 = 0.5329, so OneDisc tau fails at k = 4. " +
-                        "Both halves are compiled in the registration of this theorem. " +
-                        "Re tau <= 0 is not the largest set on which the equivalence holds (float reading, not compiled): on a grid of 0 < Re tau <= 0.6, the points satisfying C2 and C3 at which OneDisc tau fails start near Re tau = 0.202 (at tau = 0.202 + 0.841 i the first failing instance is k = 4). " +
-                        "The three families do not extend to Re tau <= c with c > 0 (hand derivation, not compiled): the weight mu_1 = -2 a (1 + 2 a + n) of family B is negative for a > 0, and the weight r of family C can exceed 1 (a = 1/10 and n = 4/5 give r = 164/125 = 1.312).")),
+                        "Both facts at this point (C2 and C3 hold, OneDisc tau fails at k = 4) are compiled in the registration of this theorem. " +
+                        "Re tau <= 0 is not the largest set on which C2 and C3 imply OneDisc tau (float reading, not compiled): on a grid of 0 < Re tau <= 0.6, the points satisfying C2 and C3 at which OneDisc tau fails start near Re tau = 0.202 (at tau = 0.202 + 0.841 i the first failing instance is k = 4). " +
+                        "The proof by the nesting lemma does not extend to a strip 0 < Re tau <= c (hand derivation, not compiled): at a real tau = rho in (0, 1) one has OneDisc tau, since e_k >= 2 > rho^k, " +
+                        "but the nesting condition reads (1 + rho) R(rho) <= (1 - rho) R(rho), and R(rho) >= rho^(m - 1) > 0 for every weight vector that the nesting lemma allows (after mu_0 is raised to make the sum 1), so no such weights exist there. " +
+                        "For the three families at such tau: the weight mu_1 = -2 rho (1 + rho)^2 of family B is negative, and the two sides of the nesting condition differ by -2 rho^2 (1 + rho)(1 + 2 rho) in family A and by -2 rho^2 (1 + rho)(1 + 2 rho + 3 rho^2) in family C.")),
                     Paragraph(Text(
                         "Both inequalities are needed (exact rational computations, not compiled). " +
                         "At tau = (9/10) i, C2 holds (81/100 < 1) and C3 fails (729/1000 + 162/100 = 2.349, not less than 2). " +

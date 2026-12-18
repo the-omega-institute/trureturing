@@ -71,7 +71,7 @@ private theorem margin_conv (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ) (hsum : ∑ 
       ((fun s : ℂ => τ * s + 2)^[k + m] 1).re - ‖τ‖ ^ (k + m) := by
   set e := fun j : ℕ => (fun s : ℂ => τ * s + 2)^[j] 1 with he
   have hrec : ∀ i, e (i + 1) = τ * e i + 2 := fun i => by
-    show (fun s : ℂ => τ * s + 2)^[i + 1] 1 = τ * (fun s : ℂ => τ * s + 2)^[i] 1 + 2
+    change (fun s : ℂ => τ * s + 2)^[i + 1] 1 = τ * (fun s : ℂ => τ * s + 2)^[i] 1 + 2
     rw [Function.iterate_succ_apply']
   set D := e m - ∑ j ∈ Finset.range m, (μ j : ℂ) * e j with hD
   have key : e (k + m) = ∑ j ∈ Finset.range m, (μ j : ℂ) * e (k + j) + τ ^ k * D := by
@@ -97,7 +97,7 @@ private theorem margin_conv (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ) (hsum : ∑ 
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [pow_add]; ring
     linarith
-  show ∑ j ∈ Finset.range m, μ j * ((e (k + j)).re - ‖τ‖ ^ (k + j)) ≤
+  change ∑ j ∈ Finset.range m, μ j * ((e (k + j)).re - ‖τ‖ ^ (k + j)) ≤
     (e (k + m)).re - ‖τ‖ ^ (k + m)
   simp only [mul_sub, Finset.sum_sub_distrib]
   linarith
@@ -198,7 +198,7 @@ theorem oneDisc_iff_of_nest (τ : ℂ) {m : ℕ} (μ : ℕ → ℝ)
   have hμ'0 : ∀ j < m' + 1, 0 ≤ μ' j := by
     intro j hj; by_cases h : j = 0
     · subst h; simp [μ']; linarith
-    · simp only [hμ', if_neg h]; exact hμ j hj (by omega)
+    · simp only [hμ', h, ↓reduceIte]; exact hμ j hj (by omega)
   have hnest' : ‖(fun s : ℂ => τ * s + 2)^[m' + 1] 1
           - ∑ j ∈ Finset.range (m' + 1), (μ' j : ℂ) * (fun s : ℂ => τ * s + 2)^[j] 1‖
           + ‖τ‖ ^ (m' + 1) ≤ ∑ j ∈ Finset.range (m' + 1), μ' j * ‖τ‖ ^ j := by
