@@ -1,14 +1,13 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Analytic.Bessel.SynchronizationWeightTail
 import Reg.Support.SingleDependentReadout
-import Batteries.Tactic.OpenPrivate
 
 open MeasureTheory Real Set LeanInformationAudit
 open _root_.D5.S3.Analytic.Bessel.SynchronizationWeightTail
 open _root_.D5.S3.Analytic.GammaGammaNBU.Result (besselK)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
-open private sinh_bessel_integrable from D5.S3.Analytic.Bessel.SynchronizationWeightTail
+open _root_.D5.S3.Analytic.GauntBesselTail.Result (bessel_kernel_integrable)
 
 namespace Reg.D5.S3.Analytic.Bessel.SynchronizationWeightTail
 
@@ -45,8 +44,10 @@ private theorem bessel_one_strict : besselK 1 2 < besselK 1 1 := by
     apply mul_lt_mul_of_pos_right _ hv
     apply exp_lt_exp.mpr
     nlinarith
-  have h1 : IntegrableOn (f 1) (Ioi 0) := sinh_bessel_integrable zero_lt_one
-  have h2 : IntegrableOn (f 2) (Ioi 0) := sinh_bessel_integrable (by norm_num)
+  have h1 : IntegrableOn (f 1) (Ioi 0) := by
+    simpa only [f, one_mul] using bessel_kernel_integrable 1 1 zero_lt_one
+  have h2 : IntegrableOn (f 2) (Ioi 0) := by
+    simpa only [f, one_mul] using bessel_kernel_integrable 1 2 (by norm_num)
   have hp : 0 < ∫ v in Ioi 0, f 1 v - f 2 v := by
     apply (setIntegral_pos_iff_support_of_nonneg_ae
       (Filter.Eventually.of_forall fun v => (sub_pos.mpr (hf v)).le) (h1.sub h2)).mpr

@@ -7,9 +7,8 @@
    digest: The positive-lag tail of the synchronization weight is a scaled first-order modified Bessel integral. -/
 
 import D5.S3.Analytic.GammaGammaNBU.Result
-import D5.S3.TotalVariation.Asymptotics.GaussianCoshKernel
+import D5.S3.Analytic.GauntBesselTail.Result
 import Mathlib.Analysis.SpecialFunctions.Arsinh
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -17,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 open Filter MeasureTheory Real Set
 open D5.S3.Analytic.GammaGammaNBU.Result (besselK)
-open D5.S3.TotalVariation.Asymptotics.GaussianCoshKernel (cosh_quadratic_lower)
+open D5.S3.Analytic.GauntBesselTail.Result (bessel_kernel_integrable)
 
 namespace D5.S3.Analytic.Bessel.SynchronizationWeightTail
 
@@ -78,36 +77,6 @@ private theorem speedNorm_sinh {B : ℝ} (hB : 0 < B) (v : ℝ) :
   congr 1
   nlinarith [show B ^ 2 * cosh v ^ 2 = B ^ 2 * (sinh v ^ 2 + 1) by rw [cosh_sq]]
 
-private theorem sinh_bessel_integrable {c : ℝ} (hc : 0 < c) :
-    IntegrableOn (fun v => exp (-c * cosh v) * cosh v) (Ioi 0) := by
-  refine ((integrable_exp_neg_mul_sq (b := c / 4) (by positivity)).integrableOn.const_mul
-    (2 / c)).mono' (by fun_prop) ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with v hv
-  rw [Real.norm_of_nonneg (by positivity)]
-  have he : cosh v ≤ (2 / c) * exp (c / 2 * cosh v) := by
-    apply (mul_le_mul_iff_right₀ (half_pos hc)).mp
-    have h := add_one_le_exp (c / 2 * cosh v)
-    calc
-      c / 2 * cosh v ≤ exp (c / 2 * cosh v) := by linarith
-      _ = c / 2 * ((2 / c) * exp (c / 2 * cosh v)) := by field_simp
-  calc
-    _ ≤ exp (-(c / 2) * cosh v) * (2 / c) := by
-      calc
-        exp (-c * cosh v) * cosh v
-            ≤ exp (-c * cosh v) * ((2 / c) * exp (c / 2 * cosh v)) :=
-          mul_le_mul_of_nonneg_left he (exp_pos _).le
-        _ = _ := by
-          have harg : -c * cosh v + c / 2 * cosh v = -(c / 2) * cosh v := by ring
-          rw [← harg, exp_add]
-          ring
-    _ ≤ _ := by
-      rw [mul_comm _ (2 / c)]
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      apply exp_le_exp.mpr
-      have h := mul_le_mul_of_nonneg_left (cosh_quadratic_lower v)
-        (show 0 ≤ c / 2 by positivity)
-      nlinarith
-
 private theorem speedIntegral_bessel {B R : ℝ} (hB : 0 < B) (hR : 0 < R) :
     (∫ u in Ioi 0, exp (-(speedNorm B u) * R)) = B * besselK 1 (B * R) := by
   let f (v : ℝ) := B * sinh v
@@ -134,8 +103,9 @@ private theorem speedIntegral_bessel {B R : ℝ} (hB : 0 < B) (hR : 0 < R) :
     ring
   have h₂ : IntegrableOn (fun v => (g ∘ f) v * (B * cosh v)) (Ici 0) := by
     simp_rw [hcomp]
-    exact (integrableOn_Ici_iff_integrableOn_Ioi).mpr
-      ((sinh_bessel_integrable (mul_pos hB hR)).const_mul B)
+    apply (integrableOn_Ici_iff_integrableOn_Ioi).mpr
+    simpa only [IntegrableOn, one_mul] using
+      (bessel_kernel_integrable 1 (B * R) (mul_pos hB hR)).const_mul B
   have hs := integral_comp_mul_deriv_Ioi
     (f := f) (f' := fun v => B * cosh v) (g := g) (a := 0)
     (by unfold f; fun_prop) hEnd

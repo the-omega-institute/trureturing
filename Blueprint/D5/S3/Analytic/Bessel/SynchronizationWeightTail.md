@@ -32,11 +32,11 @@ Lean statement: `D5/S3/Analytic/Bessel/SynchronizationWeightTail.synchronization
 
 For B > 0 and R > 0 the weight is integrable on t > R, and its integral there is (2B/π) K₁(BR). Here K₁ is the first-order modified Bessel function given by its hyperbolic integral.
 
-First integrate the nonnegative speed-lag kernel in t. The speed factor cancels and the resulting exponential is dominated by exp(−Ru) for u > 0. This proves joint integrability and permits the change of order. Substituting u = B sinh(v) gives √(B²+u²) = B cosh(v) and the Jacobian B cosh(v), which is the first-order Bessel integrand after factoring out B.
+First integrate the nonnegative speed-lag kernel in t. The speed factor cancels and the resulting exponential is dominated by exp(−Ru) for u > 0. This proves joint integrability and permits the change of order. Substituting u = B sinh(v) gives √(B²+u²) = B cosh(v) and the Jacobian B cosh(v). The transformed kernel is integrable by the Gaunt module's Bessel-kernel lemma at order one. Factoring out B gives the first-order Bessel integral.
 
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Bessel/SynchronizationWeightTail.synchronizationWeight`
 - Truth anchor: `D5/S3/Analytic/Bessel/SynchronizationWeightTail.synchronizationWeight_tail`
 - Dependency: [D5/S3/Analytic/GammaGammaNBU/Result](../GammaGammaNBU/Result.md)
-- Dependency: [D5/S3/TotalVariation/Asymptotics/GaussianCoshKernel](../../TotalVariation/Asymptotics/GaussianCoshKernel.md)
+- Dependency: [D5/S3/Analytic/GauntBesselTail/Result](../GauntBesselTail/Result.md)

@@ -38,7 +38,8 @@ internal sealed class SynchronizationWeightTailDocument : IScribeDocumentDefinit
                         + "The speed factor cancels and the resulting exponential is dominated "
                         + "by exp(−Ru) for u > 0. This proves joint integrability and permits the "
                         + "change of order. Substituting u = B sinh(v) gives √(B²+u²) = B cosh(v) "
-                        + "and the Jacobian B cosh(v), which is the first-order Bessel integrand "
-                        + "after factoring out B."))),
+                        + "and the Jacobian B cosh(v). The transformed kernel is integrable by "
+                        + "the Gaunt module's Bessel-kernel lemma at order one. Factoring out B "
+                        + "gives the first-order Bessel integral."))),
                 DescribeRole.Theorem))));
 }
