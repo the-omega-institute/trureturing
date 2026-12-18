@@ -9,6 +9,8 @@ claim: A completely positive branch on one copy implements the exact ordered-slo
 strata_touched:
   - D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausPurity
   - D5/S3/Quantum/AURICOmega/OneCopyReadout/OrderedSlots
+  - D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy
+  - D5/S3/Quantum/AURICOmega/OneCopyReadout/ExactStochasticLaws
 license: citation-only
 triage: anchor
 ---
