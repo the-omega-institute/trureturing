@@ -6,6 +6,12 @@
    utility: none
    digest: Collatz Window Mean Square. -/
 
+-- Copyright 2026 Steve Hubbard. SPDX-License-Identifier: Apache-2.0
+-- Modified port of GoldbachLean (Steve Hubbard).
+-- Source at https://github.com/sthubbar/goldbach-lean/tree/05fe86a4649a4bb2728244a8805ec6bbc822d250/entries/languascozaccagnini2012/LeanLab/
+--   PNTPort/Selberg/AdditiveBlocksB.lean
+-- The definition SelbergSumBound adapts selberg_sum_b as a proposition with local types and without the explicit RH argument.
+-- License and notice: docs/reports/third-party/goldbach-lean/.
 module
 
 public import D5.S3.Analytic.PetojevicTamura.Dynamics.CollatzSmoothing
