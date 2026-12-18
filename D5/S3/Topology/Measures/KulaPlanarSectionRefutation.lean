@@ -6,12 +6,14 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Topology/Measures/KulaPlanarSectionRefutation.claim; result=D5/S3/Topology/Measures/KulaPlanarSectionRefutation.result; claim=D5/S3/Topology/Measures/KulaPlanarSectionRefutation.claim
    digest: A planar achievement section with an isolated point and an interval -/
 
-import Mathlib.Analysis.Real.OfDigits
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Topology.Algebra.InfiniteSum.Constructions
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Order.Interval.Set.Infinite
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Real.OfDigits
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Topology.Algebra.InfiniteSum.Constructions
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Order.Interval.Set.Infinite
+public import Mathlib.Tactic
 
 /-!
 Kula–Nowakowski, Question 6.1 (arXiv:2312.08155v1), and
@@ -24,6 +26,8 @@ set_option relaxedAutoImplicit false
 
 open Set Filter
 open scoped BigOperators Topology
+
+public section
 
 namespace D5.S3.Topology.Measures.KulaPlanarSectionRefutation
 
@@ -73,9 +77,8 @@ private lemma x_first (n : ℕ) : x (2 * n + 1) = q n := by
   simp [x, h₁, h₂]
 
 private lemma x_second (n : ℕ) : x (2 * n + 2) = 0 := by
-  have h : (2 * n + 1) % 2 ≠ 0 := by omega
   change (if (2 * n + 1) % 2 = 0 then q ((2 * n + 1) / 2) else 0) = 0
-  simp [h]
+  simp
 
 private lemma y_first (n : ℕ) : y (2 * n + 1) = q n := by
   simp [y]
@@ -269,18 +272,6 @@ private lemma vertical_swap :
   ext z
   constructor <;> rintro ⟨A, h₁, h₂⟩ <;> exact ⟨A, h₂, h₁⟩
 
-private lemma digits_summable (P : Finset ℝ) (a d : ℕ → ℝ)
-    (ha : Summable (fun n => |a n|)) (hd : ∀ n, d n ∈ P) :
-    Summable (fun n => d n * a n) := by
-  classical
-  let M : ℝ := ∑ p ∈ P, |p|
-  have hb (n : ℕ) : |d n| ≤ M :=
-    Finset.single_le_sum (f := fun p => |p|) (fun p _ => abs_nonneg p) (hd n)
-  apply Summable.of_norm_bounded (ha.mul_left M)
-  intro n
-  rw [Real.norm_eq_abs, abs_mul]
-  exact mul_le_mul_of_nonneg_right (hb n) (abs_nonneg _)
-
 private lemma not_independent_digits (P : Finset ℝ) (a : ℕ → ℝ)
     (ha : Summable (fun n => |a n|)) :
     ({0} ∪ Icc (1 : ℝ) 2 : Set ℝ) ≠
@@ -320,29 +311,22 @@ private lemma not_independent_digits (P : Finset ℝ) (a : ℕ → ℝ)
     let d' : ℕ → ℝ := Function.update d n t
     have hd' (i : ℕ) : d' i ∈ P := by
       by_cases hi : i = n
-      · subst i; simpa [d'] using ht
-      · simpa [d', Function.update_of_ne hi] using hd i
-    have hs := digits_summable P a d ha hd
-    have hs' := digits_summable P a d' ha hd'
+      · subst i
+        simpa only [d', Function.update_self] using ht
+      · simpa only [d', Function.update_of_ne hi] using hd i
     let z := (t - d n) * a n
-    have hzsum : (∑' i, d' i * a i) = z := by
-      rw [hs'.tsum_eq_add_tsum_ite n]
-      have hrest : (∑' i, if i = n then 0 else d' i * a i) =
-          ∑' i, if i = n then 0 else d i * a i := by
-        apply tsum_congr
-        intro i
-        split_ifs with hi
-        · rfl
-        · simp [d', Function.update_of_ne hi]
-      rw [hrest]
-      have hzero := hs.tsum_eq_add_tsum_ite n
-      rw [hsum.tsum_eq] at hzero
-      simp only [d', Function.update_self]
-      dsimp [z]
-      linarith
+    have hupdate (i : ℕ) :
+        d' i * a i = Function.update (fun j => d j * a j) n (t * a n) i := by
+      by_cases hi : i = n
+      · subst i
+        simp only [d', Function.update_self]
+      · simp only [d', Function.update_of_ne hi]
+    have hzsum : HasSum (fun i => d' i * a i) z := by
+      have h := (hsum.update n (t * a n)).congr_fun hupdate
+      rwa [add_zero, ← sub_mul] at h
     have hzmem : z ∈ ({0} ∪ Icc (1 : ℝ) 2 : Set ℝ) := by
       rw [he]
-      exact ⟨d', hd', hzsum ▸ hs'.hasSum⟩
+      exact ⟨d', hd', hzsum⟩
     have hzne : z ≠ 0 := mul_ne_zero (sub_ne_zero.mpr htd) hna
     have hzlt : |z| < 1 := by
       dsimp [z]
@@ -355,7 +339,7 @@ private lemma not_independent_digits (P : Finset ℝ) (a : ℕ → ℝ)
     rcases hzmem with h | h
     · exact hzne h
     · linarith [h.1, le_abs_self z]
-  · push_neg at hlate
+  · push Not at hlate
     obtain ⟨N, hN⟩ := hlate
     let F : (Fin N → ↥P) → ℝ := fun b => ∑ i : Fin N, (b i : ℝ) * a i
     have hfinite : (Set.range F).Finite := Set.finite_range F
