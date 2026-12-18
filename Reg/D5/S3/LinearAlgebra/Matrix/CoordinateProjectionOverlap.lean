@@ -91,7 +91,8 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.LinearAlgebra.Matrix.CoordinateProjectionOverlap
     definition := none
-    coordinates := #[0, 1, 2, 3, 4]
+    -- The source scope captures the rank readout's instance dependencies.
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "fn", "arg"]
@@ -176,7 +177,8 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "arg",
         "arg", "fn", "arg", "body", "body", "arg", "fn", "arg", "fn", "arg", "fn", "arg", "arg"]
-      stateBinder := 4
+      -- The four outer binders and the two projector lets precede i.
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
