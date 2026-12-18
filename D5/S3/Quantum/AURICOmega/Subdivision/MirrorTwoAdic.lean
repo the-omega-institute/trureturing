@@ -4,26 +4,29 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For a real lam such that, when lam > 0, every integer polynomial vanishing at 1 / lam has an even linear coefficient, a rational start q and n steps of the mirror-line reading, with h(s) = s / lam + 2 and c(s) = 2 / (s + 1): the n-th point of the orbit of q is 2 exactly when 4 (-2)^n (q - 1) = q + 2, and it is 1 exactly when q = 1, or lam > 0 and q = c^j(h^k(1)) for some j + k <= n; the proof reads the starts as backward readings of words, and uses the invariant s Q(1 / lam) = 2 P(1 / lam) with integer polynomials P, Q of odd constant term, preserved by h and c and forcing h(s) to be irrational. -/
+   digest: For a real lam such that, when lam > 0, every integer polynomial vanishing at 1 / lam has an even linear coefficient, a rational start q and n steps of the mirror-line reading, with h(s) = s / lam + 2, c(s) = 2 / (s + 1), u_k = h^k(1) and d the degree of the minimal polynomial of 1 / lam over Q: the n-th point of the orbit of q is 2 exactly when 4 (-2)^n (q - 1) = q + 2; it is 1 exactly when q = 1, or lam > 0 and q = c^j(u_k) for some j + k <= n with k = d or k = d + 1; and for lam > 0 every rational u_k with k >= 1 has k = d or k = d + 1; the proof reads the starts as backward readings of words, uses the invariant s Q(1 / lam) = 2 P(1 / lam) with integer polynomials P, Q of odd constant term, preserved by h and c and forcing h(s) to be irrational, and restricts k through the frozen two-adic shape of h^k(1). -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorBackwardWords
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
+import D5.S3.Quantum.AURICOmega.Subdivision.MirrorIterateShape
 
 /-!
 The mirror-line reading `mirrorStep lam` of `MirrorLineAddress` sends `t > 2` to `lam * (t - 2)`
 and `t ≤ 2` to `2 / t - 1`. Write `μ = lam⁻¹`, `h s = μ * s + 2`, `c s = 2 / (s + 1)` and
-`u k = h^[k] 1`. The hypothesis `H` says that every `T ∈ ℤ[X]` with `T(μ) = 0` has an even linear
-coefficient.
+`u k = h^[k] 1`, and let `d` be the degree of `minpoly ℚ μ`. The hypothesis `H` says that every
+`T ∈ ℤ[X]` with `T(μ) = 0` has an even linear coefficient.
 
-`mirrorStep_iterate_eq_iff_of_linear_coeff_even`: if `H` holds whenever `lam > 0`, a rational
-start `q` is at `2` after `n` steps exactly when `4 * (-2) ^ n * (q - 1) = q + 2`, and it is at `1`
-after `n` steps exactly when `q = 1`, or `lam > 0` and `q = c^[j] (u k)` for some `j + k ≤ n`.
+`mirrorStep_iterate_eq_iff_of_linear_coeff_even`: if `H` holds whenever `lam > 0`, then
+(i) a rational start `q` is at `2` after `n` steps exactly when `4 * (-2) ^ n * (q - 1) = q + 2`;
+(ii) it is at `1` after `n` steps exactly when `q = 1`, or `lam > 0` and `q = c^[j] (u k)` for
+some `j + k ≤ n` with `k = d` or `k = d + 1`; (iii) if `lam > 0`, every `k ≥ 1` with `u k`
+rational is `d` or `d + 1`.
 
 Readings of words. By the frozen `MirrorBackwardWords.mirrorStep_iterate_eq_back`, the starts at
 `x ∈ {1, 2}` after `n` steps are the backward readings `back μ x l` of the admissible words `l` of
-length `n` (`lam > 0`, or no corner step). The word `false^j ++ true^k` reads `c^[j] (h^[k] x)`.
+length `n` (`lam > 0`, or no corner step). It is used in the forward direction of (i), the forward
+direction of (ii) and the third alternative of the backward direction of (ii); the backward
+direction of (i) uses only `MirrorLineAddress.iterate_eq_two`. The word `false^j ++ true^k` reads
+`c^[j] (h^[k] x)`.
 
 The invariant. Applied to `X * T`, `H` gives that such `T` also have an even constant term, so
 `Q(μ) ≠ 0` whenever `Q(0)` is odd. `Inv μ s` says that `s * Q(μ) = 2 * P(μ)` for some
@@ -32,7 +35,7 @@ The invariant. Applied to `X * T`, `H` gives that such `T` also have an even con
 `h s = r` with `r - 2 = m / n` reduced, `2 n X P - m Q` vanishes at `μ`, so `m = 2 m'`, then
 `n X P - m' Q` vanishes at `μ`, so `m'` is even and `H` makes `n` even. For `k ≥ 1`,
 `u k = R(μ)` with `R` the first component of the frozen `backPair (true^k) (1, 2)`, whose
-constant term is `2`, so `Inv μ (c (u k))` with the pair `(1, R + 1)`.
+constant term is `2` (`back_eq_backPair`), so `Inv μ (c (u k))` with the pair `(1, R + 1)`.
 
 Classification. Under `H`, by induction on the word: every reading from `2` satisfies `Inv` and,
 when rational, equals `c^[|l|] 2`; every reading from `1` is some `u k` with `k ≤ |l|`, or
@@ -40,7 +43,14 @@ satisfies `Inv` and, when rational, equals `c^[j] (u k)` with `j + k ≤ |l|`. A
 `c^[n] 2` reaches `2` under `mirrorStep 0`, so the frozen `mirrorStep_hits_iff` puts it on the
 trivial list. The point `1` is fixed, and `2` is reached at most once since `mirrorStep lam 2 = 0`
 and the frozen `iterate_nonpos` keeps the orbit at most `0`; so the step count of the relation is
-`n`.
+`n`. This gives (i) and (ii) without the restriction of `k`.
+
+Degree restriction. For `k ≥ 1` and `u k = a / b` in lowest terms, `b R - a` vanishes at `μ` and
+has constant term `2 b - a`, so `H` applied to `X * (b R - a)` makes `a` even and `b` odd. The
+frozen `MirrorIterateShape.iterate_two_adic_iff_shape` then gives `μ = a' / b'` with `a'` even and
+`b'` odd, which `H` applied to `b' X - a'` excludes, or `k = d`, or `k = d + 1`. This is (iii).
+In (ii), `k = 0` gives `c^[j] 1 = 1`, and for `k ≥ 1` a rational `c^[j] (u k)` makes `u k`
+rational, since `c s = r` gives `s = 2 / r - 1`.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
@@ -49,6 +59,7 @@ open Polynomial
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorEvenBlocks
 open D5.S3.Quantum.AURICOmega.Subdivision.MirrorBackwardWords
+open D5.S3.Quantum.AURICOmega.Subdivision.MirrorIterateShape
 
 /-! ### Words and orbits -/
 
@@ -186,10 +197,10 @@ private theorem inv_h_ne_rat {μ s : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 �
   rw [Nat.Coprime.gcd_eq_one ρ.reduced] at this
   omega
 
-/-- For `k ≥ 1`, `Inv μ (c (u k))`: `u k = R(μ)` with `R` the first component of
-`backPair (true^k) (1, 2)`, whose constant term is `2`, and the pair is `(1, R + 1)`. -/
-private theorem inv_c_iterate {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.coeff 1))
-    (k : ℕ) : Inv μ (2 / ((fun s : ℝ => μ * s + 2)^[k + 1] 1 + 1)) := by
+/-- For `k ≥ 1`, `u k = R(μ)` with `R ∈ ℤ[X]` of constant term `2`: `R` is the first component of
+the frozen `backPair (true^k) (1, 2)`, whose second component stays `2`. -/
+private theorem iterate_eq_aeval (μ : ℝ) (k : ℕ) :
+    ∃ R : ℤ[X], R.coeff 0 = 2 ∧ (fun s : ℝ => μ * s + 2)^[k + 1] 1 = aeval μ R := by
   have h2 : ∀ l : List Bool, (∀ b ∈ l, b = true) →
       (backPair l ((1 : ℤ[X]), (2 : ℤ[X]))).2 = 2 := by
     intro l hl
@@ -211,13 +222,18 @@ private theorem inv_c_iterate {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 �
     rw [h2 _ (hrep k)]
     simp
   rw [h2 _ (hrep _)] at hback
-  have hu : (fun s : ℝ => μ * s + 2)^[k + 1] 1 = aeval μ R := by
-    have hw := back_replicate μ 1 0 (k + 1)
-    simp only [List.replicate_zero, List.nil_append, Function.iterate_zero, id] at hw
-    have hseed : (2 * aeval μ (1 : ℤ[X]) / aeval μ (2 : ℤ[X]) : ℝ) = 1 := by
-      rw [map_one, map_ofNat]; norm_num
-    rw [hseed, hw, map_ofNat] at hback
-    rw [hback]; ring
+  refine ⟨R, hR0, ?_⟩
+  have hw := back_replicate μ 1 0 (k + 1)
+  simp only [List.replicate_zero, List.nil_append, Function.iterate_zero, id] at hw
+  have hseed : (2 * aeval μ (1 : ℤ[X]) / aeval μ (2 : ℤ[X]) : ℝ) = 1 := by
+    rw [map_one, map_ofNat]; norm_num
+  rw [hseed, hw, map_ofNat] at hback
+  rw [hback]; ring
+
+/-- For `k ≥ 1`, `Inv μ (c (u k))` with the pair `(1, R + 1)`, `R` as in `iterate_eq_aeval`. -/
+private theorem inv_c_iterate {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.coeff 1))
+    (k : ℕ) : Inv μ (2 / ((fun s : ℝ => μ * s + 2)^[k + 1] 1 + 1)) := by
+  obtain ⟨R, hR0, hu⟩ := iterate_eq_aeval μ k
   have hodd : Odd ((R + 1).coeff 0) := by
     rw [coeff_add, hR0, coeff_one_zero]; decide
   have hne := aeval_ne_zero hH hodd
@@ -225,6 +241,52 @@ private theorem inv_c_iterate {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 �
   refine ⟨1, R + 1, by simp, hodd, ?_⟩
   rw [map_add, map_one, hu, mul_one]
   field_simp
+
+/-- **Degree restriction.** Under `H`, a rational `u k` with `k ≥ 1` has `k = d` or `k = d + 1`:
+`u k = a / b` in lowest terms has `a` even and `b` odd, and the frozen
+`iterate_two_adic_iff_shape` leaves the two shapes once `H` excludes `μ = a' / b'` with `a'` even
+and `b'` odd. -/
+private theorem k_eq_deg {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Even (T.coeff 1)) {k : ℕ}
+    (hk : 1 ≤ k) {r : ℚ} (hr : (fun s : ℝ => μ * s + 2)^[k] 1 = r) :
+    k = (minpoly ℚ μ).natDegree ∨ k = (minpoly ℚ μ).natDegree + 1 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  obtain ⟨R, hR0, hu⟩ := iterate_eq_aeval μ k
+  have hden : (r.den : ℝ) ≠ 0 := by exact_mod_cast r.den_nz
+  have hrr : (r.den : ℝ) * (fun s : ℝ => μ * s + 2)^[k + 1] 1 = r.num := by
+    rw [hr, ← Rat.num_div_den r]; push_cast; field_simp
+    rw [Rat.num_div_den]
+  -- `a` is even
+  have ha : Even r.num := by
+    have hT : aeval μ (C (r.den : ℤ) * R - C r.num) = 0 := by
+      simp only [map_sub, map_mul, eq_intCast, map_intCast, map_natCast, ← hu]
+      linarith
+    have h0 := even_coeff_zero hH hT
+    rw [coeff_sub, coeff_C_mul, hR0, coeff_C_zero] at h0
+    simpa using (even_two.mul_left (r.den : ℤ)).sub h0
+  -- `b` is odd
+  have hb : Odd (r.den : ℤ) := by
+    rcases Int.even_or_odd (r.den : ℤ) with hb | hb
+    · exfalso
+      have h2n : 2 ∣ r.num.natAbs := by
+        rw [← even_iff_two_dvd, Int.natAbs_even]; exact ha
+      have h2d : 2 ∣ r.den := by rw [← even_iff_two_dvd, ← Int.even_coe_nat]; exact hb
+      have := Nat.dvd_gcd h2n h2d
+      rw [Nat.Coprime.gcd_eq_one r.reduced] at this
+      omega
+    · exact hb
+  rcases (iterate_two_adic_iff_shape (K := ℝ) (μ := μ) hk).2.1
+      ⟨r.num, r.den, ha, hb, by exact_mod_cast hrr⟩ with ⟨a, b, -, hb', hμ⟩ | ⟨h, -⟩ | ⟨h, -⟩
+  · -- `H` on `b X - a`, whose linear coefficient `b` is odd
+    exfalso
+    have hT : aeval μ (C b * X - C a) = 0 := by
+      simp only [map_sub, map_mul, eq_intCast, map_intCast, aeval_X]
+      rw [hμ]; ring
+    have := hH _ hT
+    rw [coeff_sub, coeff_C_mul, coeff_X_one, coeff_C_of_ne_zero one_ne_zero, mul_one,
+      sub_zero] at this
+    exact Int.not_even_iff_odd.mpr hb' this
+  · exact Or.inl h
+  · exact Or.inr h
 
 /-! ### Readings under `H` -/
 
@@ -273,13 +335,8 @@ private theorem back_one {μ : ℝ} (hH : ∀ T : ℤ[X], aeval μ T = 0 → Eve
 
 /-! ### The classification -/
 
-/-- **Arrival at `2` and at `1` under the linear-coefficient parity condition.** Let `lam` be a
-real number such that, if `lam > 0`, every `T ∈ ℤ[X]` with `T(lam⁻¹) = 0` has an even linear
-coefficient, `q` rational and `n` natural, and write `h s = lam⁻¹ * s + 2`, `c s = 2 / (s + 1)`.
-After `n` steps of `mirrorStep lam`, `q` is at `2` exactly when `4 * (-2) ^ n * (q - 1) = q + 2`,
-and `q` is at `1` exactly when `q = 1`, or `lam > 0` and `q = c^[j] (h^[k] 1)` for some
-`j + k ≤ n`. -/
-theorem mirrorStep_iterate_eq_iff_of_linear_coeff_even {lam : ℝ}
+/-- The classification without the restriction of `k`. -/
+private theorem iterate_eq_iff_unrestricted {lam : ℝ}
     (H : 0 < lam → ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) (q : ℚ) (n : ℕ) :
     ((mirrorStep lam)^[n] (q : ℝ) = 2 ↔ 4 * (-2) ^ n * (q - 1) = q + 2) ∧
     ((mirrorStep lam)^[n] (q : ℝ) = 1 ↔
@@ -339,5 +396,55 @@ theorem mirrorStep_iterate_eq_iff_of_linear_coeff_even {lam : ℝ}
         ⟨List.replicate j false ++ List.replicate k true, by simp, Or.inl h0,
           by rw [back_replicate]; exact hq⟩
       rw [add_comm, Function.iterate_add_apply, hjk1, iterate_one]
+
+/-- If `c^[j] x` is rational, then so is `x`: `c s = r` gives `s = 2 / r - 1`, also when
+`s = -1` and `r = 0`. -/
+private theorem rat_of_iterate_c (j : ℕ) (x : ℝ) (r : ℚ)
+    (h : (fun s : ℝ => 2 / (s + 1))^[j] x = r) : ∃ r' : ℚ, x = r' := by
+  induction j generalizing x r with
+  | zero => exact ⟨r, h⟩
+  | succ j ih =>
+    rw [Function.iterate_succ_apply] at h
+    obtain ⟨r', hr'⟩ := ih _ r h
+    refine ⟨2 / r' - 1, ?_⟩
+    push_cast
+    rw [← hr']
+    rcases eq_or_ne (x + 1) 0 with hx | hx
+    · rw [hx, div_zero, div_zero]; linarith
+    · field_simp; ring
+
+/-- **Arrival at `2` and at `1` under the linear-coefficient parity condition.** Let `lam` be a
+real number such that, if `lam > 0`, every `T ∈ ℤ[X]` with `T(lam⁻¹) = 0` has an even linear
+coefficient, `q` rational and `n` natural; write `h s = lam⁻¹ * s + 2`, `c s = 2 / (s + 1)` and
+`d` for the degree of the minimal polynomial of `lam⁻¹` over `ℚ`. After `n` steps of
+`mirrorStep lam`, `q` is at `2` exactly when `4 * (-2) ^ n * (q - 1) = q + 2`, and `q` is at `1`
+exactly when `q = 1`, or `lam > 0` and `q = c^[j] (h^[k] 1)` for some `j + k ≤ n` with `k = d` or
+`k = d + 1`. Moreover, if `lam > 0`, every `k ≥ 1` with `h^[k] 1` rational is `d` or `d + 1`. -/
+theorem mirrorStep_iterate_eq_iff_of_linear_coeff_even {lam : ℝ}
+    (H : 0 < lam → ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) (q : ℚ) (n : ℕ) :
+    ((mirrorStep lam)^[n] (q : ℝ) = 2 ↔ 4 * (-2) ^ n * (q - 1) = q + 2) ∧
+    ((mirrorStep lam)^[n] (q : ℝ) = 1 ↔
+      q = 1 ∨ 0 < lam ∧ ∃ j k : ℕ, j + k ≤ n ∧
+        (k = (minpoly ℚ lam⁻¹).natDegree ∨ k = (minpoly ℚ lam⁻¹).natDegree + 1) ∧ (q : ℝ) =
+        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1)) ∧
+    (0 < lam → ∀ k : ℕ, 1 ≤ k → ∀ r : ℚ, (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 = r →
+      k = (minpoly ℚ lam⁻¹).natDegree ∨ k = (minpoly ℚ lam⁻¹).natDegree + 1) := by
+  obtain ⟨h2, h1⟩ := iterate_eq_iff_unrestricted H q n
+  refine ⟨h2, ⟨fun h => ?_, fun h => h1.2 ?_⟩, fun hl k hk r hr => k_eq_deg (H hl) hk hr⟩
+  · rcases h1.1 h with h | ⟨hl, j, k, hjk, hq⟩
+    · exact Or.inl h
+    · rcases Nat.eq_zero_or_pos k with rfl | hk
+      · -- `u 0 = 1` and `c 1 = 1`
+        left
+        have hc1 : ∀ j : ℕ, (fun s : ℝ => 2 / (s + 1))^[j] 1 = 1 := fun j =>
+          Function.iterate_fixed (by norm_num) j
+        rw [Function.iterate_zero, id, hc1] at hq
+        exact_mod_cast hq
+      · right
+        obtain ⟨r, hr⟩ := rat_of_iterate_c j _ q hq.symm
+        exact ⟨hl, j, k, hjk, k_eq_deg (H hl) hk hr, hq⟩
+  · rcases h with h | ⟨hl, j, k, hjk, -, hq⟩
+    · exact Or.inl h
+    · exact Or.inr ⟨hl, j, k, hjk, hq⟩
 
 end D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
