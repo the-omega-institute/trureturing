@@ -104,7 +104,8 @@ private theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
     induction p using Sym2.ind with
     | _ a b =>
       simp only [mem_union, unorderedPairs, mem_filter, mk_mem_sym2_iff, Sym2.mk_isDiag_iff,
-        mem_univ, true_and, mem_erase, incident, mem_image, and_true, Sym2.eq_iff, and_assoc]
+        and_assoc]
+      simp only [mem_univ, true_and, mem_erase, incident, mem_image, and_true, Sym2.eq_iff]
       constructor
       · intro hab
         by_cases ha : a = x
