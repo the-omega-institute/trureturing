@@ -63,6 +63,8 @@ The note paraphrases the source and reproduces no source files.
 - Fixed primary source: https://arxiv.org/abs/2512.17285v1
 - Fixed source archive: https://arxiv.org/src/2512.17285v1
 - Fixed PDF: https://arxiv.org/pdf/2512.17285v1
+- Section 5, Problem 27: https://arxiv.org/html/2512.17285v1#Thmproblem27
+- Section 5, Problem 28: https://arxiv.org/html/2512.17285v1#Thmproblem28
 
 ## Sharp exponential decay for achievement self-sums
 
@@ -230,3 +232,51 @@ the interval union remains unverified.
 [Survey definition](https://arxiv.org/html/2512.17285v1#S1.p2) ·
 [Multigeometric criterion](https://arxiv.org/html/2309.01589v1#S4.Thmtheorem1) ·
 [Problem dossier](../../Problems/glab-2025-cantorval-union.md)
+
+## Centered squares for planar achievement sets
+
+Problem 27 asks for sufficient conditions for nonempty interior of a
+planar achievement set. Problem 28 asks for a characterization of
+$E(p^n,q^n)$ for $p,q\in(0,1)$, using one shared Boolean choice for the
+two coordinates of each vector.
+[Problem 27](https://arxiv.org/html/2512.17285v1#Thmproblem27) ·
+[Problem 28](https://arxiv.org/html/2512.17285v1#Thmproblem28)
+
+For blocks of two vectors with independent Boolean choices, every
+normalized signed block sum must lie within sup distance $\delta$ of
+its corresponding sign corner. When $1/2<q<1$ and $\delta\ge0$, this
+guarantees absolute summability. The largest uniform square centered at
+half the total has radius $(1-\delta)/(2(1-q))$ for
+$\delta\le 2q-1$. Above the threshold even the center can be missed.
+The radius gives nonempty interior under the sufficient condition.
+The threshold for interior anywhere and the shared-digit classification
+are separate questions.
+
+Rempe-Gillen and Urbański's *Non-autonomous conformal iterated function
+systems and Moran-set constructions*, fixed arXiv v4, §2, gives coding
+via intersections of shrinking cylinders. Definition 2.1 requires
+disjoint branch interiors, which may overlap in the square cover.
+Hare and Sidorov's *On a family of self-affine sets: topology,
+uniqueness, simultaneous expansions*, fixed arXiv v4, Theorems 1.1–1.2,
+gives interior conditions for stationary two-branch systems with
+shared signs. Kovač's *On the set of points represented by harmonic
+subseries*, fixed arXiv v3, §4, constructs interior for specific
+harmonic subseries by block choices. Kula and Nowakowski's
+*Achievement sets of series in the plane*, fixed arXiv v1, §3,
+uses alternating axis terms to realize squares.
+[Non-autonomous projection lemma](https://arxiv.org/html/1210.7469v4#S2.Thmthm4) ·
+[Shared signs](https://arxiv.org/html/1410.4101v4#S1.Thmthm2) ·
+[Harmonic subseries](https://arxiv.org/html/2405.07681v3#S4) ·
+[Axis terms](https://arxiv.org/html/2312.08155v1#S3.I2.i1)
+
+Bartoszewicz and Głąb's *Achievement sets on the plane—Perturbations of
+geometric and multigeometric series*, Chaos, Solitons & Fractals 77
+(2015), 84–93, studies planar series and their coordinate projections.
+The abstract singles out a geometric coordinate sequence and a
+permutation in the other coordinate. Hare and Sidorov attribute their
+Theorem 1.1 to this article. The publisher full text was unavailable,
+so the exact perturbation result and publication priority remain
+unverified against that article.
+[Publisher DOI](https://doi.org/10.1016/j.chaos.2015.05.001) ·
+[Abstract](https://ideas.repec.org/a/eee/chsofr/v77y2015icp84-93.html) ·
+[Theorem 1.1](https://arxiv.org/html/1410.4101v4#S1.Thmthm1)
