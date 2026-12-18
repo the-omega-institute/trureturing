@@ -36,6 +36,52 @@ def attainmentGraph : SimpleGraph (Fin 8) where
 
 instance : DecidableRel attainmentGraph.Adj := inferInstanceAs (DecidableRel attainmentAdj)
 
+/-- The native minimum-order graph is connected and attains all three perfect reversals. -/
+theorem attainment_graph_connected_reverses :
+    attainmentGraph.Connected ∧ Reverses attainmentGraph := by
+  have hreach : ∀ t : Fin 8, (firstWalkLength attainmentGraph 0 t).isSome = true := by
+    decide +kernel
+  have hconn : attainmentGraph.Connected := by
+    refine (connected_iff_exists_forall_reachable (G := attainmentGraph)).mpr ⟨0, fun t => ?_⟩
+    have ht := hreach t
+    rw [firstWalkLength_eq] at ht
+    split at ht
+    · assumption
+    · contradiction
+  let degrees (v : Fin 8) : ℕ := if v.val < 6 then 3 else 4
+  let scores (v : Fin 8) : ℚ := if v.val < 6 then 2 else 3 / 2
+  have hdegree : (fun v => attainmentGraph.degree v) = degrees := by
+    have h : ∀ v, attainmentGraph.degree v = degrees v := by
+      dsimp only [degrees]
+      decide +kernel
+    exact funext h
+  have hscore : MostafaSpearmanGraph.betweenness attainmentGraph = scores := by
+    have h : ∀ v, score attainmentGraph v = scores v := by
+      dsimp only [scores]
+      decide +kernel
+    exact funext fun v => (score_eq_betweenness attainmentGraph v).symm.trans (h v)
+  have hc : concordant degrees scores = 0 := by dsimp only [degrees, scores]; decide +kernel
+  have hd : discordant degrees scores = 12 := by dsimp only [degrees, scores]; decide +kernel
+  have ht : scoreTies degrees scores = 0 := by dsimp only [degrees, scores]; decide +kernel
+  have hu : degreeTies degrees scores = 0 := by dsimp only [degrees, scores]; decide +kernel
+  have hdd : rankDot degrees degrees = 24 := by dsimp only [degrees]; decide +kernel
+  have hbb : rankDot scores scores = 24 := by dsimp only [scores]; decide +kernel
+  have hdb : rankDot degrees scores = -24 := by dsimp only [degrees, scores]; decide +kernel
+  have htau : tauDenominator degrees scores = 12 := by
+    unfold tauDenominator
+    rw [hc, hd, ht, hu]
+    norm_num
+  have hrho : spearmanDenominator degrees scores = 24 := by
+    unfold spearmanDenominator
+    rw [hdd, hbb]
+    norm_num
+  have hreverse : Reverses attainmentGraph := by
+    unfold Reverses
+    rw [hdegree, hscore]
+    refine ⟨by dsimp only [degrees]; decide +kernel, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    all_goals norm_num [gamma, tauB, spearman, hc, hd, htau, hrho, hdb]
+  exact ⟨hconn, hreverse⟩
+
 /-- The minimum order is eight for connected graphs with two degree values and
 all three nondegenerate source correlations equal to minus one. -/
 theorem minimum_order :
@@ -49,47 +95,7 @@ theorem minimum_order :
     by_contra! hn
     obtain ⟨x, y, hd, hb⟩ := MostafaSmallGraphs.exists_nondiscordant G hG hn h.1
     exact (not_lt_of_ge hb) (strict_cross_class _ _ h.2.2.1 h.2.2.2.2.2.1 hd)
-  · have hreach : ∀ t : Fin 8, (firstWalkLength attainmentGraph 0 t).isSome = true := by
-      decide +kernel
-    have hconn : attainmentGraph.Connected := by
-      refine (connected_iff_exists_forall_reachable (G := attainmentGraph)).mpr ⟨0, fun t => ?_⟩
-      have ht := hreach t
-      rw [firstWalkLength_eq] at ht
-      split at ht
-      · assumption
-      · contradiction
-    let degrees (v : Fin 8) : ℕ := if v.val < 6 then 3 else 4
-    let scores (v : Fin 8) : ℚ := if v.val < 6 then 2 else 3 / 2
-    have hdegree : (fun v => attainmentGraph.degree v) = degrees := by
-      have h : ∀ v, attainmentGraph.degree v = degrees v := by
-        dsimp only [degrees]
-        decide +kernel
-      exact funext h
-    have hscore : MostafaSpearmanGraph.betweenness attainmentGraph = scores := by
-      have h : ∀ v, score attainmentGraph v = scores v := by
-        dsimp only [scores]
-        decide +kernel
-      exact funext fun v => (score_eq_betweenness attainmentGraph v).symm.trans (h v)
-    have hc : concordant degrees scores = 0 := by dsimp only [degrees, scores]; decide +kernel
-    have hd : discordant degrees scores = 12 := by dsimp only [degrees, scores]; decide +kernel
-    have ht : scoreTies degrees scores = 0 := by dsimp only [degrees, scores]; decide +kernel
-    have hu : degreeTies degrees scores = 0 := by dsimp only [degrees, scores]; decide +kernel
-    have hdd : rankDot degrees degrees = 24 := by dsimp only [degrees]; decide +kernel
-    have hbb : rankDot scores scores = 24 := by dsimp only [scores]; decide +kernel
-    have hdb : rankDot degrees scores = -24 := by dsimp only [degrees, scores]; decide +kernel
-    have htau : tauDenominator degrees scores = 12 := by
-      unfold tauDenominator
-      rw [hc, hd, ht, hu]
-      norm_num
-    have hrho : spearmanDenominator degrees scores = 24 := by
-      unfold spearmanDenominator
-      rw [hdd, hbb]
-      norm_num
-    have hreverse : Reverses attainmentGraph := by
-      unfold Reverses
-      rw [hdegree, hscore]
-      refine ⟨by dsimp only [degrees]; decide +kernel, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals norm_num [gamma, tauB, spearman, hc, hd, htau, hrho, hdb]
+  · obtain ⟨hconn, hreverse⟩ := attainment_graph_connected_reverses
     refine ⟨attainmentGraph, hconn, ?_⟩
     have he : Classical.decRel attainmentGraph.Adj =
         (inferInstance : DecidableRel attainmentGraph.Adj) :=
