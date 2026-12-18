@@ -8,8 +8,7 @@
 
 module
 
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
@@ -100,16 +99,10 @@ variable [LinearOrder K] [IsStrictOrderedRing K]
 
 omit [DecidableEq ι] in
 private theorem squareSum_ne_zero (v : ι → K) (hv : v ≠ 0) : squareSum v ≠ 0 := by
-  classical
-  obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by
-    by_contra no_axis
-    apply hv
-    funext j
-    by_contra hj
-    exact no_axis ⟨j, hj⟩
-  have lower : v i ^ 2 ≤ squareSum v := by
-    exact Finset.single_le_sum (fun j _ => sq_nonneg (v j)) (Finset.mem_univ i)
-  exact ne_of_gt (lt_of_lt_of_le (by simpa [pow_two] using (mul_self_pos.mpr hi)) lower)
+  intro h
+  apply hv
+  funext i
+  exact (Finset.sum_sq_eq_zero_iff Finset.univ v).mp h i (Finset.mem_univ i)
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 private theorem screen_orthogonal (v : ι → K) (hv : squareSum v ≠ 0) (i : ι) :
@@ -119,19 +112,61 @@ private theorem screen_orthogonal (v : ι → K) (hv : squareSum v ≠ 0) (i : �
   change v i - v i / squareSum v * squareSum v = 0
   rw [div_mul_cancel₀ _ hv, sub_self]
 
-/-- A nonzero sightline has exact coordinate weights and cannot preserve every axis in the screen. -/
+omit [LinearOrder K] [IsStrictOrderedRing K] in
+private theorem screen_zero_iff_parallel (v : ι → K) (i : ι) :
+    screenAxis v i = 0 ↔ ∃ a : K, a ≠ 0 ∧ v = a • basisAxis i := by
+  constructor
+  · intro zero
+    have atAxis := congrFun zero i
+    change basisAxis i i - (v i / squareSum v) * v i = 0 at atAxis
+    simp only [basisAxis, Pi.single_eq_same] at atAxis
+    have h := sub_eq_zero.mp atAxis
+    have hi : v i ≠ 0 := by
+      intro hz
+      simp [hz] at h
+    refine ⟨v i, hi, ?_⟩
+    funext j
+    have atJ := congrFun zero j
+    change basisAxis i j - (v i / squareSum v) * v j = 0 at atJ
+    change v j = v i * basisAxis i j
+    rw [sub_eq_zero.mp atJ]
+    calc
+      v j = 1 * v j := (one_mul _).symm
+      _ = v i * ((v i / squareSum v) * v j) := by rw [← mul_assoc, mul_comm (v i), ← h]
+  · rintro ⟨a, ha, rfl⟩
+    have scaled : squareSum (a • (basisAxis i : ι → K)) = a ^ 2 := by
+      have hb := square_basis (K := K) i
+      unfold squareSum at hb ⊢
+      change (∑ j, (a * basisAxis i j) ^ 2) = a ^ 2
+      simp_rw [mul_pow]
+      rw [← Finset.mul_sum, hb, mul_one]
+    have original : screenAxis (basisAxis i : ι → K) i = 0 := by
+      simpa using (principal_axis (K := K) i i)
+    funext j
+    have atJ := congrFun original j
+    change
+      basisAxis i j - (basisAxis i i / squareSum (basisAxis i : ι → K)) * basisAxis i j = 0 at atJ
+    rw [square_basis, div_one] at atJ
+    change basisAxis i j - (a * basisAxis i i / squareSum (a • basisAxis i)) *
+      (a * basisAxis i j) = 0
+    rw [scaled, show a * basisAxis i i / a ^ 2 * (a * basisAxis i j) =
+      basisAxis i i * basisAxis i j by field_simp [ha]]
+    exact atJ
+
+/-- A nonzero sightline gives exact weights, orthogonality and the criterion for collapse. -/
 theorem projection_laws (v : ι → K) (hv : v ≠ 0) :
     (∀ i, squareSum (screenAxis v i) = 1 - v i ^ 2 / squareSum v ∧
       (∑ j, screenAxis v i j * v j) = 0) ∧
     (∑ i, v i ^ 2 / squareSum v) = 1 ∧
     (∑ i, squareSum (screenAxis v i)) = (Fintype.card ι : K) - 1 ∧
-    (¬ ∀ i, squareSum (screenAxis v i) = 1) := by
+    (¬ ∀ i, squareSum (screenAxis v i) = 1) ∧
+    (∀ i, screenAxis v i = 0 ↔ ∃ a : K, a ≠ 0 ∧ v = a • basisAxis i) := by
   have h := squareSum_ne_zero v hv
   exact ⟨fun i => ⟨screen_weight v h i, screen_orthogonal v h i⟩,
-    (conservation v h).1, (conservation v h).2, no_full_screen v h⟩
+    (conservation v h).1, (conservation v h).2, no_full_screen v h, screen_zero_iff_parallel v⟩
 
 /-- The sign bit selects one orientation of a coordinate axis. -/
-@[expose] def visible (v : ι → K) (axis : ι × Bool) : Prop :=
+abbrev visible (v : ι → K) (axis : ι × Bool) : Prop :=
   0 < if axis.2 then v axis.1 else -v axis.1
 
 private def visibleEquiv (v : ι → K) :
@@ -152,7 +187,8 @@ private def visibleEquiv (v : ι → K) :
   right_inv _ := rfl
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Each nonzero coordinate has exactly one visible orientation. -/
+/-- Each nonzero coordinate has exactly one visible orientation. Both `Nat.card` values
+are zero for infinite support. -/
 theorem visible_count (v : ι → K) :
     Nat.card {axis // visible v axis} = Nat.card {i // v i ≠ 0} :=
   Nat.card_congr (visibleEquiv v)
