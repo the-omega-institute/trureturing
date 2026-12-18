@@ -11,18 +11,12 @@ noncomputable section
 
 namespace Overlap
 
-structure Context where
-  index : Type
-  scalar : Type
-  finite : Fintype index
-  equality : DecidableEq index
-  field : Field scalar
-
-attribute [instance] Context.finite Context.equality Context.field
+abbrev Context :=
+  Σ ι : Type, Σ K : Type, Σ _ : Fintype ι, Σ _ : DecidableEq ι, Field K
 
 abbrev signature : Signature where
   Params := Context
-  State c := Finset c.index
+  State c := Finset c.1
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -30,8 +24,14 @@ abbrev signature : Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
+private def observedRank (c : Context) (s : Finset c.1) : Nat :=
+  letI : Fintype c.1 := c.2.2.1
+  letI : DecidableEq c.1 := c.2.2.2.1
+  letI : Field c.2.1 := c.2.2.2.2
+  (project (K := c.2.1) s).rank
+
 def actual : Realization signature :=
-  realize signature (fun _ c s => (project (K := c.scalar) s).rank) (fun e => nomatch e)
+  realize signature (fun _ => observedRank) (fun e => nomatch e)
 
 def erased : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -83,7 +83,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ c s => (project (K := c.scalar) s).rank) (fun e => nomatch e))
+  readout := some (realize signature (fun _ => observedRank) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
