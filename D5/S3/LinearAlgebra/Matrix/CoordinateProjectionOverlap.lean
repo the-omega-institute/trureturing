@@ -61,20 +61,77 @@ def mortonAddress (w : Word 4) : Fin 64 :=
 
 def diagonalWords : Finset (Word 4) := Finset.univ.filter PairedRadixAddresses.diagonal
 
-private theorem diagonalAddresses :
-    diagonalWords.image blockAddress = {0,9,18,27,36,45,54,63} ∧
-    diagonalWords.image mortonAddress = {0,3,12,15,48,51,60,63} := by
-  decide
+private theorem radix_split {base x y x' y' : ℕ} (hx : x < base) (hx' : x' < base)
+    (h : x + base * y = x' + base * y') : x = x' ∧ y = y' := by
+  have hlow := congrArg (fun n => n % base) h
+  simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hx'] at hlow
+  subst x'
+  exact ⟨rfl, (Nat.mul_left_cancel_iff (by omega)).mp (Nat.add_left_cancel h)⟩
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 1200000 in
+private theorem three_digits {base x y z x' y' z' : ℕ}
+    (hx : x < base) (hy : y < base) (hx' : x' < base) (hy' : y' < base)
+    (h : x + base * (y + base * z) = x' + base * (y' + base * z')) :
+    x = x' ∧ y = y' ∧ z = z' := by
+  obtain ⟨he, hr⟩ := radix_split hx hx' h
+  exact ⟨he, radix_split hy hy' hr⟩
+
 private theorem addressInjective (f : Word 4 → Fin 64)
     (hf : f = blockAddress ∨ f = mortonAddress) : Function.Injective f := by
-  have hb : ∀ x y : Word 4, blockAddress x = blockAddress y → x = y := by decide
-  have hm : ∀ x y : Word 4, mortonAddress x = mortonAddress y → x = y := by decide
+  rintro ⟨x,y,z⟩ ⟨x',y',z'⟩ h
+  have hb (i : Fin 4) : i.val / 2 < 2 := by have := i.isLt; omega
+  have hbit (i : Fin 4) : i.val % 2 < 2 := Nat.mod_lt _ (by omega)
+  have heq {i j : Fin 4} (lo : i.val % 2 = j.val % 2) (hi : i.val / 2 = j.val / 2) :
+      i = j := by
+    apply Fin.ext
+    omega
   rcases hf with rfl | rfl
-  · exact fun {_ _} => hb _ _
-  · exact fun {_ _} => hm _ _
+  · have har := congrArg Fin.val h
+    change x.val % 2 + 2 * (y.val % 2) + 4 * (z.val % 2) +
+        8 * (x.val / 2 + 2 * (y.val / 2) + 4 * (z.val / 2)) =
+      x'.val % 2 + 2 * (y'.val % 2) + 4 * (z'.val % 2) +
+        8 * (x'.val / 2 + 2 * (y'.val / 2) + 4 * (z'.val / 2)) at har
+    obtain ⟨hlo, hhi⟩ := radix_split
+      (by have := hbit x; have := hbit y; have := hbit z; omega)
+      (by have := hbit x'; have := hbit y'; have := hbit z'; omega) har
+    obtain ⟨lx, ly, lz⟩ :=
+      three_digits (z := z.val % 2) (z' := z'.val % 2)
+        (hbit x) (hbit y) (hbit x') (hbit y') (by omega : _)
+    obtain ⟨hx, hy, hz⟩ :=
+      three_digits (z := z.val / 2) (z' := z'.val / 2)
+        (hb x) (hb y) (hb x') (hb y') (by omega : _)
+    exact Prod.ext (heq lx hx) (Prod.ext (heq ly hy) (heq lz hz))
+  · have har := congrArg Fin.val h
+    change x.val + 4 * y.val + 16 * z.val = x'.val + 4 * y'.val + 16 * z'.val at har
+    obtain ⟨hx, hy, hz⟩ :=
+      three_digits (z := z.val) (z' := z'.val) x.isLt y.isLt x'.isLt y'.isLt (by omega : _)
+    exact Prod.ext (Fin.ext hx) (Prod.ext (Fin.ext hy) (Fin.ext hz))
+
+private theorem absent42 (f : Word 4 → Fin 64) (hf : f = blockAddress ∨ f = mortonAddress) :
+    (42 : Fin 64) ∉ diagonalWords.image f := by
+  rintro h
+  obtain ⟨⟨x,y,z⟩, hw, he⟩ := Finset.mem_image.mp h
+  have hd : diagonal (x,y,z) := (Finset.mem_filter.mp hw).2
+  obtain ⟨hx, hy, hz⟩ := hd
+  change x = 0 ∨ x = 3 at hx
+  change y = 0 ∨ y = 3 at hy
+  change z = 0 ∨ z = 3 at hz
+  rcases hf with rfl | rfl
+  · have digit {i : Fin 4} (hi : i = 0 ∨ i = 3) : i.val % 2 = i.val / 2 := by
+      rcases hi with rfl | rfl <;> rfl
+    have dx := digit hx
+    have dy := digit hy
+    have dz := digit hz
+    have ha := congrArg Fin.val he
+    change x.val % 2 + 2 * (y.val % 2) + 4 * (z.val % 2) +
+        8 * (x.val / 2 + 2 * (y.val / 2) + 4 * (z.val / 2)) = 42 at ha
+    omega
+  · have ha := congrArg Fin.val he
+    change x.val + 4 * y.val + 16 * z.val = 42 at ha
+    rcases hx with rfl | rfl
+    · change 0 + 4 * y.val + 16 * z.val = 42 at ha
+      omega
+    · change 3 + 4 * y.val + 16 * z.val = 42 at ha
+      omega
 
 private theorem reindex_dephase (f : Word 4 → Fin 64) (hf : Function.Injective f)
     (v : Fin 64 → K) (w : Word 4) :
@@ -114,21 +171,18 @@ theorem addressedProjection (f : Word 4 → Fin 64)
       (∀ i ∈ diagonalWords.image f, (P i).rank = 1 ∧ P i * D = P i ∧ D * P i = P i) ∧
       (∀ (v : Fin 64 → K) (w : Word 4), (D *ᵥ v) (f w) = dephase (v ∘ f) w) := by
   dsimp only
+  have hinj := addressInjective f hf
   have hsz : (diagonalWords.image f).card = 8 := by
-    rcases hf with rfl | rfl
-    · rw [diagonalAddresses.1]; decide
-    · rw [diagonalAddresses.2]; decide
-  have h42 : (42 : Fin 64) ∉ diagonalWords.image f := by
-    rcases hf with rfl | rfl
-    · rw [diagonalAddresses.1]; decide
-    · rw [diagonalAddresses.2]; decide
+    rw [Finset.card_image_of_injective _ hinj]
+    simpa only [support, Finset.card_map, diagonalWords] using dephase_support.1
+  have h42 := absent42 f hf
   have h0 : (0 : Fin 64) ∈ diagonalWords.image f := by
-    rcases hf with rfl | rfl
-    · rw [diagonalAddresses.1]; decide
-    · rw [diagonalAddresses.2]; decide
+    refine Finset.mem_image.mpr ⟨(0,0,0), ?_, ?_⟩
+    · simp [diagonalWords, PairedRadixAddresses.diagonal]
+    · rcases hf with rfl | rfl <;> rfl
   have h := singleton_cases (K := K) (diagonalWords.image f) 42
   refine ⟨(rank_project _).trans hsz, h.1, (h.2.1 h42).1, (h.2.1 h42).2, h0, ?_,
-    reindex_dephase f (addressInjective f hf)⟩
+    reindex_dephase f hinj⟩
   intro i hi
   have hs := singleton_cases (K := K) (diagonalWords.image f) i
   exact ⟨hs.1, hs.2.2 hi⟩
