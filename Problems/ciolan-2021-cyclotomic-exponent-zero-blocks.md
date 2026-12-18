@@ -9,22 +9,36 @@ motivation_gids:
   - D5/S3/Analytic/GoldenTomography/FiniteVandermondeTomography.finite_moment_readout_injective
 ---
 
-# Ciolan et al. Question 7.9 on sufficient conditions for cyclotomicity
+# The distinct inverse-root zero-block criterion for cyclotomicity
 
 ## Problem
+
+The criterion registered in #45235 concerns the finite-gap polynomial of an
+additive submonoid $S\subseteq\mathbb N$ at any cutoff $C\in\mathbb N$,
+$p=1+(x-1)\sum_{n<C,\ n\notin S}x^n$. Assume that its Euler exponents
+$(e_j)_{j\ge1}$ represent $p$ coefficientwise as
+$p=\prod_{j\ge1}(1-x^j)^{e_j}$ in $\mathbb Z[[x]]$.
+Let $r$ be the number of distinct complex roots of the reverse of $p$,
+equivalently the number of distinct inverse roots of $p$. If for every
+$B\in\mathbb N$ there is an $N\ge\max(1,B)$ with $e_{N+i}=0$ for every
+$i<r$, then $p$ is a finite product in $\mathbb Z[x]$ of cyclotomic
+polynomials with positive integral multiplicities, allowing the empty product.
+
+For a cofinite $S$ and a conductor bound $C$, this is the criterion for
+$P_S=(1-x)\sum_{s\in S}x^s$.
+[Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
+
+## Motivation
+
+Ciolan et al., Question 7.9, asks a broader question.
 
 > Is there a weaker condition than the cyclotomic exponent sequence having finite
 > support that would ensure that $P_S$ is a product of cyclotomic polynomials?
 
-Let $S\subseteq\mathbb N$ be a cofinite additive submonoid and
-$P_S=(1-x)\sum_{s\in S}x^s$. Write its unique positive-index Euler exponents as
-$P_S=\prod_{j\ge1}(1-x^j)^{e_j}$ in $\mathbb Z[[x]]$. Equation (2) is
-coefficientwise. Proposition 2.4 identifies finite support with a finite
-product of cyclotomic polynomials. The proposed infinite-zero condition has
-a separate dossier.
+The distinct inverse-root and degree-length criteria leave Question 7.9
+open. On numerical semigroups, both criteria are equivalent to finite
+exponent support. The paper's infinite-zero suggestion has a separate dossier.
 [Question 7.9, p. 24](https://arxiv.org/pdf/2101.08826v1#page=24) · [Proposition 2.4, pp. 4–5](https://arxiv.org/pdf/2101.08826v1#page=4) · [Infinite-zero suggestion](ciolan-2021-cyclotomic-exponents-infinite-zeros.md)
-
-## Motivation
 
 A window sized by the number of distinct inverse roots tests a fixed number
 of adjacent exponents at a time. The frozen Euler-ledger
@@ -34,15 +48,12 @@ recovers the distinct inverse-root modes from consecutive moments.
 
 ## Gap
 
-For $d=\deg P_S$ and $r$ the number of distinct complex inverse roots, require
-$\forall B\ \exists N\ge\max(1,B)\ \forall i<r$, $e_{N+i}=0$.
-Show that it forces an actual cyclotomic product with positive multiplicities.
-The registered degree-length criterion follows from $r\le d$ by truncating
-each block. Finite support gives late blocks of every fixed length. For each
-fixed positive length, repeatedly alternating a nonzero entry and a block of
-that length gives an arbitrary sequence with late blocks and infinite support.
-On the semigroup polynomial domain, the block criterion and finite support
-define the same class.
+The local zero blocks must control all sufficiently large Euler indices
+before a finite cyclotomic factorization can be obtained. Finite support
+gives late blocks of every fixed length. For each fixed positive length,
+repeatedly alternating a nonzero entry and a zero block of that length gives
+an arbitrary sequence with late blocks and infinite support. The implication
+from late blocks to finite support uses the polynomial's Euler representation.
 
 ## Route
 
@@ -85,17 +96,18 @@ and no finite cyclotomic factorization, would refute the corresponding conclusio
 
 ## Evidence
 
-The Lean proof works for the finite-gap polynomial of any additive
-submonoid and cutoff, given its coefficientwise Euler representation.
-For a cofinite submonoid, choosing a conductor bound and using
-`coe_semigroupPolynomial` identifies the finite-gap polynomial with $P_S$.
-Both endpoints conclude equality in $\mathbb Z[x]$ to a finite product
-of positive integral powers of cyclotomic polynomials. Lean also proves
-the degree-length criterion equivalent to a zero tail in the represented ledger. For numerical semigroups, the
-reverse implication from cyclotomic factorization to finite exponent support
-is the reverse direction of Ciolan et al., Proposition 2.4.
+The theorem `cyclotomic_of_distinct_inverse_root_blocks` proves the stated
+finite-gap criterion. For a cofinite submonoid, `coe_semigroupPolynomial`
+identifies the gap polynomial at a conductor bound with $P_S$.
+
+The degree-length theorem `cyclotomic_of_late_zero_blocks` is a corollary.
+Since $r\le d=\deg p$, each late block of length $d$ contains a block of
+length $r$ at the same start. Lean also proves the degree-length criterion
+equivalent to a zero tail in the represented ledger. The separate implication
+from cyclotomic factorization to finite exponent support for numerical
+semigroups comes from Ciolan et al., Proposition 2.4.
 [Proposition 2.4, pp. 4–5](https://arxiv.org/pdf/2101.08826v1#page=4)
-[Mode estimate and cutoff](../Blueprint/D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks.md) · [Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
+[Mode estimate and cutoff](../Blueprint/D5/S3/Arith/NumericalSemigroups/LateEulerZeroBlocks.md) · [Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanLateZeroBlocks.lean)
 
 ## Triage
 
