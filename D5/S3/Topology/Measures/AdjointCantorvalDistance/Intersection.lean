@@ -629,6 +629,16 @@ private theorem fixed_unique_third {q : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
     (fixed_subset_third hq hq' hL hK hc.isClosed hn hLf (missing_step_third hq hq'))
     (fixed_subset_third hq hq' hK hL hLc.isClosed hLn (missing_step_third hq hq') hLf)
 
+/-- The same compact gap-sum recursion holds through one third, including
+    the endpoint where its connecting interval is a singleton. -/
+public theorem compact_missing_sums (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 3) :
+    IsCompact (missingSums q) ∧ (missingSums q).Nonempty ∧
+    missingSums q = compactStep q (missingSums q) ∧
+    ∀ L : Set ℝ, L ⊆ Icc 0 1 → IsCompact L → L.Nonempty →
+      L = compactStep q L → L = missingSums q :=
+  ⟨missing_compact hq, ⟨0, missing_zero_third hq hq'⟩, missing_step_third hq hq',
+    fun _ hL hc hn hf => fixed_unique_third hq hq' hL hc hn hf⟩
+
 private theorem central_small {q d : ℝ} (hq : 0 < q) (hq' : q ≤ 1 / 3)
     (hd : 0 ≤ d) (hdh : d ≤ 1 / 2 - q) : centralPredicate q d := by
   intro x hx
