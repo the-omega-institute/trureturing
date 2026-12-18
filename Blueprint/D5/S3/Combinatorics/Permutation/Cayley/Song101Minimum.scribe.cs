@@ -18,7 +18,7 @@ internal sealed class Song101MinimumDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/PermutationPatterns/song2026cayley"), LibraryNoteRef.Create("D5/L/PermutationPatterns/cerbai2026pattern")),
                 Blocks(
-                    Paragraph(Text("At output length n + 2 and exact maximum k + 1, deleting the minimum removes a positive number s of positions and leaves a prefix avoider at exact maximum k. The fiber above a length p prefix is the disjoint sum of multisets of orders zero through min(s, 2), using the minimum-insertion equivalence for the split (2, 1).")),
+                    Paragraph(Text("At output length n + 2 and exact maximum k + 1, removing all s occurrences of the minimum and lowering each remaining rank by one leaves an order-preserving subsequence that avoids 1121 at exact maximum k. The fiber above a surviving word of length p is the disjoint sum of multisets of orders zero through min(s, 2), using the minimum-insertion equivalence for the split (2, 1).")),
                     Paragraph(Text("The size of this fiber is p + 1 when s = 1. For s ≥ 2 it is p + 1 plus binomial(p + 1, 2). Subtracting consecutive length sums gives the three recurrence terms. Song §5 and the prior ordinary-word insertion analysis concern the same structural constraint on the minimum block."))),
                 DescribeRole.Theorem))));
 }

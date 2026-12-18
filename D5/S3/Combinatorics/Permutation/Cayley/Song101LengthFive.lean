@@ -85,10 +85,6 @@ public theorem rankAvoiderCount_five_three_eq_137_iff (p : CayleyWord 4) :
       · intro hp
         exact ⟨p, hp, rfl⟩
 
-theorem rankAvoiderCount_five_three_1112 :
-    rankAvoiderCount 5 3 pattern1112 = 137 :=
-  (rankAvoiderCount_five_three_eq_137_iff _).2 (by simp [triplePatterns])
-
 /-- The eight listed patterns are the full exact-maximum equivalence class of `1112`
 among length-four Cayley patterns. -/
 public theorem exact_maximum_equivalent_1112_iff (p : CayleyWord 4) :
@@ -97,7 +93,7 @@ public theorem exact_maximum_equivalent_1112_iff (p : CayleyWord 4) :
   constructor
   · intro h
     exact (rankAvoiderCount_five_three_eq_137_iff p).1
-      ((h 5 3).trans rankAvoiderCount_five_three_1112)
+      ((h 5 3).trans MaximumAvoidanceRefutation.witness_rank_three.2)
   · intro hp n k
     exact rankAvoiderCount_triplePatterns n k p hp
 
