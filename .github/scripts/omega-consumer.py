@@ -17,8 +17,8 @@ from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
-OMEGA_WORKFLOWS = {CURRENT_WORKFLOW, ".github/workflows/ci-omega-worker.yml",
-                   ".github/workflows/ci-omega-batch.yml"}
+BATCH_WORKFLOW = ".github/workflows/ci-omega-batch.yml"
+OMEGA_WORKFLOWS = {CURRENT_WORKFLOW, ".github/workflows/ci-omega-worker.yml", BATCH_WORKFLOW}
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json",
           "Meta/omega-compiler-context/mise.toml",
@@ -148,24 +148,33 @@ def omega_workflow_inputs(content, yaml, *, current):
     for name in selected:
         job = jobs[name]
         job_fields = fields(job)
+        steps = job_fields.get("steps")
+        run_only = False
+        if steps is not None:
+            if not isinstance(steps, yaml.SequenceNode):
+                raise ValueError("unreadable workflow steps")
+            run_only = bool(steps.value) and "runs-on" in job_fields and "uses" not in job_fields
+            for step in steps.value:
+                step_fields = fields(step)
+                run_only = run_only and literal_string(step_fields.get("run")) and not any(
+                    key.casefold() == "uses" for key in step_fields)
+                display = step_fields.get("name")
+                if literal_string(display) and "${{" not in display.value:
+                    remove(step, "name")
         strategy = job_fields.get("strategy")
         if strategy is not None:
             strategy_fields = fields(strategy)
             matrix = strategy_fields.get("matrix")
             has_matrix = isinstance(matrix, yaml.MappingNode) or (
                 literal_string(matrix) and re.fullmatch(r"\s*\$\{\{.+\}\}\s*", matrix.value, re.DOTALL))
-            # A job can observe max-parallel through its strategy context.
+            uses = job_fields.get("uses")
+            batch_call = (steps is None and "runs-on" not in job_fields
+                          and literal_string(uses) and uses.value == f"./{BATCH_WORKFLOW}")
+            # A composite action can read the job's strategy context. The
+            # reusable batch workflow has its own strategy context.
             if (has_matrix and bounded_integer(strategy_fields.get("max-parallel"), 2**31 - 1)
-                    and not mentions_strategy(job)):
+                    and (run_only or batch_call) and not mentions_strategy(job)):
                 remove(strategy, "max-parallel")
-        steps = job_fields.get("steps")
-        if steps is not None:
-            if not isinstance(steps, yaml.SequenceNode):
-                raise ValueError("unreadable workflow steps")
-            for step in steps.value:
-                display = fields(step).get("name")
-                if literal_string(display) and "${{" not in display.value:
-                    remove(step, "name")
         timeout = job_fields.get("timeout-minutes")
         if "runs-on" in job_fields and "uses" not in job_fields and bounded_integer(timeout, 360):
             timeouts[name] = int(timeout.value)

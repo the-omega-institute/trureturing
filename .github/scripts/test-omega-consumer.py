@@ -182,6 +182,7 @@ jobs:
     def test_workflow_operational_edits_preserve_execution_changes_and_uncertainty(self):
         variants = [
             (WORKFLOW, OPERATIONAL_WORKFLOW, False),
+            (WORKFLOW, OPERATIONAL_WORKFLOW.replace(b"Check consumers", b"Check strategy"), False),
             (WORKFLOW, WORKFLOW.replace(b"      max-parallel: 2\n", b""), False),
             (OPERATIONAL_WORKFLOW, WORKFLOW, True),
             (WORKFLOW, WORKFLOW.replace(b"timeout-minutes: 20", b"timeout-minutes: 361"), True),
@@ -224,13 +225,15 @@ jobs:
                                  [] if path == consumer.CURRENT_WORKFLOW else [path])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
-    def test_operational_max_parallel_changes_keep_jobs_reading_strategy(self):
+    def test_operational_max_parallel_changes_keep_jobs_that_can_read_strategy(self):
         for step in (
             b"      - run: echo ${{ strategy.max-parallel }}",
             b"      - run: echo ${{ strategy['max-parallel'] }}",
             b"      - run: echo ${{ toJSON(strategy) }}",
             b"      - if: StRaTeGy.max-parallel > 1\n        run: make check",
             rb'      - run: "echo ${{ \u0073trategy.max-parallel }}"',
+            b"      - name: ${{ strategy.max-parallel }}\n        run: make check",
+            b"      - name: Run composite\n        uses: ./.github/actions/check",
         ):
             before = WORKFLOW.replace(b"      - name: Run checks\n        run: make check", step)
             after = before.replace(b"max-parallel: 2", b"max-parallel: 1")
@@ -238,6 +241,23 @@ jobs:
                 with self.subTest(path=path, step=step), \
                      patch.object(consumer.subprocess, "check_output", side_effect=[before, after]):
                     self.assertEqual(consumer.effective_paths([path], BASE), [path])
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_operational_max_parallel_changes_allow_only_known_reusable_workflow(self):
+        worker = ".github/workflows/ci-omega-worker.yml"
+        call_only = WORKFLOW.replace(b"    runs-on: ubuntu-latest\n    timeout-minutes: 20\n", b"")
+        steps = b"    steps:\n      - name: Run checks\n        run: make check\n"
+        for job, retain in (
+            (b"    uses: ./.github/workflows/ci-omega-batch.yml\n", False),
+            (b"    uses: ./.github/workflows/another.yml\n", True),
+            (b"    uses: ./.github/workflows/ci-omega-batch.yml\n"
+             b"    with: {limit: '${{ strategy.max-parallel }}'}\n", True),
+        ):
+            before = call_only.replace(steps, job)
+            after = before.replace(b"max-parallel: 2", b"max-parallel: 1")
+            with self.subTest(job=job), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=[before, after]):
+                self.assertEqual(consumer.effective_paths([worker], BASE), [worker] if retain else [])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_activation_refines_validated_workflows_and_preserves_other_paths(self):
