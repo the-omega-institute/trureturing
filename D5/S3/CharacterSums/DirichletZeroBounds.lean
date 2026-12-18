@@ -22,7 +22,7 @@ open D5.S3.Analytic.Dilation.ScalarUnitDressing
 open ConjectureMachines.Semantics.Riemann.WeightedStieltjes
 open ConjectureMachines.Semantics.Riemann.DigammaBinet
 
-private theorem logarithmic_series_bound :
+theorem logarithmic_series_bound :
     Summable (fun n : ℕ => Real.log n / (n : ℝ) ^ 2) ∧
     (∑' n : ℕ, Real.log n / (n : ℝ) ^ 2) ≤
       Real.log 2 / 4 + 4 * Real.log 3 / 9 + 1 / 3 ∧
@@ -110,7 +110,7 @@ private theorem digamma_re_lt_log_height {z : ℂ} (hz : 1 ≤ z.re) (hz' : z.re
   rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hn.ne'] at hlog
   simp only [add_re, sub_re, Complex.log_re] at hrep
   linarith
-private theorem norm_logDeriv_LFunction_two {q : ℕ} [NeZero q]
+theorem norm_logDeriv_LFunction_two {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (t : ℝ) :
     ‖logDeriv χ.LFunction (2 + t * I)‖ ≤
       (∑' n : ℕ, Real.log n / (n : ℝ) ^ 2) := by
@@ -138,7 +138,7 @@ private theorem norm_logDeriv_LFunction_two {q : ℕ} [NeZero q]
     (χ.LSeriesSummable_twist_vonMangoldt hs).norm).trans
     ((χ.LSeriesSummable_twist_vonMangoldt hs).norm.tsum_le_tsum hterm
       logarithmic_series_bound.1)
-private theorem completion_vertical_bound {q : ℕ} [NeZero q]
+theorem completion_vertical_bound {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (t : ℝ) :
     (logDeriv (completion χ) (2 + t * I)).re ≤
         (Real.log (q : ℝ) - Real.log Real.pi + Real.log (|t| + 3) - Real.log 2 + 1 / 2 -

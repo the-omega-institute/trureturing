@@ -104,4 +104,74 @@ noncomputable def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
+
+namespace WeightedSplit
+open _root_.D5.S3.Arith.Robin.CompleteMertensPeak (U)
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+abbrev actual : Realization signature :=
+  _root_.Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace.actual
+def rejected : Realization signature :=
+  realize signature (fun _ _ z => mangoldtPart z + 1) (fun e => nomatch e)
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (s : ℂ) (y : ℝ),
+    Complex.exp (-s * y) * (U (Real.exp y) : ℂ) =
+      Complex.exp (-s * y) * (R.readout () () (Real.exp y) : ℂ) -
+        (y : ℂ) * Complex.exp ((1 - s) * y) +
+          ((1 + Real.eulerMascheroniConstant : ℝ) : ℂ) * Complex.exp ((1 - s) * y)
+private theorem rejected_fails : ¬ arena.Law rejected := by
+  intro h
+  have h0 := U_weighted_split 0 0
+  have h1 := h 0 0
+  simp only [rejected, realize, neg_zero, zero_mul, mul_zero, Complex.exp_zero,
+    Real.exp_zero, one_mul, Complex.ofReal_add, Complex.ofReal_one,
+    Complex.ofReal_zero, sub_zero] at h0 h1
+  have he := congrArg Complex.re (h1.symm.trans h0)
+  simp only [Complex.add_re, Complex.one_re] at he
+  linarith
+private theorem dependence : ObservationalDependence signature actual :=
+  _root_.Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace.actual_dependence
+
+def family : Registration arena (type_of% @U_weighted_split) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@U_weighted_split, rejected, rejected_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_fails
+  dependence := dependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@U_weighted_split) (Realization signature) Unit Unit where
+  unitName := .str `D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace.U_weighted_split "__information_unit"
+  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace.WeightedSplit.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg", "fn", "arg", "fn", "arg", "arg", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end WeightedSplit
+
 end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace
