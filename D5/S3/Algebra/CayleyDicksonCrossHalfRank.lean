@@ -6,14 +6,56 @@
    utility: none
    digest: Cross-half signed Cayley-Dickson basis sums decompose the actual left multiplication matrix into two-dimensional blocks. -/
 
-import D5.S3.LinearAlgebra.Matrix.PairedDiagonalRank
+import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
 import Mathlib.Data.Rat.Defs
 
 namespace D5.S3.Algebra.CayleyDicksonCrossHalfRank
 
-open Matrix D5.S3.LinearAlgebra.PairedDiagonalRank
+open Matrix
 
 set_option autoImplicit false
+
+/-- A family of two-dimensional blocks, with first and second coordinates
+grouped into the two halves of the matrix. -/
+def pairedMatrix {I K : Type*} [DecidableEq I] [Zero K]
+    (a b c d : I → K) : Matrix (I ⊕ I) (I ⊕ I) K :=
+  fromBlocks (diagonal a) (diagonal b) (diagonal c) (diagonal d)
+
+/-- Each nonzero first pivot contributes one to rank; precisely those pairs
+with nonzero two-by-two determinant contribute a second dimension. -/
+private theorem rank_pairedMatrix {I K : Type*} [Fintype I] [DecidableEq I] [Field K] [DecidableEq K]
+    (a b c d : I → K) (ha : ∀ i, a i ≠ 0) :
+    (pairedMatrix a b c d).rank =
+      Fintype.card I + (Finset.univ.filter fun i => a i * d i ≠ b i * c i).card := by
+  classical
+  have haUnit : IsUnit a := Pi.isUnit_iff.mpr fun i => isUnit_iff_ne_zero.mpr (ha i)
+  have hA : IsUnit (diagonal a) := Matrix.isUnit_diagonal.mpr haUnit
+  have hInv : Ring.inverse a = fun i => (a i)⁻¹ := by
+    funext i
+    have hi := congrFun (Ring.mul_inverse_cancel a haUnit) i
+    change a i * Ring.inverse a i = 1 at hi
+    exact (mul_left_cancel₀ (ha i) (hi.trans (mul_inv_cancel₀ (ha i)).symm))
+  unfold pairedMatrix
+  rw [D5.S3.Quantum.Information.GramGeometry.CycleGramSupport.rank_fromBlocks_schur _ _ _ _ hA,
+    Matrix.inv_diagonal, hInv]
+  simp only [diagonal_mul_diagonal, diagonal_sub, rank_diagonal,
+    Fintype.card_subtype]
+  apply congrArg (fun k : ℕ => Fintype.card I + k)
+  apply congrArg (fun s : Finset I => s.card)
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  have h : a i ≠ 0 := ha i
+  have hcalc : d i - c i * (a i)⁻¹ * b i = 0 ↔ a i * d i = b i * c i := by
+    rw [sub_eq_zero]
+    constructor
+    · intro he
+      rw [he]
+      field_simp [h]
+    · intro he
+      apply mul_left_cancel₀ h
+      rw [he]
+      field_simp [h]
+  exact not_congr hcalc
 
 /-- Conjugation is positive at the identity basis vector and negative elsewhere. -/
 def conjSign (q : ℕ) : ℚ := if q = 0 then 1 else -1

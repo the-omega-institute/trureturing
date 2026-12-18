@@ -10,6 +10,8 @@ internal sealed class CayleyDicksonCrossHalfRankDocument : IScribeDocumentDefini
         "Rank of signed Cayley–Dickson cross-half basis sums over the rationals.",
         H("Cayley–Dickson Cross-Half Rank"),
         Blocks(
+            Definition("cd-paired-matrix", "pairedMatrix", "Paired diagonal matrix",
+                "Four coefficient functions on a finite index type I specify four diagonal blocks on I ⊕ I."),
             Definition("cd-conjugation-sign", "conjSign", "Conjugation sign",
                 "The rational sign is 1 at zero and −1 at every positive index."),
             Definition("cd-recursive-sign", "sign", "Recursive multiplication sign",
@@ -48,13 +50,21 @@ internal sealed class CayleyDicksonCrossHalfRankDocument : IScribeDocumentDefini
             Theorem("cd-cross-half-rank", "leftSum_rank", "Cross-half rank formula",
                 "For every n and i,j in Half(n), the rank over ℚ of leftSum(i,j) equals 2ⁿ plus the "
                 + "number of p for which pivot(i,p)·lowerRight(i,j,p) differs from upperRight(i,j,p)·lowerLeft(j,p).",
-                "Row and column permutations preserve rank. The recursive signs are nonzero, so the paired "
-                + "diagonal rank theorem applies to the first pivot in every block."),
+                "Row and column permutations preserve rank. The recursive signs are nonzero, so the existing frozen Schur "
+                + "rank theorem CycleGramSupport.rank_fromBlocks_schur applies to the invertible leading diagonal block. "
+                + "Its diagonal Schur complement contributes exactly one dimension per nonzero determinant."),
             Paragraph(Text("At n=2 the finite determinant test gives rank 8 for all 16 pairs. At n=3, "
                 + "the 42 pairs with distinct nonzero i,j have rank 12, and the remaining 22 have rank 16. "
                 + "The vector e₄−e₁₅ is annihilated by left multiplication by e₁+e₁₀. For the rank-12 "
                 + "operator, its threefold tensor product has rank 12³=1728 and kernel dimension 4096−1728=2368. "
-                + "These finite applications use the actual rational matrix and ordinary tensor products.")))));
+                + "These finite applications use the actual rational matrix and ordinary tensor products.")),
+            Paragraph(Text("Over a field, for a finite support S the diagonal matrix D(S) with indicator entries "
+                + "has rank |S| and D(S)D(T) = D(S ∩ T); its kernel consists of vectors vanishing on S. "
+                + "Supports {0,9,18,27,36,45,54,63} and {42} in dimension 64 give ranks 8 and 1 and zero product in both orders. "
+                + "The rational downshift on three coordinates with entries one at (1,0) and (2,1) has successive power ranks 3,2,1,0.")),
+            Paragraph(Text("For Q = F₂[x]/(x⁴+x+1), the Frobenius sums z+z⁴ and z+z²+z⁴+z⁸ have ranks 2 and 1 "
+                + "over F₂ in the power basis. On three copies, the identity and these two maps have ranks 12,6,3 "
+                + "and nullities 0,6,9; the last kernel has 512 elements. The application concerns the indicated additive maps on Q.")))));
 
     private static DocumentBlock Definition(string id, string name, string title, string statement) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
