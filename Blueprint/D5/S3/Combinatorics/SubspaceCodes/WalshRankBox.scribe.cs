@@ -8,17 +8,20 @@ internal sealed class WalshRankBoxDocument : IScribeDocumentDefinition
         "Exact ordered rank-width repair by a tagged median",
         H("Exact ordered rank-width repair by a tagged median"), Blocks(
             Paragraph(Text("Wenlin Zhang (AlyciaBHZ) gave the tagged box optimizer in #41612. "
-                + "The written least-weight-repair statement and the exact source are recorded at "
-                + "https://github.com/the-omega-institute/trureturing/issues/39752#issuecomment-7502174246 "
-                + "and https://github.com/the-omega-institute/trureturing/commit/756a64d1d145e8b47a2097cf3980d170b99a5c79. "
                 + "The Walsh application uses Wenlin Zhang’s weighted kernel and parity-rank bound from #39758 "
                 + "and the full-rank plateau and shift-window argument from #41548, delivered in #45273.")),
+            Paragraph(Text("Written least-weight-repair statement and supplied-split formulation "
+                + "https://github.com/the-omega-institute/trureturing/issues/39752#issuecomment-7502174246 "
+                + "https://github.com/the-omega-institute/trureturing/issues/39752#issuecomment-7505524887. "
+                + "Original Lean proof "
+                + "https://github.com/the-omega-institute/trureturing/commit/756a64d1d145e8b47a2097cf3980d170b99a5c79")),
             Paragraph(Text("Let l and u be lower and upper endpoint functions over a linearly ordered field. "
                 + "Choose finite index sets T and B with decidable index equality. The width of v is the sum of v on T "
                 + "minus the sum on B. The cost at a cutoff z is the sum of max(lᵢ − z, 0) on T plus the sum "
                 + "of max(z − uᵢ, 0) on B. Pool the lᵢ on T with left tags and the uᵢ on B with right tags. "
                 + "The two tag images are disjoint even if T and B overlap, and equal endpoint values retain "
-                + "their distinct tags. A sum over the pool equals the sum over each tagged side added together.")),
+                + "their distinct tags. For any field-valued function on the tags, a sum over the pool equals "
+                + "the sum over each tagged side added together. This identity requires no order on the field.")),
             Paragraph(Text("The cost equals the sum of max(e − z, 0) for all tagged endpoints e, plus |B|z "
                 + "minus the sum of u on B. Each bottom term uses max(z − uᵢ, 0) = max(uᵢ − z, 0) + z − uᵢ. "
                 + "If high and low disjointly cover the pool, |high| = |B|, high endpoints are ≥ c, and low endpoints "
@@ -27,7 +30,8 @@ internal sealed class WalshRankBoxDocument : IScribeDocumentDefinition
                 + "The |high| cutoff terms cancel |B|z, so this same value bounds the cost everywhere. "
                 + "This is the finite sum-of-largest-values variational formula, with the bottom upper-endpoint "
                 + "sum subtracted.")),
-            Paragraph(Text("The clamp at c is max(lᵢ, min(uᵢ, c)). If lᵢ ≤ uᵢ, it belongs to [lᵢ, uᵢ] "
+            Paragraph(Text("The clamp and local exchange use only a linear order. The clamp at c is "
+                + "max(lᵢ, min(uᵢ, c)). If lᵢ ≤ uᵢ, it belongs to [lᵢ, uᵢ] "
                 + "by Mathlib’s Set.projIcc. If both endpoints increase weakly, the clamp increases weakly "
                 + "at the same c by max_le_max and min_le_min. For two boxes with l₁ ≤ l₂ and u₁ ≤ u₂, "
                 + "suppose x belongs to the first, y belongs to the second, and y ≤ x. "
@@ -61,7 +65,9 @@ internal sealed class WalshRankBoxDocument : IScribeDocumentDefinition
                 + "The Walsh shift t in this window is separate from the competitor’s separating cutoff.")),
             Paragraph(Text("For max-coordinate repair of original weights w with radius r ≥ 0 and floor a, "
                 + "use lᵢ = max(a, wᵢ − r) and uᵢ = wᵢ + r. This allows the total residual weight to vary. "
-                + "The width criterion concerns the full-rank plateau with free shift. The sorting and "
+                + "Both endpoints increase weakly with the original coordinate wᵢ. "
+                + "For 0 ≤ b ≤ a and a rank maximizing the binomial size on its parity, a full-rank plateau "
+                + "at an admissible free shift attains the delivered parity-rank bound. The sorting and "
                 + "admissible median construction remain necessary to apply the conditional optimizer to arbitrary "
                 + "weights. Fixed-total or fixed-shift repair is treated in #41649, and the converse at positive "
                 + "saturation in #41698. General Walsh optimization and Bell routing are outside this result.")))));
