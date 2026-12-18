@@ -50,21 +50,9 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.
 
 *Commentary.*
 
-If the hinge difference vanished, raising the stop-power exponent transports zero to every higher moment, contradicting the explicit separating even power. Therefore every nonexceptional word has thresholds in the actual radius interval giving each strict ordering. Scope: nonempty positive weighted words and commuting binary readout, not arbitrary noncommuting states or diamond embeddings.
+If the hinge difference vanished, raising the stop-power exponent transports zero to every higher moment, contradicting the explicit separating even power. Therefore every nonexceptional word has thresholds in the actual radius interval giving each strict ordering. The theorem concerns nonempty positive weighted words and the stated commuting binary readout.
 
-**Theorem 1.5 (Each comparison threshold gives the exact paired binary Bayes score).**
-
-Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.actual_prior_adapter`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.actual_prior_adapter` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Divide the measured response by the common radius and use the matching prior bias. The score of the reliability pair is a common constant plus the literal hinge divided by twice the normalization.
-
-**Theorem 1.6 (Fixed label-independent stochastic postprocessing cannot improve any prior).**
+**Theorem 1.5 (Fixed label-independent stochastic postprocessing cannot improve any prior).**
 
 Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.stochastic_bayes_monotone`
 
@@ -78,7 +66,6 @@ Each output maximum is no larger than the stochastic average of the input maxima
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.actual_prior_adapter`
 - Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.all_even_tests_iff`
 - Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.full_literal_prior_classifier`
 - Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.literal_gap_signed`

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.ave
 
 *Commentary.*
 
-The partition runs from zero to one in nondecreasing order. Every reliability lies in that interval, and each partition segment stays on one side of each reliability breakpoint. The weighted area then equals the sum of the displayed quadratic terms.
+The partition runs from zero to one in nondecreasing order. Every reliability lies in that interval, and each partition segment stays on one side of each reliability breakpoint. The weighted area then equals the sum of the displayed quadratic terms for arbitrary real weights. A probability-weighted average uses nonnegative weights with total one.
 
 **Theorem 1.2 (Parity balance equates the selected and independent second moments).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.no_
 
 *Commentary.*
 
-Each parity sign has square one. If the total weight is one and the weighted signs sum to zero, the selected and independent second moments agree, and the independent moment exceeds the erased moment by b².
+Each parity sign has square one. If the total weight is one and the weighted signs sum to zero, the selected and independent second moments agree, and the independent moment minus the erased moment equals b².
 
 ## References
 
