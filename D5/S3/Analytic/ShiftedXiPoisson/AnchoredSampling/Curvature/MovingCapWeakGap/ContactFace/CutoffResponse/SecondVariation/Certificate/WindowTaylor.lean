@@ -25,7 +25,9 @@ variable {dimension n : ℕ}
   table := a.enclosure.map fun I => I.coefficientTable (monomialWindow dimension n)
   sound T hT := by
     obtain ⟨I, hI, rfl⟩ := Option.map_eq_some_iff.mp hT
-    exact JetBounds.materialize_sound _ (fun m hm => (mem_monomialWindow m).mpr hm) (a.sound I hI)
+    intro m hm
+    rw [lookupCoefficient_eq_materialize]
+    exact (JetBounds.materialize_sound _ (fun m hm => (mem_monomialWindow m).mpr hm) (a.sound I hI)) m hm
 
 @[noinline] def WindowTaylor.unpack (a : WindowTaylor dimension n) : CheckableTaylor (Fin dimension) n where
   expression := a.expression

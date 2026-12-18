@@ -16,20 +16,49 @@ namespace NymanTaylor
     (I : JetBounds ι) (monomials : List (ι →₀ ℕ)) : List ((ι →₀ ℕ) × Bounds) :=
   monomials.map fun m => (m, I m)
 
-@[noinline] def lookupCoefficient {ι : Type*} [DecidableEq ι]
+@[noinline] private def lookupCoefficientOnSupport {ι : Type*} [DecidableEq ι]
     (table : List ((ι →₀ ℕ) × Bounds)) (m : ι →₀ ℕ) : Bounds :=
   (table.lookup m).getD (constantBounds 0)
 
+-- Coordinate comparison avoids building and comparing finite supports for each table key.
+private def lookupFin {d : ℕ} (m : Fin d →₀ ℕ) :
+    List ((Fin d →₀ ℕ) × Bounds) → Option Bounds
+  | [] => none
+  | (key, value) :: rest =>
+      if (List.finRange d).all (fun i => m i == key i) then some value
+      else lookupFin m rest
+
+@[noinline] def lookupCoefficient {d : ℕ} (table : List ((Fin d →₀ ℕ) × Bounds))
+    (m : Fin d →₀ ℕ) : Bounds := (lookupFin m table).getD (constantBounds 0)
+
 @[noinline] def JetBounds.materialize {ι : Type*} [DecidableEq ι]
     (I : JetBounds ι) (monomials : List (ι →₀ ℕ)) : JetBounds ι :=
-  lookupCoefficient (I.coefficientTable monomials)
+  lookupCoefficientOnSupport (I.coefficientTable monomials)
+
+theorem lookupCoefficient_eq_materialize {d : ℕ} (I : JetBounds (Fin d))
+    (monomials : List (Fin d →₀ ℕ)) (m : Fin d →₀ ℕ) :
+    lookupCoefficient (I.coefficientTable monomials) m = I.materialize monomials m := by
+  unfold lookupCoefficient JetBounds.materialize lookupCoefficientOnSupport
+  congr 1
+  induction I.coefficientTable monomials with
+  | nil => rfl
+  | cons entry rest ih =>
+    rcases entry with ⟨key, value⟩
+    have h : (List.finRange d).all (fun i => m i == key i) = true ↔ m = key := by
+      simp only [List.all_eq_true, beq_iff_eq]
+      exact ⟨fun h => Finsupp.ext fun i => h i (List.mem_finRange i),
+        fun h _ _ => congrArg (fun f : Fin d →₀ ℕ => f _) h⟩
+    by_cases he : m = key
+    · simp [lookupFin, List.lookup, he]
+    · have hb : (m == key) = false := beq_eq_false_iff_ne.mpr he
+      simp [lookupFin, List.lookup, h, he, hb, ih]
 
 theorem JetBounds.materialize_sound {ι : Type*} [DecidableEq ι] {I : JetBounds ι}
     {p : MvPowerSeries ι ℝ} {n : ℕ} (monomials : List (ι →₀ ℕ))
     (covers : ∀ m : ι →₀ ℕ, m.degree < n → m ∈ monomials)
     (h : I.Encloses p n) : (I.materialize monomials).Encloses p n := by
   intro m hm
-  simpa only [JetBounds.materialize, JetBounds.coefficientTable, lookupCoefficient, List.lookup_graph I (covers m hm), Option.getD_some] using h m hm
+  simpa only [JetBounds.materialize, JetBounds.coefficientTable, lookupCoefficientOnSupport, List.lookup_graph I (covers m hm), Option.getD_some] using h m hm
 
 end NymanTaylor
 
