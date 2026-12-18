@@ -114,8 +114,13 @@ private lemma tail_even (n : ℕ) : tail terms (2 * n) = (57 / 13) * q ^ (n + 1)
       (summable_nat_add_iff (2 * n + 1)).2 terms_hasSum.summable
   unfold tail
   rw [hs.tsum_eq_zero_add]
-  simp only [Nat.add_zero, Nat.add_right_comm (2 * n + 1)]
-  change terms (2 * n + 1) + tail terms (2 * n + 1) = _
+  have hshift : (∑' j : ℕ, terms (2 * n + 1 + (j + 1))) = tail terms (2 * n + 1) := by
+    unfold tail
+    apply tsum_congr
+    intro j
+    congr 1
+    omega
+  rw [Nat.add_zero, hshift]
   rw [terms_odd, tail_odd]
   ring
 
@@ -146,7 +151,8 @@ private lemma digit_bound : ∀ d : Fin 9, |digit d| ≤ 26 := by decide
 
 private lemma digitTerm_bound (w : ℕ → Fin 9) (n : ℕ) :
     ‖digitTerm w n‖ ≤ 26 * q ^ n := by
-  rw [digitTerm, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg q_pos.le _)]
+  rw [digitTerm, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonneg (pow_nonneg q_pos.le _)]
   apply mul_le_mul_of_nonneg_right _ (pow_nonneg q_pos.le _)
   exact_mod_cast digit_bound (w n)
 
@@ -278,7 +284,8 @@ private def bit (b : Bool) : ℤ := if b then 1 else 0
 private def signedBlock (a b : Bool × Bool) : ℤ :=
   15 * (bit a.1 - bit b.1) + 11 * (bit a.2 - bit b.2)
 
-private lemma signedBlock_has_digit : ∀ a b : Bool × Bool, ∃ d : Fin 9, digit d = signedBlock a b := by
+private lemma signedBlock_has_digit :
+    ∀ a b : Bool × Bool, ∃ d : Fin 9, digit d = signedBlock a b := by
   decide
 
 private lemma digit_has_bits : ∀ d : Fin 9, ∃ a b : Bool × Bool, digit d = signedBlock a b := by
@@ -327,8 +334,8 @@ private lemma selected_difference (a b : ℕ → Bool) (w : ℕ → Fin 9)
     (∑' n, selected a n) - (∑' n, selected b n) = (4 / 117 : ℝ) * expansion w := by
   let f (n : ℕ) := selected a n - selected b n
   have hf := (selected_summable a).sub (selected_summable b)
-  have he : Summable (fun n => f (2 * n)) := hf.comp_injective (by intro i j h; dsimp at h; omega)
-  have ho : Summable (fun n => f (2 * n + 1)) := hf.comp_injective (by intro i j h; dsimp at h; omega)
+  have he : Summable (fun n => f (2 * n)) := hf.comp_injective (by intro i j h; change 2 * i = 2 * j at h; omega)
+  have ho : Summable (fun n => f (2 * n + 1)) := hf.comp_injective (by intro i j h; change 2 * i + 1 = 2 * j + 1 at h; omega)
   rw [← (selected_summable a).tsum_sub (selected_summable b)]
   change (∑' n, f n) = _
   rw [(he.hasSum.even_add_odd ho.hasSum).tsum_eq, ← he.tsum_add ho, expansion, ← tsum_mul_left]
@@ -464,7 +471,7 @@ private lemma no_finite_intervals (hgap : ∀ n : ℕ, (29 / 6 : ℝ) * q ^ n �
     apply mul_le_mul_of_nonneg_left _ scale_pos.le
     have hp' : q ^ j ≤ q ^ (i + 1) := by
       rcases eq_or_lt_of_le (Nat.succ_le_of_lt hij) with h | h
-      · rw [← h]; exact le_rfl
+      · rw [← h]
       · exact (pow_lt_pow_right_of_lt_one₀ q_pos q_lt_one h).le
     linarith [pow_pos q_pos (i + 1)]
   have hlarge : scale * ((29 / 6) * q ^ (i + 1)) ≤ scale * (4 * q ^ i) := by
