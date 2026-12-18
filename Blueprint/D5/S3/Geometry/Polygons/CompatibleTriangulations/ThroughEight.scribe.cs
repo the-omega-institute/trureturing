@@ -15,19 +15,22 @@ internal sealed class CompatibleTriangulationsThroughEightDocument : IScribeDocu
                 "D5/S3/Geometry/Polygons/CompatibleTriangulations/ThroughEight.compatible_through_eight"),
             H("Equal hull sizes permit a common set of triangular faces"),
             StatementSource.FromAuthor(Disp(Statement())),
-            AssessedProvenance.FromRepo(),
+            AssessedProvenance.FromLiterature(
+                LibraryNoteRef.Create("D5/L/Convexity/aichholzeraurenhammerhurtadokrasser2003compatible")),
             Blocks(
                 Paragraph(Text(
                     "Point families p and q assign a planar point to each label in Fin(n). "
                     + "General(p) means that p is injective and no three points with distinct labels "
                     + "are collinear. Hull(p) consists of the labels at which a nonzero linear "
-                    + "functional attains its maximum. The same definitions apply to q.")),
+                    + "functional attains its maximum. HullSize(p) is the cardinality of Hull(p). "
+                    + "The same definitions apply to q.")),
                 Paragraph(Text(
                     "Perm(n) is the set of bijections on Fin(n). The family q after e assigns "
                     + "q(e(i)) to label i. Compatible(p,q,e) means that p and q after e have "
-                    + "the same family of triples as faces. Each triple gives a nondegenerate "
+                    + "injective point assignments and the same family of triples as faces. Each triple gives a nondegenerate "
                     + "triangle, all labels occur, and the triangles cover the full convex hull. "
-                    + "Two triangles intersect in exactly the convex hull of their shared labels.")),
+                    + "Within each mesh, two triangles intersect in exactly the convex hull of "
+                    + "the points assigned to their shared labels.")),
                 Paragraph(Text(
                     "A shear gives distinct horizontal coordinates while preserving the "
                     + "triangulation conditions. In horizontal order, sort the other labels by "

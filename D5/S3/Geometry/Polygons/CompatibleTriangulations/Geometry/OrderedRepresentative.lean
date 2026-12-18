@@ -39,29 +39,4 @@ theorem ctSameOrderType_shear {I : Type} (p : I → CTPoint) (t : ℝ) :
   rw [ReflexivityWalk.turn_shear]
   exact ⟨Iff.rfl, Iff.rfl⟩
 
-theorem ctOrderType_has_horizontal_representative {n : ℕ}
-    {p : Fin n → CTPoint} (hp : ctGeneral p) :
-    ∃ (q : Fin n → CTPoint) (e : Equiv.Perm (Fin n)),
-      ctGeneral q ∧ ctSameOrderType (p ∘ e) q ∧ StrictMono (fun i => (q i).1) := by
-  obtain ⟨t, ht⟩ := ReflexivityWalk.exists_distinct_horizontal p hp.1
-  let f : Fin n → ℝ := fun i => (ReflexivityWalk.shear t (p i)).1
-  let e := Tuple.sort f
-  let q := ReflexivityWalk.shear t ∘ p ∘ e
-  refine ⟨q, e, ctGeneral_shear (ctGeneral_relabel hp e) t, ctSameOrderType_shear (p ∘ e) t, ?_⟩
-  have hmono : Monotone (f ∘ e) := Tuple.monotone_sort f
-  exact hmono.strictMono_of_injective (ht.comp e.injective)
-
-theorem ctOrderType_has_signotope_representative {n : ℕ}
-    {p : Fin n → CTPoint} (hp : ctGeneral p) :
-    ∃ (q : Fin n → CTPoint) (e : Equiv.Perm (Fin n)),
-      ctGeneral q ∧ ctSameOrderType (p ∘ e) q ∧
-      ∀ a b c d : Fin n, a < b → b < c → c < d →
-        ctSignotope (ctDet (q a) (q b) (q c)) (ctDet (q a) (q b) (q d))
-          (ctDet (q a) (q c) (q d)) (ctDet (q b) (q c) (q d)) := by
-  obtain ⟨q,e,hq,he,hm⟩ := ctOrderType_has_horizontal_representative hp
-  refine ⟨q,e,hq,he,fun a b c d hab hbc hcd => ?_⟩
-  exact ctSignotope_of_horizontal_order _ _ _ _ (hm hab) (hm hbc) (hm hcd)
-    (hq.2 _ _ _ hab.ne (hbc.trans hcd).ne (hab.trans (hbc.trans hcd)).ne.symm)
-    (hq.2 _ _ _ (hab.trans hbc).ne hcd.ne (hab.trans (hbc.trans hcd)).ne.symm)
-
 end CompatibleTriangulations

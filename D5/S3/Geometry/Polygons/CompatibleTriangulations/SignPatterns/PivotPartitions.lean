@@ -42,15 +42,6 @@ theorem pivotCensus_partition (n depth : Nat) [NeZero n] :
   have h := fillWith_partition (pivotBit n) ((schedule n).take depth) ((schedule n).drop depth) 0 0
   simpa only [List.take_append_drop, Nat.zero_add] using h
 
-theorem pivotCoverage_of_partitions (n depth : Nat) (rows : List FamilyRow)
-    (h : (pivotHeads (n+1) depth).all (fun mask =>
-      (pivotTail (n+1) depth mask).all fun leaf =>
-        (fastCoveringTransform (n:=n+1) leaf (rowIndex rows) rows.toArray).isSome) = true) :
-    checkPivotCoverage n rows = true := by
-  unfold checkPivotCoverage
-  rw [pivotCensus_partition (n+1) depth, List.all_flatMap]
-  exact h
-
 end PackedSignSearch
 
 end CompatibleTriangulations

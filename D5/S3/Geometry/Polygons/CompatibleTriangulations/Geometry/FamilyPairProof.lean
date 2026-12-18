@@ -20,27 +20,6 @@ def usablePair (P Q : FamilyRow) : Bool :=
   P.hull % 16 != Q.hull % 16 ||
     (memberCodes P).any (fun mask => (memberCodes Q).contains mask)
 
-theorem usablePair_sound {n : Nat} [Nontrivial (Fin (n+1))]
-    {p q : Fin (n+1) → CTPoint} (P Q : FamilyRow)
-    (hp : ctGeneral p) (hq : ctGeneral q)
-    (hP : Matches p (orderedSign P.signs)) (hQ : Matches q (orderedSign Q.signs))
-    (hCheckP : P.check n = true) (hCheckQ : Q.check n = true)
-    (hHull : (ctBoundary p).ncard = (ctBoundary q).ncard)
-    (hPair : usablePair P Q = true) :
-    ∃ f : Fin (n+1) ≃ Fin (n+1), ctCompatible p (q ∘ f) := by
-  have hHull' := (P.check_hull hp hP hCheckP).symm.trans
-    (hHull.trans (Q.check_hull hq hQ hCheckQ))
-  unfold usablePair at hPair
-  simp only [hHull', bne_self_eq_false, Bool.false_or] at hPair
-  obtain ⟨code,hU,hV⟩ := List.any_eq_true.mp hPair
-  obtain ⟨⟨_,wP⟩,hwP,rfl⟩ := List.mem_map.mp hU
-  obtain ⟨⟨_,wQ⟩,hwQ,hCodeQ⟩ := List.mem_map.mp (List.contains_iff_mem.mp hV)
-  simp only at hCodeQ
-  subst_vars
-  obtain ⟨f,hMeshP⟩ := P.check_sound hp hP hCheckP ⟨wP,hwP⟩
-  obtain ⟨g,hMeshQ⟩ := Q.check_sound hq hQ hCheckQ ⟨wQ,hwQ⟩
-  exact compatible_of_relabelled_meshes f g hMeshP hMeshQ
-
 theorem usablePair_oriented {n : Nat} [Nontrivial (Fin (n+1))]
     {p q : Fin (n+1) → CTPoint} (P Q : FamilyRow)
     (hp : ctGeneral p) (hq : ctGeneral q)

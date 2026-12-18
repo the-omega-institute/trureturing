@@ -6,7 +6,7 @@
    utility: none
    digest: Fast orbit coverage for compatible planar triangulations. -/
 
-import D5.S3.Geometry.Polygons.CompatibleTriangulations.SignPatterns.CensusPartition
+import D5.S3.Geometry.Polygons.CompatibleTriangulations.SignPatterns.OrbitCoverage
 import D5.S3.Geometry.Polygons.CompatibleTriangulations.SignPatterns.PackedTransformCheck
 
 namespace CompatibleTriangulations
@@ -63,31 +63,6 @@ theorem fastCoveringTransform_sound {n : Nat} (lo : 3 ≤ n) (hi : n ≤ 8) (mas
         exact ⟨Array.mem_iff_getElem.mpr ⟨offset,Array.getElem?_eq_some_iff.mp hr⟩,
           checked_packedTransform lo hi _ _ _ (of_decide_eq_true hInj) (beq_iff_eq.mp heq)⟩
       next => contradiction
-
-def fastCoverSuffix (n depth : Nat) (index : Array (Nat × Nat))
-    (rows : Array FamilyRow) (mask : Nat) : Bool :=
-  (finishCensus n depth mask).all fun leaf =>
-    (fastCoveringTransform (n:=n) leaf index rows).isSome
-
-theorem fastCensus_cover {n depth : Nat} (lo : 3 ≤ n) (hi : n ≤ 8)
-    (rows : List FamilyRow) (index : Array (Nat × Nat))
-    (verified : (censusPrefixes n depth).all (fastCoverSuffix n depth index rows.toArray) = true)
-    {p : Fin n → CTPoint} (hp : ctGeneral p) (hx : StrictMono (fun i => (p i).1)) :
-    ∃ row ∈ rows, ∃ (f : Equiv.Perm (Fin n)) (mirror : Bool),
-      Matches (orientMesh (p ∘ f) mirror) (orderedSign row.signs) := by
-  obtain ⟨mask,hm,hBits⟩ := census_covers_coordinates hp hx
-  have matchInput := orderedSign_matches hp hBits
-  rw [census_partition n depth] at hm
-  obtain ⟨headMask,hPrefix,hSuffix⟩ := List.mem_flatMap.mp hm
-  have hPrefixCheck := List.all_eq_true.mp verified headMask hPrefix
-  have present := List.all_eq_true.mp hPrefixCheck mask hSuffix
-  cases hr : fastCoveringTransform (n:=n) mask index rows.toArray with
-  | none => simp [hr] at present
-  | some out =>
-    obtain ⟨row,t⟩ := out
-    obtain ⟨mem, matched⟩ := fastCoveringTransform_sound lo hi mask _ _ hr
-    obtain ⟨f,hf⟩ := matchesTransform_sound lo hi hp matchInput t matched
-    exact ⟨row, by simpa using mem, f, t.reflection, hf⟩
 
 end PackedSignSearch
 

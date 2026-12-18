@@ -56,12 +56,4 @@ theorem ctBoundary_ncard_relabel {I J : Type} (p : I → CTPoint) (f : J ≃ I) 
   rw [ctBoundary_relabel, ← Equiv.image_symm_eq_preimage]
   exact ncard_image_of_injective _ f.symm.injective
 
-theorem ctBoundary_ncard_of_sameOrderType {I J : Type} [Fintype I] [Nontrivial I]
-    {p : I → CTPoint} {q : J → CTPoint} (f : I ≃ J)
-    (hp : ctGeneral p) (hq : ctGeneral (q ∘ f))
-    (hs : ctSameOrderType p (q ∘ f)) :
-    (ctBoundary p).ncard = (ctBoundary q).ncard :=
-  (congrArg ncard (ctBoundary_eq_of_sameOrderType hp hq hs)).trans
-    (ctBoundary_ncard_relabel q f)
-
 end CompatibleTriangulations

@@ -6,7 +6,7 @@
    utility: kind=checker; basis=consumer=D5/S3/Geometry/Polygons/CompatibleTriangulations/ThroughEight.compatible_through_eight; instance=D5/S3/Geometry/Polygons/CompatibleTriangulations/Certificates/Pairs/EightPairCoverage.eight_pairs
    digest: Pair patterns for compatible planar triangulations. -/
 
-import D5.S3.Geometry.Polygons.CompatibleTriangulations.SignPatterns.OrbitCoverage
+import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.FamilyPairProof
 
 namespace CompatibleTriangulations
 
@@ -35,20 +35,6 @@ theorem checkPairs_sound {rows : List FamilyRow} (hAll : checkPairs rows = true)
     {P Q : FamilyRow} (hP : P ∈ rows) (hQ : Q ∈ rows) : usablePair P Q = true := by
   have h1 := List.all_eq_true.mp hAll (pattern P) (pattern_mem hP)
   exact List.all_eq_true.mp h1 (pattern Q) (pattern_mem hQ)
-
-theorem sortedCompatible_of_census {n : Nat} (hn : 3 ≤ n+1) (h8 : n+1 ≤ 8)
-    (rows : List FamilyRow) (hRows : rows.all (FamilyRow.check n) = true)
-    (hCover : coverCensus (n+1) rows = true) (hPairs : checkPairs rows = true)
-    {p q : Fin (n+1) → CTPoint} (hp : ctGeneral p) (hq : ctGeneral q)
-    (hxp : StrictMono (fun i => (p i).1)) (hxq : StrictMono (fun i => (q i).1))
-    (hHull : (ctBoundary p).ncard = (ctBoundary q).ncard) :
-    ∃ e : Fin (n+1) ≃ Fin (n+1), ctCompatible p (q ∘ e) := by
-  have : Nontrivial (Fin (n+1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  obtain ⟨P,hP,f,r,hFP⟩ := coverCensus_sound hn h8 rows hCover hp hxp
-  obtain ⟨Q,hQ,g,s,hFQ⟩ := coverCensus_sound hn h8 rows hCover hq hxq
-  exact usablePair_oriented P Q hp hq f g r s hFP hFQ
-    (List.all_eq_true.mp hRows P hP) (List.all_eq_true.mp hRows Q hQ)
-    hHull (checkPairs_sound hPairs hP hQ)
 
 end PackedSignSearch
 

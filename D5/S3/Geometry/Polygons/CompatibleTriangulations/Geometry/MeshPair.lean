@@ -6,7 +6,7 @@
    utility: none
    digest: Mesh pair for compatible planar triangulations. -/
 
-import D5.S3.Geometry.Polygons.CompatibleTriangulations.SignPatterns.FullOrderType
+import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.TriangleSigns
 
 namespace CompatibleTriangulations
 

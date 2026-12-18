@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-compatible-triangulations-blueprint)
    mirror-E: none(waiver:real-affine-geometry)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/Polygons/CompatibleTriangulations/SignPatterns/GeometryFromTree.geometry_of_tree_orbits; premises=D5/S3/Geometry/Polygons/CompatibleTriangulations/Certificates/Orbits/Orbit7Block001.accepted
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Geometry/Polygons/CompatibleTriangulations/SevenCompatible.compatible_seven; premises=D5/S3/Geometry/Polygons/CompatibleTriangulations/Certificates/Orbits/Orbit7Block001.accepted
    digest: Replay the normalized sign-table relabellings in group 001. -/
 
 import D5.S3.Geometry.Polygons.CompatibleTriangulations.Certificates.Orbits.OrbitSignatures7

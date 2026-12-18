@@ -6,7 +6,7 @@
    utility: none
    digest: Shared base overlap for compatible planar triangulations. -/
 
-import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.OppositeFaces
+import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.SupportingLine
 
 namespace CompatibleTriangulations
 

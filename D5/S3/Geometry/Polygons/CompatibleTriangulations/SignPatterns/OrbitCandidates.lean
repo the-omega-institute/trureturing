@@ -39,13 +39,6 @@ def canonicalCandidates {n : Nat} (mask : Nat) : List (Transform n) :=
       [⟨aroundPivot mask pivot false,false⟩,⟨aroundPivot mask pivot true,true⟩]
     else []
 
-def representative {n : Nat} (mask : Nat) (keys : Array Nat) :
-    Option (Nat × Transform n) :=
-  (canonicalCandidates (n:=n) mask).findSome? fun t =>
-    let key := packTransformed mask t
-    if (keys.binSearch key (fun a b => a < b)).isSome then some (key,t)
-    else none
-
 end PackedSignSearch
 
 end CompatibleTriangulations

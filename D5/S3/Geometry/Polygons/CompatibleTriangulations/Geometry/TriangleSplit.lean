@@ -6,7 +6,7 @@
    utility: none
    digest: Triangle split for compatible planar triangulations. -/
 
-import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.ClosedEdges
+import D5.S3.Geometry.Polygons.CompatibleTriangulations.Geometry.EdgeCrossing
 
 namespace CompatibleTriangulations
 
