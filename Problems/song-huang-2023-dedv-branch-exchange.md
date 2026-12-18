@@ -76,6 +76,35 @@ both implications in the closed claim. Its sufficiency direction has
 a finite counterexample. The literature boundary is set out in the
 cited Library note.
 
+### What the settlement shows
+
+- **Proved.** In the isomorphism quotient, the exchange orbit of T is
+  a singleton although its EDV fiber also contains the distinct class
+  of U. Equal-order branch exchanges preserve EDV (source Lemma 3.1),
+  so each orbit lies in one fiber. The finite certificate shows that
+  this fiber has disconnected exchange orbits, which defeats the
+  sufficiency direction of Problem 5.1.
+  `D5/S3/Combinatorics/Graph/EdgeDivision/SongHuangRefutation.result`
+- **Proved in the source.** Necessity survives by Lemma 4.1. If T is
+  DEDV, every reachable tree has the same EDV by Lemma 3.1 and hence
+  is isomorphic to T. The exchanges exhibited in Example 3.1 and
+  Figures 6–7 retain their validity. The formulas for EDV-based indices
+  in Section 6 depend on the cut histogram itself.
+  [Song–Huang, Lemmas 3.1 and 4.1, §§5–6](https://arxiv.org/pdf/2207.03357v1)
+- **Proved by definition.** If the exchange orbit of a tree exhausts its
+  EDV fiber in the isomorphism quotient, singleton reachability also
+  implies DEDV for that tree by definition. The counterexample shows
+  that the exhaustion condition cannot hold for every tree under
+  Definition 3.1.
+- **Open.** Song–Huang's Remark 5.2 asks for conditions on transformations
+  that generate the entire EDV class. Definition 3.1 alone fails that
+  generation requirement on the witness fiber. Conditions on more
+  general transformations that achieve this generation remain open here.
+  The certificate covers T's singleton orbit, the equality of EDVs and
+  nonisomorphism. U's orbit, the general family, minimum witness order
+  and global classification lie outside its scope.
+  [Song–Huang, Remark 5.2](https://arxiv.org/pdf/2207.03357v1#page=17)
+
 ## ASSUMED-UNVERIFIED
 
 Minimum witness order, general classification of all singleton orbits

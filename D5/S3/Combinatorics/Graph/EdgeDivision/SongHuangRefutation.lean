@@ -551,38 +551,14 @@ private theorem coverage (u : V) :
           ((S : Finset V) = ∅ ∧ (R : Finset V) = ∅) ∨ (u, v, S.val, R.val) ∈ keys := by
   fin_cases u <;> decide
 
-private theorem rows_legal (i : Fin 20) :
-    let r := rows i
-    r.u < r.v ∧ {r.x} ⊆ eligibleRootsT r.u r.v ∧ {r.y} ⊆ eligibleRootsT r.v r.u ∧
-      maskSizeSumT r.u {r.x} = maskSizeSumT r.v {r.y} := by
-  fin_cases i <;> decide
-
-/-- Increasing anchors make the certificate exact up to the orientation of an exchange. -/
+/-- For increasing anchors, every eligible balanced choice is empty or appears in the rows. -/
 private theorem balanced_choices (u v : V) (S R : Finset V) (huv : u < v) :
-    (eligible T u v S ∧ eligible T v u R ∧ sizeSum T u S = sizeSum T v R) ↔
+    (eligible T u v S ∧ eligible T v u R ∧ sizeSum T u S = sizeSum T v R) →
       (S = ∅ ∧ R = ∅) ∨ (u, v, S, R) ∈ keys := by
-  constructor
-  · rintro ⟨hS, hR, hsize⟩
-    exact coverage u v huv ⟨S, Finset.mem_powerset.mpr ((eligible_iff_subset _ _ _).mp hS)⟩
-      ⟨R, Finset.mem_powerset.mpr ((eligible_iff_subset _ _ _).mp hR)⟩
-      (by simpa only [← sizeSum_eq_maskSizeSumT u v S hS, ← sizeSum_eq_maskSizeSumT v u R hR])
-  · rintro (⟨rfl, rfl⟩ | hrow)
-    · simp [eligible, sizeSum]
-    · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hrow
-      have h := rows_legal i
-      change _ ∧ _ ∧ _ ∧ _ at h
-      have htranslate : (eligible T (rows i).u (rows i).v {(rows i).x} ∧
-          eligible T (rows i).v (rows i).u {(rows i).y} ∧
-          sizeSum T (rows i).u {(rows i).x} = sizeSum T (rows i).v {(rows i).y}) := by
-        have hS := (eligible_iff_subset _ _ _).mpr h.2.1
-        have hR := (eligible_iff_subset _ _ _).mpr h.2.2.1
-        exact ⟨hS, hR, by rw [sizeSum_eq_maskSizeSumT _ _ _ hS,
-          sizeSum_eq_maskSizeSumT _ _ _ hR]; exact h.2.2.2⟩
-      -- Rewrite the four coordinates at once.
-      let legal : Choice → Prop :=
-        fun (a, b, L, K) => eligible T a b L ∧ eligible T b a K ∧
-          sizeSum T a L = sizeSum T b K
-      exact show legal (u, v, S, R) from hi ▸ (show legal (rows i).key from htranslate)
+  rintro ⟨hS, hR, hsize⟩
+  exact coverage u v huv ⟨S, Finset.mem_powerset.mpr ((eligible_iff_subset _ _ _).mp hS)⟩
+    ⟨R, Finset.mem_powerset.mpr ((eligible_iff_subset _ _ _).mp hR)⟩
+    (by simpa only [← sizeSum_eq_maskSizeSumT u v S hS, ← sizeSum_eq_maskSizeSumT v u R hR])
 
 set_option maxHeartbeats 4000000 in
 -- Check adjacency at every ordered vertex pair for every certificate row.
@@ -610,7 +586,7 @@ private theorem exchange_iso_ordered (u v : V) (S R : Finset V) (huv : u < v)
     (hS : eligible T u v S) (hR : eligible T v u R)
     (hsum : sizeSum T u S = sizeSum T v R) :
     Nonempty (T ≃g exchange T u v S R) := by
-  rcases (balanced_choices u v S R huv).mp ⟨hS, hR, hsum⟩ with ⟨rfl, rfl⟩ | hrow
+  rcases balanced_choices u v S R huv ⟨hS, hR, hsum⟩ with ⟨rfl, rfl⟩ | hrow
   · rw [exchange_empty]
     exact ⟨SimpleGraph.Iso.refl⟩
   · obtain ⟨i, hi⟩ := List.mem_ofFn.mp hrow
