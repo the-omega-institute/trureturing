@@ -22,9 +22,11 @@ internal sealed class RelativeBandRecoveryDocument : IScribeDocumentDefinition
                         + "Suppose L is carried by [l₁,l₂] and R by [r₁,r₂], with l₂ ≤ r₁. "
                         + "Take m ≥ 0 and finite η ≥ 0, with mL ≤ min(η,1)Q and mR ≤ ηQ.")),
                     Paragraph(Text(
-                        "The measure A = Q − mL + mR is a probability between (1−η)Q and (1+η)Q. "
+                        "The measure A = Q − mL + mR is a probability between max(1−η,0)Q and (1+η)Q. "
                         + "For every real Q-integrable readout, its integral against A minus its integral against Q "
-                        + "is m times the difference between the integrals against R and L.")),
+                        + "equals the integral against mR minus the integral against mL. "
+                        + "When m > 0 this equals m times the difference between the integrals against R and L. "
+                        + "At m = 0 both scaled measures vanish and A = Q.")),
                     Paragraph(Text(
                         "Write Kₜ(w) = max(1−t/w,0), lo = max(a,l₁), and hi = min(b,r₂). "
                         + "At every nonnegative threshold t the survival increase is at least "
@@ -35,6 +37,6 @@ internal sealed class RelativeBandRecoveryDocument : IScribeDocumentDefinition
                         "The two transferred measures have equal mass. The bound on mL ensures it can be removed from Q. "
                         + "The finite cap on mR preserves integrability of Q-integrable readouts. For t in the separating gap, L "
                         + "contributes zero to the strict upper tail and R contributes all its mass. "
-                        + "When m = 0 the transfer gives A = Q. When l₂ = r₁ the gap is empty."))),
+                        + "When l₂ = r₁ the gap is empty."))),
                 DescribeRole.Theorem))));
 }
