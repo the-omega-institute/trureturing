@@ -24,8 +24,8 @@ internal sealed class BesselReflectedCoefficientsDocument : IScribeDocumentDefin
                         + "Every positive-order numerator therefore has zero remainder on division by "
                         + "the monic linear factor v+u+1.")),
                     Paragraph(Text("This quotient is A_r(u,v) in the polynomial extension of the "
-                        + "fixed-order Legendre hard-edge correction. In its kernel expansion the "
-                        + "coefficient of x^u y^v at order r is c_u c_v A_r(u,v). The degree and "
+                        + "fixed-order Legendre hard-edge correction. In the finite Legendre pairing of #44317, "
+                        + "for fixed u and v and n>max(u,v), the formal coefficient of (n⁻²)^r x^u y^v is c_u c_v A_r(u,v). The degree and "
                         + "leading anti-diagonal of A_r, and the operator rank, inertia and remainder "
                         + "estimates, are downstream statements."))),
                 DescribeRole.Theorem))));

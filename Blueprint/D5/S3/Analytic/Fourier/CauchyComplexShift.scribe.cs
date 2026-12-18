@@ -60,8 +60,8 @@ internal sealed class CauchyComplexShiftDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "With d = 2N and real inward displacement δ, the complex scalar integral "
                     + "equals the complex inclusion of the existing real continued Cauchy "
-                    + "integral with b = N − δ. The real inclusion commutes with the Bochner "
-                    + "integral and preserves the two reciprocal factors."))),
+                    + "integral with b = N − δ as a Bochner integral identity. Both integrals converge when "
+                    + "the two offsets lie in the principal slit. The real inclusion preserves the reciprocal factors."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("shifted-cauchy-banks-ae"),
