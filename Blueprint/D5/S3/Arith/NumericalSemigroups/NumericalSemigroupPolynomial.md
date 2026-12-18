@@ -10,11 +10,13 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.hi
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.hilbert` (`✓ std3`).
 
-*Citation.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
 
 *Commentary.*
 
-The coefficient at n is one for a member of the additive submonoid and zero otherwise.
+For any additive submonoid of ℕ, the coefficient at n is its membership indicator. This extends the Hilbert series used for numerical semigroups in equation (1) of Ciolan et al.
 
 **Definition 1.2 (semigroupPolynomial).**
 
@@ -22,11 +24,13 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.se
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.semigroupPolynomial` (`✓ std3`).
 
-*Citation.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
 
 *Commentary.*
 
-The finite gap formula is 1 + (X - 1) times the sum of X^n over the gaps below B.
+For any additive submonoid and natural cutoff B, the finite gap formula is 1 + (X - 1) times the sum of X^n over the gaps below B. A conductor cutoff gives the full gap formula of equation (1).
 
 **Theorem 1.3 (coe_semigroupPolynomial).**
 
@@ -46,11 +50,13 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.co
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.constantCoeff_semigroupPolynomial` (`✓ std3`). ∎
 
-*Citation.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
 
 *Commentary.*
 
-For every additive submonoid of ℕ and every cutoff B, the finite gap polynomial has constant coefficient one. Zero belongs to the submonoid, so every monomial in the gap sum has positive degree.
+Equation (1) of Ciolan et al. gives the full gap polynomial of a numerical semigroup. Here the constant coefficient is one for every additive submonoid of ℕ and every cutoff B, since the submonoid contains zero and the gap monomials have positive degree.
 
 **Theorem 1.5 (eval_one_semigroupPolynomial).**
 
@@ -58,11 +64,13 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.ev
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.eval_one_semigroupPolynomial` (`✓ std3`). ∎
 
-*Citation.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
 
 *Commentary.*
 
-Setting X = 1 in the finite gap formula gives one.
+Setting X = 1 in the finite gap formula gives one for any additive submonoid and cutoff. The conductor-cutoff specialization is the evaluation used in Ciolan et al., Proposition 2.3.
 
 **Definition 1.6 (IsCyclotomic).**
 
@@ -70,11 +78,13 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.Is
 
 *Formalization.* `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.IsCyclotomic` (`✓ std3`).
 
-*Citation.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
 
 *Commentary.*
 
-An integral polynomial is a finite product of cyclotomic polynomials of positive index with positive natural multiplicities. The empty product is allowed.
+This polynomial predicate asserts a finite product of cyclotomic polynomials of positive index with positive natural multiplicities, including the empty product. For semigroup polynomials it expresses the conclusion of Ciolan et al., Proposition 2.4.
 
 **Theorem 1.7 (factor_add).**
 
@@ -88,7 +98,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.fa
 
 *Commentary.*
 
-At a positive index, addition of ledger entries multiplies the factors by the formal binomial series addition law. The ledger entry has the opposite sign from the exponent of 1 - X^n.
+Addition of ledger entries multiplies their Euler factors. At positive indices this is the formal binomial series addition law. At index zero every Euler factor is one by the coefficient formula.
 
 **Theorem 1.8 (factor_neg_nat).**
 
@@ -116,7 +126,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.fa
 
 *Commentary.*
 
-A zero ledger entry gives the identity series.
+A zero ledger entry gives the identity series at every index, including zero.
 
 **Theorem 1.10 (expand_factor).**
 
@@ -130,7 +140,7 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.ex
 
 *Commentary.*
 
-Substituting X^k for X in a factor of positive index n gives the same ledger entry at index k n, for k>0.
+For k>0, substituting X^k for X in a factor of index n gives the same ledger entry at index k n. For n=0, substitution preserves the identity series.
 
 ## References
 
