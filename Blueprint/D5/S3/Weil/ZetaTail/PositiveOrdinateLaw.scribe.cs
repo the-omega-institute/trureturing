@@ -1,3 +1,4 @@
+using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.ZetaTail;
@@ -5,11 +6,17 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.ZetaTail;
 internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
 {
     private const string Gid = "D5/S3/Weil/ZetaTail/PositiveOrdinateLaw";
-    private const string Digest =
+    private const string DigestText =
         "The corrected positive zero spectrum has a sharp logarithmic moment threshold.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        GeneralHeader(Gid, Digest, "analytic-inequality"),
+        DocumentHeader.Create(
+            GidRef.Create(Gid),
+            Generality.Instance,
+            GidRef.Create("D5/B/S3/Weil/ZetaTail/PositiveOrdinateLaw"),
+            new EvidenceMirror.Waiver(WaiverReason.Create("analytic-inequality")),
+            [],
+            Digest.Create(DigestText)),
         H("The logarithmic moment of the corrected positive zero spectrum"),
         Blocks(
             Describe.Lean(DescribeId.Create("positive-ordinate-reference-law"),
@@ -44,7 +51,6 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The frozen riemannHypothesis from D5.S3.Zeros.GRH gives Re(ρ) = 1/2 for each "
                         + "counted strip zero. This identifies the critical-line coordinates in the "
-                        + "positive-spectrum Li kernel. The recovery modulus also uses the survival "
-                        + "observation and a transport argument."))),
+                        + "positive-spectrum Li kernel."))),
                 DescribeRole.Theorem))));
 }
