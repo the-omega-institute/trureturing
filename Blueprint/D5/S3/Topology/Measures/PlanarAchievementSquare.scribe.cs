@@ -20,13 +20,13 @@ internal sealed class PlanarAchievementSquareDocument : IScribeDocumentDefinitio
         var radius = Seq(Frac, Grp(Seq(D(1), Minus, delta)), Grp(Seq(D(2), Par(Seq(D(1), Minus, q)))));
         var square = Call("closedBall", Call("center", a), r);
         return new Formula.Aligned([
-            Seq(Seq(Frac, Grp(D(1)), Grp(D(2))), Lt, q, Lt, D(1), Comma, Sp, D(0), Leq, delta, Implies),
+            Seq(Seq(Frac, Grp(D(1)), Grp(D(2))), Lt, q, Lt, D(1), Comma, Sp, D(0), Leq, Sp, delta, Implies),
             Seq(Par(Seq(Forall, Sp, a, Comma, Sp, near, Implies, Call("AbsSummable", a))),
                 Sp, Land, Sp),
-            Par(Seq(Forall, Sp, r, Comma, Sp, D(0), Leq, r, Implies,
+            Par(Seq(Forall, Sp, r, Comma, Sp, D(0), Leq, Sp, r, Implies,
                 Par(Seq(Par(Seq(Forall, Sp, a, Comma, Sp, near, Implies, square, Sp, Subseteq, Sp,
                     Call("achievement", a))), Sp, Leftrightarrow, Sp,
-                    Par(Seq(delta, Leq, D(2), q, Minus, D(1), Sp, Land, Sp, r, Leq, radius))))))
+                    Par(Seq(delta, Leq, D(2), q, Minus, D(1), Sp, Land, Sp, r, Leq, Sp, radius))))))
         ]);
     }
 
