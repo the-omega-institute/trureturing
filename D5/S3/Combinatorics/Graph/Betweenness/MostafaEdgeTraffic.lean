@@ -110,14 +110,14 @@ private theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
       · intro hab
         by_cases ha : a = x
         · subst a
-          exact Or.inr ⟨b, hab.symm, Or.inl ⟨rfl, rfl⟩⟩
+          exact Or.inr ⟨b, Ne.symm hab, Or.inl ⟨rfl, rfl⟩⟩
         by_cases hb : b = x
         · subst b
           exact Or.inr ⟨a, hab, Or.inr ⟨rfl, rfl⟩⟩
         exact Or.inl ⟨ha, hb, hab⟩
       · rintro (⟨_, _, hab⟩ | ⟨t, ht, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩)
         · exact hab
-        · exact ht.symm
+        · exact Ne.symm ht
         · exact ht
   have hdisjoint : Disjoint (unorderedPairs (univ.erase x)) incident := by
     rw [Finset.disjoint_left]

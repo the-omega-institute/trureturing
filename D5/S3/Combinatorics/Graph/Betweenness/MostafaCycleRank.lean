@@ -162,7 +162,7 @@ private theorem exists_degree_two_chain_with_bypass {d : ℕ} (hd : 2 < d) (hG :
       · exact Or.inr (Or.inr rfl)
     · apply hys
       exact p.snd_mem_support_of_mem_edges
-        (mem_edges_of_degree_two G hvy (hlow v hv.1 hv.2) hvu.symm hv.2.symm hp hv.1)
+        (mem_edges_of_degree_two G hvy (hlow v hv.1 hv.2) (Ne.symm hvu) hv.2.symm hp hv.1)
   -- At most two neighbors of a lie in the segment.
   have hcard : ({p.penultimate, u} : Finset V).card < G.degree a := by
     rw [ha]
