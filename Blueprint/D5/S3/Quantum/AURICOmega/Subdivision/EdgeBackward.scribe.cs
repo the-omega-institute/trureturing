@@ -288,6 +288,9 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "is not a vertex of -1/3 by the frozen theorem edgeVertex_num_den, since " +
                         "3 does not divide 2 - 1, nor is it 0 (compiled in a draft outside this " +
                         "repository, not compiled in this repository). " +
+                        "The forward direction also holds for lam = 0: there the vertices are 1 " +
+                        "and 0 and every reading after the start is 0, a vertex (hand " +
+                        "derivation, not compiled in this repository). " +
                         "The hypothesis is not the exact domain: for lam = -1 the vertices are 1 " +
                         "and 0, the reading goes 1 -> 0 -> 0, and the equivalence holds for " +
                         "every slope and every step (compiled over the rationals in a draft " +
@@ -395,11 +398,15 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "So the theorem has no instance over the rationals."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "Classification of the statements: the hitting criterion, the characterization, " +
-                "the test at any step and the cycle exclusion carry new content. " +
+                "Classification of the statements: the hitting criterion, the characterization " +
+                "and the cycle exclusion carry new content. " +
                 "The invariant-set exclusion is bind-only, the forward half of the " +
                 "characterization combined with Set.MapsTo.iterate of Mathlib; its consumer is " +
                 "the private core lemma of the cycle exclusion. " +
+                "The test at any step is bind-only relative to the hitting criterion and the " +
+                "characterization: it combines them with the computation that the reading after " +
+                "1 stays at 0 and a comparison of two step counts; its consumer is the cycle " +
+                "exclusion. " +
                 "Private lemmas and their consumers: the one-step preimage lemma is consumed by " +
                 "the hitting criterion; the two inversion lemmas for the left and right maps by " +
                 "the characterization; " +
