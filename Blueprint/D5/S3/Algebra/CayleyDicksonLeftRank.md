@@ -52,7 +52,7 @@ $$(\forall (i, j : \operatorname{Fin}\left(2^{3}\right)), \operatorname{nullity}
 
 *Commentary.*
 
-Subtract the rank from sixteen to obtain the nullity. There are seven nonzero indices, so the exceptional set has forty-nine pairs minus seven diagonal pairs. The complement has sixty-four minus forty-two pairs. The signed vector cancels two equal matrix columns numbered four and fifteen. The tensor cube means the tensor product of L with itself, tensored on the right by L once more. The image of a tensor product of linear maps is the tensor product of the images via their split inclusions, so the cube rank is twelve cubed in the exceptional cases and sixteen cubed in the others. The cube's domain has dimension 4096, giving both nullities.
+Subtract the rank from sixteen to obtain the nullity. There are seven nonzero indices, so the exceptional set has forty-nine pairs minus seven diagonal pairs. The complement has sixty-four minus forty-two pairs. Column reconstruction gives a kernel vector for every discarded column. For column fifteen of the specified matrix the retained partner is four and the coefficient is one, giving the signed vector. The tensor cube means the tensor product of L with itself, tensored on the right by L once more. The image of a tensor product of linear maps is the tensor product of the images via their split inclusions, so the cube rank is twelve cubed in the exceptional cases and sixteen cubed in the others. The cube's domain has dimension 4096, giving both nullities.
 
 ## References
 
