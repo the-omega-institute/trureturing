@@ -42,6 +42,12 @@ The exact shifted raw-tower threshold and multiplication by a primitive exponent
 
 Gap equality is equivalent to equality of ax² and ay² at the same precision. Because 3 divides a, G descends from precision m to slope precision q. For a of valuation one, gap equality on a primitive sign branch forces equality of slopes at q by cancelling the unit x+y and the unit part of a. At s=2, q=3, so equality of reduced slopes already follows from the common exponent residue modulo three. The reduced order is three and the two primitive indices are 1 and 2. The signed difference criterion gives injectivity on r=1 modulo three in [0,L). Each image lies in C(a) modulo 3^min(s,j+1). This branch has L/3 elements, the cardinality of that centered coset. The proof divides each centered residue by the coset step to obtain an injective self-map of a finite interval and hence surjectivity. The involution r↦L−r exchanges the two primitive branches and negates the reduced slope. G is even. Each value in the coset has precisely two primitive preimages and all other values have zero.
 
+When s≤1, the natural subtraction s−1 is zero, so the reduced ring is the trivial ring ZMod 1. At index r=1 the reduced slope is zero, the identity slope, while the formula gives L=3 and 3 does not divide 1. This failure already occurs with a=3, which satisfies both coefficient restrictions.
+
+For s≥2 and a≡1 modulo three, the gap denominator 1−ax² at x=1 is zero modulo three and hence a nonunit modulo 3^s. For a≡2 modulo three, the real coordinate 1+a of (1+ω)² is zero modulo three, so that square cannot be normalized by a unit real coordinate. At s=2 these failures occur for a=1 and a=2, respectively.
+
+For s≥3 and 9∣a, the jump depth is j=1 and L=3^(s−1). The distinct primitive indices 1, 1+L/3 and L−1 in [0,L) all map to C(a), exceeding the predicted two preimages. At s=3 and a=0 the center has six primitive preimages.
+
 The primitive support size 3^(s−min(s,j+1)) recovers min(j,s−1). Saturation begins at j≥s−1, when the primitive support consists of the single center. Counting the high-precision orbit instead can increase the multiplicity.
 
 ## Normalized steps and marked centers
