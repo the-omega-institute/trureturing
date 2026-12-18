@@ -14,17 +14,17 @@ internal sealed class DoubleTranspositionBellReductionDocument : IScribeDocument
                 Blocks(Paragraph(Text("Use the actual permutation of the four site labels. Individual sector matrices need not commute with one another."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-parity-kernel"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.actual_kernel_sign"),
-                H("A unique kernel uses one of the two actual parity signs"),
+                H("A nonzero vector proportional to its swap has swap factor 1 or −1"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The actual swap sends a kernel into the same kernel. Applying it twice then forces the eigenvalue sign."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Swap invariance preserves the kernel of a matrix. When the kernel is one-dimensional, this gives the proportionality for every nonzero kernel vector. Applying the swap twice forces the square of the proportionality factor to be one."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-parity-chart"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.even_block_parameters"),
-                H("Two orthogonal kernels yield complementary rank-one blocks"),
+                H("Two orthogonal kernels give complementary line-supported blocks of rank at most one"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("When two actual orthogonal kernels lie in the same parity plane, their live blocks are the trace times their complementary lines, and the third even block is fixed by the physical sum."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("The two real symmetric blocks act by their traces along complementary unit lines and vanish on their respective kernel lines. A nonzero trace gives rank one, and a zero trace gives the zero block. The third block is fixed when the three blocks sum to three times the identity."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mub-parity-aggregated"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction.aggregate_contraction"),
-                H("Two physical caps share an orientation-free trace term"),
+                H("With block sum three times the identity, the two contractions with a determinant-zero block depend only on its trace"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The rank-one odd block eliminates its shear from the summed overlap and leaves its trace times three minus that trace. The complete box exclusion and transfer to the physical rank-two Bell interface are written and independently replayed, not a native Lean endpoint of this module."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The three symmetric blocks sum to three times the identity. When the last block has determinant zero and trace ν, its contractions with the first two sum to ν(3−ν)."))), DescribeRole.Theorem))));
 }

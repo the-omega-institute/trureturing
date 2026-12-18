@@ -64,8 +64,8 @@ theorem actual_kernel_stable (G : Matrix (Fin 4) (Fin 4) ℝ) (v : Fin 4 → ℝ
   simp [swapSites]
   linarith only [hi]
 
-/-- Uniqueness of the kernel line means the physical involution acts by one
-of the two fixed signs. -/
+/-- A nonzero vector proportional to its image under the site swap has
+proportionality factor 1 or −1. -/
 theorem actual_kernel_sign (v : Fin 4 → ℝ) (hn : ∃ i, v i ≠ 0)
     (c : ℝ) (h : ∀ i, v (swapSites i)=c*v i) : c=1 ∨ c= -1 := by
   obtain ⟨i,hi⟩ := hn
@@ -158,8 +158,8 @@ theorem paired_raw_cap (u v R : ℝ) :
     · have h₁ : |u-v|≤|u|+|v| := by simpa only [sub_eq_add_neg,abs_neg] using abs_add_le u (-v)
       linarith
 
-/-- The two contractions with the rank-one odd block sum to a single
-orientation-free quadratic. -/
+/-- If the three blocks sum to three times the identity and the last block
+has determinant zero, the two contractions with it depend only on its trace. -/
 theorem aggregate_contraction (a b c d e f z w u ν : ℝ)
     (hdiag₀ : a+c+e=3) (hdiag₁ : b+d+f=3) (hoff : z+w+u=0)
     (hrank : u^2=e*f) (htrace : ν=e+f) :
@@ -178,8 +178,9 @@ theorem cross_two_sq (u v X Y : ℝ) (hu : 0≤u) (hv : 0≤v)
 
 def sym (a b z : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![a,z;z,b]
 
-/-- The exact trace and determinant of the literal product of two odd blocks.
-These are the two nonzero squared singular invariants in the 2+1 chart. -/
+/-- The trace and determinant of the product of two real symmetric odd blocks.
+For positive semidefinite Gram blocks, these encode the sum and product of
+the squared singular values of the corresponding overlap. -/
 theorem odd_overlap_invariants (a b c d z w : ℝ) :
     (sym a b z * sym c d w) 0 0 + (sym a b z * sym c d w) 1 1=a*c+b*d+2*z*w ∧
     Matrix.det (sym a b z * sym c d w)=(a*b-z^2)*(c*d-w^2) := by

@@ -9,7 +9,7 @@ internal sealed class PairedHeronKernelParityDocument : IScribeDocumentDefinitio
         H("Paired Heron constraints force raw site symmetry from stable kernel lines"), Blocks(
             Describe.Lean(DescribeId.Create("actual-triple-forces-swap"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity.actual_triple_forces_swap"),
-                H("The two matched raw-site tests force exact simultaneous double transposition symmetry"),
+                H("Paired Heron tests force simultaneous site symmetry when each sector has a fixed-parity kernel vector"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The paired Heron tests prevent a nonzero parity kernel from being supported on only one matched site pair. Contracting its two nonzero coordinates against the actual kernel equations then kills both off-parity components. This derives symmetry of the literal raw Gram triple; it does not assume commutation, prove kernel parity-stability from unrestricted Born data, or settle dimension-six MUBs."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Each sector is a symmetric unit-diagonal matrix with a nonzero kernel vector of one of the two fixed parities. The shared tests on the two matched site pairs prevent that vector from being supported on only one pair. The kernel equations on both pairs then force the off-parity entries to vanish, yielding symmetry of all three raw matrices."))), DescribeRole.Theorem))));
 }
