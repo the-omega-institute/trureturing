@@ -17,7 +17,7 @@ internal sealed class DensityClippingCostDocument : IScribeDocumentDefinition
             H("An upper bound for the cost lost by clipping"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(
-                LibraryNoteRef.Create("D5/L/Geometry/peyrecuturi2019computational")),
+                LibraryNoteRef.Create("D5/L/Convexity/peyrecuturi2019computational")),
             Blocks(
                 Paragraph(Text(
                     "Let P be a real probability measure with finite first absolute moment. "
