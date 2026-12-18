@@ -301,3 +301,22 @@ Rempe-Gillen–Urbański, Hare–Sidorov, Kovač, and Kula–Nowakowski.
 Those texts supply the related results above. The exact uniform
 perturbation threshold and radius were unlocated in that scope.
 Publication priority remains unverified.
+
+## Upper distance band of the geometric adjoint
+
+Section 7, Problem 35 asks for the center of distances of the adjoint
+of the geometric achievement set $E(q^n)$ for $0<q<1/2$.
+The sequence starts at exponent one and has total $q/(1-q)$.
+The normalized geometric model fills the odd-order open gaps,
+retains the segment endpoints, and removes the even-order open gaps.
+
+For $0<q\le1/4$, the theorem
+`D5.S3.Topology.Measures.AdjointCantorvalDistance.upper_band_formula`
+establishes an exact upper band and the attained greatest distance
+$1/2-q+q^2/(2(1+q))$ in the normalized model. The literal distances
+are obtained by multiplication by $q/(1-q)$. The exhaustive
+classification of the lower bands, and the formal correspondence
+with actual subseries sums, remain open in this development.
+This is partial progress on Problem 35.
+[Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35) ·
+[Geometric Cantorval construction and small-ratio results](../Analysis/jastrzebski2026center.md)
