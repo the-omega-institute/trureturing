@@ -132,9 +132,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "arg", "body", "body", "arg", "arg"]
-      stateBinder := 8
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
