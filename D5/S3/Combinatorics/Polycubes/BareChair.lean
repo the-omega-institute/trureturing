@@ -12,6 +12,9 @@ public import Mathlib.Algebra.Group.Prod
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Algebra.Ring.Int.Defs
 
+/-! The corner-deleted box subdivides by half-box ownership. The unit chair is a
+complete set of representatives for a subgroup of the integer lattice. -/
+
 public section
 
 namespace BareChair
@@ -59,7 +62,8 @@ private theorem binary_weight_injective {p q : ℤ × ℤ × ℤ}
 private def reflectAxis (s b u : ℤ) : ℤ :=
   if b = 0 then u else 4 * s - 1 - u
 
-/-- Child 7 is translated to the center. Each other child uses its three index bits as reflections. -/
+/-- Child 7 is translated to the center. Each other child uses its three index bits
+to select axis reflections. -/
 def place (s : ℤ) (i : Fin 8) (u : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
   if i.val = 7 then (s + u.1, s + u.2.1, s + u.2.2)
   else
@@ -133,7 +137,7 @@ private theorem placed_center {s : ℤ} {u : ℤ × ℤ × ℤ} (hu : cell s u) 
     cell (2 * s) p ∧ central s p ∧ unplace s p = u := by
   rcases hu with ⟨hx, hy, hz, hcut⟩
   let p := (s + u.1, s + u.2.1, s + u.2.2)
-  show cell (2 * s) p ∧ central s p ∧ unplace s p = u
+  change cell (2 * s) p ∧ central s p ∧ unplace s p = u
   have hm : central s p := by
     simp only [central, mid, p]
     omega

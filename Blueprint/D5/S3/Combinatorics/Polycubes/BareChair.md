@@ -1,0 +1,105 @@
+# The Bare Three-Dimensional Chair
+
+## Abstract
+
+Exact subdivision and periodic lattice tiling of the bare three-dimensional chair.
+
+Integer triples are the lower corners of unit cells. Write P for the right-associated product of three copies of the integers.
+
+$$
+P = \mathbb{Z} \times \mathbb{Z} \times \mathbb{Z}
+$$
+
+**Definition 1.1 (A box with one corner removed).**
+
+$$\forall (s : \mathbb{Z}), \forall (p : P), (\operatorname{cell}\left(s, p\right)) \Leftrightarrow (((0 \le p.1) \land (p.1 < 2 \times s)) \land (((0 \le p.2.1) \land (p.2.1 < 2 \times s)) \land (((0 \le p.2.2) \land (p.2.2 < 2 \times s)) \land (\neg((s \le p.1) \land ((s \le p.2.1) \land (s \le p.2.2)))))))$$
+
+*Formalization.* `D5/S3/Combinatorics/Polycubes/BareChair.cell` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At positive scale s, keep the cells of the side-2s box except those in the upper corner cube of side s. At nonpositive scale the set is empty.
+
+**Definition 1.2 (The eight child placements).**
+
+$$\forall (s : \mathbb{Z}), \forall (i : \operatorname{Fin}\left(8\right)), \forall (u : P), \operatorname{place}\left(s, i, u\right) = \operatorname{if}\left((\operatorname{val}\left(i\right) = 7)\right) \operatorname{then}\left((s + u.1, s + u.2.1, s + u.2.2)\right) \operatorname{else}\left((\operatorname{if}\left((\operatorname{bit}\left(\operatorname{val}\left(i\right), 0\right) = 0)\right) \operatorname{then}\left(u.1\right) \operatorname{else}\left((4 \times s - 1 - u.1)\right), \operatorname{if}\left((\operatorname{bit}\left(\operatorname{val}\left(i\right), 1\right) = 0)\right) \operatorname{then}\left(u.2.1\right) \operatorname{else}\left((4 \times s - 1 - u.2.1)\right), \operatorname{if}\left((\operatorname{bit}\left(\operatorname{val}\left(i\right), 2\right) = 0)\right) \operatorname{then}\left(u.2.2\right) \operatorname{else}\left((4 \times s - 1 - u.2.2)\right))\right)$$
+
+*Formalization.* `D5/S3/Combinatorics/Polycubes/BareChair.place` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Index 7 translates a chair by s in every coordinate. The three binary digits of each other index select which axes to reflect. The x, y and z axes use the bits of weights 1, 2 and 4, respectively. Each reflection sends the local cell anchor u to 4s minus 1 minus u. The reflected upper half in that axis starts at 2s.
+
+**Theorem 1.3 (Exact subdivision with unique ownership).**
+
+$$\forall (s : \mathbb{Z}), \forall (p : P), (\operatorname{cell}\left((2 \times s), p\right)) \Leftrightarrow (\operatorname{ExistsUnique}\left(((a : \operatorname{Fin}\left(8\right) \times P) \mapsto (\operatorname{cell}\left(s, a.2\right)) \land (\operatorname{place}\left(s, a.1, a.2\right) = p))\right))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/BareChair.subdivision` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a cell in the doubled chair, test whether all three coordinates lie in the half-open interval from s to 3s. Inside this cube subtract s in each axis. Outside, the half of each axis determines the child index and hence the reflections. A reflected child omits exactly the cells in its half-box that would overlap the center. The outer all-upper half-box is absent from the parent. These tests recover both the child and its original cell from every valid placement.
+
+**Definition 1.4 (The translation subgroup).**
+
+$$\forall (p : P), (p \in shifts) \Leftrightarrow (\operatorname{mod}\left(p.1 + 2 \times p.2.1 + 4 \times p.2.2, 7\right) = 0)$$
+
+*Formalization.* `D5/S3/Combinatorics/Polycubes/BareChair.shifts` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The linear weight has coefficients 1, 2 and 4. The shifts form the additive subgroup of triples with weight divisible by seven.
+
+**Theorem 1.5 (Unique decomposition of every lattice point).**
+
+$$\forall (p : P), \operatorname{ExistsUnique}\left(((a : P \times P) \mapsto (a.1 \in shifts) \land ((\operatorname{cell}\left(1, a.2\right)) \land (a.1 + a.2 = p)))\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/BareChair.lattice_tiling` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The bare unit chair has one representative for each residue modulo seven. Read the least nonnegative residue of the point's weight in binary to select the representative. Subtract that cell to recover the translation. On the unit chair the weight lies between zero and six and determines all three coordinates.
+
+**Theorem 1.6 (The exact period group).**
+
+$$\forall (v : P), (\forall (t : P), ((t + v) \in shifts) \Leftrightarrow (t \in shifts)) \Leftrightarrow (v \in shifts)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/BareChair.period_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A shift preserves the translation set by subgroup closure under addition and negation. A period belongs to that subgroup because it takes the zero translation into the set.
+
+**Theorem 1.7 (A specified nonzero period).**
+
+$$(\neg((7, 0, 0) = 0)) \land (\forall (t : P), ((t + (7, 0, 0)) \in shifts) \Leftrightarrow (t \in shifts))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/BareChair.nonzero_period` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The triple (7,0,0) has weight seven and lies in the translation subgroup. Its first coordinate differs from zero.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.cell`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.lattice_tiling`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.nonzero_period`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.period_iff`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.place`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.shifts`
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BareChair.subdivision`
