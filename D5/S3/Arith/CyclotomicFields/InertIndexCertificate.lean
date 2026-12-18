@@ -133,8 +133,6 @@ theorem uniform_seven_budget (N bins J tail : ℝ) (hN : 0≤N)
     (32/9)*bins+(19/6)*J+tail ≤ 7*N := by
   linarith
 
-def nCollision (n : ℕ) : ℕ := n*(n-1)/2
-
 theorem terminal_pair_capacity (q m : ℕ) (hq : 2≤q)
     (hm : m≤q^2+3) (he : m%2=0) :
     m ≤ q^2+q := by
