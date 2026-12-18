@@ -138,7 +138,7 @@ theorem squareHistory_eventually_weight_sum :
       (availableStep_mass q (squareVertices d) alive hLocal.1
         (hLocal.2.1.trans_lt (by norm_num)) (hp i hi).1 (hp i hi).2 hCodeg hDev hPos hPos
         (squareVertices_size d) (fun v hv => (valid.1 v hv).2)
-        (fun v u h => (squareVertices_codegree d v u h).trans (Nat.sub_le _ _)) (hLocal.2.2 i hi))
+        (fun v u h => (squareVertices_codegree d v u h).trans (Nat.sub_le _ _)) (hLocal.2.2 i hi).1 (hLocal.2.2 i hi).2)
 
 
 end GKWSquareStage

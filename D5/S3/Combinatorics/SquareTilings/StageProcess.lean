@@ -68,7 +68,8 @@ theorem availableStep_mass [Fintype V] (q : StageParameters) (vertices : Fin n �
     (hsize : ∀ f, (vertices f).card = 4)
     (hdegree : ∀ u ∈ alive, (star (currentEdges vertices alive) u).card ≤ q.maxDegree)
     (hpair : ∀ v u, u ≠ v → ((star vertices v).filter fun edge => u ∈ vertices edge).card ≤ q.codegree)
-    (htail : q.degreeTail ≤ x * (1 - x) ^ (48 * q.maxDegree ^ 3)) :
+    (hxD : x * ((48 * q.maxDegree ^ 3 : ℕ) : ℝ) ≤ 1 / 2)
+    (htail : q.degreeTail ≤ x / Real.exp 1) :
     (1 - x)^Fintype.card V - q.markTail (remainingEdges vertices alive).card -
       q.collisionTail (remainingEdges vertices alive).card ≤
         ∑ choice ∈ availableStep q vertices alive, stageWeight q vertices alive choice := by
@@ -76,7 +77,7 @@ theorem availableStep_mass [Fintype V] (q : StageParameters) (vertices : Fin n �
   unfold availableStep stageWeight
   rw [availableMarkSets_weight_sum]
   apply goodStage_prob_lower hp hp₁ hx hx₁ ha hb hc (currentEdges vertices alive)
-    q.maxDegree q.codegree hcodeg (fun i => hsize _) _ _ htail
+    q.maxDegree q.codegree hcodeg (fun i => hsize _) _ _ hxD htail
   · intro v
     by_cases hv : v ∈ alive
     · exact hdegree v hv

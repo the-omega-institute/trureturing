@@ -6,12 +6,14 @@
    utility: none
    digest: Develop square degrees for the enumeration of square tilings of the binary cube. -/
 
+import D5.S3.Combinatorics.Hamming.InducedSubcubes
 import D5.S3.Combinatorics.SquareTilings.LayerPartition
 
 /-! Develop square degrees for the enumeration of square tilings of the binary cube. -/
 
 namespace GKW
 
+open D5.S3.Combinatorics.Hamming
 open scoped Classical
 
 def gkwSquareFace {d : ℕ} (x : GKWPoint 2 d) (S : Finset (Fin d)) :
@@ -88,25 +90,21 @@ theorem gkw_square_codegree_le {d : ℕ} {x y : GKWPoint 2 d} (hne : x ≠ y) :
 theorem gkwSquareFace_ncard {d : ℕ} (x : GKWPoint 2 d) (S : Finset (Fin d)) :
     (gkwSquareFace x S).ncard = 2 ^ S.card := by
   classical
-  let faceEquiv : ((i : S) → Fin 2) ≃ gkwSquareFace x S :=
-    { toFun := fun values =>
-        ⟨fun i => if hi : i ∈ S then values ⟨i, hi⟩ else x i, by
-          intro i hi
-          exact dite_eq_right hi⟩
-      invFun := fun y i => y.1 i
-      left_inv := by
-        intro values
-        funext i
-        exact dite_eq_left i.property
-      right_inv := by
-        intro y
-        apply Subtype.ext
-        funext i
-        by_cases hi : i ∈ S
-        · exact dite_eq_left hi
-        · exact (dite_eq_right hi).trans (y.property i hi).symm }
-  rw [Set.ncard_eq_toFinset_card', Set.toFinset_card, ← Fintype.card_congr faceEquiv]
+  let b : Fin d → Bool := fun i => finTwoEquiv (x i)
+  let e := (InducedSubcubes.coordinateIso S b rfl).toEquiv
+  let conversion : gkwSquareFace x S ≃ InducedSubcubes.coordinateSet S b :=
+    { toFun := fun y => ⟨fun i => finTwoEquiv (y.val i),
+        fun i hi => congrArg finTwoEquiv (y.property i hi)⟩
+      invFun := fun y => ⟨fun i => finTwoEquiv.symm (y.val i),
+        fun i hi => by
+          have h : y.val i = finTwoEquiv (x i) := y.property i hi
+          rw [h, Equiv.symm_apply_apply]⟩
+      left_inv := fun y => Subtype.ext (funext fun i => finTwoEquiv.symm_apply_apply (y.val i))
+      right_inv := fun y => Subtype.ext (funext fun i => finTwoEquiv.apply_symm_apply (y.val i)) }
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_card,
+    Fintype.card_congr (conversion.trans e.symm)]
   simp
+
 
 theorem gkw_cube_square_ncard {d : ℕ} {B : Set (GKWPoint 2 d)} (h : gkwCube B 2) :
     B.ncard = 4 := by

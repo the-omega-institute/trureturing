@@ -72,11 +72,12 @@ theorem squareStage_p_maxDegree {d i : ℕ} (hr : squareMarkRate d ≤ 1 / 2)
 
 theorem squareStage_eventually_local :
     ∀ᶠ d : ℕ in atTop, 0 ≤ squareLocalError d ∧ squareLocalError d ≤ 1 / 2 ∧
-      ∀ i ≤ squareRounds d, (squareStage d i).degreeTail ≤
-        squareLocalError d * (1 - squareLocalError d) ^ (48 * (squareStage d i).maxDegree ^ 3) := by
+      ∀ i ≤ squareRounds d,
+        squareLocalError d * ((48 * (squareStage d i).maxDegree ^ 3 : ℕ) : ℝ) ≤ 1 / 2 ∧
+          (squareStage d i).degreeTail ≤ squareLocalError d / Real.exp 1 := by
   have hScale := (tendsto_rpow_atTop (show (0 : ℝ) < 1 / 10 by norm_num)).comp
     tendsto_natCast_atTop_atTop
-  filter_upwards [squareStage_eventually_degree, hScale.eventually_ge_atTop (400 : ℝ),
+  filter_upwards [squareStage_eventually_degree, hScale.eventually_ge_atTop (800 : ℝ),
     square_eventually_pow_le_exp_sqrt 6 (show (0 : ℝ) < 1 / 384 by norm_num)]
     with d hDeg hScale hExp
   obtain ⟨hd, hs, hDeg⟩ := hDeg
@@ -97,7 +98,7 @@ theorem squareStage_eventually_local :
   have hr := squareMarkRate_le_half hs
   have hp := (squareStage_p_bounds (by omega : 1 < d) hr hc).1.le
   have hMean := (squareStage_p_maxDegree hr hc hg).trans (show 2 * squareMarkRate d ≤ 2 by linarith only [hr])
-  have hTail : q.degreeTail ≤ 2 * Real.exp (-a) := by
+  have hTail : q.degreeTail ≤ 2 * Real.exp (-(2 * a)) := by
     apply degreeTail_le_exp q hp (by change 0 < d; omega) (by
       change 0 < squareDegreeDeviation d
       unfold squareDegreeDeviation
@@ -105,7 +106,7 @@ theorem squareStage_eventually_local :
       (hDev.trans (by
         change ((q.center : ℝ)) ≤ (q.maxDegree : ℝ)
         exact_mod_cast Nat.le_add_right q.center q.gap)) hMean (by dsimp [a]; positivity)
-    change a * (400 * (d : ℝ) * (q.maxDegree : ℝ)) ≤ squareDegreeDeviation d ^ 2
+    change (2 * a) * (400 * (d : ℝ) * (q.maxDegree : ℝ)) ≤ squareDegreeDeviation d ^ 2
     have hD : (0 : ℝ) ≤ d := Nat.cast_nonneg _
     have hDpos : (0 : ℝ) < d := by linarith only [hdR]
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hMax (by positivity)) (by dsimp [a]; positivity)
@@ -114,25 +115,36 @@ theorem squareStage_eventually_local :
     rw [← Real.rpow_mul_natCast hD]
     dsimp [a]
     calc
-      _ = 400 * ((d : ℝ) ^ (1 / 2 : ℝ) * (d : ℝ)^3) := by ring
-      _ = 400 * (d : ℝ) ^ (7 / 2 : ℝ) := by
+      _ = 800 * ((d : ℝ) ^ (1 / 2 : ℝ) * (d : ℝ)^3) := by ring
+      _ = 800 * (d : ℝ) ^ (7 / 2 : ℝ) := by
         rw [← Real.rpow_natCast (d : ℝ) 3, ← Real.rpow_add hDpos]
         norm_num
       _ ≤ (d : ℝ) ^ (1 / 10 : ℝ) * (d : ℝ) ^ (7 / 2 : ℝ) :=
         mul_le_mul_of_nonneg_right hScale (by positivity)
       _ = _ := by rw [← Real.rpow_add hDpos]; norm_num
-  apply stage_degree_local_bound q hTail (hxHalf.trans (by norm_num))
-  change squareLocalError d * ((48 * q.maxDegree ^ 3 : ℕ) : ℝ) ≤ 1 / 2
-  push_cast
-  have hCube : (q.maxDegree : ℝ)^3 ≤ (d : ℝ)^6 := by
-    convert pow_le_pow_left₀ (Nat.cast_nonneg (α := ℝ) q.maxDegree) hMax 3 using 1
-    ring
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hCube (by norm_num)) hx).trans ?_
-  rw [squareLocalError, Real.exp_neg]
-  have hP : 0 < Real.exp a := Real.exp_pos _
-  calc
-    _ = (192 * (d : ℝ)^6) / Real.exp a := by dsimp [a]; ring
-    _ ≤ _ := by apply (div_le_iff₀ hP).2; linarith only [hExp]
+  refine ⟨?_, ?_⟩
+  ·
+    change squareLocalError d * ((48 * q.maxDegree ^ 3 : ℕ) : ℝ) ≤ 1 / 2
+    push_cast
+    have hCube : (q.maxDegree : ℝ)^3 ≤ (d : ℝ)^6 := by
+      convert pow_le_pow_left₀ (Nat.cast_nonneg (α := ℝ) q.maxDegree) hMax 3 using 1
+      ring
+    refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hCube (by norm_num)) hx).trans ?_
+    rw [squareLocalError, Real.exp_neg]
+    have hP : 0 < Real.exp a := Real.exp_pos _
+    calc
+      _ = (192 * (d : ℝ)^6) / Real.exp a := by dsimp [a]; ring
+      _ ≤ _ := by apply (div_le_iff₀ hP).2; linarith only [hExp]
+  · refine hTail.trans ?_
+    change 2 * Real.exp (-(2 * a)) ≤ 4 * Real.exp (-a) / Real.exp 1
+    have ha : 1 ≤ a := by
+      dsimp [a]
+      exact Real.one_le_rpow (by linarith only [hdR]) (by norm_num)
+    calc
+      _ ≤ 4 * Real.exp (-a - 1) := by
+        have h := Real.exp_le_exp.mpr (show -(2 * a) ≤ -a - 1 by linarith only [ha])
+        linarith only [h, Real.exp_pos (-a - 1)]
+      _ = _ := by rw [Real.exp_sub, mul_div_assoc]
 
 theorem squareStage_eventually_countDeviation :
     ∀ᶠ d : ℕ in atTop, 2 ≤ d ∧

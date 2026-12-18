@@ -92,9 +92,10 @@ theorem goodDegrees_prob_lower [Fintype V] {p x a : ℝ}
     (hdegree : ∀ u, (star vertices u).card ≤ degree)
     (hcodegree : ∀ v u, u ≠ v → ((star vertices v).filter fun edge => u ∈ vertices edge).card
       ≤ codegree)
+    (hxD : x * ((48 * degree ^ 3 : ℕ) : ℝ) ≤ 1 / 2)
     (hSmall : 2 * Real.exp (-(a ^ 2 /
         (4 * (p * ((4 * (codegree : ℝ)) * (3 * (degree : ℝ)^2))) +
-          2 * a * (4 * (codegree : ℝ))))) ≤ x * (1 - x) ^ (48 * degree ^ 3)) :
+          2 * a * (4 * (codegree : ℝ))))) ≤ x / Real.exp 1) :
     (1 - x) ^ Fintype.card V ≤
       gkwBernoulliProb p (fun marks =>
         ∀ v, |survivingDegree (star vertices v) (blocksAt vertices v) marks -
@@ -106,21 +107,18 @@ theorem goodDegrees_prob_lower [Fintype V] {p x a : ℝ}
       (hm : ∀ f, degreeUses vertices v f → m₀ f = m₁ f) : (m₀ ∈ event v ↔ m₁ ∈ event v) := by
     have he := survivingDegree_dependsOn vertices v m₀ m₁ hm
     simp [event, he]
-  have hEvent (v : V) : gkwBernoulliSetProb p (event v) ≤
-      x * (1 - x) ^ (gkwOverlapNeighbors (degreeUses vertices) v).card := by
-    apply (stageDegree_concentration hp hp₁ ha vertices v degree codegree hcodegreePos
-      hsize hdegree (hcodegree v)).trans
-    apply hSmall.trans
-    apply mul_le_mul_of_nonneg_left _ hx
-    exact pow_le_pow_of_le_one (by linarith) (by linarith)
-      (degreeNeighbors_card_le vertices v degree hsize hdegree)
-  have hLLL := gkw_bernoulli_local_lemma hp hp₁ hx hx₁ (degreeUses vertices) event hUses hEvent
-    Finset.univ
-  have hSet : gkwAvoid event Finset.univ =
+  have hEvent (v : V) : gkwBernoulliSetProb p (event v) ≤ x / Real.exp 1 :=
+    (stageDegree_concentration hp hp₁ ha vertices v degree codegree hcodegreePos
+      hsize hdegree (hcodegree v)).trans hSmall
+  have hLLL := gkw_bernoulli_local_lemma hp hp₁ hx hx₁ (degreeUses vertices) event
+    (48 * degree ^ 3) hUses (fun v => degreeNeighbors_card_le vertices v degree hsize hdegree)
+    hxD hEvent Finset.univ
+  have hSet :
+      MathlibExt.Probability.Combinatorics.LovaszLocalLemma.goodSet event Finset.univ =
       {marks | ∀ v, |survivingDegree (star vertices v) (blocksAt vertices v) marks -
           gkwBernoulliMean p (survivingDegree (star vertices v) (blocksAt vertices v))| < a} := by
     ext marks
-    simp [gkwAvoid, event]
+    simp [MathlibExt.Probability.Combinatorics.LovaszLocalLemma.goodSet, event]
   rw [hSet, Finset.card_univ] at hLLL
   exact hLLL
 

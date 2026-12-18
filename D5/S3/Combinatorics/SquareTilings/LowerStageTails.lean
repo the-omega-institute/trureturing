@@ -75,25 +75,6 @@ theorem collisionTail_le_exp (q : StageParameters) (edges : ℕ) {mean influence
     show 2 * q.collisionDeviation * cap = 2 * (q.collisionDeviation * cap) by ring,
     show 2 * q.collisionDeviation * influence = 2 * (q.collisionDeviation * influence) by ring]
 
-theorem stage_degree_local_bound (q : StageParameters) {exponent : ℝ}
-    (hTail : q.degreeTail ≤ 2 * Real.exp (-exponent))
-    (hX : 4 * Real.exp (-exponent) ≤ 1)
-    (hSmall : 4 * Real.exp (-exponent) * (48 * q.maxDegree ^ 3 : ℕ) ≤ 1 / 2) :
-    q.degreeTail ≤ (4 * Real.exp (-exponent)) *
-      (1 - 4 * Real.exp (-exponent)) ^ (48 * q.maxDegree ^ 3) := by
-  let x := 4 * Real.exp (-exponent)
-  have hx : 0 ≤ x := by dsimp [x]; positivity
-  have hPow : 1 / 2 ≤ (1 - x) ^ (48 * q.maxDegree ^ 3) := by
-    have h := one_add_mul_le_pow (show -2 ≤ -x by linarith only [hX])
-      (48 * q.maxDegree ^ 3)
-    rw [sub_eq_add_neg]
-    dsimp [x] at h ⊢
-    linarith only [h, hSmall]
-  calc
-    q.degreeTail ≤ 2 * Real.exp (-exponent) := hTail
-    _ = x * (1 / 2) := by dsimp [x]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hPow hx
-
 theorem stage_mass_lower (q : StageParameters) (edges total : ℕ) {x exponent : ℝ}
     (hx : 0 ≤ x) (hxHalf : x ≤ 1 / 2)
     (hMarked : q.markTail edges ≤ 2 * Real.exp (-exponent))

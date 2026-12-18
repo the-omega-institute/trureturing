@@ -6,8 +6,10 @@
    utility: none
    digest: Develop bernoulli local lemma for the enumeration of square tilings of the binary cube. -/
 
+import D5.S3.Combinatorics.Probability.FiniteLovaszLocalLemma
 import D5.S3.Combinatorics.SquareTilings.BernoulliIndependence
-import D5.S3.Combinatorics.SquareTilings.LocalLemmaBound
+import D5.S3.Combinatorics.SquareTilings.BernoulliWeights
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! Develop bernoulli local lemma for the enumeration of square tilings of the binary cube. -/
 
@@ -28,16 +30,6 @@ theorem gkwBernoulliSetProb_mono {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) {n :
   by_cases hx : x ∈ A
   · simp [hx, h hx]
   · by_cases hxB : x ∈ B <;> simp [hx, hxB]
-
-theorem gkwBernoulliSetProb_nonneg {p : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1)
-    {n : ℕ} (A : Set (Fin n → Bool)) : 0 ≤ gkwBernoulliSetProb p A := by
-  classical
-  unfold gkwBernoulliSetProb gkwBernoulliProb
-  have h := gkwBernoulliMean_mono hp hp₁ (fun _ : Fin n → Bool => 0)
-    (fun x => @ite ℝ (x ∈ A) (Classical.propDecidable _) 1 0) (fun x => by split_ifs <;> norm_num)
-  have hZero : gkwBernoulliMean p (fun _ : Fin n → Bool => 0) = 0 := by
-    simpa using gkwBernoulliMean_affine p 0 0 (fun _ : Fin n → Bool => 0)
-  rwa [hZero] at h
 
 theorem gkwBernoulliSetProb_univ (p : ℝ) (n : ℕ) :
     gkwBernoulliSetProb (n := n) p univ = 1 := by
@@ -62,29 +54,71 @@ noncomputable def gkwOverlapNeighbors {ι : Type*} [Fintype ι] [DecidableEq ι]
     (uses : ι → Fin n → Prop) (i : ι) : Finset ι :=
   Finset.univ.filter fun j => j ≠ i ∧ ∃ k, uses i k ∧ uses j k
 
+private theorem bernoulliSetProb_eq_prob {n : ℕ} (p : ℝ) (A : Set (Fin n → Bool)) :
+    gkwBernoulliSetProb p A =
+      MathlibExt.Probability.Combinatorics.LovaszLocalLemma.prob (gkwBernoulliWeight p) A := by
+  classical
+  rw [gkwBernoulliSetProb, gkwBernoulliProb_eq_sum, Finset.sum_filter]
+  rfl
+
+open MathlibExt.Probability.Combinatorics.LovaszLocalLemma in
 theorem gkw_bernoulli_local_lemma {ι : Type*} [Fintype ι] [DecidableEq ι]
     {n : ℕ} {p x : ℝ} (hp : 0 ≤ p) (hp₁ : p ≤ 1) (hx : 0 ≤ x) (hx₁ : x < 1)
-    (uses : ι → Fin n → Prop) (event : ι → Set (Fin n → Bool))
+    (uses : ι → Fin n → Prop) (event : ι → Set (Fin n → Bool)) (D : ℕ)
     (hUses : ∀ i a b, (∀ k, uses i k → a k = b k) → (a ∈ event i ↔ b ∈ event i))
-    (hSmall : ∀ i, gkwBernoulliSetProb p (event i) ≤
-      x * (1 - x) ^ (gkwOverlapNeighbors uses i).card) (s : Finset ι) :
-    (1 - x) ^ s.card ≤ gkwBernoulliSetProb p (gkwAvoid event s) := by
+    (hDegree : ∀ i, (gkwOverlapNeighbors uses i).card ≤ D)
+    (hxD : x * D ≤ 1 / 2)
+    (hSmall : ∀ i, gkwBernoulliSetProb p (event i) ≤ x / Real.exp 1)
+    (s : Finset ι) : (1 - x) ^ s.card ≤ gkwBernoulliSetProb p (goodSet event s) := by
   classical
-  apply gkw_local_lemma_product event (gkwOverlapNeighbors uses) (gkwBernoulliSetProb p)
-    (gkwBernoulliSetProb_mono hp hp₁) (gkwBernoulliSetProb_nonneg hp hp₁)
-    (gkwBernoulliSetProb_univ p n) (gkwBernoulliSetProb_diff p)
-    hx hx₁ hSmall _ s
-  intro i t hi hDis
-  apply gkwBernoulliProb_and_of_disjoint p (uses i) (fun k => ∃ j ∈ t, uses j k)
-  · exact hUses i
-  · intro a b h
-    change (∀ j ∈ t, a ∉ event j) ↔ (∀ j ∈ t, b ∉ event j)
-    exact forall_congr' fun j => forall_congr' fun hj =>
-      not_congr (hUses j a b fun k hk => h k ⟨j, hj, hk⟩)
-  · intro k hk
-    rintro ⟨j, hj, hjk⟩
-    have hn : j ∈ gkwOverlapNeighbors uses i :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun h => hi (h ▸ hj), k, hk, hjk⟩
-    exact Finset.disjoint_left.mp hDis hj hn
+  let G : SimpleGraph ι :=
+    { Adj := fun i j => i ≠ j ∧ ∃ k, uses i k ∧ uses j k
+      symm := fun i j ⟨hij, k, hi, hj⟩ => ⟨hij.symm, k, hj, hi⟩
+      loopless := fun i h => h.1 rfl }
+  letI : DecidableRel G.Adj := Classical.decRel _
+  let W : (Fin n → Bool) → ℝ := gkwBernoulliWeight p
+  have hW (marks : Fin n → Bool) : 0 ≤ W marks := by
+    unfold W gkwBernoulliWeight
+    exact Finset.prod_nonneg fun i _ => by split_ifs <;> linarith
+  have hTotal : ∑ marks, W marks = 1 := by
+    simpa [W, bernoulliSetProb_eq_prob, prob] using gkwBernoulliSetProb_univ p n
+  have hMax : G.maxDegree ≤ D := by
+    apply G.maxDegree_le_of_forall_degree_le
+    intro i
+    rw [SimpleGraph.degree, SimpleGraph.neighborFinset_eq_filter]
+    exact hDegree i
+  have hEvent (i : ι) : (∑ marks, if marks ∈ event i then W marks else 0) ≤
+      x / Real.exp 1 := by
+    simpa only [bernoulliSetProb_eq_prob, prob, W] using hSmall i
+  have hIndependent (i : ι) (S : Finset ι)
+      (hS : ∀ j ∈ S, j ∉ insert i (G.neighborSet i)) :
+      (∑ marks, if marks ∈ event i ∧ ∀ j ∈ S, marks ∈ event j then W marks else 0) =
+        (∑ marks, if marks ∈ event i then W marks else 0) *
+        (∑ marks, if ∀ j ∈ S, marks ∈ event j then W marks else 0) := by
+    have hAnd := gkwBernoulliProb_and_of_disjoint p (uses i) (fun k => ∃ j ∈ S, uses j k)
+      (fun marks => marks ∈ event i) (fun marks => ∀ j ∈ S, marks ∈ event j)
+      (hUses i)
+      (fun a b hab => forall_congr' fun j => forall_congr' fun hj =>
+        hUses j a b fun k hk => hab k ⟨j, hj, hk⟩)
+      (by
+        intro k hk
+        rintro ⟨j, hj, hjk⟩
+        apply hS j hj
+        apply Set.mem_insert_of_mem
+        exact ⟨fun e => hS j hj (Set.mem_insert_iff.mpr (Or.inl e.symm)), k, hk, hjk⟩)
+    simpa only [gkwBernoulliProb_eq_sum, Finset.sum_filter, W] using hAnd
+  have hScale : Real.exp 1 * (x / Real.exp 1) = x := by
+    field_simp [Real.exp_ne_zero]
+  have hPower : (1 : ℝ) / Real.exp 1 ≤ (1 - x) ^ D := calc
+    _ ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) Real.exp_one_gt_two.le
+    _ ≤ _ := by
+      have h := one_add_mul_le_pow (show -2 ≤ -x by linarith) D
+      rw [sub_eq_add_neg]
+      linarith only [h, hxD]
+  rw [bernoulliSetProb_eq_prob]
+  have h := (main_induction W hW hTotal event G (x / Real.exp 1) D
+    (div_nonneg hx (Real.exp_pos _).le) hMax hEvent hIndependent
+    (by rw [hScale]; linarith) (by rwa [hScale]) s.card s le_rfl).1
+  rwa [hScale] at h
 
 end GKW

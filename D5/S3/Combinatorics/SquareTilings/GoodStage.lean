@@ -33,9 +33,10 @@ theorem goodStage_prob_lower {p x a b c : ℝ}
     (hdegree : ∀ u, (star vertices u).card ≤ degree)
     (hcodegree : ∀ v u, u ≠ v → ((star vertices v).filter fun edge => u ∈ vertices edge).card
       ≤ codegree)
+    (hxD : x * ((48 * degree ^ 3 : ℕ) : ℝ) ≤ 1 / 2)
     (hSmall : 2 * Real.exp (-(a ^ 2 /
         (4 * (p * ((4 * (codegree : ℝ)) * (3 * (degree : ℝ)^2))) +
-          2 * a * (4 * (codegree : ℝ))))) ≤ x * (1 - x) ^ (48 * degree ^ 3)) :
+          2 * a * (4 * (codegree : ℝ))))) ≤ x / Real.exp 1) :
     (1 - x) ^ Fintype.card V -
       2 * Real.exp (-(b ^ 2 / (4 * (p * n) + 2 * b))) -
       2 * Real.exp (-(c ^ 2 /
@@ -53,7 +54,7 @@ theorem goodStage_prob_lower {p x a b c : ℝ}
       n * (4 * degree : ℕ) * p^2 + c ≤ collisionCount (edgeNeighbors vertices) marks}
   have hA : (1 - x)^Fintype.card V ≤ gkwBernoulliSetProb p A :=
     goodDegrees_prob_lower hp hp₁ hx hx₁ ha vertices degree codegree hcodegreePos
-      hsize hdegree hcodegree hSmall
+      hsize hdegree hcodegree hxD hSmall
   have hB : gkwBernoulliSetProb p B ≤ _ := markedCount_concentration hp hp₁ hb
   have hC : gkwBernoulliSetProb p C ≤ _ :=
     collisionCount_concentration hp hp₁ hc (edgeNeighbors vertices)
