@@ -15,6 +15,7 @@ namespace CompatibleTriangulations
 
 open PackedSignSearch
 
+set_option maxRecDepth 4096 in
 private theorem orbitRows_match : allRows8.map FamilyRow.signs = orbitTree8.signatures := by
   decide +kernel
 

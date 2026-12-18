@@ -432,6 +432,7 @@ def family8Blocks : List (List FamilyRow) := [
 
 def allRows8 : List FamilyRow := family8Blocks.flatten
 
+set_option maxRecDepth 4096 in
 theorem allRows8_check : allRows8.all (FamilyRow.check 7) = true := by
   unfold allRows8 family8Blocks
   simp only [List.flatten_cons, List.flatten_nil, List.all_append,

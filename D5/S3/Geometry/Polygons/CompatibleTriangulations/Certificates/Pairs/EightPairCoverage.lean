@@ -31,6 +31,7 @@ namespace CompatibleTriangulations
 
 open PackedSignSearch
 
+set_option maxRecDepth 4096 in
 theorem eight_pairs : checkPairs allRows8 = true := by
   refine checkPairs_of_patterns (candidates := list8Patterns) ?_ list8Patterns_ok
   unfold allRows8 family8Blocks
