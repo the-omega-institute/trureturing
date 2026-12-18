@@ -1,8 +1,8 @@
-# Center of distances of an adjoint Cantorval
+# Upper distance band of an adjoint Cantorval
 
 ## Abstract
 
-The exact distance center of a small-ratio geometric adjoint.
+The exact upper distance band and greatest distance of a small-ratio geometric adjoint.
 
 Problem 35 of the achievement-set survey concerns the adjoint of the achievement set of the sequence q^n, n ≥ 1. Its hull is [0,q/(1−q)]. Jastrzębski and Marchwicki use the normalized sequence (1−q)q^(n−1), n ≥ 1. The normalized hull is [0,1]. Their Section 2.2 describes the odd-filled construction and the four side copies with ratio q², and Section 5 gives small-ratio inclusions in its center of distances.
 
@@ -34,50 +34,8 @@ The missing-sum set is compact and contains zero. Two nonempty compact fixed set
 
 For (1−q)/2<d≤1/2, choose a sufficiently small u in U so that the point x=1−q+qu−d lies in [q,1−q] but x−d<0. Its right neighbor lies in the even gap set 1−q+qU. For d>1/2 the central point 1/2 excludes d using the hull. Distances below h are smaller than the attained upper-band maximum.
 
-At q=1/4 the normalized greatest distance is 11/40. Positive hull scaling gives the literal greatest distance 11/120.
-
-**Theorem 1.2 (Exact normalized center for ratios through one quarter).**
-
-Lean statement: `D5/S3/Topology/Measures/AdjointCantorvalDistance.all_distance_formula`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/Measures/AdjointCantorvalDistance.all_distance_formula` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Szymon Głąb and Franciszek Prus-Wiśniowski (2025). *Achievement sets — current results and open problems*. URL: <https://arxiv.org/abs/2512.17285v1>.
-
-*Acknowledgement.* Piotr Jastrzębski and Jacek Marchwicki (2026). *Center of distances of geometric Cantorvals*. URL: <https://arxiv.org/abs/2612.09143v1>.
-
-*Commentary.*
-
-For 0<q≤1/4, let B={q} ∪ {q−q^n | n≥2} ∪ [q,h] ∪ (h+(q/2)K), with K the compact fixed point identified above. Then C(A) is the union of {0} and the sets r^j B over all integers j≥0.
-
-For 0≤d≤r/2, test the distance inside the first side copy rA. No point in this copy can reach beyond the adjacent gap by moving a distance at most r/2. Conversely a partner at distance d/r in A gives one at distance d in each of the four copies, and the middle interval supplies its own partners. Thus d works exactly when d/r works. The point r/2 rules out r/2<d≤r, and zero rules out r<d<b.
-
-For b≤d≤q, put m=(q−d)/r. A point x at or above q−d on the left half reaches the middle interval by adding d. For x≤q−d, its left candidate is negative, and its right candidate is in A exactly when q−d−x is in A, by reflection on [0,q]. This is equivalent to symmetry of the normalized truncation A ∩ [0,m] about m/2. For m≤r, the truncation test rescales by r. Above r, symmetry forces the endpoint into A beyond the first gap. The reflection of that gap is another gap of the same length with endpoints in A. The two first even-order gaps are the only gaps longer than a side copy, since any other gap is confined between adjacent side endpoints. Reflection therefore preserves the first gap or exchanges it with the opposite first gap, forcing m=q or m=1. Both truncations are symmetric. The successive powers of r give precisely the endpoints zero and q^n for n≥0, yielding q and q−q^n for n≥2 in the distance band.
-
-For q≤d≤h, points in the left half reach [q,1−q] by adding d, and points in the right half do so by subtracting d. Together with the upper-band result and the excluded upper distances, this exhausts all distances above r/2. Every positive distance undergoing repeated division by r eventually leaves [0,r/2], giving the stated union over scales.
-
-**Theorem 1.3 (Exact center of the one-based geometric achievement set's adjoint).**
-
-Lean statement: `D5/S3/Topology/Measures/AdjointCantorvalDistance.literal_all_distance_formula`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/Measures/AdjointCantorvalDistance.literal_all_distance_formula` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Szymon Głąb and Franciszek Prus-Wiśniowski (2025). *Achievement sets — current results and open problems*. URL: <https://arxiv.org/abs/2512.17285v1>.
-
-*Acknowledgement.* Piotr Jastrzębski and Jacek Marchwicki (2026). *Center of distances of geometric Cantorvals*. URL: <https://arxiv.org/abs/2612.09143v1>.
-
-*Commentary.*
-
-The literal achievement set consists of actual subseries sums of q^(n+1) over n≥0. The first open gap is (qT,q) for T=q/(1−q). Deeper gaps are its iterated images under x ↦ qx and x ↦ q+qx, with index n denoting order n+1. The literal adjoint adds the open gaps of orders 2n+1 to the achievement set. Its center of distances is the image of the entire normalized formula under d ↦ T d for 0<q≤1/4.
-
-The normalized digit sums of (1−q)q^n stay in the unit hull and avoid each removed gap by splitting the leading digit and the tail. Conversely a point surviving all gaps determines successive digits and remainders by inverse affine branch maps. Each remainder lies in [0,1], and the error after n digits is the remainder times q^n, which tends to zero. Multiplication by T sends these sums to the literal one-based sums and intertwines the two affine recursions at every order. Distinct gap orders are disjoint, so adding the odd open gaps gives precisely the complement of the even open gaps in the hull. Positive scaling multiplies every distance by T.
+At q=1/4 the normalized greatest distance is 11/40. Under the positive hull scaling of Fact 2.1 the corresponding literal greatest distance is 11/120. The complete small-ratio formula uses this upper-band result and treats the lower bands by side-copy scaling and symmetric truncations.
 
 ## References
 
-- Truth anchor: `D5/S3/Topology/Measures/AdjointCantorvalDistance.all_distance_formula`
-- Truth anchor: `D5/S3/Topology/Measures/AdjointCantorvalDistance.literal_all_distance_formula`
 - Truth anchor: `D5/S3/Topology/Measures/AdjointCantorvalDistance.upper_band_formula`
