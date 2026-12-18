@@ -4,7 +4,7 @@
 
 A non-Cauchy strict fuzzy contraction for every continuous t-norm
 
-Xu, Ji and Qiu supply the natural-number model in Definition 3.1 of arXiv:2609.03372v1. At positive time t, mu is the absolute difference of the indices divided by 2 to the power t minus one, minus the smaller index. The value q is zero on the diagonal and 2 to the power mu minus t off the diagonal. Similarity is the reciprocal of one plus q.
+Xu, Ji and Qiu supply the natural-number model in Definition 3.1 of arXiv:2609.03372v1. At positive time t, mu is the absolute difference of the indices divided by (2 raised to t minus one), minus the smaller index. The value q is zero on the diagonal and 2 raised to (mu minus t) off the diagonal. Similarity is the reciprocal of one plus q.
 
 **Theorem 1.1 (The natural-number witness for all continuous t-norms).**
 

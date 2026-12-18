@@ -1,5 +1,5 @@
 /- GID: D5/S3/Topology/FuzzyMetric/NonStrongCauchy
-   generality: S
+   generality: I
    mirror-B: D5/B/S3/Topology/FuzzyMetric/NonStrongCauchy
    mirror-E: none(waiver:exact-counterexample-without-experimental-evidence)
    anchors: [arxiv/2609.03372v1]
