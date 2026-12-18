@@ -99,4 +99,4 @@ examples retain their stated hypotheses. [Refutation](../D5/S3/Topology/Measures
 
 ## ASSUMED-UNVERIFIED
 
-Broader publication priority is unverified. [Literature note](../Library/Topology/marchwicki2026centrecantorval.md)
+Broader publication priority is unverified. [Literature note](../Library/Analysis/marchwicki2026centrecantorval.md)

@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.Measures;
 internal sealed class MarchwickiCentreGapDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Topology/Measures/MarchwickiCentreGap.";
-    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Topology/marchwicki2026centrecantorval");
+    private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Analysis/marchwicki2026centrecantorval");
     private static Formula V(string name) => F.Id(name);
     private static Formula Par(Formula f) => Seq(Open, f, Close);
     private static Formula Arr => Seq(Sp, Rightarrow, Sp);
