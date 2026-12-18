@@ -244,7 +244,7 @@ private def quarterBand (q : ℝ) : Set ℝ :=
   {q} ∪ (range fun n : ℕ => q - q ^ (n + 2)) ∪ Icc q (1 / 2 - q) ∪
     (fun t => 1 / 2 - q + q / 2 * t) '' missingSums q
 
-private theorem quarter_transport {p q : ℝ} (hp : p ∈ Ioc (0 : ℝ) (1 / 4))
+private theorem quarter_transport {p q : ℝ} (hp : p ∈ Ioc (0 : ℝ) (1 / 3))
     (hq : q ∈ Ioc (0 : ℝ) (1 / 4)) :
     ∀ x ∈ quarterBand p, ∃ y ∈ quarterBand q, |x - y| ≤ 3 * |p - q| := by
   intro x hx
@@ -265,7 +265,7 @@ private theorem quarter_transport {p q : ℝ} (hp : p ∈ Ioc (0 : ℝ) (1 / 4))
       (by rw [show 1 / 2 - p - (1 / 2 - q) = q - p by ring, abs_sub_comm])
     exact ⟨y, Or.inl (Or.inr hy), by linarith⟩
   · obtain ⟨t, ht, rfl⟩ := hx
-    let u : Ioc (0 : ℝ) (1 / 3) := ⟨p, hp.1, hp.2.trans (by norm_num)⟩
+    let u : Ioc (0 : ℝ) (1 / 3) := ⟨p, hp.1, hp.2⟩
     let v : Ioc (0 : ℝ) (1 / 3) := ⟨q, hq.1, hq.2.trans (by norm_num)⟩
     obtain ⟨s, hs, hts⟩ := exists_dist_le_hausdorff (A := missingCompact u)
       (B := missingCompact v) ht
@@ -310,7 +310,7 @@ private theorem quarter_center_transport (p q : Ioc (0 : ℝ) (1 / 4)) :
     subst x
     exact ⟨0, ⟨le_rfl, fun u hu => ⟨u, hu, by simp⟩⟩, by simp⟩
   · obtain ⟨j, t, ht, rfl⟩ := mem_iUnion.mp hx
-    obtain ⟨s, hs, hts⟩ := quarter_transport p.2 q.2 t ht
+    obtain ⟨s, hs, hts⟩ := quarter_transport ⟨p.2.1, p.2.2.trans (by norm_num)⟩ q.2 t ht
     refine ⟨((q : ℝ) ^ 2) ^ j * s, ?_, ?_⟩
     · change ((q : ℝ) ^ 2) ^ j * s ∈ distanceCenter (adjoint q)
       rw [all_distance_formula q q.2.1 q.2.2]
