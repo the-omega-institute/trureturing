@@ -62,13 +62,6 @@ private lemma weights_sum (b : ℕ) : ∑ i, (weights b i : ℝ) = (b : ℝ) ^ 3
   simp [Fin.sum_univ_three, weights]
   ring
 
-private lemma blockDigit_expr {b m : ℕ} (d : Fin 3 → Fin (m + 1)) :
-    (blockDigit (weights b) d : ℝ) =
-      (d 0).val * (b : ℝ) ^ 2 * ((b : ℝ) - 1) +
-      (d 1).val * (b : ℝ) * ((b : ℝ) - 1) + (d 2).val * ((b : ℝ) + 1) := by
-  simp [blockDigit, Fin.sum_univ_three, weights]
-  ring
-
 private lemma blockDigit_bounds {b : ℕ} (hb : 6 ≤ b) {m : ℕ} (d : Fin 3 → Fin (m + 1)) :
     0 ≤ (blockDigit (weights b) d : ℝ) ∧
       (blockDigit (weights b) d : ℝ) ≤ (m : ℝ) * ((b : ℝ) ^ 3 + 1) := by
