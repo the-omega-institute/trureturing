@@ -167,16 +167,29 @@ entire interval.
 
 ## High ratios
 
-Problem 10.1 asks whether the center is trivial for $0.474<q<1/2$.
-The paper reports three chains of 24, 42 and 9 triples covering $(0.474,0.485]$.
-Section 2.2 gives the affine gap geometry, Lemma 3.2 the two-neighbor
-exclusion test, Lemma 3.8 the scale-down step, and Theorem 8.1 the
-exclusion at $q-q^2$. The uniform translated-gap proof in
-`HighRatio.normalized_center_eq_singleton` gives the center $\{0\}$
-on $[47/100,1/2)$. The positive scaling in
-`HighRatio.literal_center_eq_singleton` gives the same result for the
-one-based series in survey Problem 35.
+Theorem 8.1 excludes $b=q-q^2$ from the center for all $1/3<q<1/2$.
+In its high-ratio case it translates the central interval $I=(q,2b)$
+by $b$ and bounds the lengths of filled components. The Lean proof
+exhibits an explicit reflected even gap inside the same interval $I+b$.
+[Theorem 8.1](https://arxiv.org/html/2612.09143v1#S8.Thmtheorem1)
+
+Theorem 8.7(a) gives the full center $\{0\}$ on $[0.47,0.474]$.
+Problem 10.1 asks whether the center is trivial for $0.474<q<1/2$
+and reports three chains of 24, 42 and 9 triples giving the full
+center on $(0.474,0.485]$. Prior checks report companion coverage beyond
+$0.485$ and pointwise rational chains including $q=49/100$. The full
+extent of companion overlap and publication priority remain unverified.
+[Theorem 8.7(a)](https://arxiv.org/html/2612.09143v1#S8.Thmtheorem7) ·
 [Problem 10.1](https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1) ·
+[Authors’ companion](https://cantorvals.piojas.pl/results/problem-10-1/)
+
+Using the affine geometry in §2.2, the two-neighbor exclusion of
+Lemma 3.2 and the scale-down step in Lemma 3.8,
+`HighRatio.normalized_center_eq_singleton` gives a uniform translated-gap
+proof of the center $\{0\}$ on $[47/100,1/2)$.
+`HighRatio.literal_center_eq_singleton` uses positive scaling to give
+the same center for the literal adjoint of the one-based series in
+survey Problem 35.
 [Survey Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35)
 
 ## Verified locator

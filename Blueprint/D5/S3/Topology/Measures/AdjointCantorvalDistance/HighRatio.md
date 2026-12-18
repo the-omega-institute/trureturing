@@ -6,7 +6,11 @@ Uniform exclusion of positive center distances at high geometric ratios.
 
 The normalized adjoint fills the odd-order gaps of the geometric Cantor set in [0,1]. The even-order open gaps are precisely the missing points of the hull. A distance d belongs to C(A) when d ≥ 0 and every x in A has a point of A at distance d.
 
-Problem 10.1 asks about 0.474 < q < 1/2. Jastrzębski and Marchwicki report three chains of 24, 42 and 9 triples that cover (0.474,0.485]. Their affine geometry in §2.2, gap witness method in Lemma 3.2, scaling in Lemma 3.8 and exclusion at q−q² in Theorem 8.1 supply the starting points. https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1
+Theorem 8.1 of Jastrzębski and Marchwicki excludes b=q−q² for all 1/3<q<1/2. In the high-ratio range it uses the same translated central interval I+b, where I=(q,2b), and bounds the lengths of filled components. The proof here exhibits a reflected even gap in I+b. https://arxiv.org/html/2612.09143v1#S8.Thmtheorem1
+
+Theorem 8.7(a) gives the full center {0} on [0.47,0.474]. Problem 10.1 asks about 0.474<q<1/2 and reports three chains of 24, 42 and 9 triples giving the full center on (0.474,0.485]. The proof here uses the affine geometry of §2.2, the two-neighbor exclusion of Lemma 3.2 and the scaling of Lemma 3.8 in a uniform translated-gap argument on [47/100,1/2). https://arxiv.org/html/2612.09143v1#S8.Thmtheorem7 https://arxiv.org/html/2612.09143v1#S10.Thmtheorem1
+
+Prior checks report companion coverage beyond 0.485 and pointwise rational chains including q=49/100. The full extent of companion overlap and publication priority remain unverified. https://cantorvals.piojas.pl/results/problem-10-1/
 
 **Theorem 1.1 (Normalized adjoint).**
 
@@ -30,7 +34,7 @@ For b<d≤D, translate (q−q³+q⁴,q−q⁴). Inside (0,r), only the two order
 
 For D≤d≤1/2, the right order-two gap gives a translate that misses both order-two gaps. Scaling the witnesses by rʲ covers all 0<d≤1/2, because the bands are (rʲ⁺¹/2,rʲ/2]. Above one half use the midpoint 1/2. Distance zero is realized by taking the same point.
 
-**Theorem 1.2 (One-based geometric achievement set).**
+**Theorem 1.2 (Literal adjoint of the one-based geometric achievement set).**
 
 $$\forall q: \operatorname{Real}\left(\right), \frac{47}{100} \leq q \Rightarrow q < \frac{1}{2} \Rightarrow \operatorname{distanceCenter}\left(\operatorname{literalAdjoint}\left(q\right)\right) = \{0\}$$
 

@@ -36,16 +36,8 @@ private inductive Gap (q : ℝ) : ℕ → ℝ → ℝ → Prop
 private theorem affine_interval {q c l u : ℝ} (hq : 0 < q) (x : ℝ) :
     x ∈ Ioo (c + q * l) (c + q * u) ↔
       ∃ y ∈ Ioo l u, c + q * y = x := by
-  constructor
-  · intro hx
-    refine ⟨(x - c) / q, ⟨(lt_div_iff₀ hq).2 ?_, (div_lt_iff₀ hq).2 ?_⟩, ?_⟩
-    · linarith [hx.1, mul_comm q l]
-    · linarith [hx.2, mul_comm q u]
-    · field_simp
-      ring
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨add_lt_add_right (mul_lt_mul_of_pos_left hy.1 hq) c,
-      add_lt_add_right (mul_lt_mul_of_pos_left hy.2 hq) c⟩
+  rw [add_comm c (q * l), add_comm c (q * u), ← image_affine_Ioo hq c l u]
+  simp only [Set.mem_image, add_comm c]
 
 private theorem Gap.subset {q l u : ℝ} {n : ℕ} (hq : 0 < q) (h : Gap q n l u) :
     Ioo l u ⊆ gaps q n := by
@@ -449,10 +441,9 @@ private theorem even_square_iff {q x : ℝ} (hq : 0 < q) (hhalf : q < 1 / 2)
     obtain ⟨k, hk⟩ := mem_iUnion.mp h
     cases k with
     | zero =>
-      have hx' : q ^ 2 * x ≤ q ^ 2 := by
-        simpa using mul_le_mul_of_nonneg_left hx.2 (sq_nonneg q)
-      obtain ⟨l, u, hg, hy⟩ := gap_of_mem hq hk
-      rcases hg.orderTwo with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> linarith [hy.1]
+      rw [pow_two, mul_assoc] at hk
+      have hcentral := (gap_left_succ hq hhalf (hqx.trans (by linarith)) 0).1 hk
+      exact (not_lt_of_ge hqx) hcentral.1 |>.elim
     | succ k =>
       apply mem_iUnion.mpr
       exact ⟨k, (htwice (2 * k + 1)).1 (by convert hk using 1)⟩
