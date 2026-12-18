@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: In a field with a linear order, a slope whose backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches 1 is a vertex of the edge subdivision; for a positive constant lam in a linearly ordered field, a slope is a vertex exactly when its backward reading reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no point of the orbit 2, lam, u_0, ..., u_(m+1) with u_k (1 - lam) = lam^k (1 + lam) - lam is a vertex. -/
+   digest: In a field with a linear order, a slope whose backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches a vertex is a vertex when the reached value is 1 or lam is nonzero; for a positive constant lam in a linearly ordered field, a slope is a vertex exactly when its backward reading reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no slope whose backward reading reaches one of 2, lam, u_0, ..., u_(m+1) with u_k (1 - lam) = lam^k (1 + lam) - lam is a vertex. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 import Mathlib.Data.Set.Function
@@ -19,12 +19,14 @@ import Mathlib.Tactic.Ring
 /-!
 The vertices `EdgeVertex lam` of the edge subdivision are generated from the slope `1` by
 `t ↦ lam * t / (1 + lam * t)` and `t ↦ 1 + t / lam`. The backward step `edgeBack lam` inverts
-them: below `1` it takes `t / (lam * (1 - t))`, otherwise `lam * (t - 1)`. Reaching `1` under
-the backward step certifies a vertex for every constant in a field with any linear order; the
-order only selects the branch. In a linearly ordered field with a positive constant the converse
-holds, so a set closed under the backward step that misses `1` contains no vertex. When
-`lam ^ m * (1 + lam ^ 2) = 1`, the backward reading of `2` enters a cycle of length `m + 3`
-through `lam` that misses `1`, so no point of that orbit is a vertex.
+them: below `1` it takes `t / (lam * (1 - t))`, otherwise `lam * (t - 1)`. In a field with any
+linear order (the order only selects the branch), a slope whose backward reading reaches a vertex
+is a vertex when the reached value is `1` or the constant is nonzero. In a linearly ordered field
+with a positive constant, a slope is a vertex exactly when its backward reading reaches `1`, so a
+set closed under the backward step that misses `1` contains no vertex. When
+`lam ^ m * (1 + lam ^ 2) = 1`, the set `2, lam, u_0, …, u_(m+1)` with
+`u_k * (1 - lam) = lam ^ k * (1 + lam) - lam` is mapped into itself by the backward step and does
+not contain `1`, so no slope whose backward reading reaches that set is a vertex.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward
@@ -38,34 +40,43 @@ variable {F : Type*} [Field F] [LinearOrder F]
 /-- One step of the backward reading on an edge. -/
 def edgeBack (lam t : F) : F := if t < 1 then t / (lam * (1 - t)) else lam * (t - 1)
 
-/-- Reaching `1` under the backward step certifies a vertex; no condition on the constant and no
-compatibility of the order with the field operations. -/
+/-- For a nonzero constant, a slope whose backward step is a vertex is a vertex. -/
+private theorem edgeVertex_of_edgeBack {lam t : F} (hlam : lam ≠ 0)
+    (hv : EdgeVertex lam (edgeBack lam t)) : EdgeVertex lam t := by
+  by_cases hlt : t < 1
+  · rw [edgeBack, if_pos hlt] at hv
+    have h1 : (1 - t) ≠ 0 := sub_ne_zero.mpr (ne_of_lt hlt).symm
+    have e : lam * (t / (lam * (1 - t))) / (1 + lam * (t / (lam * (1 - t)))) = t := by
+      have e1 : lam * (t / (lam * (1 - t))) = t / (1 - t) := by field_simp
+      have e2 : 1 + t / (1 - t) = 1 / (1 - t) := by field_simp; ring
+      rw [e1, e2]; field_simp
+    have := EdgeVertex.left hv
+    rwa [e] at this
+  · rw [edgeBack, if_neg hlt] at hv
+    have e : 1 + lam * (t - 1) / lam = t := by field_simp; ring
+    have := EdgeVertex.right hv
+    rwa [e] at this
+
+/-- A slope whose backward reading reaches a vertex is a vertex, when the reached value is `1` or
+the constant is nonzero; the order need not be compatible with the field operations. -/
 theorem edgeVertex_of_iterate_edgeBack {lam t : F} {n : ℕ}
-    (hn : (edgeBack lam)^[n] t = 1) : EdgeVertex lam t := by
-  induction n generalizing t with
-  | zero => rw [Function.iterate_zero_apply] at hn; rw [hn]; exact EdgeVertex.root
-  | succ n ih =>
-    rw [Function.iterate_succ_apply] at hn
-    rcases eq_or_ne lam 0 with rfl | hlam
-    · -- the backward step is constantly `0`, which is a fixed point
+    (hv : EdgeVertex lam ((edgeBack lam)^[n] t))
+    (h : (edgeBack lam)^[n] t = 1 ∨ lam ≠ 0) : EdgeVertex lam t := by
+  rcases eq_or_ne lam 0 with rfl | hlam
+  · -- the backward step is constantly `0`, so only `n = 0` reaches `1`
+    have h1 := h.resolve_right (fun h0 => h0 rfl)
+    cases n with
+    | zero => exact hv
+    | succ n =>
       have h0 : ∀ s : F, edgeBack 0 s = 0 := by
         intro s; unfold edgeBack; split_ifs <;> simp
-      rw [h0 t, Function.iterate_fixed (h0 0)] at hn
-      exact absurd hn zero_ne_one
-    · have hv := ih hn
-      by_cases hlt : t < 1
-      · rw [edgeBack, if_pos hlt] at hv
-        have h1 : (1 - t) ≠ 0 := sub_ne_zero.mpr (ne_of_lt hlt).symm
-        have e : lam * (t / (lam * (1 - t))) / (1 + lam * (t / (lam * (1 - t)))) = t := by
-          have e1 : lam * (t / (lam * (1 - t))) = t / (1 - t) := by field_simp
-          have e2 : 1 + t / (1 - t) = 1 / (1 - t) := by field_simp; ring
-          rw [e1, e2]; field_simp
-        have := EdgeVertex.left hv
-        rwa [e] at this
-      · rw [edgeBack, if_neg hlt] at hv
-        have e : 1 + lam * (t - 1) / lam = t := by field_simp; ring
-        have := EdgeVertex.right hv
-        rwa [e] at this
+      rw [Function.iterate_succ_apply, h0 t, Function.iterate_fixed (h0 0)] at h1
+      exact absurd h1 zero_ne_one
+  · induction n generalizing t with
+    | zero => exact hv
+    | succ n ih =>
+      rw [Function.iterate_succ_apply] at hv
+      exact edgeVertex_of_edgeBack hlam (ih hv (Or.inr hlam))
 
 end Branch
 
@@ -94,7 +105,8 @@ private theorem edgeBack_right {lam t : F} (hlam : 0 < lam) (ht : 0 < t) :
 /-- For a positive constant, a slope is a vertex exactly when the backward reading reaches `1`. -/
 theorem edgeVertex_iff_exists_iterate {lam : F} (hlam : 0 < lam) (t : F) :
     EdgeVertex lam t ↔ ∃ n : ℕ, (edgeBack lam)^[n] t = 1 := by
-  refine ⟨fun h => ?_, fun ⟨_, hn⟩ => edgeVertex_of_iterate_edgeBack hn⟩
+  refine ⟨fun h => ?_, fun ⟨_, hn⟩ =>
+    edgeVertex_of_iterate_edgeBack (by rw [hn]; exact EdgeVertex.root) (Or.inl hn)⟩
   induction h with
   | root => exact ⟨0, rfl⟩
   | @left t ht ih =>
@@ -114,28 +126,40 @@ theorem not_edgeVertex_of_invariant {lam : F} (hlam : 0 < lam) {S : Set F}
   rintro ⟨n, hn⟩
   exact h1 (hn ▸ Set.MapsTo.iterate (fun s hs => hS s hs) n ht)
 
-/-- For `lam ^ m * (1 + lam ^ 2) = 1` the backward reading of the slope `2` enters a cycle of
-length `m + 3` through `lam`; no point of that orbit is a vertex. -/
-theorem not_edgeVertex_of_cycle {lam : F} (hlam : 0 < lam) (m : ℕ)
-    (h : lam ^ m * (1 + lam ^ 2) = 1) {t : F}
-    (hC : t = 2 ∨ t = lam ∨ ∃ k ≤ m + 1, t * (1 - lam) = lam ^ k * (1 + lam) - lam) :
-    ¬ EdgeVertex lam t := by
+/-- After `1` the backward reading is `0` forever. -/
+private theorem iterate_edgeBack_one (lam : F) (n : ℕ) : (edgeBack lam)^[n + 1] 1 = 0 := by
+  have h0 : edgeBack lam 0 = 0 := by simp [edgeBack]
+  have h1 : edgeBack lam 1 = 0 := by simp [edgeBack]
+  rw [Function.iterate_succ_apply, h1, Function.iterate_fixed h0]
+
+/-- For `lam ^ m * (1 + lam ^ 2) = 1`: `lam < 1` and `1 < lam ^ k * (1 + lam)` for `k ≤ m`. -/
+private theorem cycle_bounds {lam : F} (hlam : 0 < lam) {m : ℕ}
+    (h : lam ^ m * (1 + lam ^ 2) = 1) : lam < 1 ∧ ∀ k ≤ m, 1 < lam ^ k * (1 + lam) := by
   have hlt : lam < 1 := by
     by_contra hge
     push Not at hge
     have h1 : 1 ≤ lam ^ m := one_le_pow₀ hge
     have h2 : 1 ≤ lam ^ 2 := one_le_pow₀ hge
     nlinarith
-  have hpos1 : 0 < 1 - lam := by linarith
+  refine ⟨hlt, fun k hk => ?_⟩
   have hsq : lam ^ 2 < lam := by nlinarith
   have hpm : 0 < lam ^ m := pow_pos hlam m
+  have hp : lam ^ m ≤ lam ^ k := pow_le_pow_of_le_one hlam.le hlt.le hk
+  have h3 : lam ^ m * lam ^ 2 < lam ^ m * lam := mul_lt_mul_of_pos_left hsq hpm
+  have h4 := mul_le_mul_of_nonneg_right hp (by linarith : (0 : F) ≤ 1 + lam)
+  nlinarith
+
+/-- For `lam ^ m * (1 + lam ^ 2) = 1` no point of the set `2, lam, u_0, …, u_(m+1)` is a vertex:
+the set is mapped into itself by the backward step and does not contain `1`. -/
+private theorem not_edgeVertex_of_mem_cycle {lam : F} (hlam : 0 < lam) (m : ℕ)
+    (h : lam ^ m * (1 + lam ^ 2) = 1) {t : F}
+    (hC : t = 2 ∨ t = lam ∨ ∃ k ≤ m + 1, t * (1 - lam) = lam ^ k * (1 + lam) - lam) :
+    ¬ EdgeVertex lam t := by
+  obtain ⟨hlt, hbig⟩ := cycle_bounds hlam h
+  have hpos1 : 0 < 1 - lam := by linarith
   -- `u_k * (1 - lam) > 1 - lam` for `k ≤ m`
   have hcbig : ∀ k ≤ m, 1 - lam < lam ^ k * (1 + lam) - lam := by
-    intro k hk
-    have hp : lam ^ m ≤ lam ^ k := pow_le_pow_of_le_one hlam.le hlt.le hk
-    have h3 : lam ^ m * lam ^ 2 < lam ^ m * lam := mul_lt_mul_of_pos_left hsq hpm
-    have h4 := mul_le_mul_of_nonneg_right hp (by linarith : (0 : F) ≤ 1 + lam)
-    nlinarith
+    intro k hk; have := hbig k hk; linarith
   -- `u_(m+1) * (1 + lam ^ 2) = lam ^ 2`
   have hlast : ∀ s : F, s * (1 - lam) = lam ^ (m + 1) * (1 + lam) - lam →
       s * (1 + lam ^ 2) = lam ^ 2 := by
@@ -183,6 +207,43 @@ theorem not_edgeVertex_of_cycle {lam : F} (hlam : 0 < lam) (m : ℕ)
       · have hkm : k = m + 1 := by omega
         subst hkm
         have := hlast 1 hk'
+        linarith
+
+/-- For `lam ^ m * (1 + lam ^ 2) = 1`, no slope whose backward reading reaches one of
+`2, lam, u_0, …, u_(m+1)`, with `u_k * (1 - lam) = lam ^ k * (1 + lam) - lam`, is a vertex. -/
+theorem not_edgeVertex_of_cycle {lam : F} (hlam : 0 < lam) (m : ℕ)
+    (h : lam ^ m * (1 + lam ^ 2) = 1) {t : F}
+    (hC : ∃ n, ((edgeBack lam)^[n] t = 2 ∨ (edgeBack lam)^[n] t = lam ∨
+      ∃ k ≤ m + 1, (edgeBack lam)^[n] t * (1 - lam) = lam ^ k * (1 + lam) - lam)) :
+    ¬ EdgeVertex lam t := by
+  obtain ⟨n, hn⟩ := hC
+  intro hv
+  obtain ⟨N, hN⟩ := (edgeVertex_iff_exists_iterate hlam t).1 hv
+  rcases le_or_gt n N with hle | hlt
+  · -- the `n`-th iterate reads back to `1`, so it is a vertex in the set
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
+    have hd : (edgeBack lam)^[d] ((edgeBack lam)^[n] t) = 1 := by
+      rw [← Function.iterate_add_apply, add_comm]; exact hN
+    exact not_edgeVertex_of_mem_cycle hlam m h hn
+      (edgeVertex_of_iterate_edgeBack (by rw [hd]; exact EdgeVertex.root) (Or.inl hd))
+  · -- the `n`-th iterate is `0`, which is not in the set
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hlt
+    have h0 : (edgeBack lam)^[N + d + 1] t = 0 := by
+      rw [show N + d + 1 = (d + 1) + N by omega, Function.iterate_add_apply, hN,
+        iterate_edgeBack_one]
+    rw [h0] at hn
+    obtain ⟨-, hbig⟩ := cycle_bounds hlam h
+    rcases hn with h2 | h2 | ⟨k, hk, hk'⟩
+    · norm_num at h2
+    · exact absurd h2 hlam.ne
+    · rcases Nat.eq_zero_or_pos k with rfl | hkpos
+      · simp at hk'
+      · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hkpos
+        -- `lam ^ j * (1 + lam) = 1` with `j ≤ m`
+        have e : lam * (lam ^ j * (1 + lam) - 1) = 0 := by
+          rw [zero_mul, zero_add, pow_succ] at hk'; linear_combination -hk'
+        have e2 := (mul_eq_zero.1 e).resolve_left hlam.ne'
+        have := hbig j (by omega)
         linarith
 
 end Ordered
