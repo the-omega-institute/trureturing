@@ -4,11 +4,11 @@
 
 The full exact-maximum equivalence class of 1112
 
-**Theorem 1.1 (A separating coefficient).**
+**Theorem 1.1 (No outside pattern matches the separating coefficient).**
 
-Lean statement: `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.rankAvoiderCount_five_three_eq_137_iff`
+Lean statement: `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.result`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.rankAvoiderCount_five_three_eq_137_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -18,7 +18,9 @@ Lean statement: `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.rankAv
 
 *Commentary.*
 
-At host length five and exact maximum three, the native avoidance count equals 137 precisely for the eight listed patterns. The finite checker enumerates surjective length-four patterns of each possible rank, uses the verified adjacent-length deletion test on surjective hosts, and checks its Boolean assertion by kernel reduction.
+The claim posits a length-four Cayley pattern outside the eight listed patterns with native avoidance count 137 at host length five and exact maximum three. The refutation enumerates surjective length-four patterns of each possible rank, applies the verified adjacent-length deletion test on surjective hosts, and checks the Boolean result by kernel reduction.
+
+The existing rank-three witness gives 137 for 1112 at this index. The graded-class theorem gives the same count for the other listed patterns, so the count is 137 exactly for the eight listed patterns.
 
 **Theorem 1.2 (Classification among length-four Cayley patterns).**
 
@@ -39,7 +41,7 @@ Agreement with 1112 for every length and exact maximum implies agreement at the 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.exact_maximum_equivalent_1112_iff`
-- Truth anchor: `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.rankAvoiderCount_five_three_eq_137_iff`
+- Truth anchor: `D5/S3/Combinatorics/Permutation/Cayley/Song101LengthFive.result`
 - Dependency: [D5/S3/Combinatorics/Permutation/Cayley/MaximumAvoidanceRefutation](MaximumAvoidanceRefutation.md)
 - Dependency: [D5/S3/Combinatorics/Permutation/Cayley/Song101Last](Song101Last.md)
 - Dependency: [D5/S3/Combinatorics/Permutation/Cayley/Song101Symmetry](Song101Symmetry.md)

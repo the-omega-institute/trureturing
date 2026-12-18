@@ -1,3 +1,4 @@
+import Batteries.Tactic.OpenPrivate
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Permutation.Cayley.Song101LengthFive
 import D5.S3.Combinatorics.Permutation.Cayley.Song1011111
@@ -12,6 +13,8 @@ open _root_.D5.S3.Combinatorics.Permutation.Cayley.Song101Last
 open _root_.D5.S3.Combinatorics.Permutation.Cayley.Song101Symmetry
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
+
+open private witness_rank_three from D5.S3.Combinatorics.Permutation.Cayley.MaximumAvoidanceRefutation
 
 namespace Reg.D5.S3.Combinatorics.Permutation.Cayley.Song101LengthFive
 
@@ -59,7 +62,7 @@ def registration : Registration arena (type_of% (@exact_maximum_equivalent_1112_
     change rankAvoiderCount 5 3 pattern1111 ≠ rankAvoiderCount 5 3 pattern1112
     intro h
     exact Song101LengthFive.result
-      ⟨pattern1111, pattern1111_not_mem, h.trans MaximumAvoidanceRefutation.witness_rank_three.2⟩
+      ⟨pattern1111, pattern1111_not_mem, h.trans witness_rank_three.2⟩
 
 set_option linter.style.longLine false in
 def registration_1 :
