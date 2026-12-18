@@ -2,6 +2,7 @@
 
 import argparse
 from collections import defaultdict
+from graphlib import TopologicalSorter
 import json
 import os
 import re
@@ -16,16 +17,17 @@ from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
+OMEGA_WORKFLOWS = {CURRENT_WORKFLOW, ".github/workflows/ci-omega-worker.yml",
+                   ".github/workflows/ci-omega-batch.yml"}
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
-          "Meta/ci-units.json", "Meta/tools-release.json", CURRENT_WORKFLOW,
+          "Meta/ci-units.json", "Meta/tools-release.json",
           "Meta/omega-compiler-context/mise.toml",
           "Meta/compiler-ready/mise.toml",
-          "Meta/analysis-toolchain/mise.toml", ".github/workflows/ci-omega-batch.yml",
-          ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
+          "Meta/analysis-toolchain/mise.toml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",
           ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
           ".github/scripts/omega-consumer.py", ".github/scripts/omega_command.py",
-          ".github/scripts/omega-audit-results.py"}
+          ".github/scripts/omega-audit-results.py"} | OMEGA_WORKFLOWS
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
 RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
                   "Meta/omegamath-release.json", "Meta/omegamath-verifier/mise.toml",
@@ -64,52 +66,139 @@ def git_blob(repo, commit, path):
     return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=repo)
 
 
-def omega_workflow_inputs(content, yaml):
+def omega_workflow_inputs(content, yaml, *, current):
+    if any(line.startswith("%") for line in content.decode("utf-8-sig").splitlines()):
+        raise ValueError("workflow uses YAML directives")
+    string_tag = "tag:yaml.org,2002:str"
+
     def fields(node):
         if not isinstance(node, yaml.MappingNode):
             raise ValueError("expected a workflow mapping")
         return {key.value: value for key, value in node.value}
 
+    def literal_string(node):
+        return isinstance(node, yaml.ScalarNode) and node.tag == string_tag
+
+    def bounded_integer(node, maximum):
+        return (isinstance(node, yaml.ScalarNode) and node.tag == "tag:yaml.org,2002:int"
+                and node.style is None and len(node.value) <= len(str(maximum))
+                and re.fullmatch(r"[1-9][0-9]*", node.value) and int(node.value) <= maximum)
+
+    seen = set()
+
+    def validate(node):
+        # PyYAML aliases share node identity, even across jobs or fields. A
+        # projection can hide those effects, so keep any workflow using aliases.
+        if node in seen:
+            raise ValueError("workflow contains an alias")
+        seen.add(node)
+        if isinstance(node, yaml.MappingNode):
+            keys = set()
+            for key, value in node.value:
+                if not (literal_string(key) or isinstance(key, yaml.ScalarNode)
+                        and key.tag == "tag:yaml.org,2002:bool" and key.value == "on"):
+                    raise ValueError("unsupported workflow key")
+                if key.value.casefold() in keys:
+                    raise ValueError("duplicate workflow key")
+                keys.add(key.value.casefold())
+                validate(key)
+                validate(value)
+        elif isinstance(node, yaml.SequenceNode):
+            for item in node.value:
+                validate(item)
+
+    def mentions_strategy(node):
+        if isinstance(node, yaml.MappingNode):
+            return any(mentions_strategy(value) for _, value in node.value)
+        if isinstance(node, yaml.SequenceNode):
+            return any(mentions_strategy(item) for item in node.value)
+        # Composed scalars already have their YAML escapes decoded.
+        return isinstance(node, yaml.ScalarNode) and "strategy" in node.value.casefold()
+
+    def remove(node, field):
+        node.value = [(key, value) for key, value in node.value if key.value != field]
+
     # Serialize nodes without constructing Python values that coerce plain scalars.
-    workflow = fields(yaml.compose(content, Loader=yaml.SafeLoader))
-    jobs = fields(workflow.pop("jobs"))
-    selected = {}
-    pending = ["omega-consumer"]
+    workflow = yaml.compose(content, Loader=yaml.SafeLoader)
+    validate(workflow)
+    jobs_node = fields(workflow)["jobs"]
+    jobs = fields(jobs_node)
+    dependencies = {}
+    for name, job in jobs.items():
+        needs = fields(job).get("needs")
+        refs = needs.value if isinstance(needs, yaml.SequenceNode) else [needs]
+        if needs is None:
+            refs = []
+        if any(not literal_string(ref) or ref.value not in jobs for ref in refs):
+            raise ValueError("unreadable job needs")
+        dependencies[name] = [ref.value for ref in refs]
+    TopologicalSorter(dependencies).prepare()
+
+    selected = set()
+    pending = ["omega-consumer"] if current else list(jobs)
     while pending:
         name = pending.pop()
         if name in selected:
             continue
+        selected.add(name)
+        pending.extend(dependencies[name])
+    jobs_node.value = [(key, job) for key, job in jobs_node.value if key.value in selected]
+
+    timeouts = {}
+    for name in selected:
         job = jobs[name]
-        selected[name] = yaml.serialize(job)
-        needs = fields(job).get("needs")
-        if isinstance(needs, yaml.ScalarNode):
-            pending.append(needs.value)
-        elif isinstance(needs, yaml.SequenceNode):
-            pending.extend(dep.value for dep in needs.value)
-        elif needs is not None:
-            raise ValueError("unreadable job needs")
-    return {key: yaml.serialize(node) for key, node in workflow.items()}, selected
+        job_fields = fields(job)
+        strategy = job_fields.get("strategy")
+        if strategy is not None:
+            strategy_fields = fields(strategy)
+            matrix = strategy_fields.get("matrix")
+            has_matrix = isinstance(matrix, yaml.MappingNode) or (
+                literal_string(matrix) and re.fullmatch(r"\s*\$\{\{.+\}\}\s*", matrix.value, re.DOTALL))
+            # A job can observe max-parallel through its strategy context.
+            if (has_matrix and bounded_integer(strategy_fields.get("max-parallel"), 2**31 - 1)
+                    and not mentions_strategy(job)):
+                remove(strategy, "max-parallel")
+        steps = job_fields.get("steps")
+        if steps is not None:
+            if not isinstance(steps, yaml.SequenceNode):
+                raise ValueError("unreadable workflow steps")
+            for step in steps.value:
+                display = fields(step).get("name")
+                if literal_string(display) and "${{" not in display.value:
+                    remove(step, "name")
+        timeout = job_fields.get("timeout-minutes")
+        if "runs-on" in job_fields and "uses" not in job_fields and bounded_integer(timeout, 360):
+            timeouts[name] = int(timeout.value)
+            remove(job, "timeout-minutes")
+    return yaml.serialize(workflow), timeouts
 
 
 def effective_paths(paths, base):
-    if CURRENT_WORKFLOW not in paths or not base or not re.fullmatch("[0-9a-f]{40}", base):
+    candidates = OMEGA_WORKFLOWS.intersection(paths)
+    if not candidates or not base or not re.fullmatch("[0-9a-f]{40}", base):
         return paths
     try:
         import yaml  # Provided by python3-yaml on hosted Ubuntu.
     except ImportError:
         return paths
-    try:
-        # Disable lazy fetch on partial clones, including Git versions that
-        # lack GIT_NO_LAZY_FETCH.
-        env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
-        before, after = (omega_workflow_inputs(subprocess.check_output(
-            ["git", "show", f"{rev}:{CURRENT_WORKFLOW}"], cwd=ROOT, env=env,
-            stderr=subprocess.DEVNULL), yaml) for rev in (base, "HEAD"))
-    except (OSError, subprocess.CalledProcessError, yaml.YAMLError, KeyError, TypeError, ValueError, RecursionError):
-        return paths
-    if before == after:
-        return [path for path in paths if path != CURRENT_WORKFLOW]
-    return paths
+    # Disable lazy fetch on partial clones, including Git versions that
+    # lack GIT_NO_LAZY_FETCH.
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    unchanged = set()
+    for path in dict.fromkeys(paths):
+        if path not in candidates:
+            continue
+        try:
+            (before, old_timeouts), (after, new_timeouts) = (
+                omega_workflow_inputs(subprocess.check_output(
+                    ["git", "show", f"{rev}:{path}"], cwd=ROOT, env=env, stderr=subprocess.DEVNULL),
+                    yaml, current=path == CURRENT_WORKFLOW) for rev in (base, "HEAD"))
+        except (OSError, subprocess.CalledProcessError, yaml.YAMLError, KeyError, TypeError, ValueError, RecursionError):
+            continue
+        if (before == after and old_timeouts.keys() == new_timeouts.keys()
+                and all(old <= new_timeouts[name] for name, old in old_timeouts.items())):
+            unchanged.add(path)
+    return [path for path in paths if path not in unchanged]
 
 
 def upstream_delta(repo, old, new):
@@ -195,11 +284,11 @@ def select(graph, consumers, paths, *, omega_modules=()):
     return sorted(eligible & affected)
 
 
-def classify_manifest(manifest, flags=()):
+def classify_manifest(manifest):
     result = subprocess.run(
         ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
          "http:trureturing-ci-detect", "http:chrono-ci", "--", *ENV_IN_DIRECTORY, str(ROOT),
-         "trureturing-ci-detect", "--omega-activation", *flags],
+         "trureturing-ci-detect", "--omega-activation"],
         input=manifest, stdout=subprocess.PIPE, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
     )
     return result.stdout.decode("utf-8").rstrip("\n")
@@ -207,6 +296,25 @@ def classify_manifest(manifest, flags=()):
 
 def activation(paths):
     return classify_manifest(b"".join(path.encode("utf-8") + b"\0" for path in paths))
+
+
+def manifest_activation(manifest, base):
+    route = classify_manifest(manifest)
+    if route != "run":
+        return route
+    # The pinned classifier validates the original bytes. Keep all other
+    # entries byte for byte when reclassifying after host-side refinement.
+    entries = manifest.split(b"\0")
+    candidates = [path for path in sorted(OMEGA_WORKFLOWS) if path.encode() in entries]
+    removed = {path.encode() for path in set(candidates).difference(effective_paths(candidates, base))}
+    if removed:
+        try:
+            refined = classify_manifest(b"\0".join(entry for entry in entries if entry not in removed))
+        except (OSError, subprocess.CalledProcessError, UnicodeError):
+            return route
+        if refined in {"skip", "headers"}:
+            return refined
+    return route
 
 
 def host_header_graph():
@@ -345,10 +453,7 @@ def main():
             manifest = args.changed.read_bytes()
         except FileNotFoundError:
             parser.error("activation requires a changed-path manifest")
-        flags = []
-        if CURRENT_WORKFLOW.encode() in manifest.split(b"\0") and not effective_paths([CURRENT_WORKFLOW], args.base):
-            flags.append("--unchanged-workflow")
-        print(classify_manifest(manifest, flags))
+        print(manifest_activation(manifest, args.base))
         return
     if args.host_impact:
         paths = read_changed(args.changed) if args.changed else None

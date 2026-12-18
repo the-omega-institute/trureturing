@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 spec = importlib.util.spec_from_file_location("consumer", Path(__file__).with_name("omega-consumer.py"))
 consumer = importlib.util.module_from_spec(spec)
@@ -17,6 +17,29 @@ spec.loader.exec_module(consumer)
 sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
 
 from omega_test_selection import selected_hits
+
+
+WORKFLOW = b"""on: [push]
+jobs:
+  omega-consumer:
+    name: Omega job
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix: {version: [a, b]}
+      max-parallel: 2
+    steps:
+      - name: Run checks
+        run: make check
+"""
+OPERATIONAL_WORKFLOW = (WORKFLOW.replace(b"Run checks", b"Check consumers")
+                        .replace(b"max-parallel: 2", b"max-parallel: 4")
+                        .replace(b"timeout-minutes: 20", b"timeout-minutes: 360"))
+BASE = "a" * 40
+
+
+def consumer_manifest(paths):
+    return b"".join(path.encode() + b"\0" for path in paths)
 
 
 def release_verifier():
@@ -154,6 +177,145 @@ jobs:
             self.assertEqual(consumer.effective_paths(paths, "a" * 40), paths)
         with patch.object(consumer.subprocess, "check_output", side_effect=subprocess.CalledProcessError(1, "git")):
             self.assertEqual(consumer.effective_paths(paths, "a" * 40), paths)
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_workflow_operational_edits_preserve_execution_changes_and_uncertainty(self):
+        variants = [
+            (WORKFLOW, OPERATIONAL_WORKFLOW, False),
+            (WORKFLOW, WORKFLOW.replace(b"      max-parallel: 2\n", b""), False),
+            (OPERATIONAL_WORKFLOW, WORKFLOW, True),
+            (WORKFLOW, WORKFLOW.replace(b"timeout-minutes: 20", b"timeout-minutes: 361"), True),
+            (WORKFLOW, WORKFLOW.replace(b"timeout-minutes: 20", b"timeout-minutes: ${{ inputs.limit }}"), True),
+            (WORKFLOW, WORKFLOW.replace(b"    timeout-minutes: 20\n", b""), True),
+            (WORKFLOW, WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: 0"), True),
+            (WORKFLOW, WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: '4'"), True),
+            (WORKFLOW, WORKFLOW.replace(b"max-parallel: 2", b"max-parallel: ${{ inputs.limit }}"), True),
+            (WORKFLOW, WORKFLOW.replace(b"Run checks", b"${{ matrix.version }}"), True),
+            (WORKFLOW, WORKFLOW.replace(b"Omega job", b"Renamed job"), True),
+            (WORKFLOW, WORKFLOW.replace(b"version: [a, b]", b"version: [a, c]"), True),
+            (WORKFLOW, WORKFLOW.replace(b"make check", b"make test"), True),
+            (WORKFLOW, OPERATIONAL_WORKFLOW.replace(b"    steps:", b"    needs: missing\n    steps:"), True),
+            (WORKFLOW, WORKFLOW.replace(b"    steps:", b"    needs: omega-consumer\n    steps:"), True),
+            (WORKFLOW, OPERATIONAL_WORKFLOW.replace(b"    steps:", b"    steps: []\n    steps:"), True),
+            (WORKFLOW, OPERATIONAL_WORKFLOW + b"  broken: [\n", True),
+            (WORKFLOW, b"%YAML 1.2\n---\n" + OPERATIONAL_WORKFLOW, True),
+        ]
+        # An anchor in a job outside the selected closure can still feed an
+        # Omega step. Equal expanded values also cannot prove alias safety.
+        aliased = WORKFLOW.replace(b"  omega-consumer:", b"  separate: {name: &label Run checks}\n  omega-consumer:")
+        aliased = aliased.replace(b"- name: Run checks", b"- name: *label")
+        variants.append((aliased, aliased.replace(b"&label Run checks", b"&label New checks"), True))
+        for path in sorted(consumer.OMEGA_WORKFLOWS):
+            for old, new, retain in variants:
+                with self.subTest(path=path, new=new), \
+                     patch.object(consumer.subprocess, "check_output", side_effect=[old, new]) as blobs:
+                    self.assertEqual(consumer.effective_paths([path, "other"], BASE),
+                                     [path, "other"] if retain else ["other"])
+                    revisions = [hit.args[0][-1] for hit in blobs.call_args_list]
+                    self.assertEqual(revisions[0], f"{BASE}:{path}")
+                    self.assertEqual(revisions[1:], [] if old == aliased else [f"HEAD:{path}"])
+
+        extra = WORKFLOW + b"  independent: {runs-on: ubuntu-latest, steps: [{run: make check}]}\n"
+        changed = extra.replace(b"run: make check}", b"run: make test}")
+        for path in sorted(consumer.OMEGA_WORKFLOWS):
+            with self.subTest(path=path), \
+                 patch.object(consumer.subprocess, "check_output", side_effect=[extra, changed]):
+                self.assertEqual(consumer.effective_paths([path], BASE),
+                                 [] if path == consumer.CURRENT_WORKFLOW else [path])
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_operational_max_parallel_changes_keep_jobs_reading_strategy(self):
+        for step in (
+            b"      - run: echo ${{ strategy.max-parallel }}",
+            b"      - run: echo ${{ strategy['max-parallel'] }}",
+            b"      - run: echo ${{ toJSON(strategy) }}",
+            b"      - if: StRaTeGy.max-parallel > 1\n        run: make check",
+            rb'      - run: "echo ${{ \u0073trategy.max-parallel }}"',
+        ):
+            before = WORKFLOW.replace(b"      - name: Run checks\n        run: make check", step)
+            after = before.replace(b"max-parallel: 2", b"max-parallel: 1")
+            for path in sorted(consumer.OMEGA_WORKFLOWS):
+                with self.subTest(path=path, step=step), \
+                     patch.object(consumer.subprocess, "check_output", side_effect=[before, after]):
+                    self.assertEqual(consumer.effective_paths([path], BASE), [path])
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_activation_refines_validated_workflows_and_preserves_other_paths(self):
+        workflows = sorted(consumer.OMEGA_WORKFLOWS)
+        raw = consumer_manifest(workflows)
+        for remaining, expected in (
+            ([], "skip"),
+            (["D5/Direct.lean", "Blueprint/with spaces.md"], "headers"),
+            (["D5/Direct.lean", "Meta/omegamath-release.json"], "run"),
+        ):
+            tail = consumer_manifest(remaining)
+            with self.subTest(remaining=remaining), \
+                 patch.object(consumer, "classify_manifest", side_effect=["run", expected]) as classify, \
+                 patch.object(consumer.subprocess, "check_output",
+                              side_effect=[WORKFLOW, OPERATIONAL_WORKFLOW] * len(workflows)) as blobs, \
+                 patch.object(sys, "argv", ["omega-consumer", "--activation", "--changed", "changed", "--base", BASE]), \
+                 patch.object(Path, "read_bytes", return_value=raw + tail), patch("builtins.print") as output:
+                consumer.main()
+                output.assert_called_once_with(expected)
+                self.assertEqual(classify.call_args_list, [call(raw + tail), call(tail)])
+                self.assertEqual(blobs.call_count, 2 * len(workflows))
+
+        with patch.object(consumer, "classify_manifest", side_effect=["run", "run"]) as classify, \
+             patch.object(consumer.subprocess, "check_output",
+                          side_effect=[WORKFLOW, OPERATIONAL_WORKFLOW, subprocess.CalledProcessError(1, "git"),
+                                       WORKFLOW, WORKFLOW.replace(b"make check", b"make test")]):
+            retained = consumer_manifest(workflows[1:])
+            self.assertEqual(consumer.manifest_activation(raw, BASE), "run")
+            self.assertEqual(classify.call_args_list, [call(raw), call(retained)])
+
+        failure = subprocess.CalledProcessError(1, "classifier")
+        with patch.object(consumer, "classify_manifest", side_effect=failure), \
+             patch.object(consumer, "effective_paths") as refine:
+            with self.assertRaises(subprocess.CalledProcessError):
+                consumer.manifest_activation(raw + b"invalid", BASE)
+            refine.assert_not_called()
+        with patch.object(consumer, "classify_manifest", side_effect=["run", failure]), \
+             patch.object(consumer, "effective_paths", return_value=[]):
+            self.assertEqual(consumer.manifest_activation(raw, BASE), "run")
+
+        source_only = consumer_manifest(["D5/Direct.lean"])
+        with patch.object(consumer, "classify_manifest", return_value="headers") as classify, \
+             patch.object(consumer.subprocess, "check_output") as blobs:
+            self.assertEqual(consumer.manifest_activation(source_only, BASE), "headers")
+            classify.assert_called_once_with(source_only)
+            blobs.assert_not_called()
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_operational_workflows_skip_adapter_in_preflight_and_refine_host_impact(self):
+        workflows = sorted(consumer.OMEGA_WORKFLOWS)
+        edits = [WORKFLOW, OPERATIONAL_WORKFLOW] * len(workflows)
+        manifest = Path("changed")
+        source = ["D5/Direct.lean"]
+        release = ["Meta/omegamath-release.json"]
+        with patch.object(consumer, "portable_adapter") as adapter, \
+             patch.object(consumer, "read_changed", return_value=workflows) as read, \
+             patch.object(consumer.subprocess, "check_output") as blobs, \
+             patch.object(consumer, "activation", return_value="headers") as activation, \
+             patch.object(consumer, "host_source_impact", return_value=False) as impact:
+            for extra in ([], source, release):
+                with self.subTest(extra=extra):
+                    read.return_value = workflows + extra
+                    blobs.side_effect = edits
+                    scope, _, _ = consumer.discover(manifest, BASE, preflight=True)
+                    self.assertEqual(scope, {"consumers": [], "verify_release": extra == release})
+            self.assertEqual(activation.call_args_list, [call(source)])
+            impact.assert_called_once_with(source)
+            adapter.assert_not_called()
+
+            read.return_value = workflows + source
+            blobs.side_effect = edits
+            impact.reset_mock()
+            with patch.object(sys, "argv", ["omega-consumer", "--host-impact", "--changed", str(manifest),
+                                           "--base", BASE]), patch("builtins.print") as output:
+                consumer.main()
+            activation.assert_called_with(source)
+            impact.assert_called_once_with(source)
+            output.assert_called_once_with("false")
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_independent_workflow_changes_leave_lean_and_release_scope(self):
