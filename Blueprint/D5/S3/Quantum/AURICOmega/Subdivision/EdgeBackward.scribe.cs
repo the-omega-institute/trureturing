@@ -7,7 +7,14 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/Subdivision/EdgeBackward.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "In a field with a linear order, a slope whose backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches a vertex is a vertex when the reached value is 1 or lam is nonzero; for a positive constant lam in a linearly ordered field, a slope is a vertex exactly when its backward reading reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no slope whose backward reading reaches 2, lam or some u_k, with k unbounded and u_k (1 - lam) = lam^k (1 + lam) - lam, is a vertex.",
+        "In a field with a linear order, a slope whose backward reading, t / (lam (1 - t)) " +
+        "below 1 and lam (t - 1) otherwise, reaches a vertex is a vertex when the reached value " +
+        "is 1 or lam is nonzero; for a positive constant lam in a linearly ordered field, a " +
+        "slope is a vertex exactly when its backward reading reaches 1, and exactly when its " +
+        "n-th reading is a vertex or is 0 after an earlier reading 1; a set closed under the " +
+        "backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no " +
+        "slope whose backward reading reaches 2, lam or some u_k, with k unbounded and u_k (1 " +
+        "- lam) = lam^k (1 + lam) - lam, is a vertex.",
         H("Reading the vertices of an edge backward"),
         Blocks(
             Paragraph(Text(
@@ -32,12 +39,16 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                 "The invariant-set exclusion follows from the characterization and the closure " +
                 "of the set under iteration of the backward step; it is a helper whose consumer " +
                 "is the private core lemma of the cycle exclusion. " +
+                "The test at any step combines the characterization with the hitting criterion: " +
+                "for 0 < lam a slope is a vertex exactly when its n-th reading is a vertex, or " +
+                "that reading is 0 and an earlier reading is 1. " +
                 "The core lemma applies the invariant-set exclusion to the set 2, lam, u_0, ..., " +
                 "u_(m+1), where u_k (1 - lam) = lam^k (1 + lam) - lam: the backward step sends 2 " +
                 "to lam, lam to u_0, u_k to u_(k+1) for k <= m and u_(m+1) to lam, and 1 is not " +
                 "in the set. " +
                 "The cycle exclusion extends this to every slope whose backward reading reaches " +
-                "the set or one of the values u_k with k >= m + 2, which are negative. Taking n " +
+                "the set or one of the values u_k with k >= m + 2, which are negative; its proof " +
+                "tests the n-th reading with the test at any step. Taking n " +
                 "= 0 and t = 2 gives the form in which the source states it: the slope 2 is not " +
                 "a vertex.")),
             Paragraph(Text(
@@ -46,7 +57,8 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                 "The backward reading is the greedy expansion along the two inverse branches. " +
                 "For lam = 1 the two maps are those of the Calkin-Wilf tree, and the backward " +
                 "step takes the unique parent, by the exactly-once statement of the library note " +
-                "Library/PrimeForms/calkinwilf2000recounting.md. " +
+                "Library/PrimeForms/calkinwilf2000recounting.md (original text not consulted; " +
+                "the statement is the library note's). " +
                 "Searched scope, with the extent read for each work: Bates and Mansour, The " +
                 "q-Calkin-Wilf tree, J. Combin. Theory Ser. A 118 (2011): abstract and search " +
                 "snippets only. " +
@@ -103,7 +115,7 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                     "In a linearly ordered field (the order compatible with the operations, so 0 " +
                     "< 1), after reaching 1 the reading continues 1 -> 0 -> 0, since edgeBack " +
                     "lam 1 = lam (1 - 1) = 0 and edgeBack lam 0 = 0 / lam = 0 (compiled in this " +
-                    "module as a private lemma of the cycle exclusion). " +
+                    "module as a private lemma of the test at any step). " +
                     "So reaching 1 is a hitting condition on the orbit, not a statement about " +
                     "where it ends, and the reading passes through 1 at most once (hand " +
                     "derivation). " +
@@ -236,6 +248,65 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "and 1 not in S is the weaker hypothesis of the two."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("edge-back-any-step"),
+                DeclarationHandle.Create(Module + "edgeVertex_iff_iterate_edgeBack"),
+                H("Testing a slope at any step of the backward reading"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let 0 < lam. For every slope t and every n, t is a vertex if and only " +
+                        "if the n-th iterate of edgeBack lam at t is a vertex, or that iterate " +
+                        "equals 0 and the j-th iterate equals 1 for some j < n. " +
+                        "So vertexhood can be tested at any step of the backward reading: the " +
+                        "readings of a vertex are vertices up to the step that reads 1, and 0 " +
+                        "afterwards.")),
+                    Paragraph(Text(
+                        "Proof (compiled in this module). Forward: let t be a vertex; by the " +
+                        "characterization its reading equals 1 at some step N. If n <= N, the " +
+                        "n-th reading reads back to 1 in N - n more steps, so it is a vertex by " +
+                        "the hitting criterion. If N < n, the n-th reading is 1 read n - N >= 1 " +
+                        "more steps, which is 0 since edgeBack lam 1 = 0 and edgeBack lam 0 = 0 " +
+                        "(a private lemma), and j = N is the earlier step. " +
+                        "Reverse: the first disjunct is the branch lam != 0 of the hitting " +
+                        "criterion, the second its branch that reads 1, at step j.")),
+                    Paragraph(Text(
+                        "Consequence. For a positive constant, a slope whose reading is negative " +
+                        "at some step is not a vertex: a negative value is neither a vertex, by " +
+                        "the frozen lemma pos_of_edgeVertex, nor 0 (compiled in a draft outside " +
+                        "this repository; not a declaration of this module). " +
+                        "The values u_k with k >= m + 2 of the cycle exclusion are negative, and " +
+                        "that branch of its proof is this consequence.")),
+                    Paragraph(Text(
+                        "Necessity of 0 < lam, in each direction. " +
+                        "The reverse direction fails for lam = 0, t = 2 and n = 1: the first " +
+                        "reading of 2 is 0, which is a vertex for the constant 0, while for the " +
+                        "constant 0 the vertices are 1 and 0, so 2 is not one (compiled in the " +
+                        "registration of this theorem). " +
+                        "The forward direction fails for lam = -1/3, t = -2 and n = 1: -2 = 1 + " +
+                        "1 / lam is a vertex, its first reading is -2 / ((-1/3) 3) = 2, and 2 " +
+                        "is not a vertex of -1/3 by the frozen theorem edgeVertex_num_den, since " +
+                        "3 does not divide 2 - 1, nor is it 0 (compiled in a draft outside this " +
+                        "repository, not compiled in this repository). " +
+                        "The hypothesis is not the exact domain: for lam = -1 the vertices are 1 " +
+                        "and 0, the reading goes 1 -> 0 -> 0, and the equivalence holds for " +
+                        "every slope and every step (compiled over the rationals in a draft " +
+                        "outside this repository, not compiled in this repository). " +
+                        "For the other negative constants it is not determined. " +
+                        "The reverse direction under its own weaker hypotheses, lam != 0 or a " +
+                        "reading equal to 1, is the hitting criterion.")),
+                    Paragraph(Text(
+                        "Form. The trajectory form, that there is N such that the readings up " +
+                        "to step N are vertices, the N-th equals 1 and the later ones are 0, is " +
+                        "equivalent to this theorem together with the characterization, up to " +
+                        "the computations edgeBack lam 1 = 0 and edgeBack lam 0 = 0. That the " +
+                        "trajectory form characterizes the vertices follows from this theorem, " +
+                        "the characterization and those computations (compiled in a draft " +
+                        "outside this repository, not compiled in this repository); that the " +
+                        "trajectory form with the characterization gives this theorem back is a " +
+                        "hand derivation."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("edge-back-cycle"),
                 DeclarationHandle.Create(Module + "not_edgeVertex_of_cycle"),
                 H("Slopes reading back into the orbit of 2 when lam^m (1 + lam^2) = 1"),
@@ -268,28 +339,26 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "then u_k -> lam (u_k - 1) = u_(k+1); " +
                         "finally u_(m+1) (1 + lam^2) = lam^2, so u_(m+1) < 1 and u_(m+1) -> lam. " +
                         "The same inequalities show that 1 is not in S. " +
-                        "Public statement: if t were a vertex, by the characterization its " +
-                        "reading reaches 1 at some step N, and after 1 it is 0 forever (a " +
-                        "private lemma). " +
-                        "If n <= N, the n-th iterate reads back to 1, so it is a vertex by the " +
-                        "hitting criterion and therefore positive (the frozen lemma " +
+                        "Public statement: if t were a vertex, by the test at any step its n-th " +
+                        "reading is a vertex or equals 0. " +
+                        "If it is a vertex, it is positive (the frozen lemma " +
                         "pos_of_edgeVertex); the values 2, lam and u_k for k <= m + 1 contradict " +
                         "the core lemma, and for k >= m + 2 the value u_k (1 - lam) = lam " +
                         "(lam^(k-1) (1 + lam) - 1) is negative, so u_k is negative, against " +
-                        "positivity. " +
-                        "If n > N, the n-th iterate is 0, which is none of the listed values: 2 " +
+                        "positivity; this branch is the consequence of the test at any step " +
+                        "stated there. " +
+                        "If it equals 0, it is none of the listed values: 2 " +
                         "!= 0, lam > 0, u_0 (1 - lam) = 1, and for k >= 1, u_k = 0 would require " +
                         "lam^(k-1) (1 + lam) = 1, which fails both for k - 1 <= m and for k - 1 " +
                         ">= m + 1. " +
-                        "So the reading of a vertex is positive until it reaches 1 and 0 " +
-                        "afterwards (compiled in this proof).")),
+                        "That the readings of a vertex are vertices, hence positive, until the " +
+                        "reading reaches 1, and 0 afterwards, is the test at any step.")),
                     Paragraph(Text(
-                        "Strength. The index k carries no bound. A further disjunct, that the " +
-                        "n-th iterate is negative, is not stated: it is the instance of the " +
-                        "invariant-set exclusion on the basin of the negative half-line, since " +
-                        "for a positive constant the negative half-line is closed under the " +
-                        "backward step and misses 1 " +
-                        "(hand derivation, not compiled in this repository).")),
+                        "Strength. The index k carries no bound. Slopes with a negative reading " +
+                        "are covered by the test at any step and need no relation, so they are " +
+                        "not part of the hypothesis of this theorem; the values u_k with k >= m " +
+                        "+ 2 are negative, and that branch of the proof is the consequence of " +
+                        "the test at any step.")),
                     Paragraph(Text(
                         "Necessity of 0 < lam. It cannot be dropped altogether: lam = 0 and m = " +
                         "0 satisfy the relation 0^0 (1 + 0^2) = 1, and t = lam = 0 is a vertex " +
@@ -297,8 +366,8 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "theorem). " +
                         "For odd m the relation itself forces 0 < lam, since lam^m (1 + lam^2) = " +
                         "1 gives lam^m > 0; so the hypothesis matters only at m = 0 and for even " +
-                        "m (compiled in a draft outside this repository, not compiled in this " +
-                        "repository). " +
+                        "m (hand derivation; compiled in a draft outside this repository, not " +
+                        "compiled in this repository). " +
                         "For negative roots of the relation (for even m, -lam is a root together " +
                         "with lam) the backward reading follows the other branch, and for a " +
                         "general slope whether the conclusion holds is not determined. " +
@@ -318,13 +387,16 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                         "for m = 5 it is the positive root of x^5 + x^4 + x^3 - x - 1, a factor " +
                         "of x^7 + x^5 - 1 = (x^2 - x + 1)(x^5 + x^4 + x^3 - x - 1). " +
                         "The relation has no positive rational solution: for lam = a / b in " +
-                        "lowest terms it reads a^m (a^2 + b^2) = b^(m + 2), so a divides b^(m + " +
-                        "2) and a = 1, and then b^2 (b^m - 1) = 1, which has no solution. " +
+                        "lowest terms with b > 0 it reads a^m (a^2 + b^2) = b^(m + 2). For m = 0 " +
+                        "this gives a^2 = 0, so lam = 0 directly, which is not positive. For m " +
+                        ">= 1, a divides the left side, hence b^(m + 2), so a = 1 since a is " +
+                        "coprime to b and positive, and then b^2 (b^m - 1) = 1, which has no " +
+                        "solution. " +
                         "So the theorem has no instance over the rationals."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "Classification of the statements: the hitting criterion, the characterization " +
-                "and the cycle exclusion carry new content. " +
+                "Classification of the statements: the hitting criterion, the characterization, " +
+                "the test at any step and the cycle exclusion carry new content. " +
                 "The invariant-set exclusion is bind-only, the forward half of the " +
                 "characterization combined with Set.MapsTo.iterate of Mathlib; its consumer is " +
                 "the private core lemma of the cycle exclusion. " +
@@ -332,6 +404,7 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
                 "the hitting criterion; the two inversion lemmas for the left and right maps by " +
                 "the characterization; " +
                 "the bounds lam < 1, lam^k (1 + lam) > 1 for k <= m and lam^k (1 + lam) < 1 for " +
-                "m + 1 <= k by the core lemma and by the cycle exclusion; the core lemma and the " +
-                "lemma that the reading after 1 stays at 0 by the cycle exclusion.")))));
+                "m + 1 <= k by the core lemma and by the cycle exclusion; the core lemma by the " +
+                "cycle exclusion; the lemma that the reading after 1 stays at 0 by the test at " +
+                "any step.")))));
 }
