@@ -9,16 +9,21 @@ internal sealed class RationalCompressionDilationDocument : IScribeDocumentDefin
     private const string Prefix = "D5/S3/ObserverMemory/Dynamics/RationalCompressionDilation.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Projection completions via a Gram factor and a sharp rational family.",
-        H("Projection Completion and Rational Auxiliary Dimension"),
+        "Gram-factor projection completion, exact real rank, and a sharp rational family.",
+        H("Projection Completion and Auxiliary Dimension"),
         Blocks(
             Paragraph(Text("I and J are finite index types, with decidable equality on I. "
-                + "K is a linearly ordered field. Mat gives the row index, column index and field. "
+                + "K is a linearly ordered field. Real matrix inequalities use positive semidefinite order. Mat gives the row index, column index and field. "
                 + "For a matrix R on the sum of two index types, upperLeft extracts its first diagonal block.")),
-            Node("Completion.compression_gram_iff", "The Gram-factor criterion", CompletionFormula(),
+            Node("compression_gram_iff", "The Gram-factor criterion", CompletionFormula(),
                 "The first diagonal block of the projection equation gives the necessary Gram identity. "
-                + "For the converse use B transpose C B in the last diagonal block. The null Gram of "
+                + "For the converse invert A on its range, giving C, and use B transpose C B in the last diagonal block. The null Gram of "
                 + "(1 minus A C) B forces that matrix to vanish.", DescribeRole.Theorem),
+            Node("real_projection_dimension", "Exact real auxiliary dimension", RealFormula(),
+                "For a positive contraction, the defect is positive semidefinite. Its nonzero "
+                + "eigenvalues give a real Gram factor with exactly the rank of the defect as its "
+                + "column count. The rank of any Gram factor is at most its number of columns.",
+                DescribeRole.Theorem),
             Node("sharpCompression", "The sharp diagonal compression", DiagonalFormula(),
                 "Use m diagonal entries equal to one half and a final entry equal to one eighth.",
                 DescribeRole.Definition),
@@ -66,14 +71,24 @@ internal sealed class RationalCompressionDilationDocument : IScribeDocumentDefin
     private static Formula CompletionFormula()
     {
         Formula i = F.Id("I"), j = F.Id("J"), k = F.Id("K");
-        Formula a = F.Id("A"), c = F.Id("C"), b = F.Id("B");
-        Formula assumptions = And(EqTo(T(a), a), And(EqTo(T(c), c),
-            And(EqTo(Mul(a, c), Mul(c, a)), And(EqTo(Mul(Mul(a, c), a), a),
-                EqTo(Mul(Mul(c, a), c), c)))));
-        Formula gram = Ex(b, Mat(i, j, k), EqTo(Mul(b, T(b)),
-            Mul(a, Par(Seq(D(1), Sp, Minus, Sp, a)))));
-        return All(a, Mat(i, i, k), All(c, Mat(i, i, k),
-            Implies(Par(assumptions), Par(Iff(Par(Projection(a, i, j, k)), Par(gram))))));
+        Formula a = F.Id("A"), b = F.Id("B");
+        Formula gram = Ex(b, Mat(i, j, k), EqTo(Mul(b, T(b)), Defect(a)));
+        return All(a, Mat(i, i, k), Implies(EqTo(T(a), a),
+            Par(Iff(Par(Projection(a, i, j, k)), Par(gram)))));
+    }
+
+    private static Formula Defect(Formula a) => Mul(a, Par(Seq(D(1), Sp, Minus, Sp, a)));
+
+    private static Formula Le(Formula x, Formula y) =>
+        new Formula.Relation(x, FormulaRelationOperator.LessThanOrEqual, y);
+
+    private static Formula RealFormula()
+    {
+        Formula i = F.Id("I"), a = F.Id("A"), n = F.Id("n");
+        Formula r = Seq(Mathbb, Grp(F.Id("R")));
+        Formula bounds = And(Le(D(0), a), Le(a, D(1)));
+        return All(a, Mat(i, i, r), All(n, Nat, Implies(Par(bounds),
+            Par(Iff(Par(Projection(a, i, Idx(n), r)), Le(App("rank", Defect(a)), n))))));
     }
 
     private static Formula DiagonalFormula()

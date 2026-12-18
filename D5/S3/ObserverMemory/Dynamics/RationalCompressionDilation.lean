@@ -4,10 +4,10 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Gram-factor projection completion and a sharp rational auxiliary dimension. -/
-
+   digest: Gram-defect completion, exact real rank, and a sharp rational family. -/
 
 import D5.S3.QuadraticForms.LegendreThreeSquares
+import Mathlib.Analysis.Matrix.Order
 import Mathlib.Data.Matrix.Block
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Algebra.BigOperators.Fin
@@ -16,13 +16,24 @@ import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Projection
 
-/-! Rational projection completions and a sharp auxiliary-dimension family. -/
+/-!
+For a symmetric compression over an ordered field, the block idempotence
+equation is equivalent to a Gram factorization of its defect. Over the reals,
+the rank of the positive defect gives the exact auxiliary dimension. A rational
+diagonal family reaches the sharp lower bound of the defect rank plus three.
+-/
+
+
+
 
 
 
 open Matrix
-open scoped Matrix
+open scoped Matrix MatrixOrder BigOperators
 
 namespace RationalCompressionDilation
 
@@ -182,6 +193,28 @@ private theorem sharpCompression_defect (m : ℕ) :
   funext i
   by_cases h : i = Fin.last m <;> norm_num [a, h]
 
+private theorem dotProduct_extend_zero {ι κ K : Type*}
+    [Fintype ι] [Fintype κ] [Semiring K]
+    (e : ι ↪ κ) (x y : ι → K) :
+    Function.extend e x 0 ⬝ᵥ Function.extend e y 0 = x ⬝ᵥ y := by
+  classical
+  let term (k : κ) := Function.extend e x 0 k * Function.extend e y 0 k
+  change (∑ k, term k) = ∑ i, x i * y i
+  calc
+    (∑ k, term k) = ∑ k ∈ Finset.univ.map e, term k := by
+      symm
+      apply Finset.sum_subset (Finset.subset_univ _)
+      intro k _ hk
+      have outside : ¬ ∃ a, e a = k := fun ⟨a, ha⟩ =>
+        hk (Finset.mem_map.mpr ⟨a, Finset.mem_univ _, ha⟩)
+      simp [term, Function.extend_apply' _ _ _ outside]
+    _ = _ := by
+      rw [Finset.sum_map]
+      apply Finset.sum_congr rfl
+      intro i _
+      change Function.extend e x 0 (e i) * Function.extend e y 0 (e i) = _
+      rw [e.injective.extend_apply, e.injective.extend_apply]
+
 /-- A rational Gram factor of the sharp compression defect exists exactly when
 there are at least `m+4` auxiliary coordinates. -/
 private theorem sharpCompression_gram_iff (m n : ℕ) :
@@ -198,30 +231,130 @@ private theorem sharpCompression_gram_iff (m n : ℕ) :
     ext i j
     have h := congrFun (congrFun hB i) j
     change Function.extend e (B i) 0 ⬝ᵥ Function.extend e (B j) 0 = _
-    rw [show Function.extend e (B i) 0 ⬝ᵥ Function.extend e (B j) 0 = B i ⬝ᵥ B j by
-      rw [dotProduct, dotProduct]
-      let term (k : Fin n) := Function.extend e (B i) 0 k * Function.extend e (B j) 0 k
-      change (∑ k, term k) = _
-      calc
-        (∑ k, term k) = ∑ k ∈ Finset.univ.map e, term k := by
-          symm
-          apply Finset.sum_subset (Finset.subset_univ _)
-          intro k _ hk
-          have notHit : ¬ ∃ a, e a = k := fun ⟨a, ha⟩ =>
-            hk (Finset.mem_map.mpr ⟨a, Finset.mem_univ _, ha⟩)
-          simp [term, Function.extend_apply' _ _ _ notHit]
-        _ = _ := by
-          rw [Finset.sum_map]
-          apply Finset.sum_congr rfl
-          intro k _
-          change Function.extend e (B i) 0 (e k) * Function.extend e (B j) 0 (e k) = _
-          rw [e.injective.extend_apply, e.injective.extend_apply]]
+    rw [dotProduct_extend_zero e]
     exact h
 
-namespace Completion
+section
 
 variable {m n K : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+omit [DecidableEq m] [LinearOrder K] [IsStrictOrderedRing K] in
+private theorem selfAdjoint (A : Matrix m m K) (hA : A.transpose = A) (x y : m → K) :
+    x ⬝ᵥ (A.mulVecLin y) = (A.mulVecLin x) ⬝ᵥ y := by
+  change _ ⬝ᵥ (_ *ᵥ _) = (_ *ᵥ _) ⬝ᵥ _
+  rw [dotProduct_mulVec, ← mulVec_transpose, hA]
+
+omit [DecidableEq m] in
+private theorem range_ker_disjoint (A : Matrix m m K) (hA : A.transpose = A) :
+    Disjoint (LinearMap.range A.mulVecLin) (LinearMap.ker A.mulVecLin) := by
+  rw [Submodule.disjoint_def]
+  intro x hx hker
+  obtain ⟨y, rfl⟩ := hx
+  rw [LinearMap.mem_ker] at hker
+  apply dotProduct_self_eq_zero.mp
+  rw [← selfAdjoint A hA, hker, dotProduct_zero]
+
+omit [DecidableEq m] in
+private theorem range_ker_complement (A : Matrix m m K) (hA : A.transpose = A) :
+    IsCompl (LinearMap.range A.mulVecLin) (LinearMap.ker A.mulVecLin) := by
+  have h := range_ker_disjoint A hA
+  refine ⟨h, codisjoint_iff.mpr ?_⟩
+  apply Submodule.eq_top_of_finrank_eq
+  have dimension := A.mulVecLin.finrank_range_add_finrank_ker
+  have e := Submodule.finrank_sup_add_finrank_inf_eq
+    (LinearMap.range A.mulVecLin) (LinearMap.ker A.mulVecLin)
+  rw [h.eq_bot, finrank_bot, add_zero, dimension] at e
+  exact e
+
+
+omit [DecidableEq m] [LinearOrder K] [IsStrictOrderedRing K] in
+private theorem dot_zero_of_range_ker (A : Matrix m m K) (hA : A.transpose = A)
+    {x y : m → K} (hx : x ∈ LinearMap.range A.mulVecLin) (hy : y ∈ LinearMap.ker A.mulVecLin) :
+    x ⬝ᵥ y = 0 := by
+  obtain ⟨z, rfl⟩ := hx
+  rw [LinearMap.mem_ker] at hy
+  rw [← selfAdjoint A hA, hy, dotProduct_zero]
+
+/-- A symmetric matrix over an ordered field has a symmetric commuting reflexive inverse. -/
+private theorem exists_reflexive_inverse (A : Matrix m m K) (hA : A.transpose = A) :
+    ∃ C : Matrix m m K, C.transpose = C ∧ A * C = C * A ∧
+      A * C * A = A ∧ C * A * C = C := by
+  let f := A.mulVecLin
+  let U := LinearMap.range f
+  let V := LinearMap.ker f
+  have h : IsCompl U V := range_ker_complement A hA
+  let cut := U.projectionOnto V h
+  let project := U.projection V h
+  let restricted : U →ₗ[K] U :=
+    (f.comp U.subtype).codRestrict U (fun u => ⟨u, rfl⟩)
+  have inj : Function.Injective restricted := by
+    apply LinearMap.ker_eq_bot.mp
+    rw [Submodule.eq_bot_iff]
+    intro u hu
+    rw [LinearMap.mem_ker] at hu
+    apply Subtype.ext
+    have z : (u : m → K) ∈ V := by
+      apply LinearMap.mem_ker.mpr
+      exact congrArg Subtype.val hu
+    exact Submodule.disjoint_def.mp h.disjoint (u : m → K) u.property z
+  let inv := LinearEquiv.ofInjectiveEndo restricted inj
+  let c : (m → K) →ₗ[K] (m → K) :=
+    U.subtype.comp (inv.symm.toLinearMap.comp cut)
+  have hcRange (x : m → K) : c x ∈ U := SetLike.coe_mem _
+  have f_project (x : m → K) : f (project x) = f x := by
+    have hz := LinearMap.mem_ker.mp (Submodule.sub_projection_mem h x)
+    rw [map_sub, sub_eq_zero] at hz
+    exact hz.symm
+  have fc (x : m → K) : f (c x) = project x := by
+    change (inv (inv.symm (cut x))).val = (cut x).val
+    rw [LinearEquiv.apply_symm_apply]
+  have cf (x : m → K) : c (f x) = project x := by
+    have hcut : cut (f x) = inv (cut x) := by
+      apply Subtype.ext
+      change ((cut (f x) : U) : m → K) = f (project x)
+      rw [Submodule.coe_projectionOnto_apply, f_project]
+      exact Submodule.projection_apply_of_mem_left h ⟨x, rfl⟩
+    change (inv.symm (cut (f x))).val = (cut x).val
+    rw [hcut, LinearEquiv.symm_apply_apply]
+  have cSym (x y : m → K) : c x ⬝ᵥ y = x ⬝ᵥ c y := by
+    have hy : c x ⬝ᵥ (y - project y) = 0 :=
+      dot_zero_of_range_ker A hA (hcRange x) (Submodule.sub_projection_mem h y)
+    have hx : c y ⬝ᵥ (x - project x) = 0 :=
+      dot_zero_of_range_ker A hA (hcRange y) (Submodule.sub_projection_mem h x)
+    rw [dotProduct_sub, sub_eq_zero] at hx hy
+    calc
+      c x ⬝ᵥ y = c x ⬝ᵥ project y := hy
+      _ = (project x) ⬝ᵥ c y := by
+        rw [← fc y, ← fc x]
+        exact selfAdjoint A hA _ _
+      _ = x ⬝ᵥ c y := by rw [dotProduct_comm (project x), ← hx, dotProduct_comm]
+  let C := c.toMatrix'
+  have matC : C.mulVecLin = c := Matrix.toLin'_toMatrix' c
+  refine ⟨C, ?_, ?_, ?_, ?_⟩
+  · ext i j
+    have eq := cSym (Pi.single j 1) (Pi.single i 1)
+    rw [← matC] at eq
+    simpa [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply,
+      dotProduct_single_one, single_dotProduct] using eq.symm
+  · apply Matrix.toLin'.injective
+    apply LinearMap.ext
+    intro x
+    change (A * C).mulVecLin x = (C * A).mulVecLin x
+    simp only [Matrix.mulVecLin_mul, LinearMap.comp_apply, matC]
+    exact (fc x).trans (cf x).symm
+  · apply Matrix.toLin'.injective
+    apply LinearMap.ext
+    intro x
+    change (A * C * A).mulVecLin x = f x
+    simp only [Matrix.mulVecLin_mul, LinearMap.comp_apply, matC]
+    exact (congrArg f (cf x)).trans (f_project x)
+  · apply Matrix.toLin'.injective
+    apply LinearMap.ext
+    intro x
+    change (C * A * C).mulVecLin x = C.mulVecLin x
+    simp only [Matrix.mulVecLin_mul, LinearMap.comp_apply, matC]
+    exact (cf (c x)).trans (Submodule.projection_apply_of_mem_left h (hcRange x))
 
 omit [Fintype m] [DecidableEq m] in
 private theorem gram_zero {B : Matrix m n K} (h : B * B.transpose = 0) : B = 0 := by
@@ -283,7 +416,7 @@ private theorem block_completion (A C : Matrix m m K) (B : Matrix m n K)
   · rw [fromBlocks_transpose, hA, transpose_transpose, hd]
   · rw [fromBlocks_multiply, htop, hbottom, hdd, hB, add_sub_cancel]
 
-theorem compression_gram_iff (A C : Matrix m m K)
+private theorem compression_gram_iff_of_inverse (A C : Matrix m m K)
     (hA : A.transpose = A) (hC : C.transpose = C) (hcomm : A * C = C * A)
     (haca : A * C * A = A) (hcac : C * A * C = C) :
     (∃ R : Matrix (m ⊕ n) (m ⊕ n) K,
@@ -309,30 +442,100 @@ theorem compression_gram_iff (A C : Matrix m m K)
     have e := block_completion A C B hA hC hcomm haca hcac hGram
     exact ⟨_, e.1, e.2, toBlocks_fromBlocks₁₁ _ _ _ _⟩
 
-end Completion
+/-- A symmetric compression admits an orthogonal projection extension exactly
+when its defect has a Gram factor with the prescribed auxiliary index type. -/
+theorem compression_gram_iff (A : Matrix m m K) (hA : A.transpose = A) :
+    (∃ R : Matrix (m ⊕ n) (m ⊕ n) K,
+      R.transpose = R ∧ R * R = R ∧ R.toBlocks₁₁ = A) ↔
+    ∃ B : Matrix m n K, B * B.transpose = A * (1 - A) := by
+  obtain ⟨C, hC, hcomm, haca, hcac⟩ := exists_reflexive_inverse A hA
+  exact compression_gram_iff_of_inverse A C hA hC hcomm haca hcac
+
+end
 
 theorem sharp_projection_dimension (m n : ℕ) :
     (∃ R : Matrix (Fin (m + 1) ⊕ Fin n) (Fin (m + 1) ⊕ Fin n) ℚ,
       R.transpose = R ∧ R * R = R ∧ R.toBlocks₁₁ = sharpCompression m) ↔ m + 4 ≤ n := by
-  let a (i : Fin (m + 1)) : ℚ := if i = Fin.last m then 1 / 8 else 1 / 2
-  let c (i : Fin (m + 1)) : ℚ := (a i)⁻¹
-  change (∃ R : Matrix (Fin (m + 1) ⊕ Fin n) (Fin (m + 1) ⊕ Fin n) ℚ,
-    R.transpose = R ∧ R * R = R ∧ R.toBlocks₁₁ = diagonal a) ↔ _
-  have ha : (diagonal a).transpose = diagonal a := diagonal_transpose a
-  have hc : (diagonal c).transpose = diagonal c := diagonal_transpose c
-  have hac : diagonal a * diagonal c = 1 := by
-    rw [diagonal_mul_diagonal, ← diagonal_one]
-    congr 1
-    funext i
-    by_cases h : i = Fin.last m <;> norm_num [a,c,h]
-  have hca : diagonal c * diagonal a = 1 := by
-    rw [diagonal_mul_diagonal, ← diagonal_one]
-    congr 1
-    funext i
-    by_cases h : i = Fin.last m <;> norm_num [a,c,h]
-  have equivalence := Completion.compression_gram_iff (n := Fin n)
-    (diagonal a) (diagonal c) ha hc (hac.trans hca.symm)
-    (by rw [hac, one_mul]) (by rw [hca, one_mul])
-  exact equivalence.trans (sharpCompression_gram_iff m n)
+  have symmetric (m : ℕ) : (sharpCompression m).transpose = sharpCompression m :=
+    diagonal_transpose _
+  exact (compression_gram_iff (n := Fin n) _ (symmetric m)).trans
+    (sharpCompression_gram_iff m n)
+
+
+private theorem spectralGram {m : Type*} [Fintype m] [DecidableEq m]
+    {H : Matrix m m ℝ} (hH : H.PosSemidef) :
+    ∃ B : Matrix m {i // hH.1.eigenvalues i ≠ 0} ℝ, B * B.transpose = H := by
+  classical
+  let eig := hH.1.eigenvalues
+  let U : Matrix m m ℝ := hH.1.eigenvectorUnitary
+  let J := {i // eig i ≠ 0}
+  let B : Matrix m J ℝ := fun i k => U i k * Real.sqrt (eig k)
+  refine ⟨B, ?_⟩
+  have spectral : H = U * diagonal eig * U.transpose := by
+    conv_lhs => rw [hH.1.spectral_theorem]
+    simp [U, eig, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_eq_transpose_of_trivial]
+  refine Eq.trans ?_ spectral.symm
+  ext i j
+  rw [mul_apply, mul_apply]
+  simp only [transpose_apply, B, mul_diagonal]
+  have heq (k : J) :
+      U i k * Real.sqrt (eig k) * (U j k * Real.sqrt (eig k)) =
+        U i k * eig k * U j k := by
+    have sq := Real.mul_self_sqrt (hH.eigenvalues_nonneg k)
+    calc
+      _ = U i k * (Real.sqrt (eig k) * Real.sqrt (eig k)) * U j k := by ring
+      _ = _ := by rw [sq]
+  let f (k : m) := U i k * eig k * U j k
+  refine Eq.trans (Finset.sum_congr rfl (fun k _ => heq k)) ?_
+  change (∑ k : J, f k) = ∑ k : m, f k
+  have h := Fintype.sum_subtype_add_sum_subtype (fun k => eig k ≠ 0) f
+  have z : (∑ k : {i // ¬ eig i ≠ 0}, f k) = 0 := by
+    apply Finset.sum_eq_zero
+    intro k _
+    simp [f, not_ne_iff.mp k.property]
+  rw [z, add_zero] at h
+  exact h
+
+private theorem exists_real_gram_iff {m : Type*} [Fintype m] [DecidableEq m]
+    {H : Matrix m m ℝ} (hH : H.PosSemidef) (n : ℕ) :
+    (∃ B : Matrix m (Fin n) ℝ, B * B.transpose = H) ↔ H.rank ≤ n := by
+  constructor
+  · rintro ⟨B, rfl⟩
+    rw [rank_self_mul_transpose]
+    simpa only [Fintype.card_fin] using rank_le_card_width B
+  · intro h
+    obtain ⟨B, hB⟩ := spectralGram hH
+    rw [hH.1.rank_eq_card_non_zero_eigs] at h
+    obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le
+      (show Fintype.card {i // hH.1.eigenvalues i ≠ 0} ≤ Fintype.card (Fin n) by simpa only [Fintype.card_fin] using h)
+    refine ⟨fun i => Function.extend e (B i) 0, ?_⟩
+    ext i j
+    have target := congrFun (congrFun hB i) j
+    change Function.extend e (B i) 0 ⬝ᵥ Function.extend e (B j) 0 = _
+    change B i ⬝ᵥ B j = _ at target
+    exact (dotProduct_extend_zero e _ _).trans target
+
+
+private theorem contraction_defect_psd {m : Type*} [Fintype m] [DecidableEq m]
+    {A : Matrix m m ℝ} (h₀ : 0 ≤ A) (h₁ : A ≤ 1) :
+    (A * (1 - A)).PosSemidef :=
+  (Commute.mul_nonneg h₀ (sub_nonneg.mpr h₁)
+    ((Commute.one_right A).sub_right (Commute.refl A))).posSemidef
+
+
+/-- Over the reals the rank of the defect is the exact auxiliary dimension
+threshold for extending a symmetric positive contraction to a projection. -/
+theorem real_projection_dimension {m : Type*} [Fintype m] [DecidableEq m]
+    (A : Matrix m m ℝ) (h₀ : 0 ≤ A) (h₁ : A ≤ 1) (n : ℕ) :
+    (∃ R : Matrix (m ⊕ Fin n) (m ⊕ Fin n) ℝ,
+      R.transpose = R ∧ R * R = R ∧ R.toBlocks₁₁ = A) ↔
+    (A * (1 - A)).rank ≤ n := by
+  have hA : A.transpose = A := by
+    have adjoint := (Matrix.nonneg_iff_posSemidef.mp h₀).1
+    exact (Matrix.conjTranspose_eq_transpose_of_trivial A).symm.trans adjoint
+  exact (compression_gram_iff A hA).trans
+    (exists_real_gram_iff (contraction_defect_psd h₀ h₁) n)
+
 
 end RationalCompressionDilation
