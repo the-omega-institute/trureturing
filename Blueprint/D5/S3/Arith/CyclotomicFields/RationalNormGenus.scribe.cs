@@ -11,20 +11,15 @@ internal sealed class RationalNormGenusDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/RationalNormGenus.diagonal_relation_iff"),
                 H("The common relation is entirely in the plus coordinate"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A common change of the two local coordinates leaves the difference unchanged and changes only the sum by a multiple of the single generator. The converse uses an explicit half. The class-field identification of the coordinates is a separate arithmetic argument."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("norm-genus-cayley"),
-                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/RationalNormGenus.full_coefficient_divisible"),
-                H("A literal invariant character blocks a Cayley coefficient"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("A rotation-invariant character annihilates the original Cayley image by cancellation of its surjective denominator. When the actual even generator has normalized value one, its quadratic multiplication coefficient is divisible by the full character order."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("In a commutative ring with an element r satisfying r+r=1, two coordinate pairs differ by a common multiple of the generator exactly when their differences agree and their sums differ by a multiple of that generator. The converse uses r to halve that multiple."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("norm-genus-rank-two"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/RationalNormGenus.rank_two_coinvariant_kernel"),
                 H("The scalar coinvariant reduction has its exact principal kernel"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Reduction to the greatest-common-divisor modulus is onto, with kernel exactly the principal multiples of the actual Cayley coefficient. The proof uses integral Bezout and works without a chosen nonzero coefficient."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Reduction from ZMod m to ZMod gcd(a,m) is onto, with kernel the multiples of a. The proof uses integral Bezout and allows a or m to be zero."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("norm-genus-cubic-zero"),
                 DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/RationalNormGenus.cubic_coinvariant_zero"),
                 H("Vanishing coinvariants force the cubic primary group to vanish"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The third difference of a cubic rotation is exactly three times another integral endomorphism. Iterating it through the actual exponent bound shows that a surjective difference can act only on the zero group."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The third difference of a cubic rotation is exactly three times another integral endomorphism. If the rotation cubed is the identity, its difference from the identity is surjective, and one power of three annihilates the entire group, iterating this identity proves that the group is zero."))), DescribeRole.Theorem))));
 }

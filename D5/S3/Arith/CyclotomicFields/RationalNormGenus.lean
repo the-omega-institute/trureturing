@@ -33,50 +33,6 @@ theorem diagonal_relation_iff {R : Type*} [CommRing R]
 section Rotation
 variable {M : Type*} [AddCommGroup M]
 
-/-- Any rotation-invariant additive character kills a normalized Cayley
-rotation, stated on its actual product with the invertible denominator. -/
-theorem invariant_character_kills_cayley {C : Type*} [AddCommGroup C]
-    (rot u : M →+ M) (χ : M →+ C)
-    (hχ : ∀ x, χ (rot x) = χ x)
-    (hden : Function.Surjective fun x => rot x + x)
-    (hu : ∀ x, u (rot x + x)=rot x-x) :
-    ∀ y, χ (u y)=0 := by
-  intro y
-  obtain ⟨x,rfl⟩ := hden y
-  rw [hu, map_sub, hχ, sub_self]
-
-/-- If the primitive even generator is normalized to character value one,
-a full actual even multiplication relation forces the coefficient to vanish
-modulo the full character order. -/
-theorem full_coefficient_divisible (m : ℕ) (a : ℤ) (z : M)
-    (rot u : M →+ M) (χ : M →+ ZMod m)
-    (hχ : ∀ x, χ (rot x) = χ x)
-    (hden : Function.Surjective fun x => rot x + x)
-    (hu : ∀ x, u (rot x + x)=rot x-x)
-    (hz : χ z=1) (hrel : u (u z)=a • z) :
-    (m : ℤ) ∣ a := by
-  apply (ZMod.intCast_zmod_eq_zero_iff_dvd a m).mp
-  have h := invariant_character_kills_cayley rot u χ hχ hden hu (u z)
-  simpa [hrel, map_zsmul, hz, zsmul_eq_mul] using h
-
-/-- If only the p-multiplied relation is available, exactly one character
-digit can be lost. -/
-theorem lower_coefficient_divisible (p v : ℕ) (hp : p ≠ 0) (a : ℤ) (z : M)
-    (rot u : M →+ M) (χ : M →+ ZMod (p^(v+1)))
-    (hχ : ∀ x, χ (rot x) = χ x)
-    (hden : Function.Surjective fun x => rot x + x)
-    (hu : ∀ x, u (rot x + x)=rot x-x)
-    (hz : χ z=1) (hrel : (p:ℤ) • u (u z)=a • ((p:ℤ) • z)) :
-    (p:ℤ)^v ∣ a := by
-  have h0 := invariant_character_kills_cayley rot u χ hχ hden hu (u z)
-  have h1 := congrArg χ hrel
-  have h2 : (((p:ℤ)*a : ℤ) : ZMod (p^(v+1))) = 0 := by
-    simpa [map_zsmul, h0, hz, zsmul_eq_mul, mul_comm] using h1.symm
-  have h3 := (ZMod.intCast_zmod_eq_zero_iff_dvd ((p:ℤ)*a) (p^(v+1))).mp h2
-  push_cast at h3
-  rw [pow_succ'] at h3
-  exact (mul_dvd_mul_iff_left (by exact_mod_cast hp)).mp h3
-
 /-- Exact third difference. This is the nilpotence supplier for the
 genuinely localized tame cubic class group, not a modulo-only identity. -/
 theorem cubic_difference (rot : M →+ M) (hr : ∀ x, rot (rot (rot x))=x)
