@@ -52,7 +52,7 @@ set_option maxRecDepth 1024 in
 noncomputable def audit :
     Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
       block_partition (Realization signature) Unit Unit where
-  unitName := `_root_.PairedRadixAddresses.block_partition.__information_unit
+  unitName := `PairedRadixAddresses.block_partition.__information_unit
   realizationName := `Reg.D5.S0.Conventions.PairedRadixAddresses.family
   realizationSource := none
   generated := false
@@ -131,7 +131,7 @@ set_option maxRecDepth 1024 in
 noncomputable def audit :
     Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
       address_formulas (Realization signature) Unit Unit where
-  unitName := `_root_.PairedRadixAddresses.address_formulas.__information_unit
+  unitName := `PairedRadixAddresses.address_formulas.__information_unit
   realizationName := `Reg.D5.S0.Conventions.PairedRadixAddresses.Address.family
   realizationSource := none
   generated := false
@@ -142,7 +142,7 @@ noncomputable def audit :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ b p => (flat b p).val) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -205,7 +205,7 @@ set_option maxRecDepth 1024 in
 noncomputable def audit :
     Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
       interleaved_has_adjacent_ones (Realization signature) Unit Unit where
-  unitName := `_root_.PairedRadixAddresses.interleaved_has_adjacent_ones.__information_unit
+  unitName := `PairedRadixAddresses.interleaved_has_adjacent_ones.__information_unit
   realizationName := `Reg.D5.S0.Conventions.PairedRadixAddresses.Adjacency.family
   realizationSource := none
   generated := false
@@ -216,7 +216,7 @@ noncomputable def audit :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ _ w => w &&& (w >>> 1)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -281,7 +281,7 @@ set_option maxRecDepth 1024 in
 noncomputable def audit :
     Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
       dephase_support (Realization signature) Unit Unit where
-  unitName := `_root_.PairedRadixAddresses.dephase_support.__information_unit
+  unitName := `PairedRadixAddresses.dephase_support.__information_unit
   realizationName := `Reg.D5.S0.Conventions.PairedRadixAddresses.Support.family
   realizationSource := none
   generated := false
@@ -292,7 +292,8 @@ noncomputable def audit :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature
+    (fun _ i o => dephase (A := Nat) (fun w => if i = w then 1 else 0) o) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -368,7 +369,7 @@ def family : Registration arena (type_of% @dephase_projection) where
 noncomputable def audit :
     Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
       (@dephase_projection) (Realization signature) Unit Unit where
-  unitName := `_root_.PairedRadixAddresses.dephase_projection.__information_unit
+  unitName := `PairedRadixAddresses.dephase_projection.__information_unit
   realizationName := `Reg.D5.S0.Conventions.PairedRadixAddresses.Projection.family
   realizationSource := none
   generated := false
@@ -379,7 +380,7 @@ noncomputable def audit :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ p => @dephase p.1 p.2) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
