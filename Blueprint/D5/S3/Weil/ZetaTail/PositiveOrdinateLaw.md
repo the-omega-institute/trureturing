@@ -30,7 +30,7 @@ The exact RiemannHypothesis input proves that the reference measure is a probabi
 
 The proof identifies the right-closed interval mass of the counting measure with Ncount, including analytic multiplicities. The actual positive spectrum agrees with this measure after restriction and reweighting. The zeroth centered Li kernel sums to M/2 on the positive ordinates, so the weight normalizes the measure. The limiting counts at x and 2x give the two-sided dyadic estimates. On the strict tail the weighted readout kernel lies between 1/M and 2/M times the kernel of the dyadic logarithmic moment theorem.
 
-The frozen riemannHypothesis from D5.S3.Zeros.GRH gives Re(ρ) = 1/2 for each counted strip zero. This identifies the critical-line coordinates in the positive-spectrum Li kernel. The recovery modulus also uses the survival observation and a transport argument.
+The frozen riemannHypothesis from D5.S3.Zeros.GRH gives Re(ρ) = 1/2 for each counted strip zero. This identifies the critical-line coordinates in the positive-spectrum Li kernel.
 
 ## References
 

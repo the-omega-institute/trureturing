@@ -1,4 +1,3 @@
-using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.ZetaTail;
@@ -6,17 +5,11 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.ZetaTail;
 internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
 {
     private const string Gid = "D5/S3/Weil/ZetaTail/PositiveOrdinateLaw";
-    private const string DigestText =
+    private const string Digest =
         "The corrected positive zero spectrum has a sharp logarithmic moment threshold.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        DocumentHeader.Create(
-            GidRef.Create(Gid),
-            Generality.Instance,
-            GidRef.Create("D5/B/S3/Weil/ZetaTail/PositiveOrdinateLaw"),
-            new EvidenceMirror.Waiver(WaiverReason.Create("analytic-inequality")),
-            [],
-            Digest.Create(DigestText)),
+        Header(Gid, Digest),
         H("The logarithmic moment of the corrected positive zero spectrum"),
         Blocks(
             Describe.Lean(DescribeId.Create("positive-ordinate-reference-law"),
