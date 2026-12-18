@@ -106,7 +106,7 @@ edge. Hon et al. and Aharoni–Gorelik use the independent-target
 maximum with unrestricted inner dominators. In this witness the
 singleton dominators are already independent, so the unrestricted
 variant also has value one. [Caro–Lauri–Zarb, 2022](https://doi.org/10.1016/j.disc.2022.112920) ·
-[Caro–Lauri–Zarb §2.1, items 14–15](https://arxiv.org/abs/2105.02496v3) ·
+[Caro–Lauri–Zarb §2, proof of Theorem 2.3, items 14–15, p. 7](https://arxiv.org/pdf/2105.02496v3#page=7) ·
 [Hon et al., Definition 1](https://arxiv.org/abs/1304.6450v1) ·
 [Aharoni–Gorelik, §1](https://arxiv.org/abs/1709.09889v1)
 
