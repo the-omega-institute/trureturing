@@ -19,9 +19,10 @@ internal sealed class EdgeGoldenDocument : IScribeDocumentDefinition
                 "right map t -> 1 + t / lam. " +
                 "This module classifies the vertices when lam is a root of X^2 + X - 1, the " +
                 "constant (sqrt 5 - 1) / 2 and its conjugate -(1 + sqrt 5) / 2 over the reals. " +
-                "There lam (1 + lam) = 1, so lam is a unit of Z[lam], and both maps act on " +
-                "integer coordinates by matrices of determinant a unit; reading a vertex " +
-                "backward introduces no denominators.")),
+                "There lam (1 + lam) = 1, so lam is a unit of Z[lam], and both maps are " +
+                "Moebius maps with matrices over Z[lam] of determinant lam, a unit; reading a " +
+                "vertex backward introduces no denominators (hand derivation; the compiled " +
+                "proof below makes this precise through the descent on integer coordinates).")),
             Describe.Lean(
                 DescribeId.Create("edge-golden"),
                 DeclarationHandle.Create(Module + "edgeVertex_golden"),
@@ -155,6 +156,31 @@ internal sealed class EdgeGoldenDocument : IScribeDocumentDefinition
                 "EdgeVertex, the only other closed-form classification is lam = 1 over the " +
                 "rationals, so this is the first constant outside the rationals whose vertex " +
                 "set is completely classified here.")),
+            Paragraph(Text(
+                "Relation to Stern polynomials (hand derivation, not compiled in this " +
+                "repository). The Stern polynomials of Klavzar, Milutinovic and Petr, Stern " +
+                "polynomials, Adv. in Appl. Math. 39 (2007) 86-95, are B_0 = 0, B_1 = 1, " +
+                "B_(2n) = x B_n and B_(2n+1) = B_n + B_(n+1). They satisfy B_(2^m + k) = " +
+                "B_(2^m - k) + x B_k for 0 <= k <= 2^m, by induction on m with k even and k " +
+                "odd. For a nonzero constant lam and mu = 1 / lam, the left map is t -> t / " +
+                "(mu + t) and the right map is t -> 1 + mu t; by the identity they send B_a(mu) " +
+                "/ B_b(mu), with a and b odd and a + b = 2^m, to B_a(mu) / B_(a + 2b)(mu) and " +
+                "to B_(2a + b)(mu) / B_b(mu), as long as no denominator vanishes (for instance " +
+                "in an ordered field with lam > 0). There the slopes reached from 1 in n steps " +
+                "are the B_a(mu) / B_b(mu) with a and b odd and a + b = 2^(n+1), and every such " +
+                "pair occurs. At a root lam of X^2 + X - 1, mu = 1 / lam = 1 + lam, the golden " +
+                "ratio for the positive root. So over an ordered field with lam the positive " +
+                "root, the theorem says: the positive elements a + b lam with rational a and b " +
+                "are exactly the ratios B_a(1 + lam) / B_b(1 + lam) with a and b odd and a + b " +
+                "a power of two. The identity was checked by exact computation outside the " +
+                "repository for m <= 10 and all 0 <= k <= 2^m, and the description of the " +
+                "slopes reached in n steps was checked by exact computation in Q(sqrt 5) at " +
+                "the positive root for n <= 10. Extent read of that paper: the abstract, the " +
+                "definition and the sentence on the value B_n(2) = n, in a text extracted from " +
+                "a preprint scan, read by an assistant and not opened for this text. No " +
+                "statement about values of Stern polynomials at the golden ratio was found in " +
+                "that extent; a wider literature check in this direction (Stern polynomials, " +
+                "q-deformed rationals) is not part of the recorded scope.")),
             Paragraph(Text(
                 "Literature. Stance: suspected-novel within the scope searched; the tree itself " +
                 "is attested in the literature. Not finding a statement in this scope does not " +
