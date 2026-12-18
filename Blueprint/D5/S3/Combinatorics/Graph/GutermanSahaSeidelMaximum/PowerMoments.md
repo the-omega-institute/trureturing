@@ -16,9 +16,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/GutermanSahaSeidelMaximum/PowerMoment
 
 *Commentary.*
 
-Let n ≥ 2 be a natural number, p > 2 a real number and M = n − 1. For a real tuple indexed by Fin n, assume that every coordinate t lies in [0,M], the sum of the coordinates is at least 2M and the sum of their squares is nM. Then the sum of their p-th powers is at most M to the p plus M, with equality exactly when every coordinate lies in {1,M}.
+Let n ≥ 2 be a natural number, p > 2 a real number and M = n − 1. For a nonnegative real tuple indexed by Fin n, assume that the sum of the coordinates is at least 2M and the sum of their squares is nM. Then the sum of their p-th powers is at most M to the p plus M, with equality exactly when every coordinate lies in {1,M}.
 
-At order two the squared moment forces both coordinates to be one. For M > 1, interpolate x to the p by a quadratic q that matches value and slope at 1 and value at M. Twice applying Rolle between 1 and M shows that the quadratic coefficient a satisfies 2a > p, so the linear coefficient p − 2a is negative.
+For a fixed coordinate tᵢ, summing (tⱼ−1)² over j ≠ i and using the two moments gives (tᵢ−M)(tᵢ+M−2) ≤ 0. If tᵢ > M ≥ 1, both factors are positive, so every coordinate is at most M. At order two this cap and the second moment force both coordinates to be one.
+
+For M > 1, interpolate x to the p by a quadratic q that matches value and slope at 1 and value at M. Twice applying Rolle between 1 and M shows that the quadratic coefficient a satisfies 2a > p, so the linear coefficient p − 2a is negative.
 
 At any other t in [0,M], subtract a multiple of (x−1)²(x−M) from the interpolation error so that the difference also vanishes at t. Repeated Rolle, using the double zero at 1, identifies six times that multiple with the strictly positive third derivative at a positive point. Thus q strictly majorizes x to the p away from the nodes. For t = 0 the first Rolle step uses continuity at zero and differentiates only at positive points.
 

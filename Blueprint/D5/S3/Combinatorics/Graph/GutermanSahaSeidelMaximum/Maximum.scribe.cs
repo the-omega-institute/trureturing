@@ -6,7 +6,7 @@ internal sealed class GutermanSahaMaximumDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/GutermanSahaSeidelMaximum/Maximum.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/gutermansaha2026seidel");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/gutermansaha2026seidel");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For real p > 2 the p-Seidel maximum is (n−1) to the p plus n−1. The maximizing graphs are exactly the complete bipartite graphs and the unions of two disjoint cliques, allowing empty parts.",
@@ -36,7 +36,7 @@ internal sealed class GutermanSahaMaximumDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("For every natural n ≥ 2, every real p > 2 and every simple graph G on Fin n, the p-Seidel energy is at most (n−1) to the p plus n−1. Equality is equivalent to diagonal sign switching up to global sign. It is also equivalent to membership in the two graph families. The complete graph attains the bound for each n and p, so this is the maximum in the paper's domain of graphs with at least one edge as well. Intersect the two families with that domain to recover its maximizing graphs.")),
-                    Paragraph(Text("Each Seidel row has n−1 entries of absolute value one and diagonal zero. A largest absolute coordinate of a real eigenvector bounds the absolute eigenvalue by n−1. The trace of the square gives second moment n(n−1). The first moment bound 2(n−1) is Haemers' conjectured inequality, proved by Akbari, Einollahzadeh, Karkhaneei and Nematollahi and restated as Guterman and Saha's Theorem 2.1. The proof here uses Einollahzadeh's entrywise trace-norm argument, with positive and negative spectral parts, Gram Cauchy–Schwarz and Schur positivity.")),
+                    Paragraph(Text("Each Seidel row has n−1 entries of absolute value one and diagonal zero. The trace of the square gives second moment n(n−1). The first moment bound 2(n−1) is Haemers' conjectured inequality, proved by Akbari, Einollahzadeh, Karkhaneei and Nematollahi and restated as Guterman and Saha's Theorem 2.1. The proof here uses Einollahzadeh's entrywise trace-norm argument, with positive and negative spectral parts, Gram Cauchy–Schwarz and Schur positivity. The two moments also bound each absolute eigenvalue by n−1.")),
                     Paragraph(Text("The strict Hermite moment comparison forces every absolute eigenvalue at equality to be either 1 or n−1. The second moment gives an eigenvalue of absolute value n−1. At a largest coordinate of its eigenvector, equality in the row bound forces all absolute coordinates to agree. Normalizing gives a sign vector, and equality in each row then determines every off-diagonal sign.")),
                     Paragraph(Text("Conversely, conjugation by the diagonal involution D preserves the roots of the characteristic polynomial. The signed matrix ε(J−I) has roots ε(n−1) once and −ε with multiplicity n−1. Its energy therefore equals the bound. Reading adjacency from the off-diagonal entries recovers the two graph families."))),
                 DescribeRole.Theorem,

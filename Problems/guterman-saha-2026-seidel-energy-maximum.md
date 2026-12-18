@@ -40,10 +40,11 @@ equality spectrum are separate mathematical obligations.
 The first absolute moment is at least 2(n−1), by the inequality
 conjectured by Haemers and proved by Akbari and coauthors. The Lean
 proof uses the positive and negative spectral parts and Einollahzadeh's
-hollow-matrix trace-norm inequality. The second moment is n(n−1), and
-each absolute eigenvalue is at most n−1. Strict Hermite interpolation
-between 1 and n−1 forces the equality spectrum to use these nodes.
-Order two follows directly from the second moment and the row bound.
+hollow-matrix trace-norm inequality. The second moment is n(n−1).
+Together the two moments bound each absolute eigenvalue by n−1.
+Strict Hermite interpolation between 1 and n−1 forces the equality
+spectrum to use these nodes.
+Order two follows from the second moment and the coordinate cap.
 Equality in the absolute-coordinate argument recovers the signed
 switching form, and diagonal similarity proves the converse.
 [Haemers inequality](https://arxiv.org/pdf/1901.06692v1#page=2) · [Trace norm](https://arxiv.org/pdf/2309.14958v2#page=5)
@@ -65,6 +66,15 @@ dossier. The paper's question and the full target are recorded in [#45576](https
 
 The four-slot registration and current binding evidence are tracked in
 [#45581](https://github.com/the-omega-institute/trureturing/issues/45581).
+
+## ASSUMED-UNVERIFIED
+
+Worldwide priority for the complete fixed-order characterization remains
+unverified. The preregistration records a bounded search of arXiv,
+inspected related and citing papers, Crossref title and author results,
+and repository sources and issues. Those searches found no prior complete
+answer for every real p > 2. The OpenAlex citation-detail query was
+rate-limited. [Search scope](https://github.com/the-omega-institute/trureturing/issues/45576)
 
 ## Triage
 

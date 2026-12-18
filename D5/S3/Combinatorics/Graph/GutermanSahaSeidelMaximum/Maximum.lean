@@ -196,13 +196,6 @@ private theorem row_bound {n : ℕ} (G : SimpleGraph (Fin n))
   · rw [← row_abs_sum G i, sum_mul]
     exact sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hi j) (abs_nonneg _)
 
-private theorem eigenvalue_bound {n : ℕ} (G : SimpleGraph (Fin n)) (k : Fin n) :
-    |(seidel_hermitian G).eigenvalues k| ≤ (n : ℝ) - 1 := by
-  obtain ⟨v, hv, hev⟩ := eigenvector G k
-  obtain ⟨i, hi, hmax⟩ := max_coordinate hv
-  obtain ⟨hlo, hhi⟩ := row_bound G hmax (hev i)
-  exact le_of_mul_le_mul_right (hlo.trans hhi) hi
-
 private theorem sign_of_abs_one {x : ℝ} (hx : |x| = 1) : x = 1 ∨ x = -1 := by
   rcases le_total 0 x with h | h
   · exact Or.inl (by simpa [abs_of_nonneg h] using hx)
@@ -385,7 +378,7 @@ theorem result {n : ℕ} (hn : 2 ≤ n) {p : ℝ} (hp : 2 < p) (G : SimpleGraph 
     rw [pEnergy, (seidel_hermitian G).roots_charpoly_eq_eigenvalues, Multiset.map_map]
     rfl
   have hmoment := power_sum_le hn hp (fun k => |(seidel_hermitian G).eigenvalues k|)
-    (fun _ => abs_nonneg _) (eigenvalue_bound G) (first_moment hn G) (second_moment G)
+    (fun _ => abs_nonneg _) (first_moment hn G) (second_moment G)
   have heq : pEnergy G p = ((n : ℝ) - 1)^p + ((n : ℝ) - 1) ↔ IsSignedSwitch G := by
     constructor
     · intro h

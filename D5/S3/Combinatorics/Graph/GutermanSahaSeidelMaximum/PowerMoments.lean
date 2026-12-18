@@ -130,19 +130,39 @@ private theorem hermite {M p : ℝ} (hM : 1 < M) (hp : 2 < p) :
     linarith [mul_neg_of_pos_of_neg (show 0 < k by linarith) hden]
   exact ⟨hstrict.le, by simp [h₁, hM', hstrict.ne]⟩
 
-/-- The first two moments and the coordinate bound force the sharp power-sum bound.
-Equality forces the absolute values to lie at the interpolation nodes. -/
+/-- The first two moments force the sharp power-sum bound for nonnegative coordinates.
+Equality forces the coordinates to lie at the interpolation nodes. -/
 theorem power_sum_le {n : ℕ} (hn : 2 ≤ n) {p : ℝ} (hp : 2 < p)
-    (t : Fin n → ℝ) (h₀ : ∀ i, 0 ≤ t i) (h₁ : ∀ i, t i ≤ (n : ℝ) - 1)
+    (t : Fin n → ℝ) (h₀ : ∀ i, 0 ≤ t i)
     (hm₁ : 2*((n : ℝ) - 1) ≤ ∑ i, t i)
     (hm₂ : (∑ i, t i ^ 2) = (n : ℝ)*((n : ℝ) - 1)) :
     (∑ i, t i ^ p) ≤ ((n : ℝ) - 1)^p + ((n : ℝ) - 1) ∧
       ((∑ i, t i ^ p) = ((n : ℝ) - 1)^p + ((n : ℝ) - 1) ↔
         ∀ i, t i = 1 ∨ t i = (n : ℝ) - 1) := by
   classical
+  let M : ℝ := (n : ℝ) - 1
+  have hcap (i : Fin n) : t i ≤ M := by
+    have hsum : (∑ j, (t j - 1)^2) = (∑ j, t j ^ 2) - 2*(∑ j, t j) + (n : ℝ) := by
+      simp_rw [show ∀ x : ℝ, (x - 1)^2 = x^2 - 2*x + 1 by intro x; ring,
+        sum_add_distrib, sum_sub_distrib, ← mul_sum]
+      simp
+    have hrest : 0 ≤ ∑ j ∈ univ.erase i, (t j - 1)^2 :=
+      sum_nonneg fun j _ => sq_nonneg (t j - 1)
+    have hsplit := sum_erase_add univ (fun j => (t j - 1)^2) (mem_univ i)
+    rw [hsum, hm₂] at hsplit
+    have hproduct : (t i - M)*(t i + M - 2) ≤ 0 := by
+      dsimp [M]
+      nlinarith only [hm₁, hrest, hsplit]
+    have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    have hM : 1 ≤ M := by dsimp [M]; linarith
+    by_contra! hi
+    exact (not_lt_of_ge hproduct) (mul_pos (sub_pos.mpr hi) (by linarith))
   by_cases htwo : n = 2
   · subst n
-    have hbound (i : Fin 2) : t i ≤ 1 := by have hi := h₁ i; norm_num at hi; exact hi
+    have hbound (i : Fin 2) : t i ≤ 1 := by
+      have hi := hcap i
+      norm_num [M] at hi
+      exact hi
     have ht : ∀ i, t i = 1 := by
       have hle : ∀ i ∈ (univ : Finset (Fin 2)), t i ^ 2 ≤ (1 : ℝ) :=
         fun i _ => by simpa using pow_le_pow_left₀ (h₀ i) (hbound i) 2
@@ -153,13 +173,12 @@ theorem power_sum_le {n : ℕ} (hn : 2 ≤ n) {p : ℝ} (hp : 2 < p)
       have hi := (sum_eq_sum_iff_of_le hle).mp hsum i (mem_univ i)
       nlinarith [h₀ i]
     norm_num [ht]
-  · let M : ℝ := (n : ℝ) - 1
-    have hn' : 2 < (n : ℝ) := by exact_mod_cast (show 2 < n by omega)
+  · have hn' : 2 < (n : ℝ) := by exact_mod_cast (show 2 < n by omega)
     have hM : 1 < M := by dsimp [M]; linarith
     have hc : (n : ℝ) = M+1 := by dsimp [M]; ring
     obtain ⟨a, hb, hqM, hq⟩ := hermite hM hp
     let q (x : ℝ) := 1+p*(x-1)+a*(x-1)^2
-    have hle (i : Fin n) : t i ^ p ≤ q (t i) := (hq _ (h₀ i) (h₁ i)).1
+    have hle (i : Fin n) : t i ^ p ≤ q (t i) := (hq _ (h₀ i) (hcap i)).1
     have hsum : (∑ i, q (t i)) = M^p + M + (p-2*a)*((∑ i, t i)-2*M) := by
       have hterm (x : ℝ) : q x = a*x^2 + (p-2*a)*x + (1-p+a) := by dsimp [q]; ring
       simp_rw [hterm, sum_add_distrib, ← mul_sum]
@@ -179,7 +198,7 @@ theorem power_sum_le {n : ℕ} (hn : 2 ≤ n) {p : ℝ} (hp : 2 < p)
     · intro heq i
       have htotal : (∑ i, t i ^ p) = ∑ i, q (t i) :=
         le_antisymm hsumle (heq ▸ hub)
-      exact (hq _ (h₀ i) (h₁ i)).2.mp
+      exact (hq _ (h₀ i) (hcap i)).2.mp
         ((sum_eq_sum_iff_of_le fun j _ => hle j).mp htotal i (mem_univ i))
     · intro hnodes
       have hmoment : (∑ i, (t i ^ 2 + M)) = (M+1)*(∑ i, t i) := by
@@ -194,7 +213,7 @@ theorem power_sum_le {n : ℕ} (hn : 2 ≤ n) {p : ℝ} (hp : 2 < p)
         ring
       calc
         (∑ i, t i ^ p) = ∑ i, q (t i) :=
-          sum_congr rfl fun i _ => (hq _ (h₀ i) (h₁ i)).2.mpr (hnodes i)
+          sum_congr rfl fun i _ => (hq _ (h₀ i) (hcap i)).2.mpr (hnodes i)
         _ = M^p + M := by simp [hsum, ht]
 
 end D5.S3.Combinatorics.Graph.GutermanSahaSeidelMaximum
