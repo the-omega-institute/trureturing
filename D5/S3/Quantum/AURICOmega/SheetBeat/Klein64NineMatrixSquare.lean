@@ -189,7 +189,7 @@ private theorem signTable_diagPart (M Z : Mat) (hM : Mᵀ * M = 1) (hE : IsSignT
 def gate (g : Fin 64) : Mat := throat * gateMatrix g
 
 /-- The 64 gates as exact rational tables; equal to `gate` entry by entry. -/
-private def gateTable : Fin 64 → Mat := ![
+def gateTable : Fin 64 → Mat := ![
     !![0, 0, 0, 1; 1, 0, 0, 0; 0, 0, -1, 0; 0, 1, 0, 0],
     !![1/2, 1/2, 1/2, 1/2; 1/2, 1/2, -1/2, -1/2; -1/2, 1/2, -1/2, 1/2; -1/2, 1/2, 1/2, -1/2],
     !![-1/2, 1/2, -1/2, 1/2; 1/2, -1/2, -1/2, 1/2; -1/2, -1/2, -1/2, -1/2; 1/2, 1/2, -1/2, -1/2],
@@ -257,11 +257,11 @@ private def gateTable : Fin 64 → Mat := ![
 ]
 
 set_option maxRecDepth 8192 in
-private theorem gate_eq_table : ∀ g : Fin 64, gate g = gateTable g := by
+theorem gate_eq_table : ∀ g : Fin 64, gate g = gateTable g := by
   decide +kernel
 
 set_option maxRecDepth 8192 in
-private theorem table_orthogonal : ∀ g : Fin 64, (gateTable g)ᵀ * gateTable g = 1 := by
+theorem table_orthogonal : ∀ g : Fin 64, (gateTable g)ᵀ * gateTable g = 1 := by
   decide +kernel
 
 set_option maxRecDepth 8192 in
