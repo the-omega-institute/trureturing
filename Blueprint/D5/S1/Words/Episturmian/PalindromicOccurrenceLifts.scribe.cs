@@ -23,7 +23,7 @@ internal sealed class PalindromicOccurrenceLiftsDocument : IScribeDocumentDefini
             Node("address-occurrence-step", "address_occurrence_step", "The boundary and interior lifts carry starts by zero and the first child weight in original-word coordinates, respectively.", DescribeRole.Theorem, AssessedProvenance.FromRepo()),
             Node("address-child-at-cut", "address_child_at_cut", "The first child is selected exactly when the parent offset is below its weight. The other branch subtracts that weight and uses the parent letter.", DescribeRole.Theorem, AssessedProvenance.FromRepo()),
             Node("extendedmu-boundary-step", "extendedMu_boundary_step", "Extending an elementary boundary lift to the original word adds the next marker image in the prescribed conjugate position.", DescribeRole.Theorem, AssessedProvenance.FromRepo()),
-            Node("extendedmu-interior-trim", "extendedMu_interior_trim", "Extending a non-marker interior lift trims one first-child image length from each end of the expanded palindrome.", DescribeRole.Theorem, AssessedProvenance.FromRepo()))));
+            Node("extendedmu-interior-trim", "extendedMu_interior_trim", "Extending a non-marker interior lift trims one first-child image length from each end of the expanded word.", DescribeRole.Theorem, AssessedProvenance.FromRepo()))));
 
     private static DocumentBlock Node(string id, string declaration, string prose,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(

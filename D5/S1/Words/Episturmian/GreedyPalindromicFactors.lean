@@ -466,18 +466,6 @@ theorem crochemoreStep_spec (Delta : Nat → Fin d) (i : Nat)
       change i + ((central Delta (t+1)).length - 2*r) = i + p.length
       omega
 
-/-- At cut zero both rules take the first letter and advance by one. -/
-theorem greedy_steps_at_zero (Delta : Nat → Fin d) (hex : ∃ n, 0 < weight Delta n) :
-    zivLempelStep Delta 0 hex = ([Delta 0], 1) ∧
-      crochemoreStep Delta 0 hex = ([Delta 0], 1) := by
-  have hweight : 0 < weight Delta 0 := mu_length_pos Delta 0 (Delta 0)
-  have hk : leastLevel Delta 0 hex = 0 :=
-    Nat.eq_zero_of_le_zero ((leastLevel_le_iff Delta 0 0 hex).mpr hweight)
-  have hcentral : central Delta 1 = [Delta 0] := by
-    simpa only [central, List.nil_append] using
-      palClosure_of_palindrome [Delta 0] (List.Palindrome.singleton (Delta 0))
-  simp [zivLempelStep, crochemoreStep, hk, firstFailedSubtraction, centralSlice, hcentral]
-
 /-- Iterate a factor rule by starting at cut zero and taking the next cut. -/
 def factorCuts {α : Type} (step : Nat → List α × Nat) : Nat → Nat
   | 0 => 0
