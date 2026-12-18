@@ -4,13 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: If lam is an algebraic integer of degree n whose real conjugates, lam included, are all less than 1 and whose numbers r1 of real embeddings and r2 = (n - r1)/2 of pairs of non-real conjugates satisfy c^r2 <= 4^r1 with c = 3011/96 + 581 sqrt(249)/288, about 63.198, in particular whenever r1 >= 3 r2, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; the proof bounds the norm of the algebraic integer x = g^2 (1 - g^2), g the generator of Q(lam): each real place contributes at most 1/4, so some complex place contributes N^2 W >= c with N = |y|^2 and W = (N + 1)^2 - 4 (Re y)^2, and then y lies in the region of the right half-plane criterion or of the left half-plane criterion in radius form; c is the maximum of N^2 (4 - N)(3N - 2) and the supremum of N^2 W over the non-real y covered by neither criterion. -/
+   digest: Let lam be a real number of degree n over Q, R the number of ring homs Q(lam) -> R, g the generator of Q(lam), x = g^2 (1 - g^2) and c = 3011/96 + 581 sqrt(249)/288, about 63.198. If R < n and c^(n - R) P^2 <= N(x)^2, with P the product of the values of x under the ring homs to R and N the norm to Q, the rational starts reaching 1 or 2 on the mirror line are exactly those of the trivial list; R < n makes lam algebraic with R = r1 real places and n - R = 2 r2, r2 >= 1, and forces x != 0, the product formula |N(x)| = |P| Q with Q the product of w(x)^2 over the complex places turns the second hypothesis into c^r2 <= Q, so some complex place has w(x)^2 = N^2 W >= c with N = |y|^2, W = (N + 1)^2 - 4 (Re y)^2 and y = sigma g, and then y lies in the region of the right half-plane criterion or of the left half-plane criterion in radius form; c is the maximum of N^2 (4 - N)(3N - 2) and the supremum of N^2 W over the non-real y covered by neither criterion. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConeCriterion
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -21,22 +20,22 @@ import Mathlib.Tactic.Ring
 /-!
 The mirror-line reading `mirrorStep lam` of `MirrorLineAddress` has the trivial list: the rational
 starts reaching `1` or `2` are `q = 1` and the solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. The
-frozen criteria give the trivial list for one conjugate `y = σ lam` in a region: `lam ≤ 0` or a
-real `y < -1` (`mirrorStep_hits_iff`), a non-real `y` with `Re y > 0` and `3/2 ≤ |y|² - Re y`
-(`mirrorStep_hits_iff_of_right` of `MirrorConeCriterion`), and `Re y ≤ 0` with
-`1 + 2 |y| < 2 |y|³` (`mirrorStep_hits_iff_of_left` of `MirrorCubicIntegers`).
+frozen half-plane criteria give the trivial list for one non-real conjugate `y = σ lam` in a
+region: `Re y > 0` and `3/2 ≤ |y|² - Re y` (`mirrorStep_hits_iff_of_right` of
+`MirrorConeCriterion`), and `Re y ≤ 0` with `1 + 2 |y| < 2 |y|³` (`mirrorStep_hits_iff_of_left` of
+`MirrorCubicIntegers`).
 
-`mirrorStep_hits_iff_of_real_count` states the trivial list for algebraic integers `lam` of
-degree `n` whose real conjugates are all below `1` and whose number `r₁` of real embeddings
-satisfies `c ^ (n - r₁) ≤ 16 ^ r₁` with `c = 3011/96 + 581 √249 / 288`. With `r₂` the number of
-pairs of non-real conjugates, `n - r₁ = 2 r₂`, so the condition reads `c ^ r₂ ≤ 4 ^ r₁`; it holds
-when `3 r₂ ≤ r₁` because `1 ≤ c < 64`. With `g` the generator of `ℚ⟮lam⟯` and `0 < lam`, either a
-real conjugate lies below `-1` or every real conjugate lies in `(-1, 1)`. In the second case
-`x = g² (1 - g²)` is a non-zero algebraic integer, so the product of its absolute values over the
-archimedean places is at least `1`. A real place contributes at most `1/4`, a complex place with
-`y = σ g` contributes `N² W` with `N = |y|²` and `W = (N + 1)² - 4 (Re y)²`. Counting gives a
-complex place with `N² W ≥ c`, where `c` is the maximum of `N² (4 - N) (3 N - 2)`, and the core
-inequality puts such a `y` in the region of the right or of the left half-plane criterion.
+`mirrorStep_hits_iff_of_real_places` states the trivial list through the norm and the real
+embeddings. Let `n` be the degree of `lam` over `ℚ`, `R` the number of ring homs `ℚ⟮lam⟯ →+* ℝ`,
+`g` the generator of `ℚ⟮lam⟯`, `x = g² (1 - g²)` and `c = 3011/96 + 581 √249 / 288`. The
+hypotheses are `R < n` and `c ^ (n - R) P² ≤ N(x)²`, where `P` is the product of the values of `x`
+under the ring homs to `ℝ` and `N` is the norm to `ℚ`. The first makes `lam` algebraic, so `R` is
+the number `r₁` of real places and `n - R = 2 r₂` with `r₂ ≥ 1` complex places; it also forces
+`x ≠ 0`. The product formula gives `|N(x)| = |P| Q` with `Q` the product of `w(x)²` over the
+complex places `w`, so the second hypothesis reads `c ^ r₂ ≤ Q`, and some complex place has
+`w(x)² ≥ c`. With `y = σ g` at that place, `w(x)² = |y|⁴ W` with `W = (|y|² + 1)² - 4 (Re y)²`.
+The constant `c` is the maximum over real `t` of `t² (4 - t) (3 t - 2)`, and the core inequality
+puts `y` in the region of the right or of the left half-plane criterion.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.MirrorRealPlaces
@@ -140,172 +139,109 @@ private theorem isReal_of_im_gen {lam : ℝ} (φ : ℚ⟮lam⟯ →+* ℂ)
   ext z
   exact congrArg (fun F => F z) hA
 
-/-- **Real-count theorem.** If `lam` is an algebraic integer, every real conjugate of `lam`
-(every image under an embedding `ℚ⟮lam⟯ →+* ℝ`, `lam` itself included) is less than `1`, and the
-number `r₁` of these embeddings satisfies `c ^ (n - r₁) ≤ 16 ^ r₁` with
-`c = 3011/96 + 581 √249 / 288` for the degree `n` of `lam`, the rational starts reaching `1` or `2`
-under `mirrorStep lam` are exactly `q = 1` and the solutions of
-`4 * (-2) ^ k * (q - 1) = q + 2`. -/
-theorem mirrorStep_hits_iff_of_real_count {lam : ℝ} (hint : IsIntegral ℤ lam)
-    (hcount : (3011 / 96 + 581 * √249 / 288 : ℝ) ^
-        ((minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ)) ≤ 16 ^ Nat.card (ℚ⟮lam⟯ →+* ℝ))
-    (hreal : ∀ σ : ℚ⟮lam⟯ →+* ℝ, σ (AdjoinSimple.gen ℚ lam) < 1) (q : ℚ) :
+/-- The ring homs `K →+* ℝ` are the real embeddings `K →+* ℂ`: compose with `ℂ`, and back through
+the real part. -/
+private def realEmbeddingsEquiv (K : Type*) [Field K] :
+    (K →+* ℝ) ≃ {φ : K →+* ℂ // ComplexEmbedding.IsReal φ} where
+  toFun f := ⟨Complex.ofRealHom.comp f, by
+    rw [ComplexEmbedding.isReal_iff]; ext z; simp [ComplexEmbedding.conjugate_coe_eq]⟩
+  invFun φ := φ.2.embedding
+  left_inv f := by ext z; rfl
+  right_inv φ := Subtype.ext (by ext z; exact ComplexEmbedding.IsReal.coe_embedding_apply φ.2 z)
+
+/-- **Real-places theorem.** Let `n` be the degree of `lam` over `ℚ`, `R` the number of ring homs
+`ℚ⟮lam⟯ →+* ℝ`, `g` the generator of `ℚ⟮lam⟯` and `x = g ^ 2 (1 - g ^ 2)`. If `R < n` and
+`c ^ (n - R) (∏ σ, σ x) ^ 2 ≤ N(x) ^ 2` with `c = 3011/96 + 581 √249 / 288` and `N` the norm from
+`ℚ⟮lam⟯` to `ℚ`, the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly
+`q = 1` and the solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. -/
+theorem mirrorStep_hits_iff_of_real_places {lam : ℝ}
+    (hcx : Nat.card (ℚ⟮lam⟯ →+* ℝ) < (minpoly ℚ lam).natDegree)
+    (hprod : (3011 / 96 + 581 * √249 / 288 : ℝ) ^
+          ((minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ)) *
+        (∏ᶠ σ : ℚ⟮lam⟯ →+* ℝ,
+          σ (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2))) ^ 2 ≤
+        ((Algebra.norm ℚ
+          (AdjoinSimple.gen ℚ lam ^ 2 * (1 - AdjoinSimple.gen ℚ lam ^ 2)) : ℚ) : ℝ) ^ 2)
+    (q : ℚ) :
     (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
       q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2 := by
-  rcases le_or_gt lam 0 with hl | hl
-  · exact mirrorStep_hits_iff (Or.inl hl) q
-  by_cases hneg : ∃ σ : ℚ⟮lam⟯ →+* ℝ, σ (AdjoinSimple.gen ℚ lam) < -1
-  · exact mirrorStep_hits_iff (Or.inr hneg) q
-  push Not at hneg
+  classical
   -- the number field
-  have hQ : IsIntegral ℚ lam := hint.tower_top
+  have hQ : IsIntegral ℚ lam := by
+    by_contra h; rw [minpoly.eq_zero h] at hcx; simp at hcx
   have : FiniteDimensional ℚ ℚ⟮lam⟯ := IntermediateField.adjoin.finiteDimensional hQ
   have : NumberField ℚ⟮lam⟯ := ⟨⟩
   have hgen : ((AdjoinSimple.gen ℚ lam : ℚ⟮lam⟯) : ℝ) = lam := AdjoinSimple.coe_gen ℚ lam
-  -- real embeddings take values in `(-1, 1)`
-  have hval : ∀ σ : ℚ⟮lam⟯ →+* ℝ, -1 < σ (AdjoinSimple.gen ℚ lam) ∧
-      σ (AdjoinSimple.gen ℚ lam) < 1 := by
-    intro σ
-    refine ⟨?_, hreal σ⟩
-    rcases (hneg σ).lt_or_eq with h | h
-    · exact h
-    · exfalso
-      have h0 : σ (AdjoinSimple.gen ℚ lam + 1) = σ 0 := by
-        rw [map_add, map_one, map_zero, ← h]; ring
-      have h1 := congrArg (fun z : ℚ⟮lam⟯ => (z : ℝ)) (σ.injective h0)
-      simp only [IntermediateField.coe_add, IntermediateField.coe_one,
-        IntermediateField.coe_zero, hgen] at h1
-      linarith
-  have hlam1 : lam < 1 := by
-    have := hreal (IntermediateField.val ℚ⟮lam⟯).toRingHom
-    simpa using this
-  -- counting: `c ^ r₂ ≤ 4 ^ r₁`
-  set c : ℝ := 3011 / 96 + 581 * √249 / 288 with hcdef
-  have hc1 : 1 ≤ c := by have := Real.sqrt_nonneg 249; rw [hcdef]; linarith
+  -- counting: `n - R = 2 r₂` and `1 ≤ r₂`
+  have hR : Nat.card (ℚ⟮lam⟯ →+* ℝ) = nrRealPlaces ℚ⟮lam⟯ := by
+    rw [Nat.card_congr (realEmbeddingsEquiv _), Nat.card_eq_fintype_card, card_real_embeddings]
   have hrank := card_add_two_mul_card_eq_rank ℚ⟮lam⟯
   rw [IntermediateField.adjoin.finrank hQ] at hrank
-  have hc : Nat.card (ℚ⟮lam⟯ →+* ℝ) ≤ nrRealPlaces ℚ⟮lam⟯ := by
-    classical
-    rw [← card_real_embeddings, ← Nat.card_eq_fintype_card]
-    refine Nat.card_le_card_of_injective
-      (fun f => (⟨Complex.ofRealHom.comp f, by
-        rw [ComplexEmbedding.isReal_iff]; ext z; simp [ComplexEmbedding.conjugate_coe_eq]⟩ :
-          {φ : ℚ⟮lam⟯ →+* ℂ // ComplexEmbedding.IsReal φ})) ?_
-    intro f f' h
-    ext z
-    have := congrArg (fun φ : {φ : ℚ⟮lam⟯ →+* ℂ // ComplexEmbedding.IsReal φ} => φ.1 z) h
-    simpa using this
-  have hdeg : 0 < (minpoly ℚ lam).natDegree := minpoly.natDegree_pos hQ
-  have h3 : c ^ nrComplexPlaces ℚ⟮lam⟯ ≤ 4 ^ nrRealPlaces ℚ⟮lam⟯ := by
-    have hsub : 2 * nrComplexPlaces ℚ⟮lam⟯ ≤
-        (minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ) := by omega
-    have h2 : (c ^ nrComplexPlaces ℚ⟮lam⟯) ^ 2 ≤ (4 ^ nrRealPlaces ℚ⟮lam⟯ : ℝ) ^ 2 :=
-      calc (c ^ nrComplexPlaces ℚ⟮lam⟯) ^ 2 = c ^ (2 * nrComplexPlaces ℚ⟮lam⟯) := by
-            rw [← pow_mul, mul_comm]
-        _ ≤ c ^ ((minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ)) :=
-            pow_le_pow_right₀ hc1 hsub
-        _ ≤ 16 ^ Nat.card (ℚ⟮lam⟯ →+* ℝ) := hcount
-        _ ≤ 16 ^ nrRealPlaces ℚ⟮lam⟯ := pow_le_pow_right₀ (by norm_num) hc
-        _ = (4 ^ nrRealPlaces ℚ⟮lam⟯ : ℝ) ^ 2 := by
-            rw [← pow_mul, mul_comm, pow_mul]; norm_num
-    exact le_of_pow_le_pow_left₀ two_ne_zero (by positivity) h2
-  -- the element `x` and its norm
-  have hg : IsIntegral ℤ (AdjoinSimple.gen ℚ lam) := by
-    exact (isIntegral_algHom_iff ((IntermediateField.val ℚ⟮lam⟯).restrictScalars ℤ)
-      (IntermediateField.val ℚ⟮lam⟯).injective).mp (by simpa using hint)
+  have hexp : (minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ) =
+      2 * nrComplexPlaces ℚ⟮lam⟯ := by omega
+  have hr2 : 0 < nrComplexPlaces ℚ⟮lam⟯ := by omega
+  -- the element `x`
   obtain ⟨x, hxdef⟩ : ∃ x : ℚ⟮lam⟯, x = AdjoinSimple.gen ℚ lam ^ 2 *
       (1 - AdjoinSimple.gen ℚ lam ^ 2) := ⟨_, rfl⟩
-  have hxint : IsIntegral ℤ x := by
-    rw [hxdef]; exact (hg.pow 2).mul (isIntegral_one.sub (hg.pow 2))
   have hx0 : x ≠ 0 := by
     intro h
     have h1 := congrArg (IntermediateField.val ℚ⟮lam⟯) h
     have hv : (IntermediateField.val ℚ⟮lam⟯) (AdjoinSimple.gen ℚ lam) = lam := hgen
     rw [hxdef, map_mul, map_pow, map_sub, map_one, map_pow, map_zero, hv] at h1
-    have : 0 < lam ^ 2 * (1 - lam ^ 2) := mul_pos (by positivity) (by nlinarith)
-    linarith
-  have hnorm : (1 : ℝ) ≤ ((|Algebra.norm ℚ x| : ℚ) : ℝ) := by
-    let a : 𝓞 ℚ⟮lam⟯ := ⟨x, hxint⟩
-    have ha : a ≠ 0 := by
-      intro h
-      apply hx0
-      have h' : ((a : 𝓞 ℚ⟮lam⟯) : ℚ⟮lam⟯) = 0 := by rw [h]; simp
-      exact h'
-    have h1 : (1 : ℚ) ≤ |Algebra.norm ℚ (a : ℚ⟮lam⟯)| := by
-      rw [← Algebra.coe_norm_int, ← Int.cast_one, ← Int.cast_abs, Int.cast_le]
-      exact Int.one_le_abs (Algebra.norm_ne_zero_iff.mpr ha)
-    have h2 : (a : ℚ⟮lam⟯) = x := rfl
-    rw [h2] at h1
-    exact_mod_cast h1
-  rw [← prod_eq_abs_norm, prod_eq_prod_mul_prod] at hnorm
-  -- real places
-  have hrealw : ∀ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w},
-      0 < w.1 x ^ mult w.1 ∧ w.1 x ^ mult w.1 ≤ 1 / 4 := by
-    intro w
-    rw [mult_isReal, pow_one, ← norm_embedding_of_isReal w.2]
-    obtain ⟨hlo, hhi⟩ := hval (embedding_of_isReal w.2)
-    have e : embedding_of_isReal w.2 x =
-        (embedding_of_isReal w.2 (AdjoinSimple.gen ℚ lam)) ^ 2 *
-          (1 - (embedding_of_isReal w.2 (AdjoinSimple.gen ℚ lam)) ^ 2) := by
-      rw [hxdef]; simp
-    rw [e]
-    obtain ⟨r, hr⟩ : ∃ r, r = embedding_of_isReal w.2 (AdjoinSimple.gen ℚ lam) := ⟨_, rfl⟩
-    rw [← hr] at hlo hhi ⊢
-    have hr2 : r ^ 2 < 1 := by nlinarith
-    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg r) (by linarith))]
-    constructor
-    · rcases eq_or_ne r 0 with h0 | h0
-      · exfalso
-        apply hx0
-        apply (embedding_of_isReal w.2).injective
-        rw [e, ← hr, h0]; simp
-      · exact mul_pos (by positivity) (by linarith)
-    · nlinarith [sq_nonneg (r ^ 2 - 1 / 2)]
+    obtain ⟨r, hr⟩ : ∃ r : ℚ, (r : ℝ) = lam := by
+      rcases mul_eq_zero.mp h1 with h2 | h2
+      · exact ⟨0, by rw [pow_eq_zero_iff two_ne_zero] at h2; rw [h2]; simp⟩
+      · have h3 : (lam - 1) * (lam + 1) = 0 := by linear_combination -h2
+        rcases mul_eq_zero.mp h3 with h4 | h4
+        · exact ⟨1, by push_cast; linarith⟩
+        · exact ⟨-1, by push_cast; linarith⟩
+    have hn1 : (minpoly ℚ lam).natDegree = 1 := by
+      rw [← hr, ← eq_ratCast (algebraMap ℚ ℝ) r, minpoly.eq_X_sub_C, Polynomial.natDegree_X_sub_C]
+    have : Nonempty (ℚ⟮lam⟯ →+* ℝ) := ⟨(IntermediateField.val ℚ⟮lam⟯).toRingHom⟩
+    have hpos : 0 < Nat.card (ℚ⟮lam⟯ →+* ℝ) := Nat.card_pos
+    omega
+  -- the product formula: `|N x| = |P| Q`
+  set P : ℝ := ∏ σ : ℚ⟮lam⟯ →+* ℝ, σ x with hPdef
+  set Q : ℝ := ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ 2 with hQdef
+  have hreal : ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x = |P| := by
+    rw [hPdef, Finset.abs_prod]
+    symm
+    refine Fintype.prod_equiv ((realEmbeddingsEquiv ℚ⟮lam⟯).trans mkReal) _ _ (fun σ => ?_)
+    simp [realEmbeddingsEquiv, mkReal_coe, InfinitePlace.apply]
+  have hnorm := prod_eq_abs_norm x
+  rw [prod_eq_prod_mul_prod] at hnorm
+  have hre : ∀ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x ^ mult w.1 = w.1 x :=
+    fun w => by rw [mult_isReal, pow_one]
+  have hcw : ∀ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ mult w.1 = w.1 x ^ 2 :=
+    fun w => by rw [mult_isComplex]
+  simp only [hre, hcw] at hnorm
+  rw [hreal] at hnorm
+  have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun σ _ => (map_ne_zero σ).mpr hx0)
+  have hPpos : 0 < P ^ 2 := lt_of_le_of_ne (sq_nonneg P) (pow_ne_zero 2 hP0).symm
+  have hQ0 : 0 ≤ Q := Finset.prod_nonneg (fun w _ => sq_nonneg _)
+  -- `hprod` cancels the real places: `c ^ r₂ ≤ Q`
+  set c : ℝ := 3011 / 96 + 581 * √249 / 288 with hcdef
+  rw [finprod_eq_prod_of_fintype, ← hxdef, hexp] at hprod
+  have hN : ((Algebra.norm ℚ x : ℚ) : ℝ) ^ 2 = Q ^ 2 * P ^ 2 := by
+    rw [← sq_abs, ← Rat.cast_abs, ← hnorm, mul_pow, sq_abs, mul_comm]
+  rw [hN] at hprod
+  have hcQ : c ^ nrComplexPlaces ℚ⟮lam⟯ ≤ Q := by
+    have h1 : (c ^ nrComplexPlaces ℚ⟮lam⟯) ^ 2 ≤ Q ^ 2 := by
+      rw [← pow_mul, mul_comm]
+      exact le_of_mul_le_mul_right hprod hPpos
+    exact le_of_pow_le_pow_left₀ two_ne_zero hQ0 h1
   -- some complex place is large
   have hbig : ∃ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, c ≤ w.1 x ^ 2 := by
-    classical
     by_contra hall
     push Not at hall
-    have hA : ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x ^ mult w.1
-        ≤ (1 / 4 : ℝ) ^ nrRealPlaces ℚ⟮lam⟯ := by
-      calc ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, w.1 x ^ mult w.1
-          ≤ ∏ _w : {w : InfinitePlace ℚ⟮lam⟯ // IsReal w}, (1 / 4 : ℝ) :=
-            Finset.prod_le_prod₀ (fun w _ => (hrealw w).1.le) (fun w _ => (hrealw w).2)
-        _ = (1 / 4 : ℝ) ^ nrRealPlaces ℚ⟮lam⟯ := by
-            rw [Finset.prod_const, Finset.card_univ]
-    have hcx : ∀ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w},
-        w.1 x ^ mult w.1 = w.1 x ^ 2 :=
-      fun w => by rw [mult_isComplex]
-    simp only [hcx] at hnorm
-    rcases Nat.eq_zero_or_pos (nrComplexPlaces ℚ⟮lam⟯) with h0 | h0
-    · have hempty : IsEmpty {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w} := by
-        rw [← Fintype.card_eq_zero_iff]; exact h0
-      have hB1 : ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ 2 = 1 :=
-        Finset.prod_of_isEmpty _
-      rw [hB1, mul_one] at hnorm
-      have hr : 0 < nrRealPlaces ℚ⟮lam⟯ := by omega
-      have : (1 / 4 : ℝ) ^ nrRealPlaces ℚ⟮lam⟯ < 1 :=
-        pow_lt_one₀ (by norm_num) (by norm_num) hr.ne'
-      linarith
-    · have hne : (Finset.univ : Finset {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}).Nonempty := by
-        rw [Finset.univ_nonempty_iff, ← Fintype.card_pos_iff]; exact h0
-      have hB : ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ 2
-          < ∏ _w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, c := by
-        refine Finset.prod_lt_prod_of_nonempty₀ ?_ (fun w _ => hall w) hne
-        intro w _
-        exact pow_pos (pos_iff.mpr hx0) 2
-      rw [Finset.prod_const, Finset.card_univ] at hB
-      have hP : (1 / 4 : ℝ) ^ nrRealPlaces ℚ⟮lam⟯ * c ^ nrComplexPlaces ℚ⟮lam⟯ ≤ 1 := by
-        calc (1 / 4 : ℝ) ^ nrRealPlaces ℚ⟮lam⟯ * c ^ nrComplexPlaces ℚ⟮lam⟯
-            ≤ (1 / 4 : ℝ) ^ nrRealPlaces ℚ⟮lam⟯ * 4 ^ nrRealPlaces ℚ⟮lam⟯ :=
-              mul_le_mul_of_nonneg_left h3 (by positivity)
-          _ = 1 := by rw [← mul_pow]; norm_num
-      have hB0 : 0 ≤ ∏ w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, w.1 x ^ 2 :=
-        Finset.prod_nonneg (fun w _ => sq_nonneg _)
-      have h14 : (0 : ℝ) < (1 / 4) ^ nrRealPlaces ℚ⟮lam⟯ := by positivity
-      have := mul_le_mul_of_nonneg_right hA hB0
-      have := mul_lt_mul_of_pos_left hB h14
-      linarith
+    have hne : (Finset.univ : Finset {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}).Nonempty := by
+      rw [Finset.univ_nonempty_iff, ← Fintype.card_pos_iff]; exact hr2
+    have hB : Q < ∏ _w : {w : InfinitePlace ℚ⟮lam⟯ // IsComplex w}, c := by
+      refine Finset.prod_lt_prod_of_nonempty₀ ?_ (fun w _ => hall w) hne
+      intro w _
+      exact pow_pos (pos_iff.mpr hx0) 2
+    rw [Finset.prod_const, Finset.card_univ] at hB
+    exact absurd hcQ (not_le.mpr hB)
   -- the large complex place
   obtain ⟨w, hw⟩ := hbig
   obtain ⟨y, hy⟩ : ∃ y, y = embedding w.1 (AdjoinSimple.gen ℚ lam) := ⟨_, rfl⟩
