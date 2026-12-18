@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.Betweenness.BoundedGeodesics
 import D5.S3.Combinatorics.Graph.YoshidaCycleProbe.PrefixCover
+import Batteries.Tactic.OpenPrivate
 
 /-! The lower-bound obligation in Mostafa's Problem 4 is to exclude connected
 graphs of order one through seven, with two degree values and strict reversal
@@ -256,6 +257,10 @@ private theorem degree_image_eq {V W : Type*} [Fintype V] [Fintype W]
     obtain ⟨v, rfl⟩ := e.surjective w
     exact ⟨v, (e.degree_eq v).symm⟩
 
+section
+
+open private cover1 cover2 cover3 cover4 cover5 cover6 from
+  D5.S3.Combinatorics.Graph.YoshidaCycleProbe.PrefixCover
 private theorem prefix_coverage (n : ℕ) (hn : n < 7) :
     Covers (n + 1) (catalogSize (n + 1)) (catalog (n + 1)) := by
   interval_cases n
@@ -266,6 +271,8 @@ private theorem prefix_coverage (n : ℕ) (hn : n < 7) :
   · exact cover5
   · exact cover6
   · exact cover7
+
+end
 
 private theorem excludes_sound {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
     (hcheck : excludes G = true) (hG : G.Connected)
