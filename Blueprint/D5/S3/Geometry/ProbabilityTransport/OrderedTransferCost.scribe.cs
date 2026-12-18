@@ -8,8 +8,8 @@ internal sealed class OrderedTransferCostDocument : IScribeDocumentDefinition
     private const string Digest =
         "The absolute-distance cost of a mass transfer across an ordered cut is an extended excess integral.";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        GeneralHeader(Gid, Digest, "analytic-inequality"),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        Digest,
         H("The transport cost of an ordered mass transfer"),
         Blocks(Describe.Lean(
             DescribeId.Create("ordered-transfer-cost"),
