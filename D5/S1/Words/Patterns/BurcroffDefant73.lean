@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Powerfully avoiding the skew sum of an increasing pattern and a singleton bounds the permutation order. -/
+   digest: Powerful avoidance of the skew sum `id_t ⊖ 1` bounds the permutation order. -/
 
 import D5.S1.Words.Patterns.DerangementRatioNonconvergence
 import Mathlib.Algebra.GCDMonoid.Finset
@@ -16,6 +16,16 @@ import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Order.Preorder.Finite
 import Mathlib.Order.RelSeries
+
+/-!
+# Burcroff–Defant Conjecture 7.3
+
+Increasing relabeling preserves power avoidance on each cycle. For `t ≥ 2`, the cycle argument
+uses three orders on an initial segment containing at least half the points. Avoidance of
+`id_t ⊖ 1` rules out a common increasing chain of `t` points in each pair of orders. The three
+pairwise chain ranks give an injective code, bounding the cycle length by `2 * (t - 1)^3`.
+The permutation order then divides the least common multiple of the allowed cycle lengths.
+-/
 
 set_option autoImplicit false
 set_option warningAsError true
@@ -79,7 +89,8 @@ private theorem card_le_cube_of_no_common_chain {α β : Type*} [Fintype α] [Li
     · exact (ne_of_lt (rank_lt_of_rel _ _ hfg (show (x, y) ∈ CommonLT f g from ⟨hxy, hgy⟩))) efg
     rcases lt_or_gt_of_ne (fun e => hne (hh e)) with hhy | hhy
     · exact (ne_of_lt (rank_lt_of_rel _ _ hfh (show (x, y) ∈ CommonLT f h from ⟨hxy, hhy⟩))) efh
-    · exact (ne_of_lt (rank_lt_of_rel _ _ hgh (show (y, x) ∈ CommonLT g h from ⟨hgy, hhy⟩))) egh.symm
+    · exact (ne_of_lt (rank_lt_of_rel _ _ hgh (show (y, x) ∈ CommonLT g h from ⟨hgy, hhy⟩)))
+        egh.symm
   have hinj : Function.Injective code := by
     intro x y heq
     by_contra hne
