@@ -20,4 +20,4 @@ Proposition 3.1(ii) defines the inverse for integer d ≥ 2 on the nonnegative h
 
 The Lean stability result uses the pointwise decomposition of the kernel into the indicator of w > t and its inverse-time correction. Its error bound follows from an integrated minimum-kernel identity for the two inverse-weighted probability measures.
 
-[Proposition 3.1](https://arxiv.org/pdf/0908.3750) · [Journal publication](https://doi.org/10.1214/07-AOS556)
+[arXiv record](https://arxiv.org/abs/0908.3750) · [Proposition 3.1](https://arxiv.org/pdf/0908.3750) · [Journal publication](https://doi.org/10.1214/07-AOS556)
