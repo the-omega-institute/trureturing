@@ -6,7 +6,7 @@ internal sealed class PerronComponentsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/FrankTiles/PerronComponents";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/frank2026cantorval");
+        LibraryNoteRef.Create("D5/L/Analysis/frank2026cantorval");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, "Spectral radius and positive Perron weights of strongly connected principal blocks.",

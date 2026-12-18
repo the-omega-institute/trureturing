@@ -6,7 +6,7 @@ internal sealed class ContactGraphDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/FrankTiles/ContactGraph";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/frank2026cantorval");
+        LibraryNoteRef.Create("D5/L/Analysis/frank2026cantorval");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The folded integer contact graph, edge-count identities, and surviving word counts.",

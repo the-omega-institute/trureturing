@@ -6,7 +6,7 @@ internal sealed class IntegerOverlapsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/FrankTiles/IntegerOverlaps";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/frank2026cantorval");
+        LibraryNoteRef.Create("D5/L/Analysis/frank2026cantorval");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The real digit-series tile, integer translates, and the overlap recursion.",

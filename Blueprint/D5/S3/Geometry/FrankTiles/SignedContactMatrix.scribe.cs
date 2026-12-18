@@ -6,7 +6,7 @@ internal sealed class SignedContactMatrixDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/FrankTiles/SignedContactMatrix";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/frank2026cantorval");
+        LibraryNoteRef.Create("D5/L/Analysis/frank2026cantorval");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Folded spectral weights and equality of the signed and folded contact spectral radii.",

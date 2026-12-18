@@ -6,7 +6,7 @@ internal sealed class SignedPathsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/FrankTiles/SignedPaths";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/frank2026cantorval");
+        LibraryNoteRef.Create("D5/L/Analysis/frank2026cantorval");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Signed digit paths and the Euclidean Frostman lower bound from prefix control.",
