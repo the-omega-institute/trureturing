@@ -51,15 +51,20 @@ the argument.
 
 Let $C$ be the common word probability times $p^8s$. The pair sums give the
 lead divided by $C$ as $1$, $-2/7$ and $635501848/1801088541$ at horizons
-26, 27 and 33. Each probability is computed over successive pairs of start
+26, 27 and 33. Each probability is computed over increasing pairs of start
 positions and prescribed letter coordinates. [Lean source](../D5/S3/Combinatorics/Probability/LittsGame/LeadReversals.lean) ·
 [Preregistration](https://github.com/the-omega-institute/trureturing/issues/45379)
 
 ## Triage
 
-Proved. The first sentence of Question 12(2) has an affirmative answer. The
-separate question about a bound in terms of word length remains open in this
-treatment. [Source question](https://arxiv.org/html/2612.29309v1#S12.I1.i2)
+### What the settlement shows
+
+Proved by `LeadReversals.result`. Equal expected scores can coexist with
+multiple reversals because the two players' double-hit probabilities can
+alternate in which is larger. The correction using pairs of starts applies
+through the horizons where at most two hits can occur in total. The separate
+question about a bound in terms of word length remains open in this treatment.
+[Source question](https://arxiv.org/html/2612.29309v1#S12.I1.i2)
 
 ## ASSUMED-UNVERIFIED
 
