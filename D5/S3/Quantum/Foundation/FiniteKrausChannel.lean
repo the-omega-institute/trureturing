@@ -256,6 +256,14 @@ def of_kraus (M N : κ → Matrix B A R) : MatrixMap A B R :=
     map_smul' r x := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]
   }
 
+/-- The trace of a Kraus image pairs the input with the Kraus effect. -/
+theorem trace_of_kraus [Fintype B] (M N : κ → Matrix B A R) (X : Matrix A A R) :
+    (of_kraus M N X).trace = ((∑ k, (N k).conjTranspose * M k) * X).trace := by
+  simp only [of_kraus, LinearMap.coe_sum, LinearMap.coe_mk, AddHom.coe_mk, Finset.sum_apply,
+    Matrix.trace_sum, Matrix.sum_mul]
+  exact Finset.sum_congr rfl fun k _ =>
+    Matrix.trace_mul_cycle (M k) X (N k).conjTranspose
+
 end kraus
 
 section kron
@@ -360,12 +368,7 @@ theorem of_kraus_isTracePreserving
   (hTP : (∑ k, (N k).conjTranspose * (M k)) = 1) :
   (MatrixMap.of_kraus M N).IsTracePreserving := by
   intro x
-  simp only [of_kraus, LinearMap.coe_sum, LinearMap.coe_mk, AddHom.coe_mk, Finset.sum_apply,
-    Matrix.trace_sum]
-  conv =>
-    enter [1,2,i]
-    rw [Matrix.trace_mul_cycle (M i) x (N i).conjTranspose]
-  rw [← Matrix.trace_sum, ← Finset.sum_mul, hTP, one_mul]
+  rw [trace_of_kraus, hTP, one_mul]
 end IsTracePreserving
 end tp
 

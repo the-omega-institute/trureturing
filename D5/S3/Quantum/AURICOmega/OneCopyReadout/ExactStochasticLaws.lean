@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausDichotomy
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
+import D5.S3.Quantum.Matrix.AbedNikolaevaNovikovAFDensityBound
 
 namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
@@ -20,38 +21,24 @@ namespace SuccessBranches
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-private theorem psd_right_factor (X : Matrix I I ℂ) (pos : X.PosSemidef) :
-    ∃ B : Matrix I I ℂ, X = B * Bᴴ := by
-  obtain ⟨B, h⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp pos.nonneg
-  refine ⟨Bᴴ, ?_⟩
-  simpa [Matrix.star_eq_conjTranspose] using h
+private theorem trace_pair_im_zero (E X : Matrix I I ℂ)
+    (effect : E.IsHermitian) (state : X.IsHermitian) : 0 = (E * X).trace.im := by
+  symm
+  apply Complex.conj_eq_iff_im.mp
+  rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, state.eq, effect.eq,
+    Matrix.trace_mul_comm]
 
 private theorem trace_pair_nonnegative (E X : Matrix I I ℂ) (effect : E.PosSemidef)
-    (state : X.PosSemidef) : 0 ≤ (E * X).trace := by
-  obtain ⟨B, rfl⟩ := psd_right_factor X state
-  rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle]
-  exact (effect.conjTranspose_mul_mul_same B).trace_nonneg
+    (state : X.PosSemidef) : 0 ≤ (E * X).trace :=
+  Complex.nonneg_iff.mpr ⟨RHLinalg.trace_mul_nonneg_of_posSemidef effect state,
+    trace_pair_im_zero E X effect.isHermitian state.isHermitian⟩
 
 private theorem trace_pair_positive (E X : Matrix I I ℂ) (effect : E.PosDef)
     (state : X.PosSemidef) (nonzero : X ≠ 0) : 0 < (E * X).trace := by
-  obtain ⟨B, rfl⟩ := psd_right_factor X state
-  rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle]
-  have positive := effect.posSemidef.conjTranspose_mul_mul_same B
-  refine lt_of_le_of_ne positive.trace_nonneg (fun zero => ?_)
-  have vanish := positive.trace_eq_zero_iff.mp zero.symm
-  apply nonzero
-  have Bzero : B = 0 := by
-    ext i j
-    by_contra entry
-    have col : B.col j ≠ 0 := fun h => entry (congrFun h i)
-    have strictly := effect.dotProduct_mulVec_pos col
-    have diag := congrArg (fun M : Matrix I I ℂ => M j j) vanish
-    have eq : (Bᴴ * E * B) j j = dotProduct (star (B.col j)) (E.mulVec (B.col j)) := by
-      rw [Matrix.mul_assoc]
-      simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.col, Matrix.conjTranspose_apply]
-    rw [eq, Matrix.zero_apply] at diag
-    exact (ne_of_gt strictly) diag
-  simp [Bzero]
+  apply Complex.pos_iff.mpr
+  refine ⟨?_, trace_pair_im_zero E X effect.isHermitian state.isHermitian⟩
+  exact D5.S3.Quantum.Matrix.AbedNikolaevaNovikovAFDensityBound.trace_pair_pos
+    E X effect state nonzero
 
 /-- An effect in the interval (0,I] yields a positive, trace-nonincreasing
 success probability for every input density. -/
