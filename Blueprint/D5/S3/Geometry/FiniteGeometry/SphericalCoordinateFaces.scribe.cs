@@ -48,8 +48,6 @@ internal sealed class SphericalCoordinateFacesDocument : IScribeDocumentDefiniti
         new Formula.Relation(D(0), FormulaRelationOperator.LessThanOrEqual, a);
     private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
     private static Formula Iff(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Iff, b);
-    private static Formula Implies(Formula a, Formula b) =>
-        new Formula.Logic(a, FormulaLogicOperator.Implies, b);
     private static Formula Par(Formula f) => Seq(Open, f, Close);
     private static Formula At(Formula a, Formula i) => new Formula.Subscript(a, i);
     private static Formula All(Formula a, Formula type, Formula body) =>
