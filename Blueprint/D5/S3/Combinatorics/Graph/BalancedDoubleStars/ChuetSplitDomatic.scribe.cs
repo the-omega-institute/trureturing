@@ -57,7 +57,10 @@ internal sealed class ChuetSplitDomaticDocument : IScribeDocumentDefinition
                     Paragraph(Text("For every r at least one, binding is positive everywhere and eventually at "
                         + "least any prescribed natural number. Every graph in the class admits a domatic coloring "
                         + "with exactly binding(r, delta) colors. This answers Problem 3 in Section 8.3."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chuet-split-graphs-balanced-double-star-domatic"),
+                    ResolutionKind.Proved))),
         [DocumentEdge.Dependency.Create(GidRef.Create(
             "D5/S3/Combinatorics/Graph/BalancedDoubleStars/AffinePalette"))]));
 

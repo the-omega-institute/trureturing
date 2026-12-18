@@ -38,6 +38,10 @@ $$k-1 \le \delta \land r(k-1) \le \delta+1 \Rightarrow \operatorname{HasDomaticC
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/BalancedDoubleStars/ChuetSplitDomatic.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chuet-split-graphs-balanced-double-star-domatic` (proved) by `D5/S3/Combinatorics/Graph/BalancedDoubleStars/ChuetSplitDomatic.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chuet-split-graphs-balanced-double-star-domatic","declaration_gid":"D5/S3/Combinatorics/Graph/BalancedDoubleStars/ChuetSplitDomatic.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Quentin Chuet, Selma Djelloul, Hoang La, François Pirot, Hossein Zaredehabadi (2026). *A Domatic Analogue of χ-Bounded Graph Classes and the Gyárfás–Sumner Conjecture*. DOI: [10.48550/arXiv.2606.02030](https://doi.org/10.48550/arXiv.2606.02030). URL: <https://arxiv.org/abs/2606.02030v1>.
