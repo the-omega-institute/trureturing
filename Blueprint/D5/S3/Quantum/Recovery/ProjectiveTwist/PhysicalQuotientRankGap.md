@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalQuotientRankGap.
 
 *Commentary.*
 
-The scalar block inequalities include t=49/156+δ and leakage ℓ≤39δ/4. The Frobenius distance from the retained two-row Gram to diag(38/13,22/39,20/39) must be at most err, with err≤2(p+4δ) for the scalar error p in the theorem. A common null vector for the two rows then gives t>49/156+1/404.
+Assume δ≥0, t=49/156+δ, leakage ℓ≤39δ/4, o≤(4t−ℓ)ℓ, r≤ℓ², p≥0 and p²=(4δ−ℓ)²+2o+r. If the Frobenius distance from the retained two-row Gram to diag(38/13,22/39,20/39) is at most err for 0≤err≤2(p+4δ), a common null vector gives t>49/156+1/404.
 
 **Theorem 1.4 (Perturbed leakage and error bounds give a rank-two margin of 1/500).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalQuotientRankGap.
 
 *Commentary.*
 
-For 0≤η≤1/20000 the leakage premise becomes 0≤ℓ≤(39/4)(δ+(41/13)η), and the error bound becomes err≤2(p+4|δ|+8η). With the other displayed block inequalities and the same Frobenius transport bound, the resulting inequality is t>49/156+1/500.
+Assume 0≤η≤1/20000, t=49/156+δ, 0≤ℓ≤(39/4)(δ+(41/13)η), o≤(4t−ℓ)ℓ, r≤ℓ², p≥0 and p²=(4δ−ℓ)²+2o+r. If the distance to the same reference Gram is at most err for 0≤err≤2(p+4|δ|+8η), the margin is t>49/156+1/500.
 
 ## References
 
