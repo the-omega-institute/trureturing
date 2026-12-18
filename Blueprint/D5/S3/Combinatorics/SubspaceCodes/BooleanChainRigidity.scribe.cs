@@ -5,9 +5,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.SubspaceCodes;
 internal sealed class BooleanChainRigidityDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/SubspaceCodes/BooleanChainRigidity.";
-    private static readonly LibraryNoteRef Lubell = LibraryNoteRef.Create("D5/L/Combinatorics/lubell1966sperner");
-    private static readonly LibraryNoteRef HitProbability = LibraryNoteRef.Create("D5/L/Combinatorics/horn2026lymweight");
-    private static readonly LibraryNoteRef Equality = LibraryNoteRef.Create("D5/L/Combinatorics/aydinian2014azidentities");
+    private static readonly LibraryNoteRef Lubell = LibraryNoteRef.Create("D5/L/SetFamilies/lubell1966sperner");
+    private static readonly LibraryNoteRef HitProbability = LibraryNoteRef.Create("D5/L/SetFamilies/hornpaprzyckiwalsh2026lym");
+    private static readonly LibraryNoteRef Equality = LibraryNoteRef.Create("D5/L/SetFamilies/aydinian2014azidentities");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Literal Boolean maximal chains and equality for an unequal-weight Walsh score",

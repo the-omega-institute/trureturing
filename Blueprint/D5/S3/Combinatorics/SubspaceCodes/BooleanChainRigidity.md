@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/SubspaceCodes/BooleanChainRigidity.exact_hi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SubspaceCodes/BooleanChainRigidity.exact_hit_count` (`✓ std3`). ∎
 
-*Citation.* Paul Horn, Adam Paprzycki, Sebastian L. Walsh (2026). *Maximal antichains of small LYM weight*. URL: <https://arxiv.org/abs/2612.22488v1>.
+*Citation.* Paul Horn, Adam Paprzycki, and Sebastian L. Walsh (2026). *Maximal antichains of small LYM weight*. DOI: [10.48550/arXiv.2612.22488](https://doi.org/10.48550/arXiv.2612.22488). URL: <https://arxiv.org/abs/2612.22488v1>.
 
 *Commentary.*
 
