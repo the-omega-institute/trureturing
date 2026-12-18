@@ -116,22 +116,26 @@ open SuccessBranches (fixed_success_probability unitary_success_probability)
 
 variable {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
 
-private def SuccessReadout (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
+/-- The successful CP branch reads the specified ordered slots on every density input. -/
+def SuccessReadout (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
     (K : I × I → I → I → ℝ) : Prop :=
   ∀ X : Matrix I I ℂ, X.PosSemidef → X.trace = 1 →
     (0 < (canonicalAction Φ X).trace ∧ (canonicalAction Φ X).trace ≤ 1) ∧
     ∀ o, weighted (K o) X = slots (canonicalAction Φ X) o.1 o.2
 
-private def reindex (p : Equiv.Perm I) (K : I × I → I → I → ℝ) : I × I → I → I → ℝ :=
+/-- Relabel the output slots by the same permutation on both coordinates. -/
+def reindex (p : Equiv.Perm I) (K : I × I → I → I → ℝ) : I × I → I → I → ℝ :=
   fun o => K (p o.1,p o.2)
 
-private def PermutationColumns (K : I × I → I → I → ℝ) : Prop :=
+/-- The stochastic column conditions in the coordinates of a monomial branch. -/
+def PermutationColumns (K : I × I → I → I → ℝ) : Prop :=
   (∀ o a, K o a a = identityColumn o a a) ∧
   (∀ a b, a ≠ b → ∃ t : ℝ, t ∈ Set.Icc 0 1 ∧
       K (a,b) a b = t ∧ K (a,b) b a = 1-t ∧ K (b,a) a b = 1-t ∧ K (b,a) b a = t ∧
       ∀ o, o ≠ (a,b) → o ≠ (b,a) → K o a b = 0 ∧ K o b a = 0)
 
-private def FixedColumns (K : I × I → I → I → ℝ) (τ : Matrix I I ℂ) : Prop :=
+/-- The stochastic column conditions for preparation of the fixed state. -/
+def FixedColumns (K : I × I → I → I → ℝ) (τ : Matrix I I ℂ) : Prop :=
   (∀ o a, K o a a = slots τ o.1 o.2) ∧
   (∀ o a b, a ≠ b → K o a b + K o b a = 2 * slots τ o.1 o.2)
 

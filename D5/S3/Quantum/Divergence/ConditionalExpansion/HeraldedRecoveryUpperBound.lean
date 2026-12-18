@@ -25,13 +25,12 @@ open BellCenteredConditionalTraceGap (bellProjector)
 open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (act amp gap)
 open D5.S3.Quantum.Divergence.CompleteHockeyStickRefutation (amp_psd)
 open D5.S3.Quantum.Foundation.FiniteStateChannel (DensityState QuantumChannel)
-open D5.S3.Quantum.Foundation.FiniteKrausChannel (krausRepresentation)
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (krausRepresentation canonicalCPOfPhyslib)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
 open D5.S3.Quantum.Lieb.SupportPerspectiveTransport (spectral_sqrt_normalization)
 open D5.S3.Quantum.Recovery.SpectralTransposeRecovery (spectralSupport)
 open UnitaryReconstruction.LiuWildChoiObstruction (bell bell_norm outer pairMatrix)
 
-open private canonicalCPOfPhyslib from D5.S3.Quantum.Foundation.FiniteKrausChannel
 open private amp_eq_amplifyKraus from
   D5.S3.Quantum.Divergence.ConditionalExpansion.DirectBellKrausRecovery
 
