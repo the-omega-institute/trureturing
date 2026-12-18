@@ -26,6 +26,20 @@ internal sealed class PairedRadixAddressesDocument : IScribeDocumentDefinition
                 + "Of the four possible nibbles, only nine has no internal adjacent ones. Two nines "
                 + "have adjacent ones at their join. The seven low positions of the adjacency "
                 + "mask are independent of the remaining digits."),
+            Paragraph(Text("At radix four the input and output each have 64 values. "
+                + "Write their natural indices as i and o. The flat address is i + 64 o. "
+                + "For the complementary six-bit case i + o = 63, the low block is "
+                + "the bitwise complement of the high block. The existing theorem "
+                + "D5/S0/Automata/ComplementaryBitBlocks.no11_complementary_append_iff_parity "
+                + "says that both blocks must alternate and that an even block length requires "
+                + "the high block to end in zero. At length six this forces o = 42 and i = 21, "
+                + "with flat address 0xA95. The three base-four digits of i are all one, "
+                + "and those of o are all two. The interleaved formula gives 0x999, "
+                + "whose adjacent-ones mask is 0x088. More generally i + o = 63 "
+                + "forces each pair of base-four digits to sum to three by the absence of carries. "
+                + "The preceding two-axis theorem therefore excludes every complementary "
+                + "interleaved address from the No-11 condition. "
+                + "The same pair of coordinates can have different outcomes in the adjacent-bit test.")),
             Paragraph(Text("For base four, a matrix-unit coordinate is diagonal if each digit is zero "
                 + "or three. The block function selects input and output by their diagonal flags. "
                 + "The projection D zeros the off-diagonal coordinates. The set S contains "
@@ -33,13 +47,20 @@ internal sealed class PairedRadixAddressesDocument : IScribeDocumentDefinition
             Node("block_partition", "Unique block membership and exact block sizes", Partition(),
                 "Each word has one diagonal flag. Independent choices of the input and output "
                 + "give the product of their two class sizes. There are eight diagonal words "
-                + "and fifty-six others."),
+                + "and fifty-six others. With the input flag first, the diagonal-to-diagonal, "
+                + "off-diagonal-to-diagonal, diagonal-to-off-diagonal, and off-diagonal-to-off-diagonal "
+                + "blocks have sizes 64, 448, 448, and 3136."),
             Node("dephase_support", "Eight coefficients survive the projection", Support(),
                 "Here the coefficients are natural numbers. Each diagonal basis vector maps to itself. Each off-diagonal basis vector maps "
                 + "to zero. The eight surviving coefficients all equal one."),
             Node("dephase_projection", "Idempotence and failure of left inversion", Projection(),
                 "Applying the projection twice erases the same coordinates. A vector supported on "
-                + "one erased coordinate with a nonzero coefficient maps to the same vector as zero."))));
+                + "one erased coordinate with a nonzero coefficient maps to the same vector as zero."),
+            Paragraph(Text("The squaring recurrence for the sequence 2 raised to the power 2 "
+                + "raised to n follows from the natural-number exponent law. Its first four "
+                + "values are 2, 4, 16, and 256. The adjacent-bit and projection conclusions "
+                + "above use the three-axis coordinate convention, and their physical realization "
+                + "and implementation properties require separate premises.")))));
 
     private static DocumentBlock.Describe Node(string name, string title, Formula formula, string commentary) =>
         Describe.Lean(DescribeId.Create("paired-radix-" + name.Replace('_', '-')),

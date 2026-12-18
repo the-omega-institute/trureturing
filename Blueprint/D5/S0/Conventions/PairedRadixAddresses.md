@@ -30,6 +30,8 @@ $$\forall (i : \operatorname{Word}\left(4\right)), \forall (o : \operatorname{Wo
 
 Each of the two low axes contributes a complementary pair of base-four digits. Of the four possible nibbles, only nine has no internal adjacent ones. Two nines have adjacent ones at their join. The seven low positions of the adjacency mask are independent of the remaining digits.
 
+At radix four the input and output each have 64 values. Write their natural indices as i and o. The flat address is i + 64 o. For the complementary six-bit case i + o = 63, the low block is the bitwise complement of the high block. The existing theorem D5/S0/Automata/ComplementaryBitBlocks.no11_complementary_append_iff_parity says that both blocks must alternate and that an even block length requires the high block to end in zero. At length six this forces o = 42 and i = 21, with flat address 0xA95. The three base-four digits of i are all one, and those of o are all two. The interleaved formula gives 0x999, whose adjacent-ones mask is 0x088. More generally i + o = 63 forces each pair of base-four digits to sum to three by the absence of carries. The preceding two-axis theorem therefore excludes every complementary interleaved address from the No-11 condition. The same pair of coordinates can have different outcomes in the adjacent-bit test.
+
 For base four, a matrix-unit coordinate is diagonal if each digit is zero or three. The block function selects input and output by their diagonal flags. The projection D zeros the off-diagonal coordinates. The set S contains exactly the pairs consisting of a diagonal coordinate taken twice.
 
 **Theorem 1.3 (Unique block membership and exact block sizes).**
@@ -42,7 +44,7 @@ $$(\forall (p : \operatorname{Word}\left(4\right) \times \operatorname{Word}\lef
 
 *Commentary.*
 
-Each word has one diagonal flag. Independent choices of the input and output give the product of their two class sizes. There are eight diagonal words and fifty-six others.
+Each word has one diagonal flag. Independent choices of the input and output give the product of their two class sizes. There are eight diagonal words and fifty-six others. With the input flag first, the diagonal-to-diagonal, off-diagonal-to-diagonal, diagonal-to-off-diagonal, and off-diagonal-to-off-diagonal blocks have sizes 64, 448, 448, and 3136.
 
 **Theorem 1.4 (Eight coefficients survive the projection).**
 
@@ -67,6 +69,8 @@ $$\forall (A : Type) [\operatorname{Zero}\left(A\right)], \forall (a : A), (a \n
 *Commentary.*
 
 Applying the projection twice erases the same coordinates. A vector supported on one erased coordinate with a nonzero coefficient maps to the same vector as zero.
+
+The squaring recurrence for the sequence 2 raised to the power 2 raised to n follows from the natural-number exponent law. Its first four values are 2, 4, 16, and 256. The adjacent-bit and projection conclusions above use the three-axis coordinate convention, and their physical realization and implementation properties require separate premises.
 
 ## References
 
