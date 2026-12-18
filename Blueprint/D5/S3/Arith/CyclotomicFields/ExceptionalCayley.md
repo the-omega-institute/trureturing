@@ -20,6 +20,8 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/ExceptionalCayley.rawTower_thresho
 
 In the integral quadratic algebra with ω² = a, cubing U+Vω produces the pair (U³+3aUV², V(3U²+aV²)). Starting at (1,1), the first raw cube has odd coefficient 3+a. If 3 divides a, the subsequent real coefficients are one modulo three and the odd coefficients are divisible by three. Each subsequent raw cube multiplies the odd coefficient by three times a unit, giving the exact shifted divisibility threshold at every natural precision, including zero. At a=0 the odd coefficient is 3^(k+1), and at a=−3 it is identically zero.
 
+Cubing the first pair (1+3a,3+a) gives the second odd coefficient (3+a)(3(1+3a)^2+a(3+a)^2), which is congruent to a^4 modulo three. If 3∤a, this coefficient is not divisible by three, so the threshold at k=1 and n=0 fails because 1 always divides 3+a. For a=1, direct calculation gives the successive pairs (4,4) and (256,256), with 3∤256 and 1∣4.
+
 The odd coefficient at arbitrary exponent is the fundamental Lucas term with P=2, Q=1−a and discriminant 4a. The ramified Lucas valuation of Sanna assumes coprime nondegenerate sequences. Murru and Sanna cover the nondegenerate case with 3 not dividing Q, including odd coefficients such as fifteen. The signed divisibility formulation includes repeated roots at a=0 and the torsion case a=−3 directly.
 
 **Theorem 1.2 (Primitive fibers of the reduced marked quadratic orbit).**
