@@ -30,7 +30,7 @@ $[0.276,0.474]$ by other methods. These results do not assert the
 small-ratio compact three-map equation proved here.
 
 For $0<q\le1/4$,
-`D5.S3.Topology.Measures.AdjointCantorvalDistance.all_distance_formula`
+`D5.S3.Topology.Measures.AdjointCantorvalDistance.Classification.all_distance_formula`
 classifies the entire normalized center by a union of bands at scales
 $q^{2j}$. The upper band is an affine image of the unique nonempty
 compact fixed point of three maps and a connecting closed interval.

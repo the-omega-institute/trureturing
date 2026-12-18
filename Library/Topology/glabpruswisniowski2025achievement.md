@@ -311,7 +311,7 @@ The normalized geometric model fills the odd-order open gaps,
 retains the segment endpoints, and removes the even-order open gaps.
 
 For $0<q\le1/4$,
-`D5.S3.Topology.Measures.AdjointCantorvalDistance.all_distance_formula`
+`D5.S3.Topology.Measures.AdjointCantorvalDistance.Classification.all_distance_formula`
 computes the entire normalized distance center. Its greatest distance
 is $1/2-q+q^2/(2(1+q))$. The theorem `literal_all_distance_formula`
 uses actual one-based subseries sums and the odd-order gap filling to
