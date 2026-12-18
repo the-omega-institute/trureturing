@@ -50,7 +50,10 @@ internal sealed class FlorezMixedFibonacciGcdRefutationDocument : IScribeDocumen
                         "The recurrence gives L₂ = F₃ = X² + 2. This degree-two polynomial divides "
                         + "their gcd. Association to 1 or X would make it divide a nonzero polynomial "
                         + "of degree zero or one, contradicting the degree bound for divisors."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("florez-higuita-mukherjee-mixed-fibonacci-gcd"),
+                    ResolutionKind.Refuted))),
         anchors: [
             Anchor.ParseCanonical("mathlib/module/Mathlib.RingTheory.Polynomial.Content"),
             Anchor.ParseCanonical("mathlib/module/Mathlib.Tactic.Ring")]));

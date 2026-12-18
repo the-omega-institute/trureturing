@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Recurrence/FlorezMixedFibonacciGcdRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/florez-higuita-mukherjee-mixed-fibonacci-gcd` (refuted) by `D5/S3/Arith/Recurrence/FlorezMixedFibonacciGcdRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"florez-higuita-mukherjee-mixed-fibonacci-gcd","declaration_gid":"D5/S3/Arith/Recurrence/FlorezMixedFibonacciGcdRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigoberto Flórez, Robinson A. Higuita, and Antara Mukherjee (2019). *Characterization of the strong divisibility property for generalized Fibonacci polynomials*. DOI: [10.48550/arXiv.1701.06722](https://doi.org/10.48550/arXiv.1701.06722). URL: <https://arxiv.org/abs/1701.06722v2>.
