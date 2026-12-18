@@ -28,11 +28,14 @@ the clique on $\delta+1$ vertices belongs to it for each $\delta\ge0$.
 
 ## Gap
 
-Theorem 6 settles $r=1$, the cograph case. Theorem 12 gives a bounded-domatic
-obstruction for unrestricted split graphs. Theorem 19 supplies a general hypergraph
-polychromatic bound. The remaining question is how the induced double-star hypothesis
-controls the color requirements simultaneously for arbitrary fixed $r$.
-[Theorems 6, 12 and 19](https://arxiv.org/html/2606.02030v1)
+Theorem 6 settles $r=1$, the cograph case.
+The bounded-domatic obstruction for unrestricted split graphs comes from completing
+one side of Theorem 12's bipartite construction to a clique. [§3, Remark 1, p. 6](https://arxiv.org/pdf/2606.02030v1#page=6)
+
+Theorem 19 supplies a general hypergraph polychromatic bound. The remaining question
+is how the induced double-star hypothesis controls the color requirements
+simultaneously for arbitrary fixed $r$.
+[Theorems 6 and 19](https://arxiv.org/html/2606.02030v1)
 
 ## Route
 
@@ -40,10 +43,11 @@ Let $k\ge1$ and assume $k-1\le\delta$ and $r(k-1)\le\delta+1$.
 For $k=1$, give every vertex one color. If $I$ is empty, the clique has
 $\delta+1$ vertices, and every closed neighborhood is the whole clique.
 
-Otherwise put $t=k-1>0$ and $A(c)=N_G(c)\cap I$ for $c\in C$. An independent
-vertex has at least $t$ neighbors in $C$, so at least $t$ clique vertices
-have a nonempty $A(c)$. Choose $a_1,\ldots,a_t$ among those vertices in decreasing
-order of $|A(c)|$, breaking ties arbitrarily, and assign $a_j$ color $j$.
+Otherwise put $t=k-1>0$ and $A(c)=N_G(c)\cap I$ for $c\in C$. A clique vertex
+is eligible if it has a neighbor in $I$. An independent vertex has at least
+$t$ neighbors in $C$, so there are at least $t$ eligible vertices. Choose
+$a_1,\ldots,a_t$ as the top $k-1$ eligible clique vertices by $|A(c)|$,
+breaking ties arbitrarily, and assign $a_j$ color $j$.
 
 For an unchosen $b\in C$ with an independent neighbor, $|A(b)|\le |A(a_j)|$ implies
 $|A(b)\setminus A(a_j)|\le |A(a_j)\setminus A(b)|$. If the smaller difference had

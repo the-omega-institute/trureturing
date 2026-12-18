@@ -43,15 +43,16 @@ internal sealed class ChuetSplitDomaticDocument : IScribeDocumentDefinition
                         + "disjoint union of a clique C and an independent set I. Exclude every induced double star "
                         + "with adjacent centers and exactly r leaves on each center. Under the displayed inequalities, "
                         + "every positive palette size k admits a domatic coloring.")),
-                    Paragraph(Text("Order clique vertices by the number of independent neighbors and give distinct "
-                        + "colors to the top k minus one eligible vertices. For a missing vertex–color pair in I, use "
+                    Paragraph(Text("For k greater than one and nonempty I, a clique vertex is eligible if it "
+                        + "has a neighbor in I. Give distinct colors to the top k minus one eligible clique vertices "
+                        + "by their number of neighbors in I. For a missing vertex–color pair in I, use "
                         + "its unchosen clique neighbors as candidates. Two opposing neighborhood differences of size "
                         + "at least r would give the induced double star. The ordering thus bounds each candidate's "
                         + "incidence with missing colors. Each list has at least as many entries as the maximum "
                         + "incidence, with a positive common bound. Double counting and Hall give a different "
                         + "representative for every pair.")),
-                    Paragraph(Text("Color each representative with its requested color and all unassigned vertices "
-                        + "with the last color. A clique vertex sees that final color at an independent neighbor, "
+                    Paragraph(Text("Give each matched representative the missing color of its pair, then give "
+                        + "every unassigned vertex the final color. A clique vertex sees that color at an independent neighbor, "
                         + "or at itself if it has no such neighbor. A one-color palette is immediate, and when I is "
                         + "empty the clique can use every color directly.")),
                     Paragraph(Text("For every r at least one, binding is positive everywhere and eventually at "
