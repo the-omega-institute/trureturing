@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/FuzzyMetric/Basic
    mirror-E: none(waiver:abstract-definitions-without-experimental-evidence)
-   anchors: [arxiv/2609.03372v1]
+   anchors: []
    utility: none
    digest: Continuous t-norms and the George–Veeramani metric and sequence predicates. -/
 

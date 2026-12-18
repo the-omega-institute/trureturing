@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Topology/FuzzyMetric/NonCauchy
    mirror-E: none(waiver:exact-counterexample-without-experimental-evidence)
-   anchors: [arxiv/2609.03372v1]
+   anchors: []
    utility: none
    digest: The Xu–Ji–Qiu counterexample works for every continuous t-norm. -/
 

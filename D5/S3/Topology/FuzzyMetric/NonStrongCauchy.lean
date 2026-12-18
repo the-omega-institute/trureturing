@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Topology/FuzzyMetric/NonStrongCauchy
    mirror-E: none(waiver:exact-counterexample-without-experimental-evidence)
-   anchors: [arxiv/2609.03372v1]
+   anchors: []
    utility: none
    digest: A non-strong three-point metric where strict fuzzy contraction forces constancy. -/
 
