@@ -7,6 +7,7 @@
    digest: A tagged median certificate computes and attains the exact ordered rank-width box minimum. -/
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -55,22 +56,14 @@ theorem width_clamp_eq_cost {ι : Type*} [DecidableEq ι]
       clamp (l i) (u i) c = max (l i-c) 0 + c := by
     unfold clamp
     rw [min_eq_right (ht i hi)]
-    by_cases h : c ≤ l i
-    · rw [max_eq_left h, max_eq_left (sub_nonneg.mpr h)]
-      ring
-    · have h' := le_of_not_ge h
-      rw [max_eq_right h', max_eq_right (sub_nonpos.mpr h')]
-      ring
+    rw [← sub_self c]
+    rw [max_sub_sub_right, sub_add_cancel]
   have hb' (i : ι) (hi : i ∈ bottom) :
-      clamp (l i) (u i) c = c - max (c-u i) 0 := by
+      clamp (l i) (u i) c = c - max (c - u i) 0 := by
     unfold clamp
     rw [max_eq_right (le_min (hbox i) (hb i hi))]
-    by_cases h : u i ≤ c
-    · rw [min_eq_left h, max_eq_left (sub_nonneg.mpr h)]
-      ring
-    · have h' := le_of_not_ge h
-      rw [min_eq_right h', max_eq_right (sub_nonpos.mpr h')]
-      ring
+    rw [← sub_self c]
+    rw [max_sub_sub_left, sub_sub_cancel]
   have H₁ := Finset.sum_congr (s₁ := top) rfl (fun i hi => ht' i hi)
   have H₂ := Finset.sum_congr (s₁ := bottom) rfl (fun i hi => hb' i hi)
   unfold width cost
@@ -103,24 +96,16 @@ theorem sum_taggedPool {ι : Type*} [DecidableEq ι] (top bottom : Finset ι)
     (f : ι ⊕ ι → R) :
     (∑ i ∈ taggedPool top bottom, f i) =
       (∑ i ∈ top, f (Sum.inl i)) + ∑ i ∈ bottom, f (Sum.inr i) := by
+  have disjointTags : Disjoint (top.map (leftTag ι)) (bottom.map (rightTag ι)) :=
+    Finset.disjoint_map_inl_map_inr top bottom
   unfold taggedPool
-  have hh : Disjoint (top.map (leftTag ι)) (bottom.map (rightTag ι)) := by
-    rw [Finset.disjoint_left]
-    intro x hx hy
-    obtain ⟨i, _, hi⟩ := Finset.mem_map.mp hx
-    obtain ⟨j, _, hj⟩ := Finset.mem_map.mp hy
-    change Sum.inl i = x at hi
-    change Sum.inr j = x at hj
-    cases hi.trans hj.symm
-  rw [Finset.sum_union hh, Finset.sum_map, Finset.sum_map]
+  rw [Finset.sum_union disjointTags,
+    Finset.sum_map, Finset.sum_map]
   rfl
 
 private theorem bottom_flip (u t : R) :
-    max (t-u) 0 = max (u-t) 0 + (t-u) := by
-  rcases le_total u t with h | h
-  · rw [max_eq_left (sub_nonneg.mpr h), max_eq_right (sub_nonpos.mpr h), zero_add]
-  · rw [max_eq_right (sub_nonpos.mpr h), max_eq_left (sub_nonneg.mpr h)]
-    ring
+    max (t - u) 0 = max (u - t) 0 + (t - u) := by
+  rw [← max_add_add_right, sub_add_sub_cancel, sub_self, zero_add, max_comm]
 
 theorem cost_as_pooled_hinges {ι : Type*} [DecidableEq ι]
     (top bottom : Finset ι) (l u : ι → R) (t : R) :
