@@ -48,6 +48,19 @@ def index {n : ℕ} : Index n → ℕ
   | .inl p => p.val
   | .inr p => 2^n + p.val
 
+private theorem index_injective {n : ℕ} : Function.Injective (@index n) := by
+  intro a b h
+  cases a <;> cases b <;> rename_i a b
+  · exact congrArg Sum.inl (Fin.ext h)
+  · change a.val = 2^n + b.val at h
+    omega
+  · change 2^n + a.val = b.val at h
+    omega
+  · apply congrArg Sum.inr
+    apply Fin.ext
+    change 2^n + a.val = 2^n + b.val at h
+    omega
+
 /-- XOR within one half. -/
 def xorHalf {n : ℕ} (a b : Half n) : Half n :=
   ⟨a.val ^^^ b.val, Nat.xor_lt_two_pow a.isLt b.isLt⟩
@@ -105,7 +118,7 @@ theorem index_xor {n : ℕ} (a b : Index n) :
 
 /-- Actual matrix of left multiplication by one signed basis vector. -/
 def leftBasis {n : ℕ} (a : Index n) : Matrix (Index n) (Index n) ℚ :=
-  fun r p => if r = xorIndex a p then sign (n+1) (index a) (index p) else 0
+  fun r p => if index r = index a ^^^ index p then sign (n+1) (index a) (index p) else 0
 
 /-- Actual left multiplication by the sum of a lower and an upper basis vector. -/
 def leftSum {n : ℕ} (i j : Half n) : Matrix (Index n) (Index n) ℚ :=
@@ -145,7 +158,9 @@ theorem leftSum_submatrix {n : ℕ} (i j : Half n) :
       rw [← xorHalf_assoc i j, xorHalf_comm i j, xorHalf_assoc, xorHalf_cancel]
     have hi : xorHalf i r = xorHalf i p ↔ r = p := (xorPerm i).injective.eq_iff
     have hj : xorHalf j r = xorHalf j p ↔ r = p := (xorPerm j).injective.eq_iff
-    simp [leftSum, rowPerm, colPerm, xorPerm, leftBasis, xorIndex, pairedMatrix,
+    simp only [Matrix.submatrix_apply, leftSum, Matrix.add_apply, leftBasis,
+      ← index_xor, index_injective.eq_iff]
+    simp [rowPerm, colPerm, xorPerm, xorIndex, pairedMatrix,
       diagonal_apply, pivot, upperRight, lowerLeft, lowerRight, xorHalf_cancel, hh, hi, hj]
     split <;> simp_all
 

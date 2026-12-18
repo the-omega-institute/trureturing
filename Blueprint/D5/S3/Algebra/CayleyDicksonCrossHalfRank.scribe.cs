@@ -29,7 +29,7 @@ internal sealed class CayleyDicksonCrossHalfRankDocument : IScribeDocumentDefini
                 "For any two full indices a and b, index(xorIndex(a,b)) equals the numerical XOR of index(a) and index(b).",
                 "Reduction modulo and division by 2ⁿ identify the low bits and the half tag in each of the four cases."),
             Definition("cd-left-basis", "leftBasis", "Basis left multiplication matrix",
-                "Column p has its sole nonzero entry s(n+1,index(a),index(p)) in row xorIndex(a,p)."),
+                "Column p has its sole nonzero entry s(n+1,index(a),index(p)) in the row with numeric index index(a) XOR index(p)."),
             Definition("cd-left-sum", "leftSum", "Cross-half left multiplication matrix",
                 "For i,j in Half(n), add the left multiplication matrices of the lower basis vector i and upper basis vector j."),
             Definition("cd-column-permutation", "colPerm", "Paired column permutation",
@@ -43,7 +43,7 @@ internal sealed class CayleyDicksonCrossHalfRankDocument : IScribeDocumentDefini
             Theorem("cd-paired-submatrix", "leftSum_submatrix", "Actual matrix block decomposition",
                 "For every n and i,j in Half(n), the submatrix using the row and column permutations equals "
                 + "the paired diagonal matrix of the four indicated coefficient functions.",
-                "XOR cancellation identifies the unique contributing entry in each of the four block positions. "
+                "Numeric XOR compatibility and cancellation identify the unique contributing entry in each of the four block positions. "
                 + "All off-diagonal entries in the paired coordinates vanish."),
             Theorem("cd-cross-half-rank", "leftSum_rank", "Cross-half rank formula",
                 "For every n and i,j in Half(n), the rank over ℚ of leftSum(i,j) equals 2ⁿ plus the "
