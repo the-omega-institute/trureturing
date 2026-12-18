@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/Fourier/CosineWindowWeightedGap
    generality: G
-   mirror-B: Blueprint/D5/S3/Analytic/Fourier/CosineWindowWeightedGap.scribe.cs
+   mirror-B: D5/B/S3/Analytic/Fourier/CosineWindowWeightedGap
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: []
    utility: none
