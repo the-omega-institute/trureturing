@@ -2,7 +2,7 @@
 slug: laschos-2026-litts-lead-reversals
 bibkey: laschos2026litts
 doi: null
-url: https://arxiv.org/html/2612.29309v1#S12.I1.i2
+url: https://arxiv.org/abs/2612.29309v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Probability/LittsGame/LeadReversals.result

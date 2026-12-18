@@ -6,7 +6,7 @@ internal sealed class LeadReversalsDocument : IScribeDocumentDefinition
 {
     private const string Gid = "D5/S3/Combinatorics/Probability/LittsGame/LeadReversals.result";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/laschos2026litts");
+        LibraryNoteRef.Create("D5/L/MeasureTheory/laschos2026litts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The strict-win lead can change sign twice for two words of equal length and equal probability.",
