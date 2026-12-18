@@ -26,6 +26,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeDivision/SongHuangRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/song-huang-2023-dedv-branch-exchange` (refuted) by `D5/S3/Combinatorics/Graph/EdgeDivision/SongHuangRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"song-huang-2023-dedv-branch-exchange","declaration_gid":"D5/S3/Combinatorics/Graph/EdgeDivision/SongHuangRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rui Song, Qiongxiang Huang (2023). *A Relation on Trees and the Topological Indices Based on Subgraph*. DOI: [10.46793/match.89-2.343S](https://doi.org/10.46793/match.89-2.343S). URL: <https://arxiv.org/abs/2207.03357v1>.

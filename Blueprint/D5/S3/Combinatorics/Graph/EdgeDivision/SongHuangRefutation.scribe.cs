@@ -70,7 +70,9 @@ internal sealed class SongHuangRefutationDocument : IScribeDocumentDefinition
                         "The general family, minimum witness order and global classification " +
                         "are outside the theorem. The earlier equiseparability and plucking " +
                         "polynomial exchange examples are discussed in the source note."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("song-huang-2023-dedv-branch-exchange"), ResolutionKind.Refuted))),
         []));
 
     private static Formula Biconditional(Formula left, Formula right) =>
