@@ -77,5 +77,6 @@ internal sealed class CiolanInfiniteZerosDocument : IScribeDocumentDefinition
                 H("result"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Semigroups/ciolan2021cyclotomicexponents")),
                 Blocks(Paragraph(Text("The submonoid ⟨3,8,10⟩ has conductor 8, so cutoff 12 represents its full gap polynomial. Its odd exponents vanish from index five. Its polynomial has a root of modulus greater than one. This gives the literal negation of the proposed universal implication."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("ciolan-2021-cyclotomic-exponents-infinite-zeros"), ResolutionKind.Refuted))), []));
 }

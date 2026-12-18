@@ -164,6 +164,10 @@ Lean statement: `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ciolan-2021-cyclotomic-exponents-infinite-zeros` (refuted) by `D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ciolan-2021-cyclotomic-exponents-infinite-zeros","declaration_gid":"D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Alexandru Ciolan, Pedro A. García-Sánchez, Andrés Herrera-Poyatos, and Pieter Moree (2021). *Cyclotomic exponent sequences of numerical semigroups*. DOI: [10.48550/arXiv.2101.08826](https://doi.org/10.48550/arXiv.2101.08826). URL: <https://arxiv.org/abs/2101.08826v1>.
