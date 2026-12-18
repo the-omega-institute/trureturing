@@ -126,4 +126,5 @@ Vertices of a strongly connected component reach one another using the positive-
 - Truth anchor: `D5/S3/Geometry/FrankTiles/PerronComponents.exists_signedComponentRadius_eq_contactRadius`
 - Truth anchor: `D5/S3/Geometry/FrankTiles/PerronComponents.mem_contactComponent`
 - Truth anchor: `D5/S3/Geometry/FrankTiles/PerronComponents.signedComponentRadius_le_contactRadius`
+- Dependency: [D5/S3/Geometry/FrankTiles/ContactRadius](ContactRadius.md)
 - Dependency: [D5/S3/Geometry/FrankTiles/SignedContactMatrix](SignedContactMatrix.md)
