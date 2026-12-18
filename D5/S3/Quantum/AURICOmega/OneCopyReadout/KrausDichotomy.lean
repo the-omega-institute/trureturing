@@ -14,6 +14,8 @@ namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
 namespace KrausAction
 
+open scoped BigOperators
+
 /-- The total weight of the Kraus operators at an output row and input column. -/
 def columnMass {I K : Type*} [Fintype K] (A : K → Matrix I I ℂ) (r j : I) : ℝ :=
   ∑ k, Complex.normSq (A k r j)
@@ -90,6 +92,7 @@ end SupportPermutation
 
 namespace KrausSupport
 
+open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
 open PurityPolynomial KrausAction
 open DiagonalRow SupportPermutation
 open scoped Matrix ComplexOrder BigOperators
@@ -99,7 +102,6 @@ variable {I K : Type*} [Fintype I] [Fintype K] [DecidableEq I]
 private theorem diagonal_image (A : K → Matrix I I ℂ) (x : I → ℝ) (r : I) :
     image A (Matrix.diagonal fun j => (x j : ℂ)) r r =
       ↑(∑ j, columnMass A r j * x j) := by
-  open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf in
   change MatrixMap.of_kraus A A (Matrix.diagonal fun j => (x j : ℂ)) r r = _
   rw [D5.S3.Quantum.Measurement.DiagonalKrausInstrumentFactorization.diagonal_entry_expansion]
   simp only [columnMass, Complex.ofReal_sum, Complex.ofReal_mul]
