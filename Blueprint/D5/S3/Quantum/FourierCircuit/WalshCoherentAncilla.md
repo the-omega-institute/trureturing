@@ -1,10 +1,10 @@
-# A coherent qubit preserves the strict Walsh prior reversal
+# Characteristic roots and gain bounds for weighted qubit blocks
 
 ## Abstract
 
-A coherent qubit preserves the strict Walsh prior reversal
+Characteristic roots and gain bounds for weighted qubit blocks
 
-**Theorem 1.1 (The literal noncommuting block has an exact Helstrom radical).**
+**Theorem 1.1 (The characteristic roots of the weighted block have an exact radical).**
 
 Lean statement: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_eigenvalues`
 
@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_eige
 
 *Commentary.*
 
-Attach the same label-dependent pure qubit to both classical experiments. Each record block is the weighted difference of the two rank-one projectors. Its determinant is minus the product of the two weights times the squared transverse amplitude. The native eigenvalue formulas certify the sum of absolute eigenvalues, including zero weights.
+For nonnegative weights a and b and parameters r²+h²=1, the two displayed roots have the trace and determinant of the block. The roots have opposite weak signs, and the sum of their absolute values is the stated radical.
 
-**Theorem 1.2 (Each experiment gains between zero and half the transverse amplitude).**
+**Theorem 1.2 (The summed scalar score increases by at most h/2).**
 
 Lean statement: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_gain`
 
@@ -26,22 +26,9 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_gain
 
 *Commentary.*
 
-The upper certificate uses four times the product of the two joint flag weights at most their summed weight squared. Summing the one-sided block bounds over the literal flags yields a bound for the change in the difference of the two scores, not twice that bound.
-
-**Theorem 1.3 (Both strict prior reversals survive in a noncommuting pair).**
-
-Lean statement: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_crossing`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_crossing` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Use the four-weight Walsh fixture, and attach qubit vectors (1,0) and (16383,256)/16385. The rational transverse amplitude is smaller than twice either classical advantage. The actual label state commutator has a nonzero flag block. Pulling measurements back along a quantum channel would give same-prior score monotonicity, so neither lifted experiment can be simulated from the other by a label-independent quantum channel. Quantum effect and channel assembly are written; no arbitrary noncommuting or diamond-embedding classifier is claimed.
+For nonnegative site weights and h≥0, each block’s radical is between the absolute weight difference and that difference plus h times the total weight. When the weights sum to one over the finite set, the summed score gain is between zero and h/2.
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_crossing`
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_eigenvalues`
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/WalshCoherentAncilla.coherent_gain`

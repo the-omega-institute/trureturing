@@ -40,21 +40,8 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemo
 
 Evaluate domination exactly at the lower boundary of the top block. The complement contributes zero and the top call is its moment minus the cut times mass.
 
-**Theorem 1.4 (Explicit rational interpolation reaches the target moment).**
-
-Lean statement: `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.exact_segment_parameter`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.exact_segment_parameter` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-An affine segment with bracketing values and nonzero slope needs only one division. Quantile-window enumeration and the global transport induction are not formalized in this module.
-
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.exact_segment_parameter`
 - Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.remove_bottom`
 - Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.remove_exact`
 - Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/OrderedReliabilityRemoval.top_block_budget`

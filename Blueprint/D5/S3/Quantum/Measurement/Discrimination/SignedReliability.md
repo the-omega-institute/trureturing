@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/SignedReliability.budg
 
 *Commentary.*
 
-Normalize the same-sign and flipped masses by the strictly positive source mass. The two target signs and both source labels are transported by the resulting single equivariant kernel. Conversely its action recovers the signed joint masses. No hypothesis or conclusion about arbitrary noncommuting experiments is used.
+Normalize the same-sign and flipped masses by the strictly positive source mass. The two target signs and both source labels are transported by the resulting single equivariant kernel. Conversely its action recovers the signed joint masses. For the probability-law interpretation, the source and target masses each sum to one and all reliabilities lie in [0,1].
 
 ## References
 

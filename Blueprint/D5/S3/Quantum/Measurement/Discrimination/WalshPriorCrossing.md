@@ -1,21 +1,34 @@
-# Exact prior crossing for a literal Walsh readout
+# Exact finite prior areas and Walsh second moments
 
 ## Abstract
 
-Exact prior crossing for a literal Walsh readout
+Exact finite prior areas and Walsh second moments
 
-**Theorem 1.1 (Equal-prior superiority reverses at the second exact prior).**
+**Theorem 1.1 (The finite-knot prior areas are exact).**
 
-Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.actual_four_weight_crossing`
+Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.average_finite_area`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.actual_four_weight_crossing` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.average_finite_area` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Enumerating all four-bit sites and every physical readout sign gives exact integer totals. The selected record beats the complete independent record by 3/176 at prior 1/2 and loses by 1/88 at prior 7/11. The independent and actually erased records agree at both priors. Separate statements prove the optimal scalar decision, the finite-knot area formula and parity cancellation of the second-moment difference. The full higher-moment classifier and transport interpretation for all parameters are written separately; no arbitrary noncommuting comparison is asserted.
+The partition runs from zero to one in nondecreasing order. Every reliability lies in that interval, and each partition segment stays on one side of each reliability breakpoint. The weighted area then equals the sum of the displayed quadratic terms.
+
+**Theorem 1.2 (Parity balance equates the selected and independent second moments).**
+
+Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.no_second_gain_from_parity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.no_second_gain_from_parity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each parity sign has square one. If the total weight is one and the weighted signs sum to zero, the selected and independent second moments agree, and the independent moment exceeds the erased moment by b².
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.actual_four_weight_crossing`
+- Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.average_finite_area`
+- Truth anchor: `D5/S3/Quantum/Measurement/Discrimination/WalshPriorCrossing.no_second_gain_from_parity`

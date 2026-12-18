@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/QuantileRemoval.choose
 
 *Commentary.*
 
-The clipped cumulative source masses are the literal extracted weights. They are nonnegative, leave a nonnegative residual, and have the requested total. A crossing threshold at the top window makes its moment equal to the source call plus mass times threshold; the comparison against the requested atom then brackets the moment unless the bottom already overshoots. Inside any interval between the literal source cutpoints or the same cutpoints shifted by the extracted mass, the moment is affine and one explicit interpolation finds a window. This supplies the selection step rather than assuming a successful removal. Full iterative Lean composition and the Walsh readout consumer are separate.
+The clipped cumulative source masses are the literal extracted weights. They are nonnegative, leave a nonnegative residual, and have the requested total. A crossing threshold at the top window makes its moment equal to the source call plus mass times threshold; the comparison against the requested atom then brackets the moment unless the bottom already overshoots. Continuity and the intermediate value theorem select the window. A separate interpolation result applies on an interval with no interior cutpoints and moments that bracket the target. This supplies the selection step rather than assuming a successful removal. Full iterative Lean composition and the Walsh readout consumer are separate.
 
 ## References
 
