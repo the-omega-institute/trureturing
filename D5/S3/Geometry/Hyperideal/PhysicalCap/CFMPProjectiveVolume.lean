@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Uniform strict timelike margin and exact induced metric determinant for a clipped hyperideal affine cell. -/
+import D5.S3.Geometry.Hyperideal.ProjectiveVolume.SeamDensity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic.Linarith
@@ -20,6 +21,8 @@ open scoped BigOperators
 open Matrix
 
 namespace D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPProjectiveVolume
+
+open D5.S3.Geometry.Hyperideal.ProjectiveVolume
 noncomputable section
 
 def polar (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ) (i : Fin 4) :=
@@ -132,23 +135,11 @@ private theorem metric_det (h : ℝ) (hh : h ≠ 0)
   simp only [Fintype.card_fin]
   field_simp
 
-/-- Literal transition from barycentric affine coordinates to the
-four-dimensional hyperboloid ambient basis, with x in the first column. -/
-def sliceBasis (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  !![x 0, 1, 0, 0; x 1, 0, 1, 0; x 2, 0, 0, 1; x 3, -1, -1, -1]
-
-private theorem sliceBasis_det (x : Fin 4 → ℝ) :
-    (sliceBasis x).det = -(x 0+x 1+x 2+x 3) := by
-  rw [det_succ_column_zero]
-  simp [Fin.sum_univ_succ, det_fin_three, sliceBasis, submatrix_apply]
-  change -x 0 + (x 1 * (-1) + (x 2 * (-1) + (-1)^3 * x 3 * 1)) = -x 3 + (-x 2 + (-x 1 + -x 0))
-  ring
-
 private theorem slice_gram_det (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ)
     (hx : x 0+x 1+x 2+x 3=1) :
-    ((sliceBasis x)ᵀ * G * sliceBasis x).det = G.det := by
-  rw [det_mul, det_mul, det_transpose, sliceBasis_det, hx]
-  ring
+    ((SeamDensity.basis x)ᵀ * G * SeamDensity.basis x).det = G.det := by
+  rw [det_mul, det_mul, det_transpose, SeamDensity.basis_det]
+  simp [SeamDensity.sum4, ← add_assoc, hx]
 
 /-- Same determinant identity consumed on the literal affine Gram,
 not an unrelated abstract block presentation. -/
@@ -156,13 +147,13 @@ theorem actual_slice_metric_det
     (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ)
     (hx : x 0+x 1+x 2+x 3=1) (h : ℝ) (hh : h ≠ 0)
     (hActual : (∑ i : Fin 4, ∑ j : Fin 4, x j * G j i * x i) = -h) :
-    let A := (sliceBasis x)ᵀ * G * sliceBasis x
+    let A := (SeamDensity.basis x)ᵀ * G * SeamDensity.basis x
     let B := A.submatrix (Fin.castAdd 3 : Fin 1 → Fin 4) (Fin.natAdd 1 : Fin 3 → Fin 4)
     let C := A.submatrix (Fin.natAdd 1 : Fin 3 → Fin 4) (Fin.castAdd 3 : Fin 1 → Fin 4)
     let D := A.submatrix (Fin.natAdd 1 : Fin 3 → Fin 4) (Fin.natAdd 1 : Fin 3 → Fin 4)
     (h⁻¹ • (D + h⁻¹ • (C * B))).det = -G.det / h^4 := by
   dsimp only
-  let A := (sliceBasis x)ᵀ * G * sliceBasis x
+  let A := (SeamDensity.basis x)ᵀ * G * SeamDensity.basis x
   let B := A.submatrix (Fin.castAdd 3 : Fin 1 → Fin 4) (Fin.natAdd 1 : Fin 3 → Fin 4)
   let C := A.submatrix (Fin.natAdd 1 : Fin 3 → Fin 4) (Fin.castAdd 3 : Fin 1 → Fin 4)
   let D := A.submatrix (Fin.natAdd 1 : Fin 3 → Fin 4) (Fin.natAdd 1 : Fin 3 → Fin 4)
@@ -171,7 +162,7 @@ theorem actual_slice_metric_det
     unfold A
     rw [mul_apply]
     simp_rw [mul_apply, transpose_apply]
-    have hcol : ∀ i, sliceBasis x i 0 = x i := by intro i; fin_cases i <;> rfl
+    have hcol : ∀ i, SeamDensity.basis x i 0 = x i := by intro i; fin_cases i <;> rfl
     simp_rw [hcol, Finset.sum_mul]
     exact hActual
   have hparts : fromBlocks (pivot h) B C D =
@@ -188,15 +179,15 @@ theorem actual_slice_metric_det
 onto the norm-minus-one quadric, using the actual polar cut energy. -/
 def sliceMetric (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
-  let A := (sliceBasis x)ᵀ * G * sliceBasis x
+  let A := (SeamDensity.basis x)ᵀ * G * SeamDensity.basis x
   let B := A.submatrix (Fin.castAdd 3 : Fin 1 → Fin 4) (Fin.natAdd 1 : Fin 3 → Fin 4)
   let C := A.submatrix (Fin.natAdd 1 : Fin 3 → Fin 4) (Fin.castAdd 3 : Fin 1 → Fin 4)
   let D := A.submatrix (Fin.natAdd 1 : Fin 3 → Fin 4) (Fin.natAdd 1 : Fin 3 → Fin 4)
   let h := -normSq G x
   h⁻¹ • (D + h⁻¹ • (C * B))
 
-/-- The entire literal polar-cut region has a denominator margin and
-the exact slice metric determinant at that same physical denominator. -/
+/-- The polar inequalities give a positive denominator margin and the
+determinant of the normalized slice form. -/
 theorem polar_chart
     (G : Matrix (Fin 4) (Fin 4) ℝ) (x : Fin 4 → ℝ) (eps R : ℝ)
     (he : 0 < eps) (hR : 1 ≤ R) (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, x i = 1)

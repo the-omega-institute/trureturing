@@ -44,10 +44,10 @@ def jacobian (A : Matrix (Fin 4) (Fin 4) ℝ) (u : Fin 3 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   (denom A u)⁻¹ • numerator A u
 
-private def basis (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+def basis (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![x 0, 1, 0, 0; x 1, 0, 1, 0; x 2, 0, 0, 1; x 3, -1, -1, -1]
 
-private theorem basis_det (x : Fin 4 → ℝ) : (basis x).det = -sum4 x := by
+theorem basis_det (x : Fin 4 → ℝ) : (basis x).det = -sum4 x := by
   rw [det_succ_column_zero]
   simp [Fin.sum_univ_succ, det_fin_three, basis, submatrix_apply]
   change -x 0 + (x 1 * (-1) + (x 2 * (-1) + (-1)^3 * x 3 * 1)) = -sum4 x

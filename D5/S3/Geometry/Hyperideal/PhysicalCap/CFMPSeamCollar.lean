@@ -252,15 +252,14 @@ theorem isOpen_collarMargin (A : Matrix ι ι ℝ) (a : ι → ℝ) (c : ℝ) :
     exact ((hg.add (continuous_snd.mul hdot)).add (continuous_snd.mul hdot)).add (by fun_prop)
   exact hp.inter (hq.inter (hr.inter hs))
 
-/-- Normalized radial hyperboloid distance readout, literally part of the
-Gram coordinate model. -/
+/-- Normalized Gram pairing. For a Lorentzian form and vectors in one timelike
+cone, this is the hyperbolic radial cosine. -/
 def radialCosh (A : Matrix ι ι ℝ) (a : ι → ℝ) (c : ℝ)
     (p q : (ι → ℝ) × ℝ) : ℝ :=
   -gram A a c p q / (Real.sqrt (-gram A a c p p) * Real.sqrt (-gram A a c q q))
 
-/-- Every strict face point has an actual open two-sided neighborhood in
-Gram coordinates. The two physical half-neighborhoods, not just points
-on the seam, have identical radial metric after unfolding. -/
+/-- Every strict face point has an open two-sided neighborhood in Gram
+coordinates. The normalized Gram pairing agrees under the unfolding map. -/
 theorem open_metric_collar (A : Matrix ι ι ℝ) (hA : A.det < 0)
     (hs : Aᵀ = A) (a b : ι → ℝ) (c d : ℝ)
     (hG : (fullGram A a c).det < 0) (hH : (fullGram A b d).det < 0)
@@ -334,34 +333,6 @@ theorem actual_hyperideal_face_center_collar (x y z : ℝ)
     (face_center_margin x y z hx hy hz b 1 hb)
   exact ⟨r,U,hr,hu,hc,hp,hq⟩
 
-private def splitLabels : Fin 3 ⊕ Unit ≃ Fin 4 :=
-  (Equiv.sumCongr (Equiv.refl _) finOneEquiv.symm).trans finSumFinEquiv
-
-private def physicalLengthGram (x o a b d e : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  !![1,-x,-a,-d; -x,1,-b,-e; -a,-b,1,-o; -d,-e,-o,1]
-
-/-- Identifies the full facial block determinant with the actual physical
-corner polynomial, rather than attaching the cosine to the wrong labels.
-The polynomial on the right is exactly -CFMPPhysicalCorner.gramMinus
-in the order of two physical faces about edge (0,1). -/
-theorem fullGram_eq_physicalCorner (x o a b d e : ℝ) :
-    (fullGram (faceGram3 x a b) ![-d,-e,-o] 1).det =
-    -(x^2+o^2+a^2+b^2+d^2+e^2-1 - (x*o)^2 - (a*e)^2 - (b*d)^2 +
-      2*(x*a*b+x*d*e+o*a*d+o*b*e+x*b*o*d+x*e*o*a+a*b*d*e)) := by
-  have hsplit : (physicalLengthGram x o a b d e).submatrix splitLabels splitLabels =
-      fullGram (faceGram3 x a b) ![-d,-e,-o] 1 := by
-    ext i j
-    rcases i with i|i <;> rcases j with j|j
-    · fin_cases i <;> fin_cases j <;> rfl
-    · cases j
-      fin_cases i <;> rfl
-    · cases i
-      fin_cases j <;> rfl
-    · cases i; cases j; rfl
-  rw [← hsplit, det_submatrix_equiv_self, det_succ_row_zero]
-  simp only [Fin.sum_univ_succ, det_fin_three]
-  norm_num [physicalLengthGram, Matrix.submatrix_apply, Fin.succAbove]
-  ring
 
 end
 end D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPSeamCollar

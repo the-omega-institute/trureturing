@@ -32,10 +32,6 @@ the interior of the next cell. -/
 def outgoing (c s : ℝ) : Normal := (c,s)
 def advance (c s : ℝ) : Normal := (-s,c)
 
-theorem change_exit (c s : ℝ) (h : c^2+s^2=1) :
-    change c s (outgoing c s) = (1,0) ∧ change c s (advance c s) = (0,1) := by
-  constructor <;> apply Prod.ext <;> dsimp [change,outgoing,advance] <;> nlinarith
-
 /-- Fixing the actual outgoing ray and choosing the actual side (not
 merely preserving the Gram matrix) uniquely determines the unfolding. -/
 theorem uniquely_forced (c s : ℝ) (h : c^2+s^2=1) (F : Normal →ₗ[ℝ] Normal)
@@ -103,17 +99,6 @@ theorem fullAxialNormalTurn (angles : List ℝ) (h : angles.sum = 2*Real.pi)
         exact ih _
   rw [hh,fullTurn _ h]
 
-/-- An outgoing perpendicular written in normalized face rays has strictly
-negative source omitted coefficient; the unfolding reverses this coefficient.
-This sign chooses one orthogonal completion, rather than the reflected one. -/
-theorem omitted_sign (u v r : ℝ) (hu : 0<u) (hv : 0<v) (hr : 0<r) :
-    -(1/(u*v)) < 0 ∧ 0 < -r * (-(1/(u*v))) := by
-  have hp : 0 < 1/(u*v) := div_pos one_pos (mul_pos hu hv)
-  constructor
-  · linarith
-  · have H := mul_pos hr hp
-    nlinarith only [H]
-
 /-- Mixed-pair normal Gram form in orthonormal physical coordinates. -/
 def normalDot (p q : Normal) : ℝ := p.1*q.1+p.2*q.2
 
@@ -174,13 +159,6 @@ The two common endpoint vectors have Gram blocks `[[1,-r],[-r,1]]`. -/
 def normalAxisProjection (r a b : ℝ) : Normal :=
    ((a+r*b)/(r^2-1), (r*a+b)/(r^2-1))
 
-theorem axisProjection_solves (r a b : ℝ) (hr : 1<r) :
-    let p := normalAxisProjection r a b
-    p.1-r*p.2 = -a ∧ p.2-r*p.1 = -b := by
-  have hn : r^2-1 ≠ 0 := by nlinarith
-  dsimp [normalAxisProjection]
-  constructor <;> field_simp <;> ring
-
 /-- This is the actual Schur-normal Gram entry, obtained by projecting both
 basic rays orthogonally away from the common Lorentzian edge axis. The raw
 entry z is 1 for a diagonal ray, or minus the opposite cosh off diagonal. -/
@@ -203,27 +181,6 @@ theorem normal_entries (r a b c d o : ℝ) (hr : 1<r) :
   · field_simp
     ring
 
-/-- The common axis segment includes a strictly feasible center and its two
-literal polar endpoint rays. Coordinates are homogeneous, before normalizing
-onto the unit hyperboloid. -/
-theorem polar_axis_rays (r : ℝ) (hr : 1<r) :
-    1-r<0 ∧ 2-2*r<0 ∧ r-r*1=0 ∧ 1-r*r<0 ∧ r*r+1-2*r*r<0 := by
-  constructor
-  · linarith
-  constructor
-  · linarith
-  constructor
-  · ring
-  constructor <;> nlinarith
-
-#print axioms axisProjection_solves
-#print axioms normal_entries
-#print axioms polar_axis_rays
-#print axioms uniquely_forced
-#print axioms travel_sum
-#print axioms fullAxialNormalTurn
-#print axioms from_metric_side
-#print axioms metric_side_ring
 
 end
 end D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn
