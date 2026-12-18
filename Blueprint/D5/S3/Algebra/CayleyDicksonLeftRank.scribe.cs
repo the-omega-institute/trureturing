@@ -31,12 +31,14 @@ internal sealed class CayleyDicksonLeftRankDocument : IScribeDocumentDefinition
                 + "column from the retained columns supplies the upper bound. The criterion E(i, j) "
                 + "means that both indices are nonzero and distinct."),
             Theorem("sedenion_statistics", "Nullity, counts, signed zero product and tensor rank", Statistics(),
-                "Subtract the rank from sixteen to obtain the nullity. Count the pairs satisfying "
-                + "E and its complement. The specified signed vector cancels the two equal matrix "
+                "Subtract the rank from sixteen to obtain the nullity. There are seven nonzero "
+                + "indices, so the exceptional set has forty-nine pairs minus seven diagonal pairs. "
+                + "The complement has sixty-four minus forty-two pairs. The signed vector cancels two equal matrix "
                 + "columns numbered four and fifteen. The tensor cube means the tensor product of L "
                 + "with itself, tensored on the right by L once more. The image of a tensor product "
                 + "of linear maps is the tensor product of the images via their split inclusions, "
-                + "so the cube has rank twelve cubed in each exceptional case."))));
+                + "so the cube rank is twelve cubed in the exceptional cases and sixteen cubed "
+                + "in the others. The cube's domain has dimension 4096, giving both nullities."))));
 
     private static DocumentBlock.Describe Theorem(string name, string title, Formula formula, string explanation) =>
         Describe.Lean(DescribeId.Create("cayley-dickson-" + name.Replace('_', '-')),
@@ -86,7 +88,8 @@ internal sealed class CayleyDicksonLeftRankDocument : IScribeDocumentDefinition
         var tensor = Call("tensorCube", l);
         var exact = Group(All(binder, And(
             E(Call("nullity", l), If(condition, D(4), D(0))),
-            Group(Seq(condition, Sp, Longrightarrow, Sp, E(Call("rank", tensor), D(1,7,2,8)))))));
+            E(Call("rank", tensor), If(condition, D(1,7,2,8), D(4,0,9,6))),
+            E(Call("nullity", tensor), If(condition, D(2,3,6,8), D(0))))));
         var pair = Group(Seq(i, Comma, Sp, j));
         var pairs = Seq(Index(D(3)), Sp, Times, Sp, Index(D(3)));
         var inPairs = Seq(pair, Sp, InMacro, Sp, pairs);

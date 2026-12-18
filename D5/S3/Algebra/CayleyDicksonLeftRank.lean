@@ -201,7 +201,59 @@ theorem sedenion_rank (i j : Index 3) :
 private theorem sedenion_count :
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2)).card = 42 ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => !exceptional ij.1 ij.2)).card = 22 := by
-  decide +kernel
+  let nonzero : Finset (Index 3) := Finset.univ.erase 0
+  let diagonal := nonzero.image (fun i => (i, i))
+  have diagonal_subset : diagonal ⊆ nonzero.product nonzero := by
+    intro pair h
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp h
+    exact Finset.mem_product.mpr ⟨hi, hi⟩
+  have diagonal_card : diagonal.card = nonzero.card :=
+    Finset.card_image_of_injective nonzero (fun _ _ h => congrArg Prod.fst h)
+  have nonzero_card : nonzero.card = 7 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+    rfl
+  have filter_eq :
+      Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2) =
+        nonzero.product nonzero \ diagonal := by
+    ext ⟨i, j⟩
+    have hdiag : (i, j) ∈ diagonal ↔ i = j ∧ i ∈ nonzero := by
+      constructor
+      · intro h
+        obtain ⟨x, hx, he⟩ := Finset.mem_image.mp h
+        cases he
+        exact ⟨rfl, hx⟩
+      · rintro ⟨rfl, hi⟩
+        exact Finset.mem_image.mpr ⟨i, hi, rfl⟩
+    have hp : (i, j) ∈ nonzero.product nonzero ↔ i ∈ nonzero ∧ j ∈ nonzero :=
+      Finset.mem_product
+    rw [Finset.mem_filter, Finset.mem_sdiff, hdiag, hp]
+    have hm (a : Index 3) : a ∈ nonzero ↔ a ≠ 0 := by simp [nonzero]
+    simp only [hm, Finset.mem_univ, true_and, exceptional, decide_eq_true_eq]
+    constructor
+    · rintro ⟨hi, hj, hij⟩
+      exact ⟨⟨hi, hj⟩, fun hd => hij hd.1⟩
+    · rintro ⟨⟨hi, hj⟩, h⟩
+      exact ⟨hi, hj, fun hij => h ⟨hij, hi⟩⟩
+  have hex :
+      (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2)).card = 42 := by
+    have hp : (nonzero.product nonzero).card = nonzero.card * nonzero.card :=
+      Finset.card_product _ _
+    rw [filter_eq, Finset.card_sdiff_of_subset diagonal_subset, hp,
+      diagonal_card, nonzero_card]
+  refine ⟨hex, ?_⟩
+  have hpart := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+    (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2 = true)
+  rw [hex, Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at hpart
+  change 42 + (Finset.univ.filter
+    (fun ij : Index 3 × Index 3 => ¬ exceptional ij.1 ij.2 = true)).card = 64 at hpart
+  have hrest :
+    (Finset.univ.filter (fun ij : Index 3 × Index 3 => ¬ exceptional ij.1 ij.2 = true)).card =
+      22 := by omega
+  have heq : (fun ij : Index 3 × Index 3 => (!exceptional ij.1 ij.2) = true) =
+      (fun ij => ¬ exceptional ij.1 ij.2 = true) := by
+    funext ij
+    cases exceptional ij.1 ij.2 <;> simp
+  simpa only [heq] using hrest
 
 private theorem sedenion_nullity (i j : Index 3) :
     Module.finrank ℚ (LinearMap.ker (left (low i) (high j)).mulVecLin) =
@@ -271,14 +323,43 @@ private theorem tensor_rank
   rw [TensorProduct.range_map, ← TensorProduct.range_mapIncl,
     LinearMap.finrank_range_of_inj hi, Module.finrank_tensorProduct]
 
-private theorem tensor_cube_rank (i j : Index 3) (h : exceptional i j = true) :
+private theorem tensor_cube_rank (i j : Index 3) :
     let f := (left (low i) (high j)).mulVecLin
-    Module.finrank ℚ (LinearMap.range (TensorProduct.map (TensorProduct.map f f) f)) = 1728 := by
+    Module.finrank ℚ (LinearMap.range (TensorProduct.map (TensorProduct.map f f) f)) =
+      (if exceptional i j then 1728 else 4096) := by
   dsimp only
   rw [tensor_rank, tensor_rank]
   change (left (low i) (high j)).rank * (left (low i) (high j)).rank *
-    (left (low i) (high j)).rank = 1728
-  simp [sedenion_rank, h]
+    (left (low i) (high j)).rank = (if exceptional i j then 1728 else 4096)
+  rw [sedenion_rank]
+  split <;> rfl
+
+private theorem tensor_cube_nullity (i j : Index 3) :
+    let f := (left (low i) (high j)).mulVecLin
+    Module.finrank ℚ (LinearMap.ker (TensorProduct.map (TensorProduct.map f f) f)) =
+      (if exceptional i j then 2368 else 0) := by
+  dsimp only
+  let V := Index 4 → ℚ
+  let T := (V ⊗[ℚ] V) ⊗[ℚ] V
+  have dimension : Module.finrank ℚ T = 4096 := by
+    norm_num [T, V, Module.finrank_tensorProduct, Module.finrank_fintype_fun_eq_card]
+  have : Module.Finite ℚ T := Module.finite_of_finrank_eq_succ (n := 4095) dimension
+  have h := LinearMap.finrank_range_add_finrank_ker (K := ℚ) (V := T) (V₂ := T)
+    (TensorProduct.map
+      (TensorProduct.map (left (low i) (high j)).mulVecLin (left (low i) (high j)).mulVecLin)
+      (left (low i) (high j)).mulVecLin)
+  rw [tensor_cube_rank i j, dimension] at h
+  let f : V →ₗ[ℚ] V := (left (low i) (high j)).mulVecLin
+  let k := Module.finrank ℚ (LinearMap.ker (TensorProduct.map (TensorProduct.map f f) f))
+  change (if exceptional i j then 1728 else 4096) + k = 4096 at h
+  change k = (if exceptional i j then 2368 else 0)
+  let rank := if exceptional i j then 1728 else 4096
+  calc
+    k = rank + k - rank := (Nat.add_sub_cancel_left rank k).symm
+    _ = 4096 - rank := congrArg (fun n => n - rank) h
+    _ = (if exceptional i j then 2368 else 0) := by
+      dsimp only [rank]
+      cases exceptional i j <;> rfl
 
 /-- Rank, nullity, signed zero product and tensor rank in the sixteen-dimensional
 doubling. The indices 0 and the equal-index pairs are the full-rank cases. -/
@@ -286,12 +367,14 @@ theorem sedenion_statistics :
     (∀ i j : Index 3,
       let f := (left (low i) (high j)).mulVecLin
       Module.finrank ℚ (LinearMap.ker f) = (if exceptional i j then 4 else 0) ∧
-      (exceptional i j = true →
-        Module.finrank ℚ (LinearMap.range (TensorProduct.map (TensorProduct.map f f) f)) = 1728)) ∧
+      Module.finrank ℚ (LinearMap.range (TensorProduct.map (TensorProduct.map f f) f)) =
+        (if exceptional i j then 1728 else 4096) ∧
+      Module.finrank ℚ (LinearMap.ker (TensorProduct.map (TensorProduct.map f f) f)) =
+        (if exceptional i j then 2368 else 0)) ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2 = true)).card = 42 ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => !exceptional ij.1 ij.2 = true)).card = 22 ∧
     multiply (axis (1 : Index 4) + axis 10) (axis 4 - axis 15) = 0 :=
-  ⟨fun i j => ⟨sedenion_nullity i j, tensor_cube_rank i j⟩, sedenion_count.1,
+  ⟨fun i j => ⟨sedenion_nullity i j, tensor_cube_rank i j, tensor_cube_nullity i j⟩, sedenion_count.1,
     sedenion_count.2, signed_zero_product⟩
 
 end CayleyDicksonRank

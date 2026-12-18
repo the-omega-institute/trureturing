@@ -247,8 +247,10 @@ abbrev arena : Arena where
     (∀ i j : Index 3,
       let f := (left (low i) (high j)).mulVecLin
       R.readout () i j = (if exceptional i j then 4 else 0) ∧
-      (exceptional i j = true →
-        Module.finrank ℚ (LinearMap.range (TensorProduct.map (TensorProduct.map f f) f)) = 1728)) ∧
+      Module.finrank ℚ (LinearMap.range (TensorProduct.map (TensorProduct.map f f) f)) =
+        (if exceptional i j then 1728 else 4096) ∧
+      Module.finrank ℚ (LinearMap.ker (TensorProduct.map (TensorProduct.map f f) f)) =
+        (if exceptional i j then 2368 else 0)) ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => exceptional ij.1 ij.2 = true)).card = 42 ∧
     (Finset.univ.filter (fun ij : Index 3 × Index 3 => !exceptional ij.1 ij.2 = true)).card = 22 ∧
     multiply (axis (1 : Index 4) + axis 10) (axis 4 - axis 15) = 0
