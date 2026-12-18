@@ -4,7 +4,7 @@
 
 Literal Boolean maximal chains and equality for an unequal-weight Walsh score
 
-Wenlin Zhang (AlyciaBHZ) supplied the original formalization in pull request #41698. The classical Lubell count and equality case have independent literature sources. The formal arguments below give the literal permutation equivalence and use the count to classify equality for the parity and deletion score.
+Wenlin Zhang (AlyciaBHZ) supplied the original formalization. The classical Lubell count and equality case have independent literature sources. The formal arguments below give the literal permutation equivalence and use the count to classify equality for the parity and deletion score.
 
 **Definition 1.1 (Prefix positions).**
 
@@ -98,7 +98,7 @@ Separation makes the active family an antichain. The rank cap bounds its cardina
 
 The separation uses the lower weight bound a ≤ wᵢ for comparable sets, and the score bounds use b ≤ a. The weights may differ and t has either sign. When |x| = a, K = L = b/2, so the endpoint is included. At |x| = a + b, both terms vanish. The ranks 0 and n + 1 and the case a = b are included. The parity parameter is any natural number, with saturation forcing p to be 0 or 1. Positivity matters. At b = 0 both terms vanish and the active set is empty, and with M = 0 an ineligible parity and a shift far outside the support allow equality with no active rank.
 
-Zhang reported a finite replay of all 197 antichains in dimensions 1–4 and 47,040 literal integer-score cases, including 5,438 equalities, in issue #39752, comment 7510362623. Those counts describe the original finite replay. The quantitative one-site deficit and directional loss remain separate in #41783.
+Zhang reported a finite replay of all 197 antichains in dimensions 1–4 and 47,040 literal integer-score cases, including 5,438 equalities. The reported replay covers these finite cases. The quantitative one-site deficit and directional loss remain open here.
 
 ## References
 
