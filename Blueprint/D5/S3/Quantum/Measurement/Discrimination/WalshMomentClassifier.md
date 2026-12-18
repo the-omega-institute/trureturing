@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.
 
 Summing the selected pair and independent four choices on every actual sign word gives one alternating translate per site, including the two measured widths. Nothing is approximated or sampled in the theorem.
 
-**Theorem 1.2 (All even tests agree exactly for odd centered words).**
+**Theorem 1.2 (Classify agreement on all even tests under positive widths).**
 
 Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.all_even_tests_iff`
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.
 
 *Commentary.*
 
-The first possible signed moment has order two plus the number of site widths. In even length the corresponding coefficient is a nonzero factorial times the product of the widths. In odd length the first even coefficient gains one order and a factor of the center shift. When the length is odd and the shift vanishes, flipping the whole sign word cancels every even test.
+Assume every site width and both measured widths are positive. The site list may be empty. The first possible signed moment has order two plus the number of site widths. In even length the corresponding coefficient is a nonzero factorial times the product of the widths. In odd length the first even coefficient gains one order and a factor of the center shift. When the length is odd and the shift vanishes, flipping the whole sign word cancels every even test.
 
 **Theorem 1.3 (Equal second moments rule out one-sided strict hinge gain).**
 
