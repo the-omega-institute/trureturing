@@ -50,3 +50,4 @@ With m at least two unpinned sites, factor out eighteen to the number of pins ti
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/DiamondCapLabelledDeficit.literalExactPinsCount`
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/DiamondCapLabelledDeficit.literalPinnedMask_deficitTen`
 - Dependency: [D5/S3/Combinatorics/FacialRandomEmbeddings/DiamondCapOwnedMarkGluing](DiamondCapOwnedMarkGluing.md)
+- Dependency: [D5/S3/Combinatorics/FacialRandomEmbeddings/MicrocanonicalCapDependence](MicrocanonicalCapDependence.md)
