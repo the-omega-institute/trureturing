@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Entanglement.Marginals;
 
 internal sealed class ThreeQubitMarginalTriangleDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.";
+    private const string Prefix = "D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/QuantumGeometry/higuchisudberyszulc2003onequbitmarginals");
 

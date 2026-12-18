@@ -8,9 +8,9 @@ Let psi be a unit vector in C^2 tensor C^2 tensor C^2, written by its computatio
 
 **Definition 1.1 (First one-qubit marginal).**
 
-Lean statement: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.firstMarginal`
+Lean statement: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.firstMarginal`
 
-*Formalization.* `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.firstMarginal` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.firstMarginal` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ The entry (i, i') of the first marginal is the sum over j and k of psi(i,j,k) ti
 
 **Definition 1.2 (Second one-qubit marginal).**
 
-Lean statement: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.secondMarginal`
+Lean statement: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.secondMarginal`
 
-*Formalization.* `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.secondMarginal` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.secondMarginal` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ The second marginal traces out the first and third qubits.
 
 **Definition 1.3 (Third one-qubit marginal).**
 
-Lean statement: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.thirdMarginal`
+Lean statement: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.thirdMarginal`
 
-*Formalization.* `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.thirdMarginal` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.thirdMarginal` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ The third marginal traces out the first and second qubits.
 
 **Definition 1.4 (Smaller eigenvalue formula).**
 
-Lean statement: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.smallerEigenvalue`
+Lean statement: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.smallerEigenvalue`
 
-*Formalization.* `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.smallerEigenvalue` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.smallerEigenvalue` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -56,9 +56,9 @@ For a two-by-two complex matrix rho the number (1 - sqrt(1 - 4 Re det rho))/2. F
 
 **Theorem 1.5 (The formula gives the smaller marginal eigenvalue).**
 
-Lean statement: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_spec`
+Lean statement: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_spec`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_spec` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_spec` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -70,7 +70,7 @@ For every unit amplitude psi and each of its three one-qubit marginals rho, both
 
 $$\lambda_1\leq\lambda_2+\lambda_3, \lambda_2\leq\lambda_3+\lambda_1, \lambda_3\leq\lambda_1+\lambda_2$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_triangle` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_triangle` (`✓ std3`). ∎
 
 *Citation.* A. Higuchi; A. Sudbery; J. Szulc (2003). *One-qubit reduced states of a pure many-qubit state: polygon inequalities*. DOI: [10.1103/PhysRevLett.90.107902](https://doi.org/10.1103/PhysRevLett.90.107902). URL: <https://arxiv.org/abs/quant-ph/0209085>.
 
@@ -80,9 +80,9 @@ For every complex amplitude psi with sum of |psi(i,j,k)|^2 equal to one, the sma
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.firstMarginal`
-- Truth anchor: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_spec`
-- Truth anchor: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_triangle`
-- Truth anchor: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.secondMarginal`
-- Truth anchor: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.smallerEigenvalue`
-- Truth anchor: `D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle.thirdMarginal`
+- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.firstMarginal`
+- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_spec`
+- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.marginal_smaller_eigenvalue_triangle`
+- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.secondMarginal`
+- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.smallerEigenvalue`
+- Truth anchor: `D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle.thirdMarginal`

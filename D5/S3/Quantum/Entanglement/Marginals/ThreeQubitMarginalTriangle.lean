@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle
+/- GID: D5/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle
    generality: G
-   mirror-B: D5/B/S3/Quantum/Entanglement/ThreeQubitMarginalTriangle
+   mirror-B: D5/B/S3/Quantum/Entanglement/Marginals/ThreeQubitMarginalTriangle
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-namespace D5.S3.Quantum.Entanglement.ThreeQubitMarginalTriangle
+namespace D5.S3.Quantum.Entanglement.Marginals.ThreeQubitMarginalTriangle
 
 open ComplexConjugate
 
@@ -469,4 +469,4 @@ theorem marginal_smaller_eigenvalue_triangle (ψ : Amplitude)
   exact ⟨first_le ψ hψ, b, a⟩
 
 
-end D5.S3.Quantum.Entanglement.ThreeQubitMarginalTriangle
+end D5.S3.Quantum.Entanglement.Marginals.ThreeQubitMarginalTriangle
