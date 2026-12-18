@@ -3,14 +3,11 @@ import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Tactic.ComputeDegree
 
-/-! Source-realized audits of the two-adic module. The three registrations read the number `lam`
-in one place and reject the constant `1` there; all three are witnessed by `lam = (1 - √3)/2`, where
-the hypothesis on linear coefficients holds and `4` is the second iterate of `s ↦ lam⁻¹ s + 2` at
-`1`. The flow-back theorem reads `lam` in its hypothesis `0 < lam`: at `x = 1`, `j = 0`, `k = 2`
-the point `4` would return to `1` in two steps, but it never reaches `1` or `2`. The classification
-reads `lam` in the positivity `0 < lam` of its third alternative: `4` never reaches `1` or `2`. The
-shape theorem reads `lam` in its bound `2 ≤ (minpoly ℚ lam⁻¹).natDegree`: the constant `1` has
-degree `1`. -/
+/-! Source-realized audit of the two-adic module. The registration reads the number `lam` in the
+positivity `0 < lam` of the third alternative of the arrival at `1` and rejects the constant `1`
+there. Witness: `lam = (1 - √3)/2`, where the hypothesis on linear coefficients holds and
+`4 = c^[0] (h^[2] 1)` with `h s = lam⁻¹ s + 2`; the rejected law demands that `4` is at `1` after
+two steps, but `4` never reaches `1` or `2` (`4 ↦ 1 - √3 ↦ -2 - √3`). -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -31,42 +28,18 @@ abbrev family : Signature :=
 def actual : Realization family :=
   realize family (fun _ _ lam => lam) (fun e => nomatch e)
 
-/-- The constant `1`. In the hypothesis of the flow-back theorem and in the positivity of the
-classification it makes that condition hold at every `lam`; in the degree bound of the shape
-theorem it makes the bound read `2 ≤ 1`. -/
+/-- The constant `1`: it makes the positivity of the third alternative hold at every `lam`. -/
 private def rejected : Realization family :=
   realize family (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
 
-abbrev flowArena : Arena where
-  signature := family
-  Law R := ∀ {lam x : ℝ}, 0 < R.readout () () lam → 0 ≤ x → ∀ (j k : ℕ),
-    (mirrorStep lam)^[k + j]
-      ((fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] x)) = x
-
 abbrev arena : Arena where
   signature := family
-  Law R := ∀ {lam : ℝ}, (0 < lam → ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) → ∀ (q : ℚ),
-    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
-      (q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2) ∨
-      0 < R.readout () () lam ∧ ∃ j k : ℕ, (q : ℝ) =
-        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1)
-
-abbrev shapeArena : Arena where
-  signature := family
-  Law R := ∀ {lam : ℝ} {k : ℕ},
-    (((k = (minpoly ℚ lam⁻¹).natDegree ∧
-          ∀ i, 1 ≤ i → i < k → (minpoly ℚ lam⁻¹).coeff i = 2) ∨
-        (k = (minpoly ℚ lam⁻¹).natDegree + 1 ∧ ∃ a : ℚ, ∀ i < k,
-          (minpoly ℚ lam⁻¹).coeff i = (fun s : ℚ => a * s + 2)^[k - 1 - i] 1)) →
-      ∃ r : ℚ, (fun s : ℝ => lam⁻¹ * s + 2)^[k] 1 = (r : ℝ)) ∧
-    ((∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) → 1 ≤ k →
-      (∃ (j : ℕ) (q : ℚ), (q : ℝ) =
-        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1)) →
-      2 ≤ (minpoly ℚ (R.readout () () lam)⁻¹).natDegree ∧
-        ((k = (minpoly ℚ lam⁻¹).natDegree ∧
-            ∀ i, 1 ≤ i → i < k → (minpoly ℚ lam⁻¹).coeff i = 2) ∨
-          (k = (minpoly ℚ lam⁻¹).natDegree + 1 ∧ ∃ a : ℚ, ∀ i < k,
-            (minpoly ℚ lam⁻¹).coeff i = (fun s : ℚ => a * s + 2)^[k - 1 - i] 1)))
+  Law R := ∀ {lam : ℝ}, (0 < lam → ∀ T : ℤ[X], aeval lam⁻¹ T = 0 → Even (T.coeff 1)) →
+    ∀ (q : ℚ) (n : ℕ),
+    ((mirrorStep lam)^[n] (q : ℝ) = 2 ↔ 4 * (-2) ^ n * (q - 1) = q + 2) ∧
+    ((mirrorStep lam)^[n] (q : ℝ) = 1 ↔
+      q = 1 ∨ 0 < R.readout () () lam ∧ ∃ j k : ℕ, j + k ≤ n ∧ (q : ℝ) =
+        (fun s : ℝ => 2 / (s + 1))^[j] ((fun s : ℝ => lam⁻¹ * s + 2)^[k] 1))
 
 private theorem sqrt3_sq : √3 * √3 = (3 : ℝ) := Real.mul_self_sqrt (by norm_num)
 
@@ -134,11 +107,6 @@ private theorem H_lamW : ∀ T : ℤ[X], aeval ((1 - √3) / 2 : ℝ)⁻¹ T = 0
   simp [coeff_X_mul]
   ring
 
-/-- The constant `1` has degree `1` over `ℚ`. -/
-private theorem natDegree_minpoly_one : (minpoly ℚ (1 : ℝ)).natDegree = 1 := by
-  rw [show (1 : ℝ) = algebraMap ℚ ℝ 1 from (map_one _).symm, minpoly.eq_X_sub_C]
-  exact natDegree_X_sub_C _
-
 /-- `4` is the second iterate of `s ↦ lam⁻¹ s + 2` at `1` for `lam = (1 - √3)/2`. -/
 private theorem rhs_four : ((4 : ℚ) : ℝ) =
     (fun s : ℝ => 2 / (s + 1))^[0] ((fun s : ℝ => ((1 - √3) / 2)⁻¹ * s + 2)^[2] 1) := by
@@ -159,32 +127,14 @@ private theorem four_not_hit : ¬ ∃ n : ℕ, (mirrorStep ((1 - √3) / 2))^[n]
     norm_num at habs
     nlinarith
 
-/-- With the constant `1`, the hypothesis `0 < lam` of the flow-back theorem holds at the
-multiplier `(1 - √3)/2 ≤ 0`. At `x = 1`, `j = 0` and `k = 2` the point `4` would reach `1` in two
-steps, but it never reaches `1` or `2`. -/
-theorem flowRejected_law : ¬ flowArena.Law rejected := by
-  intro h
-  have hit := h (lam := (1 - √3) / 2) (x := 1) (by simp only [rejected, realize]; norm_num)
-    zero_le_one 0 2
-  rw [← rhs_four] at hit
-  exact four_not_hit ⟨2 + 0, Or.inl hit⟩
-
 /-- With the constant `1`, the multiplier `(1 - √3)/2 ≤ 0` passes the positivity condition of the
 third alternative, and the hypothesis on linear coefficients holds there. The start `4` lies on the
-right-hand side with `j = 0` and `k = 2`, but it never reaches `1` or `2`. -/
+right-hand side with `j = 0`, `k = 2` and `n = 2`, so it would be at `1` after two steps, but it
+never reaches `1` or `2`. -/
 theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  exact four_not_hit ((h (lam := (1 - √3) / 2) (fun _ => H_lamW) 4).2
-    (Or.inr ⟨by simp only [rejected, realize]; norm_num, 0, 2, rhs_four⟩))
-
-/-- With the constant `1`, the shape theorem at `lam = (1 - √3)/2`, `k = 2`, `j = 0` and `q = 4`
-demands `2 ≤ (minpoly ℚ 1⁻¹).natDegree = 1`. -/
-theorem shapeRejected_law : ¬ shapeArena.Law rejected := by
-  intro h
-  have hd := ((h (lam := (1 - √3) / 2) (k := 2)).2 H_lamW (by norm_num) ⟨0, 4, rhs_four⟩).1
-  simp only [rejected, realize, inv_one] at hd
-  rw [natDegree_minpoly_one] at hd
-  omega
+  refine four_not_hit ⟨2, Or.inl (((h (lam := (1 - √3) / 2) (fun _ => H_lamW) 4 2).2).2
+    (Or.inr ⟨by simp only [rejected, realize]; norm_num, 0, 2, le_rfl, rhs_four⟩))⟩
 
 private theorem dependence : ObservationalDependence family actual := by
   intro _
@@ -192,65 +142,20 @@ private theorem dependence : ObservationalDependence family actual := by
   change (0 : ℝ) ≠ 1
   norm_num
 
-def flowSource : Registration flowArena
-    (type_of% @mirrorStep_iterate_central_iterate_corner) where
-  actual := actual
-  bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [flowArena, actual, realize] using
-      @mirrorStep_iterate_central_iterate_corner,
-    rejected, flowRejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity flowArena.Law actual rejected
-    flowRejected_law
-  dependence := dependence
-
-def flowRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mirrorStep_iterate_central_iterate_corner) (Realization family) Unit Unit where
-  unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.mirrorStep_iterate_central_iterate_corner.__information_unit
-  realizationName :=
-    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.flowSource
-  realizationSource := none
-  generated := false
-  arena := .source ⟨flowArena⟩
-  objectArena := .source ⟨flowArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source flowArena ⟨flowSource⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize family actual.readout actual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "domain", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-def source : Registration arena (type_of% @mirrorStep_hits_iff_of_linear_coeff_even) where
+def source : Registration arena (type_of% @mirrorStep_iterate_eq_iff_of_linear_coeff_even) where
   actual := actual
   bridge := by simp only [actual, realize]
   variation := ⟨by simpa only [arena, actual, realize] using
-      @mirrorStep_hits_iff_of_linear_coeff_even,
+      @mirrorStep_iterate_eq_iff_of_linear_coeff_even,
     rejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual rejected
     rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mirrorStep_hits_iff_of_linear_coeff_even) (Realization family) Unit Unit where
+    (@mirrorStep_iterate_eq_iff_of_linear_coeff_even) (Realization family) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.mirrorStep_hits_iff_of_linear_coeff_even.__information_unit
+    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.mirrorStep_iterate_eq_iff_of_linear_coeff_even.__information_unit
   realizationName :=
     `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.source
   realizationSource := none
@@ -272,52 +177,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "arg", "arg", "fn", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-def shapeSource : Registration shapeArena (type_of% @iterate_rational_iff_shape) where
-  actual := actual
-  bridge := by simp only [actual, realize]
-  variation := ⟨by simpa only [shapeArena, actual, realize] using
-      @iterate_rational_iff_shape,
-    rejected, shapeRejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity shapeArena.Law actual rejected
-    shapeRejected_law
-  dependence := dependence
-
-def shapeRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@iterate_rational_iff_shape) (Realization family) Unit Unit where
-  unitName :=
-    `D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.iterate_rational_iff_shape.__information_unit
-  realizationName :=
-    `Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic.shapeSource
-  realizationSource := none
-  generated := false
-  arena := .source ⟨shapeArena⟩
-  objectArena := .source ⟨shapeArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source shapeArena ⟨shapeSource⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize family actual.readout actual.anchor)
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorTwoAdic
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "arg", "body", "body", "body", "fn", "arg", "arg", "arg", "arg",
-        "arg"]
+      path := #["body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
