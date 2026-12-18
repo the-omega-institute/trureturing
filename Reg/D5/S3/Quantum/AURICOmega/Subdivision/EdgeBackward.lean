@@ -6,10 +6,13 @@ import Mathlib.Algebra.Field.ULift
 import Mathlib.Algebra.Order.Ring.InjSurj
 
 /-! Source-realized audits of the backward reading on an edge. The first registration reads the
-equation `(edgeBack lam)^[n] t = 1` of the hypothesis of the hitting criterion; the rejected
-target `0` fails for the constant `1`, since the slope `0` is not a vertex. The other three read
-the comparison `0 < lam` of the hypothesis; the rejected reading that is always true fails for
-the constant `0`, whose vertex `0` is fixed by the backward step. -/
+equation `(edgeBack lam)^[n] t = 1` in the disjunctive hypothesis of the hitting criterion; the
+rejected target `0` fails for the constant `0`, whose backward step sends the slope `2`, which is
+not a vertex, to the vertex `0`. The other three read the comparison `0 < lam` of the hypothesis;
+the rejected reading that is always true fails for the constant `0`, whose vertex `0` is fixed by
+the backward step. The field `Q`, the signature `signFamily`, the observation
+`EdgeSubdivision.Positive.actual` and its dependence are those of the edge subdivision
+registration. -/
 
 set_option autoImplicit false
 noncomputable section
@@ -22,19 +25,19 @@ open LeanInformationAudit
 
 universe u
 
-private abbrev Q := ULift.{u} ℚ
-private instance : IsStrictOrderedRing Q.{u} := Function.Injective.isStrictOrderedRing (R := ℚ)
-  ULift.down rfl rfl (fun _ _ => rfl) (fun _ _ => rfl) Iff.rfl Iff.rfl
-
-/-- Parameters: a field with a linear order. The state is a slope or a constant. -/
-private abbrev signFamily : Signature :=
-  Reg.Support.UniverseSingleReadout.signature ((F : Type u) × (_ : Field F) × LinearOrder F)
-    (fun p => p.1) (fun _ => Bool)
+open Reg.D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision (Q signFamily)
 
 /-- For the constant `0` the slope `0` is a vertex: it is the left child of `1`. -/
 private theorem vertex_zero : EdgeVertex (0 : Q.{u}) 0 := by
   have := EdgeVertex.left (lam := (0 : Q.{u})) EdgeVertex.root
   simpa using this
+
+/-- For the constant `0` the vertices are `1` and `0`. -/
+private theorem vertex_zero_cases {t : Q.{u}} (h : EdgeVertex (0 : Q.{u}) t) : t = 1 ∨ t = 0 := by
+  induction h with
+  | root => exact Or.inl rfl
+  | left _ _ => exact Or.inr (by simp)
+  | right _ _ => exact Or.inl (by simp)
 
 /-- For the constant `0` the backward step fixes `0`. -/
 private theorem edgeBack_zero : edgeBack (0 : Q.{u}) 0 = 0 := by
@@ -54,15 +57,23 @@ private def rejected : Realization signFamily.{u} :=
 private abbrev arena : Arena where
   signature := signFamily.{u}
   Law r := ∀ {F : Type u} [field : Field F] [order : LinearOrder F]
-    {lam t : F} {n : ℕ}, r.readout () ⟨F, field, order⟩ ((edgeBack lam)^[n] t) = true →
+    {lam t : F} {n : ℕ}, EdgeVertex lam ((edgeBack lam)^[n] t) →
+      (r.readout () ⟨F, field, order⟩ ((edgeBack lam)^[n] t) = true ∨ lam ≠ 0) →
       EdgeVertex lam t
 
-/-- With target `0`, the constant `1`, the slope `0` and `n = 0` satisfy the premise, while `0`
-is not a vertex. -/
+/-- With target `0`, the constant `0`, the slope `2` and `n = 1` satisfy both premises: the
+backward step sends `2` to `0 * (2 - 1) = 0`, a vertex. The slope `2` is not a vertex, since for
+the constant `0` the vertices are `1` and `0`. -/
 private theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
   intro h
-  have hv := h (F := Q.{u}) (lam := 1) (t := 0) (n := 0) (by simp [rejected, realize])
-  exact lt_irrefl _ (pos_of_edgeVertex one_pos hv)
+  have he : (edgeBack (0 : Q.{u}))^[1] 2 = 0 := by
+    change edgeBack (0 : Q.{u}) 2 = 0
+    simp [edgeBack]
+  have hv := h (F := Q.{u}) (lam := 0) (t := 2) (n := 1) (by rw [he]; exact vertex_zero)
+    (Or.inl (by rw [he]; simp [rejected, realize]))
+  rcases vertex_zero_cases hv with h2 | h2
+  · exact absurd (congrArg ULift.down h2) (by norm_num)
+  · exact absurd (congrArg ULift.down h2) (by norm_num)
 
 private theorem dependence : ObservationalDependence signFamily.{u} actual.{u} := by
   intro _
@@ -104,7 +115,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "domain"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
@@ -116,18 +127,11 @@ end Hit
 
 /-! ### The comparison `0 < lam` of the hypothesis
 
-The observation `decide (0 < lam)` is the frozen observation `Positive.actual` of the edge
-subdivision registration, read here at the constant instead of the slope. -/
+The observation `decide (0 < lam)` is the observation `Positive.actual` of the edge subdivision
+registration, read here at the constant instead of the slope. -/
 
 private def posRejected : Realization signFamily.{u} :=
   realize signFamily (fun _ _ _ => true) (fun e => nomatch e)
-
-private theorem posDependence :
-    ObservationalDependence signFamily.{u} EdgeSubdivision.Positive.actual.{u} := by
-  intro _
-  refine ⟨⟨Q.{u}, inferInstance, inferInstance⟩, 1, 0, ?_⟩
-  change decide ((0 : Q.{u}) < 1) ≠ decide ((0 : Q.{u}) < 0)
-  simp
 
 namespace Iff
 
@@ -151,7 +155,7 @@ def source : Registration arena.{u} (type_of% @edgeVertex_iff_exists_iterate.{u}
       decide_eq_true_eq] using @edgeVertex_iff_exists_iterate.{u}, posRejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
     EdgeSubdivision.Positive.actual posRejected rejected_law
-  dependence := posDependence
+  dependence := EdgeSubdivision.Positive.dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@edgeVertex_iff_exists_iterate.{u}) (Realization signFamily.{u}) Unit Unit where
@@ -212,7 +216,7 @@ def source : Registration arena.{u} (type_of% @not_edgeVertex_of_invariant.{u}) 
       decide_eq_true_eq] using @not_edgeVertex_of_invariant.{u}, posRejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
     EdgeSubdivision.Positive.actual posRejected rejected_law
-  dependence := posDependence
+  dependence := EdgeSubdivision.Positive.dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@not_edgeVertex_of_invariant.{u}) (Realization signFamily.{u}) Unit Unit where
@@ -256,14 +260,15 @@ private abbrev arena : Arena where
   Law r := ∀ {F : Type u} [field : Field F] [order : LinearOrder F] [IsStrictOrderedRing F]
     {lam : F}, r.readout () ⟨F, field, order⟩ lam = true → ∀ (m : ℕ),
       lam ^ m * (1 + lam ^ 2) = 1 → ∀ {t : F},
-      (t = 2 ∨ t = lam ∨ ∃ k ≤ m + 1, t * (1 - lam) = lam ^ k * (1 + lam) - lam) →
+      (∃ n, ((edgeBack lam)^[n] t = 2 ∨ (edgeBack lam)^[n] t = lam ∨
+        ∃ k ≤ m + 1, (edgeBack lam)^[n] t * (1 - lam) = lam ^ k * (1 + lam) - lam)) →
       ¬ EdgeVertex lam t
 
-/-- For the constant `0` and `m = 0` the relation `0 ^ 0 * (1 + 0 ^ 2) = 1` holds and the
-orbit point `t = lam = 0` is a vertex. -/
+/-- For the constant `0` and `m = 0` the relation `0 ^ 0 * (1 + 0 ^ 2) = 1` holds, and the
+slope `t = lam = 0` reaches the orbit point `lam` with `n = 0` and is a vertex. -/
 private theorem rejected_law : ¬ arena.{u}.Law posRejected.{u} := by
   intro h
-  exact h (F := Q.{u}) (lam := 0) rfl 0 (by simp) (t := 0) (Or.inr (Or.inl rfl)) vertex_zero
+  exact h (F := Q.{u}) (lam := 0) rfl 0 (by simp) (t := 0) ⟨0, Or.inr (Or.inl rfl)⟩ vertex_zero
 
 def source : Registration arena.{u} (type_of% @not_edgeVertex_of_cycle.{u}) where
   actual := EdgeSubdivision.Positive.actual
@@ -272,7 +277,7 @@ def source : Registration arena.{u} (type_of% @not_edgeVertex_of_cycle.{u}) wher
       decide_eq_true_eq] using @not_edgeVertex_of_cycle.{u}, posRejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
     EdgeSubdivision.Positive.actual posRejected rejected_law
-  dependence := posDependence
+  dependence := EdgeSubdivision.Positive.dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@not_edgeVertex_of_cycle.{u}) (Realization signFamily.{u}) Unit Unit where
