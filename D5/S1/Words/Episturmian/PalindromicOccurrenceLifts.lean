@@ -20,7 +20,7 @@ set_option relaxedAutoImplicit false
 namespace D5.S1.Words.Episturmian.PalindromicOccurrenceLifts
 
 open D5.S1.Words.AbelianBorders.AbelianBorderQuestionDefs (factor)
-open D5.S1.Words.MBonacciSentinelDesubstitution (factor_len factor_add)
+open D5.S1.Words.MBonacciSentinelDesubstitution (factor_len factor_add factor_get)
 open D5.S1.Words.Episturmian.MorphicDecomposition
 open D5.S1.Words.Episturmian.BoundedPowers
 
@@ -29,6 +29,13 @@ variable {d : Nat}
 /-- Occurrences are indexed by their starts, with no restriction on their ends. -/
 def Occurrence (w : Nat → Fin d) (p : List (Fin d)) (q : Nat) : Prop :=
   factor w q p.length = p
+
+/-- The first letter of a nonempty occurrence agrees with the word at its start. -/
+theorem occurrence_head {w : Nat → Fin d} {b : Fin d} {r : List (Fin d)} {j : Nat}
+    (h : Occurrence w (b :: r) j) : w j = b := by
+  have hhead := congrArg (fun p : List (Fin d) => p[0]?) h
+  have hi : 0 < (b :: r).length := by simp
+  simpa [List.getElem?_eq_getElem, factor_get, factor_len, hi] using hhead
 
 /-- The start of source letter `j` in its elementary image. -/
 def markedStart (source : Nat → Fin d) (a : Fin d) (j : Nat) : Nat :=
@@ -41,7 +48,7 @@ def interiorLift (a : Fin d) (p : List (Fin d)) : List (Fin d) :=
 private theorem image_pos (a z : Fin d) : 0 < (letterImage a z).length := by
   by_cases h : z = a <;> simp [letterImage, h]
 
-private theorem markedStart_strictMono (source : Nat → Fin d) (a : Fin d) :
+theorem markedStart_strictMono (source : Nat → Fin d) (a : Fin d) :
     StrictMono (markedStart source a) :=
   imagePrefix_length_strictMono source (letterImage a) (image_pos a)
 
@@ -152,7 +159,7 @@ private theorem Hword_cons_nonmarker (a b : Fin d) (r : List (Fin d))
     Hword a (b :: r) = [a] ++ (b :: Lword a r) ++ [a] := by
   simp [Hword, Lword, letterImage, hb]
 
-private theorem interiorLift_cons (a b : Fin d) (r : List (Fin d)) (hb : b ≠ a) :
+theorem interiorLift_cons (a b : Fin d) (r : List (Fin d)) (hb : b ≠ a) :
     interiorLift a (b :: r) = b :: Lword a r := by
   rw [interiorLift, Hword_cons_nonmarker a b r hb]
   exact List.dropLast_concat
@@ -334,7 +341,7 @@ noncomputable def tailWord (Delta : Nat → Fin d) (n : Nat) : Nat → Fin d :=
 noncomputable def address (Delta : Nat → Fin d) (n j : Nat) : Nat :=
   (imagePrefix (tailWord Delta n) (mu Delta n) j).length
 
-private theorem elementary_tail_image (Delta : Nat → Fin d) (n : Nat) :
+theorem elementary_tail_image (Delta : Nat → Fin d) (n : Nat) :
     MorphicImage (tailWord Delta (n+1)) (tailWord Delta n) (letterImage (Delta n)) := by
   have h := cDelta_morphicImage (fun j => Delta (n+j)) 1
   simpa [tailWord, mu, Nat.add_assoc] using h

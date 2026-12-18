@@ -338,9 +338,7 @@ theorem MarkedLift.ne_nil {a : Fin d} {e : Nat} {p q : List (Fin d)}
   cases h with
   | boundary => simp [Hword]
   | interior b r hb =>
-    have hword : Hword a (b :: r) = a :: ((b :: Lword a r) ++ [a]) := by
-      simp [Hword, Lword, letterImage, hb]
-    rw [interiorLift, hword, List.tail_cons, List.dropLast_concat]
+    rw [interiorLift_cons a b r hb]
     exact List.cons_ne_nil _ _
 
 /-- A tail occurrence recorded in original-word coordinates. -/
@@ -382,13 +380,6 @@ private theorem addressOccurrence_at_address (Delta : Nat → Fin d) (n j : Nat)
     exact (address_strictMono Delta n).injective hl ▸ ho
   · intro ho
     exact ⟨j, rfl, ho⟩
-
-private theorem occurrence_head {w : Nat → Fin d} {b : Fin d} {r : List (Fin d)} {j : Nat}
-    (h : Occurrence w (b :: r) j) : w j = b := by
-  have hhead := congrArg (fun p : List (Fin d) => p[0]?) h
-  have hlen : 0 < (factor w j (b :: r).length).length := by
-    simp [factor]
-  simpa [factor, List.getElem?_eq_getElem hlen, List.getElem_range] using hhead
 
 private theorem exists_markedLift_at_cut (Delta : Nat → Fin d) (i n : Nat)
     (p : List (Fin d)) (hp : p.Palindrome)

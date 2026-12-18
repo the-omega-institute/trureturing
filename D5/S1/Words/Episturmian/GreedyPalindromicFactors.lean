@@ -28,12 +28,6 @@ open D5.S1.Words.Episturmian.PalindromicCutAddresses
 
 variable {d : Nat}
 
-private theorem occurrence_head {w : Nat → Fin d} {b : Fin d} {r : List (Fin d)} {j : Nat}
-    (h : Occurrence w (b :: r) j) : w j = b := by
-  have hhead := congrArg (fun p : List (Fin d) => p[0]?) h
-  have hlen : 0 < (factor w j (b :: r).length).length := by simp [factor]
-  simpa [factor, List.getElem?_eq_getElem hlen, List.getElem_range] using hhead
-
 private theorem child_cases (Delta : Nat → Fin d) (i n : Nat) :
     secondChild Delta i n = 0 ∨ secondChild Delta i n = 1 := by
   unfold secondChild
@@ -57,9 +51,7 @@ private theorem marked_parent_at_cut (Delta : Nat → Fin d) (i n j s : Nat)
     · change e = 1 at he
       have hb : y k ≠ a := ((cut_child Delta i n).2.2 he).1
       simp [he, letterImage, hb]
-  have hmono : StrictMono B :=
-    imagePrefix_length_strictMono y (letterImage a) (fun z => by
-      by_cases h : z = a <;> simp [letterImage, h])
+  have hmono : StrictMono B := markedStart_strictMono y a
   have hB (l : Nat) : B (l+1) = B l + (letterImage a (y l)).length := by
     simp only [B, markedStart, imagePrefix_succ, List.length_append]
   change cutIndex Delta i n = B j + s at hj
@@ -86,11 +78,7 @@ private theorem palindrome_descent_at_cut (Delta : Nat → Fin d) (i n : Nat)
   cases q with
   | nil => exact (hn rfl).elim
   | cons b r =>
-    have himage : MorphicImage (tailWord Delta (n+1)) (tailWord Delta n)
-        (letterImage (Delta n)) := by
-      simpa [tailWord, mu, Nat.add_assoc] using
-        cDelta_morphicImage (fun j => Delta (n+j)) 1
-    rcases palindrome_occurrence_descent himage hp ho with
+    rcases palindrome_occurrence_descent (elementary_tail_image Delta n) hp ho with
       ⟨_, j, p, hj, hq, hpal, hocc⟩ | ⟨hb, j, s, hj, hq, hpal, hocc⟩
     · obtain ⟨hparent, he⟩ := marked_parent_at_cut Delta i n j 0 (by simpa using hj)
         (by by_cases h : tailWord Delta (n+1) j = Delta n <;> simp [letterImage, h])
@@ -126,12 +114,8 @@ private theorem reverse_lift_length {a : Fin d} {e : Nat} {p q : List (Fin d)}
     simp only [Hword, List.length_append, List.length_cons, List.length_nil, Nat.zero_add]
     omega
   | interior b r hb =>
-    have hword : Hword a (b :: r) = a :: ((b :: Lword a r) ++ [a]) := by
-      simp [Hword, Lword, letterImage, hb]
-    have hlift : interiorLift a (b :: r) = b :: Lword a r := by
-      rw [interiorLift, hword, List.tail_cons, List.dropLast_concat]
     have hle := length_le_Lword a r
-    rw [hlift]
+    rw [interiorLift_cons a b r hb]
     simp only [List.length_cons]
     refine ⟨by omega, ?_⟩
     rintro (he | hlen)
