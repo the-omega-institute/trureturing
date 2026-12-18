@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 
 
 /-!
-The determinant - one mates cancel the one - site contributions of the crossed pairs. The same
-four - pair complement then provides the positivity test for two supplied orthonormal modes.
+The determinant-one mates cancel the single-site contributions of the crossed pairs. The
+four-pair complement provides a positivity criterion for two supplied orthonormal modes.
 
 Original formalization by Wenlin Zhang (AlyciaBHZ), trureturing PR #41616.
 -/
@@ -93,18 +93,18 @@ private theorem literal_pair (u v : Qubit)
     bloch_2outer u hu, bloch_2outer v hv, hid]
   ring
 
-/-- Normalized physical complement in a literal four-dimensional charge-one block. -/
-private theorem literal_four_chart (u v : Fin 4 → Qubit)
+/-- Summing the normalized pair cancellations preserves the literal complement scale. -/
+private theorem literal_chart {n : ℕ} (u v : Fin n → Qubit)
     (hu : ∀ k, Complex.normSq (u k 0) + Complex.normSq (u k 1) = 1)
     (hv : ∀ k, Complex.normSq (v k 0) + Complex.normSq (v k 1) = 1) (i j : Pair) :
     6 * (ident i j - (1 / 3 : ℂ) * (∑ k, (outer (pairQ (u k) (spin (v k))) i j +
       outer (pairQ (spin (u k)) (v k)) i j))) =
-    2 * ident i j + ∑ k, bloch (u k) i.1 j.1 * bloch (v k) i.2 j.2 := by
+    (6 - (n : ℂ)) * ident i j + ∑ k, bloch (u k) i.1 j.1 * bloch (v k) i.2 j.2 := by
   rw [mul_sub, ← mul_assoc]
   norm_num
   rw [Finset.mul_sum]
   simp_rw [literal_pair _ _ (hu _) (hv _), Finset.sum_sub_distrib]
-  simp
+  simp [nsmul_eq_mul]
   ring
 
 end MUB.LiteralBlochComplement
@@ -205,21 +205,21 @@ private theorem pauli_ortho (u v : Fin 3 → ℝ) (h : DOT u v = 0) :
   simp only [mul_zero, Complex.ofReal_zero, zero_smul] at hh
   exact eq_neg_of_add_eq_zero_left hh
 
+private theorem pauli_tensor_square (u p : Fin 3 → ℝ)
+    (hu : DOT u u = 1) (hp : DOT p p = 1) :
+    (PA u ⊗ₖ PA p) * (PA u ⊗ₖ PA p) = 1 := by
+  rw [← Matrix.mul_kronecker_mul,
+    show PA u * PA u = 1 from pauli_square _ _ _ hu,
+    show PA p * PA p = 1 from pauli_square _ _ _ hp, Matrix.one_kronecker_one]
+
 /-- Rotation-free cap for any two physical orthonormal singular directions on each side. -/
 private theorem literal_two_mode_cap (u v p q : Fin 3 → ℝ) (a b : ℝ)
     (hu : DOT u u = 1) (hv : DOT v v = 1) (hp : DOT p p = 1) (hq : DOT q q = 1)
     (huv : DOT u v = 0) (hpq : DOT p q = 0)
     (hpos : ((2 : ℂ) • (1 : T) + (a : ℂ) • (PA u ⊗ₖ PA p) +
       (b : ℂ) • (PA v ⊗ₖ PA q)).PosSemidef) : a + b ≤ 2 := by
-  apply bell_quad_frame_cap (PA u ⊗ₖ PA p) (PA v ⊗ₖ PA q) a b _ _ _ _ _ _ hpos
-  · rw [←Matrix.mul_kronecker_mul,
-       show PA u * PA u = 1 from pauli_square _ _ _ hu,
-       show PA p * PA p = 1 from pauli_square _ _ _ hp,
-       Matrix.one_kronecker_one]
-  · rw [←Matrix.mul_kronecker_mul,
-       show PA v * PA v = 1 from pauli_square _ _ _ hv,
-       show PA q * PA q = 1 from pauli_square _ _ _ hq,
-       Matrix.one_kronecker_one]
+  apply bell_quad_frame_cap (PA u ⊗ₖ PA p) (PA v ⊗ₖ PA q) a b
+    (pauli_tensor_square u p hu hp) (pauli_tensor_square v q hv hq) _ _ _ _ hpos
   · rw [←Matrix.mul_kronecker_mul, ←Matrix.mul_kronecker_mul, pauli_ortho u v huv,
       pauli_ortho p q hpq]
     ext i j
@@ -231,6 +231,81 @@ private theorem literal_two_mode_cap (u v p q : Fin 3 → ℝ) (a b : ℝ)
       huv]
     simp
 
+private theorem pauli_neg (w : Fin 3 → ℝ) : PA (-w) = -PA w := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [PA, pauli, LiteralBlochComplement.pauli] <;> ring
+
+private theorem pauli_hermitian (w : Fin 3 → ℝ) : (PA w)ᴴ = PA w := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [PA, pauli, LiteralBlochComplement.pauli, Matrix.conjTranspose_apply, sub_eq_add_neg]
+
+private theorem one_add_involution_posSemidef (S : T) (hHerm : Sᴴ = S) (hSq : S * S = 1) :
+    ((1 : T) + S).PosSemidef := by
+  have hGram : ((1 + S)ᴴ * (1 + S)).PosSemidef :=
+    Matrix.posSemidef_conjTranspose_mul_self (1 + S)
+  have hSquare : (1 + S)ᴴ * (1 + S) = (2 : ℂ) • (1 + S) := by
+    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_one, hHerm,
+      add_mul, one_mul, mul_add, mul_one, hSq, two_smul]
+    abel
+  rw [hSquare] at hGram
+  simpa [smul_smul] using hGram.smul
+    (show 0 ≤ (1 / 2 : ℂ) by norm_num [Complex.le_def])
+
+private theorem literal_two_mode_posSemidef_iff (r s p q : Fin 3 → ℝ) (a b : ℝ)
+    (hr : DOT r r = 1) (hs : DOT s s = 1) (hp : DOT p p = 1) (hq : DOT q q = 1)
+    (hrs : DOT r s = 0) (hpq : DOT p q = 0) :
+    ((2 : ℂ) • (1 : T) + (a : ℂ) • (PA r ⊗ₖ PA p) +
+      (b : ℂ) • (PA s ⊗ₖ PA q)).PosSemidef ↔ |a| + |b| ≤ 2 := by
+  let select (c : ℝ) (w : Fin 3 → ℝ) := if c < 0 then -w else w
+  have hunit (c : ℝ) (w : Fin 3 → ℝ) (hw : DOT w w = 1) :
+      DOT (select c w) (select c w) = 1 := by
+    by_cases hc : c < 0
+    · simpa [select, hc, DOT] using hw
+    · simpa [select, hc] using hw
+  have horth : DOT (select a r) (select b s) = 0 := by
+    unfold DOT at hrs
+    by_cases ha : a < 0 <;> by_cases hb : b < 0 <;>
+      simp [select, ha, hb, DOT] <;> linarith only [hrs]
+  have hmode (c : ℝ) (w t : Fin 3 → ℝ) :
+      ((|c| : ℝ) : ℂ) • (PA (select c w) ⊗ₖ PA t) =
+        (c : ℂ) • (PA w ⊗ₖ PA t) := by
+    by_cases hc : c < 0
+    · rw [show select c w = -w by simp [select, hc], pauli_neg, abs_of_neg hc]
+      ext i j
+      simp
+    · simp [select, hc, abs_of_nonneg (le_of_not_gt hc)]
+  rw [← hmode a r p, ← hmode b s q]
+  constructor
+  · exact literal_two_mode_cap (select a r) (select b s) p q |a| |b|
+      (hunit a r hr) (hunit b s hs) hp hq horth hpq
+  · intro hcap
+    let P := PA (select a r) ⊗ₖ PA p
+    let R := PA (select b s) ⊗ₖ PA q
+    have hP : ((1 : T) + P).PosSemidef := one_add_involution_posSemidef P
+      (by simp [P, Matrix.conjTranspose_kronecker, pauli_hermitian])
+      (pauli_tensor_square _ _ (hunit a r hr) hp)
+    have hR : ((1 : T) + R).PosSemidef := one_add_involution_posSemidef R
+      (by simp [R, Matrix.conjTranspose_kronecker, pauli_hermitian])
+      (pauli_tensor_square _ _ (hunit b s hs) hq)
+    have hI := (Matrix.PosSemidef.one (n := Fin 2 × Fin 2) (R := ℂ)).smul
+      (show 0 ≤ ((2 - |a| - |b| : ℝ) : ℂ) by
+        rw [Complex.le_def]
+        simp only [Complex.zero_re, Complex.ofReal_re, Complex.zero_im, Complex.ofReal_im,
+          and_true]
+        linarith)
+    have hP' := hP.smul (show 0 ≤ ((|a| : ℝ) : ℂ) by simp [Complex.le_def])
+    have hR' := hR.smul (show 0 ≤ ((|b| : ℝ) : ℂ) by simp [Complex.le_def])
+    have heq : ((2 - |a| - |b| : ℝ) : ℂ) • (1 : T) +
+        ((|a| : ℝ) : ℂ) • (1 + P) + ((|b| : ℝ) : ℂ) • (1 + R) =
+        (2 : ℂ) • (1 : T) + ((|a| : ℝ) : ℂ) • P + ((|b| : ℝ) : ℂ) • R := by
+      ext i j
+      simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_sub,
+        Complex.ofReal_ofNat]
+      ring
+    exact heq ▸ (hI.add hP').add hR'
+
 end MUB.BellFrameCap
 
 namespace MUB.LiteralSectorBellCap
@@ -239,35 +314,44 @@ open Matrix
 open LiteralBlochComplement (Qubit ident spin outer pairQ bloch)
 open BellFrameCap (T PA DOT)
 
-/-- The normalized complement of the four original charge-one pairs. -/
-def complement (u v : Fin 4 → Qubit) : T := fun i j =>
+/-- The complement formed from the crossed charge-one pairs at scale one third. -/
+def complement {n : ℕ} (u v : Fin n → Qubit) : T := fun i j =>
   ident i j - (1 / 3 : ℂ) * (∑ k, (outer (pairQ (u k) (spin (v k))) i j +
     outer (pairQ (spin (u k)) (v k)) i j))
 
 /-- The actual Pauli tensor values, constructed from the very same spinors. -/
-def tensor (u v : Fin 4 → Qubit) : T := fun i j =>
+def tensor {n : ℕ} (u v : Fin n → Qubit) : T := fun i j =>
   ∑ k, bloch (u k) i.1 j.1 * bloch (v k) i.2 j.2
 
-theorem actual_complement_as_tensor (u v : Fin 4 → Qubit)
+theorem actual_complement_as_tensor {n : ℕ} (u v : Fin n → Qubit)
     (hu : ∀ k, Complex.normSq (u k 0) + Complex.normSq (u k 1) = 1)
     (hv : ∀ k, Complex.normSq (v k 0) + Complex.normSq (v k 1) = 1) :
-    (6 : ℂ) • complement u v = (2 : ℂ) • (1 : T) + tensor u v := by
+    (6 : ℂ) • complement u v = (6 - (n : ℂ)) • (1 : T) + tensor u v := by
   ext i j
   simpa [complement, tensor, Matrix.smul_apply] using
-    LiteralBlochComplement.literal_four_chart u v hu hv i j
+    LiteralBlochComplement.literal_chart u v hu hv i j
 
-/-- The actual complement bounds coefficients in the supplied orthonormal two-mode chart. -/
+/-- The actual complement is positive exactly at the absolute-value cap for the supplied modes. -/
 theorem actual_complement_two_mode_cap (u v : Fin 4 → Qubit)
     (hu : ∀ k, Complex.normSq (u k 0) + Complex.normSq (u k 1) = 1)
     (hv : ∀ k, Complex.normSq (v k 0) + Complex.normSq (v k 1) = 1)
     (r s p q : Fin 3 → ℝ) (a b : ℝ)
     (hr : DOT r r = 1) (hs : DOT s s = 1) (hp : DOT p p = 1) (hq : DOT q q = 1)
     (hrs : DOT r s = 0) (hpq : DOT p q = 0)
-    (hmode : tensor u v = (a : ℂ) • (PA r ⊗ₖ PA p) + (b : ℂ) • (PA s ⊗ₖ PA q))
-    (hpos : (complement u v).PosSemidef) : a + b ≤ 2 := by
-  have h₆ : ((6 : ℂ) • complement u v).PosSemidef :=
-    hpos.smul (by norm_num [Complex.le_def])
-  rw [actual_complement_as_tensor u v hu hv, hmode, ← add_assoc] at h₆
-  exact BellFrameCap.literal_two_mode_cap r s p q a b hr hs hp hq hrs hpq h₆
+    (hmode : tensor u v = (a : ℂ) • (PA r ⊗ₖ PA p) + (b : ℂ) • (PA s ⊗ₖ PA q)) :
+    (complement u v).PosSemidef ↔ |a| + |b| ≤ 2 := by
+  have h₆ := actual_complement_as_tensor u v hu hv
+  norm_num at h₆
+  rw [hmode, ← add_assoc] at h₆
+  have hcap := BellFrameCap.literal_two_mode_posSemidef_iff r s p q a b hr hs hp hq hrs hpq
+  constructor
+  · intro hpos
+    have hpos₆ := hpos.smul (show 0 ≤ (6 : ℂ) by norm_num [Complex.le_def])
+    exact hcap.mp (h₆ ▸ hpos₆)
+  · intro hbound
+    have hpos₆ := hcap.mpr hbound
+    rw [← h₆] at hpos₆
+    simpa [smul_smul] using hpos₆.smul
+      (show 0 ≤ (1 / 6 : ℂ) by norm_num [Complex.le_def])
 
 end MUB.LiteralSectorBellCap
