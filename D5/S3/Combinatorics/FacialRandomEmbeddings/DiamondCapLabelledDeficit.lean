@@ -6,7 +6,9 @@
    utility: none
    digest: The prescribed labelled cap-set fibre in the literal cyclic diamond model has an exact product deficit polynomial. -/
 import D5.S3.Combinatorics.FacialRandomEmbeddings.DiamondCapOwnedMarkGluing
+import D5.S3.Combinatorics.FacialRandomEmbeddings.MicrocanonicalCapDependence
 import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Choose.Basic
 
@@ -196,53 +198,54 @@ private theorem through_mul_coeff (p : ℕ[X]) (d : ℕ) :
   simp only [through, add_mul, coeff_add, mul_assoc, coeff_ofNat_mul, coeff_X_pow_mul']
   split_ifs <;> simp_all
 
-private theorem through_coeff_table (n : ℕ) :
-    (through ^ (n + 2)).coeff 0 = 8 ^ n * 64 ∧
-    (through ^ (n + 2)).coeff 1 = 0 ∧
-    (through ^ (n + 2)).coeff 2 = 0 ∧
-    (through ^ (n + 2)).coeff 3 = 8 ^ n * (128 * (n + 2)) ∧
-    (through ^ (n + 2)).coeff 4 = 8 ^ n * (64 * (n + 2)) ∧
-    (through ^ (n + 2)).coeff 5 = 8 ^ n * (112 * (n + 2)) ∧
-    (through ^ (n + 2)).coeff 6 = 8 ^ n * (256 * (n + 2).choose 2) ∧
-    (through ^ (n + 2)).coeff 7 = 8 ^ n * (256 * (n + 2).choose 2) ∧
-    (through ^ (n + 2)).coeff 10 =
-      8 ^ n * (196 * (n + 2).choose 2 + 768 * (n + 2).choose 3) := by
-  induction n with
-  | zero =>
-    norm_num only [Nat.reduceAdd, pow_zero, one_mul, Nat.reduceMul]
-    rw [pow_two]
-    simp only [through_mul_coeff]
-    norm_num [through, coeff_add, coeff_ofNat_mul, coeff_X_pow, Nat.choose]
-  | succ n ih =>
-    rcases ih with ⟨h0, h1, h2, h3, h4, h5, h6, h7, h10⟩
-    have fact : through ^ (n.succ + 2) = through * through ^ (n + 2) := by
-      simpa only [Nat.succ_add] using pow_succ' through (n + 2)
-    have scale : (8 : ℕ) ^ n.succ = 8 ^ n * 8 := pow_succ _ _
-    have c2 : (n.succ + 2).choose 2 = n + 2 + (n + 2).choose 2 := by
-      rw [show n.succ + 2 = (n + 2) + 1 by omega, Nat.choose_succ_succ' (n + 2) 1, Nat.choose_one_right]
-    have c3 : (n.succ + 2).choose 3 = (n + 2).choose 2 + (n + 2).choose 3 := by
-      rw [show n.succ + 2 = (n + 2) + 1 by omega, Nat.choose_succ_succ' (n + 2) 2]
-    simp only [fact, through_mul_coeff]
-    norm_num only [Nat.reduceLeDiff, Nat.reduceSub, ite_true, ite_false, not_false_eq_true,
-      h0, h1, h2, h3, h4, h5, h6, h7, h10]
-    simp only [scale, c2, c3]
-    and_intros <;> first | trivial | ring
+open D5.S3.Combinatorics.FacialRandomEmbeddings.MicrocanonicalCapDependence
+  (normalized_through_low_diagonal)
 
+private theorem through_coeff_normalize (k d : ℕ) :
+    ((through ^ k).coeff d : ℚ) =
+      8 ^ k * D5.S3.Combinatorics.FacialRandomEmbeddings.MicrocanonicalCapDependence.through k d := by
+  induction k generalizing d with
+  | zero =>
+    simp only [pow_zero, one_mul,
+      D5.S3.Combinatorics.FacialRandomEmbeddings.MicrocanonicalCapDependence.through]
+    by_cases hd : d = 0 <;> simp [coeff_one, hd]
+  | succ k ih =>
+    rw [pow_succ' through, through_mul_coeff, pow_succ']
+    simp only [D5.S3.Combinatorics.FacialRandomEmbeddings.MicrocanonicalCapDependence.through]
+    split_ifs <;> simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, ih] <;> ring
 
 private theorem through_coeff_zero (m : ℕ) : (through ^ m).coeff 0 = 8 ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', mul_coeff_zero, ih, pow_succ']
-    norm_num [through, coeff_add, coeff_ofNat_mul, coeff_X_pow]
+  exact_mod_cast (by
+    rw [through_coeff_normalize, (normalized_through_low_diagonal m).1, mul_one] :
+    ((through ^ m).coeff 0 : ℚ) = (8 : ℚ) ^ m)
 
 private theorem through_coeff_five (k : ℕ) :
     (through ^ (k + 1)).coeff 5 = 8 ^ k * (14 * (k + 1)) := by
-  cases k with
-  | zero => norm_num [through, coeff_add, coeff_ofNat_mul, coeff_X_pow]
-  | succ k =>
-    rw [(through_coeff_table k).2.2.2.2.2.1, pow_succ]
+  have h : ((through ^ (k + 1)).coeff 5 : ℚ) = (8 : ℚ) ^ k * (14 * ((k : ℚ) + 1)) := by
+    rw [through_coeff_normalize, (normalized_through_low_diagonal (k + 1)).2.2.2.2.2.1,
+      pow_succ, Nat.cast_add, Nat.cast_one]
     ring
+  exact_mod_cast h
+
+private theorem through_coeff_ten (k : ℕ) :
+    (through ^ (k + 2)).coeff 10 =
+      8 ^ k * (196 * (k + 2).choose 2 + 768 * (k + 2).choose 3) := by
+  let m := k + 2
+  have hchoose : ((m.choose 3 : ℕ) : ℚ) =
+      (m : ℚ) * ((m : ℚ) - 1) * ((m : ℚ) - 2) / 6 := by
+    have h := Nat.choose_succ_right_eq m 2
+    have h' : (m.choose 3 : ℚ) * 3 = (m.choose 2 : ℚ) * ((m : ℚ) - 2) := by
+      have lifted : (m.choose 3 : ℚ) * 3 =
+          (m.choose 2 : ℚ) * ((m - 2 : ℕ) : ℚ) := by exact_mod_cast h
+      simpa only [Nat.cast_sub (show 2 ≤ m by omega), Nat.cast_ofNat] using lifted
+    rw [Nat.cast_choose_two] at h'
+    linarith only [h']
+  have h : ((through ^ m).coeff 10 : ℚ) =
+      (8 : ℚ) ^ k * (196 * (m.choose 2 : ℚ) + 768 * (m.choose 3 : ℚ)) := by
+    rw [through_coeff_normalize, (normalized_through_low_diagonal m).2.2.2.2.2.2.2.2,
+      Nat.cast_choose_two, hchoose, show m = k + 2 by rfl, pow_add]
+    ring
+  exact_mod_cast h
 
 private theorem pinnedMask_weight (r m a : ℕ) (hm : 2 ≤ m) :
     18 ^ (r + a) * (X ^ (5 * a) * through ^ (m - a)).coeff 10 =
@@ -255,7 +258,7 @@ private theorem pinnedMask_weight (r m a : ℕ) (hm : 2 ≤ m) :
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
     rw [show k + 2 - 2 = k by omega]
     simpa [mul_assoc] using congrArg (fun z : ℕ => 18 ^ r * z)
-      (through_coeff_table k).2.2.2.2.2.2.2.2
+      (through_coeff_ten k)
   by_cases h1 : a = 1
   · subst a
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
