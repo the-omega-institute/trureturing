@@ -244,28 +244,47 @@ two coordinates of each vector.
 
 For blocks of two vectors with independent Boolean choices, every
 normalized signed block sum must lie within sup distance $\delta$ of
-its corresponding sign corner. When $1/2<q<1$ and $\delta\ge0$, this
-guarantees absolute summability. The largest uniform square centered at
-half the total has radius $(1-\delta)/(2(1-q))$ for
-$\delta\le 2q-1$. Above the threshold even the center can be missed.
-The radius gives nonempty interior under the sufficient condition.
-The threshold for interior anywhere and the shared-digit classification
-are separate questions.
+its corresponding sign corner. For every $0<q<1$ and $\delta\ge0$,
+this guarantees absolute summability. A closed square of radius $r\ge0$
+centered at half the total is guaranteed uniformly exactly when
+$\delta\le 2q-1$ and $r\le(1-\delta)/(2(1-q))$. The upper bound is
+positive throughout that range, including $\delta=2q-1$, and gives
+nonempty interior. At $q=1/2$ and $\delta=0$ the largest guaranteed
+radius is $1$. For $0<q<1/2$ the unperturbed alternating axes with
+$\delta=0$ already miss the center. More generally, above the threshold
+the first block can be scaled by $1+d$ and every later block by $1-d$,
+where $d=\min(\delta,q)$, to make the first signed coordinate outweigh
+its tail. The threshold for interior anywhere and the shared-digit
+classification are separate questions.
 
 Rempe-Gillen and Urbański's *Non-autonomous conformal iterated function
 systems and Moran-set constructions*, fixed arXiv v4, §2, gives coding
-via intersections of shrinking cylinders. Definition 2.1 requires
+via intersections of shrinking cylinders. The first definition in §2 requires
 disjoint branch interiors, which may overlap in the square cover.
+[Non-autonomous system definition](https://arxiv.org/html/1210.7469v4#S2.Thmthm1) ·
+[Projection lemma](https://arxiv.org/html/1210.7469v4#S2.Thmthm4)
+
 Hare and Sidorov's *On a family of self-affine sets: topology,
-uniqueness, simultaneous expansions*, fixed arXiv v4, Theorems 1.1–1.2,
-gives interior conditions for stationary two-branch systems with
-shared signs. Kovač's *On the set of points represented by harmonic
+uniqueness, simultaneous expansions*, fixed arXiv v4, Theorems 1.1–1.2
+and §3.1, treats interior for stationary two-branch systems with shared
+signs. Theorem 1.1 explicitly credits Dajani, Jiang and Kempton,
+*Self-affine sets with positive Lebesgue measure*, Indagationes
+Mathematicae 25 (2014), 774–784, reference [2]. The authors' manuscript
+states its Theorem 1.1 for ordered distinct bases $1<\beta_1<\beta_2<1+C$
+with $C\approx 0.05$, using a single sequence of signs for both expansions.
+[Theorem 1.1](https://arxiv.org/html/1410.4101v4#S1.Thmthm1) ·
+[Reference [2]](https://arxiv.org/html/1410.4101v4#bib.bib2) ·
+[Stationary covering](https://arxiv.org/html/1410.4101v4#S3.SS1) ·
+[Dajani–Jiang–Kempton DOI](https://doi.org/10.1016/j.indag.2014.04.009) ·
+[Authors' manuscript](https://hdl.handle.net/10023/7718)
+
+Kovač's *On the set of points represented by harmonic
 subseries*, fixed arXiv v3, §4, constructs interior for specific
 harmonic subseries by block choices. Kula and Nowakowski's
 *Achievement sets of series in the plane*, fixed arXiv v1, §3,
-uses alternating axis terms to realize squares.
-[Non-autonomous projection lemma](https://arxiv.org/html/1210.7469v4#S2.Thmthm4) ·
-[Shared signs](https://arxiv.org/html/1410.4101v4#S1.Thmthm2) ·
+uses alternating dyadic axis terms to realize a square. Multiplying
+their example by two gives the scale used here at $q=1/2$ and
+$\delta=0$.
 [Harmonic subseries](https://arxiv.org/html/2405.07681v3#S4) ·
 [Axis terms](https://arxiv.org/html/2312.08155v1#S3.I2.i1)
 
@@ -273,10 +292,12 @@ Bartoszewicz and Głąb's *Achievement sets on the plane—Perturbations of
 geometric and multigeometric series*, Chaos, Solitons & Fractals 77
 (2015), 84–93, studies planar series and their coordinate projections.
 The abstract singles out a geometric coordinate sequence and a
-permutation in the other coordinate. Hare and Sidorov attribute their
-Theorem 1.1 to this article. The publisher full text was unavailable,
-so the exact perturbation result and publication priority remain
-unverified against that article.
+permutation in the other coordinate. The full article remains unchecked.
 [Publisher DOI](https://doi.org/10.1016/j.chaos.2015.05.001) ·
-[Abstract](https://ideas.repec.org/a/eee/chsofr/v77y2015icp84-93.html) ·
-[Theorem 1.1](https://arxiv.org/html/1410.4101v4#S1.Thmthm1)
+[Abstract](https://ideas.repec.org/a/eee/chsofr/v77y2015icp84-93.html)
+
+The bounded prior-art screen covered the fixed full texts by
+Rempe-Gillen–Urbański, Hare–Sidorov, Kovač, and Kula–Nowakowski.
+Those texts supply the related results above. The exact uniform
+perturbation threshold and radius were unlocated in that scope.
+Publication priority remains unverified.

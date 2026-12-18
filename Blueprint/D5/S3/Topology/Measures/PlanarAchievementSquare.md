@@ -12,7 +12,7 @@ AbsSummable(a) means that the sum of the norms over all term indices is finite. 
 
 **Theorem 1.1 (Exact uniform centered radii).**
 
-$$\begin{aligned}\frac{1}{2}<q<1, 0\leq delta \Rightarrow \\(\forall a, \operatorname{NearCorners}\left(q, delta, a\right) \Rightarrow \operatorname{AbsSummable}\left(a\right)) \land \\(\forall r, 0\leq r \Rightarrow ((\forall a, \operatorname{NearCorners}\left(q, delta, a\right) \Rightarrow \operatorname{closedBall}\left(\operatorname{center}\left(a\right), r\right) \subseteq \operatorname{achievement}\left(a\right)) \Leftrightarrow (delta\leq2q-1 \land r\leq \frac{1-delta}{2(1-q)})))\end{aligned}$$
+$$\begin{aligned}0<q<1, 0\leq delta \Rightarrow \\(\forall a, \operatorname{NearCorners}\left(q, delta, a\right) \Rightarrow \operatorname{AbsSummable}\left(a\right)) \land \\(\forall r, 0\leq r \Rightarrow ((\forall a, \operatorname{NearCorners}\left(q, delta, a\right) \Rightarrow \operatorname{closedBall}\left(\operatorname{center}\left(a\right), r\right) \subseteq \operatorname{achievement}\left(a\right)) \Leftrightarrow (delta\leq2q-1 \land r\leq \frac{1-delta}{2(1-q)})))\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Topology/Measures/PlanarAchievementSquare.uniform_centered_square` (`✓ std3`). ∎
 
@@ -30,7 +30,9 @@ Put R = (1 − δ)/(1 − q). When δ ≤ 2q − 1, every residual of norm at mo
 
 For a sharp radius bound, take the two axial vectors of length (1 − δ) q^n in each block. Every first coordinate of a signed sum has absolute value at most (1 − δ)/(1 − q). A centered square of any larger radius has an axial point beyond the corresponding Boolean bound.
 
-Above the threshold take d = min(δ, q), so 2q − 1 < d < 1. Take the two axial vectors of length 1 + d in the first block and length (1 − d) q^n at each later index n. Their normalized errors are d. The first coordinate of the signed tail has magnitude at most q(1 − d)/(1 − q), strictly less than the first coordinate magnitude 1 + d of the head. Thus no signed choice gives zero and the Boolean set misses its center. The threshold for interior anywhere and the shared-digit geometric classification of Problem 28 remain open here.
+Above the threshold take d = min(δ, q). Because δ ≥ 0 and q > 0, we have 0 ≤ d ≤ δ, and 2q − 1 < d < 1 follows from δ > 2q − 1 and q < 1. Take the two axial vectors of length 1 + d in the first block and length (1 − d) q^n at each later index n. Their normalized errors are d. The first coordinate of the signed tail has magnitude at most q(1 − d)/(1 − q), strictly less than the first coordinate magnitude 1 + d of the head. Thus no signed choice gives zero and the Boolean set misses its center.
+
+At q = 1/2 and δ = 0, the largest guaranteed radius is 1. For 0 < q < 1/2 the axial example with d = 0 misses its center even at δ = 0. The threshold for interior anywhere and the shared-digit geometric classification of Problem 28 remain open here.
 
 ## References
 
