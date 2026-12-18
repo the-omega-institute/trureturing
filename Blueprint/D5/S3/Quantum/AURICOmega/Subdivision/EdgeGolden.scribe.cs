@@ -175,16 +175,54 @@ internal sealed class EdgeGoldenDocument : IScribeDocumentDefinition
                 "a power of two. The identity was checked by exact computation outside the " +
                 "repository for m <= 10 and all 0 <= k <= 2^m, and the description of the " +
                 "slopes reached in n steps was checked by exact computation in Q(sqrt 5) at " +
-                "the positive root for n <= 10. Extent read of that paper: the abstract, the " +
-                "definition and the sentence on the value B_n(2) = n, in a text extracted from " +
-                "a preprint scan, read by an assistant and not opened for this text. No " +
-                "statement about values of Stern polynomials at the golden ratio was found in " +
-                "that extent; a wider literature check in this direction (Stern polynomials, " +
-                "q-deformed rationals) is not part of the recorded scope.")),
+                "the positive root for n <= 10. Extent read of that paper: the whole text, " +
+                "extracted from a scan of the published article; it states neither the identity " +
+                "above nor this description of the slopes, and its introduction states B_n(2) = " +
+                "n. The works read on Stern polynomials and on q-deformed rationals are listed " +
+                "in the next paragraph.")),
             Paragraph(Text(
-                "Literature. Stance: suspected-novel within the scope searched; the tree itself " +
-                "is attested in the literature. Not finding a statement in this scope does not " +
-                "show that none exists. " +
+                "Stern polynomials and q-deformed rationals in the literature, with the extent " +
+                "read of each work by an assistant; none was opened again for this text. M. " +
+                "Ulas and O. Ulas, On certain arithmetic properties of Stern polynomials, " +
+                "arXiv:1102.5109 (abstract, introduction, Section 2 up to Theorem 2.7 and the " +
+                "headings of the other theorems): Theorem 2.5, B_(k+1) B_(2^n - k) - B_k B_(2^n " +
+                "- k - 1) = t^n, and Corollary 2.6(2), gcd(B_a, B_b) = 1 for odd a and b with a " +
+                "+ b = 2^n, concern the pairs of indices that occur above; the part read has no " +
+                "tree of ratios and no value at an algebraic number. D. Altizio, Zeros of Stern " +
+                "polynomials in the complex plane, arXiv:2511.03847 (abstract, Sections 1 to 3 " +
+                "and 6): a continued fraction for ratios of Stern polynomials, credited there " +
+                "to Schinzel and to Reznick; the part read does not mention the golden ratio " +
+                "and asks no question about the set of values. A. Schinzel, Stern polynomials " +
+                "as numerators of continued fractions, Bull. Polish Acad. Sci. Math. 62 (2014) " +
+                "23-27: abstract only. R. P. Stanley and H. S. Wilf, Refining the Stern " +
+                "diatomic sequence (preprint; abstract and Section 7): for another family of " +
+                "polynomials and a fixed integer t >= 1 it asks which values the ratios of " +
+                "consecutive polynomials take, and gives partial results. S. Morier-Genoud and " +
+                "V. Ovsienko, q-deformed rationals and irrationals (lecture notes, 2025; " +
+                "introduction and Sections 3.2, 7.1 and 7.2): q is a formal variable there. A. " +
+                "Bapat, L. Becker and A. Licata, q-deformed rational numbers and the " +
+                "2-Calabi-Yau category of type A2, arXiv:2202.07613 (Section 1, Definitions 2.3 " +
+                "to 2.6, Theorem 2.11 and Proposition 2.13): for a fixed positive real q the " +
+                "q-deformed rationals are real numbers and the deformation preserves the order " +
+                "of the rationals. In the generators x -> (x - 1) / q and x -> x / (x + 1 / q) " +
+                "of the q-deformed modular group of that paper, the left map of the edge " +
+                "subdivision is the second generator at q = lam and the right map is the " +
+                "inverse of the first generator at q = 1 / lam (hand derivation), so the pair " +
+                "of this module takes the two generators at different values of q. One work " +
+                "that may bear on values at the golden ratio was not opened: D. Altizio, On " +
+                "Stern polynomials and their zeroes, PhD thesis, University of Illinois " +
+                "Urbana-Champaign, 2025. An excerpt shown by a search engine says that the " +
+                "thesis proves a result about S_n(phi) for the golden ratio phi; the page of " +
+                "the thesis refused the request, so the statement of that result is not known " +
+                "here. Within the extent read, no work states the description of the slopes by " +
+                "ratios of Stern polynomials or the classification of this module.")),
+            Paragraph(Text(
+                "Literature. Stance: repo-derived. The classification is proved in this " +
+                "repository and no novelty is claimed: the tree itself is attested in the " +
+                "literature, no statement of the classification was found in the scope recorded " +
+                "here and in the previous paragraph, and one identified work was not opened " +
+                "(the thesis named there). Not finding a statement in this scope does not show " +
+                "that none exists. " +
                 "Closest source: Degli Esposti, Isola and Knauf, Generalized Farey trees, " +
                 "transfer operators and phase transitions, Comm. Math. Phys. 275 (2007), " +
                 "arXiv:math-ph/0606020. Extent read: the arXiv abstract page and the first " +
