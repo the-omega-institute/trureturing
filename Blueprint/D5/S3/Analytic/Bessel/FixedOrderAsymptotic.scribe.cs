@@ -11,7 +11,7 @@ internal sealed class FixedOrderAsymptoticDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/Asymptotics/nist2026dlmfbesselkintegral");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        GeneralHeader(Gid, Digest, "evidence-not-specified-by-formal-manifest"),
+        GeneralHeader(Gid, Digest, "noncomputational-analytic-estimate"),
         H("Large-argument asymptotic of the modified Bessel integral"),
         Blocks(Describe.Lean(
             DescribeId.Create("fixed-order-bessel-k-leading"),
