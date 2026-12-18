@@ -40,13 +40,15 @@ Lean statement: `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw_logMomentT
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Richard P. Brent, David J. Platt and Timothy S. Trudgian (2021). *Accurate estimation of sums over zeros of the Riemann zeta-function*. DOI: [10.1090/mcom/3652](https://doi.org/10.1090/mcom/3652). URL: <https://arxiv.org/abs/2009.13791v1>.
+
 *Commentary.*
 
 Fix a real exponent s > 2 and let Wₛ(G) be the integral of t/(log t)^s against the corrected reference measure on the strict tail (G,∞). There exist G₀ > 1 and C ≥ 0 such that for every G ≥ G₀, the absolute difference between Wₛ(G) and [(log G)^(2−s)/(s−2) − log(2π)(log G)^(1−s)/(s−1)]/(πM) is at most C(log G)^(2−s)/G.
 
 Apply partial summation to the multiplicity-counting measure on (G,V]. The cumulative zero-count residual controls both the endpoint term and its integral against the derivative of the logarithmic weight. The smooth density integrates to the two displayed terms. The correction from t² to t²+1/4 is bounded by 1/(4G²) times the uncorrected tail integral.
 
-The two-term estimate and its error bound are unconditional. Probability normalization uses the frozen critical-line theorem as above. Brent, Platt and Trudgian use half weights at zero ordinates at an endpoint in Theorem 1 and Lemma 3 of Accurate estimation of sums over zeros of the Riemann zeta-function (arXiv:2009.13791). Here the right-closed count gives the boundary term for a strict lower cutoff.
+The two-term estimate and its error bound are unconditional. Probability normalization uses the frozen critical-line theorem as above. Theorem 1 and Lemma 3 of the cited source use half weights at endpoint zero ordinates. Here the right-closed count gives the boundary term for a strict lower cutoff.
 
 ## References
 

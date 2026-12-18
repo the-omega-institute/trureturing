@@ -49,7 +49,8 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("positive-ordinate-log-moment-two-terms"),
                 DeclarationHandle.Create(Gid + ".referenceLaw_logMomentTail_twoTerms"),
                 H("Two-term asymptotic at a strict cutoff"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Weil/brent2021accurate")),
                 Blocks(
                     Paragraph(Text(
                         "Fix a real exponent s > 2 and let Wₛ(G) be the integral of t/(log t)^s "
@@ -66,10 +67,8 @@ internal sealed class PositiveOrdinateLawDocument : IScribeDocumentDefinition
                         + "t² to t²+1/4 is bounded by 1/(4G²) times the uncorrected tail integral.")),
                     Paragraph(Text(
                         "The two-term estimate and its error bound are unconditional. Probability "
-                        + "normalization uses the frozen critical-line theorem as above. Brent, Platt "
-                        + "and Trudgian use half weights at zero ordinates at an endpoint in Theorem 1 "
-                        + "and Lemma 3 of Accurate estimation of sums over zeros of the Riemann "
-                        + "zeta-function (arXiv:2009.13791). Here the right-closed count gives the "
-                        + "boundary term for a strict lower cutoff."))),
+                        + "normalization uses the frozen critical-line theorem as above. Theorem 1 "
+                        + "and Lemma 3 of the cited source use half weights at endpoint zero ordinates. "
+                        + "Here the right-closed count gives the boundary term for a strict lower cutoff."))),
                 DescribeRole.Theorem))));
 }

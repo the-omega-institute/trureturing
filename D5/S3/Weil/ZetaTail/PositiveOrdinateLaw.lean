@@ -429,11 +429,10 @@ private theorem finite_measure_partial_summation
     split_ifs
     · exact (hB p.1 (Ioc_subset_Icc_self hp)).trans (le_max_left _ _)
     · simpa only [norm_zero, abs_zero] using le_max_right B 0
-  have hInt : Integrable (Function.uncurry kernel) (ν.prod μ) :=
-    Integrable.of_bound hMeas.aestronglyMeasurable (max B 0) hBound
-  have hswap := intervalIntegral_integral_swap (μ := μ) (f := kernel)
+  have h := intervalIntegral_integral_swap (μ := μ) (f := kernel)
     (show Integrable (Function.uncurry kernel) ((volume.restrict (uIoc G V)).prod μ) by
-      rw [uIoc_of_le hGV]; exact hInt)
+      rw [uIoc_of_le hGV]
+      exact Integrable.of_bound hMeas.aestronglyMeasurable (max B 0) hBound)
   have hRight (t : ℝ) : (∫ u, kernel t u ∂μ) = μ.real (Iic t) * d t := by
     change (∫ u, (Iic t).indicator (fun _ => d t) u ∂μ) = _
     rw [integral_indicator measurableSet_Iic, setIntegral_const, smul_eq_mul]
@@ -445,20 +444,23 @@ private theorem finite_measure_partial_summation
     change (∫ t, d t ∂((volume.restrict (Ioc G V)).restrict (Ici u))) = _
     rw [Measure.restrict_restrict measurableSet_Ici]
     have hset : Ici u ∩ Ioc G V = Icc u V := by
-      ext t
-      simp only [mem_inter_iff, mem_Ici, mem_Ioc, mem_Icc]
-      exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hu.1.trans_le h.1, h.2⟩⟩
+      have hsubset : Ici u ⊆ Ioi G := fun _ ht => hu.1.trans_le ht
+      rw [← Ioi_inter_Iic, ← inter_assoc, inter_eq_left.mpr hsubset, Ici_inter_Iic]
     rw [hset, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hu.2]
     have hsub : Icc u V ⊆ Icc G V := Icc_subset_Icc_left hu.1.le
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt
     · intro t ht
       exact hDer t (hsub (by simpa only [uIcc_of_le hu.2] using ht))
     · exact (hCont.mono hsub).intervalIntegrable_of_Icc hu.2
-  have h := hswap
   simp_rw [hRight] at h
   rw [integral_congr_ae hLeft, integral_sub (integrable_const _) hfInt,
     integral_const, smul_eq_mul] at h
   linarith only [h]
+
+private theorem count_monotone : Monotone (fun t : ℝ => (Zeta23.Ncount 0 t : ℝ)) := by
+  intro x y hxy
+  change (Zeta23.Ncount 0 x : ℝ) ≤ (Zeta23.Ncount 0 y : ℝ)
+  exact_mod_cast Zeta23.Ncount_mono le_rfl hxy
 
 private theorem actual_count_partial_summation
     {G V : ℝ} (hG : 0 ≤ G) (hGV : G ≤ V)
@@ -484,8 +486,6 @@ private theorem actual_count_partial_summation
     rw [Nat.cast_add] at h
     rw [measureReal_def, hν, ENNReal.toReal_natCast]
     linarith
-  have htotal : μ.real univ = (Zeta23.Ncount 0 V : ℝ) - (Zeta23.Ncount 0 G : ℝ) := by
-    rw [measureReal_restrict_apply_univ, hcount V hGV]
   have hcum (t : ℝ) (ht : t ∈ Icc G V) :
       μ.real (Iic t) = (Zeta23.Ncount 0 t : ℝ) - (Zeta23.Ncount 0 G : ℝ) := by
     rw [measureReal_restrict_apply measurableSet_Iic, Iic_inter_Ioc_of_le ht.2,
@@ -495,17 +495,13 @@ private theorem actual_count_partial_summation
     · rwa [uIcc_of_le hGV]
     · exact hCont.intervalIntegrable_of_Icc hGV
   have hi : IntervalIntegrable d volume G V := hCont.intervalIntegrable_of_Icc hGV
-  have hmono : Monotone (fun t : ℝ => (Zeta23.Ncount 0 t : ℝ)) := by
-    intro x y hxy
-    change (Zeta23.Ncount 0 x : ℝ) ≤ (Zeta23.Ncount 0 y : ℝ)
-    exact_mod_cast Zeta23.Ncount_mono le_rfl hxy
   have hNd : IntervalIntegrable (fun t : ℝ => (Zeta23.Ncount 0 t : ℝ) * d t) volume G V := by
     have hN : IntervalIntegrable (fun t : ℝ => (Zeta23.Ncount 0 t : ℝ)) volume G V :=
-      hmono.intervalIntegrable
+      count_monotone.intervalIntegrable
     apply hN.mul_continuousOn
     simpa only [uIcc_of_le hGV] using hCont
   have h := finite_measure_partial_summation hGV μ hμ hf hd hDer hCont
-  rw [htotal] at h
+  rw [measureReal_restrict_apply_univ, hcount V hGV] at h
   rw [intervalIntegral.integral_congr (fun t ht => by
     rw [hcum t (by simpa only [uIcc_of_le hGV] using ht)])] at h
   simp_rw [sub_mul] at h
@@ -653,11 +649,6 @@ private theorem smoothDensity_continuousOn : ContinuousOn smoothDensity (Ioi 0) 
     fun _ ht => (Real.continuousAt_log (mem_Ioi.mp ht).ne').continuousWithinAt
   exact continuousOn_const.mul (hl.sub continuousOn_const)
 
-private theorem count_monotone : Monotone (fun t : ℝ => (Zeta23.Ncount 0 t : ℝ)) := by
-  intro x y hxy
-  change (Zeta23.Ncount 0 x : ℝ) ≤ (Zeta23.Ncount 0 y : ℝ)
-  exact_mod_cast Zeta23.Ncount_mono le_rfl hxy
-
 private theorem ordinateResidual_measurable : Measurable ordinateResidual := by
   have hA : Measurable smoothCount := by unfold smoothCount; fun_prop
   exact count_monotone.measurable.sub hA
@@ -724,29 +715,24 @@ private theorem count_tail_integrable {s G : ℝ} (hG : 2 ≤ G)
     (htail : (∫⁻ t in Ioi G, ENNReal.ofReal (t / Real.log t ^ s) ∂referenceLaw) < ⊤) :
     IntegrableOn (tailKernel s) (Ioi G) (zeroCountingMeasure zetaZeroData) := by
   let ν := zeroCountingMeasure zetaZeroData
-  let k := fun t : ℝ => ENNReal.ofReal (tailKernel s t)
   have hG1 : 1 < G := by linarith
   have hmeas : Measurable (tailKernel s) := by unfold tailKernel; fun_prop
   have hae : ∀ᵐ t ∂ν.restrict (Ioi G), 0 ≤ tailKernel s t := by
     filter_upwards [ae_restrict_mem (μ := ν) measurableSet_Ioi] with t ht
-    rw [tailKernel_eq_inv (hG1.trans ht)]
-    have hlog := Real.log_pos (hG1.trans ht)
-    have ht0 : 0 < t := zero_lt_one.trans (hG1.trans ht)
-    positivity
+    have ht1 := hG1.trans ht
+    exact div_nonneg (Real.rpow_nonneg (Real.log_nonneg ht1.le) _) (zero_le_one.trans ht1.le)
   have hsupp : Ioi G ∩ Ioi 0 = Ioi G :=
     inter_eq_left.mpr (Ioi_subset_Ioi (by linarith))
   have hcompare := (positiveOrdinateLaw_tail_compare s hG).1
   rw [Measure.restrict_restrict measurableSet_Ioi, hsupp] at hcompare
   have hcongr : (∫⁻ t in Ioi G, ENNReal.ofReal (1 / (t * Real.log t ^ s)) ∂ν) =
-      ∫⁻ t in Ioi G, k t ∂ν := by
+      ∫⁻ t in Ioi G, ENNReal.ofReal (tailKernel s t) ∂ν := by
     apply lintegral_congr_ae
     filter_upwards [ae_restrict_mem (μ := ν) measurableSet_Ioi] with t ht
-    change _ = ENNReal.ofReal (tailKernel s t)
     rw [tailKernel_eq_inv (hG1.trans ht)]
   rw [hcongr] at hcompare
   apply (lintegral_ofReal_ne_top_iff_integrable hmeas.aestronglyMeasurable hae).mp
   intro htop
-  change (∫⁻ t in Ioi G, k t ∂ν) = ⊤ at htop
   rw [htop, ENNReal.mul_top
     (ENNReal.ofReal_pos.mpr (one_div_pos.mpr firstLiMass_pos)).ne'] at hcompare
   exact htail.ne (top_le_iff.mp hcompare)
@@ -958,7 +944,8 @@ theorem referenceLaw_logMomentTail_twoTerms {s : ℝ} (hs : 2 < s) :
   have hG0 : 0 < G := by linarith
   have hl : 0 < Real.log G := Real.log_pos hG1
   have htail_fin : (∫⁻ t in Ioi G, ENNReal.ofReal (t / Real.log t ^ s) ∂referenceLaw) < ⊤ :=
-    (((htail G hAG s hs0).1 hs).2).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)
+    (((htail G hAG s hs0).1 hs).2).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)
   have hI := count_tail_integrable (hA.trans hAG) htail_fin
   let I := ∫ t in Ioi G, tailKernel s t ∂zeroCountingMeasure zetaZeroData
   let J := ∫ t in Ioi G, correctedKernel s t ∂zeroCountingMeasure zetaZeroData
