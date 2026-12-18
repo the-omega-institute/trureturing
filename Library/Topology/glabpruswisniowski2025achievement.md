@@ -64,6 +64,29 @@ The note paraphrases the source and reproduces no source files.
 - Fixed source archive: https://arxiv.org/src/2512.17285v1
 - Fixed PDF: https://arxiv.org/pdf/2512.17285v1
 
+## Sharp exponential decay for achievement self-sums
+
+Section 3, Problem 13 asks whether the first implication of Theorem 12
+can use a smaller base than three in its tail condition.
+`D5.S3.Topology.Measures.GlabSharpDecay.nullity_threshold` proves that for
+every real $c>0$, the decay condition $c^k r_k\to0$ guarantees Lebesgue
+nullity of every positive fast-convergent achievement self-sum of total
+one exactly when $c\ge3$. With the paper's one-based index $k$, the
+$3^k$ ternary prefixes cover the actual self-sum by intervals of length
+$2r_k$. Their total length tends to zero for $c\ge3$ by comparison with
+$2c^k r_k$.
+
+The middle-thirds series $x_k=2/3^k$ has sum one and tail
+$r_k=1/3^k<x_k$. For $0<c<3$, the product $c^k r_k=(c/3)^k$ tends to
+zero. Two independent subseries selections give the full ternary digit
+alphabet, so the achievement self-sum is $[0,2]$ with Lebesgue measure
+two. This refutes the smaller-base weakening of the joint Cantor and
+nullity conclusion. Publication priority for the exact threshold is
+unverified.
+[Theorem 12](https://arxiv.org/html/2512.17285v1#Thmtheorem12) ·
+[Problem 13](https://arxiv.org/html/2512.17285v1#Thmproblem13) ·
+[Problem dossier](../../Problems/glab-2025-sharp-decay.md)
+
 ## Hausdorff-null decompositions and Cantorval sums
 
 Section 3, Problem 16 has an affirmative answer for every infinite
