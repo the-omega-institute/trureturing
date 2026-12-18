@@ -1,7 +1,6 @@
 import D5.S3.Combinatorics.Graph.Betweenness.MostafaEdgeTraffic
 import D5.S3.Combinatorics.Graph.Betweenness.MostafaMinimumOrder
 import Reg.Support.DependentFamily
-import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
 /-! The length operand in the chain-bypass hypotheses. -/
@@ -235,7 +234,7 @@ private theorem emptyFails : ¬ edgeArena.{u}.Law empty.{u} := by
   have hxb : G.Adj x b := by decide
   let p : G.Walk a b := .cons hax (.cons hxb .nil)
   have hp : p.IsPath := by
-    simp [p, Walk.cons_isPath_iff, a, x, b]
+    simp [p, Walk.cons_isPath_iff, a, x, b] <;> decide
   have hx : x ∈ p.support := by simp [p]
   exact List.not_mem_nil (h G (p := p) hxb (by decide) (by decide) (by decide) hp hx)
 
@@ -255,8 +254,16 @@ def edgesFamily : Registration edgeArena.{u}
   actual := edges
   bridge := Iff.rfl
   variation := ⟨@mem_edges_of_degree_two.{u}, empty, emptyFails⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    edgeArena.{u}.Law edges empty emptyFails
+  sensitivity := by
+    constructor
+    · intro role
+      refine ⟨empty, ?_, ?_, emptyFails⟩
+      · intro other h
+        exact (h (Subsingleton.elim _ _)).elim
+      · funext e
+        exact nomatch e
+    · intro e
+      exact nomatch e
   dependence := edgesDepend
 
 def edgesAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
