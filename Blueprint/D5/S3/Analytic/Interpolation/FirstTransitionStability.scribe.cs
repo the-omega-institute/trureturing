@@ -42,38 +42,5 @@ internal sealed class FirstTransitionStabilityDocument : IScribeDocumentDefiniti
                         + "bounds the integrated square of their tail difference by 2ε/a. "
                         + "The ordinary tail equals survival plus t times the weighted tail. "
                         + "Cauchy–Schwarz on [a,b] gives the stated area bound."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("proper-time-ordinate"),
-                DeclarationHandle.Create(Gid + ".properTime"), H("Proper-time ordinate"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For w > a > 0 and β ≥ 0 the ordinate is β divided by √(w²−a²)."))),
-                DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("proper-time-tail-density"),
-                DeclarationHandle.Create(Gid + ".properTimeTailDistanceDensity"),
-                H("Weighted difference of sector-time tails"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "At offset x from a, multiply the absolute strict-tail difference by "
-                    + "the absolute derivative of the ordinate at a+x."))),
-                DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("negative-moment-proper-time-rate"),
-                DeclarationHandle.Create(Gid + ".proper_time_tail_distance_le"),
-                H("The recovery rate under a negative moment bound"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Williamson),
-                Blocks(Paragraph(Text(
-                    "Take 0 < a < b, β ≥ 0, 1/2 < p < 2, and two probability laws on [a,b] "
-                    + "with no mass at a. Each law has an integrable negative moment "
-                    + "of order p at a, bounded by M ≥ 0. If their survival curves on [a,b] "
-                    + "differ by at most 0 < ε ≤ 1, the weighted tail integral is at most "
-                    + "C ε^((p−1/2)/(p+1)), where C depends only on a, b, β, p, and M.")),
-                    Paragraph(Text(
-                        "The local minimum-kernel identity controls the inverse-weighted "
-                        + "tail energy on each interval from its two boundary terms and "
-                        + "the signed measure on the interval open at the left. The moment "
-                        + "bound controls their mass near a. Away from a, summing the "
-                        + "Cauchy–Schwarz bounds over dyadic intervals gives a geometric series. "
-                        + "Use ε^(1/(p+1)) as the cutoff, and integrate the negative moment "
-                        + "majorant on the interval below it."))),
                 DescribeRole.Theorem))));
 }
