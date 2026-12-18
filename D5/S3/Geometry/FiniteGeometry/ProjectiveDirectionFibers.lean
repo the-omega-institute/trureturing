@@ -12,6 +12,8 @@ public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
+/-! Nonzero-vector transitivity and exact projective fibers over the field of order four. -/
+
 public section
 
 open scoped LinearAlgebra.Projectivization Matrix
@@ -24,15 +26,17 @@ private theorem move_vector {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) :
     ∃ e : V ≃ₗ[K] V, e v = w := by
   let a := LinearEquiv.toSpanNonzeroSingleton K V v hv
   let b := LinearEquiv.toSpanNonzeroSingleton K V w hw
-  letI : FiniteDimensional K (K ∙ v) := FiniteDimensional.span_of_finite K (Set.finite_singleton v)
+  let _ : FiniteDimensional K (K ∙ v) := FiniteDimensional.span_of_finite K (Set.finite_singleton v)
   obtain ⟨e, he⟩ := Submodule.exists_linearEquiv_restrict_eq (a.symm.trans b)
-  exact ⟨e, by simpa [a, b] using (he (a 1)).symm⟩
+  have ht := he (a 1)
+  change (((b (a.symm (a 1))) : K ∙ w) : V) = e ((a 1 : K ∙ v) : V) at ht
+  rw [a.symm_apply_apply] at ht
+  exact ⟨e, by simpa [a, b] using ht.symm⟩
 
 private noncomputable def fiberEquiv (p : ℙ K V) :
     Kˣ ≃ {v : {v : V // v ≠ 0} // Projectivization.mk K v.val v.property = p} :=
   Equiv.ofBijective (fun a => ⟨⟨a • p.rep, (smul_ne_zero_iff_ne a).2 p.rep_nonzero⟩, by
-      rw [← Projectivization.mk_rep p]
-      exact (Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨a, rfl⟩⟩) (by
+      exact ((Projectivization.mk_eq_mk_iff K _ _ _ _).2 ⟨a, rfl⟩).trans p.mk_rep⟩) (by
     constructor
     · intro a b equality
       apply Units.ext
@@ -55,11 +59,13 @@ theorem rank_three_quaternary [Fintype K] (hk : Fintype.card K = 4) :
     (∀ {v w : Fin 3 → K}, v ≠ 0 → w ≠ 0 → ∃ e : (Fin 3 → K) ≃ₗ[K] (Fin 3 → K), e v = w) ∧
     (∀ p q : ℙ K (Fin 3 → K),
       ∃ g : LinearMap.GeneralLinearGroup K (Fin 3 → K), g • p = q) ∧
-    Nat.card (Matrix.GL (Fin 3) K) = 181440 := by
+    Nat.card (Matrix.GeneralLinearGroup (Fin 3) K) = 181440 := by
   have hk' : Nat.card K = 4 := Nat.card_eq_fintype_card.trans hk
-  have vectors : Nat.card (Fin 3 → K) = 64 := by simp [Nat.card_fun, hk']
-  refine ⟨vectors, ?_, ?_, fun _ _ => move_vector, ?_, ?_⟩
-  · simp [Projectivization.card'' K (Fin 3 → K), vectors, hk']
+  have vectors : Nat.card (Fin 3 → K) = 64 := by
+    rw [Nat.card_fun, hk', Nat.card_eq_fintype_card, Fintype.card_fin]
+    decide
+  refine ⟨vectors, ?_, ?_, fun hv hw => move_vector hv hw, ?_, ?_⟩
+  · rw [Projectivization.card'' K (Fin 3 → K), vectors, hk']
   · intro p
     rw [← Nat.card_congr (fiberEquiv p), Nat.card_units, hk']
   · intro p q

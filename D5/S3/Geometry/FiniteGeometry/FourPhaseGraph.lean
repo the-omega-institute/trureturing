@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Finite.Perm
 public import Mathlib.Data.Fintype.Card
 
 /-! Cyclic four-phase adjacency in a coordinate product. -/
@@ -56,7 +57,7 @@ private theorem step_injective : Function.Injective fun s : ι × Bool => step s
     by_cases h : j = i
     · subst j
       cases a <;> simp [step, unit]
-    · simp [step, Pi.single_apply, h]
+    · simp [step, h]
   loopless := by
     constructor
     rintro x ⟨⟨i, a⟩, equality⟩
@@ -117,7 +118,7 @@ private theorem signedPerm_step (σ : Equiv.Perm ι) (flip : ι → Bool) (i : �
   · subst j
     simp [step, reflection_unit]
   · have h' : σ.symm j ≠ i := fun e => h (by simpa using congrArg σ e)
-    simp [step, Pi.single_apply, h, h', reflection]
+    simp [step, h, h', reflection]
 
 private theorem preserves_edges (σ : Equiv.Perm ι) (flip : ι → Bool) (t : ι → ZMod 4)
     {x y : ι → ZMod 4} :
@@ -133,6 +134,43 @@ private theorem preserves_edges (σ : Equiv.Perm ι) (flip : ι → Bool) (t : �
   · rintro ⟨⟨i, a⟩, rfl⟩
     exact ⟨(σ i, a != flip (σ i)), by simp [map_add, signedPerm_step, add_assoc]⟩
 
+/-- Apply a coordinate permutation, independent reflections and a translation. -/
+def coordinateSymmetry (p : Equiv.Perm ι × (ι → Bool) × (ι → ZMod 4)) :
+    (ι → ZMod 4) ≃ (ι → ZMod 4) :=
+  (signedPerm p.1 p.2.1).toEquiv.trans (Equiv.addLeft p.2.2)
+
+omit [DecidableEq ι] in
+private theorem coordinateSymmetry_injective :
+    Function.Injective (coordinateSymmetry (ι := ι)) := by
+  classical
+  rintro ⟨σ, f, t⟩ ⟨τ, g, u⟩ equality
+  have ht : t = u := by
+    simpa [coordinateSymmetry] using congrArg (fun e => e (0 : ι → ZMod 4)) equality
+  subst u
+  have hj (i : ι) : (σ i, true != f (σ i)) = (τ i, true != g (τ i)) := by
+    apply step_injective
+    have h := congrArg (fun e => e (step i true)) equality
+    change t + signedPerm σ f (step i true) = t + signedPerm τ g (step i true) at h
+    simp only [signedPerm_step, add_left_cancel_iff] at h
+    exact h
+  have hs : σ = τ := Equiv.ext fun i => congrArg Prod.fst (hj i)
+  subst τ
+  have hf : f = g := by
+    funext j
+    have h := congrArg Prod.snd (hj (σ.symm j))
+    simpa using h
+  subst g
+  rfl
+
+/-- There are exactly 3,072 coordinate symmetries of the three-coordinate phase graph. -/
+theorem coordinate_symmetry_count :
+    Nat.card (Set.range (coordinateSymmetry (ι := Fin 3))) = 3072 := by
+  have indices : Nat.card (Fin 3) = 3 := Nat.card_eq_fintype_card.trans (Fintype.card_fin 3)
+  have signs : Nat.card Bool = 2 := by rw [Nat.card_eq_fintype_card, Fintype.card_bool]
+  have phases : Nat.card (ZMod 4) = 4 := Nat.card_eq_fintype_card.trans (ZMod.card 4)
+  rw [Nat.card_range_of_injective coordinateSymmetry_injective, Nat.card_prod, Nat.card_prod,
+    Nat.card_perm, Nat.card_fun, Nat.card_fun, indices, signs, phases] <;> decide
+
 /-- Translations, coordinate permutations and independent coordinate reflections act
 transitively on ordered edges. -/
 theorem ordered_edge_transitive {x y u v : ι → ZMod 4}
@@ -147,7 +185,7 @@ theorem ordered_edge_transitive {x y u v : ι → ZMod 4}
   let flip := fun _ : ι => a != b
   let e := signedPerm σ flip
   let t := u - e x
-  let f := e.toEquiv.trans (Equiv.addLeft t)
+  let f := coordinateSymmetry (σ, flip, t)
   refine ⟨σ, flip, t, f, fun _ _ => rfl, fun _ _ => preserves_edges σ flip t, ?_, ?_⟩
   · change u - e x + e x = u
     exact sub_add_cancel _ _
