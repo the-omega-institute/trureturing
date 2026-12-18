@@ -150,9 +150,15 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                         "+ 1) + 1. Evaluating X p at x gives p(x) x. A left step exchanges (1, 1) and (x, " +
                         "0) and fixes (0, x); a right step exchanges (1, 1) and (0, x) and fixes (x, 0), " +
                         "so the three pairs are permuted by the two transpositions that generate the " +
-                        "symmetric group on three letters. Which of the three pairs a word reaches is " +
-                        "determined by its image in that group; the statement does not record it, since " +
-                        "there is no closed form without a new definition and it has no consumer.")),
+                        "symmetric group on three letters. Which of the three pairs a word " +
+                        "reaches is determined by its image in that group. The statement does " +
+                        "not record it: over a general semiring there is no closed form without " +
+                        "a new definition, and it has no consumer. Over the integers the case " +
+                        "can be read off from the reflections at 2: 3 divides the reflection of " +
+                        "Q_l at 2 in the case (-1, 0), that of P_l in the case (0, -1), and " +
+                        "neither in the case (1, 1), because 3 divides p(2) - p(-1) for every " +
+                        "integer polynomial p and the reflection of F at degree n takes the " +
+                        "value (-1)^n F(-1) at -1 (hand derivation).")),
                     Paragraph(Text(
                         "Necessity of x + 1 = 0. It cannot be dropped: at x = 0 the word [true] has the " +
                         "values (0, 1), which is neither (1, 1) nor (x, 0) = (0, x) = (0, 0) (compiled in " +
@@ -359,9 +365,10 @@ internal sealed class EdgeWordPairDocument : IScribeDocumentDefinition
                 "uniqueness of the word for 0 < lam; the complete classification at lam = 1/2; " +
                 "and the reduction of the sieve to residue fields.")),
             Paragraph(Text(
-                "Literature. The statements are proved in this repository; the values at a root of " +
-                "x + 1 and the sum of the reflections at 2 have published counterparts for Stern " +
-                "polynomials, recorded below and in their own paragraphs. For " +
+                "Literature. The statements are proved in this repository; the coefficient 1 at " +
+                "X^n, the values at a root of x + 1 and the sum of the reflections at 2 have " +
+                "published counterparts for Stern polynomials, recorded below and in their own " +
+                "paragraphs. For " +
                 "lam = 1 the two maps are those of the Calkin-Wilf tree. The parametrised " +
                 "families of Calkin-Wilf trees were examined for the module EdgeBackward, with " +
                 "the extent read for each work recorded in its Blueprint: Bates and Mansour, The " +
