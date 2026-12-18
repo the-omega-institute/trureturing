@@ -1,8 +1,8 @@
-# Bounded ordinary class width gives sharp p-power norm stabilization
+# Bounded ordinary class width gives a sufficient p-power norm precision threshold
 
 ## Abstract
 
-Bounded ordinary class width gives sharp p-power norm stabilization
+Bounded ordinary class width gives a sufficient p-power norm precision threshold
 
 **Theorem 1.1 (Every extra coefficient valuation digit costs a full nilpotent block).**
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/BoundedWidthClassTrace.whole_trace
 
 A block of r powers of the rotation minus identity gains one p-digit. The exact binomial identity supplies the coefficient valuation bound. Combining them term by term makes the trace a p to the j minus s multiple, with no assumption about cancellation between coefficients.
 
-**Theorem 1.3 (The ordinary norm preserves the full p-power truncation after the sharp delay).**
+**Theorem 1.3 (The ordinary norm preserves the p-power truncation at the certified precision).**
 
 Lean statement: `D5/S3/Arith/CyclotomicFields/BoundedWidthClassTrace.norm_precision_core`
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/BoundedWidthClassTrace.norm_precis
 
 *Commentary.*
 
-Given the arithmetic norm quotient by the indicated trace, surjectivity and the trace precision give the exact pullback criterion for divisibility by any p-power of height h at j at least h plus s. In the actual tower norm commutes with reflection. An abstract cyclic signed monomial model meets the ordinary genus requirement and fails one level earlier; it is not a realized number field.
+Given the arithmetic norm quotient by the indicated trace, surjectivity and the trace precision give the exact pullback criterion for divisibility by any p-power of height h at j at least h plus s.
 
 **Theorem 1.4 (A finite p-primary group cannot hide a new digit beyond a vanished one).**
 
