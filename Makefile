@@ -235,8 +235,12 @@ endif
 ifneq ($(current_admission),)
 # Both gates verify scoped reports. Only the standalone gate also uses the program workspace.
 plan_targets := test $(if $(wildcard Meta/tools-release.json),,gate)
+ifneq ($(report_workspace),)
+$(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$report_workspace"
+else
 $(plan_targets): resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 $(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
+endif
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
