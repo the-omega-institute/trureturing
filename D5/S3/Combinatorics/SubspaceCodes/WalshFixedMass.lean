@@ -7,7 +7,6 @@
    digest: A box clamp matches the prescribed total and contracts ranked subset sums. -/
 
 import D5.S3.Combinatorics.SubspaceCodes.WalshRankBox
-import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Data.Finset.Max
@@ -158,7 +157,7 @@ theorem clamp_rank_extrema (U : Finset ι) (l u y : ι → ℝ) (m : ℝ)
   · intro hmass A hAU
     exact subset_upper U A hAU l u y m hb hmass
   · intro h
-    obtain ⟨B, hBU, hcard, hsum⟩ := h U Subset.rfl
+    obtain ⟨B, hBU, hcard, hsum⟩ := h U (fun _ hi => hi)
     rwa [Finset.eq_of_subset_of_card_le hBU hcard.ge] at hsum
   · intro hmass A hAU
     have flip (i : ι) (hi : i ∈ U) :
@@ -185,7 +184,7 @@ theorem clamp_rank_extrema (U : Finset ι) (l u y : ι → ℝ) (m : ℝ)
     rw [sum_flip A hAU, Finset.sum_neg_distrib, neg_le_neg_iff] at hsum'
     exact ⟨B, hB, hcard, hsum'⟩
   · intro h
-    obtain ⟨B, hBU, hcard, hsum⟩ := h U Subset.rfl
+    obtain ⟨B, hBU, hcard, hsum⟩ := h U (fun _ hi => hi)
     rwa [Finset.eq_of_subset_of_card_le hBU hcard.ge] at hsum
 
 /-- A common clamp level realizes the prescribed total with all coordinates in their

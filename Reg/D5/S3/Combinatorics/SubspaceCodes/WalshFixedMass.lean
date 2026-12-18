@@ -94,7 +94,7 @@ private theorem rankRejected : ¬ rankArena.{u}.Law sumBad.{u} := by
   intro h
   let index : ULift.{u} Unit := ⟨()⟩
   obtain ⟨B, _, _, hsum⟩ := (h {index} (fun _ => 0) (fun _ => 1) (fun _ => 0) 1
-    (by simp)).1.mp (by norm_num [sumBad, realize, clamp]) {index} Subset.rfl
+    (by simp)).1.mp (by norm_num [sumBad, realize, clamp]) {index} (fun _ hi => hi)
   norm_num [clamp] at hsum
 
 def rankFamily : Registration rankArena.{u} (type_of% @clamp_rank_extrema.{u}) where
