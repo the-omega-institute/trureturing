@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/AuxiliaryInertSharpDigits.even_pre
 
 *Commentary.*
 
-Both the marked and unmarked fixed parent must be filled by whole conjugate pairs after placing the forced fixed children. The upper cutoff is exactly the number of free children.
+With even M, both fixed-parent allocations exist exactly when the digit r is at most M.
 
 **Theorem 1.2 (Odd prefixes have a sharp lower digit bound).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/AuxiliaryInertSharpDigits.odd_pref
 
 *Commentary.*
 
-The corresponding forced fixed child counts are q and q minus one. Both allocations exist exactly from digit q minus one upward.
+For even M, q≥1 and a legal digit r<M+q, the two forced fixed-child counts are q and q−1. Both allocations exist exactly when r≥q−1.
 
 **Theorem 1.3 (Two parity states decide all local allocations).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/AuxiliaryInertSharpDigits.trap_sum
 
 *Commentary.*
 
-A fixed parent either misses its level-one target or requires a child collision. The integer excess bound adds across all such parents. This is a conditional local model, not the existence of a Wall-Sun-Sun prime.
+For even M and each bin with even occupancy k and nonnegative child-collision cost c, assume c=0 implies k≤M. The summed integer excess is then at least twice the number of bins.
 
 ## References
 

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Arith/CyclotomicFields/InertIndexMarginals.merged_prefix_
 
 *Commentary.*
 
-Within each child, the selected items form a prefix. The common cutoff supports every individual prefix cost with an affine term. Those terms cancel exactly over any competing allocation with the same total number of conjugate pairs. Finite capacities use only marginal indices within the selected and competing prefixes.
+Take two allocations with the same total prefix length over the finite set of children. Each selected entry is at most the common cutoff, and each entry added by a competing prefix is at least that cutoff. The cutoff terms cancel in the summed cost comparison. For finite streams the compared prefixes lie within their respective capacities.
 
 ## References
 
