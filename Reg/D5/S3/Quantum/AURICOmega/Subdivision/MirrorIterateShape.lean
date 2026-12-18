@@ -42,17 +42,17 @@ private def rejected : Realization family.{u} :=
 abbrev arena : Arena where
   signature := family.{u}
   Law r := ∀ {K : Type u} [field : Field K] [CharZero K] {μ : K} {k : ℕ}, 1 ≤ k →
-    (∀ r : ℚ,
-        ((fun s : K => μ * s + 2)^[k] 1 = (r : K) →
+    (∀ q : ℚ,
+        ((fun s : K => μ * s + 2)^[k] 1 = (q : K) →
           1 ≤ (minpoly ℚ μ).natDegree ∧ (minpoly ℚ μ).natDegree ≤ k) ∧
         (k = (minpoly ℚ μ).natDegree →
-          ((fun s : K => μ * s + 2)^[k] 1 = (r : K) ↔
+          ((fun s : K => μ * s + 2)^[k] 1 = (q : K) ↔
             (∀ i, 1 ≤ i → i < k → (minpoly ℚ μ).coeff i = 2) ∧
-              (minpoly ℚ μ).coeff 0 = 2 - r)) ∧
+              (minpoly ℚ μ).coeff 0 = 2 - q)) ∧
         (k = (minpoly ℚ μ).natDegree + 1 →
-          ((fun s : K => μ * s + 2)^[k] 1 = (r : K) ↔
+          ((fun s : K => μ * s + 2)^[k] 1 = (q : K) ↔
             ∃ c : ℚ, (∀ i < k, (minpoly ℚ μ).coeff i = (fun s : ℚ => c * s + 2)^[k - 1 - i] 1) ∧
-              r = (fun s : ℚ => c * s + 2)^[k] 1))) ∧
+              q = (fun s : ℚ => c * s + 2)^[k] 1))) ∧
     ((∃ a b : ℤ, Even a ∧ Odd b ∧ (b : K) * r.readout () ⟨K, field, μ⟩ k = (a : K)) ↔
       (∃ a b : ℤ, Even a ∧ Odd b ∧ (b : K) * μ = (a : K)) ∨
       (k = (minpoly ℚ μ).natDegree ∧
