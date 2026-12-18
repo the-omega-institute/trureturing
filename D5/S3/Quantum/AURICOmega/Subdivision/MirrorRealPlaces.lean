@@ -8,8 +8,10 @@
 
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorConeCriterion
 import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
 import Mathlib.NumberTheory.NumberField.Norm
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity

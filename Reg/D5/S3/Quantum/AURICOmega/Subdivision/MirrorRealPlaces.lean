@@ -4,8 +4,9 @@ import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate.Common
 
 /-! Source-realized audit of the real-count module. The registration reads the real conjugate
 `σ lam` in the hypothesis that every real conjugate is below `1`. It is witnessed by `lam = 1`,
-an algebraic integer of degree `1` with one real embedding, whose conjugate `1` is not below `1`,
-and the start `28/13`, which reaches `2` in seven steps. -/
+an algebraic integer of degree `1` with one real embedding, so that the count hypothesis reads
+`1 ≤ 16 ^ r₁`, whose conjugate `1` is not below `1`, and the start `28/13`, which reaches `2` in
+seven steps. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -31,21 +32,25 @@ private def rejected : Realization MirrorLineAddress.Face.family :=
 abbrev arena : Arena where
   signature := MirrorLineAddress.Face.family
   Law R := ∀ {lam : ℝ}, IsIntegral ℤ lam →
-    3 * (minpoly ℚ lam).natDegree ≤ 5 * Nat.card (ℚ⟮lam⟯ →+* ℝ) →
+    (3011 / 96 + 581 * √249 / 288 : ℝ) ^
+        ((minpoly ℚ lam).natDegree - Nat.card (ℚ⟮lam⟯ →+* ℝ)) ≤ 16 ^ Nat.card (ℚ⟮lam⟯ →+* ℝ) →
     (∀ σ : ℚ⟮lam⟯ →+* ℝ, R.readout () lam σ < 1) → ∀ (q : ℚ),
     (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
       q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
 
-/-- `lam = 1` has degree `1` and at least one real embedding, so `3 * 1 ≤ 5 r₁`. -/
+/-- `lam = 1` has degree `1` and at least one real embedding, so the exponent `1 - r₁` is `0` and
+the count hypothesis is `1 ≤ 16 ^ r₁`. -/
 private theorem count_one :
-    3 * (minpoly ℚ (1 : ℝ)).natDegree ≤ 5 * Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ) := by
+    (3011 / 96 + 581 * √249 / 288 : ℝ) ^
+        ((minpoly ℚ (1 : ℝ)).natDegree - Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ)) ≤
+      16 ^ Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ) := by
   have : FiniteDimensional ℚ ℚ⟮(1 : ℝ)⟯ :=
     IntermediateField.adjoin.finiteDimensional isIntegral_one
   have : NumberField ℚ⟮(1 : ℝ)⟯ := ⟨⟩
   have : Nonempty (ℚ⟮(1 : ℝ)⟯ →+* ℝ) := ⟨(ℚ⟮(1 : ℝ)⟯).val.toRingHom⟩
   have hpos : 0 < Nat.card (ℚ⟮(1 : ℝ)⟯ →+* ℝ) := Nat.card_pos
-  rw [minpoly.one, ← C_1, natDegree_X_sub_C]
-  omega
+  rw [minpoly.one, ← C_1, natDegree_X_sub_C, Nat.sub_eq_zero_of_le hpos, pow_zero]
+  exact one_le_pow₀ (by norm_num)
 
 /-- Under `mirrorStep 1` the start `28/13` runs through `2/13, 12, 10, 8, 6, 4` to `2`. -/
 private theorem orbit_one : (mirrorStep 1)^[7] ((28/13 : ℚ) : ℝ) = 2 := by
