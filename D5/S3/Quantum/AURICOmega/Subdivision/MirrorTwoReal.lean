@@ -197,8 +197,9 @@ private theorem exists_pair_sq_prod_le {ι : Type*} [Fintype ι] [DecidableEq ι
 /-- **Totally real conjugates above one, with a norm bound.** If `lam` is real with minimal
 polynomial over `ℚ` of degree `d ≥ 2`, every embedding of `ℚ⟮lam⟯` into `ℂ` sends `lam` to a real
 number greater than `1`, and the norm `N` of `lam - 1` from `ℚ⟮lam⟯` to `ℚ` satisfies
-`N² ≥ (2/3)^d`, the two largest factors of `N` have product at least `2/3`, and the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly `q = 1` and the
-solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. -/
+`N² ≥ (2/3)^d`, then the rational starts reaching `1` or `2` under `mirrorStep lam` are exactly
+`q = 1` and the solutions of `4 * (-2) ^ k * (q - 1) = q + 2`. The two largest of the `d` factors
+`σ lam - 1` of `N` have product at least `2/3`. -/
 theorem mirrorStep_hits_iff_of_totally_real {lam : ℝ}
     (hnorm : (2 / 3 : ℚ) ^ (minpoly ℚ lam).natDegree ≤
       Algebra.norm ℚ (AdjoinSimple.gen ℚ lam - 1) ^ 2)
