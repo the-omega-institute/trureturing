@@ -94,8 +94,10 @@ internal sealed class FourPhaseGraphDocument : IScribeDocumentDefinition
     {
         Formula z = F.Id("z"), j = F.Id("j"), t = F.Id("t"), sigma = SigmaLower, flip = F.Id("r");
         Formula map = Call("coordinateSymmetry", sigma, flip, t);
-        return Quant(Forall, z, Vertices, Quant(Forall, j, Index,
-            EqTo(Coord(App(map, z), j), CoordinateValue(sigma, flip, t, z, j))));
+        Formula value = EqTo(Coord(App(map, z), j), CoordinateValue(sigma, flip, t, z, j));
+        return Quant(Forall, sigma, Call("Perm", Index),
+            Quant(Forall, flip, new Formula.Power(F.Id("Bool"), Index),
+                Quant(Forall, t, Vertices, Quant(Forall, z, Vertices, Quant(Forall, j, Index, value)))));
     }
 
     private static Formula SymmetryCountFormula()

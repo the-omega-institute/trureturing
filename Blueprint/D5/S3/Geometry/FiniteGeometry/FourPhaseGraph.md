@@ -44,7 +44,7 @@ For this theorem I is finite. Each ordered pair of a coordinate and a sign gives
 
 **Definition 1.4 (Coordinate symmetry from its three parameters).**
 
-$$\forall (z : (Z/4Z)^{I}), \forall (j : I), \operatorname{coordinateSymmetry}\left(\sigma, r, t\right)\left(z\right)_{j} = t_{j} + (\operatorname{if}\left(r_{j}\right) \operatorname{then}\left(-z_{\left(\sigma^{-1}\right)\left(j\right)}\right) \operatorname{else}\left(z_{\left(\sigma^{-1}\right)\left(j\right)}\right))$$
+$$\forall (\sigma : \operatorname{Perm}\left(I\right)), \forall (r : Bool^{I}), \forall (t : (Z/4Z)^{I}), \forall (z : (Z/4Z)^{I}), \forall (j : I), \operatorname{coordinateSymmetry}\left(\sigma, r, t\right)\left(z\right)_{j} = t_{j} + (\operatorname{if}\left(r_{j}\right) \operatorname{then}\left(-z_{\left(\sigma^{-1}\right)\left(j\right)}\right) \operatorname{else}\left(z_{\left(\sigma^{-1}\right)\left(j\right)}\right))$$
 
 *Formalization.* `D5/S3/Geometry/FiniteGeometry/FourPhaseGraph.coordinateSymmetry` (`✓ std3`).
 
