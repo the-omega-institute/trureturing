@@ -212,7 +212,7 @@ private lemma exponential_kernel_integrable (z A : ℝ) (hz : 0 < z) :
     (D5.S3.TotalVariation.Asymptotics.GaussianCoshKernel.cosh_quadratic_lower u) hz.le
   nlinarith
 
-private lemma bessel_kernel_integrable (r z : ℝ) (hz : 0 < z) :
+lemma bessel_kernel_integrable (r z : ℝ) (hz : 0 < z) :
     IntegrableOn (fun u : ℝ => exp (-z * cosh u) * cosh (r * u)) (Ioi 0) := by
   have hi := ((exponential_kernel_integrable z r hz).add
     (exponential_kernel_integrable z (-r) hz)).div_const 2
