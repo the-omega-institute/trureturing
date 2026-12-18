@@ -70,9 +70,10 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                         "The condition 0 < j is redundant: the existence statement without it is " +
                         "equivalent to (a) in every field. With j = 0 the equation reads 0 = " +
                         "2^k, which fails when 2 != 0, and when 2 = 0 the statement (a) holds " +
-                        "for every t with k = 2 and j = 2. It is kept because it strengthens the " +
-                        "forward direction: every vertex then has a witness with j != 0, which in " +
-                        "characteristic zero gives the form t = (2^k - j) / j.")),
+                        "for every t with k = 2 and j = 2. Keeping it changes the strength of " +
+                        "neither direction; it records that every vertex has a witness with j " +
+                        "positive, which in characteristic zero gives the form " +
+                        "t = (2^k - j) / j.")),
                     Paragraph(Text(
                         "Form of the equation. It is written t j = 2^k - j and not t = (2^k - j) " +
                         "/ j. In a field of positive characteristic the natural number j can be " +
