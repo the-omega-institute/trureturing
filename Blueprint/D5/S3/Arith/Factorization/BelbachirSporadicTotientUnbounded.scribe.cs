@@ -32,7 +32,8 @@ internal sealed class BelbachirSporadicTotientUnboundedDocument : IScribeDocumen
                 DeclarationHandle.Create(Prefix + "result"), H("Unbounded sporadic cardinalities at fixed alpha and gcd"),
                 StatementSource.FromAuthor(Disp(ResultFormula())), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Fix a positive integer alpha and a natural bound K. Choose an exponent j with at least 3j primes in its dyadic interval and j-1 at least max(alpha,K,3). Since t<2^t for natural t, the lower endpoint m=2^(j-1) is at least 3 and alpha, and X=2^j is at least K. Use the base B=alpha X^2, whose prime factors are at most m. The subset construction gives a common totient V at least B and, since X^2 K<=X^3<=2^card(R), a finite fiber of at least K integers with common support sum s<X^2. Set c=V-alpha s. This is positive and divisible by alpha. Every member solves equation (4) and no positive c is matched. The fixed gcd equals alpha. Hence the first question has a negative answer for every alpha and no finite upper bound can depend only on the gcd and the divisor structure of alpha. The theorem applies also to K=0. Exact multiplicity and missing-value density in Question 9.2 remain open in this argument."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("belbachir-ranjan-singh-question-91"), ResolutionKind.Proved))),
         [
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Arith/Density/DyadicPrimeAbundance")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Arith/Factorization/TotientSupportSumFibers"))

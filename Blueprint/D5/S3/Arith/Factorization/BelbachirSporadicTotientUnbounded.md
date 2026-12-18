@@ -46,6 +46,10 @@ $$\forall alpha \in \mathbb{Z},\; (0 < alpha) \Rightarrow (\forall K \in \mathbb
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Factorization/BelbachirSporadicTotientUnbounded.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/belbachir-ranjan-singh-question-91` (proved) by `D5/S3/Arith/Factorization/BelbachirSporadicTotientUnbounded.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"belbachir-ranjan-singh-question-91","declaration_gid":"D5/S3/Arith/Factorization/BelbachirSporadicTotientUnbounded.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Hacène Belbachir, Ravi Ranjan and Shubh N. Singh (2026). *Infinite families and sporadic solutions of the equation φ(n) = c + α ∑_{p|n} φ(p)*. URL: <https://arxiv.org/pdf/2610.36260v1>.
