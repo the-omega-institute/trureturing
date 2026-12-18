@@ -238,44 +238,21 @@ open Quaternion Filter
 open scoped Quaternion Interval Topology
 
 
-noncomputable def latitudeNormal (a : ℝ) (w : ℍ[ℝ]) : ℍ[ℝ] :=
-  Real.sin a • (1:ℍ[ℝ]) + Real.cos a • w
-
-private theorem latitudeNormal_re {a : ℝ} {w : ℍ[ℝ]} (hw : w.re = 0) :
-    (latitudeNormal a w).re = Real.sin a := by simp [latitudeNormal, hw]
-
-private theorem latitudeNormal_unit {a : ℝ} {w : ℍ[ℝ]} (hw : w.re = 0)
-    (hUnit : normSq w = 1) : normSq (latitudeNormal a w) = 1 := by
-  rw [normSq_def'] at hUnit ⊢
-  simp only [latitudeNormal,re_add,imI_add,imJ_add,imK_add,re_smul,imI_smul,imJ_smul,imK_smul,
-    re_one,imI_one,imJ_one,imK_one,hw,smul_eq_mul,mul_zero,mul_one,zero_add,add_zero] at hUnit ⊢
-  linear_combination Real.sin_sq_add_cos_sq a + (Real.cos a)^2*hUnit
-
-private theorem latitudeNormal_smooth {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    {a : P → ℝ} {w : P → ℍ[ℝ]} {p : P} {n : ℕ}
-    (ha : ContDiffAt ℝ n a p) (hw : ContDiffAt ℝ n w p) :
-    ContDiffAt ℝ n (fun z => latitudeNormal (a z) (w z)) p :=
-  ((Real.contDiff_sin.contDiffAt.comp p ha).smul contDiffAt_const).add
-    ((Real.contDiff_cos.contDiffAt.comp p ha).smul hw)
-
 /-- The signed short connector of the actual unit normal marks has a smooth
 divided angle and lift, with a nonvanishing limit in the oblique connector range. -/
 theorem actual_gauss_prefix_connector
-    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
+    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {a₀ a₁ span : ℝ × E → ℝ} {w₀ w₁ direction : ℝ × E → ℍ[ℝ]}
     {b : ℝ} {p : E} {n : ℕ} (hn : 0 < n)
     (hb : 0 < b) (hf : 0 < warpedRadius b (a₀ (0,p)))
     (hOff : Real.sin (a₀ (0,p)) ≠ 0) (hCap : b*Real.cos (a₀ (0,p)) ≤ 1)
-    (ha₀ : ContDiffAt ℝ (n+1 : ℕ) a₀ (0,p)) (ha₁ : ContDiffAt ℝ (n+1 : ℕ) a₁ (0,p))
-    (hw₀ : ContDiffAt ℝ (n+1 : ℕ) w₀ (0,p)) (hw₁ : ContDiffAt ℝ (n+1 : ℕ) w₁ (0,p))
+    (ha₀ : ContDiffAt ℝ n a₀ (0,p)) (hw₀ : ContDiffAt ℝ n w₀ (0,p))
     (hSpan : ContDiffAt ℝ n span (0,p)) (hDir : ContDiffAt ℝ n direction (0,p))
     (hSpan₀ : span (0,p) ≠ 0) (hDir₀ : direction (0,p) ≠ 0)
     (hRange : (b/warpedRadius b (a₀ (0,p)))^2 < (‖direction (0,p)‖/span (0,p))^2)
     (hMarks : ∀ᶠ z in 𝓝 (0,p),
       (w₀ z).re = 0 ∧ (w₁ z).re = 0 ∧ normSq (w₀ z) = 1 ∧ normSq (w₁ z) = 1 ∧
       a₁ z-a₀ z = z.1*span z ∧ w₁ z-w₀ z = z.1 • direction z) :
-    let N₀ := fun z => latitudeNormal (a₀ z) (w₀ z)
-    let N₁ := fun z => latitudeNormal (a₁ z) (w₁ z)
     ∃ P R F : ℝ × E → ℝ, ∃ A Q : ℝ × E → ℍ[ℝ],
       ContDiffAt ℝ n F (0,p) ∧ ContDiffAt ℝ n A (0,p) ∧ ContDiffAt ℝ n Q (0,p) ∧
       F (0,p) ≠ 0 ∧ Q (0,p) = (F (0,p)/2) • A (0,p) ∧
@@ -283,40 +260,21 @@ theorem actual_gauss_prefix_connector
         let azimuth := 2 * Real.arcsin (‖w₁ z-w₀ z‖/2)
         let angle := ∫ t in a₀ z..a₁ z, Real.sin t *
           (kernel b (warpedRadius b) t (P z)-kernel 1 Real.cos t (R z))
-        A z = ‖(star (N₀ z) * N₁ z).im‖⁻¹ • (star (N₀ z) * N₁ z).im ∧
+        let d := (w₀ z * w₁ z).im
+        A z = -(star (latitudeNormal (a₀ z) (w₀ z)) * (‖d‖⁻¹ • d)) ∧
+        (A z).re = 0 ∧ ‖A z‖ = 1 ∧
         (∫ t in a₀ z..a₁ z, kernel b (warpedRadius b) t (P z)) = azimuth ∧
         (∫ t in a₀ z..a₁ z, kernel 1 Real.cos t (R z)) = azimuth ∧
         angle = z.1^3 * F z ∧
         Real.cos (angle/2) • (1:ℍ[ℝ]) + Real.sin (angle/2) • A z = 1 + z.1^3 • Q z := by
-  let N₀ (z : ℝ × E) := latitudeNormal (a₀ z) (w₀ z)
-  let N₁ (z : ℝ × E) := latitudeNormal (a₁ z) (w₁ z)
-  have hN₀ := latitudeNormal_smooth ha₀ hw₀
-  have hN₁ := latitudeNormal_smooth ha₁ hw₁
-  have hSlice : Tendsto (fun q : E => ((0:ℝ),q)) (𝓝 p) (𝓝 (0,p)) :=
-    continuousAt_const.prodMk continuousAt_id |>.tendsto
-  have hFace : ∀ᶠ q in 𝓝 p, N₁ (0,q) = N₀ (0,q) := (hSlice.eventually hMarks).mono fun q h => by
-    have ha : a₁ (0,q) = a₀ (0,q) := sub_eq_zero.mp (by simpa using h.2.2.2.2.1)
-    have hw : w₁ (0,q) = w₀ (0,q) := sub_eq_zero.mp (by simpa using h.2.2.2.2.2)
-    simp [N₀,N₁,ha,hw]
-  have hNormals : ∀ᶠ z in 𝓝 (0,p),
-      normSq (N₀ z) = 1 ∧ normSq (N₁ z) = 1 ∧
-      (N₀ z).re = Real.sin (a₀ z) ∧ (N₁ z).re = Real.sin (a₁ z) ∧
-      a₁ z-a₀ z = z.1*span z :=
-    hMarks.mono fun z ⟨h0,h1,n0,n1,hSpan',_⟩ =>
-      ⟨latitudeNormal_unit h0 n0,latitudeNormal_unit h1 n1,
-        latitudeNormal_re h0,latitudeNormal_re h1,hSpan'⟩
-  have hCos : Real.cos (a₀ (0,p)) ≠ 0 := by
-    have hProduct : 0 < b*Real.cos (a₀ (0,p)) := by unfold warpedRadius at hf; linarith
-    exact (pos_of_mul_pos_right hProduct hb.le).ne'
-  have hLower : (1:WithTop ENat) ≤ (n+1 : ℕ) := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
-  obtain ⟨A,hA,hAxis⟩ := smooth_axis_of_prefix_normal_marks hn hN₀ hN₁ (ha₀.of_le hLower)
-    (ha₁.of_le hLower) (hSpan.of_le (by exact_mod_cast hn)) hFace hCos hSpan₀ hNormals
-  have ha0 : ContDiffAt ℝ n a₀ (0,p) := ha₀.of_le (by exact_mod_cast Nat.le_succ n)
+  obtain ⟨A,hA,hAxis⟩ := smooth_axis_of_prefix_normal_marks hn ha₀ hw₀ hDir hDir₀
+    (hMarks.mono fun _ h => ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2.2⟩)
   obtain ⟨P,R,F,Q,hF,hQ,hF₀,hQ₀,hConnect⟩ := prefix_marks_clairaut_connection
-    hb hf hOff hCap ha0 hSpan hDir hA hSpan₀ hDir₀ hRange
+    hb hf hOff hCap ha₀ hSpan hDir hA hSpan₀ hDir₀ hRange
     (hMarks.mono fun _ h => h.2.2.2.2)
   refine ⟨P,R,F,A,Q,hF,hA,hQ,hF₀,hQ₀,?_⟩
   filter_upwards [hAxis,hConnect] with z hZ hC hPos
-  exact ⟨hZ hPos,hC hPos⟩
+  obtain ⟨hAxisExact,hImaginary,hUnit,_⟩ := hZ hPos
+  exact ⟨hAxisExact,hImaginary,hUnit,hC hPos⟩
 
 end D5.S3.Geometry.Clairaut

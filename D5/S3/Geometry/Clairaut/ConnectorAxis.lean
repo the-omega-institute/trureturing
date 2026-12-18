@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: The directed axis of two coalescing unit normal marks. -/
+   digest: The transverse transport axis of two coalescing angular marks. -/
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 import Mathlib.Topology.Algebra.Module.Star
 import D5.S3.Geometry.Clairaut.ParameterIntegration
 
-/-! The directed axis obtained from unit normal marks. -/
+/-! The transverse axis obtained from angular marks in the starting normal frame. -/
 
 namespace D5.S3.Geometry.Clairaut
 
@@ -64,8 +64,8 @@ private theorem unit_spin_real_derivative_zero {q : ℝ → ℍ[ℝ]}
 open Quaternion Filter
 open scoped Quaternion Topology
 
-/-- The directed minor-arc axis of two nearby normals extends smoothly through
-zero separation when their divided displacement is nonzero in the base tangent. -/
+/-- The normalized imaginary part of the relative quaternion extends through
+zero separation when the divided displacement is nonzero in the base tangent. -/
 private theorem smooth_positive_scale_connector_axis
     {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
     {N₀ N₁ W : P → ℍ[ℝ]} {scale : P → ℝ} {a : P} {n : ℕ}
@@ -75,6 +75,7 @@ private theorem smooth_positive_scale_connector_axis
     ∃ A : P → ℍ[ℝ], ContDiffAt ℝ n A a ∧
       A a = ‖(star (N₀ a) * W a).im‖⁻¹ • (star (N₀ a) * W a).im ∧
       ∀ᶠ z in 𝓝 a, 0 < scale z →
+        (star (N₀ z) * N₁ z).im ≠ 0 ∧
         A z = ‖(star (N₀ z) * N₁ z).im‖⁻¹ • (star (N₀ z) * N₁ z).im := by
   let starLinear : ℍ[ℝ] →ₗ[ℝ] ℍ[ℝ] :=
     {toFun := star, map_add' := star_add, map_smul' := Quaternion.star_smul}
@@ -104,6 +105,7 @@ private theorem smooth_positive_scale_connector_axis
     rw [hR,mul_add,star_mul_self,hz.1,Quaternion.coe_one,Algebra.mul_smul_comm]
   have hProj : (star (N₀ z) * N₁ z).im = scale z • I z := by
     rw [hProduct,Quaternion.im_add,Quaternion.im_one,zero_add,Quaternion.im_smul]
+  refine ⟨by rw [hProj]; exact smul_ne_zero hPos.ne' hNz, ?_⟩
   rw [hProj,norm_smul,Real.norm_eq_abs,abs_of_pos hPos,smul_smul]
   change ‖I z‖⁻¹ • I z = ((scale z * ‖I z‖)⁻¹ * scale z) • I z
   congr 1
@@ -164,79 +166,142 @@ private theorem tangent_axis_of_divided_unit_normals
   have hK := congrArg (fun z : ℍ[ℝ] => z.imK) hIm
   exact Quaternion.ext _ _ hPure (by simpa using hI) (by simpa using hJ) (by simpa using hK)
 
-open Filter Quaternion
-open scoped Quaternion Topology
+noncomputable def latitudeNormal (a : ℝ) (w : ℍ[ℝ]) : ℍ[ℝ] :=
+  Real.sin a • (1 : ℍ[ℝ]) + Real.cos a • w
 
-/-- The latitude component alone certifies that the two divided unit normal
-marks define a nonzero directed axis at a regular base. -/
+private theorem latitudeNormal_unit {a : ℝ} {w : ℍ[ℝ]}
+    (hw : w.re = 0) (hUnit : normSq w = 1) : normSq (latitudeNormal a w) = 1 := by
+  rw [normSq_def'] at hUnit ⊢
+  simp only [latitudeNormal,re_add,imI_add,imJ_add,imK_add,re_smul,imI_smul,imJ_smul,imK_smul,
+    re_one,imI_one,imJ_one,imK_one,hw,smul_eq_mul,mul_zero,mul_one,zero_add,add_zero] at hUnit ⊢
+  linear_combination Real.sin_sq_add_cos_sq a + (Real.cos a)^2*hUnit
+
+private theorem meridian_in_left_frame (a : ℝ) {w : ℍ[ℝ]}
+    (hPure : w.re = 0) (hUnit : normSq w = 1) :
+    star (latitudeNormal a w) *
+      (Real.cos a • (1 : ℍ[ℝ]) - Real.sin a • w) = -w := by
+  have hStar := Quaternion.star_eq_neg.mpr hPure
+  have hSquare : w * w = -(1 : ℍ[ℝ]) := by
+    have h := Quaternion.self_mul_star w
+    rw [hStar, mul_neg, hUnit, Quaternion.coe_one] at h
+    exact neg_eq_iff_eq_neg.mp h
+  rw [latitudeNormal,star_add,Quaternion.star_smul,Quaternion.star_smul,star_one,hStar]
+  simp only [smul_neg,add_mul,mul_sub,Algebra.smul_mul_assoc,Algebra.mul_smul_comm,
+    one_mul,mul_one,neg_mul,hSquare,smul_neg,neg_neg]
+  have hSelf := Real.sin_sq_add_cos_sq a
+  rw [pow_two,pow_two] at hSelf
+  match_scalars <;> nlinarith
+
+private theorem cross_sandwich {u v : ℍ[ℝ]} (hu : u.re = 0) (hv : v.re = 0)
+    (hUnit : normSq u = 1) :
+    u * (u*v).im * u = (u*v).im := by
+  rw [normSq_def'] at hUnit
+  rw [hu] at hUnit
+  apply Quaternion.ext
+  · simp only [re_mul,imI_mul,imJ_mul,imK_mul,Quaternion.re_im,Quaternion.imI_im,
+      Quaternion.imJ_im,Quaternion.imK_im,hu,hv]
+    ring
+  · simp only [re_mul,imI_mul,imJ_mul,imK_mul,Quaternion.re_im,Quaternion.imI_im,
+      Quaternion.imJ_im,Quaternion.imK_im,hu,hv]
+    linear_combination (u.imJ*v.imK - u.imK*v.imJ) * hUnit
+  · simp only [re_mul,imI_mul,imJ_mul,imK_mul,Quaternion.re_im,Quaternion.imI_im,
+      Quaternion.imJ_im,Quaternion.imK_im,hu,hv]
+    linear_combination (u.imK*v.imI - u.imI*v.imK) * hUnit
+  · simp only [re_mul,imI_mul,imJ_mul,imK_mul,Quaternion.re_im,Quaternion.imI_im,
+      Quaternion.imJ_im,Quaternion.imK_im,hu,hv]
+    linear_combination (u.imI*v.imJ - u.imJ*v.imI) * hUnit
+
+private theorem oriented_transverse_axis (a : ℝ) {u v : ℍ[ℝ]} (hu : u.re = 0)
+    (hv : v.re = 0) (hUnit : normSq u = 1) {k : ℝ} :
+    let N := latitudeNormal a u
+    let d := k • (u * v).im
+    (star N * (Real.cos a • (1 : ℍ[ℝ]) - Real.sin a • u)) *
+      (star N * (d * u)) = -(star N * d) := by
+  let N := latitudeNormal a u
+  let d := k • (u * v).im
+  change (star N * _) * (star N * (d * u)) = -(star N * d)
+  rw [meridian_in_left_frame a hu hUnit,neg_mul]
+  congr 1
+  have hComm : u * star N = star N * u := by
+    change u * star (latitudeNormal a u) = star (latitudeNormal a u) * u
+    rw [latitudeNormal,star_add,Quaternion.star_smul,Quaternion.star_smul,star_one,
+      Quaternion.star_eq_neg.mpr hu]
+    simp only [mul_add,add_mul,Algebra.mul_smul_comm,Algebra.smul_mul_assoc,
+      mul_one,one_mul,mul_neg,neg_mul]
+  have hSandwich : u * d * u = d := by
+    change u * (k • (u * v).im) * u = k • (u * v).im
+    rw [Algebra.mul_smul_comm,Algebra.smul_mul_assoc,cross_sandwich hu hv hUnit]
+  calc
+    u * (star N * (d * u)) = (u * star N) * (d * u) := by rw [mul_assoc]
+    _ = star N * (u * d * u) := by rw [hComm]; simp only [mul_assoc]
+    _ = star N * d := by rw [hSandwich]
+
+/-- The normalized angular cross product of the two marks, left-translated
+by the initial normal and oriented from meridian to azimuth, extends
+smoothly as their angular separation vanishes. At positive scales it is a unit
+imaginary quaternion in the starting frame. -/
 theorem smooth_axis_of_prefix_normal_marks
-    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    {N₀ N₁ : ℝ × E → ℍ[ℝ]} {a₀ a₁ span : ℝ × E → ℝ} {p : E} {n : ℕ}
-    (hn : 0 < n) (hN₀ : ContDiffAt ℝ (n+1 : ℕ) N₀ (0,p))
-    (hN₁ : ContDiffAt ℝ (n+1 : ℕ) N₁ (0,p))
-    (ha₀ : ContDiffAt ℝ 1 a₀ (0,p)) (ha₁ : ContDiffAt ℝ 1 a₁ (0,p))
-    (hSpan : ContDiffAt ℝ 1 span (0,p))
-    (hFace : ∀ᶠ q in 𝓝 p, N₁ (0,q) = N₀ (0,q))
-    (hCos : Real.cos (a₀ (0,p)) ≠ 0) (hSep : span (0,p) ≠ 0)
+    {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {a : ℝ × E → ℝ} {w₀ w₁ direction : ℝ × E → ℍ[ℝ]} {p : E} {n : ℕ}
+    (hn : 0 < n) (ha : ContDiffAt ℝ n a (0,p))
+    (hw₀ : ContDiffAt ℝ n w₀ (0,p)) (hDirection : ContDiffAt ℝ n direction (0,p))
+    (hDirection₀ : direction (0,p) ≠ 0)
     (hMarks : ∀ᶠ z in 𝓝 (0,p),
-      normSq (N₀ z) = 1 ∧ normSq (N₁ z) = 1 ∧
-      (N₀ z).re = Real.sin (a₀ z) ∧ (N₁ z).re = Real.sin (a₁ z) ∧
-      a₁ z-a₀ z = z.1*span z) :
+      (w₀ z).re = 0 ∧ (w₁ z).re = 0 ∧ normSq (w₀ z) = 1 ∧ normSq (w₁ z) = 1 ∧
+      w₁ z - w₀ z = z.1 • direction z) :
     ∃ A : ℝ × E → ℍ[ℝ], ContDiffAt ℝ n A (0,p) ∧
       ∀ᶠ z in 𝓝 (0,p), 0 < z.1 →
-        A z = ‖(star (N₀ z) * N₁ z).im‖⁻¹ • (star (N₀ z) * N₁ z).im := by
-  obtain ⟨W,hW,hW₀,hExact⟩ := exists_divided_germ (hN₁.sub hN₀)
-    (hFace.mono fun _ h => sub_eq_zero.mpr h)
-  let slice (l : ℝ) : ℝ × E := (l,p)
-  have hSlice : ContDiffAt ℝ 1 slice 0 := contDiffAt_id.prodMk contDiffAt_const
-  have hSliceT := hSlice.continuousAt.tendsto
-  have hE := hSliceT.eventually hMarks
-  have h0 : a₁ (0,p) = a₀ (0,p) := by
-    have h := hMarks.self_of_nhds.2.2.2.2
-    simp only [zero_mul,sub_eq_zero] at h
-    exact h
-  have ha0d := ((ha₀.comp 0 hSlice).differentiableAt (by norm_num)).hasDerivAt
-  have ha1d := ((ha₁.comp 0 hSlice).differentiableAt (by norm_num)).hasDerivAt
-  have hSpanD := ((hSpan.comp 0 hSlice).differentiableAt (by norm_num)).hasDerivAt
-  have hSpanSub : HasDerivAt (fun l => a₁ (slice l)-a₀ (slice l)) (span (0,p)) 0 := by
-    apply HasDerivAt.congr_of_eventuallyEq _
-      (hE.mono fun l hl => hl.2.2.2.2)
-    simpa [slice] using (hasDerivAt_id (0:ℝ)).fun_mul hSpanD
-  have hVar := (ha1d.fun_sub ha0d).unique hSpanSub
-  let reMap : ℍ[ℝ] →L[ℝ] ℝ := ⟨QuaternionAlgebra.reₗ _ _ _, Quaternion.continuous_re⟩
-  let normalDiff (l : ℝ) := N₁ (slice l)-N₀ (slice l)
-  have hNormD : HasDerivAt normalDiff (W (0,p)) 0 := by
-    rw [hW₀]
-    exact (((hN₁.sub hN₀).comp 0 (contDiffAt_id.prodMk contDiffAt_const)).differentiableAt
-      (by exact_mod_cast Nat.succ_ne_zero n)).hasDerivAt
-  have hRealD : HasDerivAt (fun l => (normalDiff l).re) (W (0,p)).re 0 :=
-    reMap.hasFDerivAt.comp_hasDerivAt 0 hNormD
-  have hs1 := (Real.hasDerivAt_sin (a₁ (0,p))).scomp 0 ha1d
-  have hs0 := (Real.hasDerivAt_sin (a₀ (0,p))).scomp 0 ha0d
-  have hDer := hs1.fun_sub hs0
-  have hSined : HasDerivAt (fun l => Real.sin (a₁ (slice l)) - Real.sin (a₀ (slice l)))
-      (Real.cos (a₀ (0,p))*span (0,p)) 0 := by
-    convert hDer using 1
-    · rfl
-    · rw [h0,← hVar]
-      simp [smul_eq_mul]
+        let d := (w₀ z * w₁ z).im
+        A z = -(star (latitudeNormal (a z) (w₀ z)) * (‖d‖⁻¹ • d)) ∧
+        (A z).re = 0 ∧ ‖A z‖ = 1 ∧
+        (star (latitudeNormal (a z) (w₀ z)) *
+          (Real.cos (a z) • (1 : ℍ[ℝ]) - Real.sin (a z) • w₀ z)) *
+          (star (latitudeNormal (a z) (w₀ z)) * ((‖d‖⁻¹ • d) * w₀ z)) = A z := by
+  have hDiv : ∀ᶠ z in 𝓝 (0,p), normSq (w₀ z) = 1 ∧ normSq (w₁ z) = 1 ∧
+      w₁ z - w₀ z = z.1 • direction z :=
+    hMarks.mono fun _ h => ⟨h.2.2.1,h.2.2.2.1,h.2.2.2.2⟩
+  have hBase := tangent_axis_of_divided_unit_normals hn hw₀ hDirection hDirection₀ hDiv
+  obtain ⟨B,hB,_,hBExact⟩ := smooth_positive_scale_connector_axis (scale := Prod.fst)
+    hw₀ hDirection hBase (hDiv.mono fun _ h => ⟨h.1,h.2.2⟩)
+  let N (z : ℝ × E) := latitudeNormal (a z) (w₀ z)
+  have hN : ContDiffAt ℝ n N (0,p) :=
+    ((Real.contDiff_sin.contDiffAt.comp _ ha).smul contDiffAt_const).add
+      ((Real.contDiff_cos.contDiffAt.comp _ ha).smul hw₀)
+  let starLinear : ℍ[ℝ] →ₗ[ℝ] ℍ[ℝ] :=
+    {toFun := star, map_add' := star_add, map_smul' := Quaternion.star_smul}
+  let starMap := starLinear.mkContinuous 1 (fun z => by simp [starLinear])
+  have hStar : ContDiffAt ℝ n (fun z => star (N z)) (0,p) :=
+    starMap.contDiff.contDiffAt.comp _ hN
+  refine ⟨fun z => -(star (N z) * -B z),(hStar.mul hB.neg).neg,?_⟩
+  filter_upwards [hMarks,hBExact] with z hZ hBz hz
+  obtain ⟨hPure₀,hPure₁,hUnit₀,_,_⟩ := hZ
+  let d := (w₀ z * w₁ z).im
+  have hCross : (star (w₀ z) * w₁ z).im = -d := by
+    rw [Quaternion.star_eq_neg.mpr hPure₀,neg_mul,Quaternion.im_neg]
+  obtain ⟨hNonzero,hExact⟩ := hBz hz
+  rw [hCross,neg_ne_zero] at hNonzero
+  have hAxis : -B z = ‖d‖⁻¹ • d := by
+    rw [hExact,hCross,norm_neg,smul_neg,neg_neg]
+  rw [hAxis]
+  refine ⟨rfl,?_,?_,?_⟩
+  · have hOrthogonal : (star (N z) * d).re = 0 := by
+      simp only [N,latitudeNormal,d,re_mul,re_star,imI_star,imJ_star,imK_star,
+        re_add,imI_add,imJ_add,imK_add,re_smul,imI_smul,imJ_smul,imK_smul,
+        re_one,imI_one,imJ_one,imK_one,Quaternion.re_im,Quaternion.imI_im,
+        Quaternion.imJ_im,Quaternion.imK_im,imI_mul,imJ_mul,imK_mul,
+        hPure₀,hPure₁,smul_eq_mul]
       ring
-  have hProj : (fun l => Real.sin (a₁ (slice l))-Real.sin (a₀ (slice l))) =ᶠ[𝓝 0]
-      fun l => (normalDiff l).re := hE.mono fun l hl => by
-    simp only [normalDiff,re_sub,hl.2.2.1,hl.2.2.2.1]
-  have hWre := hRealD.unique (hSined.congr_of_eventuallyEq hProj.symm)
-  have hNZ : W (0,p) ≠ 0 := by
-    intro h
-    rw [h] at hWre
-    apply mul_ne_zero hCos hSep
-    simpa using hWre.symm
-  have hData := hMarks.and (hExact)
-  have hOne : ∀ᶠ z in 𝓝 (0,p), normSq (N₀ z) = 1 ∧ normSq (N₁ z) = 1 ∧
-      N₁ z - N₀ z = z.1 • W z := hData.mono fun _ hz => ⟨hz.1.1,hz.1.2.1,hz.2⟩
-  have hBase := tangent_axis_of_divided_unit_normals hn (hN₀.of_le (by exact_mod_cast Nat.le_succ n))
-    hW hNZ hOne
-  obtain ⟨A,hA,_,he⟩ := smooth_positive_scale_connector_axis (scale := Prod.fst)
-    (hN₀.of_le (by exact_mod_cast Nat.le_succ n)) hW hBase (hOne.mono fun _ hz => ⟨hz.1,hz.2.2⟩)
-  exact ⟨A,hA,he⟩
+    rw [Quaternion.re_neg,Algebra.mul_smul_comm,Quaternion.re_smul,hOrthogonal,smul_zero,neg_zero]
+  · have hNorm := latitudeNormal_unit (a := a z) hPure₀ hUnit₀
+    change normSq (N z) = 1 at hNorm
+    rw [normSq_eq_norm_mul_self] at hNorm
+    have hN₁ : ‖N z‖ = 1 := by
+      have hFact : (‖N z‖ - 1) * (‖N z‖ + 1) = 0 := by nlinarith only [hNorm]
+      exact sub_eq_zero.mp ((mul_eq_zero.mp hFact).resolve_right (by positivity))
+    rw [norm_neg,norm_mul,norm_star,hN₁,one_mul,norm_smul,Real.norm_eq_abs,
+      abs_of_pos (inv_pos.mpr (norm_pos_iff.mpr hNonzero)),
+      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hNonzero)]
+
+  · exact oriented_transverse_axis _ hPure₀ hPure₁ hUnit₀
 
 end D5.S3.Geometry.Clairaut

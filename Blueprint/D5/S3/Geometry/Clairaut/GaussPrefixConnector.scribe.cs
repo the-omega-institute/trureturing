@@ -17,8 +17,9 @@ internal sealed class GaussPrefixConnectorDocument : IScribeDocumentDefinition
                 + " Dividing the shorter angular arc by the latitude span yields a smooth common"
                 + " input for the two Clairaut shooting equations. Their frame integral difference"
                 + " is the cube of the scale times a smooth coefficient with a nonzero collapse"
-                + " value. The unit normal marks determine the directed axis using the imaginary"
-                + " part of their relative quaternion. The divided signed lift at collapse is this"
+                + " value. The transverse axis comes from the normalized angular cross product"
+                + " in the starting normal frame, oriented from meridian to azimuth. The axis"
+                + " is unit and imaginary at positive scales. The divided lift at collapse is this"
                 + " axis times half the angle coefficient. The statement applies in the regular"
                 + " oblique range and requires the given smoothly divided prefix marks. The common"
                 + " matched terminal family is a separate geometric obligation."))),
