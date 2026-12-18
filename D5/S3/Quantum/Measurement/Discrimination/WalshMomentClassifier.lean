@@ -542,52 +542,6 @@ theorem full_literal_prior_classifier (l : List ℝ) (a b t C : ℝ) (p : Bool)
     exact ⟨E,exact_threshold_crossing l a b t C p hl ha hb hln hc hC E⟩
 
 
-def optBinary (p r : ℝ) : ℝ := max (p*(1+r)) ((1-p)*(1-r))
-
-theorem paired_bayes_hinge (p r : ℝ) :
-    (optBinary p r+optBinary p (-r))/2 = 1/2+max |2*p-1| |r|/2 := by
-  have local_abs (x y : ℝ) : |x+y|+|x-y|=2*max |x| |y| := by
-    rcases le_total 0 x with hx | hx <;> rcases le_total 0 y with hy | hy
-    · rw [abs_of_nonneg hx,abs_of_nonneg hy,abs_of_nonneg (by linarith : 0≤x+y)]
-      rcases le_total x y with h|h
-      · rw [max_eq_right h,abs_of_nonpos (by linarith : x-y≤0)]; ring
-      · rw [max_eq_left h,abs_of_nonneg (by linarith : 0≤x-y)]; ring
-    · rw [abs_of_nonneg hx,abs_of_nonpos hy,abs_of_nonneg (by linarith : 0≤x-y)]
-      rcases le_total x (-y) with h|h
-      · rw [max_eq_right h,abs_of_nonpos (by linarith : x+y≤0)]; ring
-      · rw [max_eq_left h,abs_of_nonneg (by linarith : 0≤x+y)]; ring
-    · rw [abs_of_nonpos hx,abs_of_nonneg hy,abs_of_nonpos (by linarith : x-y≤0)]
-      rcases le_total (-x) y with h|h
-      · rw [max_eq_right h,abs_of_nonneg (by linarith : 0≤x+y)]; ring
-      · rw [max_eq_left h,abs_of_nonpos (by linarith : x+y≤0)]; ring
-    · rw [abs_of_nonpos hx,abs_of_nonpos hy,abs_of_nonpos (by linarith : x+y≤0)]
-      rcases le_total (-x) (-y) with h|h
-      · rw [max_eq_right h,abs_of_nonneg (by linarith : 0≤x-y)]; ring
-      · rw [max_eq_left h,abs_of_nonpos (by linarith : x-y≤0)]; ring
-  have mx (u v : ℝ) : max u v=(u+v+|u-v|)/2 := by
-    rcases le_total u v with h|h
-    · rw [max_eq_right h,abs_of_nonpos (sub_nonpos.mpr h)]; ring
-    · rw [max_eq_left h,abs_of_nonneg (sub_nonneg.mpr h)]; ring
-  unfold optBinary
-  rw [mx,mx]
-  rw [show p*(1+r)-(1-p)*(1-r)=(2*p-1)+r by ring,
-    show p*(1+ -r)-(1-p)*(1- -r)=(2*p-1)-r by ring]
-  nlinarith only [local_abs (2*p-1) r]
-
-theorem actual_prior_adapter (C q r : ℝ) (hC : 0<C) (hq : 0 ≤ q) :
-    let p := (1+q/C)/2
-    (optBinary p (r/C)+optBinary p (-(r/C)))/2 =
-      1/2+max q |r|/(2*C) := by
-  dsimp
-  rw [paired_bayes_hinge]
-  have E : 2*((1+q/C)/2)-1=q/C := by ring
-  rw [E,abs_of_nonneg (div_nonneg hq hC.le),abs_div,abs_of_pos hC]
-  rcases le_total q |r| with H|H
-  · rw [max_eq_right ((div_le_div_iff_of_pos_right hC).mpr H),max_eq_right H]
-    ring
-  · rw [max_eq_left ((div_le_div_iff_of_pos_right hC).mpr H),max_eq_left H]
-    ring
-
 def bayesScore {ι : Type*} [Fintype ι] (p : ℝ) (u v : ι → ℝ) : ℝ :=
   ∑ i, max (p*u i) ((1-p)*v i)
 

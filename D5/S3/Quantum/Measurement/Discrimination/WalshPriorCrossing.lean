@@ -4,7 +4,7 @@
    mirror-E: none(waiver:literal-walsh-prior-crossing-no-channel-order)
    anchors: []
    utility: none
-   digest: Finite knot areas read exact second moments, and the literal weighted Walsh experiment reverses its advantage between two priors. -/
+   digest: Finite knot areas recover exact second moments, with parity balance for a signed selector. -/
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Rat.Defs
@@ -22,24 +22,6 @@ noncomputable section
 
 open Finset
 open scoped BigOperators
-
-def guess (p r e : ℝ) : ℝ := p*(1+r)*e+(1-p)*(1-r)*(1-e)
-def opt (p r : ℝ) : ℝ := max (p*(1+r)) ((1-p)*(1-r))
-
-theorem opt_attained (p r : ℝ) :
-    (∀ e : ℝ, 0 ≤ e → e ≤ 1 → guess p r e ≤ opt p r) ∧
-    ∃ e, (e=0 ∨ e=1) ∧ guess p r e=opt p r := by
-  let L := p*(1+r)
-  let R := (1-p)*(1-r)
-  change (∀ e : ℝ, 0 ≤ e → e ≤ 1 → L*e+R*(1-e) ≤ max L R) ∧
-    ∃ e, (e=0 ∨ e=1) ∧ L*e+R*(1-e)=max L R
-  rcases le_total L R with h | h
-  · rw [max_eq_right h]
-    exact ⟨fun e h0 _ => by nlinarith only [mul_nonneg h0 (sub_nonneg.mpr h)],
-      ⟨0,Or.inl rfl,by simp⟩⟩
-  · rw [max_eq_left h]
-    exact ⟨fun e _ h1 => by nlinarith only [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h)],
-      ⟨1,Or.inr rfl,by simp⟩⟩
 
 def prim (r x : ℝ) : ℝ := x^2/2+r^2/2-(max 0 (r-x))^2/2
 def trap (r x y : ℝ) : ℝ := (y-x)*(max x r+max y r)/2
