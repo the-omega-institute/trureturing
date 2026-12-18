@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/MicrocanonicalCapDep
 
 *Commentary.*
 
-For independent, possibly unequal Bernoulli factors, the upper coefficient ratios are the first two elementary symmetric sums of the failure odds. The exact ratios from the conditioned cap table violate their Cauchy bound for every strict interior diagonal.
+For independent, possibly unequal Bernoulli factors, the upper coefficient ratios are the first two elementary symmetric sums of the failure odds. The exact ratios from the conditioned cap table violate their Cauchy bound for the supported interior diagonals with 4 ≤ k < n.
 
 ## References
 

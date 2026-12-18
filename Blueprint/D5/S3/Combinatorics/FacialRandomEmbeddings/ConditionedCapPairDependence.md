@@ -1,8 +1,8 @@
-# Conditioning creates positive pair correlation in the diamond cap sector
+# Pair dependence at residual deficit ten in the diamond cap sector
 
 ## Abstract
 
-Conditioning creates positive pair correlation in the diamond cap sector
+Pair dependence at residual deficit ten in the diamond cap sector
 
 **Theorem 1.1 (The exact covariance factors with zeros at two and four sites).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/ConditionedCapPairDe
 
 *Commentary.*
 
-The positive covariance of the two indicator coordinates rules out the conditioned negative-association property in this whole sector.
+At residual deficit ten and with more than four unpinned sites, the positive covariance of the two site indicators rules out negative association.
 
 ## References
 

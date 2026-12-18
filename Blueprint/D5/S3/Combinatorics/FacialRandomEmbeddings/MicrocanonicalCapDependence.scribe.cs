@@ -15,5 +15,5 @@ internal sealed class MicrocanonicalCapDependenceDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("The third-highest coefficient retains an additional term proportional to the strictly positive number of excess sites."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("diamond-microcanonical-independent-obstruction"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/MicrocanonicalCapDependence.no_independent_cap_count"),
                 H("The literal ratios cannot come from independent trials"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For independent, possibly unequal Bernoulli factors, the upper coefficient ratios are the first two elementary symmetric sums of the failure odds. The exact ratios from the conditioned cap table violate their Cauchy bound for every strict interior diagonal."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For independent, possibly unequal Bernoulli factors, the upper coefficient ratios are the first two elementary symmetric sums of the failure odds. The exact ratios from the conditioned cap table violate their Cauchy bound for the supported interior diagonals with 4 ≤ k < n."))), DescribeRole.Theorem))));
 }
