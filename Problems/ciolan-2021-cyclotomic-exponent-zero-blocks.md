@@ -86,7 +86,7 @@ cyclotomic at some index dividing $i+1$. Evaluation at one excludes
 $\Phi_1$, so the factor indices obey $1<j\le N$. The representation
 gives constant coefficient one, which fixes the unit.
 The arbitrary-cutoff gap formula has constant coefficient one because zero
-belongs to the submonoid. When $d=0$, $P_S=1$ and the product is empty.
+belongs to the submonoid. When $d=0$, $p=1$ and the product is empty.
 [Proposition 2.4, pp. 4–5](https://arxiv.org/pdf/2101.08826v1#page=4)
 
 ## Falsifier
