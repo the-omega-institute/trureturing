@@ -53,7 +53,7 @@ private def rejected : Realization signFamily.{u} :=
 
 private abbrev arena : Arena where
   signature := signFamily.{u}
-  Law r := ∀ {F : Type u} [field : Field F] [order : LinearOrder F] [IsStrictOrderedRing F]
+  Law r := ∀ {F : Type u} [field : Field F] [order : LinearOrder F]
     {lam t : F} {n : ℕ}, r.readout () ⟨F, field, order⟩ ((edgeBack lam)^[n] t) = true →
       EdgeVertex lam t
 
@@ -104,7 +104,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "domain"]
+      path := #["body", "body", "body", "body", "body", "body", "domain"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

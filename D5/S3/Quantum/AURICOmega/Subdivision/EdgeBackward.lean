@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: For a positive constant lam in a linearly ordered field, a slope is a vertex of the edge subdivision exactly when its backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no point of the orbit 2, lam, u_0, ..., u_(m+1) with u_k (1 - lam) = lam^k (1 + lam) - lam is a vertex. -/
+   digest: In a field with a linear order, a slope whose backward reading, t / (lam (1 - t)) below 1 and lam (t - 1) otherwise, reaches 1 is a vertex of the edge subdivision; for a positive constant lam in a linearly ordered field, a slope is a vertex exactly when its backward reading reaches 1; a set closed under the backward step that misses 1 contains no vertex, and when lam^m (1 + lam^2) = 1 no point of the orbit 2, lam, u_0, ..., u_(m+1) with u_k (1 - lam) = lam^k (1 + lam) - lam is a vertex. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 import Mathlib.Data.Set.Function
@@ -20,7 +20,8 @@ import Mathlib.Tactic.Ring
 The vertices `EdgeVertex lam` of the edge subdivision are generated from the slope `1` by
 `t ↦ lam * t / (1 + lam * t)` and `t ↦ 1 + t / lam`. The backward step `edgeBack lam` inverts
 them: below `1` it takes `t / (lam * (1 - t))`, otherwise `lam * (t - 1)`. Reaching `1` under
-the backward step certifies a vertex for every constant. For a positive constant the converse
+the backward step certifies a vertex for every constant in a field with any linear order; the
+order only selects the branch. In a linearly ordered field with a positive constant the converse
 holds, so a set closed under the backward step that misses `1` contains no vertex. When
 `lam ^ m * (1 + lam ^ 2) = 1`, the backward reading of `2` enters a cycle of length `m + 3`
 through `lam` that misses `1`, so no point of that orbit is a vertex.
@@ -30,12 +31,15 @@ namespace D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward
 
 open D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 
-variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+section Branch
+
+variable {F : Type*} [Field F] [LinearOrder F]
 
 /-- One step of the backward reading on an edge. -/
 def edgeBack (lam t : F) : F := if t < 1 then t / (lam * (1 - t)) else lam * (t - 1)
 
-/-- Reaching `1` under the backward step certifies a vertex; no condition on the constant. -/
+/-- Reaching `1` under the backward step certifies a vertex; no condition on the constant and no
+compatibility of the order with the field operations. -/
 theorem edgeVertex_of_iterate_edgeBack {lam t : F} {n : ℕ}
     (hn : (edgeBack lam)^[n] t = 1) : EdgeVertex lam t := by
   induction n generalizing t with
@@ -51,7 +55,7 @@ theorem edgeVertex_of_iterate_edgeBack {lam t : F} {n : ℕ}
     · have hv := ih hn
       by_cases hlt : t < 1
       · rw [edgeBack, if_pos hlt] at hv
-        have h1 : (1 - t) ≠ 0 := by intro h; linarith
+        have h1 : (1 - t) ≠ 0 := sub_ne_zero.mpr (ne_of_lt hlt).symm
         have e : lam * (t / (lam * (1 - t))) / (1 + lam * (t / (lam * (1 - t)))) = t := by
           have e1 : lam * (t / (lam * (1 - t))) = t / (1 - t) := by field_simp
           have e2 : 1 + t / (1 - t) = 1 / (1 - t) := by field_simp; ring
@@ -62,6 +66,12 @@ theorem edgeVertex_of_iterate_edgeBack {lam t : F} {n : ℕ}
         have e : 1 + lam * (t - 1) / lam = t := by field_simp; ring
         have := EdgeVertex.right hv
         rwa [e] at this
+
+end Branch
+
+section Ordered
+
+variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
 /-- The backward step inverts the left map on positive slopes. -/
 private theorem edgeBack_left {lam t : F} (hlam : 0 < lam) (ht : 0 < t) :
@@ -174,5 +184,7 @@ theorem not_edgeVertex_of_cycle {lam : F} (hlam : 0 < lam) (m : ℕ)
         subst hkm
         have := hlast 1 hk'
         linarith
+
+end Ordered
 
 end D5.S3.Quantum.AURICOmega.Subdivision.EdgeBackward
