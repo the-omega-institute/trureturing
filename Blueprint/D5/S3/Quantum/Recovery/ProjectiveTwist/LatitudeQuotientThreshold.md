@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/LatitudeQuotientThreshol
 
 *Commentary.*
 
-The explicit Fourier witness has three positive modes and one zero mode. This is an attainment result for the quotient relaxation, not a physical two-spinor companion or full RT tester. Matrix-level cyclic averaging and the actual source assembly are written separately.
+The explicit Fourier witness has three positive modes and one zero mode and attains the lower bound in the scalar quotient.
 
 **Theorem 1.3 (Equality forces the absent and nonpreferred sectors).**
 
