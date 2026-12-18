@@ -11,40 +11,10 @@ import D5.S3.Quantum.AURICOmega.OneCopyReadout.OrderedSlots
 
 namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
-open D5.S3.Quantum.Foundation.FiniteKrausChannel (canonicalCPOfPhyslib)
 open Dichotomy (canonicalAction)
 open OrderedSlots (slots weighted probabilityColumns identityColumn)
 
 noncomputable section
-
-namespace SuccessBranches
-open scoped Matrix BigOperators CStarAlgebra ComplexOrder MatrixOrder Kronecker
-open D5.S3.Quantum.Foundation.FiniteKrausChannel (flattenCStar flatten_intertwines)
-open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
-
-variable {I : Type*} [Fintype I] [DecidableEq I]
-
-private def fixedPrep (E τ : Matrix I I ℂ) : MatrixMap I I ℂ where
-  toFun X := (E * X).trace • τ
-  map_add' X Y := by simp [Matrix.mul_add, Matrix.trace_add, add_smul]
-  map_smul' c X := by simp [Matrix.mul_smul, Matrix.trace_smul, smul_smul]
-
-/-- The positive effect and fixed output density define a canonical
-completely positive map with exactly the trace-weighted preparation action. -/
-theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.PosSemidef) (state : τ.PosSemidef) :
-    ∃ Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ),
-      ∀ X : Matrix I I ℂ,
-        CStarMatrix.ofMatrix.symm (Φ (CStarMatrix.ofMatrix X)) = (E * X).trace • τ := by
-  have choi : (fixedPrep E τ).choi_matrix = τ ⊗ₖ Eᵀ := by
-    ext ⟨out₁,in₁⟩ ⟨out₂,in₂⟩
-    change ((E * Matrix.single in₁ in₂ (1 : ℂ)).trace • τ) out₁ out₂ =
-      τ out₁ out₂ * E in₂ in₁
-    rw [Matrix.trace_mul_single, MulOpposite.op_one, one_smul, Matrix.smul_apply, smul_eq_mul, mul_comm]
-  have cp := (MatrixMap.choi_PSD_iff_CP_map (fixedPrep E τ)).mpr
-    (choi ▸ state.kronecker effect.transpose)
-  exact ⟨canonicalCPOfPhyslib _ cp, fun _ => rfl⟩
-
-end SuccessBranches
 
 namespace SuccessBranches
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -99,7 +69,7 @@ theorem fixed_success_probability (E τ X : Matrix I I ℂ)
   exact ⟨lower, sub_nonneg.mp upper⟩
 
 /-- A scaled unitary gives the same probability on every input density. -/
-theorem unitary_success_probability (U X : Matrix I I ℂ) (α : ℝ)
+private theorem unitary_success_probability (U X : Matrix I I ℂ) (α : ℝ)
     (unitary : U ∈ Matrix.unitaryGroup I ℂ) (trace : X.trace = 1) :
     (((α : ℂ) • (U * X * Uᴴ))).trace = (α : ℂ) := by
   have h := Matrix.mem_unitaryGroup_iff'.mp unitary

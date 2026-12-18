@@ -14,11 +14,9 @@ namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
 namespace KrausAction
 
-open scoped BigOperators
-
-/-- The total weight of the Kraus operators at an output row and input column. -/
-def columnMass {I K : Type*} [Fintype K] (A : K → Matrix I I ℂ) (r j : I) : ℝ :=
-  ∑ k, Complex.normSq (A k r j)
+private abbrev columnMass {I K : Type*} [Fintype K] (A : K → Matrix I I ℂ) : I → I → ℝ :=
+  D5.S3.Quantum.Measurement.DiagonalKrausInstrumentFactorization.weight
+    (fun (_ : Unit) (_ : Unit) => A) () ()
 
 end KrausAction
 
@@ -32,7 +30,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Squaring a linear form on the diagonal can be a fixed linear combination of
 coordinate squares only when its nonzero coefficients occupy a single coordinate. -/
-theorem diagonal_row_support (a b : I → ℝ)
+private theorem diagonal_row_support (a b : I → ℝ)
     (test : ∀ x : I → ℝ, (∑ k, a k * x k)^2 = ∑ k, b k * (x k)^2)
     {i j : I} (different : i ≠ j) :
     a i = 0 ∨ a j = 0 := by
@@ -108,7 +106,8 @@ private theorem diagonal_image (A : K → Matrix I I ℂ) (x : I → ℝ) (r : I
     simp only [MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk, image]
   rw [← action]
   rw [D5.S3.Quantum.Measurement.DiagonalKrausInstrumentFactorization.diagonal_entry_expansion]
-  simp only [columnMass, Complex.ofReal_sum, Complex.ofReal_mul]
+  simp only [columnMass, D5.S3.Quantum.Measurement.DiagonalKrausInstrumentFactorization.weight,
+    Complex.ofReal_sum, Complex.ofReal_mul]
   apply Finset.sum_congr rfl
   intro j _
   congr 1
@@ -536,20 +535,12 @@ private def effect (A : K → Matrix I I ℂ) : Matrix I I ℂ :=
   ∑ k, (A k)ᴴ * A k
 
 /-- Success probability is the trace against the positive Kraus effect. -/
-theorem trace_image_eq_effect (A : K → Matrix I I ℂ) (X : Matrix I I ℂ) :
+private theorem trace_image_eq_effect (A : K → Matrix I I ℂ) (X : Matrix I I ℂ) :
     (image A X).trace = (effect A * X).trace := by
   simp only [image, effect, Matrix.sum_mul, Matrix.trace_sum]
   apply Finset.sum_congr rfl
   intro k _
   exact Matrix.trace_mul_cycle _ _ _
-
-/-- A quadratic form in a vector is the trace of the effect against the
-corresponding unnormalized pure state. -/
-theorem trace_mul_pure (M : Matrix I I ℂ) (x : I → ℂ) :
-    (M * Matrix.vecMulVec x (star x)).trace = dotProduct (star x) (M.mulVec x) := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.vecMulVec_apply,
-    Matrix.mulVec, dotProduct, Pi.star_apply, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 open NormalizedMixture (normalized)
 open FixedState (normalized_density)
@@ -604,7 +595,10 @@ theorem effect_bounds [DecidableEq I] (E : Matrix I I ℂ)
     have idtrace : B.trace = dotProduct (star x) x := by
       dsimp [B]
       rw [Matrix.trace_vecMulVec, dotProduct_comm]
-    rw [show (E * B).trace = dotProduct (star x) (E.mulVec x) from trace_mul_pure E x] at upper lower
+    have effectTrace : (E * B).trace = dotProduct (star x) (E.mulVec x) := by
+      dsimp only [B]
+      rw [Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
+    rw [effectTrace] at upper lower
     exact ⟨lower, idtrace ▸ upper⟩
   have realForm (x : I → ℂ) : star (dotProduct (star x) (E.mulVec x)) =
       dotProduct (star x) (E.mulVec x) := by
@@ -651,13 +645,7 @@ open scoped BigOperators Matrix ComplexOrder
 
 variable {I K : Type*} [Fintype I] [DecidableEq I] [Fintype K] [Nonempty I]
 
-private noncomputable def successMap (A : K → Matrix I I ℂ) :
-    Matrix I I ℂ →ₗ[ℂ] Matrix I I ℂ :=
-  ∑ k, LinearMap.mulLeftRight ℂ (A k, (A k)ᴴ)
-
-private theorem successMap_eq_image (A : K → Matrix I I ℂ) (X : Matrix I I ℂ) :
-    successMap A X = image A X := by
-  simp [successMap, image]
+open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
 
 /-- A finite same-dimensional success branch that realizes a fixed classical map on
 normalized ordered-slot readouts is either scaled monomial conjugation or fixed-state
@@ -693,8 +681,9 @@ theorem readout_dichotomy (A : K → Matrix I I ℂ)
   have nonzero_state (X : Matrix I I ℂ) (trace : X.trace = 1) : X ≠ 0 := by
     intro zero
     simp [zero] at trace
-  let F := successMap A
-  have image_eq (X : Matrix I I ℂ) : F X = image A X := successMap_eq_image A X
+  let F := MatrixMap.of_kraus A A
+  have image_eq (X : Matrix I I ℂ) : F X = image A X := by
+    simp only [F, MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk, image]
   have on_states (X : Matrix I I ℂ) (pos : X.PosSemidef) (trace : X.trace = 1) (i j : I) :
       matrixPurity X * Complex.normSq (F X i j) =
         matrixPurity (F X) * slotWeight (Krow i j) X := by
