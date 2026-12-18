@@ -5,7 +5,6 @@ doi: 10.48550/arXiv.2101.08826
 url: https://arxiv.org/abs/2101.08826v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.result
   - D5/S1/Recurrence/Witt/PrimitiveEulerLedger.unique_primitive_euler_ledger
 ---
 
@@ -31,9 +30,7 @@ congruence class beyond the degree-three correction.
 ## Gap
 
 Produce one cofinite additive submonoid with infinitely many zero exponents
-and a noncyclotomic polynomial. Retain all natural parameters coprime to
-$3$ and arbitrarily late zero runs of a prescribed fixed length. Coprimality
-forces $k>0$. At $k=1$ the family's length-$k-1$ block is empty.
+and a noncyclotomic polynomial.
 
 ## Route
 
@@ -63,11 +60,7 @@ polynomial identity are nonzero and the polynomial vanishes. Such a
 root has modulus greater than one. All cyclotomic roots have modulus one.
 For $k=2$ every odd exponent from index five vanishes.
 
-For each prescribed $L\in\mathbb N$, take $k=1+3(L+1)$. This one
-noncyclotomic semigroup has a run of $L$ consecutive zero exponents
-beyond every bound. The family theorem gives $k-1$ consecutive zeros
-after any sufficiently large multiple of $k$, with an empty block at
-$k=1$. Zero exponents therefore have lower density at least $1-1/k$. The separate sufficient condition
+The separate sufficient condition
 uses the polynomial's degree as its run length.
 [Degree-length criterion](ciolan-2021-cyclotomic-exponent-zero-blocks.md)
 
@@ -82,8 +75,7 @@ at least $5k-2$ would falsify the sharp conductor calculation.
 
 The closed Lean negation uses the witness $S_2=\langle3,8,10\rangle$
 with cutoff 12 and conductor 8.
-The same owner gives the full family, its exponent identity and the
-quantifier order $\forall L\ \exists k\ \forall B\ \exists N>B$.
+The supporting family identity gives the exponent formula used for this witness.
 [Integral Euler factor laws](../Blueprint/D5/S3/Arith/NumericalSemigroups/NumericalSemigroupPolynomial.md) · [Lean endpoint](../D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.lean) · [Preregistration #45235](https://github.com/the-omega-institute/trureturing/issues/45235)
 
 ## Triage

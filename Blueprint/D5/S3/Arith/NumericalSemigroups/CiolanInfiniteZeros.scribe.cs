@@ -66,18 +66,6 @@ internal sealed class CiolanInfiniteZerosDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Semigroups/ciolan2021cyclotomicexponents")),
                 Blocks(Paragraph(Text("For each k coprime to 3, the polynomial for S_k has a root of modulus greater than one. Take a complex kth root of a zero of 1-y+y^3 in (-2,-1). Both denominator binomials in the cross-multiplied identity are nonzero there, while every cyclotomic root has modulus one."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("ciolan-2021-cyclotomic-exponents-infinite-zeros-arbitrarily-late-zero-runs"),
-                DeclarationHandle.Create("D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.arbitrarily_late_zero_runs"),
-                H("arbitrarily_late_zero_runs"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Semigroups/ciolan2021cyclotomicexponents")),
-                Blocks(Paragraph(Text("For every k coprime to 3, above every bound there is a run of k−1 consecutive zero exponents. Start just after a sufficiently large multiple of k. For k=1 this is an empty block."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("ciolan-2021-cyclotomic-exponents-infinite-zeros-noncyclotomic-with-arbitrarily-late-zero-runs"),
-                DeclarationHandle.Create("D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.noncyclotomic_with_arbitrarily_late_zero_runs"),
-                H("noncyclotomic_with_arbitrarily_late_zero_runs"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Semigroups/ciolan2021cyclotomicexponents")),
-                Blocks(Paragraph(Text("For each L, one noncyclotomic semigroup, with parameter k=1+3(L+1), has L consecutive zero exponents beyond every bound."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("ciolan-2021-cyclotomic-exponents-infinite-zeros-claim"),
                 DeclarationHandle.Create("D5/S3/Arith/NumericalSemigroups/CiolanInfiniteZeros.claim"),
                 H("claim"), StatementSource.WithoutFormula(),
@@ -89,6 +77,5 @@ internal sealed class CiolanInfiniteZerosDocument : IScribeDocumentDefinition
                 H("result"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Semigroups/ciolan2021cyclotomicexponents")),
                 Blocks(Paragraph(Text("The submonoid ⟨3,8,10⟩ has conductor 8, so cutoff 12 represents its full gap polynomial. Its odd exponents vanish from index five. Its polynomial has a root of modulus greater than one. This gives the literal negation of the proposed universal implication."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(ProblemSlugRef.Create("ciolan-2021-cyclotomic-exponents-infinite-zeros"), ResolutionKind.Refuted))), []));
+                DescribeRole.Theorem)), []));
 }

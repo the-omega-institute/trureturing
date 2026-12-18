@@ -460,35 +460,6 @@ theorem noncyclotomic (k : ℕ) (hc : Nat.Coprime k 3) :
   have hone := (Polynomial.isRoot_cyclotomic_iff_charZero hdpos).mp hroot
   exact (ne_of_gt hz) (Complex.norm_eq_one_of_pow_eq_one hone.pow_eq_one hdpos.ne')
 
-/-- Each admissible parameter has late runs of length k - 1, empty when k = 1. -/
-theorem arbitrarily_late_zero_runs (k : ℕ) (hc : Nat.Coprime k 3)
-    (M : ℕ) : ∃ j > M, ∀ i < k - 1, exponentS k (j + i) = 0 := by
-  have hk0 := ne_zero_of_coprime_three hc
-  have hle := Nat.le_mul_of_pos_left (m := M + 4) hk0.pos
-  refine ⟨k * (M + 4) + 1, by omega, ?_⟩
-  intro i hi
-  apply exponent_zero_of_not_dvd k hc _ (by omega) (by omega)
-  rw [Nat.dvd_iff_mod_eq_zero]
-  have he : k * (M + 4) + 1 + i = (1 + i) + k * (M + 4) := by omega
-  rw [he, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
-  omega
-
-/-- For any prescribed run length, one noncyclotomic semigroup realizes that
-length arbitrarily late in its exponent sequence. -/
-theorem noncyclotomic_with_arbitrarily_late_zero_runs (L : ℕ) :
-    ∃ k : ℕ, Nat.Coprime k 3 ∧
-      (¬ IsCyclotomic (semigroupPolynomial (S k) (6 * k))) ∧
-      ∀ M, ∃ j > M, ∀ i < L, exponentS k (j + i) = 0 := by
-  let k := 1 + 3 * (L + 1)
-  have hc : Nat.Coprime k 3 :=
-    (Nat.coprime_add_mul_left_left 1 3 (L + 1)).mpr (Nat.coprime_one_left 3)
-  refine ⟨k, hc, noncyclotomic k hc, ?_⟩
-  intro M
-  obtain ⟨j, hj, hzero⟩ := arbitrarily_late_zero_runs k hc M
-  refine ⟨j, hj, fun i hi => hzero i ?_⟩
-  dsimp [k]
-  omega
-
 private theorem odd_exponent_zero (j : ℕ) (hj : 5 ≤ j) (ho : Odd j) :
     exponentS 2 j = 0 :=
   exponent_zero_of_not_dvd 2 (by decide) j (by omega) (by omega) ho.not_two_dvd_nat
