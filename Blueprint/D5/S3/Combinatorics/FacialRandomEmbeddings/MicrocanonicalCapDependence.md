@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/MicrocanonicalCapDep
 
 *Commentary.*
 
-The third-highest coefficient retains an additional term proportional to the strictly positive number of excess sites.
+The third-highest coefficient retains an additional term proportional to m−2. It vanishes at m=2 and is positive when m>2.
 
 **Theorem 1.3 (The literal ratios cannot come from independent trials).**
 
