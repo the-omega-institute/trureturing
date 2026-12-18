@@ -69,7 +69,10 @@ internal sealed class PhunphayapNoppakaewPongsriiamPolygonsRefutationDocument
                     Paragraph(Text("The refutation uses the permitted cofinite-range branch. "
                         + "The surjective-only variant and the cases of the four individual functions "
                         + "s_b, τ, ω and Ω are separate questions."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("phunphayap-noppakaew-pongsriiam-2023-arithmetic-polygons"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Definition(string name, string title, Formula formula,

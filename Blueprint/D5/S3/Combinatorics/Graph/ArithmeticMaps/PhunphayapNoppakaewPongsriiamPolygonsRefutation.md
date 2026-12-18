@@ -74,6 +74,10 @@ $$\neg (\forall g \in \mathbb{N}^{+} \to \mathbb{N},\; ((\operatorname{Function}
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ArithmeticMaps/PhunphayapNoppakaewPongsriiamPolygonsRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/phunphayap-noppakaew-pongsriiam-2023-arithmetic-polygons` (refuted) by `D5/S3/Combinatorics/Graph/ArithmeticMaps/PhunphayapNoppakaewPongsriiamPolygonsRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"phunphayap-noppakaew-pongsriiam-2023-arithmetic-polygons","declaration_gid":"D5/S3/Combinatorics/Graph/ArithmeticMaps/PhunphayapNoppakaewPongsriiamPolygonsRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* P. N. Phunphayap; P. Noppakaew; P. Pongsriiam (2023). *Directed graphs of integers with arcs determined by an arithmetic function*. DOI: [10.61091/um124-06](https://doi.org/10.61091/um124-06). URL: <https://arxiv.org/abs/2303.13017v1>.
