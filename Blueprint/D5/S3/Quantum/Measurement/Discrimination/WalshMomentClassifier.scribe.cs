@@ -5,8 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Discrimination;
 internal sealed class WalshMomentClassifierDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Complete prior comparison in the literal weighted commuting Walsh model",
-        H("Complete prior comparison in the literal weighted commuting Walsh model"), Blocks(
+        "Even tests and hinge comparisons for literal weighted Walsh readouts",
+        H("Even tests and hinge comparisons for literal weighted Walsh readouts"), Blocks(
             Describe.Lean(DescribeId.Create("dag-walsh-moment-literal-gap"),
                 DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.literal_gap_signed"),
                 H("Literal selected-minus-independent is a signed finite difference"),
@@ -24,12 +24,12 @@ internal sealed class WalshMomentClassifierDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A fixed sign would make the squared stop-power primitive monotone between identical endpoints. It is therefore constant, and its derivative forces the first stop-power difference to vanish on the entire interval. The argument includes the knot endpoints."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("dag-walsh-complete-prior-classifier"),
                 DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.full_literal_prior_classifier"),
-                H("Every other positive weighted word has a strict comparison in both directions"),
+                H("The hinge gap has both strict signs outside odd centered words"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("If the hinge difference vanished, raising the stop-power exponent transports zero to every higher moment, contradicting the explicit separating even power. Therefore every nonexceptional word has thresholds in the actual radius interval giving each strict ordering. The theorem concerns nonempty positive weighted words and the stated commuting binary readout."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("If the hinge difference vanished, raising the stop-power exponent transports zero to every higher moment, contradicting the explicit separating even power. An odd centered word ties at every threshold. For every other nonempty positive word and positive measured widths, thresholds from zero to the stated radius bound give each strict hinge ordering."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("dag-walsh-no-fixed-garbling"),
                 DeclarationHandle.Create("D5/S3/Quantum/Measurement/Discrimination/WalshMomentClassifier.stochastic_bayes_monotone"),
                 H("Fixed label-independent stochastic postprocessing cannot improve any prior"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Each output maximum is no larger than the stochastic average of the input maxima. If the two binary prior curves cross, neither classical record can simulate the other by one stochastic map shared by both labels."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Each output maximum is no larger than the sum of the input maxima weighted by their transition probabilities to that output. If the two binary prior curves cross, neither classical record can simulate the other by one stochastic map shared by both labels."))), DescribeRole.Theorem))));
 }

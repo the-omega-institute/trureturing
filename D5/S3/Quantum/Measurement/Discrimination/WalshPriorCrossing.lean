@@ -55,8 +55,8 @@ theorem finite_area (n : ℕ) (x : ℕ → ℝ) (r : ℝ)
   rw [max_eq_left (sub_nonpos.mpr hr1),max_eq_right (by linarith : 0≤r-0)]
   ring
 
-/-- Summing the exact finite areas needs no integration or quadrature error.
-The prior density is uniform, so the absolute prior bias is uniform too. -/
+/-- The exact weighted sum of trapezoid areas on a partition that includes
+each reliability breakpoint. The formula holds for arbitrary real weights. -/
 theorem average_finite_area (n : ℕ) (x : ℕ → ℝ) {ι : Type*} [Fintype ι]
     (r w : ι → ℝ) (h0 : x 0=0) (h1 : x n=1)
     (hx : ∀ k < n, x k≤x (k+1))

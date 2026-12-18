@@ -4,7 +4,7 @@
    mirror-E: none(waiver:commuting-weighted-walsh-exact-classifier)
    anchors: []
    utility: none
-   digest: A signed finite-difference transform classifies equality of the literal Walsh readouts and computes their first separating even moment. -/
+   digest: A signed finite-difference transform classifies agreement on all even tests of the literal Walsh readouts and computes their first separating even moment. -/
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.Ring.Abs
@@ -523,9 +523,9 @@ theorem exact_threshold_crossing (l : List ℝ) (a b t C : ℝ) (p : Bool)
       change _ = -stop L t 1 q at h
       linarith [H q hq]
 
-/-- Exact comparison of the whole prior-bias response family in this
-commuting model. Odd centered weights tie at every bias; other positive
-weight lists have a strict comparison in each direction. -/
+/-- For positive measured widths and a nonempty positive word, every odd
+centered word has zero hinge gap for all thresholds. All other words achieve
+both strict signs on the interval from zero to the stated radius bound. -/
 theorem full_literal_prior_classifier (l : List ℝ) (a b t C : ℝ) (p : Bool)
     (hl : ∀ x ∈ l, 0 < x) (ha : 0 < a) (hb : 0 < b)
     (hln : l≠[]) (hc : 0<C) (hC : |t|+((l++[a,b]).map abs).sum ≤ C) :
