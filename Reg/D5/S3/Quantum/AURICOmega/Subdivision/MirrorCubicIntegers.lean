@@ -2,14 +2,13 @@ import D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions.Mechanism
 import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate.Common
-import Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorOneDiscExact
 
 /-! Source-realized audits of the cubic integer module. The classification reads the real
 conjugate `σ lam` in the hypothesis that every real conjugate is below `1`; the radius form of the
-left half-plane criterion reads the rational start `q` as it enters the mirror-line orbit; the
-lemma on roots and embeddings reads the number `lam` in the hypothesis that it is integral over
-`ℤ`. The classification is witnessed by `2 - √2` with the start `28/13`, the radius form by the
-multiplier `-2`, and the lemma on roots by `lam = 1/2` with the root `0`. -/
+left half-plane criterion reads the complex conjugate `σ lam` in the hypothesis `Re (σ lam) ≤ 0`;
+the lemma on roots and embeddings reads the number `lam` in the hypothesis that it is integral over
+`ℤ`. The classification and the radius form are witnessed by `2 - √2` with its conjugate
+`2 + √2` and the start `28/13`, and the lemma on roots by `lam = 1/2` with the root `0`. -/
 
 set_option autoImplicit false
 set_option linter.style.longLine false
@@ -18,11 +17,11 @@ noncomputable section
 namespace Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
 open _root_.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress
-open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorConjugateDisc (rhs_ten)
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLineAddress (exists_conj_sqrt_two)
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorIntegralExceptions (not_isIntegral_half)
 open _root_.Reg.D5.S3.Quantum.AURICOmega.Subdivision.MirrorLargeConjugate
-  (minpoly_lamS polyS_natDegree orbit_start rhs_start)
+  (minpoly_lamS polyS_natDegree orbit_start rhs_start conjS three_le_norm_conjS conjFamily
+    conjActual conjRejected conjDependence)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit IntermediateField Polynomial
 open scoped Real
@@ -122,45 +121,39 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Cubic
 
-/-! ### `mirrorStep_hits_iff_of_left`: the rational start -/
+/-! ### `mirrorStep_hits_iff_of_left`: the conjugate in the half-plane hypothesis -/
 
 namespace Left
 
 abbrev arena : Arena where
-  signature := MirrorConjugateDisc.Ray.family
-  Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ),
-    (σ (AdjoinSimple.gen ℚ lam)).re ≤ 0 →
+  signature := conjFamily
+  Law R := ∀ {lam : ℝ} (σ : ℚ⟮lam⟯ →+* ℂ), (R.readout () lam σ).re ≤ 0 →
     1 + 2 * ‖σ (AdjoinSimple.gen ℚ lam)‖ < 2 * ‖σ (AdjoinSimple.gen ℚ lam)‖ ^ 3 → ∀ (q : ℚ),
-    (∃ n : ℕ, (mirrorStep lam)^[n] (R.readout () () q) = 1 ∨
-      (mirrorStep lam)^[n] (q : ℝ) = 2) ↔ q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
+    (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+      q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2
 
-/-- With the constant start `1`, the multiplier `-2` and the real embedding: `y = -2` passes
-`-2 ≤ 0` and `1 + 4 < 16`, and the rejected law would put `10` on the trivial list. -/
-theorem rejected_law : ¬ arena.Law MirrorConjugateDisc.Ray.rejected := by
+/-- `Re y ≤ 0` cannot be dropped. With the constant value `I`, of real part `0`, the half-plane
+hypothesis holds for every embedding; the real conjugate `2 + √2` of `2 - √2` has norm at least
+`3`, so `1 + 2 |y| < 2 |y|³`, and `28/13` reaches `2` in five steps while it is not on the
+trivial list. -/
+theorem rejected_law : ¬ arena.Law conjRejected := by
   intro h
-  let σ : ℚ⟮(-2 : ℝ)⟯ →+* ℂ := Complex.ofRealHom.comp (algebraMap ℚ⟮(-2 : ℝ)⟯ ℝ)
-  have hg : σ (AdjoinSimple.gen ℚ (-2 : ℝ)) = ((-2 : ℝ) : ℂ) := by
-    simp only [σ, RingHom.comp_apply, AdjoinSimple.algebraMap_gen, Complex.ofRealHom_eq_coe]
-  have hn : ‖((-2 : ℝ) : ℂ)‖ = 2 := by
-    rw [Complex.norm_real, Real.norm_eq_abs]; norm_num
-  refine rhs_ten ((h (lam := -2) σ ?_ ?_ 10).1
-    ⟨0, Or.inl (by simp [MirrorConjugateDisc.Ray.rejected, realize])⟩)
-  · rw [hg, Complex.ofReal_re]; norm_num
-  · rw [hg, hn]; norm_num
+  have h3 := three_le_norm_conjS
+  refine rhs_start ((h (lam := 2 - √2) conjS (by simp [conjRejected, realize]) ?_ (28/13)).1
+    ⟨5, Or.inr orbit_start⟩)
+  nlinarith [mul_le_mul h3 h3 (by norm_num) (by linarith)]
 
 def source : Registration arena (type_of% @mirrorStep_hits_iff_of_left) where
-  actual := MirrorConjugateDisc.Ray.actual
-  bridge := by simp only [MirrorConjugateDisc.Ray.actual, realize]
-  variation := ⟨by simpa only [arena, MirrorConjugateDisc.Ray.actual, realize] using
-      @mirrorStep_hits_iff_of_left,
-    MirrorConjugateDisc.Ray.rejected, rejected_law⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law
-    MirrorConjugateDisc.Ray.actual MirrorConjugateDisc.Ray.rejected rejected_law
-  dependence := MirrorConjugateDisc.Ray.dependence
+  actual := conjActual
+  bridge := by simp only [conjActual, realize]
+  variation := ⟨by simpa only [arena, conjActual, realize] using @mirrorStep_hits_iff_of_left,
+    conjRejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law conjActual
+    conjRejected rejected_law
+  dependence := conjDependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mirrorStep_hits_iff_of_left) (Realization MirrorConjugateDisc.Ray.family) Unit Unit
-    where
+    (@mirrorStep_hits_iff_of_left) (Realization conjFamily) Unit Unit where
   unitName :=
     `D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers.mirrorStep_hits_iff_of_left.__information_unit
   realizationName :=
@@ -174,8 +167,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize MirrorConjugateDisc.Ray.family MirrorConjugateDisc.Ray.actual.readout
-    MirrorConjugateDisc.Ray.actual.anchor)
+  readout := some (realize conjFamily conjActual.readout conjActual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -183,11 +175,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Subdivision.MirrorCubicIntegers
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg", "body",
-        "fn", "arg", "fn", "arg", "arg"]
-      stateBinder := 4
+      path := #["body", "body", "domain", "fn", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
