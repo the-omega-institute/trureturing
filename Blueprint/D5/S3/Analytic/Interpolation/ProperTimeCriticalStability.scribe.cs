@@ -28,8 +28,9 @@ internal sealed class ProperTimeCriticalStabilityDocument : IScribeDocumentDefin
                         + "C √ε (1 + √log(1/ε)).")),
                     Paragraph(Text(
                         "Apply the local tail energy identity to the inverse-weighted laws. "
-                        + "Weight the cumulative energy by the derivative of the reciprocal "
-                        + "squared distance from a. Fubini bounds the resulting cumulative "
+                        + "Keep the right endpoint term and weight the cumulative energy by "
+                        + "the negative derivative of the reciprocal squared distance from a. "
+                        + "Fubini bounds the resulting cumulative "
                         + "mass terms by the full inverse second moments. Weighted "
                         + "Cauchy–Schwarz gives the square root of the logarithm. The cutoff "
                         + "(b−a)ε^(1/3) also gives a √ε bound on the part next to a."))),
