@@ -215,7 +215,7 @@ private abbrev arena.{u} : Arena where
   signature := signature
   Law R := ∀ {V : Type u} {G : SimpleGraph V} {q : ℕ} [Fintype V] [DecidableRel G.Adj] [DecidableEq V]
       {k t : ℕ} (φ : G.edgeSet → Fin q) (X Y A : Finset V),
-    2 ≤ k → t < k → X.card = 2 * k - t → Y.card = 2 * k → A.card = t → A ⊆ X →
+    2 ≤ k → X.card = 2 * k - t → Y.card = 2 * k → A.card = t → A ⊆ X →
     G.IsBipartiteWith (X : Set V) (Y : Set V) →
     (∀ v ∈ X, G.degree v = if v ∈ A then 2 * k else k) →
     (∀ v ∈ Y, G.degree v = k) → IsModularEdgeColoring k φ →
@@ -285,7 +285,7 @@ private theorem rejects.{u} : ¬ arena.{u}.Law rejected := by
     rw [degree, ite_eq_right]
     intro hvA
     exact Set.disjoint_left.mp bip.disjoint (AX hvA) hv
-  have bad := h (k := 2) (t := 1) color X' Y' A' (by decide) (by decide)
+  have bad := h (k := 2) (t := 1) color X' Y' A' (by decide)
     (by simpa [X'] using hX) (by simpa [Y'] using hY) (by simpa [A'] using hA)
     AX bip (fun v _ => degree v) dY hcolor
   exact (by decide : ¬ 6 ≤ _root_.GuoWu52.ceilingPalette 2 1) bad
@@ -331,7 +331,7 @@ def registration.{u} :
     definition := none
     coordinates := #[6]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none

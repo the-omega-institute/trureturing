@@ -246,10 +246,11 @@ theorem sum_color_degrees (φ : G.edgeSet → Fin q) (v : V) :
 
 variable [DecidableEq V]
 
-/-- Guo–Wu Lemma 3.1 for a bipartite partition. The palette may contain unused
-colors. Taking a minimum over palettes gives the same bound on the index. -/
+/-- The palette bound from Guo–Wu Lemma 3.1 for a bipartite partition, for every
+natural `t`. When `k ≤ t`, the ceiling term vanishes. The palette may contain
+unused colors. Taking a minimum over palettes gives the same bound on the index. -/
 theorem bipartite_lower_bound {k t : ℕ} (φ : G.edgeSet → Fin q)
-    (X Y A : Finset V) (hk : 2 ≤ k) (ht : t < k)
+    (X Y A : Finset V) (hk : 2 ≤ k)
     (hX : X.card = 2 * k - t) (hY : Y.card = 2 * k)
     (hA : A.card = t) (hAX : A ⊆ X)
     (hbip : G.IsBipartiteWith (X : Set V) (Y : Set V))
@@ -257,15 +258,36 @@ theorem bipartite_lower_bound {k t : ℕ} (φ : G.edgeSet → Fin q)
     (hdegY : ∀ v ∈ Y, G.degree v = k)
     (hφ : IsModularEdgeColoring k φ) :
     k + (t * (k - t) ⌈/⌉ (2 * k - t)) ≤ q := by
-  obtain ⟨hqk, hcount⟩ := bipartite_degree_count
-    (fun v c => (colorClass φ c).degree v) X Y A hk ht hX hY hA hAX
-    (fun v hv => (sum_color_degrees φ v).trans (hdegX v hv))
-    (fun v hv => (sum_color_degrees φ v).trans (hdegY v hv))
-    hφ (fun c => (colorClass φ c).isBipartiteWith_sum_degrees_eq
-      ⟨hbip.disjoint, fun _ _ hadj => hbip.mem_of_adj (colorClass_le φ c hadj)⟩)
-  have hceil :=
-    (ceilDiv_le_iff_le_mul (show 0 < 2 * k - t by omega)).mpr hcount
-  omega
+  by_cases ht : t < k
+  · obtain ⟨hqk, hcount⟩ := bipartite_degree_count
+      (fun v c => (colorClass φ c).degree v) X Y A hk ht hX hY hA hAX
+      (fun v hv => (sum_color_degrees φ v).trans (hdegX v hv))
+      (fun v hv => (sum_color_degrees φ v).trans (hdegY v hv))
+      hφ (fun c => (colorClass φ c).isBipartiteWith_sum_degrees_eq
+        ⟨hbip.disjoint, fun _ _ hadj => hbip.mem_of_adj (colorClass_le φ c hadj)⟩)
+    have hceil :=
+      (ceilDiv_le_iff_le_mul (show 0 < 2 * k - t by omega)).mpr hcount
+    omega
+  · have hz : k - t = 0 := Nat.sub_eq_zero_of_le (Nat.le_of_not_gt ht)
+    simp only [hz, Nat.mul_zero, zero_ceilDiv, add_zero]
+    obtain ⟨y, hy⟩ := Finset.card_pos.mp (show 0 < Y.card by omega)
+    rw [← hdegY y hy, ← sum_color_degrees φ y]
+    calc
+      _ ≤ ∑ c : Fin q, 1 := by
+        apply Finset.sum_le_sum
+        intro c _
+        have hle := (colorClass φ c).degree_le_of_le (v := y) (colorClass_le φ c)
+        rw [hdegY y hy] at hle
+        rcases hφ y c with hzero | hmod
+        · omega
+        · rw [Nat.mod_eq_of_lt (show 1 < k by omega)] at hmod
+          have hne : (colorClass φ c).degree y ≠ k := by
+            intro he
+            rw [he, Nat.mod_self] at hmod
+            omega
+          rw [Nat.mod_eq_of_lt (lt_of_le_of_ne hle hne)] at hmod
+          exact hmod.le
+      _ = q := by simp
 
 end
 

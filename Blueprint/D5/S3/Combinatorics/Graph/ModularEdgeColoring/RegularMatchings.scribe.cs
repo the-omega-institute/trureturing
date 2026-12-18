@@ -16,7 +16,7 @@ internal sealed class RegularMatchingsDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Pad the matrix with new rows and columns, giving every line sum d and keeping the block at new rows and new columns zero. Hall's theorem supplies a perfect matching in the positive support, which can be removed and the construction repeated. The zero block forces each matching to contain exactly k original pairs. The projected matchings recover every entry, and a row of weight d occurs in every matching."))),
+                    Paragraph(Text("If d is zero, the nonnegative entries sum to zero and the empty family recovers the zero matrix. For positive d, the total weight and the line caps imply that each side has at least k vertices. Pad the matrix with new rows and columns so that every line sums to d and the block between new rows and new columns is zero. Repeatedly applying Hall's theorem to the positive support gives perfect matchings, each with exactly k original pairs. Their projections recover every entry. Each original row or column of weight d has zero deficit and occurs in every projected matching."))),
                 DescribeRole.Theorem)
         ),
         [

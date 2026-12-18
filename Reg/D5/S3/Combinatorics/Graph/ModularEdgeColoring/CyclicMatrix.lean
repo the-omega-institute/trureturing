@@ -35,7 +35,7 @@ private abbrev signature : Signature where
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {k t : ℕ}, 0 < t → t < k →
+  Law R := ∀ {k t : ℕ}, t ≤ k →
     (R.readout () k t : ℤ) = ⌈((t * (k - t) : ℕ) : ℚ) / ((2 * k - t : ℕ) : ℚ)⌉
 
 private def actual : Realization signature :=
@@ -46,8 +46,8 @@ private def rejected : Realization signature :=
 
 private theorem rejects : ¬ arena.Law rejected := by
   intro h
-  have hbad := h (k := 2) (t := 1) (by decide) (by decide)
-  have h := @sParam_ceiling 2 1 (by decide) (by decide)
+  have hbad := h (k := 2) (t := 1) (by decide)
+  have h := @sParam_ceiling 2 1 (by decide)
   exact (by decide : (0 : ℤ) ≠ (sParam 2 1 : ℤ)) (hbad.trans h.symm)
 
 def evidence : Registration arena (type_of% @GuoWu52.sParam_ceiling) where
@@ -91,7 +91,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -116,7 +116,7 @@ private abbrev signature : Signature where
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {k t : ℕ}, t < k → R.readout () k t = 2 * k - t
+  Law R := ∀ {k t : ℕ}, R.readout () k t = t + 2 * (k - t)
 
 private def actual : Realization signature :=
   realize signature (fun _ k t => Fintype.card (Rows k t)) (fun a => nomatch a)
@@ -126,7 +126,7 @@ private def rejected : Realization signature :=
 
 private theorem rejects : ¬ arena.Law rejected := by
   intro h
-  exact (by decide : ¬ 0 = 3) (h (k := 2) (t := 1) (by decide))
+  exact (by decide : ¬ 0 = 3) (h (k := 2) (t := 1))
 
 def evidence : Registration arena (type_of% @GuoWu52.row_card) where
   actual := actual
@@ -169,7 +169,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -194,7 +194,7 @@ private abbrev signature : Signature where
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {k t : ℕ}, 0 < t → t < k → R.readout () k t = k + sParam k t
+  Law R := ∀ {k t : ℕ}, t ≤ k → R.readout () k t = k + sParam k t
 
 private def actual : Realization signature :=
   realize signature (fun _ k t => Fintype.card (Cols k t (rParam k t))) (fun a => nomatch a)
@@ -204,7 +204,7 @@ private def rejected : Realization signature :=
 
 private theorem rejects : ¬ arena.Law rejected := by
   intro h
-  exact (by decide : ¬ 0 = 3) (h (k := 2) (t := 1) (by decide) (by decide))
+  exact (by decide : ¬ 0 = 3) (h (k := 2) (t := 1) (by decide))
 
 def evidence : Registration arena (type_of% @GuoWu52.col_card) where
   actual := actual
@@ -247,7 +247,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -257,162 +257,6 @@ def registration :
   options := #[]
 
 end ColCard
-
-namespace RowCardGe
-
-private abbrev signature : Signature where
-  Params := ℕ
-  State := fun _ => ℕ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ := fun _ => ℕ
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-private abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ {k t : ℕ}, t < k → k ≤ R.readout () k t
-
-private def actual : Realization signature :=
-  realize signature (fun _ k t => Fintype.card (Rows k t)) (fun a => nomatch a)
-
-private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun a => nomatch a)
-
-private theorem rejects : ¬ arena.Law rejected := by
-  intro h
-  exact (by decide : ¬ 2 ≤ 0) (h (k := 2) (t := 1) (by decide))
-
-def evidence : Registration arena (type_of% @GuoWu52.row_card_ge) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@GuoWu52.row_card_ge, rejected, rejects⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨rejected, ?_, rfl, rejects⟩
-      intro j h
-      exact (h (Subsingleton.elim _ _)).elim
-    · intro a
-      exact nomatch a
-  dependence := by
-    intro i
-    cases i
-    exact ⟨2, 0, 1, by decide⟩
-
-def registration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@GuoWu52.row_card_ge) (Realization signature) Unit Unit where
-  unitName := Lean.Name.str ``GuoWu52.row_card_ge "__information_unit"
-  realizationName := ``evidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨evidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ k t => Fintype.card (Rows k t)) (fun a => nomatch a))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.ModularEdgeColoring.CyclicMatrix
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "body", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end RowCardGe
-
-namespace ColCardGe
-
-private abbrev signature : Signature where
-  Params := ℕ
-  State := fun _ => ℕ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ := fun _ => ℕ
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-private abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ {k t : ℕ}, 0 < t → t < k → k ≤ R.readout () k t
-
-private def actual : Realization signature :=
-  realize signature (fun _ k t => Fintype.card (Cols k t (rParam k t))) (fun a => nomatch a)
-
-private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun a => nomatch a)
-
-private theorem rejects : ¬ arena.Law rejected := by
-  intro h
-  exact (by decide : ¬ 2 ≤ 0) (h (k := 2) (t := 1) (by decide) (by decide))
-
-def evidence : Registration arena (type_of% @GuoWu52.col_card_ge) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@GuoWu52.col_card_ge, rejected, rejects⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨rejected, ?_, rfl, rejects⟩
-      intro j h
-      exact (h (Subsingleton.elim _ _)).elim
-    · intro a
-      exact nomatch a
-  dependence := by
-    intro i
-    cases i
-    exact ⟨2, 0, 1, by decide⟩
-
-def registration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@GuoWu52.col_card_ge) (Realization signature) Unit Unit where
-  unitName := Lean.Name.str ``GuoWu52.col_card_ge "__information_unit"
-  realizationName := ``evidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨evidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ k t => Fintype.card (Cols k t (rParam k t))) (fun a => nomatch a))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Graph.ModularEdgeColoring.CyclicMatrix
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end ColCardGe
 
 namespace Nonneg
 
@@ -511,8 +355,8 @@ private abbrev signature : Signature where
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {k t r : ℕ} (w : Witness k t r), 2 ≤ k → ∀ (x : Rows k t) (c : Cols k t r),
-    0 < w.matrix x c → R.readout () ⟨k, t, r, w, c⟩ x % k = 1
+  Law R := ∀ {k t r : ℕ} (w : Witness k t r), ∀ (x : Rows k t) (c : Cols k t r),
+    0 < w.matrix x c → R.readout () ⟨k, t, r, w, c⟩ x % k = 1 % k
 
 private def actual : Realization signature :=
   realize signature (fun _ p x => p.2.2.2.1.matrix x p.2.2.2.2) (fun a => nomatch a)
@@ -523,7 +367,7 @@ private def rejected : Realization signature :=
 private theorem rejects : ¬ arena.Law rejected := by
   intro h
   have hpos : 0 < smallWitness.matrix (.inl 0) (.inl 0) := by rw [heavyEntry]; decide
-  exact (by decide : ¬ 0 % 2 = 1) (h smallWitness (by decide) (.inl 0) (.inl 0) hpos)
+  exact (by decide : ¬ 0 % 2 = 1 % 2) (h smallWitness (.inl 0) (.inl 0) hpos)
 
 def evidence : Registration arena (type_of% @GuoWu52.Witness.entry_mod) where
   actual := actual
@@ -568,9 +412,9 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.ModularEdgeColoring.CyclicMatrix
     definition := none
-    coordinates := #[0, 1, 2, 3, 6]
+    coordinates := #[0, 1, 2, 3, 5]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
@@ -758,7 +602,7 @@ private abbrev signature : Signature where
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {k t r : ℕ} (w : Witness k t r), t < k → R.readout () ⟨k, t, r, w⟩ univ = (2 * k : ℤ) * k
+  Law R := ∀ {k t r : ℕ} (w : Witness k t r), R.readout () ⟨k, t, r, w⟩ univ = (2 * k : ℤ) * ((t + (k - t) : ℕ) : ℤ)
 
 private def actual : Realization signature :=
   realize signature (fun _ p rows => ∑ x ∈ rows, ∑ c, p.2.2.2.intMatrix x c) (fun a => nomatch a)
@@ -768,7 +612,7 @@ private def rejected : Realization signature :=
 
 private theorem rejects : ¬ arena.Law rejected := by
   intro h
-  exact (by decide : ¬ (0 : ℤ) = 2 * 2 * 2) (h smallWitness (by decide))
+  exact (by decide : ¬ (0 : ℤ) = 2 * 2 * 2) (h smallWitness)
 
 def evidence : Registration arena (type_of% @GuoWu52.Witness.intMatrix_total) where
   actual := actual
@@ -815,7 +659,7 @@ def registration :
     definition := none
     coordinates := #[0, 1, 2, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

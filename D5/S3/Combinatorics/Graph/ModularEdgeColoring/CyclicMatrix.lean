@@ -282,8 +282,18 @@ def witness (k t : ℕ) (ht : 0 < t) (htk : t < k) : Witness k t (rParam k t) :=
       (rParam_lt ht htk).le (rParam_capacity ht htk)
 
 /-- The surplus is exactly the ceiling in the published lower bound. -/
-theorem sParam_ceiling {k t : ℕ} (ht : 0 < t) (htk : t < k) :
+theorem sParam_ceiling {k t : ℕ} (hle : t ≤ k) :
     (sParam k t : ℤ) = ⌈((t * (k - t) : ℕ) : ℚ) / ((2 * k - t : ℕ) : ℚ)⌉ := by
+  by_cases hz : t = 0
+  · subst t
+    simp [sParam, rParam]
+  by_cases he : t = k
+  · subst k
+    have hn : 2 * t - t = t := by omega
+    have hd : t * t / t = t := Nat.mul_div_cancel _ (by omega : 0 < t)
+    simp [sParam, rParam, hn, hd]
+  have ht : 0 < t := by omega
+  have htk : t < k := by omega
   have hden : ((2 * k - t : ℕ) : ℚ) ≠ 0 := by exact_mod_cast (by omega : 2 * k - t ≠ 0)
   have heq : ((t * (k - t) : ℕ) : ℚ) / ((2 * k - t : ℕ) : ℚ) =
       (t : ℚ) - ((k * t : ℕ) : ℚ) / ((2 * k - t : ℕ) : ℚ) := by
@@ -297,24 +307,23 @@ theorem sParam_ceiling {k t : ℕ} (ht : 0 < t) (htk : t < k) :
   rw [Int.natCast_div]
   omega
 
-theorem row_card {k t : ℕ} (htk : t < k) : Fintype.card (Rows k t) = 2 * k - t := by
+theorem row_card {k t : ℕ} : Fintype.card (Rows k t) = t + 2 * (k - t) := by
   simp [Rows]
-  omega
 
-theorem col_card {k t : ℕ} (ht : 0 < t) (htk : t < k) :
+theorem col_card {k t : ℕ} (htk : t ≤ k) :
     Fintype.card (Cols k t (rParam k t)) = k + sParam k t := by
-  have hr := rParam_lt ht htk
+  have hr : rParam k t ≤ t := by
+    unfold rParam
+    exact Nat.div_le_of_le_mul (Nat.mul_le_mul_right t (by omega))
   simp [Cols, sParam]
   omega
 
-/-- Total multiplicity is exactly 2k². -/
-private theorem total_sum {k t r : ℕ} (w : Witness k t r) (htk : t < k) :
-    ∑ x, ∑ c, w.matrix x c = 2 * k * k := by
+/-- Sum the high and low row multiplicities with natural subtraction. -/
+private theorem total_sum {k t r : ℕ} (w : Witness k t r) :
+    ∑ x, ∑ c, w.matrix x c = 2 * k * (t + (k - t)) := by
   rw [Fintype.sum_sum_type]
   simp [w.high_sum, w.low_sum]
-  calc
-    t * (2 * k) + 2 * (k - t) * k = 2 * k * (t + (k - t)) := by ring
-    _ = 2 * k * k := by rw [show t + (k - t) = k by omega]
+  ring
 
 /-- Every row respects capacity, as required for regular padding. -/
 private theorem Witness.row_capacity {k t r : ℕ} (w : Witness k t r) (x : Rows k t) :
@@ -342,34 +351,25 @@ theorem Witness.intMatrix_col {k t r : ℕ} (w : Witness k t r) (c) :
   rw [← Nat.cast_sum]
   exact_mod_cast w.capacity c
 
-theorem Witness.intMatrix_total {k t r : ℕ} (w : Witness k t r) (htk : t < k) :
-    ∑ x, ∑ c, w.intMatrix x c = (2 * k : ℤ) * k := by
+theorem Witness.intMatrix_total {k t r : ℕ} (w : Witness k t r) :
+    ∑ x, ∑ c, w.intMatrix x c = (2 * k : ℤ) * ((t + (k - t) : ℕ) : ℤ) := by
   unfold Witness.intMatrix
   simp_rw [← Nat.cast_sum]
-  exact_mod_cast total_sum w htk
-
-theorem row_card_ge {k t : ℕ} (htk : t < k) : k ≤ Fintype.card (Rows k t) := by
-  rw [row_card htk]
-  omega
-
-theorem col_card_ge {k t : ℕ} (ht : 0 < t) (htk : t < k) :
-    k ≤ Fintype.card (Cols k t (rParam k t)) := by
-  rw [col_card ht htk]
-  omega
+  exact_mod_cast total_sum w
 
 /-- Nonzero local multiplicities are all 1 modulo k. -/
-theorem Witness.entry_mod {k t r : ℕ} (w : Witness k t r) (hk : 2 ≤ k)
+theorem Witness.entry_mod {k t r : ℕ} (w : Witness k t r)
     (x : Rows k t) (c : Cols k t r) (h : 0 < w.matrix x c) :
-    w.matrix x c % k = 1 := by
+    w.matrix x c % k = 1 % k := by
   cases x with
   | inl a =>
     by_cases hc : c = Sum.inl a
     · subst c
-      rw [w.high_heavy, Nat.add_mod, Nat.mod_self, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (by omega : 1 < k)]
+      rw [w.high_heavy, Nat.add_mod, Nat.mod_self, zero_add, Nat.mod_mod]
     · have hle := w.high_other a c hc
-      rw [show w.matrix (.inl a) c = 1 by omega, Nat.mod_eq_of_lt (by omega : 1 < k)]
+      rw [show w.matrix (.inl a) c = 1 by omega]
   | inr b =>
     have hle := w.low_entry b c
-    rw [show w.matrix (.inr b) c = 1 by omega, Nat.mod_eq_of_lt (by omega : 1 < k)]
+    rw [show w.matrix (.inr b) c = 1 by omega]
 
 end GuoWu52

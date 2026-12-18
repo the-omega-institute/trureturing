@@ -348,11 +348,19 @@ private theorem injOn_projectedEdges {R' C' : Type*} (σ : R ⊕ R' ≃ C ⊕ C'
     cases Sum.inl.inj (σ.injective (hij.trans hij'.symm))
     rfl
 
+private theorem card_ge_of_line_cap {α : Type*} [Fintype α] {d k : ℕ}
+    (hd : 0 < (d : ℤ)) (s : α → ℤ) (hcap : ∀ x, s x ≤ (d : ℤ))
+    (htotal : ∑ x, s x = (d : ℤ) * k) : k ≤ Fintype.card α := by
+  have hle : (d : ℤ) * k ≤ (d : ℤ) * Fintype.card α := calc
+    _ = ∑ x, s x := htotal.symm
+    _ ≤ ∑ _ : α, (d : ℤ) := sum_le_sum fun x _ => hcap x
+    _ = _ := by simp [mul_comm]
+  exact_mod_cast le_of_mul_le_mul_left hle hd
+
 /-- Decompose the padded matrix and project its perfect matchings. The
 resulting size-`k` matchings recover every original cell multiplicity.
-Every original row of weight `d` appears in every projected matching. -/
+Every original row or column of weight `d` appears in every projected matching. -/
 theorem exists_projected_matchings [DecidableEq R] [DecidableEq C] (M : Matrix R C ℤ) (d k : ℕ)
-    (hkR : k ≤ Fintype.card R) (hkC : k ≤ Fintype.card C)
     (hnonneg : ∀ i j, 0 ≤ M i j)
     (hrow : ∀ i, ∑ j, M i j ≤ (d : ℤ))
     (hcol : ∀ j, ∑ i, M i j ≤ (d : ℤ))
@@ -362,8 +370,24 @@ theorem exists_projected_matchings [DecidableEq R] [DecidableEq C] (M : Matrix R
       (∀ a, Set.InjOn Prod.fst (↑(E a) : Set (R × C)) ∧
         Set.InjOn Prod.snd (↑(E a) : Set (R × C))) ∧
       (∀ i j, M i j = ((univ.filter fun a => (i, j) ∈ E a).card : ℤ)) ∧
-      (∀ i, (∑ j, M i j) = (d : ℤ) → ∀ a, ∃ j, (i, j) ∈ E a) := by
+      (∀ i, (∑ j, M i j) = (d : ℤ) → ∀ a, ∃ j, (i, j) ∈ E a) ∧
+      (∀ j, (∑ i, M i j) = (d : ℤ) → ∀ a, ∃ i, (i, j) ∈ E a) := by
   classical
+  by_cases hd : d = 0
+  · subst d
+    simp only [Nat.cast_zero, zero_mul] at htotal
+    have hzero (i : R) (j : C) : M i j = 0 := by
+      have hz : ∑ j', M i j' = 0 :=
+        (sum_eq_zero_iff_of_nonneg (fun i' _ => sum_nonneg fun j' _ => hnonneg i' j')).mp
+          htotal i (mem_univ i)
+      exact (sum_eq_zero_iff_of_nonneg (fun j' _ => hnonneg i j')).mp hz j (mem_univ j)
+    refine ⟨Fin.elim0, fun a => Fin.elim0 a, fun a => Fin.elim0 a, ?_,
+      fun _ _ a => Fin.elim0 a, fun _ _ a => Fin.elim0 a⟩
+    intro i j
+    simp [hzero]
+  have hdpos : 0 < (d : ℤ) := by exact_mod_cast Nat.pos_of_ne_zero hd
+  have hkR := card_ge_of_line_cap hdpos (fun i => ∑ j, M i j) hrow htotal
+  have hkC := card_ge_of_line_cap hdpos (fun j => ∑ i, M i j) hcol (sum_comm.trans htotal)
   obtain ⟨P, hreal, hdummy, hPnonneg, hProw, hPcol⟩ :=
     exists_padded_matrix M d k hkR hkC hnonneg hrow hcol htotal
   obtain ⟨hcardR, hcardC⟩ := card_padded_sides k hkR hkC
@@ -382,7 +406,7 @@ theorem exists_projected_matchings [DecidableEq R] [DecidableEq C] (M : Matrix R
     simp [Equiv.toPEquiv_apply] at hentry
   refine ⟨fun a => projectedEdges (σ a),
     fun a => card_projectedEdges_of_zero_dummy_block k hkR P hdummy (σ a) (hsupport a),
-    fun a => injOn_projectedEdges (σ a), ?_, ?_⟩
+    fun a => injOn_projectedEdges (σ a), ?_, ?_, ?_⟩
   · intro i j
     have hcell := int_apply_eq_card_filter_of_sum_permMatrix π hsum
       (Sum.inl i) (e.symm (Sum.inl j))
@@ -402,11 +426,22 @@ theorem exists_projected_matchings [DecidableEq R] [DecidableEq C] (M : Matrix R
     cases h : σ a (Sum.inl i) with
     | inl j => exact ⟨j, (mem_projectedEdges _ _ _).mpr h⟩
     | inr j =>
-      have hle : P (Sum.inl i) (Sum.inr j) ≤
-          ∑ j' : Fin (Fintype.card R - k), P (Sum.inl i) (Sum.inr j') :=
-        single_le_sum (fun j' _ => hPnonneg _ (Sum.inr j')) (mem_univ j)
-      rw [hsumDummy] at hle
-      exact (hsupport a (Sum.inl i) (h ▸ le_antisymm hle (hPnonneg _ _))).elim
+      have hz := (sum_eq_zero_iff_of_nonneg (fun j' _ => hPnonneg (Sum.inl i) (Sum.inr j'))).mp
+        hsumDummy j (mem_univ j)
+      exact (hsupport a (Sum.inl i) (h ▸ hz)).elim
+  · intro j hj a
+    have hsumDummy : ∑ i : Fin (Fintype.card C - k), P (Sum.inr i) (Sum.inl j) = 0 := by
+      have hp := hPcol (Sum.inl j)
+      rw [Fintype.sum_sum_type] at hp
+      simp only [hreal, hj] at hp
+      omega
+    have hpre := (σ a).apply_symm_apply (Sum.inl j)
+    cases h : (σ a).symm (Sum.inl j) with
+    | inl i => exact ⟨i, (mem_projectedEdges _ _ _).mpr (h ▸ hpre)⟩
+    | inr i =>
+      have hz := (sum_eq_zero_iff_of_nonneg (fun i' _ => hPnonneg (Sum.inr i') (Sum.inl j))).mp
+        hsumDummy i (mem_univ i)
+      exact (hsupport a (Sum.inr i) ((h ▸ hpre).symm ▸ hz)).elim
 
 end RegularPadding
 end Matrix

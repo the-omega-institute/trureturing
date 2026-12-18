@@ -23,35 +23,21 @@ internal sealed class CyclicMatrixDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The increment t − r equals the ceiling of the rational number t(k − t)/(2k − t)."))),
+                    Paragraph(Text("For 0 ≤ t ≤ k, the increment t − r equals the ceiling of the rational quotient t(k − t)/(2k − t). At t = 0 and t = k the increment is zero, including k = t = 0 under Lean’s division-by-zero convention."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cyclicmatrix-3-row-card"),
                 DeclarationHandle.Create(Owner + "row_card"), H("Number of rows"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("There are t high rows and twice k − t low rows, giving 2k − t rows."))),
+                    Paragraph(Text("For all natural k and t there are t high rows and 2(k − t) low rows, with subtraction truncated at zero. The total is t + 2(k − t), which equals 2k − t when t ≤ k."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cyclicmatrix-4-col-card"),
                 DeclarationHandle.Create(Owner + "col_card"), H("Number of colors"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("The t distinguished and k − r ordinary columns give k + s colors."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("cyclicmatrix-5-row-card-ge"),
-                DeclarationHandle.Create(Owner + "row_card_ge"), H("Row count for regular padding"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("The rows contain at least k distinct indices."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("cyclicmatrix-6-col-card-ge"),
-                DeclarationHandle.Create(Owner + "col_card_ge"), H("Column count for regular padding"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("The columns contain at least k distinct indices."))),
+                    Paragraph(Text("For t ≤ k, the t distinguished and k − r ordinary columns give k + s colors. At t = 0 and t = k the count is k. For k = 2 and t = 3 there are three columns while k + s is two."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cyclicmatrix-7-intmatrix-nonneg"),
                 DeclarationHandle.Create(Owner + "intMatrix_nonneg"), H("Nonnegative multiplicities"),
@@ -79,14 +65,14 @@ internal sealed class CyclicMatrixDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Adding t high row sums and 2(k − t) low row sums gives 2k²."))),
+                    Paragraph(Text("The t high rows contribute 2k each and the 2(k − t) low rows contribute k each. With natural subtraction the total is 2k(t + (k − t)) for every k and t. It equals 2k² when t ≤ k."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cyclicmatrix-11-entry-mod"),
                 DeclarationHandle.Create(Owner + "entry_mod"), H("Modular multiplicities"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Every positive entry is 1 or k + 1."))),
+                    Paragraph(Text("Every positive entry is 1 or k + 1 and satisfies entry % k = 1 % k for every natural modulus k."))),
                 DescribeRole.Theorem)
         ),
         [

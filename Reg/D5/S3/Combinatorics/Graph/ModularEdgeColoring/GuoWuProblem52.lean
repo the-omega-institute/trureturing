@@ -44,7 +44,7 @@ private theorem rejects : ¬ arena.Law rejected := by
   obtain ⟨G, _, hbip, _, hX, hY, hA, hAX, hdeg, _, hleast⟩ := h 2 1 (by decide) (by decide)
   obtain ⟨φ, hφ⟩ := hleast.1
   have bound := GuoWu.bipartite_lower_bound (k := 2) (t := 1) φ (X 2 1) (Y 2 1) (A 2 1)
-    (by decide) (by decide) hX hY hA hAX hbip (fun v _ => hdeg v)
+    (by decide) hX hY hA hAX hbip (fun v _ => hdeg v)
     (fun v hv => by
       rw [hdeg, ite_eq_right]
       intro hvA

@@ -34,7 +34,6 @@ private abbrev arena.{u, v} : Arena where
   signature := signature.{u, v}
   Law readout := ∀ {R : Type u} {C : Type v} [Fintype R] [Fintype C] [DecidableEq R] [DecidableEq C]
       (M : Matrix R C ℤ) (d k : ℕ),
-    k ≤ Fintype.card R → k ≤ Fintype.card C →
     (∀ i j, 0 ≤ M i j) → (∀ i, ∑ j, M i j ≤ (d : ℤ)) →
     (∀ j, ∑ i, M i j ≤ (d : ℤ)) → (∑ i, ∑ j, M i j) = (d : ℤ) * k →
     ∃ E : Fin d → Finset (R × C),
@@ -42,7 +41,8 @@ private abbrev arena.{u, v} : Arena where
       (∀ a, Set.InjOn Prod.fst (↑(E a) : Set (R × C)) ∧
         Set.InjOn Prod.snd (↑(E a) : Set (R × C))) ∧
       (∀ i j, M i j = ((univ.filter fun a => (i, j) ∈ E a).card : ℤ)) ∧
-      (∀ i, (∑ j, M i j) = (d : ℤ) → ∀ a, ∃ j, (i, j) ∈ E a)
+      (∀ i, (∑ j, M i j) = (d : ℤ) → ∀ a, ∃ j, (i, j) ∈ E a) ∧
+      (∀ j, (∑ i, M i j) = (d : ℤ) → ∀ a, ∃ i, (i, j) ∈ E a)
 
 private def actual.{u, v} : Realization signature.{u, v} :=
   realize signature.{u, v} (fun _ _ edges => edges.card) (fun a => nomatch a)
@@ -53,7 +53,7 @@ private def rejected.{u, v} : Realization signature.{u, v} :=
 private theorem rejects.{u, v} : ¬ arena.{u, v}.Law rejected.{u, v} := by
   intro h
   let M : Matrix (ULift.{u} Unit) (ULift.{v} Unit) ℤ := 0
-  obtain ⟨_, card, _⟩ := h M 1 0 (Nat.zero_le _) (Nat.zero_le _)
+  obtain ⟨_, card, _⟩ := h M 1 0
     (by intro i j; simp [M]) (by intro i; simp [M]) (by intro j; simp [M]) (by simp [M])
   exact (by decide : ¬ 1 = 0) (card 0)
 
@@ -98,7 +98,7 @@ def registration.{u, v} :
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

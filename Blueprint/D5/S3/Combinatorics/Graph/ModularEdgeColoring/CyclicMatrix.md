@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.sPar
 
 *Commentary.*
 
-The increment t − r equals the ceiling of the rational number t(k − t)/(2k − t).
+For 0 ≤ t ≤ k, the increment t − r equals the ceiling of the rational quotient t(k − t)/(2k − t). At t = 0 and t = k the increment is zero, including k = t = 0 under Lean’s division-by-zero convention.
 
 **Theorem 1.3 (Number of rows).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.row_
 
 *Commentary.*
 
-There are t high rows and twice k − t low rows, giving 2k − t rows.
+For all natural k and t there are t high rows and 2(k − t) low rows, with subtraction truncated at zero. The total is t + 2(k − t), which equals 2k − t when t ≤ k.
 
 **Theorem 1.4 (Number of colors).**
 
@@ -50,33 +50,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.col_
 
 *Commentary.*
 
-The t distinguished and k − r ordinary columns give k + s colors.
+For t ≤ k, the t distinguished and k − r ordinary columns give k + s colors. At t = 0 and t = k the count is k. For k = 2 and t = 3 there are three columns while k + s is two.
 
-**Theorem 1.5 (Row count for regular padding).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.row_card_ge`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.row_card_ge` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The rows contain at least k distinct indices.
-
-**Theorem 1.6 (Column count for regular padding).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.col_card_ge`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.col_card_ge` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The columns contain at least k distinct indices.
-
-**Theorem 1.7 (Nonnegative multiplicities).**
+**Theorem 1.5 (Nonnegative multiplicities).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_nonneg`
 
@@ -88,7 +64,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intM
 
 The entries of the integer matrix are natural multiplicities.
 
-**Theorem 1.8 (Row capacity).**
+**Theorem 1.6 (Row capacity).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_row`
 
@@ -100,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intM
 
 The high and low row sums are respectively 2k and k.
 
-**Theorem 1.9 (Column capacity).**
+**Theorem 1.7 (Column capacity).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_col`
 
@@ -112,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intM
 
 A distinguished column gets one heavy contribution of k, exactly r high-row incidences and at most the ceiling of the average low-row load. An ordinary column has at most one occurrence per row.
 
-**Theorem 1.10 (Total multiplicity).**
+**Theorem 1.8 (Total multiplicity).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_total`
 
@@ -122,9 +98,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intM
 
 *Commentary.*
 
-Adding t high row sums and 2(k − t) low row sums gives 2k².
+The t high rows contribute 2k each and the 2(k − t) low rows contribute k each. With natural subtraction the total is 2k(t + (k − t)) for every k and t. It equals 2k² when t ≤ k.
 
-**Theorem 1.11 (Modular multiplicities).**
+**Theorem 1.9 (Modular multiplicities).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.entry_mod`
 
@@ -134,18 +110,16 @@ Lean statement: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.entr
 
 *Commentary.*
 
-Every positive entry is 1 or k + 1.
+Every positive entry is 1 or k + 1 and satisfies entry % k = 1 % k for every natural modulus k.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.col_card`
-- Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.col_card_ge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.entry_mod`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_col`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_nonneg`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_row`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.intMatrix_total`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.row_card`
-- Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.row_card_ge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.sParam_ceiling`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ModularEdgeColoring/CyclicMatrix.witness`

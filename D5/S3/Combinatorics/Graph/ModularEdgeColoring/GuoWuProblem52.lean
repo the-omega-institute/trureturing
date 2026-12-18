@@ -202,7 +202,7 @@ private theorem sParam_eq_ceilDiv {k t : ℕ} (ht : 0 < t) (htk : t < k) :
   have hdq : 0 < ((2 * k - t : ℕ) : ℚ) := by exact_mod_cast hd
   have hle (s : ℕ) : sParam k t ≤ s ↔ t * (k - t) ≤ (2 * k - t) * s := by
     have hcast : sParam k t ≤ s ↔ (sParam k t : ℤ) ≤ (s : ℤ) := by norm_cast
-    rw [hcast, sParam_ceiling ht htk, Int.ceil_le, Int.cast_natCast, div_le_iff₀ hdq]
+    rw [hcast, sParam_ceiling htk.le, Int.ceil_le, Int.cast_natCast, div_le_iff₀ hdq]
     rw [mul_comm (s : ℚ), ← Nat.cast_mul, Nat.cast_le]
   apply le_antisymm
   · exact (hle _).2 ((ceilDiv_le_iff_le_mul hd).1 le_rfl)
@@ -212,7 +212,7 @@ private theorem sParam_eq_ceilDiv {k t : ℕ} (ht : 0 < t) (htk : t < k) :
 private def ceilingPaletteEquiv {k t : ℕ} (ht : 0 < t) (htk : t < k) :
     Cols k t (rParam k t) ≃ Fin (ceilingPalette k t) :=
   finSumFinEquiv.trans (finCongr (by
-    have hcard := col_card ht htk
+    have hcard := col_card htk.le
     simpa [Cols, ceilingPalette, sParam_eq_ceilDiv ht htk] using hcard))
 
 /-- The cyclic matrix is realized by one size-`k` matching for each vertex of `Y`. -/
@@ -224,10 +224,11 @@ private theorem exists_cyclic_matchings {k t : ℕ} (ht : 0 < t) (htk : t < k) :
       (∀ x c, (univ.filter fun y => (x, c) ∈ E y).card = (witness k t ht htk).matrix x c) ∧
       (∀ (a : Fin t) y, ∃ c, (Sum.inl a, c) ∈ E y) := by
   let w := witness k t ht htk
-  obtain ⟨E, hcard, hinj, hentries, hfull⟩ :=
+  have htotal := w.intMatrix_total
+  rw [show t + (k - t) = k by omega] at htotal
+  obtain ⟨E, hcard, hinj, hentries, hfull, _⟩ :=
     Matrix.RegularPadding.exists_projected_matchings w.intMatrix (2 * k) k
-      (row_card_ge htk) (col_card_ge ht htk) w.intMatrix_nonneg
-      w.intMatrix_row w.intMatrix_col (w.intMatrix_total htk)
+      w.intMatrix_nonneg w.intMatrix_row w.intMatrix_col htotal
   refine ⟨E, hcard, hinj, ?_, ?_⟩
   · intro x c
     exact Int.ofNat_inj.mp (hentries x c).symm
@@ -237,7 +238,10 @@ private theorem exists_cyclic_matchings {k t : ℕ} (ht : 0 < t) (htk : t < k) :
     rw [← Nat.cast_sum, w.high_sum]
 
 private theorem X_card {k t : ℕ} (htk : t < k) : (X k t).card = 2 * k - t := by
-  simpa [X] using row_card htk
+  calc
+    (X k t).card = Fintype.card (Rows k t) := by simp [X]
+    _ = t + 2 * (k - t) := row_card
+    _ = 2 * k - t := by omega
 
 private theorem Y_card (k t : ℕ) : (Y k t).card = 2 * k := by simp [Y]
 
@@ -344,10 +348,10 @@ theorem problem52_sharp_bipartite (k t : ℕ) (ht : 0 < t) (htk : t < k) :
     rw [← hc]
     cases v with
     | inl x =>
-      rw [hleft, Nat.mod_eq_of_lt (show 1 < k by omega)]
+      rw [hleft]
       by_cases hx : w.matrix x c = 0
       · exact Or.inl hx
-      · exact Or.inr (w.entry_mod hk x c (Nat.pos_of_ne_zero hx))
+      · exact Or.inr (w.entry_mod x c (Nat.pos_of_ne_zero hx))
     | inr y =>
       have hle : (GuoWu.colorClass φ (palette c)).degree (.inr y) ≤ 1 :=
         matchingColor_degree_right_le_one E palette defaultColor hrow hcol y c
@@ -357,7 +361,7 @@ theorem problem52_sharp_bipartite (k t : ℕ) (ht : 0 < t) (htk : t < k) :
   refine ⟨G, hconnected, hbip, parts_cover k t, X_card htk, Y_card k t, A_card k t,
     A_subset_X k t, hdeg, no_internal_edges_left G hbip, ⟨⟨φ, hmod⟩, ?_⟩⟩
   rintro q ⟨ψ, hψ⟩
-  exact GuoWu.bipartite_lower_bound ψ (X k t) (Y k t) (A k t) hk htk
+  exact GuoWu.bipartite_lower_bound ψ (X k t) (Y k t) (A k t) hk
     (X_card htk) (Y_card k t) (A_card k t) (A_subset_X k t) hbip
     (fun v _ => hdeg v) (fun v hv => by
       have hn : v ∉ A k t := fun ha =>
