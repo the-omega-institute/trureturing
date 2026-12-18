@@ -4,7 +4,7 @@ import D5.S3.Quantum.Recovery.ProjectiveTwist.DoubleSwapScale
 import Mathlib.Algebra.Field.ULift
 import Mathlib.Order.ULift
 
-/-! Source-bound observations of the cross coefficient and literal residual. -/
+/-! Source-bound observations of ratio reciprocity and the literal residual. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,55 +23,55 @@ local instance : IsStrictOrderedRing Scalar.{u} :=
   Function.Injective.isStrictOrderedRing ULift.down rfl rfl (fun _ _ => rfl)
     (fun _ _ => rfl) Iff.rfl Iff.rfl
 
-private abbrev CenterParams := Σ R : Type u, Σ _ : Field R, R
+private abbrev RatioParams := Σ R : Type u, Σ _ : Field R, R
 
-private abbrev centerSignature : Signature :=
-  Reg.Support.UniverseSingleReadout.signature CenterParams.{u} (fun p => p.1) (fun p => p.1)
+private abbrev ratioSignature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature RatioParams.{u} (fun p => p.1) (fun p => p.1)
 
-private def centerActual : Realization centerSignature.{u} :=
-  realize centerSignature (fun _ p z =>
+private def ratioActual : Realization ratioSignature.{u} :=
+  realize ratioSignature (fun _ p j =>
     letI := p.2.1
-    4 * p.2.2 * z) (fun e => nomatch e)
+    p.2.2 * j) (fun e => nomatch e)
 
-private def centerBad : Realization centerSignature.{u} :=
-  realize centerSignature (fun _ p _ =>
+private def ratioBad : Realization ratioSignature.{u} :=
+  realize ratioSignature (fun _ p _ =>
     letI := p.2.1
-    (-5 / 4 : p.1)) (fun e => nomatch e)
+    (1 : p.1)) (fun e => nomatch e)
 
-abbrev centerArena : Arena where
-  signature := centerSignature.{u}
+abbrev ratioArena : Arena where
+  signature := ratioSignature.{u}
   Law F := ∀ {R : Type u} [f : Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (U V z w r j : R)
     (_hU : 1/4<U) (_hU1 : U<1) (_hV : 1/4<V) (_hV1 : V<1)
     (_hw : 0<w) (_hz : w+1/2<z)
-    (_hw2 : w^2=(1-U)*(1-V)) (_hr : 0<r) (_hrj : r*j=1),
+    (_hw2 : w^2=(1-U)*(1-V)) (_hr : 0<r) (_hrj : F.readout () ⟨R, f, r⟩ j=1),
     let a := 1-4*U^2
     let m := 1-4*V^2
     let b := 4*U^2*(1-U)
     let n := 4*V^2*(1-V)
-    let c := F.readout () ⟨R, f, w⟩ z
+    let c := 4*w*z
     let d := w*(3*z^2+w^2-4*z)
     ¬ (d^2-b*r*n*j=0 ∧ 2*c*d-a*n*j-b*r*m=0 ∧ c^2-a*m=0)
 
-private theorem centerBadFails : ¬ centerArena.{u}.Law centerBad := by
+private theorem ratioBadFails : ¬ ratioArena.{u}.Law ratioBad := by
   intro h
-  have hbad := h (3/4 : Scalar.{u}) (3/4) (7/4) (1/4) 1 1
+  have hbad := h (3/4 : Scalar.{u}) (3/4) (5/4) (1/4) (1/9) (1/9)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num [ratioBad, realize])
   apply hbad
-  norm_num [centerBad, realize]
+  norm_num [ratioBad, realize]
 
-def centerFamily : Registration centerArena.{u} (type_of% @physicalScalePolynomial.{u}) where
-  actual := centerActual
+def ratioFamily : Registration ratioArena.{u} (type_of% @physicalScalePolynomial.{u}) where
+  actual := ratioActual
   bridge := Iff.rfl
-  variation := ⟨physicalScalePolynomial, centerBad, centerBadFails⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ centerBadFails
+  variation := ⟨physicalScalePolynomial, ratioBad, ratioBadFails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ ratioBadFails
   dependence := by
     intro _
     refine ⟨⟨Scalar.{u}, inferInstance, 1⟩, 0, 1, ?_⟩
-    norm_num [centerActual, realize]
+    norm_num [ratioActual, realize]
 
-private abbrev ResidualParams := Σ R : Type u, Σ _ : Field R, R × R × R × R × R × R
+private abbrev ResidualParams := Σ R : Type u, Σ _ : Field R, Σ _ : R, Σ _ : R, Σ _ : R, Σ _ : R, Σ _ : R, R
 
 private abbrev residualSignature : Signature :=
   Reg.Support.UniverseSingleReadout.signature ResidualParams.{u} (fun p => p.1) (fun p => p.1)
@@ -121,21 +121,21 @@ def residualFamily : Registration residualArena.{u}
     refine ⟨⟨Scalar.{u}, inferInstance, 3/4, 3/4, 5/8, 3/8, 1, 1⟩, 0, 16/21, ?_⟩
     norm_num [residualActual, realize, physicalResidual, physicalDeficit]
 
-def centerRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@physicalScalePolynomial.{u}) (Realization centerSignature.{u}) Unit Unit where
+def ratioRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@physicalScalePolynomial.{u}) (Realization ratioSignature.{u}) Unit Unit where
   unitName :=
     `D5.S3.Quantum.Recovery.ProjectiveTwist.DoubleSwapScale.physicalScalePolynomial.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Recovery.ProjectiveTwist.DoubleSwapScale.centerFamily
+  realizationName := `Reg.D5.S3.Quantum.Recovery.ProjectiveTwist.DoubleSwapScale.ratioFamily
   realizationSource := none
   generated := false
-  arena := .source ⟨centerArena⟩
-  objectArena := .source ⟨centerArena⟩
+  arena := .source ⟨ratioArena⟩
+  objectArena := .source ⟨ratioArena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source centerArena ⟨centerFamily⟩
+  realization := .source ratioArena ⟨ratioFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize centerSignature centerActual.readout centerActual.anchor)
+  readout := some (realize ratioSignature ratioActual.readout ratioActual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -143,13 +143,13 @@ def centerRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.Recovery.ProjectiveTwist.DoubleSwapScale
     definition := none
-    coordinates := #[0, 7]
+    coordinates := #[0, 8]
     readouts := #[{
       path := #[
         "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "value"]
-      stateBinder := 6
+        "body", "body", "domain", "fn", "arg"]
+      stateBinder := 9
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
