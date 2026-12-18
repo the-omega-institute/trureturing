@@ -326,7 +326,7 @@ theorem twoDiscSet_invariant (τ : ℂ) {d r : ℝ} (hd1 : d < 1) (hr : 0 < r)
     · exact hE0 _ hk
 
 /-- `h^[k] c₀ - p = τ ^ k * (c₀ - p)` for the fixed point `p = 2 / (1 - τ)` of `h`. -/
-private theorem iter_sub_fix (τ c0 : ℂ) (hτ1 : τ ≠ 1) (k : ℕ) :
+theorem iter_sub_fix (τ c0 : ℂ) (hτ1 : τ ≠ 1) (k : ℕ) :
     (fun s : ℂ => τ * s + 2)^[k] c0 - 2 / (1 - τ) = τ ^ k * (c0 - 2 / (1 - τ)) := by
   have h1 : (1 : ℂ) - τ ≠ 0 := sub_ne_zero.mpr (Ne.symm hτ1)
   induction k with
