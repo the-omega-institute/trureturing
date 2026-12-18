@@ -25,14 +25,19 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                 "Why 1/2 is special (hand derivation, not compiled in this repository). In the " +
                 "coordinate x = 1 / (1 + t), at lam = 1/2 the left map becomes x -> (x + 1) / 2 " +
                 "and the right map becomes x -> x / 2, and the root t = 1 becomes x = 1/2. " +
-                "Starting from 1/2 and applying the two halvings gives exactly the dyadic points " +
-                "j / 2^k of the open unit interval, so the vertices are the slopes t with " +
+                "Applying x -> x / 2 or x -> (x + 1) / 2 prepends the binary digit 0 or 1 to the " +
+                "expansion of x, and 1/2 has the expansion 0.1; so the orbit of 1/2 consists of " +
+                "the finite binary expansions ending in the digit 1, that is the dyadic points " +
+                "j / 2^k of the open unit interval, and the vertices are the slopes t with " +
                 "1 + t = 2^k / j for 0 < j < 2^k, that is t j = 2^k - j. " +
-                "The constant 1/2 is also the only constant at which the two generating maps " +
-                "have a common fixed point: the nonzero fixed point of the left map is (lam - 1) " +
-                "/ lam and the fixed point of the right map is lam / (lam - 1); they are equal " +
-                "exactly when (lam - 1)^2 = lam^2, that is lam = 1/2, and the common fixed point " +
-                "is t = -1, where the coordinate x = 1 / (1 + t) is undefined.")),
+                "For lam != 0 and lam != 1 in a field of characteristic other than two, the " +
+                "nonzero fixed point of the left map is (lam - 1) / lam and the fixed point of " +
+                "the right map is lam / (lam - 1); they coincide exactly when (lam - 1)^2 = " +
+                "lam^2, that is lam = 1/2, and then both equal -1, where the coordinate x = 1 / " +
+                "(1 + t) is undefined. " +
+                "At lam = 1/2 the right map is t -> 1 + 2 t and the left map is t -> t / (t + 2), " +
+                "with derivative 2 / (t + 2)^2; both maps have multiplier 2 at the common fixed " +
+                "point -1.")),
             Describe.Lean(
                 DescribeId.Create("edge-half-iff"),
                 DeclarationHandle.Create(Module + "edgeVertex_half_iff"),
@@ -48,22 +53,40 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                         "existence statement (a) alone. " +
                         "In characteristic two the constant 2^(-1) is 0 under the field " +
                         "convention 0^(-1) = 0; the left map is then constantly 0 and the right " +
-                        "map constantly 1, so the vertices are 1 and 0. The existence statement " +
-                        "(a) holds there for every t, with k = 2 and j = 2, since t * 2 = 0 = " +
-                        "4 - 2. So (b) cannot be dropped: in a field of characteristic two with " +
-                        "an element t other than 0 and 1, such as the field with four " +
-                        "elements, (a) holds and t is not a vertex (consequence of the compiled " +
-                        "theorem plus the one-line computation above; hand derivation, not " +
-                        "compiled in this repository).")),
+                        "map constantly 1, so the vertices are 1 and 0.")),
+                    Paragraph(Text(
+                        "Necessity of each condition (hand derivations, not compiled in this " +
+                        "repository; the three examples below were also checked by a Lean " +
+                        "compilation against this module outside the repository). " +
+                        "The bound j < 2^k cannot be dropped: over the rationals t = -1/2 with " +
+                        "k = 1 and j = 4 satisfies 0 < j and t j = -2 = 2^k - j, while -1/2 is " +
+                        "not a vertex, since at a positive constant every vertex in an ordered " +
+                        "field is positive (frozen theorem pos_of_edgeVertex). " +
+                        "Condition (b) cannot be dropped: in characteristic two the existence " +
+                        "statement (a) holds for every t, with k = 2 and j = 2, since t * 2 = 0 = " +
+                        "4 - 2; so in a field of characteristic two with an element t other than " +
+                        "0 and 1, such as the field with four elements, (a) holds and t is not a " +
+                        "vertex. " +
+                        "The condition 0 < j is redundant: the existence statement without it is " +
+                        "equivalent to (a) in every field. With j = 0 the equation reads 0 = " +
+                        "2^k, which fails when 2 != 0, and when 2 = 0 the statement (a) holds " +
+                        "for every t with k = 2 and j = 2. It is kept because it strengthens the " +
+                        "forward direction: every vertex then has a witness with j != 0, which in " +
+                        "characteristic zero gives the form t = (2^k - j) / j.")),
                     Paragraph(Text(
                         "Form of the equation. It is written t j = 2^k - j and not t = (2^k - j) " +
                         "/ j. In a field of positive characteristic the natural number j can be " +
                         "0 in the field, and the quotient form would then need a side condition. " +
-                        "The value 2^k - j can vanish as well; then t = 0 satisfies the " +
-                        "equation, " +
-                        "and 0 is indeed a vertex: it arises from a vertex s with 1 + s / 2 = 0, " +
-                        "where the left map divides by zero and gives 0 under the field " +
-                        "convention. " +
+                        "The value 2^k - j can vanish as well, and then the equation says t = 0. " +
+                        "In characteristic two, 0 is the left child of the root. In odd " +
+                        "characteristic p, 0 is a vertex by the theorem, and two one-step " +
+                        "computations exhibit it (hand derivation, not compiled in this " +
+                        "repository): the right map t -> 1 + 2 t sends -1/2 to 0, and the left " +
+                        "map sends -2 to 0, because its denominator 1 + (-2) / 2 vanishes and " +
+                        "division by zero gives 0 under the field convention. Both -1/2 and -2 " +
+                        "are vertices by the theorem: t j = 2^k - j reads (1 + t) j = 2^k, which " +
+                        "is solved by j the residue modulo p of 2^(k+1), respectively of -2^k, " +
+                        "and this residue lies strictly between 0 and 2^k once 2^k > p. " +
                         "The parity of j is not restricted: when 2 != 0 an even j can be halved " +
                         "together with k, while in characteristic two the slope 0 has no odd j.")),
                     Paragraph(Text(
@@ -91,22 +114,32 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                         "every odd integer divides, so t.num + t.den has no odd prime factor and " +
                         "is a power of 2 (hand derivation). " +
                         "The converse, that all these slopes are vertices, and the statement " +
-                        "over " +
-                        "every field are what this module adds. " +
+                        "over every field are what this module adds. " +
                         "The corollary over the rationals, t is a vertex at 1/2 if and only if 0 " +
                         "< t and t.num + t.den = 2^k for some k, is a hand derivation and not a " +
                         "declaration: reducing t = (2^k - j) / j gives numerator plus " +
-                        "denominator " +
-                        "2^k / gcd(2^k, j). " +
-                        "Together with edgeVertex_one_iff this is the second constant with a " +
-                        "complete classification.")),
+                        "denominator 2^k / gcd(2^k, j). " +
+                        "With this theorem, lam = 1/2 is the second nonzero constant with a " +
+                        "compiled closed-form classification of the vertices; the other is lam = " +
+                        "1 (edgeVertex_one_iff). " +
+                        "The degenerate constants have the vertex set {0, 1}: over the " +
+                        "rationals at lam = 0 by a private lemma of EdgeSubdivision, and at lam " +
+                        "= -1 in every field by a hand derivation (the left map sends 1 to -1 / " +
+                        "(1 - 1) = 0 under the division convention, the right map sends 1 to 1 - " +
+                        "1 = 0, and 0 is fixed by the left map and sent to 1 by the right map). " +
+                        "For positive constants of ordered fields the frozen theorem " +
+                        "edgeVertex_iff_exists_iterate of EdgeBackward is an exact criterion " +
+                        "that decides each slope by reading it backward to 1; it is a criterion " +
+                        "per slope, not a closed form.")),
                     Paragraph(Text(
                         "Over prime fields. For each of the 302 odd primes p below 2000, the " +
                         "vertex set at the constant 1/2 in the field with p elements, computed " +
                         "as the closure of 1 under the two maps, is every element except -1 " +
-                        "(exact computation outside this repository, not compiled in this " +
-                        "repository). This is consistent with the theorem: t j = 2^k - j reads " +
-                        "(1 + t) j = 2^k, which has a solution exactly when t != -1.")),
+                        "(exact computation outside the repository, consistent with the " +
+                        "theorem). This is also a consequence of the theorem by a hand " +
+                        "derivation: t j = 2^k - j reads (1 + t) j = 2^k, which has no solution " +
+                        "for t = -1, and for t != -1 is solved by j the residue of 2^k / (1 + t) " +
+                        "modulo p, which is nonzero and below 2^k once 2^k > p.")),
                     Paragraph(Text(
                         "Registration. The registration reads the constant 2^(-1) of the " +
                         "statement as the inverse of the numeral 2. The rejected reading takes " +
@@ -116,16 +149,48 @@ internal sealed class EdgeHalfDocument : IScribeDocumentDefinition
                         "the registration of this theorem)."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "Literature. The statement is derived in this repository (repo-derived); no " +
-                "novelty is claimed. That the two halvings x -> x / 2 and x -> (x + 1) / 2 " +
-                "generate the dyadic points of the unit interval from 1/2 is classical " +
-                "bisection; the content here is that EdgeVertex at lam = 1/2 is conjugate to it " +
-                "and the statement over every field. " +
-                "The module EdgeBackward records, for the (p, q)-Calkin-Wilf tree of Mansour and " +
-                "Shattuck, that the Moebius map conjugating it at p = 1/lam, q = lam with the " +
-                "two maps of the edge subdivision degenerates at lam = 1/2, where it is " +
-                "constant; so that family does not cover this constant. No further sources were " +
-                "consulted for this module.")),
+                "Literature. Stance: repo-derived. The content compiled in this module is the " +
+                "classification over every field; the conjugacy with x -> x / 2 and x -> (x + " +
+                "1) / 2 is a hand derivation used as explanation. No source stating the " +
+                "classification was found in the scope below; no novelty is claimed, and not " +
+                "finding a statement in this scope does not show that none exists. " +
+                "Scope, with the extent read for each work. Mansour and Shattuck, Two further " +
+                "generalizations of the Calkin-Wilf tree, J. Combinatorics 2 (2011) 507-524: " +
+                "Sections 1 and 2 read in the text extracted from the publisher's PDF, and a " +
+                "word search of the whole text for dyadic points and binary expansions, with " +
+                "no hit; Definition 2.1 there gives the (p, q)-Calkin-Wilf tree with root 1/p " +
+                "in which a vertex a/b has the children pa / (pqa + b) and (pqa + b) / (pb), " +
+                "that is x -> p x / (1 + p q x) and x -> q x + 1/p, for p and q indeterminates " +
+                "or positive reals, and Section 2 states no vertex classification for " +
+                "numerical parameters other than the case p = 1 with integer q (Theorem 2.9 " +
+                "and the remark after it). " +
+                "Bates and Mansour, The q-Calkin-Wilf tree, J. Combin. Theory Ser. A 118 " +
+                "(2011) 1143-1151: abstract only, as given by search results. " +
+                "Nathanson, A forest of linear fractional transformations, arXiv:1401.0012, " +
+                "and Free monoids and forests of rational numbers, arXiv:1406.2054: abstracts " +
+                "only. Han, Masuda, Singh and Thiel, The (u,v)-Calkin-Wilf forest, " +
+                "arXiv:1411.1747: abstract only. Langeveld and Ralston, On a tree of rational " +
+                "functions related to continued fractions, arXiv:2512.11595: abstract only. " +
+                "Web searches for the orbit of 1/2 under x -> x / 2 and x -> (x + 1) / 2 and " +
+                "for a classification of a Calkin-Wilf type tree by dyadic points returned no " +
+                "source stating either. Within the extent read, none of these works states " +
+                "the classification of this module or the conjugacy above.")),
+            Paragraph(Text(
+                "Relation to the (p, q)-Calkin-Wilf tree (hand derivation, not compiled in " +
+                "this repository). For nonzero p and q, the fixed points of x -> p x / (1 + p q " +
+                "x) are 0 and (p - 1) / (p q), and for q != 1 the finite fixed point of x -> q " +
+                "x + 1/p is 1 / (p (1 - q)); the two maps share a fixed point exactly when p (1 " +
+                "- q) = 1, the shared point is then x = 1, and there the right map has " +
+                "multiplier q and the left map has multiplier p / (1 + p q)^2 = 1/p = 1 - q. " +
+                "A conjugation by a Moebius map sends a common fixed point to a common fixed " +
+                "point and preserves multipliers. At lam = 1/2 the two maps t -> t / (t + 2) " +
+                "and t -> 1 + 2 t have the single common fixed point -1 (their other fixed " +
+                "points are 0 and infinity), where both have multiplier 2. A Moebius " +
+                "conjugacy onto a (p, q) pair, in either order of the two maps, would need q = " +
+                "2 and 1 - q = 2, which is impossible for real or complex parameters. So the " +
+                "pair at lam = 1/2 is not Moebius-conjugate to any pair of that family; this " +
+                "agrees with EdgeBackward, where the Moebius map conjugating the two families " +
+                "at p = 1/lam, q = lam is constant at lam = 1/2.")),
             Paragraph(Text(
                 "Private lemmas and their consumers: the forward existence lemma, the reverse " +
                 "lemma for 2 != 0 and the characteristic-two lemma that every vertex is 0 or 1 " +
