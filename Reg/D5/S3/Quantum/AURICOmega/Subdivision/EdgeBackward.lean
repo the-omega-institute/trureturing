@@ -7,11 +7,12 @@ import Mathlib.Algebra.Field.ULift
 /-! Source-realized audits of the backward reading on an edge. The first registration reads the
 equation `(edgeBack lam)^[n] t = 1` in the disjunctive hypothesis of the hitting criterion; the
 rejected target `0` fails for the constant `0`, whose backward step sends the slope `2`, which is
-not a vertex, to the vertex `0`. The next three read the comparison `0 < lam` of the hypothesis;
-the rejected reading that is always true fails for the constant `0`, whose vertex `0` is fixed by
-the backward step. The registration of the test at any step of the reading reads the same
-comparison, and there the rejected reading fails for the constant `0` because the slope `2`, which
-is not a vertex, reads in one step to the vertex `0`. The field `Q`, the signature `signFamily`, the observation
+not a vertex, to the vertex `0`. The other four read the comparison `0 < lam` of the hypothesis,
+and the rejected reading that is always true fails for the constant `0`: for the characterization
+the vertex `0` never reads `1`; for the invariant-set exclusion the set `{0}` is closed under the
+backward step, misses `1` and contains the vertex `0`; for the cycle exclusion with `m = 0` the
+vertex `0` equals `lam`; for the test at any step the slope `2`, which is not a vertex, reads in
+one step to the vertex `0`. The field `Q`, the signature `signFamily`, the observation
 `EdgeSubdivision.Positive.actual` and its dependence are those of the edge subdivision
 registration. -/
 
