@@ -25,21 +25,19 @@ interval $[q,1-q]$. Fact 2.1 gives positive scaling of distance centers.
 Section 5, Theorems 5.3 and 5.6, establishes the inclusions of
 $[q,1/2-q]$ for $q\le1/4$ and of $q-q^n$ on the specified
 parameter ranges. Theorem 5.13 includes $[17/64,35/128]$ at
-$q=1/4$. Theorems 6.2 and 8.7 classify the middle parameter range
+$q=1/4$. Theorems 6.2 and 8.4 classify the middle parameter range
 $[0.276,0.474]$ by other methods. These results do not assert the
 small-ratio compact three-map equation proved here.
 
-For $0<q\le1/4$, the theorem
-`D5.S3.Topology.Measures.AdjointCantorvalDistance.upper_band_formula`
-uses the normalized even-gap complement. It identifies the upper band
-with an affine image of the unique nonempty compact fixed point of
-three maps and a connecting closed interval, and proves the exact
-greatest distance in the whole normalized center. This is partial
-progress on survey Problem 35. The complete classification below
-$1/2-q$ and the series-to-segment correspondence remain formalization
-obligations. The literal sequence in Problem 35 is $(q^n)_{n\ge1}$,
-whose total is $q/(1-q)$, so the stated normalized result uses
-the factor $q/(1-q)$ for literal distances.
+For $0<q\le1/4$,
+`D5.S3.Topology.Measures.AdjointCantorvalDistance.all_distance_formula`
+classifies the entire normalized center by a union of bands at scales
+$q^{2j}$. The upper band is an affine image of the unique nonempty
+compact fixed point of three maps and a connecting closed interval.
+The theorem `literal_all_distance_formula` in the same module proves
+the corresponding classification for the adjoint of the achievement
+set of $(q^n)_{n\ge1}$, with the scaling factor $q/(1-q)$. This
+computes the small-ratio part of survey Problem 35.
 
 The fixed preprint and its stated results provide the source scope.
 Publication priority beyond the screened material is unverified.

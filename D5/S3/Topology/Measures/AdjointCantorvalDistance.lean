@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The upper distance band of a geometric adjoint Cantorval is governed by odd-gap sums. -/
+   digest: The entire small-ratio distance center of a geometric adjoint Cantorval is a union of scaled bands. -/
 
 module
 
@@ -14,8 +14,8 @@ import Mathlib.Topology.Algebra.Group.Pointwise
 import Mathlib.Tactic
 
 /-! In the normalized geometric construction, odd-order gaps are filled and
-even-order open gaps are removed. The upper distance band reduces to sums of
-points in odd-order gaps. -/
+even-order open gaps are removed. The center is determined by side-copy scaling,
+symmetric truncations, the middle interval and sums from odd-order gaps. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -1070,6 +1070,339 @@ public theorem all_distance_formula (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 4) :
         change (q ^ 2) ^ (j + 1) * t ∈ distanceCenter (adjoint q)
         rw [pow_succ', mul_assoc]
         exact scale_distance hq hq' ih
+
+
+private def survivor (q : ℝ) : Set ℝ := Icc 0 1 \ ⋃ n : ℕ, gaps q n
+
+private theorem gap_left_succ {q x : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) (hx : x ≤ 1)
+    (n : ℕ) : q * x ∈ gaps q (n + 1) ↔ x ∈ gaps q n := by
+  constructor
+  · rintro (⟨u, hu, he⟩ | ⟨u, hu, he⟩)
+    · exact (mul_left_cancel₀ hq.ne' he) ▸ hu
+    · have hh := (gaps_bounds hq hq' _ hu).1
+      nlinarith [mul_pos hq hh, mul_le_mul_of_nonneg_left hx hq.le]
+  · exact fun h => Or.inl ⟨x, h, rfl⟩
+
+private theorem gap_reflect_iff {q x : ℝ} (n : ℕ) :
+    1 - x ∈ gaps q n ↔ x ∈ gaps q n :=
+  ⟨fun h => by simpa using gaps_reflect q n h, gaps_reflect q n⟩
+
+private theorem gap_right_succ {q x : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (hx : 0 ≤ x) (n : ℕ) : 1 - q + q * x ∈ gaps q (n + 1) ↔ x ∈ gaps q n := by
+  rw [show 1 - q + q * x = 1 - q * (1 - x) by ring, gap_reflect_iff,
+    gap_left_succ hq hq' (by linarith), gap_reflect_iff]
+
+private theorem gap_orders_eq {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) {n m : ℕ} {x : ℝ}
+    (hn : x ∈ gaps q n) (hm : x ∈ gaps q m) : n = m := by
+  have first_disjoint {k : ℕ} {z : ℝ} (h0 : z ∈ gaps q 0) (hk : z ∈ gaps q (k + 1)) :
+      False := by
+    change q < z ∧ z < 1 - q at h0
+    rcases hk with ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩
+    · exact (not_le_of_gt h0.1)
+        (by simpa using mul_le_mul_of_nonneg_left (gaps_bounds hq hq' _ hu).2.le hq.le)
+    · linarith [mul_pos hq (gaps_bounds hq hq' _ hu).1]
+  induction n generalizing m x with
+  | zero =>
+    cases m with
+    | zero => rfl
+    | succ m => exact (first_disjoint hn hm).elim
+  | succ n ih =>
+    cases m with
+    | zero => exact (first_disjoint hm hn).elim
+    | succ m =>
+      apply congrArg Nat.succ
+      rcases hn with ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩
+      · exact ih hu ((gap_left_succ hq hq' (gaps_bounds hq hq' _ hu).2.le m).mp hm)
+      · exact ih hu ((gap_right_succ hq hq' (gaps_bounds hq hq' _ hu).1.le m).mp hm)
+
+private theorem survivor_left {q x : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (hx : x ∈ Icc 0 1) : q * x ∈ survivor q ↔ x ∈ survivor q := by
+  have hmul : q * x ≤ q := by simpa using mul_le_mul_of_nonneg_left hx.2 hq.le
+  constructor
+  · intro hm
+    refine ⟨hx, fun he => hm.2 ?_⟩
+    obtain ⟨n, hn⟩ := mem_iUnion.mp he
+    exact mem_iUnion.mpr ⟨n + 1, (gap_left_succ hq hq' hx.2 n).mpr hn⟩
+  · intro hm
+    refine ⟨⟨mul_nonneg hq.le hx.1, by linarith⟩, ?_⟩
+    intro he
+    obtain ⟨n, hn⟩ := mem_iUnion.mp he
+    cases n with
+    | zero => exact (not_lt_of_ge hmul) hn.1
+    | succ n => exact hm.2 (mem_iUnion.mpr ⟨n, (gap_left_succ hq hq' hx.2 n).mp hn⟩)
+
+private theorem survivor_right {q x : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (hx : x ∈ Icc 0 1) : 1 - q + q * x ∈ survivor q ↔ x ∈ survivor q := by
+  have hmul := mul_nonneg hq.le hx.1
+  constructor
+  · intro hm
+    refine ⟨hx, fun he => hm.2 ?_⟩
+    obtain ⟨n, hn⟩ := mem_iUnion.mp he
+    exact mem_iUnion.mpr ⟨n + 1, (gap_right_succ hq hq' hx.1 n).mpr hn⟩
+  · intro hm
+    refine ⟨⟨by linarith, by nlinarith [mul_le_mul_of_nonneg_left hx.2 hq.le]⟩, ?_⟩
+    intro he
+    obtain ⟨n, hn⟩ := mem_iUnion.mp he
+    cases n with
+    | zero => linarith [hn.2]
+    | succ n => exact hm.2 (mem_iUnion.mpr ⟨n, (gap_right_succ hq hq' hx.1 n).mp hn⟩)
+
+private def digitTerm (q : ℝ) (bits : ℕ → Bool) (n : ℕ) : ℝ :=
+  if bits n then (1 - q) * q ^ n else 0
+
+private theorem digit_nonneg {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (bits : ℕ → Bool) (n : ℕ) : 0 ≤ digitTerm q bits n := by
+  have h : 0 ≤ 1 - q := by linarith
+  unfold digitTerm
+  split <;> positivity
+
+private theorem digit_le {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (bits : ℕ → Bool) (n : ℕ) : digitTerm q bits n ≤ (1 - q) * q ^ n := by
+  have h : 0 ≤ 1 - q := by linarith
+  unfold digitTerm
+  split
+  · exact le_rfl
+  · positivity
+
+private theorem normalized_geometric_sum {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) :
+    HasSum (fun n : ℕ => (1 - q) * q ^ n) 1 := by
+  convert (hasSum_geometric_of_lt_one hq.le (show q < 1 by linarith)).mul_left (1 - q) using 1
+  field_simp [show 1 - q ≠ 0 by linarith]
+
+private theorem digit_summable {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) (bits : ℕ → Bool) :
+    Summable (digitTerm q bits) :=
+  Summable.of_nonneg_of_le (digit_nonneg hq hq' bits) (digit_le hq hq' bits)
+    (normalized_geometric_sum hq hq').summable
+
+private theorem digit_sum_hull {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) (bits : ℕ → Bool) :
+    (∑' n, digitTerm q bits n) ∈ Icc 0 1 := by
+  refine ⟨tsum_nonneg (digit_nonneg hq hq' bits), ?_⟩
+  rw [← (normalized_geometric_sum hq hq').tsum_eq]
+  exact (digit_summable hq hq' bits).tsum_le_tsum (digit_le hq hq' bits)
+    (normalized_geometric_sum hq hq').summable
+
+private theorem digit_sum_split {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) (bits : ℕ → Bool) :
+    (∑' n, digitTerm q bits n) =
+      (if bits 0 then 1 - q else 0) + q * (∑' n, digitTerm q (fun k => bits (k + 1)) n) := by
+  rw [(digit_summable hq hq' bits).tsum_eq_zero_add, ← tsum_mul_left]
+  congr 1
+  · simp [digitTerm]
+  · apply tsum_congr
+    intro n
+    unfold digitTerm
+    split
+    · rw [pow_succ]
+      ring
+    · simp
+
+private theorem digit_sum_survives {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) (bits : ℕ → Bool) :
+    (∑' n, digitTerm q bits n) ∈ survivor q := by
+  refine ⟨digit_sum_hull hq hq' bits, ?_⟩
+  intro h
+  obtain ⟨n, hn⟩ := mem_iUnion.mp h
+  clear h
+  induction n generalizing bits with
+  | zero =>
+    let y := ∑' n, digitTerm q (fun k => bits (k + 1)) n
+    have hy : y ∈ Icc 0 1 := digit_sum_hull hq hq' _
+    rw [digit_sum_split hq hq' bits] at hn
+    change (if bits 0 then 1 - q else 0) + q * y ∈ Ioo q (1 - q) at hn
+    split at hn
+    · linarith [hn.2, mul_nonneg hq.le hy.1]
+    · nlinarith [hn.1, mul_le_mul_of_nonneg_left hy.2 hq.le]
+  | succ n ih =>
+    let y := ∑' n, digitTerm q (fun k => bits (k + 1)) n
+    have hy : y ∈ Icc 0 1 := digit_sum_hull hq hq' _
+    rw [digit_sum_split hq hq' bits] at hn
+    change (if bits 0 then 1 - q else 0) + q * y ∈ gaps q (n + 1) at hn
+    split at hn
+    · exact ih _ ((gap_right_succ hq hq' hy.1 n).mp hn)
+    · rw [zero_add] at hn
+      exact ih _ ((gap_left_succ hq hq' hy.2 n).mp hn)
+
+private theorem survivor_hasSum {q x : ℝ} (hq : 0 < q) (hq' : q < 1 / 2)
+    (hx : x ∈ survivor q) : ∃ bits : ℕ → Bool, HasSum (digitTerm q bits) x := by
+  classical
+  let head (z : ℝ) : ℝ := if z ≤ q then 0 else 1 - q
+  let next (z : ℝ) : ℝ := (z - head z) / q
+  let tail (n : ℕ) : ℝ := (next^[n]) x
+  have step {z : ℝ} (hz : z ∈ survivor q) : next z ∈ survivor q := by
+    have he : head z + q * next z = z := by
+      dsimp [next]
+      field_simp
+      ring
+    by_cases hl : z ≤ q
+    · rw [show head z = 0 by simp [head, hl], zero_add] at he
+      have hI : next z ∈ Icc 0 1 := ⟨by
+        dsimp [next]; rw [show head z = 0 by simp [head, hl], sub_zero]
+        exact div_nonneg hz.1.1 hq.le, (div_le_iff₀ hq).mpr (by
+          rw [show z - head z = z by simp [head, hl], one_mul]
+          exact hl)⟩
+      exact (survivor_left hq hq' hI).mp (he.symm ▸ hz)
+    · have hr : 1 - q ≤ z := by
+        by_contra hn
+        exact hz.2 (mem_iUnion.mpr ⟨0, lt_of_not_ge hl, lt_of_not_ge hn⟩)
+      have hI : next z ∈ Icc 0 1 := by
+        dsimp [next, head]
+        rw [ite_eq_right hl]
+        exact ⟨div_nonneg (sub_nonneg.mpr hr) hq.le,
+          (div_le_iff₀ hq).mpr (by linarith [hz.1.2])⟩
+      rw [show head z = 1 - q by simp [head, hl]] at he
+      exact (survivor_right hq hq' hI).mp (he.symm ▸ hz)
+  have htail (n : ℕ) : tail n ∈ survivor q := by
+    induction n with
+    | zero => exact hx
+    | succ n ih =>
+      change (next^[n + 1]) x ∈ survivor q
+      rw [Function.iterate_succ_apply']
+      exact step ih
+  let bits (n : ℕ) : Bool := decide (q < tail n)
+  have hdigit (n : ℕ) : digitTerm q bits n = q ^ n * head (tail n) := by
+    by_cases hn : tail n ≤ q
+    · simp [digitTerm, bits, head, hn, not_lt_of_ge hn]
+    · simp [digitTerm, bits, head, hn, lt_of_not_ge hn, mul_comm]
+  have hpartial (n : ℕ) :
+      (∑ i ∈ Finset.range n, digitTerm q bits i) = x - q ^ n * tail n := by
+    induction n with
+    | zero => change (0 : ℝ) = x - q ^ 0 * x; ring
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ih, hdigit, pow_succ]
+      have he : tail (n + 1) = (tail n - head (tail n)) / q := by
+        exact Function.iterate_succ_apply' _ _ _
+      rw [he]
+      field_simp
+      ring
+  refine ⟨bits, (hasSum_iff_tendsto_nat_of_nonneg (digit_nonneg hq hq' bits) x).mpr ?_⟩
+  have ht : Filter.Tendsto (fun n : ℕ => q ^ n * tail n) Filter.atTop (nhds 0) :=
+    squeeze_zero (fun n => mul_nonneg (pow_nonneg hq.le _) (htail n).1.1)
+      (fun n => by simpa using mul_le_mul_of_nonneg_left (htail n).1.2 (pow_nonneg hq.le n))
+      (tendsto_pow_atTop_nhds_zero_of_lt_one hq.le (by linarith))
+  simpa only [hpartial, sub_zero] using tendsto_const_nhds.sub ht
+
+/-- The achievement set of the terms q¹, q², q³, …, indexed by n + 1. -/
+public def geometricAchievement (q : ℝ) : Set ℝ :=
+  {x | ∃ bits : ℕ → Bool, HasSum (fun n => if bits n then q ^ (n + 1) else 0) x}
+
+/-- Open gaps in the literal hull [0,q/(1-q)], indexed by order minus one. -/
+public def literalGaps (q : ℝ) : ℕ → Set ℝ
+  | 0 => Ioo (q * (q / (1 - q))) q
+  | n + 1 => (fun x => q * x) '' literalGaps q n ∪ (fun x => q + q * x) '' literalGaps q n
+
+/-- The actual geometric achievement set with its odd-order open gaps filled. -/
+public def literalAdjoint (q : ℝ) : Set ℝ :=
+  geometricAchievement q ∪ ⋃ n : ℕ, literalGaps q (2 * n)
+
+private theorem literal_achievement_image {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) :
+    geometricAchievement q = (fun x => (q / (1 - q)) * x) '' survivor q := by
+  let T := q / (1 - q)
+  have ht : 0 < T := div_pos hq (by linarith)
+  have hT : T * (1 - q) = q := by
+    dsimp [T]
+    field_simp [show 1 - q ≠ 0 by linarith]
+  have hterm (bits : ℕ → Bool) (n : ℕ) :
+      T * digitTerm q bits n = if bits n then q ^ (n + 1) else 0 := by
+    unfold digitTerm
+    split
+    · rw [← mul_assoc, hT, pow_succ']
+    · simp
+  ext x
+  constructor
+  · rintro ⟨bits, hb⟩
+    let s := ∑' n, digitTerm q bits n
+    have hs := ((digit_summable hq hq' bits).hasSum).mul_left T
+    simp only [hterm] at hs
+    exact ⟨s, digit_sum_survives hq hq' bits, hs.unique hb⟩
+  · rintro ⟨y, hy, rfl⟩
+    obtain ⟨bits, hb⟩ := survivor_hasSum hq hq' hy
+    exact ⟨bits, by simpa only [hterm] using hb.mul_left T⟩
+
+private theorem literal_gaps_image {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) (n : ℕ) :
+    literalGaps q n = (fun x => (q / (1 - q)) * x) '' gaps q n := by
+  let T := q / (1 - q)
+  have ht : 0 < T := div_pos hq (by linarith)
+  have hT : T * (1 - q) = q := by
+    dsimp [T]
+    field_simp [show 1 - q ≠ 0 by linarith]
+  change literalGaps q n = (fun x => T * x) '' gaps q n
+  induction n with
+  | zero =>
+    change Ioo (q * T) q = (fun x => T * x) '' Ioo q (1 - q)
+    ext x
+    constructor
+    · intro hx
+      refine ⟨x / T, ⟨(lt_div_iff₀ ht).mpr (by simpa only [mul_comm] using hx.1),
+        (div_lt_iff₀ ht).mpr (by simpa only [mul_comm (1 - q) T, hT] using hx.2)⟩, ?_⟩
+      field_simp
+    · rintro ⟨y, hy, rfl⟩
+      constructor
+      · simpa only [mul_comm] using mul_lt_mul_of_pos_left hy.1 ht
+      · rw [← hT]
+        exact mul_lt_mul_of_pos_left hy.2 ht
+  | succ n ih =>
+    simp only [literalGaps, gaps, ih, image_union, image_image]
+    congr 1
+    · congr 1
+      funext x
+      ring
+    · congr 1
+      funext x
+      change q + q * (T * x) = T * (1 - q + q * x)
+      rw [mul_add, hT]
+      ring
+
+private theorem adjoint_survivor_union {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) :
+    adjoint q = survivor q ∪ oddGaps q := by
+  ext x
+  constructor
+  · intro hx
+    by_cases h : x ∈ ⋃ n : ℕ, gaps q n
+    · obtain ⟨n, hn⟩ := mem_iUnion.mp h
+      have he : n = 2 * (n / 2) ∨ n = 2 * (n / 2) + 1 := by omega
+      rcases he with he | he
+      · exact Or.inr (mem_iUnion.mpr ⟨n / 2, he ▸ hn⟩)
+      · exact (hx.2 (mem_iUnion.mpr ⟨n / 2, he ▸ hn⟩)).elim
+    · exact Or.inl ⟨hx.1, h⟩
+  · rintro (hx | hx)
+    · refine ⟨hx.1, fun he => hx.2 ?_⟩
+      obtain ⟨n, hn⟩ := mem_iUnion.mp he
+      exact mem_iUnion.mpr ⟨2 * n + 1, hn⟩
+    · refine ⟨Ioo_subset_Icc_self (odd_bounds hq hq' hx), ?_⟩
+      obtain ⟨n, hn⟩ := mem_iUnion.mp hx
+      intro he
+      obtain ⟨m, hm⟩ := mem_iUnion.mp he
+      have h := gap_orders_eq hq hq' hn hm
+      omega
+
+private theorem literal_adjoint_image {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) :
+    literalAdjoint q = (fun x => (q / (1 - q)) * x) '' adjoint q := by
+  simp only [literalAdjoint, literal_achievement_image hq hq', literal_gaps_image hq hq',
+    adjoint_survivor_union hq hq', image_union, oddGaps, image_iUnion]
+
+private theorem distance_center_image {A : Set ℝ} {a : ℝ} (ha : 0 < a) :
+    distanceCenter ((fun x => a * x) '' A) = (fun d => a * d) '' distanceCenter A := by
+  ext d
+  constructor
+  · intro hd
+    refine ⟨d / a, ⟨div_nonneg hd.1 ha.le, ?_⟩, by field_simp⟩
+    intro x hx
+    obtain ⟨_, ⟨y, hy, rfl⟩, he⟩ := hd.2 _ ⟨x, hx, rfl⟩
+    refine ⟨y, hy, (eq_div_iff ha.ne').mpr ?_⟩
+    rwa [← mul_sub, abs_mul, abs_of_pos ha, mul_comm] at he
+  · rintro ⟨t, ht, rfl⟩
+    refine ⟨mul_nonneg ha.le ht.1, ?_⟩
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨y, hy, he⟩ := ht.2 x hx
+    exact ⟨a * y, ⟨y, hy, rfl⟩, by rw [← mul_sub, abs_mul, abs_of_pos ha, he]⟩
+
+/-- The exact small-ratio formula in the hull of the one-based geometric series. -/
+public theorem literal_all_distance_formula (q : ℝ) (hq : 0 < q) (hq' : q ≤ 1 / 4) :
+    distanceCenter (literalAdjoint q) =
+      (fun d => (q / (1 - q)) * d) ''
+        ({0} ∪ ⋃ j : ℕ, (fun d => (q ^ 2) ^ j * d) ''
+          ({q} ∪ (range fun n : ℕ => q - q ^ (n + 2)) ∪ Icc q (1 / 2 - q) ∪
+            (fun t => 1 / 2 - q + q / 2 * t) '' missingSums q)) := by
+  rw [literal_adjoint_image hq (by linarith), distance_center_image (div_pos hq (by linarith)),
+    all_distance_formula q hq hq']
 
 
 end D5.S3.Topology.Measures.AdjointCantorvalDistance
