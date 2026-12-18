@@ -26,11 +26,22 @@ internal sealed class DensityClippingCostDocument : IScribeDocumentDefinition
                     + "coupling cost of μ and ν is at most the clipped coupling cost plus the "
                     + "integral of |p−q| times max(x−R,0) against P.")),
                 Paragraph(Text(
-                    "For a 1-Lipschitz test function, subtract its clipped value before integrating. "
-                    + "The two original density terms combine into the single factor p−q. "
-                    + "The absolute change in the test function is bounded by the displacement "
-                    + "above R. The clipped integrals are controlled by every coupling of the "
-                    + "clipped measures. The existing coupling-to-dual estimate gives the result "
-                    + "for the original two laws."))),
+                    "Write T(x) = min(x,R) and let Δf be the difference of the two expectations "
+                    + "of a 1-Lipschitz function f. The original Δf minus the clipped Δf equals "
+                    + "the integral of (p−q)(f−f∘T) against P. The inequalities "
+                    + "|f(x)| ≤ |x| + |f(0)| and |f(T(x))| ≤ |x| + |R| + |f(0)| "
+                    + "give integrability using the density bound and the finite first moment. "
+                    + "Since |f(x)−f(T(x))| ≤ max(x−R,0), the signed integral is bounded by "
+                    + "the stated penalty. Every coupling bounds the clipped Δf. The repository's "
+                    + "coupling-to-dual estimate bounds the original cost by the supremum of Δf.")),
+                Paragraph(Text(
+                    "At R = 0, use the equal mixture of point masses at 0 and 1 for P and "
+                    + "take the two laws to be the individual point masses. The original cost "
+                    + "and the penalty both equal one, and the clipped cost is zero. Thus one "
+                    + "is the smallest universal coefficient of the penalty.")),
+                Paragraph(Text(
+                    "Peyré and Cuturi, Computational Optimal Transport, arXiv:1803.00567v4, "
+                    + "Proposition 2.5 gives the Kantorovich dual. Equation (6.1) gives the "
+                    + "1-Lipschitz test formulation for the absolute-distance cost."))),
             DescribeRole.Theorem))));
 }
