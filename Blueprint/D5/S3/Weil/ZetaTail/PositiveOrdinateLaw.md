@@ -50,28 +50,11 @@ Apply partial summation to the multiplicity-counting measure on (G,V]. The cumul
 
 The two-term estimate and its error bound are unconditional. Probability normalization uses the frozen critical-line theorem as above. Theorem 1 and Lemma 3 of the cited source use half weights at endpoint zero ordinates. Here the right-closed count gives the boundary term for a strict lower cutoff.
 
-**Theorem 1.4 (Strict tail probability of the corrected reference measure).**
-
-Lean statement: `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw_strictMass_twoTerms`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw_strictMass_twoTerms` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Richard P. Brent, David J. Platt and Timothy S. Trudgian (2021). *Accurate estimation of sums over zeros of the Riemann zeta-function*. DOI: [10.1090/mcom/3652](https://doi.org/10.1090/mcom/3652). URL: <https://arxiv.org/abs/2009.13791v1>.
-
-*Commentary.*
-
-Write M for firstLiMass. There exist G₀ > 1 and C ≥ 0 such that for every G ≥ G₀, the absolute difference between the reference measure of (G,∞) and [log(G/(2π))+1]/(πMG) is at most C(log G)²/G².
-
-Integrate the identity 1/u² = ∫ from u to infinity of 2/t³ dt over u > G. Tonelli gives the count on (G,t] inside the integral. The cumulative count residual enters through its difference at t and G. The two residual terms have integrable logarithmic-square bounds. The smooth count integrates explicitly to the stated main term. Replacing u² by u²+1/4 introduces a relative error at most 1/(4G²). The interval (G,t] excludes any atom at the cutoff G.
-
 ## References
 
 - Truth anchor: `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw`
 - Truth anchor: `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw_logMomentTail`
 - Truth anchor: `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw_logMomentTail_twoTerms`
-- Truth anchor: `D5/S3/Weil/ZetaTail/PositiveOrdinateLaw.referenceLaw_strictMass_twoTerms`
 - Dependency: [D5/S3/Weil/ZeroData/ActualReciprocalSquareBounds](../ZeroData/ActualReciprocalSquareBounds.md)
 - Dependency: [D5/S3/Weil/ZeroData/CenteredLi/Decomposition](../ZeroData/CenteredLi/Decomposition.md)
 - Dependency: [D5/S3/Weil/ZeroData/CumulativeRvmError](../ZeroData/CumulativeRvmError.md)
