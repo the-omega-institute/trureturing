@@ -21,19 +21,19 @@ noncomputable section
 
 namespace D5.S3.Analytic.Interpolation.FirstTransitionStability
 
-private def step (t x : ℝ) : ℝ :=
+def step (t x : ℝ) : ℝ :=
   if t < x then 1 else 0
 
-private theorem measurable_step {α : Type*} [MeasurableSpace α] {t x : α → ℝ}
+theorem measurable_step {α : Type*} [MeasurableSpace α] {t x : α → ℝ}
     (ht : Measurable t) (hx : Measurable x) :
     Measurable (fun p => step (t p) (x p)) :=
   measurable_const.ite (measurableSet_lt ht hx) measurable_const
 
-private theorem step_nonneg (t x : ℝ) : 0 ≤ step t x := by
+theorem step_nonneg (t x : ℝ) : 0 ≤ step t x := by
   unfold step
   split <;> norm_num
 
-private theorem step_le_one (t x : ℝ) : step t x ≤ 1 := by
+theorem step_le_one (t x : ℝ) : step t x ≤ 1 := by
   unfold step
   split <;> norm_num
 
@@ -61,7 +61,7 @@ private theorem indicator_overlap {b x y : ℝ}
 def tail {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) : ℝ :=
   ∫ x, step t x.1 ∂μ
 
-private def stopLoss {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) : ℝ :=
+def stopLoss {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) : ℝ :=
   ∫ x, max (x.1 - t) 0 ∂μ
 
 private theorem mixed_energy {a b : ℝ} (ha : 0 ≤ a)
@@ -99,18 +99,18 @@ private theorem mixed_energy {a b : ℝ} (ha : 0 ≤ a)
       exact indicator_overlap
         ⟨ha.trans p.1.2.1, p.1.2.2⟩ ⟨ha.trans p.2.2.1, p.2.2.2⟩
 
-private theorem tail_measurable {a b : ℝ}
+theorem tail_measurable {a b : ℝ}
     (μ : Measure (Icc a b)) [IsFiniteMeasure μ] :
     Measurable (tail μ) := by
   apply StronglyMeasurable.measurable
   exact (measurable_step measurable_fst
     (measurable_subtype_coe.comp measurable_snd)).stronglyMeasurable.integral_prod_right'
 
-private theorem tail_nonneg {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) :
+theorem tail_nonneg {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) :
     0 ≤ tail μ t :=
   integral_nonneg (fun x => step_nonneg t x.1)
 
-private theorem tail_le {a b : ℝ} (μ : Measure (Icc a b)) [IsFiniteMeasure μ] (t : ℝ) :
+theorem tail_le {a b : ℝ} (μ : Measure (Icc a b)) [IsFiniteMeasure μ] (t : ℝ) :
     tail μ t ≤ μ.real univ := by
   rw [← show (∫ _x, (1 : ℝ) ∂μ) = μ.real univ by simp]
   exact integral_mono_of_nonneg (ae_of_all _ (fun x => step_nonneg t x.1))
@@ -126,14 +126,14 @@ private theorem tail_mul_integrable {a b : ℝ}
   rw [Real.norm_of_nonneg (mul_nonneg (tail_nonneg μ t) (tail_nonneg ν t))]
   exact mul_le_mul (tail_le μ t) (tail_le ν t) (tail_nonneg ν t) ENNReal.toReal_nonneg
 
-private theorem stopLoss_slice_integrable {a b : ℝ}
+theorem stopLoss_slice_integrable {a b : ℝ}
     (ν : Measure (Icc a b)) [IsFiniteMeasure ν] (t : ℝ) :
     Integrable (fun x : Icc a b => max (x.1 - t) 0) ν := by
   refine Integrable.of_bound (by fun_prop) (max (b - t) 0) (ae_of_all _ (fun x => ?_))
   rw [Real.norm_of_nonneg (le_max_right ..)]
   exact max_le_max (sub_le_sub_right x.2.2 _) le_rfl
 
-private theorem stopLoss_integrable {a b : ℝ}
+theorem stopLoss_integrable {a b : ℝ}
     (μ ν : Measure (Icc a b)) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     Integrable (fun x : Icc a b => stopLoss ν x.1) μ := by
   have hj : Integrable (fun p : Icc a b × Icc a b => max (p.2.1 - p.1.1) 0) (μ.prod ν) := by
@@ -142,7 +142,7 @@ private theorem stopLoss_integrable {a b : ℝ}
     exact max_le_max (sub_le_sub p.2.2.2 p.1.2.1) le_rfl
   exact hj.integral_prod_left
 
-private theorem moment_integrable {a b : ℝ} (ha : 0 ≤ a)
+theorem moment_integrable {a b : ℝ} (ha : 0 ≤ a)
     (ν : Measure (Icc a b)) [IsFiniteMeasure ν] :
     Integrable (fun y : Icc a b => y.1) ν := by
   refine Integrable.of_bound (by fun_prop) b (ae_of_all _ (fun y => ?_))
@@ -194,10 +194,10 @@ private theorem centered_energy {a b : ℝ} (ha : 0 ≤ a)
   simp only [mixed_energy_stopLoss ha, hm]
   ring
 
-private def inverseMeasure {a b : ℝ} (μ : Measure (Icc a b)) : Measure (Icc a b) :=
+def inverseMeasure {a b : ℝ} (μ : Measure (Icc a b)) : Measure (Icc a b) :=
   μ.withDensity (fun x => ENNReal.ofReal (x.1⁻¹))
 
-private theorem inverse_nonneg {a b : ℝ} (ha : 0 < a) (x : Icc a b) :
+theorem inverse_nonneg {a b : ℝ} (ha : 0 < a) (x : Icc a b) :
     0 ≤ x.1⁻¹ :=
   inv_nonneg.mpr (ha.le.trans x.2.1)
 
@@ -208,12 +208,12 @@ private theorem inv_integrable {a b : ℝ} (ha : 0 < a)
   rw [Real.norm_of_nonneg (inverse_nonneg ha x)]
   exact (inv_le_inv₀ (ha.trans_le x.2.1) ha).mpr x.2.1
 
-private theorem finite_inverseMeasure {a b : ℝ} (ha : 0 < a)
+theorem finite_inverseMeasure {a b : ℝ} (ha : 0 < a)
     (μ : Measure (Icc a b)) [IsFiniteMeasure μ] :
     IsFiniteMeasure (inverseMeasure μ) :=
   isFiniteMeasure_withDensity_ofReal (inv_integrable ha μ).hasFiniteIntegral
 
-private theorem integral_inverseMeasure {a b : ℝ} (ha : 0 < a)
+theorem integral_inverseMeasure {a b : ℝ} (ha : 0 < a)
     (μ : Measure (Icc a b)) (f : Icc a b → ℝ) :
     (∫ x, f x ∂inverseMeasure μ) = ∫ x, x.1⁻¹ * f x ∂μ := by
   unfold inverseMeasure
@@ -221,7 +221,7 @@ private theorem integral_inverseMeasure {a b : ℝ} (ha : 0 < a)
     (ae_of_all _ (fun _ => ENNReal.ofReal_lt_top)) f]
   simp_rw [ENNReal.toReal_ofReal (inverse_nonneg ha _), smul_eq_mul]
 
-private theorem weighted_first_moment {a b : ℝ} (ha : 0 < a)
+theorem weighted_first_moment {a b : ℝ} (ha : 0 < a)
     (μ : Measure (Icc a b)) [IsProbabilityMeasure μ] :
     (∫ x, (x : ℝ) ∂inverseMeasure μ) = 1 := by
   rw [integral_inverseMeasure ha]
@@ -235,10 +235,10 @@ private theorem weighted_first_moment {a b : ℝ} (ha : 0 < a)
 def survival {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) : ℝ :=
   ∫ x, max (1 - t / x.1) 0 ∂μ
 
-private def weightedTail {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) : ℝ :=
+def weightedTail {a b : ℝ} (μ : Measure (Icc a b)) (t : ℝ) : ℝ :=
   ∫ x, x.1⁻¹ * step t x.1 ∂μ
 
-private theorem survival_eq {a b : ℝ} (ha : 0 < a)
+theorem survival_eq {a b : ℝ} (ha : 0 < a)
     (μ : Measure (Icc a b)) (t : ℝ) :
     stopLoss (inverseMeasure μ) t = survival μ t := by
   unfold stopLoss survival
@@ -304,7 +304,7 @@ private theorem survival_energy_le {a b ε : ℝ} (ha : 0 < a) (he : 0 ≤ ε)
   rw [hId, div_eq_mul_inv]
   nlinarith
 
-private theorem tail_decomposition {a b : ℝ} (ha : 0 < a)
+theorem tail_decomposition {a b : ℝ} (ha : 0 < a)
     (μ : Measure (Icc a b)) [IsProbabilityMeasure μ] (t : ℝ) :
     tail μ t = survival μ t + t * weightedTail μ t := by
   have h1 : Integrable (fun x : Icc a b => max (1 - t / x.1) 0) μ := by
