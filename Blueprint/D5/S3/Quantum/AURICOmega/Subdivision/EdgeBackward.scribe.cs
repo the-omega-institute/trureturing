@@ -400,10 +400,10 @@ internal sealed class EdgeBackwardDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "Classification of the statements: the hitting criterion, the characterization " +
                 "and the cycle exclusion carry new content. " +
-                "The invariant-set exclusion is bind-only, the forward half of the " +
-                "characterization combined with Set.MapsTo.iterate of Mathlib; its consumer is " +
-                "the private core lemma of the cycle exclusion. " +
-                "The test at any step is bind-only relative to the hitting criterion and the " +
+                "The invariant-set exclusion adds no content of its own: it is the forward half " +
+                "of the characterization combined with Set.MapsTo.iterate of Mathlib; its " +
+                "consumer is the private core lemma of the cycle exclusion. " +
+                "The test at any step adds no content beyond the hitting criterion and the " +
                 "characterization: it combines them with the computation that the reading after " +
                 "1 stays at 0 and a comparison of two step counts; its consumer is the cycle " +
                 "exclusion. " +

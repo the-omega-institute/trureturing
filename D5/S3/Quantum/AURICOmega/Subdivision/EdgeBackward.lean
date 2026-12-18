@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/AURICOmega/Subdivision/EdgeBackward
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/AURICOmega/Subdivision/EdgeBackward
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
