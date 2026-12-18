@@ -30,10 +30,10 @@ section ActiveTriples
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
-private def ActiveTouchCap (c : ℕ) : Prop :=
+def ActiveTouchCap (c : ℕ) : Prop :=
   ∀ T : Finset V, T.card = 3 → (internal G T).card ≤ 1 → (touching G T).card ≤ c
 
-private theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
+theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
     (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (a : V) :
     ∃ T : Finset V, T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1 := by
   have hna : ¬ ∀ b, a ≠ b → G.Adj a b := hne a
@@ -72,7 +72,7 @@ private theorem active_triple_of_no_universal (hne : ∀ a, ¬G.IsUniversal a)
   rw [internal_triple_card G hab hac hbc, ite_eq_right hnab, Nat.zero_add]
   rcases hn with hn | hn <;> rw [ite_eq_right hn] <;> split_ifs <;> decide
 
-private theorem degree_le_of_activeTouchCap {c : ℕ} (hcap : ActiveTouchCap G c)
+theorem degree_le_of_activeTouchCap {c : ℕ} (hcap : ActiveTouchCap G c)
     (he : G.edgeFinset.card < 2 * Fintype.card V - 4) (hne : ∀ a, ¬G.IsUniversal a) :
     ∀ a, G.degree a ≤ c := by
   intro a
@@ -661,6 +661,258 @@ theorem mutual_post_subcubic_exact (n k : ℕ) (hn : 100 ≤ n)
     | exact post_subcubic_exact_branch (i := 1) hn hlo hhi (by omega) (by omega) (by omega)
     | exact post_subcubic_exact_branch (i := 2) hn hlo hhi (by omega) (by omega) (by omega)
     | exact post_subcubic_exact_branch (i := 3) hn hlo hhi (by omega) (by omega) (by omega)
+
+open scoped Classical in
+private theorem two_center_touch_cap_impossible {n : ℕ} (hn : 100 ≤ n)
+    (G : SimpleGraph (Fin n)) (hG : G.edgeFinset.card = 2 * n - 4)
+    (hcap : ActiveTouchCap G 5) : False := by
+  by_cases hu : ∃ a, G.IsUniversal a
+  · obtain ⟨a, ha⟩ := hu
+    let H := G.induce ({a} : Set (Fin n))ᶜ
+    have hH : H.edgeFinset.card = n - 3 := by
+      change (G.induce ({a} : Set (Fin n))ᶜ).edgeFinset.card = _
+      rw [G.card_edgeFinset_induce_compl_singleton, G.card_edgeFinset_deleteIncidenceSet,
+        (G.degree_eq_card_sub_one a).mpr ha, Fintype.card_fin, hG]
+      omega
+    have hcapH : ActiveTouchCap H 2 := by
+      intro T hT hI
+      obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+      obtain ⟨hi, ht⟩ := leaf_triple_counts G ha hxy hxz hyz
+      have h := hcap {x.val, y.val, z.val}
+        (by simp [Subtype.val_injective.ne hxy, Subtype.val_injective.ne hxz,
+          Subtype.val_injective.ne hyz]) (by rwa [hi])
+      change (touching G {x.val, y.val, z.val}).card =
+        (touching H {x, y, z}).card + 3 at ht
+      omega
+    exact (residual_edge_bounds H (by rw [card_leaves]; omega)
+      (by rw [card_leaves, hH]; omega) (by rw [card_leaves, hH]; omega)
+      (by decide) hcapH).1 rfl
+  push Not at hu
+  by_cases hall : ∀ a : Fin n,
+      ∃ T : Finset (Fin n), T.card = 3 ∧ a ∈ T ∧ (internal G T).card ≤ 1
+  · have hd (a : Fin n) : G.degree a ≤ 5 := by
+      obtain ⟨T, hT, ha, hi⟩ := hall a
+      exact (degree_le_touching G ha).trans (hcap T hT hi)
+    let S : Finset (Fin n) := {v | 1 < G.degree v}
+    have hS : 12 < S.card := by
+      have h := degree_sum_le_of_degree_le (low := 1) G hd
+      change 2 * G.edgeFinset.card ≤ Fintype.card (Fin n) * 1 + (5 - 1) * S.card at h
+      rw [Fintype.card_fin, hG] at h
+      omega
+    obtain ⟨a, ha⟩ := card_pos.mp (show 0 < S.card by omega)
+    obtain ⟨b, hb, hab, _, hnab, _⟩ :=
+      exists_outside_neighborhoods G S a a (by have := hd a; omega)
+    obtain ⟨c, hc, hac, hbc, hnac, hnbc⟩ :=
+      exists_outside_neighborhoods G S a b (by have := hd a; have := hd b; omega)
+    have hi : (internal G {a, b, c}).card = 0 := by
+      simp [internal_triple_card G hab hac hbc, hnab, hnac, hnbc]
+    have ht := touching_add_internal G hab hac hbc
+    have h := hcap {a, b, c} (by simp [hab, hac, hbc]) (by omega)
+    have hda := (mem_filter.mp ha).2
+    have hdb := (mem_filter.mp hb).2
+    have hdc := (mem_filter.mp hc).2
+    omega
+  push Not at hall
+  obtain ⟨a, ha⟩ := hall
+  have hna : ¬ ∀ b, a ≠ b → G.Adj a b := hu a
+  push Not at hna
+  obtain ⟨b, hab, hnab⟩ := hna
+  have hcross (x : Fin n) (hax : a ≠ x) (hbx : b ≠ x) : G.Adj a x ∧ G.Adj b x := by
+    by_contra h
+    have hi := internal_triple_card G hab hax hbx
+    rw [ite_eq_right hnab, Nat.zero_add] at hi
+    have hlarge := ha {a, b, x} (by simp [hab, hax, hbx]) (mem_insert_self _ _)
+    have hI : (internal G {a, b, x}).card ≤ 1 := by
+      rw [hi]
+      split_ifs with hax' hbx'
+      · exact (h ⟨hax', hbx'⟩).elim
+      all_goals decide
+    omega
+  let L : Finset (Fin n) := univ \ {a, b}
+  have hL : L.card = n - 2 := by
+    rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin, card_pair hab]
+  have hout {x : Fin n} (hx : x ∈ L) : a ≠ x ∧ b ≠ x := by
+    simpa [L, eq_comm] using hx
+  have hdegree (v : Fin n) (hv : ∀ x ∈ L, G.Adj v x) : n - 2 ≤ G.degree v := by
+    rw [← hL, ← G.card_neighborFinset_eq_degree]
+    exact card_le_card (fun x hx => (G.mem_neighborFinset v x).mpr (hv x hx))
+  have hda := hdegree a (fun x hx => (hcross x (hout hx).1 (hout hx).2).1)
+  have hdb := hdegree b (fun x hx => (hcross x (hout hx).1 (hout hx).2).2)
+  have hd : Disjoint (G.incidenceFinset a) (G.incidenceFinset b) := by
+    refine disjoint_left.mpr (fun e hea heb => ?_)
+    rw [G.incidenceFinset_eq_filter, mem_filter] at hea heb
+    have h := (Sym2.mem_and_mem_iff hab).mp ⟨hea.2, heb.2⟩
+    exact hnab (SimpleGraph.mem_edgeFinset.mp (h ▸ hea.1))
+  have hsub := union_subset (G.incidenceFinset_subset (v := a))
+    (G.incidenceFinset_subset (v := b))
+  have hcover : G.incidenceFinset a ∪ G.incidenceFinset b = G.edgeFinset := by
+    apply eq_of_subset_of_card_le hsub
+    rw [card_union_of_disjoint hd, G.card_incidenceFinset_eq_degree,
+      G.card_incidenceFinset_eq_degree, hG]
+    omega
+  have hnonadj {x y : Fin n} (hx : x ∈ L) (hy : y ∈ L) : ¬G.Adj x y := by
+    intro hxy
+    have he : s(x, y) ∈ G.edgeFinset := SimpleGraph.mem_edgeFinset.mpr hxy
+    rw [← hcover, mem_union, G.incidenceFinset_eq_filter, G.incidenceFinset_eq_filter] at he
+    simp [Sym2.mem_iff, (hout hx).1, (hout hy).1, (hout hx).2, (hout hy).2] at he
+  have hleaf (x : Fin n) (hx : x ∈ L) : 2 ≤ G.degree x := by
+    rw [← card_pair hab, ← G.card_neighborFinset_eq_degree]
+    have h := hcross x (hout hx).1 (hout hx).2
+    exact card_le_card (by simp [insert_subset_iff, h.1.symm, h.2.symm])
+  obtain ⟨T, hTL, hT⟩ := exists_subset_card_eq (s := L) (show 3 ≤ L.card by omega)
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+  have hx := hTL (by simp : x ∈ ({x, y, z} : Finset (Fin n)))
+  have hy := hTL (by simp : y ∈ ({x, y, z} : Finset (Fin n)))
+  have hz := hTL (by simp : z ∈ ({x, y, z} : Finset (Fin n)))
+  have hi : (internal G {x, y, z}).card = 0 := by
+    simp [internal_triple_card G hxy hxz hyz, hnonadj hx hy, hnonadj hx hz, hnonadj hy hz]
+  have ht := touching_add_internal G hxy hxz hyz
+  have h := hcap {x, y, z} (by simp [hxy, hxz, hyz]) (by omega)
+  have := hleaf x hx
+  have := hleaf y hy
+  have := hleaf z hz
+  omega
+
+open scoped Classical in
+private theorem two_center_omissions {n k : ℕ} (hn : 100 ≤ n) (extra : Bool)
+    (hk : k + 7 ≤ 2 * n - 4 + extra.toNat) :
+    ∃ Y : Finset (Edge n), Y.card = 2 * n - 4 + extra.toNat ∧ OmissionFeasible Y 2 k := by
+  let a : Fin n := ⟨0, by omega⟩
+  let b : Fin n := ⟨1, by omega⟩
+  have hab : a ≠ b := by
+    intro h
+    exact Nat.zero_ne_one (congrArg Fin.val h)
+  let C : Finset (Fin n) := {a, b}
+  let L : Finset (Fin n) := univ \ C
+  have hC : C.card = 2 := card_pair hab
+  have hL : L.card = n - 2 := by
+    rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin, hC]
+  let G := SimpleGraph.fromRel (fun x y : Fin n => x ∈ C ∧ (y ∉ C ∨ extra = true))
+  let _ : DecidableRel G.Adj := Classical.decRel _
+  have hcross {x y : Fin n} (hx : x ∈ C) (hy : y ∉ C) : G.Adj x y :=
+    ⟨fun h => hy (h ▸ hx), Or.inl ⟨hx, Or.inl hy⟩⟩
+  have hleaf {x : Fin n} (hx : x ∉ C) : G.neighborFinset x = C := by
+    ext y
+    rw [G.mem_neighborFinset]
+    exact ⟨fun h => (h.2.resolve_left (fun h' => hx h'.1)).1, fun hy => (hcross hy hx).symm⟩
+  have hdegL {x : Fin n} (hx : x ∉ C) : G.degree x = 2 := by
+    rw [← G.card_neighborFinset_eq_degree, hleaf hx, hC]
+  have hdegC {x : Fin n} (hx : x ∈ C) : G.degree x = n - 2 + extra.toNat := by
+    let E := if extra then C.erase x else ∅
+    have hd : Disjoint L E := by
+      apply disjoint_left.mpr
+      intro y hy hyE
+      have hyC : y ∉ C := (mem_sdiff.mp hy).2
+      cases extra <;> simp [E, hyC] at hyE
+    have hE : E.card = extra.toNat := by
+      cases extra <;> simp [E, card_erase_of_mem hx, hC]
+    have hN : G.neighborFinset x = L ∪ E := by
+      ext y
+      rw [G.mem_neighborFinset]
+      by_cases hy : y ∈ C
+      · cases extra <;>
+          simp [G, SimpleGraph.fromRel_adj, hx, hy, L, E, eq_comm]
+      · have h := hcross hx hy
+        cases extra <;> simp [h, L, E, hy]
+    rw [← G.card_neighborFinset_eq_degree, hN, card_union_of_disjoint hd, hL, hE]
+  have hG : G.edgeFinset.card = 2 * n - 4 + extra.toNat := by
+    have hs := G.sum_degrees_eq_twice_card_edges
+    have hs' : ∑ x, G.degree x = C.card * (n - 2 + extra.toNat) + L.card * 2 := by
+      rw [← sum_sdiff (subset_univ C), add_comm]
+      change (∑ x ∈ C, G.degree x) + (∑ x ∈ L, G.degree x) = _
+      rw [sum_congr rfl (fun _ hx => hdegC hx),
+        sum_congr rfl (fun _ hx => hdegL (mem_sdiff.mp hx).2)]
+      simp [L]
+    rw [hs', hC, hL] at hs
+    omega
+  let Y := graphOmissions G
+  have hY : Y.card = 2 * n - 4 + extra.toNat := (graphOmissions_card G).trans hG
+  refine ⟨Y, hY, (omissionFeasible_iff_touching Y).mpr ?_⟩
+  intro T hT hactive
+  have hround : omittedGraph Y = G := graphOmissions_roundtrip G
+  rw [hround] at hactive ⊢
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := card_eq_three.mp hT
+  change 2 + (internal G {x, y, z}).card ≤ 3 at hactive
+  change (touching G {x, y, z}).card + (k + 1) ≤ Y.card
+  have hI := internal_triple_card G hxy hxz hyz
+  have hnotall : ¬(x ∈ C ∧ y ∈ C ∧ z ∈ C) := by
+    intro ⟨hx, hy, hz⟩
+    have h := card_le_card (show ({x, y, z} : Finset (Fin n)) ⊆ C by
+      simp [insert_subset_iff, hx, hy, hz])
+    rw [hT, hC] at h
+    omega
+  have hleaves : x ∉ C ∧ y ∉ C ∧ z ∉ C := by
+    by_cases hx : x ∈ C <;> by_cases hy : y ∈ C <;> by_cases hz : z ∈ C
+    · exact (hnotall ⟨hx, hy, hz⟩).elim
+    · rw [ite_eq_left (hcross hx hz), ite_eq_left (hcross hy hz)] at hI
+      omega
+    · rw [ite_eq_left (hcross hx hy), ite_eq_left (hcross hz hy).symm] at hI
+      omega
+    · rw [ite_eq_left (hcross hx hy), ite_eq_left (hcross hx hz)] at hI
+      omega
+    · rw [ite_eq_left (hcross hy hx).symm, ite_eq_left (hcross hz hx).symm] at hI
+      omega
+    · rw [ite_eq_left (hcross hy hx).symm, ite_eq_left (hcross hy hz)] at hI
+      omega
+    · rw [ite_eq_left (hcross hz hx).symm, ite_eq_left (hcross hz hy).symm] at hI
+      omega
+    · exact ⟨hx, hy, hz⟩
+  have ht := touching_add_internal G hxy hxz hyz
+  rw [hdegL hleaves.1, hdegL hleaves.2.1, hdegL hleaves.2.2] at ht
+  omega
+
+/-- The greatest mutual shortest-path visibility cardinality over the next four
+fault counts in Cicerone's Problem 1, attained by two-center omissions. -/
+theorem mutual_two_center_exact (n k : ℕ) (hn : 100 ≤ n)
+    (hlo : 2 * n - 13 ≤ k) (hhi : k ≤ 2 * n - 10) :
+    IsGreatest {q : ℕ | ∃ X : Finset (Edge n), X.card = q ∧ MutualShortest X k}
+      (n.choose 2 - (if k ≤ 2 * n - 11 then 2 * n - 4 else 2 * n - 3)) := by
+  have hchoose : 2 * n - 3 ≤ commonNeighborCount n := by
+    have hsmall := choose_ge_pred (n := n - 5) (by omega)
+    rw [commonNeighborCount, show n - 3 = (n - 4) + 1 by omega, Nat.choose_succ_succ,
+      Nat.choose_one_right, show n - 4 = (n - 5) + 1 by omega, Nat.choose_succ_succ,
+      Nat.choose_one_right]
+    change 2 * n - 3 ≤ (n - 5 + 1) + ((n - 5) + (n - 5).choose 2)
+    omega
+  have hbudget : k + 1 + (commonNeighborCount n - (k + 1)) = commonNeighborCount n := by
+    omega
+  constructor
+  · let extra := decide (2 * n - 11 < k)
+    have he : extra.toNat = if k ≤ 2 * n - 11 then 0 else 1 := by
+      by_cases h : k ≤ 2 * n - 11
+      · simp [extra, h, Nat.not_lt.mpr h]
+      · simp [extra, h, Nat.lt_of_not_ge h]
+    obtain ⟨Y, hY, hF⟩ := two_center_omissions (k := k) hn extra (by rw [he]; split_ifs <;> omega)
+    refine ⟨univ \ Y, ?_, (mutual_shortest_bridge _ hbudget).mpr
+      ((tripleFeasible_compl_of_budget hbudget Y).mpr hF)⟩
+    rw [card_sdiff_of_subset (subset_univ _), card_all_pairs, hY, he]
+    split_ifs <;> omega
+  · rintro _ ⟨X, rfl, hX⟩
+    by_cases hk : k ≤ 2 * n - 11
+    · rw [ite_eq_left hk]
+      have hprev := mutual_post_subcubic_exact n (2 * n - 14) hn (by omega) (by omega)
+      have hp : MutualShortest X (2 * n - 14) := by
+        intro a b hab hne hna
+        obtain ⟨paths, hdist, hout, hdisj⟩ := hX a b hab hne hna
+        let f : Fin (2 * n - 14 + 1) ↪ Fin (k + 1) :=
+          Fin.castLEEmb (by omega)
+        exact ⟨paths ∘ f, fun i => hdist (f i), fun i => hout (f i),
+          fun i j hij => hdisj (f i) (f j) (f.injective.ne hij)⟩
+      have h := hprev.2 ⟨X, rfl, hp⟩
+      repeat' rw [ite_eq_right (by omega)] at h
+      omega
+    · rw [ite_eq_right hk]
+      by_contra! hlarge
+      have hm : 2 * n - 4 ≤ n.choose 2 := by
+        have h := Nat.choose_le_choose 2 (show n - 3 ≤ n by omega)
+        rw [commonNeighborCount] at hchoose
+        omega
+      obtain ⟨Y, hy, hY⟩ := thin_to_omissions_of_budget (m := 2 * n - 4) hbudget hm X
+        ((mutual_shortest_bridge X hbudget).mp hX) (by omega)
+      apply two_center_touch_cap_impossible hn (omittedGraph Y) ((omitted_card Y).trans hy)
+      intro T hT hi
+      have h := (omissionFeasible_iff_touching Y).mp hY T hT (by omega)
+      omega
 
 end
 

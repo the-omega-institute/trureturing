@@ -107,7 +107,7 @@ def sectorFrame (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   of ![![a,b],![-conj b,conj a]]
 
 open Matrix in
-private theorem relative_matrix_entries (a b c d : ℂ) :
+theorem relative_matrix_entries (a b c d : ℂ) :
     ((sectorFrame a b)ᴴ * sectorFrame c d) 0 0 = conj a*c+b*conj d ∧
     ((sectorFrame a b)ᴴ * sectorFrame c d) 0 1 = conj a*d-b*conj c := by
   constructor <;>
@@ -216,7 +216,7 @@ private abbrev A3 := Fin 3 → ℂ
 def cyclic_autocorrelation (a : A3) : ℂ := a 0*conj (a 1)+a 1*conj (a 2)+a 2*conj (a 0)
 private def pt (a : A3) : ℂ := a 1 * a 2
 
-private theorem norm_star (z : ℂ) (h : Complex.normSq z = 1) :
+theorem norm_star (z : ℂ) (h : Complex.normSq z = 1) :
     z*conj z = 1 := by rw [Complex.mul_conj,h]; norm_num
 
 private theorem cubic_sum (u v w : ℂ) (hu : u*conj u=1) (hv : v*conj v=1)
@@ -236,7 +236,7 @@ private theorem cubic_sum (u v w : ℂ) (hu : u*conj u=1) (hv : v*conj v=1)
   · linear_combination v^2 * hs - v * hpair + hp
   · linear_combination w^2 * hs - w * hpair + hp
 
-private theorem cubic_tag (a : A3) (ha0 : a 0=1)
+theorem cubic_tag (a : A3) (ha0 : a 0=1)
     (hu : ∀ s, a s*conj (a s)=1) (hc : cyclic_autocorrelation a=0) :
     (∀ s, a s^3=1) ∧ pt a ≠ 1 := by
   have hs : conj (a 1)+(a 1*conj (a 2))+a 2=0 := by
@@ -459,9 +459,9 @@ private theorem balanced_normalized_triangle_exclusion
   exact bt eend
 
 
-private def normalized (a : A3) : A3 := fun s => (2*conj (a 0))*a s
+def normalized (a : A3) : A3 := fun s => (2*conj (a 0))*a s
 
-private theorem half_mul_star (a : ℂ) (h : Complex.normSq a = 1/2) :
+theorem half_mul_star (a : ℂ) (h : Complex.normSq a = 1/2) :
     a * conj a = 1/2 := by
   rw [Complex.mul_conj,h]
   norm_num
@@ -472,7 +472,7 @@ private theorem norm_two : Complex.normSq (2:ℂ) = 4 := by
 private theorem norm_four : Complex.normSq (4:ℂ) = 16 := by
   norm_num [Complex.normSq_apply]
 
-private theorem normalized_facts (a : A3) (h : ∀ s, Complex.normSq (a s)=1/2)
+theorem normalized_facts (a : A3) (h : ∀ s, Complex.normSq (a s)=1/2)
     (hc : cyclic_autocorrelation a=0) :
     normalized a 0=1 ∧ (∀ s, Complex.normSq (normalized a s)=1) ∧
     cyclic_autocorrelation (normalized a)=0 ∧ (∀ s, a s=a 0*normalized a s) := by
