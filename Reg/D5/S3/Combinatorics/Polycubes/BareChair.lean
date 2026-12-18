@@ -84,6 +84,59 @@ noncomputable def audit :
   familyRecord := none
   options := #[]
 
+abbrev containmentArena : Arena where
+  signature := signature
+  Law R := ∀ (s : ℤ) (a : Fin 8 × Point),
+    cell s a.2 → cell (2 * s) (R.readout () s a)
+
+private theorem erased_leaves_parent : ¬ containmentArena.Law erased := by
+  intro h
+  have hc : cell 1 (0 : Point) := by unfold cell; decide
+  have hp := h 1 (0, 0) hc
+  have hx : 0 ≤ (-1 : ℤ) := hp.1.1
+  omega
+
+def containmentFamily : Registration containmentArena (type_of% child_contained) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨child_contained, erased, erased_leaves_parent⟩
+  sensitivity :=
+    _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased erased_leaves_parent
+  dependence := family.dependence
+
+noncomputable def containmentAudit :
+    Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      child_contained (Realization signature) Unit Unit where
+  unitName := `BareChair.child_contained.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.BareChair.Subdivision.containmentFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨containmentArena⟩
+  objectArena := .source ⟨containmentArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source containmentArena ⟨containmentFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ s a => place s a.1 a.2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.BareChair
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Subdivision
 
 namespace LatticeTiling
@@ -168,7 +221,10 @@ def erased : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ v : Point, (∀ t : Point, R.readout () v t ∈ shifts ↔ t ∈ shifts) ↔ v ∈ shifts
+  Law R :=
+    let isPeriod := fun v : Point => ∀ t : Point, R.readout () v t ∈ shifts ↔ t ∈ shifts
+    (∀ v, isPeriod v ↔ v ∈ shifts) ∧
+      (((7, 0, 0) : Point) ≠ 0 ∧ isPeriod (7, 0, 0))
 
 private theorem one_not_shift : ((1, 0, 0) : Point) ∉ shifts := by
   change ¬ (1 : ℤ) % 7 = 0
@@ -176,12 +232,12 @@ private theorem one_not_shift : ((1, 0, 0) : Point) ∉ shifts := by
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  exact one_not_shift (((h 0).mpr shifts.zero_mem (1, 0, 0)).mp shifts.zero_mem)
+  exact one_not_shift (((h.1 0).mpr shifts.zero_mem (1, 0, 0)).mp shifts.zero_mem)
 
-def family : Registration arena (type_of% period_iff) where
+def family : Registration arena (type_of% periods) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨period_iff, erased, erased_fails⟩
+  variation := ⟨periods, erased, erased_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased erased_fails
   dependence := by
     intro _
@@ -192,8 +248,8 @@ def family : Registration arena (type_of% period_iff) where
 
 noncomputable def audit :
     Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
-      period_iff (Realization signature) Unit Unit where
-  unitName := `BareChair.period_iff.__information_unit
+      periods (Realization signature) Unit Unit where
+  unitName := `BareChair.periods.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Polycubes.BareChair.Period.family
   realizationSource := none
   generated := false
@@ -214,7 +270,7 @@ noncomputable def audit :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "fn", "arg", "body", "fn", "arg", "arg"]
+      path := #["value", "body", "body", "fn", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -223,71 +279,5 @@ noncomputable def audit :
   familyRecord := none
   options := #[]
 
-namespace Nonzero
-
-abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature Unit
-  (fun _ => Point) (fun _ => Point)
-
-def actual : Realization signature :=
-  realize signature (fun _ _ t => t + (7, 0, 0)) (fun e => nomatch e)
-
-def erased : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := signature
-  Law R := ((7, 0, 0) : Point) ≠ 0 ∧
-    ∀ t : Point, R.readout () () t ∈ shifts ↔ t ∈ shifts
-
-private theorem erased_fails : ¬ arena.Law erased := by
-  intro h
-  exact one_not_shift ((h.2 (1, 0, 0)).mp shifts.zero_mem)
-
-def family : Registration arena (type_of% nonzero_period) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨nonzero_period, erased, erased_fails⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased erased_fails
-  dependence := by
-    intro _
-    refine ⟨(), 0, (1, 0, 0), ?_⟩
-    intro h
-    have hx : (7 : ℤ) = 8 := congrArg Prod.fst h
-    omega
-
-noncomputable def audit :
-    Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
-      nonzero_period (Realization signature) Unit Unit where
-  unitName := `BareChair.nonzero_period.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.BareChair.Period.Nonzero.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ t => t + (7, 0, 0)) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.Polycubes.BareChair
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["arg", "body", "fn", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end Nonzero
 end Period
 end Reg.D5.S3.Combinatorics.Polycubes.BareChair

@@ -26,6 +26,10 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
                 + "Each reflection sends the local cell anchor u to 4s minus 1 minus u. "
                 + "The reflected upper half in that axis starts at 2s.",
                 DescribeRole.Definition),
+            Node("child_contained", "Every placed child cell lies in the parent", ContainmentFormula(),
+                "The central translation and the seven outer placements take each legal local cell "
+                + "into the doubled chair. This implication applies to every placement, "
+                + "including when testing a point outside the parent.", DescribeRole.Theorem),
             Node("subdivision", "Exact subdivision with unique ownership", SubdivisionFormula(),
                 "For a cell in the doubled chair, test whether all three coordinates lie in "
                 + "the half-open interval from s to 3s. Inside this cube subtract s in each axis. "
@@ -34,6 +38,9 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
                 + "The outer all-upper half-box is absent from the parent. "
                 + "These tests recover both the child and its original cell from every valid placement.",
                 DescribeRole.Theorem),
+            Node("weight", "The integer weight", WeightFormula(),
+                "The coefficients 1, 2 and 4 read unit-chair coordinates as binary digits.",
+                DescribeRole.Definition),
             Node("shifts", "The translation subgroup", ShiftsFormula(),
                 "The linear weight has coefficients 1, 2 and 4. The shifts form the additive subgroup "
                 + "of triples with weight divisible by seven.", DescribeRole.Definition),
@@ -43,12 +50,10 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
                 + "representative. Subtract that cell to recover the translation. On the unit chair "
                 + "the weight lies between zero and six and determines all three coordinates.",
                 DescribeRole.Theorem),
-            Node("period_iff", "The exact period group", PeriodFormula(),
+            Node("periods", "The exact period group and a nonzero period", PeriodFormula(),
                 "A shift preserves the translation set by subgroup closure under addition and negation. "
-                + "A period belongs to that subgroup because it takes the zero translation into the set.",
-                DescribeRole.Theorem),
-            Node("nonzero_period", "A specified nonzero period", NonzeroFormula(),
-                "The triple (7,0,0) has weight seven and lies in the translation subgroup. "
+                + "A period belongs to that subgroup because it takes the zero translation into the set. "
+                + "The triple (7,0,0) has weight seven and lies in the translation subgroup. "
                 + "Its first coordinate differs from zero.", DescribeRole.Theorem))));
 
     private static DocumentBlock.Describe Node(string name, string title, Formula formula,
@@ -82,6 +87,8 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
         new Formula.Logic(Paren(left), FormulaLogicOperator.And, Paren(right));
     private static Formula IffTo(Formula left, Formula right) =>
         new Formula.Logic(Paren(left), FormulaLogicOperator.Iff, Paren(right));
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(Paren(left), FormulaLogicOperator.Implies, Paren(right));
     private static Formula Not(Formula value) => Seq(Neg, Paren(value));
     private static Formula Bind(Formula variable, Formula type) =>
         Paren(Seq(variable, Sp, Colon, Sp, type));
@@ -111,11 +118,22 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
         Formula s = F.Id("s"), i = F.Id("i"), u = F.Id("u");
         Formula x = Part(u, 1), y = Part(Part(u, 2), 1), z = Part(Part(u, 2), 2);
         Formula value = Call("val", i);
-        Formula Axis(byte axis, Formula a) => If(EqTo(Call("bit", value, D(axis)), D(0)),
+        Formula Axis(Formula bit, Formula a) => If(EqTo(bit, D(0)),
             a, Paren(Sub(Sub(Product(D(4), s), D(1)), a)));
+        Formula bx = Call("mod", value, D(2));
+        Formula by = Call("mod", Call("div", value, D(2)), D(2));
+        Formula bz = Call("div", value, D(4));
         return All(s, Integers, All(i, Indices, All(u, Points,
             EqTo(Place(s, i, u), If(EqTo(value, D(7)),
-                Triple(Add(s, x), Add(s, y), Add(s, z)), Triple(Axis(0, x), Axis(1, y), Axis(2, z)))))));
+                Triple(Add(s, x), Add(s, y), Add(s, z)), Triple(Axis(bx, x), Axis(by, y), Axis(bz, z)))))));
+    }
+
+    private static Formula ContainmentFormula()
+    {
+        Formula s = F.Id("s"), a = F.Id("a");
+        Formula local = Part(a, 2);
+        return All(s, Integers, All(a, Product(Indices, Points), Implies(Cell(s, local),
+            Cell(Paren(Product(D(2), s)), Place(s, Part(a, 1), local)))));
     }
 
     private static Formula SubdivisionFormula()
@@ -127,12 +145,18 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
                 EqTo(Place(s, Part(a, 1), local), p))))));
     }
 
-    private static Formula ShiftsFormula()
+    private static Formula WeightFormula()
     {
         Formula p = F.Id("p");
         Formula x = Part(p, 1), y = Part(Part(p, 2), 1), z = Part(Part(p, 2), 2);
         Formula weight = Add(Add(x, Product(D(2), y)), Product(D(4), z));
-        return All(p, Points, IffTo(InShifts(p), EqTo(Call("mod", weight, D(7)), D(0))));
+        return All(p, Points, EqTo(Call("weight", p), weight));
+    }
+
+    private static Formula ShiftsFormula()
+    {
+        Formula p = F.Id("p");
+        return All(p, Points, IffTo(InShifts(p), EqTo(Call("mod", Call("weight", p), D(7)), D(0))));
     }
 
     private static Formula TilingFormula()
@@ -152,12 +176,8 @@ internal sealed class BareChairDocument : IScribeDocumentDefinition
     private static Formula PeriodFormula()
     {
         Formula v = F.Id("v");
-        return All(v, Points, IffTo(ShiftInvariance(v), InShifts(v)));
-    }
-
-    private static Formula NonzeroFormula()
-    {
-        Formula v = Triple(D(7), D(0), D(0));
-        return And(Not(EqTo(v, D(0))), ShiftInvariance(v));
+        Formula axial = Triple(D(7), D(0), D(0));
+        return And(All(v, Points, IffTo(ShiftInvariance(v), InShifts(v))),
+            And(Not(EqTo(axial, D(0))), ShiftInvariance(axial)));
     }
 }

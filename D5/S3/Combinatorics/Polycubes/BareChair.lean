@@ -27,7 +27,8 @@ namespace BareChair
 
 private def bits (r : ℤ) : ℤ × ℤ × ℤ := (r % 2, (r / 2) % 2, r / 4)
 
-private def weight (p : ℤ × ℤ × ℤ) : ℤ := p.1 + 2 * p.2.1 + 4 * p.2.2
+/-- Integer weight with coefficients 1, 2, and 4 in axis order. -/
+@[expose] def weight (p : ℤ × ℤ × ℤ) : ℤ := p.1 + 2 * p.2.1 + 4 * p.2.2
 
 private theorem weight_bits (r : ℤ) : weight (bits r) = r := by
   simp only [weight, bits]
@@ -64,11 +65,20 @@ private def reflectAxis (s b u : ℤ) : ℤ :=
 
 /-- Child 7 is translated to the center. Each other child uses its three index bits
 to select axis reflections. -/
-def place (s : ℤ) (i : Fin 8) (u : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
+@[expose] def place (s : ℤ) (i : Fin 8) (u : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
   if i.val = 7 then (s + u.1, s + u.2.1, s + u.2.2)
   else
-    let b := bits (i.val : ℤ)
-    (reflectAxis s b.1 u.1, reflectAxis s b.2.1 u.2.1, reflectAxis s b.2.2 u.2.2)
+    let k : ℤ := i.val
+    let reflect := fun b x : ℤ => if b = 0 then x else 4 * s - 1 - x
+    (reflect (k % 2) u.1, reflect ((k / 2) % 2) u.2.1, reflect (k / 4) u.2.2)
+
+private theorem place_outer_formula {s : ℤ} {i : Fin 8} (hi : i.val ≠ 7)
+    (u : ℤ × ℤ × ℤ) :
+    place s i u =
+      let b := bits (i.val : ℤ)
+      (reflectAxis s b.1 u.1, reflectAxis s b.2.1 u.2.1, reflectAxis s b.2.2 u.2.2) := by
+  simp only [place, ite_eq_right hi]
+  rfl
 
 private def half (s x : ℤ) : ℤ := if x < 2 * s then 0 else 1
 
@@ -180,7 +190,7 @@ private theorem placed_outer {s : ℤ} {i : Fin 8} {u : ℤ × ℤ × ℤ}
     rw [he] at hweight
     change 7 = (i.val : ℤ) at hweight
     exact hi (by omega)
-  simp only [place, ite_eq_right hi]
+  rw [place_outer_formula hi u]
   refine ⟨hcell, hm, hweight, ?_⟩
   change unplace s p = u
   unfold unplace
@@ -235,7 +245,15 @@ private theorem owner {s : ℤ} {p : ℤ × ℤ × ℤ} (hp : cell (2 * s) p) :
       rw [hu]
       exact ⟨hux, huy, huz, fun h => hm ⟨hxmid.mp h.1, hymid.mp h.2.1, hzmid.mp h.2.2⟩⟩
     · change place s i u = p
-      simp only [place, ite_eq_right hi7, hbits, hu, reflect_back]
+      simp only [place_outer_formula hi7, hbits, hu, reflect_back]
+
+/-- Every placed child cell lies in the parent, regardless of ownership. -/
+theorem child_contained (s : ℤ) (a : Fin 8 × (ℤ × ℤ × ℤ)) :
+    cell s a.2 → cell (2 * s) (place s a.1 a.2) := by
+  intro h
+  by_cases hi : a.1.val = 7
+  · simpa only [place, ite_eq_left hi] using (placed_center h).1
+  · exact (placed_outer hi h).1
 
 /-- Exact union and unique ownership of every cell, including its local coordinates. -/
 theorem subdivision (s : ℤ) (p : ℤ × ℤ × ℤ) :
@@ -265,16 +283,12 @@ theorem subdivision (s : ℤ) (p : ℤ × ℤ × ℤ) :
     · have hi := hwi (fun h => hm (hmi.mpr h))
       have hj' := hwj (fun h => hm (hmj.mpr h))
       exact Int.ofNat_inj.mp (hj'.symm.trans hi)
-  · rintro ⟨⟨i, u⟩, ⟨hu, hplace⟩, _⟩
-    change place s i u = p at hplace
-    by_cases hi : i.val = 7
-    · simp only [place, ite_eq_left hi] at hplace
-      exact hplace ▸ (placed_center hu).1
-    · exact hplace ▸ (placed_outer hi hu).1
+  · rintro ⟨a, ⟨hu, hplace⟩, _⟩
+    exact hplace ▸ child_contained s a hu
 
 /-- Translation subgroup cut out by the weight modulo seven. -/
 @[expose] def shifts : AddSubgroup (ℤ × ℤ × ℤ) where
-  carrier := {p | (p.1 + 2 * p.2.1 + 4 * p.2.2) % 7 = 0}
+  carrier := {p | weight p % 7 = 0}
   zero_mem' := rfl
   add_mem' {p q} hp hq := by
     change weight p % 7 = 0 at hp
@@ -336,23 +350,22 @@ theorem lattice_tiling (p : ℤ × ℤ × ℤ) :
     ⟨bits_binary r, bits_binary_middle r, bits_binary_last hr8⟩ (hdw.trans hw.symm)
   exact Prod.ext (hdEq ▸ htEq) hdEq
 
-/-- The period group of the translation set is exactly the subgroup used to tile. -/
-theorem period_iff (v : ℤ × ℤ × ℤ) :
-    (∀ t : ℤ × ℤ × ℤ, t + v ∈ shifts ↔ t ∈ shifts) ↔ v ∈ shifts := by
-  constructor
-  · intro h
-    simpa only [zero_add] using (h 0).mpr shifts.zero_mem
-  · intro hv t
+/-- The periods are precisely the shifts, and the axial shift by seven is nonzero. -/
+theorem periods :
+    let isPeriod := fun v : ℤ × ℤ × ℤ => ∀ t : ℤ × ℤ × ℤ, t + v ∈ shifts ↔ t ∈ shifts
+    (∀ v, isPeriod v ↔ v ∈ shifts) ∧
+      (((7, 0, 0) : ℤ × ℤ × ℤ) ≠ 0 ∧ isPeriod (7, 0, 0)) := by
+  let isPeriod := fun v : ℤ × ℤ × ℤ => ∀ t : ℤ × ℤ × ℤ, t + v ∈ shifts ↔ t ∈ shifts
+  have classify (v : ℤ × ℤ × ℤ) : isPeriod v ↔ v ∈ shifts := by
     constructor
     · intro h
-      simpa only [add_neg_cancel_right] using shifts.add_mem h (shifts.neg_mem hv)
-    · exact fun h => shifts.add_mem h hv
-
-/-- A specified nonzero period of the translation set. -/
-theorem nonzero_period :
-    ((7, 0, 0) : ℤ × ℤ × ℤ) ≠ 0 ∧
-    ∀ t : ℤ × ℤ × ℤ, t + (7, 0, 0) ∈ shifts ↔ t ∈ shifts := by
-  refine ⟨?_, (period_iff (7, 0, 0)).mpr ?_⟩
+      simpa only [zero_add] using (h 0).mpr shifts.zero_mem
+    · intro hv t
+      constructor
+      · intro h
+        simpa only [add_neg_cancel_right] using shifts.add_mem h (shifts.neg_mem hv)
+      · exact fun h => shifts.add_mem h hv
+  refine ⟨classify, ?_, (classify (7, 0, 0)).mpr ?_⟩
   · intro h
     have hx := congrArg Prod.fst h
     change (7 : ℤ) = 0 at hx
