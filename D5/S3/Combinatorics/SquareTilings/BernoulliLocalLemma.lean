@@ -73,9 +73,8 @@ theorem gkw_bernoulli_local_lemma {ι : Type*} [Fintype ι] [DecidableEq ι]
   classical
   let G : SimpleGraph ι :=
     { Adj := fun i j => i ≠ j ∧ ∃ k, uses i k ∧ uses j k
-      symm := fun i j ⟨hij, k, hi, hj⟩ => ⟨hij.symm, k, hj, hi⟩
-      loopless := fun i h => h.1 rfl }
-  letI : DecidableRel G.Adj := Classical.decRel _
+      symm := ⟨fun _ _ ⟨hij, k, hi, hj⟩ => ⟨hij.symm, k, hj, hi⟩⟩
+      loopless := ⟨fun _ h => h.1 rfl⟩ }
   let W : (Fin n → Bool) → ℝ := gkwBernoulliWeight p
   have hW (marks : Fin n → Bool) : 0 ≤ W marks := by
     unfold W gkwBernoulliWeight
@@ -85,7 +84,10 @@ theorem gkw_bernoulli_local_lemma {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hMax : G.maxDegree ≤ D := by
     apply G.maxDegree_le_of_forall_degree_le
     intro i
-    rw [SimpleGraph.degree, SimpleGraph.neighborFinset_eq_filter]
+    have hNeighbors : G.neighborFinset i = gkwOverlapNeighbors uses i := by
+      ext j
+      simp [G, gkwOverlapNeighbors, ne_comm]
+    rw [SimpleGraph.degree, hNeighbors]
     exact hDegree i
   have hEvent (i : ι) : (∑ marks, if marks ∈ event i then W marks else 0) ≤
       x / Real.exp 1 := by

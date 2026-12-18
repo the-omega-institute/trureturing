@@ -98,6 +98,7 @@ theorem gkwSquareFace_ncard {d : ℕ} (x : GKWPoint 2 d) (S : Finset (Fin d)) :
       invFun := fun y => ⟨fun i => finTwoEquiv.symm (y.val i),
         fun i hi => by
           have h : y.val i = finTwoEquiv (x i) := y.property i hi
+          change finTwoEquiv.symm (y.val i) = x i
           rw [h, Equiv.symm_apply_apply]⟩
       left_inv := fun y => Subtype.ext (funext fun i => finTwoEquiv.symm_apply_apply (y.val i))
       right_inv := fun y => Subtype.ext (funext fun i => finTwoEquiv.apply_symm_apply (y.val i)) }
