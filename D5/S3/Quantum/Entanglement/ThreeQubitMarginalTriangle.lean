@@ -43,7 +43,7 @@ def thirdMarginal (ψ : Amplitude) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun k k' => ∑ i, ∑ j, ψ i j k * conj (ψ i j k')
 
 /-- The smaller root `(1 - √(1 - 4 det ρ)) / 2` of `t² - t + det ρ`, the characteristic
-polynomial of a trace-one `2 × 2` matrix. -/
+polynomial of a trace-one Hermitian `2 × 2` matrix. -/
 def smallerEigenvalue (ρ : Matrix (Fin 2) (Fin 2) ℂ) : ℝ :=
   (1 - Real.sqrt (1 - 4 * ρ.det.re)) / 2
 
@@ -272,87 +272,11 @@ private theorem cauchy_schwarz_four (a b : Fin 2 → Fin 2 → ℂ) :
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ => ?_)
     rw [norm_mul]
   simp only [Complex.normSq_eq_norm_sq]
-  simp only [Fin.sum_univ_two] at hle ⊢
-  have h0 : 0 ≤ ‖a 0 0 * b 0 0 + a 0 1 * b 0 1 + (a 1 0 * b 1 0 + a 1 1 * b 1 1)‖ :=
-    norm_nonneg _
-  have hsq := pow_le_pow_left₀ h0 hle 2
-  refine hsq.trans ?_
-  nlinarith [sq_nonneg (‖a 0 0‖ * ‖b 0 1‖ - ‖a 0 1‖ * ‖b 0 0‖),
-    sq_nonneg (‖a 0 0‖ * ‖b 1 0‖ - ‖a 1 0‖ * ‖b 0 0‖),
-    sq_nonneg (‖a 0 0‖ * ‖b 1 1‖ - ‖a 1 1‖ * ‖b 0 0‖),
-    sq_nonneg (‖a 0 1‖ * ‖b 1 0‖ - ‖a 1 0‖ * ‖b 0 1‖),
-    sq_nonneg (‖a 0 1‖ * ‖b 1 1‖ - ‖a 1 1‖ * ‖b 0 1‖),
-    sq_nonneg (‖a 1 0‖ * ‖b 1 1‖ - ‖a 1 1‖ * ‖b 1 0‖)]
-
-/-- The triangle law for the first site against the other two. -/
-private theorem first_le (ψ : Amplitude)
-    (hψ : ∑ i, ∑ j, ∑ k, Complex.normSq (ψ i j k) = 1) :
-    smallerEigenvalue (firstMarginal ψ) ≤
-      smallerEigenvalue (secondMarginal ψ) + smallerEigenvalue (thirdMarginal ψ) := by
-  have h1 := firstMarginal_qubit ψ hψ
-  obtain ⟨x, hx, hxtop⟩ := exists_top (secondMarginal_qubit ψ hψ)
-  obtain ⟨y, hy, hytop⟩ := exists_top (thirdMarginal_qubit ψ hψ)
-  rw [form_second] at hxtop
-  rw [form_third] at hytop
-  set μ₁ := 1 - smallerEigenvalue (firstMarginal ψ)
-  set μ₂ := 1 - smallerEigenvalue (secondMarginal ψ)
-  set μ₃ := 1 - smallerEigenvalue (thirdMarginal ψ)
-  set Nx := sqNorm x
-  set Ny := sqNorm y
-  -- The contraction of `ψ` with `x ⊗ y` on sites two and three.
-  set w : Fin 2 → ℂ := fun i => ∑ j, ∑ k, conj (x j) * conj (y k) * ψ i j k
-  set W := ∑ i, Complex.normSq (w i)
-  have hW0 : 0 ≤ W := Finset.sum_nonneg fun i _ => Complex.normSq_nonneg (w i)
-  -- Lower bound from Lagrange's identity, summed over the first index.
-  have hlow : Ny * (μ₂ * Nx) + Nx * (μ₃ * Ny) - Nx * Ny ≤ W := by
-    have l0 := lagrange_identity (ψ 0) x y
-    have l1 := lagrange_identity (ψ 1) x y
-    have p0 := Complex.normSq_nonneg (x 1 * y 1 * ψ 0 0 0 - x 1 * y 0 * ψ 0 0 1 -
-      x 0 * y 1 * ψ 0 1 0 + x 0 * y 0 * ψ 0 1 1)
-    have p1 := Complex.normSq_nonneg (x 1 * y 1 * ψ 1 0 0 - x 1 * y 0 * ψ 1 0 1 -
-      x 0 * y 1 * ψ 1 1 0 + x 0 * y 0 * ψ 1 1 1)
-    have hNy : 0 ≤ Ny := sqNorm_nonneg y
-    have hNx : 0 ≤ Nx := sqNorm_nonneg x
-    have hscale := congrArg (fun t => Nx * Ny * t) hψ
-    have a := mul_le_mul_of_nonneg_left hxtop hNy
-    have b := mul_le_mul_of_nonneg_left hytop hNx
-    simp only [W, w, Nx, Ny, sqNorm, Fin.sum_univ_two] at l0 l1 a b hscale ⊢
-    linarith
-  -- Upper bound from Cauchy–Schwarz and the top eigenvalue of the first marginal.
-  have hup : W ≤ μ₁ * (Nx * Ny) := by
-    have hcs := cauchy_schwarz_four (fun j k => conj (x j) * conj (y k))
-      (fun j k => ∑ i, conj (w i) * ψ i j k)
-    have hWeq :
-        (∑ j, ∑ k, conj (x j) * conj (y k) * ∑ i, conj (w i) * ψ i j k) = (W : ℂ) := by
-      simp only [W, w]
-      push_cast
-      simp only [← Complex.mul_conj, Fin.sum_univ_two, map_add, map_mul]
-      ring
-    have hxy : (∑ j, ∑ k, Complex.normSq (conj (x j) * conj (y k))) = Nx * Ny := by
-      simp only [Nx, Ny, sqNorm, Fin.sum_univ_two, Complex.normSq_mul, Complex.normSq_conj]
-      ring
-    rw [hWeq, Complex.normSq_ofReal, hxy, ← form_first] at hcs
-    have htop := form_le h1 w
-    have hNw : sqNorm w = W := rfl
-    rw [hNw] at htop
-    have hNxy : 0 ≤ Nx * Ny := mul_nonneg (sqNorm_nonneg x) (sqNorm_nonneg y)
-    -- `W² ≤ Nx Ny μ₁ W`.
-    have hW2 : W * W ≤ μ₁ * (Nx * Ny) * W := by
-      calc W * W ≤ Nx * Ny * (form (firstMarginal ψ) w).re := hcs
-        _ ≤ Nx * Ny * (μ₁ * W) := mul_le_mul_of_nonneg_left htop hNxy
-        _ = μ₁ * (Nx * Ny) * W := by ring
-    rcases hW0.lt_or_eq with hWpos | hWzero
-    · exact le_of_mul_le_mul_right (by linarith) hWpos
-    · rw [← hWzero]
-      have : 0 ≤ μ₁ := by
-        rw [show μ₁ = 1 - smallerEigenvalue (firstMarginal ψ) from rfl, larger_eq h1]
-        positivity
-      exact mul_nonneg this hNxy
-  have hxy : 0 < Nx * Ny := mul_pos hx hy
-  have key : (μ₂ + μ₃ - 1) * (Nx * Ny) ≤ μ₁ * (Nx * Ny) := by nlinarith
-  have := le_of_mul_le_mul_right key hxy
-  simp only [μ₁, μ₂, μ₃] at this
-  linarith
+  refine (pow_le_pow_left₀ (norm_nonneg _) hle 2).trans ?_
+  let f : Fin 2 × Fin 2 → ℝ := fun p => ‖a p.1 p.2‖
+  let g : Fin 2 × Fin 2 → ℝ := fun p => ‖b p.1 p.2‖
+  simpa only [Fintype.sum_prod_type, f, g] using
+    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ f g
 
 /-- Cyclic relabelling of the three sites. -/
 private def rotate (ψ : Amplitude) : Amplitude := fun i j k => ψ j k i
@@ -435,25 +359,6 @@ private theorem first_spec (ψ : Amplitude)
     nlinarith [sq_nonneg (p - 1 / 2)]
   · rw [hsmall]; linarith
 
-/-- For every unit three-qubit vector `ψ`, the smaller eigenvalues `λᵢ` of the three one-qubit
-reduced density matrices satisfy all three triangle inequalities
-`λ₁ ≤ λ₂ + λ₃`, `λ₂ ≤ λ₃ + λ₁` and `λ₃ ≤ λ₁ + λ₂`. -/
-theorem marginal_smaller_eigenvalue_triangle (ψ : Amplitude)
-    (hψ : ∑ i, ∑ j, ∑ k, Complex.normSq (ψ i j k) = 1) :
-    smallerEigenvalue (firstMarginal ψ) ≤
-        smallerEigenvalue (secondMarginal ψ) + smallerEigenvalue (thirdMarginal ψ) ∧
-      smallerEigenvalue (secondMarginal ψ) ≤
-        smallerEigenvalue (thirdMarginal ψ) + smallerEigenvalue (firstMarginal ψ) ∧
-      smallerEigenvalue (thirdMarginal ψ) ≤
-        smallerEigenvalue (firstMarginal ψ) + smallerEigenvalue (secondMarginal ψ) := by
-  have hr := rotate_normalized ψ hψ
-  have hrr := rotate_normalized (rotate ψ) hr
-  have a := first_le (rotate ψ) hr
-  have b := first_le (rotate (rotate ψ)) hrr
-  simp only [first_rotate, second_rotate, third_rotate] at a b
-  exact ⟨first_le ψ hψ, b, a⟩
-
-
 /-- For every unit three-qubit vector `ψ` and each of its three one-qubit reduced density
 matrices `ρ`, the numbers `smallerEigenvalue ρ` and `1 - smallerEigenvalue ρ` are zeros of the
 characteristic determinant `det (ρ - t • 1)`, and
@@ -475,5 +380,93 @@ theorem marginal_smaller_eigenvalue_spec (ψ : Amplitude)
     rwa [first_rotate, third_rotate] at this
   · have := first_spec (rotate ψ) hr
     rwa [first_rotate] at this
+
+/-- The triangle law for the first site against the other two. -/
+private theorem first_le (ψ : Amplitude)
+    (hψ : ∑ i, ∑ j, ∑ k, Complex.normSq (ψ i j k) = 1) :
+    smallerEigenvalue (firstMarginal ψ) ≤
+      smallerEigenvalue (secondMarginal ψ) + smallerEigenvalue (thirdMarginal ψ) := by
+  have h1 := firstMarginal_qubit ψ hψ
+  obtain ⟨x, hx, hxtop⟩ := exists_top (secondMarginal_qubit ψ hψ)
+  obtain ⟨y, hy, hytop⟩ := exists_top (thirdMarginal_qubit ψ hψ)
+  rw [form_second] at hxtop
+  rw [form_third] at hytop
+  set μ₁ := 1 - smallerEigenvalue (firstMarginal ψ)
+  set μ₂ := 1 - smallerEigenvalue (secondMarginal ψ)
+  set μ₃ := 1 - smallerEigenvalue (thirdMarginal ψ)
+  set Nx := sqNorm x
+  set Ny := sqNorm y
+  -- The contraction of `ψ` with `x ⊗ y` on sites two and three.
+  set w : Fin 2 → ℂ := fun i => ∑ j, ∑ k, conj (x j) * conj (y k) * ψ i j k
+  set W := ∑ i, Complex.normSq (w i)
+  have hW0 : 0 ≤ W := Finset.sum_nonneg fun i _ => Complex.normSq_nonneg (w i)
+  -- Lower bound from Lagrange's identity, summed over the first index.
+  have hlow : Ny * (μ₂ * Nx) + Nx * (μ₃ * Ny) - Nx * Ny ≤ W := by
+    have l0 := lagrange_identity (ψ 0) x y
+    have l1 := lagrange_identity (ψ 1) x y
+    have p0 := Complex.normSq_nonneg (x 1 * y 1 * ψ 0 0 0 - x 1 * y 0 * ψ 0 0 1 -
+      x 0 * y 1 * ψ 0 1 0 + x 0 * y 0 * ψ 0 1 1)
+    have p1 := Complex.normSq_nonneg (x 1 * y 1 * ψ 1 0 0 - x 1 * y 0 * ψ 1 0 1 -
+      x 0 * y 1 * ψ 1 1 0 + x 0 * y 0 * ψ 1 1 1)
+    have hNy : 0 ≤ Ny := sqNorm_nonneg y
+    have hNx : 0 ≤ Nx := sqNorm_nonneg x
+    have hscale := congrArg (fun t => Nx * Ny * t) hψ
+    have a := mul_le_mul_of_nonneg_left hxtop hNy
+    have b := mul_le_mul_of_nonneg_left hytop hNx
+    simp only [W, w, Nx, Ny, sqNorm, Fin.sum_univ_two] at l0 l1 a b hscale ⊢
+    linarith
+  -- Upper bound from Cauchy–Schwarz and the top eigenvalue of the first marginal.
+  have hup : W ≤ μ₁ * (Nx * Ny) := by
+    have hcs := cauchy_schwarz_four (fun j k => conj (x j) * conj (y k))
+      (fun j k => ∑ i, conj (w i) * ψ i j k)
+    have hWeq :
+        (∑ j, ∑ k, conj (x j) * conj (y k) * ∑ i, conj (w i) * ψ i j k) = (W : ℂ) := by
+      simp only [W, w]
+      push_cast
+      simp only [← Complex.mul_conj, Fin.sum_univ_two, map_add, map_mul]
+      ring
+    have hxy : (∑ j, ∑ k, Complex.normSq (conj (x j) * conj (y k))) = Nx * Ny := by
+      simp only [Nx, Ny, sqNorm, Fin.sum_univ_two, Complex.normSq_mul, Complex.normSq_conj]
+      ring
+    rw [hWeq, Complex.normSq_ofReal, hxy, ← form_first] at hcs
+    have htop := form_le h1 w
+    have hNw : sqNorm w = W := rfl
+    rw [hNw] at htop
+    have hNxy : 0 ≤ Nx * Ny := mul_nonneg (sqNorm_nonneg x) (sqNorm_nonneg y)
+    -- `W² ≤ Nx Ny μ₁ W`.
+    have hW2 : W * W ≤ μ₁ * (Nx * Ny) * W := by
+      calc W * W ≤ Nx * Ny * (form (firstMarginal ψ) w).re := hcs
+        _ ≤ Nx * Ny * (μ₁ * W) := mul_le_mul_of_nonneg_left htop hNxy
+        _ = μ₁ * (Nx * Ny) * W := by ring
+    rcases hW0.lt_or_eq with hWpos | hWzero
+    · exact le_of_mul_le_mul_right (by linarith) hWpos
+    · rw [← hWzero]
+      have hspec := marginal_smaller_eigenvalue_spec ψ hψ (firstMarginal ψ) (by simp)
+      have hμ₁ : 0 ≤ μ₁ := le_trans hspec.2.2.1 hspec.2.2.2
+      exact mul_nonneg hμ₁ hNxy
+  have hxy : 0 < Nx * Ny := mul_pos hx hy
+  have key : (μ₂ + μ₃ - 1) * (Nx * Ny) ≤ μ₁ * (Nx * Ny) := by nlinarith
+  have := le_of_mul_le_mul_right key hxy
+  simp only [μ₁, μ₂, μ₃] at this
+  linarith
+
+/-- For every unit three-qubit vector `ψ`, the smaller eigenvalues `λᵢ` of the three one-qubit
+reduced density matrices satisfy all three triangle inequalities
+`λ₁ ≤ λ₂ + λ₃`, `λ₂ ≤ λ₃ + λ₁` and `λ₃ ≤ λ₁ + λ₂`. -/
+theorem marginal_smaller_eigenvalue_triangle (ψ : Amplitude)
+    (hψ : ∑ i, ∑ j, ∑ k, Complex.normSq (ψ i j k) = 1) :
+    smallerEigenvalue (firstMarginal ψ) ≤
+        smallerEigenvalue (secondMarginal ψ) + smallerEigenvalue (thirdMarginal ψ) ∧
+      smallerEigenvalue (secondMarginal ψ) ≤
+        smallerEigenvalue (thirdMarginal ψ) + smallerEigenvalue (firstMarginal ψ) ∧
+      smallerEigenvalue (thirdMarginal ψ) ≤
+        smallerEigenvalue (firstMarginal ψ) + smallerEigenvalue (secondMarginal ψ) := by
+  have hr := rotate_normalized ψ hψ
+  have hrr := rotate_normalized (rotate ψ) hr
+  have a := first_le (rotate ψ) hr
+  have b := first_le (rotate (rotate ψ)) hrr
+  simp only [first_rotate, second_rotate, third_rotate] at a b
+  exact ⟨first_le ψ hψ, b, a⟩
+
 
 end D5.S3.Quantum.Entanglement.ThreeQubitMarginalTriangle
