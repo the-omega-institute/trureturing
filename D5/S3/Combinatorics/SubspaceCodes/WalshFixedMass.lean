@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/SubspaceCodes/WalshFixedMass
    generality: G
    mirror-B: D5/B/S3/Combinatorics/SubspaceCodes/WalshFixedMass
-   mirror-E: none(waiver:fixed-mass-walsh-registration-gap-39752)
+   mirror-E: none(waiver:exact-fixed-mass-walsh-shift-criterion)
    anchors: []
    utility: none
    digest: A box clamp matches the prescribed total and contracts ranked subset sums. -/
