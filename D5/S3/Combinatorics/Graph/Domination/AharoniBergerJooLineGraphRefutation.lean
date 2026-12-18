@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [lit/aharonibergerjoo2026matchability, mathlib/module/Mathlib.Data.Finset.Lattice.Fold]
+   anchors: [mathlib/module/Mathlib.Data.Finset.Lattice.Fold]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation.claim; result=D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation.result; claim=D5/S3/Combinatorics/Graph/Domination/AharoniBergerJooLineGraphRefutation.claim
    digest: The line graph of K(2,3) has independent dominators of size at most one for every independent target. -/
 
