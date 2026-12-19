@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Cactus/NativeIncidence
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Cactus/NativeIncidence
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected]

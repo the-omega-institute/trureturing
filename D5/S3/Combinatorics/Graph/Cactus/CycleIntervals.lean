@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Cactus/CycleIntervals
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Cactus/CycleIntervals
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.CycleGraph]
