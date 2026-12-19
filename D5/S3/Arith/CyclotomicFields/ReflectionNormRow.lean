@@ -17,7 +17,7 @@ variable {F ι : Type*} [Field F] [DecidableEq ι]
 
 /-- Any calibrated nonzero common scale of the wild row gives the same
 criterion for a golden target in its kernel. -/
-theorem scaled_wild_row_criterion (s : Finset ι) (gold wild normRow : ι → F)
+private theorem scaled_wild_row_criterion (s : Finset ι) (gold wild normRow : ι → F)
     (scale : F) (hscale : scale ≠ 0) (hrow : ∀ i, normRow i = scale * wild i) :
     (∃ c : ι → F, (∑ i ∈ s, c i * gold i) = 1 ∧
         (∑ i ∈ s, c i * normRow i) = 0) ↔
@@ -105,16 +105,47 @@ theorem trace_jet_norm_row
   rw [cancel_divided_modulus p Fact.out n t h, hTrace]
   ring
 
+/-- The measured local data of one reflection unit, with all quotient,
+trace and norm observations tied to a common calibration. -/
+structure TraceJetCertificate (ρ : Type*) (k n : ℤ) (cal : ZMod p) where
+  t : ℤ
+  w : (DualNumber (ZMod p))ˣ
+  rotations : Finset ρ
+  coef : ρ → ℤ
+  f : ρ → (DualNumber (ZMod p))ˣ
+  rotation_eq : ∀ j ∈ rotations, f j = w
+  augmentation : (∑ j ∈ rotations, coef j) = -1
+  powered_jet : (∏ j ∈ rotations, f j ^ coef j) =
+    (jetUnit (TrivSqZeroExt.inr cal) (by simp))^k
+  e : ℕ → ZMod (p^2)
+  s : ℕ → ZMod (p^2)
+  square_zero : s 1 * s 1 = 0
+  higher_zero : ∀ j ≥ 2, s j = 0
+  first : e 1 = s 1
+  newton : ∀ i, 0 < i → i < p →
+    (i : ZMod (p^2)) * e i =
+      ∑ j ∈ Finset.range i, (-1 : ZMod (p^2))^j * e (i-1-j) * s (j+1)
+  norm_one : (∑ i ∈ Finset.Icc 1 p, e i) = 0
+  norm_read : e p = (p : ZMod (p^2))*(n : ZMod (p^2))
+  trace_read : s 1 = (p : ZMod (p^2))*(t : ZMod (p^2))
+  quotient_trace : (t : ZMod p) = dividedTrace ((w : DualNumber (ZMod p))-1)
+
 /-- One common realized-jet calibration supplies the exact finite
 criterion for the divided norm row on all the selected units. -/
-theorem trace_calibrated_row_criterion (s : Finset ι) (gold : ι → ZMod p)
+theorem trace_calibrated_row_criterion {ρ : Type*} [DecidableEq ρ]
+    (hp3 : 3 ≤ p) (s : Finset ι) (gold : ι → ZMod p)
     (k n : ι → ℤ) (cal : ZMod p) (hcal : cal ≠ 0)
-    (hrow : ∀ i, (n i : ZMod p) = cal * (k i : ZMod p)) :
+    (cert : ∀ i, TraceJetCertificate ρ (k i) (n i) cal) :
     (∃ c : ι → ZMod p, (∑ i ∈ s, c i * gold i) = 1 ∧
         (∑ i ∈ s, c i * (n i : ZMod p)) = 0) ↔
     (∃ i ∈ s, (k i : ZMod p) = 0 ∧ gold i ≠ 0) ∨
-      (∃ i ∈ s, ∃ j ∈ s, gold i*(k j : ZMod p)-gold j*(k i : ZMod p) ≠ 0) :=
-  scaled_wild_row_criterion s gold (fun i => (k i : ZMod p))
-    (fun i => (n i : ZMod p)) cal hcal hrow
+      (∃ i ∈ s, ∃ j ∈ s, gold i*(k j : ZMod p)-gold j*(k i : ZMod p) ≠ 0) := by
+  apply scaled_wild_row_criterion s gold (fun i => (k i : ZMod p))
+    (fun i => (n i : ZMod p)) cal hcal
+  intro i
+  let C := cert i
+  exact trace_jet_norm_row hp3 (k i) (n i) C.t cal C.w C.rotations C.coef C.f
+    C.rotation_eq C.augmentation C.powered_jet C.e C.s C.square_zero C.higher_zero
+    C.first C.newton C.norm_one C.norm_read C.trace_read C.quotient_trace
 
 end D5.S3.Arith.CyclotomicFields.ReflectionNormRow
