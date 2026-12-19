@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Polynomials/LevitMandrescuRollerCoaster
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [lit/levitmandrescu2017rollercoaster, lit/cutlerpebody2017maximalclique, mathlib/module/Mathlib.Combinatorics.SimpleGraph.Clique]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Clique]
    utility: none
    digest: Every ordering of the upper tail is realized by a finite 1-well-covered graph. -/
 
