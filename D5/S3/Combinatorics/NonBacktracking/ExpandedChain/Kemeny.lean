@@ -30,7 +30,8 @@ noncomputable def interaction (Q : Matrix ι ι ℝ) (i j : ι) : ℝ :=
   let Z := fundamental Q
   Z i i + Z j j - Z i j - Z j i
 
-private theorem interaction_symm (Q : Matrix ι ι ℝ) (i j : ι) :
+/-- The fundamental-matrix interaction is symmetric in the two darts. -/
+theorem interaction_symm (Q : Matrix ι ι ℝ) (i j : ι) :
     interaction Q i j = interaction Q j i := by unfold interaction; ring
 
 private theorem sum_lt_indicator (n s : ℕ) (hs : s ≤ n) :
