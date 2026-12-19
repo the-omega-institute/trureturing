@@ -34,7 +34,7 @@ Take 0 < a < b and the same support, cap and budgets. Assume the three mass feas
 
 On this window the support condition makes the correction affine in t. Its largest absolute value occurs at an endpoint. The maximum of the two endpoint magnitudes decreases up to the balancing moment and increases after it, with a change of at least a times the change in moment. Every optimal profile therefore has moment r. Clipping the balancing moment and using the attainable interval gives an optimizing profile. The support condition guarantees the affine formula for t ≤ b, including an atom at b. Above b the positive part can truncate the integrand and the formula can fail.
 
-For a fixed window profile and a reference probability law, take μ to be the unnormalized reference measure on the complement in sector time. If the window part integrals are p and n and the global part budget is M, the zero-mean extension requires d = n−p, P = M−p and N = M−n. When these remaining budgets are nonnegative and the complement meets the support condition, E minimizes its own survival contribution.
+For a fixed window profile and a reference probability law, take μ to be the unnormalized reference measure on the complement in sector time. If the window part integrals are p and n and the global part budget is M, the zero-mean extension requires d = n−p, P = M−p and N = M−n. When the support and feasibility conditions hold, E is the least possible uniform magnitude of the complement’s survival contribution.
 
 ## References
 

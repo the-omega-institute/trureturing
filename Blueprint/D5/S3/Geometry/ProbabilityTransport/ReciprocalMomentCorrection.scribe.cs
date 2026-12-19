@@ -69,7 +69,7 @@ internal sealed class ReciprocalMomentCorrectionDocument : IScribeDocumentDefini
                         + "be the unnormalized reference measure on the complement in sector time. "
                         + "If the window part integrals are p and n and the global part budget is M, "
                         + "the zero-mean extension requires d = n−p, P = M−p and N = M−n. "
-                        + "When these remaining budgets are nonnegative and the complement meets "
-                        + "the support condition, E minimizes its own survival contribution."))),
+                        + "When the support and feasibility conditions hold, E is the least possible "
+                        + "uniform magnitude of the complement’s survival contribution."))),
                 DescribeRole.Theorem))));
 }
