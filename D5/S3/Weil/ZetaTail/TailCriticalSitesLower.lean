@@ -1,5 +1,5 @@
 /- GID: D5/S3/Weil/ZetaTail/TailCriticalSitesLower
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/ZetaTail/TailCriticalSitesLower
    mirror-E: none(waiver:noncomputational-measure-estimate)
    anchors: []
