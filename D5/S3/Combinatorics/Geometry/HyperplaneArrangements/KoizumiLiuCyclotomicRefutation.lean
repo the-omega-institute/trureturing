@@ -912,7 +912,11 @@ private theorem coordinate_no_even_pole (t : ℕ) (ht : 0 < t) (hr : Even (3 + t
   intro hd
   have hle := Nat.le_of_dvd (by decide : 0 < 8) hd
   have ht₄ : t ≤ 4 := by omega
-  interval_cases t <;> norm_num at hd hr
+  rw [Nat.even_iff] at hr
+  have hcases : t = 1 ∨ t = 3 := by omega
+  rcases hcases with rfl | rfl
+  · exact (by decide : ¬ (4 + 1) ∣ 8) hd
+  · exact (by decide : ¬ (4 + 3) ∣ 8) hd
 
 /-- Koizumi–Liu Conjecture 7.1(1), also Liu Conjecture 5.1(1). -/
 def oddClaim : Prop :=
@@ -930,15 +934,16 @@ def evenClaim : Prop :=
 
 private theorem refutesOdd : ¬ oddClaim := by
   intro h
-  have hh := h _ _ (coordinateArrangement 2) (by rw [coordinate_rank] <;> decide)
-    (by rw [coordinate_rank] <;> decide)
+  have hh := h _ _ (coordinateArrangement 2)
+    (by simpa only [coordinate_rank] using (by decide : 3 ≤ 3 + 2))
+    (by simpa only [coordinate_rank] using (by decide : Odd (3 + 2)))
   have hdiv := hh.mp (coordinate_nontransitive 2)
   exact coordinate_no_odd_pole 2 (by decide) (by decide) hdiv
 
 private theorem refutesEven : ¬ evenClaim := by
   intro h
-  have hh := h _ _ (coordinateArrangement 1) (by rw [coordinate_rank] <;> decide)
-    (by rw [coordinate_rank] <;> decide)
+  have hh := h _ _ (coordinateArrangement 1) (by rw [coordinate_rank])
+    (by simpa only [coordinate_rank] using (by decide : Even (3 + 1)))
   have hdiv := hh.mp (coordinate_nontransitive 1)
   exact coordinate_no_even_pole 1 (by decide) (by decide) hdiv
 
