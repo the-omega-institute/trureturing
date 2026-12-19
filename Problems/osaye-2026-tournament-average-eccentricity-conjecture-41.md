@@ -20,13 +20,18 @@ arXiv:2610.35970v1, Section 4, Conjecture 4.1, states:
 > $k$-connected tournament $T$ of order $n$ satisfies
 > $\operatorname{avec}(T)\leq\operatorname{avec}(T_{n,k})=n/(2k)-1/2+(6k-3)/n$.
 
+Section 4 derives the exact comparison mean and repeats it in Conjecture 4.1.
+[Section 4 calculation](https://arxiv.org/html/2610.35970v1#S4.Ex33) · [Conjecture 4.1](https://arxiv.org/html/2610.35970v1#S4.Thmconjecture1)
+
 Here a tournament is a loopless orientation of a complete graph.
 Deleting any set of fewer than $k$ vertices must leave a strongly connected
 induced digraph. The mean averages the maximum of each vertex's outward
-shortest directed distances. The comparison tournament has $n/k$ layers of
+shortest directed distances. [Terminology](https://arxiv.org/html/2610.35970v1#S2)
+
+Proposition 3.3 constructs the comparison tournament with $n/k$ layers of
 size $k$. Arcs go forward to the next layer and backward across gaps of two
 or more layers. Within each layer, arcs go from lower to higher vertex labels.
-[Conjecture 4.1](https://arxiv.org/html/2610.35970v1#S4.Thmconjecture1) · [Terminology](https://arxiv.org/html/2610.35970v1#S2) · [Proposition 3.3](https://arxiv.org/html/2610.35970v1#S3.Thmproposition3)
+[Proposition 3.3](https://arxiv.org/html/2610.35970v1#S3.Thmproposition3)
 
 ## Motivation
 
