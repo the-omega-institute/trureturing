@@ -475,7 +475,7 @@ theorem count_exponentMultiset {A : Type*} [Fintype A] (a : A → ℕ) (j : ℕ)
   ext x
   simp [eq_comm]
 
-private theorem fiberSizes_eq_positive_exponents [Fintype W] (f : Fin n → W) :
+theorem fiberSizes_eq_positive_exponents [Fintype W] (f : Fin n → W) :
     fiberSizes f = (exponentMultiset (fiberExponent f)).filter (0 < ·) := by
   classical
   have hpos (w : W) : 0 < fiberExponent f w ↔ w ∈ Set.range f := by

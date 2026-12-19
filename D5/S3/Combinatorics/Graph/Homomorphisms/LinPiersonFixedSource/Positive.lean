@@ -205,24 +205,14 @@ private theorem profile_coe {m n : ℕ} (f : Fin m → Fin n) :
     (profile (List.ofFn f) : Multiset ℕ) = fiberSizes f := by
   classical
   rw [profile, sortParts_eq, Multiset.coe_eq_coe.mpr (List.perm_insertionSort _ _)]
-  let a (v : Fin n) := Nat.card {x // f x = v}
-  have hmem (v : Fin n) : a v ≠ 0 ↔ v ∈ Set.range f := by
-    rw [← Nat.pos_iff_ne_zero, Nat.card_pos_iff]
-    exact ⟨fun h => let ⟨⟨x, hx⟩⟩ := h.1; ⟨x, hx⟩,
-      fun ⟨x, hx⟩ => ⟨⟨⟨x, hx⟩⟩, inferInstance⟩⟩
   simp only [positiveCounts, count_ofFn_eq_card]
-  change (((List.finRange n : List (Fin n)) : Multiset (Fin n)).map a).filter
+  change (((List.finRange n : List (Fin n)) : Multiset (Fin n)).map
+    (LinPiersonSpanning.fiberExponent f)).filter (fun v => v ≠ 0) = _
+  rw [← Finset.val_univ_fin]
+  change (LinPiersonSpanning.exponentMultiset (LinPiersonSpanning.fiberExponent f)).filter
     (fun v => v ≠ 0) = _
-  rw [← Finset.val_univ_fin, Multiset.filter_map]
-  change ((Finset.univ : Finset (Fin n)).val.filter (fun v => a v ≠ 0)).map a = _
-  rw [show (Finset.univ : Finset (Fin n)).val.filter (fun v => a v ≠ 0) =
-      (Finset.univ.filter (· ∈ Set.range f)).val from by
-        simp only [Finset.filter_val]
-        apply Multiset.filter_congr
-        intro v _
-        exact hmem v]
-  let _ := Fintype.ofFinite (Set.range f)
-  exact (Finset.univ_val_map_subtype_restrict a (· ∈ Set.range f)).symm
+  simpa only [Nat.pos_iff_ne_zero] using
+    (LinPiersonSpanning.fiberSizes_eq_positive_exponents f).symm
 
 private theorem profile_eq_iff {m n : ℕ} (f : Fin m → Fin n) {parts : List ℕ}
     (hparts : parts.Pairwise (· ≥ ·)) :
