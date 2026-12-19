@@ -241,4 +241,98 @@ theorem unit_parallel_eq {e f : Edge G hc hd hb} (he : L e = 1) (hf : L f = 1)
     have hr : o (f, 1) = rev (o (f, 0)) := rfl
     simpa only [hr, tail_reverse, head_reverse] using h
 
+/-- One slot for each edge of the expanded graph, using the chosen orientation
+of each strand. -/
+abbrev EdgeSlot := Σ e : Edge G hc hd hb, Fin (L e)
+
+/-- The original dart in the chosen direction of a subdivision slot. -/
+noncomputable def slotDart (s : EdgeSlot G hc hd hb) : G.Dart :=
+  atIndex G (o (s.1, 0)) s.2
+
+private theorem slotDart_cover (a : G.Dart) :
+    ∃ s : EdgeSlot G hc hd hb, slotDart G hc hd hb s = a ∨
+      (slotDart G hc hd hb s).symm = a := by
+  obtain ⟨⟨i, k⟩, ha⟩ := (label G hc hd hb).surjective a
+  change atIndex G i k.val = a at ha
+  obtain ⟨⟨e, η⟩, rfl⟩ := (o).surjective i
+  have hlen := length_eq_edgeLength G hc hd hb (o (e, η))
+  rw [Equiv.symm_apply_apply] at hlen
+  have hk : k.val < L e := calc
+    k.val < length G hc hd hb (o (e, η)) := k.isLt
+    _ = L e := hlen
+  rcases (show η = 0 ∨ η = 1 from by fin_cases η <;> decide) with rfl | rfl
+  · exact ⟨⟨e, ⟨k.val, hk⟩⟩, Or.inl ha⟩
+  · have ht := terminal_zero_orientation G hc hd hb e
+    have hr := atIndex_reverse G hc hd hb (o (e, 0)) (n := k.val) (by omega)
+    exact ⟨⟨e, ⟨τ (o (e, 0)) - k.val, by omega⟩⟩, Or.inr (hr.symm.trans ha)⟩
+
+/-- The unoriented subdivision slots biject with the simple graph edges. -/
+noncomputable def expandedEdgeEquiv : EdgeSlot G hc hd hb ≃ G.edgeSet :=
+  Equiv.ofBijective (fun s => ⟨(slotDart G hc hd hb s).edge, (slotDart G hc hd hb s).edge_mem⟩)
+    (by
+      constructor
+      · rintro ⟨e, k⟩ ⟨f, l⟩ h
+        have he : τ (o (e, 0)) + 1 = L e := terminal_zero_orientation G hc hd hb e
+        have hf : τ (o (f, 0)) + 1 = L f := terminal_zero_orientation G hc hd hb f
+        have hk : k.val < L e := k.isLt
+        have hl : l.val < L f := l.isLt
+        have hdart := (G.dart_edge_eq_iff _ _).mp (congrArg Subtype.val h)
+        change atIndex G (o (e, 0)) k.val = atIndex G (o (f, 0)) l.val ∨
+          atIndex G (o (e, 0)) k.val = (atIndex G (o (f, 0)) l.val).symm at hdart
+        rcases hdart with h | h
+        · obtain ⟨hids, hpos⟩ := strand_index_eq G hc hd hb (by omega) (by omega) h
+          have hef : e = f := congrArg Prod.fst ((o).injective hids)
+          subst f
+          exact congrArg (Sigma.mk e) (Fin.ext hpos)
+        · have hr := atIndex_reverse G hc hd hb (o (f, 0))
+            (n := τ (o (f, 0)) - l.val) (by omega)
+          rw [show τ (o (f, 0)) - (τ (o (f, 0)) - l.val) = l.val by omega] at hr
+          have hids := (strand_index_eq G hc hd hb (by omega)
+            (by rw [terminal_reverse]; omega) (h.trans hr.symm)).1
+          rw [orient_reverse] at hids
+          have hbad : (0 : Fin 2) = 1 := congrArg Prod.snd ((o).injective hids)
+          exact (by decide : (0 : Fin 2) ≠ 1) hbad |>.elim
+      · rintro ⟨s, hs⟩
+        induction s using Sym2.ind with
+        | h u v =>
+          let a : G.Dart := ⟨(u, v), hs⟩
+          obtain ⟨k, hk | hk⟩ := slotDart_cover G hc hd hb a
+          · exact ⟨k, Subtype.ext (congrArg SimpleGraph.Dart.edge hk)⟩
+          · have he : (slotDart G hc hd hb k).edge = a.edge := by
+              rw [← SimpleGraph.Dart.edge_symm (slotDart G hc hd hb k), hk]
+            exact ⟨k, Subtype.ext he⟩)
+
+/-- In vertex coordinates, each subdivision slot joins consecutive positions
+on its own strand. Position zero and the final position use the two branches. -/
+theorem slot_endpoints (e : Edge G hc hd hb) (k : Fin (L e)) :
+    (vertexEquiv G hc hd hb).symm (slotDart G hc hd hb ⟨e, k⟩).fst =
+      (if h : k.val = 0 then Sum.inl (tail G (o (e, 0)))
+        else Sum.inr ⟨e, ⟨k.val - 1, by have := k.isLt; omega⟩⟩) ∧
+    (vertexEquiv G hc hd hb).symm (slotDart G hc hd hb ⟨e, k⟩).snd =
+      (if h : k.val + 1 = L e then Sum.inl (head G hc hd hb (o (e, 0)))
+        else Sum.inr ⟨e, ⟨k.val, by
+          have hk : k.val < L e := k.isLt
+          omega⟩⟩) := by
+  have ht := terminal_zero_orientation G hc hd hb e
+  have hk : k.val < L e := k.isLt
+  constructor
+  · apply (Equiv.symm_apply_eq _).2
+    by_cases hz : k.val = 0
+    · rw [dite_eq_left hz]
+      change (atIndex G (o (e, 0)) k.val).fst = (o (e, 0)).val.fst
+      rw [hz, atIndex_zero]
+    · rw [dite_eq_right hz]
+      change (atIndex G (o (e, 0)) k.val).fst =
+        (atIndex G (o (e, 0)) (k.val - 1 + 1)).fst
+      rw [show k.val - 1 + 1 = k.val by omega]
+  · apply (Equiv.symm_apply_eq _).2
+    by_cases hlast : k.val + 1 = L e
+    · rw [dite_eq_left hlast]
+      change (atIndex G (o (e, 0)) k.val).snd = (last G hc hd hb (o (e, 0))).snd
+      unfold last
+      rw [show k.val = τ (o (e, 0)) by omega]
+    · rw [dite_eq_right hlast]
+      change (atIndex G (o (e, 0)) k.val).snd = (atIndex G (o (e, 0)) (k.val + 1)).fst
+      exact (step_atIndex G hc hd hb (by omega)).2.1
+
 end D5.S3.Combinatorics.NonBacktracking.ExpandedChain.Suppression
