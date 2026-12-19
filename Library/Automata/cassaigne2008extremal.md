@@ -8,6 +8,7 @@ url: https://www.numdam.org/item/10.1051/ita:2008003.pdf
 claim: "Open problem 1 asks for the infimum of the finite asymptotic index–recurrence product. Open problem 2 asks whether equality of the two invariants characterizes Sturmian words."
 strata_touched:
   - D5/S1/Words/ReturnWords/CassaigneReturnGapBound
+  - D5/S1/Words/ReturnWords/CassaigneFiveBound
   - D5/S1/Words/Complexity/CassaigneSturmianCharacterization
 license: citation-only
 triage: anchor
@@ -72,7 +73,7 @@ positive period is a natural number.
 
 ## Scope
 
-The return-gap formalization proves a lower bound of 4 for the product in
+The fivefold return-gap formalization proves a lower bound of 5 for the product in
 Open problem 1, with both source invariants finite and the finite alphabet
 allowed to vary. The gap lemma and the recurrence window identity are
 separate results. The exact infimum and its attainment remain open.

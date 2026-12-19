@@ -1,0 +1,21 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.FourierCircuit;
+
+internal sealed class BargmannSquareClassIsolationDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Exact algebra of cyclic Bargmann flip factors.",
+        H("Exact algebra of cyclic Bargmann flip factors"),
+        Blocks(
+            Describe.Lean(DescribeId.Create("cyclic-pair-equal-born"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannSquareClassIsolation.cyclicPairEqualBorn"),
+                H("Double-flip cyclic coordinates recover the ordered Born profile"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Let H(x,y,z)=(xz−xy−yz)/2. Suppose two triples over a field of characteristic zero have the same nonzero sum, the first triple has three nonzero entries, and the three equations bH(x,y,z)+aH(X,Y,Z)=0 and their two cyclic rotations hold with b≠0. The ordered entries agree. The argument adds pairs of H coordinates to recover all pairwise products, then uses the common sum. This scalar result supplies the actual complex cyclic closure consumer."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("even-flips-force-pure"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannSquareClassIsolation.evenFlipsForcePure"),
+                H("Three compatible even flip patterns force real parts to vanish"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("In a field of characteristic zero, for three nonzero imaginary coordinates a,b,c, the three pair cancellation equations hb+ja=hc+la=jc+lb=0 imply h=j=l=0."))), DescribeRole.Theorem))));
+}
