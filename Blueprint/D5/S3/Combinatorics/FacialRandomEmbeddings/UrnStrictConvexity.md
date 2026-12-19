@@ -1,8 +1,8 @@
-# Exact adjacent support for all finite cap urns
+# Exact adjacent faces of normalized finite urn rows
 
 ## Abstract
 
-Exact adjacent support for all finite cap urns
+Exact adjacent faces of normalized finite urn rows
 
 **Theorem 1.1 (Hypergeometric secants increase strictly).**
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnStrictConvexity.t
 
 *Commentary.*
 
-The active-to-one and two-to-one ratios come from literal binomial counts. A falling/rising factorial subtraction gives each secant, and the quadratic term forces strictness at all finite lengths.
+The active-to-one and two-to-one ratios come from literal binomial counts. A falling/rising factorial subtraction gives each secant, and the quadratic term orders consecutive secant slopes strictly for sample size at least three.
 
 **Theorem 1.2 (Exactly two adjacent urn rows are exposed on the positive-one window).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnStrictConvexity.l
 
 *Commentary.*
 
-Every literal positive-one count row lies above a chosen adjacent secant, with equality exactly for its two endpoints. The boundary zero-one rows, target feasibility, actual TV optimum and iid limit are attached in the written argument.
+For sample size m at least three and ambient size m+r, each secant indexed by k from 1 to r supports the comparison rows indexed by j from 1 to r+1. Exactly rows k and k+1 attain equality.
 
 **Theorem 1.3 (Three-sample target knots satisfy an exact Pell equation).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnStrictConvexity.u
 
 *Commentary.*
 
-The knot at ambient length 13 starts an explicit increasing affine recurrence induced by a quadratic unit. The optimal total-variation plateau is a separate written consequence, not part of the kernel statement.
+The knot at ambient length 13 starts an explicit increasing affine recurrence induced by a quadratic unit. The three-sample plateau theorem uses this recurrence to construct a common rational optimizer at two consecutive ambient sizes.
 
 ## References
 
