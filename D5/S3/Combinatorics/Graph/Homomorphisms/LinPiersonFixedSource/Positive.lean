@@ -13,6 +13,7 @@ public import D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonFixedSource.TwoB
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Data.List.GetD
 public import Mathlib.Data.List.Sort
+import all Mathlib.Data.List.Sort
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Data.ZMod.Basic
 
@@ -168,43 +169,19 @@ private theorem ofFn_mem_homWords_iff {t mask : ℕ} (f : Fin (5 + t) → Fin (5
 private def positiveCounts {n : ℕ} (word : List (Fin n)) : List ℕ :=
   ((List.finRange n).map fun v => word.count v).filter (· != 0)
 
-private def insertPart (a : ℕ) : List ℕ → List ℕ
-  | [] => [a]
-  | b :: bs => if b ≤ a then a :: b :: bs else b :: insertPart a bs
-
-private theorem insertPart_eq (a : ℕ) (parts : List ℕ) :
-    insertPart a parts = List.orderedInsert (· ≥ ·) a parts := by
-  induction parts with
-  | nil => simp [insertPart]
-  | cons b bs ih => simp [insertPart, ih]
-
-private def sortParts : List ℕ → List ℕ
-  | [] => []
-  | a :: as => insertPart a (sortParts as)
-
-private theorem sortParts_eq (parts : List ℕ) :
-    sortParts parts = parts.insertionSort (· ≥ ·) := by
-  induction parts with
-  | nil => simp [sortParts]
-  | cons a as ih => simp [sortParts, ih, insertPart_eq]
-
 private def profile {n : ℕ} (word : List (Fin n)) : List ℕ :=
-  sortParts (positiveCounts word)
+  (positiveCounts word).insertionSort (· ≥ ·)
 
 private theorem count_ofFn_eq_card {m n : ℕ} (f : Fin m → Fin n) (v : Fin n) :
     (List.ofFn f).count v = Nat.card {x // f x = v} := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, List.ofFn_eq_map,
-    List.count_eq_length_filter, List.filter_map, List.length_map]
-  rw [← List.toFinset_card_of_nodup ((List.nodup_finRange _).filter _)]
-  congr 1
-  ext x
-  simp
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  simpa using (Fin.card_filter_univ_eq_vector_get_eq_count v (List.Vector.ofFn f)).symm
 
 open PointDeterminingBlowup in
 private theorem profile_coe {m n : ℕ} (f : Fin m → Fin n) :
     (profile (List.ofFn f) : Multiset ℕ) = fiberSizes f := by
   classical
-  rw [profile, sortParts_eq, Multiset.coe_eq_coe.mpr (List.perm_insertionSort _ _)]
+  rw [profile, Multiset.coe_eq_coe.mpr (List.perm_insertionSort _ _)]
   simp only [positiveCounts, count_ofFn_eq_card]
   change (((List.finRange n : List (Fin n)) : Multiset (Fin n)).map
     (LinPiersonSpanning.fiberExponent f)).filter (fun v => v ≠ 0) = _
@@ -221,7 +198,7 @@ private theorem profile_eq_iff {m n : ℕ} (f : Fin m → Fin n) {parts : List �
   rw [← profile_coe]
   refine ⟨fun h => congrArg ((↑) : List ℕ → Multiset ℕ) h, fun h => ?_⟩
   apply (Multiset.coe_eq_coe.mp h).eq_of_pairwise' (r := (· ≥ ·)) _ hparts
-  rw [profile, sortParts_eq]
+  rw [profile]
   exact List.pairwise_insertionSort _ _
 
 private def listPartition (n : ℕ) (parts : List ℕ) (hsum : parts.sum = n) : n.Partition :=
@@ -244,9 +221,7 @@ private theorem countRow_eq {n : ℕ} (profiles : List (List ℕ)) (ws : List (L
   have step (xs : List (List ℕ)) (w : List (Fin n)) (g : List ℕ → ℕ) :
       (xs.zip (xs.map g)).map (fun (p, c) => c + if profile w == p then 1 else 0) =
       xs.map (fun p => g p + if profile w == p then 1 else 0) := by
-    induction xs with
-    | nil => rfl
-    | cons p ps ih => simp only [List.map_cons, List.zip_cons_cons, ih]
+    simp only [List.map_zip_eq_zipWith, List.zipWith_map_right, List.zipWith_self, Function.curry]
   have go (xs : List (List (Fin n))) (g : List ℕ → ℕ) :
       xs.foldl (fun counts word =>
         (profiles.zip counts).map fun (p, c) => c + if profile word == p then 1 else 0)
@@ -276,9 +251,9 @@ private theorem fiberRow_eq_countP (t mask : ℕ) (parts : List ℕ) (hsum : par
   let fromWord (l : {l // l ∈ goodWords}) (i : Fin (5 + t)) :=
     l.val.get (i.cast (goodLength l).symm)
   have recover (l : {l // l ∈ goodWords}) : List.ofFn (fromWord l) = l.val := by
-    apply List.ext_getElem
-    · simpa using (goodLength l).symm
-    · simp [fromWord, List.get_eq_getElem]
+    unfold fromWord
+    rw [List.ofFn_congr (goodLength l).symm]
+    simpa only [Fin.cast_cast, Fin.cast_refl, id_eq] using List.ofFn_get l.val
   have toWord (f : Fin (5 + t) → Fin (5 + t)) :
       List.ofFn f ∈ goodWords ↔
         (∀ ⦃x y⦄, (bipartiteSource t).Adj x y →
@@ -330,11 +305,8 @@ private theorem det_ne_zero_of_checksInverse (k : ℕ) (rows inverse : List (Lis
     have hc := congrArg (fun x : ℕ => (x : ZMod 101)) hij
     rw [ZMod.natCast_mod, Nat.cast_sum] at hc
     simpa [B, A, r, Matrix.mul_apply, Matrix.one_apply, apply_ite] using hc
-  have hmod : (A.map r).det ≠ 0 := by
-    intro hz
-    have hd := congrArg Matrix.det mul_eq_one
-    rw [Matrix.det_mul, hz, mul_zero, Matrix.det_one] at hd
-    exact (by decide : (0 : ZMod 101) ≠ 1) hd
+  let _ : Fact (1 < 101) := ⟨by decide⟩
+  have hmod := Matrix.det_ne_zero_of_left_inverse mul_eq_one
   have hInt : A.det ≠ 0 := fun hzero => hmod (by
     change (r.mapMatrix A).det = 0
     rw [← RingHom.map_det, hzero, map_zero])
@@ -752,7 +724,7 @@ private theorem mem_ontoWords {t mask : ℕ} (ht : 0 < t) {l : List (Fin (5 + t)
 
 private theorem profile_length {n : ℕ} (w : List (Fin n)) :
     (profile w).length = ((List.finRange n).filter (w.contains ·)).length := by
-  rw [profile, sortParts_eq, (List.perm_insertionSort _ _).length_eq, positiveCounts,
+  rw [profile, List.length_insertionSort, positiveCounts,
     List.filter_map, List.length_map]
   apply congrArg List.length
   apply List.filter_congr

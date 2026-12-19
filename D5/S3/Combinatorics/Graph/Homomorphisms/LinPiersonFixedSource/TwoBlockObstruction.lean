@@ -117,12 +117,8 @@ private theorem fiberSizes_comp_embedding {V A B : Type*} [Finite V] (f : V → 
 
 omit [Finite W] in
 private theorem card_range_eq_parts (f : Fin n → W) (p : n.Partition)
-    (h : fiberSizes f = p.parts) : Nat.card (Set.range f) = p.parts.card := by
-  let := Fintype.ofFinite (Set.range f)
-  have hc := congrArg Multiset.card h
-  rw [fiberSizes, Multiset.card_map, ← Finset.card, Finset.card_univ,
-    ← Nat.card_eq_fintype_card] at hc
-  exact hc
+    (h : fiberSizes f = p.parts) : Nat.card (Set.range f) = p.parts.card :=
+  (LinPiersonSpanning.fiberSizes_card f).symm.trans (congrArg Multiset.card h)
 
 private abbrev Counted (G : LoopedGraph (Fin n)) (H : LoopedGraph W) (p : n.Partition) :=
   {f : Fin n → W // (∀ ⦃x y⦄, G.Adj x y → H.Adj (f x) (f y)) ∧ fiberSizes f = p.parts}

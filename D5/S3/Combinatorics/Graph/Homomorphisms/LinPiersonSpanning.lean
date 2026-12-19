@@ -262,7 +262,7 @@ theorem span_homRow_eq_span_fullRow [Finite W] (H : SimpleGraph W) (n : ℕ) :
       rw [hsum, add_sub_cancel_right] at hdiff
       exact hdiff
 
-private theorem fiberSizes_card (f : V → W) :
+theorem fiberSizes_card (f : V → W) :
     (fiberSizes f).card = Nat.card (Set.range f) := by
   let := Fintype.ofFinite (Set.range f)
   unfold fiberSizes
