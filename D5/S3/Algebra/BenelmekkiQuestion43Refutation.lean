@@ -6,13 +6,18 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Algebra/BenelmekkiQuestion43Refutation.claim; result=D5/S3/Algebra/BenelmekkiQuestion43Refutation.result; claim=D5/S3/Algebra/BenelmekkiQuestion43Refutation.claim
    digest: An exponent-primitive element of a Puiseux algebra over F₇ is atomic and admits unbounded lengths of nonunit products. -/
 
-import Mathlib.Algebra.Group.Irreducible.Defs
+module
+
+public import Mathlib.Algebra.Group.Irreducible.Defs
+public import Mathlib.Algebra.MonoidAlgebra.Defs
+public import Mathlib.Algebra.Order.Field.Rat
+
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MonoidAlgebra.Basic
 import Mathlib.Algebra.MonoidAlgebra.Degree
-import Mathlib.Data.NNRat.Lemmas
-import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -28,9 +33,10 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Algebra.BenelmekkiQuestion43Refutation
 
-noncomputable section
+public noncomputable section
 
 open AddMonoidAlgebra
+open scoped NNRat
 
 /-- Every common additive divisor of the support exponents is an additive unit. -/
 def ExponentPrimitive {K S : Type*} [Semiring K] [AddCommMonoid S]
@@ -45,12 +51,18 @@ def AtomicElement {R : Type*} [Monoid R] (f : R) : Prop :=
 def BoundedNonunitProducts {R : Type*} [Monoid R] (f : R) : Prop :=
   ∃ N : ℕ, ∀ l : List R, l.prod = f → (∀ g ∈ l, ¬ IsUnit g) → l.length ≤ N
 
-/-- The universal Puiseux-monoid assertion of Question 4.3 on the domain of the
-source's BF-property, namely nonzero nonunits. -/
+private def EquivalenceOnNonzeroNonunits (K S : Type) [Field K] [AddCommMonoid S] : Prop :=
+  ∀ f : AddMonoidAlgebra K S, f ≠ 0 → ¬ IsUnit f → ExponentPrimitive f →
+    (AtomicElement f ↔ BoundedNonunitProducts f)
+
+/-- Question 4.3 asks about the universal equivalence for Puiseux monoids and
+for reduced monoids. A negative answer to both negates this disjunction.
+Each equivalence is on the domain of the source's BF-property, the nonzero nonunits. -/
 def claim : Prop :=
-  ∀ (K : Type) [Field K] (S : AddSubmonoid ℚ), (∀ s : S, 0 ≤ (s : ℚ)) →
-    ∀ f : AddMonoidAlgebra K S, f ≠ 0 → ¬ IsUnit f → ExponentPrimitive f →
-      (AtomicElement f ↔ BoundedNonunitProducts f)
+  (∀ (K : Type) [Field K] (S : AddSubmonoid ℚ), (∀ s : S, 0 ≤ (s : ℚ)) →
+    EquivalenceOnNonzeroNonunits K S) ∨
+  (∀ (K S : Type) [Field K] [AddCommMonoid S] [IsCancelAdd S] [IsAddTorsionFree S],
+    (∀ s : S, IsAddUnit s → s = 0) → EquivalenceOnNonzeroNonunits K S)
 
 private def dyadicRat (n : ℕ) : ℚ := 1 / 2 ^ n
 
@@ -81,7 +93,7 @@ private theorem exponent_form (x : exponents) :
     push_cast
     rw [pow_add]
     field_simp
-    <;> ring
+    ring
 
 private theorem exponent_nonneg (x : exponents) : 0 ≤ (x : ℚ) := by
   obtain ⟨a, b, n, hx⟩ := exponent_form x
@@ -98,9 +110,6 @@ private theorem third_indecomposable {x y : exponents} (h : x + y = third) :
     x = 0 ∨ y = 0 := by
   obtain ⟨a, b, n, hx⟩ := exponent_form x
   obtain ⟨c, d, m, hy⟩ := exponent_form y
-  obtain ⟨e, k, j, hxy⟩ := exponent_form (x + y)
-  rw [h] at hxy
-  have hthird : (1 : ℚ) / 3 = (e : ℚ) / 3 + (k : ℚ) / 2 ^ j := hxy
   have total : (x : ℚ) + (y : ℚ) = 1 / 3 := congrArg Subtype.val h
   have hb : 0 ≤ (b : ℚ) / 2 ^ n := by positivity
   have hd : 0 ≤ (d : ℚ) / 2 ^ m := by positivity
@@ -127,7 +136,8 @@ private theorem third_indecomposable {x y : exponents} (h : x + y = third) :
   have hcast : (a : ℚ) + (c : ℚ) = 1 := by exact_mod_cast hac_one
   have hdyadic_zero : (b : ℚ) / 2 ^ n = 0 ∧ (d : ℚ) / 2 ^ m = 0 := by
     constructor <;> linarith [hx, hy]
-  rcases Nat.eq_zero_of_add_eq_one hac_one with ha | hc
+  have hzero : a = 0 ∨ c = 0 := by omega
+  rcases hzero with ha | hc
   · left
     apply Subtype.ext
     simp [hx, ha, hdyadic_zero.1]
@@ -135,17 +145,35 @@ private theorem third_indecomposable {x y : exponents} (h : x + y = third) :
     apply Subtype.ext
     simp [hy, hc, hdyadic_zero.2]
 
+private instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+
+private instance : IsCancelAdd exponents :=
+  Function.Injective.isCancelAdd (fun x : ↥exponents => (x : ℚ)) Subtype.val_injective
+    (fun _ _ => rfl)
+
+private instance : IsAddTorsionFree exponents where
+  eq_of_nsmul_eq_nsmul_of_addCommute {n} hn {x y} _ h := by
+    apply Subtype.ext
+    have he : n • (x : ℚ) = n • (y : ℚ) := congrArg Subtype.val h
+    simp only [nsmul_eq_mul] at he
+    exact mul_left_cancel₀ (by exact_mod_cast hn) he
+
+private theorem exponents_reduced (x : exponents) (hx : IsAddUnit x) : x = 0 := by
+  obtain ⟨y, hy, _⟩ := isAddUnit_iff_exists.mp hx
+  exact exponent_eq_zero_of_add_eq_zero hy
+
 local notation "A" => AddMonoidAlgebra (ZMod 7) exponents
 
 private def exponentValue (x : exponents) : ℚ≥0 := ⟨x, exponent_nonneg x⟩
 
 private theorem exponentValue_injective : Function.Injective exponentValue :=
-  fun _ _ h => Subtype.ext (congrArg Subtype.val h)
+  fun _ _ h => Subtype.ext (congrArg (fun y : ℚ≥0 => (y : ℚ)) h)
 
 private abbrev degree (f : A) : ℚ≥0 := f.supDegree exponentValue
 
 private theorem degree_one : degree (1 : A) = 0 := by
-  rw [one_def, supDegree_single_ne_zero exponentValue _ one_ne_zero]
+  change (single 0 (1 : ZMod 7)).supDegree exponentValue = 0
+  rw [supDegree_single_ne_zero (D := exponentValue) 0 one_ne_zero]
   rfl
 
 private theorem degree_mul {f g : A} (hf : f ≠ 0) (hg : g ≠ 0) :
@@ -180,7 +208,11 @@ private theorem not_isUnit_of_degree_ne_zero {f : A} (hd : degree f ≠ 0) : ¬ 
     simp [he] at hmul
   have he := degree_mul hu.ne_zero hg
   rw [hmul, degree_one] at he
-  exact hd (le_antisymm ((le_add_of_nonneg_right bot_le).trans_eq he.symm) bot_le)
+  have hsum := congrArg (fun x : ℚ≥0 => (x : ℚ)) he
+  change 0 = (degree f : ℚ) + (degree g : ℚ) at hsum
+  have hf : 0 ≤ (degree f : ℚ) := (degree f).property
+  have hg' : 0 ≤ (degree g : ℚ) := (degree g).property
+  exact hd (Subtype.ext ((add_eq_zero_iff_of_nonneg hf hg').mp hsum.symm).1)
 
 private theorem irreducible_of_degree_third {f : A} (hd : degree f = exponentValue third) :
     Irreducible f := by
@@ -191,7 +223,7 @@ private theorem irreducible_of_degree_third {f : A} (hd : degree f = exponentVal
     norm_num at he
   have hf : f ≠ 0 := by
     intro h
-    exact hd0 (by simp [degree, h])
+    exact hd0 (h ▸ rfl)
   refine ⟨not_isUnit_of_degree_ne_zero hd0, fun g k he => ?_⟩
   have hg : g ≠ 0 := by
     intro h
@@ -205,15 +237,16 @@ private theorem irreducible_of_degree_third {f : A} (hd : degree f = exponentVal
   change degree (g * k) = g.supDegree exponentValue + k.supDegree exponentValue at hsum
   rw [← he, hd, hx, hy] at hsum
   rcases third_indecomposable (exponentValue_injective hsum.symm) with h | h
-  · exact Or.inl (isUnit_of_degree_zero hg (by simpa [h] using hx))
-  · exact Or.inr (isUnit_of_degree_zero hk (by simpa [h] using hy))
+  · exact Or.inl (isUnit_of_degree_zero hg (hx.trans (congrArg exponentValue h)))
+  · exact Or.inr (isUnit_of_degree_zero hk (hy.trans (congrArg exponentValue h)))
 
 private theorem degree_binomial {x : exponents} (hx : 0 < (x : ℚ)) {c : ZMod 7}
     (hc : c ≠ 0) : degree (1 + single x c : A) = exponentValue x := by
-  have hs := supDegree_single_ne_zero exponentValue x hc
-  rw [supDegree_add_eq_right, hs]
-  rw [show (1 : A).supDegree exponentValue = 0 from degree_one, hs]
-  exact hx
+  have hs := supDegree_single_ne_zero (D := exponentValue) x hc
+  have hlt : (1 : A).supDegree exponentValue < (single x c).supDegree exponentValue := by
+    rw [show (1 : A).supDegree exponentValue = 0 from degree_one, hs]
+    exact hx
+  exact (supDegree_add_eq_right hlt).trans hs
 
 private def f : A := 1 - single (dyadic 0) 1
 
@@ -276,6 +309,9 @@ private theorem dyadic_add_self (n : ℕ) : dyadic (n + 1) + dyadic (n + 1) = dy
   rw [pow_succ]
   ring
 
+private theorem dyadic_pos (n : ℕ) : 0 < (dyadic n : ℚ) :=
+  div_pos one_pos (pow_pos (by norm_num) n)
+
 private theorem dyadic_products (n : ℕ) :
     ∃ l : List A, l.length = n ∧
       (1 - single (dyadic n) 1) * l.prod = f ∧ ∀ g ∈ l, ¬ IsUnit g := by
@@ -284,14 +320,14 @@ private theorem dyadic_products (n : ℕ) :
   | succ n ih =>
     obtain ⟨l, hl, hp, hu⟩ := ih
     refine ⟨(1 + single (dyadic (n + 1)) 1) :: l, by simp [hl], ?_, ?_⟩
-    · rw [List.prod_cons, ← mul_assoc, ← sq_sub_sq, one_pow, pow_two, single_mul_single,
-        one_mul, dyadic_add_self, hp]
+    · rw [List.prod_cons, ← mul_assoc,
+        mul_comm (1 - single (dyadic (n + 1)) 1) (1 + single (dyadic (n + 1)) 1),
+        ← sq_sub_sq, one_pow, pow_two, single_mul_single, one_mul, dyadic_add_self, hp]
     · intro g hg
       rcases List.mem_cons.mp hg with rfl | hg
       · apply not_isUnit_of_degree_ne_zero
-        rw [degree_binomial (by change 0 < dyadicRat (n + 1); unfold dyadicRat; positivity)
-          one_ne_zero]
-        exact ne_of_gt (show 0 < dyadicRat (n + 1) by unfold dyadicRat; positivity)
+        rw [degree_binomial (dyadic_pos (n + 1)) one_ne_zero]
+        exact ne_of_gt (dyadic_pos (n + 1))
       · exact hu g hg
 
 private theorem f_not_bounded : ¬ BoundedNonunitProducts f := by
@@ -299,17 +335,14 @@ private theorem f_not_bounded : ¬ BoundedNonunitProducts f := by
   obtain ⟨l, hl, hp, hu⟩ := dyadic_products N
   have hhead : ¬ IsUnit (1 - single (dyadic N) 1 : A) := by
     apply not_isUnit_of_degree_ne_zero
-    rw [sub_eq_add_neg, ← single_neg, degree_binomial (by
-      change 0 < dyadicRat N
-      unfold dyadicRat
-      positivity) (by decide)]
-    exact ne_of_gt (show 0 < dyadicRat N by unfold dyadicRat; positivity)
+    rw [sub_eq_add_neg, ← single_neg, degree_binomial (dyadic_pos N) (by decide)]
+    exact ne_of_gt (dyadic_pos N)
   have hb := hN ((1 - single (dyadic N) 1) :: l) (by simpa only [List.prod_cons] using hp)
     (by simpa only [List.forall_mem_cons] using And.intro hhead hu)
   simp [hl] at hb
 
-/-- The universal equivalence in Question 4.3 is false, even over the finite
-field with seven elements and a Puiseux monoid. -/
+/-- The universal equivalence in Question 4.3 is false in both source classes.
+The same witness works over the field with seven elements. -/
 theorem result : ¬ claim := by
   intro h
   have hd : degree f ≠ 0 := by
@@ -319,10 +352,15 @@ theorem result : ¬ claim := by
     norm_num [dyadicRat] at hz
   have hf : f ≠ 0 := by
     intro he
-    exact hd (by simp [degree, he])
-  exact f_not_bounded
-    ((h (ZMod 7) exponents exponent_nonneg f hf (not_isUnit_of_degree_ne_zero hd)
-      f_primitive).mp f_atomic)
+    exact hd (he ▸ rfl)
+  have hfailure : ¬ EquivalenceOnNonzeroNonunits (ZMod 7) exponents :=
+    fun he => f_not_bounded ((he f hf (not_isUnit_of_degree_ne_zero hd) f_primitive).mp f_atomic)
+  rcases h with h | h
+  · exact hfailure (h (ZMod 7) exponents exponent_nonneg)
+  · have hReduced := @h (ZMod 7) (↥exponents) (inferInstance : Field (ZMod 7))
+      (inferInstance : AddCommMonoid ↥exponents) (inferInstance : IsCancelAdd ↥exponents)
+      (inferInstance : IsAddTorsionFree ↥exponents) exponents_reduced
+    exact hfailure hReduced
 
 end
 
