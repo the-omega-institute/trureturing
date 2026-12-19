@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/OrientedTensorKernel.raw_phase_of_
 
 *Commentary.*
 
-For a supplied invertible common transport with scalar multiplier of unit modulus at one anchor, the common nonzero squared-wedge factor on all three nonparallel anchor edges and one tested edge oriented from each other index to an anchor with nonzero source wedge, including indices that repeat an anchor ray imply every scalar's squared modulus is one. The common factor equals the squared modulus of the transport determinant.
+For a supplied common transport with scalar multiplier of unit modulus at one anchor, the common nonzero squared-wedge factor on all three nonparallel anchor edges and one tested edge oriented from each other index to an anchor with nonzero source wedge, including indices that repeat an anchor ray, prove the transport invertible and every scalar’s squared modulus equal to one. The common factor equals the squared modulus of the transport determinant.
 
 **Theorem 1.4 (Exact quadratic readout of the normalized metric).**
 
