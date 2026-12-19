@@ -5,6 +5,16 @@
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.claim; result=D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.result; claim=D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.claim
    digest: Real central arrangements refuting both Koizumi–Liu cyclotomic equivalences. -/
+
+/-
+KoizumiLiu.result
+proof_shape: content
+escape_witness: distinct real central kernels, their chamber graph, and the
+explicit inverse-weighting and cyclotomic obstruction for both ranks.
+admission_basis: open-problem-resolution (#45729, Refuted)
+Direct frozen dependencies: none.
+-/
+
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.InformationTheory.Hamming
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -228,7 +238,7 @@ namespace CentralArrangement
 
 variable {κ ι : Type} [Fintype κ] [Fintype ι] (A : CentralArrangement κ ι)
 
-def rank : ℕ := Module.finrank ℝ (LinearMap.pi fun i => (A.form i).toLinearMap).range
+noncomputable def rank : ℕ := Module.finrank ℝ (LinearMap.pi fun i => (A.form i).toLinearMap).range
 
 def complement : Set (κ → ℝ) := {x | ∀ i, A.form i x ≠ 0}
 
@@ -244,7 +254,8 @@ def Chamber := {s : ι → Bool // (A.cell s).Nonempty}
 
 noncomputable instance : Fintype A.Chamber := by
   classical
-  exact Fintype.ofFinite _
+  unfold Chamber
+  infer_instance
 
 private theorem cell_subset_complement (s : ι → Bool) : A.cell s ⊆ A.complement := by
   intro x hx i hi
@@ -263,7 +274,7 @@ private theorem cell_convex (s : ι → Bool) : Convex ℝ (A.cell s) := by
 
 private theorem cell_component {s : ι → Bool} {x : κ → ℝ} (hx : x ∈ A.cell s) :
     connectedComponentIn A.complement x = A.cell s := by
-  apply Subset.antisymm
+  apply Set.Subset.antisymm
   · intro y hy i
     let f := A.signed s i
     have hpre : IsPreconnected (f '' connectedComponentIn A.complement x) :=
@@ -279,11 +290,11 @@ private theorem cell_component {s : ι → Bool} {x : κ → ℝ} (hx : x ∈ A.
   · exact ((A.cell_convex s).isPathConnected ⟨x, hx⟩).isConnected.isPreconnected
       |>.subset_connectedComponentIn hx (A.cell_subset_complement s)
 
-/-- The labels give exactly the connected components of the complement. -/
-private theorem cell_is_chamber (c : A.Chamber) :
-    ∃ x ∈ A.complement, connectedComponentIn A.complement x = A.cell c.val := by
-  obtain ⟨x, hx⟩ := c.property
-  exact ⟨x, A.cell_subset_complement _ hx, A.cell_component hx⟩
+private noncomputable def region (c : A.Chamber) : Set (κ → ℝ) :=
+  connectedComponentIn A.complement c.property.choose
+
+private theorem region_eq_cell (c : A.Chamber) : A.region c = A.cell c.val :=
+  A.cell_component c.property.choose_spec
 
 private theorem chamber_of_point {x : κ → ℝ} (hx : x ∈ A.complement) :
     ∃! c : A.Chamber, connectedComponentIn A.complement x = A.cell c.val := by
@@ -305,9 +316,12 @@ private theorem chamber_of_point {x : κ → ℝ} (hx : x ∈ A.complement) :
   cases hsi : s i <;> cases hci : c.val i <;> simp [signed, hsi, hci] at h₁ h₂ ⊢ <;> linarith
 
 private theorem closure_cell (c : A.Chamber) : closure (A.cell c.val) = A.weakCell c.val := by
-  apply Subset.antisymm
+  apply Set.Subset.antisymm
   · have hclosed : IsClosed (A.weakCell c.val) := by
-      change IsClosed (⋂ i, {x | 0 ≤ A.signed c.val i x})
+      have he : A.weakCell c.val = ⋂ i, {x | 0 ≤ A.signed c.val i x} := by
+        ext x
+        simp [weakCell]
+      rw [he]
       exact isClosed_iInter fun i => isClosed_le continuous_const (A.signed c.val i).continuous
     exact closure_minimal (fun _ hx i => (hx i).le) hclosed
   · intro y hy
@@ -317,7 +331,7 @@ private theorem closure_cell (c : A.Chamber) : closure (A.cell c.val) = A.weakCe
       change 0 < A.signed c.val i (a • y + b • x)
       simp only [map_add, map_smul, smul_eq_mul]
       exact add_pos_of_nonneg_of_pos (mul_nonneg ha.le (hy i)) (mul_pos hb (hx i))
-    exact closure_mono hseg (segment_subset_closure_openSegment (left_mem_segment y x))
+    exact closure_mono hseg (segment_subset_closure_openSegment (left_mem_segment ℝ y x))
 
 private theorem signed_neg {s u : ι → Bool} {i : ι} (h : s i ≠ u i) :
     A.signed s i = -A.signed u i := by
@@ -331,12 +345,12 @@ private theorem zero_of_signed_zero {s : ι → Bool} {i : ι} {x : κ → ℝ}
 def topeGraph : SimpleGraph A.Chamber where
   Adj c d := c ≠ d ∧ ∃ i : ι,
     (interior ((fun x : (A.form i).toLinearMap.ker => (x : κ → ℝ)) ⁻¹'
-      (closure (A.cell c.val) ∩ closure (A.cell d.val)))).Nonempty
-  symm.symm c d := by simp only [ne_comm, inter_comm]
+      (closure (A.region c) ∩ closure (A.region d)))).Nonempty
+  symm.symm c d h := ⟨h.1.symm, by simpa only [inter_comm] using h.2⟩
 
 private theorem form_surjective (i : ι) : Function.Surjective (A.form i).toLinearMap := by
   apply LinearMap.surjective_iff_ne_zero.mpr
-  exact fun h => A.nonzero i (ContinuousLinearMap.toLinearMap_injective h)
+  exact fun h => A.nonzero i (ContinuousLinearMap.coe_injective h)
 
 private theorem ker_not_le {i j : ι} (h : i ≠ j) :
     ¬ (A.form i).toLinearMap.ker ≤ (A.form j).toLinearMap.ker := by
@@ -358,14 +372,16 @@ private theorem facet_iff_one_flip (c d : A.Chamber) : A.topeGraph.Adj c d ↔
       let K := (A.form i).toLinearMap.ker
       let L := ((A.form j).toLinearMap.domRestrict K).ker
       have hsub : ((fun x : K => (x : κ → ℝ)) ⁻¹'
-          (closure (A.cell c.val) ∩ closure (A.cell d.val))) ⊆ (L : Set K) := by
+          (closure (A.region c) ∩ closure (A.region d))) ⊆ (L : Set K) := by
         intro x hx
-        change (x : κ → ℝ) ∈ closure (A.cell c.val) ∩ closure (A.cell d.val) at hx
-        rw [A.closure_cell, A.closure_cell] at hx
+        change (x : κ → ℝ) ∈ closure (A.region c) ∩ closure (A.region d) at hx
+        rw [A.region_eq_cell, A.region_eq_cell, A.closure_cell, A.closure_cell] at hx
         have ha := hx.1 j
         have hb := hx.2 j
+        change 0 ≤ A.signed c.val j x.val at ha
+        change 0 ≤ A.signed d.val j x.val at hb
         rw [A.signed_neg hj, ContinuousLinearMap.neg_apply] at ha
-        exact A.zero_of_signed_zero (le_antisymm (by linarith) hb)
+        exact A.zero_of_signed_zero (le_antisymm (neg_nonneg.mp ha) hb)
       have htop := L.eq_top_of_nonempty_interior' (hint.mono (interior_mono hsub))
       apply A.ker_not_le hji.symm
       intro x hx
@@ -390,7 +406,7 @@ private theorem facet_iff_one_flip (c d : A.Chamber) : A.topeGraph.Adj c d ↔
     let z := m • x + p • y
     have hz : A.signed c.val i z = 0 := by
       simp only [z, map_add, map_smul, smul_eq_mul]
-      change m * p + p * (-m) = 0
+      dsimp only [m, p]
       ring
     let K := (A.form i).toLinearMap.ker
     let U : Set K := ⋂ j : {j : ι // j ≠ i}, {v | 0 < A.signed c.val j.val v.val}
@@ -407,8 +423,8 @@ private theorem facet_iff_one_flip (c d : A.Chamber) : A.topeGraph.Adj c d ↔
       mem_iInter.mpr fun j => hpos j.val j.property
     refine ⟨_, interior_maximal ?_ hopen hzU⟩
     intro v hv
-    change v.val ∈ closure (A.cell c.val) ∩ closure (A.cell d.val)
-    rw [A.closure_cell, A.closure_cell]
+    change v.val ∈ closure (A.region c) ∩ closure (A.region d)
+    rw [A.region_eq_cell, A.region_eq_cell, A.closure_cell, A.closure_cell]
     have hzero : A.form i v.val = 0 := v.property
     have hweak (s : ι → Bool) (hs : ∀ j, j ≠ i → s j = c.val j) :
         v.val ∈ A.weakCell s := by
@@ -460,7 +476,11 @@ private theorem forms_right (t : ℕ) (i : Fin t) (x : Ambient t) :
 private theorem forms_sum (t : ℕ) (x : Ambient t) :
     (∑ i : Fin 4, forms t (.inl i) x) = 0 := by
   rw [Fin.sum_univ_castSucc]
-  simp [forms, coord, ContinuousLinearMap.sum_apply]
+  simp only [forms_left]
+  change (∑ i : Fin 3, x (.inl i)) + (forms t (.inl (Fin.last 3))) x = 0
+  simp only [forms, Sum.elim_inl, Fin.lastCases_last]
+  rw [ContinuousLinearMap.neg_apply, ContinuousLinearMap.sum_apply]
+  simp [coord]
 
 private def point {t : ℕ} (a : Fin 4 → ℝ) (b : Fin t → ℝ) : Ambient t :=
   Sum.elim (fun i => a i.castSucc) b
@@ -476,7 +496,9 @@ private theorem forms_point {t : ℕ} (a : Fin 4 → ℝ) (b : Fin t → ℝ)
     | last =>
       have h := forms_sum t (point a b)
       rw [Fin.sum_univ_castSucc] at h ha
-      simp only [forms_left, point, Sum.elim_inl] at h
+      simp only [forms_left] at h
+      change (∑ i : Fin 3, a i.castSucc) +
+        (forms t (.inl (Fin.last 3))) (point a b) = 0 at h
       change forms t (.inl (Fin.last 3)) (point a b) = a (Fin.last 3)
       linarith
 
@@ -492,7 +514,7 @@ private theorem distinguishForms {t : ℕ} (i j : Walls t) (h : i ≠ j) :
       | inl k => simp [hp]
       | inr k =>
         have hk : k ≠ j := fun e => h (congrArg Sum.inr e)
-        simp [hp, b, Pi.single_eq_of_ne hk.symm]
+        simp [hp, b, Pi.single_eq_of_ne hk]
     · simp [hp, b]
   | inl j =>
     have hn : ∀ i j : Fin 4, ∃ k : Fin 4, k ≠ i ∧ k ≠ j := by decide
@@ -507,8 +529,8 @@ private theorem distinguishForms {t : ℕ} (i j : Walls t) (h : i ≠ j) :
       | inl l =>
         have hlj : l ≠ j := fun e => h (congrArg Sum.inl e)
         have hlk : l ≠ k := hkm.symm
-        simp [hp, a, Pi.single_eq_of_ne hlj.symm, Pi.single_eq_of_ne hlk.symm]
-    · simp [hp, a, Pi.single_eq_of_ne hkj]
+        simp [hp, a, Pi.single_eq_of_ne hlj, Pi.single_eq_of_ne hlk]
+    · simp [hp, a, Pi.single_eq_of_ne hkj.symm]
 
 def coordinateArrangement (t : ℕ) : CentralArrangement (Fin 3 ⊕ Fin t) (Walls t) where
   form := forms t
@@ -559,11 +581,15 @@ private theorem strict_pattern {t : ℕ} (s : Base × Cube t) :
   let p : ℝ := S.card
   let a : Fin 4 → ℝ := fun i => if i ∈ S then 4 - p else -p
   let b : Fin t → ℝ := fun i => if s.2 i then 1 else -1
-  have hp : 0 < p := by exact_mod_cast s.1.property.1
-  have hp4 : p < 4 := by exact_mod_cast s.1.property.2
+  have hp : 0 < p := by
+    dsimp [p, S]
+    exact_mod_cast s.1.property.1
+  have hp4 : p < 4 := by
+    dsimp [p, S]
+    exact_mod_cast s.1.property.2
   have hcard : ((Sᶜ).card : ℝ) = 4 - p := by
     rw [Finset.card_compl, Fintype.card_fin, Nat.cast_sub s.1.property.2.le]
-    norm_num [p]
+    norm_num [p, S]
   have ha : ∑ i, a i = 0 := by
     change (∑ i : Fin 4, if i ∈ S then 4 - p else -p) = 0
     have hS : univ.filter (fun i : Fin 4 => i ∈ S) = S := by ext i; simp
@@ -608,9 +634,13 @@ private theorem nonconstant {t : ℕ} (c : (coordinateArrangement t).Chamber) :
     linarith
   obtain ⟨ip, hip⟩ := hnpos
   obtain ⟨im, him⟩ := hnneg
-  exact ⟨card_pos.mpr ⟨ip, by simp [hip]⟩,
-    by simpa using card_lt_card (ssubset_iff_subset_ne.mpr
-      ⟨filter_subset _ _, fun eq => him (by simpa [← eq] using (mem_univ im))⟩)⟩
+  let S := univ.filter fun i : Fin 4 => c.val (.inl i) = true
+  have hproper : S ⊂ (univ : Finset (Fin 4)) := by
+    refine Finset.ssubset_iff_subset_ne.mpr ⟨filter_subset _ _, ?_⟩
+    intro he
+    have hm : im ∈ S := he ▸ mem_univ im
+    exact him (mem_filter.mp hm).2
+  exact ⟨card_pos.mpr ⟨ip, by simp [S, hip]⟩, by simpa using Finset.card_lt_card hproper⟩
 
 private noncomputable def chamberEquiv (t : ℕ) :
     Base × Cube t ≃ (coordinateArrangement t).Chamber where
@@ -650,7 +680,8 @@ noncomputable def coordinateTopeIso (t : ℕ) :
       hammingDist x.2 y.2 = 1 ∧ x.1 = y.1)
     have h₁ : hammingDist (baseSign x.1) (baseSign y.1) = 0 ↔ x.1 = y.1 := by
       simp [hammingDist_eq_zero, baseSign_injective.eq_iff]
-    have h₂ := @hammingDist_eq_zero (Fin t) (fun _ => Bool) _ _ x.2 y.2
+    have h₂ : hammingDist x.2 y.2 = 0 ↔ x.2 = y.2 := hammingDist_eq_zero
+    rw [← h₁, ← h₂]
     omega
 
 noncomputable section
@@ -666,10 +697,10 @@ private def similarityPolynomial {V : Type} [Fintype V] (G : SimpleGraph V) :
   .of fun u v => if G.Reachable u v then X ^ G.dist u v else 0
 
 def similarity {V : Type} [Fintype V] (G : SimpleGraph V) : Matrix V V QFunc :=
-  (similarityPolynomial G).map embed
+  embed.mapMatrix (similarityPolynomial G)
 
 private theorem similarityPolynomial_at_zero {V : Type} [Fintype V] (G : SimpleGraph V) :
-    (similarityPolynomial G).map (evalRingHom (0 : ℚ)) = 1 := by
+    (evalRingHom (0 : ℚ)).mapMatrix (similarityPolynomial G) = 1 := by
   ext u v
   by_cases h : u = v
   · subst v
@@ -827,7 +858,7 @@ private theorem coordinate_magnitude (t : ℕ) :
   rw [Fintype.sum_prod_type]
   simp only [sum_const, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul,
     ← mul_sum, total_base_weight]
-  simp [numerator, q]
+  simp [numerator, q, map_ofNat]
 
 private theorem pole_exclusion (t m : ℕ) (hm : m ≠ 0) (h8 : ¬ m ∣ 8) :
     ¬ cyclotomic m ℚ ∣ (magnitude (coordinateArrangement t).topeGraph).denom := by
@@ -845,7 +876,7 @@ private theorem pole_exclusion (t m : ℕ) (hm : m ≠ 0) (h8 : ¬ m ∣ 8) :
   apply h8
   apply (hp.pow_eq_one_iff_dvd 8).mp
   rcases mul_eq_zero.mp hzero with h₂ | h₈
-  · have hneg : ζ = -1 := by linear_combination pow_eq_zero h₂
+  · have hneg : ζ = -1 := by linear_combination eq_zero_of_pow_eq_zero h₂
     rw [hneg]
     norm_num
   · have hneg : ζ ^ 4 = -1 := by linear_combination h₈
@@ -860,6 +891,28 @@ private theorem coordinate_nontransitive (t : ℕ) :
   intro u v
   obtain ⟨f, hf⟩ := h (e u) (e v)
   exact ⟨(e.trans f).trans e.symm, by simpa using congrArg e.symm hf⟩
+
+private theorem coordinate_no_odd_pole (t : ℕ) (ht : 0 < t) (hr : Odd (3 + t)) :
+    ¬ cyclotomic (2 * Fintype.card (Walls t)) ℚ ∣
+      (magnitude (coordinateArrangement t).topeGraph).denom := by
+  simp only [Fintype.card_sum, Fintype.card_fin]
+  have ht₂ : 2 ≤ t := by
+    rw [Nat.odd_iff] at hr
+    omega
+  apply pole_exclusion _ _ (by omega)
+  intro hd
+  have hle := Nat.le_of_dvd (by decide : 0 < 8) hd
+  omega
+
+private theorem coordinate_no_even_pole (t : ℕ) (ht : 0 < t) (hr : Even (3 + t)) :
+    ¬ cyclotomic (Fintype.card (Walls t)) ℚ ∣
+      (magnitude (coordinateArrangement t).topeGraph).denom := by
+  simp only [Fintype.card_sum, Fintype.card_fin]
+  apply pole_exclusion _ _ (by omega)
+  intro hd
+  have hle := Nat.le_of_dvd (by decide : 0 < 8) hd
+  have ht₄ : t ≤ 4 := by omega
+  interval_cases t <;> norm_num at hd hr
 
 /-- Koizumi–Liu Conjecture 7.1(1), also Liu Conjecture 5.1(1). -/
 def oddClaim : Prop :=
@@ -877,23 +930,23 @@ def evenClaim : Prop :=
 
 private theorem refutesOdd : ¬ oddClaim := by
   intro h
-  have hh := h _ _ (coordinateArrangement 2) (by rw [coordinate_rank]; decide)
-    (by rw [coordinate_rank]; decide)
+  have hh := h _ _ (coordinateArrangement 2) (by rw [coordinate_rank] <;> decide)
+    (by rw [coordinate_rank] <;> decide)
   have hdiv := hh.mp (coordinate_nontransitive 2)
-  exact pole_exclusion 2 12 (by decide) (by decide) (by simpa using hdiv)
+  exact coordinate_no_odd_pole 2 (by decide) (by decide) hdiv
 
 private theorem refutesEven : ¬ evenClaim := by
   intro h
-  have hh := h _ _ (coordinateArrangement 1) (by rw [coordinate_rank]; decide)
-    (by rw [coordinate_rank]; decide)
+  have hh := h _ _ (coordinateArrangement 1) (by rw [coordinate_rank] <;> decide)
+    (by rw [coordinate_rank] <;> decide)
   have hdiv := hh.mp (coordinate_nontransitive 1)
-  exact pole_exclusion 1 5 (by decide) (by decide) (by simpa using hdiv)
+  exact coordinate_no_even_pole 1 (by decide) (by decide) hdiv
 
 /-- The disjunction says that at least one of the two published equivalences holds universally. -/
 def claim : Prop := oddClaim ∨ evenClaim
 
 /-- Both published equivalences fail, at ranks five and four respectively. -/
-theorem result : ¬ claim := Or.elim · refutesOdd refutesEven
+theorem result : ¬ claim := fun h => h.elim refutesOdd refutesEven
 
 end
 
