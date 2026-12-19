@@ -155,7 +155,7 @@ private theorem joint_band_mesh (S : Set ℝ) (hS : MeasurableSet S) {anchor H R
 
 
 
-private theorem readout_integrable_finite_range {μ : Measure ℝ} {U : Set ℝ}
+theorem readout_integrable_finite_range {μ : Measure ℝ} {U : Set ℝ}
     [IsFiniteMeasure (μ.restrict U)] (F Q : ℝ → ℝ) (hF : Measurable F) (hQ : Measurable Q)
     (hFi : IntegrableOn F U μ) (sites : Finset ℝ) (hvalues : ∀ x, Q x ∈ sites) :
     IntegrableOn (fun x => |F x - F (Q x)|) U μ := by
@@ -167,7 +167,7 @@ private theorem readout_integrable_finite_range {μ : Measure ℝ} {U : Set ℝ}
   exact (hFi.sub hFQ).abs
 
 
-private theorem sector_integrable {μ : Measure ℝ} {U : Set ℝ}
+theorem sector_integrable {μ : Measure ℝ} {U : Set ℝ}
     [IsFiniteMeasure (μ.restrict U)] {a B : ℝ} (ha : 0 < a) {Q : ℝ → ℝ} (hQ : Measurable Q) :
     IntegrableOn (fun x => sectorCost a B x (Q x)) U μ := by
   let C := fun x => sectorCost a B x (Q x)
@@ -180,7 +180,7 @@ private theorem sector_integrable {μ : Measure ℝ} {U : Set ℝ}
     exact cost_le_one (w := sectorTime a B x) (v := sectorTime a B (Q x))
       (by unfold sectorTime; positivity) (by unfold sectorTime; positivity)
 
-private theorem paired_band_integrals (S : Set ℝ) (hS : MeasurableSet S)
+theorem paired_band_integrals (S : Set ℝ) (hS : MeasurableSet S)
     (hFull : ∀ᵐ x ∂referenceLaw, x ∈ S) {H R anchor d a B : ℝ}
     (hanchor : anchor ∈ S ∩ Ioi H) (hH : 0 < H) (hlog : 3 ≤ Real.log H)
     (hd : 0 < d) (hd₁ : d ≤ 1) (ha : 0 < a) (m : ℕ) (hm : 0 < m)
@@ -235,7 +235,7 @@ private theorem paired_band_integrals (S : Set ℝ) (hS : MeasurableSet S)
 
 
 open Classical in
-private theorem piecewise_tail_integral {μ : Measure ℝ} {H R : ℝ} (hHR : H ≤ R)
+theorem piecewise_tail_integral {μ : Measure ℝ} {H R : ℝ} (hHR : H ≤ R)
     (D : ℝ → ℝ → ℝ) (P T : ℝ → ℝ)
     (hP : IntegrableOn (fun x => D x (P x)) (Ioc H R) μ)
     (hT : IntegrableOn (fun x => D x (T x)) (Ioi R) μ) :
@@ -254,7 +254,7 @@ private theorem piecewise_tail_integral {μ : Measure ℝ} {H R : ℝ} (hHR : H 
     ((integrableOn_congr_fun hRight measurableSet_Ioi).2 hT),
     setIntegral_congr_fun measurableSet_Ioc hLeft, setIntegral_congr_fun measurableSet_Ioi hRight]
 
-private theorem third_tendsto_atTop (n : ℝ → ℕ) (D : ℝ → ℝ)
+theorem third_tendsto_atTop (n : ℝ → ℕ) (D : ℝ → ℝ)
     (hD : ∀ᶠ L in atTop, 1 ≤ D L)
     (hn : Tendsto (fun L => (n L : ℝ)/D L) atTop atTop) :
     Tendsto (fun L => (↑(n L / 3) : ℝ)/D L) atTop atTop := by

@@ -141,7 +141,7 @@ private theorem clipped_window_mass :
 
 open Set MeasureTheory
 
-private theorem inverseSquare_far {x y r : ℝ} (hx : 1 ≤ x) (hx₂ : x ≤ 2)
+theorem inverseSquare_far {x y r : ℝ} (hx : 1 ≤ x) (hx₂ : x ≤ 2)
     (hy : 1 ≤ y) (hr : 0 ≤ r) (hr₁ : r ≤ 1) (hgap : r ≤ |x - y|) :
     r / 81 ≤ |x⁻¹ ^ 2 - y⁻¹ ^ 2| := by
   have hx₀ : 0 < x := by linarith
@@ -171,7 +171,7 @@ private theorem inverseSquare_far {x y r : ℝ} (hx : 1 ≤ x) (hx₂ : x ≤ 2)
       simpa only [one_div] using inv_anti₀ (by norm_num : (0 : ℝ) < 3) (le_of_not_ge hy₃)
     refine (show r / 81 ≤ x⁻¹ ^ 2 - y⁻¹ ^ 2 by linarith).trans (le_abs_self _)
 
-private theorem sqrt_relative_lower {p q M a : ℝ} (ha : 0 < a)
+theorem sqrt_relative_lower {p q M a : ℝ} (ha : 0 < a)
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hpM : p ≤ M) (hqM : q ≤ M) :
     |p - q| / (2 * (1 + M)) ≤
       |a * Real.sqrt (1 + p) - a * Real.sqrt (1 + q)| /
