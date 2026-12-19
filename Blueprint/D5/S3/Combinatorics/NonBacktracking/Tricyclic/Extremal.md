@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Extremal.largeKem
 
 *Commentary.*
 
-For every natural n, write m=n+2. The algebraic formula is (55m²−99m−27−10ε)/(18m), with ε zero if 3 divides m−3 and one otherwise. For n≥10 this value is the sharp graph maximum.
+For every natural n, write m=n+2. The algebraic formula is (55m²−99m−27−10ε)/(18m), with ε zero if 3 divides the natural truncated difference max(m−3,0) and one otherwise. For n≥10 this value is the sharp graph maximum.
 
 **Theorem 1.2 (Three balanced cycles attached to a common hub).**
 

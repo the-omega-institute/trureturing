@@ -14,7 +14,7 @@ internal sealed class ExtremalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("large-kemeny-maximum-formula"),
                 DeclarationHandle.Create(Prefix + "largeKemenyMaximum_formula"), H("Large-order exact formula"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For every natural n, write m=n+2. The algebraic formula is (55m²−99m−27−10ε)/(18m), with ε zero if 3 divides m−3 and one otherwise. For n≥10 this value is the sharp graph maximum."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For every natural n, write m=n+2. The algebraic formula is (55m²−99m−27−10ε)/(18m), with ε zero if 3 divides the natural truncated difference max(m−3,0) and one otherwise. For n≥10 this value is the sharp graph maximum."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("large-extremal"),
                 DeclarationHandle.Create(Prefix + "large_extremal"), H("Three balanced cycles attached to a common hub"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
