@@ -34,6 +34,9 @@ internal sealed class BabuProblem1Document : IScribeDocumentDefinition
                         + "The empty choice is feasible. Equality with the clique partition number holds precisely when every such choice decreases independence number by at most |S|.")),
                     Paragraph(Text(
                         "The formal result quantifies over finite vertex types, including the empty type. The incidence-tree linear-time decision method is a mathematical algorithm with finite computational corroboration."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("babu-bresar-lakshmanan-samadi-2025-problem-1"),
+                    ResolutionKind.Proved))),
         []));
 }

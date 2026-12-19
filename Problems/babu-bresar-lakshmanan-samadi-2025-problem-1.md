@@ -45,7 +45,7 @@ nonempty finite induced subset. [Problem 2 model](../D5/S3/Combinatorics/Graph/M
 | Finite simple undirected graph | `SimpleGraph V`, `Fintype V` and `DecidableEq V`. |
 | Every block is a clique | `BlockGraph G` requires `B.coe = ⊤` for every `NativeBlock B`. `NoCut` is connectedness and preconnectedness of every vertex deletion. |
 | Literal 2DMV | `Visible G S` and all pair distances at most two. A witness exists in the original host, even for disconnected graphs. The exact pair test is adjacency or a two-edge walk with the middle outside the class. |
-| Minimum partition into such classes | The existing Problem 2 `chi G` minimizes the finite palette size. Empty fibers can be discarded. |
+| Minimum partition into such classes | The shared `DistanceTwoColoring.chi G` minimizes the finite palette size. Empty fibers can be discarded. |
 | Clique cover | `theta G` minimizes finite palette size with each fiber a clique. |
 | Cut vertex | `CutVertex G z` requires two vertices other than z that were connected and for which every connecting walk meets z. Equivalently the two vertices become unreachable in the induced deletion. |
 | Union of open neighborhoods | `remaining G S` consists of vertices with no neighbor in S. A center can remain if it has no neighbor in S. |
