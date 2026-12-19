@@ -461,7 +461,7 @@ private theorem factor1 (x y : R) :
 
 /-- The equal-overlap compatibility quadratic cannot vanish identically on the
 physical reflected source region, for any nonzero fixed signal. The two
-cleared coefficients cannot vanish together by a finite rational subdivision. -/
+cleared coefficients cannot vanish together by a global rational Bernstein certificate on the closed unit square. -/
 theorem symmetric_residual_not_identically_zero {U Q g : R}
     (hQ : 1/4<Q) (hQU : Q<U) (hU : U<1) (hg : g≠0) :
     ∃ k : R, g*L U (Q+1-U) Q k+2*intercept U*M (Q+1-U) Q k≠0 := by
