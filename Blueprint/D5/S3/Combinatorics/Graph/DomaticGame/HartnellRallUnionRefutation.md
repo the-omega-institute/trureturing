@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hartnell-rall-2025-domatic-disjoint-union` (refuted) by `D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hartnell-rall-2025-domatic-disjoint-union","declaration_gid":"D5/S3/Combinatorics/Graph/DomaticGame/HartnellRallUnionRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Bert L. Hartnell, Douglas F. Rall (2025). *The domatic number game played on graphs*. DOI: [10.61091/ars165-03](https://doi.org/10.61091/ars165-03). URL: <https://arxiv.org/abs/2508.10754v1>.

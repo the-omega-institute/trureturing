@@ -80,6 +80,9 @@ internal sealed class HartnellRallUnionRefutationDocument : IScribeDocumentDefin
                         + "bipartite-union loss and its Bob-start win, respectively. Theorem 3.2 and Observation "
                         + "3.3 on page 8 establish palette monotonicity. These published strategies and values already imply the two collisions. The formal proof checks "
                         + "all five pairs directly in the imported game model and derives both four-input impossibility statements. Priority for an explicit statement of both negations beyond the reviewed literature remains unverified."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hartnell-rall-2025-domatic-disjoint-union"),
+                    ResolutionKind.Refuted))),
         []));
 }
