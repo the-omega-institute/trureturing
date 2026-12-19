@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeComplete
 
 *Commentary.*
 
-At nonzero scalar scale and at the quotient threshold, the calibrated three-mode reference is supported in mode 1. The two-sided Fourier transform of the Schur-weighted original-companion error is the actual transformed calibrated Gram with the reference mode and threshold correction subtracted on their respective diagonals.
+For arbitrary t and nonzero scalar scale, the three-mode reference calibrated at the quotient threshold is supported in mode 1. The two-sided Fourier transform of the Schur-weighted original-companion error is the actual transformed calibrated Gram with the reference mode and threshold correction subtracted on their respective diagonals.
 
 **Theorem 1.3 (Every actual two-row Gram has a three-mode Frobenius gap).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeComplete
 
 *Commentary.*
 
-On [419/2000,3/14], the stated dual identity, diagonal positivity, pairwise PSD bounds, trace and actual Fourier residual relation control the squared Frobenius distance from the entrywise Schur relation for the original-companion error. The lemma assumes the squared distance has lower bound (12/25)², contradicting the resulting upper bound whenever t≤1/4.
+On [419/2000,3/14], the stated dual identity with nonnegative companion debt, diagonal positivity, pairwise PSD bounds, trace and actual Fourier residual relation control the squared Frobenius distance from the entrywise Schur relation for the original-companion error. The lemma assumes the squared distance has lower bound (12/25)², contradicting the resulting upper bound whenever t≤1/4.
 
 **Theorem 1.5 (Strict exclusion of every physical normalized two-spinor companion on the narrow shoulder).**
 
