@@ -38,6 +38,10 @@ $$\forall n \in Nat,\; \forall G \in \operatorname{SimpleGraph}\left(\operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/CazenaveRandicLogBound.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/op-cazenave2611-randic-log-bound` (proved) by `D5/S3/Combinatorics/SpectralGraph/CazenaveRandicLogBound.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"op-cazenave2611-randic-log-bound","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/CazenaveRandicLogBound.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tristan Cazenave (2026). *Lemmas and Conjectures in Spectral Graph Theory*. URL: <https://arxiv.org/html/2611.03879v2#S2.T1>.
