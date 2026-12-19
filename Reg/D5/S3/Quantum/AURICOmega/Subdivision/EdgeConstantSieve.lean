@@ -17,15 +17,16 @@ source statement for each theorem.
   integers in the lifted rationals at `lam = 1/3`, `t = 1`, `(a, b) = (1, 1)`: `2/3` is not
   integral.
 * `sieve_of_isIntegral` (`Point`): the evaluation at `2` of the reverse of the minimal polynomial;
-  parameter the ring `R`, state a polynomial. Rejected reading: the evaluation at `3`, refuted at
-  `lam = t = 1`, `(a, b) = (1, 1)`: the minimal polynomial `X - 1` has reverse `1 - X`, which is
-  `-2` at `3` and not coprime to `2`.
-* `minpoly_of_edgeVertex_two_of_residues` (`Residue`) and `eq_of_edgeVertex_two_of_residues`
+  parameter the ring `R`, state a polynomial. Rejected reading: the evaluation at `3`, refuted for
+  the lifted integers in the lifted rationals at `lam = t = 1`, `(a, b) = (1, 1)`: the minimal
+  polynomial `X - 1` has reverse `1 - X`, which is `-2` at `3`, and `1` is not in the ideal
+  `(-2, 2)`.
+* `reverse_eval_two_of_residues` (`Residue`) and `eq_of_edgeVertex_two_of_residues`
   (`Classification`): the divisor `(p : ℤ)` of the residue hypothesis, state `p`. Rejected reading:
   the divisor `1`, which makes the hypothesis hold at every constant with `q = 1`; refuted over the
-  lifted rationals at `lam = -3`, where `2` is a vertex (the left step of the right step `2/3` of
-  `1`), the minimal polynomial `X + 3` has reverse `1 + 3 X` with value `7` at `2`, and `-3`
-  satisfies none of the three equations.
+  lifted rationals at `lam = -3`, which is integral with minimal polynomial `X + 3`, whose reverse
+  `1 + 3 X` has value `7` at `2`. For `Classification`, `2` is also a vertex (the left step of the
+  right step `2/3` of `1`), and `-3` satisfies none of the three equations.
 
 The continuation of every registration is `.unknown`.
 -/
@@ -310,28 +311,27 @@ private abbrev arena : Arena where
   signature := family.{u}
   Law r := ∀ {R : Type u} {F : Type v} [ring : CommRing R] [IsDomain R] [IsIntegrallyClosed R]
     [Field F] [Algebra R F] [Module.IsTorsionFree R F] {lam t : F}, IsIntegral R lam →
-      EdgeVertex lam t → ∀ {a b : R}, algebraMap R F b * t = algebraMap R F a → IsCoprime a b →
+      EdgeVertex lam t → ∀ {a b : R}, algebraMap R F b * t = algebraMap R F a →
         ((minpoly R lam).eval (-1) ∣ a - b ∨ (minpoly R lam).eval (-1) ∣ b ∨
             (minpoly R lam).eval (-1) ∣ a) ∧
-          IsCoprime (r.readout () ⟨R, ring⟩ (minpoly R lam).reverse) (a + b)
+          ∃ u v : R, u * r.readout () ⟨R, ring⟩ (minpoly R lam).reverse + v * (a + b) = a
 
 /-- With the point `3`, the lifted integers in the lifted rationals at `lam = t = 1` and
 `(a, b) = (1, 1)` give the minimal polynomial `X - 1`, whose reverse `1 - X` is `-2` at `3`,
-and `-2` is not coprime to `2`. -/
+and `1` is not in the ideal `(-2, 2)`: every `-2 u + 2 v` is even. -/
 private theorem rejected_law : ¬ arena.{u, v}.Law rejected.{u} := by
   intro h
   have hm : minpoly Z.{u} (1 : Q.{v}) = X - C 1 := by
     have h1 := minpoly.eq_X_sub_C_of_algebraMap_inj (B := Q.{v}) (1 : Z.{u})
       intAlgebra_injective
     rwa [map_one] at h1
-  have h2 := (h (R := Z.{u}) (F := Q.{v}) (lam := 1) (t := 1) isIntegral_one EdgeVertex.root
-    (a := 1) (b := 1) (by rw [mul_one]) isCoprime_one_left).2
-  change IsCoprime ((minpoly Z.{u} (1 : Q.{v})).reverse.eval 3) (1 + 1) at h2
-  rw [hm, reverse_X_sub_C_eval] at h2
-  have h3 := h2.map (ULift.ringEquiv : Z.{u} ≃+* ℤ).toRingHom
-  simp only [RingEquiv.toRingHom_eq_coe, map_sub, map_one, map_mul, map_add, map_ofNat] at h3
-  rw [Int.isCoprime_iff_gcd_eq_one] at h3
-  norm_num at h3
+  obtain ⟨x, y, hxy⟩ := (h (R := Z.{u}) (F := Q.{v}) (lam := 1) (t := 1) isIntegral_one
+    EdgeVertex.root (a := 1) (b := 1) (by rw [mul_one])).2
+  change x * (minpoly Z.{u} (1 : Q.{v})).reverse.eval 3 + y * (1 + 1) = 1 at hxy
+  rw [hm, reverse_X_sub_C_eval] at hxy
+  have h3 := congrArg (ULift.ringEquiv : Z.{u} ≃+* ℤ) hxy
+  simp only [map_add, map_mul, map_sub, map_one, map_ofNat] at h3
+  omega
 
 /-- The polynomials `0` and `1` give `0` and `1`. -/
 private theorem dependence : ObservationalDependence family.{u} actual.{u} := by
@@ -373,7 +373,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn"]
+        "body", "body", "body", "body", "body", "arg", "arg", "body", "arg", "body", "fn", "arg",
+        "fn", "arg", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -415,33 +416,35 @@ namespace Residue
 
 private abbrev arena : Arena where
   signature := residueFamily
-  Law r := ∀ {F : Type u} [Field F] [CharZero F] {lam : F}, EdgeVertex lam 2 →
+  Law r := ∀ {F : Type u} [Field F] [CharZero F] {lam : F}, IsIntegral ℤ lam →
     (∀ p : ℕ, p.Prime → p ≠ 2 →
       ∃ q : ℚ, EdgeVertex lam (q : F) ∧ r.readout () () p ∣ q.num + q.den) →
-      lam ≠ 0 ∧ (minpoly ℤ lam).eval (-1) ∣ 2 ∧
-        ((minpoly ℤ lam).reverse.eval 2 = 1 ∨ (minpoly ℤ lam).reverse.eval 2 = -1)
+      (minpoly ℤ lam).reverse.eval 2 = 1 ∨ (minpoly ℤ lam).reverse.eval 2 = -1
 
-/-- With the divisor `1`, the lifted rationals at `lam = -3` give a contradiction: `2` is a
-vertex, the minimal polynomial is `X + 3`, and its reverse `1 + 3 X` is `7` at `2`. -/
+/-- With the divisor `1`, the lifted rationals at `lam = -3` give a contradiction: `-3` is
+integral, the minimal polynomial is `X + 3`, and its reverse `1 + 3 X` is `7` at `2`. -/
 private theorem rejected_law : ¬ arena.{u}.Law residueRejected := by
   intro h
-  have h3 := (h (F := Q.{u}) edgeVertex_neg_three_two (residueRejected_holds _)).2.2
+  have hint : IsIntegral ℤ (-3 : Q.{u}) := by
+    have h0 := isIntegral_algebraMap (R := ℤ) (A := Q.{u}) (x := -3)
+    rwa [map_neg, map_ofNat] at h0
+  have h3 := h (F := Q.{u}) hint (residueRejected_holds _)
   rw [minpoly_neg_three, reverse_X_sub_C_eval] at h3
   norm_num at h3
 
-def source : Registration arena.{u} (type_of% @minpoly_of_edgeVertex_two_of_residues.{u}) where
+def source : Registration arena.{u} (type_of% @reverse_eval_two_of_residues.{u}) where
   actual := residueActual
   bridge := Iff.rfl
-  variation := ⟨@minpoly_of_edgeVertex_two_of_residues.{u}, residueRejected, rejected_law⟩
+  variation := ⟨@reverse_eval_two_of_residues.{u}, residueRejected, rejected_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.Law residueActual
     residueRejected rejected_law
   dependence := residueDependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@minpoly_of_edgeVertex_two_of_residues.{u}) (Realization residueFamily) Unit Unit where
+    (@reverse_eval_two_of_residues.{u}) (Realization residueFamily) Unit Unit where
   unitName := .str
     (.str `D5.S3.Quantum.AURICOmega.Subdivision.EdgeConstantSieve
-      "minpoly_of_edgeVertex_two_of_residues")
+      "reverse_eval_two_of_residues")
     "__information_unit"
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.Subdivision.EdgeConstantSieve.Residue.source
   realizationSource := none
