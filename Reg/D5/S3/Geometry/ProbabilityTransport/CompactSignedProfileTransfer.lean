@@ -25,7 +25,7 @@ private def rejected : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law O := ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] {A ε : ℝ}
-    (_hA : 0 < A) (_hε : 0 ≤ ε) (_hsupp : ∀ᵐ x ∂μ, x ∈ Icc (0 : ℝ) A)
+    (_hA : 0 < A) (_hsupp : ∀ᵐ x ∂μ, x ∈ Icc (0 : ℝ) A)
     (_hCDF : ∀ x ∈ Icc (0 : ℝ) A, |μ.real (Iic x) - x / A| ≤ ε)
     (P Q : Measure ℝ)
     (_hPQ : (P = μ ∧ Q = ENNReal.ofReal (A⁻¹) • volume.restrict (Icc 0 A)) ∨
@@ -59,7 +59,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have carrier :
       μ = μ ∧ ν = ENNReal.ofReal ((1 : ℝ)⁻¹) • volume.restrict (Icc 0 1) := by
     simp [ν]
-  obtain ⟨k, _, _, _, hpos, _⟩ := law μ (A := 1) (ε := 1) zero_lt_one zero_le_one supp cdfBound
+  obtain ⟨k, _, _, _, hpos, _⟩ := law μ (A := 1) (ε := 1) zero_lt_one supp cdfBound
     μ ν (Or.inl carrier) h measurable_const 0 2 (by simp [h])
     (Filter.Eventually.of_forall fun _ => by norm_num [h]) (by norm_num [h])
   change (∫ x, max (k x) 0 ∂ν) ≤ min (1 - (2 : ℝ)) (2 - 1) at hpos
@@ -105,9 +105,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "arg", "arg", "fn", "arg", "arg", "fn", "arg", "arg", "arg"]
-      stateBinder := 13
+      stateBinder := 12
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CompactSignedProfileTransfe
 
 *Commentary.*
 
-Let A > 0 and let μ be a probability supported on [0,A]. Its closed-ray cumulative mass differs from x/A by at most ε ≥ 0 for x in [0,A]. Use μ and the uniform probability on [0,A] in either order as P and Q. For nonnegative density bounds l,u write m = min(1 − l,u − 1). A profile is feasible when its mean is zero, its absolute value is at most u − l almost everywhere, and its positive part integrates to at most m.
+Let A > 0 and let μ be a probability supported on [0,A]. Its closed-ray cumulative mass differs from x/A by at most ε for x in [0,A]. Use μ and the uniform probability on [0,A] in either order as P and Q. For nonnegative density bounds l,u write m = min(1 − l,u − 1). A profile is feasible when its mean is zero, its absolute value is at most u − l almost everywhere, and its positive part integrates to at most m.
 
 Every measurable P-feasible profile has a measurable Q-feasible transfer. The same transfer changes the signed integral of every L-Lipschitz test on [0,A] by at most 2mLAε. Atoms in μ and the cases ε = 0 and m = 0 are included. The two signed integrals only use test values on [0,A].
 

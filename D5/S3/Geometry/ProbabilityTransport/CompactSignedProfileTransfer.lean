@@ -161,24 +161,8 @@ private theorem weighted_test_error (π : Measure (ℝ × ℝ)) (h f : ℝ → �
 private theorem integrable_bounded_weight {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {p f : X → ℝ} (hp : Measurable p) (hf : Integrable f μ)
     {b : ℝ} (hbound : ∀ᵐ x ∂μ, |p x| ≤ b) :
-    Integrable (fun x => p x * f x) μ := by
-  refine (hf.abs.const_mul b).mono' (hp.aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
-  filter_upwards [hbound] with x hx
-  rw [Real.norm_eq_abs, abs_mul]
-  exact mul_le_mul_of_nonneg_right hx (abs_nonneg _)
-
-private theorem integral_abs_eq_twice_positive {X : Type*} [MeasurableSpace X]
-    {μ : Measure X} [IsFiniteMeasure μ] {h : X → ℝ}
-    (hi : Integrable h μ) (h0 : ∫ x, h x ∂μ = 0) :
-    (∫ x, |h x| ∂μ) = 2 * (∫ x, max (h x) 0 ∂μ) := by
-  have hpos : Integrable (fun x => max (h x) 0) μ := hi.sup (integrable_const 0)
-  have heq (x : X) : |h x| = 2 * max (h x) 0 - h x := by
-    rcases le_total 0 (h x) with hh | hh
-    · rw [abs_of_nonneg hh, max_eq_left hh]
-      ring
-    · rw [abs_of_nonpos hh, max_eq_right hh, mul_zero, zero_sub]
-  simp_rw [heq]
-  rw [integral_sub (hpos.const_mul _) hi, integral_const_mul, h0, sub_zero]
+    Integrable (fun x => p x * f x) μ :=
+  hf.bdd_mul hp.aestronglyMeasurable (by simpa only [Real.norm_eq_abs] using hbound)
 
 private theorem transfer_feasible (π : Measure (ℝ × ℝ)) (P Q : Measure ℝ)
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
@@ -257,8 +241,9 @@ private theorem transfer_feasible (π : Measure (ℝ × ℝ)) (P Q : Measure ℝ
     have hmap := integral_map (μ := π) (f := fun x : ℝ => |h x|)
       measurable_fst.aemeasurable (continuous_abs.measurable.comp hm).aestronglyMeasurable
     change (∫ x, |h x| ∂π.map Prod.fst) = ∫ z : ℝ × ℝ, |h z.1| ∂π at hmap
-    rw [← hmap, hπ.1, integral_abs_eq_twice_positive hHi h0]
-    linarith
+    rw [← hmap, hπ.1, integral_abs_eq_two_mul_integral_posPart_sub_integral hHi,
+      h0, sub_zero]
+    exact mul_le_mul_of_nonneg_left hpos (by norm_num)
   have hCalcP : Integrable (fun z : ℝ × ℝ => h z.1 * f z.1) π := by
     have hmProduct : Measurable (fun x => h x * f x) := hm.mul hf
     apply (integrable_map_measure hmProduct.aestronglyMeasurable
@@ -402,7 +387,7 @@ private theorem compactUniform_ae_mem {A : ℝ} (hA : 0 < A) :
 The CDF bound uses closed rays, so it also applies to reference measures with atoms. -/
 theorem exists_feasible_transfer_of_uniform_cdf_error
     (μ : Measure ℝ) [IsProbabilityMeasure μ] {A ε : ℝ}
-    (hA : 0 < A) (hε : 0 ≤ ε) (hsupp : ∀ᵐ x ∂μ, x ∈ Icc (0 : ℝ) A)
+    (hA : 0 < A) (hsupp : ∀ᵐ x ∂μ, x ∈ Icc (0 : ℝ) A)
     (hCDF : ∀ x ∈ Icc (0 : ℝ) A, |μ.real (Iic x) - x / A| ≤ ε)
     (P Q : Measure ℝ)
     (hPQ : (P = μ ∧ Q = ENNReal.ofReal (A⁻¹) • volume.restrict (Icc 0 A)) ∨
@@ -417,6 +402,7 @@ theorem exists_feasible_transfer_of_uniform_cdf_error
         (∀ x ∈ Icc (0 : ℝ) A, ∀ y ∈ Icc (0 : ℝ) A, |f x - f y| ≤ L * |x - y|) →
         |(∫ x, h x * f x ∂P) - ∫ y, k y * f y ∂Q| ≤
           2 * min (1 - (lo : ℝ)) ((hi : ℝ) - 1) * L * A * ε := by
+  have hε : 0 ≤ ε := (abs_nonneg _).trans (hCDF 0 ⟨le_rfl, hA.le⟩)
   obtain ⟨π₀, hπ₀, hd₀⟩ := compact_coupling μ hA hε hsupp hCDF
   have hsU := compactUniform_ae_mem hA
   rw [← compactUniform_eq hA] at hPQ
