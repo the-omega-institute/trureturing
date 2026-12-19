@@ -92,6 +92,7 @@ theorem cyclic_factor_coordinates (u v w : ℂ)
     Complex.neg_re,Complex.neg_im,Complex.add_re,Complex.add_im]
   refine ⟨?_,?_,?_⟩
   · unfold BargmannSquareClassIsolation.H
+    simp only [Complex.normSq_apply]
     nlinarith [h0,h1,h2]
   · ring
   · ring
