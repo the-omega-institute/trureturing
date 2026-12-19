@@ -172,7 +172,8 @@ private theorem outer_positive (v : F → ℂ) : Positive (fun i j => v i * cc (
 
 /-- The original rank-two companion has unit sites and rank-one calibrated slack at one half. -/
 theorem rank_one_half_certificate (s : ℝ) (hs2 : s^2≤1/2) :
-    ∃ A D z : F → ℂ, (∀ i, comp A D i i=1) ∧ (∀ i, cc (z i)*z i=1) ∧
+    ∃ A D z : F → ℂ, (∀ i, comp A D i i=1) ∧ comp A D 0 1 = 0 ∧
+      (∀ i, cc (z i)*z i=1) ∧
       calibrated ((1-s)/2) (1/2) (comp A D) =
         (fun i j => z i*cc (z j)/2) := by
   obtain ⟨a,r,ha,hr,hu,h⟩ := reals s hs2
@@ -184,10 +185,12 @@ theorem rank_one_half_certificate (s : ℝ) (hs2 : s^2≤1/2) :
     rw [hu3]; push_cast; ring
   have ha' : (a:ℂ)^2+(r:ℂ)^2=1 := by exact_mod_cast hu
   obtain ⟨k,hk,hK,hk'⟩ := transport s
-  refine ⟨A a r u k, D a r u k, out u, ?_, ?_, ?_⟩
+  refine ⟨A a r u k, D a r u k, out u, ?_, ?_, ?_, ?_⟩
   · intro i
     rw [comp_eq a r u k hu1 hk ha']
     fin_cases i <;> rfl
+  · rw [comp_eq a r u k hu1 hk ha']
+    rfl
   · intro i
     fin_cases i <;> simp [out,map_pow] <;> grind
   · funext i j
@@ -199,11 +202,11 @@ theorem rank_one_half_certificate (s : ℝ) (hs2 : s^2≤1/2) :
 
 /-- Exact half feasibility for the original four-source latitude. -/
 private theorem rank_two_exact_half (s : ℝ) (hs2 : s^2≤1/2) : physical ((1-s)/2) (1/2) := by
-  obtain ⟨A,D,z,hdiag,_,hcal⟩ := rank_one_half_certificate s hs2
+  obtain ⟨A,D,z,hdiag,_,_,hcal⟩ := rank_one_half_certificate s hs2
   exact ⟨A,D,hdiag,hcal.symm ▸ outer_positive z⟩
 
 
-private theorem scalar_bound (s p t : ℝ) (hs : 0≤s) (hs' : s≤1/4)
+private theorem scalar_bound (s p t : ℝ) (hs : 0≤s) (hs' : s<1) (hp : p≤1)
     (h0 : 5/4-t≤(1-s^2)*(1-p)+(1+s)^2/2*p)
     (h02 : 3/2-t≤(1-s^2)*(1-p)+(1+s^2)*p) :
     1/2-s^3*(2-s)/(1-s)^2≤t := by
@@ -211,14 +214,22 @@ private theorem scalar_bound (s p t : ℝ) (hs : 0≤s) (hs' : s≤1/4)
   let root := 1/(4*A)
   have ha : 0<A := div_pos (sq_pos_of_pos (by linarith)) (by norm_num)
   have hroot : 4*A*root=1 := by dsimp [root]; field_simp
-  have hslope : 0 ≤ 1-s^2-(1+s)^2/2 := by
-    have a : 0≤(1/4-s)*(1/4+s) := mul_nonneg (by linarith) (by linarith)
-    nlinarith only [a,hs']
   have bound : 1/2+s^2-2*s^2*root≤t := by
     by_cases hpr : p≤root
     · have z := mul_le_mul_of_nonneg_left hpr (sq_nonneg s)
       nlinarith only [z,h02]
-    · have z := mul_le_mul_of_nonneg_left (le_of_lt (lt_of_not_ge hpr)) hslope
+    · have hr : root ≤ p := le_of_lt (lt_of_not_ge hpr)
+      have hs3 : s ≤ 1/3 := by
+        by_contra! h
+        have hz : 0 < (2/3-(1-s))*(2/3+(1-s)) :=
+          mul_pos (by linarith) (by linarith)
+        have hA : 4*A < 1 := by dsimp [A]; nlinarith only [hz]
+        have hle := mul_le_mul_of_nonneg_left (hr.trans hp) (show 0 ≤ 4*A by positivity)
+        linarith only [hle,hA,hroot]
+      have hslope : 0 ≤ 1-s^2-(1+s)^2/2 := by
+        have hz : 0 ≤ (1+s)*(1-3*s) := mul_nonneg (by linarith) (by linarith)
+        nlinarith only [hz]
+      have z := mul_le_mul_of_nonneg_left hr hslope
       dsimp [A] at hroot
       nlinarith only [h0,z,hroot]
   have he : 1/2+s^2-2*s^2*root=1/2-s^3*(2-s)/(1-s)^2 := by
@@ -251,8 +262,11 @@ private theorem comp_positive (a d : F → ℂ) : Positive (comp a d) := by
 
 /-- Every physical companion in the central band satisfies the cubic lower
 bound. Its Fourier weights come from the original Gram directly. -/
-private theorem physical_cubic_lower (b t : ℝ) (hl : 3/8 ≤ b) (hu : b ≤ 5/8)
-    (hp : physical b t) : 1/2 - |1-2*b|^3 * (2-|1-2*b|) / (1-|1-2*b|)^2 ≤ t := by
+private theorem physical_lower (b t : ℝ) (hl : 0 < b) (hu : b < 1)
+    (hp : physical b t) :
+    let s := |1-2*b|
+    max (1/2 - s^2) (1/2 - s^3*(2-s)/(1-s)^2) ≤ t := by
+  dsimp only
   obtain ⟨a,d,hn,hp⟩ := hp
   let x := modeWeight (comp a d)
   obtain ⟨hx,hsum,hraw0,_,hraw2,_⟩ :=
@@ -269,7 +283,7 @@ private theorem physical_cubic_lower (b t : ℝ) (hl : 3/8 ≤ b) (hu : b ≤ 5/
     nlinarith only [hraw2]
   let s := |1-2*b|
   have hs : 0≤s := abs_nonneg _
-  have hs' : s≤1/4 := abs_le.mpr ⟨by linarith,by linarith⟩
+  have hs' : s<1 := abs_lt.mpr ⟨by linarith,by linarith⟩
   have hs2 : s^2=(1-2*b)^2 := sq_abs _
   have hbound : s≥(1-2*b) := le_abs_self _
   have hbound' : s≥(2*b-1) := by
@@ -290,12 +304,16 @@ private theorem physical_cubic_lower (b t : ℝ) (hl : 3/8 ≤ b) (hu : b ≤ 5/
   have hz := mul_nonneg hq0 (hx 1)
   rw [hq] at h0 h2 hz
   have hc : 2*(1-b)^2+2*b^2=1+s^2 := by rw [hs2]; ring
-  apply scalar_bound s (x 0+x 2) t hs hs'
-  · have hm := congrArg (fun y : ℝ => (1-s^2)*y) hsum
-    nlinarith only [h0,hA0,hB2,hz,hm]
-  · have hm := congrArg (fun y : ℝ => (1-s^2)*y) hsum
-    have hi := congrArg (fun y : ℝ => y*(x 0+x 2)) hc
+  have hp : x 0+x 2 ≤ 1 := by linarith only [hsum,hx 1,hx 3]
+  have hm := congrArg (fun y : ℝ => (1-s^2)*y) hsum
+  have hi := congrArg (fun y : ℝ => y*(x 0+x 2)) hc
+  have hsumTwo : 3/2-t ≤ (1-s^2)*(1-(x 0+x 2))+(1+s^2)*(x 0+x 2) := by
     nlinarith only [h0,h2,hm,hi]
+  apply max_le
+  · have ht := mul_le_mul_of_nonneg_left hp (sq_nonneg s)
+    nlinarith only [hsumTwo,ht]
+  · apply scalar_bound s (x 0+x 2) t hs hs' hp _ hsumTwo
+    nlinarith only [h0,hA0,hB2,hz,hm]
 
 private theorem physical_mono {b t u : ℝ} (h : t ≤ u) : physical b t → physical b u := by
   rintro ⟨a,d,hu,hp⟩
@@ -331,30 +349,34 @@ private theorem half_feasible (s t : ℝ) (hs : s^2 ≤ 1/2) (ht : 1/2 ≤ t) :
     physical ((1-s)/2) t :=
   physical_mono ht (rank_two_exact_half s hs)
 
-/-- The infimum of actual feasible thresholds on the central latitude band
-lies between the cubic obstruction and the literal half witness. -/
-theorem central_threshold_bounds (b : ℝ) (hb₀ : 3/8 ≤ b) (hb₁ : b ≤ 5/8) :
+/-- The lower obstruction and the literal half witness bound the
+infimum throughout the interval of the half certificate. -/
+theorem central_threshold_bounds (b : ℝ) (hb : (1-2*b)^2 ≤ 1/2) :
     let s := |1-2*b|
-    1/2 - s^3*(2-s)/(1-s)^2 ≤ sInf {t : ℝ | physical b t} ∧
+    max (1/2 - s^2) (1/2 - s^3*(2-s)/(1-s)^2) ≤ sInf {t : ℝ | physical b t} ∧
       sInf {t : ℝ | physical b t} ≤ 1/2 := by
   dsimp only
-  have hs : (1-2*b)^2 ≤ 1/2 := by
-    have ha : 0 ≤ (1/4-(1-2*b))*(1/4+(1-2*b)) :=
-      mul_nonneg (by linarith) (by linarith)
-    nlinarith only [ha]
   have hhalf : physical b (1/2) := by
     have he : (1-(1-2*b))/2 = b := by ring
-    simpa only [he] using half_feasible (1-2*b) (1/2) hs le_rfl
+    simpa only [he] using half_feasible (1-2*b) (1/2) hb le_rfl
+  have hb₀ : 0 < b := by
+    by_contra! h
+    have hh := mul_nonneg (show 0 ≤ -2*b by linarith) (show 0 ≤ 2-2*b by linarith)
+    nlinarith only [hh,hb]
+  have hb₁ : b < 1 := by
+    by_contra! h
+    have hh := mul_nonneg (show 0 ≤ 2*b-2 by linarith) (show 0 ≤ 2*b by linarith)
+    nlinarith only [hh,hb]
   have hl (t : ℝ) (ht : t ∈ {t : ℝ | physical b t}) :
-      1/2 - |1-2*b|^3*(2-|1-2*b|)/(1-|1-2*b|)^2 ≤ t :=
-    physical_cubic_lower b t hb₀ hb₁ ht
+      max (1/2 - |1-2*b|^2) (1/2 - |1-2*b|^3*(2-|1-2*b|)/(1-|1-2*b|)^2) ≤ t :=
+    physical_lower b t hb₀ hb₁ ht
   exact ⟨le_csInf ⟨1/2, hhalf⟩ hl, csInf_le ⟨_, hl⟩ hhalf⟩
 
 /-- The optimal threshold at balance is exactly one half. -/
 theorem balanced_exact (t : ℝ) : physical (1/2) t ↔ 1/2 ≤ t := by
   constructor
   · intro h
-    have hl := physical_cubic_lower (1/2) t (by norm_num) (by norm_num) h
+    have hl := physical_lower (1/2) t (by norm_num) (by norm_num) h
     norm_num at hl ⊢
     exact hl
   · intro h
