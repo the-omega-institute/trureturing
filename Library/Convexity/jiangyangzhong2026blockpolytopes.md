@@ -11,12 +11,10 @@ strata_touched:
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/IntegerTranslation
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/HeightFibers
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/WordTransfer
-  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PeriodicTransfer
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/FacetDimension
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/VertexHeights
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/TightHeights
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/VertexDenominator
-  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PrefixNonrational
 license: citation-only
 triage: anchor

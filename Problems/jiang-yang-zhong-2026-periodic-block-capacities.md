@@ -103,19 +103,33 @@ that threshold and contributes the multiplicity of the destination
 height. The ordered path product is paired with the initial weight row
 and the all-ones terminal column. For labeled cycles the trace includes
 the closing edge and weights each block exactly once. These are
-`card_path_dilate` and `card_cycle_dilate`.
+`WordTransfer.card_path_dilate` and `WordTransfer.card_cycle_dilate`.
 
-In a period of p edges with product M, an edge word of length kp+r
-has product M to the power k followed by the first r transitions.
-For each residue r, `periodic_residue_rational` proves that both
-edge-length series admit det(I−y^p M) as a common denominator.
-The constant term of this determinant is one and cancellation may occur.
-Path lengths start at one edge and cycle lengths at three edges. The cyclic
-series closes the fixed-phase prefix of kp+r edges. Residue zero closes
-whole periods. At nonzero residue the terminal prefix factor remains, and
-the cyclic labeling need not be invariant under rotation by p. The direct
-word-series rationality and coefficient statements give the corresponding
-enumerations at fixed nonnegative integer dilation and common height bound.
+Fix the positive block size $a$, the nonnegative integer dilation $q$ and
+one bound $H$ for all floored thresholds at $q$. Use states $0,\ldots,H$ and
+cast the transition matrices and observations to $\mathbb Q$.
+For a matrix $B$ on these states, `FiniteTransferSeries.walks_resolvent`
+gives a polynomial identity for the series with coefficient $u B^k v$
+at degree $k+1$ and zero constant term. Both sides have a factor $x$,
+so cancellation gives an unshifted series with denominator $\det(I-xB)$.
+The same denominator works for a finite sum of row-column observations,
+including the trace by summing over matching coordinate rows and columns.
+
+For a fixed-phase period of $p>0$ thresholds, write $M$ for the ordered
+period product and $P_r$ for the product of its first $r$ transitions,
+with $P_0=I$. For $0\le r<p$, `WordTransfer.wordProduct_append` and the
+product of repeated lists give $M^kP_r$ at $d=kp+r$ edges. Apply the
+unshifted resolvent to $B=M$ with columns $P_rv$, substitute $x=y^p$ and
+multiply by $y^r$. This gives zero coefficients away from the residue.
+At $d=kp+r$, the path coefficient is $u M^kP_r\mathbf{1}$ with initial
+weight row $u$, and the labeled-cycle coefficient is $\operatorname{tr}(M^kP_r)$.
+Subtract the terms of degree below one for paths and below three for
+cycles. If $DS=N$ before subtracting the polynomial $T$, then
+$D(S-T)=N-DT$. The common denominator $D=\det(I-y^pM)$ has constant term
+one and may admit cancellation. The cyclic series closes the fixed-phase
+prefix at every admissible length. Residue zero closes whole periods.
+At nonzero residue the prefix factor remains, and cyclic labeling need
+not be invariant under rotation by $p$.
 The same-capacity precedents include Bóna–Ju–Yoshida and Engström–Kohl.
 [Bóna–Ju–Yoshida](https://arxiv.org/abs/math/0606163) ·
 [Engström–Kohl](https://arxiv.org/abs/1704.00652)
@@ -150,15 +164,29 @@ allow arbitrary positive rational capacities on discarded edges.
 
 ### Finite alphabets and arbitrary infinite prefixes
 
-Summing over all words in a finite alphabet replaces the transfer product
-by the corresponding power of the sum of the letter matrices. The aggregate
-path and labeled cycle series admit the determinant of I−yA as a common
-visible denominator, where A is the sum of the letter matrices. Its
-constant term is one and cancellation may occur. The general rational
-representation of actual word sums in `AlphabetTransfer.alphabet_wordSeries_rational`
-gives these applications via the respective row-column observations and
-short-length cutoffs. The path and trace coefficient theorems give the
-aggregate counts.
+For a finite labeled alphabet $\iota$, use the same fixed $a$, $q$ and $H$.
+If $b_l>0$ is the capacity of letter $l$, set $c(l)=\lfloor qb_l\rfloor$
+and $T_l=\texttt{heightTransfer}\ a\ H\ (c(l))$. Distinct labels with
+the same threshold contribute separately. The baseline private theorem
+`CQReplicaRegroupingSupplier.sum_pow_words` takes alphabet type
+$\iota$ with classical decidable equality, semiring
+$\operatorname{Mat}_{\mathrm{Fin}(H+1)}(\mathbb N)$, map $l\mapsto T_l$
+and exponent $d$. For $w:\mathrm{Fin}(d)\to\iota$, `List.map_ofFn`
+identifies its ordered word product with
+`wordProduct a H (List.ofFn (c ∘ w))`. Thus with $A=\sum_l T_l$,
+$A^d$ is the sum of the ordered products over all words of $d$ edges.
+[Baseline expansion](../D5/S3/Quantum/Information/MultiEntropy/CQReplicaCoarseGraining.lean)
+
+Cast this identity to rational matrices. By linearity, the path
+observation $uA^d\mathbf{1}$ sums the path lattice counts at $d\ge1$,
+and $\operatorname{tr}(A^d)$ sums the labeled-cycle counts at $d\ge3$.
+Apply the unshifted resolvent with $B=A$ and $x=y$ to the path observation
+or the sum of coordinate observations for the trace. Subtract the
+corresponding short-length polynomials to set the excluded coefficients
+to zero. Both series admit $\det(I-yA)$ as a common denominator with
+constant term one and possible cancellation. The same construction works
+for any finite family of rational row-column observations and any
+nonnegative length cutoff.
 
 For a single arbitrary infinite word, even the binary alphabet with
 capacities 1 and 2 permits nonrational path-prefix length series.
@@ -182,13 +210,14 @@ the closing edge and exactly one weight for each labeled block.
 
 ## Evidence
 
-The vertex denominator Scribe summarizes the partial settlement and links
-the substantive Lean results for positive active capacities. [Planning issue](https://github.com/the-omega-institute/trureturing/issues/45743)
+The vertex denominator Scribe summarizes the partial settlement. The
+length-series derivations use the ordered word counts and the frozen
+resolvent. [Vertex denominator](../Blueprint/D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/VertexDenominator.md) · [Ordered word counts](../Blueprint/D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/WordTransfer.md) · [Frozen resolvent](../Blueprint/D5/S1/Recurrence/FiniteTransferSeries.md) · [Planning issue](https://github.com/the-omega-institute/trureturing/issues/45743)
 
 ## Triage
 
-The compiled theorems give a partial structural and length-counting answer
-to the published question.
+The compiled theorems and their length-series consequences give a partial
+structural and counting answer to the published question.
 The geometry and per-dilate counts apply to every finite word of positive
 real capacities. The arithmetic translation and lattice-vertex results
 use positive rational capacities. At fixed dilation, each period is
