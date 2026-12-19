@@ -47,3 +47,4 @@ The finite Kraus representation supplies the matrix action on each input. The ou
 - Truth anchor: `D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy.scaled_unitary_from_uniform_purity`
 - Dependency: [D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausPurity](KrausPurity.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../../Foundation/FiniteKrausRepresentation.md)
+- Dependency: [D5/S3/Quantum/Measurement/DiagonalKrausInstrumentFactorization](../../Measurement/DiagonalKrausInstrumentFactorization.md)
