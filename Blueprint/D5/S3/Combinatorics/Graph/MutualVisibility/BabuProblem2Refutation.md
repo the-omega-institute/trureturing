@@ -31,5 +31,5 @@ Give each of the six layer and side pairs its own color. For the lower bound, la
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/MutualVisibility/BabuProblem2Refutation.result`
-- Dependency: [D5/S3/Combinatorics/Graph/MutualVisibility/Model](Model.md)
+- Dependency: [D5/S3/Combinatorics/Graph/MutualVisibility/DistanceTwoColoring](DistanceTwoColoring.md)
 - Dependency: [D5/S3/ConceptDynamics/GraphColoring/GraphCoverDomination](../../../ConceptDynamics/GraphColoring/GraphCoverDomination.md)
