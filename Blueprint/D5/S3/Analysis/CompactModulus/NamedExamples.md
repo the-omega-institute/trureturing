@@ -162,19 +162,7 @@ The support of test vector m is contained in the jth integration interval for j 
 
 The common rank-one map is weakly continuous into the dual norm and violates the extended estimate on the unit ball. Gabriyelyan’s Lemma 2.5 gives a related obstruction via weak functional boundedness of sequences equivalent to the ℓ¹ basis.
 
-**Theorem 1.12 (Both named spaces fail the universal property).**
-
-Lean statement: `D5/S3/Analysis/CompactModulus/NamedExamples.named_spaces`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analysis/CompactModulus/NamedExamples.named_spaces` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Pavlo O. Kasyanov (2026). *Compact moduli of continuity and semibounded variation of nonlinear operators*. DOI: [10.48550/arXiv.2612.25675](https://doi.org/10.48550/arXiv.2612.25675). URL: <https://arxiv.org/html/2612.25675v1#Thmproblem1>.
-
-*Commentary.*
-
-The two operators give negative answers for c₀ and L¹(0,1) with the sequential convention of the paper and its compact seminorm and modulus.
+For each named space, the operator’s weak-to-strong continuity and failure of the unit-ball estimate imply failure of the universal compact-modulus property by not_universal_of_no_unit_ball_estimate. This gives both negative answers asked for in Problem 1.
 
 ## References
 
@@ -187,7 +175,6 @@ The two operators give negative answers for c₀ and L¹(0,1) with the sequentia
 - Truth anchor: `D5/S3/Analysis/CompactModulus/NamedExamples.initialIntegral`
 - Truth anchor: `D5/S3/Analysis/CompactModulus/NamedExamples.intervalL1Operator`
 - Truth anchor: `D5/S3/Analysis/CompactModulus/NamedExamples.intervalL1_counterexample`
-- Truth anchor: `D5/S3/Analysis/CompactModulus/NamedExamples.named_spaces`
 - Truth anchor: `D5/S3/Analysis/CompactModulus/NamedExamples.prefixOnes`
 - Truth anchor: `D5/S3/Analysis/CompactModulus/NamedExamples.unitIntervalMeasure`
 - Dependency: [D5/S3/Analysis/CompactModulus/Obstruction](Obstruction.md)

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Analysis/CompactModulus/Obstruction
    generality: G
    mirror-B: D5/B/S3/Analysis/CompactModulus/Obstruction
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Positive weakly continuous geometric series obstructs a compact modulus. -/
@@ -68,7 +68,8 @@ private theorem eval_le_of_dualSeminorm_le {p : Seminorm ℝ X} {f : StrongDual 
   exact (ENNReal.ofReal_le_iff_le_toReal ENNReal.coe_ne_top).mp hsup
 
 /-- A finite upper bound for the extended dual seminorm is exactly the homogeneous
-absolute-value estimate, including vectors in the kernel of the seminorm. -/
+absolute-value estimate, including vectors in the kernel of the seminorm. The forward
+bound is Kasyanov’s Lemma 2.4(a) for continuous seminorms. -/
 theorem dualSeminorm_le_iff (p : Seminorm ℝ X) (f : StrongDual ℝ X) (M : ℝ≥0) :
     dualSeminorm p f ≤ (M : ℝ≥0∞) ↔ ∀ w, |f w| ≤ (M : ℝ) * p w := by
   constructor

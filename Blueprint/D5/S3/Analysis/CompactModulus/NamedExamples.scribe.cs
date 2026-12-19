@@ -101,12 +101,5 @@ internal sealed class CompactModulusNamedExamplesDocument : IScribeDocumentDefin
                     Paragraph(Text("The support of test vector m is contained in the jth integration interval for j at most m, and is disjoint from it for larger j. Integration gives exactly one and zero respectively. For every L¹ function the initial integrals tend to zero by absolute continuity of the integral.")),
                     Paragraph(Text("The common rank-one map is weakly continuous into the dual norm and violates the extended estimate on the unit ball. Gabriyelyan’s Lemma 2.5 gives a related obstruction via weak functional boundedness of sequences equivalent to the ℓ¹ basis."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("named-spaces"),
-                DeclarationHandle.Create(Module + ".named_spaces"),
-                H("Both named spaces fail the universal property"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(
-                    Paragraph(Text("The two operators give negative answers for c₀ and L¹(0,1) with the sequential convention of the paper and its compact seminorm and modulus."))),
-                DescribeRole.Theorem))));
+            Paragraph(Text("For each named space, the operator’s weak-to-strong continuity and failure of the unit-ball estimate imply failure of the universal compact-modulus property by not_universal_of_no_unit_ball_estimate. This gives both negative answers asked for in Problem 1.")))));
 }

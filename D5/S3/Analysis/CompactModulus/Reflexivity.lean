@@ -1,7 +1,7 @@
 /- GID: D5/S3/Analysis/CompactModulus/Reflexivity
    generality: G
    mirror-B: D5/B/S3/Analysis/CompactModulus/Reflexivity
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The universal compact modulus property forces surjectivity into the bidual. -/

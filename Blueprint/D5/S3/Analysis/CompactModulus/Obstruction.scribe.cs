@@ -7,6 +7,8 @@ internal sealed class CompactModulusObstructionDocument : IScribeDocumentDefinit
     private const string Module = "D5/S3/Analysis/CompactModulus/Obstruction";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/kasyanov2026compactmoduli");
 
+    private static readonly LibraryNoteRef Paul = LibraryNoteRef.Create("D5/L/Analysis/paul1989weakcompactness");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A positive weakly continuous scalar series gives a rank-one counterexample.",
         H("A triangular obstruction to compact moduli"),
@@ -57,7 +59,7 @@ internal sealed class CompactModulusObstructionDocument : IScribeDocumentDefinit
                 H("Pointwise form of the dual estimate"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("A finite extended dual bound is equivalent to bounding the absolute value of every evaluation by that bound times the seminorm. For the forward implication, use both signs of the test vector. Divide the vector by its seminorm plus a positive number and then let the added number tend to zero. This also proves the estimate on the kernel of the seminorm. The converse follows by taking the supremum on the unit ball."))),
+                    Paragraph(Text("A finite extended dual bound is equivalent to bounding the absolute value of every evaluation by that bound times the seminorm. For continuous seminorms the forward bound is Kasyanov’s Lemma 2.4(a). The Lean finite-cap equivalence works for arbitrary seminorms. For the forward implication, use both signs of the test vector. Divide the vector by its seminorm plus a positive number and then let the added number tend to zero. This also proves the estimate on the kernel of the seminorm. The converse follows by taking the supremum on the unit ball."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("weakdenominator"),
@@ -87,10 +89,10 @@ internal sealed class CompactModulusObstructionDocument : IScribeDocumentDefinit
                 DescribeId.Create("triangular-obstruction"),
                 DeclarationHandle.Create(Module + ".triangular_obstruction"),
                 H("Triangular pairings violate the unit-ball estimate"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromRepo(Source, Paul),
                 Blocks(
                     Paragraph(Text("On each test vector the detecting functional vanishes, the first m+1 coordinates are at least δ, and every later coordinate is zero. Every point where the detecting functional vanishes has a coordinate below δ. The denominator is therefore everywhere positive, is one at zero, and equals 2 to the power −(m+1) on test vector m.")),
-                    Paragraph(Text("Geometric majorization gives uniform convergence. Each summand is continuous for the weak topology, so the reciprocal and the resulting operator are weakly continuous into the dual norm topology. The operator is zero at zero, and evaluation of its value on test vector m against the first test vector gives 2 to the power m+1 minus one.")),
+                    Paragraph(Text("Paúl’s Proposition on page 457 uses the reciprocal of a uniformly convergent series of nonnegative weakly continuous functions. Here geometric majorization gives uniform convergence. Each summand is continuous for the weak topology, so the reciprocal and the resulting operator are weakly continuous into the dual norm topology. The operator is zero at zero, and evaluation of its value on test vector m against the first test vector gives 2 to the power m+1 minus one.")),
                     Paragraph(Text("The norm bound on the seminorm and monotonicity of the modulus would bound that evaluation by a fixed multiple of the seminorm of the first test vector. The computed evaluations diverge, which refutes the estimate."))),
                 DescribeRole.Theorem),
             Describe.Lean(

@@ -76,7 +76,7 @@ Lean statement: `D5/S3/Analysis/CompactModulus/Obstruction.dualSeminorm_le_iff`
 
 *Commentary.*
 
-A finite extended dual bound is equivalent to bounding the absolute value of every evaluation by that bound times the seminorm. For the forward implication, use both signs of the test vector. Divide the vector by its seminorm plus a positive number and then let the added number tend to zero. This also proves the estimate on the kernel of the seminorm. The converse follows by taking the supremum on the unit ball.
+A finite extended dual bound is equivalent to bounding the absolute value of every evaluation by that bound times the seminorm. For continuous seminorms the forward bound is Kasyanov’s Lemma 2.4(a). The Lean finite-cap equivalence works for arbitrary seminorms. For the forward implication, use both signs of the test vector. Divide the vector by its seminorm plus a positive number and then let the added number tend to zero. This also proves the estimate on the kernel of the seminorm. The converse follows by taking the supremum on the unit ball.
 
 **Definition 1.7 (The scalar denominator).**
 
@@ -130,11 +130,13 @@ Lean statement: `D5/S3/Analysis/CompactModulus/Obstruction.triangular_obstructio
 
 *Acknowledgement.* Pavlo O. Kasyanov (2026). *Compact moduli of continuity and semibounded variation of nonlinear operators*. DOI: [10.48550/arXiv.2612.25675](https://doi.org/10.48550/arXiv.2612.25675). URL: <https://arxiv.org/html/2612.25675v1#Thmproblem1>.
 
+*Acknowledgement.* Pedro J. Paúl (1989). *New applications of Pták’s extension theorem to weak compactness*. DOI: [10.21136/CMJ.1989.102316](https://doi.org/10.21136/CMJ.1989.102316). URL: <https://dml.cz/dmlcz/102316>.
+
 *Commentary.*
 
 On each test vector the detecting functional vanishes, the first m+1 coordinates are at least δ, and every later coordinate is zero. Every point where the detecting functional vanishes has a coordinate below δ. The denominator is therefore everywhere positive, is one at zero, and equals 2 to the power −(m+1) on test vector m.
 
-Geometric majorization gives uniform convergence. Each summand is continuous for the weak topology, so the reciprocal and the resulting operator are weakly continuous into the dual norm topology. The operator is zero at zero, and evaluation of its value on test vector m against the first test vector gives 2 to the power m+1 minus one.
+Paúl’s Proposition on page 457 uses the reciprocal of a uniformly convergent series of nonnegative weakly continuous functions. Here geometric majorization gives uniform convergence. Each summand is continuous for the weak topology, so the reciprocal and the resulting operator are weakly continuous into the dual norm topology. The operator is zero at zero, and evaluation of its value on test vector m against the first test vector gives 2 to the power m+1 minus one.
 
 The norm bound on the seminorm and monotonicity of the modulus would bound that evaluation by a fixed multiple of the seminorm of the first test vector. The computed evaluations diverge, which refutes the estimate.
 

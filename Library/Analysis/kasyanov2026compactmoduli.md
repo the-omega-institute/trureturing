@@ -33,8 +33,8 @@ unit ball.
 
 Definition 2.6 specifies sequential weak-to-norm continuity. Definition 2.9
 uses a single compact seminorm and a modulus for each positive radius in
-equation (2.3). Equation (2.4) is the homogeneous pointwise bound.
-[Definition 2.6](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem6) · [Definition 2.9](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem9) · [Equation (2.4)](https://arxiv.org/html/2612.25675v1#S2.E4)
+equation (2.3). Lemma 2.4(a) gives the homogeneous forward bound for continuous seminorms when the extended dual seminorm is finite. Equation (2.4) is the resulting pointwise bound.
+[Definition 2.6](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem6) · [Definition 2.9](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem9) · [Lemma 2.4(a)](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem4) · [Equation (2.3)](https://arxiv.org/html/2612.25675v1#S2.E3) · [Equation (2.4)](https://arxiv.org/html/2612.25675v1#S2.E4)
 
 Theorem 3.4 proves the equivalence of the two operator properties under
 reflexivity. Section 8 Problem 1 asks whether reflexivity is necessary for

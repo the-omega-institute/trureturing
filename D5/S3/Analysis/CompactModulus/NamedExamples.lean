@@ -1,7 +1,7 @@
 /- GID: D5/S3/Analysis/CompactModulus/NamedExamples
    generality: I
    mirror-B: D5/B/S3/Analysis/CompactModulus/NamedExamples
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The compact modulus property fails on genuine c₀ and L¹(0,1). -/
@@ -182,13 +182,6 @@ theorem intervalL1_counterexample :
     (fun m j hj => by rw [dyadic_pair, ite_eq_left hj])
     (fun m j hj => by rw [dyadic_pair, ite_eq_right hj.not_ge])
     (fun x _ => initialIntegral_detect x)
-
-/-- Both Banach spaces named in Kasyanov's Problem 1 fail the universal property. -/
-theorem named_spaces :
-    ¬ UniversalCompactModulus CZero ∧ ¬ UniversalCompactModulus IntervalL1 :=
-  ⟨not_universal_of_no_unit_ball_estimate cZero_counterexample.2.1 cZero_counterexample.2.2,
-    not_universal_of_no_unit_ball_estimate intervalL1_counterexample.2.1
-      intervalL1_counterexample.2.2⟩
 
 end
 
