@@ -73,6 +73,9 @@ internal sealed class ChoiKimKimQ61RefutationDocument : IScribeDocumentDefinitio
                         + "No answer to Question 6.1 was located in the preregistered literature "
                         + "search. The full journal wording and absolute publication priority "
                         + "remain unverified."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("choi-kim-kim-2018-safe-edge-contraction"),
+                    ResolutionKind.Refuted))),
         []));
 }

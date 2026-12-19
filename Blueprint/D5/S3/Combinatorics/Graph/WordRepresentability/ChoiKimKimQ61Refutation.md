@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/WordRepresentability/ChoiKimKimQ61Ref
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/WordRepresentability/ChoiKimKimQ61Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/choi-kim-kim-2018-safe-edge-contraction` (refuted) by `D5/S3/Combinatorics/Graph/WordRepresentability/ChoiKimKimQ61Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"choi-kim-kim-2018-safe-edge-contraction","declaration_gid":"D5/S3/Combinatorics/Graph/WordRepresentability/ChoiKimKimQ61Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ilkyoo Choi, Jinha Kim and Minki Kim (2019). *On operations preserving semi-transitive orientability of graphs*. DOI: [10.1007/s10878-018-0358-7](https://doi.org/10.1007/s10878-018-0358-7). URL: <https://arxiv.org/abs/1810.11620v1>.
