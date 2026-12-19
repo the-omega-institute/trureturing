@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: For constants lam0 and lam in two fields with algebra maps from a commutative ring A, lam nonzero and every polynomial over A vanishing at lam0 also vanishing at lam, a vertex G(lam0) / H(lam0) of the edge subdivision with constant lam0 gives the vertex G(lam) / H(lam) with constant lam whenever H(lam) != 0; in a field of characteristic p > 0, at a root lam of X^2 + X - 1, the vertices are exactly the elements a + b lam with integers a and b. -/
+   digest: For constants lam0 and lam in two fields with algebra maps from a commutative semiring A, lam = 0 only if lam0 = 0, and any two polynomials over A with equal values at lam0 having equal values at lam, a vertex G(lam0) / H(lam0) of the edge subdivision with constant lam0 gives the vertex G(lam) / H(lam) with constant lam whenever G(lam) != 0 or H(lam) != 0; in a field of characteristic p > 0, at a root lam of X^2 + X - 1, the vertices are exactly the elements a + b lam with integers a and b. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeGolden
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeWordPair
@@ -20,16 +20,21 @@ import Mathlib.Tactic.ComputeDegree
 The vertices `EdgeVertex lam` of the edge subdivision are generated from the slope `1` by the
 left map `t ↦ lam * t / (1 + lam * t)` and the right map `t ↦ 1 + t / lam`.
 
-**Specialization.** `edgeVertex_of_specialization`: let `A` be a commutative ring with algebra
-maps to two fields, `lam₀` and `lam` elements of these fields, `lam ≠ 0`, and suppose every
-polynomial over `A` vanishing at `lam₀` vanishes at `lam`. Then for polynomials `G`, `H` over `A`
-with `H(lam) ≠ 0`, if `G(lam₀) / H(lam₀)` is a vertex with constant `lam₀`, then
-`G(lam) / H(lam)` is a vertex with constant `lam`. The frozen
-`EdgeWordPair.edgeVertex_iff_exists_edgePair` writes a vertex `t` as `t * Q_l(lam₀) = P_l(lam₀)`
-with `Q_l(lam₀) ≠ 0` for a word `l`; the polynomial `G * Q_l - H * P_l` vanishes at `lam₀`, hence
-at `lam`. At a nonzero constant `P_l` and `Q_l` never vanish together (induction on the word), so
-`Q_l(lam) = 0` would force `H(lam) = 0`; hence `Q_l(lam) ≠ 0` and the same frozen theorem applies
-at `lam`.
+**Specialization.** `edgeVertex_of_specialization`: let `A` be a commutative semiring with
+algebra maps to two fields, `lam₀` and `lam` elements of these fields with `lam = 0` only if
+`lam₀ = 0`, and suppose any two polynomials over `A` with equal values at `lam₀` have equal values
+at `lam`. Then for polynomials `G`, `H` over `A` with `G(lam) ≠ 0` or `H(lam) ≠ 0`, if
+`G(lam₀) / H(lam₀)` is a vertex with constant `lam₀`, then `G(lam) / H(lam)` is a vertex with
+constant `lam`. At `lam = 0` both constants are `0`, the vertices are `0` and `1` on both sides,
+and the hypothesis carries the value across. Otherwise the frozen
+`EdgeWordPair.edgeVertex_iff_exists_edgePair` writes the vertex at `lam₀` as
+`t * Q_l(lam₀) = P_l(lam₀)` with `Q_l(lam₀) ≠ 0` for a word `l`, and at a nonzero constant `P_l`
+and `Q_l` never vanish together (induction on the word). If `H(lam₀) = 0`, then `P_l(lam₀) = 0`,
+so `P_l(lam) = 0`, `Q_l(lam) ≠ 0`, and the slope `0` is a vertex at `lam`. If `H(lam₀) ≠ 0`, the
+polynomials `G * Q_l` and `H * P_l` have equal values at `lam₀`, hence at `lam`; for
+`H(lam) ≠ 0` this forces `Q_l(lam) ≠ 0` and the same frozen theorem applies at `lam`, and for
+`H(lam) = 0` it forces `Q_l(lam) = 0`, so the word `true :: l.map not`, with values
+`(0, P_l(lam))`, makes the slope `0` a vertex. No subtraction is used.
 
 **The golden constant in positive characteristic.** `edgeVertex_golden_iff_of_charP`: in a field
 of characteristic `p ≠ 0`, at a root `lam` of `X ^ 2 + X - 1`, a slope is a vertex exactly when it
@@ -41,9 +46,10 @@ with the prime `p`; if `n = 0` in the field then `D = 0` or `D = 2 * u - v`. Con
 lifted to `m = a + p * (|a| + |b| + 1)`, which equals `a` in the field and makes
 `m + b * lam₀` positive at the real root `lam₀ = -goldenConj = (sqrt 5 - 1) / 2`. The frozen
 `EdgeGolden.edgeVertex_golden` makes `m + b * lam₀` a vertex with constant `lam₀`, and the
-specialization theorem with `A = ℤ`, `G = m + b * X`, `H = 1` carries it to `lam`: an integer
-polynomial vanishing at `lam₀` has remainder `c + d * X` modulo `X ^ 2 + X - 1` with
-`c + d * lam₀ = 0`, so `c = d = 0` because `lam₀` is irrational, and it vanishes at `lam`.
+specialization theorem with `A = ℤ`, `G = m + b * X`, `H = 1` carries it to `lam`: two integer
+polynomials with equal values at `lam₀` have a difference whose remainder modulo `X ^ 2 + X - 1`
+is `c + d * X` with `c + d * lam₀ = 0`, so `c = d = 0` because `lam₀` is irrational, and their
+values at `lam` are equal.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.Subdivision.EdgeSpecialization
@@ -54,8 +60,8 @@ open D5.S3.Quantum.AURICOmega.Subdivision.EdgeWordPair
 open D5.S3.Quantum.AURICOmega.Subdivision.EdgeGolden
 
 /-- At a nonzero constant the two polynomials of a word do not vanish together. -/
-private theorem edgePair_aeval_ne {A F : Type*} [CommRing A] [Field F] [Algebra A F] {lam : F}
-    (hlam : lam ≠ 0) (l : List Bool) :
+private theorem edgePair_aeval_ne {A F : Type*} [CommSemiring A] [Field F] [Algebra A F]
+    {lam : F} (hlam : lam ≠ 0) (l : List Bool) :
     ¬ (aeval lam (edgePair (R := A) l).1 = 0 ∧ aeval lam (edgePair (R := A) l).2 = 0) := by
   induction l with
   | nil => simp [edgePair]
@@ -77,42 +83,106 @@ private theorem edgePair_aeval_ne {A F : Type*} [CommRing A] [Field F] [Algebra 
         · exact h
       exact ih ⟨by simpa [hQ] using h1, hQ⟩
 
-/-- Specialization: let `lam ≠ 0` and let every polynomial over `A` vanishing at `lam₀` vanish at
-`lam`. If `G(lam₀) / H(lam₀)` is a vertex with constant `lam₀` and `H(lam) ≠ 0`, then
-`G(lam) / H(lam)` is a vertex with constant `lam`. -/
-theorem edgeVertex_of_specialization {A F₀ F : Type*} [CommRing A] [Field F₀] [Field F]
-    [Algebra A F₀] [Algebra A F] {lam₀ : F₀} {lam : F} (hlam : lam ≠ 0)
-    (hker : ∀ N : A[X], aeval lam₀ N = 0 → aeval lam N = 0) {G H : A[X]}
-    (hH : aeval lam H ≠ 0) (hv : EdgeVertex lam₀ (aeval lam₀ G / aeval lam₀ H)) :
+/-- At a nonzero constant, if `Q_l(lam) = 0` for a word `l`, then `0` is a vertex: the word
+`true :: l.map not` has the pair `(X * Q_l, P_l + X * Q_l)`, whose values are `0` and
+`P_l(lam) ≠ 0`. -/
+private theorem edgeVertex_zero_of_aeval_snd {A F : Type*} [CommSemiring A] [Field F]
+    [Algebra A F] {lam : F} (hlam : lam ≠ 0) (l : List Bool)
+    (hQ : aeval lam (edgePair (R := A) l).2 = 0) : EdgeVertex lam 0 := by
+  have hP : aeval lam (edgePair (R := A) l).1 ≠ 0 := fun hP => edgePair_aeval_ne hlam l ⟨hP, hQ⟩
+  refine (edgeVertex_iff_exists_edgePair A).mpr ⟨true :: l.map not, ?_, ?_⟩
+  · simp only [edgePair, edgePair_map_not, Prod.fst_swap, Prod.snd_swap, map_add, map_mul,
+      aeval_X, hQ, mul_zero, add_zero]
+    exact hP
+  · simp only [edgePair, edgePair_map_not, Prod.fst_swap, Prod.snd_swap, map_add, map_mul,
+      aeval_X, hQ, mul_zero, zero_mul]
+
+/-- At the constant `0` every vertex is `0` or `1`: the left map gives `0` and the right map
+gives `1`. -/
+private theorem eq_zero_or_one_of_edgeVertex_zero {F : Type*} [Field F] {t : F}
+    (ht : EdgeVertex (0 : F) t) : t = 0 ∨ t = 1 := by
+  induction ht with
+  | root => exact Or.inr rfl
+  | left _ _ => left; simp
+  | right _ _ => right; simp
+
+/-- Specialization: let `lam = 0` only if `lam₀ = 0`, and let any two polynomials over `A` with
+equal values at `lam₀` have equal values at `lam`. If `G(lam₀) / H(lam₀)` is a vertex with
+constant `lam₀` and `G(lam) ≠ 0` or `H(lam) ≠ 0`, then `G(lam) / H(lam)` is a vertex with
+constant `lam`. -/
+theorem edgeVertex_of_specialization {A F₀ F : Type*} [CommSemiring A] [Field F₀] [Field F]
+    [Algebra A F₀] [Algebra A F] {lam₀ : F₀} {lam : F} (hlam : lam = 0 → lam₀ = 0)
+    (hker : ∀ N₁ N₂ : A[X], aeval lam₀ N₁ = aeval lam₀ N₂ → aeval lam N₁ = aeval lam N₂)
+    {G H : A[X]} (hGH : aeval lam G ≠ 0 ∨ aeval lam H ≠ 0)
+    (hv : EdgeVertex lam₀ (aeval lam₀ G / aeval lam₀ H)) :
     EdgeVertex lam (aeval lam G / aeval lam H) := by
-  have hH₀ : aeval lam₀ H ≠ 0 := fun h => hH (hker H h)
+  have hk0 : ∀ N : A[X], aeval lam₀ N = 0 → aeval lam N = 0 := fun N h => by
+    simpa using hker N 0 (by simpa using h)
+  by_cases hl0 : lam = 0
+  · -- both constants are `0`, where the vertices are `0` and `1`
+    subst hl0
+    obtain rfl := hlam rfl
+    have h0 : EdgeVertex (0 : F) 0 := by
+      simpa using EdgeVertex.left (EdgeVertex.root (lam := (0 : F)))
+    rcases eq_zero_or_one_of_edgeVertex_zero hv with h | h
+    · rcases div_eq_zero_iff.mp h with h | h
+      · rw [hk0 G h, zero_div]
+        exact h0
+      · rw [hk0 H h, div_zero]
+        exact h0
+    · have hH₀ : aeval (0 : F₀) H ≠ 0 := by
+        intro h'
+        rw [h', div_zero] at h
+        exact zero_ne_one h
+      rw [hker G H ((div_eq_one_iff_eq hH₀).mp h)]
+      by_cases hH : aeval (0 : F) H = 0
+      · rw [hH, div_zero]
+        exact h0
+      · rw [div_self hH]
+        exact EdgeVertex.root
   obtain ⟨l, -, hl⟩ := (edgeVertex_iff_exists_edgePair A).mp hv
-  have hN₀ : aeval lam₀ (G * (edgePair (R := A) l).2 - H * (edgePair (R := A) l).1) = 0 := by
-    simp only [map_sub, map_mul]
+  by_cases hH₀ : aeval lam₀ H = 0
+  · -- `H` vanishes at both constants, the slope is `0` at both, and `P_l(lam₀) = 0`
+    rw [hH₀, div_zero, zero_mul] at hl
+    have hP := hk0 _ hl.symm
+    have hQ : aeval lam (edgePair (R := A) l).2 ≠ 0 := fun hQ => edgePair_aeval_ne hl0 l ⟨hP, hQ⟩
+    rw [hk0 H hH₀, div_zero]
+    exact (edgeVertex_iff_exists_edgePair A).mpr ⟨l, hQ, by rw [hP, zero_mul]⟩
+  -- `G * Q_l` and `H * P_l` agree at `lam₀`, hence at `lam`
+  have hE := hker (G * (edgePair (R := A) l).2) (H * (edgePair (R := A) l).1) (by
+    simp only [map_mul]
     rw [← hl]
+    field_simp)
+  simp only [map_mul] at hE
+  by_cases hH : aeval lam H = 0
+  · -- the slope at `lam` is `0`, and `G(lam) ≠ 0` forces `Q_l(lam) = 0`
+    have hG : aeval lam G ≠ 0 := hGH.resolve_right (not_not.mpr hH)
+    rw [hH, zero_mul] at hE
+    rw [hH, div_zero]
+    exact edgeVertex_zero_of_aeval_snd (A := A) hl0 l ((mul_eq_zero.mp hE).resolve_left hG)
+  · have hQ : aeval lam (edgePair (R := A) l).2 ≠ 0 := by
+      intro hQ
+      rw [hQ, mul_zero] at hE
+      rcases mul_eq_zero.mp hE.symm with h | h
+      · exact hH h
+      · exact edgePair_aeval_ne hl0 l ⟨h, hQ⟩
+    refine (edgeVertex_iff_exists_edgePair A).mpr ⟨l, hQ, ?_⟩
     field_simp
-    ring
-  have hN := hker _ hN₀
-  simp only [map_sub, map_mul] at hN
-  have hQ : aeval lam (edgePair (R := A) l).2 ≠ 0 := by
-    intro hQ
-    rw [hQ, mul_zero, zero_sub, neg_eq_zero] at hN
-    rcases mul_eq_zero.mp hN with h | h
-    · exact hH h
-    · exact edgePair_aeval_ne (A := A) hlam l ⟨h, hQ⟩
-  refine (edgeVertex_iff_exists_edgePair A).mpr ⟨l, hQ, ?_⟩
-  field_simp
-  linear_combination hN
+    exact hE
 
 /-- The real number `-goldenConj = (sqrt 5 - 1) / 2` is a root of `X ^ 2 + X - 1`. -/
 private theorem real_root : (-Real.goldenConj) ^ 2 + -Real.goldenConj = 1 := by
   linear_combination Real.goldenConj_sq
 
-/-- Every integer polynomial vanishing at `-goldenConj` vanishes at every root `lam` of
-`X ^ 2 + X - 1` in every field: its remainder modulo `X ^ 2 + X - 1` is `c + d * X` with
-`c + d * (-goldenConj) = 0`, so `d = 0` by irrationality and then `c = 0`. -/
-private theorem golden_ker {F : Type*} [Field F] {lam : F} (h : lam ^ 2 + lam = 1) (N : ℤ[X])
-    (hN : aeval (-Real.goldenConj) N = 0) : aeval lam N = 0 := by
+/-- Two integer polynomials with equal values at `-goldenConj` have equal values at every root
+`lam` of `X ^ 2 + X - 1` in every field: the remainder of their difference modulo
+`X ^ 2 + X - 1` is `c + d * X` with `c + d * (-goldenConj) = 0`, so `d = 0` by irrationality and
+then `c = 0`. -/
+private theorem golden_ker {F : Type*} [Field F] {lam : F} (h : lam ^ 2 + lam = 1) (N₁ N₂ : ℤ[X])
+    (hN : aeval (-Real.goldenConj) N₁ = aeval (-Real.goldenConj) N₂) :
+    aeval lam N₁ = aeval lam N₂ := by
+  rw [← sub_eq_zero, ← map_sub] at hN ⊢
+  generalize N₁ - N₂ = N at hN ⊢
   set M : ℤ[X] := X ^ 2 + X - 1 with hMdef
   have hMm : M.Monic := by rw [hMdef]; monicity!
   have hM2 : M.natDegree = 2 := by rw [hMdef]; compute_degree!
@@ -247,7 +317,8 @@ private theorem edgeVertex_int (hp : p ≠ 0) (h : lam ^ 2 + lam = 1) (a b : ℤ
       (aeval (-Real.goldenConj) (C m + C b * X) / aeval (-Real.goldenConj) (1 : ℤ[X])) := by
     convert hv using 1
     simp
-  have key := edgeVertex_of_specialization hlam (golden_ker h) (by simp) hv'
+  have key := edgeVertex_of_specialization (fun h0 => absurd h0 hlam) (golden_ker h)
+    (Or.inr (by simp)) hv'
   convert key using 1
   simp [hm]
 
