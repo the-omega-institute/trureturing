@@ -100,5 +100,5 @@ internal sealed class DoubleSwapPhaseConverseDocument : IScribeDocumentDefinitio
                     "and both identities, compatibility with the full oriented complex product or Bargmann data in the calibrated gauge, tester stationarity, " +
                     "kernel, weight and norming calibration conditions, and existence of the determinant-one SPD companion with the necessary affine intensities, rank and positivity. " +
                     "The quarter endpoint, sources outside the displayed affine inequality, other chart strata, variable-error classification and general RT remain open here. " +
-                    "The equal-overlap Bernstein route belongs to #41789/#45705. The oriented-match continuation belongs to #41810."))))));
+                    "The equal-overlap Bernstein route belongs to #41789/#45705. The oriented-match continuation belongs to #41810.")))))));
 }
