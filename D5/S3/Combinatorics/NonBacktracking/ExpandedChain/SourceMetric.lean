@@ -95,7 +95,17 @@ theorem dart_kemeny_of_subdivision {E : Type*} [Fintype E] [DecidableEq E] [None
       G.degree (label a).snd = degree a.1 ∧
       (((label a).snd = (label b).fst ∧ label b ≠ (label a).symm) ↔
         b.2.val = 0 ∧ legal a.1 b.1)) :
-    dartKemeny G + 1 / 2 = edgeQuadratic Q dart (fun e => x e) / (2 * ∑ e, (x e : ℝ)) := by
+    G.edgeFinset.card = ∑ e, x e ∧
+    dartKemeny G + 1 / 2 =
+      edgeQuadratic Q dart (fun e => x e) / (2 * (G.edgeFinset.card : ℝ)) := by
+  have hcard : Fintype.card G.Dart = 2 * ∑ e, x e := by
+    rw [← Fintype.card_congr label, Fintype.card_sigma]
+    simp only [Fintype.card_fin]
+    exact total_length_of_pairs dart x
+  have hm : G.edgeFinset.card = ∑ e, x e := by
+    rw [G.dart_card_eq_twice_card_edges] at hcard
+    omega
+  refine ⟨hm, ?_⟩
   have hℓ (i : ι) : 0 < x (dart.symm i).1 := hx _
   have he (a b : State (fun i => x (dart.symm i).1)) :
       TailHittingTime.transition G (label a) (label b) = transition Q a b := by
@@ -105,7 +115,7 @@ theorem dart_kemeny_of_subdivision {E : Type*} [Fintype E] [DecidableEq E] [None
       norm_num
     · simp only [(hterminal a b ha).1, (hterminal a b ha).2, dite_eq_right ha, hQ]
       by_cases hb : b.2.val = 0 <;> simp [hb]
-  rw [dartKemeny, uniform_kemeny_relabel label (expanded_row hrow hℓ) he]
+  rw [dartKemeny, uniform_kemeny_relabel label (expanded_row hrow hℓ) he, hm, Nat.cast_sum]
   exact expanded_edge_quadratic hrow hcol hirr dart x hx
 
 end D5.S3.Combinatorics.NonBacktracking.ExpandedChain

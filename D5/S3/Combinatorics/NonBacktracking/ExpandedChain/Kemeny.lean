@@ -181,6 +181,16 @@ private theorem half_pair_diag {E : Type*} (Q : Matrix ι ι ℝ) (dart : E × F
   rw [interaction_symm Q (dart (e, 1)) (dart (e, 0))]
   ring
 
+omit [DecidableEq ι] in
+/-- Counting both orientations gives twice the total unoriented length. -/
+theorem total_length_of_pairs {E : Type*} [Fintype E]
+    (dart : E × Fin 2 ≃ ι) (x : E → ℕ) :
+    totalLength (fun i => x (dart.symm i).1) = 2 * ∑ e, x e := by
+  unfold totalLength
+  rw [← Equiv.sum_comp dart (fun i => x (dart.symm i).1), Fintype.sum_prod_type]
+  simp only [Equiv.symm_apply_apply, Fin.sum_univ_two]
+  simp_rw [← two_mul, ← Finset.mul_sum]
+
 /-- Giving each edge the same length in its two orientations turns the sum over darts
 into the source quadratic, with denominator twice the total unoriented length. -/
 theorem expanded_edge_quadratic [Nonempty ι] {E : Type*} [Fintype E] [DecidableEq E]
@@ -197,11 +207,7 @@ theorem expanded_edge_quadratic [Nonempty ι] {E : Type*} [Fintype E] [Decidable
     rw [← Fintype.sum_prod_type (fun p : E × Fin 2 => f (dart p))]
     exact (Equiv.sum_comp dart f).symm
   have hlength : (totalLength ℓ : ℝ) = 2 * ∑ e, (x e : ℝ) := by
-    change (↑(∑ i, ℓ i) : ℝ) = _
-    push_cast
-    rw [reindex]
-    simp only [ℓ, Equiv.symm_apply_apply, Fin.sum_univ_two]
-    simp_rw [← two_mul, ← Finset.mul_sum]
+    exact_mod_cast total_length_of_pairs dart x
   have hN : (totalLength ℓ : ℝ) ≠ 0 := by
     obtain ⟨i⟩ := ‹Nonempty ι›
     have hle : ℓ i ≤ totalLength ℓ :=
