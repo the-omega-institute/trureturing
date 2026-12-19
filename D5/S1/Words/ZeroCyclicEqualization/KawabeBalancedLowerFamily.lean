@@ -9,6 +9,7 @@
 /- Escape audit for the public supporting laws is unfinished: https://github.com/the-omega-institute/trureturing/issues/40479 -/
 
 import D5.S1.Words.ZeroCyclicEqualization.KawabeResidualPotential
+import D5.S1.Words.ZeroCyclicEqualization.KawabeSourceWord
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith

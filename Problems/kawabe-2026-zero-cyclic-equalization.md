@@ -39,9 +39,11 @@ the balanced lower family. The exact formula was
 ## Route
 
 The minimum-cost integral flow models one common insertion vector.
-If one height extremum lacks a common one, gap overlap gives the upper
-bound (p − 1)(w − 1) for p zeros and w ones. In the other case, the
-residual potential and cyclic ordering of a full-range path give
+Identical words and pairs with at most one zero or at most one one
+have zero cost. For distinct words with p ≥ 2 zeros and w ≥ 2 ones,
+if either extremal height has no common one anywhere at that height,
+gap overlap gives the upper bound (p − 1)(w − 1). In the other case,
+the residual potential and cyclic ordering of a full-range path give
 p(w − 2). Both bounds have factors summing to n − 2. For n ≥ 4,
 the balanced choice p = floor(n/2) attains the quarter-square bound
 via the explicit pair and common vector from the lower family.
