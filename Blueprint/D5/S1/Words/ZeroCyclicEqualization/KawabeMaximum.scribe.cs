@@ -8,7 +8,7 @@ internal sealed class KawabeMaximumDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S1/Words/ZeroCyclicEqualization/KawabeMaximum.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Words/kawabe2026zerocyclicequalization");
+        LibraryNoteRef.Create("D5/L/WordFactorizations/kawabe2026zerocyclicequalization");
     private static readonly Formula N = F.Id("n");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(

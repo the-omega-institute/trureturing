@@ -14,7 +14,7 @@ internal sealed class KawabeCyclicGapOrderDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S1/Words/ZeroCyclicEqualization/KawabeCyclicGapOrder.commonOne_height_bound"),
                 H("Cyclic gap selections and common-one heights"),
                 StatementSource.FromAuthor(Disp(Seq(Seq(Lvert, Sp, Seq(new Formula.Apply(F.Id("height"), [F.Id("u"), F.Id("v"), F.Id("b")]), Sp, Minus, Sp, new Formula.Apply(F.Id("height"), [F.Id("u"), F.Id("v"), F.Id("a")])), Sp, Rvert), Sp, Leq, Sp, Seq(F.Id("w"), Sp, Minus, Sp, Seq(Lvert, Sp, F.Id("T"), Sp, Rvert))))),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Words/kawabe2026zerocyclicequalization")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/WordFactorizations/kawabe2026zerocyclicequalization")),
                 Blocks(Paragraph(Text("Let u and v be binary words on Fin n, each with positive weight w. The selected positions T have injective gap indices in both words. At a and b both bits are one. Height is the inclusive prefix-count difference. The right side is natural subtraction followed by the integer cast. This estimates the variation at common ones directly from the number of unused gaps."))),
                 DescribeRole.Theorem))));
 }
