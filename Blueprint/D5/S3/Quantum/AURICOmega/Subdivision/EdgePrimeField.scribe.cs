@@ -148,8 +148,9 @@ internal sealed class EdgePrimeFieldDocument : IScribeDocumentDefinition
                         "1) / 2; the root t = 1 becomes w = 1/2, so in characteristic zero the " +
                         "vertices correspond to the dyadic points j / 2^k of the open unit " +
                         "interval. In characteristic p the backward direction says that the " +
-                        "dyadic fractions j / 2^k with 0 < j < 2^k reach every residue modulo " +
-                        "p, and the excluded slope t = -1 corresponds to w = infinity. " +
+                        "dyadic fractions j / 2^k with 0 < j < 2^k reach every nonzero residue " +
+                        "modulo p, since t + 1 runs over the nonzero residues, and the excluded " +
+                        "slope t = -1 corresponds to w = infinity. " +
                         "The Blueprint of EdgeHalf records an exact computation outside the " +
                         "repository: for each of the 302 odd primes p below 2000, the vertex set " +
                         "at 1/2 in the field with p elements is every element except -1. This " +
@@ -216,7 +217,7 @@ internal sealed class EdgePrimeFieldDocument : IScribeDocumentDefinition
                 "line (Alkauskas and Steuding; Reznick, for consecutive pairs of Stern's " +
                 "sequence). At the constant 1/2 the change of coordinate w = 1 / (t + 1) turns " +
                 "the second theorem into the elementary fact that dyadic fractions reach every " +
-                "residue modulo an odd prime; a statement for every field of odd " +
+                "nonzero residue modulo an odd prime; a statement for every field of odd " +
                 "characteristic with the convention x / 0 = 0 was not found in the scope read. " +
                 "The works were read only in part, and not finding a statement in this scope " +
                 "does not show that none exists.")),
