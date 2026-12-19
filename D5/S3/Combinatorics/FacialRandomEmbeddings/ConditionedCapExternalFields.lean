@@ -5,7 +5,6 @@
    anchors: []
    utility: none
    digest: Exhausting all but two cap coordinates creates exact positive conditional association robust to arbitrary positive activities. -/
-import D5.S3.Combinatorics.FacialRandomEmbeddings.ExchangeableCapExtension
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Rat.Lemmas
@@ -22,115 +21,6 @@ namespace D5.S3.Combinatorics.FacialRandomEmbeddings.ConditionedCapExternalField
 def zeroWeight (m : ℚ) : ℚ := m * (m - 1) * (128 * m - 158)
 def oneWeight (m : ℚ) : ℚ := 252 * (m - 1)
 def twoWeight : ℚ := 324
-
-/-- With the other cap sites forbidden, count two deficit-five through
-choices or three/three/four through choices in the zero-cap cell. The one-cap
-cell has a chosen cap and a through-five tile anywhere else. -/
-theorem refined_table_counts (m : ℚ) :
-    14 ^ 2 * (m * (m - 1) / 2) +
-      3 * 16 ^ 2 * (m * (m - 1) * (m - 2) / 6) = zeroWeight m ∧
-    18 * 14 * (m - 1) = oneWeight m ∧ 18 ^ 2 = twoWeight := by
-  unfold zeroWeight oneWeight twoWeight
-  exact ⟨by ring, by ring, by norm_num⟩
-
-theorem count_table_determinant (m : ℚ) :
-    zeroWeight m * twoWeight - oneWeight m ^ 2 =
-      324 * (m - 1) * (m - 2) * (128 * m - 98) := by
-  unfold zeroWeight twoWeight oneWeight
-  ring
-
-theorem field_tilt_preserves_attraction (m x y : ℚ)
-    (hm : 3 ≤ m) (hx : 0 < x) (hy : 0 < y) :
-    0 < zeroWeight m * (x * y * twoWeight) -
-      (x * oneWeight m) * (y * oneWeight m) := by
-  have h₁ : 0 < m - 1 := by linarith
-  have h₂ : 0 < m - 2 := by linarith
-  have h₃ : 0 < 128 * m - 98 := by linarith
-  have h₄ : 0 < (324 : ℚ) := by norm_num
-  calc
-    0 < x * y * (324 * (m - 1) * (m - 2) * (128 * m - 98)) :=
-      mul_pos (mul_pos hx hy) (mul_pos (mul_pos (mul_pos h₄ h₁) h₂) h₃)
-    _ = x * y * (zeroWeight m * twoWeight - oneWeight m ^ 2) := by
-      rw [count_table_determinant]
-    _ = zeroWeight m * (x * y * twoWeight) -
-       (x * oneWeight m) * (y * oneWeight m) := by ring
-
-/-- Increase in the conditional probability of the second cap when the first
-is present rather than absent, at arbitrary strictly positive cap activities. -/
-theorem field_tilt_strict_response (m x y : ℚ)
-    (hm : 3 ≤ m) (hx : 0 < x) (hy : 0 < y) :
-    y * oneWeight m / (zeroWeight m + y * oneWeight m) <
-      (x * y * twoWeight) / (x * oneWeight m + x * y * twoWeight) := by
-  have hm₀ : 0 < m := by linarith
-  have h₁ : 0 < m - 1 := by linarith
-  have h₂ : 0 < 128 * m - 158 := by linarith
-  have ha : 0 < zeroWeight m := by unfold zeroWeight; positivity
-  have hb : 0 < oneWeight m := by unfold oneWeight; positivity
-  have hc : 0 < twoWeight := by norm_num [twoWeight]
-  have hd₁ : 0 < zeroWeight m + y * oneWeight m := by positivity
-  have hd₂ : 0 < x * oneWeight m + x * y * twoWeight := by positivity
-  apply (div_lt_div_iff₀ hd₁ hd₂).2
-  have h := field_tilt_preserves_attraction m x y hm hx hy
-  nlinarith only [h]
-
-theorem no_attraction_at_two (x y : ℚ) :
-    zeroWeight 2 * (x * y * twoWeight) =
-      (x * oneWeight 2) * (y * oneWeight 2) := by
-  unfold zeroWeight twoWeight oneWeight
-  ring
-
-open ExchangeableCapExtension (literalMaskCount literalMaskCount_div_scale)
-
-private noncomputable def normalizedLiteralCount {n : ℕ} (R S : Finset (Fin (n + 2))) : ℚ :=
-  (literalMaskCount R S : ℚ) / (18 ^ R.card * 8 ^ (n + 2 - R.card - 2))
-
-private def countAt (m : ℚ) : ℕ → ℚ
-  | 0 => zeroWeight m
-  | 1 => oneWeight m
-  | 2 => twoWeight
-  | _ => 0
-
-private theorem normalizedLiteralCount_eq {n : ℕ} (R S : Finset (Fin (n + 2)))
-    (hd : Disjoint R S) (hR : 2 ≤ R.card) (hm : 3 ≤ n + 2 - R.card) :
-    normalizedLiteralCount R S = countAt (↑(n + 2 - R.card : ℕ)) S.card := by
-  have h := literalMaskCount_div_scale R S hd hR hm
-  apply Rat.cast_injective (α := ℝ)
-  generalize S.card = k at h ⊢
-  rcases k with _ | _ | _ | k <;>
-    simpa [normalizedLiteralCount, countAt, zeroWeight, oneWeight, twoWeight,
-      ExchangeableCapExtension.table, ExchangeableCapExtension.a,
-      ExchangeableCapExtension.b, ExchangeableCapExtension.c] using h
-
-/-- Conditioning all other free cap sites to be absent gives strict attraction
-for the two chosen sites on the original flag words at the retained-pin deficit. -/
-theorem literal_two_site_strict_response {n : ℕ} (R : Finset (Fin (n + 2)))
-    (hR : 2 ≤ R.card) (hm : 3 ≤ n + 2 - R.card)
-    {i j : Fin (n + 2)} (hi : i ∉ R) (hj : j ∉ R) (hij : i ≠ j)
-    (x y : ℚ) (hx : 0 < x) (hy : 0 < y) :
-    let u := normalizedLiteralCount R ∅
-    let v := y * normalizedLiteralCount R {j}
-    let w := x * normalizedLiteralCount R {i}
-    let z := x * y * normalizedLiteralCount R {i, j}
-    v / (u + v) < z / (w + z) := by
-  dsimp only
-  have hdij : Disjoint R ({i, j} : Finset _) :=
-    Finset.disjoint_insert_right.mpr ⟨hi, Finset.disjoint_singleton_right.mpr hj⟩
-  have hcij : ({i, j} : Finset (Fin (n + 2))).card = 2 := by
-    rw [Finset.card_insert_of_notMem (by simpa using hij), Finset.card_singleton]
-  rw [normalizedLiteralCount_eq R ∅ (Finset.disjoint_empty_right R) hR hm,
-    normalizedLiteralCount_eq R {j} (Finset.disjoint_singleton_right.mpr hj) hR hm,
-    normalizedLiteralCount_eq R {i} (Finset.disjoint_singleton_right.mpr hi) hR hm,
-    normalizedLiteralCount_eq R {i, j} hdij hR hm,
-    Finset.card_empty, Finset.card_singleton, Finset.card_singleton, hcij]
-  exact field_tilt_strict_response _ x y (by exact_mod_cast hm) hx hy
-
-#print axioms literal_two_site_strict_response
-#print axioms refined_table_counts
-#print axioms count_table_determinant
-#print axioms field_tilt_preserves_attraction
-#print axioms field_tilt_strict_response
-#print axioms no_attraction_at_two
-
 
 /-- Half of the determinant loss after shifting by the one-site weight.
 We use undivided moments to avoid any square root or normalization. -/

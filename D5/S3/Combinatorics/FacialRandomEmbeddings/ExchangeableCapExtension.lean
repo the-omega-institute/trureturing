@@ -253,7 +253,7 @@ noncomputable def literalMaskCount {n : ℕ} (R S : Finset (Fin (n + 2))) : ℕ 
     (∀ i, returnType (w i) = 2 ↔ i ∈ R ∪ S) ∧
       6 * (n + 2) - literalOwnedMarkTotal w = 5 * R.card + 10).card
 
-theorem literalMaskCount_div_scale {n : ℕ} (R S : Finset (Fin (n + 2)))
+private theorem literalMaskCount_div_scale {n : ℕ} (R S : Finset (Fin (n + 2)))
     (hd : Disjoint R S) (hR : 2 ≤ R.card) (hm : 3 ≤ n + 2 - R.card) :
     let m := n + 2 - R.card
     (literalMaskCount R S : ℝ) / (18 ^ R.card * 8 ^ (m - 2)) =
