@@ -21,6 +21,7 @@ namespace SuccessBranches
 open scoped _root_.Matrix BigOperators ComplexOrder MatrixOrder
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
+omit [DecidableEq I] in
 private theorem trace_pair_im_zero (E X : Matrix I I ℂ)
     (effect : E.IsHermitian) (state : X.IsHermitian) : 0 = (E * X).trace.im := by
   symm

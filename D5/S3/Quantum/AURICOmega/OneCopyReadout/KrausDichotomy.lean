@@ -7,6 +7,7 @@
    digest: Classification of finite Kraus branches by their normalized squared-entry readout. -/
 
 import D5.S3.Quantum.AURICOmega.OneCopyReadout.KrausPurity
+import D5.S3.Quantum.Foundation.Channels.KrausEffectTrace
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 import D5.S3.Quantum.Measurement.DiagonalKrausInstrumentFactorization
 
