@@ -34,8 +34,9 @@ internal sealed class TailAdaptiveSitesDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The logarithm of the readout has increments between zero and the "
                         + "height increment. In a cell of width d ≤ 1 this gives pointwise "
-                        + "distortion at most 2d F(u). The strict tail first moment at the band start is bounded by a constant times "
-                        + "to b^(2−s). Both the number of cells and the moment-weighted cell "
+                        + "distortion at most 2d F(u). The strict tail first moment at the band start "
+                        + "is bounded by a constant times b^(2−s). Both the number of cells "
+                        + "and the moment-weighted cell "
                         + "errors therefore sum with the positive exponent (3−s)/2. "
                         + "The estimate concerns absolute readout distortion."))),
                 DescribeRole.Theorem))));
