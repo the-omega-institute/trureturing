@@ -34,3 +34,4 @@ Cyclic rotation preserves trace and reduces every mixed word to positive pairs o
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne/MixedWordTrace.mixed_word_trace_ne_exponent_minus_one`
 - Truth anchor: `D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne/MixedWordTrace.orderedTrace`
+- Dependency: [D5/S3/Quantum/Dynamics/TribonacciEdgeExponentMinusOne/Proof](Proof.md)
