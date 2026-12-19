@@ -178,7 +178,9 @@ theorem exact_relaxation_gap :
     IsLeast {r : ℝ | ∃ a b c d : ℂ × ℂ,
       lenSq a = 1 ∧ lenSq b = 1 ∧ lenSq c = 1 ∧ lenSq d = 1 ∧
       a+b+c+d = 0 ∧ relaxedScore a b c d = r} 0 ∧
-    v₁.1*v₂.2 - v₂.1*v₁.2 ≠ 0 := by
+    lenSq v₁ = 1 ∧ lenSq v₂ = 1 ∧ lenSq v₃ = 1 ∧ lenSq v₄ = 1 ∧
+      v₁+v₂+v₃+v₄ = 0 ∧ relaxedScore v₁ v₂ v₃ v₄ = 0 ∧
+      v₁.1*v₂.2 - v₂.1*v₁.2 ≠ 0 := by
   obtain ⟨h1,h2,h3,h4,hsum,hminor,hr⟩ := relaxed_certificate
   refine ⟨⟨?_, ?_⟩, ⟨⟨v₁,v₂,v₃,v₄,h1,h2,h3,h4,hsum,hr⟩, ?_⟩, ?_⟩
   · refine ⟨1,-1,I,-I,?_,?_,?_,?_,by ring,coherent_attainment⟩
@@ -188,7 +190,8 @@ theorem exact_relaxation_gap :
     exact coherent_lower a b c d ha hb hc hd hzero
   · rintro r ⟨a,b,c,d,_,_,_,_,_,rfl⟩
     exact relaxed_nonnegative a b c d
-  · rw [hminor]
+  · refine ⟨h1,h2,h3,h4,hsum,hr,?_⟩
+    rw [hminor]
     intro h
     have hre := congrArg Complex.re h
     norm_num [w] at hre

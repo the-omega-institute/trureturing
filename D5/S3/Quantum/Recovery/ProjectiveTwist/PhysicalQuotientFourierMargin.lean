@@ -258,6 +258,84 @@ private theorem mode_norm_eq_one (j i : F) : ‖mode j i‖ = 1 := by
     rw [← Complex.ofReal_one, Complex.norm_real, Real.norm_eq_abs, abs_one]
   fin_cases l <;> norm_num [root, Complex.norm_I, hone]
 
+noncomputable def wave (j : F) : Mat :=
+  fun i l => mode j i * Cconj (mode j l)
+
+private noncomputable def quotientCompanion : Mat :=
+  fun i l => (19/26:ℂ)*wave 0 i l + (11/78:ℂ)*wave 2 i l + (5/39:ℂ)*wave 3 i l
+
+private theorem wave_test (j : F) (z : F → ℂ) :
+    gramTest (wave j) z =
+      let u := ∑ i : F, Cconj (z i) * mode j i
+      u * Cconj u := by
+  simp only [gramTest, wave, map_sum, map_mul, starRingEnd_self_apply, Finset.sum_mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro l _
+  ring
+
+private theorem wave_test_nonneg (j : F) (z : F → ℂ) : 0 ≤ (gramTest (wave j) z).re := by
+  rw [wave_test]
+  dsimp only
+  rw [Complex.mul_conj]
+  exact Complex.normSq_nonneg _
+
+private theorem quotientCompanion_positive : Positive quotientCompanion := by
+  intro z
+  have ht : gramTest quotientCompanion z =
+      (19/26:ℂ)*gramTest (wave 0) z + (11/78:ℂ)*gramTest (wave 2) z +
+        (5/39:ℂ)*gramTest (wave 3) z := by
+    simp only [gramTest, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro l _
+    unfold quotientCompanion
+    ring
+  rw [ht]
+  have re_mul (c : ℝ) (u : ℂ) : (((c:ℝ):ℂ)*u).re = c*u.re := by simp [Complex.mul_re]
+  have h0 : (19/26:ℂ) = ((19/26:ℝ):ℂ) := by norm_num
+  have h2 : (11/78:ℂ) = ((11/78:ℝ):ℂ) := by norm_num
+  have h3 : (5/39:ℂ) = ((5/39:ℝ):ℂ) := by norm_num
+  rw [h0,h2,h3]
+  simp only [Complex.add_re, re_mul]
+  exact add_nonneg (add_nonneg (mul_nonneg (by norm_num) (wave_test_nonneg 0 z))
+    (mul_nonneg (by norm_num) (wave_test_nonneg 2 z)))
+    (mul_nonneg (by norm_num) (wave_test_nonneg 3 z))
+
+/-- The exact positive-companion optimum has a literal matrix witness.
+The source is the fixed quarter-latitude Gram, and the companion uses
+three nonnegative Fourier modes. -/
+theorem quotient_matrix_attainment :
+    ∃ C : Mat, Positive C ∧ (∀ i, C i i = 1) ∧
+      Positive (calibrated (1/4) (49/156) C) ∧
+      calibrated (1/4) (49/156) C = (fun i l => (49/156:ℂ)*wave 1 i l) := by
+  have hcal : calibrated (1/4) (49/156) quotientCompanion =
+      (fun i l => (49/156:ℂ)*wave 1 i l) := by
+    funext i l
+    fin_cases i <;> fin_cases l <;>
+      norm_num [calibrated, sourceSquaredCompanion, sourceGram, quotientCompanion,
+        wave, mode, root, Complex.conj_I, Complex.ofReal_sub, Complex.I_mul_I] <;>
+      ring_nf <;> norm_num [Complex.I_sq] <;> ring
+  refine ⟨quotientCompanion, quotientCompanion_positive, ?_, ?_, hcal⟩
+  · intro i
+    fin_cases i <;> norm_num [quotientCompanion, wave, mode, root,
+      Complex.conj_I, Complex.I_mul_I]
+  · rw [hcal]
+    intro z
+    have he : gramTest (fun i l => (49/156:ℂ)*wave 1 i l) z =
+        (49/156:ℂ)*gramTest (wave 1) z := by
+      simp only [gramTest, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      apply Finset.sum_congr rfl
+      intro l _
+      ring
+    rw [he, show (49/156:ℂ) = ((49/156:ℝ):ℂ) by norm_num]
+    simpa [Complex.mul_re] using mul_nonneg (by norm_num : (0:ℝ) ≤ 49/156)
+      (wave_test_nonneg 1 z)
+
 /-- The baseline and the perturbed squared source are tested against the
 same actual companion Gram. Their difference is controlled entry by entry. -/
 theorem matrix_perturbed_quotient_margin (M C : Mat) (η t : ℝ)
@@ -353,3 +431,4 @@ end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.distinct_source_wedge
 
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.entrywise_fourier_error
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.quotient_matrix_attainment

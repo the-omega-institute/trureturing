@@ -162,7 +162,6 @@ theorem stationary_elliptope_exact (S H G Y : CMat I) (v : J → I → ℂ)
     (hY : 0≤(qf Y a).re)
     (hker : ∀ x, (qf S x).re=0 → ∃ z : ℂ, ∀ i, x i=z*q i)
     (hq : q i0*Cconj (q i0)=1)
-    (hP : fromColumns v i0 i0=(t:ℂ))
     (haff : ∀ i j, 2*(H i j*(G i j-Y i j))=
       ((t-δ:ℝ):ℂ)+(δ:ℂ)*outer q i j-fromColumns v i j) :
     t-δ=2*lam*(qf Y a).re+(pair S (fromColumns v)).re ∧
@@ -181,6 +180,11 @@ theorem stationary_elliptope_exact (S H G Y : CMat I) (v : J → I → ℂ)
     (pair S (fromColumns v)).re lam hlam hY hn hEq
   refine ⟨hEq,hmin,?_⟩
   intro ht
+  have hP : fromColumns v i0 i0 = (t:ℂ) := by
+    have hi := haff i0 i0
+    simp only [hDiag, sub_self, mul_zero, outer, hq, mul_one] at hi
+    push_cast at hi
+    linear_combination hi
   have hphase := equal_trace_forces_phase S v q t i0 hS hker hq hP (he ht).2
   simp only [ht] at hphase
   refine ⟨?_,funext (fun i => funext (hphase i))⟩
