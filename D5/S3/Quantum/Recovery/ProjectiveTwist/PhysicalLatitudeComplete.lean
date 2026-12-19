@@ -7,6 +7,7 @@
    digest: Exclusion on the original four-source latitude strip for every normalized two-spinor companion. -/
 import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf
 import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientRankGap
+import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin
 import D5.S3.Quantum.Recovery.ProjectiveTwist.LatitudeQuotientThreshold
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -115,8 +116,7 @@ theorem actual_fourier_parseval (A : Mat) : frobSq (ft A) = frobSq A := by
 
 private theorem source_abs_lower (b : ℝ) (h₀ : 0≤b) (h₁ : b≤3/14) (i j : F) :
     4/7 ≤ ‖sourceGram b i j‖ := by
-  have hm (i : F) : ‖mode 1 i‖=1 := by
-    fin_cases i <;> norm_num [mode,root,Complex.sq_norm,Complex.norm_def]
+  have hm (i : F) : ‖mode 1 i‖=1 := PhysicalQuotientFourierMargin.mode_norm_eq_one 1 i
   have h := norm_sub_norm_le (((1-b:ℝ):ℂ)) (-((b:ℂ)*mode 1 i*cc (mode 1 j)))
   have ha : ‖((1-b:ℝ):ℂ)‖ = 1-b := Complex.norm_of_nonneg (by linarith)
   have hb : ‖(b:ℂ)*mode 1 i*cc (mode 1 j)‖=b := by
