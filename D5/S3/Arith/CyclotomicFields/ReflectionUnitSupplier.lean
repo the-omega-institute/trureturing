@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Reflection averaging reduces the actual first-layer golden norm supplier to a smaller subfield. -/
+import D5.S3.Arith.CyclotomicFields.OrdinaryGoldenGenus
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Group.Hom.Basic
 import Mathlib.Logic.Function.Iterate
@@ -22,28 +23,28 @@ variable {U : Type*} [AddCommGroup U]
 def comb (S : U →+ U) (p : ℕ) (h : ℕ) (b : U) : U :=
   ∑ i ∈ range p, ∑ j ∈ range i, S^[j+h] b
 
-private theorem iter_add (S : U →+ U) (i : ℕ) (x y : U) :
-    S^[i] (x+y) = S^[i] x + S^[i] y := by
-  induction i with
-  | zero => rfl
-  | succ i ih => simp only [Function.iterate_succ_apply',ih,map_add]
-
-private theorem iter_sub (S : U →+ U) (i : ℕ) (x y : U) :
-    S^[i] (x-y) = S^[i] x - S^[i] y := by
-  induction i with
-  | zero => rfl
-  | succ i ih => simp only [Function.iterate_succ_apply',ih,map_sub]
-
 private theorem iter_sub_sum (S : U →+ U) (x : U) (i : ℕ) :
     S^[i] x - x = ∑ j ∈ range i, S^[j] (S x-x) := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    rw [sum_range_succ, ← ih, Function.iterate_succ_apply', iter_sub]
-    have H : S (S^[i] x)=S^[i] (S x) :=
-      (Function.iterate_succ_apply' S i x).symm.trans (Function.iterate_succ_apply S i x)
-    rw [H]
-    abel
+  let P := OrdinaryGoldenGenus.power S
+  have hp (k : ℕ) (y : U) : P k y = S^[k] y := by
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [show P (k+1) y = S (P k y) from rfl,
+        Function.iterate_succ_apply', ih]
+  have ht (k : ℕ) (y : U) : OrdinaryGoldenGenus.trace S k y =
+      ∑ j ∈ range k, S^[j] y := by
+    induction k with
+    | zero => simp [OrdinaryGoldenGenus.trace]
+    | succ k ih =>
+      rw [OrdinaryGoldenGenus.trace, ih, sum_range_succ, hp]
+  have h := OrdinaryGoldenGenus.trace_is_difference S i x
+  rw [ht, hp] at h
+  rw [← h]
+  change S (∑ j ∈ range i, S^[j] x) - (∑ j ∈ range i, S^[j] x) = _
+  rw [map_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [iterate_map_sub, ← Function.iterate_succ_apply, Function.iterate_succ_apply']
 
 private theorem fixed_conj_norm (S : U →+ U) (N : U →+ ℤ)
     (hN : ∀ y, N (S y)=N y) (k : ℕ) (x : U) :
@@ -79,7 +80,7 @@ theorem norm_iff_reflection_power (S R : U →+ U) (N : U →+ ℤ) (e : U) (p h
     have hb : R b=b := by dsimp [b]; rw [map_add,hr,add_comm]
     have hSb : S^[h] b=S z-z := by
       dsimp [b]
-      rw [iter_add,hconj,← Function.iterate_add_apply,
+      rw [iterate_map_add,hconj,← Function.iterate_add_apply,
         ← Function.iterate_add_apply,hh, Nat.add_sub_of_le (by omega : h≤p),
         hs, Function.iterate_succ_apply,hs,hzR,sub_eq_add_neg]
     have hc : comb S p h b= (∑ i ∈ range p, S^[i] z) - (p:ℤ) • z := by
