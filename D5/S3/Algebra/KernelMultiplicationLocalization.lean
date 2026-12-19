@@ -219,6 +219,43 @@ theorem mixedModule_km : IsKM ℤ mixedModule := by
     apply Subtype.ext
     exact (smul_right_injective (ℚ × ℚ) hz) ((hc v).symm.trans ((congrArg Subtype.val h).trans (hc w)))
 
+/-- Finite generation would bound the denominators of all first coordinates,
+contradicting the arbitrary two-power divisions of the first basis vector. -/
+theorem mixedModule_not_finite : ¬ Module.Finite ℤ mixedModule := by
+  classical
+  intro h
+  obtain ⟨s, hs⟩ := h.fg_top
+  let exponent (v : mixedModule) : ℕ := Classical.choose (both_mem_thirty v).1
+  let N := s.sup exponent
+  let integers : Submodule ℤ ℚ := AddSubgroup.toIntSubmodule (denomRing 1).toAddSubgroup
+  let first : mixedModule →ₗ[ℤ] ℚ := (LinearMap.fst ℤ ℚ ℚ).comp mixedModule.subtype
+  let scaled : mixedModule →ₗ[ℤ] ℚ := (30 : ℤ)^N • first
+  have hscaled (v : mixedModule) : scaled v = (30 : ℚ)^N * v.val.1 := by
+    simp [scaled, first]
+  have hle : Submodule.span ℤ (↑s : Set mixedModule) ≤ integers.comap scaled := by
+    apply Submodule.span_le.mpr
+    intro v hv
+    have hd : v.val.1.den ∣ 30^N :=
+      (Classical.choose_spec (both_mem_thirty v).1).trans
+        (Nat.pow_dvd_pow 30 (Finset.le_sup (f := exponent) hv))
+    obtain ⟨z, hz⟩ := rat_clear v.val.1 hd
+    change scaled v ∈ denomRing 1
+    rw [hscaled, show (30 : ℚ)^N * v.val.1 = (z : ℚ) by exact_mod_cast hz]
+    exact intCast_mem _ _
+  rw [hs] at hle
+  have hmem (v : mixedModule) : (30 : ℚ)^N * v.val.1 ∈ denomRing 1 := by
+    have hm := hle (Submodule.mem_top : v ∈ ⊤)
+    change scaled v ∈ denomRing 1 at hm
+    rwa [hscaled] at hm
+  have hz : (30 : ℚ)^N = 0 := by
+    apply arbitrary_divisibility_zero (p := 2) (a := 1) (by decide) (by decide)
+    intro n
+    refine ⟨(30 : ℚ)^N * (halfPower n).val.1, hmem (halfPower n), ?_⟩
+    change (2 : ℚ)^n * ((30 : ℚ)^N * ((2 : ℚ)^n)⁻¹) = (30 : ℚ)^N
+    have hn : (2 : ℚ)^n ≠ 0 := pow_ne_zero _ (by norm_num)
+    rw [mul_left_comm, mul_inv_cancel₀ hn, mul_one]
+  exact pow_ne_zero N (by norm_num) hz
+
 /-- The rational denominator ring at thirty realizes the ring localization
 at the powers of thirty. -/
 theorem denomRing_thirty_localization :
@@ -307,12 +344,13 @@ theorem localized_not_km : ¬ IsKM (denomRing 30) (denomRing 30 × denomRing 30)
 is the free rank-two plane over the localized ring, which fails KM. -/
 theorem km_localization_counterexample :
     IsKM ℤ mixedModule ∧
+    ¬ Module.Finite ℤ mixedModule ∧
     IsLocalization (Submonoid.powers (30 : ℤ)) (denomRing 30) ∧
     IsLocalizedModule (Submonoid.powers (30 : ℤ)) localizationMap ∧
     Module.Free (denomRing 30) (denomRing 30 × denomRing 30) ∧
     Module.rank (denomRing 30) (denomRing 30 × denomRing 30) = 2 ∧
     ¬ IsKM (denomRing 30) (denomRing 30 × denomRing 30) := by
-  refine ⟨mixedModule_km, denomRing_thirty_localization, mixedModule_isLocalized,
+  refine ⟨mixedModule_km, mixedModule_not_finite, denomRing_thirty_localization, mixedModule_isLocalized,
     inferInstance, ?_, localized_not_km⟩
   rw [rank_prod', Module.rank_self]
   norm_num
