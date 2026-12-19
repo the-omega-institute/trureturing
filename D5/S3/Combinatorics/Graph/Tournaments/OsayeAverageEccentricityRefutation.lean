@@ -68,7 +68,7 @@ private def witnessLayer : Vertex → ℕ := ![0, 1, 1, 2, 2, 3, 3, 4]
 
 private abbrev witnessArc : Vertex → Vertex → Prop := layerArc witnessLayer
 
-private theorem witnessTournament : IsTournament witnessArc := by
+private theorem witness_tournament : IsTournament witnessArc := by
   unfold IsTournament
   decide
 
@@ -94,7 +94,7 @@ private theorem distance_eq_label {n : ℕ} (R : Fin n → Fin n → Prop)
   apply le_antisymm
   · exact directedDistance_le_walkBound R id mask hArc (label u v) u v (hWalk u v)
   · unfold directedDistance
-    letI : Quiver (Fin n) := relationQuiver R
+    let quiver : Quiver (Fin n) := relationQuiver R
     refine le_iInf (fun p => ?_)
     have hLength (a : Fin n) (q : Quiver.Path u a) : label u a ≤ q.length := by
       induction q with
@@ -103,7 +103,7 @@ private theorem distance_eq_label {n : ℕ} (R : Fin n → Fin n → Prop)
         exact (hStep u b c e.down).trans (Nat.add_le_add_right ih 1)
     exact_mod_cast hLength v p
 
-private theorem witnessDistance (u v : Vertex) :
+private theorem witness_distance (u v : Vertex) :
     directedDistance witnessArc u v = distanceLabel witnessLayer u v := by
   refine distance_eq_label witnessArc (distanceLabel witnessLayer) 249324419 ?_ ?_ ?_ ?_ u v
   · decide
@@ -111,7 +111,7 @@ private theorem witnessDistance (u v : Vertex) :
   · decide
   · decide
 
-private theorem comparisonDistance (u v : Vertex) :
+private theorem comparison_distance (u v : Vertex) :
     directedDistance (comparison 8 2) u v = distanceLabel (fun w => w.val / 2) u v := by
   refine distance_eq_label (comparison 8 2) (distanceLabel (fun w => w.val / 2))
     265085319 ?_ ?_ ?_ ?_ u v
@@ -127,16 +127,17 @@ private theorem comparisonDistance (u v : Vertex) :
 can be disconnected. The infimum over an empty path type is infinity. -/
 private theorem reachable_of_distance_le {V : Type*} {R : V → V → Prop} {u v : V} {d : ℕ}
     (h : directedDistance R u v ≤ d) : @Quiver.Reachable V (relationQuiver R) u v := by
-  letI : Quiver V := relationQuiver R
+  let quiver : Quiver V := relationQuiver R
   change Nonempty (Quiver.Path u v)
   by_contra hn
-  letI : IsEmpty (Quiver.Path u v) := ⟨fun p => hn ⟨p⟩⟩
-  exact (not_le_of_gt (ENat.coe_lt_top d)) (by simpa [directedDistance, iInf_of_empty] using h)
+  let emptyPaths : IsEmpty (Quiver.Path u v) := ⟨fun p => hn ⟨p⟩⟩
+  simp [directedDistance] at h
 
+/-- The masks use the increasing order of the seven surviving vertices. -/
 private def deletionMask : Vertex → ℕ :=
   ![1947847, 1947841, 1947841, 1935555, 1935555, 1415619, 1415619, 2070979]
 
-private theorem witnessConnected : vertexConnected 2 witnessArc := by
+private theorem witness_connected : vertexConnected 2 witnessArc := by
   intro S hS
   have hSmall : S.card = 0 ∨ S.card = 1 := by omega
   rcases hSmall with hEmpty | hSingleton
@@ -157,7 +158,7 @@ private theorem witnessConnected : vertexConnected 2 witnessArc := by
     have a_ne : a.val ≠ x := by simpa using a.property
     have b_ne : b.val ≠ x := by simpa using b.property
     let lift (i : Fin 7) : {v : Vertex // v ∉ ({x} : Finset Vertex)} :=
-      ⟨x.succAbove i, by simpa using x.succAbove_ne i⟩
+      ⟨x.succAbove i, by simp⟩
     obtain ⟨i, hi⟩ := Fin.exists_succAbove_eq a_ne
     obtain ⟨j, hj⟩ := Fin.exists_succAbove_eq b_ne
     have ha : lift i = a := Subtype.ext hi
@@ -189,18 +190,18 @@ private theorem eccentricity_eq_label {n : ℕ} (R : Fin n → Fin n → Prop)
     have hle := Finset.le_sup (f := directedDistance R u) (Finset.mem_univ v)
     simpa only [hDist, hv] using hle
 
-private theorem witnessAverage : averageEccentricity witnessArc = 22 / 8 := by
+private theorem witness_average : averageEccentricity witnessArc = 22 / 8 := by
   have hEcc := eccentricity_eq_label witnessArc (distanceLabel witnessLayer)
-    witnessEccentricity witnessDistance (by decide) (by decide)
+    witnessEccentricity witness_distance (by decide) (by decide)
   unfold averageEccentricity
-  simp_rw [hEcc, ENat.toNat_coe]
+  simp_rw [hEcc, ENat.toNat_natCast]
   norm_num [Fin.sum_univ_succ, witnessEccentricity]
 
-private theorem comparisonAverage : averageEccentricity (comparison 8 2) = 21 / 8 := by
+private theorem comparison_average : averageEccentricity (comparison 8 2) = 21 / 8 := by
   have hEcc := eccentricity_eq_label (comparison 8 2) (distanceLabel (fun w => w.val / 2))
-    comparisonEccentricity comparisonDistance (by decide) (by decide)
+    comparisonEccentricity comparison_distance (by decide) (by decide)
   unfold averageEccentricity
-  simp_rw [hEcc, ENat.toNat_coe]
+  simp_rw [hEcc, ENat.toNat_natCast]
   norm_num [Fin.sum_univ_succ, comparisonEccentricity]
 
 /-- The unequal-layer tournament has mean outward eccentricity `22/8`, whereas
@@ -208,8 +209,8 @@ the equal-layer tournament in the conjecture has mean `21/8`. -/
 theorem result : ¬ claim := by
   intro h
   have hBound := (h 2 8 (by decide) (by decide) (by decide)
-    witnessArc witnessTournament witnessConnected).1
-  rw [witnessAverage, comparisonAverage] at hBound
+    witnessArc witness_tournament witness_connected).1
+  rw [witness_average, comparison_average] at hBound
   norm_num at hBound
 
 end D5.S3.Combinatorics.Graph.Tournaments.OsayeAverageEccentricityRefutation

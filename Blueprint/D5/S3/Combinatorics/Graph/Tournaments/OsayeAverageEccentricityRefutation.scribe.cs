@@ -19,8 +19,8 @@ internal sealed class OsayeAverageEccentricityRefutationDocument : IScribeDocume
                 H("Conjecture 4.1"), StatementSource.FromAuthor(ClaimFormula()),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
-                    Paragraph(Text("The relation R encodes a tournament on Fin n, with exactly one directed arc between each distinct pair and no loops. The predicate VertexConnected requires strong connectivity on the vertices outside every set of cardinality less than k. It includes deletion of the empty set.")),
-                    Paragraph(Text("The outward eccentricity of u is the maximum shortest directed distance from u over all destinations. The extended natural distance is infinity for an unreachable destination. The input tournament is strong, so the average uses finite eccentricities. The comparison has layers of size k with arcs to the next layer and back to layers at least two earlier. Within each layer, arcs point from lower to higher vertex labels. The formula uses rational arithmetic on these distances and cardinalities."))),
+                    Paragraph(Text("The relation R encodes a tournament on Fin n, with exactly one directed arc between each distinct pair and no loops. The predicate vertexConnected requires strong connectivity on the vertices outside every set of cardinality less than k. It includes deletion of the empty set.")),
+                    Paragraph(Text("The outward eccentricity of u is the maximum shortest directed distance from u over all destinations. Removing a closed segment from any walk with a repeated vertex gives the equivalence of the shortest-walk and shortest-path conventions. The distance is infinity for an unreachable destination. The input tournament is strong, so the average uses finite eccentricities. The comparison has layers of size k with arcs to the next layer and back to layers at least two earlier. Within each layer, arcs point from lower to higher vertex labels. The formula uses rational arithmetic on these distances and cardinalities."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("osaye-average-eccentricity-result"), DeclarationHandle.Create(Prefix + "result"),
@@ -66,7 +66,7 @@ internal sealed class OsayeAverageEccentricityRefutationDocument : IScribeDocume
         var conclusion = And(
             Rel(Call("averageEccentricity", r), FormulaRelationOperator.LessThanOrEqual, comparatorAverage),
             Rel(comparatorAverage, FormulaRelationOperator.Equal, numericalBound));
-        var graphDomain = And(Call("IsTournament", r), Call("VertexConnected", k, r));
+        var graphDomain = And(Call("IsTournament", r), Call("vertexConnected", k, r));
         var orderDomain = And(Rel(D(1), FormulaRelationOperator.LessThanOrEqual, k),
             And(Rel(k, FormulaRelationOperator.Divides, n),
                 Rel(Bin(D(3), FormulaBinaryOperator.Multiply, k), FormulaRelationOperator.LessThanOrEqual, n)));

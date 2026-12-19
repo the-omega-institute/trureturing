@@ -58,6 +58,31 @@ them. Taking row maxima gives $(4,3,3,2,3,2,3,2)$ and
 $(3,3,2,3,2,3,2,3)$, respectively. The corresponding means are $22/8$
 and $21/8$.
 
+## Falsifier
+
+A surviving ordered pair with no directed walk after a permitted deletion
+would invalidate the connectivity certificate. An arc along which a
+distance label increases by more than one would invalidate the lower-bound
+certificate. Failure to attain a label by a walk would invalidate its
+upper-bound certificate. The numerical contradiction requires the full
+row maxima for the two graphs and $22>21$.
+
+## Evidence
+
+The Lean module
+`D5/S3/Combinatorics/Graph/Tournaments/OsayeAverageEccentricityRefutation`
+states the entire comparison as `claim : Prop` and refutes it with
+`result : ¬ claim`. It uses the repository's tournament predicate and
+extended natural directed distance. The internal distance proofs combine
+certified walks with a per-arc inequality valid along every walk.
+
+## Triage
+
+Tier 1, external named conjecture refutation. The result has proof shape
+`content` and admission basis `open-problem-resolution`. Its proof uses
+the exact eccentricities and the induced-subgraph connectivity of the
+explicit tournament.
+
 ### Unequal-layer family
 
 For $k\geq2$ and $m\geq4$, use $m+1$ layers of sizes $(k-1,k,\ldots,k,1)$,
@@ -89,31 +114,6 @@ maxima keep their values. The sum decreases by $m+3(k-1)$ and therefore
 exceeds the sum for the source's $m$ equal layers by $(k-1)(m-3)>0$.
 The Lean result uses the eight-vertex instance. The general construction,
 deletion argument and summation are a mathematical follow-up.
-
-## Falsifier
-
-A surviving ordered pair with no directed walk after a permitted deletion
-would invalidate the connectivity certificate. An arc along which a
-distance label increases by more than one would invalidate the lower-bound
-certificate. Failure to attain a label by a walk would invalidate its
-upper-bound certificate. The numerical contradiction requires the full
-row maxima for the two graphs and $22>21$.
-
-## Evidence
-
-The Lean module
-`D5/S3/Combinatorics/Graph/Tournaments/OsayeAverageEccentricityRefutation`
-states the entire comparison as `claim : Prop` and refutes it with
-`result : ¬ claim`. It uses the repository's tournament predicate and
-extended natural directed distance. The internal distance proofs combine
-certified walks with a per-arc inequality valid along every walk.
-
-## Triage
-
-Tier 1, external named conjecture refutation. The result has proof shape
-`content` and admission basis `open-problem-resolution`. Its proof uses
-the exact eccentricities and the induced-subgraph connectivity of the
-explicit tournament.
 
 ## ASSUMED-UNVERIFIED
 
