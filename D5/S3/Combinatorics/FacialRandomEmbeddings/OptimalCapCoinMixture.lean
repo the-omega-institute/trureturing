@@ -92,32 +92,6 @@ end D5.S3.Combinatorics.FacialRandomEmbeddings.OptimalCapCoinMixture
 
 namespace D5.S3.Combinatorics.FacialRandomEmbeddings.OptimalCapCoinMixture
 
-/-- Polynomial tangent by an exact square remainder, valid on all positive
-odds. This removes the need to assume a real-analysis convexity black box. -/
-theorem pow_tangent (a x : ℝ) (ha : 0≤a) (hx : 0≤x) (n : ℕ) :
-    a^n+(n:ℝ)*a^(n-1)*(x-a) ≤ x^n := by
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    have H : 0≤x^n-a^n-(n:ℝ)*a^(n-1)*(x-a) := by linarith only [ih]
-    have Ha : a*((n:ℝ)*a^(n-1))=(n:ℝ)*a^n := by
-      cases n with
-      | zero => norm_num
-      | succ j =>
-        simp only [Nat.succ_sub_one,pow_succ]
-        ring
-    have eq :
-        x^(n+1)-a^(n+1)-((n+1:ℕ):ℝ)*a^n*(x-a) =
-          x*(x^n-a^n-(n:ℝ)*a^(n-1)*(x-a)) +
-            (n:ℝ)*a^(n-1)*(x-a)^2 := by
-      simp only [Nat.cast_add,Nat.cast_one,pow_succ]
-      linear_combination (x-a)*Ha
-    have P : 0≤x^(n+1)-a^(n+1)-((n+1:ℕ):ℝ)*a^n*(x-a) := by
-      rw [eq]
-      exact add_nonneg (mul_nonneg hx H) (by positivity)
-    simp only [Nat.succ_sub_one]
-    linarith only [P]
-
 /-- Every finite odds polynomial with nonnegative coefficients satisfies the
 common supporting line. It includes H(z), whose coefficients are normalized
 positive binomial coefficients. -/
@@ -129,7 +103,11 @@ theorem nonnegative_polynomial_tangent {ι : Type*} [Fintype ι]
   rw [Finset.sum_mul, ←Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro i _
-  have P := mul_le_mul_of_nonneg_left (pow_tangent a x ha hx (n i)) (hw i)
+  have H : a^(n i) + (n i:ℝ)*a^(n i-1)*(x-a) ≤ x^(n i) := by
+    have ht : 0 ≤ 2*a+(x-a) := by linarith
+    have hp := pow_add_mul_le_add_pow ha ht (n i)
+    simpa only [show a+(x-a)=x by ring] using hp
+  have P := mul_le_mul_of_nonneg_left H (hw i)
   exact (show w i*a^(n i)+w i*(n i:ℝ)*a^(n i-1)*(x-a) ≤ w i*x^(n i) by
     nlinarith only [P])
 
