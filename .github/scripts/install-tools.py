@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -363,6 +363,13 @@ def open_release(version):
         except HTTPError as exc:
             status = exc.code
             exc.close()
+        except (TimeoutError, URLError) as exc:
+            # urllib wraps connection timeouts, including TLS handshake timeouts, in URLError.
+            if isinstance(exc, URLError) and not isinstance(exc.reason, TimeoutError):
+                raise
+            if attempt == attempts - 1:
+                raise
+            continue
         if status != 618:
             raise OSError(f"HTTP Error {status} for tools {version}")
     raise OSError(f"HTTP Error 618: expired release redirect for tools {version} after {attempts} attempts")
