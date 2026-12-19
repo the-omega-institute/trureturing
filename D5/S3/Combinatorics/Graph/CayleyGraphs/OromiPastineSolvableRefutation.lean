@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/CayleyGraphs/OromiPastineSolvableRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Cayley, mathlib/module/Mathlib.GroupTheory.SpecificGroups.Alternating.Simple]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Cayley]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/CayleyGraphs/OromiPastineSolvableRefutation.claim; result=D5/S3/Combinatorics/Graph/CayleyGraphs/OromiPastineSolvableRefutation.result; claim=D5/S3/Combinatorics/Graph/CayleyGraphs/OromiPastineSolvableRefutation.claim
    digest: A 96-vertex solvable Cayley graph is 1-CDDR and fails CDDR. -/
 
@@ -105,7 +105,8 @@ private def generators : Finset Host :=
 private def witnessGraph : SimpleGraph Host := cayley (generators : Set Host)
 
 private def witnessElement : Host :=
-  (permutation ![0, 2, 3, 1] ![0, 3, 1, 2] (by decide) (by decide), Multiplicative.ofAdd 2)
+  (permutation ![0, 2, 3, 1] ![0, 3, 1, 2] (by decide) (by decide),
+    Multiplicative.ofAdd 2)
 
 -- Rank in lexicographic order, successively deleting the earlier images.
 private def permutationRank (p : Equiv.Perm (Fin 4)) : ℕ :=
@@ -155,12 +156,14 @@ private theorem radius_zero : ∀ g : Host, radius g = 0 ↔ g = 1 := by decide 
 private theorem radius_one : ∀ g : Host, radius g = 1 ↔ g ∈ generators := by decide +kernel
 
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks the edge bound for each generator and endpoint difference.
 set_option maxRecDepth 4096 in
 private theorem radius_step :
     ∀ s ∈ generators, ∀ g : Host, radius (s * g) ≤ radius g + 1 := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
+-- Kernel reduction looks for a descending generator at each nonidentity element.
 set_option maxRecDepth 4096 in
 private theorem radius_descent :
     ∀ g : Host, radius g ≠ 0 → ∃ s ∈ generators, radius (s⁻¹ * g) + 1 = radius g := by
@@ -188,21 +191,29 @@ private theorem sphere_card_eq_identity (i : ℕ) (x : Host) :
   classical
   rw [Finset.card_filter, Finset.card_filter,
     ← Equiv.sum_comp ((Equiv.inv Host).trans (Equiv.mulRight x))]
-  simp [distance_certificate.2, mul_assoc]
+  simp [distance_certificate.2]
 
 private theorem radius_le_four : ∀ g : Host, radius g ≤ 4 := by decide +kernel
 
-private theorem distance_le_four (x y : Host) : witnessGraph.dist x y ≤ 4 := by
-  by_contra! h
-  have empty : (Finset.univ.filter fun g : Host => radius g = witnessGraph.dist x y) = ∅ := by
-    apply Finset.eq_empty_iff_forall_notMem.mpr
+private def sphereSize (i : ℕ) : ℕ := #[1, 11, 40, 34, 10].getD i 0
+
+private theorem identity_sphere_sizes_small : ∀ j : Fin 5,
+    (Finset.univ.filter fun g : Host => radius g = j.val).card = sphereSize j.val := by
+  decide +kernel
+
+/-- Every vertex has the same exact-distance sphere sizes. -/
+private theorem sphere_sizes (i : ℕ) (x : Host) :
+    (Finset.univ.filter fun y => witnessGraph.dist x y = i).card = sphereSize i := by
+  rw [sphere_card_eq_identity]
+  by_cases hi : i < 5
+  · exact identity_sphere_sizes_small ⟨i, hi⟩
+  · have hz : sphereSize i = 0 := by
+      simp [sphereSize, Array.getD, hi]
+    rw [hz, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro g hg
     have he := (Finset.mem_filter.mp hg).2
     have hb := radius_le_four g
     omega
-  have hc := sphere_card_eq_identity (witnessGraph.dist x y) x
-  have hy : y ∈ Finset.univ.filter fun z => witnessGraph.dist x z = witnessGraph.dist x y := by simp
-  exact (Finset.card_pos.mpr ⟨y, hy⟩).ne' (by simpa [empty] using hc)
 
 private theorem adjacency_product_left (i : ℕ) (g : Host) :
     shellProduct radius 1 i g = ∑ s ∈ generators, shellEntry (radius (s⁻¹ * g)) i := by
@@ -224,11 +235,10 @@ private theorem adjacency_product_right (i : ℕ) (g : Host) :
   rw [← hg, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro s _
-  cases Decidable.em (radius s = 1) with
-  | inl hs => simp [shellEntry, mul_assoc, hs]
-  | inr hs => simp [shellEntry, mul_assoc, hs]
+  by_cases hs : radius s = 1 <;> simp [shellEntry, mul_assoc, hs]
 
 set_option maxHeartbeats 0 in
+-- The check covers five indices and every endpoint difference, summing over generators.
 set_option maxRecDepth 4096 in
 private theorem adjacency_counts :
     ∀ (i : Fin 5) (g : Host),
@@ -246,12 +256,18 @@ private theorem one_cddr (i : ℕ) :
     exact adjacency_counts ⟨i, hi⟩ (x * z⁻¹)
   · have hz : distanceMatrix witnessGraph i = 0 := by
       ext x y
-      have hb := distance_le_four x y
-      have hne : witnessGraph.dist x y ≠ i := by omega
+      have hc := sphere_sizes i x
+      have hsize : sphereSize i = 0 := by simp [sphereSize, Array.getD, hi]
+      rw [hsize, Finset.card_eq_zero] at hc
+      have hne : witnessGraph.dist x y ≠ i := by
+        intro h
+        have hy : y ∈ Finset.univ.filter fun z => witnessGraph.dist x z = i := by simp [h]
+        simpa [hc] using hy
       simp [distanceMatrix, hne]
     rw [hz, mul_zero, zero_mul]
 
 set_option maxHeartbeats 0 in
+-- Each product sums over the full group at the specified endpoint difference.
 set_option maxRecDepth 4096 in
 private theorem failure_counts :
     shellProduct radius 2 3 witnessElement = 13 ∧
@@ -261,12 +277,14 @@ private theorem failure_counts :
 /-- The 96-vertex Cayley graph over `S₄ × C₄` refutes the §9 implication. -/
 theorem result : ¬ claim := by
   intro h
-  letI : Group.IsSolvable (Equiv.Perm (Fin 4)) :=
+  have : Group.IsSolvable (Equiv.Perm (Fin 4)) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
   have generated : Subgroup.closure (generators : Set Host) = ⊤ :=
     closure_eq_top_of_connected generators_ne_one generators_inv distance_certificate.1
-  have hc := h Host (generators : Set Host) inferInstance generators_ne_one generators_inv
-    generated one_cddr 2 3
+  have hc : distanceMatrix witnessGraph 2 * distanceMatrix witnessGraph 3 =
+      distanceMatrix witnessGraph 3 * distanceMatrix witnessGraph 2 :=
+    h Host (generators : Set Host) inferInstance generators_ne_one generators_inv
+      generated one_cddr 2 3
   have he := congrArg (fun M : Matrix Host Host ℤ => M 1 witnessElement⁻¹) hc
   rw [matrix_mul_apply distance_certificate.2, matrix_mul_apply distance_certificate.2,
     inv_inv, one_mul, failure_counts.1, failure_counts.2] at he
