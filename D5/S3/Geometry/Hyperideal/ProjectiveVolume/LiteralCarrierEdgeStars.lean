@@ -10,16 +10,13 @@ namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.LiteralCarrierEdgeStars
 open CFMPMixedSplice (orbitRows faceMove pairs)
 open CFMPPositiveCore (sectors)
 
-def tour (b : Nat) (r : List Nat) : List Nat :=
-  sectors (0,b,r)
-
 def seam (a b t : Nat) := if t < 80 then b else a
 def reverseSeam (a b t : Nat) := if t < 80 then a else b
 
 def closedSucc (w : List Nat) := w.drop 1 ++ w.take 1
 
 def cyclicStar (a b : Nat) (r : List Nat) : Bool :=
-  let w := tour b r
+  let w := sectors (a,b,r)
   (!w.isEmpty) && (w.length == 2*r.length) && (w.eraseDups.length == w.length) &&
     (w.all (· < 160)) &&
     ((w.zip (closedSucc w)).all fun (t,u) =>
@@ -27,7 +24,7 @@ def cyclicStar (a b : Nat) (r : List Nat) : Bool :=
       ((decide (t < 80)) != (decide (u < 80))))
 
 def toursFor (a b : Nat) : List (List Nat) :=
-  (orbitRows.filter (fun (c,d,_) => a == c && b == d)).map (fun (_,_,r) => tour b r)
+  (orbitRows.filter (fun (c,d,_) => a == c && b == d)).map sectors
 
 def partition (a b : Nat) : Bool :=
   let w := (toursFor a b).flatten
@@ -50,11 +47,8 @@ def endpointFlags (a b : Nat) (w : List Nat) : List (Nat × Nat) :=
 
 def endpointStep (f : Nat) (tv : Nat × Nat) : Nat × Nat := (faceMove f tv.1,tv.2)
 
-theorem endpointStep_preserves_color (f : Nat) (tv : Nat × Nat) :
-    (endpointStep f tv).2 = tv.2 := rfl
-
 def endpointAudit (a b : Nat) (r : List Nat) : Bool :=
-  let w := tour b r
+  let w := sectors (a,b,r)
   let e := endpoints a b
   let fw := endpointFlags a b w
   (e.length == 2) && (fw.eraseDups.length == 2*w.length) &&
@@ -66,9 +60,9 @@ theorem consecutive_endpoint_flags :
     (orbitRows.all fun (a,b,r) => endpointAudit a b r) = true := by decide
 
 theorem literal_totals :
-    ((orbitRows.map fun (a,b,r) => (tour b r).length).sum = 960) ∧
+    ((orbitRows.map fun (a,b,r) => (sectors (a,b,r)).length).sum = 960) ∧
     ((orbitRows.map fun (a,b,r) => (endpoints a b).length).sum = 50) ∧
-    ((orbitRows.map fun (a,b,r) => (endpointFlags a b (tour b r)).length).sum = 1920) := by decide
+    ((orbitRows.map fun (a,b,r) => (endpointFlags a b (sectors (a,b,r))).length).sum = 1920) := by decide
 
 #print axioms actual_sorted_stars
 #print axioms actual_occurrence_partition

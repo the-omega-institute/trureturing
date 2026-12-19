@@ -77,33 +77,41 @@ theorem fix_level_forces_trivial (a : ℝ) (p : V)
   have h' := (mul_eq_zero.mp h).resolve_right hp
   linarith
 
-noncomputable def seamCycle : List ℝ → V → V
-  | [], p => p
-  | a::as, p => scale a (seamCycle as p)
+/-- One actual ordered ideal seam, with its two measured positive scales. -/
+structure NullSeam where
+  map : V → V
+  plusScale : ℝ
+  minusScale : ℝ
+  plus_pos : 0 < plusScale
+  minus_pos : 0 < minusScale
+  isometry : ∀ p q, lorentz (map p) (map q) = lorentz p q
+  plus_ray : map ePlus = (plusScale,0,0,0)
+  minus_ray : map eMinus = (0,minusScale,0,0)
 
-theorem axial_cycle_product (as : List ℝ) (p : V) :
-    (seamCycle as p).1=as.prod*p.1 := by
-  induction as with
-  | nil => simp [seamCycle]
-  | cons a as ih => simp [seamCycle, scale,ih,mul_assoc]
+def followSeams (ss : List NullSeam) (p : V) : V :=
+  ss.foldl (fun p seam => seam.map p) p
 
-/-- Any actual composite with the measured null scale can close at a
-nonzero axial level if and only if its measured product is one. -/
-theorem actual_cycle_level_iff (F : V → V) (a : ℝ)
-    (h : ∀ p, (F p).1=a*p.1) (p : V) (hp : p.1≠0) :
-    (F p).1=p.1 ↔ a=1 := by
-  rw [h]
+/-- Compose the actual seams, with no assumption on their normal blocks.
+A nonzero incoming null coordinate returns exactly when the product of
+its measured positive scales is one. -/
+theorem actual_seam_cycle (ss : List NullSeam) (p : V) :
+    (followSeams ss p).1 = (ss.map NullSeam.plusScale).prod * p.1 ∧
+    (followSeams ss p).2.1 = (ss.map NullSeam.minusScale).prod * p.2.1 := by
+  induction ss generalizing p with
+  | nil => simp [followSeams]
+  | cons S ss ih =>
+    obtain ⟨_, hS⟩ := seam_null_coordinates S.map S.isometry S.plusScale S.minusScale
+      S.plus_pos S.minus_pos S.plus_ray S.minus_ray
+    simpa [followSeams, (hS p).1, (hS p).2, mul_assoc, mul_left_comm, mul_comm] using ih (S.map p)
+
+theorem actual_cycle_level_iff (ss : List NullSeam) (p : V) (hp : p.1 ≠ 0) :
+    (followSeams ss p).1 = p.1 ↔ (ss.map NullSeam.plusScale).prod = 1 := by
+  rw [(actual_seam_cycle ss p).1]
   constructor
-  · intro hf
-    exact fix_level_forces_trivial a p hp hf
-  · intro ha
-    simp [ha]
-
-theorem seam_cycle_normal_identity (as : List ℝ) (p : V) :
-    (seamCycle as p).2.2=p.2.2 := by
-  induction as with
-  | nil => rfl
-  | cons a as ih => exact ih
+  · intro h
+    exact fix_level_forces_trivial _ p hp h
+  · intro h
+    simp [h]
 
 /-- Exact model of an ideal cyclic return: the normal block can be the
 identity throughout while the axial point does not close. -/
@@ -138,13 +146,22 @@ theorem four_quarter_boost (p : V) :
   · ring
   · simp
 
+/-- Four identical positively oriented quarter-turn seams may return the
+ordinary normal coordinates exactly while moving a finite axial level. -/
+theorem four_quarter_turn_counterexample :
+    (∀ p q, lorentz (quarterBoost p) (quarterBoost q) = lorentz p q) ∧
+    (∀ p, (quarterBoost (quarterBoost (quarterBoost (quarterBoost p)))).2.2 = p.2.2) ∧
+    (quarterBoost (quarterBoost (quarterBoost (quarterBoost (1,1,0,0))))).1 ≠ 1 := by
+  refine ⟨quarter_boost_isometry, fun p => ?_, ?_⟩
+  · rw [four_quarter_boost]
+  · rw [four_quarter_boost]
+    norm_num
+
 #print axioms seam_null_coordinates
 #print axioms seam_axial_translation
 #print axioms scale_lorentz
 #print axioms fix_level_forces_trivial
-#print axioms axial_cycle_product
 #print axioms actual_cycle_level_iff
-#print axioms seam_cycle_normal_identity
 #print axioms normal_identity_not_axial_closure
 #print axioms quarter_boost_isometry
 #print axioms four_quarter_boost

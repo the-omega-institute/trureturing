@@ -8,6 +8,8 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Order.Filter.Finite
+import Mathlib.Order.SuccPred.Archimedean
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Linarith
 
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.DevelopedEdgeAtlas
@@ -136,6 +138,37 @@ theorem angular_partition_covers (n : ℕ) (b : ℕ → ℝ)
     · exact ⟨n, Nat.lt_succ_self _, ⟨hn.le,hθ.2⟩⟩
 
 #print axioms angular_partition_covers
+
+/-- Cumulative boundaries of positive sectors cover one full turn and
+have exactly the internal or closing boundary collisions of the
+ordered sectors. The strict monotonicity follows from the actual
+positive angles. -/
+theorem positive_angle_development (n : ℕ) (angle : ℕ → ℝ)
+    (hn : 0 < n) (hpos : ∀ i < n, 0 < angle i)
+    (hturn : (∑ i ∈ Finset.range n, angle i) = 2 * π) :
+    let b := fun j : ℕ => ∑ i ∈ Finset.range j, angle i
+    (∀ θ ∈ Icc 0 (2 * π), ∃ i, i < n ∧ θ ∈ Icc (b i) (b (i+1))) ∧
+    (∀ i j, i < j → j < n → ∀ θ φ,
+      θ ∈ Icc (b i) (b (i+1)) → φ ∈ Icc (b j) (b (j+1)) →
+      cos θ = cos φ → sin θ = sin φ →
+      (j = i+1 ∧ θ = b j ∧ φ = b j) ∨
+        (i = 0 ∧ j+1 = n ∧ θ = 0 ∧ φ = 2*π)) := by
+  let b := fun j : ℕ => ∑ i ∈ Finset.range j, angle i
+  have hmono : StrictMonoOn b (Icc 0 n) := by
+    apply strictMonoOn_of_lt_succ Set.ordConnected_Icc
+    intro a _ _ ha
+    have hai : a < n := by simpa [Order.succ, Nat.succ_eq_add_one] using ha.2
+    change b a < b (a+1)
+    simpa [b, Finset.sum_range_succ] using hpos a hai
+  have hb0 : b 0 = 0 := by simp [b]
+  have hbn : b n = 2*π := hturn
+  dsimp only
+  constructor
+  · intro θ hθ
+    apply angular_partition_covers n b hmono.monotoneOn hn
+    simpa [hb0,hbn] using hθ
+  · intro i j hij hj θ φ hθ hφ hc hs
+    exact ordered_sector_collision b hmono hb0 hbn hij hj θ φ hθ hφ hc hs
 
 /-- In the hyperboloid cylindrical frame, the common truncation plane is
 the axial plane z=z₀ independently of the meridian angle or radius. -/
