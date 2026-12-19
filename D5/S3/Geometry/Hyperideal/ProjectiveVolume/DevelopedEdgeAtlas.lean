@@ -7,6 +7,7 @@
    digest: Single winding and exact local seam fibers certify an embedded developed chart. -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Topology.Homeomorph.Lemmas
+import Mathlib.Topology.Order.Compact
 import Mathlib.Order.Filter.Finite
 import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -15,25 +16,6 @@ import Mathlib.Tactic.Linarith
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.DevelopedEdgeAtlas
 open Filter Set Real
 open scoped Topology
-
-/-- Nearby, all inactive faces remain strict at once. The neighborhood may
-be relative to the developing halfspace. -/
-theorem inactive_faces_drop {X I : Type*} [TopologicalSpace X] [Finite I]
-    (faces : I → X → ℝ) (active : I → Prop) (p : X) (S : Set X)
-    (hc : ∀ i, ContinuousWithinAt (faces i) S p)
-    (hs : ∀ i, ¬ active i → 0 < faces i p) :
-    ∀ᶠ z in 𝓝[S] p, (∀ i, 0 ≤ faces i z) ↔ (∀ i, active i → 0 ≤ faces i z) := by
-  have h : ∀ᶠ z in 𝓝[S] p, ∀ i, ¬ active i → 0 < faces i z := by
-    apply Filter.eventually_all.mpr
-    intro i
-    by_cases hi : active i
-    · exact Filter.Eventually.of_forall (fun _ hn => False.elim (hn hi))
-    · exact ((hc i).eventually (lt_mem_nhds (hs i hi))).mono fun _ hz _ => hz
-  filter_upwards [h] with z hz
-  exact ⟨fun a i _ => a i, fun a i => by
-    by_cases hi : active i
-    · exact a i hi
-    · exact (hz i hi).le⟩
 
 theorem angular_equal_or_wrap (θ φ : ℝ)
     (hθ : θ ∈ Icc 0 (2*π)) (hφ : φ ∈ Icc 0 (2*π))
@@ -95,7 +77,7 @@ variable {I Y : Type*} {U : I → Type*} [Finite I] [TopologicalSpace Y] [T2Spac
 
 /-- Once an exact developed carrier is onto and pairwise collisions are exactly
 the literal seam equivalence, the compact patch quotient is a genuine chart. -/
-noncomputable def compact_developed_chart (r : Setoid (Σ i, U i))
+private noncomputable def compact_developed_chart (r : Setoid (Σ i, U i))
     (d : (Σ i, U i) → Y) (hd : Continuous d) (onto : Function.Surjective d)
     (fibers : ∀ x y, r.r x y ↔ d x = d y) :
     Quotient r ≃ₜ Y := by
@@ -113,9 +95,7 @@ noncomputable def compact_developed_chart (r : Setoid (Σ i, U i))
   exact Continuous.homeoOfEquivCompactToT2
     (f := Equiv.ofBijective f ⟨hi,hs⟩) hf
 
-#print axioms inactive_faces_drop
 #print axioms ordered_sector_collision
-#print axioms compact_developed_chart
 
 /-- Positive total angle and a monotone partition supply every developed
 direction; a separate coverage assumption on angular sectors is unnecessary. -/
@@ -170,30 +150,78 @@ theorem positive_angle_development (n : ℕ) (angle : ℕ → ℝ)
   · intro i j hij hj θ φ hθ hφ hc hs
     exact ordered_sector_collision b hmono hb0 hbn hij hj θ φ hθ hφ hc hs
 
-/-- In the hyperboloid cylindrical frame, the common truncation plane is
-the axial plane z=z₀ independently of the meridian angle or radius. -/
-theorem truncation_cap_sign (rho z z₀ : ℝ) :
-    (0 ≤ -(cosh rho*cosh z)*sinh z₀ + (cosh rho*sinh z)*cosh z₀) ↔ z₀ ≤ z := by
-  have h : -(cosh rho*cosh z)*sinh z₀ + (cosh rho*sinh z)*cosh z₀ =
-      cosh rho * sinh (z-z₀) := by rw [sinh_sub]; ring
-  rw [h, mul_nonneg_iff_of_pos_left (cosh_pos rho), Real.sinh_nonneg_iff, sub_nonneg]
+/-- A full-turn sector patch is the closed interval of its actual
+cumulative boundary angles. -/
+abbrev AnglePatch (b : ℕ → ℝ) {n : ℕ} (i : Fin n) :=
+  Set.Icc (b i.val) (b (i.val+1))
 
-#print axioms truncation_cap_sign
+def direction (θ : ℝ) : ℝ × ℝ := (cos θ, sin θ)
 
-/-- Saturation, not global Hausdorffness, ensures a chart interior is open
-in the original tetrahedral quotient. -/
-theorem saturated_chart_open {X Z : Type*} [TopologicalSpace X] [TopologicalSpace Z]
-    (q : X → Z) (hq : Topology.IsQuotientMap q) (W : Set X)
-    (hopen : IsOpen W) (sat : ∀ x y, q x = q y → y ∈ W → x ∈ W) :
-    IsOpen (q '' W) := by
-  have he : q ⁻¹' (q '' W) = W := by
-    ext x
-    constructor
-    · rintro ⟨y,hy,hxy⟩
-      exact sat x y hxy.symm hy
-    · intro hx
-      exact ⟨x,hx,rfl⟩
-  exact hq.isCoinducing.isOpen_preimage.mp (he.symm ▸ hopen)
+def angularCircle : Set (ℝ × ℝ) := direction '' Icc 0 (2*π)
 
-#print axioms saturated_chart_open
+/-- Gluing the finite closed sectors by equality of their developed
+directions gives a homeomorphism to the angular circle. The fibers are
+exact angle equality or the closing identification of 0 with 2π. -/
+noncomputable def angular_developed_chart (n : ℕ) (angle : ℕ → ℝ)
+    (hn : 0 < n) (hpos : ∀ i < n, 0 < angle i)
+    (hturn : (∑ i ∈ Finset.range n, angle i)=2*π) :
+    let b := fun j : ℕ => ∑ i ∈ Finset.range j, angle i
+    Quotient (Setoid.ker (fun x : Σ i : Fin n, AnglePatch b i => direction x.2.val)) ≃ₜ
+      angularCircle := by
+  let b := fun j : ℕ => ∑ i ∈ Finset.range j, angle i
+  have hmono : StrictMonoOn b (Icc 0 n) := by
+    apply strictMonoOn_of_lt_succ Set.ordConnected_Icc
+    intro a _ _ ha
+    have hai : a < n := by simpa [Order.succ, Nat.succ_eq_add_one] using ha.2
+    change b a < b (a+1)
+    simpa [b, Finset.sum_range_succ] using hpos a hai
+  have hb0 : b 0 = 0 := by simp [b]
+  have hbn : b n = 2*π := hturn
+  have hb (i : Fin n) (θ : AnglePatch b i) : θ.val ∈ Icc 0 (2*π) := by
+    have hi : b 0 ≤ b i.val :=
+      hmono.monotoneOn ⟨le_rfl,Nat.zero_le _⟩ ⟨Nat.zero_le _,i.isLt.le⟩ (Nat.zero_le _)
+    have hj : b (i.val+1) ≤ b n :=
+      hmono.monotoneOn ⟨Nat.zero_le _,by omega⟩ ⟨Nat.zero_le _,le_rfl⟩ (by omega)
+    exact ⟨by linarith [hi,θ.property.1],by linarith [hj,θ.property.2]⟩
+  let d : (Σ i : Fin n, AnglePatch b i) → angularCircle :=
+    fun z => ⟨direction z.2.val,⟨z.2.val,hb z.1 z.2,rfl⟩⟩
+  have hd : Continuous d := by
+    apply continuous_sigma
+    intro i
+    apply Continuous.subtype_mk
+    exact (Real.continuous_cos.comp continuous_subtype_val).prodMk
+      (Real.continuous_sin.comp continuous_subtype_val)
+  have hs : Function.Surjective d := by
+    rintro ⟨z,θ,hθ,rfl⟩
+    obtain ⟨i,hi,hiθ⟩ := (positive_angle_development n angle hn hpos hturn).1 θ hθ
+    refine ⟨⟨⟨i,hi⟩,⟨θ,hiθ⟩⟩,rfl⟩
+  exact compact_developed_chart (Setoid.ker (fun z : Σ i : Fin n, AnglePatch b i =>
+    direction z.2.val)) d hd hs (fun x y => by
+      change direction x.2.val = direction y.2.val ↔ d x = d y
+      exact ⟨Subtype.ext, congrArg Subtype.val⟩)
+
+/-- Native exact angular fibers, including the one-sector closing seam. -/
+theorem angular_fibers (n : ℕ) (b : ℕ → ℝ)
+    (hmono : StrictMonoOn b (Icc 0 n)) (hb0 : b 0 = 0) (hbn : b n=2*π)
+    (x y : Σ i : Fin n, AnglePatch b i) :
+    direction x.2.val = direction y.2.val ↔
+      x.2.val = y.2.val ∨ (x.2.val=0 ∧ y.2.val=2*π) ∨
+        (y.2.val=0 ∧ x.2.val=2*π) := by
+  have hb (i : Fin n) (θ : AnglePatch b i) : θ.val ∈ Icc 0 (2*π) := by
+    have hi : b 0 ≤ b i.val :=
+      hmono.monotoneOn ⟨le_rfl,Nat.zero_le _⟩ ⟨Nat.zero_le _,i.isLt.le⟩ (Nat.zero_le _)
+    have hj : b (i.val+1) ≤ b n :=
+      hmono.monotoneOn ⟨Nat.zero_le _,by omega⟩ ⟨Nat.zero_le _,le_rfl⟩ (by omega)
+    exact ⟨by linarith [hi,θ.property.1],by linarith [hj,θ.property.2]⟩
+  constructor
+  · intro h
+    exact angular_equal_or_wrap _ _ (hb x.1 x.2) (hb y.1 y.2)
+      (congrArg Prod.fst h) (congrArg Prod.snd h)
+  · rintro (h | ⟨h1,h2⟩ | ⟨h1,h2⟩)
+    · rw [h]
+    · rw [h1,h2]
+      simp [direction]
+    · rw [h1,h2]
+      simp [direction]
+
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.DevelopedEdgeAtlas
