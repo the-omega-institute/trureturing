@@ -30,6 +30,31 @@ def pin(source, number, run):
     return {"version": f"v0.1.1-pr.{number}.{run}.g{source[:12]}", "source_sha": source, "sha256": DIGEST}
 
 
+class HistoricalInstall(unittest.TestCase):
+    def test_bundle_requests_require_a_selected_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Meta").mkdir()
+            (root / "Makefile").write_bytes((installer.ROOT / "Makefile").read_bytes())
+            for pinned in (False, True, False):
+                pin_file = root / "Meta/tools-release.json"
+                if pinned:
+                    pin_file.write_text("{}")
+                else:
+                    pin_file.unlink(missing_ok=True)
+                for args in (["install-tools"],
+                             ["lean-cache-from-github-without-mathlib", "LEAN_COMPILER_CACHE=bundle"],
+                             ["lean-cache-to-github-without-mathlib", "LEAN_CACHE_PUBLISHER=bundle", "FULL_BUILD=1"]):
+                    with self.subTest(pinned=pinned, target=args[0]):
+                        result = subprocess.run(["make", "-n", *args],
+                                                cwd=root, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 0 if pinned else 2, result.stderr)
+                        self.assertEqual("scripts/install-tools.py" in result.stdout, pinned)
+                        if not pinned:
+                            self.assertIn("Meta/tools-release.json", result.stderr)
+                            self.assertNotIn("install http:", result.stdout)
+
+
 class Admission(unittest.TestCase):
     def setUp(self):
         self.objects = {}
@@ -447,6 +472,16 @@ class Installation(unittest.TestCase):
             self.assertTrue((view / manifest.name).samefile(manifest))
             saved, = self.cache.glob("previous-*/tools/local-notes")
             self.assertEqual(saved.read_text(), "local")
+
+    def test_cache_revision_without_a_pin_never_requests_an_archive(self):
+        with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
+              patch.object(sys, "argv", ["install-tools.py", "--cache-revision", OLD]),
+              patch.object(installer.subprocess, "check_output", side_effect=[
+                  (ROOT_PIN + "\n").encode(), b"",
+              ]), patch.object(installer, "cached_archive") as fetch, chdir(self.other)):
+            installer.main()
+        fetch.assert_not_called()
+        self.assertFalse((self.root / "tools").exists())
 
     def test_cache_revision_only_caches_the_historical_release(self):
         with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),

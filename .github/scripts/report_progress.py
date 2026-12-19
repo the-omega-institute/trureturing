@@ -5,6 +5,7 @@ import codecs
 from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import cache
 import hashlib
 from graphlib import TopologicalSorter
 from itertools import batched
@@ -344,83 +345,46 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         page += 1
 
 
+@cache
+def _standalone_wave_reader():
+    # Direct prepare calls use the same protected profile as the coordinator.
+    profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
+    tool = "trureturing-compiled-judge-runtime"
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
+    return subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
+                                    "--", "/usr/bin/which", tool], env=env, text=True).strip()
+
+
+def _wave_decision(operation, request):
+    runtime = os.environ.get("TRURETURING_REPORT_READY_WAVE") or _standalone_wave_reader()
+    result = _archive_checks(runtime)(operation, request)
+    if not isinstance(result, list):
+        raise ValueError("invalid report wave observations")
+    return result
+
+
 def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset(), shards_per_batch=4, units=None):
-    """Keep verified physical shards and compiler units intact across workers."""
-    ready = {n for n, row in targets.items() if "report_inputs" in row and all(d in usable for d in row["report_inputs"])}
-    uploaded = {name for group in published for name in physical[group]["members"]}
-    reusable = cached | restorable | uploaded
-    can_pack = ready | reusable
-    candidates = (ready | restorable) - cached - exclude - uploaded
-    packs = {}
-    reserved = set(exclude)
-    for group in sorted(physical):
-        names = set(physical[group]["members"])
-        if group in published and (units is not None or names <= cached):
-            continue
-        if names.isdisjoint(reserved) and names <= can_pack:
-            packs[group] = names
-            reserved.update(names)
-    lanes = []
-    # Share a worker across adjacent ready packs while keeping each physical owner intact.
-    for groups in build_batches(packs, packs, first=False, reusable=reusable, shards_per_batch=shards_per_batch):
-        names = set().union(*(packs[group] for group in groups))
-        lanes.append({"modules": sorted(names), "owners": groups})
-        candidates.difference_update(names)
-        if len(lanes) == workers:
-            return lanes
-    if units is not None:
-        ready_units = {}
-        for key, unit in units.items():
-            names = set(unit["members"])
-            if names.isdisjoint(reserved) and names <= can_pack and names - cached:
-                ready_units[key] = names
-                reserved.update(names)
-        for keys in build_batches(sorted(ready_units), ready_units, first=False, reusable=reusable):
-            names = set().union(*(ready_units[key] for key in keys))
-            lanes.append({"modules": sorted(names), "owners": [], "units": keys})
-            if len(lanes) == workers:
-                break
-        return lanes
-    # Adjacent members of the same compiler owner can share prerequisite restoration.
-    ordered = (n for group in sorted(layout["groups"])
-               for n in sorted(layout["groups"][group]["members"].keys() & candidates))
-    for batch in batched(ordered, REPORTS_PER_BUILD):
-        lanes.append({"modules": list(batch), "owners": []})
-        if len(lanes) == workers:
-            break
-    return lanes
+    inputs = {n: list(row["report_inputs"]) for n, row in targets.items() if "report_inputs" in row}
+    groups = {g: list(row["members"]) for g, row in physical.items()}
+    owners = {g: list(row["members"]) for g, row in layout["groups"].items()} if units is None else {}
+    receipts = None if units is None else [[key, list(row["members"])] for key, row in units.items()]
+    return _wave_decision("report-ready-wave", [
+        workers, shards_per_batch, inputs, sorted(usable), sorted(cached), sorted(restorable),
+        sorted(exclude), groups, sorted(published), receipts, owners,
+    ])
 
 
 def group_published_unit_reads(lanes, units, published_owner):
-    """Share source shard downloads across equally sized, fully published units in this wave."""
     lanes = [lane for lane in lanes if lane.get("units")]
     if len(lanes) < 2 or not published_owner:
         return
-    sources = {}
-    by_size = defaultdict(list)
-    for lane in lanes:
-        for key in lane["units"]:
-            members = units[key]["members"]
-            groups = {published_owner[n] for n in members if n in published_owner}
-            sources[key] = groups
-            if len(groups) == 1 and all(n in published_owner for n in members):
-                by_size[len(members)].append(key)
-
-    # Exchange only already published units. Each lane retains its cold units and module budget.
-    replacement = {}
-    for keys in by_size.values():
-        ordered = sorted(keys, key=lambda key: (next(iter(sources[key])), key))
-        replacement.update(zip(keys, ordered))
-    before = [lane["units"] for lane in lanes]
-    after = [[replacement.get(key, key) for key in keys] for keys in before]
-
-    def downloads(batches):
-        return sum(len({group for key in keys for group in sources[key]}) for keys in batches)
-
-    if downloads(after) < downloads(before):
-        for lane, keys in zip(lanes, after):
-            lane["units"] = keys
-            lane["modules"] = sorted(n for key in keys for n in units[key]["members"])
+    request = [[[key, [[name, published_owner.get(name)] for name in units[key]["members"]]]
+                for key in lane["units"]] for lane in lanes]
+    result = _wave_decision("report-group-reads", request)
+    if result:
+        for lane, (keys, names) in zip(lanes, result, strict=True):
+            lane.update(units=keys, modules=names)
 
 
 def wave_evidence(layout, targets, physical, remote, compiler_remote, *, unit_rows=None):
