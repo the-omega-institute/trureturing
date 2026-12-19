@@ -68,7 +68,7 @@ private theorem positive_trace_blocks (k : ℕ) (E : Matrix I I ℂ)
     ring
   exact heq ▸ hpos
 
-/-- The positive effect and fixed output density define a completely
+/-- The positive semidefinite effect and fixed output matrix define a completely
 positive map with exactly the trace-weighted action. The amplified image
 is the Kronecker product of the output state and the positive trace matrix. -/
 theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.PosSemidef) (state : τ.PosSemidef) :

@@ -11,7 +11,7 @@ internal sealed class FixedPreparationReadoutDocument : IScribeDocumentDefinitio
                 DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/OneCopyReadout/FixedPreparationReadout.fixed_preparation_exists"),
                 H("A positive semidefinite pair defines a completely positive preparation"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For positive semidefinite matrices E and τ, the linear action on every complex matrix X is X ↦ Tr(EX)τ. For every finite spectator and positive amplified input, the blockwise traces against E form a positive semidefinite spectator matrix. Its tensor product with τ equals the flattened amplified image, proving complete positivity."))),
+                Blocks(Paragraph(Text("For positive semidefinite matrices E and τ, the linear action on every complex matrix X is X ↦ Tr(EX)τ. For every finite spectator and positive amplified input, the blockwise traces against E form a positive semidefinite spectator matrix. With B the spectator matrix given by B(r,s)=Tr(E X(r,s)), the flattened amplified image is τ⊗B, proving complete positivity."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("fixed-preparation-one-copy-realization"),
                 DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/OneCopyReadout/FixedPreparationReadout.fixed_preparation_readout"),
