@@ -10,8 +10,5 @@ internal sealed class UrnThreeSamplePlateausDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("The literal normalized hypergeometric rows admit a factored dual certificate. Uniform deletion constructs the same unique optimal observed count law at both consecutive sizes on the Pell orbit, for finite mixtures with rational weights."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("literal-three-urn-exposed-mixture"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.exposed_mixture_identifiable"),
                 H("The observed law identifies every ambient weight on the exposed face"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Only occupancy counts zero and the adjacent face endpoints can carry positive mass. An exact positive minor recovers all three normalized weights from the observed law, including the zero-weight knot boundary."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("urn-three-sample-all-arithmetic-knot-rays"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.knot_iff_four_rays"),
-                H("The urn chord's integer knots lie on exactly four even-unit rays"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Integer descent and a bounded seed check classify all arithmetic knot parameters. The arithmetic classification includes the zero seed. An ambient population supporting three draws has size at least three."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Only occupancy counts zero and the adjacent face endpoints can carry positive mass. An exact positive minor recovers all three normalized weights from the observed law, including the zero-weight knot boundary."))), DescribeRole.Theorem))));
 }
