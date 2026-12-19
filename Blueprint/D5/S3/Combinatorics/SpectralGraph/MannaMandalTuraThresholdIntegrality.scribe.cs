@@ -101,10 +101,10 @@ internal sealed class MannaMandalTuraThresholdIntegralityDocument : IScribeDocum
                     Seq(Neg, Sp, printed),
                     "For (7,5,6) the half-eigenvalue polynomial is y³−11y²−42y+180. Its reduction modulo eleven is y³+2y+4. Testing all eleven residue classes gives no zero, so the polynomial has no integer root. Every positive final clique therefore gives a nonintegral eccentricity spectrum."),
                 Thm("infinite_family", "An unbounded family of integral graphs",
-                    All("k",N, Imp(Seq(D(2),Sp,Leq,Sp,k),
+                    All("k",N, Imp(Seq(D(1),Sp,Leq,Sp,k),
                         And(Pos(fa), And(Pos(fb), And(Seq(k,Sp,Leq,Sp,fa),
                             All("t",N,Imp(Pos(t),Call("integral",fa,fb,D(1),t)))))))),
-                    "For k≥2 set a=2k²−1, b=k²(4k²−1), c=1. Substitution into the cubic gives the three integer roots −a−1, a−k, a+k. The first run grows without bound, so infinitely many positive triples work for every positive final run.")
+                    "For k≥1 set a=2k²−1, b=k²(4k²−1), c=1. Substitution into the cubic gives the three integer roots −a−1, a−k, a+k. At k=1 these are −2, 0, 2 for the triple (1,3,1). At k=0 both a and b are zero in natural arithmetic, so the positivity threshold is sharp. The first run grows without bound, so infinitely many positive triples work for every positive final run.")
             )));
     }
 
@@ -122,9 +122,7 @@ internal sealed class MannaMandalTuraThresholdIntegralityDocument : IScribeDocum
     private static DocumentBlock Refutation(string name, string title, Formula formula, string prose) =>
         Describe.Lean(DescribeId.Create("threshold-eccentricity-printed-refutation"),
             DeclarationHandle.Create(Owner + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem,
-            openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("manna-mandal-tura-2026-threshold-eccentricity-integrality"), ResolutionKind.Refuted));
+            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
 
     private static Formula N => Seq(Mathbb, Grp(V("N")));
     private static Formula Z => Seq(Mathbb, Grp(V("Z")));

@@ -47,19 +47,19 @@ predicting spectral determination. It is a separate question.
 
 ## Four-run eccentricity integrality
 
-Section 13.2, printed p. 17, Theorem 13.5 gives the splitting of the
-final dominating clique for the maximum-endpoint eccentricity matrix.
+In the four-run case, Theorem 13.5 gives the splitting of the final
+dominating clique for the maximum-endpoint eccentricity matrix.
 For each pair of vertices the entry retains their shortest-path distance
 exactly when it equals the maximum of their eccentricities, and is zero
 otherwise. Conjecture 13.6 asserts a cubic condition for the remaining
 three runs, infinitely many solutions and the specific example (7,5,6)
-with arbitrary positive final run size.
+with arbitrary positive final run size. Both appear in §13.2 on printed p. 17.
 
 For the positive creation pattern 0ᵃ1ᵇ0ᶜ1ᵗ, the three-run quotient is twice
 the matrix with rows (a−1,0,c), (0,0,c), (a,b,c−1). The characteristic
 polynomial in the half-eigenvalue is monic over the integers. The
 complete integer splitting criterion, singleton case, infinite family
-and obstruction to the printed example are proved in
+indexed by k≥1, and obstruction to the printed example are proved in
 `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality`.
 
 - [Theorem 13.5](https://arxiv.org/html/2610.22838v1#S13.Thmtheorem5)

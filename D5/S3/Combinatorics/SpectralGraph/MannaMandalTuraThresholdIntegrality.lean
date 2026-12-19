@@ -571,13 +571,14 @@ theorem not_printedTripleClaim : ¬ printedTripleClaim := by
   norm_num [cubic] at he
   exact no_printed_root r (by linarith)
 
-private theorem family_vieta (k : ℕ) (hk : 2 ≤ k) :
+private theorem family_vieta (k : ℕ) (hk : 1 ≤ k) :
     let a := 2*k^2-1
     let b := k^2*(4*k^2-1)
     cubic a b 1 =
       (X-C (-(a : ℤ)-1))*(X-C ((a : ℤ)-k))*(X-C ((a : ℤ)+k)) := by
   dsimp
-  have hk' : 1 ≤ k^2 := by nlinarith
+  have hk' : 1 ≤ k^2 := by
+    simpa only [pow_two, Nat.one_mul] using Nat.mul_le_mul hk hk
   have hk'' : 1 ≤ 4*k^2 := by omega
   apply (vieta _ _ _ _ _ _).mpr
   push_cast [Nat.cast_sub (by omega : 1 ≤ 2*k^2), Nat.cast_sub hk'']
@@ -585,15 +586,16 @@ private theorem family_vieta (k : ℕ) (hk : 2 ≤ k) :
   · ring
   constructor <;> ring
 
-/-- An explicit positive and unbounded family. Every positive final clique
+/-- An explicit unbounded family indexed by positive naturals. Every positive final clique
 works, and the first run grows at least as fast as k. -/
-theorem infinite_family (k : ℕ) (hk : 2 ≤ k) :
+theorem infinite_family (k : ℕ) (hk : 1 ≤ k) :
     let a := 2*k^2-1
     let b := k^2*(4*k^2-1)
     0 < a ∧ 0 < b ∧ k ≤ a ∧
       ∀ t : ℕ, 0 < t → integral a b 1 t := by
   dsimp
-  have hk2 : k ≤ k^2 := by nlinarith
+  have hk2 : k ≤ k^2 := by
+    simpa only [pow_two, Nat.mul_one] using Nat.mul_le_mul_left k hk
   have ha : 0 < 2*k^2-1 := by omega
   have hb : 0 < k^2*(4*k^2-1) := by
     exact Nat.mul_pos (by omega) (by omega)

@@ -334,14 +334,14 @@ def rejected : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (k : ℕ), 2 ≤ k →
+  Law R := ∀ (k : ℕ), 1 ≤ k →
     let a := R.readout () () k
     let b := k^2*(4*k^2-1)
     0 < a ∧ 0 < b ∧ k ≤ a ∧ ∀ t : ℕ, 0 < t → integral a b 1 t
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have h0 := (h 2 (by decide)).1
+  have h0 := (h 1 (by decide)).1
   exact (by decide : ¬ 0 < (0 : ℕ)) h0
 
 def source : Registration arena (type_of% @infinite_family) where
@@ -352,8 +352,8 @@ def source : Registration arena (type_of% @infinite_family) where
     rejected_law
   dependence := by
     intro r
-    refine ⟨(), 2, 3, ?_⟩
-    change (7 : ℕ) ≠ 17
+    refine ⟨(), 1, 2, ?_⟩
+    change (1 : ℕ) ≠ 7
     decide
 
 def registration :
