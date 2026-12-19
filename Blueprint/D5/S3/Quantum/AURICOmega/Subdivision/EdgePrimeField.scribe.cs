@@ -104,11 +104,15 @@ internal sealed class EdgePrimeFieldDocument : IScribeDocumentDefinition
                         "(2^k - j) / j over the rationals never has image -1, since its reduced " +
                         "numerator plus denominator is a power of 2), and it does not imply this " +
                         "theorem, which also needs the residue choice and covers characteristic " +
-                        "two. The analogous transfer for other rational constants is not proved " +
-                        "here; a proof along the lines of the derivation for the constant 1 " +
-                        "below would need new tools, of the kind of Gauss's lemma, for the " +
-                        "condition hker of edgeVertex_of_specialization. The vertex set at the " +
-                        "constant 2 in " +
+                        "two. The analogous transfer for other rational constants is not stated " +
+                        "in this module; along the lines of the derivation for the constant 1 " +
+                        "below, for a constant a / b in lowest terms with the image of b nonzero " +
+                        "in F, the condition hker of edgeVertex_of_specialization follows from " +
+                        "Gauss's lemma in Mathlib applied to b X - a, since b lam = a in F " +
+                        "(checked in Lean outside the repository). If the image of b in F is 0, " +
+                        "the image of a / b is 0 and hker fails: b X and a agree at a / b but not " +
+                        "at 0 (hand derivation; checked in Lean for 1/3 in the field with three " +
+                        "elements). The vertex set at the constant 2 in " +
                         "the prime fields of characteristic at least 5 is beyond the arguments " +
                         "of this module.")),
                     Paragraph(Text(
@@ -194,7 +198,8 @@ internal sealed class EdgePrimeFieldDocument : IScribeDocumentDefinition
                 "occurs, and Theorem 4.7 gives equal asymptotic frequencies; its proof reaches " +
                 "a pair in characteristic zero, chooses a lift and reduces, which is the " +
                 "mechanism of the backward direction of the derivation for the constant 1 " +
-                "above. G. Alkauskas and J. Steuding, Statistical properties of the Calkin-Wilf " +
+                "above (an inference of this Blueprint, not a statement of the paper). G. " +
+                "Alkauskas and J. Steuding, Statistical properties of the Calkin-Wilf " +
                 "tree: real and p-adic distribution, arXiv:0801.0054 (abstract page, and the " +
                 "HTML through a page-reading tool, not line by line): Section 6 and Theorem 8 " +
                 "show that the classes mod p of the Calkin-Wilf tree reach every point of the " +
