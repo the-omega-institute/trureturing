@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: The strictly concave determinant vertex exactly classifies the positive metrics on an actual consistent rank-three intensity line. -/
+import D5.S3.Quantum.Recovery.ProjectiveTwist.PivotDisk
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -45,27 +46,13 @@ private theorem square_completion (x y b u w v t : ℝ)
 /-- The quadratic form of [[1,x+iy],[x−iy,b]] on a spinor with
 components p+iq and r+is. In particular, at e₀ its value is 1. -/
 def form (x y b p q r s : ℝ) : ℝ :=
-  p^2+q^2+2*(p*(x*r-y*s)+q*(x*s+y*r))+b*(r^2+s^2)
-
-private theorem form_square_completion (x y b p q r s : ℝ) :
-    form x y b p q r s =
-      (p+x*r-y*s)^2+(q+x*s+y*r)^2+(b-x^2-y^2)*(r^2+s^2) := by
-  unfold form
-  ring
+  RT.PivotDisk.quad 1 b x y p q r s
 
 private theorem positive_on_spinors (x y b : ℝ) (hd : 0 < b-x^2-y^2)
     (p q r s : ℝ) (hn : p ≠ 0 ∨ q ≠ 0 ∨ r ≠ 0 ∨ s ≠ 0) :
     0 < form x y b p q r s := by
-  rw [form_square_completion]
-  by_cases hr : r = 0 ∧ s = 0
-  · rcases hr with ⟨rfl,rfl⟩
-    simp at hn ⊢
-    rcases hn with h | h
-    · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero h) (sq_nonneg q)
-    · exact add_pos_of_nonneg_of_pos (sq_nonneg p) (sq_pos_of_ne_zero h)
-  · have hpos : 0 < r^2+s^2 := mass_positive r s (by by_cases h0 : r = 0; exact Or.inr (fun hs => hr ⟨h0,hs⟩); exact Or.inl h0)
-    exact add_pos_of_nonneg_of_pos
-      (add_nonneg (sq_nonneg _) (sq_nonneg _)) (mul_pos hd hpos)
+  simpa only [form] using
+    (RT.PivotDisk.positive_iff 1 b x y (by norm_num)).mpr (by linarith) p q r s hn
 
 /-- One distinct source ray forces every nonzero intensity-preserving
 direction to move one of the two off-diagonal real coordinates. -/
@@ -79,7 +66,7 @@ private theorem offdiag_direction (x y b u w v p q r s : ℝ)
   have hv : v ≠ 0 := by simpa using hdir
   have hp : 0 < r^2+s^2 := mass_positive r s hn
   simp only [add_zero] at hi
-  unfold form at hi
+  unfold form RT.PivotDisk.quad at hi
   have hz : v*(r^2+s^2) = 0 := by linarith only [hi]
   exact (mul_ne_zero hv hp.ne') hz
 
@@ -168,7 +155,7 @@ private theorem intensity_along_line (x y b u w v t : ℝ) (c : SpinorCoordinate
   have E : form (x+t*u) (y+t*w) (b+t*v) c.1 c.2.1 c.2.2.1 c.2.2.2 =
       (1-t) * form x y b c.1 c.2.1 c.2.2.1 c.2.2.2 +
       t * form (x+u) (y+w) (b+v) c.1 c.2.1 c.2.2.1 c.2.2.2 := by
-    unfold form
+    unfold form RT.PivotDisk.quad
     ring
   unfold form at E
   rw [E, hi]
@@ -200,6 +187,38 @@ theorem exact_rank_three_metric_fiber {ι : Type*}
   refine ⟨h.1,h.2.1,h.2.2.1,?_⟩
   intro t ht
   exact ⟨fun i => intensity_along_line x y b u w v t (c i) (hi i), h.2.2.2 t ht⟩
+
+/-- An exhaustive affine parametrization identifies the full prescribed-intensity
+metric fiber with the determinant roots on the supplied line. -/
+noncomputable def fullMetricFiberEquiv {ι : Type*}
+    (c : ι → SpinorCoordinates) (x y b u w v D : ℝ)
+    (hdir : u ≠ 0 ∨ w ≠ 0 ∨ v ≠ 0)
+    (hi : ∀ i, intensity (x+u) (y+w) (b+v) (c i) = intensity x y b (c i))
+    (hspan : ∀ x' y' b' : ℝ,
+      (∀ i, intensity x' y' b' (c i) = intensity x y b (c i)) →
+        ∃ t : ℝ, x' = x+t*u ∧ y' = y+t*w ∧ b' = b+t*v) :
+    {t : ℝ // detAt x y b u w v t = D} ≃
+      {q : ℝ × ℝ × ℝ //
+        (∀ i, intensity q.1 q.2.1 q.2.2 (c i) = intensity x y b (c i)) ∧
+          q.2.2-q.1^2-q.2.1^2 = D} := by
+  let f : {t : ℝ // detAt x y b u w v t = D} → _ := fun t =>
+    ⟨(x+t*u, y+t*w, b+t*v),
+      fun i => intensity_along_line x y b u w v t (c i) (hi i), t.property⟩
+  apply Equiv.ofBijective f
+  constructor
+  · intro a a' h
+    apply Subtype.ext
+    have he := congrArg Subtype.val h
+    rcases hdir with hu | hw | hv
+    · have hcoord := congrArg Prod.fst he
+      exact mul_right_cancel₀ hu (add_left_cancel hcoord)
+    · have hcoord := congrArg (fun q : ℝ × ℝ × ℝ => q.2.1) he
+      exact mul_right_cancel₀ hw (add_left_cancel hcoord)
+    · have hcoord := congrArg (fun q : ℝ × ℝ × ℝ => q.2.2) he
+      exact mul_right_cancel₀ hv (add_left_cancel hcoord)
+  · rintro ⟨⟨x', y', b'⟩, hq, hd⟩
+    obtain ⟨t, rfl, rfl, rfl⟩ := hspan x' y' b' hq
+    exact ⟨⟨t, hd⟩, rfl⟩
 
 end RTRankThreeMetricFiber
 
