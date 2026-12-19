@@ -4,16 +4,15 @@ import Reg.D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 import Reg.Support.UniverseSingleReadout
 import Mathlib.Algebra.Field.ULift
 import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 
 /-! Source-realized audits of the minimal-polynomial sieve. The registration of
-`isIntegral_of_edgeVertex_two` reads the hypothesis `EdgeVertex lam 2` as the vertex predicate of
-the constant `lam` applied to the slope `2`; the rejected reading applies it to `2 + 1 = 3`
-instead, and fails over the rationals at `lam = 1/2`: the slope `3 = 1 + 1 / (1/2)` is a vertex,
-while `1/2` is not integral over the integers. The registration of
-`eq_of_forall_natCast_edgeVertex` reads the slope `(n : F)` of the hypothesis on all positive
-integers as the cast of `n`; the rejected reading replaces it by the slope `2` for every `n`, and
-fails over the reals at the golden ratio `lam` with `lam ^ 2 = lam + 1`, a root of
+`isIntegral_of_edgeVertex_two` reads the term `(minpoly ℤ lam).eval (-1)` of the conclusion as the
+value of the minimal polynomial of `lam` at the integer `-1`; the rejected reading evaluates at
+`-1 + 2 = 1` instead, and fails over the rationals at `lam = 1`: the slope `2 = 1 + 1 / 1` is a
+vertex, while the minimal polynomial `X - 1` vanishes at `1` and `0` does not divide `2`. The
+registration of `eq_of_forall_natCast_edgeVertex` reads the slope `(n : F)` of the hypothesis on
+all positive integers as the cast of `n`; the rejected reading replaces it by the slope `2` for
+every `n`, and fails over the reals at the golden ratio `lam` with `lam ^ 2 = lam + 1`, a root of
 `X ^ 2 - X - 1`: the slope `2` is a vertex, while `lam` satisfies none of the three equations of
 the conclusion. The field `Q` is that of the edge subdivision registration. -/
 
@@ -38,67 +37,63 @@ private instance liftedRatCharZero : CharZero Q.{u} :=
 private instance liftedRealCharZero : CharZero (ULift.{u} ℝ) :=
   ⟨fun m n h => by simpa only [ULift.ext_iff, ULift.down_natCast, Nat.cast_inj] using h⟩
 
-/-! ### `isIntegral_of_edgeVertex_two`: the slope `2` of the hypothesis -/
+/-! ### `isIntegral_of_edgeVertex_two`: the value at `-1` of the conclusion -/
 
 namespace Two
 
-/-- Parameters: a field and the constant `lam`. The state is a slope `t`, the observation the
-proposition that `t` is a vertex for the constant `lam`. -/
+/-- Parameters: a field and the constant `lam`. The state is an integer `x`, the observation the
+value at `x` of the minimal polynomial of `lam` over the integers. -/
 abbrev family : Signature :=
   Reg.Support.UniverseSingleReadout.signature ((F : Type u) × (_ : Field F) × F)
-    (fun p => p.1) (fun _ => Prop)
+    (fun _ => ℤ) (fun _ => ℤ)
 
-/-- The vertex predicate at the slope. -/
+/-- The value of the minimal polynomial at the integer. -/
 def actual : Realization family.{u} :=
-  realize family (fun _ p t => letI := p.2.1; EdgeVertex p.2.2 t) (fun e => nomatch e)
+  realize family (fun _ p x => letI := p.2.1; (minpoly ℤ p.2.2).eval x) (fun e => nomatch e)
 
-/-- The vertex predicate at the slope plus one. -/
+/-- The value of the minimal polynomial at the integer plus two. -/
 private def rejected : Realization family.{u} :=
-  realize family (fun _ p t => letI := p.2.1; EdgeVertex p.2.2 (t + 1)) (fun e => nomatch e)
+  realize family (fun _ p x => letI := p.2.1; (minpoly ℤ p.2.2).eval (x + 2))
+    (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := family.{u}
-  Law r := ∀ {F : Type u} [field : Field F] [CharZero F] {lam : F},
-    r.readout () ⟨F, field, lam⟩ 2 →
-      IsIntegral ℤ lam ∧ lam ≠ 0 ∧ (minpoly ℤ lam).eval (-1) ∣ 2 ∧
-        ∀ q : ℚ, EdgeVertex lam (q : F) →
-          IsCoprime ((minpoly ℤ lam).reverse.eval 2) (q.num + q.den)
+  Law r := ∀ {F : Type u} [field : Field F] [CharZero F] {lam : F}, EdgeVertex lam 2 →
+    IsIntegral ℤ lam ∧ lam ≠ 0 ∧ r.readout () ⟨F, field, lam⟩ (-1) ∣ 2 ∧
+      ∀ q : ℚ, EdgeVertex lam (q : F) →
+        IsCoprime ((minpoly ℤ lam).reverse.eval 2) (q.num + q.den)
 
-/-- The rational `1/2` is not integral over the integers. -/
-private theorem not_isIntegral_half : ¬ IsIntegral ℤ (2⁻¹ : Q.{u}) := by
-  intro h
-  have h' := h.map (ULift.ringEquiv : Q.{u} ≃+* ℚ).toRingHom.toIntAlgHom
-  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp h'
-  have hy' : (y : ℚ) = 2⁻¹ := by
-    simp only [algebraMap_int_eq, eq_intCast] at hy
-    exact hy
-  have h2 : ((2 * y : ℤ) : ℚ) = 1 := by push_cast; rw [hy']; norm_num
-  have : 2 * y = 1 := by exact_mod_cast h2
-  omega
+/-- The slope `2` is a vertex of the constant `1`. -/
+private theorem edgeVertex_one_two : EdgeVertex (1 : Q.{u}) 2 := by
+  have h := EdgeVertex.right (EdgeVertex.root (lam := (1 : Q.{u})))
+  rwa [div_one, one_add_one_eq_two] at h
 
-/-- With the slope `3`, the rationals at `lam = 1/2` give a contradiction: `3 = 1 + 1 / (1/2)` is
-a vertex, while `1/2` is not integral over the integers. -/
+/-- The minimal polynomial of `1` over the integers vanishes at `1`. -/
+private theorem minpoly_one_eval_one : (minpoly ℤ (1 : Q.{u})).eval 1 = 0 := by
+  have h := minpoly.aeval ℤ (1 : Q.{u})
+  rw [← map_one (algebraMap ℤ Q.{u}), aeval_algebraMap_apply, coe_aeval_eq_eval] at h
+  exact (algebraMap ℤ Q.{u}).injective_int (h.trans (map_zero _).symm)
+
+/-- With the value at `-1 + 2 = 1`, the rationals at `lam = 1` give a contradiction: the slope `2`
+is a vertex, while the minimal polynomial `X - 1` vanishes at `1` and `0` does not divide `2`. -/
 private theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
   intro h
-  have hv : EdgeVertex (2⁻¹ : Q.{u}) (2 + 1) := by
-    have e : (1 : Q.{u}) + 1 / 2⁻¹ = 2 + 1 := by
-      apply ULift.ext
-      simp only [ULift.add_down, ULift.div_down, ULift.inv_down, ULift.one_down,
-        ULift.down_ofNat]
-      norm_num
-    have := EdgeVertex.right (EdgeVertex.root (lam := (2⁻¹ : Q.{u})))
-    rwa [e] at this
-  exact not_isIntegral_half (h (F := Q.{u}) (lam := 2⁻¹) hv).1
+  have hd : (minpoly ℤ (1 : Q.{u})).eval (-1 + 2) ∣ 2 :=
+    (h (F := Q.{u}) (lam := 1) edgeVertex_one_two).2.2.1
+  rw [show (-1 + 2 : ℤ) = 1 by norm_num, minpoly_one_eval_one, zero_dvd_iff] at hd
+  exact two_ne_zero hd
 
-/-- Over the lifted rationals at the constant `1`, the slope `1` is a vertex and the slope `0` is
-not, since every vertex of the constant `1` is positive. -/
+/-- Over the lifted rationals at the constant `1`, the minimal polynomial vanishes at `1` and not
+at `-1`, since its value at `-1` divides `2`. -/
 private theorem dependence : ObservationalDependence family.{u} actual.{u} := by
   intro _
-  refine ⟨⟨Q.{u}, inferInstance, 1⟩, 1, 0, ?_⟩
-  change EdgeVertex (1 : Q.{u}) 1 ≠ EdgeVertex (1 : Q.{u}) 0
-  intro he
-  have h0 : EdgeVertex (1 : Q.{u}) 0 := he ▸ EdgeVertex.root
-  exact lt_irrefl _ (pos_of_edgeVertex one_pos h0)
+  refine ⟨⟨Q.{u}, inferInstance, 1⟩, -1, 1, ?_⟩
+  change (minpoly ℤ (1 : Q.{u})).eval (-1) ≠ (minpoly ℤ (1 : Q.{u})).eval 1
+  rw [minpoly_one_eval_one]
+  intro h0
+  have hd := (isIntegral_of_edgeVertex_two (F := Q.{u}) edgeVertex_one_two).2.2.1
+  rw [h0, zero_dvd_iff] at hd
+  exact two_ne_zero hd
 
 def source : Registration arena.{u} (type_of% @isIntegral_of_edgeVertex_two.{u}) where
   actual := actual
@@ -122,8 +117,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena.{u} ⟨source.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize family.{u} (fun _ p t => letI := p.2.1; EdgeVertex p.2.2 t)
-    (fun e => nomatch e))
+  readout := some (realize family.{u}
+    (fun _ p x => letI := p.2.1; (minpoly ℤ p.2.2).eval x) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -133,10 +128,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "domain", "fn"]
+      path := #["body", "body", "body", "body", "body", "arg", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
-      functionOperand := true
-      stateOperand := none
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
