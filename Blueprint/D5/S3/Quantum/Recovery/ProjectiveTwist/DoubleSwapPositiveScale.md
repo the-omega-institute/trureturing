@@ -32,3 +32,4 @@ The sum and difference of the intensities reconstruct the pair once the survivin
 
 - Truth anchor: `D5/S3/Quantum/Recovery/ProjectiveTwist/DoubleSwapPositiveScale.chart_equal`
 - Truth anchor: `D5/S3/Quantum/Recovery/ProjectiveTwist/DoubleSwapPositiveScale.chart_unequal`
+- Dependency: [D5/S3/Quantum/Recovery/ProjectiveTwist/DoubleSwapScale](DoubleSwapScale.md)
