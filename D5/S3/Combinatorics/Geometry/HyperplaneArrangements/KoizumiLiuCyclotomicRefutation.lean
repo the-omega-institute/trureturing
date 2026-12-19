@@ -12,9 +12,15 @@ proof_shape: content
 escape_witness: distinct real central kernels, their chamber graph, and the
 explicit inverse-weighting and cyclotomic obstruction for both ranks.
 admission_basis: open-problem-resolution (#45729, Refuted)
-Direct frozen dependencies: none.
+Direct frozen dependencies:
+D5/S3/Combinatorics/Graph/Hypercube.hypercube
+D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCriticalSpectrum.flip
+D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCriticalSpectrum.flip_adj
+D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/CubicContactDistance.hamming_flip_of_ne
 -/
 
+import D5.S3.Combinatorics.Graph.Distances.TreeGraft
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.CubicContactDistance
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.InformationTheory.Hamming
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -33,6 +39,11 @@ open scoped BigOperators
 open Set Finset Matrix Polynomial SimpleGraph
 
 namespace KoizumiLiu
+
+open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
+open D5.S3.Combinatorics.Graph.HypercubeCritical.BalancedCriticalSpectrum (flip flip_adj)
+open D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.CubicContactDistance
+  (hamming_flip_of_ne)
 
 /-- The positive slots in the four dependent coordinates. -/
 def Base := {s : Finset (Fin 4) // 0 < s.card ∧ s.card < 4}
@@ -61,7 +72,7 @@ instance {α ι : Type} [Fintype ι] (sign : α → ι → Bool) :
     DecidableRel (hammingGraph sign).Adj := fun _ _ => inferInstanceAs (Decidable (_ = (1 : ℕ)))
 
 abbrev baseGraph : SimpleGraph Base := hammingGraph baseSign
-abbrev cubeGraph (t : ℕ) : SimpleGraph (Cube t) := hammingGraph id
+abbrev cubeGraph (t : ℕ) : SimpleGraph (Cube t) := hypercube t
 abbrev modelGraph (t : ℕ) : SimpleGraph (Base × Cube t) := baseGraph □ cubeGraph t
 
 private theorem hammingGraph_edist {α ι : Type} [Fintype ι]
@@ -71,32 +82,17 @@ private theorem hammingGraph_edist {α ι : Type} [Fintype ι]
         hammingDist (sign z) (sign y) + 1 = hammingDist (sign x) (sign y))
     (x y : α) :
     (hammingGraph sign).edist x y = (hammingDist (sign x) (sign y) : ℕ∞) := by
-  have lower {u v : α} (p : (hammingGraph sign).Walk u v) :
-      hammingDist (sign u) (sign v) ≤ p.length := by
-    induction p with
-    | nil => simp
-    | @cons u w v huw p ih =>
-      have h := hammingDist_triangle (sign u) (sign w) (sign v)
-      have hadj : hammingDist (sign u) (sign w) = 1 := huw
-      simp only [Walk.length_cons]
-      omega
-  have upper (n : ℕ) (u : α) (hn : hammingDist (sign u) (sign y) = n) :
-      ∃ p : (hammingGraph sign).Walk u y, p.length = n := by
-    induction n generalizing u with
-    | zero =>
-      have he := hinj (hammingDist_eq_zero.mp hn)
-      subst u
-      exact ⟨.nil, rfl⟩
-    | succ n ih =>
-      obtain ⟨z, huz, hz⟩ := step u y (by omega)
-      obtain ⟨p, hp⟩ := ih z (by omega)
-      exact ⟨.cons huz p, by simp [hp]⟩
-  obtain ⟨p, hp⟩ := upper _ x rfl
-  obtain ⟨w, hw⟩ := p.reachable.exists_walk_length_eq_edist
-  apply le_antisymm
-  · exact hp ▸ edist_le p
-  · rw [← hw]
-    exact_mod_cast lower w
+  letI : Nonempty α := ⟨x⟩
+  obtain ⟨hconn, hdist⟩ :=
+    OmegaMath.Combinatorics.Graph.GraphDistance.distance_certificate
+      (hammingGraph sign) (fun u v => hammingDist (sign u) (sign v))
+      (fun _ _ => hammingDist_eq_zero.trans hinj.eq_iff)
+      (by
+        intro u v w huv
+        change hammingDist (sign u) (sign v) = 1 at huv
+        simpa only [huv, Nat.add_comm] using hammingDist_triangle (sign u) (sign v) (sign w))
+      (fun u v h => step u v (Nat.pos_of_ne_zero h))
+  rw [← (hconn x y).coe_dist_eq_edist, hdist x y]
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
@@ -110,40 +106,23 @@ private theorem cubeStep (t : ℕ) (x y : Cube t) (h : 0 < hammingDist x y) :
     ∃ z : Cube t, (cubeGraph t).Adj x z ∧ hammingDist z y + 1 = hammingDist x y := by
   classical
   obtain ⟨i, hi⟩ := Function.ne_iff.mp (hammingDist_pos.mp h)
-  let z := Function.update x i (y i)
-  refine ⟨z, ?_, ?_⟩
-  · change hammingDist x z = 1
-    have he : (univ.filter fun j => x j ≠ z j) = {i} := by
-      ext j
-      by_cases hj : j = i
-      · subst j
-        simp [z, hi]
-      · simp [z, hj]
-    simp [hammingDist, he]
-  · have he : (univ.filter fun j => z j ≠ y j) =
-        (univ.filter fun j => x j ≠ y j).erase i := by
-      ext j
-      by_cases hj : j = i
-      · subst j
-        simp [z]
-      · simp [z, hj]
-    unfold hammingDist
-    rw [he]
-    exact card_erase_add_one (by simp [hi])
+  exact ⟨flip x i, flip_adj x i, hamming_flip_of_ne hi⟩
 
 /-- The graph metric counts sign disagreements in each of the independent factors. -/
 private theorem modelGraph_dist (t : ℕ) (x y : Base × Cube t) :
     (modelGraph t).dist x y =
       hammingDist (baseSign x.1) (baseSign y.1) + hammingDist x.2 y.2 := by
+  have hcube : (cubeGraph t).edist x.2 y.2 = (hammingDist x.2 y.2 : ℕ∞) :=
+    hammingGraph_edist id Function.injective_id (cubeStep t) x.2 y.2
   rw [SimpleGraph.dist, edist_boxProd,
-    hammingGraph_edist baseSign baseSign_injective baseStep,
-    hammingGraph_edist id Function.injective_id (cubeStep t), ]
+    hammingGraph_edist baseSign baseSign_injective baseStep, hcube]
   rw [ENat.toNat_add (by simp) (by simp)]
   simp
 
 /-- The size-one and size-two vertices in the punctured cube have unequal degree. -/
 private theorem modelGraph_nontransitive (t : ℕ) :
     ¬ ∀ x y : Base × Cube t, ∃ e : modelGraph t ≃g modelGraph t, e x = y := by
+  letI : DecidableRel (cubeGraph t).Adj := instDecidableRelAdjHammingGraph id
   let s : Base := ⟨{0}, by decide⟩
   let u : Base := ⟨{0, 1}, by decide⟩
   let z : Cube t := fun _ => false
@@ -711,20 +690,7 @@ def VertexTransitive {V : Type} (G : SimpleGraph V) : Prop :=
 
 private theorem iso_dist {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (u v : V) : H.dist (e u) (e v) = G.dist u v := by
-  have le_of_reachable {A B : Type} {F : SimpleGraph A} {K : SimpleGraph B}
-      (f : F →g K) {x y : A} (hr : F.Reachable x y) :
-      K.dist (f x) (f y) ≤ F.dist x y := by
-    obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_dist
-    calc
-      K.dist (f x) (f y) ≤ (p.map f).length := dist_le _
-      _ = F.dist x y := by simpa using hp
-  by_cases hr : G.Reachable u v
-  · have hf := le_of_reachable e.toHom hr
-    have hg := le_of_reachable e.symm.toHom
-      ((Iso.reachable_iff (φ := e)).mpr hr)
-    exact le_antisymm hf (by simpa using hg)
-  · have hn : ¬ H.Reachable (e u) (e v) := mt (Iso.reachable_iff (φ := e)).mp hr
-    rw [dist_eq_zero_of_not_reachable hr, dist_eq_zero_of_not_reachable hn]
+  simpa only [SimpleGraph.dist] using congrArg ENat.toNat (OmegaMath.TreeGraft.edist_iso e u v).symm
 
 private def denominator (t : ℕ) : QPoly := (1 + X) ^ (t + 2) * (1 + X ^ 4)
 
@@ -867,13 +833,10 @@ private theorem coordinate_nontransitive (t : ℕ) :
   obtain ⟨f, hf⟩ := h (e u) (e v)
   exact ⟨(e.trans f).trans e.symm, by simpa using congrArg e.symm hf⟩
 
-private theorem coordinate_no_odd_pole (t : ℕ) (ht : 0 < t) (hr : Odd (3 + t)) :
+private theorem coordinate_no_odd_pole (t : ℕ) (ht : 0 < t) :
     ¬ cyclotomic (2 * Fintype.card (Walls t)) ℚ ∣
       (magnitude (coordinateArrangement t).topeGraph).denom := by
   simp only [Fintype.card_sum, Fintype.card_fin]
-  have ht₂ : 2 ≤ t := by
-    rw [Nat.odd_iff] at hr
-    omega
   apply pole_exclusion _ _ (by omega)
   intro hd
   have hle := Nat.le_of_dvd (by decide : 0 < 8) hd
@@ -912,7 +875,7 @@ private theorem refutesOdd : ¬ oddClaim := by
     (by simpa only [coordinate_rank] using (by decide : 3 ≤ 3 + 2))
     (by simpa only [coordinate_rank] using (by decide : Odd (3 + 2)))
   have hdiv := hh.mp (coordinate_nontransitive 2)
-  exact coordinate_no_odd_pole 2 (by decide) (by decide) hdiv
+  exact coordinate_no_odd_pole 2 (by decide) hdiv
 
 private theorem refutesEven : ¬ evenClaim := by
   intro h

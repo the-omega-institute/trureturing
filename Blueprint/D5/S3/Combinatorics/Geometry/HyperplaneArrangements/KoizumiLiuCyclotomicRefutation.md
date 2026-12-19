@@ -119,3 +119,4 @@ Example 2.27 of v5 identifies the base tope graph, Example A.2 gives its magnitu
 - Truth anchor: `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.oddClaim`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.result`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.topeGraph`
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/CubicContactDistance](../../Graph/HypercubeCritical/ComponentBoundary/Placement/CubicContactDistance.md)
