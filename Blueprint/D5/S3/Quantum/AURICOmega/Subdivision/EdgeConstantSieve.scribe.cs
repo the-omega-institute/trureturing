@@ -66,9 +66,13 @@ internal sealed class EdgeConstantSieveDocument : IScribeDocumentDefinition
                         "divides a and then b, and is a unit because a and b are coprime.")),
                     Paragraph(Text(
                         "Strength and necessity. " +
-                        "The slope 2 cannot be replaced by 3 (compiled in the registration of this " +
-                        "theorem): over the rationals at lam = 1/2 the slope 3 = 1 + 1 / (1/2) is a " +
-                        "vertex, while 1/2 is not integral over the integers. " +
+                        "The slope 2 cannot be replaced by 3 (hand derivation): over the rationals " +
+                        "at lam = 1/2 the slope 3 = 1 + 1 / (1/2) is a vertex, while 1/2 is not " +
+                        "integral over the integers. " +
+                        "The point -1 of the divisibility cannot be replaced by 1 (compiled in the " +
+                        "registration of this theorem): over the rationals at lam = 1 the slope " +
+                        "2 = 1 + 1 / 1 is a vertex, while the minimal polynomial X - 1 vanishes at 1 " +
+                        "and 0 does not divide 2. " +
                         "The choice of 2 (hand derivation from dvd_of_dvd_edgePair): for a slope " +
                         "a / b, M(-1) divides a - b, b or a and the leading coefficient divides " +
                         "a - b; at (a, b) = (2, 1) these are 1, 1 and 2, which makes the " +
@@ -81,11 +85,11 @@ internal sealed class EdgeConstantSieveDocument : IScribeDocumentDefinition
                         "primitive minimal polynomial and Gauss's lemma, and is not stated or " +
                         "proved in this repository.")),
                     Paragraph(Text(
-                        "Registration. The registration reads the hypothesis EdgeVertex lam 2 as the " +
-                        "vertex predicate of the constant lam applied to the slope 2, with the field " +
-                        "and lam as parameters. The rejected reading applies it to 2 + 1 = 3 and " +
-                        "fails over the rationals at lam = 1/2, by the example above (compiled in " +
-                        "the registration of this theorem)."))),
+                        "Registration. The registration reads the term M(-1) of the conclusion, M " +
+                        "the minimal polynomial of lam over the integers, as the value of M at the " +
+                        "integer -1, with the field and lam as parameters. The rejected reading " +
+                        "evaluates at -1 + 2 = 1 and fails over the rationals at lam = 1, by the example above " +
+                        "(compiled in the registration of this theorem)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("edge-constant-sieve-quadratic"),
