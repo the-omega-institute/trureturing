@@ -14,47 +14,36 @@ Lean statement: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.sharp_Heron`
 
 *Commentary.*
 
-For three zero-sum physical site dots, the signed Heron inequalities force (x squared plus three) squared at most twelve. The extremal scalar pattern is a pair of opposite dots and a zero. The rational upper bound eleven sixteenths leaves room for frame error.
+For three zero-sum physical site dots, the signed Heron inequalities force (x squared plus three) squared at most twelve. The upper bound of eleven sixteenths leaves room for error in the scalar frame readouts.
 
-**Theorem 1.2 (Two raw diagonal deviations bound both signed shears).**
+**Theorem 1.2 (The two shared columns retain the signed shear correction).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.shear_from_raw_diagonals`
+Lean statement: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.modeGram_twoModeCap`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/NearHadamardBell.shear_from_raw_diagonals` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-In the actual kernel frame the distinct kernels and the identity sum kill shears between the first three modes. The Hadamard readout of the two remaining shears contains both sign combinations. Actual raw unit diagonals bound these deviations through the row distance. The displayed lemma is the exact scalar inversion, not a diagonalization assumption.
-
-**Theorem 1.3 (The two shared columns retain the signed shear correction).**
-
-Lean statement: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.shared_pair_adapter`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/NearHadamardBell.shared_pair_adapter` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/NearHadamardBell.modeGram_twoModeCap` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-The checked expression converts the actual two-mode trace and the product of the two Gram determinants into the corrected squared nuclear norm. The bridge from physical factors to those trace and determinant hypotheses is supplied as ordinary mathematics.
+Two explicit real symmetric two-by-two matrices carry the actual signed shears. Assume positive diagonals and nonnegative determinants, and assume that the trace of the product plus twice the square root of its determinant is at most four. The resulting scalar cap uses the same signed shears.
 
-**Theorem 1.4 (At least one sheared two-mode Bell cap must fail).**
+**Theorem 1.3 (At least one sheared two-mode Bell cap must fail).**
 
-Lean statement: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.robust_kernel_chart`
+Lean statement: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.near_hadamard_readout_obstruction`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/NearHadamardBell.robust_kernel_chart` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/FourierCircuit/NearHadamardBell.near_hadamard_readout_obstruction` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-With row distance at most one eight-hundredth, the raw-to-proxy estimate and the signed Walsh readout give all nonkernel weights above nine sixteenths, and both normalized shears are bounded by one twenty-fourth. Among the three fourth-mode weights some pair has product at least one. This pair violates the actual cap, even when the Grams fail to commute. The matrix-geometry assembly is written; no near-Hadamard extraction or unrestricted MUB-six conclusion is claimed.
+The comparison parameter is at most one eight-hundredth. Nine visible-weight readings supply paired Heron, the errors bounded by eight and sixteen times the comparison parameter, and a proxy equal to either sign of one minus half the weight. The three fourth-mode weights r, s and t sum to three. The pairings are (x,s,t), (y,t,r) and (z,r,s). For each shear the absolute half-sum and half-difference with its companion are bounded by eight times the comparison parameter. Each pair also supplies nonnegative block determinants and the cap on the two-mode product. The observations bound the normalized shears by one twenty-fourth and force one pair to violate its cap. The theorem takes the scalar comparison readouts as input.
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.robust_kernel_chart`
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.shared_pair_adapter`
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.modeGram_twoModeCap`
+- Truth anchor: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.near_hadamard_readout_obstruction`
 - Truth anchor: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.sharp_Heron`
-- Truth anchor: `D5/S3/Quantum/FourierCircuit/NearHadamardBell.shear_from_raw_diagonals`
+- Dependency: [D5/S3/Quantum/FourierCircuit/DoubleTranspositionBellReduction](DoubleTranspositionBellReduction.md)
+- Dependency: [D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity](PairedHeronKernelParity.md)
