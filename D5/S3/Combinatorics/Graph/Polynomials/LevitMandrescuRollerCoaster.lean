@@ -2,15 +2,17 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Polynomials/LevitMandrescuRollerCoaster
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Clique]
+   anchors: [lit/levitmandrescu2017rollercoaster, lit/cutlerpebody2017maximalclique, mathlib/module/Mathlib.Combinatorics.SimpleGraph.Clique]
    utility: none
    digest: Every ordering of the upper tail is realized by a finite 1-well-covered graph. -/
 
 import D5.S3.Combinatorics.Graph.WellCoveredPowerCliqueProduct
 import Mathlib.Combinatorics.SimpleGraph.Clique
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -93,7 +95,7 @@ private theorem glue {q k m : ℕ} (default : Fin m) (C : Finset (Vertex q k m))
   let f (K : PartSets q k) : Fin m :=
     if h : ∃ x ∈ C, x.1 ∉ K.val then h.choose.2 ⟨K, h.choose_spec.2⟩ else default
   refine ⟨f, fun x hx K hK => ?_⟩
-  simp only [f, dif_pos (show ∃ y ∈ C, y.1 ∉ K.val from ⟨x, hx, hK⟩)]
+  simp only [f, dite_eq_left (show ∃ y ∈ C, y.1 ∉ K.val from ⟨x, hx, hK⟩)]
   generalize_proofs h
   by_cases he : h.choose = x
   · cases he
@@ -109,7 +111,7 @@ private theorem tableClique_contains {q k m : ℕ} {S : Finset (Fin q)}
   apply (tableClique_mem _ x).mpr
   obtain ⟨a, v⟩ := x
   refine ⟨⟨a, hS (mem_image_of_mem _ hx)⟩, ?_⟩
-  change Sigma.mk a _ = Sigma.mk a v
+  change (Sigma.mk a _ : Vertex q k m) = Sigma.mk a v
   congr 1
   funext K
   exact hf ⟨a, v⟩ hx K.val K.property
@@ -164,6 +166,7 @@ private theorem tableDomain_card {q k : ℕ} (S : Finset (Fin q)) :
   let omitted := all.filter (S ⊆ ·)
   let visible := all.filter (fun K => ¬ S ⊆ K)
   have hcard : Fintype.card (TableDomain k S) = visible.card := by
+    rw [← Fintype.card_coe visible]
     apply Fintype.card_congr
     exact {
       toFun := fun K => ⟨K.val.val, mem_filter.mpr ⟨K.val.property, K.property⟩⟩
@@ -171,7 +174,8 @@ private theorem tableDomain_card {q k : ℕ} (S : Finset (Fin q)) :
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   have hall : all.card = q.choose k := by simp [all, card_powersetCard]
-  have hsum := card_filter_add_card_filter_not (s := all) (p := (S ⊆ ·))
+  have hsum : omitted.card + visible.card = all.card :=
+    card_filter_add_card_filter_not (s := all) (p := (S ⊆ ·))
   have homitted : omitted.card =
       if S.card ≤ k then (q - S.card).choose (k - S.card) else 0 := by
     split_ifs with h
@@ -188,12 +192,12 @@ private theorem card_partSets (q n : ℕ) : Fintype.card (PartSets q n) = q.choo
 
 /-- The exact number of cliques in a Cutler–Pebody compatibility graph. -/
 private theorem compatibility_count {q k m : ℕ} (hm : 0 < m) (n : ℕ) :
-    Fintype.card {C : Finset (Vertex q k m) // (compatibility q k m).IsNClique n C} =
+    Nat.card {C : Finset (Vertex q k m) // (compatibility q k m).IsNClique n C} =
       q.choose n * m ^ (q.choose k - if n ≤ k then (q - n).choose (k - n) else 0) := by
-  rw [← Fintype.card_congr (cliqueTables q k m n hm), Fintype.card_sigma]
+  rw [Nat.card_eq_fintype_card, ← Fintype.card_congr (cliqueTables q k m n hm), Fintype.card_sigma]
   have hcard (S : PartSets q n) : S.val.card = n := (mem_powersetCard.mp S.property).2
   simp only [Fintype.card_fun, Fintype.card_fin, tableDomain_card, hcard,
-    sum_const, card_univ, nsmul_eq_mul, card_partSets]
+    sum_const, card_univ, nsmul_eq_mul, card_partSets, Nat.cast_id]
 
 
 section GraphOperations
@@ -208,14 +212,16 @@ private def disjointUnion (C : ∀ i, SimpleGraph (V i)) : SimpleGraph (Sigma V)
     rintro ⟨i, x⟩ ⟨j, y⟩ ⟨h, ha⟩
     cases h
     exact ⟨rfl, ha.symm⟩⟩
-  loopless := ⟨by rintro ⟨i, x⟩ ⟨rfl, ha⟩; exact ha.ne rfl⟩
+  loopless := ⟨by
+    rintro ⟨i, x⟩ ⟨h, ha⟩
+    exact (show (C i).Adj x x from ha).ne rfl⟩
 
 private theorem component_clique (C : ∀ i, SimpleGraph (V i)) (i : ι)
     (S : Finset (V i)) :
     (disjointUnion C).IsClique (S.map (Function.Embedding.sigmaMk i)) ↔ (C i).IsClique S := by
   constructor
   · intro h x hx y hy hne
-    obtain ⟨rfl, ha⟩ := h (mem_map_of_mem _ hx) (mem_map_of_mem _ hy)
+    obtain ⟨_, ha⟩ := h (mem_map_of_mem _ hx) (mem_map_of_mem _ hy)
       ((Function.Embedding.sigmaMk i).injective.ne hne)
     exact ha
   · intro h x hx y hy hne
@@ -225,7 +231,7 @@ private theorem component_clique (C : ∀ i, SimpleGraph (V i)) (i : ι)
 
 private theorem clique_in_component (C : ∀ i, SimpleGraph (V i))
     {S : Finset (Sigma V)} (hS : (disjointUnion C).IsClique S) (hn : S.Nonempty) :
-    ∃ i (T : Finset (V i)), T.map (Function.Embedding.sigmaMk i) = S ∧ (C i).IsClique T := by
+    ∃ (i : ι) (T : Finset (V i)), T.map (Function.Embedding.sigmaMk i) = S ∧ (C i).IsClique T := by
   obtain ⟨x, hx⟩ := hn
   have hpart : ∀ y ∈ S, y.1 = x.1 := by
     intro y hy
@@ -245,7 +251,8 @@ private theorem clique_in_component (C : ∀ i, SimpleGraph (V i))
       have h : j = x.1 := hpart ⟨j, z⟩ hy
       subst j
       exact mem_map.mpr ⟨z, mem_preimage.mpr hy, rfl⟩
-  exact ⟨x.1, T, hmap, (component_clique C _ _).mp (hmap ▸ hS : _)⟩
+  refine ⟨x.1, T, hmap, (component_clique C _ _).mp ?_⟩
+  rwa [hmap]
 
 private noncomputable def disjointCliques (C : ∀ i, SimpleGraph (V i)) {n : ℕ} (hn : 0 < n) :
     (Σ i, {S : Finset (V i) // (C i).IsNClique n S}) ≃
@@ -257,7 +264,7 @@ private noncomputable def disjointCliques (C : ∀ i, SimpleGraph (V i)) {n : �
     · rintro ⟨i, S⟩ ⟨j, T⟩ h
       have he : S.val.map (Function.Embedding.sigmaMk i) =
           T.val.map (Function.Embedding.sigmaMk j) := congrArg Subtype.val h
-      obtain ⟨x, hx⟩ := card_pos.mp (S.property.card_eq ▸ hn)
+      obtain ⟨x, hx⟩ := card_pos.mp (S.property.card_eq.symm ▸ hn)
       have hx' : (⟨i, x⟩ : Sigma V) ∈ T.val.map (Function.Embedding.sigmaMk j) := by
         rw [← he]
         exact mem_map_of_mem _ hx
@@ -277,7 +284,7 @@ private theorem disjoint_extension (C : ∀ i, SimpleGraph (V i)) {q : ℕ}
       ∃ T, S ⊆ T ∧ (C i).IsNClique q T)
     {S : Finset (Sigma V)} (hS : (disjointUnion C).IsClique S) :
     ∃ T, S ⊆ T ∧ (disjointUnion C).IsNClique q T := by
-  have hin : ∃ i (U : Finset (V i)), U.map (Function.Embedding.sigmaMk i) = S ∧
+  have hin : ∃ (i : ι) (U : Finset (V i)), U.map (Function.Embedding.sigmaMk i) = S ∧
       (C i).IsClique U := by
     by_cases hn : S.Nonempty
     · exact clique_in_component C hS hn
@@ -297,7 +304,7 @@ private theorem clique_image {C : SimpleGraph A} (p : W → A) {S : Finset W}
   have hinj : Set.InjOn p (S : Set W) := by
     intro x hx y hy h
     by_contra hne
-    exact (hS hx hy hne).ne h
+    exact (show C.Adj (p x) (p y) from hS hx hy hne).ne h
   refine ⟨?_, card_image_of_injOn hinj⟩
   intro a ha b hb hne
   obtain ⟨x, hx, rfl⟩ := mem_image.mp ha
@@ -326,7 +333,8 @@ private theorem comap_extension {C : SimpleGraph A} (p : W → A)
     let x : U := ⟨p y, hSU (mem_image_of_mem p hy)⟩
     have hfy : f x = y := by
       by_contra hne
-      exact (hS (hmem x (mem_image_of_mem p hy)) hy hne).ne (hf x)
+      have ha : C.Adj (p (f x)) (p y) := hS (hmem x (mem_image_of_mem p hy)) hy hne
+      exact ha.ne (hf x)
     exact mem_image.mpr ⟨x, mem_attach _ _, hfy⟩
   · intro x hx y hy hne
     obtain ⟨a, _, rfl⟩ := mem_image.mp hx
@@ -382,17 +390,18 @@ private noncomputable def doubleCliques (C : SimpleGraph A) (n : ℕ) :
       · intro x hx
         obtain ⟨y, _, rfl⟩ := mem_image.mp hx
         exact hf y
-      · rw [labelledClique, card_image_of_injective _ (fun a b h => Subtype.ext (congrArg Prod.fst h)),
+      · change S.card ≤ (labelledClique T.val f).card
+        rw [labelledClique, card_image_of_injective _ (fun a b h => Subtype.ext (congrArg Prod.fst h)),
           card_attach]
         exact hcard.ge)
 
 private theorem double_card (C : SimpleGraph A) [Fintype A] (n : ℕ) :
-    Fintype.card {S : Finset (A × Fin 2) // (C.comap Prod.fst).IsNClique n S} =
-      2 ^ n * Fintype.card {S : Finset A // C.IsNClique n S} := by
-  rw [← Fintype.card_congr (doubleCliques C n), Fintype.card_sigma]
+    Nat.card {S : Finset (A × Fin 2) // (C.comap Prod.fst).IsNClique n S} =
+      2 ^ n * Nat.card {S : Finset A // C.IsNClique n S} := by
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← Fintype.card_congr (doubleCliques C n), Fintype.card_sigma]
   have hc (S : {S : Finset A // C.IsNClique n S}) : S.val.card = n := S.property.card_eq
   simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, hc, sum_const,
-    card_univ, nsmul_eq_mul, Nat.mul_comm]
+    card_univ, nsmul_eq_mul, Nat.cast_id, Nat.mul_comm]
 
 end GraphOperations
 
@@ -417,7 +426,7 @@ private theorem target_bounds {q : ℕ} (σ : Equiv.Perm (Tail q)) (i : ℕ) :
     target σ i ≤ 4 * q ^ 2 + q ∧ (i ∈ Tail q → 4 * q ^ 2 ≤ target σ i) := by
   by_cases hi : i ∈ Tail q
   · have hu := (σ.symm ⟨i, hi⟩).property.2
-    rw [target, dif_pos hi]
+    rw [target, dite_eq_left hi]
     omega
   · simp [target, hi]
 
@@ -426,7 +435,7 @@ private theorem target_increasing {q : ℕ} (σ : Equiv.Perm (Tail q)) (i j : Ta
   have hi := i.property.1
   have hj := j.property.1
   change i.val < j.val at h
-  simp only [target, dif_pos (σ i).property, dif_pos (σ j).property, Subtype.coe_eta,
+  simp only [target, dite_eq_left (σ i).property, dite_eq_left (σ j).property, Subtype.coe_eta,
     Equiv.symm_apply_apply]
   omega
 
@@ -464,7 +473,7 @@ private theorem scaledTarget_step {q i : ℕ} (σ : Equiv.Perm (Tail q)) (hi : i
         _ = _ := by rw [Nat.choose_succ_right_eq]; ring
     apply (div_le_div_iff₀ (by exact_mod_cast weight_pos hi.le)
       (by exact_mod_cast weight_pos hi)).mpr
-    exact_mod_cast (Nat.le_of_mul_le_mul_right (n := d) (by
+    exact_mod_cast (Nat.le_of_mul_le_mul_right (by
       calc
         target σ i * weight q (i + 1) * d
             = target σ i * d * weight q (i + 1) := by ring
@@ -472,7 +481,7 @@ private theorem scaledTarget_step {q i : ℕ} (σ : Equiv.Perm (Tail q)) (hi : i
           Nat.mul_le_mul_right _ htarg
         _ = target σ (i + 1) * weight q i * d := by
           rw [mul_assoc, mul_comm (i + 1), hw, ← mul_assoc]) hd)
-  · rw [scaledTarget, target, dif_neg hit, Nat.cast_zero, zero_div]
+  · rw [scaledTarget, target, dite_eq_right hit, Nat.cast_zero, zero_div]
     exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 private theorem sum_steps {q : ℕ} (σ : Equiv.Perm (Tail q)) {i : ℕ} (hi : i ≤ q)
@@ -518,15 +527,16 @@ private theorem allocate {ι : Type} [Fintype ι] (b : ι → ℚ) (T : ι → �
   rw [hL]
   unfold N
   push_cast
-  rw [Int.toNat_of_nonneg hnum]
-  generalize (↑(∏ j ∈ (univ : Finset ι).erase k, d j) : ℚ) = P
-  conv_rhs => rw [← Rat.num_div_den (b k)]
-  field_simp
-  <;> ring
+  have hn : ((b k).num.toNat : ℚ) = ((b k).num : ℚ) := by exact_mod_cast Int.toNat_of_nonneg hnum
+  have hr : ((b k).num : ℚ) = (b k).den * b k := by
+    have he := (div_eq_iff hden).mp (Rat.num_div_den (b k))
+    nlinarith only [he]
+  rw [hn, hr]
+  ring
 
 private theorem compatibility_bounds {q k m i : ℕ} (hm : 0 < m) (hk : k ≤ q) :
     let T := m ^ q.choose k
-    let count := Fintype.card {S : Finset (Vertex q k m) // (compatibility q k m).IsNClique i S}
+    let count := Nat.card {S : Finset (Vertex q k m) // (compatibility q k m).IsNClique i S}
     (if k < i then q.choose i else 0 : ℚ) ≤ (count : ℚ) / T ∧
       (count : ℚ) / T ≤ (if k < i then q.choose i else 0 : ℚ) + (q.choose i : ℚ) / m := by
   dsimp only
@@ -534,11 +544,11 @@ private theorem compatibility_bounds {q k m i : ℕ} (hm : 0 < m) (hk : k ≤ q)
   have hT : (0 : ℚ) < (m : ℚ) ^ q.choose k := by positivity
   have hm' : (0 : ℚ) < m := by exact_mod_cast hm
   by_cases hi : k < i
-  · simp only [hi, if_true, if_neg (Nat.not_le_of_lt hi), Nat.sub_zero, Nat.cast_mul, Nat.cast_pow]
+  · simp only [hi, ite_true, ite_eq_right (Nat.not_le_of_lt hi), Nat.sub_zero, Nat.cast_mul, Nat.cast_pow]
     rw [mul_div_cancel_right₀ _ hT.ne']
     exact ⟨le_rfl, le_add_of_nonneg_right (div_nonneg (by positivity) hm'.le)⟩
   · have hik : i ≤ k := by omega
-    simp only [hi, if_false, if_pos hik, zero_add, Nat.cast_mul, Nat.cast_pow]
+    simp only [hi, ite_false, ite_eq_left hik, zero_add, Nat.cast_mul, Nat.cast_pow]
     refine ⟨div_nonneg (by positivity) hT.le, ?_⟩
     have hpos : 0 < (q - i).choose (k - i) := Nat.choose_pos (by omega)
     have hdiff : q.choose k - (q - i).choose (k - i) + 1 ≤ q.choose k :=
@@ -566,18 +576,37 @@ private theorem wellCovered_compl {A : Type} [Fintype A] (C : SimpleGraph A) (q 
       by_contra h
       obtain ⟨u, hu, ha⟩ := hS.2 v h
       exact ha.2 (hT.isClique hv (hST hu) ha.1)
-    rwa [Subset.antisymm hST hTS]
+    rw [Subset.antisymm hST hTS]
+    exact hT.card_eq
   refine ⟨fun S T hS hT => (hmax S hS).trans (hmax T hT).symm, ?_⟩
   obtain ⟨S, hS⟩ := Cᶜ.exists_isNIndepSet_indepNum
-  obtain ⟨T, hST, hT⟩ := extend S (isIndepSet_compl.mp hS.isIndepSet)
+  obtain ⟨T, hST, hT⟩ := extend S ((isIndepSet_compl (G := C)).mp hS.isIndepSet)
   have hle := card_le_card hST
   rw [hS.card_eq, hT.card_eq] at hle
-  exact hle.antisymm (hT.card_eq ▸ (isIndepSet_compl.mpr hT.isClique).card_le_indepNum)
+  exact hle.antisymm (hT.card_eq ▸ ((isIndepSet_compl (G := C)).mpr hT.isClique).card_le_indepNum)
 
-private theorem count_complement {A : Type} [Fintype A] (C : SimpleGraph A) (i : ℕ) :
-    (Cᶜ.indepSetFinset i).card = Fintype.card {S : Finset A // C.IsNClique i S} := by
-  rw [← Fintype.card_coe (Cᶜ.indepSetFinset i)]
-  exact Fintype.card_congr (Equiv.subtypeEquivRight (fun S => by simp))
+private theorem join_dilate_count {ι : Type} [Fintype ι] (N : ι → ℕ)
+    {V : ι → Type} [∀ k, Fintype (V k)] (B : ∀ k, SimpleGraph (V k))
+    {n : ℕ} (hn : 0 < n) :
+    let C := disjointUnion (fun j : Σ k : ι, Fin (N k) => B j.1)
+    Nat.card {S : Finset ((Σ j : Σ k : ι, Fin (N k), V j.1) × Fin 2) //
+      (C.comap Prod.fst)ᶜ.IsNIndepSet n S} =
+      2 ^ n * ∑ k, N k * Nat.card {S : Finset (V k) // (B k).IsNClique n S} := by
+  let blocks (j : Σ k : ι, Fin (N k)) := B j.1
+  let C := disjointUnion blocks
+  change Nat.card {S : Finset (_ × Fin 2) // (C.comap Prod.fst)ᶜ.IsNIndepSet n S} = _
+  have he : {S : Finset (_ × Fin 2) // (C.comap Prod.fst)ᶜ.IsNIndepSet n S} ≃
+      {S : Finset (_ × Fin 2) // (C.comap Prod.fst).IsNClique n S} :=
+    Equiv.subtypeEquivRight (fun _ => isNIndepSet_compl (C.comap Prod.fst))
+  rw [Nat.card_congr he, double_card]
+  congr 1
+  rw [Nat.card_eq_fintype_card, ← Fintype.card_congr (disjointCliques blocks hn),
+    Fintype.card_sigma, Fintype.sum_sigma]
+  apply sum_congr rfl
+  intro k _
+  change (∑ _ : Fin (N k), Fintype.card {S : Finset (V k) // (B k).IsNClique n S}) = _
+  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.card_eq_fintype_card]
+  rfl
 
 /-- Conjecture 3.1 of Levit and Mandrescu. The graph and all its one-vertex
 deletions are well-covered with the same independence number. -/
@@ -588,7 +617,8 @@ theorem result (q : ℕ) (hq : 0 < q)
       (∀ v, (G.induce {w | w ≠ v}).indepNum = q ∧
         WellCoveredPowerCliqueProduct.WellCovered (G.induce {w | w ≠ v})) ∧
       (∀ v, ∃ w, G.Adj v w) ∧
-      ∀ i j, i < j → (G.indepSetFinset (σ i).val).card < (G.indepSetFinset (σ j).val).card := by
+      ∀ i j, i < j → Nat.card {S : Finset A // G.IsNIndepSet (σ i).val S} <
+        Nat.card {S : Finset A // G.IsNIndepSet (σ j).val S} := by
   let m := 1 + 4 * 3 ^ q * (4 * q ^ 2 + q)
   have hm : 0 < m := by dsimp [m]; omega
   let T (k : Fin q) := m ^ q.choose k.val
@@ -603,15 +633,15 @@ theorem result (q : ℕ) (hq : 0 < q)
       (∑ k : Fin q, if k.val < i then b k else 0) = scaledTarget σ i :=
     sum_steps σ hi hq
   have hsumq : (∑ k, b k) = scaledTarget σ q := by
-    simpa only [Fin.is_lt, if_true] using hsum q le_rfl
+    simpa only [Fin.is_lt, ite_true] using hsum q le_rfl
   have hpos : 0 < ∑ k, b k := by
     rw [hsumq, scaledTarget]
     exact div_pos (by exact_mod_cast hcq) (by exact_mod_cast weight_pos (le_refl q))
   have hcopies : Nonempty (Σ k : Fin q, Fin (N k)) := by
-    by_contra! h
+    by_contra h
     have hz (k : Fin q) : N k = 0 := by
       by_contra hn
-      exact h ⟨⟨k, 0, Nat.pos_of_ne_zero hn⟩⟩
+      exact h ⟨⟨k, ⟨0, Nat.pos_of_ne_zero hn⟩⟩⟩
     have hb0 (k : Fin q) : b k = 0 := by
       have he := hN k
       rw [hz k, Nat.cast_zero, zero_mul, eq_comm] at he
@@ -641,7 +671,9 @@ theorem result (q : ℕ) (hq : 0 < q)
       · exact ⟨⟨(a, 0), he⟩, rfl⟩
     have he : G.induce {w | w ≠ v} = (C.comap p)ᶜ := by
       ext x y
-      simp only [G, induce_adj, compl_adj, comap_adj, p, ne_eq, Subtype.ext_iff]
+      change (x.val ≠ y.val ∧ ¬ C.Adj x.val.1 y.val.1) ↔
+        (x ≠ y ∧ ¬ C.Adj x.val.1 y.val.1)
+      exact and_congr_left' (not_congr Subtype.ext_iff.symm)
     rw [he]
     have hw := wellCovered_compl (C.comap p) q (fun _ h => comap_extension p hp hCB h)
     exact ⟨hw.2, hw.1⟩
@@ -649,21 +681,25 @@ theorem result (q : ℕ) (hq : 0 < q)
     refine ⟨(v.1, if v.2 = 0 then 1 else 0), ?_, ?_⟩
     · intro he
       have hv := congrArg Prod.snd he
-      by_cases h : v.2 = 0 <;> simp_all
-    · exact fun h => h.ne rfl
+      change v.2 = (if v.2 = 0 then 1 else 0) at hv
+      by_cases h : v.2 = 0
+      · rw [ite_eq_left h, h] at hv
+        exact (by decide : (0 : Fin 2) ≠ 1) hv
+      · exact h (hv.trans (ite_eq_right h))
+    · exact fun h => (show C.Adj v.1 v.1 from h).ne rfl
   · let K (k : Fin q) (i : ℕ) :=
-      Fintype.card {S : Finset (Vertex q k.val m) // (compatibility q k.val m).IsNClique i S}
-    have hcount (i : ℕ) (hi : 0 < i) :
-        (G.indepSetFinset i).card = 2 ^ i * ∑ k, N k * K k i := by
-      rw [G, count_complement, double_card,
-        ← Fintype.card_congr (disjointCliques blocks hi), Fintype.card_sigma]
-      simp [blocks, K, Finset.sum_sigma', nsmul_eq_mul]
-    let s (i : ℕ) : ℚ := ((G.indepSetFinset i).card : ℚ) / L
+      Nat.card {S : Finset (Vertex q k.val m) // (compatibility q k.val m).IsNClique i S}
+    let coeff (i : ℕ) := Nat.card {S : Finset (A × Fin 2) // G.IsNIndepSet i S}
+    have hcount (i : ℕ) (hi : 0 < i) : coeff i = 2 ^ i * ∑ k, N k * K k i := by
+      exact join_dilate_count N (fun k => compatibility q k.val m) hi
+    let s (i : ℕ) : ℚ := (coeff i : ℚ) / L
     have hnorm (i : ℕ) (hi : 0 < i) :
         s i = (2 : ℚ) ^ i * ∑ k, b k * ((K k i : ℚ) / T k) := by
-      rw [s, hcount i hi]
+      dsimp only [s]
+      rw [hcount i hi]
       push_cast
-      rw [mul_div_assoc, sum_div]
+      rw [mul_div_assoc, div_eq_mul_inv, sum_mul]
+      simp_rw [← div_eq_mul_inv]
       congr 1
       apply sum_congr rfl
       intro k _
@@ -672,7 +708,7 @@ theorem result (q : ℕ) (hq : 0 < q)
       calc
         (N k : ℚ) * K k i = ((N k : ℚ) * K k i / T k) * T k := by
           rw [div_mul_cancel₀ _ ht.ne']
-        _ = ((N k : ℚ) * T k) * ((K k i : ℚ) / T k) := by field_simp <;> ring
+        _ = ((N k : ℚ) * T k) * ((K k i : ℚ) / T k) := by field_simp
         _ = _ := by rw [hN k]; ring
     have hmass : (∑ k, b k) ≤ (4 * q ^ 2 + q : ℕ) := by
       rw [hsumq, scaledTarget]
@@ -693,10 +729,11 @@ theorem result (q : ℕ) (hq : 0 < q)
         simp_rw [he]
         rw [← sum_mul, hsum i.val i.property.2, scaledTarget]
         have hw : (0 : ℚ) < (weight q i.val : ℕ) := by exact_mod_cast weight_pos i.property.2
-        push_cast
-        simp only [weight, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at hw ⊢
-        field_simp
-        <;> ring
+        calc
+          _ = ((target σ i.val : ℚ) / weight q i.val) * (weight q i.val : ℚ) := by
+            simp only [weight, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+            ring
+          _ = _ := div_mul_cancel₀ _ hw.ne'
       have hterm (k : Fin q) :
           cutoff k ≤ (K k i.val : ℚ) / T k ∧
             (K k i.val : ℚ) / T k ≤ cutoff k + (q.choose i.val : ℚ) / m :=
@@ -713,12 +750,11 @@ theorem result (q : ℕ) (hq : 0 < q)
               (sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left (hterm k).2 (hb k))) (by positivity)
           _ = (target σ i.val : ℚ) + ((weight q i.val : ℕ) : ℚ) * (∑ k, b k) / m := by
             simp only [mul_add, sum_add_distrib]
-            rw [← sum_mul, mul_add, hmain]
-            push_cast
+            rw [← sum_mul, hmain]
             simp only [weight, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
             ring
           _ < _ := by
-            gcongr
+            apply add_lt_add_right
             have hweight : (weight q i.val : ℚ) ≤ (3 : ℚ) ^ q := by
               exact_mod_cast weight_bound i.property.2
             have hm' : (0 : ℚ) < m := by exact_mod_cast hm
@@ -735,7 +771,8 @@ theorem result (q : ℕ) (hq : 0 < q)
     have ht' : (target σ (σ i).val : ℚ) + 1 ≤ target σ (σ j).val := by exact_mod_cast ht
     have hs : s (σ i).val < s (σ j).val :=
       ((herror (σ i)).2.trans_le (by linarith)).trans_le (herror (σ j)).1
-    exact_mod_cast (div_lt_div_iff_of_pos_right hL').mp hs
+    have hh : (coeff (σ i).val : ℚ) < coeff (σ j).val := (div_lt_div_iff_of_pos_right hL').mp hs
+    simpa only [Nat.cast_lt] using hh
 
 #print axioms result
 
