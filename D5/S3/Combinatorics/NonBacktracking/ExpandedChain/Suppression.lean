@@ -33,7 +33,7 @@ abbrev Start := {a : G.Dart // 3 ≤ G.degree a.fst}
 def Step (a b : G.Dart) : Prop :=
   G.degree a.snd = 2 ∧ a.snd = b.fst ∧ b ≠ a.symm
 
-private theorem step_reverse {a b : G.Dart} (h : Step G a b) :
+theorem Step.reverse {a b : G.Dart} (h : Step G a b) :
     Step G b.symm a.symm := by
   refine ⟨?_, h.2.1.symm, ?_⟩
   · change G.degree b.fst = 2
@@ -83,12 +83,12 @@ noncomputable def continuation :
   left_inv a := by
     apply Subtype.ext
     change (advance G (advance G a).symm).symm = a.val
-    rw [(step_reverse G (advance_step G a.property)).advance_eq G]
+    rw [(Step.reverse G (advance_step G a.property)).advance_eq G]
     simp
   right_inv b := by
     apply Subtype.ext
     change advance G (advance G b.val.symm).symm = b.val
-    simpa using (step_reverse G (advance_step G
+    simpa using (Step.reverse G (advance_step G
       (show G.degree b.val.symm.snd = 2 from b.property))).advance_eq G
 
 /-- Every forward orbit hits a vertex of degree at least three. In a putative
@@ -107,8 +107,8 @@ theorem advance_hits_branch (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
   have hinj : Injective next := by
     intro b c h
     apply Subtype.ext
-    have he := step_unique G (step_reverse G (hstep b))
-      (step_reverse G (h ▸ hstep c))
+    have he := step_unique G (Step.reverse G (hstep b))
+      (Step.reverse G (h ▸ hstep c))
     simpa using congrArg SimpleGraph.Dart.symm he
   have hsurj := Finite.surjective_of_injective hinj
   let tails (v : V) := ∃ b : Trapped, b.val.fst = v
