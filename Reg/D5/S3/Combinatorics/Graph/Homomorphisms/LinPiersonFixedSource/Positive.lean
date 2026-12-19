@@ -85,10 +85,10 @@ private def family (t : ℕ) (h : HasSpanningFamily (bipartiteSource t)) :
     obtain ⟨p, hp⟩ := hExists
     exact ⟨(), H p, empty t, fun he => hp (he.trans (empty_zero t))⟩
 
-private def family_eight : Registration (arena 3) (HasSpanningFamily (bipartiteSource 3)) :=
+def family_eight : Registration (arena 3) (HasSpanningFamily (bipartiteSource 3)) :=
   family 3 hasSpanningFamily_eight
 
-private def family_nine : Registration (arena 4) (HasSpanningFamily (bipartiteSource 4)) :=
+def family_nine : Registration (arena 4) (HasSpanningFamily (bipartiteSource 4)) :=
   family 4 hasSpanningFamily_nine
 
 local macro "bindSpanning% " order:term:max unit:str familyName:str familyProof:term:max : term =>

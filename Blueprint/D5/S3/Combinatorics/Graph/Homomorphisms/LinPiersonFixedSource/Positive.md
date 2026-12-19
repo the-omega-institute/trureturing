@@ -1,10 +1,30 @@
-# Fixed-source spanning families at orders eight and nine
+# Lin–Pierson Question 4.3.6
 
 ## Abstract
 
-A disjoint edge and complete bipartite graph supply spanning families at orders eight and nine.
+Fixed-source spanning exists at orders eight and nine and is impossible from order ten.
 
-**Theorem 1.1 (Order eight).**
+**Theorem 1.1 (Fixed-source spanning at orders eight through eleven).**
+
+$$(\exists G : \operatorname{LoopedGraph}\left(\operatorname{Fin}\left(8\right)\right), \operatorname{HasSpanningFamily}\left(G\right)) \land (\exists G : \operatorname{LoopedGraph}\left(\operatorname{Fin}\left(9\right)\right), \operatorname{HasSpanningFamily}\left(G\right)) \land (\forall n : \mathbb{N}, G : \operatorname{LoopedGraph}\left(\operatorname{Fin}\left(n\right)\right), 10 \le n \longrightarrow \neg \operatorname{HasSpanningFamily}\left(G\right))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/lin-pierson-2025-fixed-source-h-chromatic-bases` (proved) by `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lin-pierson-2025-fixed-source-h-chromatic-bases","declaration_gid":"D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.result","resolution_kind":"proved"} -->
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Shao Yuan Lin; Laura Pierson (2025). *Distinguishability and linear independence for H-chromatic symmetric functions*. DOI: [10.48550/arXiv.2511.08665](https://doi.org/10.48550/arXiv.2511.08665). URL: <https://arxiv.org/abs/2511.08665v1>.
+
+*Commentary.*
+
+Question 4.3.6 asks for one source and a partition-indexed family of targets at each order from eight through eleven. The source and each target have the same order, with symmetric adjacency and permitted loops.
+
+At orders eight and nine a disjoint edge and a complete bipartite component give the sources below. The two-block obstruction rules out every source at orders ten and eleven and at every larger order.
+
+**Theorem 1.2 (Order eight).**
 
 $$\operatorname{HasSpanningFamily}\left(\operatorname{bipartiteSource}\left(3\right)\right)$$
 
@@ -18,7 +38,7 @@ $$\operatorname{HasSpanningFamily}\left(\operatorname{bipartiteSource}\left(3\ri
 
 The source has a disjoint edge and a complete bipartite component with three vertices on one side. The loop-permitted targets have the same order as the source.
 
-**Theorem 1.2 (Order nine).**
+**Theorem 1.3 (Order nine).**
 
 $$\operatorname{HasSpanningFamily}\left(\operatorname{bipartiteSource}\left(4\right)\right)$$
 
@@ -42,4 +62,6 @@ The diagonal counts agree with the corresponding blocks of the tabulated matrice
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.hasSpanningFamily_eight`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.hasSpanningFamily_nine`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.result`
 - Dependency: [D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource](../LinPiersonFixedSource.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/TwoBlockObstruction](TwoBlockObstruction.md)

@@ -93,7 +93,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonFixedSource
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "arg"]
       stateBinder := 2
