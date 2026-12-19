@@ -45,7 +45,7 @@ private theorem square_completion (x y b u w v t : ℝ)
 
 /-- The quadratic form of [[1,x+iy],[x−iy,b]] on a spinor with
 components p+iq and r+is. In particular, at e₀ its value is 1. -/
-def form (x y b p q r s : ℝ) : ℝ :=
+noncomputable def form (x y b p q r s : ℝ) : ℝ :=
   RT.PivotDisk.quad 1 b x y p q r s
 
 private theorem positive_on_spinors (x y b : ℝ) (hd : 0 < b-x^2-y^2)
@@ -145,7 +145,7 @@ private theorem exact_rank_three_line_fiber
 
 abbrev SpinorCoordinates := ℝ × ℝ × ℝ × ℝ
 
-def intensity (x y b : ℝ) (c : SpinorCoordinates) : ℝ :=
+noncomputable def intensity (x y b : ℝ) (c : SpinorCoordinates) : ℝ :=
   form x y b c.1 c.2.1 c.2.2.1 c.2.2.2
 
 private theorem intensity_along_line (x y b u w v t : ℝ) (c : SpinorCoordinates)
@@ -201,7 +201,10 @@ noncomputable def fullMetricFiberEquiv {ι : Type*}
       {q : ℝ × ℝ × ℝ //
         (∀ i, intensity q.1 q.2.1 q.2.2 (c i) = intensity x y b (c i)) ∧
           q.2.2-q.1^2-q.2.1^2 = D} := by
-  let f : {t : ℝ // detAt x y b u w v t = D} → _ := fun t =>
+  let f : {t : ℝ // detAt x y b u w v t = D} →
+      {q : ℝ × ℝ × ℝ //
+        (∀ i, intensity q.1 q.2.1 q.2.2 (c i) = intensity x y b (c i)) ∧
+          q.2.2-q.1^2-q.2.1^2 = D} := fun t =>
     ⟨(x+t*u, y+t*w, b+t*v),
       fun i => intensity_along_line x y b u w v t (c i) (hi i), t.property⟩
   apply Equiv.ofBijective f
