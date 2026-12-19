@@ -1,21 +1,21 @@
-# Three anchor triangles determine the locked recovery gauge
+# Anchored triangle products determine the Gram gauge
 
 ## Abstract
 
-Three anchor triangles determine the locked recovery gauge
+Anchored triangle products determine the Gram gauge
 
-**Theorem 1.1 (Three root-free tests are equivalent to one gauge matching all sixteen entries).**
+**Theorem 1.1 (Root-free anchor tests are equivalent to one gauge).**
 
-Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.three_rootfree_metric_triangles`
+Lean statement: `D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.unnormalized_anchor_iff_gauge`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.three_rootfree_metric_triangles` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.unnormalized_anchor_iff_gauge` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Fix one reconstructed positive metric with its actual diagonal intensities, strict nonzero edges and matching moduli. Cross-multiplication in an anchor triangle cancels every normalization root. Construct each unit gauge value from the actual anchor-edge ratio. The three oriented tests force every remaining entry simultaneously; the reverse implication follows by canceling the gauge around a triangle. The result does not construct the positive metric or verify RT channel stationarity.
+Take two Hermitian tables, positive normalization scales whose squares are the metric table diagonal, unit target diagonal, matching normalized moduli and a nonzero anchor row. Cross-multiplication cancels every normalization root. The anchor-edge ratios give the unit gauge, and the anchored triangle equalities determine every entry, including zero off-anchor edges. For four labels, the three unordered pairs of distinct nonanchor labels suffice. Diagonal and modulus equalities handle repeated labels and Hermitian conjugation reverses the remaining pairs.
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.three_rootfree_metric_triangles`
+- Truth anchor: `D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.unnormalized_anchor_iff_gauge`
