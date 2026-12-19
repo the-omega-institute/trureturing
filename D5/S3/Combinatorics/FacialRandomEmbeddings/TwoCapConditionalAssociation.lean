@@ -6,10 +6,6 @@ import Mathlib.Tactic.Linarith
 namespace TwoCapConditionalAssociation
 variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
-omit [LinearOrder F] [IsStrictOrderedRing F] in
-theorem two_survivor_numerator (K C μ M : F) :
-    M*(K+2*C*μ+M)-(C*μ+M)^2 = K*M-C^2*μ^2 := by ring
-
 /-- On conditioning only zeros, the least favorable singleton test is attained
 with exactly two sites remaining. Conditioning a one leaves no joint occupancy. -/
 theorem two_survivor_controls_zero_conditionings (K C μ M : F)
@@ -53,12 +49,6 @@ theorem endpoint_ratio_optimizer (l h : F) (hl : 0 < l) (hlh : l ≤ h) :
   field_simp [hd.ne']
   ring
 
-theorem two_survivor_fails_if_zero_mass_above_single_square (K C μ M : F)
-    (hm : μ^2 ≤ M) (hμ : 0 < μ) (hK : C^2 < K) : C^2*μ^2 < K*M := by
-  have hk : 0 < K := (sq_nonneg C).trans_lt hK
-  have hs : 0 < μ^2 := sq_pos_of_pos hμ
-  exact (mul_lt_mul_of_pos_right hK hs).trans_le (mul_le_mul_of_nonneg_left hm hk.le)
-
 theorem uniform_box_cna_sign_iff (K C l h : F) (hK : 0 ≤ K)
     (hl : 0 < l) (hlh : l ≤ h) :
     (∀ μ M : F, M ≤ (l+h)*μ-l*h → K*M ≤ C^2*μ^2) ↔
@@ -68,14 +58,21 @@ theorem uniform_box_cna_sign_iff (K C l h : F) (hK : 0 ≤ K)
   have hp : 0 < 4*l*h := mul_pos (mul_pos (by norm_num) hl) hh
   constructor
   · intro H
-    let μ := 2*l*h/(l+h)
+    let a := l/(l+h)
+    let μ := (1-a)*l+a*h
+    let M := (1-a)*l^2+a*h^2
+    obtain ⟨_, hM, hRatio⟩ := endpoint_ratio_optimizer l h hl hlh
+    change M = l*h at hM
+    change 4*l*h*M = (l+h)^2*μ^2 at hRatio
     have he : (l+h)*μ = 2*l*h := by
-      dsimp [μ]
+      dsimp [μ,a]
       field_simp [hd.ne']
+      ring
     have hc : l*h ≤ (l+h)*μ-l*h := by rw [he]; linarith
     have hi := mul_le_mul_of_nonneg_right (H μ (l*h) hc) (sq_nonneg (l+h))
     have hs : (l+h)^2*μ^2=(2*l*h)^2 := by
-      rw [← mul_pow,he]
+      rw [← hRatio,hM]
+      ring
     apply le_of_mul_le_mul_right _ (mul_pos hl hh)
     calc
       (K*(l+h)^2)*(l*h) = (K*(l*h))*(l+h)^2 := by ring
@@ -95,9 +92,7 @@ theorem uniform_box_cna_sign_iff (K C l h : F) (hK : 0 ≤ K)
       _ = (4*l*h)*(C^2*μ^2) := by ring
 
 #print axioms uniform_box_cna_sign_iff
-#print axioms two_survivor_numerator
 #print axioms two_survivor_controls_zero_conditionings
 #print axioms box_moment_ratio
 #print axioms endpoint_ratio_optimizer
-#print axioms two_survivor_fails_if_zero_mass_above_single_square
 end TwoCapConditionalAssociation
