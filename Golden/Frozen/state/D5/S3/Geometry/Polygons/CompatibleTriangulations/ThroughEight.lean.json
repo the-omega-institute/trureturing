@@ -1,0 +1,1 @@
+{"statement_id":"sha256:f250e900b87c4522ee001a016899e315f11c70b0574080d1471a552effe0f5e0","declarations":[{"declaration_name_key":"ns(ns(n0,24:CompatibleTriangulations),24:compatible_through_eight)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

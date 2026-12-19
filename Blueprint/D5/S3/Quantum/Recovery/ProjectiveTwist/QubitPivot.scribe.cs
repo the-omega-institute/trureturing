@@ -1,0 +1,15 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.ProjectiveTwist;
+
+internal sealed class QubitPivotDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "One oriented triangle transports physical qubit phase data",
+        H("One oriented triangle transports physical qubit phase data"), Blocks(
+            Describe.Lean(DescribeId.Create("rt-qubit-pivot-full-triangle-readout"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.full_triangle_readout"),
+                H("One maximal pivot and all pair probabilities give every ordered triangle"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The input consists of two actual families of normalized complex two-component spinors. Equal squared overlaps give equal real Bloch Gram matrices. A mixed three-by-three minor factors as sixteen times the product of the two imaginary Bargmann cycles. Therefore matching one oriented triangle with maximal principal minor supplies all the other imaginary parts; when the maximal minor vanishes the two families have real triangles. In both cases the frozen Pauli-projector Bargmann formula fixes the real parts from the pair table. This includes orthogonal pairs. At fixed pair data and a nonzero maximal pivot, determinant multiplication and the inequality between the squared principal determinants bound the absolute transport multiplier by one."))), DescribeRole.Theorem))));
+}
