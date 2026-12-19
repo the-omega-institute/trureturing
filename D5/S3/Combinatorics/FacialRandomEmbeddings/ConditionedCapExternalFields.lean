@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Exhausting all but two cap coordinates creates exact positive conditional association robust to arbitrary positive activities. -/
+import D5.S3.Combinatorics.FacialRandomEmbeddings.ExchangeableCapExtension
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Rat.Lemmas
@@ -78,6 +79,52 @@ theorem no_attraction_at_two (x y : ℚ) :
   unfold zeroWeight twoWeight oneWeight
   ring
 
+open ExchangeableCapExtension (literalMaskCount literalMaskCount_div_scale)
+
+private noncomputable def normalizedLiteralCount {n : ℕ} (R S : Finset (Fin (n + 2))) : ℚ :=
+  (literalMaskCount R S : ℚ) / (18 ^ R.card * 8 ^ (n + 2 - R.card - 2))
+
+private def countAt (m : ℚ) : ℕ → ℚ
+  | 0 => zeroWeight m
+  | 1 => oneWeight m
+  | 2 => twoWeight
+  | _ => 0
+
+private theorem normalizedLiteralCount_eq {n : ℕ} (R S : Finset (Fin (n + 2)))
+    (hd : Disjoint R S) (hR : 2 ≤ R.card) (hm : 3 ≤ n + 2 - R.card) :
+    normalizedLiteralCount R S = countAt (↑(n + 2 - R.card : ℕ)) S.card := by
+  have h := literalMaskCount_div_scale R S hd hR hm
+  apply Rat.cast_injective (α := ℝ)
+  generalize S.card = k at h ⊢
+  rcases k with _ | _ | _ | k <;>
+    simpa [normalizedLiteralCount, countAt, zeroWeight, oneWeight, twoWeight,
+      ExchangeableCapExtension.table, ExchangeableCapExtension.a,
+      ExchangeableCapExtension.b, ExchangeableCapExtension.c] using h
+
+/-- Conditioning all other free cap sites to be absent gives strict attraction
+for the two chosen sites on the original flag words at the retained-pin deficit. -/
+theorem literal_two_site_strict_response {n : ℕ} (R : Finset (Fin (n + 2)))
+    (hR : 2 ≤ R.card) (hm : 3 ≤ n + 2 - R.card)
+    {i j : Fin (n + 2)} (hi : i ∉ R) (hj : j ∉ R) (hij : i ≠ j)
+    (x y : ℚ) (hx : 0 < x) (hy : 0 < y) :
+    let u := normalizedLiteralCount R ∅
+    let v := y * normalizedLiteralCount R {j}
+    let w := x * normalizedLiteralCount R {i}
+    let z := x * y * normalizedLiteralCount R {i, j}
+    v / (u + v) < z / (w + z) := by
+  dsimp only
+  have hdij : Disjoint R ({i, j} : Finset _) :=
+    Finset.disjoint_insert_right.mpr ⟨hi, Finset.disjoint_singleton_right.mpr hj⟩
+  have hcij : ({i, j} : Finset (Fin (n + 2))).card = 2 := by
+    rw [Finset.card_insert_of_notMem (by simpa using hij), Finset.card_singleton]
+  rw [normalizedLiteralCount_eq R ∅ (Finset.disjoint_empty_right R) hR hm,
+    normalizedLiteralCount_eq R {j} (Finset.disjoint_singleton_right.mpr hj) hR hm,
+    normalizedLiteralCount_eq R {i} (Finset.disjoint_singleton_right.mpr hi) hR hm,
+    normalizedLiteralCount_eq R {i, j} hdij hR hm,
+    Finset.card_empty, Finset.card_singleton, Finset.card_singleton, hcij]
+  exact field_tilt_strict_response _ x y (by exact_mod_cast hm) hx hy
+
+#print axioms literal_two_site_strict_response
 #print axioms refined_table_counts
 #print axioms count_table_determinant
 #print axioms field_tilt_preserves_attraction
