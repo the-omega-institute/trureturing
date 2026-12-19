@@ -7,6 +7,7 @@ internal sealed class BundleMaximumDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.";
     private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
+    private static readonly LibraryNoteRef ExtremalCacti = LibraryNoteRef.Create("D5/L/Combinatorics/dossouoloryalghafrignonlonfoun2026extremalcacti");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "If some block misses a vertex of maximum old rooted count, the native incidence tree supplies a nontrivial branch that can be moved there. In a maximizing graph every block therefore meets a common vertex.",
@@ -38,7 +39,7 @@ internal sealed class BundleMaximumDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A finite connected edge-set cactus with no center admits another graph on the same vertex type preserving connectivity, the cactus condition and the cycle-length counts, with larger total."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-exists-maximizing-bundle"),
                 DeclarationHandle.Create(Prefix + "exists_maximizing_bundle"), H("An extremizer on the original carrier"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(ExtremalCacti),
                 Blocks(Paragraph(Text("If the finite carrier admits a graph with the prescribed cycle parameters, a bundle attains the maximum among all such graphs. The cactus paper gives its bundle reduction for a positive number of cycles in §3, Parts 1–2. <https://arxiv.org/pdf/2612.02504v1> Here the same-carrier statement follows from the native incidence cut and the strict comparison at a vertex of maximum rooted count."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-rooted-local"),
                 DeclarationHandle.Create(Prefix + "rooted_local"), H("Rooted count on a local graph"),
@@ -71,7 +72,7 @@ internal sealed class BundleMaximumDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-block-counts"),
                 DeclarationHandle.Create(Prefix + "block_counts"), H("Counts on induced blocks"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In a finite connected edge-set cactus, a cycle block supplies the standard cycle counts at its measured order, and a bridge supplies the two-vertex complete graph counts."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("In a finite connected edge-set cactus with every cycle of length k ≥ 3, fix a vertex belonging to every block. Each cycle block has rooted count 1 + choose(k,2) at that vertex and total count 1 + 2·choose(k,2). A bridge has rooted count two and total count three."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-exists-unique-block-at-vertex"),
                 DeclarationHandle.Create(Prefix + "existsUnique_block_at_vertex"), H("The unique noncentral block membership"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
@@ -90,7 +91,7 @@ internal sealed class BundleMaximumDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Let G be a connected edge-set cactus on a finite vertex type, with d cycles all of length k ≥ 3 and e bridges. Suppose r belongs to every block. For q = choose(k,2), the rooted count at r is the product 2^e(1+q)^d. The total equals this rooted count plus the sum of counts avoiding r within each block, namely e+dq. This specializes the general bundle count in Lemma 6 (G1), using the cycle counts of Lemma 8."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-maximum-value"),
                 DeclarationHandle.Create(Prefix + "maximumValue"), H("The maximum value"),
-                StatementSource.FromAuthor(Disp(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("maximumValue"))), [FormulaDsl.Id("k"), FormulaDsl.Id("d"), FormulaDsl.Id("e")]), Sp, Eq, Sp, Seq(Seq(Seq(new Formula.Power(D(2), FormulaDsl.Id("e")), Sp, Cdot, Sp, new Formula.Power(Parenthesized(Seq(D(1), Sp, Plus, Sp, new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("choose"))), [FormulaDsl.Id("k"), D(2)]))), FormulaDsl.Id("d"))), Sp, Plus, Sp, FormulaDsl.Id("e")), Sp, Plus, Sp, Seq(FormulaDsl.Id("d"), Sp, Cdot, Sp, new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("choose"))), [FormulaDsl.Id("k"), D(2)])))))), AssessedProvenance.FromRepo(Paper),
+                StatementSource.FromAuthor(Disp(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("maximumValue"))), [FormulaDsl.Id("k"), FormulaDsl.Id("d"), FormulaDsl.Id("e")]), Sp, Eq, Sp, Seq(Seq(Seq(new Formula.Power(D(2), FormulaDsl.Id("e")), Sp, Cdot, Sp, new Formula.Power(Parenthesized(Seq(D(1), Sp, Plus, Sp, new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("choose"))), [FormulaDsl.Id("k"), D(2)]))), FormulaDsl.Id("d"))), Sp, Plus, Sp, FormulaDsl.Id("e")), Sp, Plus, Sp, Seq(FormulaDsl.Id("d"), Sp, Cdot, Sp, new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("choose"))), [FormulaDsl.Id("k"), D(2)])))))), AssessedProvenance.FromRepo(ExtremalCacti),
                 Blocks(Paragraph(Text("For d cycles of length k and e bridges, the value is 2 to the power e times (1+choose(k,2)) to the power d, plus e and d times choose(k,2). The cactus paper gives this value as the common-length case of equation (2) in §3. <https://arxiv.org/pdf/2612.02504v1>"))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("cactus-bundle-value"),
                 DeclarationHandle.Create(Prefix + "bundle_value"), H("Total count of the bundle"),
