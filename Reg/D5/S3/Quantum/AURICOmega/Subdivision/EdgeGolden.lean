@@ -2,8 +2,8 @@ import D5.S3.Quantum.AURICOmega.Subdivision.EdgeGolden
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 import Mathlib.Algebra.Field.ULift
-import Mathlib.Algebra.Order.Ring.InjSurj
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.NumberTheory.Real.GoldenRatio
 
 /-! Source-realized audit of the classification at a root of `X ^ 2 + X - 1`. The registration
 reads the model value `a + b * lam₀` on the right of the equivalence as a function of the root
@@ -32,17 +32,13 @@ private instance liftedRealOrdered : IsStrictOrderedRing (ULift.{u} ℝ) :=
 private instance liftedRealCharZero : CharZero (ULift.{u} ℝ) :=
   ⟨fun m n h => by simpa only [ULift.ext_iff, ULift.down_natCast, Nat.cast_inj] using h⟩
 
-/-- The positive root `(sqrt 5 - 1) / 2` of `X ^ 2 + X - 1` over the reals. -/
+/-- The positive root `(sqrt 5 - 1) / 2 = goldenRatio - 1` of `X ^ 2 + X - 1` over the reals. -/
 private theorem golden_root : ((Real.sqrt 5 - 1) / 2) ^ 2 + (Real.sqrt 5 - 1) / 2 = 1 := by
-  have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  linear_combination h5 / 4
+  linear_combination Real.goldenRatio_sq
 
-/-- The root `(sqrt 5 - 1) / 2` is positive. -/
+/-- The root `(sqrt 5 - 1) / 2` is positive, since the golden ratio exceeds `1`. -/
 private theorem golden_pos : (0 : ℝ) < (Real.sqrt 5 - 1) / 2 := by
-  have : (1 : ℝ) < Real.sqrt 5 := by
-    rw [show (1 : ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
-    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  linarith
+  linarith [show (1 : ℝ) < (1 + Real.sqrt 5) / 2 from Real.one_lt_goldenRatio]
 
 /-- The lifted root solves `X ^ 2 + X - 1 = 0` in every universe. -/
 private theorem lifted_root : (ULift.up.{u} ((Real.sqrt 5 - 1) / 2)) ^ 2 +
@@ -89,6 +85,8 @@ private theorem rejected_law : ¬ arena.{u, v}.Law rejected.{v} := by
   have hbad' : (0 : ℝ) < -1 - (Real.sqrt 5 - 1) / 2 := hbad
   linarith [golden_pos]
 
+/-- The actual readout depends on the state: over the lifted rationals with `(a, b) = (0, 1)` it
+reads `0` at the state `0` and `1` at the state `1`. -/
 private theorem dependence : ObservationalDependence modelFamily.{v} actual.{v} := by
   intro _
   refine ⟨⟨ULift.{v} ℚ, inferInstance, 0, 1⟩, 0, 1, ?_⟩
