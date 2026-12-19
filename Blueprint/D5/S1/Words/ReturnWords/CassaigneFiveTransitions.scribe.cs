@@ -9,7 +9,7 @@ internal sealed class CassaigneFiveTransitionsDocument : IScribeDocumentDefiniti
         H("An obstruction for nine deletions"),
         Blocks(
             Paragraph(Text(
-                "Each level consists of a scale and three gaps. Each gap is between one and two times the scale and their sum is at most four times the scale. The scale is nondecreasing and grows by at most a factor of two in one step. Deletion of the first or second visit merges two adjacent gaps and bounds the old sum plus the new scale by five times the old scale. Deletion of the third visit keeps the first two gaps and increases the third by at least the old scale.")),
+                "Each level consists of a scale and three gaps. Each gap is between one and two times the scale and their sum is at most four times the scale. The scale is nondecreasing and grows by at most a factor of two in one step. Deletion of the first visit merges the old first two gaps into the new first gap and copies the old third gap into the new second gap. Deletion of the second visit keeps the first gap and merges the old last two into the new second gap. In both cases the old sum plus the new scale is at most five times the old scale. Deletion of the third visit keeps the first two gaps and increases the third by at least the old scale.")),
             Describe.Lean(
                 DescribeId.Create("nine-impossible"),
                 DeclarationHandle.Create("D5/S1/Words/ReturnWords/CassaigneFiveTransitions.nine_impossible"),
