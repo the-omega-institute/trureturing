@@ -84,7 +84,7 @@ private theorem main_term_increment_upper {a u v : ℝ} (hu : 0 < u) (huv : u �
   rw [hcancel] at h
   nlinarith only [h]
 
-private theorem interval_count_upper :
+theorem interval_count_upper :
     ∃ U D : ℝ, 1 < U ∧ 0 ≤ D ∧
       ∀ u v : ℝ, U ≤ u → u ≤ v →
         (Zeta23.Ncount u v : ℝ) ≤
@@ -440,7 +440,7 @@ private theorem local_radius {b c A m η : ℝ} (hb : 0 < b) (hc : 0 < c) (hA : 
     convert hdiv using 1
     field_simp
 
-private theorem uncovered_mass {α ι : Type*} [MeasurableSpace α] (ν : Measure α)
+theorem uncovered_mass {α ι : Type*} [MeasurableSpace α] (ν : Measure α)
     (core : Set α) (sites : Finset ι) (window : ι → Set α)
     {M a : ℝ} (hM : 0 ≤ M)
     (hcore : ENNReal.ofReal M ≤ ν core)

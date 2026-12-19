@@ -149,10 +149,10 @@ private theorem logarithmic_mesh (S : Set ℝ) {anchor H R d : ℝ}
     exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 
-private noncomputable def sectorTime (a B u : ℝ) : ℝ :=
+noncomputable def sectorTime (a B u : ℝ) : ℝ :=
   a * Real.sqrt (1 + B^2 * u⁻¹ ^ 2)
 
-private noncomputable def sectorCost (a B u v : ℝ) : ℝ :=
+noncomputable def sectorCost (a B u v : ℝ) : ℝ :=
   |sectorTime a B u - sectorTime a B v| / max (sectorTime a B u) (sectorTime a B v)
 
 private theorem sectorCost_le_inv_sq_diff {a B u v : ℝ} (ha : 0 < a) :
