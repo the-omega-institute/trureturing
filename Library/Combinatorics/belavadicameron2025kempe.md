@@ -24,8 +24,9 @@ these swaps. The forbidden-subgraph condition concerns induced copies.
 
 The Introduction gives the definitions and restricts the graphs to finite
 simple graphs on page 1. Section 4, Question 1 on page 10 asks whether a
-single constant works for every (k)-colorable (H)-free graph when (H)
-is (C_4) or (3K_1).
+single constant works for every $k$-colorable $H$-free graph when $H$
+is $C_4$ or $3K_1$.
 [Page 1](https://arxiv.org/pdf/2512.00695v1#page=1) ·
 [Page 10](https://arxiv.org/pdf/2512.00695v1#page=10) ·
+[Version 1](https://arxiv.org/abs/2512.00695v1) ·
 [DOI](https://doi.org/10.48550/arXiv.2512.00695)

@@ -6,7 +6,7 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/belavadicameron2025kempe");
+        LibraryNoteRef.Create("D5/L/Combinatorics/belavadicameron2025kempe");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Belavadi and Cameron's C4-free branch has counterexamples for every palette slack.",
@@ -18,7 +18,7 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "The C₄ branch of Question 1 on page 10 asks for one nonnegative integer c " +
                     "such that every pair of proper colorings from a palette of size k + c is " +
-                    "Kempe equivalent on every finite k-colorable graph with no induced C₄. " +
+                    "Kempe equivalent on every finite k-colorable graph with no induced C₄ for positive k. " +
                     "A proper coloring can leave labels unused."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("counterexample"),
                 DeclarationHandle.Create(Prefix + "counterexample"),

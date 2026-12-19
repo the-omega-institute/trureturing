@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.Claim`
 
 *Commentary.*
 
-The C₄ branch of Question 1 on page 10 asks for one nonnegative integer c such that every pair of proper colorings from a palette of size k + c is Kempe equivalent on every finite k-colorable graph with no induced C₄. A proper coloring can leave labels unused.
+The C₄ branch of Question 1 on page 10 asks for one nonnegative integer c such that every pair of proper colorings from a palette of size k + c is Kempe equivalent on every finite k-colorable graph with no induced C₄ for positive k. A proper coloring can leave labels unused.
 
 **Theorem 1.2 (Three-colorable graphs with separated colorings for arbitrary slack).**
 

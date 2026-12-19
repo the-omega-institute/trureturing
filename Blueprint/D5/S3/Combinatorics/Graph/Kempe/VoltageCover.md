@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Prime cyclic covers exclude four-cycles and preserve connected restrictions with closed trails.
+Prime cyclic covers exclude four-cycles and connect lifts over closed trails.
 
 **Theorem 1.1 (A prime-fold cover with connected lifts of cyclic restrictions).**
 

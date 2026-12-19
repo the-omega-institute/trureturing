@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Paths]
    utility: none
-   digest: Prime cyclic covers exclude four-cycles and preserve connected restrictions with a nonempty closed trail. -/
+   digest: Prime cyclic covers exclude four-cycles and connect lifts over closed trails. -/
 
 import D5.S3.Combinatorics.Graph.CutComplex.CutShelling
 import D5.S3.ConceptDynamics.GraphColoring.GraphCoverDomination
@@ -12,9 +12,8 @@ import Mathlib.Combinatorics.Colex
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Prime.Infinite
-import Mathlib.Tactic.Ring
 
-/-! A prime cyclic voltage cover with a uniform condition for connectivity above induced subgraphs. -/
+/-! Prime cyclic voltage covers and connectivity above induced subgraphs. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

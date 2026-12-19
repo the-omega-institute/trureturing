@@ -36,9 +36,11 @@ private def pairHom {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
   toFun := pairVertex i j
   map_rel' := by
     intro a b h
-    fin_cases a <;> fin_cases b <;>
-      simp_all [cycleGraph_adj, pairVertex, base, ne_comm]
-    all_goals exact (show ¬ _ by decide) h
+    fin_cases a <;> fin_cases b
+    all_goals
+      first
+      | exact False.elim ((by decide : ¬ (cycleGraph 6).Adj _ _) h)
+      | simp [pairVertex, base, hij, Ne.symm hij]
 
 private theorem pairHom_injective {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
     Injective (pairHom hij) := by
@@ -125,7 +127,7 @@ theorem counterexample (c : ℕ) :
 
 /-- The assertion that one palette slack works for every finite induced-C4-free graph. -/
 def Claim : Prop :=
-  ∃ c : ℕ, ∀ (k : ℕ) (V : Type) [Finite V] (G : SimpleGraph V),
+  ∃ c : ℕ, ∀ (k : ℕ), 0 < k → ∀ (V : Type) [Finite V] (G : SimpleGraph V),
     G.Colorable k → ¬ (cycleGraph 4).IsIndContained G →
       ∀ C D : G.Coloring (Fin (k + c)), Equivalent C D
 
@@ -133,6 +135,6 @@ def Claim : Prop :=
 theorem result : ¬ Claim := by
   rintro ⟨c, h⟩
   obtain ⟨k, hk, V, finiteV, G, h3, hfour, C, D, hCD⟩ := counterexample c
-  exact hCD (h k V G (h3.mono hk) (fun he => hfour he.isContained) C D)
+  exact hCD (h k (by omega) V G (h3.mono hk) (fun he => hfour he.isContained) C D)
 
 end D5.S3.Combinatorics.Graph.Kempe
