@@ -17,7 +17,7 @@ namespace CostTransport.GlobalSurvivalQuantization
 open MeasureTheory Set Filter CostTransport.ReciprocalMomentCorrection
 open scoped NNReal
 
-/-- Survival at threshold `t` for a uniform transition time on the interval ending at `w`. -/
+/-- For `t ≥ 0` and `w > 0`, survival at threshold `t` for a uniform time on `[0, w]`. -/
 noncomputable def kernel (t w : ℝ) : ℝ := max (1 - t / w) 0
 
 private theorem kernel_measurable (t : ℝ) : Measurable (kernel t) :=

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The best uniform correction for an atomic reference law has finite primal and dual certificates.
+The best uniform correction for a finite atomic reference measure has finite primal and dual certificates.
 
 **Theorem 1.1 (Exact epigraph on the threshold grid).**
 

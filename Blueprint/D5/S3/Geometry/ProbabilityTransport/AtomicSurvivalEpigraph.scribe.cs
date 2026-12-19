@@ -7,7 +7,7 @@ internal sealed class AtomicSurvivalEpigraphDocument : IScribeDocumentDefinition
     private const string Gid = "D5/S3/Geometry/ProbabilityTransport/AtomicSurvivalEpigraph";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The best uniform correction for an atomic reference law has finite primal and dual certificates.",
+        "The best uniform correction for a finite atomic reference measure has finite primal and dual certificates.",
         H("Finite optimization of atomic survival correction"),
         Blocks(
             Describe.Lean(DescribeId.Create("atomic-sup-epigraph"),
