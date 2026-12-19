@@ -54,38 +54,6 @@ private theorem six_pair_weighted_margin (t : ℝ) (h₁ : 1 < t)
   · linarith
   · linarith
 
-structure CubicCoeff where
-  a : ℤ
-  b : ℤ
-  c : ℤ
-
-def CubicCoeff.eval (p : CubicCoeff) (x : ℝ) : ℝ :=
-  p.a + p.b * x + p.c * x^2
-
-def CubicCoeff.mul (p q : CubicCoeff) : CubicCoeff :=
-  let u := p.b*q.c + p.c*q.b
-  let v := p.c*q.c
-  ⟨p.a*q.a+u-v, p.a*q.b+p.b*q.a-u+2*v, p.a*q.c+p.b*q.b+p.c*q.a-u⟩
-
-private theorem eval_reduced_mul (x : ℝ) (h : x^3 = 1-x-x^2) (p q : CubicCoeff) :
-    (p.mul q).eval x = p.eval x * q.eval x := by
-  have h₄ : x^4 = -1 + 2*x := by
-    calc
-      x^4 = x * x^3 := by ring
-      _ = x * (1-x-x^2) := by rw [h]
-      _ = x - x^2 - x^3 := by ring
-      _ = -1 + 2*x := by rw [h]; ring
-  have e : p.eval x * q.eval x =
-      (p.a : ℝ)*q.a + (p.a*q.b+p.b*q.a : ℝ)*x +
-      (p.a*q.c+p.b*q.b+p.c*q.a : ℝ)*x^2 +
-      (p.b*q.c+p.c*q.b : ℝ)*x^3 + (p.c : ℝ)*q.c*x^4 := by
-    unfold CubicCoeff.eval
-    ring
-  rw [e, h, h₄]
-  unfold CubicCoeff.eval CubicCoeff.mul
-  push_cast
-  ring
-
 noncomputable def positiveRoot (a b c d : ℝ) : ℝ :=
   (a + d + Real.sqrt ((a-d)^2 + 4*b*c)) / 2
 
