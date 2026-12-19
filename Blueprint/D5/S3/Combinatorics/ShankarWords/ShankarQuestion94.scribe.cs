@@ -58,6 +58,9 @@ internal sealed class ShankarQuestion94Document : IScribeDocumentDefinition
                         + "triples with those readouts. After forgetting the readout constraints, "
                         + "both maps are the original projection and insertion. The equivalence "
                         + "includes empty fibers and the triple of empty paths at k = 0."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("shankar-2026-question-9-4"),
+                    ResolutionKind.Proved))),
         anchors: [Anchor.ParseCanonical("lit/shankar2026canon")]));
 }

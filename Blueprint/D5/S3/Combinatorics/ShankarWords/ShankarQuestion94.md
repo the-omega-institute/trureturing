@@ -38,6 +38,10 @@ Lean statement: `D5/S3/Combinatorics/ShankarWords/ShankarQuestion94.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/ShankarWords/ShankarQuestion94.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/shankar-2026-question-9-4` (proved) by `D5/S3/Combinatorics/ShankarWords/ShankarQuestion94.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"shankar-2026-question-9-4","declaration_gid":"D5/S3/Combinatorics/ShankarWords/ShankarQuestion94.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Umesh Shankar (2026). *Avoiding patterns with three distinct letters in Canon permutations*. DOI: [10.48550/arXiv.2608.30002](https://doi.org/10.48550/arXiv.2608.30002). URL: <https://arxiv.org/abs/2608.30002v2>.
