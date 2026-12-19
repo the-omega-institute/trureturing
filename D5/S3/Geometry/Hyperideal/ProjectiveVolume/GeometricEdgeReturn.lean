@@ -73,12 +73,6 @@ theorem phase_tau : phase (2*Real.pi)=1 := by
   rw [h]
   simpa [mul_comm,mul_left_comm,mul_assoc] using Complex.exp_two_pi_mul_I
 
-def phaseRun (θ : List ℝ) : ℂ := (θ.map phase).prod
-theorem phaseRun_eq (θ : List ℝ) : phaseRun θ=phase θ.sum := by
-  induction θ with
-  | nil => simp [phaseRun, phase_zero]
-  | cons a l ih => simp [phaseRun, ← ih, phase_add]
-
 def follow (f : List (ℂ →ₗ[ℝ] ℂ)) (z : ℂ) :=
   f.foldl (fun z L => L z) z
 

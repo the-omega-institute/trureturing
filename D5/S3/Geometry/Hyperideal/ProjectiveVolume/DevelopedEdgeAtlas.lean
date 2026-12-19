@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: Single winding and exact local seam fibers certify an embedded developed chart. -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Order.Filter.Finite
 import Mathlib.Tactic.Linarith
@@ -143,9 +143,7 @@ theorem truncation_cap_sign (rho z z₀ : ℝ) :
     (0 ≤ -(cosh rho*cosh z)*sinh z₀ + (cosh rho*sinh z)*cosh z₀) ↔ z₀ ≤ z := by
   have h : -(cosh rho*cosh z)*sinh z₀ + (cosh rho*sinh z)*cosh z₀ =
       cosh rho * sinh (z-z₀) := by rw [sinh_sub]; ring
-  rw [h, mul_nonneg_iff_of_pos_left (cosh_pos rho), Real.sinh_eq, div_nonneg_iff]
-  norm_num [sub_nonneg, Real.exp_le_exp]
-  constructor <;> intro hz <;> linarith
+  rw [h, mul_nonneg_iff_of_pos_left (cosh_pos rho), Real.sinh_nonneg_iff, sub_nonneg]
 
 #print axioms truncation_cap_sign
 

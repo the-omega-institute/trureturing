@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: Exact radial clearance of inactive spacelike supports and a uniform bound on a physical edge interval. -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -14,26 +14,11 @@ import Mathlib.Tactic.Linarith
 namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.PhysicalSupportClearance
 open Real
 
-private theorem sinh_nn {x : ℝ} (h : 0 ≤ x) : 0 ≤ sinh x := by
-  rw [Real.sinh_eq]
-  exact div_nonneg (sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))) (by norm_num)
-
-private theorem sinh_pp {x : ℝ} (h : 0 < x) : 0 < sinh x := by
-  rw [Real.sinh_eq]
-  exact div_pos (sub_pos.mpr (Real.exp_lt_exp.mpr (by linarith))) (by norm_num)
-
-private theorem cosh_ge_one (x : ℝ) : 1 ≤ cosh x := by
-  have h := Real.cosh_sq x
-  have p := Real.cosh_pos x
-  by_contra! q
-  have := mul_pos (sub_pos.mpr q) (show 0 < 1+cosh x by linarith)
-  nlinarith only [this, h, sq_nonneg (sinh x)]
-
 /-- The coefficient of the point-normal pairing on the worst radial ray
 is positive exactly before the radius reaches the spacelike support. -/
 theorem sharp_radial_cutoff (h r : ℝ) (hh : 0 < h) (hr : 0 ≤ r) :
     0 < h*cosh r - sqrt (1+h^2)*sinh r ↔ sinh r < h := by
-  have hs : 0 ≤ sinh r := sinh_nn hr
+  have hs : 0 ≤ sinh r := Real.sinh_nonneg_iff.mpr hr
   have hc := cosh_pos r
   have ht : 0 ≤ sqrt (1+h^2) := sqrt_nonneg _
   have hsq : (sqrt (1+h^2))^2 = 1+h^2 := sq_sqrt (by positivity)
@@ -59,7 +44,7 @@ theorem sharp_radial_cutoff (h r : ℝ) (hh : 0 < h) (hr : 0 ≤ r) :
 theorem all_supported_radial_rays (h r a : ℝ) (hh : 0 < h) (hr : 0 ≤ r)
     (ha : -sqrt (1+h^2) ≤ a) (hcut : sinh r < h) :
     0 < h*cosh r + a*sinh r := by
-  have hs : 0 ≤ sinh r := sinh_nn hr
+  have hs : 0 ≤ sinh r := Real.sinh_nonneg_iff.mpr hr
   have hc := (sharp_radial_cutoff h r hh hr).2 hcut
   have := mul_le_mul_of_nonneg_right ha hs
   linarith
@@ -111,15 +96,15 @@ theorem interpolated_margin (m h₀ h₁ u v : ℝ)
     (hm : 0 ≤ m) (h₀m : m ≤ h₀) (h₁m : m ≤ h₁) (hu : 0 ≤ u) (hv : 0 ≤ v)
     (hL : 0 < u+v) :
     m / cosh ((u+v)/2) ≤ (sinh v*h₀+sinh u*h₁)/sinh (u+v) := by
-  have a : 0 ≤ sinh u := sinh_nn hu
-  have b : 0 ≤ sinh v := sinh_nn hv
-  have c : 0 < sinh (u+v) := sinh_pp hL
+  have a : 0 ≤ sinh u := Real.sinh_nonneg_iff.mpr hu
+  have b : 0 ≤ sinh v := Real.sinh_nonneg_iff.mpr hv
+  have c : 0 < sinh (u+v) := Real.sinh_pos_iff.mpr hL
   have d : 0 < cosh ((u+v)/2) := cosh_pos _
   have k := add_le_add (mul_le_mul_of_nonneg_left h₀m b) (mul_le_mul_of_nonneg_left h₁m a)
   have half : (u+v)/2 + (u+v)/2 = u+v := by ring
   have halfo : 0 < sinh ((u+v)/2) := by
     have hp : 0 < (u+v)/2 := by linarith
-    exact sinh_pp hp
+    exact Real.sinh_pos_iff.mpr hp
   have su : sinh ((u+v)/2+(u-v)/2) = sinh u := by congr 1; ring
   have sv : sinh ((u+v)/2-(u-v)/2) = sinh v := by congr 1; ring
   rw [sinh_add] at su
@@ -129,7 +114,7 @@ theorem interpolated_margin (m h₀ h₁ u v : ℝ)
     calc
       sinh (u+v) = sinh ((u+v)/2+(u+v)/2) := by rw [half]
       _ = _ := by rw [sinh_add]; ring
-  have lo := cosh_ge_one ((u-v)/2)
+  have lo := Real.one_le_cosh ((u-v)/2)
   have le : 2 * sinh ((u+v)/2) * m ≤ sinh v*h₀+sinh u*h₁ := by
     have hnm := mul_nonneg (mul_nonneg (by norm_num : 0 ≤ (2:ℝ)) halfo.le) hm
     have hmul := mul_le_mul_of_nonneg_left lo hnm
@@ -144,7 +129,7 @@ theorem interpolated_margin (m h₀ h₁ u v : ℝ)
 /-- Equal endpoint supports attain the interval bound exactly at midpoint. -/
 theorem midpoint_attains (m a : ℝ) (ha : 0 < a) :
     (sinh a*m+sinh a*m)/sinh (a+a) = m/cosh a := by
-  have hp : 0 < sinh a := sinh_pp ha
+  have hp : 0 < sinh a := Real.sinh_pos_iff.mpr ha
   have hc : 0 < cosh a := cosh_pos _
   rw [sinh_add]
   have hd : sinh a * cosh a + cosh a * sinh a ≠ 0 := by
