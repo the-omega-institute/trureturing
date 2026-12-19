@@ -1,7 +1,7 @@
-/- GID: D5 / S3 / Weil / ZetaTail / TailQuarterJointSites
+/- GID: D5/S3/Weil/ZetaTail/TailQuarterJointSites
    generality: I
-   mirror - B: D5 / B / S3 / Weil / ZetaTail / TailQuarterJointSites
-   mirror - E: none(waiver:noncomputational - measure - construction)
+   mirror-B: D5/B/S3/Weil/ZetaTail/TailQuarterJointSites
+   mirror-E: none(waiver:noncomputational-measure-construction)
    anchors: []
    utility: none
    digest: Exact atoms and ordered grids give the joint site budget at lower ordinate cutoffs. -/
