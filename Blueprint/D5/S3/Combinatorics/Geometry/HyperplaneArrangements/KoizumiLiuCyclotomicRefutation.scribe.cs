@@ -43,11 +43,13 @@ internal sealed class KoizumiLiuCyclotomicRefutationDocument : IScribeDocumentDe
             Node("oddClaim", "The odd-rank clause",
                 "For every real central arrangement of rank r at least three with r odd, "
                 + "the tope graph fails to be vertex-transitive if and only if the cyclotomic "
-                + "polynomial of index twice the arrangement size divides the reduced denominator."),
+                + "polynomial of index twice the arrangement size divides the reduced denominator.",
+                literature: true),
             Node("evenClaim", "The even-rank clause",
                 "For every real central arrangement of rank r at least four with r even, "
                 + "the tope graph fails to be vertex-transitive if and only if the cyclotomic "
-                + "polynomial indexed by the arrangement size divides the reduced denominator."),
+                + "polynomial indexed by the arrangement size divides the reduced denominator.",
+                literature: true),
             Describe.Lean(DescribeId.Create("koizumi-liu-cyclotomic-claim"),
                 DeclarationHandle.Create(Module + ".claim"), H("Disjunction of the universal clauses"),
                 StatementSource.FromAuthor(Disp(Seq(F.Id("claim"), Iff, Sp,
@@ -88,8 +90,9 @@ internal sealed class KoizumiLiuCyclotomicRefutationDocument : IScribeDocumentDe
                 new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Refuted))),
         []));
 
-    private static DocumentBlock Node(string name, string title, string prose) =>
+    private static DocumentBlock Node(string name, string title, string prose, bool literature = false) =>
         Describe.Lean(DescribeId.Create("koizumi-liu-" + name.Replace('.', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Module + "." + name), H(title), StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+            literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 }

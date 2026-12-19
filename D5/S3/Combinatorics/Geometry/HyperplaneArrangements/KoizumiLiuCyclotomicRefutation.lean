@@ -51,20 +51,20 @@ private theorem baseSign_injective : Function.Injective baseSign := by
   have hi := congrFun h i
   simpa [baseSign, decide_eq_decide] using hi
 
-def hammingGraph {α ι : Type} [Fintype ι] [DecidableEq α] (sign : α → ι → Bool) :
+def hammingGraph {α ι : Type} [Fintype ι] (sign : α → ι → Bool) :
     SimpleGraph α where
   Adj x y := hammingDist (sign x) (sign y) = 1
   symm.symm x y := hammingDist_comm (sign x) (sign y) ▸ id
   loopless.irrefl x := by simp
 
-instance {α ι : Type} [Fintype ι] [DecidableEq α] (sign : α → ι → Bool) :
+instance {α ι : Type} [Fintype ι] (sign : α → ι → Bool) :
     DecidableRel (hammingGraph sign).Adj := fun _ _ => inferInstanceAs (Decidable (_ = (1 : ℕ)))
 
 abbrev baseGraph : SimpleGraph Base := hammingGraph baseSign
 abbrev cubeGraph (t : ℕ) : SimpleGraph (Cube t) := hammingGraph id
 abbrev modelGraph (t : ℕ) : SimpleGraph (Base × Cube t) := baseGraph □ cubeGraph t
 
-private theorem hammingGraph_edist {α ι : Type} [Fintype ι] [DecidableEq α]
+private theorem hammingGraph_edist {α ι : Type} [Fintype ι]
     (sign : α → ι → Bool) (hinj : Function.Injective sign)
     (step : ∀ x y, 0 < hammingDist (sign x) (sign y) →
       ∃ z, (hammingGraph sign).Adj x z ∧
@@ -263,14 +263,11 @@ private theorem cell_subset_complement (s : ι → Bool) : A.cell s ⊆ A.comple
   cases hs : s i <;> simp [signed, hs, hi] at h
 
 private theorem cell_convex (s : ι → Bool) : Convex ℝ (A.cell s) := by
-  intro x hx y hy a b ha hb hab i
-  change 0 < A.signed s i (a • x + b • y)
-  simp only [map_add, map_smul, smul_eq_mul]
-  by_cases hz : a = 0
-  · have : b = 1 := by linarith
-    simpa [hz, this] using hy i
-  · exact add_pos_of_pos_of_nonneg (mul_pos (lt_of_le_of_ne ha (Ne.symm hz)) (hx i))
-      (mul_nonneg hb (hy i).le)
+  have hcell : A.cell s = ⋂ i, {x | 0 < A.signed s i x} := by
+    ext x
+    simp [cell]
+  rw [hcell]
+  exact convex_iInter fun i => convex_halfSpace_gt (A.signed s i).toLinearMap.isLinear 0
 
 private theorem cell_component {s : ι → Bool} {x : κ → ℝ} (hx : x ∈ A.cell s) :
     connectedComponentIn A.complement x = A.cell s := by
@@ -295,25 +292,6 @@ private noncomputable def region (c : A.Chamber) : Set (κ → ℝ) :=
 
 private theorem region_eq_cell (c : A.Chamber) : A.region c = A.cell c.val :=
   A.cell_component c.property.choose_spec
-
-private theorem chamber_of_point {x : κ → ℝ} (hx : x ∈ A.complement) :
-    ∃! c : A.Chamber, connectedComponentIn A.complement x = A.cell c.val := by
-  classical
-  let s : ι → Bool := fun i => decide (0 < A.form i x)
-  have hs : x ∈ A.cell s := by
-    intro i
-    by_cases h : 0 < A.form i x
-    · simpa [signed, s, h] using h
-    · have hn : A.form i x < 0 := lt_of_le_of_ne (le_of_not_gt h) (hx i)
-      simpa [signed, s, h] using hn
-  refine ⟨⟨s, x, hs⟩, A.cell_component hs, ?_⟩
-  intro c hc
-  have hxc : x ∈ A.cell c.val := hc ▸ mem_connectedComponentIn hx
-  apply Subtype.ext
-  funext i
-  have h₁ := hs i
-  have h₂ := hxc i
-  cases hsi : s i <;> cases hci : c.val i <;> simp [signed, hsi, hci] at h₁ h₂ ⊢ <;> linarith
 
 private theorem closure_cell (c : A.Chamber) : closure (A.cell c.val) = A.weakCell c.val := by
   apply Set.Subset.antisymm
@@ -470,9 +448,6 @@ private def forms (t : ℕ) : Walls t → Ambient t →L[ℝ] ℝ :=
 private theorem forms_left (t : ℕ) (i : Fin 3) (x : Ambient t) :
     forms t (.inl i.castSucc) x = x (.inl i) := by simp [forms, coord]
 
-private theorem forms_right (t : ℕ) (i : Fin t) (x : Ambient t) :
-    forms t (.inr i) x = x (.inr i) := rfl
-
 private theorem forms_sum (t : ℕ) (x : Ambient t) :
     (∑ i : Fin 4, forms t (.inl i) x) = 0 := by
   rw [Fin.sum_univ_castSucc]
@@ -569,7 +544,7 @@ private theorem coordinate_rank (t : ℕ) : (coordinateArrangement t).rank = 3 +
       simpa [coordinateArrangement, forms_left] using hj
     | inr j =>
       have hj := congrFun h (Sum.inr j)
-      simpa [coordinateArrangement, forms_right] using hj
+      exact hj
 
 private def signLabel {t : ℕ} (s : Base × Cube t) : Walls t → Bool :=
   Sum.elim (baseSign s.1) s.2
@@ -904,14 +879,13 @@ private theorem coordinate_no_odd_pole (t : ℕ) (ht : 0 < t) (hr : Odd (3 + t))
   have hle := Nat.le_of_dvd (by decide : 0 < 8) hd
   omega
 
-private theorem coordinate_no_even_pole (t : ℕ) (ht : 0 < t) (hr : Even (3 + t)) :
+private theorem coordinate_no_even_pole (t : ℕ) (hr : Even (3 + t)) :
     ¬ cyclotomic (Fintype.card (Walls t)) ℚ ∣
       (magnitude (coordinateArrangement t).topeGraph).denom := by
   simp only [Fintype.card_sum, Fintype.card_fin]
   apply pole_exclusion _ _ (by omega)
   intro hd
   have hle := Nat.le_of_dvd (by decide : 0 < 8) hd
-  have ht₄ : t ≤ 4 := by omega
   rw [Nat.even_iff] at hr
   have hcases : t = 1 ∨ t = 3 := by omega
   rcases hcases with rfl | rfl
@@ -945,7 +919,7 @@ private theorem refutesEven : ¬ evenClaim := by
   have hh := h _ _ (coordinateArrangement 1) (by rw [coordinate_rank])
     (by simpa only [coordinate_rank] using (by decide : Even (3 + 1)))
   have hdiv := hh.mp (coordinate_nontransitive 1)
-  exact coordinate_no_even_pole 1 (by decide) (by decide) hdiv
+  exact coordinate_no_even_pole 1 (by decide) hdiv
 
 /-- The disjunction says that at least one of the two published equivalences holds universally. -/
 def claim : Prop := oddClaim ∨ evenClaim
