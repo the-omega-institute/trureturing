@@ -28,16 +28,16 @@ internal sealed class FunctionalBatchEvenFieldOptimumDocument : IScribeDocumentD
                     Paragraph(Text("Fix any nonzero vector on each projective point. Use it at both tagged indices for the point. The resulting 2N columns span K^s. A nonzero demand coefficient produces a determinant permutation and a direction for each selected entry. A translate witness places the direction in the span of the real row and column endpoints. Each real row index and each real column index occurs at most once. Zero endpoints contribute no index. Matching fibers of the demanded and selected directions assigns recoveries of size one or two to the original request list."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("unrestricted-lower-bound"),
-                DeclarationHandle.Create(Prefix + "length_lower_bound"),
+                DeclarationHandle.Create(Prefix + "length_mul_bound"),
                 H("Repeated requests force the unrestricted lower bound"), StatementSource.FromAuthor(Disp(Lower())),
                 AssessedProvenance.FromLiterature(Construction), Blocks(
-                    Paragraph(Text("The carrier C and the projectivization of V are finite. Put N equal to the projective point count. For t = N + 1 repeats of direction p, every recovery is nonempty. If a are singletons, their disjointness gives 2t − a at most n. Each singleton uses a different nonzero column in direction p. Summing the resulting bounds over projective directions counts each nonzero column once and shows n is at least 2N. The argument allows zero columns, repeated column values and all recovery sizes. Compare Essayag and Zabokritskiy, Lemma 2.5."))),
+                    Paragraph(Text("The carrier C and the projectivization of V are finite. Put N equal to the projective point count. For t repeats of direction p, every recovery is nonempty. If a are singletons, their disjointness gives 2t − a at most n. Each singleton uses a different nonzero column in direction p. Summing the resulting bounds over projective directions counts each nonzero column once and gives 2tN at most (N + 1)n. At t = N + 1 this forces n to be at least 2N. The argument allows zero columns, repeated column values and all recovery sizes. Compare Essayag and Zabokritskiy, Lemma 2.5."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("even-field-optimum"),
                 DeclarationHandle.Create(Prefix + "projectiveBatch_isLeast_quotient"),
-                H("Least length for every remaining field and dimension"), StatementSource.FromAuthor(Disp(Optimum())),
+                H("Least length in positive dimensions over even fields"), StatementSource.FromAuthor(Disp(Optimum())),
                 AssessedProvenance.FromRepo(Problem), Blocks(
-                    Paragraph(Text("For every finite field of order q = 2^ℓ with ℓ at least two and dimension s at least three, put N = (q^s − 1)/(q − 1). The quotient is in the natural numbers and divides exactly. The least length at t = N + 1 is 2N in the model of Kılıç, Ravagnani and Salizzoni. The rank condition follows from the span of the fixed doubled columns. The minimum uses the unrestricted service predicate and the lower bound for all column families.")),
+                    Paragraph(Text("For every finite field of order q = 2^ℓ with ℓ at least two and dimension s at least one, put N = (q^s − 1)/(q − 1). The quotient is in the natural numbers and divides exactly. The least length at t = N + 1 is 2N in the model of Kılıç, Ravagnani and Salizzoni. The rank condition follows from the span of the fixed doubled columns. The minimum uses the unrestricted service predicate and the lower bound for all column families.")),
                     Paragraph(Text("The published binary result is equation (6) in Kılıç, Ravagnani and Salizzoni, attributed to Yohananov and Yaakobi and independently to Hollmann, Khathuria, Riet and Skachek. In dimension one, two singleton columns attain the bound. Their Theorem 3.1 gives the dimension-two equality. Essayag and Zabokritskiy give the odd-order result in Theorem 2.3 and Corollary 1.2(b), and identify the remaining even-field range in Section 5. At q = 4 and s = 3 the formula gives 22 requests and 42 columns."))),
                 DescribeRole.Theorem))));
 
@@ -83,10 +83,13 @@ internal sealed class FunctionalBatchEvenFieldOptimumDocument : IScribeDocumentD
         var c = X("C");
         var g = X("g");
         var size = App("card", Point(v));
+        var t = X("t");
+        var length = App("card", c);
+        var bound = Le(Times(size, Times(N(2), t)), Times(P(Add(size, N(1))), length));
+        var instances = Seq(OpenBracket, App("Fintype", Point(v)), CloseBracket, Sp,
+            All("g", Arrow(c, v), All("t", Nat, Imp(App("Serves", X("K"), g, t), bound))));
         return All("K", X("Field"), All("V", App("VectorSpace", X("K")),
-            All("C", X("FiniteType"), All("hV", App("Fintype", Point(v)),
-                All("g", Arrow(c, v), Imp(App("Serves", X("K"), g, Add(size, N(1))),
-                    Le(Times(N(2), size), App("card", c))))))));
+            All("C", X("FiniteType"), instances)));
     }
 
     private static Formula Upper()
@@ -116,7 +119,7 @@ internal sealed class FunctionalBatchEvenFieldOptimumDocument : IScribeDocumentD
         var size = new Formula.Fraction(Diff(Pow(P(q), X("s")), N(1)), Diff(q, N(1)));
         var lengths = Seq(OpenBrace, X("n"), Mid, App("admissibleLength", X("K"), X("s"),
             Add(size, N(1)), X("n")), CloseBrace);
-        return FieldRange(N(3), App("IsLeast", lengths, Times(N(2), size)));
+        return FieldRange(N(1), App("IsLeast", lengths, Times(N(2), size)));
     }
 
     private static Formula FieldRange(Formula minimumDimension, Formula body) =>

@@ -16,7 +16,7 @@ internal sealed class FunctionalBatchProjectiveOrbitDocument : IScribeDocumentDe
                 DeclarationHandle.Create(Prefix + "projectiveOrbitMatrix_det"),
                 H("Determinant of the orbit translation matrix"), StatementSource.FromAuthor(Disp(Determinant())),
                 AssessedProvenance.FromLiterature(Source), Blocks(
-                    Paragraph(Text("Essayag and Zabokritskiy, Lemma 3.3. Write q for the field cardinality, P for its projective point type in V, and N for the cardinality of P. B is the orbit translation matrix. The indexed family incident consists of the projective points of each dual kernel, one subset for each dual projective point. The row and column labels are the scalar orbits of a finite-dimensional space over a finite field. The zero orbit has its own label. The coefficient of x_p in the i,j entry counts nonzero vectors on p that take the chosen row representative into orbit j by translation.")),
+                    Paragraph(Text("Essayag and Zabokritskiy, Lemma 3.3. The determinant uses the field order as an integer and the projective point count as a natural exponent. Each dual projective point indexes the finite set of projective points of its kernel. The row and column labels are the scalar orbits of a finite-dimensional space over a finite field. The zero orbit has its own label. The coefficient of x_p in the i,j entry counts nonzero vectors on p that take the chosen row representative into orbit j by translation.")),
                     Paragraph(Text("The constant column has eigenvalue (q − 1)X. A dual projective point h supplies the column q times the indicator of its kernel minus one, with eigenvalue qX_h − X. The weight of the zero orbit is one and the weight of each projective point is q − 1. The weighted Gram matrix is diagonal with nonzero entries. The columns form an invertible square change of basis over the rationals, and cancellation over the integer polynomial ring gives the determinant."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("orbit-coefficient"),
@@ -43,27 +43,37 @@ internal sealed class FunctionalBatchProjectiveOrbitDocument : IScribeDocumentDe
     private static Formula Finsupp(Formula index) => App("Finsupp", index, Nat);
     private static Formula P(Formula a) => Seq(Open, a, Close);
 
+    private static Formula Points => App("Projectivization", X("K"), X("V"));
+    private static Formula DualPoints => App("Projectivization", X("K"), App("Dual", X("K"), X("V")));
+    private static Formula Order => App("NatCard", X("K"));
+    private static Formula Dimension => App("finrank", X("K"), X("V"));
+    private static Formula PointCount => App("projectiveCount", Order, Dimension);
+    private static Formula OrbitDeterminant => App("det", App("projectiveOrbitMatrix", X("K"), X("V")));
+
     private static Formula Determinant()
     {
-        var q = X("q");
-        var size = X("N");
-        return Geometry(Eq(App("det", X("B")),
-            Times(App("C", Times(Pow(P(Diff(N(0), N(1))), size), P(Diff(q, N(1))))),
-                App("directCoefficientPolynomial", X("incident"), q))));
+        var incident = P(Seq(P(Seq(X("h"), Colon, DualPoints)), Sp, Mapsto, Sp,
+            App("projectivePointsIn", App("projectiveKernel", X("h")))));
+        var sign = Pow(P(Diff(N(0), N(1))), PointCount);
+        return Geometry(Eq(OrbitDeterminant,
+            Times(App("C", Times(sign, P(Diff(Order, N(1))))),
+                App("directCoefficientPolynomial", incident, Order))));
     }
 
     private static Formula Nonvanishing()
     {
         var ell = X("ell");
         var c = X("c");
+        var nonzero = Ne(App("coeff", OrbitDeterminant, c), N(0));
+        var demand = All("c", Finsupp(Points), Imp(Eq(App("weight", c), Add(PointCount, N(1))), nonzero));
         return Geometry(All("ell", Nat, Imp(Le(N(2), ell),
-            Imp(Eq(X("q"), Pow(N(2), ell)),
-                Imp(Le(N(1), App("finrank", X("K"), X("V"))),
-                    All("c", Finsupp(X("P")), Imp(Eq(App("weight", c), Add(X("N"), N(1))),
-                        Ne(App("coeff", App("det", X("B")), c), N(0)))))))));
+            Imp(Eq(Order, Pow(N(2), ell)), Imp(Le(N(1), Dimension), demand)))));
     }
 
-    private static Formula Geometry(Formula body) =>
-        All("K", X("FiniteField"), All("V", App("FiniteDimensionalSpace", X("K")), body));
+    private static Formula Instance(Formula carrier) =>
+        Seq(OpenBracket, App("Fintype", carrier), CloseBracket);
 
+    private static Formula Geometry(Formula body) => All("K", X("FiniteField"),
+        All("V", App("FiniteDimensionalSpace", X("K")),
+            Seq(Instance(Points), Sp, Instance(DualPoints), Sp, body)));
 }
