@@ -16,7 +16,7 @@ internal sealed class PhysicalSchurGuardDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_guard_iff_complement"),
                 H("A Hermitian raw target needs only the complementary residual block"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The polynomial residual already vanishes along the selected anchor rows and columns once their real diagonals and Hermitian symmetry are fixed. For the four-record target only the other two-by-two Hermitian block must be tested; no raw positivity or vector realization is assumed."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("The polynomial residual already vanishes along the selected anchor rows and columns once their real diagonals and Hermitian symmetry are fixed. For four records and two distinct anchors only the complementary two-by-two Hermitian block must be tested; no raw positivity or vector realization is assumed."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-physical-schur-singular-fallback"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_physical_iff_pivot_or_rankOne"),
                 H("One positive diagonal gives an exhaustive raw two-spinor test"),

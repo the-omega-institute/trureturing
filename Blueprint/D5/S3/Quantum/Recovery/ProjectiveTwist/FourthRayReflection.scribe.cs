@@ -17,5 +17,5 @@ internal sealed class FourthRayReflectionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/FourthRayReflection.compare_physical_grams"),
                 H("Off-pencil intensity or one oriented anchor cycle suffices for full metric agreement"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("When both Gram arrays come from metrics on the same coherent source frame, either scalar signature distinguishes the reflected sheets; the imaginary anchor cycle changes sign and has scale equal to the determinant. On the real pencil even all squared edge magnitudes cannot replace this oriented information. This does not reconstruct an arbitrary target as a metric on the source frame, or impose stationarity."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For two metrics on the same coherent source frame, assume common diagonals and determinant and equal sum-ray and fourth-ray intensities. Full metric agreement follows if the fourth ray lies off the real pencil, or if the determinant is nonzero and the imaginary anchor cycles agree. On a source frame contained in the real pencil the distinct reflected sheets have equal intensities and squared edge magnitudes."))), DescribeRole.Theorem))));
 }
