@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.PositionSets;
 internal sealed class VertexPositionRatioRefutationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/PositionSets/VertexPositionRatioRefutation.";
-    private const string Note = "D5/L/GraphInvariants/thankachyetal2024vertexposition";
+    private const string Note = "D5/L/GraphMetrics/thankachyetal2024vertexposition";
     private static readonly Formula V = F.Id("V");
     private static readonly Formula G = F.Id("G");
     private static readonly Formula X = F.Id("x");
