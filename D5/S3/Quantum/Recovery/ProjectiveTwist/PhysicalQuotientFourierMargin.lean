@@ -251,7 +251,7 @@ open RTPhysicalLatitude
 def perturbedCalibrated (M C : Mat) (t : ℝ) : Mat :=
   fun i j => 2 * (M i j * C i j) - (if i=j then 1 else 0) - ((1-t:ℝ):ℂ)
 
-private theorem mode_norm_eq_one (j i : F) : ‖mode j i‖ = 1 := by
+theorem mode_norm_eq_one (j i : F) : ‖mode j i‖ = 1 := by
   unfold mode
   generalize j*i = l
   have hone : ‖(1:ℂ)‖ = 1 := by
