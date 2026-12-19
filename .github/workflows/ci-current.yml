@@ -368,7 +368,8 @@ jobs:
           persist-credentials: false
       - id: omega_impact
         name: Refine the Omega hit
-        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' ||
+        if: >-
+          ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' ||
           (steps.omega_toolchain.outcome == 'success' &&
           (hashFiles('.config/mise/conf.d/reg-interface.toml') == '' || steps.omega_reg_interface.outcome == 'success'))) }}
         env:
