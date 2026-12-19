@@ -202,4 +202,49 @@ theorem zero_coin_error (m : ℝ) (hm : 3≤m) :
 
 #print axioms block_size
 #print axioms zero_coin_error
+/-- The probability of at least one success in a block of independent coins
+having common success probability p. -/
+def blockHit (l : ℕ) (p : ℝ) : ℝ := 1 - (1-p)^l
+
+/-- Three equal-size disjoint block-OR tests separate finite coin mixtures
+from the stated cap pattern probabilities. The three individual errors
+are bounded by e, as they are under a total variation bound. -/
+theorem finite_coin_block_separation {ι : Type*} [Fintype ι]
+    (m : ℕ) (hm : 6 ≤ m) (weights coins : ι → ℝ)
+    (hw : ∀ i, 0 ≤ weights i) (hc : ∀ i, 0 ≤ coins i ∧ coins i ≤ 1)
+    (e : ℝ) (he : 0 ≤ e) :
+    let l := m / 3
+    let a := 9 / (2 * (m:ℝ) * ((m:ℝ)+2))
+    let b := 81 / (32 * (m:ℝ) * ((m:ℝ)-1) * ((m:ℝ)+2))
+    let p := (l:ℝ)*a - (l:ℝ)*((l:ℝ)-1)/2*b
+    let q := (l:ℝ)^2*b
+    let x := fun i => blockHit l (coins i)
+    |moment weights x 1 - p| ≤ e →
+    |moment weights x 2 - q| ≤ e →
+    moment weights x 3 ≤ e → 1 / (288*(m:ℝ)) ≤ e := by
+  dsimp only
+  intro hp hq ht
+  let l := m / 3
+  let x := fun i => blockHit l (coins i)
+  have hx (i : ι) : 0 ≤ x i := by
+    unfold x blockHit
+    exact sub_nonneg.mpr (pow_le_one₀ (sub_nonneg.mpr (hc i).2) (by linarith [(hc i).1]))
+  have hpsd : (moment weights x 2)^2 ≤ moment weights x 1 * moment weights x 3 := by
+    unfold moment
+    exact Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
+      (f := fun i => weights i * x i^1) (g := fun i => weights i * x i^3)
+      (r := fun i => weights i * x i^2)
+      (fun i _ => mul_nonneg (hw i) (pow_nonneg (hx i) _))
+      (fun i _ => mul_nonneg (hw i) (pow_nonneg (hx i) _))
+      (fun i _ => le_of_eq (by ring))
+  have h3 : 0 ≤ moment weights x 3 :=
+    Finset.sum_nonneg fun i _ => mul_nonneg (hw i) (pow_nonneg (hx i) _)
+  rcases abs_le.mp hp with ⟨_, hp⟩
+  rcases abs_le.mp hq with ⟨hq, _⟩
+  obtain ⟨hl, hbound⟩ := block_size m hm
+  exact block_margin m l _ _ _ _ _ _ _ e (by exact_mod_cast hm) hl hbound
+    rfl rfl rfl rfl he (by linarith only [hp]) (by linarith only [hq])
+    ⟨h3, ht⟩ hpsd
+
+#print axioms finite_coin_block_separation
 end D5.S3.Combinatorics.FacialRandomEmbeddings.CapMixtureSeparation
