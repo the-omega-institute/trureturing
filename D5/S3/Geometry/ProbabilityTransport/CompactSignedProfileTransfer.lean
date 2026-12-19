@@ -76,7 +76,8 @@ private theorem rnDeriv_interval {X : Type*} [MeasurableSpace X]
   simpa [Pi.smul_apply, ENNReal.smul_def, hr] using And.intro hl hh
 
 
-private theorem transfer_weight {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+/-- Transfer a bounded nonnegative density through a coupling while preserving its integral. -/
+theorem transfer_weight {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (π : Measure (X × Y)) (P : Measure X) (Q : Measure Y)
     [IsFiniteMeasure P] [IsFiniteMeasure Q]
     (hπ : CostTransport.IsCoupling π P Q) (g : X → ℝ) (hg : Measurable g)
