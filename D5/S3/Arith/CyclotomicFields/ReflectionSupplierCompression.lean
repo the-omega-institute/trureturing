@@ -154,7 +154,7 @@ variable [AddCommGroup U] [Module F U] [AddCommGroup V] [Module F V]
 supplier search: it cannot miss a unit solely because the original list
 of global units was not saturated. The zero-jet kernel hypothesis is
 obtained in the field attachment from the rank-two transfer quotient. -/
-theorem two_certified_suppliers (jet₁ jet₂ : U →ₗ[F] F) (supplier : U →ₗ[F] V)
+private theorem two_certified_suppliers (jet₁ jet₂ : U →ₗ[F] F) (supplier : U →ₗ[F] V)
     (z w : U)
     (hd : jet₁ z * jet₂ w - jet₂ z * jet₁ w ≠ 0)
     (hkill : ∀ e, jet₁ e = 0 → jet₂ e = 0 → supplier e = 0)
@@ -178,10 +178,30 @@ theorem two_certified_suppliers (jet₁ jet₂ : U →ₗ[F] F) (supplier : U �
     exact ⟨k.1,k.2,(sub_eq_zero.mp hs).symm⟩
   · rintro ⟨x,y,h⟩
     exact ⟨x • z + y • w, by simpa using h⟩
+/-- In the actual reduced rotation carrier, the two-jet kernel may be
+certified by a centered-transfer representation. It then lies in the
+supplier kernel by the integral operator identity, rather than requiring
+that kernel inclusion as a separate hypothesis. -/
+theorem two_certified_reflection_suppliers {R : Type*} [CommRing R] [Module F R]
+    (f : F →+* R) (p h : ℕ) [Fact p.Prime] [CharP F p] [CharP R p]
+    (S : U →+ U) (red : U →+ R) (x y : R)
+    (hrot : ∀ u, red (S u) = x*red u) (hxy : x*y=1) (hx : x^p=1)
+    (jet₁ jet₂ : U →ₗ[F] F) (supplier : U →ₗ[F] R)
+    (hsup : ∀ u, supplier u = red (ReflectionUnitSupplier.comb S p h u))
+    (hcenter : ∀ u, jet₁ u = 0 → jet₂ u = 0 →
+      ∃ q : R, red u = (x+y-2)*q)
+    (z w : U) (hd : jet₁ z * jet₂ w - jet₂ z * jet₁ w ≠ 0)
+    (target : R) :
+    (∃ u, supplier u = target) ↔
+    (∃ a b : F, a • supplier z + b • supplier w = target) := by
+  apply two_certified_suppliers jet₁ jet₂ supplier z w hd _ target
+  intro u hu₁ hu₂
+  rw [hsup]
+  exact reduced_comb_kills_centered f p h S red x y hrot hxy hx u (hcenter u hu₁ hu₂)
+
 end TwoSuppliers
 
 #print axioms weighted_poly
 #print axioms centered_transfer_kills_weighted
 #print axioms jet_basis_certificate
-#print axioms two_certified_suppliers
 end D5.S3.Arith.CyclotomicFields.ReflectionSupplierCompression
