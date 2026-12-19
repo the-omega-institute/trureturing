@@ -22,7 +22,7 @@ internal sealed class PhysicalLatitudeReflectionDocument : IScribeDocumentDefini
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeReflection.physical_supplies_scalar"),
                 H("Measured Fourier weights supply the frozen scalar constraints"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The literal two-spinor Gram is positive, and its four measured Fourier weights form a nonnegative simplex point satisfying the four inequalities of the existing latitude threshold. This argument applies to the unaveraged physical Gram."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a feasible two-spinor companion with unit diagonal and a positive calibrated Gram at the same b and t, the original companion Gram is positive. Its four measured Fourier weights form a nonnegative simplex point satisfying the four inequalities of the existing latitude threshold. This argument applies to the unaveraged physical Gram."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("physical-reflected-subquarter"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeReflection.physical_reflected_subquarter"),
                 H("Strict subquarter exclusion across the reflected certified interval"),
