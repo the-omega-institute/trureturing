@@ -5,8 +5,7 @@ doi: 10.48550/arXiv.2612.25675
 url: https://arxiv.org/html/2612.25675v1#Thmproblem1
 triage: theorem
 motivation_gids:
-  - D5/S3/Analysis/CompactModulus/Reflexivity.surjective_inclusion_of_universal
-  - D5/S3/Analysis/CompactModulus/NamedExamples.named_spaces
+  - D5/S3/Topology/Measures/L1UniformIntegrableWeak
 ---
 
 # Reflexivity and compact moduli of continuity
@@ -31,6 +30,11 @@ $p^*(Au-Av)\le\omega_R(p(u-v))$. Definition 2.2 makes $p$ compact when it
 is bounded by a multiple of the norm and yields a $p$-Cauchy subsequence
 of every norm-bounded sequence.
 [Definition 2.2](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem2) · [Definition 2.9](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem9) · [Theorem 3.4](https://arxiv.org/html/2612.25675v1#S3.Thmtheorem4)
+
+On finite measure spaces, uniform integrability of a real L¹ sequence
+gives a weakly convergent subsequence. The dyadic tests use the difference
+between this hypothesis and boundedness of the L¹ norms alone.
+[Weak subsequences under uniform integrability](../Blueprint/D5/S3/Topology/Measures/L1UniformIntegrableWeak.md)
 
 ## Gap
 
