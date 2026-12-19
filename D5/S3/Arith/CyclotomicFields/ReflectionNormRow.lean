@@ -28,6 +28,11 @@ theorem scaled_wild_row_criterion (s : Finset ι) (gold wild normRow : ι → F)
         scale * (gold i * wild j - gold j * wild i) := by
     rw [hrow i, hrow j]
     ring
-  simp only [hzero, hminor, mul_ne_zero_iff, hscale, true_and]
+  have hnonzero (i j : ι) :
+      gold i * normRow j - gold j * normRow i ≠ 0 ↔
+        gold i * wild j - gold j * wild i ≠ 0 := by
+    rw [hminor, mul_ne_zero_iff]
+    exact ⟨And.right, fun h => ⟨hscale, h⟩⟩
+  simp only [hzero, hnonzero]
 
 end D5.S3.Arith.CyclotomicFields.ReflectionNormRow

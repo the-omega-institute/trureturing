@@ -119,10 +119,7 @@ theorem recover_dual_residue [DecidableEq F] (a : DualNumber F) (h2 : (2:F) ≠ 
       dividedTrace (b^3)/(2*dividedTrace (b^2))) = a.fst := by
   dsimp only
   rw [square_trace_coordinates, cube_trace_coordinates]
-  change a.fst + a.snd +
-    (if squareTrace (a.fst-(a.fst+a.snd)) a.snd = 0 then 0 else
-      cubeTrace (a.fst-(a.fst+a.snd)) a.snd /
-        (2*squareTrace (a.fst-(a.fst+a.snd)) a.snd)) = a.fst
-  exact arbitrary_residue_from_centered a.fst a.snd h2
+  simpa [dividedTrace, TrivSqZeroExt.fst_sub, TrivSqZeroExt.snd_sub] using
+    (arbitrary_residue_from_centered a.fst a.snd h2)
 
 end D5.S3.Arith.CyclotomicFields.ReflectionTraceCalibration
