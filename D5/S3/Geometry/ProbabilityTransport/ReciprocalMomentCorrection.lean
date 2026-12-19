@@ -775,12 +775,12 @@ private theorem endpoint_optimum {a b d lower upper : ℝ} (ha : 0 < a) (hab : a
     let r₀ := 2 * d / (a+b)
     let r₁ := min upper (max lower r₀)
     r₁ ∈ Icc lower upper ∧
-      ∀ r ∈ Icc lower upper, max |d-a*r₁| |d-b*r₁| ≤ max |d-a*r| |d-b*r| := by
+      ∀ r ∈ Icc lower upper, max |d-a*r₁| |d-b*r₁| + a * |r-r₁| ≤ max |d-a*r| |d-b*r| := by
   let c := (a+b)/2
   let e := (b-a)/2
   have hc : 0 < c := by dsimp [c]; linarith
   have he : 0 ≤ e := by dsimp [e]; linarith
-  have hce : 0 ≤ c-e := by dsimp [c,e]; linarith
+  have hce : c-e = a := by dsimp [c,e]; ring
   have hmid : ∀ r : ℝ, max |d-a*r| |d-b*r| = |d-c*r| + e*|r| := by
     intro r
     have h₁ : d-a*r = (d-c*r)+e*r := by dsimp [c,e]; ring
@@ -794,7 +794,7 @@ private theorem endpoint_optimum {a b d lower upper : ℝ} (ha : 0 < a) (hab : a
     have hsum : a+b ≠ 0 := by linarith
     field_simp
   have left {r s : ℝ} (hrs : r ≤ s) (hs : s ≤ r₀) :
-      |d-c*s|+e*|s| ≤ |d-c*r|+e*|r| := by
+      |d-c*s|+e*|s| + a*(s-r) ≤ |d-c*r|+e*|r| := by
     rw [abs_of_nonneg (sub_nonneg.mpr (hcenter ▸ mul_le_mul_of_nonneg_left hs hc.le)),
       abs_of_nonneg (sub_nonneg.mpr (hcenter ▸ mul_le_mul_of_nonneg_left (hrs.trans hs) hc.le))]
     have ht : |s| ≤ |r|+(s-r) := by
@@ -803,10 +803,10 @@ private theorem endpoint_optimum {a b d lower upper : ℝ} (ha : 0 < a) (hab : a
         _ ≤ |r|+|s-r| := abs_add_le _ _
         _ = |r|+(s-r) := by rw [abs_of_nonneg (sub_nonneg.mpr hrs)]
     have hte := mul_le_mul_of_nonneg_left ht he
-    have hgap := mul_nonneg hce (sub_nonneg.mpr hrs)
-    nlinarith
+    rw [← hce]
+    nlinarith only [hte]
   have right {r s : ℝ} (hr : r₀ ≤ r) (hrs : r ≤ s) :
-      |d-c*r|+e*|r| ≤ |d-c*s|+e*|s| := by
+      |d-c*r|+e*|r| + a*(s-r) ≤ |d-c*s|+e*|s| := by
     rw [abs_of_nonpos (sub_nonpos.mpr (hcenter ▸ mul_le_mul_of_nonneg_left hr hc.le)),
       abs_of_nonpos (sub_nonpos.mpr (hcenter ▸ mul_le_mul_of_nonneg_left (hr.trans hrs) hc.le))]
     have ht : |r| ≤ |s|+(s-r) := by
@@ -815,23 +815,25 @@ private theorem endpoint_optimum {a b d lower upper : ℝ} (ha : 0 < a) (hab : a
         _ ≤ |s|+|r-s| := abs_add_le _ _
         _ = |s|+(s-r) := by rw [abs_of_nonpos (sub_nonpos.mpr hrs)]; ring
     have hte := mul_le_mul_of_nonneg_left ht he
-    have hgap := mul_nonneg hce (sub_nonneg.mpr hrs)
-    nlinarith
+    rw [← hce]
+    nlinarith only [hte]
   refine ⟨⟨le_min hlu (le_max_left ..), min_le_left ..⟩, ?_⟩
   intro r hr
-  change max |d-a*r₁| |d-b*r₁| ≤ max |d-a*r| |d-b*r|
+  change max |d-a*r₁| |d-b*r₁| + a*|r-r₁| ≤ max |d-a*r| |d-b*r|
   rw [hmid, hmid]
   rcases le_total r₁ r with h | h
   · by_cases hlo : upper ≤ r₀
     · have heq : r₁ = upper := min_eq_left (hlo.trans (le_max_right ..))
       rw [heq] at h ⊢
-      rw [le_antisymm hr.2 h]
-    · exact right (le_min (le_of_not_ge hlo) (le_max_right ..)) h
+      simp [le_antisymm hr.2 h]
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+      exact right (le_min (le_of_not_ge hlo) (le_max_right ..)) h
   · by_cases hup : r₀ ≤ lower
     · have heq : r₁ = lower := by simp [r₁, max_eq_left hup, min_eq_right hlu]
       rw [heq] at h ⊢
-      rw [le_antisymm h hr.1]
-    · exact left h ((min_le_right ..).trans (max_le (le_of_not_ge hup) le_rfl))
+      simp [le_antisymm h hr.1]
+    · rw [abs_of_nonpos (sub_nonpos.mpr h), neg_sub]
+      exact left h ((min_le_right ..).trans (max_le (le_of_not_ge hup) le_rfl))
 
 /-- Contribution of a signed profile to the first-transition survival readout. -/
 noncomputable def correction (μ : Measure ℝ) (h : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -918,7 +920,8 @@ theorem exists_minimax_correction (μ : Measure ℝ) [IsFiniteMeasure μ] (Δ : 
       ∃ t ∈ Icc a b, |correction μ h t| = err) ∧
     ∀ (h : ℝ → ℝ), Measurable h → (∀ᵐ w ∂μ, |h w| ≤ Δ) →
       (∫ w, h w ∂μ) = d → (∫ w, max (h w) 0 ∂μ) ≤ pos →
-      (∫ w, max (-h w) 0 ∂μ) ≤ neg → ∃ t ∈ Icc a b, err ≤ |correction μ h t| := by
+      (∫ w, max (-h w) 0 ∂μ) ≤ neg →
+      ∃ t ∈ Icc a b, err + a * |(∫ w, w⁻¹ * h w ∂μ) - r| ≤ |correction μ h t| := by
   intro lower upper r err
   have hb := ha.trans hab
   obtain ⟨g, hgm, hgc, hgd, hgp, hgn⟩ := constant_feasible μ Δ hp hn hF

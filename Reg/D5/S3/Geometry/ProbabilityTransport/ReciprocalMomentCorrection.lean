@@ -49,7 +49,8 @@ private abbrev minimaxArena : Arena where
       ∃ t ∈ Icc a b, |correction μ h t| = err) ∧
     ∀ (h : ℝ → ℝ), Measurable h → (∀ᵐ w ∂μ, |h w| ≤ Δ) →
       (∫ w, h w ∂μ) = d → (∫ w, max (h w) 0 ∂μ) ≤ pos →
-      (∫ w, max (-h w) 0 ∂μ) ≤ neg → ∃ t ∈ Icc a b, err ≤ |correction μ h t|
+      (∫ w, max (-h w) 0 ∂μ) ≤ neg →
+      ∃ t ∈ Icc a b, err + a * |(∫ w, w⁻¹ * h w ∂μ) - r| ≤ |correction μ h t|
 
 private abbrev pointMeasure : Measure ℝ := Measure.dirac 1
 

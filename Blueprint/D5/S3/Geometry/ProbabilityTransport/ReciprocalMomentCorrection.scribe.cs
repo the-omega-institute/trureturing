@@ -52,12 +52,13 @@ internal sealed class ReciprocalMomentCorrectionDocument : IScribeDocumentDefini
                         + "part budgets with reciprocal moment r. Its correction, the integral "
                         + "of h(w) max(1−t/w,0), has magnitude at most E across [a,b] and "
                         + "equals E in magnitude at a threshold in that window. Every feasible "
-                        + "profile has magnitude at least E at some threshold in the window.")),
+                        + "profile with reciprocal moment s has magnitude at least E + a |s − r| at some threshold in the window.")),
                     Paragraph(Text(
                         "On this window the support condition makes the correction affine "
                         + "in t. Its largest absolute value occurs at an endpoint. The maximum "
                         + "of the two endpoint magnitudes decreases up to the balancing moment "
-                        + "and increases after it. Clipping that moment and using the attainable "
+                        + "and increases after it, with a change of at least a times the change in moment. "
+                        + "Every optimal profile therefore has moment r. Clipping the balancing moment and using the attainable "
                         + "interval gives an optimizing profile. Above b the positive part "
                         + "can truncate the integrand, so this affine formula applies only "
                         + "while the threshold stays below the support."))),

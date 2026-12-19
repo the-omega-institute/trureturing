@@ -30,9 +30,9 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/ReciprocalMomentCorrection.
 
 *Commentary.*
 
-Take 0 < a < b and the same support, cap and budgets. Assume the three mass feasibility inequalities. Let r be 2d/(a+b) clipped to the attainable reciprocal-moment interval and put E = max(|d−ar|, |d−br|). There is one measurable profile obeying the cap, signed mass and part budgets with reciprocal moment r. Its correction, the integral of h(w) max(1−t/w,0), has magnitude at most E across [a,b] and equals E in magnitude at a threshold in that window. Every feasible profile has magnitude at least E at some threshold in the window.
+Take 0 < a < b and the same support, cap and budgets. Assume the three mass feasibility inequalities. Let r be 2d/(a+b) clipped to the attainable reciprocal-moment interval and put E = max(|d−ar|, |d−br|). There is one measurable profile obeying the cap, signed mass and part budgets with reciprocal moment r. Its correction, the integral of h(w) max(1−t/w,0), has magnitude at most E across [a,b] and equals E in magnitude at a threshold in that window. Every feasible profile with reciprocal moment s has magnitude at least E + a |s − r| at some threshold in the window.
 
-On this window the support condition makes the correction affine in t. Its largest absolute value occurs at an endpoint. The maximum of the two endpoint magnitudes decreases up to the balancing moment and increases after it. Clipping that moment and using the attainable interval gives an optimizing profile. Above b the positive part can truncate the integrand, so this affine formula applies only while the threshold stays below the support.
+On this window the support condition makes the correction affine in t. Its largest absolute value occurs at an endpoint. The maximum of the two endpoint magnitudes decreases up to the balancing moment and increases after it, with a change of at least a times the change in moment. Every optimal profile therefore has moment r. Clipping the balancing moment and using the attainable interval gives an optimizing profile. Above b the positive part can truncate the integrand, so this affine formula applies only while the threshold stays below the support.
 
 ## References
 
