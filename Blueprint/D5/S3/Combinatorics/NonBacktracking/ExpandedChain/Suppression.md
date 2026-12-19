@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/Suppression.a
 
 *Commentary.*
 
-Given connectedness, minimum degree two and an existing branch, the finite set of trapped darts would be closed under continuation and force a trapped branch, a contradiction.
+Given connectedness, minimum degree at least two and an existing branch, the finite set of trapped darts would be closed under continuation and force a trapped branch, a contradiction.
 
 **Theorem 1.6 (Degree excess bounds the branch count).**
 

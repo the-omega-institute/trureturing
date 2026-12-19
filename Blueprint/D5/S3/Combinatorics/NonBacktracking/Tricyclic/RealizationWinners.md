@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/RealizationWinner
 
 *Commentary.*
 
-For every m≥12, the constructed graph is connected, has minimum degree two, m−2 vertices and m edges, and attains the sharp hub value.
+For every m≥12, the constructed graph is connected, has minimum degree at least two, m−2 vertices and m edges, and attains the sharp hub value.
 
 **Theorem 1.4 (Small-order attainment).**
 

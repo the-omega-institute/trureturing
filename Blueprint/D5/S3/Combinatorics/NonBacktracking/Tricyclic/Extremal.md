@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Extremal.largeKem
 
 *Commentary.*
 
-For n≥10 write m=n+2. The bound is (55m²−99m−27−10ε)/(18m), with ε zero if 3 divides m−3 and one otherwise.
+For every natural n, write m=n+2. The algebraic formula is (55m²−99m−27−10ε)/(18m), with ε zero if 3 divides m−3 and one otherwise. For n≥10 this value is the sharp graph maximum.
 
 **Theorem 1.2 (Three balanced cycles attached to a common hub).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Extremal.small_ex
 
 *Commentary.*
 
-At orders 4, 5, 6, 7, 8 and 9 the maxima are respectively 133/12, 2741/210, 769/48, 302/15, 1151/50 and 611/22. The graphs in order are K₄. Two triangles sharing a vertex with an edge between two nonshared vertices. Two disjoint triangles with two edges from one vertex of the first to two vertices of the second. A triangle joined by a bridge to a degree-three vertex of a diamond. A four-cycle joined in the same way to a diamond. Three disjoint triangles with two bridges from the same vertex of one triangle to one vertex of each of the others.
+At orders 4, 5, 6, 7, 8 and 9 the maxima are respectively 133/12, 2741/210, 769/48, 302/15, 1151/50 and 611/22. The graphs in order are K₄. Two triangles sharing a vertex with an edge joining one nonshared vertex from each triangle. Two disjoint triangles with two edges from one vertex of the first to two vertices of the second. A triangle joined by a bridge to a degree-three vertex of a diamond. A four-cycle joined in the same way to a diamond. Three disjoint triangles with two bridges from the same vertex of one triangle to one vertex of each of the others.
 
 **Theorem 1.4 (Sharp bound and all equality graphs).**
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Extremal.tricycli
 
 *Commentary.*
 
-For each n≥4 there is an actual finite connected simple graph with n vertices, n+2 edges and minimum degree two attaining the bound.
+For each n≥4 there is an actual finite connected simple graph with n vertices, n+2 edges and minimum degree at least two attaining the bound.
 
 ## References
 

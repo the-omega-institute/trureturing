@@ -207,8 +207,8 @@ theorem offDiagonal_resistance (c : Core) (e f : Edge c) (hne : e ≠ f) :
   revert e f
   fin_cases c <;> decide +kernel
 
-/-- Exchanging two parallel edge slots preserves every quadratic coefficient. -/
 set_option maxRecDepth 10000 in
+/-- Exchanging two parallel edge slots preserves every quadratic coefficient. -/
 theorem parallel_swap_coefficient (c : Core) (e f i j : Edge c)
     (h : ends c e = ends c f) :
     coefficient c (Equiv.swap e f i) (Equiv.swap e f j) = coefficient c i j := by

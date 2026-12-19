@@ -2,7 +2,7 @@
 
 ## Abstract
 
-With excess degree four, the branch count is one through four and the edge count is the branch count plus two. The classification uses endpoint multisets with incidence and cut tests.
+With excess degree four, the branch count is one through four and the edge count is the branch count plus two. The classification uses endpoint multisets with incidence and cut tests, and validity and distinctness certify the irredundant list of fifteen rows.
 
 **Theorem 1.1 (Exhaustion of sorted codes).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Classification.cl
 
 *Commentary.*
 
-All sorted codes with the required length and core conditions are covered by a listed row up to vertex relabeling.
+All nondecreasing endpoint-code lists, including repeated codes, with the required length and core conditions are covered by a listed row up to vertex relabeling.
 
 **Theorem 1.2 (Classification of endpoint lists).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Classification.cl
 
 *Commentary.*
 
-Any ordered-endpoint list satisfying the conditions has a listed row and a vertex permutation yielding the same edge multiset.
+A list of canonically oriented endpoint pairs in any list order satisfying the conditions has a listed row and a vertex permutation yielding the same edge multiset.
 
 **Theorem 1.3 (Validity of the rows).**
 

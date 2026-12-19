@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/GraphReconstructi
 
 *Commentary.*
 
-Every finite connected simple tricyclic graph of minimum degree two is isomorphic to a normalized listed realization.
+Every finite connected simple tricyclic graph of minimum degree at least two is isomorphic to a normalized listed realization.
 
 ## References
 

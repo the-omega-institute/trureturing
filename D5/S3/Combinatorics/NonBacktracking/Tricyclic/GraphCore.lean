@@ -118,13 +118,16 @@ private theorem endpoints_of_strand (L : CoreLabel G hc hd hb c) (e : Edge c) :
   have h₁ := L.tail_eq e 1
   rw [tail_dart, ite_eq_left rfl] at h₀
   rw [tail_dart, ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)] at h₁
+  have hhead : Suppression.tail G (Suppression.orient G hc hd hb (L.edge e, 1)) =
+      Suppression.head G hc hd hb (Suppression.orient G hc hd hb (L.edge e, 0)) :=
+    Suppression.tail_reverse G hc hd hb (Suppression.orient G hc hd hb (L.edge e, 0))
   cases hr : L.reversed e
   · left
-    exact Prod.ext (by simpa [hr] using h₀.symm)
-      (by simpa [hr] using h₁.symm)
+    exact Prod.ext (by simpa [hr, hhead] using h₀.symm)
+      (by simpa [hr, hhead] using h₁.symm)
   · right
-    exact Prod.ext (by simpa [hr] using h₀.symm)
-      (by simpa [hr] using h₁.symm)
+    exact Prod.ext (by simpa [hr, hhead] using h₀.symm)
+      (by simpa [hr, hhead] using h₁.symm)
 
 /-- Simplicity of the actual graph gives the loop and parallel-edge length restrictions. -/
 theorem admissible_lengths (L : CoreLabel G hc hd hb c) : AdmissibleLengths c L.lengths := by

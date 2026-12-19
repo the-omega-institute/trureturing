@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The labeled suppression data transports the row optimization to all finite connected simple graphs with minimum degree two and edge count n+2.
+The labeled suppression data transports the row optimization to all finite connected simple graphs with minimum degree at least two and edge count n+2.
 
 **Theorem 1.1 (Minimum possible order).**
 

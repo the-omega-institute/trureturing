@@ -2,7 +2,7 @@
 
 ## Abstract
 
-For every finite connected simple graph of minimum degree two and edge surplus two, core suppression yields an indexed row with the original strand data.
+For every finite connected simple graph of minimum degree at least two and edge surplus two, core suppression yields an indexed row with the original strand data.
 
 **Theorem 1.1 (Dart coordinate tail).**
 

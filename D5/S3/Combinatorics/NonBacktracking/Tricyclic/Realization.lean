@@ -563,7 +563,10 @@ private theorem branch_card (c : Core) :
     Fintype.card (Branch c) = (endpoints c).size - 2 := by
   let e : Branch c ≃ Fin ((endpoints c).size - 2) :=
     { toFun := fun v => ⟨v.val.val, v.property⟩
-      invFun := fun v => ⟨⟨v.val, by have := (endpoints_size_bounds c).2; omega⟩, v.isLt⟩
+      invFun := fun v => ⟨⟨v.val, by
+        have hsize := (endpoints_size_bounds c).2
+        have hval := v.isLt
+        omega⟩, v.isLt⟩
       left_inv := fun v => Subtype.ext (Fin.ext rfl)
       right_inv := fun v => Fin.ext rfl }
   exact (Fintype.card_congr e).trans (Fintype.card_fin _)
@@ -662,7 +665,10 @@ theorem realization_connected (hx : AdmissibleLengths c x) :
       have h := reachable_along hx e (i.val+1) (by omega)
       rw [point_internal e (by omega) (by omega)] at h
       simpa using h
-  let v : Branch c := ⟨0, by have := (endpoints_size_bounds c).1; omega⟩
+  let v : Branch c := ⟨0, by
+    change 0 < (endpoints c).size - 2
+    have hsize := (endpoints_size_bounds c).1
+    omega⟩
   have : Nonempty (RealizedVertex c x) := ⟨.inl v⟩
   refine ⟨fun a b => ?_⟩
   obtain ⟨u, hu⟩ := hreach a
