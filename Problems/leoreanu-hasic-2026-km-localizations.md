@@ -21,7 +21,7 @@ Section 11, Problem 1, p. 14 asks:
 
 ## Motivation
 
-Theorem 6.1 gives ascent for finitely presented KM modules. An explicit counterexample without finite presentation isolates the role of this hypothesis. A criterion for ascent to every localization of torsion-free modules over integral domains provides an exact condition in a natural subclass.
+Theorem 6.1 gives ascent for finitely presented KM modules. An explicit counterexample without finite presentation isolates the role of this hypothesis. Proposition 4.6 (pp. 4–5) proves KM and Rickart sufficiency for nonzero torsion-free rank-one modules over integral domains, and Corollary 5.6 (p. 6) gives the field criterion. Together with preservation under localization and the zero-module case they yield an exact condition for KM at every localization avoiding zero in this subclass.
 
 ## Gap
 
@@ -33,7 +33,7 @@ Write D(a) for the rationals whose reduced denominators divide powers of positiv
 
 A single generating lattice cannot bound the denominators of these arbitrary divisions. After localization at powers of thirty every pair in D(30) squared clears into the integer lattice in M. The coordinate map is a Mathlib IsLocalizedModule witness, and D(30) itself is the scalar-ring localization. Projection onto the first coordinate has a proper nonzero kernel which is not an ideal multiple.
 
-For the general criterion, localization preserves torsion-freeness and cardinal rank. A nonzero endomorphism of a torsion-free rank-at-most-one module has zero kernel, since a vector with nonzero image and a nonzero kernel vector would be linearly independent. The converse applies the field criterion to the full fraction-field localization. A basis projection contradicts KM at dimension greater than one.
+For the general criterion, localization away from zero preserves torsion-freeness and cardinal rank. Proposition 4.6 proves the nonzero rank-one sufficiency by extension to the fraction field. Rank zero gives the zero module, which is KM. The implemented proof uses a direct independent-pair argument: a vector with nonzero image and a nonzero kernel vector would be linearly independent, so a nonzero endomorphism of a torsion-free rank-at-most-one module has zero kernel. The converse uses the field direction of Corollary 5.6 at the full fraction-field localization, with a basis projection contradicting KM at dimension greater than one.
 
 ## Falsifier
 
@@ -45,7 +45,7 @@ The concrete statement is `D5/S3/Algebra/KernelMultiplicationLocalization.km_loc
 
 ## Triage
 
-The concrete obstruction rules out unconditional localization ascent even for a torsion-free integer module. The general equivalence characterizes the property at every localization avoiding zero for torsion-free modules over domains. The broader Problem 1 for arbitrary rings and modules remains open in this analysis.
+The concrete obstruction rules out unconditional localization ascent even for a torsion-free integer module. The compiled general equivalence formulates the characterization at every localization avoiding zero for torsion-free modules over domains, derived from the rank-one and field ingredients of the source with the preservation and rank-zero cases. The broader Problem 1 for arbitrary rings and modules remains open in this analysis.
 
 ## ASSUMED-UNVERIFIED
 

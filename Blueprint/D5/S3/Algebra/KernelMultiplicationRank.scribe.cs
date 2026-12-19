@@ -26,7 +26,7 @@ internal sealed class KernelMultiplicationRankDocument : IScribeDocumentDefiniti
                 H("Zero and injective endomorphisms"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("If each endomorphism is zero or injective, its kernel is the full module or the zero submodule. The unit ideal and zero ideal give the corresponding ideal multiples."))),
+                Blocks(Paragraph(Text("If each endomorphism is zero or injective, its kernel is the full module or the zero submodule. The unit ideal and zero ideal give the corresponding ideal multiples. Proposition 4.6 (pp. 4–5) uses this principle to prove KM and Rickart sufficiency for nonzero torsion-free rank-one modules over integral domains."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("km-all-localizations-rank"),
@@ -37,8 +37,8 @@ internal sealed class KernelMultiplicationRankDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("Let R be an integral domain and M a torsion-free R-module. All module localizations at multiplicative sets avoiding zero are KM over their respective localized rings if and only if the dimension over the fraction field of R of the full fraction localization of M is at most one. The dimension is cardinal rank, allowing arbitrary dimension and including the zero module.")),
                     Paragraph(Text("For necessity, the full fraction localization is a vector space. The proof adapts Corollary 5.6 directly: if a basis has distinct indices, projection onto one basis vector has nonzero proper kernel. A nonzero endomorphism of a torsion-free KM module must be injective, since a nonzero ideal element acting on a vector with nonzero image would contradict torsion-freeness.")),
-                    Paragraph(Text("For sufficiency, localization preserves the cardinal rank and torsion-freeness. If an endomorphism had a vector with nonzero image and a nonzero vector in its kernel, the two would be linearly independent: applying the endomorphism to a linear dependence forces the first coefficient to vanish, and torsion-freeness then forces the second coefficient to vanish. Rank at most one excludes such a pair.")),
-                    Paragraph(Text("This gives a criterion for the torsion-free domain subclass of the question in Section 11, Problem 1. Modules with torsion and rings with zero divisors require other analysis."))),
+                    Paragraph(Text("For sufficiency, localization preserves cardinal rank and torsion-freeness. Proposition 4.6 gives the nonzero rank-one case by extending endomorphisms to the fraction field, and rank zero gives the zero module. The Lean proof uses a direct independent-pair argument covering rank at most one. A vector with nonzero image and a nonzero vector in the kernel would be linearly independent, since applying the endomorphism to a linear dependence forces the first coefficient to vanish and torsion-freeness then forces the second coefficient to vanish. Rank at most one excludes such a pair.")),
+                    Paragraph(Text("Combining the rank-one sufficiency of Proposition 4.6, the zero-module case, preservation under localization, and the field criterion of Corollary 5.6 yields the all-localizations equivalence for the torsion-free domain subclass of Section 11, Problem 1. Modules with torsion and rings with zero divisors require other analysis."))),
                 DescribeRole.Theorem)
         ), []));
 }
