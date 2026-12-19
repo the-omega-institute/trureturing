@@ -9,7 +9,6 @@
 import D5.S3.Combinatorics.SpectralGraph.Cographs.MannaMandalTuraEccentricityDensity
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.Tactic
 
 /-! # Eccentricity integrality for four-run threshold graphs
 

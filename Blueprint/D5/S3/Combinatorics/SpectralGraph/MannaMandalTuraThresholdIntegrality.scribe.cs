@@ -122,7 +122,9 @@ internal sealed class MannaMandalTuraThresholdIntegralityDocument : IScribeDocum
     private static DocumentBlock Refutation(string name, string title, Formula formula, string prose) =>
         Describe.Lean(DescribeId.Create("threshold-eccentricity-printed-refutation"),
             DeclarationHandle.Create(Owner + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem);
+            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("manna-mandal-tura-2026-threshold-eccentricity-integrality"), ResolutionKind.Refuted));
 
     private static Formula N => Seq(Mathbb, Grp(V("N")));
     private static Formula Z => Seq(Mathbb, Grp(V("Z")));

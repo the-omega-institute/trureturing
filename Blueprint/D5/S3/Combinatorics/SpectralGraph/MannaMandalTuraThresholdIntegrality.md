@@ -166,6 +166,10 @@ $$\neg \operatorname{printedTripleClaim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.not_printedTripleClaim` (`✓ std3`). ∎
 
+*Resolves.* `Problems/manna-mandal-tura-2026-threshold-eccentricity-integrality` (refuted) by `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.not_printedTripleClaim`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"manna-mandal-tura-2026-threshold-eccentricity-integrality","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.not_printedTripleClaim","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
