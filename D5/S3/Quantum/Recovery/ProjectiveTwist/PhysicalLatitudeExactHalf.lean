@@ -240,7 +240,7 @@ private theorem scalar_bound (s p t : ℝ) (hs : 0≤s) (hs' : s<1) (hp : p≤1)
   rwa [he] at bound
 
 
-private theorem comp_positive (a d : F → ℂ) : Positive (comp a d) := by
+theorem comp_positive (a d : F → ℂ) : Positive (comp a d) := by
   intro z
   have h (u : F → ℂ) :
       (∑ i : F, ∑ j : F, cc (z i) * (cc (u i) * u j) * z j) =
@@ -262,7 +262,7 @@ private theorem comp_positive (a d : F → ℂ) : Positive (comp a d) := by
 
 /-- Every physical companion in the central band satisfies the cubic lower
 bound. Its Fourier weights come from the original Gram directly. -/
-private theorem physical_lower (b t : ℝ) (hl : 0 < b) (hu : b < 1)
+theorem physical_lower (b t : ℝ) (hl : 0 < b) (hu : b < 1)
     (hp : physical b t) :
     let s := |1-2*b|
     max (1/2 - s^2) (1/2 - s^3*(2-s)/(1-s)^2) ≤ t := by
