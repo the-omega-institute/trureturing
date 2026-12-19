@@ -1,3 +1,10 @@
+/- GID: D5/S3/Arith/CyclotomicFields/PrimeNormResidue
+   generality: I
+   mirror-B: D5/B/S3/Arith/CyclotomicFields/PrimeNormResidue
+   mirror-E: none(waiver:ramified-prime-power-residue)
+   anchors: []
+   utility: none
+   digest: Prime-power expansion and iteration in a prescribed ideal ramification layer. -/
 import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Choose.Dvd

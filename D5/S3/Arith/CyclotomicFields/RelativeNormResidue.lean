@@ -1,3 +1,10 @@
+/- GID: D5/S3/Arith/CyclotomicFields/RelativeNormResidue
+   generality: I
+   mirror-B: D5/B/S3/Arith/CyclotomicFields/RelativeNormResidue
+   mirror-E: none(waiver:relative-principal-unit-residue)
+   anchors: []
+   utility: none
+   digest: First-order unit and cube residues in a prescribed ideal layer, with a split/inert field identity. -/
 import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
