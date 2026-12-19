@@ -59,8 +59,9 @@ internal sealed class EdgeInversionDocument : IScribeDocumentDefinition
                         "step into a right step and back. When a step gives 0, the inverse 0 is " +
                         "that same step, and when lam = 0 or t = 0 the right step gives 1, its " +
                         "own inverse. A direct induction on the vertex along these four cases " +
-                        "proves the theorem as well; it was compiled outside the repository " +
-                        "against EdgeSubdivision alone.")),
+                        "proves one direction, and t^(-1)^(-1) = t gives the other; the " +
+                        "induction was compiled outside the repository against EdgeSubdivision " +
+                        "alone.")),
                     Paragraph(Text(
                         "Strength. The statement has no hypothesis to remove, and it is an " +
                         "equivalence. At lam = 1 over the rationals, where the vertices are " +
@@ -250,13 +251,15 @@ internal sealed class EdgeInversionDocument : IScribeDocumentDefinition
                 "for the maps w -> w / (u w + 1) and w -> w + v that pairs the tree with " +
                 "parameters (u, v) and root z with the tree with parameters (v, u) and root 1/z, " +
                 "with the induction step L_u(w) = 1 / R_u(1/w), the mechanism of the inversion " +
-                "theorem. Han, Masuda, Singh and Thiel, The (u,v)-Calkin-Wilf forest, Int. J. " +
+                "theorem (comparison of the literature check). Han, Masuda, Singh and " +
+                "Thiel, The (u,v)-Calkin-Wilf forest, Int. J. " +
                 "Number Theory 12 (2016) 1311-1328, arXiv:1411.1747 (Section 1 and parts of " +
                 "Section 4): Property 3, and Corollary 1, by which the symmetry formula holds in " +
                 "their family exactly when u = v and the root is 1. Bogomolny, Fractions on a " +
                 "Binary Tree II, cut-the-knot (read through a summary): each row of the tree of " +
                 "fractions considered there has central symmetry, by an inductive argument based " +
-                "on f_R(b/a) = 1/f_L(a/b), the mechanism of the inversion theorem at lam = 1. " +
+                "on f_R(b/a) = 1/f_L(a/b), the mechanism of the inversion theorem at lam = 1 " +
+                "(comparison of the literature check). " +
                 "Northshield, Stern's diatomic sequence 0,1,1,2,1,3,2,3,1,4,..., Amer. Math. " +
                 "Monthly 117 (2010) (Sections 1, 2 up to Theorem 2.1, and Section 5): the " +
                 "palindromy (2) of the rows of the diatomic array, from which the mirror form at " +
@@ -280,7 +283,8 @@ internal sealed class EdgeInversionDocument : IScribeDocumentDefinition
                 "multiplier 1/lam, and none of the works above treats an arbitrary field or the " +
                 "convention x / 0 = 0, which changes only the steps that divide by 0. Works on " +
                 "q-deformed rationals (Morier-Genoud and Ovsienko, arXiv:2503.23834 through a " +
-                "full-text query of its first 100000 of 104000 characters, and arXiv:1812.00170 " +
+                "page-summarising tool's full-text query of its first 100000 of 104000 " +
+                "characters, and arXiv:1812.00170 " +
                 "through a keyword search; Leclere and Morier-Genoud, arXiv:2101.02953, " +
                 "abstract, contents and Section 1) were not found to state a reciprocal identity " +
                 "of this form.")),
