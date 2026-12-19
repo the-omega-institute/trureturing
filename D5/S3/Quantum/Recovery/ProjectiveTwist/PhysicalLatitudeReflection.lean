@@ -30,7 +30,8 @@ local notation "test" => gramTest
 
 noncomputable section
 private theorem phase_unit (i : F) : phase i*cc (phase i)=1 := by
-  fin_cases i <;> norm_num [root,Complex.I_sq]
+  change RTPhysicalLatitude.mode 1 i * cc (RTPhysicalLatitude.mode 1 i) = 1
+  rw [RTPhysicalLatitude.mode_sub_conj, RTPhysicalLatitude.mode_product]
 
 private theorem middle_excludes_quarter (b t : ℝ) (hl : 1/4<b) (hu : b<3/4)
     (hp : physical b t) : 1/4 < t := by

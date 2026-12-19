@@ -153,13 +153,13 @@ noncomputable def calibrated (b t : ℝ) (C : Mat) : Mat :=
   fun i j => 2 * sourceSquaredCompanion b C i j -
     (if i=j then 1 else 0) - ((1-t:ℝ):ℂ)
 
-private theorem mode_sub_conj (k i : F) : cc (mode k i) = mode (-k) i := by
+theorem mode_sub_conj (k i : F) : cc (mode k i) = mode (-k) i := by
   simp [mode,root_conj,neg_mul]
 
 private theorem mode_add (k l i : F) : mode (k+l) i=mode k i * mode l i := by
   simp [mode,add_mul,root_add]
 
-private theorem mode_product (k i : F) : mode k i * mode (-k) i = 1 := by
+theorem mode_product (k i : F) : mode k i * mode (-k) i = 1 := by
   rw [← mode_add,add_neg_cancel]
   simp [mode,root]
 
