@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/FacialRandomEmbeddings/TwoCapNegativeAssociation
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/FacialRandomEmbeddings/TwoCapNegativeAssociation
+   mirror-E: none(waiver:finite-cap-moment-law)
+   anchors: []
+   utility: none
+   digest: Lift disjoint OR inequalities to increasing events supported on at most two caps. -/
+
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

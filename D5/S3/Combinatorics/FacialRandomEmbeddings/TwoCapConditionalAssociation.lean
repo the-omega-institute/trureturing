@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/FacialRandomEmbeddings/TwoCapConditionalAssociation
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/FacialRandomEmbeddings/TwoCapConditionalAssociation
+   mirror-E: none(waiver:finite-cap-moment-law)
+   anchors: []
+   utility: none
+   digest: Sharp conditional two-survivor and field-box moment bounds. -/
+
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp

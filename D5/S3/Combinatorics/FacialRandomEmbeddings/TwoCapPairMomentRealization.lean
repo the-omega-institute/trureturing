@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/FacialRandomEmbeddings/TwoCapPairMomentRealization
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/FacialRandomEmbeddings/TwoCapPairMomentRealization
+   mirror-E: none(waiver:finite-cap-moment-law)
+   anchors: []
+   utility: none
+   digest: Attained finite field-box pair and singleton-complement moment optimization. -/
+
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
