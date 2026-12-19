@@ -127,7 +127,7 @@ theorem interpolated_margin (m h₀ h₁ u v : ℝ)
     _ ≤ _ := mul_le_mul_of_nonneg_right le d.le
 
 /-- Equal endpoint supports attain the interval bound exactly at midpoint. -/
-theorem midpoint_attains (m a : ℝ) (ha : 0 < a) :
+private theorem midpoint_attains (m a : ℝ) (ha : 0 < a) :
     (sinh a*m+sinh a*m)/sinh (a+a) = m/cosh a := by
   have hp : 0 < sinh a := Real.sinh_pos_iff.mpr ha
   have hc : 0 < cosh a := cosh_pos _
@@ -136,6 +136,19 @@ theorem midpoint_attains (m a : ℝ) (ha : 0 < a) :
     exact ne_of_gt (add_pos (mul_pos hp hc) (mul_pos hc hp))
   apply (div_eq_div_iff hd hc.ne').2
   ring
+
+/-- The common endpoint bound is sharp at the midpoint, and holds
+for all positions of the positive-length interval. -/
+theorem equal_endpoint_minimum (m a : ℝ) (hm : 0 ≤ m) (ha : 0 < a) :
+    IsLeast {v : ℝ | ∃ u w : ℝ, 0 ≤ u ∧ 0 ≤ w ∧ u+w=2*a ∧
+      v=(sinh w*m+sinh u*m)/sinh (u+w)} (m/cosh a) := by
+  constructor
+  · refine ⟨a,a,ha.le,ha.le,by ring,?_⟩
+    exact (midpoint_attains m a ha).symm
+  · rintro v ⟨u,w,hu,hw,ht,rfl⟩
+    have H := interpolated_margin m m m u w hm le_rfl le_rfl hu hw (by linarith)
+    rw [ht, show 2*a/2=a by ring] at H
+    simpa [ht] using H
 
 #print axioms sharp_radial_cutoff
 #print axioms all_supported_radial_rays

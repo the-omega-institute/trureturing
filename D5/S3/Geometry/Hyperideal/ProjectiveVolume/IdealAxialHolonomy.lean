@@ -63,11 +63,6 @@ theorem seam_axial_translation
 
 noncomputable def scale (a : ℝ) (p : V) : V := (a*p.1,p.2.1/a,p.2.2.1,p.2.2.2)
 
-theorem scale_lorentz (a : ℝ) (h : a≠0) (p q : V) :
-    lorentz (scale a p) (scale a q) = lorentz p q := by
-  simp only [lorentz,scale]
-  field_simp
-
 /-- Finite reference on the axis fixes the dilation, as does one shared
 horospherical level expressed by a nonzero future null coordinate. -/
 theorem fix_level_forces_trivial (a : ℝ) (p : V)
@@ -113,19 +108,6 @@ theorem actual_cycle_level_iff (ss : List NullSeam) (p : V) (hp : p.1 ≠ 0) :
   · intro h
     simp [h]
 
-/-- Exact model of an ideal cyclic return: the normal block can be the
-identity throughout while the axial point does not close. -/
-theorem normal_identity_not_axial_closure :
-    ∃ F : V → V, (∀ p q, lorentz (F p) (F q)=lorentz p q) ∧
-      (∀ p, (F p).2.2=p.2.2) ∧ F ePlus=(2,0,0,0) ∧
-      F eMinus=(0,1/2,0,0) ∧ F (1,1,0,0)≠(1,1,0,0) := by
-  refine ⟨scale 2,scale_lorentz 2 (by norm_num),fun _=>rfl,?_,?_,?_⟩
-  · norm_num [scale,ePlus]
-  · norm_num [scale,eMinus]
-  · intro h
-    have h' := congrArg Prod.fst h
-    norm_num [scale] at h'
-
 /-- Four positive quarter-turns in the actual normal plane; matching the
 ordered null rays at each step still leaves independent boost holonomy. -/
 noncomputable def quarterBoost (p : V) : V :=
@@ -159,10 +141,8 @@ theorem four_quarter_turn_counterexample :
 
 #print axioms seam_null_coordinates
 #print axioms seam_axial_translation
-#print axioms scale_lorentz
 #print axioms fix_level_forces_trivial
 #print axioms actual_cycle_level_iff
-#print axioms normal_identity_not_axial_closure
 #print axioms quarter_boost_isometry
 #print axioms four_quarter_boost
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.IdealAxialHolonomy
