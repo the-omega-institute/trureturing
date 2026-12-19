@@ -1,17 +1,17 @@
-# Scribe source 188c391b0a6c5b6e3dccd09df53f60fbfa3f3771
+# Scribe source f65e73802402327333e4b80d1bcab966c9531048
 [tools."http:trureturing-scribe-staged-preparation"]
-version = "0.1.0-alpha.1.pr.186"
+version = "0.1.0-alpha.3.pr.221"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-scribe-staged-preparation".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-linux-aarch64.tar.gz"
-checksum = "sha256:b3b36a2e96afb527c5e973d1467b2927b40dc9916f3750881a6a25a5cdcc7b31"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.3.pr.221/trureturing-scribe-stage-split-linux-aarch64.tar.gz"
+checksum = "sha256:45192e6dbf6e2c6d718639f22bac932acc05fc13a27cd411482b3be5fb60477d"
 
 [tools."http:trureturing-scribe-staged-preparation".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-linux-x86_64.tar.gz"
-checksum = "sha256:d196d6fad9d26e59014a92aa7233efc7d9abb6f809ed3a63fed445a8c4077ecd"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.3.pr.221/trureturing-scribe-stage-split-linux-x86_64.tar.gz"
+checksum = "sha256:c2dc8c567947a9b8398092f6306c74e5a022c01507a0edeb9b567d3360bf457e"
 
 [tools."http:trureturing-scribe-staged-preparation".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-macos-aarch64.tar.gz"
-checksum = "sha256:df980bc091f40f02a672a151071dbce23a5d5a156faffe0886c456f0f857b7ab"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.3.pr.221/trureturing-scribe-stage-split-macos-aarch64.tar.gz"
+checksum = "sha256:17c83a11ad865670768d86c385652613f9048dc386bd7d89e7b5d7c7bcad4543"
