@@ -13,8 +13,10 @@ public import Mathlib.Algebra.MonoidAlgebra.Defs
 public import Mathlib.Algebra.Order.Field.Rat
 
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Module.Torsion.Free
 import Mathlib.Algebra.MonoidAlgebra.Basic
 import Mathlib.Algebra.MonoidAlgebra.Degree
+import Mathlib.Algebra.Order.Monoid.Submonoid
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -96,9 +98,15 @@ private theorem exponent_form (x : exponents) :
     ring
 
 private theorem exponent_nonneg (x : exponents) : 0 ≤ (x : ℚ) := by
-  obtain ⟨a, b, n, hx⟩ := exponent_form x
-  rw [hx]
-  positivity
+  have h : exponents ≤ AddSubmonoid.nonneg ℚ := by
+    apply AddSubmonoid.closure_le.mpr
+    rintro y (rfl | ⟨n, rfl⟩)
+    · change (0 : ℚ) ≤ 1 / 3
+      norm_num
+    · change 0 ≤ dyadicRat n
+      unfold dyadicRat
+      positivity
+  exact h x.property
 
 private theorem exponent_eq_zero_of_add_eq_zero {x y : exponents} (h : x + y = 0) :
     x = 0 := by
@@ -131,7 +139,7 @@ private theorem third_indecomposable {x y : exponents} (h : x + y = third) :
     have hint : 2 ^ (n + m) = 3 * (b * 2 ^ m + d * 2 ^ n) := by
       exact_mod_cast hcast
     have hdiv : 3 ∣ (2 : ℕ) ^ (n + m) := ⟨_, hint⟩
-    exact (by decide : ¬ (3 : ℕ) ∣ 2) ((by decide : Nat.Prime 3).dvd_of_dvd_pow hdiv)
+    exact (by decide : ¬ (3 : ℕ) ∣ 2) (Nat.prime_three.dvd_of_dvd_pow hdiv)
   have hac_one : a + c = 1 := by omega
   have hcast : (a : ℚ) + (c : ℚ) = 1 := by exact_mod_cast hac_one
   have hdyadic_zero : (b : ℚ) / 2 ^ n = 0 ∧ (d : ℚ) / 2 ^ m = 0 := by
@@ -145,18 +153,10 @@ private theorem third_indecomposable {x y : exponents} (h : x + y = third) :
     apply Subtype.ext
     simp [hy, hc, hdyadic_zero.2]
 
-private instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+private instance : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
 
-private instance : IsCancelAdd exponents :=
-  Function.Injective.isCancelAdd (fun x : ↥exponents => (x : ℚ)) Subtype.val_injective
-    (fun _ _ => rfl)
-
-private instance : IsAddTorsionFree exponents where
-  eq_of_nsmul_eq_nsmul_of_addCommute {n} hn {x y} _ h := by
-    apply Subtype.ext
-    have he : n • (x : ℚ) = n • (y : ℚ) := congrArg Subtype.val h
-    simp only [nsmul_eq_mul] at he
-    exact mul_left_cancel₀ (by exact_mod_cast hn) he
+private instance : IsAddTorsionFree exponents :=
+  Function.Injective.isAddTorsionFree exponents.subtype Subtype.val_injective
 
 private theorem exponents_reduced (x : exponents) (hx : IsAddUnit x) : x = 0 := by
   obtain ⟨y, hy, _⟩ := isAddUnit_iff_exists.mp hx

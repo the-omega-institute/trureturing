@@ -2,7 +2,7 @@
 slug: benelmekki-boulayat-tamoussit-question-4-3
 bibkey: benelmekkiboulayattamoussit2026atomicity
 doi: 10.48550/arXiv.2612.21246
-url: https://arxiv.org/pdf/2612.21246v1#page=12
+url: https://arxiv.org/abs/2612.21246v1
 triage: theorem
 motivation_gids:
   - D5/S3/Algebra/BenelmekkiQuestion43Refutation.result
@@ -37,7 +37,7 @@ The source notes that BF implies atomicity and that the reverse implication fail
 
 ## Gap
 
-The cited examples of failure of the converse do not supply the exponent-primitive Puiseux witness sought in Question 4.3. The bounded literature and repository search recorded for this question found no covering result in the searched scope. [Issue #45783](https://github.com/the-omega-institute/trureturing/issues/45783)
+The source cites Anderson–Anderson–Zafrullah, Example 2.1, for the general failure of atomicity to imply BF. The bounded literature and repository search recorded for Question 4.3 found no covering result in the searched scope. The original cited example was unavailable for direct inspection, and priority beyond the searched sources remains unverified. [Issue #45783](https://github.com/the-omega-institute/trureturing/issues/45783)
 
 ## Route
 
