@@ -240,7 +240,7 @@ private theorem scalar_bound (s p t : ℝ) (hs : 0≤s) (hs' : s<1) (hp : p≤1)
   rwa [he] at bound
 
 
-private theorem comp_positive (a d : F → ℂ) : Positive (comp a d) := by
+theorem comp_positive (a d : F → ℂ) : Positive (comp a d) := by
   intro z
   have h (u : F → ℂ) :
       (∑ i : F, ∑ j : F, cc (z i) * (cc (u i) * u j) * z j) =

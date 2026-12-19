@@ -6,6 +6,7 @@
    utility: none
    digest: The antipodal recovery obstruction and exact reflection of actual physical latitude. -/
 import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf
+import D5.S3.Quantum.Recovery.ProjectiveTwist.LatitudeQuotientThreshold
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -21,7 +22,7 @@ open scoped BigOperators ComplexConjugate
 namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection
 
 open RTPhysicalLatitude (F Mat root sourceGram sourceSquaredCompanion calibrated gramTest Positive)
-open PhysicalLatitudeExactHalf (comp physical physical_lower)
+open PhysicalLatitudeExactHalf (comp physical physical_lower comp_positive)
 local notation "cc" => starRingEnd ℂ
 local notation "phase" => root
 local notation "source" => sourceGram
@@ -113,6 +114,40 @@ theorem connect_symmetric_shoulders (l : ℝ)
   by_cases h₂ : b<3/4
   · exact middle_excludes_quarter b t (lt_of_not_ge h₁) h₂ hp
   · exact hshoulder (1-b) t (by linarith) (by linarith) ((physical_reflection b t).mp hp)
+
+/-- The frozen scalar threshold applies to the actual two-spinor chart
+through its companion's measured Fourier weights. -/
+theorem physical_supplies_scalar (b t : ℝ) (hp : physical b t) :
+    ∃ x : F → ℝ, RTLatitude.feasible b (x 0) (x 1) (x 2) (x 3) t := by
+  obtain ⟨a,d,hu,hc⟩ := hp
+  let x := RTPhysicalLatitude.modeWeight (comp a d)
+  obtain ⟨hn,hs,h0,h1,h2,h3⟩ :=
+    RTPhysicalLatitude.physical_matrix_supplies_latitude b t (comp a d) (comp_positive a d) hu hc
+  change (∀ k, 0 ≤ x k) at hn
+  change (∑ k : F, x k) = 1 at hs
+  rw [Fin.sum_univ_four] at hs
+  refine ⟨x, hn 0, hn 1, hn 2, hn 3, hs, ?_, ?_, ?_, ?_⟩
+  · have hm1 : (-1 : F) = 3 := by decide
+    have hm2 : (-2 : F) = 2 := by decide
+    convert h0 using 1
+    simp [RTPhysicalLatitude.physicalMode, RTLatitude.v0, x, hm1, hm2]
+    ring
+  · convert h1 using 1
+    simp [RTPhysicalLatitude.physicalMode, RTLatitude.v1, x]
+    ring
+  · convert h2 using 1
+    simp [RTPhysicalLatitude.physicalMode, RTLatitude.v2, x]
+    ring
+  · convert h3 using 1
+    simp [RTPhysicalLatitude.physicalMode, RTLatitude.v3, x]
+    ring
+
+theorem physical_reflected_subquarter (b t : ℝ) (hl : 3/14 ≤ b) (hu : b ≤ 11/14)
+    (hp : physical b t) : 1/4 < t := by
+  apply connect_symmetric_shoulders (3/14) (b := b) (t := t) ?_ hl (by linarith) hp
+  intro q v hq hv hphys
+  obtain ⟨x,hx⟩ := physical_supplies_scalar q v hphys
+  exact RTLatitude.extended_subquarter q _ _ _ _ v hq hv hx
 
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection
