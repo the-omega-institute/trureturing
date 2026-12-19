@@ -116,3 +116,21 @@ $2a+1$ and the retained graph is free of a full odd cycle. On a full odd
 cycle the constant height $B/2$ is feasible and nonintegral. Both criteria
 allow arbitrary positive rational capacities on discarded edges.
 [Exact target](https://github.com/the-omega-institute/trureturing/issues/45743)
+
+## Finite alphabets and arbitrary infinite prefixes
+
+Summing over all words in a finite alphabet replaces the transfer product
+by the corresponding power of the sum of the letter matrices. The aggregate
+path and labeled cycle series share the determinant denominator of this
+matrix. These claims are formalized in `AlphabetTransfer`, with short
+lengths removed from the path and cycle series as before.
+
+For a single arbitrary infinite word, even the binary alphabet with
+capacities 1 and 2 permits nonrational path-prefix length series.
+At block size one and dilation one, two words first differing at their
+terminal edge have different counts at that prefix length. The larger
+capacity admits the additional assignment with terminal height 2 and
+all preceding heights zero. The resulting map from infinite binary words
+to actual prefix-count series is injective. Rational series over the
+rationals are countable, so `PrefixNonrational` proves the existence of
+an infinite word with a nonrational prefix series.
