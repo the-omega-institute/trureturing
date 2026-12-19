@@ -24,10 +24,10 @@ and asks for the outcome on c₀ and L¹(0,1).
 
 Theorem 3.4 supplies sufficiency under reflexivity. Definition 2.9
 requires a single compact seminorm $p$ and, on each closed ball of
-positive radius, a finite nondecreasing modulus $omega_R$ with
-$omega_R(0)=lim_{tdownarrow0}omega_R(t)=0$. The extended supremum over
+positive radius, a finite nondecreasing modulus $\omega_R$ with
+$\omega_R(0)=\lim_{t\downarrow0}\omega_R(t)=0$. The extended supremum over
 the $p$-unit ball must satisfy
-$p^*(Au-Av)leomega_R(p(u-v))$. Definition 2.2 makes $p$ compact when it
+$p^*(Au-Av)\le\omega_R(p(u-v))$. Definition 2.2 makes $p$ compact when it
 is bounded by a multiple of the norm and yields a $p$-Cauchy subsequence
 of every norm-bounded sequence.
 [Definition 2.2](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem2) · [Definition 2.9](https://arxiv.org/html/2612.25675v1#S2.Thmtheorem9) · [Theorem 3.4](https://arxiv.org/html/2612.25675v1#S3.Thmtheorem4)
@@ -43,20 +43,20 @@ continuity at each point.
 ## Route
 
 For unit-ball vectors $u_m$, use functionals $f_j$ with
-$f_j(u_m)gedelta>0$ for $jle m$ and $f_j(u_m)=0$ for $j>m$.
+$f_j(u_m)\ge\delta>0$ for $j\le m$ and $f_j(u_m)=0$ for $j>m$.
 A functional $g$ vanishes at all $u_m$ and every point in its kernel
-has some $f_j(x)<delta$. With $ho(t)=min(1,max(0,2t/delta-1))$, set
+has some $f_j(x)<\delta$. With $\rho(t)=\min(1,\max(0,2t/\delta-1))$, set
 
 $$
-W(x)=|g(x)|+sum_{jge 0}2^{-j-1}(1-ho(f_j(x))),qquad
-A(x)=(W(x)^{-1}-1)rac{f_0}{f_0(u_0)}.
+W(x)=|g(x)|+\sum_{j\ge 0}2^{-j-1}(1-\rho(f_j(x))),\qquad
+A(x)=(W(x)^{-1}-1)\frac{f_0}{f_0(u_0)}.
 $$
 
 The series converges uniformly for the weak topology and the detecting
 condition gives $W(x)>0$. On test vectors $W(u_m)=2^{-m-1}$. Thus
 $(Au_m-A0)(u_0)=2^{m+1}-1$.
 
-The two explicit models take $g=0$ and $delta=1$. The test vectors on
+The two explicit models take $g=0$ and $\delta=1$. The test vectors on
 c₀ are prefixes of ones. On L¹(0,1) they are the normalized indicators of
 $[2^{-m-1},2^{-m})$, and $f_j$ integrates over $(0,2^{-j})$. Coordinate
 decay and absolute continuity of the integral give the detecting condition.
@@ -73,8 +73,8 @@ supplies $g$ as a cluster point of the functionals.
 
 A nonreflexive space with the universal property would give a compact
 modulus for its triangular operator. At radius one the modulus would
-give a uniform bound $omega_1(C)p(u_0)$ for the computed evaluation,
-where $ple C|cdot|$. The evaluations exceed every such bound.
+give a uniform bound $\omega_1(C)p(u_0)$ for the computed evaluation,
+where $p\le C\|\cdot\|$. The evaluations exceed every such bound.
 
 ## Evidence
 
