@@ -24,8 +24,6 @@ def metric (a b x y : ℝ) (u v : Spinor) : ℂ :=
 
 def intensity (a b x y : ℝ) (u : Spinor) : ℝ := (metric a b x y u u).re
 
-def wedge (u v : Spinor) : ℂ := u.1*v.2-u.2*v.1
-
 def orientation (u : Spinor) : ℝ := (star u.1*u.2).im
 
 def baseline (a b x : ℝ) (u : Spinor) : ℝ :=
@@ -39,28 +37,7 @@ theorem intensity_formula (a b x y : ℝ) (u : Spinor) :
     Complex.star_def]
   ring
 
-/-- Literal complex Cauchy–Binet. This applies to all six pairs in the
-four-ray chart and requires no chart-specific phase assumption. -/
-theorem edge_magnitude_determined (a b x y : ℝ) (u v : Spinor) :
-    Complex.normSq (metric a b x y u v) =
-      intensity a b x y u * intensity a b x y v -
-        det a b x y * Complex.normSq (wedge u v) := by
-  rcases u with ⟨p,q⟩
-  rcases v with ⟨r,s⟩
-  simp [metric,intensity,wedge,det,Complex.normSq_apply,
-    Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
-    Complex.sub_re,Complex.sub_im,Complex.star_def]
-  ring
-
-theorem e1_intensity (a b x y : ℝ) :
-    intensity a b x y (1,0) = a := by
-  simp [intensity,metric]
-
-theorem e2_intensity (a b x y : ℝ) :
-    intensity a b x y (0,1) = b := by
-  simp [intensity,metric]
-
-theorem sum_intensity (a b x y : ℝ) :
+private theorem sum_intensity (a b x y : ℝ) :
     intensity a b x y (1,1) = a+b+2*x := by
   simp [intensity,metric,Complex.add_re]
   ring
@@ -85,15 +62,6 @@ theorem fourth_ray_reflection_iff (a b x y : ℝ) (u : Spinor) :
     · rw [q, mul_zero] at h
       exact sub_eq_zero.mp h
 
-theorem orientation_from_fourth_intensity (a b x y : ℝ) (u : Spinor)
-    (hu : orientation u ≠ 0) :
-    y = (baseline a b x u - intensity a b x y u)/(2*orientation u) := by
-  rw [intensity_formula]
-  apply (eq_div_iff (mul_ne_zero (by norm_num) hu)).2
-  ring
-
-/-- A fourth ray distinguishes the two sheets precisely off the real
-projective line and away from the coincident-sheet point. -/
 theorem all_intensity_sheet_test (a b x y y' : ℝ) (u : Spinor)
     (hd : det a b x y = det a b x y') :
     intensity a b x y u = intensity a b x y' u ↔
@@ -124,18 +92,6 @@ theorem anchor_orientation (a b x y : ℝ) :
     (anchorCycle a b x y).im = det a b x y*y := by
   simp [anchorCycle,metric,det,Complex.mul_re,Complex.mul_im,
     Complex.add_re,Complex.add_im]
-  ring
-
-/-- Equality of all magnitudes for reflected metrics on the real-pencil
-chart is not enough to fix the actual rank-two Gram. -/
-theorem reflected_all_magnitudes (a b x y : ℝ) (u v : Spinor)
-    (hu : orientation u=0) (hv : orientation v=0) :
-    Complex.normSq (metric a b x y u v) =
-      Complex.normSq (metric a b x (-y) u v) := by
-  rw [edge_magnitude_determined, edge_magnitude_determined,
-    (fourth_ray_reflection_iff ..).2 (Or.inr hu),
-    (fourth_ray_reflection_iff ..).2 (Or.inr hv)]
-  unfold det
   ring
 
 /-- The full Gram then agrees. No auxiliary fourth-ray edge phases are
