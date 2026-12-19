@@ -4,41 +4,30 @@
    mirror-E: none(waiver:reflection-norm-calibration)
    anchors: []
    utility: none
-   digest: A norm determinant in the reflection field supplies the full first wild residue row up to calibrated scale. -/
-import Mathlib.Algebra.Field.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ZMod.Basic
-
-open scoped BigOperators
+   digest: A calibrated nonzero scale of the wild row preserves the golden-target criterion. -/
+import D5.S3.Arith.CyclotomicFields.ReflectionTwoResidues
 
 namespace D5.S3.Arith.CyclotomicFields.ReflectionNormRow
 
-theorem residueNorm_eq (p : ℕ) [Fact (Nat.Prime p)]
-    (residue : Fin p → ZMod p) (z : ZMod p)
-    (h : ∀ i, residue i = z) (hf : z ^ p = z) :
-    ∏ i, residue i = z := by
-  calc
-    (∏ i, residue i) = ∏ _ : Fin p, z := Finset.prod_congr rfl (fun i _ => h i)
-    _ = z ^ p := by simp
-    _ = z := hf
+variable {F ι : Type*} [Field F] [DecidableEq ι]
 
-theorem row_mul_add
-    {R : Type*} [CommRing R] (d j₁ j₂ : R) :
-    d * (j₁ + j₂) = d * j₁ + d * j₂ := mul_add d j₁ j₂
-
-theorem common_scale_recovers
-    {F : Type*} [Field F] (d j j₀ : F) (hd : d ≠ 0)  :
-    (d * j) / (d * j₀) = j / j₀ := by
-  exact mul_div_mul_left _ _ hd
-
-theorem scaled_pair_minor
-    {R : Type*} [CommRing R] (c a b x y : R) :
-    (c * a) * y - (c * b) * x = c * (a * y - b * x) := by
-  rw [mul_sub, mul_assoc, mul_assoc]
-
-#print axioms residueNorm_eq
-#print axioms row_mul_add
-#print axioms common_scale_recovers
-#print axioms scaled_pair_minor
+/-- Any calibrated nonzero common scale of the wild row gives the same
+criterion for a golden target in its kernel. -/
+theorem scaled_wild_row_criterion (s : Finset ι) (gold wild normRow : ι → F)
+    (scale : F) (hscale : scale ≠ 0) (hrow : ∀ i, normRow i = scale * wild i) :
+    (∃ c : ι → F, (∑ i ∈ s, c i * gold i) = 1 ∧
+        (∑ i ∈ s, c i * normRow i) = 0) ↔
+    (∃ i ∈ s, wild i = 0 ∧ gold i ≠ 0) ∨
+    (∃ i ∈ s, ∃ j ∈ s, gold i * wild j - gold j * wild i ≠ 0) := by
+  rw [ReflectionTwoResidues.twoRowCriterion]
+  have hzero (i : ι) : normRow i = 0 ↔ wild i = 0 := by
+    rw [hrow i, mul_eq_zero]
+    simp [hscale]
+  have hminor (i j : ι) :
+      gold i * normRow j - gold j * normRow i =
+        scale * (gold i * wild j - gold j * wild i) := by
+    rw [hrow i, hrow j]
+    ring
+  simp only [hzero, hminor, mul_ne_zero_iff, hscale, true_and]
 
 end D5.S3.Arith.CyclotomicFields.ReflectionNormRow

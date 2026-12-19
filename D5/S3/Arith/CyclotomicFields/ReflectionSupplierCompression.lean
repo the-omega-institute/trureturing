@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: The actual symmetric reflection transfer kills the Kummer supplier; two locally certified generators suffice. -/
+import D5.S3.Arith.CyclotomicFields.OrdinaryWidthCapitulation
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Algebra.Polynomial.Basic
@@ -41,8 +42,8 @@ theorem weighted_poly {F : Type*} [Field F] (p : ℕ) [Fact p.Prime] [CharP F p]
     exact sub_ne_zero.mpr (by simpa [x] using (Polynomial.X_ne_C (a := (1:F))))
   have hpzero : (p : Polynomial F) = 0 := CharP.cast_eq_zero _ p
   have hgeom : (∑ i ∈ range p, x ^ i) = (x - 1) ^ (p - 1) := by
-    apply mul_right_cancel₀ hx
-    rw [geom_sum_mul, ← pow_succ, show p - 1 + 1 = p by omega, sub_pow_char (p := p) x 1, one_pow]
+    obtain ⟨z, hz⟩ := OrdinaryWidthCapitulation.prime_trace_split p hp (x - 1)
+    simpa [hpzero] using hz
   apply mul_right_cancel₀ hx
   change weighted x p * (x - 1) = (x - 1) ^ (p-2) * (x - 1)
   rw [weighted_mul, hgeom, hpzero, sub_zero, ← pow_succ, show p - 2 + 1 = p - 1 by omega]

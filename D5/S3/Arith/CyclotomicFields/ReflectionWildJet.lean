@@ -48,16 +48,6 @@ theorem jet_unit_int (a : R) (ha : a*a=0) (k : ℤ) :
     rw [hx, jet_unit_nat, Int.cast_negSucc, Nat.cast_succ]
     ring
 
-/-- The first jet of σ(z)/z, after the unit part has disappeared, reads the
-negative base-radicand valuation. This models the consumed wild calculation. -/
-theorem negative_val_readout (π c v : R) (hπ : π*π=0) (k : ℤ)
-    (h : v = ↑((jetUnit (c*π) (by
-      calc (c*π)*(c*π) = (c*c)*(π*π) := by ring
-           _ = 0 := by rw [hπ,mul_zero]))^k)) :
-    v-1 = -( (-k:R) * (c*π)) := by
-  rw [h,jet_unit_int]
-  ring
-
 theorem collapsed_operator {ι : Type*} (w : Rˣ) (s : Finset ι) (coef : ι→ℤ)
     (f : ι→Rˣ) (hf : ∀ i∈s, f i=w) (haug : (∑ i ∈ s, coef i) = -1) :
     (∏ i ∈ s, f i ^ coef i) = w⁻¹ := by
@@ -90,5 +80,4 @@ theorem reflection_unit_readout {ι : Type*} (π c : R) (hπ : π*π=0)
 #print axioms D5.S3.Arith.CyclotomicFields.ReflectionWildJet.collapsed_operator
 #print axioms D5.S3.Arith.CyclotomicFields.ReflectionWildJet.reflection_unit_readout
 #print axioms D5.S3.Arith.CyclotomicFields.ReflectionWildJet.jet_unit_int
-#print axioms D5.S3.Arith.CyclotomicFields.ReflectionWildJet.negative_val_readout
 end D5.S3.Arith.CyclotomicFields.ReflectionWildJet
