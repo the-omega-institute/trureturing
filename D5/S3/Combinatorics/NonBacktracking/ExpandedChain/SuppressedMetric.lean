@@ -194,7 +194,8 @@ theorem coreTransition_irreducible : Irreducible Q := by
   exact (hsymm hi).trans hj
 
 omit [DecidableEq V] in
-private theorem exists_start_at (v : Branch G) : ∃ i : Start G, tail G i = v := by
+/-- Every branch is the tail of a strand start. -/
+theorem exists_start_at (v : Branch G) : ∃ i : Start G, tail G i = v := by
   obtain ⟨w, hw⟩ := (G.degree_pos_iff_nonempty (v := v.val)).mp
     (by have := v.property; omega)
   exact ⟨⟨⟨(v.val, w), hw⟩, v.property⟩, rfl⟩

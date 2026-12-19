@@ -47,7 +47,8 @@ private theorem reverse_dart (c : Core) (e : Edge c) (k : Fin 2) :
     reverse c (dart c e k) = dart c e (1 - k) := by
   simp [reverse, (dart_coords c e k).1, (dart_coords c e k).2]
 
-private theorem tail_dart (c : Core) (e : Edge c) (k : Fin 2) :
+/-- The tail of a labeled dart is the corresponding endpoint of its edge. -/
+theorem tail_dart (c : Core) (e : Edge c) (k : Fin 2) :
     tail c (dart c e k) = if k = 0 then (ends c e).1 else (ends c e).2 := by
   simp [tail, (dart_coords c e k).1, (dart_coords c e k).2]
 

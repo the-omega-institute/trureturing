@@ -216,7 +216,8 @@ theorem hub_optimum (a b c p q r : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 �
   · rintro ⟨rfl, rfl, rfl, hbal⟩
     simpa using hb.2.mpr (by simpa using hbal)
 
-private theorem hub_total (a b c p q r : ℕ) :
+/-- The total of the six hub edge lengths. -/
+theorem hub_total (a b c p q r : ℕ) :
     total hub (hubLengths a b c p q r) = a+b+c+p+q+r := by
   change (∑ e : Fin 6, (![a, p, q, r, b, c] : Fin 6 → ℕ) e) = _
   simp [Fin.sum_univ_succ]

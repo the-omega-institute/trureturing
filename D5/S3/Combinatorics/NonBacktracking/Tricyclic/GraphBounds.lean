@@ -45,7 +45,8 @@ variable (hm : G.edgeFinset.card = Fintype.card V + 2)
 include hm
 
 omit [DecidableEq V] in
-private theorem order_ge_four : 4 ≤ Fintype.card V := by
+/-- A simple graph with two more edges than vertices has at least four vertices. -/
+theorem order_ge_four : 4 ≤ Fintype.card V := by
   have h := SimpleGraph.card_edgeFinset_le_card_choose_two (G := G)
   rw [hm] at h
   generalize Fintype.card V = n at h ⊢
