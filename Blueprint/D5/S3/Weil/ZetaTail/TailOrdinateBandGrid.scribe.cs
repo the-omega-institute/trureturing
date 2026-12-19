@@ -17,19 +17,25 @@ internal sealed class TailOrdinateBandGridDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix s > 2 and an initial positive cutoff H with log H ≥ s. "
-                        + "For b_j = 2^j log H, prescribe a width d_j in (0,1] for each of "
-                        + "the first N bands. Under the strict moment bound with coefficient A "
-                        + "and the allowed anchor bound with coefficient B, a measurable map "
-                        + "to the full-measure allowed set above H uses at most one site plus "
-                        + "the sum of ceil(b_j/d_j). Its absolute distortion is at most "
-                        + "2A times the sum of d_j b_j^(2−s) plus B b_N^(2−s).")),
+                        "Fix s > 2, a positive cutoff H with log H ≥ s, a measure μ on ℝ, "
+                        + "and a set S of full μ measure. Write F_s(x) = x/(log x)^s. "
+                        + "For every t ≥ H, assume F_s is integrable on (t,∞) and its "
+                        + "integral there against μ is at most A(log t)^(2−s). Also "
+                        + "assume there is v in S above t such that the integral of "
+                        + "|F_s(x) − F_s(v)| on (t,∞) against μ is at most B(log t)^(2−s).")),
+                    Paragraph(Text(
+                        "For b_j = 2^j log H, prescribe a cell width d_j in (0,1] for j < N. "
+                        + "There is a measurable map Q on ℝ with values in S above H, using "
+                        + "at most one site plus the sum of ceil(b_j/d_j) over j < N. The "
+                        + "integral of |F_s(x) − F_s(Q(x))| on (H,∞) against μ is bounded by "
+                        + "2A times the sum of d_j b_j^(2−s) over j < N plus B b_N^(2−s).")),
                     Paragraph(Text(
                         "Choose representatives in the left-open, right-closed logarithmic "
                         + "cells that intersect the allowed set. A cell of width d_j contributes "
                         + "at most 2d_j times the readout pointwise. Bound each band by its "
                         + "strict first moment and add the cost of the anchor above the terminal "
-                        + "cutoff. The initial cutoff is excluded and the terminal endpoint "
-                        + "belongs to the last band when N is positive."))),
+                        + "cutoff exp(b_N). The initial cutoff is excluded and the terminal "
+                        + "endpoint belongs to the last band when N is positive. For N = 0, "
+                        + "the anchor alone covers (H,∞)."))),
                 DescribeRole.Theorem))));
 }

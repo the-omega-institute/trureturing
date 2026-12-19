@@ -17,19 +17,22 @@ internal sealed class TailCriticalSitesDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Use F(u) = u/(log u)^3. For every full-measure set S and all "
-                        + "sufficiently large H for that set, let Y ≥ log H and take "
-                        + "J = ceil(log_2(Y/log H)). A measurable map on the real line "
+                        "Use F(u) = u/(log u)^3 and let μ be PositiveOrdinateLaw.referenceLaw, "
+                        + "with the original weights on the source ordinates. For every set S "
+                        + "of full μ measure and all sufficiently large H for that set, "
+                        + "let Y ≥ log H and take "
+                        + "J = ceil(log_2(Y/log H)). A measurable map Q on the real line "
                         + "takes values in at most C Y(1+J)^2+1 sites in S above H. "
-                        + "Its absolute distortion on the strict tail is at most C/Y "
-                        + "under the original reference measure. The same C works for "
-                        + "all S, H and Y in this range.")),
+                        + "The integral of |F(u) − F(Q(u))| over (H,∞) against μ is "
+                        + "at most C/Y. The same positive C works for all S, H and Y "
+                        + "in this range.")),
                     Paragraph(Text(
-                        "Give the band beginning at b_j a logarithmic width "
-                        + "b_j/[Y(1+J)]. The rounded cell count is at most 2Y(1+J) "
-                        + "per band. Each band contributes at most a constant times "
-                        + "1/[Y(1+J)] to the error. The strict outer tail contributes "
-                        + "at most a constant times 1/Y through one allowed anchor. "
-                        + "When J = 0, the anchor covers the strict tail."))),
+                        "Write b_j = 2^j log H. Divide each of the first J logarithmic bands "
+                        + "(b_j, 2b_j] into left-open, right-closed cells of width at most "
+                        + "b_j/[Y(1+J)], ending the last cell at 2b_j. The rounded cell "
+                        + "count is at most 2Y(1+J) per band. Each band contributes at most "
+                        + "a constant times 1/[Y(1+J)] to the error. Use one allowed anchor "
+                        + "on the strict outer tail above exp(b_J) with error bounded by a "
+                        + "constant times 1/Y. For J = 0, the anchor covers (H,∞)."))),
                 DescribeRole.Theorem))));
 }
