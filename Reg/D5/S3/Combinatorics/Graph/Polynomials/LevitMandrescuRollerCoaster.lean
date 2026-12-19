@@ -14,7 +14,7 @@ private abbrev signature :=
   Reg.Support.UniverseSingleReadout.signature Type SimpleGraph (fun _ => ℕ)
 
 local notation "independenceReadout" =>
-  realize signature (fun _ _ G => SimpleGraph.indepNum G) (fun e => nomatch e)
+  realize signature (fun _ _ G => SimpleGraph.indepNum G) (fun e => Empty.elim e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -29,7 +29,7 @@ private abbrev arena : Arena where
         Nat.card {S : Finset A // G.IsNIndepSet (σ j).val S}
 
 private noncomputable def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 0) (fun e => Empty.elim e)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -80,7 +80,7 @@ noncomputable def independenceRegistration :
         "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 5
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
