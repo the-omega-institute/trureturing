@@ -2,10 +2,10 @@
 slug: lin-pierson-2025-fixed-source-h-chromatic-bases
 bibkey: linpierson2025distinguishability
 doi: 10.48550/arXiv.2511.08665
-url: https://arxiv.org/html/2511.08665v1#S4.SS3.Thmtheorem6
+url: https://arxiv.org/abs/2511.08665v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/Homomorphisms/PointDeterminingBlowup
+  - D5/S3/Combinatorics/Graph/Coloring/DichromaticPartitionExpansion
 ---
 
 # Fixed-source H-chromatic bases in Lin–Pierson Question 4.3.6
@@ -41,6 +41,8 @@ Fixing the source tests how much of the symmetric space can be generated
 by changing the target alone. The map from a homomorphism to its nonempty
 fiber sizes is the common counting invariant. The formal bridge reuses
 the fiber-size construction from the point-determining blowup development.
+The frozen dichromatic partition expansion gives related partition
+coordinates for graph polynomials.
 
 ## Gap
 

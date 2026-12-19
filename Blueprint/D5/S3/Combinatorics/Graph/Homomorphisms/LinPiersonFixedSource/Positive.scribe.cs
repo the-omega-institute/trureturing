@@ -27,6 +27,7 @@ internal sealed class PositiveDocument : IScribeDocumentDefinition
     private static Formula G => F.Id("G");
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+    private static Formula Paren(Formula value) => Seq(Open, value, Close);
     private static Formula SourceGraph(Formula order) => Call("LoopedGraph", Call("Fin", order));
     private static Formula Spanning => Call("HasSpanningFamily", G);
     private static Formula ExistsSource(Formula order) =>
