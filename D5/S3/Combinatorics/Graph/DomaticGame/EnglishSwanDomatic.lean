@@ -36,14 +36,14 @@ variable {V C D : Type*}
 /-- An uncolored vertex has value `none`. -/
 abbrev Board (V C : Type*) := V → Option C
 
-private def empty : Board V C := fun _ => none
+def empty : Board V C := fun _ => none
 
-private def Covered (G : SimpleGraph V) (p : Board V C) : Prop :=
+def Covered (G : SimpleGraph V) (p : Board V C) : Prop :=
   ∀ x i, ∃ y, (y = x ∨ G.Adj x y) ∧ p y = some i
 
 variable [DecidableEq V]
 
-private def place (p : Board V C) (v : V) (c : C) : Board V C :=
+def place (p : Board V C) (v : V) (c : C) : Board V C :=
   Function.update p v (some c)
 
 @[simp] private theorem place_same (p : Board V C) (v : V) (c : C) :
@@ -65,22 +65,22 @@ private theorem covered_place {G : SimpleGraph V} {p : Board V C} {v : V}
 
 /-- Backward induction with a supplied move count. The game uses the exact count
 of uncolored vertices, as in `Wins`. -/
-private def WinsIn (G : SimpleGraph V) : ℕ → Player → Board V C → Prop
+def WinsIn (G : SimpleGraph V) : ℕ → Player → Board V C → Prop
   | 0, _, p => Covered G p
   | n + 1, .alice, p => ∃ v, p v = none ∧ ∃ c, WinsIn G n .bob (place p v c)
   | n + 1, .bob, p => ∀ v, p v = none → ∀ c, WinsIn G n .alice (place p v c)
 
 variable [Fintype V]
 
-private def uncolored (p : Board V C) : Finset V := Finset.univ.filter (fun v => (p v).isNone)
+def uncolored (p : Board V C) : Finset V := Finset.univ.filter (fun v => (p v).isNone)
 
 omit [DecidableEq V] in
-@[simp] private theorem mem_uncolored {p : Board V C} {v : V} :
+@[simp] theorem mem_uncolored {p : Board V C} {v : V} :
     v ∈ uncolored p ↔ p v = none := by
   cases h : p v <;> simp [uncolored, h]
 
 omit [DecidableEq V] in
-@[simp] private theorem uncolored_empty : uncolored (empty : Board V C) = Finset.univ := by
+@[simp] theorem uncolored_empty : uncolored (empty : Board V C) = Finset.univ := by
   ext v
   simp [empty]
 
@@ -92,13 +92,13 @@ omit [DecidableEq V] in
     simp
   · simp [h]
 
-private theorem uncolored_place_card {p : Board V C} {v : V} (hv : p v = none) (c : C) :
+theorem uncolored_place_card {p : Board V C} {v : V} (hv : p v = none) (c : C) :
     (uncolored (place p v c)).card + 1 = (uncolored p).card := by
   rw [uncolored_place]
   exact Finset.card_erase_add_one (mem_uncolored.mpr hv)
 
 omit [DecidableEq V] in
-private theorem exists_uncolored_of_card_succ {p : Board V C} {n : ℕ}
+theorem exists_uncolored_of_card_succ {p : Board V C} {n : ℕ}
     (hn : (uncolored p).card = n + 1) : ∃ v, p v = none := by
   obtain ⟨v, hv⟩ := Finset.card_pos.mp (by omega : 0 < (uncolored p).card)
   exact ⟨v, mem_uncolored.mp hv⟩
@@ -343,7 +343,7 @@ private theorem winsIn_one_color (n : ℕ) (turn : Player) (p : Board V (Fin 1))
           intro v hv c
           exact ih .alice _ (nextCount v hv c)
 
-private theorem wins_one_color (turn : Player) : WinsFromStart G turn (Fin 1) :=
+theorem wins_one_color (turn : Player) : WinsFromStart G turn (Fin 1) :=
   winsIn_one_color G _ turn _ rfl
 
 private theorem winsIn_exists_covered_full (fallback : C) (n : ℕ)
@@ -363,12 +363,12 @@ private theorem winsIn_exists_covered_full (fallback : C) (n : ℕ)
           obtain ⟨v, hv⟩ := exists_uncolored_of_card_succ hn
           exact ih .alice _ (nextCount v hv fallback) (h v hv fallback)
 
-private theorem exists_covered_full_of_wins (fallback : C) {turn : Player} {p : Board V C}
+theorem exists_covered_full_of_wins (fallback : C) {turn : Player} {p : Board V C}
     (h : Wins G turn p) : ∃ q : Board V C, uncolored q = ∅ ∧ Covered G q :=
   winsIn_exists_covered_full G fallback _ turn p rfl h
 
 /-- The terminal domination witnesses require distinct vertices for distinct colors. -/
-private theorem card_palette_le_closedNeighborhood [DecidableRel G.Adj] {k : ℕ}
+theorem card_palette_le_closedNeighborhood [DecidableRel G.Adj] {k : ℕ}
     {color : V → Fin k} (h : IsDomatic G color) (x : V) :
     k ≤ (insert x (G.neighborFinset x)).card := by
   have witnesses (i : Fin k) :
@@ -381,7 +381,7 @@ private theorem card_palette_le_closedNeighborhood [DecidableRel G.Adj] {k : ℕ
     exact (hf i).symm.trans ((congrArg (fun y => color y.val) hij).trans (hf j))
   simpa only [Fintype.card_fin, Fintype.card_coe] using Fintype.card_le_of_injective f inj
 
-private theorem palette_le_card [Nonempty V] {k : ℕ} (hk : 0 < k) {turn : Player}
+theorem palette_le_card [Nonempty V] {k : ℕ} (hk : 0 < k) {turn : Player}
     (h : WinsFromStart G turn (Fin k)) : k ≤ Fintype.card V := by
   classical
   obtain ⟨x⟩ := ‹Nonempty V›
@@ -414,11 +414,11 @@ private theorem winningPalettes_nonempty [Nonempty V] (turn : Player) :
 noncomputable def domaticGameNumber [Nonempty V] (turn : Player) : ℕ :=
   (winningPalettes G turn).max' (winningPalettes_nonempty G turn)
 
-private theorem domaticGameNumber_wins [Nonempty V] (turn : Player) :
+theorem domaticGameNumber_wins [Nonempty V] (turn : Player) :
     0 < domaticGameNumber G turn ∧ WinsFromStart G turn (Fin (domaticGameNumber G turn)) :=
   (mem_winningPalettes G).mp (Finset.max'_mem _ _)
 
-private theorem le_domaticGameNumber [Nonempty V] {turn : Player} {k : ℕ} (hk : 0 < k)
+theorem le_domaticGameNumber [Nonempty V] {turn : Player} {k : ℕ} (hk : 0 < k)
     (h : WinsFromStart G turn (Fin k)) : k ≤ domaticGameNumber G turn :=
   Finset.le_max' _ _ ((mem_winningPalettes G).mpr ⟨hk, h⟩)
 

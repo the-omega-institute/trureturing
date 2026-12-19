@@ -1,9 +1,8 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Combinatorics.Graph.DomaticGame.EnglishSwanDomatic
-import Lean
 
-open Lean LeanInformationAudit
+open LeanInformationAudit
 open D5.S3.Combinatorics.Graph.DomaticGame.EnglishSwanDomatic
 open D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
@@ -13,24 +12,12 @@ set_option relaxedAutoImplicit false
 
 universe u
 
--- Reference the existing private game definitions in this scratch-only computation.
-private def gameName (suffix : String) : Name :=
-  let owner := `D5.S3.Combinatorics.Graph.DomaticGame.EnglishSwanDomatic
-  Name.str (Name.num (`_private ++ owner) 0 ++ owner) suffix
-
-open Lean Elab Tactic in
-elab "computeTwo" : tactic => do
-  let uncolored := mkIdent (gameName "uncolored_empty")
-  let winsIn := mkIdent (gameName "WinsIn")
-  let empty := mkIdent (gameName "empty")
-  let covered := mkIdent (gameName "Covered")
-  let place := mkIdent (gameName "place")
-  evalTactic (← `(tactic|
-    unfold WinsFromStart Wins;
-    rw [$uncolored:ident, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin];
-    simp only [$winsIn:ident, ULift.forall, ULift.exists, Fin.forall_fin_two, Fin.exists_fin_two, $empty:ident, $covered:ident,
-      $place:ident, Function.update, SimpleGraph.top_adj, SimpleGraph.bot_adj];
-    simp))
+local macro "computeTwo" : tactic => `(tactic|
+  (unfold WinsFromStart Wins
+   rw [uncolored_empty, Finset.card_univ, Fintype.card_ulift, Fintype.card_fin]
+   simp only [WinsIn, ULift.forall, ULift.exists, Fin.forall_fin_two, Fin.exists_fin_two,
+     empty, Covered, place, Function.update, SimpleGraph.top_adj, SimpleGraph.bot_adj]
+   simp))
 
 private abbrev k2 : SimpleGraph (ULift.{u} (Fin 2)) := ⊤
 private theorem bob_two : WinsFromStart k2 .bob (Fin 2) := by computeTwo
@@ -140,18 +127,14 @@ noncomputable def registration :
 
 namespace StarterBound
 
-open Lean Elab Term in
-elab "domaticLemma " name:str : term =>
-  elabTerm (mkIdent (gameName name.getString)) none
-
 private theorem k2_maxima :
     domaticGameNumber k2.{u} .alice = 1 ∧ domaticGameNumber k2.{u} .bob = 2 := by
-  have ha := (domaticLemma "domaticGameNumber_wins") k2.{u} Player.alice
-  have hb := (domaticLemma "domaticGameNumber_wins") k2.{u} Player.bob
-  have ba := (domaticLemma "palette_le_card") k2.{u} ha.1 ha.2
-  have bb := (domaticLemma "palette_le_card") k2.{u} hb.1 hb.2
+  have ha := domaticGameNumber_wins k2.{u} Player.alice
+  have hb := domaticGameNumber_wins k2.{u} Player.bob
+  have ba := palette_le_card k2.{u} ha.1 ha.2
+  have bb := palette_le_card k2.{u} hb.1 hb.2
   rw [Fintype.card_ulift, Fintype.card_fin] at ba bb
-  have h2 := (domaticLemma "le_domaticGameNumber") k2.{u} (by decide : 0 < 2) bob_two.{u}
+  have h2 := le_domaticGameNumber k2.{u} (by decide : 0 < 2) bob_two.{u}
   have hne : domaticGameNumber k2.{u} .alice ≠ 2 := by
     intro h
     have hw := ha.2
@@ -228,7 +211,7 @@ noncomputable def familyRegistration :
     have atBob := congrFun (congrFun equal (inferInstance : Nonempty (ULift.{u} (Fin 2)))) Player.bob
     change domaticGameNumber k2 .bob = domaticGameNumber edgeless .bob at atBob
     rw [k2_maxima.2] at atBob
-    have win := ((domaticLemma "domaticGameNumber_wins") edgeless.{u} Player.bob).2
+    have win := (domaticGameNumber_wins edgeless.{u} Player.bob).2
     rw [← atBob] at win
     exact edgeless_bob_not_two win
 

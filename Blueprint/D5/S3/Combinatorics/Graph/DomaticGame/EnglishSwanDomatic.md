@@ -50,7 +50,7 @@ $$\forall V: \operatorname{Type}, [\operatorname{DecidableEq}\left(V\right)] [\o
 
 *Commentary.*
 
-The private helper uncolored filters the finite vertex set for entries equal to none. WinsIn recurses on the resulting count. At zero moves it requires, for every vertex and color, a vertex in that closed neighborhood assigned that color. With n + 1 moves, Alice needs an uncolored vertex and a color whose assignment gives a win with n moves and Bob to play. Bob's clause requires a win with n moves and Alice to play after every assignment of a color to an uncolored vertex. An assignment updates the chosen entry to some c and leaves the other entries as they were.
+The function uncolored filters the finite vertex set for entries equal to none. WinsIn recurses on the resulting count. At zero moves it requires, for every vertex and color, a vertex in that closed neighborhood assigned that color. With n + 1 moves, Alice needs an uncolored vertex and a color whose assignment gives a win with n moves and Bob to play. Bob's clause requires a win with n moves and Alice to play after every assignment of a color to an uncolored vertex. An assignment updates the chosen entry to some c and leaves the other entries as they were. The owner exposes WinsIn, Covered, empty, place and uncolored for proofs that compute small games or reason about partially played games.
 
 **Definition 1.5 (Winning from the empty board).**
 
@@ -74,7 +74,7 @@ $$\forall V: \operatorname{Type}, [\operatorname{DecidableEq}\left(V\right)] [\o
 
 *Commentary.*
 
-Lean takes the maximum of the finite set obtained by filtering the range from zero through the vertex count for positive winning sizes. One color always wins. Each closed neighborhood in a winning full coloring contains a distinct vertex for each color, so the vertex count bounds every winning palette size.
+Lean takes the maximum of the finite set obtained by filtering the range from zero through the vertex count for positive winning sizes. One color always wins. Each closed neighborhood in a winning full coloring contains a distinct vertex for each color, so the vertex count bounds every winning palette size. The theorem domaticGameNumber_wins supplies a positive winning maximum, and le_domaticGameNumber compares any positive winning palette to that maximum.
 
 **Theorem 1.7 (Transfer across starters).**
 
