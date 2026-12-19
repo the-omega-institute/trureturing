@@ -88,7 +88,9 @@ for (let round = 1; ; ++round) {
   progress('save', out);
   const manifest = join(out, 'manifest.json');
   if (!existsSync(manifest)) {
-    seconds = Math.min(21600, seconds * 2);
+    // After 15 + 30 + 60 minutes without progress, a two-hour retry would
+    // leave only 135 minutes. Allow three hours for the 9,912s module (#45818).
+    seconds = seconds === 3600 ? 10800 : Math.min(21600, seconds * 2);
     continue;
   }
   const payload = join(out, 'outputs.tar.gz');
