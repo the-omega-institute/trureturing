@@ -13,7 +13,7 @@ open LeanInformationAudit
 noncomputable section
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (ℝ × ℝ × ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ) (fun _ => ℝ)
 
 private def actual : Realization signature :=
@@ -26,7 +26,7 @@ private abbrev arena : Arena where
   signature := signature
   Law O := ∀ {A a B G x y : ℝ},
     0 < a → 1 ≤ G → 0 ≤ x → x ≤ A → 0 ≤ y →
-    |G^2 * max (1 - O.readout () (a, B, G) y / sectorTime a B G x) 0 -
+    |G^2 * max (1 - O.readout () ⟨a, B, G⟩ y / sectorTime a B G x) 0 -
       B^2 / 2 * max (x^2 - y^2) 0| ≤ B^4 * A^4 / (2 * G^2)
 
 private theorem zeroSectorTime_rejected : ¬ arena.Law zeroSectorTime := by
@@ -39,7 +39,7 @@ private theorem zeroSectorTime_rejected : ¬ arena.Law zeroSectorTime := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
-  refine ⟨(1, 1, 1), 0, 1, ?_⟩
+  refine ⟨⟨1, 1, 1⟩, 0, 1, ?_⟩
   change sectorTime 1 1 1 0 ≠ sectorTime 1 1 1 1
   intro heq
   have hs : (Real.sqrt 2)^2 = (2 : ℝ) := Real.sq_sqrt (by norm_num)
@@ -80,7 +80,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Weil.ZetaTail.InverseOrdinateSurvivalKernel
     definition := none
-    coordinates := #[]
+    coordinates := #[1, 2, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "fn", "arg", "arg", "fn", "arg", "arg", "fn", "arg", "arg", "fn", "arg"]
