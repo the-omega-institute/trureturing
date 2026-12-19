@@ -32,5 +32,15 @@ internal sealed class PhysicalLatitudeCompleteDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeComplete.physical_two_spinor_excludes_strip"),
                 H("Strict exclusion of every physical normalized two-spinor companion on the narrow shoulder"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For b in [419/2000,3/14], assume the two complex rows give a unit-diagonal companion and the actual calibrated Gram has nonnegative quadratic form on every complex vector. Then t>1/4. The dual identity, Schur correction, PSD bounds and rank obstruction are all obtained from these same rows and matrices."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For b in [419/2000,3/14], assume the two complex rows give a unit-diagonal companion and the actual calibrated Gram has nonnegative quadratic form on every complex vector. Then t>1/4. The dual identity, Schur correction, PSD bounds and rank obstruction are all obtained from these same rows and matrices."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("extended-lower-strip"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeComplete.physical_two_spinor_excludes_extended_strip"),
+                H("The actual lower shoulder reaches one quarter"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For an actual feasible companion with b in [419/2000,1/4], the narrow rank obstruction and the existing physical Fourier threshold together imply t>1/4."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("full-reflected-strip"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalLatitudeComplete.physical_reflected_extended_strip"),
+                H("Strict subquarter exclusion across the full reflected latitude band"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The same actual normalized two-spinor feasibility predicate implies t>1/4 throughout b in [419/2000,1581/2000]. The certified lower shoulder, central antipodal bound, and exact physical reflection form one proof on the original Gram model."))), DescribeRole.Theorem))));
 }

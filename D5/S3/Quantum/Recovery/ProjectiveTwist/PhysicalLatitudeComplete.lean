@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: Exclusion on the original four-source latitude strip for every normalized two-spinor companion. -/
-import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeExactHalf
+import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection
 import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientRankGap
 import D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin
 import D5.S3.Quantum.Recovery.ProjectiveTwist.LatitudeQuotientThreshold
@@ -581,14 +581,6 @@ private theorem cal_diagonal (b t : ℝ) (C : RTPhysicalLatitude.Mat) (hu : ∀ 
   fin_cases i <;> norm_num [RTPhysicalLatitude.mode,RTPhysicalLatitude.root,Complex.ofReal_sub] <;>
     ring_nf <;> norm_num [Complex.I_sq] <;> ring
 
-private theorem comp_positive (a d : F → ℂ) : Positive (PhysicalLatitudeExactHalf.comp a d) := by
-  intro z
-  have hh : 0 ≤ Rank.test (PhysicalLatitudeExactHalf.comp a d) z := by
-    rw [Rank.literal_comp_test]
-    positivity
-  simpa only [Rank.test, ← Finset.univ_product_univ,
-    Finset.sum_product, gramTest] using hh
-
 private theorem source_hermitian (b : ℝ) (i j : F) : RTPhysicalLatitude.sourceGram b j i = cc (RTPhysicalLatitude.sourceGram b i j) := by
   simp only [RTPhysicalLatitude.sourceGram,map_add,map_mul,Complex.conj_ofReal,starRingEnd_self_apply]
   ring
@@ -619,7 +611,7 @@ theorem physical_two_spinor_excludes_strip (b t : ℝ) (a d : F → ℂ)
   have hreadp (i : F) : p i = Dual.diagReadout A i := hread _ _
   have hc1 : 0 ≤ Dual.diagReadout C 1 := by
     rw [← hread]
-    exact psd_diag _ (Readout.fourier_positive _ (comp_positive a d)) _
+    exact psd_diag _ (Readout.fourier_positive _ (PhysicalLatitudeExactHalf.comp_positive a d)) _
   obtain ⟨hr,hdual⟩ := Dual.actual_dual_readout b t C hunit hc1 hsc
   have htrace : ∑ i:F, p i=4*t := by
     simp only [hreadp,Dual.literal_trace,A,cal_diagonal b t C hunit,Complex.ofReal_re]
@@ -637,5 +629,25 @@ theorem physical_two_spinor_excludes_strip (b t : ℝ) (a d : F → ℂ)
     exact h.trans (by simp only [M,A,Complex.ofReal_mul,Complex.ofReal_ofNat])
 
 
+/-- The complete original lower shoulder, with the actual rank estimate
+on its left part and the frozen scalar threshold on its right part. -/
+theorem physical_two_spinor_excludes_extended_strip (b t : ℝ)
+    (hmin : 419/2000 ≤ b) (hmax : b ≤ 1/4)
+    (hp : PhysicalLatitudeExactHalf.physical b t) : 1/4 < t := by
+  by_cases h : b ≤ 3/14
+  · obtain ⟨a,d,hu,hp⟩ := hp
+    exact physical_two_spinor_excludes_strip b t a d hmin h hu hp
+  · exact PhysicalLatitudeReflection.physical_reflected_subquarter b t
+      (le_of_not_ge h) (by linarith) hp
+
+/-- Every physically feasible normalized two-spinor companion in the
+full reflected latitude band excludes a subquarter threshold. -/
+theorem physical_reflected_extended_strip (b t : ℝ)
+    (hl : 419/2000 ≤ b) (hu : b ≤ 1581/2000)
+    (hp : PhysicalLatitudeExactHalf.physical b t) : 1/4 < t := by
+  exact PhysicalLatitudeReflection.connect_symmetric_shoulders (419/2000)
+    physical_two_spinor_excludes_extended_strip b t hl (by linarith) hp
+
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeComplete
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeComplete.physical_two_spinor_excludes_strip
+#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeComplete.physical_reflected_extended_strip
