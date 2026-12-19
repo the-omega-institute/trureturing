@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointSurvivalReadout.joint_
 
 Let P and Q be finite measures on positive times and let pi couple them. The readouts F and G are integrable on their respective marginals. The paired signed transport theorem gives a single target profile k for a source profile h of zero signed mass. It preserves the absolute cap and gives separate upper bounds on the positive and negative part masses.
 
-The two strict threshold indicators disagree on the half-open interval from min(F(w), G(v)) to max(F(w), G(v)). Its length is |F(w) − G(v)|. Integrating the absolute pointwise difference over thresholds bounds the change in the integrated absolute tail. Both differences are bounded by D, the cap times the pi integral of the interval length. The finite first moments and zero signed mass make each tail integrable. The same k controls every nonnegative survival threshold with bound C, the cap times the pi integral of |w − v|/max(w,v).
+The two strict threshold indicators disagree on the half-open interval from min(F(w), G(v)) to max(F(w), G(v)). Its length is |F(w) − G(v)|. Integrating the absolute pointwise difference over thresholds bounds the change in the integrated absolute tail. The pointwise difference integral is bounded by the pi integral of the interval length weighted by the magnitude of the source profile. Both differences are therefore bounded by D, the cap times the pi integral of the interval length. The finite first moments and zero signed mass make each tail integrable. The same k controls every nonnegative survival threshold with bound C, the cap times the pi integral of |w − v|/max(w,v).
 
 **Theorem 1.2 (Comparison with enlarged survival tolerance).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointSurvivalReadout.same_t
 
 *Commentary.*
 
-For epsilon > 0, multiply the profile at enlarged tolerance by epsilon/(epsilon + C). Zero signed mass and the cap and budgets are preserved as feasibility conditions. Both norms scale with the profile. The two suprema at epsilon differ by at most D + C/(epsilon + C) times M, where M is the cap times the greater first absolute readout moment. This argument uses the homogeneous survival constraint. An externally prescribed residual requires a separate estimate.
+For epsilon > 0, multiply the profile at enlarged tolerance by epsilon/(epsilon + C). Zero signed mass and the cap and budgets are preserved as feasibility conditions. Both norms scale with the profile. The two suprema at epsilon differ by at most epsilon/(epsilon + C) times D plus C/(epsilon + C) times M, where M is the cap times the greater first absolute readout moment. This argument uses the homogeneous survival constraint. An externally prescribed residual requires a separate estimate.
 
 ## References
 

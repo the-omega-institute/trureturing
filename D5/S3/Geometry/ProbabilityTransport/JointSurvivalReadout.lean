@@ -167,6 +167,7 @@ private theorem paired_readout {X Y : Type*} [MeasurableSpace X] [MeasurableSpac
     (transport : ∀ f : Y → ℝ, Integrable f Q →
       (∫ v, k v * f v ∂Q) = ∫ z, h z.1 * f z.2 ∂π) :
     Integrable (tail P h F) ∧ Integrable (tail Q k G) ∧
+      (∫ r, |tail P h F r - tail Q k G r|) ≤ ∫ z, |h z.1| * |F z.1 - G z.2| ∂π ∧
       (∫ r, |tail P h F r - tail Q k G r|) ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       |tailNorm P h F - tailNorm Q k G| ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π := by
   have : IsFiniteMeasure (π.map Prod.fst) := hπ.1.symm ▸ inferInstanceAs (IsFiniteMeasure P)
@@ -199,16 +200,17 @@ private theorem paired_readout {X Y : Type*} [MeasurableSpace X] [MeasurableSpac
   have il := tail_integrable P h F hh hF hFi Δ hcap hzero
   have ir := tail_integrable Q k G hk hG hGi Δ hkcap kzero
   have idif := tail_difference π H U V hH hU hV hprod Δ hC
+  have hweighted : (∫ r, |tail P h F r - tail Q k G r|) ≤
+      ∫ z, |H z| * |U z - V z| ∂π := by
+    simp_rw [hT, hS]
+    exact idif.2
   have hpoint : (∫ r, |tail P h F r - tail Q k G r|) ≤
-      (Δ : ℝ) * ∫ z, |U z - V z| ∂π := calc
-    _ ≤ ∫ z, |H z| * |U z - V z| ∂π := by
-      simp_rw [hT, hS]
-      exact idif.2
-    _ ≤ (Δ : ℝ) * ∫ z, |U z - V z| ∂π := by
-      rw [← integral_const_mul]
-      exact integral_mono_ae hprod (hDi.const_mul Δ)
-        (hC.mono (fun z hz => mul_le_mul_of_nonneg_right hz (abs_nonneg (U z - V z))))
-  refine ⟨il, ir, hpoint, ?_⟩
+      (Δ : ℝ) * ∫ z, |U z - V z| ∂π := by
+    refine hweighted.trans ?_
+    rw [← integral_const_mul]
+    exact integral_mono_ae hprod (hDi.const_mul Δ)
+      (hC.mono (fun z hz => mul_le_mul_of_nonneg_right hz (abs_nonneg (U z - V z))))
+  refine ⟨il, ir, hweighted, hpoint, ?_⟩
   calc
     _ = |(∫ r, (|tail P h F r| - |tail Q k G r|))| := by
       rw [integral_sub il.abs ir.abs]
@@ -263,6 +265,7 @@ private theorem joint_measurable (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFini
       (∫ v, max (k v) 0 ∂Q) ≤ (∫ w, max (h w) 0 ∂P) ∧
       (∫ v, max (-k v) 0 ∂Q) ≤ (∫ w, max (-h w) 0 ∂P) ∧
       Integrable (tail P h F) ∧ Integrable (tail Q k G) ∧
+      (∫ r, |tail P h F r - tail Q k G r|) ≤ ∫ z, |h z.1| * |F z.1 - G z.2| ∂π ∧
       (∫ r, |tail P h F r - tail Q k G r|) ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       |tailNorm P h F - tailNorm Q k G| ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       ∀ t, 0 ≤ t → |correction P h t - correction Q k t| ≤
@@ -271,9 +274,9 @@ private theorem joint_measurable (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFini
     CostTransport.PairedSignedTransport.exists_paired_signed_transport π P Q hπ h
       hh.aemeasurable Δ hcap
   have kzero := hkmean.trans hzero
-  obtain ⟨hP, hQ, hpoint, hreadout⟩ :=
+  obtain ⟨hP, hQ, hweighted, hpoint, hreadout⟩ :=
     paired_readout P Q π hπ h F k G hh hk hF hG hFi hGi Δ hcap hkc hzero kzero htransport
-  refine ⟨k, hk, hkc, kzero, hp, hn, hP, hQ, hpoint, hreadout, ?_⟩
+  refine ⟨k, hk, hkc, kzero, hp, hn, hP, hQ, hweighted, hpoint, hreadout, ?_⟩
   intro t ht
   have : IsFiniteMeasure (π.map Prod.fst) := hπ.1.symm ▸ inferInstanceAs (IsFiniteMeasure P)
   have : IsFiniteMeasure π := Measure.isFiniteMeasure_of_map measurable_fst.aemeasurable
@@ -338,6 +341,7 @@ theorem joint_transport (P Q : Measure ℝ) [IsFiniteMeasure P]
       (∫ v, max (k v) 0 ∂Q) ≤ (∫ w, max (h w) 0 ∂P) ∧
       (∫ v, max (-k v) 0 ∂Q) ≤ (∫ w, max (-h w) 0 ∂P) ∧
       Integrable (tail P h F) ∧ Integrable (tail Q k G) ∧
+      (∫ r, |tail P h F r - tail Q k G r|) ≤ ∫ z, |h z.1| * |F z.1 - G z.2| ∂π ∧
       (∫ r, |tail P h F r - tail Q k G r|) ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       |tailNorm P h F - tailNorm Q k G| ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       ∀ t, 0 ≤ t → |correction P h t - correction Q k t| ≤
@@ -347,16 +351,23 @@ theorem joint_transport (P Q : Measure ℝ) [IsFiniteMeasure P]
   let G₀ := hGi.aemeasurable.mk G
   have hFe : F =ᵐ[P] F₀ := hFi.aemeasurable.ae_eq_mk
   have hGe : G =ᵐ[Q] G₀ := hGi.aemeasurable.ae_eq_mk
+  have hf := ae_of_ae_map measurable_fst.aemeasurable
+    (p := fun w => F w = F₀ w) (hπ.1.symm ▸ hFe)
+  have hg := ae_of_ae_map measurable_snd.aemeasurable
+    (p := fun w => G w = G₀ w) (hπ.2.symm ▸ hGe)
   have hcost : (∫ z, |F z.1 - G z.2| ∂π) = ∫ z, |F₀ z.1 - G₀ z.2| ∂π := by
     apply integral_congr_ae
-    have hf := ae_of_ae_map measurable_fst.aemeasurable
-      (p := fun w => F w = F₀ w) (hπ.1.symm ▸ hFe)
-    have hg := ae_of_ae_map measurable_snd.aemeasurable
-      (p := fun w => G w = G₀ w) (hπ.2.symm ▸ hGe)
     filter_upwards [hf, hg] with z hzf hzg
     rw [hzf, hzg]
   let h₀ := hh.mk h
   have he : h =ᵐ[P] h₀ := hh.ae_eq_mk
+  have hprofile := ae_of_ae_map measurable_fst.aemeasurable
+    (p := fun w => h w = h₀ w) (hπ.1.symm ▸ he)
+  have hweighted : (∫ z, |h z.1| * |F z.1 - G z.2| ∂π) =
+      ∫ z, |h₀ z.1| * |F₀ z.1 - G₀ z.2| ∂π := by
+    apply integral_congr_ae
+    filter_upwards [hprofile, hf, hg] with z hzh hzf hzg
+    rw [hzh, hzf, hzg]
   have hc : ∀ᵐ w ∂P, |h₀ w| ≤ Δ := by
     filter_upwards [he, hcap] with w hew hw
     simpa only [← hew] using hw
@@ -379,7 +390,7 @@ theorem joint_transport (P Q : Measure ℝ) [IsFiniteMeasure P]
     simp only [tailNorm, htail]
   have htargetNorm (k : ℝ → ℝ) : tailNorm Q k G = tailNorm Q k G₀ := by
     simp only [tailNorm, htarget k]
-  simp_rw [hpos, hneg, htail, htarget, hnorm, htargetNorm, hcost, hcorr]
+  simp_rw [hpos, hneg, htail, htarget, hnorm, htargetNorm, hcost, hweighted, hcorr]
   exact joint_measurable P Q π hπ hsP hsQ h₀ F₀ G₀ hh.measurable_mk
     hFi.aemeasurable.measurable_mk hGi.aemeasurable.measurable_mk
     ((integrable_congr hFe).mp hFi) ((integrable_congr hGe).mp hGi) Δ hc hz
@@ -437,6 +448,13 @@ private theorem admissible_nonempty (P : Measure ℝ) (Δ : ℝ≥0) {pos neg ε
   · intro t ht
     simpa [correction] using he
 
+private theorem admissible_values_bounded (P : Measure ℝ) [IsFiniteMeasure P] (F : ℝ → ℝ)
+    (hFi : Integrable F P) (Δ : ℝ≥0) (pos neg ε : ℝ) :
+    BddAbove ((fun h => tailNorm P h F) '' admissible P Δ pos neg ε) := by
+  refine ⟨(Δ : ℝ) * ∫ w, |F w| ∂P, ?_⟩
+  rintro _ ⟨h, hh, rfl⟩
+  exact tailNorm_bound P h F hh.1.1 hFi Δ hh.1.2.1 hh.1.2.2.1
+
 private theorem value_le_shifted (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFiniteMeasure Q]
     (π : Measure (ℝ × ℝ)) (hπ : CostTransport.IsCoupling π P Q)
     (hsP : ∀ᵐ w ∂P, 0 < w) (hsQ : ∀ᵐ w ∂Q, 0 < w)
@@ -449,13 +467,10 @@ private theorem value_le_shifted (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFini
   dsimp
   let C := (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
   let D := (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π
-  have hbdd : BddAbove ((fun h => tailNorm Q h G) '' admissible Q Δ pos neg (ε+C)) := by
-    refine ⟨(Δ : ℝ) * ∫ x, |G x| ∂Q, ?_⟩
-    rintro _ ⟨h, hh, rfl⟩
-    exact tailNorm_bound Q h G hh.1.1 hGi Δ hh.1.2.1 hh.1.2.2.1
+  have hbdd := admissible_values_bounded Q G hGi Δ pos neg (ε+C)
   apply csSup_le (hf.image ((fun h => tailNorm P h F)))
   rintro _ ⟨h, hh, rfl⟩
-  obtain ⟨k, hk, hkc, hkz, hp, hn, _, _, _, hc, hs⟩ :=
+  obtain ⟨k, hk, hkc, hkz, hp, hn, _, _, _, _, hc, hs⟩ :=
     joint_transport P Q π hπ hsP hsQ h F G hh.1.1 hFi hGi Δ hh.1.2.1 hh.1.2.2.1
   have hkf : k ∈ admissible Q Δ pos neg (ε+C) := by
     refine ⟨⟨hk.aemeasurable, hkc, hkz, hp.trans hh.1.2.2.2.1, hn.trans hh.1.2.2.2.2⟩, ?_⟩
@@ -539,40 +554,36 @@ private theorem tailNorm_scale (P : Measure ℝ) (h F : ℝ → ℝ) {r : ℝ} (
     tailNorm P (fun w => r * h w) F = r * tailNorm P h F := by
   simp only [tailNorm, tail, mul_assoc, integral_const_mul, abs_mul, abs_of_nonneg hr]
 
-private theorem value_le_same_add (P : Measure ℝ) [IsFiniteMeasure P] (F : ℝ → ℝ)
+private theorem value_upper (P : Measure ℝ) [IsFiniteMeasure P] (F : ℝ → ℝ)
+    (hFi : Integrable F P) (Δ : ℝ≥0) (pos neg ε : ℝ)
+    (hf : (admissible P Δ pos neg ε).Nonempty) :
+    value P F Δ pos neg ε ≤ (Δ : ℝ) * ∫ w, |F w| ∂P := by
+  apply csSup_le (hf.image _)
+  rintro _ ⟨h, hh, rfl⟩
+  exact tailNorm_bound P h F hh.1.1 hFi Δ hh.1.2.1 hh.1.2.2.1
+
+private theorem scaled_value_le (P : Measure ℝ) [IsFiniteMeasure P] (F : ℝ → ℝ)
     (hFi : Integrable F P) (Δ : ℝ≥0) (pos neg : ℝ)
     {ε C : ℝ} (hε : 0 < ε) (hC : 0 ≤ C) (hf : (admissible P Δ pos neg ε).Nonempty) :
-    value P F Δ pos neg (ε + C) ≤
-      value P F Δ pos neg ε + C / (ε + C) * ((Δ : ℝ) * ∫ w, |F w| ∂P) := by
+    ε / (ε + C) * value P F Δ pos neg (ε + C) ≤ value P F Δ pos neg ε := by
+  let r := ε / (ε + C)
   have hd : 0 < ε + C := by linarith
-  have hr : 0 ≤ ε / (ε + C) := div_nonneg hε.le hd.le
-  have hr₁ : ε / (ε + C) ≤ 1 := (div_le_one hd).mpr (by linarith)
-  have hrε : ε / (ε + C) * (ε + C) = ε := div_mul_cancel₀ ε hd.ne'
-  have hratio : 1 - ε / (ε + C) = C / (ε + C) := by
-    field_simp
-    ring
-  let M := (Δ : ℝ) * ∫ w, |F w| ∂P
-  have hbound {e : ℝ} {h : ℝ → ℝ} (hh : h ∈ admissible P Δ pos neg e) :
-      tailNorm P h F ≤ M := tailNorm_bound P h F hh.1.1 hFi Δ hh.1.2.1 hh.1.2.2.1
-  have hbdd : BddAbove ((fun h => tailNorm P h F) '' admissible P Δ pos neg ε) := by
-    refine ⟨M, ?_⟩
-    rintro _ ⟨h, hh, rfl⟩
-    exact hbound hh
+  have hr : 0 < r := div_pos hε hd
+  have hr₁ : r ≤ 1 := (div_le_one hd).mpr (by linarith)
+  have hrε : r * (ε + C) = ε := div_mul_cancel₀ ε hd.ne'
+  have hbdd := admissible_values_bounded P F hFi Δ pos neg ε
   have hnonempty : (admissible P Δ pos neg (ε + C)).Nonempty := by
     obtain ⟨h, hh⟩ := hf
     exact ⟨h, hh.1, fun t ht => (hh.2 t ht).trans (le_add_of_nonneg_right hC)⟩
+  change r * value P F Δ pos neg (ε + C) ≤ _
+  rw [mul_comm r, ← le_div_iff₀ hr]
   apply csSup_le (hnonempty.image (fun h => tailNorm P h F))
   rintro _ ⟨h, hh, rfl⟩
-  have hp := admissible_scale P hh hr hr₁ hrε
-  have hs := le_csSup hbdd (mem_image_of_mem (fun h => tailNorm P h F) hp)
-  change tailNorm P (fun w => (ε / (ε + C)) * h w) F ≤ value P F Δ pos neg ε at hs
-  rw [tailNorm_scale P h F hr] at hs
-  calc
-    tailNorm P h F = ε / (ε + C) * tailNorm P h F +
-        (1 - ε / (ε + C)) * tailNorm P h F := by ring
-    _ ≤ value P F Δ pos neg ε + (1 - ε / (ε + C)) * M :=
-      add_le_add hs (mul_le_mul_of_nonneg_left (hbound hh) (sub_nonneg.mpr hr₁))
-    _ = _ := by rw [hratio]
+  have hscaled := admissible_scale P hh hr.le hr₁ hrε
+  have hs := le_csSup hbdd (mem_image_of_mem (fun h => tailNorm P h F) hscaled)
+  change tailNorm P (fun w => r * h w) F ≤ value P F Δ pos neg ε at hs
+  rw [tailNorm_scale P h F hr.le] at hs
+  exact (le_div_iff₀ hr).mpr (by simpa only [mul_comm] using hs)
 
 /-- Positive survival tolerance permits comparison at the original tolerance on both measures. -/
 theorem same_tolerance (P Q : Measure ℝ) [IsFiniteMeasure P]
@@ -585,7 +596,8 @@ theorem same_tolerance (P Q : Measure ℝ) [IsFiniteMeasure P]
     let C := (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
     let D := (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π
     let M := (Δ : ℝ) * max (∫ w, |F w| ∂P) (∫ v, |G v| ∂Q)
-    |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤ D + C / (ε + C) * M := by
+    |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤
+      ε / (ε + C) * D + C / (ε + C) * M := by
   dsimp
   let C := (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
   let D := (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π
@@ -594,22 +606,36 @@ theorem same_tolerance (P Q : Measure ℝ) [IsFiniteMeasure P]
     (p := fun w => 0 < w) (hπ.1.symm ▸ hsP)
   have hC : 0 ≤ C := mul_nonneg Δ.coe_nonneg (integral_nonneg_of_ae
     (hP.mono fun z hz => div_nonneg (abs_nonneg _) (hz.le.trans (le_max_left _ _))))
-  have hr : 0 ≤ C / (ε + C) := div_nonneg hC (add_nonneg hε.le hC)
-  have hMP : (Δ : ℝ) * ∫ w, |F w| ∂P ≤ M :=
-    mul_le_mul_of_nonneg_left (le_max_left _ _) Δ.coe_nonneg
-  have hMQ : (Δ : ℝ) * ∫ v, |G v| ∂Q ≤ M :=
-    mul_le_mul_of_nonneg_left (le_max_right _ _) Δ.coe_nonneg
+  let r := ε / (ε + C)
+  have hd : 0 < ε + C := by linarith
+  have hr : 0 ≤ r := (div_pos hε hd).le
+  have hr₁ : 0 ≤ 1 - r := sub_nonneg.mpr ((div_le_one hd).mpr (by linarith))
+  have hratio : 1 - r = C / (ε + C) := by
+    dsimp [r]
+    field_simp
+    ring
   let targetFinite := finite_target P Q π hπ
   have hfP := admissible_nonempty P Δ hp hn hε.le
   have hfQ := admissible_nonempty Q Δ hp hn hε.le
   obtain ⟨hPQ, hQP⟩ := shifted_both P Q π hπ hsP hsQ F G hFi hGi Δ pos neg ε hp hn hε.le
   change value P F Δ pos neg ε ≤ value Q G Δ pos neg (ε + C) + D at hPQ
   change value Q G Δ pos neg ε ≤ value P F Δ pos neg (ε + C) + D at hQP
-  have hP' := (value_le_same_add P F hFi Δ pos neg hε hC hfP).trans
-    (add_le_add le_rfl (mul_le_mul_of_nonneg_left hMP hr))
-  have hQ' := (value_le_same_add Q G hGi Δ pos neg hε hC hfQ).trans
-    (add_le_add le_rfl (mul_le_mul_of_nonneg_left hMQ hr))
-  change |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤ D + C / (ε + C) * M
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hPscaled := scaled_value_le P F hFi Δ pos neg hε hC hfP
+  have hQscaled := scaled_value_le Q G hGi Δ pos neg hε hC hfQ
+  have hPupper := (value_upper P F hFi Δ pos neg ε hfP).trans
+    (mul_le_mul_of_nonneg_left (le_max_left _ _) Δ.coe_nonneg : _ ≤ M)
+  have hQupper := (value_upper Q G hGi Δ pos neg ε hfQ).trans
+    (mul_le_mul_of_nonneg_left (le_max_right _ _) Δ.coe_nonneg : _ ≤ M)
+  have hbound {A B B' : ℝ} (hAB : A ≤ B' + D) (hB : r * B' ≤ B) (hA : A ≤ M) :
+      A - B ≤ r * D + (1 - r) * M := calc
+    A - B = (r * A - B) + (1 - r) * A := by ring
+    _ ≤ r * D + (1 - r) * M := by
+      apply add_le_add _ (mul_le_mul_of_nonneg_left hA hr₁)
+      have h := mul_le_mul_of_nonneg_left hAB hr
+      rw [mul_add] at h
+      linarith
+  change |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤ r * D + C / (ε + C) * M
+  rw [← hratio]
+  exact abs_sub_le_iff.mpr ⟨hbound hPQ hQscaled hPupper, hbound hQP hPscaled hQupper⟩
 
 end CostTransport.JointSurvivalReadout

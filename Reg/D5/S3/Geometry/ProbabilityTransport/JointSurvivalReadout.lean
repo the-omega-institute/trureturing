@@ -35,6 +35,7 @@ private abbrev jointArena : Arena where
       (∫ v, max (k v) 0 ∂Q) ≤ (∫ w, max (h w) 0 ∂P) ∧
       (∫ v, max (-k v) 0 ∂Q) ≤ (∫ w, max (-h w) 0 ∂P) ∧
       Integrable (tail P h F) ∧ Integrable (tail Q k G) ∧
+      (∫ r, |tail P h F r - tail Q k G r|) ≤ ∫ z, |h z.1| * |F z.1 - G z.2| ∂π ∧
       (∫ r, |tail P h F r - tail Q k G r|) ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       |tailNorm P h F - tailNorm Q k G| ≤ (O.readout () () Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       ∀ t, 0 ≤ t → |correction P h t - correction Q k t| ≤
@@ -66,7 +67,8 @@ private abbrev sameArena : Arena where
     let C := (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
     let D := (O.readout () () Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π
     let M := (Δ : ℝ) * max (∫ w, |F w| ∂P) (∫ v, |G v| ∂Q)
-    |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤ D + C / (ε + C) * M
+    |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤
+      ε / (ε + C) * D + C / (ε + C) * M
 
 private def μ : Measure ℝ := Measure.dirac 1 + Measure.dirac 2
 private def diagonal : Measure (ℝ × ℝ) := Measure.dirac (1, 1) + Measure.dirac (2, 2)
@@ -175,7 +177,7 @@ private theorem rejected_readout (cap : ℝ≥0) : rejected.readout () () cap = 
 
 private theorem joint_rejected : ¬ jointArena.Law rejected := by
   intro law
-  obtain ⟨k, _, _, hk, _, _, _, _, _, hbound, _⟩ :=
+  obtain ⟨k, _, _, hk, _, _, _, _, _, _, hbound, _⟩ :=
     law μ μ diagonal diagonal_coupling μ_pos μ_pos profile readout (fun _ => 0)
       prof_meas.aemeasurable read_int (integrable_const 0)
       1 profile_cap profile_mass
@@ -233,8 +235,8 @@ def jointAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg",
-        "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg", "arg", "fn",
-        "arg", "arg"]
+        "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "body", "body",
+        "arg", "fn", "arg", "arg"]
       stateBinder := 13
       functionOperand := false
       stateOperand := none
