@@ -118,4 +118,75 @@ theorem dart_kemeny_of_subdivision {E : Type*} [Fintype E] [DecidableEq E] [None
   rw [dartKemeny, uniform_kemeny_relabel label (expanded_row hrow hℓ) he, hm, Nat.cast_sum]
   exact expanded_edge_quadratic hrow hcol hirr dart x hx
 
+omit [DecidableEq V] in
+private theorem unique_next_at_degree_two (G : SimpleGraph V) [DecidableRel G.Adj]
+    {a b c : G.Dart} (hdeg : G.degree a.snd = 2)
+    (hb : a.snd = b.fst ∧ b ≠ a.symm) (hc : a.snd = c.fst ∧ c ≠ a.symm) : b = c := by
+  classical
+  let outgoing : Finset G.Dart := {d : G.Dart | d.fst = a.snd}
+  have hcard : outgoing.card = 2 := (G.dart_fst_fiber_card_eq_degree a.snd).trans hdeg
+  have hrev : a.symm ∈ outgoing := by simp [outgoing]
+  have hle : (outgoing.erase a.symm).card ≤ 1 := by
+    have h := Finset.card_erase_add_one hrev
+    omega
+  exact Finset.card_le_one_iff.mp hle
+    (Finset.mem_erase.mpr ⟨hb.2, by simp [outgoing, hb.1]⟩)
+    (Finset.mem_erase.mpr ⟨hc.2, by simp [outgoing, hc.1]⟩)
+
+/-- For a subdivision given by labeled directed strands, degrees, endpoints and
+reversal determine the first-hit metric of the graph. The local successor
+equivalences follow from these geometric data. -/
+theorem dart_kemeny_of_strands {E : Type*} [Fintype E] [DecidableEq E] [Nonempty ι]
+    (G : SimpleGraph V) [DecidableRel G.Adj]
+    (dart : E × Fin 2 ≃ ι) (x : E → ℕ) (hx : ∀ e, 0 < x e)
+    {Q : Matrix ι ι ℝ} (hrow : Q ∈ rowStochastic ℝ ι) (hcol : Q ∈ colStochastic ℝ ι)
+    (hirr : Irreducible Q)
+    (head tail : ι → V) (rev : ι → ι)
+    (hQ : ∀ i j, Q i j = if head i = tail j ∧ j ≠ rev i
+      then 1 / ((G.degree (head i) : ℝ) - 1) else 0)
+    (label : State (fun i => x (dart.symm i).1) ≃ G.Dart)
+    (hstep : ∀ a (ha : a.2.val + 1 < x (dart.symm a.1).1),
+      let b : State (fun i => x (dart.symm i).1) := ⟨a.1, ⟨a.2.val + 1, ha⟩⟩
+      G.degree (label a).snd = 2 ∧
+        (label a).snd = (label b).fst ∧ label b ≠ (label a).symm)
+    (hentry : ∀ b, b.2.val = 0 → (label b).fst = tail b.1)
+    (hexit : ∀ a, ¬ a.2.val + 1 < x (dart.symm a.1).1 → (label a).snd = head a.1)
+    (hdisjoint : ∀ a b : State (fun i => x (dart.symm i).1),
+      ¬ a.2.val + 1 < x (dart.symm a.1).1 →
+      b.2.val ≠ 0 → head a.1 ≠ (label b).fst)
+    (hrev : ∀ a : State (fun i => x (dart.symm i).1),
+      ¬ a.2.val + 1 < x (dart.symm a.1).1 →
+      (label a).symm = label ⟨rev a.1, ⟨0, hx (dart.symm (rev a.1)).1⟩⟩) :
+    G.edgeFinset.card = ∑ e, x e ∧
+    dartKemeny G + 1 / 2 =
+      edgeQuadratic Q dart (fun e => x e) / (2 * (G.edgeFinset.card : ℝ)) := by
+  refine dart_kemeny_of_subdivision G dart x hx hrow hcol hirr
+    (fun i j => head i = tail j ∧ j ≠ rev i) (fun i => G.degree (head i)) hQ label ?_ ?_
+  · intro a b ha
+    obtain ⟨hd, hs⟩ := hstep a ha
+    refine ⟨hd, fun hb => label.injective (unique_next_at_degree_two G hd hb hs), ?_⟩
+    rintro rfl
+    exact hs
+  · intro a b ha
+    refine ⟨congrArg (fun v => G.degree v) (hexit a ha), ?_⟩
+    have hre := hrev a ha
+    have hx' := hexit a ha
+    by_cases hb : b.2.val = 0
+    · have hr :
+          label b ≠ (label a).symm ↔ b.1 ≠ rev a.1 := by
+        rw [hre]
+        constructor
+        · intro h he
+          apply h
+          congr 1
+          rcases b with ⟨i, s⟩
+          dsimp at he hb
+          subst i
+          rw [show s = ⟨0, _⟩ from Fin.ext hb]
+        · intro h he
+          exact h (congrArg Sigma.fst (label.injective he))
+      simp only [hx', hentry b hb, hr, hb, true_and]
+    · have hne : (label a).snd ≠ (label b).fst := hx' ▸ hdisjoint a b ha hb
+      simp [hb, hne]
+
 end D5.S3.Combinatorics.NonBacktracking.ExpandedChain
