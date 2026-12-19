@@ -149,7 +149,7 @@ theorem quotient_trace_observation {A : Type*} [CommRing A] [Algebra F A]
     have hdet : -((1 : DualNumber F).fst*(E b).snd-(E b).fst*(1 : DualNumber F).snd)^2=0 := by
       simp [hz,hs]
     rw [h1,hprod,hdet] at h
-    exact hB' (by simpa only [one_mul, zero_pow, Nat.ofNat_pos, ne_eq, not_false_eq_true, sub_zero] using h)
+    exact hB' (by simpa using h)
   have he (a : A) := recover_dual_coordinates (E a) (E b) hb' hres h2
   constructor
   · intro a c
