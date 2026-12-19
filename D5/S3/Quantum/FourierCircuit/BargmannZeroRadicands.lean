@@ -5,6 +5,8 @@
    anchors: []
    utility: none
    digest: Actual Born positivity removes nonzero-radicand restrictions in the Bargmann support obstruction. -/
+import D5.S3.Quantum.FourierCircuit.BargmannSquareClassIsolation
+import D5.S3.Quantum.FourierCircuit.AdjacentBalancedSpokes
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -28,20 +30,9 @@ theorem born_positive
     (hc : c u v+c v w+c w u=0) :
     0<Complex.normSq u ∧ 0<Complex.normSq v ∧ 0<Complex.normSq w := by
   unfold c at hc
-  have nonzero (a b c : ℂ) (hb : Complex.normSq b≤1) (hc' : Complex.normSq c≤1)
-      (hs : Complex.normSq a+Complex.normSq b+Complex.normSq c=3/2)
-      (hr : a*conj b+b*conj c+c*conj a=0) : 0<Complex.normSq a := by
-    have ha : a≠0 := by
-      intro e
-      subst a
-      simp at hr hs
-      rcases hr with h|h
-      · subst b; simp at hs; linarith
-      · subst c; simp at hs; linarith
-    exact Complex.normSq_pos.mpr ha
-  exact ⟨nonzero u v w hy hz hn hc,
-    nonzero v w u hz hx (by linarith) (by linear_combination hc),
-    nonzero w u v hx hy (by linarith) (by linear_combination hc)⟩
+  exact ⟨MUB.AdjacentBalanced.strict_first u v w hc hy hz hn,
+    MUB.AdjacentBalanced.strict_first v w u (by linear_combination hc) hz hx (by linarith),
+    MUB.AdjacentBalanced.strict_first w u v (by linear_combination hc) hx hy (by linarith)⟩
 
 theorem transport_factor_nonzero
     (u v w : ℂ)
@@ -72,6 +63,80 @@ equal-real flipped edges can have opposite imaginary coordinates without
 any contradiction. A fixed shared edge need not have nonzero imaginary part. -/
 theorem opposite_loop_factors_invariant (A D : ℂ) :
     A*conj A*D = conj A*A*D := by ring
+
+/-- The oriented transport factor has the cyclic Heron real coordinate.
+Its imaginary component is invariant under cyclic rotation. -/
+theorem cyclic_factor_coordinates (u v w : ℂ)
+    (hc : c u v+c v w+c w u=0) :
+    (d u v w).re = BargmannSquareClassIsolation.H
+        (Complex.normSq u) (Complex.normSq v) (Complex.normSq w) ∧
+    (d v w u).im = (d u v w).im ∧
+    (d w u v).im = (d u v w).im := by
+  let a := c u v
+  let b := c v w
+  let e := c w u
+  have hs : a + b + e = 0 := hc
+  have he : e = -(a+b) := by linear_combination hs
+  have h0 : Complex.normSq a=Complex.normSq u*Complex.normSq v := by
+    simp [a,c,Complex.normSq_mul,Complex.normSq_conj]
+  have h1 : Complex.normSq b=Complex.normSq v*Complex.normSq w := by
+    simp [b,c,Complex.normSq_mul,Complex.normSq_conj]
+  have h2 : Complex.normSq e=Complex.normSq w*Complex.normSq u := by
+    simp [e,c,Complex.normSq_mul,Complex.normSq_conj]
+  change (a * conj b).re = _ ∧
+    (b * conj e).im = (a * conj b).im ∧ (e * conj a).im = (a * conj b).im
+  rw [he] at h2 ⊢
+  simp only [Complex.normSq_apply,Complex.neg_re,Complex.neg_im,
+    Complex.add_re,Complex.add_im] at h0 h1 h2
+  simp only [Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
+    Complex.neg_re,Complex.neg_im,Complex.add_re,Complex.add_im]
+  refine ⟨?_,?_,?_⟩
+  · unfold BargmannSquareClassIsolation.H
+    nlinarith [h0,h1,h2]
+  · ring
+  · ring
+
+/-- Conjugating two of three loop factors, with the remaining full factor
+nonzero, forces a vanishing imaginary part of the product of the first two. -/
+private theorem two_flip_imaginary (a b e : ℂ) (he : e ≠ 0)
+    (h : a*b*e=conj a*conj b*e) : a.re*b.im+b.re*a.im=0 := by
+  have h' := mul_right_cancel₀ he h
+  have hi := congrArg Complex.im h'
+  simp only [Complex.mul_im,Complex.conj_im,Complex.conj_re] at hi
+  linarith
+
+/-- In an actual cyclic edge closure with positive normalized Born data,
+a double conjugation preserving all three cyclic loop products forces
+identical ordered Born profiles. The unflipped factors may have zero
+imaginary part. -/
+theorem double_flip_equal_born (u v w U V W : ℂ)
+    (hu : Complex.normSq u≤1) (hv : Complex.normSq v≤1) (hw : Complex.normSq w≤1)
+    (hU : Complex.normSq U≤1) (hV : Complex.normSq V≤1) (hW : Complex.normSq W≤1)
+    (hn : Complex.normSq u+Complex.normSq v+Complex.normSq w=3/2)
+    (hN : Complex.normSq U+Complex.normSq V+Complex.normSq W=3/2)
+    (hc : c u v+c v w+c w u=0) (hC : c U V+c V W+c W U=0)
+    (hB : (d U V W).im ≠ 0) (e₀ e₁ e₂ : ℂ)
+    (he₀ : e₀ ≠ 0) (he₁ : e₁ ≠ 0) (he₂ : e₂ ≠ 0)
+    (h₀ : d u v w*d U V W*e₀=conj (d u v w)*conj (d U V W)*e₀)
+    (h₁ : d v w u*d V W U*e₁=conj (d v w u)*conj (d V W U)*e₁)
+    (h₂ : d w u v*d W U V*e₂=conj (d w u v)*conj (d W U V)*e₂) :
+    Complex.normSq u=Complex.normSq U ∧ Complex.normSq v=Complex.normSq V ∧
+      Complex.normSq w=Complex.normSq W := by
+  obtain ⟨pu,pv,pw⟩ := born_positive u v w hu hv hw hn hc
+  obtain ⟨h0,ha1,ha2⟩ := cyclic_factor_coordinates u v w hc
+  obtain ⟨H0,hb1,hb2⟩ := cyclic_factor_coordinates U V W hC
+  have h1 := (cyclic_factor_coordinates v w u (by linear_combination hc)).1
+  have h2 := (cyclic_factor_coordinates w u v (by linear_combination hc)).1
+  have H1 := (cyclic_factor_coordinates V W U (by linear_combination hC)).1
+  have H2 := (cyclic_factor_coordinates W U V (by linear_combination hC)).1
+  have p := two_flip_imaginary _ _ _ he₀ h₀
+  have q := two_flip_imaginary _ _ _ he₁ h₁
+  have r := two_flip_imaginary _ _ _ he₂ h₂
+  rw [h0,H0] at p
+  rw [h1,H1,ha1,hb1] at q
+  rw [h2,H2,ha2,hb2] at r
+  exact BargmannSquareClassIsolation.cyclicPairEqualBorn _ _ _ _ _ _ _ _
+    pu.ne' pv.ne' pw.ne' hB (by linarith) (by linarith) p q r
 
 #print axioms born_positive
 #print axioms transport_factor_nonzero

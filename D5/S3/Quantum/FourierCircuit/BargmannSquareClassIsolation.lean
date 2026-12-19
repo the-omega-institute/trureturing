@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/FourierCircuit/BargmannSquareClassIsolation
+   generality: G
+   mirror-B: D5/B/S3/Quantum/FourierCircuit/BargmannSquareClassIsolation
+   mirror-E: none(waiver:exact-cyclic-transport-algebra)
+   anchors: []
+   utility: none
+   digest: Conjugate flip transport constrains the cyclic real parts and positive normalized Born profiles. -/
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

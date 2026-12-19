@@ -65,6 +65,20 @@ theorem cross_block_born_constant (L : V → V → Q) (P : V → V → B)
     _ = P a' b := bsymm b a'
     _ = P a' b' := pair a' b b' hb h1 h2
 
+/-- A common nonzero class and constant cross-block Born profiles describe
+the global support whenever the corresponding local triangle laws hold. -/
+theorem global_flip_partition (L : V → V → Q) (P : V → V → B)
+    (diag : ∀ x, L x x = 0) (symm : ∀ x y, L x y = L y x)
+    (bsymm : ∀ x y, P x y = P y x)
+    (noSingle : ∀ a b x, L a x = 0 → L b x = 0 → L a b = 0)
+    (adjacent : ∀ x y z, L x y ≠ 0 → L x z ≠ 0 → L x y = L x z)
+    (pair : ∀ x y z, L y z = 0 → L x y ≠ 0 → L x z ≠ 0 → P x y = P x z) :
+    (∀ a b x y, L a b ≠ 0 → L x y ≠ 0 → L x y = L a b) ∧
+    Equivalence (fun x y => L x y = 0) ∧
+    (∀ a a' b b', L a a' = 0 → L b b' = 0 → L a b ≠ 0 → P a b = P a' b') := by
+  exact ⟨unique_nonzero_class L symm noSingle adjacent,
+    zero_partition L diag symm noSingle, cross_block_born_constant L P symm bsymm noSingle pair⟩
+
 #print axioms unique_nonzero_class
 #print axioms zero_partition
 #print axioms cross_block_born_constant
