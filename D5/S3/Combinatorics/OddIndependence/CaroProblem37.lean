@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.OddIndependence.OddCubeSyndrome
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import D5.S3.Combinatorics.Graph.ComponentPacking.HausmannQuestion54Refutation
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-! An additional graph for the existence question in Caro et al., arXiv:2509.20763v2, p. 31. -/
@@ -20,7 +19,6 @@ namespace D5.S3.Combinatorics.OddIndependence.CaroProblem37
 
 open Finset SimpleGraph
 open OddCubeSyndrome (IsOddIndependent)
-open D5.S3.Combinatorics.Graph.ComponentPacking.HausmannQuestion54Refutation (counterGraph legal)
 
 abbrev Vertex := ZMod 7 ⊕ ZMod 7
 
@@ -56,25 +54,40 @@ def gpGraph : SimpleGraph Vertex where
 instance : DecidableRel gpGraph.Adj :=
   inferInstanceAs (DecidableRel adjacent)
 
-private def labelledIso : gpGraph ≃g counterGraph where
-  toEquiv := finSumFinEquiv
-  map_rel_iff' := by
-    intro x y
-    have adjacency : ∀ x y : Vertex, counterGraph.Adj
-        (finSumFinEquiv x) (finSumFinEquiv y) ↔ gpGraph.Adj x y := by
-      let check (a b : Vertex) : Decidable
-          (counterGraph.Adj (finSumFinEquiv a) (finSumFinEquiv b) ↔ gpGraph.Adj a b) :=
-        instDecidableIff
-      let dec := @Fintype.decidableForallFintype Vertex _ (fun a =>
-        @Fintype.decidableForallFintype Vertex _ (check a) inferInstance) inferInstance
-      exact @of_decide_eq_true _ dec rfl
-    exact adjacency x y
-
 private abbrev neighbors := gpGraph.neighborFinset
 
-private theorem order : Fintype.card Vertex = 14 := by decide
+private theorem order : Fintype.card Vertex = 14 := by
+  change Fintype.card (Fin 7 ⊕ Fin 7) = 14
+  rw [Fintype.card_sum, Fintype.card_fin]
 
-private theorem cubic : ∀ v, (neighbors v).card = 3 := by decide +kernel
+private theorem outer_neighbors (i : ZMod 7) :
+    neighbors (.inl i) = {.inl (i + 1), .inl (i + 6), .inr i} := by
+  ext (j | j)
+  · simp [mem_neighborFinset, gpGraph, adjacent]
+    have step : i = j + 1 ↔ j = i + 6 := by
+      rw [eq_comm, ← eq_sub_iff_add_eq, sub_eq_add_neg]
+      rfl
+    rw [step]
+  · simp [mem_neighborFinset, gpGraph, adjacent, eq_comm]
+
+private theorem inner_neighbors (i : ZMod 7) :
+    neighbors (.inr i) = {.inr (i + 2), .inr (i + 5), .inl i} := by
+  ext (j | j)
+  · simp [mem_neighborFinset, gpGraph, adjacent, eq_comm]
+  · simp [mem_neighborFinset, gpGraph, adjacent]
+    have step : i = j + 2 ↔ j = i + 5 := by
+      rw [eq_comm, ← eq_sub_iff_add_eq, sub_eq_add_neg]
+      rfl
+    rw [step]
+
+private theorem cubic : ∀ v, (neighbors v).card = 3 := by
+  rintro (i | i)
+  · rw [outer_neighbors, card_insert_of_notMem, card_pair (by simp)]
+    simp only [mem_insert, mem_singleton, Sum.inl.injEq, add_right_inj, reduceCtorEq, or_false]
+    decide
+  · rw [inner_neighbors, card_insert_of_notMem, card_pair (by simp)]
+    simp only [mem_insert, mem_singleton, Sum.inr.injEq, add_right_inj, reduceCtorEq, or_false]
+    decide
 
 private theorem connected : gpGraph.Connected := by
   have outer : ∀ i : Fin 7, gpGraph.Reachable (.inl 0) (.inl i) := by
@@ -94,23 +107,48 @@ private theorem connected : gpGraph.Connected := by
 
 private theorem triangleFree : gpGraph.CliqueFree 3 := by
   intro s hs
-  obtain ⟨v, w, hw, hlen⟩ := gpGraph.is3Clique_iff_exists_cycle_length_three.mp ⟨s, hs⟩
-  let p := w.map labelledIso.toHom
-  have hcycle : p.IsCycle := hw.map labelledIso.injective
-  have hp : p.length = 3 := (Walk.length_map _ _).trans hlen
-  have hmin := legal.2.2 _ p hcycle (hp ▸ (by decide : Odd 3))
-  omega
+  obtain ⟨a, b, c, hab, hac, hbc, _⟩ := gpGraph.is3Clique_iff.mp hs
+  rcases a with (i | i) <;> rcases b with (j | j) <;> rcases c with (k | k)
+  all_goals
+    have hi := ZMod.val_lt i
+    have hj := ZMod.val_lt j
+    have hk := ZMod.val_lt k
+    simp only [gpGraph, adjacent, ← (ZMod.val_injective 7).eq_iff, ZMod.val_add,
+      ZMod.val_one_eq_one_mod, ZMod.val_two_eq_two_mod] at hab hac hbc
+    omega
 
 private theorem not_bipartite : ¬ gpGraph.IsBipartite := by
-  obtain ⟨v, w, _, hlen⟩ := legal.2.1
-  let p := w.map labelledIso.symm.toHom
-  have hp : Odd p.length := by
-    rw [Walk.length_map, hlen]
-    decide
+  let p : gpGraph.Walk (.inl 0) (.inl 0) := by
+    refine .cons (v := .inl 1) ?_ (.cons (v := .inl 2) ?_
+      (.cons (v := .inr 2) ?_ (.cons (v := .inr 0) ?_ (.cons ?_ .nil))))
+    · exact Or.inl rfl
+    · exact Or.inl rfl
+    · rfl
+    · exact Or.inr rfl
+    · rfl
+  have hp : Odd p.length := ⟨2, rfl⟩
   intro h
   have hlow := p.three_le_chromaticNumber_of_odd_loop hp
-  have hu := h.chromaticNumber_le
-  exact (by decide : ¬ (3 : ℕ∞) ≤ 2) (hlow.trans hu)
+  exact (by decide : ¬ (3 : ℕ∞) ≤ 2) (hlow.trans h.chromaticNumber_le)
+
+private theorem common_neighbors_le_one (x v : Vertex) (h : x ≠ v) :
+    (neighbors x ∩ neighbors v).card ≤ 1 := by
+  rw [Finset.card_le_one]
+  intro a ha b hb
+  simp only [mem_inter, mem_neighborFinset] at ha hb
+  rcases ha with ⟨hxa, hva⟩
+  rcases hb with ⟨hxb, hvb⟩
+  rcases x with (i | i) <;> rcases v with (j | j) <;>
+    rcases a with (k | k) <;> rcases b with (l | l)
+  all_goals
+    have hi := ZMod.val_lt i
+    have hj := ZMod.val_lt j
+    have hk := ZMod.val_lt k
+    have hl := ZMod.val_lt l
+    simp only [gpGraph, adjacent, ne_eq, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq,
+      ← (ZMod.val_injective 7).eq_iff, ZMod.val_add, ZMod.val_one_eq_one_mod,
+      ZMod.val_two_eq_two_mod, Nat.reduceMod] at h hxa hva hxb hvb ⊢
+    omega
 
 private theorem intersection_count (v : Vertex) (S : Finset Vertex) :
     (gpGraph.neighborSet v ∩ (S : Set Vertex)).ncard = (neighbors v ∩ S).card := by
@@ -125,13 +163,11 @@ private theorem neighborhood_odd (v : Vertex) :
   have hcount := intersection_count x (neighbors v)
   rw [coe_neighborFinset] at hcount
   rw [hcount]
-  have common : ∀ x v : Vertex, x ≠ v → (neighbors x ∩ neighbors v).card ≤ 1 := by
-    decide +kernel
   by_cases h : x = v
   · subst x
     rw [inter_self, cubic]
     exact Or.inr (by decide)
-  · have hle := common x v h
+  · have hle := common_neighbors_le_one x v h
     obtain hn | hn : (neighbors x ∩ neighbors v).card = 0 ∨
         (neighbors x ∩ neighbors v).card = 1 := by omega
     · exact Or.inl hn
@@ -158,14 +194,175 @@ private theorem full_neighborhood {S : Finset Vertex}
   rw [← heq]
   exact inter_subset_right
 
--- For every extra vertex, either it already meets the neighborhood, or two vertices
--- of the enlarged set force another vertex that meets the enlarged set.
+-- The offset is measured from the center on both rings.
+private theorem add_of_offset {i j : ZMod 7} {n : ℕ} (h : (j - i).val = n) :
+    j = i + (n : ZMod 7) := by
+  rw [← h, ZMod.natCast_zmod_val, add_sub_cancel]
+
+-- Two edges to the enlarged set force a vertex that has an edge back into the set.
 private theorem extra_vertex (v x : Vertex) (hx : x ∉ neighbors v) :
     (neighbors x ∩ neighbors v).Nonempty ∨
     ∃ w z : Vertex, 2 ≤ (neighbors w ∩ insert x (neighbors v)).card ∧
       z ∈ neighbors w ∧ (neighbors z ∩ insert x (neighbors v)).Nonempty := by
-  revert v x
-  decide +kernel
+  by_cases h : (neighbors x ∩ neighbors v).Nonempty
+  · exact Or.inl h
+  right
+  have outside : ¬ gpGraph.Adj v x := (mem_neighborFinset _ _ _).not.mp hx
+  have avoid (u : Vertex) (hvu : gpGraph.Adj v u) (hxu : gpGraph.Adj x u) : False :=
+    h ⟨u, mem_inter.mpr ⟨(mem_neighborFinset _ _ _).mpr hxu,
+      (mem_neighborFinset _ _ _).mpr hvu⟩⟩
+  have force (w z y u : Vertex)
+      (hwx : gpGraph.Adj w x) (hwy : gpGraph.Adj w y) (hvy : gpGraph.Adj v y)
+      (hwz : gpGraph.Adj w z) (hzu : gpGraph.Adj z u) (hvu : gpGraph.Adj v u) :
+      ∃ w z : Vertex, 2 ≤ (neighbors w ∩ insert x (neighbors v)).card ∧
+        z ∈ neighbors w ∧ (neighbors z ∩ insert x (neighbors v)).Nonempty := by
+    have hy := (mem_neighborFinset _ _ _).mpr hvy
+    have hxy : x ≠ y := fun heq => hx (heq ▸ hy)
+    have hsub : {x, y} ⊆ neighbors w ∩ insert x (neighbors v) :=
+      insert_subset
+        (mem_inter.mpr ⟨(mem_neighborFinset _ _ _).mpr hwx, mem_insert_self _ _⟩)
+        (singleton_subset_iff.mpr (mem_inter.mpr
+          ⟨(mem_neighborFinset _ _ _).mpr hwy, mem_insert_of_mem hy⟩))
+    have hcard := card_le_card hsub
+    rw [card_pair hxy] at hcard
+    exact ⟨w, z, hcard, (mem_neighborFinset _ _ _).mpr hwz,
+      u, mem_inter.mpr ⟨(mem_neighborFinset _ _ _).mpr hzu,
+        mem_insert_of_mem ((mem_neighborFinset _ _ _).mpr hvu)⟩⟩
+  rcases v with (i | i) <;> rcases x with (j | j)
+  · -- Outer center and outer extra vertex.
+    have h0 : (j - i).val ≠ 0 := by
+      intro hd
+      have hj := add_of_offset hd
+      simp at hj
+      subst j
+      exact avoid (.inr i) rfl rfl
+    have h1 : (j - i).val ≠ 1 := by
+      intro hd
+      exact outside (Or.inl (add_of_offset hd))
+    have h2 : (j - i).val ≠ 2 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact avoid (.inl (i + 1)) (Or.inl rfl) (Or.inr (by ring))
+    have h5 : (j - i).val ≠ 5 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact avoid (.inl (i + 6)) (Or.inr (by rw [add_assoc]; simp [show (6 + 1 : ZMod 7) = 0 from rfl]))
+        (Or.inl (by ring))
+    have h6 : (j - i).val ≠ 6 := by
+      intro hd
+      exact outside (Or.inr (by rw [add_of_offset hd, add_assoc]; simp [show (6 + 1 : ZMod 7) = 0 from rfl]))
+    have hd := ZMod.val_lt (j - i)
+    have offsets : (j - i).val = 3 ∨ (j - i).val = 4 := by omega
+    rcases offsets with hd | hd
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inl (i + 2)) (.inr (i + 2)) (.inl (i + 1)) (.inr i) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inl (i + 5)) (.inr (i + 5)) (.inl (i + 6)) (.inr i) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+  · -- Outer center and inner extra vertex.
+    have h0 : (j - i).val ≠ 0 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact outside (by simp [gpGraph, adjacent])
+    have h1 : (j - i).val ≠ 1 := by
+      intro hd
+      exact avoid (.inl (i + 1)) (Or.inl rfl) (add_of_offset hd)
+    have h2 : (j - i).val ≠ 2 := by
+      intro hd
+      exact avoid (.inr i) rfl (Or.inr (add_of_offset hd))
+    have h5 : (j - i).val ≠ 5 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact avoid (.inr i) rfl (Or.inl (by rw [add_assoc]; simp [show (5 + 2 : ZMod 7) = 0 from rfl]))
+    have h6 : (j - i).val ≠ 6 := by
+      intro hd
+      exact avoid (.inl (i + 6)) (Or.inr (by rw [add_assoc]; simp [show (6 + 1 : ZMod 7) = 0 from rfl]))
+        (add_of_offset hd)
+    have hd := ZMod.val_lt (j - i)
+    have offsets : (j - i).val = 3 ∨ (j - i).val = 4 := by omega
+    rcases offsets with hd | hd
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inr (i + 1)) (.inr (i + 6)) (.inl (i + 1)) (.inl (i + 6)) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inr (i + 6)) (.inr (i + 1)) (.inl (i + 6)) (.inl (i + 1)) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+  · -- Inner center and outer extra vertex.
+    have h0 : (j - i).val ≠ 0 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact outside (by simp [gpGraph, adjacent])
+    have h1 : (j - i).val ≠ 1 := by
+      intro hd
+      exact avoid (.inl i) rfl (Or.inr (add_of_offset hd))
+    have h2 : (j - i).val ≠ 2 := by
+      intro hd
+      exact avoid (.inr (i + 2)) (Or.inl rfl) (add_of_offset hd)
+    have h5 : (j - i).val ≠ 5 := by
+      intro hd
+      exact avoid (.inr (i + 5)) (Or.inr (by rw [add_assoc]; simp [show (5 + 2 : ZMod 7) = 0 from rfl]))
+        (add_of_offset hd)
+    have h6 : (j - i).val ≠ 6 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact avoid (.inl i) rfl (Or.inl (by rw [add_assoc]; simp [show (6 + 1 : ZMod 7) = 0 from rfl]))
+    have hd := ZMod.val_lt (j - i)
+    have offsets : (j - i).val = 3 ∨ (j - i).val = 4 := by omega
+    rcases offsets with hd | hd
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inl (i + 2)) (.inl (i + 1)) (.inr (i + 2)) (.inl i) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inl (i + 5)) (.inl (i + 6)) (.inr (i + 5)) (.inl i) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+  · -- Inner center and inner extra vertex.
+    have h0 : (j - i).val ≠ 0 := by
+      intro hd
+      have hj := add_of_offset hd
+      simp at hj
+      subst j
+      exact avoid (.inl i) rfl rfl
+    have h2 : (j - i).val ≠ 2 := by
+      intro hd
+      exact outside (Or.inl (add_of_offset hd))
+    have h3 : (j - i).val ≠ 3 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact avoid (.inr (i + 5)) (Or.inr (by rw [add_assoc]; simp [show (5 + 2 : ZMod 7) = 0 from rfl]))
+        (Or.inl (by ring))
+    have h4 : (j - i).val ≠ 4 := by
+      intro hd
+      have hj := add_of_offset hd
+      subst j
+      exact avoid (.inr (i + 2)) (Or.inl rfl) (Or.inr (by ring))
+    have h5 : (j - i).val ≠ 5 := by
+      intro hd
+      exact outside (Or.inr (by rw [add_of_offset hd, add_assoc]; simp [show (5 + 2 : ZMod 7) = 0 from rfl]))
+    have hd := ZMod.val_lt (j - i)
+    have offsets : (j - i).val = 1 ∨ (j - i).val = 6 := by omega
+    rcases offsets with hd | hd
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inl (i + 1)) (.inl (i + 2)) (.inl i) (.inr (i + 2)) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
+    · have hj := add_of_offset hd
+      subst j
+      refine force (.inl (i + 6)) (.inl (i + 5)) (.inl i) (.inr (i + 5)) ?_ ?_ ?_ ?_ ?_ ?_ <;>
+        (simp [gpGraph, adjacent, add_assoc] <;> decide)
 
 private theorem no_enlargement {S : Finset Vertex}
     (hS : IsOddIndependent gpGraph (S : Set Vertex)) {v : Vertex}

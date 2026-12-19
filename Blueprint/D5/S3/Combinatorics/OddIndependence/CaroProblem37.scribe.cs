@@ -41,12 +41,14 @@ internal sealed class CaroProblem37Document : IScribeDocumentDefinition
                         "puts the vertex outside the set. For each proposed extra vertex, either " +
                         "it is adjacent to the selected neighborhood, or the enlarged set already " +
                         "contains two neighbors of a vertex whose forced neighborhood meets it " +
-                        "by an edge. A finite check of the vertex pairs verifies this alternative.")),
+                        "by an edge. The ring adjacency equations restrict a nonconflicting extra vertex to " +
+                        "offset ±3, except for two inner-ring vertices where the offset is ±1. " +
+                        "For each orientation, the explicit forcing vertex is obtained by a ring step or spoke.")),
                     Paragraph(Text(
                         "If no vertex has two selected neighbors, the closed neighborhoods of the " +
                         "selected vertices are pairwise disjoint. Each has four vertices, so at " +
-                        "most three fit. The five-cycle in the equivalent labelling on fourteen " +
-                        "indices gives nonbipartiteness, and the outer ring with its spokes gives " +
+                        "most three fit. The five-edge closed walk through outer indices 0, 1, 2 and inner " +
+                        "indices 2, 0 gives nonbipartiteness, and the outer ring with its spokes gives " +
                         "connectedness. This answers the existence question and gives an example " +
                         "satisfying conditions (i), (ii), and (iii)."))),
                 DescribeRole.Theorem))));

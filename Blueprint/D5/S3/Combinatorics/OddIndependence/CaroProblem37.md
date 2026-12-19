@@ -34,13 +34,12 @@ GP(7,2) has fourteen vertices, is connected and triangle-free, and is regular of
 
 Triangle-freeness gives independence of open neighborhoods. Distinct vertices have at most one common neighbor, and the center itself has three neighbors in its neighborhood. These counts give odd independence.
 
-Two selected neighbors of a vertex force all three, since independence puts the vertex outside the set. For each proposed extra vertex, either it is adjacent to the selected neighborhood, or the enlarged set already contains two neighbors of a vertex whose forced neighborhood meets it by an edge. A finite check of the vertex pairs verifies this alternative.
+Two selected neighbors of a vertex force all three, since independence puts the vertex outside the set. For each proposed extra vertex, either it is adjacent to the selected neighborhood, or the enlarged set already contains two neighbors of a vertex whose forced neighborhood meets it by an edge. The ring adjacency equations restrict a nonconflicting extra vertex to offset ±3, except for two inner-ring vertices where the offset is ±1. For each orientation, the explicit forcing vertex is obtained by a ring step or spoke.
 
-If no vertex has two selected neighbors, the closed neighborhoods of the selected vertices are pairwise disjoint. Each has four vertices, so at most three fit. The five-cycle in the equivalent labelling on fourteen indices gives nonbipartiteness, and the outer ring with its spokes gives connectedness. This answers the existence question and gives an example satisfying conditions (i), (ii), and (iii).
+If no vertex has two selected neighbors, the closed neighborhoods of the selected vertices are pairwise disjoint. Each has four vertices, so at most three fit. The five-edge closed walk through outer indices 0, 1, 2 and inner indices 2, 0 gives nonbipartiteness, and the outer ring with its spokes gives connectedness. This answers the existence question and gives an example satisfying conditions (i), (ii), and (iii).
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/OddIndependence/CaroProblem37.gpGraph`
 - Truth anchor: `D5/S3/Combinatorics/OddIndependence/CaroProblem37.result`
-- Dependency: [D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation](../Graph/ComponentPacking/HausmannQuestion54Refutation.md)
 - Dependency: [D5/S3/Combinatorics/OddIndependence/OddCubeSyndrome](OddCubeSyndrome.md)
