@@ -15,6 +15,18 @@ from unittest.mock import Mock, patch
 import report_coordinator as coordinator
 
 
+@contextlib.contextmanager
+def dispatch_transport(response):
+    actual = subprocess.run
+    send = Mock(return_value=response)
+    def run(args, **options):
+        return (send if args[0] == "gh" else actual)(args, **options)
+    profile = Path(__file__).resolve().parents[2] / "Meta/publisher-dispatch"
+    with (patch.object(coordinator.Dispatch, "dispatch_profile", profile),
+          patch.object(coordinator.subprocess, "run", side_effect=run)):
+        yield send
+
+
 class CoordinatorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -117,14 +129,16 @@ class CoordinatorTests(unittest.TestCase):
                 headers = f"HTTP/2.0 {status}\r\nRetry-After: 12\r\nX-GitHub-Request-Id: A:B\r\n\r\n" if status else ""
                 response = subprocess.CompletedProcess([], returncode, headers.encode() + body, stderr)
                 row = dict(id=91, display_title="Report worker 700/1 backlog/3/1")
-                with (patch.object(coordinator.subprocess, "run", return_value=response) as run,
-                      patch.object(coordinator.time, "sleep") as sleep,
+                # The real classifier subprocess can sleep while waiting for its child.
+                clock = Mock(wraps=coordinator.time, sleep=Mock())
+                with (dispatch_transport(response) as run,
+                      patch.object(coordinator, "time", clock),
                       patch.object(dispatch, "children", return_value=[row]) as observe,
                       contextlib.redirect_stdout(io.StringIO()) as log):
                     self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)), 91)
                     run.assert_called_once()
                     observe.assert_called_once()
-                    sleep.assert_called_once_with(1)
+                    clock.sleep.assert_called_once_with(1)
                     if status:
                         self.assertIn(f"HTTP {status}", log.getvalue())
                         self.assertIn("Retry-After: 12", log.getvalue())
@@ -136,7 +150,7 @@ class CoordinatorTests(unittest.TestCase):
             [], 1, b"HTTP/2.0 500\r\n\r\n", b"unexpected end of JSON input")
         with patch.dict(os.environ, env):
             dispatch = coordinator.Dispatch()
-        with (patch.object(coordinator.subprocess, "run", return_value=response) as run,
+        with (dispatch_transport(response) as run,
               patch.object(coordinator.time, "sleep"),
               patch.object(dispatch, "children", return_value=[]) as observe):
             self.assertEqual(dispatch.dispatch(3, 1, 25, {"source": "a"*40}, (42, 1)),
@@ -297,6 +311,12 @@ class CoordinatorTests(unittest.TestCase):
             return parent if path.startswith("actions/runs/") else artifact
         api.json.side_effect = get
         self.assertEqual(coordinator.verify_worker(api, env), sha)
+        replies = [subprocess.CompletedProcess([], 0, json.dumps(row).encode(), b"")
+                   for row in (parent, artifact, [dict(jobs=[job])])]
+        with (patch.object(coordinator.common, "dispatch_classifier", side_effect=AssertionError),
+              patch.object(coordinator.subprocess, "run", side_effect=replies) as fetch):
+            self.assertEqual(coordinator.verify_worker(coordinator.common.GitHubAPI(repo), env), sha)
+            self.assertTrue(all("POST" not in call.args[0] for call in fetch.call_args_list))
         with patch.dict(job, name="writer / backlog / coordinate"):
             self.assertEqual(coordinator.verify_worker(api, env), sha)
         with patch.dict(job, name="other / backlog / coordinate"), self.assertRaises(ValueError):

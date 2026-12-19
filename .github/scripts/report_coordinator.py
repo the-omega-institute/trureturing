@@ -107,6 +107,8 @@ def retry_observation(operation, *args, rate_limits_only=False, **options):
 
 
 class Dispatch(common.GitHubAPI):
+    dispatch_profile = Path("report-workflow/Meta/publisher-dispatch")
+
     def __init__(self):
         super().__init__(REPOSITORY)
         self.path = "actions/workflows/" + WORKFLOW
