@@ -22,40 +22,6 @@ def lor (p r : LorentzPoint) : ℝ :=
 def q (p : LorentzPoint) : ℝ := (screenCoordinates 1 p).1
 def u (p : LorentzPoint) : ℝ := (screenCoordinates 1 p).2
 def v (p : LorentzPoint) : ℝ := (axialCoordinates 1 p).2
-def idealRay : LorentzPoint := ⟨1, 1, 0, 0⟩
-
-private theorem exact_return (n : ℕ) (p : LorentzPoint) :
-    let r := (physicalPair 1)^[n] p
-    q r = q p ∧ u r = u p + 4 * n * q p ∧ v r = v p := by
-  have h := physicalReturn_screenAction n 1 (by norm_num) p
-  have hzero : 1 - (1 : ℝ)^2 = 0 := by norm_num
-  rw [hzero, (actualScreenReturn_hasDerivAt n).1] at h
-  refine ⟨?_, ?_, congrArg Prod.snd (physicalReturn_axialCoordinates n 1 p)⟩
-  · simpa [q, screenAction, shear] using congrArg Prod.fst h
-  · simpa [u, q, screenAction, shear, add_comm] using congrArg Prod.snd h
-
-/-- The unfolded section translation divided by the actual strip width. -/
-theorem cusp_return (n : ℕ) (hn : 0 < n) (p : LorentzPoint) (hq : 0 < q p) :
-    let r := (physicalPair 1)^[n] p
-    q r = q p ∧ v r = v p ∧ u p < u r ∧
-      (u r - u p) / (2 * q p) = 2 * n ∧
-      (physicalPair 1)^[n] idealRay = idealRay := by
-  obtain ⟨hqr, hur, hvr⟩ := exact_return n p
-  refine ⟨hqr, hvr, ?_, ?_, ?_⟩
-  · rw [hur]
-    have hpositive := mul_pos (mul_pos (by norm_num : (0 : ℝ) < 4)
-      (Nat.cast_pos.mpr hn)) hq
-    linarith only [hpositive]
-  · rw [hur]
-    field_simp [hq.ne']
-    ring
-  · have hfix : physicalPair 1 idealRay = idealRay := by
-      let reflect (sign : ℝ) (z : LorentzPoint) : LorentzPoint :=
-        let k := 2 * (-1 * z.t + z.x + sign * z.y + sign * z.z) / (3 - (1 : ℝ)^2)
-        ⟨z.t - k * 1, z.x - k, z.y - k * sign, z.z - k * sign⟩
-      change reflect 1 (reflect (-1) idealRay) = idealRay
-      norm_num [reflect, idealRay]
-    exact Function.iterate_fixed hfix n
 
 /-- On the unit sheet below height one all opposite faces are strict. -/
 private theorem inactive_faces_strict (p : LorentzPoint) (hq : 0 < q p) (hq1 : q p < 1)
@@ -102,8 +68,7 @@ theorem section_square (p : LorentzPoint) (hq : 0 < q p) (hq1 : q p < 1)
       simp [lor, q, u, v, screenCoordinates, axialCoordinates] at * <;> linarith
 
 /-- The two adjacent ideal vertex horoballs are disjoint when the
-product of their cutoff levels is at most one half. The identity
-also identifies the exact common geodesic on the boundary case. -/
+product of their cutoff levels is at most one half. The equality locus is the edge between the defining rays. -/
 private theorem adjacent_horoball_identity (p : LorentzPoint) (hunit : lor p p = -1) :
     2*q p*(p.t-p.y)-1 =
       (p.t-p.x-p.y)^2 + p.z^2 := by
@@ -180,20 +145,8 @@ theorem adjacent_contact (A B : ℝ) (ha : 0 < A) (hb : 0 < B)
   exact ⟨by linarith only [hx, hy, he], by linarith only [hx, hy, he],
     by linarith only [hx, hy, he], hz⟩
 
-/-- The antipodal horoballs are disjoint when both levels are below one. -/
-theorem antipodal_disjoint (p : LorentzPoint) (hunit : lor p p = -1)
-    (A B : ℝ) (ha : A ≤ 1) (hb : B ≤ 1)
-    (hq : 0 < q p) (hx : q p < A) (hy : p.t + p.x < B) : False := by
-  have ht : p.t + p.x < 1 := hy.trans_le hb
-  have hq1 : q p < 1 := hx.trans_le ha
-  have hp := mul_lt_mul_of_pos_left ht hq
-  simp only [q, screenCoordinates, one_mul, lor] at hq1 hp hunit
-  nlinarith only [hunit, hp, hq1, sq_nonneg p.y, sq_nonneg p.z]
-
-#print axioms cusp_return
 #print axioms section_square
 #print axioms adjacent_horoballs_overlap_iff
 #print axioms adjacent_contact
-#print axioms antipodal_disjoint
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.ZeroAngleCuspAnnulus
