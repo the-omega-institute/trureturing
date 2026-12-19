@@ -20,7 +20,9 @@ For every Q-integrable g, the integral of kg equals the π-integral of h(x)g(y).
 
 Apply bounded nonnegative marginal transport to both signed parts on the same coupling, then subtract the target densities. Each part of their difference is bounded by its corresponding nonnegative density. Subtracting the test integral identities gives the paired bound.
 
-For probability windows with different original masses, multiply the preserved signed integral by each window's own original mass before using the global extension criterion. The weighted test contribution from the complement requires a further bound.
+Suppose both coordinates of the coupling lie in [0,A] almost everywhere and their distance is at most Aε. For the same test f on both sides, if f is integrable under each marginal and L-Lipschitz on [0,A], the paired discrepancy is at most LAε times the P-integral of |h|. This follows by bounding |f(x) − f(y)| on the coupling and taking the first marginal.
+
+For normalized windows with positive original masses, multiply the signed integral and each of the two part integrals by that window's own original mass. The extension criterion uses the resulting target part masses and the target complement mass. The weighted test contribution from the complement requires a further bound.
 
 ## References
 
