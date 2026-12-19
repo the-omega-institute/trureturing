@@ -144,9 +144,12 @@ theorem quotient_trace_observation {A : Type*} [CommRing A] [Algebra F A]
       unfold dividedTrace at hb'
       simpa [hz] using hb'
     have h := dual_trace_pair_determinant (1 : DualNumber F) (E b)
-    rw [hz, hs] at h
-    simp [dividedTrace, hb'] at h
-    exact hB' h
+    have h1 : dividedTrace ((1 : DualNumber F)^2) = 1 := by simp [dividedTrace]
+    have hprod : dividedTrace ((1 : DualNumber F) * E b) = 0 := by simpa using hb'
+    have hdet : -((1 : DualNumber F).fst*(E b).snd-(E b).fst*(1 : DualNumber F).snd)^2=0 := by
+      simp [hz,hs]
+    rw [h1,hprod,hdet] at h
+    exact hB' (by simpa only [one_mul, zero_pow, Nat.ofNat_pos, ne_eq, not_false_eq_true, sub_zero] using h)
   have he (a : A) := recover_dual_coordinates (E a) (E b) hb' hres h2
   constructor
   · intro a c
@@ -156,7 +159,6 @@ theorem quotient_trace_observation {A : Type*} [CommRing A] [Algebra F A]
       have h2'' : dividedTrace (E a*E b)=dividedTrace (E c*E b) := by simpa [hτ, map_mul] using h2'
       have aeq := (he a).2.1
       have ceq := (he c).2.1
-      dsimp only at aeq ceq
       rw [h1',h2''] at aeq
       have hf : (E a).fst=(E c).fst := aeq.symm.trans ceq
       apply E.injective
@@ -176,7 +178,7 @@ theorem quotient_trace_observation {A : Type*} [CommRing A] [Algebra F A]
       dsimp only
       simp only [hτ, map_pow, map_sub, AlgEquiv.commutes] 
       exact hr
-    rw [hform, ← E.toRingEquiv.isUnit_map_iff,
+    rw [hform, ← isUnit_map_iff E a,
       TrivSqZeroExt.isUnit_iff_isUnit_fst, isUnit_iff_ne_zero]
 
 end D5.S3.Arith.CyclotomicFields.ReflectionTraceCalibration
