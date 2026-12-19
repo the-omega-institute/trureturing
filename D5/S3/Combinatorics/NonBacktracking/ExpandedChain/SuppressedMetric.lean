@@ -133,7 +133,7 @@ theorem coreTransition_irreducible : Irreducible Q := by
   intro i j
   let weak := ReflTransGen (fun i j => 0 < Q i j ∨ 0 < Q j i)
   let owns (a : G.Dart) := ((label G hc hd hb).symm a).1
-  letI : Std.Symm (fun i j => 0 < Q i j ∨ 0 < Q j i) :=
+  let : Std.Symm (fun i j => 0 < Q i j ∨ 0 < Q j i) :=
     ⟨fun _ _ h => h.symm⟩
   have hsymm {i j : Start G} (h : weak i j) : weak j i := symm h
   have hex := hb
@@ -193,6 +193,50 @@ theorem coreTransition_irreducible : Irreducible Q := by
   rw [hf] at hi hj
   exact (hsymm hi).trans hj
 
+omit [DecidableEq V] in
+private theorem exists_start_at (v : Branch G) : ∃ i : Start G, tail G i = v := by
+  obtain ⟨w, hw⟩ := (G.degree_pos_iff_nonempty (v := v.val)).mp
+    (by have := v.property; omega)
+  exact ⟨⟨⟨(v.val, w), hw⟩, v.property⟩, rfl⟩
+
+omit [DecidableEq V] in
+/-- The core edges connect all branch vertices, allowing either orientation
+of each core edge. -/
+theorem core_connected (u v : Branch G) :
+    ReflTransGen (fun a b => ∃ i : Start G, tail G i = a ∧ finish i = b) u v := by
+  classical
+  obtain ⟨i, rfl⟩ := exists_start_at G u
+  obtain ⟨j, rfl⟩ := exists_start_at G v
+  induction coreTransition_irreducible G hc hd hb i j with
+  | refl => exact .refl
+  | @tail a b _ hab ih =>
+    have he : finish a = tail G b := by
+      by_contra h
+      simp [coreTransition, h] at hab
+    exact ih.tail ⟨a, rfl, he⟩
+
+omit [DecidableEq V] in
+/-- Every nonconstant coloring of the branch vertices is crossed by a core
+edge, regardless of the orientation chosen to represent that edge. -/
+theorem core_crosses_cut {C : Type*} (color : Branch G → C) (u v : Branch G)
+    (h : color u ≠ color v) :
+    ∃ e : Edge G hc hd hb, color (tail G (orient G hc hd hb (e, 0))) ≠
+      color (finish (orient G hc hd hb (e, 0))) := by
+  classical
+  by_contra! hconst
+  apply h
+  clear h
+  induction core_connected G hc hd hb u v with
+  | refl => rfl
+  | @tail a b _ hab ih =>
+    obtain ⟨i, rfl, rfl⟩ := hab
+    obtain ⟨⟨e, k⟩, rfl⟩ := (orient G hc hd hb).surjective i
+    apply ih.trans
+    rcases (show k = 0 ∨ k = 1 from by fin_cases k <;> decide) with rfl | rfl
+    · exact hconst e
+    · have hr : orient G hc hd hb (e, 1) = rev (orient G hc hd hb (e, 0)) := rfl
+      simpa only [hr, tail_reverse, head_reverse] using (hconst e).symm
+
 /-- The graph's dart Kemeny constant is the edge-length quadratic of its
 actual suppressed core, with the original graph edge count as normalization. -/
 theorem dart_kemeny_suppressed :
@@ -202,8 +246,8 @@ theorem dart_kemeny_suppressed :
   classical
   have : Nonempty (Start G) := by
     obtain ⟨w⟩ := hb
-    obtain ⟨v, hv⟩ := (G.degree_pos_iff_nonempty (v := w.val)).mp (by have := w.property; omega)
-    exact ⟨⟨⟨(w.val, v), hv⟩, w.property⟩⟩
+    obtain ⟨i, _⟩ := exists_start_at G w
+    exact ⟨i⟩
   have hQ (i j : Start G) : Q i j =
       if (finish i).val = (entry j).val ∧ j ≠ rev i then
         1 / ((G.degree (finish i).val : ℝ) - 1) else 0 := by
