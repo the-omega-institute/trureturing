@@ -2,6 +2,7 @@
 bibkey: paul1989weakcompactness
 authors: Pedro J. Paúl
 year: 1989
+doi: null
 title: New applications of Pták’s extension theorem to weak compactness
 url: https://dml.cz/dmlcz/102316
 claim: "The Proposition and Theorem 3 on page 457 connect weak functional boundedness to relative weak compactness."
