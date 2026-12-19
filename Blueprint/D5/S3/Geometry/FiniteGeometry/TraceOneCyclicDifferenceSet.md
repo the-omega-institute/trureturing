@@ -30,7 +30,7 @@ Let e be a multiplicative equivalence from Multiplicative(ZMod N) to E multiplic
 
 **Definition 1.3 (Ordered cyclic differences).**
 
-$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall s: \operatorname{ZMod}\left(N\right), \operatorname{differenceFiber}\left(F, E, e, s\right) = \operatorname{Subtype}\left((p: \operatorname{ZMod}\left(N\right) \times \operatorname{ZMod}\left(N\right)) \mapsto ((p).1 \in \operatorname{cyclicSet}\left(F, E, e\right)) \land (((p).2 \in \operatorname{cyclicSet}\left(F, E, e\right)) \land ((p).1 - (p).2 = s))\right)$$
+$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall s: \operatorname{ZMod}\left(N\right), \operatorname{differenceFiber}\left(F, E, e, s\right) = \operatorname{Subtype}\left((p: \operatorname{TracePair}\left(F, E, e\right)) \mapsto \operatorname{orderedDifference}\left(F, E, e, p\right) = s\right)$$
 
 *Formalization.* `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.differenceFiber` (`✓ std3`).
 
@@ -42,7 +42,7 @@ For s in ZMod N the fibre consists of ordered pairs (i,j) in R x R with i-j=s. T
 
 **Theorem 1.4 (The actual forbidden subgroup).**
 
-$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall i: \operatorname{ZMod}\left(N\right), (\operatorname{val}\left(\operatorname{apply}\left(e, \operatorname{ofAdd}\left(i\right)\right)\right) \in \operatorname{range}\left(\operatorname{algebraMap}\left(F, E\right)\right)) \Leftrightarrow (\exists j: \operatorname{ZMod}\left(N\right), \operatorname{cast}\left(\operatorname{step}\left(F, E\right), \operatorname{ZMod}\left(N\right)\right) \cdot j = i)$$
+$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall i: \operatorname{ZMod}\left(N\right), (\operatorname{apply}\left(e, \operatorname{ofAdd}\left(i\right)\right) \in \operatorname{scalarUnits}\left(F, E\right)) \Leftrightarrow (\exists j: \operatorname{ZMod}\left(N\right), \operatorname{cast}\left(\operatorname{step}\left(F, E\right), \operatorname{ZMod}\left(N\right)\right) \cdot j = i)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.forbidden_iff` (`✓ std3`). ∎
 
@@ -88,21 +88,9 @@ $$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname
 
 The norm on units is surjective, so card(F)-1 divides card(E)-1. The given cyclic equivalence identifies N with card(E)-1. Natural division therefore gives M dividing N.
 
-**Definition 1.8 (Both quotient coordinates of one difference).**
+**Definition 1.8 (The first quotient coordinate).**
 
-$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall A: \operatorname{Type}, \forall B: \operatorname{Type}, [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{AddCommGroup}\left(B\right)], \forall c: \operatorname{AddEquiv}\left(\operatorname{ZMod}\left(N\right), A \times B\right), \forall s: A, \forall t: B, \operatorname{jointFiber}\left(F, E, e, c, s, t\right) = \operatorname{Subtype}\left((p: \operatorname{ZMod}\left(N\right) \times \operatorname{ZMod}\left(N\right)) \mapsto ((p).1 \in \operatorname{cyclicSet}\left(F, E, e\right)) \land (((p).2 \in \operatorname{cyclicSet}\left(F, E, e\right)) \land (\operatorname{apply}\left(c, (p).1 - (p).2\right) = (s, t)))\right)$$
-
-*Formalization.* `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.jointFiber` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Given an additive equivalence c from ZMod N to A x B, jointFiber(s,t) consists of ordered pairs in R whose difference maps to (s,t).
-
-**Definition 1.9 (The first quotient coordinate).**
-
-$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall A: \operatorname{Type}, \forall B: \operatorname{Type}, [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{AddCommGroup}\left(B\right)], \forall c: \operatorname{AddEquiv}\left(\operatorname{ZMod}\left(N\right), A \times B\right), \forall s: A, \operatorname{projectionFiber}\left(F, E, e, c, s\right) = \operatorname{Subtype}\left((p: \operatorname{ZMod}\left(N\right) \times \operatorname{ZMod}\left(N\right)) \mapsto ((p).1 \in \operatorname{cyclicSet}\left(F, E, e\right)) \land (((p).2 \in \operatorname{cyclicSet}\left(F, E, e\right)) \land ((\operatorname{apply}\left(c, (p).1 - (p).2\right)).1 = s))\right)$$
+$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall A: \operatorname{Type}, \forall B: \operatorname{Type}, [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{AddCommGroup}\left(B\right)], \forall c: \operatorname{AddEquiv}\left(\operatorname{ZMod}\left(N\right), A \times B\right), \forall s: A, \operatorname{projectionFiber}\left(F, E, e, c, s\right) = \operatorname{Subtype}\left((p: \operatorname{TracePair}\left(F, E, e\right)) \mapsto (\operatorname{apply}\left(c, \operatorname{orderedDifference}\left(F, E, e, p\right)\right)).1 = s\right)$$
 
 *Formalization.* `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.projectionFiber` (`✓ std3`).
 
@@ -110,21 +98,9 @@ $$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname
 
 *Commentary.*
 
-For the same equivalence c, projectionFiber(s) consists of ordered pairs in R for which the first coordinate of c(i-j) equals s.
+For an additive equivalence c from ZMod N to A x B, projectionFiber(s) consists of ordered pairs in R for which the first coordinate of c(i-j) equals s.
 
-**Theorem 1.10 (Joint coordinates have a unique cyclic lift).**
-
-$$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall A: \operatorname{Type}, \forall B: \operatorname{Type}, [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{AddCommGroup}\left(B\right)], \forall c: \operatorname{AddEquiv}\left(\operatorname{ZMod}\left(N\right), A \times B\right), \forall s: A, \forall t: B, \operatorname{NatCard}\left(\operatorname{jointFiber}\left(F, E, e, c, s, t\right)\right) = \operatorname{NatCard}\left(\operatorname{differenceFiber}\left(F, E, e, \operatorname{apply}\left(\operatorname{symm}\left(c\right), (s, t)\right)\right)\right)$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.card_jointFiber` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The joint fibre at (s,t) has exactly the original difference count at c inverse applied to (s,t). This retains both coordinates of the same ordered pair and uses injectivity of c. This identity does not require E to be finite.
-
-**Theorem 1.11 (Forgetting the second coordinate).**
+**Theorem 1.9 (Forgetting the second coordinate).**
 
 $$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname{Field}\left(F\right)] [\operatorname{Field}\left(E\right)] [\operatorname{Finite}\left(E\right)] [\operatorname{Algebra}\left(F, E\right)], \forall N: \operatorname{Nat}, \forall e: \operatorname{Multiplicative}\left(\operatorname{ZMod}\left(N\right)\right) \equiv* \operatorname{Units}\left(E\right), \forall A: \operatorname{Type}, \forall B: \operatorname{Type}, [\operatorname{AddCommGroup}\left(A\right)] [\operatorname{AddCommGroup}\left(B\right)], \forall c: \operatorname{AddEquiv}\left(\operatorname{ZMod}\left(N\right), A \times B\right), \forall s: A, (\forall t: B, \neg (\exists j: \operatorname{ZMod}\left(N\right), \operatorname{cast}\left(\operatorname{step}\left(F, E\right), \operatorname{ZMod}\left(N\right)\right) \cdot j = \operatorname{apply}\left(\operatorname{symm}\left(c\right), (s, t)\right))) \Rightarrow (\operatorname{NatCard}\left(\operatorname{projectionFiber}\left(F, E, e, c, s\right)\right) = \operatorname{NatCard}\left(B\right) \cdot \operatorname{NatCard}\left(F\right)^{\operatorname{finrank}\left(F, E\right) - 2})$$
 
@@ -134,7 +110,7 @@ $$\forall F: \operatorname{Type}, \forall E: \operatorname{Type}, [\operatorname
 
 *Commentary.*
 
-Assume every lift c inverse of (s,t), for every t in B, lies outside the subgroup of M-multiples. The number of ordered pairs with first difference coordinate s is then card(B)*q^(m-2). Finiteness of E makes its unit group finite; the exponent equivalence e therefore makes ZMod N finite. The injection b mapped to c inverse of (0,b) then makes B finite, so finiteness of B is derived. An equivalence partitions this fibre by the actual second difference coordinate, and each joint fibre has the same off-base multiplicity. Separate attainability claims are never combined as though they came from one pair.
+Assume every lift c inverse of (s,t), for every t in B, lies outside the subgroup of M-multiples. The number of ordered pairs with first difference coordinate s is then card(B)*q^(m-2). Finiteness of E makes its unit group finite; the exponent equivalence e therefore makes ZMod N finite. The injection b mapped to c inverse of (0,b) then makes B finite, so finiteness of B is derived. An equivalence partitions this fibre by the actual second difference coordinate. The joint fibre at (s,t) is the original difference fibre at c inverse of (s,t), so every term has the same off-base multiplicity.
 
 The generic cardinalities follow without companion bindings. The restriction of i mapped to e(ofAdd(i)) identifies R with the trace-one units, which identify with ratioFiber(1) by x mapped to (x,x). Thus card(R)=q^(m-1). For the forbidden subgroup, let u be Units.map(algebraMap F E). Its injectivity follows from that of the algebra map. A unit g belongs to its image exactly when its value belongs to the base-field image: a nonzero base preimage c is sent back to Units.mk0(c). The same exponent equivalence, restricted using forbidden_iff, identifies the M-multiples with range(u). MonoidHom.ofInjective and Nat.card_units then give card(F)-1. These arguments apply to every extension and every supplied e, including degree one. Natural division in step is exact because the onto norm implies card(F)-1 divides card(E)-1.
 
@@ -147,14 +123,13 @@ Let rho, pi and theta be reduction from ZMod 255 to ZMod 17, ZMod 85 and ZMod 3 
 ## References
 
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.card_differenceFiber`
-- Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.card_jointFiber`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.card_projectionFiber`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.cyclicSet`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.differenceFiber`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.forbidden_iff`
-- Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.jointFiber`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.projectionFiber`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.reduction_injOn`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.step`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/TraceOneCyclicDifferenceSet.step_dvd`
+- Dependency: [D5/S3/Geometry/FiniteGeometry/AlexeevMixonConstruction15](AlexeevMixonConstruction15.md)
 - Dependency: [D5/S3/Geometry/FiniteGeometry/TraceOneRelativeDifferenceSet](TraceOneRelativeDifferenceSet.md)
