@@ -16,4 +16,8 @@ triage: anchor
 
 The proof of Lemma 5.5 works in the upper half-space model and gives square sections at an ideal vertex. It obtains a rectangle tiled by those squares for its own gluing. The Lean theorem uses the eight face inequalities in Lorentz coordinates to identify the local square below height one.
 
-[Lemma 5.5, pp. 182–184](https://msp.org/pjm/2025/339-1/pjm-v339-n1-p05-p.pdf#page=17)
+## Verified locator
+
+- DOI 10.2140/pjm.2025.339.167
+- Canonical URL https://doi.org/10.2140/pjm.2025.339.167
+- [Lemma 5.5, pp. 182–184](https://msp.org/pjm/2025/339-1/pjm-v339-n1-p05-p.pdf#page=17)
