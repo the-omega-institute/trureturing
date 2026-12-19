@@ -170,7 +170,7 @@ private theorem normalized_time_coefficient_bounds {r : ℝ} (hp : anchorRadialN
     using rational_bounds hr
 
 
-private theorem cutoff_coefficient_signs {rho k C₀ : ℝ}
+theorem cutoff_coefficient_signs {rho k C₀ : ℝ}
     (hRoot : anchorRadialNumerator rho = 0)
     (hk : k = (3*leadingGap rho 1/(2*anchorScaleCoefficient rho 1))^((5 : ℝ)⁻¹))
     (hC : 0 < C₀) :
@@ -241,7 +241,7 @@ private theorem cutoff_coefficient_signs {rho k C₀ : ℝ}
     · rintro rfl
       ring
 
-private theorem ray_above_contact {W : ℝ → ℝ} {k s direction : ℝ}
+theorem ray_above_contact {W : ℝ → ℝ} {k s direction : ℝ}
     (hW₀ : W 0 = k) (hW : HasDerivAt W s 0) (hSlope : s < direction) :
     ∀ᶠ t in 𝓝[>] (0 : ℝ), W t < k+direction*t := by
   filter_upwards [hW.tendsto_slope_zero_right.eventually_lt_const hSlope,
