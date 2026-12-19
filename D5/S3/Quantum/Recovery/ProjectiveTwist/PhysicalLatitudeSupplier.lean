@@ -103,7 +103,7 @@ private theorem chars_orth (i j : F) :
   fin_cases i <;> fin_cases j <;>
     norm_num [Fin.sum_univ_succ, mode,root,Complex.conj_I,Complex.I_mul_I]
 
-private theorem weights_sum (C : Mat) (hd : ∀ i, C i i=1) :
+theorem weights_sum (C : Mat) (hd : ∀ i, C i i=1) :
     ∑ k:F, modeWeight C k = 1 := by
   have h : (∑ k:F, gramTest C (mode k)) = 16 := by
     unfold gramTest
@@ -236,7 +236,7 @@ private theorem phase_action (b t : ℝ) (C : Mat) (k : F) :
 noncomputable def physicalMode (b : ℝ) (x : F → ℝ) (k : F) : ℝ :=
   (1-b)^2*x k + 2*(1-b)*b*x (k-1) + b^2*x (k-2)
 
-private theorem phase_re (b t : ℝ) (C : Mat) (k : F) :
+theorem phase_re (b t : ℝ) (C : Mat) (k : F) :
     (gramTest (calibrated b t C) (mode k)).re =
      32*physicalMode b (modeWeight C) k - 4 - (if k=0 then 16*(1-t) else 0) := by
   rw [phase_action,gram_action]
