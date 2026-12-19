@@ -123,6 +123,21 @@ private theorem signedMatch_acts {w : Fin 4 → ℝ} {s t e : ℝ}
   · linear_combination s * w 2 * ht
   · ring
 
+private theorem dense_matches {w : Fin 4 → ℝ} {s t : ℝ}
+    (h0 : w 0 ≠ 0) (h2 : w 2 ≠ 0) (hs : s^2 = 1) (ht : t^2 = 1)
+    (h1 : w 1 = s*w 0) (h3 : w 3 = t*w 2) (i : Fin 4) : w i ≠ 0 := by
+  have hs' : s ≠ 0 := by intro h; norm_num [h] at hs
+  have ht' : t ≠ 0 := by intro h; norm_num [h] at ht
+  fin_cases i
+  · exact h0
+  · change w 1 ≠ 0
+    rw [h1]
+    exact mul_ne_zero hs' h0
+  · exact h2
+  · change w 3 ≠ 0
+    rw [h3]
+    exact mul_ne_zero ht' h2
+
 /-- Matched diagonal cofactors of actual Born matrices and strict pair
 bounds supply two dense axes on a common signed matching. -/
 theorem actual_born_common_signed_matching (a b : Fin 2 → Fin 4 → ℂ)
@@ -133,6 +148,7 @@ theorem actual_born_common_signed_matching (a b : Fin 2 → Fin 4 → ℂ)
     (hc0 : ∀ k, (bornGram (a k) (b k)).adjugate 0 0 = (bornGram (a k) (b k)).adjugate 1 1)
     (hc1 : ∀ k, (bornGram (a k) (b k)).adjugate 2 2 = (bornGram (a k) (b k)).adjugate 3 3)
     (horth : axis (actualBloch (a 0) (b 0)) ⬝ᵥ axis (actualBloch (a 1) (b 1)) = 0) :
+    (∀ k i, axis (actualBloch (a k) (b k)) i ≠ 0) ∧
     ∃ e s₀ s₁ : ℝ, e^2 = 1 ∧ s₀^2 = 1 ∧ s₁^2 = 1 ∧
       signedMatch e (axis (actualBloch (a 0) (b 0))) = s₀ • axis (actualBloch (a 0) (b 0)) ∧
       signedMatch e (axis (actualBloch (a 1) (b 1))) = s₁ • axis (actualBloch (a 1) (b 1)) := by
@@ -152,6 +168,11 @@ theorem actual_born_common_signed_matching (a b : Fin 2 → Fin 4 → ℂ)
     linear_combination horth
   have he := orthogonal_signed_matching _ _ _ _ s₀ t₀ s₁ t₁
     h00 h02 h10 h12 hs₀ ht₀ hs₁ ht₁ h
+  refine ⟨?_, ?_⟩
+  · intro k i
+    fin_cases k
+    · exact dense_matches h00 h02 hs₀ ht₀ hw01 hw03 i
+    · exact dense_matches h10 h12 hs₁ ht₁ hw11 hw13 i
   exact ⟨s₀*t₀,s₀,s₁,by rw [mul_pow,hs₀,ht₀,one_mul],hs₀,hs₁,
     signedMatch_acts hs₀ ht₀ hw01 hw03 rfl, signedMatch_acts hs₁ ht₁ hw11 hw13 he⟩
 
