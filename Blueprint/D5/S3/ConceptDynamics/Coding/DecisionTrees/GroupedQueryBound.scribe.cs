@@ -13,19 +13,19 @@ internal sealed class GroupedQueryBoundDocument : IScribeDocumentDefinition
             Definition("grouped-query-tree", "Tree", "Decision tree",
                 "A depth-zero tree is a leaf. A positive-depth tree has a query label and two subtrees of the preceding depth, "
                 + "one for a negative response and one for a positive response."),
-            Definition("grouped-query-valid", "Tree.valid", "Pathwise non-repetition",
+            Definition("grouped-query-valid", "valid", "Pathwise non-repetition",
                 "Given a set of previously asked queries, the current query must be outside that set and both subtrees "
                 + "must be valid after inserting the current query."),
-            Definition("grouped-query-solved", "Tree.solved", "Singleton leaf count",
+            Definition("grouped-query-solved", "solved", "Singleton leaf count",
                 "An object's positive queries are represented by finite sets P(q) of objects. At a leaf the score is one "
                 + "exactly when the current candidate set has one element. At a node add the scores of the subtrees on the "
                 + "candidate set minus P(q) and intersected with P(q)."),
-            Theorem("grouped-query-card", "Tree.solved_le_card", "Candidate cardinality bound",
+            Theorem("grouped-query-card", "solved_le_card", "Candidate cardinality bound",
                 "For every tree and finite candidate set, its singleton leaf count is at most the candidate cardinality.",
                 "The two child candidate sets partition the parent, and induction on the tree adds their cardinality bounds."),
             Definition("grouped-query-triple", "TripleSparse", "Sparse triple intersections",
                 "The positive sets of three pairwise distinct queries have at most one common object."),
-            Theorem("grouped-query-two-positive", "Tree.double_positive", "Continuation after two positive responses",
+            Theorem("grouped-query-two-positive", "double_positive", "Continuation after two positive responses",
                 "Suppose distinct previously asked queries p and r are positive throughout the candidate set. "
                 + "Under triple sparsity and pathwise non-repetition, a depth-d continuation identifies at most d+1 objects. "
                 + "If the candidate set has more than d+1 elements, it identifies at most d.",
@@ -41,7 +41,7 @@ internal sealed class GroupedQueryBoundDocument : IScribeDocumentDefinition
                 "Let d be the remaining depth and m the number of distinct distinguished queries already answered negatively. "
                 + "At d=0 or m≥g, the recurrence is zero. For d>0 and m<g, take the maximum of "
                 + "d−[m≠0]+bound(d−1,m+1) and min(s,g−m,d)+bound(d−1,m), with g and s fixed."),
-            Theorem("grouped-query-one-positive", "Tree.one_positive", "Continuation after one positive response",
+            Theorem("grouped-query-one-positive", "one_positive", "Continuation after one positive response",
                 "Assume a grouped incidence profile. Let p be the positive query, N the negative queries and d the remaining depth, "
                 + "with p outside N and |N|+d=b. Assume for every m<g that "
                 + "max(gb−mb−(b−m)s,(g−m)m) is at least two, using natural subtraction. "
@@ -54,22 +54,22 @@ internal sealed class GroupedQueryBoundDocument : IScribeDocumentDefinition
                 "For remaining depth d, take the maximum of bound(g,s,d,m) over natural m from zero to b−d."),
             Definition("grouped-query-total", "totalBound", "Sum of first-positive bounds",
                 "At depth zero the sum is zero. At depth d+1 add firstBound(g,s,b,d) to the sum at depth d."),
-            Theorem("grouped-query-spine", "Tree.all_negative_spine", "All-negative continuation",
+            Theorem("grouped-query-spine", "all_negative_spine", "All-negative continuation",
                 "Suppose the one-positive floor hypothesis holds and every positive set lies in a common finite set U. "
                 + "Assume |U|>gb+b(gb−lo)+1. For an earlier all-negative query set N and a valid depth-d continuation, "
                 + "with |N|+d=b+1, the singleton leaf count among the remaining candidates is at most totalBound(g,s,b,d).",
                 "Once any query has been asked, the intersection lower bound limits every further negative cut outside its "
                 + "positive set. The terminal all-negative history therefore has more than one candidate. "
                 + "The first-positive bound applies at each positive child on the negative path, and induction sums these bounds."),
-            Definition("grouped-query-transcript", "Tree.transcript", "Answer transcript",
+            Definition("grouped-query-transcript", "transcript", "Answer transcript",
                 "Follow the query at each node using the object's membership response, recording that Boolean response before following the corresponding child."),
-            Definition("grouped-query-identified", "Tree.identified", "Uniquely identified objects",
+            Definition("grouped-query-identified", "identified", "Uniquely identified objects",
                 "The subset of a finite candidate set consisting of objects whose full transcript is shared by no distinct candidate."),
-            Theorem("grouped-query-singleton-equivalence", "Tree.solved_eq_card_identified", "Singleton count equals identified cardinality",
+            Theorem("grouped-query-singleton-equivalence", "solved_eq_card_identified", "Singleton count equals identified cardinality",
                 "For every finite candidate set and depth-indexed tree, the singleton leaf count equals the cardinality of uniquely identified objects.",
                 "At each node the first Boolean distinguishes the two children. Each child contributes exactly its own identified objects, "
                 + "with disjoint contributions. At a leaf the transcript is constant, so identification occurs exactly for a singleton."),
-            Theorem("grouped-query-global", "Tree.identified_le_totalBound", "Global identification bound",
+            Theorem("grouped-query-global", "identified_le_totalBound", "Global identification bound",
                 "Suppose the grouped incidence profile, one-positive floor and all-negative cardinality hypotheses of the preceding theorems hold. "
                 + "For any pathwise non-repeating tree of depth b+1 starting with U and the empty queried set, the number of uniquely "
                 + "identified objects is at most totalBound(g,s,b,b+1).",
