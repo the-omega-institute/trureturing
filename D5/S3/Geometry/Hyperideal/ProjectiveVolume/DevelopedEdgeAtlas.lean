@@ -155,7 +155,7 @@ cumulative boundary angles. -/
 abbrev AnglePatch (b : ℕ → ℝ) {n : ℕ} (i : Fin n) :=
   Set.Icc (b i.val) (b (i.val+1))
 
-def direction (θ : ℝ) : ℝ × ℝ := (cos θ, sin θ)
+noncomputable def direction (θ : ℝ) : ℝ × ℝ := (cos θ, sin θ)
 
 def angularCircle : Set (ℝ × ℝ) := direction '' Icc 0 (2*π)
 
@@ -198,7 +198,12 @@ noncomputable def angular_developed_chart (n : ℕ) (angle : ℕ → ℝ)
   exact compact_developed_chart (Setoid.ker (fun z : Σ i : Fin n, AnglePatch b i =>
     direction z.2.val)) d hd hs (fun x y => by
       change direction x.2.val = direction y.2.val ↔ d x = d y
-      exact ⟨Subtype.ext, congrArg Subtype.val⟩)
+      constructor
+      · intro h
+        apply Subtype.ext
+        exact h
+      · intro h
+        exact congrArg Subtype.val h)
 
 /-- Native exact angular fibers, including the one-sector closing seam. -/
 theorem angular_fibers (n : ℕ) (b : ℕ → ℝ)
