@@ -48,7 +48,7 @@ Distinct vertices are adjacent exactly when the later run is dominating. Within 
 
 **Definition 1.4 (Monic half-eigenvalue polynomial).**
 
-$$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{N},\; \operatorname{cubic}\left(a, b, c\right) = X^{3} + \operatorname{C}\left(2 - (a: \mathbb{Z}) + (c: \mathbb{Z})\right) \cdot X^{2} + \operatorname{C}\left(((a: \mathbb{Z}) - 1) \cdot ((c: \mathbb{Z}) - 1) - (c: \mathbb{Z}) \cdot (a: \mathbb{Z}) - (c: \mathbb{Z}) \cdot (b: \mathbb{Z})\right) \cdot X + \operatorname{C}\left((b: \mathbb{Z}) \cdot (c: \mathbb{Z}) \cdot ((a: \mathbb{Z}) - 1)\right)$$
+$$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{N},\; \operatorname{cubic}\left(a, b, c\right) = X^{3} + \operatorname{C}\left(2 - ((a: \mathbb{Z}) + (c: \mathbb{Z}))\right) \cdot X^{2} + \operatorname{C}\left(((a: \mathbb{Z}) - 1) \cdot ((c: \mathbb{Z}) - 1) - (c: \mathbb{Z}) \cdot (a: \mathbb{Z}) - (c: \mathbb{Z}) \cdot (b: \mathbb{Z})\right) \cdot X + \operatorname{C}\left((b: \mathbb{Z}) \cdot (c: \mathbb{Z}) \cdot ((a: \mathbb{Z}) - 1)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.cubic` (`✓ std3`).
 
@@ -62,7 +62,7 @@ This integer polynomial is p(y)=y(y−(a−1))(y−(c−1))−cay−cb(y−(a−
 
 **Definition 1.5 (Characteristic cubic on the three earlier runs).**
 
-$$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{N},\; \operatorname{scaledCubic}\left(a, b, c\right) = X \cdot (X - \operatorname{C}\left(2 \cdot (a: \mathbb{R}) - 1\right)) \cdot (X - \operatorname{C}\left(2 \cdot (c: \mathbb{R}) - 1\right)) - \operatorname{C}\left(4 \cdot (c: \mathbb{R}) \cdot (a: \mathbb{R})\right) \cdot X - \operatorname{C}\left(4 \cdot (c: \mathbb{R}) \cdot (b: \mathbb{R})\right) \cdot (X - \operatorname{C}\left(2 \cdot (a: \mathbb{R}) - 1\right))$$
+$$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{N},\; \operatorname{scaledCubic}\left(a, b, c\right) = X \cdot (X - \operatorname{C}\left(2 \cdot ((a: \mathbb{R}) - 1)\right)) \cdot (X - \operatorname{C}\left(2 \cdot ((c: \mathbb{R}) - 1)\right)) - \operatorname{C}\left(4 \cdot (c: \mathbb{R}) \cdot (a: \mathbb{R})\right) \cdot X - \operatorname{C}\left(4 \cdot (c: \mathbb{R}) \cdot (b: \mathbb{R})\right) \cdot (X - \operatorname{C}\left(2 \cdot ((a: \mathbb{R}) - 1)\right))$$
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.scaledCubic` (`✓ std3`).
 
@@ -86,7 +86,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Commentary.*
 
-Use the source's maximum-endpoint eccentricity matrix, eccentricityMatrix(false,G). The final run is universal and has eccentricity one. Every earlier vertex has a nonneighbor in S₂ or S₁ even when one of those runs is a singleton. Its distance to that nonneighbor is two via the final clique. The final clique has zero cross entries with the earlier runs.
+Use the maximum-endpoint eccentricity matrix in arXiv:2610.22838v1, Section 13.2, printed p. 17, eccentricityMatrix(false,G). The final run is universal and has eccentricity one. Every earlier vertex has a nonneighbor in S₂ or S₁ even when one of those runs is a singleton. Its distance to that nonneighbor is two via the final clique. The final clique has zero cross entries with the earlier runs.
 
 For each run separate a representative coordinate from the other coordinates. The change of basis has determinant one, with incidence of the run representatives in the lower left block. Conjugating gives an upper triangular block matrix with the run-constant quotient and a local diagonal. The former is twice the displayed three-by-three matrix together with the final scalar t−1. The latter has entries −2, 0, −2, −1 with multiplicities a−1, b−1, c−1, t−1. Expanding the quotient determinant gives the characteristic polynomial above.
 
@@ -158,7 +158,7 @@ $$(\operatorname{printedTripleClaim}) \Leftrightarrow (\exists t \in \mathbb{N},
 
 *Commentary.*
 
-Conjecture 13.6 asserts that the printed triple is integral for every positive final run. Even existence of one such final run is impossible.
+Conjecture 13.6 asserts that the printed triple is integral for every positive final run. This proposition isolates the implied existence of one such final run.
 
 **Theorem 1.12 (The printed triple fails).**
 
