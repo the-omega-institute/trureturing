@@ -9,6 +9,10 @@ claim: "Section 4, Problem 5 asks which compression and Gorenstein results exten
 strata_touched:
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/RetainedEdges
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/IntegerTranslation
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/HeightFibers
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/WordTransfer
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PeriodicTransfer
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/FacetDimension
 license: citation-only
 triage: anchor
 ---

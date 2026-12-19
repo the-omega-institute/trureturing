@@ -7,6 +7,7 @@ triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Geometry/AlternatingAdjacentSumGorenstein.result
   - D5/S3/Combinatorics/Kozlov/TransferCount.card_chainG
+  - D5/S1/Recurrence/FiniteTransferSeries.walks_resolvent
 ---
 
 # Adjacent block polytopes with periodic capacities
@@ -29,6 +30,10 @@ retained inequalities. A retained edge has a positive real point tight
 there with every other original edge inequality strict. The Lean declarations
 `mem_polytope_iff_retained`, `edge_redundant_iff` and
 `retained_iff_strict_edge_point` state these conclusions.
+The strict witness extends to a relatively open subset of its supporting
+hyperplane. The retained-edge and coordinate faces have affine dimension
+one less than the ambient dimension by `retained_face_finrank` and
+`coordinate_face_finrank`.
 
 For positive rational capacities write $b_e=u_e/v_e$ in reduced terms.
 For each positive integer $c$ and integral vector $z$,
@@ -57,19 +62,39 @@ Hamano–Hibi–Ohsugi. The scalar alternating path case is formalized in
 [Hamano–Hibi–Ohsugi](https://arxiv.org/abs/1603.09613) ·
 [Jiang–Wen–Zhong](https://arxiv.org/abs/2607.14887v1)
 
+## Height enumeration and periodic edge lengths
+
+The actual integer dilation points are equivalent to a height tuple with
+one bounded composition in each block. Every height is bounded by the
+largest active floored capacity at that dilation. A height of s in a
+block of size a contributes a stars-and-bars multiplicity of
+binomial(s+a−1,a−1). The count is the sum over admissible height tuples of
+the product of these multiplicities.
+
+The matrix for each threshold admits exactly the pairs whose sum fits
+that threshold and contributes the multiplicity of the destination
+height. The ordered path product is paired with the initial weight row
+and the all-ones terminal column. For labeled cycles the trace includes
+the closing edge and weights each block exactly once. These are
+`card_path_dilate` and `card_cycle_dilate`.
+
+In a period of p edges with product M, an edge word of length kp+r
+has product M to the power k followed by the first r transitions.
+For each residue r, `periodic_residue_rational` proves that both
+edge-length series admit det(I−y^p M) as a common denominator.
+The constant term of this determinant is one. Path lengths start at
+one edge and cycle lengths at three edges. The coefficient statements
+and the finite transfer resolvent give the corresponding enumerations.
+The same-capacity precedents include Bóna–Ju–Yoshida and Engström–Kohl.
+[Bóna–Ju–Yoshida](https://arxiv.org/abs/math/0606163) ·
+[Engström–Kohl](https://arxiv.org/abs/1704.00652)
+
 ## Remaining formal scope
 
 The vertex and denominator classification requires reducing extreme points
 to single-coordinate blocks and analyzing tight-edge components. The
 exception to integrality after clearing retained denominators is a feasible
-all-tight odd cycle whose scaled capacity sum is odd.
-
-For enumeration at a fixed dilation, the outstanding bridge groups actual
-lattice points by block heights, with stars-and-bars weights. The ordered
-matrix product counts paths and its trace counts cycles. Repetition of a
-period product gives the rational length series in each residue class.
-The same-capacity transfer precedents include Bóna–Ju–Yoshida and
-Engström–Kohl.
-[Bóna–Ju–Yoshida](https://arxiv.org/abs/math/0606163) ·
-[Engström–Kohl](https://arxiv.org/abs/1704.00652) ·
+all-tight odd cycle whose scaled capacity sum is odd. The rational series
+treat periodic words, and a separate argument is needed for the boundary of
+arbitrary infinite prefixes over a finite alphabet.
 [Exact target](https://github.com/the-omega-institute/trureturing/issues/45743)

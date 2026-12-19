@@ -6,7 +6,7 @@ internal sealed class RetainedEdgesDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/RetainedEdges.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/jiangyangzhong2026blockpolytopes");
+        LibraryNoteRef.Create("D5/L/Convexity/jiangyangzhong2026blockpolytopes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Neighboring capacities determine which adjacent block-sum inequalities can be dropped.",

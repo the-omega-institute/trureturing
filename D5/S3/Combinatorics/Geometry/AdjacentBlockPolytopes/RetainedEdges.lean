@@ -45,13 +45,13 @@ def edgeSum {R : Type*} [AddCommMonoid R] (x : Fin (m * a) → R) (e : Fin m) : 
 def polytope (g : Shape m) (b : Fin m → ℝ) (a : ℕ) : Set (Fin (m * a) → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∀ e, g.Active e → edgeSum x e ≤ b e}
 
-@[simp] private theorem next_prev (e : Fin m) : next (prev e) = e :=
+@[simp] theorem next_prev (e : Fin m) : next (prev e) = e :=
   (finRotate m).apply_symm_apply e
 
 @[simp] private theorem prev_next (e : Fin m) : prev (next e) = e :=
   (finRotate m).symm_apply_apply e
 
-private theorem next_val (g : Shape m) (e : Fin m) :
+theorem next_val (g : Shape m) (e : Fin m) :
     (next e).val = if e.val + 1 < m then e.val + 1 else 0 := by
   have := e.neZero
   unfold next
@@ -101,7 +101,7 @@ private theorem prev_ne (g : Shape m) (e : Fin m) : prev e ≠ e := by
   intro h
   exact next_ne g e (by simpa only [next_prev] using (congrArg (next (m := m)) h).symm)
 
-private theorem incident (g : Shape m) (v : Fin m) :
+theorem incident (g : Shape m) (v : Fin m) :
     g.Active v ∨ g.Active (prev v) := by
   by_cases hv : g.Active v
   · exact Or.inl hv
@@ -116,7 +116,7 @@ private theorem incident (g : Shape m) (v : Fin m) :
     have := g.two_le
     split_ifs at hprev <;> omega
 
-private theorem edgeSum_blocks {R : Type*} [AddCommMonoid R]
+theorem edgeSum_blocks {R : Type*} [AddCommMonoid R]
     (g : Shape m) (x : Fin (m * a) → R) (e : Fin m) :
     edgeSum x e = (∑ k : Fin a, x (finProdFinEquiv (e, k))) +
       ∑ k : Fin a, x (finProdFinEquiv (next e, k)) := by
@@ -194,7 +194,7 @@ theorem mem_polytope_iff_retained (g : Shape m) {b : Fin m → ℝ}
     · obtain ⟨hl, hr, hsum⟩ := deleted_neighbors_retained g hb he hd
       exact (edgeSum_le_neighbors g x hx e).trans ((add_le_add (h _ hl) (h _ hr)).trans hsum)
 
-private theorem exists_small (g : Shape m) {b : Fin m → ℝ}
+theorem exists_small (g : Shape m) {b : Fin m → ℝ}
     (hb : ∀ e, g.Active e → 0 < b e) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ e, g.Active e → δ ≤ b e := by
   classical
@@ -317,7 +317,7 @@ theorem retained_iff_strict_edge_point (g : Shape m) (ha : 0 < a) {b : Fin m →
   have := edgeSum_le_neighbors g x (fun i => (hx i).le) e
   linarith
 
-private theorem edgeSum_mul (x : Fin (m * a) → ℝ) (t : ℝ) (e : Fin m) :
+theorem edgeSum_mul (x : Fin (m * a) → ℝ) (t : ℝ) (e : Fin m) :
     edgeSum (fun i => t * x i) e = t * edgeSum x e := by
   simp [edgeSum, Finset.mul_sum]
 
@@ -372,15 +372,15 @@ theorem mem_scaled_iff (g : Shape m) {b : Fin m → ℝ}
       change t * (t⁻¹ * x i) = x i
       rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul]
 
-private noncomputable def edgeForm (e : Fin m) :
+noncomputable def edgeForm (e : Fin m) :
     (Fin (m * a) → ℝ) →L[ℝ] ℝ :=
   ∑ i ∈ edgeCoords a e, ContinuousLinearMap.proj i
 
-private theorem edgeForm_apply (e : Fin m) (x : Fin (m * a) → ℝ) :
+theorem edgeForm_apply (e : Fin m) (x : Fin (m * a) → ℝ) :
     edgeForm e x = edgeSum x e := by
   simp [edgeForm, edgeSum]
 
-private theorem edgeForm_surjective (g : Shape m) (ha : 0 < a) (e : Fin m) :
+theorem edgeForm_surjective (g : Shape m) (ha : 0 < a) (e : Fin m) :
     Function.Surjective (edgeForm (a := a) e) := by
   intro r
   have hcard : (2 * a : ℝ) ≠ 0 := by positivity

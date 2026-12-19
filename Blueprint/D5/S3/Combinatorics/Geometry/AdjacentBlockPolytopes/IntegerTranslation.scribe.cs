@@ -7,7 +7,7 @@ internal sealed class IntegerTranslationDocument : IScribeDocumentDefinition
     private const string Prefix =
         "D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/IntegerTranslation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/jiangyangzhong2026blockpolytopes");
+        LibraryNoteRef.Create("D5/L/Convexity/jiangyangzhong2026blockpolytopes");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Reduced rational capacities characterize interior lattice translation at integer dilates.",
