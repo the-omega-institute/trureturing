@@ -7,6 +7,7 @@
    digest: For a root lam of X^2 + X - 1 in a field of characteristic zero and the positive root lam0 of the same polynomial in a linearly ordered field, every vertex of the edge subdivision with constant lam is a + b lam with rational a and b, and a + b lam is a vertex exactly when a + b lam0 is positive. -/
 
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
+import Mathlib.NumberTheory.Zsqrtd.Basic
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -17,7 +18,8 @@ vertex exactly when the matching element `a + b * lam₀` of the ordered field i
 
 The proof works in the coordinates `(a, b)` of `a + b * lam`. The norm form `u ^ 2 - u * v - v ^ 2`
 is the product of `u + v * lam` and its conjugate `u - v - v * lam`; over the integers it vanishes
-only at `(0, 0)` (a zero forces both entries to be even), so over the rationals the coordinates of
+only at `(0, 0)` (four times it is the norm of `(2 * u - v) + v * sqrt 5` in `ℤ√5`, and Mathlib's
+`Zsqrtd.norm_eq_zero` applies since `5` is not a square), so over the rationals the coordinates of
 an element are unique and an element with nonzero coordinates is invertible. Products and inverses
 are computed in coordinates, and an induction on vertices carries a pair of coordinates whose
 model value `a + b * lam₀` is positive. Conversely a quotient of two elements with integer
@@ -34,42 +36,21 @@ namespace D5.S3.Quantum.AURICOmega.Subdivision.EdgeGolden
 
 open D5.S3.Quantum.AURICOmega.Subdivision.EdgeSubdivision
 
-/-- The integer form `u ^ 2 - u * v - v ^ 2` vanishes only at `(0, 0)`, by descent on
-`|u| + |v|`: a zero forces both entries to be even. -/
-private theorem int_norm_aux : ∀ (k : ℕ) (u v : ℤ), |u| + |v| ≤ k →
-    u ^ 2 - u * v - v ^ 2 = 0 → u = 0 ∧ v = 0
-  | 0, u, v, hk, _ => by
-    have hu := abs_nonneg u
-    have hv := abs_nonneg v
-    push_cast at hk
-    exact ⟨abs_eq_zero.mp (le_antisymm (by linarith) hu),
-      abs_eq_zero.mp (le_antisymm (by linarith) hv)⟩
-  | k + 1, u, v, hk, hN => by
-    obtain ⟨a, rfl | rfl⟩ := u.even_or_odd'
-    · obtain ⟨b, rfl | rfl⟩ := v.even_or_odd'
-      · have h4 : 4 * (a ^ 2 - a * b - b ^ 2) = 0 := by linear_combination hN
-        have h' : a ^ 2 - a * b - b ^ 2 = 0 := (mul_eq_zero.mp h4).resolve_left (by norm_num)
-        rw [abs_mul, abs_mul, abs_two] at hk
-        push_cast at hk
-        have ha := abs_nonneg a
-        have hb := abs_nonneg b
-        have hk' : |a| + |b| ≤ (k : ℤ) := by omega
-        obtain ⟨rfl, rfl⟩ := int_norm_aux k a b hk' h'
-        simp
-      · have : (2 : ℤ) ∣ 1 :=
-          ⟨2 * a ^ 2 - 2 * a * b - a - 2 * b ^ 2 - 2 * b, by linear_combination -hN⟩
-        omega
-    · obtain ⟨b, rfl | rfl⟩ := v.even_or_odd'
-      · have : (2 : ℤ) ∣ 1 :=
-          ⟨-(2 * a ^ 2 + 2 * a - 2 * a * b - b - 2 * b ^ 2), by linear_combination hN⟩
-        omega
-      · have : (2 : ℤ) ∣ 1 :=
-          ⟨2 * a ^ 2 + a - 2 * a * b - 3 * b - 2 * b ^ 2, by linear_combination -hN⟩
-        omega
-
-/-- The integer form `u ^ 2 - u * v - v ^ 2` vanishes only at `(0, 0)`. -/
-private theorem int_norm {u v : ℤ} (hN : u ^ 2 - u * v - v ^ 2 = 0) : u = 0 ∧ v = 0 :=
-  int_norm_aux (|u| + |v|).toNat u v (Int.self_le_toNat _) hN
+/-- The integer form `u ^ 2 - u * v - v ^ 2` vanishes only at `(0, 0)`: four times it is the norm
+`(2 * u - v) ^ 2 - 5 * v ^ 2` of `(2 * u - v) + v * sqrt 5` in `ℤ√5`, which vanishes only at `0`
+because `5` is not the square of an integer (`Zsqrtd.norm_eq_zero`). -/
+private theorem int_norm {u v : ℤ} (hN : u ^ 2 - u * v - v ^ 2 = 0) : u = 0 ∧ v = 0 := by
+  have hns : ∀ n : ℤ, (5 : ℤ) ≠ n * n := by
+    intro n hn
+    have h1 : -2 ≤ n := by nlinarith
+    have h2 : n ≤ 2 := by nlinarith
+    obtain rfl | rfl | rfl | rfl | rfl : n = -2 ∨ n = -1 ∨ n = 0 ∨ n = 1 ∨ n = 2 := by omega
+    all_goals omega
+  have hz := (Zsqrtd.norm_eq_zero hns (⟨2 * u - v, v⟩ : ℤ√5)).1
+    (by rw [Zsqrtd.norm_def]; linear_combination 4 * hN)
+  have h1 : 2 * u - v = 0 := congrArg Zsqrtd.re hz
+  have h2 : v = 0 := congrArg Zsqrtd.im hz
+  omega
 
 /-- The rational form `u ^ 2 - u * v - v ^ 2` vanishes only at `(0, 0)`. -/
 private theorem rat_norm {u v : ℚ} (hN : u ^ 2 - u * v - v ^ 2 = 0) : u = 0 ∧ v = 0 := by
