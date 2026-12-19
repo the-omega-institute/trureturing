@@ -32,11 +32,11 @@ theorem anchor_triangle_iff_gauge
       rw [hc o i, hre i, map_mul, ← ha o i]
     have hnback (i : ι) : A i o ≠ 0 := by
       rw [ha o i]
-      exact map_ne_zero (𝒞) (hn i)
+      exact (map_ne_zero (𝒞)).mpr (hn i)
     have hunit (i : ι) : r i * 𝒞 (r i) = 1 := by
       dsimp [r]
       rw [map_div₀, div_mul_div_comm, hm, div_self]
-      exact mul_ne_zero (hn i) (map_ne_zero (𝒞) (hn i))
+      exact mul_ne_zero (hn i) ((map_ne_zero (𝒞)).mpr (hn i))
     refine ⟨r, by simp [r, hA, hC], hunit, ?_⟩
     intro i j
     have htriangle := h i j
