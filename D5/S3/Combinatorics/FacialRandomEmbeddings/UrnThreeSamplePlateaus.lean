@@ -318,7 +318,7 @@ private theorem lift_last_site (N t : ℕ) (ht0 : 0 < t) (ht : t ≤ N) (v : ℕ
     exact h'
   rw [hleft, hright]
 
-private def selectedCount (N L t j : ℕ) : ℝ :=
+private noncomputable def selectedCount (N L t j : ℕ) : ℝ :=
   (t.choose j : ℝ) * ((N - t).choose (L - j) : ℝ) / (N.choose L : ℝ)
 
 private theorem lift_indicator (N L t j : ℕ) (hL : L ≤ N)
