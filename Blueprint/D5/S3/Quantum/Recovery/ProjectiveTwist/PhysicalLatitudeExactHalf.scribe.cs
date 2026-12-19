@@ -13,7 +13,7 @@ internal sealed class PhysicalLatitudeExactHalfDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create(Prefix + "rank_one_half_certificate"),
                 H("The actual two-spinor companion realizes one half with rank-one slack"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Write the source latitude as (1−s)/2. For s²≤1/2 the two spinor rows define a normalized two-component vector at each site, and their calibrated slack equal to one half of a unit-coordinate vector's outer product. The shared calibrated matrix is the one built from the original source Gram."))),
+                Blocks(Paragraph(Text("Write the source latitude as (1−s)/2. For s²≤1/2 the two spinor rows define a normalized two-component vector at each site, and their calibrated slack equals one half of a unit-coordinate vector's outer product. The shared calibrated matrix is the one built from the original source Gram."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("physical-latitude-cubic-envelope"),
                 DeclarationHandle.Create(Prefix + "central_threshold_bounds"),
