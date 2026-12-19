@@ -122,7 +122,8 @@ internal sealed class EdgeGoldenDocument : IScribeDocumentDefinition
                         "Conclusion (1) holds in every field (hand derivation, not compiled in " +
                         "this repository). The casts of the rationals into F are exactly the " +
                         "elements of the prime field: every element of the prime field is the " +
-                        "cast of an integer, and the cast of a rational is its numerator divided " +
+                        "cast of a rational (in positive characteristic already the cast of an " +
+                        "integer), and the cast of a rational is its numerator divided " +
                         "by its denominator in F, which lies in the prime field also when the " +
                         "denominator is 0 in F (the quotient is then 0). So the elements a + b " +
                         "lam with rational a and b are the elements x + y lam with x and y in " +
@@ -163,7 +164,12 @@ internal sealed class EdgeGoldenDocument : IScribeDocumentDefinition
                 "gives, for a positive constant of an ordered field, the exact criterion " +
                 "edgeVertex_iff_exists_iterate that decides each slope by reading it backward to " +
                 "1; it is a criterion per slope, not a closed form, and this module does not use " +
-                "it. EdgeHalf proves edgeVertex_half_iff: in every field, t is a vertex at the " +
+                "it. EdgeWordPair attaches to each word of left and right steps a pair of " +
+                "polynomials P_l and Q_l and proves edgeVertex_iff_exists_edgePair: in every " +
+                "field, t is a vertex at the constant lam exactly when some word l has Q_l(lam) " +
+                "nonzero and t Q_l(lam) = P_l(lam). That parametrizes the vertices by words and " +
+                "does not say which elements of the field occur; this module does not use it. " +
+                "EdgeHalf proves edgeVertex_half_iff: in every field, t is a vertex at the " +
                 "constant 1/2 exactly when t j = 2^k - j for some naturals 0 < j < 2^k and, if 2 " +
                 "= 0 in the field, t is 0 or 1. Among the public theorems of this repository on " +
                 "EdgeVertex, the other closed-form classifications are thus lam = 1 over the " +
