@@ -51,5 +51,7 @@ internal sealed class FerreriMartinezLuckyPatternCountDocument : IScribeDocument
                         + "forbidden key test in both directions. The recurrence then partitions valid "
                         + "continuations disjointly by their next letter. The result gives an exact recurrence "
                         + "with arbitrary pattern length. Closed forms and accelerated counts have separate proof obligations."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ferreri-martinez-2026-arbitrary-lucky-set-pattern-count"), ResolutionKind.Proved))), []));
 }

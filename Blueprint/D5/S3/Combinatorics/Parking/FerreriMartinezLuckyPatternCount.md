@@ -36,6 +36,10 @@ Lean statement: `D5/S3/Combinatorics/Parking/FerreriMartinezLuckyPatternCount.re
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Parking/FerreriMartinezLuckyPatternCount.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ferreri-martinez-2026-arbitrary-lucky-set-pattern-count` (proved) by `D5/S3/Combinatorics/Parking/FerreriMartinezLuckyPatternCount.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ferreri-martinez-2026-arbitrary-lucky-set-pattern-count","declaration_gid":"D5/S3/Combinatorics/Parking/FerreriMartinezLuckyPatternCount.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Melanie Ferreri and Lucy Martinez (2026). *Pattern avoidance classes of parking permutations with fixed lucky sets*. DOI: [10.48550/arXiv.2611.07267](https://doi.org/10.48550/arXiv.2611.07267). URL: <https://arxiv.org/abs/2611.07267v1>.
