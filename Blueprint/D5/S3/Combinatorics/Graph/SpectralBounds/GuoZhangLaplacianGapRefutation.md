@@ -44,3 +44,4 @@ Theorem 1's regular-class conclusion still holds by shifting the adjacency matri
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/GuoZhangLaplacianGapRefutation.result`
+- Dependency: [D5/S3/Geometry/FiniteGeometry/ProjectivePlaneIncidence](../../../Geometry/FiniteGeometry/ProjectivePlaneIncidence.md)
