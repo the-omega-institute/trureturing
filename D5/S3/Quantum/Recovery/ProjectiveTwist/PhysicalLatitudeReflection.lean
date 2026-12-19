@@ -21,7 +21,7 @@ open scoped BigOperators ComplexConjugate
 namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection
 
 open RTPhysicalLatitude (F Mat root sourceGram sourceSquaredCompanion calibrated gramTest Positive)
-open PhysicalLatitudeExactHalf (comp physical)
+open PhysicalLatitudeExactHalf (comp physical physical_lower)
 local notation "cc" => starRingEnd ℂ
 local notation "phase" => root
 local notation "source" => sourceGram
@@ -31,60 +31,23 @@ noncomputable section
 private theorem phase_unit (i : F) : phase i*cc (phase i)=1 := by
   fin_cases i <;> norm_num [root,Complex.I_sq]
 
-private theorem antipodal_source (b : ℝ) :
-    source b 0 2 = ((1-2*b:ℝ):ℂ) ∧ source b 2 0 = ((1-2*b:ℝ):ℂ) := by
-  constructor <;> norm_num [sourceGram, RTPhysicalLatitude.mode, root,Complex.ofReal_sub] <;> ring
-
-theorem antipodal_bound (b t : ℝ) (a d : F → ℂ)
-    (hu : ∀ i,comp a d i i=1)
-    (hpsd : Positive (calibrated b t (comp a d))) :
-    1/2-(1-2*b)^2 ≤ t := by
-  let A := calibrated b t (comp a d)
-  have hdiag (i : F) : A i i=(t:ℂ) := by
-    simp only [A,calibrated,sourceSquaredCompanion, sourceGram, RTPhysicalLatitude.mode, hu i, ite_true]
-    rw [mul_assoc (b:ℂ),phase_unit]
-    push_cast
-    ring
-  have hco : (comp a d 0 2).re ≤ 1 := by
-    have h0 := congrArg Complex.re (hu 0)
-    have h2 := congrArg Complex.re (hu 2)
-    simp only [comp,Complex.mul_re,Complex.conj_re,Complex.conj_im,
-      Complex.add_re,Complex.one_re] at h0 h2 ⊢
-    nlinarith only [h0,h2,sq_nonneg ((a 0).re-(a 2).re),sq_nonneg ((a 0).im-(a 2).im),
-      sq_nonneg ((d 0).re-(d 2).re),sq_nonneg ((d 0).im-(d 2).im)]
-  have hh := hpsd (![1,0,1,0] : F → ℂ)
-  change 0≤(test A (![1,0,1,0] : F → ℂ)).re at hh
-  have htest : test A (![1,0,1,0] : F → ℂ) = A 0 0+A 2 2+A 0 2+A 2 0 := by
-    norm_num [test,Fin.sum_univ_four] ; ring
-  rw [htest,hdiag 0,hdiag 2] at hh
-  have h02 : A 0 2 = 2*((1-2*b:ℝ):ℂ)^2*(comp a d 0 2)-((1-t:ℝ):ℂ) := by
-    simp only [A,calibrated,(antipodal_source b).1,show (0:F)≠2 by decide,
-      ite_false,sub_zero]
-  have h20 : A 2 0 = 2*((1-2*b:ℝ):ℂ)^2*(comp a d 2 0)-((1-t:ℝ):ℂ) := by
-    simp only [A,calibrated,(antipodal_source b).2,show (2:F)≠0 by decide,
-      ite_false,sub_zero]
-  rw [h02,h20] at hh
-  have hc : (comp a d 2 0).re = (comp a d 0 2).re := by
-    simp only [comp,Complex.mul_re,Complex.conj_re,Complex.conj_im,Complex.add_re]
-    ring
-  norm_num [Complex.sub_re,Complex.add_re,Complex.mul_re,Complex.ofReal_re,
-    Complex.ofReal_im,pow_two] at hh
-  rw [hc] at hh
-  have hmul := mul_nonneg (sq_nonneg (1-2*b)) (sub_nonneg.mpr hco)
-  nlinarith only [hh,hmul]
-
-theorem middle_excludes_quarter (b t : ℝ) (hl : 1/4<b) (hu : b<3/4)
+private theorem middle_excludes_quarter (b t : ℝ) (hl : 1/4<b) (hu : b<3/4)
     (hp : physical b t) : 1/4 < t := by
-  obtain ⟨a,d,hunit,hpsd⟩ := hp
-  have h := antipodal_bound b t a d hunit hpsd
-  have hh : 0 < (2*b-1/2)*(3/2-2*b) := mul_pos (by linarith) (by linarith)
-  nlinarith only [hh,h]
+  have h := physical_lower b t (by linarith) (by linarith) hp
+  dsimp only at h
+  have h1 := (le_max_left _ _).trans h
+  have hs : (1-2*b)^2 < 1/4 := by
+    have ha : 0 < 1/2-(1-2*b) := by linarith
+    have hb : 0 < 1/2+(1-2*b) := by linarith
+    nlinarith only [mul_pos ha hb]
+  rw [sq_abs] at h1
+  linarith
 
 def reflectRow (a : F → ℂ) (i : F) : ℂ := phase i^2*cc (a i)
 
 private theorem reflected_source (b : ℝ) (i j : F) :
     source (1-b) i j * cc (phase i)*phase j = cc (source b i j) := by
-  simp only [sourceGram, RTPhysicalLatitude.mode,map_add,map_mul,Complex.conj_ofReal,starRingEnd_self_apply]
+  simp only [sourceGram, RTPhysicalLatitude.mode,one_mul,map_add,map_mul,Complex.conj_ofReal,starRingEnd_self_apply]
   have hi := phase_unit i
   have hj := phase_unit j
   push_cast
@@ -113,14 +76,14 @@ theorem reflected_calibrated (b t : ℝ) (a d : F → ℂ) (i j : F) :
   calc
     _ = 2 * (source (1-b) i j^2*(cc (phase i)*phase j)^2) * cc (comp a d i j) -
       (if i=j then 1 else 0) - ((1-t:ℝ):ℂ) := by ring
-    _ = _ := by rw [h]
+    _ = _ := by rw [h]; ring
 
 theorem positive_conjugate (A : Mat) (h : Positive A) :
     Positive (fun i j => cc (A i j)) := by
   intro z
   have hh := h (fun i => cc (z i))
   have he : test (fun i j => cc (A i j)) z = cc (test A (fun i => cc (z i))) := by
-    simp only [test,map_sum,map_mul,starRingEnd_self_apply]
+    simp only [gramTest,map_sum,map_mul,starRingEnd_self_apply]
   rw [he,Complex.conj_re]
   exact hh
 
@@ -151,9 +114,9 @@ theorem connect_symmetric_shoulders (l : ℝ)
   · exact middle_excludes_quarter b t (lt_of_not_ge h₁) h₂ hp
   · exact hshoulder (1-b) t (by linarith) (by linarith) ((physical_reflection b t).mp hp)
 
+end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection
 
-#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection.antipodal_bound
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection.middle_excludes_quarter
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection.physical_reflection
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalLatitudeReflection.connect_symmetric_shoulders
