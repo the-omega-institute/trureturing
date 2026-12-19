@@ -14,7 +14,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -24,7 +24,7 @@ namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CartesianEdgeVolume
 open Real
 noncomputable section
 
-structure LorentzPoint where
+@[ext] structure LorentzPoint where
   t : ℝ
   s : ℝ
   x : ℝ
@@ -98,32 +98,6 @@ private theorem actual_time_axial_derivatives (z x y dz dx dy : ℝ) :
     · simp only [velocity, Function.comp_apply, zero_mul, add_zero]
       ring
 
-/-- The velocity metric is regular at the axis. The sign of the axial
-coordinate is from the future sheet and not a projective convention. -/
-private theorem actual_velocity_pairing (z x y dz dx dy ez ex ey : ℝ) :
-    lorentz (velocity z x y dz dx dy) (velocity z x y ez ex ey) =
-      scale x y ^ 2 * dz*ez + dx*ex+dy*ey -
-        ((x*dx+y*dy)/scale x y)*((x*ex+y*ey)/scale x y) := by
-  dsimp only [lorentz, velocity]
-  linear_combination
-    ((scale x y)^2*dz*ez-((x*dx+y*dy)/scale x y)*((x*ex+y*ey)/scale x y)) *
-      cosh_sq_sub_sinh_sq z
-
-/-- Gram determinant from the true tangent columns, in axis/normal/normal order.
-The axial-normal entries vanish. No zero Jacobian occurs at the axis. -/
-theorem actual_gram_det_one (z x y : ℝ) :
-    let u := velocity z x y 1 0 0
-    let v := velocity z x y 0 1 0
-    let w := velocity z x y 0 0 1
-    lorentz u v = 0 ∧ lorentz u w = 0 ∧
-    lorentz u u * (lorentz v v * lorentz w w - lorentz v w ^ 2) = 1 := by
-  simp only [actual_velocity_pairing]
-  norm_num
-  have ha := (scale_pos x y).ne'
-  calc
-    _ = scale x y ^ 2 - x^2-y^2 := by field_simp; ring
-    _ = 1 := by linarith [scale_sq x y]
-
 /-- This is the quotient-rule normal block of the actual Klein map,
 with the normal coordinates entering the time coordinate as well. -/
 private theorem klein_normal_block_det (z x y : ℝ) :
@@ -138,28 +112,6 @@ private theorem klein_normal_block_det (z x y : ℝ) :
   dsimp only [point,velocity]
   field_simp
   linear_combination cosh z ^ 2 * scale x y ^ 2 * scale_sq x y
-
-/-- The projective model has the same unit volume density. The axial quotient
-is sinh(z)/cosh(z), so its two normal derivatives vanish and its axial
-derivative equals 1/cosh(z)^2. The full determinant is this times the normal
-block, the reciprocal of the standard projective density. -/
-private theorem klein_reciprocal_density (z x y : ℝ) :
-    let p := point z x y
-    1/(scale x y ^ 4 * cosh z ^ 4) =
-      (1-((p.s/p.t)^2+(p.x/p.t)^2+(p.y/p.t)^2))^2 := by
-  have ht := (point_future_unit z x y).1.ne'
-  have hp := (point_future_unit z x y).2
-  let p := point z x y
-  have ht' : p.t ≠ 0 := ht
-  have h : 1-((p.s/p.t)^2+(p.x/p.t)^2+(p.y/p.t)^2) = 1/p.t^2 := by
-    field_simp
-    unfold lorentz at hp
-    nlinarith only [hp]
-  change 1/(scale x y ^ 4 * cosh z ^ 4) =
-    (1-((p.s/p.t)^2+(p.x/p.t)^2+(p.y/p.t)^2))^2
-  rw [h]
-  dsimp only [p,point]
-  ring
 
 open scoped Matrix
 
@@ -231,7 +183,7 @@ def kleinJacobian (z x y : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 of the dimension-three hyperbolic density at the image point. -/
 theorem klein_jacobian_density (z x y : ℝ) :
     let p := point z x y
-    (kleinJacobian z x y).det = (1-((p.s/p.t)^2+(p.x/p.t)^2+(p.y/p.t)^2))^2 := by
+    (kleinJacobian z x y).det = 1 / p.t^4 := by
   intro p
   let T := p.t
   let v := velocity z x y 0 1 0
@@ -298,64 +250,114 @@ theorem klein_jacobian_density (z x y : ℝ) :
   change (1/cosh z^2)*(((T-x*v.t)/T^2)*((T-y*w.t)/T^2)-
       ((-x*w.t)/T^2)*((-y*v.t)/T^2)) = _
   rw [klein_normal_block_det]
-  rw [← klein_reciprocal_density z x y]
-  field_simp [ha, hc]
+  simp only [p, point]
+  ring
 
-/-- Positive sheet points have a unique global Cartesian axial frame
-parameter. This gives a closed-form inverse even on the edge. -/
-private theorem actual_sheet_inverse (p : LorentzPoint) (ht : 0 < p.t)
+
+/-- The squared radius in the axial and two normal Klein coordinates. -/
+def kleinRadiusSq (u : Fin 3 → ℝ) : ℝ := u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2
+
+private theorem sheet_point_uses_arsinh (p : LorentzPoint) (ht : 0 < p.t)
     (hp : lorentz p p = -1) :
-    point (Real.log ((p.t+p.s)/scale p.x p.y)) p.x p.y = p := by
+    point (Real.arsinh (p.s / scale p.x p.y)) p.x p.y = p := by
   let a := scale p.x p.y
-  let u := (p.t+p.s)/a
   have ha : 0 < a := scale_pos _ _
-  have hq : p.t^2-p.s^2 = a^2 := by
-    unfold lorentz at hp
+  have hp' : p.t ^ 2 = a ^ 2 + p.s ^ 2 := by
     have h := scale_sq p.x p.y
     dsimp [a]
-    nlinarith only [hp,h]
-  have hsum : 0 < p.t+p.s := by
-    by_contra! hn
-    have hm : 0 ≤ (-(p.t+p.s))*(p.t-p.s) := mul_nonneg (by linarith) (by linarith)
-    nlinarith only [hm,hq,sq_pos_of_pos ha]
-  have hu : 0 < u := div_pos hsum ha
-  have hey : exp (log u) = u := exp_log hu
-  have heyn : exp (-log u) = (p.t-p.s)/a := by
-    rw [Real.exp_neg, hey]
-    dsimp [u]
+    unfold lorentz at hp
+    nlinarith only [hp, h]
+  have hrad : 1 + (p.s / a) ^ 2 = (p.t / a) ^ 2 := by
+    field_simp [ha.ne']
+    linarith only [hp']
+  have hcos : a * cosh (Real.arsinh (p.s / a)) = p.t := by
+    rw [Real.cosh_arsinh, hrad, Real.sqrt_sq (div_nonneg ht.le ha.le)]
+    exact mul_div_cancel₀ _ ha.ne'
+  have hsin : a * sinh (Real.arsinh (p.s / a)) = p.s := by
+    rw [Real.sinh_arsinh]
+    exact mul_div_cancel₀ _ ha.ne'
+  cases p
+  simp only [point, LorentzPoint.mk.injEq] at hcos hsin ⊢
+  exact ⟨hcos, hsin, trivial, trivial⟩
+
+private theorem axial_parameters_injective (u w : Fin 3 → ℝ)
+    (h : point (u 0) (u 1) (u 2) = point (w 0) (w 1) (w 2)) : u = w := by
+  have hx : u 1 = w 1 := congrArg LorentzPoint.x h
+  have hy : u 2 = w 2 := congrArg LorentzPoint.y h
+  have hsin : scale (u 1) (u 2) * sinh (u 0) = scale (w 1) (w 2) * sinh (w 0) :=
+    congrArg LorentzPoint.s h
+  rw [hx, hy] at hsin
+  have hz : u 0 = w 0 :=
+    Real.sinh_bijective.1 ((mul_right_inj' (scale_pos (w 1) (w 2)).ne').mp hsin)
+  funext i
+  fin_cases i
+  · exact hz
+  · exact hx
+  · exact hy
+
+/-- Every open-ball Klein point has a unique preimage in the regular
+Cartesian chart. The actual inverse covers the axis and both axial signs. -/
+theorem klein_preimage_unique (u : Fin 3 → ℝ) (hu : kleinRadiusSq u < 1) :
+    ∃! v : Fin 3 → ℝ, klein v = u := by
+  let d := 1 - kleinRadiusSq u
+  have hd : 0 < d := sub_pos.mpr hu
+  let t := (√d)⁻¹
+  have ht : 0 < t := inv_pos.mpr (Real.sqrt_pos.mpr hd)
+  let p : LorentzPoint := ⟨t, t*u 0, t*u 1, t*u 2⟩
+  have hscale : t ^ 2 * d = 1 := by
+    have hroot : √d ≠ 0 := (Real.sqrt_pos.mpr hd).ne'
+    dsimp [t]
     field_simp
-    nlinarith only [hq]
-  cases p with
-  | mk t s x y =>
-    change LorentzPoint.mk (a*cosh (log u)) (a*sinh (log u)) x y = _
-    congr 1
-    · rw [Real.cosh_eq, hey, heyn]
-      dsimp [u]; field_simp; ring
-    · rw [Real.sinh_eq, hey, heyn]
-      dsimp [u]; field_simp; ring
+    rw [Real.sq_sqrt hd.le]
+  have hp : lorentz p p = -1 := by
+    unfold lorentz
+    dsimp only [p]
+    dsimp [d, kleinRadiusSq] at hscale
+    linear_combination -hscale
+  let v := ![Real.arsinh (p.s / scale p.x p.y), p.x, p.y]
+  have hv : point (v 0) (v 1) (v 2) = p := sheet_point_uses_arsinh p ht hp
+  have huv : klein v = u := by
+    unfold klein
+    rw [hv]
+    funext i
+    fin_cases i <;> simp [p, ht.ne']
+  refine ⟨v, huv, ?_⟩
+  intro w hw
+  let q := point (w 0) (w 1) (w 2)
+  obtain ⟨hqt, hqu⟩ := point_future_unit (w 0) (w 1) (w 2)
+  change 0 < q.t at hqt
+  change lorentz q q = -1 at hqu
+  have htq : ∀ i : Fin 3, ![q.s, q.x, q.y] i = u i * q.t := by
+    intro i
+    have h := congrFun hw i
+    change ![q.s, q.x, q.y] i/q.t = u i at h
+    exact (div_eq_iff hqt.ne').mp h
+  have hs := htq 0
+  have hx := htq 1
+  have hy := htq 2
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Matrix.cons_val_succ] at hs hx hy
+  have hqscale : q.t^2*d=1 := by
+    unfold lorentz at hqu
+    rw [hs,hx,hy] at hqu
+    dsimp [d, kleinRadiusSq]
+    linear_combination -hqu
+  have he : q.t = t := by
+    have hsq : q.t^2 = t^2 := (mul_left_inj' hd.ne').mp (hqscale.trans hscale.symm)
+    nlinarith only [hsq, hqt, ht]
+  apply axial_parameters_injective
+  rw [hv]
+  change q = p
+  apply LorentzPoint.ext
+  · exact he
+  · change q.s = t * u 0
+    rw [hs, he, mul_comm]
+  · change q.x = t * u 1
+    rw [hx, he, mul_comm]
+  · change q.y = t * u 2
+    rw [hy, he, mul_comm]
 
-/-- The inverse reads the literal axial coordinate even at zero radius. -/
-private theorem actual_axis_readout (z x y : ℝ) :
-    Real.log (((point z x y).t+(point z x y).s)/scale x y) = z := by
-  have ha := (scale_pos x y).ne'
-  change Real.log ((scale x y*cosh z+scale x y*sinh z)/scale x y) = z
-  have he : cosh z+sinh z=exp z := by rw [Real.cosh_eq,Real.sinh_eq]; ring
-  have h : (scale x y*cosh z+scale x y*sinh z)/scale x y=exp z := by
-    rw [← he]; field_simp
-  rw [h, Real.log_exp]
-
-/-- Every point of the future unit sheet has exactly one axial parameter
-with its actual two Cartesian normal coordinates. -/
-theorem future_sheet_parameterization (p : LorentzPoint) (ht : 0 < p.t)
-    (hp : lorentz p p = -1) :
-    ∃! z : ℝ, point z p.x p.y = p := by
-  refine ⟨Real.log ((p.t + p.s) / scale p.x p.y), actual_sheet_inverse p ht hp, ?_⟩
-  intro z hz
-  have h := actual_axis_readout z p.x p.y
-  exact (hz ▸ h).symm
-
-#print axioms future_sheet_parameterization
-#print axioms actual_gram_det_one
+#print axioms klein_preimage_unique
 #print axioms klein_jacobian_density
 
 end
