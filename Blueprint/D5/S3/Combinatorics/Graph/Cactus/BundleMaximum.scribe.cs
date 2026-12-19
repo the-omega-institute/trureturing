@@ -7,7 +7,7 @@ internal sealed class BundleMaximumDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.";
     private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
-    private static readonly LibraryNoteRef ExtremalCacti = LibraryNoteRef.Create("D5/L/Combinatorics/dossouoloryalghafrignonlonfoun2026extremalcacti");
+    private static readonly LibraryNoteRef ExtremalCacti = LibraryNoteRef.Create("D5/L/SetFamilies/dossouoloryalghafrignonlonfoun2026extremalcacti");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "If some block misses a vertex of maximum old rooted count, the native incidence tree supplies a nontrivial branch that can be moved there. In a maximizing graph every block therefore meets a common vertex.",
