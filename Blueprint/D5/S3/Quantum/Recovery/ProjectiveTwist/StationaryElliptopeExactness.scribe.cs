@@ -145,8 +145,8 @@ internal sealed class StationaryElliptopeExactnessDocument : IScribeDocumentDefi
                 Paragraph(Text(
                     "On any index type with decidable equality, take a complex matrix H and vector a. "
                     + "The original `physicalKernelEffect` is Bᵢᵢ = 0 and Bᵢⱼ = −aᵢC(aⱼ)/C(Hᵢⱼ) for i ≠ j. "
-                    + "Assume Hᵢⱼ ≠ 0 off the diagonal. Conjugation preserves nonzero entries, so −C(Hᵢⱼ)Bᵢⱼ = aᵢC(aⱼ). "
-                    + "For every real scale l and complex entry variation v, the complex product (lBᵢⱼ)C(−Hᵢⱼv) equals l aᵢC(aⱼ)C(v). "
+                    + "Assume Hᵢⱼ ≠ 0 off the diagonal. Conjugation preserves nonzero entries, so −C(Hᵢⱼ)Bᵢⱼ = aᵢC(aⱼ) for every i ≠ j. "
+                    + "For every i ≠ j, real scale l and complex entry variation v, the complex product (lBᵢⱼ)C(−Hᵢⱼv) equals l aᵢC(aⱼ)C(v). "
                     + "This sign already holds before taking the real score. With nonzero a and positive scale, the scaled slack λaa† is PSD of rank one. "
                     + $"[Signed effect definition]({TesterSource}#L128) · [`physical_kernel_slack`]({TesterSource}#L132) · [`signed_score_entry`]({TesterSource}#L146)")),
                 Paragraph(Text(
@@ -165,7 +165,7 @@ internal sealed class StationaryElliptopeExactnessDocument : IScribeDocumentDefi
                 Paragraph(Text(
                     "For the independently checked pairing application, use `StationaryElliptopeExactness.stationary_hadamard_contraction` "
                     + "with tester B, source factor Fⱼᵢ = C(Hᵢⱼ), product G′ⱼᵢ = C(Gᵢⱼ), comparator Y = I and complex scale 1. "
-                    + "The unit diagonals agree and BᵢⱼFⱼᵢ = −aᵢC(aⱼ). In the supplier’s convention, qf(G′,a) is the given zero contraction and qf(I,a) = Σᵢ aᵢC(aᵢ). "
+                    + "The unit diagonals agree and BᵢⱼFⱼᵢ = −aᵢC(aⱼ) for every i ≠ j. In the supplier’s convention, qf(G′,a) is the given zero contraction and qf(I,a) = Σᵢ aᵢC(aᵢ). "
                     + "Doubling the resulting pairing gives the K identity. The stated matrix assumptions suffice without a Hermitian premise on G. "
                     + "The frozen module GID is `D5/S3/Quantum/Recovery/ProjectiveTwist/StationaryElliptopeExactness` with statement ID "
                     + "`sha256:fc1aac4f7c164b0ce03ce455690869cd728d3c018c46b7b0dc979968c0e94f69`. "
