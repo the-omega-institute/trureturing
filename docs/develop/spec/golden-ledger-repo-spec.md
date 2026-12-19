@@ -427,7 +427,7 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 
 | 入口 | 义务 |
 |---|---|
-| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 接受 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.HeaderScript.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 与 `StrataLint.Lean.Tests` 的完整仓库相对项目路径。运行发布的程序集，按 owner 校验实际 TRX。无测试匹配或项目不受支持时失败。 |
+| `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj [TEST_FILTER=…]` | 独立 Admission pin 接受 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 与 `StrataLint.Lean.Tests` 的完整仓库相对项目路径。运行发布的程序集，按 owner 校验实际 TRX。无测试匹配或项目不受支持时失败。 |
 | `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj` | 其他注册项目、绝对路径和解决方案沿用 Tools 入口。locked restore/build、该项目完整测试与 `StrataLint.TestEvidence` 的 owner 程序集及真实成功 TRX 校验；证据工具只引用 Engineering 与 Runtime；缺失结果、失败或 infrastructure hang guard 不能记成功。 |
 | `make selftest` | 执行 selftest 的放行与拒绝判据。 |
 | `make compile-proof PROOF=capability-proof` / `make compile-proof PROOF=banned-api-proof` | 构建并调用 `StrataLint.TestEvidence` 验证预期的编译拒绝及具名诊断，任意编译失败不替代反证；CLI 的同名入口复用该实现。 |
@@ -486,7 +486,7 @@ Truth Release 按 A14.2 发布冻结声明最近一次测量的库根与公理�
 
 Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth Release 时直接返回其发布坐标。对新来源，读取最近发布且来源为当前提交祖先的正式 Truth Release，按其发布坐标找到同一来源的独立报告索引。两个索引的报告有效键相同的模块复用上次发布的原始报告行。新增或报告键变化的模块从当前索引指定的物理 Release 分片提取 ZIP，移除的模块退出当前报告。首次发布、旧 Truth Release 尚无独立报告索引或基线格式不兼容时，读取当前完整报告集。下载分片须与当前索引登记的归档长度和 SHA-256 相符，并含全部所选 ZIP。源码钉版的 Inspector 汇总当前模块报告。Scribe 从普通 Actions 缓存恢复由上次构建保留的资源包和输入信息，按当前源码更新资源；支持该缓存的构建成功后以当前来源提交为键保存。工作流独立钉住的 `trureturing-tools` 发布器负责生成 DAG 与 truth bundle。发布阶段无需安装 Lean、恢复编译器产物、重新验证报告或编译 Lean 项目。发布清单的 `required_checks` 为空。归档发布到 GHCR，`truth-release-<digest>` GitHub Release 提供同一归档、发布坐标与 `DAG.md`。
 
-为历史提交创建或更新 Truth Release 时，若目标与默认分支的 workflow 文件不同，GitHub 要求发布身份具有仓库的 `Contents: write` 和 `Workflows: write` 权限。管理员可将仅授权本仓库的细粒度发布令牌配置为 `truth-release` 环境的 secret `TRUTH_RELEASE_WRITE_TOKEN`，并将该环境的部署分支限制为 `dev`。镜像发布和 Latest 更新步骤使用此令牌。未配置时沿用作业令牌，受上述权限限制。[GitHub Release 权限](https://docs.github.com/en/rest/releases/releases#create-a-release)
+GitHub Release 标签按归档摘要命名，由 GitHub 在默认分支上创建。镜像发布和 Latest 更新使用作业自带的 `GITHUB_TOKEN`。源码版本取自 `truth-release-publication.v1.json` 的 `source_commit`，可与标签指向的提交不同。增量构建、重试和 Latest 排序均按发布记录中的源码版本判断。公开镜像仍须核对标签摘要、源码树、归档和 OCI 来源证明。
 
 
 <a id="a22-ci-cache-flow"></a>
@@ -1007,7 +1007,7 @@ CONTEXT.md(1 页)→ 各地层 `INDEX.md`(CI 从文件头 digest 行聚合)→ �
 | 数学门 / 本地 CI 准入流程 | `make test` / `make gate` |
 | 建 PR | `make pr HEAD=<分支> MESSAGE=<消息文件>`（首行为标题；默认自动合并并等 required CI；`AUTO_MERGE=0` 关闭自动合并；`DRAFT=1` 创建草稿后直接返回；`pr-open` 同义） |
 | 等指定 PR 提交的 CI | `make pr-watch PR=<编号> HEAD_SHA=<40位commit-SHA>` |
-| 预览可回收 worktree | `make clean-lanes`（显式执行使用 `make -C tools clean-lanes FORCE=1`；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
+| 预览可回收 worktree | `make clean-lanes`（显式执行使用 `make clean-lanes FORCE=1`；已登记 linked worktree 的 HEAD committer 时间严格大于 6 小时即选中；不依赖分配时间、合并状态、普通改动、进程活动或锁；未知和未来时间戳保留，删除保留分支引用并报告原生失败） |
 | 交付后无兼容后续工作时归还 worktree 并保留缓存 | `make worktree-stale` 或 `make worktree-return`（及时提交后写入当前 HEAD 的 native stale marker，无 PR、merge、remote、join、clean 或 branch-switch 前置条件；第 6.1 条） |
 | 显式删除指定 worktree | `make worktree-remove NAMES="<目录名>"`（第 6.1 条） |
 | 磁盘可用空间低于 5% 时回收 | `make clean-all FORCE=1`（AI 可直接执行，第 6.1 条） |

@@ -63,6 +63,31 @@ The note paraphrases the source and reproduces no source files.
 - Fixed primary source: https://arxiv.org/abs/2512.17285v1
 - Fixed source archive: https://arxiv.org/src/2512.17285v1
 - Fixed PDF: https://arxiv.org/pdf/2512.17285v1
+- Section 5, Problem 27: https://arxiv.org/html/2512.17285v1#Thmproblem27
+- Section 5, Problem 28: https://arxiv.org/html/2512.17285v1#Thmproblem28
+
+## Sharp exponential decay for achievement self-sums
+
+Section 3, Problem 13 asks whether the first implication of Theorem 12
+can use a smaller base than three in its tail condition.
+`D5.S3.Topology.Measures.GlabSharpDecay.nullity_threshold` proves that for
+every real $c>0$, the decay condition $c^k r_k\to0$ guarantees Lebesgue
+nullity of every positive fast-convergent achievement self-sum of total
+one exactly when $c\ge3$. With the paper's one-based index $k$, the
+$3^k$ ternary prefixes cover the actual self-sum by intervals of length
+$2r_k$. Their total length tends to zero for $c\ge3$ by comparison with
+$2c^k r_k$.
+
+The middle-thirds series $x_k=2/3^k$ has sum one and tail
+$r_k=1/3^k<x_k$. For $0<c<3$, the product $c^k r_k=(c/3)^k$ tends to
+zero. Two independent subseries selections give the full ternary digit
+alphabet, so the achievement self-sum is $[0,2]$ with Lebesgue measure
+two. This refutes the smaller-base weakening of the joint Cantor and
+nullity conclusion. Publication priority for the exact threshold is
+unverified.
+[Theorem 12](https://arxiv.org/html/2512.17285v1#Thmtheorem12) ·
+[Problem 13](https://arxiv.org/html/2512.17285v1#Thmproblem13) ·
+[Problem dossier](../../Problems/glab-2025-sharp-decay.md)
 
 ## Hausdorff-null decompositions and Cantorval sums
 
@@ -186,3 +211,115 @@ give an open interval of continuum-sized fibers.
 [Survey Problem 31](https://arxiv.org/html/2512.17285v1#Thmproblem31)
 [Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7303919351)
 [Density counterexample and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1072#issuecomment-7305235188)
+
+## An interval union of two achievable Cantorvals
+
+Problem 20 asks whether two achievable Cantorvals can have a closed interval
+as their union. The blocks $(4,3,2)6^{-n}$ for $n\ge1$ give the first
+sequence. Prepending $6/5$ to one third of this sequence gives the second.
+Both totals are $9/5$. The point $9/10$ belongs to the first achievement set
+and lies in the gap between the two scaled copies that make up the second.
+The two distinct sets have union $[0,9/5]$.
+
+`D5.S3.Topology.Measures.GlabCantorvalUnion.result` proves compactness and
+accumulation by other gaps and by nondegenerate connected components at
+every finite gap endpoint directly for both indexed achievement sets,
+including the endpoints $0$ and $9/5$ of the exterior rays.
+Marchwicki, Nowakowski, and Prus-Wiśniowski's multigeometric criterion
+also gives Cantorval type for the first set. Publication priority for
+the interval union remains unverified.
+[Problem 20](https://arxiv.org/html/2512.17285v1#Thmproblem20) ·
+[Survey definition](https://arxiv.org/html/2512.17285v1#S1.p2) ·
+[Multigeometric criterion](https://arxiv.org/html/2309.01589v1#S4.Thmtheorem1) ·
+[Problem dossier](../../Problems/glab-2025-cantorval-union.md)
+
+## Centered squares for planar achievement sets
+
+Problem 27 asks for sufficient conditions for nonempty interior of a
+planar achievement set. Problem 28 asks for a characterization of
+$E(p^n,q^n)$ for $p,q\in(0,1)$, using one shared Boolean choice for the
+two coordinates of each vector.
+[Problem 27](https://arxiv.org/html/2512.17285v1#Thmproblem27) ·
+[Problem 28](https://arxiv.org/html/2512.17285v1#Thmproblem28)
+
+For blocks of two vectors with independent Boolean choices, every
+normalized signed block sum must lie within sup distance $\delta$ of
+its corresponding sign corner. For every $0<q<1$ and $\delta\ge0$,
+this guarantees absolute summability. A closed square of radius $r\ge0$
+centered at half the total is guaranteed uniformly exactly when
+$\delta\le 2q-1$ and $r\le(1-\delta)/(2(1-q))$. The upper bound is
+positive throughout that range, including $\delta=2q-1$, and gives
+nonempty interior. At $q=1/2$ and $\delta=0$ the largest guaranteed
+radius is $1$. For $0<q<1/2$ the unperturbed alternating axes with
+$\delta=0$ already miss the center. More generally, above the threshold
+the first block can be scaled by $1+d$ and every later block by $1-d$,
+where $d=\min(\delta,q)$, to make the first signed coordinate outweigh
+its tail. The threshold for interior anywhere and the shared-digit
+classification are separate questions.
+
+Rempe-Gillen and Urbański's *Non-autonomous conformal iterated function
+systems and Moran-set constructions*, fixed arXiv v4, §2, gives coding
+via intersections of shrinking cylinders. The first definition in §2 requires
+disjoint branch interiors, which may overlap in the square cover.
+[Non-autonomous system definition](https://arxiv.org/html/1210.7469v4#S2.Thmthm1) ·
+[Projection lemma](https://arxiv.org/html/1210.7469v4#S2.Thmthm4)
+
+Hare and Sidorov's *On a family of self-affine sets: topology,
+uniqueness, simultaneous expansions*, fixed arXiv v4, Theorems 1.1–1.2
+and §3.1, treats interior for stationary two-branch systems with shared
+signs. Theorem 1.1 explicitly credits Dajani, Jiang and Kempton,
+*Self-affine sets with positive Lebesgue measure*, Indagationes
+Mathematicae 25 (2014), 774–784, reference [2]. The authors' manuscript
+states its Theorem 1.1 for ordered distinct bases $1<\beta_1<\beta_2<1+C$
+with $C\approx 0.05$, using a single sequence of signs for both expansions.
+[Theorem 1.1](https://arxiv.org/html/1410.4101v4#S1.Thmthm1) ·
+[Reference [2]](https://arxiv.org/html/1410.4101v4#bib.bib2) ·
+[Stationary covering](https://arxiv.org/html/1410.4101v4#S3.SS1) ·
+[Dajani–Jiang–Kempton DOI](https://doi.org/10.1016/j.indag.2014.04.009) ·
+[Authors' manuscript](https://hdl.handle.net/10023/7718)
+
+Kovač's *On the set of points represented by harmonic
+subseries*, fixed arXiv v3, §4, constructs interior for specific
+harmonic subseries by block choices. Kula and Nowakowski's
+*Achievement sets of series in the plane*, fixed arXiv v1, §3,
+uses alternating dyadic axis terms to realize a square. Multiplying
+their example by two gives the scale used here at $q=1/2$ and
+$\delta=0$.
+[Harmonic subseries](https://arxiv.org/html/2405.07681v3#S4) ·
+[Axis terms](https://arxiv.org/html/2312.08155v1#S3.I2.i1)
+
+Bartoszewicz and Głąb's *Achievement sets on the plane—Perturbations of
+geometric and multigeometric series*, Chaos, Solitons & Fractals 77
+(2015), 84–93, studies planar series and their coordinate projections.
+The abstract singles out a geometric coordinate sequence and a
+permutation in the other coordinate. The full article remains unchecked.
+[Publisher DOI](https://doi.org/10.1016/j.chaos.2015.05.001) ·
+[Abstract](https://ideas.repec.org/a/eee/chsofr/v77y2015icp84-93.html)
+
+The bounded prior-art screen covered the fixed full texts by
+Rempe-Gillen–Urbański, Hare–Sidorov, Kovač, and Kula–Nowakowski.
+Those texts supply the related results above. The exact uniform
+perturbation threshold and radius were unlocated in that scope.
+Publication priority remains unverified.
+
+## Small-ratio distance center of the geometric adjoint
+
+Section 7, Problem 35 asks for the center of distances of the adjoint
+of the geometric achievement set $E(q^n)$ for $0<q<1/2$.
+The sequence starts at exponent one and has total $q/(1-q)$.
+The normalized geometric model fills the odd-order open gaps,
+retains the segment endpoints, and removes the even-order open gaps.
+
+For $0<q\le1/4$,
+`D5.S3.Topology.Measures.AdjointCantorvalDistance.Classification.all_distance_formula`
+computes the entire normalized distance center. Its greatest distance
+is $1/2-q+q^2/(2(1+q))$. The theorem `literal_all_distance_formula`
+uses actual one-based subseries sums and the odd-order gap filling to
+give the literal center, obtained by multiplication by $q/(1-q)$
+using Fact 2.1 of Jastrzębski–Marchwicki. Their Lemma 8.3 supplies
+the compact recurrence after rescaling. The complete small-ratio
+equality uses the exact variable-distance upper-band converse and
+the necessary symmetric truncation endpoints. This is partial
+progress on Problem 35, whose full range extends to $q<1/2$.
+[Problem 35](https://arxiv.org/html/2512.17285v1#Thmproblem35) ·
+[Geometric Cantorval construction and small-ratio results](../Analysis/jastrzebski2026center.md)

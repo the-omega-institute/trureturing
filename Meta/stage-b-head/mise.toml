@@ -1,17 +1,17 @@
-# Scribe source cde43bd967c1d9bd45c4f92593ac5f2454e311dd
+# Scribe source 188c391b0a6c5b6e3dccd09df53f60fbfa3f3771
 [tools."http:trureturing-scribe-stage-b-head"]
-version = "0.1.0-alpha.1.pr.142"
+version = "0.1.0-alpha.1.pr.186"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-scribe-stage-b-head".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-head-v0.1.0-alpha.1.pr.142/trureturing-scribe-stage-b-head-linux-aarch64.tar.gz"
-checksum = "sha256:268f5eb0f85b54746025e974c5e5a1705b381bc70905fce35d524136270e84d8"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-linux-aarch64.tar.gz"
+checksum = "sha256:b3b36a2e96afb527c5e973d1467b2927b40dc9916f3750881a6a25a5cdcc7b31"
 
 [tools."http:trureturing-scribe-stage-b-head".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-head-v0.1.0-alpha.1.pr.142/trureturing-scribe-stage-b-head-linux-x86_64.tar.gz"
-checksum = "sha256:a8284a443e25e6edc046eba0a80f14da855a3ac5ee4a3ababd75eb47f65b43a8"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-linux-x86_64.tar.gz"
+checksum = "sha256:d196d6fad9d26e59014a92aa7233efc7d9abb6f809ed3a63fed445a8c4077ecd"
 
 [tools."http:trureturing-scribe-stage-b-head".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-b-head-v0.1.0-alpha.1.pr.142/trureturing-scribe-stage-b-head-macos-aarch64.tar.gz"
-checksum = "sha256:e606e0b58532bad55063c158e4efd290ff6f0b67b8266a18565f00bcc9c36ab9"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-macos-aarch64.tar.gz"
+checksum = "sha256:df980bc091f40f02a672a151071dbce23a5d5a156faffe0886c456f0f857b7ab"

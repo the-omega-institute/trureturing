@@ -233,6 +233,10 @@ runs:
         echo "LEAN_RELEASE_HANDOFF checkpoint=$SAVED" >&2
         printf 'Continue commit %s with gh run rerun %q --repo %q --failed\n' \
           "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_REPOSITORY" >&2
-        printf 'While %s points to %s, continue in a new run with gh workflow run ci-publication-verify.yml --repo %q --ref %q -f mode=%q -f checkpoint_run=%q -f checkpoint_seconds=%q\n' \
-          "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$MODE" "$GITHUB_RUN_ID" "$INTERVAL" >&2
+        volume_arg=''
+        if [[ -n "${LEAN_CACHE_VOLUME_TEST_ID:-}" ]]; then
+          printf -v volume_arg ' -f volume_test_id=%q' "$LEAN_CACHE_VOLUME_TEST_ID"
+        fi
+        printf 'While %s points to %s, continue in a new run with gh workflow run ci-publication-verify.yml --repo %q --ref %q -f mode=%q -f checkpoint_run=%q -f checkpoint_seconds=%q%s\n' \
+          "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$MODE" "$GITHUB_RUN_ID" "$INTERVAL" "$volume_arg" >&2
         exit 1

@@ -84,7 +84,11 @@ For a single visible eigenvalue λ the positive lag covariances depend only on �
 
 On the unweighted reflecting path of even length N≥4, take f equal to +1/2 on the left half and −1/2 on the right. The constant mode vanishes. For j=1,…,N, the normalized eigenvector at mode m≥1 is √(2/N) cos(mπ(j−1/2)/N), with λₘ=4 sin²(mπ/(2N)). The geometric sum over the first half gives normalized weight ωₘ,N=2 sin²(mπ/2)/(N² sin²(mπ/(2N))). Modes one and three both occur. Set T=Mδ for M samples, u=DT/N² and v=ΓT. The unequal-time part of V_M divided by A||f||²M² is Σₘ ωₘ,N g_M(uN²λₘ+v), with g_M(x)=2M⁻²Σ_{r=1}^{M−1}(M−r)exp(−xr/M). We have 0≤g_M≤1 and ωₘ,N≤2/m². As N,M→∞ with u,v finite and convergent, the temporal sum tends to g(x)=2(x−1+exp(−x))/x², continuously extended by g(0)=1. The spatial weights tend to 8/(mπ)² on odd modes and zero on even modes. Dominated convergence gives Σ_{m odd} 8 g(uπ²m²+v)/(mπ)². At v=0 this is the conserving diffusive formula. For fixed u and v→∞ it is asymptotic to 2/v by dominated convergence applied after multiplying by v.
 
-Homogeneous birth and death rates α,β give Γ=α+β and ρ*=α/Γ when Γ>0. Starting from product Bernoulli(ρ₀), the law remains product with density ρ(t)=ρ*+(ρ₀−ρ*)exp(−Γt). Exchanges annihilate each instantaneous uniform product law. The independent birth and death term differentiates that law along the scalar density equation, so uniqueness of the finite-state evolution gives the claim. For a nonempty proper window, three signed record means recapture ρ₀,ρ₁,ρ₂. When ρ₁≠ρ₀, their difference ratio is exp(−Γδ), which yields Γ, ρ* and both rates. The lag-one covariance uses the same exp(−Γδ)H(Dδ) with initial amplitude 4p²ρ₀(1−ρ₀). H is strictly decreasing for the indicated window because it has a positive eigenvalue. With nondegenerate initial density this one covariance recovers D. For known pure loss the first two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered covariance. The generic crossover with coherent dynamics or unknown spatially varying charge-violating noise remains open.
+Homogeneous birth and death rates α,β give Γ=α+β and ρ*=α/Γ when Γ>0. Starting from product Bernoulli(ρ₀), the law remains product with density ρ(t)=ρ*+(ρ₀−ρ*)exp(−Γt). Exchanges annihilate each instantaneous uniform product law. The independent birth and death term differentiates that law along the scalar density equation, so uniqueness of the finite-state evolution gives the claim. For a nonempty proper window, three signed record means recapture ρ₀,ρ₁,ρ₂. When ρ₁≠ρ₀, their difference ratio is exp(−Γδ), which yields Γ, ρ* and both rates. The lag-one covariance uses the same exp(−Γδ)H(Dδ) with initial amplitude 4p²ρ₀(1−ρ₀). H is strictly decreasing for the indicated window because it has a positive eigenvalue. With nondegenerate initial density this one covariance recovers D. For known pure loss the first two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered covariance. The generic crossover with coherent dynamics or unknown spatially varying charge-violating noise motivate separate models.
+
+On a known n-site path with positive edge-specific exchange and site-specific refresh to the same stationary Bernoulli density, a single boundary readout determines all rates from 2n−1 distinct positive lag covariances. The boundary vector is cyclic for the weighted Laplacian with the diagonal refresh term. Exponential interpolation recovers its scalar measure, and monic Jacobi polynomials recover the rates. With bounded rates and every edge at least η, the inverse Lipschitz constant has sharp order η^(−2(n−1)). Independent stationary binary pairs need order η^(−4(n−1))ε^(−2) samples for accuracy ε and fixed confidence. Request #2006 gives the proof and sampling protocol.
+
+With all refresh rates bounded away from zero, a single stationary boundary trajectory has the same sharp order η^(−4(n−1))ε^(−2) in observation time. The lower bound uses the full flip record. The adaptive sample count has the same order even when each gap is chosen from the prior samples with no bounds on gap lengths. A regular clock attains both rates. The conditional hidden moments and their sensitivity to the far refresh rate account for the information lost across the weak exchange edges. Every model in this family has the same stationary one-time law.
 
 ## Size-independent margin for coherent records
 
@@ -424,6 +428,24 @@ Each normalized Choi vector differs from the product shift vector by four comput
 
 Conversely, two pure Choi states with the same proper marginals can differ by phases on branches that are orthogonal at each paired site, by the generalized Schmidt decomposition of Feng, Duan and Ying. On any full nonempty tripartition the conditional mutual information is at least the Shannon entropy of the branch masses. For unitary channels at diamond distance Δ, the numerical range bounds the largest branch mass by 1−(1−√(1−Δ²/4))/D. Thus the conditional mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy in nats. At maximal distance this makes the order (log D)/D necessary. The proof and formalization target are in request #1340.
 
+## Fixed-order realizability of finite spacetime records
+
+The complex correlators of a trace-one event tensor admit a specified order exactly when the ordered shared-ancilla amplification is contractive. A finite test size follows by compressing the shorter coefficient span at each cut. An equivalent history Gram test constructs compatible channels and hidden memory.
+
+A three-event example passes all scalar interferometric tests and has maximally mixed product pair marginals. A shared qubit detects incompatibility even with mixtures of definite orders. The criterion uses the event order and finite correlators. A calibrated clock or energy model enters through additional physical assumptions. Request #2025 gives the proof and Lean targets.
+
+## Input memory witnessed by two-event records
+
+With input memory dimension r and event dimension d, the largest singlet score is the maximum of [x/r+(r−1/r)sqrt(x)+sqrt(r(d−r)(1−x))]/d over 0≤x≤1. Allowing an extra free classical label yields the exact isotropic threshold. For a specified record the minimum total input dimension is an exact rank minimization over compatible extended combs.
+
+A protected copy of the input reduces the memory of a diagonal auxiliary record to the complex positive semidefinite rank of its probability matrix. The trine record requires a qubit or three orthogonal classical labels. This measures hidden state dimension. A physical reset requires a specified register and side information. Request #2027 gives the proofs and Lean targets.
+
+## Completeness bounds for a two-qubit spacetime family
+
+For Lie's one-coherence family a rational trace sum of squares certifies completeness through 0.9026213794. A witness with fourteen local ancillary levels gives the strict upper bound 0.902622827954. With only two distinct Schmidt values, the least threshold is 0.9026796533.
+
+The unrestricted test reduces exactly to bipartite contractions with one isometric block. The comparison preserves the input contraction defect and uses twice the local ancillary dimension. Request #2026 gives the proof, certificates and Lean targets.
+
 ## Hidden process differences under two local observations
 
 A channel family with common output dimension d can hide at most d²−d independent Hermitian output differences under a bipartite isometric encoding. The differences are evaluated at the same input and spanned over all input operators. A maximal matrix-rank code vector gives an injective map into the joint range of the two local observations.
@@ -635,6 +657,18 @@ Chakraborty, Kibe, Mukhopadhyay and Pinochet conjectured that the recursive reta
 The compression theorem reduces the upper bound to a fully connected recovery wedge. Comparing its entropy to an enclosing arc for each consecutive block and individual geodesics for that block's internal gaps gives a comparison for each partition. Moving length from a smaller gap to a larger one preserves the comparison cutting all gaps by concavity. At the first tight intermediate partition its coarsenings give a smaller outer problem and its refinements give disk problems within individual blocks. A vanishing gap merges two retained intervals. A gap reaching L₁ reduces the circle to a disk. The induction preserves the relocated retained lengths, and uniform shrinking permits starting at L₁ without increasing the total retained length.
 
 The Chakraborty et al. Library entry gives the proof of Conjecture 4.8 and the analytic assumptions for the interval entropy. The optimal retained length at fixed geometry has order m^(1−1/d), where d=log(2)/log(1+√2). The small-length disk rule gives an additive lower bound on the sum of the d-th powers of the leaf lengths, and the symmetric construction attains the resulting exponent. Request #1984 records the formalization target.
+
+## Free-field limits of Cantor recovery
+
+For the time-zero massive scalar field on a line, a compact null set retains only field smearings in H^(−1/2). The Weyl algebra of these smearings is abelian, and positive Hausdorff dimension gives a nonconstant field observable. The vacuum chiral U(1) current on a circle has scalar outer algebra on a compact null set. At positive Hausdorff dimension its open-complement commutant contains a noncommuting pair of Weyl operators.
+
+For a fixed normal encoding of a d-dimensional logical shell, the limiting optimal entanglement fidelity is at most 1/d for the massive scalar and equals 1/d² for the current. The limits use decreasing intersections of vacuum retained algebras. Request #2007 gives the free-field proofs and the formalization target.
+
+## Sharp coherent energy at a Cantor cutoff
+
+In the vacuum chiral current, fix the angular rotation generator and a Weyl commutator of principal phase θ. The infimum of the two coherent excitation energies is 2π|θ|/s when the smearing derivatives are supported in an open set of angular length s. Periodic Fourier analysis on the compressed circle gives the bound, and smooth circular paths approach it at the same phase. For ordinary smearing support in separated intervals, use the length of the longest interval. This increases the cost by 2ⁿ at binary Cantor stage n.
+
+For prescribed limiting smearings, bounded energy times the stage length is possible exactly when both limiting derivatives have square-integrable densities against the equal-weight Cantor measure. The optimal normalized cost is proportional to the sum of the squared density norms. Request #2008 gives both optimizations and the formalization targets.
 
 ## Sharp local entropy order for products of free fermion primaries
 

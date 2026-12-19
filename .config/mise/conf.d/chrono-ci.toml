@@ -17,21 +17,21 @@ url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.
 checksum = "sha256:e1d9568a72bddc369fca49d7542dce92b0824df0304ec3db3ce6c35dc3fe6ad1"
 
 [tools."http:chrono-harness"]
-version = "0.1.30-alpha.1"
+version = "0.1.52"
 bin = "chrono-harness"
 headers = { "Cache-Control" = "no-cache" }
 
 [tools."http:chrono-harness".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.30-alpha.1/chrono-harness-linux-aarch64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:f0e222539ec01de3d62e2f84a2284539ba55c1c9dddbf8ea9ec87c196958999a"
+url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.52/chrono-harness-linux-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:0aa1cd0b4e6926c3abe0f0e1dd201db7084bdb176c6ea36aba98a0e2ab0a9e9d"
 
 [tools."http:chrono-harness".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.30-alpha.1/chrono-harness-linux-x86_64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:6ebe5ba3fa063c14eecb2687a03a3bdc458824440cf5deda9e43d59dc88bed5c"
+url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.52/chrono-harness-linux-x86_64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:4736f39edc7931999dc4f6805846917ed57b117a23b6c67a9c33c6cc04d0ae9e"
 
 [tools."http:chrono-harness".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.30-alpha.1/chrono-harness-macos-aarch64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:0ab58e26cbd82cb4d627b0c1e06052214384ee3fbec44f26b523a393807763c0"
+url = "https://github.com/chrono-harness/chrono-harness-runner/releases/download/v0.1.52/chrono-harness-macos-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:0662340b0474c30d82dd14ac7d5fb7d5dbccd41fa8e98d472e9398bb4df04bed"
 
 [tools."http:chrono-judge-projects"]
 version = "0.1.15-alpha.1"

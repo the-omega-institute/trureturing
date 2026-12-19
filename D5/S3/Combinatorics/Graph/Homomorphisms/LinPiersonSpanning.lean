@@ -262,7 +262,7 @@ theorem span_homRow_eq_span_fullRow [Finite W] (H : SimpleGraph W) (n : ℕ) :
       rw [hsum, add_sub_cancel_right] at hdiff
       exact hdiff
 
-private theorem fiberSizes_card (f : V → W) :
+theorem fiberSizes_card (f : V → W) :
     (fiberSizes f).card = Nat.card (Set.range f) := by
   let := Fintype.ofFinite (Set.range f)
   unfold fiberSizes
@@ -461,13 +461,13 @@ noncomputable section Coefficients
 
 open Finset
 
-private def fiberExponent (f : Fin n → W) (w : W) : ℕ :=
+def fiberExponent (f : Fin n → W) (w : W) : ℕ :=
   Nat.card {v : Fin n // f v = w}
 
-private def exponentMultiset {A : Type*} [Fintype A] (a : A → ℕ) : Multiset ℕ :=
+def exponentMultiset {A : Type*} [Fintype A] (a : A → ℕ) : Multiset ℕ :=
   Finset.univ.val.map a
 
-private theorem count_exponentMultiset {A : Type*} [Fintype A] (a : A → ℕ) (j : ℕ) :
+theorem count_exponentMultiset {A : Type*} [Fintype A] (a : A → ℕ) (j : ℕ) :
     (exponentMultiset a).count j = Nat.card {x : A // a x = j} := by
   classical
   rw [exponentMultiset, Multiset.count_map, Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -475,7 +475,7 @@ private theorem count_exponentMultiset {A : Type*} [Fintype A] (a : A → ℕ) (
   ext x
   simp [eq_comm]
 
-private theorem fiberSizes_eq_positive_exponents [Fintype W] (f : Fin n → W) :
+theorem fiberSizes_eq_positive_exponents [Fintype W] (f : Fin n → W) :
     fiberSizes f = (exponentMultiset (fiberExponent f)).filter (0 < ·) := by
   classical
   have hpos (w : W) : 0 < fiberExponent f w ↔ w ∈ Set.range f := by
@@ -494,15 +494,15 @@ private theorem fiberSizes_eq_positive_exponents [Fintype W] (f : Fin n → W) :
       (Subtype.restrict _ (fiberExponent f)) = _
   exact Finset.univ_val_map_subtype_restrict (fiberExponent f) (· ∈ Set.range f)
 
-private def paddedParts (m : ℕ) (p : n.Partition) : Multiset ℕ :=
+def paddedParts (m : ℕ) (p : n.Partition) : Multiset ℕ :=
   Multiset.replicate (m - p.parts.card) 0 + p.parts
 
-private theorem exponentMultiset_card {A : Type*} [Fintype A] (a : A → ℕ) :
+theorem exponentMultiset_card {A : Type*} [Fintype A] (a : A → ℕ) :
     (exponentMultiset a).card = Fintype.card A := by
   rw [exponentMultiset, Multiset.card_map]
   exact Finset.card_univ
 
-private theorem eq_paddedParts_iff {s : Multiset ℕ} {m : ℕ} {p : n.Partition}
+theorem eq_paddedParts_iff {s : Multiset ℕ} {m : ℕ} {p : n.Partition}
     (hs : s.card = m) :
     s = paddedParts m p ↔ s.filter (0 < ·) = p.parts := by
   have hparts : p.parts.filter (0 < ·) = p.parts :=
@@ -533,7 +533,7 @@ private theorem eq_paddedParts_iff {s : Multiset ℕ} {m : ℕ} {p : n.Partition
     exact Nat.sub_add_cancel ((parts_card_le p).trans hm)
   fun i => l.get (i.cast hc.symm)
 
-private theorem exponentMultiset_partitionExponent (m : ℕ) (hm : n ≤ m) (p : n.Partition) :
+theorem exponentMultiset_partitionExponent (m : ℕ) (hm : n ≤ m) (p : n.Partition) :
     exponentMultiset (partitionExponent m hm p) = paddedParts m p := by
   let l := (paddedParts m p).toList
   have hc : l.length = m := by
@@ -544,16 +544,16 @@ private theorem exponentMultiset_partitionExponent (m : ℕ) (hm : n ≤ m) (p :
     Multiset.map_coe, ← List.ofFn_eq_map, List.ofFn_get]
   exact Multiset.coe_toList _
 
-private theorem exponentMultiset_fiberExponent_iff [Fintype W] (f : Fin n → W)
+theorem exponentMultiset_fiberExponent_iff [Fintype W] (f : Fin n → W)
     (p : n.Partition) :
     exponentMultiset (fiberExponent f) = paddedParts (Fintype.card W) p ↔
       fiberSizes f = p.parts := by
   rw [eq_paddedParts_iff (exponentMultiset_card _), fiberSizes_eq_positive_exponents]
 
-private abbrev exponentLabelings {A B : Type*} (a : A → ℕ) (b : B → ℕ) :=
+abbrev exponentLabelings {A B : Type*} (a : A → ℕ) (b : B → ℕ) :=
   {e : A ≃ B // ∀ x, b (e x) = a x}
 
-private theorem exponentMultiset_eq_of_labeling {A B : Type*} [Fintype A] [Fintype B]
+theorem exponentMultiset_eq_of_labeling {A B : Type*} [Fintype A] [Fintype B]
     {a : A → ℕ} {b : B → ℕ} (e : exponentLabelings a b) :
     exponentMultiset a = exponentMultiset b := by
   have h : a = b ∘ e.val := funext fun x => (e.property x).symm
@@ -565,13 +565,13 @@ def monomialScale (m : ℕ) (p : n.Partition) : ℚ :=
   ((m - p.parts.card).factorial : ℚ) *
     ∏ j ∈ p.parts.toFinset, ((p.parts.count j).factorial : ℚ)
 
-private theorem monomialScale_ne_zero (m : ℕ) (p : n.Partition) :
+theorem monomialScale_ne_zero (m : ℕ) (p : n.Partition) :
     monomialScale m p ≠ 0 := by
   unfold monomialScale
   exact mul_ne_zero (by exact_mod_cast Nat.factorial_ne_zero _)
     (Finset.prod_ne_zero_iff.mpr fun j _ => by exact_mod_cast Nat.factorial_ne_zero _)
 
-private theorem card_labelings [Fintype W] (f : Fin n → W) (p : n.Partition)
+theorem card_labelings [Fintype W] (f : Fin n → W) (p : n.Partition)
     (hm : n ≤ Fintype.card W) (hf : fiberSizes f = p.parts) :
     (Nat.card (exponentLabelings (fiberExponent f) (partitionExponent _ hm p)) : ℚ) =
       monomialScale (Fintype.card W) p := by
@@ -668,7 +668,7 @@ def hChromatic [Fintype W] (H : SimpleGraph W) (G : SimpleGraph (Fin n)) :
   exact ∑ f : G →g H, ∑ e : W ≃ Fin (Fintype.card W), ∏ v : Fin n, X (e (f v))
 
 open MvPolynomial in
-private theorem coeff_labelingTerm [Fintype W] (f : Fin n → W)
+theorem coeff_labelingTerm [Fintype W] (f : Fin n → W)
     (e : W ≃ Fin (Fintype.card W)) (a : Fin (Fintype.card W) → ℕ) :
     (∏ v : Fin n, X (R := ℚ) (e (f v))).coeff (Finsupp.equivFunOnFinite.symm a) =
       if ∀ w, a (e w) = fiberExponent f w then 1 else 0 := by

@@ -28,7 +28,7 @@ private theorem cell_region_subset {c : Cell} {s : Finset Cell} (hc : c ∈ s) :
     c.region ⊆ realization s :=
   fun _ hz => Set.mem_iUnion.2 ⟨c, Set.mem_iUnion.2 ⟨hc, hz⟩⟩
 
-private theorem center_mem_iff {c : Cell} {s : Finset Cell} :
+theorem center_mem_iff {c : Cell} {s : Finset Cell} :
     c.center ∈ realization s ↔ c ∈ s := by
   constructor
   · simp only [realization, Set.mem_iUnion, exists_prop]
@@ -42,7 +42,7 @@ private theorem center_mem_iff {c : Cell} {s : Finset Cell} :
 
 /-- A closed region equality of whole-cell pieces determines the actual cells,
 even when the boundary belongs to two pieces. -/
-private theorem cells_eq_of_region_eq {s : Finset Cell} {b : Bounds}
+theorem cells_eq_of_region_eq {s : Finset Cell} {b : Bounds}
     (h : realization s = b.region) : s = b.cells := by
   ext c
   rw [← center_mem_iff, h, Bounds.mem_cells]

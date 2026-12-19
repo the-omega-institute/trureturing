@@ -322,3 +322,4 @@ The padded base is connected for k ≥ 3.
 - Dependency: [D5/S3/Combinatorics/Graph/SpecialPartition/ForcingTree](ForcingTree.md)
 - Dependency: [D5/S3/Combinatorics/Graph/SpecialPartition/RootedAttachment](RootedAttachment.md)
 - Dependency: [D5/S3/Combinatorics/Graph/SpecialPartition/UniformSubdivision](UniformSubdivision.md)
+- Dependency: [D5/S3/Combinatorics/Graph/TriangleFactors/Basic](../TriangleFactors/Basic.md)

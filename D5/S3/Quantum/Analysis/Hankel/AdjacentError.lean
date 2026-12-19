@@ -122,7 +122,7 @@ def projectedCrossingTrace (r : ℝ) (hr : 0 ≤ r) : TraceClass (Cell (2*r)) :=
   TraceClass.ofOperator (adjacentCrossingBlock r hr (shiftedCellCompression r 0))
     (adjacentCrossing_traceClass r hr (shiftedCellCompression_zero_traceClass r hr))
 
-private theorem forwardZero_coe (ell : ℝ) (he : 0 ≤ ell) :
+theorem forwardZero_coe (ell : ℝ) (he : 0 ≤ ell) :
     (forwardCellTrace ell he 0).val = crossSandwich ell zeroShiftTrace.val := by
   change crossSandwich ell (shiftedOperator ((0 : ℕ) * ell / 2)) = _
   rw [Nat.cast_zero, zero_mul, zero_div]

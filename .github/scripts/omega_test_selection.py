@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from omega_command import ENV_IN_DIRECTORY
+
 
 def selected_hits(root, paths, purpose):
     with tempfile.TemporaryDirectory() as temporary:
@@ -13,7 +15,7 @@ def selected_hits(root, paths, purpose):
         manifest.write_bytes(b"".join(path.encode("utf-8") + b"\0" for path in paths))
         subprocess.run(
             ["mise", "-C", str(root / "Meta/ci-unit-definition"), "exec", "http:chrono-ci",
-             "http:trureturing-ci-detect", "--", "/usr/bin/env", "-C", str(root),
+             "http:trureturing-ci-detect", "--", *ENV_IN_DIRECTORY, str(root),
              "trureturing-ci-detect", str(manifest)],
             check=True, stdout=subprocess.PIPE,
             env=os.environ | {"GITHUB_EVENT_NAME": {"pull-request": "pull_request", "push": "push"}[purpose],

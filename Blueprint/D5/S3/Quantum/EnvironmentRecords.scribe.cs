@@ -291,7 +291,25 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " nondegenerate initial density this one covariance recovers D. For known pure loss the first"
                     + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
                     + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
-                    + " charge-violating noise remains open.")))),
+                    + " charge-violating noise motivate separate models.")),
+                Paragraph(Text(
+                    "On a known n-site path with positive edge-specific exchange and site-specific refresh to "
+                    + "the same stationary Bernoulli density, a single boundary readout determines all "
+                    + "rates from 2n−1 distinct positive lag covariances. The boundary vector is cyclic for "
+                    + "the weighted Laplacian with the diagonal refresh term. Exponential interpolation "
+                    + "recovers its scalar measure, and monic Jacobi polynomials recover the rates. With "
+                    + "bounded rates and every edge at least η, the inverse Lipschitz constant has sharp order "
+                    + "η^(−2(n−1)). Independent stationary binary pairs need order "
+                    + "η^(−4(n−1))ε^(−2) samples for accuracy ε and fixed confidence. "
+                    + "Request #2006 gives the proof and sampling protocol.")),
+                Paragraph(Text(
+                    "With all refresh rates bounded away from zero, a single stationary boundary trajectory "
+                    + "has the same sharp order η^(−4(n−1))ε^(−2) in observation time. "
+                    + "The lower bound uses the full flip record. The adaptive sample count has the same "
+                    + "order even when each gap is chosen from the prior samples with no bounds on gap lengths. "
+                    + "A regular clock attains both rates. The conditional hidden moments and their sensitivity "
+                    + "to the far refresh rate account for the information lost across the weak exchange edges. "
+                    + "Every model in this family has the same stationary one-time law.")))),
             new DocumentBlock.Section(H("Size-independent margin for coherent records"), Blocks(
                 Paragraph(Text(
                     "Liang asks whether more general record-preserving circuits have a positive size-independent"
@@ -1980,6 +1998,41 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "mutual information is at least h((1−√(1−Δ²/4))/D), with h the binary entropy "
                     + "in nats. At maximal distance this makes the order (log D)/D necessary. "
                     + "The proof and formalization target are in request #1340.")))),
+            new DocumentBlock.Section(H("Fixed-order realizability of finite spacetime records"), Blocks(
+                Paragraph(Text(
+                    "The complex correlators of a trace-one event tensor admit a specified order "
+                    + "exactly when the ordered shared-ancilla amplification is contractive. A finite "
+                    + "test size follows by compressing the shorter coefficient span at each cut. "
+                    + "An equivalent history Gram test constructs compatible channels and hidden memory.")),
+                Paragraph(Text(
+                    "A three-event example passes all scalar interferometric tests and has maximally "
+                    + "mixed product pair marginals. A shared qubit detects incompatibility even with "
+                    + "mixtures of definite orders. The criterion uses the event order and finite "
+                    + "correlators. A calibrated clock or energy model enters through additional "
+                    + "physical assumptions. Request #2025 gives the proof and Lean targets.")))),
+            new DocumentBlock.Section(H("Input memory witnessed by two-event records"), Blocks(
+                Paragraph(Text(
+                    "With input memory dimension r and event dimension d, the largest singlet score is "
+                    + "the maximum of [x/r+(r−1/r)sqrt(x)+sqrt(r(d−r)(1−x))]/d over 0≤x≤1. "
+                    + "Allowing an extra free classical label yields the exact isotropic threshold. "
+                    + "For a specified record the minimum total input dimension is an exact "
+                    + "rank minimization over compatible extended combs.")),
+                Paragraph(Text(
+                    "A protected copy of the input reduces the memory of a diagonal auxiliary record "
+                    + "to the complex positive semidefinite rank of its probability matrix. The trine "
+                    + "record requires a qubit or three orthogonal classical labels. This measures "
+                    + "hidden state dimension. A physical reset requires a specified register and "
+                    + "side information. Request #2027 gives the proofs and Lean targets.")))),
+            new DocumentBlock.Section(H("Completeness bounds for a two-qubit spacetime family"), Blocks(
+                Paragraph(Text(
+                    "For Lie's one-coherence family a rational trace sum of squares certifies completeness "
+                    + "through 0.9026213794. A witness with fourteen local ancillary levels gives the strict "
+                    + "upper bound 0.902622827954. With only two distinct Schmidt values, the least threshold "
+                    + "is 0.9026796533.")),
+                Paragraph(Text(
+                    "The unrestricted test reduces exactly to bipartite contractions with one isometric block. "
+                    + "The comparison preserves the input contraction defect and uses twice the local ancillary "
+                    + "dimension. Request #2026 gives the proof, certificates and Lean targets.")))),
             new DocumentBlock.Section(H("Hidden process differences under two local observations"), Blocks(
                 Paragraph(Text(
                     "A channel family with common output dimension d can hide at most d²−d independent Hermitian "
@@ -2819,6 +2872,35 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "lower bound on the sum of the d-th powers of the leaf lengths, and "
                     + "the symmetric construction attains the resulting exponent. "
                     + "Request #1984 records the formalization target.")))),
+            new DocumentBlock.Section(H("Free-field limits of Cantor recovery"), Blocks(
+                Paragraph(Text(
+                    "For the time-zero massive scalar field on a line, a compact null set retains only "
+                    + "field smearings in H^(−1/2). The Weyl algebra of these smearings is abelian, "
+                    + "and positive Hausdorff dimension gives a nonconstant field observable. "
+                    + "The vacuum chiral U(1) current on a circle has scalar outer algebra on a compact null set. "
+                    + "At positive Hausdorff dimension its open-complement commutant contains a "
+                    + "noncommuting pair of Weyl operators.")),
+                Paragraph(Text(
+                    "For a fixed normal encoding of a d-dimensional logical shell, the limiting "
+                    + "optimal entanglement fidelity is at most 1/d for the massive scalar "
+                    + "and equals 1/d² for the current. The limits use decreasing intersections "
+                    + "of vacuum retained algebras. Request #2007 gives the free-field proofs "
+                    + "and the formalization target.")))),
+            new DocumentBlock.Section(H("Sharp coherent energy at a Cantor cutoff"), Blocks(
+                Paragraph(Text(
+                    "In the vacuum chiral current, fix the angular rotation generator and a Weyl "
+                    + "commutator of principal phase θ. The infimum of the two coherent excitation "
+                    + "energies is 2π|θ|/s when the smearing derivatives are supported in an open "
+                    + "set of angular length s. Periodic Fourier analysis on the compressed circle "
+                    + "gives the bound, and smooth circular paths approach it at the same phase. "
+                    + "For ordinary smearing support in separated intervals, use the length of "
+                    + "the longest interval. This increases the cost by 2ⁿ at binary Cantor stage n.")),
+                Paragraph(Text(
+                    "For prescribed limiting smearings, bounded energy times the stage length "
+                    + "is possible exactly when both limiting derivatives have square-integrable "
+                    + "densities against the equal-weight Cantor measure. The optimal normalized "
+                    + "cost is proportional to the sum of the squared density norms. "
+                    + "Request #2008 gives both optimizations and the formalization targets.")))),
             new DocumentBlock.Section(H("Sharp local entropy order for products of free fermion primaries"), Blocks(
                 Paragraph(Text(
                     "Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy "

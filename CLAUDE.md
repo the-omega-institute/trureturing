@@ -32,11 +32,63 @@ test -f "$worktree/Meta/bindonly-probe/mise.toml" &&
     mise -C "$worktree/Meta/bindonly-probe" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) &&
   MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$worktree/.config/mise" \
     mise -C "$worktree/.config/mise/conf.d" exec http:trureturing-interface-inventory -- \
-      /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS -C "$worktree" \
+      /bin/sh -c '[ "$#" -ge 2 ] || { printf "%s\n" "Usage: $0 DIRECTORY COMMAND [ARG ...]" >&2; exit 125; }; CDPATH= cd -P -- "$1" || exit 125; shift; exec /usr/bin/env -u MISE_OVERRIDE_CONFIG_FILENAMES -u MISE_CEILING_PATHS "$@"' env-in-directory "$worktree" \
       "$probe" --host-root "$worktree" bindonly-probe "$statement"
 ```
 
 可在文件名后追加 flight 标识和搜索秒数。省略时使用进程专属标识和 600 秒。命令先在该树准备 Mathlib，再用 `exact?` 尝试闭合。读取输出的 `BINDONLY_PROBE`。退出 3 表示已闭合，退出 0 表示这次搜索未闭合或已超时，退出 2 表示应根据 `reason` 检查输入或环境。探针、准备日志和搜索输出保存在该树的 `.lake/bindonly-probe/`。
+
+### 顺序构建高内存 Lean 模块
+
+把 `worktree` 设为研究工作树的绝对路径。从任意目录运行下列命令。
+
+```sh
+test -f "$worktree/Meta/lean-oom-guard/mise.toml" && \
+  guard=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/lean-oom-guard" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime) && \
+  "$guard" --host-root "$worktree" oom-guard
+```
+
+命令调用工作树的 `make lean`，先构建 `ExponentialImplicitParityPeriodThree`，再构建 `VersionBOddCountUnderdetermines`。只构建存在的模块，每次只指定一个文件。退出 0 表示完成，退出 1 表示构建失败并停止，退出 2 表示工作树目录无效。
+
+### Agent 脚本
+
+从主仓工作树执行以下命令，使用 [Agent 脚本仓库](https://github.com/the-omega-institute/trureturing-agent-scripts) 的固定发行。成功后在同一终端以 `"$TRURETURING_AGENT_SCRIPTS_ROOT/tools/scripts/agent/"` 为脚本目录。各命令的输入和示例见组件说明。指针缺失或校验失败时停止。
+
+```sh
+worktree=$(git rev-parse --show-toplevel) &&
+  test -f "$worktree/Meta/agent-scripts/mise.toml" &&
+  agent_root=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/agent-scripts" exec http:trureturing-agent-scripts -- \
+      mise where http:trureturing-agent-scripts) &&
+  test -f "$agent_root/tools/scripts/agent/openproblem/standing-check.py" &&
+  export TRURETURING_AGENT_HOST_ROOT="$worktree" TRURETURING_AGENT_SCRIPTS_ROOT="$agent_root" &&
+  python3 "$agent_root/tools/scripts/agent/openproblem/standing-check.py" --selftest
+```
+
+### 与 Lean 构建机传送单个文件
+
+先把 `worktree` 设为本地工作树的绝对路径，配置好 `nyxid`、`timeout` 或 `gtimeout`，并按已授权的构建机设置并导出 `OP_SSH_SERVICE` 和 `OP_SSH_PRINCIPAL`。在同一终端执行下面的定位命令，成功后按需选择一个方向。
+
+```sh
+test -f "$worktree/Meta/operator-transfer/mise.toml" && \
+  transfer=$(MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$worktree/Meta" \
+    mise -C "$worktree/Meta/operator-transfer" exec http:trureturing-operator-transfer -- /usr/bin/which trureturing-operator-transfer)
+```
+
+上送简报。把 `brief` 设为本地源文件路径，`remote_brief` 设为构建机上的目标文件绝对路径。
+
+```sh
+"$transfer" push "$brief" "$remote_brief"
+```
+
+取回 Git 包。把 `remote_bundle` 设为构建机上源文件的绝对路径，`bundle` 设为本地目标路径。
+
+```sh
+"$transfer" pull "$remote_bundle" "$bundle"
+```
+
+成功时覆盖目标文件，输出 `PUSH_OK` 或 `PULL_OK` 和 SHA-256。遇到传输错误先核对目标文件摘要，再决定是否重传。
 
 ## 常用命令速查
 
@@ -52,7 +104,7 @@ test -f "$worktree/Meta/bindonly-probe/mise.toml" &&
 
 Git 性能与跨机器初始化遵守第 6.1.1 条；本机 Git 配置、缓存与监视进程不随 clone 同步。
 
-常用独立脚本速查见 SPEC §11.28（CLAUDE.md 常用独立脚本）；其中 `bash tools/scripts/agent/…` 均在仓库根运行。
+常用独立脚本速查见 SPEC §11.28（CLAUDE.md 常用独立脚本）。运行 Agent 脚本前按上方「Agent 脚本」定位固定发行，工作目录和参数见组件说明。
 
 工具源码和工具自身的测试在 [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) 提交，默认分支为 `dev`。配对开发时，工具 PR 以主仓 `dev` 当前的 tools pin 为基准，通过工具 CI 后发布预览。主仓 PR 锁定该预览的 tag、SHA-256 与完整工具提交，通过主仓检查并先合入 `dev`，再合入对应的工具 PR。若另一主仓 PR 先改了 pin，在原工具 PR 纳入新基准、重跑 CI 并重新发布，再更新主仓 PR 的 pin。普通 feature、`dev` 预览及从工具仓 `main` 发布的稳定版本也可按需使用。命令见[贡献指南](docs/CONTRIBUTING.md#adopting-a-tools-release)。
 
@@ -505,7 +557,7 @@ Initialization uses ordinary Git registration and native errors. Creation uses `
 
 **worktree 的位置与清理**：worktree 用 `make worktree … DEST=<主检出父目录>/trureturing-<session-id>` 建立，不得放在 `/tmp`、`/private/tmp` 或 `$TMPDIR` 下。任务完成后及时提交并运行 `make worktree-stale`；该入口只写 OID 绑定的 native branch config，不要求 PR、远端、merge、join、clean 或 branch switch。省略 DEST 时按 HEAD `%ct` 严格年龄和 stale marker 选择；HEAD 年龄大于 6 小时的注册树可进入维护清理。新维护工作程序、`make worktree-clean` 与 `make worktree-remove` 均保留已有分支 ref、脏工作树、活动租约与未完成的 Git 操作，并在删除前保全声明目录内的忽略文件。已安装的旧维护服务通过重新安装切换；创建入口只发送事件，不等待清理。主检出始终受保护，源/身份/base/pin 检查继续生效。`make worktree-remove NAMES="<目录名>"` 仍用于显式删除。低磁盘按下款通知维护并复测，空间不足时拒绝创建。
 
-**清理维护独占且异步**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make worktree-maintenance-install` 安装，`make worktree-maintenance-notify` 发事件，`make worktree-maintenance-status` 读取状态，`make worktree-maintenance-run` 同步执行一轮，`make worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。安装服务时按主检出已提交的发行摘要核验工作程序，并将其放入 Git common directory；可用 `make worktree-maintenance-install WORKTREE_CLEANUP=legacy` 恢复原工作程序。
+**清理维护独占且异步**：每个 Git common directory 只运行一个维护执行者，由宿主 launchd 或 systemd user service 管理，事件触发并定期补扫。使用 `make worktree-maintenance-install` 安装，`make worktree-maintenance-notify` 发事件，`make worktree-maintenance-status` 读取状态，`make worktree-maintenance-run` 同步执行一轮，`make worktree-maintenance-uninstall` 注销。服务只清理本克隆的过期注册树；显式删除和手动 sweep 使用同一独占锁。分配事务使用该锁的非阻塞独占模式，忙时回退新目录。新目录初始化由独立的目标路径事务锁保护；维护器跳过尚在初始化的目标，不等待它，初始化结束或进程退出即解除。创建入口只写入持久事件，不启动脱离宿主的进程，也不等待清理；维护失败保留事件和失败结果，不阻断其他新目录的创建。低磁盘仍拒绝新目录分配，通知维护后重新测量，不绕过磁盘门。安装服务时按主检出已提交的发行摘要核验工作程序，并将其放入 Git common directory；可用 `make worktree-maintenance-install` 重新安装受保护的 Chrono 程序。
 
 **只用主克隆的 linked worktree**：lane、席位、交付与研究树都由主检出所在的克隆经 `make worktree` 建立，不另建 git 克隆（含浅克隆、本地路径克隆与“独立 dev 根”）。缓存的自动 donor 只在本克隆内寻找（linked worktree 显式全量播种时克隆其所在克隆主检出的 `.lake`）；未用 `STRATALINT_LEAN_CACHE_DONOR_REPOSITORY` 显式指定 donor 时，额外克隆的主检出会另取一份独立的 `.lake`（Release 恢复或重新构建），与主克隆不共享 clonefile 块；`clean-lanes` 与 `clean-all` 只回收本克隆登记的 worktree，额外克隆及其 worktree 不在回收范围内。需要隔离时，在主克隆上另开 linked worktree，并用 `StrataLint worktree with` 校验注册身份后运行命令。
 
@@ -688,7 +740,7 @@ workflow/脚本/make 永久不得物化或执行 base 树代码,不得以兜底/
 
 **本地 Lean 核验默认定向，全量须显式确认。** 需要 Lean 核验时，用非空 `LEAN_TARGETS` 的 `make lean` 或 `make lean-report-scoped`，覆盖受影响的目标及其必要依赖。全量编译及其间接入口仅用于用户明确要求的整库核验或定向检查无法覆盖的具体集成义务。确需全量时，先说明所需范围及原因，再在每条入口命令中显式传入 `FULL_BUILD=1`：`make lean FULL_BUILD=1`、`make lean-cache-prepare FULL_BUILD=1`、`make warm-donor FULL_BUILD=1`；`build`、缓存生产及其他间接入口同样适用。`make gate` / `ci-unit` 先用 `make gate-plan` 判断范围，若选择会触发全量编译的检查，调用时也须显式传入 `FULL_BUILD=1`。直接脚本调用将 `FULL_BUILD=1` 写在该条命令的环境赋值中，不能用空目标、裸 `lake build` 或默认导出变量规避确认。缓存缺失、报告失败、重试和“最终检查”均不自动构成全量理由。Make 全量入口及其直接脚本入口在缺少 `FULL_BUILD=1` 时拒绝执行；CI required checks 保持原有范围，全量 CI 作业须在调用处明确确认，不要求再跑一遍本地全量。〔守护：**硬+软**·入口强制确认参数，必要性由指令与评审核对〕
 
-本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.HeaderScript.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 或 `StrataLint.Lean.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。其他项目沿用 `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，显式传入的绝对项目或解决方案路径沿用 `make -C tools test TEST_PROJECT=<绝对路径>`。无参数的完整解决方案从主仓根目录按[全量测试步骤](docs/CONTRIBUTING.md#test-the-full-managed-solution)运行。
+本地检查使用与 CI 相同的独立程序。器代码迭代用 `make check-fast` 与定向项目测试;数学迭代用非空显式目标的 `make lean LEAN_TARGETS=…`；需机器可读声明、公理与材料时，先用 `make lean-report-prepare LEAN_TARGETS=…` 编译缺少或过期的输入和工具，再用相同目标运行 `make lean-report-scoped LEAN_TARGETS=…` 提取报告。`make deposit GID=…` 按所选 GID 构建报告并执行冻结。`emit` 从所选 Scribe 的类型化声明引用取 Lean 输入；这些本地入口只构建目标、其准入检查点名的 utility 输入及各自 import 闭包。定向报告绑定其输入范围，空范围、解析失败、缺失或陈旧输入非零退出。`make test [BASE=<commit>]` 按变更路径准备定向输入、生成所需局部报告并执行 check-current。`make gate BASE=<commit> [PURPOSE=pull-request|push]` 调用钉版的 `trureturing-ci-check local-gate` 运行与 CI 相同的适用单元、子检查、测试过滤器及 TRX 校验,只把固定 base 当数据；本地包含 staged/unstaged/untracked 与 rename 两端,不删除 remotes；`make gate-plan` 仅输出选择。定向测试 `StrataLint.TestEvidence.Tests`、`StrataLint.Engineering.Tests`、`StrataLint.Configuration.Tests`、`StrataLint.Runtime.Tests`、`StrataLint.FileMap.Tests`、`StrataLint.RepositoryFileMap.Tests`、`StrataLint.RepositoryConfiguration.Tests`、`StrataLint.Rules.Tests`、`StrataLint.Engine.Tests`、`StrataLint.RepositoryContract.Tests`、`StrataLint.ResourceObservation.Tests`、`StrataLint.RepositoryTopology.Tests`、`StrataLint.ReportSupervisor.Tests`、`StrataLint.InstructionContract.Tests`、`StrataLint.Cache.Tests`、`StrataLint.Cache.Native.Tests`、`StrataLint.Cache.Release.Tests`、`StrataLint.PlaybookScript.Tests`、`StrataLint.DeclaredTemplate.Tests`、`StrataLint.CliIntegration.Tests`、`StrataLint.LeanReportScript.Tests`、`StrataLint.WorktreeContract.Tests`、`Trureturing.Truth.Tests`、`StrataLint.LeanCacheScript.Tests`、`StrataLint.ArchitectureTests`、`StrataLint.WorkflowScript.Tests`、`StrataLint.Scribe.Tests`、`StrataLint.ScriptTests`、`StrataLint.Tests` 或 `StrataLint.Lean.Tests` 时，用 `make test-project TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，可附 `TEST_FILTER=…`。其他项目沿用 `make -C tools test TEST_PROJECT=tools/tests/<项目>/<项目>.csproj`，显式传入的绝对项目或解决方案路径沿用 `make -C tools test TEST_PROJECT=<绝对路径>`。无参数的完整解决方案从主仓根目录按[全量测试步骤](docs/CONTRIBUTING.md#test-the-full-managed-solution)运行。
 
 本地结果是早反馈,远端 required checks 仍是合并权威。Local WIP checkpoints may remain unpublished; publication requires a complete, currently checked source/projection unit. 本地保存遵守 §6.1 的时点；发布边界完成后及时推送，必要的其余本地核验与 CI 并行，不以完整本地验证作为推送前置。源文件或投影输入变更后，发布前重跑受影响的生产者及检查；连续 WIP checkpoint 以明确的 publication base、publication tip 与两者间的累计 diff 标识同一完整评审单元，不要求压成一个提交，不重写已发布历史。本地绿不替代远端结果,改 CI 自身仍按 §8.12 核验真实事件。
 
@@ -737,13 +789,15 @@ mise --quiet -C Meta/research-seat-attempt exec http:trureturing-seat-attempt --
 
 每行给出席位、尝试目录和判词。没有结果文件的席位显示 `none -`。
 
-派发同一研究线的一个席位时，设置 `role`（`probe`、`build`、`arch`、`qual` 或 `tests`）、简报绝对路径 `brief` 和该席独占的工作树绝对路径 `worktree`，运行：
+派发同一研究线的一个席位时，导出本次会话唯一的 `LANE_FLIGHT_PREFIX`，设置研究线名称 `lane`、席位 `role`（`probe`、`build`、`arch`、`qual` 或 `tests`）、简报绝对路径 `brief` 和该席独占的工作树绝对路径 `worktree`。从主仓根目录解析派发脚本的安装位置并运行以下命令。
 
 ```sh
-mise --quiet -C Meta/research-seat-attempt run dispatch-lane-seat -- "$PWD" "$lane" "$role" "$brief" "$worktree"
+mise --quiet -C Meta/agent-scripts install http:trureturing-agent-scripts &&
+agent_root=$(mise --quiet -C Meta/agent-scripts where http:trureturing-agent-scripts) &&
+mise --quiet -C Meta/research-seat-attempt run dispatch-lane-seat -- "$agent_root" "$lane" "$role" "$brief" "$worktree"
 ```
 
-重试延续该席的尝试编号。派发器或 runner 失败时返回 3。
+重试延续该席的尝试编号。找不到简报或工作树时返回 2。派发器或 runner 失败时返回 3。
 
 **等待 PR required checks。** 跨仓操作优先使用目标仓库的 `pr-open`、`pr-watch` 入口。目标仓库没有专用入口时，从当前 PR head 的检查链接取得各条必需 Actions 运行的 run ID，用 `gh run watch <run-id> --interval 300 --exit-status` 等到结束，合并前核对该 head 的全部必需检查。本仓已提供原生入口，按第 8.11 条执行。 同一 PR 的当前 head 只用一个仓库原生 watcher。禁止用 `gh pr checks --watch`、`gh run watch`、API 或自写循环等待这组检查。watcher 不可用时，该 head 的检查结论记为未验证。
 
@@ -794,7 +848,7 @@ mise -C Meta/operator-completion exec http:trureturing-operator-await -- truretu
 **Python 依赖缺失必须安装后再继续。** 若实际使用的 Python 解释器报告 `ModuleNotFoundError` 或 `ImportError`,用同一解释器的 `python -m pip` 将缺失包安装到该解释器的全局 site-packages;系统 site 不可写时使用该解释器的 user site。标准库在目标版本缺失时安装对应版本的官方 backport/兼容包。安装后立即用同一解释器验证 import,再重跑原失败入口;不得用临时 `PYTHONPATH`、仓内临时 shim、切换到另一解释器或跳过测试掩盖缺库。记录实际解释器、包名和版本,并保持脚本的声明依赖与安装方式可复现。
 **可移植性须按实际范围验证。** 交付时在不同工作目录、包含空格的路径及不加载个人 shell 配置的环境中验证适用入口;未验证的平台或条件须明确说明,本机跑通不等于跨环境验证。宿主能力配置的例外不豁免脚本通用性。〔守护:**软**·通用性与验证范围靠实施及评审,本条不宣称已有全脚本可移植性机器门〕
 
-**器住本仓,不住宿主。** 跨会话复用的自审/落地/巡检器必须 tracked:agent 器在 `tools/scripts/agent/`(已有 FILEMAP 面),harness 走 tools 正门;`agents/` 宪章封闭面由 SL-000 拒脚本。禁放 `~/.claude`、scratchpad 或其他宿主目录,以便多机共享、PR 验证、判例修复积累。
+**可复用工具由所属仓库跟踪。** 跨会话复用的自审、落地和巡检工具须纳入版本控制。Agent 脚本在 [trureturing-agent-scripts](https://github.com/the-omega-institute/trureturing-agent-scripts) 维护，主仓通过 `Meta/agent-scripts/mise.toml` 指向固定发行。工程工具在相应组件仓维护。`agents/` 宪章封闭面由 SL-000 拒脚本。禁放 `~/.claude`、scratchpad 或其他宿主目录，以便多机共享、PR 验证和积累修复用例。
 仅本会话一次性探针/搬运胶水可例外存放仓外,不豁免上述通用性要求,判据为第二次是否还用;被 CLAUDE.md/记忆/skill 引用即跨会话,必须入仓,仓外引用按第 9.2 条悬空。胶水入仓不因此欠单测债(第 9.1 条)。*成熟锚*:monorepo tooling、vendoring、IaC、可移植性。〔守护:**软+硬投影**·归属靠评审;CLAUDE.md/skill 工具路径须仓内 tracked,指向 ~/或 scratchpad 即红〕
 
 ### 8.10 语言服务器与语义读数

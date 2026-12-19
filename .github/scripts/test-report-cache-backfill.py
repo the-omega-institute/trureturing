@@ -2,12 +2,16 @@
 
 from importlib import import_module
 import hashlib
+from http.client import RemoteDisconnected
+import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
 
 import report_cache_backfill as job
 
@@ -78,6 +82,25 @@ class BackfillTests(unittest.TestCase):
             job.backfill(self.root, self.source)
         self.migrate.assert_not_called()
 
+    def test_coherent_backfill_validates_mathlib_once_before_reading_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            plan = dict(schema=job.progress.SCHEMA, kind="compiler", source=self.source, mathlib="b" * 40,
+                        mathlib_version="v1.2.3", compiler_dag={"coherent": True, "units": {}},
+                        version="lean-modules-" + self.source, targets={})
+            self.layouts[job.COMPILER_PLAN] = plan
+            self.selection.return_value = ({}, {})
+            with (patch.dict(os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+                  patch.object(job.progress, "publication_mathlib", side_effect=AssertionError),
+                  patch.object(job.progress, "_archive_checks") as reader,
+                  patch.object(job.progress, "ReportCompilerInputs") as receipts):
+                reader.return_value.return_value = None
+                with self.assertRaisesRegex(ValueError, "compiler plan differs"):
+                    job.backfill(root, self.source)
+                reader.return_value.assert_called_once_with("report-publication", [
+                    str(root), self.source, plan["mathlib"], plan["mathlib_version"], None])
+                receipts.assert_not_called()
+
     def test_pending_without_layout_costs_no_target_inventory(self):
         self.assertEqual(job.backfill(self.root, self.source), 0)
         self.publisher.assert_called_once_with("report")
@@ -132,6 +155,70 @@ class BackfillTests(unittest.TestCase):
 
 
 class UnitBackfillTests(unittest.TestCase):
+    def test_inventory_page_retry_budget_and_deadline(self):
+        source, key, identity = "a" * 40, "b" * 64, "c" * 64
+        plan = dict(mathlib="d" * 40, compiler_dag={"units": {}})
+        units = {key: dict(id=identity, members=["D5.A"])}
+        address = f"lean-report-unit-v1-{identity}-{'e' * 64}-123-{source}"
+        row = dict(key=address, version=hashlib.sha256(b"lean-report-unit-v1/raw-unit-tar.gz").hexdigest(),
+                   ref="refs/heads/dev", size_in_bytes=123, created_at="now")
+        url = (f"https://api.github.com/repos/{job.progress.host.REPO}/actions/caches?"
+               "ref=refs%2Fheads%2Fdev&key=lean-report-unit-v1-&sort=created_at&direction=desc&per_page=100&page=")
+        for outcome, sleeps in (("recovered", [1]), ("exhausted", [1, 2, 4]), ("expired", []), ("forbidden", [])):
+            with self.subTest(outcome=outcome):
+                now = 100
+                remote = job.progress.Remote(Path("/checkout"), kind="report", deadline=120)
+                remote.http.token = "test-token"
+                prior = (0, "previous", {"previous": "existing-address"})
+                remote._report_unit_listing = prior
+                disconnect = RemoteDisconnected("Remote end closed connection without response")
+                page_two_reads = 0
+
+                def open_page(request, *, timeout):
+                    nonlocal now, page_two_reads
+                    if request.full_url == url + "1":
+                        return io.BytesIO(json.dumps({"actions_caches": [row] * 100}).encode())
+                    self.assertEqual(request.full_url, url + "2")
+                    page_two_reads += 1
+                    if outcome == "recovered" and page_two_reads == 2:
+                        return io.BytesIO(b'{"actions_caches":[]}')
+                    if outcome == "forbidden":
+                        raise HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b"denied"))
+                    if outcome == "expired":
+                        now += timeout
+                    raise disconnect
+
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="true"),
+                      patch.object(job.progress, "check_inputs"),
+                      patch.object(remote, "published", return_value={"source": source}),
+                      patch.object(job, "recovery_catalog", return_value={}),
+                      patch.object(job.progress.report_units, "producer_fact_graph", return_value=({}, {})),
+                      patch.object(job.progress, "compiler_report_units", return_value=units),
+                      patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish,
+                      patch.object(job.progress.report_units, "save_units") as save,
+                      patch.object(remote.http.opener, "open", side_effect=open_page) as request,
+                      patch.object(job.progress.time, "monotonic", side_effect=lambda: now),
+                      patch.object(job.progress.time, "sleep") as sleep):
+                    args = (remote.root, source, remote, MagicMock(), plan, {}, {}, None, None)
+                    if outcome == "recovered":
+                        self.assertEqual(job.backfill_units(*args), 0)
+                        self.assertEqual(remote._report_unit_listing[2], {identity: address})
+                        self.assertEqual(publish.call_args.kwargs["present"], {identity})
+                    else:
+                        with self.assertRaises(job.progress.host.GitHubCommandError) as raised:
+                            job.backfill_units(*args)
+                        if outcome == "forbidden":
+                            self.assertEqual(raised.exception.stderr, "HTTP 403: denied")
+                        else:
+                            self.assertIs(raised.exception.__cause__, disconnect)
+                        self.assertIs(remote._report_unit_listing, prior)
+                        self.assertEqual(prior[2], {"previous": "existing-address"})
+                        publish.assert_not_called()
+                    save.assert_not_called()
+                self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
+                                 [("GET", url + "1")] + [("GET", url + "2")] * (len(sleeps) + 1))
+                self.assertEqual([c.args[0] for c in sleep.call_args_list], sleeps)
+
     def test_shared_official_shard_survives_batch_cleanup_and_respects_disk_reserve(self):
         row = dict(version="source", asset="physical", key="physical", sha256="a" * 64, bytes=3)
         remote = MagicMock()
@@ -228,6 +315,157 @@ class UnitBackfillTests(unittest.TestCase):
             self.assertEqual(save.call_args.kwargs["prepared_facts"], set(deps))
 
 
+class HistoricalCatalogBridgeTests(unittest.TestCase):
+    def test_shared_walk_uses_normal_strict_bridge_and_leaves_publication_fresh(self):
+        units = job.progress.report_units
+        bridge = Path(__file__).resolve().parents[1] / "actions/lean-report-cache/run.mjs"
+        ref, repo = "refs/heads/dev", "the-omega-institute/trureturing"
+        early, late, modern, absent, mathlib = (c * 40 for c in "abcde")
+        sources = [early, late, modern, absent]
+        common = units.digest([units.CATALOG_SCHEMA, mathlib])
+        specific = units.digest([units.CATALOG_SCHEMA, mathlib, modern])
+        version = hashlib.sha256(b"lean-report-catalog-v1/raw-json").hexdigest()
+        blobs = {}
+
+        def catalog(identity, source, marker, *, payload_source=None):
+            data = json.dumps(dict(schema=units.CATALOG_SCHEMA, mathlib=mathlib, source=payload_source or source,
+                                   units={}, keys={}, marker=marker))
+            key = f"lean-report-catalog-v1-{identity}-{hashlib.sha256(data.encode()).hexdigest()}-{len(data)}-{source}"
+            blobs[key] = data
+            return dict(key=key, version=version, ref=ref, size_in_bytes=len(data))
+
+        newest = catalog(common, early, "early")
+        late_row = catalog(common, late, "late")
+        fresh = catalog(common, modern, "fresh base")
+        modern_row = catalog(specific, modern, "source-specific")
+        filler = catalog(common, "f" * 40, "unrequested")
+        legacy = [dict(late_row, ref="refs/pull/1/merge"), dict(late_row, version="untrusted"),
+                  dict(late_row, size_in_bytes=0), modern_row, newest, catalog(common, early, "older")]
+        legacy.extend([filler] * (1823 - len(legacy) - 1))
+        legacy.append(late_row)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            preload, fixture, trace = (root / name for name in ("fetch.mjs", "fixture.json", "trace.jsonl"))
+            preload.write_text("""
+import assert from 'node:assert/strict';
+import {appendFileSync, readFileSync} from 'node:fs';
+const {legacy, common, modern, specific, blobs, version, fault} = JSON.parse(readFileSync(process.env.REPORT_TEST_FIXTURE));
+const record = (...event) => appendFileSync(process.env.REPORT_TEST_TRACE, JSON.stringify(event) + '\\n');
+globalThis.fetch = async (url, options) => {
+  if (url.host === 'api.github.com') {
+    assert.equal(url.searchParams.get('ref'), 'refs/heads/dev');
+    assert.equal(url.searchParams.get('sort'), 'created_at');
+    assert.equal(url.searchParams.get('direction'), 'desc');
+    assert.equal(url.searchParams.get('per_page'), '100');
+    const prefix = url.searchParams.get('key');
+    const id = prefix.slice('lean-report-catalog-v1-'.length, -1);
+    const page = Number(url.searchParams.get('page'));
+    record('GET', id, page);
+    if (id === common && page === 2 && fault?.status) {
+      return new Response('private fixture body', {status: fault.status, headers: fault.headers});
+    }
+    if (id === common && page === 2 && fault?.malformed) return Response.json({actions_caches: ''});
+    const rows = id === common ? legacy : id === specific ? [modern] : [];
+    return Response.json({total_count: rows.length, actions_caches: rows.slice((page - 1) * 100, page * 100)});
+  }
+  if (url.host === 'results.test') {
+    assert.equal(url.pathname.split('/').at(-1), 'GetCacheEntryDownloadURL');
+    const {key, ...args} = JSON.parse(options.body);
+    assert.deepEqual(args, {version});
+    assert.ok(Object.hasOwn(blobs, key));
+    record('RPC', key);
+    if (key === fault?.evicted) return Response.json({ok: false});
+    return Response.json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/' + key});
+  }
+  assert.equal(url.host, 'blob.test');
+  const key = url.pathname.slice(1);
+  record('BLOB', key);
+  return new Response(key === fault?.corrupt ? 'corrupt' : blobs[key]);
+};
+""")
+            def snapshot(rows=legacy, **fault):
+                fixture.write_text(json.dumps(dict(legacy=rows, common=common, modern=modern_row, specific=specific,
+                                                   blobs=blobs, version=version, fault=fault)))
+                trace.write_text("")
+
+            def calls():
+                return [json.loads(line) for line in trace.read_text().splitlines()]
+
+            def common_pages():
+                return [row[2] for row in calls() if row[:2] == ["GET", common]]
+
+            def history():
+                return dict(units.read_historical_catalogs(root, str(bridge), mathlib, sources))
+
+            def read(source=None):
+                return units.read_catalog(root, str(bridge), mathlib, source=source, for_publication=True)
+
+            real_run = subprocess.run
+
+            def capture(command, **kwargs):
+                self.assertEqual(kwargs["timeout"], 120)
+                return real_run(command, capture_output=True, text=True, **kwargs)
+
+            with (patch.dict(os.environ, NODE_OPTIONS=f"--import={preload.as_uri()}",
+                             REPORT_TEST_FIXTURE=str(fixture), REPORT_TEST_TRACE=str(trace),
+                             GH_TOKEN="test-gh", ACTIONS_RUNTIME_TOKEN="test-runtime", ACTIONS_RESULTS_URL="https://results.test/",
+                             GITHUB_REPOSITORY=repo, GITHUB_REF=ref, GITHUB_REF_PROTECTED="true",
+                             GITHUB_WORKFLOW_REF=repo + "/.github/workflows/report-release-publish.yml@" + ref,
+                             STRATALINT_CACHE_WRITES="true", GITHUB_EVENT_NAME="workflow_dispatch"),
+                  patch.object(units.subprocess, "run", side_effect=capture)):
+                snapshot()
+                baseline = {source: data for source in sources if (data := read(source)) is not None}
+                self.assertEqual([row["marker"] for row in baseline.values()], ["early", "late", "source-specific"])
+                self.assertEqual(common_pages(), [1] + list(range(1, 20)) * 2)
+                self.assertEqual(len([row for row in calls() if row[0] == "GET"]), 43)
+                snapshot()
+                self.assertEqual(history(), baseline)
+                self.assertEqual(common_pages(), list(range(1, 20)))
+                self.assertEqual(len([row for row in calls() if row[0] == "GET"]), 23)
+                for operation in ("RPC", "BLOB"):
+                    self.assertCountEqual([key for op, key, *rest in calls() if op == operation],
+                                          [r["key"] for r in (newest, late_row, modern_row)])
+
+                snapshot([fresh, *legacy])
+                self.assertEqual(read()["marker"], "fresh base")
+                self.assertEqual(common_pages(), [1])
+
+                for status, headers, indicator in (
+                    (403, {}, "page 2)"),
+                    (403, {"x-ratelimit-remaining": "0"}, "x-ratelimit-remaining=0"),
+                    (429, {"retry-after": "60"}, "retry-after present"),
+                ):
+                    with self.subTest(status=status, indicator=indicator):
+                        snapshot(status=status, headers=headers)
+                        with self.assertRaises(subprocess.CalledProcessError) as failure:
+                            history()
+                        self.assertIn(f"HTTP {status}", failure.exception.stderr)
+                        self.assertIn(indicator, failure.exception.stderr)
+                        self.assertNotIn("private fixture body", failure.exception.stderr)
+                        self.assertEqual(common_pages(), [1, 2])
+                        self.assertEqual([key for op, key, *rest in calls() if op == "RPC"], [modern_row["key"]])
+
+                snapshot(malformed=True)
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    history()
+                self.assertIn("Invalid protected inventory page 2", failure.exception.stderr)
+
+                snapshot(evicted=newest["key"])
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    history()
+                self.assertIn("Listed protected catalog unavailable", failure.exception.stderr)
+                snapshot(corrupt=newest["key"])
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    history()
+                self.assertIn("differs from its protected digest or size", failure.exception.stderr)
+
+                invalid = catalog(common, early, "wrong source", payload_source=modern)
+                snapshot([invalid, *legacy])
+                with self.assertRaisesRegex(ValueError, "catalog differs from its protected source"):
+                    history()
+
+
 class InheritedUnitTests(unittest.TestCase):
     def setUp(self):
         self.source, self.origin, self.mathlib = ("a" * 40, "b" * 40, "c" * 40)
@@ -254,6 +492,8 @@ class InheritedUnitTests(unittest.TestCase):
         self.compiler.version.return_value = self.tag
         self.compiler.api.return_value = {"ref": "refs/tags/" + self.tag, "object": {"type": "commit", "sha": self.origin}}
         self.compiler.publication_layout.return_value = self.owner
+        self.historical = self.enterContext(patch.object(job.progress.report_units, "read_historical_catalogs",
+                                                       return_value=[(self.origin, self.catalog)]))
         self.read = self.enterContext(patch.object(job.progress.report_units, "read_catalog", return_value=self.catalog))
         self.origins = self.enterContext(patch.object(job.history, "seed_origins", return_value=dict.fromkeys(self.units, self.receipt)))
 
@@ -267,7 +507,7 @@ class InheritedUnitTests(unittest.TestCase):
         self.assertEqual(set(raw), {r["id"] for r in self.old.values()})
         self.assertEqual(self.origins.call_count, 2)
         self.compiler.publication_layout.assert_called_once()
-        self.read.assert_called_once_with(Path("/checkout"), "bridge", self.mathlib, source=self.origin, for_publication=True)
+        self.historical.assert_called_once_with(Path("/checkout"), "bridge", self.mathlib, [self.origin])
         self.assertEqual(rows[self.key]["members"], ["D.A"])
         self.assertEqual(rows[self.key]["compiler_receipt"], self.receipt)
         self.assertNotEqual(rows[self.key]["id"], self.old[self.key]["id"])
@@ -364,7 +604,7 @@ class InheritedUnitTests(unittest.TestCase):
         catalogs = []
         writes = []
         fail_after = 3
-        def addresses(remote, identities, *, units):
+        def addresses(remote, identities, *, units, read_page):
             remote._report_unit_listing = (0, None, dict(live))
             return {k: live[v] for k, v in identities.items() if v in live}
         def raw(_, modules, targets, official, names, remote, destination, kind, *, restored):
@@ -463,6 +703,7 @@ class MigrationTests(unittest.TestCase):
         self.observe = self.enterContext(patch.object(job.progress, "current_compilers", side_effect=current))
         self.extract = self.enterContext(patch.object(job.progress, "materialize", side_effect=AssertionError))
         self.enterContext(patch("lean_module_shards.verify_backend_hashes"))
+        self.enterContext(patch("restore_report_progress._report_traces", return_value=[]))
 
     def migrate(self, names):
         f = self.f

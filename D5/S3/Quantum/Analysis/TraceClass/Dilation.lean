@@ -58,6 +58,23 @@ theorem traceNorm_star_eq {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :
   apply le_antisymm (traceNorm_star_le hY)
   simpa only [star_star] using traceNorm_star_le (isTraceClass_star hY)
 
+/-- Taking the adjoint is a continuous real-linear map on trace-class operators. -/
+def traceClassAdjoint : TraceClass H →L[ℝ] TraceClass H :=
+  let L : TraceClass H →ₗ[ℝ] TraceClass H :=
+    { toFun := fun T => TraceClass.ofOperator (star T.1) (isTraceClass_star T.2)
+      map_add' := fun S T => Subtype.ext (star_add S.1 T.1)
+      map_smul' := fun c T => Subtype.ext (by
+        change star (c • T.1) = c • star T.1
+        simp) }
+  L.mkContinuous 1 (fun T => by
+    rw [one_mul, TraceClass.norm_eq_traceNorm, TraceClass.norm_eq_traceNorm]
+    exact (traceNorm_star_eq T.2).le)
+
+/-- The trace-class adjoint preserves the norm on the trace-class carrier. -/
+@[simp] theorem traceClassAdjoint_norm (T : TraceClass H) :
+    ‖traceClassAdjoint T‖ = ‖T‖ :=
+  traceNorm_star_eq T.2
+
 /-- The self-adjoint dilation on the Hilbert sum of two copies of the space is trace class
 and its trace norm counts both diagonal blocks of its absolute value. -/
 theorem traceClass_dilation {Y : H →L[ℂ] H} (hY : IsTraceClass Y) :

@@ -4,7 +4,67 @@
 
 Sharp norm rates for normalized spherical height descent through step size two.
 
-**Theorem 1.1 (Sharp norm rates and finite-arrival persistence).**
+**Definition 1.1 (Shifted height).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightRates.height`
+
+*Formalization.* `D5/S3/Geometry/Riemannian/SphericalHeightRates.height` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The shifted height of x relative to p is h = 1 + ⟨p,x⟩.
+
+**Definition 1.2 (Height update denominator).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightRates.stepDenom`
+
+*Formalization.* `D5/S3/Geometry/Riemannian/SphericalHeightRates.stepDenom` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The denominator D is √(1 + η²h(2 − h)).
+
+**Definition 1.3 (Height update numerator).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightRates.stepNumer`
+
+*Formalization.* `D5/S3/Geometry/Riemannian/SphericalHeightRates.stepNumer` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The numerator B is 1 − h + ηh(2 − h).
+
+**Theorem 1.4 (Exact height update).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightRates.height_step`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightRates.height_step` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For unit p and x and any real η, D ≥ 1 and the shifted height after one step is 1 − B/D.
+
+**Theorem 1.5 (Squared norm error from shifted height).**
+
+Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightRates.norm_sq_eq_twice_height`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Riemannian/SphericalHeightRates.norm_sq_eq_twice_height` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For unit p and x, the squared norm of x + p is twice the shifted height.
+
+**Theorem 1.6 (Sharp norm rates and finite-arrival persistence).**
 
 Lean statement: `D5/S3/Geometry/Riemannian/SphericalHeightRates.south_convergence_rates`
 
@@ -22,6 +82,11 @@ Unit norm is preserved by step_geometry, and tendsto_south gives convergence to 
 
 ## References
 
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightRates.height`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightRates.height_step`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightRates.norm_sq_eq_twice_height`
 - Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightRates.south_convergence_rates`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightRates.stepDenom`
+- Truth anchor: `D5/S3/Geometry/Riemannian/SphericalHeightRates.stepNumer`
 - Dependency: [D5/S3/Geometry/Riemannian/SphericalHeightBasin](SphericalHeightBasin.md)
 - Dependency: [D5/S3/Geometry/Riemannian/SphericalHeightRetraction](SphericalHeightRetraction.md)

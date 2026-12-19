@@ -8,7 +8,7 @@ internal sealed class ZhangTianSteinerTreeRadiusDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Eccentric/ZhangTianSteinerTreeRadius.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/zhangtian2025steinerradius");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/zhangtian2025steinerradius");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Terminal-cut averaging proves Zhang–Tian Conjecture 5.1 for every finite tree.",

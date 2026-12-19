@@ -95,6 +95,8 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
+            /Meta/report-publisher-facts/mise.toml
+            /Meta/source-tool-route/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -119,9 +121,8 @@ jobs:
           version: 2026.11.12
           working_directory: report-workflow/.config/mise/conf.d
           cache: false
-      - run: |
-          bash report-workflow/.github/scripts/install-report-tools.sh
-          bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
+      - id: report_readers
+        uses: ./report-workflow/.github/actions/lean-report-cache/readers
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -159,6 +160,7 @@ jobs:
         with:
           operation: coordinate
         env:
+          PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
           SOURCE: ${{ needs.pin.outputs.source }}

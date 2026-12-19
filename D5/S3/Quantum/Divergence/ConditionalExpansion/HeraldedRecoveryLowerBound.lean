@@ -9,6 +9,7 @@
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.Divergence.CompleteHockeyStickRefutation
 import D5.S3.Quantum.Divergence.ConditionalExpansion.HeraldedRecoveryUpperBound
+import D5.S3.Quantum.Foundation.Channels.KrausEffectTrace
 
 /-! A heralded recovery controls the conditional gap through the positive trace
 of its success and failure branches. -/
@@ -68,10 +69,8 @@ private theorem amplifyKraus_entry {A B R J : Type*} [Fintype A]
 private theorem trace_kraus {A B J : Type*} [Fintype A] [Fintype B]
     [Fintype J] (K : J → Matrix B A ℂ) (X : Matrix A A ℂ) :
     (MatrixMap.of_kraus K K X).trace = ((∑ j, (K j)ᴴ * K j) * X).trace := by
-  simp only [MatrixMap.of_kraus, LinearMap.sum_apply, LinearMap.coe_mk, AddHom.coe_mk,
-    Matrix.sum_mul, Matrix.trace_sum]
-  exact Finset.sum_congr rfl (fun j _ => by
-    rw [Matrix.trace_mul_comm (K j * X), ← Matrix.mul_assoc])
+  classical
+  exact MatrixMap.trace_of_kraus K K X
 
 private theorem ptr_amplifyKraus_entry {A B R J : Type*}
     [Fintype A] [Fintype B] [DecidableEq B]

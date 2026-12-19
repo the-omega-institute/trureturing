@@ -1,17 +1,17 @@
-# Scribe source 1ac2051fc55de15a4a67d35f393df1395c3b7c35
+# Scribe source 188c391b0a6c5b6e3dccd09df53f60fbfa3f3771
 [tools."http:trureturing-scribe-stage-a"]
-version = "0.1.0-alpha.1.pr.112"
+version = "0.1.0-alpha.1.pr.186"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-scribe-stage-a".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-a-v0.1.0-alpha.1.pr.112/trureturing-scribe-stage-a-linux-aarch64.tar.gz"
-checksum = "sha256:a46e82a8ed1bcc6f13f02e5a4c61715915fccd15dd61695cdfcab640b7229d9a"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-linux-aarch64.tar.gz"
+checksum = "sha256:b3b36a2e96afb527c5e973d1467b2927b40dc9916f3750881a6a25a5cdcc7b31"
 
 [tools."http:trureturing-scribe-stage-a".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-a-v0.1.0-alpha.1.pr.112/trureturing-scribe-stage-a-linux-x86_64.tar.gz"
-checksum = "sha256:0e1244b108450c0bf97adedda607b264adfb95dce4063281c069725f5cedef38"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-linux-x86_64.tar.gz"
+checksum = "sha256:d196d6fad9d26e59014a92aa7233efc7d9abb6f809ed3a63fed445a8c4077ecd"
 
 [tools."http:trureturing-scribe-stage-a".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-stage-a-v0.1.0-alpha.1.pr.112/trureturing-scribe-stage-a-macos-aarch64.tar.gz"
-checksum = "sha256:7cc0b5473e8e3a6832f929d2e4c7255ce15b36cc27e0567aceb22632c46dc9d6"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-research-briefs-v0.1.0-alpha.1.pr.186/trureturing-scribe-stage-split-macos-aarch64.tar.gz"
+checksum = "sha256:df980bc091f40f02a672a151071dbce23a5d5a156faffe0886c456f0f857b7ab"

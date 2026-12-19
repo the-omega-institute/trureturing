@@ -16,7 +16,9 @@ David M. Freeman, *Generalized Palindromic Continued Fractions*, arXiv:1604.0675
 
 > For $m\in\mathbb{N}$ and $A\in\mathbb{N}^{\mathbb{N}_0}$ an $m$-palindromic sequence that is not eventually periodic, we have $d_m([A])\leq1/\varphi$. Furthermore, for $r,s\in\mathbb{N}$ with $r\not=s$, we have $d_m([F(m,r,s)])=1/\varphi$.
 
-The first sentence is refuted. The separate Fibonacci equality remains open here. Section 6 defines $d_m$ as the upper limsup of the ratios of consecutive lengths in the complete increasing list of qualifying prefixes; it is not a lower limsup or the reciprocal of a forward-ratio limsup.
+The first sentence is refuted. The separate Fibonacci equality is proved for positive $m,r,s$ with $r\ne s$. [Fibonacci density proof](freeman-fibonacci-palindromic-density.md)
+
+Section 6 defines $d_m$ as the upper limsup of the ratios of consecutive lengths in the complete increasing list of qualifying prefixes; it is not a lower limsup or the reciprocal of a forward-ratio limsup.
 
 ### Statement echo
 
@@ -74,14 +76,15 @@ The checker covers 24 triples with $2\le m\le5$, $1\le r,s\le3$, $r\ne s$, scann
 2. **Proved, kernel-checked:** dense clusters of qualifying powers force upper limsup one, through `qualifying_pow`, `nth_successor_bound` and `limsup_nth_ratio_one`. The complete successor bound permits additional qualifying prefixes between the nominated lengths.
 3. **Computed:** the pinned experiment checks all 24 triples and complete prefix scans through encoded stage 4, with the command, exit code and script identity above. No infinite conclusion follows from this computation.
 4. **Open:** uniform Lean extension to every $m\ge2$ and every distinct positive $r,s$. The preregistration supplies a paper route; this module fixes $(m,r,s)=(2,2,3)$.
-5. **Open:** a liminf replacement, the separate Fibonacci equality and a sharper neighbouring classification.
+5. **Open:** a liminf replacement and a sharper neighbouring classification.
 6. **Open:** the journal-version formulation and exhaustive priority clearance. Literature completeness is `ASSUMED-UNVERIFIED`.
+7. **Proved:** the separate Fibonacci equality by `goldenDigit_density`. [Fibonacci density proof](freeman-fibonacci-palindromic-density.md)
 
 ### What the settlement shows
 
 **Proved in this module:** arbitrarily late clusters of qualifying powers, together with the actual-successor inequality, force the upper limsup to one. Large gaps between clusters do not change this conclusion. The aperiodicity argument uses separator digits rather than a finite period search. The failure is therefore in the asserted universal upper bound for the source's upper-limsup convention.
 
-**Proved in prose:** for any increasing positive length list, each consecutive ratio is at most one, so one is the sharp universal upper bound whenever such a density is defined. This is the nearest surviving upper bound. A liminf replacement is a different assertion and is open here. The independent Fibonacci equality is unchanged by this refutation. No source theorem relying on Conjecture 7.1 was identified in the inspected material; no such theorem is claimed settled by this module.
+**Proved in prose:** for any increasing positive length list, each consecutive ratio is at most one, so one is the sharp universal upper bound whenever such a density is defined. This is the nearest surviving upper bound. A liminf replacement is a different assertion and is open here. No source theorem relying on Conjecture 7.1 was identified in the inspected material; no such theorem is claimed settled by this module.
 
 ### Literature status
 
@@ -89,4 +92,4 @@ The preregistration's source and literature screen covers the arXiv v2 source, C
 
 ## ASSUMED-UNVERIFIED
 
-The journal full text was inaccessible in the source screen, so agreement with arXiv v2's upper-limsup convention is unverified. Freeman's later epicycloid paper was not read in full. Literature completeness and priority remain unverified. The uniform formal family, liminf replacement, Fibonacci equality and sharper classification remain open. Escape registration remains unfinished under #27283.
+The journal full text was inaccessible in the source screen, so agreement with arXiv v2's upper-limsup convention is unverified. Freeman's later epicycloid paper was not read in full. Literature completeness and priority remain unverified. The uniform formal family, liminf replacement and sharper classification remain open. Escape registration remains unfinished under #27283.

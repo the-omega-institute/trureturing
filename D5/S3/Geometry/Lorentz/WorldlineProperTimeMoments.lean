@@ -185,7 +185,7 @@ private theorem clock_tangent {u r : ℝ} (hu : 0 < u) (hu' : u < 1)
 
 open scoped RealInnerProductSpace
 
-private theorem direction [Nontrivial E] (m : E) :
+theorem direction [Nontrivial E] (m : E) :
     ∃ e : E, ‖e‖ = 1 ∧ ‖m‖ • e = m := by
   by_cases hm : m = 0
   · obtain ⟨v, hv⟩ := exists_ne (0 : E)

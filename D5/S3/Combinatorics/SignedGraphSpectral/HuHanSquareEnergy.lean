@@ -138,7 +138,7 @@ private def difference (u v : Fin n) : Fin n → ℝ :=
 private def nonedges (G : SimpleGraph (Fin n)) : Finset (Fin n × Fin n) :=
   univ.filter fun p => p.1 < p.2 ∧ ¬ G.Adj p.1 p.2
 
-private def foldNonedges (G : SimpleGraph (Fin n)) (X : Matrix (Fin n) (Fin n) ℝ) :
+def foldNonedges (G : SimpleGraph (Fin n)) (X : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   X ⊙ X + ∑ p ∈ nonedges G, (X p.1 p.2) ^ 2 •
     vecMulVec (difference p.1 p.2) (difference p.1 p.2)
@@ -153,7 +153,7 @@ private structure NormalizedBlocks (G : SimpleGraph (Fin n)) (X : Matrix (Fin n)
   fold_eq : foldNonedges G X =
     ∑ B ∈ blocks, (blockWeight B) ^ 2 • vecMulVec (indicator B) (indicator B)
 
-private def quadratic (M : Matrix (Fin n) (Fin n) ℝ) (h : Fin n → ℝ) : ℝ :=
+def quadratic (M : Matrix (Fin n) (Fin n) ℝ) (h : Fin n → ℝ) : ℝ :=
   h ⬝ᵥ (M *ᵥ h)
 
 private lemma quadratic_add (M N : Matrix (Fin n) (Fin n) ℝ) (h : Fin n → ℝ) :
@@ -181,7 +181,7 @@ private lemma dot_difference (u v : Fin n) (h : Fin n → ℝ) :
     h ⬝ᵥ difference u v = h u - h v := by
   simp [difference, dotProduct_sub]
 
-private lemma fold_quadratic (G : SimpleGraph (Fin n)) (X : Matrix (Fin n) (Fin n) ℝ)
+lemma fold_quadratic (G : SimpleGraph (Fin n)) (X : Matrix (Fin n) (Fin n) ℝ)
     (h : Fin n → ℝ) :
     quadratic (foldNonedges G X) h =
       quadratic (X ⊙ X) h + ∑ p ∈ nonedges G, (X p.1 p.2) ^ 2 * (h p.1 - h p.2) ^ 2 := by
@@ -241,7 +241,7 @@ private lemma weight_lt_one {B : Finset (Fin n)} (hB : 2 ≤ B.card) :
   rw [div_lt_iff₀ (by linarith : 0 < (B.card : ℝ)), one_mul]
   linarith
 
-private lemma fold_on_edge {G : SimpleGraph (Fin n)} (X : Matrix (Fin n) (Fin n) ℝ)
+lemma fold_on_edge {G : SimpleGraph (Fin n)} (X : Matrix (Fin n) (Fin n) ℝ)
     {u v : Fin n} (huv : G.Adj u v) : foldNonedges G X u v = (X u v) ^ 2 := by
   simp only [foldNonedges, Matrix.add_apply, Matrix.sum_apply, hadamard_apply, pow_two]
   suffices (∑ p ∈ nonedges G,
@@ -309,7 +309,7 @@ private lemma fold_nonedge_zero {G : SimpleGraph (Fin n)} {X : Matrix (Fin n) (F
     exact hOrdered v u hgt (fun h => ha h.symm)
 
 /-- The actual graph fold of a PSD matrix is supported DNN, the input to the Gram cut split. -/
-private theorem foldNonedges_supportedDNN (G : SimpleGraph (Fin n))
+theorem foldNonedges_supportedDNN (G : SimpleGraph (Fin n))
     {X : Matrix (Fin n) (Fin n) ℝ} (hX : X.PosSemidef) :
     Gram.SupportedDNN G (foldNonedges G X) := by
   refine ⟨fold_posSemidef G hX, fun u v => ?_, fun huv ha => fold_nonedge_zero hX huv ha⟩

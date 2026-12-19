@@ -8,6 +8,6 @@
   ],
   "api_timeout_seconds": 60,
   "watch_timeout_seconds": 4200,
-  "output_limit_bytes": 1048576,
+  "output_limit_bytes": 16777216,
   "gh_app": "gh-app"
 }

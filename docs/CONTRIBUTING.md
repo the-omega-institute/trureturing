@@ -365,14 +365,6 @@ Run the installed ReportSupervisor tests from the repository root. Append `TEST_
 make test-project TEST_PROJECT=tools/tests/StrataLint.ReportSupervisor.Tests/StrataLint.ReportSupervisor.Tests.csproj
 ```
 
-### Test the HeaderScript project
-
-Run the installed HeaderScript tests from the repository root. Append `TEST_FILTER=…` to select a case.
-
-```sh
-make test-project TEST_PROJECT=tools/tests/StrataLint.HeaderScript.Tests/StrataLint.HeaderScript.Tests.csproj
-```
-
 ### Test the InstructionContract project
 
 Run the installed InstructionContract tests from the repository root. Append `TEST_FILTER=…` to select a case.
@@ -666,13 +658,16 @@ make worktree KIND=governance NAME=first-docs BASE=upstream/dev DEST=../truretur
 cd ../trureturing-SESSION-ID
 ```
 
-This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+This creates `lane/governance/first-docs` and restores the locked .NET dependencies
+when the selected checkout contains `Meta/tools-release.json`.
 The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
 With `DEST`, selection is limited to that path. Without `DEST`, a compatible
 registered worktree can be selected elsewhere. A matching task branch can
 resume with existing changes. Reassigning a different branch requires a clean
 tree and the HEAD-age or stale-marker condition from §6.1. Set
-`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the contributor
+routes. When no route accepts the request, the pinned Chrono allocator handles
+it with the same destination, base and disk policy.
 
 Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
 commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
@@ -811,7 +806,7 @@ make lean LEAN_TARGETS=D5.S0.Conventions.WDigits
 The second command is a targeted Lean build; use your changed module. For harness
 iteration use `make check-fast` and the affected test project:
 
-For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.HeaderScript.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests`, `StrataLint.PlaybookScript.Tests`, `StrataLint.DeclaredTemplate.Tests`, `StrataLint.CliIntegration.Tests`, `StrataLint.LeanReportScript.Tests`, `StrataLint.WorktreeContract.Tests`, `Trureturing.Truth.Tests`, `StrataLint.LeanCacheScript.Tests`, `StrataLint.ArchitectureTests`, `StrataLint.WorkflowScript.Tests`, `StrataLint.Scribe.Tests`, `StrataLint.ScriptTests`, `StrataLint.Tests` or `StrataLint.Lean.Tests`, use the published project from the repository root.
+For `StrataLint.TestEvidence.Tests`, `StrataLint.Engineering.Tests`, `StrataLint.Configuration.Tests`, `StrataLint.Runtime.Tests`, `StrataLint.FileMap.Tests`, `StrataLint.RepositoryFileMap.Tests`, `StrataLint.RepositoryConfiguration.Tests`, `StrataLint.Rules.Tests`, `StrataLint.Engine.Tests`, `StrataLint.RepositoryContract.Tests`, `StrataLint.ResourceObservation.Tests`, `StrataLint.RepositoryTopology.Tests`, `StrataLint.ReportSupervisor.Tests`, `StrataLint.InstructionContract.Tests`, `StrataLint.Cache.Tests`, `StrataLint.Cache.Native.Tests`, `StrataLint.Cache.Release.Tests`, `StrataLint.PlaybookScript.Tests`, `StrataLint.DeclaredTemplate.Tests`, `StrataLint.CliIntegration.Tests`, `StrataLint.LeanReportScript.Tests`, `StrataLint.WorktreeContract.Tests`, `Trureturing.Truth.Tests`, `StrataLint.LeanCacheScript.Tests`, `StrataLint.ArchitectureTests`, `StrataLint.WorkflowScript.Tests`, `StrataLint.Scribe.Tests`, `StrataLint.ScriptTests`, `StrataLint.Tests` or `StrataLint.Lean.Tests`, use the published project from the repository root.
 
 ```sh
 make test-project TEST_PROJECT=tools/tests/<Project>/<Project>.csproj
@@ -926,6 +921,19 @@ non-draft PRs. A maintainer can merge the existing PR after review and required
 checks pass, or enable auto-merge after review. If a contributor without write
 access pushes a new head while auto-merge is enabled, GitHub disables it. A
 maintainer can enable it again after the new head is reviewed.
+
+For a non-interactive caller that only needs to open or reuse a PR, use the
+following command with Python 3.12 or newer available as `python3`.
+
+```sh
+make pr-open-only HEAD=YOUR-USERNAME:lane/governance/first-docs MESSAGE=pr.md
+```
+
+New PRs open as non-drafts. A matching PR, including a draft, can be returned
+with an `outcome` of `"existing"` and retains its current state. The JSON summary
+includes the PR number and observed head. The target returns after the open
+readback, without waiting for checks or requesting auto-merge.
+Use the exact head for the required-check verification below before merging.
 
 Arrange the applicable independent review and address failures in GitHub's
 required checks on the current PR head. Replace `123` with your PR number and

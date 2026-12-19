@@ -38,60 +38,24 @@ theorem survival_of_vanishing_overlaps (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : �
   let e := fun j : ℕ => (U.toLinearMap ^ j) v
   let T := monitoredStep U v
   let C := cyclicSpace U v
+  let F := orbitHead U v m
+  let L := survivingSpace U v m
+  let a := inner ℂ v (e m)
+  let w := T (e (m - 1))
+  have hdim : m < Module.finrank ℂ (cyclicSpace U v) := by omega
+  obtain ⟨enorm, eorth, hFC, hFd, Tapply, Tvorth, hmw, hwL, hwnz⟩ :=
+    orbit_head_geometry U v hv m hm hdim hvan
   have e0 : e 0 = v := rfl
-  have es (j : ℕ) : e (j + 1) = U (e j) := by
-    simp [e, pow_succ']
-  have enorm (j : ℕ) : ‖e j‖ = 1 := by
-    induction j with
-    | zero => rwa [e0]
-    | succ j ih => rwa [es, U.norm_map]
-  have emem (j : ℕ) : e j ∈ C := Submodule.subset_span ⟨j, rfl⟩
-  have eip (i k : ℕ) : inner ℂ (e i) (e (i + k)) = inner ℂ v (e k) := by
-    induction i with
-    | zero => rw [Nat.zero_add, e0]
-    | succ i ih => rw [show i + 1 + k = (i + k) + 1 by omega, es, es, U.inner_map_map, ih]
-  have eorth (i j : ℕ) (hi : i < j) (hj : j - i < m) :
-      inner ℂ (e i) (e j) = 0 := by
-    have he := eip i (j - i)
-    rw [show i + (j - i) = j by omega] at he
-    exact he.trans (hvan _ (by omega) hj)
-  let F := Submodule.span ℂ (Set.range fun i : Fin m => e i)
+  have es (j : ℕ) : e (j + 1) = U (e j) := by simp [e, pow_succ']
   have eF {j : ℕ} (hj : j < m) : e j ∈ F := Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩
   have vF : v ∈ F := e0 ▸ eF (by omega : 0 < m)
-  have hFC : F ≤ C := Submodule.span_le.2 (by rintro _ ⟨i, rfl⟩; exact emem i)
-  have hon : Orthonormal ℂ (fun i : Fin m => e i) := by
-    refine ⟨fun i => enorm i, ?_⟩
-    intro i j hij
-    have hn : i.val ≠ j.val := fun h => hij (Fin.ext h)
-    rcases lt_or_gt_of_ne hn with h | h
-    · exact eorth _ _ h (by have := j.isLt; omega)
-    · exact (inner_eq_zero_symm).mp (eorth _ _ h (by have := i.isLt; omega))
-  have hFd : Module.finrank ℂ F = m := by
-    rw [finrank_span_eq_card hon.linearIndependent, Fintype.card_fin]
-  let L := Fᗮ ⊓ C
   have hLd : Module.finrank ℂ L = 1 :=
     Submodule.finrank_add_inf_finrank_orthogonal' hFC (by simpa only [hFd] using hd)
-  have Tapply (x : E) : T x = U x - inner ℂ v (U x) • v := by
-    change U x - (ℂ ∙ v).starProjection (U x) = _
-    simp [Submodule.starProjection_singleton, hv]
-  have Tvorth (x : E) : inner ℂ v (T x) = 0 := by
-    have hvv : inner ℂ v v = 1 := by rw [inner_self_eq_norm_sq_to_K, hv]; norm_num
-    rw [Tapply, inner_sub_right, inner_smul_right, hvv, mul_one, sub_self]
-  have hnext (n : ℕ) :
-      monitoredHistory U v (n + 1) = T (monitoredHistory U v n) := by
+  have hhead := history_eq_iterate_before U v hv m hvan
+  have hnext (n : ℕ) : monitoredHistory U v (n + 1) = T (monitoredHistory U v n) := by
     simp [monitoredHistory, T, pow_succ', mul_apply_eq_comp]
-  have hhead (n : ℕ) (hn : n < m) : monitoredHistory U v n = e n := by
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [hnext, ih (by omega), Tapply, ← es, hvan _ (by omega) hn, zero_smul, sub_zero]
-  let a := inner ℂ v (e m)
-  let r := ‖a‖ ^ 2
-  let w := T (e (m - 1))
   have heend : e m = U (e (m - 1)) := by rw [← es, Nat.sub_add_cancel hm]
   have hw : w = e m - a • v := by rw [show w = T (e (m - 1)) from rfl, Tapply, ← heend]
-  have hmw : monitoredHistory U v m = w := by
-    rw [← Nat.sub_add_cancel hm, hnext, hhead _ (by omega)]
   have inL {x : E} (hx : x ∈ C) (ho : ∀ j : ℕ, j < m → inner ℂ (e j) x = 0) : x ∈ L := by
     refine ⟨?_, hx⟩
     apply (Submodule.mem_orthogonal F x).2
@@ -101,45 +65,7 @@ theorem survival_of_vanishing_overlaps (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : �
     | zero => simp
     | add y z _ _ hy hz => simp [inner_add_left, hy, hz]
     | smul b y _ hy => simp [inner_smul_left, hy]
-  have hwL : w ∈ L := by
-    refine inL (((cyclicStep U v) ⟨e (m - 1), emem _⟩).2) ?_
-    intro j hj
-    by_cases hz : j = 0
-    · rw [hz, e0]; exact Tvorth _
-    · have ho : inner ℂ (e j) v = 0 := by
-        rw [← e0]
-        exact (inner_eq_zero_symm).mp (eorth 0 j (by omega) (by omega))
-      rw [hw, inner_sub_right, inner_smul_right, eorth j m hj (by omega), ho]
-      simp
-  have hwnz : w ≠ 0 := by
-    intro hz
-    have hlast : e m ∈ F := by
-      have h := sub_eq_zero.mp (hw.symm.trans hz)
-      rw [h]
-      exact F.smul_mem _ vF
-    have hUF : Set.MapsTo U F F := by
-      intro x hx
-      induction hx using Submodule.span_induction with
-      | mem x hx =>
-        obtain ⟨i, rfl⟩ := hx
-        rw [← es]
-        rcases lt_or_eq_of_le (show i.val + 1 ≤ m by have := i.isLt; omega) with hi | hi
-        · exact eF hi
-        · rw [hi]; exact hlast
-      | zero => simp
-      | add x y _ _ hx hy => simpa using F.add_mem hx hy
-      | smul b x _ hx => simpa using F.smul_mem b hx
-    have hCF : C ≤ F := by
-      apply Submodule.span_le.2
-      rintro _ ⟨n, rfl⟩
-      change e n ∈ F
-      induction n with
-      | zero => rwa [e0]
-      | succ n ih => rw [es]; exact hUF ih
-    have hle := Submodule.finrank_mono hCF
-    change Module.finrank ℂ C ≤ Module.finrank ℂ F at hle
-    rw [show Module.finrank ℂ C = m + 1 from hd.symm, hFd] at hle
-    omega
+  let r := ‖a‖ ^ 2
   have hTwL : T w ∈ L := by
     apply inL (((cyclicStep U v) ⟨w, hwL.2⟩).2)
     change ∀ j < m, inner ℂ (e j) (T w) = 0
@@ -150,8 +76,7 @@ theorem survival_of_vanishing_overlaps (U : E ≃ₗᵢ[ℂ] E) (v : E) (hv : �
         rw [← e0]
         exact (inner_eq_zero_symm).mp (eorth 0 j (by omega) (by omega))
       rw [Tapply, inner_sub_right, inner_smul_right, ho, mul_zero, sub_zero]
-      rw [← Nat.sub_add_cancel (show 1 ≤ j by omega), es, U.inner_map_map]
-      exact (Submodule.mem_orthogonal F w).mp hwL.1 _ (eF (by omega))
+      exact shift_inner_eq_zero U v m hwL hj hz
   have hline : (ℂ ∙ w) = L :=
     Submodule.eq_of_le_of_finrank_le ((Submodule.span_singleton_le_iff_mem w L).2 hwL)
       (by rw [hLd, finrank_span_singleton hwnz])

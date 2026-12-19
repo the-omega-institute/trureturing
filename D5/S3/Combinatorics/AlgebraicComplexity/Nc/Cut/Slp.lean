@@ -14,6 +14,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
 import Mathlib
+import OmegaMath.Computability.StraightLine
 
 set_option autoImplicit false
 
@@ -30,7 +31,6 @@ variable {Inp ι : Type} {D : ℕ}
 
 /-- One step of a straight-line program with input coordinates `inp`. -/
 def IsSlpStep (inp : ι → Inp → Fin D) (fn : ℕ → Inp → Fin D) (k : ℕ) : Prop :=
-  (∃ i, fn k = inp i) ∨ (∃ c, fn k = fun _ => c) ∨
-    ∃ i < k, ∃ j < k, ∃ φ : Fin D → Fin D → Fin D, ∀ x, fn k x = φ (fn i x) (fn j x)
+  Omega.StraightLine.IsSlpStep inp fn k
 
 end Nc.Cut

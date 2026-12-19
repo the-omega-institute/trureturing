@@ -34,6 +34,8 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
             /Meta/analysis-toolchain/mise.toml
+            /Meta/report-publisher-facts/mise.toml
+            /Meta/source-tool-route/mise.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/scripts/install-report-tools.sh
@@ -59,8 +61,8 @@ jobs:
           REPORT_BACKFILL_MINUTES: ${{ inputs.timeout_minutes }}
         run: |
           echo "STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=$((REPORT_BACKFILL_MINUTES * 60))" >> "$GITHUB_ENV"
-          bash build/report-workflow/.github/scripts/install-report-tools.sh
-          bash build/report-workflow/.github/scripts/install-release-tools.sh --transport-only
+      - id: report_readers
+        uses: ./build/report-workflow/.github/actions/lean-report-cache/readers
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -87,6 +89,7 @@ jobs:
         with:
           operation: backfill
         env:
+          PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           SOURCE: ${{ inputs.source }}
