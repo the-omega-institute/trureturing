@@ -200,11 +200,11 @@ noncomputable def fullMetricFiberEquiv {ι : Type*}
     {t : ℝ // detAt x y b u w v t = D} ≃
       {q : ℝ × ℝ × ℝ //
         (∀ i, intensity q.1 q.2.1 q.2.2 (c i) = intensity x y b (c i)) ∧
-          q.2.2-q.1^2-q.2.1^2 = D} := by
+          q.2.2 - (q.1^2 + q.2.1^2) = D} := by
   let f : {t : ℝ // detAt x y b u w v t = D} →
       {q : ℝ × ℝ × ℝ //
         (∀ i, intensity q.1 q.2.1 q.2.2 (c i) = intensity x y b (c i)) ∧
-          q.2.2-q.1^2-q.2.1^2 = D} := fun t =>
+          q.2.2 - (q.1^2 + q.2.1^2) = D} := fun t =>
     ⟨(x+t*u, y+t*w, b+t*v),
       fun i => intensity_along_line x y b u w v t (c i) (hi i), t.property⟩
   apply Equiv.ofBijective f
