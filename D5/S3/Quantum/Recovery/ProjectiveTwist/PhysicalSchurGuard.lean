@@ -129,16 +129,18 @@ theorem raw_physical_iff_guard (G : ι → ι → ℂ) (p q : ι) (a c : ℝ)
     RawPhysical G ↔ RawGuard G p q a c :=
   ⟨raw_guard_necessary G p q a c hA hC,raw_guard_sufficient G p q a c ha hminor⟩
 
-/-- For Hermitian raw data, anchor rows vanish algebraically after
-clearing denominators, so the check is just the complementary block. -/
-theorem raw_guard_iff_complement (G : ι → ι → ℂ) (p q : ι) (a c : ℝ)
+/-- With a positive anchor and minor, the complementary block determines
+whether a Hermitian raw table admits a two-spinor realization. -/
+theorem raw_physical_iff_complement (G : ι → ι → ℂ) (p q : ι) (a c : ℝ)
     (hA : G p p = (a:ℂ)) (hC : G q q = (c:ℂ))
+    (hpos : 0 < a) (hminor : 0 < rawMinor G p q a c)
     (hh : ∀ i j, star (G i j) = G j i) :
-    RawGuard G p q a c ↔
+    RawPhysical G ↔
       ∀ i j, i ≠ p → i ≠ q → j ≠ p → j ≠ q →
         (a:ℂ) * (rawMinor G p q a c : ℂ) * G i j =
           (rawMinor G p q a c : ℂ) * (star (G p i) * G p j) +
             star (rawRem G p q a i) * rawRem G p q a j := by
+  rw [raw_physical_iff_guard G p q a c hA hC hpos hminor]
   let d : ℂ := (rawMinor G p q a c : ℂ)
   let R (i j : ι) : Prop :=
     (a:ℂ) * d * G i j = d * (star (G p i) * G p j) +
