@@ -8,9 +8,12 @@
 
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Order.Fin.Tuple
+import Mathlib.Topology.Algebra.Polynomial
 
 /-! # The location of a truncated-power maximum -/
 
@@ -28,6 +31,21 @@ def denominator {n : ℕ} (c : Fin (n + 1) → ℝ) (i : Fin (n + 1)) : ℝ :=
 and its normalized derivative uses exponent `n - 2`. -/
 def profile {n : ℕ} (c : Fin (n + 1) → ℝ) (p : ℕ) (x : ℝ) : ℝ :=
   (-1 : ℝ) ^ n * ∑ i, max (x - c i) 0 ^ p / denominator c i
+
+/-- Evaluate the signed sum at a knot using only terms from earlier knots. -/
+def knotScore {n : ℕ} (c : Fin (n + 1) → ℝ) (p : ℕ) (j : Fin (n + 1)) : ℝ :=
+  (-1 : ℝ) ^ n * ∑ i ∈ univ.filter (· < j), (c j - c i) ^ p / denominator c i
+
+private theorem profile_at_knot {n p : ℕ} {c : Fin (n + 1) → ℝ}
+    (hc : StrictMono c) (hp : p ≠ 0) (j : Fin (n + 1)) :
+    profile c p (c j) = knotScore c p j := by
+  unfold profile knotScore
+  rw [sum_filter]
+  congr 1
+  refine sum_congr rfl fun i _ => ?_
+  by_cases hi : i < j
+  · simp [hi, max_eq_left (sub_nonneg.mpr (hc hi).le)]
+  · simp [hi, max_eq_right (sub_nonpos.mpr (hc.monotone (le_of_not_gt hi))), zero_pow hp]
 
 private theorem hasDerivAt_truncated_power (a x : ℝ) (p : ℕ) :
     HasDerivAt (fun t => max (t - a) 0 ^ (p + 2))
@@ -191,6 +209,262 @@ private theorem right_sign {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono 
   exact neg_neg_of_pos (div_pos (pow_pos (sub_pos.mpr h₁) _) (right_denom_pos hc))
 
 
+private theorem gap_point_injective {N : ℕ} {c : Fin (N + 1) → ℝ} (hc : StrictMono c)
+    {s : Finset (Fin N)} {r : s → ℝ}
+    (hr : ∀ j : s, r j ∈ Ioo (c j.val.castSucc) (c j.val.succ)) : Function.Injective r := by
+  intro i j hij
+  apply Subtype.ext
+  rcases lt_trichotomy i.val j.val with h | h | h
+  · have hle : i.val.succ ≤ j.val.castSucc := Nat.succ_le_of_lt h
+    exact ((hr i).2.trans_le ((hc.monotone hle).trans (hr j).1.le)).ne hij |>.elim
+  · exact h
+  · have hle : j.val.succ ≤ i.val.castSucc := Nat.succ_le_of_lt h
+    exact ((hr j).2.trans_le ((hc.monotone hle).trans (hr i).1.le)).ne hij.symm |>.elim
+
+-- The interpolant of the step data has full degree. A lower degree would give
+-- too many derivative roots from the gaps where the step data agree.
+private theorem prefix_weight_ne_zero {N : ℕ} {c : Fin (N + 1) → ℝ} (hc : StrictMono c)
+    (j : Fin N) : (∑ i ∈ univ.filter (· ≤ j.castSucc), (denominator c i)⁻¹) ≠ 0 := by
+  classical
+  let v (i : Fin (N + 1)) : ℝ := if i ≤ j.castSucc then 1 else 0
+  let P := Lagrange.interpolate univ c v
+  have hdeg : P.degree < ↑(#(univ : Finset (Fin (N + 1)))) :=
+    Lagrange.degree_interpolate_lt v hc.injective.injOn
+  have he (i) : P.eval (c i) = v i :=
+    Lagrange.eval_interpolate_at_node v hc.injective.injOn (mem_univ i)
+  have hcoeff : P.coeff N = ∑ i ∈ univ.filter (· ≤ j.castSucc), (denominator c i)⁻¹ := by
+    have h := Lagrange.coeff_eq_sum hc.injective.injOn hdeg
+    rw [card_univ, Fintype.card_fin, Nat.add_sub_cancel] at h
+    simpa only [he, v, denominator, sum_filter, ite_div, one_div, zero_div] using h
+  have hl : P.eval (c j.castSucc) = 1 := by simp [he, v]
+  have hu : P.eval (c j.succ) = 0 := by simp [he, v, Fin.le_def]
+  have hP' : P.derivative ≠ 0 := by
+    intro h
+    have hconst := eq_C_of_derivative_eq_zero h
+    rw [hconst, eval_C] at hl hu
+    exact one_ne_zero (hl.symm.trans hu)
+  have hP : P ≠ 0 := by
+    intro h
+    simp [h] at hl
+  have hn : P.natDegree < N + 1 := by
+    rw [card_univ, Fintype.card_fin] at hdeg
+    exact (natDegree_lt_iff_degree_lt hP).mpr hdeg
+  intro hzero
+  have hPn : P.natDegree < N := by
+    apply lt_of_le_of_ne (Nat.le_of_lt_succ hn)
+    intro heq
+    exact (leadingCoeff_ne_zero.mpr hP) (by rw [leadingCoeff, heq, hcoeff, hzero])
+  let s := (univ : Finset (Fin N)).erase j
+  have hR (k : s) : ∃ r ∈ Ioo (c k.val.castSucc) (c k.val.succ),
+      P.derivative.eval r = 0 := by
+    have hkj : k.val ≠ j := (mem_erase.mp k.property).1
+    have heq : v k.val.castSucc = v k.val.succ := by
+      rcases lt_or_gt_of_ne hkj with h | h
+      · have h₁ : k.val.castSucc ≤ j.castSucc := (le_of_lt h : k.val ≤ j)
+        have h₂ : k.val.succ ≤ j.castSucc := Nat.succ_le_of_lt h
+        simp [v, h₁, h₂]
+      · have h₁ : ¬k.val.castSucc ≤ j.castSucc := (not_le.mpr h : ¬ k.val ≤ j)
+        have h₂ : ¬k.val.succ ≤ j.castSucc := by
+          change ¬ k.val.val + 1 ≤ j.val
+          exact fun hle => h₁ ((Nat.le_succ _).trans hle)
+        simp [v, h₁, h₂]
+    exact exists_hasDerivAt_eq_zero (hc (by simp [Fin.lt_def]))
+      P.continuous.continuousOn (by rw [he, he, heq]) (fun x _ => P.hasDerivAt x)
+  choose r hr hr0 using hR
+  let roots := P.derivative.roots.toFinset
+  have hcard : s.card ≤ roots.card := by
+    apply card_le_card_of_injective (f := fun k => ⟨r k, ?_⟩)
+    · exact fun i j hij => gap_point_injective hc hr (congrArg Subtype.val hij)
+    · exact Multiset.mem_toFinset.mpr ((mem_roots hP').mpr (hr0 k))
+  have hs : s.card = N - 1 := by simp [s]
+  have hbound : roots.card ≤ P.derivative.natDegree :=
+    (Multiset.toFinset_card_le P.derivative.roots).trans (card_roots' _)
+  have hder := natDegree_derivative_lt (derivative_ne_zero.mp hP')
+  omega
+
+private theorem profile_one_affine {N : ℕ} {c : Fin (N + 1) → ℝ} (hc : StrictMono c)
+    (j : Fin N) {x y : ℝ} (hx : x ∈ Icc (c j.castSucc) (c j.succ))
+    (hy : y ∈ Icc (c j.castSucc) (c j.succ)) :
+    profile c 1 y - profile c 1 x =
+      (-1 : ℝ) ^ N * ((y - x) * ∑ i ∈ univ.filter (· ≤ j.castSucc), (denominator c i)⁻¹) := by
+  unfold profile
+  rw [← mul_sub, ← sum_sub_distrib]
+  congr 1
+  rw [mul_sum, sum_filter]
+  refine sum_congr rfl fun i _ => ?_
+  by_cases hi : i ≤ j.castSucc
+  · rw [ite_eq_left hi, pow_one, pow_one,
+      max_eq_left (sub_nonneg.mpr ((hc.monotone hi).trans hy.1)),
+      max_eq_left (sub_nonneg.mpr ((hc.monotone hi).trans hx.1)), ← sub_div, div_eq_mul_inv]
+    ring
+  · have hji : j.succ ≤ i := Nat.succ_le_of_lt (lt_of_not_ge hi)
+    rw [ite_eq_right hi, pow_one, pow_one,
+      max_eq_right (sub_nonpos.mpr (hy.2.trans (hc.monotone hji))),
+      max_eq_right (sub_nonpos.mpr (hx.2.trans (hc.monotone hji))), sub_self]
+
+private theorem profile_one_injOn {N : ℕ} {c : Fin (N + 1) → ℝ} (hc : StrictMono c) (j : Fin N) :
+    Set.InjOn (profile c 1) (Icc (c j.castSucc) (c j.succ)) := by
+  intro x hx y hy he
+  have h := profile_one_affine hc j hx hy
+  rw [he, sub_self] at h
+  rcases mul_eq_zero.mp h.symm with h₁ | h₁
+  · exact (pow_ne_zero _ (by norm_num) h₁).elim
+  rcases mul_eq_zero.mp h₁ with h₂ | h₂
+  · exact (sub_eq_zero.mp h₂).symm
+  · exact (prefix_weight_ne_zero hc j h₂).elim
+
+-- Map each zero to the last knot at or to its left. The first and final
+-- cells have no interior zeros, since their exterior endpoint is already zero.
+private theorem profile_one_zero_bound {m k : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c)
+    {r : Fin k → ℝ} (hr : Function.Injective r)
+    (hs : ∀ i, r i ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧ profile c 1 (r i) = 0) :
+    k ≤ m + 1 := by
+  classical
+  have hcell (i : Fin k) : ∃ j : Fin (m + 3), j.val ≠ 0 ∧ j.val < m + 2 ∧
+      r i ∈ Icc (c j.castSucc) (c j.succ) := by
+    obtain ⟨hx, hzero⟩ := hs i
+    let s := univ.filter fun l => c l ≤ r i
+    have hs' : s.Nonempty := ⟨0, by simp [s, hx.1.le]⟩
+    let l := s.max' hs'
+    have hl : c l ≤ r i := (mem_filter.mp (s.max'_mem hs')).2
+    have hlt : l.val < m + 3 := by
+      have hn : l ≠ Fin.last (m + 3) := fun he => hx.2.not_ge (he ▸ hl)
+      exact lt_of_le_of_ne (Nat.le_of_lt_succ l.isLt) (fun h => hn (Fin.ext h))
+    let j : Fin (m + 3) := ⟨l.val, hlt⟩
+    have hj : j.castSucc = l := Fin.ext rfl
+    have hupper : r i < c j.succ := by
+      by_contra! h
+      have hle : j.succ ≤ l := s.le_max' _ (by simp [s, h])
+      rw [← hj] at hle
+      simp [Fin.le_def] at hle
+    have hmem : r i ∈ Icc (c j.castSucc) (c j.succ) := ⟨hj ▸ hl, hupper.le⟩
+    refine ⟨j, ?_, ?_, hmem⟩
+    · intro hz
+      have he : j.castSucc = 0 := Fin.ext hz
+      have hfirst : c 0 ∈ Icc (c j.castSucc) (c j.succ) := by
+        rw [he]
+        exact ⟨le_rfl, hc.monotone (Fin.zero_le _)⟩
+      have h := profile_one_injOn hc j hmem hfirst
+        (hzero.trans (profile_eq_zero_of_le_first hc one_ne_zero le_rfl).symm)
+      exact hx.1.ne h.symm
+    · by_contra! h
+      have he : j.succ = Fin.last (m + 3) := Fin.ext (by
+        change j.val + 1 = m + 3
+        have := j.isLt
+        omega)
+      have hlast : c (Fin.last (m + 3)) ∈ Icc (c j.castSucc) (c j.succ) := by
+        rw [← he]
+        exact ⟨hc.monotone (by simp [Fin.le_def]), le_rfl⟩
+      have h' := profile_one_injOn hc j hmem hlast
+        (hzero.trans (profile_eq_zero_of_last_le hc (by omega) le_rfl).symm)
+      exact hx.2.ne h'
+  choose j hj₀ hj₁ hj using hcell
+  let g (i : Fin k) : Fin (m + 1) := ⟨(j i).val - 1, by have := hj₁ i; omega⟩
+  have hg : Function.Injective g := by
+    intro i i' he
+    have hval := congrArg Fin.val he
+    change (j i).val - 1 = (j i').val - 1 at hval
+    have hj' : j i = j i' := Fin.ext (by have := hj₀ i; have := hj₀ i'; omega)
+    apply hr
+    exact profile_one_injOn hc (j i) (hj i) (hj' ▸ hj i') ((hs i).2.trans (hs i').2.symm)
+  simpa using Fintype.card_le_of_injective g hg
+
+private theorem rolle_step {k : ℕ} {f g : ℝ → ℝ} {a b : ℝ}
+    (hfc : Continuous f) (hfg : ∀ x, HasDerivAt f (g x) x) (ha : f a = 0) (hb : f b = 0)
+    {r : Fin (k + 1) → ℝ} (hr : StrictMono r)
+    (hs : ∀ i, r i ∈ Ioo a b ∧ f (r i) = 0) :
+    ∃ s : Fin (k + 2) → ℝ, StrictMono s ∧ ∀ i, s i ∈ Ioo a b ∧ g (s i) = 0 := by
+  let q : Fin (k + 3) → ℝ := Fin.snoc (Fin.cons (α := fun _ => ℝ) a r) b
+  have hcast (i : Fin (k + 2)) : q i.castSucc = Fin.cons (α := fun _ => ℝ) a r i := by
+    simp only [q, Fin.snoc_castSucc]
+  have hlast : q (Fin.last (k + 2)) = b := by simp only [q, Fin.snoc_last]
+  have hqc : StrictMono (Fin.cons (α := fun _ => ℝ) a r) := Fin.strictMono_cons.mpr ⟨fun i => (hs i).1.1, hr⟩
+  have hq : StrictMono q := by
+    intro i j hij
+    induction j using Fin.lastCases with
+    | last =>
+      have hi : i ≠ Fin.last (k + 2) := hij.ne
+      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr hi
+      rw [hcast, hlast]
+      induction i using Fin.cases with
+      | zero => exact ((hs 0).1.1).trans (hs 0).1.2
+      | succ i => exact (hs i).1.2
+    | cast j =>
+      have hi : i ≠ Fin.last (k + 2) := (hij.trans_le (Fin.le_last _)).ne
+      obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr hi
+      rw [hcast, hcast]
+      exact hqc (show i < j from hij)
+  have hzero (i) : f (q i) = 0 := by
+    induction i using Fin.lastCases with
+    | last => rw [hlast, hb]
+    | cast i =>
+      rw [hcast]
+      induction i using Fin.cases with
+      | zero => exact ha
+      | succ i => exact (hs i).2
+  have hR (i : Fin (k + 2)) : ∃ x ∈ Ioo (q i.castSucc) (q i.succ), g x = 0 :=
+    exists_hasDerivAt_eq_zero (hq (by simp [Fin.lt_def])) hfc.continuousOn
+      ((hzero _).trans (hzero _).symm) (fun x _ => hfg x)
+  choose s hs' hs0 using hR
+  have hqa : q 0 = a := by simp [q]
+  have hqb : q (Fin.last (k + 2)) = b := by simp [q]
+  refine ⟨s, ?_, fun i => ⟨⟨?_, ?_⟩, hs0 i⟩⟩
+  · intro i j h
+    exact (hs' i).2.trans_le
+      ((hq.monotone (show i.succ ≤ j.castSucc from Nat.succ_le_of_lt h)).trans (hs' j).1.le)
+  · rw [← hqa]
+    exact (hq.monotone (Fin.zero_le _)).trans_lt (hs' i).1
+  · rw [← hqb]
+    exact (hs' i).2.trans_le (hq.monotone (Fin.le_last _))
+
+private theorem profile_iterate_rolle {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c)
+    {p k : ℕ} (hp : p + 1 < m + 3) (r : Fin (k + 1) → ℝ) (hr : StrictMono r)
+    (hz : ∀ i, r i ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧ profile c (p + 1) (r i) = 0) :
+    ∃ s : Fin (k + 1 + p) → ℝ, StrictMono s ∧
+      ∀ i, s i ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧ profile c 1 (s i) = 0 := by
+  induction p generalizing k with
+  | zero => exact ⟨r, hr, hz⟩
+  | succ p ih =>
+    obtain ⟨s, hmono, hs⟩ := rolle_step (profile_continuous c (p + 2))
+      (profile_hasDerivAt c p) (profile_eq_zero_of_le_first hc (by omega) le_rfl)
+      (profile_eq_zero_of_last_le hc hp le_rfl) hr hz
+    have hs' (i) : s i ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧ profile c (p + 1) (s i) = 0 :=
+      ⟨(hs i).1, (mul_eq_zero.mp (hs i).2).resolve_left (by positivity)⟩
+    rw [show k + 1 + (p + 1) = k + 2 + p by omega]
+    exact ih (by omega) s hmono hs'
+
+private theorem profile_unique_zero {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c) :
+    ∃! z ∈ Ioo (c 0) (c (Fin.last (m + 3))), profile c (m + 1) z = 0 := by
+  let k : Fin (m + 4) := (Fin.last (m + 2)).castSucc
+  have h₀ : c 0 < c 1 := hc (by simp)
+  have h₁ : c 1 < c k := hc (by simp [k, Fin.lt_def])
+  have h₂ : c k < c (Fin.last (m + 3)) := hc (by simp [k, Fin.lt_def])
+  have ha := left_sign hc h₀ le_rfl
+  have hb := right_sign hc le_rfl h₂
+  obtain ⟨z, hz, hz0⟩ := intermediate_value_Icc' h₁.le
+    (profile_continuous c (m + 1)).continuousOn (show 0 ∈ Set.Icc _ _ from ⟨hb.le, ha.le⟩)
+  have hzi : z ∈ Ioo (c 0) (c (Fin.last (m + 3))) :=
+    ⟨h₀.trans_le hz.1, hz.2.trans_lt h₂⟩
+  have not_two {x y : ℝ} (hxy : x < y)
+      (hx : x ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧ profile c (m + 1) x = 0)
+      (hy : y ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧ profile c (m + 1) y = 0) : False := by
+    let r : Fin 2 → ℝ := Fin.cons x (fun _ => y)
+    have hr : StrictMono r := Fin.strictMono_cons.mpr ⟨fun _ => hxy, fun i j h =>
+      (h.ne (Subsingleton.elim i j)).elim⟩
+    have hs (i : Fin 2) : r i ∈ Ioo (c 0) (c (Fin.last (m + 3))) ∧
+        profile c (m + 1) (r i) = 0 := by
+      induction i using Fin.cases with
+      | zero => exact hx
+      | succ i => exact hy
+    obtain ⟨s, hsm, hsz⟩ := profile_iterate_rolle hc (by omega) r hr hs
+    have hbound := profile_one_zero_bound hc hsm.injective hsz
+    omega
+  refine ⟨z, ⟨hzi, hz0⟩, fun x hx => ?_⟩
+  rcases lt_trichotomy x z with h | h | h
+  · exact (not_two h hx ⟨hzi, hz0⟩).elim
+  · exact h
+  · exact (not_two h ⟨hzi, hz0⟩ hx).elim
+
 private theorem interior_signs {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c)
     {z : ℝ} (hz : z ∈ Ioo (c 0) (c (Fin.last (m + 3))))
     (hzero : profile c (m + 1) z = 0)
@@ -294,20 +568,22 @@ private theorem global_maximum {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictM
   · exact hinc ⟨h.le, h''.le⟩ (right_mem_Icc.mpr hz.1.le) h''
   · exact hdec (left_mem_Icc.mpr hz.2.le) ⟨h''.le, h'.le⟩ h''
 
-/-- A zero of the normalized derivative decides an exact knot hit or a unique
-adjacent positive-to-negative pair, and gives the strict global maximizer. -/
-theorem knot_decision {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c)
-    (hunique : ∃! z ∈ Ioo (c 0) (c (Fin.last (m + 3))), profile c (m + 1) z = 0) :
+/-- The normalized derivative has one interior zero, the strict global maximizer.
+At the knots, the scores decide an exact hit or a unique adjacent positive-to-negative pair. -/
+theorem knot_decision {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c) :
+    (∀ x, HasDerivAt (profile c (m + 2)) ((↑(m + 2) : ℝ) * profile c (m + 1) x) x) ∧
+    (∀ j, profile c (m + 1) (c j) = knotScore c (m + 1) j) ∧
     ∃ z ∈ Ioo (c 1) (c (Fin.last (m + 2)).castSucc),
       (∀ x : ℝ, x ≠ z → profile c (m + 2) x < profile c (m + 2) z) ∧
       (∀ x ∈ Ioo (c 0) (c (Fin.last (m + 3))),
         (0 < profile c (m + 1) x ↔ x < z) ∧
         (profile c (m + 1) x = 0 ↔ x = z) ∧
         (profile c (m + 1) x < 0 ↔ z < x)) ∧
-      ((∃! i : Fin (m + 4), i ≠ 0 ∧ i ≠ Fin.last (m + 3) ∧ profile c (m + 1) (c i) = 0) ∨
-        (∃! j : Fin (m + 3), 0 < profile c (m + 1) (c j.castSucc) ∧
-          profile c (m + 1) (c j.succ) < 0)) := by
-  obtain ⟨z, ⟨hz, hzero⟩, hunique⟩ := hunique
+      ((∃! i : Fin (m + 4), i ≠ 0 ∧ i ≠ Fin.last (m + 3) ∧ knotScore c (m + 1) i = 0) ∨
+        (∃! j : Fin (m + 3), 0 < knotScore c (m + 1) j.castSucc ∧
+          knotScore c (m + 1) j.succ < 0)) := by
+  refine ⟨profile_hasDerivAt c m, profile_at_knot hc (by omega), ?_⟩
+  obtain ⟨z, ⟨hz, hzero⟩, hunique⟩ := profile_unique_zero hc
   have hs := interior_signs hc hz hzero (fun x hx he => hunique x ⟨hx, he⟩)
   let k : Fin (m + 4) := (Fin.last (m + 2)).castSucc
   have h1 : c 1 ∈ Ioo (c 0) (c (Fin.last (m + 3))) := by
@@ -321,6 +597,7 @@ theorem knot_decision {m : ℕ} {c : Fin (m + 4) → ℝ} (hc : StrictMono c)
   have hmem (i : Fin (m + 4)) (h₀ : i ≠ 0) (h₁ : i ≠ Fin.last (m + 3)) :
       c i ∈ Ioo (c 0) (c (Fin.last (m + 3))) :=
     ⟨hc (Fin.pos_iff_ne_zero.mpr h₀), hc (lt_of_le_of_ne (Fin.le_last _) h₁)⟩
+  simp_rw [← profile_at_knot hc (by omega : m + 1 ≠ 0)]
   by_cases he : ∃ i, c i = z
   · obtain ⟨i, hi⟩ := he
     have hi0 : i ≠ 0 := fun e => hz.1.ne (e ▸ hi)
