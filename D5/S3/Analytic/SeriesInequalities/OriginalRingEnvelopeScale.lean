@@ -708,7 +708,7 @@ private lemma weight_product {N K L t i k : ℕ} (hLK : L ≤ K)
     simp [weight, hKi, hzR]
 
 /-- Successive Bernstein elevations have exactly the direct coefficients. -/
-private lemma lift_compose {N K L t : ℕ} (hLK : L ≤ K) (hKN : K ≤ N)
+lemma lift_compose {N K L t : ℕ} (hLK : L ≤ K) (hKN : K ≤ N)
     (ht : t ≤ N) (v : ℕ → ℝ) :
     lift N K t (fun i => lift K L i v) = lift N L t v := by
   have htri :

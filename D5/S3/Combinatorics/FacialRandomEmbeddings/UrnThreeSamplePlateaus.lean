@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: The exact rational urn-mixture optimum has unbounded consecutive-size plateaus, certified by Pell knots and deletion. -/
+import D5.S3.Analytic.SeriesInequalities.OriginalRingEnvelopeScale
 import D5.S3.Combinatorics.FacialRandomEmbeddings.UrnStrictConvexity
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Data.Nat.Factorial.Basic
@@ -243,16 +244,143 @@ theorem hull_supporting (n k : ℕ) (hn : 3≤n) (hk : 2<k) (hs : k<n)
     exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos hw ihx)
       (mul_nonpos_of_nonneg_of_nonpos (by linarith) ihy)
 
-theorem delete_uniform (n k : ℚ) (hn : 3<n) :
-    scaled n k = blend (k/n) (scaled (n-1) (k-1)) (scaled (n-1) k) := by
-  have h0 : n≠0 := by linarith
-  have h1 : n-1≠0 := by linarith
-  have h2 : n-2≠0 := by linarith
-  have h3 : n-3≠0 := by linarith
-  have h4 : n-1-1≠0 := by linarith
-  have h5 : n-1-2≠0 := by linarith
-  apply Count3.ext' <;> unfold scaled blend raw c₂ c₃ <;> dsimp <;>
-    field_simp [h0,h1,h2,h3,h4,h5] <;> ring
+section UniformDeletion
+
+open Finset
+open scoped BigOperators
+open D5.S3.Analytic.SeriesInequalities.HNPCorrectionLiftAdvantage (lift weight lift_compose)
+
+private theorem choose_disjoint_swap (N a b : ℕ) :
+    N.choose a * (N - a).choose b = N.choose b * (N - b).choose a := by
+  calc
+    _ = N.choose (a + b) * (a + b).choose a := by
+      simpa only [Nat.add_sub_cancel_left] using
+        (Nat.choose_mul (n := N) (k := a + b) (s := a) (by omega)).symm
+    _ = N.choose (a + b) * (a + b).choose b := by rw [Nat.choose_symm_add]
+    _ = _ := by
+      simpa only [show a + b - b = a by omega] using
+        (Nat.choose_mul (n := N) (k := a + b) (s := b) (by omega))
+
+private theorem choose_intersection_balance (N L t j : ℕ) (hL : L ≤ N) (ht : t ≤ N)
+    (hjL : j ≤ L) (hjt : j ≤ t) :
+    (L.choose j) * (N - L).choose (t - j) * N.choose L =
+      (t.choose j) * (N - t).choose (L - j) * N.choose t := by
+  have h₁ := Nat.choose_mul (n := N) hjL
+  have h₂ := Nat.choose_mul (n := N) hjt
+  have hs := choose_disjoint_swap (N - j) (L - j) (t - j)
+  rw [show N - j - (L - j) = N - L by omega,
+    show N - j - (t - j) = N - t by omega] at hs
+  calc
+    _ = (N.choose L * L.choose j) * (N - L).choose (t - j) := by ac_rfl
+    _ = N.choose j * ((N - j).choose (L - j) * (N - L).choose (t - j)) := by
+      rw [h₁, Nat.mul_assoc]
+    _ = N.choose j * ((N - j).choose (t - j) * (N - t).choose (L - j)) := by rw [hs]
+    _ = (N.choose t * t.choose j) * (N - t).choose (L - j) := by
+      rw [h₂, Nat.mul_assoc]
+    _ = _ := by ac_rfl
+
+private theorem lift_last_site (N t : ℕ) (ht0 : 0 < t) (ht : t ≤ N) (v : ℕ → ℝ) :
+    (∑ i ∈ range (t + 1), ((N - 1).choose i : ℝ) *
+        ((N - (N - 1)).choose (t - i) : ℝ) / (N.choose t : ℝ) * v i) =
+      (t : ℝ) / N * v (t - 1) + (1 - (t : ℝ) / N) * v t := by
+  have hn : 0 < N := by omega
+  rw [show N - (N - 1) = 1 by omega, sum_range_succ]
+  conv_lhs =>
+    arg 1
+    rw [show t = (t - 1) + 1 by omega, sum_range_succ]
+  have hz :
+      ∑ i ∈ range (t - 1), ((N - 1).choose i : ℝ) *
+          ((1 : ℕ).choose (t - i) : ℝ) / (N.choose t : ℝ) * v i = 0 := by
+    apply sum_eq_zero
+    intro i hi
+    rw [Nat.choose_eq_zero_of_lt (show 1 < t - i by have := mem_range.mp hi; omega)]
+    simp
+  simp only [Nat.sub_add_cancel (show 1 ≤ t by omega)]
+  rw [hz, zero_add, show t - (t - 1) = 1 by omega, Nat.sub_self]
+  simp only [Nat.choose_self, Nat.choose_zero_right, Nat.cast_one, mul_one]
+  have hd : (N.choose t : ℝ) ≠ 0 := by exact_mod_cast Nat.choose_ne_zero ht
+  have hn' : (N : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hleft : ((N - 1).choose (t - 1) : ℝ) / (N.choose t : ℝ) = (t : ℝ) / N := by
+    have h := Nat.add_one_mul_choose_eq (N - 1) (t - 1)
+    rw [show N - 1 + 1 = N by omega, show t - 1 + 1 = t by omega] at h
+    have h' : (N : ℝ) * ((N - 1).choose (t - 1) : ℝ) = (N.choose t : ℝ) * t := by
+      exact_mod_cast h
+    apply (div_eq_div_iff hd hn').mpr
+    simpa only [mul_comm] using h'
+  have hright : ((N - 1).choose t : ℝ) / (N.choose t : ℝ) = 1 - (t : ℝ) / N := by
+    have h := Nat.choose_mul_succ_eq (N - 1) t
+    rw [show N - 1 + 1 = N by omega] at h
+    have h' : ((N - 1).choose t : ℝ) * N = (N.choose t : ℝ) * (N - (t : ℝ)) := by
+      exact_mod_cast (show (N - 1).choose t * N = N.choose t * (N - t) from h)
+    rw [show (1 : ℝ) - (t : ℝ) / N = ((N : ℝ) - t) / N by field_simp]
+    apply (div_eq_div_iff hd hn').mpr
+    rw [mul_comm ((N : ℝ) - t)]
+    exact h'
+  rw [hleft, hright]
+
+private def selectedCount (N L t j : ℕ) : ℝ :=
+  (t.choose j : ℝ) * ((N - t).choose (L - j) : ℝ) / (N.choose L : ℝ)
+
+private theorem lift_indicator (N L t j : ℕ) (hL : L ≤ N)
+    (ht : t ≤ N) (hj : j ≤ L) :
+    lift N L t (fun i => if i = j then 1 else 0) = selectedCount N L t j := by
+  unfold lift selectedCount
+  simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', mem_range]
+  by_cases hi : j ≤ t
+  · rw [ite_eq_left (by omega)]
+    unfold weight
+    apply (div_eq_div_iff (by exact_mod_cast Nat.choose_ne_zero ht)
+      (by exact_mod_cast Nat.choose_ne_zero hL)).mpr
+    exact_mod_cast choose_intersection_balance N L t j hL ht hj hi
+  · rw [ite_eq_right (by omega), Nat.choose_eq_zero_of_lt (by omega : t < j)]
+    simp
+
+private theorem deleted_sample_count (N t j : ℕ) (hn : 3 < N) (ht : t < N)
+    (ht0 : 0 < t) (hj : j ≤ 3) :
+    selectedCount N 3 t j =
+      (t : ℝ) / N * selectedCount (N - 1) 3 (t - 1) j +
+        (1 - (t : ℝ) / N) * selectedCount (N - 1) 3 t j := by
+  let indicator : ℕ → ℝ := fun i => if i = j then 1 else 0
+  have hl := lift_compose (N := N) (K := N - 1) (L := 3)
+    (by omega) (by omega) ht.le indicator
+  have ho := lift_last_site N t ht0 ht.le (fun i => lift (N - 1) 3 i indicator)
+  change lift N (N - 1) t (fun i => lift (N - 1) 3 i indicator) = _ at ho
+  rw [ho] at hl
+  simp only [indicator] at hl
+  rw [lift_indicator N 3 t j (by omega) ht.le hj,
+    lift_indicator (N - 1) 3 (t - 1) j (by omega) (by omega) hj,
+    lift_indicator (N - 1) 3 t j (by omega) (by omega) hj] at hl
+  exact hl.symm
+
+private def selectedCountRat (N L t j : ℕ) : ℚ :=
+  (t.choose j : ℚ) * ((N - t).choose (L - j) : ℚ) / (N.choose L : ℚ)
+
+private theorem deleted_sample_count_rat (N t j : ℕ) (hn : 3 < N) (ht : t < N)
+    (ht0 : 0 < t) (hj : j ≤ 3) :
+    selectedCountRat N 3 t j =
+      (t : ℚ) / N * selectedCountRat (N - 1) 3 (t - 1) j +
+        (1 - (t : ℚ) / N) * selectedCountRat (N - 1) 3 t j := by
+  apply Rat.cast_injective (α := ℝ)
+  simp only [selectedCountRat, Rat.cast_add, Rat.cast_mul, Rat.cast_sub, Rat.cast_div, Rat.cast_natCast, Rat.cast_one]
+  exact deleted_sample_count N t j hn ht ht0 hj
+
+/-- Uniform deletion preserves the literal law of three draws. -/
+theorem delete_uniform (n k : ℕ) (hn : 3 < n) (hk0 : 0 < k) (hk : k < n) :
+    scaled n k = blend ((k : ℚ) / n) (scaled (n - 1 : ℕ) (k - 1 : ℕ))
+      (scaled (n - 1 : ℕ) k) := by
+  rw [literal_scaled n k hk.le, literal_scaled (n - 1) (k - 1) (by omega),
+    literal_scaled (n - 1) k (by omega)]
+  apply Count3.ext'
+  · simpa [literalRow, blend, selectedCountRat] using
+      deleted_sample_count_rat n k 0 hn hk hk0 (by decide)
+  · simpa [literalRow, blend, selectedCountRat] using
+      deleted_sample_count_rat n k 1 hn hk hk0 (by decide)
+  · simpa [literalRow, blend, selectedCountRat] using
+      deleted_sample_count_rat n k 2 hn hk hk0 (by decide)
+  · simpa [literalRow, blend, selectedCountRat] using
+      deleted_sample_count_rat n k 3 hn hk hk0 (by decide)
+
+end UniformDeletion
 
 theorem tv_match_first (S B : ℚ) (x : Count3)
     (hx : mass x=1) (ha : x.p₀=target.p₀) (hb : x.p₁=target.p₁)
@@ -491,8 +619,7 @@ theorem plateau_at_knot_strong (d s : ℕ) (hd : 3≤d) (hs : 2≤s)
   have hu' : u≤1 := (div_le_one hn0).mpr (by exact_mod_cast hnk.le)
   have del : c = blend u (scaled (n-1:ℕ) (k-1:ℕ)) (scaled (n-1:ℕ) k) := by
     dsimp [c,u]
-    rw [Nat.cast_sub (by omega : 1≤n), Nat.cast_sub (by omega : 1≤k),Nat.cast_one]
-    exact delete_uniform n k hnq
+    exact delete_uniform n k (by omega) (by omega) hnk
   have hcn' : UrnHull (n-1) c := by
     rw [del]
     exact UrnHull.mix u _ _ hu hu' (scaled_mem_urnHull (by omega)) (scaled_mem_urnHull (by omega))

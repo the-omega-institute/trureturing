@@ -340,7 +340,7 @@ theorem two_expansion (m r k : ℕ) (hm : 2≤m) (h0 : 1≤k) (hk : k≤r+1) :
   simp
 
 
-theorem positive_one (m r k : ℕ) (_ : 1≤m) (h0 : 1≤k) (hk : k≤r+1) :
+theorem positive_one (m r k : ℕ) (h0 : 1≤k) (hk : k≤r+1) :
     0<row m r k 1 := by
   unfold row
   exact mul_pos (by exact_mod_cast Nat.choose_pos h0)
@@ -362,8 +362,8 @@ theorem true_secant (m r k : ℕ) (hm : 3≤m) (h0 : 1≤k) (hk : k≤r) :
   have hm1 : 1≤m := by omega
   have hk' : k+1≤r+1 := by omega
   have hk0 : k≤r+1 := by omega
-  have hrow := positive_one m r k hm1 h0 hk0
-  have hrow' := positive_one m r (k+1) hm1 (by omega) hk'
+  have hrow := positive_one m r k h0 hk0
+  have hrow' := positive_one m r (k+1) (by omega) hk'
   have hd : 1<d := by
     have u : (k:ℚ)≤r := by exact_mod_cast hk
     dsimp [d]; linarith
@@ -413,8 +413,8 @@ theorem true_Y_increase (m r k : ℕ) (hm : 3≤m) (h0 : 1≤k) (hk : k≤r) :
   let s : ℚ := ((k-1:ℕ):ℚ)
   let d : ℚ := (r:ℚ)+2-k
   let C : ℚ := ((m-1:ℕ):ℚ)/2
-  have hp := positive_one m r k (by omega) h0 (by omega)
-  have hp' := positive_one m r (k+1) (by omega) (by omega) (by omega)
+  have hp := positive_one m r k h0 (by omega)
+  have hp' := positive_one m r (k+1) (by omega) (by omega)
   have eY : Y m r k = C*s/d := by
     unfold Y; rw [two_expansion m r k (by omega) h0 (by omega),mul_comm,mul_div_cancel_right₀ _ hp.ne']
   have es : ((k+1-1:ℕ):ℚ)=s+1 := by
@@ -534,7 +534,7 @@ theorem three_urn_ratio (d s : ℕ) (hd : 1≤d) :
   let k := s+1
   have hk : 1≤k := by omega
   have hkr : k≤r+1 := by omega
-  have hrow := positive_one 3 r k (by decide) hk hkr
+  have hrow := positive_one 3 r k hk hkr
   change X 3 r k = _
   unfold X
   rw [active_expansion 3 r k (by decide) hk hkr, mul_comm, mul_div_cancel_right₀ _ hrow.ne']
@@ -570,9 +570,9 @@ theorem knot_ratio_iff_pell (d s : ℕ) (hd : 1≤d) :
     field_simp [hd0.ne',hd1.ne']
     nlinarith only [hp]
 
-theorem knot_ratio_of_pell (d s : ℕ) (hd : 2≤d) (_hs : 1≤s)
+theorem knot_ratio_of_pell (d s : ℕ) (hd : 1≤d)
     (hp : plex d s = 0) : X 3 (d+s-1) (s+1) = (23:ℚ)/14 := by
-  apply (knot_ratio_iff_pell d s (by omega)).mpr
+  apply (knot_ratio_iff_pell d s hd).mpr
   have he := pell_norm_coordinates (d:ℚ) (s:ℚ)
   linarith only [he,hp]
 
@@ -599,7 +599,7 @@ theorem unbounded_literal_three_sample_knots (bound : ℕ) :
   obtain ⟨hd,hs⟩ : 2≤d ∧ 1≤s := pell_positive bound
   have hbound : bound≤d+s+2 := knotAmbient_ge bound
   exact ⟨d+s-1,s+1,by omega,by omega,by omega,by omega,
-    knot_ratio_of_pell d s hd hs (pell_zero bound)⟩
+    knot_ratio_of_pell d s (by omega) (pell_zero bound)⟩
 
 #print axioms knot_ratio_iff_pell
 #print axioms unbounded_literal_three_sample_knots
