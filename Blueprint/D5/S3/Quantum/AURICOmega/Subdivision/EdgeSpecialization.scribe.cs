@@ -243,9 +243,12 @@ internal sealed class EdgeSpecializationDocument : IScribeDocumentDefinition
                 "and in the necessity examples.")),
             Paragraph(Text(
                 "Literature, as read by assistants working on this module, to the extents given " +
-                "in parentheses; the bibliographic data were checked against the arXiv listings " +
-                "and the indexes of the Journal of Integer Sequences, except the journal " +
-                "reference of Kontorovich's survey. B. Reznick, Regularity properties of the " +
+                "in parentheses; the bibliographic data were checked against the arXiv listings, " +
+                "the indexes of the Journal of Integer Sequences and Crossref (works cited by " +
+                "author and year only were matched by author, year and topic); the title given " +
+                "for Lang and Lang is that of the arXiv v3 PDF, whose arXiv listing reads 'The " +
+                "index formula for the Hecke group H_5'. B. Reznick, Regularity properties of " +
+                "the " +
                 "Stern enumeration of the rationals, J. Integer Seq. 11 (2008) Art. 08.4.1, " +
                 "arXiv:math/0610601 (abstract, and Section 4 in full in text extracted from the " +
                 "arXiv PDF): Lemma 4.1 shows that n -> (s(n), s(n+1)) mod d is onto the pairs " +
@@ -277,8 +280,7 @@ internal sealed class EdgeSpecializationDocument : IScribeDocumentDefinition
                 "Theorem 2.2 reduces modulo 5 to get B_n(-1/2) = B_n(2) = n mod 5, an instance " +
                 "of the specialization move for polynomial values, not for reached slopes. A. " +
                 "Kontorovich, From Apollonius to Zaremba: local-global phenomena in thin orbits, " +
-                "arXiv:1208.5460, Bull. Amer. Math. Soc. 50 (2013) (journal reference as " +
-                "recorded by the searching assistant and not checked against the journal; read: " +
+                "arXiv:1208.5460, Bull. Amer. Math. Soc. 50 (2013), no. 2, 187-228 (read: " +
                 "abstract and the strong-approximation passage of Section 2.2): for p " +
                 "sufficiently large the reduction of a Zariski-dense semigroup mod q is all of " +
                 "SL2(Z/qZ); by the searching assistant's reading this route covers large primes " +
