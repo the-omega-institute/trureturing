@@ -20,7 +20,7 @@ The conjectures index a factor by the total number of hyperplanes. Adjoining a c
 
 ## Gap
 
-Example 2.27 identifies the base graph, Example A.2 gives its magnitude, and Proposition 3.4 gives direct-sum multiplicativity. Theorem 3.3 supplies the general constraint on the roots of the reduced denominator. These published results supply the numerical ingredients. The checked source and follow-ups contain no located explicit refutation of clauses (1)–(2). Full coverage of indexed citing works remains unverified. [Versioned source](https://arxiv.org/pdf/2604.03718v5)
+Example 2.27 identifies the base graph, Example A.2 gives its magnitude, and Proposition 3.4 gives direct-sum multiplicativity. Theorem 3.3 supplies the general constraint on the roots of the reduced denominator. These published results supply the numerical ingredients. The checked source and follow-ups contain no located explicit refutation of clauses (1)–(2). [Versioned source](https://arxiv.org/pdf/2604.03718v5)
 
 ## Route
 
@@ -46,3 +46,7 @@ The similarity determinant is nonzero because its evaluation at zero is one. The
 - Lean proves the whole coordinate family has the stated graph and magnitude, with cyclotomic exclusion at the conjectured index for every $t\ge 1$. At $t=2$ the six-hyperplane arrangement has rank five and no $\Phi_{12}$ factor. At $t=1$ the five-hyperplane arrangement has rank four and no $\Phi_5$ factor.
 - `KoizumiLiu.result` negates the disjunction of the two universal equivalences through a separate literal negation for each clause. The obstruction is the direct sum with independent coordinate hyperplanes. It preserves unequal degrees and leaves only possible denominator roots of orders two and eight.
 - The reverse implications and versions restricted to irreducible arrangements lie outside this Lean result. The refutation targets clauses (1)–(2). The source's examples, multiplicativity theorem and general root-of-unity restriction apply to these witnesses.
+
+## ASSUMED-UNVERIFIED
+
+Full coverage of indexed citing works and publication priority remain unverified.
