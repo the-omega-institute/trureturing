@@ -10,7 +10,9 @@ module
 
 public import D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonFixedSource
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Data.List.GetD
 public import Mathlib.Data.List.Sort
+public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.Data.ZMod.Basic
 
 /-! Fixed-source spanning certificates for a disjoint edge and complete bipartite graph. -/
@@ -165,8 +167,28 @@ private theorem ofFn_mem_homWords_iff {t mask : ℕ} (f : Fin (5 + t) → Fin (5
 private def positiveCounts {n : ℕ} (word : List (Fin n)) : List ℕ :=
   ((List.finRange n).map fun v => word.count v).filter (· != 0)
 
+private def insertPart (a : ℕ) : List ℕ → List ℕ
+  | [] => [a]
+  | b :: bs => if b ≤ a then a :: b :: bs else b :: insertPart a bs
+
+private theorem insertPart_eq (a : ℕ) (parts : List ℕ) :
+    insertPart a parts = List.orderedInsert (· ≥ ·) a parts := by
+  induction parts with
+  | nil => simp [insertPart]
+  | cons b bs ih => simp [insertPart, ih]
+
+private def sortParts : List ℕ → List ℕ
+  | [] => []
+  | a :: as => insertPart a (sortParts as)
+
+private theorem sortParts_eq (parts : List ℕ) :
+    sortParts parts = parts.insertionSort (· ≥ ·) := by
+  induction parts with
+  | nil => simp [sortParts]
+  | cons a as ih => simp [sortParts, ih, insertPart_eq]
+
 private def profile {n : ℕ} (word : List (Fin n)) : List ℕ :=
-  (positiveCounts word).insertionSort (· ≥ ·)
+  sortParts (positiveCounts word)
 
 private theorem count_ofFn_eq_card {m n : ℕ} (f : Fin m → Fin n) (v : Fin n) :
     (List.ofFn f).count v = Nat.card {x // f x = v} := by
@@ -181,7 +203,7 @@ open PointDeterminingBlowup in
 private theorem profile_coe {m n : ℕ} (f : Fin m → Fin n) :
     (profile (List.ofFn f) : Multiset ℕ) = fiberSizes f := by
   classical
-  rw [profile, Multiset.coe_eq_coe.mpr (List.perm_insertionSort _ _)]
+  rw [profile, sortParts_eq, Multiset.coe_eq_coe.mpr (List.perm_insertionSort _ _)]
   let a (v : Fin n) := Nat.card {x // f x = v}
   have hmem (v : Fin n) : a v ≠ 0 ↔ v ∈ Set.range f := by
     rw [← Nat.pos_iff_ne_zero, Nat.card_pos_iff]
@@ -207,8 +229,9 @@ private theorem profile_eq_iff {m n : ℕ} (f : Fin m → Fin n) {parts : List �
       PointDeterminingBlowup.fiberSizes f = (parts : Multiset ℕ) := by
   rw [← profile_coe]
   refine ⟨fun h => congrArg ((↑) : List ℕ → Multiset ℕ) h, fun h => ?_⟩
-  apply (Multiset.coe_eq_coe.mp h).eq_of_pairwise' (r := (· ≥ ·))
-    (List.pairwise_insertionSort _ _) hparts
+  apply (Multiset.coe_eq_coe.mp h).eq_of_pairwise' (r := (· ≥ ·)) _ hparts
+  rw [profile, sortParts_eq]
+  exact List.pairwise_insertionSort _ _
 
 private def listPartition (n : ℕ) (parts : List ℕ) (hsum : parts.sum = n) : n.Partition :=
   Nat.Partition.ofSums n parts hsum
@@ -660,5 +683,238 @@ private noncomputable def partitionOrder {n k : ℕ} (parts : List (List ℕ))
     change (listPartition n (partsAt parts hlen (i.cast hlen)) _).parts = p.parts
     rw [listPartition_parts (hpos _ (List.get_mem _ _))]
     rw [show (i.cast hlen).cast hlen.symm = i by rfl, hi, Multiset.sort_eq]
+
+private theorem partitionOrder_apply {n k : ℕ} (parts : List (List ℕ))
+    (hlen : parts.length = k) (hnd : parts.Nodup)
+    (hsum : ∀ p ∈ parts, p.sum = n) (hpos : ∀ p ∈ parts, ∀ x ∈ p, 0 < x)
+    (hsorted : ∀ p ∈ parts, p.Pairwise (· ≥ ·))
+    (hcovers : boundedParts n n n = parts) (i : Fin k) :
+    partitionOrder parts hlen hnd hsum hpos hsorted hcovers i =
+      listPartition n (partsAt parts hlen i) (hsum _ (List.get_mem _ _)) := rfl
+
+private theorem fiberRow_eq_tableEntry {t k : ℕ} (parts : List (List ℕ))
+    (hlen : parts.length = k) (hnd : parts.Nodup)
+    (hsum : ∀ p ∈ parts, p.sum = 5 + t) (hpos : ∀ p ∈ parts, ∀ x ∈ p, 0 < x)
+    (hsorted : ∀ p ∈ parts, p.Pairwise (· ≥ ·))
+    (hcovers : boundedParts (5 + t) (5 + t) (5 + t) = parts)
+    (mask : ℕ) (row : List ℕ)
+    (hrow : countRow parts (homWords t mask) = row) (j : Fin k) :
+    fiberRow (bipartiteSource t) (maskTarget (5 + t) mask)
+      (partitionOrder parts hlen hnd hsum hpos hsorted hcovers j) = (row.getD j 0 : ℚ) := by
+  rw [partitionOrder_apply, fiberRow_eq_countP t mask _ _ (hpos _ (List.get_mem _ _))
+    (hsorted _ (List.get_mem _ _)), ← hrow, countRow_eq]
+  congr 1
+  have hj : j.val < (parts.map (fun p => (homWords t mask).countP
+      (fun w => profile w == p))).length := by
+    simpa only [List.length_map, hlen] using j.isLt
+  rw [List.getD_eq_getElem _ _ hj, List.getElem_map]
+  rfl
+
+private noncomputable def partitionOrder8 : Fin 22 ≃ Nat.Partition 8 :=
+  partitionOrder parts8 (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide +kernel)
+
+private noncomputable def partitionOrder9 : Fin 30 ≃ Nat.Partition 9 :=
+  partitionOrder parts9 (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide +kernel)
+
+private def activeVertices (n mask : ℕ) : List (Fin n) :=
+  (List.finRange n).filter fun v => (List.finRange n).any (maskAdj mask v)
+
+private theorem homWords_mem_active {t mask : ℕ} {l : List (Fin (5 + t))}
+    (ht : 0 < t) (hl : l ∈ homWords t mask) : l ⊆ activeVertices (5 + t) mask := by
+  let f (i : Fin (5 + t)) := l.get (i.cast (homWords_length hl).symm)
+  have hf : List.ofFn f = l := by
+    apply List.ext_getElem
+    · exact (List.length_ofFn).trans (homWords_length hl).symm
+    · simp [f, List.get_eq_getElem]
+  have hadj := (ofFn_mem_homWords_iff (mask := mask) f).mp (hf.symm ▸ hl : List.ofFn f ∈ homWords t mask)
+  intro v hv
+  rw [← hf, List.mem_ofFn] at hv
+  obtain ⟨i, rfl⟩ := hv
+  change f i ∈ activeVertices (5 + t) mask
+  refine List.mem_filter.mpr ⟨List.mem_finRange _, List.any_eq_true.mpr ?_⟩
+  have hi := i.isLt
+  by_cases h₀ : i.val < 2
+  · let j : Fin (5 + t) := ⟨1 - i.val, by omega⟩
+    refine ⟨f j, List.mem_finRange _, hadj ?_⟩
+    change (_ ∧ _) ∨ (_ ∧ _) ∨ (_ ∧ _ ∧ _) ∨ (_ ∧ _ ∧ _)
+    rcases (show i.val = 0 ∨ i.val = 1 by omega) with h | h
+    · exact Or.inl ⟨h, by simp [j, h]⟩
+    · exact Or.inr (Or.inl ⟨by simp [j, h], h⟩)
+  · by_cases h₁ : i.val < 5
+    · let j : Fin (5 + t) := ⟨5, by omega⟩
+      exact ⟨f j, List.mem_finRange _, hadj (Or.inr (Or.inr (Or.inl ⟨by omega, h₁, le_rfl⟩)))⟩
+    · let j : Fin (5 + t) := ⟨2, by omega⟩
+      exact ⟨f j, List.mem_finRange _, hadj (Or.inr (Or.inr (Or.inr ⟨le_rfl, (show 2 < 5 by decide), by omega⟩)))⟩
+
+private def coverWords {n : ℕ} (alphabet : List (Fin n)) :
+    ℕ → List (Fin n) → List (List (Fin n))
+  | 0, required => if required.isEmpty then [[]] else []
+  | k + 1, required =>
+    if required.length > k + 1 || !(required.all (alphabet.contains ·)) then [] else
+      prependChoices alphabet fun x => coverWords alphabet k (required.filter (· != x))
+
+private theorem coverWords_nodup {n k : ℕ} {s q : List (Fin n)} (hs : s.Nodup) :
+    (coverWords s k q).Nodup := by
+  induction k generalizing q with
+  | zero => cases q <;> simp [coverWords]
+  | succ k ih =>
+    unfold coverWords
+    split
+    · simp
+    · exact nodup_prependChoices hs fun _ _ => ih
+
+private theorem mem_coverWords {n k : ℕ} {s q l : List (Fin n)} (hq : q.Nodup) :
+    l ∈ coverWords s k q ↔ l ∈ words s k ∧ q ⊆ l := by
+  induction k generalizing q l with
+  | zero =>
+    cases l with
+    | nil => cases q <;> simp [coverWords, words, List.subset_nil]
+    | cons x xs => cases q <;> simp [coverWords, words]
+  | succ k ih =>
+    have valid (hwl : l ∈ words s (k + 1)) (hql : q ⊆ l) :
+        (decide (q.length > k + 1) || !q.all (s.contains ·)) = false := by
+      have ⟨hlen, hsub⟩ := mem_words_iff.mp hwl
+      have hlen' := (hq.length_le_of_subset hql).trans_eq hlen
+      have hs : q.all (s.contains ·) = true :=
+        List.all_eq_true.mpr (fun a ha => List.contains_iff_mem.mpr (hsub a (hql ha)))
+      simp only [hs, Bool.not_true, Bool.or_false]
+      exact decide_eq_false (Nat.not_lt_of_ge hlen')
+    cases l with
+    | nil => simp [coverWords, words, prependChoices]
+    | cons x l =>
+      unfold coverWords
+      split
+      · exact ⟨by simp, fun ⟨hl, hq'⟩ => by grind [valid hl hq']⟩
+      · rw [mem_prependChoices, ih (hq.filter _)]
+        simp only [words, mem_prependChoices]
+        constructor
+        · rintro ⟨hx, hl, hsubset⟩
+          refine ⟨⟨hx, hl⟩, fun y hy => ?_⟩
+          by_cases h : y = x
+          · simp [h]
+          · exact List.mem_cons_of_mem _ (hsubset (List.mem_filter.mpr ⟨hy, by simp [h]⟩))
+        · rintro ⟨⟨hx, hl⟩, hsubset⟩
+          refine ⟨hx, hl, fun y hy => ?_⟩
+          have ⟨hy₁, hy₂⟩ := List.mem_filter.mp hy
+          exact (List.mem_cons.mp (hsubset hy₁)).resolve_left (by simpa using hy₂)
+
+private def ontoWords (t mask : ℕ) : List (List (Fin (5 + t))) :=
+  let all := List.finRange (5 + t)
+  let active := activeVertices (5 + t) mask
+  prependChoices active fun a =>
+  prependChoices (all.filter (maskAdj mask a)) fun b =>
+  prependChoices active fun c =>
+  prependChoices active fun d =>
+  prependChoices active fun e =>
+  coverWords (all.filter fun w => maskAdj mask c w && maskAdj mask d w && maskAdj mask e w) t
+    (active.filter fun w => !([a, b, c, d, e].contains w))
+
+private theorem ontoWords_nodup (t mask : ℕ) : (ontoWords t mask).Nodup := by
+  unfold ontoWords activeVertices
+  apply nodup_prependChoices ((List.nodup_finRange _).filter _)
+  intro _ _
+  apply nodup_prependChoices ((List.nodup_finRange _).filter _)
+  intro _ _
+  apply nodup_prependChoices ((List.nodup_finRange _).filter _)
+  intro _ _
+  apply nodup_prependChoices ((List.nodup_finRange _).filter _)
+  intro _ _
+  apply nodup_prependChoices ((List.nodup_finRange _).filter _)
+  intro _ _
+  exact coverWords_nodup ((List.nodup_finRange _).filter _)
+
+private theorem mem_ontoWords {t mask : ℕ} (ht : 0 < t) {l : List (Fin (5 + t))} :
+    l ∈ ontoWords t mask ↔ l ∈ homWords t mask ∧ activeVertices (5 + t) mask ⊆ l := by
+  let s := activeVertices (5 + t) mask
+  have hs : s.Nodup := (List.nodup_finRange _).filter _
+  rcases l with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, l⟩⟩⟩⟩⟩
+  all_goals try
+    solve
+    | constructor
+      · intro h
+        simp [ontoWords, prependChoices, List.mem_flatMap, List.mem_map] at h
+      · intro h
+        have := homWords_length h.1
+        simp at this
+        omega
+  change _ ∈ ontoWords t mask ↔ _ ∈ homWords t mask ∧ s ⊆ _
+  simp only [ontoWords, homWords, mem_prependChoices, List.mem_finRange, true_and]
+  change _ ∈ s ∧ _ ∧ _ ∈ s ∧ _ ∈ s ∧ _ ∈ s ∧ _ ↔ _
+  rw [mem_coverWords (hs.filter _)]
+  constructor
+  · rintro ⟨_, hb, _, _, _, hl, hsub⟩
+    refine ⟨⟨hb, hl⟩, fun x hx => ?_⟩
+    by_cases hx' : x ∈ [a, b, c, d, e]
+    · simpa only [List.cons_append, List.nil_append] using List.mem_append_left l hx'
+    · have h := hsub (List.mem_filter.mpr ⟨hx, by simpa using hx'⟩)
+      simpa only [List.cons_append, List.nil_append] using List.mem_append_right [a,b,c,d,e] h
+  · rintro ⟨⟨hb, hl⟩, hsub⟩
+    have hm : a :: b :: c :: d :: e :: l ∈ homWords t mask := by
+      simpa only [homWords, mem_prependChoices, List.mem_finRange, true_and] using And.intro hb hl
+    have hc := homWords_mem_active ht hm
+    refine ⟨hc (by simp), hb, hc (by simp), hc (by simp), hc (by simp), hl, fun x hx => ?_⟩
+    obtain ⟨hx, hm⟩ := List.mem_filter.mp hx
+    have hx' : x ∉ [a,b,c,d,e] := by simpa using hm
+    have hall : x ∈ [a,b,c,d,e] ++ l := hsub hx
+    exact (List.mem_append.mp hall).resolve_left hx'
+
+private theorem profile_length {n : ℕ} (w : List (Fin n)) :
+    (profile w).length = ((List.finRange n).filter (w.contains ·)).length := by
+  rw [profile, sortParts_eq, (List.perm_insertionSort _ _).length_eq, positiveCounts,
+    List.filter_map, List.length_map]
+  apply congrArg List.length
+  apply List.filter_congr
+  intro v _
+  apply Bool.eq_iff_iff.mpr
+  simp [List.count_eq_zero]
+
+private theorem fiberRow_zero_of_active_lt {t mask : ℕ} (ht : 0 < t)
+    (parts : List ℕ) (hsum : parts.sum = 5 + t)
+    (hpos : ∀ a ∈ parts, 0 < a) (hsorted : parts.Pairwise (· ≥ ·))
+    (h : (activeVertices (5 + t) mask).length < parts.length) :
+    fiberRow (bipartiteSource t) (maskTarget (5 + t) mask) (listPartition _ parts hsum) = 0 := by
+  rw [fiberRow_eq_countP t mask parts hsum hpos hsorted]
+  have hz : (homWords t mask).countP (fun w => profile w == parts) = 0 := by
+    apply List.countP_eq_zero.mpr
+    intro w hw he
+    have hlen := (List.nodup_finRange (5 + t)).filter (w.contains ·) |>.length_le_of_subset
+      (l₂ := activeVertices (5 + t) mask) (fun x hx =>
+        homWords_mem_active ht hw (List.contains_iff_mem.mp (List.mem_filter.mp hx).2))
+    rw [← profile_length, beq_iff_eq.mp he] at hlen
+    omega
+  simp [hz]
+
+private theorem countP_ontoWords {t mask : ℕ} (ht : 0 < t) {parts : List ℕ}
+    (hlen : (activeVertices (5 + t) mask).length = parts.length) :
+    (homWords t mask).countP (fun w => profile w == parts) =
+      (ontoWords t mask).countP (fun w => profile w == parts) := by
+  rw [List.countP_eq_length_filter, List.countP_eq_length_filter]
+  apply List.Perm.length_eq
+  apply (List.perm_ext_iff_of_nodup ((homWords_nodup _ _).filter _)
+    ((ontoWords_nodup _ _).filter _)).mpr
+  intro w
+  simp only [List.mem_filter, mem_ontoWords ht]
+  constructor
+  · rintro ⟨hw, hp⟩
+    refine ⟨⟨hw, ?_⟩, hp⟩
+    let used := (List.finRange (5 + t)).filter (w.contains ·)
+    let active := activeVertices (5 + t) mask
+    have hsub : used ⊆ active := fun _ hx =>
+      homWords_mem_active ht hw (List.contains_iff_mem.mp (List.mem_filter.mp hx).2)
+    have hcard : used.length = active.length := by
+      change _ = (activeVertices (5 + t) mask).length
+      rw [← profile_length, beq_iff_eq.mp hp, hlen]
+    have hu : used.Nodup := (List.nodup_finRange _).filter _
+    have ha : active.Nodup := (List.nodup_finRange _).filter _
+    have he : used.toFinset = active.toFinset := by
+      apply Finset.eq_of_subset_of_card_le (fun x hx => by simpa using hsub (by simpa using hx))
+      rw [List.toFinset_card_of_nodup hu,
+        List.toFinset_card_of_nodup ha, hcard]
+    intro x hx
+    have hx' : x ∈ used.toFinset := he ▸ (List.mem_toFinset.mpr hx)
+    exact List.contains_iff_mem.mp (List.mem_filter.mp (List.mem_toFinset.mp hx')).2
+  · exact fun ⟨⟨hw, _⟩, hp⟩ => ⟨hw, hp⟩
 
 end D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonFixedSource
