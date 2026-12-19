@@ -110,15 +110,15 @@ theorem actual_cycle_level_iff (ss : List NullSeam) (p : V) (hp : p.1 ≠ 0) :
 
 /-- Four positive quarter-turns in the actual normal plane; matching the
 ordered null rays at each step still leaves independent boost holonomy. -/
-noncomputable def quarterBoost (p : V) : V :=
+private noncomputable def quarterBoost (p : V) : V :=
   (2*p.1,p.2.1/2,-p.2.2.2,p.2.2.1)
 
-theorem quarter_boost_isometry (p q : V) :
+private theorem quarter_boost_isometry (p q : V) :
     lorentz (quarterBoost p) (quarterBoost q)=lorentz p q := by
   simp only [lorentz,quarterBoost]
   ring
 
-theorem four_quarter_boost (p : V) :
+private theorem four_quarter_boost (p : V) :
     quarterBoost (quarterBoost (quarterBoost (quarterBoost p))) =
       (16*p.1,p.2.1/16,p.2.2.1,p.2.2.2) := by
   simp only [quarterBoost,Prod.mk.injEq]
@@ -128,21 +128,30 @@ theorem four_quarter_boost (p : V) :
   · ring
   · simp
 
-/-- Four identical positively oriented quarter-turn seams may return the
-ordinary normal coordinates exactly while moving a finite axial level. -/
+/-- Four positively oriented quarter-turn seams can close normally without
+returning a nonzero null level. The obstruction is a list of actual seams. -/
 theorem four_quarter_turn_counterexample :
-    (∀ p q, lorentz (quarterBoost p) (quarterBoost q) = lorentz p q) ∧
-    (∀ p, (quarterBoost (quarterBoost (quarterBoost (quarterBoost p)))).2.2 = p.2.2) ∧
-    (quarterBoost (quarterBoost (quarterBoost (quarterBoost (1,1,0,0))))).1 ≠ 1 := by
-  refine ⟨quarter_boost_isometry, fun p => ?_, ?_⟩
-  · rw [four_quarter_boost]
-  · rw [four_quarter_boost]
-    norm_num
+    ∃ ss : List NullSeam, ss.length = 4 ∧
+      (∀ S ∈ ss, ∀ p : V, (S.map p).2.2 = (-p.2.2.2,p.2.2.1)) ∧
+      (∀ p : V, (followSeams ss p).2.2 = p.2.2) ∧
+      (∀ p : V, p.1 ≠ 0 → (followSeams ss p).1 ≠ p.1) := by
+  let S : NullSeam :=
+    ⟨quarterBoost,2,1/2,by norm_num,by norm_num,quarter_boost_isometry,
+      by norm_num [quarterBoost,ePlus],by norm_num [quarterBoost,eMinus]⟩
+  refine ⟨[S,S,S,S],rfl,?_,?_,?_⟩
+  · intro T hT p
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hT
+    obtain rfl | rfl | rfl | rfl := hT <;> rfl
+  · intro p
+    change (quarterBoost (quarterBoost (quarterBoost (quarterBoost p)))).2.2 = p.2.2
+    rw [four_quarter_boost]
+  · intro p hp h
+    have hproduct := (actual_cycle_level_iff [S,S,S,S] p hp).mp h
+    norm_num [S] at hproduct
 
 #print axioms seam_null_coordinates
 #print axioms seam_axial_translation
 #print axioms fix_level_forces_trivial
 #print axioms actual_cycle_level_iff
-#print axioms quarter_boost_isometry
-#print axioms four_quarter_boost
+#print axioms four_quarter_turn_counterexample
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.IdealAxialHolonomy

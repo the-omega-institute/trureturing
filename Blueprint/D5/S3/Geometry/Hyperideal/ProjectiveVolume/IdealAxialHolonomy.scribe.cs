@@ -27,5 +27,5 @@ internal sealed class IdealAxialHolonomyDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/IdealAxialHolonomy.four_quarter_turn_counterexample"),
                 H("Four positive quarter rotations can close normally while carrying axial boost"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In the explicit isometry (p₊,p₋,x,y)↦(2p₊,p₋/2,−y,x), four iterations fix the normal coordinates for every point and multiply the first null coordinate by 16. In particular the first coordinate of (1,1,0,0) does not return to one. This proves the local obstruction at an ideal edge; identifying its actual axial scale for a geometric carrier remains a separate task."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("There exists a list of four actual ordered-null-ray seams, each with the positive quarter rotation on its normal coordinates, whose composite fixes those coordinates for every point but moves every nonzero first null coordinate. The witness is the repeated map (p₊,p₋,x,y)↦(2p₊,p₋/2,−y,x), with product of first scales equal to 16. This proves the local obstruction at an ideal edge; identifying its actual axial scale for a geometric carrier remains a separate task."))), DescribeRole.Theorem))));
 }
