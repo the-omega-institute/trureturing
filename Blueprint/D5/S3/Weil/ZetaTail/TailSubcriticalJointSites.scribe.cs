@@ -24,8 +24,10 @@ internal sealed class TailSubcriticalJointSitesDocument : IScribeDocumentDefinit
                         + "large L, a single measurable assignment to at most n(L) "
                         + "allowed sites strictly above H achieves absolute readout "
                         + "distortion at most δ/L² and integrated relative sector-time "
-                        + "error at most δ exp(−L)/L on the original strict tail. "
-                        + "The allowed set has full reference measure. It can be the "
+                        + "error at most δ exp(−L)/L. Both integrals use the restriction "
+                        + "of the reference measure to (H, ∞), retaining its mass. "
+                        + "The relative error divides the absolute time difference by "
+                        + "max(w(u), w(Q(u))). The allowed set has full reference measure. It can be the "
                         + "set of original ordinates.")),
                     Paragraph(Text(
                         "The sector-time floor yields necessity on every bounded "
