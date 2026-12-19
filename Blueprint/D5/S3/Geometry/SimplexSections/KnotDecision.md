@@ -52,6 +52,10 @@ $$\begin{aligned}n\geq 3, 0\leq i<j\leq n\implies c_{i}<c_{j}, S=P_{n-1}, F=P_{n
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/SimplexSections/KnotDecision.knot_decision` (`✓ std3`). ∎
 
+*Resolves.* `Problems/marichal-2026-simplex-section-knot-interval` (proved) by `D5/S3/Geometry/SimplexSections/KnotDecision.knot_decision`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"marichal-2026-simplex-section-knot-interval","declaration_gid":"D5/S3/Geometry/SimplexSections/KnotDecision.knot_decision","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jean-Luc Marichal (2026). *Slices and sections of simplices: formulas, history, and the state of the art*. URL: <https://arxiv.org/abs/2612.27755v1>.
