@@ -6,7 +6,9 @@
    utility: none
    digest: A bounded triangular pair average yields many separated actual ordinates. -/
 
+import D5.S3.Analytic.Oscillation.MontgomeryWindow
 import D5.S3.Weil.ZeroData.CumulativeRvmError
+import D5.S3.Weil.ZeroData.PositiveOrdinateSpectrum
 import D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
@@ -16,6 +18,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 namespace D5.S3.Weil.ZeroData.MeanSpacingOrdinatePacking
 
 open Filter Set
+variable (rh : RiemannHypothesis)
+open D5.S3.Analytic.Oscillation.MontgomeryWindow (montgomery)
+open D5.S3.Weil.ZeroData.PositiveOrdinateSpectrum (zetaSpectrum)
 open scoped BigOperators Topology
 open D5.S3.Weil.ZeroData.CumulativeRvmError (short_window_count_lower)
 open D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
@@ -336,7 +341,7 @@ private theorem triangular_pair_integral {I : Type*} (J : Finset I)
 
 /-- The ordered ordinate pair sum, weighted by analytic multiplicity and the Lorentz
 factor, with Montgomery normalization. -/
-noncomputable def normalizedOrdinatePairSum (T α : ℝ) : ℝ :=
+private noncomputable def normalizedOrdinatePairSum (T α : ℝ) : ℝ :=
   (2 * Real.pi / (T * Real.log T)) *
     ∑ ρ ∈ (Zeta23.zerosIn_finite 0 T).toFinset,
       ∑ σ ∈ (Zeta23.zerosIn_finite 0 T).toFinset,
@@ -344,14 +349,66 @@ noncomputable def normalizedOrdinatePairSum (T α : ℝ) : ℝ :=
           (4 / (4 + (ρ.im - σ.im) ^ 2))) *
           Real.cos (α * ((ρ.im - σ.im) * Real.log T))
 
+private theorem montgomery_eq_ordinate_pair_sum (T α : ℝ) :
+    montgomery (zetaSpectrum rh) α T = normalizedOrdinatePairSum T α := by
+  classical
+  let S := zetaSpectrum rh
+  let J := (Zeta23.zerosIn_finite 0 T).toFinset
+  have sum_cutoff (f : ℂ → ℝ) :
+      ∑ j ∈ S.cut T, f j.val = ∑ ρ ∈ J, f ρ := by
+    apply Finset.sum_bij (fun j _ => j.val)
+    · intro j hj
+      apply (Zeta23.zerosIn_finite 0 T).mem_toFinset.mpr
+      exact ⟨j.property.1, j.property.2, (S.finite_le T).mem_toFinset.mp hj⟩
+    · intro j _ k _ h
+      exact Subtype.ext h
+    · intro ρ hρ
+      obtain ⟨hzero, hpos, hT⟩ := (Zeta23.zerosIn_finite 0 T).mem_toFinset.mp hρ
+      exact ⟨⟨ρ, hzero, hpos⟩, (S.finite_le T).mem_toFinset.mpr hT, rfl⟩
+    · intros
+      rfl
+  let summand (ρ σ : ℂ) : ℝ :=
+    ((Zeta23.zeroMult ρ : ℝ) * Zeta23.zeroMult σ * (4 / (4 + (ρ.im - σ.im) ^ 2))) *
+      Real.cos (α * ((ρ.im - σ.im) * Real.log T))
+  have hterms (j k : S.index) :
+      (S.mult j : ℝ) * (S.mult k : ℝ) *
+          Real.cos (α * Real.log T * (S.gamma j - S.gamma k)) *
+          (4 / (4 + (S.gamma j - S.gamma k) ^ 2)) = summand j.val k.val := by
+    change (Zeta23.zeroMult j.val : ℝ) * (Zeta23.zeroMult k.val : ℝ) *
+        Real.cos (α * Real.log T * (j.val.im - k.val.im)) *
+        (4 / (4 + (j.val.im - k.val.im) ^ 2)) = _
+    dsimp only [summand]
+    rw [show α * Real.log T * (j.val.im - k.val.im) =
+      α * ((j.val.im - k.val.im) * Real.log T) by ring]
+    ring
+  unfold montgomery normalizedOrdinatePairSum
+  apply congrArg (fun x => 2 * Real.pi / (T * Real.log T) * x)
+  change (∑ j ∈ S.cut T, ∑ k ∈ S.cut T,
+      (S.mult j : ℝ) * (S.mult k : ℝ) *
+        Real.cos (α * Real.log T * (S.gamma j - S.gamma k)) *
+        (4 / (4 + (S.gamma j - S.gamma k) ^ 2))) = _
+  calc
+    _ = ∑ j ∈ S.cut T, ∑ k ∈ S.cut T, summand j.val k.val := by
+      apply Finset.sum_congr rfl
+      intro j _
+      apply Finset.sum_congr rfl
+      intro k _
+      exact hterms j k
+    _ = ∑ j ∈ S.cut T, ∑ σ ∈ J, summand j.val σ := by
+      apply Finset.sum_congr rfl
+      intro j _
+      exact sum_cutoff (summand j.val)
+    _ = _ := sum_cutoff (fun ρ => ∑ σ ∈ J, summand ρ σ)
+
 private theorem average_expansion (T : ℝ) :
-    (∫ α in (0 : ℝ)..1, 2 * (1 - α) * normalizedOrdinatePairSum T α) =
+    (∫ α in (0 : ℝ)..1, 2 * (1 - α) * montgomery (zetaSpectrum rh) α T) =
       (2 * Real.pi / (T * Real.log T)) *
         ∑ ρ ∈ (Zeta23.zerosIn_finite 0 T).toFinset,
           ∑ σ ∈ (Zeta23.zerosIn_finite 0 T).toFinset,
             ((Zeta23.zeroMult ρ : ℝ) * Zeta23.zeroMult σ *
               (4 / (4 + (ρ.im - σ.im) ^ 2))) *
               Real.sinc ((ρ.im - σ.im) * Real.log T / 2) ^ 2 := by
+  simp_rw [montgomery_eq_ordinate_pair_sum rh]
   unfold normalizedOrdinatePairSum
   let J := (Zeta23.zerosIn_finite 0 T).toFinset
   let coeff (ρ σ : ℂ) : ℝ :=
@@ -367,10 +424,81 @@ private theorem average_expansion (T : ℝ) :
   rw [hcomm, intervalIntegral.integral_const_mul]
   exact congrArg (fun x => k * x) (triangular_pair_integral J Complex.im coeff (Real.log T))
 
+/-- The uniform upper estimate on the unit band gives a bounded triangular average. -/
+theorem bounded_triangular_average_of_uniform_pair_upper
+    (hUpper : ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ᶠ T : ℝ in atTop,
+      ∀ α ∈ Icc (0 : ℝ) 1,
+        montgomery (zetaSpectrum rh) α T ≤
+          Real.exp (-(2 * Real.log T) * α) * (Real.log T + A) +
+            α + B / Real.sqrt (Real.log T)) :
+    ∃ C > (0 : ℝ), ∀ᶠ T : ℝ in atTop,
+      (∫ α in (0 : ℝ)..1, 2 * (1 - α) * montgomery (zetaSpectrum rh) α T) ≤ C := by
+  obtain ⟨A, B, hA, hB, hUpper⟩ := hUpper
+  refine ⟨1 + A + 2 * (1 + B), by linarith, ?_⟩
+  filter_upwards [hUpper, eventually_ge_atTop (Real.exp 1)] with T hT hT1
+  have hpos : 0 < T := (Real.exp_pos _).trans_le hT1
+  let L := Real.log T
+  have hL : 1 ≤ L := (Real.le_log_iff_exp_le hpos).mpr hT1
+  have hL0 : 0 < L := zero_lt_one.trans_le hL
+  have hSqrt : 1 ≤ Real.sqrt L := by
+    simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hL
+  have hBpos : B / Real.sqrt L ≤ B := (div_le_iff₀ (by positivity)).mpr (by
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left hSqrt hB)
+  let g (α : ℝ) := 2 * ((L + A) * Real.exp (-(2 * L) * α)) + 2 * (1 + B)
+  have hExp : (∫ α in (0 : ℝ)..1, Real.exp (-(2 * L) * α)) =
+      (1 - Real.exp (-(2 * L))) / (2 * L) := by
+    let primitive (α : ℝ) := Real.exp (-(2 * L) * α) / (-(2 * L))
+    have hDeriv (α : ℝ) : HasDerivAt primitive (Real.exp (-(2 * L) * α)) α := by
+      have hd := (((hasDerivAt_id α).const_mul (-(2 * L))).exp).div_const (-(2 * L))
+      apply hd.congr_deriv
+      dsimp only [id_eq]
+      field_simp
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun α _ => hDeriv α)
+      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    dsimp only [primitive]
+    simp only [mul_one, mul_zero, Real.exp_zero, div_neg]
+    ring
+  have hG : (∫ α in (0 : ℝ)..1, g α) ≤ 1 + A + 2 * (1 + B) := by
+    unfold g
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
+      intervalIntegrable_const, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, hExp]
+    norm_num
+    have hc : L + A ≤ (1 + A) * L := by nlinarith only [mul_nonneg hA (sub_nonneg.mpr hL)]
+    have hpre : 2 * ((L + A) * ((1 - Real.exp (-(2 * L))) / (2 * L))) ≤ 1 + A := by
+      calc
+        _ ≤ 2 * ((L + A) * (1 / (2 * L))) := by
+          gcongr
+          linarith [Real.exp_pos (-(2 * L))]
+        _ = (L + A) / L := by ring
+        _ ≤ _ := (div_le_iff₀ hL0).mpr hc
+    linarith
+  refine le_trans ?_ hG
+  apply intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1)
+    (Continuous.intervalIntegrable (by unfold montgomery; fun_prop) _ _)
+    (Continuous.intervalIntegrable (by unfold g; fun_prop) _ _)
+  intro α hα
+  have hweight0 : 0 ≤ 2 * (1 - α) := by linarith [hα.2]
+  have hweight2 : 2 * (1 - α) ≤ 2 := by linarith [hα.1]
+  have hE : 0 ≤ (L + A) * Real.exp (-(2 * L) * α) := by positivity
+  have hUpper' : montgomery (zetaSpectrum rh) α T ≤
+      (L + A) * Real.exp (-(2 * L) * α) + (1 + B) := by
+    have ht := hT α hα
+    change montgomery (zetaSpectrum rh) α T ≤
+      Real.exp (-(2 * L) * α) * (L + A) + α + B / Real.sqrt L at ht
+    rw [mul_comm] at ht
+    linarith [hα.2]
+  calc
+    _ ≤ 2 * (1 - α) * ((L + A) * Real.exp (-(2 * L) * α) + (1 + B)) :=
+      mul_le_mul_of_nonneg_left hUpper' hweight0
+    _ ≤ 2 * ((L + A) * Real.exp (-(2 * L) * α) + (1 + B)) :=
+      mul_le_mul_of_nonneg_right hweight2 (by positivity)
+    _ = g α := by simp [g]; ring
+
 /-- A bounded triangular average of the normalized pair sum supplies a uniform
 mean-spacing packing in every sufficiently high dyadic band. -/
 theorem actual_ordinate_packing_of_bounded_triangular_average (hAvg : ∃ C > (0 : ℝ), ∀ᶠ T : ℝ in atTop,
-    (∫ α in (0 : ℝ)..1, 2 * (1 - α) * normalizedOrdinatePairSum T α) ≤ C) :
+    (∫ α in (0 : ℝ)..1, 2 * (1 - α) * montgomery (zetaSpectrum rh) α T) ≤ C) :
     ∃ s > (0 : ℝ), ∀ᶠ R : ℝ in atTop, ∃ atoms : Finset ℝ,
       s * R * Real.log R ≤ atoms.card ∧
       (∀ x ∈ atoms, x ∈ Ioc R (2 * R)) ∧
@@ -388,7 +516,7 @@ theorem actual_ordinate_packing_of_bounded_triangular_average (hAvg : ∃ C > (0
   have hlogB : Real.log (2 * R) ≤ 2 * Real.log R := by
     rw [Real.log_mul (by norm_num) hRpos.ne']
     linarith only [Real.log_le_log (by norm_num : (0 : ℝ) < 2) hR]
-  rw [average_expansion] at hRavg
+  rw [average_expansion rh] at hRavg
   have hnorm : 0 < 2 * Real.pi / ((2 * R) * Real.log (2 * R)) := by positivity
   rw [← mul_comm] at hRavg
   have h := (le_div_iff₀ hnorm).mpr hRavg
