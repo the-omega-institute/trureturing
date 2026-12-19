@@ -123,24 +123,8 @@ theorem transfer_pair_covariance_positive (k : Nat) :
   linarith
 
 
-private def seamReturn (k : Kind) (bit : Bool) (i : Fin 4) : Fin 4 :=
-  ret k (if bit then (![3,2,1,0] : Fin 4 → Fin 4) i
-    else (![2,3,0,1] : Fin 4 → Fin 4) i)
-
-private def seamReach (k : Kind) (bit : Bool) (target : Fin 4) : Nat → Fin 4 → Bool
-  | 0, _ => false
-  | n+1, x => (x == target) || seamReach k bit target n (seamReturn k bit x)
-
-def seamMarked (k : Kind) (bit : Bool) : Bool :=
-  !(seamReach k bit 3 4 2) && seamReach k bit 3 4 (if bit then 1 else 0)
-
-theorem seam_marked_iff_chain_caps (k : Kind) (bit : Bool) :
-    seamMarked k bit = decide (k = 2) := by
-  fin_cases k <;> cases bit <;> decide
-
 #print axioms literal_mark_word_means
 #print axioms transfer_pair_covariance_formula
 #print axioms transfer_pair_covariance_positive
-#print axioms seam_marked_iff_chain_caps
 end
 end D5.S3.Combinatorics.FacialRandomEmbeddings.DiamondLocalMarkTransfer

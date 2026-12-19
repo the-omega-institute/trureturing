@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/FacialRandomEmbeddings/WeightedCapMarginals
    generality: I
-   mirror-oneWeight: D5/oneWeight/S3/Combinatorics/FacialRandomEmbeddings/WeightedCapMarginals
+   mirror-B: D5/B/S3/Combinatorics/FacialRandomEmbeddings/WeightedCapMarginals
    mirror-E: none(waiver:literal-signed-diamond-transfer-law)
    anchors: []
    utility: none

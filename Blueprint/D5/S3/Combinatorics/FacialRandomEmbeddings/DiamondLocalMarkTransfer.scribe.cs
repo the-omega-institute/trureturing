@@ -6,9 +6,7 @@ internal sealed class DiamondLocalMarkTransferDocument : IScribeDocumentDefiniti
         "The signed diamond flag transfer",
         H("The signed diamond flag transfer"), Blocks(
             Paragraph(Text("The existing frozen literal inventory and connector laws give the five local histograms, the cap-absorbing composition and the through parity. The covariance calculation consumes these local counts.")),
-            Describe.Lean(DescribeId.Create("diamond-seam-mark-chain-cap"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/DiamondLocalMarkTransfer.seam_marked_iff_chain_caps"),
-                H("A seam is marked exactly when its cut chain caps"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The closed four-port first-return map has the marked-seam orbit criterion precisely in the absorbing cap state; the assertion holds for both connector bits. The whole-graph compression is the written step."))), DescribeRole.Theorem),
+            Paragraph(Text("For the compressed four-port return predicate on the canonical return state and a connector bit, the two cap cases mark the omitted seam and the four through cases do not. This local finite observation does not identify full physical seam orbits.")),
             Describe.Lean(DescribeId.Create("diamond-literal-mark-word-means"), DeclarationHandle.Create("D5/S3/Combinatorics/FacialRandomEmbeddings/DiamondLocalMarkTransfer.literal_mark_word_means"),
                 H("The five first moments are read directly from the local flag words"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The original flag inventory gives conditional means 63/23, 20/23, 45/23, 1, and 43/18 respectively."))), DescribeRole.Theorem),
