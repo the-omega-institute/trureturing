@@ -6,7 +6,8 @@ import Reg.Support.SingleDependentReadout
 
 namespace Reg.D5.S3.Weil.ZetaTail.TailAdaptiveSites
 
-open _root_.D5.S3.Weil.ZetaTail.TailAdaptiveSites (referenceLaw_tail_adaptive_sites_upper)
+open _root_.D5.S3.Weil.ZetaTail.TailAdaptiveSites
+  (referenceLaw_tail_adaptive_sites_upper reference_moment_upper)
 open _root_.D5.S3.Weil.ZetaTail.PositiveOrdinateLaw (referenceLaw)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Filter LeanInformationAudit MeasureTheory Set
@@ -86,6 +87,78 @@ def siteBudgetAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
         "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg",
         "body", "arg", "arg", "arg", "fn", "arg", "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev momentArena : Arena where
+  signature := signature
+  Law O := ∀ {s : ℝ} (_hs : 2 < s),
+    ∃ A T : ℝ, 0 < A ∧ Real.exp 1 ≤ T ∧ ∀ t ≥ T,
+      let F := fun x : ℝ => x / Real.log x ^ s
+      IntegrableOn F (Ioi t) referenceLaw ∧
+        (∫ x in Ioi t, F x ∂referenceLaw) ≤ (O.readout () () A) * Real.log t ^ (2 - s)
+
+private theorem reversed_moment_impossible : ¬ momentArena.Law reversed := by
+  intro h
+  obtain ⟨A, T, hA, hT, hAll⟩ := h (s := 3) (by norm_num)
+  obtain ⟨_, hbound⟩ := hAll T le_rfl
+  change (∫ x in Ioi T, x / Real.log x ^ (3 : ℝ) ∂referenceLaw) ≤
+    (-A) * Real.log T ^ (2 - (3 : ℝ)) at hbound
+  have hT0 := (Real.exp_pos 1).trans_le hT
+  have hlog : 1 ≤ Real.log T := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hT
+  have hnonneg :
+      0 ≤ ∫ x in Ioi T, x / Real.log x ^ (3 : ℝ) ∂referenceLaw := by
+    apply integral_nonneg_of_ae
+    filter_upwards [ae_restrict_mem (μ := referenceLaw) (s := Ioi T) measurableSet_Ioi]
+      with x hx
+    have hTx : T < x := hx
+    have hlogx := hlog.trans (Real.log_le_log hT0 hTx.le)
+    exact div_nonneg (hT0.trans hTx).le (Real.rpow_nonneg (by linarith) _)
+  have hnegative : -A * Real.log T ^ (2 - (3 : ℝ)) < 0 :=
+    mul_neg_of_neg_of_pos (neg_neg_of_pos hA) (Real.rpow_pos_of_pos (by linarith) _)
+  exact (not_lt_of_ge (hnonneg.trans hbound)) hnegative
+
+def momentSource : Registration momentArena (type_of% @reference_moment_upper) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@reference_moment_upper, reversed, reversed_moment_impossible⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    momentArena.Law actual reversed reversed_moment_impossible
+  dependence := by
+    intro role
+    exact ⟨(), 0, 1, zero_ne_one⟩
+
+def momentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@reference_moment_upper) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Weil.ZetaTail.TailAdaptiveSites.reference_moment_upper.audit
+  realizationName := `Reg.D5.S3.Weil.ZetaTail.TailAdaptiveSites.momentSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨momentArena⟩
+  objectArena := .source ⟨momentArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source momentArena ⟨momentSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ A => A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.ZetaTail.TailAdaptiveSites
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg", "body", "arg", "body", "arg", "arg", "body", "body",
+        "body", "arg", "arg", "fn", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

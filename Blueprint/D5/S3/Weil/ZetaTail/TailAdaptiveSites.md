@@ -24,3 +24,4 @@ The logarithm of the readout has increments between zero and the height incremen
 
 - Truth anchor: `D5/S3/Weil/ZetaTail/TailAdaptiveSites.referenceLaw_tail_adaptive_sites_upper`
 - Dependency: [D5/S3/Weil/ZetaTail/TailAnchorDistortion](TailAnchorDistortion.md)
+- Dependency: [D5/S3/Weil/ZetaTail/TailOrdinateBandGrid](TailOrdinateBandGrid.md)
