@@ -57,5 +57,8 @@ internal sealed class MarikovPeriodicSnakeDocument : IScribeDocumentDefinition
                     + "indices 0 through 2n. The theorem quantifies over every nonempty period. "
                     + "A one-letter period gives a ray. The empty word gives a singleton finite "
                     + "trace and defines no infinite repetition."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("marikov-2026-periodic-snake-two-copies"),
+                    ResolutionKind.Proved)))));
 }

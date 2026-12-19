@@ -30,6 +30,10 @@ Lean statement: `D5/S3/Combinatorics/Polyomino/MarikovPeriodicSnake.marikov_8_4_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polyomino/MarikovPeriodicSnake.marikov_8_4_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/marikov-2026-periodic-snake-two-copies` (proved) by `D5/S3/Combinatorics/Polyomino/MarikovPeriodicSnake.marikov_8_4_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"marikov-2026-periodic-snake-two-copies","declaration_gid":"D5/S3/Combinatorics/Polyomino/MarikovPeriodicSnake.marikov_8_4_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Andrey Marikov (2026). *The polyomino inclusion problem is undecidable*. DOI: [10.48550/arXiv.2612.24925](https://doi.org/10.48550/arXiv.2612.24925). URL: <https://arxiv.org/abs/2612.24925v1>.
