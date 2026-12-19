@@ -14,7 +14,6 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -24,7 +23,7 @@ namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.CartesianEdgeVolume
 open Real
 noncomputable section
 
-@[ext] structure LorentzPoint where
+structure LorentzPoint where
   t : ℝ
   s : ℝ
   x : ℝ
@@ -254,110 +253,6 @@ theorem klein_jacobian_density (z x y : ℝ) :
   ring
 
 
-/-- The squared radius in the axial and two normal Klein coordinates. -/
-def kleinRadiusSq (u : Fin 3 → ℝ) : ℝ := u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2
-
-private theorem sheet_point_uses_arsinh (p : LorentzPoint) (ht : 0 < p.t)
-    (hp : lorentz p p = -1) :
-    point (Real.arsinh (p.s / scale p.x p.y)) p.x p.y = p := by
-  let a := scale p.x p.y
-  have ha : 0 < a := scale_pos _ _
-  have hp' : p.t ^ 2 = a ^ 2 + p.s ^ 2 := by
-    have h := scale_sq p.x p.y
-    dsimp [a]
-    unfold lorentz at hp
-    nlinarith only [hp, h]
-  have hrad : 1 + (p.s / a) ^ 2 = (p.t / a) ^ 2 := by
-    field_simp [ha.ne']
-    linarith only [hp']
-  have hcos : a * cosh (Real.arsinh (p.s / a)) = p.t := by
-    rw [Real.cosh_arsinh, hrad, Real.sqrt_sq (div_nonneg ht.le ha.le)]
-    exact mul_div_cancel₀ _ ha.ne'
-  have hsin : a * sinh (Real.arsinh (p.s / a)) = p.s := by
-    rw [Real.sinh_arsinh]
-    exact mul_div_cancel₀ _ ha.ne'
-  cases p
-  simp only [point, LorentzPoint.mk.injEq] at hcos hsin ⊢
-  exact ⟨hcos, hsin, trivial, trivial⟩
-
-private theorem axial_parameters_injective (u w : Fin 3 → ℝ)
-    (h : point (u 0) (u 1) (u 2) = point (w 0) (w 1) (w 2)) : u = w := by
-  have hx : u 1 = w 1 := congrArg LorentzPoint.x h
-  have hy : u 2 = w 2 := congrArg LorentzPoint.y h
-  have hsin : scale (u 1) (u 2) * sinh (u 0) = scale (w 1) (w 2) * sinh (w 0) :=
-    congrArg LorentzPoint.s h
-  rw [hx, hy] at hsin
-  have hz : u 0 = w 0 :=
-    Real.sinh_bijective.1 ((mul_right_inj' (scale_pos (w 1) (w 2)).ne').mp hsin)
-  funext i
-  fin_cases i
-  · exact hz
-  · exact hx
-  · exact hy
-
-/-- Every open-ball Klein point has a unique preimage in the regular
-Cartesian chart. The actual inverse covers the axis and both axial signs. -/
-theorem klein_preimage_unique (u : Fin 3 → ℝ) (hu : kleinRadiusSq u < 1) :
-    ∃! v : Fin 3 → ℝ, klein v = u := by
-  let d := 1 - kleinRadiusSq u
-  have hd : 0 < d := sub_pos.mpr hu
-  let t := (√d)⁻¹
-  have ht : 0 < t := inv_pos.mpr (Real.sqrt_pos.mpr hd)
-  let p : LorentzPoint := ⟨t, t*u 0, t*u 1, t*u 2⟩
-  have hscale : t ^ 2 * d = 1 := by
-    have hroot : √d ≠ 0 := (Real.sqrt_pos.mpr hd).ne'
-    dsimp [t]
-    field_simp
-    rw [Real.sq_sqrt hd.le]
-  have hp : lorentz p p = -1 := by
-    unfold lorentz
-    dsimp only [p]
-    dsimp [d, kleinRadiusSq] at hscale
-    linear_combination -hscale
-  let v := ![Real.arsinh (p.s / scale p.x p.y), p.x, p.y]
-  have hv : point (v 0) (v 1) (v 2) = p := sheet_point_uses_arsinh p ht hp
-  have huv : klein v = u := by
-    unfold klein
-    rw [hv]
-    funext i
-    fin_cases i <;> simp [p, ht.ne']
-  refine ⟨v, huv, ?_⟩
-  intro w hw
-  let q := point (w 0) (w 1) (w 2)
-  obtain ⟨hqt, hqu⟩ := point_future_unit (w 0) (w 1) (w 2)
-  change 0 < q.t at hqt
-  change lorentz q q = -1 at hqu
-  have htq : ∀ i : Fin 3, ![q.s, q.x, q.y] i = u i * q.t := by
-    intro i
-    have h := congrFun hw i
-    change ![q.s, q.x, q.y] i/q.t = u i at h
-    exact (div_eq_iff hqt.ne').mp h
-  have hs := htq 0
-  have hx := htq 1
-  have hy := htq 2
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Matrix.cons_val_succ] at hs hx hy
-  have hqscale : q.t^2*d=1 := by
-    unfold lorentz at hqu
-    rw [hs,hx,hy] at hqu
-    dsimp [d, kleinRadiusSq]
-    linear_combination -hqu
-  have he : q.t = t := by
-    have hsq : q.t^2 = t^2 := (mul_left_inj' hd.ne').mp (hqscale.trans hscale.symm)
-    nlinarith only [hsq, hqt, ht]
-  apply axial_parameters_injective
-  rw [hv]
-  change q = p
-  apply LorentzPoint.ext
-  · exact he
-  · change q.s = t * u 0
-    rw [hs, he, mul_comm]
-  · change q.x = t * u 1
-    rw [hx, he, mul_comm]
-  · change q.y = t * u 2
-    rw [hy, he, mul_comm]
-
-#print axioms klein_preimage_unique
 #print axioms klein_jacobian_density
 
 end
