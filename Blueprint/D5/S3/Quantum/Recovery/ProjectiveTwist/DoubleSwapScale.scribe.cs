@@ -50,11 +50,12 @@ internal sealed class DoubleSwapScaleDocument : IScribeDocumentDefinition
                     "are the four coherent deficits above for the same phase pairs. Their necessary equations are " +
                     "g(2(X+Y)−A−B)=2XY and (Y−X)²=AB. Over any field with g≠0 they give the candidate equations " +
                     "A+B=S(k) and AB=H(k), where S(k)=2(L(P,k)+L(Q,k))−(2/g)L(P,k)L(Q,k) and H(k)=(L(Q,k)−L(P,k))². " +
+                    "The definition of S uses Lean's totalized field division, with 2/0=0. " +
                     "The scalar arguments below that assume g>0 allow every positive g.")),
                 Paragraph(Text("Write d=a(U)−a(V), N=b(U)b(V)k²−H+a(U)S−a(U)a(V), and E=N²−dSN+d²H. " +
                     "At a candidate product k=uv, b(U)b(V)k²=(A−a(U))(B−a(V)). Inserting the two candidate equations gives " +
                     "N(k)=dA and E(k)=d²(A²−(A+B)A+AB)=0. This root inclusion uses just the candidate equations in a field. " +
-                    "Their statement uses field division, so the implication also covers d=0 or g=0. " +
+                    "The implication holds for all d and g, including d=0 or g=0. " +
                     "The degree bounds in k for L(s,k), S, H, N and E are respectively 1, 2, 2, 2 and 4, including all degree drops.")),
                 Paragraph(Text("In a linearly ordered field, assume g>0 and 0<Q<P<1. The slopes b(P),b(Q) are positive. " +
                     "For 0<s<1 the zero ℓ(s)=−a(s)/b(s) is 3/(4(1−s))−1/(4s)−1/(4s²). Each of its three terms " +
