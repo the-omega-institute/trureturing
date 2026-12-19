@@ -31,5 +31,5 @@ internal sealed class PhysicalQuotientFourierMarginDocument : IScribeDocumentDef
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalQuotientFourierMargin.matrix_perturbed_quotient_margin"),
                 H("The Fourier margin excludes a quantitative noncirculant neighborhood"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Keep the same Fourier probes on the positive unit-diagonal companion matrix. Its entries have modulus at most one. The perturbed squared source keeps the reference diagonal, and its off-diagonal discrepancies are bounded by η. Positivity of the calibrated table then forces t≥49/156−(41/13)η, so t exceeds one quarter when η<5/246."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Keep the same Fourier probes on the positive unit-diagonal companion matrix. Assume that each companion entry has modulus at most one. The perturbed squared source keeps the reference diagonal, and its off-diagonal discrepancies are bounded by η. Positivity of the calibrated table then forces t≥49/156−(41/13)η, so t exceeds one quarter when η<5/246."))), DescribeRole.Theorem))));
 }

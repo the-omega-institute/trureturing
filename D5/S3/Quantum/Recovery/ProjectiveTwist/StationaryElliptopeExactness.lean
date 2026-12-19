@@ -109,12 +109,6 @@ theorem stationary_hadamard_contraction (S H G Y : CMat I)
   rw [Finset.sum_comm (s := (Finset.univ : Finset I)) (t := (Finset.univ : Finset I))
     (f := fun i j => G j i*(a i*Cconj (a j)))]
 
-/-- Core saturation identity, valid for arbitrary positive-phase
-comparators, not just rank-one phase matrices. -/
-theorem coherent_gap_identity
-    (δ δ' a b : ℝ) (hs : (δ'-δ-b)/2 = a) :
-    δ'-δ = 2*a+b := by linarith
-
 theorem exact_minimum_and_leakages (δ t A L : ℝ) (s : ℝ)
     (hs : 0<s) (hA : 0≤A) (hL : 0≤L)
     (he : t-δ=2*s*A+L) :
@@ -152,10 +146,9 @@ private theorem pair_affine_gap (S A P Q : CMat I) (μ ν : ℂ)
       unfold pair
       simp only [Finset.sum_sub_distrib,Finset.sum_add_distrib,←Finset.mul_sum]
 
-/-- An actual calibrated stationary candidate is the unique optimizer of
-the affine positive-phase relaxation whenever the effect has only the
-coherent phase kernel. Notice that the relaxed input is an arbitrary Gram
-factor, not a rank-one phase or a candidate with independent stationarity. -/
+/-- A calibrated stationary reference gives a lower bound for every
+feasible Gram-factor comparator. Equality identifies both matrices when
+the tester kernel is the coherent phase line. -/
 theorem stationary_elliptope_exact (S H G Y : CMat I) (v : J → I → ℂ)
     (a q : I → ℂ) (δ t lam : ℝ) (i0 : I)
     (hlam : 0<lam)

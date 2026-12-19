@@ -40,13 +40,6 @@ def simplex (x : Quad) : Prop :=
 def phaseFeasible (v : Quad) (t : ℝ) : Prop :=
   5/4-2*v.a≤t ∧ 1/8≤v.b ∧ 1/8≤v.c ∧ 1/8≤v.d
 
-/-- Scalar phase PSD in the four Fourier eigencoordinates. The full-matrix
-diagonalization allowing this test is used in the written SDP argument. -/
-theorem phase_spectrum_iff (v : Quad) (t : ℝ) :
-    phaseFeasible v t ↔ 0≤8*v.a-1-4*(1-t) ∧ 0≤8*v.b-1 ∧ 0≤8*v.c-1 ∧ 0≤8*v.d-1 := by
-  unfold phaseFeasible
-  constructor <;> rintro ⟨a,b,c,d⟩ <;> exact ⟨by linarith,by linarith,by linarith,by linarith⟩
-
 private theorem square_source : cyc h h=k := by
   norm_num [cyc,h,k]
 
@@ -135,12 +128,6 @@ theorem actual_source_gram (u v : ℂ) :
   simp only [Complex.conj_ofReal,map_mul,Complex.ofReal_div,Complex.ofReal_ofNat,
     Complex.ofReal_one, Complex.ofReal_zero, zero_mul, add_zero]
   linear_combination ea+(u*Cconj v)*eb
-
-theorem normalized_source (z : ℂ) (hz : z*Cconj z=1) :
-    (sourceSpinor z).1*Cconj (sourceSpinor z).1+
-      (sourceSpinor z).2*Cconj (sourceSpinor z).2=1 := by
-  rw [actual_source_gram,hz]
-  norm_num [fourier,h]
 
 theorem distinct_source_wedge (u v : ℂ) (hh : u≠v) :
     (sourceSpinor u).1*(sourceSpinor v).2-(sourceSpinor u).2*(sourceSpinor v).1 ≠ 0 := by
@@ -366,6 +353,3 @@ end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.distinct_source_wedge
 
 #print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.entrywise_fourier_error
-
-#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.phase_spectrum_iff
-#print axioms D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalQuotientFourierMargin.normalized_source
