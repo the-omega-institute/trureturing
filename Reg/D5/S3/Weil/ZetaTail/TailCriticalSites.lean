@@ -86,9 +86,9 @@ def siteBudgetAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "arg", "body", "body", "fn", "arg", "body", "body", "body",
-        "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "fn", "arg", "fn", "arg",
-        "fn", "arg", "arg"]
+      path := #["arg", "body", "arg", "body", "body", "fn", "arg", "body", "body",
+        "body", "body", "body", "arg", "body", "arg", "body", "arg", "arg",
+        "arg", "fn", "arg", "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none
