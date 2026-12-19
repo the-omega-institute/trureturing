@@ -18,14 +18,6 @@ namespace D5.S3.Combinatorics.NonBacktracking.Tricyclic
 open scoped BigOperators
 
 /-- Core 12 in the one-based enumeration, with three pendant loops and a central hub. -/
-def hub : Core := 11
-
-def total (c : Core) (x : Edge c → ℕ) : ℕ := ∑ e, x e
-
-def baseTotal (c : Core) : ℕ := total c (base c)
-
-def lengthValue (c : Core) (x : Edge c → ℕ) : ℚ := W c (fun e => x e)
-
 private theorem coefficient_symm (c : Core) (e f : Edge c) :
     coefficient c e f = coefficient c f e := by
   by_cases h : e = f

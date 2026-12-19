@@ -146,6 +146,14 @@ def W (c : Core) (x : Edge c → ℚ) : ℚ :=
   (∑ e, ∑ f, coefficient c e f * x e * x f) / 2
 
 
+def hub : Core := 11
+
+def total (c : Core) (x : Edge c → ℕ) : ℕ := ∑ e, x e
+
+def baseTotal (c : Core) : ℕ := total c (base c)
+
+def lengthValue (c : Core) (x : Edge c → ℕ) : ℚ := W c (fun e => x e)
+
 /-- Gauss–Jordan elimination proposes a rational right inverse. The matrix product below
 certifies the output, including the success of all pivot choices on the listed inputs. -/
 private def inverseCandidate (c : Core) : Array (Array ℚ) := Id.run do

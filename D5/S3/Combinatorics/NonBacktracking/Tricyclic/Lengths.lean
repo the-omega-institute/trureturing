@@ -6,7 +6,7 @@
    utility: none
    digest: Parallel-edge relabeling realizes the tricyclic base shift. -/
 
-import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Nonhub
+import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Core
 
 /-! An admissible length tuple can be relabeled so that every unit edge comes first
 in its parallel class. The relabeling preserves the total length and the quadratic. -/
