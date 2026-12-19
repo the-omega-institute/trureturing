@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: All active global Bargmann edge characters coincide, including repeated Born data. -/
+import D5.S3.Quantum.FourierCircuit.BargmannSquareClassIsolation
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -99,8 +100,11 @@ theorem opposite_pair_prevents_triple
       _ = h^2+k^2 := by rw [hi2]; ring
   rw [hp] at e
   rw [mul_comm (h+i*(-k)) (h+i*k), hp] at e'
-  have hz : (h^2+k^2)*2*i*l = 0 := by linear_combination e - e'
-  exact (mul_ne_zero (mul_ne_zero (mul_ne_zero hn (by norm_num)) hi) hl) hz
+  rw [mul_comm (h^2+k^2)] at e e'
+  exact BargmannSquareClassIsolation.singleFlipImpossible i g l
+    (h^2+k^2) 1 T hi hl hn one_ne_zero
+    (by simpa [BargmannSquareClassIsolation.edge] using e)
+    (by simpa [BargmannSquareClassIsolation.edge] using e')
 
 /-- A tournament on four sites cannot orient all four triangles cyclically.
 The booleans are ordered edge orientations i<j. -/

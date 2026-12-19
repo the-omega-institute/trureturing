@@ -139,6 +139,47 @@ theorem double_flip_equal_born (u v w U V W : ℂ)
   exact BargmannSquareClassIsolation.cyclicPairEqualBorn _ _ _ _ _ _ _ _
     pu.ne' pv.ne' pw.ne' hB (by linarith) (by linarith) p q r
 
+/-- All three even two-edge flip patterns at every cyclic sector would
+force every cyclic real coordinate of the first Born edge to vanish.
+Positive normalized Born data rule this out. -/
+theorem independent_even_flips_impossible (u v w : ℂ)
+    (hu : Complex.normSq u ≤ 1) (hv : Complex.normSq v ≤ 1)
+    (hw : Complex.normSq w ≤ 1)
+    (hn : Complex.normSq u + Complex.normSq v + Complex.normSq w = 3/2)
+    (hc : c u v + c v w + c w u = 0)
+    (A B : Fin 3 → ℂ)
+    (D : Fin 3 → ℂ)
+    (hD : D 0 = d u v w ∧ D 1 = d v w u ∧ D 2 = d w u v)
+    (hIm : ∀ i, (D i).im ≠ 0 ∧ (A i).im ≠ 0 ∧ (B i).im ≠ 0)
+    (hDA : ∀ i, D i * A i * B i = conj (D i) * conj (A i) * B i)
+    (hDB : ∀ i, D i * B i * A i = conj (D i) * conj (B i) * A i)
+    (hAB : ∀ i, A i * B i * D i = conj (A i) * conj (B i) * D i) : False := by
+  have nz {z : ℂ} (h : z.im ≠ 0) : z ≠ 0 := by
+    intro e
+    rw [e, Complex.zero_im] at h
+    exact h rfl
+  have hreal (i : Fin 3) : (D i).re = 0 := by
+    obtain ⟨h1, h2, h3⟩ := hIm i
+    have p := two_flip_imaginary _ _ _ (nz h3) (hDA i)
+    have q := two_flip_imaginary _ _ _ (nz h2) (hDB i)
+    have r := two_flip_imaginary _ _ _ (nz h1) (hAB i)
+    exact (BargmannSquareClassIsolation.evenFlipsForcePure _ _ _ _ _ _
+      h1 h2 h3 p q r).1
+  have r0 := hreal 0
+  have r1 := hreal 1
+  have r2 := hreal 2
+  rw [hD.1, (cyclic_factor_coordinates u v w hc).1] at r0
+  rw [hD.2.1, (cyclic_factor_coordinates v w u (by linear_combination hc)).1] at r1
+  rw [hD.2.2, (cyclic_factor_coordinates w u v (by linear_combination hc)).1] at r2
+  obtain ⟨pu,pv,pw⟩ := born_positive u v w hu hv hw hn hc
+  have hsum := BargmannSquareClassIsolation.cyclicSum
+    (Complex.normSq u) (Complex.normSq v) (Complex.normSq w)
+  rw [r0,r1,r2] at hsum
+  have hpos : 0 < Complex.normSq u * Complex.normSq v +
+      Complex.normSq v * Complex.normSq w + Complex.normSq w * Complex.normSq u := by
+    positivity
+  linarith
+
 #print axioms born_positive
 #print axioms transport_factor_nonzero
 #print axioms singleton_flip_impossible
