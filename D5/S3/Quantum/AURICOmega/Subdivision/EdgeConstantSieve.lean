@@ -179,8 +179,9 @@ theorem reverse_eval_two_of_residues {F : Type*} [Field F] [CharZero F] {lam : F
 /-- In a field of characteristic zero, let `lam` be a root of a nonzero integer polynomial of
 degree at most `2`. If `2` is a vertex and every odd prime `p` divides `q.num + q.den` for some
 rational vertex `q`, then `lam = 1`, `lam ^ 2 + lam = 1` or `lam ^ 2 + 2 * lam = 1`. The vertex
-`2` gives the integrality of `lam`, `lam ≠ 0` and `M(-1) ∣ 2` through the first three theorems at
-`(a, b) = (2, 1)`, and the fourth theorem gives the value `±1` of the reverse of `M` at `2`. -/
+`2` gives `lam ≠ 0` by the first theorem, and the integrality of `lam` and `M(-1) ∣ 2` by the
+second and third theorems at `(a, b) = (2, 1)`; the fourth theorem gives the value `±1` of the
+reverse of `M` at `2`. -/
 theorem eq_of_edgeVertex_two_of_residues {F : Type*} [Field F] [CharZero F] {lam : F}
     {M : ℤ[X]} (hM : M ≠ 0) (hdeg : M.natDegree ≤ 2) (hroot : aeval lam M = 0)
     (h2 : EdgeVertex lam 2)
