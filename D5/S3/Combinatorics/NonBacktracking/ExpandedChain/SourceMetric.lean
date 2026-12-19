@@ -119,7 +119,7 @@ theorem dart_kemeny_of_subdivision {E : Type*} [Fintype E] [DecidableEq E] [None
   exact expanded_edge_quadratic hrow hcol hirr dart x hx
 
 omit [DecidableEq V] in
-private theorem unique_next_at_degree_two (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem unique_next_at_degree_two (G : SimpleGraph V) [DecidableRel G.Adj]
     {a b c : G.Dart} (hdeg : G.degree a.snd = 2)
     (hb : a.snd = b.fst ∧ b ≠ a.symm) (hc : a.snd = c.fst ∧ c ≠ a.symm) : b = c := by
   classical
