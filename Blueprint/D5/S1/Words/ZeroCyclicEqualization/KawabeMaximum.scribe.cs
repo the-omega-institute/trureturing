@@ -48,7 +48,8 @@ internal sealed class KawabeMaximumDocument : IScribeDocumentDefinition
                     + "(p − 1)(w − 1). The maximum "
                     + "is zero at lengths one, two and three. Subtraction and squaring on the "
                     + "right are over the integers before division, including at length one."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kawabe-2026-zero-cyclic-equalization"), ResolutionKind.Proved)))));
 
     private static Formula Maximum() => new Formula.Apply(
         new Formula.Subscript(F.Id("M"), D(0)), [N]);

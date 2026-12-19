@@ -29,10 +29,6 @@ def leftWord (p w : ℕ) (t : Fin (p + w)) : Bool :=
 def rightWord (p w : ℕ) (t : Fin (p + w)) : Bool :=
   decide (p ≤ t.val)
 
-/-- Count original zeros assigned to a gap by the inclusive-prefix convention. -/
-def zeroProfile {n w : ℕ} [NeZero w] (u : Fin n → Bool) (i : Fin w) : ℕ :=
-  (univ.filter fun t => u t = false ∧ gapIndex w u t = i).card
-
 variable {p w : ℕ} [NeZero w]
 
 private def cut (p : ℕ) (w : ℕ) [NeZero w] : Fin (p + w) :=
@@ -152,7 +148,7 @@ theorem gap_right (t : Fin (p + w)) :
 
 
 theorem profile_left (hp : 2 ≤ p) (hw : 2 ≤ w) (i : Fin w) :
-    zeroProfile (leftWord p w) i = (if i = 0 then 1 else 0) +
+    gapZeros w (leftWord p w) i = (if i = 0 then 1 else 0) +
       (if i = lastGap w then p - 1 else 0) := by
   classical
   have : NeZero (p + w) := ⟨by omega⟩
@@ -161,7 +157,7 @@ theorem profile_left (hp : 2 ≤ p) (hw : 2 ≤ w) (i : Fin w) :
   let front := if i = lastGap w then Iio a else ∅
   let middle := if i = 0 then ({b} : Finset (Fin (p + w))) else ∅
   have h : univ.filter (fun (t : Fin (p + w)) =>
-      leftWord p w t = false ∧ gapIndex w (leftWord p w) t = i) = front ∪ middle := by
+      gapIndex w (leftWord p w) t = i ∧ leftWord p w t = false) = front ∪ middle := by
     ext t
     simp only [mem_filter, mem_univ, true_and, mem_union, front, middle,
       leftWord, decide_eq_false_iff_not, gap_left hp]
@@ -195,13 +191,13 @@ theorem profile_left (hp : 2 ≤ p) (hw : 2 ≤ w) (i : Fin w) :
     by_cases hi : i = lastGap w <;> simp [front, hi, a, Fin.card_Iio]
   have hmiddle : middle.card = (if i = 0 then 1 else 0) := by
     by_cases hi : i = 0 <;> simp [middle, hi]
-  rw [zeroProfile, h, card_union_of_disjoint hd, hfront, hmiddle, add_comm]
+  rw [gapZeros, gapBlock, filter_filter, h, card_union_of_disjoint hd, hfront, hmiddle, add_comm]
 
 theorem profile_right (i : Fin w) :
-    zeroProfile (rightWord p w) i = if i = lastGap w then p else 0 := by
+    gapZeros w (rightWord p w) i = if i = lastGap w then p else 0 := by
   classical
   have h : univ.filter (fun (t : Fin (p + w)) =>
-      rightWord p w t = false ∧ gapIndex w (rightWord p w) t = i) =
+      gapIndex w (rightWord p w) t = i ∧ rightWord p w t = false) =
       if i = lastGap w then Iio (cut p w) else ∅ := by
     ext t
     simp only [mem_filter, mem_univ, true_and, rightWord, decide_eq_false_iff_not,
@@ -210,9 +206,9 @@ theorem profile_right (i : Fin w) :
     · have hcut : t < cut p w := ht
       split_ifs <;> simp_all [eq_comm]
     · have hcut : ¬ t < cut p w := ht
-      simp only [ht, false_and, ite_false, false_iff]
+      simp only [ht, and_false, ite_false, false_iff]
       split_ifs <;> simp [hcut]
-  rw [zeroProfile, h]
+  rw [gapZeros, gapBlock, filter_filter, h]
   split_ifs <;> simp [Fin.card_Iio, cut]
 
 private noncomputable def shiftEquiv (w : ℕ) [NeZero w] (shift : ℕ) : Fin w ≃ Fin w :=
@@ -226,12 +222,12 @@ private noncomputable def shiftEquiv (w : ℕ) [NeZero w] (shift : ℕ) : Fin w 
 
 /-- Offset `shift` reads the right profile at `i - shift` in the left coordinates. -/
 noncomputable def offsetDemand (p w : ℕ) [NeZero w] (shift : ℕ) (i : Fin w) : ℤ :=
-  (zeroProfile (rightWord p w) ((shiftEquiv w shift).symm i) : ℤ) -
-    zeroProfile (leftWord p w) i
+  (gapZeros w (rightWord p w) ((shiftEquiv w shift).symm i) : ℤ) -
+    gapZeros w (leftWord p w) i
 
 theorem offsetDemand_at_shifted (shift : ℕ) (j : Fin w) :
     offsetDemand p w shift (cycAdd j shift) =
-      (zeroProfile (rightWord p w) j : ℤ) - zeroProfile (leftWord p w) (cycAdd j shift) := by
+      (gapZeros w (rightWord p w) j : ℤ) - gapZeros w (leftWord p w) (cycAdd j shift) := by
   unfold offsetDemand
   have h : (shiftEquiv w shift).symm (cycAdd j shift) = j :=
     (shiftEquiv w shift).symm_apply_apply j
@@ -246,8 +242,8 @@ theorem exact_demand (hp : 2 ≤ p) (hw : 2 ≤ w) (shift : ℕ) (i : Fin w) :
   let equiv := shiftEquiv w shift
   have he : equiv.symm i = lastGap w ↔ i = shiftedLast w shift := equiv.symm_apply_eq
   have hp' : ((p - 1 : ℕ) : ℤ) = (p : ℤ) - 1 := by omega
-  change (zeroProfile (rightWord p w) (equiv.symm i) : ℤ) -
-    zeroProfile (leftWord p w) i = _
+  change (gapZeros w (rightWord p w) (equiv.symm i) : ℤ) -
+    gapZeros w (leftWord p w) i = _
   simp only [profile_right, profile_left hp hw, he, Nat.cast_add]
   by_cases hk : i = shiftedLast w shift <;>
     by_cases hl : i = lastGap w <;>

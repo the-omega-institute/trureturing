@@ -70,11 +70,6 @@ theorem prefixCount_eq_count_indices {u : Fin n → Bool} (hu : weight u = w) (t
     obtain ⟨i, rfl⟩ := exists_oneAt hu ha.2
     exact ⟨i, by simpa using ha.1, rfl⟩
 
-theorem prefixCount_le_weight (u : Fin n → Bool) (t : Fin n) :
-    prefixCount u t ≤ weight u := by
-  rw [prefixCount_eq_count_indices rfl]
-  exact (card_le_univ _).trans_eq (Fintype.card_fin _)
-
 theorem prefixCount_eq_at_one {u : Fin n → Bool} (hu : weight u = w) (i : Fin w) :
     prefixCount u (oneAt hu i) = i.val + 1 := by
   rw [prefixCount_eq_count_indices hu]

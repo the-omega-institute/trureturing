@@ -66,7 +66,7 @@ private theorem prefix_mono (u : Fin n → Bool) : Monotone (prefixCount u) := b
   simp only [prefixOnes, mem_filter, mem_Iic] at ht ⊢
   exact ⟨ht.1.trans hab, ht.2⟩
 
-private theorem prefix_le_weight (u : Fin n → Bool) (a : Fin n) :
+theorem prefixCount_le_weight (u : Fin n → Bool) (a : Fin n) :
     prefixCount u a ≤ weight u := by
   apply card_le_card
   intro t ht
@@ -143,7 +143,7 @@ theorem gapIndex_advance [NeZero w] {u : Fin n → Bool} (hu : weight u = w) (a 
 private theorem gapIndex_val_of_pos [NeZero w] {u : Fin n → Bool}
     (hu : weight u = w) {t : Fin n} (ht : 0 < prefixCount u t) :
     (gapIndex w u t).val = prefixCount u t - 1 := by
-  have hbound := prefix_le_weight u t
+  have hbound := prefixCount_le_weight u t
   rw [hu] at hbound
   have hw := Nat.pos_of_ne_zero (NeZero.ne w)
   unfold gapIndex
@@ -161,7 +161,7 @@ private theorem gapIndex_mem_Ico [NeZero w] {u : Fin n → Bool} (hu : weight u 
     gapIndex w u t ∈ Ico (gapIndex w u a) (gapIndex w u b) ↔ t ∈ Ico a b := by
   have hpa := prefix_pos_of_one ha
   have hpb := prefix_pos_of_one hb
-  have hupper := prefix_le_weight u b
+  have hupper := prefixCount_le_weight u b
   rw [hu] at hupper
   have lower : prefixCount u a ≤ prefixCount u t ↔ a ≤ t := by
     constructor

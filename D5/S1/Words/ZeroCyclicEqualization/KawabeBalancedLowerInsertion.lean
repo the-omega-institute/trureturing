@@ -21,16 +21,12 @@ namespace Kawabe.CyclicGapOrder.LowerFamily
 
 variable {n p w : ℕ} [NeZero w]
 
-theorem zeroProfile_eq_gapZeros (u : Fin n → Bool) (i : Fin w) :
-    zeroProfile u i = gapZeros w u i := by
-  simp only [zeroProfile, gapZeros, gapBlock, filter_filter, and_comm]
-
 theorem paper_demand (r : Fin w) :
     offsetDemand p w (-r).val = alignedDemand (leftWord p w) (rightWord p w) r := by
   funext i
   have hi : cycAdd (i + r) (-r).val = i := by rw [cycAdd_eq_add, add_neg_cancel_right]
   have h := offsetDemand_at_shifted (p := p) (-r).val (i + r)
-  rwa [hi, zeroProfile_eq_gapZeros, zeroProfile_eq_gapZeros] at h
+  rwa [hi] at h
 
 theorem paper_feasible_iff (r : Fin w) (f : Fin (p + w) → ℤ) :
     (alignedGraph w (leftWord p w) (rightWord p w) r).Feasible
