@@ -15,6 +15,7 @@ internal sealed class HermitianQuarticPositiveDocument : IScribeDocumentDefiniti
             Paragraph(Text("Wenlin Zhang (AlyciaBHZ) derived the ordered Pauli cofactor square, signed determinant and scalar tests. " +
                 "[Original submission](https://github.com/the-omega-institute/trureturing/pull/41731), " +
                 "[original registration](https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7512623236), " +
+                "[Registered recovery](https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7862922526), " +
                 "[original Lean proof](https://github.com/the-omega-institute/trureturing/blob/1d1175d974004098d1d2b885b1303f08b9bb4bdb/D5/S3/Quantum/FourierCircuit/PauliCofactor.lean) and " +
                 "[original Scribe](https://github.com/the-omega-institute/trureturing/blob/1d1175d974004098d1d2b885b1303f08b9bb4bdb/Blueprint/D5/S3/Quantum/FourierCircuit/PauliCofactor.scribe.cs). " +
                 "[Hermitian spectral adapter](https://github.com/the-omega-institute/trureturing/pull/41790).")),
@@ -64,6 +65,6 @@ internal sealed class HermitianQuarticPositiveDocument : IScribeDocumentDefiniti
                 "The all-rank application still requires identifying that T with P(C) for the same normalized spinor " +
                 "data in the matched coordinates and transporting positive semidefiniteness under the reindexing " +
                 "and positive scale. The joint partial-transpose condition and unrestricted MUB6 remain open. " +
-                "[Literal normalized complement and two-mode criterion](https://github.com/the-omega-institute/trureturing/blob/f5ba12c837c04cbb133ac0300a6c2a3685010d5f/Blueprint/D5/S3/Quantum/FourierCircuit/LiteralSectorBellCap.md) and " +
+                "[Literal normalized complement and two-mode criterion](https://github.com/the-omega-institute/trureturing/blob/f5ba12c837c04cbb133ac0300a6c2a3685010d5f/D5/S3/Quantum/FourierCircuit/LiteralSectorBellCap.lean#L326-L342) and " +
                 "[related physical scope](https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7516543233).")))));
 }
