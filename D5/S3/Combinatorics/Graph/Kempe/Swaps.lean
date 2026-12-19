@@ -36,6 +36,32 @@ def Swap [DecidableEq α] (C D : G.Coloring α) : Prop :=
 abbrev Equivalent [DecidableEq α] (C D : G.Coloring α) : Prop :=
   Relation.ReflTransGen Swap C D
 
+instance swapSymmetric [DecidableEq α] : Std.Symm (Swap (G := G) (α := α)) where
+  symm := by
+    intro C D step
+    obtain ⟨a, b, hab, K, hK⟩ := step
+    have hsets : twoColors D a b = twoColors C a b := by
+      ext v
+      by_cases hv : v ∈ Subtype.val '' K.supp
+      · obtain ⟨x, hx, rfl⟩ := hv
+        have hD := (hK x).1 ⟨x, hx, rfl⟩
+        have hC : C x = a ∨ C x = b := x.property
+        change D x = a ∨ D x = b ↔ C x = a ∨ C x = b
+        rw [hD]
+        rcases hC with h | h
+        · simp [h]
+        · simp [h]
+      · change D v = a ∨ D v = b ↔ C v = a ∨ C v = b
+        rw [(hK v).2 hv]
+    have hcomponent : ∃ L : (G.induce (twoColors D a b)).ConnectedComponent,
+        Subtype.val '' L.supp = Subtype.val '' K.supp := by
+      rw [hsets]
+      exact ⟨K, rfl⟩
+    obtain ⟨L, hL⟩ := hcomponent
+    refine ⟨a, b, hab, L, fun v => ?_⟩
+    rw [hL]
+    exact ⟨fun hv => by rw [(hK v).1 hv, Equiv.swap_apply_self], fun hv => ((hK v).2 hv).symm⟩
+
 private theorem preconnected_of_relabel {C D : G.Coloring α} {σ : Equiv.Perm α}
     (hD : ∀ v, D v = σ (C v))
     (h : ∀ a b : α, a ≠ b → (G.induce (twoColors C a b)).Preconnected)
