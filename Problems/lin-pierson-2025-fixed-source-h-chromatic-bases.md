@@ -31,7 +31,7 @@ theorem result :
 Here `HasSpanningFamily G` quantifies over one target on `Fin n` per
 partition of `n` and requires the rational span of the H-chromatic
 labeling sums to equal the symmetric homogeneous subspace of degree
-`n` in `n` variables. In degree `n), all positive exponent partitions
+`n` in `n` variables. In degree `n`, all positive exponent partitions
 fit in these variables, giving the coordinates of the source's
 symmetric-function space.
 
