@@ -136,7 +136,8 @@ internal sealed class EdgePrimeFieldDocument : IScribeDocumentDefinition
                         "2^k. (h2), compiled in Lean outside the repository against this module: " +
                         "in ZMod 2, of characteristic 2 != 0, the root 1 is a vertex with " +
                         "constant 2^(-1), while 1 = -1 there. In characteristic two the frozen " +
-                        "edgeVertex_half_iff gives the vertex set {0, 1}, the whole prime field. " +
+                        "edgeVertex_half_iff gives the vertex set {0, 1}, the whole prime field " +
+                        "(hand derivation: t = 1 with k = 1, j = 1 and t = 0 with k = 2, j = 2). " +
                         "In characteristic zero the frozen edgeVertex_half_iff gives the vertex " +
                         "set at 1/2 as the slopes 2^k / j - 1 with 0 < j < 2^k (hand derivation: " +
                         "j != 0 in characteristic zero), and the right-hand side of this theorem " +
