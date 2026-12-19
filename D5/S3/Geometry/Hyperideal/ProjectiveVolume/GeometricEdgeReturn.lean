@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Actual positive Lorentz seam compositions have trivial meridian holonomy at zero edge deficit. -/
+import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Complex.Trigonometric
@@ -19,47 +20,75 @@ namespace D5.S3.Geometry.Hyperideal.ProjectiveVolume.GeometricEdgeReturn
 def dot (x y : ℂ) : ℝ := x.re*y.re+x.im*y.im
 def cross (x y : ℂ) : ℝ := x.re*y.im-x.im*y.re
 
-theorem complex_from_positive_frame (L : ℂ →ₗ[ℝ] ℂ) (u : ℂ) (hu : u ≠ 0)
+-- Use the frozen ray-aligned normal map after changing to real coordinates
+-- and normalizing the outgoing frame by its unit boundary ray.
+private theorem complex_from_positive_frame (L : ℂ →ₗ[ℝ] ℂ) (u : ℂ)
+    (hu : dot u u = 1)
     (hN : dot (L u) (L u) = 1) (hD : dot (L u) (L (Complex.I*u)) = 0)
     (hC : cross (L u) (L (Complex.I*u)) = 1) :
     ∀ z : ℂ, L z = L u * (z/u) := by
   let v := L u
-  let w := L (Complex.I*u)
-  have hh : w = Complex.I*v := by
-    dsimp [dot] at hN hD
-    dsimp [cross] at hC
-    change v.re*v.re+v.im*v.im=1 at hN
-    change v.re*w.re+v.im*w.im=0 at hD
-    change v.re*w.im-v.im*w.re=1 at hC
+  let M : ℂ →ₗ[ℝ] ℂ :=
+    { toFun := fun z => star v * z
+      map_add' := fun x y => mul_add _ _ _
+      map_smul' := by intro r z; simp [Complex.real_smul]; ring }
+  let E := Complex.equivRealProdLm
+  let F := E.toLinearMap.comp (M.comp (L.comp E.symm.toLinearMap))
+  have hr : u.re^2 + u.im^2 = 1 := by simpa [dot,pow_two] using hu
+  have hv : v * star v = 1 := by
     apply Complex.ext
-    · simp only [Complex.mul_re, Complex.I_re,Complex.I_im,zero_mul,one_mul,zero_sub]
-      calc
-       _ = (v.re*v.re+v.im*v.im)*w.re := by rw [hN,one_mul]
-       _ = v.re*(v.re*w.re+v.im*w.im)-v.im*(v.re*w.im-v.im*w.re) := by ring
-       _ = _ := by rw [hD,hC]; ring
-    · simp only [Complex.mul_im, Complex.I_re,Complex.I_im,zero_mul,one_mul,zero_add]
-      calc
-       _ = (v.re*v.re+v.im*v.im)*w.im := by rw [hN,one_mul]
-       _ = v.im*(v.re*w.re+v.im*w.im)+v.re*(v.re*w.im-v.im*w.re) := by ring
-       _ = _ := by rw [hD,hC]; ring
+    · simpa [Complex.mul_re, Complex.star_def, dot, v] using hN
+    · simp [Complex.mul_im, Complex.star_def]
+      ring
+  have hu' : star u * u = 1 := by
+    apply Complex.ext
+    · simpa [Complex.mul_re, Complex.star_def, dot, mul_comm] using hu
+    · simp [Complex.mul_im, Complex.star_def]
+      ring
+  have hne : u ≠ 0 := by intro h; simp [h,dot] at hu
+  open D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn in
+  have hout : F (outgoing u.re u.im) = (1,0) := by
+    change E (star v * L ⟨u.re,u.im⟩) = (1,0)
+    rw [show (⟨u.re,u.im⟩ : ℂ) = u by exact Complex.eta u]
+    rw [show star v * L u = 1 by change star v*v=1; rw [mul_comm,hv]]
+    rfl
+  open D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn in
+  have hadv : F (advance u.re u.im) = (0,1) := by
+    change E (star v * L ⟨-u.im,u.re⟩) = (0,1)
+    rw [show (⟨-u.im,u.re⟩ : ℂ) = Complex.I*u by
+      apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]]
+    apply Prod.ext
+    · change (star v * L (Complex.I*u)).re = 0
+      simpa [Complex.mul_re, Complex.star_def, dot, v, mul_comm, add_comm] using hD
+    · change (star v * L (Complex.I*u)).im = 1
+      simpa [Complex.mul_im, Complex.star_def, cross, v, sub_eq_add_neg, add_comm,
+        mul_comm] using hC
+  have hF := D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn.uniquely_forced u.re u.im
+    hr F hout (by rw [hadv]; norm_num [D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn.sq])
+    (by rw [hadv]) (by rw [hadv]; norm_num)
   intro z
-  let q := z/u
-  have he : (q.re : ℂ)+(q.im : ℂ)*Complex.I = q := Complex.re_add_im q
-  have hz : q.re • u + q.im • (Complex.I*u) = z := by
-    simp only [Complex.real_smul]
-    calc
-      _ = ((q.re : ℂ)+(q.im : ℂ)*Complex.I)*u := by ring
-      _ = z := by rw [he]; exact div_mul_cancel₀ z hu
-  have H := congrArg L hz
-  rw [map_add,map_smul,map_smul] at H
-  change q.re • v + q.im • w = L z at H
-  rw [hh] at H
-  rw [←H]
-  simp only [Complex.real_smul]
-  change (q.re : ℂ)*v+(q.im : ℂ)*(Complex.I*v)=v*q
+  have h := hF (z.re,z.im)
+  have hcomp : star v * L z = star u * z := by
+    apply Complex.ext
+    · have h' := congrArg Prod.fst h
+      change (star v * L ⟨z.re,z.im⟩).re = _ at h'
+      rw [show (⟨z.re,z.im⟩ : ℂ) = z by exact Complex.eta z] at h'
+      simpa [D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn.change,
+        Complex.mul_re, Complex.star_def, add_comm, mul_comm] using h'
+    · have h' := congrArg Prod.snd h
+      change (star v * L ⟨z.re,z.im⟩).im = _ at h'
+      rw [show (⟨z.re,z.im⟩ : ℂ) = z by exact Complex.eta z] at h'
+      simpa [D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPEdgeReturn.change,
+        Complex.mul_im, Complex.star_def, sub_eq_add_neg, add_comm, mul_comm] using h'
   calc
-    _ = v*((q.re : ℂ)+(q.im : ℂ)*Complex.I) := by ring
-    _ = _ := by rw [he]
+    L z = v*(star v*L z) := by rw [← mul_assoc,hv,one_mul]
+    _ = v*(star u*z) := by rw [hcomp]
+    _ = v*(z/u) := by
+      congr 1
+      apply (eq_div_iff hne).2
+      calc
+        star u*z*u = z*(star u*u) := by ring
+        _ = z := by rw [hu',mul_one]
 
 def phase (a : ℝ) : ℂ := Complex.exp ((a:ℂ)*Complex.I)
 theorem phase_add (a b : ℝ) : phase (a+b) = phase a * phase b := by
@@ -82,7 +111,7 @@ ray match and oriented Gram data are given for the *actual* linear seam. -/
 inductive Tour : ℂ → ℂ → List (ℂ →ₗ[ℝ] ℂ) → List ℝ → Prop
   | nil (u : ℂ) (h : u ≠ 0) : Tour u u [] []
   | cons {u w v last : ℂ} {L : ℂ →ₗ[ℝ] ℂ} {Ls : List (ℂ →ₗ[ℝ] ℂ)}
-      {a : ℝ} {as : List ℝ} (hu : u ≠ 0) (hw : w ≠ 0)
+      {a : ℝ} {as : List ℝ} (hu : u ≠ 0) (hw : dot w w = 1)
       (hsector : w = phase a * u) (hseam : L w = v)
       (hN : dot (L w) (L w)=1) (hD : dot (L w) (L (Complex.I*w))=0)
       (hC : cross (L w) (L (Complex.I*w))=1)
@@ -239,7 +268,7 @@ theorem actual_geometric_tour {u v : ℂ} {Ls : List (Carrier →ₗ[ℝ] Carrie
       rcases List.mem_cons.1 hK with e | hh
       · subst K; exact H
       · exact ih.1 K hh
-    · exact Tour.cons hu hW hsector hmatch hN hD hC ih.2
+    · exact Tour.cons hu hw hsector hmatch hN hD hC ih.2
 
 theorem geometric_return_cocycle {u v : ℂ} {Ls : List (Carrier →ₗ[ℝ] Carrier)}
     {as : List ℝ} (T : GeometricTour u v Ls as) (a : Ax) (z : ℂ) :
@@ -255,7 +284,6 @@ theorem geometric_meridian_identity {u : ℂ} {Ls : List (Carrier →ₗ[ℝ] Ca
   exact actual_zero_deficit_identity Ls hH G hu h a z
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.GeometricEdgeReturn
-#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.GeometricEdgeReturn.complex_from_positive_frame
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.GeometricEdgeReturn.edge_zero_deficit_identity
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.GeometricEdgeReturn.lorentz_matching_no_cross_term
 
