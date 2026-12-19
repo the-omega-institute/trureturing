@@ -17,9 +17,11 @@ triage: anchor
 ## Verified locator
 
 Aichholzer, Aurenhammer, Hurtado and Krasser, *Towards compatible
-triangulations*, Theoretical Computer Science 296(1), 3–13 (2003), §5.
+triangulations*, Theoretical Computer Science 296(1), 3–13 (2003).
+Section 5 reports exhaustive verification through eight points. The
+DOI is [10.1016/S0304-3975(02)00428-0](https://doi.org/10.1016/S0304-3975(02)00428-0).
 The [publisher record](https://www.sciencedirect.com/science/article/pii/S0304397502004280)
-identifies the paper and its DOI. The finite compatibility result is the
+identifies the journal version. The finite compatibility result is the
 source of [Lean4Human's frozen BA5C target](https://github.com/lean4human/L4H-20261216-112701-BA5C-CompatibleTriangulationsThroughEightPoints/blob/8b102e8cf94d79adb4d105398b148e88228e0359/lean/targets/proposition/Target.lean).
 
 ## Formal scope
