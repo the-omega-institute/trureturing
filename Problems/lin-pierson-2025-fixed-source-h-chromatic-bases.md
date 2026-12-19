@@ -49,3 +49,22 @@ symmetric space. The target rows span at most four dimensions in that
 quotient. Together with the isolated-vertex case, this rules out a
 spanning family for every $n\ge10$.
 [Two-block obstruction](../D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/TwoBlockObstruction.lean)
+
+At orders $8$ and $9$ the source $K_2\sqcup K_{3,n-5}$ admits a spanning
+family. The first two images must form an adjacent ordered pair in the
+target. The next three images determine the common neighborhood for the
+remaining $n-5$ choices. These constraints count all ordered
+adjacency-preserving maps, including edges mapped to loops. The
+partition columns are the decreasing lists of positive parts whose
+sum is $n$.
+
+There are $22$ partition coordinates at order $8$ and $30$ at order $9$.
+In each case, group rows by the number of active target vertices and
+columns by partition length. The source has no isolated vertices, so
+an image lies among the active vertices. The diagonal blocks count maps
+onto all those vertices. The actual count matrices share the diagonal
+blocks of the tabulated matrices, whose left-inverse products are
+checked modulo $101$. Invertibility over the rationals follows from
+the determinant identity for block triangular matrices. The exact
+coefficient scaling transfers this rank to the labeling polynomials.
+[Positive cases](../D5/S3/Combinatorics/Graph/Homomorphisms/LinPiersonFixedSource/Positive.lean)

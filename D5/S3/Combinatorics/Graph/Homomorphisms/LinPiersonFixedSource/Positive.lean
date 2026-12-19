@@ -351,40 +351,6 @@ private theorem det_ne_zero_of_checksInverse (k : ℕ) (rows inverse : List (Lis
   rw [← RingHom.map_det]
   exact fun hz => hInt (Int.cast_eq_zero.mp hz)
 
-private theorem hasSpanningFamily_of_table (t k : ℕ) (order : Fin k ≃ (5 + t).Partition)
-    (masks : Fin k → ℕ) (rows inverse : List (List ℕ))
-    (hrows : ∀ i j : Fin k,
-      fiberRow (bipartiteSource t) (maskTarget (5 + t) (masks i)) (order j) =
-        (tableEntry rows i j : ℚ))
-    (hcert : checksInverse k rows inverse = true) : HasSpanningFamily (bipartiteSource t) := by
-  classical
-  rw [hasSpanningFamily_iff_fiberRow]
-  let H (p : (5 + t).Partition) := maskTarget (5 + t) (masks (order.symm p))
-  refine ⟨H, ?_⟩
-  let A : Matrix (Fin k) (Fin k) ℚ := Matrix.of fun i j => (tableEntry rows i j : ℚ)
-  have hA : IsUnit A :=
-    (Matrix.isUnit_iff_isUnit_det A).mpr
-      (isUnit_iff_ne_zero.mpr (det_ne_zero_of_checksInverse _ _ _ hcert))
-  let reindex : ((5 + t).Partition → ℚ) ≃ₗ[ℚ] (Fin k → ℚ) :=
-    LinearEquiv.funCongrLeft ℚ ℚ order
-  have hrange : reindex '' (Set.range fun p => fiberRow (bipartiteSource t) (H p)) =
-      Set.range A.row := by
-    ext x
-    constructor
-    · rintro ⟨_, ⟨p, rfl⟩, rfl⟩
-      exact ⟨order.symm p, funext fun j => (hrows (order.symm p) j).symm⟩
-    · rintro ⟨i, rfl⟩
-      refine ⟨_, ⟨order i, rfl⟩, funext fun j => ?_⟩
-      change fiberRow (bipartiteSource t) (H (order i)) (order j) = _
-      simp only [H, Equiv.symm_apply_apply]
-      exact hrows i j
-  apply (Submodule.map_eq_top_iff (e := reindex)).mp
-  rw [Submodule.map_span]
-  change Submodule.span ℚ (reindex '' _) = ⊤
-  rw [hrange, ← range_vecMulLinear]
-  exact LinearMap.range_eq_top.mpr (Matrix.vecMul_surjective_iff_isUnit.mpr hA)
-
-
 /-! The tabulated certificates. -/
 
 private def parts8 : List (List ℕ) := [
@@ -412,7 +378,7 @@ private def parts8 : List (List ℕ) := [
   [1, 1, 1, 1, 1, 1, 1, 1]]
 
 private def masks8 : List ℕ :=
-  [1, 2, 5, 17, 258, 3, 10, 21, 145, 290, 4354, 19, 26, 7, 74, 4386, 135426, 338, 6529,
+  [1, 2, 5, 17, 3, 10, 258, 7, 21, 19, 145, 4354, 26, 290, 74, 4386, 135426, 338, 6529,
     405506, 25571330, 7575830530]
 
 private def rows8 : List (List ℕ) := [
@@ -420,16 +386,16 @@ private def rows8 : List (List ℕ) := [
   [0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [1, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0],
   [1, 8, 18, 0, 14, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 8, 32, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [2, 8, 20, 2, 14, 6, 0, 4, 0, 6, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 0, 0, 4, 0, 0, 0, 8, 32, 24, 0, 0, 4, 0, 12, 0, 0, 0, 0, 0, 0, 0],
-  [1, 8, 18, 2, 14, 0, 12, 8, 0, 0, 12, 0, 2, 8, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 12, 32, 24, 0, 0, 0, 16, 0, 24, 0, 0, 0, 0, 0, 0],
-  [1, 8, 18, 2, 14, 12, 0, 8, 50, 24, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 12, 96, 72, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0],
   [2, 16, 56, 0, 112, 0, 0, 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [2, 8, 20, 2, 14, 6, 0, 4, 0, 6, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [1, 8, 18, 2, 14, 12, 0, 8, 50, 24, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [1, 0, 0, 4, 0, 0, 0, 8, 32, 24, 0, 0, 4, 0, 12, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 12, 32, 24, 0, 0, 0, 16, 0, 24, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 12, 96, 72, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [1, 8, 18, 2, 14, 0, 12, 8, 0, 0, 12, 0, 2, 8, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 12, 96, 72, 144, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [1, 16, 36, 38, 28, 84, 24, 12, 32, 24, 24, 24, 2, 16, 0, 24, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 16, 96, 72, 144, 0, 0, 24, 0, 72, 24, 0, 0, 0, 0, 0],
@@ -437,31 +403,32 @@ private def rows8 : List (List ℕ) := [
   [1, 0, 0, 8, 0, 0, 0, 16, 128, 96, 0, 0, 8, 256, 432, 0, 0, 144, 72, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 20, 128, 96, 0, 0, 0, 288, 384, 96, 0, 144, 0, 144, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 28, 288, 216, 288, 0, 0, 816, 1152, 1368, 48, 432, 864, 432, 144, 0],
-  [0, 0, 0, 0, 0, 0, 0, 40, 576, 432, 864, 0, 0, 2376, 3456, 7344, 144, 1296, 5184, 6480, 864, 144]]
+  [0, 0, 0, 0, 0, 0, 0, 40, 576, 432, 864, 0, 0, 2376, 3456, 7344, 144, 1296, 5184, 6480, 864,
+    144]]
 
 private def inverse8 : List (List ℕ) := [
   [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [48, 77, 58, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 61, 0, 0, 0, 0, 0, 0, 0, 0],
+  [48, 77, 58, 0, 17, 0, 0, 61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [100, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [50, 71, 0, 51, 0, 0, 80, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [82, 93, 60, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 0],
-  [22, 71, 92, 88, 0, 88, 20, 9, 0, 0, 0, 4, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [59, 78, 0, 42, 42, 42, 40, 0, 0, 59, 0, 0, 0, 0, 54, 0, 0, 0, 0, 0, 0, 0],
+  [50, 71, 0, 51, 0, 80, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [82, 93, 60, 0, 12, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [22, 71, 92, 88, 88, 20, 0, 0, 9, 4, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [59, 78, 0, 42, 42, 40, 42, 0, 0, 0, 0, 0, 0, 59, 54, 0, 0, 0, 0, 0, 0, 0],
   [0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [92, 72, 6, 3, 0, 3, 75, 95, 0, 0, 0, 3, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [12, 47, 93, 97, 0, 97, 81, 8, 0, 0, 0, 97, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 40, 0, 0, 0, 0, 61, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0],
-  [50, 70, 82, 49, 59, 96, 12, 19, 0, 42, 21, 87, 58, 0, 0, 80, 0, 0, 0, 0, 0, 0],
-  [0, 80, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 94, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 25, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [59, 17, 0, 84, 0, 0, 42, 0, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 38, 0, 0, 42, 0, 21, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 84, 0, 0, 38, 0, 38, 0, 0, 0, 63, 0, 0, 0, 21, 0, 80, 0, 0, 0, 0, 0],
-  [11, 87, 0, 79, 11, 0, 3, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0],
-  [7, 28, 0, 73, 0, 0, 73, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 7, 94, 0, 0, 0],
-  [0, 68, 0, 0, 87, 0, 87, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 54, 0, 47, 0, 0],
-  [59, 80, 0, 67, 89, 0, 0, 0, 34, 0, 86, 0, 0, 0, 0, 0, 7, 59, 42, 61, 47, 0],
-  [0, 30, 0, 0, 18, 0, 100, 0, 0, 0, 64, 0, 0, 0, 0, 0, 80, 76, 0, 44, 21, 47]]
+  [92, 72, 6, 3, 3, 75, 0, 0, 95, 3, 0, 0, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [12, 47, 93, 97, 97, 81, 0, 0, 8, 97, 0, 0, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 40, 0, 0, 0, 61, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0],
+  [50, 70, 82, 49, 96, 12, 59, 0, 19, 87, 0, 21, 58, 42, 0, 80, 0, 0, 0, 0, 0, 0],
+  [0, 80, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 94, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 25, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [59, 17, 0, 84, 0, 42, 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 38, 0, 0, 0, 21, 42, 0, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 84, 0, 0, 0, 38, 38, 0, 0, 0, 0, 63, 0, 0, 21, 0, 80, 0, 0, 0, 0, 0],
+  [11, 87, 0, 79, 0, 3, 11, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0],
+  [7, 28, 0, 73, 0, 73, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 7, 94, 0, 0, 0],
+  [0, 68, 0, 0, 0, 87, 87, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 54, 0, 47, 0, 0],
+  [59, 80, 0, 67, 0, 0, 89, 0, 0, 0, 34, 86, 0, 0, 0, 0, 7, 59, 42, 61, 47, 0],
+  [0, 30, 0, 0, 0, 100, 18, 0, 0, 0, 0, 64, 0, 0, 0, 0, 80, 76, 0, 44, 21, 47]]
 
 private theorem inverse8_checked : checksInverse 22 rows8 inverse8 = true := by
   decide +kernel
@@ -499,52 +466,59 @@ private def parts9 : List (List ℕ) := [
   [1, 1, 1, 1, 1, 1, 1, 1, 1]]
 
 private def masks9 : List ℕ :=
-  [1, 2, 5, 17, 258, 3, 10, 21, 145, 290, 4354, 19, 266, 26, 7, 11, 53, 74, 149, 2193, 4386,
-    135426, 4362, 6529, 405506, 67729, 8524034, 25571330, 3246796802, 1931721179138]
+  [1, 2, 5, 17, 3, 10, 258, 7, 21, 19, 145, 4354, 26, 11, 290, 266, 2193, 135426, 53, 74,
+    4386, 149, 4362, 405506, 8524034, 6529, 67729, 25571330, 3246796802, 1931721179138]
 
 private def rows9 : List (List ℕ) := [
   [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [1, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [1, 9, 23, 0, 23, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0],
+  [0, 0, 0, 0, 0, 0, 0, 8, 16, 12, 0, 0, 20, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0],
   [0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 9, 23, 0, 23, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 8, 16, 12, 0, 0, 20, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [2, 9, 25, 2, 23, 7, 0, 13, 0, 9, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 0, 0, 4, 0, 0, 0, 8, 16, 12, 0, 0, 20, 44, 0, 6, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 9, 23, 2, 23, 0, 14, 17, 0, 0, 18, 0, 0, 2, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [2, 18, 72, 0, 168, 0, 0, 252, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0],
+  [2, 9, 25, 2, 23, 7, 0, 13, 0, 9, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0],
+  [1, 9, 23, 2, 23, 14, 0, 17, 38, 12, 0, 0, 31, 51, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0],
+  [1, 0, 0, 4, 0, 0, 0, 8, 16, 12, 0, 0, 20, 44, 0, 6, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0, 0, 0, 0,
+    0],
   [0, 0, 0, 0, 0, 0, 0, 12, 16, 12, 0, 0, 20, 40, 16, 0, 12, 0, 0, 0, 16, 0, 12, 0, 0, 0, 0,
     0, 0, 0],
-  [1, 9, 23, 2, 23, 14, 0, 17, 38, 12, 0, 0, 31, 51, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [0, 0, 0, 0, 0, 0, 0, 12, 48, 36, 0, 0, 60, 204, 0, 0, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0],
+  [1, 18, 46, 46, 46, 138, 0, 26, 88, 66, 0, 0, 20, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0],
+  [1, 9, 23, 2, 23, 0, 14, 17, 0, 0, 18, 0, 0, 2, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0],
   [0, 0, 0, 0, 0, 0, 0, 12, 32, 24, 0, 0, 40, 80, 36, 12, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 12, 48, 36, 0, 0, 60, 204, 0, 0, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [2, 18, 72, 0, 168, 0, 0, 252, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [1, 18, 46, 46, 46, 138, 0, 26, 88, 66, 0, 0, 20, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0],
+  [1, 0, 0, 6, 0, 0, 0, 12, 48, 36, 72, 0, 60, 126, 120, 198, 6, 0, 0, 24, 0, 18, 36, 0, 0, 0,
+    0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 16, 48, 36, 72, 0, 60, 120, 144, 180, 36, 12, 0, 0, 48, 0, 36, 72, 0,
+    0, 0, 0, 0, 0],
   [3, 18, 76, 2, 168, 14, 0, 252, 0, 42, 0, 0, 0, 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 12, 48, 36, 72, 0, 60, 120, 120, 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0],
-  [2, 18, 48, 50, 46, 152, 0, 26, 88, 84, 18, 0, 20, 52, 0, 30, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0,
-    0, 0, 0, 0],
-  [1, 0, 0, 6, 0, 0, 0, 12, 48, 36, 72, 0, 60, 126, 120, 198, 6, 0, 0, 24, 0, 18, 36, 0, 0, 0,
-    0, 0, 0, 0],
   [1, 18, 46, 48, 46, 138, 28, 30, 88, 66, 36, 36, 20, 42, 32, 0, 60, 0, 0, 0, 16, 0, 12, 0,
     0, 0, 0, 0, 0, 0],
-  [0, 0, 0, 0, 0, 0, 0, 16, 48, 36, 72, 0, 60, 120, 144, 180, 36, 12, 0, 0, 48, 0, 36, 72, 0,
-    0, 0, 0, 0, 0],
+  [2, 18, 48, 50, 46, 152, 0, 26, 88, 84, 18, 0, 20, 52, 0, 30, 0, 0, 0, 8, 0, 6, 0, 0, 0, 0,
+    0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 16, 64, 48, 72, 0, 80, 160, 192, 204, 24, 0, 0, 80, 40, 0, 60, 0, 0,
     0, 0, 0, 0, 0],
-  [1, 0, 0, 8, 0, 0, 0, 16, 64, 48, 0, 0, 80, 168, 320, 264, 0, 0, 0, 672, 0, 504, 96, 0, 0,
-    72, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 20, 64, 48, 0, 0, 80, 160, 352, 240, 48, 0, 0, 640, 64, 480, 48, 192,
     0, 0, 144, 0, 0, 0],
-  [1, 0, 0, 8, 0, 0, 0, 16, 96, 72, 288, 48, 120, 248, 480, 756, 504, 0, 0, 48, 0, 36, 144,
-    24, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 20, 96, 72, 288, 48, 120, 240, 512, 720, 552, 48, 0, 0, 96, 0, 72,
     288, 48, 0, 0, 0, 0, 0],
+  [1, 0, 0, 8, 0, 0, 0, 16, 64, 48, 0, 0, 80, 168, 320, 264, 0, 0, 0, 672, 0, 504, 96, 0, 0,
+    72, 0, 0, 0, 0],
+  [1, 0, 0, 8, 0, 0, 0, 16, 96, 72, 288, 48, 120, 248, 480, 756, 504, 0, 0, 48, 0, 36, 144,
+    24, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 28, 144, 108, 144, 0, 180, 360, 1248, 1080, 828, 24, 0, 1920, 1104,
     1440, 3708, 720, 96, 1080, 432, 504, 0, 0],
   [0, 0, 0, 0, 0, 0, 0, 36, 256, 192, 576, 96, 320, 640, 2944, 2880, 4032, 576, 0, 3840, 4096,
@@ -554,59 +528,62 @@ private def rows9 : List (List ℕ) := [
 
 private def inverse9 : List (List ℕ) := [
   [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [26, 16, 15, 0, 0, 57, 0, 0, 0, 0, 0, 0, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [100, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [66, 99, 16, 6, 0, 71, 74, 33, 0, 0, 0, 75, 0, 59, 75, 62, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [26, 16, 15, 0, 57, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0],
+  [100, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0],
+  [66, 99, 16, 6, 71, 74, 0, 75, 33, 75, 0, 0, 59, 62, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0],
-  [83, 43, 9, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [59, 24, 73, 52, 0, 61, 93, 97, 0, 0, 0, 11, 0, 10, 85, 67, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [83, 43, 9, 0, 48, 0, 0, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0],
+  [59, 24, 73, 52, 61, 93, 0, 85, 97, 11, 0, 0, 10, 67, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0],
-  [55, 26, 5, 46, 82, 46, 7, 91, 96, 65, 0, 0, 0, 0, 0, 96, 0, 33, 5, 0, 0, 0, 0, 0, 0, 0, 0,
+  [55, 26, 5, 46, 46, 7, 82, 0, 91, 0, 96, 0, 0, 96, 65, 0, 0, 0, 0, 33, 0, 5, 0, 0, 0, 0, 0,
     0, 0, 0],
   [0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [35, 9, 92, 85, 0, 4, 86, 91, 0, 0, 0, 5, 0, 78, 41, 51, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [35, 9, 92, 85, 4, 86, 0, 41, 91, 5, 0, 0, 78, 51, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0],
-  [40, 93, 40, 18, 0, 85, 84, 74, 0, 0, 0, 36, 0, 97, 57, 54, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [40, 93, 40, 18, 85, 84, 0, 57, 74, 36, 0, 0, 97, 54, 0, 0, 0, 0, 44, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0],
-  [19, 81, 41, 82, 82, 82, 17, 19, 60, 0, 0, 0, 0, 0, 0, 60, 0, 8, 41, 0, 0, 0, 0, 0, 0, 0, 0,
+  [19, 81, 41, 82, 82, 17, 82, 0, 19, 0, 60, 0, 0, 60, 0, 0, 0, 0, 0, 8, 0, 41, 0, 0, 0, 0, 0,
     0, 0, 0],
-  [9, 78, 0, 1, 43, 73, 69, 0, 86, 28, 29, 0, 12, 0, 0, 14, 0, 1, 0, 5, 87, 0, 95, 0, 0, 0, 0,
+  [9, 78, 0, 1, 73, 69, 43, 0, 0, 0, 86, 29, 0, 14, 28, 12, 5, 0, 0, 1, 87, 0, 95, 0, 0, 0, 0,
     0, 0, 0],
-  [81, 45, 96, 13, 0, 7, 44, 70, 0, 0, 0, 84, 0, 58, 83, 71, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [81, 45, 96, 13, 7, 44, 0, 83, 70, 84, 0, 0, 58, 71, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0],
-  [85, 52, 85, 45, 0, 30, 27, 68, 0, 0, 0, 26, 0, 42, 26, 39, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [85, 52, 85, 45, 30, 27, 0, 26, 68, 26, 0, 0, 42, 39, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0],
-  [0, 25, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  [53, 57, 24, 48, 90, 48, 42, 53, 77, 0, 0, 0, 0, 0, 0, 77, 0, 95, 24, 0, 0, 0, 0, 0, 0, 0,
+  [0, 25, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [53, 57, 24, 48, 48, 42, 90, 0, 53, 0, 77, 0, 0, 77, 0, 0, 0, 0, 0, 95, 0, 24, 0, 0, 0, 0,
     0, 0, 0, 0],
-  [29, 74, 0, 14, 73, 0, 64, 0, 87, 0, 14, 0, 92, 0, 0, 0, 0, 75, 0, 72, 0, 0, 55, 0, 0, 0, 0,
+  [29, 74, 0, 14, 0, 64, 73, 0, 0, 0, 87, 14, 0, 0, 0, 92, 72, 0, 0, 75, 0, 0, 55, 0, 0, 0, 0,
     0, 0, 0],
-  [78, 86, 0, 77, 60, 68, 100, 0, 7, 33, 33, 0, 74, 0, 0, 67, 0, 65, 0, 15, 34, 59, 64, 0, 0,
-    25, 0, 0, 0, 0],
-  [71, 5, 71, 97, 0, 31, 80, 77, 0, 0, 0, 74, 0, 90, 74, 10, 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  [78, 86, 0, 77, 68, 100, 60, 0, 0, 0, 7, 33, 0, 67, 33, 74, 15, 59, 0, 65, 34, 0, 64, 0, 0,
+    0, 25, 0, 0, 0],
+  [71, 5, 71, 97, 31, 80, 0, 74, 77, 74, 0, 0, 90, 10, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0],
-  [75, 69, 13, 26, 60, 26, 53, 75, 88, 0, 0, 0, 48, 0, 0, 88, 0, 22, 13, 0, 0, 0, 0, 0, 0, 0,
+  [75, 69, 13, 26, 26, 53, 60, 0, 75, 0, 88, 0, 0, 88, 0, 48, 0, 0, 0, 22, 0, 13, 0, 0, 0, 0,
     0, 0, 0, 0],
-  [85, 55, 0, 48, 30, 0, 23, 0, 53, 0, 86, 0, 94, 0, 0, 0, 0, 31, 0, 16, 0, 0, 54, 0, 0, 0, 0,
+  [85, 55, 0, 48, 0, 23, 30, 0, 0, 0, 53, 86, 0, 0, 0, 94, 16, 0, 0, 31, 0, 0, 54, 0, 0, 0, 0,
     0, 0, 0],
-  [66, 87, 26, 18, 32, 52, 5, 49, 92, 0, 0, 0, 37, 0, 0, 75, 0, 44, 26, 0, 0, 0, 0, 0, 0, 0,
+  [66, 87, 26, 18, 52, 5, 32, 0, 49, 0, 92, 0, 0, 75, 0, 37, 0, 0, 0, 44, 0, 26, 0, 0, 0, 0,
     0, 0, 0, 0],
-  [26, 97, 0, 23, 72, 0, 82, 0, 78, 0, 65, 0, 52, 0, 0, 0, 0, 52, 0, 75, 0, 0, 75, 0, 0, 0, 0,
+  [26, 97, 0, 23, 0, 82, 72, 0, 0, 0, 78, 65, 0, 0, 0, 52, 75, 0, 0, 52, 0, 0, 75, 0, 0, 0, 0,
     0, 0, 0],
-  [88, 81, 0, 4, 70, 56, 97, 0, 83, 45, 66, 0, 55, 0, 0, 73, 0, 13, 0, 48, 28, 0, 23, 0, 0,
-    80, 0, 0, 0, 0],
-  [4, 30, 0, 61, 77, 28, 99, 0, 54, 73, 71, 0, 78, 0, 0, 87, 0, 57, 0, 83, 14, 42, 62, 0, 0,
-    0, 40, 0, 0, 0],
-  [2, 82, 80, 25, 80, 59, 43, 42, 0, 0, 48, 0, 99, 0, 0, 21, 0, 79, 80, 1, 0, 0, 1, 94, 0, 0,
+  [88, 81, 0, 4, 56, 97, 70, 0, 0, 0, 83, 66, 0, 73, 45, 55, 48, 0, 0, 13, 28, 0, 23, 0, 0, 0,
+    80, 0, 0, 0],
+  [4, 30, 0, 61, 28, 99, 77, 0, 0, 0, 54, 71, 0, 87, 73, 78, 83, 42, 0, 57, 14, 0, 62, 0, 40,
+    0, 0, 0, 0, 0],
+  [2, 82, 80, 25, 59, 43, 80, 0, 42, 0, 0, 48, 0, 21, 0, 99, 1, 0, 0, 79, 0, 80, 1, 0, 0, 94,
     0, 0, 0, 0],
-  [49, 18, 40, 87, 48, 39, 31, 21, 62, 41, 27, 0, 95, 0, 0, 31, 0, 40, 40, 37, 30, 0, 3, 0,
-    47, 28, 0, 0, 0, 0],
-  [58, 6, 45, 15, 58, 51, 53, 11, 49, 39, 73, 0, 53, 0, 0, 25, 0, 71, 45, 20, 31, 95, 24, 15,
-    3, 0, 2, 100, 0, 0],
-  [68, 37, 4, 46, 91, 11, 95, 93, 5, 98, 17, 0, 30, 0, 0, 45, 0, 83, 4, 17, 52, 56, 86, 0, 75,
-    62, 54, 7, 74, 0],
-  [58, 67, 83, 56, 37, 1, 6, 36, 57, 64, 44, 0, 71, 0, 0, 50, 0, 4, 83, 95, 69, 51, 15, 87,
-    29, 69, 34, 52, 1, 74]]
+  [49, 18, 40, 87, 39, 31, 48, 0, 21, 0, 62, 27, 0, 31, 41, 95, 37, 0, 0, 40, 30, 40, 3, 47,
+    0, 0, 28, 0, 0, 0],
+  [58, 6, 45, 15, 51, 53, 58, 0, 11, 0, 49, 73, 0, 25, 39, 53, 20, 95, 0, 71, 31, 45, 24, 3,
+    2, 15, 0, 100, 0, 0],
+  [68, 37, 4, 46, 11, 95, 91, 0, 93, 0, 5, 17, 0, 45, 98, 30, 17, 56, 0, 83, 52, 4, 86, 75,
+    54, 0, 62, 7, 74, 0],
+  [58, 67, 83, 56, 1, 6, 37, 0, 36, 0, 57, 44, 0, 50, 64, 71, 95, 51, 0, 4, 69, 83, 15, 29,
+    34, 87, 69, 52, 1, 74]]
 
 private theorem inverse9_checked : checksInverse 30 rows9 inverse9 = true := by
   decide +kernel
@@ -692,32 +669,6 @@ private theorem partitionOrder_apply {n k : ℕ} (parts : List (List ℕ))
     partitionOrder parts hlen hnd hsum hpos hsorted hcovers i =
       listPartition n (partsAt parts hlen i) (hsum _ (List.get_mem _ _)) := rfl
 
-private theorem fiberRow_eq_tableEntry {t k : ℕ} (parts : List (List ℕ))
-    (hlen : parts.length = k) (hnd : parts.Nodup)
-    (hsum : ∀ p ∈ parts, p.sum = 5 + t) (hpos : ∀ p ∈ parts, ∀ x ∈ p, 0 < x)
-    (hsorted : ∀ p ∈ parts, p.Pairwise (· ≥ ·))
-    (hcovers : boundedParts (5 + t) (5 + t) (5 + t) = parts)
-    (mask : ℕ) (row : List ℕ)
-    (hrow : countRow parts (homWords t mask) = row) (j : Fin k) :
-    fiberRow (bipartiteSource t) (maskTarget (5 + t) mask)
-      (partitionOrder parts hlen hnd hsum hpos hsorted hcovers j) = (row.getD j 0 : ℚ) := by
-  rw [partitionOrder_apply, fiberRow_eq_countP t mask _ _ (hpos _ (List.get_mem _ _))
-    (hsorted _ (List.get_mem _ _)), ← hrow, countRow_eq]
-  congr 1
-  have hj : j.val < (parts.map (fun p => (homWords t mask).countP
-      (fun w => profile w == p))).length := by
-    simpa only [List.length_map, hlen] using j.isLt
-  rw [List.getD_eq_getElem _ _ hj, List.getElem_map]
-  rfl
-
-private noncomputable def partitionOrder8 : Fin 22 ≃ Nat.Partition 8 :=
-  partitionOrder parts8 (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
-
-private noncomputable def partitionOrder9 : Fin 30 ≃ Nat.Partition 9 :=
-  partitionOrder parts9 (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide +kernel)
-
 private def activeVertices (n mask : ℕ) : List (Fin n) :=
   (List.finRange n).filter fun v => (List.finRange n).any (maskAdj mask v)
 
@@ -728,11 +679,11 @@ private theorem homWords_mem_active {t mask : ℕ} {l : List (Fin (5 + t))}
     apply List.ext_getElem
     · exact (List.length_ofFn).trans (homWords_length hl).symm
     · simp [f, List.get_eq_getElem]
-  have hadj := (ofFn_mem_homWords_iff (mask := mask) f).mp (hf.symm ▸ hl : List.ofFn f ∈ homWords t mask)
+  have hadj := (ofFn_mem_homWords_iff (mask := mask) f).mp
+    (hf.symm ▸ hl : List.ofFn f ∈ homWords t mask)
   intro v hv
   rw [← hf, List.mem_ofFn] at hv
   obtain ⟨i, rfl⟩ := hv
-  change f i ∈ activeVertices (5 + t) mask
   refine List.mem_filter.mpr ⟨List.mem_finRange _, List.any_eq_true.mpr ?_⟩
   have hi := i.isLt
   by_cases h₀ : i.val < 2
@@ -746,7 +697,8 @@ private theorem homWords_mem_active {t mask : ℕ} {l : List (Fin (5 + t))}
     · let j : Fin (5 + t) := ⟨5, by omega⟩
       exact ⟨f j, List.mem_finRange _, hadj (Or.inr (Or.inr (Or.inl ⟨by omega, h₁, le_rfl⟩)))⟩
     · let j : Fin (5 + t) := ⟨2, by omega⟩
-      exact ⟨f j, List.mem_finRange _, hadj (Or.inr (Or.inr (Or.inr ⟨le_rfl, (show 2 < 5 by decide), by omega⟩)))⟩
+      exact ⟨f j, List.mem_finRange _,
+        hadj (Or.inr (Or.inr (Or.inr ⟨le_rfl, (show 2 < 5 by decide), by omega⟩)))⟩
 
 private def coverWords {n : ℕ} (alphabet : List (Fin n)) :
     ℕ → List (Fin n) → List (List (Fin n))
@@ -916,5 +868,174 @@ private theorem countP_ontoWords {t mask : ℕ} (ht : 0 < t) {parts : List ℕ}
     have hx' : x ∈ used.toFinset := he ▸ (List.mem_toFinset.mpr hx)
     exact List.contains_iff_mem.mp (List.mem_filter.mp (List.mem_toFinset.mp hx')).2
   · exact fun ⟨⟨hw, _⟩, hp⟩ => ⟨hw, hp⟩
+
+private def diagonalEntries (t mask : ℕ) (parts : List (List ℕ)) (row : List ℕ) :
+    List (List ℕ × ℕ) :=
+  (parts.zip row).filter (fun entry => entry.1.length == (activeVertices (5 + t) mask).length)
+
+private def checksDiagonal (t mask : ℕ) (parts : List (List ℕ)) (row : List ℕ) : Prop :=
+  let selected := diagonalEntries t mask parts row
+  countRow (selected.map Prod.fst) (ontoWords t mask) = selected.map Prod.snd
+
+private instance (t mask : ℕ) (parts : List (List ℕ)) (row : List ℕ) :
+    Decidable (checksDiagonal t mask parts row) :=
+  inferInstanceAs (Decidable (_ = _))
+
+private theorem fiberRow_eq_of_checksDiagonal {t mask : ℕ} (ht : 0 < t)
+    {parts : List (List ℕ)} {row : List ℕ} (h : checksDiagonal t mask parts row)
+    (j : Fin parts.length) (hj : j.val < row.length)
+    (hsize : (parts.get j).length = (activeVertices (5 + t) mask).length)
+    (hsum : (parts.get j).sum = 5 + t)
+    (hpos : ∀ x ∈ parts.get j, 0 < x) (hsorted : (parts.get j).Pairwise (· ≥ ·)) :
+    fiberRow (bipartiteSource t) (maskTarget (5 + t) mask)
+      (listPartition _ (parts.get j) hsum) = (row.getD j 0 : ℚ) := by
+  let selected := diagonalEntries t mask parts row
+  have mem : (parts.get j, row.getD j 0) ∈ selected := by
+    apply List.mem_filter.mpr
+    refine ⟨?_, beq_iff_eq.mpr hsize⟩
+    have hz : j.val < (parts.zip row).length := by simp [List.length_zip, j.isLt, hj]
+    have hm := List.getElem_mem (l := parts.zip row) hz
+    rw [List.getElem_zip, ← List.getD_eq_getElem row 0 hj] at hm
+    exact hm
+  have hc : selected.map (fun e => (ontoWords t mask).countP (fun w => profile w == e.1)) =
+      selected.map Prod.snd := by
+    change countRow (selected.map Prod.fst) (ontoWords t mask) = _ at h
+    rw [countRow_eq, List.map_map] at h
+    exact h
+  obtain ⟨i, hi⟩ := List.mem_iff_get.mp mem
+  have he := congrArg (fun xs : List ℕ => xs.getD i.val 0) hc
+  have h₁ : i.val < (selected.map
+      (fun e => (ontoWords t mask).countP (fun w => profile w == e.1))).length := by simp
+  have h₂ : i.val < (selected.map Prod.snd).length := by simp
+  rw [List.getD_eq_getElem _ _ h₁, List.getD_eq_getElem _ _ h₂, List.getElem_map,
+    List.getElem_map] at he
+  change (ontoWords t mask).countP (fun w => profile w == (selected.get i).1) =
+    (selected.get i).2 at he
+  rw [hi] at he
+  rw [fiberRow_eq_countP t mask _ hsum hpos hsorted, countP_ontoWords ht hsize.symm, he]
+
+private theorem det_eq_of_diagonal {k : ℕ} {A B : Matrix (Fin k) (Fin k) ℚ} (size : Fin k → ℕ)
+    (ha : ∀ i j, size i < size j → A i j = 0)
+    (hb : ∀ i j, size i < size j → B i j = 0)
+    (hd : ∀ i j, size i = size j → A i j = B i j) : A.det = B.det := by
+  classical
+  have hA : A.BlockTriangular (OrderDual.toDual ∘ size) := fun i j h => ha i j h
+  have hB : B.BlockTriangular (OrderDual.toDual ∘ size) := fun i j h => hb i j h
+  rw [hA.det, hB.det]
+  apply Finset.prod_congr rfl
+  intro b _
+  congr 1
+  ext i j
+  exact hd i j (i.property.trans j.property.symm)
+
+set_option maxHeartbeats 0 in
+-- Each target has a separate finite computation on its full-image maps.
+set_option maxRecDepth 50000 in
+private theorem diagonals8 (i : Fin 22) :
+    checksDiagonal 3 (masks8.getD i 0) parts8 (rows8.getD i []) := by
+  fin_cases i <;> decide +kernel
+
+set_option maxHeartbeats 0 in
+-- Each target has a separate finite computation on its full-image maps.
+set_option maxRecDepth 50000 in
+private theorem diagonals9 (i : Fin 30) :
+    checksDiagonal 4 (masks9.getD i 0) parts9 (rows9.getD i []) := by
+  fin_cases i <;> decide +kernel
+
+private def checksUpper (k : ℕ) (parts rows : List (List ℕ)) : Bool :=
+  (List.finRange k).all fun i => (List.finRange k).all fun j =>
+    if (parts.getD i []).length < (parts.getD j []).length then
+      tableEntry rows i j == 0
+    else true
+
+private theorem hasSpanningFamily_of_diagonal {t k : ℕ} (ht : 0 < t)
+    (parts : List (List ℕ)) (hlen : parts.length = k) (hnd : parts.Nodup)
+    (hsum : ∀ p ∈ parts, p.sum = 5 + t) (hpos : ∀ p ∈ parts, ∀ x ∈ p, 0 < x)
+    (hsorted : ∀ p ∈ parts, p.Pairwise (· ≥ ·))
+    (hcovers : boundedParts (5 + t) (5 + t) (5 + t) = parts)
+    (masks : List ℕ) (rows inverse : List (List ℕ))
+    (hsize : ∀ i : Fin k,
+      (activeVertices (5 + t) (masks.getD i 0)).length = (partsAt parts hlen i).length)
+    (hwidth : ∀ i : Fin k, (rows.getD i []).length = k)
+    (hupper : checksUpper k parts rows = true)
+    (hdiag : ∀ i : Fin k, checksDiagonal t (masks.getD i 0) parts (rows.getD i []))
+    (hinverse : checksInverse k rows inverse = true) :
+    HasSpanningFamily (bipartiteSource t) := by
+  classical
+  rw [hasSpanningFamily_iff_fiberRow]
+  let order := partitionOrder parts hlen hnd hsum hpos hsorted hcovers
+  let H (p : (5 + t).Partition) := maskTarget (5 + t) (masks.getD (order.symm p) 0)
+  refine ⟨H, ?_⟩
+  let A : Matrix (Fin k) (Fin k) ℚ := Matrix.of fun i j =>
+    fiberRow (bipartiteSource t) (maskTarget (5 + t) (masks.getD i 0)) (order j)
+  let B : Matrix (Fin k) (Fin k) ℚ := Matrix.of fun i j => (tableEntry rows i j : ℚ)
+  let size (i : Fin k) := (partsAt parts hlen i).length
+  have getParts (i : Fin k) : parts.getD i [] = partsAt parts hlen i :=
+    List.getD_eq_get parts [] (i.cast hlen.symm)
+  have hdet : A.det = B.det := by
+    apply det_eq_of_diagonal size
+    · intro i j hij
+      change fiberRow _ _ (order j) = 0
+      rw [partitionOrder_apply]
+      apply fiberRow_zero_of_active_lt ht _ _ (hpos _ (List.get_mem _ _))
+        (hsorted _ (List.get_mem _ _))
+      rw [hsize i]
+      exact hij
+    · intro i j hij
+      have hij' := List.all_eq_true.mp (List.all_eq_true.mp hupper i (List.mem_finRange i))
+        j (List.mem_finRange j)
+      change (if (parts.getD i []).length < (parts.getD j []).length then
+        tableEntry rows i j == 0 else true) = true at hij'
+      rw [getParts, getParts, ite_eq_left hij, beq_iff_eq] at hij'
+      simp [B, hij']
+    · intro i j hij
+      change fiberRow _ _ (order j) = _
+      rw [partitionOrder_apply]
+      exact fiberRow_eq_of_checksDiagonal ht (hdiag i) (j.cast hlen.symm)
+        (by rw [hwidth i]; exact j.isLt) (hij.symm.trans (hsize i).symm)
+        _ (hpos _ (List.get_mem _ _)) (hsorted _ (List.get_mem _ _))
+  have hA : IsUnit A := (Matrix.isUnit_iff_isUnit_det A).mpr
+    (isUnit_iff_ne_zero.mpr (hdet ▸ det_ne_zero_of_checksInverse _ _ _ hinverse))
+  let reindex : ((5 + t).Partition → ℚ) ≃ₗ[ℚ] (Fin k → ℚ) :=
+    LinearEquiv.funCongrLeft ℚ ℚ order
+  have hrange : reindex '' (Set.range fun p => fiberRow (bipartiteSource t) (H p)) =
+      Set.range A.row := by
+    ext x
+    constructor
+    · rintro ⟨_, ⟨p, rfl⟩, rfl⟩
+      exact ⟨order.symm p, rfl⟩
+    · rintro ⟨i, rfl⟩
+      refine ⟨_, ⟨order i, rfl⟩, funext fun j => ?_⟩
+      change fiberRow (bipartiteSource t) (H (order i)) (order j) = _
+      simp [H, A, Matrix.row]
+  apply (Submodule.map_eq_top_iff (e := reindex)).mp
+  rw [Submodule.map_span]
+  change Submodule.span ℚ (reindex '' _) = ⊤
+  rw [hrange, ← range_vecMulLinear]
+  exact LinearMap.range_eq_top.mpr (Matrix.vecMul_surjective_iff_isUnit.mpr hA)
+
+/-- The source consisting of an edge and a disjoint (K_{3,3}) has a
+fixed-source spanning family of loop-permitted targets on eight vertices. -/
+theorem hasSpanningFamily_eight : HasSpanningFamily (bipartiteSource 3) := by
+  apply hasSpanningFamily_of_diagonal (t := 3) (k := 22) (by decide) parts8
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+    masks8 rows8 inverse8
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact diagonals8
+  · exact inverse8_checked
+
+/-- The source consisting of an edge and a disjoint (K_{3,4}) has a
+fixed-source spanning family of loop-permitted targets on nine vertices. -/
+theorem hasSpanningFamily_nine : HasSpanningFamily (bipartiteSource 4) := by
+  apply hasSpanningFamily_of_diagonal (t := 4) (k := 30) (by decide) parts9
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+    masks9 rows9 inverse9
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · exact diagonals9
+  · exact inverse9_checked
 
 end D5.S3.Combinatorics.Graph.Homomorphisms.LinPiersonFixedSource
