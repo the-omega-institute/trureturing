@@ -42,8 +42,8 @@ abbrev ratioArena : Arena where
   signature := ratioSignature.{u}
   Law F := ∀ {R : Type u} [f : Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (U V z w r j : R)
-    (_hU : 0<U) (_hU1 : U<1) (_hV : 0<V)
-    (_hw : 0<w) (_hz : w+1/2<z)
+    (_hU : 0≤U) (_hU1 : U<1) (_hV : 0≤V)
+    (_hw : 0≤w) (_hz : w+1/2≤z)
     (_hw2 : w^2=(1-U)*(1-V)) (_hr : 0<r) (_hrj : F.readout () ⟨R, f, r⟩ j=1),
     let a := 1-4*U^2
     let m := 1-4*V^2
@@ -92,8 +92,8 @@ abbrev residualArena : Arena where
   signature := residualSignature.{u}
   Law F := ∀ {R : Type u} [f : Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (U V P Q r j k₁ k₂ k₃ : R)
-    (_hU : 0<U) (_hU1 : U<1) (_hV : 0<V)
-    (_hQ : 1/4<Q) (_hPQ : Q<P)
+    (_hU : 0≤U) (_hU1 : U<1) (_hV : 0≤V)
+    (_hQ : 1/4≤Q) (_hPQ : Q≤P)
     (_hW : (P-Q)^2=(1-U)*(1-V)) (_hr : 0<r) (_hrj : r*j=1)
     (_h₁ : F.readout () ⟨R, f, U, V, P, Q, r, j⟩ k₁=0)
     (_h₂ : physicalResidual U V P Q r j k₂=0)

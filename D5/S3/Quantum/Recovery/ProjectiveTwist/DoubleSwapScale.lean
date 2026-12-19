@@ -59,10 +59,10 @@ private theorem quad_three_distinct {A B C x y z : R}
 
 /-- The actual four source overlaps preclude an identically zero scale
 polynomial. U and V are the two reflection-pair squared overlaps; z and
-w are respectively the sum and positive difference of the cross overlaps. -/
+w are respectively the sum and nonnegative difference of the cross overlaps. -/
 theorem physicalScalePolynomial (U V z w r j : R)
-    (hU : 0<U) (hU1 : U<1) (hV : 0<V)
-    (hw : 0<w) (hz : w+1/2<z)
+    (hU : 0≤U) (hU1 : U<1) (hV : 0≤V)
+    (hw : 0≤w) (hz : w+1/2≤z)
     (hw2 : w^2=(1-U)*(1-V)) (hr : 0<r) (hrj : r*j=1) :
     let a := 1-4*U^2
     let m := 1-4*V^2
@@ -79,6 +79,21 @@ theorem physicalScalePolynomial (U V z w r j : R)
   let c := 4*w*z
   let d := w*(3*z^2+w^2-4*z)
   change ¬ (d^2-b*r*n*j=0 ∧ 2*c*d-a*n*j-b*r*m=0 ∧ c^2-a*m=0)
+  rintro ⟨hq,hl,hc⟩
+  rcases eq_or_lt_of_le hw with hw | hw
+  · have hw0 : w=0 := hw.symm
+    have hwidth : (1-U)*(1-V)=0 := by simpa [hw0] using hw2.symm
+    have hVeq : V=1 := by
+      have h := (mul_eq_zero.mp hwidth).resolve_left (by linarith)
+      linarith
+    by_cases hu0 : U=0
+    · norm_num [a,m,c,hw0,hVeq,hu0] at hc
+    · have hb : 0<b := mul_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero hu0))
+        (by linarith)
+      have hbr := mul_pos hb hr
+      have hlinear : 2*c*d-a*n*j-b*r*m = 3*(b*r) := by
+        norm_num [c,d,n,m,hw0,hVeq] <;> ring
+      linarith only [hl,hlinear,hbr]
   have hj : 0<j := by
     rcases (mul_pos_iff.mp (show 0 < r*j by rw [hrj]; norm_num)) with h | h
     · exact h.2
@@ -88,7 +103,6 @@ theorem physicalScalePolynomial (U V z w r j : R)
     rcases mul_pos_iff.mp hwidth with h | h
     · linarith only [h.2]
     · linarith only [h.1, hU1]
-  rintro ⟨hq,hl,hc⟩
   have hz0 : 0<z := by linarith
   have hc0 : 0<c := mul_pos (mul_pos (by norm_num) hw) hz0
   have hprod : 0<a*m := by linarith only [hc, sq_pos_of_ne_zero (ne_of_gt hc0)]
@@ -112,13 +126,13 @@ theorem physicalScalePolynomial (U V z w r j : R)
       by_contra! h
       have hh := mul_nonneg (show 0≤1/2-w by linarith) (show 0≤1/2+w by linarith)
       nlinarith
-    have haz : a < 1 := by
+    have haz : a ≤ 1 := by
       dsimp [a]
-      nlinarith only [sq_pos_of_ne_zero (ne_of_gt hU)]
-    have hmz : m < 1 := by
+      nlinarith only [sq_nonneg U]
+    have hmz : m ≤ 1 := by
       dsimp [m]
-      nlinarith only [sq_pos_of_ne_zero (ne_of_gt hV)]
-    have hupper := mul_lt_mul'' haz hmz ha.le hm.le
+      nlinarith only [sq_nonneg V]
+    have hupper := mul_le_mul haz hmz hm.le (by norm_num : (0:R)≤1)
     have hww : (1/2:R)*(1/2)<w*z := mul_lt_mul'' hwh (by linarith) (by norm_num) (by norm_num)
     have hc1 : 1<c := by dsimp [c]; linarith
     have hcl := mul_lt_mul'' hc1 hc1 (by norm_num : (0:R)≤1) (by norm_num : (0:R)≤1)
@@ -158,13 +172,11 @@ theorem physicalScalePolynomial (U V z w r j : R)
       by_contra! h'
       have hh := mul_pos (show 0<1/3-w by linarith) (show 0<1/3+w by linarith)
       nlinarith only [hW,hh]
-    have hz' : 5/6<z := by linarith
-    have hWZ : (1/3:R)*(5/6)<w*z := by
-      have hprod1 := mul_pos hw (show 0<z-5/6 by linarith)
-      have hprod2 := mul_nonneg (show 0≤w-1/3 by linarith) (show 0≤(5/6:R) by norm_num)
-      nlinarith only [hprod1,hprod2]
-    have hc' : 10/9<c := by dsimp [c]; linarith
-    have hcl := mul_lt_mul'' hc' hc' (by norm_num : (0:R)≤10/9) (by norm_num : (0:R)≤10/9)
+    have hz' : 5/6≤z := by linarith
+    have hWZ : (1/3:R)*(5/6)≤w*z :=
+      mul_le_mul hW' hz' (by norm_num) hw.le
+    have hc' : 10/9≤c := by dsimp [c]; linarith
+    have hcl := mul_le_mul hc' hc' (by norm_num : (0:R)≤10/9) hc0.le
     have hA : -a≤7/9 := by
       have hh := mul_nonneg (show 0≤2/3-U by linarith) (show 0≤2/3+U by linarith)
       dsimp [a]; nlinarith only [hh]
@@ -229,8 +241,8 @@ private theorem physicalResidual_quad (U V P Q r j k : R) :
 /-- The exact four-lane squared-overlap condition has at most two scales
 at any physical positive intensity split, without a genericity exception. -/
 theorem physicalResidual_atMostTwo (U V P Q r j k₁ k₂ k₃ : R)
-    (hU : 0<U) (hU1 : U<1) (hV : 0<V)
-    (hQ : 1/4<Q) (hPQ : Q<P)
+    (hU : 0≤U) (hU1 : U<1) (hV : 0≤V)
+    (hQ : 1/4≤Q) (hPQ : Q≤P)
     (hW : (P-Q)^2=(1-U)*(1-V)) (hr : 0<r) (hrj : r*j=1)
     (h₁ : physicalResidual U V P Q r j k₁=0)
     (h₂ : physicalResidual U V P Q r j k₂=0)
@@ -239,7 +251,7 @@ theorem physicalResidual_atMostTwo (U V P Q r j k₁ k₂ k₃ : R)
   by_contra! h
   rw [physicalResidual_quad] at h₁ h₂ h₃
   exact physicalScalePolynomial U V (P+Q) (P-Q) r j hU hU1 hV
-    (sub_pos.mpr hPQ) (by linarith) hW hr hrj
+    (sub_nonneg.mpr hPQ) (by linarith) hW hr hrj
     (quad_three_distinct h.1 h.2.1 h.2.2 h₁ h₂ h₃)
 
 
