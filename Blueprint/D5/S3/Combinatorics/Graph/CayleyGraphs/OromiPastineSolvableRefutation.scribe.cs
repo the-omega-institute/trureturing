@@ -30,9 +30,13 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
                 "Section 9 asks whether 1-CDDR implies CDDR for every Cayley graph on a "
                     + "finite solvable group. The closure condition means S generates G. "
                     + "Inverse closure and exclusion of the identity give the simple undirected "
-                    + "Cayley graph of the paper. The index range extends the paper's positive "
-                    + "indices up to the diameter by the identity matrix at zero and zero matrices "
-                    + "beyond the diameter.",
+                    + "Cayley graph of the paper. The paper's intersection-size formulation uses "
+                    + "positive indices up to the diameter. The equivalent matrix formulation in "
+                    + "Definition 7.1 includes index zero, and Section 2 includes the identity "
+                    + "matrix A₀ in the CDDR family. Lean quantifies over all natural indices, "
+                    + "with zero matrices above the diameter of the connected Cayley graph. "
+                    + "[Definition 7.1](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem1.p2.1) · "
+                    + "[Section 2](https://arxiv.org/html/2606.14538v1#S2.p4.1)",
                 DescribeRole.Definition),
             Node("result", "The 96-vertex counterexample", new Formula.Not(Paren(Implication())),
                 "Use the group of permutations of four letters times the additive group of ZMod 4. "

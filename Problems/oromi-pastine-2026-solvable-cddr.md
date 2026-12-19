@@ -33,12 +33,14 @@ distance matrix, and CDDR by pairwise commutation of the distance matrices.
 | CDDR conclusion | $A_i A_j=A_j A_i$ for every $i,j$ |
 | Refutation | `result : ¬ claim` |
 
-The article uses indices from one through the diameter. The formal matrix
-equalities quantify over all natural indices. On the connected graph,
-the distance-zero matrix is the identity, and matrices at indices
-above the diameter are zero. Both index ranges give the same properties.
-Using integer entries preserves the intersection counts in the paper.
-[Sections 2 and 7](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem1)
+The paper's intersection-size formulation uses positive indices up to the
+diameter. The equivalent matrix formulation in Definition 7.1 includes
+index zero, and Section 2 includes the identity matrix $A_0$ in the CDDR
+family. Lean quantifies over all natural indices. On the connected Cayley
+graph, matrices above the diameter are zero, so the extra indices impose
+no additional commutation conditions. Integer entries preserve the
+intersection counts in the paper.
+[Definition 7.1](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem1.p2.1) · [Section 2](https://arxiv.org/html/2606.14538v1#S2.p4.1)
 
 ## Motivation
 
@@ -119,13 +121,15 @@ refutation exemption applies to this sole public theorem.
   $(S_4\times C_4)\times C_m$ with the generators in either factor and
   identity in the other. Product distances add, so its distance matrices
   are $B_k=\sum_{a+b=k} A_a\otimes K_b$, with $K_b$ the cycle matrices.
-  The $K_b$ are circulant, so $B_1$ commutes with every $B_k$.
+  The cycle is 1-CDDR because its distance matrices are circulant and
+  commute. Cartesian-product closure of 1-CDDR then gives that $B_1$
+  commutes with every $B_k$.
   On functions constant in the cycle coordinate, $B_k$ acts by
   $\sum_{a+b=k} r_b A_a$ where $r_b$ is the row sum of $K_b$ and $r_0=1$.
   Since $A_0=I$ and $A_1$ commutes with every $A_i$, the restricted
   $[B_2,B_3]$ equals $[A_2,A_3]$. The diameter is
   $4+\lfloor m/2\rfloor$. Formalizing the family remains open in this
-  dossier. [Cartesian product in the source](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem7)
+  dossier. [Lemma 4.5 (distance-matrix convolution)](https://arxiv.org/html/2606.14538v1#S4.Thmtheorem5) · [Theorem 7.5(2) (1-CDDR product closure)](https://arxiv.org/html/2606.14538v1#S7.I1.i2)
 
 ## ASSUMED-UNVERIFIED
 
