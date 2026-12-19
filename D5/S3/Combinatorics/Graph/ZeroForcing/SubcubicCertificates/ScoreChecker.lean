@@ -9,6 +9,9 @@
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicCatalog
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicComponentCounts
 import Mathlib.Data.List.Sublists
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Tactic
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -204,6 +207,109 @@ private theorem count_outside {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel 
   obtain ⟨_, ⟨l, _, rfl⟩, _⟩ := hx
   exact listMask_testBit_of_ge l
 
+namespace SubcubicScore
+
+private theorem cubic_nonneg (base step curvature drag k limit : ℝ)
+    (hbase : 0 ≤ base) (hstep : 0 ≤ step) (hdrag : 0 ≤ drag)
+    (hk : 1 ≤ k) (hklimit : k ≤ limit)
+    (hlimit : 0 ≤ base + limit * (step + (limit - 1) * (curvature - drag * limit))) :
+    0 ≤ base + k * (step + (k - 1) * (curvature - drag * k)) := by
+  by_contra! hnegative
+  have hkpos : 0 < k := by linarith
+  let middle := step + (k - 1) * (curvature - drag * k)
+  have hmiddle : middle < 0 := by
+    by_contra! h
+    have hp := mul_nonneg hkpos.le h
+    change base + k * middle < 0 at hnegative
+    linarith
+  have hcurvature : curvature - drag * k ≤ 0 := by
+    by_contra! h
+    have hp := mul_nonneg (sub_nonneg.mpr hk) h.le
+    dsimp [middle] at hmiddle
+    linarith
+  have hfactor : curvature - drag * limit ≤ curvature - drag * k := by
+    have hm := mul_le_mul_of_nonneg_left hklimit hdrag
+    linarith
+  have hlimitpos : 0 ≤ limit := hkpos.le.trans hklimit
+  have hproduct :
+      (limit - 1) * (curvature - drag * limit) ≤ (k - 1) * (curvature - drag * k) :=
+    (mul_le_mul_of_nonneg_left hfactor (sub_nonneg.mpr (hk.trans hklimit))).trans
+      (mul_le_mul_of_nonpos_right (by linarith : k - 1 ≤ limit - 1) hcurvature)
+  have hs : step + (limit - 1) * (curvature - drag * limit) ≤ middle := by
+    dsimp [middle]
+    linarith
+  have hprod := (mul_le_mul_of_nonneg_left hs hlimitpos).trans
+    (mul_le_mul_of_nonpos_right hklimit hmiddle.le)
+  change base + k * middle < 0 at hnegative
+  linarith
+
+private def scaledScore (m q a t b n : ℝ) : ℝ :=
+  2 * (a + (n - m) * q) ^ 2 - n * (n - 1) * (b + (n - m) * t)
+
+private theorem scaledScore_expand (m q a t b start k : ℝ) :
+    scaledScore m q a t b (start + k) = scaledScore m q a t b start +
+      k * ((scaledScore m q a t b (start + 1) - scaledScore m q a t b start) +
+        (k - 1) * ((2 * q ^ 2 - (b + (start - m) * t) - 2 * start * t) - t * k)) := by
+  unfold scaledScore
+  ring
+
+private theorem scaledScore_nonneg_between (m q a t b start bound n : ℝ)
+    (ht : 0 ≤ t) (hn : n = start ∨ start + 1 ≤ n) (hnb : n ≤ bound)
+    (hstart : 0 ≤ scaledScore m q a t b start)
+    (hfirst : scaledScore m q a t b start ≤ scaledScore m q a t b (start + 1))
+    (hbound : 0 ≤ scaledScore m q a t b bound) :
+    0 ≤ scaledScore m q a t b n := by
+  rcases hn with rfl | hn
+  · exact hstart
+  · have ha : start + (n - start) = n := by ring
+    have hb : start + (bound - start) = bound := by ring
+    rw [← ha, scaledScore_expand]
+    rw [← hb, scaledScore_expand] at hbound
+    exact cubic_nonneg _ _ _ _ _ _ hstart (sub_nonneg.mpr hfirst) ht
+      (by linarith) (by linarith) hbound
+
+private def scoreLeft (m t b n : ℕ) : ℕ := n.choose 2 * (b + (n - m) * t)
+
+private def scoreRight (m q a n : ℕ) : ℕ := (a + (n - m) * q) ^ 2
+
+private theorem scaledScore_cast (m q a t b n : ℕ) (hmn : m ≤ n) :
+    scaledScore m q a t b n =
+      2 * ((scoreRight m q a n : ℝ) - (scoreLeft m t b n : ℝ)) := by
+  unfold scaledScore scoreRight scoreLeft
+  push_cast [Nat.cast_sub hmn]
+  rw [Nat.cast_choose_two]
+  ring
+
+private theorem score_nonneg_between (m q a t b start bound n : ℕ)
+    (hmstart : m ≤ start) (hstartn : start ≤ n) (hnb : n ≤ bound)
+    (hstart : scoreLeft m t b start ≤ scoreRight m q a start)
+    (hfirst : scoreRight m q a start + scoreLeft m t b (start + 1) ≤
+      scoreRight m q a (start + 1) + scoreLeft m t b start)
+    (hbound : scoreLeft m t b bound ≤ scoreRight m q a bound) :
+    scoreLeft m t b n ≤ scoreRight m q a n := by
+  have hn : (n : ℝ) = start ∨ (start : ℝ) + 1 ≤ n := by
+    rcases eq_or_lt_of_le hstartn with heq | hlt
+    · exact Or.inl (by exact_mod_cast heq.symm)
+    · right
+      exact_mod_cast (Nat.succ_le_of_lt hlt)
+  have h := scaledScore_nonneg_between m q a t b start bound n (by positivity) hn
+    (by exact_mod_cast hnb)
+  rw [scaledScore_cast m q a t b start hmstart,
+    ← Nat.cast_succ, scaledScore_cast m q a t b (start + 1) (by omega),
+    scaledScore_cast m q a t b bound (by omega),
+    scaledScore_cast m q a t b n (by omega)] at h
+  have hs : (scoreLeft m t b start : ℝ) ≤ scoreRight m q a start := by exact_mod_cast hstart
+  have hf : (scoreRight m q a start : ℝ) + scoreLeft m t b (start + 1) ≤
+      (scoreRight m q a (start + 1) : ℝ) + scoreLeft m t b start := by
+    exact_mod_cast hfirst
+  have hb : (scoreLeft m t b bound : ℝ) ≤ scoreRight m q a bound := by exact_mod_cast hbound
+  have hh := h (by linarith) (by linarith) (by linarith)
+  have result : (scoreLeft m t b n : ℝ) ≤ scoreRight m q a n := by linarith
+  exact_mod_cast result
+
+
+end SubcubicScore
+
 private abbrev scoreHolds (m n q a t b : ℕ) : Prop :=
   n.choose 2 * (b + (n - m) * t) ≤ (a + (n - m) * q) ^ 2
 
@@ -217,8 +323,11 @@ private def checkScore (m code profile : ℕ) : Bool :=
     ((successMasks G 2).length == a) &&
     ((outsideMasks G 2).length == t) &&
     ((successMasks G 3).length == b) &&
-    (List.range 35).all fun n => n < max 5 m ||
-      decide (scoreHolds m n q a t b)
+    let start := max 5 m
+    decide (scoreHolds m start q a t b) &&
+      decide (SubcubicScore.scoreRight m q a start + SubcubicScore.scoreLeft m t b (start + 1) ≤
+        SubcubicScore.scoreRight m q a (start + 1) + SubcubicScore.scoreLeft m t b start) &&
+      decide (scoreHolds m 34 q a t b)
 
 private def representativeBound (m code : ℕ) : Prop :=
   ∀ n, max 5 m ≤ n → n < 35 →
@@ -228,12 +337,13 @@ private def representativeBound (m code : ℕ) : Prop :=
 
 private theorem checkedScore {m code profile : ℕ} (h : checkScore m code profile = true) :
     representativeBound m code := by
-  simp only [checkScore, Bool.and_eq_true, beq_iff_eq, count_success, count_outside] at h
-  rcases h with ⟨⟨⟨⟨hq, ha⟩, ht⟩, hb⟩, hscore⟩
+  simp only [checkScore, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq,
+    count_success, count_outside] at h
+  rcases h with ⟨⟨⟨⟨hq, ha⟩, ht⟩, hb⟩, ⟨⟨hstart, hfirst⟩, hlast⟩⟩
   intro n hn hn'
   rw [hq, ha, ht, hb]
-  have hresult := List.all_eq_true.mp hscore n (List.mem_range.mpr hn')
-  simpa only [Bool.or_eq_true, decide_eq_true_eq, not_lt_of_ge hn, false_or] using hresult
+  exact SubcubicScore.score_nonneg_between _ _ _ _ _ _ _ _
+    (le_max_right 5 m) hn (by omega) hstart hfirst hlast
 
 private def checkScores (m : ℕ) (rows : List (ℕ × ℕ)) : Bool :=
   rows.all fun (code, profile) => checkScore m code profile

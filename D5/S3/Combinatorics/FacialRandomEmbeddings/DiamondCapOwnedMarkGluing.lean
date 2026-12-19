@@ -54,7 +54,7 @@ private theorem center_exterior_positions_perm {n : ℕ} (center : Fin (n + 2)) 
   rw [← rotated, List.ofFn_eq_map]
   exact rotation.map_finRange_perm
 
-private def typePositions {n : ℕ} (word : Fin (n + 2) → Fin 64) (kind : Kind) :
+def typePositions {n : ℕ} (word : Fin (n + 2) → Fin 64) (kind : Kind) :
     Finset (Fin (n + 2)) :=
   Finset.univ.filter fun pos => returnType (word pos) = kind
 
@@ -89,7 +89,7 @@ private def exteriorKind {n : ℕ} (word : Fin (n + 2) → Fin 64) (center : Fin
     ((typePositions word 2).card - (if returnType (word center) = 2 then 1 else 0))
     ((typePositions word 1).card - (if returnType (word center) = 1 then 1 else 0))
 
-private noncomputable def cyclicOwnedMarkCount {n : ℕ} (word : Fin (n + 2) → Fin 64)
+noncomputable def cyclicOwnedMarkCount {n : ℕ} (word : Fin (n + 2) → Fin 64)
     (center : Fin (n + 2)) : ℕ :=
   ownedMarkCount (word center)
     (rawConsWord (word (exteriorHead center)) ((exteriorTail center).map word))
@@ -111,7 +111,7 @@ private theorem cyclic_ownedMarkCount_of_cap_remains {n : ℕ} (word : Fin (n + 
   rw [cyclic_ownedMarkCount_eq]
   simp [exteriorKind, encoded, Nat.ne_of_gt (Nat.sub_pos_of_lt h)]
 
-private theorem cyclic_ownedMarkCount_of_two_caps {n : ℕ} (word : Fin (n + 2) → Fin 64)
+theorem cyclic_ownedMarkCount_of_two_caps {n : ℕ} (word : Fin (n + 2) → Fin 64)
     (center : Fin (n + 2)) (h : 2 ≤ (typePositions word 2).card) :
     cyclicOwnedMarkCount word center = ownedMarkCount (word center) (state 2) := by
   apply cyclic_ownedMarkCount_of_cap_remains
