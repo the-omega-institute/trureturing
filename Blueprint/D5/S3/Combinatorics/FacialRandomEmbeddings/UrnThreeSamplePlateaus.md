@@ -28,22 +28,9 @@ Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlatea
 
 Only occupancy counts zero and the adjacent face endpoints can carry positive mass. An exact positive minor recovers all three normalized weights from the observed law, including the zero-weight knot boundary.
 
-**Theorem 1.3 (The urn chord's integer knots lie on exactly four even-unit rays).**
-
-Lean statement: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.knot_iff_four_rays`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.knot_iff_four_rays` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Integer descent and a bounded seed check classify all arithmetic knot parameters. The arithmetic classification includes the zero seed. An ambient population supporting three draws has size at least three.
-
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.exposed_mixture_identifiable`
-- Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.knot_iff_four_rays`
 - Truth anchor: `D5/S3/Combinatorics/FacialRandomEmbeddings/UrnThreeSamplePlateaus.unbounded_unique_tv_plateaus`
 - Dependency: [D5/S3/Analytic/SeriesInequalities/OriginalRingEnvelopeScale](../../Analytic/SeriesInequalities/OriginalRingEnvelopeScale.md)
 - Dependency: [D5/S3/Combinatorics/FacialRandomEmbeddings/UrnStrictConvexity](UrnStrictConvexity.md)
