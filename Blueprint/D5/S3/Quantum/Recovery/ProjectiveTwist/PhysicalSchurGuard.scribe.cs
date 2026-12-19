@@ -26,5 +26,10 @@ internal sealed class PhysicalSchurGuardDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.normalize_raw_physical"),
                 H("Positive diagonals lift raw realizations to normalized physical qubits"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Dividing reconstructed spinors by the square roots of their actual positive diagonal masses realizes precisely the normalized table. This supplies the physical input to the independent one-oriented-triangle readout, not stationarity or a full resource-recovery theorem."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Dividing reconstructed spinors by the square roots of their actual positive diagonal masses realizes precisely the normalized table. This supplies the normalized spinors used in the one-oriented-triangle readout."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("rt-physical-schur-cycles-from-raw-readouts"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.normalized_cycles_eq_of_raw_readouts"),
+                H("A maximal oriented triangle determines the normalized cycles of positive raw tables"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Both raw tables must admit a two-spinor realization and have positive diagonals. Compute the principal minor from the entries two times the squared normalized overlap minus one. Equality of all normalized squared overlaps and of the imaginary part at a common maximal pivot then gives equality of every normalized complex cycle. The proof uses the zero-volume branch when that minor vanishes."))), DescribeRole.Theorem))));
 }

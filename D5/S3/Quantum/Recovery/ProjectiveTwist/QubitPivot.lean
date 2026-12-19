@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Mixed Bloch minors transport all oriented triangles from one physical pivot, with a planar zero branch and an explicit nonphysical countercontrol. -/
+import D5.S3.Quantum.Information.GroupInvariantPsi.C129QubitBargmann
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -15,6 +16,8 @@ import Mathlib.Tactic.Ring
 namespace D5.S3.Quantum.Recovery.ProjectiveTwist.QubitPivot
 noncomputable section
 open Matrix
+open D5.S3.Quantum.Information.GroupInvariantPsi.C129QubitBargmann
+open D5.S3.Quantum.PureState.PureStateHandshake (rankOneDensity)
 
 abbrev Spinor := ℂ × ℂ
 abbrev Triple := Matrix (Fin 3) (Fin 3) ℝ
@@ -40,7 +43,7 @@ theorem bloch_pair (u v : Spinor) :
   rcases u with ⟨a,b⟩
   rcases v with ⟨c,d⟩
   simp [dot3, bloch, overlap, normMass, Complex.normSq_apply,
-    Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.star_def]
+    Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im]
   ring
 
 theorem bloch_cycle_im (u v w : Spinor) :
@@ -49,20 +52,39 @@ theorem bloch_cycle_im (u v w : Spinor) :
   rcases v with ⟨c,d⟩
   rcases w with ⟨e,f⟩
   simp [determinantRows, bloch, cyclic, overlap, Complex.normSq_apply,
-    Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.star_def]
+    Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im]
   ring
 
-theorem bloch_cycle_re (u v w : Spinor) :
+private def amplitudes (u : Spinor) : QubitState := ![u.1, u.2]
+
+private theorem projector_eq_of_mass_one (u : Spinor) (hu : normMass u = 1) :
+    qubitProjector (bloch u) = rankOneDensity (amplitudes u) := by
+  have hm : Complex.normSq u.1 + Complex.normSq u.2 = 1 := hu
+  ext i j : 1
+  fin_cases i <;> fin_cases j <;>
+    apply Complex.ext <;>
+    simp [amplitudes, rankOneDensity, qubitProjector, pauliCombination, bloch,
+      Matrix.vecMulVec_apply, Matrix.smul_apply, Matrix.add_apply,
+      Complex.mul_re, Complex.mul_im, Complex.normSq_apply] <;>
+    norm_num <;> simp only [Complex.normSq_apply] at hm <;> nlinarith [hm]
+
+private theorem cyclic_eq_projector_trace (u v w : Spinor)
+    (hu : normMass u = 1) (hv : normMass v = 1) (hw : normMass w = 1) :
+    cyclic u v w = tripleBargmann (bloch u) (bloch v) (bloch w) := by
+  rw [tripleBargmann, projector_eq_of_mass_one u hu, projector_eq_of_mass_one v hv,
+    projector_eq_of_mass_one w hw]
+  simp only [rankOneDensity, Matrix.vecMulVec_mul_vecMulVec, Matrix.trace_vecMulVec,
+    dotProduct, Fin.sum_univ_two, Pi.star_apply, Pi.smul_apply, smul_eq_mul]
+  simp [cyclic, overlap, amplitudes]
+  ring
+
+private theorem bloch_cycle_re (u v w : Spinor)
+    (hu : normMass u = 1) (hv : normMass v = 1) (hw : normMass w = 1) :
     4 * (cyclic u v w).re =
-      normMass u * normMass v * normMass w +
-        normMass u * dot3 (bloch v) (bloch w) +
-        normMass v * dot3 (bloch w) (bloch u) +
-        normMass w * dot3 (bloch u) (bloch v) := by
-  rcases u with ⟨a,b⟩
-  rcases v with ⟨c,d⟩
-  rcases w with ⟨e,f⟩
-  simp [dot3, bloch, cyclic, overlap, normMass, Complex.normSq_apply,
-    Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.star_def]
+      1 + dot3 (bloch u) (bloch v) + dot3 (bloch v) (bloch w) +
+        dot3 (bloch w) (bloch u) := by
+  rw [cyclic_eq_projector_trace u v w hu hv hw, triple_bargmann_bloch]
+  simp [dot3, dotProduct, Fin.sum_univ_three, Complex.mul_re]
   ring
 
 def mixed (A J : Triple) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -148,10 +170,9 @@ theorem same_cycle_of_pair_of_im (u v w u' v' w' : Spinor)
     (hi : (cyclic u v w).im = (cyclic u' v' w').im) :
     cyclic u v w = cyclic u' v' w' := by
   apply Complex.ext _ hi
-  have E := bloch_cycle_re u v w
-  have F := bloch_cycle_re u' v' w'
-  rw [hu,hv,hw,hp,hq,hr] at E
-  rw [hu',hv',hw'] at F
+  have E := bloch_cycle_re u v w hu hv hw
+  have F := bloch_cycle_re u' v' w' hu' hv' hw'
+  rw [hp,hq,hr] at E
   linarith only [E,F]
 
 /-- The physical pair table determines every mixed minor without phase

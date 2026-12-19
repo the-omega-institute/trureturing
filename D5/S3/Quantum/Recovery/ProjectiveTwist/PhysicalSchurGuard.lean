@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Polynomial two-anchor Schur residual reconstructs actual normalized qubit spinors, including orthogonal anchors and rank-one fallback. -/
+import D5.S3.Quantum.Recovery.ProjectiveTwist.QubitPivot
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
@@ -15,22 +16,22 @@ namespace D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalSchurGuard
 noncomputable section
 
 abbrev Spinor := ℂ × ℂ
-def ip (u v : Spinor) : ℂ := star u.1 * v.1 + star u.2 * v.2
-def mass (u : Spinor) : ℝ := Complex.normSq u.1 + Complex.normSq u.2
+abbrev ip := QubitPivot.overlap
+abbrev mass := QubitPivot.normMass
 def wedge (u v : Spinor) : ℂ := u.1*v.2-u.2*v.1
 
 theorem ip_self (u : Spinor) : ip u u = (mass u : ℂ) := by
   apply Complex.ext
-  all_goals simp [ip, mass, Complex.normSq_apply, Complex.mul_re, Complex.mul_im,
+  all_goals simp [ip, mass, QubitPivot.overlap, QubitPivot.normMass, Complex.normSq_apply, Complex.mul_re, Complex.mul_im,
     Complex.add_re, Complex.add_im, Complex.star_def]
   ring
 
 theorem star_mul_self (z : ℂ) : star z * z = (Complex.normSq z : ℂ) := by
-  simpa [ip, mass] using ip_self (z,0)
+  simpa [ip, mass, QubitPivot.overlap, QubitPivot.normMass] using ip_self (z,0)
 
 theorem lagrange (p u v : Spinor) :
     ip p p * ip u v = star (ip p u) * ip p v + star (wedge p u) * wedge p v := by
-  simp only [ip,wedge,star_add,star_mul,star_star,star_sub]
+  simp only [ip,QubitPivot.overlap,wedge,star_add,star_mul,star_star,star_sub]
   ring
 
 variable {ι : Type*}
@@ -114,7 +115,7 @@ theorem raw_guard_sufficient (G : ι → ι → ℂ) (p q : ι) (a c : ℝ)
           (G p j / s, rawRem G p q a j / t) =
         (d:ℂ) * (star (G p i) * G p j) +
           star (rawRem G p q a i) * rawRem G p q a j := by
-      simp only [ip,star_div₀,hs',hn']
+      simp only [QubitPivot.overlap,star_div₀,hs',hn']
       have E : t*t = (s*s) * (d:ℂ) := by rw [ht2,hs2]
       -- First cancel the denominators, then use the squared roots.
       field_simp [hs,hn]
@@ -195,7 +196,7 @@ theorem raw_realize_rankOne (G : ι → ι → ℂ) (p : ι) (a : ℝ) (ha : 0 <
   intro i j
   apply (mul_left_cancel₀ (mul_ne_zero hs hs))
   rw [hs2, h i j, ← hs2]
-  simp only [ip, star_div₀, hs', star_zero, zero_mul, add_zero]
+  simp only [QubitPivot.overlap, star_div₀, hs', star_zero, zero_mul, add_zero]
   field_simp
 
 theorem raw_gap_eq (G : ι → ι → ℂ) (p q : ι) (a c : ℝ)
@@ -257,7 +258,7 @@ theorem normalize_raw_physical (G : ι → ι → ℂ) (diag : ι → ℝ)
   have hw (i j : ι) : ip (w i) (w j) = normalizeRaw G diag i j := by
     change ip (w i) (w j) = G i j / (s i*s j)
     rw [← hv]
-    simp only [ip,w,star_div₀,hs']
+    simp only [QubitPivot.overlap,w,star_div₀,hs']
     field_simp
   refine ⟨w,?_,hw⟩
   intro i
@@ -265,6 +266,57 @@ theorem normalize_raw_physical (G : ι → ι → ℂ) (diag : ι → ℝ)
   change ip (w i) (w i) = G i i / (s i*s i) at H
   rw [hd, hs2, div_self (Complex.ofReal_ne_zero.mpr (hpos i).ne'),ip_self] at H
   exact_mod_cast H
+
+
+def cycle (G : ι → ι → ℂ) (J : Fin 3 → ι) : ℂ :=
+  G (J 0) (J 1) * G (J 1) (J 2) * G (J 2) (J 0)
+
+def principalReadout (G : ι → ι → ℂ) (J : Fin 3 → ι) : ℝ :=
+  (Matrix.of fun i j : Fin 3 => 2 * Complex.normSq (G (J i) (J j)) - 1).det
+
+/-- For positive raw Gram data, the selected maximal minor can be read
+from the normalized pair probabilities before any oriented readout. -/
+theorem normalized_cycles_eq_of_raw_readouts
+    (G H : ι → ι → ℂ) (a b : ι → ℝ)
+    (hG : RawPhysical G) (hH : RawPhysical H)
+    (hGa : ∀ i, G i i = (a i : ℂ)) (hHb : ∀ i, H i i = (b i : ℂ))
+    (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+    (hpair : ∀ i j, Complex.normSq (normalizeRaw G a i j) =
+      Complex.normSq (normalizeRaw H b i j))
+    (A : Fin 3 → ι)
+    (hmax : ∀ J, principalReadout (normalizeRaw G a) J ≤
+      principalReadout (normalizeRaw G a) A)
+    (hpivot : (cycle (normalizeRaw G a) A).im = (cycle (normalizeRaw H b) A).im)
+    (J : Fin 3 → ι) : cycle (normalizeRaw G a) J = cycle (normalizeRaw H b) J := by
+  obtain ⟨u, hu, hGu⟩ := normalize_raw_physical G a hGa ha hG
+  obtain ⟨v, hv, hHv⟩ := normalize_raw_physical H b hHb hb hH
+  change ∀ i, QubitPivot.normMass (u i) = 1 at hu
+  change ∀ i j, QubitPivot.overlap (u i) (u j) = normalizeRaw G a i j at hGu
+  have cycle_eq {R : ι → ι → ℂ} {w : ι → Spinor} (hR : ∀ i j, ip (w i) (w j) = R i j)
+      (K : Fin 3 → ι) :
+      QubitPivot.cyclic (w (K 0)) (w (K 1)) (w (K 2)) = cycle R K := by
+    simp only [QubitPivot.cyclic, cycle, hR]
+  have minor_eq (K : Fin 3 → ι) :
+      (QubitPivot.mixed (QubitPivot.rayPanel (u ∘ K))
+        (QubitPivot.rayPanel (u ∘ K))).det = principalReadout (normalizeRaw G a) K := by
+    unfold principalReadout
+    congr 1
+    ext i j
+    change QubitPivot.dot3 (QubitPivot.bloch (u (K i))) (QubitPivot.bloch (u (K j))) =
+      2 * Complex.normSq (normalizeRaw G a (K i) (K j)) - 1
+    rw [QubitPivot.bloch_pair, hu (K i), hu (K j), one_mul, hGu]
+  rw [← cycle_eq hGu J, ← cycle_eq hHv J]
+  apply QubitPivot.full_triangle_readout u v hu hv _ A _ _ J
+  · intro i j
+    change Complex.normSq (QubitPivot.overlap (u i) (u j)) = Complex.normSq (ip (v i) (v j))
+    rw [hGu, hHv, hpair]
+  · intro K
+    rw [minor_eq K, minor_eq A]
+    exact hmax K
+  · change (QubitPivot.cyclic (u (A 0)) (u (A 1)) (u (A 2))).im =
+      (QubitPivot.cyclic (v (A 0)) (v (A 1)) (v (A 2))).im
+    rw [cycle_eq hGu A, cycle_eq hHv A]
+    exact hpivot
 
 end
 end D5.S3.Quantum.Recovery.ProjectiveTwist.PhysicalSchurGuard
