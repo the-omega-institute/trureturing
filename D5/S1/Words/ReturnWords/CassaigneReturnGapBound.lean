@@ -37,16 +37,16 @@ noncomputable def minGap (u : ℕ → A) (n : ℕ) : ℕ :=
 noncomputable def maxGap (u : ℕ → A) (n : ℕ) : ℕ :=
   sSup {d | ∃ i j, Consecutive u n i j ∧ d = j - i}
 
-private theorem block_eq {u v : ℕ → A} {n i j : ℕ} :
+theorem block_eq {u v : ℕ → A} {n i j : ℕ} :
     wordFactor u n i = wordFactor v n j ↔ ∀ k < n, u (i + k) = v (j + k) := by
   exact ⟨fun h k hk => congrFun h ⟨k, hk⟩, fun h => funext fun k => h k k.isLt⟩
 
-private theorem prefix_eq {u v : ℕ → A} {n m i j : ℕ} (h : n ≤ m)
+theorem prefix_eq {u v : ℕ → A} {n m i j : ℕ} (h : n ≤ m)
     (he : wordFactor u m i = wordFactor v m j) :
     wordFactor u n i = wordFactor v n j :=
   block_eq.mpr fun k hk => block_eq.mp he k (hk.trans_le h)
 
-private theorem succ_eq {u v : ℕ → A} {n i j : ℕ}
+theorem succ_eq {u v : ℕ → A} {n i j : ℕ}
     (hw : wordFactor u n i = wordFactor v n j) (hr : u (i + n) = v (j + n)) :
     wordFactor u (n + 1) i = wordFactor v (n + 1) j := by
   apply block_eq.mpr
@@ -55,7 +55,7 @@ private theorem succ_eq {u v : ℕ → A} {n i j : ℕ}
   · exact block_eq.mp hw k h
   · exact hr
 
-private theorem future (u : ℕ → A) (hu : UniformlyRecurrent u) (n i s : ℕ) :
+theorem future (u : ℕ → A) (hu : UniformlyRecurrent u) (n i s : ℕ) :
     ∃ j, s ≤ j ∧ wordFactor u n j = wordFactor u n i := by
   obtain ⟨L, hL⟩ := hu n
   obtain ⟨j, hj, _, he⟩ := hL i s
@@ -69,7 +69,7 @@ private theorem gap_le_bound {u : ℕ → A} {n L i j : ℕ}
     exact h.2.2 t (by omega) hj he
   omega
 
-private theorem gap_le_max {u : ℕ → A} (hu : UniformlyRecurrent u) {n i j : ℕ}
+theorem gap_le_max {u : ℕ → A} (hu : UniformlyRecurrent u) {n i j : ℕ}
     (h : Consecutive u n i j) : j - i ≤ maxGap u n := by
   obtain ⟨L, hL⟩ := hu n
   apply le_csSup
@@ -78,11 +78,11 @@ private theorem gap_le_max {u : ℕ → A} (hu : UniformlyRecurrent u) {n i j : 
     exact gap_le_bound hL hab
   · exact ⟨i, j, h, rfl⟩
 
-private theorem min_le_gap {u : ℕ → A} {n i j : ℕ} (h : i < j)
+theorem min_le_gap {u : ℕ → A} {n i j : ℕ} (h : i < j)
     (he : wordFactor u n i = wordFactor u n j) : minGap u n ≤ j - i :=
   Nat.sInf_le ⟨i, j, h, he, rfl⟩
 
-private theorem exists_consecutive {P : ℕ → Prop} {i : ℕ} (h : ∃ j, i < j ∧ P j) :
+theorem exists_consecutive {P : ℕ → Prop} {i : ℕ} (h : ∃ j, i < j ∧ P j) :
     ∃ j, i < j ∧ P j ∧ ∀ k, i < k → k < j → ¬ P k := by
   classical
   refine ⟨Nat.find h, (Nat.find_spec h).1, (Nat.find_spec h).2, ?_⟩
@@ -159,7 +159,7 @@ private theorem finite_unbounded {B : Type*} [Finite B] (P : ℕ → B → Prop)
   obtain ⟨n, hn, b, hp⟩ := h (Finset.univ.sup bound)
   exact hb b n ((Finset.le_sup (Finset.mem_univ b)).trans hn) hp
 
-private theorem common_continuation [Finite A] (u : ℕ → A) (hu : UniformlyRecurrent u)
+theorem common_continuation [Finite A] (u : ℕ → A) (hu : UniformlyRecurrent u)
     (ha : ¬ EventuallyPeriodicWord u) :
     ∃ x : ℕ → A, ∃ a b : A, a ≠ b ∧
       ∀ n, (∃ i, u i = a ∧ wordFactor u n (i + 1) = wordFactor x n 0) ∧
@@ -215,7 +215,7 @@ private theorem common_continuation [Finite A] (u : ℕ → A) (hu : UniformlyRe
   rw [hx]
   exact ⟨⟨i, hi, hp⟩, ⟨j, hj,(prefix_eq hm he).symm.trans hp⟩⟩
 
-private theorem right_special_unbounded (u x : ℕ → A) (hu : UniformlyRecurrent u)
+theorem right_special_unbounded (u x : ℕ → A) (hu : UniformlyRecurrent u)
     (ha : ¬ EventuallyPeriodicWord u)
     (hx : ∀ n, ∃ i, wordFactor u n i = wordFactor x n 0) (N : ℕ) :
     ∃ n ≥ N, ∃ i, wordFactor u n i = wordFactor x n 0 ∧ u (i + n) ≠ x n := by
@@ -235,7 +235,7 @@ private theorem right_special_unbounded (u x : ℕ → A) (hu : UniformlyRecurre
   simpa only [show i + k + (j - i) = j + k by omega] using
     block_eq.mp he k (by omega)
 
-private theorem assemble_context {u : ℕ → A} {n i j : ℕ}
+theorem assemble_context {u : ℕ → A} {n i j : ℕ}
     (hw : wordFactor u n (i + 1) = wordFactor u n (j + 1))
     (hl : u i = u j) (hr : u (i + 1 + n) = u (j + 1 + n)) :
     wordFactor u (n + 2) i = wordFactor u (n + 2) j := by
@@ -246,7 +246,7 @@ private theorem assemble_context {u : ℕ → A} {n i j : ℕ}
   | zero => simpa using hl
   | succ k => simpa [Nat.add_assoc, Nat.add_comm 1] using block_eq.mp he k (by omega)
 
-private theorem disassemble_context {u : ℕ → A} {n i j : ℕ}
+theorem disassemble_context {u : ℕ → A} {n i j : ℕ}
     (he : wordFactor u (n + 2) i = wordFactor u (n + 2) j) :
     wordFactor u n (i + 1) = wordFactor u n (j + 1) ∧
       (u i, u (i + 1 + n)) = (u j, u (j + 1 + n)) := by
@@ -256,7 +256,7 @@ private theorem disassemble_context {u : ℕ → A} {n i j : ℕ}
   · simpa using block_eq.mp he 0 (by omega)
   · simpa [Nat.add_assoc] using block_eq.mp he (1 + n) (by omega)
 
-private theorem with_left_context_late (u x : ℕ → A) (hu : UniformlyRecurrent u)
+theorem with_left_context_late (u x : ℕ → A) (hu : UniformlyRecurrent u)
     {a : A} {n : ℕ} (h : ∃ i, u i = a ∧ wordFactor u n (i + 1) = wordFactor x n 0)
     (s : ℕ) : ∃ i ≥ s, u i = a ∧ wordFactor u n (i + 1) = wordFactor x n 0 := by
   obtain ⟨i, hi, hw⟩ := h
@@ -309,24 +309,24 @@ private theorem cycle_label {B : Type*} (label : ℕ → B) {a b c : B}
       ((canon (i + k)).symm.trans (he.trans (canon (j + k))))
     rw [canon i, canon j, show i % 3 = j % 3 by omega]
 
-private noncomputable def firstAt (P : ℕ → Prop) (hP : ∀ s, ∃ t ≥ s, P t)
+noncomputable def firstAt (P : ℕ → Prop) (hP : ∀ s, ∃ t ≥ s, P t)
     (s : ℕ) : ℕ := by
   classical
   exact Nat.find (hP s)
 
-private theorem firstAt_spec {P : ℕ → Prop} (hP : ∀ s, ∃ t ≥ s, P t) (s : ℕ) :
+theorem firstAt_spec {P : ℕ → Prop} (hP : ∀ s, ∃ t ≥ s, P t) (s : ℕ) :
     s ≤ firstAt P hP s ∧ P (firstAt P hP s) ∧
       ∀ t, s ≤ t → t < firstAt P hP s → ¬ P t := by
   classical
   exact ⟨(Nat.find_spec (hP s)).1, (Nat.find_spec (hP s)).2,
     fun t ht hlt hp => Nat.find_min (hP s) hlt ⟨ht, hp⟩⟩
 
-private noncomputable def visits (P : ℕ → Prop) (hP : ∀ s, ∃ t ≥ s, P t)
+noncomputable def visits (P : ℕ → Prop) (hP : ∀ s, ∃ t ≥ s, P t)
     (s : ℕ) : ℕ → ℕ
   | 0 => firstAt P hP s
   | k + 1 => firstAt P hP (visits P hP s k + 1)
 
-private theorem visits_cover {P : ℕ → Prop} (hP : ∀ s, ∃ t ≥ s, P t)
+theorem visits_cover {P : ℕ → Prop} (hP : ∀ s, ∃ t ≥ s, P t)
     {s t : ℕ} (hst : s ≤ t) (ht : P t) : ∃ k, visits P hP s k = t := by
   classical
   have hmono (k : ℕ) : k ≤ visits P hP s k := by
@@ -592,7 +592,7 @@ private theorem exists_repeat [Finite A] (u : ℕ → A) (n : ℕ) :
   · exact ⟨_, _, h, he⟩
   · exact ⟨_, _, h, he.symm⟩
 
-private theorem minGap_spec [Finite A] (u : ℕ → A) (n : ℕ) :
+theorem minGap_spec [Finite A] (u : ℕ → A) (n : ℕ) :
     ∃ i j, i < j ∧ wordFactor u n i = wordFactor u n j ∧ minGap u n = j - i := by
   obtain ⟨i, j, h, he⟩ := exists_repeat u n
   unfold minGap
@@ -726,7 +726,7 @@ private theorem tail_upper {f : ℕ → ℝ≥0∞} {c : ℝ≥0∞}
   have h₂ : (⨆ (_ : N ≤ n), f n) ≤ tailSup f N := le_iSup (fun n => ⨆ (_ : N ≤ n), f n) n
   exact h₁.trans (h₂.trans hN.le)
 
-private theorem uniform_of_rhoStar_lt_top {u : ℕ → A} (hu : rhoStar u < ⊤) :
+theorem uniform_of_rhoStar_lt_top {u : ℕ → A} (hu : rhoStar u < ⊤) :
     UniformlyRecurrent u := by
   obtain ⟨c, hlo, hhi⟩ := exists_between hu
   obtain ⟨N, hN⟩ := tail_upper hlo
@@ -747,7 +747,7 @@ private theorem uniform_of_rhoStar_lt_top {u : ℕ → A} (hu : rhoStar u < ⊤)
   obtain ⟨_, L, _, hL⟩ := he
   exact ⟨L, recurrence_mono_length (by dsimp [k]; omega) hL⟩
 
-private theorem not_periodic_of_indStar_lt_top {u : ℕ → A} (hu : indStar u < ⊤) :
+theorem not_periodic_of_indStar_lt_top {u : ℕ → A} (hu : indStar u < ⊤) :
     ¬ EventuallyPeriodicWord u := by
   rintro ⟨s, p, hp, hper⟩
   obtain ⟨c, hlo, hhi⟩ := exists_between hu
@@ -766,7 +766,7 @@ private theorem not_periodic_of_indStar_lt_top {u : ℕ → A} (hu : indStar u <
   have hr := (div_le_iff₀ (show 0 < (p : ℝ) by exact_mod_cast hp)).mp hh
   linarith
 
-private theorem eventually_le_real {f : ℕ → ℝ≥0∞} (hfin : (⨅ N, tailSup f N) < ⊤)
+theorem eventually_le_real {f : ℕ → ℝ≥0∞} (hfin : (⨅ N, tailSup f N) < ⊤)
     {e : ℝ} (he : 0 < e) :
     ∃ N, ∀ n ≥ N, f n ≤ ENNReal.ofReal ((⨅ N, tailSup f N).toReal + e) := by
   apply tail_upper
@@ -775,7 +775,7 @@ private theorem eventually_le_real {f : ℕ → ℝ≥0∞} (hfin : (⨅ N, tail
     _ = ENNReal.ofReal (⨅ N, tailSup f N).toReal := h.symm
     _ < _ := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg ENNReal.toReal_nonneg).mpr (by linarith)
 
-private theorem index_lower_at_repeat {u : ℕ → A} {n i j : ℕ}
+theorem index_lower_at_repeat {u : ℕ → A} {n i j : ℕ}
     (hi : i < j) (hw : wordFactor u n i = wordFactor u n j) :
     ((n + (j - i) : ℕ) : ℝ≥0∞) / ((j - i : ℕ) : ℝ≥0∞) ≤
       exponent u i (n + (j - i)) := by
@@ -785,7 +785,7 @@ private theorem index_lower_at_repeat {u : ℕ → A} {n i j : ℕ}
       rwa [show i + (k + (j - i)) = j + k by omega]⟩
   exact ENNReal.div_le_div_left (by exact_mod_cast hperiod) _
 
-private theorem rho_one_le (u : ℕ → A) (hu : UniformlyRecurrent u) :
+theorem rho_one_le (u : ℕ → A) (hu : UniformlyRecurrent u) :
     (1 : ℝ≥0∞) ≤ rhoStar u := by
   apply le_iInf
   intro N
@@ -801,7 +801,7 @@ private theorem rho_one_le (u : ℕ → A) (hu : UniformlyRecurrent u) :
   rw [one_mul]
   exact_mod_cast h
 
-private theorem ind_one_le (u : ℕ → A) : (1 : ℝ≥0∞) ≤ indStar u := by
+theorem ind_one_le (u : ℕ → A) : (1 : ℝ≥0∞) ≤ indStar u := by
   apply le_iInf
   intro N
   let n := max N 1
