@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Geometry/SimplexSections/KnotDecision
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/SimplexSections/KnotDecision.knot_decision; result=D5/S3/Geometry/SimplexSections/KnotDecision.knot_decision
+   utility: none
    digest: The signs of a truncated-power derivative at ordered simplex heights locate its unique maximum. -/
 
 module
