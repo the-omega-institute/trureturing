@@ -8,19 +8,10 @@ internal sealed class ReflectionTraceCalibrationDocument : IScribeDocumentDefini
         "Recover genuine dual-number coordinates from a divided trace.",
         H("Recover genuine dual-number coordinates from a divided trace"),
         Blocks(
-            Describe.Lean(DescribeId.Create("recover-dual-coordinates"),
-                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionTraceCalibration.recover_dual_coordinates"),
-                H("A single centered calibration element determines both coordinates"),
+            Describe.Lean(DescribeId.Create("quotient-trace-observation"),
+                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionTraceCalibration.quotient_trace_observation"),
+                H("Two calibrated trace observations separate the quotient and its residue identifies units"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("On the Mathlib dual-number algebra over a field, define the divided trace τ(a+bε)=a+b. If τ(B)=0, the residue of B is nonzero, and 2 is invertible, the ratio τ(B³)/(2τ(B²)) equals that residue. For every A, τ(A)−τ(AB)/residue equals the residue of A, and subtracting it from τ(A) gives the first-order coefficient."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("dual-trace-pair-determinant"),
-                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionTraceCalibration.dual_trace_pair_determinant"),
-                H("The trace-pair determinant is the negative squared coordinate determinant"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For arbitrary dual numbers A,B in any field characteristic, the determinant τ(A²)τ(B²)−τ(AB)² equals minus the square of the determinant of their two coordinate columns. Taking B=1 gives −(A.snd)², so a zero determinant tests the vanishing first-order coefficient."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("recover-dual-residue"),
-                DeclarationHandle.Create("D5/S3/Arith/CyclotomicFields/ReflectionTraceCalibration.recover_dual_residue"),
-                H("The residue is recovered from its own centered trace even in the vanishing branch"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For any dual number A with decidable field equality and 2 invertible, center B=A−τ(A). The residue is τ(A) plus τ(B³)/(2τ(B²)) if τ(B²) is nonzero and plus zero otherwise, when the centered residue is zero. These are identities in the specified dual-number trace model. The field application identifies the quotient modulo the square of the maximal ideal with dual numbers and normalizes the uniformizer coordinate so that the divided trace sends both 1 and ε to 1. Proving the radical of the divided-trace pairing and the transported functional is a separate number-theoretic obligation."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Let A be a commutative algebra over F equipped with an algebra equivalence to the Mathlib dual numbers. Assume 2≠0, decidable field equality and a trace τ transported to τ(r+dε)=r+d. Take one calibration B with τ(B)=0 and τ(B²)≠0. The pairing determinant on 1 and B is the negative square of the corresponding coordinate determinant. The centered ratio τ(B³)/(2τ(B²)) is the nonzero residue of B. For every A₀, the values τ(A₀) and τ(A₀B) recover both coordinates. Two quotient elements are equal exactly when these two trace observations agree.")),
+                    Paragraph(Text("For any quotient element A₀, center Q=A₀−τ(A₀). Its residue is τ(A₀) plus τ(Q³)/(2τ(Q²)) if τ(Q²)≠0 and plus zero otherwise. The element is a unit exactly when that recovered residue is nonzero. The field application requires identification of the quotient by the square of the maximal ideal, the radical of the divided-trace pairing and the functional transported by one normalized uniformizer."))), DescribeRole.Theorem))));
 }
