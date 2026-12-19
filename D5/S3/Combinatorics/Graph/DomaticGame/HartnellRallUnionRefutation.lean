@@ -206,10 +206,10 @@ private abbrev K33 : SimpleGraph (Fin 3 ⊕ Fin 3) :=
 private abbrev edgeTriangle := K2.sum K3
 private abbrev edgeBipartite := K2.sum K33
 
-private instance : DecidableRel K33.Adj := fun v w =>
+private local instance : DecidableRel K33.Adj := fun v w =>
   inferInstanceAs (Decidable (v.isLeft ∧ w.isRight ∨ v.isRight ∧ w.isLeft))
 
-private instance {V W : Type} (G : SimpleGraph V) (H : SimpleGraph W)
+private local instance {V W : Type} (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] : DecidableRel (G.sum H).Adj
   | .inl v, .inl w => inferInstanceAs (Decidable (G.Adj v w))
   | .inr v, .inr w => inferInstanceAs (Decidable (H.Adj v w))
