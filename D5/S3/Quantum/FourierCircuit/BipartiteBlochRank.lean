@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
@@ -23,12 +24,6 @@ namespace D5.S3.Quantum.FourierCircuit.BipartiteBlochRank
 def blockGram (u v c : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1,u,c,c; u,1,c,c; c,c,1,v; c,c,v,1]
 
-private theorem block_det (u v c : ℝ) :
-    (blockGram u v c).det = (1-u)*(1-v)*((1+u)*(1+v)-4*c^2) := by
-  rw [Matrix.det_succ_row_zero]
-  simp [Fin.sum_univ_succ, Matrix.det_fin_three, blockGram, Fin.succAbove]
-  ring
-
 /-- The actual real Gram, built by dot products of three-component Bloch columns. -/
 def blochGram (w : Matrix (Fin 3) (Fin 4) ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   w.transpose * w
@@ -36,34 +31,11 @@ def blochGram (w : Matrix (Fin 3) (Fin 4) ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
 private theorem physical_det_zero (w : Matrix (Fin 3) (Fin 4) ℝ) :
     (blochGram w).det = 0 := by
   by_contra h
-  have hu : IsUnit (blochGram w) :=
-    (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 h)
-  have hrank := Matrix.rank_of_isUnit _ hu
+  have hrank := Matrix.rank_of_det_ne_zero h
   have hheight := Matrix.rank_le_card_height w
   rw [blochGram, Matrix.rank_transpose_mul_self] at hrank
   norm_num at hrank hheight
   omega
-
-private theorem actual_bloch_block {w : Matrix (Fin 3) (Fin 4) ℝ} {u v c : ℝ}
-    (hg : blochGram w = blockGram u v c) (hu : u ≠ 1) (hv : v ≠ 1) :
-    (1+u)*(1+v)=4*c^2 := by
-  have hz := physical_det_zero w
-  rw [hg, block_det] at hz
-  have hr := (mul_eq_zero.mp hz).resolve_left (mul_ne_zero (sub_ne_zero.mpr (Ne.symm hu)) (sub_ne_zero.mpr (Ne.symm hv)))
-  linarith
-
-theorem actual_born_block {w : Matrix (Fin 3) (Fin 4) ℝ} {a b p : ℝ}
-    (hg : blochGram w = blockGram (2*a-1) (2*b-1) (2*p-1))
-    (ha : a < 1) (hb : b < 1) : (2*p-1)^2=a*b := by
-  have h := actual_bloch_block hg (by linarith) (by linarith)
-  linarith
-
-theorem half_cross_impossible {w : Matrix (Fin 3) (Fin 4) ℝ} {a b : ℝ}
-    (hg : blochGram w = blockGram (2*a-1) (2*b-1) (2*(1/2:ℝ)-1))
-    (ha : 0 < a) (ha' : a < 1) (hb : 0 < b) (hb' : b < 1) : False := by
-  have h := actual_born_block hg ha' hb'
-  have hz : a*b = 0 := by linarith
-  exact (mul_pos ha hb).ne' hz
 
 /-- The single-twin case covers the profile shape with a two-site block and two singleton blocks. -/
 def twinGram (u c d e : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -80,6 +52,20 @@ theorem actual_twin_block {w : Matrix (Fin 3) (Fin 4) ℝ} {u c d e : ℝ}
   have hz := physical_det_zero w
   rw [hg, hd] at hz
   exact sub_eq_zero.mp <| (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr (Ne.symm hu))
+
+private theorem actual_bloch_block {w : Matrix (Fin 3) (Fin 4) ℝ} {u v c : ℝ}
+    (hg : blochGram w = blockGram u v c) (hu : u ≠ 1) (hv : v ≠ 1) :
+    (1+u)*(1+v)=4*c^2 := by
+  have h := actual_twin_block (show blochGram w = twinGram u c c v from hg) hu
+  have hfactor : (1-v)*((1+u)*(1+v)-4*c^2)=0 := by
+    linear_combination h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hfactor).resolve_left (sub_ne_zero.mpr hv.symm))
+
+theorem actual_born_block {w : Matrix (Fin 3) (Fin 4) ℝ} {a b p : ℝ}
+    (hg : blochGram w = blockGram (2*a-1) (2*b-1) (2*p-1))
+    (ha : a < 1) (hb : b < 1) : (2*p-1)^2=a*b := by
+  have h := actual_bloch_block hg (by linarith) (by linarith)
+  linarith
 
 /-- Conversely the quadratic equality really is sufficient at the single-sector Gram level. -/
 private theorem construct_born_block {a b p : ℝ} (ha : 0 < a) (ha' : a ≤ 1) (hb' : b ≤ 1)
@@ -133,5 +119,4 @@ theorem born_block_realizable_iff {a b p : ℝ}
 
 #print axioms actual_twin_block
 #print axioms born_block_realizable_iff
-#print axioms half_cross_impossible
 end D5.S3.Quantum.FourierCircuit.BipartiteBlochRank
