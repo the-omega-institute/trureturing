@@ -281,8 +281,8 @@ theorem modeGram_twoModeCap
     rw [← sqS]
     dsimp only [S]
     field_simp
-  have hP' : 0 ≤ x*r-u^2 := by simpa [modeGram, Matrix.det_fin_two, pow_two] using hP
-  have hQ' : 0 ≤ (3-x)*s-w^2 := by simpa [modeGram, Matrix.det_fin_two, pow_two] using hQ
+  have hP' : 0 ≤ x*r-u^2 := by simpa [sym, Matrix.det_fin_two, pow_two] using hP
+  have hQ' : 0 ≤ (3-x)*s-w^2 := by simpa [sym, Matrix.det_fin_two, pow_two] using hQ
   have hRR : 0 ≤ 1-R^2 := by
     apply nonneg_of_mul_nonneg_right _ (mul_pos hx hr)
     nlinarith only [hP', hR]
