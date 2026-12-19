@@ -216,7 +216,7 @@ theorem finite_odds_optimum {ι : Type*} [Fintype ι]
     · have hzero : oneOdds m 0 = 0 := by simp [oneOdds]
       unfold oddsDeficit
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        hzero, mul_zero, zero_mul, zero_add]
+        hzero, mul_zero, zero_add]
       change max (p*(activeOdds m z₀*q)-(a+b)) 0 +
         max (a-p*q) 0 + max (b-p*(c*z₀*q)) 0 = b-c*z₀*a
       rw [show p*(activeOdds m z₀*q)=a+b by
@@ -226,7 +226,8 @@ theorem finite_odds_optimum {ι : Type*} [Fintype ι]
         hpa, show p*(c*z₀*q)=c*z₀*a by
           rw [← hpa]
           ring]
-      simp [max_eq_left (sub_nonneg.mpr hy)]
+      simp
+      exact hy
 
 #print axioms finite_odds_optimum
 end D5.S3.Combinatorics.FacialRandomEmbeddings.OptimalCapCoinMixture
