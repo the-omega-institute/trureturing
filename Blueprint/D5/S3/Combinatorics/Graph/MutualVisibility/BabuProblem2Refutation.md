@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/MutualVisibility/BabuProblem2Refutati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MutualVisibility/BabuProblem2Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/babu-bresar-lakshmanan-samadi-2025-problem-2` (refuted) by `D5/S3/Combinatorics/Graph/MutualVisibility/BabuProblem2Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"babu-bresar-lakshmanan-samadi-2025-problem-2","declaration_gid":"D5/S3/Combinatorics/Graph/MutualVisibility/BabuProblem2Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Saneesh Babu, Boštjan Brešar, Aparna Lakshmanan S, Babak Samadi (2025). *Distance mutual-visibility coloring: relations with (total) domination, exact distance graphs and graph products*. DOI: [10.48550/arXiv.2510.10284](https://doi.org/10.48550/arXiv.2510.10284). URL: <https://arxiv.org/abs/2510.10284v1>.

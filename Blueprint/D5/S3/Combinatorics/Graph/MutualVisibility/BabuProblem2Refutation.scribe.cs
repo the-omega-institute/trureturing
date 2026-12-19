@@ -45,5 +45,8 @@ internal sealed class BabuProblem2RefutationDocument : IScribeDocumentDefinition
                         + "have no one-edge or two-edge walk between them. Each color class therefore "
                         + "injects into the seven labels. The forty-two vertices require six colors, "
                         + "whereas the proposed lower bound is eight."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("babu-bresar-lakshmanan-samadi-2025-problem-2"),
+                    ResolutionKind.Refuted))), []));
 }
