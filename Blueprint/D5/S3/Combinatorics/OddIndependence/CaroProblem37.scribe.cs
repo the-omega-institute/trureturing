@@ -50,6 +50,10 @@ internal sealed class CaroProblem37Document : IScribeDocumentDefinition
                         "most three fit. The five-edge closed walk through outer indices 0, 1, 2 and inner " +
                         "indices 2, 0 gives nonbipartiteness, and the outer ring with its spokes gives " +
                         "connectedness. This answers the existence question and gives an example " +
-                        "satisfying conditions (i), (ii), and (iii)."))),
-                DescribeRole.Theorem))));
+                        "satisfying conditions (i), (ii), and (iii). The general classifications " +
+                        "in these three conditions remain open."))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("caro-et-al-odd-independence-problem-37-existence"),
+                    ResolutionKind.Proved)))));
 }
