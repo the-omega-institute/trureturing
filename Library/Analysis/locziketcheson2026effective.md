@@ -41,8 +41,10 @@ moderate-contrast case when $\|w-1\|_2^2 \leq 5$.
 [Remark 13.5](https://arxiv.org/html/2612.25594v1#S13.Thmthm5)
 
 The formal theorem takes the two acoustic coefficient identities as explicit
-equalities. For positive almost-everywhere locally integrable normalized
-densities, including those of layered media, it establishes the potential
-estimate using the primitive law and derives the coefficient inequality.
+equalities. For locally integrable densities positive almost everywhere,
+including those of layered media, it establishes the potential estimate
+using the primitive law and derives unit mass from that law and the
+periodicity of the potential's derivative. It then proves the coefficient
+inequality.
 Equality holds exactly at unit density almost everywhere.
 [Problem dossier](../../Problems/loczi-ketcheson-2026-periodic-dispersion-coefficient.md)

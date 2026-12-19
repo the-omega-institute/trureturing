@@ -24,7 +24,7 @@ $L,\rho,1/L,1/\rho$ and explicitly includes layered media.
 
 | Source clause | Lean counterpart |
 | --- | --- |
-| Density in the normalized string coordinate | The function $w\colon\mathbb R\to\mathbb R$ is locally Lebesgue integrable, positive almost everywhere, and has unit mass by `hw`, `hwpos` and `hwmass`. |
+| Density in the normalized string coordinate | By `hw` and `hwpos`, $w\colon\mathbb R\to\mathbb R$ is locally Lebesgue integrable and positive almost everywhere. By `hvper` and `hv`, $p(1)=p(0)$, so `hp` gives $\int_0^1(1-w)=0$. Local integrability allows subtraction of the integrals, which gives $\int_0^1 w=1$. |
 | Zero-mean one-periodic potential | The function $v$, with `hvper` and `hvmean`. |
 | $-v''=w-1$ in the primitive sense | By `hv`, $v'=p$ everywhere. By `hp`, $p(b)-p(a)=\int_a^b(1-w)$ for every pair of endpoints. This implies that $p$ is locally absolutely continuous and that $p'=1-w$ almost everywhere. |
 | $A=\int_0^1(v')^2$, $B=\int_0^1v^2$, $C=\int_0^1wv^2$ | The literal interval integrals in `hr₁` and `hr₂`. |
@@ -119,8 +119,8 @@ coefficients vanish.
 
 ## Falsifier
 
-A positive almost-everywhere locally integrable unit-mass $w$ with a
-one-periodic potential satisfying the primitive law
+A locally integrable $w$ positive almost everywhere with a zero-mean
+one-periodic potential satisfying the derivative and primitive laws
 and coefficients satisfying Remark 13.5 would refute the claim if
 $r_2>\tfrac25r_1^2$. A failure of the identification of these coefficients
 with the acoustic branch would affect the source correspondence separately
@@ -178,6 +178,11 @@ match for the conjecture. [Issue #45671](https://github.com/the-omega-institute/
 The bound on $A^2$ uses the one-sided slope bound and
 periodicity. The zero mean enters in the subsequent identification of the
 weighted potential mean with the energy.
+
+Applying the argument immediately after Conjecture 11.14 to the proved bound
+gives $g_2\geq\tfrac{7}{40}r_1^2\geq0$. The source's safeguard is therefore
+never needed for $N\leq5$ in its setting.
+[Conjecture 11.14 and the following argument](https://arxiv.org/html/2612.25594v1#S11.Thmthm14)
 
 The constant $2/5$ is sharp even in the positive continuous class. In this
 limiting argument let $K(s)=1/12-u(1-u)/2$ for $u=s\bmod1$. Take

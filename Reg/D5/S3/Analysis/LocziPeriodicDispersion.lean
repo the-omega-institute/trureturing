@@ -30,7 +30,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R :=
     ∀ {w v p : ℝ → ℝ}, LocallyIntegrable w volume → (∀ᵐ x ∂volume, 0 < w x) →
-      (∫ x in (0 : ℝ)..1, w x) = 1 → Function.Periodic v 1 →
+      Function.Periodic v 1 →
       (∫ x in (0 : ℝ)..1, v x) = 0 →
       (∀ x, HasDerivAt v (p x) x) →
       (∀ a b : ℝ, p b - p a = ∫ x in a..b, 1 - w x) →
@@ -43,7 +43,7 @@ private abbrev arena : Arena where
 private theorem negativeMoment_fails : ¬ arena.Law negativeMoment := by
   intro h
   have hbad := @h (fun _ => 1) (fun _ => 0) (fun _ => 0) (locallyIntegrable_const 1)
-    (Filter.Eventually.of_forall fun _ => zero_lt_one) (by norm_num [intervalIntegral.integral_const])
+    (Filter.Eventually.of_forall fun _ => zero_lt_one)
     (fun _ => rfl) (by simp) (fun x => hasDerivAt_const x (0 : ℝ))
     (fun _ _ => by simp) 0 1
     (by simp) (by norm_num [negativeMoment, realize])
@@ -90,7 +90,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "domain", "arg", "arg"]
+        "body", "body", "body", "body", "body", "domain", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none

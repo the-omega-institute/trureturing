@@ -407,7 +407,7 @@ coefficient formulas of Remark 13.5. The primitive law includes densities
 with jumps, and equality holds exactly at unit density almost everywhere. -/
 theorem result {w v p : ℝ → ℝ} (hw : LocallyIntegrable w volume)
     (hwpos : ∀ᵐ x ∂volume, 0 < w x)
-    (hwmass : ∫ x in (0 : ℝ)..1, w x = 1) (hvper : Function.Periodic v 1)
+    (hvper : Function.Periodic v 1)
     (hvmean : ∫ x in (0 : ℝ)..1, v x = 0)
     (hv : ∀ x, HasDerivAt v (p x) x)
     (hp : ∀ a b : ℝ, p b - p a = ∫ x in a..b, 1 - w x)
@@ -435,6 +435,13 @@ theorem result {w v p : ℝ → ℝ} (hw : LocallyIntegrable w volume)
       (locallyIntegrable_interval hw s t), intervalIntegral.integral_const, smul_eq_mul, mul_one]
     linarith
   have hwint := locallyIntegrable_interval hw 0 1
+  have hp01 : p 1 = p 0 := by simpa using periodic_of_hasDerivAt hvper hv 0
+  have hwmass : ∫ x in (0 : ℝ)..1, w x = 1 := by
+    have hzero : (∫ x in (0 : ℝ)..1, 1 - w x) = 0 :=
+      (hp 0 1).symm.trans (sub_eq_zero.mpr hp01)
+    rw [intervalIntegral.integral_sub (continuous_const.intervalIntegrable 0 1) hwint,
+      intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one] at hzero
+    exact (sub_eq_zero.mp hzero).symm
   have hAB := energy_sq_le hvper hv hpc hslope
   have hA := energy_eq_weighted_mean hwint hpc hvper hv (hp 0) hpd hvmean
   have hvc : Continuous v := continuous_iff_continuousAt.mpr fun x => (hv x).continuousAt

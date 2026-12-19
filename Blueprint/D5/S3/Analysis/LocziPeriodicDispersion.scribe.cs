@@ -22,7 +22,9 @@ internal sealed class LocziPeriodicDispersionDocument : IScribeDocumentDefinitio
                 Blocks(
                     Paragraph(Text("The integrals are oriented Lebesgue integrals. The primitive law "
                         + "makes p locally absolutely continuous and gives p prime equal to 1 minus w "
-                        + "almost everywhere. It applies to normalized densities with jumps, including layers.")),
+                        + "almost everywhere. Since p is the derivative of the periodic v, "
+                        + "p has the same period. Integrating the primitive law over that period "
+                        + "gives unit mass for w. The law also applies to densities with jumps, including layers.")),
                     Paragraph(Text("Remark 13.5 supplies the two coefficient formulas in the normalized "
                         + "string coordinate. Theorem 11.9 and the extension stated immediately after it "
                         + "identify the coefficients with those of the acoustic Bloch branch. The formal "
@@ -76,8 +78,7 @@ internal sealed class LocziPeriodicDispersionDocument : IScribeDocumentDefinitio
                 Real, Comma),
             Seq(Amp, Moments(), Comma),
             Seq(Amp, Open, X("w"), Sp, InMacro, Sp, localL1, Sp, Land, Sp,
-                AtX("w"), Gt, D(0), Thin, AlmostEverywhere, Sp, Land, Sp,
-                Equal(UnitIntegral(AtX("w")), D(1)), Sp, Land),
+                AtX("w"), Gt, D(0), Thin, AlmostEverywhere, Sp, Land),
             Seq(Amp, Open, Forall, Sp, X("x"), Sp, InMacro, Sp, Real, Comma, Sp,
                 periodic, Sp, Land, Sp, derivative, Close,
                 Sp, Land, Sp, Equal(UnitIntegral(AtX("v")), D(0)), Sp, Land),
