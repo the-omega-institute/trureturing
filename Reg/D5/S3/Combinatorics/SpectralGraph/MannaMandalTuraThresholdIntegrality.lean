@@ -337,7 +337,9 @@ abbrev arena : Arena where
   Law R := ∀ (k : ℕ), 1 ≤ k →
     let a := R.readout () () k
     let b := k^2*(4*k^2-1)
-    0 < a ∧ 0 < b ∧ k ≤ a ∧ ∀ t : ℕ, 0 < t → integral a b 1 t
+    0 < a ∧ 0 < b ∧ k ≤ a ∧
+      cubic a b 1 = (X-C (-(a : ℤ)-1))*(X-C ((a : ℤ)-k))*(X-C ((a : ℤ)+k)) ∧
+      (∀ t : ℕ, 0 < t → integral a b 1 t)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h

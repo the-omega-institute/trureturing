@@ -34,6 +34,9 @@ internal sealed class MannaMandalTuraThresholdIntegralityDocument : IScribeDocum
         var E = Call("eccentricityMatrix", Call("false"), graph);
         var fa = Sub(Mul(D(2), Pow(k, D(2))), D(1));
         var fb = Mul(Pow(k, D(2)), Paren(Sub(Mul(D(4), Pow(k, D(2))), D(1))));
+        var faz = Cast(fa, Z); var kz = Cast(k, Z);
+        var familyFactors = Mul(Paren(Sub(x, C(Sub(Negate(faz), D(1))))),
+            Paren(Sub(x, C(Sub(faz, kz)))), Paren(Sub(x, C(Add(faz, kz)))));
         var printed = Call("printedTripleClaim");
         var maxRun = Call("max", Call("fst", u), Call("fst", v));
 
@@ -69,7 +72,8 @@ internal sealed class MannaMandalTuraThresholdIntegralityDocument : IScribeDocum
                         And(Eq(Call("charpoly", quotient), cubic),
                             Eq(Call("charpoly", E),
                                 Mul(scaled, Paren(Sub(x, C(Sub(tr, D(1))))), localFactors)))))),
-                    "Use the maximum-endpoint eccentricity matrix in arXiv:2610.22838v1, Section 13.2, printed p. 17, eccentricityMatrix(false,G). The final run is universal and has eccentricity one. Every earlier vertex has a nonneighbor in S₂ or S₁ even when one of those runs is a singleton. Its distance to that nonneighbor is two via the final clique. The final clique has zero cross entries with the earlier runs.",
+                    "Theorem 13.5 and Conjecture 13.6 are in Section 13.2 on PDF page 17 of arXiv:2610.22838v1. Use the maximum-endpoint eccentricity matrix eccentricityMatrix(false,G). The final run is universal and has eccentricity one. Every earlier vertex has a nonneighbor in S₂ or S₁ even when one of those runs is a singleton. Its distance to that nonneighbor is two via the final clique. The final clique has zero cross entries with the earlier runs.",
+                    "Positivity of each run gives four nonempty maximal creation runs. Dropping any one positivity condition admits a zero run. For run sizes n₁=a, n₂=b, n₃=c, n₄=t, the displayed product has degree 4+Σᵢ max(nᵢ−1,0) because natural subtraction truncates the exponents. The graph polynomial has degree Σᵢ nᵢ, so the displayed degree exceeds it by the number of empty runs. The splitting and integrality criteria here are stated on the positive four-run domain.",
                     "For each run separate a representative coordinate from the other coordinates. The change of basis has determinant one, with incidence of the run representatives in the lower left block. Conjugating gives an upper triangular block matrix with the run-constant quotient and a local diagonal. The former is twice the displayed three-by-three matrix together with the final scalar t−1. The latter has entries −2, 0, −2, −1 with multiplicities a−1, b−1, c−1, t−1. Expanding the quotient determinant gives the characteristic polynomial above."),
                 Def("integral", "Integral eccentricity spectrum",
                     All4(Iff(integral, All("lambda", Complex,
@@ -103,8 +107,9 @@ internal sealed class MannaMandalTuraThresholdIntegralityDocument : IScribeDocum
                 Thm("infinite_family", "An unbounded family of integral graphs",
                     All("k",N, Imp(Seq(D(1),Sp,Leq,Sp,k),
                         And(Pos(fa), And(Pos(fb), And(Seq(k,Sp,Leq,Sp,fa),
-                            All("t",N,Imp(Pos(t),Call("integral",fa,fb,D(1),t)))))))),
-                    "For k≥1 set a=2k²−1, b=k²(4k²−1), c=1. Substitution into the cubic gives the three integer roots −a−1, a−k, a+k. At k=1 these are −2, 0, 2 for the triple (1,3,1). At k=0 both a and b are zero in natural arithmetic, so the positivity threshold is sharp. The first run grows without bound, so infinitely many positive triples work for every positive final run.")
+                            And(Eq(Call("cubic",fa,fb,D(1)), familyFactors),
+                                All("t",N,Imp(Pos(t),Call("integral",fa,fb,D(1),t))))))))),
+                    "For k≥1 set a=2k²−1, b=k²(4k²−1), c=1. The displayed cubic identity gives the three integer roots −a−1, a−k, a+k with multiplicity. At k=1 these are −2, 0, 2 for the triple (1,3,1). At k=0 both a and b are zero in natural arithmetic, so the positivity threshold is sharp. The first run is at least k, so infinitely many positive triples work for every positive final run.")
             )));
     }
 

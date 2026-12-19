@@ -585,21 +585,23 @@ private theorem family_vieta (k : ℕ) (hk : 1 ≤ k) :
   · ring
   constructor <;> ring
 
-/-- An explicit unbounded family indexed by positive naturals. Every positive final clique
-works, and the first run grows at least as fast as k. -/
+/-- An explicit unbounded family indexed by positive naturals, with its exact cubic
+factorization. Every positive final clique works, and the first run is at least k. -/
 theorem infinite_family (k : ℕ) (hk : 1 ≤ k) :
     let a := 2*k^2-1
     let b := k^2*(4*k^2-1)
     0 < a ∧ 0 < b ∧ k ≤ a ∧
-      ∀ t : ℕ, 0 < t → integral a b 1 t := by
+      cubic a b 1 = (X-C (-(a : ℤ)-1))*(X-C ((a : ℤ)-k))*(X-C ((a : ℤ)+k)) ∧
+      (∀ t : ℕ, 0 < t → integral a b 1 t) := by
   dsimp
   have hk2 : k ≤ k^2 := by
     simpa only [pow_two, Nat.mul_one] using Nat.mul_le_mul_left k hk
   have ha : 0 < 2*k^2-1 := by omega
   have hb : 0 < k^2*(4*k^2-1) := by
     exact Nat.mul_pos (by omega) (by omega)
-  refine ⟨ha,hb,by omega,fun t ht => ?_⟩
+  have hfactor := family_vieta k hk
+  refine ⟨ha,hb,by omega,hfactor,fun t ht => ?_⟩
   exact (integral_iff_cubic ha hb (by decide) ht).mpr
-    ⟨_,_,_,family_vieta k hk⟩
+    ⟨_,_,_,hfactor⟩
 
 end MannaMandalTuraThresholdIntegrality
