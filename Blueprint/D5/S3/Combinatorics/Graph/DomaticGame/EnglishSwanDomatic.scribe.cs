@@ -112,7 +112,10 @@ internal sealed class EnglishSwanDomaticDocument : IScribeDocumentDefinition
                     Paragraph(Text("Apply the transfer to the maximum for each starter if it is at least "
                         + "two. When the maximum is one, the other starter already wins with one color. "
                         + "The two one-sided bounds give the displayed distance inequality."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("english-swan-domatic-game-starter"),
+                    ResolutionKind.Proved))),
         [DocumentEdge.Dependency.Create(GidRef.Create(
             "D5/S3/Combinatorics/Graph/BalancedDoubleStars/ChuetSplitDomatic"))]));
 

@@ -98,6 +98,10 @@ $$\forall V: \operatorname{Type}, [\operatorname{DecidableEq}\left(V\right)] [\o
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic.conjecture_3_8` (`✓ std3`). ∎
 
+*Resolves.* `Problems/english-swan-domatic-game-starter` (proved) by `D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic.conjecture_3_8`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"english-swan-domatic-game-starter","declaration_gid":"D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic.conjecture_3_8","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Sean English, London Swan (2026). *On the Domatic Game*. DOI: [10.48550/arXiv.2603.13522](https://doi.org/10.48550/arXiv.2603.13522). URL: <https://arxiv.org/abs/2603.13522v1>.

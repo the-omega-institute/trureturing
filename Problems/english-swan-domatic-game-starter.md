@@ -34,7 +34,7 @@ coloring predicate used to bound the palette of a winning full board.
 Theorem 3.7 gave each starter's maximum an upper bound of twice the other
 maximum plus one. Its proof uses bounds on Bob's score in an auxiliary score
 game. Theorem 3.2 compares palettes for a fixed starter.
-[Theorems 3.2 and 3.7](https://arxiv.org/pdf/2603.13522v1#page=8)
+[Theorem 3.2](https://arxiv.org/pdf/2603.13522v1#page=8) · [Theorem 3.7](https://arxiv.org/pdf/2603.13522v1#page=11)
 
 ## Route
 
@@ -48,10 +48,10 @@ real class.
 
 Play the same vertex on paired Alice moves and copy the auxiliary color
 whenever it is retained. Copy a Bob move on an ordinary real vertex. If Bob
-plays the special vertex, assign the extra color at a fresh auxiliary vertex
-and designate it special. When auxiliary play finishes, its domination
-witnesses give every required witness in the real game. The final assignment
-preserves them regardless of the player and color.
+plays the special vertex while auxiliary play is active, assign the extra
+color at a fresh auxiliary vertex and designate it special. When auxiliary
+play finishes, its domination witnesses give every required witness in the real
+game. The final assignment preserves them regardless of the player and color.
 
 ## Falsifier
 
@@ -66,7 +66,7 @@ moves. A single color always wins. Each closed neighborhood in a winning full
 coloring has at least as many vertices as colors, ensuring the existence of
 each positive maximum. The exact statement is
 `D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic.conjecture_3_8`.
-[Exact preregistration](https://github.com/the-omega-institute/trureturing/issues/45480)
+[Exact preregistration](https://github.com/the-omega-institute/trureturing/issues/45480) · [Frozen Lean proof](../D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic.lean) · [Formal resolution](../Blueprint/D5/S3/Combinatorics/Graph/DomaticGame/EnglishSwanDomatic.md)
 
 ## Triage
 
