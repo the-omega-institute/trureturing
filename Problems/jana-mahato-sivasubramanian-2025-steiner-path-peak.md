@@ -19,7 +19,7 @@ page 18:
 
 > For a path P_n on n > 5 vertices, if CharPoly_{𝔇_{P_n}}(x) = Σ_{i=0}^{2n−3} a_i x^i and |a_ℓ| = max{|a_0|, |a_1|, …, |a_{2n−4}|}, then ℓ = n − 1.
 
-The [Library note](../Library/GraphInvariants/janamahatosivasubramanian2025steinerpeak.md)
+The [Library note](../Library/GraphMetrics/janamahatosivasubramanian2025steinerpeak.md)
 quotes the distance, basis and principal-submatrix definitions.
 Preregistration: [#19152](https://github.com/the-omega-institute/trureturing/issues/19152).
 
