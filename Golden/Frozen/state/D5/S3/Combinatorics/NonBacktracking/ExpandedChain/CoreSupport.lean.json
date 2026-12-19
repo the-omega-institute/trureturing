@@ -1,0 +1,1 @@
+{"statement_id":"sha256:043f747cd239648533caf6df7ba942680142f5101eafe52ce3d057022e128ca7","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:Combinatorics),15:NonBacktracking),13:ExpandedChain),32:irreducible_of_connected_support)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
