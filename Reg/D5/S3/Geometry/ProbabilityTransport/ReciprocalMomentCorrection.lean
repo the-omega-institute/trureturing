@@ -166,9 +166,8 @@ def minimaxAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn",
-        "arg", "arg", "body", "arg", "fn", "arg", "fn", "arg", "body", "arg",
-        "arg"]
+        "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg",
+        "arg", "body", "arg", "fn", "arg", "fn", "arg", "body", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
