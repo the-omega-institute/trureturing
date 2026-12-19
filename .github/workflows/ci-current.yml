@@ -345,9 +345,32 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: omega_reg_pin
+        name: Read the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_toolchain.outcome == 'success' && hashFiles('.config/mise/conf.d/reg-interface.toml') != '' }}
+        run: |
+          revision=$(git show HEAD:Reg/lake-manifest.json | jq -er '
+            [.packages[] | select(.name == "leanInspectorInterface" and .type == "git"
+              and .url == "https://github.com/the-omega-institute/trureturing-harness-lean")]
+            | select(length == 1) | .[0].rev | select(test("^[0-9a-f]{40}$"))')
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - id: omega_reg_interface
+        name: Check out the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_reg_pin.outcome == 'success' && steps.omega_reg_pin.outputs.revision != '' }}
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: ${{ steps.omega_reg_pin.outputs.revision }}
+          path: .lake/packages/leanInspectorInterface
+          sparse-checkout: |
+            reg-interface
+            tools/lean-inspector-interface
+          persist-credentials: false
       - id: omega_impact
         name: Refine the Omega hit
-        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
+        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' ||
+          (steps.omega_toolchain.outcome == 'success' &&
+          (hashFiles('.config/mise/conf.d/reg-interface.toml') == '' || steps.omega_reg_interface.outcome == 'success'))) }}
         env:
           CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
           OMEGA_ACTIVATION: ${{ steps.omega_headers.outputs.activation }}
@@ -355,9 +378,6 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
-            if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then
-              lake -d Reg env true
-            fi
             mise -C Meta/ci-compute-run install http:chrono-ci
             meter=$(mise -C Meta/ci-compute-run which chrono-ci)
             impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
