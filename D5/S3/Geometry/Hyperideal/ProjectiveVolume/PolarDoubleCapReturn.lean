@@ -7,6 +7,7 @@
    digest: The two literal perpendicular endpoint reflections of a doubled hyperideal edge give exactly twice its axial displacement and identically zero transverse twist. -/
 import D5.S3.Geometry.Hyperideal.ProjectiveVolume.IdealAxialHolonomy
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -24,14 +25,6 @@ def normal (a : ℝ) : V := ⟨a,-a⁻¹,0,0⟩
 def extract (n : V) (X : V) : V :=
   ⟨X.1-lorentz X n*n.1, X.2.1-lorentz X n*n.2.1, X.2.2.1-lorentz X n*n.2.2.1, X.2.2.2-lorentz X n*n.2.2.2⟩
 def cap (a : ℝ) (X : V) : V := ⟨a^2*X.2.1,X.1/a^2,X.2.2.1,X.2.2.2⟩
-theorem unit_axis_and_normal (a : ℝ) (ha : a≠0) :
-    form (axis a) = -1 ∧ form (normal a)=1 ∧ lorentz (axis a) (normal a)=0 := by
-  constructor
-  · simp [form,axis,ha]
-  constructor
-  · simp [form,normal,ha]
-  · simp [lorentz,axis,normal,ha]
-
 /-- The true cap operation is the Lorentz reflection in its unit normal, not
 an arbitrary chart map preserving the cap merely as a set. -/
 theorem actual_cap_reflection (a : ℝ) (X : V) (ha : a≠0) :
@@ -43,27 +36,6 @@ theorem actual_cap_reflection (a : ℝ) (X : V) (ha : a≠0) :
   constructor
   · field_simp [ha]; ring
   · simp
-
-theorem cap_preserves_form (a : ℝ) (X : V) (ha : a≠0) :
-    form (cap a X)=form X := by
-  simp only [form,cap]
-  field_simp [ha]
-
-theorem cap_fixes_iff (a : ℝ) (X : V) (ha : a≠0) :
-  cap a X=X ↔ X.1=a^2*X.2.1 := by
-  rcases X with ⟨u,v,y,z⟩
-  simp only [cap,Prod.mk.injEq,and_true]
-  constructor
-  · exact fun h => h.1.symm
-  · intro h
-    refine ⟨h.symm,?_⟩
-    exact (div_eq_iff (pow_ne_zero _ ha)).mpr (by rw [h,mul_comm])
-
-theorem cap_normal_reversed (a : ℝ) (X : V) (ha : a≠0) :
-    lorentz (cap a X) (normal a) = -lorentz X (normal a) := by
-  simp only [cap,normal,lorentz]
-  field_simp [ha]
-  ring
 
 /-- Any unit normal in the actual axis plane and orthogonal to its
 marked endpoint gives the same cap reflection, with either orientation. -/
@@ -184,25 +156,6 @@ theorem actual_cap_pair_commutes (a b : ℝ) (n₀ n₁ X : V)
     two_geometric_caps_force_longitude a b n₀ n₁ X ha hb h₀ h₁]
   exact pure_axial_commutes _ g X
 
-theorem axial_moves_axis (a m : ℝ) :
-    scale m (axis a)=axis (m*a) := by
-  simp [axis,scale,div_eq_mul_inv,mul_comm]
-
-theorem distance_readout (a b : ℝ) (ha : 0<a) (hb : 0<b) :
-    Real.cosh (Real.log (b/a)) = -(lorentz (axis a) (axis b))/2 := by
-  rw [Real.cosh_log (div_pos hb ha)]
-  simp only [lorentz,axis,mul_zero,add_zero]
-  field_simp [ne_of_gt ha,ne_of_gt hb]
-  ring
-
-theorem physical_edge_length_nonnegative (a b : ℝ) (ha : 0<a) (hab : a≤b) :
-    0≤Real.log (b/a) := by
-  exact Real.log_nonneg ((le_div_iff₀ ha).mpr (by simpa using hab))
-
-theorem opposite_poles_same_cosh (a b : ℝ) :
-    lorentz (normal a) ⟨-b,b⁻¹,0,0⟩ = lorentz (axis a) (axis b) := by
-  simp [normal,axis,lorentz]
-
 /-- The exact length normalization fixes the Cayley parameter: if x is
 the screen/axis conversion factor then x times L is the boost half-angle
 parameter. It is not an independent finite-angle constant. -/
@@ -306,7 +259,7 @@ theorem actual_cayley_cap_pair (a b x T q y z : ℝ) (n₀ n₁ : V)
 
 /-- Every actual homogeneous linear cut certified at both same-offset
 endpoints holds throughout the whole carrier corridor. -/
-theorem actual_corridor_cut (a b y z t : ℝ) (N : V)
+private theorem actual_corridor_cut (a b y z t : ℝ) (N : V)
     (ht : 0≤t) (hu : t≤1)
     (h₀ : lorentz (corridor a b 0 y z) N < 0)
     (h₁ : lorentz (corridor a b 1 y z) N < 0) :
@@ -318,17 +271,65 @@ theorem actual_corridor_cut (a b y z t : ℝ) (N : V)
   rw [h]
   exact strict_cut_along_corridor _ _ _ h₀ h₁ ht hu
 
+/-- Normalize the homogeneous corridor to the future unit hyperboloid. -/
+def normalizedCorridor (a b t y z : ℝ) : V :=
+  let X := corridor a b t y z
+  let d := Real.sqrt (-form X)
+  (X.1/d,X.2.1/d,X.2.2.1/d,X.2.2.2/d)
+
+/-- Actual same-offset homogeneous interpolation yields a future unit
+hyperboloid crossing that preserves all endpoint-certified inactive cuts. -/
+theorem normalized_corridor {ι : Type*} (a b y z t : ℝ) (N : ι → V)
+    (ha : 0<a) (hb : 0<b) (ht : 0≤t) (hu : t≤1)
+    (hR : y^2+z^2<1)
+    (h₀ : ∀ i, lorentz (corridor a b 0 y z) (N i) < 0)
+    (h₁ : ∀ i, lorentz (corridor a b 1 y z) (N i) < 0) :
+    let X := normalizedCorridor a b t y z
+    form X = -1 ∧ 0<X.1 ∧ 0<X.2.1 ∧ ∀ i, lorentz X (N i) < 0 := by
+  dsimp only
+  let X := corridor a b t y z
+  let d := Real.sqrt (-form X)
+  have htime : form X < 0 := fixed_screen_corridor_timelike a b t y z ha hb ht hu hR
+  have hd : 0 < d := Real.sqrt_pos.2 (by linarith)
+  have hds : d^2 = -form X := Real.sq_sqrt (by linarith)
+  refine ⟨?_,?_,?_,?_⟩
+  · change form (X.1/d,X.2.1/d,X.2.2.1/d,X.2.2.2/d) = -1
+    unfold form
+    field_simp [hd.ne']
+    unfold form at hds
+    linarith only [hds]
+  · change 0 < X.1/d
+    apply div_pos _ hd
+    change 0 < (1-t)*a+t*b
+    have hm := mul_nonneg (sub_nonneg.mpr hu) ha.le
+    have hn := mul_nonneg ht hb.le
+    by_cases he : t=0
+    · simp [he,ha]
+    · exact add_pos_of_nonneg_of_pos hm (mul_pos (lt_of_le_of_ne ht (Ne.symm he)) hb)
+  · change 0 < X.2.1/d
+    apply div_pos _ hd
+    change 0 < (1-t)*a⁻¹+t*b⁻¹
+    have hm := mul_nonneg (sub_nonneg.mpr hu) (inv_nonneg.mpr ha.le)
+    by_cases he : t=0
+    · simp [he,ha]
+    · exact add_pos_of_nonneg_of_pos hm (mul_pos (lt_of_le_of_ne ht (Ne.symm he)) (inv_pos.mpr hb))
+  · intro i
+    have hcut := actual_corridor_cut a b y z t (N i) ht hu (h₀ i) (h₁ i)
+    have he : lorentz (normalizedCorridor a b t y z) (N i) = lorentz X (N i)/d := by
+      change lorentz (X.1/d,X.2.1/d,X.2.2.1/d,X.2.2.2/d) (N i) = _
+      unfold lorentz
+      field_simp [hd.ne']
+    rw [he]
+    exact div_neg_of_neg_of_pos hcut hd
+
 end
 
 end D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn
 
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.actual_cap_reflection
-#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.cap_fixes_iff
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.two_cap_return
-#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.distance_readout
 
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.perpendicular_cap_unique
-#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.physical_edge_length_nonnegative
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.cayley_reads_length
 
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.two_geometric_caps_force_longitude
@@ -336,4 +337,4 @@ end D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.fixed_screen_corridor_timelike
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.double_cap_rapidity
 #print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.actual_cayley_cap_pair
-#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.actual_corridor_cut
+#print axioms D5.S3.Geometry.Hyperideal.ProjectiveVolume.PolarDoubleCapReturn.normalized_corridor

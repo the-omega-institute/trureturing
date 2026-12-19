@@ -20,7 +20,7 @@ internal sealed class PolarDoubleCapReturnDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For nonzero endpoint parameters a,b and supplied perpendicular unit cap normals, the ordered actual reflections scale the two null coordinates by (b/a)² and its reciprocal and fix both screen coordinates."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rapidity"),
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/PolarDoubleCapReturn.double_cap_rapidity"),
-                H("The actual ordered seam changes rapidity by twice the endpoint distance"),
+                H("The actual ordered seam changes rapidity by twice the signed axial endpoint separation"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For positive endpoint parameters the cap pair is an ordered null-ray seam in the existing Lorentz carrier. At every point with positive null coordinates its axial logarithmic coordinate changes by 2 log(b/a). The screen coordinates are fixed."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("screen-commutes"),
@@ -39,8 +39,8 @@ internal sealed class PolarDoubleCapReturnDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The linear crossing between two positive axis endpoints at a fixed screen vector of squared norm less than one has negative Lorentz square for every interpolation parameter in [0,1]."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("actual-corridor-cut"),
-                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/PolarDoubleCapReturn.actual_corridor_cut"),
-                H("Strict signed linear cuts persist across the actual same-offset corridor"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/PolarDoubleCapReturn.normalized_corridor"),
+                H("Normalized future unit corridor preserves every certified signed cut"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For any supplied Lorentz normal, negative pairings at both actual homogeneous corridor endpoints imply a negative pairing at every interpolated point. Attaching those normals and endpoint data to the full 160-tetrahedron geometric carrier remains a separate obligation."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("With the positive endpoint and screen-radius conditions of the homogeneous corridor, divide its coordinates by the positive square root of the negative Lorentz square. This gives a future unit point and preserves all strict signed cut inequalities supplied at both homogeneous endpoints. Attaching the normal and endpoint data to the full carrier remains a separate task."))), DescribeRole.Theorem))));
 }
