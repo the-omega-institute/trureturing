@@ -58,6 +58,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/KazemnejadMiddleTreeDomina
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/KazemnejadMiddleTreeDomination.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kazemnejad-pahlavsay-palezzato-torielli-2023-problem-3-13` (proved) by `D5/S3/Combinatorics/Graph/Domination/KazemnejadMiddleTreeDomination.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kazemnejad-pahlavsay-palezzato-torielli-2023-problem-3-13","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/KazemnejadMiddleTreeDomination.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Farshad Kazemnejad, Behnaz Pahlavsay, Elisa Palezzato, and Michele Torielli (2023). *Total outer-connected domination number of middle graphs*. DOI: [10.48550/arXiv.2308.02127](https://doi.org/10.48550/arXiv.2308.02127). URL: <https://arxiv.org/abs/2308.02127v1>.

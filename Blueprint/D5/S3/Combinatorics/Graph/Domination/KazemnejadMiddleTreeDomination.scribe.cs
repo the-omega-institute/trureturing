@@ -60,6 +60,9 @@ internal sealed class KazemnejadMiddleTreeDominationDocument : IScribeDocumentDe
                         + "spanning tree. The base of a one-leaf corona gives the reverse implication.")),
                     Paragraph(Text("The two-vertex tree has minimum two and comes from a singleton "
                         + "base. The one-vertex input has no total dominating set."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kazemnejad-pahlavsay-palezzato-torielli-2023-problem-3-13"),
+                    ResolutionKind.Proved))),
         anchors: [Anchor.ParseCanonical("lit/kazemnejad2023middleouterconnected")]));
 }
