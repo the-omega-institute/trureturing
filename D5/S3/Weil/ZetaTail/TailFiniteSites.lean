@@ -132,7 +132,7 @@ private theorem integral_grid_lower {α : Type*} [MeasurableSpace α] {μ : Meas
     _ ≤ ∑ r ∈ Γ, E := Finset.sum_le_sum fun r hr => hE r hr
     _ = _ := by simp
 
-private theorem strict_mass_uniform_upper :
+theorem strict_mass_uniform_upper :
     ∃ H₀ B : ℝ, Real.exp 1 ≤ H₀ ∧ 0 < B ∧ ∀ H ≥ H₀,
       referenceLaw.real (Ioi H) ≤ B * (Real.log H / H) := by
   obtain ⟨G, C, _, hC, hmass⟩ := referenceLaw_strictMass_twoTerms

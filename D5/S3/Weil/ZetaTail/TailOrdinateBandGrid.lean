@@ -126,7 +126,7 @@ private theorem readout_exp_log {s u : ℝ} (hu : 1 < u) :
   rw [Real.exp_sub, Real.exp_log (zero_lt_one.trans hu),
     Real.rpow_def_of_pos (Real.log_pos hu), mul_comm s]
 
-private theorem readout_relative_cell {s u v d : ℝ} (hs : 0 < s)
+theorem readout_relative_cell {s u v d : ℝ} (hs : 0 < s)
     (hu : s ≤ Real.log u) (hv : s ≤ Real.log v) (hu0 : 0 < u) (hv0 : 0 < v)
     (hd1 : d ≤ 1) (hspan : |Real.log u - Real.log v| ≤ d) :
     |u / Real.log u ^ s - v / Real.log v ^ s| ≤ 2 * d * (u / Real.log u ^ s) := by

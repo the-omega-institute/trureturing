@@ -17,7 +17,7 @@ namespace CostTransport.OrderedJointQuantization
 open CostTransport.GeometricSurvivalQuantization
 
 /-- The coordinate sum is injective on an ordered set of occupied cells. -/
-private theorem occupied_card {N M : ℕ} (cells : Finset (Fin N × Fin M))
+theorem occupied_card {N M : ℕ} (cells : Finset (Fin N × Fin M))
     (ordered : ∀ x ∈ cells, ∀ y ∈ cells, x.1 < y.1 → x.2 ≤ y.2) :
     cells.card ≤ N + M - 1 := by
   let rank := fun c : Fin N × Fin M => (c.1 : ℕ) + (c.2 : ℕ)
@@ -49,7 +49,7 @@ private theorem occupied_card {N M : ℕ} (cells : Finset (Fin N × Fin M))
 
 open Classical in
 /-- A measurable finite label admits a representative on each occupied central fibre. -/
-private theorem exists_cell_map {X K : Type*} [MeasurableSpace X] [MeasurableSpace K]
+theorem exists_cell_map {X K : Type*} [MeasurableSpace X] [MeasurableSpace K]
     [Fintype K] [MeasurableSingletonClass K] (A : Set X) (hA : MeasurableSet A)
     (labels : X → K) (hlabels : Measurable labels) (anchor : X) :
     ∃ Q : X → X, Measurable Q ∧
