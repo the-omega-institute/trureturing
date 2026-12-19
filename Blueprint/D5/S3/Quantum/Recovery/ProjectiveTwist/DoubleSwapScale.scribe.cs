@@ -35,5 +35,55 @@ internal sealed class DoubleSwapScaleDocument : IScribeDocumentDefinition
             new DocumentBlock.Section(H("Conditional real twist bound"), Blocks(
                 Paragraph(Text("In the actual double-swap chart the conjugate pairs and cross overlaps must come from the admissible source-phase and intensity match. The original physical hypotheses are 1/4<U,V<1, 1/4<Q<P, (P−Q)²=(1−U)(1−V), r,j>0 and rj=1. Under these hypotheses and the written Gram and spinor transport, the literal deficits obey the preceding equations for the real determinant-one positive-definite companion form. The fixed positive ratio then permits at most two positive scales k=uv. At fixed k and r, the positive u,v are unique since u²=rk and v²=jk.")),
                 Paragraph(Text("At such fixed intensities the written real-symmetric affine line of candidate forms has a nonzero symmetric direction with entries x,y,z, orthogonal to a positive-definite intensity with entries a,b,c in the convention ax+2by+cz=0, a>0 and ac−b²>0. Nonzero direction and a>0 imply y≠0 or z≠0. Then a²(xz−y²)=−((ay+bz)²+(ac−b²)z²). If z≠0 the second term inside the parentheses is positive. If z=0, y≠0 makes the first positive. Therefore xz−y²<0. Positive definiteness and a nonzero direction give the strict sign, and orthogonality gives the completed square.")),
-                Paragraph(Text("The determinant-one condition on the affine line has quadratic leading coefficient xz−y²<0. It can hold at at most two real line parameters, by the same degree bound. Conditional on the written chart transport and affine-line assembly, at most four determinant-one real SPD twists survive per fixed positive ratio. These scalar results leave the full source-to-chart Gram and spinor bridge and the final affine-line assembly written. The free intensity ratio, remaining oriented source matching, stationary tester conditions, and general RT remain open.")))))));
+                Paragraph(Text("The determinant-one condition on the affine line has quadratic leading coefficient xz−y²<0. It can hold at at most two real line parameters, by the same degree bound. Conditional on the written chart transport and affine-line assembly, at most four determinant-one real SPD twists survive per fixed positive ratio. These scalar results leave the full source-to-chart Gram and spinor bridge and the final affine-line assembly written. The free intensity ratio with varying error, remaining oriented source matching, stationary tester conditions, and general RT remain open.")))),
+            new DocumentBlock.Section(H("Fixed signal with unequal within-pair overlaps"), Blocks(
+                Paragraph(Text("Wenlin Zhang (AlyciaBHZ) derived the eliminated quartic and the ordered intensity-pair bound at a fixed signal. " +
+                    "[Original submission](https://github.com/the-omega-institute/trureturing/pull/41755), " +
+                    "[original registration](https://github.com/the-omega-institute/trureturing/issues/39256#issuecomment-7514246205), " +
+                    "[registered recovery](https://github.com/the-omega-institute/trureturing/issues/39256#issuecomment-7864042290), " +
+                    "[source commit](https://github.com/the-omega-institute/trureturing/blob/1217036fa83a2a5c81510e4bf7abd5fd3ef1048f/D5/S3/Quantum/Recovery/ProjectiveTwist/DoubleSwapFixedError.lean) and " +
+                    "[deposited head](https://github.com/the-omega-institute/trureturing/commit/67c13dd1ea749bf45e58982722ea2a7e6f84de1e).")),
+                Paragraph(Text("Let U,V be the within-pair squared overlaps and P,Q the ordered cross squared overlaps. " +
+                    "Put a(s)=1−4s², b(s)=4s²(1−s), and L(s,k)=a(s)+b(s)k, the literal deficit D(s,k) above. " +
+                    "Write k=uv, A=L(U,u²), B=L(V,v²), X=L(P,k), and Y=L(Q,k). " +
+                    "In the actual chart g=γ=2δ(1−δ) for fixed proposed error 0<δ<1/4. The observations A,B,X,Y " +
+                    "are the four coherent deficits above for the same phase pairs. Their necessary equations are " +
+                    "g(2(X+Y)−A−B)=2XY and (Y−X)²=AB. Over any field with g≠0 they give the candidate equations " +
+                    "A+B=S(k) and AB=H(k), where S(k)=2(L(P,k)+L(Q,k))−(2/g)L(P,k)L(Q,k) and H(k)=(L(Q,k)−L(P,k))². " +
+                    "The scalar arguments below that assume g>0 allow every positive g.")),
+                Paragraph(Text("Write d=a(U)−a(V), N=b(U)b(V)k²−H+a(U)S−a(U)a(V), and E=N²−dSN+d²H. " +
+                    "At a candidate product k=uv, b(U)b(V)k²=(A−a(U))(B−a(V)). Inserting the two candidate equations gives " +
+                    "N(k)=dA and E(k)=d²(A²−(A+B)A+AB)=0. This root inclusion uses just the candidate equations in a field. " +
+                    "Their statement uses field division, so the implication also covers d=0 or g=0. " +
+                    "The degree bounds in k for L(s,k), S, H, N and E are respectively 1, 2, 2, 2 and 4, including all degree drops.")),
+                Paragraph(Text("In a linearly ordered field, assume g>0 and 0<Q<P<1. The slopes b(P),b(Q) are positive. " +
+                    "For 0<s<1 the zero ℓ(s)=−a(s)/b(s) is 3/(4(1−s))−1/(4s)−1/(4s²). Each of its three terms " +
+                    "is strictly increasing there, so ℓ(Q)<ℓ(P). Choose t=min((ℓ(P)−ℓ(Q))/2,g/b(Q)) and k*=ℓ(Q)+t. " +
+                    "Then t>0, X=L(P,k*)<0 and 0<Y=L(Q,k*)≤g. Substitution gives " +
+                    "S(k*)²−4H(k*)=4XY(2g−X)(2g−Y)/g²<0. This witness uses no conditions on U,V and can lie " +
+                    "outside the physical positive-scale domain.")),
+                Paragraph(Text("If U,V>0 and U≠V, then d=−4(U−V)(U+V)≠0. If E were zero, at k* the equality " +
+                    "(2N−dS)²=d²(S²−4H) would contradict the nonnegative square. Thus E is nonzero under " +
+                    "U,V>0, U≠V, g>0 and 0<Q<P<1. Mathlib's Polynomial.mem_roots and Polynomial.card_roots' " +
+                    "put all candidate products in the finite set of roots of E, with cardinality at most four. " +
+                    "The set bounds candidate products of either sign and includes empty candidate families.")),
+                Paragraph(Text("For two candidate pairs (u,v),(u′,v′) with the same product, suppose 0<U<1, V>0, " +
+                    "U≠V and u,u′>0. Both values of A satisfy dA=N(k), so their equality and b(U)>0 give u²=(u′)². " +
+                    "Positivity gives u=u′ and cancellation in the product gives v=v′. This uses no sign condition on " +
+                    "v or v′ and no conditions on g,P,Q. With the additional root-bound hypotheses g>0 and 0<Q<P<1, " +
+                    "the image of any finite set of positive ordered candidate pairs under (u,v)↦uv has the same " +
+                    "cardinality by Finset.card_image_of_injOn and lies in the root set. Hence there are at most four " +
+                    "positive ordered pairs, allowing a different r=u/v for each pair.")),
+                Paragraph(Text("Zhang reported exact rational replays of 1,066 reflection-source sign witnesses, " +
+                    "639 fifth-difference degree checks and 213 unspecialized identity checks. Those counts are attributed " +
+                    "to the original submission. Its source payload does not include the replay inputs or programs.")),
+                Paragraph(Text("For the conditional physical bound fix the source and chart labelling and the proposed " +
+                    "subquarter error. Require the actual reflection-pair and intensity match with four distinct coherent phases, " +
+                    "1/4<U,V<1, U≠V, 1/4<Q<P<1, and (P−Q)²=(1−U)(1−V). The written Gram and spinor transport " +
+                    "must send each such twist to the same literal deficit equations with positive u,v. For each ordered pair " +
+                    "require the real-symmetric affine-line assembly above. Its nonzero direction and the positive-definite " +
+                    "intensity give negative quadratic coefficient for the determinant-one equation. Thus each of at most four " +
+                    "ordered pairs contributes at most two real parameters, giving at most eight determinant-one real symmetric " +
+                    "positive-definite twists before oriented matching and stationarity, conditional on that transport and line. " +
+                    "Equal within-pair overlaps, variable error, the separate phase converse, full physical realization and general RT remain open in this scope.")))))));
 }
