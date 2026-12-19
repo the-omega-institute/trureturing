@@ -54,7 +54,7 @@ private theorem consecutive_mem_zip (w : List Nat) (i : ℕ)
   have hz : i < (w.zip (closedSucc w)).length := by
     simp
     exact ⟨by omega,happ⟩
-  have hg := List.getElem_mem (l := w.zip (closedSucc w)) (i := i) hz
+  have hg := List.getElem_mem (l := w.zip (closedSucc w)) (n := i) hz
   rw [List.getElem_zip] at hg
   have hget : (closedSucc w)[i] = w[i+1] := by
     unfold closedSucc
@@ -79,7 +79,9 @@ theorem actual_endpoint_fibers (a b : Nat) (r : List Nat)
   · intro h
     have hs {x y : Nat × Nat} (hxy : Relation.EqvGen rel x y) : x.2 = y.2 := by
       induction hxy with
-      | rel x y hxy => exact congrArg Prod.snd hxy.2.2
+      | rel x y hxy =>
+        have h := congrArg Prod.snd (show endpointStep (seam a b x.1) x = y from hxy.2.2)
+        exact h
       | refl => rfl
       | symm _ _ _ ih => exact ih.symm
       | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
@@ -99,10 +101,10 @@ theorem actual_endpoint_fibers (a b : Nat) (r : List Nat)
         rel (w[i]'(by omega),v) (w[i+1],v) := by
       have hm := consecutive_mem_zip w i hi
       have he := List.all_eq_true.mp ha _ hm
-      exact ⟨hm,hv,beq_iff_eq.mp (Bool.and_eq_true.mp he).1⟩
+      exact ⟨hm,hv,beq_iff_eq.mp (Bool.and_eq_true_iff.mp he).1⟩
     obtain ⟨ti,ht'⟩ := List.get_of_mem ht
     obtain ⟨ui,hu'⟩ := List.get_of_mem hu
-    have hnon : 0 < w.length := by omega
+    have hnon : 0 < w.length := ti.isLt |> Nat.zero_lt_of_lt
     have path (i : ℕ) (hi : i < w.length) :
         Relation.EqvGen rel (w[0]'hnon,v) (w[i],v) := by
       induction i with
@@ -112,8 +114,8 @@ theorem actual_endpoint_fibers (a b : Nat) (r : List Nat)
           (Relation.EqvGen.rel _ _ (hstep i hi))
     have h₁ := path ti.val ti.isLt
     have h₂ := path ui.val ui.isLt
-    change w[ti] = t at ht'
-    change w[ui] = u at hu'
+    change w[ti.val] = t at ht'
+    change w[ui.val] = u at hu'
     rw [ht'] at h₁
     rw [hu'] at h₂
     exact Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ h₁) h₂
