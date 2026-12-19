@@ -20,7 +20,7 @@ A measurable extension agreeing with h almost everywhere on S, with mean zero, a
 
 Any zero-mean extension must pay the window deficit p − n outside S. Its positive and negative masses are equal, and each dominates its restriction to S. The least global positive mass is attained by taking the constant (n − p)/b when b is positive. At b = 0 the deficit is zero and the outside constant can be zero. Atoms require no splitting.
 
-With density bounds l and u around 1, use Δ = u − l and m = min(1 − l,u − 1). The bounded-density difference equivalence then gives two normalized densities in [l,u]. The contribution of the complement to a weighted survival test still depends on the test integral over that complement.
+With density bounds 0 ≤ l ≤ 1 ≤ u, use Δ = u − l and m = min(1 − l,u − 1). The bounded-density difference equivalence then gives two normalized densities in [l,u]. The contribution of the complement to a weighted survival test still depends on the test integral over that complement.
 
 ## References
 

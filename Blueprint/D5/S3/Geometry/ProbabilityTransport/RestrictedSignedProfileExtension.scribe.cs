@@ -34,7 +34,7 @@ internal sealed class RestrictedSignedProfileExtensionDocument : IScribeDocument
                         + "the constant (n − p)/b when b is positive. At b = 0 the deficit is zero "
                         + "and the outside constant can be zero. Atoms require no splitting.")),
                     Paragraph(Text(
-                        "With density bounds l and u around 1, use Δ = u − l and "
+                        "With density bounds 0 ≤ l ≤ 1 ≤ u, use Δ = u − l and "
                         + "m = min(1 − l,u − 1). The bounded-density difference equivalence then "
                         + "gives two normalized densities in [l,u]. The contribution of the "
                         + "complement to a weighted survival test still depends on the test "
