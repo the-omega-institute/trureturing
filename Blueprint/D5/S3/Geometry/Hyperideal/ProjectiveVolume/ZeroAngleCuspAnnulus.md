@@ -4,7 +4,7 @@
 
 The ideal octahedron has an exact local cusp return and sharp adjacent horoball cutoff.
 
-The starting coordinate calculation is due to Wenlin Zhang in pull request #43127. Use Lorentz coordinates (t,x,y,z) with height q=t−x and screen coordinates U=y+z and V=y−z.
+Use Lorentz coordinates (t,x,y,z) with height q=t−x and screen coordinates U=y+z and V=y−z.
 
 **Theorem 1.1 (The face inequalities cut out a square below height one).**
 

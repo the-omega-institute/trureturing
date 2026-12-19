@@ -14,7 +14,7 @@ internal sealed class ZeroAngleCuspAnnulusDocument : IScribeDocumentDefinition
         "The ideal octahedron has an exact local cusp return and sharp adjacent horoball cutoff.",
         H("Cusp geometry of the ideal octahedron"),
         Blocks(
-            Paragraph(Text("The starting coordinate calculation is due to Wenlin Zhang in pull request #43127. Use Lorentz coordinates (t,x,y,z) with height q=t−x and screen coordinates U=y+z and V=y−z.")),
+            Paragraph(Text("Use Lorentz coordinates (t,x,y,z) with height q=t−x and screen coordinates U=y+z and V=y−z.")),
             Describe.Lean(DescribeId.Create("zero-octahedron-section"),
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/ZeroAngleCuspAnnulus.section_square"),
                 H("The face inequalities cut out a square below height one"),
