@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/FiniteGeometry/koizumiliu2026magnitude -->
+<!-- GID: D5/L/GraphMetrics/koizumiliu2026magnitude -->
 
 # Magnitude homology of real hyperplane arrangements
 

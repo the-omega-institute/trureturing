@@ -10,7 +10,7 @@ internal sealed class KoizumiLiuCyclotomicRefutationDocument : IScribeDocumentDe
         "D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation";
     private const string Slug = "koizumi-liu-2026-cyclotomic-magnitude-45729";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/koizumiliu2026magnitude");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/koizumiliu2026magnitude");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Two real central arrangements refute the cyclotomic equivalences of Koizumi and Liu.",
