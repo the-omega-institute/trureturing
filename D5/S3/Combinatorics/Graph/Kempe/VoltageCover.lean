@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Kempe/VoltageCover
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Paths]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Walk.Maps]
    utility: none
    digest: Prime cyclic covers exclude four-cycles and connect lifts over closed trails. -/
 
