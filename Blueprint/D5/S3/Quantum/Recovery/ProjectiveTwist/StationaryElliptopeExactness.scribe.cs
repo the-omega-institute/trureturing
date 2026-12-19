@@ -84,7 +84,8 @@ internal sealed class StationaryElliptopeExactnessDocument : IScribeDocumentDefi
                 + "[Symmetric scale result #45705](https://github.com/the-omega-institute/trureturing/pull/45705)")),
             Paragraph(Text(
                 "Zhang reports 49 exact positive-effect circulant Gram-only controls that fail the shared-source rank and positivity requirements on G and H. "
-                + "The fixture program and individual inputs and outputs are unverified here. The controls remain outside the conditional equivalences and establish no physical stationary instance. "
+                + "The fixture program and individual inputs and outputs are unverified here. Whether these controls satisfy the literal algebraic hypotheses of the conditional equivalences is unverified. "
+                + "The reported shared-source physical rank and positivity failures exclude treating them as physical stationary instances. "
                 + "[Author's report](https://github.com/the-omega-institute/trureturing/issues/39256#issuecomment-7522897420)")),
             Paragraph(Text(
                 "The original information-escape audit for both endpoints remains unfinished. A source-bound readout must preserve the complex conjugations, the same kernel vector in the signed and null rows, "
