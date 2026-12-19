@@ -68,6 +68,68 @@ theorem expanded_row {Q : Matrix ι ι ℝ} (hrow : Q ∈ rowStochastic ℝ ι)
     · rw [mulVec_terminal _ _ hℓ a ha]
       simpa using sum_row_of_mem_rowStochastic hrow a.1
 
+omit [Fintype ι] [DecidableEq ι] in
+private theorem state_eq_iff {a b : State ℓ} :
+    a = b ↔ a.1 = b.1 ∧ a.2.val = b.2.val := by
+  constructor
+  · rintro rfl
+    exact ⟨rfl, rfl⟩
+  · rcases a with ⟨i, s⟩
+    rcases b with ⟨j, k⟩
+    rintro ⟨h, hsk⟩
+    dsimp at h hsk
+    subst j
+    rw [show s = k from Fin.ext hsk]
+
+/-- Subdivision preserves column stochasticity. An internal target has one
+predecessor, while a target at a dart's start inherits a column of the core. -/
+theorem expanded_col {Q : Matrix ι ι ℝ} (hcol : Q ∈ colStochastic ℝ ι)
+    (hℓ : ∀ i, 0 < ℓ i) :
+    (transition Q : Matrix (State ℓ) (State ℓ) ℝ) ∈ colStochastic ℝ (State ℓ) := by
+  refine (mem_colStochastic_iff_sum).mpr ⟨fun a b => ?_, fun b => ?_⟩
+  · unfold transition
+    split <;> split
+    · exact zero_le_one
+    · exact le_rfl
+    · exact hcol.1 _ _
+    · exact le_rfl
+  · by_cases hb : b.2.val = 0
+    · have hpoint (a : State ℓ) :
+          transition Q a b = if a = last hℓ a.1 then Q a.1 b.1 else 0 := by
+        have hlast : a = last hℓ a.1 ↔ ¬ a.2.val + 1 < ℓ a.1 := by
+          rw [state_eq_iff]
+          have := a.2.isLt
+          simp only [last, true_and]
+          omega
+        by_cases ha : a.2.val + 1 < ℓ a.1
+        · have hnext : b ≠ ⟨a.1, ⟨a.2.val + 1, ha⟩⟩ := by
+            intro he
+            have h := (state_eq_iff.mp he).2
+            dsimp at h
+            omega
+          simp [transition, ha, hnext, hlast]
+        · simp [transition, hb, ha, hlast]
+      rw [Fintype.sum_sigma]
+      simp only [hpoint, last, Sigma.mk.injEq, heq_eq_eq, true_and]
+      rw [← sum_col_of_mem_colStochastic hcol b.1]
+      apply Finset.sum_congr rfl
+      intro i _
+      exact Fintype.sum_ite_eq' ((last hℓ i).2 : Fin (ℓ i)) (fun _ => Q i b.1)
+    · let p : State ℓ := ⟨b.1, ⟨b.2.val - 1, by have := b.2.isLt; omega⟩⟩
+      have hprev (a : State ℓ) : transition Q a b = if a = p then 1 else 0 := by
+        by_cases ha : a.2.val + 1 < ℓ a.1
+        · have he : b = ⟨a.1, ⟨a.2.val + 1, ha⟩⟩ ↔ a = p := by
+            simp only [state_eq_iff, p]
+            constructor <;> rintro ⟨h, hs⟩ <;> exact ⟨h.symm, by omega⟩
+          simp [transition, ha, he]
+        · have hne : a ≠ p := by
+            rintro rfl
+            have := b.2.isLt
+            dsimp [p] at ha
+            omega
+          simp [transition, ha, hb, hne]
+      simp [hprev]
+
 omit [Fintype ι] in
 private theorem reaches_later (Q : Matrix ι ι ℝ) (i : ι) (s k : Fin (ℓ i)) (hsk : s ≤ k) :
     ReflTransGen (fun a b : State ℓ => 0 < transition Q a b) ⟨i, s⟩ ⟨i, k⟩ := by
@@ -131,12 +193,7 @@ private theorem solve_hit [Nonempty ι] {Q : Matrix ι ι ℝ}
   rw [ite_eq_right hab]
   have hpos_ne (h : a.1 = b.1) : b.2.val ≠ a.2.val := by
     intro he
-    apply hab
-    rcases a with ⟨i, s⟩
-    rcases b with ⟨j, k⟩
-    dsimp at h he
-    subst j
-    rw [show s = k from Fin.ext he.symm]
+    exact hab (state_eq_iff.mpr ⟨h, he.symm⟩)
   by_cases ha : a.2.val + 1 < ℓ a.1
   · rw [mulVec_internal _ _ a ha]
     have hovershoot :
