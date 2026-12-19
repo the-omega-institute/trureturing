@@ -594,7 +594,7 @@ private theorem five_tensor_channel :
   simp_rw [pure_kraus] at proof
   exact proof
 
-open private canonicalCPOfPhyslib from D5.S3.Quantum.Foundation.FiniteKrausChannel
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (canonicalCPOfPhyslib)
 
 private theorem nonneg_kraus_trace {a b κ : Type} [Fintype a] [DecidableEq a]
     [Fintype b] [DecidableEq b] [Fintype κ] (K : κ → Matrix b a ℂ)

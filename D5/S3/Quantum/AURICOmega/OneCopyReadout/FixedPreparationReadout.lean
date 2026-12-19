@@ -11,7 +11,7 @@ namespace D5.S3.Quantum.AURICOmega.OneCopyReadout
 
 open Dichotomy (canonicalAction)
 open OrderedReadout (FixedColumns SuccessReadout fixed_law)
-open D5.S3.Quantum.Foundation.FiniteKrausChannel (completelyPositiveMapOfMatrixMap)
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (canonicalCPOfPhyslib)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
 open scoped _root_.Matrix BigOperators CStarAlgebra ComplexOrder MatrixOrder Kronecker
 
@@ -37,7 +37,7 @@ private theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.Pos
     rw [Matrix.trace_mul_single, MulOpposite.op_one, one_smul, Matrix.smul_apply, smul_eq_mul, mul_comm]
   have cp := (MatrixMap.choi_PSD_iff_CP_map (fixedPrep E τ)).mpr
     (choi ▸ state.kronecker effect.transpose)
-  exact ⟨completelyPositiveMapOfMatrixMap _ cp, fun _ => rfl⟩
+  exact ⟨canonicalCPOfPhyslib _ cp, fun _ => rfl⟩
 
 
 /-- The completely positive map is chosen before the stochastic table.
