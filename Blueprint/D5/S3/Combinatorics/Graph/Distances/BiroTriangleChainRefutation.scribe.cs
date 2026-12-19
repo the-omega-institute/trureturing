@@ -36,7 +36,10 @@ internal sealed class BiroTriangleChainRefutationDocument : IScribeDocumentDefin
                     Paragraph(Text("For labels a < b the candidate metric is floor((b+1)/2)−floor(a/2), extended by symmetry and zero on the diagonal. It vanishes only on the diagonal, satisfies the triangle inequality and equals one on every edge. Toward any target at positive distance, step by two from an even label when this stays between the endpoints, or step by one. Each such step lowers the candidate distance by one. The frozen WellCoveredPowerCliqueProduct.distance_certificate then supplies connectedness and identifies the candidate metric with graph distance.")),
                     Paragraph(Text("A geodesic ray reaches arbitrarily large labels arbitrarily late, since its distance from the start grows with the index. If a step decreased the label, its distance to a sufficiently large later vertex could not drop by one, by the exact formula. The ordinary spanning ray 0, 1, 2, … has even-to-even shortcuts. Each finite increasing interval is passable in every mixed orientation and supplies a path between its endpoints.")),
                     Paragraph(Text("For any finite resolving candidate S take n at least every label in S. Vertices 2n+1 and 2n+2 are distinct and have identical distances to every s in S by the distance formula. A shortest path containing the other vertex would force unequal distances, since the subpath between the distinct vertices has positive length. No finite S is a strong resolving set."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("biro-boone-novick-torek-2026-question-5-4"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula ClaimBody()

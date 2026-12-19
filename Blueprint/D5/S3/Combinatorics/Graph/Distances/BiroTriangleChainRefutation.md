@@ -28,6 +28,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/BiroTriangleChainRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/biro-boone-novick-torek-2026-question-5-4` (refuted) by `D5/S3/Combinatorics/Graph/Distances/BiroTriangleChainRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"biro-boone-novick-torek-2026-question-5-4","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/BiroTriangleChainRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Csaba Biró, Caroline E. Boone, Beth Novick, and Hazel Torek (2026). *Infinite graphs with finite metric dimension*. DOI: [10.48550/arXiv.2604.14405](https://doi.org/10.48550/arXiv.2604.14405). URL: <https://arxiv.org/abs/2604.14405v2>.
