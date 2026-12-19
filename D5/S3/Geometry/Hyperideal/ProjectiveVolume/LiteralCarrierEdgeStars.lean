@@ -57,7 +57,7 @@ private theorem consecutive_mem_zip (w : List Nat) (i : ℕ)
   have hg := List.getElem_mem (l := w.zip (closedSucc w)) (n := i) hz
   rw [List.getElem_zip] at hg
   have hget : (closedSucc w)[i] = w[i+1] := by
-    unfold closedSucc
+    change (w.drop 1 ++ w.take 1)[i]'(by simp; omega) = w[i+1]
     rw [List.getElem_append_left hdrop, List.getElem_drop]
     congr 1
     omega
