@@ -154,4 +154,78 @@ theorem finite_odds_support {ι : Type*} [Fintype ι] (m : ℕ) (hm : 3 ≤ m)
     (activeOdds m (z i)) (activeOdds m z₀) c hs hc hq rfl ht
 
 #print axioms finite_odds_support
+
+def oddsDeficit (m : ℕ) (a b : ℝ) {ι : Type*} [Fintype ι]
+    (w z : ι → ℝ) : ℝ :=
+  max ((∑ i, w i * (activeOdds m (z i)*oneOdds m (z i))) - (a+b)) 0 +
+  max (a - ∑ i, w i * oneOdds m (z i)) 0 +
+  max (b - ∑ i, w i * ((((m:ℝ)-1)/2)*(z i)*oneOdds m (z i))) 0
+
+/-- With a feasible odds root and valid witness coefficients, the two-atom
+mixture is an attained minimum over finite mixtures of nonnegative odds. -/
+theorem finite_odds_optimum {ι : Type*} [Fintype ι]
+    (m : ℕ) (hm : 3 ≤ m) (z₀ a b : ℝ) (hz₀ : 0 < z₀) (ha : 0 ≤ a)
+    (hroot : activeOdds m z₀ * a = a+b)
+    (hq : a ≤ oneOdds m z₀)
+    (hs : 0 < activeOddsSlope m z₀)
+    (hU : 0 ≤ (((m:ℝ)-1)/2)/activeOddsSlope m z₀ ∧
+      (((m:ℝ)-1)/2)/activeOddsSlope m z₀ ≤ 1)
+    (hV : 0 ≤ (((m:ℝ)-1)/2)/activeOddsSlope m z₀ *
+        (activeOdds m z₀ - z₀*activeOddsSlope m z₀) ∧
+      (((m:ℝ)-1)/2)/activeOddsSlope m z₀ *
+        (activeOdds m z₀ - z₀*activeOddsSlope m z₀) ≤ 1)
+    (hy : (((m:ℝ)-1)/2)*z₀*a ≤ b)
+    (w z : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hz : ∀ i, 0 ≤ z i) :
+    b - (((m:ℝ)-1)/2)*z₀*a ≤ oddsDeficit m a b w z ∧
+      ∃ W Z : Fin 2 → ℝ, (∀ i, 0 ≤ W i) ∧ (∀ i, 0 ≤ Z i) ∧
+        (∑ i, W i)=1 ∧ oddsDeficit m a b W Z = b-(((m:ℝ)-1)/2)*z₀*a := by
+  let c := ((m:ℝ)-1)/2
+  let slope := activeOddsSlope m z₀
+  let u := c/slope
+  let v := u*(activeOdds m z₀-z₀*slope)
+  have huc : u*slope = c := by
+    dsimp [u]
+    field_simp [show slope ≠ 0 from ne_of_gt hs]
+  have hmatch : v*a+c*z₀*a = u*(a+b) := by
+    change u*(activeOdds m z₀-z₀*slope)*a+c*z₀*a = u*(a+b)
+    linear_combination u*hroot - (z₀*a)*huc
+  constructor
+  · unfold oddsDeficit
+    have hk := finite_odds_support m hm z₀ hz₀.le hs w z hw hz
+    exact (projection_exact a (a+b) b
+      (∑ i, w i*oneOdds m (z i))
+      (∑ i, w i*(c*z i*oneOdds m (z i)))
+      (∑ i, w i*(activeOdds m (z i)*oneOdds m (z i)))
+      u v hU hV rfl hk (c*z₀*a) hy hmatch).1
+  · let q := oneOdds m z₀
+    have hqpos : 0 < q := by
+      dsimp [q,oneOdds]
+      have hmR : (0:ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+      positivity
+    let p := a/q
+    have hp0 : 0 ≤ p := div_nonneg ha hqpos.le
+    have hp1 : p ≤ 1 := (div_le_one hqpos).mpr hq
+    have hpa : p*q=a := div_mul_cancel₀ _ hqpos.ne'
+    refine ⟨![1-p,p], ![0,z₀], ?_, ?_, ?_, ?_⟩
+    · intro i
+      fin_cases i <;> simp [hp0, sub_nonneg.mpr hp1]
+    · intro i
+      fin_cases i <;> simp [hz₀.le]
+    · simp [Fin.sum_univ_two]
+    · have hzero : oneOdds m 0 = 0 := by simp [oneOdds]
+      unfold oddsDeficit
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        hzero, mul_zero, zero_mul, zero_add]
+      change max (p*(activeOdds m z₀*q)-(a+b)) 0 +
+        max (a-p*q) 0 + max (b-p*(c*z₀*q)) 0 = b-c*z₀*a
+      rw [show p*(activeOdds m z₀*q)=a+b by
+        calc
+          _ = activeOdds m z₀*(p*q) := by ring
+          _ = a+b := by rw [hpa,hroot],
+        hpa, show p*(c*z₀*q)=c*z₀*a by
+          rw [← hpa]
+          ring]
+      simp [max_eq_left (sub_nonneg.mpr hy)]
+
+#print axioms finite_odds_optimum
 end D5.S3.Combinatorics.FacialRandomEmbeddings.OptimalCapCoinMixture
