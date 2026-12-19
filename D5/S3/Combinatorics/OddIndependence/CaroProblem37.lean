@@ -65,9 +65,9 @@ private def labelledIso : gpGraph ≃g counterGraph where
       let check (a b : Vertex) : Decidable
           (counterGraph.Adj (finSumFinEquiv a) (finSumFinEquiv b) ↔ gpGraph.Adj a b) :=
         instDecidableIff
-      letI := fun a : Vertex =>
-        @Fintype.decidableForallFintype Vertex _ (check a) inferInstance
-      decide +kernel
+      let dec := @Fintype.decidableForallFintype Vertex _ (fun a =>
+        @Fintype.decidableForallFintype Vertex _ (check a) inferInstance) inferInstance
+      exact @of_decide_eq_true _ dec rfl
     exact adjacency x y
 
 private abbrev neighbors := gpGraph.neighborFinset
