@@ -22,10 +22,15 @@ internal sealed class OrientedTensorKernelDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/OrientedTensorKernel.raw_phase_of_wedge_ratios"),
                 H("Raw wedge ratios force unit moduli across the family"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a supplied invertible common transport with scalar phases normalized to one at one anchor, the common nonzero squared-wedge factor on all three nonparallel anchor edges and one nonparallel incident anchor edge for each further ray imply every scalar's squared modulus is one. The common factor equals the squared modulus of the transport determinant."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a supplied invertible common transport with scalar multiplier of unit modulus at one anchor, the common nonzero squared-wedge factor on all three nonparallel anchor edges and one tested edge oriented from each other index to an anchor with nonzero source wedge, including indices that repeat an anchor ray imply every scalar's squared modulus is one. The common factor equals the squared modulus of the transport determinant."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("normalized-metric-readout"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/OrientedTensorKernel.normalized_metric_readout"),
+                H("Exact quadratic readout of the normalized metric"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The normalized metric evaluated on a source vector is the sum of the squared moduli of the two transported coordinates divided by the determinant magnitude. The equality uses Lean's total division; the subsequent determinant and positivity theorem assumes an invertible transport."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("normalized-metric-actual"),
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/OrientedTensorKernel.normalized_metric_actual"),
                 H("The actual normalized transport Gram is positive with determinant one"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The explicit Hermitian coefficients describe the Gram of the invertible transport divided by its determinant magnitude. Its determinant is one and the quadratic readout is strictly positive on every nonzero source vector. The readout is the squared norm of the transported source divided by the same positive magnitude."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The explicit Hermitian coefficients describe the Gram of the invertible transport divided by its determinant magnitude. Its determinant is one and the quadratic readout is strictly positive on every nonzero source vector."))), DescribeRole.Theorem))));
 }

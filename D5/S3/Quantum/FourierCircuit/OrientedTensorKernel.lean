@@ -5,6 +5,8 @@
    anchors: []
    utility: none
    digest: Three paired anchors turn a bilinear tensor kernel into an invertible projective map and four wedge tests certify the raw phase gauge. -/
+import D5.S3.Arith.Lattices.CofactorKernel
+import D5.S3.Quantum.Recovery.ProjectiveTwist.ProductRayGramResidual
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Algebra.Module.Prod
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -194,21 +196,30 @@ def literalRow (u w : V F) : Row F :=
 
 def rowDot (r k : Row F) : F := dot r.1 k.1+dot r.2 k.2
 
-def minor (a b c d e f g h i : F) : F :=
-  a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)
+open D5.S3.Arith.Lattices.CofactorKernel (cofactor cofactor_mulVec_eq_zero)
+
+private def rowCoordinates (r : Row F) : Fin 4 → F :=
+  ![r.1.1,r.1.2,r.2.1,r.2.2]
+
+private def anchorMatrix (r s t : Row F) : Matrix (Fin 3) (Fin 4) F :=
+  Matrix.of ![rowCoordinates r,rowCoordinates s,rowCoordinates t]
 
 def signedCofactors (r s t : Row F) : Row F :=
-  ((minor r.1.2 r.2.1 r.2.2 s.1.2 s.2.1 s.2.2 t.1.2 t.2.1 t.2.2,
-   -minor r.1.1 r.2.1 r.2.2 s.1.1 s.2.1 s.2.2 t.1.1 t.2.1 t.2.2),
-   (minor r.1.1 r.1.2 r.2.2 s.1.1 s.1.2 s.2.2 t.1.1 t.1.2 t.2.2,
-   -minor r.1.1 r.1.2 r.2.1 s.1.1 s.1.2 s.2.1 t.1.1 t.1.2 t.2.1))
+  let k := cofactor (anchorMatrix r s t)
+  ((k 0,k 1),(k 2,k 3))
 
 private theorem signed_anchor_minors (r s t : Row F) :
     rowDot r (signedCofactors r s t)=0 ∧ rowDot s (signedCofactors r s t)=0 ∧
       rowDot t (signedCofactors r s t)=0 := by
-  unfold signedCofactors rowDot dot minor
-  dsimp
-  exact ⟨by ring,by ring,by ring⟩
+  have h := cofactor_mulVec_eq_zero (anchorMatrix r s t)
+  have h₀ := congrFun h (0 : Fin 3)
+  have h₁ := congrFun h (1 : Fin 3)
+  have h₂ := congrFun h (2 : Fin 3)
+  refine ⟨?_,?_,?_⟩ <;>
+    simp only [rowDot,dot,signedCofactors]
+  · simpa [Matrix.mulVec,dotProduct,anchorMatrix,rowCoordinates,Fin.sum_univ_four,add_assoc] using h₀
+  · simpa [Matrix.mulVec,dotProduct,anchorMatrix,rowCoordinates,Fin.sum_univ_four,add_assoc] using h₁
+  · simpa [Matrix.mulVec,dotProduct,anchorMatrix,rowCoordinates,Fin.sum_univ_four,add_assoc] using h₂
 
 private theorem literal_row_pairing (u w : V F) (a b c d : F) :
     rowDot (literalRow u w) ((a,b),(c,d)) = bil a b c d u w := by
@@ -222,8 +233,28 @@ private theorem mixed_row_cofactor (x y z r s t : V F) :
     rowDot (literalRow x s)
       (signedCofactors (literalRow x r) (literalRow y s) (literalRow z t)) =
       wedge x y * wedge x z * wedge r s * wedge t s := by
-  unfold rowDot literalRow signedCofactors minor dot wedge
-  dsimp
+  let U : Fin 4 → V F := ![x,x,y,z]
+  let W : Fin 4 → V F := ![s,r,s,t]
+  let M : Matrix (Fin 4) (Fin 4) F :=
+    Matrix.of (fun i => rowCoordinates (literalRow (U i) (W i)))
+  let K := anchorMatrix (literalRow x r) (literalRow y s) (literalRow z t)
+  have hsub (j : Fin 4) : M.submatrix Fin.succ j.succAbove = K.submatrix id j.succAbove := by
+    ext i l
+    fin_cases i <;> rfl
+  have hdet : rowDot (literalRow x s) (signedCofactors (literalRow x r)
+      (literalRow y s) (literalRow z t)) = M.det := by
+    rw [Matrix.det_succ_row_zero]
+    simp only [hsub]
+    simp [M,U,W,rowCoordinates,literalRow,rowDot,dot,signedCofactors,
+      cofactor,K,Fin.sum_univ_four]
+    ring
+  rw [hdet]
+  have hp := RT.ProductRayGramResidual.product_spinor_determinant
+    (fun i => (U i).1) (fun i => (U i).2)
+    (fun i => (W i).1) (fun i => (W i).2)
+  change M.det = _ at hp
+  rw [hp]
+  simp [U,W,RT.ProductRayGramResidual.wedge,wedge]
   ring
 
 theorem signed_cofactor_invertible (x y z r s t : V F)
@@ -267,7 +298,6 @@ rows, their signed cofactors produce an invertible projective supplier. -/
 theorem signed_cofactor_projective_family {ι : Type*} (u w : ι → V F) (p q r : ι)
     (hu : DistinctTriple (u p) (u q) (u r))
     (hw : DistinctTriple (w p) (w q) (w r))
-    (hn : ∀ i, u i ≠ (0,0))
     (hspan : ∀ i, ∃ a b c : F,
       literalRow (u i) (w i) =
         a • literalRow (u p) (w p) + b • literalRow (u q) (w q) +
@@ -275,7 +305,7 @@ theorem signed_cofactor_projective_family {ι : Type*} (u w : ι → V F) (p q r
     let k := signedCofactors (literalRow (u p) (w p)) (literalRow (u q) (w q))
       (literalRow (u r) (w r))
     k.1.1*k.2.2-k.1.2*k.2.1 ≠ 0 ∧
-      ∀ i, ∃ a : F, w i = scale a (transport k.1.1 k.1.2 k.2.1 k.2.2 (u i)) := by
+      ∀ i, u i ≠ (0,0) → ∃ a : F, w i = scale a (transport k.1.1 k.1.2 k.2.1 k.2.2 (u i)) := by
   dsimp only
   let x := literalRow (u p) (w p)
   let y := literalRow (u q) (w q)
@@ -283,7 +313,7 @@ theorem signed_cofactor_projective_family {ι : Type*} (u w : ι → V F) (p q r
   let k := signedCofactors x y z
   have hd := signed_cofactor_invertible (u p) (u q) (u r) (w p) (w q) (w r) hu hw
   change k.1.1*k.2.2-k.1.2*k.2.1 ≠ 0 at hd
-  refine ⟨hd, fun i => ?_⟩
+  refine ⟨hd, fun i hn => ?_⟩
   obtain ⟨h0,h1,h2⟩ := signed_anchor_minors x y z
   obtain ⟨a,b,c,hi⟩ := hspan i
   change literalRow (u i) (w i) = a • x + b • y + c • z at hi
@@ -292,7 +322,7 @@ theorem signed_cofactor_projective_family {ι : Type*} (u w : ι → V F) (p q r
     unfold rowDot dot at h0 h1 h2 ⊢
     simp only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
     linear_combination a*h0+b*h1+c*h2
-  apply (exact_projective_consumer _ _ _ _ (u i) (w i) (hn i) hd).mp
+  apply (exact_projective_consumer _ _ _ _ (u i) (w i) hn hd).mp
   rw [← literal_row_pairing]
   exact hrow
 
@@ -355,13 +385,12 @@ anchors supply the actual cofactor transport for the complete family. -/
 theorem rank_three_cofactor_transport {ι : Type*} (u w : ι → V F) (p q r : ι)
     (hu : DistinctTriple (u p) (u q) (u r))
     (hw : DistinctTriple (w p) (w q) (w r))
-    (hn : ∀ i, u i ≠ (0,0))
     (hrank : Module.finrank F
       (Submodule.span F (Set.range (fun i => literalRow (u i) (w i)))) ≤ 3) :
     let k := signedCofactors (literalRow (u p) (w p)) (literalRow (u q) (w q))
       (literalRow (u r) (w r))
     k.1.1*k.2.2-k.1.2*k.2.1 ≠ 0 ∧
-      ∀ i, ∃ a : F, w i = scale a (transport k.1.1 k.1.2 k.2.1 k.2.2 (u i)) := by
+      ∀ i, u i ≠ (0,0) → ∃ a : F, w i = scale a (transport k.1.1 k.1.2 k.2.1 k.2.2 (u i)) := by
   let v : Fin 3 → Row F := ![literalRow (u p) (w p),literalRow (u q) (w q),
     literalRow (u r) (w r)]
   let A := Submodule.span F (Set.range v)
@@ -378,7 +407,7 @@ theorem rank_three_cofactor_transport {ι : Type*} (u w : ι → V F) (p q r : �
     have h := anchor_tensor_independent (u p) (u q) (u r) (w p) (w q) (w r) hu hw
     exact (finrank_span_eq_card h).trans (Fintype.card_fin 3)
   have he : A = B := Submodule.eq_of_le_of_finrank_le hle (hrank.trans_eq hdim.symm)
-  apply signed_cofactor_projective_family u w p q r hu hw hn
+  apply signed_cofactor_projective_family u w p q r hu hw
   intro i
   have hi : literalRow (u i) (w i) ∈ A := by
     rw [he]
@@ -390,8 +419,8 @@ theorem rank_three_cofactor_transport {ι : Type*} (u w : ι → V F) (p q r : �
 /-- The four cross-multiplied wedge types certify unit modulus globally.
 In the extra-edge condition any one of three anchors may be used. -/
 theorem raw_phase_of_wedge_ratios {I : Type*} (u w : I → V ℂ) (phase : I → ℂ)
-    (a b c d : ℂ) (e : ℝ) (D : Complex.normSq (a*d-b*c) ≠ 0)
-    (he : e≠0) (p q r : I) (hphase : phase r=1)
+    (a b c d : ℂ) (e : ℝ)
+    (he : e≠0) (p q r : I) (hphase : Complex.normSq (phase r)=1)
     (hw : ∀ i, w i=scale (phase i) (transport a b c d (u i)))
     (hpr : wedge (u p) (u r)≠0) (hqr : wedge (u q) (u r)≠0)
     (hpq : wedge (u p) (u q)≠0)
@@ -404,7 +433,7 @@ theorem raw_phase_of_wedge_ratios {I : Type*} (u w : I → V ℂ) (phase : I →
     (∀ i, Complex.normSq (phase i)=1) ∧ e=Complex.normSq (a*d-b*c) := by
   let N := Complex.normSq (a*d-b*c)
   let L := fun i => Complex.normSq (phase i)
-  have lr : L r=1 := by dsimp [L]; rw [hphase,Complex.normSq_one]
+  have lr : L r=1 := hphase
   have hEdge (i j : I) (hn : wedge (u i) (u j)≠0) (hr : R i j) :
       N*L i*L j=e := by
     have eq := hR i j hr
@@ -417,6 +446,10 @@ theorem raw_phase_of_wedge_ratios {I : Type*} (u w : I → V ℂ) (phase : I →
   have e₁ := hEdge p r hpr rp
   have e₂ := hEdge q r hqr rq
   rw [lr,mul_one] at e₁ e₂
+  have D : N ≠ 0 := by
+    intro h
+    rw [h,zero_mul] at e₁
+    exact he e₁.symm
   obtain ⟨lp,lq,ee⟩ := anchor_triangle_converse N (L p) (L q) e D he e₁ e₂ (hEdge p q hpq rr)
   refine ⟨?_,ee⟩
   intro i
@@ -465,7 +498,7 @@ noncomputable def normalizedMetric (a b c d : ℂ) : ℝ × ℝ × ℂ :=
 
 /-- The normalized Gram evaluates exactly the squared norm of the
 transport divided by the determinant magnitude. -/
-theorem normalized_metric_readout (a b c d : ℂ) (hd : a*d-b*c ≠ 0)
+theorem normalized_metric_readout (a b c d : ℂ)
     (u : V ℂ) :
     let m := normalizedMetric a b c d
     m.1*Complex.normSq u.1 + m.2.1*Complex.normSq u.2 +
@@ -473,6 +506,8 @@ theorem normalized_metric_readout (a b c d : ℂ) (hd : a*d-b*c ≠ 0)
       (Complex.normSq (transport a b c d u).1 +
         Complex.normSq (transport a b c d u).2) /
         Real.sqrt (Complex.normSq (a*d-b*c)) := by
+  by_cases hd : a*d-b*c = 0
+  · simp [normalizedMetric,hd]
   dsimp [normalizedMetric]
   let n := Real.sqrt (Complex.normSq (a*d-b*c))
   have hn : 0 < n := Real.sqrt_pos.2 (Complex.normSq_pos.mpr hd)
@@ -523,7 +558,7 @@ theorem normalized_metric_actual (a b c d : ℂ) (hd : a*d-b*c ≠ 0) :
     rw [mul_comm c b, ← hn2] at he
     exact he
   · intro u hu
-    rw [normalized_metric_readout a b c d hd u]
+    rw [normalized_metric_readout a b c d u]
     exact normalized_metric_positive a b c d u hu hd
 
 end D5.S3.Quantum.FourierCircuit.OrientedTensorKernel
