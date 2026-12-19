@@ -30,10 +30,7 @@ internal sealed class KnotDecisionDocument : IScribeDocumentDefinition
                     Paragraph(Text("Write n as m plus three. The scalar profile has a unique strict global maximizer between the first and last interior knots. Throughout the open support, the sign of the normalized derivative gives the side of the maximum, with equality exactly at the maximum. A zero score at an interior knot identifies the exact level. Otherwise the unique adjacent positive-to-negative pair bounds it.")),
                     Paragraph(Text("The first and last interior scores have opposite signs. Lagrange interpolation annihilates the full power sum and gives the right-hand expression. Repeated Rolle steps reduce any two interior zeros to too many zeros in degree one. The slope on each degree-one cell is a nonzero multiple of the highest coefficient of the interpolating polynomial for step data. A drop in degree would leave its nonzero derivative with more roots than its degree allows, because Rolle supplies one root in every gap where the step data agree.")),
                     Paragraph(Text("For Marichal's fixed nonzero normal, take the sorted dot products of that normal with the actual vertices of a full-dimensional simplex. Equation (4.2) identifies intrinsic section volume with the scalar profile times the positive product of the dimension, the Euclidean length of the normal, and the volume of the simplex. That constant preserves the maximizing level. Proposition 4.8 gives the matching critical-point characterization. This literature identification supplies the geometric application to Section 5(a). The Lean statement concerns the scalar profile and the geometric identity is a literature input."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("marichal-2026-simplex-section-knot-interval"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Entry(string id, string name, string title, DescribeRole role, Formula formula, string text) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name),
