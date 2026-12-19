@@ -169,7 +169,7 @@ private theorem strict_mass_uniform_upper :
           C * (Real.log H / H) := add_le_add hmain (mul_le_mul_of_nonneg_left he hC)
       _ = B * (Real.log H / H) := by dsimp [B]; ring
 
-private theorem tail_integrable_and_finite (s : ℝ) (hs : 2 < s) :
+theorem tail_integrable_and_finite (s : ℝ) (hs : 2 < s) :
     ∀ᶠ H : ℝ in atTop,
       IntegrableOn (fun x : ℝ => x / Real.log x ^ s) (Ioi H) referenceLaw ∧
       IsFiniteMeasure (referenceLaw.restrict (Ioi H)) := by

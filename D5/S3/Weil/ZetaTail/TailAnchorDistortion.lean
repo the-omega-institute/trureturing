@@ -129,7 +129,7 @@ variable (approximation : ∃ H₀ C : ℝ, 1 < H₀ ∧ 0 ≤ C ∧ ∀ H, H₀
   |m H - (Real.log (H / (2 * Real.pi)) + 1) / (K * H)| ≤ C * (Real.log H ^ 2 / H ^ 2))
 
 include hK approximation in
-private theorem strict_mass_comparable :
+theorem strict_mass_comparable :
     ∀ᶠ H : ℝ in atTop, 1 < H ∧
       (3 / 4) * (Real.log H / (K * H)) ≤ m H ∧
       m H ≤ (5 / 4) * (Real.log H / (K * H)) := by

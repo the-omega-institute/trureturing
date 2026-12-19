@@ -8,18 +8,20 @@
 
 import D5.S3.Weil.ZetaTail.TailCriticalJointSites
 import D5.S3.Weil.ZetaTail.TailCriticalSitesLower
-import Batteries.Tactic.OpenPrivate
 
 /-! The discrete cumulative count controls the mass removed from a short
 strict ordinate band around any finite family of proposed sites. -/
 
 namespace D5.S3.Weil.ZetaTail.TailSubcriticalSectorLower
 
+open D5.S3.Weil.ZetaTail.TailCriticalSitesLower (interval_count_upper uncovered_mass)
+open D5.S3.Weil.ZetaTail.TailCriticalJointSites (sectorCost sectorTime)
+open D5.S3.Weil.ZetaTail.TailAnchorDistortion (strict_mass_comparable)
+open D5.S3.Weil.ZetaTail.TailFiniteSites (tail_integrable_and_finite)
 open D5.S3.Weil.ZetaTail.PositiveOrdinateLaw
 open D5.S3.Weil.ZetaAnalytic.RiemannPoissonDensity (zeroCountingMeasure)
 open D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData (zetaZeroData)
 open D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds (firstLiMass firstLiMass_pos)
-open private interval_count_upper from D5.S3.Weil.ZetaTail.TailCriticalSitesLower
 open MeasureTheory Filter Set
 open scoped ENNReal
 
@@ -200,7 +202,6 @@ private theorem sqrt_relative_lower {p q M a : ℝ} (ha : 0 < a)
       rw [hdiff, abs_mul, abs_of_pos (add_pos hs ht), mul_comm (s + t), mul_div_mul_right _ _ (add_pos hs ht).ne']
 
 
-open private sectorCost sectorTime from D5.S3.Weil.ZetaTail.TailCriticalJointSites
 
 private theorem sectorCost_outside_window {H x y r a B : ℝ}
     (hH : 1 ≤ H) (hx : x ∈ Ioc H (2*H)) (hy : H ≤ y)
@@ -246,8 +247,6 @@ private theorem sectorCost_outside_window {H x y r a B : ℝ}
 
 open D5.S3.Weil.ZetaTail.PositiveOrdinateLaw (referenceLaw)
 open D5.S3.Weil.ZetaTail.PositiveOrdinateStrictMass (referenceLaw_strictMass_twoTerms)
-open private strict_mass_comparable from D5.S3.Weil.ZetaTail.TailAnchorDistortion
-open private tail_integrable_and_finite from D5.S3.Weil.ZetaTail.TailFiniteSites
 open Filter MeasureTheory Set
 
 private theorem core_mass : ∃ c : ℝ, 0 < c ∧ ∀ᶠ H : ℝ in atTop,
@@ -288,7 +287,6 @@ private theorem core_mass : ∃ c : ℝ, 0 < c ∧ ∀ᶠ H : ℝ in atTop,
     _ = (1 / 16 : ℝ) * (Real.log H / (K * H)) := by ring
     _ ≤ _ := by linarith only [hH.2.1, h2mass, hsplit]
 
-open private uncovered_mass residual_cost from D5.S3.Weil.ZetaTail.TailCriticalSitesLower
 
 private theorem sector_lower_at_cutoff :
     ∃ c η : ℝ, 0 < c ∧ 0 < η ∧ ∀ᶠ H : ℝ in atTop,
