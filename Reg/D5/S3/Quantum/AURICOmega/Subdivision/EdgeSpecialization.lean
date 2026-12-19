@@ -1,21 +1,17 @@
 import D5.S3.Quantum.AURICOmega.Subdivision.EdgeSpecialization
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
-import Mathlib.Algebra.Field.ULift
-import Mathlib.Algebra.Order.Ring.InjSurj
-import Mathlib.Algebra.Ring.ULift
-import Mathlib.Data.ZMod.Basic
-import Mathlib.NumberTheory.Real.GoldenRatio
+import Reg.Support.FieldLift
 
 /-! Source-realized audits of the specialization theorem and of the classification at the golden
 constant in positive characteristic. The registration of `edgeVertex_of_specialization` reads the
-constant `lam` on the left of the hypothesis `lam ≠ 0` as itself, an element of the type `F`; the
-rejected reading puts in its place an element different from `lam`, chosen by `Classical.epsilon`
-whenever one exists, which makes the hypothesis hold at `lam = 0`, and fails at `A = ℤ`,
-`F₀ = ℚ`, `lam₀ = 3`, `F = ZMod 3`, `lam = 0`,
-`G = X + 2`, `H = X + 1`: an integer polynomial vanishing at `3` has value at `0` divisible by
-`3`, `H(0) = 1`, the slope `5 / 4 = G(3) / H(3)` is a vertex with constant `3`, while
-`G(0) / H(0) = 2` and the vertices with constant `0` are `0` and `1`. The registration of
+constant `lam` on the left of the equation `lam = 0` in the hypothesis `lam = 0 → lam₀ = 0` as
+itself, an element of the type `F`; the rejected reading puts in its place an element different
+from `lam`, chosen by `Classical.epsilon` whenever one exists, which makes the hypothesis hold at
+`lam = 0` for every `lam₀`, and fails at `A = ℤ`, `F₀ = ℚ`, `lam₀ = 3`, `F = ZMod 3`, `lam = 0`,
+`G = X + 2`, `H = X + 1`: two integer polynomials with equal values at `3` have values at `0`
+that agree modulo `3`, `H(0) = 1`, the slope `5 / 4 = G(3) / H(3)` is a vertex with constant `3`,
+while `G(0) / H(0) = 2` and the vertices with constant `0` are `0` and `1`. The registration of
 `edgeVertex_golden_iff_of_charP` reads the characteristic `p` on the left of the hypothesis
 `p ≠ 0` as itself; the rejected reading puts `1` in its place, which admits characteristic zero, and
 fails over the reals at `p = 0`, `lam = (sqrt 5 - 1) / 2`, `t = -1 = -1 + 0 * lam`: every vertex
@@ -33,7 +29,7 @@ open LeanInformationAudit Polynomial
 
 universe u v w
 
-/-! ### `edgeVertex_of_specialization`: the constant `lam` of the hypothesis `lam ≠ 0` -/
+/-! ### `edgeVertex_of_specialization`: the constant `lam` of `lam = 0 → lam₀ = 0` -/
 
 namespace Nonzero
 
@@ -75,18 +71,20 @@ private def rejected : Realization family.{w} :=
 
 private abbrev arena : Arena where
   signature := family.{w}
-  Law r := ∀ {A : Type u} {F₀ : Type v} {F : Type w} [CommRing A] [Field F₀] [Field F]
-    [Algebra A F₀] [Algebra A F] {lam₀ : F₀} {lam : F}, r.readout () F lam ≠ 0 →
-    (∀ N : A[X], aeval lam₀ N = 0 → aeval lam N = 0) → ∀ {G H : A[X]}, aeval lam H ≠ 0 →
+  Law r := ∀ {A : Type u} {F₀ : Type v} {F : Type w} [CommSemiring A] [Field F₀] [Field F]
+    [Algebra A F₀] [Algebra A F] {lam₀ : F₀} {lam : F}, (r.readout () F lam = 0 → lam₀ = 0) →
+    (∀ N₁ N₂ : A[X], aeval lam₀ N₁ = aeval lam₀ N₂ → aeval lam N₁ = aeval lam N₂) →
+    ∀ {G H : A[X]}, aeval lam G ≠ 0 ∨ aeval lam H ≠ 0 →
       EdgeVertex lam₀ (aeval lam₀ G / aeval lam₀ H) → EdgeVertex lam (aeval lam G / aeval lam H)
 
 /-- With an element different from `lam` in place of `lam`, the data `A = ℤ`, `F₀ = ℚ`,
-`lam₀ = 3`, `F = ZMod 3`, `lam = 0`, `G = X + 2`, `H = X + 1` give a contradiction: an integer
-polynomial vanishing at `3` has value at `0` divisible by `3`, `H(0) = 1`, the slope `5 / 4` is a
-vertex with constant `3`, while `G(0) / H(0) = 2` is neither `0` nor `1`. -/
+`lam₀ = 3`, `F = ZMod 3`, `lam = 0`, `G = X + 2`, `H = X + 1` give a contradiction: that element
+is nonzero, so the hypothesis on it holds; two integer polynomials with equal values at `3` have
+values at `0` that agree modulo `3`; `H(0) = 1`; the slope `5 / 4` is a vertex with constant `3`,
+while `G(0) / H(0) = 2` is neither `0` nor `1`. -/
 private theorem rejected_law : ¬ arena.{u, v, w}.Law rejected.{w} := by
   intro h
-  have hker : ∀ N : Z.{u}[X], aeval (3 : ULift.{v} ℚ) N = 0 →
+  have hker0 : ∀ N : Z.{u}[X], aeval (3 : ULift.{v} ℚ) N = 0 →
       aeval (0 : ULift.{w} (ZMod 3)) N = 0 := by
     intro N hN
     rw [aeval_cast] at hN ⊢
@@ -103,6 +101,11 @@ private theorem rejected_law : ¬ arena.{u, v, w}.Law rejected.{w} := by
     have h30 : ((3 : ℤ) : ULift.{w} (ZMod 3)) = 0 :=
       ULift.ext (by simp only [ULift.down_intCast, ULift.zero_down]; decide)
     rw [eval₂_at_zero, coeff_zero_eq_eval_zero, hk, eq_intCast, Int.cast_mul, h30, zero_mul]
+  have hker : ∀ N₁ N₂ : Z.{u}[X], aeval (3 : ULift.{v} ℚ) N₁ = aeval (3 : ULift.{v} ℚ) N₂ →
+      aeval (0 : ULift.{w} (ZMod 3)) N₁ = aeval (0 : ULift.{w} (ZMod 3)) N₂ := by
+    intro N₁ N₂ hN
+    have := hker0 (N₁ - N₂) (by rw [map_sub, hN, sub_self])
+    rwa [map_sub, sub_eq_zero] at this
   have hne : rejected.readout () (ULift.{w} (ZMod 3)) 0 ≠ (0 : ULift.{w} (ZMod 3)) :=
     Classical.epsilon_spec (p := fun y : ULift.{w} (ZMod 3) => y ≠ 0) ⟨1, one_ne_zero⟩
   have hH : aeval (0 : ULift.{w} (ZMod 3)) (X + 1 : Z.{u}[X]) ≠ 0 := by simp
@@ -114,7 +117,7 @@ private theorem rejected_law : ¬ arena.{u, v, w}.Law rejected.{w} := by
     simp only [map_add, aeval_X, map_one, map_ofNat, ULift.div_down, ULift.add_down,
       ULift.mul_down, ULift.one_down, ULift.down_ofNat]
     norm_num
-  have hc := h hne hker hH hv
+  have hc := h (fun h0 => absurd h0 hne) hker (Or.inr hH) hv
   simp only [map_add, aeval_X, map_one, map_ofNat, zero_add, div_one] at hc
   rcases edgeVertex_zero hc with h2 | h2
   · exact absurd (congrArg ULift.down h2) (by simp only [ULift.down_ofNat, ULift.zero_down]; decide)
@@ -160,7 +163,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "domain", "fn", "arg"]
+        "domain", "domain", "fn", "arg"]
       stateBinder := 9
       functionOperand := false
       stateOperand := none
@@ -179,10 +182,6 @@ namespace Characteristic
 private instance liftedRealOrdered : IsStrictOrderedRing (ULift.{u} ℝ) :=
   Function.Injective.isStrictOrderedRing (R := ℝ) ULift.down rfl rfl
     (fun _ _ => rfl) (fun _ _ => rfl) Iff.rfl Iff.rfl
-
-/-- The lifted reals have characteristic zero. -/
-private instance liftedRealCharZero : CharZero (ULift.{u} ℝ) :=
-  ⟨fun m n h => by simpa only [ULift.ext_iff, ULift.down_natCast, Nat.cast_inj] using h⟩
 
 /-- The lifted root `(sqrt 5 - 1) / 2` solves `X ^ 2 + X - 1 = 0` in every universe. -/
 private theorem lifted_root : (ULift.up.{u} ((Real.sqrt 5 - 1) / 2)) ^ 2 +
