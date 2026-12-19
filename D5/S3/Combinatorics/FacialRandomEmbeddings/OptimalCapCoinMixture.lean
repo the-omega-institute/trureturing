@@ -134,4 +134,46 @@ theorem nonnegative_polynomial_tangent {ι : Type*} [Fintype ι]
     nlinarith only [P])
 
 #print axioms nonnegative_polynomial_tangent
+/-- The normalized active-coin odds polynomial is the binomial sum
+with the constant term omitted and one power of the odds cancelled. -/
+def activeOdds (m : ℕ) (z : ℝ) : ℝ :=
+  ∑ i : Fin m, ((m.choose (i.val+1) : ℝ) / m) * z^i.val
+
+def activeOddsSlope (m : ℕ) (z : ℝ) : ℝ :=
+  ∑ i : Fin m, ((m.choose (i.val+1) : ℝ) / m) * i.val * z^(i.val-1)
+
+def oneOdds (m : ℕ) (z : ℝ) : ℝ := (m:ℝ)*z/(1+z)^m
+
+/-- The normalized positive-coefficient polynomial gives a supporting
+count inequality for every finite mixture of nonnegative odds. -/
+theorem finite_odds_support {ι : Type*} [Fintype ι] (m : ℕ) (hm : 3 ≤ m)
+    (z₀ : ℝ) (hz₀ : 0 ≤ z₀) (hs : 0 < activeOddsSlope m z₀)
+    (w z : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hz : ∀ i, 0 ≤ z i) :
+    let c := ((m:ℝ)-1)/2
+    let u := c / activeOddsSlope m z₀
+    let v := u * (activeOdds m z₀ - z₀ * activeOddsSlope m z₀)
+    v*(∑ i, w i*oneOdds m (z i)) +
+      (∑ i, w i*(c*z i*oneOdds m (z i))) ≤
+      u*(∑ i, w i*(activeOdds m (z i)*oneOdds m (z i))) := by
+  dsimp only
+  apply finite_mixture_support w _ _ _ _ _ hw
+  intro i
+  let c := ((m:ℝ)-1)/2
+  have hc : 0 ≤ c := by
+    have hmR : (3:ℝ) ≤ m := by exact_mod_cast hm
+    dsimp [c]
+    linarith
+  have hq : 0 ≤ oneOdds m (z i) := by
+    unfold oneOdds
+    have hz' := hz i
+    positivity
+  have ht := nonnegative_polynomial_tangent
+    (fun j : Fin m => ((m.choose (j.val+1):ℝ) / m)) (fun j => j.val)
+    (fun _ => by positivity) z₀ (z i) hz₀ (hz i)
+  change activeOdds m z₀ + activeOddsSlope m z₀ * (z i - z₀) ≤
+    activeOdds m (z i) at ht
+  exact odds_tangent_support (oneOdds m (z i)) _ _ (z i) z₀
+    (activeOdds m (z i)) (activeOdds m z₀) c hs hc hq rfl ht
+
+#print axioms finite_odds_support
 end D5.S3.Combinatorics.FacialRandomEmbeddings.OptimalCapCoinMixture
