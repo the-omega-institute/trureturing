@@ -51,6 +51,9 @@ internal sealed class DimitrovConjectureFourDocument : IScribeDocumentDefinition
                         "At a proposed threshold T choose N as the maximum of 2 and T. Take the inputs n − 1 and n + 1. "
                         + "Their product is n² − 1, and taking square roots gives the strict reverse inequality at p = q = 2. "
                         + "These natural witnesses also settle the integer-input reading of the source."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("dimitrov-2404-17165-conjecture-4"),
+                    ResolutionKind.Refuted))),
         anchors: [Anchor.ParseCanonical("lit/dimitrov2024inequalities")]));
 }

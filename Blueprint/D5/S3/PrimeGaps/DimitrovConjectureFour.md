@@ -36,6 +36,10 @@ Lean statement: `D5/S3/PrimeGaps/DimitrovConjectureFour.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/PrimeGaps/DimitrovConjectureFour.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dimitrov-2404-17165-conjecture-4` (refuted) by `D5/S3/PrimeGaps/DimitrovConjectureFour.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dimitrov-2404-17165-conjecture-4","declaration_gid":"D5/S3/PrimeGaps/DimitrovConjectureFour.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Stoyan Dimitrov (2024). *Inequalities involving arithmetic functions*. DOI: [10.1007/s10986-024-09655-x](https://doi.org/10.1007/s10986-024-09655-x). URL: <https://arxiv.org/pdf/2404.17165v1#page=14>.
