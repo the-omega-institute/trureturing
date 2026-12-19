@@ -89,12 +89,30 @@ The same-capacity precedents include Bóna–Ju–Yoshida and Engström–Kohl.
 [Bóna–Ju–Yoshida](https://arxiv.org/abs/math/0606163) ·
 [Engström–Kohl](https://arxiv.org/abs/1704.00652)
 
-## Remaining formal scope
+## Vertices, denominators, and the lattice case
 
-The vertex and denominator classification requires reducing extreme points
-to single-coordinate blocks and analyzing tight-edge components. The
-exception to integrality after clearing retained denominators is a feasible
-all-tight odd cycle whose scaled capacity sum is odd. The rational series
-treat periodic words, and a separate argument is needed for the boundary of
-arbitrary infinite prefixes over a finite alphabet.
+Every extreme point has at most one positive coordinate in each block.
+The extreme points are exactly the single-coordinate lifts of the extreme
+height vectors. The allowed directions preserve zero heights and tight
+retained edge sums. An alternating signing of a positive tight component
+produces a two-sided perturbation, so with integral retained bounds a
+nonintegral height at a vertex forces the entire odd cycle to be tight.
+A feasible solution of those tight equations is itself a height vertex.
+Its doubled heights are integral and have the parity of the sum of the
+bounds. These results are formalized in `VertexHeights` and `TightHeights`.
+
+Let $D_0$ be the least common multiple of the reduced denominators of the
+retained capacities. The retained edge sums attain their bounds at vertices,
+so every lattice dilation scale is a multiple of $D_0$. The exact denominator
+is $2D_0$ when every cyclic edge is retained, the cycle is odd, the all-tight
+heights at scale $D_0$ are feasible, and the sum of the scaled capacities is
+odd. In all other cases the denominator is $D_0$. The equivalence
+`latticeAt_iff_convexHull` relates integral extreme points to the convex
+hull of a finite set of lattice points.
+
+By `latticeGorenstein_iff`, ordinary lattice Gorensteinness holds precisely
+when the retained capacities equal a positive integer divisor $B$ of
+$2a+1$ and the retained graph is free of a full odd cycle. On a full odd
+cycle the constant height $B/2$ is feasible and nonintegral. Both criteria
+allow arbitrary positive rational capacities on discarded edges.
 [Exact target](https://github.com/the-omega-institute/trureturing/issues/45743)
