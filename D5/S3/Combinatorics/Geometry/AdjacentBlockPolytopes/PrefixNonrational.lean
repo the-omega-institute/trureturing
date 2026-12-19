@@ -6,7 +6,9 @@
    utility: none
    digest: Some infinite binary words have nonrational adjacent-block path prefix series. -/
 
-import D5.S3.Combinatorics.Geometry.AdjacentBlockPolytopes.PeriodicTransfer
+import D5.S3.Combinatorics.Geometry.AdjacentBlockPolytopes.HeightFibers
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.RingTheory.PowerSeries.Trunc
 import Mathlib.Data.Finsupp.Encodable
 
 /-! A two-letter counterexample to rationality for arbitrary infinite path prefixes. -/
@@ -126,11 +128,9 @@ theorem binaryPrefixSeries_injective : Injective binaryPrefixSeries := by
 
 private theorem no_countable_binary_words : ¬ Countable (ℕ → Bool) := by
   intro h
-  let _ := h
-  obtain ⟨f, hf⟩ := exists_surjective_nat (ℕ → Bool)
-  obtain ⟨n, hn⟩ := hf (fun i => !(f i i))
-  have he := congrFun hn n
-  cases hbit : f n n <;> simp [hbit] at he
+  obtain ⟨f, hf⟩ := countable_iff_exists_surjective.mp h
+  obtain ⟨b, hb⟩ := Function.exists_fixed_point_of_surjective f hf Bool.not
+  cases b <;> simp at hb
 
 /-- Some infinite capacity word over `{1, 2}` has a nonrational path-prefix series,
 already at block size one and dilation one. -/

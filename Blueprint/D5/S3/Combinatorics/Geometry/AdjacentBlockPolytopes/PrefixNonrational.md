@@ -36,4 +36,4 @@ Binary words are uncountable by diagonalization. Rational series over the ration
 
 - Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PrefixNonrational.binaryPrefixSeries_injective`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PrefixNonrational.exists_nonrational_binaryPrefix`
-- Dependency: [D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PeriodicTransfer](PeriodicTransfer.md)
+- Dependency: [D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/HeightFibers](HeightFibers.md)

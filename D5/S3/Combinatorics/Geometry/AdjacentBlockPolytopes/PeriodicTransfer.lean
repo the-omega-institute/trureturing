@@ -47,7 +47,7 @@ private theorem period_matrix_word (period : List ℕ) (r k : ℕ) :
       periodMatrix a H period ^ k * periodMatrix a H (period.take r) := by
   simp only [periodMatrix, periodic_product, map_mul, map_pow]
 
-private noncomputable def pencil (M : Matrix (State H) (State H) ℚ) :
+noncomputable def pencil (M : Matrix (State H) (State H) ℚ) :
     Matrix (State H) (State H) (Polynomial ℚ) :=
   1 - (Polynomial.X : Polynomial ℚ) • M.map Polynomial.C
 
@@ -55,11 +55,11 @@ private noncomputable def pencil (M : Matrix (State H) (State H) ℚ) :
 noncomputable def periodDenominator (a H : ℕ) (period : List ℕ) : Polynomial ℚ :=
   Polynomial.expand ℚ period.length (pencil (periodMatrix a H period)).det
 
-private def scalarSeries (M : Matrix (State H) (State H) ℚ) (u v : State H → ℚ) :
+def scalarSeries (M : Matrix (State H) (State H) ℚ) (u v : State H → ℚ) :
     PowerSeries ℚ :=
   mk fun k => dotProduct u ((M ^ k).mulVec v)
 
-private theorem scalarSeries_numerator (M : Matrix (State H) (State H) ℚ)
+theorem scalarSeries_numerator (M : Matrix (State H) (State H) ℚ)
     (u v : State H → ℚ) :
     let A := pencil M
     A.det.coeff 0 = 1 ∧
@@ -147,15 +147,15 @@ private def pathEnd (_i : State H) : State H → ℚ := fun _ => 1
 
 private def cycleEnd (i : State H) : State H → ℚ := Pi.single i 1
 
-private noncomputable def clip (minEdges : ℕ) (S : PowerSeries ℚ) : PowerSeries ℚ :=
+noncomputable def clip (minEdges : ℕ) (S : PowerSeries ℚ) : PowerSeries ℚ :=
   S - (S.trunc minEdges : PowerSeries ℚ)
 
-private theorem coeff_clip (minEdges d : ℕ) (S : PowerSeries ℚ) :
+theorem coeff_clip (minEdges d : ℕ) (S : PowerSeries ℚ) :
     coeff d (clip minEdges S) = if d < minEdges then 0 else coeff d S := by
   simp only [clip, map_sub, Polynomial.coeff_coe, coeff_trunc]
   split_ifs <;> simp
 
-private theorem clip_numerator (D : Polynomial ℚ) (minEdges : ℕ) (S : PowerSeries ℚ)
+theorem clip_numerator (D : Polynomial ℚ) (minEdges : ℕ) (S : PowerSeries ℚ)
     (h : ∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * S = (N : PowerSeries ℚ)) :
     ∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * clip minEdges S = (N : PowerSeries ℚ) := by
   obtain ⟨N, hN⟩ := h

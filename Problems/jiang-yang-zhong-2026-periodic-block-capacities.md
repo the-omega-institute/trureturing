@@ -14,13 +14,37 @@ motivation_gids:
 
 ## Problem
 
-Jiang, Yang and Zhong ask which transfer compression and Gorenstein results
-extend to periodic capacity words or to capacities from a finite alphabet.
-In their setting the real variables are nonnegative, the blocks have equal
-size, and bounds apply to sums at adjacent blocks of a path or cycle.
-[Problem 5, p. 17](https://arxiv.org/pdf/2607.22008v1#page=17)
+Jiang, Yang and Zhong ask in arXiv:2607.22008v1, §4, Problem 5, p. 17:
 
-## Retained inequalities and translation
+> Periodic capacities. Study systems of the form
+> \(R_i + R_{i+1} \le b_i\), where \(b_i\) is periodic or comes from
+> a finite alphabet. Which parts of the compression and Gorenstein
+> theory survive?
+
+Equations (1)–(4) use nonnegative real coordinates in equal blocks of
+size a ≥ 1. The adjacent-sum families have m ≥ 2 blocks for paths and
+m ≥ 3 for labeled cycles. For paths only the m−1 actual edges take bounds.
+The one-block convention in Remark 1.7 is a separate simplex.
+[Versioned question](https://arxiv.org/html/2607.22008v1#S4.I1.i5)
+
+## Motivation
+
+The source derives height compression, length rationality and Ehrhart
+properties for unit capacity. The existing alternating-capacity theorem
+covers a scalar path family. The general height transfer and the lattice
+classification need to account for every edge capacity and for cyclic closure.
+
+## Gap
+
+Problem 5 asks for a description of the surviving results. The structural
+answer below treats arbitrary finite words of positive capacities, with
+rationality assumed for the vertex denominator and translation
+classifications. In the length direction it distinguishes a periodic word,
+an aggregate over independent letters, and a single infinite word.
+
+## Route
+
+### Retained inequalities and translation
 
 For every path on at least two blocks or cycle on at least three blocks,
 with a positive number $a$ of coordinates per block, retain terminal path
@@ -62,7 +86,7 @@ Hamano–Hibi–Ohsugi. The scalar alternating path case is formalized in
 [Hamano–Hibi–Ohsugi](https://arxiv.org/abs/1603.09613) ·
 [Jiang–Wen–Zhong](https://arxiv.org/abs/2607.14887v1)
 
-## Height enumeration and periodic edge lengths
+### Height enumeration and periodic edge lengths
 
 The actual integer dilation points are equivalent to a height tuple with
 one bounded composition in each block. Every height is bounded by the
@@ -89,7 +113,7 @@ The same-capacity precedents include Bóna–Ju–Yoshida and Engström–Kohl.
 [Bóna–Ju–Yoshida](https://arxiv.org/abs/math/0606163) ·
 [Engström–Kohl](https://arxiv.org/abs/1704.00652)
 
-## Vertices, denominators, and the lattice case
+### Vertices, denominators, and the lattice case
 
 Every extreme point has at most one positive coordinate in each block.
 The extreme points are exactly the single-coordinate lifts of the extreme
@@ -117,7 +141,7 @@ cycle the constant height $B/2$ is feasible and nonintegral. Both criteria
 allow arbitrary positive rational capacities on discarded edges.
 [Exact target](https://github.com/the-omega-institute/trureturing/issues/45743)
 
-## Finite alphabets and arbitrary infinite prefixes
+### Finite alphabets and arbitrary infinite prefixes
 
 Summing over all words in a finite alphabet replaces the transfer product
 by the corresponding power of the sum of the letter matrices. The aggregate
@@ -134,3 +158,40 @@ all preceding heights zero. The resulting map from infinite binary words
 to actual prefix-count series is injective. Rational series over the
 rationals are countable, so `PrefixNonrational` proves the existence of
 an infinite word with a nonrational prefix series.
+
+
+## Falsifier
+
+A positive retained-edge witness must keep every other active bound
+strict. Deleting a bound at equality with its neighboring sum must preserve
+the region. At positive integer dilation an odd cycle can introduce a
+factor two only if its all-tight solution is feasible and has odd scaled
+capacity sum. For height transfer, the cyclic coefficient must include
+the closing edge and exactly one weight for each labeled block.
+
+## Evidence
+
+The public Scribe claim in the vertex denominator document binds the
+substantive Lean results for positive capacities. [Planning issue](https://github.com/the-omega-institute/trureturing/issues/45743)
+
+## Triage
+
+The theorem members give the structural and length-counting answer.
+The geometry and per-dilate counts apply to every finite word of positive
+real capacities. The arithmetic translation and lattice-vertex results
+use positive rational capacities. At fixed dilation, each period is
+nonempty and uses one common bound on the floored thresholds. Finite
+alphabet aggregates use labeled letters, so different letters with the
+same floored threshold retain their multiplicities.
+
+The codegree and translation clauses concern integer dilations. The
+ordinary lattice Gorenstein clause uses integral vertices and that
+translation criterion. Rational-dilate gradings, exact Ehrhart
+quasiperiods, and general rational h-star numerator symmetry, unimodality
+and gamma-nonnegativity remain separate topics.
+
+## ASSUMED-UNVERIFIED
+
+The finite-word classification was screened against the prior work
+listed in the planning issue. Literature priority beyond that bounded
+screen remains unverified.

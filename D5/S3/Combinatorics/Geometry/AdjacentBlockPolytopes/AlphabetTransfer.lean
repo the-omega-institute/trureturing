@@ -52,38 +52,15 @@ theorem sum_wordProduct (a H : ℕ) (c : ι → ℕ) (n : ℕ) :
 /-- The determinant denominator for a finite alphabet in the edge-length variable. -/
 noncomputable def alphabetDenominator (a H : ℕ) (c : ι → ℕ) : Polynomial ℚ :=
   let M := (Nat.castRingHom ℚ).mapMatrix (alphabetMatrix a H c)
-  (1 - (Polynomial.X : Polynomial ℚ) • M.map Polynomial.C).det
-
-private def rawSeries {H : ℕ} (M : Matrix (Fin (H + 1)) (Fin (H + 1)) ℚ)
-    (u v : Fin (H + 1) → ℚ) : PowerSeries ℚ :=
-  mk fun n => dotProduct u ((M ^ n).mulVec v)
-
-private theorem raw_numerator {H : ℕ} (M : Matrix (Fin (H + 1)) (Fin (H + 1)) ℚ)
-    (u v : Fin (H + 1) → ℚ) :
-    let A : Matrix (Fin (H + 1)) (Fin (H + 1)) (Polynomial ℚ) :=
-      1 - (Polynomial.X : Polynomial ℚ) • M.map Polynomial.C
-    A.det.coeff 0 = 1 ∧
-      ∃ N : Polynomial ℚ, (A.det : PowerSeries ℚ) * rawSeries M u v = (N : PowerSeries ℚ) := by
-  intro A
-  have h := walks_resolvent M u v
-  have hw : walks M u v = X * rawSeries M u v := by
-    ext (_ | n)
-    · simp [walks]
-    · rw [coeff_succ_X_mul]
-      simp [walks, rawSeries]
-  refine ⟨h.1, dotProduct (Polynomial.C ∘ u) (A.adjugate.mulVec (Polynomial.C ∘ v)),
-    mul_left_cancel₀ X_ne_zero ?_⟩
-  have hn := h.2.2
-  rw [hw, mul_left_comm] at hn
-  simpa only [Polynomial.coe_mul, Polynomial.coe_X] using hn
+  (pencil M).det
 
 /-- A series obtained by observing the aggregate matrix with a finite sum of row-column
 pairs, discarding lengths below the requested minimum. -/
 noncomputable def alphabetSeries (a H : ℕ) (c : ι → ℕ) (minLength : ℕ)
     {J : Type*} [Fintype J] (u v : J → Fin (H + 1) → ℚ) : PowerSeries ℚ :=
   let M := (Nat.castRingHom ℚ).mapMatrix (alphabetMatrix a H c)
-  let S := ∑ j, rawSeries M (u j) (v j)
-  S - (S.trunc minLength : PowerSeries ℚ)
+  let S := ∑ j, scalarSeries M (u j) (v j)
+  clip minLength S
 
 /-- For paths use one observation pairing the initial weights with the all-ones column.
 For cycles use the sum of observations with matching coordinate rows and columns. -/
@@ -95,16 +72,16 @@ theorem alphabet_series_rational (a H : ℕ) (c : ι → ℕ) (minLength : ℕ)
   classical
   intro D
   let M := (Nat.castRingHom ℚ).mapMatrix (alphabetMatrix a H c)
-  let S := ∑ j, rawSeries M (u j) (v j)
-  have h (x y) : D.coeff 0 = 1 ∧ ∃ N : Polynomial ℚ,
-      (D : PowerSeries ℚ) * rawSeries M x y = (N : PowerSeries ℚ) := raw_numerator M x y
-  choose N hN using fun j => (h (u j) (v j)).2
-  refine ⟨(h 0 0).1, (∑ j, N j) - D * S.trunc minLength, ?_⟩
-  change (D : PowerSeries ℚ) * (S - (S.trunc minLength : PowerSeries ℚ)) = _
-  rw [mul_sub, Polynomial.coe_sub, Polynomial.coe_mul]
-  congr 1
-  simp only [S, Finset.mul_sum, hN]
-  exact (map_sum Polynomial.coeToPowerSeries.ringHom _ _).symm
+  let S := ∑ j, scalarSeries M (u j) (v j)
+  have h (x y) := scalarSeries_numerator M x y
+  refine ⟨(h 0 0).1, clip_numerator D minLength S ?_⟩
+  let N (j : J) := dotProduct (Polynomial.C ∘ u j)
+    ((pencil M).adjugate.mulVec (Polynomial.C ∘ v j))
+  refine ⟨∑ j, N j, ?_⟩
+  simp only [S, Finset.mul_sum]
+  rw [show ((∑ j, N j : Polynomial ℚ) : PowerSeries ℚ) =
+    ∑ j, (N j : PowerSeries ℚ) from map_sum Polynomial.coeToPowerSeries.ringHom _ _]
+  exact Finset.sum_congr rfl fun j _ => (h (u j) (v j)).2
 
 /-- The coefficient observes the sum of actual ordered products at that length. -/
 theorem coeff_alphabetSeries (a H : ℕ) (c : ι → ℕ) (minLength n : ℕ)
@@ -113,8 +90,8 @@ theorem coeff_alphabetSeries (a H : ℕ) (c : ι → ℕ) (minLength n : ℕ)
       ∑ j, dotProduct (u j) (((Nat.castRingHom ℚ).mapMatrix
         (∑ w : Fin n → ι, wordProduct a H (List.ofFn (c ∘ w)))).mulVec (v j)) := by
   rw [sum_wordProduct]
-  simp only [alphabetSeries, map_sub, Polynomial.coeff_coe, coeff_trunc]
-  split_ifs <;> simp [rawSeries, map_pow]
+  rw [alphabetSeries, coeff_clip]
+  simp [scalarSeries, map_pow]
 
 /-- The aggregate path series, with lengths counted by edges. -/
 noncomputable def alphabetPathSeries (a H : ℕ) (c : ι → ℕ) : PowerSeries ℚ :=

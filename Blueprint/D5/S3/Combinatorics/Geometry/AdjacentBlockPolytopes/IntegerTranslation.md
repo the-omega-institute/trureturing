@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/IntegerTran
 
 *Commentary.*
 
-For positive real capacities and positive block size a, the least positive integer dilation having an interior lattice point is floor(2 a divided by the minimum active capacity) plus one. A minimum is attained at a retained edge. Every positive integral point has at least 2 a at each edge and the all-ones point attains that value.
+For positive real capacities and positive block size a, the least positive integer dilation having an interior lattice point is floor(2 a divided by the minimum active capacity) plus one. Here the theorem takes a retained edge of minimum capacity. The retained-edge minimum theorem supplies such an edge. Every positive integral point has at least 2 a at each edge and the all-ones point attains that value.
 
 **Theorem 1.4 (Integral capacity words).**
 

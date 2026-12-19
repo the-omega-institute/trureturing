@@ -5,7 +5,7 @@ year: 2026
 title: "Transfer Matrices and Ehrhart Theory for Path and Cyclic Block Polytopes"
 doi: 10.48550/arXiv.2607.22008
 url: https://arxiv.org/abs/2607.22008v1
-claim: "Section 4, Problem 5 asks which compression and Gorenstein results extend to periodic adjacent block capacities."
+claim: "Section 4, Problem 5 asks which compression and Gorenstein results extend to periodic or finite-alphabet adjacent block capacities."
 strata_touched:
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/RetainedEdges
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/IntegerTranslation
@@ -13,9 +13,19 @@ strata_touched:
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/WordTransfer
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PeriodicTransfer
   - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/FacetDimension
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/VertexHeights
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/TightHeights
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/VertexDenominator
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer
+  - D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PrefixNonrational
 license: citation-only
 triage: anchor
 ---
+
+## Verified locator
+
+DOI 10.48550/arXiv.2607.22008. Versioned abstract record
+https://arxiv.org/abs/2607.22008v1.
 
 Equations (1)–(4) define the equal-size nonnegative blocks and impose a
 common unit capacity along paths with at least two blocks and cycles

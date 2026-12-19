@@ -17,7 +17,7 @@ internal sealed class PrefixNonrationalDocument : IScribeDocumentDefinition
             Node("nonrational", "Existence of a nonrational prefix series", "exists_nonrational_binaryPrefix",
                 "Binary words are uncountable by diagonalization. Rational series over the rationals are determined by pairs of rational polynomials with a nonzero denominator, so they cannot contain every series in this injective family.")),
         [DocumentEdge.Dependency.Create(GidRef.Create(
-            "D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PeriodicTransfer"))]));
+            "D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/HeightFibers"))]));
 
     private static DocumentBlock Node(string id, string title, string name, string prose) =>
         Describe.Lean(DescribeId.Create("adjacent-block-prefixnonrational-" + id),
