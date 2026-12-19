@@ -58,12 +58,6 @@ theorem singleton_flip_impossible (A B C : ℂ) (hA : A.im ≠ 0)
   rw [Complex.conj_im] at hi
   exact hA (by linarith)
 
-/-- Correct orientation convention: in a coherently oriented loop, two
-equal-real flipped edges can have opposite imaginary coordinates without
-any contradiction. A fixed shared edge need not have nonzero imaginary part. -/
-theorem opposite_loop_factors_invariant (A D : ℂ) :
-    A*conj A*D = conj A*A*D := by ring
-
 /-- The oriented transport factor has the cyclic Heron real coordinate.
 Its imaginary component is invariant under cyclic rotation. -/
 theorem cyclic_factor_coordinates (u v w : ℂ)
@@ -183,5 +177,4 @@ theorem independent_even_flips_impossible (u v w : ℂ)
 #print axioms born_positive
 #print axioms transport_factor_nonzero
 #print axioms singleton_flip_impossible
-#print axioms opposite_loop_factors_invariant
 end D5.S3.Quantum.FourierCircuit.BargmannZeroRadicands

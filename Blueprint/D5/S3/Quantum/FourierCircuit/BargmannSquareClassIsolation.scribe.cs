@@ -17,10 +17,5 @@ internal sealed class BargmannSquareClassIsolationDocument : IScribeDocumentDefi
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannSquareClassIsolation.evenFlipsForcePure"),
                 H("Three compatible even flip patterns force real parts to vanish"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In a field of characteristic zero, for three nonzero imaginary coordinates a,b,c, the three pair cancellation equations hb+ja=hc+la=jc+lb=0 imply h=j=l=0."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("fourierFlatClosure"),
-                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannSquareClassIsolation.fourierFlatClosure"),
-                H("Three equal Fourier expressions force the two nonconstant coefficients to vanish"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Over a characteristic-zero field, let w satisfy w²+w+1=0 with w nonzero and w≠1. If the three scalar expressions A+C+D, A+wC+w²D, and A+w²C+wD equal T, then C=D=0 and A=T. This is the scalar Fourier coefficient identity."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("In a field of characteristic zero, for three nonzero imaginary coordinates a,b,c, the three pair cancellation equations hb+ja=hc+la=jc+lb=0 imply h=j=l=0."))), DescribeRole.Theorem))));
 }

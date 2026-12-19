@@ -13,14 +13,9 @@ internal sealed class BargmannGlobalFlipPartitionDocument : IScribeDocumentDefin
                 H("Any two active edge labels coincide and the zero relation is an equivalence"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For a symmetric edge label L with zero diagonal and symmetric ordered Born profile P, assume every triangle forbids a singleton active edge, any two incident nonzero labels agree, and across a triangle with one zero edge the two nonzero edges incident at the other vertex have equal Born profiles. Then all nonzero labels coincide, the zero relation is an equivalence, and the profile is constant between two distinct equivalence classes. The nonzero support is complete multipartite."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("opposite-pair-prevents-triple"),
-                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannGlobalFlipPartition.opposite_pair_prevents_triple"),
-                H("An opposite-oriented conjugate pair prevents the third nontrivial flip"),
+            Describe.Lean(DescribeId.Create("uniform-four-site-flip-impossible"),
+                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannGlobalFlipPartition.uniform_four_site_flip_impossible"),
+                H("All three-edge flips cannot preserve the oriented loops of the uniform four-site chart"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Over a characteristic-zero field with i²=−1, i≠0, and h²+k²≠0, suppose the original product and the product with all imaginary signs reversed equal a common T. The first two factors h+ik and h−ik have product h²+k². Their opposite orientations cannot compensate conjugating the third factor g+il when l≠0."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("not-all-cyclic"),
-                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/BargmannGlobalFlipPartition.not_all_cyclic"),
-                H("Three of the required cyclic orientations on four vertices already contradict each other"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The six booleans encode orientations of 01, 02, 03, 12, 13 and 23. The required cyclic orientations of triangles 012, 013 and 023 contradict each other. The application to a fully active uniform-profile four-site chart requires a derivation of these orientation equations. The attachment of the local complex factor identities to the global Galois character action and the general physical MUB6 problem remains a separate mathematical obligation."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Let one complex cyclic Born triple satisfy the normalized plus-closure conditions, and assume its first cyclic transport factor z has nonzero imaginary part. The six edge flags encode z or its conjugate on edges 01, 02, 03, 12, 13 and 23, with reverse traversal conjugating the factor. If the three oriented products on triangles 012, 013 and 023 are each invariant under conjugating all three factors, each triangle would have to have a uniform orientation around its loop. The three orientation equations contradict each other. This theorem gives the uniform-factor obstruction in the explicit transport chart. The common Galois action and the identification of the oriented physical transport remain separate obligations."))), DescribeRole.Theorem))));
 }
