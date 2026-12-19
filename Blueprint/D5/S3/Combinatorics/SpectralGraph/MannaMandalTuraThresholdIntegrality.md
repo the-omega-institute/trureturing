@@ -166,10 +166,6 @@ $$\neg \operatorname{printedTripleClaim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.not_printedTripleClaim` (`✓ std3`). ∎
 
-*Resolves.* `Problems/manna-mandal-tura-2026-threshold-eccentricity-integrality` (refuted) by `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.not_printedTripleClaim`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"manna-mandal-tura-2026-threshold-eccentricity-integrality","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.not_printedTripleClaim","resolution_kind":"refuted"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
@@ -180,7 +176,7 @@ For (7,5,6) the half-eigenvalue polynomial is y³−11y²−42y+180. Its reducti
 
 **Theorem 1.13 (An unbounded family of integral graphs).**
 
-$$\forall k \in \mathbb{N},\; (2 \leq k) \Rightarrow ((0 < 2 \cdot k^{2} - 1) \land ((0 < k^{2} \cdot (4 \cdot k^{2} - 1)) \land ((k \leq 2 \cdot k^{2} - 1) \land (\forall t \in \mathbb{N},\; (0 < t) \Rightarrow (\operatorname{integral}\left(2 \cdot k^{2} - 1, k^{2} \cdot (4 \cdot k^{2} - 1), 1, t\right))))))$$
+$$\forall k \in \mathbb{N},\; (1 \leq k) \Rightarrow ((0 < 2 \cdot k^{2} - 1) \land ((0 < k^{2} \cdot (4 \cdot k^{2} - 1)) \land ((k \leq 2 \cdot k^{2} - 1) \land (\forall t \in \mathbb{N},\; (0 < t) \Rightarrow (\operatorname{integral}\left(2 \cdot k^{2} - 1, k^{2} \cdot (4 \cdot k^{2} - 1), 1, t\right))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.infinite_family` (`✓ std3`). ∎
 
@@ -190,7 +186,7 @@ $$\forall k \in \mathbb{N},\; (2 \leq k) \Rightarrow ((0 < 2 \cdot k^{2} - 1) \l
 
 *Commentary.*
 
-For k≥2 set a=2k²−1, b=k²(4k²−1), c=1. Substitution into the cubic gives the three integer roots −a−1, a−k, a+k. The first run grows without bound, so infinitely many positive triples work for every positive final run.
+For k≥1 set a=2k²−1, b=k²(4k²−1), c=1. Substitution into the cubic gives the three integer roots −a−1, a−k, a+k. At k=1 these are −2, 0, 2 for the triple (1,3,1). At k=0 both a and b are zero in natural arithmetic, so the positivity threshold is sharp. The first run grows without bound, so infinitely many positive triples work for every positive final run.
 
 ## References
 
