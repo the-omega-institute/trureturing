@@ -25,12 +25,10 @@ def comb (S : U →+ U) (p : ℕ) (h : ℕ) (b : U) : U :=
 
 private theorem iter_sub_sum (S : U →+ U) (x : U) (i : ℕ) :
     S^[i] x - x = ∑ j ∈ range i, S^[j] (S x-x) := by
-  let P := OrdinaryGoldenGenus.power S
-  have hp (k : ℕ) (y : U) : P k y = S^[k] y := by
+  have hp (k : ℕ) (y : U) : OrdinaryGoldenGenus.power S k y = S^[k] y := by
     induction k with
     | zero => rfl
-    | succ k ih => rw [show P (k+1) y = S (P k y) from rfl,
-        Function.iterate_succ_apply', ih]
+    | succ k ih => rw [OrdinaryGoldenGenus.power, Function.iterate_succ_apply', ih]
   have ht (k : ℕ) (y : U) : OrdinaryGoldenGenus.trace S k y =
       ∑ j ∈ range k, S^[j] y := by
     induction k with
