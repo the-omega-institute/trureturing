@@ -310,21 +310,6 @@ private theorem gate_conj_frameDephase (g : Fin 64) (a : Fin 3) : ∃ a' : Fin 3
 /-- The product `G_n ⋯ G_1` of a gate sequence written `[g_n, …, g_1]`. -/
 def gateProduct (gs : List (Fin 64)) : Mat := (gs.map gate).prod
 
-/-- Every finite native gate product is orthogonal. -/
-theorem gateProduct_transpose_mul_self (word : List (Fin 64)) :
-    (gateProduct word)ᵀ * gateProduct word = 1 := by
-  induction word with
-  | nil => simp [gateProduct]
-  | cons g tail ih =>
-    have hg : (gate g)ᵀ * gate g = 1 := by
-      rw [gate_eq_table]
-      exact table_orthogonal g
-    change (gate g * gateProduct tail)ᵀ * (gate g * gateProduct tail) = 1
-    calc
-      _ = (gateProduct tail)ᵀ * ((gate g)ᵀ * gate g) * gateProduct tail := by
-        simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hg, Matrix.mul_one, ih]
-
 private theorem gateProduct_conj_exists (gs : List (Fin 64)) (a : Fin 3) :
     ∃ a' : Fin 3, ∀ (c : ℚ) (Y : Mat),
       (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *

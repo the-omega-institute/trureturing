@@ -11,7 +11,7 @@ internal sealed class PellPlusBlockMassDocument : IScribeDocumentDefinition
             DescribeId.Create("plus-block-mass-after-square-bounds"),
             DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/SheetBeat/PellPlusBlockMass.plusBlockMassAfterSquare_bounds"),
             H("Upper bounds for the normalized plus-block mass and its square"),
-            StatementSource.WithoutFormula(),
+            StatementSource.FromLean(),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(
                 "For the row 1 or row 2 last pinch, c is retention and z is the retained coefficient used in the trace weights (1 ± cz)/2. "

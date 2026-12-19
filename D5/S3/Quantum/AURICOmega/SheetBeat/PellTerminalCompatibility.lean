@@ -23,15 +23,20 @@ theorem pellTerminalCompatibleRow_of_centerAxis (gs : List (Fin 64)) :
       ∃ r : Fin 3, (r = 0 ∨ r = 1) ∧ ∀ (c : ℚ) (Y : Mat),
         Γᵀ * frameDephase c 0 (Γ * Y * Γᵀ) * Γ = frameDephase c r Y := by
   intro Q Γ hQ
-  have horth : Γᵀ * Γ = 1 := gateProduct_transpose_mul_self gs
-  have horth' : Γ * Γᵀ = 1 := mul_eq_one_comm.mp horth
+  obtain ⟨r, htransport, _⟩ := gateProduct_conj_frameDephase gs 0
+  let push : Mat →ₗ[ℚ] Mat :=
+    (LinearMap.mulRight ℚ Γᵀ).comp (LinearMap.mulLeft ℚ Γ)
+  let pull : Mat →ₗ[ℚ] Mat :=
+    (LinearMap.mulRight ℚ Γ).comp (LinearMap.mulLeft ℚ Γᵀ)
+  have hleft : Function.LeftInverse pull push := by
+    intro Y
+    simpa [push, pull, frameDephase_eq] using htransport 1 Y
+  have hright : Function.RightInverse pull push :=
+    hleft.rightInverse_of_surjective (LinearMap.injective_iff_surjective.mp hleft.injective)
   have labPos : frameDephase 0 0 Q = 0 := by decide +kernel
   have labNeg : frameDephase 0 0 (-Q) = 0 := by decide +kernel
   have rowThree : frameDephase 0 2 Q ≠ 0 := by decide +kernel
-  have reconjugate : Γ * (Γᵀ * Q * Γ) * Γᵀ = Q := by
-    calc
-      _ = (Γ * Γᵀ) * Q * (Γ * Γᵀ) := by simp only [Matrix.mul_assoc]
-      _ = _ := by simp [horth']
+  have reconjugate : Γ * (Γᵀ * Q * Γ) * Γᵀ = Q := hright Q
   have labZero : frameDephase 0 0 (Γ * Q * Γᵀ) = 0 := by
     rcases hQ with hp | hn
     · rw [hp] at reconjugate
@@ -39,7 +44,6 @@ theorem pellTerminalCompatibleRow_of_centerAxis (gs : List (Fin 64)) :
     · rw [hn, Matrix.mul_neg, Matrix.neg_mul] at reconjugate
       have hf : Γ * Q * Γᵀ = -Q := neg_eq_iff_eq_neg.mp reconjugate
       rw [hf, labNeg]
-  obtain ⟨r, htransport, _⟩ := gateProduct_conj_frameDephase gs 0
   refine ⟨r, ?_, htransport⟩
   have hne : r ≠ 2 := by
     intro hr
