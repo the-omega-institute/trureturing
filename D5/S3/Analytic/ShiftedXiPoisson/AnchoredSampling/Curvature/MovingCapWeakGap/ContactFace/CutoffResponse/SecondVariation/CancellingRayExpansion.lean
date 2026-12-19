@@ -136,7 +136,7 @@ theorem cancelling_ray_cutoff_threshold {rho : ℝ}
   have hMargin : precision ≤ response*η/2 := min_le_right _ _
   have hCenter : response*threshold = -b₀ := by
     change response * (-b₀/response) = -b₀
-    field_simp [hResponse.ne'] <;> ring
+    field_simp [hResponse.ne']
   have hStrict : 0 < response*η := mul_pos hResponse hη
   obtain ⟨hlo,hhi⟩ := abs_le.mp hPrecise
   refine ⟨hPrecise.trans (min_le_left _ _),?_,?_⟩
