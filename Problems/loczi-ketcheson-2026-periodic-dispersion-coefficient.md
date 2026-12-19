@@ -13,35 +13,48 @@ motivation_gids:
 ## Problem
 
 Conjecture 11.14 states, “For all positive, 1-periodic $L$ and $\rho$, we
-have $r_2\leq\tfrac25 r_1^2$.” The acoustic identification in Theorem 11.9
-has the positive continuous one-periodic hypotheses. This dossier treats that
-full classical class. [Conjecture 11.14](https://arxiv.org/html/2612.25594v1#S11.Thmthm14) ·
+have $r_2\leq\tfrac25 r_1^2$.” Remark 2.3 admits positive one-periodic
+piecewise-continuous coefficients bounded above and away from zero. The
+paragraph after Theorem 11.9 explains that its proof uses boundedness of
+$L,\rho,1/L,1/\rho$ and explicitly includes layered media.
+[Conjecture 11.14](https://arxiv.org/html/2612.25594v1#S11.Thmthm14) ·
+[Remark 2.3](https://arxiv.org/html/2612.25594v1#S2.Thmthm3) ·
 [Theorem 11.9](https://arxiv.org/html/2612.25594v1#S11.Thmthm9) ·
 [Issue #45671](https://github.com/the-omega-institute/trureturing/issues/45671)
 
 | Source clause | Lean counterpart |
 | --- | --- |
-| Positive continuous density in normalized string coordinate | The function $w\colon\mathbb R\to\mathbb R$, with `hw`, `hwpos` and `hwmass`. |
-| Classical, zero-mean one-periodic potential | The function $v$, with `hvper` and `hvmean`. |
-| $-v''=w-1$ | `hv` and `hp` identify $v'=p$ and $p'=1-w$ everywhere. Differentiating periodicity twice shows that $w$ is one-periodic. |
+| Density in the normalized string coordinate | The function $w\colon\mathbb R\to\mathbb R$ is locally Lebesgue integrable, positive almost everywhere, and has unit mass by `hw`, `hwpos` and `hwmass`. |
+| Zero-mean one-periodic potential | The function $v$, with `hvper` and `hvmean`. |
+| $-v''=w-1$ in the primitive sense | By `hv`, $v'=p$ everywhere. By `hp`, $p(b)-p(a)=\int_a^b(1-w)$ for every pair of endpoints. This implies that $p$ is locally absolutely continuous and that $p'=1-w$ almost everywhere. |
 | $A=\int_0^1(v')^2$, $B=\int_0^1v^2$, $C=\int_0^1wv^2$ | The literal interval integrals in `hr₁` and `hr₂`. |
 | $r_1=-A$, $r_2=2A^2-3B-C$ | The equalities `hr₁` and `hr₂`, attributed to Remark 13.5. |
-| $r_2\leq\tfrac25r_1^2$ | The conclusion of `result` for every input satisfying these clauses. |
+| $r_2\leq\tfrac25r_1^2$ | The conclusion of `result`, with equality exactly when $w=1$ almost everywhere. |
 
 Write $\bar L=\int_0^1 L$ and $\bar\rho=\int_0^1\rho$. The map
-$\zeta(y)=\bar L^{-1}\int_0^y L$ has positive derivative $L(y)/\bar L$
-and satisfies $\zeta(y+1)=\zeta(y)+1$. Its inverse is defined on the whole
-line, since the map is strictly increasing and has unbounded range in both
-directions. The composition of $\bar L\rho/(\bar\rho L)$ with this
-inverse gives $w$. The change of variables cancels $\bar L/L$ and yields
-$\int_0^1 w\,d\zeta=\bar\rho^{-1}\int_0^1\rho\,dy=1$. Conversely,
-$L=1$ and $\rho=w$ realize every positive continuous one-periodic
-density of unit mass. [Remark 13.5](https://arxiv.org/html/2612.25594v1#S13.Thmthm5)
+$\zeta(y)=\bar L^{-1}\int_0^y L$ is absolutely continuous on every bounded
+interval, has derivative $L/\bar L$ almost everywhere, and satisfies
+$\zeta(y+1)=\zeta(y)+1$. The positive lower and finite upper bounds on $L$
+give two-sided Lipschitz bounds on $\zeta$. It maps the real line onto
+itself, and both $\zeta$ and its inverse preserve null sets. The normalized
+density is $w(\zeta)=\bar L\rho(y)/(\bar\rho L(y))$ for $y=\zeta^{-1}(\zeta)$.
+It is one-periodic up to null sets, bounded above and away from zero, and
+piecewise continuous when the source coefficients are. The substitution
+$d\zeta=(L/\bar L)\,dy$ gives
+$\int_0^1 w\,d\zeta=\bar\rho^{-1}\int_0^1\rho\,dy=1$. These arguments apply
+to bounded measurable coefficients with bounded reciprocals as well.
+Conversely, $L=1$ and $\rho=w$ realize every normalized density in the
+corresponding bounded class.
+[Remark 13.5](https://arxiv.org/html/2612.25594v1#S13.Thmthm5)
 
-A continuous periodic function of mean zero has a periodic primitive. Subtract
-the primitive's mean to give it mean zero. Applying this construction twice
-to $1-w$ produces $p$ and $v$. Any two such potentials have an affine
-difference. Periodicity removes the slope and the mean fixes the constant.
+For a one-periodic locally integrable unit-mass density, define
+$P_0(x)=\int_0^x(1-w)$ and $p=P_0-\int_0^1P_0$. Every period integral of
+$1-w$ vanishes, so $p$ is one-periodic, locally absolutely continuous and
+has zero mean. Define $V_0(x)=\int_0^x p$ and $v=V_0-\int_0^1V_0$.
+Continuity of $p$ gives $v'=p$ everywhere, including at jumps of $w$.
+The zero mean of $p$ gives periodicity of $v$. Any two such potentials
+have an affine difference. Periodicity removes the slope and the mean
+fixes the constant.
 
 ## Motivation
 
@@ -60,9 +73,11 @@ or contrast threshold enters the theorem.
 ## Route
 
 For any $t\geq0$ put $G=5v^2-2t p^2+t^2$. On an interval $(a,b)$ where
-$p>0$ and $p(a)=0$, set $m=v(a)$ and $q=\sqrt{2(v-m)}$. The derivative of
-$p^2-2v$ is $2p(p'-1)\leq0$, so $0<p\leq q$ inside the interval. It
-follows that $0<q'=p/q\leq 1$. The polynomial
+$p>0$ and $p(a)=0$, set $m=v(a)$ and $q=\sqrt{2(v-m)}$. The primitive law
+and positivity give $p(t)-p(s)\leq t-s$ for $s\leq t$. For $x\in(a,b)$,
+the point $c=x-p(x)$ lies in $[a,x]$, and $p(s)\geq s-c$ on $[c,x]$.
+Integrating gives $v(x)-v(c)\geq p(x)^2/2$. Since the potential is
+increasing, $0<p(x)\leq q(x)$ and $0<q'=p/q\leq1$. The polynomial
 $$
 P(s)=(5m^2+t^2)s+(5m-2t)s^3/3+s^5/4
 $$
@@ -90,15 +105,22 @@ strictly positive after the perturbation, contradicting the minimum. This
 argument includes accumulation of turning points. Setting $t=A$ over the
 unit period gives $A^2\leq5B$.
 
-Integration by parts and the zero mean of $v$ give $A=\int_0^1 wv$. Since
+Absolute continuity allows integration by parts using $p'=1-w$ almost
+everywhere. The endpoint term vanishes by periodicity of $v$ and $p$.
+The zero mean of $v$ then gives $A=\int_0^1 wv$. Since
 the mass of $w$ is one, $C-A^2=\int_0^1 w(v-A)^2\geq0$. Hence
-$2A^2-3B-C\leq\tfrac25 A^2$. The variance is positive for any nonconstant
-$v$, so in the positive continuous class the coefficient bound is strict
-except at $w\equiv 1$.
+$2A^2-3B-C\leq\tfrac25 A^2$. Equality forces the weighted variance to
+vanish. Positivity of $w$ almost everywhere makes $v$ constant almost
+everywhere on the period, and continuity and periodicity make it constant
+everywhere. Its zero mean makes it zero, and the primitive law gives
+$w=1$ almost everywhere. Conversely, $w=1$ almost everywhere makes $p$
+constant, so periodicity of $v$ forces $p=0$. Then $v=0$ and both
+coefficients vanish.
 
 ## Falsifier
 
-A positive continuous one-periodic unit-mass $w$ with a classical potential
+A positive almost-everywhere locally integrable unit-mass $w$ with a
+one-periodic potential satisfying the primitive law
 and coefficients satisfying Remark 13.5 would refute the claim if
 $r_2>\tfrac25r_1^2$. A failure of the identification of these coefficients
 with the acoustic branch would affect the source correspondence separately
@@ -108,10 +130,27 @@ from the potential inequality.
 
 `D5/S3/Analysis/LocziPeriodicDispersion.result` proves the coefficient
 inequality with the two formulas as explicit premises. The live proof
-uses the full-period inequality and the weighted variance. The normalized
-coordinate change and the identification with the acoustic branch are the
-source correspondence. Lean checks the normalized inequality and the
-integration-by-parts bridge.
+uses the full-period inequality and the weighted variance. Lean checks
+the normalized inequality, the integration-by-parts bridge and the
+equality criterion. The source correspondence uses the coordinate
+change above, the acoustic identification of Theorem 11.9 with its stated
+bounded-coefficient extension, and the formulas of Remark 13.5. The
+coordinate change and the construction of the periodic primitive are
+given here as prose arguments.
+
+### Two-layer example
+
+Take $L=1$ and $\rho=w$, with $w=1+\delta$ on the first half-period
+and $w=1-\delta$ on the second, for $0<\delta<1$. On $[0,1/2]$ the
+potential is $v(x)=\delta(x/4-x^2/2)$. Continue it by
+$v(x+1/2)=-v(x)$ and $v(x+1)=v(x)$. The two quadratics match in value
+and slope at the interfaces, so $p=v'$ is continuous and piecewise
+linear with slope $1-w$ away from the interfaces. Integrating over the
+pieces gives the primitive law on every interval, and the half-period
+sign change gives $\int_0^1v=0$. Direct integration gives
+$A=\delta^2/48$ and $B=C=\delta^2/1920$. Thus
+$r_1=-\delta^2/48$ and $r_2=\delta^4/1152-\delta^2/480$, with a strict
+gap $\tfrac25 r_1^2-r_2=\delta^2(3-\delta^2)/1440$.
 
 ### Coefficient cross-check
 
@@ -136,7 +175,7 @@ dispersion-coefficient work, and Dohnal–Lamacz–Schweizer's dispersive effect
 wave equations. Within that checked scope the target paper is the only direct
 match for the conjecture. [Issue #45671](https://github.com/the-omega-institute/trureturing/issues/45671)
 
-The bound on $A^2$ requires only the upper curvature constraint and
+The bound on $A^2$ uses the one-sided slope bound and
 periodicity. The zero mean enters in the subsequent identification of the
 weighted potential mean with the energy.
 
@@ -160,7 +199,10 @@ prose consequence and the Lean theorem is the unrestricted upper bound.
 
 ## ASSUMED-UNVERIFIED
 
-The acoustic Bloch coefficient derivation in Remark 13.5 is a literature
-input. The classical correspondence here does not extend the theorem to
-discontinuous coefficients or distributional potentials. The reported
-unavailable 2009 publisher text remains outside the checked literature scope.
+The existence and acoustic identification of the expansion are literature
+inputs. Remark 13.5 states the two formulas and omits their analytic
+derivation. The coefficient cross-check above is at the level of formal
+coefficient matching. The Lean statement assumes the two formulas and
+covers locally integrable density functions through the ordinary
+primitive law. The reported unavailable 2009 publisher text remains
+outside the checked literature scope.

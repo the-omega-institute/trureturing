@@ -29,24 +29,26 @@ private def negativeMoment : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R :=
-    ∀ {w v p : ℝ → ℝ}, Continuous w → (∀ x, 0 < w x) →
+    ∀ {w v p : ℝ → ℝ}, LocallyIntegrable w volume → (∀ᵐ x ∂volume, 0 < w x) →
       (∫ x in (0 : ℝ)..1, w x) = 1 → Function.Periodic v 1 →
       (∫ x in (0 : ℝ)..1, v x) = 0 →
-      (∀ x, HasDerivAt v (p x) x) → (∀ x, HasDerivAt p (1 - w x) x) →
+      (∀ x, HasDerivAt v (p x) x) →
+      (∀ a b : ℝ, p b - p a = ∫ x in a..b, 1 - w x) →
       ∀ r₁ r₂ : ℝ,
         r₁ = -(∫ x in (0 : ℝ)..1, p x ^ 2) →
         r₂ = 2 * (∫ x in (0 : ℝ)..1, p x ^ 2) ^ 2 -
           3 * (∫ x in (0 : ℝ)..1, v x ^ 2) - R.readout () w v →
-        r₂ ≤ (2 / 5) * r₁ ^ 2
+        r₂ ≤ (2 / 5) * r₁ ^ 2 ∧ (r₂ = (2 / 5) * r₁ ^ 2 ↔ w =ᵐ[volume] fun _ => 1)
 
 private theorem negativeMoment_fails : ¬ arena.Law negativeMoment := by
   intro h
-  have hbad := @h (fun _ => 1) (fun _ => 0) (fun _ => 0) continuous_const
-    (fun _ => zero_lt_one) (by norm_num [intervalIntegral.integral_const])
+  have hbad := @h (fun _ => 1) (fun _ => 0) (fun _ => 0) (locallyIntegrable_const 1)
+    (Filter.Eventually.of_forall fun _ => zero_lt_one) (by norm_num [intervalIntegral.integral_const])
     (fun _ => rfl) (by simp) (fun x => hasDerivAt_const x (0 : ℝ))
-    (fun x => by simpa only [sub_self] using hasDerivAt_const x (0 : ℝ)) 0 1
+    (fun _ _ => by simp) 0 1
     (by simp) (by norm_num [negativeMoment, realize])
-  norm_num at hbad
+  have hle := hbad.1
+  norm_num at hle
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i

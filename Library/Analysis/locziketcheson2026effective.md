@@ -25,8 +25,9 @@ arXiv:2612.25594v1, 15 December 2026.
 
 Theorem 11.9 identifies the dispersion-ratio coefficients with the Taylor
 coefficients of the acoustic branch of the exact Bloch dispersion relation for
-positive continuous one-periodic coefficients. Conjecture 11.14 asks for
-$ r_2 leq (2/5) r_1^2 $.
+positive continuous one-periodic coefficients. The paragraph after the
+theorem extends the proof to bounded coefficients and bounded reciprocals,
+including layered media. Conjecture 11.14 asks for $r_2 \leq (2/5) r_1^2$.
 [Theorem 11.9](https://arxiv.org/html/2612.25594v1#S11.Thmthm9) ·
 [Conjecture 11.14](https://arxiv.org/html/2612.25594v1#S11.Thmthm14)
 
@@ -36,11 +37,12 @@ of $(v')^2$, $v^2$ and $w v^2$. The authors report a numerical check on the
 smooth medium of Section 5 and an exact check on a two-layer medium. The
 remark states the expansion formulas without their derivation. Its
 integration-by-parts identity and weighted Cauchy–Schwarz establish the
-moderate-contrast case when $|w-1|_2^2leq 5$.
+moderate-contrast case when $\|w-1\|_2^2 \leq 5$.
 [Remark 13.5](https://arxiv.org/html/2612.25594v1#S13.Thmthm5)
 
 The formal theorem takes the two acoustic coefficient identities as explicit
-equalities. On the entire classical normalized density class it establishes
-the potential estimate and derives the coefficient inequality from those
-equalities.
+equalities. For positive almost-everywhere locally integrable normalized
+densities, including those of layered media, it establishes the potential
+estimate using the primitive law and derives the coefficient inequality.
+Equality holds exactly at unit density almost everywhere.
 [Problem dossier](../../Problems/loczi-ketcheson-2026-periodic-dispersion-coefficient.md)
