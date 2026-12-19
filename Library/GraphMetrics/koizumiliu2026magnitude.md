@@ -18,7 +18,7 @@ triage: anchor
 
 ## Verified locator
 
-Koizumi–Liu, v5, §7, Conjecture 7.1(1)–(2), printed p. 28. In the original version by Ye Liu the same clauses are §5, Conjecture 5.1(1)–(2), printed p. 18. The conjectures range over real central arrangements. The index is twice the number of hyperplanes at odd rank at least three, and the number of hyperplanes at even rank at least four. [Version 5](https://arxiv.org/pdf/2604.03718v5#page=28) · [Version 1](https://arxiv.org/pdf/2604.03718v1#page=18) · [DOI](https://doi.org/10.48550/arXiv.2604.03718)
+Koizumi–Liu, v5, §7, Conjecture 7.1(1)–(2), printed p. 28. In the original version by Ye Liu the same clauses are §5, Conjecture 5.1(1)–(2), printed p. 18. The conjectures range over real central arrangements. The index is twice the number of hyperplanes at odd rank at least three, and the number of hyperplanes at even rank at least four. [Version 5 article](https://arxiv.org/abs/2604.03718v5) · [Version 5, p. 28](https://arxiv.org/pdf/2604.03718v5#page=28) · [Version 1](https://arxiv.org/pdf/2604.03718v1#page=18) · [DOI](https://doi.org/10.48550/arXiv.2604.03718)
 
 ## Prior results
 
