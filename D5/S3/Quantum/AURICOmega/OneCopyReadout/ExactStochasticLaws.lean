@@ -141,7 +141,7 @@ private theorem monomial_law
       have n := normalized X (p.symm i) (p.symm j)
       simpa only [reindex, Equiv.apply_symm_apply] using q.trans n.symm
 
-private theorem fixed_law
+theorem fixed_law
     (Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ))
     (K : I × I → I → I → ℝ) (E τ : Matrix I I ℂ) (effect : E.PosDef)
     (bounded : ((1 : Matrix I I ℂ) - E).PosSemidef) (traceτ : τ.trace = 1)
