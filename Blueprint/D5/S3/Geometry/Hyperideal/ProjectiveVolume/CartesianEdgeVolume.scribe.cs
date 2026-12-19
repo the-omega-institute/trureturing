@@ -11,7 +11,7 @@ internal sealed class CartesianEdgeVolumeDocument : IScribeDocumentDefinition
         "Cartesian Fermi edge coordinates have unit volume density.",
         H("Volume density in Cartesian Fermi coordinates"),
         Blocks(
-            Paragraph(Text("Wenlin Zhang supplied the original Cartesian calculation in pull request #42943. The hyperboloid chart sends (z,x,y) to (a cosh z,a sinh z,x,y), where a=√(1+x²+y²).")),
+            Paragraph(Text("The hyperboloid chart sends (z,x,y) to (a cosh z,a sinh z,x,y), where a=√(1+x²+y²).")),
             Paragraph(Text("For a Klein point (s,u,v) with s²+u²+v²<1, its positive unit lift is (T,Ts,Tu,Tv), where T=1/√(1−s²−u²−v²). The inverse in Cartesian coordinates is x=Tu, y=Tv and z=arsinh(Ts/a). The chart orientation fixes the sign of z through S=a sinh z, and the formula includes the axis.")),
             Paragraph(Text("For the Lorentz tangent Gram matrix, differentiating the chart gives zero axial-normal pairings. The axial squared length is a² and the normal block has determinant 1/a². Their product is one.")),
             Describe.Lean(DescribeId.Create("cfmp-cartesian-edge-density-klein"),

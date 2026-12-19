@@ -4,7 +4,7 @@
 
 Cartesian Fermi edge coordinates have unit volume density.
 
-Wenlin Zhang supplied the original Cartesian calculation in pull request #42943. The hyperboloid chart sends (z,x,y) to (a cosh z,a sinh z,x,y), where a=√(1+x²+y²).
+The hyperboloid chart sends (z,x,y) to (a cosh z,a sinh z,x,y), where a=√(1+x²+y²).
 
 For a Klein point (s,u,v) with s²+u²+v²<1, its positive unit lift is (T,Ts,Tu,Tv), where T=1/√(1−s²−u²−v²). The inverse in Cartesian coordinates is x=Tu, y=Tv and z=arsinh(Ts/a). The chart orientation fixes the sign of z through S=a sinh z, and the formula includes the axis.
 
