@@ -36,7 +36,7 @@ classification need to account for every edge capacity and for cyclic closure.
 
 ## Gap
 
-Problem 5 asks for a description of the surviving results. The structural
+Problem 5 asks for a description of the surviving results. The partial structural
 answer below treats arbitrary finite words of positive capacities, with
 rationality assumed for the vertex denominator and translation
 classifications. In the length direction it distinguishes a periodic word,
@@ -74,6 +74,9 @@ For positive integral capacities, `integralCapacity_translation_iff`
 characterizes existence of a shift by equality of all retained capacities
 to one positive divisor of $2a+1$.
 
+At n=0 the translation makes the interior lattice set at c a singleton.
+Existence of an interior lattice point at that scale implies that the
+all-ones point is interior, so uniqueness forces the center.
 The strict witness supplies bounded rounding corrections attaining both
 large-dilate maxima. The strict bound uses the ceiling minus one, even
 when the scaled capacity is an integer. Coprimality permits the two
@@ -106,9 +109,13 @@ In a period of p edges with product M, an edge word of length kp+r
 has product M to the power k followed by the first r transitions.
 For each residue r, `periodic_residue_rational` proves that both
 edge-length series admit det(I−y^p M) as a common denominator.
-The constant term of this determinant is one. Path lengths start at
-one edge and cycle lengths at three edges. The coefficient statements
-and the finite transfer resolvent give the corresponding enumerations.
+The constant term of this determinant is one and cancellation may occur.
+Path lengths start at one edge and cycle lengths at three edges. The cyclic
+series closes the fixed-phase prefix of kp+r edges. Residue zero closes
+whole periods. At nonzero residue the terminal prefix factor remains, and
+the cyclic labeling need not be invariant under rotation by p. The direct
+word-series rationality and coefficient statements give the corresponding
+enumerations at fixed nonnegative integer dilation and common height bound.
 The same-capacity precedents include Bóna–Ju–Yoshida and Engström–Kohl.
 [Bóna–Ju–Yoshida](https://arxiv.org/abs/math/0606163) ·
 [Engström–Kohl](https://arxiv.org/abs/1704.00652)
@@ -145,9 +152,13 @@ allow arbitrary positive rational capacities on discarded edges.
 
 Summing over all words in a finite alphabet replaces the transfer product
 by the corresponding power of the sum of the letter matrices. The aggregate
-path and labeled cycle series share the determinant denominator of this
-matrix. These claims are formalized in `AlphabetTransfer`, with short
-lengths removed from the path and cycle series as before.
+path and labeled cycle series admit the determinant of I−yA as a common
+visible denominator, where A is the sum of the letter matrices. Its
+constant term is one and cancellation may occur. The general rational
+representation of actual word sums in `AlphabetTransfer.alphabet_wordSeries_rational`
+gives these applications via the respective row-column observations and
+short-length cutoffs. The path and trace coefficient theorems give the
+aggregate counts.
 
 For a single arbitrary infinite word, even the binary alphabet with
 capacities 1 and 2 permits nonrational path-prefix length series.
@@ -171,18 +182,30 @@ the closing edge and exactly one weight for each labeled block.
 
 ## Evidence
 
-The public Scribe claim in the vertex denominator document binds the
-substantive Lean results for positive capacities. [Planning issue](https://github.com/the-omega-institute/trureturing/issues/45743)
+The vertex denominator Scribe summarizes the partial settlement and links
+the substantive Lean results for positive active capacities. [Planning issue](https://github.com/the-omega-institute/trureturing/issues/45743)
 
 ## Triage
 
-The theorem members give the structural and length-counting answer.
+The compiled theorems give a partial structural and length-counting answer
+to the published question.
 The geometry and per-dilate counts apply to every finite word of positive
 real capacities. The arithmetic translation and lattice-vertex results
 use positive rational capacities. At fixed dilation, each period is
 nonempty and uses one common bound on the floored thresholds. Finite
 alphabet aggregates use labeled letters, so different letters with the
 same floored threshold retain their multiplicities.
+
+The count-level compression and common visible denominators are established.
+The full-state matrix intertwining in Lemma 2.1, the special
+characteristic-polynomial and coefficient recursions and paper-specific
+numerator identities in Theorems 1.2–1.4, the uniform cyclic logarithmic
+derivative, and the general Ehrhart reciprocity and lattice h-star
+consequences in Theorems 1.5–1.6 remain open in this settlement. The
+common-capacity stable-set-polytope identification requires its own
+hypotheses (for example, with a=1 a single edge of capacity 3 gives
+3Δ₂). Nonpositive active capacities and the one-block simplex are outside
+the classifications.
 
 The codegree and translation clauses concern integer dilations. The
 ordinary lattice Gorenstein clause uses integral vertices and that

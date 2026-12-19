@@ -31,11 +31,9 @@ def periodicWord (period : List ℕ) (r k : ℕ) : List ℕ :=
 private theorem periodic_product (period : List ℕ) (r k : ℕ) :
     wordProduct a H (periodicWord period r k) =
       wordProduct a H period ^ k * wordProduct a H (period.take r) := by
-  have h : wordProduct a H (List.replicate k period).flatten = wordProduct a H period ^ k := by
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [List.replicate_succ, List.flatten_cons, wordProduct_append, ih, pow_succ']
-  rw [periodicWord, wordProduct_append, h]
+  rw [periodicWord, wordProduct_append]
+  simp only [wordProduct, List.map_flatten, List.map_replicate, List.prod_flatten,
+    List.prod_replicate]
 
 private abbrev State (H : ℕ) := Fin (H + 1)
 
@@ -219,5 +217,60 @@ theorem coeff_periodicResidue_other (period : List ℕ) (r : Fin period.length) 
     coeff d (pathResidueSeries a H period r) = 0 ∧
       coeff d (cycleResidueSeries a H period r) = 0 := by
   simp [pathResidueSeries, cycleResidueSeries, coeff_clip, residue_coeff_other _ _ _ _ hd]
+
+/-- The actual ordered path and cycle word observations in a residue have rational
+edge-length series. The coefficient formula includes the minimum admissible length. -/
+theorem periodic_wordSeries_rational (period : List ℕ) (r : Fin period.length) :
+    let D := periodDenominator a H period
+    D.coeff 0 = 1 ∧
+      (∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * PowerSeries.mk
+        (fun d => if d % period.length = r.val ∧ 1 ≤ d then
+          ((initialWeight a H ᵥ* wordProduct a H
+            (periodicWord period r.val (d / period.length)) ⬝ᵥ
+              (fun _ => 1) : ℕ) : ℚ) else 0) = N) ∧
+      ∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * PowerSeries.mk
+        (fun d => if d % period.length = r.val ∧ 3 ≤ d then
+          ((trace (wordProduct a H (periodicWord period r.val (d / period.length))) : ℕ) : ℚ)
+          else 0) = N := by
+  have hp : pathResidueSeries a H period r = PowerSeries.mk
+      (fun d => if d % period.length = r.val ∧ 1 ≤ d then
+        ((initialWeight a H ᵥ* wordProduct a H
+          (periodicWord period r.val (d / period.length)) ⬝ᵥ
+            (fun _ => 1) : ℕ) : ℚ) else 0) := by
+    ext d
+    rw [coeff_mk]
+    by_cases h : d % period.length = r.val
+    · have hd : d = period.length * (d / period.length) + r.val := by
+        have := Nat.mod_add_div d period.length
+        omega
+      nth_rw 1 [hd]
+      rw [coeff_pathResidue]
+      simp [h, ← hd]
+    · have hd : ∀ k, d ≠ period.length * k + r.val := by
+        intro k hk
+        apply h
+        rw [hk, Nat.mul_add_mod, Nat.mod_eq_of_lt r.isLt]
+      rw [(coeff_periodicResidue_other period r hd).1]
+      simp [h]
+  have hc : cycleResidueSeries a H period r = PowerSeries.mk
+      (fun d => if d % period.length = r.val ∧ 3 ≤ d then
+        ((trace (wordProduct a H (periodicWord period r.val (d / period.length))) : ℕ) : ℚ)
+        else 0) := by
+    ext d
+    rw [coeff_mk]
+    by_cases h : d % period.length = r.val
+    · have hd : d = period.length * (d / period.length) + r.val := by
+        have := Nat.mod_add_div d period.length
+        omega
+      nth_rw 1 [hd]
+      rw [coeff_cycleResidue]
+      simp [h, ← hd]
+    · have hd : ∀ k, d ≠ period.length * k + r.val := by
+        intro k hk
+        apply h
+        rw [hk, Nat.mul_add_mod, Nat.mod_eq_of_lt r.isLt]
+      rw [(coeff_periodicResidue_other period r hd).2]
+      simp [h]
+  simpa only [← hp, ← hc] using periodic_residue_rational (a := a) (H := H) period r
 
 end D5.S3.Combinatorics.Geometry.AdjacentBlockPolytopes

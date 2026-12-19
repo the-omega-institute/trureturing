@@ -18,8 +18,8 @@ internal sealed class AlphabetTransferDocument : IScribeDocumentDefinition
                 "The coefficient sums the path observations of all words of that length. The common height bound and positive block size identify these observations with the path lattice counts."),
             Node("cycle", "Aggregate cycle coefficients", "coeff_alphabetCycleSeries",
                 "The coefficient sums the traces of all ordered products at that length, starting at three edges for labeled cycles."),
-            Node("rational", "Common denominator", "alphabet_path_cycle_rational",
-                "The finite transfer resolvent gives both series the determinant denominator of the aggregate matrix. Its constant term is one.")),
+            Node("rational", "Rationality of the finite-word sums", "alphabet_wordSeries_rational",
+                "For a finite family of row-column observations, the finite transfer resolvent and ordered-word sum give a common visible determinant denominator det(I−yA), with constant term one. Taking the initial weight and all-ones observation for paths or matching coordinate observations for traces gives the corresponding aggregate rationality. Cancellation may occur. Distinct letters with the same threshold retain their multiplicities.")),
         [DocumentEdge.Dependency.Create(GidRef.Create(
             "D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/PeriodicTransfer"))]));
 

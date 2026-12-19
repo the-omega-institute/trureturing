@@ -53,14 +53,16 @@ def polytope (g : Shape m) (b : Fin m → ℝ) (a : ℕ) : Set (Fin (m * a) → 
 
 theorem next_val (g : Shape m) (e : Fin m) :
     (next e).val = if e.val + 1 < m then e.val + 1 else 0 := by
-  have := e.neZero
-  unfold next
-  rw [finRotate_apply, Fin.add_def, Fin.val_one', Nat.mod_eq_of_lt (show 1 < m from g.two_le)]
-  change (e.val + 1) % m = _
-  have := e.isLt
-  by_cases h : e.val + 1 < m
-  · rw [ite_eq_left h, Nat.mod_eq_of_lt h]
-  · rw [ite_eq_right h, show e.val + 1 = m by omega, Nat.mod_self]
+  cases m with
+  | zero => omega
+  | succ n =>
+    unfold next
+    rw [coe_finRotate]
+    by_cases h : e = Fin.last n
+    · subst e
+      simp
+    · have hn : e.val < n := Fin.val_lt_last h
+      simp [h, show e.val + 1 < n + 1 by omega]
 
 private theorem next_ne (g : Shape m) (e : Fin m) : next e ≠ e := by
   intro h

@@ -130,16 +130,21 @@ theorem coeff_alphabetCycleSeries (a H : ℕ) (c : ι → ℕ) (n : ℕ) :
   simp [Matrix.mulVec_single, trace, Matrix.sum_apply, Nat.cast_sum]
   exact Finset.sum_comm
 
-/-- The aggregate path and labeled cycle series share the determinant denominator. -/
-theorem alphabet_path_cycle_rational (a H : ℕ) (c : ι → ℕ) :
+/-- The series of actual finite-word sums admits the aggregate determinant as a
+common denominator, for every finite family of row-column observations. -/
+theorem alphabet_wordSeries_rational (a H : ℕ) (c : ι → ℕ) (minLength : ℕ)
+    {J : Type*} [Fintype J] (u v : J → Fin (H + 1) → ℚ) :
     let D := alphabetDenominator a H c
-    D.coeff 0 = 1 ∧
-      (∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * alphabetPathSeries a H c = N) ∧
-      ∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * alphabetCycleSeries a H c = N := by
-  have hp := alphabet_series_rational a H c 1
-    (fun (_ : Unit) i => (initialWeight a H i : ℚ)) (fun _ _ => 1)
-  have hc := alphabet_series_rational a H c 3
-    (fun i : Fin (H + 1) => Pi.single i 1) (fun i => Pi.single i 1)
-  exact ⟨hp.1, hp.2, hc.2⟩
+    D.coeff 0 = 1 ∧ ∃ N : Polynomial ℚ, (D : PowerSeries ℚ) * PowerSeries.mk
+      (fun n => if n < minLength then 0 else
+        ∑ j, dotProduct (u j) (((Nat.castRingHom ℚ).mapMatrix
+          (∑ w : Fin n → ι, wordProduct a H (List.ofFn (c ∘ w)))).mulVec (v j))) = N := by
+  have h : alphabetSeries a H c minLength u v = PowerSeries.mk
+      (fun n => if n < minLength then 0 else
+        ∑ j, dotProduct (u j) (((Nat.castRingHom ℚ).mapMatrix
+          (∑ w : Fin n → ι, wordProduct a H (List.ofFn (c ∘ w)))).mulVec (v j))) := by
+    ext n
+    rw [coeff_mk, coeff_alphabetSeries]
+  simpa only [← h] using alphabet_series_rational a H c minLength u v
 
 end D5.S3.Combinatorics.Geometry.AdjacentBlockPolytopes

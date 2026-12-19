@@ -46,11 +46,11 @@ Lean statement: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTra
 
 The coefficient sums the traces of all ordered products at that length, starting at three edges for labeled cycles.
 
-**Theorem 1.4 (Common denominator).**
+**Theorem 1.4 (Rationality of the finite-word sums).**
 
-Lean statement: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.alphabet_path_cycle_rational`
+Lean statement: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.alphabet_wordSeries_rational`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.alphabet_path_cycle_rational` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.alphabet_wordSeries_rational` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -58,11 +58,11 @@ Lean statement: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTra
 
 *Commentary.*
 
-The finite transfer resolvent gives both series the determinant denominator of the aggregate matrix. Its constant term is one.
+For a finite family of row-column observations, the finite transfer resolvent and ordered-word sum give a common visible determinant denominator det(I−yA), with constant term one. Taking the initial weight and all-ones observation for paths or matching coordinate observations for traces gives the corresponding aggregate rationality. Cancellation may occur. Distinct letters with the same threshold retain their multiplicities.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.alphabet_path_cycle_rational`
+- Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.alphabet_wordSeries_rational`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.coeff_alphabetCycleSeries`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.coeff_alphabetPathSeries`
 - Truth anchor: `D5/S3/Combinatorics/Geometry/AdjacentBlockPolytopes/AlphabetTransfer.sum_wordProduct`
