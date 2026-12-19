@@ -4,7 +4,7 @@ authors: Pallabi Manna; Santanu Mandal; Fernando C. Tura
 year: 2026
 title: "The Spectral Theory of Threshold Graphs: A Survey"
 doi: null
-url: https://arxiv.org/pdf/2610.22838v1#page=18
+url: https://arxiv.org/pdf/2610.22838v1
 claim: "Conjecture 13.9 proposes an equivalence between unconditional integrality together with spectral determination on threshold graphs and the affine form M(G) = αL(G) + βJ + γI. Conjecture 13.6 proposes a cubic integrality condition and infinitely many integral four-run eccentricity spectra, including a specific printed triple."
 strata_touched:
   - D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraDegreeMatrixRefutation
@@ -43,7 +43,7 @@ predicting spectral determination. It is a separate question.
 
 ## Verified locator
 
-- arXiv v1, Section 13.4, Conjecture 13.9 (Master-identity criterion), p. 18. [Conjecture](https://arxiv.org/pdf/2610.22838v1#page=18)
+- arXiv v1, Section 13.4, Conjecture 13.9 (Master-identity criterion), PDF page 18. [Conjecture](https://arxiv.org/pdf/2610.22838v1#page=18)
 
 ## Four-run eccentricity integrality
 
@@ -53,7 +53,8 @@ For each pair of vertices the entry retains their shortest-path distance
 exactly when it equals the maximum of their eccentricities, and is zero
 otherwise. Conjecture 13.6 asserts a cubic condition for the remaining
 three runs, infinitely many solutions and the specific example (7,5,6)
-with arbitrary positive final run size. Both appear in §13.2 on printed p. 17.
+with arbitrary positive final run size. Both appear in §13.2 on PDF page 17.
+[PDF page 17](https://arxiv.org/pdf/2610.22838v1#page=17)
 
 For the positive creation pattern 0ᵃ1ᵇ0ᶜ1ᵗ, the three-run quotient is twice
 the matrix with rows (a−1,0,c), (0,0,c), (a,b,c−1). The characteristic

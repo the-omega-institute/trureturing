@@ -12,7 +12,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -54,7 +54,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -68,7 +68,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -82,11 +82,13 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
-Use the maximum-endpoint eccentricity matrix in arXiv:2610.22838v1, Section 13.2, printed p. 17, eccentricityMatrix(false,G). The final run is universal and has eccentricity one. Every earlier vertex has a nonneighbor in S₂ or S₁ even when one of those runs is a singleton. Its distance to that nonneighbor is two via the final clique. The final clique has zero cross entries with the earlier runs.
+Theorem 13.5 and Conjecture 13.6 are in Section 13.2 on PDF page 17 of arXiv:2610.22838v1. Use the maximum-endpoint eccentricity matrix eccentricityMatrix(false,G). The final run is universal and has eccentricity one. Every earlier vertex has a nonneighbor in S₂ or S₁ even when one of those runs is a singleton. Its distance to that nonneighbor is two via the final clique. The final clique has zero cross entries with the earlier runs.
+
+Positivity of each run gives four nonempty maximal creation runs. Dropping any one positivity condition admits a zero run. For run sizes n₁=a, n₂=b, n₃=c, n₄=t, the displayed product has degree 4+Σᵢ max(nᵢ−1,0) because natural subtraction truncates the exponents. The graph polynomial has degree Σᵢ nᵢ, so the displayed degree exceeds it by the number of empty runs. The splitting and integrality criteria here are stated on the positive four-run domain.
 
 For each run separate a representative coordinate from the other coordinates. The change of basis has determinant one, with incidence of the run representatives in the lower left block. Conjugating gives an upper triangular block matrix with the run-constant quotient and a local diagonal. The former is twice the displayed three-by-three matrix together with the final scalar t−1. The latter has entries −2, 0, −2, −1 with multiplicities a−1, b−1, c−1, t−1. Expanding the quotient determinant gives the characteristic polynomial above.
 
@@ -98,7 +100,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -112,7 +114,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -126,7 +128,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall c \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -140,7 +142,7 @@ $$\forall b \in \mathbb{N},\; \forall c \in \mathbb{N},\; \forall t \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -154,7 +156,7 @@ $$(\operatorname{printedTripleClaim}) \Leftrightarrow (\exists t \in \mathbb{N},
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -172,7 +174,7 @@ $$\neg \operatorname{printedTripleClaim}$$
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -180,17 +182,17 @@ For (7,5,6) the half-eigenvalue polynomial is y³−11y²−42y+180. Its reducti
 
 **Theorem 1.13 (An unbounded family of integral graphs).**
 
-$$\forall k \in \mathbb{N},\; (1 \leq k) \Rightarrow ((0 < 2 \cdot k^{2} - 1) \land ((0 < k^{2} \cdot (4 \cdot k^{2} - 1)) \land ((k \leq 2 \cdot k^{2} - 1) \land (\forall t \in \mathbb{N},\; (0 < t) \Rightarrow (\operatorname{integral}\left(2 \cdot k^{2} - 1, k^{2} \cdot (4 \cdot k^{2} - 1), 1, t\right))))))$$
+$$\forall k \in \mathbb{N},\; (1 \leq k) \Rightarrow ((0 < 2 \cdot k^{2} - 1) \land ((0 < k^{2} \cdot (4 \cdot k^{2} - 1)) \land ((k \leq 2 \cdot k^{2} - 1) \land ((\operatorname{cubic}\left(2 \cdot k^{2} - 1, k^{2} \cdot (4 \cdot k^{2} - 1), 1\right) = (X - \operatorname{C}\left(-((2 \cdot k^{2} - 1: \mathbb{Z})) - 1\right)) \cdot (X - \operatorname{C}\left((2 \cdot k^{2} - 1: \mathbb{Z}) - (k: \mathbb{Z})\right)) \cdot (X - \operatorname{C}\left((2 \cdot k^{2} - 1: \mathbb{Z}) + (k: \mathbb{Z})\right))) \land (\forall t \in \mathbb{N},\; (0 < t) \Rightarrow (\operatorname{integral}\left(2 \cdot k^{2} - 1, k^{2} \cdot (4 \cdot k^{2} - 1), 1, t\right)))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraThresholdIntegrality.infinite_family` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
-For k≥1 set a=2k²−1, b=k²(4k²−1), c=1. Substitution into the cubic gives the three integer roots −a−1, a−k, a+k. At k=1 these are −2, 0, 2 for the triple (1,3,1). At k=0 both a and b are zero in natural arithmetic, so the positivity threshold is sharp. The first run grows without bound, so infinitely many positive triples work for every positive final run.
+For k≥1 set a=2k²−1, b=k²(4k²−1), c=1. The displayed cubic identity gives the three integer roots −a−1, a−k, a+k with multiplicity. At k=1 these are −2, 0, 2 for the triple (1,3,1). At k=0 both a and b are zero in natural arithmetic, so the positivity threshold is sharp. The first run is at least k, so infinitely many positive triples work for every positive final run.
 
 ## References
 
