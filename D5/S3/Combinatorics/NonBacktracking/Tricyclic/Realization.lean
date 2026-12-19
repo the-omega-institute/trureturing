@@ -518,6 +518,36 @@ theorem strand_step (hx : AdmissibleLengths c x) (a : RealizedState c x)
     exact (reverse_spec c a.1).2.1
       ((congrArg Sigma.fst ((strandLabel hx).injective h)).symm)
 
+/-- Inside a strand there is exactly one legal successor, advancing one position. -/
+theorem strand_internal_legal (hx : AdmissibleLengths c x) (a b : RealizedState c x)
+    (ha : a.2.val + 1 < dartLength c x a.1) :
+    ((strandLabel hx a).snd = (strandLabel hx b).fst ∧
+      strandLabel hx b ≠ (strandLabel hx a).symm) ↔
+      b = ⟨a.1, ⟨a.2.val+1, ha⟩⟩ := by
+  classical
+  let G := realization c x hx
+  let next : RealizedState c x := ⟨a.1, ⟨a.2.val+1, ha⟩⟩
+  obtain ⟨hdeg, hnext⟩ := strand_step hx a ha
+  let out : Finset G.Dart := {z | z.fst = (strandLabel hx a).snd}
+  have hcard : out.card = 2 :=
+    (G.dart_fst_fiber_card_eq_degree (strandLabel hx a).snd).trans hdeg
+  have hrev : (strandLabel hx a).symm ∈ out :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩
+  have hle : (out.erase (strandLabel hx a).symm).card ≤ 1 := by
+    have h := Finset.card_erase_add_one hrev
+    omega
+  constructor
+  · intro hb
+    apply (strandLabel hx).injective
+    have hbmem : strandLabel hx b ∈ out.erase (strandLabel hx a).symm :=
+      Finset.mem_erase.mpr ⟨hb.2, by simp [out, hb.1]⟩
+    have hnmem : strandLabel hx next ∈ out.erase (strandLabel hx a).symm :=
+      Finset.mem_erase.mpr ⟨hnext.2, by simp [out, hnext.1, next]⟩
+    exact Finset.card_le_one_iff.mp hle hbmem hnmem
+  · intro hb
+    subst b
+    exact hnext
+
 /-- At the branch endpoint the allowed successors are exactly the core's legal darts. -/
 theorem strand_terminal_legal (hx : AdmissibleLengths c x) (a b : RealizedState c x)
     (ha : ¬ a.2.val + 1 < dartLength c x a.1) :
