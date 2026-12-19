@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointSurvivalReadout.joint_
 
 *Commentary.*
 
-Let P and Q be finite measures on positive times and let pi couple them. The readouts F and G are measurable and have finite first absolute moments. The paired signed transport theorem gives a single target profile k for a source profile h of zero signed mass. It preserves the absolute cap and gives separate upper bounds on the positive and negative part masses.
+Let P and Q be finite measures on positive times and let pi couple them. The readouts F and G are integrable on their respective marginals. The paired signed transport theorem gives a single target profile k for a source profile h of zero signed mass. It preserves the absolute cap and gives separate upper bounds on the positive and negative part masses.
 
-The two strict threshold indicators disagree on the half-open interval from min(F(w), G(v)) to max(F(w), G(v)). Its length is |F(w) − G(v)|. Integrating the paired difference over thresholds bounds the change in the integrated absolute tail by D, the cap times the pi integral of this length. The finite first moments and zero signed mass make each tail integrable. The same k controls every nonnegative survival threshold with bound C, the cap times the pi integral of |w − v|/max(w,v).
+The two strict threshold indicators disagree on the half-open interval from min(F(w), G(v)) to max(F(w), G(v)). Its length is |F(w) − G(v)|. Integrating the absolute pointwise difference over thresholds bounds the change in the integrated absolute tail. Both differences are bounded by D, the cap times the pi integral of the interval length. The finite first moments and zero signed mass make each tail integrable. The same k controls every nonnegative survival threshold with bound C, the cap times the pi integral of |w − v|/max(w,v).
 
 **Theorem 1.2 (Comparison with enlarged survival tolerance).**
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointSurvivalReadout.shifte
 
 *Commentary.*
 
-For each measure, take the supremum of the integrated absolute signed tail over the capped zero-mass profiles with the stated part budgets and survival norm at most epsilon. If both feasible sets are nonempty, either supremum at epsilon is at most the other at epsilon + C plus D. The reverse inequality uses the coupling with its coordinates exchanged.
+For each measure, take the supremum of the integrated absolute signed tail over the capped zero-mass profiles with the stated part budgets and survival norm at most epsilon. Nonnegative budgets and tolerance admit the zero profile on both measures. Either supremum at epsilon is at most the other at epsilon + C plus D. The reverse inequality uses the coupling with its coordinates exchanged.
 
 **Theorem 1.3 (Comparison at the same positive tolerance).**
 

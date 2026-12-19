@@ -25,30 +25,30 @@ private def rejected : Realization SignatureForCap :=
 
 private abbrev jointArena : Arena where
   signature := SignatureForCap
-  Law O := ∀ (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFiniteMeasure Q]
+  Law O := ∀ (P Q : Measure ℝ) [IsFiniteMeasure P]
     (π : Measure (ℝ × ℝ)) (hπ : CostTransport.IsCoupling π P Q)
     (hsP : ∀ᵐ w ∂P, 0 < w) (hsQ : ∀ᵐ w ∂Q, 0 < w)
-    (h F G : ℝ → ℝ) (hh : AEMeasurable h P) (hF : Measurable F) (hG : Measurable G)
+    (h F G : ℝ → ℝ) (hh : AEMeasurable h P)
     (hFi : Integrable F P) (hGi : Integrable G Q) (Δ : ℝ≥0)
     (hcap : ∀ᵐ w ∂P, |h w| ≤ Δ) (hzero : ∫ w, h w ∂P = 0),
     ∃ k : ℝ → ℝ, Measurable k ∧ (∀ᵐ v ∂Q, |k v| ≤ Δ) ∧ (∫ v, k v ∂Q) = 0 ∧
       (∫ v, max (k v) 0 ∂Q) ≤ (∫ w, max (h w) 0 ∂P) ∧
       (∫ v, max (-k v) 0 ∂Q) ≤ (∫ w, max (-h w) 0 ∂P) ∧
       Integrable (tail P h F) ∧ Integrable (tail Q k G) ∧
+      (∫ r, |tail P h F r - tail Q k G r|) ≤ (Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       |tailNorm P h F - tailNorm Q k G| ≤ (O.readout () () Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π ∧
       ∀ t, 0 ≤ t → |correction P h t - correction Q k t| ≤
         (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
 
 private abbrev shiftedArena : Arena where
   signature := SignatureForCap
-  Law O := ∀ (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFiniteMeasure Q]
+  Law O := ∀ (P Q : Measure ℝ) [IsFiniteMeasure P]
     (π : Measure (ℝ × ℝ)) (_hπ : CostTransport.IsCoupling π P Q)
     (_hsP : ∀ᵐ w ∂P, 0 < w) (_hsQ : ∀ᵐ w ∂Q, 0 < w)
-    (F G : ℝ → ℝ) (_hF : Measurable F) (_hG : Measurable G)
+    (F G : ℝ → ℝ)
     (_hFi : Integrable F P) (_hGi : Integrable G Q)
     (Δ : ℝ≥0) (pos neg ε : ℝ)
-    (_hfP : (admissible P Δ pos neg ε).Nonempty)
-    (_hfQ : (admissible Q Δ pos neg ε).Nonempty),
+    (_hp : 0 ≤ pos) (_hn : 0 ≤ neg) (_he : 0 ≤ ε),
     let C := (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
     let D := (O.readout () () Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π
     value P F Δ pos neg ε ≤ value Q G Δ pos neg (ε+C) + D ∧
@@ -56,14 +56,13 @@ private abbrev shiftedArena : Arena where
 
 private abbrev sameArena : Arena where
   signature := SignatureForCap
-  Law O := ∀ (P Q : Measure ℝ) [IsFiniteMeasure P] [IsFiniteMeasure Q]
+  Law O := ∀ (P Q : Measure ℝ) [IsFiniteMeasure P]
     (π : Measure (ℝ × ℝ)) (_hπ : CostTransport.IsCoupling π P Q)
     (_hsP : ∀ᵐ w ∂P, 0 < w) (_hsQ : ∀ᵐ w ∂Q, 0 < w)
-    (F G : ℝ → ℝ) (_hF : Measurable F) (_hG : Measurable G)
+    (F G : ℝ → ℝ)
     (_hFi : Integrable F P) (_hGi : Integrable G Q)
     (Δ : ℝ≥0) (pos neg ε : ℝ) (_hε : 0 < ε)
-    (_hfP : (admissible P Δ pos neg ε).Nonempty)
-    (_hfQ : (admissible Q Δ pos neg ε).Nonempty),
+    (_hp : 0 ≤ pos) (_hn : 0 ≤ neg),
     let C := (Δ : ℝ) * ∫ z, |z.1-z.2| / max z.1 z.2 ∂π
     let D := (O.readout () () Δ : ℝ) * ∫ z, |F z.1 - G z.2| ∂π
     let M := (Δ : ℝ) * max (∫ w, |F w| ∂P) (∫ v, |G v| ∂Q)
@@ -89,8 +88,6 @@ private theorem int_μ (f : ℝ → ℝ) : (∫ w, f w ∂μ) = f 1 + f 2 := by
 
 private theorem prof_meas : Measurable profile :=
   measurable_const.ite (measurableSet_singleton 2) measurable_const
-
-private theorem read_meas : Measurable readout := measurable_id.sub_const 1
 
 private theorem read_int : Integrable readout μ := by
   unfold μ
@@ -178,17 +175,17 @@ private theorem rejected_readout (cap : ℝ≥0) : rejected.readout () () cap = 
 
 private theorem joint_rejected : ¬ jointArena.Law rejected := by
   intro law
-  obtain ⟨k, _, _, hk, _, _, _, _, hbound, _⟩ :=
+  obtain ⟨k, _, _, hk, _, _, _, _, _, hbound, _⟩ :=
     law μ μ diagonal diagonal_coupling μ_pos μ_pos profile readout (fun _ => 0)
-      prof_meas.aemeasurable read_meas measurable_const read_int (integrable_const 0)
+      prof_meas.aemeasurable read_int (integrable_const 0)
       1 profile_cap profile_mass
   norm_num [rejected_readout, source_norm profile profile_mass, profile, target_norm k hk] at hbound
 
 private theorem shifted_rejected : ¬ shiftedArena.Law rejected := by
   intro law
   have hc := law μ μ diagonal diagonal_coupling μ_pos μ_pos readout (fun _ => 0)
-    read_meas measurable_const read_int (integrable_const 0) 1 1 1 1
-    ⟨profile, source_admissible⟩ ⟨profile, source_admissible⟩
+    read_int (integrable_const 0) 1 1 1 1
+    zero_le_one zero_le_one zero_le_one
   have hb := hc.1
   norm_num [rejected_readout, survival_cost_zero, target_value] at hb
   linarith [source_value]
@@ -196,8 +193,8 @@ private theorem shifted_rejected : ¬ shiftedArena.Law rejected := by
 private theorem same_rejected : ¬ sameArena.Law rejected := by
   intro law
   have hb := law μ μ diagonal diagonal_coupling μ_pos μ_pos readout (fun _ => 0)
-    read_meas measurable_const read_int (integrable_const 0) 1 1 1 1 zero_lt_one
-    ⟨profile, source_admissible⟩ ⟨profile, source_admissible⟩
+    read_int (integrable_const 0) 1 1 1 1 zero_lt_one
+    zero_le_one zero_le_one
   norm_num [rejected_readout, survival_cost_zero, target_value] at hb
   linarith [source_value]
 
@@ -235,10 +232,10 @@ def jointAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg",
-        "body", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg",
-        "arg", "fn", "arg", "arg"]
-      stateBinder := 16
+        "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "arg",
+        "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg", "arg", "fn",
+        "arg", "arg"]
+      stateBinder := 13
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -280,9 +277,9 @@ def shiftedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "value", "fn", "arg", "arg"]
-      stateBinder := 14
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value",
+        "fn", "arg", "arg"]
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -324,9 +321,9 @@ def sameAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "value", "fn", "arg", "arg"]
-      stateBinder := 14
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value",
+        "fn", "arg", "arg"]
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
