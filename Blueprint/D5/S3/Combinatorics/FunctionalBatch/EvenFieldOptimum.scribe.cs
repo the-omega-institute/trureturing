@@ -54,7 +54,7 @@ internal sealed class FunctionalBatchEvenFieldOptimumDocument : IScribeDocumentD
     private static Formula Ex(string name, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), type, body);
     private static Formula Add(Formula a, Formula b) => Seq(a, Plus, b);
-    private static Formula Times(Formula a, Formula b) => Seq(a, Cdot, b);
+    private static Formula Times(Formula a, Formula b) => Seq(a, Sp, Cdot, Sp, b);
     private static Formula Diff(Formula a, Formula b) => Seq(a, Minus, b);
     private static Formula Pow(Formula a, Formula b) => new Formula.Power(a, b);
     private static Formula Arrow(Formula a, Formula b) => new Formula.TypeArrow(a, b);
