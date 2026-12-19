@@ -24,6 +24,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/LevitMandrescuRollerCoast
 
 For every positive q and each permutation of the inclusive interval from ceiling(2q/3) to q, a finite graph with at least two vertices has independence number q and realizes the permuted strict coefficient order. The graph and each one-vertex deletion are well-covered and have independence number q. Each vertex of the original graph has a neighbor.
 
+The condition q > 0 is necessary. Every singleton in a simple graph is independent, so a simple graph with at least two vertices has independence number at least one. [Levit–Mandrescu, arXiv:1612.03736v1, p. 2](https://arxiv.org/pdf/1612.03736v1#page=2)
+
 In the Cutler–Pebody compatibility graph, a vertex in part a is a table on the k-element subsets that omit a. Vertices in distinct parts are adjacent when their tables agree on the common inputs. Gluing a clique's entries and extending the resulting table gives a clique on all q parts. For i specified parts the missing inputs are the k-element subsets containing all i parts. Their number is binomial(q−i, k−i) for i at most k and zero for i greater than k. Each assignment on the remaining inputs gives exactly one clique on those parts.
 
 The complements of these blocks are well-covered. Join the required numbers of copies and replace each vertex of the join by a two-vertex clique. Projection preserves the size of every independent set. Every fiber still has a representative after a single deletion, so maximality in the original graph or a deletion is equivalent to maximality of the projection. Each independent i-set in the join has exactly 2^i lifts to the full dilation.
