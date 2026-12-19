@@ -15,6 +15,10 @@ triage: anchor
 
 # On the Atomicity of Exponential Puiseux Algebras
 
+## Verified locator
+
+DOI 10.48550/arXiv.2612.21246. The version record is https://arxiv.org/abs/2612.21246v1.
+
 The cited version is arXiv:2612.21246v1, dated 13 December 2026. [Versioned source](https://arxiv.org/pdf/2612.21246v1)
 
 - Section 1 takes monoids to be commutative and cancellative, with an identity. It defines reduced monoids by trivial units, atomic elements as units or finite products of atoms, and BF for a nonzero nonunit as a bound on every product of nonunits equal to that element. [Pages 1–2](https://arxiv.org/pdf/2612.21246v1#page=2)
