@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Geometry.FiniteGeometry.LocatingColoring.Pencils
+public import D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 
@@ -23,15 +24,7 @@ set_option autoImplicit false
 namespace D5.S3.Geometry.FiniteGeometry.LocatingColoring
 
 open Configuration Configuration.ProjectivePlane SimpleGraph
-
-/-- The Levi graph of a point-line configuration. -/
-@[expose] def incidenceGraph (P L : Type*) [Membership P L] : SimpleGraph (P ⊕ L) where
-  Adj
-    | .inl p, .inr l => p ∈ l
-    | .inr l, .inl p => p ∈ l
-    | _, _ => False
-  symm := ⟨by rintro (p | l) (q | m) <;> exact id⟩
-  loopless := ⟨by rintro (p | l) <;> exact id⟩
+open D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 
 variable {V A : Type*} {G : SimpleGraph V}
 
@@ -117,29 +110,6 @@ section Plane
 
 variable {P L : Type*} [Membership P L] [ProjectivePlane P L]
 
-/-- A projective plane's incidence graph is connected via joining lines
-and intersection points. -/
-theorem incidence_connected : (incidenceGraph P L).Connected := by
-  classical
-  obtain ⟨_, p, _, _, l, _, _, _, _, hp, _, _⟩ :=
-    ProjectivePlane.exists_config (P := P) (L := L)
-  apply (connected_iff_exists_forall_reachable (G := incidenceGraph P L)).mpr
-  refine ⟨Sum.inl p, ?_⟩
-  rintro (x | m)
-  · by_cases h : p = x
-    · subst x
-      exact Reachable.refl _
-    · obtain ⟨n, ⟨hpn, hxn⟩, _⟩ := HasLines.existsUnique_line P L p x h
-      exact (Adj.reachable (G := incidenceGraph P L) (u := Sum.inl p) (v := Sum.inr n)
-        hpn).trans (Adj.reachable (G := incidenceGraph P L) (v := Sum.inl x) hxn)
-  · have hr : (incidenceGraph P L).Reachable (Sum.inl p) (Sum.inr l) :=
-      Adj.reachable (G := incidenceGraph P L) hp
-    by_cases h : l = m
-    · exact h ▸ hr
-    · obtain ⟨x, ⟨hxl, hxm⟩, _⟩ := HasPoints.existsUnique_point P L l m h
-      exact hr.trans ((Adj.reachable (G := incidenceGraph P L) (u := Sum.inr l) (v := Sum.inl x)
-        hxl).trans (Adj.reachable (G := incidenceGraph P L) (v := Sum.inr m) hxm))
-
 private def sideColoring {A : Type*} (cp : P → A) (cl : L → A) :
     (incidenceGraph P L).Coloring (A ⊕ A) :=
   Coloring.mk (Sum.map cp cl) (by
@@ -224,11 +194,10 @@ theorem exists_locating_coloring {P L : Type*} [Membership P L] [ProjectivePlane
     have hle := Nat.pow_log_le_self 2 (show q ≠ 0 by omega)
     omega
   have hc : 4 * h + 1 ≤ q + 1 := by omega
-  have hs : h ≤ q := by omega
   have hw : q + 1 ≤ 2 ^ h := Nat.le_pow_clog (by decide) _
-  obtain ⟨cl, hcl⟩ := exists_injective_lineColorProfile hc hs hw
+  obtain ⟨cl, hcl⟩ := exists_injective_lineColorProfile hc hw
   obtain ⟨cp, hcp⟩ := exists_injective_lineColorProfile (P := Dual L) (L := Dual P)
-    (by rwa [ProjectivePlane.Dual.order]) (by rwa [ProjectivePlane.Dual.order])
+    (by rwa [ProjectivePlane.Dual.order])
     (by rwa [ProjectivePlane.Dual.order])
   let C := sideColoring cp cl
   have hnl := sideColoring_neighborLocating hcl hcp

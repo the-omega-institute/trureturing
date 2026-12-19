@@ -16,8 +16,6 @@ internal sealed class IncidenceColoringDocument : IScribeDocumentDefinition
         "A single proper coloring improves the two upper bounds from order 33 onwards.",
         H("Locating colorings of finite projective planes"),
         Blocks(
-            Definition("incidenceGraph", "The incidence graph",
-                "For point and line types with a membership relation, take their disjoint sum as vertices. A point and a line are adjacent exactly when incident. Each side is independent."),
             Definition("neighborColors", "Neighbor colors",
                 "Given a proper coloring C and a vertex v, collect exactly the labels of vertices adjacent to v."),
             Definition("NeighborLocating", "Neighbor-locating predicate",
@@ -29,9 +27,6 @@ internal sealed class IncidenceColoringDocument : IScribeDocumentDefinition
             Theorem("locating_of_neighborLocating", "Neighbor colors distinguish distances",
                 Transfer(),
                 "In a finite connected graph a color present in just one neighbor profile is occupied. Properness excludes the common vertex color. The minimum distance is one on the side that sees the color and greater than one on the other."),
-            Theorem("incidence_connected", "Connectivity of the incidence graph",
-                Connected(),
-                "Joining lines connect pairs of points and intersection points connect pairs of lines. One incidence edge joins the two sides."),
             Theorem("exists_locating_coloring", "The two bounds at an explicit order",
                 BoundsStatement(),
                 "Use the one-sided colorings on the plane and its dual. The two disjoint palettes give a proper coloring, and the incident color profiles distinguish pairs on each side. The distance test follows by connectivity. The count uses the nonempty color classes. At order 256 and above the final two inequalities give the registered bound and its strict improvement on 2q."))));
@@ -66,12 +61,6 @@ internal sealed class IncidenceColoringDocument : IScribeDocumentDefinition
             Bind(Graph, Call("SimpleGraph", Vertex)), Sp, Bind(Color, Call("Coloring", Graph, Label)), Comma, Sp,
             Call("Connected", Graph), Sp, Rightarrow, Sp, Call("NeighborLocating", Color), Sp, Rightarrow, Sp,
             Call("Locating", Color));
-
-    private static Formula Connected()
-    {
-        Formula p = V("P"), l = V("L");
-        return Seq(Forall, Sp, Plane(p, l), Comma, Sp, Call("Connected", Call("incidenceGraph", p, l)));
-    }
 
     private static Formula BoundsStatement()
     {

@@ -22,6 +22,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Geometry.FiniteGeometry.LocatingColoring
 
+open D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 open Configuration Configuration.ProjectivePlane SimpleGraph Projectivization
 open scoped LinearAlgebra.Projectivization
 

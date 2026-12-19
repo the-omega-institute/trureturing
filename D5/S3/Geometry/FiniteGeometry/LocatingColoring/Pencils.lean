@@ -168,7 +168,7 @@ private theorem exists_primary [Fintype P] [Finite L] {k : ℕ} (B : L)
 /-- Primary pencil markers separate pairs involving an off-base point.
 Binary words on the pencils without primary markers separate the base points. -/
 theorem exists_injective_lineColorProfile [Finite P] [Finite L] {h : ℕ}
-    (hcenters : 4 * h + 1 ≤ order P L + 1) (hpencil : h ≤ order P L)
+    (hcenters : 4 * h + 1 ≤ order P L + 1)
     (hwords : order P L + 1 ≤ 2 ^ h) :
     ∃ color : L → Option (Fin (4 * h + 1) ⊕ Fin h),
       Injective (lineColorProfile (P := P) color) := by
@@ -200,7 +200,7 @@ theorem exists_injective_lineColorProfile [Finite P] [Finite L] {h : ℕ}
   have pickExists (z : Base) : Nonempty (Fin h ↪ {l : L // z.val ∈ l ∧ l ≠ B}) := by
     apply Function.Embedding.nonempty_of_card_le
     rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, pencil_card B z]
-    exact hpencil
+    omega
   let pick (z : Base) := (pickExists z).some
   let active (z : Base) : Prop := ∃ i, primary B b ω i z.val
   let marked (l : L) : Fin (4 * h + 1) ⊕ Fin h → Prop

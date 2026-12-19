@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Geometry.FiniteGeometry.LocatingColoring.Incidence
+import D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 import Reg.Support.DependentFamily
 import Mathlib.Algebra.Field.ZMod
 
 /-! A dependent-family observation of connectivity on the point-line carrier. -/
 
-namespace Reg.D5.S3.Geometry.FiniteGeometry.LocatingColoring.Incidence
+namespace Reg.D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Geometry.FiniteGeometry.LocatingColoring
+open _root_.D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 open Configuration SimpleGraph
 open scoped LinearAlgebra.Projectivization
 
@@ -102,9 +102,9 @@ def connectedRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@incidence_connected.{u,v}) (Realization connectedSignature.{u,v}) Unit Unit := {
   unitName :=
-    `D5.S3.Geometry.FiniteGeometry.LocatingColoring.incidence_connected.__information_unit
+    `D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence.incidence_connected.__information_unit
   realizationName :=
-    `Reg.D5.S3.Geometry.FiniteGeometry.LocatingColoring.Incidence.connectedEvidence
+    `Reg.D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence.connectedEvidence
   realizationSource := none
   generated := false
   arena := .source ⟨connectedArena⟩
@@ -120,7 +120,7 @@ def connectedRegistration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Geometry.FiniteGeometry.LocatingColoring.Incidence
+    owner := `D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -135,4 +135,4 @@ def connectedRegistration :
 
 end
 
-end Reg.D5.S3.Geometry.FiniteGeometry.LocatingColoring.Incidence
+end Reg.D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence

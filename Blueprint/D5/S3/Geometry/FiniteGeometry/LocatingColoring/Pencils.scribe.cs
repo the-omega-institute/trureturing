@@ -26,7 +26,7 @@ internal sealed class PencilsDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("The palette A has 4h+1 primary labels, h auxiliary labels, and one fallback. All points on a common base line are possible pencil centers. The non-base lines in different pencils are disjoint.")),
                     Paragraph(Text("Blázsik and Nagy use pencils on the two sides of a projective plane in Theorem 1.6 and §3. Here one side is colored by a separate finite count. For each pair whose first point is off the base, at least 4h selected pencil lines through it miss the second point. A colliding assignment is determined by its restriction to the complement of those lines. The second point sees no omitted line, so its profile determines the omitted bits. There are fewer than 2^(4h) ordered pairs and at most a 2^(-4h) fraction of assignments per pair.")),
-                    Paragraph(Text("A base point seeing a primary label sees a private one. In every pencil without a primary label, reserve h distinct lines for that center's binary word. All primary observations survive and the auxiliary observations distinguish the remaining base points."))),
+                    Paragraph(Text("A base point seeing a primary label sees a private one. In every pencil without a primary label, reserve h distinct lines for that center's binary word. The center bound also implies h ≤ q, so each pencil has enough non-base lines. All primary observations survive and the auxiliary observations distinguish the remaining base points."))),
                 DescribeRole.Theorem))));
 
     private static Formula V(string name) => F.Id(name);
@@ -50,7 +50,7 @@ internal sealed class PencilsDocument : IScribeDocumentDefinition
             Seq(Amp, Call("let", q, Call("order", p, l)), Comma, Sp,
                 Call("let", a, Call("Option", sum)), Comma),
             Seq(Amp, AtMost(PlusOne(Mul(D(4), h)), PlusOne(q)), Sp, Rightarrow, Sp,
-                AtMost(h, q), Sp, Rightarrow, Sp, AtMost(PlusOne(q), new Formula.Power(D(2), h)),
+                AtMost(PlusOne(q), new Formula.Power(D(2), h)),
                 Sp, Rightarrow),
             Seq(Amp, Exists, Sp, Bind(f, new Formula.TypeArrow(l, a)), Comma, Sp,
                 Call("Injective", Call("lineColorProfile", f)))
