@@ -96,7 +96,9 @@ theorem quadratic_eq_real_dart_numerator (c : Core) (x : Edge c → ℕ) :
     ((W c (fun e => x e) : ℚ) : ℝ) - (↑(∑ a, dartLength c x a) : ℝ) / 2 =
       (∑ a, (dartLength c x a : ℝ) * ((dartLength c x a : ℝ) - 1) / 2) +
         (∑ a : Dart c, ∑ b : Dart c, (dartLength c x a : ℝ) * (dartLength c x b : ℝ) *
-          resistance (((fundamental c).map (Rat.castHom ℝ))⁻¹) a b) / 2 := by
+          resistance ((1 - (transition c).map (Rat.castHom ℝ) +
+            Matrix.of (fun _ _ => (1 : ℝ) / (Fintype.card (Dart c) : ℝ)))⁻¹) a b) / 2 := by
+  rw [← fundamental_cast]
   have hcast (a b : Dart c) :
       ((resistance (inverseWitness c) a b : ℚ) : ℝ) =
         resistance (((fundamental c).map (Rat.castHom ℝ))⁻¹) a b := by

@@ -20,6 +20,13 @@ namespace D5.S3.Combinatorics.NonBacktracking.Tricyclic
 open scoped BigOperators
 open Matrix
 
+/-- Reversal exchanges orientations of one edge, including for loops. -/
+theorem reverse_spec (c : Core) (a : Dart c) :
+    reverse c (reverse c a) = a ∧ reverse c a ≠ a ∧
+      dartEdge c (reverse c a) = dartEdge c a ∧ head c (reverse c a) = tail c a := by
+  revert a
+  fin_cases c <;> decide +kernel
+
 /-- The core transition over the real numbers, for use in the expanded chain. -/
 noncomputable def transitionReal (c : Core) : Matrix (Dart c) (Dart c) ℝ :=
   (transition c).map (Rat.castHom ℝ)
