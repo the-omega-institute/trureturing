@@ -11,7 +11,7 @@ internal sealed class PhysicalSchurGuardDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_physical_iff_guard"),
                 H("A positive raw minor and the cleared residual exactly certify actual complex spinors"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Start with raw entries and real diagonals a,c at two anchors; their squared minor must be positive. The cleared Schur identity is necessary by the literal two-column Lagrange identity and sufficient by explicitly rebuilding a pair of complex coordinates for each ray. The test itself has neither division nor roots. Only the realizing witness uses square roots. Orthogonal anchors are allowed."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Start with raw entries and real diagonals a,c at two anchors. The first diagonal a and the raw principal minor a c minus the squared modulus of the cross entry must both be positive. The cleared Schur identity is necessary by the literal two-column Lagrange identity and sufficient by explicitly rebuilding a pair of complex coordinates for each ray. The test itself has neither division nor roots. Only the realizing witness uses square roots. Orthogonal anchors are allowed."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rt-physical-schur-complement-only"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/PhysicalSchurGuard.raw_guard_iff_complement"),
                 H("A Hermitian raw target needs only the complementary residual block"),

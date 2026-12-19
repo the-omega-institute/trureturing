@@ -119,26 +119,6 @@ theorem pivot_transport (A J : Fin 3 → Spinor) :
   rw [mixed_physical, mixed_physical]
   ring
 
-/-- No exact fixed-Gram multiplier exceeds one when the pivot maximizes the
-principal minor. This is not an estimate for errors in the Gram. -/
-theorem pivot_noAmplification (A J : Fin 3 → Spinor)
-    (hmax : (mixed (rayPanel J) (rayPanel J)).det ≤
-      (mixed (rayPanel A) (rayPanel A)).det) :
-    |(mixed (rayPanel A) (rayPanel J)).det| ≤
-      (mixed (rayPanel A) (rayPanel A)).det := by
-  simp only [mixed_physical] at *
-  rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 16)]
-  have hs : |triangleIm J| ≤ |triangleIm A| := by
-    by_contra! h
-    nlinarith only [hmax, mul_pos (sub_pos.mpr h)
-      (add_pos_of_pos_of_nonneg (lt_of_le_of_lt (abs_nonneg _) h) (abs_nonneg (triangleIm A))),
-      sq_abs (triangleIm A), sq_abs (triangleIm J)]
-  calc
-    16 * |triangleIm A| * |triangleIm J| ≤
-        16 * |triangleIm A| * |triangleIm A| :=
-      mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) (abs_nonneg _))
-    _ = 16 * triangleIm A * triangleIm A := by nlinarith only [sq_abs (triangleIm A)]
-
 /-- If the maximal principal determinant vanishes, this trial triangle
 has no imaginary phase. No oriented pivot measurement is needed. -/
 theorem planar_noOrientation (A J : Fin 3 → Spinor)
