@@ -84,17 +84,19 @@ theorem trace_jet_norm_row
     (hT : s 1 = (p : ZMod (p^2))*(t : ZMod (p^2)))
     (hTrace : (t : ZMod p) = dividedTrace ((w : DualNumber (ZMod p))-1)) :
     (n : ZMod p) = cal * (k : ZMod p) := by
+  have hm : TrivSqZeroExt.inl cal * (DualNumber.eps : DualNumber (ZMod p)) = TrivSqZeroExt.inr cal := by
+    change TrivSqZeroExt.inl cal * TrivSqZeroExt.inr 1 = TrivSqZeroExt.inr cal
+    rw [TrivSqZeroExt.inl_mul_inr, smul_eq_mul, mul_one]
   have hjet' : (∏ j ∈ J, f j ^ coef j) =
       (jetUnit (TrivSqZeroExt.inl cal * (DualNumber.eps : DualNumber (ZMod p)))
-        (by simp))^k := by
-    have hmul : TrivSqZeroExt.inl cal * (DualNumber.eps : DualNumber (ZMod p)) = TrivSqZeroExt.inr cal := by
-      apply TrivSqZeroExt.ext <;> simp [DualNumber.eps, DualNumber.snd_mul]
-    simpa only [hmul] using hjet
+        (by rw [hm]; exact TrivSqZeroExt.inr_mul_inr _ _ _))^k := by
+    simpa only [hm] using hjet
   have hw := reflection_unit_readout (DualNumber.eps : DualNumber (ZMod p))
     (TrivSqZeroExt.inl cal) (by simp) k J coef w f hf haug hjet'
   rw [hw] at hTrace
   simp only [dividedTrace, DualNumber.snd_mul, TrivSqZeroExt.fst_mul,
-    TrivSqZeroExt.fst_intCast, TrivSqZeroExt.snd_intCast, TrivSqZeroExt.fst_inl,
+    TrivSqZeroExt.fst_intCast, TrivSqZeroExt.snd_intCast, TrivSqZeroExt.fst_neg,
+    TrivSqZeroExt.snd_neg, TrivSqZeroExt.fst_inl,
     TrivSqZeroExt.snd_inl, DualNumber.fst_eps, DualNumber.snd_eps, Int.cast_neg,
     mul_zero, zero_mul, mul_one, add_zero, zero_add] at hTrace
   have h := ReflectionTraceRow.translated_norm_eq_neg_trace p Fact.out hp3 e s
