@@ -15,8 +15,8 @@ internal sealed class CartesianEdgeVolumeDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cfmp-cartesian-edge-sheet-inverse"),
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CartesianEdgeVolume.future_sheet_parameterization"),
                 H("The future unit sheet has an exact axial inverse"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(CylindricalChart),
-                Blocks(Paragraph(Text("At any point (T,S,x,y) of Lorentz norm −1 and T>0, the unique axial parameter is log((T+S)/a). Both normal coordinates are literal components, including at x=y=0."))),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(CylindricalChart),
+                Blocks(Paragraph(Text("At any point (T,S,x,y) of Lorentz norm −1 and T>0, the unique axial parameter is log((T+S)/a). Both normal coordinates are literal components, including at x=y=0. The cited boost and rotation supply the underlying cylindrical chart."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cfmp-cartesian-edge-unit-density"),
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CartesianEdgeVolume.actual_gram_det_one"),
@@ -28,7 +28,7 @@ internal sealed class CartesianEdgeVolumeDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/CartesianEdgeVolume.klein_jacobian_density"),
                 H("The actual Klein Jacobian cancels the projective volume density"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The map divides the axial and two normal components by the time component. The actual Fréchet derivative in that ordering has determinant (1−|u|²)² at the Klein image u. The axial derivative is 1/cosh²(z), and the two normal derivatives in the axial row vanish. This multiplies the determinant of the quotient-rule normal block."))),
+                Blocks(Paragraph(Text("The map divides the axial and two normal components by the time component. The actual Fréchet derivative in that ordering has signed determinant (1−|u|²)²=T⁻⁴ at the Klein image u. Multiplying by the standard Klein volume weight gives pointwise density one. The axial derivative is 1/cosh²(z), and the two normal derivatives in the axial row vanish. This multiplies the determinant of the quotient-rule normal block."))),
                 DescribeRole.Theorem),
-            Paragraph(Text("The Lorentz pairing with a polar normal (sinh b,cosh b,0,0) is a sinh(z−b), so the sign selects a whole normal slice at the axial cut. A rotation of (x,y) fixes a and hence fixes the time and axial coordinates. The use of this local density in a glued edge star requires the actual seams, guarded domains and change of variables.")))));
+            Paragraph(Text("Direct calculation gives Lorentz pairing a sinh(z−b) with the polar normal (sinh b,cosh b,0,0). The pairing vanishes on the entire slice z=b, and its sign determines the side. Normal rotations preserve x²+y², so they fix a, time and the axial component. Integrating this local density over a glued edge star requires actual seams, measurable guarded domains and a change-of-variables argument.")))));
 }
