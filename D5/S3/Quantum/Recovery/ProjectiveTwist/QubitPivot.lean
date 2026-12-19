@@ -137,32 +137,6 @@ theorem compare_onePivot (A J A' J' : Fin 3 → Spinor)
     triangleIm J = triangleIm J' := by
   apply mul_left_cancel₀ hp
   rw [pivot_transport, hMixed, hchin, ← pivot_transport, ← hPrincipal]
-/-- For the normalized rays e₁, (1,1), (1,i), e₂, changing only the
-34 Hermitian edge preserves triangle 123 and every pair magnitude.
-Triangle 234 has determinant zero before that change, and −1 after.
-The displayed determinant uses unnormalized middle rays, so it is
-four times the determinant in the normalized table. -/
-theorem nonphysical_sign_flip_guard :
-    (Matrix.det ( !![2,1+Complex.I,1; 1-Complex.I,2,-Complex.I; 1,Complex.I,1] :
-        Matrix (Fin 3) (Fin 3) ℂ)) = 0 ∧
-    (Matrix.det ( !![2,1+Complex.I,1; 1-Complex.I,2,Complex.I; 1,-Complex.I,1] :
-        Matrix (Fin 3) (Fin 3) ℂ)) = -4 := by
-  constructor <;> rw [Matrix.det_fin_three] <;>
-    simp <;> apply Complex.ext <;>
-    norm_num [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.sub_re, Complex.sub_im]
-
-/-- The metric input supplies the actual normalized overlap without
-reconstructing the phase of the overlap. -/
-theorem wedge_adapter (p q D W d : ℝ) (u v : Spinor)
-    (h : Complex.normSq (overlap u v) = d / (p*q))
-    (hd : d = p*q-D*W) (hp : p*q ≠ 0)
-    (hu : normMass u = 1) (hv : normMass v = 1) :
-    dot3 (bloch u) (bloch v) = 1 - 2*D*W/(p*q) := by
-  rw [bloch_pair, h, hd, hu, hv]
-  rw [sub_div, div_self hp]
-  ring
-
 /-- With pair readouts fixed, the real part of the triangle is forced.
 Combined with the selected pivot this recovers the complex phase data. -/
 theorem same_cycle_of_pair_of_im (u v w u' v' w' : Spinor)

@@ -156,23 +156,6 @@ private theorem exact_rank_three_line_fiber
     linarith only [ht,hD]
 
 
-/-- Real coordinates of the determinant-one complex unitary whose rows
-are (conj a, conj b) and (−b, a): it sends the unit anchor to e₀ and
-preserves the norm of every spinor. -/
-theorem physical_unitary_anchor (a b c d : ℝ)
-    (h : a^2+b^2+c^2+d^2=1) :
-    (a*a+b*b+c*c+d*d=1) ∧ (a*b-b*a+c*d-d*c=0) ∧
-    (-c*a+d*b+a*c-b*d=0) ∧ (-c*b-d*a+a*d+b*c=0) ∧
-    (a*a+b*b-(-c*c-d*d)=1) ∧
-    (∀ p q r s : ℝ,
-      (a*p+b*q+c*r+d*s)^2 + (a*q-b*p+c*s-d*r)^2 +
-      (-c*p+d*q+a*r-b*s)^2 + (-c*q-d*p+a*s+b*r)^2 = p^2+q^2+r^2+s^2) := by
-  refine ⟨by nlinarith only [h], by ring, by ring, by ring, by nlinarith only [h], ?_⟩
-  intro p q r s
-  trans (p^2+q^2+r^2+s^2)*(a^2+b^2+c^2+d^2)
-  · ring
-  · rw [h,mul_one]
-
 abbrev SpinorCoordinates := ℝ × ℝ × ℝ × ℝ
 
 def intensity (x y b : ℝ) (c : SpinorCoordinates) : ℝ :=
@@ -191,10 +174,9 @@ private theorem intensity_along_line (x y b u w v t : ℝ) (c : SpinorCoordinate
   rw [E, hi]
   ring
 
-/-- Exact cardinality of the rank-three physical intensity/determinant fiber.
-The supplied affine parametrization must be the full, consistent rank-three
-intensity solution; the theorem certifies all actual ray intensities at every
-root and positivity on every nonzero spinor. It does not test phases. -/
+/-- Exact determinant roots on a supplied intensity-preserving affine line. Every
+root preserves the prescribed ray intensities and defines a form that is positive
+on each nonzero spinor. -/
 theorem exact_rank_three_metric_fiber {ι : Type*}
     (c : ι → SpinorCoordinates) (j : ι) (x y b u w v D : ℝ)
     (hD : 0 < D)
@@ -221,5 +203,4 @@ theorem exact_rank_three_metric_fiber {ι : Type*}
 
 end RTRankThreeMetricFiber
 
-#print axioms RTRankThreeMetricFiber.physical_unitary_anchor
 #print axioms RTRankThreeMetricFiber.exact_rank_three_metric_fiber
