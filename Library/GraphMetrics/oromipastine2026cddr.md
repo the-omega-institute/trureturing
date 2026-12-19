@@ -17,6 +17,7 @@ triage: anchor
 ## Verified locator
 
 - Agustín Oromí and Adrián Pastine, *Commutative Distance-Regularity: Algebraic Hierarchies and Cayley Graph Constructions*, arXiv:2606.14538v1 [math.CO]. <https://arxiv.org/abs/2606.14538v1>
+- [10.48550/arXiv.2606.14538](https://doi.org/10.48550/arXiv.2606.14538) · <https://arxiv.org/html/2606.14538v1>
 - Cayley graph convention and generating sets. [Section 1](https://arxiv.org/html/2606.14538v1#S1.p14.1)
 - Distance-degree regularity and CDDR. [Section 2, item 2](https://arxiv.org/html/2606.14538v1#S2.I1.i2.p1.1) · [Section 2, item 5](https://arxiv.org/html/2606.14538v1#S2.I1.i5.p1.1)
 - The definition of $i$-CDDR, the equivalence at diameter at most three, and the nonsolvable $S_5$ example. [Definition 7.1](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem1) · [Theorem 7.3](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem3) · [Example 7.4](https://arxiv.org/html/2606.14538v1#S7.Thmtheorem4)

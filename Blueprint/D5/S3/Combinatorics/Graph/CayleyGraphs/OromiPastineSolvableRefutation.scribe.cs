@@ -9,7 +9,7 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
     private const string Prefix =
         "D5/S3/Combinatorics/Graph/CayleyGraphs/OromiPastineSolvableRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/oromipastine2026cddr");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/oromipastine2026cddr");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A connected Cayley graph on 96 vertices over the solvable group S₄ × C₄ is 1-CDDR and fails CDDR.",

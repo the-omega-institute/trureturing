@@ -19,7 +19,7 @@ motivation_gids:
 Agustín Oromí and Adrián Pastine state this conjecture in §9 of arXiv:2606.14538v1.
 The paper defines 1-CDDR by the commutation of the adjacency matrix with each
 distance matrix, and CDDR by pairwise commutation of the distance matrices.
-[Published question](https://arxiv.org/html/2606.14538v1#S9.p4) · [Library note](../Library/GraphInvariants/oromipastine2026cddr.md)
+[Published question](https://arxiv.org/html/2606.14538v1#S9.p4) · [Library note](../Library/GraphMetrics/oromipastine2026cddr.md)
 
 ### Statement echo
 
