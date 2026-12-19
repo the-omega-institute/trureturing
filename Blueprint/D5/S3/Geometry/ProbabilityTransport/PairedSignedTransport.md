@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/PairedSignedTransport.exist
 
 *Commentary.*
 
-Let π couple two finite measures P and Q on measurable carriers X and Y. A measurable real source profile h with |h| ≤ Δ almost everywhere for P has one measurable target profile k with the same cap for Q and the same signed integral. The Q-integrals of the positive and negative parts of k are bounded separately by the corresponding P-integrals of h.
+Let π couple measures P and Q on measurable carriers X and Y, with P finite. An almost-everywhere measurable real source profile h with |h| ≤ Δ for P-almost every x has one measurable target profile k with the same cap for Q and the same signed integral. The Q-integrals of the positive and negative parts of k are bounded separately by the corresponding P-integrals of h.
 
-For every measurable f and g integrable under P and Q respectively, the absolute difference between the integrals of hf and kg is bounded by the integral of |h(x)| |f(x) − g(y)| under π. The target profile is independent of the test pair.
+For every Q-integrable g, the integral of kg equals the π-integral of h(x)g(y). For every pair f and g integrable under P and Q respectively, the absolute difference between the integrals of hf and kg is bounded by the integral of |h(x)| |f(x) − g(y)| under π. The target profile is independent of the test pair.
 
 Apply bounded nonnegative marginal transport to both signed parts on the same coupling, then subtract the target densities. Each part of their difference is bounded by its corresponding nonnegative density. Subtracting the test integral identities gives the paired bound.
 

@@ -29,15 +29,16 @@ private abbrev arena : Arena where
   signature := signature
   Law O := ∀ {X : Type u} {Y : Type v}
     [MeasurableSpace X] [MeasurableSpace Y] (π : Measure (X × Y))
-    (P : Measure X) (Q : Measure Y) [IsFiniteMeasure P] [IsFiniteMeasure Q]
-    (_ : CostTransport.IsCoupling π P Q) (h : X → ℝ) (_ : Measurable h)
+    (P : Measure X) (Q : Measure Y) [IsFiniteMeasure P]
+    (_ : CostTransport.IsCoupling π P Q) (h : X → ℝ) (_ : AEMeasurable h P)
     (Δ : ℝ≥0) (_ : ∀ᵐ x ∂P, |h x| ≤ Δ),
     ∃ k : Y → ℝ, Measurable k ∧ (∀ᵐ y ∂Q, |k y| ≤ (O.readout () () Δ : ℝ)) ∧
       (∫ y, k y ∂Q) = (∫ x, h x ∂P) ∧
       (∫ y, max (k y) 0 ∂Q) ≤ (∫ x, max (h x) 0 ∂P) ∧
       (∫ y, max (-k y) 0 ∂Q) ≤ (∫ x, max (-h x) 0 ∂P) ∧
-      ∀ (f : X → ℝ) (g : Y → ℝ), Measurable f → Measurable g →
-        Integrable f P → Integrable g Q →
+      (∀ g : Y → ℝ, Integrable g Q →
+        (∫ y, k y * g y ∂Q) = ∫ z : X × Y, h z.1 * g z.2 ∂π) ∧
+      ∀ (f : X → ℝ) (g : Y → ℝ), Integrable f P → Integrable g Q →
         |(∫ x, h x * f x ∂P) - ∫ y, k y * g y ∂Q| ≤
           ∫ z : X × Y, |h z.1| * |f z.1 - g z.2| ∂π
 
@@ -53,8 +54,8 @@ private theorem rejected_law : ¬ (arena.{u,v}).Law rejected := by
   let π := Measure.dirac (x, y)
   have hc : CostTransport.IsCoupling π P Q :=
     ⟨Measure.map_dirac' measurable_fst _, Measure.map_dirac' measurable_snd _⟩
-  obtain ⟨k, _, hcap, hmean, _, _, _⟩ :=
-    law π P Q hc (fun _ => 1) measurable_const 1
+  obtain ⟨k, _, hcap, hmean, _, _, _, _⟩ :=
+    law π P Q hc (fun _ => 1) measurable_const.aemeasurable 1
       (Filter.Eventually.of_forall fun _ => by norm_num)
   change ∀ᵐ z ∂Measure.dirac y, |k z| ≤ (0 : ℝ) at hcap
   have hcap' : |k y| ≤ 0 := by simpa [ae_dirac_eq] using hcap
@@ -100,9 +101,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "fn", "arg", "fn", "arg", "body", "arg", "arg"]
-      stateBinder := 12
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
