@@ -418,7 +418,7 @@ theorem treeFiberEquiv_order (c : Configuration) (e : DeletionChoices c) :
     Nat.card ((treeFiberEquiv c).symm e).val.verts = c.vertexOrder := by
   rw [((treeFiberEquiv c).symm e).property.2, supportEquiv_order]
 
-private theorem cycle_edge_card (m : ℕ) : Nat.card (cycleGraph (m + 3)).edgeSet = m + 3 := by
+theorem cycle_edge_card (m : ℕ) : Nat.card (cycleGraph (m + 3)).edgeSet = m + 3 := by
   let e : (cycleGraph (m + 3)).edgeSet :=
     ⟨s(1, 0), cycleGraph_adj.mpr (.inl (sub_zero _))⟩
   have h := (isTree_iff_connected_and_card.mp (cycle_delete_tree e)).2

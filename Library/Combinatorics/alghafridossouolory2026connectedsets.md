@@ -37,6 +37,9 @@ marks on a common cycle, and order at most nine.
 - URL: https://arxiv.org/abs/2612.00029v1
 - Locator: §8.3, “Blocks with more roots,” including the definition of the gap minimum immediately before Conjecture 51 and the three restricted cases in Lemma 52. [Source text](https://arxiv.org/html/2612.00029v1#S8.SS3)
 - Version 1, §1.2, Conjecture 1 and Eq. (1). The minimum ranges over all finite simple connected graphs of order $n$ with exactly $c$ cut vertices, for $n\ge3$ and $1\le c\le n-2$. The conjecture identifies the least score and all minimizers by the ordered chains. [Conjecture 1](https://arxiv.org/html/2612.00029v1#Thmtheorem1)
+- Version 1, §2.3, Lemma 6 (G1), rooted gluing counts. [Source text](https://arxiv.org/html/2612.00029v1#S2.SS3)
+- Version 1, §2.4, Lemma 8, connected sets through marked cycle vertices. [Source text](https://arxiv.org/html/2612.00029v1#S2.SS4)
+- Version 1, §6.2, Lemma 32, change in total after moving one branch. [Source text](https://arxiv.org/html/2612.00029v1#S6.SS2)
 
 ## Unicyclic graphs at fixed order and cut count
 

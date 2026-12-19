@@ -437,7 +437,7 @@ private theorem bundle_cycles (m d e : ℕ) :
 
 private theorem cycleEdges_card (i : Fin d) : (cycleEdges m d e i).ncard = m+3 := by
   exact (Set.ncard_image_of_injective _ (Sym2.map.injective (embed m (.inl i)).injective)).trans
-    (cycle_edge_card m)
+    (D5.S3.Combinatorics.Graph.BoundedDegree.CambieQ19Settlement.cycle_edge_card m)
 
 private theorem cycleEdges_disjoint {i j : Fin d} (hne : i ≠ j) :
     Disjoint (cycleEdges m d e i) (cycleEdges m d e j) := by

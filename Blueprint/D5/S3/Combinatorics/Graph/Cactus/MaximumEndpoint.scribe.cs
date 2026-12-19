@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Cactus;
 internal sealed class MaximumEndpointDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/MaximumEndpoint.";
-    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
+    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/dossouoloryalghafrignonlonfoun2026extremalcacti");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For order n and d cycles of common length k at least three, the bridge count is e=n-1-d(k-1). The sharp maximum is attained by identifying one vertex of each cycle and each bridge to a common root. This answers the maximum direction of §5.3(3). <https://arxiv.org/pdf/2612.02504v1#page=17>",

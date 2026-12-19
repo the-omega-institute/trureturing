@@ -159,7 +159,7 @@ open SimpleGraph
 open D5.S3.Combinatorics.Graph.Cactus
 open CycleGraft MarkedAttachments CycleIntervals
 open CycleEdgeFamilies NativeIncidence NativeBlocks NativeMaximum Reattachment
-open CactusCyclePrerequisites
+open D5.S3.Combinatorics.Graph.ZeroForcing.CycleConnectedForcing (arc mem_arc arc_connected eq_arc_of_connected card_arc arc_injective)
 
 namespace D5.S3.Combinatorics.Graph.Cactus.BlockCounts
 

@@ -75,7 +75,7 @@ internal sealed class ReattachmentDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-joint-lt-rooted"),
                 DeclarationHandle.Create(Prefix + "joint_lt_rooted"), H("Two marks give a strict loss"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For distinct roots the family containing both marks injects into the first rooted family. The first singleton lies outside the image."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a finite carrier and distinct roots with the first root in L, the family containing both marks injects into the first rooted family. The first singleton lies outside the image."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-one-lt-rooted"),
                 DeclarationHandle.Create(Prefix + "one_lt_rooted"), H("A nontrivial rooted piece"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

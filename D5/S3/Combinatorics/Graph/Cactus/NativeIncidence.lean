@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.Cactus.CycleEdgeFamilies
 import D5.S3.Combinatorics.Graph.Cactus.MarkedAttachments
+import D5.S3.Combinatorics.Graph.BoundedDegree.CambieQ19TreeChoices
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Fintype.BigOperators
@@ -358,14 +359,6 @@ private theorem cycle_lengths (C : cycles G) (v : V) (p : G.Walk v v) (hp : p.Is
   rw [hC, he, Set.ncard_coe_finset, List.toFinset_card_of_nodup hp.isTrail.edges_nodup,
     Walk.length_edges]
 
-theorem cycle_edge_card (m : ℕ) : (cycleGraph (m+3)).edgeSet.ncard = m+3 := by
-  classical
-  have hh := (cycleGraph (m+3)).sum_degrees_eq_twice_card_edges
-  simp only [cycleGraph_degree_three_le, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    smul_eq_mul] at hh
-  rw [Set.ncard_eq_toFinset_card', ← edgeFinset]
-  omega
-
 /-- An induced cycle block is isomorphic to the Mathlib cycle of its edge-set size. -/
 theorem cycle_block_iso [Finite V] (hG : EdgeCactus G) (hc : G.Connected) (C : cycles G) :
     Nonempty (G.induce (blockVerts G (.inl C)) ≃g cycleGraph C.val.ncard) := by
@@ -406,7 +399,7 @@ theorem cycle_block_iso [Finite V] (hG : EdgeCactus G) (hc : G.Connected) (C : c
   have hCcard : (cycleGraph k).edgeSet.ncard = k := by
     have hk : k = (k-3)+3 := by dsimp [k]; omega
     conv_lhs => rw [hk]
-    exact (cycle_edge_card (k-3)).trans hk.symm
+    exact (D5.S3.Combinatorics.Graph.BoundedDegree.CambieQ19Settlement.cycle_edge_card (k-3)).trans hk.symm
   have hmaple : (cycleGraph k).map f.toEmbedding ≤ H :=
     map_le_of_le_comap (fun _ _ h => f.toHom.map_rel h)
   have hEqu : (cycleGraph k).map f.toEmbedding = H := by
@@ -469,23 +462,6 @@ theorem bridge_block_iso (e : bridges G) :
     have hy : y = 0 ∨ y = 1 := by omega
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
       simp [hf0, hf1, habAdj, habAdj.symm]
-
-/-- Every native block induces a connected graph. -/
-theorem block_connected [Finite V] (hG : EdgeCactus G) (hc : G.Connected) (B : Block G) :
-    (G.induce (blockVerts G B)).Connected := by
-  cases B with
-  | inl C =>
-    obtain ⟨f⟩ := cycle_block_iso hG hc C
-    have h : 0 < C.val.ncard := by
-      obtain ⟨v,p,hp,hC⟩ := C.property
-      rw [cycle_lengths C v p hp hC]
-      exact (by have hh := hp.three_le_length; omega)
-    apply f.connected_iff.mpr
-    rw [show C.val.ncard = (C.val.ncard - 1) + 1 by omega]
-    exact connected_cycleGraph_add_one
-  | inr e =>
-    obtain ⟨f⟩ := bridge_block_iso e
-    exact f.connected_iff.mpr connected_top
 
 end D5.S3.Combinatorics.Graph.Cactus.NativeBlocks
 
