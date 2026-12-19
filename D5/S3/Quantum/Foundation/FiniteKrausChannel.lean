@@ -521,7 +521,7 @@ theorem flatten_intertwines
   simp [Matrix.sum_apply, Matrix.single, flattenCStar, mul_comm, ite_and]
   rfl
 
-private def canonicalCPOfPhyslib
+def canonicalCPOfPhyslib
     {a b : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
     (f : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hf : PhyslibLeaf.MatrixMap.IsCompletelyPositive f) :

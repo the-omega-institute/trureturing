@@ -31,7 +31,7 @@ open D5.S3.Quantum.Lieb.SupportPerspectiveTransport (spectral_sqrt_normalization
 open D5.S3.Quantum.Recovery.SpectralTransposeRecovery (spectralSupport)
 open UnitaryReconstruction.LiuWildChoiObstruction (bell bell_norm outer pairMatrix)
 
-open private canonicalCPOfPhyslib from D5.S3.Quantum.Foundation.FiniteKrausChannel
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (canonicalCPOfPhyslib)
 open private amp_eq_amplifyKraus from
   D5.S3.Quantum.Divergence.ConditionalExpansion.DirectBellKrausRecovery
 

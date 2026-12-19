@@ -20,7 +20,7 @@ namespace D5.S3.Quantum.PureState.CubeAntipodeHolonomy
 open CubeAntipodeOptimality (BitWords CubePromise fullAction spinorProjector tensorSpinor)
 open CubeAntipodeInstruments.Four (target)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel
-open private canonicalCPOfPhyslib from D5.S3.Quantum.Foundation.FiniteKrausChannel
+open D5.S3.Quantum.Foundation.FiniteKrausChannel (canonicalCPOfPhyslib)
 
 open OmegaMath.SU2EulerCover
 open D5.S3.Geometry.Lorentz.SL2CLorentzCover4D (V4 pauliHerm lorentzVec
