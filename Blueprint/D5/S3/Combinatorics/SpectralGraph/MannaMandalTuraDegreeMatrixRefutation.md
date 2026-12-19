@@ -10,7 +10,7 @@ $$\forall V \in Type*,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraDegreeMatrixRefutation.IsThreshold` (`✓ std3`).
 
-*Citation.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Citation.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ $$\forall V \in Type*,\; [\operatorname{Fintype}\left(V\right)], [\operatorname{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -38,7 +38,7 @@ $$\forall V \in Type*,\; \forall i \in V,\; \forall j \in V,\; \operatorname{all
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
@@ -50,11 +50,11 @@ $$\operatorname{claim} \Leftrightarrow (((\forall V \in Type,\; [\operatorname{F
 
 *Formalization.* `D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraDegreeMatrixRefutation.claim` (`✓ std3`).
 
-*Citation.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Citation.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
-Conjecture 13.9 (printed p. 18) puts unconditional integrality and spectral determination together on the left. Section 2 supplies connectedness and the ordinary Laplacian. The two graphs in the determination clause may have different finite vertex types. The affine clause permits the real coefficients to depend on the graph. The matrix numeral one denotes the identity matrix.
+Conjecture 13.9 in Section 13.4 on PDF page 18 puts unconditional integrality and spectral determination together on the left. Section 2 supplies connectedness and the ordinary Laplacian. The two graphs in the determination clause may have different finite vertex types. The affine clause permits the real coefficients to depend on the graph. The matrix numeral one denotes the identity matrix.
 
 **Theorem 1.5 (Failure of the degree-matrix criterion).**
 
@@ -68,7 +68,7 @@ $$\neg (((\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)], [\operat
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1#page=18>.
+*Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Threshold Graphs: A Survey*. URL: <https://arxiv.org/pdf/2610.22838v1>.
 
 *Commentary.*
 
