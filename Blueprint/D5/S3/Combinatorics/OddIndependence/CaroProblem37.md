@@ -24,10 +24,6 @@ Lean statement: `D5/S3/Combinatorics/OddIndependence/CaroProblem37.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/OddIndependence/CaroProblem37.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/caro-et-al-odd-independence-problem-37-existence` (proved) by `D5/S3/Combinatorics/OddIndependence/CaroProblem37.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"caro-et-al-odd-independence-problem-37-existence","declaration_gid":"D5/S3/Combinatorics/OddIndependence/CaroProblem37.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yair Caro, Mirko Petruševski, Riste Škrekovski and Zsolt Tuza (2025). *The odd independence number of graphs, I: Foundations and classical classes*. DOI: [10.48550/arXiv.2509.20763](https://doi.org/10.48550/arXiv.2509.20763). URL: <https://arxiv.org/abs/2509.20763v2>.

@@ -49,8 +49,5 @@ internal sealed class CaroProblem37Document : IScribeDocumentDefinition
                         "indices gives nonbipartiteness, and the outer ring with its spokes gives " +
                         "connectedness. This answers the existence question and gives an example " +
                         "satisfying conditions (i), (ii), and (iii)."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("caro-et-al-odd-independence-problem-37-existence"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 }

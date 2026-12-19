@@ -5,7 +5,8 @@ doi: 10.48550/arXiv.2509.20763
 url: https://arxiv.org/abs/2509.20763v2
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/OddIndependence/CaroProblem37.result
+  - D5/S3/Combinatorics/OddIndependence/OddCubeSyndrome.IsOddIndependent
+  - D5/S3/Combinatorics/Graph/ComponentPacking/HausmannQuestion54Refutation.legal
 ---
 
 # An additional example for Caro et al. Problem 37
