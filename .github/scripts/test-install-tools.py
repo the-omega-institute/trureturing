@@ -225,6 +225,9 @@ class Installation(unittest.TestCase):
     def expired_redirect(self):
         return HTTPError(SIGNED_FIXTURE_URL, 618, "jwt:expired", {}, io.BytesIO())
 
+    def handshake_timeout(self):
+        return URLError(TimeoutError("_ssl.c:984: The handshake operation timed out"))
+
     def assert_release_requests(self, fetch, version, count):
         url = f"{installer.RELEASES}/{version}/trureturing-tools.tar.gz"
         requests = [invocation.args[0] for invocation in fetch.call_args_list]
@@ -266,15 +269,33 @@ class Installation(unittest.TestCase):
         self.assert_release_requests(fetch, version, 3)
         self.assert_previous_release_preserved()
 
-    def test_archive_after_expiry_must_match_the_pinned_digest(self):
-        fetch = Mock(side_effect=[self.expired_redirect(), io.BytesIO(b"unexpected payload")])
-        with patch.object(installer, "unpack") as unpack:
-            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
-                self.run_installer(fetch=fetch)
-        self.assert_release_requests(fetch, self.pin["version"], 2)
-        unpack.assert_not_called()
-        self.assertEqual(list(self.cache.iterdir()), [self.cache / "install.lock"])
-        self.assertFalse((self.root / "tools").exists())
+    def test_open_timeout_retries_the_pinned_url_and_installs(self):
+        fetch = Mock(side_effect=[self.handshake_timeout(), TimeoutError("response timed out"),
+                                  io.BytesIO(self.archive.read_bytes())])
+        self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, self.pin["version"], 3)
+        self.assert_release_bytes()
+
+    def test_repeated_open_timeouts_preserve_the_previous_release(self):
+        version = self.prepare_upgrade()
+        errors = [self.handshake_timeout() for _ in range(3)]
+        fetch = Mock(side_effect=errors)
+        with self.assertRaises(URLError) as failure:
+            self.run_installer(fetch=fetch)
+        self.assertIs(failure.exception, errors[-1])
+        self.assert_release_requests(fetch, version, 3)
+        self.assert_previous_release_preserved()
+
+    def test_archive_after_retry_must_match_the_pinned_digest(self):
+        for error in (self.expired_redirect(), self.handshake_timeout()):
+            with self.subTest(error=error), patch.object(installer, "unpack") as unpack:
+                fetch = Mock(side_effect=[error, io.BytesIO(b"unexpected payload")])
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    self.run_installer(fetch=fetch)
+                self.assert_release_requests(fetch, self.pin["version"], 2)
+                unpack.assert_not_called()
+                self.assertEqual(list(self.cache.iterdir()), [self.cache / "install.lock"])
+                self.assertFalse((self.root / "tools").exists())
 
     def test_other_download_errors_fail_without_retry(self):
         for error, message in (
@@ -293,13 +314,16 @@ class Installation(unittest.TestCase):
 
     def test_interrupted_transfer_preserves_the_previous_release(self):
         version = self.prepare_upgrade()
-        response = Mock()
-        response.read.side_effect = [b"partial download", OSError("fixture transfer failure")]
-        fetch = Mock(return_value=nullcontext(response))
-        with self.assertRaisesRegex(OSError, "fixture transfer failure"):
-            self.run_installer(fetch=fetch)
-        self.assert_release_requests(fetch, version, 1)
-        self.assert_previous_release_preserved()
+        for error in (OSError("fixture transfer failure"), TimeoutError("fixture read timed out")):
+            with self.subTest(error=error):
+                response = Mock()
+                response.read.side_effect = [b"partial download", error]
+                fetch = Mock(return_value=nullcontext(response))
+                with self.assertRaises(OSError) as failure:
+                    self.run_installer(fetch=fetch)
+                self.assertIs(failure.exception, error)
+                self.assert_release_requests(fetch, version, 1)
+                self.assert_previous_release_preserved()
 
     @unittest.skipUnless(os.environ.get("REG_WORKSPACE_TEST_CONFIG_DIR"), "requires the Reg workspace release")
     def test_direct_install_uses_the_pinned_owner_on_full_and_sparse_sources(self):
