@@ -51,4 +51,4 @@ Permuting only same-endpoint edges gives a tuple above the base and preserves bo
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Lengths.AdmissibleLengths`
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Lengths.admissible_of_base_le`
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/Tricyclic/Lengths.normalize_lengths`
-- Dependency: [D5/S3/Combinatorics/NonBacktracking/Tricyclic/Nonhub](Nonhub.md)
+- Dependency: [D5/S3/Combinatorics/NonBacktracking/Tricyclic/Core](Core.md)
