@@ -20,5 +20,8 @@ internal sealed class BorosQuestionSixDocument : IScribeDocumentDefinition
                 H("Isomorphic double dual with a different edge set"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("The theorem answers the existence question in Section 9. It uses the graph on labels 0 through 8 supplied by Example 8.4. A verified checker computes the maximal cliques and minimal transversals in each iteration and checks adjacency under the relabeling. Swapping 1 with 6 and 3 with 5 gives the isomorphism. Edge {4, 6} belongs to the original and is absent from the double dual."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("boros-et-al-2026-double-clique-dual-question-6"),
+                    ResolutionKind.Proved)))));
 }

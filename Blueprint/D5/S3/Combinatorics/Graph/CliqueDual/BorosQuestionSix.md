@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/CliqueDual/BorosQuestionSix.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CliqueDual/BorosQuestionSix.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/boros-et-al-2026-double-clique-dual-question-6` (proved) by `D5/S3/Combinatorics/Graph/CliqueDual/BorosQuestionSix.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"boros-et-al-2026-double-clique-dual-question-6","declaration_gid":"D5/S3/Combinatorics/Graph/CliqueDual/BorosQuestionSix.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Endre Boros, Vladimir Gurvich, Martin Milanič, Dmitry Tikhanovsky, and Yushi Uno (2026). *Conformality of minimal transversals of maximal cliques*. DOI: [10.1016/j.disc.2025.114657](https://doi.org/10.1016/j.disc.2025.114657). URL: <https://arxiv.org/abs/2405.10789v2>.
