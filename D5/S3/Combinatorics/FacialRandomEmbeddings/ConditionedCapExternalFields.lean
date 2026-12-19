@@ -50,9 +50,7 @@ def pairLoss {ι : Type*} [DecidableEq ι] (x : ι → ℚ) (S : Finset ι) (i j
 lemma pairLoss_comm {ι : Type*} [DecidableEq ι] (x : ι → ℚ) (S : Finset ι)
     (i j : ι) : pairLoss x S i j = pairLoss x S j i := by
   unfold pairLoss
-  congr 1
-  ext q
-  simp [and_left_comm]
+  rw [Finset.erase_right_comm]
 
 /-- For a fixed target, making the second target heavier cannot hurt attraction:
 the heavier target is taken out of the complementary field. -/

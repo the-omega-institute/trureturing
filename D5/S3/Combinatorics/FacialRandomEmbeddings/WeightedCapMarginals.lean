@@ -61,9 +61,6 @@ theorem positive_box (m s q : ℚ)
 #print axioms det_antitone_moments
 #print axioms positive_box
 
-/-- Coefficients through degree two of the product of the free-cap factors.
-Processing a site distributes either its absent contribution or its present
-activity, but can never add more than two cap marks in this chart. -/
 /-- With the two measured activities a,b, this is the exact unnormalised
 joint-cell determinant after summing over all remainder cap labels. -/
 theorem weighted_cell_det (m a b : ℚ) (xs : List ℚ) :
@@ -71,8 +68,11 @@ theorem weighted_cell_det (m a b : ℚ) (xs : List ℚ) :
       (a*(oneWeight m+twoWeight*xs.sum))*(b*(oneWeight m+twoWeight*xs.sum)) =
         a*b*det m (xs.sum) ((xs.map fun t => t^2).sum) := by
   have h := odds_square xs
+  have hd := ConditionedCapExternalFields.count_weighted_determinant m xs.sum
+    ((xs.map fun t => t^2).sum) a b
+  unfold ConditionedCapExternalFields.countLoss at hd
   unfold det
-  linear_combination -((a*b*twoWeight^2)/2)*h
+  linear_combination hd - ((a*b*twoWeight^2)/2)*h
 
 theorem probability_covariance
     (u v w z total : ℚ) (h : total=u+v+w+z) (ht : total≠0) :
