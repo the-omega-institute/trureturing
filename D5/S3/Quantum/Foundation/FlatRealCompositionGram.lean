@@ -29,7 +29,7 @@ private theorem gram_quadratic {ι r : Type*} [Fintype ι] [Fintype r]
 
 /-- Full flatness of the unnormalized Gram matrix is equivalent to the squared
 norm identity for the bilinear map obtained from its columns. -/
-private theorem gram_product_flat_iff {m n r : Type*} [Fintype m] [Fintype n] [Fintype r]
+theorem gram_product_flat_iff {m n r : Type*} [Fintype m] [Fintype n] [Fintype r]
     (G : Matrix r (m × n) ℝ) :
     (∀ (u : m → ℝ) (v : n → ℝ),
       productVector u v ⬝ᵥ ((Gᵀ * G) *ᵥ productVector u v) = (u ⬝ᵥ u) * (v ⬝ᵥ v)) ↔

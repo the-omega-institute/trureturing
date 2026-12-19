@@ -23,7 +23,7 @@ private theorem symmetric_of_psd {ι : Type*} (C : Matrix ι ι ℝ) (hC : C.Pos
     ∀ i j, C j i = C i j :=
   fun i j => by simpa using hC.isHermitian.apply i j
 
-private theorem block_swap {m n : Type*} {C : Matrix (m × n) (m × n) ℝ}
+theorem block_swap {m n : Type*} {C : Matrix (m × n) (m × n) ℝ}
     (hC : C.PosSemidef) (i j : m) : (block C i j)ᵀ = block C j i := by
   ext a b
   exact symmetric_of_psd C hC (j,a) (i,b)
