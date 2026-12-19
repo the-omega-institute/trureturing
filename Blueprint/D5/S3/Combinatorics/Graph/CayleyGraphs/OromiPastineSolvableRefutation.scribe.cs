@@ -48,17 +48,17 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
                     + "The kernel checks both orders involving the adjacency matrix at every "
                     + "endpoint difference and every radius up to four. At g = (0231, 2), "
                     + "the (1, g⁻¹) entries of D₂D₃ and D₃D₂ are 13 and 14 respectively.",
-                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                DescribeRole.Theorem, fromRepo: true, resolution: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("oromi-pastine-2026-solvable-cddr"),
                     ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Node(string declaration, string title, Formula formula,
-        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
+        string prose, DescribeRole role, bool fromRepo = false, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(declaration.ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Disp(formula)),
-            resolution == null ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
+            fromRepo ? AssessedProvenance.FromRepo(Source) : AssessedProvenance.FromLiterature(Source),
             Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula CayleyFormula()
@@ -69,7 +69,7 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
         var y = F.Id("y");
         var membership = Logic(Member(Mul(x, Inv(y)), s), FormulaLogicOperator.Or,
             Member(Mul(y, Inv(x)), s));
-        return All("G", Call("Type"), Instance(Call("Group", g),
+        return All("G", Constant("Type"), Instance(Call("Group", g),
             All("S", Call("Set", g), All("x", g, All("y", g,
                 IffOf(Call("Adj", Call("cayley", s), x, y),
                     And(Rel(x, FormulaRelationOperator.NotEqual, y), membership)))))));
@@ -84,7 +84,7 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
         var y = F.Id("y");
         var entry = Call("D", graph, i, x, y);
         var distance = Eq(Call("dist", graph, x, y), i);
-        return All("V", Call("Type"), All("H", Call("SimpleGraph", v), All("i", Call("Nat"),
+        return All("V", Constant("Type"), All("H", Call("SimpleGraph", v), All("i", Constant("Nat"),
             All("x", v, All("y", v, Eq(entry, Call("if", distance, D(1), D(0))))))));
     }
 
@@ -95,14 +95,14 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
         var i = F.Id("i");
         var j = F.Id("j");
         var t = F.Id("t");
-        var nat = Call("Nat");
+        var nat = Constant("Nat");
         var inverseClosed = All("t", g, Imp(Member(t, s), Member(Inv(t), s)));
         var adjacencyCommutes = All("i", nat, Commutes(s, D(1), i));
         var allCommute = All("i", nat, All("j", nat, Commutes(s, i, j)));
         var hypotheses = Imp(Call("IsSolvable", g),
             Imp(new Formula.Not(Paren(Member(D(1), s))),
-                Imp(inverseClosed, Imp(Eq(Call("closure", s), Top), Imp(adjacencyCommutes, allCommute)))));
-        return All("G", Call("Type"), Instance(Call("Group", g), Instance(Call("Fintype", g),
+                Imp(inverseClosed, Imp(Eq(Call("closure", s), g), Imp(adjacencyCommutes, allCommute)))));
+        return All("G", Constant("Type"), Instance(Call("Group", g), Instance(Call("Fintype", g),
             All("S", Call("Set", g), hypotheses))));
     }
 
@@ -117,6 +117,7 @@ internal sealed class OromiPastineSolvableRefutationDocument : IScribeDocumentDe
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);
     private static Formula Instance(Formula type, Formula body) =>
         Seq(OpenBracket, type, CloseBracket, Comma, Sp, body);
+    private static Formula Constant(string name) => new Formula.NamedConstant(FormulaIdentifier.Create(name));
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
     private static Formula Rel(Formula left, FormulaRelationOperator op, Formula right) =>

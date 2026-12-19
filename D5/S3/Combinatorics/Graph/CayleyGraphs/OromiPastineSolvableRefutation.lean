@@ -82,7 +82,7 @@ private theorem matrix_mul_apply {G : Type*} [Group G] [Fintype G]
 
 private abbrev Host := Equiv.Perm (Fin 4) × Multiplicative (ZMod 4)
 
-local instance : Fintype (Equiv.Perm (Fin 4)) := fintypePerm
+attribute [local instance] fintypePerm
 
 private def permutation (images inverse : Fin 4 → Fin 4)
     (left : ∀ i, inverse (images i) = i) (right : ∀ i, images (inverse i) = i) :
