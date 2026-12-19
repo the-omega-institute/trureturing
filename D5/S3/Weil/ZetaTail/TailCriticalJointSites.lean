@@ -155,7 +155,7 @@ noncomputable def sectorTime (a B u : ℝ) : ℝ :=
 noncomputable def sectorCost (a B u v : ℝ) : ℝ :=
   |sectorTime a B u - sectorTime a B v| / max (sectorTime a B u) (sectorTime a B v)
 
-private theorem sectorCost_le_inv_sq_diff {a B u v : ℝ} (ha : 0 < a) :
+theorem sectorCost_le_inv_sq_diff {a B u v : ℝ} (ha : 0 < a) :
     sectorCost a B u v ≤ B^2 * |u⁻¹ ^ 2 - v⁻¹ ^ 2| / 2 := by
   unfold sectorCost sectorTime
   refine (sqrt_ratio_bound (by positivity) (by positivity) ha).trans_eq ?_
@@ -187,8 +187,8 @@ private theorem sectorCost_tail {a B H u v : ℝ} (ha : 0 < a) (hH : 0 < H)
     _ = B^2 / (2 * H^2) := by field_simp
 
 
-open private log_readout_increment readout_exp_log readout_relative_cell from
-  D5.S3.Weil.ZetaTail.TailOrdinateBandGrid
+open private log_readout_increment readout_exp_log from D5.S3.Weil.ZetaTail.TailOrdinateBandGrid
+open D5.S3.Weil.ZetaTail.TailOrdinateBandGrid (readout_relative_cell)
 
 open D5.S3.Weil.ZetaTail.PositiveOrdinateLaw
 open D5.S3.Weil.ZetaTail.TailAdaptiveSites (reference_moment_upper)
@@ -412,7 +412,7 @@ private theorem joint_sites :
   · exact hcost.2
 
 
-open private strict_mass_uniform_upper from D5.S3.Weil.ZetaTail.TailFiniteSites
+open D5.S3.Weil.ZetaTail.TailFiniteSites (strict_mass_uniform_upper)
 
 private theorem critical_parameters {L m : ℝ}
     (hL : 9 ≤ L) (hlog : 1 ≤ Real.log L) (hm : 1 ≤ m) (hmL : m ≤ L) :
