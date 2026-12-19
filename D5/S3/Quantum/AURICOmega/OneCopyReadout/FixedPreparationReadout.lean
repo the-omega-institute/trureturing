@@ -26,7 +26,7 @@ private def fixedPrep (E τ : Matrix I I ℂ) : MatrixMap I I ℂ where
 
 /-- The positive effect and fixed output density define a canonical
 completely positive map with exactly the trace-weighted preparation action. -/
-private theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.PosSemidef) (state : τ.PosSemidef) :
+theorem fixed_preparation_exists (E τ : Matrix I I ℂ) (effect : E.PosSemidef) (state : τ.PosSemidef) :
     ∃ Φ : CompletelyPositiveMap (CStarMatrix I I ℂ) (CStarMatrix I I ℂ),
       ∀ X : Matrix I I ℂ,
         CStarMatrix.ofMatrix.symm (Φ (CStarMatrix.ofMatrix X)) = (E * X).trace • τ := by
@@ -52,6 +52,7 @@ theorem fixed_preparation_readout [Nonempty I] (E τ : Matrix I I ℂ)
   obtain ⟨Φ, action⟩ := fixed_preparation_exists E τ effect.posSemidef state
   exact ⟨Φ, action, fun K => fixed_law Φ K E τ effect bounded output_trace action⟩
 
+#print axioms fixed_preparation_exists
 #print axioms fixed_preparation_readout
 
 end

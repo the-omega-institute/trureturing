@@ -7,10 +7,16 @@ internal sealed class FixedPreparationReadoutDocument : IScribeDocumentDefinitio
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A trace-weighted fixed preparation realizes the one-copy stochastic law.",
         H("Fixed preparation for one-copy stochastic readout"), Blocks(
+            Describe.Lean(DescribeId.Create("positive-trace-weighted-preparation"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/OneCopyReadout/FixedPreparationReadout.fixed_preparation_exists"),
+                H("A positive semidefinite pair defines a completely positive preparation"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For positive semidefinite matrices E and τ, the linear action on every complex matrix X is X ↦ Tr(EX)τ. Its Choi matrix is τ tensored with the transpose of E, which gives complete positivity."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("fixed-preparation-one-copy-realization"),
                 DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/OneCopyReadout/FixedPreparationReadout.fixed_preparation_readout"),
                 H("One preparation map realizes the law for every admitted table"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Take a strictly positive effect E at most the identity and a positive semidefinite output state τ with trace one. The Choi matrix of the linear action X ↦ Tr(EX)τ is τ tensored with the transpose of E, which gives complete positivity. Fix this map before choosing the table. It gives successful normalized squared-entry readout on every density exactly when the table satisfies the fixed-state diagonal and paired-column conditions."))),
+                Blocks(Paragraph(Text("Take a strictly positive effect E at most the identity and a positive semidefinite output state τ with trace one. Choose one completely positive map acting as X ↦ Tr(EX)τ on all complex matrices. For every real table K, success on all positive semidefinite trace-one inputs means a success trace in (0,1] and the specified normalized squared-entry readout. Success is equivalent to each diagonal column equaling the squared-entry probability vector of τ and each reversed pair of off-diagonal columns summing to twice that vector."))),
                 DescribeRole.Theorem))));
 }
