@@ -140,7 +140,7 @@ private theorem quantize_ge {a q : ℝ} (ha : 0 < a) (hq : 1 < q) (n : ℕ) (w :
 private theorem cost_nonneg {w v : ℝ} (hw : 0 < w) :
     0 ≤ cost w v := div_nonneg (abs_nonneg _) (hw.le.trans (le_max_left _ _))
 
-private theorem cost_le_one {w v : ℝ} (hw : 0 < w) (hv : 0 < v) :
+theorem cost_le_one {w v : ℝ} (hw : 0 < w) (hv : 0 < v) :
     cost w v ≤ 1 := by
   apply (div_le_one (hw.trans_le (le_max_left w v))).2
   exact abs_le.mpr ⟨by linarith [le_max_right w v], by linarith [le_max_left w v]⟩
