@@ -10,7 +10,6 @@ import D5.S3.Analytic.ClosedLowerHalfPlaneFactorContinuity
 import D5.S3.Geometry.Hyperideal.FourCycleExistence
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Algebra.Polynomial.Taylor
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -21,7 +20,7 @@ namespace D5.S3.Analytic.AnchoredTelescopingSquares
 
 open Polynomial
 open scoped ComplexConjugate
-open private Cube cube_fixed_point from D5.S3.Geometry.Hyperideal.FourCycleExistence
+open D5.S3.Geometry.Hyperideal.FourCycleExistence (Cube cube_fixed_point)
 
 /-- Strict positivity constructs the monic lower factor; none is assumed.
 The root multiset is split with multiplicities, including collisions. -/

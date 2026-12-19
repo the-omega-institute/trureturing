@@ -26,7 +26,6 @@ noncomputable def gram (L : Nat × Nat × Nat → ℝ) (t : Nat) (i j : Fin 4) :
   (-(L (key a b t)))
 
 def faceKeyCheck (f t : Nat) : Bool :=
-  (faceMove f t < 160) && (faceMove f (faceMove f t) == t) &&
   ([0,1,2,3].all fun i => [0,1,2,3].all fun j =>
     if i=j ∨ i=f ∨ j=f then true else
     let (a,b) := compPair i j
@@ -46,17 +45,14 @@ private theorem face_key_good (f : Fin 4) (t : Nat) (ht : t < 160) :
 
 private theorem actual_paired_face_gram (L : Nat × Nat × Nat → ℝ) (f : Fin 4)
     (t : Nat) (ht : t < 160) :
-    faceMove f.val t < 160 ∧ faceMove f.val (faceMove f.val t) = t ∧
     ∀ i j : Fin 4, i ≠ f → j ≠ f →
       gram L t i j = gram L (faceMove f.val t) i j := by
   have hh := face_key_good f t ht
   unfold faceKeyCheck at hh
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hh
-  refine ⟨hh.1.1,hh.1.2,?_⟩
   intro i j hi hj
   by_cases h : i=j
   · simp [gram,h]
-  · have h0 := List.all_eq_true.mp (List.all_eq_true.mp hh.2 _ (fin4list i)) _ (fin4list j)
+  · have h0 := List.all_eq_true.mp (List.all_eq_true.mp hh _ (fin4list i)) _ (fin4list j)
     have hv : i.val ≠ j.val := fun h' => h (Fin.ext h')
     have hiv : i.val ≠ f.val := fun h' => hi (Fin.ext h')
     have hjv : j.val ≠ f.val := fun h' => hj (Fin.ext h')
@@ -144,7 +140,7 @@ private theorem actual_face_transport (L : Nat × Nat × Nat → ℝ) (hp : ∀ 
     ∀ x y : Fin 4 → ℝ, x f=0 → y f=0 →
       (cut (gram L t) x ↔ cut (gram L (faceMove f.val t)) x) ∧
       radialCosh (gram L t) x y = radialCosh (gram L (faceMove f.val t)) x y := by
-  have ha := (actual_paired_face_gram L f t ht).2.2
+  have ha := actual_paired_face_gram L f t ht
   have hneg (k : Nat) (j : Fin 4) (hj : j ≠ f) : gram L k f j < 0 := by
     have hf : f ≠ j := Ne.symm hj
     rcases hc : compPair f.val j.val with ⟨a,b⟩
@@ -157,6 +153,8 @@ end CFMPFaceTransport
 
 open Real CFMPMixedSplice CFMPPhysicalLinked CFMPPhysicalCorner CFMPPositiveCore
 open CFMPBoxExistence
+open D5.S3.Geometry.Hyperideal.FourCycleExistence (Cube)
+open CFMPFixedCarrier (Len rowLocal keyLocal cap_range len_coeff capR_range len_bounds degBound)
 namespace CFMPPhysicalFixedCarrier
 noncomputable section
 open scoped BigOperators
@@ -171,70 +169,6 @@ private theorem lower_angle_zero (o a b d e : ℝ) (ha : 1 ≤ a) (hb : 1 ≤ b)
   have hn : linP 1 o a b d e = (a+b)*(d+e) := by unfold linP; ring
   rw [hq, hn, Real.sqrt_sq hp.le, div_self hp.ne', Real.arccos_one]
 
-
-private theorem kinj : Function.Injective (fun i : Idx => k (r i)) := by
-  intro i j hij
-  apply Fin.ext
-  have hi : i.val < (orbitRows.map k).length := by simpa using i.isLt
-  have hj : j.val < (orbitRows.map k).length := by simpa using j.isLt
-  apply (keysNodup.getElem_inj_iff (hi := hi) (hj := hj)).mp
-  simpa [r, List.get_eq_getElem] using hij
-
-private theorem indexPair (i : Idx) : ((r i).1, (r i).2.1) ∈ pairs := by
-  have h := List.all_eq_true.mp rowChecks (r i) (List.get_mem _ _)
-  exact List.contains_iff_mem.mp ((Bool.and_eq_true_iff.mp h).1)
-
-private theorem rowLocal (i : Idx) (t : Nat) (ht : t ∈ sectors (r i)) :
-    t < 160 ∧ key (r i).1 (r i).2.1 t = k (r i) ∧
-      capAt 3 (r i).1 (r i).2.1 t = capKey (k (r i)) := by
-  have h := List.all_eq_true.mp rowChecks (r i) (List.get_mem _ _)
-  have g := List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).2 t ht
-  simp only [Bool.and_eq_true_iff, decide_eq_true_eq, beq_iff_eq] at g
-  tauto
-
-private theorem keyLocal (a b t : Nat) (hp : (a,b) ∈ pairs) (ht : t < 160) :
-    (∃ i : Idx, k (r i) = key a b t) ∧ capAt 3 a b t = capKey (key a b t) := by
-  have H := List.all_eq_true.mp (keyCheck_pairs a b hp) t (List.mem_range.mpr ht)
-  have hmem := List.contains_iff_mem.mp H
-  obtain ⟨ts,hTs,hts⟩ := List.mem_flatten.mp hmem
-  obtain ⟨R,hR,hr⟩ := List.mem_map.mp hTs
-  obtain ⟨hR',hpair⟩ := List.mem_filter.mp hR
-  have hp' : R.1 = a ∧ R.2.1 = b :=
-    ⟨beq_iff_eq.mp (Bool.and_eq_true_iff.mp hpair).1,beq_iff_eq.mp (Bool.and_eq_true_iff.mp hpair).2⟩
-  obtain ⟨i,hi⟩ := List.get_of_mem hR'
-  have hi' : r i = R := hi
-  have hLoc := rowLocal i t (by rw [hi',hr]; exact hts)
-  rw [hi',hp'.1,hp'.2] at hLoc
-  exact ⟨⟨i,hi' ▸ hLoc.2.1.symm⟩,hLoc.2.2.trans (congrArg capKey hLoc.2.1.symm)⟩
-
-private theorem cap_range (a b t : Nat) :
-    1 < raw (capAt 3 a b t) ∧ raw (capAt 3 a b t) ≤ 3 := by
-  unfold capAt
-  split_ifs <;> norm_num [raw]
-
-def Len (x : Idx → ℝ) (K : Keys) : ℝ := by
-  classical
-  exact if h : ∃ i : Idx, k (r i) = K then x (Classical.choose h) else 1
-
-private theorem len_coeff (x : Idx → ℝ) (i : Idx) : Len x (k (r i)) = x i := by
-  unfold Len
-  rw [dif_pos ⟨i,rfl⟩]
-  exact congrArg x (kinj (Classical.choose_spec (show ∃ j : Idx, k (r j) = k (r i) from ⟨i,rfl⟩)))
-
-private theorem capR_range (i : Idx) : 1 < capR (r i) ∧ capR (r i) ≤ 3 :=
-  cap_range _ _ _
-
-private theorem len_bounds (x : Idx → ℝ) (h : ∀ i, 1 ≤ x i ∧ x i ≤ capR (r i))
-    (a b t : Nat) (ht : t < 160) :
-    1 ≤ Len x (key a b t) ∧ Len x (key a b t) ≤ raw (capAt 3 a b t) := by
-  by_cases H : ∃ i : Idx, k (r i) = key a b t
-  · obtain ⟨i,hi⟩ := H
-    have he : ((r i).1,(r i).2.1) = (a,b) := congrArg (fun K : Keys => (K.1,K.2.1)) hi
-    have hc := (keyLocal a b t (he ▸ indexPair i) ht).2
-    rw [← hi, len_coeff, hc, ← hi]
-    exact h i
-  · have he : Len x (key a b t) = 1 := by unfold Len; rw [dif_neg H]
-    simpa [he] using (cap_range a b t).1.le
 
 private theorem len_strict_bounds (x : Idx → ℝ) (h : ∀ i, 1 < x i ∧ x i < capR (r i))
     (a b t : Nat) (hp : (a,b) ∈ pairs) (ht : t < 160) :
@@ -321,11 +255,6 @@ private theorem actual_owner_margin (x : Idx → ℝ) (i : Idx) (j : Nat)
   exact CFMPPositiveMargin.sector_angle_lt _ _ _ _ _ _ j hJ (hx i).1 hlow
     (hR c d).2 (hS _ _) (hS _ _) (hS _ _) (hS _ _)
 
-
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 3000000 in
-private theorem degBound : orbitRows.all (fun R => decide ((sectors R).length ≤ 154)) = true := by
-  decide
 
 private theorem actual_all_owners_margin (x : Idx → ℝ)
     (hx : ∀ i, 1 ≤ x i ∧ x i ≤ capR (r i))
