@@ -40,10 +40,6 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/belavadi-cameron-question-one-induced-c4` (refuted) by `D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"belavadi-cameron-question-one-induced-c4","declaration_gid":"D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.result","resolution_kind":"refuted"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Manoj Belavadi and Kathie Cameron (2025). *Kempe Changes in H-Free Graphs*. DOI: [10.48550/arXiv.2512.00695](https://doi.org/10.48550/arXiv.2512.00695). URL: <https://arxiv.org/abs/2512.00695v1>.
