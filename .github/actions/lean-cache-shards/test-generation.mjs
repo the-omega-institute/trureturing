@@ -1450,19 +1450,43 @@ test('Omega restores a nonempty fixed assignment through the scoped publication 
   const file = join(root, 'batch targets.txt');
   const version = 'lean-modules-' + 'b'.repeat(40);
   const profile = join(root, 'Meta/omega-published-restore');
+  const checkpoint = join(root, 'Meta/checkpoint-workspace');
+  const issuer = join(root, 'Meta/tools-release.json');
+  const calls = join(root, 'invocation');
   Object.assign(env, { GITHUB_JOB: 'omega-batch', INPUT_VERSION: version, 'INPUT_TARGETS-FILE': file });
   await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
 const fs = require('node:fs');
-fs.writeFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
-  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]));
-if (process.env.FAIL_RESTORE) process.exit(9);
+fs.appendFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
+  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]) + '\\n');
+if (process.argv.at(-1) === 'register-workspace') {
+  if (process.env.FAIL_REGISTER || process.env.MISE_ACTIVATE_AGGRESSIVE !== '1') process.exit(8);
+} else if (process.env.FAIL_RESTORE) process.exit(9);
 `, { mode: 0o755 });
   await writeFile(file, '  \n');
   assert.equal(run('pull_request', 'restore-published').status, 0);
   await assert.rejects(readFile(join(root, 'invocation')), { code: 'ENOENT' });
   await writeFile(file, 'D5.S0.Foo.Root\n');
+  assert.notEqual(run('pull_request', 'restore-published').status, 0);
+  await assert.rejects(readFile(calls), { code: 'ENOENT' });
+  await mkdir(checkpoint, { recursive: true });
+  for (const pin of [issuer, join(checkpoint, 'mise.toml')]) {
+    await symlink('absent-profile', pin);
+    assert.notEqual(run('pull_request', 'restore-published').status, 0);
+    await assert.rejects(readFile(calls), { code: 'ENOENT' });
+    await rm(pin);
+  }
+  await writeFile(join(checkpoint, 'mise.toml'), '');
+  const registration = [['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime', '--',
+    'trureturing-compiled-judge-runtime', '--host-root', root, 'register-workspace'],
+    'mise.toml', join(root, 'Meta'), checkpoint + ':' + join(root, '.config/mise/conf.d')];
+  const invocations = async () => (await readFile(calls, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  env.FAIL_REGISTER = '1';
+  assert.notEqual(run('pull_request', 'restore-published').status, 0);
+  assert.deepEqual(await invocations(), [registration]);
+  delete env.FAIL_REGISTER;
   for (const [event, flag, seeded] of [['pull_request', 'true', true], ['push', 'true', false],
     ['pull_request', 'false', false]]) {
+    await rm(calls);
     env['INPUT_LAKE-SEED'] = flag;
     const result = run(event, 'restore-published');
     assert.equal(result.status, 0, result.stderr);
@@ -1470,8 +1494,13 @@ if (process.env.FAIL_RESTORE) process.exit(9);
       '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'restore-published-compiler', version, file];
     if (seeded) args.push('--lake-seed');
     args.push('--reports', 'trureturing-compiled-judge-runtime');
-    assert.deepEqual(JSON.parse(await readFile(join(root, 'invocation'), 'utf8')),
-      [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')]);
+    const restore = [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')];
+    assert.deepEqual(await invocations(), [registration, restore]);
+    await rm(calls);
+    await writeFile(issuer, '{}');
+    assert.equal(run(event, 'restore-published').status, 0);
+    assert.deepEqual(await invocations(), [restore]);
+    await rm(issuer);
   }
   env.FAIL_RESTORE = '1';
   assert.notEqual(run('push', 'restore-published').status, 0);

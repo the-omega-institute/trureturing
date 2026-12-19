@@ -155,6 +155,7 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.active_compiler_runs.assert_not_called()
         schedule.require_publication("report", self.old)
         self.backlog.active_compiler_runs.return_value = [self.run_row(2, status="in_progress", conclusion=None)]
+        self.backlog.compiler_writer_started.return_value = True
         self.backlog.matching_parent.return_value = self.backlog.active_compiler_runs.return_value[0]
         with patch.object(schedule, "parent_source", return_value=self.live) as source:
             schedule.pin_report_phase("current")
@@ -326,7 +327,18 @@ class ReportScheduleTest(unittest.TestCase):
             tool = "trureturing-compiled-judge-runtime"
             runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
                                                "--", "/usr/bin/which", tool], env=env, text=True).strip()
-        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime))
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime,
+                                     TRURETURING_REPORT_PHASE=runtime))
+        self.assertEqual(backlog.phase_query("backlog", [[self.live, self.old], [self.live, self.old], None]),
+                         [self.old, self.live])
+        self.assertEqual(backlog.phase_query("pending", ["missing", [42, 2], [42, 1, "waiting", None]]), "stale")
+        self.backlog.active_compiler_runs.return_value = [self.run_row(2, id=43), self.run_row(1)]
+        self.backlog.compiler_writer_started.return_value = False
+        self.backlog.recorded_parent_source.return_value = self.live
+        with patch.object(schedule, "current_attempt", return_value=True):
+            self.assertEqual(schedule.select_report("current"), (self.live, 42))
+        self.backlog.recorded_parent_source.assert_called_once_with(42)
+        self.backlog.compiler_writer_started.assert_called_once_with(self.run_row(2, id=43))
         row = self.run_row(2, status="in_progress", conclusion=None)
         self.assertEqual(backlog.session_state(42, 2, row), "active")
         self.assertEqual(backlog.session_state(42, 1, row), "changed")
@@ -368,7 +380,7 @@ class ReportScheduleTest(unittest.TestCase):
         reader = Mock()
         with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report",
                          TRURETURING_REPORT_SESSION="/pinned/report"),
-              patch.dict("sys.modules", restore_report_progress=reader),
+              patch.object(schedule, "_archive_checks", reader._archive_checks),
               patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan])]),
               patch.object(schedule, "run_artifacts", return_value=[]) as artifacts):
             query = reader._archive_checks.return_value
@@ -501,7 +513,7 @@ class ReportScheduleTest(unittest.TestCase):
         download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
         reader = Mock()
         with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
-              patch.dict("sys.modules", restore_report_progress=reader)):
+              patch.object(schedule, "_archive_checks", reader._archive_checks)):
             query = reader._archive_checks.return_value
             query.return_value = None
             with self.assertRaisesRegex(ValueError, "invalid metadata"):

@@ -291,7 +291,7 @@ elan selects Lean from [lean-toolchain](lean-toolchain). Mathlib is declared in
 3.12+ as `python3`; see the [full prerequisites](docs/CONTRIBUTING.md#prerequisites).
 
 Clone the project, then build just the introductory module. The `make` entry
-installs the tools release pinned in `Meta/tools-release.json` and prepares a private Lean cache.
+uses the [pinned Lean workspace](Meta/lean-build-workspace/mise.toml) and prepares a private Lean cache.
 
 ```sh
 git clone https://github.com/the-omega-institute/trureturing.git
