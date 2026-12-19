@@ -162,7 +162,7 @@ private theorem exists_ordered_graph {N M : ℕ} (μ : Measure ℝ) [IsFiniteMea
     (hμ : ∀ᵐ w ∂μ, w ∈ S) (hpos : ∀ w ∈ S, 0 < w)
     (F : ℝ → ℝ) (hF : Measurable F) (hFi : Integrable F μ)
     (labels : ℝ → Fin N × Fin M) (hl : Measurable labels)
-    (ho : MonotoneOn labels A)
+    (ho : ∀ x ∈ A, ∀ y ∈ A, (labels x).1 < (labels y).1 → (labels x).2 ≤ (labels y).2)
     (v ρ η : ℝ) (hv : v ∈ S)
     (hC : ∀ x ∈ A, ∀ y ∈ A, labels x = labels y → cost x y ≤ ρ)
     (hD : ∀ x ∈ A, ∀ y ∈ A, labels x = labels y → |F x - F y| ≤ η) :
@@ -184,10 +184,7 @@ private theorem exists_ordered_graph {N M : ℕ} (μ : Measure ℝ) [IsFiniteMea
       (hcd : c.1 < d.1) : c.2 ≤ d.2 := by
     obtain ⟨x, hx, rfl⟩ := (Finset.mem_filter.mp hc).2
     obtain ⟨y, hy, rfl⟩ := (Finset.mem_filter.mp hd).2
-    have hxy : x ≤ y := by
-      by_contra! h
-      exact (not_lt_of_ge (ho hy hx h.le).1) hcd
-    exact (ho hx hy hxy).2
+    exact ho x hx y hy hcd
   have hsize := hcard.trans (Nat.add_le_add_right (occupied_card _ hord) 1)
   have hQpos (w : ℝ) : 0 < Q w := by
     by_cases hw : w ∈ A
@@ -218,10 +215,6 @@ private theorem bin_measurable (cuts : ℕ → ℝ) (n : ℕ) : Measurable (bin 
     exact ⟨fun h => congrArg Fin.val h, fun h => by apply Fin.ext; exact h⟩
   rw [he]
   exact hn (measurableSet_singleton _)
-
-private theorem bin_monotone (cuts : ℕ → ℝ) (n : ℕ) : Monotone (bin cuts n) := by
-  intro x y hxy
-  exact Nat.findGreatest_mono_left (fun i hi => hi.trans hxy) n
 
 private theorem bin_bounds (cuts : ℕ → ℝ) (n : ℕ) {x : ℝ}
     (h0 : cuts 0 ≤ x) (hEnd : x ≤ cuts (n + 1)) :
@@ -290,7 +283,10 @@ theorem exists_geometric_graph (μ : Measure ℝ) [IsFiniteMeasure μ]
     (v : ℝ) (hv : v ∈ S) :
     let A := S ∩ Icc (timeCuts a q 0) (timeCuts a q (n + 1)) ∩
       F ⁻¹' Icc (readCuts b η 0) (readCuts b η (m + 1))
-    (MonotoneOn F A ∨ AntitoneOn F A) →
+    ((∀ x ∈ A, ∀ y ∈ A, bin (timeCuts a q) n x < bin (timeCuts a q) n y →
+      bin (readCuts b η) m (F x) ≤ bin (readCuts b η) m (F y)) ∨
+    (∀ x ∈ A, ∀ y ∈ A, bin (timeCuts a q) n x < bin (timeCuts a q) n y →
+      bin (readCuts b η) m (F y) ≤ bin (readCuts b η) m (F x))) →
     ∃ Q : ℝ → ℝ, Measurable Q ∧ (∀ w, Q w ∈ S) ∧
       (∀ w ∈ A, Q w ∈ A ∧
         bin (timeCuts a q) n (Q w) = bin (timeCuts a q) n w ∧
@@ -330,19 +326,15 @@ theorem exists_geometric_graph (μ : Measure ℝ) [IsFiniteMeasure μ]
   have hRm : Measurable readBin := (bin_measurable _ _).comp hF
   obtain ⟨encode, hmEnc, hinj, hOrder⟩ :
       ∃ enc : Fin (m + 1) → Fin (m + 1), Measurable enc ∧ Function.Injective enc ∧
-        MonotoneOn (enc ∘ readBin) A := by
+        (∀ x ∈ A, ∀ y ∈ A, timeBin x < timeBin y → enc (readBin x) ≤ enc (readBin y)) := by
     rcases hm with hm | hm
-    · exact ⟨id, measurable_id, fun _ _ h => h,
-        fun x hx y hy hxy => bin_monotone _ _ (hm hx hy hxy)⟩
-    · refine ⟨Fin.rev, measurable_of_finite _, Fin.rev_injective, ?_⟩
-      intro x hx y hy hxy
-      exact Fin.rev_le_rev.mpr (bin_monotone _ _ (hm hx hy hxy))
+    · exact ⟨id, measurable_id, fun _ _ h => h, hm⟩
+    · exact ⟨Fin.rev, measurable_of_finite _, Fin.rev_injective,
+        fun x hx y hy hxy => Fin.rev_le_rev.mpr (hm x hx y hy hxy)⟩
   let labels := fun w => (timeBin w, encode (readBin w))
   have hlabels : Measurable labels := hTm.prodMk (hmEnc.comp hRm)
-  have hord : MonotoneOn labels A := fun x hx y hy hxy =>
-    ⟨bin_monotone _ _ hxy, hOrder hx hy hxy⟩
   obtain ⟨Q, hQ, hIn, hSame, hOut, ⟨sites, hCover, hCount⟩, hCosts⟩ :=
-    exists_ordered_graph μ S A hA hAS hμ hpos F hF hFi labels hlabels hord
+    exists_ordered_graph μ S A hA hAS hμ hpos F hF hFi labels hlabels hOrder
       v (1 - 1 / q ^ 2) η hv
       (fun _ hx _ hy h => hxT hx hy (congrArg Prod.fst h))
       (fun _ hx _ hy h => hxR hx hy (hinj (congrArg Prod.snd h)))

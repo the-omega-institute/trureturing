@@ -32,7 +32,10 @@ private abbrev gridArena : Arena where
     (v : ℝ) (_hv : v ∈ S),
     let A := S ∩ Icc (timeCuts a q 0) (timeCuts a q (n + 1)) ∩
       F ⁻¹' Icc (readCuts b η 0) (readCuts b η (m + 1))
-    (MonotoneOn F A ∨ AntitoneOn F A) →
+    ((∀ x ∈ A, ∀ y ∈ A, bin (timeCuts a q) n x < bin (timeCuts a q) n y →
+      bin (readCuts b η) m (F x) ≤ bin (readCuts b η) m (F y)) ∨
+    (∀ x ∈ A, ∀ y ∈ A, bin (timeCuts a q) n x < bin (timeCuts a q) n y →
+      bin (readCuts b η) m (F y) ≤ bin (readCuts b η) m (F x))) →
     ∃ Q : ℝ → ℝ, Measurable Q ∧ (∀ w, Q w ∈ S) ∧
       (∀ w ∈ A, Q w ∈ A ∧
         bin (timeCuts a q) n (Q w) = bin (timeCuts a q) n w ∧
@@ -44,7 +47,8 @@ private abbrev gridArena : Arena where
       Integrable F (μ.map Q) ∧
       let π := μ.map fun w => (w, Q w)
       CostTransport.IsCoupling π μ (μ.map Q) ∧
-      (∫ z, cost z.1 z.2 ∂π) ≤ (1 - 1 / (O.readout () () q) ^ 2) * μ.real A + (∫ w in Aᶜ, cost w v ∂μ) ∧
+      (∫ z, cost z.1 z.2 ∂π) ≤
+        (1 - 1 / (O.readout () () q) ^ 2) * μ.real A + (∫ w in Aᶜ, cost w v ∂μ) ∧
       (∫ z, |F z.1 - F z.2| ∂π) ≤ η * μ.real A + ∫ w in Aᶜ, |F w - F v| ∂μ
 
 private theorem reject_zero_time_radius : gridArena.Law rejected → False := by
@@ -59,7 +63,11 @@ private theorem reject_zero_time_radius : gridArena.Law rejected → False := by
   have h1 : (1 : ℝ) ∈ S := by simp [S]
   obtain ⟨Q, hQ, hSup, _, hSame, _, _, _, _, hcost, _⟩ :=
     law μ S hS hμ hs (fun _ => 0) measurable_const (integrable_const 0)
-      1 2 0 1 (by norm_num) (by norm_num) 0 0 1 h1 (Or.inl (fun _ _ _ _ _ => le_rfl))
+      1 2 0 1 (by norm_num) (by norm_num) 0 0 1 h1 (Or.inl (fun x _ y _ hlt => by
+        have hx : (bin (timeCuts 1 2) 0 x).val < 1 := (bin (timeCuts 1 2) 0 x).isLt
+        have hy : (bin (timeCuts 1 2) 0 y).val < 1 := (bin (timeCuts 1 2) 0 y).isLt
+        change (bin (timeCuts 1 2) 0 x).val < (bin (timeCuts 1 2) 0 y).val at hlt
+        omega))
   let A := S ∩ Icc (timeCuts 1 2 0) (timeCuts 1 2 1) ∩
     (fun _ : ℝ => (0 : ℝ)) ⁻¹' Icc (readCuts 0 1 0) (readCuts 0 1 1)
   have hA : A = S := by

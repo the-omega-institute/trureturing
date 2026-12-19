@@ -19,8 +19,8 @@ internal sealed class OrderedJointQuantizationDocument : IScribeDocumentDefiniti
                     Paragraph(Text(
                         "Let a finite measure be carried by a measurable set of positive times. The real "
                         + "readout is measurable and integrable on the source. The central set consists "
-                        + "of allowed points in both the time and readout windows. The readout is monotone "
-                        + "or antitone there. Use N ≥ 1 geometric time cells starting at a positive time "
+                        + "of allowed points in both the time and readout windows. Use N ≥ 1 geometric "
+                        + "time cells starting at a positive time "
                         + "with endpoint ratio q squared, q ≥ 1, and M ≥ 1 readout cells of equal width. "
                         + "For strictly increasing cuts, assign each internal endpoint to the cell starting "
                         + "there and include both outer endpoints. Coincident cuts assign the singleton "
@@ -28,7 +28,9 @@ internal sealed class OrderedJointQuantizationDocument : IScribeDocumentDefiniti
                     Paragraph(Text(
                         "A measurable map selects one original allowed time in each occupied joint cell "
                         + "and uses one fixed allowed time on the complement of the central set. Reversing "
-                        + "the readout index in the antitone case orders the occupied index pairs. The sum "
+                        + "the readout indices when necessary puts them in nondecreasing order across "
+                        + "strictly increasing time indices. This order across distinct time cells is "
+                        + "the premise on the occupied pairs. The sum "
                         + "of the two indices is injective on the occupied cells, giving at most N + M − 1 "
                         + "central representatives and at most one additional site.")),
                     Paragraph(Text(
