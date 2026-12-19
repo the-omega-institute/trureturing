@@ -54,9 +54,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuC
 
 *Formalization.* `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.oddClaim` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Junnosuke Koizumi; Ye Liu (2026). *Magnitude homology of real hyperplane arrangements*. DOI: [10.48550/arXiv.2604.03718](https://doi.org/10.48550/arXiv.2604.03718). URL: <https://arxiv.org/abs/2604.03718v5>.
+*Citation.* Junnosuke Koizumi; Ye Liu (2026). *Magnitude homology of real hyperplane arrangements*. DOI: [10.48550/arXiv.2604.03718](https://doi.org/10.48550/arXiv.2604.03718). URL: <https://arxiv.org/abs/2604.03718v5>.
 
 *Commentary.*
 
@@ -68,9 +66,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuC
 
 *Formalization.* `D5/S3/Combinatorics/Geometry/HyperplaneArrangements/KoizumiLiuCyclotomicRefutation.evenClaim` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Junnosuke Koizumi; Ye Liu (2026). *Magnitude homology of real hyperplane arrangements*. DOI: [10.48550/arXiv.2604.03718](https://doi.org/10.48550/arXiv.2604.03718). URL: <https://arxiv.org/abs/2604.03718v5>.
+*Citation.* Junnosuke Koizumi; Ye Liu (2026). *Magnitude homology of real hyperplane arrangements*. DOI: [10.48550/arXiv.2604.03718](https://doi.org/10.48550/arXiv.2604.03718). URL: <https://arxiv.org/abs/2604.03718v5>.
 
 *Commentary.*
 
