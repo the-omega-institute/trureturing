@@ -161,7 +161,7 @@ jobs:
         id: generation_tests
         shell: bash
         run: |
-          if grep -zEq '^(Meta/(staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(publisher-dispatch|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             echo "selected=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check out the pinned Release test fixture
@@ -221,7 +221,6 @@ jobs:
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -432,10 +431,13 @@ jobs:
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
+      - name: Install the protected Reg inventory when its pin differs
+        env:
+          BASE: ${{ needs.detect.outputs.base }}
+        run: make install-base-reg-interface BASE="$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
@@ -623,6 +625,9 @@ jobs:
               1) ;;
               *) exit "$outside_profile" ;;
             esac
+          fi
+          if [[ ! -f Meta/tools-release.json ]]; then
+            make install-inspector-manifests
           fi
           # A pinned Tools archive may omit TOWER. Current checks always need
           # the released material reader, while delta retains the base route.
