@@ -9,8 +9,9 @@ import Mathlib.NumberTheory.Real.GoldenRatio
 
 /-! Source-realized audits of the specialization theorem and of the classification at the golden
 constant in positive characteristic. The registration of `edgeVertex_of_specialization` reads the
-constant `lam` on the left of the hypothesis `lam ≠ 0` as itself, an element of the field `F`; the
-rejected reading puts `1` in its place, which removes the hypothesis, and fails at `A = ℤ`,
+constant `lam` on the left of the hypothesis `lam ≠ 0` as itself, an element of the type `F`; the
+rejected reading puts in its place an element different from `lam`, chosen by `Classical.epsilon`
+whenever one exists, which makes the hypothesis hold at `lam = 0`, and fails at `A = ℤ`,
 `F₀ = ℚ`, `lam₀ = 3`, `F = ZMod 3`, `lam = 0`,
 `G = X + 2`, `H = X + 1`: an integer polynomial vanishing at `3` has value at `0` divisible by
 `3`, `H(0) = 1`, the slope `5 / 4 = G(3) / H(3)` is a vertex with constant `3`, while
@@ -59,31 +60,30 @@ private theorem edgeVertex_zero {K : Type w} [Field K] {t : K} (ht : EdgeVertex 
   | left _ _ => left; simp
   | right _ _ => right; simp
 
-/-- Parameters: a field. The state is an element of the field, the observation the element
+/-- Parameters: a type. The state is an element of the type, the observation the element
 itself. -/
 abbrev family : Signature :=
-  Reg.Support.UniverseSingleReadout.signature ((F : Type w) × Field F) (fun p => p.1)
-    (fun p => p.1)
+  Reg.Support.UniverseSingleReadout.signature (Type w) (fun F => F) (fun F => F)
 
 /-- The element itself. -/
 def actual : Realization family.{w} :=
   realize family (fun _ _ x => x) (fun e => nomatch e)
 
-/-- The constant `1` for every element. -/
+/-- An element different from the given one, whenever one exists. -/
 private def rejected : Realization family.{w} :=
-  realize family (fun _ p _ => letI := p.2; 1) (fun e => nomatch e)
+  realize family (fun _ F x => @Classical.epsilon F ⟨x⟩ (fun y => y ≠ x)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := family.{w}
-  Law r := ∀ {A : Type u} {F₀ : Type v} {F : Type w} [CommRing A] [Field F₀] [field : Field F]
-    [Algebra A F₀] [Algebra A F] {lam₀ : F₀} {lam : F}, r.readout () ⟨F, field⟩ lam ≠ 0 →
+  Law r := ∀ {A : Type u} {F₀ : Type v} {F : Type w} [CommRing A] [Field F₀] [Field F]
+    [Algebra A F₀] [Algebra A F] {lam₀ : F₀} {lam : F}, r.readout () F lam ≠ 0 →
     (∀ N : A[X], aeval lam₀ N = 0 → aeval lam N = 0) → ∀ {G H : A[X]}, aeval lam H ≠ 0 →
       EdgeVertex lam₀ (aeval lam₀ G / aeval lam₀ H) → EdgeVertex lam (aeval lam G / aeval lam H)
 
-/-- With the constant `1`, the data `A = ℤ`, `F₀ = ℚ`, `lam₀ = 3`, `F = ZMod 3`, `lam = 0`,
-`G = X + 2`, `H = X + 1` give a contradiction: an integer polynomial vanishing at `3` has value at
-`0` divisible by `3`, `H(0) = 1`, the slope `5 / 4` is a vertex with constant `3`, while
-`G(0) / H(0) = 2` is neither `0` nor `1`. -/
+/-- With an element different from `lam` in place of `lam`, the data `A = ℤ`, `F₀ = ℚ`,
+`lam₀ = 3`, `F = ZMod 3`, `lam = 0`, `G = X + 2`, `H = X + 1` give a contradiction: an integer
+polynomial vanishing at `3` has value at `0` divisible by `3`, `H(0) = 1`, the slope `5 / 4` is a
+vertex with constant `3`, while `G(0) / H(0) = 2` is neither `0` nor `1`. -/
 private theorem rejected_law : ¬ arena.{u, v, w}.Law rejected.{w} := by
   intro h
   have hker : ∀ N : Z.{u}[X], aeval (3 : ULift.{v} ℚ) N = 0 →
@@ -103,10 +103,8 @@ private theorem rejected_law : ¬ arena.{u, v, w}.Law rejected.{w} := by
     have h30 : ((3 : ℤ) : ULift.{w} (ZMod 3)) = 0 :=
       ULift.ext (by simp only [ULift.down_intCast, ULift.zero_down]; decide)
     rw [eval₂_at_zero, coeff_zero_eq_eval_zero, hk, eq_intCast, Int.cast_mul, h30, zero_mul]
-  have hne : rejected.readout () ⟨ULift.{w} (ZMod 3), inferInstance⟩ 0 ≠
-      (0 : ULift.{w} (ZMod 3)) := by
-    change (1 : ULift.{w} (ZMod 3)) ≠ 0
-    exact one_ne_zero
+  have hne : rejected.readout () (ULift.{w} (ZMod 3)) 0 ≠ (0 : ULift.{w} (ZMod 3)) :=
+    Classical.epsilon_spec (p := fun y : ULift.{w} (ZMod 3) => y ≠ 0) ⟨1, one_ne_zero⟩
   have hH : aeval (0 : ULift.{w} (ZMod 3)) (X + 1 : Z.{u}[X]) ≠ 0 := by simp
   have hv : EdgeVertex (3 : ULift.{v} ℚ) (aeval (3 : ULift.{v} ℚ) (X + 2 : Z.{u}[X]) /
       aeval (3 : ULift.{v} ℚ) (X + 1 : Z.{u}[X])) := by
@@ -125,7 +123,7 @@ private theorem rejected_law : ¬ arena.{u, v, w}.Law rejected.{w} := by
 /-- Over the lifted rationals the states `0` and `1` give `0` and `1`. -/
 private theorem dependence : ObservationalDependence family.{w} actual.{w} := by
   intro _
-  refine ⟨⟨ULift.{w} ℚ, inferInstance⟩, 0, 1, ?_⟩
+  refine ⟨ULift.{w} ℚ, 0, 1, ?_⟩
   change (0 : ULift.{w} ℚ) ≠ 1
   exact zero_ne_one
 
