@@ -1,13 +1,15 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/Core
-   generality: S
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/Core
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Data.Matrix.Mul]
-   utility: none
-   digest: The fifteen tricyclic core rows and their dart transition and quadratic data. -/
+   anchors: [mathlib/module/Mathlib.Data.Matrix.Mul, mathlib/module/Mathlib.LinearAlgebra.Matrix.NonsingularInverse]
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/DartQuadratic.quadratic_eq_dart_resistance; instance=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Core.diagonal_resistance
+   digest: The fifteen tricyclic core rows and kernel-checked inverse and resistance coefficients. -/
 
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.Eval
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -142,5 +144,59 @@ def coefficient (c : Core) (e f : Edge c) : ℚ := if e = f then 2 * A c e else 
 /-- The homogeneous numerator in the directed-edge Kemeny formula, after adding one half. -/
 def W (c : Core) (x : Edge c → ℚ) : ℚ :=
   (∑ e, ∑ f, coefficient c e f * x e * x f) / 2
+
+
+/-- Gauss–Jordan elimination proposes a rational right inverse. The matrix product below
+certifies the output, including the success of all pivot choices on the listed inputs. -/
+private def inverseCandidate (c : Core) : Array (Array ℚ) := Id.run do
+  let n := 2 * (endpoints c).size
+  let mut left := (List.finRange n).toArray.map fun i =>
+    (List.finRange n).toArray.map fun j => fundamental c i j
+  let mut right := Array.ofFn (n := n) fun i =>
+    Array.ofFn (n := n) fun j => if i = j then (1 : ℚ) else 0
+  for i in [:n] do
+    let some k := (List.range' i (n - i)).find? (fun k => (left[k]!)[i]! ≠ 0) | return #[]
+    let leftRow := left[k]!
+    let rightRow := right[k]!
+    left := left.set! k left[i]!
+    right := right.set! k right[i]!
+    let pivot := leftRow[i]!
+    let leftPivot := leftRow.map (· / pivot)
+    let rightPivot := rightRow.map (· / pivot)
+    left := left.set! i leftPivot
+    right := right.set! i rightPivot
+    for j in [:n] do
+      if j ≠ i then
+        let scale := (left[j]!)[i]!
+        left := left.set! j (left[j]!.zipWith (fun a b => a - scale * b) leftPivot)
+        right := right.set! j (right[j]!.zipWith (fun a b => a - scale * b) rightPivot)
+  return right
+
+-- Elaboration computes the candidate once. The theorems below check the resulting rational data.
+private def inverseData : Array (Array (Array ℚ)) :=
+  eval% (Array.ofFn inverseCandidate)
+
+def inverseWitness (c : Core) : Matrix (Dart c) (Dart c) ℚ :=
+  fun i j => ((inverseData[c.val]!)[i.val]!)[j.val]!
+
+set_option maxRecDepth 10000 in
+theorem fundamental_mul_inverseWitness (c : Core) :
+    fundamental c * inverseWitness c = 1 := by
+  fin_cases c <;> decide +kernel
+
+def resistance {ι : Type*} {R : Type*} [Add R] [Sub R] (Z : Matrix ι ι R) (i j : ι) : R :=
+  Z i i + Z j j - Z i j - Z j i
+
+set_option maxRecDepth 10000 in
+theorem diagonal_resistance (c : Core) (e : Edge c) :
+    A c e = 1 + resistance (inverseWitness c) (dart c e 0) (dart c e 1) := by
+  revert e
+  fin_cases c <;> decide +kernel
+
+set_option maxRecDepth 10000 in
+theorem offDiagonal_resistance (c : Core) (e f : Edge c) (hne : e ≠ f) :
+    B c e f = ∑ o : Fin 2, ∑ p : Fin 2, resistance (inverseWitness c) (dart c e o) (dart c f p) := by
+  revert e f
+  fin_cases c <;> decide +kernel
 
 end D5.S3.Combinatorics.NonBacktracking.Tricyclic

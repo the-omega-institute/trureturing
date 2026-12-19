@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/GraphCore
-   generality: S
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/GraphCore
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -187,41 +187,6 @@ private theorem filter_ofFn_length {α : Type*} {n : ℕ} (f : Fin n → α) (p 
     rw [List.ofFn_succ, Fin.sum_univ_succ, List.filter_cons]
     split <;> simp [ih, Nat.add_comm]
 
-private def consEquiv {α : Type*} {l r : List α}
-    (e : Fin l.length ≃ Fin r.length) (a : α) :
-    Fin (a :: l).length ≃ Fin (a :: r).length :=
-  (finSuccEquiv _).trans ((e.optionCongr).trans (finSuccEquiv _).symm)
-
-private theorem perm_index_equiv {α : Type*} {l r : List α} (h : l.Perm r) :
-    ∃ e : Fin l.length ≃ Fin r.length, ∀ i, l[i.val] = r[(e i).val] := by
-  induction h with
-  | nil => exact ⟨Equiv.refl _, fun i => Fin.elim0 i⟩
-  | cons a h ih =>
-    obtain ⟨e, he⟩ := ih
-    refine ⟨consEquiv e a, ?_⟩
-    intro i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp [consEquiv]
-    · simpa [consEquiv] using he j
-  | swap a b l =>
-    refine ⟨Equiv.swap 0 1, ?_⟩
-    intro i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp
-    · refine Fin.cases ?_ (fun k => ?_) j
-      · simp
-      · have h₀ : k.succ.succ ≠ 0 := Fin.succ_ne_zero _
-        have h₁ : k.succ.succ ≠ 1 := by
-          intro h
-          have h' := congrArg Fin.val h
-          change k.val + 1 + 1 = 1 at h'
-          omega
-        simp [Equiv.swap_apply_of_ne_of_ne h₀ h₁]
-  | trans h₁ h₂ ih₁ ih₂ =>
-    obtain ⟨e₁, he₁⟩ := ih₁
-    obtain ⟨e₂, he₂⟩ := ih₂
-    exact ⟨e₁.trans e₂, fun i => (he₁ i).trans (he₂ (e₁ i))⟩
-
 private theorem card_filter_equiv {A B : Type*} [Fintype A] [Fintype B]
     (e : A ≃ B) (p : B → Prop) [DecidablePred p] :
     (Finset.univ.filter fun a => p (e a)).card = (Finset.univ.filter p).card := by
@@ -305,29 +270,18 @@ theorem exists_coreLabel
   let bv : Suppression.Branch G ↪ Fin 4 := b.toEmbedding.trans (Fin.castLEEmb (Nat.succ_le_of_lt v.isLt))
   let s := (Fintype.equivFin (Suppression.Edge G hc hd hb)).symm
   let p := fun j => sortedPair (bv (T (O (s j, 0)))) (bv (H (O (s j, 0))))
-  obtain ⟨c, σ, hperm⟩ := classified_endpoints v (List.ofFn p)
+  obtain ⟨c, σ, f, hf⟩ := classified_edge_equiv v p
+    (fun j => (min_le_left _ _).trans (le_max_left _ _))
     (by
-      intro a ha
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-      exact (min_le_left _ _).trans (le_max_left _ _))
-    (by
-      rw [List.length_ofFn]
-      change _ = Fintype.card (Suppression.Branch G) - 1 + 3
+      change Fintype.card (Suppression.Edge G hc hd hb) = Fintype.card (Suppression.Branch G) - 1 + 3
       omega)
     (endpoint_conditions G hc hd hb v b s)
-  obtain ⟨f, hf⟩ := perm_index_equiv hperm
-  let f₁ : Edge c ≃ Fin (((endpoints c).toList.map (relabelEdge σ)).length) :=
-    finCongr (by simp)
-  let f₂ : Fin (List.ofFn p).length ≃ Fin (Fintype.card (Suppression.Edge G hc hd hb)) :=
-    finCongr List.length_ofFn
-  let e := ((f₁.trans f).trans f₂).trans s
+  let e := f.trans s
   have hends (a : Edge c) :
       (σ (ends c a).1, σ (ends c a).2) = (bv (T (O (e a, 0))), bv (H (O (e a, 0)))) ∨
       (σ (ends c a).1, σ (ends c a).2) = (bv (H (O (e a, 0))), bv (T (O (e a, 0)))) := by
     apply pair_eq_or_swap
-    have h := hf (f₁ a)
-    simp only [List.getElem_map, Array.getElem_toList, List.getElem_ofFn] at h
-    exact h
+    exact (hf a).symm
   have aligned (a : Edge c) : ∃ r : Bool,
       (bv (T (O (e a, flip r 0))), bv (T (O (e a, flip r 1)))) =
         (σ (ends c a).1, σ (ends c a).2) := by

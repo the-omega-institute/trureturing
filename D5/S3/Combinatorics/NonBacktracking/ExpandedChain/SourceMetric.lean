@@ -22,10 +22,6 @@ namespace D5.S3.Combinatorics.NonBacktracking.ExpandedChain
 
 variable {S T : Type*} [Fintype S] [DecidableEq S] [Fintype T] [DecidableEq T]
 
-omit [DecidableEq S] [DecidableEq T] in
-private theorem sum_relabel (e : S ≃ T) (f : T → ℝ) :
-    (∑ b, f (e b)) = ∑ b, f b := Equiv.sum_comp e f
-
 /-- Relabeling preserves the mean, by equality already at every finite horizon. -/
 theorem first_hit_relabel (e : S ≃ T) {P : Matrix S S ℝ} {U : Matrix T T ℝ}
     (hrow : P ∈ rowStochastic ℝ S) (he : ∀ a b, U (e a) (e b) = P a b)
@@ -40,7 +36,7 @@ theorem first_hit_relabel (e : S ≃ T) {P : Matrix S S ℝ} {U : Matrix T T ℝ
       exact hrow.1 _ _
     · intro x
       obtain ⟨c, rfl⟩ := e.surjective x
-      rw [← sum_relabel e (U (e c))]
+      rw [← e.sum_comp (U (e c))]
       simp_rw [he]
       exact sum_row_of_mem_rowStochastic hrow c
   have htrunc (n : ℕ) (c : S) : truncatedFirstHit U (e b) n (e c) =
@@ -54,7 +50,7 @@ theorem first_hit_relabel (e : S ≃ T) {P : Matrix S S ℝ} {U : Matrix T T ℝ
       · simp only [ite_eq_right hc, ite_eq_right (fun h => hc (e.injective h)),
           Matrix.mulVec, dotProduct]
         congr 1
-        rw [← sum_relabel e (fun d => U (e c) d * truncatedFirstHit U (e b) n d)]
+        rw [← e.sum_comp (fun d => U (e c) d * truncatedFirstHit U (e b) n d)]
         simp_rw [he, ih]
   simp only [firstHit, htrunc]
 
@@ -63,11 +59,11 @@ theorem uniform_kemeny_relabel (e : S ≃ T) {P : Matrix S S ℝ} {U : Matrix T 
     (hrow : P ∈ rowStochastic ℝ S) (he : ∀ a b, U (e a) (e b) = P a b) :
     uniformKemeny U = uniformKemeny P := by
   unfold uniformKemeny targetAverage
-  rw [← Fintype.card_congr e, ← sum_relabel e]
+  rw [← Fintype.card_congr e, ← e.sum_comp]
   congr 1
   apply Finset.sum_congr rfl
   intro a _
-  rw [← sum_relabel e]
+  rw [← e.sum_comp]
   simp_rw [first_hit_relabel e hrow he]
 
 variable {ι V : Type*} [Fintype ι] [DecidableEq ι] [Fintype V] [DecidableEq V]

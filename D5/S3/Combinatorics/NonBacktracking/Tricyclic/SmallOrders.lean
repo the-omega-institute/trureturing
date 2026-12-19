@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/SmallOrders
-   generality: S
+   generality: E
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/SmallOrders
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/GraphBounds.dartKemeny_small_optimum; instance=D5/S3/Combinatorics/NonBacktracking/Tricyclic/SmallOrders.small_optimum
    digest: Exact small-order maxima with their normalized length tuples. -/
 
 import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Nonhub

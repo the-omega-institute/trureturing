@@ -2,9 +2,9 @@
 
 ## Abstract
 
-Internal positions have fresh labels indexed by their core edge. Every original vertex is a branch or belongs to exactly one indexed interior.
+Every original vertex is either a branch or an interior position of exactly one unoriented strand.
 
-**Definition 1.1 (Branches and interiors recover the graph vertices).**
+**Definition 1.1 (Recover the original vertices).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion.vertexEquiv`
 
@@ -12,11 +12,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-A core edge of length L has L minus one internal vertices. The vertex equivalence includes each branch and maps each interior label to the corresponding degree-two vertex.
+A core edge of length L has L−1 internal positions. The equivalence maps branch and interior coordinates to the original graph vertices.
 
-**Definition 1.2 (Subdivision slots recover the graph edges).**
+**Definition 1.2 (Recover the original edges).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion.expandedEdgeEquiv`
 
@@ -24,11 +26,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-A slot consists of a core edge of length L and an index from zero through L minus one. Its two endpoints are consecutive positions, with the branch labels at the extremities.
+A slot is an edge and an index from zero to L−1. Its image is the original edge between consecutive positions.
 
-**Theorem 1.3 (Exact endpoints in vertex coordinates).**
+**Theorem 1.3 (Exact slot endpoints).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion.slot_endpoints`
 
@@ -36,11 +40,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-The first endpoint is the initial branch at slot zero and otherwise the previous interior position. The second endpoint is the terminal branch at the final slot and otherwise the next interior position.
+The endpoints are consecutive interior positions, using branch labels at the two extremities.
 
-**Theorem 1.4 (The number of edges minus vertices is preserved).**
+**Theorem 1.4 (Edge surplus preserved).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion.core_card_balance`
 
@@ -48,11 +54,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-The vertex and edge counts cancel one internal vertex per extra edge introduced on each strand. Thus the original graph and the core have the same edge surplus.
+The counts of introduced interior vertices and additional edges cancel, preserving edges minus vertices.
 
-**Theorem 1.5 (A loop has length at least three).**
+**Theorem 1.5 (Loop length).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion.loop_length_ge_three`
 
@@ -60,11 +68,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-Length one would give a self-edge and length two would give a reversing step.
+Length one would be a self-edge and length two would be a reversing step.
 
-**Theorem 1.6 (A parallel class has at most one unit edge).**
+**Theorem 1.6 (Unit parallel edges).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion.unit_parallel_eq`
 
@@ -72,9 +82,11 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreExpansion
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-Two length-one core edges with the same unordered pair of endpoints would give the same original edge and hence the same reversal pair.
+Two unit core edges with the same unordered pair of endpoints represent the same original edge, hence the same core edge.
 
 ## References
 

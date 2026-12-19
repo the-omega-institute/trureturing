@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/Extremal
-   generality: S
+   generality: E
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/Extremal
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -124,14 +124,32 @@ private def realizationCongrLengths {c : Core} {x y : Edge c → ℕ} (h : x = y
   subst y
   exact SimpleGraph.Iso.refl
 
+/-- Starting at order ten, (m=n+2) and the remainder contributes zero
+when (m-3) is a multiple of three and ten otherwise. -/
+theorem largeKemenyMaximum_formula (n : ℕ) (hn : 10 ≤ n) :
+    let m := n + 2
+    let ε : ℚ := if (m - 3) % 3 = 0 then 0 else 1
+    largeKemenyMaximum n = (55 * (m : ℚ)^2 - 99*m - 27 - 10*ε) / (18*m) := by
+  have hm : (n : ℚ) + 2 ≠ 0 := by
+    have h : (10 : ℚ) ≤ n := by exact_mod_cast hn
+    linarith
+  dsimp [largeKemenyMaximum, hubMaximum]
+  push_cast
+  split <;> field_simp <;> ring
+
 /-- For orders at least ten the attainable optimum has one isomorphism class.
 The three cycles of the realizing graph meet the hub via single bridges. -/
 theorem large_extremal {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
     (hm : G.edgeFinset.card = Fintype.card V + 2) (hn : 12 ≤ Fintype.card V + 2) :
-    dartKemeny G ≤ (largeKemenyMaximum (Fintype.card V) : ℝ) ∧
-      (dartKemeny G = (largeKemenyMaximum (Fintype.card V) : ℝ) ↔
+    let m := Fintype.card V + 2
+    let ε : ℚ := if (m - 3) % 3 = 0 then 0 else 1
+    let maximum : ℚ := (55 * (m : ℚ)^2 - 99*m - 27 - 10*ε) / (18*m)
+    dartKemeny G ≤ (maximum : ℝ) ∧
+      (dartKemeny G = (maximum : ℝ) ↔
         Nonempty (G ≃g largeGraph (Fintype.card V + 2) hn)) := by
+  dsimp only
+  rw [← largeKemenyMaximum_formula (Fintype.card V) (by omega)]
   have hopt := dartKemeny_large_optimum G hc hd hm (by omega)
   refine ⟨hopt.1, ?_⟩
   constructor
@@ -153,8 +171,12 @@ theorem small_extremal {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
     (hm : G.edgeFinset.card = Fintype.card V + 2) (k : Fin 6)
     (hn : Fintype.card V = k.val + 4) :
-    dartKemeny G ≤ (smallMaximum k : ℝ) ∧
-      (dartKemeny G = (smallMaximum k : ℝ) ↔ Nonempty (G ≃g smallGraph k)) := by
+    let maximum := (![133 / 12, 2741 / 210, 769 / 48, 302 / 15, 1151 / 50, 611 / 22] :
+      Fin 6 → ℚ) k
+    dartKemeny G ≤ (maximum : ℝ) ∧
+      (dartKemeny G = (maximum : ℝ) ↔ Nonempty (G ≃g smallGraph k)) := by
+  dsimp only
+  rw [← smallMaximum_table]
   have hopt := dartKemeny_small_optimum G hc hd hm k hn
   refine ⟨hopt.1, ?_⟩
   constructor
@@ -164,20 +186,8 @@ theorem small_extremal {V : Type*} [Fintype V] [DecidableEq V]
       List.ofFn_injective (hl.trans (smallWitness_spec k).2.2.2.symm)
     exact ⟨L.realizationIso.trans (realizationCongrLengths hlen _ _)⟩
   · rintro ⟨f⟩
-    exact (dartKemeny_congr f hd).trans (small_graph_spec k).2.2.2.2
-
-/-- Starting at order ten, (m=n+2) and the remainder contributes zero
-when (m-3) is a multiple of three and ten otherwise. -/
-theorem largeKemenyMaximum_formula (n : ℕ) (hn : 10 ≤ n) :
-    let m := n + 2
-    let ε : ℚ := if (m - 3) % 3 = 0 then 0 else 1
-    largeKemenyMaximum n = (55 * (m : ℚ)^2 - 99*m - 27 - 10*ε) / (18*m) := by
-  have hm : (n : ℚ) + 2 ≠ 0 := by
-    have h : (10 : ℚ) ≤ n := by exact_mod_cast hn
-    linarith
-  dsimp [largeKemenyMaximum, hubMaximum]
-  push_cast
-  split <;> field_simp <;> ring
+    rw [smallMaximum_table]
+    exact (dartKemeny_congr f hd).trans (small_graph_values k)
 
 /-- At every admissible order the upper bound is sharp, with a unique listed
 simple graph up to isomorphism. Orders below four give an empty class. -/
@@ -197,6 +207,8 @@ theorem tricyclic_extremal {V : Type*} [Fintype V] [DecidableEq V]
     let k : Fin 6 := ⟨Fintype.card V - 4, by omega⟩
     have hk : Fintype.card V = k.val + 4 := by dsimp [k]; omega
     have hs := small_extremal G hc hd hm k hk
+    dsimp only at hs
+    rw [← smallMaximum_table] at hs
     refine ⟨hs.1, hs.2.trans ?_⟩
     constructor
     · exact fun h => Or.inl ⟨k, hk, h⟩
@@ -208,6 +220,8 @@ theorem tricyclic_extremal {V : Type*} [Fintype V] [DecidableEq V]
   · rw [kemenyMaximum, dite_eq_right hn]
     have hbig : 12 ≤ Fintype.card V + 2 := by omega
     have hl := large_extremal G hc hd hm hbig
+    dsimp only at hl
+    rw [← largeKemenyMaximum_formula (Fintype.card V) (by omega)] at hl
     refine ⟨hl.1, hl.2.trans ?_⟩
     constructor
     · exact fun h => Or.inr ⟨hbig, h⟩

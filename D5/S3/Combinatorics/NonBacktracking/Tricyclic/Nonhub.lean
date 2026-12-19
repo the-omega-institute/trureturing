@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/Nonhub
-   generality: S
+   generality: E
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/Nonhub
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Hub.large_optimum; premises=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Nonhub.nonhub_translated_upper,D5/S3/Combinatorics/NonBacktracking/Tricyclic/Nonhub.nonhub_gap
    digest: A uniform strict bound on the fourteen nonhub tricyclic cores. -/
 
 import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Core

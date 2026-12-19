@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/CoreSupport
-   generality: S
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/CoreSupport
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Stochastic]
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Realization.realization_kemeny; instance=D5/S3/Combinatorics/NonBacktracking/Tricyclic/CoreSupport.transitionReal_reaches
    digest: Each tabulated core transition is doubly stochastic and irreducible. -/
 
 import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Core

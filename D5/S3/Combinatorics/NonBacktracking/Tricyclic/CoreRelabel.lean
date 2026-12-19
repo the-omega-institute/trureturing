@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/CoreRelabel
-   generality: S
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/CoreRelabel
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -48,10 +48,6 @@ relabeled endpoints and flipping the dart orientation where required. -/
 def coreDartRelabel (c : Core) (τ : Equiv.Perm (Fin 4)) (σ : Edge c ≃ Fin n) :
     Dart c ≃ Fin n × Fin 2 :=
   (dartEquiv c).symm.trans ((orientRelabel c τ).trans (Equiv.prodCongr σ (Equiv.refl _)))
-
-@[simp] theorem coreDartRelabel_edge (c : Core) (τ : Equiv.Perm (Fin 4))
-    (σ : Edge c ≃ Fin n) (a : Dart c) :
-    (coreDartRelabel c τ σ a).1 = σ (dartEdge c a) := rfl
 
 theorem coreDartRelabel_tail (c : Core) (τ : Equiv.Perm (Fin 4))
     (σ : Edge c ≃ Fin n) (es : Fin n → Fin 4 × Fin 4)

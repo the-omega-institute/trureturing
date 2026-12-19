@@ -1,12 +1,12 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/DartQuadratic
-   generality: S
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/DartQuadratic
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Regrouping the dart resistance numerator by unoriented edges gives the tabulated form. -/
 
-import D5.S3.Combinatorics.NonBacktracking.Tricyclic.CoreInverse
+import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Core
 
 /-! The finite rational certificates are compatible with the real expanded-chain formula. -/
 

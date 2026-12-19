@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/RealizationWinners
-   generality: S
+   generality: E
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/RealizationWinners
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []

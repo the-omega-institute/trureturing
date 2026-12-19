@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/Hub
-   generality: S
+   generality: E
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/Hub
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/GraphBounds.dartKemeny_large_optimum; premises=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Hub.hub_polynomial,D5/S3/Combinatorics/NonBacktracking/Tricyclic/Hub.largeWitness_spec
    digest: The hub is optimized by unit bridges and balanced integer cycle lengths. -/
 
 import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Nonhub
@@ -49,13 +49,6 @@ theorem hub_polynomial (a b c p q r : ℕ) :
   simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
   norm_num [hubPolynomial, hubEntry, v, Fin.succ, Matrix.cons_val_zero,
     Matrix.cons_val_succ]
-  ring
-
-/-- Transferring length from any one bridge to its attached cycle preserves the edge count. -/
-theorem hub_bridge_transfer (a b c p q r δ : ℚ) :
-    hubPolynomial (a + δ) b c (p - δ) q r - hubPolynomial a b c p q r =
-      δ * (2 * a + 4 * p - δ + 4 * (b + q + c + r)) := by
-  unfold hubPolynomial
   ring
 
 private theorem hub_shorten (a b c p q r : ℕ) (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r) :

@@ -1,10 +1,10 @@
-# The dart Kemeny metric of the suppressed core
+# The suppressed graph metric
 
 ## Abstract
 
-At a branch head the core walk chooses uniformly among outgoing strands other than the reverse. The subdivision between branches gives deterministic steps.
+The actual core transition allows every outgoing strand at the head except the reverse, with the original branch degree determining the probability.
 
-**Theorem 1.1 (The core transition is doubly stochastic).**
+**Theorem 1.1 (Core balance).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.coreTransition_stochastic`
 
@@ -12,11 +12,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMet
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-The original branch degree counts outgoing core darts. Excluding the reverse gives the row normalization. Reversal interchanges incoming and outgoing sums.
+Both the rows and columns sum to one by counting incident strands and excluding the reverse.
 
-**Theorem 1.2 (The core transition is irreducible).**
+**Theorem 1.2 (Core irreducibility).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.coreTransition_irreducible`
 
@@ -24,11 +26,41 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMet
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-Projecting original graph dart steps to strand starts connects the weak support. Balance converts this connectivity into directed reachability.
+The actual connected graph gives weak support connectivity, and balance converts it into positive directed reachability.
 
-**Theorem 1.3 (Each nonconstant coloring has a crossing core edge).**
+**Theorem 1.3 (A strand at every branch).**
+
+Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.exists_start_at`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.exists_start_at` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
+*Commentary.*
+
+Every branch has an outgoing oriented strand.
+
+**Theorem 1.4 (Connected branch support).**
+
+Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.core_connected`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.core_connected` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
+*Commentary.*
+
+The core strands connect all branch vertices.
+
+**Theorem 1.5 (Crossing a branch cut).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.core_crosses_cut`
 
@@ -36,11 +68,13 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMet
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-For any branch coloring with two different values, a core edge joins branches with different values. The conclusion uses the chosen representative orientation.
+If two branches have different colors, an actual unoriented core edge has differently colored endpoints.
 
-**Theorem 1.4 (The original dart metric from core lengths).**
+**Theorem 1.6 (Exact suppression identity).**
 
 Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.dart_kemeny_suppressed`
 
@@ -48,14 +82,19 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMet
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Wei Li; Wensheng Sun; Yujun Yang (2026). *Extremal problems for nonbacktracking Kemeny's constant*. DOI: [10.48550/arXiv.2612.12817](https://doi.org/10.48550/arXiv.2612.12817). URL: <https://arxiv.org/pdf/2612.12817v1#page=22>.
+
 *Commentary.*
 
-For a finite connected simple graph of minimum degree at least two with a branch, the uniform first-hit Kemeny constant on its darts plus one half equals the core edge-length quadratic divided by twice the original edge count. The identity uses equations (2.3) and (2.4) of Li, Sun and Yang, arXiv:2612.12817v1, for the graph walk and its metric.
+For a finite connected simple graph of minimum degree at least two with a branch, K + 1/2 equals the actual core edge-length quadratic divided by twice the original edge count.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.coreTransition_irreducible`
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.coreTransition_stochastic`
+- Truth anchor: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.core_connected`
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.core_crosses_cut`
 - Truth anchor: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.dart_kemeny_suppressed`
+- Truth anchor: `D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedMetric.exists_start_at`
+- Dependency: [D5/S3/Combinatorics/NonBacktracking/ExpandedChain/CoreSupport](CoreSupport.md)
 - Dependency: [D5/S3/Combinatorics/NonBacktracking/ExpandedChain/SuppressedCore](SuppressedCore.md)

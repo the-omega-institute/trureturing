@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/NonBacktracking/Tricyclic/RealizationRelabel
-   generality: S
+   generality: G
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/RealizationRelabel
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -172,46 +172,5 @@ theorem normalize_realization (hx : AdmissibleLengths c x) :
   obtain ⟨σ, hσ, hbase, ht, hv⟩ := normalize_lengths c x hx
   exact ⟨σ, hσ, hbase, ht, hv, ⟨parallelRealizationIso hx σ hσ⟩⟩
 
-
-private theorem fiber_card_ofFn {α : Type*} [DecidableEq α] {n : ℕ}
-    (f : Fin n → α) (v : α) :
-    Fintype.card {i : Fin n // f i = v} = (List.ofFn f).count v := by
-  classical
-  rw [Fintype.card_subtype, ← Multiset.coe_count, ← Fin.univ_val_map,
-    Multiset.count_eq_card_filter_eq, Multiset.filter_map, Multiset.card_map]
-  unfold Finset.card
-  rw [Finset.filter_val]
-  congr 1
-  ext i
-  simp [eq_comm]
-
-/-- A multiset equality of endpoint lists can be lifted to a bijection of edge
-indices, so every occurrence of a parallel edge retains its own label. -/
-theorem endpoint_index_equiv {α : Type*} [DecidableEq α] {m n : ℕ}
-    (f : Fin m → α) (g : Fin n → α) (h : (List.ofFn f).Perm (List.ofFn g)) :
-    ∃ σ : Fin m ≃ Fin n, ∀ e, g (σ e) = f e := by
-  classical
-  let E (v : α) : {i : Fin m // f i = v} ≃ {j : Fin n // g j = v} :=
-    Fintype.equivOfCardEq (by rw [fiber_card_ofFn, fiber_card_ofFn, h.count_eq v])
-  exact ⟨Equiv.ofFiberEquiv E, Equiv.ofFiberEquiv_map E⟩
-
-/-- The finite classification can return an actual edge-index equivalence in
-addition to the vertex permutation, with canonically ordered endpoint labels. -/
-theorem classified_edge_equiv (v : Fin 4) {n : ℕ} (es : Fin n → Fin 4 × Fin 4)
-    (hordered : ∀ e, (es e).1 ≤ (es e).2) (hm : n = v.val + 3)
-    (h : coreConditions v (List.ofFn es) = true) :
-    ∃ c : Core, ∃ τ : Equiv.Perm (Fin 4), ∃ σ : Edge c ≃ Fin n,
-      ∀ e, es (σ e) = relabelEdge τ (ends c e) := by
-  obtain ⟨c, τ, hc⟩ := classified_endpoints v (List.ofFn es)
-    (by intro p hp; obtain ⟨e, rfl⟩ := List.mem_ofFn.mp hp; exact hordered e)
-    (by simpa using hm) h
-  have hlist : (endpoints c).toList = List.ofFn (ends c) := by
-    apply List.ext_getElem
-    · simp
-    · intro i h₁ h₂
-      simp [ends]
-  rw [hlist, List.map_ofFn] at hc
-  obtain ⟨σ, hσ⟩ := endpoint_index_equiv (relabelEdge τ ∘ ends c) es hc
-  exact ⟨c, τ, σ, hσ⟩
 
 end D5.S3.Combinatorics.NonBacktracking.Tricyclic

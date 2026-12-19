@@ -68,26 +68,6 @@ private theorem same_internal_vertex {i j : Start G} {n m : ℕ}
     exact strand_index_eq G hc hd hb hn hm
       (unique_next_at_degree_two G hs.1 hs.2 ⟨hs.2.1.trans he, h⟩)
 
-theorem branch_iff_not_isCycles (hmin : ∀ v, 2 ≤ G.degree v) :
-    Nonempty (Branch G) ↔ ¬ G.IsCycles := by
-  constructor
-  · rintro ⟨v⟩ h
-    have hv := v.property
-    have hn := (G.degree_pos_iff_nonempty (v := v.val)).mp (by omega)
-    have ht := h hn
-    rw [Set.ncard_eq_toFinset_card'] at ht
-    change G.degree v.val = 2 at ht
-    omega
-  · intro h
-    by_contra hn
-    apply h
-    intro v _
-    rw [Set.ncard_eq_toFinset_card']
-    change G.degree v = 2
-    have hlow := hmin v
-    have hhigh : ¬ 3 ≤ G.degree v := fun hv => hn ⟨⟨v, hv⟩⟩
-    omega
-
 /-- The interior vertices are indexed by their edge and positive position
 strictly before its terminal branch. -/
 abbrev Interior := Σ e : Edge G hc hd hb, Fin (L e - 1)
