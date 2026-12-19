@@ -5,11 +5,11 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.ProjectiveTwist;
 internal sealed class AnchorPhaseGaugeDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Three anchor triangles determine the locked recovery gauge",
-        H("Three anchor triangles determine the locked recovery gauge"), Blocks(
-            Describe.Lean(DescribeId.Create("three-rootfree-metric-triangles"),
-                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.three_rootfree_metric_triangles"),
-                H("Three root-free tests are equivalent to one gauge matching all sixteen entries"),
+        "Anchored triangle products determine the Gram gauge",
+        H("Anchored triangle products determine the Gram gauge"), Blocks(
+            Describe.Lean(DescribeId.Create("rootfree-metric-triangles"),
+                DeclarationHandle.Create("D5/S3/Quantum/Recovery/ProjectiveTwist/AnchorPhaseGauge.unnormalized_anchor_iff_gauge"),
+                H("Root-free anchor tests are equivalent to one gauge"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Fix one reconstructed positive metric with its actual diagonal intensities, strict nonzero edges and matching moduli. Cross-multiplication in an anchor triangle cancels every normalization root. Construct each unit gauge value from the actual anchor-edge ratio. The three oriented tests force every remaining entry simultaneously; the reverse implication follows by canceling the gauge around a triangle. The result does not construct the positive metric or verify RT channel stationarity."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Take two Hermitian tables, positive normalization scales whose squares are the metric table diagonal, unit target diagonal, matching normalized moduli and a nonzero anchor row. Cross-multiplication cancels every normalization root. The anchor-edge ratios give the unit gauge, and the anchored triangle equalities determine every entry, including zero off-anchor edges. For four labels, Hermitian symmetry reduces the tests to the three pairs of distinct nonanchor labels."))), DescribeRole.Theorem))));
 }
