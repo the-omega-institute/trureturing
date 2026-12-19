@@ -8,7 +8,7 @@ internal sealed class GraphCoreDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lisunyang2026extremal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "For every finite connected simple graph of minimum degree two and edge surplus two, core suppression yields an indexed row with the original strand data.",
+        "For every finite connected simple graph of minimum degree at least two and edge surplus two, core suppression yields an indexed row with the original strand data.",
         H("Classifying the actual suppressed graph"),
         Blocks(
             Describe.Lean(DescribeId.Create("tail-dart"),

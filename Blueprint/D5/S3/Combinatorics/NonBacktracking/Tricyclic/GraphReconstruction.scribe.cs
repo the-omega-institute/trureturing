@@ -18,5 +18,5 @@ internal sealed class GraphReconstructionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("exists-normalized-realization"),
                 DeclarationHandle.Create(Prefix + "exists_normalized_realization"), H("Every admissible graph realizes its row"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Every finite connected simple tricyclic graph of minimum degree two is isomorphic to a normalized listed realization."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Every finite connected simple tricyclic graph of minimum degree at least two is isomorphic to a normalized listed realization."))), DescribeRole.Theorem))));
 }

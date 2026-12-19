@@ -19,22 +19,9 @@ namespace D5.S3.Combinatorics.NonBacktracking.Tricyclic
 
 open scoped BigOperators
 
-/-- The branch vertices have consecutive labels in every listed row. -/
-abbrev Branch (c : Core) := {v : Fin 4 // v.val < (endpoints c).size - 2}
-
 /-- Interior vertices carry their own edge label, even for loops and parallel edges. -/
 abbrev RealizedVertex (c : Core) (x : Edge c → ℕ) :=
   Branch c ⊕ (Σ e : Edge c, Fin (x e - 1))
-
-private theorem ends_bounds (c : Core) (e : Edge c) :
-    (ends c e).1.val < (endpoints c).size - 2 ∧
-      (ends c e).2.val < (endpoints c).size - 2 ∧ (ends c e).1 ≤ (ends c e).2 := by
-  revert e
-  fin_cases c <;> decide +kernel
-
-def leftBranch (c : Core) (e : Edge c) : Branch c := ⟨_, (ends_bounds c e).1⟩
-
-def rightBranch (c : Core) (e : Edge c) : Branch c := ⟨_, (ends_bounds c e).2.1⟩
 
 variable {c : Core} {x : Edge c → ℕ}
 
@@ -574,16 +561,16 @@ theorem strand_terminal_legal (hx : AdmissibleLengths c x) (a b : RealizedState 
 
 private theorem branch_card (c : Core) :
     Fintype.card (Branch c) = (endpoints c).size - 2 := by
-  fin_cases c <;> decide +kernel
-
-private theorem branch_min_degree (c : Core) (v : Branch c) :
-    3 ≤ degree c v.val := by
-  revert v
-  fin_cases c <;> decide +kernel
+  let e : Branch c ≃ Fin ((endpoints c).size - 2) :=
+    { toFun := fun v => ⟨v.val.val, v.property⟩
+      invFun := fun v => ⟨⟨v.val, by have := (endpoints_size_bounds c).2; omega⟩, v.isLt⟩
+      left_inv := fun v => Subtype.ext (Fin.ext rfl)
+      right_inv := fun v => Fin.ext rfl }
+  exact (Fintype.card_congr e).trans (Fintype.card_fin _)
 
 private theorem branch_has_dart (c : Core) (v : Branch c) : ∃ a : Dart c, tailBranch c a = v := by
-  revert v
-  fin_cases c <;> decide +kernel
+  obtain ⟨a, ha⟩ := branch_tail_exists c v
+  exact ⟨a, Subtype.ext (by simpa only [tailBranch_val] using ha)⟩
 
 /-- The graph has `m - 2` vertices when the strand lengths sum to `m`. -/
 theorem realization_vertex_count (hx : AdmissibleLengths c x) :
@@ -598,7 +585,7 @@ theorem realization_vertex_count (hx : AdmissibleLengths c x) :
       _ = total c x := by
         rw [total, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun e _ => Nat.sub_add_cancel (hx.1 e)
-  have hcore : 2 ≤ (endpoints c).size := by fin_cases c <;> decide
+  have hcore : 2 ≤ (endpoints c).size := by have := (endpoints_size_bounds c).1; omega
   omega
 
 /-- The directed-strand equivalence counts every edge twice. -/
@@ -675,7 +662,7 @@ theorem realization_connected (hx : AdmissibleLengths c x) :
       have h := reachable_along hx e (i.val+1) (by omega)
       rw [point_internal e (by omega) (by omega)] at h
       simpa using h
-  let v : Branch c := ⟨0, by fin_cases c <;> decide⟩
+  let v : Branch c := ⟨0, by have := (endpoints_size_bounds c).1; omega⟩
   have : Nonempty (RealizedVertex c x) := ⟨.inl v⟩
   refine ⟨fun a b => ?_⟩
   obtain ⟨u, hu⟩ := hreach a
@@ -723,7 +710,7 @@ certified rational quadratic divided by twice its edge count, minus one half. -/
 theorem realization_kemeny (hx : AdmissibleLengths c x) :
     ExpandedChain.dartKemeny (realization c x hx) + 1/2 =
       (lengthValue c x : ℝ) / (2 * (total c x : ℝ)) := by
-  have : Nonempty (Dart c) := ⟨⟨0, by fin_cases c <;> decide⟩⟩
+  have : Nonempty (Dart c) := ⟨⟨0, by have := (endpoints_size_bounds c).1; omega⟩⟩
   obtain ⟨hr, hc⟩ := transitionReal_stochastic c
   have hhead (a : Dart c) : (tailBranch c (reverse c a)).val = head c a := by simp [head]
   have hQ (i j : Dart c) : transitionReal c i j =

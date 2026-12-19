@@ -22,7 +22,7 @@ internal sealed class RealizationWinnersDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("large-graph-spec"),
                 DeclarationHandle.Create(Prefix + "large_graph_spec"), H("Large-order attainment"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For every m≥12, the constructed graph is connected, has minimum degree two, m−2 vertices and m edges, and attains the sharp hub value."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For every m≥12, the constructed graph is connected, has minimum degree at least two, m−2 vertices and m edges, and attains the sharp hub value."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("small-graph-spec"),
                 DeclarationHandle.Create(Prefix + "small_graph_spec"), H("Small-order attainment"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

@@ -8,7 +8,7 @@ internal sealed class GraphBoundsDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lisunyang2026extremal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The labeled suppression data transports the row optimization to all finite connected simple graphs with minimum degree two and edge count n+2.",
+        "The labeled suppression data transports the row optimization to all finite connected simple graphs with minimum degree at least two and edge count n+2.",
         H("Actual graph upper bounds"),
         Blocks(
             Describe.Lean(DescribeId.Create("order-ge-four"),

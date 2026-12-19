@@ -30,7 +30,7 @@ internal sealed class SuppressionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("advance-hits-branch"),
                 DeclarationHandle.Create(Prefix + "advance_hits_branch"), H("Every dart reaches a branch"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Given connectedness, minimum degree two and an existing branch, the finite set of trapped darts would be closed under continuation and force a trapped branch, a contradiction."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Given connectedness, minimum degree at least two and an existing branch, the finite set of trapped darts would be closed under continuation and force a trapped branch, a contradiction."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("branch-card-bounds"),
                 DeclarationHandle.Create(Prefix + "branch_card_bounds"), H("Degree excess bounds the branch count"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

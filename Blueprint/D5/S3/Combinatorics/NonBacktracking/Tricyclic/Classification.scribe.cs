@@ -8,7 +8,7 @@ internal sealed class ClassificationDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lisunyang2026extremal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "With excess degree four, the branch count is one through four and the edge count is the branch count plus two. The classification uses endpoint multisets with incidence and cut tests.",
+        "With excess degree four, the branch count is one through four and the edge count is the branch count plus two. The classification uses endpoint multisets with incidence and cut tests, and validity and distinctness certify the irredundant list of fifteen rows.",
         H("The fifteen tricyclic multigraph cores"),
         Blocks(
             Describe.Lean(DescribeId.Create("classified"),

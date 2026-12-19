@@ -73,12 +73,6 @@ noncomputable def orient : Edge G hc hd hb × Fin 2 ≃ Start G where
     · rw [dite_eq_right h]
       exact reverse_involutive G hc hd hb i
 
-@[simp] theorem orient_zero (e : Edge G hc hd hb) :
-    orient G hc hd hb (e, 0) = representative G hc hd hb e := rfl
-
-@[simp] theorem orient_one (e : Edge G hc hd hb) :
-    orient G hc hd hb (e, 1) = rev (representative G hc hd hb e) := rfl
-
 /-- Reversal exchanges the two orientations of a core edge. -/
 theorem orient_reverse (e : Edge G hc hd hb) (k : Fin 2) :
     rev (orient G hc hd hb (e, k)) = orient G hc hd hb (e, 1 - k) := by
@@ -94,7 +88,9 @@ private theorem length_orient (e : Edge G hc hd hb) (k : Fin 2) :
     length G hc hd hb (orient G hc hd hb (e, k)) = edgeLength G hc hd hb e := by
   fin_cases k
   · rfl
-  · simp [edgeLength]
+  · change length G hc hd hb (rev (representative G hc hd hb e)) =
+        length G hc hd hb (representative G hc hd hb e)
+    exact length_reverse G hc hd hb _
 
 theorem edgeLength_pos (e : Edge G hc hd hb) : 0 < edgeLength G hc hd hb e :=
   length_pos G hc hd hb _

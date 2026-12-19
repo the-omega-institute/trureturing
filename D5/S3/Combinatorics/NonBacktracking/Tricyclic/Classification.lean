@@ -3,14 +3,15 @@
    mirror-B: D5/B/S3/Combinatorics/NonBacktracking/Tricyclic/Classification
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Data.Fintype.Perm]
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/GraphCore.exists_coreLabel; instance=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Classification.classified
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/NonBacktracking/Tricyclic/GraphCore.exists_coreLabel; instance=D5/S3/Combinatorics/NonBacktracking/Tricyclic/Classification.classified_edge_equiv
    digest: The tricyclic table covers the finite connected core encodings. -/
 
 import D5.S3.Combinatorics.NonBacktracking.Tricyclic.Core
 import Mathlib.Data.Fintype.Perm
 
 /-! With at most four branch vertices, a core is an edge multiset of size at most six.
-The finite classification enumerates multiset representatives by their sorted endpoint codes. -/
+The finite classification enumerates multiset representatives by nondecreasing endpoint codes,
+including repeated codes. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -72,7 +73,8 @@ private theorem candidates_checked (v : Fin 4) (first : Fin 10) :
   fin_cases v <;> fin_cases first <;> decide +kernel
 
 /-- All connected core encodings of excess two and minimum degree three occur
-in the table, up to relabeling vertices and permuting the unoriented edges. -/
+in the table, up to relabeling vertices and permuting the unoriented edges.
+The endpoint codes are nondecreasing and can repeat. -/
 theorem classified (v : Fin 4) (l : List (Fin 10)) (hs : l.Pairwise (· ≤ ·))
     (hm : l.length = v.val + 3) (h : coreConditions v (l.map codedEndpoints) = true) :
     ∃ c : Core, ∃ σ : Equiv.Perm (Fin 4),

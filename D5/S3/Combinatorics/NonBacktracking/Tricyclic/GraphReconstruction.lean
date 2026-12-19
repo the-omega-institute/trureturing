@@ -35,11 +35,6 @@ private theorem tail_eq_branch (e : Edge c) (k : Fin 2) :
     tail c (dart c e k) = if k = 0 then (leftBranch c e).val else (rightBranch c e).val :=
   tail_dart c e k
 
-private theorem branch_incident (v : Branch c) :
-    ∃ e, v = leftBranch c e ∨ v = rightBranch c e := by
-  revert v
-  fin_cases c <;> decide +kernel
-
 private theorem vertex_mem_row (L : CoreLabel G hc hd hb c) (v : Suppression.Branch G) :
     (L.vertex v).val < (endpoints c).size - 2 := by
   obtain ⟨i, hi⟩ := Suppression.exists_start_at G v
@@ -58,12 +53,8 @@ private noncomputable def branchEquiv (L : CoreLabel G hc hd hb c) :
   Equiv.ofBijective (fun v => ⟨L.vertex v, vertex_mem_row L v⟩) (by
     refine ⟨fun u v h => L.vertex.injective (congrArg Subtype.val h), ?_⟩
     intro v
-    obtain ⟨e, rfl | rfl⟩ := branch_incident v
-    · refine ⟨T (L.strands (dart c e 0)), Subtype.ext ?_⟩
-      simpa only [tail_eq_branch, ite_true, eq_self] using L.tail_strands (dart c e 0)
-    · refine ⟨T (L.strands (dart c e 1)), Subtype.ext ?_⟩
-      simpa only [tail_eq_branch, ite_eq_right (by decide : (1 : Fin 2) ≠ 0)] using
-        L.tail_strands (dart c e 1))
+    obtain ⟨a, ha⟩ := branch_tail_exists c v
+    exact ⟨T (L.strands a), Subtype.ext ((L.tail_strands a).trans ha)⟩)
 
 private theorem branch_endpoints (L : CoreLabel G hc hd hb c) (e : Edge c) :
     branchEquiv L (T (O (L.edge e, 0))) =
@@ -207,7 +198,7 @@ noncomputable def realizationIso (L : CoreLabel G hc hd hb c) :
 
 end CoreLabel
 
-/-- Every connected simple tricyclic graph of minimum degree two is the
+/-- Every connected simple tricyclic graph of minimum degree at least two is the
 realization of its actual normalized, classified suppression data. -/
 theorem exists_normalized_realization {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)

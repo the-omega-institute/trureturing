@@ -58,7 +58,7 @@ The tricyclic case is a complete classification and sharp maximum. The general p
 
 ### What the settlement shows
 
-The graph-level first-hit identity and subdivision geometry apply to finite connected simple graphs of minimum degree two with a branch. The row classification, coefficient comparisons and equality witnesses are specific to excess degree four. The new result complements the source's bicyclic theorem. Its wider fixed-cyclomatic-number question and leading-asymptotics question remain open here.
+The graph-level first-hit identity and subdivision geometry apply to finite connected simple graphs of minimum degree at least two with a branch. The row classification, coefficient comparisons and equality witnesses are specific to excess degree four. The new result complements the source's bicyclic theorem. Its wider fixed-cyclomatic-number question and leading-asymptotics question remain open here.
 
 ## ASSUMED-UNVERIFIED
 

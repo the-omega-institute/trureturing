@@ -86,13 +86,6 @@ private theorem base_le_iff_first (c : Core) (x : Edge c → ℕ) (hx : Admissib
     · rw [base_eq_one c e hl h]
       simp [h, hx.1 e]
 
-set_option maxRecDepth 10000 in
-private theorem parallel_swap_coefficient (c : Core) (e f i j : Edge c)
-    (h : ends c e = ends c f) :
-    coefficient c (Equiv.swap e f i) (Equiv.swap e f j) = coefficient c i j := by
-  revert e f i j
-  fin_cases c <;> decide +kernel
-
 private theorem swap_preserves_ends (c : Core) (e f : Edge c)
     (h : ends c e = ends c f) (i : Edge c) : ends c (Equiv.swap e f i) = ends c i := by
   by_cases hi : i = e

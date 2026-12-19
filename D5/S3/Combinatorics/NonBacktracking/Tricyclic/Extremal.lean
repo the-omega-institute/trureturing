@@ -62,23 +62,13 @@ private theorem dartKemeny_congr {V W : Type*} [Fintype V] [Fintype W]
     mem_rowStochastic_iff_sum.mpr ⟨transition_nonneg G hd, row_sum G hd⟩
   exact (uniform_kemeny_relabel e hrow htrans).symm
 
-private def rotateBranches : Equiv.Perm (Branch hub) :=
-  (Equiv.swap ⟨0, by decide⟩ ⟨2, by decide⟩).trans (Equiv.swap ⟨0, by decide⟩ ⟨3, by decide⟩)
-
-private def rotateEdges : Equiv.Perm (Edge hub) :=
-  ((Equiv.swap (0 : Fin 6) 4).trans (Equiv.swap 0 5)).trans
-    ((Equiv.swap 1 2).trans (Equiv.swap 1 3))
-
-private def rotateFlip (e : Edge hub) : Bool := e.val == 1 || e.val == 3
-
 private def rotateHub (a b d : ℕ)
     (hx : AdmissibleLengths hub (hubLengths a b d 1 1 1))
     (hy : AdmissibleLengths hub (hubLengths d a b 1 1 1)) :
     realization hub _ hx ≃g realization hub _ hy :=
-  realizationIso hx hy rotateBranches rotateEdges
-    (by intro e; change Fin 6 at e; fin_cases e <;> rfl) rotateFlip
-    (by intro e; change Fin 6 at e; fin_cases e <;> decide +kernel)
-    (by intro e; change Fin 6 at e; fin_cases e <;> decide +kernel)
+  realizationIso hx hy hubRotateBranches hubRotateEdges
+    (by intro e; change Fin 6 at e; fin_cases e <;> rfl) hubRotateFlip
+    (fun e => (hub_rotation_endpoints e).1) (fun e => (hub_rotation_endpoints e).2)
 
 private theorem hub_admissible {a b d : ℕ}
     (ha : 3 ≤ a) (hb : 3 ≤ b) (hd : 3 ≤ d) :
@@ -124,15 +114,14 @@ private def realizationCongrLengths {c : Core} {x y : Edge c → ℕ} (h : x = y
   subst y
   exact SimpleGraph.Iso.refl
 
-/-- Starting at order ten, (m=n+2) and the remainder contributes zero
-when (m-3) is a multiple of three and ten otherwise. -/
-theorem largeKemenyMaximum_formula (n : ℕ) (hn : 10 ≤ n) :
+/-- The algebraic formula for every natural order, giving the sharp maximum for
+orders at least ten. With `m = n + 2`, the remainder term is zero when
+`m - 3` is a multiple of three and ten otherwise. -/
+theorem largeKemenyMaximum_formula (n : ℕ) :
     let m := n + 2
     let ε : ℚ := if (m - 3) % 3 = 0 then 0 else 1
     largeKemenyMaximum n = (55 * (m : ℚ)^2 - 99*m - 27 - 10*ε) / (18*m) := by
-  have hm : (n : ℚ) + 2 ≠ 0 := by
-    have h : (10 : ℚ) ≤ n := by exact_mod_cast hn
-    linarith
+  have hm : (n : ℚ) + 2 ≠ 0 := by positivity
   dsimp [largeKemenyMaximum, hubMaximum]
   push_cast
   split <;> field_simp <;> ring
@@ -149,7 +138,7 @@ theorem large_extremal {V : Type*} [Fintype V] [DecidableEq V]
       (dartKemeny G = (maximum : ℝ) ↔
         Nonempty (G ≃g largeGraph (Fintype.card V + 2) hn)) := by
   dsimp only
-  rw [← largeKemenyMaximum_formula (Fintype.card V) (by omega)]
+  rw [← largeKemenyMaximum_formula (Fintype.card V)]
   have hopt := dartKemeny_large_optimum G hc hd hm (by omega)
   refine ⟨hopt.1, ?_⟩
   constructor
@@ -221,7 +210,7 @@ theorem tricyclic_extremal {V : Type*} [Fintype V] [DecidableEq V]
     have hbig : 12 ≤ Fintype.card V + 2 := by omega
     have hl := large_extremal G hc hd hm hbig
     dsimp only at hl
-    rw [← largeKemenyMaximum_formula (Fintype.card V) (by omega)] at hl
+    rw [← largeKemenyMaximum_formula (Fintype.card V)] at hl
     refine ⟨hl.1, hl.2.trans ?_⟩
     constructor
     · exact fun h => Or.inr ⟨hbig, h⟩

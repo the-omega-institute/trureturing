@@ -11,6 +11,10 @@ internal sealed class CoreDocument : IScribeDocumentDefinition
         "The fifteen rows encode a connected multigraph core with loops and individually indexed parallel edges. The coefficients have exact rational certificates.",
         H("Tricyclic core table and inverse certificates"),
         Blocks(
+            Describe.Lean(DescribeId.Create("parallel-swap-coefficient"),
+                DeclarationHandle.Create(Prefix + "parallel_swap_coefficient"), H("Parallel edge swaps preserve the coefficients"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The row check supplies the coefficient invariance used to preserve the length quadratic when normalizing parallel slots."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("endpoints"),
                 DeclarationHandle.Create(Prefix + "endpoints"), H("The core rows"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

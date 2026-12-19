@@ -20,6 +20,55 @@ namespace D5.S3.Combinatorics.NonBacktracking.Tricyclic
 open scoped BigOperators
 open Matrix
 
+/-- The branch vertices have consecutive labels in every listed row. -/
+abbrev Branch (c : Core) := {v : Fin 4 // v.val < (endpoints c).size - 2}
+
+/-- Each listed edge has two canonically ordered endpoints in the branch range. -/
+theorem ends_bounds (c : Core) (e : Edge c) :
+    (ends c e).1.val < (endpoints c).size - 2 ∧
+      (ends c e).2.val < (endpoints c).size - 2 ∧ (ends c e).1 ≤ (ends c e).2 := by
+  revert e
+  fin_cases c <;> decide +kernel
+
+def leftBranch (c : Core) (e : Edge c) : Branch c := ⟨_, (ends_bounds c e).1⟩
+
+def rightBranch (c : Core) (e : Edge c) : Branch c := ⟨_, (ends_bounds c e).2.1⟩
+
+/-- Every listed core has between three and six unoriented edges. -/
+theorem endpoints_size_bounds (c : Core) :
+    3 ≤ (endpoints c).size ∧ (endpoints c).size ≤ 6 := by
+  fin_cases c <;> decide +kernel
+
+/-- Each branch of a listed core has at least three outgoing darts. -/
+theorem branch_min_degree (c : Core) (v : Branch c) :
+    3 ≤ degree c v.val := by
+  revert v
+  fin_cases c <;> decide +kernel
+
+/-- Positive branch degree supplies a dart leaving the branch. -/
+theorem branch_tail_exists (c : Core) (v : Branch c) : ∃ a : Dart c, tail c a = v.val := by
+  have hpos : 0 < degree c v.val := (by decide : 0 < 3).trans_le (branch_min_degree c v)
+  obtain ⟨a, ha⟩ := Finset.card_pos.mp hpos
+  exact ⟨a, (Finset.mem_filter.mp ha).2⟩
+
+def hubRotateBranches : Equiv.Perm (Branch hub) :=
+  (Equiv.swap ⟨0, by decide⟩ ⟨2, by decide⟩).trans (Equiv.swap ⟨0, by decide⟩ ⟨3, by decide⟩)
+
+def hubRotateEdges : Equiv.Perm (Edge hub) :=
+  ((Equiv.swap (0 : Fin 6) 4).trans (Equiv.swap 0 5)).trans
+    ((Equiv.swap 1 2).trans (Equiv.swap 1 3))
+
+def hubRotateFlip (e : Edge hub) : Bool := e.val == 1 || e.val == 3
+
+/-- Cyclic relabeling of the hub arms preserves both endpoints, with specified flips. -/
+theorem hub_rotation_endpoints (e : Edge hub) :
+    (hubRotateBranches (leftBranch hub e) =
+      if hubRotateFlip e then rightBranch hub (hubRotateEdges e) else leftBranch hub (hubRotateEdges e)) ∧
+    (hubRotateBranches (rightBranch hub e) =
+      if hubRotateFlip e then leftBranch hub (hubRotateEdges e) else rightBranch hub (hubRotateEdges e)) := by
+  change Fin 6 at e
+  fin_cases e <;> decide +kernel
+
 /-- Reversal exchanges orientations of one edge, including for loops. -/
 theorem reverse_spec (c : Core) (a : Dart c) :
     reverse c (reverse c a) = a ∧ reverse c a ≠ a ∧

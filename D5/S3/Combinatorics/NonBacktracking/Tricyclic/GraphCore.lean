@@ -256,7 +256,7 @@ private theorem endpoint_conditions (v : Fin 4) (b : Suppression.Branch G ≃ Fi
     · simpa [b₄] using he.symm
 
 /-- The actual suppression of a connected simple graph with excess two and minimum
-degree two has a representation in the certified core table. -/
+degree at least two has a representation in the certified core table. -/
 theorem exists_coreLabel
     (hm : G.edgeFinset.card = Fintype.card V + 2) :
     ∃ c : Core, Nonempty (CoreLabel G hc hd hb c) := by
