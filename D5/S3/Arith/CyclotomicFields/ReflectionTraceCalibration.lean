@@ -86,7 +86,7 @@ private theorem pair_trace_coordinates (a b : DualNumber F) :
 
 /-- One centered element with a nonzero residue calibrates the trace pairing.
 Recover both genuine dual-number coordinates of every argument. -/
-theorem recover_dual_coordinates (a b : DualNumber F)
+private theorem recover_dual_coordinates (a b : DualNumber F)
     (hb : dividedTrace b = 0) (hres : b.fst ≠ 0) (h2 : (2:F) ≠ 0) :
     let residue := dividedTrace (b^3)/(2*dividedTrace (b^2))
     let first := dividedTrace a - dividedTrace (a*b)/residue
@@ -105,14 +105,14 @@ theorem recover_dual_coordinates (a b : DualNumber F)
 
 /-- The determinant of the trace pairing of two genuine dual numbers
 is the negative square of their coordinate determinant. -/
-theorem dual_trace_pair_determinant (a b : DualNumber F) :
+private theorem dual_trace_pair_determinant (a b : DualNumber F) :
     dividedTrace (a^2) * dividedTrace (b^2) - dividedTrace (a*b)^2 =
       -(a.fst*b.snd-b.fst*a.snd)^2 := by
   rw [square_trace_coordinates, square_trace_coordinates, pair_trace_coordinates]
   exact paired_trace_determinant _ _ _ _
 
 /-- Divided traces of the centered argument recover a residue even when it vanishes. -/
-theorem recover_dual_residue [DecidableEq F] (a : DualNumber F) (h2 : (2:F) ≠ 0) :
+private theorem recover_dual_residue [DecidableEq F] (a : DualNumber F) (h2 : (2:F) ≠ 0) :
     let t := dividedTrace a
     let b : DualNumber F := a - TrivSqZeroExt.inl t
     t + (if dividedTrace (b^2)=0 then 0 else
@@ -121,5 +121,62 @@ theorem recover_dual_residue [DecidableEq F] (a : DualNumber F) (h2 : (2:F) ≠ 
   rw [square_trace_coordinates, cube_trace_coordinates]
   simpa [dividedTrace, TrivSqZeroExt.fst_sub, TrivSqZeroExt.snd_sub] using
     (arbitrary_residue_from_centered a.fst a.snd h2)
+
+/-- Once the local quotient has been identified with dual numbers, a
+single centered calibration and the divided trace pairing separate all
+quotient elements. Self-centering also recovers the residue needed to
+test whether an element is a unit. -/
+theorem quotient_trace_observation {A : Type*} [CommRing A] [Algebra F A]
+    [DecidableEq F] (E : A ≃ₐ[F] DualNumber F) (τ : A → F)
+    (hτ : ∀ a, τ a = dividedTrace (E a)) (h2 : (2:F) ≠ 0)
+    (b : A) (hb : τ b = 0) (hB : τ (b^2) ≠ 0) :
+    (∀ a c : A, (τ a=τ c ∧ τ (a*b)=τ (c*b)) ↔ a=c) ∧
+    (∀ a : A, IsUnit a ↔
+      (let t := τ a
+       let q := a - algebraMap F A t
+       t + (if τ (q^2)=0 then 0 else τ (q^3)/(2*τ (q^2)))) ≠ 0) := by
+  have hb' : dividedTrace (E b)=0 := (hτ b).symm.trans hb
+  have hB' : dividedTrace ((E b)^2) ≠ 0 := by
+    simpa [hτ, map_pow] using hB
+  have hres : (E b).fst ≠ 0 := by
+    intro hz
+    have hs : (E b).snd = 0 := by
+      unfold dividedTrace at hb'
+      simpa [hz] using hb'
+    have h := dual_trace_pair_determinant (1 : DualNumber F) (E b)
+    rw [hz, hs] at h
+    simp [dividedTrace, hb'] at h
+    exact hB' h
+  have he (a : A) := recover_dual_coordinates (E a) (E b) hb' hres h2
+  constructor
+  · intro a c
+    constructor
+    · rintro ⟨h1,h2'⟩
+      have h1' : dividedTrace (E a)=dividedTrace (E c) := by simpa [hτ] using h1
+      have h2'' : dividedTrace (E a*E b)=dividedTrace (E c*E b) := by simpa [hτ, map_mul] using h2'
+      have aeq := (he a).2.1
+      have ceq := (he c).2.1
+      dsimp only at aeq ceq
+      rw [h1',h2''] at aeq
+      have hf : (E a).fst=(E c).fst := aeq.symm.trans ceq
+      apply E.injective
+      apply TrivSqZeroExt.ext
+      · exact hf
+      · unfold dividedTrace at h1'
+        rw [hf] at h1'
+        exact add_left_cancel h1'
+    · rintro rfl
+      exact ⟨rfl,rfl⟩
+  · intro a
+    have hr := recover_dual_residue (E a) h2
+    have hform :
+        (let t := τ a
+         let q := a - algebraMap F A t
+         t + (if τ (q^2)=0 then 0 else τ (q^3)/(2*τ (q^2)))) = (E a).fst := by
+      dsimp only
+      simp only [hτ, map_pow, map_sub, AlgEquiv.commutes] 
+      exact hr
+    rw [hform, ← E.toRingEquiv.isUnit_map_iff,
+      TrivSqZeroExt.isUnit_iff_isUnit_fst, isUnit_iff_ne_zero]
 
 end D5.S3.Arith.CyclotomicFields.ReflectionTraceCalibration
