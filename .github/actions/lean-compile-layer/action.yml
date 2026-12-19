@@ -76,6 +76,7 @@ runs:
       run: |
         mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
         bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+    - uses: ./.github/actions/lean-compile-layer/omega
     - name: Resolve the Reg interface before planning compiler layers
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
