@@ -4,8 +4,9 @@
    mirror-E: none(waiver:specified-first-layer-unit-norm)
    anchors: []
    utility: none
-   digest: The actual symmetric reflection transfer kills the Kummer supplier; two locally certified generators suffice. -/
+   digest: The reduced integral reflection operator annihilates centered transfers and supports a two-unit certificate under the readout kernel condition. -/
 import D5.S3.Arith.CyclotomicFields.OrdinaryWidthCapitulation
+import D5.S3.Arith.CyclotomicFields.ReflectionUnitSupplier
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Algebra.Polynomial.Basic
@@ -75,16 +76,38 @@ theorem centered_transfer_kills_weighted (F R : Type*) [Field F] [CommRing R]
       rw [← pow_add, show p - 2 + 2 = p by omega, sub_pow_char (p := p) x 1, one_pow,
           horder, sub_self, mul_zero]
 
+/-- The integral nested operator reduces to the same weighted rotation sum
+when the reduced rotation is multiplication by x. -/
+theorem reduced_integral_comb {U R : Type*} [AddCommGroup U] [CommRing R]
+    (S : U →+ U) (red : U →+ R) (x : R)
+    (hrot : ∀ u, red (S u) = x*red u) (p h : ℕ) (b : U) :
+    red (ReflectionUnitSupplier.comb S p h b) = x^h * weighted x p * red b := by
+  have hiter (j : ℕ) (u : U) : red (S^[j] u) = x^j * red u := by
+    induction j with
+    | zero => simp
+    | succ j ih => rw [Function.iterate_succ_apply', hrot, ih, pow_succ']; ring
+  unfold ReflectionUnitSupplier.comb weighted
+  simp only [map_sum, hiter, pow_add]
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- Centered transfers belong to the kernel of the reduced integral operator. -/
+theorem reduced_comb_kills_centered {U F R : Type*} [AddCommGroup U] [Field F]
+    [CommRing R] (f : F →+* R) (p h : ℕ) [Fact p.Prime] [CharP F p] [CharP R p]
+    (S : U →+ U) (red : U →+ R) (x y : R)
+    (hrot : ∀ u, red (S u) = x*red u) (hxy : x*y=1) (hx : x^p=1)
+    (b : U) (hb : ∃ q : R, red b=(x+y-2)*q) :
+    red (ReflectionUnitSupplier.comb S p h b) = 0 := by
+  obtain ⟨q,hq⟩ := hb
+  rw [reduced_integral_comb S red x hrot, hq, ← mul_assoc,
+    centered_transfer_kills_weighted F R f x y p h hxy hx, zero_mul]
+
 section Jet
 variable {F : Type*} [Field F]
-
-/-- The second coefficient of the truncated log linearizes the actual
-principal-unit product in F[π]/π³, with 2 invertible. -/
-theorem jet_log_product (a b c d : F) (h2 : (2:F) ≠ 0) :
-    (b + d + a*c) - (a+c)^2 / 2 = (b-a^2/2)+(d-c^2/2) := by
-  apply (mul_right_inj' h2).mp
-  field_simp [h2]
-  ring
 
 /-- Exact local determinant certificate: every pair of jet coordinates has
 a unique expansion in the two tested actual units. -/
@@ -159,7 +182,6 @@ end TwoSuppliers
 
 #print axioms weighted_poly
 #print axioms centered_transfer_kills_weighted
-#print axioms jet_log_product
 #print axioms jet_basis_certificate
 #print axioms two_certified_suppliers
 end D5.S3.Arith.CyclotomicFields.ReflectionSupplierCompression
