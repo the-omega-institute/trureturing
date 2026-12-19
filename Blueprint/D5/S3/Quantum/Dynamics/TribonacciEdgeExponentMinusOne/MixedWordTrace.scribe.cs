@@ -14,7 +14,7 @@ internal sealed class TribonacciEdgeExponentMinusOneDocument : IScribeDocumentDe
                 DescribeId.Create("ordered-tribonacci-edge-trace"),
                 DeclarationHandle.Create(Prefix + "orderedTrace"),
                 H("Ordered signed trace"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "False denotes the matrix with rows (1, −1) and (0, θ). True denotes "
@@ -24,12 +24,12 @@ internal sealed class TribonacciEdgeExponentMinusOneDocument : IScribeDocumentDe
                 DescribeId.Create("tribonacci-edge-exponent-minus-one"),
                 DeclarationHandle.Create(Prefix + "mixed_word_trace_ne_exponent_minus_one"),
                 H("No finite mixed word hits the requested trace"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("The inputs in Requests #2048 are the real cubic root in (1, 2) "
-                        + "and a finite list with both letters present. The exact matrix trace from the "
-                        + "pinned octant Tribonacci experiment is used, not a surrogate norm.")),
+                        + "and a finite list with both letters present. The parameter satisfies θ³ = θ² + θ + 1. The matrix trace from the "
+                        + "pinned octant Tribonacci experiment differs from 1/θ + θ^(n+1), where n is the list length.")),
                     Paragraph(Text("Cyclic rotation preserves trace and reduces every mixed word "
                         + "to positive pairs of maximal runs. Short and long run counts are handled "
                         + "analytically. Four closed integer checks cover the intervening run counts; "
