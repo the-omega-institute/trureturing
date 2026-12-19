@@ -143,13 +143,14 @@ internal sealed class StationaryElliptopeExactnessDocument : IScribeDocumentDefi
                     + "Whenever a tester exists, the total fixes L and λ uniquely and the candidate fixes the full S.")))),
             new DocumentBlock.Section(H("The target-minus-Hadamard sign and the Gram pairing"), Blocks(
                 Paragraph(Text(
-                    "For complex H and a, the original `physicalKernelEffect` is Bᵢᵢ = 0 and Bᵢⱼ = −aᵢC(aⱼ)/C(Hᵢⱼ) for i ≠ j. "
+                    "On any index type with decidable equality, take a complex matrix H and vector a. "
+                    + "The original `physicalKernelEffect` is Bᵢᵢ = 0 and Bᵢⱼ = −aᵢC(aⱼ)/C(Hᵢⱼ) for i ≠ j. "
                     + "Assume Hᵢⱼ ≠ 0 off the diagonal. Conjugation preserves nonzero entries, so −C(Hᵢⱼ)Bᵢⱼ = aᵢC(aⱼ). "
                     + "For every real scale l and complex entry variation v, the complex product (lBᵢⱼ)C(−Hᵢⱼv) equals l aᵢC(aⱼ)C(v). "
                     + "This sign already holds before taking the real score. With nonzero a and positive scale, the scaled slack λaa† is PSD of rank one. "
                     + $"[Signed effect definition]({TesterSource}#L128) · [`physical_kernel_slack`]({TesterSource}#L132) · [`signed_score_entry`]({TesterSource}#L146)")),
                 Paragraph(Text(
-                    "With this B, the signed equivalence uses the same complex p and q, unit phases, Σᵢ pᵢ = 1, and arbitrary bounds. "
+                    "For the signed equivalence return to a finite index type with decidable equality. With this B, take the same complex p and q, unit phases, Σᵢ pᵢ = 1, and arbitrary bounds. "
                     + "On the tester side replace the off-diagonal condition by −C(Hᵢⱼ)Sᵢⱼ = λaᵢC(aⱼ) for every i ≠ j. "
                     + "Cancelling the nonzero conjugate gives Sᵢⱼ = λBᵢⱼ, and multiplying back recovers the signed condition. "
                     + "The two norming equations, the bounds on the full S, and all the conditions on the positive L side are exactly those of the general equivalence. "
@@ -172,11 +173,11 @@ internal sealed class StationaryElliptopeExactnessDocument : IScribeDocumentDefi
                     + "[Pinned frozen record](https://github.com/the-omega-institute/trureturing/blob/c651e7a5a352bdb585a6a5ee1706da69b95038f7/Golden/Frozen/state/D5/S3/Quantum/Recovery/ProjectiveTwist/StationaryElliptopeExactness.lean.json)")))),
             new DocumentBlock.Section(H("The two positive effects supply the trace bounds"), Blocks(
                 Paragraph(Text(
-                    "Define flatTrace(B) = Σᵢ row(B)ᵢ, phaseTrace(B,q) = Σᵢ C(qᵢ) act(B,q)ᵢ, "
+                    "On a finite index type define flatTrace(B) = Σᵢ row(B)ᵢ, phaseTrace(B,q) = Σᵢ C(qᵢ) act(B,q)ᵢ, "
                     + "and qform(M,x,y) = Σᵢ C(xᵢ) act(M,y)ᵢ. For any B and unit q, distributing the residual gives "
                     + "total(B,q) = flatTrace(B) − phaseTrace(B,q). For any B, K, q and real δ, "
                     + "if BᵢⱼC(Kᵢⱼ) = BᵢⱼC((1−δ) + δqᵢC(qⱼ)) for every i,j, summing gives "
-                    + "ΣᵢΣⱼ BᵢⱼC(Kᵢⱼ) = (1−δ) flatTrace(B) + δ phaseTrace(B,q). The latter identity uses the supplied weighted entry equality. "
+                    + "ΣᵢΣⱼ BᵢⱼC(Kᵢⱼ) = (1−δ) flatTrace(B) + δ phaseTrace(B,q). Both trace identities require only finiteness of the index type. "
                     + $"[Trace definitions]({TesterSource}#L229-L230) · [Form definition]({TesterSource}#L339) · "
                     + $"[`total_is_trace_difference`]({TesterSource}#L233) · [`coherent_trace_pairing`]({TesterSource}#L246)")),
                 Paragraph(Text(
