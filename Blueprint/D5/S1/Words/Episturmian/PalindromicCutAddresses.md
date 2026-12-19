@@ -302,7 +302,7 @@ Lean statement: `D5/S1/Words/Episturmian/PalindromicCutAddresses.centralSlice_at
 
 *Commentary.*
 
-At the least level, the cut is the least start of its central slice. This supplies a nonempty palindrome new at the cut.
+Let k be the least directive level whose weight exceeds the cut. The cut is the least start of the slice from the central word at level k+1. This supplies a nonempty palindrome new at the cut.
 
 **Theorem 1.26 (cut_letter_of_all_subtractions).**
 

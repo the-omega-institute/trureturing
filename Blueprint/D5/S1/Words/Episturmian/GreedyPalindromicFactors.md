@@ -14,7 +14,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.palindromic_pr
 
 *Commentary.*
 
-The nonempty palindromic prefixes at a cut are exactly the central slices indexed by its first-child steps. Descent can persist at a singleton in a second child. All sufficiently high steps take the first child, so descent reaches the empty word.
+If some directive weight exceeds the cut, the nonempty palindromic prefixes there are exactly the central slices indexed by its first-child steps. Descent can persist at a singleton in a second child. All sufficiently high steps take the first child, so descent reaches the empty word.
 
 **Definition 1.2 (PalindromicPrefix).**
 
@@ -128,19 +128,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.crochemoreStep
 
 The selected prefix satisfies the Crochemore extremum and the step advances by its length. In the failed-subtraction branch the residual is strictly earlier than the cut and is the least start. If the scan finishes, the factor is the actual letter at the cut and the endpoint is one position later.
 
-**Theorem 1.11 (greedy_steps_at_zero).**
-
-Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_steps_at_zero`
-
-*Proof.* Machine-checked in Lean as `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_steps_at_zero` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Both factorizations begin with the initial directive letter at zero and advance to one.
-
-**Definition 1.12 (factorCuts).**
+**Definition 1.11 (factorCuts).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.factorCuts`
 
@@ -152,7 +140,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.factorCuts`
 
 Begin at zero and iterate the second component of the cut step.
 
-**Definition 1.13 (PartitionsWord).**
+**Definition 1.12 (PartitionsWord).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.PartitionsWord`
 
@@ -164,7 +152,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.PartitionsWord
 
 Every chosen factor is positive, occurs at its cut and ends at the next cut. Each position belongs to exactly one factor interval. Every finite concatenation recovers the entire prefix through its endpoint.
 
-**Theorem 1.14 (greedy_factorizations_of_unbounded_weights).**
+**Theorem 1.13 (greedy_factorizations_of_unbounded_weights).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_unbounded_weights`
 
@@ -176,7 +164,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factori
 
 When every cut is exceeded by a directive weight, both local rules hold at every cut. Iterating each rule from zero partitions the whole closure word.
 
-**Theorem 1.15 (greedy_factorizations_of_aperiodic).**
+**Theorem 1.14 (greedy_factorizations_of_aperiodic).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_aperiodic`
 
@@ -188,7 +176,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factori
 
 *Commentary.*
 
-For every standard closure word over a finite alphabet with no positive eventual period, the two steps satisfy the palindromic Ziv–Lempel and Crochemore rules at every cut and give two whole-word factorizations. No bound on constant runs or infinite recurrence for every letter is required. The question also asks about nonstandard episturmian words and other families, which remain open here.
+For every standard closure word over a finite alphabet with no positive eventual period, the two steps satisfy the palindromic Ziv–Lempel and Crochemore rules at every cut and give two whole-word factorizations. At the initial cut both steps select the first directive letter. The hypotheses permit arbitrarily long constant runs and letters that occur only finitely often. This is the standard aperiodic episturmian case of Problem 49.
 
 ## References
 
@@ -203,7 +191,6 @@ For every standard closure word over a finite alphabet with no positive eventual
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.firstFailedSubtraction`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_aperiodic`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_unbounded_weights`
-- Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_steps_at_zero`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.palindromic_prefix_iff_centralSlice`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelStep`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelStep_spec`

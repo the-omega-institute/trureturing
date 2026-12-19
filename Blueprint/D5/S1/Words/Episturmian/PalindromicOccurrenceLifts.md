@@ -182,7 +182,7 @@ Lean statement: `D5/S1/Words/Episturmian/PalindromicOccurrenceLifts.extendedMu_i
 
 *Commentary.*
 
-Extending a non-marker interior lift trims one first-child image length from each end of the expanded palindrome.
+Extending a non-marker interior lift trims one first-child image length from each end of the expanded word.
 
 ## References
 
