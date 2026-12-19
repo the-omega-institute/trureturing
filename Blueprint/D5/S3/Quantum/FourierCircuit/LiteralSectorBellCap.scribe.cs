@@ -85,6 +85,63 @@ internal sealed class LiteralSectorBellCapDocument : IScribeDocumentDefinition
                 "invariance of the determinant give det C = (ad−bc)². Hence T = F and R = D². " +
                 "The Gram equivalence requires neither a common frame nor commutation of the Grams, " +
                 "and allows singular factors and every rank.")),
+            Paragraph(Text("Wenlin Zhang (AlyciaBHZ) established the common input plane and projector Gram readouts. " +
+                "[Original submission](https://github.com/the-omega-institute/trureturing/pull/41715), " +
+                "[original registration](https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7511333344), " +
+                "[source commit](https://github.com/the-omega-institute/trureturing/commit/00090775effa796f0835832bc2ddd9b2b4c5d12d), " +
+                "[deposited head](https://github.com/the-omega-institute/trureturing/commit/773d2e79a72b1ac1e6b7d7b07ca7a5dbe5bad76d), " +
+                "[recovery scope](https://github.com/the-omega-institute/trureturing/issues/39201#issuecomment-7862125751).")),
+            Paragraph(Text("Let B and D be real 3-by-4 matrices and identify vectors with their Euclidean coordinates. " +
+                "Suppose D is onto, d ≠ 0 and Dd = 0. Rank-nullity gives ker D = span(d), " +
+                "and the transpose-adjoint identity Matrix.toEuclideanLin_conjTranspose_eq_adjoint with " +
+                "LinearMap.orthogonal_ker gives im Dᵀ = d⊥ = {x : d·x = 0}. The rank of Dᵀ equals " +
+                "the rank of D by Matrix.rank_transpose, so Dᵀ is injective. For arbitrary B, " +
+                "LinearMap.ker_comp, Submodule.equivMapOfInjective and Submodule.map_comap_eq yield " +
+                "the linear equivalence ker(BDᵀ) ≃ ker B ∩ d⊥ over ℝ. Its forward map is x ↦ Dᵀx. " +
+                "For y in the intersection the inverse takes the unique x such that Dᵀx = y, which satisfies BDᵀx = By = 0. " +
+                "If also b ≠ 0 and ker B = span(b), rank(BDᵀ) = 2 exactly when d·b = 0. " +
+                "Indeed rank-nullity on the three-dimensional domain gives a one-dimensional cross kernel " +
+                "exactly when span(b) ∩ d⊥ has dimension one, equivalently when b belongs to d⊥. " +
+                "This criterion holds for nonzero generators of arbitrary length.")),
+            Paragraph(Text("For arbitrary b,d with Bb = 0 and Dd = 0, use outer-product multiplication to obtain " +
+                "B(bbᵀ) = 0 and (ddᵀ)Dᵀ = 0. Thus B(I₄−bbᵀ−ddᵀ)Dᵀ = BDᵀ, including zero or " +
+                "unnormalized generators. Any real 4-by-2 matrix E with EEᵀ = I₄−bbᵀ−ddᵀ then gives " +
+                "(BE)(DE)ᵀ = BDᵀ. Separately, assume ker B = span(b), EᵀE = I₂ and Eᵀb = 0. " +
+                "If BEx = 0, then Ex is a scalar multiple of b, and applying Eᵀ gives x = 0. " +
+                "Hence BE is injective as a map from ℝ² to ℝ³, including the case b = 0. " +
+                "The corresponding assumptions for D yield injectivity of DE independently.")),
+            Paragraph(Text("When b·b = d·d = 1 and b·d = 0, extend the prescribed pair to an orthonormal basis " +
+                "by Orthonormal.exists_orthonormalBasis_extension_of_card_eq. Write its coordinate matrix as Q = [b d E]. " +
+                "The identities QᵀQ = I₄ and QQᵀ = I₄ give EᵀE = I₂, Eᵀb = Eᵀd = 0 and " +
+                "EEᵀ = I₄−bbᵀ−ddᵀ. The common input plane is b⊥ ∩ d⊥, and its orthogonal projector " +
+                "is fixed even when its frame E varies. In particular, suppose D is onto, the exact kernels " +
+                "of B and D are span(b) and span(d) for unit b and d, and rank(BDᵀ) = 2. " +
+                "The rank criterion supplies perpendicularity. The same E satisfies both frame identities, " +
+                "the literal cross-factor identity (BE)(DE)ᵀ = BDᵀ and the separate injectivity of both image maps.")),
+            Paragraph(Text("For arbitrary real 4-by-4 G and real 4-by-2 E, let P = EEᵀ and define " +
+                "score_P(M) = ((tr(PM))²−tr((PM)²))/2 for real 4-by-4 M. Cycle the trace and " +
+                "squared trace of (EᵀG)E to E(EᵀG) = PG by Matrix.trace_mul_comm and associativity. " +
+                "The frozen D5.S0.Observation.MatrixTracePowerSum.trace_pow_add_two at n = 0, with tr(I₂) = 2, " +
+                "gives det Z = ((tr Z)²−tr(Z²))/2 for every real 2-by-2 Z. Therefore det(EᵀGE) = score_P(G). " +
+                "This includes nonsymmetric G, singular E and non-idempotent P. " +
+                "[Frozen trace recurrence](https://github.com/the-omega-institute/trureturing/blob/a2bb2420d8bbe4f766598a2038ace2fb5753ac3d/D5/S0/Observation/MatrixTracePowerSum.lean).")),
+            Paragraph(Text("For arbitrary real 3-by-4 B,D and real 4-by-2 E, suppose P = EEᵀ and " +
+                "(BE)(DE)ᵀ = BDᵀ. Write C = BDᵀ, G = BᵀB, H = DᵀD. The rectangular cyclic-trace identity " +
+                "above gives T = tr(CCᵀ) = tr(GH) for all B,D. With U = BE, V = DE, A = UᵀU and J = VᵀV, " +
+                "the factor identity gives CCᵀ = (UJ)Uᵀ. Cycling the first and squared traces to AJ and applying " +
+                "the two-dimensional trace recurrence gives R = (T²−tr((CCᵀ)²))/2 = det(AJ). " +
+                "By Matrix.det_mul, A = EᵀGE and J = EᵀHE, this equals score_P(G) score_P(H). " +
+                "The factor equality bounds rank(C) by two, so R is the product of the two squared singular values " +
+                "with zero modes included. The formula permits singular factors and E of rank zero or one. " +
+                "For the orthonormal kernel-plane construction P is its canonical projector, so the readouts " +
+                "depend on the plane independently of the common input coordinates.")),
+            Paragraph(Text("Zhang reported an exact replay of 1,248 abstract full-row-rank rational pairs, " +
+                "624 with perpendicular kernel lines and 624 with nonperpendicular kernel lines. " +
+                "The original coordinates and replay code are unavailable in the checked sources, so those controls " +
+                "remain author-reported. The rank criterion and Gram identities concern these abstract cross factors. " +
+                "Applying them to the actual Pauli tensor requires the normalized physical spinor data, the sector " +
+                "support and coefficient identifications, and the corresponding PSD assembly. Joint compatibility " +
+                "of the normalized common-C3 spinor data and unrestricted MUB6 remain open.")),
             Paragraph(Text("For the physical application, take four pairs of independently unit-normalized spinors " +
                 "and write Qphys for their crossed complement from actual_complement_as_tensor above. Supply two " +
                 "orthonormal support pairs for the coefficient tensor formed from the very same spinors. " +
