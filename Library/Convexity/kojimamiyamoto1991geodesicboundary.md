@@ -18,4 +18,6 @@ For a regular truncated tetrahedron with dihedral angle \(t\), the proof of Lemm
 
 ## Verified locator
 
+- DOI https://doi.org/10.4310/jdg/1214446997
+- Canonical URL https://doi.org/10.4310/jdg/1214446997
 - [Project Euclid PDF](https://projecteuclid.org/journals/journal-of-differential-geometry/volume-34/issue-1/The-smallest-hyperbolic-3-manifolds-with-totally-geodesic-boundary/10.4310/jdg/1214446997.pdf#page=4), printed page 178, proof of Lemma 2.1.
