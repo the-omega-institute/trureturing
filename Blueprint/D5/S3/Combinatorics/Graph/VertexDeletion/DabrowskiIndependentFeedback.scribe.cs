@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.VertexDeletion;
 internal sealed class DabrowskiIndependentFeedbackDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/VertexDeletion/DabrowskiIndependentFeedback";
+    private const string Slug = "dabrowski-et-al-2024-open-problem-2";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A claw-free near-bipartite line graph has feedback minima four and five.",
@@ -50,7 +51,8 @@ internal sealed class DabrowskiIndependentFeedbackDocument : IScribeDocumentDefi
                     + "search on seven triangle supports rejects budget 3. On those supports and "
                     + "six longer cycle supports, with independence required, it rejects budget 4. "
                     + "Thus the two least sizes are 4 and 5."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(ProblemSlugRef.Create(Slug), ResolutionKind.Proved)))));
 
     private static Formula Word(string name) =>
         new Formula.NamedConstant(FormulaIdentifier.Create(name));

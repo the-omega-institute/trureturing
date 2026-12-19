@@ -10,6 +10,10 @@ $$\begin{aligned}\exists (G: \mathrm{SimpleGraph} (\mathrm{Fin} 14)) (m, n: \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/VertexDeletion/DabrowskiIndependentFeedback.openProblem2` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dabrowski-et-al-2024-open-problem-2` (proved) by `D5/S3/Combinatorics/Graph/VertexDeletion/DabrowskiIndependentFeedback.openProblem2`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dabrowski-et-al-2024-open-problem-2","declaration_gid":"D5/S3/Combinatorics/Graph/VertexDeletion/DabrowskiIndependentFeedback.openProblem2","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Konrad K. Dabrowski, Matthew Johnson, Giacomo Paesani, Daniël Paulusma, Viktor Zamaraev (2024). *On the price of independence for vertex cover, feedback vertex set and odd cycle transversal*. DOI: [10.1016/j.ejc.2023.103821](https://doi.org/10.1016/j.ejc.2023.103821). URL: <https://arxiv.org/abs/1910.05254v1>.
