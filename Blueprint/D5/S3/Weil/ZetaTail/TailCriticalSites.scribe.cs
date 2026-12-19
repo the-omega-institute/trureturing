@@ -27,6 +27,11 @@ internal sealed class TailCriticalSitesDocument : IScribeDocumentDefinition
                         + "at most C/Y. The same positive C works for all S, H and Y "
                         + "in this range.")),
                     Paragraph(Text(
+                        "To require original ordinate sites, intersect S with the range of "
+                        + "the source ordinates. Each term of the counting measure is "
+                        + "supported on that range, and restriction and reweighting "
+                        + "preserve its full measure. Apply the bound to the intersection.")),
+                    Paragraph(Text(
                         "Write b_j = 2^j log H. Divide each of the first J logarithmic bands "
                         + "(b_j, 2b_j] into left-open, right-closed cells of width at most "
                         + "b_j/[Y(1+J)], ending the last cell at 2b_j. The rounded cell "
