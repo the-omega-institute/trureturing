@@ -17,5 +17,10 @@ internal sealed class PhysicalSupportClearanceDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/PhysicalSupportClearance.interpolated_margin"),
                 H("Positive endpoint supports control every interpolated position"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For m≥0, h₀,h₁≥m, u,v≥0 and u+v>0, the sinh-weighted interpolation (sinh(v)h₀+sinh(u)h₁)/sinh(u+v) is at least m/cosh((u+v)/2). With equal endpoint values m and a positive half-length a, equality holds at u=v=a. This estimates the actual support whenever the prescribed rest-frame and axial coordinates have been constructed."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For m≥0, h₀,h₁≥m, u,v≥0 and u+v>0, the sinh-weighted interpolation (sinh(v)h₀+sinh(u)h₁)/sinh(u+v) is at least m/cosh((u+v)/2). The full sphere minimizing direction gives zero at sinh(r)=h, where strict clearance fails. This estimates the actual support whenever the prescribed rest-frame and axial coordinates have been constructed."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("equal-endpoint-minimum"),
+                DeclarationHandle.Create("D5/S3/Geometry/Hyperideal/ProjectiveVolume/PhysicalSupportClearance.equal_endpoint_minimum"),
+                H("Equal positive-length endpoint supports have their exact minimum at mid-interval"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For m≥0 and half-length a>0, the least value of the equal-endpoint sinh interpolation over all u,v≥0 with u+v=2a is m/cosh(a). The midpoint u=v=a attains it."))), DescribeRole.Theorem))));
 }
