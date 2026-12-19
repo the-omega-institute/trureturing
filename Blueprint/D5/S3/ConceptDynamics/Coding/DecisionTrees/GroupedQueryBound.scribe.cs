@@ -43,7 +43,7 @@ internal sealed class GroupedQueryBoundDocument : IScribeDocumentDefinition
                 + "d−[m≠0]+bound(d−1,m+1) and min(s,g−m,d)+bound(d−1,m), with g and s fixed."),
             Theorem("grouped-query-one-positive", "one_positive", "Continuation after one positive response",
                 "Assume a grouped incidence profile. Let p be the positive query, N the negative queries and d the remaining depth, "
-                + "with p outside N and |N|+d=b. Assume for every m<g that "
+                + "with p outside N and |N|+d=b. The continuation must be pathwise non-repeating starting with p and N already queried. Assume for every m<g that "
                 + "max(gb−mb−(b−m)s,(g−m)m) is at least two, using natural subtraction. "
                 + "The singleton leaf count on the surviving part of P(p) is at most bound(g,s,d,|N∩big(p)|).",
                 "Each unqueried distinguished group loses at most one object per negative nondistinguished query. "
@@ -51,11 +51,11 @@ internal sealed class GroupedQueryBoundDocument : IScribeDocumentDefinition
                 + "The two-positive theorem bounds the positive child, while the negative child reduces depth and updates m. "
                 + "The terminal one-positive history has cardinality either zero or at least two, by the assumed floor."),
             Definition("grouped-query-first", "firstBound", "First-positive branch bound",
-                "For remaining depth d, take the maximum of bound(g,s,d,m) over natural m from zero to b−d."),
+                "For remaining depth d, take the maximum of bound(g,s,d,m) over natural m from zero to b−d, using natural subtraction."),
             Definition("grouped-query-total", "totalBound", "Sum of first-positive bounds",
                 "At depth zero the sum is zero. At depth d+1 add firstBound(g,s,b,d) to the sum at depth d."),
             Theorem("grouped-query-spine", "all_negative_spine", "All-negative continuation",
-                "Suppose the one-positive floor hypothesis holds and every positive set lies in a common finite set U. "
+                "Suppose the grouped incidence profile and the one-positive floor hypothesis hold and every positive set lies in a common finite set U. "
                 + "Assume |U|>gb+b(gb−lo)+1. For an earlier all-negative query set N and a valid depth-d continuation, "
                 + "with |N|+d=b+1, the singleton leaf count among the remaining candidates is at most totalBound(g,s,b,d).",
                 "Once any query has been asked, the intersection lower bound limits every further negative cut outside its "

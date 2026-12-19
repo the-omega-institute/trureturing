@@ -126,7 +126,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/GroupedQueryBound.on
 
 *Commentary.*
 
-Assume a grouped incidence profile. Let p be the positive query, N the negative queries and d the remaining depth, with p outside N and |N|+d=b. Assume for every m<g that max(gb−mb−(b−m)s,(g−m)m) is at least two, using natural subtraction. The singleton leaf count on the surviving part of P(p) is at most bound(g,s,d,|N∩big(p)|).
+Assume a grouped incidence profile. Let p be the positive query, N the negative queries and d the remaining depth, with p outside N and |N|+d=b. The continuation must be pathwise non-repeating starting with p and N already queried. Assume for every m<g that max(gb−mb−(b−m)s,(g−m)m) is at least two, using natural subtraction. The singleton leaf count on the surviving part of P(p) is at most bound(g,s,d,|N∩big(p)|).
 
 Each unqueried distinguished group loses at most one object per negative nondistinguished query. A positive nondistinguished query therefore meets each surviving group in at most one object. The two-positive theorem bounds the positive child, while the negative child reduces depth and updates m. The terminal one-positive history has cardinality either zero or at least two, by the assumed floor.
 
@@ -140,7 +140,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/GroupedQueryBound.fi
 
 *Commentary.*
 
-For remaining depth d, take the maximum of bound(g,s,d,m) over natural m from zero to b−d.
+For remaining depth d, take the maximum of bound(g,s,d,m) over natural m from zero to b−d, using natural subtraction.
 
 **Definition 1.12 (Sum of first-positive bounds).**
 
@@ -164,7 +164,7 @@ Lean statement: `D5/S3/ConceptDynamics/Coding/DecisionTrees/GroupedQueryBound.al
 
 *Commentary.*
 
-Suppose the one-positive floor hypothesis holds and every positive set lies in a common finite set U. Assume |U|>gb+b(gb−lo)+1. For an earlier all-negative query set N and a valid depth-d continuation, with |N|+d=b+1, the singleton leaf count among the remaining candidates is at most totalBound(g,s,b,d).
+Suppose the grouped incidence profile and the one-positive floor hypothesis hold and every positive set lies in a common finite set U. Assume |U|>gb+b(gb−lo)+1. For an earlier all-negative query set N and a valid depth-d continuation, with |N|+d=b+1, the singleton leaf count among the remaining candidates is at most totalBound(g,s,b,d).
 
 Once any query has been asked, the intersection lower bound limits every further negative cut outside its positive set. The terminal all-negative history therefore has more than one candidate. The first-positive bound applies at each positive child on the negative path, and induction sums these bounds.
 
