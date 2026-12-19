@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Sharp paired Heron bounds and Walsh shear recovery give a two-mode Bell obstruction robust to noncommuting Gram perturbations. -/
+import D5.S3.Quantum.FourierCircuit.DoubleTranspositionBellReduction
 import D5.S3.Quantum.FourierCircuit.PairedHeronKernelParity
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -93,13 +94,6 @@ theorem visible_dot_lt (x : ℝ) (h : (x^2+3)^2≤12) : |x| < 11/16 := by
 theorem paired_heron_abs_lt (x y z : ℝ)
     (h : PairedHeronKernelParity.PairHeron x y z) : |x| < 11/16 :=
   visible_dot_lt x (sharp_Heron x y z h.1 h.2.1 h.2.2)
-
-theorem shear_from_raw_diagonals (δ t u : ℝ)
-    (hplus : |(t+u)/2|≤8*δ) (hminus : |(t-u)/2|≤8*δ) :
-    |t|≤16*δ ∧ |u|≤16*δ := by
-  obtain ⟨ha,hb⟩ := abs_le.mp hplus
-  obtain ⟨hc,hd⟩ := abs_le.mp hminus
-  exact ⟨abs_le.mpr ⟨by linarith,by linarith⟩,abs_le.mpr ⟨by linarith,by linarith⟩⟩
 
 theorem nonkernel_weight (actual proxy a δ : ℝ)
     (hδ : δ≤1/800) (ha : |actual|<11/16)
@@ -259,18 +253,17 @@ private theorem VisibleWeight.lower {δ a : ℝ}
 
 open Matrix
 
-/-- Two shared modes of two real symmetric sector Grams. -/
-def modeGram (a c u : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![a, u; u, c]
+open DoubleTranspositionBellReduction (sym odd_overlap_invariants paired_raw_cap)
 
 /-- The norm cap on the actual two-mode Gram product is a valid scalar cap
 with the signed correlations of the two Gram factors. -/
 theorem modeGram_twoModeCap
     (x r s u w : ℝ)
     (hx : 0 < x) (hx' : 0 < 3-x) (hr : 0 < r) (hs : 0 < s)
-    (hP : 0 ≤ (modeGram x r u).det)
-    (hQ : 0 ≤ (modeGram (3-x) s w).det)
-    (hcap : (modeGram x r u * modeGram (3-x) s w).trace +
-      2 * Real.sqrt (modeGram x r u * modeGram (3-x) s w).det ≤ 4) :
+    (hP : 0 ≤ (sym x r u).det)
+    (hQ : 0 ≤ (sym (3-x) s w).det)
+    (hcap : (sym x r u * sym (3-x) s w).trace +
+      2 * Real.sqrt (sym x r u * sym (3-x) s w).det ≤ 4) :
     TwoModeCap x r s (u / Real.sqrt (x*r)) (w / Real.sqrt ((3-x)*s)) := by
   let R := u / Real.sqrt (x*r)
   let S := w / Real.sqrt ((3-x)*s)
@@ -309,14 +302,11 @@ theorem modeGram_twoModeCap
     rw [hm]
     dsimp only [R, S]
     field_simp
-  have hdet : (modeGram x r u * modeGram (3-x) s w).det =
-      (x*r-u^2)*((3-x)*s-w^2) := by
-    rw [Matrix.det_mul]
-    simp [modeGram, Matrix.det_fin_two, pow_two]
-  have htrace : (modeGram x r u * modeGram (3-x) s w).trace =
+  have inv := odd_overlap_invariants x r (3-x) s u w
+  have htrace : (sym x r u * sym (3-x) s w).trace =
       x*(3-x)+r*s+2*u*w := by
-    simp [modeGram, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
-    ring
+    simpa only [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two] using inv.1
+  have hdet := inv.2
   have hA : 0 ≤ A := Real.sqrt_nonneg _
   have hB : 0 ≤ B := Real.sqrt_nonneg _
   have hW : 0 ≤ W := Real.sqrt_nonneg _
@@ -330,14 +320,16 @@ private theorem cap_with_readouts
     (hx : 9/16 < x) (hx' : 9/16 < 3-x) (hr : 9/16 < r) (hs : 9/16 < s)
     (hup : |(u+u')/2| ≤ 8*δ) (hum : |(u-u')/2| ≤ 8*δ)
     (hwp : |(w+w')/2| ≤ 8*δ) (hwm : |(w-w')/2| ≤ 8*δ)
-    (hP : 0 ≤ (modeGram x r u).det)
-    (hQ : 0 ≤ (modeGram (3-x) s w).det)
-    (hcap : (modeGram x r u * modeGram (3-x) s w).trace +
-      2 * Real.sqrt (modeGram x r u * modeGram (3-x) s w).det ≤ 4) :
+    (hP : 0 ≤ (sym x r u).det)
+    (hQ : 0 ≤ (sym (3-x) s w).det)
+    (hcap : (sym x r u * sym (3-x) s w).trace +
+      2 * Real.sqrt (sym x r u * sym (3-x) s w).det ≤ 4) :
     (|u / Real.sqrt (x*r)| ≤ 1/24 ∧ |w / Real.sqrt ((3-x)*s)| ≤ 1/24) ∧
       TwoModeCap x r s (u / Real.sqrt (x*r)) (w / Real.sqrt ((3-x)*s)) := by
-  have eu := (shear_from_raw_diagonals δ u u' hup hum).1
-  have ew := (shear_from_raw_diagonals δ w w' hwp hwm).1
+  have eu := (paired_raw_cap u u' (8*δ)).1 ⟨hup, hum⟩
+  have ew := (paired_raw_cap w w' (8*δ)).1 ⟨hwp, hwm⟩
+  have enu := abs_nonneg u'
+  have enw := abs_nonneg w'
   exact ⟨⟨normalized_shear x r u hx hr (by linarith),
     normalized_shear (3-x) s w hx' hs (by linarith)⟩,
     modeGram_twoModeCap x r s u w (by linarith) (by linarith)
@@ -354,10 +346,10 @@ structure PairReadouts (δ x r s : ℝ) where
   uMinus : |(u-otherU)/2| ≤ 8*δ
   wPlus : |(w+otherW)/2| ≤ 8*δ
   wMinus : |(w-otherW)/2| ≤ 8*δ
-  detLeft : 0 ≤ (modeGram x r u).det
-  detRight : 0 ≤ (modeGram (3-x) s w).det
-  cap : (modeGram x r u * modeGram (3-x) s w).trace +
-    2 * Real.sqrt (modeGram x r u * modeGram (3-x) s w).det ≤ 4
+  detLeft : 0 ≤ (sym x r u).det
+  detRight : 0 ≤ (sym (3-x) s w).det
+  cap : (sym x r u * sym (3-x) s w).trace +
+    2 * Real.sqrt (sym x r u * sym (3-x) s w).det ≤ 4
 
 /-- Three literal two-mode Gram caps contradict paired-Heron and signed
 diagonal comparison data in the scalar near-Hadamard chart. -/
@@ -384,7 +376,6 @@ end D5.S3.Quantum.FourierCircuit.NearHadamardBell
 
 #print axioms D5.S3.Quantum.FourierCircuit.NearHadamardBell.sharp_Heron
 #print axioms D5.S3.Quantum.FourierCircuit.NearHadamardBell.visible_dot_lt
-#print axioms D5.S3.Quantum.FourierCircuit.NearHadamardBell.shear_from_raw_diagonals
 #print axioms D5.S3.Quantum.FourierCircuit.NearHadamardBell.nonkernel_weight
 #print axioms D5.S3.Quantum.FourierCircuit.NearHadamardBell.normalized_shear
 #print axioms D5.S3.Quantum.FourierCircuit.NearHadamardBell.bell_shears

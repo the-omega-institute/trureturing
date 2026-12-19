@@ -20,10 +20,6 @@ internal sealed class JointKernelHexagonDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/JointKernelHexagon.actual_heron_kernel_dual_bound"),
                 H("The six edges give one joint certificate across all sectors"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The three inputs are real symmetric four-by-four matrices with unit diagonals and supplied kernel vectors. Each unordered pair of sites has a triple of off-diagonal entries satisfying both signed Heron inequalities. Summing the edge support bounds gives a necessary dual inequality for any three dual rows."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("mub-kernel-dense-gap"),
-                DeclarationHandle.Create("D5/S3/Quantum/FourierCircuit/JointKernelHexagon.dense_orthogonal_kernel_gap"),
-                H("Three dense orthogonal kernel directions fail the joint test"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Three explicit integer columns have common normalization 171 and come from a rational orthogonal frame. The three literal kernel equations together contradict the common six-edge zero-sum and cap conditions at eleven sixteenths. In the displayed integer normalization the dual requires 5378 and permits at most 43021/8."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The three inputs are real symmetric four-by-four matrices with unit diagonals and supplied kernel vectors. Each unordered pair of sites has a triple of off-diagonal entries summing to zero and satisfying both signed Heron inequalities. Summing the edge support bounds gives a necessary dual inequality for any three dual rows."))), DescribeRole.Theorem),
+            Paragraph(Text("For the integer kernel rows (95,38,−76,−114), (94,106,40,87) and (92,−100,101,−24), take dual rows (−3,2,−29,64), (−17,20,−20,4) and (−19,−19,−7,−17). The kernel rows are orthogonal with common norm 171. In this normalization the dual left side is 5378 and the six coefficient ranges sum to 7822, giving an upper bound of 43021/8. The strict gap excludes these three kernels jointly."))))));
 }

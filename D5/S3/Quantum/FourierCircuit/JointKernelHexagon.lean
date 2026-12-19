@@ -4,7 +4,7 @@
    mirror-E: none(waiver:finite-orthogonal-sector-kernel-certificate)
    anchors: []
    utility: none
-   digest: A sharp edge hexagon yields a joint dual screen for physical sector kernels; three individually admissible dense kernels fail this joint screen. -/
+   digest: Literal symmetric sector kernel equations and paired Heron bounds combine to give a joint six-edge dual inequality. -/
 import D5.S3.Quantum.FourierCircuit.NearHadamardBell
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -101,16 +101,16 @@ private theorem killsFamily_of_mulVec
     (hs : PairedHeronKernelParity.IsSymmetric G)
     (hu : PairedHeronKernelParity.unitDiagonal G) (hk : G *ᵥ k = 0) :
     KillsFamily (rawEdges G) (k 0) (k 1) (k 2) (k 3) := by
-  have eq (i : Fin 4) := congrFun hk i
+  have eq := PairedHeronKernelParity.actual_kernel_equations G k hk
   unfold KillsFamily Kills
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa [rawEdges, row, col, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, hu 0,
+  · simpa [rawEdges, row, col, hu 0,
       add_assoc] using eq 0
-  · simpa [rawEdges, row, col, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, hu 1,
+  · simpa [rawEdges, row, col, hu 1,
       hs 1 0, add_assoc] using eq 1
-  · simpa [rawEdges, row, col, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, hu 2,
+  · simpa [rawEdges, row, col, hu 2,
       hs 2 0, hs 2 1, add_assoc] using eq 2
-  · simpa [rawEdges, row, col, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, hu 3,
+  · simpa [rawEdges, row, col, hu 3,
       hs 3 0, hs 3 1, hs 3 2, add_assoc] using eq 3
 
 def dualEdge (k w : Fin 4 → ℝ) (e : Fin 6) : ℝ :=
@@ -139,10 +139,7 @@ theorem joint_kernel_dual_bound (a b c : Fin 6 → ℝ) (R : ℝ)
 
 private theorem edge_of_Heron (x y z : ℝ) (h : PairedHeronKernelParity.PairHeron x y z) :
     Edge (11/16) x y z := by
-  have hr (x y z : ℝ) (h : PairedHeronKernelParity.PairHeron x y z) :
-      PairedHeronKernelParity.PairHeron y z x := by
-    simpa only [PairedHeronKernelParity.PairHeron, add_comm, add_left_comm, add_assoc,
-      mul_comm, mul_left_comm] using h
+  let hr := PairedHeronKernelParity.rotate_Heron
   exact ⟨(NearHadamardBell.paired_heron_abs_lt x y z h).le,
     (NearHadamardBell.paired_heron_abs_lt y z x (hr x y z h)).le,
     (NearHadamardBell.paired_heron_abs_lt z x y (hr y z x (hr x y z h))).le, h.1⟩
@@ -162,20 +159,5 @@ theorem actual_heron_kernel_dual_bound (G : Fin 3 → Matrix (Fin 4) (Fin 4) ℝ
   have h (i : Fin 3) := killsFamily_of_mulVec (G i) (k i) (hs i) (hu i) (hk i)
   exact joint_kernel_dual_bound _ _ _ _ k w (h 0) (h 1) (h 2)
     (fun e => edge_of_Heron _ _ _ (hh e))
-
-/-- These three dense directions are the first three columns of an
-orthogonal matrix, after dividing their coordinates by 171. The exact
-rational dual excludes them already in the convex hexagon relaxation. -/
-theorem dense_orthogonal_kernel_gap (a b c : Fin 6 → ℝ)
-    (ka : KillsFamily a 95 38 (-76) (-114))
-    (kb : KillsFamily b 94 106 40 87)
-    (kc : KillsFamily c 92 (-100) 101 (-24))
-    (h : ∀ i, Edge (11/16) (a i) (b i) (c i)) : False := by
-  let k : Fin 3 → Fin 4 → ℝ :=
-    ![![95, 38, -76, -114], ![94, 106, 40, 87], ![92, -100, 101, -24]]
-  let w : Fin 3 → Fin 4 → ℝ :=
-    ![![-3, 2, -29, 64], ![-17, 20, -20, 4], ![-19, -19, -7, -17]]
-  have gap := joint_kernel_dual_bound a b c (11/16) k w ka kb kc h
-  norm_num [k, w, dualEdge, row, col, spread, dotProduct, Fin.sum_univ_succ] at gap
 
 end D5.S3.Quantum.FourierCircuit.JointKernelHexagon
