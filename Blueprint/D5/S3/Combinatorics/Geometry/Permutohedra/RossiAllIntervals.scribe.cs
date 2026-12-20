@@ -36,7 +36,10 @@ internal sealed class RossiAllIntervalsDocument : IScribeDocumentDefinition
                     Paragraph(Text("Chains(x,y) is the type of saturated cover paths from x to y. Strict(s,d) and Weak(w,d) mean that the word along d has strictly increasing and weakly increasing adjacent labels respectively. Lex(s,c,d) compares the words along c and d under s in strict lexicographic order on natural labels. Lex(w,c,d) uses w with the same strict order.")),
                     Paragraph(Text("For an interval starting above bottom, choose the least available merge label at each step. For an interval from bottom to a nonempty face, first choose its blockwise increasing atom. It has the unique least bottom label and all feasible first merges strictly increase that label. Every other atom with a suffix in the interval has an available descent. A rising suffix would start with a bad merge, causing a strict drop from its bottom label.")),
                     Paragraph(Text("On merge edges the weak labeling subtracts the source rank. Merge labels are at least that rank and source ranks rise by one. The first merge from an atom has rank zero, so the comparison to its bottom edge preserves rising-chain membership. An interval with equal endpoints has the empty label word."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("rossi-2026-el-labeling"),
+                    ResolutionKind.Proved)))));
 
     private static Formula MaximalChains()
     {

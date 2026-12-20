@@ -26,6 +26,10 @@ $$\forall n \in \mathbb{N},\; 2 \le n \Rightarrow (\exists s \in \operatorname{L
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/Permutohedra/RossiAllIntervals.rossi_conjecture_8_7` (`✓ std3`). ∎
 
+*Resolves.* `Problems/rossi-2026-el-labeling` (proved) by `D5/S3/Combinatorics/Geometry/Permutohedra/RossiAllIntervals.rossi_conjecture_8_7`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"rossi-2026-el-labeling","declaration_gid":"D5/S3/Combinatorics/Geometry/Permutohedra/RossiAllIntervals.rossi_conjecture_8_7","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Giovanni Rossi (2026). *Beyond geometric lattices: pseudo-atoms and redundant join representations in the face lattice of the permutohedron*. DOI: [10.48550/arXiv.2611.25741](https://doi.org/10.48550/arXiv.2611.25741). URL: <https://arxiv.org/abs/2611.25741v1>.
