@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/InversionSequences/Promot
 
 *Commentary.*
 
-The low binary word records which zero positions were raised. Its allowed shape determines one Callan slot operation, and the operation recovers the mask. Given a valid sequence with exactly k + degree − 1 zeros and an operation fitting width k, restoring with that mask and prepending zero gives a valid inversion sequence.
+The low binary word records which zero positions were raised. Its allowed shape determines one Callan slot operation, and the operation and starting width together recover the mask. Given a valid sequence with exactly k + degree − 1 zeros and an operation fitting width k, restoring with that mask and prepending zero gives a valid inversion sequence.
 
 ## References
 
