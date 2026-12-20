@@ -1,9 +1,9 @@
 {
   "files": [
-    {"path": ".chrono-harness/filemap-comparison.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": []},
-    {"path": ".chrono-harness/filemap.trureturing.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}]},
-    {"path": ".chrono-harness/pr-open.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": []},
-    {"path": ".chrono-harness/worktree-maintenance.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": []},
+    {"path": ".chrono-harness/filemap-comparison.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/filemap.trureturing.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/pr-open.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
+    {"path": ".chrono-harness/worktree-maintenance.json", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": ".claude/skills", "owner": "host", "surface": "instruction-policy", "cost": "unmeasured", "edges": [], "symlink": "../skills"},
     {"path": ".codex/skills", "owner": "host", "surface": "instruction-policy", "cost": "unmeasured", "edges": [], "symlink": "../skills"},
     {"path": ".config/mise/conf.d/cache-inventory.toml", "owner": "host", "surface": "judge-policy", "cost": "unmeasured", "edges": []},
