@@ -1,12 +1,12 @@
 {
   "tools": [
 {"command": "chrono-cache", "repository": "chrono-harness/chrono-harness-cache", "selector": "v0.1.14"},
-{"command": "chrono-ci", "repository": "chrono-harness/chrono-harness-ci", "selector": "v0.2.1"},
+{"command": "chrono-ci", "repository": "chrono-harness/chrono-harness-ci", "selector": "v0.2.2"},
 {"command": "chrono-diagnostics", "repository": "chrono-harness/chrono-harness-diagnostics", "selector": "v0.1.9"},
 {"command": "chrono-distribution", "repository": "chrono-harness/chrono-harness-distribution", "selector": "v0.1.15"},
 {"command": "chrono-harness", "repository": "chrono-harness/chrono-harness-runner", "selector": "v0.2.0"},
 {"command": "chrono-host-bootstrap", "repository": "chrono-harness/chrono-harness-host-bootstrap", "selector": "v0.2.0"},
-{"command": "chrono-host-release", "repository": "chrono-harness/chrono-harness-host-release", "selector": "v0.2.2"},
+{"command": "chrono-host-release", "repository": "chrono-harness/chrono-harness-host-release", "selector": "v0.2.3"},
 {"command": "chrono-inputs", "repository": "chrono-harness/chrono-harness-inputs", "selector": "v0.2.1"},
 {"command": "chrono-instructions", "repository": "chrono-harness/chrono-harness-instructions", "selector": "v0.1.25"},
 {"command": "chrono-judge-ci", "repository": "chrono-harness/chrono-harness-judge-ci", "selector": "v0.2.0"},
