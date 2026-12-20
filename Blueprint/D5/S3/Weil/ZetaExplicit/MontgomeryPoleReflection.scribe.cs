@@ -24,7 +24,7 @@ internal sealed class MontgomeryPoleReflectionDocument : IScribeDocumentDefiniti
                     Paragraph(Text("Translation and modulation reduce the transform on the closed "
                         + "half-strip to the tilted exponential integral from ExponentialStripSampling. The denominators at "
                         + "the two poles are t² + 3/4 ∓ it. Their common real part gives the "
-                        + "lower bound on their moduli. The amplitudes are 1/√x and √x, "
+                        + "lower bound on their moduli. The numerators have amplitudes 2/√x and 2√x, "
                         + "with a common oscillatory factor of unit modulus. "
                         + "At zero height both values are positive reals, with denominator 3/4."))),
                 DescribeRole.Theorem),
@@ -39,9 +39,10 @@ internal sealed class MontgomeryPoleReflectionDocument : IScribeDocumentDefiniti
                         + "At t = 0 the norm equals the bound.")),
                     Paragraph(Text("The phases have unit modulus, and the coefficients are "
                         + "nonnegative. At zero height all coefficients have the same phase. "
-                        + "The identity n^(3/2) = n√n identifies their mass with the von "
-                        + "Mangoldt Dirichlet series at 3/2, where the logarithmic derivative "
-                        + "formula applies. The term with index zero vanishes.")),
+                        + "The identity n^(3/2) = n√n identifies the coefficient sum with "
+                        + "the von Mangoldt Dirichlet series at 3/2 divided by x. "
+                        + "The logarithmic derivative formula gives the value of the unscaled "
+                        + "series. The term with index zero vanishes.")),
                     Paragraph(Text("The pole and reflected prime bounds control two terms of "
                         + "the full explicit formula, which "
                         + "subtracts the reflected prime series. The complete mean-square asymptotic also requires "
