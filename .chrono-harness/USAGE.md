@@ -37,15 +37,11 @@
 
 ## 按变更运行检查
 
-首次设置后提交同步的指南和宿主文件。在没有父提交的首个提交上运行 `mise run harness-check`，按宿主登记盘点实际跟踪的文件。后续使用 `chrono-worktree start` 创建工作树，在其中提交变更并运行同一检查。报告包含 registration、filemap、projects、routes、cost、mixed 和 workflow。安装脚本、选版配置和对应证明的变更会选择 `test:host-installation`。结果和操作回执在 `.chrono-harness/state/`。
+安装后执行 `mise run harness-rust`。宿主 CI 覆盖的每次 PR 和推送都运行 `rust-verification`，缺少成功结果时 `required` 拒绝。该命令比对 Git 与登记表中的 Rust 路径、检查生产契约，并用 Verus 验证登记的证明根。
 
-[worktree.json](worktree.json) 的 `check_inputs.roles` 将 `feature/` 映射为 `delivery`，将 `integration/` 映射为 `integration`。变更需要集成验证时，交付检查仍要求有效的集成证据。
+宿主路径登记到 [filemap.trureturing.json](filemap.trureturing.json)，工具路径登记到 [filemap.template.json](filemap.template.json)。[全仓登记](FILEMAP.json)与 [Rust 登记](rust-registry.json)共用两份分片。全仓登记另外按固定 Git 树展开七条非 Rust 内容规则。Rust 源文件和测试逐一登记，同时按路径顺序维护[宿主登记表](../Meta/FILEMAP.toml)。
 
-若旧 feature 工作树的 `.chrono-harness/state/origins/current.json` 记录了 `run_kind: integration`，请保留旧树、未提交和未跟踪的文件以及原始报告，不要改写来源记录。等开发分支采用新配置后，用新名称和新路径运行 `chrono-worktree start`。只迁入自己的改动，提交后重跑 `mise run harness-check`。核对改动和检查结果后再回收旧树。
-
-生成的 `.chrono-harness/ci/github.json` 默认使用本地工作树记录。本地检查通过后，运行 `mise exec -- chrono-ci worktree-origin --context .chrono-harness/state/local/context.json`，将输出置于 PR 正文首行。宿主若将 `full_contexts.worktree_origin.source` 设为 `github-branch-publication`，请在 PR 正文写明改动与验证结果。检测器从 GitHub 分支活动核对来源，此模式下正文含本地工作树记录会使检测失败。
-
-添加项目文件时，在 `.chrono-harness/FILEMAP.json` 登记文件、负责方和测试依赖，在 `.chrono-harness/projects.json` 声明实际命令。未登记的新文件会让检查失败，并在结果中给出路径。
+完整检查使用 `mise run harness-check`。先从含相同配置的基线通过 `chrono-worktree start` 创建工作树，再提交候选。既有检出没有来源记录时需保留现场，无法从该树执行完整本地检查。GitHub 端按分支发布历史核实来源，PR 正文省略本地来源记录。宿主交付分支前缀为 `lane/`，集成分支前缀为 `integration-`。
 
 
 要切换项目语言，在干净的工作区运行以下命令选择英文或简体中文。将生成文件和答案一起提交。

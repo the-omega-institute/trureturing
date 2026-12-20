@@ -37,15 +37,11 @@ To check a specific PR on GitHub, run `mise exec -- chrono-pr pr-status --pr NUM
 
 ## Check changed files
 
-After setup, commit the synchronized guides and host files. On a parentless first commit, `mise run harness-check` inventories the tracked files against the host registries. For subsequent changes, create your worktree with `chrono-worktree start`, commit the change and run the same check there. The report includes registration, filemap, projects, routes, cost, mixed and workflow. Changes to the installer, tool selection or its proof select `test:host-installation`. Results and operation receipts are under `.chrono-harness/state/`.
+Use `mise run harness-rust` after setup. The `rust-verification` job runs it on every PR and push covered by the existing CI workflow. The `required` job rejects a missing or failed result. This command compares Git's Rust paths with the shared FILEMAP entries, checks production contracts and runs Verus for the registered roots.
 
-In [worktree.json](worktree.json), `check_inputs.roles` assigns `delivery` to `feature/` and `integration` to `integration/`. If a change requires integration, a delivery check still needs valid integration evidence.
+Register ordinary host paths in [filemap.trureturing.json](filemap.trureturing.json) and tools in [filemap.template.json](filemap.template.json). Both [the full inventory](FILEMAP.json) and [the Rust registry](rust-registry.json) read those fragments. Only the full inventory expands the seven non-Rust content selectors against the fixed Git tree. Register each Rust file explicitly, including tests. Maintain the host's [native registry](../Meta/FILEMAP.toml) in ordinal order.
 
-If an existing feature worktree records `run_kind: integration` in `.chrono-harness/state/origins/current.json`, keep the worktree, uncommitted and untracked files, and original reports. Leave the origin record intact. Once the updated configuration lands on the development branch, use `chrono-worktree start` with a new name and path. Transfer only your changes, commit them, and rerun `mise run harness-check`. Verify the changes and results before retiring the old worktree.
-
-The generated `.chrono-harness/ci/github.json` uses a local worktree record by default. After the local check, run `mise exec -- chrono-ci worktree-origin --context .chrono-harness/state/local/context.json` and put its output on the first line of your PR description. If the host sets `full_contexts.worktree_origin.source` to `github-branch-publication`, open the PR with a description of the change and its checks. The detector reads the branch history from GitHub and rejects local worktree records in that mode.
-
-Register project files, owners and test dependencies in `.chrono-harness/FILEMAP.json` and executable commands in `.chrono-harness/projects.json`. The check reports the path of each unregistered new file.
+Run `mise run harness-check` on a committed candidate created by `chrono-worktree start` from a base containing the same harness configuration. Existing checkouts without an origin receipt cannot run the full local check. Preserve them. The GitHub detector uses branch publication history. Omit local origin receipts from PR descriptions. The host uses `lane/` for delivery and `integration-` for integration.
 
 
 To change language in a clean checkout, run the command below and select English or Simplified Chinese. Commit the generated files and answers together.
