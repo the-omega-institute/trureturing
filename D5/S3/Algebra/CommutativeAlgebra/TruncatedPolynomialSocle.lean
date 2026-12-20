@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The socle of a positive polynomial truncation is the top term of the coefficient socle. -/
+   digest: The socle of a positive truncation is the top term of the coefficient socle. -/
 
 module
 
@@ -104,6 +104,7 @@ private theorem maximalIdeal_eq_comap {d : ℕ} (hd : 0 < d) :
   let : IsLocalRing (Truncated B d) := isLocalRing hd
   ext x
   rw [Ideal.mem_comap, IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal]
+  change ¬ IsUnit x ↔ ¬ IsUnit (constant d hd x)
   rw [isUnit_iff_residue_ne_zero hd x,
     IsLocalRing.residue_ne_zero_iff_isUnit]
 
@@ -188,7 +189,9 @@ theorem socle_iff_existsUnique {d : ℕ} (hd : 0 < d) (x : Truncated B d) :
   · intro hx
     have hX : mk d X ∈ IsLocalRing.maximalIdeal (Truncated B d) := by
       rw [maximalIdeal_eq_map hd]
-      exact Ideal.mem_map_of_mem _ (le_sup_right (Ideal.subset_span (Set.mem_singleton _)))
+      apply Ideal.mem_map_of_mem
+      exact (le_sup_right : Ideal.span ({X} : Set B[X]) ≤ _)
+        (Ideal.subset_span (Set.mem_singleton _))
     obtain ⟨b, rfl⟩ := exists_eq_topTerm_of_X_mul_eq_zero hd x (hx _ hX)
     refine ⟨b, ⟨?_, rfl⟩, fun c hc => topTerm_injective hd hc.2⟩
     intro a ha

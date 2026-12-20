@@ -83,10 +83,7 @@ private lemma presentation_monomial (I : Ideal S[X]) (d : Fin 2 →₀ ℕ) (a :
     presentation I (MvPolynomial.monomial d a) =
       C (Ideal.Quotient.mk I (monomial (d 0) a)) * X ^ (d 0 + d 1) := by
   simp [presentation, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype,
-    Fin.prod_univ_two, pow_add, ← C_mul_X_pow_eq_monomial,
-    mul_assoc]
-  rw [mul_pow (C (Ideal.Quotient.mk I (X : S[X]))) (X : (S[X] ⧸ I)[X]) (d 0)]
-  rw [mul_assoc (C (Ideal.Quotient.mk I (X : S[X])) ^ d 0)]
+    Fin.prod_univ_two, pow_add, ← C_mul_X_pow_eq_monomial, mul_pow, mul_assoc]
 
 private lemma presentation_homogeneous (I : Ideal S[X]) {q : P} {n : ℕ}
     (hq : q.IsHomogeneous n) :
@@ -113,7 +110,8 @@ private lemma homogenize_mem_ker_iff (I : Ideal S[X]) (f : S[X]) {n : ℕ}
 private lemma presentation_eq_sum (I : Ideal S[X]) (q : P) :
     presentation I q =
       ∑ n ∈ Finset.range (q.totalDegree + 1),
-        monomial n (Ideal.Quotient.mk I (specializeOne (MvPolynomial.homogeneousComponent n q))) := by
+        monomial n (Ideal.Quotient.mk I
+          (specializeOne (MvPolynomial.homogeneousComponent n q))) := by
   conv_lhs => rw [← MvPolynomial.sum_homogeneousComponent q, map_sum]
   apply Finset.sum_congr rfl
   intro n _
@@ -271,12 +269,14 @@ private lemma ker_fiberPresentation (I : Ideal S[X]) :
   rw [fiberPresentation, ← RingHom.comap_ker, Ideal.mk_ker]
   have h : fiberIdeal I =
       (Ideal.span ({MvPolynomial.X 1} : Set P)).map (presentation I).rangeRestrict := by
+    have hparameter : parameter I = (presentation I).rangeRestrict (MvPolynomial.X 1) := by
+      apply Subtype.ext
+      change (parameter I : (S[X] ⧸ I)[X]) = presentation I (MvPolynomial.X 1)
+      rw [coe_parameter]
+      simp [presentation]
     rw [Ideal.map_span, Set.image_singleton]
-    congr 2
-    apply Subtype.ext
-    change (parameter I : (S[X] ⧸ I)[X]) = presentation I (MvPolynomial.X 1)
-    rw [coe_parameter]
-    simp [presentation]
+    change Ideal.span {parameter I} = Ideal.span {(presentation I).rangeRestrict (MvPolynomial.X 1)}
+    rw [hparameter]
   rw [h, Ideal.comap_map_of_surjective _ (presentation I).rangeRestrict_surjective,
     ← RingHom.ker_eq_comap_bot, RingHom.ker_rangeRestrict]
 
@@ -300,7 +300,7 @@ private lemma ker_initialPresentation (I : Ideal S[X]) :
 
 /-- The special fiber of the degree Rees presentation, obtained by quotienting by
 the actual class of t in the range, is the degree-initial quotient. -/
-@[expose] noncomputable def specialFiberEquiv (I : Ideal S[X]) :
+noncomputable def specialFiberEquiv (I : Ideal S[X]) :
     (degreeRees I ⧸ fiberIdeal I) ≃+* (S[X] ⧸ degreeInitialIdeal I) :=
   (RingHom.quotientKerEquivOfSurjective (f := fiberPresentation I)
     (fiberPresentation_surjective I)).symm.trans
@@ -322,7 +322,7 @@ lemma specialFiberEquiv_mk (I : Ideal S[X]) (q : P) :
 
 /-- The coefficient algebra structure on the presentation range, induced by the
 constant polynomials in the source. -/
-@[expose] noncomputable instance degreeReesAlgebra (I : Ideal S[X]) : Algebra S (degreeRees I) :=
+noncomputable instance degreeReesAlgebra (I : Ideal S[X]) : Algebra S (degreeRees I) :=
   ((presentation I).rangeRestrict.comp MvPolynomial.C).toAlgebra
 
 /-- The special-fiber equivalence respects the coefficient ring S. -/
