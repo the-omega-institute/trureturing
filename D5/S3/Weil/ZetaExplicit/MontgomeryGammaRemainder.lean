@@ -138,19 +138,14 @@ def centeredGammaResidual (x t : ℝ) : ℂ :=
   (1 / (2 * Real.pi) : ℂ) * (∫ r : ℝ, paperFT (montgomeryTest x t) r *
     (Zeta23.EF.gammaBracket r : ℂ)) - ((Zeta23.EF.gammaBracket t / x : ℝ) : ℂ)
 
-/-- The centered Gamma residual has a uniform bound in scale and height. -/
-theorem centered_gamma_integral_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x → ‖centeredGammaResidual x t‖ ≤ C := by
+/-- An absolute upper bound for the norm of the centered Montgomery Gamma term. -/
+def gammaRemainderBound : ℝ :=
+  (1 / (2 * Real.pi)) * (∫ u : ℝ, 2 * (8 + Real.log (1 + 2 * |u|)) / (1 + u ^ 2))
+
+/-- The centered Gamma residual has an explicit bound uniform in scale and height. -/
+theorem centered_gamma_integral_bound (x t : ℝ) (hx : 1 ≤ x) :
+    ‖centeredGammaResidual x t‖ ≤ gammaRemainderBound := by
   let M (u : ℝ) := 2 * (8 + Real.log (1 + 2 * |u|)) / (1 + u ^ 2)
-  refine ⟨1 + (1 / (2 * Real.pi)) * (∫ u : ℝ, M u), ?_, ?_⟩
-  · have hM0 : 0 ≤ ∫ u : ℝ, M u := by
-      apply integral_nonneg
-      intro u
-      dsimp [M]
-      exact div_nonneg (mul_nonneg (by norm_num) (add_nonneg (by norm_num)
-        (Real.log_nonneg (le_add_of_nonneg_right (by positivity))))) (by positivity)
-    positivity
-  intro x t hx
   let k := montgomeryTest x t
   have hn (r : ℝ) : ‖paperFT k (r : ℂ)‖ = 2 / (1 + (r-t)^2) :=
     exact_transform_norm (Real.log x) t r
@@ -208,7 +203,7 @@ theorem centered_gamma_integral_bound :
     rw [norm_div, norm_mul, norm_one, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]
     norm_num
   rw [hnorm]
-  linarith [mul_le_mul_of_nonneg_left hbound (by positivity : 0 ≤ 1 / (2 * Real.pi))]
+  exact mul_le_mul_of_nonneg_left hbound (by positivity)
 
 end
 

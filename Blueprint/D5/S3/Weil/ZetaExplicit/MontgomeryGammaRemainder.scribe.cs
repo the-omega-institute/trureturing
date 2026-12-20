@@ -21,10 +21,13 @@ internal sealed class MontgomeryGammaRemainderDocument : IScribeDocumentDefiniti
                     Paragraph(Text("For every scale x ≥ 1 and real height t, the Gamma term in "
                         + "the Montgomery formula differs from g(t)/x by at most one absolute "
                         + "constant, where g(r) is the real part of the digamma function at "
-                        + "1/4 + ir/2 minus log π.")),
-                    Paragraph(Text("Fourier inversion at zero gives 1/x for the integral of the "
-                        + "Fourier transform of the shifted test with measure dr/(2π). "
-                        + "Subtracting the local value centers the integrand at t.")),
+                        + "1/4 + ir/2 minus log π. The bound is the integral over the real "
+                        + "line of (8 + log(1 + 2|u|))/(1 + u²), divided by π.")),
+                    Paragraph(Text("With measure dr/(2π), Fourier inversion gives the value of "
+                        + "the test at zero, exp(−|log x|). The scale assumption x ≥ 1 gives "
+                        + "1/x, including x = 1. For 0 < x < 1 the value instead equals x. "
+                        + "Subtracting the local value divided by x centers the integrand at t "
+                        + "in the stated scale range.")),
                     Paragraph(Text("The Binet bound gives a uniform error at most 4 when the "
                         + "real digamma value is replaced by the log of the argument norm. "
                         + "The triangle inequality bounds the ratios of those norms by "

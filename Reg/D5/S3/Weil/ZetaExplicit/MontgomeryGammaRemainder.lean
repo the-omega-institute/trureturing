@@ -2,7 +2,7 @@ import D5.S3.Weil.ZetaExplicit.MontgomeryGammaRemainder
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! The uniform remainder law uses the norm comparison at a fixed proposed constant. -/
+/-! The uniform remainder law observes the norm of the complex residual. -/
 
 set_option autoImplicit false
 
@@ -15,30 +15,30 @@ open _root_.D5.S3.Weil.ZetaExplicit.MontgomeryGammaRemainder
 noncomputable section
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℂ) (fun _ => ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℂ) (fun _ => ℝ)
 
 private def actual : Realization signature :=
   realize signature (fun _ _ z => ‖z‖) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ C _ => C + 1) (fun e => nomatch e)
+  realize signature (fun _ _ _ => gammaRemainderBound + 1) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x →
-    R.readout () C (centeredGammaResidual x t) ≤ C
+  Law R := ∀ x t : ℝ, 1 ≤ x →
+    R.readout () () (centeredGammaResidual x t) ≤ gammaRemainderBound
 
 private theorem bridge : (type_of% centered_gamma_integral_bound) ↔ arena.Law actual := Iff.rfl
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
-  rintro ⟨C, _, h⟩
+  intro h
   have bad := h 1 0 le_rfl
-  change C + 1 ≤ C at bad
+  change gammaRemainderBound + 1 ≤ gammaRemainderBound at bad
   linarith
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨0, 0, 1, ?_⟩
+  refine ⟨(), 0, 1, ?_⟩
   norm_num [actual, realize]
 
 def family : Registration arena (type_of% centered_gamma_integral_bound) where
@@ -70,9 +70,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Weil.ZetaExplicit.MontgomeryGammaRemainder
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "arg", "body", "body", "body", "fn", "arg", "fn"]
+      path := #["body", "body", "body", "fn", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
