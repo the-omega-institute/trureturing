@@ -8,7 +8,7 @@
   },
   "report_path": ".chrono-harness/state/collection/check.json",
   "policy": {
-    "adoption_base": "c5f861d9be6d5d87d2506b7cb7204857cdf1b279",
+    "adoption_base": "988ae8e05cf9bc2862d75a68038e78b226809883",
     "collection_limits": {
       "manifest_bytes": 67108864,
       "report_bytes": 134217728
