@@ -526,9 +526,14 @@ function publisherFacts(helpers, env, op) {
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
   delete env.TRURETURING_REPORT_TARGETS;
+  delete env.TRURETURING_REPORT_SCRIBE;
   if (!existsSync(join(env.GITHUB_WORKSPACE, 'Meta/tools-release.json'))) {
     env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
       'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
+    if (op === 'backfill') {
+      env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
+        'trureturing-scribe', 'http:trureturing-scribe-lean-inputs');
+    }
   }
 }
 
