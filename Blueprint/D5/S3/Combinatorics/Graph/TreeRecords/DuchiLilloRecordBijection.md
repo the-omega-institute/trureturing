@@ -272,13 +272,11 @@ $$\forall (m : \mathbb{N}), \operatorname{card}\left(\{H : \{G : \operatorname{S
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection.corollary_3_7` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Enrica Duchi, Adrián Lillo, Pablo Puerto, Mercedes Rosas, and Stefan Trandafir (2026). *The genesis sequence, tree records and endofunctions*. DOI: [10.48550/arXiv.2601.07938](https://doi.org/10.48550/arXiv.2601.07938). URL: <https://arxiv.org/abs/2601.07938v1>.
+*Citation.* Enrica Duchi, Adrián Lillo, Pablo Puerto, Mercedes Rosas, and Stefan Trandafir (2026). *The genesis sequence, tree records and endofunctions*. DOI: [10.48550/arXiv.2601.07938](https://doi.org/10.48550/arXiv.2601.07938). URL: <https://arxiv.org/abs/2601.07938v1>.
 
 *Commentary.*
 
-For each natural m the two graph-tree subtypes on labels from 0 through m + 1 have equal cardinalities.
+Corollary 3.7 gives equal cardinalities for the two graph-tree subtypes on labels from 0 through m + 1. Here the equality follows from the direct bijection.
 
 ## References
 
