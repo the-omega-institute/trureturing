@@ -54,8 +54,9 @@ delete the rightmost available bad cut, or the leftmost available good cut
 once no available bad cut remains. Locality of cut status forces these
 choices in any strictly rising chain.
 
-For an interval starting at bottom, start with the blockwise increasing
-atom of the target. It uniquely minimizes the initial inversion count.
+For an interval from bottom to a nonempty face, start with the blockwise
+increasing atom of the target. The interval from bottom to itself has the
+singleton chain with an empty label word. It uniquely minimizes the initial inversion count.
 Any feasible first merge above it increases the label. A different atom
 has an available descent, and a rising suffix from that atom would start
 with a label below its bottom-edge label. For the weak convention subtract
@@ -99,8 +100,11 @@ source, and the good and bad cuts to the right of the deleted cut.
 Both conventions take values in the paper's prescribed range and select the same
 chain for every interval, including the empty word at equal endpoints.
 This provides the all-orders EL-labeling asked for in §8.4. The scope is
-Rossi's type-A lattice and the prescribed inversion labels. Minimum
-alphabet size and labelings of other lattices remain open here.
+Rossi's type-A lattice and the prescribed inversion labels. Those bottom
+labels force the entire alphabet. Inserting the largest entry into a
+permutation of size \(n-1\) adds any number of inversions from zero through
+\(n-1\). Induction therefore realizes every prescribed label on a bottom
+edge.
 
 ## ASSUMED-UNVERIFIED
 
