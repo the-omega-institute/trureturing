@@ -12,7 +12,7 @@ open LeanInformationAudit
 noncomputable section
 
 abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (ℝ × ℝ × ℝ × ℝ × ℝ × ℝ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ) (fun _ => ℝ)
 
 /-- The phase weight of mask 111 as the seventh decay rate varies. -/
@@ -38,7 +38,7 @@ abbrev arena : Arena where
       x = (d + e + f + t - a - b - c) / 4 ∧
       y = (a + c + d + f - b - e - t) / 4 ∧
       z = (b + c + d + e - a - f - t) / 4 ∧
-      k = R.readout () (a, b, c, d, e, f) t)
+      k = R.readout () ⟨a, b, c, d, e, f⟩ t)
 
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => 1) (fun e => nomatch e)
@@ -50,7 +50,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(1, 1, 1, 1, 1, 1), 0, 2, ?_⟩
+  refine ⟨⟨1, 1, 1, 1, 1, 1⟩, 0, 2, ?_⟩
   norm_num [actual, realize]
 
 def family : Registration arena (type_of% @phase_spectrum_iff) where
@@ -100,15 +100,15 @@ def registration :
 namespace Completion
 
 abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (ℝ × ℝ × ℝ × ℝ × ℝ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ) (fun _ => ℝ)
 
-/-- Upper endpoint for the last rate, with the first rate free. -/
+/-- Upper endpoint for the last rate, with the sixth rate free. -/
 def actual : Realization signature :=
-  realize signature (fun _ p a =>
-    min (a + p.1 + p.2.2.2.1 + p.2.2.2.2 - p.2.1 - p.2.2.1)
-      (min (a + p.2.1 + p.2.2.1 + p.2.2.2.2 - p.1 - p.2.2.2.1)
-        (p.1 + p.2.1 + p.2.2.1 + p.2.2.2.1 - a - p.2.2.2.2)))
+  realize signature (fun _ p f =>
+    min (p.1 + p.2.1 + p.2.2.2.2 + f - p.2.2.1 - p.2.2.2.1)
+      (min (p.1 + p.2.2.1 + p.2.2.2.1 + f - p.2.1 - p.2.2.2.2)
+        (p.2.1 + p.2.2.1 + p.2.2.2.1 + p.2.2.2.2 - p.1 - f)))
     (fun e => nomatch e)
 
 abbrev arena : Arena where
@@ -121,7 +121,7 @@ abbrev arena : Arena where
       t = u + v + x + k) ↔
     max (max (b + d + f - a - c - e) (a + d + e - b - c - f))
       (max (a + b + c - d - e - f) (c + e + f - a - b - d)) ≤ t ∧
-    t ≤ R.readout () (b, c, d, e, f) a
+    t ≤ R.readout () ⟨a, b, c, d, e⟩ f
 
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => -1) (fun e => nomatch e)
@@ -134,7 +134,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(1, 1, 1, 1, 1), 1, 2, ?_⟩
+  refine ⟨⟨1, 1, 1, 1, 1⟩, 1, 2, ?_⟩
   norm_num [actual, realize, min_def]
 
 def family : Registration arena (type_of% @phase_completion_iff) where
@@ -158,10 +158,10 @@ def registration :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ p a =>
-    min (a + p.1 + p.2.2.2.1 + p.2.2.2.2 - p.2.1 - p.2.2.1)
-      (min (a + p.2.1 + p.2.2.1 + p.2.2.2.2 - p.1 - p.2.2.2.1)
-        (p.1 + p.2.1 + p.2.2.1 + p.2.2.2.1 - a - p.2.2.2.2)))
+  readout := some (realize signature (fun _ p f =>
+    min (p.1 + p.2.1 + p.2.2.2.2 + f - p.2.2.1 - p.2.2.2.1)
+      (min (p.1 + p.2.2.1 + p.2.2.2.1 + f - p.2.1 - p.2.2.2.2)
+        (p.2.1 + p.2.2.1 + p.2.2.2.1 + p.2.2.2.2 - p.1 - f)))
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -170,10 +170,10 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.Measurement.Dephasing.ThreeBitPhaseCone
     definition := none
-    coordinates := #[1, 2, 3, 4, 5]
+    coordinates := #[0, 1, 2, 3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg"]
-      stateBinder := 0
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
