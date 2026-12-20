@@ -1212,12 +1212,30 @@ jobs:
 
   # The one required check. It always runs, so a failed or cancelled unit, or a
   # failed detection, is red rather than skipped.
+  rust-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install the registered tools and proof environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Verify Rust ownership, contracts and proof roots
+        run: mise run harness-rust
+
   required:
     if: always()
-    needs: [detect, source, current, filemap, chrono-filemap, omega-consumer]
+    needs: [detect, source, current, filemap, chrono-filemap, omega-consumer, rust-verification]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
+      - name: Require Rust verification
+        if: needs.rust-verification.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}

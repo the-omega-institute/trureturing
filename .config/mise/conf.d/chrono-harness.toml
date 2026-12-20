@@ -171,6 +171,27 @@ macos-arm64 = { url = "https://github.com/verus-lang/verus/releases/download/rel
 description = "Run the registered business check"
 run = ".chrono-harness/bin/chrono-harness check"
 
+[tasks.harness-rust]
+description = "Check the Git Rust inventory, contracts and every registered proof root"
+run = """
+set -eu
+mkdir -p .chrono-harness/state/rust
+git ls-files -z -- '*.rs' > .chrono-harness/state/rust/tracked
+.chrono-harness/bin/chrono-judge-registration filemap .chrono-harness/rust-registry.json > .chrono-harness/state/rust/registry.json
+jq -er --rawfile tracked .chrono-harness/state/rust/tracked '
+  [.files[] | select(.path | endswith(".rs"))] as $sources |
+  if ($tracked | split("\\u0000") | map(select(length > 0)) | sort) != ($sources | map(.path) | sort)
+  then error("Git and FILEMAP Rust sources differ")
+  elif any($sources[]; (.surface != "test" and .surface != "product") or .verification.role != "program" or (.verification.roots | length) == 0)
+  then error("Rust sources require a production or test owner and a proof root")
+  else [$sources[].verification.roots[].path] | unique[] end
+' .chrono-harness/state/rust/registry.json > .chrono-harness/state/rust/roots
+.chrono-harness/bin/chrono-judge-registration rust-contracts .chrono-harness/rust-policy.json
+while IFS= read -r root; do
+    .chrono-harness/bin/verus --crate-type=lib --no-cheating --no-external-by-default --num-threads 2 "$root"
+done < .chrono-harness/state/rust/roots
+"""
+
 
 
 
