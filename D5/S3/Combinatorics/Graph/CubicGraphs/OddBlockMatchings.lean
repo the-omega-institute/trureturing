@@ -280,7 +280,7 @@ theorem lift_isPerfectMatching {inside : ∀ x, SimpleGraph (B x)}
       | toOutside h => exact congrArg Sum.inl h.2
       | internal h => exact ((hL x).1 _ h).elim
     · obtain ⟨w, hw, hUnique⟩ := (hL x).2 u hu
-      refine ⟨.inr ⟨x,w⟩, Adj.internal hw, ?_⟩
+      refine ⟨.inr ⟨x,w⟩, (lift_adj_internal f p hp L).mpr hw, ?_⟩
       intro z hz
       cases hz with
       | toOutside h => exact (hu h.1).elim
