@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/1702.05303v1
 claim: "Question 4.2 asks whether the printed expression bounds the ratio of the local hyper-Wiener indices at two leaves of every tree of order at least eight."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Distances/ChenWangZhangQuestion42
+  - D5/S3/Combinatorics/Graph/Distances/ChenWangZhangQuestion44
 license: citation-only
 triage: anchor
 ---
@@ -50,3 +51,31 @@ required verification. Publication priority beyond this bounded search
 remains unverified. GPT Pro proposed the 13-vertex witness that appears
 in the public preregistration.
 [Crossref topic search](https://api.crossref.org/works?rows=12&query.bibliographic=hyper%20Wiener%20local%20function%20extremal%20leaf%20ratios%20trees%20Chen%20Wang%20Zhang) · [Crossref erratum search](https://api.crossref.org/works?rows=6&query.bibliographic=corrigendum%20erratum%20Properties%20of%20the%20Hyper-Wiener%20index%20as%20a%20local%20function) · [OpenAlex record](https://openalex.org/W2621064253) · [Preregistration #45879](https://github.com/the-omega-institute/trureturing/issues/45879)
+
+## Question 4.4
+
+Question 4.4 asks for an upper bound on the local hyper-Wiener ratio
+from a leaf to a global hyper-centroid, with proposed equality at the
+prescribed comet. Continuing the convention $4n=k^2+s$ from
+Question 4.2 gives two discrepancies between Table 2 and the
+literal branch of equation (7). At order 4, the star's ratio $7/3$
+exceeds the bound $1$ at $r=1$ and equals the bound at $r=2$.
+At order 8, the ratio $34/9$ on $T(8,3)$ exceeds the bound $25/7$
+at $r=4$ and equals the bound at $r=3$. The paper supplies these
+small-order examples.
+[Journal, Question 4.2](https://match.pmf.kg.ac.rs/electronic_versions/Match76/n3/match76n3_745-760.pdf#page=10) ·
+[Table 2 and equation (7)](https://match.pmf.kg.ac.rs/electronic_versions/Match76/n3/match76n3_745-760.pdf#page=12)
+
+The comet with a six-vertex path and 26 leaves
+attached to one endpoint has order 32. Its far leaf and hyper-centroid
+scores are 1162 and 122. Their ratio exceeds the equation (7) bound
+at both printed parameter values, 7 and 8, on the same tree and
+ordered pair. The public registration credits the Codex CLI seat
+reviewing Question 4.2 with proposing this tree. Its bounded screen
+of seven indexed citing titles found no apparent earlier refutation.
+Publication priority beyond that screen and the sharp upper bound
+remain unresolved here.
+[Journal, §4.2, p. 756](https://match.pmf.kg.ac.rs/electronic_versions/Match76/n3/match76n3_745-760.pdf#page=12) ·
+[arXiv v1, p. 9](https://arxiv.org/pdf/1702.05303v1#page=9) ·
+[Preregistration #45899](https://github.com/the-omega-institute/trureturing/issues/45899) ·
+[Question 4.4 dossier](../../Problems/chen-wang-zhang-2016-question-4-4-leaf-hyper-centroid.md)
