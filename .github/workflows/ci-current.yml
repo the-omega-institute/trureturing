@@ -805,7 +805,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.detect.result == 'success' &&
       (!fromJSON(needs.detect.outputs.hits).current || needs.source.outputs.continuation == 'true') }}
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 130
     outputs:
       receipt: ${{ steps.receipt.outputs.receipt }}
