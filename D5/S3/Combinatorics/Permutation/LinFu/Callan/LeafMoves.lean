@@ -127,7 +127,7 @@ private theorem narrow_at_min {w : Int} {xs : List Op} {q : Int}
     have hs : slacks (w - q) core = (slacks w core).map (· + -q) := by
       calc
         slacks (w - q) core = slacks (w + -q) core := by rw [Int.sub_eq_add_neg]
-        _ = _ := slacks_shift .. 
+        _ = _ := slacks_shift ..
     have hcore := (trace_of_slacks_core hc hf (w := w - q) (by
       rw [hs]
       intro z hz
