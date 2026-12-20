@@ -13,11 +13,11 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-cache/rele
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.14/chrono-cache-macos-aarch64", checksum = "sha256:3a48d82af046fe805dd90b5f1d830188b0975c01647fbc3aa41fada047be2d4a" }
 
 [tools."http:chrono-ci"]
-version = "0.2.0"
+version = "0.2.1"
 bin = "chrono-ci"
 [tools."http:chrono-ci".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.0/chrono-ci-linux-x86_64", checksum = "sha256:2b7feb4dd1107ba31705ad21baeea6d4cea32c1ce1803702230addb1b2b0f761" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.0/chrono-ci-macos-aarch64", checksum = "sha256:1a36f1de45ee7255431b389ac698eff574fee2d40ed221eb91fab0547cbbcf35" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.1/chrono-ci-linux-x86_64", checksum = "sha256:54ffd5211d16affcbe90cde6c427e37b82cb130dc299bbe9b4073cf057fb4508" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.1/chrono-ci-macos-aarch64", checksum = "sha256:a5e90bcd1547bb38b81752c9d1a2a3fea252a5a0d957f579bd2658a4842cd7c2" }
 
 [tools."http:chrono-diagnostics"]
 version = "0.1.9"
@@ -55,11 +55,11 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-host-relea
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.2.2/chrono-host-release-macos-aarch64", checksum = "sha256:22b30ecdc4a288bfda45219a1a86400273d773f6d794fb55947d5e6608aee61e" }
 
 [tools."http:chrono-inputs"]
-version = "0.2.0"
+version = "0.2.1"
 bin = "chrono-inputs"
 [tools."http:chrono-inputs".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-inputs/releases/download/v0.2.0/chrono-inputs-linux-x86_64", checksum = "sha256:e76439bcc8b098c09ca0001e2e4a2673b9ce3f072ab940560df825ab8ea3c371" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-inputs/releases/download/v0.2.0/chrono-inputs-macos-aarch64", checksum = "sha256:da6e099aa3ddedac4460d41c29f8609be7869d3ff76890de6381693e1eb06e5b" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-inputs/releases/download/v0.2.1/chrono-inputs-linux-x86_64", checksum = "sha256:4b2255d0cf823b52b216133dee03205e871a97e47b1e915158fe13c52337506a" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-inputs/releases/download/v0.2.1/chrono-inputs-macos-aarch64", checksum = "sha256:cf1c67d4e5131fcfbf9361298838d457d153e4b326f6251badb7ba8e878fe053" }
 
 [tools."http:chrono-instructions"]
 version = "0.1.25"
@@ -146,11 +146,11 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-test-git/r
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-test-git/releases/download/v0.1.9/chrono-test-git-profile-macos-aarch64", checksum = "sha256:c25b92a854e3b790013c973a29deffdc3d6ad43576fcc18c7c9db9681ddcbf8d" }
 
 [tools."http:chrono-worktree"]
-version = "0.2.0"
+version = "0.2.1"
 bin = "chrono-worktree"
 [tools."http:chrono-worktree".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.2.0/chrono-worktree-linux-x86_64", checksum = "sha256:e3057276578a44e0cf430ce48e9c4681eee6ac75d55c24b3b67b816949295551" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.2.0/chrono-worktree-macos-aarch64", checksum = "sha256:ab62d09481252c5e5cd9772704742021b9ab1c75a141e2ac6b4cc3776341f603" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.2.1/chrono-worktree-linux-x86_64", checksum = "sha256:c55679173e473587b0d1d3a57868c398bcccc0ec120d703d96256a805e8bc81e" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.2.1/chrono-worktree-macos-aarch64", checksum = "sha256:bb0310c14c79592679114c78cf7160431ec06fa7b5ed2a5b5b66504613e96b32" }
 
 
 [tools.rust]
