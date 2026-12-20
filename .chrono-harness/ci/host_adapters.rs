@@ -18,6 +18,18 @@ pub fn required_job_tests() -> &'static str {
     include_str!("../../.github/scripts/test-omega-consumer.py")
 }
 
+// Bind the protected transport and its failure controls to this verification root.
+pub fn report_inventory_sources() -> [&'static str; 6] {
+    [
+        include_str!("../../.github/actions/lean-report-cache/run.mjs"),
+        include_str!("../../.github/actions/lean-report-cache/test.mjs"),
+        include_str!("../../.github/scripts/report_progress.py"),
+        include_str!("../../.github/scripts/test-report-cache-backfill.py"),
+        include_str!("../../.github/scripts/test-report-coordinator.py"),
+        include_str!("../../.github/scripts/test-report-progress.py"),
+    ]
+}
+
 /// Only a successful Rust job may advance the required check.
 pub fn require_rust(result: &str) -> (stop: bool)
     ensures stop == (result@ != "success"@)

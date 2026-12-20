@@ -240,6 +240,54 @@ class BackfillTests(unittest.TestCase):
 
 
 class UnitBackfillTests(unittest.TestCase):
+    def test_cross_page_changes_do_not_recover_a_live_unit(self):
+        source, key = "a" * 40, "b" * 64
+        plan = dict(mathlib="d" * 40, compiler_dag={"units": {}})
+        version = hashlib.sha256(b"lean-report-unit-v1/raw-unit-tar.gz").hexdigest()
+        for scenario, count in (("reorder", 117), ("eviction", 200), ("swap", 101)):
+            with self.subTest(scenario=scenario):
+                remote = job.progress.Remote(Path("/checkout"), kind="report")
+                rows = [dict(id=i, key=f"lean-report-unit-v1-{i:064x}-{'e'*64}-123-{source}",
+                             version=version, ref="refs/heads/dev", size_in_bytes=123,
+                             created_at="2026-01-01T00:00:00Z") for i in range(1, count + 1)]
+                identity = f"{101:064x}"
+                units = {key: dict(id=identity, members=["D5.A"])}
+                previous = {f"{r['id']:064x}": r["key"] for r in rows[-101:]}
+                remote._report_unit_listing = (float("inf"), rows[0]["created_at"], previous)
+                pages = []
+
+                def read(path):
+                    page = int(path.rsplit("=", 1)[1])
+                    pages.append(page)
+                    if pages == [1, 2]:
+                        if scenario == "reorder":
+                            rows[99], rows[100] = rows[100], rows[99]
+                        elif scenario == "swap":
+                            rows[0] = rows[-1]
+                            rows[-1] = dict(rows[-1], id=102, key=rows[-1]["key"].replace(f"{101:064x}", f"{102:064x}"))
+                        else:
+                            rows.pop(0)
+                    return dict(total_count=len(rows), actions_caches=rows[(page - 1)*100:page*100])
+
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="unused"),
+                      patch.object(job.progress, "check_inputs"),
+                      patch.object(remote, "published", return_value={"source": source}),
+                      patch.object(remote, "retry_metadata_get", side_effect=read),
+                      patch.object(job, "recovery_catalog", return_value={}),
+                      patch.object(job.progress.report_units, "producer_fact_graph", return_value=({}, {})),
+                      patch.object(job.progress, "compiler_report_units", return_value=units),
+                      patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish,
+                      patch.object(job.progress, "restore_artifacts") as restore,
+                      patch.object(job.progress.report_units, "save_units") as save):
+                    compiler = MagicMock()
+                    compiler.published.return_value = None
+                    self.assertEqual(job.backfill_units(remote.root, source, remote, compiler,
+                                                        plan, {}, {}, None, None), 0)
+                    self.assertEqual(publish.call_args.kwargs["present"], {f"{r['id']:064x}" for r in rows})
+                    restore.assert_not_called()
+                    save.assert_not_called()
+                    self.assertEqual(pages, [1, 2, 1, 1, 2, 1] if scenario == "swap" else [1, 2, 1, 2, 1])
+
     def test_inventory_page_retry_budget_and_deadline(self):
         source, key, identity = "a" * 40, "b" * 64, "c" * 64
         plan = dict(mathlib="d" * 40, compiler_dag={"units": {}})
@@ -262,11 +310,12 @@ class UnitBackfillTests(unittest.TestCase):
                 def open_page(request, *, timeout):
                     nonlocal now, page_two_reads
                     if request.full_url == url + "1":
-                        return io.BytesIO(json.dumps({"actions_caches": [row] * 100}).encode())
+                        rows = [dict(row, id=i + 1) for i in range(100)]
+                        return io.BytesIO(json.dumps(dict(total_count=100, actions_caches=rows)).encode())
                     self.assertEqual(request.full_url, url + "2")
                     page_two_reads += 1
                     if outcome == "recovered" and page_two_reads == 2:
-                        return io.BytesIO(b'{"actions_caches":[]}')
+                        return io.BytesIO(b'{"total_count":100,"actions_caches":[]}')
                     if outcome == "forbidden":
                         raise HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b"denied"))
                     if outcome == "expired":
@@ -301,7 +350,8 @@ class UnitBackfillTests(unittest.TestCase):
                         publish.assert_not_called()
                     save.assert_not_called()
                 self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
-                                 [("GET", url + "1")] + [("GET", url + "2")] * (len(sleeps) + 1))
+                                 [("GET", url + "1")] + [("GET", url + "2")] * (len(sleeps) + 1)
+                                 + ([("GET", url + "1")] if outcome == "recovered" else []))
                 self.assertEqual([c.args[0] for c in sleep.call_args_list], sleeps)
 
     def test_shared_official_shard_survives_batch_cleanup_and_respects_disk_reserve(self):

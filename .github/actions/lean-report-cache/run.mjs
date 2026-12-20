@@ -526,6 +526,7 @@ function publisherFacts(helpers, env, op) {
   bind('OWNERS', facts, 'report-owners');
   bind('PROJECTIONS', facts, 'report-projections');
   bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
+  bind('INVENTORY', op === 'coordinate' || op === 'backfill', 'report-cache-inventory');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
   bind('WORKER_OWNER', (op === 'publish' || op === 'reuse') && env.OWNER_RUN, 'report-worker-owner');
