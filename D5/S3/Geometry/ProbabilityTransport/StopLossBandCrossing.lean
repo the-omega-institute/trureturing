@@ -54,7 +54,8 @@ private theorem secant (μ : Measure ℝ) [IsFiniteMeasure μ]
     simp [high, integral_indicator_const, measurableSet_Ioi, mul_comm]] at hright
   exact ⟨hleft, hright⟩
 
-private theorem band_sufficient (μ : Measure ℝ) [IsFiniteMeasure μ]
+/-- The available open and closed tail comparisons imply a minimum of the tilted stop-loss function on the band. -/
+theorem band_sufficient (μ : Measure ℝ) [IsFiniteMeasure μ]
     (hm : Integrable (fun w : ℝ => w) μ) {l r b q : ℝ} (_hq : q ∈ Icc l r)
     (hconditions : (q = r ∨ μ.real (Ioi q) ≤ b) ∧ (q = l ∨ b ≤ μ.real (Ici q))) :
     IsMinOn (fun t => μ.stopLoss t + b*t) (Icc l r) q := by
@@ -164,7 +165,8 @@ open CostTransport.SignedResidualTailCheck (reciprocal_integrable)
 open CostTransport.SignedSurvivalUniform (weighted_kernel_integrable)
 open CostTransport.SeparatedSurvivalResidual (residual_affine)
 
-private theorem oriented_band_formula (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
+/-- The oriented residual on a closed band is its weighted stop-loss function plus the affine upper-ray contribution. -/
+theorem oriented_band_formula (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
     {c l r t : ℝ} (hc : 0 < c) (hcl : c ≤ l) (hQ : ∀ᵐ w ∂Q, c ≤ w)
     (hs : ∀ᵐ w ∂Q, w ∈ Ioo l r → 0 ≤ g w) (ht : t ∈ Icc l r) :
     correction Q g t = (weighted (Q.restrict (Ioo l r)) g).stopLoss t
