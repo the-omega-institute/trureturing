@@ -1,0 +1,17 @@
+{
+  "schema": "chrono-worktree-automatic-cleanup/v2",
+  "coordinator_root": "git-main-worktree",
+  "state_directory": ".chrono-harness/state/automatic-cleanup-v2/",
+  "retained_ref": "refs/heads/dev",
+  "retention": "ancestor",
+  "remove_branch": false,
+  "allow_evidence_disposal": false,
+  "age_policy": {"idle_after_seconds": 21600, "preserved_branch_prefix": "retained/"},
+  "artifacts": [
+    {"path": ".chrono-harness/bin/", "disposition": "dispose"},
+    {"path": ".chrono-harness/state/preparation/", "disposition": "dispose"}
+  ],
+  "terminal_history": {"keep_seconds": 86400, "max_entries": 32, "max_bytes": 4194304},
+  "cache_history": {"keep_seconds": 86400, "max_entries": 32, "max_bytes": 4194304},
+  "main_cache_only": true
+}

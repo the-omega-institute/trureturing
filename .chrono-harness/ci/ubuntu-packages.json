@@ -1,0 +1,9 @@
+{
+  "query_package": "binutils-x86-64-linux-gnu",
+  "install_package": "binutils",
+  "version": "2.42-4ubuntu2.11",
+  "sources": [
+    "deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main",
+    "deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/20261129T000000Z/ noble-updates main"
+  ]
+}

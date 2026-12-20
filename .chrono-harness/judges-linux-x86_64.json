@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "migration_validator": "workflow",
+  "judges": [
+    {
+      "id": "registration",
+      "executable": ".chrono-harness/bin/chrono-judge-registration",
+      "version": "0.1.53",
+      "sha256": "35ef49499639ee8cd73253b0f6a95331fa46333e1ed9a0e7625a4e7ad1c191ed",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": []
+    },
+    {
+      "id": "filemap",
+      "executable": ".chrono-harness/bin/chrono-judge-filemap",
+      "version": "0.1.21",
+      "sha256": "b6b4e1ffdf4ce729e57d0ebb88aeb1e66a6030de4f48606c1e70c3fd92690fa7",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": ["registration"]
+    },
+    {
+      "id": "projects",
+      "executable": ".chrono-harness/bin/chrono-judge-projects",
+      "version": "0.1.29",
+      "sha256": "9848a61921463434e301a6bcd1aa9d7d751bc5387fb64b38ac9f1b12b761026a",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": ["registration", "filemap", "routes"]
+    },
+    {
+      "id": "routes",
+      "executable": ".chrono-harness/bin/chrono-judge-routes",
+      "version": "0.1.21",
+      "sha256": "74975142dc6b57e0ba270d286d4b6ddd52e4126f2d677e8b85c2524036932700",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": ["registration", "filemap"]
+    },
+    {
+      "id": "cost",
+      "executable": ".chrono-harness/bin/chrono-judge-cost",
+      "version": "0.1.11",
+      "sha256": "7de128624ea64932138c75bd9a786cd17973997b5c2a6be0dd08b30c910e57fa",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": ["registration", "filemap"]
+    },
+    {
+      "id": "mixed",
+      "executable": ".chrono-harness/bin/chrono-judge-mixed",
+      "version": "0.1.13",
+      "sha256": "6a6bc7058062105fe014fdbcc81a01869c69d981235dde800618c6842627a0c0",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": ["registration", "filemap", "cost"]
+    },
+    {
+      "id": "workflow",
+      "executable": ".chrono-harness/bin/chrono-judge-workflow",
+      "version": "0.1.16",
+      "sha256": "79c90e3e0f47c988a03cd7eafed2fd1c526e354711f967c38fd108662e7df5c3",
+      "argv": ["--protocol", "chrono-judge/v1"],
+      "selector": "every-delta",
+      "modes": ["evaluate"],
+      "after": ["registration", "filemap", "projects", "mixed", "cost", "routes"]
+    }
+    ]
+}

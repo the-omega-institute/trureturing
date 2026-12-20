@@ -1,0 +1,22 @@
+name: 提出改进
+description: 提出新功能、工程任务或跨仓路线图。
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "[English](?template=enhancement.en.yml)"
+  - type: textarea
+    id: need
+    attributes:
+      label: 谁需要这项改进？
+      description: 描述使用者、使用场景和当前困难。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 验收项
+      description: '在方框后写出使用方能验证的结果，每项单独一行。例如 `- [ ] 新建仓库的 Issue 表单显示验收项`。'
+      value: '- [ ] '
+    validations:
+      required: true

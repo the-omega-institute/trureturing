@@ -1,0 +1,41 @@
+{
+  "schema": "chrono-ci-check/v3",
+  "judge": {
+    "program": ".chrono-harness/bin/chrono-judge-ci",
+    "args": [],
+    "timeout_seconds": 2400,
+    "output_limit_bytes": 8388608
+  },
+  "report_path": ".chrono-harness/state/collection/check.json",
+  "policy": {
+    "execution_diagnostics": "chrono-log-stderr/v1",
+    "filemap": ".chrono-harness/FILEMAP.json",
+    "projects": ".chrono-harness/projects.json",
+    "artifacts": [
+      ".chrono-harness/state/",
+      ".chrono-harness/bin/",
+      ".chrono-harness/pr-reminders.sqlite3",
+      ".chrono-harness/pr-reminders.sqlite3-journal",
+      ".chrono-harness/pr-reminders.sqlite3-wal",
+      ".chrono-harness/pr-reminders.sqlite3-shm"
+    ],
+    "required_inputs": [
+      ".chrono-harness/ci/check.json",
+      ".chrono-harness/config.json"
+    ],
+    "operation_timeout_seconds": 600,
+    "operation_output_limit_bytes": 2097152,
+    "environment": {},
+    "registration_config": ".chrono-harness/config.json",
+    "facts_config": ".chrono-harness/config.json",
+    "units": {
+      "setup": {
+        "tests": [
+          "test:host-installation"
+        ],
+        "report_path": ".chrono-harness/state/setup/check.json"
+      }
+    },
+    "shared_operations": {}
+  }
+}

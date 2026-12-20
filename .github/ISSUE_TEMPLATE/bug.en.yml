@@ -1,0 +1,22 @@
+name: Report a bug
+description: Report behavior that differs from what you expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "[简体中文](?template=bug.yml)"
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include the version, steps to reproduce and observed result.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and acceptance criteria
+      description: 'List one observable result per checkbox. For example, `- [ ] A missing input file produces a nonzero exit code`.'
+      value: '- [ ] '
+    validations:
+      required: true
