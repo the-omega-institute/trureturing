@@ -352,7 +352,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
-          PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
         with:
           operation: reuse
       - uses: actions/setup-dotnet@v5
@@ -435,6 +435,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
           TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_runtime.outputs.runtime }}
         with:
           operation: publish

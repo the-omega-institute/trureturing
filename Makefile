@@ -101,6 +101,19 @@ scoped_prepare_workspace := $(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/repor
 # Scoped preparation with a release pin uses the installed archive outside source-paired checkouts.
 report_prepare_without_installer := $(or $(report_prepare_workspace),$(and $(scoped_prepare_workspace),$(tools_solution_source)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
+report_profile := Meta/scoped-report-workspace
+prepare_profile := Meta/report-prepare-workspace
+# Local checks must return a clean host to the next affected-input scan.
+ifneq ($(report_workspace),)
+test gate: report_profile := Meta/local-report-workspace
+test gate: export TRURETURING_TEMPORARY_REPORT_WORKSPACE := 1
+ifeq ($(TRURETURING_TEMPORARY_REPORT_WORKSPACE),1)
+report_profile := Meta/local-report-workspace
+ifneq ($(strip $(LEAN_TARGETS)),)
+prepare_profile := $(report_profile)
+endif
+endif
+endif
 protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
 protected_report_workspace := $(if $(wildcard Meta/tools-release.json),,$(protected_report_inspector))
 current_admission := $(wildcard Meta/current-admission/mise.toml)
@@ -125,7 +138,7 @@ override TRURETURING_REG_CONFIG_DIR := $(CURDIR)/$(TRURETURING_REG_CONFIG_DIR)
 endif
 export TRURETURING_REG_CONFIG_DIR
 REG_INTERFACE_MISE = MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$(TRURETURING_REG_CONFIG_DIR)/.." mise -C "$(TRURETURING_REG_CONFIG_DIR)"
-REG_TARGETS := research-ledger-add research-ledger-repin test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
+REG_TARGETS := research-ledger-add research-ledger-repin test $(lean_publish_with_tools) $(if $(and $(wildcard Meta/tools-release.json),$(filter bundle,$(LEAN_COMPILER_CACHE))),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
 $(REG_TARGETS): | install-reg-interface
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
@@ -157,10 +170,37 @@ endif
 install-reg-interface:
 	@$(REG_INTERFACE_MISE) install http:trureturing-interface-inventory
 
+# SL-001 reads each snapshot with its own inventory. Never execute an
+# arbitrary mise configuration from a caller-supplied base revision.
+# HistoricalRegGitInventory uses the #240 reader for pre-#240 Git pins.
+.PHONY: install-base-reg-interface
+install-base-reg-interface: export REG_BASE := $(value BASE)
+install-base-reg-interface:
+	@set -eu; pin=.config/mise/conf.d/reg-interface.toml; \
+	  tree=$$(git rev-parse --verify --end-of-options "$$REG_BASE^{tree}"); \
+	  entry=$$(git ls-tree "$$tree" -- "$$pin"); \
+	  [[ -n "$$entry" ]] || exit 0; \
+	  [[ "$$entry" == "100644 blob "* ]] || { echo "invalid base Reg inventory pin" >&2; exit 2; }; \
+	  blob=$$(git rev-parse "$$tree:$$pin"); \
+	  current=$$(git hash-object "$$pin"); \
+	  [[ "$$blob" != "$$current" ]] || exit 0; \
+	  case "$$blob" in \
+	    eee8817441f53218219a5846994eb42a47cd9f3e) blob=964f24b7913370dd0a4c539c7c68f0382bdb5048 ;; \
+	    964f24b7913370dd0a4c539c7c68f0382bdb5048|c31be5c3a84c8c2eb2f1fb6a86a8986dc20abec8) ;; \
+	    *) echo "unregistered base Reg inventory pin: $$blob" >&2; exit 2 ;; \
+	  esac; \
+	  work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
+	  git cat-file blob "$$blob" > "$$work/reg-interface.toml"; \
+	  $(MAKE) --no-print-directory install-reg-interface TRURETURING_REG_CONFIG_DIR="$$work"
+
 .PHONY: formalization-setup
 formalization-setup: install-reg-interface
 	@mise -C Meta/lean-build-workspace install http:trureturing-compiled-judge-runtime
 
+ifeq ($(wildcard Meta/tools-release.json),)
+install-tools:
+	$(error This request requires a historical Tools bundle pinned by Meta/tools-release.json. Use the component defaults or check out the pinned revision)
+else
 ifneq ($(filter install-tools $(REG_TARGETS),$(MAKECMDGOALS)),)
 install-tools: | install-reg-interface
 endif
@@ -170,6 +210,7 @@ install-tools:
 ifneq ($(shell command -v mise 2>/dev/null),)
 ifneq ($(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),)
 	@mise exec http:chrono-distribution -- chrono-distribution install-http --host-root . --pin .config/mise/conf.d/chrono-pr.toml --repository chrono-harness/chrono-harness-pr --program chrono-pr --reserved tools
+endif
 endif
 endif
 
@@ -185,14 +226,21 @@ tools-help:
 help:
 	@printf '%s\n' 'make tools-help  Show the pinned command reference for a tools source checkout'
 	@printf '%s\n' 'make formalization-setup  Install the pinned Lean build runtime and Reg interface inventory'
-	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make install-tools  Install the pinned tools release before invoking tools directly' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a PR and report its head' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
+ifneq ($(wildcard Meta/tools-release.json),)
+	@printf '%s\n' 'make install-tools  Install the Tools bundle pinned by this historical checkout'
+endif
+	@printf '%s\n' 'make frozen-refresh  Remeasure declaration dependencies for existing frozen modules with matching statement pins' 'make pr HEAD=branch MESSAGE=file [AUTO_MERGE=0] [DRAFT=1]  Open a PR and wait for checks; this is no merge certificate; after MERGED and first dev push verification continue in the same worktree from fresh dev per CLAUDE.md 6.1; use worktree-stale when finished; auto-merge defaults on; drafts return without watching CI' 'make pr-open HEAD=branch MESSAGE=file  Same options as make pr' 'make pr-open-only HEAD=branch MESSAGE=file  Open or reuse a PR and report its head' 'make pr-watch PR=number HEAD_SHA=sha  Wait for required CI on the exact commit; this is no merge certificate' 'make lean-cache-ensure FULL_BUILD=1 [RESTORE_DEPENDENCIES=1]  Prepare the cache for a full build' 'make lean LEAN_TARGETS="..." | make lean FULL_BUILD=1 [LEAN_SKIP_LOCK=1]  Build Lean; set LEAN_SKIP_LOCK=1 to skip the shared build lock' 'make test [BASE=origin/dev]  Check current using affected Lean inputs' 'make worktree KIND=x NAME=y [BASE=origin/dev] [DEST=DIR] [ALLOW_LOW_DISK=1]  Reuse compatible clean trees; notify background maintenance without waiting for cleanup' 'make gate [BASE=origin/dev] [PURPOSE=pull-request|push]  Run all applicable shared CI checks' 'make gate-plan [BASE=origin/dev] [PURPOSE=pull-request|push]  Show identities and applicable checks without execution' 'make ci-unit UNIT=id  Run one declared CI unit with its canonical preparation and evidence' 'make lean-report-scoped LEAN_TARGETS="D5.Module [Reg.Module ...]"  Inspect prebuilt targets, named utility inputs and imports' 'make lean-cache-prepare FULL_BUILD=1  Prepare compiler artifacts and module reports for the Actions cache' 'make lean-report-prepare LEAN_TARGETS="..." | make lean-report-prepare FULL_BUILD=1  Build the report tools and inputs' 'make emit [BASE=origin/dev] [PATHS=FILE]  Emit from selected scoped Lean inputs' 'make filemap  Render FILEMAP on demand from Meta/FILEMAP.toml' 'make filemap-conform [FILEMAP_SCOPE=path | FILEMAP_PRODUCER=name]  Build and run standalone conformance' 'make scribe-release  Rebuild and verify local Scribe release assets' 'make scribe-release-publish TARGET=COMMIT [PREFIX=scribe-resources]  Publish or verify the exact Scribe resource release' 'make scribe-release-fetch DIGEST=HEX64 [PREFIX=scribe-resources]  Fetch and verify the exact Scribe resource pack' 'make worktree-historical COMMIT=OID DEST=DIR  Check out a fixed local commit in a new detached worktree' 'make worktree-pending  Show the current-agent advisory pending view' \
 		'make worktree-checkpoint MESSAGE=FILE  Commit the ordinary whole working snapshot' 'make worktree-publish HEAD=BRANCH [COMMIT=HEAD]  Non-force publication with fresh remote ancestry confirmation' 'make worktree-finalize HEAD=BRANCH WRITERS_JOINED=1  Publish after host joins this task writers' 'make worktree-stale [WORKTREE_PATH=DIR]  Mark the current branch stale' 'make worktree-return [WORKTREE_PATH=DIR]  Same native stale marker' 'make worktree-remove NAMES="DIR [DIR ...]" [FORCE=1]  Remove named worktrees after checking leases and preserving source'
 
 ifneq ($(current_admission),)
 # Both gates verify scoped reports. Only the standalone gate also uses the program workspace.
 plan_targets := test $(if $(wildcard Meta/tools-release.json),,gate)
+ifneq ($(report_workspace),)
+$(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$report_workspace"
+else
 $(plan_targets): resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 $(plan_targets): bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
+endif
 ifeq ($(wildcard Meta/tools-release.json),)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission"
 gate: resolve_topology_runtime = topology_runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
@@ -200,7 +248,7 @@ gate: resolve_topology_runtime += topology_dir=$${topology_runtime%/*}; topology
 gate: bind_topology = TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$$topology_files"
 endif
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
-test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C $(report_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 test gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
 test: bind_report_workspace += STRATALINT_LEAN_PRODUCER_DLL="$${report_workspace%/*}/managed/StrataLint.Lean.dll"
 endif
@@ -258,9 +306,10 @@ test:
 
 test: export CHECK_BASE := $(value BASE)
 
+lean-cache-ensure: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-cache-ensure
 lean-cache-ensure: require-full-build
-	@test -f Meta/lean-cache-ensure/mise.toml
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
+	@test -f "$(TRURETURING_RELEASE_COMPILER_PROFILE)/mise.toml"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$(TRURETURING_RELEASE_COMPILER_PROFILE)" exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
 ifneq ($(origin FULL_BUILD),command line)
 lean-cache-ensure: override FULL_BUILD := 0
 endif
@@ -335,10 +384,11 @@ install-tools: | require-full-build
 endif
 endif
 endif
+lean: TRURETURING_RELEASE_COMPILER_PROFILE ?= Meta/lean-build-workspace
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 ifneq ($(lean_build_workspace),)
-	@test -f Meta/lean-build-workspace/mise.toml
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
+	@test -f "$(TRURETURING_RELEASE_COMPILER_PROFILE)/mise.toml"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "$(TRURETURING_RELEASE_COMPILER_PROFILE)" exec http:trureturing-compiled-judge-runtime -- $(env_in_directory) "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
 else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 endif
@@ -359,7 +409,7 @@ lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
 lean-report-scoped: report_inspector := $(if $(protected_report_inspector),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
 ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
-	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(report_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(report_inspector) exec http:trureturing-lean-report -- $(env_in_directory) "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
 else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
 	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
@@ -385,7 +435,7 @@ else ifneq ($(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/tools-release.json),$
 	@$(prepare_runner) /usr/bin/env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare exec http:trureturing-report-prepare -- \
 	  $(env_in_directory) "$(CURDIR)" trureturing-report-prepare --targets "$$SCOPED_PREPARE_ROOTS"
 else ifneq ($(or $(scoped_prepare_workspace),$(report_prepare_workspace)),)
-	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C $(prepare_profile) exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
 	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" $(if $(strip $(LEAN_TARGETS)),prepare "$$SCOPED_PREPARE_ROOTS",prepare-full)
 else
 	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
@@ -768,7 +818,7 @@ pr-watch:
 	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 endif
 
-gate: | $(if $(wildcard Meta/tools-release.json),install-tools)
+gate: | $(if $(wildcard Meta/tools-release.json),install-tools) install-base-reg-interface
 gate:
 	@$(bind_scribe_sdk_host) \
 	  $(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- $(env_in_directory) "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
