@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.existsU
 
 *Commentary.*
 
-For equally many odd blocks and outside vertices, with no edges between different blocks or within the outside set, every perfect matching selects exactly one joining endpoint pair per block. The parity count gives at least one per block and the outside vertices exhaust that budget.
+If there are at most as many outside vertices as odd blocks and no edges between different blocks, every perfect matching selects exactly one crossing endpoint pair per block. Parity gives a pair per block. Their distinct outside endpoints exhaust the outside set.
 
 **Theorem 1.2 (Restriction exposes the joining vertex).**
 
@@ -90,11 +90,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_
 
 Every triple of perfect matchings of the ten-vertex Petersen graph covers at most twelve of its fifteen edges. The first-uncovered-vertex enumeration is complete for native perfect matchings.
 
-**Theorem 1.7 (Petersen attainment with distinct ports).**
+**Theorem 1.7 (Petersen attainment with distinct matchings).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_prescribed_ports`
+Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_distinct_matchings`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_prescribed_ports` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_distinct_matchings` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -102,7 +102,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_
 
 *Commentary.*
 
-For three perfect matchings selecting distinct edges incident to the same vertex, the union has cardinality twelve.
+Three perfect matchings with pairwise distinct edge sets cover twelve edges. Three distinct prescribed edges at a common vertex ensure the matching edge sets are pairwise distinct.
 
 **Theorem 1.8 (Prescribed Petersen matching edge).**
 
@@ -276,5 +276,5 @@ Membership in the finite matching edge set is membership in the native subgraph 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.open_nearPerfect`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.outside_independent`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.restrict_nearPerfect`
-- Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_prescribed_ports`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_distinct_matchings`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_le`

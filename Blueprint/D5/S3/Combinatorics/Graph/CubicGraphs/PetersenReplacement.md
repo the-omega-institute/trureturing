@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/PetersenReplacement.exact
 
 *Commentary.*
 
-The three-matching union has at most 3t + 9a edges for every triple, and a triple of perfect matchings attains this count. The graph has 3t + 12a edges. Thus the maximum fraction is (t + 3a)/(t + 4a), for nonempty parts, every selection, and every assignment of the three ports. Charge edges to their unique replaceable fiber, use the odd-block crossing result, restore the Petersen root, and lift the three base matching classes simultaneously.
+The three-matching union has at most 3t + 9a edges for every triple, and a triple of perfect matchings attains this count. The graph has 3t + 12a edges. Thus the maximum ratio is (t + 3a)/(t + 4a) for every finite part size, selection, and assignment of the three ports. Total rational division gives zero when the graph is empty. Charge edges to their unique replaceable fiber, use the odd-block crossing result, restore the Petersen root, and lift the three base matching classes simultaneously.
 
 **Theorem 1.3 (Cubic replacement).**
 
