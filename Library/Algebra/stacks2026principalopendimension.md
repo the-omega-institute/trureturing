@@ -30,3 +30,7 @@ sections as `A[1/t]`. The dimension of an affine scheme equals the Krull
 dimension of its coordinate ring, giving the stated equality.
 [Lemma 10.17.5, tag 00E3](https://stacks.math.columbia.edu/tag/00E3),
 [Lemma 26.5.4, tag 01HV](https://stacks.math.columbia.edu/tag/01HV)
+
+## Verified locator
+
+- Lemma 33.20.3(3): https://stacks.math.columbia.edu/tag/0B19
