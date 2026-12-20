@@ -40,7 +40,9 @@ internal sealed class ChenFangKitaevZhangPlateauxDocument : IScribeDocumentDefin
                 + "Equal column sums require opposite row orientations and equal row gaps. "
                 + "Reflection preserves both orientations and makes each gap n minus the original "
                 + "row maximum, so the two tests agree.",
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chen-fang-kitaev-zhang-2025-marked-plateaux"), ResolutionKind.Proved)),
             Node("marked-plateau-equivalence", "markedPlateauEquiv", "Equivalence of actual occurrences",
                 "For each n, restrict the marked map to maximal-level plateaux in the forward "
                 + "direction and to additive-level plateaux in the inverse direction. Both "

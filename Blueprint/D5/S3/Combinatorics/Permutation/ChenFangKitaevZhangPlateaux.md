@@ -54,6 +54,10 @@ Lean statement: `D5/S3/Combinatorics/Permutation/ChenFangKitaevZhangPlateaux.res
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/ChenFangKitaevZhangPlateaux.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chen-fang-kitaev-zhang-2025-marked-plateaux` (proved) by `D5/S3/Combinatorics/Permutation/ChenFangKitaevZhangPlateaux.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chen-fang-kitaev-zhang-2025-marked-plateaux","declaration_gid":"D5/S3/Combinatorics/Permutation/ChenFangKitaevZhangPlateaux.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shaoshi Chen, Hanqian Fang, Sergey Kitaev, Candice X. T. Zhang (2025). *Patterns in Multi-dimensional Permutations*. DOI: [10.1016/j.ejc.2025.104203](https://doi.org/10.1016/j.ejc.2025.104203). URL: <https://arxiv.org/abs/2411.02897v1>.
