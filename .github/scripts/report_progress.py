@@ -21,14 +21,15 @@ import threading
 import time
 
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
-# Final lanes can also contain a staged copy without the runtime manifest.
-# Keep the source-pinned readers supplied through PYTHONPATH ahead of it.
-if not os.environ.get("TRURETURING_REPORT_TARGETS"):
+if os.environ.get("TRURETURING_REPORT_TARGETS"):
+    # The pinned readers on PYTHONPATH keep their runtime manifest in the package.
+    sys.path.append(str(ROOT / "tools/scripts/worktree"))
+else:
     sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
-    if producer := os.environ.get("STRATALINT_LEAN_PRODUCER_DLL"):
-        readers = Path(producer).parent.parent / "tools/scripts/worktree"
-        if (readers / "lean_generation_facets.py").is_file():
-            sys.path.insert(0, str(readers))
+if producer := os.environ.get("STRATALINT_LEAN_PRODUCER_DLL"):
+    readers = Path(producer).parent.parent / "tools/scripts/worktree"
+    if (readers / "lean_generation_facets.py").is_file():
+        sys.path.insert(0, str(readers))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
 import lean_cache_release as host

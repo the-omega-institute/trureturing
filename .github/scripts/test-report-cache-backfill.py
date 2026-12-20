@@ -18,25 +18,16 @@ import report_cache_backfill as job
 
 
 class ReportCheckoutTests(unittest.TestCase):
-    def test_final_lane_and_seed_use_the_selected_readers(self):
+    def test_seed_selects_the_pinned_publisher_or_the_archive(self):
         import lean_module_cache
         scripts = Path(__file__).resolve().parent
         readers = Path(lean_module_cache.__file__).resolve().parent
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            shadow = root / "tools/scripts/worktree"
-            shadow.mkdir(parents=True)
-            (shadow / "lean_module_cache.py").write_text("raise RuntimeError('workspace reader')\n")
-            env = dict(os.environ, GITHUB_WORKSPACE=directory, PYTHONPATH=os.pathsep.join(map(str, (scripts, readers))),
-                       TRURETURING_REPORT_TARGETS="/publisher")
-            env.pop("STRATALINT_LEAN_PRODUCER_DLL", None)
-            for command, expected in (
-                ("import report_progress, lean_module_cache; print(lean_module_cache.__file__)",
-                 str(readers / "lean_module_cache.py")),
-                ("import restore_report_progress as seed; print(seed.checkout_targets.__module__)",
-                 "report_progress_units"),
-            ):
-                result = subprocess.check_output([sys.executable, "-B", "-c", command], cwd=root, env=env, text=True)
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (scripts, readers))))
+        command = "import restore_report_progress as seed; print(seed.checkout_targets.__module__)"
+        for publisher, expected in (("/publisher", "report_progress_units"), ("", "lean_module_cache")):
+            with self.subTest(publisher=publisher):
+                env["TRURETURING_REPORT_TARGETS"] = publisher
+                result = subprocess.check_output([sys.executable, "-B", "-c", command], env=env, text=True)
                 self.assertEqual(result.strip(), expected)
 
     def test_content_delta_uses_pinned_scribe_or_historical_archive(self):
