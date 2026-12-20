@@ -336,8 +336,9 @@ private theorem representative_index (i : Fin 9) :
   exact (SimpleGraph.chromaticNumber_eq_iff_colorable_not_colorable (n := 6)).mpr
     ⟨hcolor, rep_not_colorable_six i hi⟩
 
-/-- The unique cubic order-ten graph with ordinary strong chromatic index six
-has graph6 code `IsPH@CYDO`. -/
+/-- The endpoint-table representative of the unique cubic order-ten isomorphism
+class with ordinary strong chromatic index six. Its graph6 code is `ICOedO[X?`,
+and it is isomorphic to the graph encoded by `IsPH@CYDO`. -/
 abbrev survivor : SimpleGraph (Fin 10) := representativeGraph 7
 
 /-- Among cubic graphs of order ten the ordinary strong chromatic index is

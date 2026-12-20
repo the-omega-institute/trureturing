@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The graph with graph6 code IsPH@CYDO represents precisely the simple cubic graphs of order ten with ordinary strong index six.
+The simple cubic graphs of order ten with ordinary strong index six form the isomorphism class represented by graph6 code IsPH@CYDO.
 
 **Theorem 1.1 (The isomorphism classification).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/KnorOrderTen.survivor_connec
 
 *Commentary.*
 
-The representative IsPH@CYDO is connected and cubic.
+The Lean representative is connected and cubic. Its endpoint table uses the vertex labeling with graph6 code ICOedO[X?. Relabeling vertices 0 through 9 by 1, 8, 2, 5, 3, 7, 4, 0, 9, 6 respectively gives the code IsPH@CYDO.
 
 **Theorem 1.3 (Reduction of the list-coloring question).**
 

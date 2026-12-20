@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists.smallPot`
 
 *Commentary.*
 
-If a finite graph has a bad assignment of lists of size at least k, it has a bad assignment of k-element lists whose union has fewer elements than the vertex set. Choose a largest vertex subset for which the union of its lists is smaller than the subset. Hall gives distinct representatives for the complement after removing that union. The deficient subset therefore has a bad restriction which supplies the smaller palette.
+If a finite graph has a bad assignment of lists of size at least k, it has a bad assignment of k-element lists whose union has fewer elements than the vertex set. Choose a largest vertex subset for which the union of its lists is smaller than the subset. Hall gives distinct representatives for the complement after removing that union. The deficient subset therefore has a bad restriction which supplies the smaller palette. Noel, Reed, and Wu discuss earlier small-palette arguments by Kierstead and by Reed and Sudakov in Section 1 of A Proof of a Conjecture of Ohba. <https://arxiv.org/abs/1211.1999>
 
 **Theorem 1.2 (A finite palette for the exclusion).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists.survivor_e
 
 *Commentary.*
 
-Use distinct rational colors on compatible pairs 2–5 and 4–7. After deleting the four vertices and removing both colors from all remaining lists, edges 0, 1, 3, 9, and 10 must each have at least five choices. Each of the other six edges must have at least four. The coefficient with exponents one below these bounds is 1001 modulo 1009, so the precoloring extends.
+Edge numbers index the Lean endpoint table for the survivor. Use distinct rational colors on compatible pairs 2–5 and 4–7. After deleting the four precolored conflict-graph vertices and erasing both colors from every remaining list, edges 0, 1, 3, 9, and 10 must each retain at least five choices. Each of the other six edges must retain at least four. The coefficient with exponents one below these bounds is 1001 modulo 1009, so the precoloring extends.
 
 **Theorem 1.4 (A sufficient palette configuration).**
 

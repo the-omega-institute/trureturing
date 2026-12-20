@@ -69,7 +69,7 @@ private theorem edge_count : (orientedEdges remainingConflict).card = 38 := by d
 
 set_option maxRecDepth 16384 in
 /-- The checker returns 1001 modulo 1009 on the residual graph and its grid. -/
-theorem residue : verifyCoefficient remainingConflict grid = (1001 : field) := by
+private theorem residue : verifyCoefficient remainingConflict grid = (1001 : field) := by
   decide +kernel
 
 private theorem nonzero_coefficient :
