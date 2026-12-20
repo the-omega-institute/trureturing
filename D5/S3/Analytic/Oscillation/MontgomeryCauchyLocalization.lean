@@ -93,14 +93,13 @@ private theorem finite_cauchy_tail {J : Type*} (s : Finset J) (bin : J → ℕ)
 
 open Set MeasureTheory ProbabilityTheory
 open D5.S3.Analytic.Oscillation.OrdinateCounting
-open D5.S3.Analytic.Oscillation.GaussianSpectrum
 open D5.S3.Weil.ZeroData.CenteredLi.PacketBounds (mem_cut finite_interval_mass_le)
 
 private theorem clipped_bin_mass (S : Spectrum) {A T lo hi : ℝ}
     (hA : 0 ≤ A)
     (hcount : ∀ t : ℝ, 0 ≤ t →
       (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3))
-    (hT : 1 ≤ T) (hlo : lo ≤ T) (hwidth : hi ≤ lo + 1)
+    (hT : 0 ≤ T) (hlo : lo ≤ T) (hwidth : hi ≤ lo + 1)
     (s : Finset S.index) (hs : ∀ j ∈ s, lo < S.gamma j ∧ S.gamma j ≤ hi) :
     (∑ j ∈ s, (S.mult j : ℝ)) ≤ A * Real.log (T + 3) := by
   let base := max 0 lo
@@ -145,17 +144,18 @@ private theorem cauchy_sum_norm_le_from_bins {J : Type*} (s : Finset J)
         (inv_nonneg.mpr Real.pi_pos.le)
     _ = _ := by ring
 
-private theorem spectrum_cauchy_exterior_norms (S : Spectrum) (hlocal : LocalCount S) :
-    ∃ A > (0 : ℝ), ∀ T ≥ 1, ∀ a : S.index → ℂ,
+private theorem spectrum_cauchy_exterior_norms (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
+    (hcount : ∀ t : ℝ, 0 ≤ t →
+      (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3)) :
+    ∀ T ≥ 0, ∀ a : S.index → ℂ,
       (∀ j ∈ S.cut T, ‖a j‖ ≤ (S.mult j : ℝ)) →
       ∀ d ≥ 0,
         ‖∑ j ∈ S.cut T, a j * (cauchyPDFReal (S.gamma j) 1 (-d) : ℂ)‖ ≤
             4 * A * Real.log (T + 3) / Real.pi / (1 + d) ∧
         ‖∑ j ∈ S.cut T, a j * (cauchyPDFReal (S.gamma j) 1 (T + d) : ℂ)‖ ≤
             4 * A * Real.log (T + 3) / Real.pi / (1 + d) := by
-  obtain ⟨A, hA, hcount⟩ := hlocal
   have hA₀ : 0 < A := by linarith
-  refine ⟨A, hA₀, fun T hT a ha d hd => ?_⟩
+  intro T hT a ha d hd
   let B := A * Real.log (T + 3)
   have hB : 0 ≤ B := mul_nonneg hA₀.le (Real.log_nonneg (by linarith))
   let left (j : S.index) := ⌈S.gamma j⌉₊ - 1
@@ -248,19 +248,20 @@ private theorem one_sided_energy (f : ℝ → ℝ) (hf : Continuous f)
   rw [integral_const_mul, shifted_inverse_square.2, mul_one] at henergy
   exact ⟨hi, henergy⟩
 
-theorem cauchy_cutoff_exterior_energy (S : Spectrum) (hlocal : LocalCount S) :
-    ∃ C > (0 : ℝ), ∀ T ≥ 1, ∀ a : S.index → ℂ,
+theorem cauchy_cutoff_exterior_energy (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
+    (hcount : ∀ t : ℝ, 0 ≤ t →
+      (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3)) :
+    ∀ T ≥ 0, ∀ a : S.index → ℂ,
       (∀ j ∈ S.cut T, ‖a j‖ ≤ (S.mult j : ℝ)) →
       let E (u : ℝ) := ‖∑ j ∈ S.cut T, a j * (cauchyPDFReal (S.gamma j) 1 u : ℂ)‖ ^ 2
       Integrable E ∧
-      (∫ u in (Icc 0 T)ᶜ, E u) ≤ C * Real.log (T + 3) ^ 2 := by
-  obtain ⟨A, hA, htail⟩ := spectrum_cauchy_exterior_norms S hlocal
-  let C := 2 * (4 * A / Real.pi) ^ 2
-  refine ⟨C, by dsimp [C]; positivity, fun T hT a ha => ?_⟩
+      (∫ u in (Icc 0 T)ᶜ, E u) ≤ 2 * (4 * A / Real.pi) ^ 2 * Real.log (T + 3) ^ 2 := by
+  have htail := spectrum_cauchy_exterior_norms S hA hcount
+  intro T hT a ha
   let P (u : ℝ) := ∑ j ∈ S.cut T, a j * (cauchyPDFReal (S.gamma j) 1 u : ℂ)
   let E (u : ℝ) := ‖P u‖ ^ 2
   let B := 4 * A * Real.log (T + 3) / Real.pi
-  change Integrable E ∧ (∫ u in (Icc 0 T)ᶜ, E u) ≤ C * Real.log (T + 3) ^ 2
+  change Integrable E ∧ (∫ u in (Icc 0 T)ᶜ, E u) ≤ 2 * (4 * A / Real.pi) ^ 2 * Real.log (T + 3) ^ 2
   have hP : Continuous P := by
     apply continuous_finsetSum
     intro j _
@@ -306,26 +307,28 @@ theorem cauchy_cutoff_exterior_energy (S : Spectrum) (hlocal : LocalCount S) :
   rw [hext, setIntegral_union hdis measurableSet_Ioi hiL hiR, ← hIntL, ← hIntR]
   calc
     _ ≤ B ^ 2 + B ^ 2 := add_le_add hleft.2 hright.2
-    _ = _ := by dsimp [B, C]; ring
+    _ = _ := by dsimp [B]; ring
 
 
 /-- The normalized Montgomery sum is the interior Cauchy energy plus a uniformly small exterior term. -/
-theorem montgomery_sub_cauchy_cutoff_energy (S : Spectrum) (hlocal : LocalCount S) :
-    ∃ C > (0 : ℝ), ∀ T > 1, ∀ y : ℝ,
+theorem montgomery_sub_cauchy_cutoff_energy (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
+    (hcount : ∀ t : ℝ, 0 ≤ t →
+      (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3)) :
+    ∀ T > 1, ∀ y : ℝ,
       let E (u : ℝ) := ‖∑ j ∈ S.cut T,
         ((S.mult j : ℂ) * phase (S.gamma j) y) * (cauchyPDFReal (S.gamma j) 1 u : ℂ)‖ ^ 2
       let X := T * Real.log T / (2 * Real.pi) * montgomery S (y / Real.log T) T -
         (2 * Real.pi) * ∫ u in Icc 0 T, E u
-      0 ≤ X ∧ X ≤ C * Real.log (T + 3) ^ 2 := by
-  obtain ⟨C, hC, hbound⟩ := cauchy_cutoff_exterior_energy S hlocal
-  refine ⟨2 * Real.pi * C, by positivity, fun T hT y => ?_⟩
+      X = (2 * Real.pi) * ∫ u in (Icc 0 T)ᶜ, E u ∧
+      0 ≤ X ∧ X ≤ (2 * Real.pi) * (2 * (4 * A / Real.pi) ^ 2 * Real.log (T + 3) ^ 2) := by
+  intro T hT y
   let a (j : S.index) := (S.mult j : ℂ) * phase (S.gamma j) y
   let E (u : ℝ) := ‖∑ j ∈ S.cut T, a j * (cauchyPDFReal (S.gamma j) 1 u : ℂ)‖ ^ 2
   have ha (j : S.index) (_ : j ∈ S.cut T) : ‖a j‖ ≤ (S.mult j : ℝ) := by
     simp [a, norm_phase]
-  obtain ⟨hi, hE⟩ := hbound T hT.le a ha
+  obtain ⟨hi, hE⟩ := cauchy_cutoff_exterior_energy S hA hcount T (by linarith) a ha
   change Integrable E at hi
-  change (∫ u in (Icc 0 T)ᶜ, E u) ≤ C * Real.log (T + 3) ^ 2 at hE
+  change (∫ u in (Icc 0 T)ᶜ, E u) ≤ 2 * (4 * A / Real.pi) ^ 2 * Real.log (T + 3) ^ 2 at hE
   have hpair :
       T * Real.log T / (2 * Real.pi) * montgomery S (y / Real.log T) T =
       (2 * Real.pi) * ∫ u, E u := by
@@ -360,10 +363,7 @@ theorem montgomery_sub_cauchy_cutoff_energy (S : Spectrum) (hlocal : LocalCount 
         (2 * Real.pi) * ∫ u in Icc 0 T, E u =
       (2 * Real.pi) * ∫ u in (Icc 0 T)ᶜ, E u := by
     rw [hpair, setIntegral_compl measurableSet_Icc hi, mul_sub]
-  change _ ≤ T * Real.log T / (2 * Real.pi) * montgomery S (y / Real.log T) T -
-        (2 * Real.pi) * ∫ u in Icc 0 T, E u ∧
-      T * Real.log T / (2 * Real.pi) * montgomery S (y / Real.log T) T -
-        (2 * Real.pi) * ∫ u in Icc 0 T, E u ≤ _
+  refine ⟨hdiff, ?_⟩
   rw [hdiff]
   constructor
   · exact mul_nonneg (by positivity)
@@ -372,4 +372,3 @@ theorem montgomery_sub_cauchy_cutoff_energy (S : Spectrum) (hlocal : LocalCount 
     simpa only [mul_assoc] using h
 
 end D5.S3.Analytic.Oscillation.MontgomeryCauchyLocalization
-
