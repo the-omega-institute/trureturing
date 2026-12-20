@@ -8,6 +8,12 @@ internal sealed class LinFuCallanScheduledStatisticsDocument : IScribeDocumentDe
         "Scheduling the two factors gives the threshold statistic of the graft.",
         H("Weighted schedules of the two factors"),
         Blocks(
+            Describe.Lean(DescribeId.Create("lin-fu-callan-slot-split"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Permutation/LinFu/Callan/ScheduledStatistics.readSlot"),
+                H("Slots in the factor schedule"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Find the active tree with the given label. Return its one-based slot, the number of its children and the forest obtained by replacing the tree by those children. In a concatenation, right slots have an offset equal to the left forest length."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("lin-fu-callan-scheduled-statistics"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Permutation/LinFu/Callan/ScheduledStatistics.weight_append"),
                 H("Weighted schedules of the two factors"), StatementSource.WithoutFormula(),

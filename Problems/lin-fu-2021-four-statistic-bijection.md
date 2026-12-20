@@ -48,8 +48,8 @@ coordinates already treated by Beaton and Britt.
 
 Split at the minimum and standardize both factors while retaining their ordered
 label sets. The canonical cut of a Callan tree gives inverse factor data. The
-threshold correction preserves the allowed expansion slots and converts the
-weighted right-branch statistic before grafting. At threshold zero the two
+threshold correction sends a legal source trace to a legal target trace and
+identifies the corrected D count with the original C count before grafting. At threshold zero the two
 carriers are the unrestricted avoidance and tree classes. Composition with the
 inverse sequence-to-tree equivalence identifies the four coordinates. The tree
 readouts are root degree, depth of the largest label, the threshold-zero
@@ -72,8 +72,14 @@ inverse laws follow from the equivalence, and order zero is included.
 
 Theorem. The matching statistic tuple partitions both carriers into fibers at
 each order. Restricting the equivalence to any one tuple gives a bijection of
-those fibers. Projections onto any subtuple follow by applying the same
-equivalence with the corresponding coordinate projections.
+those fibers. The first coordinate gives the right-to-left minimum and zero
+equidistribution that Lin and Fu state as an equivalent form of Conjecture 4.1.
+Keeping coordinates one, two and four recovers the three-statistic
+equidistribution in Beaton and Britt’s Theorem 1.6. For coordinate three,
+`treeEquiv_strictRmin_C_zero` identifies strict sequence right minima with the
+threshold-zero count on the same tree that encodes permutation right maxima.
+[Lin and Fu, §4](https://arxiv.org/pdf/2003.11813v1#page=11) ·
+[Beaton and Britt, Theorem 1.6](https://arxiv.org/pdf/2612.16039v2#page=3)
 
 ## ASSUMED-UNVERIFIED
 

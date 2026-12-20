@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Permutation.LinFu.Callan.Inversion110
 
-/-- Values at positions strictly smaller than every position to their right. -/
+/-- Entries whose values are strictly smaller than every later value. -/
 def rightMinima : List Nat → List Nat
   | [] => []
   | a :: xs => if xs.all (fun b => a < b) then a :: rightMinima xs else rightMinima xs
