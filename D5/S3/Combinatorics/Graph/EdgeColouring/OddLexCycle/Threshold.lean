@@ -137,8 +137,16 @@ private theorem edgeless_lex_odd_ge_five_exact [Fintype V] [DecidableEq V] [None
   have hk : 0 < k := by dsimp [N] at hn; omega
   constructor
   · intro h
-    have hl := lex_cycle_lower_bound (⊥ : SimpleGraph V) (2*k) h
-    simpa using hl
+    let H := lex (⊥ : SimpleGraph V) (cycleGraph (N k))
+    have hmax : H.maxDegree = 2 := by
+      simpa [H] using lex_cycle_maxDegree_of_three_le (⊥ : SimpleGraph V) (N k) (by omega)
+    obtain ⟨⟨x,i⟩, hi⟩ := H.exists_maximal_degree_vertex
+    have hadj : H.Adj (x,i) (x,i+1) := Or.inr ⟨rfl, cycleAdj.mpr (Or.inl rfl)⟩
+    have hj : H.degree (x,i+1) = H.maxDegree := by
+      rw [hmax]
+      simp [H, degree_lex, cycleGraph_degree_three_le, N]
+    have hb := avd_adjacent_degree_lower_bound hadj (hi.symm.trans hj.symm) h
+    simpa [← hi, hmax] using hb
   · intro h
     rw [edgeless_lex_avd_iff]
     exact avdColorable_mono h ⟨oddCycleTotal k, oddCycleTotal_avd hk⟩
