@@ -8,7 +8,6 @@
 
 import D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
 import D5.S3.Weil.ZetaExplicit.ExponentialStripSampling
-import Batteries.Tactic.OpenPrivate
 
 /-! Fourier strip and Dirichlet series estimates for the Montgomery formula. -/
 
@@ -20,10 +19,7 @@ noncomputable section
 
 open Real Complex Set MeasureTheory
 open D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
-
-open private laplace shiftedTest from D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
-
-open private tilted_exp_fourier damping from D5.S3.Weil.ZetaExplicit.ExponentialStripSampling
+open Zeta23.WeilEF.ExponentialStripSampling (damping tilted_exp_fourier)
 
 private theorem laplace_transform_strip (w : ℂ) (hw : |w.im| ≤ 1 / 2) :
     Zeta23.paperFT (fun v => (laplace v : ℂ)) w = 2 / (1 + w ^ 2) := by
@@ -158,8 +154,6 @@ theorem pole_pair_bound (x t : ℝ) (hx : 1 ≤ x) :
       8 * (Real.sqrt x + 1 / Real.sqrt x) / 3 := by
   have hs := pole_sqrt_pair x (zero_lt_one.trans_le hx)
   exact ⟨hs ▸ pole_sum_bound x t, hs ▸ pole_sum_at_zero x⟩
-
-open private primeWeight from D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
 
 private theorem reflected_norm (x t : ℝ) (hx : 0 < x) (n : ℕ) :
     ‖negativePrimeTerm x t n‖ = (ArithmeticFunction.vonMangoldt n /

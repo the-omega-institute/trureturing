@@ -22,7 +22,7 @@ internal sealed class MontgomeryPoleReflectionDocument : IScribeDocumentDefiniti
                         + "of the shifted exponential test. The norm of h(i/2) + h(−i/2) "
                         + "is at most 2(√x + 1/√x)/(t² + 3/4). Equality holds at t = 0.")),
                     Paragraph(Text("Translation and modulation reduce the transform on the closed "
-                        + "half-strip to the tilted exponential integral. The denominators at "
+                        + "half-strip to the tilted exponential integral from ExponentialStripSampling. The denominators at "
                         + "the two poles are t² + 3/4 ∓ it. Their common real part gives the "
                         + "lower bound on their moduli. The amplitudes are 1/√x and √x, "
                         + "with a common oscillatory factor of unit modulus. "
@@ -43,7 +43,8 @@ internal sealed class MontgomeryPoleReflectionDocument : IScribeDocumentDefiniti
                         + "Mangoldt Dirichlet series at 3/2, where the logarithmic derivative "
                         + "formula applies. The term with index zero vanishes.")),
                     Paragraph(Text("The pole and reflected prime bounds control two terms of "
-                        + "the full explicit formula. Its complete mean-square asymptotic "
-                        + "also requires the forward prime and Gamma terms and their cross terms."))),
+                        + "the full explicit formula, which "
+                        + "subtracts the reflected prime series. The complete mean-square asymptotic also requires "
+                        + "the forward prime and Gamma terms and control of the cross terms."))),
                 DescribeRole.Theorem))));
 }
