@@ -2,6 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorCoefficient
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists.survivor_extends_precolor_two_pairs; instance=D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists.residue
    digest: Finite-grid and modular coefficients certify graph list colorings. -/
 

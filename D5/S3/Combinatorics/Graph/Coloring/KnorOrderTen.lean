@@ -2,6 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorOrderTen
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
    utility: none
    digest: Only one cubic isomorphism class at order ten has ordinary strong index six. -/
 

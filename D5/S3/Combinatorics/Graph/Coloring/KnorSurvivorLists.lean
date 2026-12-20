@@ -2,6 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
    utility: none
    digest: The Small Pot Lemma and survivor list-coloring certificates reduce the ten-vertex exclusion. -/
 

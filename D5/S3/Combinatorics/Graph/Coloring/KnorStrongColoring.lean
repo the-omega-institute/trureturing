@@ -2,6 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorStrongColoring
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
    utility: none
    digest: Strong six-colorability forces one of 45 planted cubic presentations at order ten. -/
 
