@@ -6,7 +6,7 @@
    utility: none
    digest: An oriented survival band has an exact endpoint-aware weighted-tail minimizer test. -/
 
-import D5.S3.Geometry.ProbabilityTransport.InfiniteReciprocalSurvival
+import D5.S3.Geometry.ProbabilityTransport.SignedResidualTailCheck
 import Mathlib.MeasureTheory.Measure.Continuity
 
 /-! # Weighted-tail minimizers on a residual band
@@ -158,7 +158,9 @@ private theorem band_minimizer_iff (μ : Measure ℝ) [IsFiniteMeasure μ]
     · exact Or.inr (left_necessary μ hm hq hmin hlt)
 
 open CostTransport.ReciprocalMomentCorrection (correction)
-open CostTransport.InfiniteReciprocalSurvival (weighted weighted_correction_eq)
+open CostTransport.InfiniteReciprocalSurvival
+  (bounded_first_moment weighted weighted_correction_eq)
+open CostTransport.SignedResidualTailCheck (reciprocal_integrable)
 open CostTransport.SignedSurvivalUniform (weighted_kernel_integrable)
 open CostTransport.SeparatedSurvivalResidual (residual_affine)
 
@@ -235,21 +237,13 @@ theorem band_minimizer_iff_tail (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integr
   let P := Q.restrict (Ioo l r)
   let μ := weighted P g
   let b := -(∫ w in Ici r, w⁻¹ * g w ∂Q)
-  have hgi : Integrable (fun w => g w / w) Q := by
-    simp only [div_eq_mul_inv]
-    refine hg.mul_bdd (c := c⁻¹) measurable_inv.aestronglyMeasurable ?_
-    filter_upwards [hQ] with w hw
-    rw [Real.norm_of_nonneg (inv_nonneg.mpr (hc.le.trans hw))]
-    exact (inv_le_inv₀ (hc.trans_le hw) hc).mpr hw
+  have hgi := reciprocal_integrable Q g hg hc hQ
   let : IsFiniteMeasure μ := isFiniteMeasure_withDensity_ofReal hgi.restrict.2
   have hCarries : ∀ᵐ w ∂μ, w ∈ Ioo l r :=
     (withDensity_absolutelyContinuous _ _).ae_le
       (ae_restrict_mem (μ := Q) measurableSet_Ioo)
-  have hMoment : Integrable (fun w : ℝ => w) μ := by
-    refine Integrable.of_bound aestronglyMeasurable_id r ?_
-    filter_upwards [hCarries] with w hw
-    rw [Real.norm_of_nonneg ((hc.le.trans hcl).trans hw.1.le)]
-    exact hw.2.le
+  have hMoment := bounded_first_moment μ (hCarries.mono fun _ hw =>
+    ⟨hc.trans_le (hcl.trans hw.1.le), hw.2.le⟩)
   change IsMinOn (correction Q g) (Icc l r) q ↔
     (q = r ∨ μ.real (Ioi q) ≤ b) ∧ (q = l ∨ b ≤ μ.real (Ici q))
   refine Iff.trans ?_ (band_minimizer_iff μ hMoment hq)

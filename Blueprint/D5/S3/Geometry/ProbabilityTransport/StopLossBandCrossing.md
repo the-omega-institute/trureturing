@@ -23,4 +23,4 @@ For two ordered thresholds the decrease in the stop-loss function lies between t
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/StopLossBandCrossing.band_minimizer_iff_tail`
-- Dependency: [D5/S3/Geometry/ProbabilityTransport/InfiniteReciprocalSurvival](InfiniteReciprocalSurvival.md)
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/SignedResidualTailCheck](SignedResidualTailCheck.md)
