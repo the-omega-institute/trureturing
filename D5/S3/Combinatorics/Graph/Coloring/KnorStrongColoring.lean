@@ -1,3 +1,10 @@
+/- GID: D5/S3/Combinatorics/Graph/Coloring/KnorStrongColoring
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorStrongColoring
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   utility: none
+   digest: Strong six-colorability forces one of 45 planted cubic presentations at order ten. -/
+
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Density

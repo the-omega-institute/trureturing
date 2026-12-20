@@ -1,3 +1,10 @@
+/- GID: D5/S3/Combinatorics/Graph/Coloring/KnorCoefficient
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorCoefficient
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   utility: none
+   digest: Finite-grid and modular coefficients certify graph list colorings. -/
+
 import D5.S3.Combinatorics.Graph.Coloring.SikoraGraphPolynomial
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Data.ZMod.Basic
@@ -35,13 +42,14 @@ private theorem sum_pow_div_denominator (S : Finset K) (k : ℕ) (hk : k < S.car
   simpa only [gridDenominator, id, Polynomial.eval_X_pow, Polynomial.coeff_X_pow] using
     (Lagrange.coeff_eq_sum hinj hdegree).symm
 
+omit [DecidableEq V] in
 private theorem eq_of_degree_le_of_le {a b : V →₀ ℕ}
     (hcap : a.degree ≤ b.degree) (hle : ∀ i, b i ≤ a i) : a = b := by
   classical
   have hcap' : (∑ i : V, a i) ≤ ∑ i : V, b i := by
     have hdegree (t : V →₀ ℕ) : t.degree = ∑ i : V, t i := by
-      change t.sum (fun _ k : ℕ => k) = _
-      exact Finsupp.sum_fintype t (fun _ k : ℕ => k) (fun _ => rfl)
+      change t.sum (fun (_ : V) (k : ℕ) => k) = _
+      exact Finsupp.sum_fintype t (fun (_ : V) (k : ℕ) => k) (fun _ => rfl)
     rw [← hdegree a, ← hdegree b]
     exact hcap
   ext i
@@ -58,7 +66,7 @@ private theorem coeff_monomial_eq_grid_sum (S : V → Finset K)
   have hfactor :
       (∑ x ∈ Fintype.piFinset S, eval x (monomial a c) / (∏ i : V, gridDenominator (S i) (x i))) =
         c * ∏ i : V, ∑ t ∈ S i, t ^ a i / gridDenominator (S i) t := by
-    rw [← Finset.prod_univ_sum, Finset.mul_sum]
+    rw [Finset.prod_univ_sum S (fun i t => t ^ a i / gridDenominator (S i) t), Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro x _
     rw [MvPolynomial.eval_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _)]
@@ -189,5 +197,89 @@ theorem listColoring_of_zmod_coefficient (p : ℕ) [NeZero p]
   exact ⟨x, hxS, fun u v h he => hx (eval_eq_zero_of_conflict G x h he)⟩
 
 end GraphPolynomial
+
+
+section GridSearch
+
+variable {K : Type*} [DecidableEq K]
+
+private def extendAssignment {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
+    (S : Finset K) (x : Fin n → K) : Finset (Fin (n + 1) → K) :=
+  (S.filter fun a => ∀ j : Fin n, G.Adj 0 j.succ → a ≠ x j).map
+    ⟨fun a => Fin.cons a x, fun _ _ h => by simpa using congrFun h 0⟩
+
+private theorem extendAssignment_disjoint {n : ℕ} (G : SimpleGraph (Fin (n + 1)))
+    [DecidableRel G.Adj] (S : Finset K) (s : Finset (Fin n → K)) :
+    (s : Set (Fin n → K)).PairwiseDisjoint (extendAssignment G S) := by
+  intro x _ y _ hne
+  apply Finset.disjoint_left.mpr
+  intro a ha hb
+  unfold extendAssignment at ha hb
+  obtain ⟨u, _, hu⟩ := Finset.mem_map.mp ha
+  obtain ⟨v, _, hv⟩ := Finset.mem_map.mp hb
+  change Fin.cons u x = a at hu
+  change Fin.cons v y = a at hv
+  exact hne (by simpa only [Fin.tail_cons] using congrArg (fun z : Fin (n + 1) → K => Fin.tail z) (hu.trans hv.symm))
+
+/-- Enumerate proper grid assignments by adjoining each vertex to an already
+proper assignment of the remaining vertices. -/
+def properGrid : (n : ℕ) → (G : SimpleGraph (Fin n)) → [DecidableRel G.Adj] →
+    (Fin n → Finset K) → Finset (Fin n → K)
+  | 0, _, _, _ => {Fin.elim0}
+  | n + 1, G, _, S =>
+    let s := properGrid n (G.comap Fin.succ) (fun i => S i.succ)
+    s.disjiUnion (extendAssignment G (S 0)) (extendAssignment_disjoint G (S 0) s)
+
+private theorem mem_properGrid {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (S : Fin n → Finset K) (x : Fin n → K) :
+    x ∈ properGrid n G S ↔ (∀ i, x i ∈ S i) ∧ ∀ i j, G.Adj i j → x i ≠ x j := by
+  induction n with
+  | zero =>
+    have hx : x = Fin.elim0 := Subsingleton.elim _ _
+    simp [properGrid, hx]
+  | succ n ih =>
+    simp only [properGrid, Finset.mem_disjiUnion, extendAssignment, Finset.mem_map,
+      Finset.mem_filter, ih]
+    constructor
+    · rintro ⟨t, ⟨hm, hp⟩, a, ⟨ha, hc⟩, h⟩
+      change Fin.cons a t = x at h
+      subst x
+      refine ⟨?_, ?_⟩
+      · intro i
+        refine Fin.cases ?_ (fun j => ?_) i
+        · simpa using ha
+        · simpa using hm j
+      · intro i j
+        refine Fin.cases ?_ (fun u => ?_) i
+        · refine Fin.cases ?_ (fun v => ?_) j
+          · exact fun h => False.elim (h.ne rfl)
+          · simpa using hc v
+        · refine Fin.cases ?_ (fun v => ?_) j
+          · intro h
+            simpa using (hc u h.symm).symm
+          · simpa using hp u v
+    · rintro ⟨hm, hp⟩
+      exact ⟨Fin.tail x, ⟨fun i => hm i.succ, fun i j => hp i.succ j.succ⟩,
+        x 0, ⟨hm 0, fun j => hp 0 j.succ⟩, Fin.cons_self_tail x⟩
+
+/-- The coefficient verifier sums products of edge differences divided by the
+interpolation denominators over the generated proper grid assignments. -/
+def verifyCoefficient {n : ℕ} {K : Type*} [Field K] [DecidableEq K]
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (S : Fin n → Finset K) : K :=
+  ∑ x ∈ properGrid n G S,
+    (∏ p ∈ orientedEdges G, (x p.1 - x p.2)) / (∏ i, gridDenominator (S i) (x i))
+
+/-- Correctness of the executable coefficient verifier. -/
+theorem verifyCoefficient_eq_coeff {n : ℕ} {K : Type*} [Field K] [DecidableEq K]
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (S : Fin n → Finset K) (b : Fin n →₀ ℕ)
+    (hS : ∀ i, (S i).card = b i + 1) (hdeg : (orientedEdges G).card ≤ b.degree) :
+    verifyCoefficient G S = (graphPolynomial K G).coeff b := by
+  rw [graphCoefficient_eq_sum G S b hS hdeg]
+  unfold verifyCoefficient
+  congr 1
+  ext x
+  simp only [mem_properGrid, Finset.mem_filter, Fintype.mem_piFinset]
+
+end GridSearch
 
 end D5.S3.Combinatorics.Graph.Coloring.Knor

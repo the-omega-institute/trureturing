@@ -1,5 +1,13 @@
+/- GID: D5/S3/Combinatorics/Graph/Coloring/KnorOrderTen
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorOrderTen
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   utility: none
+   digest: Only one cubic isomorphism class at order ten has ordinary strong index six. -/
+
 import D5.S3.Combinatorics.Graph.Coloring.KnorStrongColoring
 import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Ordinary strong chromatic indices at order ten
@@ -351,5 +359,69 @@ theorem orderTen_strongIndex_eq_six_iff (G : SimpleGraph (Fin 10)) [DecidableRel
     exact ⟨e⟩
   · rintro ⟨f⟩
     exact (SimpleGraph.chromaticNumber_congr (conflictIso f)).trans (representative_index 7)
+
+
+/-- The unique order-ten survivor is connected and cubic. -/
+theorem survivor_connected_cubic :
+    survivor.Connected ∧ survivor.IsRegularOfDegree 3 := by
+  refine ⟨(SimpleGraph.connected_iff_exists_forall_reachable survivor).mpr ⟨0, ?_⟩,
+    representative_cubic 7⟩
+  have path03 : survivor.Reachable 0 3 := (by decide : survivor.Adj 0 3).reachable
+  have path06 : survivor.Reachable 0 6 := (by decide : survivor.Adj 0 6).reachable
+  have path07 : survivor.Reachable 0 7 := (by decide : survivor.Adj 0 7).reachable
+  have path01 := path06.trans (by decide : survivor.Adj 6 1).reachable
+  have path02 := path07.trans (by decide : survivor.Adj 7 2).reachable
+  intro v
+  fin_cases v
+  · exact SimpleGraph.Reachable.rfl
+  · exact path01
+  · exact path02
+  · exact path03
+  · exact path07.trans (by decide : survivor.Adj 7 4).reachable
+  · exact path02.trans (by decide : survivor.Adj 2 5).reachable
+  · exact path06
+  · exact path07
+  · exact path03.trans (by decide : survivor.Adj 3 8).reachable
+  · exact path01.trans (by decide : survivor.Adj 1 9).reachable
+
+/-- Every list assignment of size at least k admits a proper coloring. -/
+def ListColorable {V : Type*} (H : SimpleGraph V) (k : ℕ) : Prop :=
+  ∀ (C : Type) (L : V → Finset C), (∀ v, k ≤ (L v).card) →
+    ∃ x : V → C, (∀ v, x v ∈ L v) ∧ ∀ u v, H.Adj u v → x u ≠ x v
+
+private theorem listColorable_congr {V W : Type} {H : SimpleGraph V} {J : SimpleGraph W}
+    (f : H ≃g J) (k : ℕ) : ListColorable H k ↔ ListColorable J k := by
+  have transport {U U' : Type} {A : SimpleGraph U} {B : SimpleGraph U'}
+      (e : A ≃g B) (h : ListColorable A k) : ListColorable B k := by
+    intro C L hL
+    obtain ⟨x, hmem, hproper⟩ := h C (fun u => L (e u)) (fun u => hL (e u))
+    exact ⟨fun v => x (e.symm v), fun v => by simpa using hmem (e.symm v),
+      fun u v h => hproper (e.symm u) (e.symm v) (e.symm.map_rel_iff.mpr h)⟩
+  exact ⟨transport f, transport f.symm⟩
+
+/-- Orders eligible for the minimum in Knor–Škrekovski's question. -/
+def StrongListGapAt (n : ℕ) : Prop :=
+  ∃ (G : SimpleGraph (Fin n)) (d : DecidableRel G.Adj),
+    letI : DecidableRel G.Adj := d
+    G.Connected ∧ G.IsRegularOfDegree 3 ∧
+      (conflict G).chromaticNumber = 6 ∧ ¬ListColorable (conflict G) 6
+
+/-- The order-ten exclusion is equivalent to six-choosability of the
+explicit survivor conflict graph. -/
+theorem orderTen_exclusion_iff_survivor_listColorable :
+    ¬StrongListGapAt 10 ↔ ListColorable (representativeConflict 7) 6 := by
+  classical
+  let e := representativeConflictIso 7
+  constructor
+  · intro h
+    by_contra hbad
+    have hsurv : (conflict survivor).chromaticNumber = 6 :=
+      (orderTen_strongIndex_eq_six_iff survivor survivor_connected_cubic.2).mpr ⟨SimpleGraph.Iso.refl⟩
+    exact h ⟨survivor, representativeDecidable 7, survivor_connected_cubic.1,
+      survivor_connected_cubic.2, hsurv, fun hl => hbad ((listColorable_congr e 6).mpr hl)⟩
+  · rintro hgood ⟨G, d, _, hc, hi, hbad⟩
+    let _ : DecidableRel G.Adj := d
+    obtain ⟨f⟩ := (orderTen_strongIndex_eq_six_iff G hc).mp hi
+    exact hbad ((listColorable_congr ((conflictIso f).trans e.symm) 6).mpr hgood)
 
 end D5.S3.Combinatorics.Graph.Coloring.Knor
