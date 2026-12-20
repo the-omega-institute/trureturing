@@ -22,7 +22,7 @@ open MeasureTheory Set
 open CostTransport.ResidualBandStability (realize_upper_tilt)
 open scoped ENNReal
 
-private theorem concentrate (Q : Measure ℝ) [IsFiniteMeasure Q] {A : Set ℝ}
+theorem concentrate (Q : Measure ℝ) [IsFiniteMeasure Q] {A : Set ℝ}
     (hA : MeasurableSet A) (hMass : 0 < Q A) {c ρ : ℝ} (hc : 0 < c)
     (hQ : ∀ᵐ w ∂Q, c ≤ w) (hρ : 0 ≤ ρ) :
     ∃ e : ℝ → ℝ, Integrable e Q ∧ (∀ w, 0 ≤ e w) ∧
@@ -119,7 +119,7 @@ private theorem normalized_kernel (t : ℝ) {w : ℝ} (hw : 0 < w) :
   congr 1
   field_simp
 
-private theorem correction_sub (Q : Measure ℝ) (e : ℝ → ℝ) (he : Integrable e Q)
+theorem correction_sub (Q : Measure ℝ) (e : ℝ → ℝ) (he : Integrable e Q)
     (hQ : ∀ᵐ w ∂Q, 0 < w) {q t : ℝ} (hq : 0 ≤ q) (ht : 0 ≤ t) :
     correction Q e q - correction Q e t =
       ∫ w, (e w / w) * (max (w - q) 0 - max (w - t) 0) ∂Q := by
@@ -131,7 +131,7 @@ private theorem correction_sub (Q : Measure ℝ) (e : ℝ → ℝ) (he : Integra
   simp only [normalized_kernel q hw, normalized_kernel t hw]
   ring
 
-private theorem correction_add (Q : Measure ℝ) (g e : ℝ → ℝ)
+theorem correction_add (Q : Measure ℝ) (g e : ℝ → ℝ)
     (hg : Integrable g Q) (he : Integrable e Q)
     (hQ : ∀ᵐ w ∂Q, 0 < w) {t : ℝ} (ht : 0 ≤ t) :
     correction Q (g + e) t = correction Q g t + correction Q e t := by
