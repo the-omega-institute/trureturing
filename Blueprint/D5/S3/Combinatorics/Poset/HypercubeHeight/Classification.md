@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Poset/HypercubeHeight/Classification.questi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/HypercubeHeight/Classification.question6` (`✓ std3`). ∎
 
+*Resolves.* `Problems/flidr-ivan-jaffe-2025-extremal-hypercube-height` (proved) by `D5/S3/Combinatorics/Poset/HypercubeHeight/Classification.question6`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"flidr-ivan-jaffe-2025-extremal-hypercube-height","declaration_gid":"D5/S3/Combinatorics/Poset/HypercubeHeight/Classification.question6","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tomáš Flídr, Maria-Romina Ivan, Sean Jaffe (2025). *Optimal embeddings of posets in hypercubes*. DOI: [10.1016/j.disc.2026.115316](https://doi.org/10.1016/j.disc.2026.115316). URL: <https://arxiv.org/abs/2509.26630v2>.

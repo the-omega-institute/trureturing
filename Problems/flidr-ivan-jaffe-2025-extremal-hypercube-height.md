@@ -36,7 +36,7 @@ optimization over induced embeddings. [BHLT v1](https://arxiv.org/pdf/2510.00928
 
 Let $A_r$ and $C_t$ denote the $r$-point antichain and $t$-point chain,
 respectively. Put $Z=C_2\sqcup A_2$ and $L_m=C_{m-1}\sqcup C_1$ for
-$m\ge2$, where $\sqcup$ denotes disjoint union. The proposed form is a
+$m\ge2$, where $\sqcup$ denotes disjoint union. The classified form is a
 possibly empty ordinal stack of $A_3,A_4,Z,L_m$, followed by $C_t$ for
 $t\ge1$ or $L_m$ for $m\ge2$. At a cut whose lower part has no greatest
 element, delete the union of its image sets from each upper image.
@@ -54,9 +54,9 @@ isomorphism of that form, would falsify the classification.
 
 ## Evidence
 
-The preregistration records the unrestricted finite-coordinate
-quantifier and the two terminal branches. At the lower endpoints
-$C_1$ has height zero and $L_2=A_2$ has height one.
+The frozen theorem `question6` gives the biconditional for every
+nonempty finite poset. At the lower endpoints $C_1$ has height zero and
+$L_2=A_2$ has height one. [Height classification](../Blueprint/D5/S3/Combinatorics/Poset/HypercubeHeight/Classification.md)
 [Preregistration #45927](https://github.com/the-omega-institute/trureturing/issues/45927)
 
 ## Triage

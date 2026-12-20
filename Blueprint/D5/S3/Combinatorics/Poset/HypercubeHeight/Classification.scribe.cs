@@ -22,5 +22,7 @@ internal sealed class HypercubeHeightClassificationDocument : IScribeDocumentDef
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(HeightSource, DimensionSource, TrotterSource),
                 Blocks(Paragraph(Text("For every nonempty finite poset P, h*(P) = |P| − 1 if and only if P is order-isomorphic to an ordinal sum of a possibly empty list of blocks followed by one terminal. The blocks are A₃, A₄, C₂ disjoint from A₂, and Lₘ = Cₘ₋₁ disjoint from a singleton for m ≥ 2. The terminal is a chain with at least one point or Lₘ for m ≥ 2. If the poset has a greatest element, split off a nonempty chain suffix whose remainder has no greatest element and may be empty. Otherwise its height is at most its 2-dimension minus one, which forces extremal 2-dimension in the equality case. The possible last block heights are 1, 1, 2 and m − 1, in the order listed. Thus only Lₘ qualifies as a terminal in the branch without a greatest element. Conversely each permitted terminal has the required height and the prefix adds its full cardinality."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("flidr-ivan-jaffe-2025-extremal-hypercube-height"), ResolutionKind.Proved)))));
 }
