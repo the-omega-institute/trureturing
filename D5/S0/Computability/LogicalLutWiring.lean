@@ -33,13 +33,11 @@ private theorem map_evaluateWith (f : α → β) (gateA : α → α → α) (gat
     (wires : List α) (gates : List Gate) :
     (evaluateWith gateA fallback wires gates).map f =
       evaluateWith gateB (f fallback) (wires.map f) gates := by
-  induction gates generalizing wires with
-  | nil => rfl
-  | cons g gs ih =>
-    rcases g with ⟨a,b⟩
-    simp only [evaluateWith, List.foldl_cons] at ih ⊢
-    rw [ih, List.map_append, List.map_cons, List.map_nil, h,
-      ← map_read f fallback wires a, ← map_read f fallback wires b]
+  unfold evaluateWith
+  symm
+  apply List.foldl_hom (List.map f)
+  rintro acc ⟨a, b⟩
+  simp only [List.map_append, List.map_cons, List.map_nil, h, map_read]
 
 /-- Selecting an address in every word commutes with the whole NAND evaluation. -/
 theorem evaluation_at_address :
