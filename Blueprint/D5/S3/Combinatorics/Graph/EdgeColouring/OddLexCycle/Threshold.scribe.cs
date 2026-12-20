@@ -30,6 +30,9 @@ internal sealed class OddLexCycleThresholdDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Let G be a nonempty finite simple bipartite graph. For every odd n ≥ 3 and every natural q, its product G ◦ C_n admits an AVD total coloring with palette Fin q exactly when q is at least the following threshold. It is nΔ(G)+4 = Δ(G ◦ C_n)+2 if G has an edge, five for an edgeless base and n = 3, and four for an edgeless base and odd n ≥ 5.")),
                     Paragraph(Text("The edgeless product is a disjoint union of cycle fibers. Restricting to one fiber and repeating a coloring in every fiber preserve the color sets. At n = 3 the three edge colors are distinct. At most one vertex color can lie outside them with a four-color palette. At least two vertices therefore have the same incident color set, consisting of all three edge colors. A five-color witness has vertex colors (4,5,1) and forward-edge colors (1,2,3). The four-color cycle template attains the lower bound for every larger odd n."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("banerjee-geetha-somasundaram-2026-odd-lexicographic-cycle"),
+                    ResolutionKind.Proved))),
         []));
 }

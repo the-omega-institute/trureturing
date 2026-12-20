@@ -24,6 +24,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Threshold.l
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Threshold.lex_odd_cycle_registered` (`✓ std3`). ∎
 
+*Resolves.* `Problems/banerjee-geetha-somasundaram-2026-odd-lexicographic-cycle` (proved) by `D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Threshold.lex_odd_cycle_registered`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"banerjee-geetha-somasundaram-2026-odd-lexicographic-cycle","declaration_gid":"D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Threshold.lex_odd_cycle_registered","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Amitayu Banerjee, Jayabalan Geetha, Kanagasabapathi Somasundaram (2026). *Adjacent vertex distinguishing total coloring of certain classes of lexicographic and Indu–Bala products*. DOI: [10.48550/arXiv.2612.24520](https://doi.org/10.48550/arXiv.2612.24520). URL: <https://arxiv.org/abs/2612.24520v1>.
