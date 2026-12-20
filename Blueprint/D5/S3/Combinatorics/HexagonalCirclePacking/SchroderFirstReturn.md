@@ -351,3 +351,4 @@ This declaration is part of the checked canonical carrier and retains its exact 
 - Truth anchor: `D5/S3/Combinatorics/HexagonalCirclePacking/SchroderFirstReturn.valid_horizontal`
 - Truth anchor: `D5/S3/Combinatorics/HexagonalCirclePacking/SchroderFirstReturn.word`
 - Truth anchor: `D5/S3/Combinatorics/HexagonalCirclePacking/SchroderFirstReturn.word_grade`
+- Dependency: [D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration](../VincularStack/SchroderPathEnumeration.md)

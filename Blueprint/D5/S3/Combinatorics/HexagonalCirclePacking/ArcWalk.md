@@ -531,3 +531,4 @@ This declaration is part of the checked canonical carrier and retains its exact 
 - Truth anchor: `D5/S3/Combinatorics/HexagonalCirclePacking/ArcWalk.vertex_paperPort`
 - Truth anchor: `D5/S3/Combinatorics/HexagonalCirclePacking/ArcWalk.x_le`
 - Truth anchor: `D5/S3/Combinatorics/HexagonalCirclePacking/ArcWalk.x_lt`
+- Dependency: [D5/S3/Combinatorics/VincularStack/SchroderPathEnumeration](../VincularStack/SchroderPathEnumeration.md)
