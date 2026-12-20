@@ -436,6 +436,7 @@ jobs:
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:
           PYTHONPATH: ${{ steps.report_readers.outputs.readers }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           MODULE_LANE: ${{ matrix.lane }}

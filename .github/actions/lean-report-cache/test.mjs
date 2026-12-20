@@ -557,6 +557,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const python = join(dir, 'python3');
   const calls = join(dir, 'calls');
   const runtime = join(dir, 'runtime');
+  const finalWorker = join(dir, 'final-worker');
   const mise = join(dir, 'mise');
   await writeFile(mise, '#!/bin/sh\n' +
     'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" || exit 1\n' +
@@ -601,6 +602,15 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_PROJECTIONS" = "$PROJECTIONS" || exit 1\n' +
     'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
   await chmod(python, 0o755);
+  await writeFile(finalWorker, '#!/bin/sh\n' +
+    'test "$#" = 10 && test "$1" = --host-root && test "$2" = "$GITHUB_WORKSPACE" || exit 1\n' +
+    'test "$3 $4" = "report-worker run" && test "$6" = cache-final-lane || exit 1\n' +
+    'test "$7" = --plan && test "$8" = "$RUNNER_TEMP/module-plan.json" || exit 1\n' +
+    'test "$9" = --lane && test "${10}" = "$MODULE_LANE" || exit 1\n' +
+    'shift 4\n' +
+    'echo "pinned report worker" >> "$LOG"\n' +
+    'exec python3 -B "$@"\n');
+  await chmod(finalWorker, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
     GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient',
@@ -645,6 +655,8 @@ test('report action rechecks the owner of bounded work and keeps the historical 
       await writeFile(calls, '');
       execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
         GITHUB_WORKSPACE: commands === current ? dir : historical,
+        MODULE_LANE: '2',
+        TRURETURING_REPORT_WORKER_RUNTIME: op === 'finalize-lane' && commands === current ? finalWorker : '',
         TARGETS: commands === current ? join(dir, 'compiler') : '',
         TRURETURING_REPORT_SCRIBE: 'ambient',
         SCRIBE: op === 'backfill' && commands === current ? join(dir, 'scribe') : '',
@@ -656,7 +668,8 @@ test('report action rechecks the owner of bounded work and keeps the historical 
         ARCHIVE: reader, SHARD: reader, CONFLICTS: reader, TRACE: reader, FINGERPRINT: reader,
         SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
         INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader}});
-      assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+      const hostedFinal = op === 'finalize-lane' && commands === current;
+      assert.equal((await readFile(calls, 'utf8')).trim(), hostedFinal ? 'pinned report worker\n' + expected : expected);
     }
   }
   await writeFile(calls, '');

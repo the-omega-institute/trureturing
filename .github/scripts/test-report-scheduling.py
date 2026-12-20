@@ -52,6 +52,7 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
             if job == "generation-compile":
                 self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
+                self.assertIn("TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_readers.outputs.runtime }}", workflow)
                 transport = workflow.split("install-release-tools.sh --transport-only", 1)[0].split("      - ")[-1]
                 self.assertIn("hashFiles('Meta/tools-release.json') != ''", transport)
                 self.assertIn("hashFiles('report-workflow/Meta/tools-release.json') != ''", transport)
@@ -113,7 +114,8 @@ class ReportScheduleTest(unittest.TestCase):
                     result = subprocess.run(args, cwd=root, env=env, capture_output=True)
                     self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
                     self.assertEqual(calls.read_text().splitlines(), expected)
-                    self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    expected_outputs = f"readers={root}/readers\nruntime={worker}\n" if route == "route=pinned" else ""
+                    self.assertEqual(output.read_text(), expected_outputs)
                     if route == "route=pinned":
                         module.unlink()
                         output.write_text("")

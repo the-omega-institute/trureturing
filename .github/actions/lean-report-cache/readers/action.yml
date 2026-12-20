@@ -4,6 +4,9 @@ outputs:
   readers:
     description: Python modules exported by the source-pinned runtime
     value: ${{ steps.prepare.outputs.readers }}
+  runtime:
+    description: Source-pinned report worker executable
+    value: ${{ steps.prepare.outputs.runtime }}
 runs:
   using: composite
   steps:
@@ -43,4 +46,4 @@ runs:
         runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
         readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
         test -f "$readers/lean_module_remote.py"
-        printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
+        printf 'readers=%s\nruntime=%s\n' "$readers" "$runtime" >> "$GITHUB_OUTPUT"

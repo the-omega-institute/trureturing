@@ -475,6 +475,14 @@ function python(file, args, env) {
   return runWorker('python3', ['-B', file, ...args], env);
 }
 
+function reportWorker(file, args, env) {
+  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
+  if (runtime) {
+    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', file, ...args], env);
+  }
+  return python(file, args, env);
+}
+
 function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
   const profile = resolve(helpers, '../../Meta', name);
   const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
@@ -610,8 +618,8 @@ async function action() {
     return python(join(helpers, 'report_cache_backfill.py'), ['--source', env.SOURCE], env);
   }
   if (op === 'finalize-lane') {
-    return python(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
-      '--lane', env.MODULE_LANE], {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
+    return reportWorker(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
+      '--lane', env.MODULE_LANE], env);
   }
   if (op !== 'publish' && op !== 'reuse') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
@@ -622,14 +630,7 @@ async function action() {
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
-  const report = join(helpers, 'report_progress.py');
-  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
-  if (runtime) {
-    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', report, 'work',
-      '--plan', join(dir, 'report-plan.json'), '--compiler-plan', join(dir, 'module-plan.json'),
-      '--lane', env.LANE, ...args], env);
-  }
-  return python(report, ['work', '--plan', join(dir, 'report-plan.json'),
+  return reportWorker(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
 
