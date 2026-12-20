@@ -4,13 +4,15 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Six oriented circle offsets define the translated packing walks and their tangency ports. -/
+   digest: Six oriented circle offsets define the translated packing walks and their tangency ports.
+-/
 
 import D5.S3.Combinatorics.VincularStack.SchroderPathEnumeration
 
+/-! Six oriented circle offsets define the translated packing walks and their tangency ports. -/
+
 set_option autoImplicit false
 set_option warningAsError true
-set_option maxHeartbeats 600000
 
 namespace D5.S3.Combinatorics.HexagonalCirclePacking
 
@@ -30,14 +32,14 @@ structure Vertex where
   height : Nat
   port : Port
 
-/-- Directed endpoint incidence in the six-arc walk. -/
+/-- Directed endpoint incidence in the six - arc walk. -/
 inductive ArcEdge : Vertex → Arc → Vertex → Prop where
-  | u (x : Int) (h : Nat) : ArcEdge ⟨x,h,.X⟩ .u ⟨x+1,h+1,.L⟩
-  | d (x : Int) (h : Nat) : ArcEdge ⟨x,h+1,.R⟩ .d ⟨x+1,h,.X⟩
-  | f (x : Int) (h : Nat) : ArcEdge ⟨x,h,.L⟩ .f ⟨x+2,h,.R⟩
-  | barU (x : Int) (h : Nat) : ArcEdge ⟨x,h,.L⟩ .barU ⟨x+1,h+1,.X⟩
-  | barD (x : Int) (h : Nat) : ArcEdge ⟨x,h+1,.X⟩ .barD ⟨x+1,h,.R⟩
-  | barF (x : Int) (h : Nat) : ArcEdge ⟨x,h,.R⟩ .barF ⟨x+2,h,.L⟩
+  | u (x : Int) (h : Nat) : ArcEdge ⟨x, h, .X⟩ .u ⟨x + 1, h + 1, .L⟩
+  | d (x : Int) (h : Nat) : ArcEdge ⟨x, h + 1, .R⟩ .d ⟨x + 1, h, .X⟩
+  | f (x : Int) (h : Nat) : ArcEdge ⟨x, h, .L⟩ .f ⟨x + 2, h, .R⟩
+  | barU (x : Int) (h : Nat) : ArcEdge ⟨x, h, .L⟩ .barU ⟨x + 1, h + 1, .X⟩
+  | barD (x : Int) (h : Nat) : ArcEdge ⟨x, h + 1, .X⟩ .barD ⟨x + 1, h, .R⟩
+  | barF (x : Int) (h : Nat) : ArcEdge ⟨x, h, .R⟩ .barF ⟨x + 2, h, .L⟩
 
 /-- The trace lists every vertex except the final one. -/
 inductive ArcTrace : Vertex → List Arc → List Vertex → Vertex → Prop where
@@ -52,10 +54,10 @@ theorem ArcTrace.append {v w z : Vertex} {u t : List Arc} {xs ys : List Vertex}
   | nil => exact k
   | cons edge _ ih => exact .cons edge (ih k)
 
-def origin : Vertex := ⟨0,0,.X⟩
+def origin : Vertex := ⟨0, 0, .X⟩
 
 def ArcValid (w : List Arc) : Prop :=
-  w ≠ [] ∧ ∃ y : Int, ∃ vs, ArcTrace origin w vs ⟨y,0,.X⟩
+  w ≠ [] ∧ ∃ y : Int, ∃ vs, ArcTrace origin w vs ⟨y, 0, .X⟩
 
 def Arc.source : Arc → Port
   | .u | .barD => .X
@@ -74,13 +76,13 @@ private theorem ArcEdge.finish_unique {v z z' : Vertex} {a : Arc}
 theorem ArcTrace.trace_unique {v z z' : Vertex} {w : List Arc} {vs vs' : List Vertex}
     (h : ArcTrace v w vs z) (h' : ArcTrace v w vs' z') : vs = vs' ∧ z = z' := by
   induction h generalizing vs' z' with
-  | nil => cases h'; exact ⟨rfl,rfl⟩
+  | nil => cases h'; exact ⟨rfl, rfl⟩
   | cons edge _ ih =>
     cases h' with
     | cons edge' tail' =>
       cases edge.finish_unique edge'
-      obtain ⟨rfl,rfl⟩ := ih tail'
-      exact ⟨rfl,rfl⟩
+      obtain ⟨rfl, rfl⟩ := ih tail'
+      exact ⟨rfl, rfl⟩
 
 theorem ArcEdge.increases_x {v z : Vertex} {a : Arc} (h : ArcEdge v a z) : v.x < z.x := by
   cases h <;> dsimp <;> omega
@@ -99,42 +101,42 @@ theorem ArcTrace.x_lt {v z : Vertex} {w : List Arc} {vs : List Vertex}
 
 abbrev PackingPoint := Int × Int
 
-def Vertex.point (v : Vertex) : PackingPoint := (v.x,v.height)
+def Vertex.point (v : Vertex) : PackingPoint := (v.x, v.height)
 
 /-- Height is in units of √3. The origin is the tangency between the
-    centers (-2,0) and (2,0). -/
+    centers (-2, 0) and (2, 0). -/
 def PaperCenter (c : PackingPoint) : Prop :=
   c.2 % 2 = 0 ∧ (c.1 - c.2) % 4 = 2
 
 theorem paperCenter_iff (c : PackingPoint) :
-    PaperCenter c ↔ ∃ m k : Int, c = (2+4*m+2*k,2*k) := by
-  rcases c with ⟨x,h⟩
-  simp only [PaperCenter,Prod.mk.injEq]
+    PaperCenter c ↔ ∃ m k : Int, c = (2 + 4 * m + 2 * k, 2 * k) := by
+  rcases c with ⟨x, h⟩
+  simp only [PaperCenter, Prod.mk.injEq]
   constructor
-  · rintro ⟨hh,hx⟩
-    exact ⟨(x-h)/4,h/2,by omega,by omega⟩
-  · rintro ⟨m,k,rfl,rfl⟩
+  · rintro ⟨hh, hx⟩
+    exact ⟨(x - h)/4, h/2, by omega, by omega⟩
+  · rintro ⟨m, k, rfl, rfl⟩
     omega
 
 /-- Endpoint offsets from the owning circle's center, in the order drawn
     in Baril–Ramírez, p. 2 (both versions). -/
 def paperStartOffset : Arc → PackingPoint
-  | .u => (-2,0)
-  | .f => (-1,1)
-  | .d => (1,1)
-  | .barU => (1,-1)
-  | .barF => (-1,-1)
-  | .barD => (-2,0)
+  | .u => (-2, 0)
+  | .f => (-1, 1)
+  | .d => (1, 1)
+  | .barU => (1, -1)
+  | .barF => (-1, -1)
+  | .barD => (-2, 0)
 
 def paperFinishOffset : Arc → PackingPoint
-  | .u => (-1,1)
-  | .f => (1,1)
-  | .d => (2,0)
-  | .barU => (2,0)
-  | .barF => (1,-1)
-  | .barD => (-1,-1)
+  | .u => (-1, 1)
+  | .f => (1, 1)
+  | .d => (2, 0)
+  | .barU => (2, 0)
+  | .barF => (1, -1)
+  | .barD => (-1, -1)
 
-def offsetPoint (c a : PackingPoint) : PackingPoint := (c.1+a.1,c.2+a.2)
+def offsetPoint (c a : PackingPoint) : PackingPoint := (c.1 + a.1, c.2 + a.2)
 
 def PaperArcEndpoints (p : PackingPoint) (a : Arc) (q : PackingPoint) : Prop :=
   ∃ c, PaperCenter c ∧ p = offsetPoint c (paperStartOffset a) ∧
@@ -159,56 +161,56 @@ private theorem paperArcEndpoints_at_port {v : Vertex} {a : Arc} {q : PackingPoi
     (hv : PaperPort v) :
     PaperArcEndpoints v.point a q ↔
       v.port = a.source ∧ q = offsetPoint v.point (paperDisplacement a) := by
-  obtain ⟨x,h,p⟩ := v
-  obtain ⟨y,k⟩ := q
-  let center := (x-(paperStartOffset a).1,(h : Int)-(paperStartOffset a).2)
+  obtain ⟨x, h, p⟩ := v
+  obtain ⟨y, k⟩ := q
+  let center := (x - (paperStartOffset a).1, (h : Int) - (paperStartOffset a).2)
   cases a <;> cases p <;> constructor
   all_goals
     first
-    | rintro ⟨⟨cx,ch⟩, hc, hs, ht⟩
+    | rintro ⟨⟨cx, ch⟩, hc, hs, ht⟩
       simp only [PaperCenter, PaperPort, Arc.source, Vertex.point, offsetPoint,
         paperStartOffset, paperFinishOffset, paperDisplacement, Prod.mk.injEq,
         reduceCtorEq, true_and, false_and] at *
       omega
-    | rintro ⟨hp,ht⟩
+    | rintro ⟨hp, ht⟩
       first
       | exact Port.noConfusion hp
-      | refine ⟨center,?_,?_,?_⟩ <;>
+      | refine ⟨center, ?_, ?_, ?_⟩ <;>
           simp only [center, PaperCenter, PaperPort, Arc.source, Vertex.point, offsetPoint,
             paperStartOffset, paperFinishOffset, paperDisplacement, Prod.mk.injEq] at * <;>
           omega
 
 /-- The original edges are exactly the paper's endpoint offsets at reachable ports,
-    provided the target endpoint is in the nonnegative half-plane. -/
+    provided the target endpoint is in the nonnegative half - plane. -/
 theorem arcEdge_iff_paperArcEndpoints {v : Vertex} {a : Arc} {q : PackingPoint}
     (hv : PaperPort v) (hq : 0 ≤ q.2) :
     (∃ w, ArcEdge v a w ∧ w.point = q) ↔ PaperArcEndpoints v.point a q := by
   rw [paperArcEndpoints_at_port hv]
   constructor
-  · rintro ⟨w,he,rfl⟩
+  · rintro ⟨w, he, rfl⟩
     cases he <;>
       simp [Vertex.point, Arc.source, offsetPoint, paperDisplacement,
         paperStartOffset, paperFinishOffset]
-  · rintro ⟨hp,rfl⟩
-    obtain ⟨x,h,p⟩ := v
+  · rintro ⟨hp, rfl⟩
+    obtain ⟨x, h, p⟩ := v
     cases a <;> simp only [Arc.source] at hp <;> subst p
-    · exact ⟨_,.u x h, by simp [Vertex.point, offsetPoint, paperDisplacement,
+    · exact ⟨_, .u x h, by simp [Vertex.point, offsetPoint, paperDisplacement,
         paperStartOffset, paperFinishOffset]⟩
-    · exact ⟨_,.f x h,rfl⟩
+    · exact ⟨_, .f x h, rfl⟩
     · cases h with
       | zero => norm_num [Vertex.point, offsetPoint, paperDisplacement,
           paperStartOffset, paperFinishOffset] at hq
       | succ h =>
-        exact ⟨_,.d x h,by simp [Vertex.point, offsetPoint, paperDisplacement,
+        exact ⟨_, .d x h, by simp [Vertex.point, offsetPoint, paperDisplacement,
           paperStartOffset, paperFinishOffset]⟩
-    · exact ⟨_,.barU x h,by simp [Vertex.point, offsetPoint, paperDisplacement,
+    · exact ⟨_, .barU x h, by simp [Vertex.point, offsetPoint, paperDisplacement,
         paperStartOffset, paperFinishOffset]⟩
-    · exact ⟨_,.barF x h,rfl⟩
+    · exact ⟨_, .barF x h, rfl⟩
     · cases h with
       | zero => norm_num [Vertex.point, offsetPoint, paperDisplacement,
           paperStartOffset, paperFinishOffset] at hq
       | succ h =>
-        exact ⟨_,.barD x h,by simp [Vertex.point, offsetPoint, paperDisplacement,
+        exact ⟨_, .barD x h, by simp [Vertex.point, offsetPoint, paperDisplacement,
           paperStartOffset, paperFinishOffset]⟩
 
 theorem ArcTrace.vertex_paperPort {v z : Vertex} {w : List Arc} {vs : List Vertex}
@@ -222,30 +224,30 @@ theorem ArcTrace.vertex_paperPort {v z : Vertex} {w : List Arc} {vs : List Verte
     · exact ih (edge.paperPort hv) q hq
 
 
-/-- Circle membership at an integer-coordinate point, using physical
+/-- Circle membership at an integer - coordinate point, using physical
     vertical scale √3 and radius 2. -/
 def paperOnCircle (c v : PackingPoint) : Prop :=
-  (c.1-v.1)^2 + 3*(c.2-v.2)^2 = 4
+  (c.1 - v.1) ^ 2 + 3 * (c.2 - v.2) ^ 2 = 4
 
-private theorem paper_radius_offsets (a b : Int) (h : a^2 + 3*b^2 = 4) :
+private theorem paper_radius_offsets (a b : Int) (h : a ^ 2 + 3 * b ^ 2 = 4) :
     (a = -2 ∧ b = 0) ∨ (a = 2 ∧ b = 0) ∨
     (a = -1 ∧ b = -1) ∨ (a = 1 ∧ b = -1) ∨
     (a = -1 ∧ b = 1) ∨ (a = 1 ∧ b = 1) := by
   have hal : -2 ≤ a := by
     by_contra! hn
-    have hnon : 0 ≤ -a-3 := by omega
+    have hnon : 0 ≤ -a - 3 := by omega
     nlinarith [sq_nonneg b, mul_nonneg hnon hnon]
   have hah : a ≤ 2 := by
     by_contra! hn
-    have hnon : 0 ≤ a-3 := by omega
+    have hnon : 0 ≤ a - 3 := by omega
     nlinarith [sq_nonneg b, mul_nonneg hnon hnon]
   have hbl : -1 ≤ b := by
     by_contra! hn
-    have hnon : 0 ≤ -b-2 := by omega
+    have hnon : 0 ≤ -b - 2 := by omega
     nlinarith [sq_nonneg a, mul_nonneg hnon hnon]
   have hbh : b ≤ 1 := by
     by_contra! hn
-    have hnon : 0 ≤ b-2 := by omega
+    have hnon : 0 ≤ b - 2 := by omega
     nlinarith [sq_nonneg a, mul_nonneg hnon hnon]
   interval_cases a <;> interval_cases b <;> (first | decide | norm_num at h)
 
@@ -254,34 +256,35 @@ private theorem paper_radius_offsets (a b : Int) (h : a^2 + 3*b^2 = 4) :
 def paperVertexCircles (v : Vertex) : Finset PackingPoint :=
   let h : Int := v.height
   match v.port with
-  | .X => {(v.x-2,h), (v.x+2,h)}
-  | .L => {(v.x+1,h-1), (v.x-1,h+1)}
-  | .R => {(v.x-1,h-1), (v.x+1,h+1)}
+  | .X => {(v.x - 2, h), (v.x + 2, h)}
+  | .L => {(v.x + 1, h - 1), (v.x - 1, h + 1)}
+  | .R => {(v.x - 1, h - 1), (v.x + 1, h + 1)}
 
 theorem paperVertexCircles_exact {v : Vertex} {c : PackingPoint} (hv : PaperPort v) :
     c ∈ paperVertexCircles v ↔ PaperCenter c ∧ paperOnCircle c v.point := by
-  obtain ⟨x,h,p⟩ := v
-  obtain ⟨cx,ch⟩ := c
+  obtain ⟨x, h, p⟩ := v
+  obtain ⟨cx, ch⟩ := c
   constructor
   · intro hmem
     cases p <;>
-      simp only [paperVertexCircles,Finset.mem_insert,Finset.mem_singleton,Prod.mk.injEq] at hmem <;>
-      rcases hmem with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;>
+      simp only [paperVertexCircles, Finset.mem_insert, Finset.mem_singleton,
+        Prod.mk.injEq] at hmem <;>
+      rcases hmem with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       simp [PaperPort] at hv <;>
       constructor
     all_goals
       first
       | simp only [PaperCenter]; omega
-      | simp [paperOnCircle,Vertex.point]
-  · rintro ⟨hc,hr⟩
-    have he := paper_radius_offsets (cx-x) (ch-h) hr
+      | simp [paperOnCircle, Vertex.point]
+  · rintro ⟨hc, hr⟩
+    have he := paper_radius_offsets (cx - x) (ch - h) hr
     cases p <;>
       simp only [PaperPort, PaperCenter, paperVertexCircles, Finset.mem_insert,
         Finset.mem_singleton, Prod.mk.injEq] at * <;>
       omega
 
 def paperArcOwner (v : Vertex) (a : Arc) : PackingPoint :=
-  (v.x-(paperStartOffset a).1, (v.height : Int)-(paperStartOffset a).2)
+  (v.x - (paperStartOffset a).1, (v.height : Int) - (paperStartOffset a).2)
 
 /-- A walk using only the translated circle offsets and nonnegative endpoint
     heights, without port labels or grammar. -/
@@ -296,45 +299,45 @@ theorem paperEndpointWalk_iff_arcTrace {w : List Arc} {v : Vertex} {z : PackingP
   | nil =>
     constructor
     · intro he
-      exact ⟨v,[],.nil _,he⟩
-    · rintro ⟨finish,vs,ht,he⟩
+      exact ⟨v, [], .nil _, he⟩
+    · rintro ⟨finish, vs, ht, he⟩
       cases ht
       exact he
   | cons a w ih =>
     constructor
     · intro h
-      obtain ⟨q,hq,he,ht⟩ := h
-      obtain ⟨next,edge,rfl⟩ := (arcEdge_iff_paperArcEndpoints hv hq).2 he
-      obtain ⟨finish,vs,hrest,hz⟩ := (ih (edge.paperPort hv)).1 ht
-      exact ⟨finish,_,.cons edge hrest,hz⟩
-    · rintro ⟨finish,vs,ht,hz⟩
+      obtain ⟨q, hq, he, ht⟩ := h
+      obtain ⟨next, edge, rfl⟩ := (arcEdge_iff_paperArcEndpoints hv hq).2 he
+      obtain ⟨finish, vs, hrest, hz⟩ := (ih (edge.paperPort hv)).1 ht
+      exact ⟨finish, _, .cons edge hrest, hz⟩
+    · rintro ⟨finish, vs, ht, hz⟩
       cases ht with
       | cons edge tail =>
         rename_i next vertices
         have hnext : 0 ≤ next.point.2 := Int.natCast_nonneg next.height
-        exact ⟨_,hnext,(arcEdge_iff_paperArcEndpoints hv hnext).1 ⟨_,edge,rfl⟩,
-          (ih (edge.paperPort hv)).2 ⟨_,_,tail,hz⟩⟩
+        exact ⟨_, hnext, (arcEdge_iff_paperArcEndpoints hv hnext).1 ⟨_, edge, rfl⟩,
+          (ih (edge.paperPort hv)).2 ⟨_, _, tail, hz⟩⟩
 
 theorem arcValid_iff_paperEndpointWalk (w : List Arc) :
-    ArcValid w ↔ w ≠ [] ∧ ∃ x : Int, PaperEndpointWalk (0,0) w (x,0) := by
-  have hO : PaperPort origin := by simp [PaperPort,origin]
+    ArcValid w ↔ w ≠ [] ∧ ∃ x : Int, PaperEndpointWalk (0, 0) w (x, 0) := by
+  have hO : PaperPort origin := by simp [PaperPort, origin]
   constructor
-  · rintro ⟨hne,x,vs,ht⟩
-    exact ⟨hne,x,(paperEndpointWalk_iff_arcTrace hO).2 ⟨_,vs,ht,rfl⟩⟩
-  · rintro ⟨hne,x,h⟩
-    obtain ⟨⟨y,k,p⟩,vs,ht,hz⟩ := (paperEndpointWalk_iff_arcTrace hO).1 h
+  · rintro ⟨hne, x, vs, ht⟩
+    exact ⟨hne, x, (paperEndpointWalk_iff_arcTrace hO).2 ⟨_, vs, ht, rfl⟩⟩
+  · rintro ⟨hne, x, h⟩
+    obtain ⟨⟨y, k, p⟩, vs, ht, hz⟩ := (paperEndpointWalk_iff_arcTrace hO).1 h
     have he : y = x ∧ (k : Int) = 0 := Prod.mk.inj hz
     have hk : k = 0 := by omega
-    obtain ⟨rfl,_⟩ := he
+    obtain ⟨rfl, _⟩ := he
     subst k
     have hv := ht.vertex_paperPort hO _ (List.mem_append.mpr (Or.inr (List.mem_singleton_self _)))
     cases p <;> simp [PaperPort] at hv
-    exact ⟨hne,_,vs,ht⟩
+    exact ⟨hne, _, vs, ht⟩
 
 theorem trace_first_vertex {v z : Vertex} {w : List Arc} {vs : List Vertex}
     (ht : ArcTrace v w vs z) : v ∈ vs ++ [z] := by
   cases ht <;> simp
 
-theorem origin_paperPort : PaperPort origin := by simp [PaperPort,origin]
+theorem origin_paperPort : PaperPort origin := by simp [PaperPort, origin]
 
 end D5.S3.Combinatorics.HexagonalCirclePacking

@@ -8,9 +8,10 @@
 
 import D5.S3.Combinatorics.HexagonalCirclePacking.PeaklessMotzkin
 
+/-! Packing first returns encode into four-coloured peakless Motzkin paths. -/
+
 set_option autoImplicit false
 set_option warningAsError true
-set_option maxHeartbeats 600000
 
 namespace D5.S3.Combinatorics.HexagonalCirclePacking
 
@@ -44,7 +45,7 @@ private def encodeWrap {b c : Bool} (bit : Bool) (inside : Motzkin b) (tail : Mo
     and false for a block boundary (D followed by U). -/
 def Grammar.encode {aux b : Bool} : Grammar aux b → Bool → ColoredMotzkin → Motzkin b
   | .empty, _, _ => .empty
-  | .block body rest, bit, _ => body.encode bit ⟨_,rest.encode false ColoredMotzkin.empty⟩
+  | .block body rest, bit, _ => body.encode bit ⟨_, rest.encode false ColoredMotzkin.empty⟩
   | .flat, bit, tail => .flat (flatColor false bit) tail.2
   | .flatNext rest, bit, tail => .flat (flatColor false bit) (rest.encode true tail)
   | .wrap inside, bit, tail => encodeWrap bit (inside.encode bit ColoredMotzkin.empty) tail.2
@@ -78,7 +79,7 @@ theorem Grammar.encode_grade {aux b : Bool} (p : Grammar aux b)
   | wrapNext i rest ihi ihr =>
     simp [encode, grade, encodeWrap_grade, ihi, ihr, Nat.add_assoc]
 
-abbrev GrammarA.empty : GrammarA := ⟨false,.empty⟩
+abbrev GrammarA.empty : GrammarA := ⟨false, .empty⟩
 
 private structure FirstBlock where
   bit : Bool
@@ -95,8 +96,8 @@ private abbrev Decoded (b : Bool) : Type := if b then FirstBlock else Unit
 private def prependItem {b : Bool} (bit : Bool) (last : GrammarB)
     (more : GrammarB → GrammarB) (tail : Decoded b) : FirstBlock :=
   match b with
-  | false => ⟨bit,last,GrammarA.empty⟩
-  | true => if tail.bit then ⟨bit,more tail.body,tail.rest⟩ else ⟨bit,last,⟨true,tail.path⟩⟩
+  | false => ⟨bit, last, GrammarA.empty⟩
+  | true => if tail.bit then ⟨bit, more tail.body, tail.rest⟩ else ⟨bit, last, ⟨true, tail.path⟩⟩
 
 private def decodeGrammar {b : Bool} : Motzkin b → Decoded b
   | .empty => ()
@@ -111,41 +112,41 @@ private def decodeGrammar {b : Bool} : Motzkin b → Decoded b
 
 private def SuffixMatches (suffix : ColoredMotzkin) (a : GrammarA) : Prop :=
   match suffix with
-  | ⟨false,.empty⟩ => a = GrammarA.empty
-  | ⟨true,t⟩ =>
+  | ⟨false, .empty⟩ => a = GrammarA.empty
+  | ⟨true, t⟩ =>
     let d := decodeGrammar t
-    d.bit = false ∧ a = ⟨true,d.path⟩
+    d.bit = false ∧ a = ⟨true, d.path⟩
 
 private theorem decode_prepend_of_suffix {m : ColoredMotzkin} {a : GrammarA}
     (h : SuffixMatches m a) (bit : Bool) (last : GrammarB) (more : GrammarB → GrammarB) :
-    prependItem (b := m.1) bit last more (decodeGrammar m.2) = ⟨bit,last,a⟩ := by
-  rcases m with ⟨b,m⟩
+    prependItem (b := m.1) bit last more (decodeGrammar m.2) = ⟨bit, last, a⟩ := by
+  rcases m with ⟨b, m⟩
   cases b
   · cases m
     change a = GrammarA.empty at h
     subst a
     rfl
-  · obtain ⟨hb,ha⟩ := h
+  · obtain ⟨hb, ha⟩ := h
     subst a
     simp [prependItem, hb]
 
 private def GrammarRoundtrip {aux b : Bool} (p : Grammar aux b) : Prop :=
-  match aux,b with
-  | true,true =>
+  match aux, b with
+  | true, true =>
       ∀ bit suffix a, SuffixMatches suffix a →
-        decodeGrammar (p.encode bit suffix) = ⟨bit,p,a⟩
-  | false,true =>
+        decodeGrammar (p.encode bit suffix) = ⟨bit, p, a⟩
+  | false, true =>
       match p with
       | .block body rest => ∀ bit,
-          decodeGrammar (p.encode bit ColoredMotzkin.empty) = ⟨bit,body,⟨_,rest⟩⟩
-  | _,_ => True
+          decodeGrammar (p.encode bit ColoredMotzkin.empty) = ⟨bit, body, ⟨_, rest⟩⟩
+  | _, _ => True
 
 private theorem Grammar.roundtrip {aux b : Bool} (p : Grammar aux b) : GrammarRoundtrip p := by
   induction p with
   | empty => trivial
   | block body rest ihBody ihRest =>
     intro bit
-    change decodeGrammar (body.encode bit ⟨_,rest.encode false ColoredMotzkin.empty⟩) = _
+    change decodeGrammar (body.encode bit ⟨_, rest.encode false ColoredMotzkin.empty⟩) = _
     apply ihBody
     cases rest with
     | empty => rfl
@@ -154,7 +155,7 @@ private theorem Grammar.roundtrip {aux b : Bool} (p : Grammar aux b) : GrammarRo
       change (decodeGrammar ((Grammar.block r next).encode false ColoredMotzkin.empty)).bit =
         false ∧ _ = _
       rw [ih]
-      exact ⟨rfl,rfl⟩
+      exact ⟨rfl, rfl⟩
   | flat =>
     intro bit suffix a hs
     cases bit <;> simpa [Grammar.encode, flatColor, decodeGrammar] using
@@ -197,23 +198,23 @@ private theorem encode_prependItem {b : Bool} (x : Decoded b)
     (bit : Bool) (last : GrammarB) (more : GrammarB → GrammarB)
     (item : ColoredMotzkin → Motzkin true)
     (hlast : ∀ s, last.encode bit s = item s)
-    (hmore : ∀ r s, (more r).encode bit s = item ⟨true,r.encode true s⟩) :
-    (prependItem bit last more x).encode = item ⟨b,decodedEncode x⟩ := by
+    (hmore : ∀ r s, (more r).encode bit s = item ⟨true, r.encode true s⟩) :
+    (prependItem bit last more x).encode = item ⟨b, decodedEncode x⟩ := by
   cases b
   · exact hlast ColoredMotzkin.empty
   · by_cases hx : x.bit = true
     · rw [prependItem, ite_eq_left hx]
-      change (more x.body).encode bit ⟨_,x.rest.2.encode false ColoredMotzkin.empty⟩ = _
+      change (more x.body).encode bit ⟨_, x.rest.2.encode false ColoredMotzkin.empty⟩ = _
       rw [hmore]
       congr 1
-      change _ = (⟨true,x.path.encode x.bit ColoredMotzkin.empty⟩ : ColoredMotzkin)
+      change _ = (⟨true, x.path.encode x.bit ColoredMotzkin.empty⟩ : ColoredMotzkin)
       rw [hx]
       rfl
     · have hb : x.bit = false := Bool.eq_false_iff.mpr hx
       rw [prependItem, ite_eq_right hx]
-      change last.encode bit ⟨true,x.path.encode false ColoredMotzkin.empty⟩ = _
+      change last.encode bit ⟨true, x.path.encode false ColoredMotzkin.empty⟩ = _
       rw [hlast]
-      change _ = item ⟨true,x.path.encode x.bit ColoredMotzkin.empty⟩
+      change _ = item ⟨true, x.path.encode x.bit ColoredMotzkin.empty⟩
       rw [hb]
 
 private theorem decodeGrammar_encode {b : Bool} (m : Motzkin b) :
@@ -255,13 +256,13 @@ private theorem decodeGrammar_encode {b : Bool} (m : Motzkin b) :
 
 def grammarMotzkinEquiv : (Bool × NonemptyGrammar) ≃ Motzkin true where
   toFun x := x.2.encode x.1 ColoredMotzkin.empty
-  invFun m := let x := decodeGrammar m; (x.bit,x.path)
+  invFun m := let x := decodeGrammar m; (x.bit, x.path)
   left_inv := by
-    rintro ⟨bit,p⟩
+    rintro ⟨bit, p⟩
     cases p with
     | block body rest =>
       have h := (Grammar.roundtrip (.block body rest)) bit
-      let f (d : FirstBlock) : Bool × NonemptyGrammar := (d.bit,d.path)
+      let f (d : FirstBlock) : Bool × NonemptyGrammar := (d.bit, d.path)
       exact congrArg f h
   right_inv m := decodeGrammar_encode m
 
@@ -274,11 +275,11 @@ theorem grammarMotzkinEquiv_grade (p : Bool × NonemptyGrammar) :
 
 private def nonemptyMotzkinFiberEquiv (n : Nat) (hn : 0 < n) :
     {m : Motzkin true // m.grade = n} ≃ {m : ColoredMotzkin // m.grade = n} where
-  toFun m := ⟨⟨true,m.1⟩,m.2⟩
-  invFun m := ⟨m.1.interior (by rw [m.2]; exact hn),by rw [ColoredMotzkin.interior_grade, m.2]⟩
+  toFun m := ⟨⟨true, m.1⟩, m.2⟩
+  invFun m := ⟨m.1.interior (by rw [m.2]; exact hn), by rw [ColoredMotzkin.interior_grade, m.2]⟩
   left_inv _ := rfl
   right_inv := by
-    rintro ⟨⟨b,m⟩,h⟩
+    rintro ⟨⟨b, m⟩, h⟩
     cases b
     · cases m
       change 0 = n at h
@@ -289,6 +290,7 @@ def grammarPathsEquiv (n : Nat) (hn : 0 < n) :
     {p : Bool × NonemptyGrammar // p.2.grade = n} ≃
       (Σ i : Fin (n + 1), Paths i.val × Paths (n - i.val)) :=
   (gradeFiberCongr grammarMotzkinEquiv (fun p => p.2.grade) Motzkin.grade
-    grammarMotzkinEquiv_grade n).trans ((nonemptyMotzkinFiberEquiv n hn).trans (motzkinPathsEquiv n))
+    grammarMotzkinEquiv_grade n).trans
+      ((nonemptyMotzkinFiberEquiv n hn).trans (motzkinPathsEquiv n))
 
 end D5.S3.Combinatorics.HexagonalCirclePacking
