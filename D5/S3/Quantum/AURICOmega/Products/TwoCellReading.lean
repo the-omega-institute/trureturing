@@ -7,6 +7,7 @@
    digest: Joint readings of two unit-quaternion cells: flips, least value, zeros, reading one. -/
 
 import D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
+import D5.S3.Quantum.AURICOmega.TernaryComparisonProduct
 
 /-! Joint readings of two unit-quaternion cells.
 
@@ -42,10 +43,8 @@ private theorem kappa_def (a b : unitary ℍ[ℝ]) :
   rfl
 
 /-- The single-cell reading is at most one. -/
-private theorem kappa_le_one (a b : unitary ℍ[ℝ]) : quaternionModel.kappa a b ≤ 1 := by
-  rw [kappa_def]
-  linarith [real_inner_le_one_of_norm_eq_one (CStarRing.norm_coe_unitary a)
-    (CStarRing.norm_coe_unitary b)]
+private theorem kappa_le_one (a b : unitary ℍ[ℝ]) : quaternionModel.kappa a b ≤ 1 :=
+  TernaryComparisonProduct.kappa_le_one quaternionModel a b
 
 /-- The joint reading in terms of the overlaps `nₐ = ⟪xₐ, yₐ⟫`:
 `(1 + ε) / 4 + (1 - ε) / 4 (n₁ + n₂) + (1 + ε) / 4 n₁ n₂`. -/

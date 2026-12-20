@@ -174,6 +174,7 @@ jobs:
           sparse-checkout: |
             /Meta/tools-release.json
             /Meta/report-worker-managed-lean/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -352,7 +353,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
-          PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
         with:
           operation: reuse
       - uses: actions/setup-dotnet@v5
@@ -435,6 +436,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
           TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_runtime.outputs.runtime }}
         with:
           operation: publish

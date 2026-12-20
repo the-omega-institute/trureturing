@@ -75,7 +75,7 @@ Its Scribe node carries the sole `OpenProblemResolutionClaim`, `Refuted`.
 The axiom closure of every public declaration is contained in
 $\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$.
 The mathematical source note is
-`Library/GraphInvariants/thankachyetal2024vertexposition.md`.
+`Library/GraphMetrics/thankachyetal2024vertexposition.md`.
 
 The public result is the designated refutation result (`basis=refutes`) and is
 exempt from four-slot escape registration (CLAUDE.md §3.9). There are no other

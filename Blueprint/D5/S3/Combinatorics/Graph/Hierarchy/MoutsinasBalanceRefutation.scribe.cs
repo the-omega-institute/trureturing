@@ -8,7 +8,7 @@ internal sealed class MoutsinasBalanceRefutationDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Hierarchy/MoutsinasBalanceRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/moutsinas2021hierarchy");
+        LibraryNoteRef.Create("D5/L/DirectedGraphs/moutsinas2021hierarchy");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A weakly connected weighted directed graph on three vertices has forward and backward democracy coefficients both equal to one, although the graph is unbalanced.",

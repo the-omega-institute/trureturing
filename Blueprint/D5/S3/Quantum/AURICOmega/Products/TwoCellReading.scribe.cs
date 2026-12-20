@@ -36,7 +36,7 @@ internal sealed class TwoCellReadingDocument : IScribeDocumentDefinition
     private static Formula Y { get; } = F.Id("y");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Joint reading of two unit-quaternion cells with a weight on the joint orthogonal channel: "
+        "Joint reading of two unit-quaternion cells with a weight on the product of complementary readings: "
         + "expansion in the two overlaps, least value, zero set and the configurations of reading one.",
         H("Joint reading of two quaternion cells"),
         Blocks(
@@ -55,9 +55,7 @@ internal sealed class TwoCellReadingDocument : IScribeDocumentDefinition
                     "A configuration is a pair x = (x1, x2) of unit quaternions. The single-cell reading "
                     + "kappa(q, p) = (1 + inner(q, p))/2 is the quaternion comparison already present in "
                     + "the repository. The joint reading multiplies the two single-cell readings and adds "
-                    + "epsilon times the product of the two complementary readings, so epsilon weighs the "
-                    + "channel in which both cells come out orthogonal. The parameter epsilon is an "
-                    + "arbitrary real number."))),
+                    + "epsilon times the product of the two complementary readings. The parameter epsilon can be any real number."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("two-cell-reading-overlap-expansion"),
                 DeclarationHandle.Create(Prefix + "reading_eq_inner"),

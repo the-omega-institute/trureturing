@@ -76,7 +76,7 @@ private theorem bounded_expectation_le_add_total_variation
   linarith [splitDifference, discardNonpositive.trans
     (positivePart.trans_eq positivePartIsVariation)]
 
-private theorem row_stochastic_channel_comp
+theorem row_stochastic_channel_comp
     {Input Middle Output : Type*} [Fintype Middle] [Fintype Output]
     (first : Input → Middle → Real) (second : Middle → Output → Real)
     (firstStochastic : IsRowStochastic first)
@@ -107,7 +107,7 @@ private theorem row_stochastic_channel_comp
         rw [secondStochastic.2 middle, mul_one]
       _ = 1 := firstStochastic.2 input
 
-private theorem channel_output_comp
+theorem channel_output_comp
     {Input Middle Output : Type*} [Fintype Input] [Fintype Middle]
     (first : Input → Middle → Real) (second : Middle → Output → Real)
     (mass : Input → Real) :

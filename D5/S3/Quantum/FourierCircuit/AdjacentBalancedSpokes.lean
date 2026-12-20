@@ -124,7 +124,7 @@ private theorem cubic_profile_collapse (L u v : ℂ)
 private def heron (a b c : ℝ) : ℝ :=
   2*(a*b*(b*c)+b*c*(c*a)+c*a*(a*b))-((a*b)^2+(b*c)^2+(c*a)^2)
 
-private theorem triangle_heron (u v w : ℂ) (h : u+v+w=0) :
+theorem triangle_heron (u v w : ℂ) (h : u+v+w=0) :
     0 ≤ 2*(Complex.normSq u*Complex.normSq v+Complex.normSq v*Complex.normSq w+
       Complex.normSq w*Complex.normSq u) -
       (Complex.normSq u^2+Complex.normSq v^2+Complex.normSq w^2) := by
@@ -181,7 +181,7 @@ private theorem physical_two_row_energy (a b c d e f : ℂ)
   · linarith
   · linarith
 
-private theorem strict_first (a b c : ℂ)
+theorem strict_first (a b c : ℂ)
     (h : a*conj b+b*conj c+c*conj a=0)
     (hb : Complex.normSq b ≤ 1) (hc : Complex.normSq c ≤ 1)
     (hs : Complex.normSq a+Complex.normSq b+Complex.normSq c=3/2) :

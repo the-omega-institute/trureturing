@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Tensor reading of N unit-quaternion cells and its least feature dimension one plus four to the N.
+For N ≥ 1 unit-quaternion cells, the tensor reading has least feature dimension 1 + 4^N.
 
 **Definition 1.1 (Tensor reading of N cells).**
 
@@ -37,3 +37,4 @@ The hypothesis N >= 1 cannot be dropped. For N = 0 the empty product is 1, the t
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/TensorReadingFeatureRank.tensorReading`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Products/TensorReadingFeatureRank.tensorReading_least_feature_rank`
 - Dependency: [D5/S3/Quantum/AURICOmega/QuaternionComparisonModel](../QuaternionComparisonModel.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/QuaternionModelMaximality](../QuaternionModelMaximality.md)

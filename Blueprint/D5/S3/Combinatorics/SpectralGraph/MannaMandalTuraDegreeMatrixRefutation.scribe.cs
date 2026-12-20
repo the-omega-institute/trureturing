@@ -28,7 +28,7 @@ internal sealed class MannaMandalTuraDegreeMatrixRefutationDocument : IScribeDoc
                 DescribeRole.Definition, AssessedProvenance.FromRepo(Source)),
             Node("claim", "The criterion specialized to the degree matrix",
                 Logic(Symbol("claim"), FormulaLogicOperator.Iff, Parenthesized(ClaimBody())),
-                "Conjecture 13.9 (printed p. 18) puts unconditional integrality and spectral determination together on the left. "
+                "Conjecture 13.9 in Section 13.4 on PDF page 18 puts unconditional integrality and spectral determination together on the left. "
                 + "Section 2 supplies connectedness and the ordinary Laplacian. The two graphs in the determination clause may have different finite vertex types. The affine clause permits the real coefficients to depend on the graph. The matrix numeral one denotes the identity matrix.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("not_degreeMatrix_master_identity_criterion", "Failure of the degree-matrix criterion",
