@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/Permutohedra/RossiBottomIntervals.
 
 *Commentary.*
 
-For n at least one, a first merge from the blockwise increasing atom that stays below the target is the deletion of a free cut rank and has both merge-label values strictly greater than the bottom label. Each available cut is good, and that cut together with the good cuts to its right gives distinct noninverted adjacent pairs. From any other atom below the target, an available descent gives a bad merge whose label is strictly below the bottom label. These calculations use rank zero at the atom.
+For n at least one, a first merge from the blockwise increasing atom that stays below the target deletes a uniquely determined free cut rank and has both merge-label values strictly greater than the bottom label. Each available cut is good, and that cut together with the good cuts to its right gives distinct noninverted adjacent pairs. From any other atom below the target, an available descent gives a bad merge whose label is strictly below the bottom label. These calculations use rank zero at the atom.
 
 ## References
 
