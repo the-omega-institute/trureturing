@@ -23,17 +23,13 @@ private def decreasingEdge : Tree := .node 1 [.node 0 []]
 private abbrev attachDetachSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => Tree)
-
 private def attachDetachActual : Realization attachDetachSignature :=
   realize attachDetachSignature (fun _ u v => attachRight u v) (fun e => nomatch e)
-
 private def attachDetachRejected : Realization attachDetachSignature :=
   realize attachDetachSignature (fun _ _ _ => .node 0 []) (fun e => nomatch e)
-
 private abbrev attachDetachArena : Arena where
   signature := attachDetachSignature
   Law r := ∀ {t u v : Tree}, detachRight t = some (u, v) → r.readout () u v = t
-
 private theorem attachDetachRejects : ¬ attachDetachArena.Law attachDetachRejected := by
   intro h
   have bad := h (t := witnessEdge) (u := .node 0 []) (v := .node 1 []) rfl
@@ -55,17 +51,13 @@ def attachDetachFamily : Registration attachDetachArena (type_of% @attachRight_d
 private abbrev detachNoneSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Unit)
     (fun _ => Tree) (fun _ => Option (Tree × Tree))
-
 private def detachNoneActual : Realization detachNoneSignature :=
   realize detachNoneSignature (fun _ _ t => detachRight t) (fun e => nomatch e)
-
 private def detachNoneRejected : Realization detachNoneSignature :=
   realize detachNoneSignature (fun _ _ _ => none) (fun e => nomatch e)
-
 private abbrev detachNoneArena : Arena where
   signature := detachNoneSignature
   Law r := ∀ {t : Tree}, (r.readout () () t = none ↔ t.children = [])
-
 private theorem detachNoneRejects : ¬ detachNoneArena.Law detachNoneRejected := by
   intro h
   have bad := (h (t := witnessEdge)).mp rfl
@@ -88,17 +80,13 @@ def detachNoneFamily : Registration detachNoneArena (type_of% @detachRight_eq_no
 private abbrev graftLabelsSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => List Nat)
-
 private def graftLabelsActual : Realization graftLabelsSignature :=
   realize graftLabelsSignature (fun _ u v => (attachRight u v).labels) (fun e => nomatch e)
-
 private def graftLabelsRejected : Realization graftLabelsSignature :=
   realize graftLabelsSignature (fun _ _ _ => []) (fun e => nomatch e)
-
 private abbrev graftLabelsArena : Arena where
   signature := graftLabelsSignature
   Law r := ∀ (u v : Tree), r.readout () u v = u.labels ++ v.labels
-
 private theorem graftLabelsRejects : ¬ graftLabelsArena.Law graftLabelsRejected := by
   intro h
   have bad := h (.node 0 []) (.node 1 [])
@@ -119,17 +107,13 @@ def graftLabelsFamily : Registration graftLabelsArena (type_of% @attachRight_lab
 private abbrev graftLeafLabelsSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => List Nat)
-
 private def graftLeafLabelsActual : Realization graftLeafLabelsSignature :=
   realize graftLeafLabelsSignature (fun _ u v => (attachRight u v).leafLabels) (fun e => nomatch e)
-
 private def graftLeafLabelsRejected : Realization graftLeafLabelsSignature :=
   realize graftLeafLabelsSignature (fun _ _ _ => []) (fun e => nomatch e)
-
 private abbrev graftLeafLabelsArena : Arena where
   signature := graftLeafLabelsSignature
   Law r := ∀ (u v : Tree), r.readout () u v = forestLeaves u.children ++ v.leafLabels
-
 private theorem graftLeafLabelsRejects : ¬ graftLeafLabelsArena.Law graftLeafLabelsRejected := by
   intro h
   have bad := h (.node 0 []) (.node 1 [])
@@ -151,17 +135,13 @@ def graftLeafLabelsFamily : Registration graftLeafLabelsArena (type_of% @attachR
 private abbrev graftDegreeSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => Nat)
-
 private def graftDegreeActual : Realization graftDegreeSignature :=
   realize graftDegreeSignature (fun _ v u => (attachRight u v).children.length) (fun e => nomatch e)
-
 private def graftDegreeRejected : Realization graftDegreeSignature :=
   realize graftDegreeSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
 private abbrev graftDegreeArena : Arena where
   signature := graftDegreeSignature
   Law r := ∀ (u v : Tree), r.readout () v u = u.children.length + 1
-
 private theorem graftDegreeRejects : ¬ graftDegreeArena.Law graftDegreeRejected := by
   intro h
   have bad := h (.node 0 []) (.node 1 [])
@@ -184,17 +164,13 @@ def graftDegreeFamily : Registration graftDegreeArena (type_of% @attachRight_roo
 private abbrev graftLeafCountSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => Nat)
-
 private def graftLeafCountActual : Realization graftLeafCountSignature :=
   realize graftLeafCountSignature (fun _ u v => (attachRight u v).leafLabels.length) (fun e => nomatch e)
-
 private def graftLeafCountRejected : Realization graftLeafCountSignature :=
   realize graftLeafCountSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
 private abbrev graftLeafCountArena : Arena where
   signature := graftLeafCountSignature
   Law r := ∀ (u v : Tree), r.readout () u v = (forestLeaves u.children).length + v.leafLabels.length
-
 private theorem graftLeafCountRejects : ¬ graftLeafCountArena.Law graftLeafCountRejected := by
   intro h
   have bad := h (.node 0 []) (.node 1 [])
@@ -216,17 +192,13 @@ def graftLeafCountFamily : Registration graftLeafCountArena (type_of% @attachRig
 private abbrev graftDepthSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => Nat)
-
 private def graftDepthActual : Realization graftDepthSignature :=
   realize graftDepthSignature (fun _ u v => (attachRight u v).lastDepth) (fun e => nomatch e)
-
 private def graftDepthRejected : Realization graftDepthSignature :=
   realize graftDepthSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
 private abbrev graftDepthArena : Arena where
   signature := graftDepthSignature
   Law r := ∀ (u v : Tree), r.readout () u v = v.lastDepth + 1
-
 private theorem graftDepthRejects : ¬ graftDepthArena.Law graftDepthRejected := by
   intro h
   have bad := h (.node 0 []) (.node 1 [])
@@ -248,17 +220,13 @@ def graftDepthFamily : Registration graftDepthArena (type_of% @attachRight_lastD
 private abbrev graftParentSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => Option Nat)
-
 private def graftParentActual : Realization graftParentSignature :=
   realize graftParentSignature (fun _ u v => (attachRight u v).lastParent) (fun e => nomatch e)
-
 private def graftParentRejected : Realization graftParentSignature :=
   realize graftParentSignature (fun _ _ _ => none) (fun e => nomatch e)
-
 private abbrev graftParentArena : Arena where
   signature := graftParentSignature
   Law r := ∀ (u v : Tree), r.readout () u v = some (v.lastParent.getD u.label)
-
 private theorem graftParentRejects : ¬ graftParentArena.Law graftParentRejected := by
   intro h
   have bad := h (.node 2 []) (.node 0 [])
@@ -281,17 +249,13 @@ def graftParentFamily : Registration graftParentArena (type_of% @attachRight_las
 private abbrev relabelLabelsSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Nat → Nat)
     (fun _ => Tree) (fun _ => List Nat)
-
 private def relabelLabelsActual : Realization relabelLabelsSignature :=
   realize relabelLabelsSignature (fun _ f t => (t.relabel f).labels) (fun e => nomatch e)
-
 private def relabelLabelsRejected : Realization relabelLabelsSignature :=
   realize relabelLabelsSignature (fun _ _ _ => []) (fun e => nomatch e)
-
 private abbrev relabelLabelsArena : Arena where
   signature := relabelLabelsSignature
   Law r := ∀ (f : Nat → Nat) (t : Tree), r.readout () f t = t.labels.map f
-
 private theorem relabelLabelsRejects : ¬ relabelLabelsArena.Law relabelLabelsRejected := by
   intro h
   have bad := h id (.node 1 [])
@@ -312,17 +276,13 @@ def relabelLabelsFamily : Registration relabelLabelsArena (type_of% @Tree.labels
 private abbrev relabelLeavesSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Nat → Nat)
     (fun _ => Tree) (fun _ => List Nat)
-
 private def relabelLeavesActual : Realization relabelLeavesSignature :=
   realize relabelLeavesSignature (fun _ f t => (t.relabel f).leafLabels) (fun e => nomatch e)
-
 private def relabelLeavesRejected : Realization relabelLeavesSignature :=
   realize relabelLeavesSignature (fun _ _ _ => []) (fun e => nomatch e)
-
 private abbrev relabelLeavesArena : Arena where
   signature := relabelLeavesSignature
   Law r := ∀ (f : Nat → Nat) (t : Tree), r.readout () f t = t.leafLabels.map f
-
 private theorem relabelLeavesRejects : ¬ relabelLeavesArena.Law relabelLeavesRejected := by
   intro h
   have bad := h id (.node 1 [])
@@ -343,17 +303,13 @@ def relabelLeavesFamily : Registration relabelLeavesArena (type_of% @Tree.leafLa
 private abbrev relabelCompSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Sigma (fun _ : Nat → Nat => Nat → Nat))
     (fun _ => Tree) (fun _ => Tree)
-
 private def relabelCompActual : Realization relabelCompSignature :=
   realize relabelCompSignature (fun _ p t => (t.relabel p.1).relabel p.2) (fun e => nomatch e)
-
 private def relabelCompRejected : Realization relabelCompSignature :=
   realize relabelCompSignature (fun _ _ _ => .node 0 []) (fun e => nomatch e)
-
 private abbrev relabelCompArena : Arena where
   signature := relabelCompSignature
   Law r := ∀ (f g : Nat → Nat) (t : Tree), r.readout () ⟨f, g⟩ t = t.relabel (g ∘ f)
-
 private theorem relabelCompRejects : ¬ relabelCompArena.Law relabelCompRejected := by
   intro h
   have bad := h id id (.node 1 [])
@@ -374,17 +330,13 @@ def relabelCompFamily : Registration relabelCompArena (type_of% @Tree.relabel_co
 private abbrev relabelEqOnSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Nat → Nat)
     (fun _ => Tree) (fun _ => Tree)
-
 private def relabelEqOnActual : Realization relabelEqOnSignature :=
   realize relabelEqOnSignature (fun _ f t => t.relabel f) (fun e => nomatch e)
-
 private def relabelEqOnRejected : Realization relabelEqOnSignature :=
   realize relabelEqOnSignature (fun _ _ _ => .node 0 []) (fun e => nomatch e)
-
 private abbrev relabelEqOnArena : Arena where
   signature := relabelEqOnSignature
   Law r := ∀ (f : Nat → Nat) (t : Tree), (∀ a ∈ t.labels, f a = a) → r.readout () f t = t
-
 private theorem relabelEqOnRejects : ¬ relabelEqOnArena.Law relabelEqOnRejected := by
   intro h
   have bad := h id (.node 1 []) (fun _ _ => rfl)
@@ -406,17 +358,13 @@ def relabelEqOnFamily : Registration relabelEqOnArena (type_of% @Tree.relabel_eq
 private abbrev relabelHeapSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Nat → Nat)
     (fun _ => Tree) (fun _ => Tree)
-
 private def relabelHeapActual : Realization relabelHeapSignature :=
   realize relabelHeapSignature (fun _ f t => t.relabel f) (fun e => nomatch e)
-
 private def relabelHeapRejected : Realization relabelHeapSignature :=
   realize relabelHeapSignature (fun _ _ _ => decreasingEdge) (fun e => nomatch e)
-
 private abbrev relabelHeapArena : Arena where
   signature := relabelHeapSignature
   Law r := ∀ (f : Nat → Nat) (t : Tree), (∀ a ∈ t.labels, ∀ b ∈ t.labels, a < b → f a < f b) → t.Heap → (r.readout () f t).Heap
-
 private theorem relabelHeapRejects : ¬ relabelHeapArena.Law relabelHeapRejected := by
   intro h
   have bad := h id (.node 0 []) (fun _ _ _ _ hlt => hlt) (by simp [Tree.Heap])
@@ -438,18 +386,14 @@ def relabelHeapFamily : Registration relabelHeapArena (type_of% @Tree.relabel_he
 private abbrev relabelIncreasingSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Nat → Nat)
     (fun _ => Tree) (fun _ => List Nat)
-
 private def relabelIncreasingActual : Realization relabelIncreasingSignature :=
   realize relabelIncreasingSignature (fun _ f t => (t.relabel f).leafLabels) (fun e => nomatch e)
-
 private def relabelIncreasingRejected : Realization relabelIncreasingSignature :=
   realize relabelIncreasingSignature (fun _ _ _ => [1, 0]) (fun e => nomatch e)
-
 private abbrev relabelIncreasingArena : Arena where
   signature := relabelIncreasingSignature
   Law r := ∀ (f : Nat → Nat) (t : Tree), (∀ a ∈ t.labels, ∀ b ∈ t.labels, a < b → f a < f b) → t.leafLabels.Pairwise (· < ·) →
     (r.readout () f t).Pairwise (· < ·)
-
 private theorem relabelIncreasingRejects : ¬ relabelIncreasingArena.Law relabelIncreasingRejected := by
   intro h
   have bad := h id (.node 0 []) (fun _ _ _ _ hlt => hlt) (by simp [Tree.leafLabels])
@@ -471,18 +415,14 @@ def relabelIncreasingFamily : Registration relabelIncreasingArena (type_of% @Tre
 private abbrev firstLeafBoundSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Unit)
     (fun _ => Tree) (fun _ => Nat)
-
 private def firstLeafBoundActual : Realization firstLeafBoundSignature :=
   realize firstLeafBoundSignature (fun _ _ t => t.firstLeaf) (fun e => nomatch e)
-
 private def firstLeafBoundRejected : Realization firstLeafBoundSignature :=
   realize firstLeafBoundSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
 private abbrev firstLeafBoundArena : Arena where
   signature := firstLeafBoundSignature
   Law r := ∀ (t : Tree), t.leafLabels.Pairwise (· < ·) → ∀ (h : Nat),
     (h ≤ r.readout () () t ↔ ∀ b ∈ t.leafLabels, h ≤ b)
-
 private theorem firstLeafBoundRejects : ¬ firstLeafBoundArena.Law firstLeafBoundRejected := by
   intro h
   have bad := h (.node 1 []) (by simp [Tree.leafLabels]) 1
@@ -504,17 +444,13 @@ def firstLeafBoundFamily : Registration firstLeafBoundArena (type_of% @Tree.firs
 private abbrev graftFirstLeafSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Tree)
     (fun _ => Tree) (fun _ => Nat)
-
 private def graftFirstLeafActual : Realization graftFirstLeafSignature :=
   realize graftFirstLeafSignature (fun _ u v => (attachRight u v).firstLeaf) (fun e => nomatch e)
-
 private def graftFirstLeafRejected : Realization graftFirstLeafSignature :=
   realize graftFirstLeafSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
 private abbrev graftFirstLeafArena : Arena where
   signature := graftFirstLeafSignature
   Law r := ∀ (u v : Tree), r.readout () u v = if u.children = [] then v.firstLeaf else u.firstLeaf
-
 private theorem graftFirstLeafRejects : ¬ graftFirstLeafArena.Law graftFirstLeafRejected := by
   intro h
   have bad := h (.node 0 []) (.node 1 [])
@@ -554,14 +490,11 @@ def attachDetachRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[1]
+    definition := none, coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 2
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 2, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -587,14 +520,11 @@ def detachNoneRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[]
+    definition := none, coordinates := #[]
     readouts := #[{
       path := #["body", "fn", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -620,14 +550,11 @@ def graftLabelsRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -653,14 +580,11 @@ def graftLeafLabelsRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -686,14 +610,11 @@ def graftDegreeRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[1]
+    definition := none, coordinates := #[1]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg", "arg", "fn", "arg"]
-      booleanPredicate := false }] }
+      stateBinder := 0, functionOperand := false
+      stateOperand := some #["arg", "arg", "fn", "arg"], booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -719,14 +640,11 @@ def graftLeafCountRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -752,14 +670,11 @@ def graftDepthRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -785,14 +700,11 @@ def graftParentRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -818,14 +730,11 @@ def relabelLabelsRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -851,14 +760,11 @@ def relabelLeavesRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -884,14 +790,11 @@ def relabelCompRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0, 1]
+    definition := none, coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "fn", "arg"]
-      stateBinder := 2
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 2, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -917,14 +820,11 @@ def relabelEqOnRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -950,14 +850,11 @@ def relabelHeapRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -983,14 +880,11 @@ def relabelIncreasingRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -1016,14 +910,11 @@ def firstLeafBoundRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[]
+    definition := none, coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "fn", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 0, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -1049,14 +940,11 @@ def graftFirstLeafRegistration :
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Permutation.LinFu.Callan.TreeGrafting
-    definition := none
-    coordinates := #[0]
+    definition := none, coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
+      stateBinder := 1, functionOperand := false
+      stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
