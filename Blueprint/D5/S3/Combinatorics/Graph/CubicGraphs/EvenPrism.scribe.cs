@@ -22,6 +22,6 @@ internal sealed class EvenPrismDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("base-adj-iff-unique-external"), DeclarationHandle.Create(Owner + "base_adj_iff_unique_external"),
                 H("Base edges and replacement joins"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For a base adjacency between opposite parts, a unique vertex in the relevant fiber is adjacent to the untouched endpoint, and conversely. This holds for every choice of selected vertices and every assignment of ports."))),
+                Blocks(Paragraph(Text("For any base parts, with decidable equality on the part being replaced, a base adjacency across the parts is equivalent to a unique vertex in its fiber being adjacent to the outside endpoint. This holds for every selection and port assignment."))),
                 DescribeRole.Theorem)), []));
 }

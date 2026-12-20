@@ -254,7 +254,7 @@ def lift {inside : ∀ x, SimpleGraph (B x)} {port : ∀ x, B x → Y → Prop}
 /-- The lift is a perfect matching exactly when the local matchings expose their joining vertices. -/
 theorem lift_isPerfectMatching {inside : ∀ x, SimpleGraph (B x)}
     {port : ∀ x, B x → Y → Prop} (f : X ≃ Y) (p : ∀ x, B x)
-    (hp : ∀ x, port x (p x) (f x)) (L : ∀ x, (inside x).Subgraph)
+    (hp : ∀ x, port x (p x) (f x)) (L : ∀ x, (inside x).Subgraph) :
     (lift f p hp L).IsPerfectMatching ↔ ∀ x, NearPerfect (L x) (p x) := by
   constructor
   · intro hM x
@@ -599,9 +599,10 @@ private theorem candidate_ports :
     ∃ i : Fin 6, s(v,w) ∈ candidates i
   decide
 
-/-- The Petersen triple union has 5, 9, or 12 edges according to the number of distinct matching edge sets. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
+-- The finite calculation checks all ordered triples of the six candidates.
+/-- The Petersen triple union has 5, 9, or 12 edges according to the number of distinct matching edge sets. -/
 theorem triple_union_card (A B C : graph.Subgraph)
     (hA : A.IsPerfectMatching) (hB : B.IsPerfectMatching) (hC : C.IsPerfectMatching) :
     (tripleUnion A B C).card =
