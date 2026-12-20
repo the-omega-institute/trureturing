@@ -10,6 +10,7 @@ module
 
 public import D5.S3.Combinatorics.Graph.HoffmanLondon.PathFour
 public import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.SetTheory.Cardinal.NatCard
 
 @[expose] public section
 
@@ -116,5 +117,154 @@ private theorem independentCount_leaf {V : Type u} [Finite V] {G : SimpleGraph V
     change (x ≠ v ∧ ¬G.Adj v x) ↔ (x ≠ v ∧ x ≠ w)
     rw [hx]
   rw [independentCount_recurrence G v, h]
+
+private theorem card_deleteOne {V : Type u} [Finite V] (v : V) :
+    Nat.card (deleteOne v) + 1 = Nat.card V := by
+  change ({v} : Set V)ᶜ.ncard + 1 = Nat.card V
+  simpa only [Set.ncard_singleton] using Set.ncard_compl_add_ncard ({v} : Set V)
+
+private theorem card_deleteTwo {V : Type u} [Finite V] {v w : V} (h : v ≠ w) :
+    Nat.card (deleteTwo v w) + 2 = Nat.card V := by
+  have he : deleteTwo v w = ({v, w} : Set V)ᶜ := by
+    ext x
+    change (x ≠ v ∧ x ≠ w) ↔ x ∉ ({v, w} : Set V)
+    simp
+  rw [he, Nat.card_coe_set_eq]
+  simpa only [Set.ncard_pair h] using Set.ncard_compl_add_ncard ({v, w} : Set V)
+
+private theorem independentCount_small {V : Type u} [Finite V] {G : SimpleGraph V}
+    (h : Nat.card V ≤ 1) : independentCount G = Nat.fib (Nat.card V + 2) := by
+  classical
+  have : Subsingleton V := Finite.card_le_one_iff_subsingleton.mp h
+  let e : IndependentSets G ≃ Set V :=
+    Equiv.subtypeUnivEquiv fun _ _ _ _ _ hxy => (hxy (Subsingleton.elim _ _)).elim
+  let := Fintype.ofFinite V
+  have hc : independentCount G = 2 ^ Nat.card V := by
+    rw [independentCount, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_set,
+      Nat.card_eq_fintype_card]
+  rcases (show Nat.card V = 0 ∨ Nat.card V = 1 by omega) with he | he <;>
+    rw [hc, he] <;> decide
+
+private theorem exists_isolate_or_leaf {V : Type u} [Finite V] [Nonempty V]
+    {G : SimpleGraph V} (h : G.IsAcyclic) :
+    (∃ v, ∀ x, ¬G.Adj v x) ∨ (∃ v w, G.Adj v w ∧ ∀ x, G.Adj v x → x = w) := by
+  classical
+  by_cases hi : ∃ v, ∀ x, ¬G.Adj v x
+  · exact Or.inl hi
+  push Not at hi
+  let v : V := Classical.choice inferInstance
+  obtain ⟨w, hw⟩ := hi v
+  let C := G.connectedComponentMk v
+  have hvC : v ∈ C.supp := rfl
+  let vC : C := ⟨v, hvC⟩
+  let wC : C := ⟨w, C.mem_supp_of_adj_mem_supp hvC hw⟩
+  have : Nontrivial C := ⟨⟨vC, wC, fun he => hw.ne (congrArg Subtype.val he)⟩⟩
+  let := Fintype.ofFinite C
+  have ht : C.toSimpleGraph.IsTree := ⟨C.connected_toSimpleGraph, h.induce _⟩
+  obtain ⟨a, ha⟩ := ht.exists_vert_degree_one_of_nontrivial
+  obtain ⟨b, hab, hb⟩ := degree_eq_one_iff_existsUnique_adj.mp ha
+  exact Or.inr ⟨a.val, b.val, hab, fun x hx =>
+    congrArg Subtype.val (hb ⟨x, C.mem_supp_of_adj_mem_supp a.property hx⟩ hx)⟩
+
+private abbrev HasAtMostTwoNeighbors {V : Type u} (G : SimpleGraph V) : Prop :=
+  ∀ ⦃v a b c⦄, G.Adj v a → G.Adj v b → G.Adj v c → a = b ∨ a = c ∨ b = c
+
+private theorem neighbors_eq_of_preconnected_delete {V : Type u} {G : SimpleGraph V}
+    (ha : G.IsAcyclic) {v w a b : V} (h : (G.induce (deleteTwo v w)).Preconnected)
+    (hwa : G.Adj w a) (hwb : G.Adj w b) (hav : a ≠ v) (hbv : b ≠ v) : a = b := by
+  by_contra hab
+  let D := G.deleteEdges {s(w, a)}
+  let f : G.induce (deleteTwo v w) →g D :=
+    ⟨Subtype.val, fun {x y} hxy => by
+      refine deleteEdges_adj.mpr ⟨hxy, ?_⟩
+      simp [x.property.2, y.property.2]⟩
+  have hwb' : D.Adj w b := deleteEdges_adj.mpr ⟨hwb, by
+    simp [Ne.symm hab, hwa.ne]⟩
+  have hba : D.Reachable b a :=
+    (h ⟨b, hbv, hwb.ne.symm⟩ ⟨a, hav, hwa.ne.symm⟩).map f
+  exact (isAcyclic_iff_forall_adj_isBridge.mp ha hwa) (hwb'.reachable.trans hba)
+
+private theorem preconnected_of_delete_leaf {V : Type u} {G : SimpleGraph V}
+    {v w : V} (hvw : G.Adj v w) (h : (G.induce (deleteOne v)).Preconnected) :
+    G.Preconnected := by
+  have hr (x : V) : G.Reachable w x := by
+    by_cases hx : x = v
+    · subst x
+      exact hvw.symm.reachable
+    · exact (h ⟨w, hvw.ne.symm⟩ ⟨x, hx⟩).map (Embedding.induce _).toHom
+  exact fun a b => (hr a).symm.trans (hr b)
+
+private theorem atMostTwoNeighbors_of_delete_leaf {V : Type u} {G : SimpleGraph V}
+    (ha : G.IsAcyclic) {v w : V} (hvw : G.Adj v w)
+    (hv : ∀ x, G.Adj v x → x = w)
+    (h₁ : HasAtMostTwoNeighbors (G.induce (deleteOne v)))
+    (h₂ : (G.induce (deleteTwo v w)).Preconnected) : HasAtMostTwoNeighbors G := by
+  intro z a b c hza hzb hzc
+  by_cases hz : z = v
+  · subst z
+    exact Or.inl ((hv a hza).trans (hv b hzb).symm)
+  by_cases hzw : z = w
+  · subst z
+    have he {x y : V} (hx : G.Adj w x) (hy : G.Adj w y) (hxv : x ≠ v) (hyv : y ≠ v) :=
+      neighbors_eq_of_preconnected_delete ha h₂ hx hy hxv hyv
+    by_cases hav : a = v
+    · by_cases hbv : b = v
+      · exact Or.inl (hav.trans hbv.symm)
+      · by_cases hcv : c = v
+        · exact Or.inr (Or.inl (hav.trans hcv.symm))
+        · exact Or.inr (Or.inr (he hzb hzc hbv hcv))
+    · by_cases hbv : b = v
+      · by_cases hcv : c = v
+        · exact Or.inr (Or.inr (hbv.trans hcv.symm))
+        · exact Or.inr (Or.inl (he hza hzc hav hcv))
+      · exact Or.inl (he hza hzb hav hbv)
+  · have hne {x : V} (hx : G.Adj z x) : x ≠ v := by
+      rintro rfl
+      exact hzw (hv z hx.symm)
+    have hor := h₁ (v := ⟨z, hz⟩) (a := ⟨a, hne hza⟩) (b := ⟨b, hne hzb⟩)
+      (c := ⟨c, hne hzc⟩) hza hzb hzc
+    exact hor.imp (congrArg Subtype.val) (Or.imp (congrArg Subtype.val) (congrArg Subtype.val))
+
+private theorem forest_independentCount {V : Type u} [Finite V] {G : SimpleGraph V}
+    (ha : G.IsAcyclic) :
+    Nat.fib (Nat.card V + 2) ≤ independentCount G ∧
+      (independentCount G = Nat.fib (Nat.card V + 2) →
+        G.Preconnected ∧ HasAtMostTwoNeighbors G) := by
+  generalize hn : Nat.card V = n
+  induction n using Nat.strong_induction_on generalizing V with
+  | h n ih =>
+    by_cases hn₁ : n ≤ 1
+    · have hs : Nat.card V ≤ 1 := hn ▸ hn₁
+      have : Subsingleton V := Finite.card_le_one_iff_subsingleton.mp hs
+      refine ⟨?_, fun _ =>
+        ⟨fun a b => (Subsingleton.elim a b) ▸ Reachable.rfl,
+          fun {_ a b _} _ _ _ => Or.inl (Subsingleton.elim a b)⟩⟩
+      rw [← hn, independentCount_small hs]
+    have : Nonempty V := (Nat.card_ne_zero.mp (by omega)).1
+    rcases exists_isolate_or_leaf ha with ⟨v, hv⟩ | ⟨v, w, hvw, hv⟩
+    · have h₁ := card_deleteOne v
+      obtain ⟨hl, _⟩ := ih _ (by omega) (ha.induce (deleteOne v)) rfl
+      have hlt : Nat.fib (n + 2) < independentCount G := by
+        rw [independentCount_isolate hv, Nat.fib_add_two]
+        have hidx : Nat.card (deleteOne v) + 2 = n + 1 := by omega
+        rw [hidx] at hl
+        have hf := Nat.fib_lt_fib_succ (n := n) (by omega)
+        omega
+      exact ⟨hlt.le, fun he => (Nat.ne_of_lt hlt he.symm).elim⟩
+    · have h₁ := card_deleteOne v
+      have h₂ := card_deleteTwo hvw.ne
+      obtain ⟨hl₁, he₁⟩ := ih _ (by omega) (ha.induce (deleteOne v)) rfl
+      obtain ⟨hl₂, he₂⟩ := ih _ (by omega) (ha.induce (deleteTwo v w)) rfl
+      have idx₁ : Nat.card (deleteOne v) + 2 = n + 1 := by omega
+      have idx₂ : Nat.card (deleteTwo v w) + 2 = n := by omega
+      rw [idx₁] at hl₁ he₁
+      rw [idx₂] at hl₂ he₂
+      have hc := independentCount_leaf hvw hv
+      rw [Nat.fib_add_two]
+      refine ⟨by omega, fun he => ?_⟩
+      obtain ⟨hp₁, hd₁⟩ := he₁ (by omega)
+      obtain ⟨hp₂, _⟩ := he₂ (by omega)
+      exact ⟨preconnected_of_delete_leaf hvw hp₁,
+        atMostTwoNeighbors_of_delete_leaf ha hvw hv hd₁ hp₂⟩
 
 end D5.S3.Combinatorics.Graph.HoffmanLondon
