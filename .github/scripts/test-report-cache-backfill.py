@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
@@ -17,6 +18,18 @@ import report_cache_backfill as job
 
 
 class ReportCheckoutTests(unittest.TestCase):
+    def test_seed_selects_the_pinned_publisher_or_the_archive(self):
+        import lean_module_cache
+        scripts = Path(__file__).resolve().parent
+        readers = Path(lean_module_cache.__file__).resolve().parent
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (scripts, readers))))
+        command = "import restore_report_progress as seed; print(seed.checkout_targets.__module__)"
+        for publisher, expected in (("/publisher", "report_progress_units"), ("", "lean_module_cache")):
+            with self.subTest(publisher=publisher):
+                env["TRURETURING_REPORT_TARGETS"] = publisher
+                result = subprocess.check_output([sys.executable, "-B", "-c", command], env=env, text=True)
+                self.assertEqual(result.strip(), expected)
+
     def test_content_delta_uses_pinned_scribe_or_historical_archive(self):
         plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
         paths = b"Blueprint/Updated path.md\0D5/Changed.lean\0"
