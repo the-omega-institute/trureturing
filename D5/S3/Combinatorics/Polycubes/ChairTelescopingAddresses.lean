@@ -6,6 +6,7 @@
    utility: none
    digest: Nested bare-chair subdivision gives a unique finite voxel address. -/
 
+import D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves.CubeBitMoves
 import D5.S3.Combinatorics.Polycubes.BareChair
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fin.Basic
@@ -29,80 +30,12 @@ def octant (half : ℤ) (p : Point) : Digit :=
 def cell (half : ℤ) (notch : Digit) (p : Point) : Prop :=
   inBox (2 * half) p ∧ octant half p ≠ notch
 
-def centered (quarter : ℤ) (p : Point) : Prop :=
-  ∀ i, quarter ≤ p i ∧ p i < 3 * quarter
-
 def step (notch digit : Digit) : Digit :=
   if digit = notch then notch else fun i => !(digit i)
 
 def place (quarter : ℤ) (notch digit : Digit) (u : Point) : Point :=
   if digit = notch then fun i => quarter + u i
   else fun i => (if digit i then 2 * quarter else 0) + u i
-
-private theorem translated_center (quarter : ℤ) (u : Point) :
-    centered quarter (fun i => quarter + u i) ↔ inBox (2 * quarter) u := by
-  constructor <;> intro h i <;> specialize h i <;> dsimp at h ⊢ <;> omega
-
-private theorem center_octant (quarter : ℤ) (u : Point) :
-    octant (2 * quarter) (fun i => quarter + u i) = octant quarter u := by
-  funext i
-  unfold octant
-  congr 1
-  exact propext (by dsimp; omega)
-
-private theorem outer_octant {quarter : ℤ} {u : Point} (digit : Digit)
-    (h : inBox (2 * quarter) u) :
-    octant (2 * quarter) (fun i => (if digit i then 2 * quarter else 0) + u i) = digit := by
-  funext i
-  have hui := h i
-  unfold octant
-  cases hd : digit i <;> simp [hd] <;> omega
-
-private theorem outer_center_iff {quarter : ℤ} {u : Point} (digit : Digit)
-    (h : inBox (2 * quarter) u) :
-    centered quarter (fun i => (if digit i then 2 * quarter else 0) + u i) ↔
-      octant quarter u = fun i => !(digit i) := by
-  constructor
-  · intro hm
-    funext i
-    have hmi := hm i
-    have hui := h i
-    unfold octant
-    cases hd : digit i <;> simp [hd] at hmi ⊢ <;> omega
-  · intro hm i
-    have hmi := congrFun hm i
-    have hui := h i
-    unfold octant at hmi
-    cases hd : digit i <;> simp [hd] at hmi ⊢ <;> omega
-
-/-- Every local child point gives a point in the parent, with the advertised owner test. -/
-private theorem placed_child {quarter : ℤ} (notch digit : Digit)
-    (u : Point) (hu : cell quarter (step notch digit) u) :
-    cell (2 * quarter) notch (place quarter notch digit u) ∧
-      (centered quarter (place quarter notch digit u) ↔ digit = notch) ∧
-      (digit ≠ notch → octant (2 * quarter) (place quarter notch digit u) = digit) := by
-  rcases hu with ⟨inside, allowed⟩
-  by_cases same : digit = notch
-  · simp only [step, place, ite_eq_left same] at allowed ⊢
-    refine ⟨⟨?_, ?_⟩, ⟨fun _ => same, fun _ => (translated_center quarter u).2 inside⟩,
-      fun h => (h same).elim⟩
-    · intro i
-      have hi := inside i
-      dsimp
-      omega
-    · rw [center_octant]
-      exact allowed
-  · simp only [step, place, ite_eq_right same] at allowed ⊢
-    have hot := outer_octant digit inside
-    refine ⟨⟨?_, hot.trans_ne same⟩, ?_, fun _ => hot⟩
-    · intro i
-      have hi := inside i
-      cases hd : digit i <;> simp [hd] <;> omega
-    · constructor
-      · intro hmid
-        exact (allowed ((outer_center_iff digit inside).1 hmid)).elim
-      · intro contradiction
-        exact (same contradiction).elim
 
 def tuple (p : Point) : ℤ × ℤ × ℤ := (p 0, p 1, p 2)
 
@@ -216,6 +149,14 @@ private theorem orient_place (q : ℤ) (notch digit : Digit) (u : Point) :
     · apply Prod.ext
       · simpa only [Prod.snd, Prod.fst, ite_not] using relabel_axis (notch 1) (digit 1) q (u 1)
       · simpa only [Prod.snd, ite_not] using relabel_axis (notch 2) (digit 2) q (u 2)
+
+private theorem placed_child {q : ℤ} (notch digit : Digit) (u : Point)
+    (hu : cell q (step notch digit) u) : cell (2 * q) notch (place q notch digit u) := by
+  apply (orient_mem (2 * q) notch _).mpr
+  rw [show 2 * (2 * q) = 4 * q by omega, orient_place]
+  exact BareChair.child_contained q
+    (digitCode (relabel notch digit), tuple (orient (2 * q) (step notch digit) u))
+    ((orient_mem q (step notch digit) u).mp hu)
 
 private theorem tuple_injective : Function.Injective tuple := by
   intro p q eq
@@ -364,7 +305,7 @@ private theorem decode_mem : ∀ (n : ℕ) (notch : Digit) (path : Digits n),
       · simpa only [leafPoint_octant, valid] using h
   | n + 1, notch, path, h => by
       rw [decode, Int.pow_succ']
-      exact (placed_child notch (path 0) _ (decode_mem n _ (tail path) h)).1
+      exact placed_child notch (path 0) _ (decode_mem n _ (tail path) h)
 
 /-- The exact translation and local-orientation recursion gives each chair point one valid word. -/
 private theorem unique_word : ∀ (n : ℕ) (notch : Digit) (p : Point),
@@ -577,22 +518,18 @@ def addressBit (k : Fin 20) (i : Fin 3) : Fin 60 :=
 def payloadBit (path : Path) (j : Fin 60) : Bool :=
   path ⟨19 - j.val / 3, by omega⟩ ⟨j.val % 3, by omega⟩
 
-def packPayload (path : Path) : BitVec 60 :=
-  (BitVec.ofBoolListLE (List.ofFn (payloadBit path))).cast List.length_ofFn
+open D5.S3.Combinatorics.Graph.HypercubeCritical (cubeBitVec)
 
-private theorem get_pack (path : Path) (j : Nat) (hj : j < 60) :
-    (packPayload path)[j] = payloadBit path ⟨j,hj⟩ := by
-  rw [packPayload, ← BitVec.getLsbD_eq_getElem, BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE]
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa using hj)]
-  simp only [Option.getD_some]
-  exact List.getElem_ofFn _
+def packPayload (path : Path) : BitVec 60 :=
+  (cubeBitVec 60).symm (payloadBit path)
 
 def unpackPayload (payload : BitVec 60) : Path :=
-  fun k i => payload[(addressBit k i).val]
+  fun k i => cubeBitVec 60 payload (addressBit k i)
 
-private theorem get_packPayload (path : Path) (k : Fin 20) (i : Fin 3) :
-    (packPayload path)[(addressBit k i).val] = path k i := by
-  rw [get_pack]
+private theorem unpack_pack (path : Path) : unpackPayload (packPayload path) = path := by
+  funext k i
+  unfold unpackPayload packPayload
+  rw [Equiv.apply_symm_apply]
   unfold payloadBit
   have hk : (⟨19 - (addressBit k i).val / 3, by
       have := (addressBit k i).isLt
@@ -606,18 +543,16 @@ private theorem get_packPayload (path : Path) (k : Fin 20) (i : Fin 3) :
     omega
   simp only [hk, hi]
 
-private theorem unpack_pack (path : Path) : unpackPayload (packPayload path) = path := by
-  funext k i
-  exact get_packPayload path k i
-
 private theorem pack_unpack (payload : BitVec 60) : packPayload (unpackPayload payload) = payload := by
-  apply BitVec.eq_of_getElem_eq
-  intro j hj
-  rw [get_pack]
-  unfold payloadBit
-  unfold unpackPayload addressBit
-  have index : 3 * (19 - (19 - j / 3)) + j % 3 = j := by omega
-  simp [index]
+  apply (cubeBitVec 60).injective
+  unfold packPayload
+  rw [Equiv.apply_symm_apply]
+  funext j
+  change cubeBitVec 60 payload _ = cubeBitVec 60 payload j
+  apply congrArg (cubeBitVec 60 payload)
+  apply Fin.ext
+  change 3 * (19 - (19 - j.val / 3)) + j.val % 3 = j.val
+  omega
 
 def address (header : BitVec 4) (path : Path) : BitVec 64 :=
   header ++ packPayload path
@@ -647,7 +582,7 @@ def decodeAddress (word : BitVec 64) : Point :=
 private theorem decodeAddress_mem (word : BitVec 64) : inBox (2 ^ 20) (decodeAddress word) :=
   cubeDecode_mem 19 (unpackPayload (word.extractLsb' 0 60))
 
-theorem unique_address (header : BitVec 4) (p : Point) (hp : inBox (2 ^ 20) p) :
+private theorem unique_address_of_mem (header : BitVec 4) (p : Point) (hp : inBox (2 ^ 20) p) :
     ∃! word : BitVec 64, word.extractLsb' 60 4 = header ∧ decodeAddress word = p := by
   obtain ⟨path, hpath, unique⟩ := cube_unique_word 19 p hp
   let word := ChairTelescopingAddresses.Packing.address header path
@@ -661,5 +596,13 @@ theorem unique_address (header : BitVec 4) (p : Point) (hp : inBox (2 ^ 20) p) :
           (unpackPayload (other.extractLsb' 0 60)) :=
         (ChairTelescopingAddresses.Packing.address_pack other).symm
       _ = word := by rw [hh, he]
+
+/-- A fixed header gives exactly one address for each point in the cube. -/
+theorem unique_address (header : BitVec 4) (p : Point) :
+    inBox (2 ^ 20) p ↔
+      ∃! word : BitVec 64, word.extractLsb' 60 4 = header ∧ decodeAddress word = p :=
+  ⟨unique_address_of_mem header p, by
+    rintro ⟨word, ⟨_, rfl⟩, _⟩
+    exact decodeAddress_mem word⟩
 
 end ChairTelescopingAddresses

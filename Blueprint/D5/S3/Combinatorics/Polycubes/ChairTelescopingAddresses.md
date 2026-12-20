@@ -6,7 +6,7 @@ Twenty levels of bare-chair subdivision and corner telescoping give a unique vox
 
 **Theorem 1.1 (A unique 64-bit word for every voxel at fixed header).**
 
-$$\forall (h : \operatorname{BitVec}\left(4\right)), \forall (p : \operatorname{Fin}\left(3\right) \to \mathbb{Z}), \operatorname{inBox}\left(2^{20}, p\right) \Rightarrow \operatorname{ExistsUnique}\left(((w : \operatorname{BitVec}\left(64\right)) \mapsto \operatorname{extractLsbPrime}\left(w, 60, 4\right) = h \land \operatorname{decodeAddress}\left(w\right) = p)\right)$$
+$$\forall (h : \operatorname{BitVec}\left(4\right)), \forall (p : \operatorname{Fin}\left(3\right) \to \mathbb{Z}), \operatorname{inBox}\left(2^{20}, p\right) \Leftrightarrow \operatorname{ExistsUnique}\left(((w : \operatorname{BitVec}\left(64\right)) \mapsto \operatorname{extractLsbPrime}\left(w, 60, 4\right) = h \land \operatorname{decodeAddress}\left(w\right) = p)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ChairTelescopingAddresses.unique_address` (`✓ std3`). ∎
 

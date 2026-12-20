@@ -15,7 +15,7 @@ abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature Unit
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (header : BitVec 4) (p : Point), inBox (2 ^ 20) p →
+  Law R := ∀ (header : BitVec 4) (p : Point), inBox (2 ^ 20) p ↔
     ∃! word : BitVec 64,
       word.extractLsb' 60 4 = header ∧ R.readout () () word = p
 
@@ -31,7 +31,7 @@ private theorem erased_fails : ¬ arena.Law erased := by
   have hp : inBox (2 ^ 20) p := by
     intro i
     by_cases hi : i = 0 <;> simp [p, hi]
-  obtain ⟨word, ⟨_, hword⟩, _⟩ := h 0 p hp
+  obtain ⟨word, ⟨_, hword⟩, _⟩ := (h 0 p).mp hp
   have hcoord := congrFun hword 0
   change (0 : ℤ) = p 0 at hcoord
   simp [p] at hcoord
@@ -52,8 +52,8 @@ def family : Registration arena (type_of% unique_address) where
     have hone : inBox (2 ^ 20) one := by
       intro i
       by_cases hi : i = 0 <;> simp [one, hi]
-    obtain ⟨wzero, hzero_w, _⟩ := unique_address 0 zero hzero
-    obtain ⟨wone, hone_w, _⟩ := unique_address 0 one hone
+    obtain ⟨wzero, hzero_w, _⟩ := (unique_address 0 zero).mp hzero
+    obtain ⟨wone, hone_w, _⟩ := (unique_address 0 one).mp hone
     refine ⟨(), wzero, wone, ?_⟩
     intro hread
     have hzero_read : decodeAddress wzero = zero := hzero_w.2
@@ -86,8 +86,8 @@ noncomputable def audit :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "arg", "body", "arg", "fn", "arg"],
-      stateBinder := 3,
+      path := #["body", "body", "arg", "arg", "body", "arg", "fn", "arg"],
+      stateBinder := 2,
       functionOperand := false,
       stateOperand := none,
       booleanPredicate := false }] }

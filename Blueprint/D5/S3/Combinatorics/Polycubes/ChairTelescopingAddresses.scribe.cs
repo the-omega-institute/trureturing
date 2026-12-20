@@ -33,7 +33,7 @@ internal sealed class ChairTelescopingAddressesDocument : IScribeDocumentDefinit
         Formula unique = Call("ExistsUnique", Group(Seq(Bind(w, Call("BitVec", Seq(D(6), D(4)))),
             Sp, Mapsto, Sp, new Formula.Logic(highBits, FormulaLogicOperator.And, decoded))));
         return All(h, Call("BitVec", D(4)), All(p, points,
-            new Formula.Logic(inBox, FormulaLogicOperator.Implies, unique)));
+            new Formula.Logic(inBox, FormulaLogicOperator.Iff, unique)));
     }
 
     private static Formula Call(string name, params Formula[] arguments) =>
