@@ -19,7 +19,8 @@
     ".chrono-harness/bin/chrono-harness",
     "check"
   ],
-  "profile": ".chrono-harness/ci/check.json",
+  "profile": ".chrono-harness/config.json",
+  "initial_profile": ".chrono-harness/ci/check.json",
   "inputs": {
     "local": {
       "operation": "prepare.check.local",
@@ -68,7 +69,7 @@
   "report_path": ".chrono-harness/state/collection/check.json",
   "collection_limits": {
     "manifest_bytes": 8388608,
-    "report_bytes": 8388608
+    "report_bytes": 67108864
   }
 },
   "facts_git": {"tool": "git"},
