@@ -23,77 +23,39 @@ namespace SphericalCoordinateCounts
 
 open SphericalCoordinateFaces
 
-private theorem signed_zero (b : Bool) : signed b 0 = 0 := by
-  cases b <;> simp [signed]
-
-private theorem signed_self (b : Bool) : signed b (signed b 1) = 1 := by
-  cases b <;> norm_num [signed]
-
-private theorem sign_forced (b c : Bool) (h : 0 ≤ signed b (signed c 1)) : b = c := by
-  cases b <;> cases c
-  · rfl
-  · exfalso
-    exact (by norm_num : ¬ (0 : ℝ) ≤ -1) h
-  · exfalso
-    exact (by norm_num : ¬ (0 : ℝ) ≤ -1) h
-  · rfl
-
-/-- Distinct sign assignments give distinct chamber point sets. -/
-private theorem chamber_injective {ι : Type*} [Fintype ι] [DecidableEq ι] :
+/-- A wall containing a specified axis detects that axis's chamber sign. -/
+private theorem chamber_injective {ι : Type*} [Fintype ι] [DecidableEq ι] [Nontrivial ι] :
     Function.Injective (chamber : (ι → Bool) → Set (V ι)) := by
   intro s t same
   funext i
-  let x : V ι := EuclideanSpace.single i (signed (s i) 1)
-  have hx : x ∈ chamber s := by
-    refine ⟨?_, ?_⟩
-    · rw [show x = EuclideanSpace.single i (signed (s i) 1) by rfl, PiLp.norm_single]
-      cases s i <;> norm_num [signed]
-    · intro j
-      by_cases h : j = i
-      · subst j
-        simp [x, signed_self]
-      · simp [x, h, signed_zero]
-  rw [same] at hx
-  have h := hx.2 i
-  simp only [x, PiLp.single_apply] at h
-  exact (sign_forced _ _ h).symm
+  obtain ⟨k, hk⟩ := exists_ne i
+  let a : {j // j ≠ k} → Bool := fun j => s j
+  have hs : wall k a ⊆ chamber s := (wall_sub_chamber_iff k a s).mpr (fun _ => rfl)
+  rw [same] at hs
+  exact (wall_sub_chamber_iff k a t).mp hs ⟨i, hk.symm⟩
 
-/-- A unit vector on a retained axis distinguishes walls with different omitted axes. -/
+/-- Each wall is determined by the chamber signs it fixes. -/
 private theorem geometric_wall_injective {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Function.Injective (fun q : Σ i : ι, ({j // j ≠ i} → Bool) => wall q.1 q.2) := by
   rintro ⟨i, a⟩ ⟨k, b⟩ same
   change wall i a = wall k b at same
+  let split := Equiv.funSplitAt i Bool
+  have restrict (c : Bool) (j : {j // j ≠ i}) : split.symm (c, a) j = a j :=
+    congrFun (congrArg Prod.snd (split.apply_symm_apply (c, a))) j
+  have contains (c : Bool) : wall k b ⊆ chamber (split.symm (c, a)) := by
+    rw [← same]
+    exact (wall_sub_chamber_iff i a _).mpr (fun j => (restrict c j).symm)
   by_cases eq : i = k
   · subst k
-    let s := (Equiv.funSplitAt i Bool).symm (true, a)
-    have hw : wall i a ⊆ chamber s :=
-      (wall_sub_chamber_iff i a s).mpr (fun j => by
-        have ha := congrFun (congrArg Prod.snd ((Equiv.funSplitAt i Bool).apply_symm_apply (true, a))) j
-        exact ha.symm)
-    rw [same] at hw
-    have bEq := (wall_sub_chamber_iff i b s).mp hw
-    have ha j := congrFun (congrArg Prod.snd
-      ((Equiv.funSplitAt i Bool).apply_symm_apply (true, a))) j
-    have ab : a = b := funext (fun j => (ha j).symm.trans (bEq j).symm)
+    have hb := (wall_sub_chamber_iff i b _).mp (contains true)
+    have ab : a = b := funext (fun j => (restrict true j).symm.trans (hb j).symm)
     cases ab
     rfl
-  · let x : V ι := EuclideanSpace.single k (signed (a ⟨k, Ne.symm eq⟩) 1)
-    have hx : x ∈ wall i a := by
-      refine ⟨?_, ?_, ?_⟩
-      · rw [show x = EuclideanSpace.single k (signed (a ⟨k, Ne.symm eq⟩) 1) by rfl,
-          PiLp.norm_single]
-        cases a ⟨k, Ne.symm eq⟩ <;> norm_num [signed]
-      · simp [x, eq]
-      · intro j
-        by_cases hj : j = ⟨k, Ne.symm eq⟩
-        · subst j
-          simp [x, signed_self]
-        · have jv : (j : ι) ≠ k := fun h => hj (Subtype.ext h)
-          simp [x, jv, signed_zero]
-    rw [same] at hx
-    have zero : x k = 0 := hx.2.1
-    cases hb : a ⟨k, Ne.symm eq⟩ <;> norm_num [x, signed, hb] at zero
-
+  · have atOmitted (c : Bool) : split.symm (c, a) i = c :=
+      congrArg Prod.fst (split.apply_symm_apply (c, a))
+    have force (c : Bool) : b ⟨i, eq⟩ = c :=
+      ((wall_sub_chamber_iff k b _).mp (contains c) ⟨i, eq⟩).trans (atOmitted c)
+    exact Bool.noConfusion ((force true).symm.trans (force false))
 
 /-- The three-coordinate sphere has eight closed chamber sets and twelve closed wall sets. -/
 theorem chamber_wall_counts :
