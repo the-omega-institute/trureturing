@@ -18,14 +18,15 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+if not os.environ.get("TRURETURING_REPORT_TARGETS"):
+    sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure
 from lean_cache import publication_mathlib
 from lean_cache_release import remaining
 import lean_module_cache as transport
 from lean_module_cache import (
-    REPORT_READ_ERRORS, SCHEMA, checkout_targets, restore as restore_scoped,
+    REPORT_READ_ERRORS, SCHEMA, restore as restore_scoped,
     shard_fingerprint, validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
@@ -33,6 +34,10 @@ import lean_module_shards
 from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
 from lean_release_index import valid_digest
 from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, _archive_checks, first_parents
+if os.environ.get("TRURETURING_REPORT_TARGETS"):
+    from report_progress_units import checkout_targets
+else:
+    from lean_module_cache import checkout_targets
 
 
 PROGRESS_SCHEMA = "report-progress-v1"
