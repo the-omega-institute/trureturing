@@ -26,8 +26,8 @@
     {
       "id": "projects",
       "executable": ".chrono-harness/bin/chrono-judge-projects",
-      "version": "0.1.29",
-      "sha256": "90977900e36f4e076aab0f632adcb783e7fd730e7c0bcd8829dc8a26a2708936",
+      "version": "0.1.30",
+      "sha256": "b0380e25179f71e68cc09750db92cc5a00fc3f788d3af2c1193ef0fd86fe1f35",
       "argv": ["--protocol", "chrono-judge/v1"],
       "selector": "every-delta",
       "modes": ["evaluate"],
@@ -66,8 +66,8 @@
     {
       "id": "workflow",
       "executable": ".chrono-harness/bin/chrono-judge-workflow",
-      "version": "0.1.19",
-      "sha256": "232ab7d7d910d9bc9fd1d2c0b16a4d7a3796f6f117e4a90cf6d91b85030bf20b",
+      "version": "0.1.20",
+      "sha256": "469024b8972f53166f04a31b77b89b76ded597f4896f658284e11fd0f4a02454",
       "argv": ["--protocol", "chrono-judge/v1"],
       "selector": "every-delta",
       "modes": ["evaluate"],
