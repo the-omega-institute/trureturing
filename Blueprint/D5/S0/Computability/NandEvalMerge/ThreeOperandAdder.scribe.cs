@@ -10,6 +10,13 @@ internal sealed class ThreeOperandAdderDocument : IScribeDocumentDefinition
         "Truth-table evaluation and merging prove that the two generated netlists, the left-associated ripple form and the carry-save form produced by steps(64), agree on all 66 listed outputs under every input assignment.",
         H("Equivalence of two 64-bit three-operand adders"),
         Blocks(
+            Paragraph(Text("The information-escape registration of outputs_equivalent is unfinished. Its "
+                + "realization, variation, sensitivity and dependence proofs compile, but the source binding is "
+                + "declared_unresolved with IE-C050 ClosedTruthReadout, incomplete_closure, rule "
+                + "E8.compiled_expression_depth. The verdict and the missing evidence are recorded in "
+                + "https://github.com/the-omega-institute/trureturing/issues/46070 under CLAUDE section 3.9. The "
+                + "linked issue does not validate the registration; the theorem itself is checked by the Lean "
+                + "kernel.")),
             Paragraph(Text("The inputs are 192 bits a_i, b_i, c_i for i from 0 to 63. Two NAND netlists are "
                 + "built to compute A+B+C. The left netlist is (A+B)+C, two ripple-carry rows of full adders. The right netlist is "
                 + "R+Q, where one row of full adders gives the bitwise sum R and the carry word Q, and a second row "
