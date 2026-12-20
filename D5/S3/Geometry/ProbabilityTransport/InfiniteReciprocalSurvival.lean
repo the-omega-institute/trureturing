@@ -7,7 +7,6 @@
    digest: A finite tail locates the largest signed survival deficit at infinite reciprocal mass. -/
 
 import D5.S3.Analytic.Probability.CompactConvexOrder
-import D5.S3.Analytic.Probability.StrictQuantileCoupling
 import D5.S3.Geometry.ProbabilityTransport.SignedSurvivalUniform
 
 namespace CostTransport.InfiniteReciprocalSurvival
@@ -15,7 +14,7 @@ namespace CostTransport.InfiniteReciprocalSurvival
 open MeasureTheory Set Filter
 open scoped ENNReal
 open CostTransport.ReciprocalMomentCorrection (quantile_mem)
-open D5.S3.Analytic.Probability.StrictQuantileCoupling (measure_cdf_lt_rank)
+open CostTransport.OneSidedSurvivalCorrection (quantile_tail_bounds)
 
 private noncomputable def weighted (P : Measure ℝ) (h : ℝ → ℝ) : Measure ℝ :=
   P.withDensity fun w => ENNReal.ofReal (h w / w)
@@ -181,36 +180,21 @@ private theorem exists_positive_hinge_minimizer (ρ : Measure ℝ) {c b : ℝ} (
   obtain ⟨hq, hmin⟩ := interior_weighted_quantile τ hτ hb hmass
   change q ∈ Icc 0 c at hq
   change ∀ t : ℝ, τ.stopLoss q + b * q ≤ τ.stopLoss t + b * t at hmin
-  have compClosed : s.real (Ioi q) = 1 - s.real (Iic q) := by
-    simpa only [compl_Iic, probReal_univ] using
-      (measureReal_compl (μ := s) (measurableSet_Iic (a := q)))
-  have compOpen : s.real (Ici q) = 1 - s.real (Iio q) := by
-    simpa only [compl_Iio, probReal_univ] using
-      (measureReal_compl (μ := s) (measurableSet_Iio (a := q)))
-  have hclosed := (Measure.quantile_le_iff hp (x := q)).mp le_rfl
-  change p ≤ s.real (Iic q) at hclosed
-  have hopen : s.real (Iio q) ≤ p :=
-    (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top s _) hp.1.le).mp
-      (measure_cdf_lt_rank s hp (x := q) le_rfl)
+  obtain ⟨hO, hC⟩ := quantile_tail_bounds s
+    (div_pos hb (hb.trans hmass)) ((div_lt_one (hb.trans hmass)).mpr hmass)
+  change s.real (Ioi q) ≤ b / τ.real univ at hO
+  change b / τ.real univ ≤ s.real (Ici q) at hC
   have hScale (A : Set ℝ) : s.real A = (τ.real univ)⁻¹ * τ.real A := by
     simp only [s, Measure.real, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul,
       ENNReal.toReal_inv]
   have hright : τ.real (Ioi q) ≤ b := by
-    have h : s.real (Ioi q) ≤ b / τ.real univ := by
-      rw [compClosed]
-      dsimp [p] at hclosed
-      linarith
-    rw [hScale] at h
+    rw [hScale] at hO
     apply (mul_le_mul_iff_of_pos_left (inv_pos.mpr (hb.trans hmass))).mp
-    simpa only [div_eq_mul_inv, mul_comm b] using h
+    simpa only [div_eq_mul_inv, mul_comm b] using hO
   have hleft : b ≤ τ.real (Ici q) := by
-    have h : b / τ.real univ ≤ s.real (Ici q) := by
-      rw [compOpen]
-      dsimp [p, q] at hopen ⊢
-      linarith
-    rw [hScale] at h
+    rw [hScale] at hC
     apply (mul_le_mul_iff_of_pos_left (inv_pos.mpr (hb.trans hmass))).mp
-    simpa only [div_eq_mul_inv, mul_comm b] using h
+    simpa only [div_eq_mul_inv, mul_comm b] using hC
   have htail : τ (Ioi q) = ρ (Ioi q) := by
     dsimp only [τ]
     rw [Measure.restrict_apply measurableSet_Ioi, inter_eq_left.mpr (Ioi_subset_Ioi hqa.le)]

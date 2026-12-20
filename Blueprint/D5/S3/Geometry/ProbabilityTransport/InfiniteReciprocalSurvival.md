@@ -26,5 +26,4 @@ A uniform absolute tolerance over t ≥ 0 is equivalent to bounding the signed d
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/InfiniteReciprocalSurvival.infinite_weighted_survival_threshold`
 - Dependency: [D5/S3/Analytic/Probability/CompactConvexOrder](../../Analytic/Probability/CompactConvexOrder.md)
-- Dependency: [D5/S3/Analytic/Probability/StrictQuantileCoupling](../../Analytic/Probability/StrictQuantileCoupling.md)
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/SignedSurvivalUniform](SignedSurvivalUniform.md)

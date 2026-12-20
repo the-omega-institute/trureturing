@@ -37,7 +37,7 @@ private theorem contact_separators (C : Set ℝ) :
       simpa only [mem_closure_iff_nhdsWithin_neBot, not_neBot] using hright
     exact ⟨x, Or.inr ⟨hx, hb⟩, le_rfl, hxy⟩
 
-theorem measure_cdf_lt_rank (μ : Measure ℝ) [IsProbabilityMeasure μ]
+private theorem measure_cdf_lt_rank (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) {x : ℝ} (hx : x ≤ μ.quantile u) :
     μ (Iio x) ≤ ENNReal.ofReal u := by
   have union_eq : (⋃ q : {q : ℚ // (q : ℝ) < x}, Iic (q.1 : ℝ)) = Iio x := by
