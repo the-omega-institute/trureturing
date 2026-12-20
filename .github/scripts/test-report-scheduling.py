@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import textwrap
 import tempfile
 import unittest
@@ -17,6 +18,30 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_archive_free_report_loads_readers_from_the_pinned_package(self):
+        scripts = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            host = root / "tools/scripts/worktree"
+            pinned = root / "runtime/tools/scripts/worktree"
+            for readers, name in ((host, "host"), (pinned, "pinned")):
+                readers.mkdir(parents=True)
+                (readers / "lean_artifact_inventory.py").write_text(f"raise SystemExit({name!r})\n")
+            for script in ("report_progress.py", "restore_report_progress.py"):
+                for binary, expected in (("", "host"), ("/publisher", "pinned")):
+                    with self.subTest(script=script, binary=binary):
+                        env = dict(os.environ, GITHUB_WORKSPACE=str(root), PYTHONPATH=str(pinned),
+                                   TRURETURING_REPORT_TARGETS=binary, STRATALINT_LEAN_PRODUCER_DLL="")
+                        entry = scripts / script
+                        if script == "restore_report_progress.py":
+                            entry = root / ".github/scripts" / script
+                            entry.parent.mkdir(parents=True, exist_ok=True)
+                            entry.write_bytes((scripts / script).read_bytes())
+                        result = subprocess.run([sys.executable, "-B", str(entry)], cwd=root,
+                                                env=env, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 1)
+                        self.assertEqual(result.stderr.strip(), expected)
+
     def test_protected_report_jobs_use_source_report_readers(self):
         github = Path(__file__).resolve().parents[1]
         for job, owner in (("report-source", "report-workflow"), ("report-backfill", "build/report-workflow"),
