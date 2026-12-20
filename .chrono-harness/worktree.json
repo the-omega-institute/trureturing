@@ -35,7 +35,7 @@
     }
   },
   "timeout_seconds": 300,
-  "output_limit_bytes": 1048576,
+  "output_limit_bytes": 33554432,
   "report_directory": ".chrono-harness/state/worktrees/",
   "check_inputs": {
     "inputs_program": "chrono-inputs",
