@@ -133,12 +133,14 @@ private theorem exact_transform_norm (L t r : ℝ) :
       ((2 / (1 + (r-t)^2) : ℝ) : ℂ) := by push_cast; rfl
   rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
 
-/-- The Montgomery Gamma integral differs from its local value divided by `x`
-by a constant uniform in scale and height. -/
+/-- The Gamma term in the Montgomery formula after subtracting its local value divided by `x`. -/
+def centeredGammaResidual (x t : ℝ) : ℂ :=
+  (1 / (2 * Real.pi) : ℂ) * (∫ r : ℝ, paperFT (montgomeryTest x t) r *
+    (Zeta23.EF.gammaBracket r : ℂ)) - ((Zeta23.EF.gammaBracket t / x : ℝ) : ℂ)
+
+/-- The centered Gamma residual has a uniform bound in scale and height. -/
 theorem centered_gamma_integral_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x →
-      ‖(1 / (2 * Real.pi) : ℂ) * (∫ r : ℝ, paperFT (montgomeryTest x t) r *
-        (Zeta23.EF.gammaBracket r : ℂ)) - ((Zeta23.EF.gammaBracket t / x : ℝ) : ℂ)‖ ≤ C := by
+    ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x → ‖centeredGammaResidual x t‖ ≤ C := by
   let M (u : ℝ) := 2 * (8 + Real.log (1 + 2 * |u|)) / (1 + u ^ 2)
   refine ⟨1 + (1 / (2 * Real.pi)) * (∫ u : ℝ, M u), ?_, ?_⟩
   · have hM0 : 0 ≤ ∫ u : ℝ, M u := by

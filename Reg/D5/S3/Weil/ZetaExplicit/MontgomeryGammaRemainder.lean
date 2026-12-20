@@ -8,38 +8,33 @@ set_option autoImplicit false
 
 namespace Reg.D5.S3.Weil.ZetaExplicit.MontgomeryGammaRemainder
 
-open LeanInformationAudit MeasureTheory
+open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
 open _root_.D5.S3.Weil.ZetaExplicit.MontgomeryGammaRemainder
-open _root_.Zeta23 (paperFT)
 
 noncomputable section
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℂ) (fun _ => Bool)
+  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℂ) (fun _ => ℝ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ C z => decide (‖z‖ ≤ C)) (fun e => nomatch e)
+  realize signature (fun _ _ z => ‖z‖) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => false) (fun e => nomatch e)
+  realize signature (fun _ C _ => C + 1) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
   Law R := ∃ C : ℝ, 0 < C ∧ ∀ x t : ℝ, 1 ≤ x →
-    R.readout () C ((1 / (2 * Real.pi) : ℂ) *
-      (∫ r : ℝ, paperFT (montgomeryTest x t) r * (Zeta23.EF.gammaBracket r : ℂ)) -
-        ((Zeta23.EF.gammaBracket t / x : ℝ) : ℂ)) = true
+    R.readout () C (centeredGammaResidual x t) ≤ C
 
-private theorem bridge : (type_of% centered_gamma_integral_bound) ↔ arena.Law actual := by
-  simp only [arena, actual, realize, decide_eq_true_eq]
+private theorem bridge : (type_of% centered_gamma_integral_bound) ↔ arena.Law actual := Iff.rfl
 
 private theorem rejected_fails : ¬ arena.Law rejected := by
   rintro ⟨C, _, h⟩
   have bad := h 1 0 le_rfl
-  change false = true at bad
-  cases bad
+  change C + 1 ≤ C at bad
+  linarith
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
@@ -67,7 +62,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ C z => decide (‖z‖ ≤ C)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ z => ‖z‖) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -77,11 +72,11 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["arg", "body", "arg", "body", "body", "body"]
+      path := #["arg", "body", "arg", "body", "body", "body", "fn", "arg", "fn"]
       stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["fn", "arg", "arg"]
-      booleanPredicate := true }] }
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
