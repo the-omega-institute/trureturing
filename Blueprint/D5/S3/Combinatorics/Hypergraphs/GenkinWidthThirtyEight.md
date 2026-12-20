@@ -44,3 +44,4 @@ Each size-seven block contains at least two replication-six columns. The fifteen
 
 - Truth anchor: `D5/S3/Combinatorics/Hypergraphs/GenkinWidthThirtyEight.claim`
 - Truth anchor: `D5/S3/Combinatorics/Hypergraphs/GenkinWidthThirtyEight.result`
+- Dependency: [D5/S3/Combinatorics/Hypergraphs/GenkinWidthThirtyNine](GenkinWidthThirtyNine.md)
