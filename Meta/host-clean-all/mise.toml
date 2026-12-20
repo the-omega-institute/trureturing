@@ -17,7 +17,7 @@ checksum = "sha256:6b108a5b6929a7c14a696acfad04b6020866dabd8e0ac9b2e781214509226
 
 # Registered worktree owner
 [tools."cargo:chrono-harness/chrono-harness-worktree"]
-version = "rev:7297a314aa1888edbabfe45f6f91343891721c73"
+version = "rev:b803a9abec58702ef7449cc99657db648848410a"
 crate = "chrono-worktree"
 bin = "chrono-worktree"
 locked = "true"
