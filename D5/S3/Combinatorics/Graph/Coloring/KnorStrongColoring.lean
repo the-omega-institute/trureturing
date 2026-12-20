@@ -2,6 +2,9 @@ import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Density
 import Mathlib.Combinatorics.SimpleGraph.LineGraph
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Tactic.FinCases
 
 /-!
 # Strong edge coloring of cubic graphs
@@ -377,7 +380,153 @@ private theorem exists_planted (G : SimpleGraph (Fin 10)) [DecidableRel G.Adj]
       fun h => h.2.elim id (fun h' => h' ▸ hinv j)⟩
   · simp [plantedGraph, p]
   · change G.Adj (e (.inr i)) (e (.inl j)) ↔ i ∈ p j
-    simp [p, SimpleGraph.adj_comm]
+    rw [show i ∈ p j ↔ G.Adj (e (.inl j)) (e (.inr i)) from by
+      simp only [p, Finset.mem_filter, Finset.mem_univ, true_and]]
+    exact ⟨SimpleGraph.Adj.symm, SimpleGraph.Adj.symm⟩
   · exact iff_false_intro (hind _ (hr i) _ (hr j))
+
+/-- The six edges of the complete graph on four vertices, in opposite pairs. -/
+def pairVertices : Fin 6 → Finset (Fin 4) :=
+  ![{0, 1}, {2, 3}, {0, 2}, {1, 3}, {0, 3}, {1, 2}]
+
+/-- The three multigraph patterns have opposite multiplicities 300, 210 and 111. -/
+def pattern : Fin 3 → Fin 6 → Finset (Fin 4) :=
+  ![fun i => pairVertices (![0, 0, 0, 1, 1, 1] i),
+    fun i => pairVertices (![0, 0, 1, 1, 2, 3] i),
+    pairVertices]
+
+private theorem pairVertices_inj : Function.Injective pairVertices := by decide
+
+private theorem exists_pairVertices (p : Finset (Fin 4)) (hp : #p = 2) :
+    ∃ t, pairVertices t = p := by
+  obtain ⟨x, y, hne, rfl⟩ := Finset.card_eq_two.mp hp
+  exact (show ∀ x y : Fin 4, x ≠ y → ∃ t, pairVertices t = {x, y} from by decide) x y hne
+
+private def oppositeCounts (a b c : Fin 4) : Fin 6 → ℕ :=
+  ![a.val, a.val, b.val, b.val, c.val, c.val]
+
+private theorem normalize_oppositeCounts (a b c : Fin 4)
+    (h : a.val + b.val + c.val = 3) :
+    ∃ q : Equiv.Perm (Fin 4), ∃ k : Fin 3, ∀ t : Fin 6,
+      oppositeCounts a b c t =
+        #(univ.filter fun i : Fin 6 => (pattern k i).map q.toEmbedding = pairVertices t) := by
+  revert a b c
+  decide +kernel
+
+private theorem exists_pattern_equiv (p : Fin 6 → Finset (Fin 4))
+    (hp : ∀ i, #(p i) = 2) (hq : ∀ j, #(univ.filter fun i => j ∈ p i) = 3) :
+    ∃ (k : Fin 3) (s : Equiv.Perm (Fin 6)) (q : Equiv.Perm (Fin 4)),
+      ∀ i, (pattern k i).map q.toEmbedding = p (s i) := by
+  classical
+  choose label hlabel using fun i => exists_pairVertices (p i) (hp i)
+  let n (t : Fin 6) := #(univ.filter fun i => label i = t)
+  have hdegree (j : Fin 4) : (∑ t ∈ univ.filter (fun t => j ∈ pairVertices t), n t) = 3 := by
+    unfold n
+    rw [Finset.sum_card_fiberwise_eq_card_filter]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hlabel]
+    exact hq j
+  have h0 : n 0 + n 2 + n 4 = 3 := by
+    have ht : univ.filter (fun t => (0 : Fin 4) ∈ pairVertices t) = {0, 2, 4} := by decide
+    simpa [ht, add_assoc, Finset.sum_insert] using hdegree 0
+  have h1 : n 0 + n 3 + n 5 = 3 := by
+    have ht : univ.filter (fun t => (1 : Fin 4) ∈ pairVertices t) = {0, 3, 5} := by decide
+    simpa [ht, add_assoc, Finset.sum_insert] using hdegree 1
+  have h2 : n 1 + n 2 + n 5 = 3 := by
+    have ht : univ.filter (fun t => (2 : Fin 4) ∈ pairVertices t) = {1, 2, 5} := by decide
+    simpa [ht, add_assoc, Finset.sum_insert] using hdegree 2
+  have h3 : n 1 + n 3 + n 4 = 3 := by
+    have ht : univ.filter (fun t => (3 : Fin 4) ∈ pairVertices t) = {1, 3, 4} := by decide
+    simpa [ht, add_assoc, Finset.sum_insert] using hdegree 3
+  have ha : n 1 = n 0 := by omega
+  have hb : n 3 = n 2 := by omega
+  have hc : n 5 = n 4 := by omega
+  let a : Fin 4 := ⟨n 0, by omega⟩
+  let b : Fin 4 := ⟨n 2, by omega⟩
+  let c : Fin 4 := ⟨n 4, by omega⟩
+  obtain ⟨q, k, hk⟩ := normalize_oppositeCounts a b c h0
+  have hcounts (t : Fin 6) : n t = oppositeCounts a b c t := by
+    fin_cases t <;> first | rfl | exact ha | exact hb | exact hc
+  let P (i : Fin 6) := (pattern k i).map q.toEmbedding
+  have hfib (u : Finset (Fin 4)) :
+      #(univ.filter fun i => P i = u) = #(univ.filter fun i => p i = u) := by
+    by_cases hu : #u = 2
+    · obtain ⟨t, rfl⟩ := exists_pairVertices u hu
+      rw [← hk t, ← hcounts t]
+      unfold n
+      congr 1
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, ← hlabel i]
+      exact pairVertices_inj.eq_iff.symm
+    · suffices hP : ∀ i, #(P i) = 2 by
+        have hleft (i : Fin 6) : P i ≠ u := fun he => hu (he ▸ hP i)
+        have hright (i : Fin 6) : p i ≠ u := fun he => hu (he ▸ hp i)
+        simp [hleft, hright]
+      intro i
+      rw [Finset.card_map]
+      exact (show ∀ k i, #(pattern k i) = 2 from by decide) k i
+  let ef (u : Finset (Fin 4)) : {i // P i = u} ≃ {i // p i = u} :=
+    Fintype.equivOfCardEq (by rw [Fintype.card_subtype, Fintype.card_subtype, hfib])
+  refine ⟨k, Equiv.ofFiberEquiv ef, q, fun i => ?_⟩
+  exact (Equiv.ofFiberEquiv_map ef i).symm
+
+private def transportMatching (s : Equiv.Perm (Fin 6)) (m : Fin 6 → Fin 6) (i : Fin 6) :=
+  s.symm (m (s i))
+
+private theorem transportMatching_involutive (s : Equiv.Perm (Fin 6)) {m : Fin 6 → Fin 6}
+    (hm : Function.Involutive m) : Function.Involutive (transportMatching s m) := by
+  intro i
+  simp [transportMatching, hm (s i)]
+
+private theorem transportMatching_fixedPointFree (s : Equiv.Perm (Fin 6)) {m : Fin 6 → Fin 6}
+    (hm : ∀ i, m i ≠ i) : ∀ i, transportMatching s m i ≠ i :=
+  fun i h => hm (s i) (by simpa [transportMatching] using congrArg s h)
+
+private def patternIso {m : Fin 6 → Fin 6} {p : Fin 6 → Finset (Fin 4)} {k : Fin 3}
+    (s : Equiv.Perm (Fin 6)) (q : Equiv.Perm (Fin 4))
+    (h : ∀ i, (pattern k i).map q.toEmbedding = p (s i)) :
+    plantedGraph (transportMatching s m) (pattern k) ≃g plantedGraph m p where
+  toEquiv := Equiv.sumCongr s q
+  map_rel_iff' := by
+    rintro (i | i) (j | j)
+    · change (s i ≠ s j ∧ (m (s i) = s j ∨ m (s j) = s i)) ↔
+        (i ≠ j ∧ (transportMatching s m i = j ∨ transportMatching s m j = i))
+      simp only [ne_eq, s.injective.eq_iff, transportMatching, Equiv.symm_apply_eq]
+    · change q j ∈ p (s i) ↔ j ∈ pattern k i
+      rw [← h i]
+      simp only [Finset.mem_map_equiv, Equiv.symm_apply_apply]
+    · change q i ∈ p (s j) ↔ i ∈ pattern k j
+      rw [← h j]
+      simp only [Finset.mem_map_equiv, Equiv.symm_apply_apply]
+    · rfl
+
+/-- The fifteen fixed-point-free involutions on the subdividers. -/
+def matching : Fin 15 → Fin 6 → Fin 6 :=
+  ![![1, 0, 3, 2, 5, 4], ![1, 0, 4, 5, 2, 3], ![1, 0, 5, 4, 3, 2],
+    ![2, 3, 0, 1, 5, 4], ![2, 4, 0, 5, 1, 3], ![2, 5, 0, 4, 3, 1],
+    ![3, 2, 1, 0, 5, 4], ![3, 4, 5, 0, 1, 2], ![3, 5, 4, 0, 2, 1],
+    ![4, 2, 1, 5, 0, 3], ![4, 3, 5, 1, 0, 2], ![4, 5, 3, 2, 0, 1],
+    ![5, 2, 1, 4, 3, 0], ![5, 3, 4, 1, 2, 0], ![5, 4, 3, 2, 1, 0]]
+
+private theorem matching_exhaustive_perm :
+    ∀ m : Equiv.Perm (Fin 6), (∀ i, m (m i) = i ∧ m i ≠ i) →
+      ∃ j, ∀ i, matching j i = m i := by
+  decide +kernel
+
+private theorem matching_exhaustive (m : Fin 6 → Fin 6) (hm : Function.Involutive m)
+    (hf : ∀ i, m i ≠ i) : ∃ j, matching j = m := by
+  let e : Equiv.Perm (Fin 6) := ⟨m, m, hm, hm⟩
+  obtain ⟨j, hj⟩ := matching_exhaustive_perm e (fun i => ⟨hm i, hf i⟩)
+  exact ⟨j, funext hj⟩
+
+/-- A cubic graph on ten vertices with a strong six-coloring is one of the 45
+presentations obtained from the three opposite-pair patterns and fifteen matchings. -/
+theorem orderTen_planted_classification (G : SimpleGraph (Fin 10)) [DecidableRel G.Adj]
+    (hG : G.IsRegularOfDegree 3) (hc : (conflict G).Colorable 6) :
+    ∃ (k : Fin 3) (j : Fin 15), Nonempty (plantedGraph (matching j) (pattern k) ≃g G) := by
+  obtain ⟨m, p, hinv, hf, hp, hq, ⟨f⟩⟩ := exists_planted G hG hc
+  obtain ⟨k, s, q, h⟩ := exists_pattern_equiv p hp hq
+  obtain ⟨j, hj⟩ := matching_exhaustive _ (transportMatching_involutive s hinv)
+    (transportMatching_fixedPointFree s hf)
+  exact ⟨k, j, ⟨hj ▸ (patternIso s q h).trans f⟩⟩
 
 end D5.S3.Combinatorics.Graph.Coloring.Knor
