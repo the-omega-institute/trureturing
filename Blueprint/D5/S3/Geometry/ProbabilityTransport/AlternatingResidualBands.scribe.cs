@@ -26,8 +26,8 @@ internal sealed class AlternatingResidualBandsDocument : IScribeDocumentDefiniti
                     "On every closed bounded band the residual is continuous and is convex "
                     + "for a nonnegative density or concave for a nonpositive density. The "
                     + "hinge at a cut is zero or affine on each band, so atoms at cuts have "
-                    + "no sign constraint. Choose a minimizer on each convex band and a "
-                    + "maximizer on each concave band.")),
+                    + "no sign constraint. Choose a minimizer for each nonnegative band and "
+                    + "a maximizer for each nonpositive band, using the prescribed sign.")),
                 Paragraph(Text(
                     "For every nonnegative tolerance, the absolute residual bound from the "
                     + "first cut onward is equivalent to the absolute test at the first cut, "

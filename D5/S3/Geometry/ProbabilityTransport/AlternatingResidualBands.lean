@@ -117,10 +117,9 @@ private theorem interval_extrema (n : ℕ) (k : ℕ → ℝ) (hmono : Monotone k
 
 open MeasureTheory Filter
 open CostTransport.ReciprocalMomentCorrection (correction)
+open CostTransport.GlobalSurvivalQuantization (kernel)
 open CostTransport.SignedSurvivalUniform (weighted_kernel_integrable)
 open CostTransport.SignedResidualTailCheck (tail_after_cutoff)
-
-private noncomputable def kernel (t w : ℝ) : ℝ := max (1 - t / w) 0
 
 private theorem correction_continuousOn (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
     {c : ℝ} (hc : 0 < c) (hQ : ∀ᵐ w ∂Q, c ≤ w) :
