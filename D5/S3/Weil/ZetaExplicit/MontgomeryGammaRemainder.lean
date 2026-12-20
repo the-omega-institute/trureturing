@@ -9,6 +9,7 @@
 import D5.S3.Weil.Mertens.Cryptids.DigammaBinet.Foundation
 import D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Batteries.Tactic.OpenPrivate
 
 /-! A uniform remainder from Fourier inversion and a centered digamma estimate. -/
 
@@ -19,6 +20,9 @@ namespace D5.S3.Weil.ZetaExplicit.MontgomeryGammaRemainder
 open Complex MeasureTheory Zeta23 MontgomeryFullFormula
 open ConjectureMachines.Semantics.Riemann.DigammaBinet
 open scoped FourierTransform
+
+open private laplace shiftedTest abs_exp_transform laplace_integrable shiftedTest_transform from
+  D5.S3.Weil.ZetaExplicit.MontgomeryFullFormula
 
 noncomputable section
 
