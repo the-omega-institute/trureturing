@@ -359,7 +359,6 @@ private theorem exists_planted (G : SimpleGraph (Fin 10)) [DecidableRel G.Adj]
       (by
         intro i
         rw [← el]
-        change G.Adj (e (.inr j)) (e (.inl i)) ↔ j ∈ p i
         rw [show j ∈ p i ↔ G.Adj (e (.inl i)) (e (.inr j)) from by simp only [p,
           Finset.mem_filter, Finset.mem_univ, true_and]]
         exact ⟨SimpleGraph.Adj.symm, SimpleGraph.Adj.symm⟩)

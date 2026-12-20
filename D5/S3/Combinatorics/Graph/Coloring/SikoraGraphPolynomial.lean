@@ -55,7 +55,7 @@ private theorem noBoundedCoefficient_mul {V R : Type*} [CommSemiring R]
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
 /-- Each undirected edge appears as the unique ordered pair with increasing endpoints. -/
-private def upperEdges (G : SimpleGraph V) : Finset (V × V) :=
+def upperEdges (G : SimpleGraph V) : Finset (V × V) :=
   open Classical in
   Finset.univ.filter fun p => p.1 < p.2 ∧ G.Adj p.1 p.2
 
