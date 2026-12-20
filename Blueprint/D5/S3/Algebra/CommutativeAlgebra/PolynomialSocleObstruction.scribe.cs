@@ -78,11 +78,11 @@ internal sealed class PolynomialSocleObstructionDocument : IScribeDocumentDefini
                 "argument uses the unmixedness of N₀. In that case each nonzero element of H " +
                 "survives at a minimal prime of A containing its annihilator.")),
             Paragraph(Text(
-                "The source-level coefficient and localization step remains open in Lean. It requires the " +
-                "quotient and localization identities for the degree filtration and the " +
-                "transport of the associated-prime hypotheses.")),
+                "The theorem coefficientIdeal_eq_of_simple_socle_at_minimalPrimes in " +
+                "PolynomialDegreeInitialSocle proves the coefficient equality from the " +
+                "supplied simple socles and the equal-radical degree decomposition.")),
             Paragraph(Text(
-                "The generic simple-socle and recursive steps also remain open. An induction on Definition 2.13 " +
+                "The generic simple-socle and recursive steps remain open. An induction on Definition 2.13 " +
                 "with condition (ii) removed " +
                 "must obtain simple generic socles for the power-ideal cases and transport " +
                 "them through the nondegenerate and unit coefficient cases. For that " +
