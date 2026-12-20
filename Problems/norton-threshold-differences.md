@@ -178,9 +178,8 @@ and `Quot.sound`.
   the stated definition gives KS(3)=6; the source entry 5 does not agree
   with that definition. This is an arithmetic correction to the supplied
   source entry, not an independent rereading of the PDF.
-- **Unresolved:** the source's Question 5 assertion a(n)>KS(n) for every
-  n is stronger than eventual positive separation and is not settled by
-  the limit argument.
+- The staged proof of $a(n)>KS(n)$ at every positive starting index is
+  documented in the [Question 5 dossier](beri-zelinsky-2025-norton-question-five.md).
 - **Unverified:** no complete scan of source results depending on
   Question 6 is supplied; no other source theorem is claimed to change.
 

@@ -17,6 +17,85 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_protected_report_jobs_use_source_report_readers(self):
+        github = Path(__file__).resolve().parents[1]
+        for job, owner in (("report-source", "report-workflow"), ("report-backfill", "build/report-workflow"),
+                           ("generation-compile", "report-workflow")):
+            workflow = (github / f"workflows/ci-lean-{job}.yml").read_text()
+            self.assertIn(f"uses: ./{owner}/.github/actions/lean-report-cache/readers", workflow)
+            self.assertIn("/Meta/source-tool-route/mise.toml", workflow)
+            self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
+            if job == "generation-compile":
+                self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
+                transport = workflow.split("install-release-tools.sh --transport-only", 1)[0].split("      - ")[-1]
+                self.assertIn("hashFiles('Meta/tools-release.json') != ''", transport)
+                self.assertIn("hashFiles('report-workflow/Meta/tools-release.json') != ''", transport)
+        action = github / "actions/lean-report-cache/readers/action.yml"
+        command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            scripts = root / "report-workflow/.github/scripts"
+            scripts.mkdir(parents=True)
+            action_path = scripts.parent / "actions/lean-report-cache/readers"
+            action_path.mkdir(parents=True)
+            (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
+            (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
+            profile = root / "Meta"
+            profile.mkdir()
+            publisher = root / "report-workflow/Meta"
+            publisher.mkdir()
+            worker = root / "reader"
+            worker.write_text('#!/bin/bash\n[[ "$*" == "--host-root $PWD report-worker prepare" ]] || exit 2\n'
+                              'echo "$PWD/readers"\n')
+            worker.chmod(0o700)
+            (root / "readers").mkdir()
+            module = root / "readers/lean_module_remote.py"
+            shim = """
+            mise() {
+              case "$3" in
+                install) echo "install $4" >> calls ;;
+                exec) echo "$ROUTE" ;;
+                which) echo "$PWD/reader" ;;
+                *) return 2 ;;
+              esac
+            }
+            """
+            for archived, old_controller, route, expected in [
+                (True, True, "", ["source", "transport--transport-only"]),
+                (True, False, "", ["source--source-only"]),
+                (False, True, "route=pinned", ["install http:chrono-ci",
+                                               "install http:trureturing-compiled-judge-runtime"]),
+                (False, False, "route=pinned", ["install http:chrono-ci",
+                                                "install http:trureturing-compiled-judge-runtime"]),
+                (False, False, "route=historical", ["install http:chrono-ci"]),
+            ]:
+                with self.subTest(archived=archived, old_controller=old_controller, route=route):
+                    for directory, present in ((profile, archived), (publisher, old_controller)):
+                        pin = directory / "tools-release.json"
+                        if present:
+                            pin.touch()
+                        else:
+                            pin.unlink(missing_ok=True)
+                    calls = root / "calls"
+                    output = root / "output"
+                    calls.unlink(missing_ok=True)
+                    output.write_text("")
+                    module.touch()
+                    env = dict(os.environ, GITHUB_WORKSPACE=str(root), WORKFLOW_SHA="a" * 40,
+                               GITHUB_ACTION_PATH=str(action_path),
+                               GITHUB_OUTPUT=str(output), ROUTE=route)
+                    args = ["bash", "-c", textwrap.dedent(shim) + command]
+                    result = subprocess.run(args, cwd=root, env=env, capture_output=True)
+                    self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
+                    self.assertEqual(calls.read_text().splitlines(), expected)
+                    self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    if route == "route=pinned":
+                        module.unlink()
+                        output.write_text("")
+                        failed = subprocess.run(args, cwd=root, env=env)
+                        self.assertNotEqual(failed.returncode, 0)
+                        self.assertEqual(output.read_text(), "")
+
     def test_report_worker_retries_gateway_errors_before_building_facets(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
         step = workflow.read_text().split("      - name: Prepare pinned Omega package facets", 1)[1]
@@ -76,6 +155,7 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.active_compiler_runs.assert_not_called()
         schedule.require_publication("report", self.old)
         self.backlog.active_compiler_runs.return_value = [self.run_row(2, status="in_progress", conclusion=None)]
+        self.backlog.compiler_writer_started.return_value = True
         self.backlog.matching_parent.return_value = self.backlog.active_compiler_runs.return_value[0]
         with patch.object(schedule, "parent_source", return_value=self.live) as source:
             schedule.pin_report_phase("current")
@@ -237,6 +317,46 @@ class ReportScheduleTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "identity or attempt"):
                     schedule.parent_finished(42, 2)
 
+    def test_protected_session_and_plan_lifetime(self):
+        import report_backlog as backlog
+        runtime = os.environ.get("TRURETURING_REPORT_SESSION")
+        if not runtime:
+            profile = Path(__file__).resolve().parents[2] / "Meta/report-publisher-facts"
+            env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+                       MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile))
+            tool = "trureturing-compiled-judge-runtime"
+            runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
+                                               "--", "/usr/bin/which", tool], env=env, text=True).strip()
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime,
+                                     TRURETURING_REPORT_PHASE=runtime))
+        self.assertEqual(backlog.phase_query("backlog", [[self.live, self.old], [self.live, self.old], None]),
+                         [self.old, self.live])
+        self.assertEqual(backlog.phase_query("pending", ["missing", [42, 2], [42, 1, "waiting", None]]), "stale")
+        self.backlog.active_compiler_runs.return_value = [self.run_row(2, id=43), self.run_row(1)]
+        self.backlog.compiler_writer_started.return_value = False
+        self.backlog.recorded_parent_source.return_value = self.live
+        with patch.object(schedule, "current_attempt", return_value=True):
+            self.assertEqual(schedule.select_report("current"), (self.live, 42))
+        self.backlog.recorded_parent_source.assert_called_once_with(42)
+        self.backlog.compiler_writer_started.assert_called_once_with(self.run_row(2, id=43))
+        row = self.run_row(2, status="in_progress", conclusion=None)
+        self.assertEqual(backlog.session_state(42, 2, row), "active")
+        self.assertEqual(backlog.session_state(42, 1, row), "changed")
+        self.assertEqual(backlog.session_state(42, 2, dict(row, conclusion="failure")), "ended")
+        job = dict(name="writer / publish / plan", run_id=42, run_attempt=2, runner_id=8,
+                   conclusion="success", started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        artifact = dict(id=33, name="module-plan-42", digest="sha256:" + "f" * 64,
+                        expired=False, created_at="2026-01-01T11:05:00+01:00")
+        with (patch.object(schedule.pin, "api", return_value=[dict(jobs=[job])]),
+              patch.object(schedule, "run_artifacts", return_value=[artifact])):
+            self.assertTrue(backlog.compiler_writer_started(row))
+            self.assertFalse(backlog.compiler_writer_started(dict(row, run_attempt=3)))
+            self.assertEqual(schedule.effective_plan_artifact(42, 2),
+                             dict(run=42, attempt=2, artifact_id=33, digest=artifact["digest"]))
+            for change in [dict(expired=True), dict(created_at="2026-01-01T10:05:00.000001Z")]:
+                with patch.dict(artifact, change), self.assertRaisesRegex(ValueError, "effective plan job"):
+                    schedule.effective_plan_artifact(42, 2)
+
     def test_compiler_plan_artifact_must_be_created_by_the_effective_plan_job(self):
         job = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
@@ -253,6 +373,29 @@ class ReportScheduleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "effective plan job"):
                 schedule.wait_compiler_plan(42, 2)
             self.outputs.assert_not_called()
+
+    def test_publisher_selects_one_job_before_requesting_the_compiler_artifact(self):
+        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=2,
+                    started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T10:05:00Z")
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report",
+                         TRURETURING_REPORT_SESSION="/pinned/report"),
+              patch.object(schedule, "_archive_checks", reader._archive_checks),
+              patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan])]),
+              patch.object(schedule, "run_artifacts", return_value=[]) as artifacts):
+            query = reader._archive_checks.return_value
+            for invalid in (None, True, -1, 1, "ambiguous", "invalid"):
+                query.return_value = invalid
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    schedule.effective_plan_artifact(42, 2)
+            query.return_value = "wait"
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            artifacts.assert_not_called()
+            query.side_effect = [0, "wait"]
+            self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+            artifacts.assert_called_once_with(42)
+            query.assert_any_call("report-plan-job", [42, 2, False, [["publish / plan", 42, 2, "success", None]]])
+            self.assertEqual(query.call_args.args[0], "report-plan-artifact")
 
     def test_gateway_fallback_keeps_the_effective_plan_across_attempts(self):
         plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1,
@@ -368,6 +511,17 @@ class ReportScheduleTest(unittest.TestCase):
         download = self.enterContext(patch.object(schedule.pin, "gh_read", return_value=(data, {})))
         self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
         download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
+        reader = Mock()
+        with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
+              patch.object(schedule, "_archive_checks", reader._archive_checks)):
+            query = reader._archive_checks.return_value
+            query.return_value = None
+            with self.assertRaisesRegex(ValueError, "invalid metadata"):
+                schedule.read_compiler_plan(self.old, session)
+            query.assert_called_with("report-plan-source", [self.old, schedule.INDEX_SCHEMA, self.old,
+                                                             schedule.PREFIX + self.old, "compiler", True])
+            query.return_value = True
+            self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
         live.side_effect = [True, False]
         self.assertIsNone(schedule.read_compiler_plan(self.old, session))
         live.side_effect = None

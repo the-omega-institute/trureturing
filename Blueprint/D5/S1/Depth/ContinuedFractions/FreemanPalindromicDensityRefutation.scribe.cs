@@ -53,7 +53,7 @@ internal sealed class FreemanPalindromicDensityRefutationDocument : IScribeDocum
                     + "Only the first sentence is asserted by claim. Lean ℕ includes zero, "
                     + "so m>0 and positivity of every digit are explicit. Eventual periodicity "
                     + "means ∃s p:ℕ, p>0 ∧ ∀t, A(s+t+p)=A(s+t). Real.goldenRatio is "
-                    + "(1+√5)/2. The separate Fibonacci equality is left open.",
+                    + "(1+√5)/2. The Fibonacci equality is proved separately by FreemanFibonacciDensity.goldenDigit_density for positive m, r and s with r ≠ s.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("freeman-density-refutation", "Density one refutes the upper bound", "result",
                 Disp(Seq(Neg, Sp, Parenthesized(ClaimBody()))),

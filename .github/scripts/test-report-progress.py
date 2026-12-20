@@ -4,13 +4,16 @@ from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 import gzip
 import hashlib
+from http.client import BadStatusLine, RemoteDisconnected
 import io
 import json
 from pathlib import Path
+from ssl import SSLCertVerificationError
 import sys
 import tempfile
 import unittest
 from unittest.mock import ANY, MagicMock, Mock, patch
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 import report_progress as progress
@@ -18,7 +21,7 @@ import report_progress_reuse as reuse
 import report_compiler_units as checkpoints
 
 from lean_artifact_inventory import Module
-from lean_module_cache import expanded, finish, make_plan, shard_row, validate_report_pair
+from lean_module_cache import expanded, finish, make_plan, shard_fingerprint, shard_row, validate_report_pair
 from lean_module_dag import receipt_cache_id, unit_key, unit_row
 from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
 from lean_module_shards import report_paths
@@ -67,44 +70,104 @@ class ProgressTest(unittest.TestCase):
         self.remote = self.make_remote(kind="report")
 
     def test_inherited_compiler_receipt_retries_only_the_release_tag_get(self):
-        remote = checkpoints.ReportCompilerInputs(self.root)
-        tag = remote.version("a"*40)
+        tag = self.compiler["version"]
         path = "releases/tags/" + tag
+        url = f"https://api.github.com/repos/{progress.host.REPO}/{path}"
         row = {"version": tag, "asset": "compiled.tar.gz", "bytes": 35, "sha256": "b"*64}
         release = dict(id=91, tag_name=tag, draft=False, assets=[
             dict(name=row["asset"], size=35, digest="sha256:" + row["sha256"], state="uploaded")])
-        failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr='HTTP 502: {"message":"Server Error"}')
-        with (patch.object(remote.http, "api", side_effect=[failure, release]) as api,
-              patch.object(checkpoints.time, "sleep") as sleep):
-            self.assertEqual(remote.confirmed({"group": row}), {"group": row})
-            self.assertEqual(remote.confirmed({"group": row}), {"group": row})
-        self.assertEqual([call.args for call in api.call_args_list], [(path,), (path,)])
-        self.assertTrue(all(call.kwargs["method"] == "GET" for call in api.call_args_list))
-        sleep.assert_called_once_with(1)
+        for failure in (HTTPError(url, 502, "Bad Gateway", {}, io.BytesIO(b'{"message":"Server Error"}')),
+                        RemoteDisconnected("Remote end closed connection without response")):
+            with self.subTest(failure=failure):
+                remote = checkpoints.ReportCompilerInputs(self.root)
+                remote.http.token = "test-token"
+                response = io.BytesIO(json.dumps(release).encode())
+                with (patch.object(remote.http.opener, "open", side_effect=[failure, response]) as open_request,
+                      patch.object(checkpoints.time, "sleep") as sleep):
+                    self.assertEqual(remote.confirmed({"group": row}), {"group": row})
+                    self.assertEqual(remote.confirmed({"group": row}), {"group": row})
+                self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in open_request.call_args_list],
+                                 [("GET", url), ("GET", url)])
+                sleep.assert_called_once_with(1)
+
+    def test_inherited_compiler_receipt_shares_one_release_tag_retry_budget(self):
+        tag = self.compiler["version"]
+        url = f"https://api.github.com/repos/{progress.host.REPO}/releases/tags/{tag}"
+        row = {"version": tag, "asset": "compiled.tar.gz", "bytes": 35, "sha256": "b"*64}
+        remote = checkpoints.ReportCompilerInputs(self.root)
+        remote.http.token = "test-token"
+        # Supply enough failures to exercise a second retry loop if one is present.
+        failures = []
+        for _ in range(4):
+            failures.extend(RemoteDisconnected() for _ in range(3))
+            failures.append(HTTPError(url, 503, "Service Unavailable", {}, io.BytesIO(b"unavailable")))
+        with (patch.object(remote.http.opener, "open", side_effect=failures) as open_request,
+              patch.object(checkpoints.time, "sleep") as sleep,
+              self.assertRaisesRegex(progress.host.GitHubCommandError, "HTTP 503: unavailable")):
+            remote.confirmed({"group": row})
+        self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in open_request.call_args_list],
+                         [("GET", url)] * 4)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4])
 
     def test_release_tag_metadata_retries_are_bounded_and_preserve_errors(self):
         tag = "releases/tags/lean-modules-" + "a"*40
-        for path, method, status, count in ((tag, "GET", 503, 4), (tag, "GET", 404, 1),
-                                            (tag, "GET", 403, 1), (tag, "GET", 429, 1),
-                                            (tag, "POST", 502, 1), ("releases", "POST", 502, 1),
-                                            ("actions/caches", "GET", 502, 1)):
-            with self.subTest(path=path, method=method, status=status):
+        inventory = ("actions/caches?ref=refs%2Fheads%2Fdev&key=lean-report-unit-v1-"
+                     "&sort=created_at&direction=desc&per_page=100&page=2")
+        disconnect = RemoteDisconnected("Remote end closed connection without response")
+        for path, method, status, cause, count in (
+            (tag, "GET", 500, None, 4),
+            (tag, "GET", 502, None, 4),
+            (tag, "GET", 503, None, 4),
+            (tag, "GET", 504, None, 4),
+            (tag, "GET", 404, None, 1),
+            (tag, "GET", 403, None, 1),
+            (tag, "GET", 429, None, 1),
+            (tag, "GET", 401, disconnect, 1),
+            (tag, "GET", 403, disconnect, 1),
+            (tag, "GET", 404, disconnect, 1),
+            (tag, "GET", 429, disconnect, 1),
+            (tag, "POST", 502, None, 1),
+            ("releases", "POST", 502, None, 1),
+            ("actions/caches", "GET", 502, None, 1),
+            (inventory, "GET", None, disconnect, 1),
+            (inventory, "POST", 502, None, 1),
+            (inventory.replace("unit-v1-", "unit-v1-extra"), "GET", None, disconnect, 1),
+            (checkpoints.ENDPOINT + "2", "GET", None, disconnect, 1),
+            (tag, "GET", None, disconnect, 4),
+            (tag, "POST", None, disconnect, 1),
+            ("releases/assets/91", "GET", None, disconnect, 1),
+            (tag, "GET", None, URLError(SSLCertVerificationError("certificate verify failed")), 1),
+            (tag, "GET", None, BadStatusLine("invalid status"), 1),
+            (tag, "GET", None, None, 1),
+        ):
+            with self.subTest(path=path, method=method, status=status, cause=cause):
                 remote = checkpoints.ReportCompilerInputs(self.root)
-                failure = progress.host.GitHubCommandError(1, ["GitHub", method], stderr=f"HTTP {status}: unavailable")
-                with (patch.object(remote.http, "api", side_effect=failure) as api,
+                stderr = f"HTTP {status}: unavailable" if status else "GitHub connection interrupted"
+                failures = [progress.host.GitHubCommandError(1, ["GitHub", method], stderr=stderr) for _ in range(count)]
+                for failure in failures:
+                    failure.__cause__ = cause
+                with (patch.object(remote.http, "api", side_effect=failures) as api,
                       patch.object(checkpoints.time, "sleep") as sleep,
                       self.assertRaises(progress.host.GitHubCommandError) as raised):
                     remote.api(path, method)
-                self.assertIs(raised.exception, failure)
+                self.assertIs(raised.exception, failures[-1])
                 self.assertEqual(api.call_count, count)
                 self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4][:count-1])
-        remote = checkpoints.ReportRemote(self.root, deadline=checkpoints.time.monotonic()+0.3)
-        failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 504: unavailable")
-        with (patch.object(remote.http, "api", side_effect=failure) as api, patch.object(checkpoints.time, "sleep") as sleep,
-              self.assertRaises(progress.host.GitHubCommandError)):
-            remote.api(tag)
-        api.assert_called_once()
-        sleep.assert_not_called()
+
+    def test_release_tag_metadata_retries_respect_the_deadline(self):
+        for stderr, cause in (("HTTP 504: unavailable", None), ("GitHub connection interrupted", RemoteDisconnected())):
+            with self.subTest(stderr=stderr):
+                remote = checkpoints.ReportRemote(self.root, deadline=101)
+                failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr=stderr)
+                failure.__cause__ = cause
+                with (patch.object(remote.http, "api", side_effect=failure) as api,
+                      patch.object(checkpoints.time, "monotonic", return_value=100),
+                      patch.object(checkpoints.time, "sleep") as sleep,
+                      self.assertRaises(progress.host.GitHubCommandError) as raised):
+                    remote.api("releases/tags/" + self.compiler["version"])
+                self.assertIs(raised.exception, failure)
+                api.assert_called_once()
+                sleep.assert_not_called()
 
     def make_remote(self, *, kind, lane=None, lanes=1):
         remote = progress.Remote(self.root, kind=kind, lane=lane, lanes=lanes)
@@ -180,6 +243,26 @@ class ProgressTest(unittest.TestCase):
         asset["digest"] = "sha256:" + "0" * 64
         with self.assertRaisesRegex(ValueError, "differs from metadata"):
             self.remote.matches_publication_layout(tag, name, layout)
+
+    def test_reuse_rejects_invalid_publication_before_reading_the_owner_layout(self):
+        layout = self.prepare(1)
+        parent = {"run": 123, "attempt": 2}
+        batch = dict(parent=parent, layout=layout, lanes=[{}])
+        args = (self.root, batch, self.compiler, self.source, parent, 0, self.remote)
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader, patch.object(reuse, "check_tag") as remote,
+              patch.object(progress, "checkout", side_effect=AssertionError),
+              patch.object(progress, "publication_mathlib", side_effect=AssertionError)):
+            reader.return_value.return_value = None
+            with self.assertRaisesRegex(ValueError, "protected assignment"):
+                reuse.worker_inputs(*args)
+            reader.return_value.assert_called_once_with("report-publication", [
+                str(self.root), self.source, self.mathlib, self.mathlib_version, [0, 1]])
+            reader.return_value.return_value = self.source
+            batch["lanes"] *= 65
+            with self.assertRaisesRegex(ValueError, "protected assignment"):
+                reuse.worker_inputs(*args)
+            remote.assert_not_called()
 
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
@@ -382,6 +465,30 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(execution["lanes"], [])
         self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[]}', "has_work=false"])
 
+    def test_prepare_groups_published_reads_before_binding_the_unit_inventory(self):
+        units = {k: {"members": [f"{k}.M{i}" for i in range(32)], "id": k * 64} for k in "abcd"}
+        shards = {g: {"members": units[x]["members"] + units[y]["members"]}
+                  for g, x, y in [("left", "a", "c"), ("right", "b", "d")]}
+        targets = {n: dict(key="a" * 64, deps=[], report_inputs=[n])
+                   for u in units.values() for n in u["members"]}
+        modules = dict.fromkeys(targets, self.modules["D5.A"])
+        plan = dict(self.compiler, compiler_dag={"coherent": True})
+        with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE=""),
+              patch.object(progress, "check_inputs", return_value=(modules, targets)),
+              patch.object(progress, "ensure_owner_layout", return_value={}),
+              patch.object(progress, "warm_compilers", return_value={}),
+              patch.object(progress, "current_compilers", return_value={}),
+              patch.object(progress.report_units, "producer_fact_graph", return_value=({}, {})),
+              patch.object(progress, "compiler_report_units", return_value=units),
+              patch.object(progress, "paired_rows", return_value=shards),
+              patch.object(progress, "wave_evidence", return_value=({}, set(), set(), set(shards)))):
+            execution = progress.prepare(self.root, self.source, plan, 2, self.remote, 123, 2, compiler_remote=Mock())
+        self.assertEqual(len(execution["lanes"]), 2)
+        for lane, keys, shard in zip(execution["lanes"], ["ac", "bd"], ["left", "right"]):
+            self.assertEqual(lane["source_shards"], [shard])
+            self.assertEqual(lane["modules"], sorted(shards[shard]["members"]))
+            self.assertEqual(lane["unit_ids"], {k: units[k]["id"] for k in keys})
+
     def test_ready_microbatches_leave_incomplete_siblings_and_busy_modules_unassigned(self):
         names = [f"D5.M{i}" for i in range(4300)]
         layout = {"groups": {"D5": {"members": dict.fromkeys(names, "key")}}}
@@ -498,6 +605,25 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(set(restored["facts"]), set(keys))
         for n in (dep, leaf):
             self.assertIsNone(inspector.module_zip(fixture.destination, n))
+
+    def test_unit_row_delegates_members_and_optional_facts_and_honors_rejection(self):
+        helpers = progress.report_units
+        names = ["D5.B", "D5.A"]
+        key, origin = "e" * 64, ["c" * 64, "d" * 64, 11]
+        members = [(n, self.targets[n]["key"]) for n in names]
+        args = (key, origin, self.mathlib, self.targets, names)
+        for facts in (None, {"D5.A": "a" * 64}):
+            with patch.dict(helpers.os.environ):
+                helpers.os.environ.pop("TRURETURING_REPORT_UNIT_ROW", None)
+                prior = helpers.unit_row(*args, facts=facts)
+            with (patch.dict(helpers.os.environ, TRURETURING_REPORT_UNIT_ROW="/pinned/reader"),
+                  patch("restore_report_progress._archive_checks") as reader):
+                reader.return_value.side_effect = [prior, None]
+                self.assertEqual(helpers.unit_row(*args, facts=facts), prior)
+                reader.assert_called_once_with("/pinned/reader")
+                reader.return_value.assert_called_once_with("report-unit-row", [key, origin, self.mathlib, members, facts])
+                with self.assertRaisesRegex(ValueError, "invalid report unit"):
+                    helpers.unit_row(*args, facts=facts)
 
     def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
         helpers = progress.report_units
@@ -690,10 +816,58 @@ class ProgressTest(unittest.TestCase):
         def row(n, **changes):
             return dict(dict(key=f"lean-report-facet-v1-{keys[n]}-{'a'*64}-123-{'b'*40}",
                              version=version, ref="refs/heads/dev", size_in_bytes=123, created_at="2026-01-01T00:00:00Z"), **changes)
-        remote = Mock(spec=progress.Remote)
+        remote = Mock(spec=["api"])
         remote.api.return_value = {"actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
         self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
+
+    def test_cache_listing_retries_only_the_failed_page_and_preserves_previous_state_on_failure(self):
+        keys = dict(first="1" * 64, second="2" * 64, previous="3" * 64)
+        for kind, format_name, state in (
+            ("unit", "raw-unit-tar.gz", "_report_unit_listing"),
+            ("facet", "raw-singleton-tar.gz", "_report_cache_listing"),
+        ):
+            stem = f"lean-report-{kind}-v1"
+            version = hashlib.sha256(f"{stem}/{format_name}".encode()).hexdigest()
+            first, second, previous = [
+                dict(key=f"{stem}-{key}-{'a' * 64}-123-{'b' * 40}", version=version,
+                     ref="refs/heads/dev", size_in_bytes=123, created_at=str(created))
+                for key, created in zip(keys.values(), (300, 200, 100), strict=True)
+            ]
+            url = (f"https://api.github.com/repos/{progress.host.REPO}/actions/caches?"
+                   f"ref=refs%2Fheads%2Fdev&key={stem}-&sort=created_at&direction=desc&per_page=100&page=")
+            for refresh_at, disconnects in ((0, 1), (0, 4), (200, 4)):
+                with self.subTest(kind=kind, refresh_at=refresh_at, disconnects=disconnects):
+                    remote = progress.Remote(self.root, kind="report", deadline=120)
+                    remote.http.token = "test-token"
+                    prior_entries = {keys["previous"]: previous["key"]}
+                    prior_state = (refresh_at, previous["created_at"], prior_entries.copy())
+                    setattr(remote, state, prior_state)
+
+                    failures = [RemoteDisconnected("Remote end closed connection without response")
+                                for _ in range(disconnects)]
+                    first_response = io.BytesIO(json.dumps({"actions_caches": [first] * 100}).encode())
+                    second_response = io.BytesIO(json.dumps({"actions_caches": [second]}).encode())
+                    def listing():
+                        return progress.cached_report_addresses(remote, keys, units=kind == "unit",
+                                                                read_page=remote.retry_metadata_get)
+                    with (patch.object(remote.http.opener, "open",
+                                       side_effect=[first_response, *failures, second_response]) as request,
+                          patch.object(checkpoints.time, "monotonic", return_value=100),
+                          patch.object(checkpoints.time, "sleep") as sleep):
+                        if disconnects == 1:
+                            self.assertEqual(listing(),
+                                             {"first": first["key"], "second": second["key"]})
+                        else:
+                            with self.assertRaises(progress.host.GitHubCommandError) as raised:
+                                listing()
+                            self.assertIs(raised.exception.__cause__, failures[-1])
+                            self.assertIs(getattr(remote, state), prior_state)
+                            self.assertEqual(prior_state[2], prior_entries)
+                    attempts = [url + "1"] + [url + "2"] * min(4, disconnects + 1)
+                    self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
+                                     [("GET", address) for address in attempts])
+                    self.assertEqual([c.args[0] for c in sleep.call_args_list], [1] if disconnects == 1 else [1, 2, 4])
 
     def test_slow_catalog_refresh_reuses_complete_snapshot_and_reconciles_evictions(self):
         keys = {str(i): f"{i:064x}" for i in range(702)}
@@ -967,7 +1141,7 @@ class ProgressTest(unittest.TestCase):
             captured.extend(names)
             return set(names)
         def pack(_, modules, names, path, fingerprint, *, kind):
-            self.assertEqual(fingerprint, progress.shard_fingerprint(self.mathlib, self.targets, names, "report"))
+            self.assertEqual(fingerprint, shard_fingerprint(self.mathlib, self.targets, names, "report"))
             path.write_bytes(b"verified")
             return {"members": list(names), "artifact_kind": kind}
         with (patch.object(progress, "install_compilers"), patch.object(progress, "materialize") as extract,
@@ -1213,6 +1387,7 @@ class ProgressTest(unittest.TestCase):
         lane_b = self.make_remote(kind="report", lane=1, lanes=2)
         with (patch.object(progress, "materialize", side_effect=extract),
               patch.object(progress, "restore_artifacts", side_effect=restore) as install,
+              patch("restore_report_progress._report_traces", return_value=[]),
               patch("lean_module_shards.verify_backend_hashes"),
               patch.object(progress.time, "sleep")):
             progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
@@ -1359,6 +1534,39 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(progress, "restore_artifacts", return_value=set()),
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
+
+    def test_worker_requires_admission_for_the_entire_wave_before_lane_work(self):
+        layout = dict(layout_kind="compiler-owners", groups={"x": dict(members={"A": 1, "B": 2})})
+        lanes = [dict(modules=["A"], owners=["x"]), dict(modules=["B"], owners=[])]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_WAVE="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader,
+              patch.object(progress, "run_lane", return_value="complete") as run):
+            for result in ("layout", "conflict", None, True):
+                reader.return_value.return_value = result
+                with self.subTest(result=result), self.assertRaises(ValueError):
+                    progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
+            run.assert_not_called()
+            reader.return_value.return_value = "admit"
+            progress.work(self.root, layout, self.compiler, 1, 123, 2, self.remote, Mock(), lanes=lanes)
+            reader.return_value.assert_called_with("report-wave", [True, ["A", "B"], [[["A"], ["x"]], [["B"], []]]])
+            run.assert_called_once()
+
+    def test_publication_reader_checks_compiler_and_final_lane_before_work(self):
+        plan = dict(self.compiler, kind="report", version=self.compiler["version"] + "-report", lanes=[[]])
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PUBLICATION="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader,
+              patch.object(progress, "publish_final_lane", return_value={}) as publish):
+            reader.return_value.side_effect = [self.source, self.source, None, None]
+            progress.check_inputs(self.root, self.source, self.compiler)
+            common = [str(self.root), self.source, self.mathlib, self.mathlib_version]
+            reader.return_value.assert_called_once_with("report-publication", [*common, None])
+            progress.cache_final_lane(self.root, plan, 0)
+            reader.return_value.assert_called_with("report-publication", [*common, [0, 1]])
+            with self.assertRaises(ValueError):
+                progress.check_inputs(self.root, self.source, self.compiler)
+            with self.assertRaises(ValueError):
+                progress.cache_final_lane(self.root, plan, 0)
+            publish.assert_called_once()
 
     def test_final_lane_repairs_once_using_original_compiler_index_and_lane_dependencies(self):
         plan = dict(self.compiler, kind="report", compiler_version=self.compiler["version"],

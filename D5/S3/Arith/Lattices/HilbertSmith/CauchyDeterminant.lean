@@ -38,7 +38,8 @@ def orderedDifferences {k : ℕ} (x : Fin k → K) : K :=
 def cauchyDenominator {k : ℕ} (x y : Fin k → K) : K :=
   ∏ i, ∏ j, (x i + y j)
 
-private theorem orderedDifferences_succ {k : ℕ} (x : Fin (k + 1) → K) :
+/-- Split the ordered differences into the factors involving index zero and the tail product. -/
+theorem orderedDifferences_succ {k : ℕ} (x : Fin (k + 1) → K) :
     orderedDifferences x =
       (∏ i : Fin k, (x i.succ - x 0)) * orderedDifferences (fun i => x i.succ) := by
   unfold orderedDifferences

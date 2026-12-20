@@ -64,7 +64,7 @@ theorem potential_diff (coord : Fin span → ℕ) (x b : ℕ) (hb : b ≤ x) :
   rw [Nat.cast_sub hb, Nat.cast_add]
   ring
 
-private lemma normalized_diff (n : ℕ) (k : ℤ) (coord : Fin span → ℕ) (x b : ℕ) (hb : b ≤ x) :
+lemma normalized_diff (n : ℕ) (k : ℤ) (coord : Fin span → ℕ) (x b : ℕ) (hb : b ≤ x) :
     2 * normalized n k coord x - normalized n k coord (x - b) - normalized n k coord (x + b) =
       k * (n : ℤ) * (2 * (b : ℤ) ^ 2 - ∑ t, weight x b (coord t)) := by
   rw [← potential_diff coord x b hb]
@@ -73,7 +73,7 @@ private lemma normalized_diff (n : ℕ) (k : ℤ) (coord : Fin span → ℕ) (x 
   ring
 
 /-- A discrete minimum principle with a possibly different positive step at each point. -/
-private lemma comparison_principle (n : ℕ) (f g : ℕ → ℤ) (h0 : g 0 ≤ f 0) (hn : g n ≤ f n)
+lemma comparison_principle (n : ℕ) (f g : ℕ → ℤ) (h0 : g 0 ≤ f 0) (hn : g n ≤ f n)
     (hdiff : ∀ x : ℕ, 0 < x → x < n →
       ∃ b : ℕ, 0 < b ∧ b ≤ x ∧ x + b ≤ n ∧
         2 * (f x - g x) ≥ (f (x - b) - g (x - b)) + (f (x + b) - g (x + b))) :

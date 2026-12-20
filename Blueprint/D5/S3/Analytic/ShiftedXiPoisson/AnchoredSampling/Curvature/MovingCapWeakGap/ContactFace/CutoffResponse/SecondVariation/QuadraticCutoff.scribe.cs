@@ -1,0 +1,39 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSampling.Curvature.MovingCapWeakGap.ContactFace.CutoffResponse.SecondVariation;
+
+internal sealed class QuadraticCutoffDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/SecondVariation/QuadraticCutoff";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The quadratic signed cutoff volume",
+        H("The quadratic signed cutoff volume"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("actual-cutoff-quadratic-expansion"),
+                DeclarationHandle.Create(Module + ".actual_cutoff_quadratic_expansion"),
+                H("Uniform quadratic expansion on a fixed contact ray"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Assume that the radial numerator vanishes at ρ. Fix a slope λ, set w=k+λt and d=w−W(t), and take small t>0 with d>0. The two strict gates at cutoff Q+t²E(m)+t⁴d²ℓ have symmetric-difference volume V(ℓ). The ratio V(ℓ)/(td³) is C₀+(Aₜ+λA_w)t+(B₀(λ)+16k√a ℓ/(G√H))t²+o(t²). For every fixed bounded interval of ℓ, the remainder is uniform over that interval, all references attaining Q, and all their minima m on the common face interval [k−R,k+R]. For each attaining reference, that minimum exists in the interior and is unique.")),
+                    Paragraph(Text("At the stationary face, the nonzero second derivative in the minimized coordinate gives a continuously differentiable minimizing branch and a twice continuously differentiable normalized face value. The radial root gives a polar integral over a fixed compact set. At the angular zeros the first variation of the mixed weight vanishes, so replacing its changing sign by the sign at contact incurs o(t²) error. The theorem identifies the zero-cutoff coefficient with half the second time derivative at zero of that fixed-sign integral. Its face-level extension agrees with E(m)/d² for sufficiently small positive times along the ray. The common-reference secant supplies the linear dependence on ℓ.")),
+                    Paragraph(Text("For λ>W′(0), the gap is positive at sufficiently small times. At the cancelling slope the linear term vanishes. The quadratic term on that ray is determined by the finite coefficient formula below."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("actual-cutoff-quadratic-expansion-with-series"),
+                DeclarationHandle.Create(Module + ".actual_cutoff_quadratic_expansion_with_series"),
+                H("The second-order coefficient as a finite Taylor sum"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Assume that the radial numerator vanishes at ρ. For a fixed ray whose slope differs from the tangent slope of the contact curve, the zero-cutoff coefficient of the smooth polar mass equals a finite sum of Taylor coefficients. The volume expansion applies where the ray lies above the contact curve. The same stationary reference and normalized face level enter the expansion and the finite formula.")),
+                    Paragraph(Text("Expand the regularized profile through total degree four in time, cap and the two depths. Correct the stationary depths through degree three using the diagonal Hessian. This gives the quadratic Taylor approximations to the contact distance and extended gap ratio. Average the spatial derivatives of the rotated energy and mixed entry to obtain the face and polar series. For the centered face energy with coefficients aᵢⱼ, the quadratic coefficient of its stationary value is a₂₀−a₁₁²/(4(H+D)).")),
+                    Paragraph(Text("At each angular node, evaluate the polar cutoff at β=√(1/3). Read the two coefficients of the implicit clipping radius from the cutoff series at the contact radius and substitute them into the weight. The separation is positive at contact, so the radical correction contributes no term through degree two. Let L(θ) be the sum of the two resulting weight coefficients at radial nodes 3/5 and 1, multiplied by 125/216 and 1/8, respectively. At each of the four Gauss–Legendre nodes c in the cosine coordinate, use (L(arccos c) − L(−arccos c))/√(1−c²). The difference comes from the sign of the contact weight and the denominator is the Jacobian. Summing these values with the Gauss–Legendre weights gives the coefficient defined by reducedQuadraticCoefficient. Its interval evaluation requires a separate certificate."))),
+                DescribeRole.Theorem)),
+        [
+            DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/FirstVariation/TimeCoefficient")),
+            DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/AnchoredSampling/Curvature/MovingCapWeakGap/ContactFace/CutoffResponse/SecantRate"))
+        ]));
+}

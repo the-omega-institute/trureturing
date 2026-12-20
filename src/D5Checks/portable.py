@@ -379,11 +379,10 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
         tracked.update(ROOT / "Reg" / file for file in ("lakefile.toml", "lake-manifest.json"))
         tracked.update(ROOT / path for path in interface_layout()["configuration_inputs"])
     tracked.update([Path(__file__), Path(__file__).with_name("host_lake.py"),
-                    UPSTREAM_SRC / "OmegaChecks/portable.py", UPSTREAM_SRC / "OmegaChecks/strict_lake.py",
+                    Path(__file__).with_name("omega_package.py"),
                     UPSTREAM_SRC / "OmegaChecks/Portable/ArtifactHashes.lean"])
     if backend != "mathlib":
-        tracked.update((UPSTREAM_SRC / "OmegaBuild/Commands.lean", UPSTREAM_SRC / "OmegaBuild/Plan.lean",
-                        UPSTREAM_SRC / "OmegaChecks/hosted.py"))
+        tracked.update((UPSTREAM_SRC / "OmegaBuild/Commands.lean", UPSTREAM_SRC / "OmegaBuild/Plan.lean"))
     if backend == "both":
         tracked.update(sources[name] for name in closure(graph, ["OmegaChecks.Portable.Exports"]))
         tracked.update(sources[name] for name in closure(graph, ["OmegaChecks.Audit"]))

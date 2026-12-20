@@ -34,7 +34,8 @@ crossover in `DT/N²` and `ΓT`. For nonstationary preparations the same
 kernel and three means recover separate homogeneous birth and death
 rates, including a two-mean formula for known pure loss. The
 monitored model specifies the exchange, refresh channel and clock.
-The general coherent or spatially inhomogeneous inverse remains open.
+The general coherent inverse remains open. The inhomogeneous path
+case is treated below.
 [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#finite-reconstruction-of-exchange-and-charge-noise) · [Lean request #1258](https://github.com/the-omega-institute/trureturing-requests/issues/1258)
 
 The forward exclusion mechanism uses the setting of Chen and the
@@ -43,3 +44,51 @@ and Lebowitz establish reaction-diffusion limits with fluctuations
 for related exchange and spin-flip dynamics. The finite inverse
 here uses the calibrated window spectrum and two distinct lags.
 [Weighted exclusion](../StatisticalMechanics/chen2017movingparticle.md) · [Quantum exclusion](../Analytic/temme2012exclusion.md) · [Reaction-diffusion](https://doi.org/10.1007/BF01011311)
+
+
+## Inhomogeneous rates from one boundary record
+
+On a known path with positive exchange along every edge and
+site-dependent refresh to the same stationary Bernoulli law, the
+normalized boundary covariance is the scalar spectral transform
+of the weighted Laplacian plus the diagonal refresh matrix. Exactly
+\(2n-1\) distinct positive lag values suffice for a path with \(n\)
+sites, and this is the least fixed exact-data count. The boundary
+vector is cyclic because every off-diagonal entry is nonzero.
+Interpolation recovers its scalar spectral measure, and the norms
+and leading coefficients of monic Jacobi polynomials recover the
+individual rates.
+
+Bounded interpolation in the exponential basis also controls the
+ordinary Jacobi moments when spectral atoms approach each other.
+If the rates are bounded and every edge is at least \(\eta\), the
+full inverse Lipschitz constant has sharp order
+\(\eta^{-2(n-1)}\). A response from a change in the last refresh rate
+must cross each weak edge twice. With independent stationary binary
+pairs and a fixed confidence level, the minimax sample count for
+additive precision \(\varepsilon\) has order
+\(\eta^{-4(n-1)}\varepsilon^{-2}\), even when the lag of each fresh
+pair is adaptive. The protocol uses a calibrated clock and a
+common known refresh density.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/2006) · [Jacobi reconstruction](https://doi.org/10.1016/0024-3795(78)90086-1)
+
+### One stationary trajectory
+
+With every refresh rate bounded below by a positive constant and
+every exchange edge at least \(\eta\), fixed-confidence estimation to
+accuracy \(\varepsilon\) requires observation time of order
+\(\eta^{-4(n-1)}\varepsilon^{-2}\), even when every boundary flip time
+is recorded. The same order is sharp for the number of boundary
+samples when the clock may choose each new gap using earlier samples.
+The gaps can be arbitrarily short or long. A regular sampling clock
+attains both bounds.
+
+For two models differing only by \(\delta\) in the last refresh rate,
+the observed relative entropy over a duration \(T\) is at most
+\(CT\delta^2\prod_i d_i^4\) when all shared edges \(d_i\) are sufficiently
+weak. The corresponding bound for \(M\) adaptive samples replaces
+\(T\) by \(M\). The proof controls the conditional hidden moments
+and the difference of the two filters using reciprocal products
+of the edge rates. The two models have the same equilibrium
+one-time law. Inference comes from the calibrated time record.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/2006) · [Pure-jump filtering](https://doi.org/10.1051/cocv/2019020)

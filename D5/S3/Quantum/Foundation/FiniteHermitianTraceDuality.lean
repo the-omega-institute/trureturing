@@ -23,6 +23,18 @@ open scoped Matrix.Norms.L2Operator ComplexStarModule
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+open scoped ComplexOrder MatrixOrder in
+/-- The trace norm of a Hermitian matrix is the sum of the absolute eigenvalues. -/
+theorem traceNorm_hermitian_eq_sum_abs {M : Matrix n n ℂ} (hM : M.IsHermitian) :
+    traceNorm M = ∑ i, |hM.eigenvalues i| := by
+  change (CFC.abs M).trace.re = _
+  rw [CFC.abs_eq_cfc_norm M hM.isSelfAdjoint, hM.cfc_eq, IsHermitian.cfc,
+    Unitary.conjStarAlgAut_apply, ← Unitary.coe_star, Unitary.star_eq_inv,
+    ← Unitary.val_toUnits_apply hM.eigenvectorUnitary,
+    ← Unitary.val_inv_toUnits_apply hM.eigenvectorUnitary, trace_units_conj,
+    trace_diagonal, Complex.re_sum]
+  simp [Real.norm_eq_abs]
+
 private theorem trace_mul_im_zero (F X : Matrix n n ℂ)
     (hF : F.IsHermitian) (hX : X.IsHermitian) : (Matrix.trace (F * X)).im = 0 := by
   have hc : star (Matrix.trace (F * X)) = Matrix.trace (F * X) := by

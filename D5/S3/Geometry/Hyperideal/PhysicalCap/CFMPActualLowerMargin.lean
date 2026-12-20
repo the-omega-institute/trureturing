@@ -162,7 +162,7 @@ private theorem indexPair (i : Idx) : ((r i).1, (r i).2.1) ∈ pairs := by
   have h := List.all_eq_true.mp rowChecks (r i) (List.get_mem _ _)
   exact List.contains_iff_mem.mp ((Bool.and_eq_true_iff.mp h).1)
 
-private theorem rowLocal (i : Idx) (t : Nat) (ht : t ∈ sectors (r i)) :
+theorem rowLocal (i : Idx) (t : Nat) (ht : t ∈ sectors (r i)) :
     t < 160 ∧ key (r i).1 (r i).2.1 t = k (r i) ∧
       capAt 3 (r i).1 (r i).2.1 t = capKey (k (r i)) := by
   have h := List.all_eq_true.mp rowChecks (r i) (List.get_mem _ _)
@@ -170,7 +170,7 @@ private theorem rowLocal (i : Idx) (t : Nat) (ht : t ∈ sectors (r i)) :
   simp only [Bool.and_eq_true_iff, decide_eq_true_eq, beq_iff_eq] at g
   tauto
 
-private theorem keyLocal (a b t : Nat) (hp : (a,b) ∈ pairs) (ht : t < 160) :
+theorem keyLocal (a b t : Nat) (hp : (a,b) ∈ pairs) (ht : t < 160) :
     (∃ i : Idx, k (r i) = key a b t) ∧ capAt 3 a b t = capKey (key a b t) := by
   have H := List.all_eq_true.mp (keyCheck_pairs a b hp) t (List.mem_range.mpr ht)
   have hmem := List.contains_iff_mem.mp H
@@ -185,7 +185,7 @@ private theorem keyLocal (a b t : Nat) (hp : (a,b) ∈ pairs) (ht : t < 160) :
   rw [hi',hp'.1,hp'.2] at hLoc
   exact ⟨⟨i,hi' ▸ hLoc.2.1.symm⟩,hLoc.2.2.trans (congrArg capKey hLoc.2.1.symm)⟩
 
-private theorem cap_range (a b t : Nat) :
+theorem cap_range (a b t : Nat) :
     1 < raw (capAt 3 a b t) ∧ raw (capAt 3 a b t) ≤ 3 := by
   unfold capAt
   split_ifs <;> norm_num [raw]
@@ -194,15 +194,15 @@ def Len (x : Idx → ℝ) (K : Keys) : ℝ := by
   classical
   exact if h : ∃ i : Idx, k (r i) = K then x (Classical.choose h) else 1
 
-private theorem len_coeff (x : Idx → ℝ) (i : Idx) : Len x (k (r i)) = x i := by
+theorem len_coeff (x : Idx → ℝ) (i : Idx) : Len x (k (r i)) = x i := by
   unfold Len
   rw [dite_eq_left ⟨i,rfl⟩]
   exact congrArg x (kinj (Classical.choose_spec (show ∃ j : Idx, k (r j) = k (r i) from ⟨i,rfl⟩)))
 
-private theorem capR_range (i : Idx) : 1 < capR (r i) ∧ capR (r i) ≤ 3 :=
+theorem capR_range (i : Idx) : 1 < capR (r i) ∧ capR (r i) ≤ 3 :=
   cap_range _ _ _
 
-private theorem len_bounds (x : Idx → ℝ) (h : ∀ i, 1 ≤ x i ∧ x i ≤ capR (r i))
+theorem len_bounds (x : Idx → ℝ) (h : ∀ i, 1 ≤ x i ∧ x i ≤ capR (r i))
     (a b t : Nat) (ht : t < 160) :
     1 ≤ Len x (key a b t) ∧ Len x (key a b t) ≤ raw (capAt 3 a b t) := by
   by_cases H : ∃ i : Idx, k (r i) = key a b t
@@ -279,7 +279,7 @@ theorem actual_owner_least_guard_margin (x : Idx → ℝ) (i : Idx)
 
 set_option maxRecDepth 60000 in
 set_option maxHeartbeats 3000000 in
-private theorem degBound : orbitRows.all (fun R => decide ((sectors R).length ≤ 154)) = true := by
+theorem degBound : orbitRows.all (fun R => decide ((sectors R).length ≤ 154)) = true := by
   decide
 
 theorem actual_all_owners_margin (x : Idx → ℝ)

@@ -27,10 +27,10 @@ namespace D5.S3.Geometry.Hyperideal.FourCycleExistence
 open D5.S3.Geometry.Hyperideal.FourCycleCurvature
 open D5.S3.Geometry.Hyperideal.FourCycleEnvelopes
 
-private abbrev Cube (n : ℕ) := {x : Fin n → ℝ // ∀ i, x i ∈ Set.Icc 0 1}
+abbrev Cube (n : ℕ) := {x : Fin n → ℝ // ∀ i, x i ∈ Set.Icc 0 1}
 
 -- A cube is a retract of a containing simplex; no affine equivalence is claimed.
-private theorem cube_fixed_point (n : ℕ) (f : Cube n → Cube n)
+theorem cube_fixed_point (n : ℕ) (f : Cube n → Cube n)
     (hf : Continuous f) : ∃ x, f x = x := by
   let m : ℝ := (n : ℝ) + 1
   have hm : 0 < m := by dsimp [m]; positivity
@@ -92,7 +92,7 @@ private theorem cube_fixed_point (n : ℕ) (f : Cube n → Cube n)
   rwa [hdownup] at h
 
 -- Boundary signs exclude both clamp-active cases before cancellation.
-private theorem clamp_fixed_zero (t v : ℝ) (ht : t ∈ Set.Icc 0 1)
+theorem clamp_fixed_zero (t v : ℝ) (ht : t ∈ Set.Icc 0 1)
     (hfix : max 0 (min 1 (t + v)) = t)
     (hlo : t = 0 → 0 < v) (hhi : t = 1 → v < 0) :
     0 < t ∧ t < 1 ∧ v = 0 := by

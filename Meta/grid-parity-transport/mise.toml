@@ -1,0 +1,17 @@
+# Source b0f4f120ba0963a531a14698a2f0d67903637eb8
+[tools."http:trureturing-grid-parity-transport"]
+version = "0.1.0-alpha.1.pr.3098"
+bin = "trureturing-grid-parity-transport"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-grid-parity-transport".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/grid-parity-transport-v0.1.0-alpha.1.pr.3098/trureturing-grid-parity-transport-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:195dd3dfc05a4c940b2d91e8ac6ac22afa39ab98725843437b818a3d08438baa"
+
+[tools."http:trureturing-grid-parity-transport".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/grid-parity-transport-v0.1.0-alpha.1.pr.3098/trureturing-grid-parity-transport-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:8c79892c1e2d62ef01617cf54eb521c9109ae0564dddf028e096c55e5b64665c"
+
+[tools."http:trureturing-grid-parity-transport".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-experiments/releases/download/grid-parity-transport-v0.1.0-alpha.1.pr.3098/trureturing-grid-parity-transport-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:47612cdfea1f7f728f8a229b48f50caef6af196d19853fc2f147669b6c88ab62"

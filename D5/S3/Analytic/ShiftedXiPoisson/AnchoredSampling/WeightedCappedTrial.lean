@@ -107,7 +107,7 @@ private theorem capped_quadratic_bound {m d r slack : ℝ} (hm : 0 < m) (hslack 
       _ ≤ Real.sqrt (r ^ 2 + 4 * m * slack) := Real.sqrt_le_sqrt hsq
   exact (le_div_iff₀ (by positivity : 0 < 2 * m)).2 (by linarith)
 
-private theorem capped_residual_bound {c m multiplier : ℝ} {F : (ℝ × ℝ) → ℝ} {x y : ℝ × ℝ}
+theorem capped_residual_bound {c m multiplier : ℝ} {F : (ℝ × ℝ) → ℝ} {x y : ℝ × ℝ}
     (hm : 0 < m) (hmultiplier : 0 ≤ multiplier)
     (hConvex : ConvexOn ℝ (depthTriangle c) (fun z => F z - m / 2 * (z.1 ^ 2 + z.2 ^ 2)))
     (hDiff : ∀ z ∈ depthTriangle c, DifferentiableAt ℝ F z)

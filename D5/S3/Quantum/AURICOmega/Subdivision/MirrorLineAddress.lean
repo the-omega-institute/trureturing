@@ -125,8 +125,9 @@ private theorem coe_iterate_stepK (lam : ℝ) (n : ℕ) (t : ℚ⟮lam⟯) :
     unfold stepK mirrorStep
     split_ifs <;> push_cast <;> simp [AdjoinSimple.coe_gen, h2]
 
-/-- A starting point `u ≤ 0` stays at most `0`. -/
-private theorem iterate_nonpos (lam : ℝ) {u : ℝ} (hu : u ≤ 0) (n : ℕ) :
+/-- A starting point `u ≤ 0` stays at most `0` under every iterate of `mirrorStep lam`, for every
+real `lam`. -/
+theorem iterate_nonpos (lam : ℝ) {u : ℝ} (hu : u ≤ 0) (n : ℕ) :
     (mirrorStep lam)^[n] u ≤ 0 := by
   induction n with
   | zero => exact hu
@@ -214,7 +215,7 @@ private theorem rel_succ_iff {k : ℕ} {u : ℝ} (hu : u ≠ 0) :
 
 /-- Every positive real `u` with `4 (-2)^k (u - 1) = u + 2` reaches `2` after `k` steps,
 through points of `(0, 2)`. -/
-private theorem iterate_eq_two (lam : ℝ) :
+private theorem iterate_eq_two_of_pos (lam : ℝ) :
     ∀ (k : ℕ) (u : ℝ), 0 < u → 4 * (-2) ^ k * (u - 1) = u + 2 →
       (mirrorStep lam)^[k] u = 2 := by
   intro k
@@ -230,6 +231,22 @@ private theorem iterate_eq_two (lam : ℝ) :
     · have : 1 < 2 / u := by rw [lt_div_iff₀ hu]; linarith
       linarith
     · exact (rel_succ_iff hu.ne').2 h
+
+/-- If `4 * (-2) ^ k * (u - 1) = u + 2`, then `u` reaches `2` after `k` steps of `mirrorStep lam`,
+for every `lam`. -/
+theorem iterate_eq_two (lam : ℝ) (k : ℕ) (u : ℝ) (h : 4 * (-2) ^ k * (u - 1) = u + 2) :
+    (mirrorStep lam)^[k] u = 2 := by
+  have hu : 0 < u := by
+    have h4 : ((-2 : ℝ) ^ k) ^ 2 = 4 ^ k := by
+      rw [← pow_mul, mul_comm, pow_mul]; norm_num
+    have hc : (1 : ℝ) ≤ ((-2) ^ k) ^ 2 := by
+      rw [h4]; exact one_le_pow₀ (by norm_num)
+    have hsq : 16 * (u - 1) ^ 2 ≤ (u + 2) ^ 2 := by
+      rw [← h]; nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (u - 1))]
+    by_contra h0
+    push Not at h0
+    nlinarith [sq_nonneg (u - 1)]
+  exact iterate_eq_two_of_pos lam k u hu h
 
 /-- Let `lam` be real, with `lam ≤ 0` or with an embedding `σ : ℚ⟮lam⟯ →+* ℝ` such that
 `σ lam < -1`. A rational starting point `q` reaches `1` or `2` under the mirror-line reading
@@ -275,17 +292,7 @@ theorem mirrorStep_hits_iff {lam : ℝ}
         · exact absurd hn (not_or.2 (iterate_ne_of_two_lt hlam hq2 (n + 1)))
   · rintro (rfl | ⟨k, hk⟩)
     · exact ⟨0, Or.inl (by simp)⟩
-    · refine ⟨k, Or.inr (iterate_eq_two lam k _ ?_ (by exact_mod_cast hk))⟩
-      by_contra h0
-      push Not at h0
-      have hq0 : q ≤ 0 := by exact_mod_cast h0
-      have h4 : ((-2 : ℚ) ^ k) ^ 2 = 4 ^ k := by
-        rw [← pow_mul, mul_comm, pow_mul]; norm_num
-      have hc : (1 : ℚ) ≤ ((-2) ^ k) ^ 2 := by
-        rw [h4]; exact one_le_pow₀ (by norm_num)
-      have hsq : 16 * (q - 1) ^ 2 ≤ (q + 2) ^ 2 := by
-        rw [← hk]; nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (q - 1))]
-      nlinarith [sq_nonneg (q - 1)]
+    · exact ⟨k, Or.inr (iterate_eq_two lam k _ (by exact_mod_cast hk))⟩
 
 /-! ### The face dynamics -/
 
@@ -453,20 +460,21 @@ theorem face_hits_iff_mirror {lam : ℝ} (hlam : 0 < lam) {a b : ℝ} (ha : 0 < 
       ∃ n : ℕ, (mirrorStep lam)^[n] (a / b) = 1 ∨ (mirrorStep lam)^[n] (a / b) = 2 :=
   shape_hits_iff hlam (div_pos ha hb) ⟨a, b, ha, hb, by field_simp, hP⟩
 
-/-- Let `0 < lam` and let `σ : ℚ⟮lam⟯ →+* ℝ` be an embedding with `σ lam < -1`. For reals
-`a, b > 0` whose ratio `a / b` is rational and `P` one of `(a, b, b)`, `(b, a, b)`, `(b, b, a)`, the
-face reading with multiplier `1 / lam` started at `P` reaches a vertex or the centre exactly when
-`a = b` or `4 (-2)^k (a - b) = a + 2 b` for some `k`. -/
-theorem face_hits_iff {lam : ℝ} (hlam : 0 < lam) (σ : ℚ⟮lam⟯ →+* ℝ)
-    (hσ : σ (AdjoinSimple.gen ℚ lam) < -1) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hq : ∃ q : ℚ, a / b = q)
+/-- Let `0 < lam`, let `a, b > 0` be real with `a / b = q` rational, and let `P` be one of
+`(a, b, b)`, `(b, a, b)`, `(b, b, a)`. If `q` reaches `1` or `2` under `mirrorStep lam` exactly when
+`q = 1` or `4 (-2)^k (q - 1) = q + 2` for some `k`, then the face reading with multiplier `1 / lam`
+started at `P` reaches a vertex or the centre exactly when `a = b` or `4 (-2)^k (a - b) = a + 2 b`
+for some `k`. -/
+theorem face_hits_iff_of_mirror_hits_iff {lam : ℝ} (hlam : 0 < lam) {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) {q : ℚ} (hq : a / b = q)
+    (hcl : (∃ n : ℕ, (mirrorStep lam)^[n] (q : ℝ) = 1 ∨ (mirrorStep lam)^[n] (q : ℝ) = 2) ↔
+      q = 1 ∨ ∃ k : ℕ, 4 * (-2) ^ k * (q - 1) = q + 2)
     {P : ℝ × ℝ × ℝ} (hP : P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) :
     (∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
       a = b ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b := by
-  obtain ⟨q, hq⟩ := hq
   have hb0 : b ≠ 0 := hb.ne'
   have ha' : a = q * b := by rw [← hq]; field_simp
-  rw [face_hits_iff_mirror hlam ha hb hP, hq, mirrorStep_hits_iff (Or.inr ⟨σ, hσ⟩), ha']
+  rw [face_hits_iff_mirror hlam ha hb hP, hq, hcl, ha']
   refine or_congr ?_ (exists_congr fun k => ?_)
   · constructor
     · rintro rfl; simp
@@ -480,6 +488,20 @@ theorem face_hits_iff {lam : ℝ} (hlam : 0 < lam) (σ : ℚ⟮lam⟯ →+* ℝ)
     · intro h
       have h' : (4 * (-2 : ℝ) ^ k * ((q : ℝ) - 1) - (q + 2)) * b = 0 := by linear_combination h
       exact_mod_cast sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hb0)
+
+/-- Let `0 < lam` and let `σ : ℚ⟮lam⟯ →+* ℝ` be an embedding with `σ lam < -1`. For reals
+`a, b > 0` whose ratio `a / b` is rational and `P` one of `(a, b, b)`, `(b, a, b)`, `(b, b, a)`, the
+face reading with multiplier `1 / lam` started at `P` reaches a vertex or the centre exactly when
+`a = b` or `4 (-2)^k (a - b) = a + 2 b` for some `k`. -/
+theorem face_hits_iff {lam : ℝ} (hlam : 0 < lam) (σ : ℚ⟮lam⟯ →+* ℝ)
+    (hσ : σ (AdjoinSimple.gen ℚ lam) < -1) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hq : ∃ q : ℚ, a / b = q)
+    {P : ℝ × ℝ × ℝ} (hP : P = (a, b, b) ∨ P = (b, a, b) ∨ P = (b, b, a)) :
+    (∃ n : ℕ, IsVertex ((faceStep (1 / lam))^[n] P) ∨ IsCentre ((faceStep (1 / lam))^[n] P)) ↔
+      a = b ∨ ∃ k : ℕ, 4 * (-2) ^ k * (a - b) = a + 2 * b := by
+  obtain ⟨q, hq⟩ := hq
+  exact face_hits_iff_of_mirror_hits_iff hlam ha hb hq
+    (mirrorStep_hits_iff (Or.inr ⟨σ, hσ⟩) q) hP
 
 /-- The hypothesis on `σ` holds whenever `lam` is algebraic with a real conjugate below `-1`. -/
 example {lam lam' : ℝ} (hint : IsIntegral ℚ lam) (hconj : aeval lam' (minpoly ℚ lam) = 0)

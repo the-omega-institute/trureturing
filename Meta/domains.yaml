@@ -35,6 +35,9 @@ domains:
   Axis:
     stratum: S3
     definition: Prime-axis escape arguments over the natural primes.
+  BellInequalities:
+    stratum: S3
+    definition: Bell inequalities for bipartite correlations, including CHSH bounds, their violations, and the measurement settings that govern them.
   Calculus:
     stratum: S3
     definition: Local differential and asymptotic identities for real and special-function germs, including Clausen functions.
@@ -92,6 +95,9 @@ domains:
   Digit:
     stratum: S1
     definition: Raw and canonical W-digit representations and local value-preserving carry rules.
+  DirectedGraphs:
+    stratum: S3
+    definition: Structural properties of directed graphs, including tournaments, orientations of undirected graphs, and constraints on in-degrees and out-degrees.
   Divergence:
     stratum: S3
     definition: Classical and quantum relative-entropy and data-processing identities of the cone program.
@@ -113,6 +119,9 @@ domains:
   Estimation:
     stratum: S3
     definition: Finite estimation-theoretic bounds relating error probability to conditional entropy, including Fano-type inequalities.
+  EulerTotient:
+    stratum: S3
+    definition: Euler totient identities and equations, inverse fibers, and multiplicity constraints.
   Factorization:
     stratum: S3
     definition: The multiplicative monoid of positive naturals as the free commutative monoid on the primes, with additive prime-exponent readouts.
@@ -134,9 +143,18 @@ domains:
   Geometry:
     stratum: S3
     definition: Finite point configurations in metric and Euclidean spaces, and the distance sets they determine.
+  GraphGames:
+    stratum: S3
+    definition: Combinatorial games on finite graphs, including legal moves, winning strategies, and outcome classifications.
   GraphInvariants:
     stratum: S3
     definition: Polynomial and simplicial invariants of finite simple graphs, such as chromatic polynomials, independence complexes and their acyclic Morse matchings, and whether these invariants distinguish graphs.
+  GraphMatchings:
+    stratum: S3
+    definition: Matchings in finite graphs, including matching-based extremal invariants and perfect matchability after vertex or edge deletion.
+  GraphMetrics:
+    stratum: S3
+    definition: Shortest-path distances in graphs and invariants defined from them, including vertex eccentricity, graph radius and diameter, and eccentricity-based indices.
   Hamming:
     stratum: S3
     definition: Mixed-alphabet Hamming graph partitions, coordinate-line cliques, and their maximality and direction-completeness.
@@ -224,6 +242,9 @@ domains:
   QuantumContext:
     stratum: S3
     definition: Finite-dimensional quantum contextuality witnesses and context-dependent quantities.
+  QuantumGeometry:
+    stratum: S3
+    definition: Geometry of finite-dimensional quantum states, including squared overlaps, Bargmann invariants, and geometric phases.
   QuantumRouting:
     stratum: S3
     definition: Quantum memory address routing and coherent lookup circuits.
@@ -239,6 +260,9 @@ domains:
   RecurrenceComposition:
     stratum: S1
     definition: Composition, iteration, and functional equations of recurrence generating series.
+  RegularSequences:
+    stratum: S1
+    definition: Digit-decimated kernels of regular sequences, their finite-dimensional spans, and linear representations of the sequences.
   RenyiDivergence:
     stratum: S3
     definition: Finite Renyi divergences of order alpha, their pinning identities against the Bhattacharyya coefficient and the classical divergence, and their monotonicity in the order.
@@ -263,6 +287,9 @@ domains:
   Semigroups:
     stratum: S3
     definition: Associative nonunital multiplication, semigroup conjugacy relations, congruence quotients, and finite-semigroup structure such as idempotent powers.
+  SetFamilies:
+    stratum: S3
+    definition: Finite set families, including union and intersection constraints and degree bounds.
   Solenoid:
     stratum: S1
     definition: The universal solenoid carrier, its visible projection, and hidden fiber structure.

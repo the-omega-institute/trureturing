@@ -7,7 +7,7 @@
    digest: The saturated five-by-five real Gram has rank eight or eleven. -/
 
 import D5.S3.Quantum.Foundation.FlatRealCompositionGram
-import D5.S3.Quantum.Information.GramGeometry.CycleGramSupport
+import D5.S3.Quantum.Information.GramGeometry.AnchoredSignedSpectrum
 import D5.S3.QuantumBounds.SpectralTracePrefix
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Data.Matrix.ColumnRowPartitioned
@@ -21,7 +21,6 @@ set_option autoImplicit false
 open Matrix Unitary
 open scoped BigOperators Classical Kronecker
 open D5.S3.Quantum.Foundation.FlatRealCompositionGram (productVector)
-open D5.S3.Quantum.Information.GramGeometry.CycleGramSupport (rank_fromBlocks_schur)
 
 namespace D5.S3.Quantum.Information.GramGeometry.AnchoredFiveByFiveGram
 
@@ -54,76 +53,6 @@ private theorem wedgeOperator_cubic (a : Fin 5 → ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, wedgeOperator, Fin.sum_univ_succ] <;> ring
 
-private theorem eigenvalue_eq_zero_or_signed {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} (h : A.IsHermitian) {q : ℝ}
-    (hcubic : (A * A) * A = q ^ 2 • A) (i : n) :
-    h.eigenvalues i = 0 ∨ h.eigenvalues i = q ∨ h.eigenvalues i = -q := by
-  let v : n → ℝ := ⇑(h.eigenvectorBasis i)
-  let eigenvalue := h.eigenvalues i
-  have hm : A *ᵥ v = eigenvalue • v := h.mulVec_eigenvectorBasis i
-  have hv : v ≠ 0 := by
-    intro hz
-    apply h.eigenvectorBasis.orthonormal.ne_zero i
-    ext j
-    exact congrFun hz j
-  have hidentity := congrArg (· *ᵥ v) hcubic
-  repeat rw [← Matrix.mulVec_mulVec] at hidentity
-  simp only [hm, Matrix.mulVec_smul, Matrix.smul_mulVec, smul_smul, mul_assoc] at hidentity
-  have he : eigenvalue * (eigenvalue * eigenvalue) = q ^ 2 * eigenvalue := by
-    exact (smul_left_injective ℝ hv) hidentity
-  have hf : eigenvalue * ((eigenvalue - q) * (eigenvalue + q)) = 0 := by nlinarith only [he]
-  rcases mul_eq_zero.mp hf with hz | hsign
-  · exact Or.inl hz
-  · rcases mul_eq_zero.mp hsign with hp | hn
-    · exact Or.inr (Or.inl (sub_eq_zero.mp hp))
-    · exact Or.inr (Or.inr (eq_neg_iff_add_eq_zero.mpr hn))
-
-private theorem multiplicities_of_signed_spectrum {n : Type*} [Fintype n]
-    (vals : n → ℝ) {q : ℝ} (hq : 0 < q)
-    (hvalues : ∀ i, vals i = 0 ∨ vals i = q ∨ vals i = -q)
-    (htrace : ∑ i, vals i = 0)
-    (hsquare : ∑ i, (vals i) ^ 2 = 6 * q ^ 2) :
-    ((Finset.univ.filter (fun i => vals i = q)).card = 3) ∧
-      ((Finset.univ.filter (fun i => vals i = -q)).card = 3) := by
-  classical
-  let positive := Finset.univ.filter (fun i => vals i = q)
-  let negative := Finset.univ.filter (fun i => vals i = -q)
-  have hqne : q ≠ 0 := hq.ne'
-  have hsign : q ≠ -q := by linarith only [hq]
-  have hformula (i : n) :
-      vals i = (if vals i = q then q else 0) - (if vals i = -q then q else 0) := by
-    rcases hvalues i with hz | hp | hn
-    · simp [hz, hqne, Ne.symm hqne]
-    · simp [hp, hsign]
-    · simp [hn, Ne.symm hsign]
-  have hformula2 (i : n) :
-      vals i ^ 2 = (if vals i = q then q ^ 2 else 0) + (if vals i = -q then q ^ 2 else 0) := by
-    rcases hvalues i with hz | hp | hn
-    · simp [hz, hqne, Ne.symm hqne]
-    · simp [hp, hsign]
-    · simp [hn, Ne.symm hsign]
-  have hsum1 : (∑ i, vals i) =
-      ∑ i, ((if vals i = q then q else 0) - (if vals i = -q then q else 0)) :=
-    Finset.sum_congr rfl (fun i _ => hformula i)
-  have hsum2 : (∑ i, vals i ^ 2) =
-      ∑ i, ((if vals i = q then q ^ 2 else 0) + (if vals i = -q then q ^ 2 else 0)) :=
-    Finset.sum_congr rfl (fun i _ => hformula2 i)
-  rw [hsum1] at htrace
-  rw [hsum2] at hsquare
-  have h_first : (positive.card : ℝ) * q - (negative.card : ℝ) * q = 0 := by
-    simpa [Finset.sum_sub_distrib, Finset.sum_ite, positive, negative] using htrace
-  have h_second : (positive.card : ℝ) * q^2 + (negative.card : ℝ) * q^2 = 6 * q^2 := by
-    simpa [Finset.sum_add_distrib, Finset.sum_ite, positive, negative] using hsquare
-  rw [← sub_mul, mul_eq_zero] at h_first
-  have hpq : (positive.card : ℝ) = negative.card :=
-    sub_eq_zero.mp (h_first.resolve_right hqne)
-  rw [← add_mul] at h_second
-  have htotal : (positive.card : ℝ) + negative.card = 6 :=
-    mul_right_cancel₀ (pow_ne_zero 2 hqne) h_second
-  have hp : (positive.card : ℝ) = 3 := by linarith only [hpq, htotal]
-  have hn : (negative.card : ℝ) = 3 := hpq ▸ hp
-  exact ⟨by exact_mod_cast hp, by exact_mod_cast hn⟩
-
 private theorem wedgeOperator_isHermitian (a : Fin 5 → ℝ) : (wedgeOperator a).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro i j
@@ -139,13 +68,13 @@ private theorem wedgeOperator_signed_spectrum (a : Fin 5 → ℝ) {q : ℝ} (hq 
   let h := wedgeOperator_isHermitian a
   have hvals (i : Fin 10) : h.eigenvalues i = 0 ∨
       h.eigenvalues i = q ∨ h.eigenvalues i = -q :=
-    eigenvalue_eq_zero_or_signed h (hq_sq.symm ▸ wedgeOperator_cubic a) i
+    AnchoredSignedSpectrum.eigenvalue_eq_zero_or_signed h (hq_sq.symm ▸ wedgeOperator_cubic a) i
   have ht : ∑ i, h.eigenvalues i = 0 :=
     h.trace_eq_sum_eigenvalues.symm.trans (wedgeOperator_trace a)
   have hsq : ∑ i, h.eigenvalues i ^ 2 = 6 * q ^ 2 := by
     rw [← D5.S3.QuantumBounds.SpectralTracePrefix.trace_sq_eq_sum_eigenvalue_sq h,
       pow_two, wedgeOperator_sq_trace, ← hq_sq]
-  exact ⟨hvals, multiplicities_of_signed_spectrum h.eigenvalues hq hvals ht hsq⟩
+  exact ⟨hvals, AnchoredSignedSpectrum.multiplicities_of_signed_spectrum h.eigenvalues hq hvals ht hsq⟩
 
 private theorem wedgeOperator_eq_zero_of_sum_sq_eq_zero {a : Fin 5 → ℝ}
     (hzero : ∑ i, a i ^ 2 = 0) : wedgeOperator a = 0 := by
@@ -555,64 +484,17 @@ private theorem output_covariance_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (
     rw [dotProduct_comm]
     exact horth _ _
 
-private theorem trace_squared_gram {κ : Type*} [Fintype κ] (A : Matrix ρ κ ℝ) :
-    ((Aᵀ * A) * (Aᵀ * A)).trace = ((A * Aᵀ) * (A * Aᵀ)).trace := by
-  rw [Matrix.mul_assoc, Matrix.trace_mul_comm Aᵀ]
-  simp only [Matrix.mul_assoc]
-
-private theorem rectangular_gram_moments
-    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (W : Matrix ρ Unit ℝ) (B : Matrix ρ (Fin 10) ℝ)
-    (hW : Wᵀ * W = 1) (hBW : Bᵀ * W = 0)
-    (hCov : G * Gᵀ = (5 : ℝ) • (W * Wᵀ) + (2 : ℝ) • (B * Bᵀ)) :
-    (Gᵀ * G).rank = 1 + ((2 : ℝ) • (Bᵀ * B)).rank ∧
-    ((Gᵀ * G) * (Gᵀ * G)).trace =
-      25 + (((2 : ℝ) • (Bᵀ * B)) * ((2 : ℝ) • (Bᵀ * B))).trace := by
-  let S := (2 : ℝ) • (Bᵀ * B)
-  let W' := Real.sqrt 5 • W
-  let B' := Real.sqrt 2 • B
-  let A := fromCols W' B'
-  have hw : (Real.sqrt 5)^2 = 5 := Real.sq_sqrt (by norm_num)
-  have hb : (Real.sqrt 2)^2 = 2 := Real.sq_sqrt (by norm_num)
-  have hWB : Wᵀ * B = 0 := by simpa [Matrix.transpose_mul] using congrArg Matrix.transpose hBW
-  have hAA : A * Aᵀ = G * Gᵀ := by
-    rw [hCov]
-    simp [A, W', B', Matrix.transpose_fromCols, Matrix.fromCols_mul_fromRows,
-      Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← pow_two, hw, hb]
-  have hAtA : Aᵀ * A = fromBlocks ((5 : ℝ) • (1 : Matrix Unit Unit ℝ)) 0 0 S := by
-    dsimp only [A]
-    rw [Matrix.transpose_fromCols, Matrix.fromRows_mul_fromCols]
-    simp [W', B', S, Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
-      smul_smul, ← pow_two, hw, hb, hW, hBW, hWB]
-  have hunit : IsUnit ((5 : ℝ) • (1 : Matrix Unit Unit ℝ)) := by
-    refine ⟨⟨_, (5⁻¹ : ℝ) • (1 : Matrix Unit Unit ℝ), ?_, ?_⟩, rfl⟩ <;>
-      simp [smul_smul]
-  constructor
-  · calc
-      (Gᵀ * G).rank = G.rank := Matrix.rank_transpose_mul_self G
-      _ = (G * Gᵀ).rank := (Matrix.rank_self_mul_transpose G).symm
-      _ = (A * Aᵀ).rank := by rw [hAA]
-      _ = A.rank := Matrix.rank_self_mul_transpose A
-      _ = (Aᵀ * A).rank := (Matrix.rank_transpose_mul_self A).symm
-      _ = _ := by
-        rw [hAtA, rank_fromBlocks_schur _ _ _ _ hunit]
-        simp [S]
-  · rw [trace_squared_gram, ← hAA, ← trace_squared_gram, hAtA,
-      Matrix.fromBlocks_multiply]
-    simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
-    norm_num [Matrix.trace, Fintype.sum_sum_type, Matrix.fromBlocks,
-      smul_smul, S, Matrix.diag_apply]
-
-/-- The original ordered Gram has rank one plus that of the shifted wedge
-operator, and trace-square 25 plus the trace-square of that operator. -/
-private theorem raw_gram_moments_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
+private theorem raw_gram_block_data_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
     (hw : w ⬝ᵥ w = 1)
     (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
       z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
     (hfive : (G * Gᵀ) *ᵥ w = (5 : ℝ) • w) :
     let a := fourCoefficients (fun i j k l => exteriorDefect G w (axis i) (axis j) (axis k) (axis l))
     let S := (2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) - wedgeOperator a
-    S.PosSemidef ∧ (Gᵀ * G).rank = 1 + S.rank ∧
-      ((Gᵀ * G) * (Gᵀ * G)).trace = 25 + (S * S).trace := by
+    S.PosSemidef ∧ ∃ (W : Matrix ρ Unit ℝ) (B : Matrix ρ (Fin 10) ℝ),
+      Wᵀ * W = 1 ∧ Bᵀ * W = 0 ∧
+      G * Gᵀ = (5 : ℝ) • (W * Wᵀ) + (2 : ℝ) • (B * Bᵀ) ∧
+      (2 : ℝ) • (Bᵀ * B) = S := by
   dsimp only
   let W := directionColumn w
   let B := residualColumns G w
@@ -626,13 +508,27 @@ private theorem raw_gram_moments_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w
   change (2 : ℝ) • (Bᵀ * B) = (2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) -
     wedgeOperator
       (fourCoefficients (fun i j k l => exteriorDefect G w (axis i) (axis j) (axis k) (axis l))) at hblock
-  rw [← hblock]
-  constructor
-  · have hb : (Bᵀ * B).PosSemidef := by
+  have hS : ((2 : ℝ) • (Bᵀ * B)).PosSemidef := by
+    have hb : (Bᵀ * B).PosSemidef := by
       simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
         Matrix.posSemidef_conjTranspose_mul_self B
     exact hb.smul (by norm_num)
-  · exact rectangular_gram_moments G W B hW hz hCov
+  exact ⟨hblock ▸ hS, W, B, hW, hz, hCov, hblock⟩
+
+private theorem raw_gram_moments_of_five (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (w : ρ → ℝ)
+    (hw : w ⬝ᵥ w = 1)
+    (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y))
+    (hfive : (G * Gᵀ) *ᵥ w = (5 : ℝ) • w) :
+    let a := fourCoefficients (fun i j k l => exteriorDefect G w (axis i) (axis j) (axis k) (axis l))
+    let S := (2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) - wedgeOperator a
+    S.PosSemidef ∧ (Gᵀ * G).rank = 1 + S.rank ∧
+      ((Gᵀ * G) * (Gᵀ * G)).trace = 25 + (S * S).trace := by
+  dsimp only
+  obtain ⟨hS, W, B, hW, hz, hGB, hblock⟩ := raw_gram_block_data_of_five G w hw h hfive
+  refine ⟨hS, ?_⟩
+  rw [← hblock]
+  exact AnchoredSignedSpectrum.Internal.rectangular_gram_moments G W B hW hz hGB
 
 private theorem shifted_wedge (a : Fin 5 → ℝ)
     (hS : ((2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) -
@@ -996,5 +892,69 @@ theorem ordered_gram_anchored_alternating_pairing
   intro a b c d
   rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
   exact aligned_gram_pairing G w hw hflat hcov a b c d
+
+/-- A unit Gram eigenvector at five gives an orthogonal first-input alignment
+whose full Gram pairing is the universal pairing minus half a four-form. -/
+theorem ordered_gram_anchored_aligned_pairing
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (v : Fin 5 × Fin 5 → ℝ)
+    (hv : v ⬝ᵥ v = 1) (heigen : (Gᵀ * G) *ᵥ v = (5 : ℝ) • v)
+    (hflat : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    ∃ (M : Matrix (Fin 5) (Fin 5) ℝ) (φ : (Fin 5 → ℝ) [⋀^Fin 4]→ₗ[ℝ] ℝ),
+      Mᵀ * M = 1 ∧
+      ∀ a b c d : Fin 5 → ℝ,
+        productVector (M *ᵥ a) b ⬝ᵥ ((Gᵀ * G) *ᵥ productVector (M *ᵥ c) d) =
+          (a ⬝ᵥ b) * (c ⬝ᵥ d) + (a ⬝ᵥ c) * (b ⬝ᵥ d) -
+            (a ⬝ᵥ d) * (b ⬝ᵥ c) - φ ![a, b, c, d] / 2 := by
+  obtain ⟨w, hw, hcov⟩ := unit_output_anchor_of_ordered_gram G v hv heigen
+  refine ⟨scalarSlice G w, defectAlternating G w hw hflat hcov,
+    orthogonal_slice_of_covariance_five G w hw hflat hcov, ?_⟩
+  intro a b c d
+  rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  exact aligned_gram_pairing G w hw hflat hcov a b c d
+
+/-- A unit eigenvector at five and real product flatness give an eleven-column
+factor with the same output covariance. Its domain Gram splits off the anchor
+and a shifted Hermitian wedge block with the signed multiplicities. -/
+theorem ordered_gram_anchored_blocks
+    (G : Matrix ρ (Fin 5 × Fin 5) ℝ) (v : Fin 5 × Fin 5 → ℝ)
+    (hv : v ⬝ᵥ v = 1) (hEigen : (Gᵀ * G) *ᵥ v = (5 : ℝ) • v)
+    (h : ∀ x y : Fin 5 → ℝ, let z := G *ᵥ productVector x y
+      z ⬝ᵥ z = (x ⬝ᵥ x) * (y ⬝ᵥ y)) :
+    ∃ (q : ℝ) (Q : Matrix (Fin 10) (Fin 10) ℝ) (hQ : Q.IsHermitian),
+      0 ≤ q ∧ q ≤ 2 ∧
+      (∀ i, hQ.eigenvalues i = 0 ∨ hQ.eigenvalues i = q ∨ hQ.eigenvalues i = -q) ∧
+      (0 < q → (Finset.univ.filter (fun i => hQ.eigenvalues i = q)).card = 3 ∧
+        (Finset.univ.filter (fun i => hQ.eigenvalues i = -q)).card = 3) ∧
+      (∃ (M : Matrix (Fin 5) (Fin 5) ℝ) (w : ρ → ℝ), Mᵀ * M = 1 ∧ w ⬝ᵥ w = 1 ∧
+        ∀ x y, G *ᵥ productVector (M *ᵥ x) y + G *ᵥ productVector (M *ᵥ y) x =
+          (2 * (x ⬝ᵥ y)) • w) ∧
+      ∃ A : Matrix ρ (Unit ⊕ Fin 10) ℝ, A * Aᵀ = G * Gᵀ ∧
+        Aᵀ * A = fromBlocks ((5 : ℝ) • (1 : Matrix Unit Unit ℝ)) 0 0
+          ((2 : ℝ) • (1 : Matrix (Fin 10) (Fin 10) ℝ) - Q) := by
+  obtain ⟨w, hw, hCov⟩ := unit_output_anchor_of_ordered_gram G v hv hEigen
+  obtain ⟨hS, W, B, hW, hz, hGB, hblock⟩ := raw_gram_block_data_of_five G w hw h hCov
+  obtain ⟨A, hAA, hAtA⟩ := AnchoredSignedSpectrum.Internal.rectangular_gram_blocks G W B hW hz hGB
+  rw [hblock] at hAtA
+  let a := fourCoefficients
+    (fun i j k l => exteriorDefect G w (axis i) (axis j) (axis k) (axis l))
+  let q := Real.sqrt (∑ i, a i ^ 2)
+  have hsq : q ^ 2 = ∑ i, a i ^ 2 :=
+    Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg (a i))
+  refine ⟨q, wedgeOperator a, wedgeOperator_isHermitian a, Real.sqrt_nonneg _,
+    (shifted_wedge a hS).1, ?_, ?_, ?_, A, hAA, hAtA⟩
+  · exact AnchoredSignedSpectrum.eigenvalue_eq_zero_or_signed _ (hsq.symm ▸ wedgeOperator_cubic a)
+  · intro hq
+    exact (wedgeOperator_signed_spectrum a hq hsq).2
+
+  · refine ⟨scalarSlice G w, w, orthogonal_slice_of_covariance_five G w hw h hCov, hw, ?_⟩
+    intro x y
+    have hr := (alternating_residual_of_covariance_five G w hw h hCov).2.2.2 x y
+    change alignedProduct G w x y + alignedProduct G w y x = _
+    rw [two_mul, add_smul, ← sub_eq_zero]
+    have hsum := eq_neg_iff_add_eq_zero.mp hr
+    rw [residual, residual, dotProduct_comm y x] at hsum
+    rw [← hsum]
+    abel
 
 end D5.S3.Quantum.Information.GramGeometry.AnchoredFiveByFiveGram

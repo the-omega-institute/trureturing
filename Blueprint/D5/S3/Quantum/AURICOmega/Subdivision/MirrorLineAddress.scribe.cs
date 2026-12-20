@@ -54,6 +54,31 @@ internal sealed class MirrorLineAddressDocument : IScribeDocumentDefinition
                     "For a positive constant and a direction (u, v, v) or one of its permutations with u = t v and u, v > 0, one face step gives a direction of the same shape with ratio mirrorStep lam t whenever t != 2."))),
                 DescribeRole.Definition),
             Describe.Lean(
+                DescribeId.Create("mirror-line-nonpositive"),
+                DeclarationHandle.Create(Module + "iterate_nonpos"),
+                H("Non-positive starts stay non-positive"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every real lam, every real u <= 0 and every n, the n-th iterate of mirrorStep lam at u is at most 0. " +
+                    "A point s <= 0 is not above 2, so the reading takes the central step 2 / s - 1, and 2 / s <= 0 with the convention 2 / 0 = 0, so the image is at most -1. " +
+                    "No hypothesis on lam is used, because the corner step never applies. " +
+                    "The hypothesis u <= 0 cannot be dropped: for lam = 1 the start 3 goes to 1 after one step."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("mirror-line-list-reaches-two"),
+                DeclarationHandle.Create(Module + "iterate_eq_two"),
+                H("Solutions of the list relation reach 2"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every real lam, every natural number k and every real u with 4 (-2)^k (u - 1) = u + 2, the k-th iterate of mirrorStep lam at u is 2, and the orbit passes through points of (0, 2]. " +
+                    "The relation gives 16 (u - 1)^2 <= (u + 2)^2, since ((-2)^k)^2 >= 1, hence u > 0. " +
+                    "A positive solution with exponent k + 1 lies between 2/3 and 10/7, so the reading takes the central step, and the relation for 2 / u - 1 with exponent k is equivalent to the relation for u with exponent k + 1; induction on k. " +
+                    "No hypothesis on lam is used, because the corner step never applies. " +
+                    "Consequently every rational on the trivial list reaches 1 or 2 for every multiplier; the integral exceptions and conjugate transfer modules use this."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("mirror-line-classification"),
                 DeclarationHandle.Create(Module + "mirrorStep_hits_iff"),
                 H("Which rational ratios reach 1 or 2"),
@@ -122,6 +147,22 @@ internal sealed class MirrorLineAddressDocument : IScribeDocumentDefinition
                         "Both positivity hypotheses on a and b are used. The hypothesis lam > 0 keeps the coordinates positive along the orbit; the necessity of lam > 0 for the classification is shown in the next node."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("face-mirror-line-transfer"),
+                DeclarationHandle.Create(Module + "face_hits_iff_of_mirror_hits_iff"),
+                H("From the mirror-line classification at one ratio to the face form"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let lam > 0, let a > 0 and b > 0 be real with a / b = q rational, and let P be one of (a, b, b), (b, a, b) and (b, b, a). " +
+                        "Assume that q reaches 1 or 2 under mirrorStep lam if and only if q = 1 or 4 (-2)^k (q - 1) = q + 2 for some natural number k. " +
+                        "Then the face reading with multiplier 1 / lam started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k. " +
+                        "The proof applies the face reduction, rewrites a / b as q, uses the assumption, and multiplies the relation for q by b, using b != 0 and a = q b.")),
+                    Paragraph(Text(
+                        "The mirror-line classification is assumed only at the single rational q = a / b, so any theorem that classifies the rational starts under some hypothesis on lam gives a face form by this lemma; the face classification below and the face form of the conjugate-disc module are obtained this way. " +
+                        "None of the hypotheses a > 0, b > 0 and lam > 0 can be dropped: the three examples for these hypotheses in the next node use a lam that satisfies the hypotheses of the mirror-line classification, so the assumption on q holds there, and the conclusion fails."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("face-mirror-line-classification"),
                 DeclarationHandle.Create(Module + "face_hits_iff"),
                 H("Which mirror-line directions of a face with rational ratio have a finite address"),
@@ -132,7 +173,7 @@ internal sealed class MirrorLineAddressDocument : IScribeDocumentDefinition
                         "Let 0 < lam be real and let sigma : Q(lam) -> R be a ring homomorphism with sigma(lam) < -1. Let a > 0 and b > 0 be real numbers such that the ratio a / b is rational, and let P be one of (a, b, b), (b, a, b) and (b, b, a). " +
                         "The face reading with multiplier 1 / lam started at P reaches a vertex or the centre if and only if a = b or 4 (-2)^k (a - b) = a + 2 b for some natural number k, with equality in R. " +
                         "In particular no such direction with a > 2 b has a finite address. " +
-                        "The proof combines the reduction to the mirror-line reading with the mirror-line classification for q = a / b, and multiplies the relation for q by b.")),
+                        "The proof applies the previous lemma with the mirror-line classification at q = a / b.")),
                     Paragraph(Text(
                         "The hypothesis that a / b is rational cannot be dropped. Take lam = (sqrt 5 - 1) / 2, a root of x^2 + x - 1; the other root (-1 - sqrt 5) / 2 is below -1, so an embedding sigma with sigma(lam) < -1 exists. " +
                         "For a = 3 + sqrt 5 and b = 1 the corner step gives the ratio lam (a - 2) = 2, so the face reading reaches a vertex. But a != b, and 4 (-2)^k (a - b) = a + 2 b reads 4 (-2)^k (2 + sqrt 5) = 5 + sqrt 5, which would need 8 (-2)^k = 5 and 4 (-2)^k = 1 because 1 and sqrt 5 are linearly independent over Q. " +

@@ -89,6 +89,12 @@ structure Cell where
   upper : Bool
   deriving DecidableEq
 
+/-- The six cells around `(x,y)` in counterclockwise order, starting between
+the positive `x` and `y` rays. -/
+def incidentCell (x y : ℤ) : Fin 6 → Cell :=
+  ![⟨x,y,false⟩, ⟨x-1,y,true⟩, ⟨x-1,y,false⟩, ⟨x-1,y-1,true⟩,
+    ⟨x,y-1,false⟩, ⟨x,y-1,true⟩]
+
 def Cell.bit (c : Cell) : ℤ := if c.upper then 1 else 0
 
 def Cell.bounds (c : Cell) : Bounds :=
@@ -400,7 +406,7 @@ private theorem sum_difference (f : ℤ → ℤ) (a : ℤ) (k : ℕ) :
     rw [he, Finset.sum_singleton]
     ring
 
-private theorem sum_difference_of_le (f : ℤ → ℤ) {a b : ℤ} (h : a ≤ b) :
+theorem sum_difference_of_le (f : ℤ → ℤ) {a b : ℤ} (h : a ≤ b) :
     (∑ i ∈ Finset.Ico a b, (f (i+1)-f i)) = f b-f a := by
   have he : a + ((b-a).toNat : ℤ) = b := by omega
   simpa only [he] using sum_difference f a (b-a).toNat

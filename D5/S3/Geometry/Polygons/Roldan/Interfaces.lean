@@ -289,31 +289,31 @@ private theorem realization_compact (s : Finset Cell) : IsCompact (realization s
   intro p hp
   exact ⟨cell_mem_coord hp .x, cell_mem_coord hp .y⟩
 
-private def Axis.along : Axis → Axis
+def Axis.along : Axis → Axis
   | .x => .y
   | .y | .sum => .x
 
-private def Axis.onLine (a : Axis) (k : ℤ) (u : ℝ) : Plane :=
+def Axis.onLine (a : Axis) (k : ℤ) (u : ℝ) : Plane :=
   match a with
   | .x => (k, u)
   | .y => (u, k)
   | .sum => (u, (k : ℝ) - u)
 
-private theorem Axis.continuous_onLine (a : Axis) (k : ℤ) : Continuous (a.onLine k) := by
+theorem Axis.continuous_onLine (a : Axis) (k : ℤ) : Continuous (a.onLine k) := by
   cases a
   · exact continuous_const.prodMk continuous_id
   · exact continuous_id.prodMk continuous_const
   · exact continuous_id.prodMk (continuous_const.sub continuous_id)
 
-private theorem Axis.onLine_mem (a : Axis) (k : ℤ) (u : ℝ) :
+theorem Axis.onLine_mem (a : Axis) (k : ℤ) (u : ℝ) :
     a.onLine k u ∈ a.line k := by
   cases a <;> simp [Axis.onLine, Axis.line, Axis.coord]
 
-private theorem Axis.along_onLine (a : Axis) (k : ℤ) (u : ℝ) :
+theorem Axis.along_onLine (a : Axis) (k : ℤ) (u : ℝ) :
     a.along.coord (a.onLine k u) = u := by
   cases a <;> rfl
 
-private theorem Axis.onLine_along {a : Axis} {k : ℤ} {p : Plane} (hp : p ∈ a.line k) :
+theorem Axis.onLine_along {a : Axis} {k : ℤ} {p : Plane} (hp : p ∈ a.line k) :
     a.onLine k (a.along.coord p) = p := by
   rcases p with ⟨x,y⟩
   cases a <;> simp_all [Axis.line, Axis.along, Axis.coord, Axis.onLine]
@@ -388,7 +388,7 @@ private theorem lattice_convex_subsingleton {S : Set Plane} (hS : Convex ℝ S)
   exact Prod.ext (integer_image_subsingleton hS hpts .x ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩)
     (integer_image_subsingleton hS hpts .y ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩)
 
-private theorem exists_along_sides {V : Set ℝ} {u : ℝ} (hu : u ∈ interior V) :
+theorem exists_along_sides {V : Set ℝ} {u : ℝ} (hu : u ∈ interior V) :
     (∃ l ∈ V, l < u) ∧ ∃ r ∈ V, u < r := by
   obtain ⟨l, r, ⟨hl, hr⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.mp (mem_interior_iff_mem_nhds.mp hu)
   exact ⟨⟨(l+u)/2, hsub ⟨by linarith, by linarith⟩, by linarith⟩,
@@ -534,7 +534,7 @@ theorem triple_interface {s t u : Finset Cell} (hst : Disjoint s t)
       (Set.singleton_subset_iff.mpr hp)⟩
   · exact Or.inl (Set.not_nonempty_iff_eq_empty.mp h)
 
-private theorem line_in_interface_of_open_cover {U S T : Set Plane} {a : Axis} {k : ℤ}
+theorem line_in_interface_of_open_cover {U S T : Set Plane} {a : Axis} {k : ℤ}
     (hU : IsOpen U) (hcover : U ⊆ S ∪ T) (hS : IsClosed S) (hT : IsClosed T)
     (hs : S ⊆ a.lower k) (ht : T ⊆ a.upper k) : U ∩ a.line k ⊆ S ∩ T := by
   intro p ⟨hpU, hp⟩

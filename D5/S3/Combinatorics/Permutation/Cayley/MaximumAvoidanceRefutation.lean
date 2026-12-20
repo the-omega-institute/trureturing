@@ -11,7 +11,7 @@ module
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Pi
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
@@ -31,9 +31,9 @@ set_option autoImplicit false
 
 /-- A word of length `n` on the exact positive alphabet `[k]`.
 The paper's letter `a + 1` has value `a` in `Fin k`. -/
-abbrev RankedWord (n k : ℕ) := {w : Fin n → Fin k // Function.Surjective w}
+public abbrev RankedWord (n k : ℕ) := {w : Fin n → Fin k // Function.Surjective w}
 
-abbrev CayleyWord (n : ℕ) := Σ k : ℕ, RankedWord n k
+public abbrev CayleyWord (n : ℕ) := Σ k : ℕ, RankedWord n k
 
 /-- The maximum in the positive-letter convention, with zero for the empty word. -/
 def maxLetter {n : ℕ} (w : CayleyWord n) : ℕ := w.1
@@ -41,23 +41,23 @@ def maxLetter {n : ℕ} (w : CayleyWord n) : ℕ := w.1
 private theorem maxLetter_le_length {n : ℕ} (w : CayleyWord n) : maxLetter w ≤ n := by
   simpa [maxLetter] using Fintype.card_le_of_surjective w.2.1 w.2.2
 
-private def SameOrder {m n a k : ℕ} (p : Fin m → Fin a) (w : Fin n → Fin k)
+@[expose] public def SameOrder {m n a k : ℕ} (p : Fin m → Fin a) (w : Fin n → Fin k)
     (positions : Fin m → Fin n) : Prop :=
   ∀ i j : Fin m, i < j →
     ((w (positions i) < w (positions j) ↔ p i < p j) ∧
      (w (positions i) = w (positions j) ↔ p i = p j))
 
 /-- Strictly increasing scattered positions with the same order and ties. -/
-def Contains {m n a k : ℕ} (p : Fin m → Fin a) (w : Fin n → Fin k) : Prop :=
+@[expose] public def Contains {m n a k : ℕ} (p : Fin m → Fin a) (w : Fin n → Fin k) : Prop :=
   ∃ positions : Fin m → Fin n, StrictMono positions ∧ SameOrder p w positions
 
 /-- A finite set of all Cayley words of length `n` avoiding `p` at exact maximum `k`. -/
-noncomputable def rankAvoiders {m : ℕ} (n k : ℕ) (p : CayleyWord m) :
+@[expose] public noncomputable def rankAvoiders {m : ℕ} (n k : ℕ) (p : CayleyWord m) :
     Finset (Fin n → Fin k) := by
   classical
   exact Finset.univ.filter fun w => Function.Surjective w ∧ ¬ Contains p.2.1 w
 
-noncomputable def rankAvoiderCount {m : ℕ} (n k : ℕ) (p : CayleyWord m) : ℕ :=
+@[expose] public noncomputable def rankAvoiderCount {m : ℕ} (n k : ℕ) (p : CayleyWord m) : ℕ :=
   (rankAvoiders n k p).card
 
 /-- The finite set of all length-`n` avoiders, partitioned by exact maximum. -/

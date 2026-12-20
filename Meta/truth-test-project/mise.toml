@@ -1,0 +1,4 @@
+[tools."http:trureturing-truth-tests"]
+version = "truth-project-tests-v0.1.0-alpha.1.pr.170"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/truth-project-tests-v0.1.0-alpha.1.pr.170/trureturing-truth-tests.tar.gz"
+checksum = "sha256:845097f79fd69ffb97d5e26341806aa1e1a6e0272ca9d569ab1b72f71d68dfe3"

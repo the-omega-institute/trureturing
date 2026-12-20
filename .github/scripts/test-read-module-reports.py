@@ -45,7 +45,7 @@ class ReportReaderTest(unittest.TestCase):
         self.current = "lean-modules-" + self.source + "-report"
         self.old = "lean-modules-" + "a" * 40 + "-report"
         self.tag = "truth-release-" + "f" * 64
-        self.release = {"tagName": self.tag, "tagCommit": {"oid": "a" * 40}}
+        self.release = {"tagName": self.tag, "source_commit": "a" * 40}
         self.base = self.root / "truth-base"
         self.destination = self.root / "reports"
         for tag in (self.current, self.old, self.tag):
@@ -56,13 +56,20 @@ class ReportReaderTest(unittest.TestCase):
         old["targets"]["Changed"] = module("Changed", "different-utility-closure", "old")
         self.write_index(self.current, self.index)
         self.write_index(self.old, old)
-        coordinate = json.dumps({"release_digest": "sha256:" + "f" * 64, "source_commit": "a" * 40}).encode()
+        coordinate = json.dumps({"schema": "truth-release-publication.v1", "release_digest": "sha256:" + "f" * 64,
+                                 "source_commit": "a" * 40}).encode()
         (self.root / self.tag / reader.PUBLICATION).write_bytes(coordinate)
         files = dict.fromkeys(reader.BUNDLE_FILES, b"bundle-data")
         self.files = files
         files["raw-lean-report.json"] = self.canonical({"modules": [], "schema": self.schema})
         files[reader.PUBLICATION] = coordinate
+        self.publish(files)
+
+    def publish(self, files):
         archive(self.root / self.tag / (self.tag + ".tar.gz"), files)
+        self.release["releaseAssets"] = {"nodes": [
+            dict(name=p.name, size=p.stat().st_size, digest="sha256:" + hashlib.sha256(p.read_bytes()).hexdigest())
+            for p in (self.root / self.tag).iterdir()]}
 
     def make_index(self, groups):
         targets, shards = {}, {}
@@ -105,7 +112,7 @@ class ReportReaderTest(unittest.TestCase):
         self.assertFalse(any(asset.endswith("-report") and tag != self.tag for tag, asset in calls))
 
     def test_same_source_needs_no_download(self):
-        release = {**self.release, "tagCommit": {"oid": self.source}}
+        release = {**self.release, "source_commit": self.source}
         existing, calls = self.read(release)
         self.assertEqual(existing, self.tag)
         self.assertEqual(calls, [])
@@ -157,7 +164,7 @@ class ReportReaderTest(unittest.TestCase):
     def test_older_raw_format_uses_current_zips_even_with_equal_keys(self):
         self.write_index(self.old, self.index)
         self.files["raw-lean-report.json"] = self.canonical({"modules": [], "schema": "previous-format"})
-        archive(self.root / self.tag / (self.tag + ".tar.gz"), self.files)
+        self.publish(self.files)
         self.read(self.release)
         self.assertFalse(self.base.exists())
         self.assertEqual({p.name for p in self.destination.iterdir()}, {"Added.zip", "Same.zip", "Changed.zip", "Moved.zip"})
@@ -178,7 +185,7 @@ class ReportReaderTest(unittest.TestCase):
                 self.assertFalse(reader.compatible_report(fixture))
 
     def test_missing_required_bundle_member_uses_current_zip_files(self):
-        archive(self.root / self.tag / (self.tag + ".tar.gz"), {"SHA256SUMS": b"legacy"})
+        self.publish({"SHA256SUMS": b"legacy"})
         self.read(self.release)
         self.assertFalse(self.base.exists())
         self.assertEqual(len(list(self.destination.glob("*.zip"))), 4)
@@ -216,24 +223,82 @@ class ReportReaderTest(unittest.TestCase):
 
     def test_selects_latest_published_ancestor_across_pages(self):
         def release(sha, day, **values):
-            return {"tagName": "truth-release-" + sha * 64, "tagCommit": {"oid": sha * 40},
+            return {"tagName": "truth-release-" + sha * 64, "description": sha * 40,
                     "isDraft": False, "isPrerelease": False, "publishedAt": day, **values}
         unrelated = release("b", "2")
         expected = release("a", "1")
-        pages = [{"data": {"repository": {"releases": {"nodes": nodes}}}} for nodes in (
-            [release("e", "5", isDraft=True), release("f", "6", isPrerelease=True)],
-            [release("c", "4", tagName="other"), unrelated, expected],
-        )]
-        with patch.object(reader.subprocess, "check_output", side_effect=[json.dumps(pages), "diverged", "ahead"]):
-            self.assertEqual(reader.select_release("owner/repo", "d" * 40), (expected, None))
-        # A retry can follow a failed publish job even after a newer source was released.
-        # Releases are ordered by publication time, which can differ from commit order.
-        with patch.object(reader.subprocess, "check_output", side_effect=[json.dumps(pages), "ahead", "behind"]):
-            self.assertEqual(reader.select_release("owner/repo", "d" * 40, retry=True), (None, expected))
-        with patch.object(reader.subprocess, "check_output", return_value=json.dumps(pages)):
-            self.assertEqual(reader.select_release("owner/repo", "b" * 40, retry=True), (None, unrelated))
-        with patch.object(reader.subprocess, "check_output", side_effect=[json.dumps(pages), "diverged", "ahead"]):
-            self.assertEqual(reader.select_release("owner/repo", "d" * 40, retry=True), (expected, None))
+        pages = [
+            {"releases": {"nodes": [release("e", "5", isDraft=True), release("f", "6", isPrerelease=True)],
+                          "pageInfo": {"hasNextPage": True, "endCursor": "p2"}}},
+            {"releases": {"nodes": [release("c", "4", tagName="other"), unrelated, expected],
+                          "pageInfo": {"hasNextPage": False, "endCursor": None}}},
+        ]
+
+        self.enterContext(patch.object(reader, "release_source", side_effect=lambda repo, row: row["tagName"][-40:]))
+        expected = dict(expected, source_commit="a"*40)
+        unrelated = dict(unrelated, source_commit="b"*40)
+        compare = self.enterContext(patch.object(reader, "gh_read", side_effect=[
+            b'{"status":"diverged"}', b'{"status":"ahead"}', b'{"status":"ahead"}', b'{"status":"behind"}',
+        ]))
+        with patch.object(reader, "history_query", side_effect=pages) as query:
+            self.assertEqual(reader.select_release("owner/repo", "d"*40), (expected, None))
+            self.assertEqual(query.call_args_list[1].kwargs, {"endCursor": "p2"})
+            self.assertEqual(compare.call_args.args[-1], f"repos/owner/repo/compare/{'a'*40}...{'d'*40}?per_page=1")
+        with patch.object(reader, "history_query", side_effect=pages):
+            self.assertEqual(reader.select_release("owner/repo", "d"*40, retry=True), (None, expected))
+        with patch.object(reader, "history_query", side_effect=pages):
+            self.assertEqual(reader.select_release("owner/repo", "b"*40, retry=True), (None, unrelated))
+        with patch.object(reader, "history_query", side_effect=pages):
+            self.assertEqual(reader.select_release("owner/repo", "a"*40), (None, expected))
+
+    def test_record_overrides_description_and_tag_target(self):
+        release = dict(tagName=self.tag, description=self.source, tagCommit={"oid": self.source},
+                       releaseAssets=self.release["releaseAssets"])
+        def record(base, tag, name, path):
+            path.write_bytes(self.files[reader.PUBLICATION])
+        with patch.object(reader, "published_truth_releases", return_value=[release]), \
+                patch.object(reader, "download", side_effect=record) as fetch, \
+                patch.object(reader, "gh_read", return_value=b'{"status":"ahead"}'):
+            previous, covered = reader.select_release("owner/repo", self.source)
+            self.assertIsNone(covered)
+            self.assertEqual(previous["source_commit"], "a" * 40)
+            fetch.assert_called_once()
+            self.files[reader.PUBLICATION] = self.files[reader.PUBLICATION].replace(b"a"*40, b"b"*40)
+            with self.assertRaisesRegex(ValueError, "published digest"):
+                reader.select_release("owner/repo", self.source)
+
+    def test_rejects_mismatched_record_or_changed_baseline(self):
+        record = json.loads(self.files[reader.PUBLICATION])
+        for change in ({"schema": "other"}, {"release_digest": "sha256:" + "a"*64}, {"source_commit": "dev"}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "record disagrees"):
+                reader.publication_source(self.tag, {**record, **change})
+        with self.assertRaisesRegex(ValueError, "published coordinate"):
+            self.read(dict(self.release, source_commit="d"*40))
+
+    def test_comparison_retries_throttling_and_propagates_permission_failure(self):
+        ok = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{"r0":1}}}', b'')
+        throttled = subprocess.CompletedProcess([], 1, b'HTTP/2.0 403 Forbidden\r\nRetry-After: 2\r\n\r\n{}',
+                                               b'gh: API rate limit exceeded for installation (HTTP 403)')
+        denied = subprocess.CompletedProcess([], 1, b'HTTP/2.0 403 Forbidden\r\n\r\n{}',
+                                            b'gh: Resource not accessible by integration (HTTP 403)')
+        graphql_limited = subprocess.CompletedProcess(
+            [], 1, b'HTTP/2.0 200 OK\r\nRetry-After: 2\r\n\r\n{"errors":[{"type":"RATE_LIMITED"}]}',
+            b'gh: GraphQL API rate limit exceeded')
+        for error in (throttled, graphql_limited, subprocess.CompletedProcess([], 0, graphql_limited.stdout, b"")):
+            with self.subTest(error=error), patch("time.sleep") as sleep, patch.object(
+                subprocess, "run", side_effect=[error, ok]
+            ):
+                self.assertEqual(reader.history_query("owner/repo", "query{}"), {"r0": 1})
+                sleep.assert_called_once_with(2)
+        with patch("time.sleep") as sleep, patch.object(subprocess, "run", side_effect=[denied]):
+            with self.assertRaisesRegex(RuntimeError, "not accessible"):
+                reader.history_query("owner/repo", "query{}")
+            sleep.assert_not_called()
+        partial = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"data":{"repository":{}},"errors":[{"type":"FORBIDDEN"}]}', b"")
+        with patch("time.sleep") as sleep, patch.object(subprocess, "run", return_value=partial):
+            with self.assertRaisesRegex(ValueError, "FORBIDDEN"):
+                reader.history_query("owner/repo", "query{}")
+            sleep.assert_not_called()
 
 
 if __name__ == "__main__":

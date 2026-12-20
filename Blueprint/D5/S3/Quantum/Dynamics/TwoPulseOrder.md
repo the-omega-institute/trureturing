@@ -44,7 +44,33 @@ Hold both areas and the first axis parameter u fixed. Its imaginary part u.im is
 
 If λ is zero, all admissible axis–probe pairs are optimal. For 0 < λ ≤ 1/2, the second axis must be perpendicular to the first. For λ > 1/2, the squared axis dot product must equal 1 − 1/(2λ), and the joint maximum squared chord is 4. In either branch with positive λ, the probe must be perpendicular to the relative vector w of the chosen axis pair. These conditions are also sufficient.
 
+**Theorem 1.3 (Imaginary norm of a pure unit quaternion).**
+
+Lean statement: `D5/S3/Quantum/Dynamics/TwoPulseOrder.normSq_im`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/TwoPulseOrder.normSq_im` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A pure unit quaternion has zero scalar part, so its imaginary part has squared norm one. This supplies the unit-axis hypothesis for the pulse lift.
+
+**Theorem 1.4 (Unit relative lift).**
+
+Lean statement: `D5/S3/Quantum/Dynamics/TwoPulseOrder.relative_unit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/TwoPulseOrder.relative_unit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any real pulse areas and axes with unit imaginary parts, the relative lift C = P̄Q has squared norm one. Conjugation preserves the squared norm, and the squared norm is multiplicative.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.fixed_area_optimum`
+- Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.normSq_im`
 - Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.order_geometry`
+- Truth anchor: `D5/S3/Quantum/Dynamics/TwoPulseOrder.relative_unit`

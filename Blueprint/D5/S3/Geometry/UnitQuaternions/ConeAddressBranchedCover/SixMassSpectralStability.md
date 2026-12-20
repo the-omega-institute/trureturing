@@ -54,8 +54,21 @@ Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMass
 
 Coarse saturation forces the two normalized side frames to coincide. The common-frame residual D is nonnegative, and the largest eigenvalue is at least 1 − 1536 D for the full positive-coarse-mass domain. The shared-frame estimate controls the trace of the spectral tail.
 
+**Theorem 1.5 (Rank bounds on the exact coarse boundary).**
+
+Lean statement: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.centred_endpoint_density_rank_bounds`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.centred_endpoint_density_rank_bounds` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a trace-one positive density with positive side masses and coarse saturation, equality in the centred overlap bound implies rank at most four. The rank is at most one when either share equals the minimal quarter or the two shares differ. It is at most two when the cross-side share lies below one quarter.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.centred_endpoint_density_rank_bounds`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.half_parameter_certificate`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.largest_eigenvalue_exact_coarse_boundary`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ConeAddressBranchedCover/SixMassSpectralStability.largest_eigenvalue_from_six_readings`

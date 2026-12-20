@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      mirror_tag:
+        description: Verify and promote an already published Truth mirror
+        type: string
+        required: false
   workflow_run:
     workflows: [Report Release Publish]
     types: [completed]
@@ -12,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 360f402e8489e27810ef0f47f22886cbc93d0b0b
+  TRUTH_TOOLS_COMMIT: 21f0931d96b36e5725ddd6c3d37e079c43c15e29
 
 concurrency:
   group: >-
@@ -49,13 +54,21 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/read-module-reports.py
+            /.github/scripts/truth-mirror.py
             /.github/scripts/release-deployment.cjs
           persist-credentials: false
-      - name: Pin the published report source
+      - name: Pin the source for Truth publication
         id: pin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --published report
+          MIRROR_TAG: ${{ inputs.mirror_tag }}
+        run: |
+          if [[ -n "$MIRROR_TAG" ]]; then
+            python3 -I .github/scripts/truth-mirror.py pin
+          else
+            python3 .github/actions/lean-cache-shards/pin-source.py --published report
+          fi
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
@@ -94,15 +107,22 @@ jobs:
           path: truth-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /Meta/scoped-report-workspace/mise.toml
+            /Meta/truth-lean-closure/mise.toml
           persist-credentials: false
       - name: Select the previous Truth release
         id: reports
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
+          MIRROR_TAG: ${{ inputs.mirror_tag }}
         run: |
+          if [[ -n "$MIRROR_TAG" ]]; then
+            printf 'existing=%s\n' "$MIRROR_TAG" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Check out the pinned Truth publisher
         if: steps.reports.outputs.existing == ''
@@ -113,12 +133,24 @@ jobs:
           path: truth-tools
           persist-credentials: false
       - name: Set up mise for the source workspace pins
-        if: steps.reports.outputs.existing == '' && (hashFiles('Meta/tools-release.json') == '' || hashFiles('.config/mise/conf.d/reg-workspace.toml') != '' || hashFiles('.config/mise/conf.d/scribe.toml') != '')
+        if: steps.reports.outputs.existing == ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
           install: false
           cache: false
+      - name: Resolve the workflow-pinned Lean report assembler and closure checker
+        if: steps.reports.outputs.existing == ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$GITHUB_WORKSPACE/truth-workflow/Meta/truth-lean-closure"
+          selector=(env MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(dirname "$pin")" mise -C "$pin")
+          "${selector[@]}" install http:trureturing-lean-deposit
+          checker=$("${selector[@]}" which trureturing-lean-deposit --tool http:trureturing-lean-deposit)
+          test -x "$checker"
+          printf 'TRUTH_RELEASE_NATIVE_CLOSURE=%s\n' "$checker" >> "$GITHUB_ENV"
+          printf 'TRUTH_RELEASE_NATIVE_ASSEMBLER=%s\n' "$checker" >> "$GITHUB_ENV"
       - name: Install the tools pinned by the source
         if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') != ''
         run: make install-tools
@@ -142,7 +174,7 @@ jobs:
       - name: Build the Scribe Truth exporter
         id: exporter
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@377290e5043f82d17c35b33b2a7cd9c45a878707
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
@@ -178,11 +210,44 @@ jobs:
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
-        run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
+          TRUTH_RELEASE_NATIVE_BUNDLER: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_SNAPSHOT: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_REUSE: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_GRAPH: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_TOPOLOGY: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_DOCUMENTS: ${{ steps.exporter.outputs.executable }}
+        run: |
+          python3 -u - <<'PY' &
+          from datetime import UTC, datetime
+          from pathlib import Path
+          import subprocess
+          import time
+
+          groups = Path("/proc/self/cgroup").read_text().splitlines()
+          group = next((row[3:] for row in groups if row.startswith("0::")), "")
+          cgroup = Path("/sys/fs/cgroup") / group.lstrip("/")
+          while True:
+              print(f"Truth build memory at {datetime.now(UTC).isoformat()} (cgroup {cgroup})")
+              for line in Path("/proc/meminfo").read_text().splitlines():
+                  if line.startswith(("MemTotal:", "MemAvailable:")):
+                      print(line)
+              for name in ("memory.current", "memory.peak", "memory.max", "memory.events"):
+                  metric = cgroup / name
+                  if metric.is_file():
+                      print(f"{name}: {' '.join(metric.read_text().split())}")
+              processes = subprocess.check_output(
+                  ["ps", "-eo", "pid,ppid,rss,comm", "--sort=-rss"], text=True
+              )
+              print("\n".join(processes.splitlines()[:9]))
+              time.sleep(15)
+          PY
+          memory_sampler=$!
+          trap 'kill "$memory_sampler" 2>/dev/null || true; wait "$memory_sampler" 2>/dev/null || true' EXIT
+          bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
       - name: Verify the assembled Truth archive before upload
         id: verify
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-assets
       - name: Save the prepared Scribe resources
@@ -208,7 +273,8 @@ jobs:
     environment:
       name: truth-release
       deployment: false
-    timeout-minutes: 60
+    # Leave time for the installation quota to reset before publication resumes.
+    timeout-minutes: 125
     permissions:
       actions: read
       contents: write
@@ -222,6 +288,7 @@ jobs:
           path: truth-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
             /.github/scripts/install-tools.py
@@ -281,7 +348,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REFERENCE: ${{ steps.oci.outputs.reference }}
-        run: python3 truth-tools/.github/scripts/truth_release/publish.py mirror "$RUNNER_TEMP/truth-assets" "$REFERENCE"
+        run: python3 -I truth-workflow/.github/scripts/truth-mirror.py publish
 
       - name: Verify public mirror assets and OCI provenance
         id: public
@@ -295,7 +362,7 @@ jobs:
           global-json-file: truth-workflow/global.json
       - name: Verify the public archive and its external record
         id: archive
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-public-mirror
           digest: ${{ steps.public.outputs.digest }}

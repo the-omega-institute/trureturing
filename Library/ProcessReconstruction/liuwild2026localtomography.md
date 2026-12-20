@@ -37,6 +37,26 @@ paired-window data. A guarantee on a smaller channel class or a reconstruction
 using additional probes requires its own hypotheses. Appendix D treats
 a bound with a dimension factor and the separate Pauli-channel case.
 
+## Rank-one reflections of exact Markov states
+
+Gao and Yu bound the global half trace distance of exact Markov states
+by a constant times the square root of the maximum error in their two
+observed marginals. For fixed endpoint dimensions at least two, the sharp uniform
+modulus in the middle dimensions is of order
+$\sqrt{\varepsilon}/\log^{3/2}(1/\varepsilon)$ within the following
+class. Start with an arbitrary product state on $AL$ and $RC$ and
+conjugate $B=L\otimes R$ by a rank-one reflection. The reflector
+and both factor marginals can have arbitrary support.
+
+Center each endpoint matrix entry against the reflected vector. Its
+one-sided column is then controlled by the corresponding marginal
+error. A symmetric cutoff in logarithmic spectral coordinates uses
+intervals of small column mass and bounds the centered product column.
+The lower bound uses the geometric two-antidiagonal construction with
+binary classical endpoints. This is a static reconstruction estimate.
+The unrestricted exact Markov modulus remains open.
+[Gao–Yu, Corollary 3.10](https://arxiv.org/abs/2209.02240v1) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1951)
+
 ## Fresh product-input discrimination
 
 Liu–Wild §V motivates the construction through the diamond-norm question
@@ -234,15 +254,15 @@ decay rate of $W(n,k)$ is exactly $(\kappa\alpha-\log d)/2$. For
 $\kappa\alpha<\log d$ the distance stays bounded below, and reaches two
 under the nonempty-buffer promise. If the promise includes the empty
 buffer and the constant $C_0$ is small, a fixed biased initialization
-controls that case at a constant factor in distance. The logarithmic
-window around $k=(\log d)n/\kappa$ for binary outputs remains open.
+controls that case at a constant factor in distance. The logarithmic window for
+binary outputs is treated below.
 The exact-data minimax reconstruction error lies between $W(n,k)/2$
 and $W(n,k)$.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1933)
 
 ## Sharp logarithmic width for short windows
 
-With local output dimension at least four, the sharp order for
+Even with binary local outputs, the sharp order for
 fixed $d\ge2$, $C_0>0$ and $\kappa>0$, uniformly for $1\le k<n$, is
 
 $$
@@ -250,35 +270,124 @@ W(n,k)\asymp\min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}.
 $$
 
 The upper bound from the Choi Holevo estimate holds in every output
-dimension. For the lower bound, each site records two flags for the
-prefix and suffix input matches. The three inactive flag pairs each
-have one symbol. The active pair has two symbols carrying a binary
-output. Conditioned on activity, the bits form independent weakly
-correlated pairs on a matching of sites at distance $k$. A $k$-site
-window sees at most one end of each pair. For a nonempty buffer,
-the two flags at any observed site determine activity. They screen
-the two sides in the inactive branch. In the active branch at most
-$(k-|B|)_+$ matched pairs cross the buffer. A fixed initial bias
-keeps the empty-buffer mutual information within the promise.
+dimension. For the binary lower bound, an alternating suffix covers
+the critical logarithmic window, and a centered matching with
+directional flags covers wider windows. Both constructions obey the
+CMI promise on arbitrary ordered buffers, including disconnected and
+empty buffers. [All-width binary proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640890400)
+
+A separate three-symbol construction uses an inactive prefix flag,
+which screens the two sides
+of any nonempty ordered buffer after conditioning on inactivity.
+Conditioned on activity, the output bits form independent weakly
+correlated pairs on a matching of sites at distance (k).
+A (k)-site window sees at most one end of each pair, and at most
+((k-|B|)_+) matched pairs cross an ordered buffer (B).
 
 A marked product input sets the active probability to a fixed
 constant and reveals order $n-k$ independent parity samples. Their
 joint testing distance accounts for the square-root factor. At an
 interior critical fraction the transition is centered at
 $(n\log d+\log n)/\kappa$. The ambiguity tends to zero exactly when
-$\kappa k-n\log d-\log(n-k)$ tends to positive infinity. The matching
-lower bound for binary outputs remains open.
+$\kappa k-n\log d-\log(n-k)$ tends to positive infinity.
+With three symbols, keep the inactive prefix flag as 0 or 1.
+An active site emits 2 for a usual bit and 1 for a rare bit.
+Any observed 2 certifies activity. If a buffer of size (b)
+misses activity, it sees only rare bits in the active branch.
+Choosing the one-site rare probability at most (lambda) and the
+two-site rare probability on a matched edge at most (lambda^2)
+bounds the missed-activity probability by ((q/d^n)lambda^b),
+where (q) is the seed probability. Take (e^kappalambda<1)
+and use binary entropy to bound the extra CMI due to ambiguity
+about activity. A fixed small (q) also controls the empty buffer.
+This gives the stated order for every fixed decay exponent.
+[Three-symbol proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640574191)
 
-Four symbols suffice by merging the rare active bit value with one
-inactive symbol. The conditional entropy of activity after observing
-the buffer bounds the extra CMI. The probability that an active
-buffer contains only merged symbols is exponentially small in its
-length. Three symbols suffice for $\kappa<3\log d$. The three inactive
-symbols appear in increasing order along the chain. The usual active
-symbols appear in decreasing order over three blocks of balanced
-length. An active buffer with an increasing record must have rare
-symbols outside one of those blocks, which controls its error.
-[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1934)
+## Binary outputs at the critical logarithmic width
+
+Fix \(\kappa>\log d\), put \(\alpha=(\log d)/\kappa\), and fix
+\(0<\zeta<1\). With binary outputs and the original CMI promise on all
+ordered buffers, including disconnected and empty buffers, the sharp
+order
+\[
+ W(n,k)\asymp_{d,C_0,\kappa,\zeta}
+ \min\{1,\sqrt{(n-k)d^n e^{-\kappa k}}\}
+\]
+holds for \(k\le(2-\zeta)\alpha n\). This includes the logarithmic
+transition at \(k/n\to\alpha\) for every \(\kappa>\log d\).
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640390846)
+
+For \(0<\kappa<\log(d^2+1)\), the same order holds for every width
+under the full ordered-buffer promise. Use an alternating active
+word throughout the chain. Choose bounds \(a\) and \(\lambda\) for
+the probabilities of a usual symbol and a flip with \(a+\lambda>1\),
+\(e^\kappa\lambda\le1\), and \(e^\kappa a<d^2\). The active pair law
+can obey the corresponding product bounds for small parity bias.
+Each nonincreasing word agrees with at most \(\lceil n/2\rceil\)
+usual symbols. Keeping the probability factors for both usual and
+flipped symbols then bounds the ambiguity term by a polynomial in
+\(n\) times \((\sqrt{\max(1,e^\kappa a)}/d)^n\).
+[Alternating binary construction](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640425743)
+
+The inactive channel outputs a nonincreasing prefix flag for the marked
+input, with a shared Bernoulli seed. If an inactive buffer observes only
+ones, the entire left record is fixed. A zero in the buffer makes the
+flag on the right zero and separates the remaining input references.
+In the active branch the initial prefix stays one. All weak parity
+signals are placed in a suffix of length \(k+M\), with \(M\) disjoint
+pairs at distance \(k\) and \(M\) at least a fixed fraction of \(n-k\).
+The active suffix uses a noisy alternating word with the same one-site
+error marginals in both hypotheses. A buffer that touches the initial
+prefix either certifies inactivity or fixes the left record, giving
+zero CMI.
+
+A buffer wholly in the suffix contributes only the CMI of pairs crossing
+its two sides and the entropy of an ambiguous activation. At most
+\((k-|B|)_+\) pairs cross. Any inactive word on the buffer extends to a
+nonincreasing word on the suffix. Such a word agrees with the alternating
+word on at most half the suffix plus one position. This bounds the
+probability of ambiguous activation by the marked-input probability
+times a geometric noise factor, and does not require the buffer to be
+connected. The equal local pair marginals give exact window equality.
+The marked product input reveals all \(M\) independent parity samples.
+
+### Centered pairs for wider binary windows
+
+For \(\kappa>\log d\), fix any \(\beta>(\log d)/\kappa\).
+For \(k\ge\beta n\), put \(m\) disjoint distance-\(k\) pairs in a
+central interval of length \(k+m\), with \(m\) a small fixed fraction
+of \(n-k\). Every other site outputs a deterministic flag, looking
+toward the left end on the left half and toward the right end on the
+right half. The unperturbed data bits are fair and independent.
+The pair perturbations occur only on the marked input when both
+flags survive.
+
+When a buffer observes live flags of both types, the unperturbed tail
+laws are the same in the active and inactive branches. The conditional
+density difference from the product of marginals has a linear term
+for pairs directly joining the tails and a quadratic term for shared
+activation. The corresponding CMI bounds are of order \(t^2\) and
+\(t^4\) in the pair bias. The fourth-order term requires data sites
+on both tails, so the ordered buffer has at most \(k+m-2\) sites.
+This confines the fourth-order cost to a length for which it fits
+the required exponential bound. A buffer that reads flags from only
+one direction either fixes the corresponding tail completely or is
+short enough for the unconditioned relative-entropy bound. Buffers
+with only data sites have low CMI because those sites occupy a
+small central interval.
+
+This width range overlaps the alternating suffix range for every
+fixed \(\kappa>\log d\), giving the uniform binary result stated
+above. [Centered matching proof](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640890400)
+
+For the contiguous-buffer restriction the same sharp order holds
+uniformly over all widths and decay exponents. In a period of six
+sites, two neighboring binary outputs store the opposite flags across
+one cut, and four sites carry the data. A phase of the period preserves
+at least one third of the possible distance-\(k\) edges. Every interval
+of length at least seven contains a complete marker. The total
+correlation handles shorter intervals after a uniform choice of seed
+probability. [Periodic marker proof](https://github.com/the-omega-institute/trureturing-requests/issues/1934#issuecomment-7640319349)
 
 ## Trace-distance uncertainty in the windows
 
@@ -334,8 +443,7 @@ $1,t$. Apply a controlled phase to the two middle qubits to obtain
 the second state. Both states have zero CMI. The overlapping
 two-site marginals differ by order $t^3$, and the full states
 differ by order $t^2$. Replacer channels transfer these distances to
-the paired Choi experiment. For arbitrary mixed Markov pairs, the
-sharp exponent remains open between $1/2$ and $2/3$.
+the paired Choi experiment.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1936)
 
 ## Sharp stability for pure quantum Markov states
@@ -362,31 +470,72 @@ A separate proof recovers the middle-system coefficient vectors
 from two ordered products of observed marginal blocks.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1937)
 
-## Sharp stability with the same middle marginal
+## Sharp reconstruction with a shared middle marginal
 
-Let two mixed exact Markov states share the middle marginal
-$\mu=\rho_B=\sigma_B$. Their two $AB$ and $BC$ errors in half trace
-distance again control the global half trace distance at order
-$\epsilon^{2/3}$ at fixed dimensions. The constant is uniform over
-$\mu$ and allows singular support, repeated eigenvalues and
-different direct-sum tensor decompositions of $B$. A common
-one-endpoint dephasing of the controlled-phase pair makes both states
-mixed while retaining the matching lower exponent.
+For two exact Markov states with the same middle marginal `μ`, let
+`ε` be the larger half trace error of the `AB` and `BC` marginals.
+With the endpoint dimensions fixed at two or larger, the worst-case
+global half trace distance has sharp order `ε^(2/3)` uniformly in the
+middle dimension and spectrum. The two Markov decompositions may differ.
 
-Inside each Markov sector, the middle marginal factors. When the
-endpoint eigenvalues of a block are $a,b$, the two orders of
-multiplying conditional operators pair intermediate eigenvalues
-$t$ and $ab/t$. The reconstruction can keep the larger of these
-weights and use the two observed marginals to control its change.
-Positivity bounds the amplitude of the small-weight output blocks.
-For one fixed $\mu$, its smallest positive eigenvalue gives a linear
-bound with a spectrum-dependent constant.
-[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
+Work on the support of `μ`. In each state's own Markov decomposition,
+the conditional links commute after independent conjugations by
+powers `μ^(it)`. Use Fourier multipliers for the differences of
+logarithmic eigenvalues of `μ`. A smooth cutoff at absolute frequency
+`2N` removes a tail with trace norm `O(exp(−N))`.
+Ordering the two conditional factors and grouping consecutive
+frequency bands bounds the retained difference by
+`O(ε exp(N/2))`. Taking `N` of order `(2/3) log(1/ε)` gives the
+stated exponent. The powers of `μ` used here are defined by its
+spectrum. A locally dephased controlled-phase pair attains the rate
+with binary endpoints.
+
+The earlier fixed-dimension proof pairs the reciprocal intermediate
+eigenvalues $t$ and $ab/t$ for a block with endpoint eigenvalues $a,b$.
+For one fixed $\mu$, its smallest positive eigenvalue also gives a
+linear bound with a spectrum-dependent constant.
+[Exact Markov structure](https://arxiv.org/abs/quant-ph/0304007) · [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1939)
 
 ## Stability with changing middle marginals
 
 Take two exact quantum Markov states and let $\epsilon$ be the
 maximum half trace distance of their $AB$ and $BC$ marginals.
+For fixed endpoint dimensions there are two bounds uniform in the
+middle dimension. With $\delta_T=T(\rho_B,\sigma_B)$ and
+$h=\|\sqrt{\rho_B}-\sqrt{\sigma_B}\|_2$, they have order
+$\epsilon^{2/3}+\sqrt{\delta_T}$ and
+$\epsilon^{2/3}+h\sqrt{1+\log_+(1/h)}$, respectively.
+The root-distance term is zero at $h=0$. Both bounds allow singular
+and noncommuting middle marginals with different supports.
+
+For the trace-distance bound, form the direct sum of the two Markov
+states and take the commutator with the swap of the summands.
+The exact chain rule for the reciprocal reconstruction formula
+yields two input error terms and three middle spectral terms.
+An output filter and Fourier estimates on the divided differences
+control the three middle terms uniformly in the middle dimension.
+For the root-distance bound, mixed Fourier multipliers compare
+frequency bands across the two middle spectra. Grouping consecutive
+bands bounds the right spectral switch without a cost proportional
+to the interval length. The left switch decays with frequency.
+A Hilbert–Schmidt square estimate then controls the sum over retained
+bands. [Square-root logarithmic proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611677398)
+
+Grouping an entire frequency triangle inside the trace norm gives a
+further dimension-uniform bound of order
+$\epsilon^{2/3}+h(1+\log(2+\log_+(1/h)))^2$. The root term again
+vanishes at $h=0$. The two-dimensional Fourier kernel of the triangular
+sum has Wiener norm $O(\log^2(2+J))$ at cutoff index $J$.
+[Iterated logarithmic proof](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611913058)
+
+With binary endpoints and a nine-dimensional middle system, the reflected
+pair has $T(\rho,\sigma)$ of order $h$ and $\epsilon^{2/3}=o(h)$.
+A term smaller than order $h$ therefore cannot suffice. For rank-one
+middle reflections of a single product sector, and their independent
+direct sums with unequal sector weights, $\epsilon^{2/3}+h$ suffices.
+Removing the logarithm for general exact Markov pairs remains open.
+[Witness and log-free bound](https://github.com/the-omega-institute/trureturing-requests/issues/1942#issuecomment-7611862163)
+
 At fixed dimensions the global half trace distance is bounded by
 $O(\epsilon^{2/3}+\sqrt{\delta})$, where
 $\delta=\|\rho_B-\sigma_B\|_{\mathrm{op}}$. The estimate allows
@@ -457,6 +606,61 @@ marginal estimates gives the two-thirds rate. A comparison to a state
 whose sectors all have a one-dimensional factor obeys a linear bound
 throughout dimension four.
 [Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1946)
+
+## Linear stability with a commuting link per sector
+
+For each positive-weight Markov sector write its two normalized
+link states as $\alpha_{AL}$ and $\beta_{RC}$, with factor marginals
+$P=\alpha_L$ and $Q=\beta_R$. Suppose every such sector of both states
+satisfies $[\alpha_{AL},I_A\otimes P]=0$ or
+$[\beta_{RC},Q\otimes I_C]=0$. Then
+$T(\rho,\sigma)\le\min\{1,(d_B^4+2d_B^3)\epsilon\}$.
+The sector decompositions and the commuting sides may differ. The
+bound covers singular and noncommuting middle marginals and its
+constant is independent of both endpoint dimensions.
+
+The conditional operator for a commuting link has matrix blocks
+of trace norm at most one in any eigenbasis of its sector's middle
+marginal. For two sectors with the same orientation, two ordered
+product identities let the larger outer weight control each
+rectangular output block. For opposite orientations the two
+conditionals give a direct product difference identity. This covers
+sectors with two nontrivial factors, for example an entangled link
+with a maximally mixed factor marginal. The exponent is optimal
+when either endpoint is nontrivial.
+[Proof and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1948)
+
+## The sharp exponent at fixed middle dimension
+
+Let $d_B=\dim B$ and $n=\lfloor\sqrt{d_B}\rfloor$. For arbitrary
+exact quantum Markov pairs, including different HJPW decompositions
+and noncommuting or singular middle marginals,
+\[
+T(\rho,\sigma)\le\min\{1,27d_B^4\epsilon^{n/(2n-1)}\},
+\qquad
+\epsilon=\max\{T(\rho_{AB},\sigma_{AB}),T(\rho_{BC},\sigma_{BC})\}.
+\]
+The constant is independent of both endpoint dimensions. The upper
+bound also holds when $n$ is any common bound on the smaller factor
+dimension in each supported Markov sector.
+
+The proof compares two filtered products of the observed marginals
+in the separate middle eigenbases. The two intermediate weights
+multiply to the product of the outer weights. An interval without
+an intermediate weight controls the first approximation error.
+Collecting the second error by intermediate weight makes it
+estimable from an observed marginal even when the middle
+eigenbases differ.
+
+For $n\ge2$, a reflection on two adjacent anti-diagonals of an
+$n\times n$ middle tensor sector gives local error of order
+$z^{2n-1}$ and global error of order $z^n$. The exponent is sharp
+when both endpoint dimensions are at least two. It is $2/3$ for
+middle dimensions four through eight and $3/5$ for nine through
+fifteen. In dimensions at most three the exponent is one. Over
+unbounded middle dimensions, Gao–Yu's $1/2$ is the optimal power,
+and the precise dimension-uniform modulus remains open.
+[Proof, attribution and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1951)
 
 ## Verified locator
 

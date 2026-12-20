@@ -21,8 +21,8 @@ noncomputable section
 namespace D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance
 
 open Matrix
-open D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight)
-open scoped BigOperators
+open D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceLeft partialTraceRight)
+open scoped BigOperators Kronecker
 
 set_option backward.isDefEq.respectTransparency false in
 theorem partialTrace_isometries {a b i j : Type*}
@@ -70,5 +70,26 @@ theorem partialTrace_isometries {a b i j : Type*}
   apply Finset.sum_congr rfl
   intro k _
   rw [Finset.sum_comm]
+
+/-- A unitary on the traced factor cancels under the left partial trace. -/
+theorem partialTraceLeft_isometries {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B]
+    (U : Matrix.unitaryGroup A ℂ) (V : Matrix B B ℂ)
+    (D : Matrix (A × B) (A × B) ℂ) :
+    partialTraceLeft ((U.val ⊗ₖ V) * D * (U.val ⊗ₖ V)ᴴ) =
+      V * partialTraceLeft D * Vᴴ := by
+  let e := Equiv.prodComm B A
+  have hs (M : Matrix (A × B) (A × B) ℂ) :
+      partialTraceLeft M = partialTraceRight (M.submatrix e e) := rfl
+  rw [hs]
+  have ht : ((U.val ⊗ₖ V) * D * (U.val ⊗ₖ V)ᴴ).submatrix e e =
+      (V ⊗ₖ U.val) * D.submatrix e e * (V ⊗ₖ U.val)ᴴ := by
+    rw [← Matrix.submatrix_mul_equiv _ _ e e e,
+      ← Matrix.submatrix_mul_equiv _ _ e e e]
+    have hk : (U.val ⊗ₖ V).submatrix e e = V ⊗ₖ U.val := by
+      ext i j
+      simp [e, mul_comm]
+    rw [hk, ← Matrix.conjTranspose_submatrix, hk]
+  rw [ht]
+  exact partialTrace_isometries V U.val (Unitary.coe_star_mul_self U) (D.submatrix e e)
 
 end D5.S3.Quantum.Measurement.AnticoherenceSpinCovariance

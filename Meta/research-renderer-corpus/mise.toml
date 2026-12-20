@@ -1,0 +1,6 @@
+[tools."http:trureturing-scribe"]
+version = "renderer-corpus-357fe0a5fb97"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-renderer-corpus-v0.1.0-alpha.1.pr.163/trureturing-scribe.tar.gz"
+checksum = "sha256:65b55797d35a3617183e24db551b07b2c74f7c8a21f0099ed813084204d6400c"
+strip_components = 1
+bin_path = "bin"

@@ -120,15 +120,15 @@ public abbrev PathIndex (q : ℕ) := ↥(Finset.Icc 1 (q / 2))
 private theorem index_bounds {q : ℕ} (i : PathIndex q) : 1 ≤ i.val ∧ i.val ≤ q / 2 :=
   Finset.mem_Icc.mp i.property
 
-private noncomputable def symmetricPoly {q : ℕ} (c : PathIndex q → ℤ) : ℚ[X] :=
+@[expose] public noncomputable def symmetricPoly {q : ℕ} (c : PathIndex q → ℤ) : ℚ[X] :=
   ∑ i, (monomial i.val (c i : ℚ) + monomial (q - i.val) (c i : ℚ))
 
-private theorem aeval_symmetricPoly {q : ℕ} {K : Type*} [Field K] [CharZero K]
+public theorem aeval_symmetricPoly {q : ℕ} {K : Type*} [Field K] [CharZero K]
     (ζ : K) (c : PathIndex q → ℤ) :
     aeval ζ (symmetricPoly c) = ∑ i, (c i : K) * (ζ ^ i.val + ζ ^ (q - i.val)) := by
   simp [symmetricPoly, aeval_monomial, mul_add]
 
-private theorem coeff_symmetricPoly_zero_or_ge {q j : ℕ} (c : PathIndex q → ℤ)
+public theorem coeff_symmetricPoly_zero_or_ge {q j : ℕ} (c : PathIndex q → ℤ)
     (hj : j = 0 ∨ q ≤ j) : (symmetricPoly c).coeff j = 0 := by
   rw [symmetricPoly, finsetSum_coeff]
   apply Finset.sum_eq_zero
@@ -138,7 +138,7 @@ private theorem coeff_symmetricPoly_zero_or_ge {q j : ℕ} (c : PathIndex q → 
   have hright : q - i.val ≠ j := by omega
   simp [coeff_monomial, hleft, hright]
 
-private theorem coeff_symmetricPoly_low {q : ℕ} (hq : Odd q) (c : PathIndex q → ℤ)
+public theorem coeff_symmetricPoly_low {q : ℕ} (hq : Odd q) (c : PathIndex q → ℤ)
     (i : PathIndex q) : (symmetricPoly c).coeff i.val = (c i : ℚ) := by
   obtain ⟨u, hu⟩ := hq
   have hi := index_bounds i
@@ -154,7 +154,7 @@ private theorem coeff_symmetricPoly_low {q : ℕ} (hq : Odd q) (c : PathIndex q 
     simp [coeff_monomial, hleft, hright]
   · simp
 
-private theorem coeff_symmetricPoly_reflect {q j : ℕ} (hj : j ≤ q) (c : PathIndex q → ℤ) :
+public theorem coeff_symmetricPoly_reflect {q j : ℕ} (hj : j ≤ q) (c : PathIndex q → ℤ) :
     (symmetricPoly c).coeff (q - j) = (symmetricPoly c).coeff j := by
   simp only [symmetricPoly, finsetSum_coeff, coeff_add, coeff_monomial]
   apply Finset.sum_congr rfl
@@ -281,7 +281,7 @@ public theorem sum_root_pairs_eq_zero_iff {K : Type*} [Field K] [CharZero K]
 @[expose] public noncomputable def frequency (q : ℕ) (i : PathIndex q) : ℝ :=
   2 * Real.cos (2 * Real.pi * i.val / q)
 
-private theorem root_pair_eq_frequency {q : ℕ} (hq : q ≠ 0) (i : PathIndex q) :
+public theorem root_pair_eq_frequency {q : ℕ} (hq : q ≠ 0) (i : PathIndex q) :
     let ζ := Complex.exp (2 * Real.pi * Complex.I / q)
     ζ ^ i.val + ζ ^ (q - i.val) = (frequency q i : ℂ) := by
   intro ζ

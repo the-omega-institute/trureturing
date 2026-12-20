@@ -1,0 +1,1 @@
+{"statement_id":"sha256:574ec8ed01f0cce28e95b3dba9fbffd6993aece5c71de6929a97657be481ebb8","declarations":[{"declaration_name_key":"ns(ns(n0,11:CPECCBridge),20:covered_pair_surplus)","kind":"theorem","libraries":["Aesop","Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

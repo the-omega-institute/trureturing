@@ -1,0 +1,17 @@
+# Source f40b8330fb0aade8b8cdef3c4322dcc818c5aa75
+[tools."http:trureturing-inflight-modules"]
+version = "0.1.0-alpha.1.pr.379"
+bin = "trureturing-inflight-modules"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-inflight-modules".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/inflight-modules-v0.1.0-alpha.1.pr.379/trureturing-inflight-modules-linux-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:7001605af92f41889d0b492ba1a88653679b12d9f86979de3bd6184267ce650e"
+
+[tools."http:trureturing-inflight-modules".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/inflight-modules-v0.1.0-alpha.1.pr.379/trureturing-inflight-modules-linux-x86_64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:972986ba525752162359504eb52c985d5be503fd86e306c3e9f2f78a24bb9adf"
+
+[tools."http:trureturing-inflight-modules".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/inflight-modules-v0.1.0-alpha.1.pr.379/trureturing-inflight-modules-macos-aarch64.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:c72edf989b4823d4091da7c82c9fcaec69ddfacb8ccc119bbb935f2bc96ffae4"

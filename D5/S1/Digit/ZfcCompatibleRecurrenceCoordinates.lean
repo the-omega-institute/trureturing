@@ -7,6 +7,10 @@
    digest: Every Fibonacci recurrence observation has two integer coordinates, with an explicit reconstruction formula. -/
 
 import Mathlib.Tactic
+import OmegaMath.Arithmetic.WDigits
+import OmegaBuild.Commands
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 
@@ -14,15 +18,9 @@ namespace D5.S1.Digit.ZfcCompatibleRecurrenceCoordinates
 
 variable {A : Type*} [AddCommGroup A]
 
-def goldenWeight : Nat → Nat
-  | 0 => 1
-  | 1 => 2
-  | n + 2 => goldenWeight (n + 1) + goldenWeight n
+noncomputable def goldenWeight (n : Nat) : Nat := Omega.Arithmetic.WDigits.wValue n
 
-def companionWeight : Nat → Nat
-  | 0 => 1
-  | 1 => 1
-  | n + 2 => companionWeight (n + 1) + companionWeight n
+def companionWeight (n : Nat) : Nat := Omega.Nat.fib n.succ
 
 /-- The two initial coordinates reconstruct every sequence obeying the Fibonacci rule. -/
 theorem recurrence_two_coordinate_reconstruction
@@ -34,14 +32,19 @@ theorem recurrence_two_coordinate_reconstruction
   intro n
   induction n using Nat.twoStepInduction with
   | zero =>
-      simp [goldenWeight, companionWeight]
+      change w 0 = (1 : Nat) • (w 1 - w 0) + (1 : Nat) • (2 • w 0 - w 1)
+      simp only [one_smul]
       abel
   | one =>
-      simp [goldenWeight, companionWeight]
+      change w 1 = (2 : Nat) • (w 1 - w 0) + (1 : Nat) • (2 • w 0 - w 1)
+      simp only [one_smul]
       abel
   | more n ih0 ih1 =>
-      rw [hrec n, ih1, ih0]
-      simp only [goldenWeight, companionWeight, add_nsmul]
+      have g : goldenWeight (n + 2) = goldenWeight n + goldenWeight (n + 1) :=
+        Omega.Arithmetic.WDigits.wValue_add_two n
+      have h : companionWeight (n + 2) = companionWeight n + companionWeight (n + 1) :=
+        Omega.Nat.fib_add_two (n := n.succ)
+      rw [hrec n, ih1, ih0, g, h, add_nsmul, add_nsmul]
       abel
 
 end D5.S1.Digit.ZfcCompatibleRecurrenceCoordinates

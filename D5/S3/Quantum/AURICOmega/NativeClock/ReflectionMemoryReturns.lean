@@ -442,7 +442,7 @@ private def slope : Fin 12 → ℚ :=
 
 def positiveLabels : Finset (Fin 12) := {0, 2, 5, 6, 9, 10}
 
-private def counts : Fin 8 → Fin 8 → ℕ :=
+def counts : Fin 8 → Fin 8 → ℕ :=
   (show Matrix (Fin 8) (Fin 8) ℕ from !![82, 131, 131, 127, 143, 143, 133, 74;
     124, 168, 188, 190, 182, 172, 165, 122;
     128, 182, 180, 202, 186, 180, 182, 123;
@@ -452,7 +452,7 @@ private def counts : Fin 8 → Fin 8 → ℕ :=
     125, 166, 189, 180, 189, 186, 163, 118;
     79, 122, 140, 147, 141, 139, 133, 79])
 
-private def rotations : Fin 8 → Matrix (Fin 3) (Fin 3) ℤ :=
+def rotations : Fin 8 → Matrix (Fin 3) (Fin 3) ℤ :=
   ![!![0, 1, 0;
     0, 0, 1;
     1, 0, 0], !![0, 0, (-1);
@@ -475,13 +475,13 @@ private def major (i : Fin 9) : Fin 3 := ⟨i.val / 3, by omega⟩
 
 private def minor (i : Fin 9) : Fin 3 := ⟨i.val % 3, by omega⟩
 
-private def leftRotation (a _b : Fin 8) : Matrix (Fin 3) (Fin 3) ℚ :=
+def leftRotation (a _b : Fin 8) : Matrix (Fin 3) (Fin 3) ℚ :=
   (rotations a).map (Int.castRingHom ℚ)
 
-private def rightRotation (_a b : Fin 8) : Matrix (Fin 3) (Fin 3) ℚ :=
+def rightRotation (_a b : Fin 8) : Matrix (Fin 3) (Fin 3) ℚ :=
   (rotations b).map (Int.castRingHom ℚ)
 
-private def jointRotation (a b : Fin 8) : Matrix (Fin 9) (Fin 9) ℚ :=
+def jointRotation (a b : Fin 8) : Matrix (Fin 9) (Fin 9) ℚ :=
   fun i j => (rotations a (major i) (major j) : ℚ) * (rotations b (minor i) (minor j) : ℚ)
 
 private def axis (k : Fin 3) : ℍ[ℤ] :=
@@ -600,6 +600,12 @@ private theorem one_bit_optimum (c : ℝ) (lo : -1 ≤ c) (hi : c ≤ 1)
   simpa only [posSet, negSet] using
     partitionGain_eq_iff_sign (difference c) labels nz pos neg
 
+noncomputable def rayReturnOneFor (histogram : Fin 8 → Fin 8 → ℕ) (i : Fin 12) : ℝ :=
+  rayReturn 4 (rays i) (oneStep (positiveMean histogram jointRotation))
+
+noncomputable def rayReturnTwoFor (histogram : Fin 8 → Fin 8 → ℕ) (c : ℝ) (i : Fin 12) : ℝ :=
+  rayReturn 4 (rays i) (twoStep c (positiveMean histogram jointRotation))
+
 noncomputable def rayReturnOne (i : Fin 12) : ℝ :=
   rayReturn 4 (rays i) (oneStep (positiveMean counts jointRotation))
 
@@ -612,6 +618,16 @@ theorem rayGap_of_table (c : ℝ) (i : Fin 12) :
   rw [← weightedBlock_cast, rayReturn_gap, fixedCertificate_gaps.2]
   simp [observedCertificate, AffineGap.atReal, difference]
   ring
+
+noncomputable def bellReturnOneFor (histogram : Fin 8 → Fin 8 → ℕ) : ℝ :=
+  bellReturn 16 (oneStep (positiveMean histogram leftRotation))
+    (oneStep (positiveMean histogram rightRotation))
+    (oneStep (positiveMean histogram jointRotation))
+
+noncomputable def bellReturnTwoFor (histogram : Fin 8 → Fin 8 → ℕ) (c : ℝ) : ℝ :=
+  bellReturn 16 (twoStep c (positiveMean histogram leftRotation))
+    (twoStep c (positiveMean histogram rightRotation))
+    (twoStep c (positiveMean histogram jointRotation))
 
 noncomputable def bellReturnOne : ℝ :=
   bellReturn 16 (oneStep (positiveMean counts leftRotation))

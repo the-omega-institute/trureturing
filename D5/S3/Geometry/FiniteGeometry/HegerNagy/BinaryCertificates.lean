@@ -27,7 +27,7 @@ def multiply (q modulus : Nat) : Nat → Nat → Nat → Nat
       let tail := multiply q modulus fuel (reduceStep q modulus a) (b / 2)
       if b % 2 = 1 then Nat.xor a tail else tail
 
-private def power (q modulus degree : Nat) : Nat → Nat → Nat → Nat
+def power (q modulus degree : Nat) : Nat → Nat → Nat → Nat
   | 0, _, _ => 1
   | fuel + 1, base, exponent =>
     if exponent = 0 then 1
@@ -237,7 +237,7 @@ theorem decode_shift (n mask k : Nat) :
         show (mask <<< k <<< 1) / 2 = mask <<< k by simp [Nat.shiftLeft_eq]]
     simp only [Bool.false_eq_true, ite_false, zero_add, ih, pow_succ', mul_assoc]
 
-private theorem decode_two_pow (n : Nat) : decode x (n + 1) (2 ^ n) = x ^ n := by
+theorem decode_two_pow (n : Nat) : decode x (n + 1) (2 ^ n) = x ^ n := by
   rw [decode, Finset.sum_range_succ]
   have hz : (∑ i ∈ Finset.range n, if (2 ^ n : Nat).testBit i then x ^ i else 0) = 0 := by
     apply Finset.sum_eq_zero
@@ -251,7 +251,7 @@ theorem decode_one {n : Nat} (hn : 0 < n) : decode x n 1 = 1 := by
   rw [decode_extend x (m := 1) (by decide) (by omega)]
   exact (decode_two_pow x 0).trans (pow_zero x)
 
-private theorem decode_X {n : Nat} (hn : 2 ≤ n) : decode x n 2 = x := by
+theorem decode_X {n : Nat} (hn : 2 ≤ n) : decode x n 2 = x := by
   rw [decode_extend x (m := 2) (by decide) hn]
   exact (decode_two_pow x 1).trans (pow_one x)
 
@@ -294,7 +294,7 @@ private theorem decode_reduce {a : Nat} (ha : a < 2 ^ m) :
   · rw [decode_xor, root, add_zero, h]
   · exact h
 
-private theorem decode_multiply (fuel : Nat) {a b : Nat}
+theorem decode_multiply (fuel : Nat) {a b : Nat}
     (ha : a < 2 ^ m) (hb : b < 2 ^ fuel) :
     (multiply (2 ^ m) f fuel a b < 2 ^ m) ∧
       decode x m (multiply (2 ^ m) f fuel a b) = decode x m a * decode x fuel b := by
@@ -323,7 +323,7 @@ private theorem decode_multiply (fuel : Nat) {a b : Nat}
         simp only [even, decide_false, Bool.false_eq_true, ite_false, zero_add]
         ring
 
-private theorem decode_power (hm : 0 < m) (fuel : Nat) {a e : Nat}
+theorem decode_power (hm : 0 < m) (fuel : Nat) {a e : Nat}
     (ha : a < 2 ^ m) (he : e < 2 ^ fuel) :
     power (2 ^ m) f m fuel a e < 2 ^ m ∧
       decode x m (power (2 ^ m) f m fuel a e) = decode x m a ^ e := by
@@ -530,7 +530,7 @@ theorem irreducible_of_modulusCheck {m f : Nat} (hm : 2 ≤ m)
   exact one_ne_zero hbad
 
 
-private theorem decode_ne_zero {m f a : Nat}
+theorem decode_ne_zero {m f a : Nat}
     (hf : 2 ^ m ≤ f) (hf' : f < 2 ^ (m + 1))
     (ha : a < 2 ^ m) (ha₀ : a ≠ 0) :
     decode (AdjoinRoot.root (binaryPolynomial m f)) m a ≠ 0 := by

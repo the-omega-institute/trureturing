@@ -6,6 +6,7 @@
    utility: none
    digest: Six address readings constrain the leading eigenvalue of a trace-one positive matrix. -/
 
+import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.CentredEndpointFrames
 import D5.S3.Geometry.UnitQuaternions.ConeAddressBranchedCover.SixMassSpectralStability.FrameBound
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
@@ -643,16 +644,24 @@ private theorem frameRow_as_outer (F : GramReadings.Factor) (side : Fin 2) (i : 
   rw [show (a:ℂ) = (r:ℂ)^2 by exact_mod_cast r2.symm]
   ring
 
-/-- On the exact coarse boundary the linear deficit is controlled by
-the measured half-step residual. -/
-theorem largest_eigenvalue_exact_coarse_boundary
-    (ρ : StateMatrix) (pos : ρ.PosSemidef) (traceOne : ρ.trace = 1)
-    (hx : 0 < coarseMass ρ 0) (hy : 0 < coarseMass ρ 1)
-    (boundary : coarseMass ρ 2 = 2 * Real.sqrt (coarseMass ρ 0 * coarseMass ρ 1)) :
-    let D := addressMass ρ 2 / coarseMass ρ 1 + addressMass ρ 0 / coarseMass ρ 0 / 4 -
-      addressMass ρ 4 / coarseMass ρ 2 - 1/16
-    0 ≤ D ∧ 1 - pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D := by
-  obtain ⟨F, rfl⟩ := exists_factor ρ pos
+private theorem exact_coarse_normalized_rows (F : GramReadings.Factor)
+    (traceOne : (F*Fᴴ).trace = 1)
+    (hx : 0 < coarseMass (F*Fᴴ) 0) (hy : 0 < coarseMass (F*Fᴴ) 1)
+    (boundary : coarseMass (F*Fᴴ) 2 =
+      2 * Real.sqrt (coarseMass (F*Fᴴ) 0 * coarseMass (F*Fᴴ) 1)) :
+    let ρ := F*Fᴴ
+    let α := addressMass ρ 0 / coarseMass ρ 0
+    let β := addressMass ρ 2 / coarseMass ρ 1
+    let γ := addressMass ρ 4 / coarseMass ρ 2
+    ∃ u v : Fin 4 → Fin 8 → ℂ,
+    let S (i : Fin 4) := vecMulVec (star (u i)) (u i)
+    let T (i : Fin 4) := vecMulVec (star (v i)) (v i)
+    let A := ∑ i, S i
+    let B := ∑ i, T i
+    RHLinalg.frobSq A = 1 ∧ RHLinalg.frobSq B = 1 ∧
+      (∑ i, RHLinalg.frobSq (S i)) = α ∧ (∑ i, RHLinalg.frobSq (T i)) = β ∧
+      (A*B).trace.re = 1 ∧ (∑ i, (S i * T i).trace.re) = γ ∧
+      ∃ f : ℝ, 0 < f ∧ (A = B → A = (f : ℂ) • (Fᴴ*F)) := by
   let ρ : StateMatrix := F*Fᴴ
   let n := denominator ρ
   let x := coarseMass ρ 0
@@ -661,7 +670,6 @@ theorem largest_eigenvalue_exact_coarse_boundary
   let α := addressMass ρ 0/x
   let β := addressMass ρ 2/y
   let γ := addressMass ρ 4/z
-  let D := β + α/4 - γ - 1/16
   change z = 2 * Real.sqrt (x*y) at boundary
   have hz : 0 < z := by rw [boundary]; positivity
   have hn : 0 < n := denominator_positive ρ (by
@@ -712,10 +720,6 @@ theorem largest_eigenvalue_exact_coarse_boundary
   have pair : (∑ i, (S i * T i).trace.re) = γ := by
     simp only [sRow,tRow]
     exact (cornerEq.sum_comp (fun j => (frameRow F 0 j * frameRow F 1 j).trace.re)).trans hγ
-  obtain ⟨pA, same, nonnegative, estimate⟩ :=
-    FrameBound.exact_coarse_boundary_frame_bound u v α β γ unitA unitB aSum bSum cross pair
-  change A = B at same
-  change 1 - sortedEigen pA.isHermitian 0 / A.trace.re ≤ 1536*D at estimate
   let f : ℝ := 1/Real.sqrt n
   have fp : 0 < f := one_div_pos.mpr (Real.sqrt_pos.mpr hn)
   have mix : Real.sqrt x • A + Real.sqrt y • B = f • (Fᴴ*F) := by
@@ -723,29 +727,84 @@ theorem largest_eigenvalue_exact_coarse_boundary
     exact sides_to_normalized_total F u0 v0 hn
   let q := Real.sqrt x + Real.sqrt y
   have qpos : 0 < q := add_pos (Real.sqrt_pos.mpr hx) (Real.sqrt_pos.mpr hy)
+  refine ⟨u, v, unitA, unitB, aSum, bSum, cross, pair, f/q, div_pos fp qpos, ?_⟩
+  intro same
+  change A = B at same
+  change A = (↑(f/q) : ℂ) • (Fᴴ*F)
   have ascale : A = (f/q) • (Fᴴ*F) := by
     rw [← same, ← add_smul] at mix
     calc
       A = (1/q) • (q • A) := by rw [smul_smul, one_div_mul_cancel qpos.ne', one_smul]
       _ = (f/q) • (Fᴴ*F) := by rw [mix, smul_smul]; congr 1; ring
-  have scalePos : 0 < f/q := div_pos fp qpos
+  rw [ascale]
+  ext i j
+  simp [Complex.real_smul]
+
+/-- On the exact coarse boundary the linear deficit is controlled by
+the measured half-step residual. -/
+theorem largest_eigenvalue_exact_coarse_boundary
+    (ρ : StateMatrix) (pos : ρ.PosSemidef) (traceOne : ρ.trace = 1)
+    (hx : 0 < coarseMass ρ 0) (hy : 0 < coarseMass ρ 1)
+    (boundary : coarseMass ρ 2 = 2 * Real.sqrt (coarseMass ρ 0 * coarseMass ρ 1)) :
+    let D := addressMass ρ 2 / coarseMass ρ 1 + addressMass ρ 0 / coarseMass ρ 0 / 4 -
+      addressMass ρ 4 / coarseMass ρ 2 - 1/16
+    0 ≤ D ∧ 1 - pos.isHermitian.eigenvalues₀ 0 ≤ 1536*D := by
+  obtain ⟨F, rfl⟩ := exists_factor ρ pos
+  let ρ : StateMatrix := F*Fᴴ
+  let α := addressMass ρ 0 / coarseMass ρ 0
+  let β := addressMass ρ 2 / coarseMass ρ 1
+  let γ := addressMass ρ 4 / coarseMass ρ 2
+  let D := β + α/4 - γ - 1/16
+  obtain ⟨u, v, unitA, unitB, aSum, bSum, cross, pair, f, fp, scale⟩ :=
+    exact_coarse_normalized_rows F traceOne hx hy boundary
+  obtain ⟨pA, same, nonnegative, estimate⟩ :=
+    FrameBound.exact_coarse_boundary_frame_bound u v α β γ unitA unitB aSum bSum cross pair
+  let A := ∑ i, vecMulVec (star (u i)) (u i)
+  change 1 - sortedEigen pA.isHermitian 0 / A.trace.re ≤ 1536*D at estimate
+  have aComplex : A = (f : ℂ) • (Fᴴ*F) := scale same
   have hG : (Fᴴ*F).IsHermitian := isHermitian_conjTranspose_mul_self F
-  have aComplex : A = (↑(f/q):ℂ) • (Fᴴ*F) := by
-    rw [ascale]
-    ext i j
-    simp [Complex.real_smul]
-  have aHerm : ((↑(f/q):ℂ) • (Fᴴ*F)).IsHermitian := hG.smul (by simp [IsSelfAdjoint])
+  have aHerm : ((↑(f):ℂ) • (Fᴴ*F)).IsHermitian := hG.smul (by simp [IsSelfAdjoint])
   have GTrace : (Fᴴ*F).trace = 1 := (Matrix.trace_mul_comm Fᴴ F).trans traceOne
-  have aTrace : A.trace.re = f/q := by
+  have aTrace : A.trace.re = f := by
     rw [aComplex, Matrix.trace_smul, GTrace]
     simp
-  have scaleEig : sortedEigen pA.isHermitian 0 = (f/q) * sortedEigen hG 0 := by
-    simpa only [← aComplex] using sortedEigen_smul_at hG (f/q) scalePos.le aHerm 0
-  rw [scaleEig, aTrace, mul_comm (f/q), mul_div_cancel_right₀ _ scalePos.ne'] at estimate
+  have scaleEig : sortedEigen pA.isHermitian 0 = (f) * sortedEigen hG 0 := by
+    simpa only [← aComplex] using sortedEigen_smul_at hG (f) fp.le aHerm 0
+  rw [scaleEig, aTrace, mul_comm (f), mul_div_cancel_right₀ _ fp.ne'] at estimate
   have transported : sortedEigen hG 0 = pos.isHermitian.eigenvalues₀ 0 :=
     (congrFun (gram_sorted_equality F (pos.submatrix addressEquiv.symm).isHermitian hG).symm 0).trans
       (original_largest (F*Fᴴ) pos)
   exact ⟨nonnegative, by rwa [transported] at estimate⟩
+
+
+/-- Saturation of the centred overlap bound constrains the rank of the
+original density on the coarse boundary. -/
+theorem centred_endpoint_density_rank_bounds
+    (ρ : StateMatrix) (pos : ρ.PosSemidef) (traceOne : ρ.trace = 1)
+    (hx : 0 < coarseMass ρ 0) (hy : 0 < coarseMass ρ 1)
+    (boundary : coarseMass ρ 2 = 2 * Real.sqrt (coarseMass ρ 0 * coarseMass ρ 1)) :
+    let α := addressMass ρ 0 / coarseMass ρ 0
+    let β := addressMass ρ 2 / coarseMass ρ 1
+    let γ := addressMass ρ 4 / coarseMass ρ 2
+    (γ-1/4)^2 = (α-1/4)*(β-1/4) →
+      ρ.rank ≤ 4 ∧ ((min α β = 1/4 ∨ α ≠ β) → ρ.rank ≤ 1) ∧ (γ < 1/4 → ρ.rank ≤ 2) := by
+  intro α β γ endpoint
+  obtain ⟨F, rfl⟩ := exists_factor ρ pos
+  obtain ⟨u, v, unitA, unitB, aSum, bSum, cross, pair, f, fp, scale⟩ :=
+    exact_coarse_normalized_rows F traceOne hx hy boundary
+  obtain ⟨same, rankFour, rankOne, rankTwo⟩ :=
+    CentredEndpointFrames.normalized_endpoint_rank_bounds u v α β γ
+      unitA unitB aSum bSum cross pair endpoint
+  let A := ∑ i, vecMulVec (star (u i)) (u i)
+  have aComplex : A = (f : ℂ) • (Fᴴ*F) := scale same
+  have rankA : A.rank = F.rank := by
+    rw [aComplex, rank_smul_of_mem_nonZeroDivisors _
+      (mem_nonZeroDivisors_of_ne_zero (by exact_mod_cast fp.ne' : (↑f : ℂ) ≠ 0)),
+      Matrix.rank_conjTranspose_mul_self]
+  have rankDensity : (F*Fᴴ).rank = A.rank :=
+    (Matrix.rank_self_mul_conjTranspose F).trans rankA.symm
+  rw [rankDensity]
+  exact ⟨rankFour, rankOne, rankTwo⟩
 
 
 end

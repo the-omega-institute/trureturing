@@ -26,7 +26,7 @@ private theorem coord_cont (a : Axis) : Continuous a.coord := by
   · exact continuous_snd
   · exact continuous_fst.add continuous_snd
 
-private theorem coord_combo (a : Axis) (u v : ℝ) (p q : Plane) :
+theorem coord_combo (a : Axis) (u v : ℝ) (p q : Plane) :
     a.coord (u • p + v • q) = u * a.coord p + v * a.coord q := by
   cases a <;> simp [Axis.coord, smul_eq_mul]
   ring
@@ -93,7 +93,7 @@ private theorem center_strict_hex {n : ℤ} {s : Finset Cell} {c : Cell} (hc : c
   ((hex n).whole_iff_center c).mp (((hex n).whole_iff_subset c).mpr
     (fun _ hz => h (mem_real.mpr ⟨c, hc, hz⟩)))
 
-private theorem center_exclusive {s t : Finset Cell} {c : Cell} (hc : c ∈ s)
+theorem center_exclusive {s t : Finset Cell} {c : Cell} (hc : c ∈ s)
     (h : Disjoint s t) : c.center ∉ realization t := by
   intro hz
   obtain ⟨d, hd, hd'⟩ := mem_real.mp hz
@@ -190,7 +190,7 @@ private theorem lattice_countable : {p : Plane | IsLatticePoint p}.Countable := 
   rw [he]
   exact countable_range _
 
-private theorem contact_in_open {U S T : Set Plane}
+theorem contact_in_open {U S T : Set Plane}
     (hc : Convex ℝ U) (ho : IsOpen U) (hS : IsClosed S) (hT : IsClosed T)
     (hcover : U ⊆ S ∪ T) (hs : (U ∩ Tᶜ).Nonempty) (ht : (U ∩ Sᶜ).Nonempty) :
     ∃ z ∈ U, z ∈ S ∩ T ∧ ¬ IsLatticePoint z := by
@@ -427,7 +427,7 @@ private theorem strict_hex_interior {n : ℤ} : interior (hex n).region ⊆ (hex
   exact ⟨by simpa only [Int.cast_neg] using h₁,
     (strict_side_of_interior (a := a) (k := n) hz).1 (fun _ hw => (hex_mem.mp hw a).2)⟩
 
-private theorem interior_disjoint_real {s t : Finset Cell} (h : Disjoint s t) :
+theorem interior_disjoint_real {s t : Finset Cell} (h : Disjoint s t) :
     Disjoint (interior (realization s)) (realization t) := by
   rw [disjoint_left]
   intro z hz hzt

@@ -161,7 +161,7 @@ jobs:
         id: generation_tests
         shell: bash
         run: |
-          if grep -zEq '^(Meta/staged-compiler-check/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(publisher-dispatch|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             echo "selected=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check out the pinned Release test fixture
@@ -182,6 +182,9 @@ jobs:
         env:
           GENERATION_TESTS: ${{ steps.generation_tests.outputs.selected }}
         run: |
+          if grep -zEq '^\.github/(scripts/(test-)?release-asset-cleanup\.py|workflows/(ci-current|ci-report-deployment)\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+            python3 -B .github/scripts/test-release-asset-cleanup.py
+          fi
           if [[ "$GENERATION_TESTS" == true ]]; then (
             fixture_path="$GITHUB_WORKSPACE/build/report-release-test-fixture/.github/scripts/worktree-tests:$GITHUB_WORKSPACE/.github/scripts"
             if [[ ! -f Meta/tools-release.json ]]; then
@@ -203,7 +206,7 @@ jobs:
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
           ); fi
-          if grep -zEq '^(Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/compiler-ready/mise\.toml|Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_command|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
@@ -211,14 +214,13 @@ jobs:
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$RUNNER_TEMP/omega-product-toolchain-path"
             PATH="$(tail -n 1 "$RUNNER_TEMP/omega-product-toolchain-path"):$PATH" python3 -B .github/scripts/test-omega-current-products.py
           fi
-          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake|omega_package)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_unit_worker.py
           fi
-          if grep -zEq '^(src/D5Checks/(host_lake|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(host_lake|omega_package|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -342,9 +344,33 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: omega_reg_pin
+        name: Read the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_toolchain.outcome == 'success' && hashFiles('.config/mise/conf.d/reg-interface.toml') != '' }}
+        run: |
+          revision=$(git show HEAD:Reg/lake-manifest.json | jq -er '
+            [.packages[] | select(.name == "leanInspectorInterface" and .type == "git"
+              and .url == "https://github.com/the-omega-institute/trureturing-harness-lean")]
+            | select(length == 1) | .[0].rev | select(test("^[0-9a-f]{40}$"))')
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - id: omega_reg_interface
+        name: Check out the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_reg_pin.outcome == 'success' && steps.omega_reg_pin.outputs.revision != '' }}
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: ${{ steps.omega_reg_pin.outputs.revision }}
+          path: .lake/packages/leanInspectorInterface
+          sparse-checkout: |
+            reg-interface
+            tools/lean-inspector-interface
+          persist-credentials: false
       - id: omega_impact
         name: Refine the Omega hit
-        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
+        if: >-
+          ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' ||
+          (steps.omega_toolchain.outcome == 'success' &&
+          (hashFiles('.config/mise/conf.d/reg-interface.toml') == '' || steps.omega_reg_interface.outcome == 'success'))) }}
         env:
           CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
           OMEGA_ACTIVATION: ${{ steps.omega_headers.outputs.activation }}
@@ -352,9 +378,6 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
-            if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then
-              lake -d Reg env true
-            fi
             mise -C Meta/ci-compute-run install http:chrono-ci
             meter=$(mise -C Meta/ci-compute-run which chrono-ci)
             impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
@@ -429,10 +452,13 @@ jobs:
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
+      - name: Install the protected Reg inventory when its pin differs
+        env:
+          BASE: ${{ needs.detect.outputs.base }}
+        run: make install-base-reg-interface BASE="$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
@@ -611,22 +637,47 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
+          # The verified event delta must consist entirely of registered inputs.
+          if [[ -s "$RUNNER_TEMP/changed-paths" ]]; then
+            outside_profile=0
+            git diff --quiet --no-renames "$CI_BASE" HEAD -- ':(exclude,attr:lean-prepare-pair)' || outside_profile=$?
+            case "$outside_profile" in
+              0) export LEAN_NUM_THREADS=2 ;;
+              1) ;;
+              *) exit "$outside_profile" ;;
+            esac
+          fi
+          if [[ ! -f Meta/tools-release.json ]]; then
+            make install-inspector-manifests
+          fi
+          # A pinned Tools archive may omit TOWER. Current checks always need
+          # the released material reader, while delta retains the base route.
           route=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
             mise -q -C Meta/source-tool-route exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
             chrono-ci source-tool-route Meta/tools-release.json --exact true)
+          admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
+          scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
+          report=$(mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
+          export TRURETURING_ADMISSION="$admission" TRURETURING_SCRIBE_PROJECTION="$scribe"
+          export TRURETURING_ADMISSION_REPORT_WORKSPACE="$report"
           if [[ "$route" == route=historical ]]; then
-            admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
-            scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
             program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
-            report=$(mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
             topology=$(mise -q -C "$GITHUB_WORKSPACE" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
             content=$(mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe)
-            export TRURETURING_ENGINEERING_PROJECT_FILES="${topology%/*}/engineering-project-files.txt" TRURETURING_SCRIBE_CONTENT="$content"
-            export TRURETURING_ADMISSION="$admission" TRURETURING_SCRIBE_PROJECTION="$scribe"
+            topology_dir=${topology%/*}
+            topology_files="$topology_dir/engineering-project-files.txt:$topology_dir/historical-engineering-project-files.txt"
+            if test -f "$topology_dir/pre-worktree-retirement-engineering-project-files.txt"; then
+              topology_files="$topology_files:$topology_dir/pre-worktree-retirement-engineering-project-files.txt:$topology_dir/original-engineering-project-files.txt"
+            fi
+            export TRURETURING_ENGINEERING_PROJECT_FILES="$topology_files" TRURETURING_SCRIBE_CONTENT="$content"
             export TRURETURING_DELTA_ADMISSION="$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$scribe"
-            export TRURETURING_PROGRAM_WORKSPACE="$program" TRURETURING_ADMISSION_REPORT_WORKSPACE="$report"
+            export TRURETURING_PROGRAM_WORKSPACE="$program"
             export STRATALINT_LEAN_PRODUCER_DLL="${STRATALINT_LEAN_PRODUCER_DLL:-${report%/*}/managed/StrataLint.Lean.dll}"
           fi
+          test -s Meta/registered-check-materials/mise.toml
+          selector=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+            mise -q -C Meta/registered-check-materials exec -- mise -q which trureturing-ci-check --tool http:trureturing-ci-check)
+          export TRURETURING_CHECK_MATERIALS="$selector"
           plan_runner=$(mise -q -C Meta/hosted-plan-runner exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)
           check=(mise -C Meta/local-gate exec http:chrono-ci http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$GITHUB_WORKSPACE"
             "$plan_runner" current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json")

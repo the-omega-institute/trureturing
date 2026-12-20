@@ -1,17 +1,17 @@
-# Source 32be8f9bf5fc285619000af065d6542f78bc6211
+# Source 169df701d624bec8a68c38dc8c02ac9f56e354f9
 [tools."http:trureturing-final-ci"]
-version = "0.1.0-alpha.1.pr.285"
+version = "0.1.0-alpha.2.pr.414"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-final-ci".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-linux-aarch64.tar.gz"
-checksum = "sha256:5cdca6bf5b9d05e0ad7867d4560822c00c73b5b29f1abd6187e7fdbc90a0ef18"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.2.pr.414/trureturing-final-ci-linux-aarch64.tar.gz"
+checksum = "sha256:f9b38966fa8f1fa2deb43d39082be5999c609976f68a3520cf38284e406be055"
 
 [tools."http:trureturing-final-ci".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-linux-x86_64.tar.gz"
-checksum = "sha256:df59d6cb6aeb033b5cf70e562c9d87f0fd54239790e8aa60e92d08e38db823b8"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.2.pr.414/trureturing-final-ci-linux-x86_64.tar.gz"
+checksum = "sha256:d9154adcb13b67f321a662945e474ea232ae0234e3e6c397c3644ef98f70675b"
 
 [tools."http:trureturing-final-ci".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.1.pr.285/trureturing-final-ci-macos-aarch64.tar.gz"
-checksum = "sha256:a70153f353b7455bdc14346a6f2aa37286e32adb15d9ebc1bad6ce9c2d056066"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/final-ci-v0.1.0-alpha.2.pr.414/trureturing-final-ci-macos-aarch64.tar.gz"
+checksum = "sha256:5f27ab2a6acfa4756d9d21674b3e5fa13c75f093c4dddbfd93a375b6b7d1af5a"

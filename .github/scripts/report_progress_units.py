@@ -4,6 +4,7 @@ from graphlib import TopologicalSorter
 from inspect import signature
 from itertools import batched, chain
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -12,7 +13,8 @@ import time
 
 from lean_artifact_inventory import PROJECT_BUILD
 from lean_generation_plan import digest, file_digest, write
-from lean_module_cache import REPORT_READ_ERRORS, checkout_targets, shard_fingerprint
+import lean_module_cache
+from lean_module_cache import REPORT_READ_ERRORS, checkout_targets as archive_targets
 from lean_module_shards import NAME, inspector_publication, pack_shard
 from lean_release_index import valid_digest
 
@@ -20,9 +22,48 @@ UNIT_SCHEMA = "lean-report-unit-v1"
 CATALOG_SCHEMA = "lean-report-catalog-v1"
 
 
+def checkout_targets(root, *, kind="compiler", requested=None, restore_only=False, scope_roots=None):
+    reader = os.environ.get("TRURETURING_REPORT_TARGETS")
+    if not reader:
+        return archive_targets(root, kind=kind, requested=requested, restore_only=restore_only, scope_roots=scope_roots)
+
+    from lean_artifact_inventory import Module
+    # Git ignores the Inspector sources installed by report-worker prepare.
+    manifest = Path(lean_module_cache.__file__).resolve().parents[3] / "runtime-files.txt"
+    env = os.environ | {"TRURETURING_CACHE_RUNTIME_HOST": str(root.resolve()),
+                        "TRURETURING_CACHE_RUNTIME_FILES": manifest.read_text()}
+    compiler = json.loads(subprocess.check_output([reader, "compiler-source-keys"], cwd=root, env=env))
+    targets = compiler["targets"]
+    reported = utilities = {}
+    if kind == "report":
+        with tempfile.TemporaryDirectory() as directory:
+            request = Path(directory) / "checkout.json"
+            write(request, dict(targets=targets, requested=sorted(requested) if requested is not None else None,
+                                restore_only=restore_only,
+                                scope_roots=sorted(scope_roots) if scope_roots is not None else None))
+            result = json.loads(subprocess.check_output([reader, "checkout-report-targets", request], cwd=root))
+        targets, reported, utilities = result["targets"], result["reported"], result["utilities"]
+        if scope_roots is not None:
+            scope_roots.update(result["scope_roots"])
+    modules = {}
+    for name, row in compiler["modules"].items():
+        modules[name] = Module(row["package"], Path(row["source"]), Path(row["build"]),
+                               report=name in reported, report_utility=utilities.get(reported.get(name)))
+    return modules, targets
+
+
 def unit_row(key, origin, mathlib, targets, members, *, facts=None):
+    if runtime := os.environ.get("TRURETURING_REPORT_UNIT_ROW"):
+        from restore_report_progress import _archive_checks
+        request = [key, origin, mathlib, [(n, targets[n]["key"]) for n in members], facts]
+        row = _archive_checks(runtime)("report-unit-row", request)
+        if not isinstance(row, dict):
+            raise ValueError("invalid report unit inputs")
+        return row
+    # Previous publisher releases only implement the fingerprint operation.
     members = sorted(members)
-    fingerprint = shard_fingerprint(mathlib, targets, members, "report")
+    from restore_report_progress import report_fingerprint
+    fingerprint = report_fingerprint(mathlib, targets, members)
     identity = [UNIT_SCHEMA, key, origin, fingerprint]
     result = dict(members=members, fingerprint=fingerprint, compiler_receipt=origin)
     if facts is not None:
@@ -52,6 +93,37 @@ def select_units(compiler, targets, receipts, *, fact_keys=None):
     return units
 
 
+def _compose_with_runtime(runtime, roots, keys, parents, raw, cache, build, restore_parents, restore_raw):
+    """Perform only the local and authenticated operations requested by the publisher."""
+    graph = [sorted(roots), {n: sorted(deps) for n, deps in parents.items()}, sorted(raw),
+             bool(restore_parents), bool(restore_raw)]
+    with subprocess.Popen([runtime, "report-compose-facts"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True, encoding="utf-8") as child:
+        try:
+            print(json.dumps(graph), file=child.stdin, flush=True)
+            for line in child.stdout:
+                (op, rows), = json.loads(line).items()
+                if op == "ready":
+                    child.stdin.close()
+                    if child.stdout.read() or child.wait():
+                        raise ValueError("incomplete report composition")
+                    return set(rows)
+                if op == "available":
+                    result = {n for n in rows if cache.available(build, n, keys[n])}
+                elif op == "compose":
+                    result = {n for n in rows if cache.compose(build, n, keys[n], {p: keys[p] for p in parents[n]})}
+                elif op in ("parents", "raw"):
+                    restore = restore_parents if op == "parents" else restore_raw
+                    result = set(restore(set(rows)))
+                    raw.update(result)
+                else:
+                    raise ValueError("unknown report composition operation")
+                print(json.dumps(sorted(result)), file=child.stdin, flush=True)
+            raise ValueError("missing report composition result")
+        finally:
+            child.kill()
+
+
 def compose_unit_facts(root, writes, fact_graph, raw, restore_parents=None, restore_raw=None):
     """Restore complete parent facts or build their raw Report closure once in dependency order."""
     pending = {n for row in writes.values() for n in row.get("facts", {}) if set(row["members"]) <= raw}
@@ -60,6 +132,10 @@ def compose_unit_facts(root, writes, fact_graph, raw, restore_parents=None, rest
     keys, parents = fact_graph
     cached_roots = inspector_publication("cached_roots")
     build = root / PROJECT_BUILD
+    if runtime := os.environ.get("TRURETURING_REPORT_COMPOSER"):
+        return _compose_with_runtime(runtime, pending, keys, parents, raw, cached_roots, build, restore_parents,
+                                     restore_raw)
+    # The previous publisher runtime lacks the composition command.
     needed = {}
     ready = set()
     roots = pending
@@ -224,11 +300,17 @@ def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
     identities = [digest([CATALOG_SCHEMA, mathlib])]
     if source is not None:
         identities.insert(0, digest([CATALOG_SCHEMA, mathlib, source]))
+    return _read_catalog(root, bridge, mathlib, ([identity] for identity in identities),
+                         source=source, for_publication=for_publication)
+
+
+def _read_catalog(root, bridge, mathlib, requests, *, source, for_publication):
     with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
         directory = Path(temporary)
         operation = "get-catalog-base" if for_publication else "get-catalog"
-        for identity in identities:
-            hits = read_entries(root, bridge, operation, [identity], directory, source=source)
+        for inputs in requests:
+            identity, = inputs
+            hits = read_entries(root, bridge, operation, inputs, directory, source=source)
             if identity in hits:
                 break
         else:
@@ -243,6 +325,37 @@ def read_catalog(root, bridge, mathlib, *, source=None, for_publication=False):
         selected = dict(source=catalog["source"], key_sha256=identity, content_sha256=hits[identity]["sha256"])
         print("Report selected protected catalog " + json.dumps(selected, separators=(",", ":")), flush=True)
     return catalog
+
+
+def read_historical_catalogs(root, bridge, mathlib, sources):
+    """Read immutable origins one payload at a time and share the legacy inventory walk."""
+    missing = []
+    for source in sources:
+        identity = digest([CATALOG_SCHEMA, mathlib, source])
+        catalog = _read_catalog(root, bridge, mathlib, ([identity],), source=source, for_publication=True)
+        if catalog is None:
+            missing.append(source)
+        else:
+            yield source, catalog
+    if not missing:
+        return
+    identity = digest([CATALOG_SCHEMA, mathlib])
+    with tempfile.TemporaryDirectory(prefix="report-unit-catalog-") as temporary:
+        directory = Path(temporary)
+        request, result = directory / "requested.json", directory / "keys.json"
+        write(request, {"id": identity, "sources": missing})
+        subprocess.run(["node", bridge, "list-catalog-sources", str(request), str(result)],
+                       cwd=root, timeout=120, check=True)
+        keys = json.loads(result.read_bytes())
+    if not isinstance(keys, dict) or keys.keys() - set(missing):
+        raise ValueError("unexpected historical Report catalog keys")
+    for source in missing:
+        if source in keys:
+            catalog = _read_catalog(root, bridge, mathlib, ({identity: keys[source]},),
+                                    source=source, for_publication=True)
+            if catalog is None:
+                raise ValueError("Listed protected catalog unavailable")
+            yield source, catalog
 
 
 def catalog_groups(catalog, *, source=None):

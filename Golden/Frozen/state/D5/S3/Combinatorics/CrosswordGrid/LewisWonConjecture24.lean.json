@@ -1,0 +1,1 @@
+{"statement_id":"sha256:207747459cdad59880dda104c190db86f165a9165f380d5775354d88720a1db1","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:Combinatorics),13:CrosswordGrid),20:LewisWonConjecture24),6:result)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

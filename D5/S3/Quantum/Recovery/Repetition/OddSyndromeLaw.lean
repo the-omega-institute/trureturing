@@ -25,33 +25,33 @@ abbrev Syndrome (r : ℕ) := Fin (2 * r) → Bool
 
 /-- The physical sign at one site of the error word. -/
 def siteSign {r : ℕ} (E : Word r) (j : Fin (2 * r + 1)) : ℝ :=
-  if j ∈ E then -1 else 1
+  Round.siteSign E j
 
 /-- The product of signs at the selected endpoints. -/
 def endpointCharacter {r : ℕ} (T E : Word r) : ℝ :=
-  ∏ j ∈ T, siteSign E j
+  Round.endpointCharacter T E
 
 private theorem sign_sq {r : ℕ} (E : Word r) (j : Fin (2 * r + 1)) :
-    siteSign E j * siteSign E j = 1 := by
-  unfold siteSign
+    Round.siteSign E j * Round.siteSign E j = 1 := by
+  unfold Round.siteSign
   split <;> norm_num
 
 private theorem char_compl {r : ℕ} (T E : Word r) (hT : Even T.card) :
-    endpointCharacter T Eᶜ = endpointCharacter T E := by
-  have h (j : Fin (2 * r + 1)) : siteSign Eᶜ j = -1 * siteSign E j := by
-    by_cases hj : j ∈ E <;> simp [siteSign, hj]
-  simp only [endpointCharacter, h, prod_mul_distrib, prod_const, hT.neg_one_pow, one_mul]
+    Round.endpointCharacter T Eᶜ = Round.endpointCharacter T E := by
+  have h (j : Fin (2 * r + 1)) : Round.siteSign Eᶜ j = -1 * Round.siteSign E j := by
+    by_cases hj : j ∈ E <;> simp [Round.siteSign, hj]
+  simp only [Round.endpointCharacter, h, prod_mul_distrib, prod_const, hT.neg_one_pow, one_mul]
 
 private theorem char_symmDiff {r : ℕ} (T U E : Word r) :
-    endpointCharacter (T ∆ U) E = endpointCharacter T E * endpointCharacter U E := by
+    Round.endpointCharacter (T ∆ U) E = Round.endpointCharacter T E * Round.endpointCharacter U E := by
   classical
-  simp only [endpointCharacter]
+  simp only [Round.endpointCharacter]
   rw [symmDiff_def, sup_eq_union, prod_union (disjoint_sdiff_sdiff : Disjoint (T \ U) (U \ T))]
   have h (s t : Word r) :
-      (∏ j ∈ s, siteSign E j) = (∏ j ∈ s \ t, siteSign E j) * ∏ j ∈ s ∩ t, siteSign E j := by
+      (∏ j ∈ s, Round.siteSign E j) = (∏ j ∈ s \ t, Round.siteSign E j) * ∏ j ∈ s ∩ t, Round.siteSign E j := by
     rw [← prod_union (disjoint_sdiff_inter s t), sdiff_union_inter]
   rw [h T U, h U T, inter_comm U T]
-  have hs : (∏ j ∈ T ∩ U, siteSign E j) * (∏ j ∈ T ∩ U, siteSign E j) = 1 := by
+  have hs : (∏ j ∈ T ∩ U, Round.siteSign E j) * (∏ j ∈ T ∩ U, Round.siteSign E j) = 1 := by
     rw [← prod_mul_distrib]
     simp_rw [sign_sq, prod_const_one]
   rw [mul_mul_mul_comm, hs, mul_one]
@@ -71,23 +71,10 @@ private theorem prefix_checks {r : ℕ} (E : Word r) (i : Fin (2 * r + 1)) :
     generalize decide (j.succ ∈ E) = c
     cases a <;> cases b <;> cases c <;> rfl
 
-private theorem checks_surjective (r : ℕ) : Function.Surjective (checks (r := r)) := by
-  intro s
-  refine ⟨univ.filter (fun j => parityPrefix s j = true), ?_⟩
-  funext j
-  have hf (i : Fin (2 * r + 1)) :
-      decide (i ∈ univ.filter (fun j => parityPrefix s j = true)) = parityPrefix s i := by simp
-  simp only [checks, hf]
-  have hstep : parityPrefix s j.succ = (parityPrefix s j.castSucc ^^ s j) := by
-    simp only [parityPrefix, Fin.induction_succ]
-  rw [hstep]
-  change (parityPrefix s j.castSucc ^^ (parityPrefix s j.castSucc ^^ s j)) = s j
-  cases parityPrefix s j.castSucc <;> cases s j <;> rfl
-
 private theorem representative_checks_surjective (r : ℕ) :
     Function.Surjective (fun E : Representative r => checks E.val) := by
   intro s
-  obtain ⟨w, hw⟩ := checks_surjective r s
+  obtain ⟨w, hw⟩ := Round.checks_surjective (2 * r) s
   obtain ⟨⟨E, j⟩, he⟩ := (wordEquiv r).surjective w
   refine ⟨E, ?_⟩
   have hc := ((complementary_syndrome_recovery r).1 E.val w).2
@@ -101,7 +88,7 @@ def syndromeLaw {r : ℕ} (x : Fin (2 * r + 1) → ℝ) (s : Syndrome r) : ℝ :
 /-- The expectation of the even endpoint character, using the unique minimum-weight
 representative to evaluate it. -/
 def moment {r : ℕ} (μ : Syndrome r → ℝ) (T : Word r) : ℝ :=
-  ∑ E : Representative r, μ (checks E.val) * endpointCharacter T E.val
+  ∑ E : Representative r, μ (checks E.val) * Round.endpointCharacter T E.val
 
 private theorem representative_checks_injective (r : ℕ) :
     Function.Injective (fun E : Representative r => checks E.val) := by
@@ -138,27 +125,6 @@ private theorem syndrome_at {r : ℕ} (x : Fin (2 * r + 1) → ℝ) (E : Represe
     omega
   rw [hf, sum_insert hn, sum_singleton]
 
-private theorem weighted_character {r : ℕ} (x : Fin (2 * r + 1) → ℝ) (T : Word r) :
-    ∑ E : Word r, weight x E * endpointCharacter T E = ∏ j ∈ T, x j := by
-  let f (j : Fin (2 * r + 1)) := ((1 - x j) / 2) * (if j ∈ T then -1 else 1)
-  let g (j : Fin (2 * r + 1)) := (1 + x j) / 2
-  have h := Fintype.prod_add f g
-  have hfg (j : Fin (2 * r + 1)) : f j + g j = if j ∈ T then x j else 1 := by
-    by_cases hj : j ∈ T <;> simp [f, g, hj] <;> ring
-  simp_rw [hfg] at h
-  rw [prod_ite, prod_const_one, mul_one, filter_mem_eq_inter, univ_inter] at h
-  rw [h]
-  apply sum_congr rfl
-  intro E _
-  have hchar : endpointCharacter T E =
-      ∏ j, if j ∈ T then siteSign E j else 1 := by
-    unfold endpointCharacter
-    rw [prod_ite, prod_const_one, mul_one, filter_mem_eq_inter, univ_inter]
-  rw [hchar, weight, ← prod_mul_distrib, ← prod_compl_mul_prod E, mul_comm]
-  congr 1
-  · exact prod_congr rfl fun j hj => by simp [f, siteSign, hj, sub_eq_add_neg]
-  · exact prod_congr rfl fun j hj => by simp [g, siteSign, mem_compl.mp hj]
-
 /-- The corrected branch probabilities give the adjacent-check pushforward.
 Every even character has the corresponding product moment. -/
 theorem syndrome_law_moments {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) :
@@ -167,9 +133,10 @@ theorem syndrome_law_moments {r : ℕ} (θ : Fin (2 * r + 1) → ℝ) :
     ∀ T : Word r, Even T.card →
       moment (syndromeLaw (fun j => Real.cos (θ j))) T = ∏ j ∈ T, Real.cos (θ j) := by
   refine ⟨fun E => syndrome_at _ E, fun T hT => ?_⟩
-  rw [← weighted_character _ T, sum_words]
+  rw [← Round.weighted_character _ T, sum_words]
   unfold moment
   simp_rw [syndrome_at, char_compl T _ hT, add_mul]
+  rfl
 
 /-- All endpoint pair moments, including pairs of nonadjacent sites. -/
 def pairMoment {r : ℕ} (μ : Syndrome r → ℝ) (i j : Fin (2 * r + 1)) : ℝ :=
@@ -177,9 +144,10 @@ def pairMoment {r : ℕ} (μ : Syndrome r → ℝ) (i j : Fin (2 * r + 1)) : ℝ
 
 private theorem product_moment {r : ℕ} (x : Fin (2 * r + 1) → ℝ) (T : Word r)
     (hT : Even T.card) : moment (syndromeLaw x) T = ∏ j ∈ T, x j := by
-  rw [← weighted_character _ T, sum_words]
+  rw [← Round.weighted_character _ T, sum_words]
   unfold moment
   simp_rw [syndrome_at, char_compl T _ hT, add_mul]
+  rfl
 
 private theorem pair_moment_product {r : ℕ} (x : Fin (2 * r + 1) → ℝ)
     {i j : Fin (2 * r + 1)} (hij : i ≠ j) :
@@ -199,38 +167,38 @@ private theorem evenize_even {r : ℕ} {T : Word r} (hT : 0 ∉ T) :
   · simp [evenize, h, card_insert_of_notMem hT, Nat.even_add_one]
 
 private theorem sign_pow {r : ℕ} (E : Word r) (i : Fin (2 * r + 1)) (k : ℕ) :
-    siteSign E i ^ k = if Even k then 1 else siteSign E i := by
+    Round.siteSign E i ^ k = if Even k then 1 else Round.siteSign E i := by
   by_cases h : i ∈ E
   · rcases Nat.even_or_odd k with he | ho
-    · simp [siteSign, h, he, he.neg_one_pow]
+    · simp [Round.siteSign, h, he, he.neg_one_pow]
     · have hn : ¬ Even k := Nat.not_even_iff_odd.mpr ho
-      simp [siteSign, h, hn, ho.neg_one_pow]
-  · simp [siteSign, h]
+      simp [Round.siteSign, h, hn, ho.neg_one_pow]
+  · simp [Round.siteSign, h]
 
 private theorem char_evenize {r : ℕ} {T : Word r} (hT : 0 ∉ T) (E : Word r) :
-    endpointCharacter (evenize T) E = ∏ j ∈ T, siteSign E 0 * siteSign E j := by
+    Round.endpointCharacter (evenize T) E = ∏ j ∈ T, Round.siteSign E 0 * Round.siteSign E j := by
   rw [prod_mul_distrib, prod_const, sign_pow]
   by_cases he : Even T.card
-  · simp [endpointCharacter, evenize, he]
-  · simp [endpointCharacter, evenize, he, prod_insert hT]
+  · simp [Round.endpointCharacter, evenize, he]
+  · simp [Round.endpointCharacter, evenize, he, prod_insert hT]
 
 private theorem relative_separates {r : ℕ} {E F : Representative r}
-    (h : ∀ j, j ≠ 0 → siteSign E.val 0 * siteSign E.val j = siteSign F.val 0 * siteSign F.val j) :
+    (h : ∀ j, j ≠ 0 → Round.siteSign E.val 0 * Round.siteSign E.val j = Round.siteSign F.val 0 * Round.siteSign F.val j) :
     E = F := by
-  have h0 : siteSign E.val 0 * siteSign E.val 0 = siteSign F.val 0 * siteSign F.val 0 := by
+  have h0 : Round.siteSign E.val 0 * Round.siteSign E.val 0 = Round.siteSign F.val 0 * Round.siteSign F.val 0 := by
     rw [sign_sq, sign_sq]
   have hall (j : Fin (2 * r + 1)) :
-      siteSign E.val 0 * siteSign E.val j = siteSign F.val 0 * siteSign F.val j := by
+      Round.siteSign E.val 0 * Round.siteSign E.val j = Round.siteSign F.val 0 * Round.siteSign F.val j := by
     by_cases hj : j = 0
     · simpa [hj] using h0
     · exact h j hj
   have hprod (j : Fin (2 * r + 1)) :
-      siteSign E.val j * siteSign F.val j = siteSign E.val 0 * siteSign F.val 0 := by
+      Round.siteSign E.val j * Round.siteSign F.val j = Round.siteSign E.val 0 * Round.siteSign F.val 0 := by
     calc
-      _ = siteSign E.val j * siteSign F.val j * (siteSign E.val 0 * siteSign E.val 0) := by
+      _ = Round.siteSign E.val j * Round.siteSign F.val j * (Round.siteSign E.val 0 * Round.siteSign E.val 0) := by
         rw [sign_sq, mul_one]
-      _ = (siteSign E.val 0 * siteSign E.val j) * siteSign F.val j * siteSign E.val 0 := by ring
-      _ = _ := by rw [hall, mul_assoc (siteSign F.val 0), sign_sq]; ring
+      _ = (Round.siteSign E.val 0 * Round.siteSign E.val j) * Round.siteSign F.val j * Round.siteSign E.val 0 := by ring
+      _ = _ := by rw [hall, mul_assoc (Round.siteSign F.val 0), sign_sq]; ring
   have hword : F.val = E.val ∨ F.val = E.valᶜ := by
     by_cases hE : (0 : Fin (2 * r + 1)) ∈ E.val <;>
       by_cases hF : (0 : Fin (2 * r + 1)) ∈ F.val
@@ -238,25 +206,25 @@ private theorem relative_separates {r : ℕ} {E F : Representative r}
       ext j
       have hj := hprod j
       by_cases he : j ∈ E.val <;> by_cases hf : j ∈ F.val <;>
-        norm_num [siteSign, hE, hF, he, hf] at hj
+        norm_num [Round.siteSign, hE, hF, he, hf] at hj
       all_goals simp_all
     · right
       ext j
       have hj := hprod j
       by_cases he : j ∈ E.val <;> by_cases hf : j ∈ F.val <;>
-        norm_num [siteSign, hE, hF, he, hf] at hj
+        norm_num [Round.siteSign, hE, hF, he, hf] at hj
       all_goals simp_all
     · right
       ext j
       have hj := hprod j
       by_cases he : j ∈ E.val <;> by_cases hf : j ∈ F.val <;>
-        norm_num [siteSign, hE, hF, he, hf] at hj
+        norm_num [Round.siteSign, hE, hF, he, hf] at hj
       all_goals simp_all
     · left
       ext j
       have hj := hprod j
       by_cases he : j ∈ E.val <;> by_cases hf : j ∈ F.val <;>
-        norm_num [siteSign, hE, hF, he, hf] at hj
+        norm_num [Round.siteSign, hE, hF, he, hf] at hj
       all_goals simp_all
   rcases hword with hword | hword
   · exact (Subtype.ext hword).symm
@@ -269,11 +237,11 @@ private theorem relative_separates {r : ℕ} {E F : Representative r}
 private theorem moment_kernel {r : ℕ} (E F : Representative r) :
     let rest : Word r := univ.erase 0
     (∑ T ∈ rest.powerset,
-      endpointCharacter (evenize T) E.val * endpointCharacter (evenize T) F.val) =
+      Round.endpointCharacter (evenize T) E.val * Round.endpointCharacter (evenize T) F.val) =
       if E = F then (2 : ℝ) ^ rest.card else 0 := by
   dsimp only
   let rest : Word r := univ.erase 0
-  let g := fun j => (siteSign E.val 0 * siteSign E.val j) * (siteSign F.val 0 * siteSign F.val j)
+  let g := fun j => (Round.siteSign E.val 0 * Round.siteSign E.val j) * (Round.siteSign F.val 0 * Round.siteSign F.val j)
   calc
     _ = ∑ T ∈ rest.powerset, ∏ j ∈ T, g j := by
       apply sum_congr rfl
@@ -291,7 +259,7 @@ private theorem moment_kernel {r : ℕ} (E F : Representative r) :
           rw [mul_mul_mul_comm, sign_sq, sign_sq, one_mul]
         simp [h, one_add_one_eq_two, rest]
       · obtain ⟨j,hj,hd⟩ : ∃ j, j ≠ 0 ∧
-            siteSign E.val 0 * siteSign E.val j ≠ siteSign F.val 0 * siteSign F.val j := by
+            Round.siteSign E.val 0 * Round.siteSign E.val j ≠ Round.siteSign F.val 0 * Round.siteSign F.val j := by
           by_contra! hn
           exact hEF (relative_separates hn)
         have hg : g j = -1 := by
@@ -299,8 +267,8 @@ private theorem moment_kernel {r : ℕ} (E F : Representative r) :
           by_cases hE0 : (0 : Fin (2 * r + 1)) ∈ E.val <;>
             by_cases hEj : j ∈ E.val <;>
             by_cases hF0 : (0 : Fin (2 * r + 1)) ∈ F.val <;>
-            by_cases hFj : j ∈ F.val <;> norm_num [siteSign, hE0, hEj, hF0, hFj] at hd
-          all_goals norm_num [siteSign, hE0, hEj, hF0, hFj]
+            by_cases hFj : j ∈ F.val <;> norm_num [Round.siteSign, hE0, hEj, hF0, hFj] at hd
+          all_goals norm_num [Round.siteSign, hE0, hEj, hF0, hFj]
         rw [ite_eq_right hEF]
         exact prod_eq_zero (mem_erase.mpr ⟨hj, mem_univ _⟩) (by rw [hg, add_neg_cancel])
 
@@ -310,13 +278,13 @@ private theorem law_eq {r : ℕ} {μ ν : Syndrome r → ℝ}
   obtain ⟨E, rfl⟩ := representative_checks_surjective r s
   let rest : Word r := univ.erase 0
   have hprojection (μ : Syndrome r → ℝ) :
-      (∑ T ∈ rest.powerset, endpointCharacter (evenize T) E.val * moment μ (evenize T)) =
+      (∑ T ∈ rest.powerset, Round.endpointCharacter (evenize T) E.val * moment μ (evenize T)) =
         (2 : ℝ) ^ rest.card * μ (checks E.val) := by
     simp only [moment, mul_sum]
     rw [sum_comm]
     have hp (F : Representative r) :
-        (∑ T ∈ rest.powerset, endpointCharacter (evenize T) E.val *
-          (μ (checks F.val) * endpointCharacter (evenize T) F.val)) =
+        (∑ T ∈ rest.powerset, Round.endpointCharacter (evenize T) E.val *
+          (μ (checks F.val) * Round.endpointCharacter (evenize T) F.val)) =
           (if E = F then (2 : ℝ) ^ rest.card else 0) * μ (checks F.val) := by
       simp_rw [show ∀ a b c : ℝ, a * (b * c) = (a * c) * b by intros; ring]
       rw [← sum_mul, moment_kernel]
@@ -413,15 +381,15 @@ private theorem bitSign_xor (a b : Bool) : bitSign (a ^^ b) = bitSign a * bitSig
   cases a <;> cases b <;> norm_num [bitSign]
 
 private theorem site_sign_bit {r : ℕ} (E : Word r) (i : Fin (2 * r + 1)) :
-    bitSign (decide (i ∈ E)) = siteSign E i := by
-  by_cases h : i ∈ E <;> simp [bitSign, siteSign, h]
+    bitSign (decide (i ∈ E)) = Round.siteSign E i := by
+  by_cases h : i ∈ E <;> simp [bitSign, Round.siteSign, h]
 
 /-- Product of the check signs along a path, encoded by the XOR of two prefixes. -/
 def pathSign {r : ℕ} (s : Syndrome r) (i j : Fin (2 * r + 1)) : ℝ :=
   bitSign (parityPrefix s i ^^ parityPrefix s j)
 
 private theorem path_at_word {r : ℕ} (E : Word r) (i j : Fin (2 * r + 1)) :
-    pathSign (checks E) i j = siteSign E i * siteSign E j := by
+    pathSign (checks E) i j = Round.siteSign E i * Round.siteSign E j := by
   unfold pathSign
   rw [prefix_checks, prefix_checks]
   simp only [bitSign_xor, site_sign_bit]
@@ -433,9 +401,9 @@ theorem pair_moment_path {r : ℕ} (μ : Syndrome r → ℝ)
     pairMoment μ i j = ∑ s, μ s * pathSign s i j := by
   unfold pairMoment moment
   refine Fintype.sum_equiv (syndromeEquiv r) _ _ fun E => ?_
-  change μ (checks E.val) * endpointCharacter {i,j} E.val =
+  change μ (checks E.val) * Round.endpointCharacter {i,j} E.val =
     μ (checks E.val) * pathSign (checks E.val) i j
-  rw [path_at_word, endpointCharacter, prod_insert (by simpa using hij), prod_singleton]
+  rw [path_at_word, Round.endpointCharacter, prod_insert (by simpa using hij), prod_singleton]
 
 /-- Uniform check probabilities are exactly the law obtained with all sites fair. -/
 theorem uniform_syndrome {r : ℕ} :
@@ -459,7 +427,7 @@ private theorem uniform_character {r : ℕ} (T : Word r) (hT : Even T.card) :
 private theorem moment_uniform_perturbation {r : ℕ} (A T : Word r)
     (hA : Even A.card) (hT : Even T.card) :
     moment (fun s => (2 : ℝ)⁻¹ ^ (2 * r) *
-      (1 + endpointCharacter A ((syndromeEquiv r).symm s).val / 2)) T =
+      (1 + Round.endpointCharacter A ((syndromeEquiv r).symm s).val / 2)) T =
       (if T = ∅ then 1 else 0) + (if A = T then 1 else 0) / 2 := by
   have he (E : Representative r) : (syndromeEquiv r).symm (checks E.val) = E :=
     (syndromeEquiv r).symm_apply_apply E
@@ -472,9 +440,9 @@ private theorem moment_uniform_perturbation {r : ℕ} (A T : Word r)
     obtain ⟨t, ht'⟩ := hT
     refine ⟨a + t - (A ∩ T).card, by omega⟩
   have hprod (E : Representative r) :
-      (2 : ℝ)⁻¹ ^ (2 * r) * (1 + endpointCharacter A E.val / 2) * endpointCharacter T E.val =
-        (2 : ℝ)⁻¹ ^ (2 * r) * endpointCharacter T E.val +
-          ((2 : ℝ)⁻¹ ^ (2 * r) * endpointCharacter (A ∆ T) E.val) / 2 := by
+      (2 : ℝ)⁻¹ ^ (2 * r) * (1 + Round.endpointCharacter A E.val / 2) * Round.endpointCharacter T E.val =
+        (2 : ℝ)⁻¹ ^ (2 * r) * Round.endpointCharacter T E.val +
+          ((2 : ℝ)⁻¹ ^ (2 * r) * Round.endpointCharacter (A ∆ T) E.val) / 2 := by
     rw [char_symmDiff]
     ring
   simp only [moment, he, hprod, sum_add_distrib, ← sum_div]
@@ -534,12 +502,12 @@ theorem perturbed_law_counterexample (r : ℕ) (hr : 2 ≤ r) :
   have hM (T : Word r) (hT : Even T.card) :
       moment (perturbedLaw r) T = (if T = ∅ then 1 else 0) + (if A = T then 1 else 0) / 2 := by
     have hchar (s : Syndrome r) :
-        endpointCharacter A ((syndromeEquiv r).symm s).val = bitSign (s e) * bitSign (s f) := by
+        Round.endpointCharacter A ((syndromeEquiv r).symm s).val = bitSign (s e) * bitSign (s f) := by
       let E := (syndromeEquiv r).symm s
       have he : checks E.val = s := (syndromeEquiv r).apply_symm_apply s
-      change endpointCharacter A E.val = _
+      change Round.endpointCharacter A E.val = _
       rw [← he]
-      simp [A, endpointCharacter, prod_insert, h01, h02, h03, h12, h13, h23,
+      simp [A, Round.endpointCharacter, prod_insert, h01, h02, h03, h12, h13, h23,
         checks, bitSign_xor, site_sign_bit]
       ring
     have hfun : perturbedLaw r = fun s =>
@@ -565,7 +533,7 @@ theorem perturbed_law_counterexample (r : ℕ) (hr : 2 ≤ r) :
     have hsum : (∑ s, perturbedLaw r s) = moment (perturbedLaw r) ∅ := by
       symm
       refine Fintype.sum_equiv (syndromeEquiv r) _ _ (fun E => ?_)
-      simp [endpointCharacter]
+      simp [Round.endpointCharacter]
       rfl
     simpa [hsum] using h
   · intro hid
