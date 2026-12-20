@@ -83,3 +83,5 @@ Taking the cardinality of each side of the labelled graph equivalence gives the 
 - Truth anchor: `D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo.card_eq`
 - Truth anchor: `D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo.graphDepthSum`
 - Truth anchor: `D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo.recordDepthTwoEquiv`
+- Dependency: [D5/S3/Combinatorics/Graph/CayleyColoring/RootedCoordinates](../CayleyColoring/RootedCoordinates.md)
+- Dependency: [D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection](DuchiLilloRecordBijection.md)
