@@ -6,9 +6,9 @@ internal sealed class HypercubeHeightDimensionClassificationDocument : IScribeDo
 {
     private const string Owner = "D5/S3/Combinatorics/Poset/HypercubeHeight/DimensionClassification";
     private static readonly LibraryNoteRef DimensionSource =
-        LibraryNoteRef.Create("D5/L/Poset/bastide2025cube");
+        LibraryNoteRef.Create("D5/L/SetFamilies/bastide2025cube");
     private static readonly LibraryNoteRef TrotterSource =
-        LibraryNoteRef.Create("D5/L/Poset/trotter1975embedding");
+        LibraryNoteRef.Create("D5/L/SetFamilies/trotter1975embedding");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Owner, "Classification at maximum Boolean 2-dimension", "evidence-not-specified-by-formal-manifest"),

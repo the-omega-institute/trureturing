@@ -6,11 +6,11 @@ internal sealed class HypercubeHeightClassificationDocument : IScribeDocumentDef
 {
     private const string Owner = "D5/S3/Combinatorics/Poset/HypercubeHeight/Classification";
     private static readonly LibraryNoteRef HeightSource =
-        LibraryNoteRef.Create("D5/L/Poset/flidr2025optimal");
+        LibraryNoteRef.Create("D5/L/SetFamilies/flidr2025optimal");
     private static readonly LibraryNoteRef DimensionSource =
-        LibraryNoteRef.Create("D5/L/Poset/bastide2025cube");
+        LibraryNoteRef.Create("D5/L/SetFamilies/bastide2025cube");
     private static readonly LibraryNoteRef TrotterSource =
-        LibraryNoteRef.Create("D5/L/Poset/trotter1975embedding");
+        LibraryNoteRef.Create("D5/L/SetFamilies/trotter1975embedding");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Owner, "Extremal hypercube-height", "evidence-not-specified-by-formal-manifest"),
