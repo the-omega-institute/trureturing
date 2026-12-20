@@ -4,8 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Radius-two disk intersections in the hexagonal packing are the six midpoint tangencies.
--/
+   digest: Radius-two lattice disks intersect only at the six midpoint tangencies. -/
 
 import D5.S3.Combinatorics.HexagonalCirclePacking.ArcWalk
 import Mathlib.Analysis.Real.Sqrt

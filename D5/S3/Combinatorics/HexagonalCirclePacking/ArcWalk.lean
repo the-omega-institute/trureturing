@@ -4,8 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Six oriented circle offsets define the translated packing walks and their tangency ports.
--/
+   digest: Six oriented offsets define the translated packing walks and tangency ports. -/
 
 import D5.S3.Combinatorics.VincularStack.SchroderPathEnumeration
 
