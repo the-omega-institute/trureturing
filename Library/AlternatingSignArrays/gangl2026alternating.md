@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/gangl2026alternating -->
+<!-- GID: D5/L/AlternatingSignArrays/gangl2026alternating -->
 
 # Alternating sign matrices and alternating sign triangles with prescribed zero boundaries
 

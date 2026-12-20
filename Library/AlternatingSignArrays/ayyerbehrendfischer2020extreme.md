@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/ayyerbehrendfischer2020extreme -->
+<!-- GID: D5/L/AlternatingSignArrays/ayyerbehrendfischer2020extreme -->
 
 # Extreme diagonally and antidiagonally symmetric alternating sign matrices of odd order
 
