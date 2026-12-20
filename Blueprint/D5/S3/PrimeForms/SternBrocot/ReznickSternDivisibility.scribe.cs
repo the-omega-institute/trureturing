@@ -14,7 +14,7 @@ internal sealed class ReznickSternDivisibilityDocument : IScribeDocumentDefiniti
             DeclarationHandle.Create("D5/S3/PrimeForms/SternBrocot/ReznickSternDivisibility.result"),
             H("Equal dyadic counts modulo 22 and 27"),
             StatementSource.FromAuthor(ResultFormula()),
-            AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/ArithUnits/reznick2008stern")),
+            AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/RegularSequences/reznick2008stern")),
             Blocks(
                 Paragraph(Text(
                     "Reznick poses the equality in Section 1 after equation (15). The count "
