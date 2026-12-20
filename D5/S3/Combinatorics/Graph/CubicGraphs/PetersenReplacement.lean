@@ -413,8 +413,7 @@ private theorem selected_color [Fintype X] [Fintype Y]
     ∃ i : Fin 3, (∀ j, externalEdge (base := base) (ports := ports) x j ∈ matchingEdges M ↔ j = i) ∧
       (∀ u y, M.Adj (.inr ⟨x,u⟩) (.inl y) → u = endpoint S ports x i) := by
   obtain ⟨⟨u,y⟩,h,hu⟩ := existsUnique_crossing
-    (noInterblockEdges _ _) (outside_independent _ _)
-    (Fintype.card_congr (base.mate 0)) (odd_fiber S) M hM x
+    (noInterblockEdges _ _) (Fintype.card_congr (base.mate 0)).symm.le (odd_fiber S) M hM x
   obtain ⟨i,rfl,rfl⟩ := (adj_external S base ports).mp (M.adj_sub h)
   refine ⟨i,fun j => ?_, fun u y h' => congrArg Prod.fst (hu (u,y) h')⟩
   change s(Sum.inr ⟨x,endpoint S ports x j⟩, Sum.inl (base.mate j x)) ∈ matchingEdges M ↔ j = i
@@ -552,16 +551,24 @@ private theorem exists_optimal_cover [Fintype X] [Fintype Y] :
   have hk := hColor C hC 2 (hc x)
   by_cases hx : x ∈ S
   · rw [ite_eq_left hx, charged_card_selected hx A B C hi hj hk]
-    have hNe {i j : Fin 3} (hij : i ≠ j) : (ports x i).1 ≠ (ports x j).1 :=
-      fun h => hij ((ports x).injective (Subtype.ext h))
-    exact Petersen.triple_union_eq_of_prescribed_ports _ _ _
+    have hDistinct (M N : (graph S base ports).Subgraph) {i j : Fin 3} (hij : i ≠ j) :
+        matchingEdges (closeFiber S base ports hx M i) ≠
+          matchingEdges (closeFiber S base ports hx N j) := by
+      intro heq
+      have hAdj : (closeFiber S base ports hx N j).Adj 0 (ports x j).1 :=
+        (closeFiber_adj_root S base ports hx N j _).mpr rfl
+      have hEdge : s((0 : Petersen.Vertex), (ports x j).1) ∈
+          matchingEdges (closeFiber S base ports hx N j) := by simpa using hAdj
+      rw [← heq] at hEdge
+      have hAdj' : (closeFiber S base ports hx M i).Adj 0 (ports x j).1 := by simpa using hEdge
+      exact hij ((ports x).injective (Subtype.ext
+        ((closeFiber_adj_root S base ports hx M i _).mp hAdj').symm))
+    exact Petersen.triple_union_eq_of_distinct_matchings _ _ _
       (closeFiber_perfect_from_color hx A hA hi) (closeFiber_perfect_from_color hx B hB hj)
       (closeFiber_perfect_from_color hx C hC hk)
-      (hNe (by decide : (0 : Fin 3) ≠ 1)) (hNe (by decide : (0 : Fin 3) ≠ 2))
-      (hNe (by decide : (1 : Fin 3) ≠ 2))
-      ((closeFiber_adj_root S base ports hx A 0 _).mpr rfl)
-      ((closeFiber_adj_root S base ports hx B 1 _).mpr rfl)
-      ((closeFiber_adj_root S base ports hx C 2 _).mpr rfl)
+      (hDistinct A B (by decide : (0 : Fin 3) ≠ 1))
+      (hDistinct A C (by decide : (0 : Fin 3) ≠ 2))
+      (hDistinct B C (by decide : (1 : Fin 3) ≠ 2))
   · rw [ite_eq_right hx]
     apply charged_card_intact_eq hx (fun _ h => cover_subset A B C h)
     intro i
@@ -604,9 +611,9 @@ private theorem card_edges [Fintype X] [Fintype Y] :
   · rw [ite_eq_right hx]
     exact charged_card_intact_eq hx hE (fun i => hEvery _ (externalEdge_mem x i))
 
-/-- The rational ratio of the maximum number covered to the number of edges.
-`Nonempty X` ensures the denominator counts a nonempty edge set. -/
-theorem exact_ratio [Fintype X] [Fintype Y] [Nonempty X] :
+/-- The rational ratio of the maximum number covered to the number of edges,
+with total rational division when the edge set is empty. -/
+theorem exact_ratio [Fintype X] [Fintype Y] :
     (∀ A B C : (graph S base ports).Subgraph,
       A.IsPerfectMatching → B.IsPerfectMatching → C.IsPerfectMatching →
       ((cover A B C).card : ℚ) / ((matchingEdges (⊤ : (graph S base ports).Subgraph)).card : ℚ) ≤
@@ -659,9 +666,11 @@ theorem cubic [Fintype X] [Fintype Y] :
         change base.mate i ((base.mate i).symm y) = base.mate j ((base.mate i).symm y)
         rw [(base.mate i).apply_symm_apply, hIndex, (base.mate j).apply_symm_apply]
       · rintro ⟨z,hz⟩
-        cases hz with
-        | @fromOutside x u y h =>
-          obtain ⟨i,rfl,rfl⟩ := h
+        cases z with
+        | inl z => exact (outside_independent _ _ _ _ hz).elim
+        | inr z =>
+          obtain ⟨x,u⟩ := z
+          obtain ⟨i,rfl,rfl⟩ := (adj_external S base ports).mp hz.symm
           refine ⟨i,Subtype.ext ?_⟩
           change (Sum.inr ⟨(base.mate i).symm (base.mate i x),
             endpoint S ports ((base.mate i).symm (base.mate i x)) i⟩ : Vertex (Y := Y) S) = _

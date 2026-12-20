@@ -77,51 +77,48 @@ private theorem odd_card_crossingVertices [∀ x, Fintype (B x)]
   obtain ⟨k, hk⟩ := hEven
   exact ⟨j - k, by omega⟩
 
-/-- An odd-block side opposite an independent side of the same size has exactly
-one crossing edge at each block in every perfect matching. The pair gives its two endpoints. -/
+/-- If there are at most as many outside vertices as odd blocks and no interblock
+edges, every perfect matching has a unique crossing endpoint pair per block. -/
 theorem existsUnique_crossing [Fintype X] [Fintype Y] [∀ x, Fintype (B x)]
     (hInside : NoInterblockEdges G)
-    (hOutside : ∀ y z : Y, ¬ G.Adj (.inl y) (.inl z))
-    (hCard : Fintype.card X = Fintype.card Y)
+    (hCard : Fintype.card Y ≤ Fintype.card X)
     (hOdd : ∀ x, Odd (Fintype.card (B x)))
     (M : G.Subgraph) (hM : M.IsPerfectMatching) (x : X) :
     ∃! p : B x × Y, M.Adj (.inr ⟨x,p.1⟩) (.inl p.2) := by
   classical
   have hMate := Subgraph.isPerfectMatching_iff.mp hM
-  have hHit (y : Y) : ∃ b : Σ x, B x, M.Adj (.inl y) (.inr b) := by
-    obtain ⟨v, hv, _⟩ := hMate (.inl y)
-    cases v with
-    | inl z => exact (hOutside _ _ (M.adj_sub hv)).elim
-    | inr b => exact ⟨b, hv⟩
-  let hit (y : Y) : Σ x, B x := (hHit y).choose
-  have hChosen (y : Y) : M.Adj (.inl y) (.inr (hit y)) := (hHit y).choose_spec
-  let f (y : Y) : X := (hit y).1
-  have hImage {i : X} {u : B i} {y : Y}
-      (h : M.Adj (.inr ⟨i,u⟩) (.inl y)) : f y = i := by
-    obtain ⟨v, _, hv⟩ := hMate (.inl y)
-    have heq := (hv _ (hChosen y)).trans (hv _ h.symm).symm
-    exact congrArg Sigma.fst (Sum.inr.inj heq)
-  have hNonempty (i : X) : ∃ u : B i, ∃ y : Y, M.Adj (.inr ⟨i,u⟩) (.inl y) := by
+  have hNonempty (i : X) : ∃ p : B i × Y, M.Adj (.inr ⟨i,p.1⟩) (.inl p.2) := by
     have hc := odd_card_crossingVertices hInside M hM i (hOdd i)
     obtain ⟨k, hk⟩ := hc
     have hp : 0 < (crossingVertices M i).card := by omega
     obtain ⟨u, hu⟩ := Finset.card_pos.mp hp
-    exact ⟨u, mem_crossingVertices.mp hu⟩
-  have hf : Function.Surjective f := by
-    intro i
-    obtain ⟨u, y, h⟩ := hNonempty i
-    exact ⟨y, hImage h⟩
-  have hinj := ((Fintype.bijective_iff_surjective_and_card f).mpr ⟨hf, hCard.symm⟩).1
-  obtain ⟨u, y, h⟩ := hNonempty x
-  refine ⟨(u,y), h, ?_⟩
-  rintro ⟨u',y'⟩ h'
-  have hy : y' = y := hinj ((hImage h').trans (hImage h).symm)
-  subst y'
-  obtain ⟨v, _, hv⟩ := hMate (.inl y)
-  have heq := (hv _ h'.symm).trans (hv _ h.symm).symm
-  have hu : u' = u := by
-    simpa only [Sum.inr.injEq, Sigma.mk.inj_iff, heq_eq_eq, true_and] using heq
-  rw [hu]
+    obtain ⟨y, hy⟩ := mem_crossingVertices.mp hu
+    exact ⟨(u,y),hy⟩
+  let p (i : X) := (hNonempty i).choose
+  let f (i : X) := (p i).2
+  have hP (i : X) : M.Adj (.inl (f i)) (.inr ⟨i,(p i).1⟩) :=
+    (hNonempty i).choose_spec.symm
+  have hSame {i j : X} {u : B i} {v : B j} {y : Y}
+      (hu : M.Adj (.inl y) (.inr ⟨i,u⟩))
+      (hv : M.Adj (.inl y) (.inr ⟨j,v⟩)) : (⟨i,u⟩ : Σ k, B k) = ⟨j,v⟩ := by
+    obtain ⟨z, _, hz⟩ := hMate (.inl y)
+    exact Sum.inr.inj ((hz _ hu).trans (hz _ hv).symm)
+  have hf : Function.Injective f := by
+    intro i j hij
+    have hpj := hP j
+    rw [← hij] at hpj
+    exact congrArg Sigma.fst (hSame (hP i) hpj)
+  have hSur : Function.Surjective f := ((Fintype.bijective_iff_injective_and_card f).mpr
+    ⟨hf, le_antisymm (Fintype.card_le_of_injective f hf) hCard⟩).2
+  refine ⟨p x, (hP x).symm, ?_⟩
+  rintro ⟨u,y⟩ hy
+  obtain ⟨i, hi⟩ := hSur y
+  have hpi := hP i
+  rw [hi] at hpi
+  have hEq := hSame hpi hy.symm
+  have hix : i = x := congrArg Sigma.fst hEq
+  subst i
+  exact Prod.ext (eq_of_heq (Sigma.mk.inj_iff.mp hEq).2.symm) hi.symm
 
 end D5.S3.Combinatorics.Graph.CubicGraphs.ThreeMatching.OddBlocks
 
@@ -603,27 +600,20 @@ theorem triple_union_le (A B C : graph.Subgraph)
   obtain ⟨k, hk⟩ := edge_candidates C hC
   simpa [tripleUnion, hi, hj, hk] using candidate_upper i j k
 
-/-- Distinct prescribed incident edges force any three compatible matchings to attain twelve. -/
-theorem triple_union_eq_of_prescribed_ports (A B C : graph.Subgraph)
+/-- Three Petersen perfect matchings with pairwise distinct edge sets cover twelve edges. -/
+theorem triple_union_eq_of_distinct_matchings (A B C : graph.Subgraph)
     (hA : A.IsPerfectMatching) (hB : B.IsPerfectMatching) (hC : C.IsPerfectMatching)
-    {v p q r : Vertex} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
-    (hp : A.Adj v p) (hq : B.Adj v q) (hr : C.Adj v r) :
+    (hAB : matchingEdges A ≠ matchingEdges B)
+    (hAC : matchingEdges A ≠ matchingEdges C)
+    (hBC : matchingEdges B ≠ matchingEdges C) :
     (tripleUnion A B C).card = 12 := by
   obtain ⟨i, hi⟩ := edge_candidates A hA
   obtain ⟨j, hj⟩ := edge_candidates B hB
   obtain ⟨k, hk⟩ := edge_candidates C hC
-  have hne {M N : graph.Subgraph} (hM : M.IsPerfectMatching)
-      {a b : Vertex} (ha : M.Adj v a) (hb : N.Adj v b) (hab : a ≠ b)
-      (hEq : matchingEdges M = matchingEdges N) : False := by
-    have hIn : s(v,b) ∈ matchingEdges N := by simpa using hb
-    rw [← hEq] at hIn
-    have hb' : M.Adj v b := by simpa using hIn
-    obtain ⟨w, _, hw⟩ := Subgraph.isPerfectMatching_iff.mp hM v
-    exact hab ((hw a ha).trans (hw b hb').symm)
-  have hij : i ≠ j := fun h => hne hA hp hq hpq (hi.trans (h ▸ hj.symm))
-  have hik : i ≠ k := fun h => hne hA hp hr hpr (hi.trans (h ▸ hk.symm))
-  have hjk : j ≠ k := fun h => hne hB hq hr hqr (hj.trans (h ▸ hk.symm))
-  simpa [tripleUnion, hi, hj, hk] using candidate_distinct i j k hij hik hjk
+  simpa [tripleUnion, hi, hj, hk] using candidate_distinct i j k
+    (fun h => hAB (hi.trans (h ▸ hj.symm)))
+    (fun h => hAC (hi.trans (h ▸ hk.symm)))
+    (fun h => hBC (hj.trans (h ▸ hk.symm)))
 
 /-- Every prescribed Petersen edge extends to a native perfect matching. -/
 theorem exists_perfect_matching_at_port {v p : Vertex} (hp : graph.Adj v p) :

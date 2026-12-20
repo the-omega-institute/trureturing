@@ -40,10 +40,6 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/MacajovaMazakProblemOne.r
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CubicGraphs/MacajovaMazakProblemOne.registered_45924` (`✓ std3`). ∎
 
-*Resolves.* `Problems/macajova-mazak-2026-problem-1-cyclic-three-gap` (proved) by `D5/S3/Combinatorics/Graph/CubicGraphs/MacajovaMazakProblemOne.registered_45924`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"macajova-mazak-2026-problem-1-cyclic-three-gap","declaration_gid":"D5/S3/Combinatorics/Graph/CubicGraphs/MacajovaMazakProblemOne.registered_45924","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Edita Máčajová and Ján Mazák (2026). *On covering cubic graphs with three perfect matchings*. DOI: [10.7151/dmgt.2622](https://doi.org/10.7151/dmgt.2622). URL: <https://arxiv.org/abs/2509.05501v2>.
