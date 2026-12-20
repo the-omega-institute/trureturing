@@ -77,7 +77,8 @@ private theorem tilted_growth (μ : Measure ℝ) [IsFiniteMeasure μ]
     rw [abs_of_nonpos (sub_nonpos.mpr h)]
     linarith
 
-private theorem realize_upper_tilt (Q : Measure ℝ) [IsFiniteMeasure Q] {c r : ℝ}
+/-- A finite carrier with upper-ray mass realizes any signed reciprocal integral on that ray. -/
+theorem realize_upper_tilt (Q : Measure ℝ) [IsFiniteMeasure Q] {c r : ℝ}
     (hc : 0 < c) (hr : c ≤ r) (hQ : ∀ᵐ w ∂Q, c ≤ w)
     (hMass : 0 < Q (Ici r)) (a : ℝ) :
     ∃ e : ℝ → ℝ, Integrable e Q ∧ (∀ w < r, e w = 0) ∧
