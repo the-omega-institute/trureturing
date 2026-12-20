@@ -39,9 +39,16 @@ To check a specific PR on GitHub, run `mise exec -- chrono-pr pr-status --pr NUM
 
 Use `mise run harness-rust` after setup. The `rust-verification` job runs it on every PR and push covered by the existing CI workflow. The `required` job rejects a missing or failed result. This command compares Git's Rust paths with the shared FILEMAP entries, checks production contracts and runs Verus for the registered roots.
 
-Register ordinary host paths in [filemap.trureturing.json](filemap.trureturing.json) and tools in [filemap.template.json](filemap.template.json). Both [the full inventory](FILEMAP.json) and [the Rust registry](rust-registry.json) read those fragments. Only the full inventory expands the seven non-Rust content selectors against the fixed Git tree. Register each Rust file explicitly, including tests. Maintain the host's [native registry](../Meta/FILEMAP.toml) in ordinal order.
+The [FILEMAP](FILEMAP.json) reads both [host paths](filemap.trureturing.json) and [tool paths](filemap.template.json). It expands seven non-Rust content selectors against the fixed Git tree. Register each Rust file explicitly, including tests. Keep the [native registry](../Meta/FILEMAP.toml) in ordinal path order.
 
 Run `mise run harness-check` on a committed candidate created by `chrono-worktree start` from a base containing the same harness configuration. Existing checkouts without an origin receipt cannot run the full local check. Preserve them. The GitHub detector uses branch publication history. Omit local origin receipts from PR descriptions. The host uses `lane/` for delivery and `integration-` for integration.
+
+For a semantic change, create an integration worktree from the configured checkout. Set `name` to a new task name and `destination` to a new absolute path outside the checkout. Run setup there, commit the candidate and run `mise run harness-check` to produce integration evidence.
+
+```sh
+mise exec -- chrono-worktree start --host-root . --config .chrono-harness/worktree.json \
+  --kind integration --name "$name" --path "$destination"
+```
 
 
 To change language in a clean checkout, run the command below and select English or Simplified Chinese. Commit the generated files and answers together.
@@ -69,4 +76,10 @@ State each observable business decision in an `ensures` clause on the function t
 
 Register each production source with its proof root and operation in FILEMAP. Schedule that root in the owning test plan with both `--no-cheating` and `--no-external-by-default`. The registration judge checks source and plan coverage. The scheduled Verus operation proves the postcondition.
 
-The generated plan runs `validate.rust-contracts` on registry changes. When registering a Rust unit, add an action using tool `chrono-judge-registration` and argv `["rust-contracts", ".chrono-harness/config.json", "UNIT"]` to its test plan. Replace `UNIT` with its production project or script ID. Bind production sources to that plan through test-execution edges. On first adoption and when changing project or source registrations, schedule the whole-host form with argv `["rust-contracts", ".chrono-harness/config.json"]`. Hosts with custom checks own these registrations. Run the repository's normal local and CI check.
+The fixed Git tree for `reserved_files` comes from the candidate commit. For first adoption and registration changes, schedule `validate.rust-contracts` with the whole-host arguments in [projects.json](projects.json).
+
+```json
+["rust-contracts", ".chrono-harness/config.json", "--candidate", "{candidate}"]
+```
+
+For a Rust unit, insert the production project or script ID before `--candidate`. Use `chrono-judge-registration` in the unit test plan and link each production source to that plan with a `test-execution` edge. The runner supplies `{candidate}`. For a direct local check, use the full commit ID printed by `git rev-parse HEAD`.

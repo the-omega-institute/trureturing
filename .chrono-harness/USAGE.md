@@ -39,9 +39,16 @@
 
 安装后执行 `mise run harness-rust`。宿主 CI 覆盖的每次 PR 和推送都运行 `rust-verification`，缺少成功结果时 `required` 拒绝。该命令比对 Git 与登记表中的 Rust 路径、检查生产契约，并用 Verus 验证登记的证明根。
 
-宿主路径登记到 [filemap.trureturing.json](filemap.trureturing.json)，工具路径登记到 [filemap.template.json](filemap.template.json)。[全仓登记](FILEMAP.json)与 [Rust 登记](rust-registry.json)共用两份分片。全仓登记另外按固定 Git 树展开七条非 Rust 内容规则。Rust 源文件和测试逐一登记，同时按路径顺序维护[宿主登记表](../Meta/FILEMAP.toml)。
+[全仓登记表](FILEMAP.json)读取[宿主路径](filemap.trureturing.json)和[工具路径](filemap.template.json)两个分片，并按固定 Git 树展开七条非 Rust 内容规则。Rust 源文件和测试逐一登记，同时按路径顺序维护[宿主登记表](../Meta/FILEMAP.toml)。
 
 完整检查使用 `mise run harness-check`。先从含相同配置的基线通过 `chrono-worktree start` 创建工作树，再提交候选。既有检出没有来源记录时需保留现场，无法从该树执行完整本地检查。GitHub 端按分支发布历史核实来源，PR 正文省略本地来源记录。宿主交付分支前缀为 `lane/`，集成分支前缀为 `integration-`。
+
+语义变更需要集成证据。从已配置的检出执行下列命令，`name` 是新任务名，`destination` 是检出外尚不存在的绝对路径。在新工作树安装工具、提交候选并运行 `mise run harness-check`，由检查生成集成证据。
+
+```sh
+mise exec -- chrono-worktree start --host-root . --config .chrono-harness/worktree.json \
+  --kind integration --name "$name" --path "$destination"
+```
 
 
 要切换项目语言，在干净的工作区运行以下命令选择英文或简体中文。将生成文件和答案一起提交。
@@ -69,4 +76,10 @@ uvx --from copier==9.19.1 copier update --vcs-ref :current: --answers-file .chro
 
 在 FILEMAP 中为生产源码登记证明根与操作，在所属测试计划中调度同时带 `--no-cheating` 和 `--no-external-by-default` 的 Verus 操作。登记判官核对函数与计划，Verus 验证后置条件。
 
-生成的计划在登记变更时运行 `validate.rust-contracts`。接入 Rust 单元时，在所属测试计划加入操作，工具为 `chrono-judge-registration`，参数为 `["rust-contracts", ".chrono-harness/config.json", "UNIT"]`。将 `UNIT` 换成生产项目或脚本 ID，并以 test-execution 边把生产源码连到该计划。首次采用和变更项目或源码登记时，调度参数为 `["rust-contracts", ".chrono-harness/config.json"]` 的全仓操作。使用自定义检查的宿主在自己的登记中完成接入。本地和 CI 使用本仓正式检查入口。
+`reserved_files` 需要按候选提交的固定 Git 树展开。首次接入和登记变更时，按 [projects.json](projects.json) 中的全仓参数调度 `validate.rust-contracts`。
+
+```json
+["rust-contracts", ".chrono-harness/config.json", "--candidate", "{candidate}"]
+```
+
+接入 Rust 单元时，在 `--candidate` 前插入生产项目或脚本 ID。所属测试计划使用 `chrono-judge-registration`，生产源码以 `test-execution` 边连到该计划。运行器会替换 `{candidate}`。直接在本地调用判官时，用 `git rev-parse HEAD` 输出的完整提交 ID。
