@@ -23,7 +23,7 @@ open scoped Convolution Topology
 open Set MeasureTheory Complex
 noncomputable section
 
-private def laplace (v : ℝ) : ℝ := Real.exp (-|v|)
+def laplace (v : ℝ) : ℝ := Real.exp (-|v|)
 
 private def compactLaplace (R v : ℝ) : ℝ :=
   laplace v - (laplace (v - R) + laplace (v + R)) / (Real.exp R + Real.exp (-R))
@@ -183,7 +183,7 @@ private theorem approxLaplace_tendsto (v : ℝ) :
     (Eventually.of_forall (fun n => (compactLaplace_continuous n).aestronglyMeasurable)) hApp
     tendsto_const_nhds
 
-private theorem abs_exp_transform (r : ℝ) :
+theorem abs_exp_transform (r : ℝ) :
     (∫ u : ℝ, (Real.exp (-|u|) : ℂ) * Complex.exp (I * (r : ℂ) * u)) =
       2 / (1 + (r : ℂ) ^ 2) := by
   have h := Measure.integral_comp_mul_left
@@ -214,7 +214,7 @@ private theorem abs_exp_transform (r : ℝ) :
     _ = (4 + (r : ℂ) ^ 2 * 4) * (4 + (r : ℂ) ^ 2 * 4)⁻¹ := by ring
     _ = 1 := mul_inv_cancel₀ hfour
 
-private theorem laplace_integrable : Integrable (fun v : ℝ => (laplace v : ℂ)) := by
+theorem laplace_integrable : Integrable (fun v : ℝ => (laplace v : ℂ)) := by
   have h := Zeta23.EF.integrable_exp_neg_abs_half.comp_mul_left' (by norm_num : (2 : ℝ) ≠ 0)
   have he : (fun v : ℝ => (Real.exp (-|2 * v| / 2) : ℂ)) = fun v => (laplace v : ℂ) := by
     funext v
@@ -364,7 +364,7 @@ private theorem approxLaplace_fourier_bound (n : ℕ) (w : ℝ) :
   exact (mul_le_mul_of_nonneg_right hφnorm (norm_nonneg _)).trans
     (by simpa only [one_mul] using compactLaplace_transform_bound (n : ℝ) w)
 
-private def shiftedTest (a : ℝ → ℝ) (L t u : ℝ) : ℂ :=
+def shiftedTest (a : ℝ → ℝ) (L t u : ℝ) : ℂ :=
   (a (u-L) : ℂ) * Complex.exp (-I * (t : ℂ) * u)
 
 private theorem shiftedTest_hasCompactSupport {a : ℝ → ℝ} (ha : HasCompactSupport a) (L t : ℝ) :
@@ -390,7 +390,7 @@ private theorem shiftedTest_norm {a : ℝ → ℝ} (L t u : ℝ) :
     ‖shiftedTest a L t u‖ = |a (u-L)| := by
   simp [shiftedTest, Complex.norm_exp, Complex.mul_re, Complex.mul_im, Real.norm_eq_abs]
 
-private theorem shiftedTest_transform {a : ℝ → ℝ} (L t r : ℝ) :
+theorem shiftedTest_transform {a : ℝ → ℝ} (L t r : ℝ) :
     Zeta23.paperFT (shiftedTest a L t) (r : ℂ) =
       Complex.exp (I * ((r - t : ℝ) : ℂ) * L) *
         Zeta23.paperFT (fun u => (a u : ℂ)) ((r - t : ℝ) : ℂ) := by
@@ -571,7 +571,7 @@ private theorem zero_series_tendsto (L t : ℝ) :
 
 open scoped ArithmeticFunction
 
-private def primeWeight (n : ℕ) : ℝ := Λ n / Real.sqrt n
+def primeWeight (n : ℕ) : ℝ := Λ n / Real.sqrt n
 
 private theorem primeDecay_summable :
     Summable (fun n : ℕ => primeWeight n / (n : ℝ)) := by
