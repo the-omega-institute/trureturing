@@ -33,7 +33,9 @@ internal sealed class RecordDepthTwoDocument : IScribeDocumentDefinition
                 H("The depth-two column counts two-component forests"),
                 StatementSource.FromAuthor(CardinalityFormula()), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Taking the cardinality of each side of the labelled graph equivalence gives the equality for every natural n. The Table 4 range is n at least one. At n equal to one both classes are empty."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lillo-rosas-trandafir-2025-table-4-record-depth-two"), ResolutionKind.Proved))), []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
         DescribeRole role, AssessedProvenance provenance, params string[] paragraphs) =>

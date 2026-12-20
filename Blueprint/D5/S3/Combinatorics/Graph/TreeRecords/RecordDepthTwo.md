@@ -68,6 +68,10 @@ $$\forall (n : \mathbb{N}), \operatorname{card}\left(\operatorname{Trees}\left(n
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo.card_eq` (`✓ std3`). ∎
 
+*Resolves.* `Problems/lillo-rosas-trandafir-2025-table-4-record-depth-two` (proved) by `D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo.card_eq`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lillo-rosas-trandafir-2025-table-4-record-depth-two","declaration_gid":"D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo.card_eq","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Adrián Lillo, Mercedes Rosas, and Stefan Trandafir (2025). *On the enumeration of records of rooted trees and rooted forests*. DOI: [10.48550/arXiv.2510.12536](https://doi.org/10.48550/arXiv.2510.12536). URL: <https://arxiv.org/abs/2510.12536v1>.
