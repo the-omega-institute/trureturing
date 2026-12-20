@@ -48,6 +48,10 @@ $$\forall n \in \mathrm{Nat},\; \forall l \in \mathrm{Nat},\; \forall r \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Latin/NearMaximalASMBoundary.nearBoundary_counts` (`✓ std3`). ∎
 
+*Resolves.* `Problems/behrend-fischer-2018-near-maximal-edge-four-statistic-asm-ast` (proved) by `D5/S3/Combinatorics/Latin/NearMaximalASMBoundary.nearBoundary_counts`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"behrend-fischer-2018-near-maximal-edge-four-statistic-asm-ast","declaration_gid":"D5/S3/Combinatorics/Latin/NearMaximalASMBoundary.nearBoundary_counts","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ilse Fischer (2018). *Enumeration of alternating sign triangles using a constant term approach*. DOI: [10.48550/arXiv.1804.03630](https://doi.org/10.48550/arXiv.1804.03630). URL: <https://arxiv.org/abs/1804.03630v1>.
