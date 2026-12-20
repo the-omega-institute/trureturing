@@ -75,3 +75,4 @@ For positive d = Δ(G), orient the edges by the bipartition and form the zero-on
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Foundations.bipartite_lineGraph_colorable`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Foundations.colors`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/OddLexCycle/Foundations.lex`
+- Dependency: [D5/S3/Combinatorics/Graph/ModularEdgeColoring/RegularMatchings](../../ModularEdgeColoring/RegularMatchings.md)
