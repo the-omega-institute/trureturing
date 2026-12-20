@@ -413,15 +413,24 @@ private theorem exists_merge_of_cover {p : OrderedPartition n} {z : Face n}
   obtain ⟨i, hi, _⟩ := cover_iff_existsUnique_mergeAt.mp h
   exact ⟨i, congrArg (fun c : CutChain n => (c : Face n)) hi⟩
 
-theorem edgeLabel_le (hn : 2 ≤ n) {x y : Face n} (h : x ⋖ y) :
+theorem edgeLabel_le (hn : 2 ≤ n) (x y : Face n) :
     edgeLabel hn x y ≤ n.choose 2 := by
-  by_cases hx : x = ⊥
-  · subst x
-    simp [edgeLabel]
-  obtain ⟨p, rfl⟩ := exists_partition_of_ne_bot hn hx
-  obtain ⟨i, rfl⟩ := exists_merge_of_cover h
-  rw [edgeLabel_merge]
-  exact merge_label_le hn (cutRank_mem p i)
+  cases x using WithBot.recBotCoe
+  · simp [edgeLabel]
+  rename_i a
+  cases y using WithBot.recBotCoe
+  · simp [edgeLabel]
+  rename_i b
+  simp only [edgeLabel, WithBot.recBotCoe_coe]
+  split
+  · rename_i h
+    apply merge_label_le hn
+    change (occupied a \ occupied b).min' h ∈
+      occupied ((orderedPartitionsEquiv (by omega : 1 ≤ n)).symm a).toCuts
+    rw [show ((orderedPartitionsEquiv (by omega : 1 ≤ n)).symm a).toCuts = a from
+      (orderedPartitionsEquiv _).apply_symm_apply a]
+    exact (mem_sdiff.mp (min'_mem _ h)).1
+  · exact Nat.zero_le _
 
 private theorem merge_face_injective (p : OrderedPartition n) :
     Function.Injective (fun i => ((mergeAt p i).toCuts : Face n)) := by

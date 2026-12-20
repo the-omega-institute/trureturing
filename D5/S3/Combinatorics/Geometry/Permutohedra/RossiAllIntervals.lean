@@ -52,7 +52,7 @@ private theorem actualEdgeLabel_le (hn : 2 ≤ n) {x y : Face n} (h : x ⋖ y) :
     rw [actualEdgeLabel_bottom hn h]
     exact bottomLabel_le h
   · rw [actualEdgeLabel_above hn hx]
-    exact edgeLabel_le hn h
+    exact edgeLabel_le hn x y
 
 private theorem actualWeakEdgeLabel_bottom (hn : 2 ≤ n) {y : Face n} (h : (⊥ : Face n) ⋖ y) :
     actualWeakEdgeLabel hn ⊥ y = bottomLabel h := by
