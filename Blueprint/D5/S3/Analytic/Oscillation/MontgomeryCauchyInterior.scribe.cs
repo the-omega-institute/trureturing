@@ -42,8 +42,10 @@ internal sealed class MontgomeryCauchyInteriorDocument : IScribeDocumentDefiniti
                 H("The Montgomery pair sum and the full zero energy"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(PairCorrelation),
                 Blocks(
-                    Paragraph(Text("For T ≥ 2 and x ≥ 1 let F be the unnormalized Lorentz pair sum "
-                        + "at phase log x over pairs of positive ordinates at most T. For a nontrivial zeta zero write ρ = 1/2 + δ + iγ. "
+                    Paragraph(Text("For T ≥ 2 and x ≥ 1 let F sum over ordered pairs of positive "
+                        + "ordinate values γ, γ′ in (0,T], including the diagonal. Each summand is "
+                        + "cos((γ − γ′) log x) times 4/(4 + (γ − γ′)²) and the product of the "
+                        + "two analytic multiplicities. For a nontrivial zeta zero write ρ = 1/2 + δ + iγ. "
                         + "Sum 2 x^(δ + iγ)/(1 + ((t − γ) + iδ)²) over the whole zero set with analytic "
                         + "multiplicity. Write L for its squared-norm integral on [0,T]. Then the "
                         + "absolute difference between F and L/(2π) is at most C log(T + 3)³, "
