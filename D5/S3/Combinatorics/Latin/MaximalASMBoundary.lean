@@ -7,7 +7,7 @@
    digest: The maximal-boundary ASM–AST bijection preserves inversion and minus-one statistics. -/
 
 /-
-admission_basis: open-problem-resolution (#45937, maximal-boundary restriction).
+admission_basis: escape-witness (inversion preservation on the maximal-boundary restriction, #45937).
 Direct frozen dependency module: D5/S3/Combinatorics/Latin/AlternatingSignMargins,
 statement_id sha256:111090226a359b32da79ba66bb6ba42471f46a293dba9f9c4a1ea44f33fa600b;
 reused declarations Signed and Alternates. The other imports are pinned Mathlib.
@@ -16,7 +16,8 @@ The content consists of Gangl's exact-boundary equivalence and the additional
 inversion reindexing. The live intermediate result is inversion_rotate:
 reversing both indices and exchanging the two cells preserves the ordered-pair
 condition. Its conclusion is used through inversion_toASM in the joint-fiber
-equivalence. The final cardinality step is a direct application of Nat.card_congr.
+equivalence. The final cardinality step applies Nat.card_congr to the constructed equivalence,
+which uses the inversion and minus-one preservation proofs on its live path.
 
 alternatingEndpoints: proof_shape: content
   Inductively cancel adjacent opposite endpoints.
@@ -42,12 +43,12 @@ crop_pad: proof_shape: bind-only
   Consumed by toASM_toAST.
 pad_crop: proof_shape: content
   Split an arbitrary column according to membership in the embedded range.
-AlternatingRows.crop: proof_shape: bind-only
-  Assemble line fields using alternates_embed and sum_embed; consumed by window_columns_one and toASM_mem.
+AlternatingRows.crop: proof_shape: content
+  Transfer alternation and sums through the order embedding and vanishing outside columns.
 AlternatingRows.pad: proof_shape: content
   Transfer line constraints with zero extension and range cases.
-AlternatingRows.rotate: proof_shape: bind-only
-  Assemble fields using alternates_rev and reindexed sums; consumed by toASM_mem and toAST_mem.
+AlternatingRows.rotate: proof_shape: content
+  Transfer alternation by reversing consecutive nonzero indices and reindex the row sums.
 columnSum_crop: proof_shape: bind-only
   Consumed by toASM_mem.
 columnSum_rotate: proof_shape: bind-only
@@ -56,24 +57,24 @@ columnSum_pad_inside: proof_shape: bind-only
   Consumed by toAST_mem.
 columnSum_pad_outside: proof_shape: bind-only
   Consumed by toAST_mem.
-inTriangle_iff_oneBased: proof_shape: content
-  Convert the finite zero-based bounds to the exact one-based triangular inequalities.
+inTriangle_iff_oneBased: proof_shape: bind-only
+  Consumed by rotated_window_support in the actual proof of the corner inequalities.
 triangleInversion_eq: proof_shape: content
   Extend the pair-index domain; terms with an exterior cell vanish.
 triangleMinusOnes_eq: proof_shape: content
   Extend the single-cell domain; exterior zero entries have zero indicator.
-isAST_iff_source: proof_shape: bind-only
-  Source-condition bridge using columnSum_of_topOne, consumed by toAST_mem.
+isAST_iff_source: proof_shape: content
+  Use the new signed-line endpoint argument through columnSum_of_topOne.
 isASM_iff_source: proof_shape: content
   Translate both signed row and column conditions using the endpoint characterization.
 window_val: proof_shape: bind-only
-  Consumed by outside_window_iff, rotated_window_support and ast_exact_boundary.
+  Consumed by outside_window_iff to establish membership of the explicitly constructed retained column.
 outside_window_iff: proof_shape: content
   Construct the retained column index j-l, and prove the two-sided range characterization.
-rotated_window_support: proof_shape: content
-  Derive the exact two corner inequalities after reversing both finite indices.
-window_columns_one: proof_shape: bind-only
-  Use the cropped unit row sums and all_columns_one; consumed by topOne_iff_columnSums_at_boundary, ast_exact_boundary and toASM_mem.
+rotated_window_support: proof_shape: bind-only
+  Consumed by toASM_mem and toAST_mem to transfer support and corner constraints.
+window_columns_one: proof_shape: content
+  The cropped unit row sums force every column deficit to vanish through all_columns_one.
 topOne_iff_columnSums_at_boundary: proof_shape: content
   Retained columns have sum one; outside columns vanish, proving the converse.
 asm_exact_boundary: proof_shape: content
@@ -86,14 +87,14 @@ toAST_mem: proof_shape: content
   Construct the padded inverse and verify triangular support, column sums, and the source topmost condition.
 toASM_toAST: proof_shape: bind-only
   Simplify crop_pad and rotate_rotate; consumed by exactBoundaryEquiv.
-toAST_toASM: proof_shape: bind-only
-  Simplify rotation and apply pad_crop; consumed by exactBoundaryEquiv.
-inversion_toASM: proof_shape: bind-only
-  Compose inversion_rotate and inversion_crop; consumed by maximalBoundaryFiberEquiv.
-minusOnes_toASM: proof_shape: bind-only
-  Compose minusOnes_rotate and minusOnes_crop; consumed by maximalBoundaryFiberEquiv.
-maximalBoundary_counts: proof_shape: bind-only
-  Apply Nat.card_congr to the newly constructed maximalBoundaryFiberEquiv; this is the external restricted problem conclusion.
+toAST_toASM: proof_shape: content
+  Use the new padding reconstruction of zero exterior columns via pad_crop.
+inversion_toASM: proof_shape: content
+  Compose the new pair reindexing proofs inversion_rotate and inversion_crop.
+minusOnes_toASM: proof_shape: content
+  Compose minusOnes_rotate and the zero-exterior sum construction in minusOnes_crop.
+maximalBoundary_counts: proof_shape: content
+  Apply Nat.card_congr to maximalBoundaryFiberEquiv, using the explicit boundary equivalence and the new inversion-preserving construction.
 -/
 
 import D5.S3.Combinatorics.Latin.AlternatingSignMargins
@@ -590,8 +591,7 @@ theorem outside_window_iff {n l r : ℕ} (hn : 1 ≤ n) (hs : l + r = n - 1)
     have hk : j.val - l < n := by omega
     apply h
     refine ⟨⟨j.val - l, hk⟩, Fin.ext ?_⟩
-    simp only [window_val]
-    omega
+    exact (window_val hn hs ⟨j.val - l, hk⟩).trans (Nat.add_sub_of_le (by omega))
   · rintro h ⟨k, hk⟩
     have heq := congrArg Fin.val hk
     simp only [window_val] at heq
@@ -718,8 +718,11 @@ theorem toASM_mem {n l r : ℕ} (hn : 1 ≤ n) (hs : l + r = n - 1)
     IsASM (toASM hn hs T) ∧ ASMLeft (toASM hn hs T) l ∧ ASMRight (toASM hn hs T) r := by
   refine ⟨⟨(hT.lines.crop _ (margins_zero_outside hn hs hl hr)).rotate, ?_⟩, ?_, ?_⟩
   · intro j
-    simpa only [toASM, columnSum_rotate, columnSum_crop] using
-      window_columns_one hn hs hT.lines hT.colSum hl hr j.rev
+    calc
+      columnSum (toASM hn hs T) j = columnSum (crop (window hn hs) T) j.rev :=
+        columnSum_rotate _ _
+      _ = columnSum T (window hn hs j.rev) := columnSum_crop _ _ _
+      _ = 1 := window_columns_one hn hs hT.lines hT.colSum hl hr j.rev
   · intro i j hij
     exact hT.support _ _ ((rotated_window_support hn hs i j).mpr (Or.inl hij))
   · intro i j hij
