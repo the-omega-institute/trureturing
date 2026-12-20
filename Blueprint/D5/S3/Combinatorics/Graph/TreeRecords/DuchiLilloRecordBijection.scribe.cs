@@ -109,7 +109,9 @@ internal sealed class DuchiLilloRecordBijectionDocument : IScribeDocumentDefinit
                 DeclarationHandle.Create(Prefix + "result"),
                 H("Existence of the requested bijection"), StatementSource.FromAuthor(EquivalenceFormula()),
                 AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("For each natural m there is an equivalence between the two graph-tree subtypes on labels from 0 through m + 1. The source has no doubly record-covering pair and the target has the largest label adjacent to 0."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("duchi-et-al-2026-direct-record-bijection"), ResolutionKind.Proved)),
             Describe.Lean(DescribeId.Create("corollary-3-7"),
                 DeclarationHandle.Create(Prefix + "corollary_3_7"),
                 H("Equality of the two tree counts"), StatementSource.FromAuthor(CardinalityFormula()),

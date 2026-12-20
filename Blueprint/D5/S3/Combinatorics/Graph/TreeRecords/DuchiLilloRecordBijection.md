@@ -254,6 +254,10 @@ $$\forall (m : \mathbb{N}), \operatorname{Nonempty}\left(\operatorname{Equiv}\le
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/duchi-et-al-2026-direct-record-bijection` (proved) by `D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"duchi-et-al-2026-direct-record-bijection","declaration_gid":"D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Enrica Duchi, Adrián Lillo, Pablo Puerto, Mercedes Rosas, and Stefan Trandafir (2026). *The genesis sequence, tree records and endofunctions*. DOI: [10.48550/arXiv.2601.07938](https://doi.org/10.48550/arXiv.2601.07938). URL: <https://arxiv.org/abs/2601.07938v1>.
