@@ -207,17 +207,15 @@ private theorem atMostTwoNeighbors_of_delete_leaf {V : Type u} {G : SimpleGraph 
   · subst z
     have he {x y : V} (hx : G.Adj w x) (hy : G.Adj w y) (hxv : x ≠ v) (hyv : y ≠ v) :=
       neighbors_eq_of_preconnected_delete ha h₂ hx hy hxv hyv
+    by_contra h
+    push Not at h
+    obtain ⟨hab, hac, hbc⟩ := h
     by_cases hav : a = v
-    · by_cases hbv : b = v
-      · exact Or.inl (hav.trans hbv.symm)
-      · by_cases hcv : c = v
-        · exact Or.inr (Or.inl (hav.trans hcv.symm))
-        · exact Or.inr (Or.inr (he hzb hzc hbv hcv))
-    · by_cases hbv : b = v
-      · by_cases hcv : c = v
-        · exact Or.inr (Or.inr (hbv.trans hcv.symm))
-        · exact Or.inr (Or.inl (he hza hzc hav hcv))
-      · exact Or.inl (he hza hzb hav hbv)
+    · exact hbc (he hzb hzc (fun hbv => hab (hav.trans hbv.symm))
+        (fun hcv => hac (hav.trans hcv.symm)))
+    by_cases hbv : b = v
+    · exact hac (he hza hzc hav (fun hcv => hbc (hbv.trans hcv.symm)))
+    exact hab (he hza hzb hav hbv)
   · have hne {x : V} (hx : G.Adj z x) : x ≠ v := by
       rintro rfl
       exact hzw (hv z hx.symm)
@@ -319,5 +317,83 @@ private theorem pathGraph_iso_of_atMostTwoNeighbors {V : Type u} [Finite V]
   have hcard : p.length + 1 = Nat.card V := by
     simpa only [Nat.card_fin] using Nat.card_congr f.toEquiv
   exact hcard ▸ ⟨f.symm⟩
+
+private theorem independentCount_iso {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
+    (e : G ≃g H) : independentCount G = independentCount H := by
+  apply Nat.card_congr
+  refine e.toEquiv.setCongr.subtypeEquiv fun s => ?_
+  change G.IsIndepSet s ↔ H.IsIndepSet (e '' s)
+  constructor
+  · intro h
+    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hxy hAdj
+    exact h hx hy (fun he => hxy (congrArg e he)) (e.map_adj_iff.mp hAdj)
+  · intro h x hx y hy hxy hAdj
+    exact h ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩ (fun he => hxy (e.injective he))
+      (e.map_adj_iff.mpr hAdj)
+
+private def pathGraphSuffixIso (n k : ℕ) :
+    pathGraph n ≃g (pathGraph (n + k)).induce {x | k ≤ x.val} where
+  toFun x := ⟨⟨x.val + k, by have := x.isLt; omega⟩, Nat.le_add_left _ _⟩
+  invFun x := ⟨x.val.val - k, by
+    have hx := x.val.isLt
+    have hk : k ≤ x.val.val := x.property
+    omega⟩
+  left_inv x := Fin.ext (by dsimp; omega)
+  right_inv x := Subtype.ext (Fin.ext (by
+    have hk : k ≤ x.val.val := x.property
+    dsimp
+    omega))
+  map_rel_iff' := by
+    intro x y
+    change (pathGraph (n + k)).Adj _ _ ↔ (pathGraph n).Adj x y
+    rw [pathGraph_adj, pathGraph_adj]
+    dsimp
+    omega
+
+private theorem independentCount_pathGraph : ∀ n, independentCount (pathGraph n) = Nat.fib (n + 2)
+  | 0 => by simpa only [Nat.card_fin] using independentCount_small (G := pathGraph 0) (by simp)
+  | 1 => by simpa only [Nat.card_fin] using independentCount_small (G := pathGraph 1) (by simp)
+  | n + 2 => by
+    let v : Fin (n + 2) := ⟨0, by omega⟩
+    let w : Fin (n + 2) := ⟨1, by omega⟩
+    have hvw : (pathGraph (n + 2)).Adj v w := pathGraph_adj.mpr (Or.inl rfl)
+    have hv (x : Fin (n + 2)) (h : (pathGraph (n + 2)).Adj v x) : x = w := by
+      apply Fin.ext
+      have h' := pathGraph_adj.mp h
+      change 0 + 1 = x.val ∨ x.val + 1 = 0 at h'
+      change x.val = 1
+      omega
+    have h₁ : deleteOne v = {x | 1 ≤ x.val} := by
+      ext x
+      change x ≠ v ↔ 1 ≤ x.val
+      rw [Fin.ne_iff_vne]
+      change x.val ≠ 0 ↔ 1 ≤ x.val
+      omega
+    have h₂ : deleteTwo v w = {x | 2 ≤ x.val} := by
+      ext x
+      change (x ≠ v ∧ x ≠ w) ↔ 2 ≤ x.val
+      rw [Fin.ne_iff_vne, Fin.ne_iff_vne]
+      change (x.val ≠ 0 ∧ x.val ≠ 1) ↔ 2 ≤ x.val
+      omega
+    rw [independentCount_leaf hvw hv, h₁, h₂,
+      ← independentCount_iso (pathGraphSuffixIso (n + 1) 1),
+      ← independentCount_iso (pathGraphSuffixIso n 2),
+      independentCount_pathGraph (n + 1), independentCount_pathGraph n]
+    rw [Nat.fib_add_two (n := n + 2), Nat.add_comm]
+
+/-- Among finite trees of a fixed order, the path has strictly fewer homomorphisms
+to the four-vertex path than any tree nonisomorphic to it. -/
+theorem homCount_pathFour_lt_of_not_iso_pathGraph {V : Type u} [Finite V]
+    (G : SimpleGraph V) (ht : G.IsTree) (hn : ¬ Nonempty (G ≃g pathGraph (Nat.card V))) :
+    homCount (pathGraph (Nat.card V)) (pathGraph 4) < homCount G (pathGraph 4) := by
+  have hp : (pathGraph (Nat.card V)).IsTree :=
+    isTree_pathGraph.mpr (Nat.card_ne_zero.mpr ⟨ht.connected.nonempty, inferInstance⟩)
+  rw [homCount_pathFour _ hp.connected hp.isBipartite, homCount_pathFour _ ht.connected ht.isBipartite]
+  change 2 * independentCount (pathGraph (Nat.card V)) < 2 * independentCount G
+  rw [independentCount_pathGraph]
+  obtain ⟨hle, he⟩ := forest_independentCount ht.isAcyclic
+  have hlt : Nat.fib (Nat.card V + 2) < independentCount G :=
+    lt_of_le_of_ne hle fun h => hn (pathGraph_iso_of_atMostTwoNeighbors ht (he h.symm).2)
+  omega
 
 end D5.S3.Combinatorics.Graph.HoffmanLondon
