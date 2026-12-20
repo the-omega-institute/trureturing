@@ -353,12 +353,13 @@ noncomputable def goodRight {n : ℕ} (p : OrderedPartition n) (d : Rank n) : �
 
 private theorem atom_badRanks_le_inversionCount {n : ℕ} (hn : 1 ≤ n) (p : Equiv.Perm (Fin n)) :
     (badRanks (atomPartition hn p)).card ≤ inversionCount p := by
-  apply card_le_card_of_injOn (fun d : Rank n => (p (leftPos d), p d.val))
+  rw [inversionCount_eq_card_positions]
+  apply card_le_card_of_injOn (fun d : Rank n => (leftPos d, d.val))
   · intro d hd
     have hdesc := (atom_badAtRank_iff_descent hn p d).mp (mem_badRanks.mp hd)
-    simpa [inversionPairs] using And.intro hdesc (leftPos_lt d)
+    exact mem_filter.mpr ⟨mem_univ _, leftPos_lt d, hdesc⟩
   · intro d _ e _ he
-    exact Subtype.ext (p.injective (congrArg Prod.snd he))
+    exact Subtype.ext (congrArg Prod.snd he)
 
 private theorem atom_goodRanks_le_noninversionCount {n : ℕ} (hn : 1 ≤ n) (p : Equiv.Perm (Fin n)) :
     (goodRanks (atomPartition hn p)).card ≤ (noninversionPairs p).card := by

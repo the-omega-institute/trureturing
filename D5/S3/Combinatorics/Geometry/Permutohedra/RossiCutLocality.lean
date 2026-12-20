@@ -297,30 +297,6 @@ private theorem bad_iff_of_good_merge {n : ℕ} {p : OrderedPartition n}
     have haa' : a ≤ a' := le_of_not_gt (fun hlt => hi ⟨a, a', ha, ha', hlt⟩)
     exact ⟨a', b, by omega, by omega, hab.trans_le haa'⟩
 
-/-- The elements of a block in the ground-set order. -/
-def block {n : ℕ} (p : OrderedPartition n) (k : ℕ) : Finset (Fin n) :=
-  univ.filter fun a => (p.blockOf a).val = k
-
-private theorem in_block {n : ℕ} {p : OrderedPartition n} {k : ℕ} {a : Fin n} :
-    a ∈ block p k ↔ (p.blockOf a).val = k := by
-  simp [block]
-
-private theorem block_nonempty {n : ℕ} (p : OrderedPartition n) {k : ℕ} (hk : k ≤ p.separators) :
-    (block p k).Nonempty := by
-  obtain ⟨a, ha⟩ := p.onto ⟨k, by omega⟩
-  exact ⟨a, in_block.mpr (congrArg Fin.val ha)⟩
-
-theorem bad_iff_min_lt_max {n : ℕ} (p : OrderedPartition n) (i : Fin p.separators) :
-    Bad p i ↔
-      (block p (i.val + 1)).min' (block_nonempty p i.isLt) <
-        (block p i.val).max' (block_nonempty p i.isLt.le) := by
-  constructor
-  · rintro ⟨a, b, ha, hb, hab⟩
-    exact ((min'_le _ b (in_block.mpr hb)).trans_lt hab).trans_le
-      (le_max' _ a (in_block.mpr ha))
-  · intro h
-    exact ⟨_, _, in_block.mp (max'_mem _ _), in_block.mp (min'_mem _ _), h⟩
-
 /-- Use the cardinality of the cumulative cut as its stable identifier. -/
 def cutRank {n : ℕ} (p : OrderedPartition n) (i : Fin p.separators) : Rank n :=
   ⟨⟨(p.cut i).card, (p.toCuts.proper _ (cut_mem p i)).2⟩,
