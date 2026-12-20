@@ -101,7 +101,7 @@
     "inputs": [
       {"id": "proof-verus-launcher", "location": ".chrono-harness/bin/verus", "presence": "present", "sha256": "e3ae645e2621ca57ad29425dbd440fde8ea6e9616b051daf8d08951849530cb8"},
       {"id": "chrono-judge-registration", "location": ".chrono-harness/bin/chrono-judge-registration", "presence": "present", "sha256": "66c10ba958045cc0c0a5a8c5b63d3e537925c1a189fce22d7dfdd7fd02fb2827"},
-      {"id": "chrono-judge-filemap", "location": ".chrono-harness/bin/chrono-judge-filemap", "presence": "present", "sha256": "08a8a1bef39bd2fc3560e6be4264c289de217e1b00a954151bd1ffe18f04023d"},
+      {"id": "chrono-judge-filemap", "location": ".chrono-harness/bin/chrono-judge-filemap", "presence": "present", "sha256": "7873461564073304a8e0c0a54eadc0f24bc984bcec7204b995e25704027a5faf"},
       {"id": "chrono-judge-projects", "location": ".chrono-harness/bin/chrono-judge-projects", "presence": "present", "sha256": "9848a61921463434e301a6bcd1aa9d7d751bc5387fb64b38ac9f1b12b761026a"},
       {"id": "chrono-judge-routes", "location": ".chrono-harness/bin/chrono-judge-routes", "presence": "present", "sha256": "494337f0ec35040201d813fb1be5455d8d8bffd1bda9f4f268cf16fc1a0043f5"},
       {"id": "chrono-judge-cost", "location": ".chrono-harness/bin/chrono-judge-cost", "presence": "present", "sha256": "7de128624ea64932138c75bd9a786cd17973997b5c2a6be0dd08b30c910e57fa"},
