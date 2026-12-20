@@ -50,6 +50,9 @@ class ReportScheduleTest(unittest.TestCase):
             worker.chmod(0o700)
             (root / "readers").mkdir()
             module = root / "readers/lean_module_remote.py"
+            producer = root / "managed/StrataLint.Lean.dll"
+            producer.parent.mkdir()
+            producer.touch()
             shim = """
             mise() {
               case "$3" in
@@ -78,17 +81,21 @@ class ReportScheduleTest(unittest.TestCase):
                             pin.unlink(missing_ok=True)
                     calls = root / "calls"
                     output = root / "output"
+                    job_env = root / "job-env"
                     calls.unlink(missing_ok=True)
                     output.write_text("")
+                    job_env.write_text("")
                     module.touch()
                     env = dict(os.environ, GITHUB_WORKSPACE=str(root), WORKFLOW_SHA="a" * 40,
                                GITHUB_ACTION_PATH=str(action_path),
-                               GITHUB_OUTPUT=str(output), ROUTE=route)
+                               GITHUB_OUTPUT=str(output), GITHUB_ENV=str(job_env), ROUTE=route)
                     args = ["bash", "-c", textwrap.dedent(shim) + command]
                     result = subprocess.run(args, cwd=root, env=env, capture_output=True)
                     self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
                     self.assertEqual(calls.read_text().splitlines(), expected)
                     self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    expected_env = f"STRATALINT_LEAN_PRODUCER_DLL={producer}\n" if route == "route=pinned" else ""
+                    self.assertEqual(job_env.read_text(), expected_env)
                     if route == "route=pinned":
                         module.unlink()
                         output.write_text("")
