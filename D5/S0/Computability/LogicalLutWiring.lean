@@ -1,6 +1,6 @@
 /- GID: D5/S0/Computability/LogicalLutWiring
     generality: I
-    mirror-B: none(waiver:implementation-specific-finite-wiring)
+    mirror-B: D5/B/S0/Computability/LogicalLutWiring
     mirror-E: none(waiver:implementation-specific-finite-wiring)
     anchors: []
     utility: none
@@ -48,62 +48,29 @@ def topological (gates : List Gate) : Prop :=
 def selectLUT (word : Word) (m : Fin 64) : Bool :=
   (word >>> m.val).getLsbD 0
 
-private theorem map_read (f : α → β) (fallback : α) (values : List α) (i : ℕ) :
-    (values.map f)[i]?.getD (f fallback) = f (values[i]?.getD fallback) := by
-  rw [List.getElem?_map]
-  cases values[i]? <;> rfl
-
-private theorem map_evaluateWith (f : α → β) (gateA : α → α → α) (gateB : β → β → β)
-    (h : ∀ a b, f (gateA a b) = gateB (f a) (f b)) (fallback : α)
-    (wires : List α) (gates : List Gate) :
-    (evaluateWith gateA fallback wires gates).map f =
-      evaluateWith gateB (f fallback) (wires.map f) gates := by
-  induction gates generalizing wires with
-  | nil => rfl
-  | cons g gs ih =>
-    rcases g with ⟨a, b⟩
-    simp only [evaluateWith, List.foldl_cons] at ih ⊢
-    rw [ih, List.map_append, List.map_cons, List.map_nil, h,
-      ← map_read f fallback wires a, ← map_read f fallback wires b]
-
-private theorem input_selects :
-    ∀ m : Fin 64, inputs.map (fun w => selectLUT w m) =
-      false :: true :: (List.range 6).map (fun axis => m.val.testBit axis) := by
-  decide +kernel
-
-private theorem evaluation_at_address (m : Fin 64) (gates : List Gate) :
-    (evaluate gates).map (fun w => selectLUT w m) =
-      evaluateWith (fun a b => !(a && b)) false
-        (false :: true :: (List.range 6).map (fun axis => m.val.testBit axis)) gates := by
-  unfold evaluate
-  rw [map_evaluateWith (fun w => selectLUT w m) (fun a b => ~~~(a &&& b))
-    (fun a b => !(a && b)) (fun a b => by simp [selectLUT, m.isLt])]
-  rw [input_selects]
-  simp [selectLUT]
-
 /-- The two topological NAND cones compute the same six-input LUT word.
 The table uses bit 0 as the least significant input and records all 64 cases. -/
 theorem logical_lut_init :
+    let read := selectLUT 0x82D7D7D77D282828
     topological firstCone ∧
     topological secondCone ∧
     (evaluate firstCone)[21]? = some 0x82D7D7D77D282828 ∧
     (evaluate secondCone)[25]? = some 0x82D7D7D77D282828 ∧
     table scalar = 0x82D7D7D77D282828 ∧
-    (∀ m : Fin 64, selectLUT 0x82D7D7D77D282828 m = scalar m) ∧
-    ((List.finRange 64).filter (selectLUT 0x82D7D7D77D282828)).length = 32 := by
-  have h1 : topological firstCone := by
+    (∀ m : Fin 64, read m = scalar m) ∧
+    ((List.finRange 64).filter read).length = 32 := by
+  dsimp only
+  have firstValid : topological firstCone := by
     unfold topological
     decide +kernel
-  have h2 : topological secondCone := by
+  have secondValid : topological secondCone := by
     unfold topological
     decide +kernel
-  have h3 : (evaluate firstCone)[21]? = some 0x82D7D7D77D282828 := by decide +kernel
-  have h4 : (evaluate secondCone)[25]? = some 0x82D7D7D77D282828 := by decide +kernel
-  have h5 : table scalar = 0x82D7D7D77D282828 := by decide +kernel
-  have h6 : ∀ m : Fin 64, selectLUT 0x82D7D7D77D282828 m = scalar m := by decide +kernel
-  have h7 : ((List.finRange 64).filter (selectLUT 0x82D7D7D77D282828)).length = 32 := by decide +kernel
-  exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
-
-#print axioms logical_lut_init
+  have firstWord : (evaluate firstCone)[21]? = some 0x82D7D7D77D282828 := by decide +kernel
+  have secondWord : (evaluate secondCone)[25]? = some 0x82D7D7D77D282828 := by decide +kernel
+  have scalarWord : table scalar = 0x82D7D7D77D282828 := by decide +kernel
+  have allAddresses : ∀ m : Fin 64, selectLUT 0x82D7D7D77D282828 m = scalar m := by decide +kernel
+  have ones : ((List.finRange 64).filter (selectLUT 0x82D7D7D77D282828)).length = 32 := by decide +kernel
+  exact ⟨firstValid, secondValid, firstWord, secondWord, scalarWord, allAddresses, ones⟩
 
 end LogicalLutWiring
