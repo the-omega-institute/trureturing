@@ -16,7 +16,7 @@
 {"command": "chrono-judge-projects", "repository": "chrono-harness/chrono-harness-judge-projects", "selector": "v0.2.0"},
 {"command": "chrono-judge-registration", "repository": "chrono-harness/chrono-harness-judge-registration", "selector": "v0.2.2"},
 {"command": "chrono-judge-routes", "repository": "chrono-harness/chrono-harness-judge-routes", "selector": "v0.2.0"},
-{"command": "chrono-judge-workflow", "repository": "chrono-harness/chrono-harness-judge-workflow", "selector": "v0.1.20"},
+{"command": "chrono-judge-workflow", "repository": "chrono-harness/chrono-harness-judge-workflow", "selector": "v0.1.21"},
 {"command": "chrono-pr", "repository": "chrono-harness/chrono-harness-pr", "selector": "v0.2.3"},
 {"command": "chrono-test-git", "repository": "chrono-harness/chrono-harness-test-git", "selector": "v0.1.9"},
 {"command": "chrono-test-git-profile", "repository": "chrono-harness/chrono-harness-test-git", "selector": "v0.1.9"},
