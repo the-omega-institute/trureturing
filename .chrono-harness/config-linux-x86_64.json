@@ -110,7 +110,7 @@
       {"id": "chrono-harness", "location": ".chrono-harness/bin/chrono-harness", "presence": "present", "sha256": "e43f861449b716e20bc1e76c3a88814b398cf90343cce29a59375fde79249c91"},
       {"id": "chrono-judge-ci", "location": ".chrono-harness/bin/chrono-judge-ci", "presence": "present", "sha256": "f359ee8304c09077de08833560c261450b437e02323e1f19d0c2c45c7be53c4f"},
       {"id": "chrono-ci", "location": ".chrono-harness/bin/chrono-ci", "presence": "present", "sha256": "bf54ac6bfdbab95cf92ab692fc304a8909582e2bdd116c9fe45695e7f9dcd0df"},
-      {"id": "chrono-worktree", "location": ".chrono-harness/bin/chrono-worktree", "presence": "present", "sha256": "06cd1985027a0e1ce94885d2be879421994871ff6d54fa94ebac62a4820b1363"},
+      {"id": "chrono-worktree", "location": ".chrono-harness/bin/chrono-worktree", "presence": "present", "sha256": "c1674b9b31f7b09396a9c66916a3508a6135bfdba5df5db250aa8ec0610153ef"},
       {"id": "chrono-inputs", "location": ".chrono-harness/bin/chrono-inputs", "presence": "present", "sha256": "9475063cc314f4fcb5854d161618a01eda570adc8c0ad215e80ee4244faa99a5"},
       {"id": "chrono-instructions", "location": ".chrono-harness/bin/chrono-instructions", "presence": "present", "sha256": "524923f122bd2bbeda36bef77fc043150693804f2431c7d44834fcc0bae9df56"},
       {"id": "chrono-pr", "location": ".chrono-harness/bin/chrono-pr", "presence": "present", "sha256": "604a9afde6a512d137c057319fdc18452c971d09854af3c34395918218746b56"}
