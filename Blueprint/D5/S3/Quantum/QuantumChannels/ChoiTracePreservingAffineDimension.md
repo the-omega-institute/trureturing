@@ -38,7 +38,7 @@ $$\forall a: Type, (\forall b: Type, ([\operatorname{Fintype}\left(a\right)] [\o
 
 *Commentary.*
 
-For each input matrix unit, the corresponding marginal entry is the trace of its image. The matrix units span the input matrix space, so their trace equations imply trace preservation for every input. Conversely, trace preservation implies those entrywise equations.
+Apply the input-first trace-preservation criterion. The two conventions have the same marginal entries after exchanging the input and output indices. Matrix extensionality combines the entrywise identities into one matrix equality.
 
 **Theorem 1.4 (Affine space of trace-preserving Hermitian Choi matrices).**
 
