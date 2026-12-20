@@ -1,7 +1,16 @@
+/- GID: D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   utility: none
+   digest: The Small Pot Lemma and survivor list-coloring certificates reduce the ten-vertex exclusion. -/
+
 import D5.S3.Combinatorics.Graph.Coloring.KnorCoefficient
 import D5.S3.Combinatorics.Graph.Coloring.KnorOrderTen
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Combinatorics.Hall.Finite
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Fin.Embedding
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
@@ -107,6 +116,7 @@ theorem survivor_extends_precolor_two_pairs (L : Fin 15 → Finset ℚ) (c d : �
       intro i
       change exponent i < _
       apply Nat.lt_of_succ_le
+      change exponent i + 1 ≤ _
       rw [hexp i]
       exact hL _ ((remaining_iff _).mp ⟨i, rfl⟩))
   let x (v : Fin 15) := if h : ∃ i, remainingEdge i = v then z h.choose
@@ -121,10 +131,10 @@ theorem survivor_extends_precolor_two_pairs (L : Fin 15 → Finset ℚ) (c d : �
     simp [x, h]
   have hpre (v : Fin 15) (h : v ∈ precolored) : ¬ ∃ i, remainingEdge i = v :=
     fun he => (remaining_iff v).mp he h
-  have h2 : x 2 = c := by rw [hout 2 (hpre 2 (by decide)), if_pos (by decide)]
-  have h5 : x 5 = c := by rw [hout 5 (hpre 5 (by decide)), if_pos (by decide)]
-  have h4 : x 4 = d := by rw [hout 4 (hpre 4 (by decide)), if_neg (by decide)]
-  have h7 : x 7 = d := by rw [hout 7 (hpre 7 (by decide)), if_neg (by decide)]
+  have h2 : x 2 = c := by rw [hout 2 (hpre 2 (by decide)), ite_eq_left (by decide)]
+  have h5 : x 5 = c := by rw [hout 5 (hpre 5 (by decide)), ite_eq_left (by decide)]
+  have h4 : x 4 = d := by rw [hout 4 (hpre 4 (by decide)), ite_eq_right (by decide)]
+  have h7 : x 7 = d := by rw [hout 7 (hpre 7 (by decide)), ite_eq_right (by decide)]
   have havoid (i : Fin 11) : z i ≠ c ∧ z i ≠ d :=
     ⟨Finset.ne_of_mem_erase (Finset.mem_of_mem_erase (hzL i)), Finset.ne_of_mem_erase (hzL i)⟩
   refine ⟨x, ?_, h2, h5, h4, h7, ?_⟩
@@ -168,9 +178,9 @@ theorem survivor_extends_precolor_two_pairs (L : Fin 15 → Finset ℚ) (c d : �
       have hdiff := precolored_compatible u v huv hpu hpv
       rw [hout u hu, hout v hv]
       by_cases h : u ∈ firstPair
-      · rw [if_pos h, if_neg (hdiff.mp h)]
+      · rw [ite_eq_left h, ite_eq_right (hdiff.mp h)]
         exact hcd
-      · rw [if_neg h, if_pos (not_not.mp (fun hn => h (hdiff.mpr hn)))]
+      · rw [ite_eq_right h, ite_eq_left (not_not.mp (fun hn => h (hdiff.mpr hn)))]
         exact hcd.symm
 
 section Hall
@@ -292,5 +302,265 @@ theorem survivor_color_of_cycle_palettes (L : Fin 15 → Finset C) (c : C)
   · exact hcore 14 (by decide) (hcoreMem 1)
 
 end Hall
+
+
+section SmallPot
+
+variable {V C : Type*} [Fintype V] [DecidableEq C]
+
+/-- A bad k-list assignment on a finite graph can be replaced by one with
+exactly k entries in every list and fewer colors in its union than vertices. -/
+theorem smallPot {G : SimpleGraph V} {k : ℕ} (L : V → Finset C)
+    (hL : ∀ v, k ≤ (L v).card)
+    (hbad : ¬ ∃ x : V → C, (∀ v, x v ∈ L v) ∧ ∀ u v, G.Adj u v → x u ≠ x v) :
+    ∃ L' : V → Finset C, (∀ v, (L' v).card = k) ∧
+      (univ.biUnion L').card < Fintype.card V ∧
+      ¬ ∃ x : V → C, (∀ v, x v ∈ L' v) ∧ ∀ u v, G.Adj u v → x u ≠ x v := by
+  classical
+  let deficient : Finset (Finset V) := univ.powerset.filter fun s => (s.biUnion L).card < s.card
+  have hfind : deficient.Nonempty := by
+    by_contra h
+    have hall : ∀ s : Finset V, s.card ≤ (s.biUnion L).card := by
+      intro s
+      by_contra! hlt
+      exact h ⟨s, by simp [deficient, hlt]⟩
+    obtain ⟨x, hinj, hx⟩ := (Finset.all_card_le_biUnion_card_iff_existsInjective' L).mp hall
+    exact hbad ⟨x, hx, fun _ _ h => hinj.ne h.ne⟩
+  obtain ⟨S, hS, hmax⟩ := Finset.exists_max_image deficient Finset.card hfind
+  let P := S.biUnion L
+  have hp : P.card < S.card := (Finset.mem_filter.mp hS).2
+  have hn : S.Nonempty := Finset.card_pos.mp (by omega)
+  have hk : k ≤ P.card := by
+    obtain ⟨v, hv⟩ := hn
+    exact (hL v).trans (Finset.card_le_card (fun a ha => Finset.mem_biUnion.mpr ⟨v, hv, ha⟩))
+  let outside (v : {v // v ∉ S}) : Finset C := L v.val \ P
+  have hHall (T : Finset {v // v ∉ S}) : T.card ≤ (T.biUnion outside).card := by
+    by_contra! ht
+    let R : Finset V := T.map ⟨Subtype.val, Subtype.val_injective⟩
+    have hTR : R.card = T.card := Finset.card_map _
+    have hdisj : Disjoint S R := by
+      apply Finset.disjoint_left.mpr
+      intro v hvS hvR
+      obtain ⟨w, _, rfl⟩ := Finset.mem_map.mp hvR
+      exact w.property hvS
+    have hcover : (S ∪ R).biUnion L ⊆ P ∪ T.biUnion outside := by
+      intro a ha
+      obtain ⟨v, hv, hav⟩ := Finset.mem_biUnion.mp ha
+      rcases Finset.mem_union.mp hv with hv | hv
+      · exact Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨v, hv, hav⟩)
+      · by_cases haP : a ∈ P
+        · exact Finset.mem_union_left _ haP
+        · obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hv
+          exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+            ⟨w, hw, Finset.mem_sdiff.mpr ⟨hav, haP⟩⟩)
+    have hcard : (S ∪ R).card = S.card + T.card := by
+      rw [Finset.card_union_of_disjoint hdisj, hTR]
+    have hlt : ((S ∪ R).biUnion L).card < (S ∪ R).card :=
+      (Finset.card_le_card hcover).trans_lt ((Finset.card_union_le _ _).trans_lt (by omega))
+    have href := hmax (S ∪ R) (by simp [deficient, hlt])
+    omega
+  obtain ⟨out, houtInj, hout⟩ :=
+    (Finset.all_card_le_biUnion_card_iff_existsInjective' outside).mp hHall
+  obtain ⟨A, hAP, hA⟩ := Finset.exists_subset_card_eq hk
+  have htrim (v : V) : ∃ B, B ⊆ L v ∧ B.card = k := Finset.exists_subset_card_eq (hL v)
+  choose B hBL hB using htrim
+  let L' (v : V) := if v ∈ S then B v else A
+  refine ⟨L', fun v => by unfold L'; split_ifs; exacts [hB v, hA], ?_, ?_⟩
+  · have hsub : (univ.biUnion L') ⊆ P := by
+      intro a ha
+      obtain ⟨v, _, hv⟩ := Finset.mem_biUnion.mp ha
+      by_cases hvs : v ∈ S
+      · have hav : a ∈ L v := hBL v (by simpa [L', hvs] using hv)
+        exact Finset.mem_biUnion.mpr ⟨v, hvs, hav⟩
+      · exact hAP (by simpa [L', hvs] using hv)
+    exact (Finset.card_le_card hsub).trans_lt (hp.trans_le (Finset.card_le_univ S))
+  · rintro ⟨x, hx, hproper⟩
+    apply hbad
+    have hxS (v : V) (hv : v ∈ S) : x v ∈ L v := hBL v (by simpa [L', hv] using hx v)
+    have hxP (v : V) (hv : v ∈ S) : x v ∈ P := Finset.mem_biUnion.mpr ⟨v, hv, hxS v hv⟩
+    let z (v : V) := if h : v ∈ S then x v else out ⟨v, h⟩
+    refine ⟨z, ?_, ?_⟩
+    · intro v
+      by_cases hv : v ∈ S
+      · simpa [z, hv] using hxS v hv
+      · simpa [z, hv] using (Finset.mem_sdiff.mp (hout ⟨v, hv⟩)).1
+    · intro u v huv
+      by_cases hu : u ∈ S <;> by_cases hv : v ∈ S
+      · simpa [z, hu, hv] using hproper _ _ huv
+      · rw [show z u = x u by simp [z, hu], show z v = out ⟨v, hv⟩ by simp [z, hv]]
+        exact fun h => (Finset.mem_sdiff.mp (hout ⟨v, hv⟩)).2 (h ▸ hxP u hu)
+      · rw [show z u = out ⟨u, hu⟩ by simp [z, hu], show z v = x v by simp [z, hv]]
+        exact fun h => (Finset.mem_sdiff.mp (hout ⟨u, hu⟩)).2 (h.symm ▸ hxP v hv)
+      · rw [show z u = out ⟨u, hu⟩ by simp [z, hu], show z v = out ⟨v, hv⟩ by simp [z, hv]]
+        exact houtInj.ne (fun h => huv.ne (congrArg Subtype.val h))
+
+end SmallPot
+
+
+/-- The order-ten exclusion reduces to size-six lists on a common palette of
+fourteen colors for the explicit survivor. -/
+theorem orderTen_exclusion_iff_fin14 :
+    ¬StrongListGapAt 10 ↔
+      ∀ L : Fin 15 → Finset (Fin 14), (∀ v, (L v).card = 6) →
+        ∃ x : Fin 15 → Fin 14, (∀ v, x v ∈ L v) ∧
+          ∀ u v, (representativeConflict 7).Adj u v → x u ≠ x v := by
+  rw [orderTen_exclusion_iff_survivor_listColorable]
+  constructor
+  · intro h L hL
+    exact h (Fin 14) L (fun v => (hL v).ge)
+  · intro h C L hL
+    classical
+    by_contra hbad
+    obtain ⟨S, hS, hpot, hSbad⟩ := smallPot L hL hbad
+    let P := univ.biUnion S
+    have hp : P.card ≤ 14 := Nat.le_of_lt_succ (by simpa using hpot)
+    let e : P ↪ Fin 14 := (Fintype.equivFin P).toEmbedding.trans
+      (Fin.castLEEmb ((Fintype.card_coe P).trans_le hp))
+    have hP {v : Fin 15} {c : C} (hc : c ∈ S v) : c ∈ P :=
+      Finset.mem_biUnion.mpr ⟨v, Finset.mem_univ v, hc⟩
+    let emb (v : Fin 15) : ↥(S v) ↪ Fin 14 :=
+      ⟨fun a => e ⟨a.val, hP a.property⟩, fun _ _ hEq =>
+        Subtype.ext (congrArg (fun a : P => a.val) (e.injective hEq))⟩
+    let R (v : Fin 15) := (S v).attach.map (emb v)
+    have hR (v : Fin 15) : (R v).card = 6 := by simp [R, hS]
+    obtain ⟨y, hy, hproper⟩ := h R hR
+    have hv (v : Fin 15) : ∃ a : S v, e ⟨a.val, hP a.property⟩ = y v := by
+      obtain ⟨a, _, ha⟩ := Finset.mem_map.mp (hy v)
+      exact ⟨a, ha⟩
+    choose a ha using hv
+    exact hSbad ⟨fun v => (a v).val, fun v => (a v).property, fun u v hadj heq =>
+      hproper u v hadj ((ha u).symm.trans ((congrArg e (Subtype.ext heq)).trans (ha v)))⟩
+
+
+section Supports
+
+variable {C : Type*} [DecidableEq C]
+
+/-- The support of a list color records exactly the vertices that can receive it. -/
+def supportOfColor (L : Fin 15 → Finset C) (a : C) : Finset (Fin 15) :=
+  univ.filter fun v => a ∈ L v
+
+private theorem sum_card_supports (L : Fin 15 → Finset C) :
+    (∑ a ∈ univ.biUnion L, (supportOfColor L a).card) = ∑ v : Fin 15, (L v).card := by
+  classical
+  let P : Finset C := univ.biUnion L
+  have hsubset (v : Fin 15) : L v ⊆ P :=
+    fun a ha => Finset.mem_biUnion.mpr ⟨v, Finset.mem_univ v, ha⟩
+  calc
+    _ = ∑ a ∈ P, ∑ v : Fin 15, if a ∈ L v then 1 else 0 := by
+      simp only [P, supportOfColor, Finset.card_eq_sum_ones, Finset.sum_filter]
+    _ = ∑ v : Fin 15, ∑ a ∈ P, if a ∈ L v then 1 else 0 := Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [← Finset.sum_filter, ← Finset.card_eq_sum_ones]
+      congr 1
+      ext a
+      simp only [Finset.mem_filter]
+      exact ⟨And.right, fun ha => ⟨hsubset v ha, ha⟩⟩
+
+/-- When there is one large cycle color and the small supports have one of
+the three indicated forms, the incidence count forces the palettes needed
+by the Hall coloring of the survivor. -/
+theorem survivor_color_of_support_shapes (L : Fin 15 → Finset C) (c : C)
+    (hL : ∀ v, (L v).card = 6) (hpot : (univ.biUnion L).card ≤ 14)
+    (hc : c ∈ L 2 ∧ c ∈ L 5) (hlarge : (supportOfColor L c).card ≤ 12)
+    (hsmall : ∀ a, a ≠ c → (supportOfColor L a).card ≤ 6)
+    (hshape : ∀ a, a ≠ c → (supportOfColor L a).card = 6 →
+      (a ∈ L 2 ∧ a ∈ L 4 ∧ a ∈ L 10 ∧ a ∉ L 5) ∨
+      (a ∈ L 5 ∧ a ∈ L 7 ∧ a ∈ L 13 ∧ a ∉ L 2) ∨
+      (∀ v, a ∈ L v ↔ v ∈ ({0, 1, 6, 8, 9, 14} : Finset (Fin 15)))) :
+    ∃ x : Fin 15 → C, (∀ v, x v ∈ L v) ∧ x 2 = c ∧ x 5 = c ∧
+      ∀ u v, (representativeConflict 7).Adj u v → x u ≠ x v := by
+  classical
+  let P : Finset C := univ.biUnion L
+  let T := P.erase c
+  have hPc : c ∈ P := Finset.mem_biUnion.mpr ⟨2, mem_univ 2, hc.1⟩
+  have hP (v : Fin 15) : L v ⊆ P := fun a ha => Finset.mem_biUnion.mpr ⟨v, mem_univ v, ha⟩
+  have hcard : T.card + 1 = P.card := Finset.card_erase_add_one hPc
+  have hsum : (∑ a ∈ T, (supportOfColor L a).card) + (supportOfColor L c).card = 90 := by
+    rw [show T = P.erase c from rfl, Finset.sum_erase_add P (fun a => (supportOfColor L a).card) hPc]
+    simpa [P, hL] using sum_card_supports L
+  have hcap : (∑ a ∈ T, (supportOfColor L a).card) ≤ T.card * 6 := by
+    calc
+      _ ≤ ∑ _a ∈ T, (6 : ℕ) := Finset.sum_le_sum fun a ha =>
+        hsmall a (Finset.ne_of_mem_erase ha)
+      _ = _ := by simp
+  change P.card ≤ 14 at hpot
+  have hT : T.card = 13 := by omega
+  have hfull (a : C) (ha : a ∈ T) : (supportOfColor L a).card = 6 := by
+    by_contra hne
+    have hlt := Finset.sum_lt_sum (fun b hb => hsmall b (Finset.ne_of_mem_erase hb))
+      (show ∃ b ∈ T, (supportOfColor L b).card < 6 from
+        ⟨a, ha, lt_of_le_of_ne (hsmall a (Finset.ne_of_mem_erase ha)) hne⟩)
+    have hConst : (∑ _a ∈ T, (6 : ℕ)) = 78 := by simp [hT]
+    rw [hConst] at hlt
+    change (∑ b ∈ T, (supportOfColor L b).card) < 78 at hlt
+    omega
+  let A := (L 2).erase c
+  let B := (L 5).erase c
+  let D := T \ (A ∪ B)
+  have hA : A ⊆ T := fun a ha => Finset.mem_erase.mpr
+    ⟨Finset.ne_of_mem_erase ha, hP _ (Finset.mem_of_mem_erase ha)⟩
+  have hB : B ⊆ T := fun a ha => Finset.mem_erase.mpr
+    ⟨Finset.ne_of_mem_erase ha, hP _ (Finset.mem_of_mem_erase ha)⟩
+  have shapes (a : C) (ha : a ∈ T) := hshape a (Finset.ne_of_mem_erase ha) (hfull a ha)
+  have hAshape (a : C) (ha : a ∈ A) : a ∈ L 4 ∧ a ∈ L 10 ∧ a ∉ L 5 := by
+    have hm : a ∈ L 2 := Finset.mem_of_mem_erase ha
+    rcases shapes a (hA ha) with h | h | h
+    · exact h.2
+    · exact (h.2.2.2 hm).elim
+    · exact ((by decide : (2 : Fin 15) ∉ ({0, 1, 6, 8, 9, 14} : Finset _)) ((h 2).mp hm)).elim
+  have hBshape (a : C) (ha : a ∈ B) : a ∈ L 7 ∧ a ∈ L 13 ∧ a ∉ L 2 := by
+    have hm : a ∈ L 5 := Finset.mem_of_mem_erase ha
+    rcases shapes a (hB ha) with h | h | h
+    · exact (h.2.2.2 hm).elim
+    · exact h.2
+    · exact ((by decide : (5 : Fin 15) ∉ ({0, 1, 6, 8, 9, 14} : Finset _)) ((h 5).mp hm)).elim
+  have hDshape (a : C) (ha : a ∈ D) :
+      ∀ v, a ∈ L v ↔ v ∈ ({0, 1, 6, 8, 9, 14} : Finset (Fin 15)) := by
+    have hta := (Finset.mem_sdiff.mp ha).1
+    have hna := (Finset.mem_sdiff.mp ha).2
+    have hne : a ≠ c := Finset.ne_of_mem_erase hta
+    rcases shapes a hta with h | h | h
+    · exact (hna (Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hne, h.1⟩))).elim
+    · exact (hna (Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hne, h.1⟩))).elim
+    · exact h
+  have hAB : Disjoint A B := Finset.disjoint_left.mpr fun a ha hb =>
+    (hAshape a ha).2.2 (Finset.mem_of_mem_erase hb)
+  have hDA : Disjoint D A := Finset.disjoint_left.mpr fun _ hd ha =>
+    (Finset.mem_sdiff.mp hd).2 (Finset.mem_union_left _ ha)
+  have hDB : Disjoint D B := Finset.disjoint_left.mpr fun _ hd hb =>
+    (Finset.mem_sdiff.mp hd).2 (Finset.mem_union_right _ hb)
+  have hAcard : A.card = 5 := by simp [A, Finset.card_erase_of_mem hc.1, hL]
+  have hBcard : B.card = 5 := by simp [B, Finset.card_erase_of_mem hc.2, hL]
+  have hDcard : D.card = 3 := by
+    have h := Finset.card_sdiff_add_card_eq_card (Finset.union_subset hA hB)
+    change D.card + (A ∪ B).card = T.card at h
+    rw [Finset.card_union_of_disjoint hAB, hAcard, hBcard, hT] at h
+    omega
+  have hcore (v : Fin 15) (hv : v ∈ ({0, 1, 6, 8, 9, 14} : Finset (Fin 15))) : D ⊆ L v :=
+    fun a ha => (hDshape a ha v).mpr hv
+  have htri (i : Fin 3) : 3 ≤ (L (privateTriangleEdge i) ∩ (A ∪ B)).card := by
+    have hnot : ∀ i : Fin 3, privateTriangleEdge i ∉ ({0, 1, 6, 8, 9, 14} : Finset (Fin 15)) := by decide
+    have hsub : (L (privateTriangleEdge i)).erase c ⊆ L (privateTriangleEdge i) ∩ (A ∪ B) := by
+      intro a ha
+      have hm := Finset.mem_of_mem_erase ha
+      refine Finset.mem_inter.mpr ⟨hm, ?_⟩
+      by_contra h
+      have ht : a ∈ T := Finset.mem_erase.mpr ⟨Finset.ne_of_mem_erase ha, hP _ hm⟩
+      exact hnot i ((hDshape a (Finset.mem_sdiff.mpr ⟨ht, h⟩) _).mp hm)
+    have hbound := Finset.card_le_card hsub
+    have herase := Finset.card_le_card_sdiff_add_card (s := L (privateTriangleEdge i)) (t := {c})
+    rw [Finset.sdiff_singleton_eq_erase, Finset.card_singleton, hL] at herase
+    omega
+  exact survivor_color_of_cycle_palettes L c D A B hc
+    (fun h => Finset.notMem_erase c P (Finset.mem_sdiff.mp h).1)
+    (Finset.notMem_erase c (L 2)) (Finset.notMem_erase c (L 5))
+    hDA hDB hAB hDcard.ge hAcard.ge hBcard.ge hcore
+    ⟨fun a ha => (hAshape a ha).1, fun a ha => (hAshape a ha).2.1⟩
+    ⟨fun a ha => (hBshape a ha).1, fun a ha => (hBshape a ha).2.1⟩ htri
+
+end Supports
 
 end D5.S3.Combinatorics.Graph.Coloring.Knor
