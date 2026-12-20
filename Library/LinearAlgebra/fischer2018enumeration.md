@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/AlternatingSignArrays/fischer2018enumeration -->
+<!-- GID: D5/L/LinearAlgebra/fischer2018enumeration -->
 
 # Enumeration of alternating sign triangles using a constant term approach
 

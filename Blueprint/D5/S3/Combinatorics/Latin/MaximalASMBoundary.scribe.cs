@@ -8,11 +8,11 @@ internal sealed class MaximalASMBoundaryDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Latin/MaximalASMBoundary.";
     private static readonly LibraryNoteRef Fischer =
-        LibraryNoteRef.Create("D5/L/AlternatingSignArrays/fischer2018enumeration");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/fischer2018enumeration");
     private static readonly LibraryNoteRef Gangl =
-        LibraryNoteRef.Create("D5/L/AlternatingSignArrays/gangl2026alternating");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/gangl2026alternating");
     private static readonly LibraryNoteRef ABF =
-        LibraryNoteRef.Create("D5/L/AlternatingSignArrays/ayyerbehrendfischer2020extreme");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/ayyerbehrendfischer2020extreme");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Gangl's crop-and-rotate bijection preserves both weights on the maximal-boundary slice of Behrend's conjecture.",
