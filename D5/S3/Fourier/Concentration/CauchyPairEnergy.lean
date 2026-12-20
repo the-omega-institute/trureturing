@@ -66,7 +66,7 @@ private theorem sq_norm_integral_le_energy {u v : ℝ} (huv : u ≤ v) {f : ℝ 
     mul_comm] at hsquare
   exact hsquare
 
-private lemma cauchy_one_continuous (c : ℝ) : Continuous (cauchyPDFReal c 1) := by
+lemma cauchy_one_continuous (c : ℝ) : Continuous (cauchyPDFReal c 1) := by
   have hden : Continuous (fun x : ℝ => (x - c) ^ 2 + 1) := by fun_prop
   have hc : Continuous (fun _ : ℝ => Real.pi⁻¹) := continuous_const
   have hf := hc.mul (hden.inv₀ fun x => by positivity)
@@ -270,7 +270,7 @@ private lemma integrable_cauchy_pair (c d : ℝ) :
     (cauchy_one_continuous d).aestronglyMeasurable
     (Filter.Eventually.of_forall fun u => cauchy_one_norm_le d u)
 
-private lemma cauchy_pair_energy {J : Type*} (s : Finset J) (x : J → ℝ)
+lemma cauchy_pair_energy {J : Type*} (s : Finset J) (x : J → ℝ)
     (a : J → ℂ) :
     (∫ u : ℝ, ‖∑ i ∈ s, a i * (cauchyPDFReal (x i) 1 u : ℂ)‖ ^ 2) =
       (2 * Real.pi)⁻¹ * ∑ i ∈ s, ∑ j ∈ s, (a i * conj (a j)).re *

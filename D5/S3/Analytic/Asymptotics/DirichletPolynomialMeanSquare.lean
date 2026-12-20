@@ -36,7 +36,7 @@ private theorem continuous_phase (v : ℝ) : Continuous (phase v) := by
 theorem norm_phase (v t : ℝ) : ‖phase v t‖ = 1 := by
   simp [phase, Complex.norm_exp]
 
-private theorem phase_mul_conj (x y t : ℝ) :
+theorem phase_mul_conj (x y t : ℝ) :
     phase x t * star (phase y t) = phase (x - y) t := by
   change Complex.exp _ * (starRingEnd ℂ) (Complex.exp _) = Complex.exp _
   rw [← Complex.exp_conj, ← Complex.exp_add]
