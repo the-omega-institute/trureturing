@@ -1,4 +1,4 @@
-/-! GID: D5/S0/Computability/LogicalLutWiring
+/- GID: D5/S0/Computability/LogicalLutWiring
     generality: I
     mirror-B: none(waiver:implementation-specific-finite-wiring)
     mirror-E: none(waiver:implementation-specific-finite-wiring)
@@ -91,7 +91,18 @@ theorem logical_lut_init :
     table scalar = 0x82D7D7D77D282828 ∧
     (∀ m : Fin 64, selectLUT 0x82D7D7D77D282828 m = scalar m) ∧
     ((List.finRange 64).filter (selectLUT 0x82D7D7D77D282828)).length = 32 := by
-  decide +kernel
+  have h1 : topological firstCone := by
+    unfold topological
+    decide +kernel
+  have h2 : topological secondCone := by
+    unfold topological
+    decide +kernel
+  have h3 : (evaluate firstCone)[21]? = some 0x82D7D7D77D282828 := by decide +kernel
+  have h4 : (evaluate secondCone)[25]? = some 0x82D7D7D77D282828 := by decide +kernel
+  have h5 : table scalar = 0x82D7D7D77D282828 := by decide +kernel
+  have h6 : ∀ m : Fin 64, selectLUT 0x82D7D7D77D282828 m = scalar m := by decide +kernel
+  have h7 : ((List.finRange 64).filter (selectLUT 0x82D7D7D77D282828)).length = 32 := by decide +kernel
+  exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
 #print axioms logical_lut_init
 
