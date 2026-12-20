@@ -8,7 +8,7 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Combinatorics/belavadicameron2025kempe");
     private static readonly LibraryNoteRef Product =
-        LibraryNoteRef.Create("D5/L/Combinatorics/demeyer2025recolouring");
+        LibraryNoteRef.Create("D5/L/GraphColoring/demeyer2025recolouring");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Belavadi and Cameron's C4-free branch has three-colorable counterexamples for every palette slack at k = 3.",
