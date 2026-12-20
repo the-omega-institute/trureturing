@@ -61,27 +61,35 @@ private theorem rootMap_graph :
       rintro rfl
       exact hne (h.symm.trans T.parent_zero)
 
-theorem graph_isTree : T.graph.IsTree := by
-  rw [← T.rootMap_graph]
-  exact (CayleyParent.toTree 0 (rootMapCoordinates T)).prop
+theorem graph_connected : T.graph.Connected where
+  preconnected u v := (T.rootWalk u).reachable.trans (T.rootWalk v).reachable.symm
+  nonempty := ⟨0⟩
 
-theorem graph_connected : T.graph.Connected := T.graph_isTree.connected
+theorem graph_isTree : T.graph.IsTree := by
+  refine ⟨T.graph_connected, ?_⟩
+  rw [← T.rootMap_graph]
+  exact (CayleyParent.toTree 0 (rootMapCoordinates T)).prop.isAcyclic
+
+theorem graph_injective : Injective (graph : Tree n → SimpleGraph (Label n)) := by
+  intro A B h
+  apply rootMapCoordinates.injective
+  apply (CayleyParent.rootMapEquiv (0 : Label n)).symm.injective
+  exact Subtype.ext (A.rootMap_graph.trans (h.trans B.rootMap_graph.symm))
 
 /-- The parent-map carrier is equivalent to graph trees on the same labels,
 rooted at the same vertex 0. The forward map is the existing undirected graph. -/
 noncomputable def graphEquiv : Tree n ≃ {G : SimpleGraph (Label n) // G.IsTree} := by
   let e := rootMapCoordinates.trans (CayleyParent.rootMapEquiv (0 : Label n)).symm
-  have forward (T : Tree n) : e T = ⟨T.graph, T.graph_isTree⟩ :=
-    Subtype.ext T.rootMap_graph
+  have right_inv (G : {G : SimpleGraph (Label n) // G.IsTree}) :
+      (⟨(e.symm G).graph, (e.symm G).graph_isTree⟩ :
+        {G : SimpleGraph (Label n) // G.IsTree}) = G :=
+    (Subtype.ext (e.symm G).rootMap_graph).symm.trans (e.apply_symm_apply G)
   exact {
     toFun := fun T => ⟨T.graph, T.graph_isTree⟩
     invFun := e.symm
-    left_inv := fun T => (congrArg e.symm (forward T).symm).trans (e.symm_apply_apply T)
-    right_inv := fun G => (forward (e.symm G)).symm.trans (e.apply_symm_apply G) }
-
-theorem graph_injective : Injective (graph : Tree n → SimpleGraph (Label n)) := by
-  intro A B h
-  exact graphEquiv.injective (Subtype.ext h)
+    left_inv := fun T =>
+      graph_injective (congrArg Subtype.val (right_inv ⟨T.graph, T.graph_isTree⟩))
+    right_inv := right_inv }
 
 theorem mem_rootWalk_iff {x y : Label n} :
     y ∈ (T.rootWalk x).support ↔ Reaches T.parent x y := by
