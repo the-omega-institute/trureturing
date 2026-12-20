@@ -22,7 +22,7 @@ internal sealed class ChoiTracePreservingAffineDimensionDocument : IScribeDocume
                 "For each input matrix unit, the corresponding marginal entry is the trace of its image. The matrix units span the input matrix space, so their trace equations imply trace preservation for every input. Conversely, trace preservation implies those entrywise equations.",
                 DescribeRole.Theorem),
             Node("trace_preserving_choi_fiber", "Affine space of trace-preserving Hermitian Choi matrices", Combined(),
-                "Apply the fiber theorem at the identity. The identity marginal criterion identifies its elements with trace-preserving maps. Every Hermitian matrix in that fiber has a corresponding matrix map, by the explicit inverse Choi sum evaluated on matrix units.",
+                "Apply the fiber theorem at the identity. The identity marginal criterion identifies its elements with trace-preserving maps. The existing Choi equivalence reconstructs a map for every matrix in that fiber after swapping the input and output factors.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock.Describe Node(string name, string title, Formula statement, string proof,
@@ -40,20 +40,19 @@ internal sealed class ChoiTracePreservingAffineDimensionDocument : IScribeDocume
     private static Formula Some(Formula x, Formula type, Formula body) =>
         Seq(Exists, Sp, x, Colon, Sp, type, Comma, Sp, Par(body));
     private static Formula And(Formula a, Formula b) => new Formula.Logic(Par(a), FormulaLogicOperator.And, Par(b));
-    private static Formula Imp(Formula a, Formula b) => new Formula.Logic(Par(a), FormulaLogicOperator.Implies, Par(b));
-    private static Formula Card(Formula x) => Seq(Vert, Sp, x, Sp, Vert);
+    private static Formula Card(Formula x) => Call("card", x);
     private static Formula Sq(Formula x) => new Formula.Power(x, D(2));
 
     private static Formula OutputTrace()
     {
         Formula a = F.Id("a"), b = F.Id("b"), x = F.Id("X");
-        Formula finite = Call("Fintype", b);
         Formula domain = Call("HermitianMatrix", Seq(b, Sp, Times, Sp, a));
         Formula codomain = Call("HermitianMatrix", a);
         Formula body = And(new Formula.Relation(Call("hermitianOutputTrace", a, b),
                 FormulaRelationOperator.MemberOf, Call("RealLinearMaps", domain, codomain)),
             All(x, domain, Eq(Call("hermitianOutputTrace", a, b, x), Call("traceLeft", x))));
-        return All(a, Call("Type"), All(b, Call("Type"), Imp(finite, body)));
+        return All(a, Call("Type"), All(b, Call("Type"),
+            Brackets([Call("Fintype", b)], body)));
     }
 
     private static Formula Fiber()
@@ -69,24 +68,23 @@ internal sealed class ChoiTracePreservingAffineDimensionDocument : IScribeDocume
         Formula body = new Formula.Logic(rank, FormulaLogicOperator.And,
             Seq(Exists, Sp, origin, Colon, Sp, Call("HermitianMatrix", Seq(b, Sp, Times, Sp, a)), Comma, Sp,
                 new Formula.Logic(Eq(new Formula.Apply(T, [origin]), y), FormulaLogicOperator.And, translation)));
-        Formula finite = And(Call("Fintype", a), And(Call("Fintype", b), Call("Nonempty", b)));
         return All(a, Call("Type"), All(b, Call("Type"),
-            Imp(finite, All(y, Call("HermitianMatrix", a), body))));
+            Brackets([Call("Fintype", a), Call("Fintype", b), Call("Nonempty", b)],
+                All(y, Call("HermitianMatrix", a), body))));
     }
 
     private static Formula TracePreserving()
     {
         Formula a = F.Id("a"), b = F.Id("b"), f = F.Id("F"), x = F.Id("X");
         Formula mapType = Call("MatrixMap", a, b, Seq(Mathbb, Grp(F.Id("C"))));
-        Formula finite = And(Call("Fintype", a), And(Call("Fintype", b),
-            Call("DecidableEq", a)));
         Formula body = new Formula.Logic(
             Eq(Call("traceLeft", Call("Choi", f)), Call("identity", a)),
             FormulaLogicOperator.Iff,
             All(x, Call("Matrix", a, a, Seq(Mathbb, Grp(F.Id("C")))),
                 Eq(Call("trace", Call("apply", f, x)), Call("trace", x))));
         return All(a, Call("Type"), All(b, Call("Type"),
-            Imp(finite, All(f, mapType, body))));
+            Brackets([Call("Fintype", a), Call("Fintype", b), Call("DecidableEq", a)],
+                All(f, mapType, body))));
     }
 
     private static Formula Combined()
@@ -101,15 +99,25 @@ internal sealed class ChoiTracePreservingAffineDimensionDocument : IScribeDocume
         Formula rank = Eq(Call("dimReal", K), Seq(Sq(Par(Seq(Card(b), Card(a)))), Minus, Sq(Card(a))));
         Formula preserves = All(x, Call("Matrix", a, a, complex),
             Eq(Call("trace", Call("apply", f, x)), Call("trace", x)));
-        Formula source = new Formula.SetBuilder(Some(f, Call("MatrixMap", a, b, complex),
-            And(Eq(Call("Choi", f), Call("val", j)), preserves)), j, hermitian);
+        Formula source = Seq(OpenBrace, new Formula.Relation(j, FormulaRelationOperator.MemberOf, hermitian), Sp, Mid, Sp,
+            Some(f, Call("MatrixMap", a, b, complex),
+                And(Eq(Call("Choi", f), Call("val", j)), preserves)), CloseBrace);
         Formula target = Call("SetRange", LambdaOf(h, K, Seq(origin, Plus, Call("val", h))));
-        Formula finite = And(Call("Fintype", a), And(Call("Fintype", b),
-            And(Call("Nonempty", b), Call("DecidableEq", a))));
         return All(a, Call("Type"), All(b, Call("Type"),
-            Imp(finite, And(rank, Some(origin, hermitian, Eq(source, target))))));
+            Brackets([Call("Fintype", a), Call("Fintype", b), Call("Nonempty", b),
+                Call("DecidableEq", a)],
+                And(rank, Some(origin, hermitian, Eq(source, target))))));
     }
 
     private static Formula LambdaOf(Formula variable, Formula type, Formula body) =>
         Seq(LambdaLower, Sp, variable, Colon, Sp, type, Sp, Mapsto, Sp, Par(body));
+
+    private static Formula Brackets(IReadOnlyList<Formula> instances, Formula body)
+    {
+        var parts = new List<Formula>();
+        foreach (var instance in instances)
+            parts.AddRange([OpenBracket, instance, CloseBracket, Sp]);
+        parts.Add(body);
+        return Seq([.. parts]);
+    }
 }

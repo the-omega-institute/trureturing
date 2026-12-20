@@ -1,5 +1,5 @@
 /- GID: D5/S3/Quantum/QuantumChannels/ChoiTracePreservingAffineDimension
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Quantum/QuantumChannels/ChoiTracePreservingAffineDimension
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Entanglement.BipartiteSectorDecomposition
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.Matrix
+import D5.S3.QuantumChannels.DalySuperchannelMinimalExtension
 
 /-! The affine dimension of the trace constraint on Hermitian Choi matrices. -/
 
@@ -21,6 +22,7 @@ namespace ChoiTracePreservingAffineDimension
 open D5.S3.Quantum.Entanglement.BipartiteSectorDecomposition (hermitian_space_finrank)
 open D5.S3.Quantum.Measurement.BasisMeasurementProjection (HermitianSpace)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
+open D5.S3.QuantumChannels.DalySuperchannelMinimalExtension (choiEquiv)
 
 private theorem selfAdjoint_reindex_finrank (n : Type*) [Fintype n] :
     Module.finrank ℝ (selfAdjoint (Matrix n n ℂ)) = (Fintype.card n) ^ 2 := by
@@ -143,16 +145,10 @@ theorem trace_preserving_choi_fiber {a b : Type*} [Fintype a] [Fintype b] [Nonem
   · intro hJ
     let F : MatrixMap a b ℂ := MatrixMap.of_choi_matrix J.val
     have eq : F.choi_matrix = J.val := by
+      have reconstructed := (choiEquiv a b).apply_symm_apply
+        (J.val.submatrix Prod.swap Prod.swap)
       ext ⟨i, j⟩ ⟨k, l⟩
-      change (∑ u : a, ∑ v : a, (Matrix.single j l (1 : ℂ)) u v * J.val (i, u) (k, v)) = _
-      simp only [Matrix.single, Matrix.of_apply, ite_and, ite_mul, one_mul, zero_mul]
-      rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j)]
-      · rw [Finset.sum_eq_single_of_mem l (Finset.mem_univ l)]
-        · simp
-        · intro v _ hvl
-          simp [Ne.symm hvl]
-      · intro u _ huj
-        simp [Ne.symm huj]
+      exact congrArg (fun M : Matrix (a × b) (a × b) ℂ => M (j, i) (l, k)) reconstructed
     refine ⟨F, eq, (choi_partial_trace_eq_one_iff F).mp ?_⟩
     rw [eq]
     exact congrArg Subtype.val hJ

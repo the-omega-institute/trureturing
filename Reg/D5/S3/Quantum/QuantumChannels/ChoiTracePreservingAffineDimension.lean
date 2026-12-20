@@ -379,4 +379,3 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
   options := #[]
 
 end Reg.D5.S3.Quantum.QuantumChannels.ChoiTracePreservingAffineDimension.MapFiber
-
