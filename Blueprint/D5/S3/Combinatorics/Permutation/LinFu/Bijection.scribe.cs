@@ -30,6 +30,8 @@ internal sealed class LinFuBijectionDocument : IScribeDocumentDefinition
                     Paragraph(Text("The permutation records are strict right minima, strict left minima and strict right maxima. Ascents use adjacent positions. On the sequence side, zero counts zeros, max counts zero-based positions with e[i] = i, rmin counts positions strictly smaller than every entry to their right, and rep counts positions whose value appeared earlier.")),
                     Paragraph(Text("The common tree readouts are root degree, depth of the largest label, the threshold-zero weighted count C, and one less than the number of leaves. The fourth readout is zero for the singleton root. The zero-threshold argument also gives zero right minima for the empty sequence. Transport along the equivalence gives equality of the joint distributions.")),
                     Paragraph(Text("Lin and Fu pose the joint equidistribution in §4, p. 11 of arXiv:2003.11813v1. Beaton and Britt restate it as Conjecture 1.4. Their Theorem 1.6 gives the projection to right minima, left minima and ascents on the permutation side. The weighted tree count supplies the right-maxima and sequence-right-minima comparison in the equivalence above."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lin-fu-2021-four-statistic-bijection"), ResolutionKind.Proved))),
         []));
 }

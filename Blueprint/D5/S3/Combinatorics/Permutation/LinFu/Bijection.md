@@ -28,6 +28,10 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/Bijection.linFu_conjectur
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/LinFu/Bijection.linFu_conjecture_4_2` (`✓ std3`). ∎
 
+*Resolves.* `Problems/lin-fu-2021-four-statistic-bijection` (proved) by `D5/S3/Combinatorics/Permutation/LinFu/Bijection.linFu_conjecture_4_2`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lin-fu-2021-four-statistic-bijection","declaration_gid":"D5/S3/Combinatorics/Permutation/LinFu/Bijection.linFu_conjecture_4_2","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zhicong Lin, Shishuo Fu (2021). *On 120-avoiding inversion and ascent sequences*. DOI: [10.1016/j.ejc.2020.103282](https://doi.org/10.1016/j.ejc.2020.103282). URL: <https://arxiv.org/html/2003.11813v1#S4.Thmtheorem2>.
