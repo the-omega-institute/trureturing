@@ -20,31 +20,29 @@ universe u
 private abbrev TestField := ULift.{u} ℚ
 
 private abbrev degreeSignature :=
-  signature Unit (fun _ => ℕ) (fun _ => Prop)
+  signature Unit (fun _ => ℕ) (fun _ => ℕ)
 
 private def degreeActual : Realization degreeSignature :=
-  realize degreeSignature (fun _ _ d => 0 < d) (fun e => nomatch e)
+  realize degreeSignature (fun _ _ d => d) (fun e => nomatch e)
 
 private def degreeRejected : Realization degreeSignature :=
-  realize degreeSignature (fun _ _ _ => True) (fun e => nomatch e)
+  realize degreeSignature (fun _ _ _ => 1) (fun e => nomatch e)
 
 private abbrev localityArena : Arena where
   signature := degreeSignature
   Law R := ∀ {B : Type u} [CommRing B] [IsLocalRing B] {d : ℕ},
-    R.readout () () d → IsLocalRing (Truncated B d)
+    0 < R.readout () () d → IsLocalRing (Truncated B d)
 
 private theorem locality_rejected : ¬ localityArena.{u}.Law degreeRejected := by
   intro law
-  let := law (B := TestField.{u}) (d := 0) True.intro
+  let := law (B := TestField.{u}) (d := 0) Nat.one_pos
   exact (one_ne_zero : (1 : Truncated TestField.{u} 0) ≠ 0)
     (Ideal.Quotient.eq_zero_iff_mem.mpr (by simp [powerIdeal]))
 
 private theorem degree_dependence : ObservationalDependence degreeSignature degreeActual := by
   intro _
   refine ⟨(), 0, 1, ?_⟩
-  change (0 < (0 : ℕ)) ≠ (0 < (1 : ℕ))
-  intro h
-  exact Nat.lt_irrefl _ (h.symm ▸ Nat.one_pos)
+  simp [degreeActual, realize]
 
 def localitySource : Registration localityArena.{u} (type_of% @isLocalRing.{u}) where
   actual := degreeActual
@@ -161,7 +159,7 @@ def localityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source localityArena ⟨localitySource⟩
   correspondence := {stage := .evidence, objectStage := .evidence}
   bundleNonempty := .absent
-  readout := some (realize degreeSignature (fun _ _ d => 0 < d) (fun e => nomatch e))
+  readout := some (realize degreeSignature (fun _ _ d => d) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -171,7 +169,7 @@ def localityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "domain"]
+      path := #["body", "body", "body", "body", "domain", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none

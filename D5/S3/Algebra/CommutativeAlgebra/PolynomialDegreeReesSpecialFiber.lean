@@ -47,6 +47,14 @@ The second variable is the Rees parameter. -/
     (Polynomial.C.comp ((Ideal.Quotient.mk I).comp Polynomial.C))
     ![Polynomial.C (Ideal.Quotient.mk I X) * X, X]
 
+private lemma presentation_X_zero (I : Ideal S[X]) :
+    presentation I (MvPolynomial.X 0) = C (Ideal.Quotient.mk I X) * X := by
+  simp [presentation]
+
+private lemma presentation_C (I : Ideal S[X]) (a : S) :
+    presentation I (MvPolynomial.C a) = C (Ideal.Quotient.mk I (C a)) := by
+  simp [presentation]
+
 private lemma specializeOne_monomial (d : Fin 2 →₀ ℕ) (a : S) :
     specializeOne (MvPolynomial.monomial d a) = monomial (d 0) a := by
   simp [specializeOne, MvPolynomial.aeval_monomial, Finsupp.prod_fintype,
@@ -82,8 +90,12 @@ private lemma specializeZero_homogenize (p : S[X]) (n : ℕ) :
 private lemma presentation_monomial (I : Ideal S[X]) (d : Fin 2 →₀ ℕ) (a : S) :
     presentation I (MvPolynomial.monomial d a) =
       C (Ideal.Quotient.mk I (monomial (d 0) a)) * X ^ (d 0 + d 1) := by
-  simp [presentation, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype,
-    Fin.prod_univ_two, pow_add, ← C_mul_X_pow_eq_monomial, mul_pow, mul_assoc]
+  rw [MvPolynomial.monomial_eq, map_mul, presentation_C, Finsupp.prod_fintype, map_prod]
+  · have hparameter : presentation I (MvPolynomial.X 1) = X := by simp [presentation]
+    simp [Fin.prod_univ_two, presentation_X_zero, hparameter, pow_add, mul_assoc,
+      ← C_mul_X_pow_eq_monomial,
+      mul_pow (C (Ideal.Quotient.mk I (X : S[X]))) (X : (S[X] ⧸ I)[X]) (d 0)]
+  · exact fun _ => pow_zero _
 
 private lemma presentation_homogeneous (I : Ideal S[X]) {q : P} {n : ℕ}
     (hq : q.IsHomogeneous n) :
