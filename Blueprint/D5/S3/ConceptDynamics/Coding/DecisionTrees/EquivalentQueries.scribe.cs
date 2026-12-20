@@ -6,6 +6,9 @@ internal sealed class EquivalentQueriesDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/ConceptDynamics/Coding/DecisionTrees/EquivalentQueries.";
 
+    private static readonly LibraryNoteRef RankingSource =
+        LibraryNoteRef.Create("D5/L/Computability/klimoskucera2015experiments");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Adaptive continuation invariance under equivalent Boolean experiments.",
         H("Equivalent Boolean Queries in Adaptive Experiments"),
@@ -47,15 +50,17 @@ internal sealed class EquivalentQueriesDocument : IScribeDocumentDefinition
                 "The original least minimizer is the least member of its own class, so it is retained. In the converse "
                 + "direction compare any available query with the least member of its class, whose score is equal and whose "
                 + "tie order is no later. The result applies to a lexicographic score of worst child impurity and then worst "
-                + "child size, since both components depend only on the unordered pair of child sets."))));
+                + "child size, since both components depend only on the unordered pair of child sets.",
+                AssessedProvenance.FromLiterature(RankingSource)))));
 
     private static DocumentBlock Definition(string id, string name, string title, string statement) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(statement))), DescribeRole.Definition);
 
-    private static DocumentBlock Theorem(string id, string name, string title, string statement, string proof) =>
+    private static DocumentBlock Theorem(string id, string name, string title, string statement, string proof,
+        AssessedProvenance? source = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            StatementSource.WithoutFormula(), source ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(statement)), Paragraph(Text(proof))), DescribeRole.Theorem);
 }
