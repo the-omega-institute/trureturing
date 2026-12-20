@@ -70,7 +70,8 @@ private lemma mem_cleared_of_mem {I : Ideal S[X]} {p : (S[X] ⧸ I)[X]}
 private lemma C_mem_cleared (I : Ideal S[X]) (a : S[X] ⧸ I) : C a ∈ cleared I := by
   have hX : C (Ideal.Quotient.mk I X) ∈ cleared I := by
     refine ⟨1, MvPolynomial.X 0, ?_⟩
-    simp [presentation, mul_comm]
+    rw [pow_one, mul_comm X]
+    simp [presentation]
   obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective a
   induction f using Polynomial.induction_on' with
   | add p q hp hq =>
