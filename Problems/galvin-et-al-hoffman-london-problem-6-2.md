@@ -1,6 +1,6 @@
 ---
 slug: galvin-et-al-hoffman-london-problem-6-2
-bibkey: galvin2026hoffmanlondon
+bibkey: galvin2025hoffmanlondon
 doi: 10.48550/arXiv.2512.23828
 url: https://arxiv.org/abs/2512.23828v1
 triage: theorem
@@ -21,7 +21,7 @@ $$
 \quad\text{for every }n\ge\beta?
 $$
 
-Here $P_n$ is the path on $n$ vertices and $\mathcal T_n$ is the family of trees of order $n$. The formal witness is finite and loopless, so it is a target under the paper's convention, which permits loops. [Problem 6.2, PDF p. 30](https://arxiv.org/pdf/2512.23828v1#page=30) · [Library note](../Library/Combinatorics/galvin2026hoffmanlondon.md)
+Here $P_n$ is the path on $n$ vertices and $\mathcal T_n$ is the family of trees of order $n$. The formal witness is finite and loopless, so it is a target under the paper's convention, which permits loops. [Problem 6.2, PDF p. 30](https://arxiv.org/pdf/2512.23828v1#page=30) · [Library note](../Library/Combinatorics/galvin2025hoffmanlondon.md)
 
 ## Motivation
 

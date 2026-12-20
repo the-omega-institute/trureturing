@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HoffmanLondon;
 internal sealed class PathFourExtremalDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2026hoffmanlondon");
+        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2025hoffmanlondon");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Among trees of each finite order, the path uniquely minimizes the number of homomorphisms to the four-vertex path.",

@@ -240,38 +240,35 @@ theorem problem62Target_count {V : Type*} [Finite V] {G : SimpleGraph V}
   rw [problem62Target, homCount_sum hG, homCount_copies hG, homCount_blowup]
   simp only [Nat.card_fin]
 
-/-- The exact order-seven excess over the attached-leaf tree. -/
-theorem problem62Target_seven_gap :
-    homCount (pathGraph 7) problem62Target =
-      homCount attachedLeaf problem62Target + 1334066 * problem62Scale ^ 7 := by
-  have hPB : homCount (pathGraph 7) B = 13953510522 := by
-    rw [path_seven_count]
-    simp_rw [b_arm_card]
-    rw [b_vertex_sum]
-    decide
-  have hEB : homCount attachedLeaf B = 13953243708 := by
-    rw [attached_leaf_count]
-    simp_rw [b_arm_card]
-    rw [b_vertex_sum (fun d => bArms 2 d * (bArms 3 d * bArms 1 d))]
-    decide
-  have hP4 : homCount (pathGraph 7) (pathGraph 4) = 68 := by
-    rw [path_seven_count]
-    simp_rw [p4_arm_card]
-    rw [p4_vertex_sum]
-    decide
-  have hE4 : homCount attachedLeaf (pathGraph 4) = 72 := by
-    rw [attached_leaf_count]
-    simp_rw [p4_arm_card]
-    rw [p4_vertex_sum (fun d => p4Arms 2 d * (p4Arms 3 d * p4Arms 1 d))]
-    decide
-  rw [problem62Target_count (connected_pathGraph_add_one 6),
-    problem62Target_count attachedLeaf_isTree.connected, Nat.card_fin,
-    hPB, hEB, hP4, hE4]
-  norm_num [problem62Copies, problem62Scale]
-
 theorem problem62Target_seven_violation :
     homCount attachedLeaf problem62Target < homCount (pathGraph 7) problem62Target := by
-  rw [problem62Target_seven_gap]
+  have gap : homCount (pathGraph 7) problem62Target =
+      homCount attachedLeaf problem62Target + 1334066 * problem62Scale ^ 7 := by
+    have hPB : homCount (pathGraph 7) B = 13953510522 := by
+      rw [path_seven_count]
+      simp_rw [b_arm_card]
+      rw [b_vertex_sum]
+      decide
+    have hEB : homCount attachedLeaf B = 13953243708 := by
+      rw [attached_leaf_count]
+      simp_rw [b_arm_card]
+      rw [b_vertex_sum (fun d => bArms 2 d * (bArms 3 d * bArms 1 d))]
+      decide
+    have hP4 : homCount (pathGraph 7) (pathGraph 4) = 68 := by
+      rw [path_seven_count]
+      simp_rw [p4_arm_card]
+      rw [p4_vertex_sum]
+      decide
+    have hE4 : homCount attachedLeaf (pathGraph 4) = 72 := by
+      rw [attached_leaf_count]
+      simp_rw [p4_arm_card]
+      rw [p4_vertex_sum (fun d => p4Arms 2 d * (p4Arms 3 d * p4Arms 1 d))]
+      decide
+    rw [problem62Target_count (connected_pathGraph_add_one 6),
+      problem62Target_count attachedLeaf_isTree.connected, Nat.card_fin,
+      hPB, hEB, hP4, hE4]
+    norm_num [problem62Copies, problem62Scale]
+  rw [gap]
   exact Nat.lt_add_of_pos_right (by decide)
 
 /-- At the cutoff, one additional map into the four-vertex path outweighs the

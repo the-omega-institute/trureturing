@@ -9,7 +9,7 @@ internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Combinatorics/Graph/HoffmanLondon/Problem62Assembly.";
     private const string ProblemSlug = "galvin-et-al-hoffman-london-problem-6-2";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2026hoffmanlondon");
+        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2025hoffmanlondon");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A single finite target gives a strict order-seven violation and path minimization at every order from 115 onward.",
@@ -30,19 +30,14 @@ internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For a connected finite source, the two summands contribute M times the count into B and t raised to the source order times the count into the four-vertex path."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("hoffman-london-eventual-seven-gap"),
-                DeclarationHandle.Create(Module + "problem62Target_seven_gap"),
-                H("The order-seven gap"), StatementSource.FromAuthor(Disp(SevenGap())),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("For B, the depth-class neighbor matrix has rows (0, 27, 0, 0), (1, 0, 9, 0), (0, 1, 0, 81) and (0, 0, 1, 0). For the four-vertex path, the endpoint and interior classes give rows (0, 1) and (1, 1). Apply each matrix to the all-ones vector to count rooted arms. The source path uses a single six-edge arm. The attached-leaf tree uses the product of the counts for arms of lengths two, three and one. Sum over root images with the corresponding class sizes.")),
-                    Paragraph(Text("The two counts into B are 13953510522 for the path and 13953243708 for the attached-leaf tree. The counts into the four-vertex path are 68 and 72, respectively. The difference is 266814M − 4t⁷ = 1334066t⁷."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("hoffman-london-eventual-seven-violation"),
                 DeclarationHandle.Create(Module + "problem62Target_seven_violation"),
                 H("The path fails to minimize at order seven"), StatementSource.FromAuthor(Disp(Compare(Count(F.Id("attachedLeaf")), FormulaRelationOperator.LessThan, Count(Path(D(7)))))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The competing tree attaches one leaf to the third vertex of the six-vertex path."))),
+                Blocks(
+                    Paragraph(Text("The competing tree attaches one leaf to the third vertex of the six-vertex path.")),
+                    Paragraph(Text("For B, the depth-class neighbor matrix has rows (0, 27, 0, 0), (1, 0, 9, 0), (0, 1, 0, 81) and (0, 0, 1, 0). For the four-vertex path, the endpoint and interior classes give rows (0, 1) and (1, 1). Apply each matrix to the all-ones vector to count rooted arms. The source path uses a single six-edge arm. The attached-leaf tree uses the product of the counts for arms of lengths two, three and one. Sum over root images with the corresponding class sizes.")),
+                    Paragraph(Text("The two counts into B are 13953510522 for the path and 13953243708 for the attached-leaf tree. The counts into the four-vertex path are 68 and 72, respectively. The difference is 266814M − 4t⁷ = 1334066t⁷."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("hoffman-london-eventual-path-minimization"),
                 DeclarationHandle.Create(Module + "problem62Target_eventual"),
@@ -97,11 +92,6 @@ internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
                 Bind(FormulaQuantifier.ForAll, "G", Call("SimpleGraph", v),
                     Implies(Call("Connected", g), law))));
     }
-
-    private static Formula SevenGap() =>
-        Compare(Count(Path(D(7))), FormulaRelationOperator.Equal,
-            new Formula.Binary(Count(F.Id("attachedLeaf")), FormulaBinaryOperator.Add,
-                Multiply(D(1, 3, 3, 4, 0, 6, 6), new Formula.Power(F.Id("problem62Scale"), D(7)))));
 
     private static Formula Eventual(Formula target, Formula cutoff)
     {
