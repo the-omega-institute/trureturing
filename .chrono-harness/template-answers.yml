@@ -6,39 +6,39 @@ check_os: ubuntu-24.04
 dependabot_auto_merge: true
 dependabot_compatible_only: false
 dependabot_updates:
--   directory: /
+  - directory: /
     groups:
         github-actions:
             exclude-patterns:
-            - chrono-harness/*
+              - chrono-harness/*
             patterns:
-            - '*'
+              - '*'
     package-ecosystem: github-actions
     schedule:
         interval: daily
 dev_branch: dev
 features:
-- cache
-- ci
-- diagnostics
-- distribution
-- harness
-- host-bootstrap
-- host-release
-- inputs
-- instructions
-- judge-ci
-- judge-cost
-- judge-filemap
-- judge-mixed
-- judge-projects
-- registration
-- judge-routes
-- judge-workflow
-- pr
-- test-git
-- worktree
-- verus
+  - cache
+  - ci
+  - diagnostics
+  - distribution
+  - harness
+  - host-bootstrap
+  - host-release
+  - inputs
+  - instructions
+  - judge-ci
+  - judge-cost
+  - judge-filemap
+  - judge-mixed
+  - judge-projects
+  - registration
+  - judge-routes
+  - judge-workflow
+  - pr
+  - test-git
+  - worktree
+  - verus
 generate_check: true
 github_templates: true
 language: zh-CN
