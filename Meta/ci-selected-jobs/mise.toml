@@ -16,4 +16,4 @@ url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.
 checksum = "sha256:93030fd41f0e0538bb072669447c7eba86d23e3f556eaaa17219734eb7e3fe4f"
 
 [env]
-CHRONO_JOB_POLICY = '{"detector":"detect","identity_output":"unit","required":["chrono-filemap"],"prerequisites":{"source":{"unit":"current","outputs":{"source_status":"accepted","continuation":"true"}}}}'
+CHRONO_JOB_POLICY = '{"detector":"detect","identity_output":"unit","required":["chrono-filemap","rust-verification"],"prerequisites":{"source":{"unit":"current","outputs":{"source_status":"accepted","continuation":"true"}}}}'
