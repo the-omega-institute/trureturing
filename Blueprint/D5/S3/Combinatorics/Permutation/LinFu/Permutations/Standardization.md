@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/Permutations/Standardizat
 
 *Commentary.*
 
-Replace each given label by its rank and retain the sorted alphabet for the inverse. This preserves the four order comparisons and every position in a forbidden 23-1-4 occurrence.
+Replace each given label by its rank and retain the sorted alphabet for the inverse. This preserves the three strict comparisons among the four values of a forbidden 23-1-4 occurrence and keeps their index positions.
 
 ## References
 

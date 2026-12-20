@@ -12,7 +12,7 @@ internal sealed class LinFuPermutationsStandardizationDocument : IScribeDocument
                 DeclarationHandle.Create("D5/S3/Combinatorics/Permutation/LinFu/Permutations/Standardization.avoid_standardize_iff"),
                 H("Avoidance under standardization"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Replace each given label by its rank and retain the sorted alphabet for the inverse. This preserves the four order comparisons and every position in a forbidden 23-1-4 occurrence."))),
+                Blocks(Paragraph(Text("Replace each given label by its rank and retain the sorted alphabet for the inverse. This preserves the three strict comparisons among the four values of a forbidden 23-1-4 occurrence and keeps their index positions."))),
                 DescribeRole.Theorem)),
         []));
 }

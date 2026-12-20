@@ -12,7 +12,7 @@ internal sealed class LinFuCallanThresholdCorrectionDocument : IScribeDocumentDe
                 DeclarationHandle.Create("D5/S3/Combinatorics/Permutation/LinFu/Callan/ThresholdCorrection.correction_stat"),
                 H("The weighted threshold identity"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Move the eligible leaf run, rotate the unary mask and exchange the initial root-width cases. The corrected word has the D statistic of the original C statistic at the same threshold. The inverse recovers the initial root width and the moved leaf run."))),
+                Blocks(Paragraph(Text("At positive threshold, the correction moves the eligible leaf run, rotates the unary mask and exchanges the initial root-width cases on the specified threshold source. The corrected D count equals the original C count at the same threshold. The inverse recovers the initial root width and the moved leaf run. At threshold zero the correction is the identity, and the count identity holds for nonempty legal words."))),
                 DescribeRole.Theorem)),
         []));
 }

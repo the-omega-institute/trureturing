@@ -12,7 +12,7 @@ internal sealed class LinFuInversionSequencesAvoidanceDocument : IScribeDocument
                 DeclarationHandle.Create("D5/S3/Combinatorics/Permutation/LinFu/InversionSequences/Avoidance.valid_cons_iff"),
                 H("Left deletion in a 110 avoider"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An inversion sequence has an entry below its one-based position and no sublist [a,a,b] with b < a. Its first entry is zero. After deleting that entry and reducing positive values by one, the remaining exact obstruction is the binary sublist [1,1,0] in the low entries."))),
+                Blocks(Paragraph(Text("An inversion sequence has each entry below its one-based position. A 110 avoider also has no sublist [a,a,b] with b < a. A nonempty word is a valid 110-avoiding inversion sequence exactly when its first entry is zero, its collapsed tail is valid, and the entries at most one in the original tail have no sublist [1,1,0]. Collapsing reduces positive entries by one."))),
                 DescribeRole.Theorem)),
         []));
 }

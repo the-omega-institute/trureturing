@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Permutation.LinFu
 
-/-- The entries satisfying the specified strict comparison with every entry to their right. -/
+/-- The entries satisfying the supplied Boolean comparison against every later entry. -/
 def rightRecords (cmp : ℕ → ℕ → Bool) : List ℕ → List ℕ
   | [] => []
   | x :: xs => if xs.all (cmp x) then x :: rightRecords cmp xs else rightRecords cmp xs

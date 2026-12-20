@@ -120,7 +120,7 @@ theorem scheduleWeight_congr {p q : Nat → Bool} {xs : List (Nat × Op)}
     rw [ih (fun e he => h e (by simp [he]))]
 
 /-- Branch weights add on concatenated forests. A first-slot unary step in
-the second forest counts globally exactly once the first forest is exhausted. -/
+the second forest counts globally when the first forest is exhausted and its label passes `p`. -/
 theorem ScheduledRun.weight_append (p : Nat → Bool)
     {zs : List (Nat × Op)} {us vs : List Tree} {xs ys : List (Nat × Op)}
     (rt : ScheduledRun (us ++ vs) zs) (ru : ScheduledRun us xs) (rv : ScheduledRun vs ys)

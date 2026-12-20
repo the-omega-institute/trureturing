@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/Callan/TreeReadouts.strea
 
 *Commentary.*
 
-The label of a leaf is recovered at the step retiring its slot. The increasing chain determined by the rightmost active slot gives the rightmost path and hence the depth and parent of the largest label.
+At positive order, a leaf label is recovered at the step retiring its slot. The increasing chain along the rightmost branch gives the depth and parent of the largest label. At order zero the root is the only leaf, has label zero and has no parent.
 
 ## References
 

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/Callan/ThresholdCorrectio
 
 *Commentary.*
 
-Move the eligible leaf run, rotate the unary mask and exchange the initial root-width cases. The corrected word has the D statistic of the original C statistic at the same threshold. The inverse recovers the initial root width and the moved leaf run.
+At positive threshold, the correction moves the eligible leaf run, rotates the unary mask and exchanges the initial root-width cases on the specified threshold source. The corrected D count equals the original C count at the same threshold. The inverse recovers the initial root width and the moved leaf run. At threshold zero the correction is the identity, and the count identity holds for nonempty legal words.
 
 ## References
 

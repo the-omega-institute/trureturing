@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/Callan/ProductStatistics.
 
 *Commentary.*
 
-For a positive right-permutation factor, graft the two rank-relabeled trees. The global C count at threshold h is the sum of the D count in the corrected factor and the C count in the other factor, at their respective local cut ranks.
+Relabel the two factor trees along their sorted label lists and graft them to obtain T. If the retained factor has positive size and h is at most the first leaf label of T, the global C count at h equals the D count of the retained factor at the number of its nonroot labels below h, plus the C count of the detached factor at the number of its labels at most the last retained label.
 
 ## References
 

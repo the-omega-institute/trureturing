@@ -34,7 +34,7 @@ abbrev Internal (a : Op) : Prop := 0 < a.degree
 def Fits (w : Int) (a : Op) : Prop :=
   1 ≤ a.slot ∧ (a.slot : Int) ≤ w ∧ (a.degree = 0 → a.slot = 1)
 
-/-- Signed change in the number of active slots. -/
+/-- The number of active slots after replacing the chosen slot by its children. -/
 def next (w : Int) (a : Op) : Int := w + (a.degree : Int) - 1
 
 def width : Int → List Op → Int

@@ -73,7 +73,7 @@ private theorem streamToTree_leafLabels {n : Nat} (x : Streams n) :
   · rfl
   · exact hr.leafTrace_eq.symm
 
-/-- The first leaf in plane order, which is also the minimum leaf label. -/
+/-- The label of the first leaf in plane order. -/
 def Tree.firstLeaf (t : Tree) : Nat := t.leafLabels.head?.getD 0
 
 theorem streamToTree_firstLeaf {n : Nat} (x : Streams n) :

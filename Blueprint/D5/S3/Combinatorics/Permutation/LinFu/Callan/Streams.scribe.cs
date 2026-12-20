@@ -12,7 +12,7 @@ internal sealed class LinFuCallanStreamsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/Permutation/LinFu/Callan/Streams.Legal"),
                 H("Legal expansion words"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An operation replaces one active slot by its ordered children. Its slot and degree must fit the current width. A legal word starts with the root degree and ends with width zero. The slack at a step is the number of active positions beyond its chosen slot."))),
+                Blocks(Paragraph(Text("An operation replaces one active slot by its ordered children. The chosen slot lies between one and the current width, and a leaf operation uses the first slot. A legal word starts with the root degree and ends with width zero. At an internal operation the slack is the current width minus the chosen slot."))),
                 DescribeRole.Definition)),
         []));
 }

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/LinFu/Callan/UnaryMask.rotateMa
 
 *Commentary.*
 
-Mark the expansions that insert one child in the first slot. Removing these degree-neutral steps leaves the same width evolution on the unmarked operations. Rotate the mask and place the marked steps back into the legal trace.
+On a trace of internal operations starting with positive width, mark the expansions that insert one child in the first slot. Removing these degree-neutral steps leaves the same width evolution on the unmarked operations. Rotating the mask and reinserting the marked steps preserves legality on this segment.
 
 ## References
 
