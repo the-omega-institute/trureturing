@@ -13,7 +13,6 @@ public import Mathlib.RingTheory.Polynomial.UniqueFactorization
 public import Mathlib.GroupTheory.MonoidLocalization.UniqueFactorization
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Data.Rat.Encodable
 
 /-! Polynomial localizations preserving a comaximal pair with no unit multiplier. -/
 
@@ -35,7 +34,9 @@ structure Obstruction {R : Type*} [CommRing R] (a b : R) : Prop where
 
 variable {R : Type*} [CommRing R] [IsDomain R]
 
-theorem polynomial_obstruction : Obstruction (X : ℚ[X]) (X ^ 2 + 1) := by
+/-- The variable and its square plus one form an obstructing pair over any domain. -/
+theorem polynomial_obstruction (A : Type*) [CommRing A] [IsDomain A] :
+    Obstruction (X : A[X]) (X ^ 2 + 1) := by
   refine ⟨⟨-X, 1, by ring⟩, irreducible_X.not_isUnit, ?_, ?_⟩
   · intro hb
     have hdeg := natDegree_eq_zero_of_isUnit hb
@@ -44,7 +45,7 @@ theorem polynomial_obstruction : Obstruction (X : ℚ[X]) (X ^ 2 + 1) := by
   · intro u hu h
     obtain ⟨u, hu, rfl⟩ := Polynomial.isUnit_iff.mp hu
     obtain ⟨v, _, hv⟩ := Polynomial.isUnit_iff.mp h
-    have h₂ := congrArg (fun p : ℚ[X] => p.coeff 2) hv
+    have h₂ := congrArg (fun p : A[X] => p.coeff 2) hv
     simp [coeff_add, add_mul, coeff_X_pow] at h₂
     exact hu.ne_zero (by simpa [coeff_X] using h₂.symm)
 
