@@ -204,28 +204,19 @@ private theorem weighted_integrand (b : ℝ) (N : ℕ) (a : ℕ → ℂ) (t : �
   have hprod :
       (K b t : ℂ) * (polynomial N a t * conj (polynomial N a t)) =
         ∑ m ∈ S, ∑ n ∈ S, kernelTerm b a m n t := by
-    unfold polynomial
-    change (K b t : ℂ) * ((∑ m ∈ S, a m * phase (-Real.log (m : ℝ)) t) *
-      conj (∑ n ∈ S, a n * phase (-Real.log (n : ℝ)) t)) = _
-    rw [map_sum, Finset.sum_mul, Finset.mul_sum]
+    change (K b t : ℂ) * (polynomial N a t * star (polynomial N a t)) = _
+    rw [polynomial_mul_conj]
+    change (K b t : ℂ) *
+      (∑ m ∈ S, ∑ n ∈ S, a m * star (a n) * phase (Real.log n - Real.log m) t) = _
+    simp only [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro m _
-    rw [Finset.mul_sum, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro n _
-    simp only [map_mul]
-    unfold kernelTerm
-    calc
-      _ = (a m * conj (a n)) * ((K b t : ℂ) *
-            (phase (-Real.log (m : ℝ)) t * conj (phase (-Real.log (n : ℝ)) t))) := by ring
-      _ = _ := by
-        have hphase := phase_mul_conj (-Real.log (m : ℝ)) (-Real.log (n : ℝ)) t
-        change phase _ _ * conj (phase _ _) = _ at hphase
-        rw [hphase]
-        have hgap : -Real.log (m : ℝ) - -Real.log (n : ℝ) = -logGap m n := by
-          unfold logGap
-          ring
-        rw [hgap]
+    unfold kernelTerm logGap
+    rw [show Real.log n - Real.log m = -(Real.log m - Real.log n) by ring]
+    change (K b t : ℂ) * (a m * conj (a n) * _) = _
+    ring
   rw [← hprod, Complex.mul_conj']
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
   rw [← Complex.ofReal_pow, Complex.ofReal_re]
