@@ -6,7 +6,7 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/belavadicameron2025kempe");
+        LibraryNoteRef.Create("D5/L/AdjacencyProduct/belavadicameron2025kempe");
     private static readonly LibraryNoteRef Product =
         LibraryNoteRef.Create("D5/L/AdjacencyProduct/demeyer2025recolouring");
 

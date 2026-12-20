@@ -6,7 +6,7 @@ internal sealed class SwapsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Kempe/Swaps.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/belavadicameron2025kempe");
+        LibraryNoteRef.Create("D5/L/AdjacencyProduct/belavadicameron2025kempe");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Connected two-color subgraphs confine Kempe moves to global color permutations.",
