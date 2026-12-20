@@ -146,7 +146,7 @@ private theorem left_necessary (μ : Measure ℝ) [IsFiniteMeasure μ]
     exact le_iInf fun a => (ENNReal.ofReal_le_iff_le_toReal (measure_ne_top μ _)).mpr (hnear a)
   exact (ENNReal.ofReal_le_iff_le_toReal (measure_ne_top μ _)).mp hmass
 
-private theorem band_minimizer_iff (μ : Measure ℝ) [IsFiniteMeasure μ]
+theorem band_minimizer_iff (μ : Measure ℝ) [IsFiniteMeasure μ]
     (hm : Integrable (fun w : ℝ => w) μ) {l r b q : ℝ} (hq : q ∈ Icc l r) :
     IsMinOn (fun t => μ.stopLoss t + b*t) (Icc l r) q ↔
       (q = r ∨ μ.real (Ioi q) ≤ b) ∧ (q = l ∨ b ≤ μ.real (Ici q)) := by
