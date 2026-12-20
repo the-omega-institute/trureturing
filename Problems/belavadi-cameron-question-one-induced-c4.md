@@ -48,7 +48,7 @@ partition obstruction. Their Lemma 3 and Corollary 1 on page 3 already
 settle zero slack for induced-C₄-free graphs.
 [Theorem 4(ii) proof](https://arxiv.org/html/2502.10147v1#S3.SS3)
 · [Belavadi and Cameron, page 3](https://arxiv.org/pdf/2512.00695v1#page=3)
-· [Library note](../Library/GraphColoring/demeyer2025recolouring.md)
+· [Library note](../Library/AdjacencyProduct/demeyer2025recolouring.md)
 
 For $m\ge 4$, the base product contains an induced four-cycle formed
 from two distinct rows with two disjoint pairs of columns.

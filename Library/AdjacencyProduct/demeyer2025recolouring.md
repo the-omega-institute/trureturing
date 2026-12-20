@@ -18,7 +18,8 @@ triage: anchor
 Section 1.1 describes frozen colorings in terms of connected two-color
 restrictions and the resulting invariant color partition. Section 2,
 Lemma 2.1 uses this connectivity. In §3.3 the proof
-of Theorem 4(ii) takes the tensor product $K_3\times K_k$. Its second
+of Theorem 4(ii) takes the tensor product $K_3\times K_k$, whose adjacency
+matrix is the Kronecker product of the clique adjacency matrices. Its second
 coordinate gives a frozen $k$-coloring and its first coordinate gives a
 three-coloring using the same available palette for $k\ge 3$. At $k=3$
 the two colorings have different partitions and give a zero-slack obstruction.
