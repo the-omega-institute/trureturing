@@ -202,6 +202,9 @@ jobs:
             reg-interface
             tools/lean-inspector-interface
           persist-credentials: false
+      - name: Initialize the Lake workspace for shard assembly
+        if: steps.assignment.outputs.assemble_only == 'true'
+        run: mkdir -p .lake
       - name: Check out the Reg installation configuration from the workflow revision
         uses: actions/checkout@v5
         with:
