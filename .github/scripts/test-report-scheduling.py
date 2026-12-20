@@ -113,7 +113,8 @@ class ReportScheduleTest(unittest.TestCase):
                     result = subprocess.run(args, cwd=root, env=env, capture_output=True)
                     self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
                     self.assertEqual(calls.read_text().splitlines(), expected)
-                    self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    expected_outputs = f"readers={root}/readers\nruntime={worker}\n" if route == "route=pinned" else ""
+                    self.assertEqual(output.read_text(), expected_outputs)
                     if route == "route=pinned":
                         module.unlink()
                         output.write_text("")
