@@ -1,0 +1,6 @@
+{
+  "registries": {
+    "filemap": ".chrono-harness/rust-registry.json",
+    "projects": ".chrono-harness/projects.json"
+  }
+}

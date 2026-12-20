@@ -1,6 +1,9 @@
 schema_version = 6
 include = ["FILEMAP.docs.reports.toml"]
 files = [
+  { pattern = ".chrono-harness/filemap.template.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+  { pattern = ".chrono-harness/rust-policy.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+  { pattern = ".chrono-harness/rust-registry.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
   { pattern = ".chrono-harness/filemap.trureturing.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
   { pattern = ".chrono-harness/.gitignore", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
   { pattern = ".chrono-harness/FILEMAP.json", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },

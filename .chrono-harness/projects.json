@@ -40,7 +40,7 @@
 "rust-contracts": {
           "operation": "validate.rust-contracts",
           "tool": "chrono-judge-registration",
-          "argv": ["rust-contracts", ".chrono-harness/config.json"]
+          "argv": ["rust-contracts", ".chrono-harness/rust-policy.json"]
         },
 "verify-adapters": {
           "operation": "verify.host-adapters",
