@@ -24,21 +24,6 @@ set_option autoImplicit false
 
 variable {S : Type*} [CommRing S]
 
-private lemma parameter_val (I : Ideal S[X]) :
-    (parameter I : (S[X] ⧸ I)[X]) = X := by
-  change presentation I (MvPolynomial.X 1) = X
-  simp [presentation]
-
-/-- Multiplication by the Rees parameter shifts coefficients and is injective. -/
-theorem parameter_mul_injective (I : Ideal S[X]) :
-    Function.Injective (fun a : degreeRees I => parameter I * a) := by
-  intro a b h
-  apply Subtype.ext
-  apply Polynomial.ext
-  intro n
-  have hcoeff := congrArg (fun z : degreeRees I => (z : (S[X] ⧸ I)[X]).coeff (n + 1)) h
-  simpa only [Subring.coe_mul, parameter_val, coeff_X_mul] using hcoeff
-
 /-- The polynomials that enter the presentation range after multiplication by a power of t. -/
 private noncomputable def cleared (I : Ideal S[X]) : Subring ((S[X] ⧸ I)[X]) where
   carrier := {p | ∃ n : ℕ, X ^ n * p ∈ degreeRees I}
@@ -54,7 +39,7 @@ private noncomputable def cleared (I : Ideal S[X]) : Subring ((S[X] ⧸ I)[X]) w
     exact (degreeRees I).mul_mem hm hn
   add_mem' := by
     rintro p q ⟨m, hm⟩ ⟨n, hn⟩
-    have hX : X ∈ degreeRees I := parameter_val I ▸ (parameter I).property
+    have hX : X ∈ degreeRees I := coe_parameter I ▸ (parameter I).property
     refine ⟨m + n, ?_⟩
     rw [mul_add]
     apply (degreeRees I).add_mem
@@ -86,7 +71,7 @@ private lemma exists_pow_mul_mem_degreeRees (I : Ideal S[X]) (p : (S[X] ⧸ I)[X
     ∃ n : ℕ, X ^ n * p ∈ degreeRees I := by
   change p ∈ cleared I
   have hX : X ∈ cleared I := mem_cleared_of_mem
-    (parameter_val I ▸ (parameter I).property)
+    (coe_parameter I ▸ (parameter I).property)
   induction p using Polynomial.induction_on' with
   | add p q hp hq => exact (cleared I).add_mem hp hq
   | monomial n a =>
@@ -102,7 +87,7 @@ private lemma algebraMap_parameter (I : Ideal S[X]) :
     algebraMap (degreeRees I) (LaurentPolynomial (S[X] ⧸ I)) (parameter I) =
       LaurentPolynomial.T 1 := by
   change toLaurent ((parameter I : (degreeRees I)) : (S[X] ⧸ I)[X]) = _
-  rw [parameter_val, toLaurent_X]
+  rw [coe_parameter, toLaurent_X]
 
 /-- The Laurent ring localizes the presentation range at powers of its actual parameter. -/
 instance genericFiberIsLocalization (I : Ideal S[X]) :
@@ -119,7 +104,7 @@ instance genericFiberIsLocalization (I : Ideal S[X]) :
     refine ⟨(⟨X ^ n * p, hn⟩, ⟨parameter I ^ (m + n), m + n, rfl⟩), ?_⟩
     change z * toLaurent (((parameter I ^ (m + n) : degreeRees I) : (S[X] ⧸ I)[X])) =
       toLaurent (X ^ n * p)
-    rw [Subring.coe_pow, parameter_val, pow_add, map_mul, ← mul_assoc, hp, ← map_mul, mul_comm]
+    rw [Subring.coe_pow, coe_parameter, pow_add, map_mul, ← mul_assoc, hp, ← map_mul, mul_comm]
   exists_of_eq {p q} hpq := by
     change toLaurent (p : (S[X] ⧸ I)[X]) = toLaurent (q : (S[X] ⧸ I)[X]) at hpq
     have heq : p = q := Subtype.ext (toLaurent_injective hpq)
