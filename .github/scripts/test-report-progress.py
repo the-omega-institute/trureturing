@@ -814,10 +814,10 @@ class ProgressTest(unittest.TestCase):
         keys = {f"D5.M{i}": str(i)*64 for i in range(1, 5)}
         version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
         def row(n, **changes):
-            return dict(dict(key=f"lean-report-facet-v1-{keys[n]}-{'a'*64}-123-{'b'*40}",
+            return dict(dict(id=int(n[-1]), key=f"lean-report-facet-v1-{keys[n]}-{'a'*64}-123-{'b'*40}",
                              version=version, ref="refs/heads/dev", size_in_bytes=123, created_at="2026-01-01T00:00:00Z"), **changes)
         remote = Mock(spec=["api"])
-        remote.api.return_value = {"actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
+        remote.api.return_value = {"total_count": 4, "actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
         self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
 
@@ -846,8 +846,9 @@ class ProgressTest(unittest.TestCase):
 
                     failures = [RemoteDisconnected("Remote end closed connection without response")
                                 for _ in range(disconnects)]
-                    first_response = io.BytesIO(json.dumps({"actions_caches": [first] * 100}).encode())
-                    second_response = io.BytesIO(json.dumps({"actions_caches": [second]}).encode())
+                    rows = [dict(first, id=i + 1) for i in range(100)]
+                    first_response = io.BytesIO(json.dumps(dict(total_count=101, actions_caches=rows)).encode())
+                    second_response = io.BytesIO(json.dumps(dict(total_count=101, actions_caches=[dict(second, id=101)])).encode())
                     def listing():
                         return progress.cached_report_addresses(remote, keys, units=kind == "unit",
                                                                 read_page=remote.retry_metadata_get)
@@ -869,11 +870,28 @@ class ProgressTest(unittest.TestCase):
                                      [("GET", address) for address in attempts])
                     self.assertEqual([c.args[0] for c in sleep.call_args_list], [1] if disconnects == 1 else [1, 2, 4])
 
+    def test_unstable_inventory_does_not_advance_the_watermark_or_replace_the_snapshot(self):
+        for units, state in ((True, "_report_unit_listing"), (False, "_report_cache_listing")):
+            with self.subTest(units=units):
+                prior = (0, "previous", {"a"*64: "live"})
+                setattr(self.remote, state, prior)
+                rows = [dict(id=i+1, created_at="now", key="") for i in range(100)]
+                pages = []
+                def read(path):
+                    page = int(path.rsplit("=", 1)[1])
+                    pages.append(page)
+                    return dict(total_count=101, actions_caches=rows if page == 1 else rows[-1:])
+                with self.assertRaisesRegex(ValueError, "incomplete report cache inventory"):
+                    progress.cached_report_addresses(self.remote, {"A": "a"*64}, units=units, read_page=read)
+                self.assertEqual(pages, [1, 2, 1, 2])
+                self.assertIs(getattr(self.remote, state), prior)
+                self.assertEqual(prior[2], {"a"*64: "live"})
+
     def test_slow_catalog_refresh_reuses_complete_snapshot_and_reconciles_evictions(self):
         keys = {str(i): f"{i:064x}" for i in range(702)}
         version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
         def row(i):
-            return dict(key=f"lean-report-facet-v1-{keys[str(i)]}-{'a'*64}-123-{'b'*40}",
+            return dict(id=i + 1, key=f"lean-report-facet-v1-{keys[str(i)]}-{'a'*64}-123-{'b'*40}",
                         ref="refs/heads/dev", version=version, size_in_bytes=123, created_at=f"{i:06d}")
         rows = [row(i) for i in reversed(range(700))]
         clock = [0]
@@ -885,7 +903,7 @@ class ProgressTest(unittest.TestCase):
             clock[0] += 60
             if page == fail_page:
                 raise RuntimeError("temporary inventory failure")
-            return {"actions_caches": rows[(page - 1) * 100:page * 100]}
+            return {"total_count": len(rows), "actions_caches": rows[(page - 1) * 100:page * 100]}
         self.remote.api = read
         def listing():
             pages.clear()
@@ -913,7 +931,7 @@ class ProgressTest(unittest.TestCase):
             original = rows[0]
             replacement = dict(original, key=original["key"][:-40] + "c" * 40)
             restored = dict(row(0), created_at=original["created_at"])
-            rows[:0] = [replacement] * 100 + [restored]
+            rows[:0] = [dict(replacement, id=1000 + i) for i in range(100)] + [restored]
             seen = listing()
             self.assertEqual(seen["700"], replacement["key"])
             self.assertEqual(seen["0"], restored["key"])
