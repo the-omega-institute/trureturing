@@ -10,11 +10,13 @@ $$\forall V \in Type*,\; [\operatorname{Finite}\left(V\right)] \forall G \in \op
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HoffmanLondon/PathFourExtremal.homCount_pathFour_lt_of_not_iso_pathGraph` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* David Galvin, Phillip Marmorino, Emily McMillon, JD Nir, and Amanda Redlich (2026). *Hoffman-London graphs: When paths minimize H-colorings among trees*. DOI: [10.48550/arXiv.2512.23828](https://doi.org/10.48550/arXiv.2512.23828). URL: <https://arxiv.org/abs/2512.23828v1>.
 
 *Commentary.*
 
 Here card is Nat.card, and GraphIso is the type of simple-graph isomorphisms between the two graphs.
+
+This is an independent formal derivation of the four-vertex special case of [Galvin et al., Theorem 4.6, PDF p. 16](https://arxiv.org/pdf/2512.23828v1#page=16).
 
 Split independent sets according to whether they contain a leaf. The two counts come from deleting just the leaf or deleting both the leaf and its unique neighbor. On a path this yields the Fibonacci recurrence.
 
