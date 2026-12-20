@@ -97,6 +97,9 @@ internal sealed class ChenWangZhangQuestion44Document : IScribeDocumentDefinitio
                         "Using the earlier decomposition 4n = k²+s gives k = 11 and s = 7. "
                         + "The first printed guard holds at equality, so its literal bound is 28/3. "
                         + "The witness ratio exceeds 28/3, the larger of the two bounds."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chen-wang-zhang-2016-question-4-4-leaf-hyper-centroid"),
+                    ResolutionKind.Refuted))),
         []));
 }
