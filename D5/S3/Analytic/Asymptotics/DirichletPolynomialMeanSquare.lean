@@ -68,7 +68,7 @@ private theorem continuous_crossTerm (a : ℕ → ℂ) (m n : ℕ) :
     Continuous (crossTerm a m n) :=
   continuous_const.mul (continuous_phase _)
 
-private theorem polynomial_mul_conj (N : ℕ) (a : ℕ → ℂ) (t : ℝ) :
+theorem polynomial_mul_conj (N : ℕ) (a : ℕ → ℂ) (t : ℝ) :
     polynomial N a t * star (polynomial N a t) =
       ∑ m ∈ Finset.Icc 1 N, ∑ n ∈ Finset.Icc 1 N, crossTerm a m n t := by
   unfold polynomial
