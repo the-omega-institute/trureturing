@@ -100,7 +100,8 @@ private theorem hinge_decrease_below_cutoff (ρ : Measure ℝ) {a t b : ℝ} (ht
   change (∫ w, max (w - t) 0 ∂τ) + _ = _ at heq
   linarith
 
-private theorem bounded_first_moment (ρ : Measure ℝ) [IsFiniteMeasure ρ] {c : ℝ}
+/-- A finite measure carried by positive times bounded above has a finite first moment. -/
+theorem bounded_first_moment (ρ : Measure ℝ) [IsFiniteMeasure ρ] {c : ℝ}
     (hρ : ∀ᵐ w ∂ρ, 0 < w ∧ w ≤ c) : Integrable (fun w : ℝ => w) ρ :=
   Integrable.of_bound aestronglyMeasurable_id c
     (hρ.mono fun _ hw => (Real.norm_of_nonneg hw.1.le).trans_le hw.2)

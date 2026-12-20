@@ -112,7 +112,8 @@ open CostTransport.SeparatedSurvivalResidual (residual_affine)
 private noncomputable def lowLaw (Q : Measure ℝ) (g : ℝ → ℝ) (a : ℝ) : Measure ℝ :=
   weighted (Q.restrict (Iic a)) g
 
-private theorem reciprocal_integrable (Q : Measure ℝ) (g : ℝ → ℝ)
+/-- Above a positive lower bound, reciprocal weighting preserves integrability. -/
+theorem reciprocal_integrable (Q : Measure ℝ) (g : ℝ → ℝ)
     (hg : Integrable g Q) {c : ℝ} (hc : 0 < c) (hQ : ∀ᵐ w ∂Q, c ≤ w) :
     Integrable (fun w => g w / w) Q := by
   simp only [div_eq_mul_inv]
