@@ -2,6 +2,8 @@ import D5.S3.Combinatorics.Polycubes.ChairTile64Step
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-! Registration audit for the guarded ChairTile64 voxel readout. -/
+
 namespace Reg.D5.S3.Combinatorics.Polycubes.ChairTile64Step
 
 open _root_.ChairTile64Step
@@ -34,7 +36,8 @@ def family : Registration arena (type_of% read_step) where
   sensitivity :=
     _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased erased_fails
   dependence := by
-    intro _
+    intro role
+    cases role
     exact ⟨0, 0, 1, by decide⟩
 
 noncomputable def audit :
