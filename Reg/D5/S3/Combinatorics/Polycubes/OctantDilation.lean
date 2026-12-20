@@ -9,7 +9,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 private abbrev signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (Nat × Octant)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : Nat, Octant)
     (fun _ => Octant) (fun _ => Nat)
 
 private def actual : Realization signature :=
@@ -22,7 +22,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (width : Nat), 0 < width → ∀ (source : Octant → Prop) (n : Nat) (u : Octant),
     (∀ p, inBlock width u p → reached width source n p) ↔
-      ∃ v, source v ∧ R.readout () (width, u) v ≤ n
+      ∃ v, source v ∧ R.readout () ⟨width, u⟩ v ≤ n
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
@@ -41,7 +41,7 @@ def family : Registration arena (type_of% coarsen_reached_iff) where
   dependence := by
     intro _
     let u : Octant := (false, false, false)
-    refine ⟨(1, u), u, (true, false, false), ?_⟩
+    refine ⟨⟨1, u⟩, u, (true, false, false), ?_⟩
     change blockCost 1 u u ≠ blockCost 1 u (true, false, false)
     decide
 
