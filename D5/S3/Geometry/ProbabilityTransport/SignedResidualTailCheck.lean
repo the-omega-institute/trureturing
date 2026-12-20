@@ -73,7 +73,8 @@ private theorem tail_convex (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable
     ring_nf
     exact le_rfl
 
-private theorem tail_after_cutoff (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
+/-- A nonpositive density beyond the cutoff keeps the residual between its cutoff value and zero. -/
+theorem tail_after_cutoff (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
     {c a : ℝ} (hc : 0 < c) (hca : c ≤ a) (hQ : ∀ᵐ w ∂Q, c ≤ w)
     (hhi : ∀ᵐ w ∂Q, a < w → g w ≤ 0) :
     ∀ t ≥ a, correction Q g a ≤ correction Q g t ∧ correction Q g t ≤ 0 := by
