@@ -6,7 +6,6 @@ from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache
-import hashlib
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -307,6 +306,15 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
+def _address_row(row):
+    # Encode integral JSON numbers losslessly across the local reader pipe.
+    if not isinstance(row, dict) or "size_in_bytes" not in row:
+        return row
+    size = row["size_in_bytes"]
+    integral = isinstance(size, int) or (isinstance(size, float) and size.is_integer())
+    return dict(row, size_in_bytes=str(int(size)) if integral else None)
+
+
 def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
@@ -320,9 +328,6 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     if started >= refresh_at:
         since = None
     prefix = "lean-report-unit-v1-" if units else "lean-report-facet-v1-"
-    format_name = "raw-unit-tar.gz" if units else "raw-singleton-tar.gz"
-    version = hashlib.sha256((prefix[:-1] + "/" + format_name).encode()).hexdigest()
-    address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
     page, newest = 1, since
     updates = {}
     while True:
@@ -330,13 +335,18 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
         rows = read_page(path)["actions_caches"]
         if page == 1:
             newest = rows[0]["created_at"] if rows else ""
-        for row in rows:
-            match = address.fullmatch(row["key"])
-            if (match and row["ref"] == "refs/heads/dev" and row["version"] == version
-                    and row["size_in_bytes"] == int(match[2])):
-                updates.setdefault(match[1], row["key"])
-        if len(rows) < 100 or (since and rows[-1]["created_at"] < since):
-            if len(rows) < 100:
+        runtime = os.environ.get("TRURETURING_REPORT_ARCHIVE") or _standalone_wave_reader()
+        action, entries = _archive_checks(runtime)("report-address-page", [units, since or None, list(map(_address_row, rows))])
+        if action == "missing":
+            raise KeyError(entries)
+        if action == "invalid":
+            raise TypeError(entries)
+        if action not in ("replace", "merge", "next"):
+            raise ValueError("invalid Report address page decision")
+        for identity, key in entries:
+            updates.setdefault(identity, key)
+        if action != "next":
+            if action == "replace":
                 # A complete walk also drops evicted addresses. Start the refresh
                 # interval after the last page so slow scans can serve later waves.
                 finished = time.monotonic()

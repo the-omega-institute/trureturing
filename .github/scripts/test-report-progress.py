@@ -821,6 +821,38 @@ class ProgressTest(unittest.TestCase):
                                    row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
         self.assertEqual(progress.cached_report_addresses(remote, keys), {"D5.M1": row("D5.M1")["key"]})
 
+    def test_cache_listing_uses_rows_even_when_count_changes_and_precision_varies(self):
+        for units in (True, False):
+            with self.subTest(units=units):
+                kind, wire = ("unit", "raw-unit-tar.gz") if units else ("facet", "raw-singleton-tar.gz")
+                stem = f"lean-report-{kind}-v1"
+                version = hashlib.sha256(f"{stem}/{wire}".encode()).hexdigest()
+                key = "1" * 64
+                first = dict(key=f"{stem}-{key}-{'a'*64}-123-{'b'*40}", version=version,
+                             ref="refs/heads/dev", size_in_bytes=123, created_at="2026-12-14T04:03:48.752304Z")
+                other = dict(first, key=first["key"][:-40] + "c"*40, created_at="2026-12-14T04:03:48Z")
+                remote = Mock(spec=["api"])
+                remote.api.side_effect = [
+                    dict(total_count=33516, actions_caches=[first, other] * 50),
+                    dict(total_count=33347, actions_caches=[other]),
+                ]
+                found = progress.cached_report_addresses(remote, {"wanted": key}, units=units)
+                self.assertEqual(found, {"wanted": first["key"]})
+                self.assertEqual([call.args[0].rsplit("=", 1)[1] for call in remote.api.call_args_list], ["1", "2"])
+
+    def test_cache_listing_compares_numeric_sizes_without_rounding(self):
+        stem = "lean-report-unit-v1"
+        version = hashlib.sha256(f"{stem}/raw-unit-tar.gz".encode()).hexdigest()
+        for size, expected in [(2**64 + 7, True), (123.0, True), ("123", False), (True, True)]:
+            with self.subTest(size=size):
+                key = "a" * 64
+                row = dict(key=f"{stem}-{key}-{'c'*64}-{int(size)}-{'b'*40}", version=version,
+                           ref="refs/heads/dev", size_in_bytes=size, created_at="now")
+                remote = Mock(spec=["api"])
+                remote.api.return_value = dict(actions_caches=[row])
+                found = progress.cached_report_addresses(remote, {"target": key}, units=True)
+                self.assertEqual(found, {"target": row["key"]} if expected else {})
+
     def test_cache_listing_retries_only_the_failed_page_and_preserves_previous_state_on_failure(self):
         keys = dict(first="1" * 64, second="2" * 64, previous="3" * 64)
         for kind, format_name, state in (
