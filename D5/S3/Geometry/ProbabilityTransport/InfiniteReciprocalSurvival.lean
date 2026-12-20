@@ -7,12 +7,15 @@
    digest: A finite tail locates the largest signed survival deficit at infinite reciprocal mass. -/
 
 import D5.S3.Analytic.Probability.CompactConvexOrder
-import D5.S3.Geometry.ProbabilityTransport.SeparatedSurvivalResidual
+import D5.S3.Analytic.Probability.StrictQuantileCoupling
+import D5.S3.Geometry.ProbabilityTransport.SignedSurvivalUniform
 
 namespace CostTransport.InfiniteReciprocalSurvival
 
 open MeasureTheory Set Filter
 open scoped ENNReal
+open CostTransport.ReciprocalMomentCorrection (quantile_mem)
+open D5.S3.Analytic.Probability.StrictQuantileCoupling (measure_cdf_lt_rank)
 
 private noncomputable def weighted (P : Measure ℝ) (h : ℝ → ℝ) : Measure ℝ :=
   P.withDensity fun w => ENNReal.ofReal (h w / w)
@@ -123,21 +126,7 @@ private theorem interior_weighted_quantile
   let q := s.quantile p
   have hs : ∀ᵐ w ∂s, 0 < w ∧ w ≤ c := Measure.ae_smul_measure hρ _
   have hi := bounded_first_moment s hs
-  have hq_upper : q ≤ c := by
-    apply (Measure.quantile_le_iff hp).mpr
-    have h : s (Iic c) = 1 := by
-      simpa only [measure_univ] using
-        ((ae_mem_iff_measure_eq measurableSet_Iic.nullMeasurableSet).mp (hs.mono fun _ hw => hw.2))
-    rw [h, ENNReal.toReal_one]
-    exact hp.2.le
-  have hq_lower : 0 ≤ q := by
-    by_contra! hq
-    have hlt : ∀ᵐ w ∂s, q < w := hs.mono fun _ hw => hq.trans hw.1
-    have hz : s (Iic q) = 0 := by simpa only [Iic, not_lt] using (ae_iff.mp hlt)
-    have hle := (Measure.quantile_le_iff hp (x := q)).mp le_rfl
-    rw [hz, ENNReal.toReal_zero] at hle
-    exact (not_le_of_gt hp.1) hle
-  refine ⟨⟨hq_lower, hq_upper⟩, ?_⟩
+  refine ⟨quantile_mem (hs.mono fun _ hw => ⟨hw.1.le, hw.2⟩) hp, ?_⟩
   intro t
   have h := (Measure.upperIntegratedQuantile_eq_stopLoss_add (μ := s) hi hp).symm.trans_le
     (Measure.upperIntegratedQuantile_le_stopLoss_add hi ⟨hp.1.le, hp.2.le⟩ t)
@@ -153,39 +142,6 @@ private theorem interior_weighted_quantile
     _ ≤ m.toReal⁻¹ * ρ.stopLoss t + b / m.toReal * t := by simpa only [q, mul_comm q, mul_comm t] using h
     _ = m.toReal⁻¹ * (ρ.stopLoss t + b * t) := by ring
 
-
-private theorem quantile_left_mass (μ : Measure ℝ) [IsProbabilityMeasure μ] {p : ℝ}
-    (hp : p ∈ Ioo (0 : ℝ) 1) : μ.real (Iio (μ.quantile p)) ≤ p := by
-  let q := μ.quantile p
-  let S (n : ℕ) := Iic (q - (n + 1 : ℝ)⁻¹)
-  have hmono : Monotone S := by
-    intro m n hmn
-    apply Iic_subset_Iic.mpr
-    have hm : 0 < (m + 1 : ℝ) := by positivity
-    have hn : 0 < (n + 1 : ℝ) := by positivity
-    exact sub_le_sub_left ((inv_le_inv₀ hn hm).mpr (by exact_mod_cast Nat.succ_le_succ hmn)) _
-  have hUnion : ⋃ n, S n = Iio q := by
-    ext x
-    simp only [mem_iUnion, S, mem_Iic, mem_Iio]
-    constructor
-    · rintro ⟨n, hn⟩
-      have hpos : 0 < (n + 1 : ℝ)⁻¹ := by positivity
-      linarith
-    · intro hx
-      obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.mpr hx)
-      refine ⟨n, ?_⟩
-      rw [one_div] at hn
-      linarith
-  have hval (n : ℕ) : μ (S n) ≤ ENNReal.ofReal p := by
-    apply (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top μ _) hp.1.le).mpr
-    apply le_of_lt
-    have hpos : 0 < (n + 1 : ℝ)⁻¹ := by positivity
-    exact lt_of_not_ge fun h => (not_le_of_gt (sub_lt_self q hpos))
-      ((Measure.quantile_le_iff hp).mpr h)
-  have hbound : μ (Iio q) ≤ ENNReal.ofReal p := by
-    rw [← hUnion, hmono.measure_iUnion]
-    exact iSup_le hval
-  exact (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top μ _) hp.1.le).mp hbound
 
 private theorem exists_positive_hinge_minimizer (ρ : Measure ℝ) {c b : ℝ} (hb : 0 < b)
     (hs : ∀ᵐ w ∂ρ, 0 < w ∧ w ≤ c) (hInf : ρ univ = ∞)
@@ -233,7 +189,9 @@ private theorem exists_positive_hinge_minimizer (ρ : Measure ℝ) {c b : ℝ} (
       (measureReal_compl (μ := s) (measurableSet_Iio (a := q)))
   have hclosed := (Measure.quantile_le_iff hp (x := q)).mp le_rfl
   change p ≤ s.real (Iic q) at hclosed
-  have hopen := quantile_left_mass s hp
+  have hopen : s.real (Iio q) ≤ p :=
+    (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top s _) hp.1.le).mp
+      (measure_cdf_lt_rank s hp (x := q) le_rfl)
   have hScale (A : Set ℝ) : s.real A = (τ.real univ)⁻¹ * τ.real A := by
     simp only [s, Measure.real, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul,
       ENNReal.toReal_inv]
@@ -297,6 +255,7 @@ private theorem weighted_hinge_integrable (P : Measure ℝ) (h : ℝ → ℝ)
 
 
 open CostTransport.ReciprocalMomentCorrection (correction)
+open CostTransport.SignedSurvivalUniform (correction_le_at_cutoff correction_zero_tail)
 open CostTransport.SeparatedSurvivalResidual (residual_affine)
 
 private theorem weighted_correction_eq (P : Measure ℝ) (h : ℝ → ℝ)
@@ -317,29 +276,6 @@ private theorem weighted_correction_eq (P : Measure ℝ) (h : ℝ → ℝ)
   · rw [max_eq_right (sub_nonpos.mpr hwt),
       max_eq_right (sub_nonpos.mpr ((le_div_iff₀ hw.1).mpr (by simpa using hwt))),
       mul_zero, mul_zero]
-
-private theorem stopLoss_zero_on_tail (ρ : Measure ℝ) {t : ℝ}
-    (hρ : ∀ᵐ w ∂ρ, w ≤ t) : ρ.stopLoss t = 0 := by
-  exact integral_eq_zero_of_ae (hρ.mono fun _ hw => max_eq_right (sub_nonpos.mpr hw))
-
-private theorem stopLoss_at_origin (ρ : Measure ℝ) (hρ : ∀ᵐ w ∂ρ, 0 ≤ w) :
-    ρ.stopLoss 0 = ∫ w, w ∂ρ := by
-  apply integral_congr_ae
-  exact hρ.mono fun _ hw => by simpa only [sub_zero] using max_eq_left hw
-
-private theorem weighted_stopLoss_chord (ρ : Measure ℝ) {c t : ℝ}
-    (hc : 0 < c) (hρ : ∀ᵐ w ∂ρ, 0 < w ∧ w ≤ c) (ht : t ∈ Icc 0 c)
-    (hi : Integrable (fun w : ℝ => w) ρ)
-    (hj : Integrable (fun w : ℝ => max (w - t) 0) ρ) :
-    ρ.stopLoss t ≤ (1 - t / c) * ρ.stopLoss 0 := by
-  rw [stopLoss_at_origin ρ (hρ.mono fun _ hw => hw.1.le), ← integral_const_mul]
-  refine integral_mono_ae hj (hi.const_mul _) ?_
-  filter_upwards [hρ] with w hw
-  have hθ0 : 0 ≤ t / c := div_nonneg ht.1 hc.le
-  have hθ1 : 0 ≤ 1 - t / c := sub_nonneg.mpr ((div_le_one hc).mpr ht.2)
-  have hmul : (t / c) * w ≤ t :=
-    (mul_le_mul_of_nonneg_left hw.2 hθ0).trans_eq (div_mul_cancel₀ _ hc.ne')
-  exact max_le (by linarith) (mul_nonneg hθ1 hw.1.le)
 
 /-- A finite positive tail determines an exact worst threshold even when the full
 reciprocal-weighted correcting measure has infinite mass. -/
@@ -379,14 +315,10 @@ theorem infinite_weighted_survival_threshold
     rw [hRead q, hRead t] at hmax
     rw [haff t ht.2, haff q hq.2]
     linarith
-  have hfirst : Integrable (fun w : ℝ => w) ρ := by
-    refine (hInt 0 le_rfl).congr ?_
-    exact hs.mono fun _ hw => by simp [max_eq_left hw.1.le]
+  have hsupport : ∀ᵐ w ∂P, 0 < w ∧ w ≤ c := hP.mono fun _ hw => hw.1
+  have hnonneg : ∀ᵐ w ∂P, 0 ≤ h w := hP.mono fun _ hw => hw.2
   have htail (t : ℝ) (ht : c ≤ t) : correction P h t = 0 :=
-    (hRead t).symm.trans (stopLoss_zero_on_tail ρ (hs.mono fun _ hw => hw.2.trans ht))
-  have hz : ρ.stopLoss 0 = ∫ w, g w ∂Q := by
-    rw [hRead 0, correction]
-    simpa using hmass
+    correction_zero_tail P h hi hnonneg hc hsupport ht
   refine ⟨q, hq, hlow, hhigh, hpeakMax, fun ε => ⟨?_, ?_⟩⟩
   · intro hall
     refine ⟨(le_abs_self _).trans (hall q hq.1.le), fun t ht => ?_⟩
@@ -395,10 +327,10 @@ theorem infinite_weighted_survival_threshold
     by_cases htc : c ≤ t
     · simpa only [htail t htc, sub_zero] using hbound t htc
     have ht' : t ∈ Icc 0 c := ⟨ht, le_of_not_ge htc⟩
-    have hchord := weighted_stopLoss_chord ρ hc hs ht' hfirst (hInt t ht)
-    rw [hz, hRead t] at hchord
-    have hε := (abs_nonneg _).trans (hbound c le_rfl)
+    have hchord := correction_le_at_cutoff P h hi hnonneg hsupport ht
     have hθ1 : t / c ≤ 1 := (div_le_one hc).mpr ht'.2
+    rw [hmass, max_eq_left (sub_nonneg.mpr hθ1)] at hchord
+    have hε := (abs_nonneg _).trans (hbound c le_rfl)
     have hneg := mul_le_mul_of_nonneg_left (neg_le_of_abs_le (hbound c le_rfl))
       (div_nonneg ht hc.le)
     have hnegε := mul_le_mul_of_nonpos_right hθ1 (neg_nonpos.mpr hε)
