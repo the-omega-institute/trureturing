@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/PetersenReplacement.card_
 
 *Commentary.*
 
-For equal part size t and a selected vertices, the replacement has order 2t + 8a. A selected fiber has nine vertices and an intact fiber has one.
+For arbitrary finite parts X and Y, the order is card Y + card X + 8a, where a is the number of selected fibers. Selected fibers have nine vertices and the other fibers have one.
 
 **Theorem 1.2 (Maximum coverage of the replacement).**
 

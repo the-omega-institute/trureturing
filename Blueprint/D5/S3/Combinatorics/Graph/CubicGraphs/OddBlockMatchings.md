@@ -46,7 +46,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.lift_is
 
 *Commentary.*
 
-A bijection from blocks to outside vertices, with compatible joining edges and matchings exposing their respective endpoints, gives a native perfect matching.
+For a bijection from blocks to outside vertices and compatible joining edges, the lift is a native perfect matching exactly when each block matching exposes its designated endpoint.
 
 **Theorem 1.4 (Opening a Petersen matching).**
 
@@ -74,13 +74,13 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.close_i
 
 *Commentary.*
 
-Reattach the deleted root by an allowed edge to the exposed vertex to obtain a perfect matching.
+Reattach the deleted root by an allowed edge. The resulting matching is perfect exactly when the interior matching exposes the chosen endpoint.
 
-**Theorem 1.6 (Petersen upper bound).**
+**Theorem 1.6 (Petersen triple union cardinality).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_le`
+Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_card`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_le` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_card` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -88,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_
 
 *Commentary.*
 
-Every triple of perfect matchings of the ten-vertex Petersen graph covers at most twelve of its fifteen edges. The first-uncovered-vertex enumeration is complete for native perfect matchings.
+Three perfect matchings of the ten-vertex Petersen graph cover five, nine, or twelve edges according to whether their edge sets give one, two, or three distinct sets. The first-uncovered-vertex enumeration is complete for native perfect matchings.
 
 **Theorem 1.7 (Petersen attainment with distinct matchings).**
 
@@ -276,5 +276,5 @@ Membership in the finite matching edge set is membership in the native subgraph 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.open_nearPerfect`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.outside_independent`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.restrict_nearPerfect`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_card`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_eq_of_distinct_matchings`
-- Truth anchor: `D5/S3/Combinatorics/Graph/CubicGraphs/OddBlockMatchings.triple_union_le`
