@@ -560,6 +560,10 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const mise = join(dir, 'mise');
   await writeFile(mise, '#!/bin/sh\n' +
     'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" || exit 1\n' +
+    'if test "$2" = "$MISE_CEILING_PATHS/ci-unit-definition"; then\n' +
+    '  test -n "$SCRIBE" || exit 1\n' +
+    '  case "$3 $4" in "install http:trureturing-scribe-lean-inputs") exit 0;; "which trureturing-scribe") echo "$SCRIBE"; exit 0;; *) exit 1;; esac\n' +
+    'fi\n' +
     'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
     '  test "$TARGETS" != "" || exit 1\n' +
     '  case "$3 $4" in "install http:trureturing-compiler-cache") exit 0;; "which trureturing-compiler-publication") echo "$TARGETS"; exit 0;; *) exit 1;; esac\n' +
@@ -584,6 +588,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
     'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
+    'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
@@ -641,6 +646,8 @@ test('report action rechecks the owner of bounded work and keeps the historical 
       execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
         GITHUB_WORKSPACE: commands === current ? dir : historical,
         TARGETS: commands === current ? join(dir, 'compiler') : '',
+        TRURETURING_REPORT_SCRIBE: 'ambient',
+        SCRIBE: op === 'backfill' && commands === current ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
