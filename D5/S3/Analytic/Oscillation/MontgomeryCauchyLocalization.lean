@@ -18,7 +18,7 @@ namespace D5.S3.Analytic.Oscillation.MontgomeryCauchyLocalization
 
 open D5.S3.Fourier.Concentration.CauchyPairEnergy
 open D5.S3.Analytic.Oscillation.MontgomeryWindow (montgomery pairCos montgomery_normalization)
-open D5.S3.Weil.DirichletPolynomialMeanSquare (phase norm_phase)
+open D5.S3.Weil.DirichletPolynomialMeanSquare (phase norm_phase phase_mul_conj)
 open scoped ComplexConjugate
 
 open Finset
@@ -82,7 +82,8 @@ private theorem finite_cauchy_tail {J : Type*} (s : Finset J) (bin : J → ℕ)
     _ = (4 * B) * (q 0 - q n) := by
       rw [← mul_sum]
       rw [show (∑ k ∈ range n, (q k - q (k + 1))) = q 0 - q n by
-        simpa only [← Finset.sum_neg_distrib, neg_sub] using congrArg Neg.neg (Finset.sum_range_sub q n)]
+        simpa only [← Finset.sum_neg_distrib, neg_sub] using
+          congrArg Neg.neg (Finset.sum_range_sub q n)]
     _ ≤ _ := by
       have hqn : 0 ≤ q n := by dsimp [q]; positivity
       rw [div_eq_mul_inv]
@@ -261,7 +262,8 @@ theorem cauchy_cutoff_exterior_energy (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
   let P (u : ℝ) := ∑ j ∈ S.cut T, a j * (cauchyPDFReal (S.gamma j) 1 u : ℂ)
   let E (u : ℝ) := ‖P u‖ ^ 2
   let B := 4 * A * Real.log (T + 3) / Real.pi
-  change Integrable E ∧ (∫ u in (Icc 0 T)ᶜ, E u) ≤ 2 * (4 * A / Real.pi) ^ 2 * Real.log (T + 3) ^ 2
+  change Integrable E ∧
+    (∫ u in (Icc 0 T)ᶜ, E u) ≤ 2 * (4 * A / Real.pi) ^ 2 * Real.log (T + 3) ^ 2
   have hP : Continuous P := by
     apply continuous_finsetSum
     intro j _
@@ -310,7 +312,7 @@ theorem cauchy_cutoff_exterior_energy (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
     _ = _ := by dsimp [B]; ring
 
 
-/-- The normalized Montgomery sum is the interior Cauchy energy plus a uniformly small exterior term. -/
+/-- The Montgomery sum after undoing normalization differs from interior energy by a bounded tail. -/
 theorem montgomery_sub_cauchy_cutoff_energy (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
     (hcount : ∀ t : ℝ, 0 ≤ t →
       (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3)) :
@@ -333,24 +335,18 @@ theorem montgomery_sub_cauchy_cutoff_energy (S : Spectrum) {A : ℝ} (hA : 1 ≤
       T * Real.log T / (2 * Real.pi) * montgomery S (y / Real.log T) T =
       (2 * Real.pi) * ∫ u, E u := by
     dsimp only [E]
-    rw [cauchy_pair_energy, ← mul_assoc, mul_inv_cancel₀ (by positivity : 2 * Real.pi ≠ 0), one_mul,
+    have hπ : 2 * Real.pi ≠ 0 := by positivity
+    rw [cauchy_pair_energy, ← mul_assoc, mul_inv_cancel₀ hπ, one_mul,
       ← montgomery_normalization S hT y]
     apply Finset.sum_congr rfl
     intro i _
     apply Finset.sum_congr rfl
     intro j _
-    have hphase : phase (S.gamma i) y * conj (phase (S.gamma j) y) =
-        phase (S.gamma i - S.gamma j) y := by
-      unfold phase
-      rw [← Complex.exp_conj, ← Complex.exp_add]
-      congr 1
-      push_cast
-      simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
-      ring
     have hre : a i * conj (a j) =
         (((S.mult i : ℝ) * S.mult j : ℝ) : ℂ) * phase (S.gamma i - S.gamma j) y := by
-      rw [Complex.ofReal_mul, ← hphase]
-      simp only [a, map_mul, Complex.conj_natCast, Complex.ofReal_natCast]
+      rw [Complex.ofReal_mul, ← phase_mul_conj]
+      simp only [a, map_mul, Complex.ofReal_natCast, star_natCast,
+        starRingEnd_apply]
       ring
     rw [hre, Complex.re_ofReal_mul]
     simp only [pairCos, phase]

@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Analytic/Oscillation/MontgomeryCauchyLocalization.montgom
 
 *Commentary.*
 
-For each real T > 1 and real y, use the multiplicity times the phase exp(i y γ). The whole-line squared norm times 2π is the unnormalized Lorentz pair sum. Its difference from 2π times the energy on [0,T] equals 2π times the exterior energy. This difference lies between zero and 2π times 2(4A/π)² log(T + 3)².`D5/S3/Fourier/Concentration/CauchyPairEnergy``D5/S3/Analytic/Oscillation/MontgomeryWindow`
+For each real T > 1 and real y, use the multiplicity times the phase exp(i y γ) as the coefficient of the density 1/(π(1 + (t − γ)²)). The whole-line squared norm times 2π is the Lorentz pair sum. It equals the normalized Montgomery value at α = y/log(T) multiplied by T log(T)/(2π). Its difference from 2π times the energy on [0,T] equals 2π times the exterior energy. This difference lies between zero and 2π times 2(4A/π)² log(T + 3)².`D5/S3/Fourier/Concentration/CauchyPairEnergy``D5/S3/Analytic/Oscillation/MontgomeryWindow`
 
 For classical zeta zeros, the frozen riemannHypothesis theorem in D5.S3.Zeros.GRH gives the real Cauchy denominator and the canonical local count supplies the unit-window hypothesis. The estimate concerns the inclusive finite cutoff. Replacing the interior integrand by the sum over all signed ordinates and estimating the resulting explicit formula require additional bounds.`D5/S3/Zeros/GRH``D5/S3/Weil/ZeroData/ZetaSpectrumLocalCount`
 
