@@ -70,11 +70,11 @@ tool_versions:
     chrono-judge-filemap: v0.1.23
     chrono-judge-mixed: v0.1.13
     chrono-judge-projects: v0.1.29
-    chrono-judge-registration: v0.1.60
+    chrono-judge-registration: v0.1.61
     chrono-judge-routes: v0.1.22
     chrono-judge-workflow: v0.1.19
     chrono-pr: v0.2.3
     chrono-test-git: v0.1.9
     chrono-test-git-profile: v0.1.9
-    chrono-worktree: v0.1.37
+    chrono-worktree: v0.1.38
 worktree_maintenance: true

@@ -6,8 +6,8 @@
     {
       "id": "registration",
       "executable": ".chrono-harness/bin/chrono-judge-registration",
-      "version": "0.1.60",
-      "sha256": "9f220a4ca95c2026b6c6580f4c6aee6c1a48cbce5bd69fdaa321261c6648f382",
+      "version": "0.1.61",
+      "sha256": "e7b30d55b6aabac0731f85ff8ea79dd03618e643f645dde0dba4686737831dd6",
       "argv": ["--protocol", "chrono-judge/v1"],
       "selector": "every-delta",
       "modes": ["evaluate"],
