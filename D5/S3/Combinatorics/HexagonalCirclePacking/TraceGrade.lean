@@ -154,7 +154,7 @@ private theorem ContactTrace.next {x y z : Int} {h n m : Nat} {u t : List Arc}
   let T := contacts ws ⟨z, h + 1, .R⟩
   let full := vs ++ ⟨y, h + 1, .R⟩ :: ws
   have he : contacts full ⟨z, h + 1, .R⟩ = S ∪ T := by
-    show lowerCenters ((vs ++ ⟨y, h + 1, .R⟩ :: ws) ++ [⟨z, h + 1, .R⟩]) =
+    change lowerCenters ((vs ++ ⟨y, h + 1, .R⟩ :: ws) ++ [⟨z, h + 1, .R⟩]) =
       lowerCenters (vs ++ [⟨y, h + 1, .R⟩]) ∪ lowerCenters (ws ++ [⟨z, h + 1, .R⟩])
     simp only [← lowerCenters_append, List.append_assoc, List.cons_append, List.nil_append]
   refine ⟨full, ht.append (.cons (.barF y (h + 1)) hs), ?_, ?_⟩

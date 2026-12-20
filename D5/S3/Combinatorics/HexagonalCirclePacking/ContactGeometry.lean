@@ -248,13 +248,13 @@ private theorem vertex_below_cases {q : Vertex} {c : PackingPoint} (hv : PaperPo
   cases p
   · right
     exact ⟨rfl, by simpa [paperVertexCircles, leftCenter, rightCenter] using hmem⟩
-  · simp [paperVertexCircles] at hmem
+  · simp only [paperVertexCircles, Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with rfl | rfl
     · simp [lowerCenters]
     · exfalso
       push_cast [locate, Vertex.point] at hside
       nlinarith only [hside, sqrtThree_pos]
-  · simp [paperVertexCircles] at hmem
+  · simp only [paperVertexCircles, Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with rfl | rfl
     · simp [lowerCenters]
     · exfalso
