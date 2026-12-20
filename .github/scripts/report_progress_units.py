@@ -13,12 +13,43 @@ import time
 
 from lean_artifact_inventory import PROJECT_BUILD
 from lean_generation_plan import digest, file_digest, write
-from lean_module_cache import REPORT_READ_ERRORS, checkout_targets
+import lean_module_cache
+from lean_module_cache import REPORT_READ_ERRORS, checkout_targets as archive_targets
 from lean_module_shards import NAME, inspector_publication, pack_shard
 from lean_release_index import valid_digest
 
 UNIT_SCHEMA = "lean-report-unit-v1"
 CATALOG_SCHEMA = "lean-report-catalog-v1"
+
+
+def checkout_targets(root, *, kind="compiler", requested=None, restore_only=False, scope_roots=None):
+    reader = os.environ.get("TRURETURING_REPORT_TARGETS")
+    if not reader:
+        return archive_targets(root, kind=kind, requested=requested, restore_only=restore_only, scope_roots=scope_roots)
+
+    from lean_artifact_inventory import Module
+    # Git ignores the Inspector sources installed by report-worker prepare.
+    manifest = Path(lean_module_cache.__file__).resolve().parents[3] / "runtime-files.txt"
+    env = os.environ | {"TRURETURING_CACHE_RUNTIME_HOST": str(root.resolve()),
+                        "TRURETURING_CACHE_RUNTIME_FILES": manifest.read_text()}
+    compiler = json.loads(subprocess.check_output([reader, "compiler-source-keys"], cwd=root, env=env))
+    targets = compiler["targets"]
+    reported = utilities = {}
+    if kind == "report":
+        with tempfile.TemporaryDirectory() as directory:
+            request = Path(directory) / "checkout.json"
+            write(request, dict(targets=targets, requested=sorted(requested) if requested is not None else None,
+                                restore_only=restore_only,
+                                scope_roots=sorted(scope_roots) if scope_roots is not None else None))
+            result = json.loads(subprocess.check_output([reader, "checkout-report-targets", request], cwd=root))
+        targets, reported, utilities = result["targets"], result["reported"], result["utilities"]
+        if scope_roots is not None:
+            scope_roots.update(result["scope_roots"])
+    modules = {}
+    for name, row in compiler["modules"].items():
+        modules[name] = Module(row["package"], Path(row["source"]), Path(row["build"]),
+                               report=name in reported, report_utility=utilities.get(reported.get(name)))
+    return modules, targets
 
 
 def unit_row(key, origin, mathlib, targets, members, *, facts=None):

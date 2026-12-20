@@ -202,6 +202,9 @@ jobs:
             reg-interface
             tools/lean-inspector-interface
           persist-credentials: false
+      - name: Initialize the Lake workspace for shard assembly
+        if: steps.assignment.outputs.assemble_only == 'true'
+        run: mkdir -p .lake
       - name: Check out the Reg installation configuration from the workflow revision
         uses: actions/checkout@v5
         with:
@@ -369,6 +372,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/final-report-seed/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/source-tool-route/mise.toml
             /Meta/omegamath-verifier/mise.toml
