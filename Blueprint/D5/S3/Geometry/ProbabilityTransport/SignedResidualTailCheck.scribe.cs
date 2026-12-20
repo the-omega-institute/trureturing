@@ -18,7 +18,8 @@ internal sealed class SignedResidualTailCheckDocument : IScribeDocumentDefinitio
             Blocks(
                 Paragraph(Text(
                     "Let 0 < c ≤ a. The measure Q is carried by [c,∞), and the integrable "
-                    + "residual density is nonnegative on [c,a] and nonpositive on (a,∞). "
+                    + "residual density is Q-almost everywhere nonnegative on [c,a] "
+                    + "and nonpositive on (a,∞). "
                     + "Let ρ be the restriction of Q to [c,a] weighted by g(w)/w. "
                     + "Let b be the integral of −g(w)/w on (a,∞).")),
                 Paragraph(Text(
@@ -30,6 +31,7 @@ internal sealed class SignedResidualTailCheckDocument : IScribeDocumentDefinitio
                     "From a onward the low part contributes zero, and the high part gives "
                     + "a nonpositive residual bounded below by its value at a. On [c,a], "
                     + "convexity bounds the residual above by the maximum of its endpoints. "
+                    + "The selected q therefore minimizes the residual over all t ≥ c. "
                     + "Thus for a nonnegative tolerance ε, the absolute residual is bounded "
                     + "by ε at every threshold from c onward exactly when the residual "
                     + "at c and the negative residual at q are both bounded by ε."))),

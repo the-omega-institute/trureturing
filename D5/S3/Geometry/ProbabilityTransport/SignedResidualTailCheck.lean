@@ -9,13 +9,20 @@
 import D5.S3.Geometry.ProbabilityTransport.InfiniteReciprocalSurvival
 import Mathlib.Analysis.Convex.Jensen
 
+/-! # Two thresholds for a signed residual tail
+
+Convexity below the sign split and the bounds above it turn the uniform absolute
+tolerance into a boundary test and a test at a reciprocal-weighted minimum.
+-/
+
 namespace CostTransport.SignedResidualTailCheck
 
 open MeasureTheory Set Filter
 open scoped ENNReal
 open CostTransport.ReciprocalMomentCorrection (correction)
 open CostTransport.SignedSurvivalUniform (weighted_kernel_integrable)
-open CostTransport.InfiniteReciprocalSurvival (weighted weighted_correction_eq interior_weighted_quantile)
+open CostTransport.InfiniteReciprocalSurvival
+  (weighted weighted_correction_eq interior_weighted_quantile)
 
 private noncomputable def kernel (t w : ℝ) : ℝ := max (1 - t / w) 0
 
@@ -178,7 +185,7 @@ private theorem finite_hinge_crossing (μ : Measure ℝ) [IsFiniteMeasure μ]
     have hbound : (∫ w, w-t ∂μ) ≤ μ.stopLoss t := by
       refine integral_mono (hi.sub (integrable_const _)) (μ.stopLoss_integrable hi t) ?_
       exact fun _ => le_max_left _ _
-    rw [hOrigin, integral_sub hi (integrable_const _)] 
+    rw [hOrigin, integral_sub hi (integrable_const _)]
     rw [integral_sub hi (integrable_const _)] at hbound
     simp only [integral_const, smul_eq_mul] at hbound ⊢
     have hm := mul_le_mul_of_nonneg_right hbm (sub_nonneg.mpr ht.1)
