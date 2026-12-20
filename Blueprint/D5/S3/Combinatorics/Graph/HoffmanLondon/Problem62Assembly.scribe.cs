@@ -9,7 +9,7 @@ internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Combinatorics/Graph/HoffmanLondon/Problem62Assembly.";
     private const string ProblemSlug = "galvin-et-al-hoffman-london-problem-6-2";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2025hoffmanlondon");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/galvin2025hoffmanlondon");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A single finite target gives a strict order-seven violation and path minimization at every order from 115 onward.",
