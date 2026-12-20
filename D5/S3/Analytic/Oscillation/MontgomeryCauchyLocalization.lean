@@ -96,7 +96,7 @@ open Set MeasureTheory ProbabilityTheory
 open D5.S3.Analytic.Oscillation.OrdinateCounting
 open D5.S3.Weil.ZeroData.CenteredLi.PacketBounds (mem_cut finite_interval_mass_le)
 
-private theorem clipped_bin_mass (S : Spectrum) {A T lo hi : ℝ}
+theorem clipped_bin_mass (S : Spectrum) {A T lo hi : ℝ}
     (hA : 0 ≤ A)
     (hcount : ∀ t : ℝ, 0 ≤ t →
       (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3))
@@ -115,7 +115,7 @@ private theorem clipped_bin_mass (S : Spectrum) {A T lo hi : ℝ}
     (show base + 3 ≤ T + 3 by linarith)
   exact hmass.trans ((hcount base hb₀).trans (mul_le_mul_of_nonneg_left hlog hA))
 
-private theorem cauchy_sum_norm_le_from_bins {J : Type*} (s : Finset J)
+theorem cauchy_sum_norm_le_from_bins {J : Type*} (s : Finset J)
     (center : J → ℝ) (coeff : J → ℂ) (bin : J → ℕ) (distance weight : J → ℝ)
     {B d t : ℝ} (hB : 0 ≤ B) (hd : 0 ≤ d)
     (hcoeff : ∀ j ∈ s, ‖coeff j‖ ≤ weight j)
@@ -145,7 +145,7 @@ private theorem cauchy_sum_norm_le_from_bins {J : Type*} (s : Finset J)
         (inv_nonneg.mpr Real.pi_pos.le)
     _ = _ := by ring
 
-private theorem spectrum_cauchy_exterior_norms (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
+theorem spectrum_cauchy_exterior_norms (S : Spectrum) {A : ℝ} (hA : 1 ≤ A)
     (hcount : ∀ t : ℝ, 0 ≤ t →
       (S.N (t + 1) : ℝ) - (S.N t : ℝ) ≤ A * Real.log (t + 3)) :
     ∀ T ≥ 0, ∀ a : S.index → ℂ,
