@@ -71,6 +71,9 @@ internal sealed class ChenWangZhangQuestion42Document : IScribeDocumentDefinitio
                         + "Here 52 = 7²+3 and 2 ≤ 3 ≤ 14, so the second branch prescribes r = 6. "
                         + "The printed bound evaluates to 91/37. The ratio 280/112 = 5/2 exceeds it by 3/74. "
                         + "Under Definition 3.1 the witness is T(13,5), which differs in the choice of comet parameter."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chen-wang-zhang-2016-question-4-2-leaf-hyper-wiener"),
+                    ResolutionKind.Refuted))),
         []));
 }

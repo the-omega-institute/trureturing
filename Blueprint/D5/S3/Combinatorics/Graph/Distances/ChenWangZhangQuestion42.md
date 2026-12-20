@@ -46,6 +46,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/ChenWangZhangQuestion42.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chen-wang-zhang-2016-question-4-2-leaf-hyper-wiener` (refuted) by `D5/S3/Combinatorics/Graph/Distances/ChenWangZhangQuestion42.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chen-wang-zhang-2016-question-4-2-leaf-hyper-wiener","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/ChenWangZhangQuestion42.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ya-Hong Chen, Hua Wang, and Xiao-Dong Zhang (2016). *Properties of the Hyper-Wiener index as a local function*. DOI: [10.48550/arXiv.1702.05303](https://doi.org/10.48550/arXiv.1702.05303). URL: <https://arxiv.org/abs/1702.05303v1>.
