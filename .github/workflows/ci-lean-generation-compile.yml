@@ -417,6 +417,13 @@ jobs:
           mise trust "$profile/mise.toml"
           mise -C "$profile" install http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime
           reader_root="$(mise -C "$profile" where http:trureturing-compiled-judge-runtime)"
+          if [[ ! -f Meta/tools-release.json ]]; then
+            plan="$GITHUB_WORKSPACE/report-workflow/Meta/module-report-plan"
+            mise trust "$plan/mise.toml"
+            mise -C "$plan" install http:trureturing-compiler-cache
+            TRURETURING_REPORT_TARGETS="$(mise -C "$plan" which trureturing-compiler-publication --tool http:trureturing-compiler-cache)"
+            export TRURETURING_REPORT_TARGETS
+          fi
           mise -C "$profile" exec http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-final-report-seed \
             --reader-root "$reader_root" \
