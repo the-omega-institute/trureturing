@@ -49,7 +49,9 @@ A localized unit equation for the marked pair, a missed element or Bézout task,
 
 Wang–Ren, Proposition 2.8, proves that unit stable range one implies 2-goodness. Călugăreanu, Lemma 2 and the discussion following it, gives the implication for individual elements and exhibits a 2-good matrix lacking ordinary stable range one. These results leave the requested ring-wide separation open. [Wang–Ren, p. 1713](https://www.koreascience.or.kr/article/JAKO201330251812990.pdf#page=3) · [Călugăreanu, pp. 2–3](https://arxiv.org/pdf/2104.03994#page=2)
 
-The bounded screen supplied for #45914 also covered Bisht and reviews of Goodearl–Menal. It found no earlier construction that satisfies all the conditions here. The original Goodearl–Menal article was inaccessible, and the supplied Bisht DOI could not be resolved independently. [Preregistration #45914](https://github.com/the-omega-institute/trureturing/issues/45914) · [Goodearl–Menal bibliographic record](https://doi.org/10.1016/0022-4049(88)90034-5)
+Khurana–Mittal, Construction 2.2, forces ordinary stable range one by inverting primitive linear polynomials. Their Corollary 2.3 gives a domain in which every unit has zero derivative in the original variables, so the original variable \(x\) is a nonunit and cannot be a sum of two units. Bisht’s Example 3.1 supplies a local domain with ordinary stable range one and no unit stable range one. Its locality supplies a unit-regular multiplier for each comaximal pair, using 0 when the first entry is a unit and 1 otherwise. [Khurana–Mittal, p. 3](https://arxiv.org/pdf/2612.21484v1#page=3) · [Bisht, pp. 39–41](https://journals.yu.edu.jo/jjms/Issues/Vol15No12022PDF/3.pdf#page=7)
+
+The checked sources supplied no earlier construction meeting all three conditions. The full text of Goodearl–Menal was unavailable. [Preregistration #45914](https://github.com/the-omega-institute/trureturing/issues/45914) · [Goodearl–Menal](https://doi.org/10.1016/0022-4049(88)90034-5)
 
 ## Triage
 

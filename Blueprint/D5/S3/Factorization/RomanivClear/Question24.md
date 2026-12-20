@@ -114,6 +114,10 @@ Lean statement: `D5/S3/Factorization/RomanivClear/Question24.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Factorization/RomanivClear/Question24.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/romaniv-2026-clear-stable-range-one` (refuted) by `D5/S3/Factorization/RomanivClear/Question24.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"romaniv-2026-clear-stable-range-one","declaration_gid":"D5/S3/Factorization/RomanivClear/Question24.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Oleh Romaniv (2026). *Clear Rings, Unit-Regular Stable Range One, and Peirce–Schur Decompositions*. DOI: [10.48550/arXiv.2612.09557](https://doi.org/10.48550/arXiv.2612.09557). URL: <https://arxiv.org/abs/2612.09557v1>.
