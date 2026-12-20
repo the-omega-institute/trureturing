@@ -8,7 +8,7 @@ internal sealed class TothmereszProblem62RefutationDocument : IScribeDocumentDef
 {
     private const string Prefix = "D5/S0/Certificates/Combinatorics/TothmereszProblem62Refutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/tothmeresz2026hypergraphtutte");
+        LibraryNoteRef.Create("D5/L/RibbonEmbeddings/tothmeresz2026hypergraphtutte");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A ribbon hypergraph with five hyperedges refutes Problem 62 of Tóthmérész.",
