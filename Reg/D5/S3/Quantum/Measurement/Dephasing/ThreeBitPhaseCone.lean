@@ -97,5 +97,91 @@ def registration :
   familyRecord := none
   options := #[]
 
+namespace Completion
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (ℝ × ℝ × ℝ × ℝ × ℝ)
+    (fun _ => ℝ) (fun _ => ℝ)
+
+/-- Upper endpoint for the last rate, with the first rate free. -/
+def actual : Realization signature :=
+  realize signature (fun _ p a =>
+    min (a + p.1 + p.2.2.2.1 + p.2.2.2.2 - p.2.1 - p.2.2.1)
+      (min (a + p.2.1 + p.2.2.1 + p.2.2.2.2 - p.1 - p.2.2.2.1)
+        (p.1 + p.2.1 + p.2.2.1 + p.2.2.2.1 - a - p.2.2.2.2)))
+    (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (a b c d e f t : ℝ),
+    (∃ u v w x y z k : ℝ,
+      (0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ 0 ≤ k) ∧
+      a = u + w + y + k ∧ b = v + w + z + k ∧ c = u + v + y + z ∧
+      d = x + y + z + k ∧ e = u + w + x + z ∧ f = v + w + x + y ∧
+      t = u + v + x + k) ↔
+    max (max (b + d + f - a - c - e) (a + d + e - b - c - f))
+      (max (a + b + c - d - e - f) (c + e + f - a - b - d)) ≤ t ∧
+    t ≤ R.readout () (b, c, d, e, f) a
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => -1) (fun e => nomatch e)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hs := (h 0 0 0 0 0 0 0).mp ⟨0, 0, 0, 0, 0, 0, 0, by norm_num⟩
+  have hu : (0 : ℝ) ≤ -1 := hs.2
+  norm_num at hu
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(1, 1, 1, 1, 1), 1, 2, ?_⟩
+  norm_num [actual, realize, min_def]
+
+def family : Registration arena (type_of% @phase_completion_iff) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨phase_completion_iff, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@phase_completion_iff) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.Measurement.Dephasing.ThreeBitPhaseCone.phase_completion_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.ThreeBitPhaseCone.Completion.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p a =>
+    min (a + p.1 + p.2.2.2.1 + p.2.2.2.2 - p.2.1 - p.2.2.1)
+      (min (a + p.2.1 + p.2.2.1 + p.2.2.2.2 - p.1 - p.2.2.2.1)
+        (p.1 + p.2.1 + p.2.2.1 + p.2.2.2.1 - a - p.2.2.2.2)))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Measurement.Dephasing.ThreeBitPhaseCone
+    definition := none
+    coordinates := #[1, 2, 3, 4, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Completion
+
 end
 end Reg.D5.S3.Quantum.Measurement.Dephasing.ThreeBitPhaseCone

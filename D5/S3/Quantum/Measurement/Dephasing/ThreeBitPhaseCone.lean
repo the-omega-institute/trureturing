@@ -65,4 +65,29 @@ theorem phase_spectrum_iff (a b c d e f t u v w x y z k : ℝ) :
       · linarith only [hk]
     · exact ⟨by ring, by ring, by ring, by ring, by ring, by ring, by ring⟩
 
+/-- A candidate rate is attainable precisely between the extremal bounds. -/
+theorem phase_completion_iff (a b c d e f t : ℝ) :
+    (∃ u v w x y z k : ℝ,
+      (0 ≤ u ∧ 0 ≤ v ∧ 0 ≤ w ∧ 0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z ∧ 0 ≤ k) ∧
+      a = u + w + y + k ∧ b = v + w + z + k ∧ c = u + v + y + z ∧
+      d = x + y + z + k ∧ e = u + w + x + z ∧ f = v + w + x + y ∧
+      t = u + v + x + k) ↔
+    max (max (b + d + f - a - c - e) (a + d + e - b - c - f))
+      (max (a + b + c - d - e - f) (c + e + f - a - b - d)) ≤ t ∧
+    t ≤ min (a + b + e + f - c - d)
+      (min (a + c + d + f - b - e) (b + c + d + e - a - f)) := by
+  simp only [max_le_iff, le_min_iff]
+  constructor
+  · rintro ⟨u, v, w, x, y, z, k, h⟩
+    obtain ⟨hu, hv, hx, hk, hw, hy, hz⟩ :=
+      ((phase_spectrum_iff a b c d e f t u v w x y z k).mp h).1
+    exact ⟨⟨⟨hu, hv⟩, hx, hk⟩, hw, hy, hz⟩
+  · rintro ⟨⟨⟨hu, hv⟩, hx, hk⟩, hw, hy, hz⟩
+    refine ⟨(a + c + e + t - b - d - f) / 4, (b + c + f + t - a - d - e) / 4,
+      (a + b + e + f - c - d - t) / 4, (d + e + f + t - a - b - c) / 4,
+      (a + c + d + f - b - e - t) / 4, (b + c + d + e - a - f - t) / 4,
+      (a + b + d + t - c - e - f) / 4, ?_⟩
+    exact (phase_spectrum_iff a b c d e f t _ _ _ _ _ _ _).mpr
+      ⟨⟨hu, hv, hx, hk, hw, hy, hz⟩, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 end D5.S3.Quantum.Measurement.Dephasing.ThreeBitPhaseCone
