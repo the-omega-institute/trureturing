@@ -46,7 +46,10 @@ internal sealed class PolynomialSocleObstructionDocument : IScribeDocumentDefini
                 Blocks(Paragraph(Text(
                 "Example 2.17(c) illustrates the role of the single-generator hypothesis. " +
                 "Over the field K, pass to B = K[x,z]/(z⁴,xz²,x²) using the three degree-zero " +
-                "generators of I. In B[y] the remaining generator is xy + z². Multiplying " +
+                "generators of I. In B[y] the remaining generator is xy + z². The monomial " +
+                "basis gives the same annihilator (x,z²) for x and z². In any nonzero " +
+                "multiple of xy + z², the highest multiplier coefficient outside that " +
+                "annihilator therefore gives a nonzero term of positive degree. Multiplying " +
                 "by z gives the degree-one lift (xz)y + z³. Both xz and z³ are annihilated " +
                 "by (x,z), and they are linearly independent over K by the monomial basis " +
                 "of B. Every B-multiple of xz is a K-multiple of xz. Thus z³ cannot be " +
