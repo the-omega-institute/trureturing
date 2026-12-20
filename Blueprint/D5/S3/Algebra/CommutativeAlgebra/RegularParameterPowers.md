@@ -22,7 +22,9 @@ A representative x of a socle element modulo t^n satisfies tx ∈ (t^n). Cancell
 
 Apply the Artinian local socle criterion in R/(t) to express every socle class as a scalar multiple of a chosen nonzero socle class. Take a representative in R of the scalar and reduce it modulo t^n. Multiplying the relation by t^(n−1) gives the required scalar multiple modulo t^n. The socle criterion in R/(t^n) then gives self-injectivity.
 
-This is the power-quotient step used before lifting along the regular parameter for Cummings and Da Silva, Question 2.18. <https://arxiv.org/html/2612.22507v1#S2.E18>
+## Use in Question 2.18
+
+Question 2.18 of Cummings and Da Silva asks when equal-radical coefficient ideals agree in a geometric vertex decomposition. The power-quotient theorem supplies the self-injective quotients needed for the proposed lifting along the regular Rees parameter. <https://arxiv.org/html/2612.22507v1#S2.E18>
 
 ## References
 
