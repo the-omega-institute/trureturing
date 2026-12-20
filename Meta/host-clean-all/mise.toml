@@ -1,19 +1,19 @@
-# Host artifact owner e9417c88517e9e5786d6b68949475be035f7ba67
+# Host artifact owner daae7722872c02a8609e3a5792cea273606a987f
 [tools."http:trureturing-host-cleanup"]
-version = "0.1.0-alpha.2.pr.596"
+version = "0.1.0-alpha.2.pr.600"
 bin = "trureturing-host-cleanup"
 
 [tools."http:trureturing-host-cleanup".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.596/trureturing-host-cleanup-linux-x86_64.tar.gz"
-checksum = "sha256:b07c85a5f7a8fdf50d772edc87854dce953528eaf603b67c8df22b352c309c64"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.600/trureturing-host-cleanup-linux-x86_64.tar.gz"
+checksum = "sha256:a4dbb2d57d8063b90f2236c9eade54f89bbcc0152f47731fcdd318833fa8d233"
 
 [tools."http:trureturing-host-cleanup".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.596/trureturing-host-cleanup-linux-aarch64.tar.gz"
-checksum = "sha256:d601d58091fc995ff77e2bd48bac620c15d186526ebe5d583719aff1390d5808"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.600/trureturing-host-cleanup-linux-aarch64.tar.gz"
+checksum = "sha256:35792ab385ebdfac4dcf45066b99da4f9db2509e9fb4495f7325a70f737d6277"
 
 [tools."http:trureturing-host-cleanup".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.596/trureturing-host-cleanup-macos-aarch64.tar.gz"
-checksum = "sha256:6b108a5b6929a7c14a696acfad04b6020866dabd8e0ac9b2e781214509226259"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.600/trureturing-host-cleanup-macos-aarch64.tar.gz"
+checksum = "sha256:1e941e0a450e9d56434579199ad4016e56c13ac8768466af28607060c36d7270"
 
 # Registered worktree owner
 [tools."cargo:chrono-harness/chrono-harness-worktree"]
