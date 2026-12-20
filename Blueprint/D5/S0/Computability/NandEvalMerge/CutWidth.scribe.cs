@@ -7,13 +7,14 @@ internal sealed class CutWidthDocument : IScribeDocumentDefinition
     private const string Module = "D5/S0/Computability/NandEvalMerge/CutWidth";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Merge calls with at most two cut wires keep values in a locally Boolean sixteen-element NAND algebra constant on classes, so they cannot prove the distributive law on three inputs.",
+        "Merge calls with at most two cut wires keep values in a locally Boolean sixteen-element NAND algebra constant on classes, so runs from the three-input initial table that begin with the distributive-law netlist and use only such calls never merge its two sides.",
         H("Cuts of two wires are incomplete"),
         Blocks(
             Paragraph(Text("The algebra M has sixteen elements: 0, 1, the seven points of the Fano plane and their "
                 + "complements, with lines {1,2,3}, {1,4,5}, {1,6,7}, {2,4,6}, {2,5,7}, {3,4,7}, {3,5,6}. Its "
                 + "NAND satisfies 0|x = 1, 1|x = x', x|x = x' and x|x' = 1, and for distinct points a and b "
-                + "with third collinear point c: a|b = 1, a|b' = b'|a = a' and a'|b' = c'.")),
+                + "with third collinear point c: a|b = 1, a|b' = b'|a = a' and a'|b' = c'. Points are numbered "
+                + "1 to 7 here, while the Lean source numbers them from 0: point k is pt(k-1).")),
             Paragraph(Text("For each line, the block of 0, 1, its three points and their complements is closed "
                 + "under NAND and isomorphic to the NAND algebra of Bool x Bool x Bool, the three points being "
                 + "the atoms; any two elements of M lie in a common block. These finitely many facts are "
@@ -62,15 +63,17 @@ internal sealed class CutWidthDocument : IScribeDocumentDefinition
                     Paragraph(Text("On the inputs x, y, z the netlist builds wire 9 = x and (y or z), wire "
                         + "16 = (x and y) or (x and z) and wire 24 = not((9 implies 16) implies not(16 implies "
                         + "9)), with not p = p|p, p and q = not(p|q), p or q = (not p)|(not q) and p implies "
-                        + "q = p|(not q). Under either rule, every run that starts with the netlist and whose "
-                        + "later steps all satisfy cutBound(2) ends with wires 9 and 16 in different classes "
+                        + "q = p|(not q). Under either rule, every run from the initial table on three inputs that "
+                        + "begins with exactly the netlist steps and whose later steps all satisfy cutBound(2) ends with wires 9 and 16 in different classes "
                         + "and wire 24 outside the class of wire 1, although 9 and 16 compute the same Boolean "
-                        + "function and 24 is a Boolean tautology.")),
+                        + "function and 24 is a Boolean tautology. The statement covers only runs of this form; the "
+                        + "previous theorem holds for every well-formed start state with MSound.")),
                     Paragraph(Text("Send x, y, z to the points 4, 1, 2, which are not collinear. Then y or z "
                         + "is the complement of 3, wire 9 has value 4, x and y and x and z are 0, wire 16 has "
                         + "value 0, and wire 24 has the complement of 4 as its value, which is not 1. "
                         + "Values in M are constant on classes by the previous theorem.")),
-                    Paragraph(Text("The bound is sharp: the module checks by kernel evaluation that one "
+                    Paragraph(Text("The bound is sharp: a kernel-checked example in the module, not a registered "
+                        + "theorem, shows that one "
                         + "single-write call on the cut x, y, z with the whole netlist as cone merges 9 with "
                         + "16 and 24 with 1."))),
                 DescribeRole.Theorem))));

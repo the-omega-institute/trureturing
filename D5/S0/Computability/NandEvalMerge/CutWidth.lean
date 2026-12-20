@@ -4,9 +4,9 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Runs whose merge calls have at most two cut wires keep the value in a sixteen-element locally Boolean NAND algebra constant on classes, so under either rule they never merge the two netlists of the distributive law nor its equivalence formula with the constant true; one three-wire call does. -/
+   digest: Runs whose merge calls have at most two cut wires keep the value in a sixteen-element locally Boolean NAND algebra constant on classes, under either rule; hence no run from the three-input initial table that begins with exactly the distributive-law netlist and continues with such calls merges the two sides of the law or puts its equivalence formula in the class of the constant true. -/
 
-import D5.S0.Computability.NandEvalMerge.MaskEntailment
+import D5.S0.Computability.NandEvalMerge.Kernel
 
 set_option autoImplicit false
 
@@ -36,14 +36,17 @@ lanes of the mask stay zero. So a pair that passes has equal `M`-values.
 `16 = (x ∧ y) ∨ (x ∧ z)` and the wire `24 = ¬((9 → 16) → ¬(16 → 9))`, with `¬p = p|p`,
 `p ∧ q = ¬(p|q)`, `p ∨ q = ¬p|¬q` and `p → q = p|¬q`. Under `x ↦ pt 3`, `y ↦ pt 0`,
 `z ↦ pt 1` the wires `9` and `16` have the values `pt 3` and `0`, and wire `24` the value
-`co 3 ≠ 1`. Hence `netlist_separated`: no run with cuts of at most two wires puts `9` and
-`16` in one class, nor `24` in the class of `1`, although both are Boolean identities.
-The example at the end merges both with one single-write call on the cut `x, y, z`.
+`co 3 ≠ 1`. Hence `netlist_separated`: no run from `State.init 3` that begins with exactly
+the steps of `netlist` and continues with calls of at most two cut wires puts `9` and `16`
+in one class, nor `24` in the class of `1`, although both are Boolean identities. The
+corollary is stated only for runs of this form; `run_sound_M` applies to every
+well-formed start state satisfying `MSound` and every run with such cuts. The
+kernel-checked example at the end, which is not a registered theorem, merges both with
+one single-write call on the cut `x, y, z`, so the bound two is sharp.
 -/
 
 namespace D5.S0.Computability.NandEvalMerge.CutWidth
 open D5.S0.Computability.NandEvalMerge.Kernel
-open D5.S0.Computability.NandEvalMerge.MaskEntailment
 
 /-! ## The algebra -/
 
@@ -132,59 +135,6 @@ def MSound (s : State) : Prop :=
 def cutBound (k : Nat) : Step → Prop
   | .posit _ _ => True
   | .merge _ cut _ => cut.length ≤ k
-
-/-! ## Tries -/
-
-private theorem get_children {α : Type} (t : Tree α) (j : Nat) :
-    t.get j = (if j = 0 then t.children.1 else if j % 2 = 1 then t.children.2.1.get (j / 2)
-      else t.children.2.2.get (j / 2 - 1)) := by
-  cases t with
-  | leaf => simp [Tree.get, Tree.children]
-  | node v l r => simp [Tree.get, Tree.children]
-
-private theorem get_setF {α : Type} : ∀ (fuel : Nat) (t : Tree α) (i j : Nat) (x : α),
-    i + 1 < 2 ^ fuel → (t.setF fuel i x).get j = if i = j then some x else t.get j := by
-  intro fuel
-  induction fuel with
-  | zero => intro t i j x h; simp at h
-  | succ f ih =>
-    intro t i j x h
-    rw [get_children t j]
-    obtain ⟨v, l, r, hc⟩ : ∃ v l r, t.children = (v, l, r) := ⟨_, _, _, rfl⟩
-    simp only [Tree.setF, hc]
-    have hp : 2 ^ (f + 1) = 2 * 2 ^ f := by rw [Nat.pow_succ]; omega
-    by_cases hi : i = 0
-    · subst hi
-      by_cases hj : j = 0
-      · subst hj; simp [Tree.get]
-      · simp [Tree.get, hj]; omega
-    · by_cases ho : i % 2 = 1
-      · have hlt : i / 2 + 1 < 2 ^ f := by omega
-        by_cases hj : j = 0
-        · subst hj; simp [Tree.get, hi, ho]
-        · by_cases hjo : j % 2 = 1
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false, ite_true]
-            rw [ih l (i / 2) (j / 2) x hlt]
-            have : (i / 2 = j / 2) ↔ (i = j) := by omega
-            by_cases e : i = j <;> simp [e, this]
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false, ite_true]
-            have : i ≠ j := by omega
-            simp [this]
-      · have hlt : i / 2 - 1 + 1 < 2 ^ f := by omega
-        by_cases hj : j = 0
-        · subst hj; simp [Tree.get, hi, ho]
-        · by_cases hjo : j % 2 = 1
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false, ite_true]
-            have : i ≠ j := by omega
-            simp [this]
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false]
-            rw [ih r (i / 2 - 1) (j / 2 - 1) x hlt]
-            have : (i / 2 - 1 = j / 2 - 1) ↔ (i = j) := by omega
-            by_cases e : i = j <;> simp [e, this]
-
-private theorem get_set {α : Type} (t : Tree α) (i j : Nat) (x : α) :
-    (t.set i x).get j = if i = j then some x else t.get j :=
-  get_setF (i + 1) t i j x Nat.lt_two_pow_self
 
 /-! ## Evaluation lemmas -/
 
@@ -320,7 +270,7 @@ private theorem basis01 : ∀ m : Fin 4,
 /-- The heart of the matter: a passing pair of a call with at most two cut wires has equal
 values in `M`. -/
 private theorem pairs_M {s : State} (hs : WF s) (hM : MSound s) {strict : Bool}
-    {pairs : List (Nat × Nat)} {cut cone : List Nat} (hlen : cut.length ≤ 2) {σ : Sigma}
+    {pairs : List (Nat × Nat)} {cut cone : List Nat} (hlen : cut.length ≤ 2) {σ : ClassWords}
     {d : Word}
     (hc : evalCone s strict cone (seed (cut.map s.find) 0
       ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) 0#64 = some (σ, d))

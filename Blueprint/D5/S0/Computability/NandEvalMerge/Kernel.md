@@ -10,7 +10,7 @@ There are two operations. positNand(a,b) appends the gate NAND(a,b) over existin
 
 The two rules differ when a cone gate lands in a class that already holds a different word. The single-write rule rejects the call. The conflict-mask rule records the differing bits in a mask d of cut assignments and requires the pair words to agree only outside d. A certificate is a list of steps, and run executes it, returning none as soon as a step is rejected.
 
-A state is well formed when gate inputs are older wires, wires 0 and 1 are the constants, and every parent link joins two existing wires with equal values under every input assignment.
+A state is well formed when it has at least two wires, wires 0 and 1 are defined as the constants false and true, every gate reads two older wires, and every parent link joins two wires below the table size that have equal values under every input assignment. On a well-formed state the semantics theorem below gives the defining equations of sem for constants, inputs and gates; since gates read older wires these equations fix sem on every defined wire, and by construction, not by a stated theorem, runs from the initial table define every wire below the table size.
 
 **Theorem 1.1 (The initial table is well formed).**
 
@@ -36,7 +36,43 @@ Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.sem_spec`
 
 On a well-formed state and for every input assignment env, wire 0 has value false and wire 1 value true, a wire defined as input i has value env(i), and a wire defined as NAND(a,b) has value not(sem(a) and sem(b)). The recursion is well founded because gate inputs are older wires.
 
-**Theorem 1.3 (Both rules are sound).**
+**Theorem 1.3 (Reading a trie after a write).**
+
+Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.get_set`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Computability/NandEvalMerge/Kernel.get_set` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Tables are Braun-indexed binary tries. For every trie t, indices i and j and value x, reading index j of t after writing x at index i gives x when i = j and the old entry of t at j otherwise.
+
+**Theorem 1.4 (Every valuation of six keys is one truth-table row).**
+
+Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.mval_spec`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Computability/NandEvalMerge/Kernel.mval_spec` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let S give a truth value to every key and let rs list at most six keys. The row mval(S,rs), whose bit k is the value of the k-th key, is below 2^|rs|; bit mval(S,rs) of the k-th basis word is the value of the k-th key; and every row below 2^|rs| with this property equals mval(S,rs).
+
+**Theorem 1.5 (An invariant of the seeded cone evaluation).**
+
+Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.seeded_cone_invariant`
+
+*Proof.* Machine-checked in Lean as `D5/S0/Computability/NandEvalMerge/Kernel.seeded_cone_invariant` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The seeded table sigma0 of a call is the one used by evalMerge: the class of 0 holds the all-zero word, the class of 1 the all-ones word, and the class of the k-th cut wire the k-th basis word. Let Q relate class keys to words and let L be a set of lanes. Suppose Q holds for these seeded words, that every cone gate NAND(a,b) relates its class to the NAND of two words related to the classes of a and b, and that two words related to one key agree at every lane in L. If the cone evaluation from sigma0 and the empty mask returns sigma and d under either rule, then every word of sigma is related to its key and d is zero at every lane in L. A class word is written once and never changed, and a conflict adds only the bits where two related words differ.
+
+**Theorem 1.6 (Both rules are sound).**
 
 Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.run_sound`
 
@@ -48,9 +84,9 @@ Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.run_sound`
 
 Under either rule, if a certificate run from a well-formed state s returns a state s', then s' is well formed, and any two wires u and v with find(s',u) = find(s',v) satisfy sem(s',env,u) = sem(s',env,v) for every input assignment env.
 
-Fix env and let m be the truth-table row spelled by the values of the cut classes under env; m is below 64 because the cut has at most six wires. By induction along the cone, bit m of every class word equals the value of that class under env, and bit m of the conflict mask is zero: a disagreement at a class is recorded only in bits where one of the two words is wrong, and both words are right at row m. A merged pair agrees outside the mask, hence at row m, hence under env. Every merge therefore joins wires with equal values, which preserves well-formedness.
+Fix env and let m be the truth-table row spelled by the values of the cut classes under env; m is below 64 because the cut has at most six wires. By the invariant above, with Q saying that bit m of a word is the value of its class under env, bit m of every class word equals the value of that class under env, and bit m of the conflict mask is zero: a disagreement at a class is recorded only in bits where one of the two words is wrong, and both words are right at row m. A merged pair agrees outside the mask, hence at row m, hence under env. Every merge therefore joins wires with equal values, which preserves well-formedness.
 
-**Theorem 1.4 (The conflict-mask rule accepts what the single-write rule accepts).**
+**Theorem 1.7 (The conflict-mask rule accepts what the single-write rule accepts).**
 
 Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.step_mono`
 
@@ -62,7 +98,7 @@ Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.step_mono`
 
 For every state s and step t, if the single-write rule executes t on s with result s', then the conflict-mask rule executes t on s with the same result s'. No well-formedness is assumed. An accepting single-write evaluation never meets a disagreement, so the mask stays zero and the pair tests coincide. The converse fails, as the example below shows.
 
-**Theorem 1.5 (The two rules coincide on independent cuts).**
+**Theorem 1.8 (The two rules coincide on independent cuts).**
 
 Lean statement: `D5/S0/Computability/NandEvalMerge/Kernel.evalMerge_agree`
 
@@ -81,7 +117,10 @@ Independence cannot be dropped. With two inputs x and y, build P = NAND(x, NAND(
 ## References
 
 - Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.evalMerge_agree`
+- Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.get_set`
+- Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.mval_spec`
 - Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.run_sound`
+- Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.seeded_cone_invariant`
 - Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.sem_spec`
 - Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.step_mono`
 - Truth anchor: `D5/S0/Computability/NandEvalMerge/Kernel.wf_init`

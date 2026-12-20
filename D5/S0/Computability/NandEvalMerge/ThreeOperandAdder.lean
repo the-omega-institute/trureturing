@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=checker; basis=terminal=gid:D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.outputs_equivalent; instance=D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.steps; result=D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.outputs_equivalent
-   digest: The single-write NAND evaluation-merge rule accepts a 128-call certificate that two 64-bit three-operand adder netlists agree on all 66 outputs under every one of the 2^192 inputs. -/
+   digest: The single-write NAND evaluation-merge rule accepts a 128-call certificate that the two generated netlists, the left-associated ripple form and the carry-save form produced by steps 64, agree on all 66 listed outputs under every one of the 2^192 inputs; reading them as adders rests on the generator construction and is not a stated theorem. -/
 
 import D5.S0.Computability.NandEvalMerge.Kernel
 
@@ -14,7 +14,7 @@ set_option autoImplicit false
 # A 64-bit three-operand adder certificate
 
 The inputs are `3W` interleaved bits `a_i, b_i, c_i` (wires `2 + 3i`, `3 + 3i`, `4 + 3i`).
-Two NAND netlists compute `A + B + C`.
+The generator builds two NAND netlists designed to compute `A + B + C`.
 
 * The left netlist is `(A + B) + C`: two ripple-carry rows of full adders with carries
   `c1` and `c2`. In each slice a half adder turns the two carries into a two-bit carry.
@@ -34,7 +34,10 @@ right netlist. At `i = 0` the cut is `a_0, b_0, c_0`. Every cut has at most five
 The generator is a pure function and predicts every wire number arithmetically. For
 `W = 64` the certificate has 3,840 gates, 4,034 wires and 128 calls. `outputs_equivalent`
 states that the single-write rule accepts it and that the 66 output pairs are then
-semantically equal under every input assignment.
+semantically equal under every input assignment: the two generated netlists (the
+left-associated ripple form and the carry-save form produced by `steps 64`) agree on all
+66 listed outputs. Reading them as adders rests on the generator construction and is not
+a stated theorem.
 -/
 
 namespace D5.S0.Computability.NandEvalMerge.ThreeOperandAdder

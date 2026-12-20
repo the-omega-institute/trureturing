@@ -24,9 +24,13 @@ internal sealed class KernelDocument : IScribeDocumentDefinition
                 + "word. The single-write rule rejects the call. The conflict-mask rule records the differing bits "
                 + "in a mask d of cut assignments and requires the pair words to agree only outside d. A certificate "
                 + "is a list of steps, and run executes it, returning none as soon as a step is rejected.")),
-            Paragraph(Text("A state is well formed when gate inputs are older wires, wires 0 and 1 are the "
-                + "constants, and every parent link joins two existing wires with equal values under every "
-                + "input assignment.")),
+            Paragraph(Text("A state is well formed when it has at least two wires, wires 0 and 1 are defined "
+                + "as the constants false and true, every gate reads two older wires, and every parent link "
+                + "joins two wires below the table size that have equal values under every input assignment. "
+                + "On a well-formed state the semantics theorem below gives the defining equations of sem for constants, "
+                + "inputs and gates; since gates read older wires these equations fix sem on every defined wire, "
+                + "and by construction, not by a stated theorem, runs from the initial table define every wire "
+                + "below the table size.")),
             Describe.Lean(
                 DescribeId.Create("nand-eval-merge-wf-init"),
                 DeclarationHandle.Create(Module + ".wf_init"),
@@ -48,6 +52,43 @@ internal sealed class KernelDocument : IScribeDocumentDefinition
                     + "because gate inputs are older wires."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("nand-eval-merge-get-set"),
+                DeclarationHandle.Create(Module + ".get_set"),
+                H("Reading a trie after a write"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Tables are Braun-indexed binary tries. For every trie t, indices i and j "
+                    + "and value x, reading index j of t after writing x at index i gives x when i = j and the "
+                    + "old entry of t at j otherwise."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("nand-eval-merge-mval-spec"),
+                DeclarationHandle.Create(Module + ".mval_spec"),
+                H("Every valuation of six keys is one truth-table row"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Let S give a truth value to every key and let rs list at most six keys. "
+                    + "The row mval(S,rs), whose bit k is the value of the k-th key, is below 2^|rs|; bit "
+                    + "mval(S,rs) of the k-th basis word is the value of the k-th key; and every row below 2^|rs| "
+                    + "with this property equals mval(S,rs)."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("nand-eval-merge-seeded-cone-invariant"),
+                DeclarationHandle.Create(Module + ".seeded_cone_invariant"),
+                H("An invariant of the seeded cone evaluation"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The seeded table sigma0 of a call is the one used by evalMerge: the class "
+                    + "of 0 holds the all-zero word, the class of 1 the all-ones word, and the class of the k-th "
+                    + "cut wire the k-th basis word. Let Q relate class keys to words and let L be a set of lanes. "
+                    + "Suppose Q holds for these seeded words, that every cone gate NAND(a,b) relates its class "
+                    + "to the NAND of two words related to the classes of a and b, and that two words related to "
+                    + "one key agree at every lane in L. If the cone evaluation from sigma0 and the empty mask "
+                    + "returns sigma and d under either rule, then every word of sigma is related to its key and "
+                    + "d is zero at every lane in L. A class word is written once and never changed, and a "
+                    + "conflict adds only the bits where two related words differ."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("nand-eval-merge-run-sound"),
                 DeclarationHandle.Create(Module + ".run_sound"),
                 H("Both rules are sound"),
@@ -58,11 +99,12 @@ internal sealed class KernelDocument : IScribeDocumentDefinition
                         + "a state s', then s' is well formed, and any two wires u and v with find(s',u) = "
                         + "find(s',v) satisfy sem(s',env,u) = sem(s',env,v) for every input assignment env.")),
                     Paragraph(Text("Fix env and let m be the truth-table row spelled by the values of the cut "
-                        + "classes under env; m is below 64 because the cut has at most six wires. By induction "
-                        + "along the cone, bit m of every class word equals the value of that class under env, "
-                        + "and bit m of the conflict mask is zero: a disagreement at a class is recorded only in "
-                        + "bits where one of the two words is wrong, and both words are right at row m. A merged "
-                        + "pair agrees outside the mask, hence at row m, hence under env. Every merge therefore "
+                        + "classes under env; m is below 64 because the cut has at most six wires. By the "
+                        + "invariant above, with Q saying that bit m of a word is the value of its class under "
+                        + "env, bit m of every class word equals the value of that class under env, and bit m "
+                        + "of the conflict mask is zero: a disagreement at a class is recorded only in bits "
+                        + "where one of the two words is wrong, and both words are right at row m. A merged pair "
+                        + "agrees outside the mask, hence at row m, hence under env. Every merge therefore "
                         + "joins wires with equal values, which preserves well-formedness."))),
                 DescribeRole.Theorem),
             Describe.Lean(

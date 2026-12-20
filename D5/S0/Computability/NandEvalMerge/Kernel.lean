@@ -27,17 +27,26 @@ different word makes the call fail. With `strict = false` (conflict-mask rule) t
 differing bits are recorded in a mask `d` of cut assignments, and pairs only have to
 agree outside `d`.
 
-Tables are Braun-indexed binary tries, so lookups cost logarithmic time also under
-kernel reduction. `State.sem` is the reference circuit semantics; `sem_spec` states
-that it is the semantics of the gate table.
+Tables are Braun-indexed binary tries; `get_set` is their read-after-write law.
+`State.sem` is the reference circuit semantics. `WF s` requires at least two wires,
+wires `0` and `1` defined as `false` and `true`, every gate reading two older wires,
+and every parent link joining two wires below `size` that have equal semantics under
+every input assignment. On such a state `sem_spec` gives the defining equations of
+`sem` for constants, inputs and gates; as gates read older wires, these fix `sem` on
+every defined wire, and by construction (not a stated theorem) runs from `State.init`
+build tables that define every wire below `size`.
 
-`run_sound` says that both rules are sound: two wires in the same class have equal
-values under every input assignment. `step_mono` says that every step the
-single-write rule accepts is accepted by the conflict-mask rule with the same result.
-`evalMerge_agree` says that the two rules give the same result on every call whose cut
-is semantically independent. The independence hypothesis cannot be dropped: the
-examples at the end of the file give a reachable state and a call with a dependent
-cut that the single-write rule rejects and the conflict-mask rule accepts.
+`mval_spec`: every valuation of at most six keys is spelled by exactly one truth-table
+row. `seeded_cone_invariant`: a relation between keys and words that holds for the
+seeded words and is preserved by the cone gates holds for every class word after the
+cone evaluation, and the mask is zero on every set of lanes where any two words related
+to one key agree. `run_sound`: under both rules, two wires in the same class have equal
+values under every input assignment. `step_mono`: every step the single-write rule
+accepts is accepted by the conflict-mask rule with the same result. `evalMerge_agree`:
+the two rules give the same result on every call whose cut is semantically independent.
+The independence hypothesis cannot be dropped: the examples at the end of the file give
+a reachable state and a call with a dependent cut that the single-write rule rejects and
+the conflict-mask rule accepts.
 -/
 
 namespace D5.S0.Computability.NandEvalMerge.Kernel
@@ -143,15 +152,15 @@ def basis : Nat → Word
   | _ => 0#64
 
 /-- Class words of one call, keyed by class representative. -/
-abbrev Sigma := Tree Word
+abbrev ClassWords := Tree Word
 
 /-- Give the `k`-th listed class the basis word `j + k`. -/
-def seed : List Nat → Nat → Sigma → Sigma
+def seed : List Nat → Nat → ClassWords → ClassWords
   | [], _, σ => σ
   | r :: rs, j, σ => seed rs (j + 1) (σ.set r (basis j))
 
 /-- Evaluate the cone gates in order; return the class words and the conflict mask. -/
-def evalCone (s : State) (strict : Bool) : List Nat → Sigma → Word → Option (Sigma × Word)
+def evalCone (s : State) (strict : Bool) : List Nat → ClassWords → Word → Option (ClassWords × Word)
   | [], σ, d => some (σ, d)
   | g :: gs, σ, d =>
     match s.defs.get g with
@@ -170,7 +179,7 @@ def evalCone (s : State) (strict : Bool) : List Nat → Sigma → Word → Optio
     | _ => none
 
 /-- Both classes have words, and the words agree outside the mask. -/
-def pairOk (s : State) (σ : Sigma) (d : Word) (p : Nat × Nat) : Bool :=
+def pairOk (s : State) (σ : ClassWords) (d : Word) (p : Nat × Nat) : Bool :=
   match σ.get (s.find p.1), σ.get (s.find p.2) with
   | some wu, some wv => ((wu ^^^ wv) &&& ~~~d) == 0#64
   | _, _ => false
@@ -188,7 +197,7 @@ def State.evalMerge (s : State) (strict : Bool) (pairs : List (Nat × Nat)) (cut
   if cut.length ≤ 6 && cut.all (fun c => decide (c < n))
       && pairs.all (fun p => decide (p.1 < n) && decide (p.2 < n))
       && nodupB reps && !reps.contains (s.find 0) && !reps.contains (s.find 1) then
-    let σ0 : Sigma := seed reps 0 ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))
+    let σ0 : ClassWords := seed reps 0 ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))
     match evalCone s strict cone σ0 0#64 with
     | some (σ, d) =>
       if pairs.all (pairOk s σ d) then some (pairs.foldl (fun st p => st.union p.1 p.2) s)
@@ -287,11 +296,10 @@ private theorem get_setF {α : Type} : ∀ (fuel : Nat) (t : Tree α) (i j : Nat
             have : (i / 2 - 1 = j / 2 - 1) ↔ (i = j) := by omega
             by_cases e : i = j <;> simp [e, this]
 
-private theorem get_set {α : Type} (t : Tree α) (i j : Nat) (x : α) :
+/-- Writing index `i` of a trie changes the entry at `i` and no other entry. -/
+theorem get_set {α : Type} (t : Tree α) (i j : Nat) (x : α) :
     (t.set i x).get j = if i = j then some x else t.get j :=
   get_setF (i + 1) t i j x Nat.lt_two_pow_self
-
-private theorem get_leaf {α : Type} (j : Nat) : (Tree.leaf : Tree α).get j = none := rfl
 
 /-! ## Reference semantics -/
 
@@ -439,7 +447,7 @@ private theorem wf_base :
   two := Nat.le_refl 2
   acyc := by
     intro g a b hg
-    simp only [get_set, get_leaf] at hg
+    simp only [get_set, Tree.get] at hg
     split at hg
     · cases hg
     · split at hg <;> cases hg
@@ -447,7 +455,7 @@ private theorem wf_base :
   c1 := by simp [get_set]
   par := by
     intro w p hp
-    simp only [get_set, get_leaf] at hp
+    simp only [get_set, Tree.get] at hp
     split at hp
     · rename_i h; cases hp; subst h; exact ⟨by decide, by decide, fun _ => rfl⟩
     · split at hp
@@ -516,7 +524,7 @@ private theorem wf_foldl_union :
     simp only [State.sem, hd]
     exact h2 env
 
-/-! ## Bit-level facts -/
+/-! ## Truth-table rows -/
 
 private theorem basis_bit_fin : ∀ j : Fin 6, ∀ m : Fin 64,
     (basis j.val).getLsbD m.val = m.val.testBit j.val := by
@@ -526,8 +534,8 @@ private theorem basis_bit (j m : Nat) (hj : j < 6) (hm : m < 64) :
     (basis j).getLsbD m = m.testBit j :=
   basis_bit_fin ⟨j, hj⟩ ⟨m, hm⟩
 
-/-- The truth-table row selected by the values `S` of the listed wires. -/
-private def mval (S : Nat → Bool) : List Nat → Nat
+/-- The truth-table row whose `k`-th bit is the value `S` gives the `k`-th listed key. -/
+def mval (S : Nat → Bool) : List Nat → Nat
   | [] => 0
   | r :: rs => (if S r then 1 else 0) + 2 * mval S rs
 
@@ -556,99 +564,152 @@ private theorem mval_bit (S : Nat → Bool) : ∀ (rs : List Nat) (k : Nat) (hk 
       simp only [mval, this, List.getElem_cons_succ]
       exact ih k (by simp at hk; omega)
 
-/-! ## Class-word invariants -/
+/-- Every valuation of at most six keys is spelled by exactly one row of the truth table
+over those keys: `mval S rs` is below `2 ^ rs.length`, bit `mval S rs` of the `k`-th basis
+word is the value of the `k`-th key, and no other row below `2 ^ rs.length` has this
+property. -/
+theorem mval_spec (S : Nat → Bool) (rs : List Nat) (hlen : rs.length ≤ 6) :
+    mval S rs < 2 ^ rs.length ∧
+      (∀ (k : Nat) (hk : k < rs.length), (basis k).getLsbD (mval S rs) = S rs[k]) ∧
+      ∀ m, m < 2 ^ rs.length →
+        (∀ (k : Nat) (hk : k < rs.length), (basis k).getLsbD m = S rs[k]) → m = mval S rs := by
+  have h64 : 2 ^ rs.length ≤ 64 := Nat.pow_le_pow_right (n := 2) (by decide) hlen
+  have hlt := mval_lt S rs
+  refine ⟨hlt, fun k hk => ?_, fun m hm hb => ?_⟩
+  · rw [basis_bit k _ (by omega) (by omega)]
+    exact mval_bit S rs k hk
+  · apply Nat.eq_of_testBit_eq
+    intro i
+    by_cases hi : i < rs.length
+    · rw [← basis_bit i m (by omega) (by omega), hb i hi, mval_bit S rs i hi]
+    · have hp : 2 ^ rs.length ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (by omega)
+      rw [Nat.testBit_lt_two_pow (by omega), Nat.testBit_lt_two_pow (by omega)]
 
-/-- Every class word is correct at row `m` under `env`. -/
-private def PS (s : State) (env : Nat → Bool) (m : Nat) (σ : Sigma) : Prop :=
-  ∀ x w, σ.get x = some w → w.getLsbD m = s.sem env x
+/-! ## An invariant of the seeded cone evaluation -/
 
-private theorem PS.set {s : State} {env : Nat → Bool} {m : Nat} {σ : Sigma} (hP : PS s env m σ)
-    {x : Nat} {w : Word} (hw : w.getLsbD m = s.sem env x) : PS s env m (σ.set x w) := by
+/-- Every class word satisfies `Q`. -/
+private def Inv (Q : Nat → Word → Prop) (σ : ClassWords) : Prop :=
+  ∀ x w, σ.get x = some w → Q x w
+
+private theorem Inv.set {Q : Nat → Word → Prop} {σ : ClassWords} (hI : Inv Q σ)
+    {x : Nat} {w : Word} (hw : Q x w) : Inv Q (σ.set x w) := by
   intro y v hy
   rw [get_set] at hy
   split at hy
   · rename_i h; cases hy; subst h; exact hw
-  · exact hP y v hy
+  · exact hI y v hy
 
-private theorem seed_inv (s : State) (env : Nat → Bool) (m : Nat) :
-    ∀ (rs : List Nat) (j : Nat) (σ : Sigma), PS s env m σ →
-      (∀ (k : Nat) (hk : k < rs.length), (basis (j + k)).getLsbD m = s.sem env rs[k]) →
-      PS s env m (seed rs j σ) := by
+private theorem inv_seed (Q : Nat → Word → Prop) :
+    ∀ (rs : List Nat) (j : Nat) (σ : ClassWords), Inv Q σ →
+      (∀ (k : Nat) (hk : k < rs.length), Q rs[k] (basis (j + k))) → Inv Q (seed rs j σ) := by
   intro rs
   induction rs with
-  | nil => intro j σ hP _; exact hP
+  | nil => intro j σ hI _; exact hI
   | cons r rs ih =>
-    intro j σ hP hb
+    intro j σ hI hb
     simp only [seed]
     apply ih
-    · have h0 := hb 0 (by simp)
-      rw [Nat.add_zero, List.getElem_cons_zero] at h0
-      exact hP.set h0
+    · have h0 := hb 0 (by simp); rw [Nat.add_zero, List.getElem_cons_zero] at h0; exact hI.set h0
     · intro k hk
       have := hb (k + 1) (by simp; omega)
       simpa [Nat.add_assoc, Nat.add_comm 1 k] using this
 
-private theorem seed0_inv {s : State} (hs : WF s) (env : Nat → Bool) (m : Nat) (hm : m < 64) :
-    PS s env m ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64)) := by
-  refine PS.set (PS.set (fun x w h => by simp [get_leaf] at h) ?_) ?_
-  · rw [hs.find_sem, (sem_spec hs env).1]; simp
-  · rw [hs.find_sem, (sem_spec hs env).2.1, BitVec.getLsbD_allOnes]; exact decide_eq_true hm
+/-- The seeded table of a call satisfies every `Q` that holds for its seeded words. -/
+private theorem inv_seeded {s : State} {cut : List Nat} (Q : Nat → Word → Prop)
+    (h0 : Q (s.find 0) 0#64) (h1 : Q (s.find 1) (BitVec.allOnes 64))
+    (hcut : ∀ (k : Nat) (hk : k < cut.length), Q (s.find cut[k]) (basis k)) :
+    Inv Q (seed (cut.map s.find) 0
+      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) := by
+  refine inv_seed Q _ 0 _ ((Inv.set (Inv.set (fun _ _ h => by cases h) h0) h1)) ?_
+  intro k hk
+  rw [Nat.zero_add, List.getElem_map]
+  exact hcut k (by simpa using hk)
 
-private theorem nand_bit {s : State} (hs : WF s) (env : Nat → Bool) (m : Nat) (hm : m < 64)
-    {σ : Sigma} (hP : PS s env m σ) {g a b : Nat} (hg : s.defs.get g = some (.nand a b))
-    {wa wb : Word} (ha : σ.get (s.find a) = some wa) (hb : σ.get (s.find b) = some wb) :
-    (~~~(wa &&& wb)).getLsbD m = s.sem env (s.find g) := by
-  have hga := hP _ _ ha
-  have hgb := hP _ _ hb
-  rw [hs.find_sem] at hga hgb
-  rw [hs.find_sem, sem_of_nand hs.acyc env hg]
-  rw [BitVec.getLsbD_eq_getElem hm] at hga hgb ⊢
-  simp [hga, hgb]
-
-private theorem evalCone_inv {s : State} (hs : WF s) (strict : Bool) (env : Nat → Bool) (m : Nat)
-    (hm : m < 64) :
-    ∀ (gs : List Nat) (σ : Sigma) (d : Word) (σ' : Sigma) (d' : Word),
-      evalCone s strict gs σ d = some (σ', d') → PS s env m σ → d.getLsbD m = false →
-      PS s env m σ' ∧ d'.getLsbD m = false := by
+private theorem inv_cone {s : State} {strict : Bool} (Q : Nat → Word → Prop) (L : Nat → Prop)
+    (hlane : ∀ x w w', Q x w → Q x w' → ∀ m, L m → w.getLsbD m = w'.getLsbD m) :
+    ∀ (gs : List Nat), (∀ g ∈ gs, ∀ a b wa wb, s.defs.get g = some (.nand a b) →
+        Q (s.find a) wa → Q (s.find b) wb → Q (s.find g) (~~~(wa &&& wb))) →
+      ∀ (σ : ClassWords) (d : Word) (σ' : ClassWords) (d' : Word),
+      evalCone s strict gs σ d = some (σ', d') → Inv Q σ → (∀ m, L m → d.getLsbD m = false) →
+      Inv Q σ' ∧ ∀ m, L m → d'.getLsbD m = false := by
   intro gs
   induction gs with
-  | nil =>
-    intro σ d σ' d' h hP hd
-    simp only [evalCone] at h
-    cases h; exact ⟨hP, hd⟩
+  | nil => intro _ σ d σ' d' h hI hd; cases h; exact ⟨hI, hd⟩
   | cons g gs ih =>
-    intro σ d σ' d' h hP hd
+    intro hgate σ d σ' d' h hI hd
+    have hgate' := fun g' hg' => hgate g' (List.mem_cons_of_mem _ hg')
     simp only [evalCone] at h
     split at h
     · rename_i a b hg
       split at h
       · rename_i wa wb ha hb
-        have hw := nand_bit hs env m hm hP hg ha hb
+        have hw := hgate g List.mem_cons_self a b wa wb hg (hI _ _ ha) (hI _ _ hb)
         generalize ~~~(wa &&& wb) = w at h hw
         split at h
-        · exact ih _ _ _ _ h (hP.set hw) hd
+        · exact ih hgate' _ _ _ _ h (hI.set hw) hd
         · rename_i old hold
-          have hold' := hP _ _ hold
+          have hold' := hI _ _ hold
           split at h
-          · exact ih _ _ _ _ h hP hd
+          · exact ih hgate' _ _ _ _ h hI hd
           · split at h
             · cases h
-            · apply ih _ _ _ _ h hP
-              rw [BitVec.getLsbD_eq_getElem hm] at hd hold' hw ⊢
-              simp [hd, hold', hw]
+            · apply ih hgate' _ _ _ _ h hI
+              intro m hm
+              simp [hd m hm, hlane _ _ _ hold' hw m hm]
       · cases h
     · cases h
 
+/-- An invariant of the seeded cone evaluation, under either rule. Let `Q` be a relation
+between class keys and words that holds for the classes of the constants with the
+all-zero and the all-ones word, for the class of the `k`-th cut wire with the `k`-th
+basis word, and is preserved by every cone gate. Let every two words related to one key
+agree at every lane in `L`. Then every class word of the result is related to its key,
+and the mask is zero at every lane in `L`. -/
+theorem seeded_cone_invariant {s : State} {strict : Bool} {cut cone : List Nat}
+    {σ : ClassWords} {d : Word} (Q : Nat → Word → Prop) (L : Nat → Prop)
+    (h0 : Q (s.find 0) 0#64) (h1 : Q (s.find 1) (BitVec.allOnes 64))
+    (hcut : ∀ (k : Nat) (hk : k < cut.length), Q (s.find cut[k]) (basis k))
+    (hgate : ∀ g ∈ cone, ∀ a b wa wb, s.defs.get g = some (.nand a b) →
+      Q (s.find a) wa → Q (s.find b) wb → Q (s.find g) (~~~(wa &&& wb)))
+    (hlane : ∀ x w w', Q x w → Q x w' → ∀ m, L m → w.getLsbD m = w'.getLsbD m)
+    (hc : evalCone s strict cone (seed (cut.map s.find) 0
+      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) 0#64 = some (σ, d)) :
+    (∀ x w, σ.get x = some w → Q x w) ∧ ∀ m, L m → d.getLsbD m = false :=
+  inv_cone Q L hlane cone hgate _ _ σ d hc (inv_seeded Q h0 h1 hcut) (by simp)
+
+/-! ## Soundness -/
+
+/-- Bit `m` of a class word is the value of its class under `env`. -/
+private def semQ (s : State) (env : Nat → Bool) (m : Nat) (x : Nat) (w : Word) : Prop :=
+  w.getLsbD m = s.sem env x
+
+private theorem semQ_const {s : State} (hs : WF s) (env : Nat → Bool) (m : Nat) (hm : m < 64) :
+    semQ s env m (s.find 0) 0#64 ∧ semQ s env m (s.find 1) (BitVec.allOnes 64) := by
+  unfold semQ; rw [hs.find_sem, hs.find_sem, (sem_spec hs env).1, (sem_spec hs env).2.1,
+    BitVec.getLsbD_allOnes]
+  exact ⟨by simp, decide_eq_true hm⟩
+
+private theorem semQ_nand {s : State} (hs : WF s) (env : Nat → Bool) (m : Nat) (hm : m < 64)
+    {g a b : Nat} (hg : s.defs.get g = some (.nand a b)) {wa wb : Word}
+    (ha : semQ s env m (s.find a) wa) (hb : semQ s env m (s.find b) wb) :
+    semQ s env m (s.find g) (~~~(wa &&& wb)) := by
+  unfold semQ at ha hb ⊢
+  rw [hs.find_sem] at ha hb
+  rw [hs.find_sem, sem_of_nand hs.acyc env hg]
+  rw [BitVec.getLsbD_eq_getElem hm] at ha hb ⊢
+  simp [ha, hb]
+
 private theorem pairOk_sem {s : State} (hs : WF s) (env : Nat → Bool) (m : Nat) (hm : m < 64)
-    {σ : Sigma} {d : Word} (hP : PS s env m σ) (hd : d.getLsbD m = false) (p : Nat × Nat)
+    {σ : ClassWords} {d : Word} (hP : ∀ x w, σ.get x = some w → semQ s env m x w)
+    (hd : d.getLsbD m = false) (p : Nat × Nat)
     (h : pairOk s σ d p = true) : s.sem env p.1 = s.sem env p.2 := by
   unfold pairOk at h
   split at h
   · rename_i wu wv hu hv
     have h0 : ((wu ^^^ wv) &&& ~~~d) = 0#64 := by simpa using h
     have hb := congrArg (fun x : Word => x.getLsbD m) h0
-    have hu' := hP _ _ hu
-    have hv' := hP _ _ hv
+    have hu' : wu.getLsbD m = _ := hP _ _ hu
+    have hv' : wv.getLsbD m = _ := hP _ _ hv
     rw [hs.find_sem] at hu' hv'
     simp [hm] at hb
     rw [BitVec.getLsbD_eq_getElem hm] at hd hu' hv'
@@ -658,32 +719,28 @@ private theorem pairOk_sem {s : State} (hs : WF s) (env : Nat → Bool) (m : Nat
     · rw [hb hne] at hd; cases hd
   · cases h
 
-/-! ## Soundness -/
-
 private theorem evalMerge_pairs_sem {s : State} (hs : WF s) (strict : Bool)
     (pairs : List (Nat × Nat)) (cut cone : List Nat) (hlen : cut.length ≤ 6)
-    {σ : Sigma} {d : Word}
+    {σ : ClassWords} {d : Word}
     (hc : evalCone s strict cone (seed (cut.map s.find) 0
       ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) 0#64 = some (σ, d))
     (hp : pairs.all (pairOk s σ d) = true) :
     ∀ p ∈ pairs, ∀ env, s.sem env p.1 = s.sem env p.2 := by
   intro p hpm env
   let reps := cut.map s.find
-  let m := mval (s.sem env) reps
-  have hm : m < 64 := by
-    have h1 := mval_lt (s.sem env) reps
-    have h2 : 2 ^ reps.length ≤ 2 ^ 6 := Nat.pow_le_pow_right (by decide) (by simp [reps]; omega)
-    have : (2 : Nat) ^ 6 = 64 := rfl
-    omega
-  have hseed : PS s env m (seed reps 0
-      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) := by
-    apply seed_inv _ _ _ _ _ _ (seed0_inv hs env m hm)
-    intro k hk
-    have hk6 : k < 6 := by simp [reps] at hk; omega
-    rw [Nat.zero_add, basis_bit k m hk6 hm]
-    exact mval_bit (s.sem env) reps k hk
-  obtain ⟨hP, hd⟩ := evalCone_inv hs strict env m hm cone _ _ σ d hc hseed (by simp)
-  exact pairOk_sem hs env m hm hP hd p (List.all_eq_true.mp hp p hpm)
+  have hlen' : reps.length ≤ 6 := by simpa [reps] using hlen
+  obtain ⟨hlt, hrow, _⟩ := mval_spec (s.sem env) reps hlen'
+  have hm : mval (s.sem env) reps < 64 :=
+    Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (n := 2) (by decide) hlen')
+  obtain ⟨hP, hd⟩ := seeded_cone_invariant (semQ s env (mval (s.sem env) reps))
+    (· = mval (s.sem env) reps)
+    (semQ_const hs env _ hm).1 (semQ_const hs env _ hm).2
+    (fun k hk => by
+      have := hrow k (by simpa [reps] using hk)
+      simpa [reps, semQ] using this)
+    (fun g _ a b _ _ hg ha hb => semQ_nand hs env _ hm hg ha hb)
+    (fun _ _ _ h h' _ hn => by subst hn; unfold semQ at h h'; rw [h, h']) hc
+  exact pairOk_sem hs env _ hm hP (hd _ rfl) p (List.all_eq_true.mp hp p hpm)
 
 private theorem wf_evalMerge {s s' : State} (hs : WF s) (strict : Bool) (pairs : List (Nat × Nat))
     (cut cone : List Nat) (h : s.evalMerge strict pairs cut cone = some s') : WF s' := by
@@ -741,7 +798,7 @@ theorem run_sound (strict : Bool) : ∀ (steps : List Step) {s s' : State}, WF s
 
 /-! ## Monotonicity -/
 
-private theorem evalCone_mono (s : State) : ∀ (gs : List Nat) (σ : Sigma) (d : Word) (r : Sigma × Word),
+private theorem evalCone_mono (s : State) : ∀ (gs : List Nat) (σ : ClassWords) (d : Word) (r : ClassWords × Word),
     evalCone s true gs σ d = some r → evalCone s false gs σ d = some r := by
   intro gs
   induction gs with
@@ -792,12 +849,12 @@ private def Compat (s : State) (rs : List Nat) (m : Nat) (env : Nat → Bool) : 
   ∀ (j : Nat) (hj : j < rs.length), s.sem env rs[j] = m.testBit j
 
 /-- Every class word is correct at every row under every assignment selecting it. -/
-private def PA (s : State) (rs : List Nat) (σ : Sigma) : Prop :=
-  ∀ m, m < 64 → ∀ env, Compat s rs m env → PS s env m σ
+private def QA (s : State) (rs : List Nat) (x : Nat) (w : Word) : Prop :=
+  ∀ m, m < 64 → ∀ env, Compat s rs m env → semQ s env m x w
 
 private theorem evalCone_agree {s : State} (hs : WF s) (rs : List Nat)
     (hreal : ∀ m, m < 64 → ∃ env, Compat s rs m env) :
-    ∀ (gs : List Nat) (σ : Sigma) (d : Word), PA s rs σ →
+    ∀ (gs : List Nat) (σ : ClassWords) (d : Word), Inv (QA s rs) σ →
       evalCone s true gs σ d = evalCone s false gs σ d := by
   intro gs
   induction gs with
@@ -809,19 +866,16 @@ private theorem evalCone_agree {s : State} (hs : WF s) (rs : List Nat)
     · rename_i a b hg
       split
       · rename_i wa wb ha hb
-        have hw : ∀ m, m < 64 → ∀ env, Compat s rs m env →
-            (~~~(wa &&& wb)).getLsbD m = s.sem env (s.find g) :=
-          fun m hm env hc => nand_bit hs env m hm (hP m hm env hc) hg ha hb
+        have hw : QA s rs (s.find g) (~~~(wa &&& wb)) := fun m hm env hc =>
+          semQ_nand hs env m hm hg (hP _ _ ha m hm env hc) (hP _ _ hb m hm env hc)
         split
-        · apply ih
-          intro m hm env hc
-          exact (hP m hm env hc).set (hw m hm env hc)
+        · exact ih _ _ (hP.set hw)
         · rename_i old hold
           have heq : old = ~~~(wa &&& wb) := by
             apply BitVec.eq_of_getLsbD_eq
             intro m hm
             obtain ⟨env, hc⟩ := hreal m hm
-            rw [hP m hm env hc _ _ hold, hw m hm env hc]
+            exact Eq.trans (hP _ _ hold m hm env hc) (hw m hm env hc).symm
           rw [ite_eq_left heq, ite_eq_left heq]
           exact ih _ _ hP
       · rfl
@@ -847,14 +901,13 @@ theorem evalMerge_agree {s : State} (hs : WF s) (pairs : List (Nat × Nat)) (cut
       have hj' : j < cut.length := by simpa [reps] using hj
       simp only [reps, List.getElem_map, hs.find_sem]
       exact he ⟨j, hj'⟩
-    have hseed : PA s reps (seed reps 0
-        ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) := by
-      intro m hm env hc
-      apply seed_inv _ _ _ _ _ _ (seed0_inv hs env m hm)
-      intro k hk
-      have hk6 : k < 6 := by simp [reps] at hk; omega
-      rw [Nat.zero_add, basis_bit k m hk6 hm]
-      exact (hc k hk).symm
+    have hseed := inv_seeded (s := s) (cut := cut) (QA s reps)
+      (fun m hm env _ => (semQ_const hs env m hm).1) (fun m hm env _ => (semQ_const hs env m hm).2)
+      (fun k hk m hm env hc => by
+        have := hc k (by simpa [reps] using hk)
+        simp only [reps, List.getElem_map] at this
+        show _ = _
+        rw [basis_bit k m (by omega) hm, this])
     rw [evalCone_agree hs reps hreal cone _ _ hseed]
   · rfl
 

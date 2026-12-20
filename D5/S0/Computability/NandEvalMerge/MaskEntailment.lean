@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Two class words agree outside the conflict mask exactly when every valuation consistent with the cone gives their classes the same value, and the single-write evaluation succeeds exactly when the conflict mask stays empty; both rest on a general invariant of the seeded cone evaluation. -/
+   digest: For a cut of at most six wires, none in the class of a constant, with the two constants in distinct classes, two class words agree outside the conflict mask exactly when every valuation consistent with the cone gives their classes the same value; none of these hypotheses can be dropped for arbitrary tables, and for calls that evalMerge accepts on well-formed states evalMerge enforces them or they follow from WF. The single-write evaluation succeeds exactly when the conflict mask stays empty. -/
 
 import D5.S0.Computability.NandEvalMerge.Kernel
 
@@ -31,10 +31,11 @@ classes; bit `m` of every class word is then the value of its class, and bit `m`
 is zero, because the cone gates are evaluated bit by bit and two words written to one
 class agree at row `m`.
 
-Both directions rest on `seeded_cone_invariant`: any relation between class keys and
-words that holds for the seeded words and is preserved by the cone gates holds for every
-final class word, and the mask stays zero at every lane where two related words of one key
-must agree.
+Both directions rest on `seeded_cone_invariant` from the kernel: any relation between
+class keys and words that holds for the seeded words and is preserved by the cone gates
+holds for every final class word, and the mask stays zero on every set of lanes where any
+two words related to one key agree. On a call that `evalMerge` accepts on a well-formed
+state the four hypotheses hold; the section on the hypotheses explains why.
 
 `strict_iff_empty_mask` says that the single-write evaluation of a cone succeeds exactly
 when the conflict-mask evaluation from an empty mask succeeds with an empty mask, and then
@@ -53,60 +54,9 @@ def Consistent (s : State) (cone : List Nat) (β : Nat → Bool) : Prop :=
     ∀ g ∈ cone, ∀ a b, s.defs.get g = some (.nand a b) →
       β (s.find g) = !(β (s.find a) && β (s.find b))
 
-/-! ## Tries -/
+/-! ## Seeded tables -/
 
-private theorem get_children {α : Type} (t : Tree α) (j : Nat) :
-    t.get j = (if j = 0 then t.children.1 else if j % 2 = 1 then t.children.2.1.get (j / 2)
-      else t.children.2.2.get (j / 2 - 1)) := by
-  cases t with
-  | leaf => simp [Tree.get, Tree.children]
-  | node v l r => simp [Tree.get, Tree.children]
-
-private theorem get_setF {α : Type} : ∀ (fuel : Nat) (t : Tree α) (i j : Nat) (x : α),
-    i + 1 < 2 ^ fuel → (t.setF fuel i x).get j = if i = j then some x else t.get j := by
-  intro fuel
-  induction fuel with
-  | zero => intro t i j x h; simp at h
-  | succ f ih =>
-    intro t i j x h
-    rw [get_children t j]
-    obtain ⟨v, l, r, hc⟩ : ∃ v l r, t.children = (v, l, r) := ⟨_, _, _, rfl⟩
-    simp only [Tree.setF, hc]
-    have hp : 2 ^ (f + 1) = 2 * 2 ^ f := by rw [Nat.pow_succ]; omega
-    by_cases hi : i = 0
-    · subst hi
-      by_cases hj : j = 0
-      · subst hj; simp [Tree.get]
-      · simp [Tree.get, hj]; omega
-    · by_cases ho : i % 2 = 1
-      · have hlt : i / 2 + 1 < 2 ^ f := by omega
-        by_cases hj : j = 0
-        · subst hj; simp [Tree.get, hi, ho]
-        · by_cases hjo : j % 2 = 1
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false, ite_true]
-            rw [ih l (i / 2) (j / 2) x hlt]
-            have : (i / 2 = j / 2) ↔ (i = j) := by omega
-            by_cases e : i = j <;> simp [e, this]
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false, ite_true]
-            have : i ≠ j := by omega
-            simp [this]
-      · have hlt : i / 2 - 1 + 1 < 2 ^ f := by omega
-        by_cases hj : j = 0
-        · subst hj; simp [Tree.get, hi, ho]
-        · by_cases hjo : j % 2 = 1
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false, ite_true]
-            have : i ≠ j := by omega
-            simp [this]
-          · simp only [Tree.get, hi, ho, hj, hjo, ite_false]
-            rw [ih r (i / 2 - 1) (j / 2 - 1) x hlt]
-            have : (i / 2 - 1 = j / 2 - 1) ↔ (i = j) := by omega
-            by_cases e : i = j <;> simp [e, this]
-
-private theorem get_set {α : Type} (t : Tree α) (i j : Nat) (x : α) :
-    (t.set i x).get j = if i = j then some x else t.get j :=
-  get_setF (i + 1) t i j x Nat.lt_two_pow_self
-
-private theorem seed_get_of_not_mem : ∀ (rs : List Nat) (j : Nat) (σ : Sigma) (x : Nat),
+private theorem seed_get_of_not_mem : ∀ (rs : List Nat) (j : Nat) (σ : ClassWords) (x : Nat),
     x ∉ rs → (seed rs j σ).get x = σ.get x := by
   intro rs
   induction rs with
@@ -118,151 +68,11 @@ private theorem seed_get_of_not_mem : ∀ (rs : List Nat) (j : Nat) (σ : Sigma)
     have : r ≠ x := fun e => hx (e ▸ List.mem_cons_self)
     simp [this]
 
-/-! ## Truth-table rows -/
-
-private theorem basis_bit_fin : ∀ j : Fin 6, ∀ m : Fin 64,
-    (basis j.val).getLsbD m.val = m.val.testBit j.val := by
-  decide
-
-private theorem basis_bit (j m : Nat) (hj : j < 6) (hm : m < 64) :
-    (basis j).getLsbD m = m.testBit j :=
-  basis_bit_fin ⟨j, hj⟩ ⟨m, hm⟩
-
-/-- The truth-table row selected by the values `S` of the listed classes. -/
-private def mval (S : Nat → Bool) : List Nat → Nat
-  | [] => 0
-  | r :: rs => (if S r then 1 else 0) + 2 * mval S rs
-
-private theorem mval_lt (S : Nat → Bool) : ∀ rs : List Nat, mval S rs < 2 ^ rs.length := by
-  intro rs
-  induction rs with
-  | nil => simp [mval]
-  | cons r rs ih =>
-    simp only [mval, List.length_cons, Nat.pow_succ]
-    split <;> omega
-
-private theorem mval_bit (S : Nat → Bool) : ∀ (rs : List Nat) (k : Nat) (hk : k < rs.length),
-    (mval S rs).testBit k = S rs[k] := by
-  intro rs
-  induction rs with
-  | nil => intro k hk; simp at hk
-  | cons r rs ih =>
-    intro k hk
-    cases k with
-    | zero =>
-      simp only [mval, Nat.testBit_zero, List.getElem_cons_zero]
-      cases S r <;> simp <;> omega
-    | succ k =>
-      rw [Nat.testBit_succ]
-      have : ((if S r then 1 else 0) + 2 * mval S rs) / 2 = mval S rs := by split <;> omega
-      simp only [mval, this, List.getElem_cons_succ]
-      exact ih k (by simp at hk; omega)
-
-/-! ## An invariant along the cone -/
-
-/-- Every class word satisfies `Q`. -/
-private def Inv (Q : Nat → Word → Prop) (σ : Sigma) : Prop :=
-  ∀ x w, σ.get x = some w → Q x w
-
-private theorem Inv.set {Q : Nat → Word → Prop} {σ : Sigma} (hI : Inv Q σ)
-    {x : Nat} {w : Word} (hw : Q x w) : Inv Q (σ.set x w) := by
-  intro y v hy
-  rw [get_set] at hy
-  split at hy
-  · rename_i h; cases hy; subst h; exact hw
-  · exact hI y v hy
-
-private theorem inv_seed (Q : Nat → Word → Prop) :
-    ∀ (rs : List Nat) (j : Nat) (σ : Sigma), Inv Q σ →
-      (∀ (k : Nat) (hk : k < rs.length), Q rs[k] (basis (j + k))) → Inv Q (seed rs j σ) := by
-  intro rs
-  induction rs with
-  | nil => intro j σ hI _; exact hI
-  | cons r rs ih =>
-    intro j σ hI hb
-    simp only [seed]
-    apply ih
-    · have h0 := hb 0 (by simp)
-      rw [Nat.add_zero, List.getElem_cons_zero] at h0
-      exact hI.set h0
-    · intro k hk
-      have := hb (k + 1) (by simp; omega)
-      simpa [Nat.add_assoc, Nat.add_comm 1 k] using this
-
-private theorem inv_cone {s : State} {strict : Bool} (Q : Nat → Word → Prop) (L : Nat → Prop)
-    (hlane : ∀ x w w', Q x w → Q x w' → ∀ m, L m → w.getLsbD m = w'.getLsbD m) :
-    ∀ (gs : List Nat), (∀ g ∈ gs, ∀ a b wa wb, s.defs.get g = some (.nand a b) →
-        Q (s.find a) wa → Q (s.find b) wb → Q (s.find g) (~~~(wa &&& wb))) →
-      ∀ (σ : Sigma) (d : Word) (σ' : Sigma) (d' : Word),
-      evalCone s strict gs σ d = some (σ', d') → Inv Q σ → (∀ m, L m → d.getLsbD m = false) →
-      Inv Q σ' ∧ ∀ m, L m → d'.getLsbD m = false := by
-  intro gs
-  induction gs with
-  | nil =>
-    intro _ σ d σ' d' h hI hd
-    simp only [evalCone] at h
-    cases h; exact ⟨hI, hd⟩
-  | cons g gs ih =>
-    intro hgate σ d σ' d' h hI hd
-    have hgate' := fun g' hg' => hgate g' (List.mem_cons_of_mem _ hg')
-    simp only [evalCone] at h
-    split at h
-    · rename_i a b hg
-      split at h
-      · rename_i wa wb ha hb
-        have hw := hgate g List.mem_cons_self a b wa wb hg (hI _ _ ha) (hI _ _ hb)
-        generalize ~~~(wa &&& wb) = w at h hw
-        split at h
-        · exact ih hgate' _ _ _ _ h (hI.set hw) hd
-        · rename_i old hold
-          have hold' := hI _ _ hold
-          split at h
-          · exact ih hgate' _ _ _ _ h hI hd
-          · split at h
-            · cases h
-            · apply ih hgate' _ _ _ _ h hI
-              intro m hm
-              simp [hd m hm, hlane _ _ _ hold' hw m hm]
-      · cases h
-    · cases h
-
-/-- An invariant of the seeded cone evaluation, under either rule. Let `Q` be a relation
-between class keys and words that holds for the classes of the constants with the
-all-zero and the all-ones word, for the class of the `k`-th cut wire with the `k`-th
-basis word, and is preserved by every cone gate. Let every two words related to one key
-agree at every lane in `L`. Then every class word of the result is related to its key,
-and the mask is zero at every lane in `L`. -/
-theorem seeded_cone_invariant {s : State} {strict : Bool} {cut cone : List Nat} {σ : Sigma}
-    {d : Word} (Q : Nat → Word → Prop) (L : Nat → Prop)
-    (h0 : Q (s.find 0) 0#64) (h1 : Q (s.find 1) (BitVec.allOnes 64))
-    (hcut : ∀ (k : Nat) (hk : k < cut.length), Q (s.find cut[k]) (basis k))
-    (hgate : ∀ g ∈ cone, ∀ a b wa wb, s.defs.get g = some (.nand a b) →
-      Q (s.find a) wa → Q (s.find b) wb → Q (s.find g) (~~~(wa &&& wb)))
-    (hlane : ∀ x w w', Q x w → Q x w' → ∀ m, L m → w.getLsbD m = w'.getLsbD m)
-    (hc : evalCone s strict cone (seed (cut.map s.find) 0
-      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) 0#64 = some (σ, d)) :
-    (∀ x w, σ.get x = some w → Q x w) ∧ ∀ m, L m → d.getLsbD m = false := by
-  have hseed : Inv Q (seed (cut.map s.find) 0
-      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) := by
-    apply inv_seed
-    · intro z w hz
-      rw [get_set, get_set] at hz
-      split at hz
-      · rename_i e; cases hz; subst e; exact h1
-      · split at hz
-        · rename_i e; cases hz; subst e; exact h0
-        · cases hz
-    · intro k hk
-      rw [Nat.zero_add, List.getElem_map]
-      exact hcut k (by simpa using hk)
-  exact inv_cone Q L hlane cone hgate _ _ σ d hc hseed (by simp)
-
-
 /-! ## From a row outside the mask to a consistent valuation -/
 
 /-- Class words are never overwritten, and the mask only grows. -/
 private theorem evalCone_grow {s : State} {strict : Bool} :
-    ∀ (gs : List Nat) (σ : Sigma) (d : Word) (σ' : Sigma) (d' : Word),
+    ∀ (gs : List Nat) (σ : ClassWords) (d : Word) (σ' : ClassWords) (d' : Word),
       evalCone s strict gs σ d = some (σ', d') →
       (∀ x w, σ.get x = some w → σ'.get x = some w) ∧
         (∀ m, d.getLsbD m = true → d'.getLsbD m = true) := by
@@ -297,7 +107,7 @@ private theorem evalCone_grow {s : State} {strict : Bool} :
 /-- Every evaluated gate satisfies the NAND relation between the final words at every
 row outside the final mask. -/
 private theorem evalCone_gates {s : State} {strict : Bool} :
-    ∀ (gs : List Nat) (σ : Sigma) (d : Word) (σ' : Sigma) (d' : Word),
+    ∀ (gs : List Nat) (σ : ClassWords) (d : Word) (σ' : ClassWords) (d' : Word),
       evalCone s strict gs σ d = some (σ', d') →
       ∀ g ∈ gs, ∀ a b, s.defs.get g = some (.nand a b) →
         ∃ wa wb wg, σ'.get (s.find a) = some wa ∧ σ'.get (s.find b) = some wb ∧
@@ -355,7 +165,7 @@ wires, none in the class of a constant, and let the two constants lie in differe
 classes. If the conflict-mask evaluation of the cone from the seeded table returns the
 class words `σ` and the mask `d`, then two class words agree outside `d` exactly when
 every valuation consistent with the cone gives their two classes the same value. -/
-theorem mask_entailment {s : State} {cut cone : List Nat} {σ : Sigma} {d : Word}
+theorem mask_entailment {s : State} {cut cone : List Nat} {σ : ClassWords} {d : Word}
     (hlen : cut.length ≤ 6) (h0 : s.find 0 ∉ cut.map s.find) (h1 : s.find 1 ∉ cut.map s.find)
     (h01 : s.find 0 ≠ s.find 1)
     (hc : evalCone s false cone (seed (cut.map s.find) 0
@@ -367,17 +177,13 @@ theorem mask_entailment {s : State} {cut cone : List Nat} {σ : Sigma} {d : Word
     obtain ⟨hb0, hb1, hbg⟩ := hβ
     let reps := cut.map s.find
     let m := mval β reps
-    have hm : m < 64 := by
-      have h1 := mval_lt β reps
-      have h2 : 2 ^ reps.length ≤ 2 ^ 6 :=
-        Nat.pow_le_pow_right (by decide) (by simp [reps]; omega)
-      have : (2 : Nat) ^ 6 = 64 := rfl
-      omega
+    have hlen' : reps.length ≤ 6 := by simpa [reps] using hlen
+    obtain ⟨hlt, hbits, _⟩ := mval_spec β reps hlen'
+    have hm : m < 64 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (n := 2) (by decide) hlen')
     obtain ⟨hrow, hdm⟩ := seeded_cone_invariant (fun z w => w.getLsbD m = β z) (· = m)
       (by simp [hb0]) (by rw [hb1, BitVec.getLsbD_allOnes]; exact decide_eq_true hm)
       (fun k hk => by
-        rw [basis_bit k m (by omega) hm]
-        have := mval_bit β reps k (by simpa [reps] using hk)
+        have := hbits k (by simpa [reps] using hk)
         simpa [reps] using this)
       (fun g hg a b wa wb hdef ha hb => by
         show _ = _
@@ -426,7 +232,7 @@ theorem mask_entailment {s : State} {cut cone : List Nat} {σ : Sigma} {d : Word
 /-- The single-write evaluation of a cone succeeds exactly when the conflict-mask
 evaluation from the empty mask succeeds with the empty mask, and both then return the
 same class words. -/
-theorem strict_iff_empty_mask (s : State) (σ : Sigma) (gs : List Nat) (r : Sigma × Word) :
+theorem strict_iff_empty_mask (s : State) (σ : ClassWords) (gs : List Nat) (r : ClassWords × Word) :
     evalCone s true gs σ 0#64 = some r ↔ evalCone s false gs σ 0#64 = some r ∧ r.2 = 0#64 := by
   induction gs generalizing σ with
   | nil =>
@@ -484,7 +290,14 @@ hypothesis of `mask_entailment` fails and the equivalence fails with it.
   differ.
 
 The first example checks that all hypotheses hold together, for the cut `[2]` and the
-gate `3 = NAND(2, 2)`. -/
+gate `3 = NAND(2, 2)`.
+
+The tables need not be well formed and the calls need not pass the checks of `evalMerge`,
+so the examples are about arbitrary tables. For a call that `evalMerge` accepts on a
+well-formed state, `evalMerge` checks the cut length and that no cut wire lies in the class
+of a constant, and the two constants lie in distinct classes because `WF` gives every
+parent link equal semantics while the constants differ; this last consequence is not
+stated as a separate theorem. -/
 
 private def verdict (s : State) (cut cone : List Nat) (x y : Nat) : Option Bool :=
   match evalCone s false cone (seed (cut.map s.find) 0
