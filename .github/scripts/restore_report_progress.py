@@ -18,7 +18,10 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+if os.environ.get("TRURETURING_REPORT_TARGETS"):
+    sys.path.append(str(ROOT / "tools/scripts/worktree"))
+else:
+    sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure
 from lean_cache import publication_mathlib
