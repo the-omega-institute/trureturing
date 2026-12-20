@@ -18,6 +18,48 @@ internal sealed class FourthRayReflectionDocument : IScribeDocumentDefinition
                 H("Off-pencil intensity or one oriented anchor cycle suffices for full metric agreement"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For two metrics on the same coherent source frame, assume common diagonals and determinant and equal sum-ray and fourth-ray intensities. Full metric agreement follows if the fourth ray lies off the real pencil, or if the determinant is nonzero and the imaginary anchor cycles agree. On a source frame contained in the real pencil the distinct reflected sheets have equal intensities and squared edge magnitudes."))), DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Squared edge magnitudes on the same frame"), Blocks(
+                Paragraph(Text(
+                    "Wenlin Zhang (AlyciaBHZ) gives the magnitude and reflection identities in #42007. The fourth-intensity and full-metric comparison are delivered in #45646. "
+                    + "[Original registration](https://github.com/the-omega-institute/trureturing/issues/39256#issuecomment-7539804359) "
+                    + "· [Original Lean statements and proofs](https://github.com/the-omega-institute/trureturing/blob/7c26ad2af595d53a3ea515e5561f0ecf62b05e0a/D5/S3/Quantum/Recovery/ProjectiveTwist/FourthRayReflection.lean) "
+                    + "· [Original freeze record](https://github.com/the-omega-institute/trureturing/blob/7c26ad2af595d53a3ea515e5561f0ecf62b05e0a/Golden/Frozen/state/D5/S3/Quantum/Recovery/ProjectiveTwist/FourthRayReflection.lean.json) "
+                    + "· [Source PR](https://github.com/the-omega-institute/trureturing/pull/42007) "
+                    + "· [Delivery](https://github.com/the-omega-institute/trureturing/pull/45646)")),
+                Paragraph(Text(
+                    "For arbitrary real a,b,x,y, let H have rows (a, x+iy) and (x−iy, b), with determinant D = ab−x²−y². For literal spinors u,v in ℂ², "
+                    + "write `m_y(u,v) = u†Hv`, `I_y(u) = Re(m_y(u,u))` and `w(u,v) = u₁v₂−u₂v₁`. Here |z|² is `Complex.normSq z`. "
+                    + "The original `edge_magnitude_determined` gives `|m_y(u,v)|² = I_y(u) I_y(v) − D |w(u,v)|²`. "
+                    + "The Cauchy–Binet expansion above uses det U = w(u,v) and the Hermitian Gram determinant `I_y(u) I_y(v) − |m_y(u,v)|²`. "
+                    + "The identity applies to all six pairs on the same literal four-ray frame, with arbitrary Hermitian H, including D = 0, dependent representatives and zero spinors. "
+                    + "At D = 0 the squared magnitude equals the intensity product. If either spinor is zero, the overlap, wedge and its intensity vanish.")),
+                Paragraph(Text(
+                    "Set `h(u) = Im(conj(u₁)u₂)` and `B(u) = a|u₁|² + b|u₂|² + 2x Re(conj(u₁)u₂)`. "
+                    + "Then `I_y(u) = B(u) − 2y h(u)` and `I_y(u) − I_{−y}(u) = −4y h(u)`. The intensities agree exactly when y = 0 or h(u) = 0. "
+                    + "With both h(u) = 0 and h(v) = 0, the two intensities and D are unchanged by y ↦ −y, giving `|m_y(u,v)|² = |m_{−y}(u,v)|²` as in the original `reflected_all_magnitudes`. "
+                    + "This applies to every pair when all representatives satisfy the real-pencil equation, including zero representatives and the singular determinant case. "
+                    + "The separate positivity criterion a > 0 and D > 0 gives I_y(u) > 0 for every nonzero u. "
+                    + "[Signed intensity and reflection](https://github.com/the-omega-institute/trureturing/blob/cb90ecd48e0781f046d967cdb6d4c86e335d3da6/D5/S3/Quantum/Recovery/ProjectiveTwist/FourthRayReflection.lean#L19-L84) "
+                    + "· [Positivity criterion](https://github.com/the-omega-institute/trureturing/blob/cb90ecd48e0781f046d967cdb6d4c86e335d3da6/D5/S3/Quantum/Recovery/ProjectiveTwist/PivotDisk.lean#L17-L62)")),
+                Paragraph(Text(
+                    "With prescribed sum-ray intensity c, determinant d and fourth intensity J at u, set `X = (c−a−b)/2`, `r = ab−X²−d` and `e = B(u)−J` using x = X in B. "
+                    + "On the pencil, h(u) = 0, feasibility requires e = 0 and r ≥ 0. The roots are y = ±√r and coincide at y = 0 for r = 0. "
+                    + "Off the pencil, h(u) ≠ 0, the only candidate is the signed y = e/(2h(u)), feasible exactly when its square equals r. "
+                    + "A negative residual gives an empty fiber. For u = 0 the pencil branch requires J = 0. "
+                    + "The directed anchor cycle e₁ → e₂ → e₁+e₂ → e₁ has imaginary part Dy, which vanishes at D = 0. "
+                    + "For metrics on the same frame with common diagonals, determinant, sum-ray intensity and fourth intensity, full agreement follows from h(u) ≠ 0 or from D ≠ 0 together with equal imaginary anchor cycles. "
+                    + "[Exact fiber and comparison](https://github.com/the-omega-institute/trureturing/blob/cb90ecd48e0781f046d967cdb6d4c86e335d3da6/D5/S3/Quantum/Recovery/ProjectiveTwist/FourthRayReflection.lean#L86-L129)")),
+                Paragraph(Text(
+                    "Wenlin Zhang's normalized metric wedge adapter in #42051 consumes this identity. For source spinors s,t on the supplied frame, take "
+                    + "`p = I_y(s)`, `q = I_y(t)`, `W = |w(s,t)|²` and `d = |m_y(s,t)|² = pq−DW`, with D the metric determinant. "
+                    + "Suppose `p*q ≠ 0` and actual qubit spinors u,v satisfy `normMass u = 1`, `normMass v = 1` and `|overlap u v|² = d/(p*q)`. "
+                    + "Then `QubitPivot.bloch_pair` gives `dot3 (bloch u) (bloch v) = 2(d/(p*q))−1 = 1−2DW/(p*q)`. "
+                    + "The overlap premise concerns the squared modulus of the actual spinor overlap. The application requires a coherent source frame, its realized metric and Gram data, and the stated normalized qubit realization. "
+                    + "Transport from the raw frame and metric, arbitrary target realization, and stationarity remain open at this scope. "
+                    + "[Qubit adapter registration](https://github.com/the-omega-institute/trureturing/issues/39256#issuecomment-7542726168) "
+                    + "· [Original adapter](https://github.com/the-omega-institute/trureturing/blob/158ca74f171db7c585d44b574c6a4ba1512d1db0/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.lean#L155-L164) "
+                    + "· [Source PR](https://github.com/the-omega-institute/trureturing/pull/42051) "
+                    + "· [Bloch pair formula](https://github.com/the-omega-institute/trureturing/blob/cb90ecd48e0781f046d967cdb6d4c86e335d3da6/D5/S3/Quantum/Recovery/ProjectiveTwist/QubitPivot.lean#L25-L47)")))),
             new DocumentBlock.Section(H("Exact signed feasibility for three anchors"), Blocks(
                 Paragraph(Text(
                     "Wenlin Zhang (AlyciaBHZ) gives the exact feasibility and uniqueness test for a prescribed unnormalized signed three-anchor signature, together with a separate positivity implication. "
