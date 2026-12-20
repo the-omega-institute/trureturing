@@ -41,6 +41,9 @@ runs:
         tool=http:trureturing-compiled-judge-runtime
         mise -C "$profile" install "$tool"
         runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+        producer="${runtime%/*}/managed/StrataLint.Lean.dll"
+        [[ "$producer" == /* && -f "$producer" ]]
         readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
         test -f "$readers/lean_module_remote.py"
+        printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$producer" >> "$GITHUB_ENV"
         printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
