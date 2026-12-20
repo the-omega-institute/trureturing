@@ -85,7 +85,7 @@ private theorem pole_exact (x t : ℝ) (s : ℝ) (hs : |s| ≤ 1 / 2) :
 
 private theorem pole_norm_bound (x t s : ℝ) (hs : |s| = 1 / 2) :
     ‖Zeta23.paperFT (montgomeryTest x t) (I * (s : ℂ))‖ ≤
-      8 * Real.exp (-s * Real.log x) / (3 * (1 + t ^ 2)) := by
+      2 * Real.exp (-s * Real.log x) / (t ^ 2 + 3 / 4) := by
   rw [pole_exact x t s hs.le, norm_mul, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg (Real.exp_pos _).le, Complex.norm_exp]
   have hphase : (-I * (t : ℂ) * (Real.log x : ℂ)).re = 0 := by
@@ -100,23 +100,18 @@ private theorem pole_norm_bound (x t s : ℝ) (hs : |s| = 1 / 2) :
     simp only [d, Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
       Complex.I_im, Complex.ofReal_im, zero_mul, one_mul, sub_zero, hsq]
     ring
-  have hd : (3 / 4 : ℝ) * (1 + t ^ 2) ≤ ‖d‖ := by
-    apply le_trans _ (Complex.re_le_norm _)
-    rw [hre]
-    nlinarith [sq_nonneg t]
-  have hd0 : 0 < (3 / 4 : ℝ) * (1 + t ^ 2) := by positivity
+  have hd : t ^ 2 + 3 / 4 ≤ ‖d‖ := hre ▸ Complex.re_le_norm d
+  have hd0 : 0 < t ^ 2 + 3 / 4 := by positivity
   calc
-    _ ≤ Real.exp (-s * Real.log x) * (2 / ((3 / 4 : ℝ) * (1 + t ^ 2))) := by
+    _ ≤ Real.exp (-s * Real.log x) * (2 / (t ^ 2 + 3 / 4)) := by
       gcongr
-    _ = _ := by
-      field_simp [show 1 + t ^ 2 ≠ 0 by positivity]
-      ring
+    _ = _ := by ring
 
 private theorem pole_sum_bound (x t : ℝ) :
     ‖Zeta23.paperFT (montgomeryTest x t) (I / 2) +
       Zeta23.paperFT (montgomeryTest x t) (-I / 2)‖ ≤
-      8 * (Real.exp (-Real.log x / 2) + Real.exp (Real.log x / 2)) /
-        (3 * (1 + t ^ 2)) := by
+      2 * (Real.exp (-Real.log x / 2) + Real.exp (Real.log x / 2)) /
+        (t ^ 2 + 3 / 4) := by
   have hp := pole_norm_bound x t (1/2) (by norm_num)
   have hm := pole_norm_bound x t (-1/2) (by norm_num)
   rw [show I * ((1 / 2 : ℝ) : ℂ) = I / 2 by push_cast; ring] at hp
@@ -157,7 +152,7 @@ private theorem pole_sqrt_pair (x : ℝ) (hx : 0 < x) :
 theorem pole_pair_bound (x t : ℝ) (hx : 1 ≤ x) :
     ‖Zeta23.paperFT (montgomeryTest x t) (I / 2) +
       Zeta23.paperFT (montgomeryTest x t) (-I / 2)‖ ≤
-      8 * (Real.sqrt x + 1 / Real.sqrt x) / (3 * (1 + t ^ 2)) ∧
+      2 * (Real.sqrt x + 1 / Real.sqrt x) / (t ^ 2 + 3 / 4) ∧
     ‖Zeta23.paperFT (montgomeryTest x 0) (I / 2) +
       Zeta23.paperFT (montgomeryTest x 0) (-I / 2)‖ =
       8 * (Real.sqrt x + 1 / Real.sqrt x) / 3 := by

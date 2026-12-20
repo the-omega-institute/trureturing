@@ -20,11 +20,12 @@ internal sealed class MontgomeryPoleReflectionDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("For real t and x ≥ 1, let h be the paper Fourier transform "
                         + "of the shifted exponential test. The norm of h(i/2) + h(−i/2) "
-                        + "is at most 8(√x + 1/√x)/(3(1 + t²)). Equality holds at t = 0.")),
+                        + "is at most 2(√x + 1/√x)/(t² + 3/4). Equality holds at t = 0.")),
                     Paragraph(Text("Translation and modulation reduce the transform on the closed "
                         + "half-strip to the tilted exponential integral. The denominators at "
-                        + "the two poles are t² + 3/4 ∓ it, with real part at least "
-                        + "3(1 + t²)/4. The respective phase moduli are 1/√x and √x. "
+                        + "the two poles are t² + 3/4 ∓ it. Their common real part gives the "
+                        + "lower bound on their moduli. The amplitudes are 1/√x and √x, "
+                        + "with a common oscillatory factor of unit modulus. "
                         + "At zero height both values are positive reals, with denominator 3/4."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("reflected-prime-bound"),

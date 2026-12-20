@@ -34,7 +34,7 @@ private abbrev poleArena : Arena where
   Law R := ∀ x t : ℝ, 1 ≤ x →
     R.readout () () (paperFT (montgomeryTest x t) (I / 2) +
       paperFT (montgomeryTest x t) (-I / 2)) ≤
-      8 * (Real.sqrt x + 1 / Real.sqrt x) / (3 * (1 + t ^ 2)) ∧
+      2 * (Real.sqrt x + 1 / Real.sqrt x) / (t ^ 2 + 3 / 4) ∧
     ‖paperFT (montgomeryTest x 0) (I / 2) + paperFT (montgomeryTest x 0) (-I / 2)‖ =
       8 * (Real.sqrt x + 1 / Real.sqrt x) / 3
 
@@ -44,7 +44,7 @@ private theorem poleRejectedFails : ¬ poleArena.Law (rejectedAbove (16 / 3)) :=
   intro h
   have bad := (h 1 0 le_rfl).1
   change (16 / 3 : ℝ) + 1 ≤
-    8 * (Real.sqrt 1 + 1 / Real.sqrt 1) / (3 * (1 + (0 : ℝ) ^ 2)) at bad
+    2 * (Real.sqrt 1 + 1 / Real.sqrt 1) / ((0 : ℝ) ^ 2 + 3 / 4) at bad
   norm_num at bad
 
 def poleFamily : Registration poleArena (type_of% pole_pair_bound) where
