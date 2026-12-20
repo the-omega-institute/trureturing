@@ -34,12 +34,12 @@ from lean_generation_index import read
 from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching,
-    checkout_targets, shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
+    shard_row as legacy_shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
 from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
 import report_progress_units as report_units
-from report_progress_units import select_units as compiler_report_units
+from report_progress_units import checkout_targets, select_units as compiler_report_units
 from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
@@ -1757,6 +1757,10 @@ def main():
         command.add_argument("--compiler-plan", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "cache-final-lane":
+        # The pinned lane writer rechecks the complete checkout inside work().
+        if os.environ.get("TRURETURING_REPORT_TARGETS"):
+            import lean_module_cache
+            lean_module_cache.checkout_targets = checkout_targets
         cache_final_lane(ROOT, read(args.plan), args.lane)
         return
     if args.command == "extract":

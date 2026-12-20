@@ -112,6 +112,7 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/publisher-dispatch/mise.toml
             /Meta/source-tool-route/mise.toml
@@ -142,6 +143,7 @@ jobs:
       - id: report_readers
         uses: ./report-workflow/.github/actions/lean-report-cache/readers
       - uses: actions/setup-dotnet@v5
+        if: hashFiles('Meta/tools-release.json') != ''
         with:
           global-json-file: global.json
           cache: false

@@ -559,7 +559,12 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   const runtime = join(dir, 'runtime');
   const mise = join(dir, 'mise');
   await writeFile(mise, '#!/bin/sh\n' +
-    'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" && test "$2" = "$MISE_CEILING_PATHS/report-publisher-facts" || exit 1\n' +
+    'test "$2" = "$MISE_TRUSTED_CONFIG_PATHS" || exit 1\n' +
+    'if test "$2" = "$MISE_CEILING_PATHS/module-report-plan"; then\n' +
+    '  test "$TARGETS" != "" || exit 1\n' +
+    '  case "$3 $4" in "install http:trureturing-compiler-cache") exit 0;; "which trureturing-compiler-publication") echo "$TARGETS"; exit 0;; *) exit 1;; esac\n' +
+    'fi\n' +
+    'test "$2" = "$MISE_CEILING_PATHS/report-publisher-facts" || exit 1\n' +
     'case "$3" in install) exit 0;; which) echo "$RUNTIME";; *) exit 1;; esac\n');
   await writeFile(runtime, '#!/bin/sh\ntest "$1" = --help || exit 1\necho "$COMMANDS"\n');
   await chmod(mise, 0o755);
@@ -578,6 +583,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
+    'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
     'test "$TRURETURING_REPORT_DISPATCH" = "$DISPATCH" || exit 1\n' +
     'test "$TRURETURING_REPORT_WAVE" = "$WAVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_READY_WAVE" = "$PLAN" || exit 1\n' +
@@ -592,6 +598,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   await chmod(python, 0o755);
   const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
+    GITHUB_WORKSPACE: dir, TRURETURING_REPORT_TARGETS: 'ambient',
     PARENT_ATTEMPT: '2', LANE: '0', LOG: calls, RUNTIME: runtime, TRURETURING_REPORT_ASSIGNED_FACTS: 'ambient',
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
@@ -616,6 +623,9 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     reuse: [...compose, 'report-assigned-facts'],
   };
   const current = [...new Set(Object.values(required).flat()), 'report-worker-owner'];
+  const historical = join(dir, 'archive');
+  await mkdir(join(historical, 'Meta'), {recursive: true});
+  await writeFile(join(historical, 'Meta/tools-release.json'), '{}');
   for (const [op, owner, expected] of [
     ['coordinate', '', 'report_coordinator.py coordinate'],
     ['finalize-lane', '', 'report_progress.py cache-final-lane'],
@@ -629,6 +639,8 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     for (const commands of [current, worker ? [...required[op], 'report-worker-owner'] : required[op]]) {
       await writeFile(calls, '');
       execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner,
+        GITHUB_WORKSPACE: commands === current ? dir : historical,
+        TARGETS: commands === current ? join(dir, 'compiler') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
