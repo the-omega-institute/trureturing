@@ -27,7 +27,8 @@ set_option autoImplicit false
 
 noncomputable section
 
-private theorem survivalKernel_swing {a l r t : ℝ}
+/-- The greatest kernel swing for ordered positive times occurs at the smaller time. -/
+theorem survivalKernel_swing {a l r t : ℝ}
     (ha : 0 < a) (hal : a ≤ l) (hlr : l ≤ r) (ht : 0 ≤ t) :
     0 ≤ max (1 - t / r) 0 - max (1 - t / l) 0 ∧
       max (1 - t / r) 0 - max (1 - t / l) 0 ≤ (r - l) / r := by

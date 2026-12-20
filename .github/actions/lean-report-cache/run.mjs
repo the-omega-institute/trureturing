@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {createReadStream, createWriteStream} from 'node:fs';
+import {createReadStream, createWriteStream, existsSync} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {execFileSync, spawn} from 'node:child_process';
@@ -475,17 +475,20 @@ function python(file, args, env) {
   return runWorker('python3', ['-B', file, ...args], env);
 }
 
-function publisherFacts(helpers, env, op) {
-  // The protected owner supplies the profile, even for historical source checkouts.
-  const profile = resolve(helpers, '../../Meta/report-publisher-facts');
-  const runtime = 'trureturing-compiled-judge-runtime';
-  const tool = 'http:' + runtime;
+function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
+  const profile = resolve(helpers, '../../Meta', name);
   const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
     MISE_CEILING_PATHS: dirname(profile), MISE_TRUSTED_CONFIG_PATHS: profile}};
   execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
-  if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
-  const commands = new Set(execFileSync(command, ['--help'], options).split(/\s+/));
+  if (!command.startsWith('/')) throw Error('Missing publisher facts runtime for ' + name);
+  return command;
+}
+
+function publisherFacts(helpers, env, op) {
+  // The protected owner supplies the profile, even for historical source checkouts.
+  const command = publisherTool(helpers, env, 'report-publisher-facts', 'trureturing-compiled-judge-runtime');
+  const commands = new Set(execFileSync(command, ['--help'], {encoding: 'utf8', env}).split(/\s+/));
   // An incomplete protected runtime must stop the operation before Python can use its legacy policy.
   const bind = (key, enabled, ...required) => {
     const variable = 'TRURETURING_REPORT_' + key;
@@ -517,9 +520,21 @@ function publisherFacts(helpers, env, op) {
   bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
+  bind('WORKER_OWNER', (op === 'publish' || op === 'reuse') && env.OWNER_RUN, 'report-worker-owner');
   bind('WAVE', op === 'publish', 'report-wave');
+  bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
+  delete env.TRURETURING_REPORT_TARGETS;
+  delete env.TRURETURING_REPORT_SCRIBE;
+  if (!existsSync(join(env.GITHUB_WORKSPACE, 'Meta/tools-release.json'))) {
+    env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
+      'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
+    if (op === 'backfill') {
+      env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
+        'trureturing-scribe', 'http:trureturing-scribe-lean-inputs');
+    }
+  }
 }
 
 async function runWorker(command, args, env) {

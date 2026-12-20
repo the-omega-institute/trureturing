@@ -94,7 +94,7 @@ test -f "$worktree/Meta/operator-transfer/mise.toml" && \
 
 在仓库根目录运行；`<…>` 换成实际值。完整参数以 宿主的 `make help`、工具源码仓的命令参考 `make tools-help` 和脚本用法为准；有 make 目标就用目标（第 8.1 条），长任务用宿主后台作业（第 8.6 条）。
 
-**工具依赖**：主仓在 `Meta/tools-release.json` 钉住工具 release 及 SHA-256。根 Makefile 自动安装。直接运行 `tools/` 中的命令或进入 `Reg/` 调用 Lake 前先运行 `make install-tools`。工具与测试源码在 [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) 维护。
+**工具依赖**：根 Makefile 按目标使用 `Meta/` 或 `.config/mise/conf.d/` 中的组件发行。用 `make formalization-setup` 准备 Lean 构建运行时和 Reg 接口。Agent 脚本按上方「Agent 脚本」使用独立发行。仅在带有 `Meta/tools-release.json` 的历史检出中使用 `make install-tools`。
 
 **Python 版本**：仓库脚本及构建、测试、gate 使用 **Python 3.12 或更新版本**。执行前用 `python3 -c 'import sys; assert sys.version_info >= (3, 12), sys.version; import tomllib; print(sys.executable, sys.version)'` 核对实际解释器。版本不符时，先选择已安装的合规 Python，将其 `python3` 所在目录放在本次命令的 `PATH` 最前，并让 Make、Shell、Lean 子进程继承该环境；macOS 可使用 Homebrew 安装或升级的 Python。本条为 agent 执行约定，自动版本检查以现役脚本为准。
 
@@ -106,7 +106,7 @@ Git 性能与跨机器初始化遵守第 6.1.1 条；本机 Git 配置、缓存�
 
 常用独立脚本速查见 SPEC §11.28（CLAUDE.md 常用独立脚本）。运行 Agent 脚本前按上方「Agent 脚本」定位固定发行，工作目录和参数见组件说明。
 
-工具源码和工具自身的测试在 [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) 提交，默认分支为 `dev`。配对开发时，工具 PR 以主仓 `dev` 当前的 tools pin 为基准，通过工具 CI 后发布预览。主仓 PR 锁定该预览的 tag、SHA-256 与完整工具提交，通过主仓检查并先合入 `dev`，再合入对应的工具 PR。若另一主仓 PR 先改了 pin，在原工具 PR 纳入新基准、重跑 CI 并重新发布，再更新主仓 PR 的 pin。普通 feature、`dev` 预览及从工具仓 `main` 发布的稳定版本也可按需使用。命令见[贡献指南](docs/CONTRIBUTING.md#adopting-a-tools-release)。
+工具源码和测试在负责该能力的组件仓库维护。更新工具时，按目标的 mise 配置核对发行来源、版本和资产摘要，验证主仓入口及单组件回退。旧版整包的配对流程见[贡献指南](docs/CONTRIBUTING.md#adopting-a-tools-release)。
 
 ## 1. 权威、本体与不可逆真值 DAG
 
@@ -788,6 +788,16 @@ mise --quiet -C Meta/research-seat-attempt exec http:trureturing-seat-attempt --
 ```
 
 每行给出席位、尝试目录和判词。没有结果文件的席位显示 `none -`。
+
+派发同一研究线的一个席位时，导出本次会话唯一的 `LANE_FLIGHT_PREFIX`，设置研究线名称 `lane`、席位 `role`（`probe`、`build`、`arch`、`qual` 或 `tests`）、简报绝对路径 `brief` 和该席独占的工作树绝对路径 `worktree`。从主仓根目录解析派发脚本的安装位置并运行以下命令。
+
+```sh
+mise --quiet -C Meta/agent-scripts install http:trureturing-agent-scripts &&
+agent_root=$(mise --quiet -C Meta/agent-scripts where http:trureturing-agent-scripts) &&
+mise --quiet -C Meta/research-seat-attempt run dispatch-lane-seat -- "$agent_root" "$lane" "$role" "$brief" "$worktree"
+```
+
+重试延续该席的尝试编号。找不到简报或工作树时返回 2。派发器或 runner 失败时返回 3。
 
 **等待 PR required checks。** 跨仓操作优先使用目标仓库的 `pr-open`、`pr-watch` 入口。目标仓库没有专用入口时，从当前 PR head 的检查链接取得各条必需 Actions 运行的 run ID，用 `gh run watch <run-id> --interval 300 --exit-status` 等到结束，合并前核对该 head 的全部必需检查。本仓已提供原生入口，按第 8.11 条执行。 同一 PR 的当前 head 只用一个仓库原生 watcher。禁止用 `gh pr checks --watch`、`gh run watch`、API 或自写循环等待这组检查。watcher 不可用时，该 head 的检查结论记为未验证。
 

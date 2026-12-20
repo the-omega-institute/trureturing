@@ -97,7 +97,7 @@ private theorem strict_open (s d : ℕ) (t : ℝ) :
   exact isOpen_iInter_of_finite fun _ =>
     isOpen_lt ((continuous_apply i).add (continuous_apply j)) continuous_const
 
-private theorem interior_coordinate {d : ℕ} (i : Fin d) (x : Fin d → ℝ) :
+theorem interior_coordinate {d : ℕ} (i : Fin d) (x : Fin d → ℝ) :
     x ∈ interior {y : Fin d → ℝ | 0 ≤ y i} ↔ 0 < x i := by
   have he := IsOpenMap.preimage_interior_eq_interior_preimage
     (isOpenMap_eval (X := fun _ : Fin d => ℝ) i) (continuous_apply i) (Set.Ici (0 : ℝ))
@@ -151,7 +151,7 @@ private theorem mem_zero_scaled {s d : ℕ} (hs : 1 ≤ s) (x : Fin d → ℝ) :
   rfl
 
 
-private theorem coe_eq_zero {d : ℕ} (x : Fin d → ℤ) : (fun i => (x i : ℝ)) = 0 ↔ x = 0 := by
+theorem coe_eq_zero {d : ℕ} (x : Fin d → ℤ) : (fun i => (x i : ℝ)) = 0 ↔ x = 0 := by
   constructor
   · intro h
     ext i

@@ -85,6 +85,26 @@ internal sealed class DataProcessingEqualityDocument : IScribeDocumentDefinition
                         "No normalization, nonnegativity, or equal-mass assumption is placed on " +
                         "p and q. The result classifies equality for the fixed triple (p, q, W); " +
                         "it does not classify channels that preserve total variation for every " +
-                        "input pair, and it states no measure-theoretic analogue."))),
+                        "input pair, and it states no measure-theoretic analogue.")),
+                    Paragraph(Text(
+                        "For a stress-labelled Ramsey record, let each bin carry nonnegative even and odd parity masses a and b, " +
+                        "with total mass one over all bins. For a visibility z between minus one and one, " +
+                        "the two binary outputs in a bin have probabilities ((a + b) plus or minus " +
+                        "z(a − b))/2. If the record also reads parity, swap the two odd outputs to align " +
+                        "the contrast signs. The corresponding contrast magnitude in each parity is then " +
+                        "its mass.")),
+                    Paragraph(Text(
+                        "For visibilities z and z′ in the same interval, the parity-resolved variation is " +
+                        "|z − z′|/2. Forgetting parity in the original binary labels gives variation " +
+                        "equal to |z − z′|/2 times the sum of |a − b| across bins. Since |a − b| equals " +
+                        "a + b − 2 min(a,b), the factor is one minus twice the summed overlap. " +
+                        "Discarding the bin gives the absolute value of the summed magnetization in place " +
+                        "of the sum of absolute magnetizations, an instance of total_variation_channel_le.")),
+                    Paragraph(Text(
+                        "For distinct visibilities, the even and odd contributions to the same bin " +
+                        "and original output sign have opposite strict signs whenever both parity masses " +
+                        "are positive. The no-sign-mixing criterion therefore gives equality between the " +
+                        "parity-resolved and bin-resolved variations exactly when each bin has a zero " +
+                        "parity mass. Equal visibilities make both variations zero."))),
                 DescribeRole.Theorem))));
 }

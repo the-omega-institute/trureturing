@@ -2,7 +2,7 @@
 slug: manna-mandal-tura-2026-threshold-master-identity
 bibkey: mannamandaltura2026thresholdmasteridentity
 doi: null
-url: https://arxiv.org/pdf/2610.22838v1#page=18
+url: https://arxiv.org/pdf/2610.22838v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/SpectralGraph/MannaMandalTuraDegreeMatrixRefutation.not_degreeMatrix_master_identity_criterion
@@ -18,7 +18,7 @@ state Conjecture 13.9.
 
 > **Conjecture 13.9 (Master-identity criterion).** A graph matrix $M(G)$ is both always-integral and spectrally determining for threshold graphs if and only if $M(G)$ is an affine function of $L(G)$ and $J$ alone (i.e. $M(G)=\alpha L(G)+\beta J+\gamma I$ for scalars $\alpha,\beta,\gamma$, as is the case for $L$ itself and, via Proposition 7.3, for $D^L$).
 
-[Library note](../Library/QuadraticForms/mannamandaltura2026thresholdmasteridentity.md) · [Issue #34363](https://github.com/the-omega-institute/trureturing/issues/34363)
+[Conjecture 13.9, PDF page 18](https://arxiv.org/pdf/2610.22838v1#page=18) · [Library note](../Library/QuadraticForms/mannamandaltura2026thresholdmasteridentity.md) · [Issue #34363](https://github.com/the-omega-institute/trureturing/issues/34363)
 
 | Source clause | Lean counterpart |
 | --- | --- |

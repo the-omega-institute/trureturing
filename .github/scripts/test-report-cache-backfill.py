@@ -16,6 +16,78 @@ from urllib.error import HTTPError
 import report_cache_backfill as job
 
 
+class ReportCheckoutTests(unittest.TestCase):
+    def test_content_delta_uses_pinned_scribe_or_historical_archive(self):
+        plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
+        paths = b"Blueprint/Updated path.md\0D5/Changed.lean\0"
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, TRURETURING_REPORT_SCRIBE="/bin/scribe"):
+            root = Path(directory)
+            def output(args, *, cwd):
+                self.assertEqual(cwd, root)
+                if args[:2] == ["git", "diff"]:
+                    return paths
+                self.assertEqual(args[:-1], [*command, "lean-inputs", "--affected", "--paths-from"])
+                self.assertEqual(Path(args[-1]).read_bytes(), paths)
+                return b'{"targets":["D5.Changed"]}'
+            with patch.object(subprocess, "run") as run, patch.object(subprocess, "check_output", side_effect=output):
+                run.return_value.returncode = 0
+                command = ["/bin/scribe"]
+                self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed"})
+                self.assertEqual(run.call_count, 1)
+                (root / "Meta").mkdir()
+                (root / "Meta/tools-release.json").write_text("{}")
+                command = ["dotnet", str(root / "tools/StrataLint.Scribe/bin/Release/net10.0/StrataLint.Scribe.dll")]
+                self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed"})
+                self.assertEqual(run.call_args.args[0][:2], ["dotnet", "build"])
+
+    def test_empty_delta_skips_scribe_and_missing_pin_stops_changed_delta(self):
+        plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.dict(os.environ, TRURETURING_REPORT_SCRIBE=""),
+              patch.object(subprocess, "run") as run,
+              patch.object(subprocess, "check_output", side_effect=[b"", b"D5/Changed.lean\0"])):
+            run.return_value.returncode = 0
+            root = Path(directory)
+            self.assertEqual(job.history.content_roots(root, plan), set())
+            with self.assertRaisesRegex(ValueError, "pinned Scribe"):
+                job.history.content_roots(root, plan)
+
+    def test_pinned_inspector_and_scoped_report_targets(self):
+        units = job.progress.report_units
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module = "tools/lean-inspector/Inspector.lean"
+            compiler = {"Inspector": dict(key="a" * 64, deps=[])}
+            projected = {"Inspector": dict(key="b" * 64, deps=[], compiler_input="a" * 64, report_inputs=["Inspector"])}
+            utility = {"claimModule": "Inspector"}
+            def run(args, *, cwd, env=None):
+                self.assertEqual(cwd, root)
+                if args == ["/reader", "compiler-source-keys"]:
+                    self.assertEqual(env["TRURETURING_CACHE_RUNTIME_HOST"], str(root.resolve()))
+                    self.assertEqual(env["TRURETURING_CACHE_RUNTIME_FILES"], module)
+                    return json.dumps(dict(targets=compiler, modules={"Inspector": dict(
+                        package="leanInspector", source=module, build="producer")}))
+                self.assertEqual(args[:2], ["/reader", "checkout-report-targets"])
+                self.assertEqual(json.loads(args[2].read_bytes()), dict(targets=compiler, requested=["Inspector"],
+                                 restore_only=True, scope_roots=["Inspector"]))
+                return json.dumps(dict(targets=projected, reported={"Inspector": module},
+                                       utilities={module: utility}, scope_roots=["Inspector", "Extra"]))
+            with (patch.dict(os.environ, TRURETURING_REPORT_TARGETS="/reader"),
+                  patch.object(units.lean_module_cache, "__file__", root / "tools/scripts/worktree/lean_module_cache.py"),
+                  patch.object(units, "archive_targets", side_effect=AssertionError("unexpected archive reader")),
+                  patch.object(subprocess, "check_output", side_effect=run)):
+                roots = {"Inspector"}
+                with self.assertRaises(FileNotFoundError):
+                    job.progress.checkout_targets(root, kind="report")
+                (root / "runtime-files.txt").write_text(module)
+                modules, targets = job.progress.checkout_targets(root, kind="report", requested=["Inspector"],
+                                                                 scope_roots=roots, restore_only=True)
+                self.assertEqual(targets, projected)
+                self.assertEqual(modules["Inspector"].source, Path(module))
+                self.assertEqual(modules["Inspector"].report_utility, utility)
+                self.assertEqual(roots, {"Inspector", "Extra"})
+
+
 class BackfillTests(unittest.TestCase):
     def setUp(self):
         self.root = Path("/checkout")

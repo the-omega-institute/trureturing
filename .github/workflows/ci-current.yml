@@ -161,7 +161,7 @@ jobs:
         id: generation_tests
         shell: bash
         run: |
-          if grep -zEq '^(Meta/(staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(publisher-dispatch|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             echo "selected=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check out the pinned Release test fixture
@@ -221,7 +221,6 @@ jobs:
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
@@ -345,9 +344,33 @@ jobs:
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: omega_reg_pin
+        name: Read the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_toolchain.outcome == 'success' && hashFiles('.config/mise/conf.d/reg-interface.toml') != '' }}
+        run: |
+          revision=$(git show HEAD:Reg/lake-manifest.json | jq -er '
+            [.packages[] | select(.name == "leanInspectorInterface" and .type == "git"
+              and .url == "https://github.com/the-omega-institute/trureturing-harness-lean")]
+            | select(length == 1) | .[0].rev | select(test("^[0-9a-f]{40}$"))')
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - id: omega_reg_interface
+        name: Check out the pinned Reg interface for the header scan
+        if: ${{ !cancelled() && steps.omega_reg_pin.outcome == 'success' && steps.omega_reg_pin.outputs.revision != '' }}
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: ${{ steps.omega_reg_pin.outputs.revision }}
+          path: .lake/packages/leanInspectorInterface
+          sparse-checkout: |
+            reg-interface
+            tools/lean-inspector-interface
+          persist-credentials: false
       - id: omega_impact
         name: Refine the Omega hit
-        if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
+        if: >-
+          ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' ||
+          (steps.omega_toolchain.outcome == 'success' &&
+          (hashFiles('.config/mise/conf.d/reg-interface.toml') == '' || steps.omega_reg_interface.outcome == 'success'))) }}
         env:
           CI_EXPECTED_BASE: ${{ steps.entry.outputs.base }}
           OMEGA_ACTIVATION: ${{ steps.omega_headers.outputs.activation }}
@@ -355,9 +378,6 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
-            if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then
-              lake -d Reg env true
-            fi
             mise -C Meta/ci-compute-run install http:chrono-ci
             meter=$(mise -C Meta/ci-compute-run which chrono-ci)
             impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
@@ -432,10 +452,13 @@ jobs:
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
-        if: hashFiles('Meta/tools-release.json') != ''
         env:
           BASE: ${{ needs.detect.outputs.base }}
         run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
+      - name: Install the protected Reg inventory when its pin differs
+        env:
+          BASE: ${{ needs.detect.outputs.base }}
+        run: make install-base-reg-interface BASE="$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
@@ -623,6 +646,9 @@ jobs:
               1) ;;
               *) exit "$outside_profile" ;;
             esac
+          fi
+          if [[ ! -f Meta/tools-release.json ]]; then
+            make install-inspector-manifests
           fi
           # A pinned Tools archive may omit TOWER. Current checks always need
           # the released material reader, while delta retains the base route.
