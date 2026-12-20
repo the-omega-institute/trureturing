@@ -764,7 +764,7 @@ pr_open_command = mise exec http:chrono-pr -- chrono-pr pr-open --config .chrono
   $${PR_OPEN_TIMEOUT_SECONDS:+--api-timeout-seconds "$$PR_OPEN_TIMEOUT_SECONDS"}
 
 pr-open:
-	@$(pr_open_command) --watch-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) \
+	@$(pr_open_command) --watch-receipt \
 	  $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge)) \
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
 	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
@@ -815,7 +815,7 @@ pr-watch:
 	mise -C "$$profile" exec "$$tool" -- $(env_in_directory) "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 else
 pr-watch:
-	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"} --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
 endif
 
 gate: | $(if $(wildcard Meta/tools-release.json),install-tools) install-base-reg-interface

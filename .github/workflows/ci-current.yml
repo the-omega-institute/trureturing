@@ -826,7 +826,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.detect.result == 'success' &&
       (!fromJSON(needs.detect.outputs.hits).current || needs.source.outputs.continuation == 'true') }}
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 130
     outputs:
       receipt: ${{ steps.receipt.outputs.receipt }}
@@ -836,12 +836,10 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Install pinned Chrono releases
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci http:chrono-harness http:chrono-judge-projects http:chrono-judge-routes
+      - name: Install the registered Chrono tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
       - uses: actions/setup-dotnet@v5
         if: fromJSON(needs.detect.outputs.hits).filemap
         with:
@@ -856,7 +854,7 @@ jobs:
           FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
         run: |
           plan_run=$(jq -er .run <<< "$CHRONO_UNIT_BINDING")
-          chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
+          PATH="$GITHUB_WORKSPACE/.chrono-harness/bin:$PATH" chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
             "$CI_BASE" "$GITHUB_SHA" "$plan_run" \
             "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
       - name: Emit the verified FILEMAP process receipt
@@ -866,7 +864,7 @@ jobs:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
         run: |
           code=$(jq -er '.results.executed[0].receipt.process.exit_code' .chrono-harness/state/filemap/check.json)
-          receipt=$(chrono-ci record-unit filemap "$code")
+          receipt=$(.chrono-harness/bin/chrono-ci record-unit filemap "$code")
           echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
       - name: Retain this run's plan and original operation receipts
         if: always()
@@ -1233,12 +1231,30 @@ jobs:
 
   # The one required check. It always runs, so a failed or cancelled unit, or a
   # failed detection, is red rather than skipped.
+  rust-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install the registered tools and proof environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
+      - name: Verify Rust ownership, contracts and proof roots
+        run: mise run harness-rust
+
   required:
     if: always()
-    needs: [detect, source, current, filemap, chrono-filemap, omega-consumer]
+    needs: [detect, source, current, filemap, chrono-filemap, omega-consumer, rust-verification]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     steps:
+      - name: Require Rust verification
+        if: needs.rust-verification.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}

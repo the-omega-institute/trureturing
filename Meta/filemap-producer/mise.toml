@@ -17,22 +17,22 @@ checksum = "sha256:494ef7f8759563a7d27f01a5541d0625137c7bb077ccab1e54976a41d271d
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
-version = "0.1.17-alpha.3"
+version = "0.1.43"
 bin = "chrono-ci"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-macos-aarch64"
-checksum = "sha256:bbc12f4f211c0e17f6f88252e185d223e21628620f6f7e06d941e24939b41412"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.43/chrono-ci-macos-aarch64"
+checksum = "sha256:93030fd41f0e0538bb072669447c7eba86d23e3f556eaaa17219734eb7e3fe4f"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-x86_64"
-checksum = "sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd63f"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.43/chrono-ci-linux-x86_64"
+checksum = "sha256:bf54ac6bfdbab95cf92ab692fc304a8909582e2bdd116c9fe45695e7f9dcd0df"
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64"
-checksum = "sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.43/chrono-ci-linux-aarch64"
+checksum = "sha256:de00dccf4bb4b5d52581ae3f881b851aa82708a28d0a9f26c8620994dc06486d"
 
-# Source f38d85d2696d6e07cd23faf747bb1edbc6db2c3c
+# Source a412fad8e60224a20d2c3ce6a7cdbbaeea49d4e1
 [tools."http:trureturing-scribe-filemap"]
 version = "source-f38d85d2696d"
 url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c"

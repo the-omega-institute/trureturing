@@ -16,20 +16,20 @@ checksum = "sha256:f8b81d37bdc1b806f807690eb76b2aac25f713e56f405666d70fe3b9cb105
 url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.7/trureturing-omega-audit-profile-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
 checksum = "sha256:0f9f1cc6be5f0f5642a6b2bb0af5c7fff7f04e1d253355362ad8fb158419e85c"
 
-# Source 8cb610c9cfa6ee9cf86f89a228289d048489ce5c
+# Source a412fad8e60224a20d2c3ce6a7cdbbaeea49d4e1
 [tools."http:chrono-ci"]
-version = "0.1.12-alpha.3"
+version = "0.1.43"
 bin = "chrono-ci"
 headers = { "Cache-Control" = "no-cache" }
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.3/chrono-ci-linux-aarch64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:57832d2fad0ae6e88339f09814d14da383b709af29912761983ee756f0827e3c"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.43/chrono-ci-linux-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:de00dccf4bb4b5d52581ae3f881b851aa82708a28d0a9f26c8620994dc06486d"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.3/chrono-ci-linux-x86_64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:248c7aff4044d30cd60cc11964ebdeed39d630774a32b59826b626352f99a589"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.43/chrono-ci-linux-x86_64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:bf54ac6bfdbab95cf92ab692fc304a8909582e2bdd116c9fe45695e7f9dcd0df"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.3/chrono-ci-macos-aarch64?download={{ now() | date(format='%s') }}"
-checksum = "sha256:286d3902ad560a17f381bfdda8947cde51e1ebdb2bae242d27bb9cf48949a0b5"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.43/chrono-ci-macos-aarch64?download={{ now() | date(format='%s') }}"
+checksum = "sha256:93030fd41f0e0538bb072669447c7eba86d23e3f556eaaa17219734eb7e3fe4f"

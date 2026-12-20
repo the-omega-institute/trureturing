@@ -1,0 +1,21 @@
+name: Improve documentation
+description: Correct or extend a guide, example or reference.
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: "[简体中文](?template=documentation.yml)"
+  - type: textarea
+    id: location
+    attributes:
+      label: Which document needs work?
+      description: Name or link the page, file or command.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What does the reader need?
+      description: Describe the unclear passage, missing step or correction.
+    validations:
+      required: true

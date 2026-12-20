@@ -1,0 +1,14 @@
+name: Ask a question
+description: Ask about usage, behavior or a design decision.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: "[简体中文](?template=question.yml)"
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Describe your use case and question.
+    validations:
+      required: true

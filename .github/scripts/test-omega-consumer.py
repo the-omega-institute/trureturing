@@ -643,6 +643,7 @@ jobs:
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
                     needs = {"detect": {"result": "success"}, "chrono-filemap": {"result": "success"},
+                             "rust-verification": {"result": "success"},
                              "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}}}
                     needs.update({name: {"result": "success" if hit else "skipped", "outputs": {"unit": name} if hit else {}}
                                   for name, hit in hits.items()})
@@ -660,6 +661,7 @@ jobs:
                 self.assertEqual(consumer.activation(paths), "headers")
                 hits["omega-consumer"] = False
                 needs = {"detect": {"result": "success"}, "chrono-filemap": {"result": "success"}, "omega-consumer": {"result": "skipped"},
+                         "rust-verification": {"result": "success"},
                          "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}},
                          "current": {"result": "success", "outputs": {"unit": "current"}},
                          "filemap": {"result": "success", "outputs": {"unit": "filemap"}}}
@@ -667,6 +669,16 @@ jobs:
                     needs["source"]["result"] = result
                     needs["source"]["outputs"]["source_status"] = source_status
                     self.assert_required(needs, hits, required)
+
+    def test_required_rejects_missing_or_unsuccessful_rust_verification(self):
+        hits = {"current": False, "filemap": False, "omega-consumer": False}
+        needs = {name: {"result": "skipped"} for name in (*hits, "source")}
+        needs.update({"detect": {"result": "success"}, "chrono-filemap": {"result": "success"}})
+        self.assert_required(needs, hits, 1)
+        for result in ("success", "failure", "cancelled", "skipped"):
+            with self.subTest(result=result):
+                needs["rust-verification"] = {"result": result}
+                self.assert_required(needs, hits, 0 if result == "success" else 1)
 
     def test_release_only_paths_run_just_the_release_verifier(self):
         with tempfile.TemporaryDirectory() as temporary, \

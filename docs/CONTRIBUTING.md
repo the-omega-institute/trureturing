@@ -975,17 +975,14 @@ If neither exists, start a single watcher.
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
 
-The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
-pending checks, the component subscribes to GitHub notifications and reads the
-PR again after activation. Its GitHub credential needs permission to write
-repository webhooks. Each watcher releases its own subscription when it exits.
-Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
-
-If the caller already owns a GitHub notification stream, send one raw webhook
-payload per line on stdin. Subscribe before invoking Make.
+The watcher uses mise’s pinned chrono-pr. For a pending check, provide the
+Actions run ID in `PR_WATCH_RUN` or supply one raw GitHub webhook payload per
+line on stdin. Subscribe before invoking Make. Set `PR_OPEN_BASE` to the
+protected target branch for integration PRs.
 
 ```sh
-PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_RUN="$run_id"
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" < "$notification_stream"
 ```
 
 The protected target must have a nonempty set of required contexts. Green
