@@ -43,15 +43,6 @@ jobs:
           CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
         run: |
           '.chrono-harness/bin/chrono-ci' detect --host-root . --config '.chrono-harness/ci/github.json' --github-output "$GITHUB_OUTPUT"
-      - name: Preserve detector evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: chrono-detector-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ".chrono-harness/state/detection/"
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 1
   unit_setup:
     outputs:
       production: ${{ steps.production.outputs.production }}
