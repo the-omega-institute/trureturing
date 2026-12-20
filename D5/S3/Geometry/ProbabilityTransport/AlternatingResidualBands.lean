@@ -6,7 +6,7 @@
    utility: none
    digest: Alternating sign bands reduce the absolute residual bound to finitely many values. -/
 
-import D5.S3.Geometry.ProbabilityTransport.SignedSurvivalUniform
+import D5.S3.Geometry.ProbabilityTransport.SignedResidualTailCheck
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Topology.Order.Compact
@@ -118,6 +118,7 @@ private theorem interval_extrema (n : ℕ) (k : ℕ → ℝ) (hmono : Monotone k
 open MeasureTheory Filter
 open CostTransport.ReciprocalMomentCorrection (correction)
 open CostTransport.SignedSurvivalUniform (weighted_kernel_integrable)
+open CostTransport.SignedResidualTailCheck (tail_after_cutoff)
 
 private noncomputable def kernel (t w : ℝ) : ℝ := max (1 - t / w) 0
 
@@ -186,29 +187,6 @@ private theorem band_convex (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable
       mul_le_mul_of_nonneg_left hbound (hsign ⟨lt_of_not_ge hwa, lt_of_not_ge hwb⟩)
     _ = _ := by ring
 
-private theorem tail_nonneg (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
-    {c b : ℝ} (hc : 0 < c) (hcb : c ≤ b) (hQ : ∀ᵐ w ∂Q, c ≤ w)
-    (hhi : ∀ᵐ w ∂Q, b < w → 0 ≤ g w) :
-    ∀ t ≥ b, 0 ≤ correction Q g t ∧ correction Q g t ≤ correction Q g b := by
-  intro t ht
-  have hi (z : ℝ) (hz : b ≤ z) : Integrable (fun w => g w * kernel z w) Q :=
-    weighted_kernel_integrable Q g hg (hQ.mono fun _ hw => hc.trans_le hw)
-      ((hc.le.trans hcb).trans hz)
-  have shape : ∀ᵐ w ∂Q, 0 ≤ g w * kernel t w ∧ g w * kernel t w ≤ g w * kernel b w := by
-    filter_upwards [hQ, hhi] with w hw hsign
-    have hwpos := hc.trans_le hw
-    by_cases hwb : b < w
-    · exact ⟨mul_nonneg (hsign hwb) (le_max_right _ _),
-        mul_le_mul_of_nonneg_left
-          (max_le_max_right _ (sub_le_sub_left (div_le_div_of_nonneg_right ht hwpos.le) _))
-          (hsign hwb)⟩
-    · have hz {z : ℝ} (hz : b ≤ z) : kernel z w = 0 :=
-        max_eq_right (sub_nonpos.mpr ((le_div_iff₀ hwpos).mpr
-          (by simpa using (le_of_not_gt hwb).trans hz)))
-      simp [hz ht, hz (le_refl b)]
-  exact ⟨integral_nonneg_of_ae (shape.mono fun _ h => h.1),
-    integral_mono_ae (hi t ht) (hi b le_rfl) (shape.mono fun _ h => h.2)⟩
-
 private theorem correction_neg (Q : Measure ℝ) (g : ℝ → ℝ) :
     correction Q (fun w => -g w) = -(correction Q g) := by
   funext t
@@ -245,11 +223,11 @@ theorem alternating_bands_uniform_iff (Q : Measure ℝ) (g : ℝ → ℝ) (hg : 
   · intro t ht
     constructor
     · intro hp
-      exact tail_nonneg Q g hg hc (hmono (Nat.zero_le n)) hQ
-        (hfinal.mono fun _ hw hwi => (hw hwi).1 hp) t ht
+      have h := tail_after_cutoff Q (fun w => -g w) hg.neg hc (hmono (Nat.zero_le n)) hQ
+        (hfinal.mono fun _ hw hwi => neg_nonpos.mpr ((hw hwi).1 hp)) t ht
+      simpa only [correction_neg, Pi.neg_apply, neg_nonpos, neg_le_neg_iff, and_comm] using h
     · intro hn
-      have h := tail_nonneg Q (fun w => -g w) hg.neg hc (hmono (Nat.zero_le n)) hQ
-        (hfinal.mono fun _ hw hwi => neg_nonneg.mpr ((hw hwi).2 hn)) t ht
-      simpa only [correction_neg, Pi.neg_apply, neg_nonneg, neg_le_neg_iff, and_comm] using h
+      exact tail_after_cutoff Q g hg hc (hmono (Nat.zero_le n)) hQ
+        (hfinal.mono fun _ hw hwi => (hw hwi).2 hn) t ht
 
 end CostTransport.AlternatingResidualBands
