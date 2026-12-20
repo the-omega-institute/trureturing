@@ -118,7 +118,7 @@ noncomputable def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
       path := #["body", "body", "body", "body", "body", "arg"]
       stateBinder := 2
       functionOperand := false
-      stateOperand := some #["fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
