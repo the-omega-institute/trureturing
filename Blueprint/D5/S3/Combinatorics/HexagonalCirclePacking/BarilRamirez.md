@@ -66,6 +66,10 @@ Lean statement: `D5/S3/Combinatorics/HexagonalCirclePacking/BarilRamirez.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/HexagonalCirclePacking/BarilRamirez.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/baril-ramirez-hexagonal-packing-schroder` (proved) by `D5/S3/Combinatorics/HexagonalCirclePacking/BarilRamirez.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"baril-ramirez-hexagonal-packing-schroder","declaration_gid":"D5/S3/Combinatorics/HexagonalCirclePacking/BarilRamirez.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jean-Luc Baril, José L. Ramírez (2026). *Enumeration of paths in a hexagonal circle packing*. DOI: [10.1016/j.disc.2026.115194](https://doi.org/10.1016/j.disc.2026.115194). URL: <https://jl.baril.u-bourgogne.fr/hexagonal.pdf>.
