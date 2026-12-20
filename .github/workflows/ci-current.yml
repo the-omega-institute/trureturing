@@ -817,7 +817,11 @@ jobs:
           persist-credentials: false
       - name: Install pinned Chrono releases
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+          MISE_OVERRIDE_CONFIG_FILENAMES: chrono-ci.toml
         with:
+          working_directory: .config/mise/conf.d
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci http:chrono-harness http:chrono-judge-projects http:chrono-judge-routes

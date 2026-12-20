@@ -1,6 +1,5 @@
 {
-  "schema": "chrono-github-units/v2",
-  "standalone_profile": ".chrono-harness/ci/check.json",
+  "schema": "chrono-github-units/v1",
   "collection": {
     "schema": "chrono-github-ci/v4",
     "workflow_path": ".github/workflows/harness-check.yml",
@@ -22,7 +21,7 @@
     ],
     "runner": ".chrono-harness/bin/chrono-harness",
     "generator": ".chrono-harness/bin/chrono-ci",
-    "check_config": ".chrono-harness/config.json",
+    "check_config": ".chrono-harness/ci/check.json",
     "context_path": ".chrono-harness/state/collection/event.json",
     "artifact_directory": ".chrono-harness/state/collection/",
     "facts_config": ".chrono-harness/config.json",
@@ -77,16 +76,6 @@
       "evidence_directory": ".chrono-harness/state/detection/"
     },
     "evidence_retention_days": 1
-  },
-  "full_contexts": {
-    "collection": ".chrono-harness/state/collection/full-context.json",
-    "units": {
-      "setup": ".chrono-harness/state/setup/full-context.json"
-    },
-    "worktree_origin": {
-      "retained_inputs": ".chrono-harness/state/inputs/retained.json",
-      "source": "github-branch-publication"
-    }
   },
   "requirements_program": ".chrono-harness/bin/chrono-judge-ci"
 }

@@ -6,6 +6,29 @@ use vstd::prelude::verus;
 use vstd::prelude::*;
 
 verus! {
+pub fn host_makefile() -> &'static str {
+    include_str!("../../Makefile")
+}
+
+pub fn host_workflow() -> &'static str {
+    include_str!("../../.github/workflows/ci-current.yml")
+}
+
+/// Only a successful Rust job may advance the required check.
+pub fn require_rust(result: &str) -> (stop: bool)
+    ensures stop == (result@ != "success"@)
+{
+    result != "success"
+}
+
+pub fn supported_watch_option(option: &str) -> (supported: bool)
+    ensures supported == (option@ == "--run"@ || option@ == "--protected-receipt"@
+        || option@ == "--legacy-receipt"@ || option@ == "--watch-receipt"@)
+{
+    option == "--run" || option == "--protected-receipt"
+        || option == "--legacy-receipt" || option == "--watch-receipt"
+}
+
 /// A mise setup installs tools first and refreshes the rules only when selected.
 pub fn setup_sequence(commands: &[String], instructions: bool) -> (accepted: bool)
     ensures accepted == (commands.len() == (if instructions { 3usize } else { 2usize })
@@ -115,6 +138,30 @@ pub fn roadmap_matches(script: &str, workflow: &str) -> (accepted: bool)
 #[cfg(not(verus_keep_ghost))]
 mod native {
     use super::*;
+
+    #[test]
+    fn required_check_propagates_every_unsuccessful_rust_result() {
+        let workflow = host_workflow();
+        let (jobs, required) = workflow.split_once("\n  required:\n").unwrap();
+        let rust = jobs.split_once("\n  rust-verification:\n").unwrap().1;
+        assert!(rust.contains("run: mise run harness-rust"));
+        assert!(!rust.contains("continue-on-error"));
+        let needs = required.lines().find(|s| s.trim().starts_with("needs:")).unwrap();
+        assert!(needs.split(|c: char| !c.is_alphanumeric() && c != '-').any(|id| id == "rust-verification"));
+        assert!(required.contains("if: needs.rust-verification.result != 'success'\n        run: exit 1"));
+        for result in ["success", "skipped", "failure", "cancelled", ""] {
+            assert_eq!(require_rust(result), result != "success");
+        }
+    }
+
+    #[test]
+    fn make_exposes_supported_pr_watch_options() {
+        let makefile = host_makefile();
+        for option in ["--run", "--legacy-receipt", "--protected-receipt", "--watch-receipt", "--subscribe"] {
+            assert_eq!(makefile.contains(option), supported_watch_option(option), "{option}");
+        }
+        assert!(makefile.contains(r#"$${PR_WATCH_RUN:+--run "$$PR_WATCH_RUN"}"#));
+    }
 
     #[test]
     fn deployed_tool_installer_matches_the_selected_template() {
