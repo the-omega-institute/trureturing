@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/FourierCircuit/MUBCommonRawLoopObstruction
+   generality: I
+   mirror-B: D5/B/S3/Quantum/FourierCircuit/MUBCommonRawLoopObstruction
+   mirror-E: none(waiver:literal-common-c3-raw-loop)
+   anchors: []
+   utility: none
+   digest: Literal common-C3 overlap magnitudes and raw Bargmann loop phases obstruct uniform cancellation. -/
 import D5.S3.Quantum.FourierCircuit.BipartiteResidualElimination
 import Mathlib.Tactic.LinearCombination
 
