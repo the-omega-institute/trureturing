@@ -112,9 +112,9 @@ pub fn deployed_maintenance() -> (source: &'static str) {
 }
 
 pub fn maintenance_digest_matches(digest: &str) -> (accepted: bool)
-    ensures accepted == (digest@ == "8be15d79531a358ec27f61620b718fdc64f727500f8bff468728cfb33d14905c"@),
+    ensures accepted == (digest@ == "7ac972efe6ec5f47e65f3d3b3310c47d767765041df587d5574f67505bd1edbc"@),
 {
-    digest == "8be15d79531a358ec27f61620b718fdc64f727500f8bff468728cfb33d14905c"
+    digest == "7ac972efe6ec5f47e65f3d3b3310c47d767765041df587d5574f67505bd1edbc"
 }
 
 pub fn deployed_tool_installer() -> (source: &'static str) {
