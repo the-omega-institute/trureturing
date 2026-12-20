@@ -27,18 +27,14 @@ def wordStep {n width : Nat} (row : Fin (n + 1) → BitVec width)
     (cell : Fin (n + 1)) : BitVec width :=
   (row cell ||| row (next cell)) &&& ~~~(row (prev cell) &&& row cell &&& row (next cell))
 
-def evolve {α : Type} (step : α → α) (seed : α) : Nat → α
-  | 0 => seed
-  | t + 1 => step (evolve step seed t)
-
 /-- Reading a column after any number of word updates gives the scalar state at that time. -/
 theorem read_evolve :
     let read := fun (width : Nat) (column : Fin width) (word : BitVec width) =>
       word.getLsbD column.val
     ∀ (n width : Nat) (column : Fin width) (seed : Fin (n + 1) → BitVec width)
       (time : Nat) (cell : Fin (n + 1)),
-      read width column (evolve wordStep seed time cell) =
-        evolve scalarStep (fun j => read width column (seed j)) time cell := by
+      read width column (Nat.repeat wordStep time seed cell) =
+        Nat.repeat scalarStep time (fun j => read width column (seed j)) cell := by
   intro read n width column seed time
   induction time with
   | zero =>
@@ -46,7 +42,7 @@ theorem read_evolve :
       rfl
   | succ t ih =>
       intro cell
-      simp only [read, evolve, wordStep, scalarStep, BitVec.getLsbD_and, BitVec.getLsbD_or,
+      simp only [read, Nat.repeat, wordStep, scalarStep, BitVec.getLsbD_and, BitVec.getLsbD_or,
         BitVec.getLsbD_not, column.isLt, decide_true, Bool.true_and]
       dsimp only [read] at ih
       rw [ih cell, ih (next cell), ih (prev cell)]

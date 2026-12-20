@@ -24,8 +24,8 @@ private abbrev arena : Arena where
     let read := fun (width : Nat) (column : Fin width) => R.readout () ⟨width, column⟩
     ∀ (n width : Nat) (column : Fin width) (seed : Fin (n + 1) → BitVec width)
       (time : Nat) (cell : Fin (n + 1)),
-      read width column (evolve wordStep seed time cell) =
-        evolve scalarStep (fun j => read width column (seed j)) time cell
+      read width column (Nat.repeat wordStep time seed cell) =
+        Nat.repeat scalarStep time (fun j => read width column (seed j)) cell
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law

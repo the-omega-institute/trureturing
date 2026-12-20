@@ -20,7 +20,7 @@ internal sealed class PeriodicColumnsDocument : IScribeDocumentDefinition
                 + "conjoined with the negation of the conjunction of all three bits. "
                 + "The word rule applies the same operations bitwise to the three words.")),
                 Paragraph(Text(
-                    "The projection read selects column c at every cell. The formula compares "
+                    "The operation repeat is Lean Nat.repeat, applied to a step, a time and a seed, with the resulting row evaluated at a cell. The projection read selects column c at every cell. The formula compares "
                     + "its value at cell j after t word steps with t scalar steps from the "
                     + "projected seed. Induction on t uses the bit identities for disjunction, "
                     + "conjunction and complementation at the three periodic neighbor positions."))),
@@ -33,8 +33,11 @@ internal sealed class PeriodicColumnsDocument : IScribeDocumentDefinition
         Formula nat = Seq(Mathbb, Grp(F.Id("N")));
         Formula cells = Call("Fin", Seq(n, Plus, D(1)));
         Formula words = new Formula.TypeArrow(cells, Call("BitVec", w));
-        Formula left = Call("read", c, Call("wordEvolve", seed, time, cell));
-        Formula right = Call("scalarEvolve", Call("project", c, seed), time, cell);
+        Formula left = Call("read", c, Call("repeat", F.Id("wordStep"), time, seed, cell));
+        Formula i = F.Id("i");
+        Formula projection = Seq(Open, i, Colon, Sp, cells, Sp, Mapsto, Sp,
+            Call("read", c, new Formula.Apply(seed, [i])), Close);
+        Formula right = Call("repeat", F.Id("scalarStep"), time, projection, cell);
         return All("n", nat, All("w", nat, All("c", Call("Fin", w),
             All("S", words, All("t", nat, All("j", cells,
                 new Formula.Relation(left, FormulaRelationOperator.Equal, right)))))));
