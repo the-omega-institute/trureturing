@@ -34,7 +34,7 @@ private abbrev arena : Arena where
         (Ioi q).indicator (fun _ => (Δ : ℝ)) + ({q} : Set ℝ).indicator (fun _ => a)
       (∫ w, f w ∂μ) = (∫ w, g w ∂Q) ∧
       (∀ k : ℝ → ℝ, Measurable k → (∀ᵐ w ∂μ, 0 ≤ k w ∧ k w ≤ Δ) →
-        (∫ w, k w ∂μ) = (∫ w, g w ∂Q) → ∀ ε ≥ 0,
+        (∫ w, k w ∂μ) = (∫ w, g w ∂Q) → ∀ ε : ℝ,
         (∀ t ≥ 0, |correction μ k t - correction Q g t| ≤ ε) →
         ∀ t ≥ 0, |correction μ f t - correction Q g t| ≤ O.readout () () ε)
 
@@ -60,7 +60,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     have hb₁ : max (1 - t) 0 ≤ 1 := max_le (by linarith) zero_le_one
     have hb₂ : max (1 - t / 2) 0 ≤ 1 := max_le (by linarith) zero_le_one
     exact abs_le.mpr ⟨by linarith [le_max_right (1-t) 0], by linarith [le_max_right (1-t/2) 0]⟩
-  have hh := hbound (fun _ => 1) measurable_const hk hmass 1 zero_le_one hfeasible 1 zero_le_one
+  have hh := hbound (fun _ => 1) measurable_const hk hmass 1 hfeasible 1 zero_le_one
   change |correction μ _ 1 - correction Q g 1| ≤ 0 at hh
   norm_num [correction, μ, Q, g, integral_dirac, max_def] at hh
 
@@ -99,7 +99,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "arg", "body", "arg", "arg", "body", "arg", "body", "arg", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "arg"]
+        "body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 19
       functionOperand := false
       stateOperand := none

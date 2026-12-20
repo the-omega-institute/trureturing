@@ -78,7 +78,7 @@ theorem exists_signed_uniform_cutoff (μ Q : Measure ℝ) [IsFiniteMeasure μ]
         (Ioi q).indicator (fun _ => (Δ : ℝ)) + ({q} : Set ℝ).indicator (fun _ => a)
       (∫ w, f w ∂μ) = (∫ w, g w ∂Q) ∧
       (∀ k : ℝ → ℝ, Measurable k → (∀ᵐ w ∂μ, 0 ≤ k w ∧ k w ≤ Δ) →
-        (∫ w, k w ∂μ) = (∫ w, g w ∂Q) → ∀ ε ≥ 0,
+        (∫ w, k w ∂μ) = (∫ w, g w ∂Q) → ∀ ε : ℝ,
         (∀ t ≥ 0, |correction μ k t - correction Q g t| ≤ ε) →
         ∀ t ≥ 0, |correction μ f t - correction Q g t| ≤ ε) := by
   let d := ∫ w, g w ∂Q
@@ -110,7 +110,8 @@ theorem exists_signed_uniform_cutoff (μ Q : Measure ℝ) [IsFiniteMeasure μ]
     · simp [f, h, h.ne', Δ.coe_nonneg]
   have hfI := capped_integrable μ f hfM Δ hfB
   refine ⟨q, hq, a, ha, hfMass.trans hνmass, ?_⟩
-  intro k hkM hkB hkMass ε hε hbound t ht
+  intro k hkM hkB hkMass ε hbound t ht
+  have hε := (abs_nonneg _).trans (hbound 0 le_rfl)
   change |correction μ f t - correction Q g t| ≤ ε
   have hkI := capped_integrable μ k hkM Δ hkB
   have hkN := hkB.mono fun _ hw => hw.1
