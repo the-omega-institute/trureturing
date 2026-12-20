@@ -1,0 +1,1 @@
+{"statement_id":"sha256:da1254a31800b8f3f599022ed1ca94102d1220fa5db382a20f1c36cbf506b0e8","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),20:StatisticalMechanics),16:CellularAutomata),20:PeriodicPredecessors),35:predecessor_iff_labeled_closed_walk)","kind":"theorem","libraries":["Init"],"axioms":["propext"]}]}
