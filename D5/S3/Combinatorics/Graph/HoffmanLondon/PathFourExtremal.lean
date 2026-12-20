@@ -267,4 +267,57 @@ private theorem forest_independentCount {V : Type u} [Finite V] {G : SimpleGraph
       exact ⟨preconnected_of_delete_leaf hvw hp₁,
         atMostTwoNeighbors_of_delete_leaf ha hvw hv hd₁ hp₂⟩
 
+private theorem isSpanning_of_longest_path {V : Type u} {G : SimpleGraph V}
+    (hc : G.Connected) (hd : HasAtMostTwoNeighbors G) {a b : V} {p : G.Walk a b}
+    (hp : p.IsPath) (hmax : ∀ ⦃x y : V⦄ (q : G.Walk x y), q.IsPath → q.length ≤ p.length) :
+    p.toSubgraph.IsSpanning := by
+  intro x
+  rw [p.mem_verts_toSubgraph]
+  by_contra hx
+  obtain ⟨q⟩ := hc a x
+  let S : Set V := {v | v ∈ p.support}
+  obtain ⟨d, _, hd₁, hd₂⟩ := q.exists_boundary_dart S p.start_mem_support hx
+  obtain ⟨i, hi, hil⟩ := Walk.mem_support_iff_exists_getVert.mp hd₁
+  have hdi : G.Adj (p.getVert i) d.snd := hi.symm ▸ d.adj
+  by_cases hz : i = 0
+  · subst i
+    rw [p.getVert_zero] at hdi
+    have h := hmax (p.cons hdi.symm) (hp.cons hd₂)
+    simp at h
+  by_cases hl : i = p.length
+  · subst i
+    rw [p.getVert_length] at hdi
+    have h := hmax (p.concat hdi) (hp.concat hd₂ hdi)
+    simp at h
+  have hprev := p.adj_getVert_succ (i := i - 1) (by omega)
+  rw [show i - 1 + 1 = i by omega] at hprev
+  have hnext := p.adj_getVert_succ (i := i) (by omega)
+  rcases hd hprev.symm hnext hdi with h | h | h
+  · have := hp.getVert_injOn (show i - 1 ≤ p.length by omega)
+      (show i + 1 ≤ p.length by omega) h
+    omega
+  · exact hd₂ (h ▸ p.getVert_mem_support (i - 1))
+  · exact hd₂ (h ▸ p.getVert_mem_support (i + 1))
+
+private theorem pathGraph_iso_of_atMostTwoNeighbors {V : Type u} [Finite V]
+    {G : SimpleGraph V} (ht : G.IsTree) (hd : HasAtMostTwoNeighbors G) :
+    Nonempty (G ≃g pathGraph (Nat.card V)) := by
+  classical
+  have := ht.connected.nonempty
+  obtain ⟨a, b, p, hp, hmax⟩ := Walk.exists_isPath_forall_isPath_length_le_length G
+  let e := p.toSubgraph.spanningCoeEquivCoeOfSpanning
+    (isSpanning_of_longest_path ht.connected hd hp (fun {_ _} => hmax _ _))
+  have hle := p.toSubgraph.spanningCoe_le
+  have ht' : p.toSubgraph.spanningCoe.IsTree :=
+    ⟨e.connected_iff.mpr p.toSubgraph_connected, ht.isAcyclic.anti hle⟩
+  have hm := (ht.connected.maximal_le_isAcyclic_iff_isTree hle).mpr ht'
+  have he : p.toSubgraph.spanningCoe = G :=
+    le_antisymm hle (hm.le_of_ge ⟨le_rfl, ht.isAcyclic⟩ hle)
+  let f : pathGraph (p.length + 1) ≃g G :=
+    cast (congrArg (fun H : SimpleGraph V => pathGraph (p.length + 1) ≃g H) he)
+      (hp.pathGraphIsoToSubgraph.trans e.symm)
+  have hcard : p.length + 1 = Nat.card V := by
+    simpa only [Nat.card_fin] using Nat.card_congr f.toEquiv
+  exact hcard ▸ ⟨f.symm⟩
+
 end D5.S3.Combinatorics.Graph.HoffmanLondon
