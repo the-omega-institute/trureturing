@@ -8,6 +8,7 @@
 
 module
 
+public import Mathlib.RingTheory.AlgebraicIndependent.Basic
 public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.FiniteType
@@ -32,7 +33,7 @@ set_option autoImplicit false
 
 universe u v
 
-private theorem dimension_and_trdeg (k : Type u) (A : Type v) [Field k] [CommRing A]
+theorem dimension_and_trdeg (k : Type u) (A : Type v) [Field k] [CommRing A]
     [IsDomain A] [Algebra k A] [Algebra.FiniteType k A] :
     ∃ n : ℕ, ringKrullDim A = n ∧ Algebra.trdeg k A = n := by
   obtain ⟨n, f, hf, hi⟩ := exists_integral_inj_algHom_of_fg k A
