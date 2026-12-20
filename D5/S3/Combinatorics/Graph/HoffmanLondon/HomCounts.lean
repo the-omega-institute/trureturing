@@ -4,15 +4,19 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Sum]
    utility: none
-   digest: Counts of graph homomorphisms into disjoint sums, disjoint copies and independent blowups. -/
+   digest: Homomorphism counts for disjoint sums, disjoint copies and independent blowups. -/
 
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Sum
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Sum
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-! The target summand and copy index of a homomorphism from a connected graph
 are constant along walks. The copy choices in an independent blowup instead
 vary freely at every source vertex. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,8 +33,8 @@ noncomputable def homCount (G : SimpleGraph U) (H : SimpleGraph V) : ℕ :=
 /-- Mutually disjoint copies of a graph indexed by `X`. -/
 def copies (H : SimpleGraph V) (X : Type*) : SimpleGraph (X × V) where
   Adj u v := u.1 = v.1 ∧ H.Adj u.2 v.2
-  symm := fun _ _ h => ⟨h.1.symm, h.2.symm⟩
-  loopless := fun _ h => H.loopless.irrefl _ h.2
+  symm.symm := fun _ _ h => ⟨h.1.symm, h.2.symm⟩
+  loopless.irrefl := fun _ h => H.loopless.irrefl _ h.2
 
 /-- Each edge lifts to all pairs of copies of its two endpoints. -/
 def blowup (H : SimpleGraph V) (X : Type*) : SimpleGraph (V × X) :=
@@ -56,11 +60,11 @@ theorem homCount_sum [Finite U] [Finite V] [Finite W] {G : SimpleGraph U}
   have hinj : Function.Injective (intoSum G H K) := by
     intro f g e
     have ep (u : U) := DFunLike.congr_fun e u
-    cases f <;> cases g
-    · exact congrArg Sum.inl (RelHom.ext (funext fun u => Sum.inl.inj (ep u)))
-    · exact (Sum.noConfusion (ep root))
-    · exact (Sum.noConfusion (ep root))
-    · exact congrArg Sum.inr (RelHom.ext (funext fun u => Sum.inr.inj (ep u)))
+    rcases f with f | f <;> rcases g with g | g
+    · exact congrArg Sum.inl (RelHom.ext (fun u => Sum.inl.inj (ep u)))
+    · cases ep root
+    · cases ep root
+    · exact congrArg Sum.inr (RelHom.ext (fun u => Sum.inr.inj (ep u)))
   have hsurj : Function.Surjective (intoSum G H K) := by
     intro f
     have htag (u : U) : (f u).isLeft = (f root).isLeft :=
@@ -77,7 +81,7 @@ theorem homCount_sum [Finite U] [Finite V] [Finite W] {G : SimpleGraph U}
         have e := f.map_adj hab
         rw [h a, h b] at e
         exact sum_adj_inl.mp e⟩
-      exact ⟨.inl φ, RelHom.ext (funext fun u => (h u).symm)⟩
+      exact ⟨.inl φ, RelHom.ext (fun u => (h u).symm)⟩
     | inr wr =>
       let g : U → W := fun u => (f u).elim (fun _ => wr) id
       have h (u : U) : f u = .inr (g u) := by
@@ -87,7 +91,7 @@ theorem homCount_sum [Finite U] [Finite V] [Finite W] {G : SimpleGraph U}
         have e := f.map_adj hab
         rw [h a, h b] at e
         exact sum_adj_inr.mp e⟩
-      exact ⟨.inr φ, RelHom.ext (funext fun u => (h u).symm)⟩
+      exact ⟨.inr φ, RelHom.ext (fun u => (h u).symm)⟩
   exact (Nat.card_congr (Equiv.ofBijective _ ⟨hinj, hsurj⟩)).symm.trans Nat.card_sum
 
 /-- A nonempty connected source maps to a single indexed copy. -/
@@ -98,8 +102,9 @@ theorem homCount_copies [Finite U] [Finite V] {G : SimpleGraph U}
   let equiv : (G →g copies H X) ≃ X × (G →g H) :=
     { toFun := fun f => ((f root).1, ⟨fun u => (f u).2, fun h => (f.map_adj h).2⟩)
       invFun := fun q => ⟨fun u => (q.1, q.2 u), fun h => ⟨rfl, q.2.map_adj h⟩⟩
-      left_inv := fun f => RelHom.ext (funext fun u =>
-        Prod.ext (constant_of_adj hG (fun h => (f.map_adj h).1) root u) rfl)
+      left_inv := fun f => RelHom.ext (fun u =>
+        Prod.ext (constant_of_adj hG (f := fun v => (f v).1)
+          (fun {_ _} h => (f.map_adj h).1) root u) rfl)
       right_inv := fun _ => rfl }
   exact (Nat.card_congr equiv).trans (Nat.card_prod _ _)
 
