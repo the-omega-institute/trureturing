@@ -1,10 +1,10 @@
 /- GID: D5/S0/Computability/LogicalLutWiring
-    generality: G
-    mirror-B: D5/B/S0/Computability/LogicalLutWiring
-    mirror-E: none(waiver:symbolic-readout-equivalence)
-    anchors: []
-    utility: none
-    digest: Selecting one bit commutes with evaluating a list of bitwise NAND gates. -/
+   generality: G
+   mirror-B: D5/B/S0/Computability/LogicalLutWiring
+   mirror-E: none(waiver:symbolic-readout-equivalence)
+   anchors: []
+   utility: none
+   digest: Selecting one bit commutes with evaluating a list of bitwise NAND gates. -/
 
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.BitVec

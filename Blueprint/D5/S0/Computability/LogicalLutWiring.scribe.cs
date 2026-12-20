@@ -13,7 +13,11 @@ internal sealed class LogicalLutWiringDocument : IScribeDocumentDefinition
             DeclarationHandle.Create("D5/S0/Computability/LogicalLutWiring.evaluation_at_address"),
             H("Evaluating NAND gates and reading one address commute"),
             StatementSource.FromAuthor(Disp(EvaluationFormula())), AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("At any address m, read the selected bit of each initial word. "
+            Blocks(Paragraph(Text("The formula uses readAt(m) for the function that shifts a word right "
+                + "by m and reads bit zero. The operation wordNAND(a, b) complements the bitwise "
+                + "AND of the two words, and boolNAND(a, b) negates Boolean conjunction. A Gate "
+                + "is an ordered pair of natural-number wire indices.")),
+                Paragraph(Text("At any address m, read the selected bit of each initial word. "
                 + "Evaluate the same list of gates on those Boolean values. The resulting wire list "
                 + "agrees with selecting that bit from each wire of the word evaluation. Out-of-range "
                 + "wire references use zero for words and false for Boolean values."))),
@@ -37,5 +41,4 @@ internal sealed class LogicalLutWiringDocument : IScribeDocumentDefinition
 
     private static Formula Equal(Formula left, Formula right) =>
         new Formula.Relation(left, FormulaRelationOperator.Equal, right);
-
 }
