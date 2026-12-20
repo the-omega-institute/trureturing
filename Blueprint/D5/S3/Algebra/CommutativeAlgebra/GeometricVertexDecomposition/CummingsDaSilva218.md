@@ -32,3 +32,4 @@ In the ambient reading, polynomial descent supplies self-injectivity and unmixed
 
 - Truth anchor: `D5/S3/Algebra/CommutativeAlgebra/GeometricVertexDecomposition/CummingsDaSilva218.result`
 - Dependency: [D5/S3/Algebra/CommutativeAlgebra/ArtinianLocalInjectiveDescent](../ArtinianLocalInjectiveDescent.md)
+- Dependency: [D5/S3/Algebra/CommutativeAlgebra/GeometricVertexDecomposition/Recursion](Recursion.md)

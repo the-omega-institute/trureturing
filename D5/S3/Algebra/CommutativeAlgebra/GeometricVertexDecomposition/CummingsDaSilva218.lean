@@ -396,7 +396,7 @@ universe u v w
 
 /-- A Gröbner basis in the sense of Definition 2.7, together with the
 compatibility of initial terms and initial forms from Section 2.1. -/
-def CompatibleGroebnerBasis {k : Type u} [Field k] {ι : Type v}
+@[expose] def CompatibleGroebnerBasis {k : Type u} [Field k] {ι : Type v}
     (I : Ideal (MvPolynomial ι k)) (y : ι) (G : Set (MvPolynomial ι k)) : Prop :=
   G ⊆ (I : Set (MvPolynomial ι k)) ∧
     ∃ m : MonomialOrder.{v, w} ι,
