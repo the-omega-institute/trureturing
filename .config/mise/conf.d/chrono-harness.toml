@@ -104,11 +104,11 @@ linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-judge-proj
 macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-judge-projects/releases/download/v0.1.29/chrono-judge-projects-macos-aarch64", checksum = "sha256:90977900e36f4e076aab0f632adcb783e7fd730e7c0bcd8829dc8a26a2708936" }
 
 [tools."http:chrono-judge-registration"]
-version = "0.1.62"
+version = "0.1.63"
 bin = "chrono-judge-registration"
 [tools."http:chrono-judge-registration".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-judge-registration/releases/download/v0.1.62/chrono-judge-registration-linux-x86_64", checksum = "sha256:4fd353707b7c9590f62e4da95b17bc79583349d8e28fcdd5522fd2695047c5ec" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-judge-registration/releases/download/v0.1.62/chrono-judge-registration-macos-aarch64", checksum = "sha256:0f35dcee698bfa2dcb7552c6f2ed62c45e5e034d16ea66957cc2eb1b2cad8789" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-judge-registration/releases/download/v0.1.63/chrono-judge-registration-linux-x86_64", checksum = "sha256:e3939e75503c9aede1add09d005fddf363ffb09cae4945c34d47419ea6ceeb28" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-judge-registration/releases/download/v0.1.63/chrono-judge-registration-macos-aarch64", checksum = "sha256:b1c724f0c8762ce239e03f832b91bbe8ee7f62442090d85db67edf44562ef161" }
 
 [tools."http:chrono-judge-routes"]
 version = "0.1.22"
