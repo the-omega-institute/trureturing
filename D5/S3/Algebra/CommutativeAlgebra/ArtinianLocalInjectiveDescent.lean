@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Algebra.CommutativeAlgebra.ArtinianLocalSocle
+import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 
 /-! Faithfully flat descent of self-injectivity via generation of the socle. -/
@@ -28,7 +29,7 @@ theorem injective_of_faithfullyFlat
     (hmax : (IsLocalRing.maximalIdeal R).map (algebraMap R A) = IsLocalRing.maximalIdeal A)
     (hinj : Module.Injective A A) : Module.Injective R R := by
   have hTensor : IsArtinian A (A ⊗[R] R) :=
-    isArtinian_of_linearEquiv (AlgebraTensorModule.rid R A A).symm
+    isArtinian_of_linearEquiv (TensorProduct.AlgebraTensorModule.rid R A A).symm
   letI : IsArtinianRing R :=
     Submodule.IsArtinian.of_isArtinian_tensorProduct_of_faithfullyFlat hTensor
   apply ArtinianLocalSocle.injective_iff_socle_generated.mpr
