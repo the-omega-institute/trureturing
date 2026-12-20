@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The distinct unit directions form a finite set on the actual unit sphere. The direction moments of normalized round measure are the remaining premise in the averaging theorem.
+The distinct unit directions form a finite set on the actual unit sphere. Matching the directional moments of normalized round measure yields polynomial averaging on that set.
 
 The source problem is Khandhawit Conjecture 4.3 at p = 4.
 
@@ -13,6 +13,8 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ZonalDesign.poly
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Distances/KhandhawitEighthPower/ZonalDesign.polynomial_average_eq_of_zonal_moments` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
+
+*Acknowledgement.* Tirasan Khandhawit (2026). *Constant distance potentials, cross-polytopes and tight spherical 5-designs*. DOI: [10.48550/arXiv.2612.17520](https://doi.org/10.48550/arXiv.2612.17520). URL: <https://arxiv.org/abs/2612.17520v1>.
 
 *Commentary.*
 

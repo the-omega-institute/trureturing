@@ -12,6 +12,7 @@ strata_touched:
   - D5/S3/Geometry/Distances/KhandhawitEighthPower/HarmonicExtraction
   - D5/S3/Geometry/Distances/KhandhawitEighthPower/SphereRigidity
   - D5/S3/Geometry/Distances/KhandhawitEighthPower/ZonalDesign
+  - D5/S3/Geometry/Distances/KhandhawitEighthPower/SphericalFourDesign
 license: citation-only
 triage: anchor
 ---
@@ -23,7 +24,15 @@ positive radius, and counts points off its center with multiplicity. At p = 4
 the bound is d(d+3)/2. Equality of the total count entails a concentric
 sphere of positive radius and a tight spherical 4-design.
 
-The scalar kernel, pairing and harmonic extraction establish the bound and
-common-radius rigidity, including distinct directions and vanishing zonal
-moments of degrees one through four. The polynomial averaging bridge requires
-the directional moments of normalized round measure.
+For p = 4, polynomial harmonic extraction and the strict radial correction
+establish the bound and common-radius rigidity. At equality, the zonal equations
+show that the directional moments of the distinct unit directions match those
+of normalized round measure. The directions therefore integrate every real
+polynomial of total degree at most four with equal weights.
+
+## Verified locator
+
+Conjecture 4.3 appears in Section 4.4 of the versioned manuscript.
+[Conjecture 4.3](https://arxiv.org/html/2612.17520v1#S4.Thmtheorem3) ·
+[arXiv v1](https://arxiv.org/abs/2612.17520v1) ·
+[DOI](https://doi.org/10.48550/arXiv.2612.17520)
