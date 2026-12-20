@@ -177,16 +177,15 @@ run = """
 set -eu
 mkdir -p .chrono-harness/state/rust
 git ls-files -z -- '*.rs' > .chrono-harness/state/rust/tracked
-.chrono-harness/bin/chrono-judge-registration filemap .chrono-harness/rust-registry.json > .chrono-harness/state/rust/registry.json
-jq -er --rawfile tracked .chrono-harness/state/rust/tracked '
-  [.files[] | select(.path | endswith(".rs"))] as $sources |
+jq -ser --rawfile tracked .chrono-harness/state/rust/tracked '
+  [.[].files[]? | select(.path | endswith(".rs"))] as $sources |
   if ($tracked | split("\\u0000") | map(select(length > 0)) | sort) != ($sources | map(.path) | sort)
   then error("Git and FILEMAP Rust sources differ")
   elif any($sources[]; (.surface != "test" and .surface != "product") or .verification.role != "program" or (.verification.roots | length) == 0)
   then error("Rust sources require a production or test owner and a proof root")
   else [$sources[].verification.roots[].path] | unique[] end
-' .chrono-harness/state/rust/registry.json > .chrono-harness/state/rust/roots
-.chrono-harness/bin/chrono-judge-registration rust-contracts .chrono-harness/rust-policy.json
+' .chrono-harness/FILEMAP.json .chrono-harness/filemap.*.json > .chrono-harness/state/rust/roots
+.chrono-harness/bin/chrono-judge-registration rust-contracts .chrono-harness/config.json --candidate "$(git rev-parse HEAD)"
 while IFS= read -r root; do
     .chrono-harness/bin/verus --crate-type=lib --no-cheating --no-external-by-default --num-threads 2 "$root"
 done < .chrono-harness/state/rust/roots

@@ -8,7 +8,7 @@
   },
   "report_path": ".chrono-harness/state/collection/check.json",
   "policy": {
-    "adoption_base": "f205b49b7ad6c1f2bf0ecbbad4eebc82d04eab46",
+    "adoption_base": "c5f861d9be6d5d87d2506b7cb7204857cdf1b279",
     "execution_diagnostics": "chrono-log-stderr/v1",
     "filemap": ".chrono-harness/FILEMAP.json",
     "projects": ".chrono-harness/projects.json",
