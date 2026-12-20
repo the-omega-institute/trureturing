@@ -22,7 +22,7 @@ namespace ChoiTracePreservingAffineDimension
 open D5.S3.Quantum.Entanglement.BipartiteSectorDecomposition (hermitian_space_finrank)
 open D5.S3.Quantum.Measurement.BasisMeasurementProjection (HermitianSpace)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf (MatrixMap)
-open D5.S3.QuantumChannels.DalySuperchannelMinimalExtension (choiEquiv)
+open D5.S3.QuantumChannels.DalySuperchannelMinimalExtension (choiEquiv tp_iff_choi)
 
 private theorem selfAdjoint_reindex_finrank (n : Type*) [Fintype n] :
     Module.finrank ℝ (selfAdjoint (Matrix n n ℂ)) = (Fintype.card n) ^ 2 := by
@@ -98,28 +98,15 @@ theorem partial_trace_fiber {a b : Type*} [Fintype a] [Fintype b] [Nonempty b]
 theorem choi_partial_trace_eq_one_iff {a b : Type*} [Fintype a] [Fintype b]
     [DecidableEq a] (F : MatrixMap a b ℂ) :
     F.choi_matrix.traceLeft = 1 ↔ ∀ X : Matrix a a ℂ, (F X).trace = X.trace := by
-  have entry (i j : a) : F.choi_matrix.traceLeft i j =
-      (F (Matrix.single i j 1)).trace := rfl
-  have traceSingle (i j : a) : (Matrix.single i j (1 : ℂ)).trace = (1 : Matrix a a ℂ) i j := by
-    by_cases h : i = j
-    · subst j
-      simp [Matrix.trace_single_eq_same]
-    · simp [Matrix.trace_single_eq_of_ne i j (1 : ℂ) h, h]
+  let _ : DecidableEq b := Classical.decEq b
   constructor
-  · intro h X
-    have eq : (Matrix.traceLinearMap b ℂ ℂ).comp F = Matrix.traceLinearMap a ℂ ℂ := by
-      apply Matrix.ext_linearMap
-      intro i j
-      apply LinearMap.ext
-      intro z
-      change (F (Matrix.single i j z)).trace = (Matrix.single i j z).trace
-      have scale : Matrix.single i j z = z • Matrix.single i j (1 : ℂ) := by
-        simp [Matrix.smul_single]
-      rw [scale, map_smul, Matrix.trace_smul, Matrix.trace_smul, traceSingle, ← entry, h]
-    exact LinearMap.congr_fun eq X
+  · intro h
+    apply (tp_iff_choi F).mpr
+    intro i j
+    exact congrFun (congrFun h i) j
   · intro h
     ext i j
-    rw [entry, h, traceSingle]
+    exact (tp_iff_choi F).mp h i j
 
 /-- The trace-preserving maps with Hermitian Choi matrices occupy an affine fiber. -/
 theorem trace_preserving_choi_fiber {a b : Type*} [Fintype a] [Fintype b] [Nonempty b]

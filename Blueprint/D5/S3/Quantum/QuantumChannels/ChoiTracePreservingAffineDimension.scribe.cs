@@ -19,7 +19,7 @@ internal sealed class ChoiTracePreservingAffineDimensionDocument : IScribeDocume
                 "Take finite input and output index sets a and b, with b nonempty. Tensor with a rank-one diagonal projector on b to lift any Hermitian target Y. Real rank-nullity uses the existing Hermitian dimension theorem after reindexing. Subtract any lift X0 of Y to identify the fiber with the kernel K of the output partial trace T.",
                 DescribeRole.Theorem),
             Node("choi_partial_trace_eq_one_iff", "The identity marginal and trace preservation", TracePreserving(),
-                "For each input matrix unit, the corresponding marginal entry is the trace of its image. The matrix units span the input matrix space, so their trace equations imply trace preservation for every input. Conversely, trace preservation implies those entrywise equations.",
+                "Apply the input-first trace-preservation criterion. The two conventions have the same marginal entries after exchanging the input and output indices. Matrix extensionality combines the entrywise identities into one matrix equality.",
                 DescribeRole.Theorem),
             Node("trace_preserving_choi_fiber", "Affine space of trace-preserving Hermitian Choi matrices", Combined(),
                 "Apply the fiber theorem at the identity. The identity marginal criterion identifies its elements with trace-preserving maps. The existing Choi equivalence reconstructs a map for every matrix in that fiber after swapping the input and output factors.",

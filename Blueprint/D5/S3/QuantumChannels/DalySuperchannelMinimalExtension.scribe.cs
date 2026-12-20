@@ -28,6 +28,9 @@ internal sealed class DalySuperchannelMinimalExtensionDocument : IScribeDocument
                 "Section 2, page 3: \"Now any linear map is determined by its action on basis elements so for a linear L : M_d → M_r we get a vector space isomorphism from L(M_d, M_r) onto M_d(M_r) via L ↦ (L(E_{i,j})).\" The entry with row (i,k) and column (j,l) is the (k,l) entry of L applied to Matrix.single i j 1.", Literature()),
             Entry("choi-equivalence", "choiEquiv", "The Choi linear equivalence", ChoiEquivFormula(),
                 "Section 2, page 3: \"Now any linear map is determined by its action on basis elements so for a linear L : M_d → M_r we get a vector space isomorphism from L(M_d, M_r) onto M_d(M_r) via L ↦ (L(E_{i,j})).\" The forward action applies L to each matrix unit. Its inverse maps X and Y to the matrix with entry ∑ i, ∑ j, Y i j * X (i,k) (j,l). Only the input carrier A requires Fintype and DecidableEq instances.", Literature()),
+            Entry("choi-trace-preservation", "tp_iff_choi", "Trace preservation and the output marginal",
+                TracePreservationFormula(), "In the input-first convention the trace of each output block is the corresponding entry of the input identity. The proof uses the action on matrix units and linearity of the trace.",
+                AssessedProvenance.FromRepo(), DescribeRole.Theorem),
             Entry("induced", "induced", "The induced map on Choi matrices", InducedFormula(),
                 "After Definition 3.4, page 5: \"If Γ is a QSC it induces a map Γ̃ : S(d_1, r_1) → S(d_2, r_2) via Γ̃ = R_2 ∘ Γ ∘ R_1^{−1}.\" For a full superchannel S the same composition acts on all block matrices. The displayed expression uses the forward and inverse Choi linear equivalences.", Literature()),
             Entry("choi-transport", "choi_induced_apply", "Transport through the Choi map", ChoiTransportFormula(),
@@ -116,6 +119,22 @@ internal sealed class DalySuperchannelMinimalExtensionDocument : IScribeDocument
                 SumOver("i", a, SumOver("j", a, summand)))))));
         return Disp(All("A", Type(), All("B", Type(), Instance("Fintype", a, Instance("DecidableEq", a,
             And(forward, inverse))))));
+    }
+    private static Formula TracePreservationFormula()
+    {
+        Formula a = V("A"), b = V("B"), phi = V("phi"), x = V("X");
+        Formula i = V("i"), j = V("j"), k = V("k");
+        Formula choi = Call(Q("LiJiangPolarPairOptimalityRefutation", "inputFirstChoi"), phi);
+        Formula preserves = All("X", Mat(a), Equal(Trace(App(phi, x)), Trace(x)));
+        Formula identity = Parenthesized(Seq(D(1), Colon, Sp, Mat(a)));
+        Formula marginal = All("i", a, All("j", a, Equal(
+            SumOver("k", b, App(choi, Tuple(i, k), Tuple(j, k))), App(identity, i, j))));
+        Formula criterion = new Formula.Logic(Parenthesized(preserves), FormulaLogicOperator.Iff,
+            Parenthesized(marginal));
+        Formula mapped = All("phi", GenericMap(a, b), criterion);
+        Formula instances = Instance("Fintype", a, Instance("DecidableEq", a,
+            Instance("Fintype", b, Instance("DecidableEq", b, mapped))));
+        return Disp(All("A", Type(), All("B", Type(), instances)));
     }
     private static Formula InducedFormula() => Disp(Dims(All("S", SuperMap(), Equal(Call("induced", V("S")),
         Compose(Member(Call("choiEquiv", Fin(V("d2")), Fin(V("r2"))), "toLinearMap"),

@@ -100,7 +100,19 @@ $$\forall (A: Type), \forall (B: Type), [Fintype\left(A\right)] [DecidableEq\lef
 
 Section 2, page 3: "Now any linear map is determined by its action on basis elements so for a linear L : M_d → M_r we get a vector space isomorphism from L(M_d, M_r) onto M_d(M_r) via L ↦ (L(E_{i,j}))." The forward action applies L to each matrix unit. Its inverse maps X and Y to the matrix with entry ∑ i, ∑ j, Y i j * X (i,k) (j,l). Only the input carrier A requires Fintype and DecidableEq instances.
 
-**Definition 1.9 (The induced map on Choi matrices).**
+**Theorem 1.9 (Trace preservation and the output marginal).**
+
+$$\forall (A: Type), \forall (B: Type), [Fintype\left(A\right)] [DecidableEq\left(A\right)] [Fintype\left(B\right)] [DecidableEq\left(B\right)] \forall (phi: MatrixMap\left(A, B, \mathbb{C}\right)), (\forall (X: Matrix\left(A, A, \mathbb{C}\right)), (phi\left(X\right)).trace = (X).trace) \Leftrightarrow (\forall (i: A), \forall (j: A), \sum_{k: B} (\operatorname{LiJiangPolarPairOptimalityRefutation.inputFirstChoi}\left(phi\right)\left((i, k), (j, k)\right)) = (1: Matrix\left(A, A, \mathbb{C}\right))\left(i, j\right))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuantumChannels/DalySuperchannelMinimalExtension.tp_iff_choi` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In the input-first convention the trace of each output block is the corresponding entry of the input identity. The proof uses the action on matrix units and linearity of the trace.
+
+**Definition 1.10 (The induced map on Choi matrices).**
 
 $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), \forall (r2: \mathbb{N}), \forall (S: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), induced\left(S\right) = ((choiEquiv\left(Fin\left(d2\right), Fin\left(r2\right)\right)).toLinearMap) \circ ((S) \circ (((choiEquiv\left(Fin\left(d1\right), Fin\left(r1\right)\right)).symm).toLinearMap))$$
 
@@ -112,7 +124,7 @@ $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), 
 
 After Definition 3.4, page 5: "If Γ is a QSC it induces a map Γ̃ : S(d_1, r_1) → S(d_2, r_2) via Γ̃ = R_2 ∘ Γ ∘ R_1^{−1}." For a full superchannel S the same composition acts on all block matrices. The displayed expression uses the forward and inverse Choi linear equivalences.
 
-**Theorem 1.10 (Transport through the Choi map).**
+**Theorem 1.11 (Transport through the Choi map).**
 
 $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), \forall (r2: \mathbb{N}), \forall (S: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), \forall (phi: MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)), \operatorname{LiJiangPolarPairOptimalityRefutation.inputFirstChoi}\left(S\left(phi\right)\right) = induced\left(S\right)\left(\operatorname{LiJiangPolarPairOptimalityRefutation.inputFirstChoi}\left(phi\right)\right)$$
 
@@ -124,7 +136,7 @@ $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), 
 
 Applying a linear supermap and then inputFirstChoi equals applying the induced matrix map to inputFirstChoi. All four dimensions and both linear maps are arbitrary.
 
-**Theorem 1.11 (Complete CP preservation on Choi matrices).**
+**Theorem 1.12 (Complete CP preservation on Choi matrices).**
 
 $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), \forall (r2: \mathbb{N}), \forall (S: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), (\forall (d: \mathbb{N}), \forall (r: \mathbb{N}), \forall (t: TensorProduct\left(\mathbb{C}, MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right), MatrixMap\left(Fin\left(d\right), Fin\left(r\right), \mathbb{C}\right)\right)), (\operatorname{MatrixMap.IsCompletelyPositive}\left(kronLift\left(t\right)\right)) \Rightarrow (\operatorname{MatrixMap.IsCompletelyPositive}\left(kronLift\left(\operatorname{TensorProduct.map}\left(S, \operatorname{LinearMap.id}, t\right)\right)\right))) \Rightarrow (\operatorname{MatrixMap.IsCompletelyPositive}\left(induced\left(S\right)\right))$$
 
@@ -136,7 +148,7 @@ $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), 
 
 A linear supermap that preserves complete positivity after tensoring with every auxiliary identity induces a completely positive map on the full Choi matrix algebra.
 
-**Definition 1.12 (The reduced Choi rank).**
+**Definition 1.13 (The reduced Choi rank).**
 
 $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), \forall (r2: \mathbb{N}), \forall (S: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), e\left(S\right) = (\operatorname{PartialTraceMutualInformation.partialTraceRight}\left((\operatorname{LiJiangPolarPairOptimalityRefutation.inputFirstChoi}\left(induced\left(S\right)\right)).reindex\left(\operatorname{Equiv.prodProdProdComm}\left(Fin\left(d1\right), Fin\left(r1\right), Fin\left(d2\right), Fin\left(r2\right)\right), \operatorname{Equiv.prodProdProdComm}\left(Fin\left(d1\right), Fin\left(r1\right), Fin\left(d2\right), Fin\left(r2\right)\right)\right)\right)).rank$$
 
@@ -148,7 +160,7 @@ $$\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), 
 
 Section 4, page 10: "The dimension e can be chosen to be the rank of Tr_{r_1} Tr_{r_2} C_{Γ̃}" The permutation Equiv.prodProdProdComm changes ((d1,r1),(d2,r2)) to ((d1,d2),(r1,r2)); partialTraceRight traces out the latter pair, and Matrix.rank takes the complex rank.
 
-**Definition 1.13 (The minimum-rank extremality question).**
+**Definition 1.14 (The minimum-rank extremality question).**
 
 $$claim = (\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), \forall (r2: \mathbb{N}), (1 \le d1) \Rightarrow ((1 \le r1) \Rightarrow ((1 \le d2) \Rightarrow ((1 \le r2) \Rightarrow (\forall (Gamma: (SCPTP\left(d1, r1\right)) \to_{\mathbb{C}} (SCPTP\left(d2, r2\right))), (IsQSC\left(Gamma\right)) \Rightarrow (\forall (S: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), (S \in extensions\left(Gamma\right)) \Rightarrow ((\forall (G: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), (G \in extensions\left(Gamma\right)) \Rightarrow (e\left(S\right) \le e\left(G\right))) \Rightarrow (S \in (extensions\left(Gamma\right)).extremePoints\left(\mathbb{R}\right)))))))))$$
 
@@ -160,7 +172,7 @@ $$claim = (\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mat
 
 Remark 4.1, page 11: "The set of possible superchannel extensions of a QSC is a convex set. In the example given the extensions with minimal e are extreme points. A natural question to ask is whether it is generally true that the extensions which give minimal dimensions e are extreme points." The proposition quantifies over four positive dimensions, every QSC Gamma and every minimizing extension S. The comparison includes all extensions G, and extremePoints uses real scalars.
 
-**Theorem 1.14 (A non-extreme minimizing extension).**
+**Theorem 1.15 (A non-extreme minimizing extension).**
 
 $$\neg (\forall (d1: \mathbb{N}), \forall (r1: \mathbb{N}), \forall (d2: \mathbb{N}), \forall (r2: \mathbb{N}), (1 \le d1) \Rightarrow ((1 \le r1) \Rightarrow ((1 \le d2) \Rightarrow ((1 \le r2) \Rightarrow (\forall (Gamma: (SCPTP\left(d1, r1\right)) \to_{\mathbb{C}} (SCPTP\left(d2, r2\right))), (IsQSC\left(Gamma\right)) \Rightarrow (\forall (S: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), (S \in extensions\left(Gamma\right)) \Rightarrow ((\forall (G: (MatrixMap\left(Fin\left(d1\right), Fin\left(r1\right), \mathbb{C}\right)) \to_{\mathbb{C}} (MatrixMap\left(Fin\left(d2\right), Fin\left(r2\right), \mathbb{C}\right))), (G \in extensions\left(Gamma\right)) \Rightarrow (e\left(S\right) \le e\left(G\right))) \Rightarrow (S \in (extensions\left(Gamma\right)).extremePoints\left(\mathbb{R}\right)))))))))$$
 
@@ -194,6 +206,7 @@ For dimensions 2,2,2,2, take the restriction of the map induced by F₀, where F
 - Truth anchor: `D5/S3/QuantumChannels/DalySuperchannelMinimalExtension.kronLift`
 - Truth anchor: `D5/S3/QuantumChannels/DalySuperchannelMinimalExtension.preserving_cp_induced`
 - Truth anchor: `D5/S3/QuantumChannels/DalySuperchannelMinimalExtension.result`
+- Truth anchor: `D5/S3/QuantumChannels/DalySuperchannelMinimalExtension.tp_iff_choi`
 - Dependency: [D5/S3/Quantum/Foundation/FiniteKrausChannel](../Quantum/Foundation/FiniteKrausChannel.md)
 - Dependency: [D5/S3/Quantum/Foundation/FiniteKrausRepresentation](../Quantum/Foundation/FiniteKrausRepresentation.md)
 - Dependency: [D5/S3/Quantum/Information/PartialTraceMutualInformation](../Quantum/Information/PartialTraceMutualInformation.md)
