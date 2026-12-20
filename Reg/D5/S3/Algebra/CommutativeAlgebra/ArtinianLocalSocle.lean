@@ -85,7 +85,7 @@ def criterionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Algebra.CommutativeAlgebra.ArtinianLocalSocle
     definition := none
-    coordinates := #[0, 1, 4]
+    coordinates := #[0, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "body", "body", "body", "body",
         "body", "arg", "body", "fn", "arg"]

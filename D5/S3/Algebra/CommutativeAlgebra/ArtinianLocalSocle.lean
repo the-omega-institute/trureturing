@@ -143,7 +143,7 @@ private theorem socle_generated_of_injective (hinj : Module.Injective R R) :
       Submodule.liftQ_apply, mulH, mulZ, toSpanSingleton_apply_one] using heval
   refine ⟨extend 1, ?_⟩
   rw [← hhval]
-  simpa [smul_eq_mul, mul_comm h (extend 1)] using (extend.map_smul h (1 : R)).symm
+  simp
 
 /-- A commutative Artinian local ring is self-injective if and only if each nonzero
 element killed by its maximal ideal generates all elements killed by that ideal. -/
