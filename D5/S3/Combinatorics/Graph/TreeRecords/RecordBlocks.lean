@@ -50,34 +50,36 @@ variable (T : Tree n)
 
 def height (x : Label n) : ℕ := Nat.find (T.reaches_zero x)
 
+private def cayleyCoordinates : CayleyParent.RootMap (0 : Label n) :=
+  ⟨T.parent, T.parent_zero, T.reaches_zero⟩
+
+private theorem height_eq_cayleyDepth (x : Label n) :
+    T.height x = CayleyParent.depth 0 T.cayleyCoordinates x := by
+  let hitsRoot := fun k : ℕ => T.parent^[k] x = 0
+  exact @Nat.find_congr' hitsRoot hitsRoot
+    (fun _ => inferInstanceAs (Decidable (_ = (0 : Label n))))
+    (fun k => Classical.propDecidable (hitsRoot k))
+    (T.reaches_zero x) (T.reaches_zero x) (fun {_} => Iff.rfl)
+
 theorem iterate_height (x : Label n) : T.parent^[T.height x] x = 0 :=
-  Nat.find_spec (T.reaches_zero x)
+  T.height_eq_cayleyDepth x ▸ CayleyParent.depth_hits 0 T.cayleyCoordinates x
 
 @[local simp] theorem height_eq_zero (x : Label n) : T.height x = 0 ↔ x = 0 := by
-  constructor
-  · intro h
-    simpa [h] using T.iterate_height x
-  · rintro rfl
-    exact Nat.eq_zero_of_le_zero (Nat.find_min' (T.reaches_zero 0) (m := 0) rfl)
+  rw [T.height_eq_cayleyDepth x]
+  exact CayleyParent.depth_zero 0 T.cayleyCoordinates x
 
 theorem height_parent (x : Label n) : T.height (T.parent x) = T.height x - 1 := by
   by_cases hx : x = 0
   · simp [hx, T.parent_zero, (T.height_eq_zero 0).mpr rfl]
-  have hpos : 0 < T.height x := Nat.pos_of_ne_zero (mt (T.height_eq_zero x).mp hx)
-  have hle : T.height x ≤ T.height (T.parent x) + 1 :=
-    Nat.find_min' (T.reaches_zero x) (by rw [iterate_succ_apply]; exact T.iterate_height _)
-  have hge : T.height (T.parent x) ≤ T.height x - 1 := by
-    apply Nat.find_min' (T.reaches_zero (T.parent x))
-    have hs : (T.height x - 1).succ = T.height x := by omega
-    rw [← iterate_succ_apply, hs]
-    exact T.iterate_height x
-  omega
+  · rw [T.height_eq_cayleyDepth (T.parent x), T.height_eq_cayleyDepth x,
+      CayleyParent.depth_step 0 T.cayleyCoordinates hx]
+    exact (Nat.add_sub_cancel _ _).symm
 
 theorem height_parent_lt {x : Label n} (hx : x ≠ 0) :
     T.height (T.parent x) < T.height x := by
-  rw [T.height_parent]
-  have hpos : T.height x ≠ 0 := mt (T.height_eq_zero x).mp hx
-  omega
+  rw [T.height_eq_cayleyDepth (T.parent x), T.height_eq_cayleyDepth x,
+    CayleyParent.depth_step 0 T.cayleyCoordinates hx]
+  exact Nat.lt_succ_self _
 
 theorem height_iterate (x : Label n) (k : ℕ) :
     T.height (T.parent^[k] x) = T.height x - k := by

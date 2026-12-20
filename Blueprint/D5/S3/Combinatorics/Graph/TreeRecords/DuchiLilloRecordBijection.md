@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection
 
 *Commentary.*
 
-The associated graph is connected by the tree property.
+The walks to 0 connect any two vertices by following the first walk and reversing the second.
 
 **Theorem 1.4 (Acyclicity and connectedness).**
 

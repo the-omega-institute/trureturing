@@ -28,7 +28,7 @@ internal sealed class DuchiLilloRecordBijectionDocument : IScribeDocumentDefinit
             Describe.Lean(DescribeId.Create("graph-connected"),
                 DeclarationHandle.Create(Prefix + "graph_connected"),
                 H("Connectedness of the associated graph"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("The associated graph is connected by the tree property."))),
+                AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text("The walks to 0 connect any two vertices by following the first walk and reversing the second."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("graph-istree"),
                 DeclarationHandle.Create(Prefix + "graph_isTree"),
