@@ -578,7 +578,6 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
     'test "$TRURETURING_REPORT_FACT_INPUTS" = "$FACT_INPUTS" && test "$TRURETURING_REPORT_ASSIGNED_FACTS" = "$ASSIGNED" || exit 1\n' +
     'test "$TRURETURING_REPORT_COMPOSER" = "$COMPOSER" || exit 1\n' +
-    'test "$TRURETURING_REPORT_INVENTORY" = "$INVENTORY" || exit 1\n' +
     'test "$TRURETURING_REPORT_ARCHIVE" = "$ARCHIVE" || exit 1\n' +
     'test "$TRURETURING_REPORT_SHARD" = "$SHARD" || exit 1\n' +
     'test "$TRURETURING_REPORT_CONFLICTS" = "$CONFLICTS" || exit 1\n' +
@@ -622,7 +621,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
     TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
-    TRURETURING_REPORT_READY_WAVE: 'ambient', TRURETURING_REPORT_INVENTORY: 'ambient',
+    TRURETURING_REPORT_READY_WAVE: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
     TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const final = ['report-unit-row', 'report-publication'];
@@ -631,10 +630,10 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'report-index', 'report-owners', 'report-projections'];
   const compose = [...facts, 'report-compose-facts'];
   const required = {
-    coordinate: [...facts, 'report-cache-inventory', 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
+    coordinate: [...facts, 'report-dispatch', 'report-workers', 'report-plan-job', 'report-plan-source',
       'report-session', 'report-writer', 'report-plan-artifact', 'report-ready-wave', 'report-group-reads'],
     'finalize-lane': final,
-    backfill: [...compose, 'report-cache-inventory'],
+    backfill: compose,
     publish: [...compose, 'report-wave'],
     reuse: [...compose, 'report-assigned-facts'],
   };
@@ -663,7 +662,6 @@ test('report action rechecks the owner of bounded work and keeps the historical 
         SCRIBE: op === 'backfill' && commands === current ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
-        INVENTORY: op === 'coordinate' || op === 'backfill' ? runtime : '',
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
         WORKER_OWNER: worker ? runtime : '',
         WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
@@ -677,7 +675,6 @@ test('report action rechecks the owner of bounded work and keeps the historical 
   await writeFile(calls, '');
   for (const [op, missing] of [
     ...required.coordinate.map(name => ['coordinate', name]),
-    ['backfill', 'report-cache-inventory'],
     ['publish', 'report-worker-owner'], ['reuse', 'report-worker-owner'],
     ['publish', 'report-wave'], ['backfill', 'report-compose-facts'], ['reuse', 'report-assigned-facts'],
     ['finalize-lane', 'report-publication'], ['finalize-lane', 'report-unit-row'],

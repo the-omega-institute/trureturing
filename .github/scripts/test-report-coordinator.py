@@ -80,8 +80,7 @@ class CoordinatorTests(unittest.TestCase):
         key = "b" * 64
         targets = {"D5.A": dict(key=key, report_inputs=["D5.A"])}
         failure = RemoteDisconnected("Remote end closed connection without response")
-        rows = [dict(id=i + 1, key="", created_at="now") for i in range(100)]
-        first_page = json.dumps(dict(total_count=101, actions_caches=rows)).encode()
+        first_page = json.dumps({"actions_caches": [{"key": "", "created_at": "now"}] * 100}).encode()
         for units in (False, True):
             with self.subTest(units=units):
                 remote = progress.Remote(progress.ROOT, kind="report", deadline=900)
