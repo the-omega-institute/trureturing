@@ -14,6 +14,10 @@ pub fn host_workflow() -> &'static str {
     include_str!("../../.github/workflows/ci-current.yml")
 }
 
+pub fn required_job_tests() -> &'static str {
+    include_str!("../../.github/scripts/test-omega-consumer.py")
+}
+
 /// Only a successful Rust job may advance the required check.
 pub fn require_rust(result: &str) -> (stop: bool)
     ensures stop == (result@ != "success"@)
@@ -149,8 +153,15 @@ mod native {
         let needs = required.lines().find(|s| s.trim().starts_with("needs:")).unwrap();
         assert!(needs.split(|c: char| !c.is_alphanumeric() && c != '-').any(|id| id == "rust-verification"));
         assert!(required.contains("if: needs.rust-verification.result != 'success'\n        run: exit 1"));
+        let cases = required_job_tests().split_once("def test_required_rejects_missing_or_unsuccessful_rust_verification(").unwrap().1;
+        let cases = cases.split("\n    def ").next().unwrap();
+        assert!(cases.contains("self.assert_required(needs, hits, 1)"));
+        assert!(cases.contains("0 if result == \"success\" else 1"));
         for result in ["success", "skipped", "failure", "cancelled", ""] {
             assert_eq!(require_rust(result), result != "success");
+            if !result.is_empty() {
+                assert!(cases.contains(&format!("{result:?}")));
+            }
         }
     }
 
