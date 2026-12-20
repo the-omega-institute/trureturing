@@ -57,9 +57,9 @@ private theorem away_injective {P : R[X]} (hP : P ≠ 0) :
     Function.Injective (algebraMap R[X] (Localization.Away P)) :=
   IsLocalization.injective _ (Submonoid.powers_le.mpr (mem_nonZeroDivisors_of_ne_zero hP))
 
-theorem intoAway_injective {P : R[X]} (hP : P ≠ 0) :
-    Function.Injective (intoAway P) :=
-  (away_injective hP).comp C_injective
+theorem intoAway_injective {P : R[X]} (hP : P ≠ 0) ⦃x y : R⦄
+    (h : intoAway P x = intoAway P y) : x = y :=
+  C_injective (away_injective hP h)
 
 omit [IsDomain R] in
 private theorem unit_numerator {P : R[X]} (U : Localization.Away P) (hU : IsUnit U) :

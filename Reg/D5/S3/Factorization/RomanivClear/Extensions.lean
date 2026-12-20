@@ -83,7 +83,7 @@ def awayConstant : Realization awaySignature.{u} :=
 abbrev injectiveArena : Arena where
   signature := awaySignature.{u}
   Law r := ∀ {R : Type u} [ring : CommRing R] [IsDomain R] {P : R[X]}, P ≠ 0 →
-    Function.Injective (r.readout () ⟨R, ring, P⟩)
+    ∀ ⦃x y : R⦄, r.readout () ⟨R, ring, P⟩ x = intoAway P y → x = y
 
 abbrev primeArena : Arena where
   signature := awaySignature.{u}
@@ -101,7 +101,7 @@ private theorem injectiveConstant_rejected : ¬ injectiveArena.{u}.Law awayConst
   intro h
   let R := ULift.{u} ℚ
   have hinj := h (P := (X : R[X])) X_ne_zero
-  exact zero_ne_one (hinj (a₁ := 0) (a₂ := 1) rfl)
+  exact zero_ne_one (hinj (x := 0) (y := 1) ((intoAway (X : R[X])).map_one.symm))
 
 private theorem primeConstant_rejected : ¬ primeArena.{u}.Law awayConstant := by
   intro h
@@ -196,9 +196,9 @@ def injectiveRegistration :
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
-      stateBinder := 0
-      functionOperand := true
+      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 5
+      functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
@@ -238,9 +238,9 @@ def primeRegistration :
     coordinates := #[0, 6]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 3
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -278,9 +278,9 @@ def monicRegistration :
     coordinates := #[0, 6]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 3
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

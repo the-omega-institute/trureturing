@@ -47,7 +47,9 @@ A localized unit equation for the marked pair, a missed element or Bézout task,
 
 ## Evidence
 
-The bounded literature screen for #45914 distinguished unit stable range one, 2-goodness, and the stable-range hypotheses of the cited examples. It considered Wang–Ren, Bisht, Călugăreanu, and reviews of Goodearl–Menal. The checked material gave no earlier construction satisfying all the conditions here. The original Goodearl–Menal article was inaccessible in the screen. [Preregistration #45914](https://github.com/the-omega-institute/trureturing/issues/45914) · [Wang–Ren](https://koreascience.or.kr/article/JAKO201330251812990.pdf) · [Bisht](https://doi.org/10.47013/15.1.3) · [Goodearl–Menal](https://doi.org/10.1016/0022-4049(88)90034-5)
+Wang–Ren, Proposition 2.8, proves that unit stable range one implies 2-goodness. Călugăreanu, Lemma 2 and the discussion following it, gives the implication for individual elements and exhibits a 2-good matrix lacking ordinary stable range one. These results leave the requested ring-wide separation open. [Wang–Ren, p. 1713](https://www.koreascience.or.kr/article/JAKO201330251812990.pdf#page=3) · [Călugăreanu, pp. 2–3](https://arxiv.org/pdf/2104.03994#page=2)
+
+The bounded screen supplied for #45914 also covered Bisht and reviews of Goodearl–Menal. It found no earlier construction that satisfies all the conditions here. The original Goodearl–Menal article was inaccessible, and the supplied Bisht DOI could not be resolved independently. [Preregistration #45914](https://github.com/the-omega-institute/trureturing/issues/45914) · [Goodearl–Menal bibliographic record](https://doi.org/10.1016/0022-4049(88)90034-5)
 
 ## Triage
 
