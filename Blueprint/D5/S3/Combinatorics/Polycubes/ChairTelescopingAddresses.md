@@ -6,7 +6,7 @@ Twenty levels of bare-chair subdivision and corner telescoping give a unique vox
 
 **Theorem 1.1 (A unique 64-bit word for every voxel at fixed header).**
 
-$$\forall (h : \operatorname{BitVec}\left(4\right)), \forall (p : \operatorname{Fin}\left(3\right) \to \mathbb{Z}), \operatorname{inBox}\left(2^{20}, p\right) \Rightarrow \operatorname{ExistsUnique}\left(((w : \operatorname{BitVec}\left(64\right)) \mapsto \operatorname{extractLsb}\left(w, 60, 4\right) = h \land \operatorname{decodeAddress}\left(w\right) = p)\right)$$
+$$\forall (h : \operatorname{BitVec}\left(4\right)), \forall (p : \operatorname{Fin}\left(3\right) \to \mathbb{Z}), \operatorname{inBox}\left(2^{20}, p\right) \Rightarrow \operatorname{ExistsUnique}\left(((w : \operatorname{BitVec}\left(64\right)) \mapsto \operatorname{extractLsbPrime}\left(w, 60, 4\right) = h \land \operatorname{decodeAddress}\left(w\right) = p)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/ChairTelescopingAddresses.unique_address` (`✓ std3`). ∎
 
@@ -14,7 +14,7 @@ $$\forall (h : \operatorname{BitVec}\left(4\right)), \forall (p : \operatorname{
 
 *Commentary.*
 
-A word consists of a four-bit header followed by twenty three-bit digits. The decoder reads the low sixty bits and starts in the all-upper orientation. It uses the first nineteen digits for child placements and the last digit for the leaf. When the leaf would land in the missing corner, discard the last digit and apply the same decoder inside that corner. Within each shell, unique ownership follows from the bare-chair subdivision. The header is preserved in the word.
+The function extractLsbPrime takes a word, a low-bit offset, and a width. At offset sixty and width four it returns bits sixty through sixty-three. A word consists of a four-bit header followed by twenty three-bit digits. The decoder reads the low sixty bits and starts in the all-upper orientation. On the outer chair, nineteen digits select child placements and the last digit selects the leaf. If the last digit selects the missing corner, discard that digit and decode the shortened prefix inside the upper corner of the current cube. The bare-chair subdivision supplies unique ownership within each shell.
 
 ## References
 
