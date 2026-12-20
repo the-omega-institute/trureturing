@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.HexagonalCirclePacking
 internal sealed class ArcGraphDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/HexagonalCirclePacking/ArcGraph";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LatticePaths/barilramirez2026hexagonalpacking");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barilramirez2026hexagonalpacking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The real-plane graph joins the radius-two arc restrictions at their common endpoints and stays in the quarter plane for valid walks.",

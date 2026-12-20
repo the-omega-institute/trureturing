@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.HexagonalCirclePacking
 internal sealed class ArcWalkDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/HexagonalCirclePacking/ArcWalk";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LatticePaths/barilramirez2026hexagonalpacking");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barilramirez2026hexagonalpacking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Walks begin at translated tangencies of radius-two disks. Every letter specifies one of the six left-to-right circular arcs.",

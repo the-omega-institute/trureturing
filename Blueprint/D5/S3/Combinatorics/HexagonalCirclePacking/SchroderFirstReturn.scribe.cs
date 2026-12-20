@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.HexagonalCirclePacking
 internal sealed class SchroderFirstReturnDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/HexagonalCirclePacking/SchroderFirstReturn";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LatticePaths/barilramirez2026hexagonalpacking");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barilramirez2026hexagonalpacking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The native words use a horizontal step or a balanced first arch with a tail. The parser preserves the word and semilength.",

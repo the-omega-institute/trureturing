@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.HexagonalCirclePacking
 internal sealed class ArcGrammarDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/HexagonalCirclePacking/ArcGrammar";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LatticePaths/barilramirez2026hexagonalpacking");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barilramirez2026hexagonalpacking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Projection onto native Schröder words locates matching returns. The three tangency ports recover the original arc classes.",

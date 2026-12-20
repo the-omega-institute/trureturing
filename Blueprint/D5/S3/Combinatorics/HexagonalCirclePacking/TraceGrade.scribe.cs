@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.HexagonalCirclePacking
 internal sealed class TraceGradeDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/HexagonalCirclePacking/TraceGrade";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/LatticePaths/barilramirez2026hexagonalpacking");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barilramirez2026hexagonalpacking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The first-return grade equals the size of the finite set of lower centres of odd tangencies.",
