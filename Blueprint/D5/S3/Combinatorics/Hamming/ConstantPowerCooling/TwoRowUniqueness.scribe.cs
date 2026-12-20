@@ -14,6 +14,12 @@ internal sealed class TwoRowUniquenessDocument : IScribeDocumentDefinition
                 H("At most one unordered completion"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Fix a completed set of six rows. Ten points occur three times. Counting incidences and pairs of incidences shows that each selected row contains five of these points and every outside row contains at most two. Removing two rows leaves six triple points of multiplicity two. Any new completion must cover them, so it shares a row with the original pair. Single-row uniqueness forces the other row."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("concurrent-bound"),
+                DeclarationHandle.Create(Prefix + "concurrent_bound"),
+                H("Seven possible extensions of three concurrent rows"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Choose the second intersection of the first two rows. Eleven rows contain this point. Exclude the two fixed rows and the two diagonals joining it to the other second intersections. The link of a selected row cannot contain a triangle, and an outside row contains at most two triple points, so these exclusions are distinct. Each remaining row determines at most one extension by four-row uniqueness."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/Hamming/ConstantPowerCooling/TwoRowCompletion"))]));
 }
