@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Combinatorics/Graph/TreeRecords/RecordBlocks
   - D5/S3/Combinatorics/Graph/TreeRecords/AttachmentRotation
   - D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection
+  - D5/S3/Combinatorics/Graph/TreeRecords/RecordDepthTwo
 license: citation-only
 triage: anchor
 ---
@@ -29,3 +30,5 @@ Section 1 gives the rooted labelled-tree carrier. Section 3.1, pp. 13–14, defi
 For positive $n$, the two classes consist of trees on $[n]_0$ rooted at $0$. In the first class no two consecutive positive records in increasing label order are related by strict ancestry. In the second class $n$ is a child of $0$. A positive record exceeds all its strict ancestors. [Corollary 3.7](https://arxiv.org/pdf/2601.07938v1#page=17) · [Question](https://arxiv.org/pdf/2601.07938v1#page=24)
 
 Section 3.1 gives the record code on labels $1,\ldots,n-1$. At a nonrecord it keeps the original parent. At a record it takes the parent of the next larger record. The authors credit Kreweras and Moszkowski and Picciotto for the code. Their extended endofunction in Section 3.2 fixes $0$ and $n$. For the direct tree map the entry at $n$ is $0$, and the other entries agree with the published code. [Sections 3.1–3.2](https://arxiv.org/html/2601.07938v1#S3) · [Kreweras–Moszkowski](https://doi.org/10.1016/0012-365X(91)90138-R) · [Picciotto](https://arxiv.org/abs/1710.08463)
+
+The Table 4 formalization uses the same rooted graph and record-block interfaces to classify components after deleting the root. Its correspondence pairs trees of record-depth sum two with two-component forests. [Lillo–Rosas–Trandafir source note](lillorosastrandafir2025recordenumeration.md) · [Issue #45921](https://github.com/the-omega-institute/trureturing/issues/45921)
