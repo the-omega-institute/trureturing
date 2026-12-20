@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.NormNum
 
 public section
 
@@ -65,10 +64,8 @@ private theorem alternating_fixed (seed : BitVec 6) : zoom (alternating seed) = 
       -BitVec.getLsbD_eq_getElem]
 
 theorem all_iterations_fixed (count : Nat) (seed : BitVec 6) :
-    zoom^[count] (alternating seed) = alternating seed := by
-  induction count with
-  | zero => rfl
-  | succ count ih => rw [Function.iterate_succ_apply', ih, alternating_fixed]
+    zoom^[count] (alternating seed) = alternating seed :=
+  Function.iterate_fixed (alternating_fixed seed) count
 
 theorem fixed_word_iff (w : BitVec 64) :
     zoom w = w ↔ ∃ seed : BitVec 6, w = alternating seed := by
