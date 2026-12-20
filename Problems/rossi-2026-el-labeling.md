@@ -55,9 +55,9 @@ once no available bad cut remains. Locality of cut status forces these
 choices in any strictly rising chain.
 
 For an interval from bottom to a nonempty face, start with the blockwise
-increasing atom of the target. The interval from bottom to itself has the
-singleton chain with an empty label word. It uniquely minimizes the initial inversion count.
-Any feasible first merge above it increases the label. A different atom
+increasing atom of the target, which uniquely minimizes the initial inversion count. Any
+feasible first merge above this atom increases the label. The interval from bottom to
+itself has the singleton chain with an empty label word. A different atom
 has an available descent, and a rising suffix from that atom would start
 with a label below its bottom-edge label. For the weak convention subtract
 the source rank on merge edges and keep the inversion labels on bottom
