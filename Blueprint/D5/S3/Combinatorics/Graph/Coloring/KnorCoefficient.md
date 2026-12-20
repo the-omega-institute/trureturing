@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/KnorCoefficient.listColoring
 
 *Commentary.*
 
-For any natural number p, a nonzero graph polynomial coefficient over ZMod p gives a nonzero rational coefficient via the integer graph polynomial. The rational Nullstellensatz then supplies a proper list coloring for every rational list assignment with each list larger than its target exponent.
+For any natural number p, a nonzero graph polynomial coefficient over ZMod p gives a nonzero rational coefficient via the integer graph polynomial. The lists can use any color type because their finite union can be injected into the rationals. The rational Combinatorial Nullstellensatz gives a proper coloring of the encoded lists when each list is larger than its target exponent, and the injection transfers the coloring back to the original lists.
 
 ## References
 

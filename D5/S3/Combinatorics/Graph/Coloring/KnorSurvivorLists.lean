@@ -101,13 +101,14 @@ private def needsFive : Finset (Fin 15) := {0, 1, 3, 9, 10}
 /-- Distinct colors on the compatible pairs 2–5 and 4–7 extend when the
 residual lists have at least five choices on edges 0, 1, 3, 9 and 10 and at
 least four choices on each other uncolored edge after erasing both colors. -/
-theorem survivor_extends_precolor_two_pairs (L : Fin 15 → Finset ℚ) (c d : ℚ)
+theorem survivor_extends_precolor_two_pairs {C : Type*} [DecidableEq C]
+    (L : Fin 15 → Finset C) (c d : C)
     (hcd : c ≠ d)
     (hc : c ∈ L 2 ∧ c ∈ L 5) (hd : d ∈ L 4 ∧ d ∈ L 7)
     (hL : ∀ v ∉ ({2, 5, 4, 7} : Finset (Fin 15)),
       (if v ∈ ({0, 1, 3, 9, 10} : Finset (Fin 15)) then 5 else 4) ≤
         (((L v).erase c).erase d).card) :
-    ∃ x : Fin 15 → ℚ, (∀ v, x v ∈ L v) ∧ x 2 = c ∧ x 5 = c ∧ x 4 = d ∧ x 7 = d ∧
+    ∃ x : Fin 15 → C, (∀ v, x v ∈ L v) ∧ x 2 = c ∧ x 5 = c ∧ x 4 = d ∧ x 7 = d ∧
       ∀ u v, (representativeConflict 7).Adj u v → x u ≠ x v := by
   classical
   have hexp : ∀ i : Fin 11,
@@ -221,14 +222,14 @@ def privateTriangleEdge : Fin 3 → Fin 15 := ![3, 11, 12]
 private theorem slot_proper : ∀ x y, (representativeConflict 7).Adj x y → slot x ≠ slot y :=
   by decide +kernel
 
-/-- The survivor is list-colorable when a common cycle color, three private
-core colors, and two disjoint five-color cycle palettes are available in the
-indicated lists. Each of edges 3, 11, and 12 needs three options from the
-two cycle palettes together. -/
+/-- The survivor is list-colorable with a common cycle color, a separate palette
+of at least three core colors, and two possibly overlapping cycle palettes of
+at least five colors each. Each of edges 3, 11, and 12 needs at least three
+options from the union of the cycle palettes. -/
 theorem survivor_color_of_cycle_palettes (L : Fin 15 → Finset C) (c : C)
     (D A B : Finset C)
     (hc : c ∈ L 2 ∧ c ∈ L 5) (hcd : c ∉ D) (hca : c ∉ A) (hcb : c ∉ B)
-    (hda : Disjoint D A) (hdb : Disjoint D B) (hab : Disjoint A B)
+    (hda : Disjoint D A) (hdb : Disjoint D B)
     (hd : 3 ≤ D.card) (ha : 5 ≤ A.card) (hb : 5 ≤ B.card)
     (hcore : ∀ v ∈ ({0, 1, 6, 8, 9, 14} : Finset (Fin 15)), D ⊆ L v)
     (hleft : A ⊆ L 4 ∧ A ⊆ L 10) (hright : B ⊆ L 7 ∧ B ⊆ L 13)
@@ -247,8 +248,25 @@ theorem survivor_color_of_cycle_palettes (L : Fin 15 → Finset C) (c : C)
     omega
   obtain ⟨left, hlInj, hlMem⟩ :=
     injective_choice_of_card (fun _ : Fin 2 => A \ used) (fun _ => hsmall A ha)
-  obtain ⟨right, hrInj, hrMem⟩ :=
-    injective_choice_of_card (fun _ : Fin 2 => B \ used) (fun _ => hsmall B hb)
+  have eraseNonempty (a : C) : ((B \ used).erase a).Nonempty := by
+    have h := Finset.card_le_card_sdiff_add_card (s := B \ used) (t := {a})
+    simp only [Finset.sdiff_singleton_eq_erase, Finset.card_singleton] at h
+    have hB := hsmall B hb
+    exact Finset.card_pos.mp (by omega)
+  obtain ⟨r1, hr1⟩ := eraseNonempty (left 1)
+  obtain ⟨r0, hr0⟩ := eraseNonempty r1
+  let right : Fin 2 → C := ![r0, r1]
+  have hrMem (i : Fin 2) : right i ∈ B \ used := by
+    fin_cases i
+    · exact Finset.mem_of_mem_erase hr0
+    · exact Finset.mem_of_mem_erase hr1
+  have hrInj : Function.Injective right := by
+    intro i j h
+    fin_cases i <;> fin_cases j
+    · rfl
+    · exact (Finset.ne_of_mem_erase hr0 h).elim
+    · exact (Finset.ne_of_mem_erase hr0 h.symm).elim
+    · rfl
   have hA (i : Fin 2) : left i ∈ A := (Finset.mem_sdiff.mp (hlMem i)).1
   have hB (i : Fin 2) : right i ∈ B := (Finset.mem_sdiff.mp (hrMem i)).1
   have hAB (i : Fin 3) : tri i ∈ A ∪ B := (Finset.mem_inter.mp (htriMem i)).2
@@ -260,31 +278,80 @@ theorem survivor_color_of_cycle_palettes (L : Fin 15 → Finset C) (c : C)
     exact (Finset.mem_sdiff.mp (hrMem j)).2 (h ▸ Finset.mem_image_of_mem tri (Finset.mem_univ i))
   let f : Slot → C := Sum.elim (fun _ => c)
     (Sum.elim core (Sum.elim tri (Sum.elim left right)))
-  have hf : Function.Injective f := by
-    refine Sum.elim_injective.mpr ⟨fun _ _ _ => Subsingleton.elim _ _, ?_, ?_⟩
-    · refine Sum.elim_injective.mpr ⟨hcoreInj, ?_, ?_⟩
-      · refine Sum.elim_injective.mpr ⟨htriInj, ?_, ?_⟩
-        · exact Sum.elim_injective.mpr ⟨hlInj, hrInj,
-            fun i j h => Finset.disjoint_left.mp hab (hA i) (h.symm ▸ hB j)⟩
-        · rintro i (j | j)
-          · exact huniqL i j
-          · exact huniqR i j
-      · rintro i (j | (j | j)) h
-        · rcases Finset.mem_union.mp (hAB j) with hm | hm
-          · exact Finset.disjoint_left.mp hda (hcoreMem i) (h.symm ▸ hm)
-          · exact Finset.disjoint_left.mp hdb (hcoreMem i) (h.symm ▸ hm)
-        · exact Finset.disjoint_left.mp hda (hcoreMem i) (h.symm ▸ hA j)
-        · exact Finset.disjoint_left.mp hdb (hcoreMem i) (h.symm ▸ hB j)
-    · rintro ⟨⟩ (i | (i | (i | i))) h
-      · exact hcd (h.symm ▸ hcoreMem i)
-      · rcases Finset.mem_union.mp (hAB i) with hm | hm
-        · exact hca (h.symm ▸ hm)
-        · exact hcb (h.symm ▸ hm)
-      · exact hca (h.symm ▸ hA i)
-      · exact hcb (h.symm ▸ hB i)
+  have locationL : ∀ (u : Fin 15) (i : Fin 2), slot u = exteriorLeftSlot i →
+      u = (![4, 10] : Fin 2 → Fin 15) i := by decide +kernel
+  have locationR : ∀ (u : Fin 15) (i : Fin 2), slot u = exteriorRightSlot i →
+      u = (![7, 13] : Fin 2 → Fin 15) i := by decide +kernel
+  have across : ∀ (i j : Fin 2),
+      (representativeConflict 7).Adj ((![4, 10] : Fin 2 → Fin 15) i)
+        ((![7, 13] : Fin 2 → Fin 15) j) → i = 1 ∧ j = 1 := by decide +kernel
+  have hexterior (u v : Fin 15) (h : (representativeConflict 7).Adj u v) :
+      (∀ i j : Fin 2, slot u = exteriorLeftSlot i → slot v = exteriorRightSlot j →
+        i = 1 ∧ j = 1) ∧
+      (∀ i j : Fin 2, slot u = exteriorRightSlot i → slot v = exteriorLeftSlot j →
+        i = 1 ∧ j = 1) := by
+    constructor
+    · intro i j hi hj
+      exact across i j (locationL u i hi ▸ locationR v j hj ▸ h)
+    · intro i j hi hj
+      exact (across j i (locationL v j hj ▸ locationR u i hi ▸ h.symm)).symm
+  have hcCore (i : Fin 3) : c ≠ core i := fun h => hcd (h ▸ hcoreMem i)
+  have hcTri (i : Fin 3) : c ≠ tri i := by
+    intro h
+    rcases Finset.mem_union.mp (hAB i) with hA | hB
+    · exact hca (h ▸ hA)
+    · exact hcb (h ▸ hB)
+  have hcLeft (i : Fin 2) : c ≠ left i := fun h => hca (h ▸ hA i)
+  have hcRight (i : Fin 2) : c ≠ right i := fun h => hcb (h ▸ hB i)
+  have hcoreTri (i j : Fin 3) : core i ≠ tri j := by
+    intro h
+    rcases Finset.mem_union.mp (hAB j) with hA | hB
+    · exact Finset.disjoint_left.mp hda (hcoreMem i) (h.symm ▸ hA)
+    · exact Finset.disjoint_left.mp hdb (hcoreMem i) (h.symm ▸ hB)
+  have hcoreLeft (i : Fin 3) (j : Fin 2) : core i ≠ left j :=
+    fun h => Finset.disjoint_left.mp hda (hcoreMem i) (h.symm ▸ hA j)
+  have hcoreRight (i : Fin 3) (j : Fin 2) : core i ≠ right j :=
+    fun h => Finset.disjoint_left.mp hdb (hcoreMem i) (h.symm ▸ hB j)
+  have hf (u v : Fin 15) (h : (representativeConflict 7).Adj u v) :
+      f (slot u) ≠ f (slot v) := by
+    have hne := slot_proper u v h
+    have hcross := hexterior u v h
+    generalize slot u = su at hne hcross ⊢
+    generalize slot v = sv at hne hcross ⊢
+    rcases su with i | (i | (i | (i | i))) <;> rcases sv with j | (j | (j | (j | j)))
+    all_goals intro he
+    all_goals simp only [f, Sum.elim_inl, Sum.elim_inr] at he
+    all_goals first
+      | exact hne (congrArg Sum.inl (Subsingleton.elim i j))
+      | exact hcCore j he
+      | exact hcCore i he.symm
+      | exact hcTri j he
+      | exact hcTri i he.symm
+      | exact hcLeft j he
+      | exact hcLeft i he.symm
+      | exact hcRight j he
+      | exact hcRight i he.symm
+      | exact hcoreTri i j he
+      | exact hcoreTri j i he.symm
+      | exact hcoreLeft i j he
+      | exact hcoreLeft j i he.symm
+      | exact hcoreRight i j he
+      | exact hcoreRight j i he.symm
+      | exact huniqL i j he
+      | exact huniqL j i he.symm
+      | exact huniqR i j he
+      | exact huniqR j i he.symm
+      | exact hne (congrArg coreSlot (hcoreInj he))
+      | exact hne (congrArg privateTriangleSlot (htriInj he))
+      | exact hne (congrArg exteriorLeftSlot (hlInj he))
+      | exact hne (congrArg exteriorRightSlot (hrInj he))
+      | obtain ⟨rfl, rfl⟩ := hcross.1 i j rfl rfl
+        exact Finset.ne_of_mem_erase hr1 he.symm
+      | obtain ⟨rfl, rfl⟩ := hcross.2 i j rfl rfl
+        exact Finset.ne_of_mem_erase hr1 he
   have hmemT (i : Fin 3) : tri i ∈ L (privateTriangleEdge i) :=
     (Finset.mem_inter.mp (htriMem i)).1
-  refine ⟨f ∘ slot, ?_, rfl, rfl, fun u v h he => slot_proper u v h (hf he)⟩
+  refine ⟨f ∘ slot, ?_, rfl, rfl, hf⟩
   intro v
   fin_cases v
   · exact hcore 0 (by decide) (hcoreMem 0)
@@ -559,7 +626,7 @@ theorem survivor_color_of_support_shapes (L : Fin 15 → Finset C) (c : C)
   exact survivor_color_of_cycle_palettes L c D A B hc
     (fun h => Finset.notMem_erase c P (Finset.mem_sdiff.mp h).1)
     (Finset.notMem_erase c (L 2)) (Finset.notMem_erase c (L 5))
-    hDA hDB hAB hDcard.ge hAcard.ge hBcard.ge hcore
+    hDA hDB hDcard.ge hAcard.ge hBcard.ge hcore
     ⟨fun a ha => (hAshape a ha).1, fun a ha => (hAshape a ha).2.1⟩
     ⟨fun a ha => (hBshape a ha).1, fun a ha => (hBshape a ha).2.1⟩ htri
 

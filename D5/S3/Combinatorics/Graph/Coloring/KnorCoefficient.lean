@@ -154,12 +154,13 @@ theorem graphCoefficient_eq_sum {K : Type*} [Field K] [DecidableEq K]
     rw [hzero, zero_div]
 
 /-- A nonzero coefficient over `ZMod p` implies a proper list
-coloring for every palette of rational labels exceeding the coordinate exponents. -/
-theorem listColoring_of_zmod_coefficient (p : ℕ)
+coloring from finite lists whose sizes exceed the coordinate exponents. -/
+theorem listColoring_of_zmod_coefficient {C : Type*} (p : ℕ)
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (b : V →₀ ℕ) (hcoeff : (graphPolynomial (ZMod p) G).coeff b ≠ 0)
-    (L : V → Finset ℚ) (hL : ∀ v, b v < (L v).card) :
-    ∃ x : V → ℚ, (∀ v, x v ∈ L v) ∧ ∀ u v, G.Adj u v → x u ≠ x v := by
+    (L : V → Finset C) (hL : ∀ v, b v < (L v).card) :
+    ∃ x : V → C, (∀ v, x v ∈ L v) ∧ ∀ u v, G.Adj u v → x u ≠ x v := by
+  classical
   have hz : (graphPolynomial ℤ G).coeff b ≠ 0 := by
     intro h
     apply hcoeff
@@ -175,9 +176,30 @@ theorem listColoring_of_zmod_coefficient (p : ℕ)
   have hdegree : (graphPolynomial ℚ G).totalDegree = b.degree := by
     rw [hhom.totalDegree hP, hhom.degree_eq_sum_deg_support (mem_support_iff.mpr hq)]
     rfl
-  obtain ⟨x, hxS, hx⟩ := combinatorial_nullstellensatz_exists_eval_nonzero
-    (graphPolynomial ℚ G) b hq hdegree L hL
-  exact ⟨x, hxS, fun _ _ h => ne_of_adj_of_eval_ne_zero hx h⟩
+  -- Encode the union once so a color has the same label in every list.
+  let palette := univ.biUnion L
+  let label : palette ↪ ℚ := (Fintype.equivFin palette).toEmbedding.trans
+    ⟨fun i => (i.val : ℚ), fun i j h => Fin.ext (by
+      change (i.val : ℚ) = (j.val : ℚ) at h
+      exact_mod_cast h)⟩
+  have memPalette {v : V} {c : C} (hc : c ∈ L v) : c ∈ palette :=
+    Finset.mem_biUnion.mpr ⟨v, Finset.mem_univ v, hc⟩
+  let listEmbedding (v : V) : ↥(L v) ↪ ℚ :=
+    ⟨fun a => label ⟨a.val, memPalette a.property⟩, fun _ _ h =>
+      Subtype.ext (congrArg (fun a : palette => a.val) (label.injective h))⟩
+  let S (v : V) := (L v).attach.map (listEmbedding v)
+  have hS (v : V) : b v < (S v).card := by simpa [S] using hL v
+  obtain ⟨y, hy, hnonzero⟩ := combinatorial_nullstellensatz_exists_eval_nonzero
+    (graphPolynomial ℚ G) b hq hdegree S hS
+  have hv (v : V) : ∃ a : L v, listEmbedding v a = y v := by
+    obtain ⟨a, _, ha⟩ := Finset.mem_map.mp (hy v)
+    exact ⟨a, ha⟩
+  choose a ha using hv
+  refine ⟨fun v => (a v).val, fun v => (a v).property, ?_⟩
+  intro u v hadj heq
+  have sameLabel : listEmbedding u (a u) = listEmbedding v (a v) :=
+    congrArg label (Subtype.ext heq)
+  exact ne_of_adj_of_eval_ne_zero hnonzero hadj ((ha u).symm.trans (sameLabel.trans (ha v)))
 
 end GraphPolynomial
 
