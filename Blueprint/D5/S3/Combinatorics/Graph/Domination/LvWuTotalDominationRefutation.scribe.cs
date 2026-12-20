@@ -96,5 +96,8 @@ internal sealed class LvWuTotalDominationRefutationDocument : IScribeDocumentDef
                 Blocks(Paragraph(Text("The literal negation of the universal claim follows by instantiating "
                     + "it at the connected four-regular graph on eleven vertices. Its total [1,2]-domination "
                     + "number is +∞ under the source's convention."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lv-wu-2015-total-domination-conjecture-2"),
+                    ResolutionKind.Refuted))), []));
 }

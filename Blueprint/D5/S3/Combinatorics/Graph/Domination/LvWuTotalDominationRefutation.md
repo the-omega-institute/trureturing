@@ -132,6 +132,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Domination/LvWuTotalDominationRefutat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/LvWuTotalDominationRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/lv-wu-2015-total-domination-conjecture-2` (refuted) by `D5/S3/Combinatorics/Graph/Domination/LvWuTotalDominationRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lv-wu-2015-total-domination-conjecture-2","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/LvWuTotalDominationRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Xuezheng Lv, Baoyindureng Wu (2018). *Total [1,2]-domination in graphs*. DOI: [10.1007/s10255-018-0792-4](https://doi.org/10.1007/s10255-018-0792-4). URL: <https://arxiv.org/abs/1503.04939>.
