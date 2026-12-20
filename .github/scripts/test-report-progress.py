@@ -853,7 +853,8 @@ class ProgressTest(unittest.TestCase):
                         return progress.cached_report_addresses(remote, keys, units=kind == "unit",
                                                                 read_page=remote.retry_metadata_get)
                     with (patch.object(remote.http.opener, "open",
-                                       side_effect=[first_response, *failures, second_response]) as request,
+                                       side_effect=[first_response, *failures, second_response,
+                                                    io.BytesIO(first_response.getvalue())]) as request,
                           patch.object(checkpoints.time, "monotonic", return_value=100),
                           patch.object(checkpoints.time, "sleep") as sleep):
                         if disconnects == 1:
@@ -866,6 +867,8 @@ class ProgressTest(unittest.TestCase):
                             self.assertIs(getattr(remote, state), prior_state)
                             self.assertEqual(prior_state[2], prior_entries)
                     attempts = [url + "1"] + [url + "2"] * min(4, disconnects + 1)
+                    if disconnects == 1:
+                        attempts.append(url + "1")
                     self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
                                      [("GET", address) for address in attempts])
                     self.assertEqual([c.args[0] for c in sleep.call_args_list], [1] if disconnects == 1 else [1, 2, 4])
@@ -910,7 +913,7 @@ class ProgressTest(unittest.TestCase):
             return progress.cached_report_addresses(self.remote, keys)
         with patch.object(progress.time, "monotonic", side_effect=lambda: clock[0]):
             self.assertEqual(len(listing()), 700)
-            self.assertEqual(pages, list(range(1, 9)))
+            self.assertEqual(pages, [*range(1, 9), 1])
             clock[0] += 301
             self.assertEqual(len(listing()), 700)
             self.assertEqual(pages, [1])  # The last full scan took 480 seconds.
@@ -925,7 +928,7 @@ class ProgressTest(unittest.TestCase):
             self.assertNotIn(keys["700"], self.remote._report_cache_listing[2])
             fail_page = None
             self.assertEqual(set(listing()), set(keys) - {"0", "701"})
-            self.assertEqual(pages, list(range(1, 9)))
+            self.assertEqual(pages, [*range(1, 9), 1])
             # All entries sharing the high-water timestamp must be seen, even
             # when they span a page and represent an evicted input reappearing.
             original = rows[0]

@@ -350,7 +350,8 @@ class UnitBackfillTests(unittest.TestCase):
                         publish.assert_not_called()
                     save.assert_not_called()
                 self.assertEqual([(c.args[0].get_method(), c.args[0].full_url) for c in request.call_args_list],
-                                 [("GET", url + "1")] + [("GET", url + "2")] * (len(sleeps) + 1))
+                                 [("GET", url + "1")] + [("GET", url + "2")] * (len(sleeps) + 1)
+                                 + ([("GET", url + "1")] if outcome == "recovered" else []))
                 self.assertEqual([c.args[0] for c in sleep.call_args_list], sleeps)
 
     def test_shared_official_shard_survives_batch_cleanup_and_respects_disk_reserve(self):
