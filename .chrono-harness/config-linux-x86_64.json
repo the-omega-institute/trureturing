@@ -4,8 +4,8 @@
   "enforcement": "enabled",
   "runner": {
     "path": ".chrono-harness/bin/chrono-harness",
-    "version": "0.1.53",
-    "sha256": "6d769d89adf7d6bce7e7b5ead7fe26ec5b610dd3fd072bb269ddc9123ff00df2"
+    "version": "0.1.54",
+    "sha256": "e43f861449b716e20bc1e76c3a88814b398cf90343cce29a59375fde79249c91"
   },
   "registries": {
     "judges": ".chrono-harness/judges-linux-x86_64.json",
@@ -100,14 +100,14 @@
     "credential_environment": ["GH_TOKEN"],
     "inputs": [
       {"id": "proof-verus-launcher", "location": ".chrono-harness/bin/verus", "presence": "present", "sha256": "e3ae645e2621ca57ad29425dbd440fde8ea6e9616b051daf8d08951849530cb8"},
-      {"id": "chrono-judge-registration", "location": ".chrono-harness/bin/chrono-judge-registration", "presence": "present", "sha256": "66c10ba958045cc0c0a5a8c5b63d3e537925c1a189fce22d7dfdd7fd02fb2827"},
+      {"id": "chrono-judge-registration", "location": ".chrono-harness/bin/chrono-judge-registration", "presence": "present", "sha256": "4fd353707b7c9590f62e4da95b17bc79583349d8e28fcdd5522fd2695047c5ec"},
       {"id": "chrono-judge-filemap", "location": ".chrono-harness/bin/chrono-judge-filemap", "presence": "present", "sha256": "7873461564073304a8e0c0a54eadc0f24bc984bcec7204b995e25704027a5faf"},
       {"id": "chrono-judge-projects", "location": ".chrono-harness/bin/chrono-judge-projects", "presence": "present", "sha256": "9848a61921463434e301a6bcd1aa9d7d751bc5387fb64b38ac9f1b12b761026a"},
       {"id": "chrono-judge-routes", "location": ".chrono-harness/bin/chrono-judge-routes", "presence": "present", "sha256": "494337f0ec35040201d813fb1be5455d8d8bffd1bda9f4f268cf16fc1a0043f5"},
       {"id": "chrono-judge-cost", "location": ".chrono-harness/bin/chrono-judge-cost", "presence": "present", "sha256": "7de128624ea64932138c75bd9a786cd17973997b5c2a6be0dd08b30c910e57fa"},
       {"id": "chrono-judge-mixed", "location": ".chrono-harness/bin/chrono-judge-mixed", "presence": "present", "sha256": "6a6bc7058062105fe014fdbcc81a01869c69d981235dde800618c6842627a0c0"},
       {"id": "chrono-judge-workflow", "location": ".chrono-harness/bin/chrono-judge-workflow", "presence": "present", "sha256": "79c90e3e0f47c988a03cd7eafed2fd1c526e354711f967c38fd108662e7df5c3"},
-      {"id": "chrono-harness", "location": ".chrono-harness/bin/chrono-harness", "presence": "present", "sha256": "6d769d89adf7d6bce7e7b5ead7fe26ec5b610dd3fd072bb269ddc9123ff00df2"},
+      {"id": "chrono-harness", "location": ".chrono-harness/bin/chrono-harness", "presence": "present", "sha256": "e43f861449b716e20bc1e76c3a88814b398cf90343cce29a59375fde79249c91"},
       {"id": "chrono-judge-ci", "location": ".chrono-harness/bin/chrono-judge-ci", "presence": "present", "sha256": "f359ee8304c09077de08833560c261450b437e02323e1f19d0c2c45c7be53c4f"},
       {"id": "chrono-ci", "location": ".chrono-harness/bin/chrono-ci", "presence": "present", "sha256": "bf54ac6bfdbab95cf92ab692fc304a8909582e2bdd116c9fe45695e7f9dcd0df"},
       {"id": "chrono-worktree", "location": ".chrono-harness/bin/chrono-worktree", "presence": "present", "sha256": "06cd1985027a0e1ce94885d2be879421994871ff6d54fa94ebac62a4820b1363"},
