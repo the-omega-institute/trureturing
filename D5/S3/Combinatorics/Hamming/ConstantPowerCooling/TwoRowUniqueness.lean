@@ -302,161 +302,9 @@ private theorem triangle_free {P : Finset W} {R H : Finset (Finset W)}
   simp [e,va,uv.symm] at v
 
 
-private theorem double_hit {P : Finset W} {R H : Finset (Finset W)} {A B : Finset W}
-    (np : P.card = 56) (nr : R.card = 56)
-    (sub : ∀ A ∈ R, A ⊆ P) (size : ∀ A ∈ R, A.card = 11)
-    (pair : ∀ A ∈ R, ∀ B ∈ R, A ≠ B → (A ∩ B).card = 2)
-    (hr : H ⊆ R) (nh : H.card = 6) (o : OddUses H)
-    (ah : A ∈ H) (bh : B ∈ H) (ab : A ≠ B) {x : W} (ax : x ∈ A) (bx : x ∈ B) :
-    x ∈ triples P H ∧ ∃ X ∈ H, x ∈ X ∧ X ≠ A ∧ X ≠ B := by
-  have px := sub A (hr ah) ax
-  let L := H.filter fun U => x ∈ U
-  have a : A ∈ L := mem_filter.mpr ⟨ah,ax⟩
-  have b : B ∈ L := mem_filter.mpr ⟨bh,bx⟩
-  have le : 2 ≤ L.card := by
-    rw [← card_pair ab]
-    exact card_le_card (insert_subset a (singleton_subset_iff.mpr b))
-  have k := (six_row_profile P R H np nr sub size pair hr nh o).2.2.2 x px
-  change L.card = 0 ∨ L.card = 1 ∨ L.card = 3 at k
-  have n : L.card = 3 := by omega
-  refine ⟨mem_filter.mpr ⟨px,n⟩,?_⟩
-  by_contra! h
-  have small : L ⊆ {A,B} := by
-    intro U hu
-    obtain ⟨uh,xu⟩ := mem_filter.mp hu
-    rw [mem_insert,mem_singleton]
-    exact or_iff_not_imp_left.mpr (h U uh xu)
-  have := card_le_card small
-  rw [card_pair ab,n] at this
-  omega
-
 def ConcurrentSix (R : Finset (Finset W)) (A B C : Finset W) (H : Finset (Finset W)) :=
   A ≠ B ∧ A ≠ C ∧ B ≠ C ∧ (∃ p ∈ A, p ∈ B ∧ p ∈ C) ∧
   ({A,B,C} : Finset (Finset W)) ⊆ H ∧ H ⊆ R ∧ H.card = 6 ∧ OddUses H
-
-set_option maxHeartbeats 3000000 in
--- Exclude both diagonal rows, then inject extensions into the seven remaining rows.
-theorem concurrent_bound (P : Finset W) (R : Finset (Finset W)) (A B C : Finset W)
-    (np : P.card = 56) (nr : R.card = 56)
-    (sub : ∀ A ∈ R, A ⊆ P) (size : ∀ A ∈ R, A.card = 11)
-    (pair : ∀ A ∈ R, ∀ B ∈ R, A ≠ B → (A ∩ B).card = 2)
-    (F : Finset (Finset (Finset W))) (valid : ∀ H ∈ F, ConcurrentSix R A B C H) :
-    F.card ≤ 7 := by
-  classical
-  by_cases h : F.Nonempty
-  case neg => simp [not_nonempty_iff_eq_empty.mp h]
-  obtain ⟨H,hH⟩ := h
-  obtain ⟨ab,ac,bc,⟨p,pa,pb,pc⟩,sh,hr,nh,o⟩ := valid H hH
-  have ah : A ∈ H := sh (by simp)
-  have bh : B ∈ H := sh (by simp)
-  have ch : C ∈ H := sh (by simp)
-  have ar := hr ah
-  have br := hr bh
-  have cr := hr ch
-  obtain ⟨deg,col⟩ := quotient_columns P R np nr sub size pair
-  obtain ⟨x,xp,b⟩ := other_point (pair A ar B br ab) (mem_inter.mpr ⟨pa,pb⟩)
-  obtain ⟨y,yp,c⟩ := other_point (pair A ar C cr ac) (mem_inter.mpr ⟨pa,pc⟩)
-  obtain ⟨z,zp,d⟩ := other_point (pair B br C cr bc) (mem_inter.mpr ⟨pb,pc⟩)
-  obtain ⟨ax,bx⟩ := mem_inter.mp (show x ∈ A ∩ B by simp [b])
-  obtain ⟨ay,cy⟩ := mem_inter.mp (show y ∈ A ∩ C by simp [c])
-  obtain ⟨bz,cz⟩ := mem_inter.mp (show z ∈ B ∩ C by simp [d])
-  have px := sub A ar ax
-  have py := sub A ar ay
-  have pz := sub B br bz
-  have no (i : W) (pi : i ∈ P) (ip : i ≠ p) (a : i ∈ A) (bb : i ∈ B) (cc : i ∈ C) :
-      False := by
-    have e := saturated (col p (sub A ar pa) i pi ip) (mem_filter.mpr ⟨ar,pa,a⟩)
-      (mem_filter.mpr ⟨br,pb,bb⟩) ab
-    have t : C ∈ R.filter fun U => p ∈ U ∧ i ∈ U := mem_filter.mpr ⟨cr,pc,cc⟩
-    simp [e,ac.symm,bc.symm] at t
-  have xc := no x px xp ax bx
-  have yb : y ∉ B := fun e => no y py yp ay e cy
-  have za : z ∉ A := fun e => no z pz zp e bz cz
-  have xy : x ≠ y := fun e => xc (e.symm ▸ cy)
-  have xz : x ≠ z := fun e => xc (e.symm ▸ cz)
-  have yz : y ≠ z := fun e => yb (e.symm ▸ bz)
-  obtain ⟨U,ua,eu⟩ := other_point (col x px y py xy.symm) (mem_filter.mpr ⟨ar,ax,ay⟩)
-  obtain ⟨V,vb,ev⟩ := other_point (col x px z pz xz.symm) (mem_filter.mpr ⟨br,bx,bz⟩)
-  obtain ⟨ur,xu,yu⟩ := mem_filter.mp (show U ∈ R.filter fun T => x ∈ T ∧ y ∈ T by simp [eu])
-  obtain ⟨vr,xv,zv⟩ := mem_filter.mp (show V ∈ R.filter fun T => x ∈ T ∧ z ∈ T by simp [ev])
-  have ub : U ≠ B := fun e => yb (e ▸ yu)
-  have va : V ≠ A := fun e => za (e ▸ zv)
-  have uc : U ≠ C := fun e => xc (e ▸ xu)
-  have vc : V ≠ C := fun e => xc (e ▸ xv)
-  have au : A ∩ U = {x,y} := by
-    symm
-    apply eq_of_subset_of_card_le (insert_subset (mem_inter.mpr ⟨ax,xu⟩)
-      (singleton_subset_iff.mpr (mem_inter.mpr ⟨ay,yu⟩)))
-    rw [pair A ar U ur ua.symm,card_pair xy]
-  have bv : B ∩ V = {x,z} := by
-    symm
-    apply eq_of_subset_of_card_le (insert_subset (mem_inter.mpr ⟨bx,xv⟩)
-      (singleton_subset_iff.mpr (mem_inter.mpr ⟨bz,zv⟩)))
-    rw [pair B br V vr vb.symm,card_pair xz]
-  have avoid (K : Finset (Finset W)) (hk : K ∈ F) : U ∉ K ∧ V ∉ K := by
-    obtain ⟨_,_,_,_,sk,kr,nk,ok⟩ := valid K hk
-    have a : A ∈ K := sk (by simp)
-    have bb : B ∈ K := sk (by simp)
-    have cc : C ∈ K := sk (by simp)
-    exact ⟨fun u => triangle_free sub pair col kr nk ok a bb cc u ab ac bc
-      (by simp [ua,ub,uc]) b c au xp yp xy,
-      fun v => triangle_free sub pair col kr nk ok bb a cc v ab.symm bc ac
-        (by simp [va,vb,vc]) ((inter_comm B A).trans b) d bv xp zp xz⟩
-  have uv : U ≠ V := by
-    intro e
-    have tx := (double_hit np nr sub size pair hr nh o ah bh ab ax bx).1
-    have ty := (double_hit np nr sub size pair hr nh o ah ch ac ay cy).1
-    have tz := (double_hit np nr sub size pair hr nh o bh ch bc bz cz).1
-    have le := (hit_profile P R H np nr sub size pair hr nh o U ur).2 (avoid H hH).1
-    have small : ({x,y,z} : Finset W) ⊆ triples P H ∩ U :=
-      insert_subset (mem_inter.mpr ⟨tx,xu⟩) (insert_subset (mem_inter.mpr ⟨ty,yu⟩)
-        (singleton_subset_iff.mpr (mem_inter.mpr ⟨tz,e.symm ▸ zv⟩)))
-    have bad := (card_le_card small).trans le
-    simp [xy,xz,yz] at bad
-  let L := R.filter fun T => x ∈ T
-  let D : Finset (Finset W) := {A,B,U,V}
-  have dl : D ⊆ L := insert_subset (mem_filter.mpr ⟨ar,ax⟩)
-    (insert_subset (mem_filter.mpr ⟨br,bx⟩) (insert_subset (mem_filter.mpr ⟨ur,xu⟩)
-      (singleton_subset_iff.mpr (mem_filter.mpr ⟨vr,xv⟩))))
-  have nd : D.card = 4 := by simp [D,ab,ua.symm,va.symm,ub.symm,vb.symm,uv]
-  have n : (L \ D).card = 7 := by rw [card_sdiff_of_subset dl,nd,show L.card = 11 from deg x px]
-  have pick (K : Finset (Finset W)) :
-      ∃ X : Finset W, K ∈ F → X ∈ L \ D ∧ X ∈ K ∧ X ∉ ({A,B,C} : Finset (Finset W)) := by
-    by_cases k : K ∈ F
-    · obtain ⟨_,_,_,_,sk,kr,nk,ok⟩ := valid K k
-      obtain ⟨X,xk,t,xa,xb⟩ := (double_hit np nr sub size pair kr nk ok
-        (sk (by simp)) (sk (by simp)) ab ax bx).2
-      have a : X ≠ U := fun e => (avoid K k).1 (e ▸ xk)
-      have bb : X ≠ V := fun e => (avoid K k).2 (e ▸ xk)
-      have cc : X ≠ C := fun e => xc (e ▸ t)
-      exact ⟨X,fun _ => ⟨mem_sdiff.mpr ⟨mem_filter.mpr ⟨kr xk,t⟩,
-        by simp [D,xa,xb,a,bb]⟩,xk,by simp [xa,xb,cc]⟩⟩
-    · exact ⟨A,fun e => (k e).elim⟩
-  choose f hf using pick
-  rw [← n]
-  apply card_le_card_of_injOn f (fun K k => (hf K k).1)
-  intro I i J j eq
-  obtain ⟨_,xi,xs⟩ := hf I i
-  have xj : f I ∈ J := eq.symm ▸ (hf J j).2.1
-  obtain ⟨_,_,_,_,si,ir,ni,oi⟩ := valid I i
-  obtain ⟨_,_,_,_,sj,jr,nj,oj⟩ := valid J j
-  let S : Finset (Finset W) := {f I,A,B,C}
-  have ns : S.card = 4 := by
-    unfold S
-    rw [card_insert_of_notMem xs]
-    simp [ab,ac,bc]
-  have a : S ⊆ I := insert_subset xi si
-  have bb : S ⊆ J := insert_subset xj sj
-  have le := two_row_unique P R S np nr sub size pair (a.trans ir) ns {I \ S,J \ S}
-    (by
-      intro T ht
-      rw [mem_insert,mem_singleton] at ht
-      rcases ht with rfl | rfl
-      · exact remainderPair ir a ns ni oi
-      · exact remainderPair jr bb ns nj oj)
-  have diff : I \ S = J \ S := card_le_one.mp le _ (by simp) _ (by simp)
-  exact (sdiff_union_of_subset a).symm.trans
-    ((congrArg (fun T => T ∪ S) diff).trans (sdiff_union_of_subset bb))
 
 /-! Six extensions force a seventh, Research 23, comment 7875197081. -/
 
@@ -603,14 +451,14 @@ private theorem slot_count {P D : Finset W} {R : Finset (Finset W)}
   unfold freq
   omega
 
-private theorem one_left {R S : Finset (Finset W)} {D : Finset W}
-    {F : Finset (Finset (Finset W))} (nf : F.card = 6)
+private theorem slot_balance {R S : Finset (Finset W)} {D : Finset W}
+    {F : Finset (Finset (Finset W))}
     (si : ∀ H ∈ F, H \ S ⊆ slots R D)
     (sep : ∀ H ∈ F, ∀ K ∈ F, ∀ X ∈ H \ S, X ∈ K → H = K)
     (avoid : ∀ X ∈ slots R D, X ∉ S)
     (x : W) (seven : freq (slots R D) x = 7)
     (one : ∀ H ∈ F, freq (H \ S) x = 1) :
-    freq (slots R D \ F.biUnion id) x = 1 := by
+    freq (slots R D \ F.biUnion id) x + F.card = 7 := by
   let L := (slots R D).filter fun B => x ∈ B
   have pick (H : Finset (Finset W)) :
       ∃ X, H ∈ F → (H \ S).filter (fun B => x ∈ B) = {X} := by
@@ -625,8 +473,8 @@ private theorem one_left {R S : Finset (Finset W)} {D : Finset W}
     intro X hx
     obtain ⟨H,h,rfl⟩ := mem_image.mp hx
     exact mem_filter.mpr ⟨si H h (hit H h).1,(hit H h).2⟩
-  have n : (F.image f).card = 6 := by
-    rw [card_image_of_injOn,nf]
+  have n : (F.image f).card = F.card := by
+    rw [card_image_of_injOn]
     intro H h K k e
     exact sep H h K k _ (hit H h).1 (e.symm ▸ (mem_sdiff.mp (hit K k).1).1)
   have e : (slots R D \ F.biUnion id).filter (fun B => x ∈ B) = L \ F.image f := by
@@ -648,7 +496,8 @@ private theorem one_left {R S : Finset (Finset W)} {D : Finset W}
       rw [hf H h,mem_singleton] at t
       exact b (mem_image.mpr ⟨H,h,t.symm⟩)
   unfold freq
-  rw [e,card_sdiff_of_subset sub,n,show L.card = 7 from seven]
+  rw [e,card_sdiff_of_subset sub,← n,Nat.sub_add_cancel (card_le_card sub)]
+  exact seven
 
 private theorem slot_has {R : Finset (Finset W)} {D X : Finset W} (h : X ∈ slots R D) :
     ∃ d ∈ D, d ∈ X := by
@@ -768,11 +617,11 @@ private theorem finish_seventh (P D : Finset W) (p : W) (R S : Finset (Finset W)
     (fixed : ∀ X ∈ S, (D ∩ X).card = 2)
     (fixedCore : ∀ X ∈ S, (insert p D ∩ X).card = 3)
     (low : ∀ x : W, x ∉ insert p D → freq S x ≤ 1)
-    (F : Finset (Finset (Finset W))) (nf : F.card = 6)
+    (F : Finset (Finset (Finset W))) (nonempty : F.Nonempty)
     (valid : ∀ H ∈ F, S ⊆ H ∧ H ⊆ R ∧ H.card = 6 ∧ OddUses H)
     (si : ∀ H ∈ F, H \ S ⊆ slots R D)
     (sep : ∀ H ∈ F, ∀ K ∈ F, ∀ X ∈ H \ S, X ∈ K → H = K) :
-    ∃ K ∉ F, S ⊆ K ∧ K ⊆ R ∧ K.card = 6 ∧ OddUses K := by
+    F.card ≤ 7 ∧ (F.card = 6 → ∃ K ∉ F, S ⊆ K ∧ K ⊆ R ∧ K.card = 6 ∧ OddUses K) := by
   classical
   let C := insert p D
   let Q := fun H => triples P H \ C
@@ -819,7 +668,6 @@ private theorem finish_seventh (P D : Finset W) (p : W) (R S : Finset (Finset W)
       have a := freq_sub (valid H h).1 x
       rw [qs H h x hx,t] at a
       omega
-  obtain ⟨T,nt,t⟩ := exclusive_points nf Q nq sepQ
   let N := slots R D \ F.biUnion id
   have avoid (X) (a : X ∈ slots R D) : X ∉ S := by
     intro xs
@@ -827,20 +675,25 @@ private theorem finish_seventh (P D : Finset W) (p : W) (R S : Finset (Finset W)
     rw [fixed X xs] at m
     contradiction
   have cap (X) (xr : X ∈ R) : (D ∩ X).card ≤ 2 := by
-    obtain ⟨H,h⟩ := card_pos.mp (show 0 < F.card by omega)
+    obtain ⟨H,h⟩ := nonempty
     by_cases xs : X ∈ S
     · exact (fixed X xs).le
     by_cases xh : X ∈ H
     · rw [(mem_filter.mp (si H h (mem_sdiff.mpr ⟨xh,xs⟩))).2]; decide
     exact (card_le_card (inter_subset_inter (dt H h) (Subset.refl _))).trans
       ((profile H h X xr).2 xh)
-  have dn (x) (dx : x ∈ D) : freq N x = 1 := by
-    apply one_left nf si sep avoid x (slot_count col deg dp nd cap x dx)
+  have balance (x) (dx : x ∈ D) : freq N x + F.card = 7 := by
+    apply slot_balance si sep avoid x (slot_count col deg dp nd cap x dx)
     intro H h
     have a := freq_sub (valid H h).1 x
     have b : freq H x = 3 := (mem_filter.mp (dt H h dx)).2
     rw [ds x dx,b] at a
     omega
+  obtain ⟨d,hd⟩ := card_pos.mp (show 0 < D.card by omega)
+  have bound := balance d hd
+  refine ⟨by omega,fun nf => ?_⟩
+  obtain ⟨T,nt,t⟩ := exclusive_points nf Q nq sepQ
+  have dn (x) (dx : x ∈ D) : freq N x = 1 := by have := balance x dx; omega
   have nn : N.card = 3 := by
     have a (B) (b : B ∈ N) : (D ∩ B).card = 1 := (mem_filter.mp (mem_sdiff.mp b).1).2
     have e := count_hits N D
@@ -926,15 +779,16 @@ private theorem freq_three (A B C : Finset W) (ab : A ≠ B) (ac : A ≠ C) (bc 
 
 set_option maxHeartbeats 4000000 in
 -- Identify the three noncentral intersections and check the geometry of each extension.
-theorem six_force_seventh (P : Finset W) (R : Finset (Finset W)) (A B C : Finset W)
+private theorem extension_counts (P : Finset W) (R : Finset (Finset W)) (A B C : Finset W)
     (np : P.card = 56) (nr : R.card = 56)
     (sub : ∀ A ∈ R, A ⊆ P) (size : ∀ A ∈ R, A.card = 11)
     (pair : ∀ A ∈ R, ∀ B ∈ R, A ≠ B → (A ∩ B).card = 2)
     (F : Finset (Finset (Finset W))) (valid : ∀ H ∈ F, ConcurrentSix R A B C H) :
-    F.card = 6 → ∃ K ∉ F, ConcurrentSix R A B C K := by
+    F.card ≤ 7 ∧ (F.card = 6 → ∃ K ∉ F, ConcurrentSix R A B C K) := by
   classical
-  intro nf
-  obtain ⟨H,hH⟩ := card_pos.mp (show 0 < F.card by omega)
+  by_cases h : F.Nonempty
+  case neg => simp [not_nonempty_iff_eq_empty.mp h]
+  obtain ⟨H,hH⟩ := h
   obtain ⟨ab,ac,bc,⟨p,pa,pb,pc⟩,sh,hr,nh,o⟩ := valid H hH
   have ah : A ∈ H := sh (by simp)
   have bh : B ∈ H := sh (by simp)
@@ -1089,8 +943,26 @@ theorem six_force_seventh (P : Finset W) (R : Finset (Finset W)) (A B C : Finset
     have diff : I \ U = J \ U := card_le_one.mp le _ (by simp) _ (by simp)
     exact (sdiff_union_of_subset u).symm.trans
       ((congrArg (fun T => T ∪ U) diff).trans (sdiff_union_of_subset v))
-  obtain ⟨K,k,rest⟩ := finish_seventh P D p R S np nr sub size pair ns sr nd dp pd
-    (sub A ar pa) ps ds fixed fc low F nf val si sep
+  obtain ⟨le,extend⟩ := finish_seventh P D p R S np nr sub size pair ns sr nd dp pd
+    (sub A ar pa) ps ds fixed fc low F ⟨H,hH⟩ val si sep
+  refine ⟨le,fun nf => ?_⟩
+  obtain ⟨K,k,rest⟩ := extend nf
   exact ⟨K,k,ab,ac,bc,⟨p,pa,pb,pc⟩,rest⟩
+
+theorem concurrent_bound (P : Finset W) (R : Finset (Finset W)) (A B C : Finset W)
+    (np : P.card = 56) (nr : R.card = 56)
+    (sub : ∀ A ∈ R, A ⊆ P) (size : ∀ A ∈ R, A.card = 11)
+    (pair : ∀ A ∈ R, ∀ B ∈ R, A ≠ B → (A ∩ B).card = 2)
+    (F : Finset (Finset (Finset W))) (valid : ∀ H ∈ F, ConcurrentSix R A B C H) :
+    F.card ≤ 7 := by
+  exact (extension_counts P R A B C np nr sub size pair F valid).1
+
+theorem six_force_seventh (P : Finset W) (R : Finset (Finset W)) (A B C : Finset W)
+    (np : P.card = 56) (nr : R.card = 56)
+    (sub : ∀ A ∈ R, A ⊆ P) (size : ∀ A ∈ R, A.card = 11)
+    (pair : ∀ A ∈ R, ∀ B ∈ R, A ≠ B → (A ∩ B).card = 2)
+    (F : Finset (Finset (Finset W))) (valid : ∀ H ∈ F, ConcurrentSix R A B C H) :
+    F.card = 6 → ∃ K ∉ F, ConcurrentSix R A B C K := by
+  exact (extension_counts P R A B C np nr sub size pair F valid).2
 
 end CPECCBridge.Biplane
