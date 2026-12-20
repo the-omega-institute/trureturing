@@ -8,11 +8,13 @@
     "runs_on": "ubuntu-24.04",
     "push_branches": [
       "dev",
-      "main"
+      "main",
+      "integration-ci-harness-tests"
     ],
     "pull_request_branches": [
       "dev",
-      "main"
+      "main",
+      "integration-ci-harness-tests"
     ],
     "branch_creation_base_ref": "refs/heads/dev",
     "timeout_minutes": 45,

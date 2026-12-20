@@ -2,9 +2,9 @@
 name: "Chrono Harness"
 on:
   push:
-    branches: ["dev","main"]
+    branches: ["dev","main","integration-ci-harness-tests"]
   pull_request:
-    branches: ["dev","main"]
+    branches: ["dev","main","integration-ci-harness-tests"]
   workflow_dispatch:
     inputs:
       base:
