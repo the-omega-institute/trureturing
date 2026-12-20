@@ -761,8 +761,8 @@ theorem registered_45924 (r : ℚ) (hLower : 4/5 < r) (hUpper : r < 23/27) (N : 
   let ports : Fin t → Fin 3 ≃ RootPort := fun _ => Prism.rootPorts
   let G := graph S B ports
   refine ⟨Vertex (Y := Fin t) S, inferInstance, G, PetersenReplacement.cubic, ?_, ?_, ?_⟩
-  · rw [card_vertices S B, Fintype.card_fin, hS]
-    exact hOrder
+  · rw [card_vertices S, Fintype.card_fin, hS]
+    omega
   · have hCover : Prism.HasMaximumCoverage G
         (((Fintype.card (Fin t) + 3*S.card : ℕ) : ℚ) /
           ((Fintype.card (Fin t) + 4*S.card : ℕ) : ℚ)) := by

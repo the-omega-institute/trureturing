@@ -251,37 +251,48 @@ def lift {inside : ∀ x, SimpleGraph (B x)} {port : ∀ x, B x → Y → Prop}
     (lift f p hp L).Adj (.inr ⟨x,u⟩) (.inl y) ↔ u = p x ∧ y = f x :=
   graph_adj_external
 
-/-- Compatible exposed local matchings lift to a perfect matching of the assembly. -/
+/-- The lift is a perfect matching exactly when the local matchings expose their joining vertices. -/
 theorem lift_isPerfectMatching {inside : ∀ x, SimpleGraph (B x)}
     {port : ∀ x, B x → Y → Prop} (f : X ≃ Y) (p : ∀ x, B x)
     (hp : ∀ x, port x (p x) (f x)) (L : ∀ x, (inside x).Subgraph)
-    (hL : ∀ x, NearPerfect (L x) (p x)) : (lift f p hp L).IsPerfectMatching := by
-  classical
-  apply Subgraph.isPerfectMatching_iff.mpr
-  intro v
-  cases v with
-  | inl y =>
-    refine ⟨.inr ⟨f.symm y, p (f.symm y)⟩, Adj.fromOutside ⟨rfl, (f.apply_symm_apply y).symm⟩, ?_⟩
-    intro w hw
-    cases hw with
-    | fromOutside h =>
-      obtain ⟨rfl, rfl⟩ := h
-      rw [f.symm_apply_apply]
-  | inr v =>
-    obtain ⟨x,u⟩ := v
-    by_cases hu : u = p x
-    · subst u
-      refine ⟨.inl (f x), Adj.toOutside ⟨rfl,rfl⟩, ?_⟩
+    (lift f p hp L).IsPerfectMatching ↔ ∀ x, NearPerfect (L x) (p x) := by
+  constructor
+  · intro hM x
+    obtain ⟨hex, hnear⟩ := restrict_nearPerfect (lift f p hp L) hM x (p x) (f x)
+      ((lift_adj_external f p hp L).mpr ⟨rfl, rfl⟩)
+      (fun u y h => ((lift_adj_external f p hp L).mp h).1)
+    refine ⟨fun w hw => hex w ((lift_adj_internal f p hp L).mpr hw), ?_⟩
+    intro u hu
+    obtain ⟨w, hw, huniq⟩ := hnear u hu
+    exact ⟨w, (lift_adj_internal f p hp L).mp hw,
+      fun z hz => huniq z ((lift_adj_internal f p hp L).mpr hz)⟩
+  · intro hL
+    classical
+    apply Subgraph.isPerfectMatching_iff.mpr
+    intro v
+    cases v with
+    | inl y =>
+      refine ⟨.inr ⟨f.symm y, p (f.symm y)⟩, Adj.fromOutside ⟨rfl, (f.apply_symm_apply y).symm⟩, ?_⟩
       intro w hw
       cases hw with
-      | toOutside h => exact congrArg Sum.inl h.2
-      | internal h => exact ((hL x).1 _ h).elim
-    · obtain ⟨w, hw, hUnique⟩ := (hL x).2 u hu
-      refine ⟨.inr ⟨x,w⟩, (lift_adj_internal f p hp L).mpr hw, ?_⟩
-      intro z hz
-      cases hz with
-      | toOutside h => exact (hu h.1).elim
-      | internal h => rw [hUnique _ h]
+      | fromOutside h =>
+        obtain ⟨rfl, rfl⟩ := h
+        rw [f.symm_apply_apply]
+    | inr v =>
+      obtain ⟨x,u⟩ := v
+      by_cases hu : u = p x
+      · subst u
+        refine ⟨.inl (f x), Adj.toOutside ⟨rfl,rfl⟩, ?_⟩
+        intro w hw
+        cases hw with
+        | toOutside h => exact congrArg Sum.inl h.2
+        | internal h => exact ((hL x).1 _ h).elim
+      · obtain ⟨w, hw, hUnique⟩ := (hL x).2 u hu
+        refine ⟨.inr ⟨x,w⟩, (lift_adj_internal f p hp L).mpr hw, ?_⟩
+        intro z hz
+        cases hz with
+        | toOutside h => exact (hu h.1).elim
+        | internal h => rw [hUnique _ h]
 
 end D5.S3.Combinatorics.Graph.CubicGraphs.ThreeMatching.BlockTransfer
 
@@ -353,31 +364,41 @@ def closeMatching (L : (interior H r).Subgraph) (p : Deleted r) (hp : H.Adj r p.
   simp [v.2, w.2]
 
 theorem close_isPerfectMatching (L : (interior H r).Subgraph) (p : Deleted r)
-    (hp : H.Adj r p.1) (hL : NearPerfect L p) : (closeMatching L p hp).IsPerfectMatching := by
-  classical
-  apply Subgraph.isPerfectMatching_iff.mpr
-  intro v
-  by_cases hv : v = r
-  · subst v
-    simp only [close_adj_root]
-    exact ⟨p.1, rfl, fun _ h => h⟩
-  let v' : Deleted r := ⟨v,hv⟩
-  by_cases hvp : v' = p
-  · have hvp' : v = p.1 := congrArg Subtype.val hvp
-    refine ⟨r, Or.inr (Or.inl ⟨hvp',rfl⟩), ?_⟩
-    intro w hw
-    by_contra hwr
-    have h := (close_adj_interior L p hp v' ⟨w,hwr⟩).mp hw
-    rw [hvp] at h
-    exact hL.1 _ h
-  · obtain ⟨w, hw, hUnique⟩ := hL.2 v' hvp
-    refine ⟨w.1, (close_adj_interior L p hp v' w).mpr hw, ?_⟩
-    intro z hz
-    by_cases hzr : z = r
-    · subst z
-      exact (hvp (Subtype.ext ((close_adj_root L p hp _).mp hz.symm))).elim
-    · have h := (close_adj_interior L p hp v' ⟨z,hzr⟩).mp hz
-      exact congrArg Subtype.val (hUnique _ h)
+    (hp : H.Adj r p.1) : (closeMatching L p hp).IsPerfectMatching ↔ NearPerfect L p := by
+  constructor
+  · intro hM
+    obtain ⟨hex, hnear⟩ := open_nearPerfect (closeMatching L p hp) hM p
+      ((close_adj_root L p hp p.1).mpr rfl)
+    refine ⟨fun w hw => hex w ((close_adj_interior L p hp p w).mpr hw), ?_⟩
+    intro u hu
+    obtain ⟨w, hw, huniq⟩ := hnear u hu
+    exact ⟨w, (close_adj_interior L p hp u w).mp hw,
+      fun z hz => huniq z ((close_adj_interior L p hp u z).mpr hz)⟩
+  · intro hL
+    classical
+    apply Subgraph.isPerfectMatching_iff.mpr
+    intro v
+    by_cases hv : v = r
+    · subst v
+      simp only [close_adj_root]
+      exact ⟨p.1, rfl, fun _ h => h⟩
+    let v' : Deleted r := ⟨v,hv⟩
+    by_cases hvp : v' = p
+    · have hvp' : v = p.1 := congrArg Subtype.val hvp
+      refine ⟨r, Or.inr (Or.inl ⟨hvp',rfl⟩), ?_⟩
+      intro w hw
+      by_contra hwr
+      have h := (close_adj_interior L p hp v' ⟨w,hwr⟩).mp hw
+      rw [hvp] at h
+      exact hL.1 _ h
+    · obtain ⟨w, hw, hUnique⟩ := hL.2 v' hvp
+      refine ⟨w.1, (close_adj_interior L p hp v' w).mpr hw, ?_⟩
+      intro z hz
+      by_cases hzr : z = r
+      · subst z
+        exact (hvp (Subtype.ext ((close_adj_root L p hp _).mp hz.symm))).elim
+      · have h := (close_adj_interior L p hp v' ⟨z,hzr⟩).mp hz
+        exact congrArg Subtype.val (hUnique _ h)
 
 end D5.S3.Combinatorics.Graph.CubicGraphs.ThreeMatching.BlockClosure
 
@@ -547,19 +568,6 @@ private theorem edge_candidates (M : graph.Subgraph) (hM : M.IsPerfectMatching) 
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
-private theorem candidate_upper :
-    ∀ i j k : Fin 6, (candidates i ∪ candidates j ∪ candidates k).card ≤ 12 := by
-  decide
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
-private theorem candidate_distinct :
-    ∀ i j k : Fin 6, i ≠ j → i ≠ k → j ≠ k →
-      (candidates i ∪ candidates j ∪ candidates k).card = 12 := by
-  decide
-
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 8000000 in
 private theorem candidate_allowed :
     ∀ (i : Fin 6) (u v : Vertex), s(u,v) ∈ candidates i → graph.Adj u v := by
   change ∀ (i : Fin 6) (u v : Vertex), s(u,v) ∈ candidates i →
@@ -591,14 +599,23 @@ private theorem candidate_ports :
     ∃ i : Fin 6, s(v,w) ∈ candidates i
   decide
 
-/-- Every triple of Petersen perfect matchings covers at most twelve edges. -/
-theorem triple_union_le (A B C : graph.Subgraph)
+/-- The Petersen triple union has 5, 9, or 12 edges according to the number of distinct matching edge sets. -/
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+theorem triple_union_card (A B C : graph.Subgraph)
     (hA : A.IsPerfectMatching) (hB : B.IsPerfectMatching) (hC : C.IsPerfectMatching) :
-    (tripleUnion A B C).card ≤ 12 := by
+    (tripleUnion A B C).card =
+      if matchingEdges A = matchingEdges B ∧ matchingEdges A = matchingEdges C then 5
+      else if matchingEdges A ≠ matchingEdges B ∧ matchingEdges A ≠ matchingEdges C ∧
+        matchingEdges B ≠ matchingEdges C then 12 else 9 := by
+  have hCounts : ∀ i j k : Fin 6, (candidates i ∪ candidates j ∪ candidates k).card =
+      if candidates i = candidates j ∧ candidates i = candidates k then 5
+      else if candidates i ≠ candidates j ∧ candidates i ≠ candidates k ∧
+        candidates j ≠ candidates k then 12 else 9 := by decide
   obtain ⟨i, hi⟩ := edge_candidates A hA
   obtain ⟨j, hj⟩ := edge_candidates B hB
   obtain ⟨k, hk⟩ := edge_candidates C hC
-  simpa [tripleUnion, hi, hj, hk] using candidate_upper i j k
+  simpa [tripleUnion, hi, hj, hk] using hCounts i j k
 
 /-- Three Petersen perfect matchings with pairwise distinct edge sets cover twelve edges. -/
 theorem triple_union_eq_of_distinct_matchings (A B C : graph.Subgraph)
@@ -607,13 +624,7 @@ theorem triple_union_eq_of_distinct_matchings (A B C : graph.Subgraph)
     (hAC : matchingEdges A ≠ matchingEdges C)
     (hBC : matchingEdges B ≠ matchingEdges C) :
     (tripleUnion A B C).card = 12 := by
-  obtain ⟨i, hi⟩ := edge_candidates A hA
-  obtain ⟨j, hj⟩ := edge_candidates B hB
-  obtain ⟨k, hk⟩ := edge_candidates C hC
-  simpa [tripleUnion, hi, hj, hk] using candidate_distinct i j k
-    (fun h => hAB (hi.trans (h ▸ hj.symm)))
-    (fun h => hAC (hi.trans (h ▸ hk.symm)))
-    (fun h => hBC (hj.trans (h ▸ hk.symm)))
+  simpa [hAB, hAC, hBC] using triple_union_card A B C hA hB hC
 
 /-- Every prescribed Petersen edge extends to a native perfect matching. -/
 theorem exists_perfect_matching_at_port {v p : Vertex} (hp : graph.Adj v p) :

@@ -103,11 +103,10 @@ private theorem internal_none {x : X} (hx : x ∉ S) (u v : Fiber S x) :
   rw [fiber_eq_zero S hx u, fiber_eq_zero S hx v]
   exact Petersen.graph.irrefl
 
-include base in
-theorem card_vertices [Fintype X] [Fintype Y] : Fintype.card (Vertex (Y := Y) S) = 2*Fintype.card X + 8*S.card := by
+theorem card_vertices [Fintype X] [Fintype Y] :
+    Fintype.card (Vertex (Y := Y) S) = Fintype.card Y + Fintype.card X + 8*S.card := by
   classical
-  have hYX : Fintype.card Y = Fintype.card X := Fintype.card_congr (base.mate 0).symm
-  rw [Fintype.card_sum, hYX, Fintype.card_sigma]
+  rw [Fintype.card_sum, Fintype.card_sigma]
   simp_rw [card_fiber]
   have hsum : (∑ x : X, if x ∈ S then 9 else 1) = Fintype.card X + 8*S.card := by
     calc
@@ -161,7 +160,7 @@ private theorem closeFiber_perfect {x : X} (hx : x ∈ S)
       u = endpoint S ports x i) :
     (closeFiber S base ports hx M i).IsPerfectMatching := by
   unfold closeFiber
-  apply close_isPerfectMatching
+  apply (close_isPerfectMatching _ _ _).mpr
   have hNear := restrict_nearPerfect M hM x _ _ hi hOnly
   let e := deletionEquiv S hx
   change (∀ w, ¬ (restrict M x).Adj (e.symm (e (endpoint S ports x i))) (e.symm w)) ∧ _
@@ -216,7 +215,7 @@ private theorem exists_lift (i : Fin 3) :
   let hp (x : X) : port S base ports x (endpoint S ports x i) (base.mate i x) :=
     ⟨i,rfl,rfl⟩
   exact ⟨lift (base.mate i) (fun x => endpoint S ports x i) hp L,
-    lift_isPerfectMatching _ _ _ _ (fun x => (hLocal x).choose_spec),
+    (lift_isPerfectMatching _ _ _ _).mpr (fun x => (hLocal x).choose_spec),
     fun x => (lift_adj_external _ _ _ _).mpr ⟨rfl,rfl⟩⟩
 
 section Charge
@@ -520,9 +519,12 @@ private theorem cover_le [Fintype X] [Fintype Y] (A B C : (graph S base ports).S
     obtain ⟨j,hj,_⟩ := selected_color B hB x
     obtain ⟨k,hk,_⟩ := selected_color C hC x
     rw [ite_eq_left hx, charged_card_selected hx A B C hi hj hk]
-    exact Petersen.triple_union_le _ _ _
+    rw [Petersen.triple_union_card _ _ _
       (closeFiber_perfect_from_color hx A hA hi) (closeFiber_perfect_from_color hx B hB hj)
-      (closeFiber_perfect_from_color hx C hC hk)
+      (closeFiber_perfect_from_color hx C hC hk)]
+    split
+    · decide
+    · split <;> decide
   · rw [ite_eq_right hx]
     exact charged_card_intact_le hx (fun _ h => cover_subset A B C h)
 

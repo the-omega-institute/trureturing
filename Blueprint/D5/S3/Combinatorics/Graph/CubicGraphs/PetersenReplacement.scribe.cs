@@ -14,7 +14,7 @@ internal sealed class PetersenReplacementDocument : IScribeDocumentDefinition
             Paragraph(Text("Agarský's thesis, §4.1, uses the circular ladder and vertex-deleted Petersen block. Restricting replacements to a single part permits the odd-block count. The denominator and the attaining triple are on the same native graph.")),
             Describe.Lean(DescribeId.Create("card-vertices"), DeclarationHandle.Create(Owner + "card_vertices"),
                 H("Order of a one-part replacement"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For equal part size t and a selected vertices, the replacement has order 2t + 8a. A selected fiber has nine vertices and an intact fiber has one."))),
+                Blocks(Paragraph(Text("For arbitrary finite parts X and Y, the order is card Y + card X + 8a, where a is the number of selected fibers. Selected fibers have nine vertices and the other fibers have one."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exact-ratio"), DeclarationHandle.Create(Owner + "exact_ratio"),
                 H("Maximum coverage of the replacement"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

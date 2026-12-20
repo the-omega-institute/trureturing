@@ -499,8 +499,8 @@ theorem connected_delete_vertex (ht : 4 ≤ t) (he : Even t) (z : Fin t ⊕ Fin 
     exact ⟨x, fun heq => hy (congrArg iso heq), rfl⟩
   exact (iso.induce hbij).connected_iff.mpr (physical_connected_delete_vertex (iso z))
 
-theorem base_adj_iff_unique_external (B : Base (Fin t) (Fin t)) (S : Finset (Fin t))
-    (ports : Fin t → Fin 3 ≃ RootPort) (x y : Fin t) :
+theorem base_adj_iff_unique_external {X Y : Type*} [DecidableEq X]
+    (B : Base X Y) (S : Finset X) (ports : X → Fin 3 ≃ RootPort) (x : X) (y : Y) :
     (baseGraph B).Adj (.inl x) (.inr y) ↔
     ∃! u : Fiber S x,
       (PetersenReplacement.graph S B ports).Adj (.inr ⟨x,u⟩) (.inl y) := by
