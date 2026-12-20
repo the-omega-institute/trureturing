@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Walk.Maps]
    utility: none
-   digest: Prime cyclic covers exclude four-cycles and connect lifts over closed trails. -/
+   digest: Every finite simple graph admits a prime cyclic cover with no four-cycle and connected preimages of connected induced subgraphs containing a nonempty closed trail. -/
 
 import D5.S3.Combinatorics.Graph.CutComplex.CutShelling
 import D5.S3.ConceptDynamics.GraphColoring.GraphCoverDomination

@@ -37,25 +37,44 @@ the graph is $k$-colorable.
 
 ## Route
 
-Use $m=\max(4,c+3)$ and the direct product $K_m\times K_3$.
+Fix $k=3$ and $m=3+c$. The direct product $K_3\times K_m$ and
+its two coordinate colorings occur in the proof of Theorem 4(ii) of
+De Meyer, Legrand-Duchesne, León, Planken and Tamitegama,
+*A Recolouring Version of a Conjecture of Reed*, arXiv:2502.10147v1,
+§3.3. Their frozen-coloring criterion in §1.1 is invariance of the color
+partition under Kempe changes, and §2, Lemma 2.1 uses the connected
+two-color restrictions. Belavadi and Cameron's Lemma 1 applies this
+partition obstruction. Their Lemma 3 and Corollary 1 on page 3 already
+settle zero slack for induced-C₄-free graphs.
+[Theorem 4(ii) proof](https://arxiv.org/html/2502.10147v1#S3.SS3)
+· [Belavadi and Cameron, page 3](https://arxiv.org/pdf/2512.00695v1#page=3)
+· [Library note](../Library/Combinatorics/demeyer2025recolouring.md)
+
+For $m\ge 4$, the base product contains an induced four-cycle formed
+from two distinct rows with two disjoint pairs of columns.
+Use the transposed product $K_m\times K_3$ as the base of the lift.
 Assign opposite signed powers of two to the two orientations of each
 base edge and take a prime cyclic voltage cover. Nonempty closed trails
-have nonzero voltage, so a four-cycle cannot lift from a four-cycle.
-Neighborhood injectivity excludes backtracking in the projection of a
-four-cycle. For each pair of first-coordinate colors, the six-cycle
+have nonzero voltage. Neighborhood injectivity ensures a putative
+lifted four-cycle projects to a nonempty closed trail of zero voltage,
+which is impossible. For each pair of first-coordinate colors, the six-cycle
 in that restriction generates all sheets and makes the lifted restriction
-connected. Finite Kempe swaps therefore preserve the use of all $m$ labels.
-The second-coordinate coloring uses only three labels, and $k=m-c\ge 3$.
+connected. Finite Kempe swaps therefore preserve the color partition
+of the first-coordinate coloring. The second-coordinate coloring is
+embedded in the same palette of size $m$.
 
 ## Falsifier
 
 A swap sequence from the first-coordinate coloring to the second-coordinate
-coloring would violate preservation of surjectivity.
+coloring would preserve equality of the colors of the cover vertices
+$((0,0),0)$ and $((0,1),0)$. Their second-coordinate colors are distinct.
+This obstructs equivalence even when $m=3$.
 
 ## Evidence
 
 The theorem `counterexample` excludes ordinary copies of
-`SimpleGraph.cycleGraph 4` and works for every nonnegative slack.
+`SimpleGraph.cycleGraph 4` and works for every nonnegative slack with
+$k=3$.
 The theorem `result` negates `Claim`, whose forbidden pattern uses
 `SimpleGraph.IsIndContained`.
 [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.md)
@@ -67,5 +86,5 @@ branch is outside this dossier.
 
 ## ASSUMED-UNVERIFIED
 
-Literature priority beyond the preregistration and the scoped forward
-citation search is unverified.
+Literature priority for the four-cycle-free lifting construction beyond
+the cited product and scoped forward citation search is unverified.

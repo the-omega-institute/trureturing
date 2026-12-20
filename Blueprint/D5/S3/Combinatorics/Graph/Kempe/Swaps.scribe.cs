@@ -26,7 +26,8 @@ internal sealed class SwapsDocument : IScribeDocumentDefinition
                 H("Kempe reachability preserves the coloring up to a permutation"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "If each two-color induced subgraph is preconnected, every component chosen " +
+                    "Belavadi and Cameron's Lemma 1 uses the invariant color partition of a " +
+                    "Kempe-frozen coloring. If each two-color induced subgraph is preconnected, every component chosen " +
                     "for a swap contains the entire two-color vertex set. The swap is therefore " +
                     "a global transposition. A permutation of labels preserves the hypothesis " +
                     "by pulling the two chosen labels back through its inverse. Induction on the " +

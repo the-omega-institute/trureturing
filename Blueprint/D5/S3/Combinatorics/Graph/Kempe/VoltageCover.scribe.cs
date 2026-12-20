@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Kempe;
 internal sealed class VoltageCoverDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Prime cyclic covers exclude four-cycles and connect lifts over closed trails.",
+        "Every finite simple graph admits a prime cyclic cover with no four-cycle and connected preimages of connected induced subgraphs containing a nonempty closed trail.",
         H("Prime cyclic voltage covers"),
         Blocks(
             Describe.Lean(DescribeId.Create("exists-prime-cover"),

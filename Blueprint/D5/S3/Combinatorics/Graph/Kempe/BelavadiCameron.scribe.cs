@@ -7,9 +7,11 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/Kempe/BelavadiCameron.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Combinatorics/belavadicameron2025kempe");
+    private static readonly LibraryNoteRef Product =
+        LibraryNoteRef.Create("D5/L/Combinatorics/demeyer2025recolouring");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Belavadi and Cameron's C4-free branch has counterexamples for every palette slack.",
+        "Belavadi and Cameron's C4-free branch has three-colorable counterexamples for every palette slack at k = 3.",
         H("Belavadi–Cameron Question 1 for induced-C₄-free graphs"),
         Blocks(
             Describe.Lean(DescribeId.Create("claim"), DeclarationHandle.Create(Prefix + "Claim"),
@@ -23,29 +25,40 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("counterexample"),
                 DeclarationHandle.Create(Prefix + "counterexample"),
                 H("Three-colorable graphs with separated colorings for arbitrary slack"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source, Product),
                 Blocks(
                     Paragraph(Text(
-                        "For slack c take m = max(4, c + 3) and k = m − c. Start from the direct " +
-                        "product of the complete graphs on m and three vertices. Both coordinates " +
-                        "differ on each edge, so each coordinate gives a proper coloring after " +
-                        "projection from the prime cyclic cover.")),
+                        "Fix k = 3 and take m = 3 + c. De Meyer, Legrand-Duchesne, León, Planken " +
+                        "and Tamitegama use the tensor product K₃ × Kₘ and its two coordinate " +
+                        "colorings in the proof of Theorem 4(ii), §3.3 of arXiv:2502.10147v1. " +
+                        "Their frozen-coloring criterion in §1.1 (also used in §2, Lemma 2.1) " +
+                        "preserves the color partition under Kempe changes. Belavadi and Cameron's " +
+                        "Lemma 1 gives the partition obstruction and their Lemma 3 and Corollary 1 " +
+                        "already settle zero slack for induced-C₄-free graphs. " +
+                        "The present construction uses the product with the " +
+                        "coordinates transposed and pulls its two proper colorings back along a " +
+                        "prime cyclic cover.")),
                     Paragraph(Text(
                         "For first-coordinate labels i and j, the corresponding base subgraph " +
                         "is the six-cycle through (i,0), (j,1), (i,2), (j,0), (i,1), and (j,2). " +
-                        "The prime cover makes its preimage connected. All colorings reachable " +
-                        "from the first-coordinate coloring are global permutations and use all " +
-                        "m labels. The second-coordinate coloring uses only three, so these two " +
-                        "colorings occupy distinct Kempe classes with palette k + c.")),
+                        "The constructed cover makes its preimage connected. All colorings reachable " +
+                        "from the first-coordinate coloring are global permutations of it. " +
+                        "The vertices ((0,0),0) and ((0,1),0) share the first-coordinate color " +
+                        "and have distinct second-coordinate colors even after embedding them " +
+                        "in the larger palette. Hence the two colorings have different partitions " +
+                        "and are Kempe inequivalent for every m ≥ 3.")),
                     Paragraph(Text(
-                        "The cover has no ordinary four-cycle. Any induced copy of C₄ would also " +
-                        "give an ordinary copy."))), DescribeRole.Theorem),
+                        "For m ≥ 4 the base product contains an induced C₄ (two distinct rows " +
+                        "and two disjoint pairs of columns). The prime cyclic lift supplies the " +
+                        "four-cycle exclusion while preserving the frozen partition. Any induced " +
+                        "copy of C₄ would also give an ordinary copy. Literature priority beyond " +
+                        "the cited construction and scoped search is unverified."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Prefix + "result"),
                 H("No uniform palette slack exists for induced-C₄-free graphs"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source, Product),
                 Blocks(Paragraph(Text(
-                    "For the proposed slack, apply the counterexample, widen the three-color " +
-                    "palette to k, and use the two separated colorings to contradict the claimed " +
-                    "single class. This answers the C₄ branch."))),
+                    "For the proposed slack, apply the counterexample with k = 3 and use the two " +
+                    "separated colorings with palette 3 + c to contradict the claimed single class. " +
+                    "This answers the C₄ branch."))),
                 DescribeRole.Theorem))));
 }

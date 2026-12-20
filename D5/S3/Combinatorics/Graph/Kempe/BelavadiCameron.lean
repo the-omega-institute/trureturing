@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-constructive-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.CycleGraph]
    utility: none
-   digest: Belavadi and Cameron's C4-free branch has counterexamples for every palette slack. -/
+   digest: Belavadi and Cameron's C4-free branch has three-colorable counterexamples for every palette slack at k = 3. -/
 
 import D5.S3.Combinatorics.Graph.Kempe.Swaps
 import D5.S3.Combinatorics.Graph.Kempe.VoltageCover
@@ -73,7 +73,7 @@ private theorem no_cycle_copy {V : Type*} {G : SimpleGraph V} (h : HexFour.NoFou
     (f.toHom.map_adj (by decide : (cycleGraph 4).Adj 0 3))
     (f.toHom.map_adj (by decide : (cycleGraph 4).Adj 2 3))
 
-private theorem separated_for_palette (m : ℕ) (hm : 4 ≤ m) :
+private theorem separated_for_palette (m : ℕ) (hm : 3 ≤ m) :
     ∃ (V : Type) (_ : Finite V) (G : SimpleGraph V),
       G.Colorable 3 ∧ ¬ (cycleGraph 4).IsContained G ∧
         ∃ C D : G.Coloring (Fin m), ¬ Equivalent C D := by
@@ -83,7 +83,7 @@ private theorem separated_for_palette (m : ℕ) (hm : 4 ≤ m) :
       (base m).Adj x.1 y.1 := (hcover.2.1 x).1 h
   let C : G.Coloring (Fin m) := Coloring.mk (fun x => x.1.1) (fun h => (project h).1)
   let small : G.Coloring (Fin 3) := Coloring.mk (fun x => x.1.2) (fun h => (project h).2)
-  let D := SimpleGraph.recolorOfEmbedding G (Fin.castLEEmb (by omega : 3 ≤ m)) small
+  let D := SimpleGraph.recolorOfEmbedding G (Fin.castLEEmb hm) small
   refine ⟨_, inferInstance, G, ⟨small⟩, no_cycle_copy hfour, C, D, ?_⟩
   have hconnected (i j : Fin m) (hij : i ≠ j) : (G.induce (twoColors C i j)).Preconnected := by
     change (G.induce (Prod.fst ⁻¹' pairSet i j)).Preconnected
@@ -94,36 +94,25 @@ private theorem separated_for_palette (m : ℕ) (hm : 4 ≤ m) :
       (cycleGraph.isCycle_cycle (n := 3)).isTrail, ?_⟩
     rw [Walk.length_map, cycleGraph.length_cycle]
     decide
-  have hC : Surjective C := fun i => ⟨((i, 0), 0), rfl⟩
-  have hD : ¬ Surjective D := by
-    intro h
-    obtain ⟨v, hv⟩ := h ⟨3, hm⟩
-    have hv' := congrArg Fin.val hv
-    change v.1.2.val = 3 at hv'
-    exact v.1.2.isLt.ne hv'
   intro h
   obtain ⟨σ, hσ⟩ := exists_perm_of_equivalent hconnected h
-  apply hD
-  intro a
-  obtain ⟨v, hv⟩ := hC (σ.symm a)
-  exact ⟨v, by rw [hσ, hv, σ.apply_symm_apply]⟩
+  let i : Fin m := ⟨0, by omega⟩
+  let x : (Fin m × Fin 3) × ZMod p := ((i, 0), 0)
+  let y : (Fin m × Fin 3) × ZMod p := ((i, 1), 0)
+  have hsame : C x = C y := rfl
+  have heq : D x = D y := by rw [hσ, hσ, hsame]
+  have hval := congrArg Fin.val heq
+  change (0 : ℕ) = 1 at hval
+  exact Nat.zero_ne_one hval
 
-/-- Every nonnegative palette slack admits a three-colorable counterexample with
-no four-cycle, even as a subgraph. The two proper colorings use the same palette. -/
+/-- For every nonnegative palette slack and k = 3 there is a three-colorable
+counterexample with no four-cycle, even as a subgraph. Both colorings have
+palette size 3 + c. -/
 theorem counterexample (c : ℕ) :
-    ∃ (k : ℕ) (_ : 3 ≤ k) (V : Type) (_ : Finite V) (G : SimpleGraph V),
+    ∃ (V : Type) (_ : Finite V) (G : SimpleGraph V),
       G.Colorable 3 ∧ ¬ (cycleGraph 4).IsContained G ∧
-        ∃ C D : G.Coloring (Fin (k + c)), ¬ Equivalent C D := by
-  let m := max 4 (c + 3)
-  let k := m - c
-  have hm : m = k + c :=
-    (Nat.sub_add_cancel (le_trans (Nat.le_add_right c 3) (le_max_right _ _))).symm
-  have hk : 3 ≤ k := by
-    have h : c + 3 ≤ m := le_max_right _ _
-    omega
-  refine ⟨k, hk, ?_⟩
-  rw [← hm]
-  exact separated_for_palette m (le_max_left _ _)
+        ∃ C D : G.Coloring (Fin (3 + c)), ¬ Equivalent C D := by
+  exact separated_for_palette (3 + c) (by omega)
 
 /-- The assertion that one palette slack works for every finite induced-C4-free graph. -/
 def Claim : Prop :=
@@ -134,7 +123,7 @@ def Claim : Prop :=
 /-- Belavadi–Cameron Question 1 has a negative answer for induced-C4-free graphs. -/
 theorem result : ¬ Claim := by
   rintro ⟨c, h⟩
-  obtain ⟨k, hk, V, finiteV, G, h3, hfour, C, D, hCD⟩ := counterexample c
-  exact hCD (h k (by omega) V G (h3.mono hk) (fun he => hfour he.isContained) C D)
+  obtain ⟨V, finiteV, G, h3, hfour, C, D, hCD⟩ := counterexample c
+  exact hCD (h 3 (by decide) V G h3 (fun he => hfour he.isContained) C D)
 
 end D5.S3.Combinatorics.Graph.Kempe

@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Kempe/Swaps.exists_perm_of_equivalent
 
 *Commentary.*
 
-If each two-color induced subgraph is preconnected, every component chosen for a swap contains the entire two-color vertex set. The swap is therefore a global transposition. A permutation of labels preserves the hypothesis by pulling the two chosen labels back through its inverse. Induction on the finite swap sequence composes the successive transpositions.
+Belavadi and Cameron's Lemma 1 uses the invariant color partition of a Kempe-frozen coloring. If each two-color induced subgraph is preconnected, every component chosen for a swap contains the entire two-color vertex set. The swap is therefore a global transposition. A permutation of labels preserves the hypothesis by pulling the two chosen labels back through its inverse. Induction on the finite swap sequence composes the successive transpositions.
 
 ## References
 

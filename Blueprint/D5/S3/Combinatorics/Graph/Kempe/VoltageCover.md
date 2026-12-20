@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Prime cyclic covers exclude four-cycles and connect lifts over closed trails.
+Every finite simple graph admits a prime cyclic cover with no four-cycle and connected preimages of connected induced subgraphs containing a nonempty closed trail.
 
 **Theorem 1.1 (A prime-fold cover with connected lifts of cyclic restrictions).**
 
