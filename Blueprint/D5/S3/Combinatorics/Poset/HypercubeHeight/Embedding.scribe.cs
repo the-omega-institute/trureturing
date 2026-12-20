@@ -6,9 +6,9 @@ internal sealed class HypercubeHeightEmbeddingDocument : IScribeDocumentDefiniti
 {
     private const string Owner = "D5/S3/Combinatorics/Poset/HypercubeHeight/Embedding";
     private static readonly LibraryNoteRef HeightSource =
-        LibraryNoteRef.Create("D5/L/Combinatorics/flidr2025optimal");
+        LibraryNoteRef.Create("D5/L/Poset/flidr2025optimal");
     private static readonly LibraryNoteRef DimensionSource =
-        LibraryNoteRef.Create("D5/L/Combinatorics/bastide2025cube");
+        LibraryNoteRef.Create("D5/L/Poset/bastide2025cube");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Owner, "Induced embeddings in finite Boolean lattices", "evidence-not-specified-by-formal-manifest"),
