@@ -18,7 +18,7 @@ For each $n\ge 1$, fix the vertices $0,\ldots,n$ and the root $0$. Give a direct
 
 ## Motivation
 
-Rooted coordinates index tree edges by nonroot vertices. In this question only the parent edges of the positive records are moved. The paper obtains the count using parking functions. Its bonsai decomposition and record code suggest a direct construction on the tree itself. The same construction gives a two-sided inverse and preserves the number of children of each label. [Source note](../Library/TreeRecords/duchilillopuertorosastrandafir2026genesis.md)
+Rooted coordinates index tree edges by nonroot vertices. In this question only the parent edges of the positive records are moved. The paper obtains the count using parking functions. Its bonsai decomposition and record code suggest a direct construction on the tree itself. The same construction gives a two-sided inverse and preserves the number of children of each label. [Source note](../Library/GraphMetrics/duchilillopuertorosastrandafir2026genesis.md)
 
 ## Gap
 
@@ -28,7 +28,7 @@ The source gives the two counts and asks for a direct bijection. The bounded lit
 
 Write the positive records as $r_1<\cdots<r_k=n$ and cut their parent edges. Let $B_i$ be the block rooted at $r_i$ and let $B_0=\{0\}$. Write $D_i=\bigcup_{0\le j<i}B_j$ and let $a_i$ be the old parent of $r_i$. Legal attachments have $a_i\in D_i$. For consecutive records the forbidden ancestor relation holds exactly when $a_{i+1}\in B_i$.
 
-The source condition tightens the permissible choices to $a_{i+1}\in D_i$. The forward map moves the first attachment $0$ to the end. The inverse brings the final $0$ back to the beginning. Each direction fixes the rooted labelled blocks and is legal in its destination class, so the rotations cancel. At labels $1,\ldots,n-1$ the forward parents agree with the paper's record code. [Earlier attachment rule](../Library/TreeRecords/lillorosastrandafir2025recordenumeration.md) · [Record code](https://arxiv.org/html/2601.07938v1#S3.SS1)
+The source condition tightens the permissible choices to $a_{i+1}\in D_i$. The forward map moves the first attachment $0$ to the end. The inverse brings the final $0$ back to the beginning. Each direction fixes the rooted labelled blocks and is legal in its destination class, so the rotations cancel. At labels $1,\ldots,n-1$ the forward parents agree with the paper's record code. [Earlier attachment rule](../Library/GraphMetrics/lillorosastrandafir2025recordenumeration.md) · [Record code](https://arxiv.org/html/2601.07938v1#S3.SS1)
 
 ## Falsifier
 

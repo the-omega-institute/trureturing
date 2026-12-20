@@ -7,9 +7,9 @@ internal sealed class RecordBlocksDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/TreeRecords/RecordBlocks.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/TreeRecords/duchilillopuertorosastrandafir2026genesis");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/duchilillopuertorosastrandafir2026genesis");
     private static readonly LibraryNoteRef Earlier =
-        LibraryNoteRef.Create("D5/L/TreeRecords/lillorosastrandafir2025recordenumeration");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/lillorosastrandafir2025recordenumeration");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The maximum on a parent path identifies its record block. Attachment to earlier blocks reconstructs a rooted tree on the same internal edges.",

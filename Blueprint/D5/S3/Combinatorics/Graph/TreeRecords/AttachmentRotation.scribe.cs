@@ -7,7 +7,7 @@ internal sealed class AttachmentRotationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/TreeRecords/AttachmentRotation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/TreeRecords/duchilillopuertorosastrandafir2026genesis");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/duchilillopuertorosastrandafir2026genesis");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The forward map shifts the parents of the positive records one position to the left and puts the first parent 0 at the end. The inverse shifts right. Both maps retain the same rooted labelled blocks. Internal vertices are fixed by the head permutation, while block heads cycle through 0 and the largest label. The inverse cycles in the opposite direction.",

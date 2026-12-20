@@ -581,3 +581,4 @@ For each label, being a positive record after legal reattachment is equivalent t
 - Truth anchor: `D5/S3/Combinatorics/Graph/TreeRecords/RecordBlocks.reattach_record`
 - Truth anchor: `D5/S3/Combinatorics/Graph/TreeRecords/RecordBlocks.record_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/TreeRecords/RecordBlocks.record_of_block_eq`
+- Dependency: [D5/S3/Combinatorics/Graph/CayleyColoring/RootedCoordinates](../CayleyColoring/RootedCoordinates.md)

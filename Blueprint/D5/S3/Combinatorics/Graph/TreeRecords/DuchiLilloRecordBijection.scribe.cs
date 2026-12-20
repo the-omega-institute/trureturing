@@ -9,7 +9,7 @@ internal sealed class DuchiLilloRecordBijectionDocument : IScribeDocumentDefinit
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/TreeRecords/DuchiLilloRecordBijection.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/TreeRecords/duchilillopuertorosastrandafir2026genesis");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/duchilillopuertorosastrandafir2026genesis");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Connected acyclic simple graphs on the same labels, rooted at 0, give the two classes in the question. Orienting the tree toward 0 makes the attachment rotations available on these classes.",
