@@ -35,9 +35,6 @@ noncomputable def lap {d : ℕ} : Poly d →ₗ[ℝ] Poly d :=
 private theorem lap_apply {d : ℕ} (p : Poly d) : lap p = ∑ i : Fin d, pderiv i (pderiv i p) := by
   simp [lap]
 
-@[simp] lemma lap_C {d : ℕ} (c : ℝ) : lap (C c : Poly d) = 0 := by
-  simp [lap_apply]
-
 @[simp] lemma lap_C_mul {d : ℕ} (c : ℝ) (p : Poly d) : lap (C c * p) = C c * lap p := by
   simp only [C_mul', map_smul]
 

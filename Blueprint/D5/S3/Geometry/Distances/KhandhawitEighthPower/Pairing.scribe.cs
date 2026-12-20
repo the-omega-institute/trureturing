@@ -65,7 +65,7 @@ internal sealed class PairingDocument : IScribeDocumentDefinition
                 H("equality rigidity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Equality forces common positive radius, angular zeros between different indices, distinct directions and unweighted row equations."))),
+                Blocks(Paragraph(Text("Equality forces common positive radius, angular zeros and u i j distinct from one for distinct indices i and j in the index set, and unweighted row equations."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("khandhawit-euclidean-cardinality-rigidity"),
@@ -73,7 +73,7 @@ internal sealed class PairingDocument : IScribeDocumentDefinition
                 H("euclidean cardinality rigidity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For Euclidean unit directions the bound holds, and equality supplies common radius, injectivity on the index set and the unweighted equations at every unit test direction."))),
+                Blocks(Paragraph(Text("For d at least two, a nonempty finite index set, positive radii, Euclidean unit directions and the weighted zonal equations at every unit test direction, the bound holds, and equality supplies common radius, injectivity on the index set and the unweighted equations at every unit test direction."))),
                 DescribeRole.Theorem)),
         []));
 }

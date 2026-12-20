@@ -88,7 +88,7 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/Pairing.equality
 
 *Commentary.*
 
-Equality forces common positive radius, angular zeros between different indices, distinct directions and unweighted row equations.
+Equality forces common positive radius, angular zeros and u i j distinct from one for distinct indices i and j in the index set, and unweighted row equations.
 
 **Theorem 1.8 (euclidean cardinality rigidity).**
 
@@ -100,7 +100,7 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/Pairing.euclidea
 
 *Commentary.*
 
-For Euclidean unit directions the bound holds, and equality supplies common radius, injectivity on the index set and the unweighted equations at every unit test direction.
+For d at least two, a nonempty finite index set, positive radii, Euclidean unit directions and the weighted zonal equations at every unit test direction, the bound holds, and equality supplies common radius, injectivity on the index set and the unweighted equations at every unit test direction.
 
 ## References
 

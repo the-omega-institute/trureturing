@@ -19,8 +19,10 @@ triage: anchor
 
 # Constant distance potentials, cross-polytopes and tight spherical 5-designs
 
-Conjecture 4.3 allows repetitions in the indexed family, assumes a sphere of
-positive radius, and counts points off its center with multiplicity. At p = 4
+Conjecture 4.3 allows repetitions in the indexed family in dimension d ≥ 2.
+It assumes a sphere of positive radius on which the distance potential is
+constant and at least one point off its center. It counts off-center points
+with multiplicity. At p = 4
 the bound is d(d+3)/2. Equality of the total count entails a concentric
 sphere of positive radius and a tight spherical 4-design.
 

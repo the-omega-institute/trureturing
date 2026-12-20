@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.dis
 
 *Commentary.*
 
-The monic expansion holds for every positive real dimension parameter and arbitrary real arguments.
+Sections 1.1–1.2 supply the monic basis and general expansion. The explicit degree-four coefficients give the repository specialization for every positive real dimension parameter and arbitrary real arguments.
 
 **Theorem 1.2 (angular expansion).**
 
@@ -76,33 +76,9 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.une
 
 *Commentary.*
 
-The correction in the paired kernel is strictly positive when the radii differ, both are positive, d is at least two, and the cosine lies in the closed unit interval of absolute value.
+The correction in equation (5) equals twice the sum of the radial gap and the three weighted harmonic gaps. The gap comparisons and scalar discriminant estimate give strict positivity when the symmetrized radii differ. When the symmetrized radii agree but the original radii differ, the harmonic gaps vanish and the radial gap is strictly positive. Both arguments cover positive radii, d at least two, and cosines in [-1, 1]. For distinct positive radii, dividing the correction by the positive radial average minus one gives the normalized expression in equation (6).
 
-**Theorem 1.7 (correction factor).**
-
-Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.correction_factor`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.correction_factor` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For distinct positive radii the correction factors into the radial average minus one and the normalized correction M4.
-
-**Theorem 1.8 (M4 pos).**
-
-Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.M4_pos`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.M4_pos` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The normalized correction M4 is strictly positive on the full unequal-radius domain.
-
-**Theorem 1.9 (W4 normalization).**
+**Theorem 1.7 (W4 normalization).**
 
 Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_normalization`
 
@@ -114,7 +90,7 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_
 
 The symmetrized weighted row kernel equals twice the fourth power of the radius product times the angular square plus correction.
 
-**Theorem 1.10 (W4 pos of ne).**
+**Theorem 1.8 (W4 pos of ne).**
 
 Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_pos_of_ne`
 
@@ -124,9 +100,9 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_
 
 *Commentary.*
 
-Each unequal-radius pair contributes strictly positively.
+Each unequal-radius pair contributes strictly positively by W4_normalization, angular_nonneg and unequal_radius_correction_pos. The positive radial prefactor multiplies the sum of a nonnegative angular kernel and a strictly positive correction.
 
-**Theorem 1.11 (W4 self).**
+**Theorem 1.9 (W4 self).**
 
 Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_self`
 
@@ -138,7 +114,7 @@ Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_
 
 For equal positive radii the paired kernel reduces to twice the eighth power of the radius times the angular kernel.
 
-**Theorem 1.12 (W4 nonneg).**
+**Theorem 1.10 (W4 nonneg).**
 
 Lean statement: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_nonneg`
 
@@ -152,7 +128,6 @@ Every pair of positive radii with a valid cosine contributes nonnegatively.
 
 ## References
 
-- Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.M4_pos`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_nonneg`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_normalization`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.W4_pos_of_ne`
@@ -160,7 +135,6 @@ Every pair of positive radii with a valid cosine contributes nonnegatively.
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.angular_diagonal`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.angular_expansion`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.angular_nonneg`
-- Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.correction_factor`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.distance_expansion`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.tau_ge_one`
 - Truth anchor: `D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.unequal_radius_correction_pos`

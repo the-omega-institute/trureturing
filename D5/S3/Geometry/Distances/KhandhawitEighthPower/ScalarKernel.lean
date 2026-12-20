@@ -461,35 +461,6 @@ theorem unequal_radius_correction_pos {d r s u : ℝ} (hd : 2 ≤ d) (hr : 0 < r
   have := correctionGap_pos hd hr hs hrs hu0 hu1
   positivity
 
-/-- Equation (6) is positive for all distinct positive radii. -/
-def M4 (d r s u : ℝ) : ℝ :=
-  1 + b1 d * ((harmonicAverage1 d r s - 1) / (radialAverage r s - 1)) * H1 u +
-    b2 d * ((harmonicAverage2 d r s - 1) / (radialAverage r s - 1)) * H2 d u +
-    b3 d * ((harmonicAverage3 r s - 1) / (radialAverage r s - 1)) * H3 d u
-
-private theorem radialAverage_sub_one_pos {r s : ℝ} (hr : 0 < r) (hs : 0 < s)
-    (hrs : r ≠ s) : 0 < radialAverage r s - 1 := by
-  have hpow : r ^ 4 ≠ s ^ 4 := by
-    rcases lt_or_gt_of_ne hrs with h | h
-    · exact (pow_lt_pow_left₀ h hr.le (by decide : 4 ≠ 0)).ne
-    · exact (pow_lt_pow_left₀ h hs.le (by decide : 4 ≠ 0)).ne'
-  have hg := gap_pos (show 0 < r ^ 4 by positivity) (show 0 < s ^ 4 by positivity) hpow
-  unfold radialAverage
-  rw [tau_ratio_sub_one (show 0 < r ^ 4 by positivity) (show 0 < s ^ 4 by positivity)]
-  positivity
-
-theorem correction_factor {d r s u : ℝ} (hr : 0 < r) (hs : 0 < s) (hrs : r ≠ s) :
-    correction d r s u = (radialAverage r s - 1) * M4 d r s u := by
-  have ha := radialAverage_sub_one_pos hr hs hrs
-  unfold correction M4
-  field_simp
-
-theorem M4_pos {d r s u : ℝ} (hd : 2 ≤ d) (hr : 0 < r) (hs : 0 < s)
-    (hrs : r ≠ s) (hu0 : -1 ≤ u) (hu1 : u ≤ 1) : 0 < M4 d r s u := by
-  have h := unequal_radius_correction_pos hd hr hs hrs hu0 hu1
-  rw [correction_factor hr hs hrs] at h
-  exact pos_of_mul_pos_right h (radialAverage_sub_one_pos hr hs hrs).le
-
 /-- The row kernel from §1.3 uses radial weights r^4 times G evaluated at tau r. -/
 def f1 (d r : ℝ) : ℝ := r ^ 4 * G1 d (tau r)
 def f2 (d r : ℝ) : ℝ := r ^ 4 * G2 d (tau r)
@@ -540,9 +511,7 @@ theorem W4_normalization {d r s u : ℝ} (hd : 2 ≤ d) (hr : 0 < r) (hs : 0 < s
 theorem W4_pos_of_ne {d r s u : ℝ} (hd : 2 ≤ d) (hr : 0 < r) (hs : 0 < s)
     (hrs : r ≠ s) (hu0 : -1 ≤ u) (hu1 : u ≤ 1) : 0 < W4 d r s u := by
   rw [W4_normalization hd hr hs]
-  have h : 0 < correction d r s u := by
-    rw [correction_factor hr hs hrs]
-    exact mul_pos (radialAverage_sub_one_pos hr hs hrs) (M4_pos hd hr hs hrs hu0 hu1)
+  have h := unequal_radius_correction_pos hd hr hs hrs hu0 hu1
   have hk := angular_nonneg hd u
   positivity
 

@@ -19,7 +19,7 @@ internal sealed class ScalarKernelDocument : IScribeDocumentDefinition
                 H("distance expansion"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The monic expansion holds for every positive real dimension parameter and arbitrary real arguments."))),
+                Blocks(Paragraph(Text("Sections 1.1–1.2 supply the monic basis and general expansion. The explicit degree-four coefficients give the repository specialization for every positive real dimension parameter and arbitrary real arguments."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("khandhawit-angular-expansion"),
@@ -59,23 +59,7 @@ internal sealed class ScalarKernelDocument : IScribeDocumentDefinition
                 H("unequal radius correction pos"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The correction in the paired kernel is strictly positive when the radii differ, both are positive, d is at least two, and the cosine lies in the closed unit interval of absolute value."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("khandhawit-correction-factor"),
-                DeclarationHandle.Create(Prefix + "correction_factor"),
-                H("correction factor"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For distinct positive radii the correction factors into the radial average minus one and the normalized correction M4."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("khandhawit-m4-pos"),
-                DeclarationHandle.Create(Prefix + "M4_pos"),
-                H("M4 pos"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The normalized correction M4 is strictly positive on the full unequal-radius domain."))),
+                Blocks(Paragraph(Text("The correction in equation (5) equals twice the sum of the radial gap and the three weighted harmonic gaps. The gap comparisons and scalar discriminant estimate give strict positivity when the symmetrized radii differ. When the symmetrized radii agree but the original radii differ, the harmonic gaps vanish and the radial gap is strictly positive. Both arguments cover positive radii, d at least two, and cosines in [-1, 1]. For distinct positive radii, dividing the correction by the positive radial average minus one gives the normalized expression in equation (6)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("khandhawit-w4-normalization"),
@@ -91,7 +75,7 @@ internal sealed class ScalarKernelDocument : IScribeDocumentDefinition
                 H("W4 pos of ne"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Each unequal-radius pair contributes strictly positively."))),
+                Blocks(Paragraph(Text("Each unequal-radius pair contributes strictly positively by W4_normalization, angular_nonneg and unequal_radius_correction_pos. The positive radial prefactor multiplies the sum of a nonnegative angular kernel and a strictly positive correction."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("khandhawit-w4-self"),
