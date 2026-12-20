@@ -6,6 +6,7 @@ from collections import defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache
+import hashlib
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -319,34 +320,33 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     if started >= refresh_at:
         since = None
     prefix = "lean-report-unit-v1-" if units else "lean-report-facet-v1-"
-    runtime = os.environ.get("TRURETURING_REPORT_INVENTORY") or _standalone_wave_reader()
-    with subprocess.Popen([runtime, "report-cache-inventory"], stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE, text=True, encoding="utf-8") as child:
-        try:
-            print(json.dumps([units, since]), file=child.stdin, flush=True)
-            for line in child.stdout:
-                reply = json.loads(line)
-                if "page" not in reply:
-                    break
-                path = (f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}"
-                        f"&sort=created_at&direction=desc&per_page=100&page={reply['page']}")
-                print(json.dumps(read_page(path), separators=(",", ":")), file=child.stdin, flush=True)
+    format_name = "raw-unit-tar.gz" if units else "raw-singleton-tar.gz"
+    version = hashlib.sha256((prefix[:-1] + "/" + format_name).encode()).hexdigest()
+    address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
+    page, newest = 1, since
+    updates = {}
+    while True:
+        path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
+        rows = read_page(path)["actions_caches"]
+        if page == 1:
+            newest = rows[0]["created_at"] if rows else ""
+        for row in rows:
+            match = address.fullmatch(row["key"])
+            if (match and row["ref"] == "refs/heads/dev" and row["version"] == version
+                    and row["size_in_bytes"] == int(match[2])):
+                updates.setdefault(match[1], row["key"])
+        if len(rows) < 100 or (since and rows[-1]["created_at"] < since):
+            if len(rows) < 100:
+                # A complete walk also drops evicted addresses. Start the refresh
+                # interval after the last page so slow scans can serve later waves.
+                finished = time.monotonic()
+                refresh_at = finished + min(900, max(300, finished - started))
+                present = updates
             else:
-                raise ValueError("incomplete report cache inventory")
-            child.stdin.close()
-            if (child.stdout.read() or child.wait() or not isinstance(reply.get("complete"), bool)
-                    or not isinstance(reply.get("newest"), str) or not isinstance(reply.get("addresses"), dict)):
-                raise ValueError("invalid report cache inventory")
-        finally:
-            child.kill()
-    if reply["complete"]:
-        finished = time.monotonic()
-        refresh_at = finished + min(900, max(300, finished - started))
-        present = reply["addresses"]
-    else:
-        present.update(reply["addresses"])
-    setattr(remote, state, (refresh_at, reply["newest"], present))
-    return {n: present[key] for n, key in keys.items() if key in present}
+                present.update(updates)
+            setattr(remote, state, (refresh_at, newest, present))
+            return {n: present[key] for n, key in keys.items() if key in present}
+        page += 1
 
 
 @cache
