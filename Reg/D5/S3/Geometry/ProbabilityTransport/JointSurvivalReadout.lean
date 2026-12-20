@@ -70,20 +70,20 @@ private abbrev sameArena : Arena where
     |value P F Δ pos neg ε - value Q G Δ pos neg ε| ≤
       ε / (ε + C) * D + C / (ε + C) * M
 
-private def μ : Measure ℝ := Measure.dirac 1 + Measure.dirac 2
-private def diagonal : Measure (ℝ × ℝ) := Measure.dirac (1, 1) + Measure.dirac (2, 2)
-private def profile (w : ℝ) : ℝ := if w = 2 then 1 else -1
-private def readout (w : ℝ) : ℝ := w - 1
+def μ : Measure ℝ := Measure.dirac 1 + Measure.dirac 2
+def diagonal : Measure (ℝ × ℝ) := Measure.dirac (1, 1) + Measure.dirac (2, 2)
+def profile (w : ℝ) : ℝ := if w = 2 then 1 else -1
+def readout (w : ℝ) : ℝ := w - 1
 private def step (r y : ℝ) : ℝ := if r < y then 1 else 0
 
 local instance : IsFiniteMeasure μ := by unfold μ; infer_instance
 
-private theorem diagonal_coupling : CostTransport.IsCoupling diagonal μ μ := by
+theorem diagonal_coupling : CostTransport.IsCoupling diagonal μ μ := by
   constructor
   · simp [diagonal, μ, Measure.map_add, measurable_fst, Measure.map_dirac']
   · simp [diagonal, μ, Measure.map_add, measurable_snd, Measure.map_dirac']
 
-private theorem μ_pos : ∀ᵐ w ∂μ, 0 < w := by norm_num [μ, ae_add_measure_iff, ae_dirac_eq]
+theorem μ_pos : ∀ᵐ w ∂μ, 0 < w := by norm_num [μ, ae_add_measure_iff, ae_dirac_eq]
 
 private theorem int_μ (f : ℝ → ℝ) : (∫ w, f w ∂μ) = f 1 + f 2 := by
   simp [μ, integral_add_measure, integrable_dirac, integral_dirac]
@@ -91,14 +91,14 @@ private theorem int_μ (f : ℝ → ℝ) : (∫ w, f w ∂μ) = f 1 + f 2 := by
 private theorem prof_meas : Measurable profile :=
   measurable_const.ite (measurableSet_singleton 2) measurable_const
 
-private theorem read_int : Integrable readout μ := by
+theorem read_int : Integrable readout μ := by
   unfold μ
   exact integrable_add_measure.mpr ⟨integrable_dirac enorm_lt_top, integrable_dirac enorm_lt_top⟩
 
 private theorem profile_cap : ∀ᵐ w ∂μ, |profile w| ≤ (1 : ℝ≥0) := by
   norm_num [μ, ae_add_measure_iff, ae_dirac_eq, profile]
 
-private theorem profile_mass : (∫ w, profile w ∂μ) = 0 := by
+theorem profile_mass : (∫ w, profile w ∂μ) = 0 := by
   norm_num [int_μ, profile]
 
 private theorem source_tail (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) (r : ℝ) :
@@ -112,7 +112,7 @@ private theorem source_tail (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) (r :
     simp [step, h0, h1, not_le.mpr h0, hf]
   · by_cases h1 : r < 1 <;> simp [step, h0, h1, le_of_not_gt h0]
 
-private theorem source_norm (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) :
+theorem source_norm (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) :
     tailNorm μ f readout = |f 2| := by
   have he (r : ℝ) : |tail μ f readout r| =
       (Ico (0 : ℝ) 1).indicator (fun _ => |f 2|) r := by
@@ -126,15 +126,15 @@ private theorem target_tail (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) (r :
   change (∫ w, f w * step r 0 ∂μ) = _
   rw [integral_mul_const, hf, zero_mul]
 
-private theorem target_norm (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) :
+theorem target_norm (f : ℝ → ℝ) (hf : (∫ w, f w ∂μ) = 0) :
     tailNorm μ f (fun _ => 0) = 0 := by
   simp only [tailNorm, target_tail f hf, abs_zero, integral_zero]
 
-private theorem survival_cost_zero :
+theorem survival_cost_zero :
     (∫ z, |z.1 - z.2| / max z.1 z.2 ∂diagonal) = 0 := by
   norm_num [diagonal, integral_add_measure, integrable_dirac, integral_dirac]
 
-private theorem source_admissible : profile ∈ admissible μ 1 1 1 1 := by
+theorem source_admissible : profile ∈ admissible μ 1 1 1 1 := by
   refine ⟨⟨prof_meas.aemeasurable, profile_cap, profile_mass, ?_, ?_⟩, ?_⟩
   · norm_num [int_μ, profile]
   · norm_num [int_μ, profile]
