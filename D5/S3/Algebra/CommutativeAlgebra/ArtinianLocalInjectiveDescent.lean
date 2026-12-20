@@ -19,13 +19,18 @@ namespace D5.S3.Algebra.CommutativeAlgebra.ArtinianLocalInjectiveDescent
 
 set_option autoImplicit false
 
-/-- For a faithfully flat algebra of commutative Artinian local rings whose maximal ideal
-is extended from the base, self-injectivity of the algebra implies self-injectivity of the base. -/
+open scoped TensorProduct in
+/-- For a faithfully flat algebra of commutative local rings whose maximal ideal is extended
+from the base, an Artinian self-injective target implies self-injectivity of the base. -/
 theorem injective_of_faithfullyFlat
     {R A : Type*} [CommRing R] [CommRing A] [IsLocalRing R] [IsLocalRing A]
-    [IsArtinianRing R] [IsArtinianRing A] [Algebra R A] [Module.FaithfullyFlat R A]
+    [IsArtinianRing A] [Algebra R A] [Module.FaithfullyFlat R A]
     (hmax : (IsLocalRing.maximalIdeal R).map (algebraMap R A) = IsLocalRing.maximalIdeal A)
     (hinj : Module.Injective A A) : Module.Injective R R := by
+  have hTensor : IsArtinian A (A ⊗[R] R) :=
+    isArtinian_of_linearEquiv (AlgebraTensorModule.rid R A A).symm
+  letI : IsArtinianRing R :=
+    Submodule.IsArtinian.of_isArtinian_tensorProduct_of_faithfullyFlat hTensor
   apply ArtinianLocalSocle.injective_iff_socle_generated.mpr
   intro h hh hAnn z zAnn
   have map_ann (x : R) (hx : ∀ r ∈ IsLocalRing.maximalIdeal R, r * x = 0) :

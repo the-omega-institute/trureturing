@@ -16,11 +16,14 @@ internal sealed class ArtinianLocalInjectiveDescentDocument : IScribeDocumentDef
             H("Descent for Artinian local rings"), StatementSource.WithoutFormula(),
             AssessedProvenance.FromLiterature(StacksSource), Blocks(
                 Paragraph(Text(
-                    "Let R and A be commutative Artinian local rings, with A a faithfully flat " +
-                    "R-algebra. Suppose the extension of the maximal ideal of R equals the " +
-                    "maximal ideal of A. If A is injective as an A-module, then R is injective " +
-                    "as an R-module.")),
+                    "Let R and A be commutative local rings, with A an Artinian ring and a " +
+                    "faithfully flat R-algebra. Suppose the extension of the maximal ideal of R " +
+                    "equals the maximal ideal of A. If A is injective as an A-module, then R " +
+                    "is injective as an R-module.")),
                 Paragraph(Text(
+                    "The right tensor unit equivalence identifies the base change of the regular " +
+                    "R-module with the regular A-module, so the base change is Artinian over A. " +
+                    "Faithfully flat descent of Artinianness gives that R is Artinian. " +
                     "Take a nonzero element h and an arbitrary element z in the socle of R. " +
                     "The images of the elements of the maximal ideal of R annihilate the " +
                     "images of h and z. Hence the extended ideal, which is the maximal ideal " +
@@ -32,8 +35,9 @@ internal sealed class ArtinianLocalInjectiveDescentDocument : IScribeDocumentDef
                     "self-injectivity."))), DescribeRole.Theorem),
             new DocumentBlock.Section(H("Hypothesis boundaries"), Blocks(
                 Paragraph(Text(
-                    "Locality gives the maximal ideals in the statement, and Artinianness " +
-                    "allows the self-injectivity criterion on both rings. The equality of " +
+                    "Locality gives the maximal ideals in the statement. The assumed Artinianness " +
+                    "of A and the descended Artinianness of R allow the self-injectivity " +
+                    "criterion on both rings. The equality of " +
                     "maximal ideals makes the closed fiber a field and is used to lift socle " +
                     "membership in this proof.")),
                 Paragraph(Text(
@@ -57,7 +61,7 @@ internal sealed class ArtinianLocalInjectiveDescentDocument : IScribeDocumentDef
                     "<https://stacks.math.columbia.edu/tag/0BJL>")))),
             new DocumentBlock.Section(H("Application to localization"), Blocks(
                 Paragraph(Text(
-                    "For a map of Artinian localizations, a self-injective target suffices " +
+                    "For a map of localizations at prime ideals, an Artinian self-injective target suffices " +
                     "to deduce self-injectivity of the source once faithful flatness and the " +
                     "maximal-ideal extension equality have been established for that map.")))))));
 }
