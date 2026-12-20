@@ -60,5 +60,8 @@ internal sealed class BelavadiCameronDocument : IScribeDocumentDefinition
                     "For the proposed slack, apply the counterexample with k = 3 and use the two " +
                     "separated colorings with palette 3 + c to contradict the claimed single class. " +
                     "This answers the C₄ branch."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("belavadi-cameron-question-one-induced-c4"),
+                    ResolutionKind.Refuted)))));
 }
