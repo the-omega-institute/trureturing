@@ -68,7 +68,7 @@ noncomputable def audit :
     coordinates := #[0]
     readouts := #[{
       path := #["value"]
-      stateBinder := 1
+      stateBinder := 0
       functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
