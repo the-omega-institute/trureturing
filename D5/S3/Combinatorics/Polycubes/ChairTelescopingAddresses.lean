@@ -500,7 +500,7 @@ private theorem cubeDecode_mem : ∀ (n : ℕ) (path : Digits n),
         exact translate_corner _ _ (by rw [Int.pow_succ']; exact cubeDecode_mem n (Fin.init path))
 
 /-- Every voxel in the cube has a unique word under the telescoping shell rule. -/
-theorem cube_unique_word : ∀ (n : ℕ) (p : Point),
+private theorem cube_unique_word : ∀ (n : ℕ) (p : Point),
     inBox (2 * 2 ^ n) p → ∃! path : Digits n, cubeDecode n path = p
   | 0, p, hp => by
       have hbase : inBox 2 p := hp
@@ -622,14 +622,14 @@ private theorem pack_unpack (payload : BitVec 60) : packPayload (unpackPayload p
 def address (header : BitVec 4) (path : Path) : BitVec 64 :=
   header ++ packPayload path
 
-theorem address_unpack (header : BitVec 4) (path : Path) :
+private theorem address_unpack (header : BitVec 4) (path : Path) :
     (address header path).extractLsb' 60 4 = header ∧
       unpackPayload ((address header path).extractLsb' 0 60) = path := by
   unfold address
   rw [BitVec.extractLsb'_append_eq_left, BitVec.extractLsb'_append_eq_right, unpack_pack]
   exact ⟨rfl, rfl⟩
 
-theorem address_pack (word : BitVec 64) :
+private theorem address_pack (word : BitVec 64) :
     address (word.extractLsb' 60 4) (unpackPayload (word.extractLsb' 0 60)) = word := by
   unfold address
   rw [pack_unpack]
@@ -644,7 +644,7 @@ open Packing (unpackPayload)
 def decodeAddress (word : BitVec 64) : Point :=
   cubeDecode 19 (unpackPayload (word.extractLsb' 0 60))
 
-theorem decodeAddress_mem (word : BitVec 64) : inBox (2 ^ 20) (decodeAddress word) :=
+private theorem decodeAddress_mem (word : BitVec 64) : inBox (2 ^ 20) (decodeAddress word) :=
   cubeDecode_mem 19 (unpackPayload (word.extractLsb' 0 60))
 
 theorem unique_address (header : BitVec 4) (p : Point) (hp : inBox (2 ^ 20) p) :
