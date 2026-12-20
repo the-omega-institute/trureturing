@@ -306,6 +306,16 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
+def inventory_timestamp(value):
+    # The reader orders UTC timestamps lexically. Omit the UTC suffix so
+    # a whole second sorts before its fractions, even at mixed precision.
+    if isinstance(value, str) and value.endswith("Z"):
+        second, _, fraction = value[:-1].partition(".")
+        fraction = fraction.rstrip("0")
+        return f"{second}.{fraction}" if fraction else second
+    return value
+
+
 def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
@@ -323,14 +333,21 @@ def cached_report_addresses(remote, keys, *, units=False, read_page=None):
     with subprocess.Popen([runtime, "report-cache-inventory"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True, encoding="utf-8") as child:
         try:
-            print(json.dumps([units, since]), file=child.stdin, flush=True)
+            print(json.dumps([units, inventory_timestamp(since)]), file=child.stdin, flush=True)
             for line in child.stdout:
                 reply = json.loads(line)
                 if "page" not in reply:
                     break
                 path = (f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}"
                         f"&sort=created_at&direction=desc&per_page=100&page={reply['page']}")
-                print(json.dumps(read_page(path), separators=(",", ":")), file=child.stdin, flush=True)
+                page = read_page(path)
+                if isinstance(page, dict) and isinstance(rows := page.get("actions_caches"), list):
+                    page = dict(page, actions_caches=[
+                        dict(row, created_at=inventory_timestamp(row.get("created_at")))
+                        if isinstance(row, dict) else row
+                        for row in rows
+                    ])
+                print(json.dumps(page, separators=(",", ":")), file=child.stdin, flush=True)
             else:
                 raise ValueError("incomplete report cache inventory")
             child.stdin.close()

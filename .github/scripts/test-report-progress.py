@@ -890,6 +890,39 @@ class ProgressTest(unittest.TestCase):
                 self.assertIs(getattr(self.remote, state), prior)
                 self.assertEqual(prior[2], {"a"*64: "live"})
 
+    def test_non_array_inventory_cannot_replace_the_snapshot(self):
+        for rows in ({}, ""):
+            with self.subTest(rows=rows):
+                prior = (0, "2026-12-14T04:03:48Z", {"a" * 64: "live"})
+                self.remote._report_unit_listing = prior
+                read = Mock(return_value={"total_count": 0, "actions_caches": rows})
+                with self.assertRaisesRegex(ValueError, "incomplete report cache inventory"):
+                    progress.cached_report_addresses(self.remote, {"A": "a" * 64}, units=True, read_page=read)
+                self.assertIs(self.remote._report_unit_listing, prior)
+
+    def test_cache_inventory_orders_whole_and_fractional_seconds(self):
+        for units, kind, archive in ((True, "unit", "raw-unit-tar.gz"),
+                                     (False, "facet", "raw-singleton-tar.gz")):
+            with self.subTest(kind=kind):
+                prefix = f"lean-report-{kind}-v1"
+                version = hashlib.sha256(f"{prefix}/{archive}".encode()).hexdigest()
+                keys = {"newer": "a" * 64, "older": "b" * 64, "same_second": "c" * 64}
+                timestamps = ["2026-12-14T04:03:48.752304Z", "2026-12-14T04:03:48Z",
+                              "2026-12-14T04:03:48.000Z"]
+                rows = [
+                    dict(id=index, created_at=timestamp, ref="refs/heads/dev",
+                         key=f"{prefix}-{identity}-{'d' * 64}-123-{'e' * 40}",
+                         version=version, size_in_bytes=123)
+                    for index, (identity, timestamp) in enumerate(zip(keys.values(), timestamps, strict=True), 1)
+                ]
+                remote = Mock(spec=["api"])
+                remote.api.return_value = dict(total_count=len(rows), actions_caches=rows)
+                expected = {name: row["key"] for name, row in zip(keys, rows, strict=True)}
+                self.assertEqual(progress.cached_report_addresses(remote, keys, units=units), expected)
+                self.assertEqual(progress.cached_report_addresses(remote, keys, units=units), expected)
+                self.assertEqual(remote.api.call_count, 2)
+                self.assertEqual([row["created_at"] for row in rows], timestamps)
+
     def test_slow_catalog_refresh_reuses_complete_snapshot_and_reconciles_evictions(self):
         keys = {str(i): f"{i:064x}" for i in range(702)}
         version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
