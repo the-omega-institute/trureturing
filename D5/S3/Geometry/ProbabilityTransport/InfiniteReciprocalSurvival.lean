@@ -16,7 +16,7 @@ open scoped ENNReal
 open CostTransport.ReciprocalMomentCorrection (quantile_mem)
 open CostTransport.OneSidedSurvivalCorrection (quantile_tail_bounds)
 
-private noncomputable def weighted (P : Measure ℝ) (h : ℝ → ℝ) : Measure ℝ :=
+noncomputable def weighted (P : Measure ℝ) (h : ℝ → ℝ) : Measure ℝ :=
   P.withDensity fun w => ENNReal.ofReal (h w / w)
 
 private theorem finite_weighted_tail (P : Measure ℝ) (h : ℝ → ℝ)
@@ -105,7 +105,7 @@ private theorem bounded_first_moment (ρ : Measure ℝ) [IsFiniteMeasure ρ] {c 
   Integrable.of_bound aestronglyMeasurable_id c
     (hρ.mono fun _ hw => (Real.norm_of_nonneg hw.1.le).trans_le hw.2)
 
-private theorem interior_weighted_quantile
+theorem interior_weighted_quantile
     (ρ : Measure ℝ) [IsFiniteMeasure ρ] {c b : ℝ}
     (hρ : ∀ᵐ w ∂ρ, 0 < w ∧ w ≤ c)
     (hb : 0 < b) (hbt : b < ρ.real univ) :
@@ -242,7 +242,7 @@ open CostTransport.ReciprocalMomentCorrection (correction)
 open CostTransport.SignedSurvivalUniform (correction_le_at_cutoff correction_zero_tail)
 open CostTransport.SeparatedSurvivalResidual (residual_affine)
 
-private theorem weighted_correction_eq (P : Measure ℝ) (h : ℝ → ℝ)
+theorem weighted_correction_eq (P : Measure ℝ) (h : ℝ → ℝ)
     (hh : Measurable h) (hP : ∀ᵐ w ∂P, 0 < w ∧ 0 ≤ h w) (t : ℝ) :
     (weighted P h).stopLoss t = correction P h t := by
   unfold weighted Measure.stopLoss correction

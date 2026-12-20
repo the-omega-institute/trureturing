@@ -22,7 +22,7 @@ private theorem kernel_bounds {w t : ℝ} (hw : 0 < w) (ht : 0 ≤ t) :
     0 ≤ max (1 - t / w) 0 ∧ max (1 - t / w) 0 ≤ 1 :=
   ⟨le_max_right _ _, max_le (by linarith [div_nonneg ht hw.le]) zero_le_one⟩
 
-private theorem weighted_kernel_integrable (μ : Measure ℝ) (h : ℝ → ℝ)
+theorem weighted_kernel_integrable (μ : Measure ℝ) (h : ℝ → ℝ)
     (hi : Integrable h μ) (hpos : ∀ᵐ w ∂μ, 0 < w) {t : ℝ} (ht : 0 ≤ t) :
     Integrable (fun w => h w * max (1 - t / w) 0) μ := by
   refine hi.mul_bdd (c := (1 : ℝ))
