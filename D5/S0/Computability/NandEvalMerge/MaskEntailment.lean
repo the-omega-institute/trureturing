@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Two class words agree outside the conflict mask exactly when every valuation consistent with the cone gives their classes the same value, and the single-write evaluation succeeds exactly when the conflict mask stays empty. -/
+   digest: Two class words agree outside the conflict mask exactly when every valuation consistent with the cone gives their classes the same value, and the single-write evaluation succeeds exactly when the conflict mask stays empty; both rest on a general invariant of the seeded cone evaluation. -/
 
 import D5.S0.Computability.NandEvalMerge.Kernel
 
@@ -30,6 +30,11 @@ being bit `m` of its word. Conversely, a consistent valuation spells a row `m` o
 classes; bit `m` of every class word is then the value of its class, and bit `m` of the mask
 is zero, because the cone gates are evaluated bit by bit and two words written to one
 class agree at row `m`.
+
+Both directions rest on `seeded_cone_invariant`: any relation between class keys and
+words that holds for the seeded words and is preserved by the cone gates holds for every
+final class word, and the mask stays zero at every lane where two related words of one key
+must agree.
 
 `strict_iff_empty_mask` says that the single-write evaluation of a cone succeeds exactly
 when the conflict-mask evaluation from an empty mask succeeds with an empty mask, and then
@@ -153,74 +158,105 @@ private theorem mval_bit (S : Nat → Bool) : ∀ (rs : List Nat) (k : Nat) (hk 
       simp only [mval, this, List.getElem_cons_succ]
       exact ih k (by simp at hk; omega)
 
-/-! ## From a consistent valuation to a row -/
+/-! ## An invariant along the cone -/
 
-/-- Bit `m` of every class word is the value `β` gives its class. -/
-private def RowOk (β : Nat → Bool) (m : Nat) (σ : Sigma) : Prop :=
-  ∀ x w, σ.get x = some w → w.getLsbD m = β x
+/-- Every class word satisfies `Q`. -/
+private def Inv (Q : Nat → Word → Prop) (σ : Sigma) : Prop :=
+  ∀ x w, σ.get x = some w → Q x w
 
-private theorem RowOk.set {β : Nat → Bool} {m : Nat} {σ : Sigma} (hR : RowOk β m σ)
-    {x : Nat} {w : Word} (hw : w.getLsbD m = β x) : RowOk β m (σ.set x w) := by
+private theorem Inv.set {Q : Nat → Word → Prop} {σ : Sigma} (hI : Inv Q σ)
+    {x : Nat} {w : Word} (hw : Q x w) : Inv Q (σ.set x w) := by
   intro y v hy
   rw [get_set] at hy
   split at hy
   · rename_i h; cases hy; subst h; exact hw
-  · exact hR y v hy
+  · exact hI y v hy
 
-private theorem row_seed (β : Nat → Bool) (m : Nat) :
-    ∀ (rs : List Nat) (j : Nat) (σ : Sigma), RowOk β m σ →
-      (∀ (k : Nat) (hk : k < rs.length), (basis (j + k)).getLsbD m = β rs[k]) →
-      RowOk β m (seed rs j σ) := by
+private theorem inv_seed (Q : Nat → Word → Prop) :
+    ∀ (rs : List Nat) (j : Nat) (σ : Sigma), Inv Q σ →
+      (∀ (k : Nat) (hk : k < rs.length), Q rs[k] (basis (j + k))) → Inv Q (seed rs j σ) := by
   intro rs
   induction rs with
-  | nil => intro j σ hR _; exact hR
+  | nil => intro j σ hI _; exact hI
   | cons r rs ih =>
-    intro j σ hR hb
+    intro j σ hI hb
     simp only [seed]
     apply ih
     · have h0 := hb 0 (by simp)
       rw [Nat.add_zero, List.getElem_cons_zero] at h0
-      exact hR.set h0
+      exact hI.set h0
     · intro k hk
       have := hb (k + 1) (by simp; omega)
       simpa [Nat.add_assoc, Nat.add_comm 1 k] using this
 
-private theorem row_cone {s : State} {strict : Bool} {β : Nat → Bool} {m : Nat} (hm : m < 64) :
-    ∀ (gs : List Nat), (∀ g ∈ gs, ∀ a b, s.defs.get g = some (.nand a b) →
-        β (s.find g) = !(β (s.find a) && β (s.find b))) →
+private theorem inv_cone {s : State} {strict : Bool} (Q : Nat → Word → Prop) (L : Nat → Prop)
+    (hlane : ∀ x w w', Q x w → Q x w' → ∀ m, L m → w.getLsbD m = w'.getLsbD m) :
+    ∀ (gs : List Nat), (∀ g ∈ gs, ∀ a b wa wb, s.defs.get g = some (.nand a b) →
+        Q (s.find a) wa → Q (s.find b) wb → Q (s.find g) (~~~(wa &&& wb))) →
       ∀ (σ : Sigma) (d : Word) (σ' : Sigma) (d' : Word),
-      evalCone s strict gs σ d = some (σ', d') → RowOk β m σ → d.getLsbD m = false →
-      RowOk β m σ' ∧ d'.getLsbD m = false := by
+      evalCone s strict gs σ d = some (σ', d') → Inv Q σ → (∀ m, L m → d.getLsbD m = false) →
+      Inv Q σ' ∧ ∀ m, L m → d'.getLsbD m = false := by
   intro gs
   induction gs with
   | nil =>
-    intro _ σ d σ' d' h hR hd
+    intro _ σ d σ' d' h hI hd
     simp only [evalCone] at h
-    cases h; exact ⟨hR, hd⟩
+    cases h; exact ⟨hI, hd⟩
   | cons g gs ih =>
-    intro hβ σ d σ' d' h hR hd
-    have hβ' := fun g' hg' => hβ g' (List.mem_cons_of_mem _ hg')
+    intro hgate σ d σ' d' h hI hd
+    have hgate' := fun g' hg' => hgate g' (List.mem_cons_of_mem _ hg')
     simp only [evalCone] at h
     split at h
     · rename_i a b hg
       split at h
       · rename_i wa wb ha hb
-        have hw : (~~~(wa &&& wb)).getLsbD m = β (s.find g) := by
-          rw [hβ g List.mem_cons_self a b hg, ← hR _ _ ha, ← hR _ _ hb]
-          simp [hm]
+        have hw := hgate g List.mem_cons_self a b wa wb hg (hI _ _ ha) (hI _ _ hb)
         generalize ~~~(wa &&& wb) = w at h hw
         split at h
-        · exact ih hβ' _ _ _ _ h (hR.set hw) hd
+        · exact ih hgate' _ _ _ _ h (hI.set hw) hd
         · rename_i old hold
-          have hold' := hR _ _ hold
+          have hold' := hI _ _ hold
           split at h
-          · exact ih hβ' _ _ _ _ h hR hd
+          · exact ih hgate' _ _ _ _ h hI hd
           · split at h
             · cases h
-            · apply ih hβ' _ _ _ _ h hR
-              simp [hd, hold', hw]
+            · apply ih hgate' _ _ _ _ h hI
+              intro m hm
+              simp [hd m hm, hlane _ _ _ hold' hw m hm]
       · cases h
     · cases h
+
+/-- An invariant of the seeded cone evaluation, under either rule. Let `Q` be a relation
+between class keys and words that holds for the classes of the constants with the
+all-zero and the all-ones word, for the class of the `k`-th cut wire with the `k`-th
+basis word, and is preserved by every cone gate. Let every two words related to one key
+agree at every lane in `L`. Then every class word of the result is related to its key,
+and the mask is zero at every lane in `L`. -/
+theorem seeded_cone_invariant {s : State} {strict : Bool} {cut cone : List Nat} {σ : Sigma}
+    {d : Word} (Q : Nat → Word → Prop) (L : Nat → Prop)
+    (h0 : Q (s.find 0) 0#64) (h1 : Q (s.find 1) (BitVec.allOnes 64))
+    (hcut : ∀ (k : Nat) (hk : k < cut.length), Q (s.find cut[k]) (basis k))
+    (hgate : ∀ g ∈ cone, ∀ a b wa wb, s.defs.get g = some (.nand a b) →
+      Q (s.find a) wa → Q (s.find b) wb → Q (s.find g) (~~~(wa &&& wb)))
+    (hlane : ∀ x w w', Q x w → Q x w' → ∀ m, L m → w.getLsbD m = w'.getLsbD m)
+    (hc : evalCone s strict cone (seed (cut.map s.find) 0
+      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) 0#64 = some (σ, d)) :
+    (∀ x w, σ.get x = some w → Q x w) ∧ ∀ m, L m → d.getLsbD m = false := by
+  have hseed : Inv Q (seed (cut.map s.find) 0
+      ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) := by
+    apply inv_seed
+    · intro z w hz
+      rw [get_set, get_set] at hz
+      split at hz
+      · rename_i e; cases hz; subst e; exact h1
+      · split at hz
+        · rename_i e; cases hz; subst e; exact h0
+        · cases hz
+    · intro k hk
+      rw [Nat.zero_add, List.getElem_map]
+      exact hcut k (by simpa using hk)
+  exact inv_cone Q L hlane cone hgate _ _ σ d hc hseed (by simp)
+
 
 /-! ## From a row outside the mask to a consistent valuation -/
 
@@ -337,22 +373,17 @@ theorem mask_entailment {s : State} {cut cone : List Nat} {σ : Sigma} {d : Word
         Nat.pow_le_pow_right (by decide) (by simp [reps]; omega)
       have : (2 : Nat) ^ 6 = 64 := rfl
       omega
-    have hseed : RowOk β m (seed reps 0
-        ((Tree.leaf.set (s.find 0) 0#64).set (s.find 1) (BitVec.allOnes 64))) := by
-      apply row_seed
-      · intro z w hz'
-        rw [get_set, get_set] at hz'
-        split at hz'
-        · rename_i e; cases hz'; subst e
-          rw [hb1, BitVec.getLsbD_allOnes]; exact decide_eq_true hm
-        · split at hz'
-          · rename_i e; cases hz'; subst e; simp [hb0]
-          · cases hz'
-      · intro k hk
-        have hk6 : k < 6 := by simp [reps] at hk; omega
-        rw [Nat.zero_add, basis_bit k m hk6 hm]
-        exact mval_bit β reps k hk
-    obtain ⟨hrow, hdm⟩ := row_cone hm cone hbg _ _ σ d hc hseed (by simp)
+    obtain ⟨hrow, hdm⟩ := seeded_cone_invariant (fun z w => w.getLsbD m = β z) (· = m)
+      (by simp [hb0]) (by rw [hb1, BitVec.getLsbD_allOnes]; exact decide_eq_true hm)
+      (fun k hk => by
+        rw [basis_bit k m (by omega) hm]
+        have := mval_bit β reps k (by simpa [reps] using hk)
+        simpa [reps] using this)
+      (fun g hg a b wa wb hdef ha hb => by
+        show _ = _
+        rw [hbg g hg a b hdef, ← ha, ← hb]; simp [hm])
+      (fun _ _ _ h h' n hn => by subst hn; rw [h, h']) hc
+    have hdm := hdm m rfl
     have hbx := hrow x wx hx
     have hby := hrow y wy hy
     have hb := congrArg (fun z : Word => z.getLsbD m) hz

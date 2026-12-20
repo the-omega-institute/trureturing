@@ -20,6 +20,21 @@ internal sealed class MaskEntailmentDocument : IScribeDocumentDefinition
                 + "word whose bit m is bit k of m. The conflict-mask evaluation of the cone from sigma0 and "
                 + "the empty mask returns class words sigma and a mask d.")),
             Describe.Lean(
+                DescribeId.Create("nand-eval-merge-seeded-cone-invariant"),
+                DeclarationHandle.Create(Module + ".seeded_cone_invariant"),
+                H("An invariant of the seeded cone evaluation"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Let Q relate class keys to words and let L be a set of lanes. Suppose Q "
+                    + "holds for the class of 0 with the all-zero word, for the class of 1 with the all-ones "
+                    + "word and for the class of the k-th cut wire with the k-th basis word, that every cone "
+                    + "gate NAND(a,b) relates its class to the NAND of two words related to the classes of a "
+                    + "and b, and that two words related to one key agree at every lane in L. If the cone "
+                    + "evaluation from sigma0 returns sigma and d under either rule, then every word of sigma "
+                    + "is related to its key and d is zero at every lane in L. A class word is written once "
+                    + "and never changed, and a conflict adds only the bits where two related words differ."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("nand-eval-merge-mask-entailment"),
                 DeclarationHandle.Create(Module + ".mask_entailment"),
                 H("The verdict outside the mask is consistent entailment"),
@@ -40,7 +55,7 @@ internal sealed class MaskEntailmentDocument : IScribeDocumentDefinition
                     Paragraph(Text("From a valuation to a row: a consistent valuation beta spells a row m on the "
                         + "cut classes, and m is below 64 because the cut has at most six wires. Along the cone, "
                         + "bit m of every class word equals beta of its class and bit m of the mask stays zero, "
-                        + "because a word written to an occupied class agrees with the old word at row m. Hence "
+                        + "by the invariant above for the relation bit m of w = beta(x) and the single lane m. Hence "
                         + "wx and wy agree at row m, and that row is outside d.")),
                     Paragraph(Text("No hypothesis can be dropped; the module checks one example for each. With "
                         + "seven cut wires the seventh cut class receives the zero word, like the class of 0, "
