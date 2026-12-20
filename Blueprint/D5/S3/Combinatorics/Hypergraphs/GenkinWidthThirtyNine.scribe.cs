@@ -6,7 +6,7 @@ internal sealed class GenkinWidthThirtyNineDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Hypergraphs/GenkinWidthThirtyNine.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/genkin2026boxfree");
+        LibraryNoteRef.Create("D5/L/SetFamilies/genkin2026boxfree");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every binary coloring of the 3 × 39 × 41 grid contains a monochromatic box.",
