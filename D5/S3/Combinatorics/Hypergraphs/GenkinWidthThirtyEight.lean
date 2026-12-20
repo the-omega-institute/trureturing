@@ -8,6 +8,7 @@
 
 module
 
+import D5.S3.Combinatorics.Hypergraphs.GenkinWidthThirtyNine
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Pigeonhole
@@ -32,17 +33,6 @@ namespace D5.S3.Combinatorics.Hypergraphs.GenkinWidthThirtyEight
         color (r, w, i) = b ∧ color (s, w, i) = b ∧
         color (r, v, j) = b ∧ color (s, v, j) = b ∧
         color (r, w, j) = b ∧ color (s, w, j) = b
-
--- The cyclic pairs (0,1), (1,2), (2,0) index the three unordered row pairs.
-private theorem exists_label (f : Fin 3 → Bool) :
-    ∃ a : Fin 3 × Bool, f a.1 = a.2 ∧ f (a.1 + 1) = a.2 := by
-  by_cases h01 : f 0 = f 1
-  · exact ⟨(0, f 0), rfl, h01.symm⟩
-  by_cases h12 : f 1 = f 2
-  · exact ⟨(1, f 1), rfl, h12.symm⟩
-  have h20 : f 2 = f 0 := by
-    cases h0 : f 0 <;> cases h1 : f 1 <;> cases h2 : f 2 <;> simp_all
-  exact ⟨(2, f 2), rfl, h20.symm⟩
 
 -- Evaluate Genkin's layer bound using the quotient and remainder of 38 by 6.
 example :
@@ -399,9 +389,9 @@ public theorem result : ¬ claim := by
   classical
   rintro ⟨color, hfree⟩
   let label (p : Fin 41 × Fin 38) : Fin 3 × Bool :=
-    Classical.choose (exists_label (fun r => color (r, p.2, p.1)))
+    Classical.choose (GenkinWidthThirtyNine.exists_label (fun r => color (r, p.2, p.1)))
   have hlabel (i : Fin 41) (v : Fin 38) :=
-    Classical.choose_spec (exists_label (fun r => color (r, v, i)))
+    Classical.choose_spec (GenkinWidthThirtyNine.exists_label (fun r => color (r, v, i)))
   obtain ⟨a, ha⟩ := Fintype.exists_lt_card_fiber_of_mul_lt_card label (n := 259) (by simp)
   let block (i : Fin 41) : Finset (Fin 38) := univ.filter fun v => label (i, v) = a
   have hcount : (univ.filter fun p => label p = a).card = ∑ i, (block i).card := by
