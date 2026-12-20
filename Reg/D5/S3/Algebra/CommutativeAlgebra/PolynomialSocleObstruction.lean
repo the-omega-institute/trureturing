@@ -69,21 +69,20 @@ private def coeffRejected : Realization coeffSignature.{u} :=
 private abbrev coeffArena : Arena where
   signature := coeffSignature.{u}
   Law R := ∀ {B : Type u} [inst : CommRing B] [IsNoetherianRing B]
-    {J : Ideal B[X]} {m : Ideal B} [m.IsMaximal] (_hrad : J.radical = m.map C)
+    {J : Ideal B[X]} {m : Ideal B}
     {d : ℕ} (_hd : 0 < d) (_hmin : ∀ g ∈ J, g.natDegree < d → g = 0)
     {f : B[X]} (_hf : f ∈ J) (_hdeg : f.natDegree ≤ d)
     {h : B} (_hne : h ≠ 0) (_hcoeff : R.readout () ⟨B, inst, d⟩ f = h)
     (_hann : ∀ a ∈ m, a * h = 0)
     (_hspan : ∀ z : B, (∀ a ∈ m, a * z = 0) → ∃ b : B, b * h = z),
-    ∃ P : Ideal B[X], IsAssociatedPrime P (B[X] ⧸ J) ∧ J.radical < P
+    ∃ P : Ideal B[X], IsAssociatedPrime P (B[X] ⧸ J) ∧ m.map C < P
 
 private theorem coeff_rejected : ¬ coeffArena.{u}.Law coeffRejected := by
   intro law
-  obtain ⟨P, hP, hlt⟩ := law (B := TestField.{u}) (J := ⊥)
-    (m := IsLocalRing.maximalIdeal TestField.{u}) radical_bot_polynomial
+  obtain ⟨P, hP, hlt⟩ := law (B := TestField.{u}) (J := ⊥) (m := ⊥)
     (d := 1) Nat.one_pos (no_low_degree_bot 1)
     (f := 0) (by simp) (by simp) (h := 1) one_ne_zero rfl
-    (by simp [IsLocalRing.maximalIdeal_eq_bot])
+    (by simp)
     (fun z _ => ⟨z, mul_one z⟩)
   rw [associated_bot_quotient P hP] at hlt
   exact hlt.not_ge bot_le
@@ -94,16 +93,16 @@ private theorem coeff_dependence : ObservationalDependence coeffSignature.{u} co
   change (0 : TestField.{u}[X]).coeff 1 ≠ (X : TestField.{u}[X]).coeff 1
   simp
 
-def coeffSource : Registration coeffArena.{u} (type_of% @exists_embedded_associatedPrime.{u}) where
+def coeffSource : Registration coeffArena.{u} (type_of% @exists_associatedPrime_gt_map_C.{u}) where
   actual := coeffActual
   bridge := Iff.rfl
-  variation := ⟨exists_embedded_associatedPrime, coeffRejected, coeff_rejected⟩
+  variation := ⟨exists_associatedPrime_gt_map_C, coeffRejected, coeff_rejected⟩
   sensitivity := sensitivity coeffArena.Law coeffActual coeffRejected coeff_rejected
   dependence := coeff_dependence
 
-def embeddedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@exists_embedded_associatedPrime.{u}) (Realization coeffSignature.{u}) Unit Unit where
-  unitName := `D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction.exists_embedded_associatedPrime.audit
+def associatedPrimeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@exists_associatedPrime_gt_map_C.{u}) (Realization coeffSignature.{u}) Unit Unit where
+  unitName := `D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction.exists_associatedPrime_gt_map_C.audit
   realizationName := `Reg.D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction.coeffSource
   realizationSource := none
   generated := false
@@ -122,11 +121,11 @@ def embeddedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction
     definition := none
-    coordinates := #[0, 7]
+    coordinates := #[0, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
-      stateBinder := 10
+        "body", "body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

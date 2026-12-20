@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A socle coefficient at the least positive degree forces an embedded prime. -/
+   digest: A socle coefficient at the least positive degree forces an associated prime above the extended ideal. -/
 
 module
 
@@ -69,16 +69,16 @@ private theorem monic_factor_of_socle_coefficient
   congr 1
   exact Finset.sum_congr rfl fun i _ => by rw [monomial_mul_C, hb i]
 
-/-- A nonzero socle leading coefficient at the least positive degree forces an associated
-prime strictly above the radical when that coefficient generates the socle. -/
-theorem exists_embedded_associatedPrime [IsNoetherianRing B]
-    {J : Ideal B[X]} {m : Ideal B} [m.IsMaximal] (hrad : J.radical = m.map C)
+/-- A nonzero leading coefficient at the least positive degree forces an associated prime
+strictly above `m.map C` when it generates the submodule annihilated by `m`. -/
+theorem exists_associatedPrime_gt_map_C [IsNoetherianRing B]
+    {J : Ideal B[X]} {m : Ideal B}
     {d : ℕ} (hd : 0 < d) (hmin : ∀ g ∈ J, g.natDegree < d → g = 0)
     {f : B[X]} (hf : f ∈ J) (hdeg : f.natDegree ≤ d)
     {h : B} (hne : h ≠ 0) (hcoeff : f.coeff d = h)
     (hann : ∀ a ∈ m, a * h = 0)
     (hspan : ∀ z : B, (∀ a ∈ m, a * z = 0) → ∃ b : B, b * h = z) :
-    ∃ P : Ideal B[X], IsAssociatedPrime P (B[X] ⧸ J) ∧ J.radical < P := by
+    ∃ P : Ideal B[X], IsAssociatedPrime P (B[X] ⧸ J) ∧ m.map C < P := by
   obtain ⟨F, hF, hfactor⟩ := monic_factor_of_socle_coefficient hmin hf hdeg hne hcoeff hann hspan
   let x : B[X] ⧸ J := Ideal.Quotient.mk J (C h)
   have hx : x ≠ 0 := by
@@ -92,13 +92,18 @@ theorem exists_embedded_associatedPrime [IsNoetherianRing B]
     change Ideal.Quotient.mk J _ * Ideal.Quotient.mk J (C h) = 0
     rw [← map_mul, hfactor]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hf
-  have hJP : J ≤ P := by
-    simpa only [Submodule.annihilator_top, Ideal.annihilator_quotient] using hP.annihilator_le
-  refine ⟨P, hP, lt_of_le_of_ne (hP.isPrime.radical_le_iff.mpr hJP) ?_⟩
+  have hmP : m.map C ≤ P := by
+    refine (Ideal.map_le_iff_le_comap).2 ?_
+    intro a ha
+    apply hannP
+    rw [Submodule.mem_colon_singleton, Submodule.mem_bot]
+    change Ideal.Quotient.mk J (C a) * Ideal.Quotient.mk J (C h) = 0
+    rw [← map_mul, ← C_mul, hann a ha, map_zero, map_zero]
+  refine ⟨P, hP, lt_of_le_of_ne hmP ?_⟩
   intro heq
-  have hFm : F ∈ m.map C := by rwa [← hrad, heq]
+  have hFm : F ∈ m.map C := heq ▸ hFP
   have hone : (1 : B) ∈ m := hF.coeff_natDegree ▸ Ideal.mem_map_C_iff.mp hFm F.natDegree
-  exact (inferInstance : m.IsMaximal).ne_top (m.eq_top_iff_one.mpr hone)
+  exact hne (by simpa only [one_mul] using hann 1 hone)
 
 /-- For an Artinian local coefficient ring with simple socle, absence of embedded primes
 forces an ideal of liftable degree-`d` coefficients to vanish. -/
@@ -133,7 +138,8 @@ theorem coefficientIdeal_eq_bot_of_unmixed [IsArtinianRing B] [IsLocalRing B]
     exact hmul
   obtain ⟨f, hf, hdeg, hcoeff⟩ := hlift h (Ideal.mul_le_right hh)
   obtain ⟨P, hP, hlt⟩ :=
-    exists_embedded_associatedPrime hrad hd hmin hf hdeg hne hcoeff hann (hsimple h hne hann)
+    exists_associatedPrime_gt_map_C hd hmin hf hdeg hne hcoeff hann (hsimple h hne hann)
+  rw [← hrad] at hlt
   have hprime : J.radical.IsPrime := hrad ▸ (inferInstance : (m.map C).IsPrime)
   exact hlt.not_ge ((hunmixed P hP).2 ⟨hprime, Ideal.le_radical⟩ hlt.le)
 
