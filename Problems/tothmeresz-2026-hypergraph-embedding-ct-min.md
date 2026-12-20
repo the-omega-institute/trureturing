@@ -64,6 +64,8 @@ proved in the paper apply independently of that equality.
 
 ## ASSUMED-UNVERIFIED
 
-The literature search covers the cited journal article, its arXiv precursor,
-and the indexed citing works available during screening. Publication priority
-and minimality of the five-hyperedge witness remain unverified.
+The literature review covered the cited journal article and arXiv:2310.20639v2.
+Crossref and OpenAlex each recorded a citing-work count of zero for DOI
+10.37236/13306. The OpenAlex citing-work listing query returned HTTP 429.
+Publication priority and minimality of the five-hyperedge witness remain
+unverified.
