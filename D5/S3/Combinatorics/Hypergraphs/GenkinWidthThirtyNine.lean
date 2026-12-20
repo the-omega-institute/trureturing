@@ -34,7 +34,7 @@ namespace D5.S3.Combinatorics.Hypergraphs.GenkinWidthThirtyNine
         color (r, w, j) = b ∧ color (s, w, j) = b
 
 -- The cyclic pairs (0,1), (1,2), (2,0) index the three unordered row pairs.
-private theorem exists_label (f : Fin 3 → Bool) :
+public theorem exists_label (f : Fin 3 → Bool) :
     ∃ a : Fin 3 × Bool, f a.1 = a.2 ∧ f (a.1 + 1) = a.2 := by
   by_cases h01 : f 0 = f 1
   · exact ⟨(0, f 0), rfl, h01.symm⟩
