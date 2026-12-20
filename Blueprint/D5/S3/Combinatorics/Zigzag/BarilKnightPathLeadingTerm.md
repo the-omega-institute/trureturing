@@ -34,6 +34,10 @@ Lean statement: `D5/S3/Combinatorics/Zigzag/BarilKnightPathLeadingTerm.leading_t
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Zigzag/BarilKnightPathLeadingTerm.leading_term_limit` (`✓ std3`). ∎
 
+*Resolves.* `Problems/baril-et-al-conjecture-3-1` (proved) by `D5/S3/Combinatorics/Zigzag/BarilKnightPathLeadingTerm.leading_term_limit`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"baril-et-al-conjecture-3-1","declaration_gid":"D5/S3/Combinatorics/Zigzag/BarilKnightPathLeadingTerm.leading_term_limit","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jean-Luc Baril; Nathanaël Hassler; Sergey Kirgizov; José L. Ramírez (2025). *Grand Zigzag Knight’s Paths*. DOI: [10.54550/ECA2025V5S1R6](https://doi.org/10.54550/ECA2025V5S1R6). URL: <https://arxiv.org/abs/2402.04851v2>.

@@ -63,6 +63,8 @@ internal sealed class BarilKnightPathLeadingTermDocument : IScribeDocumentDefini
                         + "where α = (1 + √5)/(2√5) and D is bounded below on the support 1/2 ≤ x ≤ 1. "
                         + "Testing the identity against 1/D bounds the normalized mean error by 1648/n "
                         + "for every n ≥ 4. This bound supplies convergence along the full sequence."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("baril-et-al-conjecture-3-1"), ResolutionKind.Proved))),
         []));
 }
