@@ -7,6 +7,7 @@
    digest: An upper cutoff attains every feasible uniform tolerance for a separated signed residual. -/
 
 import D5.S3.Geometry.ProbabilityTransport.OneSidedSurvivalCorrection
+import D5.S3.Geometry.ProbabilityTransport.SeparatedSurvivalResidual
 
 namespace CostTransport.SignedSurvivalUniform
 
@@ -14,6 +15,7 @@ open MeasureTheory Set Filter
 open scoped ENNReal NNReal
 open CostTransport.ReciprocalMomentCorrection (correction)
 open CostTransport.OneSidedSurvivalCorrection (exists_optimal_cutoff)
+open CostTransport.SeparatedSurvivalResidual (residual_affine)
 open D5.S3.Analytic.Interpolation.RelativeBandRecovery (survivalKernel_swing)
 
 private theorem kernel_bounds {w t : ℝ} (hw : 0 < w) (ht : 0 ≤ t) :
@@ -47,33 +49,23 @@ private theorem correction_le_at_cutoff (μ : Measure ℝ) (h : ℝ → ℝ)
   exact mul_le_mul_of_nonneg_left
     (sub_nonneg.mp (survivalKernel_swing hw.1 le_rfl hw.2 ht).1) hh
 
-private theorem correction_zero_tail (μ : Measure ℝ) (h : ℝ → ℝ) {c t : ℝ}
+private theorem correction_zero_tail (μ : Measure ℝ) (h : ℝ → ℝ)
+    (hi : Integrable h μ) (hn : ∀ᵐ w ∂μ, 0 ≤ h w) {c t : ℝ} (hc : 0 < c)
     (hμ : ∀ᵐ w ∂μ, 0 < w ∧ w ≤ c) (ht : c ≤ t) :
     correction μ h t = 0 := by
-  calc
-    correction μ h t = ∫ _w, (0 : ℝ) ∂μ := by
-      apply integral_congr_ae
-      filter_upwards [hμ] with w hw
-      have hdiv : 1 ≤ t / w := (le_div_iff₀ hw.1).mpr (by simpa using hw.2.trans ht)
-      rw [max_eq_right (sub_nonpos.mpr hdiv), mul_zero]
-    _ = 0 := integral_zero _ _
+  have hu := correction_le_at_cutoff μ h hi hn hμ (hc.le.trans ht)
+  rw [max_eq_right (sub_nonpos.mpr ((le_div_iff₀ hc).mpr (by simpa using ht))), mul_zero] at hu
+  exact le_antisymm hu
+    (integral_nonneg_of_ae (hn.mono fun w hw => mul_nonneg hw (le_max_right _ _)))
 
 private theorem affine_residual (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
     {c t : ℝ} (hc : 0 < c) (hQ : ∀ᵐ w ∂Q, c ≤ w) (ht : t ∈ Icc 0 c) :
     correction Q g t = (1 - t / c) * (∫ w, g w ∂Q) + (t / c) * correction Q g c := by
-  let θ := t / c
-  have hθ : θ * c = t := div_mul_cancel₀ t hc.ne'
-  have hgK := weighted_kernel_integrable Q g hg (hQ.mono fun _ hw => hc.trans_le hw) hc.le
-  unfold correction
-  rw [← integral_const_mul, ← integral_const_mul, ← integral_add (hg.const_mul _) (hgK.const_mul _)]
-  apply integral_congr_ae
-  filter_upwards [hQ] with w hw
-  have hwpos := hc.trans_le hw
-  rw [max_eq_left (sub_nonneg.mpr ((div_le_one hwpos).mpr (ht.2.trans hw))),
-    max_eq_left (sub_nonneg.mpr ((div_le_one hwpos).mpr hw))]
-  change g w * (1 - t / w) = (1 - θ) * g w + θ * (g w * (1 - c / w))
-  rw [← hθ]
-  ring
+  have hmul : t / c * c = t := div_mul_cancel₀ t hc.ne'
+  rw [residual_affine Q g hg hc ht.2 hQ, residual_affine Q g hg hc le_rfl hQ]
+  calc
+    _ = (∫ w, g w ∂Q) - (t / c * c) * (∫ w, w⁻¹ * g w ∂Q) := by rw [hmul]
+    _ = _ := by ring
 
 /-- A single upper cutoff attains every feasible uniform tolerance for a separated signed
 residual with the same prescribed mass as the nonnegative correcting profile. -/
@@ -120,14 +112,16 @@ theorem exists_signed_uniform_cutoff (μ Q : Measure ℝ) [IsFiniteMeasure μ]
   refine ⟨q, hq, a, ha, hfMass.trans hνmass, ?_⟩
   intro k hkM hkB hkMass ε hε hbound t ht
   change |correction μ f t - correction Q g t| ≤ ε
+  have hkI := capped_integrable μ k hkM Δ hkB
+  have hkN := hkB.mono fun _ hw => hw.1
+  have hfN := hfB.mono fun _ hw => hw.1
   by_cases htc : c ≤ t
-  · simpa only [correction_zero_tail μ k hμ htc, correction_zero_tail μ f hμ htc] using
-      hbound t ht
+  · simpa only [correction_zero_tail μ k hkI hkN hc hμ htc,
+      correction_zero_tail μ f hfI hfN hc hμ htc] using hbound t ht
   have htmem : t ∈ Icc 0 c := ⟨ht, le_of_not_ge htc⟩
   have hfUpper := correction_le_at_cutoff μ f hfI (hfB.mono fun _ hw => hw.1) hμ ht
   rw [hfMass, hνmass] at hfUpper
-  have hkUpper := correction_le_at_cutoff μ k (capped_integrable μ k hkM Δ hkB)
-    (hkB.mono fun _ hw => hw.1) hμ ht
+  have hkUpper := correction_le_at_cutoff μ k hkI hkN hμ ht
   rw [hkMass] at hkUpper
   have hcmp := hopt k hkM hkB (hkMass.trans hνmass.symm) t ht
   change |correction μ f t - correction ν (fun _ => 1) t| ≤
@@ -136,7 +130,7 @@ theorem exists_signed_uniform_cutoff (μ Q : Measure ℝ) [IsFiniteMeasure μ]
     abs_of_nonpos (sub_nonpos.mpr hkUpper)] at hcmp
   have horder : correction μ k t ≤ correction μ f t := by linarith
   have hcBound := hbound c hc.le
-  rw [correction_zero_tail μ k hμ le_rfl, zero_sub, abs_neg] at hcBound
+  rw [correction_zero_tail μ k hkI hkN hc hμ le_rfl, zero_sub, abs_neg] at hcBound
   have htheta0 : 0 ≤ t / c := div_nonneg ht hc.le
   have htheta1 : t / c ≤ 1 := (div_le_one hc).mpr htmem.2
   rw [max_eq_left (sub_nonneg.mpr htheta1)] at hfUpper

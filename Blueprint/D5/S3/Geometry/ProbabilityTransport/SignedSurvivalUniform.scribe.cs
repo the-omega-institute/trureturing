@@ -25,13 +25,14 @@ internal sealed class SignedSurvivalUniformDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Apply the one-sided cutoff theorem to mass d concentrated at c. "
                     + "This yields one cutoff profile that maximizes the correcting survival integral "
-                    + "at every threshold. Its read on [0,c] is at most d times 1 − t/c. "
+                    + "at every nonnegative threshold. Its read on [0,c] is at most d times 1 − t/c. "
                     + "The actual residual is affine there, so subtracting the cutoff correction "
                     + "leaves an error at least t/c times the residual at c.")),
                 Paragraph(Text(
                     "A feasible competitor at tolerance ε bounds the residual at c and throughout "
                     + "the tail, where all corrections vanish. Below c the affine lower bound controls "
                     + "the negative error and maximality of the correcting read controls the positive "
-                    + "error. Thus the same cutoff works at every tolerance attained by any competitor."))),
+                    + "error. The same cutoff works at every tolerance attained by any competitor. "
+                    + "Pointwise absolute optimality can fail for signed residuals."))),
             DescribeRole.Theorem))));
 }
