@@ -424,11 +424,6 @@ theorem first_bad_label_lt_inversionCount {n : ℕ} (hn : 1 ≤ n)
     show rank (flag p : Face n) = 0 from rank_atom hn p, zero_add]
   omega
 
-private theorem partition_mem_cut {n : ℕ} (p : OrderedPartition n)
-    (i : Fin p.separators) (a : Fin n) :
-    a ∈ p.cut i ↔ (p.blockOf a).val ≤ i.val := by
-  simp [OrderedPartition.cut]
-
 /-- A cut of an atom survives in the target exactly at a boundary between target blocks. -/
 private theorem not_free_iff_block_lt {n : ℕ} {target : OrderedPartition n}
     {p : Equiv.Perm (Fin n)} (hp : atom p ≤ (target.toCuts : Face n)) (d : Rank n) :
@@ -446,8 +441,8 @@ private theorem not_free_iff_block_lt {n : ℕ} {target : OrderedPartition n}
     have hr : p d.val ∉ target.cut i := by
       rw [hi, mem_prefix, p.symm_apply_apply]
       exact lt_irrefl _
-    exact ((partition_mem_cut _ _ _).mp hl).trans_lt
-      (lt_of_not_ge (fun h => hr ((partition_mem_cut _ _ _).mpr h)))
+    exact ((target.mem_cut _ _).mp hl).trans_lt
+      (lt_of_not_ge (fun h => hr ((target.mem_cut _ _).mpr h)))
   · intro h
     have hlt : (target.blockOf (p (leftPos d))).val < (target.blockOf (p d.val)).val := h
     let i : Fin target.separators := ⟨(target.blockOf (p (leftPos d))).val, by
@@ -455,7 +450,7 @@ private theorem not_free_iff_block_lt {n : ℕ} {target : OrderedPartition n}
       omega⟩
     refine mem_image.mpr ⟨i, mem_univ _, ?_⟩
     ext a
-    rw [partition_mem_cut, mem_prefix]
+    rw [OrderedPartition.mem_cut, mem_prefix]
     have hd := d.property
     constructor
     · intro ha
@@ -641,14 +636,14 @@ theorem bottomLabel_sortedAtomBelow_lt {n : ℕ} (y : CutChain n)
 theorem sortedAtomBelow_first_cover_increases {n : ℕ} (hn : 1 ≤ n)
     {y z : CutChain n} (hz : atom (sortedAtomBelow y) ⋖ (z : Face n))
     (hzy : (z : Face n) ≤ (y : Face n)) :
-    ∃ d : Rank n, d ∈ free y ∧ z = firstMerge (sortedAtomBelow y) d ∧
+    ∃! d : Rank n, d ∈ free y ∧ z = firstMerge (sortedAtomBelow y) d ∧
       (bottomLabel (sortedAtomBelow_cover y) : ℤ) <
         strictMergeLabel (atomPartition hn (sortedAtomBelow y)) d ∧
       (bottomLabel (sortedAtomBelow_cover y) : ℤ) <
         weakMergeLabel (atomPartition hn (sortedAtomBelow y)) d := by
-  obtain ⟨d, ⟨hd, hdz⟩, _⟩ :=
+  obtain ⟨d, ⟨hd, hdz⟩, unique⟩ :=
     (first_cover_iff_existsUnique_rank (sortedAtomBelow_le y)).mp ⟨hz, hzy⟩
-  refine ⟨d, hd, hdz, ?_⟩
+  refine ⟨d, ⟨hd, hdz, ?_⟩, fun e he => unique e ⟨he.1, he.2.1⟩⟩
   rw [bottomLabel_atom, sortedAtomBelow_of_pos hn y]
   exact sortedAtom_first_merge_increases hn ((orderedPartitionsEquiv hn).symm y) d
     (by simpa only [partitionOfTarget_toCuts] using hd)

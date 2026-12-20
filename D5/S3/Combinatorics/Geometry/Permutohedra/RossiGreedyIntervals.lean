@@ -413,8 +413,11 @@ private theorem exists_merge_of_cover {p : OrderedPartition n} {z : Face n}
   obtain ⟨i, hi, _⟩ := cover_iff_existsUnique_mergeAt.mp h
   exact ⟨i, congrArg (fun c : CutChain n => (c : Face n)) hi⟩
 
-theorem edgeLabel_le (hn : 2 ≤ n) {x y : Face n} (hx : x ≠ ⊥) (h : x ⋖ y) :
+theorem edgeLabel_le (hn : 2 ≤ n) {x y : Face n} (h : x ⋖ y) :
     edgeLabel hn x y ≤ n.choose 2 := by
+  by_cases hx : x = ⊥
+  · subst x
+    simp [edgeLabel]
   obtain ⟨p, rfl⟩ := exists_partition_of_ne_bot hn hx
   obtain ⟨i, rfl⟩ := exists_merge_of_cover h
   rw [edgeLabel_merge]
@@ -464,7 +467,7 @@ private def next : {x y : Face n} → SaturatedChain x y → Option (Face n)
   | _, _, .nil _ => none
   | _, _, .cons (y := y) _ _ => some y
 
-private theorem eq_nil (x : Face n) (c : SaturatedChain x x) : c = .nil x := by
+theorem eq_nil (x : Face n) (c : SaturatedChain x x) : c = .nil x := by
   generalize he : x = y at c
   cases c with
   | nil => rfl
@@ -652,9 +655,6 @@ theorem strict_el_above_bottom (hn : 2 ≤ n) {x y : Face n} (hx : x ≠ ⊥) (h
     ((mergesAdjacent_iff p q).mpr (WithBot.coe_le_coe.mp hxy))
   exact ⟨c, hc⟩
 
-private theorem ne_bot_of_le_of_ne_bot {x y : Face n} (hx : x ≠ ⊥) (hxy : x ≤ y) : y ≠ ⊥ :=
-  fun he => hx (le_bot_iff.mp (he ▸ hxy))
-
 /-- The first deleted cut of any strictly rising chain is selected by the greedy rule. -/
 private theorem strict_rising_merge_greedy (hn : 2 ≤ n) {p q : OrderedPartition n}
     (i : Fin p.separators)
@@ -673,7 +673,7 @@ theorem strict_rising_first_is_least (hn : 2 ≤ n) {x z y : Face n} (hx : x ≠
     edgeLabel hn x z < edgeLabel hn x w := by
   have hxy := h.lt.le.trans tail.le
   obtain ⟨p, rfl⟩ := exists_partition_of_ne_bot hn hx
-  obtain ⟨q, rfl⟩ := exists_partition_of_ne_bot hn (ne_bot_of_le_of_ne_bot hx hxy)
+  obtain ⟨q, rfl⟩ := exists_partition_of_ne_bot hn (ne_bot_of_le_ne_bot hx hxy)
   obtain ⟨i, rfl⟩ := exists_merge_of_cover h
   have hpq := (mergesAdjacent_iff p q).mpr (WithBot.coe_le_coe.mp hxy)
   exact greedy_cover_lt hn hpq (strict_rising_merge_greedy hn i tail hr) hw hwy hne
@@ -715,7 +715,7 @@ private theorem word_rankBound (hn : 2 ≤ n) {x y : Face n} (c : SaturatedChain
   induction c with
   | nil => trivial
   | @cons x z y h t ih =>
-    have hz := ne_bot_of_le_of_ne_bot hx h.lt.le
+    have hz := ne_bot_of_le_ne_bot hx h.lt.le
     refine ⟨rank_le_edgeLabel hn hx h, ?_⟩
     rw [← rank_toNat_cover_succ hn hx h]
     exact ih hz
@@ -725,7 +725,7 @@ private theorem word_weak_eq_subRanks (hn : 2 ≤ n) {x y : Face n} (c : Saturat
   induction c with
   | nil => rfl
   | @cons x z y h t ih =>
-    have hz := ne_bot_of_le_of_ne_bot hx h.lt.le
+    have hz := ne_bot_of_le_ne_bot hx h.lt.le
     simp only [SaturatedChain.word, weakEdgeLabel, subRanks, ih hz, rank_toNat_cover_succ hn hx h]
 
 private theorem subRanks_rising_iff {r : ℕ} {w : List ℕ} (hw : RankBound r w) :

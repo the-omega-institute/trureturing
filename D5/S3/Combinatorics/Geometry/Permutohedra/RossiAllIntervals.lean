@@ -52,7 +52,7 @@ private theorem actualEdgeLabel_le (hn : 2 ≤ n) {x y : Face n} (h : x ⋖ y) :
     rw [actualEdgeLabel_bottom hn h]
     exact bottomLabel_le h
   · rw [actualEdgeLabel_above hn hx]
-    exact edgeLabel_le hn hx h
+    exact edgeLabel_le hn h
 
 private theorem actualWeakEdgeLabel_bottom (hn : 2 ≤ n) {y : Face n} (h : (⊥ : Face n) ⋖ y) :
     actualWeakEdgeLabel hn ⊥ y = bottomLabel h := by
@@ -120,16 +120,13 @@ private theorem firstMerge_label_agrees (hn : 2 ≤ n) (hp : 1 ≤ n)
     rw [ite_eq_right hb, ite_eq_right hb, goodRight_card]
     omega
 
-private theorem nonbot_of_le {x y : Face n} (hx : x ≠ ⊥) (h : x ≤ y) : y ≠ ⊥ :=
-  fun hy => hx (le_bot_iff.mp (hy ▸ h))
-
 private theorem word_congr_above {f g : Face n → Face n → ℕ}
     (h : ∀ {a b}, a ≠ ⊥ → f a b = g a b) {x y : Face n}
     (c : SaturatedChain x y) (hx : x ≠ ⊥) : c.word f = c.word g := by
   induction c with
   | nil => rfl
   | cons cover tail ih =>
-    rw [SaturatedChain.word, SaturatedChain.word, h hx, ih (nonbot_of_le hx cover.lt.le)]
+    rw [SaturatedChain.word, SaturatedChain.word, h hx, ih (ne_bot_of_le_ne_bot hx cover.lt.le)]
 
 private theorem strict_word_above (hn : 2 ≤ n) {x y : Face n}
     (c : SaturatedChain x y) (hx : x ≠ ⊥) :
@@ -151,7 +148,7 @@ private theorem sortedAtom_first_label_lt (hn : 2 ≤ n) {y : CutChain n} {z : F
   · exact (not_lt_bot hz.lt).elim
   rename_i z
   have hp : 1 ≤ n := by omega
-  obtain ⟨d, _, rfl, hstrict, _⟩ := sortedAtomBelow_first_cover_increases hp hz hzy
+  obtain ⟨d, ⟨_, rfl, hstrict, _⟩, _⟩ := sortedAtomBelow_first_cover_increases hp hz hzy
   rw [actualEdgeLabel_bottom hn (sortedAtomBelow_cover y), actualEdgeLabel_above hn (atom_ne_bot _)]
   rw [← firstMerge_label_agrees hn hp] at hstrict
   exact_mod_cast hstrict
@@ -169,13 +166,6 @@ private theorem other_atom_exists_smaller_first_label (hn : 2 ≤ n) {y : CutCha
   have hstrict := (hlabels d ha hb).1
   rw [← firstMerge_label_agrees hn hp] at hstrict
   exact_mod_cast hstrict
-
-private theorem eq_nil (x : Face n) (c : SaturatedChain x x) :
-    c = .nil x := by
-  generalize he : x = y at c
-  cases c with
-  | nil => rfl
-  | cons h tail => exact (h.lt.not_ge (he ▸ tail.le)).elim
 
 /-- A rising suffix must start with the least available merge label. At any
 nonsorted atom this is already less than the label on the bottom edge. -/
@@ -224,8 +214,8 @@ private theorem strict_el_all_intervals (hn : 2 ≤ n) {x y : Face n} (hxy : x �
   by_cases hx : x = ⊥
   · subst x
     cases y using WithBot.recBotCoe
-    · exact ⟨.nil _, List.IsChain.nil, fun d _ => eq_nil _ d,
-        fun d hd => (hd (eq_nil _ d)).elim⟩
+    · exact ⟨.nil _, List.IsChain.nil, fun d _ => SaturatedChain.eq_nil _ d,
+        fun d hd => (hd (SaturatedChain.eq_nil _ d)).elim⟩
     rename_i y
     let a := atom (sortedAtomBelow y)
     have ha : (⊥ : Face n) ⋖ a := sortedAtomBelow_cover y
@@ -335,7 +325,7 @@ private theorem weak_lex_of_strict_rising (hn : 2 ≤ n) {x y : Face n}
   by_cases hx : x = ⊥
   · subst x
     cases y using WithBot.recBotCoe
-    · rw [eq_nil _ c, eq_nil _ d] at *
+    · rw [SaturatedChain.eq_nil _ c, SaturatedChain.eq_nil _ d] at *
       exact hcd
     rename_i y
     cases c with
@@ -490,7 +480,7 @@ private theorem chainVertices_injective {x y : Face n} :
   induction c with
   | nil =>
     intro d _
-    exact (eq_nil _ d).symm
+    exact (SaturatedChain.eq_nil _ d).symm
   | @cons x z y h t ih =>
     intro d he
     cases d with

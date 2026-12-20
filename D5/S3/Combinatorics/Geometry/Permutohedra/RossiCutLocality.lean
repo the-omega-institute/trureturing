@@ -83,28 +83,9 @@ theorem bottom_cover_iff_flag {n : ℕ} (a : Face n) :
     (⊥ : Face n) ⋖ a ↔ ∃ p : Equiv.Perm (Fin n), a = atom p :=
   bot_covBy_iff.trans (isAtom_iff_flag a)
 
-private theorem in_cut {n : ℕ} (p : OrderedPartition n) (i : Fin p.separators)
-    (a : Fin n) : a ∈ p.cut i ↔ (p.blockOf a).val ≤ i.val := by
-  simp [OrderedPartition.cut]
-
 private theorem cut_mem {n : ℕ} (p : OrderedPartition n) (i : Fin p.separators) :
     p.cut i ∈ p.toCuts.cuts :=
   mem_image_of_mem _ (mem_univ _)
-
-private theorem cut_ssubset {n : ℕ} (p : OrderedPartition n) {i j : Fin p.separators}
-    (h : i < j) : p.cut i ⊂ p.cut j := by
-  have hij : i.val < j.val := h
-  have hsub : p.cut i ⊆ p.cut j :=
-    fun a ha => (in_cut p j a).2 (((in_cut p i a).1 ha).trans hij.le)
-  obtain ⟨a, ha⟩ := p.onto ⟨j.val, by omega⟩
-  apply (ssubset_iff_of_subset hsub).2
-  refine ⟨a, (in_cut p j a).2 ?_, fun hm => hij.not_ge ?_⟩
-  · simp [ha]
-  · simpa only [ha] using (in_cut p i a).1 hm
-
-private theorem cut_injective {n : ℕ} (p : OrderedPartition n) :
-    Function.Injective p.cut :=
-  (show StrictMono p.cut from fun _ _ h => cut_ssubset p h).injective
 
 /-- Map old blocks to new blocks when the separator after block `i` is removed. -/
 private def mergedBlock {m : ℕ} (i : Fin m) (b : Fin (m + 1)) : Fin ((m - 1) + 1) :=
@@ -160,7 +141,7 @@ private theorem cut_mergeAt {n : ℕ} (p : OrderedPartition n) (i : Fin p.separa
     (j : Fin (mergeAt p i).separators) :
     (mergeAt p i).cut j = p.cut (survivingIndex i j) := by
   ext a
-  rw [in_cut (mergeAt p i) j a, in_cut p (survivingIndex i j) a]
+  rw [(mergeAt p i).mem_cut j a, p.mem_cut (survivingIndex i j) a]
   change (if (p.blockOf a).val ≤ i.val then (p.blockOf a).val
     else (p.blockOf a).val - 1) ≤ j.val ↔
     (p.blockOf a).val ≤ if j.val < i.val then j.val else j.val + 1
@@ -175,7 +156,7 @@ theorem mergeAt_toCuts {n : ℕ} (p : OrderedPartition n) (i : Fin p.separators)
   constructor
   · rintro ⟨j, rfl⟩
     rw [cut_mergeAt]
-    exact ⟨fun he => survivingIndex_ne i j (cut_injective p he), ⟨_, rfl⟩⟩
+    exact ⟨fun he => survivingIndex_ne i j (p.cut_strictMono.injective he), ⟨_, rfl⟩⟩
   · rintro ⟨hc, k, rfl⟩
     obtain ⟨j, hj⟩ := exists_survivingIndex (fun he => hc (congrArg p.cut he))
     exact ⟨j, (cut_mergeAt p i j).trans (congrArg p.cut hj)⟩
@@ -186,7 +167,7 @@ theorem cover_iff_existsUnique_mergeAt {n : ℕ} {p : OrderedPartition n} {y : C
   constructor
   · rintro ⟨c, ⟨hc, hy⟩, hu⟩
     obtain ⟨i, _, rfl⟩ := mem_image.mp hc
-    refine ⟨i, hy.trans (mergeAt_toCuts p i).symm, fun j hj => cut_injective p ?_⟩
+    refine ⟨i, hy.trans (mergeAt_toCuts p i).symm, fun j hj => p.cut_strictMono.injective ?_⟩
     exact hu _ ⟨cut_mem p j, hj.trans (mergeAt_toCuts p j)⟩
   · rintro ⟨i, hi, hu⟩
     refine ⟨p.cut i, ⟨cut_mem p i, hi.trans (mergeAt_toCuts p i)⟩, ?_⟩
@@ -304,7 +285,7 @@ def cutRank {n : ℕ} (p : OrderedPartition n) (i : Fin p.separators) : Rank n :
 
 theorem cutRank_strictMono {n : ℕ} (p : OrderedPartition n) : StrictMono (cutRank p) := by
   intro i j h
-  exact card_lt_card (cut_ssubset p h)
+  exact card_lt_card (p.cut_strictMono h)
 
 private theorem mem_occupied_iff_exists_card {n : ℕ} {x : CutChain n} {d : Rank n} :
     d ∈ occupied x ↔ ∃ c ∈ x.cuts, c.card = d.val.val := by
