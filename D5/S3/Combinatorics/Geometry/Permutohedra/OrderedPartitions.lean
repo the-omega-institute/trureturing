@@ -24,11 +24,11 @@ def OrderedPartition.cut {n : ℕ} (p : OrderedPartition n) (i : Fin p.separator
     Finset (Fin n) :=
   univ.filter fun a => (p.blockOf a).val ≤ i.val
 
-private theorem OrderedPartition.mem_cut {n : ℕ} (p : OrderedPartition n)
+theorem OrderedPartition.mem_cut {n : ℕ} (p : OrderedPartition n)
     (i : Fin p.separators) (a : Fin n) :
     a ∈ p.cut i ↔ (p.blockOf a).val ≤ i.val := by simp [OrderedPartition.cut]
 
-private theorem OrderedPartition.cut_strictMono {n : ℕ} (p : OrderedPartition n) :
+theorem OrderedPartition.cut_strictMono {n : ℕ} (p : OrderedPartition n) :
     StrictMono p.cut := by
   intro i j hij
   have hj : i.val < j.val := hij
