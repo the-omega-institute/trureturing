@@ -9,6 +9,7 @@ claim: "Conjecture 6.1(1) asks whether 2-14-3, 2-41-3, 14-2-3, and 3-2-14 are Wi
 strata_touched:
   - D5/S3/Combinatorics/Permutation/BeatonBrittWilfEquivalence
   - D5/S3/Combinatorics/Permutation/SemiBaxter/Equinumerosity
+  - D5/S3/Combinatorics/Permutation/LinFu/Bijection
 license: citation-only
 triage: anchor
 ---
@@ -41,3 +42,23 @@ In part (2), an occurrence of either pattern has positions `i, i+1, j, j+1`,
 with `i+1 < j`. The
 four values have relative ranks `1, 3, 2, 4` for `13-24` and `2, 4, 1, 3` for `24-13`.
 The conjecture asks for equality of the two counts for every size.
+
+
+## Lin–Fu’s joint distribution
+
+Beaton and Britt restate Lin and Fu’s Conjecture 4.2 as Conjecture 1.4,
+p. 3 of arXiv:2612.16039v2. For every order, it compares the ordered quadruple
+of permutation right minima, left minima, right maxima and adjacent ascents
+on the 23-1-4 avoiders with the ordered quadruple of zeros, maximal sites,
+right minima and repeated positions on 110-avoiding inversion sequences.
+A maximal site has value one less than its one-based index. A repeated
+position has a value already seen at an earlier position.
+[Conjecture 1.4](https://arxiv.org/pdf/2612.16039v2#page=3) ·
+[Lin and Fu, §4, Conjecture 4.2](https://arxiv.org/html/2003.11813v1#S4.Thmtheorem2)
+
+Beaton and Britt’s Theorem 1.6 proves the joint projection to three
+coordinates. It leaves out permutation right maxima and sequence right
+minima. Their §2 describes the Callan tree and inversion-sequence growth
+rules. Theorem 2.1 matches the five statistics listed there.
+[Theorem 1.6](https://arxiv.org/pdf/2612.16039v2#page=3) ·
+[Theorem 2.1](https://arxiv.org/pdf/2612.16039v2#page=7)
