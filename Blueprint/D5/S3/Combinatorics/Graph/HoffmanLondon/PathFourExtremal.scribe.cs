@@ -6,6 +6,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HoffmanLondon;
 
 internal sealed class PathFourExtremalDocument : IScribeDocumentDefinition
 {
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2026hoffmanlondon");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Among trees of each finite order, the path uniquely minimizes the number of homomorphisms to the four-vertex path.",
         H("The path minimizes the four-vertex path homomorphism count"),
@@ -13,9 +16,10 @@ internal sealed class PathFourExtremalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("strict-path-four-comparison"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HoffmanLondon/PathFourExtremal.homCount_pathFour_lt_of_not_iso_pathGraph"),
                 H("Strict comparison with the path"), StatementSource.FromAuthor(Comparison()),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(Source),
                 Blocks(
                     Paragraph(Text("Here card is Nat.card, and GraphIso is the type of simple-graph isomorphisms between the two graphs.")),
+                    Paragraph(Text("This is an independent formal derivation of the four-vertex special case of [Galvin et al., Theorem 4.6, PDF p. 16](https://arxiv.org/pdf/2512.23828v1#page=16).")),
                     Paragraph(Text("Split independent sets according to whether they contain a leaf. The two counts come from deleting just the leaf or deleting both the leaf and its unique neighbor. On a path this yields the Fibonacci recurrence.")),
                     Paragraph(Text("The same recurrence gives a lower bound for every forest. An isolated vertex gives a strict bound once the forest has at least two vertices. In the leaf case, equality forces equality in both smaller forests. Their preconnectedness and the absence of cycles imply that the leaf's neighbor has at most one other neighbor. All other vertices inherit the bound of two neighbors from the smaller forest.")),
                     Paragraph(Text("In a tree with this neighbor bound, a longest path spans every vertex. An edge to a vertex outside the path would extend it at an endpoint or give an interior vertex a third neighbor. Acyclicity rules out additional edges. The orientation factor of two converts the independent-set comparison into the homomorphism comparison."))),

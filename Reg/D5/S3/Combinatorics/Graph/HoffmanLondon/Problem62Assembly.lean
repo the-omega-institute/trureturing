@@ -54,9 +54,8 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
     (liftGraph_iso (pathGraph 7)).connected_iff.mpr (connected_pathGraph_add_one 6)
   have zero := h connected
   change 0 = _ at zero
-  rw [liftGraph_count, liftGraph_count, Nat.card_ulift, Nat.card_fin,
-    hom_path_seven_b, hom_path_seven_p4] at zero
-  norm_num [problem62Copies, problem62Scale] at zero
+  rw [← problem62Target_count connected, liftGraph_count] at zero
+  exact (Nat.ne_of_gt (Nat.zero_le _ |>.trans_lt problem62Target_seven_violation)) zero.symm
 
 private theorem actual_dependence : ObservationalDependence signature.{u} actual := by
   intro i

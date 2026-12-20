@@ -7,12 +7,23 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HoffmanLondon;
 internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/HoffmanLondon/Problem62Assembly.";
+    private const string ProblemSlug = "galvin-et-al-hoffman-london-problem-6-2";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Combinatorics/galvin2026hoffmanlondon");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A single finite target gives a strict order-seven violation and path minimization at every order from 115 onward.",
         H("An eventually Hoffman–London target"),
         Blocks(
             Paragraph(Text("Let t = 39908 and M = 5t⁷. The target H is the disjoint union of M copies of B and a blowup of the four-vertex path. Each path vertex is replaced by an independent set of t vertices, with all edges between adjacent fibers.")),
+            Describe.Lean(DescribeId.Create("hoffman-london-b-card"),
+                DeclarationHandle.Create(Module + "b_card"),
+                H("The order of the branching tree"),
+                StatementSource.FromAuthor(Disp(Compare(Call("card", F.Id("BVertex")),
+                    FormulaRelationOperator.Equal, D(1, 9, 9, 5, 4)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The branching numbers 27, 9 and 81 give four depth classes of sizes 1, 27, 243 and 19683."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("hoffman-london-eventual-target-count"),
                 DeclarationHandle.Create(Module + "problem62Target_count"),
                 H("Counting maps into the target"), StatementSource.FromAuthor(Disp(TargetCount())),
@@ -23,7 +34,9 @@ internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + "problem62Target_seven_gap"),
                 H("The order-seven gap"), StatementSource.FromAuthor(Disp(SevenGap())),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The path gains 266814 maps per copy of B and loses four base maps to the four-vertex path. The difference is 266814M − 4t⁷ = 1334066t⁷."))),
+                Blocks(
+                    Paragraph(Text("For B, the depth-class neighbor matrix has rows (0, 27, 0, 0), (1, 0, 9, 0), (0, 1, 0, 81) and (0, 0, 1, 0). For the four-vertex path, the endpoint and interior classes give rows (0, 1) and (1, 1). Apply each matrix to the all-ones vector to count rooted arms. The source path uses a single six-edge arm. The attached-leaf tree uses the product of the counts for arms of lengths two, three and one. Sum over root images with the corresponding class sizes.")),
+                    Paragraph(Text("The two counts into B are 13953510522 for the path and 13953243708 for the attached-leaf tree. The counts into the four-vertex path are 68 and 72, respectively. The difference is 266814M − 4t⁷ = 1334066t⁷."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("hoffman-london-eventual-seven-violation"),
                 DeclarationHandle.Create(Module + "problem62Target_seven_violation"),
@@ -40,11 +53,12 @@ internal sealed class Problem62AssemblyDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("hoffman-london-problem-6-2"),
                 DeclarationHandle.Create(Module + "problem62"),
                 H("Galvin et al., Problem 6.2"), StatementSource.FromAuthor(Existential()),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("The witnesses are the target H above and the cutoffs alpha = 7 and beta = 115. Each tree of order n can be labeled by Fin n. Relabeling preserves the homomorphism count. The path belongs to that tree family at every order under consideration, so the universal lower bound states that the path attains the minimum.")),
-                    Paragraph(Text("[Galvin, Marmorino, McMillon, Nir and Redlich, Problem 6.2](https://arxiv.org/html/2512.23828v1#S6.Thmtheorem2)"))),
-                DescribeRole.Theorem)
+                    Paragraph(Text("[Galvin, Marmorino, McMillon, Nir and Redlich, Problem 6.2, PDF p. 30](https://arxiv.org/pdf/2512.23828v1#page=30)"))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create(ProblemSlug), ResolutionKind.Proved))
         )));
 
     private static Formula Existential()
