@@ -61,7 +61,5 @@ internal sealed class RomanivQuestion24Document : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Every unit is unit-regular using its inverse, so 2-goodness implies clearness. In a domain a nonzero unit-regular element is a unit by cancellation in x = xvx.")),
                     Paragraph(Text("For the marked comaximal pair, the multiplier zero gives the nonunit a. A unit multiplier gives a nonunit by the obstruction. The explicit countable domain therefore refutes the proposed implication."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(ProblemSlugRef.Create("romaniv-2026-clear-stable-range-one"),
-                    ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 }
