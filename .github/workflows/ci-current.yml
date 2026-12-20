@@ -815,16 +815,10 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Install pinned Chrono releases
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - name: Install the registered Chrono tools
         env:
-          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
-          MISE_OVERRIDE_CONFIG_FILENAMES: chrono-ci.toml
-        with:
-          working_directory: .config/mise/conf.d
-          version: 2026.11.12
-          cache: false
-          install_args: http:chrono-ci http:chrono-harness http:chrono-judge-projects http:chrono-judge-routes
+          GH_TOKEN: ${{ github.token }}
+        run: sh .chrono-harness/ci/bootstrap.sh
       - uses: actions/setup-dotnet@v5
         if: fromJSON(needs.detect.outputs.hits).filemap
         with:
@@ -839,7 +833,7 @@ jobs:
           FILEMAP_NATIVE_UNIT: ${{ needs.filemap.outputs.unit }}
         run: |
           plan_run=$(jq -er .run <<< "$CHRONO_UNIT_BINDING")
-          chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
+          PATH="$GITHUB_WORKSPACE/.chrono-harness/bin:$PATH" chrono-ci compare-scoped-unit .chrono-harness/filemap-comparison.json \
             "$CI_BASE" "$GITHUB_SHA" "$plan_run" \
             "$FILEMAP_HIT" "$FILEMAP_RESULT" "$FILEMAP_NATIVE_UNIT"
       - name: Emit the verified FILEMAP process receipt
@@ -849,7 +843,7 @@ jobs:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
         run: |
           code=$(jq -er '.results.executed[0].receipt.process.exit_code' .chrono-harness/state/filemap/check.json)
-          receipt=$(chrono-ci record-unit filemap "$code")
+          receipt=$(.chrono-harness/bin/chrono-ci record-unit filemap "$code")
           echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
       - name: Retain this run's plan and original operation receipts
         if: always()
