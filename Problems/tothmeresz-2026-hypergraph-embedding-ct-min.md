@@ -2,7 +2,7 @@
 slug: tothmeresz-2026-hypergraph-embedding-ct-min
 bibkey: tothmeresz2026hypergraphtutte
 doi: 10.37236/13306
-url: https://www.combinatorics.org/ojs/index.php/eljc/article/download/v33i4p7/pdf#page=32
+url: https://www.combinatorics.org/ojs/index.php/eljc/article/download/v33i4p7/pdf
 triage: theorem
 motivation_gids:
   - D5/S0/Certificates/Combinatorics/TothmereszProblem62Refutation.result
@@ -61,3 +61,9 @@ verified in the accompanying counterexample record. The obstruction concerns
 equality of the two activity sets for each hypertree. The polynomial identities
 proved in the paper apply independently of that equality.
 [Counterexample and Figure 9 computation](https://github.com/the-omega-institute/trureturing/issues/46122#issuecomment-7893746784)
+
+## ASSUMED-UNVERIFIED
+
+The literature search covers the cited journal article, its arXiv precursor,
+and the indexed citing works available during screening. Publication priority
+and minimality of the five-hyperedge witness remain unverified.
