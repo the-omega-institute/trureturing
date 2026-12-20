@@ -7,35 +7,30 @@ namespace StrataLint.Scribe.Blueprint.D5.S0.Computability;
 internal sealed class LogicalLutWiringDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Exact evaluation of two six-input NAND circuits under least-significant-first addressing.",
+        "Bit selection commutes with evaluation of a NAND gate list.",
         H("Six-Input Logical LUT Wiring"),
-        Blocks(Describe.Lean(DescribeId.Create("logical-lut-init"),
-            DeclarationHandle.Create("D5/S0/Computability/LogicalLutWiring.logical_lut_init"),
-            H("Both NAND cones give logical INIT 0x82D7D7D77D282828"),
-            StatementSource.FromAuthor(Disp(InitFormula())), AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("Wires 0 and 1 carry the two constants. Wires 2 through 7 carry "
-                + "the six input bitboards, with the first input in the least significant address bit. "
-                + "Each gate appends the bitwise NAND of two preceding wires. Both output wires agree "
-                + "with the word built independently from the scalar Boolean function. Extracting "
-                + "the selected bit agrees with that function at every address. Exactly 32 bits are set."))),
+        Blocks(Describe.Lean(DescribeId.Create("evaluation-at-address"),
+            DeclarationHandle.Create("D5/S0/Computability/LogicalLutWiring.evaluation_at_address"),
+            H("Evaluating NAND gates and reading one address commute"),
+            StatementSource.FromAuthor(Disp(EvaluationFormula())), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text("At any address m, read the selected bit of each initial word. "
+                + "Evaluate the same list of gates on those Boolean values. The resulting wire list "
+                + "agrees with selecting that bit from each wire of the word evaluation. Out-of-range "
+                + "wire references use zero for words and false for Boolean values."))),
             DescribeRole.Theorem))));
 
-    private static Formula InitFormula()
+    private static Formula EvaluationFormula()
     {
-        Formula init = F.Id("INIT"), address = F.Id("m");
-        Formula first = F.Id("firstCone"), second = F.Id("secondCone");
-        Formula someInit = Call("some", init);
-        Formula read = Call("selectLUT", init, address);
-        Formula selects = new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("m"),
-            Call("Fin", Num(64)), Equal(read, Call("scalar", address)));
-        Formula ones = Equal(Call("setBitCount", init), Num(32));
-        return And(Call("topological", first),
-            And(Call("topological", second),
-            And(Equal(Call("outputAt", first, Num(21)), someInit),
-            And(Equal(Call("outputAt", second, Num(25)), someInit),
-            And(Equal(Call("table", F.Id("scalar")), init),
-            And(selects, ones))))));
+        Formula m = F.Id("m"), w = F.Id("w"), g = F.Id("g");
+        Formula read = Call("readAt", m);
+        Formula wordEval = Call("evaluateWith", F.Id("wordNAND"), Num(0), w, g);
+        Formula bitEval = Call("evaluateWith", F.Id("boolNAND"), F.Id("false"), Call("map", read, w), g);
+        return All("m", Call("Fin", Num(64)), All("w", Call("List", Call("BitVec", Num(64))),
+            All("g", Call("List", F.Id("Gate")), Equal(Call("map", read, wordEval), bitEval))));
     }
+
+    private static Formula All(string name, Formula domain, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
@@ -43,6 +38,4 @@ internal sealed class LogicalLutWiringDocument : IScribeDocumentDefinition
     private static Formula Equal(Formula left, Formula right) =>
         new Formula.Relation(left, FormulaRelationOperator.Equal, right);
 
-    private static Formula And(Formula left, Formula right) =>
-        new Formula.Logic(left, FormulaLogicOperator.And, right);
 }

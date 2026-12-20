@@ -8,51 +8,45 @@ open _root_.LogicalLutWiring
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-private abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature Unit
-  (fun _ => Fin 64) (fun _ => Bool)
+private abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature (Fin 64)
+  (fun _ => Word) (fun _ => Bool)
 
 private abbrev arena : Arena where
   signature := signature
   Law R :=
-    let read := R.readout () ()
-    topological firstCone ∧
-    topological secondCone ∧
-    (evaluate firstCone)[21]? = some 0x82D7D7D77D282828 ∧
-    (evaluate secondCone)[25]? = some 0x82D7D7D77D282828 ∧
-    table scalar = 0x82D7D7D77D282828 ∧
-    (∀ m : Fin 64, read m = scalar m) ∧
-    ((List.finRange 64).filter read).length = 32
+    let read := R.readout ()
+    ∀ (m : Fin 64) (wires : List Word) (gates : List Gate),
+      (evaluateWith (fun a b => ~~~(a &&& b)) 0 wires gates).map (read m) =
+        evaluateWith (fun a b => !(a && b)) false (wires.map (read m)) gates
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ => selectLUT 0x82D7D7D77D282828) (fun e => nomatch e)
+  realize signature (fun _ m word => selectLUT word m) (fun e => nomatch e)
 
 private def erased : Realization signature :=
   realize signature (fun _ _ _ => false) (fun e => nomatch e)
 
 private theorem erased_fails : ¬ arena.Law erased := by
-  intro h
-  have h32 := h.2.2.2.2.2.2
-  change ((List.finRange 64).filter (fun _ => false)).length = 32 at h32
-  have empty : ((List.finRange 64).filter (fun _ => false)).length = 0 := by decide
-  rw [empty] at h32
+  intro law
+  have witness := law 0 [0] [(0, 0)]
+  change [false, false] = [false, true] at witness
   contradiction
 
-def family : Registration arena (type_of% logical_lut_init) where
+def family : Registration arena (type_of% evaluation_at_address) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨logical_lut_init, erased, erased_fails⟩
+  variation := ⟨evaluation_at_address, erased, erased_fails⟩
   sensitivity :=
     _root_.Reg.Support.SingleDependentReadout.sensitivity _ actual erased erased_fails
   dependence := by
     intro _
-    refine ⟨(), 0, 5, ?_⟩
-    change selectLUT 0x82D7D7D77D282828 0 ≠ selectLUT 0x82D7D7D77D282828 5
+    refine ⟨0, 0, 1, ?_⟩
+    change selectLUT 0 0 ≠ selectLUT 1 0
     decide
 
 noncomputable def audit :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      logical_lut_init (Realization signature) Unit Unit where
-  unitName := `LogicalLutWiring.logical_lut_init.__information_unit
+      evaluation_at_address (Realization signature) Unit Unit where
+  unitName := `LogicalLutWiring.evaluation_at_address.__information_unit
   realizationName := `Reg.D5.S0.Computability.LogicalLutWiring.family
   realizationSource := none
   generated := false
@@ -63,7 +57,7 @@ noncomputable def audit :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ => selectLUT 0x82D7D7D77D282828) (fun e => nomatch e))
+  readout := some (realize signature (fun _ m word => selectLUT word m) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -71,10 +65,10 @@ noncomputable def audit :
   sourceSelection := some {
     owner := `D5.S0.Computability.LogicalLutWiring
     definition := none
-    coordinates := #[]
+    coordinates := #[0]
     readouts := #[{
       path := #["value"]
-      stateBinder := 0
+      stateBinder := 1
       functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
