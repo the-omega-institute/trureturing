@@ -14,19 +14,21 @@ internal sealed class ChairTelescopingAddressesDocument : IScribeDocumentDefinit
                 "D5/S3/Combinatorics/Polycubes/ChairTelescopingAddresses.unique_address"),
             H("A unique 64-bit word for every voxel at fixed header"),
             StatementSource.FromAuthor(Disp(AddressFormula())), AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("A word consists of a four-bit header followed by twenty three-bit digits. "
+            Blocks(Paragraph(Text("The function extractLsbPrime takes a word, a low-bit offset, and a width. "
+                + "At offset sixty and width four it returns bits sixty through sixty-three. "
+                + "A word consists of a four-bit header followed by twenty three-bit digits. "
                 + "The decoder reads the low sixty bits and starts in the all-upper orientation. "
-                + "It uses the first nineteen digits for child placements and the last digit for the leaf. "
-                + "When the leaf would land in the missing corner, discard the last digit and apply the "
-                + "same decoder inside that corner. Within each shell, unique ownership follows from "
-                + "the bare-chair subdivision. The header is preserved in the word."))), DescribeRole.Theorem))));
+                + "On the outer chair, nineteen digits select child placements and the last digit selects the leaf. "
+                + "If the last digit selects the missing corner, discard that digit and decode the "
+                + "shortened prefix inside the upper corner of the current cube. The bare-chair "
+                + "subdivision supplies unique ownership within each shell."))), DescribeRole.Theorem))));
 
     private static Formula AddressFormula()
     {
         Formula h = F.Id("h"), p = F.Id("p"), w = F.Id("w");
         Formula points = new Formula.TypeArrow(Call("Fin", D(3)), Seq(Mathbb, Grp(F.Id("Z"))));
         Formula inBox = Call("inBox", Seq(D(2), Caret, Grp(Seq(D(2), D(0)))), p);
-        Formula highBits = Equal(Call("extractLsb", w, Seq(D(6), D(0)), D(4)), h);
+        Formula highBits = Equal(Call("extractLsbPrime", w, Seq(D(6), D(0)), D(4)), h);
         Formula decoded = Equal(Call("decodeAddress", w), p);
         Formula unique = Call("ExistsUnique", Group(Seq(Bind(w, Call("BitVec", Seq(D(6), D(4)))),
             Sp, Mapsto, Sp, new Formula.Logic(highBits, FormulaLogicOperator.And, decoded))));
