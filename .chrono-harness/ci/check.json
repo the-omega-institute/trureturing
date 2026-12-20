@@ -9,6 +9,10 @@
   "report_path": ".chrono-harness/state/collection/check.json",
   "policy": {
     "adoption_base": "c5f861d9be6d5d87d2506b7cb7204857cdf1b279",
+    "collection_limits": {
+      "manifest_bytes": 67108864,
+      "report_bytes": 134217728
+    },
     "execution_diagnostics": "chrono-log-stderr/v1",
     "filemap": ".chrono-harness/FILEMAP.json",
     "projects": ".chrono-harness/projects.json",
