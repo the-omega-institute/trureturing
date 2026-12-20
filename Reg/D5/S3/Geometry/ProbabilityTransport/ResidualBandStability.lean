@@ -133,7 +133,7 @@ def sufficientAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "type", "fn", "arg", "arg", "fn", "arg", "arg"]
+        "domain", "fn", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 7
       functionOperand := false
       stateOperand := none
