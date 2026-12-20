@@ -67,8 +67,9 @@ private theorem exponent_degree :
 
 private theorem edge_count : (orientedEdges remainingConflict).card = 38 := by decide +kernel
 
+/-- The checker returns 1001 modulo 1009 on the residual graph and its grid. -/
 set_option maxRecDepth 16384 in
-private theorem residue : verifyCoefficient remainingConflict grid = (1001 : field) := by
+theorem residue : verifyCoefficient remainingConflict grid = (1001 : field) := by
   decide +kernel
 
 private theorem nonzero_coefficient :
@@ -97,8 +98,8 @@ private theorem precolored_compatible : ∀ u v, (representativeConflict 7).Adj 
 private def needsFive : Finset (Fin 15) := {0, 1, 3, 9, 10}
 
 /-- Distinct colors on the compatible pairs 2–5 and 4–7 extend when the
-residual lists have five choices on edges 0, 1, 3, 9 and 10 and four choices
-on each other uncolored edge. -/
+residual lists have at least five choices on edges 0, 1, 3, 9 and 10 and at
+least four choices on each other uncolored edge after erasing both colors. -/
 theorem survivor_extends_precolor_two_pairs (L : Fin 15 → Finset ℚ) (c d : ℚ)
     (hcd : c ≠ d)
     (hc : c ∈ L 2 ∧ c ∈ L 5) (hd : d ∈ L 4 ∧ d ∈ L 7)

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Coloring/KnorCoefficient
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists.survivor_extends_precolor_two_pairs; instance=D5/S3/Combinatorics/Graph/Coloring/KnorSurvivorLists.residue
    digest: Finite-grid and modular coefficients certify graph list colorings. -/
 
 import D5.S3.Combinatorics.Graph.Coloring.SikoraGraphPolynomial
@@ -14,15 +14,17 @@ import Mathlib.Data.ZMod.Basic
 
 A coordinate grid has one more point than the requested exponent in that
 coordinate. An evaluation at a nonproper assignment contributes zero, so the
-sum may be restricted to proper assignments in the grid. The coefficient can
-be computed in a prime field and then used through the rational
-Combinatorial Nullstellensatz.
+sum may be restricted to proper assignments in the grid. The executable
+checker enumerates those assignments. The survivor certificate computes one
+coefficient in a prime field, and the rational Combinatorial Nullstellensatz
+uses the resulting nonvanishing.
 -/
 
 namespace D5.S3.Combinatorics.Graph.Coloring.Knor
 
 open Finset MvPolynomial
-open SikoraGraphPolynomial (graphPolynomial)
+open SikoraGraphPolynomial
+  (graphPolynomial graphPolynomial_homogeneous map_graphPolynomial ne_of_adj_of_eval_ne_zero upperEdges)
 open scoped BigOperators
 
 section GridCoefficient
@@ -116,35 +118,16 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 def orientedEdges (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (V × V) :=
   univ.filter fun e => e.1 < e.2 ∧ G.Adj e.1 e.2
 
-private theorem graphPolynomial_eq_prod (R : Type*) [CommRing R]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    graphPolynomial R G = ∏ p ∈ orientedEdges G, (X p.1 - X p.2) := by
-  unfold graphPolynomial
-  congr 1
+private theorem orientedEdges_eq_upperEdges (G : SimpleGraph V) [DecidableRel G.Adj] :
+    orientedEdges G = upperEdges G := by
   ext p
-  simp [orientedEdges, SikoraGraphPolynomial.upperEdges]
-
-private theorem graphPolynomial_homogeneous' (R : Type*) [CommRing R]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (graphPolynomial R G).IsHomogeneous (orientedEdges G).card := by
-  rw [graphPolynomial_eq_prod]
-  simpa using IsHomogeneous.prod (orientedEdges G)
-    (fun p => (X p.1 - X p.2 : MvPolynomial V R)) (fun _ => 1)
-    (fun _ _ => (isHomogeneous_X R _).sub (isHomogeneous_X R _))
+  simp [orientedEdges, upperEdges]
 
 private theorem eval_eq_edgeProduct {R : Type*} [CommRing R]
     (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → R) :
     eval x (graphPolynomial R G) = ∏ p ∈ orientedEdges G, (x p.1 - x p.2) := by
-  rw [graphPolynomial_eq_prod]
+  rw [graphPolynomial, ← orientedEdges_eq_upperEdges]
   simp [map_prod]
-
-private theorem eval_eq_zero_of_conflict {R : Type*} [CommRing R]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → R)
-    {u v : V} (h : G.Adj u v) (he : x u = x v) : eval x (graphPolynomial R G) = 0 := by
-  rw [eval_eq_edgeProduct]
-  rcases lt_or_gt_of_ne h.ne with huv | hvu
-  · exact Finset.prod_eq_zero (i := (u, v)) (by simp [orientedEdges, huv, h]) (sub_eq_zero.mpr he)
-  · exact Finset.prod_eq_zero (i := (v, u)) (by simp [orientedEdges, hvu, h.symm]) (sub_eq_zero.mpr he.symm)
 
 /-- The graph polynomial coefficient is a weighted sum over proper assignments
 in coordinate grids of sizes one more than the target exponents. -/
@@ -155,24 +138,23 @@ theorem graphCoefficient_eq_sum {K : Type*} [Field K] [DecidableEq K]
       ∑ x ∈ (Fintype.piFinset S).filter (fun x => ∀ u v, G.Adj u v → x u ≠ x v),
         (∏ p ∈ orientedEdges G, (x p.1 - x p.2)) / (∏ i, gridDenominator (S i) (x i)) := by
   classical
-  rw [coeff_eq_grid_sum S _ _ hS ((graphPolynomial_homogeneous' K G).totalDegree_le.trans hdeg),
-    Finset.sum_filter]
+  have hcap : (graphPolynomial K G).totalDegree ≤ b.degree :=
+    (graphPolynomial_homogeneous K G).totalDegree_le.trans
+      (by simpa only [orientedEdges_eq_upperEdges] using hdeg)
+  rw [coeff_eq_grid_sum S _ _ hS hcap, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro x _
   split_ifs with hx
   · rw [eval_eq_edgeProduct]
   · push Not at hx
     obtain ⟨u, v, h, he⟩ := hx
-    rw [eval_eq_zero_of_conflict G x h he, zero_div]
+    have hzero : eval x (graphPolynomial K G) = 0 :=
+      not_ne_iff.mp fun hne => ne_of_adj_of_eval_ne_zero hne h he
+    rw [hzero, zero_div]
 
-private theorem map_graphPolynomial' {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (G : SimpleGraph V) [DecidableRel G.Adj] :
-    map f (graphPolynomial R G) = graphPolynomial S G := by
-  simp only [graphPolynomial_eq_prod, map_prod, map_sub, map_X]
-
-/-- A nonzero residue of the graph polynomial coefficient implies a proper list
+/-- A nonzero coefficient over `ZMod p` implies a proper list
 coloring for every palette of rational labels exceeding the coordinate exponents. -/
-theorem listColoring_of_zmod_coefficient (p : ℕ) [NeZero p]
+theorem listColoring_of_zmod_coefficient (p : ℕ)
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (b : V →₀ ℕ) (hcoeff : (graphPolynomial (ZMod p) G).coeff b ≠ 0)
     (L : V → Finset ℚ) (hL : ∀ v, b v < (L v).card) :
@@ -180,21 +162,21 @@ theorem listColoring_of_zmod_coefficient (p : ℕ) [NeZero p]
   have hz : (graphPolynomial ℤ G).coeff b ≠ 0 := by
     intro h
     apply hcoeff
-    rw [← map_graphPolynomial' (Int.castRingHom (ZMod p)), coeff_map, h, map_zero]
+    rw [← map_graphPolynomial (Int.castRingHom (ZMod p)), coeff_map, h, map_zero]
   have hq : (graphPolynomial ℚ G).coeff b ≠ 0 := by
-    rw [← map_graphPolynomial' (Int.castRingHom ℚ), coeff_map]
+    rw [← map_graphPolynomial (Int.castRingHom ℚ), coeff_map]
     change ((graphPolynomial ℤ G).coeff b : ℚ) ≠ 0
     exact_mod_cast hz
   have hP : graphPolynomial ℚ G ≠ 0 := by
     intro h
     exact hq (by simp [h])
-  have hhom := graphPolynomial_homogeneous' ℚ G
+  have hhom := graphPolynomial_homogeneous ℚ G
   have hdegree : (graphPolynomial ℚ G).totalDegree = b.degree := by
     rw [hhom.totalDegree hP, hhom.degree_eq_sum_deg_support (mem_support_iff.mpr hq)]
     rfl
   obtain ⟨x, hxS, hx⟩ := combinatorial_nullstellensatz_exists_eval_nonzero
     (graphPolynomial ℚ G) b hq hdegree L hL
-  exact ⟨x, hxS, fun u v h he => hx (eval_eq_zero_of_conflict G x h he)⟩
+  exact ⟨x, hxS, fun _ _ h => ne_of_adj_of_eval_ne_zero hx h⟩
 
 end GraphPolynomial
 
