@@ -76,5 +76,5 @@ tool_versions:
     chrono-pr: v0.2.3
     chrono-test-git: v0.1.9
     chrono-test-git-profile: v0.1.9
-    chrono-worktree: v0.1.38
+    chrono-worktree: v0.1.39
 worktree_maintenance: true

@@ -1,6 +1,6 @@
 [tools."http:chrono-worktree"]
-version = "0.1.38"
+version = "0.1.39"
 bin = "chrono-worktree"
 [tools."http:chrono-worktree".platforms]
-linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.38/chrono-worktree-linux-x86_64", checksum = "sha256:67de402c362ab8a9fa8b1d59c7958844809b4249ce27094e75551f8d46ae9731" }
-macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.38/chrono-worktree-macos-aarch64", checksum = "sha256:893a7e9dc28a43ae6eb41cb583f125ec32b34d6fa1adddb29c71bd42bd672146" }
+linux-x64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.39/chrono-worktree-linux-x86_64", checksum = "sha256:06cd1985027a0e1ce94885d2be879421994871ff6d54fa94ebac62a4820b1363" }
+macos-arm64 = { url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.39/chrono-worktree-macos-aarch64", checksum = "sha256:c8e3da1846666a35dcb194e16054e2f9c1c9f4695c1e335eeb833a219eaf5fcd" }
