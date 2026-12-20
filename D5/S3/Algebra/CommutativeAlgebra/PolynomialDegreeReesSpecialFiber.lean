@@ -250,7 +250,7 @@ noncomputable abbrev degreeRees (I : Ideal S[X]) := (presentation I).range
   (presentation I).rangeRestrict (MvPolynomial.X 1)
 
 @[simp]
-private lemma coe_parameter (I : Ideal S[X]) :
+lemma coe_parameter (I : Ideal S[X]) :
     (parameter I : (S[X] ⧸ I)[X]) = X := by
   change presentation I (MvPolynomial.X 1) = X
   simp [presentation]
