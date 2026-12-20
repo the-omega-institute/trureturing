@@ -7,7 +7,7 @@ internal sealed class KnorOrderTenDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/Coloring/KnorOrderTen.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The graph with graph6 code IsPH@CYDO represents precisely the simple cubic graphs of order ten with ordinary strong index six.",
+        "The simple cubic graphs of order ten with ordinary strong index six form the isomorphism class represented by graph6 code IsPH@CYDO.",
         H("The ordinary strong index at order ten"),
         Blocks(
             Describe.Lean(DescribeId.Create("order-ten-index-six"),
@@ -22,7 +22,7 @@ internal sealed class KnorOrderTenDocument : IScribeDocumentDefinition
                 H("Connectedness and regularity"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The representative IsPH@CYDO is connected and cubic."))),
+                Blocks(Paragraph(Text("The Lean representative is connected and cubic. Its endpoint table uses the vertex labeling with graph6 code ICOedO[X?. Relabeling vertices 0 through 9 by 1, 8, 2, 5, 3, 7, 4, 0, 9, 6 respectively gives the code IsPH@CYDO."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("order-ten-exclusion-reduction"),
                 DeclarationHandle.Create(Prefix + "orderTen_exclusion_iff_survivor_listColorable"),

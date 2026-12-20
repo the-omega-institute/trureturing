@@ -29,6 +29,6 @@ internal sealed class KnorCoefficientDocument : IScribeDocumentDefinition
                 H("Modular certificates for lists"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For a positive modulus, a nonzero residue of a coefficient of the modular graph polynomial gives a nonzero rational coefficient. The rational Nullstellensatz then supplies a proper list coloring for every rational list assignment with each list larger than its target exponent."))),
+                Blocks(Paragraph(Text("For any natural number p, a nonzero graph polynomial coefficient over ZMod p gives a nonzero rational coefficient via the integer graph polynomial. The rational Nullstellensatz then supplies a proper list coloring for every rational list assignment with each list larger than its target exponent."))),
                 DescribeRole.Theorem))));
 }
