@@ -10,11 +10,10 @@ module
 
 public import Mathlib.RingTheory.HopkinsLevitzki
 public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.BigOperators
 
-/-! A local obstruction to unmixedness and detection of vanishing at minimal primes. -/
+/-! A local obstruction to unmixedness from a socle coefficient. -/
 
 public section
 
@@ -137,21 +136,5 @@ theorem coefficientIdeal_eq_bot_of_unmixed [IsArtinianRing B] [IsLocalRing B]
     exists_embedded_associatedPrime hrad hd hmin hf hdeg hne hcoeff hann (hsimple h hne hann)
   have hprime : J.radical.IsPrime := hrad ▸ (inferInstance : (m.map C).IsPrime)
   exact hlt.not_ge ((hunmixed P hP).2 ⟨hprime, Ideal.le_radical⟩ hlt.le)
-
-/-- In a Noetherian ring whose associated primes are all minimal, an ideal vanishes
-if every element of it vanishes in every localization at a minimal prime. -/
-theorem ideal_eq_bot_of_vanishes_at_minimalPrimes [IsNoetherianRing B] {H : Ideal B}
-    (hunmixed : ∀ P : Ideal B, IsAssociatedPrime P B → IsMinimalPrime P)
-    (hlocal : ∀ (P : Ideal B) [P.IsPrime], IsMinimalPrime P →
-      ∀ z ∈ H, algebraMap B (Localization.AtPrime P) z = 0) :
-    H = ⊥ := by
-  by_contra hH
-  obtain ⟨z, hz, hne⟩ := H.ne_bot_iff.mp hH
-  obtain ⟨P, hP, hann⟩ := exists_le_isAssociatedPrime_of_isNoetherianRing B z hne
-  let : P.IsPrime := hP.isPrime
-  obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff P.primeCompl (Localization.AtPrime P) z).mp
-    (hlocal P (hunmixed P hP) z hz)
-  exact s.property (hann (by simpa only [Submodule.mem_colon_singleton, Submodule.mem_bot,
-    smul_eq_mul] using hs))
 
 end D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction

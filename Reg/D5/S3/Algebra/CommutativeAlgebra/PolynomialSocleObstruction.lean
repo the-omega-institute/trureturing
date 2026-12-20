@@ -3,7 +3,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 import Mathlib.Algebra.Field.ULift
 
-/-! Observations of polynomial coefficients and elements sent to localizations. -/
+/-! Observations of polynomial coefficients in the local socle obstruction. -/
 
 namespace Reg.D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction
 
@@ -217,88 +217,6 @@ def localVanishingAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "domain", "body", "body", "arg", "body", "arg", "arg", "fn", "arg"]
       stateBinder := 13
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-private abbrev localizationSignature := signature (Type u) id id
-
-private def localizationActual : Realization localizationSignature.{u} :=
-  realize localizationSignature (fun _ _ z => z) (fun e => nomatch e)
-
-private def localizationRejected : Realization localizationSignature.{u} := by
-  classical
-  exact realize localizationSignature (fun _ B z =>
-    if h : B = TestField.{u} then h.symm ▸ (0 : TestField.{u}) else z) (fun e => nomatch e)
-
-private abbrev localizationArena : Arena where
-  signature := localizationSignature.{u}
-  Law R := ∀ {B : Type u} [CommRing B] [IsNoetherianRing B] {H : Ideal B}
-    (_hunmixed : ∀ P : Ideal B, IsAssociatedPrime P B → IsMinimalPrime P)
-    (_hlocal : ∀ (P : Ideal B) [P.IsPrime], IsMinimalPrime P →
-      ∀ z ∈ H, algebraMap B (Localization.AtPrime P) (R.readout () B z) = 0),
-    H = ⊥
-
-private theorem localization_rejected : ¬ localizationArena.{u}.Law localizationRejected := by
-  intro law
-  apply (top_ne_bot : (⊤ : Ideal TestField.{u}) ≠ ⊥)
-  refine law (B := TestField.{u}) (H := ⊤) ?_ ?_
-  · intro P hP
-    have hbot := (IsLocalRing.le_maximalIdeal hP.isPrime.ne_top).trans
-      (IsLocalRing.maximalIdeal_eq_bot (R := TestField.{u})).le
-    have heq := le_antisymm hbot bot_le
-    subst P
-    exact ⟨⟨hP.isPrime, le_rfl⟩, fun _ _ _ => bot_le⟩
-  · intro P _ _ z _
-    simp [localizationRejected, realize]
-
-private theorem localization_dependence :
-    ObservationalDependence localizationSignature.{u} localizationActual := by
-  intro _
-  refine ⟨TestField.{u}, (0 : TestField.{u}), (1 : TestField.{u}), ?_⟩
-  change (0 : TestField.{u}) ≠ 1
-  exact zero_ne_one
-
-def localizationSource :
-    Registration localizationArena.{u} (type_of% @ideal_eq_bot_of_vanishes_at_minimalPrimes.{u}) where
-  actual := localizationActual
-  bridge := Iff.rfl
-  variation := ⟨ideal_eq_bot_of_vanishes_at_minimalPrimes, localizationRejected,
-    localization_rejected⟩
-  sensitivity := sensitivity localizationArena.Law localizationActual localizationRejected
-    localization_rejected
-  dependence := localization_dependence
-
-def globalVanishingAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@ideal_eq_bot_of_vanishes_at_minimalPrimes.{u})
-    (Realization localizationSignature.{u}) Unit Unit where
-  unitName := `D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction.ideal_eq_bot_of_vanishes_at_minimalPrimes.audit
-  realizationName := `Reg.D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction.localizationSource
-  realizationSource := none
-  generated := false
-  arena := .source ⟨localizationArena⟩
-  objectArena := .source ⟨localizationArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source localizationArena ⟨localizationSource⟩
-  correspondence := {stage := .evidence, objectStage := .evidence}
-  bundleNonempty := .absent
-  readout := some (realize localizationSignature (fun _ _ z => z) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Algebra.CommutativeAlgebra.PolynomialSocleObstruction
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "domain", "body", "body", "body",
-        "body", "body", "fn", "arg", "arg"]
-      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
