@@ -2,6 +2,15 @@
   "schema_version": 2,
   "status": "active",
   "require_new_file_classification": true,
+  "reserved_files": [
+    {"selector": {"directory": "D5", "suffix": ".lean"}, "owner": "host", "surface": "product", "cost": "unmeasured", "edges": []},
+    {"selector": {"directory": "Blueprint", "suffix": ".md"}, "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": []},
+    {"selector": {"directory": "Blueprint", "suffix": ".scribe.cs"}, "owner": "host", "surface": "product", "cost": "unmeasured", "edges": []},
+    {"selector": {"directory": "Golden", "suffix": ".json"}, "owner": "host", "surface": "product", "cost": "unmeasured", "edges": []},
+    {"selector": {"directory": "Reg", "suffix": ".lean"}, "owner": "host", "surface": "product", "cost": "unmeasured", "edges": []},
+    {"selector": {"directory": "Library", "suffix": ".md"}, "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": []},
+    {"selector": {"directory": "Problems", "suffix": ".md"}, "owner": "host", "surface": "documentation", "cost": "unmeasured", "edges": []}
+  ],
   "files": [
     {"path": "AGENTS.md", "owner": "host", "surface": "instruction-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "symlink": "CLAUDE.md", "verification": {"role": "data", "roots": []}}
     ,{"path": "CLAUDE.md", "owner": "host", "surface": "instruction-policy", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:host-installation"}], "verification": {"role": "data", "roots": []}}
