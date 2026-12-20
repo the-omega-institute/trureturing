@@ -685,12 +685,6 @@ open Finset
 /-- The cyclic order of the six exterior edge labels in the compatibility graph. -/
 def exteriorCycleEdge : Fin 6 → Fin 15 := ![2, 5, 10, 7, 4, 13]
 
-private theorem exterior_cycle_exact : ∀ i j,
-    (exteriorCycleEdge i ≠ exteriorCycleEdge j ∧
-      ¬ (representativeConflict 7).Adj (exteriorCycleEdge i) (exteriorCycleEdge j)) ↔
-        j = i + 1 ∨ i = j + 1 := by
-  decide +kernel
-
 /-- Exact-six Small Pot input on the pinned survivor, with the full cycle hypothesis. -/
 theorem survivor_fin14_of_disjoint_exterior_cycle (L : Fin 15 → Finset (Fin 14))
     (hsize : ∀ v, (L v).card = 6)
