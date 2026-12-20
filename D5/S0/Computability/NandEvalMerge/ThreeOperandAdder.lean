@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=checker; basis=terminal=gid:D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.outputs_equivalent; instance=D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.steps; result=D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.outputs_equivalent
-   digest: The single-write NAND evaluation-merge rule accepts a 128-call certificate that the two generated netlists, the left-associated ripple form and the carry-save form produced by steps 64, agree on all 66 listed outputs under every one of the 2^192 inputs; reading them as adders rests on the generator construction and is not a stated theorem. -/
+   digest: The single-write NAND evaluation-merge rule accepts the certificate steps 64 from the initial table on 192 inputs and then holds the two wires of each of the 66 listed output pairs in one class, so the two generated netlists, the left-associated ripple form and the carry-save form, agree on all 66 listed outputs under every input assignment; reading them as adders rests on the generator construction and is not a stated theorem, and the 128 calls of the certificate are counted by a kernel-checked example. -/
 
 import D5.S0.Computability.NandEvalMerge.Kernel
 
@@ -28,11 +28,14 @@ a reference two-bit carry `sx, sa` from `R`, `Q` and the reference carry of the
 previous slice. It then makes two evaluation-merge calls. The left call has cut
 `a_i, b_i, c_i, c1, c2` and merges the left sum bit and the left two-bit carry with the
 reference. The right call has cut `a_i, b_i, c_i, Q_(i-1), c3` and does the same for the
-right netlist. At `i = 0` the cut is `a_0, b_0, c_0`. Every cut has at most five wires.
+right netlist. At `i = 0` the cut is `a_0, b_0, c_0`. By construction every cut has at most five
+wires.
 
 `steps W` lists the gate postings and calls, and `outs W` lists the `W + 2` output pairs.
-The generator is a pure function and predicts every wire number arithmetically. For
-`W = 64` the certificate has 3,840 gates, 4,034 wires and 128 calls. `outputs_equivalent`
+The generator is a pure function and predicts every wire number arithmetically. A
+kernel-checked example at the end of the file, not a registered theorem, counts 3,840 gate
+postings and 128 calls in `steps 64`; an accepted run from the 194 wires of
+`State.init 192` therefore ends with 4,034 wires. `outputs_equivalent`
 states that the single-write rule accepts it and that the 66 output pairs are then
 semantically equal under every input assignment: the two generated netlists (the
 left-associated ripple form and the carry-save form produced by `steps 64`) agree on all
@@ -164,5 +167,12 @@ theorem outputs_equivalent :
       (∀ p ∈ outs 64, s.find p.1 = s.find p.2) ∧
       ∀ p ∈ outs 64, ∀ env, s.sem env p.1 = s.sem env p.2 :=
   of_check 64 accepted
+
+/-- The certificate `steps 64` has 3,840 gate postings and 128 calls. -/
+example : ((steps 64).filter (fun t => match t with | .posit .. => true | .merge .. => false)).length
+      = 3840 ∧
+    ((steps 64).filter (fun t => match t with | .merge .. => true | .posit .. => false)).length
+      = 128 := by
+  decide +kernel
 
 end D5.S0.Computability.NandEvalMerge.ThreeOperandAdder

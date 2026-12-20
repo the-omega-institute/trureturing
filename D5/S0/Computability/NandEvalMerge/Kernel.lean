@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.outputs_equivalent; instance=D5/S0/Computability/NandEvalMerge/ThreeOperandAdder.steps
-   digest: A NAND wire table with union-find classes merges wires only after six-wire truth-table evaluation, and is sound under both the single-write and the conflict-mask rule. -/
+   digest: A NAND wire table with union-find classes merges wires only after truth-table evaluation over a cut of at most six wires, and runs from well-formed states are sound under both the single-write and the conflict-mask rule. -/
 
 set_option autoImplicit false
 
@@ -18,14 +18,18 @@ every later wire is a two-input NAND gate whose inputs are older wires.
 There are two primitives.
 
 * `positNand a b` appends the gate `NAND(a, b)`.
-* `evalMerge pairs cut cone` seeds the classes of at most six cut wires with the six
-  basis words of a six-variable truth table, evaluates the listed cone gates on 64-bit
-  words, and merges every listed pair whose two class words agree.
+* `evalMerge pairs cut cone` checks that the cut has at most six wires, all cut wires and
+  pair wires exist, the cut classes are distinct and none is the class of `0` or `1`.
+  It then seeds the cut classes with the basis words of a six-variable truth table,
+  evaluates the listed cone gates on 64-bit words, and tests every listed pair. The
+  call is all or nothing: if every pair passes, all listed pairs are merged; if a check,
+  a cone gate or any single pair fails, the call is rejected and the state is unchanged.
 
+A pair passes when both classes hold words and the two words agree outside the mask `d`.
 With `strict = true` (single-write rule) a cone gate whose class already holds a
-different word makes the call fail. With `strict = false` (conflict-mask rule) the
-differing bits are recorded in a mask `d` of cut assignments, and pairs only have to
-agree outside `d`.
+different word rejects the call, so `d` stays zero and the words must be equal. With
+`strict = false` (conflict-mask rule) the differing bits are added to the mask `d` of cut
+assignments instead.
 
 Tables are Braun-indexed binary tries; `get_set` is their read-after-write law.
 `State.sem` is the reference circuit semantics. `WF s` requires at least two wires,
@@ -36,17 +40,18 @@ every input assignment. On such a state `sem_spec` gives the defining equations 
 every defined wire, and by construction (not a stated theorem) runs from `State.init`
 build tables that define every wire below `size`.
 
-`mval_spec`: every valuation of at most six keys is spelled by exactly one truth-table
-row. `seeded_cone_invariant`: a relation between keys and words that holds for the
-seeded words and is preserved by the cone gates holds for every class word after the
-cone evaluation, and the mask is zero on every set of lanes where any two words related
-to one key agree. `run_sound`: under both rules, two wires in the same class have equal
-values under every input assignment. `step_mono`: every step the single-write rule
-accepts is accepted by the conflict-mask rule with the same result. `evalMerge_agree`:
-the two rules give the same result on every call whose cut is semantically independent.
-The independence hypothesis cannot be dropped: the examples at the end of the file give
-a reachable state and a call with a dependent cut that the single-write rule rejects and
-the conflict-mask rule accepts.
+`mval_spec`: every valuation of at most six keys is spelled by exactly one row below
+`2 ^ rs.length`. `seeded_cone_invariant`: a relation between keys and words that holds
+for the seeded words and is preserved by the cone gates holds for every class word after
+the cone evaluation, and the mask is zero on every set of lanes where any two words
+related to one key agree. `run_sound`: under both rules, a run accepted from a
+well-formed state ends in a well-formed state where two wires in the same class have
+equal values under every input assignment. `step_mono`: every step the single-write
+rule accepts is accepted by the conflict-mask rule with the same result.
+`evalMerge_agree`: on a well-formed state the two rules give the same result on every
+call whose cut is semantically independent. Kernel-checked examples at the end of the
+file, which are not registered theorems, show that independence cannot be dropped: a
+reachable state and a dependent-cut call that only the conflict-mask rule accepts.
 -/
 
 namespace D5.S0.Computability.NandEvalMerge.Kernel
@@ -296,7 +301,8 @@ private theorem get_setF {α : Type} : ∀ (fuel : Nat) (t : Tree α) (i j : Nat
             have : (i / 2 - 1 = j / 2 - 1) ↔ (i = j) := by omega
             by_cases e : i = j <;> simp [e, this]
 
-/-- Writing index `i` of a trie changes the entry at `i` and no other entry. -/
+/-- Writing `x` at index `i` of a trie sets the entry at `i` to `x` and leaves every other
+entry as it was. -/
 theorem get_set {α : Type} (t : Tree α) (i j : Nat) (x : α) :
     (t.set i x).get j = if i = j then some x else t.get j :=
   get_setF (i + 1) t i j x Nat.lt_two_pow_self

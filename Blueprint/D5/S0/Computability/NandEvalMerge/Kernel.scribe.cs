@@ -7,7 +7,7 @@ internal sealed class KernelDocument : IScribeDocumentDefinition
     private const string Module = "D5/S0/Computability/NandEvalMerge/Kernel";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A NAND wire table with union-find classes merges wires only after six-wire truth-table evaluation.",
+        "A NAND wire table with union-find classes merges wires only after truth-table evaluation over a cut of at most six wires.",
         H("Truth-table evaluation and merging on NAND circuits"),
         Blocks(
             Paragraph(Text("A state is a table of wires with union-find classes. Wire 0 is the constant false, "
@@ -15,11 +15,13 @@ internal sealed class KernelDocument : IScribeDocumentDefinition
                 + "wire is a two-input NAND gate whose inputs are older wires. The value sem(s,env,w) of a wire "
                 + "under an input assignment env is computed by recursion on the gate table.")),
             Paragraph(Text("There are two operations. positNand(a,b) appends the gate NAND(a,b) over existing wires. "
-                + "evalMerge(pairs,cut,cone) takes at most six cut wires with pairwise different classes, none in "
-                + "the class of a constant. The class of the k-th cut wire receives the 64-bit word whose bit m is "
+                + "evalMerge(pairs,cut,cone) first checks that the cut has at most six wires, that all cut and pair "
+                + "wires exist, and that the cut classes are pairwise different and none is the class of a constant. The class of the k-th cut wire receives the 64-bit word whose bit m is "
                 + "bit k of m, the classes of the constants receive the all-zero and all-ones words, and the cone "
-                + "gates are evaluated in order on words by bitwise NAND. If every listed pair has two class words "
-                + "that agree, all listed pairs are merged; otherwise the call is rejected.")),
+                + "gates are evaluated in order on words by bitwise NAND. A pair passes when both of its classes "
+                + "hold words that agree outside the mask. The call is all or nothing: if every listed pair passes, "
+                + "all listed pairs are merged; if a check, a cone gate or any single pair fails, the call is "
+                + "rejected and the state is unchanged.")),
             Paragraph(Text("The two rules differ when a cone gate lands in a class that already holds a different "
                 + "word. The single-write rule rejects the call. The conflict-mask rule records the differing bits "
                 + "in a mask d of cut assignments and requires the pair words to agree only outside d. A certificate "
@@ -58,8 +60,8 @@ internal sealed class KernelDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Tables are Braun-indexed binary tries. For every trie t, indices i and j "
-                    + "and value x, reading index j of t after writing x at index i gives x when i = j and the "
-                    + "old entry of t at j otherwise."))),
+                    + "and value x, writing x at index i sets the entry at i to x and leaves every other entry as "
+                    + "it was: reading index j gives x when i = j and the old entry of t at j otherwise."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("nand-eval-merge-mval-spec"),

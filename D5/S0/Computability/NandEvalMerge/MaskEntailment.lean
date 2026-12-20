@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: For a cut of at most six wires, none in the class of a constant, with the two constants in distinct classes, two class words agree outside the conflict mask exactly when every valuation consistent with the cone gives their classes the same value; none of these hypotheses can be dropped for arbitrary tables, and for calls that evalMerge accepts on well-formed states evalMerge enforces them or they follow from WF. The single-write evaluation succeeds exactly when the conflict mask stays empty. -/
+   digest: For a cut of at most six wires, none in the class of a constant, with the two constants in distinct classes, two class words agree outside the conflict mask exactly when every valuation consistent with the cone gives their classes the same value; kernel-checked examples, which are not registered theorems, show that each hypothesis is needed. Every call that evalMerge accepts has passed its own checks that the cut has at most six wires and that no cut wire lies in the class of a constant; that the constants lie in distinct classes on well-formed states is not stated as a theorem. Started from the empty mask, the single-write evaluation of a cone succeeds exactly when the conflict-mask evaluation ends with the empty mask, and then with the same class words. -/
 
 import D5.S0.Computability.NandEvalMerge.Kernel
 
@@ -34,8 +34,10 @@ class agree at row `m`.
 Both directions rest on `seeded_cone_invariant` from the kernel: any relation between
 class keys and words that holds for the seeded words and is preserved by the cone gates
 holds for every final class word, and the mask stays zero on every set of lanes where any
-two words related to one key agree. On a call that `evalMerge` accepts on a well-formed
-state the four hypotheses hold; the section on the hypotheses explains why.
+two words related to one key agree. On every call it accepts, `evalMerge` itself has
+checked the cut length and that no cut wire lies in the class of a constant; that the two
+constants lie in distinct classes is not stated as a theorem (see the section on the
+hypotheses).
 
 `strict_iff_empty_mask` says that the single-write evaluation of a cone succeeds exactly
 when the conflict-mask evaluation from an empty mask succeeds with an empty mask, and then
@@ -279,7 +281,8 @@ theorem strict_iff_empty_mask (s : State) (σ : ClassWords) (gs : List Nat) (r :
 
 `verdict s cut cone x y` runs the conflict-mask evaluation from the seeded table and
 tests the words of `x` and `y` outside the mask. In each example below exactly one
-hypothesis of `mask_entailment` fails and the equivalence fails with it.
+hypothesis of `mask_entailment` fails and the equivalence fails with it. The examples are
+kernel-checked `example`s, not registered theorems.
 
 * Seven cut wires on seven inputs, empty cone: the seventh cut class receives the zero
   word, the same word as the class of `0`, but a consistent valuation separates them.
@@ -295,9 +298,10 @@ gate `3 = NAND(2, 2)`.
 The tables need not be well formed and the calls need not pass the checks of `evalMerge`,
 so the examples are about arbitrary tables. For a call that `evalMerge` accepts on a
 well-formed state, `evalMerge` checks the cut length and that no cut wire lies in the class
-of a constant, and the two constants lie in distinct classes because `WF` gives every
-parent link equal semantics while the constants differ; this last consequence is not
-stated as a separate theorem. -/
+of a constant. On a well-formed state the two constants also lie in distinct classes:
+`run_sound` applied to the empty run gives wires of one class equal values, and
+`sem_spec` gives `0` and `1` different values. This consequence is not stated as a
+separate theorem. -/
 
 private def verdict (s : State) (cut cone : List Nat) (x y : Nat) : Option Bool :=
   match evalCone s false cone (seed (cut.map s.find) 0

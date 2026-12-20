@@ -7,7 +7,7 @@ internal sealed class CutWidthDocument : IScribeDocumentDefinition
     private const string Module = "D5/S0/Computability/NandEvalMerge/CutWidth";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Merge calls with at most two cut wires keep values in a locally Boolean sixteen-element NAND algebra constant on classes, so runs from the three-input initial table that begin with the distributive-law netlist and use only such calls never merge its two sides.",
+        "From a well-formed start state on which every parent link already joins wires with equal values in a locally Boolean sixteen-element NAND algebra, merge calls with at most two cut wires keep those values constant on classes, so runs from the three-input initial table that begin with the distributive-law netlist and use only such calls never merge its two sides.",
         H("Cuts of two wires are incomplete"),
         Blocks(
             Paragraph(Text("The algebra M has sixteen elements: 0, 1, the seven points of the Fano plane and their "

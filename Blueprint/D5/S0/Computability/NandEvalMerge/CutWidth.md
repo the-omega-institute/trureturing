@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Merge calls with at most two cut wires keep values in a locally Boolean sixteen-element NAND algebra constant on classes, so runs from the three-input initial table that begin with the distributive-law netlist and use only such calls never merge its two sides.
+From a well-formed start state on which every parent link already joins wires with equal values in a locally Boolean sixteen-element NAND algebra, merge calls with at most two cut wires keep those values constant on classes, so runs from the three-input initial table that begin with the distributive-law netlist and use only such calls never merge its two sides.
 
 The algebra M has sixteen elements: 0, 1, the seven points of the Fano plane and their complements, with lines {1,2,3}, {1,4,5}, {1,6,7}, {2,4,6}, {2,5,7}, {3,4,7}, {3,5,6}. Its NAND satisfies 0|x = 1, 1|x = x', x|x = x' and x|x' = 1, and for distinct points a and b with third collinear point c: a|b = 1, a|b' = b'|a = a' and a'|b' = c'. Points are numbered 1 to 7 here, while the Lean source numbers them from 0: point k is pt(k-1).
 

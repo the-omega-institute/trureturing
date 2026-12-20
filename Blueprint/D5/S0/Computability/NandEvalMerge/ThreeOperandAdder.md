@@ -2,11 +2,11 @@
 
 ## Abstract
 
-Truth-table evaluation and merging prove that the two generated netlists, the left-associated ripple form and the carry-save form produced by steps(64), agree on all 66 listed outputs for all 2^192 inputs.
+Truth-table evaluation and merging prove that the two generated netlists, the left-associated ripple form and the carry-save form produced by steps(64), agree on all 66 listed outputs under every input assignment.
 
 The inputs are 192 bits a_i, b_i, c_i for i from 0 to 63. Two NAND netlists are built to compute A+B+C. The left netlist is (A+B)+C, two ripple-carry rows of full adders. The right netlist is R+Q, where one row of full adders gives the bitwise sum R and the carry word Q, and a second row adds R and Q shifted by one place. Full adders use nine NAND gates and half adders five.
 
-In slice i a half adder turns the two carries of each netlist into a two-bit carry, and a reference netlist builds a sum bit and a two-bit carry from R, Q and the previous reference carry. Two evaluation-merge calls follow: the left one on the cut a_i, b_i, c_i and the two left carries, the right one on the cut a_i, b_i, c_i, Q_(i-1) and the right carry, each merging its sum bit and two-bit carry with the reference. At i = 0 the cut is a_0, b_0, c_0. The certificate steps(64) has 3,840 gates on 4,034 wires and 128 calls, and outs(64) lists 66 output pairs: the 64 sum bits and the two top bits. Reading the two netlists as adders rests on the generator construction and is not a stated theorem.
+In slice i a half adder turns the two carries of each netlist into a two-bit carry, and a reference netlist builds a sum bit and a two-bit carry from R, Q and the previous reference carry. Two evaluation-merge calls follow: the left one on the cut a_i, b_i, c_i and the two left carries, the right one on the cut a_i, b_i, c_i, Q_(i-1) and the right carry, each merging its sum bit and two-bit carry with the reference. At i = 0 the cut is a_0, b_0, c_0. A kernel-checked example, not a registered theorem, counts 3,840 gate postings and 128 calls in steps(64), and outs(64) lists 66 output pairs: the 64 sum bits and the two top bits. Reading the two netlists as adders rests on the generator construction and is not a stated theorem.
 
 **Theorem 1.1 (All 66 outputs agree).**
 

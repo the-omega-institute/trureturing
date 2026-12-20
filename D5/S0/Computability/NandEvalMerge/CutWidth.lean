@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Runs whose merge calls have at most two cut wires keep the value in a sixteen-element locally Boolean NAND algebra constant on classes, under either rule; hence no run from the three-input initial table that begins with exactly the distributive-law netlist and continues with such calls merges the two sides of the law or puts its equivalence formula in the class of the constant true. -/
+   digest: From a well-formed start state on which every parent link already joins two wires with equal values in a sixteen-element locally Boolean NAND algebra, runs under either rule whose merge calls have at most two cut wires keep those values constant on classes and leave the values of old wires unchanged; hence no run from the three-input initial table that begins with exactly the distributive-law netlist and continues with such calls merges the two sides of the law or puts its equivalence formula in the class of the constant true. -/
 
 import D5.S0.Computability.NandEvalMerge.Kernel
 
@@ -19,6 +19,7 @@ for distinct points `a`, `b` with third collinear point `c`: `a|b = 1`, `a|b' = 
 and `a'|b' = c'`. For each of the seven lines the block of `0`, `1`, the three points of
 the line and their complements is closed under NAND and isomorphic to `Bool × Bool × Bool`,
 the three coordinates being the three points; any two elements lie in a common block.
+These block facts are checked by kernel evaluation in private lemmas.
 
 `semM s env` evaluates the wire table in `M`, with the constants `0` and `1`, the input
 `i` read from `env i`, and the NAND of `M` at every gate. `MSound s` says that every
