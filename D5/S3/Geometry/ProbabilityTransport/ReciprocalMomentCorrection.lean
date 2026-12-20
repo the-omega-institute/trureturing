@@ -74,7 +74,7 @@ private theorem signed_cutoff_le {X : Type*} [MeasurableSpace X] (μ : Measure X
 private noncomputable def closedQuantile (μ : Measure ℝ) (lo hi t : ℝ) :=
   if t ≤ 0 then lo else if 1 ≤ t then hi else μ.quantile t
 
-private theorem quantile_mem {μ : Measure ℝ} [IsProbabilityMeasure μ] {lo hi : ℝ}
+theorem quantile_mem {μ : Measure ℝ} [IsProbabilityMeasure μ] {lo hi : ℝ}
     (hsupp : ∀ᵐ x ∂μ, x ∈ Icc lo hi) {t : ℝ} (ht : t ∈ Ioo 0 1) :
     μ.quantile t ∈ Icc lo hi := by
   have htop : μ.real (Iic hi) = 1 := by

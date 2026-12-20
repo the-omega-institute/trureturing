@@ -116,7 +116,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: 21f0931d96b36e5725ddd6c3d37e079c43c15e29
+          ref: 0e56e6f036766abb85218fbe74b00b111200ee5e
           path: truth-tools
           persist-credentials: false
       - name: Install the pinned Lean closure checker

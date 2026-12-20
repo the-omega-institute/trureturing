@@ -57,24 +57,24 @@ strict_host_adapters: {}
 tool_install_channels: pinned
 tool_versions:
     chrono-cache: v0.1.14
-    chrono-ci: v0.1.43
+    chrono-ci: v0.2.0
     chrono-diagnostics: v0.1.9
     chrono-distribution: v0.1.15
-    chrono-harness: v0.1.54
-    chrono-host-bootstrap: v0.1.31
+    chrono-harness: v0.2.0
+    chrono-host-bootstrap: v0.2.0
     chrono-host-release: v0.2.2
-    chrono-inputs: v0.1.25
+    chrono-inputs: v0.2.0
     chrono-instructions: v0.1.25
-    chrono-judge-ci: v0.1.30
+    chrono-judge-ci: v0.2.0
     chrono-judge-cost: v0.1.11
     chrono-judge-filemap: v0.1.24
     chrono-judge-mixed: v0.1.13
-    chrono-judge-projects: v0.1.29
-    chrono-judge-registration: v0.1.63
-    chrono-judge-routes: v0.1.22
-    chrono-judge-workflow: v0.1.19
+    chrono-judge-projects: v0.2.0
+    chrono-judge-registration: v0.2.1
+    chrono-judge-routes: v0.2.0
+    chrono-judge-workflow: v0.1.20
     chrono-pr: v0.2.3
     chrono-test-git: v0.1.9
     chrono-test-git-profile: v0.1.9
-    chrono-worktree: v0.1.40
+    chrono-worktree: v0.2.0
 worktree_maintenance: true

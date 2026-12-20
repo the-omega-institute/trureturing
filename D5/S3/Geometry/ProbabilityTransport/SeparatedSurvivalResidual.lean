@@ -15,7 +15,7 @@ open scoped NNReal
 open CostTransport.ReciprocalMomentCorrection CostTransport.GlobalSurvivalQuantization
 open CostTransport.PrescribedSurvivalResidual
 
-private theorem residual_affine (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
+theorem residual_affine (Q : Measure ℝ) (g : ℝ → ℝ) (hg : Integrable g Q)
     {c t : ℝ} (hc : 0 < c) (ht : t ≤ c) (hs : ∀ᵐ w ∂Q, c ≤ w) :
     correction Q g t = (∫ w, g w ∂Q) - t * (∫ w, w⁻¹ * g w ∂Q) := by
   have hinv : ∀ᵐ w ∂Q, ‖w⁻¹‖ ≤ c⁻¹ := by
