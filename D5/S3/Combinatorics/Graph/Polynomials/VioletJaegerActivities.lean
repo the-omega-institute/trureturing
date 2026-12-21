@@ -104,6 +104,26 @@ theorem graphicMatroid_isBase (hG : G.Connected) (B : Set (Sym2 V)) :
     (graphicMatroid G hG).IsBase B ↔ B ⊆ G.edgeSet ∧ (fromEdgeSet B).IsTree :=
   Iff.rfl
 
+omit [Finite V] in
+/-- Deleting an edge of a forest separates its endpoints. The original forest
+induces a tree on the resulting component of the first endpoint. -/
+theorem induce_delete_edge_component_isTree (hG : G.IsAcyclic) {u v : V} (huv : G.Adj u v) :
+    let U := ((G.deleteEdges {s(u, v)}).connectedComponentMk u).supp
+    u ∈ U ∧ v ∉ U ∧ (G.induce U).IsTree := by
+  let F := G.deleteEdges {s(u, v)}
+  let C := F.connectedComponentMk u
+  have hu : u ∈ C.supp := rfl
+  have hv : v ∉ C.supp := by
+    intro hv
+    have he : s(u, v) ∈ G.edgeSet := huv
+    have hBridge := isAcyclic_iff_forall_isBridge.mp hG he
+    exact isBridge_iff.mp hBridge (C.reachable_of_mem_supp hu hv)
+  have hFG : F ≤ G := deleteEdges_le _
+  have hle : C.toSimpleGraph ≤ G.induce C.supp := fun _ _ h => hFG h
+  exact ⟨hu, hv, C.connected_toSimpleGraph.mono hle, hG.induce C.supp⟩
+
+#print axioms induce_delete_edge_component_isTree
+
 
 section Incidence
 

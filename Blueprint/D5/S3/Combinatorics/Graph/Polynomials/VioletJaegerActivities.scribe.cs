@@ -25,6 +25,14 @@ internal sealed class VioletJaegerActivitiesDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A set of unordered vertex pairs is a basis exactly when it is an ambient edge subset and its graph on the full vertex type is a tree."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("violet-jaeger-delete-edge-component"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerActivities.induce_delete_edge_component_isTree"),
+                H("The forest induces a tree on either side of a deleted edge"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every forest edge is a bridge. After deleting the edge, the component of one endpoint excludes the other endpoint. The induced graph in the original forest is connected because it contains the connected component graph after deletion. It inherits acyclicity from the forest."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("violet-jaeger-emerald-degree"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerActivities.groupedCount_eq_emeraldDegree"),
                 H("Partition counts are emerald degrees"),
