@@ -15,8 +15,8 @@ internal sealed class ExchangeActivityIntervalsDocument : IScribeDocumentDefinit
                 + "has that member as a nearest center in Manhattan distance. An improving exchange "
                 + "would violate activity at the later of the two changed labels."),
             DescribeResult("exchange-ordered-prefix", "orderedLabels_split_of_rank_agreement", "A common ordered prefix",
-                "If the rank embeddings agree up to a cutoff on the labels below it, the two sorted "
-                + "label lists start with the same list of those labels."),
+                "If the same labels lie at or below the cutoff in both rank embeddings and their ranks agree, "
+                + "the two sorted label lists start with the same list of those labels."),
             DescribeResult("exchange-nearest-interval-existence", "exists_nearest_mem_interval", "An interval contains each target",
                 "For a finite nonempty symmetric-exchange family, suppose the order assignment "
                 + "has the common-prefix transfer property. Every lattice point lies in an "

@@ -157,6 +157,7 @@ The violet order reads the emerald endpoint of the current incidence at either d
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.violetActivities`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.violetActivityPolynomial_eq_fixedOrder`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.violetIntervals_partition`
+- Dependency: [D5/S3/Combinatorics/Graph/Polynomials/ExchangeActivityIntervals](ExchangeActivityIntervals.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Polynomials/TothmereszActivitySeries](TothmereszActivitySeries.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerActivities](VioletJaegerActivities.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour](VioletJaegerTour.md)
-- Dependency: [D5/S3/Combinatorics/TothmereszActivitySeries](../../TothmereszActivitySeries.md)
