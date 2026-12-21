@@ -517,6 +517,7 @@ function publisherFacts(helpers, env, op) {
   bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-lanes'));
   bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op) && commands.has('report-owner-lanes'));
   bind('PUBLICATION', true, 'report-publication');
+  bind('REPAIR', op === 'finalize-lane' && commands.has('report-repair-missing') && commands.has('report-repair-members'));
   bind('FACT_INPUTS', facts, 'report-fact-inputs');
   bind('ARCHIVE', facts, 'report-archive-checks');
   bind('SHARD', facts, 'report-shard');
