@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/MostafaP
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/MostafaProblemThree.mostafa_problem_3` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mostafa-2026-bicyclic-dumbbell` (proved) by `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/MostafaProblemThree.mostafa_problem_3`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mostafa-2026-bicyclic-dumbbell","declaration_gid":"D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/MostafaProblemThree.mostafa_problem_3","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
