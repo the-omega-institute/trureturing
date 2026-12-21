@@ -60,17 +60,15 @@ internal sealed class BaratBoyadzhiyskaFreschiQuestion67RefutationDocument : ISc
                     + "With two colors a rainbow path between nonadjacent vertices must have exactly two edges. "
                     + "Thus the general fixed-presentation Cayley alternative of Question 6.7 is false. "
                     + "[Published question](https://arxiv.org/pdf/2609.11437v1#page=12).",
-                DescribeRole.Theorem, true, new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("barat-boyadzhiyska-freschi-2026-cayley-rainbow"),
-                    ResolutionKind.Refuted)))));
+                DescribeRole.Theorem, true))));
 
     private static DocumentBlock Node(string declaration, string title, Formula formula,
-        string prose, DescribeRole role, bool repo, OpenProblemResolutionClaim? resolution = null) =>
+        string prose, DescribeRole role, bool repo) =>
         Describe.Lean(DescribeId.Create(declaration.ToLowerInvariant().Replace("_", "-")),
             DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Disp(formula)),
             repo ? AssessedProvenance.FromRepo(Source) : AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role, resolution);
+            Blocks(Paragraph(Text(prose))), role);
 
     private static Formula ColoringStatement()
     {
