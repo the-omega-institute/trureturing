@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.MutualVisibility
 internal sealed class SegmentDisjointnessComparisonDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/ndjatchi2026mobilevisibility");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/ndjatchi2026mobilevisibility");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ordinary mobile mutual visibility is incomparable with both outer and dual visibility on five-point segment disjointness graphs.",

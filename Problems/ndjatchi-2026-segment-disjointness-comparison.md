@@ -107,7 +107,7 @@ dual set.
 The formal result needs only the opposing strict bounds, hence the exact maxima
 in this table are computational corroboration.
 [Lean source](../D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison.lean) ·
-[Source note](../Library/GraphInvariants/ndjatchi2026mobilevisibility.md) ·
+[Source note](../Library/GraphMetrics/ndjatchi2026mobilevisibility.md) ·
 [Preregistration #46324](https://github.com/the-omega-institute/trureturing/issues/46324)
 
 ## Triage
