@@ -23,7 +23,28 @@ internal sealed class PeriodicImageLanguageDocument : IScribeDocumentDefinition
                     + "Conversely, take the input window for a line word together with both exterior neighbors. "
                     + "On the resulting ring, deleting the two boundary output cells recovers the word. "
                     + "These maps give the lower and upper cardinality bounds."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("periodic-images-occur-on-line"),
+                DeclarationHandle.Create(
+                    "D5/S3/StatisticalMechanics/CellularAutomata/PeriodicImageLanguage.ring_image_subset_line_words"),
+                H("Every periodic image occurs on the line"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For any alphabet and any radius-one rule, every output of a ring of positive length "
+                    + "occurs as an output word of that length on the integer line. "
+                    + "Repeat the input periodically, in both directions."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("line-images-are-ring-interiors"),
+                DeclarationHandle.Create(
+                    "D5/S3/StatisticalMechanics/CellularAutomata/PeriodicImageLanguage.line_words_eq_ring_interior"),
+                H("Line words are exactly the interiors of longer ring images"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For any alphabet, any radius-one rule and any nonnegative length N, the set of "
+                    + "length-N output words on the line equals the set of ring outputs of length N plus two "
+                    + "with their first and last cells removed. Restricting a line input and extending a ring "
+                    + "input give the two directions."))),
+                DescribeRole.Theorem))));
 
     private static Formula Statement()
     {

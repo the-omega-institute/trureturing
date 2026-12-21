@@ -23,10 +23,12 @@ def ringStep {n : Nat} (source : Fin (n + 1) → Alphabet) (i : Fin (n + 1)) :
 def lineWord {n : Nat} (source : Int → Alphabet) (i : Fin n) : Alphabet :=
   rule (source ((i.val : Int) - 1)) (source i.val) (source ((i.val : Int) + 1))
 
-private def interior {n : Nat} (row : Fin (n + 2) → Alphabet) (i : Fin n) : Alphabet :=
+/-- Remove the first and last output cells of a ring word. -/
+def interior {n : Nat} (row : Fin (n + 2) → Alphabet) (i : Fin n) : Alphabet :=
   row ⟨i.val + 1, by omega⟩
 
-private theorem ring_image_subset_line_words (n : Nat) :
+/-- Every output of a nonempty ring is realized as a word on the integer line. -/
+theorem ring_image_subset_line_words (n : Nat) :
     Set.range (ringStep rule (n := n)) ⊆ Set.range (lineWord rule (n := n + 1)) := by
   rintro word ⟨source, rfl⟩
   let lift (j : Int) : Alphabet :=
@@ -59,7 +61,8 @@ private theorem ring_image_subset_line_words (n : Nat) :
     rw [← Int.natCast_emod, Int.toNat_natCast]
   simp [lineWord, ringStep, hL, hC, hR]
 
-private theorem line_words_eq_ring_interior (n : Nat) :
+/-- A line word occurs exactly when it is the interior of a ring output with two extra cells. -/
+theorem line_words_eq_ring_interior (n : Nat) :
     Set.range (lineWord rule (n := n)) =
       interior (n := n) '' Set.range (ringStep rule (n := n + 1)) := by
   have hL (i : Fin n) :
