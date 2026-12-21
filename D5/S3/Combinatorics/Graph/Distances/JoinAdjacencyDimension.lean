@@ -6,14 +6,16 @@
    utility: none
    digest: Finite-set repairs give the join adjacency-dimension bounds at k = 4 and k = 5. -/
 
-import D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin
-import Mathlib.Data.Finset.Option
-import Mathlib.Data.ENat.Lattice
-import Mathlib.Data.ENat.Monoid
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Nat.Find
-import Mathlib.Data.Set.SymmDiff
-import Mathlib.Logic.Equiv.Option
+module
+
+public import D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Data.ENat.Monoid
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Data.Set.SymmDiff
+public import Mathlib.Logic.Equiv.Option
 
 /-!
 # Adjacency dimension under a single-vertex join
@@ -23,13 +25,13 @@ Khan, Hayat and Haidar, arXiv:2612.29991v1. The size bound at k = 4 also
 excludes counterexamples to the additive four bound through order eleven.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 open scoped symmDiff
 
 namespace D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
-
-variable {V : Type*} [DecidableEq V] (H : SimpleGraph V) [DecidableRel H.Adj]
 
 variable {V : Type*} [DecidableEq V] (H : SimpleGraph V) [DecidableRel H.Adj]
 
@@ -65,7 +67,7 @@ theorem mem_distinguishers_iff {S : Finset V} {x y z : V} (hxy : x ≠ y) :
       by_cases hax : H.Adj z x <;> by_cases hay : H.Adj z y <;>
         simp [adjDistance, hx, hy, hax, hay, SimpleGraph.neighborSet, hsx, hsy]
 
-theorem distinguishers_subset_outside_union (S : Finset V) (x y : V) :
+private theorem distinguishers_subset_outside_union (S : Finset V) (x y : V) :
     distinguishers H S x y ⊆ outside H S x ∪ outside H S y := by
   intro z hz
   obtain ⟨hzS, hd⟩ := Finset.mem_filter.mp hz
@@ -76,7 +78,7 @@ theorem distinguishers_subset_outside_union (S : Finset V) (x y : V) :
     · exact Or.inr ⟨hzS, hy⟩
   · exact Or.inl ⟨hzS, hx⟩
 
-theorem deficient_pair_four {S : Finset V} (hS : Generator H 4 S)
+private theorem deficient_pair_four {S : Finset V} (hS : Generator H 4 S)
     {x y : V} (hxy : x ≠ y) (hx : (outside H S x).card ≤ 2)
     (hy : (outside H S y).card ≤ 2) :
     (outside H S x).card = 2 ∧ (outside H S y).card = 2 ∧
@@ -91,47 +93,54 @@ theorem deficient_pair_four {S : Finset V} (hS : Generator H 4 S)
 /-- The join with one vertex, represented by none. -/
 def joinOne : SimpleGraph (Option V) :=
   (D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin.completeJoin
-    H (⊥ : SimpleGraph PUnit)).comap (Equiv.optionEquivSumPUnit V)
+    H (⊥ : SimpleGraph PUnit.{1})).comap (Equiv.optionEquivSumPUnit V)
+
+open D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin (completeJoin)
+
+omit [DecidableEq V] [DecidableRel H.Adj] in
+@[simp] private theorem joinOne_adj_some_some (z x : V) :
+    (joinOne H).Adj (some z) (some x) ↔ H.Adj z x := by
+  simp [joinOne, completeJoin, completeBipartiteGraph]
+
+omit [DecidableEq V] [DecidableRel H.Adj] in
+@[simp] private theorem joinOne_adj_none_some (x : V) : (joinOne H).Adj none (some x) := by
+  simp [joinOne, completeJoin, completeBipartiteGraph]
 
 instance joinOneDecidable : DecidableRel (joinOne H).Adj
-  | none, none => isFalse id
-  | none, some _ => isTrue trivial
-  | some _, none => isTrue trivial
-  | some x, some y => ‹DecidableRel H.Adj› x y
+  | none, none => isFalse (joinOne H).irrefl
+  | none, some _ => isTrue (Or.inr trivial)
+  | some _, none => isTrue (Or.inr trivial)
+  | some z, some x => inferInstanceAs (Decidable (H.Adj z x ∨ False))
 
 @[simp] private theorem adjDistance_join_old (z x : V) :
     adjDistance (joinOne H) (some z) (some x) = adjDistance H z x := by
-  simp [adjDistance, joinOne,
-    D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin.completeJoin,
-    SimpleGraph.completeBipartiteGraph]
+  simp [adjDistance]
 
 @[simp] private theorem adjDistance_join_none_old (x : V) :
     adjDistance (joinOne H) none (some x) = 1 := by
-  simp [adjDistance, joinOne,
-    D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin.completeJoin,
-    SimpleGraph.completeBipartiteGraph]
+  simp [adjDistance]
 
 omit [DecidableEq V] in
-theorem outside_subset (S : Finset V) (x : V) : outside H S x ⊆ S :=
+private theorem outside_subset (S : Finset V) (x : V) : outside H S x ⊆ S :=
   Finset.filter_subset _ _
 
 omit [DecidableEq V] in
-theorem outside_mono {S T : Finset V} (h : S ⊆ T) (x : V) :
+private theorem outside_mono {S T : Finset V} (h : S ⊆ T) (x : V) :
     outside H S x ⊆ outside H T x :=
   Finset.filter_subset_filter _ h
 
-theorem generator_mono {k : ℕ} {S T : Finset V} (h : S ⊆ T)
+private theorem generator_mono {k : ℕ} {S T : Finset V} (h : S ⊆ T)
     (hS : Generator H k S) : Generator H k T := by
   intro x y hxy
   exact (hS x y hxy).trans (Finset.card_le_card (Finset.filter_subset_filter _ h))
 
-theorem join_distinguishers_old (T : Finset (Option V)) (x y : V) :
+private theorem join_distinguishers_old (T : Finset (Option V)) (x y : V) :
     distinguishers (joinOne H) T (some x) (some y) =
       (distinguishers H T.eraseNone x y).map Function.Embedding.some := by
   ext z
   cases z <;> simp [distinguishers, Finset.mem_eraseNone]
 
-theorem join_distinguishers_new (S : Finset V) (x : V) :
+private theorem join_distinguishers_new (S : Finset V) (x : V) :
     distinguishers (joinOne H) S.insertNone none (some x) = (outside H S x).insertNone := by
   ext z
   cases z with
@@ -142,9 +151,7 @@ theorem join_distinguishers_new (S : Finset V) (x : V) :
     simp only [distinguishers, outside, Finset.mem_filter, Finset.some_mem_insertNone,
       adjDistance_join_old]
     have h : adjDistance (joinOne H) (some z) none = 1 := by
-      simp [adjDistance, joinOne,
-        D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin.completeJoin,
-        SimpleGraph.completeBipartiteGraph]
+      simp [adjDistance, (joinOne H).adj_symm (joinOne_adj_none_some H z)]
     rw [h]
     by_cases hzx : z = x
     · subst z
@@ -181,18 +188,18 @@ theorem generator_join_iff {k : ℕ} {S : Finset V} :
       | some y =>
         simpa [join_distinguishers_old] using hold x y (by simpa using hxy)
 
-theorem generator_of_join {k : ℕ} {T : Finset (Option V)}
+private theorem generator_of_join {k : ℕ} {T : Finset (Option V)}
     (h : Generator (joinOne H) k T) : Generator H k T.eraseNone := by
   intro x y hxy
   simpa [join_distinguishers_old] using h (some x) (some y) (by simpa using hxy)
 
 omit [DecidableEq V] in
-theorem univ_join_eq : (Finset.univ : Finset (Option V)) =
+private theorem univ_join_eq [Fintype V] : (Finset.univ : Finset (Option V)) =
     (Finset.univ : Finset V).insertNone := by
   ext x
   cases x <;> simp
 
-theorem outside_full_from_feasibility {k : ℕ}
+private theorem outside_full_from_feasibility [Fintype V] {k : ℕ}
     (h : ∃ T, Generator (joinOne H) k T) (x : V) :
     k ≤ (outside H Finset.univ x).card + 1 := by
   obtain ⟨T, hT⟩ := h
@@ -200,7 +207,8 @@ theorem outside_full_from_feasibility {k : ℕ}
   rw [univ_join_eq] at hall
   exact ((generator_join_iff H).mp hall).2 x
 
-theorem exists_outside_extension [Fintype V] {S : Finset V} {x : V}
+omit [DecidableEq V] in
+private theorem exists_outside_extension [Fintype V] {S : Finset V} {x : V}
     (h : (outside H S x).card < (outside H Finset.univ x).card) :
     ∃ z, z ∉ S ∧ ¬ H.Adj z x := by
   by_contra! hn
@@ -208,18 +216,21 @@ theorem exists_outside_extension [Fintype V] {S : Finset V} {x : V}
     have hza := (Finset.mem_filter.mp hz).2
     exact Finset.mem_filter.mpr ⟨by_contra fun hnS => hza (hn z hnS), hza⟩)
 
-theorem card_outside_increases {S T : Finset V} (hST : S ⊆ T) {z x : V}
+omit [DecidableEq V] in
+private theorem card_outside_increases {S T : Finset V} (hST : S ⊆ T) {z x : V}
     (hzS : z ∉ S) (hzT : z ∈ T) (hzx : ¬ H.Adj z x) :
     (outside H S x).card + 1 ≤ (outside H T x).card := by
+  classical
   rw [← Finset.card_insert_of_notMem (fun h => hzS (outside_subset H S x h))]
   exact Finset.card_le_card (Finset.insert_subset_iff.mpr
     ⟨Finset.mem_filter.mpr ⟨hzT, hzx⟩, outside_mono H hST x⟩)
 
 /-- Repair a 4-generator by packing the two-element outside sets of deficient vertices. -/
-theorem repair_four [Fintype V] {S : Finset V} (hS : Generator H 4 S)
+theorem repair_four [Finite V] {S : Finset V} (hS : Generator H 4 S)
     (h : ∃ T, Generator (joinOne H) 4 T) :
     ∃ T, Generator (joinOne H) 4 T ∧
       T.card ≤ S.card + max 4 (1 + S.card / 2) := by
+  let _ := Fintype.ofFinite V
   let D : Finset V := Finset.univ.filter fun x => (outside H S x).card ≤ 2
   have hD (x : V) : x ∈ D ↔ (outside H S x).card ≤ 2 := by simp [D]
   have hfull (x : V) : 3 ≤ (outside H Finset.univ x).card := by
@@ -336,11 +347,11 @@ theorem adim_eq_top_of_infeasible {k : ℕ} (h : ¬ ∃ S, Generator H k S) :
     ⟨fun S => h ⟨S.val, S.property⟩⟩
   exact iInf_of_empty _
 
-theorem adim_eq_zero_of_isEmpty [IsEmpty V] (k : ℕ) : adim H k = 0 := by
+private theorem adim_eq_zero_of_isEmpty [IsEmpty V] (k : ℕ) : adim H k = 0 := by
   simpa only [Finset.card_empty, Nat.cast_zero] using
     adim_eq_card H (S := ∅) (k := k) (fun x => isEmptyElim x) (by simp)
 
-theorem adim_join_eq_zero_of_isEmpty [IsEmpty V] (k : ℕ) : adim (joinOne H) k = 0 := by
+private theorem adim_join_eq_zero_of_isEmpty [IsEmpty V] (k : ℕ) : adim (joinOne H) k = 0 := by
   have h : Generator (joinOne H) k ∅ := by
     intro x y hxy
     cases x with
@@ -351,10 +362,8 @@ theorem adim_join_eq_zero_of_isEmpty [IsEmpty V] (k : ℕ) : adim (joinOne H) k 
       | none => exact (hxy rfl).elim
   simpa only [Finset.card_empty, Nat.cast_zero] using adim_eq_card (joinOne H) h (by simp)
 
-variable [Fintype V]
-
 /-- The repair bound at k = 4 before removing the maximum. -/
-theorem adim_join_four_size (h : ∃ T, Generator (joinOne H) 4 T) :
+theorem adim_join_four_size [Finite V] (h : ∃ T, Generator (joinOne H) 4 T) :
     ∃ s u : ℕ, adim H 4 = s ∧ adim (joinOne H) 4 = u ∧
       u ≤ s + max 4 (1 + s / 2) := by
   have hold : ∃ S, Generator H 4 S := by
@@ -367,16 +376,17 @@ theorem adim_join_four_size (h : ∃ T, Generator (joinOne H) 4 T) :
   rw [hu] at hut
   exact ⟨S.card, U.card, hs, hu, (by exact_mod_cast hut : U.card ≤ T.card).trans hcard⟩
 
-theorem basis_card_ge_of_nonempty [Nonempty V] {k : ℕ} (hk : 3 ≤ k)
+private theorem basis_card_ge_of_nonempty [Finite V] [Nonempty V] {k : ℕ} (hk : 3 ≤ k)
     {S : Finset V} (hS : Generator H k S) (h : ∃ T, Generator (joinOne H) k T) :
     k ≤ S.card := by
+  let _ := Fintype.ofFinite V
   obtain ⟨x⟩ := ‹Nonempty V›
   have hx := outside_full_from_feasibility H h x
   have hc := Finset.card_le_card (outside_subset H Finset.univ x)
   obtain ⟨a, _, b, _, hab⟩ := Finset.one_lt_card.mp (by omega : 1 < (Finset.univ : Finset V).card)
   exact (hS a b hab).trans (Finset.card_le_card (Finset.filter_subset _ _))
 
-theorem adim_join_four_scaled (h : ∃ T, Generator (joinOne H) 4 T) :
+private theorem adim_join_four_scaled [Finite V] (h : ∃ T, Generator (joinOne H) 4 T) :
     2 * adim (joinOne H) 4 ≤ 3 * adim H 4 + 4 := by
   rcases isEmpty_or_nonempty V with he | hn
   · rw [adim_eq_zero_of_isEmpty H, adim_join_eq_zero_of_isEmpty H]
@@ -396,7 +406,8 @@ theorem adim_join_four_scaled (h : ∃ T, Generator (joinOne H) 4 T) :
     exact_mod_cast hnat
 
 /-- The additive four bound holds through order eleven. -/
-theorem adim_join_four_additive_of_card_le_eleven (hn : Fintype.card V ≤ 11)
+theorem adim_join_four_additive_of_card_le_eleven [Fintype V]
+    (hn : Fintype.card V ≤ 11)
     (h : ∃ T, Generator (joinOne H) 4 T) :
     adim (joinOne H) 4 ≤ adim H 4 + 4 := by
   obtain ⟨s, u, hs, hu, hsize⟩ := adim_join_four_size H h
@@ -416,7 +427,7 @@ private theorem outside_union_card_lower {k : ℕ} {S : Finset V} (hS : Generato
   (hS x y hxy).trans (Finset.card_le_card (distinguishers_subset_outside_union H S x y))
 
 /-- An overlap forces one endpoint in S and the other outside S, with no edge between them. -/
-theorem three_outside_overlap {S : Finset V} (hS : Generator H 5 S)
+private theorem three_outside_overlap {S : Finset V} (hS : Generator H 5 S)
     {x y : V} (hxy : x ≠ y) (hx : (outside H S x).card = 3)
     (hy : (outside H S y).card = 3)
     (hoverlap : ¬ Disjoint (outside H S x) (outside H S y)) :
@@ -459,9 +470,8 @@ theorem three_outside_overlap {S : Finset V} (hS : Generator H 5 S)
     have hxyMem : x ∈ outside H S y := Finset.mem_filter.mpr ⟨hxS, hxy'⟩
     exact hxy (hsole (Finset.mem_inter.mpr ⟨hxx, hxyMem⟩))
 
-variable [Fintype V]
 
-private theorem exists_outside_repair {S : Finset V} {x : V} {m : ℕ}
+private theorem exists_outside_repair [Fintype V] {S : Finset V} {x : V} {m : ℕ}
     (hm : m ≤ (outside H Finset.univ x).card) :
     ∃ W : Finset V, W.card = m - (outside H S x).card ∧
       m ≤ (outside H (S ∪ W) x).card := by
@@ -484,10 +494,11 @@ private theorem exists_outside_repair {S : Finset V} {x : V} {m : ℕ}
   exact ⟨W, hW, by omega⟩
 
 /-- Repair a 5-generator by charging disjoint size-three sets and repairing one smaller set. -/
-theorem repair_five [Nonempty V] {S : Finset V} (hS : Generator H 5 S)
+theorem repair_five [Finite V] [Nonempty V] {S : Finset V} (hS : Generator H 5 S)
     (h : ∃ T, Generator (joinOne H) 5 T) :
     ∃ T, Generator (joinOne H) 5 T ∧ 3 * T.card ≤ 4 * S.card + 12 := by
   classical
+  let _ := Fintype.ofFinite V
   let C : Finset V := Finset.univ.filter fun x =>
     (outside H S x).card = 3 ∧
       (x ∉ S ∨ ∀ y, (outside H S y).card = 3 → y ∉ S →
@@ -601,7 +612,7 @@ theorem repair_five [Nonempty V] {S : Finset V} (hS : Generator H 5 S)
     rw [Finset.card_insertNone]
     omega
 
-theorem adim_join_five_scaled (h : ∃ T, Generator (joinOne H) 5 T) :
+private theorem adim_join_five_scaled [Finite V] (h : ∃ T, Generator (joinOne H) 5 T) :
     3 * adim (joinOne H) 5 ≤ 4 * adim H 5 + 12 := by
   rcases isEmpty_or_nonempty V with he | hn
   · rw [adim_eq_zero_of_isEmpty H, adim_join_eq_zero_of_isEmpty H]
@@ -620,7 +631,7 @@ theorem adim_join_five_scaled (h : ∃ T, Generator (joinOne H) 5 T) :
     exact_mod_cast hnat
 
 /-- The two slope bounds in Remark 7.4, each under feasibility for its own value of k. -/
-theorem adim_join_scaled :
+theorem adim_join_scaled [Finite V] :
     ((∃ T, Generator (joinOne H) 4 T) → 2 * adim (joinOne H) 4 ≤ 3 * adim H 4 + 4) ∧
     ((∃ T, Generator (joinOne H) 5 T) → 3 * adim (joinOne H) 5 ≤ 4 * adim H 5 + 12) :=
   ⟨adim_join_four_scaled H, adim_join_five_scaled H⟩

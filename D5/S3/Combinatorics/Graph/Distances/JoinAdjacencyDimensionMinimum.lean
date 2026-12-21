@@ -6,10 +6,14 @@
    utility: none
    digest: The least order violating the additive four bound is twelve, attained by the published H44. -/
 
-import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
-import Mathlib.Data.Fintype.Prod
+module
+
+public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
+public import Mathlib.Data.Fintype.Prod
 
 /-! # The least order for failure of the additive four bound -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
