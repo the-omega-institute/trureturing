@@ -15,11 +15,13 @@ namespace CostTransport.JointCappedContacts
 
 open MeasureTheory JointMomentAttainment JointContactMean
 open private CostTransport.JointContactMean.pos_time_integrable
-  CostTransport.JointContactMean.contact_pairing from D5.S3.Geometry.ProbabilityTransport.JointContactMean
+  CostTransport.JointContactMean.contact_pairing
+  from D5.S3.Geometry.ProbabilityTransport.JointContactMean
 
 /-- Attainment under nonnegativity is equivalent to matching contact means with
 the removed density bounded by the baseline. -/
-theorem exists_nonnegative_attainer_iff_capped_common_mean (Q : Measure ℝ) (F h : ℝ → ℝ) {a b d ρ : ℝ}
+theorem exists_nonnegative_attainer_iff_capped_common_mean
+    (Q : Measure ℝ) (F h : ℝ → ℝ) {a b d ρ : ℝ}
     (hh : ∀ᵐ w ∂Q, 0 ≤ h w) (hd : 0 < d) (hρ : 0 < ρ)
     (hFit : ∀ᵐ w ∂Q, |F w - (a + b*w)| ≤ d) :
     (∃ u : ℝ → ℝ, Integrable u Q ∧ Integrable (fun w => u w*w) Q ∧
@@ -38,7 +40,8 @@ theorem exists_nonnegative_attainer_iff_capped_common_mean (Q : Measure ℝ) (F 
     let N : ℝ → ℝ := fun w => max (-u w) 0
     have hP : Integrable P Q := hu.pos_part
     have hN : Integrable N Q := hu.neg.pos_part
-    have hPW : Integrable (fun w => P w*w) Q := CostTransport.JointContactMean.pos_time_integrable Q u hu huw
+    have hPW : Integrable (fun w => P w*w) Q :=
+      CostTransport.JointContactMean.pos_time_integrable Q u hu huw
     have hNW : Integrable (fun w => N w*w) Q :=
       CostTransport.JointContactMean.pos_time_integrable Q (-u) hu.neg (by
         convert huw.neg using 1

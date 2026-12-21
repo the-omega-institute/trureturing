@@ -20,11 +20,13 @@ internal sealed class JointCappedContactsDocument : IScribeDocumentDefinition
                     "Fix a measure on the real line, an almost-everywhere nonnegative baseline "
                     + "and an affine fit with absolute residual bounded by a positive tolerance "
                     + "almost everywhere. For a positive budget, the affine pairing bound "
-                    + "is attained by a signed perturbation preserving both moments and "
-                    + "nonnegativity exactly when the positive and negative contact levels "
-                    + "carry nonnegative unit densities with integrable time products and a "
-                    + "common time mean. Half the budget times the negative contact density "
-                    + "must be bounded by the baseline almost everywhere.")),
+                    + "is attained by a signed perturbation exactly when the positive and "
+                    + "negative residual levels carry nonnegative unit densities with integrable "
+                    + "time products and a common time mean, with half the budget times the "
+                    + "negative contact density bounded by the baseline almost everywhere. "
+                    + "The perturbation and its products with time and the readout are "
+                    + "integrable. Both moments vanish, the absolute integral is at most "
+                    + "the budget, and the perturbed baseline is nonnegative almost everywhere.")),
                 Paragraph(Text(
                     "An attaining perturbation uses the full budget, with half of it "
                     + "in each sign. Nonnegativity limits the removed part pointwise. "
