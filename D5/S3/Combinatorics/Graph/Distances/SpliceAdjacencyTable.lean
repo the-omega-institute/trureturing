@@ -30,7 +30,8 @@ namespace D5.S3.Combinatorics.Graph.Distances.SpliceAdjacencyTable
 open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 open D5.S3.Combinatorics.Graph.Distances.RootedProductAdjacencyTable
   (Row cap minimum targets pairs localExternal signature rowCost Feasible adjacencyEntry
-    rootType externalDistance distance_ne_two rowCost_attained adjacencyEntry_le_iff)
+    rootType externalDistance distance_ne_two rowCost_attained adjacencyEntry_le_iff
+    le_minimum_iff le_two_minima_iff le_cap_sum_iff)
 
 variable {I : Type*} {V : I → Type*} (H : ∀ i, SimpleGraph (V i)) (r : ∀ i, V i)
 
@@ -517,55 +518,10 @@ private theorem root_fields (e : Bool) (A : ∀ i, Finset (V i))
     simp [h i, bit, nonneighbors, outside]
   simp [L, R, profiles, signature, root_targets, minimum, cap, hl, hr, min_add_sub]
 
-private theorem minimum_threshold {W : Type*} (T : Finset W) (f : W → ℕ)
-    {k t : ℕ} (ht : t ≤ k) :
-    t ≤ (minimum k T f).val ↔ ∀ x ∈ T, t ≤ f x := by
-  let q : Fin (k + 1) := ⟨t, Nat.lt_succ_of_le ht⟩
-  change q ≤ minimum k T f ↔ _
-  rw [minimum, Finset.le_inf_iff]
-  simp [Fin.le_def, q, cap, ht]
-
-private theorem minimum_add_threshold {W : Type*} (T : Finset W) (f : W → ℕ)
-    {k t : ℕ} (ht : t ≤ k) (c : ℕ) :
-    t ≤ (minimum k T f).val + c ↔ ∀ x ∈ T, t ≤ f x + c := by
-  have hres : t - c ≤ k := (Nat.sub_le t c).trans ht
-  simpa only [Nat.sub_le_iff_le_add] using minimum_threshold T f hres
-
-private theorem two_minimum_threshold {W X : Type*} (T : Finset W) (U : Finset X)
-    (f : W → ℕ) (g : X → ℕ) (k : ℕ) :
-    k ≤ (minimum k T f).val + (minimum k U g).val ↔
-      ∀ x ∈ T, ∀ y ∈ U, k ≤ f x + g y := by
-  rw [minimum_add_threshold T f le_rfl]
-  constructor
-  · intro h x hx
-    have h' := h x hx
-    rw [Nat.add_comm, minimum_add_threshold U g le_rfl] at h'
-    simpa only [Nat.add_comm] using h'
-  · intro h x hx
-    rw [Nat.add_comm, minimum_add_threshold U g le_rfl]
-    intro y hy
-    simpa only [Nat.add_comm] using h x hx y hy
-
-private theorem cap_sum_threshold {X : Type*} (s : Finset X) (f : X → ℕ)
-    {d t : ℕ} (ht : t ≤ d) :
-    t ≤ ∑ i ∈ s, min d (f i) ↔ t ≤ ∑ i ∈ s, f i := by
-  constructor
-  · exact fun h => h.trans (Finset.sum_le_sum fun _ _ => min_le_right _ _)
-  · intro h
-    by_cases hall : ∀ i ∈ s, f i ≤ d
-    · rw [Finset.sum_congr rfl (fun i hi => min_eq_right (hall i hi))]
-      exact h
-    · push Not at hall
-      obtain ⟨i, hi, hdi⟩ := hall
-      have hl : min d (f i) ≤ ∑ j ∈ s, min d (f j) :=
-        Finset.single_le_sum (f := fun j => min d (f j)) (fun _ _ => Nat.zero_le _) hi
-      rw [min_eq_left hdi.le] at hl
-      exact ht.trans hl
-
 private theorem cap_sum_with_offset {X : Type*} (s : Finset X) (f : X → ℕ)
     {d t c : ℕ} (ht : t - c ≤ d) :
     t ≤ c + ∑ i ∈ s, min d (f i) ↔ t ≤ c + ∑ i ∈ s, f i := by
-  simpa only [Nat.sub_le_iff_le_add, Nat.add_comm] using cap_sum_threshold s f ht
+  simpa only [Nat.sub_le_iff_le_add, Nat.add_comm] using le_cap_sum_iff ht s f
 
 private theorem nonroot_pairs {W : Type*} [Fintype W] [DecidableEq W] (root x y : W) :
     (x, y) ∈ pairs root false ↔ x ≠ y ∧ x ≠ root ∧ y ≠ root := by
@@ -592,7 +548,8 @@ private theorem within_false_iff (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) :
       ∀ x y : {v : V i // v ≠ r i}, x ≠ y →
         k ≤ (distinguishers (H i) (A i) x.val y.val).card := by
   change k ≤ (minimum k (pairs (r i) false) _).val ↔ _
-  rw [minimum_threshold _ _ le_rfl]
+  rw [← Nat.add_zero ((minimum k (pairs (r i) false) _).val),
+    le_minimum_iff (c := 0) le_rfl _ _]
   constructor
   · intro h x y hxy
     exact h (x.val, y.val) ((nonroot_pairs (r i) x.val y.val).mpr
@@ -608,7 +565,7 @@ private theorem within_true_iff (A : ∀ i, Finset (V i)) (i : I)
       ∀ x : {v : V i // v ≠ r i},
         t ≤ (distinguishers (H i) (A i) (r i) x.val).card + c := by
   change t ≤ (minimum k (pairs (r i) true) _).val + c ↔ _
-  rw [minimum_add_threshold _ _ ht]
+  rw [le_minimum_iff ht _ _]
   constructor
   · intro h x
     exact h (r i, x.val) ((mixed_pairs (r i) (r i) x.val).mpr (Or.inl ⟨rfl, x.property⟩))
@@ -656,7 +613,8 @@ private theorem cross_row_iff (e : Bool) (A : ∀ i, Finset (V i))
       ((profiles H r k A j).external false p).val) ↔
       ∀ (x : {v : V i // v ≠ r i}) (y : {v : V j // v ≠ r j}),
         k ≤ (distinguishers (splice H r) (assemble r e A) (some ⟨i, x⟩) (some ⟨j, y⟩)).card := by
-  simp only [profiles, signature, two_minimum_threshold, nonroot_targets,
+  simp only [profiles, signature, Nat.add_zero, le_two_minima_iff (c := 0) le_rfl,
+    nonroot_targets,
     cross_threshold H r e A h hij]
   constructor
   · intro hp x y p
@@ -673,7 +631,7 @@ private theorem outside_row_iff (e : Bool) (A : ∀ i, Finset (V i))
   change a ≤ (minimum k (targets (r i) false) _).val +
     ∑ j ∈ Finset.univ.erase i, min k ((A j).erase (r j)).card ↔ _
   rw [cap_sum_with_offset _ (fun j => ((A j).erase (r j)).card) ((Nat.sub_le _ _).trans ha),
-    minimum_add_threshold _ _ ha]
+    le_minimum_iff ha _ _]
   simp only [nonroot_targets, outside_nonroot_count H r e A h]
   exact ⟨fun hl x => hl x.val x.property, fun hr x hx => hr ⟨x, hx⟩⟩
 
@@ -684,7 +642,8 @@ private theorem closed_row_iff (e : Bool) (A : ∀ i, Finset (V i))
         b ≤ ((assemble r e A).filter fun z =>
           (splice H r).Adj z (some ⟨i, x⟩) ∨ z = some ⟨i, x⟩).card := by
   change b ≤ (minimum k (targets (r i) false) _).val ↔ _
-  rw [minimum_threshold _ _ hb]
+  rw [← Nat.add_zero ((minimum k (targets (r i) false) _).val),
+    le_minimum_iff (c := 0) hb _ _]
   simp only [nonroot_targets, closed_nonroot_count H r e A h]
   exact ⟨fun hl x => hl x.val x.property, fun hr x hx => hr ⟨x, hx⟩⟩
 

@@ -138,7 +138,7 @@ def cap (k n : ℕ) : Fin (k + 1) :=
 def minimum {W : Type*} (k : ℕ) (T : Finset W) (f : W → ℕ) : Fin (k + 1) :=
   T.inf fun x => cap k (f x)
 
-private theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
+theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
     (T : Finset W) (f : W → ℕ) :
     t ≤ (minimum k T f).val + c ↔ ∀ x ∈ T, t ≤ f x + c := by
   have hl (n : ℕ) : t ≤ n + c ↔ t - c ≤ n := by omega
@@ -150,7 +150,7 @@ private theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
   simp only [minimum, Finset.le_inf_iff, Fin.le_def, cap, min_eq_right hc, le_min_iff, hc,
     true_and]
 
-private theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
+theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
     (T : Finset W) (U : Finset X) (f : W → ℕ) (g : X → ℕ) :
     t ≤ (minimum k T f).val + (minimum k U g).val + c ↔
       ∀ x ∈ T, ∀ y ∈ U, t ≤ f x + g y + c := by
@@ -159,7 +159,7 @@ private theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
   rw [Nat.add_left_comm, le_minimum_iff ht]
   simp only [Nat.add_left_comm, Nat.add_assoc]
 
-private theorem le_cap_sum_iff {A : Type*} {k t : ℕ} (ht : t ≤ k)
+theorem le_cap_sum_iff {A : Type*} {k t : ℕ} (ht : t ≤ k)
     (s : Finset A) (f : A → ℕ) :
     t ≤ ∑ i ∈ s, min k (f i) ↔ t ≤ ∑ i ∈ s, f i := by
   classical
