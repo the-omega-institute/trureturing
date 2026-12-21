@@ -165,29 +165,65 @@ macro "mostafaFourCoreSlice1320" : term =>
   `(show ScoresOnRange 4 MostafaK4Gap.exportedKeys4 1320 12 from
       scoresOnRange_of_ordered (show (MostafaK4Gap.exportedKeys4.drop 1320).take 12 = [[18, 288, 305, 560, 567], [18, 288, 305, 561, 566], [18, 288, 305, 562, 565], [18, 288, 305, 563, 564], [18, 288, 306, 560, 566], [18, 288, 306, 561, 565], [18, 288, 306, 562, 564], [18, 288, 306, 563, 563], [18, 288, 307, 560, 565], [18, 288, 307, 561, 564], [18, 288, 307, 562, 563], [18, 288, 308, 560, 564]] from by decide +kernel) <|
         scoresOn_cons_of_compact code1320 adj1320 witness1320 scaled1320 2 vertices1320 edges1320 [18, 288, 305, 560, 567]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1321 adj1321 witness1321 scaled1321 2 vertices1321 edges1321 [18, 288, 305, 561, 566]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1322 adj1322 witness1322 scaled1322 2 vertices1322 edges1322 [18, 288, 305, 562, 565]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1323 adj1323 witness1323 scaled1323 2 vertices1323 edges1323 [18, 288, 305, 563, 564]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1324 adj1324 witness1324 scaled1324 2 vertices1324 edges1324 [18, 288, 306, 560, 566]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1325 adj1325 witness1325 scaled1325 6 vertices1325 edges1325 [18, 288, 306, 561, 565]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1326 adj1326 witness1326 scaled1326 2 vertices1326 edges1326 [18, 288, 306, 562, 564]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1327 adj1327 witness1327 scaled1327 6 vertices1327 edges1327 [18, 288, 306, 563, 563]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1328 adj1328 witness1328 scaled1328 2 vertices1328 edges1328 [18, 288, 307, 560, 565]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1329 adj1329 witness1329 scaled1329 2 vertices1329 edges1329 [18, 288, 307, 561, 564]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1330 adj1330 witness1330 scaled1330 2 vertices1330 edges1330 [18, 288, 307, 562, 563]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         scoresOn_cons_of_compact code1331 adj1331 witness1331 scaled1331 2 vertices1331 edges1331 [18, 288, 308, 560, 564]
-          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+          (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+          (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+          (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+          (by decide +kernel) <|
         (scoresOn_nil 4))
 
 end Orbit4At1320N12

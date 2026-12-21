@@ -92,15 +92,30 @@ def keys : List (List Nat) := [
 macro "mostafaReplayScoreK4From0025To0030" : term =>
   `(show MostafaFinal.ScoresOn 4 keys from
       MostafaFourCore.scoresOn_cons_of_compact code25 adj25 witness25 scaled25 2 vertices25 edges25 [16, 289, 289, 561, 820]
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+        (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+        (by decide +kernel) <|
       MostafaFourCore.scoresOn_cons_of_compact code26 adj26 witness26 scaled26 4 vertices26 edges26 [16, 289, 289, 562, 819]
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+        (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+        (by decide +kernel) <|
       MostafaFourCore.scoresOn_cons_of_compact code27 adj27 witness27 scaled27 1 vertices27 edges27 [16, 289, 290, 560, 820]
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+        (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+        (by decide +kernel) <|
       MostafaFourCore.scoresOn_cons_of_compact code28 adj28 witness28 scaled28 2 vertices28 edges28 [16, 289, 290, 561, 819]
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+        (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+        (by decide +kernel) <|
       MostafaFourCore.scoresOn_cons_of_compact code29 adj29 witness29 scaled29 4 vertices29 edges29 [16, 289, 291, 560, 819]
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+        (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+        (by decide +kernel) <|
       (MostafaFourCore.scoresOn_nil 4))
 
 end ScoreK4From0025To0030

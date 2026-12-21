@@ -31,7 +31,10 @@ def keys : List (List ℕ) := [[16, 288, 290, 549]]
 macro "mostafaReplayOrbit3At0N2" : term =>
   `(show MostafaFinal.ScoresOn 3 keys from
       MostafaFourCore.scoresOn_cons_of_compact code1 adj1 witness1 scaled1 4 vertices1 edges1 [16, 288, 290, 549]
-        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) <|
+        (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (MostafaCompact.predecessors_check_of_keyed _ _ _ _ (by decide +kernel)) (by decide +kernel)
+        (by rw [← MostafaCompact.pairFirstScoresCheck_eq_scoresCheck]; decide +kernel)
+        (by decide +kernel) <|
       (MostafaFourCore.scoresOn_nil 3))
 
 end Orbit3At0N2

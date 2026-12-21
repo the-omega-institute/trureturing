@@ -50,4 +50,87 @@ theorem vertexVector_of_increasing {k m : Nat} (c : Code k m)
   exact (List.pairwise_map (R := fun a b : Nat => a < b) (f := vertexKey c)).mp
     (increasing_sound h)
 
+open MostafaIndexedAdjacency
+
+private theorem vertexKey_injective {k m : Nat} (c : Code k m) :
+    Function.Injective (vertexKey c) := by
+  intro u v h
+  cases u with
+  | inl i =>
+    cases v with
+    | inl j =>
+      simp only [vertexKey] at h
+      congr 1
+      apply Fin.ext
+      omega
+    | inr j =>
+      simp only [vertexKey] at h
+      omega
+  | inr i =>
+    cases v with
+    | inl j =>
+      simp only [vertexKey] at h
+      omega
+    | inr j =>
+      simp only [vertexKey] at h
+      have hp : Nat.pair i.1.val i.2.val = Nat.pair j.1.val j.2.val := by omega
+      have hp' := Nat.pair_eq_pair.mp hp
+      have hi : i.1 = j.1 := Fin.ext hp'.1
+      cases i with
+      | mk i i' =>
+        cases j with
+        | mk j j' =>
+          dsimp at hi hp'
+          subst j
+          have hj : i' = j' := Fin.ext hp'.2
+          subst j'
+          rfl
+
+/-- Compute the predecessor lists using injective natural-number vertex keys. -/
+def keyedPredecessors {k m : Nat} (c : Code k m)
+    (vs : Vector c.Vertex (Fintype.card c.Vertex))
+    (es : List (c.Vertex × c.Vertex)) :
+    Vector (List (Fin (Fintype.card c.Vertex))) (Fintype.card c.Vertex) :=
+  let keys := vs.map (vertexKey c)
+  let edges := es.map (fun (u, v) => (vertexKey c u, vertexKey c v))
+  let js := List.finRange (Fintype.card c.Vertex)
+  Vector.ofFn fun t =>
+    let v := keys.get t
+    js.filter fun s =>
+      let u := keys.get s
+      u != v && (edges.contains (u, v) || edges.contains (v, u))
+
+/-- The keyed computation yields the same ordered predecessor lists for every input. -/
+theorem keyedPredecessors_eq {k m : Nat} (c : Code k m)
+    (vs : Vector c.Vertex (Fintype.card c.Vertex)) (es : List (c.Vertex × c.Vertex)) :
+    keyedPredecessors c vs es = predecessorsFrom c vs es := by
+  have hi := vertexKey_injective c
+  have he (u v : c.Vertex) : (vertexKey c u, vertexKey c v) ∈
+      es.map (fun (a, b) => (vertexKey c a, vertexKey c b)) ↔ (u, v) ∈ es := by
+    constructor
+    · intro h
+      obtain ⟨⟨a, b⟩, hm, heq⟩ := List.mem_map.mp h
+      replace heq := Prod.mk.inj heq
+      simpa [hi heq.1, hi heq.2] using hm
+    · intro h
+      exact List.mem_map.mpr ⟨(u, v), h, rfl⟩
+  apply Vector.ext
+  intro j hj
+  change (keyedPredecessors c vs es).get ⟨j, hj⟩ = (predecessorsFrom c vs es).get ⟨j, hj⟩
+  simp only [keyedPredecessors, predecessorsFrom, Vector.get_ofFn, Vector.get_map]
+  apply List.filter_congr
+  intro s _
+  apply Bool.eq_iff_iff.mpr
+  simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, List.contains_iff_mem,
+    decide_eq_true_eq, hi.ne_iff, he]
+
+theorem predecessors_check_of_keyed {k m : Nat} (c : Code k m)
+    (vs : Vector c.Vertex (Fintype.card c.Vertex))
+    (es : List (c.Vertex × c.Vertex))
+    (adj : Vector (List (Fin (Fintype.card c.Vertex))) (Fintype.card c.Vertex))
+    (h : ((keyedPredecessors c vs es).toList == adj.toList) = true) :
+    ((predecessorsFrom c vs es).toList == adj.toList) = true := by
+  rwa [keyedPredecessors_eq] at h
+
+
 end MostafaCompact
