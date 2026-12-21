@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/RecursivePaths.s
 
 *Commentary.*
 
-For nonempty sequences the H-path is preceded by the initial (1, 1) step. The empty H-path decodes to the sequence [0]. The separate D-path maps send the empty sequence to the empty path and back.
+For nonempty sequences the H-path is preceded by the initial (1, 1) step. The empty H-path decodes to the sequence [0]. The D-path equivalence is stated for positive distinct-entry count.
 
 ## References
 
