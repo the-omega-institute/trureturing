@@ -8,31 +8,10 @@
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.KeyAudit6
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.ScoreListAssembly
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0000To0005
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0005To0010
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0010To0015
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0015To0020
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0020To0025
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0025To0030
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0030To0035
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0035To0040
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0040To0045
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0045To0050
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0050To0055
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0055To0060
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0060To0065
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0065To0070
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0070To0075
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0075To0080
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0080To0085
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0085To0090
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0090To0095
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0095To0100
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0100To0105
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0105To0110
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0110To0115
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0115To0120
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0120To0125
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6RowsFrom0000To0030
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6RowsFrom0030To0055
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6RowsFrom0055To0090
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6RowsFrom0090To0125
 
 open MostafaLeaf MostafaSubdivision MostafaPerfectReversal
 set_option maxRecDepth 40000
