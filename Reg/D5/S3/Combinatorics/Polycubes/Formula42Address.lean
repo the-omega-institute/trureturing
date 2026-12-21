@@ -169,7 +169,7 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := 
+  Law R :=
     let place := R.readout () ()
     (∀ i : Fin 42, place (place i) = i ∧
       (i.val < 16 → 16 ≤ (place i).val ∧ (place i).val < 32) ∧
@@ -180,10 +180,21 @@ private abbrev arena : Arena where
     let brick := mask 32 8
     let lead := mask 40 2
     let occupied := logic ||| cell ||| brick ||| lead
-    let pin := (1 : BitVec 64) <<< 42
-    let body : BitVec 64 := 0x33FF33FFFFFFFFFF
-    let collar : BitVec 64 := 0xCC00C80000000000
-    let upperBody : BitVec 64 := 0x33FF300000000000
+    let pin := (1 : BitVec 64) <<< (ChairTile64Window.position 0).val
+    let body := ~~~ChairTile64Window.windowMask
+    let collar := ChairTile64Window.windowMask &&& ~~~pin
+    let upperBody := body &&& ~~~occupied
+    (∀ x y z : Fin 4,
+      let i := voxelIndex x y z
+      logic.getLsbD i = decide (z.val = 0) ∧
+      cell.getLsbD i = decide (z.val = 1) ∧
+      brick.getLsbD i = decide (z.val = 2 ∧ y.val < 2) ∧
+      lead.getLsbD i = decide (z.val = 2 ∧ y.val = 2 ∧ x.val < 2) ∧
+      pin.getLsbD i = decide (x.val = 2 ∧ y.val = 2 ∧ z.val = 2)) ∧
+    (∀ i : Fin 64, occupied.getLsbD i.val = decide (i.val < 42)) ∧
+    pin ||| collar = ChairTile64Window.windowMask ∧
+    body = 0x33FF33FFFFFFFFFF ∧ collar = 0xCC00C80000000000 ∧
+    upperBody = 0x33FF300000000000 ∧
     logic = 0x000000000000FFFF ∧ cell = 0x00000000FFFF0000 ∧
     brick = 0x000000FF00000000 ∧ lead = 0x0000030000000000 ∧
     logic.cpop = 16 ∧ cell.cpop = 16 ∧ brick.cpop = 8 ∧ lead.cpop = 2 ∧

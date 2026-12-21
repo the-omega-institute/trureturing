@@ -24,11 +24,15 @@ internal sealed class Formula42AddressDocument : IScribeDocumentDefinition
             DescribeResult("prefix_staircase", "Physical address swap and prefix carry",
                 "The physical address map is an involution on the first 42 slots. It "
                 + "interchanges the first two 16-site slabs and fixes slots 32 through 41. "
-                + "The four prefix masks have populations 16, 16, 8, and 2. They are "
-                + "pairwise disjoint, and the second contains bit 21. Their union is the "
-                + "42-bit prefix lying in the chair body. Adding one gives bit 42. Its "
-                + "22-bit complement has three disjoint pieces with populations 1, 7, "
-                + "and 14, namely the pinhole, collar, and upper sites of the body. The cell and polarity branches total 18, while gates and spatial triples total 24. The six-bit complement of 42 is 21, with 21 = 9 + 12."))));
+                + "With voxel index x + 4y + 16z, the masks occupy the z = 0 and z = 1 slabs, "
+                + "the first two rows of z = 2, and the first two sites of its third row. "
+                + "Their populations are 16, 16, 8, and 2. They are pairwise disjoint, and "
+                + "the second contains bit 21. Their union is the 42-bit prefix of the chair body. "
+                + "Adding one gives the chair window's pinhole at (2, 2, 2). The unoccupied "
+                + "sites split into the pinhole, the rest of the window, and the remaining "
+                + "body sites, with populations 1, 7, and 14. The cell and polarity branches "
+                + "total 18, while gates and spatial triples total 24. The six-bit complement "
+                + "of 42 is 21, with 21 = 9 + 12."))));
 
     private static DocumentBlock.Describe DescribeResult(string name, string title, string prose) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-')),
