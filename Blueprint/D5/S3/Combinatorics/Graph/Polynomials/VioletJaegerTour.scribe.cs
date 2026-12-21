@@ -57,6 +57,22 @@ internal sealed class VioletJaegerTourDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Erase the first differing incidence from the retaining forest. Every dart up to and including the divergent violet dart lies in the component of its violet endpoint. The two endpoints are disconnected after erasure, and the next dart is read at the emerald endpoint."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cut-segment"),
+                DeclarationHandle.Create(Prefix + "visit_cut_segment"),
+                H("The tour segment in the entered component"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("After crossing a retained incidence of a finite ribbon forest with distinct endpoint pairs, the tour reaches every dart on the entered side of the erased incidence along a segment wholly within that side. The conclusion applies to a crossing from either color."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("crossing-cut-deletions"),
+                DeclarationHandle.Create(Prefix + "crossing_deleted_before_violet_visit"),
+                H("Earlier deletion of the other crossings into the emerald side"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("At a retained violet dart, every other incidence with its emerald endpoint inside the entered component and its violet endpoint outside was omitted and already read in a violet Jaeger tour. Hence it is absent from the remaining incidence set, including at a first divergence."))),
                 DescribeRole.Theorem)),
         []));
 }

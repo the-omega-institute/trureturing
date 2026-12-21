@@ -98,6 +98,11 @@ theorem visit_succ (T : Finset I) (base : Dart I) (n : ℕ) :
     R.visit T base (n + 1) = R.tour T (R.visit T base n) := by
   simp [visit, pow_succ']
 
+private theorem visit_add (T : Finset I) (base : Dart I) (n k : ℕ) :
+    R.visit T base (n + k) = R.visit T (R.visit T base n) k := by
+  rw [Nat.add_comm n k]
+  simp only [visit, pow_add, Perm.mul_apply]
+
 /-- If the two runs differ, their earliest different successor is taken at a common dart.
 The two decisions agree strictly before that dart. -/
 theorem first_divergence {T U : Finset I} {base : Dart I}
@@ -259,6 +264,20 @@ private theorem not_adj_of_not_mem {T : Finset I} {e : I}
   have hp : (R.violet e', R.emerald e') = (R.violet e, R.emerald e) := by
     simpa [Sym2.eq_iff] using h
   exact he (hinj hp ▸ he')
+
+private theorem erase_forest_cut {T : Finset I} {e : I}
+    (hinj : Function.Injective (fun i => (R.violet i, R.emerald i)))
+    (hforest : (R.graph T).IsAcyclic) (he : e ∈ T) :
+    (R.graph (T.erase e)).IsAcyclic ∧
+      ¬ (R.graph (T.erase e)).Reachable (Sum.inl (R.violet e)) (Sum.inr (R.emerald e)) := by
+  have ha : (R.graph (insert e (T.erase e))).IsAcyclic := by
+    rwa [Finset.insert_erase he]
+  rw [R.graph_insert] at ha
+  obtain ⟨hF, hreach⟩ := SimpleGraph.isAcyclic_sup_fromEdgeSet_iff.mp ha
+  refine ⟨hF, fun h => ?_⟩
+  rcases hreach h with heq | hadj
+  · cases heq
+  · exact R.not_adj_of_not_mem hinj (Finset.notMem_erase e T) hadj
 
 /-- The cycles of a forest tour are exactly the forest components on the dart tails. -/
 theorem sameCycle_iff_reachable [Finite I] (T : Finset I)
@@ -478,15 +497,137 @@ theorem first_divergence_cut_sides {T U : Finset I} {base : Dart I} {n : ℕ}
       (R.graph (T.erase e)).Reachable (R.tail base) (R.tail (R.visit T base k)) := by
     simpa only [hprefix k hk] using R.reachable_visit (T.erase e) base k
   refine ⟨fun k hk => (hFor k hk).symm.trans (htd ▸ hFor n le_rfl), ?_, ?_⟩
-  · have ha : (R.graph (insert e (T.erase e))).IsAcyclic := by
-      rwa [Finset.insert_erase hkeep]
-    rw [R.graph_insert] at ha
-    intro h
-    rcases (SimpleGraph.isAcyclic_sup_fromEdgeSet_iff.mp ha).2 h with he | he
-    · cases he
-    · exact R.not_adj_of_not_mem hinj (Finset.notMem_erase e T) he
+  · exact (R.erase_forest_cut hinj hforest hkeep).2
   · rw [visit_succ, tour_apply, tail_rotate, if_pos hkeep]
     simp [tail, opposite, hviolet, e]
+
+/-- After splicing disjoint cycles at `a` and `b`, every dart of the old `b` cycle
+can be reached from `f b` along a segment staying in that old cycle. -/
+private theorem splice_cycle_segment {A : Type*} [DecidableEq A] [Finite A]
+    {f : Perm A} {a b d : A} (hab : ¬ f.SameCycle a b) (hbd : f.SameCycle b d) :
+    ∃ m : ℕ, ((f * Equiv.swap a b) ^ m) (f b) = d ∧
+      ∀ k ≤ m, f.SameCycle b (((f * Equiv.swap a b) ^ k) (f b)) := by
+  classical
+  have hex := (Perm.sameCycle_apply_left.mpr hbd).exists_nat_pow_eq
+  let m := Nat.find hex
+  have hd : (f ^ m) (f b) = d := Nat.find_spec hex
+  have hcycle (k : ℕ) : f.SameCycle b ((f ^ k) (f b)) := by
+    simpa only [Perm.sameCycle_pow_right, Perm.sameCycle_apply_right] using
+      (Perm.SameCycle.refl f b)
+  have hna (k : ℕ) : (f ^ k) (f b) ≠ a := by
+    intro he
+    exact hab (he ▸ (hcycle k)).symm
+  have hnb (k : ℕ) (hk : k < m) : (f ^ k) (f b) ≠ b := by
+    intro he
+    have hreturn : (f ^ (k + 1)) (f b) = f b := by
+      rw [pow_succ', Perm.mul_apply, he]
+    have hshort : (f ^ (m - (k + 1))) (f b) = d := by
+      rw [← hreturn, ← Perm.mul_apply, ← pow_add, show m - (k + 1) + (k + 1) = m by omega]
+      exact hd
+    exact Nat.find_min hex (show m - (k + 1) < m by omega) hshort
+  have heq (k : ℕ) (hk : k ≤ m) :
+      ((f * Equiv.swap a b) ^ k) (f b) = (f ^ k) (f b) := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      simp only [pow_succ', Perm.mul_apply]
+      rw [ih (by omega), Equiv.swap_apply_of_ne_of_ne (hna k) (hnb k (by omega))]
+  refine ⟨m, (heq m le_rfl).trans hd, fun k hk => ?_⟩
+  rw [heq k hk]
+  exact hcycle k
+
+/-- Crossing a retained forest incidence visits every dart of the entered component
+of the erased forest along a segment entirely within that component. -/
+theorem visit_cut_segment [Finite I] {T : Finset I} (base : Dart I) (n : ℕ)
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hforest : (R.graph T).IsAcyclic) (hkeep : (R.visit T base n).1 ∈ T)
+    (d : Dart I)
+    (hd : (R.graph (T.erase (R.visit T base n).1)).Reachable
+      (R.tail (opposite (R.visit T base n))) (R.tail d)) :
+    ∃ m : ℕ, R.visit T base (n + 1 + m) = d ∧
+      ∀ k ≤ m, (R.graph (T.erase (R.visit T base n).1)).Reachable
+        (R.tail (opposite (R.visit T base n))) (R.tail (R.visit T base (n + 1 + k))) := by
+  let a := R.visit T base n
+  let b := opposite a
+  let f := R.tour (T.erase a.1)
+  have ⟨hF, hcut⟩ := R.erase_forest_cut hinj hforest hkeep
+  have hsplice : R.tour T = f * Equiv.swap a b := by
+    have ha (x : Dart I) (hx : x.1 ∈ T) :
+        R.tour T = R.tour (T.erase x.1) * Equiv.swap x (opposite x) := by
+      rcases x with ⟨e, c⟩
+      have ht := R.tour_insert (T.erase e) (Finset.notMem_erase e T)
+      rw [Finset.insert_erase hx] at ht
+      cases c
+      · simpa [opposite] using ht
+      · simpa [opposite, Equiv.swap_comm (e, false) (e, true)] using ht
+    exact ha a hkeep
+  have hab : ¬ f.SameCycle a b := by
+    intro h
+    have hr : (R.graph (T.erase a.1)).Reachable (R.tail a) (R.tail (opposite a)) :=
+      (R.sameCycle_iff_reachable _ hinj hF a b).mp h
+    have hc : ¬ (R.graph (T.erase a.1)).Reachable
+        (Sum.inl (R.violet a.1)) (Sum.inr (R.emerald a.1)) := hcut
+    generalize ha : a = x at hr hc
+    rcases x with ⟨e, c⟩
+    cases c
+    · exact hc (by simpa [tail, opposite] using hr)
+    · exact hc (by simpa [tail, opposite] using hr.symm)
+  have hbd : f.SameCycle b d := (R.sameCycle_iff_reachable _ hinj hF b d).mpr hd
+  obtain ⟨m, hm, hseg⟩ := splice_cycle_segment hab hbd
+  have hnext : R.visit T base (n + 1) = f b := by
+    rw [visit_succ, hsplice, Perm.mul_apply]
+    change f (Equiv.swap a b a) = f b
+    rw [Equiv.swap_apply_left]
+  have htime (k : ℕ) : R.visit T base (n + 1 + k) = ((f * Equiv.swap a b) ^ k) (f b) := by
+    rw [R.visit_add, hnext, visit, hsplice]
+  refine ⟨m, (htime m).trans hm, fun k hk => ?_⟩
+  rw [htime k]
+  exact (R.sameCycle_iff_reachable _ hinj hF _ _).mp (hseg k hk)
+
+/-- At a retained violet dart of a violet Jaeger forest, all other incidences crossing
+from outside the entered emerald component to an emerald vertex in it have already
+been deleted. In particular this holds at the first differing decision of two tours. -/
+theorem crossing_deleted_before_violet_visit [Finite I] {A T : Finset I} {base : Dart I} {n : ℕ}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hforest : (R.graph T).IsAcyclic) (hJT : R.IsVioletJaeger T base)
+    (hkeep : (R.visit T base n).1 ∈ T) (hviolet : (R.visit T base n).2 = false) :
+    let s := (R.visit T base n).1
+    let F := R.graph (T.erase s)
+    ∀ e, e ≠ s → F.Reachable (Sum.inr (R.emerald s)) (Sum.inr (R.emerald e)) →
+      ¬ F.Reachable (Sum.inr (R.emerald s)) (Sum.inl (R.violet e)) →
+      e ∉ R.remaining A T base n := by
+  dsimp only
+  intro e hne hin hout
+  let s := (R.visit T base n).1
+  have htail : R.tail (opposite (R.visit T base n)) = Sum.inr (R.emerald s) := by
+    simp [tail, opposite, hviolet, s]
+  have hnot : e ∉ T := by
+    intro he
+    have ha : (R.graph (T.erase s)).Adj (R.tail (e, true)) (R.tail (opposite (e, true))) :=
+      R.adj_tails (Finset.mem_erase.mpr ⟨hne, he⟩)
+    exact hout (hin.trans (by simpa [tail, opposite] using ha.reachable))
+  have hd : (R.graph (T.erase s)).Reachable
+      (R.tail (opposite (R.visit T base n))) (R.tail (e, true)) := by
+    rw [htail]
+    simpa [tail] using hin
+  obtain ⟨m, hm, hseg⟩ := R.visit_cut_segment base n hinj hforest hkeep (e, true) hd
+  obtain ⟨j, hj, hjd⟩ := hJT (n + 1 + m) (by rwa [hm]) (by rw [hm])
+  have hjd' : R.visit T base j = (e, false) := by simpa [hm, opposite] using hjd
+  have hjlt : j < n := by
+    by_contra! hjn
+    have hjne : j ≠ n := by
+      intro heq
+      exact hne (congrArg Prod.fst (heq ▸ hjd').symm)
+    let k := j - (n + 1)
+    have hjk : n + 1 + k = j := by dsimp [k]; omega
+    have hkm : k ≤ m := by omega
+    have hr := hseg k hkm
+    rw [htail, hjk, hjd'] at hr
+    exact hout (by simpa [tail] using hr)
+  intro he
+  rcases (Finset.mem_filter.mp he).2 with ht | hskip
+  · exact hnot ht
+  · exact hskip ⟨⟨j, hjlt⟩, congrArg Prod.fst hjd'⟩
 
 end Ribbon
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
