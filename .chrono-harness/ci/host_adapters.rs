@@ -17,6 +17,10 @@ pub fn host_workflow() -> &'static str {
     include_str!("../../.github/workflows/ci-current.yml")
 }
 
+pub fn scoped_report_workflow() -> &'static str {
+    include_str!("../../.github/workflows/ci-scoped-report-benchmark.yml")
+}
+
 pub fn truth_workflows() -> (&'static str, &'static str) {
     (include_str!("../../.github/workflows/truth-release-publish.yml"),
      include_str!("../../.github/workflows/truth-offline-verify.yml"))
@@ -163,6 +167,26 @@ pub fn roadmap_matches(script: &str, workflow: &str) -> (accepted: bool)
 #[cfg(not(verus_keep_ghost))]
 mod native {
     use super::*;
+
+    #[test]
+    fn historical_comparisons_use_the_selected_round() {
+        let workflow = scoped_report_workflow();
+        for area in ["$RUNNER_TEMP/historical", "$paired"] {
+            for operation in ["historical-plan", "historical-seed"] {
+                assert!(workflow.contains(&format!(
+                    r#""$HISTORICAL_ROUND" {operation} --area "{area}" --scope "$SCOPE""#
+                )));
+            }
+        }
+        for area in ["historical", "historical-paired"] {
+            let command = format!(r#"args=(historical-round --area "$RUNNER_TEMP/{area}" "#);
+            let block = workflow.split_once(&command).unwrap().1.split("\n      - ").next().unwrap();
+            assert!(block.contains(r#"--protocol "$HISTORICAL_REVISION""#));
+            assert!(block.contains(r#"service measure-native "$HISTORICAL_ROUND" "${args[@]}""#));
+            assert!(block.contains(r#"else
+            "$HISTORICAL_ROUND" "${args[@]}""#));
+        }
+    }
 
     #[test]
     fn required_check_propagates_every_unsuccessful_rust_result() {
