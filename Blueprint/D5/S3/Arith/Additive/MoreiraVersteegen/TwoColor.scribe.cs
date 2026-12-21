@@ -23,15 +23,17 @@ internal sealed class MoreiraVersteegenTwoColorDocument : IScribeDocumentDefinit
                 Blocks(
                     Paragraph(Text("Question 9.5 in arXiv:2612.30790v1, p. 17, asks whether a partition into two colors can replace the three-coloring deduced immediately before it from Theorem 1.3. "
                         + "That theorem first fixes a positive-natural function H tending to infinity. The displayed theorem retains this quantifier order and permits nonmonotone H. "
-                        + "The coloring has domain ℕ and palette Fin 2. Restrict its fibers to positive integers for the source partition. Both sets B and C consist of positive integers, and B+C denotes the full sumset.")),
+                        + "The coloring has domain ℕ and palette Fin 2, and each color occurs at a positive integer. Restrict its fibers to positive integers for the source partition. "
+                        + "The formal statement strengthens the published question by allowing arbitrary subsets B and C of ℕ whenever B contains at least two distinct elements. Either summand may contain zero. "
+                        + "Here B+C denotes the full sumset. The published question is the special case of positive sets with B of cardinality two.")),
                     Paragraph(Text("Use MoreiraVersteegen.sourceGrowthZero from InfiniteAssembly for Equation (2). Its numerator counts C in the closed prefix [1,N]. "
                         + "For each positive real delta and each positive integer K it requires a positive index N at least K where the real quotient is strictly below delta. "
                         + "This is equivalent to lower limit zero for the nonnegative quotient, including the case in which a lower limit could be infinite.")),
                     Paragraph(Text("For each stage k starting at zero, set its gap d(k) to one plus the first coordinate of Nat.unpair k. Every positive gap recurs cofinally, by the indices Nat.pair(d−1,j). "
                         + "Begin with T(0)=0. Use divergence to choose N(k)>T(k) with H(N(k))≥(k+1)(T(k)+1), and set T(k+1)=N(k)+k+1. "
                         + "The endpoints strictly increase and exhaust the positive integers. On the stage T(k)<x≤T(k+1), assign the parity of floor(x/d(k)). "
-                        + "A stage with gap one contains at least two consecutive integers, so the construction gives both colors on the positive integers.")),
-                    Paragraph(Text("Fix a compatible pair with B={a,b}, a<b. At a stage with d(k)=b−a and b≤k+1, every T(k)<c≤N(k) places both a+c and b+c in that stage, including its right endpoint. "
+                        + "Stage zero has gap one and contains both 1 and 2, so the construction gives both colors on the positive integers.")),
+                    Paragraph(Text("Fix a monochromatic sumset B+C and choose a,b in B with a<b. At a stage with d(k)=b−a and b≤k+1, every T(k)<c≤N(k) places both a+c and b+c in that stage, including its right endpoint. "
                         + "The two floor quotients differ by one, so the colors differ. A monochromatic B+C therefore has at most T(k) members of C in [1,N(k)]. "
                         + "The ratio is at most T(k)/((k+1)(T(k)+1)), which is strictly below 1/(k+1). "
                         + "Given a tolerance and an index threshold, choose a matching stage beyond both the threshold and b and large enough that 1/(k+1) is below the tolerance. "
@@ -47,7 +49,8 @@ internal sealed class MoreiraVersteegenTwoColorDocument : IScribeDocumentDefinit
                 StatementSource.FromAuthor(Disp(FixedColoringFormula())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("For any fixed coloring of ℕ into Fin 2, the theorem exhibits a divergent positive-natural H, a color i, and two positive sets B,C with B of cardinality two and B+C contained in the color-i fiber. "
+                    Paragraph(Text("For any fixed coloring of ℕ into Fin 2, the theorem exhibits a divergent positive-natural H, a color i, and two sets B,C of positive integers. "
+                        + "The first summand has cardinality two and is either {1,2} or {1,3}. The second summand C is infinite, and B+C is contained in the color-i fiber. "
                         + "The witnesses violate sourceGrowthZero C H, and the same closed-prefix quotient converges to one.")),
                     Paragraph(Text("If infinitely many positive shifts c give the same color to 1+c and 2+c, take gap one. Otherwise those equal adjacent pairs occur only finitely often and the coloring alternates on a tail. "
                         + "Then 1+c and 3+c have equal colors for all sufficiently large c, giving gap two. An infinite subset of the equal-color shifts belongs to one of the two colors. "
@@ -60,31 +63,44 @@ internal sealed class MoreiraVersteegenTwoColorDocument : IScribeDocumentDefinit
     private static Formula PositiveFormula()
     {
         var h = F.Id("H");
-        var eligible = All("i", Colors(), All("B", NatSet(), All("C", NatSet(),
-            Imp(Par(Compatible()), Par(GrowthZero(h))))));
-        var witness = Some("chi", ColoringType(), eligible);
+        var firstSummand = F.Id("B");
+        var x = F.Id("x");
+        var lower = F.Id("a");
+        var upper = F.Id("b");
+        var bothColors = All("i", Colors(), Some("x", Nat(),
+            And(Lt(D(0), x), Eq(Apply(F.Id("chi"), x), F.Id("i")))));
+        var orderedMembers = Some("a", Nat(), Some("b", Nat(),
+            And(Member(lower, firstSummand), Member(upper, firstSummand), Lt(lower, upper))));
+        var growthCondition = Imp(Par(orderedMembers), Imp(Monochromatic(), Par(GrowthZero(h))));
+        var allSumsets = All("i", Colors(), All("B", NatSet(), All("C", NatSet(), growthCondition)));
+        var witness = Some("chi", ColoringType(), And(Par(bothColors), Par(allSumsets)));
         return All("H", GrowthType(), Imp(Diverges(h), Par(witness)));
     }
 
     private static Formula FixedColoringFormula()
     {
         var h = F.Id("H");
+        var b = F.Id("B");
+        var c = F.Id("C");
+        var positive = Call("Ici", D(1));
+        var gapOne = Eq(b, Seq(OpenBrace, D(1), Comma, D(2), CloseBrace));
+        var gapTwo = Eq(b, Seq(OpenBrace, D(1), Comma, D(3), CloseBrace));
+        var witnessShape = Par(new Formula.Logic(gapOne, FormulaLogicOperator.Or, gapTwo));
         var limit = Eq(Under("lim", PositiveIndex(), Ratio(h)), D(1));
-        var conditions = And(Diverges(h), Compatible(), new Formula.Not(Par(GrowthZero(h))), limit);
+        var conditions = And(Diverges(h), Subset(b, positive), Subset(c, positive), Eq(Call("ncard", b), D(2)),
+            witnessShape, Call("Infinite", c), Monochromatic(), new Formula.Not(Par(GrowthZero(h))), limit);
         return All("chi", ColoringType(), Some("H", GrowthType(),
             Some("i", Colors(), Some("B", NatSet(), Some("C", NatSet(), conditions)))));
     }
 
-    private static Formula Compatible()
+    private static Formula Monochromatic()
     {
         var b = F.Id("B");
         var c = F.Id("C");
         var x = F.Id("x");
         var fiber = Seq(OpenBrace, x, Sp, Colon, Sp, Nat(), Sp, Mid, Sp,
             Eq(Apply(F.Id("chi"), x), F.Id("i")), CloseBrace);
-        var positive = Call("Ici", D(1));
-        return And(Subset(b, positive), Subset(c, positive), Eq(Call("ncard", b), D(2)),
-            Subset(new Formula.Binary(b, FormulaBinaryOperator.Add, c), fiber));
+        return Subset(new Formula.Binary(b, FormulaBinaryOperator.Add, c), fiber);
     }
 
     private static Formula GrowthZero(Formula h)
@@ -129,6 +145,7 @@ internal sealed class MoreiraVersteegenTwoColorDocument : IScribeDocumentDefinit
     private static Formula Eq(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
     private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
     private static Formula Lt(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThan, b);
+    private static Formula Member(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.MemberOf, b);
     private static Formula Subset(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.SubsetOf, b);
     private static Formula Imp(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
     private static Formula And(params Formula[] terms)

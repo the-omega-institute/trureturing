@@ -104,11 +104,19 @@ presents the question as open. Publication priority outside the checked
 literature and repository material remains unverified.
 
 `D5/S3/Arith/Additive/MoreiraVersteegen/TwoColor.question_9_5` supplies
-one coloring for each divergent positive-natural \(H\), with (2)
-expressed by `MoreiraVersteegen.sourceGrowthZero` from the Q9.3
-assembly. `TwoColor.question_9_5_fixed_coloring_fails` proves that every
-coloring fixed in advance admits a divergent \(H\) and a monochromatic
-full sumset with a two-element first summand whose closed-prefix
-quotient tends to one.
+one coloring \(\chi:\mathbb N_0\to\operatorname{Fin}2\) for each divergent
+positive-natural \(H\). Each color occurs at a positive integer.
+The formal statement strengthens the source question by allowing arbitrary
+\(B,C\subseteq\mathbb N_0\) with two distinct members \(a<b\) in \(B\).
+For every color \(i\), if \(B+C\subseteq\chi^{-1}(\{i\})\), then (2)
+holds, expressed by `MoreiraVersteegen.sourceGrowthZero` from the Q9.3
+assembly. The count still uses the closed positive prefix \([1,N]\).
+The published question is the special case of positive sets with
+\(|B|=2\), using the two nonempty positive color classes.
+`TwoColor.question_9_5_fixed_coloring_fails` proves that every coloring
+fixed in advance admits a divergent positive-natural \(H\), a color \(i\),
+and positive sets \(B,C\) with \(|B|=2\), \(B=\{1,2\}\) or \(B=\{1,3\}\),
+and infinite \(C\). The full sumset \(B+C\) is contained in the color-i
+fiber, (2) fails, and the closed-prefix quotient tends to one.
 [Lean source](../../D5/S3/Arith/Additive/MoreiraVersteegen/TwoColor.lean) ·
 [Issue #46382](https://github.com/the-omega-institute/trureturing/issues/46382)

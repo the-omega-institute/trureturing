@@ -34,16 +34,17 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ (H : ℕ+ → ℕ+) (_hH : Tendsto H atTop atTop),
     ∃ χ : ℕ → Fin 2,
+      (∀ i : Fin 2, ∃ x : ℕ, 0 < x ∧ R.readout () () χ x = i) ∧
       ∀ (i : Fin 2) (B C : Set ℕ),
-        B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 → B.ncard = 2 →
+        (∃ a b : ℕ, a ∈ B ∧ b ∈ B ∧ a < b) →
         B + C ⊆ {x | R.readout () () χ x = i} → sourceGrowthZero C H
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  obtain ⟨H, i, B, C, hH, hB, hC, hcard, hmono, hzero, _⟩ :=
-    question_9_5_fixed_coloring_fails (fun _ => 0)
-  obtain ⟨χ, hχ⟩ := law H hH
-  exact hzero (hχ i B C hB hC hcard hmono)
+  obtain ⟨_, hsurj, _⟩ := law id tendsto_id
+  obtain ⟨_, _, hcolor⟩ := hsurj 1
+  change (0 : Fin 2) = 1 at hcolor
+  exact Nat.zero_ne_one (congrArg Fin.val hcolor)
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
   intro role
@@ -83,11 +84,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      -- H, hH, ∃ χ, i, B, C, the first three hypotheses, then the
-      -- monochromatic hypothesis domain, subset RHS, setOf lambda and Eq LHS.
-      -- The final fn selects χ in χ x.
-      path := #["body", "body", "arg", "body", "body", "body", "body",
-        "body", "body", "body", "domain", "arg", "arg", "body", "fn", "arg", "fn"]
+      -- H, hH, ∃ χ, the left conjunction operand, i, ∃ x,
+      -- the right conjunction operand and Eq LHS. Select χ in χ x.
+      path := #["body", "body", "arg", "body", "fn", "arg", "body",
+        "arg", "body", "arg", "fn", "arg", "fn"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
@@ -117,12 +117,13 @@ abbrev arena : Arena where
   Law R := ∀ χ : ℕ → Fin 2,
     ∃ (H : ℕ+ → ℕ+) (i : Fin 2) (B C : Set ℕ),
       Tendsto H atTop atTop ∧ B ⊆ Set.Ici 1 ∧ C ⊆ Set.Ici 1 ∧
-      B.ncard = 2 ∧ B + C ⊆ {x | χ x = i} ∧ ¬ sourceGrowthZero C H ∧
+      B.ncard = 2 ∧ (B = {1, 2} ∨ B = {1, 3}) ∧ C.Infinite ∧
+      B + C ⊆ {x | χ x = i} ∧ ¬ sourceGrowthZero C H ∧
       Tendsto (R.readout () H C) atTop (𝓝 1)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, hlimit⟩ := law (fun _ => 0)
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hlimit⟩ := law (fun _ => 0)
   change Tendsto (fun _ : ℕ+ => (0 : ℝ)) atTop (𝓝 1) at hlimit
   exact zero_ne_one (tendsto_nhds_unique tendsto_const_nhds hlimit)
 
@@ -167,10 +168,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[1]
     readouts := #[{
-      -- χ, ∃ H i B C, six right conjunction operands, then the map of Tendsto.
+      -- χ, ∃ H i B C, eight right conjunction operands, then the map of Tendsto.
       -- Select the entire quotient lambda with H as parameter and C as state.
       path := #["body", "arg", "body", "arg", "body", "arg", "body", "arg", "body",
-        "arg", "arg", "arg", "arg", "arg", "arg", "fn", "fn", "arg"]
+        "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "fn", "fn", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none

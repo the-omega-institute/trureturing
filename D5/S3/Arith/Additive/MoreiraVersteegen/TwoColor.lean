@@ -12,8 +12,8 @@ import D5.S3.Arith.Additive.MoreiraVersteegen.InfiniteAssembly
 # Moreira–Versteegen, Question 9.5 (#46382)
 
 For a prescribed divergent `H`, protect one gap in each stage by alternating
-the colors along that gap. The test point leaves room for both summands from
-the two-element set to be translated within the same stage.
+the colors along that gap. The test point leaves room to translate both
+selected elements of the first summand within the same stage.
 -/
 
 namespace MoreiraVersteegen
@@ -107,24 +107,38 @@ private theorem prefix_count_le_stage_start {T : ℕ → ℕ} (hT : StrictMono T
     prefixCount C n ≤ (Finset.Icc 1 (T k)).card := Finset.card_le_card hsubset
     _ = T k := by simp [Nat.card_Icc]
 
-private theorem ordered_pair_members {B : Set ℕ} (hB : B.ncard = 2) :
-    ∃ a b : ℕ, a ∈ B ∧ b ∈ B ∧ a < b := by
-  obtain ⟨a, b, hne, rfl⟩ := Set.ncard_eq_two.mp hB
-  rcases lt_or_gt_of_ne hne with hab | hba
-  · exact ⟨a, b, by simp, by simp, hab⟩
-  · exact ⟨b, a, by simp, by simp, hba⟩
-
-/-- For every divergent positive-natural `H`, one two-coloring works for
-both colors and every eligible sumset. -/
+/-- For every divergent positive-natural `H`, a coloring using both colors on
+positive integers works for every monochromatic sumset whose first summand
+contains two distinct elements. -/
 theorem question_9_5 (H : ℕ+ → ℕ+) (hH : Tendsto H atTop atTop) :
     ∃ χ : ℕ → Fin 2,
+      (∀ i : Fin 2, ∃ x : ℕ, 0 < x ∧ χ x = i) ∧
       ∀ (i : Fin 2) (B C : Set ℕ),
-        B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 →
-        B.ncard = 2 → B + C ⊆ {x | χ x = i} → sourceGrowthZero C H := by
-  obtain ⟨T, N, _, hT, hstage⟩ := stage_endpoints hH
-  refine ⟨stageColor hT, ?_⟩
-  intro i B C _ _ hB hadd
-  obtain ⟨a, b, ha, hb, hab⟩ := ordered_pair_members hB
+        (∃ a b : ℕ, a ∈ B ∧ b ∈ B ∧ a < b) →
+        B + C ⊆ {x | χ x = i} → sourceGrowthZero C H := by
+  obtain ⟨T, N, hT0, hT, hstage⟩ := stage_endpoints hH
+  refine ⟨stageColor hT, ?_, ?_⟩
+  · have hT1 : 2 ≤ T 1 := by
+      have hN0 : 1 ≤ (N 0 : ℕ) := (N 0).2
+      calc
+        2 ≤ (N 0 : ℕ) + 1 := Nat.add_le_add_right hN0 1
+        _ = T 1 := (hstage 0).2.2.symm
+    have hstageOne : stageOf hT 1 = 0 :=
+      stageOf_eq hT (by simp [hT0]) ((Nat.le_succ 1).trans hT1)
+    have hstageTwo : stageOf hT 2 = 0 := stageOf_eq hT (by simp [hT0]) hT1
+    have hgap0 : stageGap 0 = 1 := by
+      simp only [stageGap, Nat.unpair_zero] <;> decide
+    intro i
+    have hlt := i.isLt
+    by_cases hi : i.val = 0
+    · have hi' : i = 0 := Fin.ext hi
+      refine ⟨2, by decide, ?_⟩
+      simp only [stageColor, hstageTwo, hgap0, hi'] <;> decide
+    · have hi' : i = 1 := Fin.ext (by change i.val = 1; omega)
+      refine ⟨1, by decide, ?_⟩
+      simp only [stageColor, hstageOne, hgap0, hi'] <;> decide
+  intro i B C hB hadd
+  obtain ⟨a, b, ha, hb, hab⟩ := hB
   intro δ hδ K
   obtain ⟨m, hm⟩ := exists_nat_gt (1 / δ)
   obtain ⟨k, hk, hgap⟩ :=
@@ -222,11 +236,13 @@ private theorem prefixCount_tendsto {C : Set ℕ} (hC : C ⊆ Set.Ici 1) (hinfin
   exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hC hcC, (hM hc).trans hMN⟩, hcC⟩
 
 /-- Each fixed two-coloring admits a divergent `H` for which Equation (2)
-fails on a monochromatic sumset with a two-element first summand. -/
+fails on a monochromatic sumset with first summand `{1, 2}` or `{1, 3}`
+and infinite second summand. -/
 theorem question_9_5_fixed_coloring_fails (χ : ℕ → Fin 2) :
     ∃ (H : ℕ+ → ℕ+) (i : Fin 2) (B C : Set ℕ),
       Tendsto H atTop atTop ∧ B ⊆ Set.Ici 1 ∧ C ⊆ Set.Ici 1 ∧
-      B.ncard = 2 ∧ B + C ⊆ {x | χ x = i} ∧ ¬ sourceGrowthZero C H ∧
+      B.ncard = 2 ∧ (B = {1, 2} ∨ B = {1, 3}) ∧ C.Infinite ∧
+      B + C ⊆ {x | χ x = i} ∧ ¬ sourceGrowthZero C H ∧
       Tendsto (fun N : ℕ+ =>
         (((Finset.Icc 1 (N : ℕ)).filter (fun c => c ∈ C)).card : ℝ) /
           ((H N).val : ℝ)) atTop (𝓝 1) := by
@@ -254,7 +270,7 @@ theorem question_9_5_fixed_coloring_fails (χ : ℕ → Fin 2) :
     obtain ⟨K, hK⟩ := eventually_atTop.mp hev
     obtain ⟨N, hKN, hsmall⟩ := hzero (1 / 2) (by norm_num) K
     exact (not_lt_of_gt (hK N hKN)) hsmall
-  refine ⟨H, i, {1, 1 + d}, C, hH, ?_, hC, ?_, ?_, hfail, hlimit⟩
+  refine ⟨H, i, {1, 1 + d}, C, hH, ?_, hC, ?_, ?_, hinfinite, ?_, hfail, hlimit⟩
   · intro b hb
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb
     rcases hb with rfl | rfl
@@ -262,6 +278,9 @@ theorem question_9_5_fixed_coloring_fails (χ : ℕ → Fin 2) :
     · change 1 ≤ 1 + d
       omega
   · exact Set.ncard_pair (by rcases hd with rfl | rfl <;> decide)
+  · rcases hd with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
   · intro x hx
     obtain ⟨b, hb, c, hc, rfl⟩ := Set.mem_add.mp hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb
