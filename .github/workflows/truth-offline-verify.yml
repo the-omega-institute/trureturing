@@ -116,7 +116,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-harness-truth
-          ref: aa18267864e9098cf8c8de1fbc3e2249af15cda8
+          ref: e33c9266c1b36349611b885fcdbeab8a354d6e87
           path: truth-tools
           persist-credentials: false
       - name: Check out the Scribe projects used by the Truth publisher
