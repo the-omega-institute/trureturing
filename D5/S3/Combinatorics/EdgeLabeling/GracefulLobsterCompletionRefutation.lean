@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation
    generality: G
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation
-   mirror-E: none(waiver:utility-refutation-no-experimental-artifact)
-   anchors: []
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: [D5/S3/Combinatorics/Graph/Distances/TreeTransmission]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim; result=D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.result; claim=D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim
-   digest: The published seven-vertex left-layered lobster labeling has no graceful same-span completion, and its explicit completion first occurs at span eight. -/
+   digest: A left-layered lobster labeling of span seven has minimum completion span eight. -/
 
 import D5.S3.Combinatorics.Graph.Distances.TreeTransmission
 import Mathlib.Combinatorics.SimpleGraph.Diam
@@ -13,7 +13,8 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
 /-!
-A six-edge counterexample to the completion question of Okechukwu, arXiv:2611.01340v1, section 5, page 9.
+A six-edge counterexample to Okechukwu’s completion question
+(arXiv:2611.01340v1, section 5, page 9).
 The labeling uses the displayed left-layered formulas of Barrientos and Krop,
 arXiv:1402.0196v3, Theorems 2.2 and 2.4.
 
@@ -56,7 +57,8 @@ def originalEdges : Finset (Sym2 (Fin 7)) :=
 
 def witness : SimpleGraph (Fin 7) := listedGraph originalEdges
 
-instance witnessDecidableAdj : DecidableRel witness.Adj := inferInstanceAs (DecidableRel (listedGraph originalEdges).Adj)
+private instance witnessDecidableAdj : DecidableRel witness.Adj :=
+  inferInstanceAs (DecidableRel (listedGraph originalEdges).Adj)
 
 private theorem original_no_loops : ∀ e ∈ originalEdges, ¬ e.IsDiag := by decide
 
@@ -75,9 +77,9 @@ def level : ℕ → List (Fin 7)
 /-- The root has no parent. Its entry is unused in the excess computation. -/
 def parent : Fin 7 → Fin 7 := ![0,0,1,2,2,3,4]
 
-def levelSize (j : ℕ) : ℕ := (level j).length
+private def levelSize (j : ℕ) : ℕ := (level j).length
 
-def consecutive (j : ℕ) : List (Fin 7 × Fin 7) :=
+private def consecutive (j : ℕ) : List (Fin 7 × Fin 7) :=
   (level j).zip (level j).tail
 
 /-- The count of parents to the right of the first non-sibling pair's left parent. -/
@@ -89,26 +91,26 @@ def excess (j : ℕ) : ℕ :=
 private def levelWeight (j : ℕ) : ℕ := levelSize j + excess j
 
 /-- The lower endpoint for level `4 - 2*i` in the displayed formula. -/
-def evenBase (i : ℕ) : ℕ :=
+private def evenBase (i : ℕ) : ℕ :=
   ((List.range i).map (fun j => levelWeight (4 - 2*j))).sum
 
-def offsetB : ℕ := evenBase (4/2 + 1)
+private def offsetB : ℕ := evenBase (4/2 + 1)
 
 /-- The lower endpoint for level `5 - 2*i` in the displayed formula. -/
-def oddBase (i : ℕ) : ℕ :=
+private def oddBase (i : ℕ) : ℕ :=
   offsetB + ((List.range (2 + 1 - i)).map (fun j => levelWeight (1 + 2*j))).sum
     - levelSize (5 - 2*i)
 
 /-- Column indices are zero-based. Even levels descend and odd levels ascend. -/
-def bkLabelAt (j column : ℕ) : ℕ :=
+private def bkLabelAt (j column : ℕ) : ℕ :=
   if j % 2 = 0 then evenBase ((4 - j)/2) + (levelSize j - 1 - column)
   else oddBase ((5 - j)/2) + column
 
-def labelTable : List (List ℕ) :=
+private def labelTable : List (List ℕ) :=
   (List.range 5).map fun j => (List.range (levelSize j)).map (bkLabelAt j)
 
-def vertexLevel : Fin 7 → ℕ := ![0,1,2,3,3,4,4]
-def vertexColumn : Fin 7 → ℕ := ![0,0,0,0,1,0,1]
+private def vertexLevel : Fin 7 → ℕ := ![0,1,2,3,3,4,4]
+private def vertexColumn : Fin 7 → ℕ := ![0,0,0,0,1,0,1]
 
 def label (v : Fin 7) : ℕ := bkLabelAt (vertexLevel v) (vertexColumn v)
 
@@ -122,19 +124,17 @@ private theorem source_label_table :
 
 /-- The absolute difference of a label function on an undirected edge. -/
 def edgeDiff {V : Type u} (labels : V → ℕ) : Sym2 V → ℕ :=
-  Sym2.lift ⟨fun v w => Nat.dist (labels v) (labels w), fun v w => Nat.dist_comm (labels v) (labels w)⟩
-
-@[simp] private theorem edgeDiff_pair {V : Type u} (labels : V → ℕ) (v w : V) :
-    edgeDiff labels s(v,w) = Nat.dist (labels v) (labels w) := rfl
+  Sym2.lift ⟨fun v w => Nat.dist (labels v) (labels w),
+    fun v w => Nat.dist_comm (labels v) (labels w)⟩
 
 /-- The usual definition: `m` edges, bijective vertex labels in `[0,m]`, distinct differences. -/
-def Graceful {V : Type u} (G : SimpleGraph V) {m : ℕ} (labels : V → Fin (m+1)) : Prop :=
+def Graceful {V : Type u} (G : SimpleGraph V) {m : ℕ} (labels : V → Fin (m + 1)) : Prop :=
   Nat.card G.edgeSet = m ∧ Function.Bijective labels ∧
     Set.InjOn (edgeDiff (fun v => (labels v).val)) G.edgeSet
 
 /-- Each positive difference up to the edge count occurs, by equal cardinality. -/
 private theorem graceful_covers_difference {V : Type u} {G : SimpleGraph V} {m : ℕ}
-    {labels : V → Fin (m+1)} (h : Graceful G labels) {k : ℕ} (hk : 0 < k) (hkm : k ≤ m) :
+    {labels : V → Fin (m + 1)} (h : Graceful G labels) {k : ℕ} (hk : 0 < k) (hkm : k ≤ m) :
     ∃ x y, G.Adj x y ∧ Nat.dist (labels x).val (labels y).val = k := by
   classical
   let : Finite V := Finite.of_injective labels h.2.1.1
@@ -162,7 +162,7 @@ private theorem graceful_covers_difference {V : Type u} {G : SimpleGraph V} {m :
     change diff a - 1 = diff b - 1 at eq
     have ha := (bounds a).1
     have hb := (bounds b).1
-    show diff a = diff b
+    change diff a = diff b
     omega
   have surjective : Function.Surjective f := by
     by_contra hs
@@ -253,12 +253,14 @@ private theorem no_difference_six_in_acyclic_host {V : Type u} {G : SimpleGraph 
 
 /-- In-span graceful supertree completion of this particular source labeling. -/
 def Completion (R : ℕ) : Prop :=
-  ∃ (V : Type u) (G : SimpleGraph V) (m : ℕ) (labels : V → Fin (m+1)) (e : Fin 7 ↪ V),
+  ∃ (V : Type u) (G : SimpleGraph V) (m : ℕ) (labels : V → Fin (m + 1)) (e : Fin 7 ↪ V),
     G.IsTree ∧ Graceful G labels ∧ (∀ v, (labels v).val ≤ R) ∧
       Preserves G (fun v => (labels v).val) e
 
-private theorem no_same_span_completion : ¬ Completion.{u} 7 := by
-  rintro ⟨V, G, m, labels, e, ht, hg, hb, hp⟩
+private theorem completion_obstruction {V : Type u} {G : SimpleGraph V} {m : ℕ}
+    {labels : V → Fin (m + 1)} {e : Fin 7 ↪ V}
+    (ht : G.IsTree) (hg : Graceful G labels) (hb : ∀ v, (labels v).val ≤ 7)
+    (hp : Preserves G (fun v => (labels v).val) e) : False := by
   have card_le := Fintype.card_le_of_injective (labels ∘ e) (hg.2.1.1.comp e.injective)
   simp only [Fintype.card_fin] at card_le
   exact no_difference_six_in_acyclic_host hp
@@ -271,12 +273,14 @@ labeled host has an isomorphic representative at universe zero. -/
 def claim : Prop := Completion.{0} 7
 
 /-- A graceful supertree preserving these labels cannot fit inside `[0, 7]`. -/
-theorem result : ¬ claim := no_same_span_completion
+theorem result : ¬ claim := by
+  rintro ⟨V, G, m, labels, e, ht, hg, hb, hp⟩
+  exact completion_obstruction ht hg hb hp
 
 /-- Each original arm consists of its midpoint followed by its outer leaf. -/
-def arm : Fin 3 → Fin 7 × Fin 7 := ![(1,0),(3,5),(4,6)]
+private def arm : Fin 3 → Fin 7 × Fin 7 := ![(1,0),(3,5),(4,6)]
 
-private theorem subdivided_three_edge_star :
+example :
     (∀ x y, witness.Adj x y ↔
       ∃ i : Fin 3,
         (x = 2 ∧ y = (arm i).1) ∨ (y = 2 ∧ x = (arm i).1) ∨
@@ -303,7 +307,8 @@ private def hubWalk (v : Fin 7) : witness.Walk 2 v :=
 
 private theorem witness_is_tree : witness.IsTree := by
   apply isTree_iff_connected_and_card.mpr
-  exact ⟨connected_iff_exists_forall_reachable.mpr ⟨2, fun v => ⟨hubWalk v⟩⟩, by rw [witness_edge_count, Nat.card_eq_fintype_card, Fintype.card_fin]⟩
+  refine ⟨(connected_iff_exists_forall_reachable (G := witness)).mpr ⟨2, fun v => ⟨hubWalk v⟩⟩, ?_⟩
+  rw [witness_edge_count, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private def rootToHub : witness.Walk 0 2 :=
   .cons (show witness.Adj 0 1 by decide) (.cons (by decide) .nil)
@@ -321,7 +326,7 @@ private theorem rootWalk_spec (v : Fin 7) :
 private theorem root_distance (v : Fin 7) : witness.dist 0 v = vertexLevel v :=
   (path_length_eq_dist witness_is_tree _ (rootWalk_spec v).1).symm.trans (rootWalk_spec v).2
 
-private theorem level_distances (j : Fin 5) (v : Fin 7) :
+example (j : Fin 5) (v : Fin 7) :
     v ∈ level j.val ↔ witness.dist 0 v = j.val := by
   rw [root_distance]
   revert j v
@@ -345,12 +350,12 @@ private theorem witness_diameter : witness.diam = 4 := by
   rw [root_distance] at hge
   exact Nat.le_antisymm hle hge
 
-private theorem root_is_diameter_end :
+example :
     (∀ v : Fin 7, witness.Adj 0 v ↔ v = 1) ∧ witness.dist 0 6 = witness.diam := by
   exact ⟨by decide, by rw [root_distance, witness_diameter]; decide⟩
 
 /-- The rightmost rooted path is a diameter path and is within distance two of every vertex. -/
-private theorem witness_is_lobster :
+example :
     witness.IsTree ∧
     ∃ p : witness.Walk 0 6, p.IsPath ∧ p.length = witness.diam ∧
       p.support = [0,1,2,4,6] ∧
@@ -368,15 +373,15 @@ private def otherBranchPath : witness.Walk 5 6 :=
 private def siblingPath : witness.Walk 3 4 :=
   .cons (show witness.Adj 3 2 by decide) (.cons (by decide) .nil)
 
-private theorem left_layer_excess_test (j : Fin 5) (u v : Fin 7)
-    (h : (u,v) ∈ consecutive j.val) :
+example (j : Fin 5) (u v : Fin 7)
+    (h : (u, v) ∈ consecutive j.val) :
     2 < witness.dist u v ↔ parent u ≠ parent v := by
   have same : witness.dist 3 4 = 2 :=
     (path_length_eq_dist witness_is_tree siblingPath (by rw [Walk.isPath_def]; decide)).symm
   have separate : witness.dist 5 6 = 4 :=
     (path_length_eq_dist witness_is_tree otherBranchPath (by rw [Walk.isPath_def]; decide)).symm
   have pairs :
-      ∀ (j : Fin 5) (u v : Fin 7), (u,v) ∈ consecutive j.val →
+      ∀ (j : Fin 5) (u v : Fin 7), (u, v) ∈ consecutive j.val →
         (u = 3 ∧ v = 4) ∨ (u = 5 ∧ v = 6) := by decide
   rcases pairs j u v h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rw [same]
@@ -386,7 +391,7 @@ private theorem left_layer_excess_test (j : Fin 5) (u v : Fin 7)
 
 /-- Only the two midpoint siblings have a nontrivial sibling order.
 Their degrees and descendant heights tie, and the two leaves follow that order. -/
-private theorem left_layer_parent_order :
+example :
     (∀ v : Fin 7, v ≠ 0 →
       witness.Adj (parent v) v ∧ vertexLevel (parent v) + 1 = vertexLevel v) ∧
     witness.degree 3 = 2 ∧ witness.degree 4 = 2 ∧
@@ -412,7 +417,7 @@ private instance (v w : Fin 7) : Decidable (leftOf v w) :=
   inferInstanceAs (Decidable (_ = vertexLevel w ∧ _ < vertexColumn w))
 
 /-- The layer positions obey the sibling sort and inherit the order of distinct branches. -/
-private theorem left_layer_order_rules :
+example :
     (∀ v : Fin 7, (level (vertexLevel v))[vertexColumn v]? = some v) ∧
     (∀ v : Fin 7, descendantHeight v = (![4,3,2,1,1,0,0] : Fin 7 → ℕ) v) ∧
     (∀ v w : Fin 7, leftOf v w → parent v = parent w →
@@ -422,7 +427,7 @@ private theorem left_layer_order_rules :
       vertexLevel a = vertexLevel b → leftOf a b) := by
   decide
 
-private theorem witness_label_reaches_lobster_bound :
+example :
     (3 * Nat.card witness.edgeSet - witness.diam) / 2 = 7 ∧
     (∀ v, label v ≤ 7) ∧ label 4 = 7 := by
   rw [witness_edge_count, witness_diameter]
@@ -436,10 +441,12 @@ private theorem listed_distinct_differences {V : Type u} (edges : Finset (Sym2 V
   intro a ha b hb eq
   exact congrArg Subtype.val (distinct ⟨a, ha⟩ ⟨b, hb⟩ eq)
 
-private theorem witness_range_relaxed :
+example :
     Function.Injective label ∧ (∀ v, label v ≤ 7) ∧
-    Set.InjOn (edgeDiff label) witness.edgeSet := by
-  refine ⟨?_, by decide, listed_distinct_differences originalEdges label original_no_loops ?_⟩
+    Set.InjOn (edgeDiff label) witness.edgeSet ∧
+    originalEdges.image (edgeDiff label) = {1, 2, 3, 4, 5, 7} := by
+  refine ⟨?_, by decide, listed_distinct_differences originalEdges label original_no_loops ?_,
+    by decide⟩
   · change ∀ x y : Fin 7, label x = label y → x = y
     decide
   · decide
@@ -457,7 +464,7 @@ def completionGraph : SimpleGraph (Fin 9) := listedGraph completionEdges
 private instance completionDecidableAdj : DecidableRel completionGraph.Adj :=
   inferInstanceAs (DecidableRel (listedGraph completionEdges).Adj)
 
-private theorem completion_adds_path :
+example :
     completionEdges = originalEdges.image (Sym2.map inclusion) ∪ {s(6,7),s(7,8)} ∧
     (([6,7,8] : List (Fin 9)).map fun v => (completionLabels v).val) = [0,8,2] ∧
     edgeDiff (fun v => (completionLabels v).val) s(6,7) = 8 ∧
@@ -487,7 +494,7 @@ private theorem completion_is_tree : completionGraph.IsTree := by
       · exact h7 ▸ toSeven
       · have h8 : v = 8 := by omega
         exact h8 ▸ toSeven.concat (show completionGraph.Adj 7 8 by decide)
-  refine ⟨connected_iff_exists_forall_reachable.mpr ⟨2, fun v => ⟨walks v⟩⟩, ?_⟩
+  refine ⟨(connected_iff_exists_forall_reachable (G := completionGraph)).mpr ⟨2, fun v => ⟨walks v⟩⟩, ?_⟩
   rw [completionGraph, listed_edge_count completionEdges completion_no_loops,
     Nat.card_eq_fintype_card, Fintype.card_fin]
   decide
@@ -501,41 +508,16 @@ private theorem completion_is_graceful : Graceful completionGraph completionLabe
     decide
   · decide
 
-private theorem attained_at_eight : Completion.{u} 8 := by
-  let e := Equiv.ulift.{u,0} (α := Fin 9)
-  let G := completionGraph.comap (e : ULift.{u} (Fin 9) → Fin 9)
-  let f : ULift.{u} (Fin 9) → Fin 9 := completionLabels ∘ e
-  let iso : G ≃g completionGraph := ⟨e, fun {_ _} => Iff.rfl⟩
-  refine ⟨ULift.{u} (Fin 9), G, 8, f, inclusion.trans e.symm.toEmbedding, ?_, ?_, ?_, ?_⟩
-  · exact iso.isTree_iff.mpr completion_is_tree
-  · refine ⟨?_, completion_is_graceful.2.1.comp e.bijective, ?_⟩
-    · exact (Nat.card_congr iso.mapEdgeSet).trans completion_is_graceful.1
-    · intro a ha b hb eq
-      induction a using Sym2.inductionOn with
-      | _ a₁ a₂ =>
-        induction b using Sym2.inductionOn with
-        | _ b₁ b₂ =>
-          have mapped : s(e a₁, e a₂) = s(e b₁, e b₂) := completion_is_graceful.2.2 ha hb eq
-          exact Sym2.map.injective e.injective mapped
-  · intro v
-    exact Nat.le_of_lt_succ (f v).isLt
-  · constructor
-    · intro a b hab
-      change completionGraph.Adj (e (e.symm (inclusion a))) (e (e.symm (inclusion b)))
-      simpa using completion_preserves.1 hab
-    · intro a
-      change (completionLabels (e (e.symm (inclusion a)))).val = label a
-      simpa using completion_preserves.2 a
-
-private theorem no_completion_below_eight {R : ℕ} (hR : R < 8) : ¬ Completion.{u} R := by
-  rintro ⟨V, G, m, labels, e, ht, hg, hb, hp⟩
-  exact no_same_span_completion ⟨V, G, m, labels, e, ht, hg,
-    fun v => (hb v).trans (by omega), hp⟩
+private theorem attained_at_eight : Completion.{0} 8 :=
+  ⟨Fin 9, completionGraph, 8, completionLabels, inclusion, completion_is_tree,
+    completion_is_graceful, fun v => Nat.le_of_lt_succ (completionLabels v).isLt,
+    completion_preserves⟩
 
 /-- The given Barrientos–Krop labeling first admits a graceful supertree at span eight. -/
 theorem minimum_span : IsLeast (Completion.{0} : Set ℕ) 8 := by
   refine ⟨attained_at_eight, ?_⟩
-  intro R hR
-  exact Nat.le_of_not_gt fun h => no_completion_below_eight h hR
+  rintro R ⟨V, G, m, labels, e, ht, hg, hb, hp⟩
+  exact Nat.le_of_not_gt fun h => result ⟨V, G, m, labels, e, ht, hg,
+    fun v => (hb v).trans (by omega), hp⟩
 
 end D5.S3.Combinatorics.EdgeLabeling.GracefulLobsterCompletionRefutation
