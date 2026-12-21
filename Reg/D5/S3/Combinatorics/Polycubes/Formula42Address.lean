@@ -186,12 +186,12 @@ private abbrev arena : Arena where
     let upperBody := body &&& ~~~occupied
     (∀ x y z : Fin 4,
       let i := voxelIndex x y z
-      logic.getLsbD i = decide (z.val = 0) ∧
-      cell.getLsbD i = decide (z.val = 1) ∧
-      brick.getLsbD i = decide (z.val = 2 ∧ y.val < 2) ∧
-      lead.getLsbD i = decide (z.val = 2 ∧ y.val = 2 ∧ x.val < 2) ∧
-      pin.getLsbD i = decide (x.val = 2 ∧ y.val = 2 ∧ z.val = 2)) ∧
-    (∀ i : Fin 64, occupied.getLsbD i.val = decide (i.val < 42)) ∧
+      (logic.getLsbD i = true ↔ z.val = 0) ∧
+      (cell.getLsbD i = true ↔ z.val = 1) ∧
+      (brick.getLsbD i = true ↔ z.val = 2 ∧ y.val < 2) ∧
+      (lead.getLsbD i = true ↔ z.val = 2 ∧ y.val = 2 ∧ x.val < 2) ∧
+      (pin.getLsbD i = true ↔ x.val = 2 ∧ y.val = 2 ∧ z.val = 2)) ∧
+    (∀ i : Fin 64, (occupied.getLsbD i.val = true ↔ i.val < 42)) ∧
     pin ||| collar = ChairTile64Window.windowMask ∧
     body = 0x33FF33FFFFFFFFFF ∧ collar = 0xCC00C80000000000 ∧
     upperBody = 0x33FF300000000000 ∧
