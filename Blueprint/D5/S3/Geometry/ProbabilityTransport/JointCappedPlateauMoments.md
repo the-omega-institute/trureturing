@@ -40,7 +40,19 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.e
 
 The dominated submeasures of any feasible mass realize the closed interval between the two extreme integrals. Convex mixtures fill the interval. At mass zero or full cap mass the interval is a singleton.
 
-**Theorem 1.4 (Interval criterion for an equal-moment optimizer).**
+**Theorem 1.4 (Moment matching at a prescribed common mass).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.fixed_mass_moment_intersection`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.fixed_mass_moment_intersection` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix a slope for a continuous readout on a nonempty compact real carrier with a finite cap carried by it. The prescribed mass lies between the strict and closed tail masses at a nonnegative cutoff and is at most the budget. A positive cutoff requires the prescribed mass to equal the budget. The cutoff certificate gives the greatest corrected payoff. Equal-moment attainment at the prescribed mass is equivalent to intersection of the addition interval and the removal interval, including fractional fills of the cutoff level.
+
+**Theorem 1.5 (Interval criterion for an equal-moment optimizer).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.positive_cutoff_moment_intersection`
 
@@ -57,6 +69,7 @@ At a positive cutoff with the strict and closed tail masses bracketing the budge
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.exists_attainable_integral_Icc`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.exists_greatest_upper_fill`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.exists_least_lower_fill`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.fixed_mass_moment_intersection`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedPlateauMoments.positive_cutoff_moment_intersection`
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss](JointCappedCutoffLoss.md)
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/JointCappedTwoAtom](JointCappedTwoAtom.md)
