@@ -28,25 +28,27 @@ open MostafaFinal
 
 namespace MostafaFourCore
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem scores600To1815 :
     ScoresOnRange 4 MostafaK4Gap.exportedKeys4 600 1215 :=
-  scoresOnRange_append Orbit4StrictAt600To672.strictBlock
-    (scoresOnRange_append Orbit4StrictAt672To744.strictBlock
-      (scoresOnRange_append Orbit4StrictAt744To816.strictBlock
-      (scoresOnRange_append Orbit4StrictAt816To888.strictBlock
-      (scoresOnRange_append Orbit4StrictAt888To960.strictBlock
-      (scoresOnRange_append Orbit4StrictAt960To1032.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1032To1104.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1104To1176.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1176To1248.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1248To1320.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1320To1392.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1392To1464.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1464To1536.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1536To1608.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1608To1680.strictBlock
-      (scoresOnRange_append Orbit4StrictAt1680To1752.strictBlock
-      Orbit4StrictAt1752To1815.strictBlock)))))))))))))))
+  scoresOnRange_append Orbit4StrictAt600To672.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt672To744.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt744To816.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt816To888.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt888To960.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt960To1032.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1032To1104.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1104To1176.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1176To1248.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1248To1320.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1320To1392.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1392To1464.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1464To1536.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1536To1608.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1608To1680.strictBlock <|
+  scoresOnRange_append Orbit4StrictAt1680To1752.strictBlock <|
+  Orbit4StrictAt1752To1815.strictBlock
 
 /-- Strict scores on every connected decoding of a four-core key after index 599. -/
 theorem scores4_tail : ScoresOn 4 (MostafaK4Gap.exportedKeys4.drop 600) := by
