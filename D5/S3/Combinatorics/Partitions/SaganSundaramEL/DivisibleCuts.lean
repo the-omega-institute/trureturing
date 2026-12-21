@@ -359,12 +359,6 @@ theorem isAtom_iff_blockCard_eq (hd : 0 < d) (p : DivisiblePartition d n) :
         (univ.filter fun a => p.val.blockOf a = i).card = d :=
   (isAtom_iff_fullRanks (divisiblePartitionsEquiv p)).trans (fullRanks_iff_blockCard_eq hd p)
 
-theorem empty_ground_only_bottom (x : DivisibleFace d 0) : x = ⊥ := by
-  cases x using WithBot.recBotCoe
-  · rfl
-  rename_i x
-  exact (Nat.not_lt_zero _ x.property.1).elim
-
 theorem forget_range_iff (y : Face n) :
     (∃ x : DivisibleFace d n, forget x = y) ↔
       y = ⊥ ∨ ∃ z : CutChain n, y = (z : Face n) ∧ 0 < n ∧ CutDivisible d z := by

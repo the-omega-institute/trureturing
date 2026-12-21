@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/BottomAtoms.sort
 
 *Commentary.*
 
-For d > 0 and n = dm, the first feasible merge from the sorted atom has a strict label above the bottom label. Every such merge deletes a good cut. The weak label agrees with the strict label at the first merge because the source rank there is zero.
+For d > 0 and n = dm, every cover from the sorted atom with endpoint at or below the target determines a unique separator. This separator is a good cut. Its strict label is N−g, where N is n choose two and g counts good cuts to its right. Both the strict and weak first-merge labels are strictly greater than the bottom label of the sorted atom.
 
 **Theorem 1.3 (A feasible descent from every other atom).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/BottomAtoms.othe
 
 *Commentary.*
 
-An atom below the target that differs from the sorted one has an inversion across adjacent source blocks within a single target block. Its corresponding bad cut can be removed on the way to the target and has first-merge label below the bottom label.
+For d > 0 and n = dm, every atom below the target that differs from the sorted one has a bad cut whose deletion gives an actual cover at or below the target. Its strict first-merge label is b, the number of bad cuts to its right. Both the strict and weak first-merge labels are strictly less than the bottom label of this atom.
 
 ## References
 

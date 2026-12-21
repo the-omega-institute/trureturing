@@ -15,15 +15,6 @@ internal sealed class SaganAllIntervalsDocument : IScribeDocumentDefinition
         H("Sagan–Sundaram's EL-labeling question"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("sagan-sundaram-divisible-merge-labels"),
-                DeclarationHandle.Create(Module + ".coverLabel_merge"),
-                H("The two merge labels"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(
-                    Paragraph(Text("Write n = dm, N = n choose two and k for the number of blocks of the source. Call a cut bad if some value in the left block exceeds some value in the right block. The strict label is m−k+b at a bad cut and N−g at a good cut. Here b and g count cuts of the corresponding kind strictly to its right among all present cuts. The weak label subtracts m−k."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("sagan-sundaram-question-two-eight"),
                 DeclarationHandle.Create(Module + ".sagan_sundaram_question_2_8"),
                 H("EL-labelings of the divisible ordered-partition poset"),
@@ -31,7 +22,7 @@ internal sealed class SaganAllIntervalsDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("Question 2.8 in Sagan and Sundaram, arXiv:2506.23355v3, §2, asks for an EL-labeling of the ordered d-divisible partition poset. The construction works for all natural d and m on Fin (dm) with the adjoined bottom. When dm = 0 the poset is a singleton.")),
-                    Paragraph(Text("The two functions label actual cover edges globally by integers from zero through (dm) choose two. Both assign the count of cross-block inversions to a bottom edge. Above bottom they assign the strict and weak merge formulas in the preceding declaration.")),
+                    Paragraph(Text("The two functions label actual cover edges globally by integers from zero through (dm) choose two. Both assign the count of cross-block inversions to a bottom edge. At a merge, write N for (dm) choose two and k for the number of source blocks. A cut is bad if a value in the block on its left exceeds a value in the block on its right. The strict label is m−k+b at a bad cut and N−g at a good cut, where b and g count cuts of the corresponding kind strictly to its right. The weak label subtracts m−k.")),
                     Paragraph(Text("Faces and Nonbottom denote the face and nonbottom carriers. Labels is the type of maps from actual covers to Fin ((dm) choose two plus one). The cover arguments h package the corresponding edges. MaxChains denotes chains maximal by inclusion in the specified interval. Strict and Weak test adjacent labels and Lex compares the two ascending words using strict order on natural labels.")),
                     Paragraph(Text("In every closed interval there is a single maximal chain that is uniquely strictly rising for the strict labeling and uniquely weakly rising for the weak labeling. Under each labeling its word is strictly lexicographically smaller than the word of every other maximal chain. Words follow the unique ascending cover paths, and an interval with equal endpoints has the empty word.")),
                     Paragraph(Text("Above bottom, transfer the native greedy proof to the exact divisible restriction. From bottom, choose the blockwise sorted atom followed by its rising suffix. It has the unique least bottom label. Every other atom has a feasible bad merge, so a rising suffix would start with a label strictly below its bottom-edge label."))),

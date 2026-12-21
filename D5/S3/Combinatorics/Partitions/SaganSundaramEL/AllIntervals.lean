@@ -407,24 +407,6 @@ private theorem both_el_all_intervals (hn : n = d * m)
         simp only [strictWord_above, weakWord_above]
         exact ⟨hs, (registered_weak_lex_iff_strict (divisor_pos hn x.property.1) hn t w).mpr hs⟩
 
-/-- Merge labels in the original partition coordinates. -/
-theorem coverLabel_merge (hn : n = d * m) (p : DivisiblePartition d n)
-    (i : Fin p.val.separators)
-    (h : (divisiblePartitionsEquiv p : DivisibleFace d n) ⋖
-      (divisiblePartitionsEquiv (merge p i) : DivisibleFace d n)) :
-    (strictCoverLabel hn ⟨(divisiblePartitionsEquiv p, divisiblePartitionsEquiv (merge p i)), h⟩).val =
-      (if Bad p.val i then m - (p.val.separators + 1) +
-        (GreedyIntervals.badRight p.val (cutRank p.val i)).card
-      else n.choose 2 - (GreedyIntervals.goodRight p.val (cutRank p.val i)).card) ∧
-    (weakCoverLabel hn ⟨(divisiblePartitionsEquiv p, divisiblePartitionsEquiv (merge p i)), h⟩).val =
-      (if Bad p.val i then (GreedyIntervals.badRight p.val (cutRank p.val i)).card
-      else n.choose 2 - (m - (p.val.separators + 1)) -
-        (GreedyIntervals.goodRight p.val (cutRank p.val i)).card) := by
-  constructor
-  · rw [(coverLabel_above hn h).1, registeredEdgeLabel_merge, registeredMergeLabel,
-      badAtRank_cutRank]
-  · rw [(coverLabel_above hn h).2, registeredWeakEdgeLabel_merge, badAtRank_cutRank]
-
 private theorem finite_divisibleFace (d n : ℕ) : Finite (DivisibleFace d n) := by
   let _ : Finite (CutChain n) :=
     Finite.of_injective CutChain.cuts (fun _ _ => CutChain.ext_cuts)
@@ -440,11 +422,6 @@ def intervalMaxChainEquiv {x y : DivisibleFace d n} (hxy : x ≤ y) :
     SaturatedChain x y ≃ IntervalMaxChain x y := by
   let _ := finite_divisibleFace d n
   exact maxChainEquiv hxy
-
-theorem intervalMaxChainEquiv_symm_vertices {x y : DivisibleFace d n} (hxy : x ≤ y)
-    (s : IntervalMaxChain x y) :
-    chainVertices ((intervalMaxChainEquiv hxy).symm s) = s.val :=
-  congrArg Subtype.val ((intervalMaxChainEquiv hxy).apply_symm_apply s)
 
 /-- The label word obtained by reading the unique ascending path of a maximal chain. -/
 def intervalMaxChainWord (label : CoverEdge d n → Fin (n.choose 2 + 1))

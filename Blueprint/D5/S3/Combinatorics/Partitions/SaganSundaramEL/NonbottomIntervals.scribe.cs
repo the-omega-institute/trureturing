@@ -20,7 +20,7 @@ internal sealed class SaganNonbottomIntervalsDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("For d > 0 and n = dm, a closed interval between nonbottom divisible faces has a unique strictly rising ascending cover path, and its label word is strictly lexicographically lower than every competing word.")),
-                    Paragraph(Text("The full native interval above a retained face already lies in the restriction. The strict label subtracts n−m from the native bad range and preserves the good range. The transformation preserves strict comparisons on every possible native label, including comparisons across the two ranges."))),
+                    Paragraph(Text("The full native interval above a retained face already lies in the restriction. The strict label subtracts n−m from the native bad range and preserves the good range. Native merge labels on retained faces are at least n−m. On that range the transformation preserves strict comparisons, including comparisons across the bad and good ranges."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("divisible-weak-el-above-bottom"),
@@ -29,7 +29,7 @@ internal sealed class SaganNonbottomIntervalsDocument : IScribeDocumentDefinitio
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("On each merge edge the weak label subtracts the source rank m−k, where k is the number of source blocks. Each label is at least this rank and the rank rises by one at every merge.")),
-                    Paragraph(Text("Along two paths of the same interval the rank subtracted at the same position agrees. A strict rise of the original labels is equivalent to a weak rise after subtraction, and strict lexicographic comparison is preserved."))),
+                    Paragraph(Text("On each merge edge the weak label subtracts the source rank m−k, where k is the number of source blocks. Each strict label is at least this rank and the rank rises by one at every merge.")),
+                    Paragraph(Text("Along two paths of the same interval the rank subtracted at the same position agrees. A strict rise of the original labels is equivalent to a weak rise after subtraction, and strict lexicographic comparison is preserved. For d > 0 and n = dm, the weak label yields a unique weakly rising ascending cover path between ordered nonbottom divisible faces, and its word is strictly lexicographically earlier than the word of every distinct path."))),
                 DescribeRole.Theorem))));
 }
