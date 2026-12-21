@@ -76,20 +76,20 @@ internal sealed class JoinAdjacencyDimensionDocument : IScribeDocumentDefinition
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
 
-    private static Formula Feasible(int k) =>
+    private static Formula Feasible(byte k) =>
         Seq(Open, Exists, Sp, GeneratorSet, Sp, Colon, Sp, Call("Finset", Call("Option", Vertices)),
             Comma, Sp, Call("Generator", Join, D(k), GeneratorSet), Close);
 
-    private static Formula Bound(int k, int left, int right, Formula constant) =>
+    private static Formula Bound(byte k, byte left, byte right, Formula constant) =>
         Seq(D(left), Sp, Cdot, Sp, Call("adim", Join, D(k)), Sp, Leq, Sp,
             D(right), Sp, Cdot, Sp, Call("adim", Graph, D(k)), Sp, Plus, Sp, constant);
 
-    private static Describe Definition(string name, string id, string heading, string statement) =>
+    private static DocumentBlock Definition(string name, string id, string heading, string statement) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(heading),
             StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
             Blocks(Paragraph(Text(statement))), DescribeRole.Definition);
 
-    private static Describe Result(string name, string id, string heading, string statement, string? proof = null) =>
+    private static DocumentBlock Result(string name, string id, string heading, string statement, string? proof = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(heading),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
             proof is null ? Blocks(Paragraph(Text(statement)))

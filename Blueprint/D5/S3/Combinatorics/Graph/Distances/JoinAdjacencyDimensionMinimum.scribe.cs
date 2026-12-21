@@ -55,7 +55,7 @@ internal sealed class JoinAdjacencyDimensionMinimumDocument : IScribeDocumentDef
                     ResolutionKind.Proved))),
         []));
 
-    private static Describe WitnessResult(string name, string id, string heading, string explanation) =>
+    private static DocumentBlock WitnessResult(string name, string id, string heading, string explanation) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(heading),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(explanation))), DescribeRole.Theorem);

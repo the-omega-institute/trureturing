@@ -108,9 +108,14 @@ omit [DecidableEq V] [DecidableRel H.Adj] in
 
 instance joinOneDecidable : DecidableRel (joinOne H).Adj
   | none, none => isFalse (joinOne H).irrefl
-  | none, some _ => isTrue (Or.inr trivial)
-  | some _, none => isTrue (Or.inr trivial)
-  | some z, some x => inferInstanceAs (Decidable (H.Adj z x ∨ False))
+  | none, some _ => isTrue (by simp only [joinOne, SimpleGraph.comap_adj,
+      Equiv.optionEquivSumPUnit_none, Equiv.optionEquivSumPUnit_some, completeJoin,
+      SimpleGraph.sup_adj, completeBipartiteGraph]; exact Or.inr (Or.inr ⟨rfl, rfl⟩))
+  | some _, none => isTrue (by simp only [joinOne, SimpleGraph.comap_adj,
+      Equiv.optionEquivSumPUnit_none, Equiv.optionEquivSumPUnit_some, completeJoin,
+      SimpleGraph.sup_adj, completeBipartiteGraph]; exact Or.inr (Or.inl ⟨rfl, rfl⟩))
+  | some z, some x => decidable_of_iff (H.Adj z x)
+      (by simp [joinOne, completeJoin, completeBipartiteGraph])
 
 @[simp] private theorem adjDistance_join_old (z x : V) :
     adjDistance (joinOne H) (some z) (some x) = adjDistance H z x := by
