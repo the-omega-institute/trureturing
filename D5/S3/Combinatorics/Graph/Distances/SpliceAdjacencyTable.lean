@@ -494,9 +494,6 @@ private theorem root_targets {W : Type*} [Fintype W] [DecidableEq W] (root : W) 
   ext x
   simp [targets, rootType]
 
-private theorem min_add_sub (k e n : ℕ) :
-    min k (e + n) - e = min (k - e) n := by omega
-
 omit [DecidableEq I] [Fintype I] in
 private theorem root_fields (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) (k : ℕ) (i : I) :
@@ -516,7 +513,7 @@ private theorem root_fields (e : Bool) (A : ∀ i, Finset (V i))
     unfold outside
     rw [count_split (A i) (r i)]
     simp [h i, bit, nonneighbors, outside]
-  simp [L, R, profiles, signature, root_targets, minimum, cap, hl, hr, min_add_sub]
+  simp [L, R, profiles, signature, root_targets, minimum, cap, hl, hr, ← Nat.sub_min_sub_right]
 
 private theorem cap_sum_with_offset {X : Type*} (s : Finset X) (f : X → ℕ)
     {d t c : ℕ} (ht : t - c ≤ d) :
@@ -613,14 +610,15 @@ private theorem cross_row_iff (e : Bool) (A : ∀ i, Finset (V i))
       ((profiles H r k A j).external false p).val) ↔
       ∀ (x : {v : V i // v ≠ r i}) (y : {v : V j // v ≠ r j}),
         k ≤ (distinguishers (splice H r) (assemble r e A) (some ⟨i, x⟩) (some ⟨j, y⟩)).card := by
-  simp only [profiles, signature, Nat.add_zero, le_two_minima_iff (c := 0) le_rfl,
-    nonroot_targets,
-    cross_threshold H r e A h hij]
+  simp only [profiles, signature, cross_threshold H r e A h hij]
   constructor
   · intro hp x y p
-    exact hp p x.val x.property y.val y.property
-  · intro hxy p x hx y hy
-    exact hxy ⟨x, hx⟩ ⟨y, hy⟩ p
+    exact (le_two_minima_iff (t := k) (c := 0) le_rfl _ _ _ _).mp (hp p)
+      x.val ((nonroot_targets _ _).mpr x.property) y.val ((nonroot_targets _ _).mpr y.property)
+  · intro hxy p
+    apply (le_two_minima_iff (t := k) (c := 0) le_rfl _ _ _ _).mpr
+    intro x hx y hy
+    exact hxy ⟨x, (nonroot_targets _ _).mp hx⟩ ⟨y, (nonroot_targets _ _).mp hy⟩ p
 
 private theorem outside_row_iff (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) {k a : ℕ} (ha : a ≤ k) (i : I) :
