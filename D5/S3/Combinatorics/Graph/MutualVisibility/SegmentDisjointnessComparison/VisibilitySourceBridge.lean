@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison/VisibilitySourceBridge
-   generality: G
+   generality: I
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:formal-unit-only)
    anchors: []
