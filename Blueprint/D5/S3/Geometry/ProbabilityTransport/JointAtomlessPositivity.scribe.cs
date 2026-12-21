@@ -21,8 +21,8 @@ internal sealed class JointAtomlessPositivityDocument : IScribeDocumentDefinitio
                     + "almost-everywhere nonnegative baseline. Suppose the middle of "
                     + "three strictly ordered support points has zero singleton mass. "
                     + "For every positive budget there is a signed density whose "
-                    + "ordinary and time-weighted integrals are zero. Both products in "
-                    + "these integrals are integrable and its absolute-integral cost "
+                    + "ordinary and time-weighted integrals are zero. The density and its "
+                    + "product with time are integrable. The integral of its absolute value "
                     + "is at most the budget. The perturbed density is negative on "
                     + "a set of positive measure.")),
                 Paragraph(Text(
