@@ -203,7 +203,7 @@ private theorem cutoff_exists {X : Type*} [MeasurableSpace X]
 
 open CostTransport.JointCappedCompactDual
 
-private theorem supported_integrable {K : Set ℝ} (hK : IsCompact K) {f : ℝ → ℝ}
+theorem supported_integrable {K : Set ℝ} (hK : IsCompact K) {f : ℝ → ℝ}
     (hf : ContinuousOn f K) (μ : FiniteMeasure ℝ) (supp : ∀ᵐ t ∂(μ : Measure ℝ), t ∈ K) :
     Integrable f (μ : Measure ℝ) := by
   have hi := hf.integrableOn_compact (μ := (μ : Measure ℝ)) hK
