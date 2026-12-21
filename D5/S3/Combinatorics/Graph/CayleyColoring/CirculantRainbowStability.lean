@@ -27,7 +27,7 @@ def translate (S : Finset (ZMod n)) (t : ZMod n) : Finset (ZMod n) :=
   S.image (fun x => x + t)
 
 omit [NeZero n] in
-private theorem mem_translate (S : Finset (ZMod n)) (t x : ZMod n) :
+theorem mem_translate (S : Finset (ZMod n)) (t x : ZMod n) :
     x ∈ translate S t ↔ x - t ∈ S := by
   rw [translate, mem_image]
   constructor
@@ -37,21 +37,21 @@ private theorem mem_translate (S : Finset (ZMod n)) (t x : ZMod n) :
     exact ⟨x - t, hx, by abel⟩
 
 omit [NeZero n] in
-private theorem card_translate (S : Finset (ZMod n)) (t : ZMod n) :
+theorem card_translate (S : Finset (ZMod n)) (t : ZMod n) :
     (translate S t).card = S.card := by
   apply card_image_of_injective
   intro a b h
   exact add_right_cancel h
 
 omit [NeZero n] in
-private theorem translate_translate (S : Finset (ZMod n)) (a b : ZMod n) :
+theorem translate_translate (S : Finset (ZMod n)) (a b : ZMod n) :
     translate (translate S a) b = translate S (a + b) := by
   ext x
   simp only [mem_translate]
   rw [show x - b - a = x - (a + b) by abel]
 
 omit [NeZero n] in
-private theorem translate_sdiff (S T : Finset (ZMod n)) (a : ZMod n) :
+theorem translate_sdiff (S T : Finset (ZMod n)) (a : ZMod n) :
     translate (S \ T) a = translate S a \ translate T a := by
   ext x
   simp only [mem_translate, mem_sdiff]
@@ -60,6 +60,7 @@ private theorem translate_sdiff (S T : Finset (ZMod n)) (a : ZMod n) :
 def shiftLoss (S : Finset (ZMod n)) (t : ZMod n) : ℕ :=
   (translate S t \ S).card
 
+omit [NeZero n] in
 /-- Translation loss is subadditive on the group. -/
 theorem shiftLoss_add_le (S : Finset (ZMod n)) (a b : ZMod n) :
     shiftLoss S (a + b) ≤ shiftLoss S a + shiftLoss S b := by
@@ -79,7 +80,7 @@ theorem shiftLoss_add_le (S : Finset (ZMod n)) (a b : ZMod n) :
     _ = _ := by rw [heq, shiftLoss]
 
 omit [NeZero n] in
-private theorem representations_eq_inter (S : Finset (ZMod n))
+theorem representations_eq_inter (S : Finset (ZMod n))
     (hs : ∀ x ∈ S, -x ∈ S) (t : ZMod n) :
     representations S t = S ∩ translate S t := by
   ext x
