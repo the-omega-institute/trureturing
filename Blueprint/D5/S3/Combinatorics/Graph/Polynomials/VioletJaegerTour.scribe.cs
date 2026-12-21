@@ -73,6 +73,14 @@ internal sealed class VioletJaegerTourDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At a retained violet dart, every other incidence with its emerald endpoint inside the entered component and its violet endpoint outside was omitted and already read in a violet Jaeger tour. Hence it is absent from the remaining incidence set, including at a first divergence."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("violet-representative-exists"),
+                DeclarationHandle.Create(Prefix + "exists_violetJaeger_of_isTree"),
+                H("A violet Jaeger representative for each emerald degree vector"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any base dart in a finite ribbon incidence graph with distinct endpoint pairs, every spanning tree's full emerald degree vector is realized by a violet Jaeger spanning tree. Minimize the lexicographic tour decisions on the finite family of spanning trees with those degrees, preferring omission at violet darts and retention at emerald darts. If an omitted incidence is first read at emerald, exchanging it with the first tree edge of the path from that emerald vertex preserves the degrees. The cut-segment property shows that the first changed decision improves the word."))),
                 DescribeRole.Theorem)),
         []));
 }

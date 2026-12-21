@@ -10,6 +10,9 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Set.Finite.Lemmas
+import Mathlib.Order.PiLex
 
 /-! # The tour of a ribbon incidence graph -/
 
@@ -726,6 +729,80 @@ private theorem exchange_at_emerald {T : Finset I} {s : I}
         · rw [Finset.card_insert_of_notMem hsf, Finset.card_insert_of_notMem htf]
         · rfl
       _ = R.emeraldDegree T g := by rw [Finset.insert_erase ht]
+
+/-- Prefer skipping at a violet dart and keeping at an emerald dart. -/
+private noncomputable def decisionWord (T : Finset I) (base : Dart I) : Lex (ℕ → ℕ) := by
+  classical
+  exact toLex fun n =>
+    if ((R.visit T base n).1 ∈ T ↔ (R.visit T base n).2 = true) then 0 else 1
+
+/-- Each realizable emerald degree vector has a violet Jaeger representative for any base dart. -/
+theorem exists_violetJaeger_of_isTree [Finite I] {T : Finset I} (base : Dart I)
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) :
+    ∃ U, (R.graph U).IsTree ∧ (∀ g, R.emeraldDegree U g = R.emeraldDegree T g) ∧
+      R.IsVioletJaeger U base := by
+  classical
+  let := Fintype.ofFinite I
+  let S : Set (Finset I) := {U | (R.graph U).IsTree ∧
+    ∀ g, R.emeraldDegree U g = R.emeraldDegree T g}
+  obtain ⟨U, ⟨hU, hdegree⟩, hmin⟩ :=
+    Set.exists_min_image S (fun U => R.decisionWord U base) S.toFinite ⟨T, hT, fun _ => rfl⟩
+  refine ⟨U, hU, hdegree, ?_⟩
+  intro N hskip hc
+  by_contra! hbad
+  let s := (R.visit U base N).1
+  change s ∉ U at hskip
+  have hNs : R.visit U base N = (s, true) := Prod.ext rfl hc
+  obtain ⟨t, ht, hE, hside, hnew, hcount⟩ := R.exchange_at_emerald hinj hU hskip
+  let W := insert s (U.erase t)
+  have hsat : s ≠ t := fun h => hskip (h.symm ▸ ht)
+  have hOpp : ∀ j < N, R.visit U base j ≠ (s, false) := by
+    simpa [hNs, opposite] using hbad
+  have hex : ∃ i, (R.visit U base i).1 = s ∨ (R.visit U base i).1 = t := ⟨N, Or.inl rfl⟩
+  let n := Nat.find hex
+  have hn : n ≤ N := Nat.find_min' hex (Or.inl rfl)
+  have hfirst : (R.visit U base n).1 = s ∨ (R.visit U base n).1 = t := Nat.find_spec hex
+  have hprev (j : ℕ) (hj : j < n) : (R.visit U base j).1 ≠ s ∧ (R.visit U base j).1 ≠ t :=
+    not_or.mp (Nat.find_min hex hj)
+  have hagree (j : ℕ) (hj : j ≤ n) : R.visit U base j = R.visit W base j := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [visit_succ, visit_succ, ← ih (by omega)]
+      exact (R.tour_apply_eq_iff _).mpr (by simp [W, (hprev j (by omega)).1, (hprev j (by omega)).2])
+  have hword : R.decisionWord W base < R.decisionWord U base := by
+    refine ⟨n, fun j hj => ?_, ?_⟩
+    · simp [decisionWord, ← hagree j hj.le, W, (hprev j hj).1, (hprev j hj).2]
+    · rcases hfirst with hs | htr
+      · have hnv : R.visit U base n = (s, true) := by
+          refine Prod.ext (x := R.visit U base n) (y := (s, true)) hs ?_
+          by_contra hfalse
+          have heq : R.visit U base n = (s, false) := Prod.ext hs (Bool.eq_false_of_not_eq_true hfalse)
+          have hnlt : n < N := lt_of_le_of_ne hn (fun h => by simp [h, hNs] at heq)
+          exact hOpp n hnlt heq
+        simp [decisionWord, ← hagree n le_rfl, hnv, W, hskip]
+      · have hnv : R.visit U base n = (t, false) := by
+          refine Prod.ext (x := R.visit U base n) (y := (t, false)) htr ?_
+          by_contra htrue
+          have heq : R.visit U base n = (t, true) := Prod.ext htr (Bool.eq_true_of_not_eq_false htrue)
+          have hkeep : (R.visit U base n).1 ∈ U := htr ▸ ht
+          have hd : (R.graph (U.erase (R.visit U base n).1)).Reachable
+              (R.tail (opposite (R.visit U base n))) (R.tail (s, false)) := by
+            simpa [heq, tail, opposite] using hside
+          obtain ⟨m, hm, hseg⟩ := R.visit_cut_segment base n hinj hU.isAcyclic hkeep (s, false) hd
+          -- Until the violet dart of `s`, the tour stays on the violet side of the cut.
+          have hNm : N ≤ n + 1 + m := by
+            by_contra! h
+            exact hOpp _ h hm
+          have hnlt : n < N := lt_of_le_of_ne hn (fun h => hsat (by simpa [h, hNs] using htr))
+          have hoff : n + 1 + (N - (n + 1)) = N := by omega
+          have hr := hseg (N - (n + 1)) (by omega)
+          rw [hoff, hNs, heq] at hr
+          exact (R.erase_forest_cut hinj hU.isAcyclic ht).2
+            (by simpa [tail, opposite, hE] using hr)
+        simp [decisionWord, ← hagree n le_rfl, hnv, W, ht, hsat.symm]
+  exact (not_lt_of_ge (hmin W ⟨hnew, fun g => (hcount g).trans (hdegree g)⟩)) hword
 
 end Ribbon
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
