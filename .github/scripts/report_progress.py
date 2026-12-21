@@ -1071,7 +1071,8 @@ def _repair_missing(message):
         result = _repair_query(runtime, "report-repair-missing", message)
         if result is False:
             return None
-        if isinstance(result, str) and message == "published compiler prerequisite unavailable: " + result:
+        if (isinstance(result, str) and message == "published compiler prerequisite unavailable: " + result
+                and NAME.fullmatch(result)):
             return result
     reason, _, missing = message.partition(": ")
     if reason == "published compiler prerequisite unavailable" and NAME.fullmatch(missing):

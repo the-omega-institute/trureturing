@@ -1784,6 +1784,12 @@ class ProgressTest(unittest.TestCase):
                     progress.publish_final_lane(self.root, {}, 0, self.remote, set())
                 self.assertIs(raised.exception, error)
                 reader.return_value.assert_called_with("report-repair-missing", str(error))
+            reader.return_value.return_value = "D5..A"
+            error = ValueError(prefix + "D5..A")
+            work.side_effect = error
+            with self.assertRaises(ValueError) as raised:
+                progress.publish_final_lane(self.root, {}, 0, self.remote, set())
+            self.assertIs(raised.exception, error)
             remote.return_value.published.assert_not_called()
 
     def test_final_repair_preserves_diagnostics_and_scope_on_reader_failure(self):
