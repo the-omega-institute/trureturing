@@ -28,8 +28,9 @@ internal sealed class StabilityDocument : IScribeDocumentDefinition
                         + "interval is bounded for every positive scale. The first term is the effective common "
                         + "mass times the supremum distance to the interval between the maximizing coordinates, "
                         + "taken over points with deficit smaller than the scale. The second term is the "
-                        + "carrier diameter times the sum of the larger of the two punctured half-band cap "
-                        + "masses and the payoff gap divided by the scale.")),
+                        + "carrier diameter times the sum of a cap-mass term and the payoff gap divided by "
+                        + "the scale. The cap-mass term is the smaller of the effective common mass and the "
+                        + "larger of the two punctured half-band cap masses.")),
                     Paragraph(Text(
                         "Use the budget as the effective mass at a positive cutoff. At cutoff zero use the "
                         + "smaller of the budget and total cap mass. Common padding preserves the original "

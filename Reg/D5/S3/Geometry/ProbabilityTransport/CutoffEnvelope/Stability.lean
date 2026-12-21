@@ -42,8 +42,8 @@ private abbrev arena : Arena where
       let ω := sSup ((fun x : ℝ => Metric.infDist x (Icc l u)) '' {x ∈ K | d x < η})
       O.readout () () (momentDefect p n) (activeDefects K F C B b v) ≤
         m * ω + Metric.diam K *
-          (max ((C : Measure ℝ).real {x | 0 < τ - d x ∧ τ - d x < η})
-            ((C : Measure ℝ).real {x | 0 < d x - τ ∧ d x - τ < η}) + δ / η)
+          (min m (max ((C : Measure ℝ).real {x | 0 < τ - d x ∧ τ - d x < η})
+            ((C : Measure ℝ).real {x | 0 < d x - τ ∧ d x - τ < η})) + δ / η)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law

@@ -8,6 +8,8 @@
 
 import D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
 
+/-! # Stability of the cutoff moment interval -/
+
 open MeasureTheory Set
 open CostTransport.JointCappedCompactDual CostTransport.JointCappedMeasureCutoff
 open CostTransport.JointCappedCutoffLoss CostTransport.JointCappedTwoAtom
@@ -146,8 +148,10 @@ private theorem moment_displacement_of_common {K : Set ℝ} (hK : IsCompact K) (
   have diam : u - l ≤ Metric.diam K := by
     have hdist := Metric.dist_le_diam_of_mem hK.isBounded hu hl
     rwa [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (hmin hu))] at hdist
-  have iN : Integrable (fun x : ℝ => x) N := supported_integrable hK continuous_id.continuousOn ⟨N, inferInstance⟩ hNK
-  have iN' : Integrable (fun x : ℝ => x) N' := supported_integrable hK continuous_id.continuousOn ⟨N', inferInstance⟩ hN'K
+  have iN : Integrable (fun x : ℝ => x) N :=
+    supported_integrable hK continuous_id.continuousOn ⟨N, inferInstance⟩ hNK
+  have iN' : Integrable (fun x : ℝ => x) N' :=
+    supported_integrable hK continuous_id.continuousOn ⟨N', inferInstance⟩ hN'K
   have iQ := iN.mono_measure hQN
   have left := iN.mono_measure (Measure.sub_le (μ := N) (ν := Q))
   have right := iN'.mono_measure (Measure.sub_le (μ := N') (ν := Q))
@@ -355,8 +359,8 @@ theorem qualifying_cutoff_moment_stability {K : Set ℝ} (hK : IsCompact K)
       let ω := sSup ((fun x : ℝ => Metric.infDist x (Icc l u)) '' {x ∈ K | d x < η})
       Metric.infDist (momentDefect p n) (activeDefects K F C B b v) ≤
         m * ω + Metric.diam K *
-          (max ((C : Measure ℝ).real {x | 0 < τ - d x ∧ τ - d x < η})
-            ((C : Measure ℝ).real {x | 0 < d x - τ ∧ d x - τ < η}) + δ / η) := by
+          (min m (max ((C : Measure ℝ).real {x | 0 < τ - d x ∧ τ - d x < η})
+            ((C : Measure ℝ).real {x | 0 < d x - τ ∧ d x - τ < η})) + δ / η) := by
   classical
   let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
   let m := if τ = 0 then min B (C.mass : ℝ) else B
@@ -438,13 +442,24 @@ theorem qualifying_cutoff_moment_stability {K : Set ℝ} (hK : IsCompact K)
     dsimp only at h
     rwa [hhalf, hread, hmom] at h
   have hbad := cutoff_violation_band (d := d) H N hpad.2.1 τ η
-  have hmove : |a - ∫ x, x ∂N| ≤ Metric.diam K * (max nearA nearS + farA + farS) :=
-    hmomM.trans (mul_le_mul_of_nonneg_left hbad Metric.diam_nonneg)
+  have hmass : max (N.real {x | d x < τ}) (R.real {x | τ < d x}) ≤ m :=
+    max_le ((measureReal_mono (subset_univ _)).trans ((mass_real _).trans hN).le)
+      ((real_apply_mono Measure.sub_le _).trans hstrict)
+  let near := min m (max nearA nearS)
+  have hbad' : max (N.real {x | d x < τ}) (R.real {x | τ < d x}) ≤ near + farA + farS := by
+    rcases le_total m (max nearA nearS) with h | h
+    · dsimp only [near]
+      rw [min_eq_left h]
+      linarith [measureReal_nonneg (μ := N) (s := {x | η ≤ τ - d x}),
+        measureReal_nonneg (μ := R) (s := {x | η ≤ d x - τ})]
+    · simpa only [near, min_eq_right h] using hbad
+  have hmove : |a - ∫ x, x ∂N| ≤ Metric.diam K * (near + farA + farS) :=
+    hmomM.trans (mul_le_mul_of_nonneg_left hbad' Metric.diam_nonneg)
   have hadd := addition_moment_bounds hK (P := P) hpad.1 hd hl.1.1 hu.1.1 hω
     ((mass_real _).trans hP) hnear
-  let bound := m * ω + Metric.diam K * (max nearA nearS + δ / η)
+  let bound := m * ω + Metric.diam K * (near + δ / η)
   have hsum : m * ω + Metric.diam K * farP +
-      Metric.diam K * (max nearA nearS + farA + farS) ≤ bound := by
+      Metric.diam K * (near + farA + farS) ≤ bound := by
     have h := mul_le_mul_of_nonneg_left hfars (Metric.diam_nonneg (s := K))
     simp only [bound, mul_add] at h ⊢
     linarith
