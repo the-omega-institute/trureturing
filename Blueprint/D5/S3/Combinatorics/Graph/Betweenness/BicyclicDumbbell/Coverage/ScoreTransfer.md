@@ -32,25 +32,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage
 
 The budget enumerator covers the admissible extra lengths. A successful packed move check identifies an isomorphic decoded graph in the representative tree.
 
-**Theorem 1.3 (Four-core residual coverage).**
+**Theorem 1.3 (Four-core residual score transfer).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/InputCoverage.coverage4_input`
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual4_of_scores`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/InputCoverage.coverage4_input` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
-
-*Commentary.*
-
-Every code in the residual four-core cover is isomorphic to a graph represented in the explicit list of 1815 packed keys.
-
-**Theorem 1.4 (Six-core residual coverage).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/InputCoverage.coverage6_input`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/InputCoverage.coverage6_input` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual4_of_scores` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -58,7 +44,21 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage
 
 *Commentary.*
 
-Every code in the residual six-core cover is isomorphic to a graph represented in the explicit list of 125 packed keys.
+For a connected code in the residual four-core cover, strict inequalities for all connected representatives decoded from the 1815 packed keys imply the strict inequality for the code. The coverage and key-list equality are proved locally using the checked endpoint routes and packed moves.
+
+**Theorem 1.4 (Six-core residual score transfer).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual6_of_scores`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual6_of_scores` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
+
+*Commentary.*
+
+For a connected code in the residual six-core cover, strict inequalities for all connected representatives decoded from the 125 packed keys imply the strict inequality for the code. The coverage and key-list equality are proved locally using the checked endpoint routes and packed moves.
 
 **Theorem 1.5 (Strict score transfer).**
 
@@ -77,7 +77,7 @@ If every connected graph decoded from the keys satisfies the strict count inequa
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/EndpointCertificate.checkRoute_sound`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/InputCoverage.coverage4_input`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/InputCoverage.coverage6_input`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/PackedBlocks.covered_of_checkPackedMoves`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_of_covered`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual4_of_scores`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual6_of_scores`
