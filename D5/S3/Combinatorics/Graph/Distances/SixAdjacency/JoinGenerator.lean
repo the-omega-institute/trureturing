@@ -4,11 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Prove that the full join is feasible and its only six-adjacency generator is the full vertex set. -/
+   digest: Feasibility and saturation of the block graph join. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BaseGenerator
+
+/-! # Feasibility and saturation of the block graph join -/
 
 @[expose] public section
 
@@ -25,9 +27,7 @@ private theorem apex_distinguishers_univ (x : V) :
       (outside G Finset.univ x).insertNone := by
   ext z
   cases z with
-  | none => simp [distinguishers, adjDistance, joinOne,
-      D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin.completeJoin,
-      completeBipartiteGraph]
+  | none => simp [distinguishers]
   | some z =>
     simp only [distinguishers, Finset.mem_filter, Finset.mem_univ, true_and,
       join_dist_old_apex, join_dist_old, Finset.some_mem_insertNone, outside]

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Prove that the extremal six-adjacency excess divided by the square of the budget tends to one twelfth. -/
+   digest: The sharp quadratic coefficient of six-adjacency excess. -/
 
 module
 
@@ -19,15 +19,18 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
+/-! # The sharp quadratic coefficient of six-adjacency excess -/
+
 @[expose] public section
 
 set_option autoImplicit false
 
 open Filter Topology
 open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
-open D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph D5.S3.Combinatorics.Graph.Distances.SixAdjacency.Packing
 
 namespace D5.S3.Combinatorics.Graph.Distances.SixAdjacency
+
+open BlockGraph Packing
 
 /-- The natural excess, read from the two finite adjacency dimensions. -/
 noncomputable def excessSix {V : Type} [DecidableEq V]
@@ -135,7 +138,8 @@ theorem E6_lower (d : ℕ) {s : ℕ} (hs : 9 ≤ s) :
   have hsup : (excessSix H : ℝ) ≤ E6 s :=
     le_csSup ⟨_, fun _ hx => excessValuesSix_upper s hx⟩ hmem
   have hkeptR : ((transverseBlocks P.blocks).card : ℝ) ≤ E6 s :=
-    (by exact_mod_cast hkept : ((transverseBlocks P.blocks).card : ℝ) ≤ (excessSix H : ℝ)).trans hsup
+    (show ((transverseBlocks P.blocks).card : ℝ) ≤ (excessSix H : ℝ) by
+      exact_mod_cast hkept).trans hsup
   have hpacking := keptOldPacking_finite_bound ι d
   change (((9 * Fintype.card ι).choose 2 : ℕ) : ℚ) ≤
     6 * ((transverseBlocks P.blocks).card : ℚ) + 216 * (Fintype.card ι : ℚ) +

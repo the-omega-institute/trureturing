@@ -4,12 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Compose four-point block packings and count the unordered pairs they cover. -/
+   digest: Four-point packings and their pair counts. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.TransversalDesign
 public import Mathlib.Data.Finset.Powerset
+
+/-! # Four-point packings and their pair counts -/
 
 @[expose] public section
 
@@ -56,7 +58,7 @@ def map (P : FourPacking V) (e : V ↪ W) : FourPacking W where
 @[simp] theorem count_map (P : FourPacking V) (e : V ↪ W) :
     (P.map e).count = P.count := rfl
 
-private def groupEmbedding (R : Type) (i : Fin 4) : R ↪ Fin 4 × R :=
+def groupEmbedding (R : Type) (i : Fin 4) : R ↪ Fin 4 × R :=
   ⟨fun r => (i, r), fun _ _ h => congrArg Prod.snd h⟩
 
 private theorem mem_group_map {R : Type} {i : Fin 4} {s : Finset R}
@@ -65,7 +67,7 @@ private theorem mem_group_map {R : Type} {i : Fin 4} {s : Finset R}
   obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp h
   exact ⟨rfl, hr⟩
 
-private def layerBlocks {R I : Type} [CommRing R] [DecidableEq R] (B : I → Finset R) :
+def layerBlocks {R I : Type} [CommRing R] [DecidableEq R] (B : I → Finset R) :
     (R × R) ⊕ (Fin 4 × I) → Finset (Fin 4 × R)
   | .inl p => block p
   | .inr (i, b) => (B b).map (groupEmbedding R i)

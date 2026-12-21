@@ -4,11 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Construct a graph from nine-point copies and blocks and identify the exact apex-block distinguishers. -/
+   digest: The nine-point block graph and its apex pairs. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
+
+/-! # The nine-point block graph and its apex pairs -/
 
 @[expose] public section
 
@@ -90,7 +92,7 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     adjDistance (joinOne G) (some z) (some x) = adjDistance G z x := by
   simp [adjDistance, joinOne, completeJoin, completeBipartiteGraph]
 
-@[simp] private theorem join_dist_apex_old (x : V) :
+@[simp] theorem join_dist_apex_old (x : V) :
     adjDistance (joinOne G) none (some x) = 1 := by
   simp [adjDistance, joinOne, completeJoin, completeBipartiteGraph]
 
@@ -98,7 +100,7 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     adjDistance (joinOne G) (some x) none = 1 := by
   simp [adjDistance, joinOne, completeJoin, completeBipartiteGraph]
 
-@[simp] private theorem join_dist_apex_apex : adjDistance (joinOne G) none none = 0 := by
+@[simp] theorem join_dist_apex_apex : adjDistance (joinOne G) none none = 0 := by
   simp [adjDistance]
 
 theorem exact_distinguishers_subset [Fintype V] {x y : V} (hxy : x ≠ y)

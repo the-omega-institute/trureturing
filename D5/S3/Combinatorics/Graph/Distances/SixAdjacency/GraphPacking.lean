@@ -4,13 +4,15 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Count transverse blocks remaining when a recursive packing is applied to the graph copies. -/
+   digest: The retained block count on the graph copies. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.RecursivePacking
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.TransverseBlocks
 import Mathlib.Tactic.Linarith
+
+/-! # The retained block count on the graph copies -/
 
 @[expose] public section
 
@@ -49,7 +51,7 @@ private theorem depthPackingOn_uncovered (V : Type) [Fintype V] (d : ℕ) :
   exact depthPacking_uncovered d n
 
 theorem oldPacking_for_depth (ι : Type) [DecidableEq ι] [Fintype ι] (d : ℕ) :
-    D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph.Packing (depthPackingOn (Old ι) d).blocks := by
+    BlockGraph.Packing (depthPackingOn (Old ι) d).blocks := by
   intro b c hbc
   exact (depthPackingOn (Old ι) d).inter_card_le_one hbc
 

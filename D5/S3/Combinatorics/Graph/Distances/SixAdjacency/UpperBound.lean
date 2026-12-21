@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Repair six-adjacency generators using a packing of four-element outside sets. -/
+   digest: Pair-counting repair for six-adjacency generators. -/
 
 module
 
@@ -12,6 +12,8 @@ public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.SymmDiff
+
+/-! # Pair-counting repair for six-adjacency generators -/
 
 @[expose] public section
 
@@ -221,7 +223,7 @@ theorem adim_join_six_size [Finite V] (h : ∃ T, Generator (joinOne H) 6 T) :
   let _ := Fintype.ofFinite V
   obtain ⟨S, hS, hs⟩ := exists_basis H ⟨Finset.univ, (feasible_full H h).1⟩
   obtain ⟨U, _, hu⟩ := exists_basis (joinOne H) h
-  obtain ⟨T, hT, hcard⟩ := repair_six H hS h
+  obtain ⟨T, _, hT, hcard⟩ := repair_six_extension H hS h
   have hle := adim_le_card (joinOne H) hT
   rw [hu] at hle
   exact ⟨S.card, U.card, hs, hu, (by exact_mod_cast hle : U.card ≤ T.card).trans hcard⟩

@@ -4,14 +4,17 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Build four-point transversal blocks with a unique block through each pair from different groups. -/
+   digest: A four-group transversal design. -/
 
 module
 
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+
+/-! # A four-group transversal design -/
 
 @[expose] public section
 
@@ -50,7 +53,7 @@ private theorem coord_surjective_lt {u : R} (hu : 2 * u = 1)
     simp [coord]
   · refine ⟨(y - 2 * x, x), rfl, ?_⟩
     simp [coord]
-  · refine ⟨(2*x - y, y - x), ?_, ?_⟩ <;> simp [coord] <;> ring
+  · refine ⟨(2 * x - y, y - x), ?_, ?_⟩ <;> simp [coord] <;> ring
 
 variable [DecidableEq R]
 
@@ -76,9 +79,11 @@ theorem cross_pair_unique {u : R} (hu : 2 * u = 1) (x y : Fin 4 × R)
   simp only [mem_block_iff]
   rcases lt_or_gt_of_ne h with hlt | hlt
   · obtain ⟨p, hp, hq⟩ := coord_surjective_lt hu hlt x.2 y.2
-    exact ⟨p, ⟨hp, hq⟩, fun q e => coord_injective_lt hu hlt (e.1.trans hp.symm) (e.2.trans hq.symm)⟩
+    exact ⟨p, ⟨hp, hq⟩, fun q e =>
+      coord_injective_lt hu hlt (e.1.trans hp.symm) (e.2.trans hq.symm)⟩
   · obtain ⟨p, hp, hq⟩ := coord_surjective_lt hu hlt y.2 x.2
-    exact ⟨p, ⟨hq, hp⟩, fun q e => coord_injective_lt hu hlt (e.2.trans hp.symm) (e.1.trans hq.symm)⟩
+    exact ⟨p, ⟨hq, hp⟩, fun q e =>
+      coord_injective_lt hu hlt (e.2.trans hp.symm) (e.1.trans hq.symm)⟩
 
 theorem block_eq_of_shared_pair {u : R} (hu : 2 * u = 1) {p q : R × R} {x y : Fin 4 × R}
     (hxy : x ≠ y) (hxp : x ∈ block p) (hyp : y ∈ block p)

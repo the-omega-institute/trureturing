@@ -4,12 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Bound the loss from removing blocks with repeated copies and construct feasible graphs from surviving blocks. -/
+   digest: Discarding blocks that repeat a copy. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.JoinGenerator
 import Mathlib.Data.Finset.Powerset
+
+/-! # Discarding blocks that repeat a copy -/
 
 @[expose] public section
 
@@ -117,7 +119,8 @@ theorem packed_graph_for_budget [Nonempty ι] (blockCard : ∀ b, (blocks b).car
   have hpack : Packing kept := restrictBlocks_packing blocks packing
   let : Nonempty (Vertex ι ↥(transverseBlocks blocks)) :=
     ⟨.inl (Classical.choice ‹Nonempty ι›, (0, 0))⟩
-  refine ⟨base kept, inferInstance, ⟨Finset.univ, join_univ_generator kept hcard htrans hpack⟩,
+  refine ⟨base kept, inferInstance,
+    ⟨Finset.univ, join_univ_generator kept hcard htrans hpack⟩,
     (base_adim_le kept hcard htrans hpack).trans (by exact_mod_cast budget), ?_⟩
   have hkept : Fintype.card β - 36 * Fintype.card ι + 1 ≤
       Fintype.card ↥(transverseBlocks blocks) + 1 := by

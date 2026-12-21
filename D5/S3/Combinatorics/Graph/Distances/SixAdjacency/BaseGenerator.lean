@@ -4,12 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Prove that the old vertices of the block graph form a six-adjacency generator. -/
+   digest: Six-adjacency generation by the old points. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
 import Mathlib.Data.Finset.SymmDiff
+
+/-! # Six-adjacency generation by the old points -/
 
 @[expose] public section
 
@@ -72,7 +74,8 @@ theorem copyOutside_five (p : Old ι) : (copyOutside p).card = 5 := by
   simp [copyOutside, local_outside_five]
 
 omit [DecidableEq β] [Fintype ι] [Fintype β] in
-private theorem copyOutside_inter_block_le_one (transversal : Transversal blocks) (p : Old ι) (b : β) :
+private theorem copyOutside_inter_block_le_one (transversal : Transversal blocks)
+    (p : Old ι) (b : β) :
     (copyOutside p ∩ blocks b).card ≤ 1 := by
   refine Finset.card_le_one.mpr ?_
   intro q hq r hr

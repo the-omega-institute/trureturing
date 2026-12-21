@@ -4,18 +4,21 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Bound the uncovered pairs in a recursively constructed four-point packing at each depth. -/
+   digest: Pair deficit in a fixed-depth block packing. -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.FourPacking
-import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-! # Pair deficit in a fixed-depth block packing -/
 
 @[expose] public section
 
@@ -23,10 +26,7 @@ set_option autoImplicit false
 
 namespace D5.S3.Combinatorics.Graph.Distances.SixAdjacency.Packing
 
-private def groupSize (n : ℕ) : ℕ := 2 * ((n / 4 - 1) / 2) + 1
-
-private theorem groupSize_odd (n : ℕ) : Odd (groupSize n) := by
-  exact ⟨(n / 4 - 1) / 2, rfl⟩
+def groupSize (n : ℕ) : ℕ := 2 * ((n / 4 - 1) / 2) + 1
 
 private theorem groupSize_bounds {n : ℕ} (hn : 4 ≤ n) :
     4 * groupSize n ≤ n ∧ n - 4 * groupSize n ≤ 7 := by
@@ -37,15 +37,15 @@ private theorem odd_ne_zero {m : ℕ} (hm : Odd m) : m ≠ 0 := by
   obtain ⟨k, hk⟩ := hm
   omega
 
-private noncomputable def zmodEquivFin (m : ℕ) [NeZero m] : ZMod m ≃ Fin m :=
+noncomputable def zmodEquivFin (m : ℕ) [NeZero m] : ZMod m ≃ Fin m :=
   Fintype.equivOfCardEq (by rw [ZMod.card, Fintype.card_fin])
 
-private def sumLeft (V W : Type) : V ↪ V ⊕ W :=
+def sumLeft (V W : Type) : V ↪ V ⊕ W :=
   ⟨Sum.inl, Sum.inl_injective⟩
 
-noncomputable private def extendPacking {n m : ℕ} (hm : Odd m) (hfit : 4 * m ≤ n)
+noncomputable def extendPacking {n m : ℕ} (hm : Odd m) (hfit : 4 * m ≤ n)
     (P : FourPacking (Fin m)) : FourPacking (Fin n) := by
-  letI : NeZero m := ⟨odd_ne_zero hm⟩
+  letI : NeZero m := ⟨by obtain ⟨k, hk⟩ := hm; omega⟩
   let A := FourPacking.layer (two_mul_inv_zmod hm) (P.map (zmodEquivFin m).symm.toEmbedding)
   let e : (Fin 4 × ZMod m) ⊕ Fin (n - 4 * m) ≃ Fin n :=
     Fintype.equivOfCardEq (by simp [ZMod.card, Nat.add_sub_of_le hfit])
@@ -60,7 +60,8 @@ noncomputable def depthPacking : ℕ → (n : ℕ) → FourPacking (Fin n)
   | 0, n => FourPacking.empty (Fin n)
   | d+1, n =>
       if hn : 4 ≤ n then
-        extendPacking (groupSize_odd n) (groupSize_bounds hn).1 (depthPacking d (groupSize n))
+        extendPacking (by exact ⟨(n / 4 - 1) / 2, rfl⟩)
+          (by unfold groupSize; omega) (depthPacking d (groupSize n))
       else FourPacking.empty (Fin n)
 
 private theorem twice_choose_rat (n : ℕ) : 2 * (n.choose 2 : ℚ) + n = (n : ℚ) ^ 2 := by
