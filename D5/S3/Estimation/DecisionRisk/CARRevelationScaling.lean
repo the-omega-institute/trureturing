@@ -6,17 +6,11 @@
    utility: none
    digest: Fully revealing mixtures scale both CAR deficiencies exactly and admit ordinary partition realizations on a common seed. -/
 
-module
-
-public import D5.S3.Estimation.DecisionRisk.CARApproximateRecovery
-public import D5.S3.Estimation.DecisionRisk.FixedMarginalGenericFeatures
-public import Mathlib.Topology.Sion
-public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Order.Partition.Finpartition
-
-/-! Bayes-risk and revelation scaling for finite coarsening-at-random experiments. -/
-
-@[expose] public section
+import D5.S3.Estimation.DecisionRisk.CARApproximateRecovery
+import D5.S3.Estimation.DecisionRisk.FixedMarginalGenericFeatures
+import Mathlib.Topology.Sion
+import Mathlib.Analysis.Convex.StdSimplex
+import Mathlib.Order.Partition.Finpartition
 
 universe u
 noncomputable section
