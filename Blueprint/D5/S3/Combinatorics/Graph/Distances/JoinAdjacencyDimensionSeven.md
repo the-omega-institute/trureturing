@@ -66,5 +66,6 @@ The upper estimate tends to 1/20. For any real threshold below 1/20, first choos
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.source_excess_bounds`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.source_excess_ratio_bounds`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.tendsto_source_excess_ratio`
+- Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension](JoinAdjacencyDimension.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Packing](JoinAdjacencyDimensionSeven/Packing.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization](JoinAdjacencyDimensionSeven/Realization.md)

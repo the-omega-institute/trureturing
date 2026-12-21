@@ -109,3 +109,4 @@ For a nonempty finite indexed family satisfying the block conditions, the excess
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization.family_blocks_conditions`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization.join_generator`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization.realization`
+- Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension](../JoinAdjacencyDimension.md)
