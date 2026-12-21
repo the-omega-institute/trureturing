@@ -526,6 +526,7 @@ function publisherFacts(helpers, env, op) {
   bind('SOURCE', facts, 'report-source');
   bind('INSTALL', facts, 'report-install');
   bind('ROW', facts, 'report-row');
+  bind('PAIRED_SHARD', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-paired-shard'));
   bind('HASH_STREAM', facts, 'report-hash-stream');
   bind('INDEX', facts, 'report-index');
   bind('OWNERS', facts, 'report-owners');
