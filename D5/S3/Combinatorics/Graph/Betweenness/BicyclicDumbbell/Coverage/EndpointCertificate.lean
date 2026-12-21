@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer.strict_residual4_of_scores; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Endpoints/Four/Endpoint4Part00.route4_0
    digest: Certify each endpoint pattern by a cut or a canonical endpoint family. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.EndpointTransfer
