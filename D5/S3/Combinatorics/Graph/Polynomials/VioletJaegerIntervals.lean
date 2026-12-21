@@ -150,16 +150,15 @@ private theorem symmetricExchange_slice {H : Set (L → ℤ)} (hex : SymmetricEx
     (fixed : Set L) (x : L → ℤ) : SymmetricExchange (slice H fixed x) := by
   intro y z hy hz i hi
   obtain ⟨j, hj, hy', hz'⟩ := hex hy.1 hz.1 hi
+  have unchanged (a : L) (ha : a ∈ fixed) : a ≠ i ∧ a ≠ j := by
+    have he := (hy.2 a ha).trans (hz.2 a ha).symm
+    exact ⟨by rintro rfl; omega, by rintro rfl; omega⟩
   refine ⟨j, hj, ⟨hy', ?_⟩, ⟨hz', ?_⟩⟩
   · intro a ha
-    have he := (hy.2 a ha).trans (hz.2 a ha).symm
-    have hai : a ≠ i := by rintro rfl; omega
-    have haj : a ≠ j := by rintro rfl; omega
+    obtain ⟨hai, haj⟩ := unchanged a ha
     simpa [transfer, hai, haj] using hy.2 a ha
   · intro a ha
-    have he := (hy.2 a ha).trans (hz.2 a ha).symm
-    have hai : a ≠ i := by rintro rfl; omega
-    have haj : a ≠ j := by rintro rfl; omega
+    obtain ⟨hai, haj⟩ := unchanged a ha
     simpa [transfer, hai, haj] using hz.2 a ha
 
 omit [Fintype L] in
@@ -236,5 +235,131 @@ private theorem eq_on_common_prefix {H : Set (L → ℤ)} (hex : SymmetricExchan
     have hminY := isNearest_of_mem_interval hex' hy'
       (mem_interval_slice_update t hy' hcy fun j hj => (hp.agrees hi j).2 hj)
     exact le_antisymm (hminX.2 _ hy') (hminY.2 _ hx')
+
+/-- Nearest points never lie on strictly opposite sides of the target in one coordinate. -/
+private theorem nearest_no_opposite_sides {H : Set (L → ℤ)} (hex : SymmetricExchange H)
+    {c x y : L → ℤ} (hx : IsNearest H c x) (hy : IsNearest H c y) {i : L}
+    (hxi : x i < c i) (hyi : c i < y i) : False := by
+  have hi := hxi.trans hyi
+  obtain ⟨j, hj, hy', hx'⟩ := hex hy.1 hx.1 hi
+  have hij : i ≠ j := by rintro rfl; omega
+  have hcostY := hy.2 _ hy'
+  have hcostX := hx.2 _ hx'
+  have hstepY := distance_transfer hij c y
+  have hstepX := distance_transfer hij.symm c x
+  rw [abs_of_nonneg (by omega : 0 ≤ y i - 1 - c i),
+    abs_of_nonneg (by omega : 0 ≤ y i - c i)] at hstepY
+  rw [abs_of_nonpos (by omega : x i + 1 - c i ≤ 0),
+    abs_of_nonpos (by omega : x i - c i ≤ 0)] at hstepX
+  have hstepJ := abs_step_le (c := c j) hj
+  omega
+
+private theorem intervals_disjoint_of_prefix_transfer {H : Set (L → ℤ)}
+    (hex : SymmetricExchange H) {orderX orderY : L ↪ ℕ}
+    {labels : Set L} (hp : CommonPrefix orderX orderY labels)
+    {x y : L → ℤ} (hx : x ∈ H) (hy : y ∈ H) {g j : L}
+    (hg : g ∈ labels) (hgt : y j < x j)
+    (hx' : transfer x j g ∈ H) (hy' : transfer y g j ∈ H) :
+    Disjoint {c | InInterval H orderX c x} {c | InInterval H orderY c y} := by
+  refine Set.disjoint_left.mpr fun c hcx hcy => ?_
+  have hj : j ∉ labels := fun hm =>
+    (ne_of_gt hgt) (eq_on_common_prefix hex hp hx hy hcx hcy j hm)
+  have earlier (order : L ↪ ℕ) (hpred : order j < order g → j ∈ labels) :
+      order g < order j := by
+    by_contra! h
+    rcases h.lt_or_eq with hlt | heq
+    · exact hj (hpred hlt)
+    · exact hj (order.injective heq ▸ hg)
+  have hox := earlier orderX (hp.closed hg)
+  have hoy := earlier orderY (fun h => hp.closed hg ((hp.agrees hg j).2 h))
+  have hl : x j ≤ c j := le_of_not_gt fun hc => (hcx j).1 hc g hox hx'
+  have hr : c j ≤ y j := le_of_not_gt fun hc => (hcy j).2 hc g hoy hy'
+  omega
+
+section Incidence
+
+open SimpleGraph
+open D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerActivities
+open D5.S3.Combinatorics.Matroids.Polymatroids.PartitionCountExchange
+
+variable {E W : Type*}
+
+private abbrev SpanningTree (I : Set (E × W)) (B : Finset (Sym2 (E ⊕ W))) : Prop :=
+  (B : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph I).edgeSet ∧
+    (fromEdgeSet (B : Set (Sym2 (E ⊕ W)))).IsTree
+
+private noncomputable def hypertreeVector (B : Finset (Sym2 (E ⊕ W))) (e : E) : ℤ :=
+  emeraldDegree B e - 1
+
+private def hypertrees (I : Set (E × W)) : Set (E → ℤ) :=
+  {x | ∃ B, SpanningTree I B ∧ hypertreeVector B = x}
+
+private theorem hypertreeVector_transfer [DecidableEq E]
+    {B C : Finset (Sym2 (E ⊕ W))} {i j : E}
+    (h : emeraldDegree C = transfer (emeraldDegree B) i j) :
+    hypertreeVector C = transfer (hypertreeVector B) i j := by
+  funext e
+  simp only [hypertreeVector, h, transfer]
+  omega
+
+private theorem hypertrees_symmetricExchange [Fintype E] [Finite W] [DecidableEq E]
+    {I : Set (E × W)} (hc : (incidenceGraph I).Connected) (fallback : E) :
+    SymmetricExchange (hypertrees I) := by
+  let M := graphicMatroid (incidenceGraph I) hc
+  let p := emeraldLabel (W := W) fallback
+  have hbase {B} (hB : SpanningTree I B) :
+      IsIntegralBase (partitionRank M p) (emeraldDegree B) := by
+    rw [← groupedCount_eq_emeraldDegree fallback hB.1]
+    exact groupedCount_isIntegralBase M p B ((graphicMatroid_isBase hc B).2 hB)
+  have realize {z} (hz : IsIntegralBase (partitionRank M p) z) :
+      ∃ B, SpanningTree I B ∧ emeraldDegree B = z := by
+    obtain ⟨B, hB, hcount⟩ := exists_base_groupedCount M p hz
+    have hs := (graphicMatroid_isBase hc B).1 hB
+    rw [groupedCount_eq_emeraldDegree fallback hs.1] at hcount
+    exact ⟨B, hs, hcount⟩
+  rintro x y ⟨B, hB, rfl⟩ ⟨C, hC, rfl⟩ i hi
+  have hi' : emeraldDegree C i < emeraldDegree B i := by
+    simpa [hypertreeVector] using hi
+  obtain ⟨j, hj, hB', hC'⟩ := symmetric_exchange (partitionRank_isRank M p)
+    (hbase hB) (hbase hC) hi'
+  obtain ⟨B', hB't, hB'd⟩ := realize hB'
+  obtain ⟨C', hC't, hC'd⟩ := realize hC'
+  exact ⟨j, by simpa [hypertreeVector] using hj,
+    ⟨B', hB't, hypertreeVector_transfer hB'd⟩,
+    ⟨C', hC't, hypertreeVector_transfer hC'd⟩⟩
+
+/-- Two spanning realizations in the remaining incidence graph have disjoint ambient
+activity intervals if their common prefix contains the label of a skipped/forced incidence. -/
+private theorem hypertree_intervals_disjoint_of_forced_incidence
+    [Fintype E] [Finite W] [DecidableEq E] {I R : Set (E × W)} (hRI : R ⊆ I)
+    (hR : (incidenceGraph R).Connected) {B C : Finset (Sym2 (E ⊕ W))}
+    (hB : SpanningTree R B) (hC : SpanningTree R C)
+    {g : E} {v : W} (hsB : s(Sum.inl g, Sum.inr v) ∉ B)
+    (hsC : s(Sum.inl g, Sum.inr v) ∈ C)
+    (hforced : ∀ D, SpanningTree R D → emeraldDegree D = emeraldDegree C →
+      s(Sum.inl g, Sum.inr v) ∈ D)
+    {orderB orderC : E ↪ ℕ} {labels : Set E}
+    (hp : CommonPrefix orderB orderC labels) (hg : g ∈ labels) :
+    Disjoint {c | InInterval (hypertrees I) orderB c (hypertreeVector B)}
+      {c | InInterval (hypertrees I) orderC c (hypertreeVector C)} := by
+  have hle : incidenceGraph R ≤ incidenceGraph I := by
+    intro a b hab
+    cases a <;> cases b
+    · exact hab
+    · exact hRI hab
+    · exact hRI hab
+    · exact hab
+  have liftTree {D} (hD : SpanningTree R D) : SpanningTree I D :=
+    ⟨hD.1.trans (edgeSet_mono hle), hD.2⟩
+  obtain ⟨j, _, hj, B', C', hB'sub, hB't, hC'sub, hC't, _, _, hB'd, hC'd⟩ :=
+    reciprocal_transfer_of_forced_incidence hR hB hC hsB hsC
+      (fun D hsub ht => hforced D ⟨hsub, ht⟩)
+  apply intervals_disjoint_of_prefix_transfer (hypertrees_symmetricExchange (hR.mono hle) g)
+    hp ⟨B, liftTree hB, rfl⟩ ⟨C, liftTree hC, rfl⟩ hg
+    (show hypertreeVector C j < hypertreeVector B j by simpa [hypertreeVector] using hj)
+  · exact ⟨B', liftTree ⟨hB'sub, hB't⟩, hypertreeVector_transfer hB'd⟩
+  · exact ⟨C', liftTree ⟨hC'sub, hC't⟩, hypertreeVector_transfer hC'd⟩
+
+end Incidence
 
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerIntervals
