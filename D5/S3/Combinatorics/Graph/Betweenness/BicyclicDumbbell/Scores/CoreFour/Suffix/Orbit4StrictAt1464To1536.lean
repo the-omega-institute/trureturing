@@ -15,11 +15,15 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFour.Su
 
 open MostafaFourCore
 
-macro "mostafaFourCoreBlock1464" : term =>
-  `(show ScoresOnRange 4 MostafaK4Gap.exportedKeys4 1464 72 from
-      scoresOnRange_append (start := 1464) (a := 12) (b := 60) mostafaFourCoreSlice1464 <|
-      scoresOnRange_append (start := 1476) (a := 12) (b := 48) mostafaFourCoreSlice1476 <|
-      scoresOnRange_append (start := 1488) (a := 12) (b := 36) mostafaFourCoreSlice1488 <|
-      scoresOnRange_append (start := 1500) (a := 12) (b := 24) mostafaFourCoreSlice1500 <|
-      scoresOnRange_append (start := 1512) (a := 12) (b := 12) mostafaFourCoreSlice1512 <|
-      mostafaFourCoreSlice1524)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
+private theorem fourCoreBlock1464 :
+    ScoresOnRange 4 MostafaK4Gap.exportedKeys4 1464 72 :=
+  scoresOnRange_append (start := 1464) (a := 12) (b := 60) mostafaFourCoreSlice1464 <|
+  scoresOnRange_append (start := 1476) (a := 12) (b := 48) mostafaFourCoreSlice1476 <|
+  scoresOnRange_append (start := 1488) (a := 12) (b := 36) mostafaFourCoreSlice1488 <|
+  scoresOnRange_append (start := 1500) (a := 12) (b := 24) mostafaFourCoreSlice1500 <|
+  scoresOnRange_append (start := 1512) (a := 12) (b := 12) mostafaFourCoreSlice1512 <|
+  mostafaFourCoreSlice1524
+
+macro "mostafaFourCoreBlock1464" : term => `(fourCoreBlock1464)
