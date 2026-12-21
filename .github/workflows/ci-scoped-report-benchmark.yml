@@ -41,14 +41,14 @@ jobs:
       SCOPE: ${{ matrix.scope }}
       REPEAT: ${{ matrix.repeat }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-cache-profile
           sparse-checkout-cone-mode: false
           sparse-checkout: /Meta/benchmark-lake-seed/mise.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-cache-profile/Meta/benchmark-lake-seed
@@ -61,7 +61,7 @@ jobs:
           binary=$(mise -C "$dir" which trureturing-compiler-publication)
           echo "BENCHMARK_LAKE_SEED=$binary" >> "$GITHUB_ENV"
           mv benchmark-cache-profile "$RUNNER_TEMP/benchmark-cache-profile"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -92,14 +92,14 @@ jobs:
             Meta/benchmark-reference-seed/mise.toml
             .config/mise/conf.d/reg-interface.toml
             .config/mise/conf.d/reg-workspace.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-controller/Meta/local-ci-paths
           install_args: http:chrono-ci
           env: false
           cache: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-controller/Meta/publication-dependency-cache
@@ -143,7 +143,7 @@ jobs:
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
           fi
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
@@ -169,12 +169,12 @@ jobs:
           # The historical tools predate the benchmark. Keep their original measurement driver.
           protocol=a7985b1df1fda32edec2877343d7bd0494961163
           "$binary" retain-inputs "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$REQUESTED_SHA" "$RUNNER_TEMP/bench" "$protocol" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Capture the historical changes for benchmark planning
@@ -350,7 +350,7 @@ jobs:
         run: |
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
             "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" reviewed
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         if: steps.keys.outputs.elan_key != ''
         with:
           path: ~/.elan
@@ -387,7 +387,7 @@ jobs:
           MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml mise -C "$config" install http:trureturing-reg-workspace
       - name: Start measuring compiler preparation
         run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         id: dependency
         if: steps.keys.outputs.dependency_key != ''
         with:
@@ -460,7 +460,7 @@ jobs:
               "$seed" seed-workspace "$PWD" "$area" "$SCOPE" "$workspace" "$inspector" "$control"
             )
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: first-archive
         with:
           path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
@@ -468,7 +468,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: second-archive
         with:
           path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
@@ -582,7 +582,7 @@ jobs:
           make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/historical/targets")"
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
           "$HISTORICAL_ROUND" historical-seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: old-first-archive
         with:
           path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
@@ -590,7 +590,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: old-second-archive
         with:
           path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
@@ -639,7 +639,7 @@ jobs:
           python3 -c 'import time; print(time.monotonic())' > "$paired/build-finish"
           "$HISTORICAL_ROUND" historical-seed --area "$paired" --scope "$SCOPE"
           "$comparator" verify-reference-inputs "$candidate" "$previous" "$paired"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: inputs.candidate_sha == ''
         id: paired-first-archive
         with:
@@ -648,7 +648,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: inputs.candidate_sha == ''
         id: paired-second-archive
         with:
@@ -671,7 +671,7 @@ jobs:
           else
             "$HISTORICAL_ROUND" "${args[@]}"
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && inputs.candidate_sha == '' }}
         with:
           name: untouched-reference-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
@@ -692,7 +692,7 @@ jobs:
           if [[ -n "${BENCHMARK_RESOURCE_SERVICE:-}" ]]; then
             "$BENCHMARK_RESOURCE_SERVICE" service stop
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           path: |
@@ -700,7 +700,7 @@ jobs:
             ${{ runner.temp }}/bench/build-server-*.json
           name: comparison-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           path: ${{ runner.temp }}/results/
@@ -714,14 +714,14 @@ jobs:
     needs: measure
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-summary-controller
           sparse-checkout-cone-mode: false
           sparse-checkout: /Meta/scoped-benchmark-summary/mise.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-summary-controller/Meta/scoped-benchmark-summary
@@ -740,7 +740,7 @@ jobs:
           if [[ "$REQUEST_CGROUP" == true ]]; then args+=(--request-cgroup); fi
           mise -C benchmark-summary-controller/Meta/scoped-benchmark-summary exec http:trureturing-scoped-benchmark-summary -- \
             trureturing-scoped-benchmark-summary "${args[@]}"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: scoped-report-summary

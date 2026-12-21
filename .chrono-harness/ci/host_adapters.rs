@@ -17,10 +17,6 @@ pub fn host_workflow() -> &'static str {
     include_str!("../../.github/workflows/ci-current.yml")
 }
 
-pub fn scoped_report_workflow() -> &'static str {
-    include_str!("../../.github/workflows/ci-scoped-report-benchmark.yml")
-}
-
 pub fn truth_workflows() -> (&'static str, &'static str) {
     (include_str!("../../.github/workflows/truth-release-publish.yml"),
      include_str!("../../.github/workflows/truth-offline-verify.yml"))
@@ -53,6 +49,27 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
         include_str!("../../.github/scripts/test-report-cache-backfill.py"),
         include_str!("../../.github/scripts/test-report-coordinator.py"),
         include_str!("../../.github/scripts/test-report-progress.py"),
+    ]
+}
+
+// Bind the CI, publication and deployment workflows to this proof's dependency inventory.
+pub fn workflow_sources() -> [&'static str; 15] {
+    [
+        include_str!("../../.github/workflows/ci-compiler-release-writer.yml"),
+        include_str!("../../.github/workflows/ci-final-report-seed.yml"),
+        include_str!("../../.github/workflows/ci-lean-generation-compile.yml"),
+        include_str!("../../.github/workflows/ci-lean-module-publication.yml"),
+        include_str!("../../.github/workflows/ci-lean-module-verify.yml"),
+        include_str!("../../.github/workflows/ci-lean-release-compile.yml"),
+        include_str!("../../.github/workflows/ci-lean-report-backfill.yml"),
+        include_str!("../../.github/workflows/ci-lean-report-source.yml"),
+        include_str!("../../.github/workflows/ci-omega-batch.yml"),
+        include_str!("../../.github/workflows/ci-publication-verify.yml"),
+        include_str!("../../.github/workflows/ci-report-deployment.yml"),
+        include_str!("../../.github/workflows/ci-scoped-report-benchmark.yml"),
+        include_str!("../../.github/workflows/lean-analysis-fixtures.yml"),
+        include_str!("../../.github/workflows/release-deployment.yml"),
+        include_str!("../../.github/workflows/scribe-release-publish.yml"),
     ]
 }
 
@@ -170,7 +187,9 @@ mod native {
 
     #[test]
     fn historical_comparisons_use_the_selected_round() {
-        let workflow = scoped_report_workflow();
+        let workflow = workflow_sources().into_iter()
+            .find(|source| source.contains("benchmark-historical-protocol"))
+            .expect("missing scoped benchmark workflow");
         for area in ["$RUNNER_TEMP/historical", "$paired"] {
             for operation in ["historical-plan", "historical-seed"] {
                 assert!(workflow.contains(&format!(
