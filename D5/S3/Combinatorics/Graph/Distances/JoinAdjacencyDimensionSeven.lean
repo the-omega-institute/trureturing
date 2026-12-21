@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []

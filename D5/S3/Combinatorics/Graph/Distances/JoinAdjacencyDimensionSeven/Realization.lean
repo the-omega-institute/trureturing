@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
+import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sets
 public import Mathlib.Data.Fintype.Sum
@@ -401,8 +402,7 @@ theorem join_generator (h : BlockConditions blocks) :
     Generator (joinOne (realization blocks)) 7
       (Finset.univ : Finset (Vertex m B)).insertNone := by
   apply (generator_join_iff (realization blocks)).mpr
-  refine ⟨fun x y hxy => (basis_generator blocks h x y hxy).trans
-    (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))), ?_⟩
+  refine ⟨generator_mono (realization blocks) (Finset.subset_univ _) (basis_generator blocks h), ?_⟩
   intro x
   cases x with
   | inl p =>
@@ -417,56 +417,24 @@ theorem join_generator (h : BlockConditions blocks) :
   | inr b =>
     rw [outside_full_block_card blocks h b]
 
-open D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin (completeJoin)
-
-private theorem full_apex_distinguishers {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) :
-    distinguishers (joinOne G) Finset.univ none (some x) =
-      (outside G Finset.univ x).insertNone := by
-  have hna : ∀ z : V, (joinOne G).Adj none (some z) := by
-    intro z
-    simp [joinOne, completeJoin, completeBipartiteGraph]
-  have hs : ∀ z : V, (joinOne G).Adj (some z) (some x) ↔ G.Adj z x := by
-    intro z
-    simp [joinOne, completeJoin, completeBipartiteGraph]
-  ext z
-  simp only [distinguishers, Finset.mem_filter, Finset.mem_univ, true_and]
-  cases z with
-  | none => simp [adjDistance, hna x]
-  | some z =>
-    have hzn := (joinOne G).adj_symm (hna z)
-    simp only [Finset.some_mem_insertNone, outside, Finset.mem_filter, Finset.mem_univ, true_and]
-    by_cases heq : z = x
-    · subst z
-      simp [adjDistance, hzn]
-    · by_cases ha : G.Adj z x <;> simp [adjDistance, hzn, heq, hs z, ha]
-
 /-- The apex and the block vertex, together with its five block points,
 are precisely the vertices distinguishing the apex from that block vertex. -/
 private theorem designated_distinguishers (b : B) :
     distinguishers (joinOne (realization blocks)) Finset.univ none (some (.inr b)) =
       (insert (.inr b) ((blocks b).map Function.Embedding.inl)).insertNone := by
-  rw [full_apex_distinguishers, outside_full_block]
+  rw [univ_option, join_distinguishers_new, outside_full_block]
 
 private theorem designated_distinguishers_card (h : BlockConditions blocks) (b : B) :
     (distinguishers (joinOne (realization blocks)) Finset.univ none (some (.inr b))).card = 7 := by
-  rw [full_apex_distinguishers, Finset.card_insertNone, outside_full_block_card blocks h b]
+  rw [univ_option, join_distinguishers_new, Finset.card_insertNone, outside_full_block_card blocks h b]
 
 /-- Since there are exactly seven, every one of the designated distinguishers is forced. -/
 private theorem designated_subset (h : BlockConditions blocks) (b : B)
     {T : Finset (Option (Vertex m B))} (hT : Generator (joinOne (realization blocks)) 7 T) :
     (insert (.inr b) ((blocks b).map Function.Embedding.inl)).insertNone ⊆ T := by
-  have hsub := Finset.filter_subset_filter
-    (fun z => adjDistance (joinOne (realization blocks)) z none ≠
-      adjDistance (joinOne (realization blocks)) z (some (.inr b)))
-    (Finset.subset_univ T)
-  change distinguishers (joinOne (realization blocks)) T none (some (.inr b)) ⊆
-    distinguishers (joinOne (realization blocks)) Finset.univ none (some (.inr b)) at hsub
-  have hsize := hT none (some (.inr b)) (by simp)
-  have heq := Finset.eq_of_subset_of_card_le hsub
-    ((designated_distinguishers_card blocks h b).le.trans hsize)
-  rw [← designated_distinguishers blocks b, ← heq]
-  exact Finset.filter_subset _ _
+  rw [← designated_distinguishers blocks b]
+  exact SixAdjacency.BlockGraph.exact_distinguishers_subset _ (by simp)
+    (designated_distinguishers_card blocks h b).le hT
 
 private theorem block_vertex_forced (h : BlockConditions blocks) (b : B)
     {T : Finset (Option (Vertex m B))} (hT : Generator (joinOne (realization blocks)) 7 T) :
