@@ -511,6 +511,9 @@ function publisherFacts(helpers, env, op) {
   };
   const facts = op !== 'finalize-lane';
   bind('UNIT_ROW', true, 'report-unit-row');
+  // The preceding publisher can still use the original Python batching policy.
+  bind('UNIT_WRITES', ['publish', 'reuse', 'backfill'].includes(op) && commands.has('report-unit-writes'));
+  bind('BACKFILL_UNITS', op === 'backfill' && commands.has('report-backfill-units'));
   bind('PUBLICATION', true, 'report-publication');
   bind('FACT_INPUTS', facts, 'report-fact-inputs');
   bind('ARCHIVE', facts, 'report-archive-checks');
