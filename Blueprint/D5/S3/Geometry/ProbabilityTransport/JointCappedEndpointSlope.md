@@ -24,3 +24,4 @@ At a lower endpoint the slope is at least every secant from that point. At an up
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedEndpointSlope.classify_compact_slope_attainment`
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual](JointCappedCompactDual.md)
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/JointCappedMeasureCutoff](JointCappedMeasureCutoff.md)
