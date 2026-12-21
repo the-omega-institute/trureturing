@@ -122,8 +122,6 @@ theorem induce_delete_edge_component_isTree (hG : G.IsAcyclic) {u v : V} (huv : 
   have hle : C.toSimpleGraph ≤ G.induce C.supp := fun _ _ h => hFG h
   exact ⟨hu, hv, C.connected_toSimpleGraph.mono hle, hG.induce C.supp⟩
 
-#print axioms induce_delete_edge_component_isTree
-
 
 section Incidence
 
@@ -269,8 +267,6 @@ theorem forced_incidence_of_emerald_cut [Finite E] [Finite W] {R : Set (E × W)}
   have hTsize := hT.card_edgeFinset
   rw [hCcount, hKcount, internal_card hC, internal_card hK] at hEq
   omega
-
-#print axioms forced_incidence_of_emerald_cut
 
 /-- The first differing incidence permits reciprocal emerald-degree transfers when
 every spanning realization of the retaining degrees in the remaining graph uses it. -/

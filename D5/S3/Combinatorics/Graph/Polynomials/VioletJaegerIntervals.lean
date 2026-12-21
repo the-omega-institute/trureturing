@@ -503,8 +503,6 @@ private theorem existsUnique_mem_interval_fixed_order [Finite L] {H : Set (L →
       rfl
   exact eq_on_common_prefix hex hpre hy.1 hx.1 hy.2 hcx g (Set.mem_univ g)
 
-#print axioms exists_nearest_mem_interval
-
 private theorem intervals_disjoint_of_prefix_transfer {H : Set (L → ℤ)}
     (hex : SymmetricExchange H) {orderX orderY : L ↪ ℕ}
     {labels : Set L} (hp : CommonPrefix orderX orderY labels)
@@ -662,8 +660,6 @@ private theorem hypertree_adjacent_transfers_of_forced_incidence
       omega
     exact heq ▸ hp
 
-#print axioms hypertree_adjacent_transfers_of_forced_incidence
-
 /-- Two spanning realizations in the remaining incidence graph have disjoint ambient
 activity intervals if their common prefix contains the label of a skipped/forced incidence. -/
 private theorem hypertree_intervals_disjoint_of_forced_incidence
@@ -767,14 +763,7 @@ private theorem incidencePreimage_subset (A : Finset I) (B : Finset (Sym2 (E ⊕
   classical
   exact Finset.filter_subset _ _
 
-/-- Pullback recovers a selection contained in the ambient incidences. -/
-public theorem incidencePreimage_map {A T : Finset I} (hT : T ⊆ A) :
-    incidencePreimage hinj A (T.map (incidenceEdge R hinj)) = T := by
-  classical
-  ext i
-  simp [incidencePreimage, and_iff_right_of_imp (fun hi => hT hi)]
-
-/-- Every edge finset in the concrete graph has its own incidence selection. -/
+/-- Mapping the pullback recovers an edge finset contained in the ambient graph. -/
 public theorem map_incidencePreimage {A : Finset I} {B : Finset (Sym2 (E ⊕ V))}
     (hB : (B : Set (Sym2 (E ⊕ V))) ⊆ (incidenceGraph (incidencePairs R A)).edgeSet) :
     (incidencePreimage hinj A B).map (incidenceEdge R hinj) = B := by
@@ -789,31 +778,12 @@ public theorem map_incidencePreimage {A : Finset I} {B : Finset (Sym2 (E ⊕ V))
     obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp (hB he)
     exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, he⟩, rfl⟩
 
-/-- A concrete subgraph has a unique incidence selection in the ambient ribbon. -/
-public theorem existsUnique_incidenceSelection {A : Finset I} {B : Finset (Sym2 (E ⊕ V))}
+/-- An ambient edge finset is represented by a selection of the ribbon incidences. -/
+private theorem exists_incidenceSelection {A : Finset I} {B : Finset (Sym2 (E ⊕ V))}
     (hB : (B : Set (Sym2 (E ⊕ V))) ⊆ (incidenceGraph (incidencePairs R A)).edgeSet) :
-    ∃! T : Finset I, T ⊆ A ∧ T.map (incidenceEdge R hinj) = B := by
-  refine ⟨incidencePreimage hinj A B, ⟨incidencePreimage_subset hinj A B,
-    map_incidencePreimage hinj hB⟩, ?_⟩
-  rintro T ⟨hT, rfl⟩
-  exact (incidencePreimage_map hinj hT).symm
-
-include hinj in
-/-- Every graph on the ambient vertices below the incidence graph is uniquely selected
-by a ribbon incidence finset. The ambient selection can be the remaining incidences. -/
-public theorem existsUnique_incidenceSubgraph {A : Finset I} {G : SimpleGraph (E ⊕ V)}
-    (hG : G ≤ incidenceGraph (incidencePairs R A)) :
-    ∃! T : Finset I, T ⊆ A ∧ incidenceGraph (incidencePairs R T) = G := by
-  have hsub := edgeSet_mono hG
-  have hfin : G.edgeSet.Finite := ((A.map (incidenceEdge R hinj)).finite_toSet).subset
-    (hsub.trans (edgeSet_incidencePairs hinj A).le)
-  obtain ⟨T, ⟨hTA, hT⟩, huniq⟩ := existsUnique_incidenceSelection hinj
-    (show (hfin.toFinset : Set (Sym2 (E ⊕ V))) ⊆ _ by simpa only [hfin.coe_toFinset])
-  refine ⟨T, ⟨hTA, ?_⟩, ?_⟩
-  · rw [← fromEdgeSet_map_incidenceEdge hinj, hT, hfin.coe_toFinset, fromEdgeSet_edgeSet]
-  · rintro U ⟨hUA, hU⟩
-    refine huniq U ⟨hUA, Finset.coe_injective ?_⟩
-    rw [← edgeSet_incidencePairs hinj, hU, hfin.coe_toFinset]
+    ∃ T : Finset I, T ⊆ A ∧ T.map (incidenceEdge R hinj) = B :=
+  ⟨incidencePreimage hinj A B, incidencePreimage_subset hinj A B,
+    map_incidencePreimage hinj hB⟩
 
 /-- The degree vector counts exactly the selected incidences at each emerald vertex. -/
 public theorem emeraldDegree_map_incidenceEdge [DecidableEq E] (T : Finset I) (g : E) :
@@ -838,7 +808,7 @@ public theorem mem_hypertrees_iff_exists_incidenceTree [DecidableEq E]
         ∀ g, groupedCount R.emerald T g - 1 = x g := by
   constructor
   · rintro ⟨B, hB, rfl⟩
-    obtain ⟨T, ⟨_, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
+    obtain ⟨T, _, rfl⟩ := exists_incidenceSelection hinj hB.1
     obtain ⟨hTA, htree⟩ := (spanningTree_map_incidenceEdge_iff hinj).mp hB
     exact ⟨T, hTA, htree, fun g => (hypertreeVector_map_incidenceEdge hinj T g).symm⟩
   · rintro ⟨T, hTA, htree, hx⟩
@@ -879,7 +849,7 @@ private theorem concrete_forced_incidence [DecidableEq E]
     {B : Finset (Sym2 (E ⊕ V))} (hB : SpanningTree (incidencePairs R S) B)
     (hdeg : emeraldDegree B = emeraldDegree (T.map (incidenceEdge R hinj))) :
     incidenceEdge R hinj e ∈ B := by
-  obtain ⟨D, ⟨hDS, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
+  obtain ⟨D, hDS, rfl⟩ := exists_incidenceSelection hinj hB.1
   have hDtree := ((spanningTree_map_incidenceEdge_iff hinj).mp hB).2
   apply (Finset.mem_map' _).mpr (hforce D hDS hDtree ?_)
   funext g

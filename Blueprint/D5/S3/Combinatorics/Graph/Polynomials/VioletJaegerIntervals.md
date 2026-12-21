@@ -16,19 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.spa
 
 Mapping the selected incidences to unordered edges preserves and reflects containment and the spanning-tree condition.
 
-**Theorem 1.2 (The incidence selection of a subgraph).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.existsUnique_incidenceSubgraph`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.existsUnique_incidenceSubgraph` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Every subgraph on the ambient vertices has a unique incidence selection. The same correspondence applies when the ambient graph consists of the incidences remaining after tour deletions.
-
-**Theorem 1.3 (The emerald coordinate).**
+**Theorem 1.2 (The emerald coordinate).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hypertreeVector_map_incidenceEdge`
 
@@ -40,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hyp
 
 The emerald coordinate counts the chosen incidences at that label and subtracts one.
 
-**Theorem 1.4 (The fixed-order interval partition).**
+**Theorem 1.3 (The fixed-order interval partition).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hypertrees_fixed_order_partition`
 
@@ -52,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hyp
 
 For a finite connected incidence graph, every integer vector belongs to the activity interval of exactly one hypertree when all hypertrees use the same label order.
 
-**Theorem 1.5 (The shared ordered tour prefix).**
+**Theorem 1.4 (The shared ordered tour prefix).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.firstLabelOrder_ordered_prefix`
 
@@ -64,7 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.fir
 
 When two tours encounter every label and agree through a given time, the lists of labels sorted by first occurrence share a prefix containing the label at that time. The orders give each prefix label the same predecessors.
 
-**Theorem 1.6 (Disjoint intervals at a forced incidence).**
+**Theorem 1.5 (Disjoint intervals at a forced incidence).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.ribbon_intervals_disjoint_of_forced_incidence`
 
@@ -76,7 +64,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.rib
 
 At a shared dart with opposite decisions, the tour intervals are disjoint if all spanning trees of the retaining degree in the common remaining graph use that incidence.
 
-**Theorem 1.7 (The unique violet representative).**
+**Theorem 1.6 (The unique violet representative).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.existsUnique_violetTree_of_mem_hypertrees`
 
@@ -88,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.exi
 
 The degree vector of any spanning tree of the full ribbon incidence graph has a violet Jaeger representative at the given base dart. At a first divergence, the tree that skips the incidence cannot have the same emerald degrees as the retaining tree because that incidence is forced for the retaining degree in the common remaining graph.
 
-**Theorem 1.8 (The violet tour interval partition).**
+**Theorem 1.7 (The violet tour interval partition).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.violetIntervals_partition`
 
@@ -100,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.vio
 
 The violet Jaeger intervals of a finite connected ribbon incidence graph partition the integer lattice at any base dart. The first differing incidence gives both disjointness and the shared-prefix transfers that yield coverage among nearest hypertrees.
 
-**Definition 1.9 (Transfer activity flags).**
+**Definition 1.8 (Transfer activity flags).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.orderedActivities`
 
@@ -112,7 +100,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.ord
 
 A label is internally active if no earlier label can receive a unit from it and externally active if no earlier label can send a unit to it. Each candidate transfer is tested for membership in the same hypertree family.
 
-**Definition 1.10 (The finite ribbon hypertree family).**
+**Definition 1.9 (The finite ribbon hypertree family).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.ribbonHypertrees`
 
@@ -124,7 +112,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.rib
 
 The finite center family consists of all integer degree-minus-one vectors of spanning trees in the full ribbon incidence graph.
 
-**Definition 1.11 (Violet first-incidence activities).**
+**Definition 1.10 (Violet first-incidence activities).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.violetActivities`
 
@@ -136,7 +124,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.vio
 
 Each hypertree uses the first occurrence order of emerald endpoints in its unique violet Jaeger representative from the chosen base dart.
 
-**Theorem 1.12 (Violet and fixed-order polynomial equality).**
+**Theorem 1.11 (Violet and fixed-order polynomial equality).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.violetActivityPolynomial_eq_fixedOrder`
 
@@ -158,7 +146,6 @@ The violet order reads the emerald endpoint of the current incidence at either d
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.existsUnique_incidenceSubgraph`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.existsUnique_violetTree_of_mem_hypertrees`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.firstLabelOrder_ordered_prefix`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hypertreeVector_map_incidenceEdge`

@@ -19,14 +19,6 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Mapping the selected incidences to unordered edges preserves and reflects containment and the spanning-tree condition."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("incidence-subgraph"),
-                DeclarationHandle.Create(Prefix + "existsUnique_incidenceSubgraph"),
-                H("The incidence selection of a subgraph"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every subgraph on the ambient vertices has a unique incidence selection. The same correspondence applies when the ambient graph consists of the incidences remaining after tour deletions."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("hypertree-coordinate"),
                 DeclarationHandle.Create(Prefix + "hypertreeVector_map_incidenceEdge"),
                 H("The emerald coordinate"),
