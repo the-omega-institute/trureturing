@@ -45,7 +45,10 @@ internal sealed class SaganSundaramQuestion66Document : IScribeDocumentDefinitio
                         "The facet cardinality is zero exactly when n is at most one. The empty face is then the sole facet, including for n = 0. "
                         + "The shelling gives an affirmative answer to Question 6.6 under the "
                         + "paper’s proper-part convention for bounded posets."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sagan-sundaram-2026-question-6-6"),
+                    ResolutionKind.Proved)),
             Describe.Lean(
                 DescribeId.Create("full-native-order-complex"),
                 DeclarationHandle.Create(Module + ".question66_full_pure_shellable"),

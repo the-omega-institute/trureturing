@@ -10,6 +10,10 @@ $$\forall d \in \mathbb{N},\; \forall n \in \mathbb{N},\; 0 < d \Rightarrow \ope
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/SaganSundaramShelling/Question66.question66_pure_shellable` (`✓ std3`). ∎
 
+*Resolves.* `Problems/sagan-sundaram-2026-question-6-6` (proved) by `D5/S3/Combinatorics/Partitions/SaganSundaramShelling/Question66.question66_pure_shellable`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"sagan-sundaram-2026-question-6-6","declaration_gid":"D5/S3/Combinatorics/Partitions/SaganSundaramShelling/Question66.question66_pure_shellable","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. DOI: [10.48550/arXiv.2506.23355](https://doi.org/10.48550/arXiv.2506.23355). URL: <https://arxiv.org/pdf/2506.23355v3#page=9>.
