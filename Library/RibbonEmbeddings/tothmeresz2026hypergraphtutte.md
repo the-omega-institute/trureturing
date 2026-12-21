@@ -18,7 +18,11 @@ triage: anchor
 ## Verified locator
 
 The journal version is *Electronic Journal of Combinatorics* 33(4), P4.7, published
-October 9, 2026. The based tour is Definition 3 on page 4.
+October 9, 2026. [DOI 10.37236/13306](https://doi.org/10.37236/13306) ·
+[Version of record](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i4p7) ·
+[Journal PDF](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v33i4p7/pdf)
+
+The based tour is Definition 3 on page 4.
 Section 2.2.1 and Definition 6 on pages 6–7 specify the multiset of hyperedges and
 the spanning-tree degrees. Section 3.1 and Definition 17 on page 11 give the
 decision-tree branches and minimum activities. Definitions 22, 26 and 28 and

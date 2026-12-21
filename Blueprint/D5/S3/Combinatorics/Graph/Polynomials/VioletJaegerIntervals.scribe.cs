@@ -48,7 +48,7 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 H("Disjoint intervals at a forced incidence"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At a shared dart with opposite decisions, the tour intervals are disjoint if all spanning trees of the retaining degree in the common remaining graph use that incidence."))),
+                Blocks(Paragraph(Text("Take two spanning trees of the same ambient incidence set. From the same base dart their visits agree through a shared dart, and their retain/omit decisions agree strictly before it and differ at it. If every spanning tree of the common remaining graph with the retaining tree's emerald degrees contains that incidence, the two tour intervals are disjoint."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("violet-representative"),
