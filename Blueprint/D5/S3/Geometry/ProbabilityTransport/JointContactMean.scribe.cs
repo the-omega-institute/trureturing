@@ -17,10 +17,13 @@ internal sealed class JointContactMeanDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Fix a positive budget and an affine fit with positive residual "
-                    + "tolerance d. A signed density reaches the bound with both moments "
-                    + "zero exactly when the residual levels d and minus d carry "
-                    + "nonnegative unit densities with the same finite first moment.")),
+                    "Fix a budget rho > 0 and an affine fit a + b w whose residual "
+                    + "F(w) - (a + b w) has absolute value at most d almost everywhere, "
+                    + "where d > 0. A signed density with integrable time and readout "
+                    + "products, both moments zero and absolute-integral cost at most "
+                    + "rho can attain the pairing rho times d exactly when the residual "
+                    + "levels d and minus d carry nonnegative unit densities with the "
+                    + "same finite first moment.")),
                 Paragraph(Text(
                     "The positive and negative parts of an attaining density each "
                     + "use half the budget. Normalizing them preserves equality of "
