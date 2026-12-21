@@ -42,10 +42,10 @@ private def listing : {x y : α} → SaturatedChain x y → List α
 /-- The vertices of the cover path, including both endpoints. -/
 def chainVertices {x y : α} (c : SaturatedChain x y) : Set α := {v | v ∈ listing c}
 
-private theorem left_mem {x y : α} (c : SaturatedChain x y) : x ∈ chainVertices c := by
+theorem left_mem {x y : α} (c : SaturatedChain x y) : x ∈ chainVertices c := by
   cases c <;> simp [chainVertices, listing]
 
-private theorem vertices_le {x y : α} (c : SaturatedChain x y) :
+theorem vertices_le {x y : α} (c : SaturatedChain x y) :
     chainVertices c ⊆ Set.Icc x y := by
   induction c with
   | nil => simp [chainVertices, listing]
@@ -105,7 +105,7 @@ private theorem member_of_comparable {x y v : α} (c : SaturatedChain x y)
       (hx.eq_or_eq hv.1 hvz).elim (fun he => (hvx he).elim) (fun he => he ▸ le_rfl)) id
     exact List.mem_cons_of_mem _ (ih ⟨hzv, hv.2⟩ fun _ hw => h _ (List.mem_cons_of_mem _ hw))
 
-private theorem maximal_vertices {x y : α} (c : SaturatedChain x y) :
+theorem maximal_vertices {x y : α} (c : SaturatedChain x y) :
     IsIntervalMaxChain x y (chainVertices c) := by
   have hchain : IsChain (· ≤ ·) (chainVertices c) :=
     ((listing_pairwise c).isChain).isChain_setOfPred_mem.mono_rel fun _ _ h => h.le
