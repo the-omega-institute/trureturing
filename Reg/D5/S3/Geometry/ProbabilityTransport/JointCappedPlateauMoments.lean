@@ -449,5 +449,96 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end CutoffIntersection
 
+namespace FixedMassIntersection
+
+open IntervalReadout
+
+private abbrev arena : Arena where
+  signature := IntervalSignature
+  Law O := ∀ {K : Set ℝ} (_ : IsCompact K)
+    {F : ℝ → ℝ} (_ : ContinuousOn F K) {C : FiniteMeasure ℝ}
+    (_ : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B m b top τ : ℝ}
+    (_ : top ∈ K) (_ : IsMaxOn (fun x => F x - b * x) K top)
+    (_ : 0 ≤ m) (_ : m ≤ B) (_ : 0 ≤ τ) (_ : τ = 0 ∨ m = B)
+    (_ : (C : Measure ℝ).real {x | τ < (F top - b * top) - (F x - b * x)} ≤ m)
+    (_ : m ≤ (C : Measure ℝ).real {x | τ ≤ (F top - b * top) - (F x - b * x)}),
+    let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
+    let T := {x ∈ K | d x = 0}
+    let Cs := (C : Measure ℝ).restrict {x | τ < d x}
+    let Cp := (C : Measure ℝ).restrict {x | d x = τ}
+    let r := m - Cs.real univ
+    let s := ∫ x, x ∂Cs
+    let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)
+    ∃ l u lo hi : ℝ, IsLeast T l ∧ IsGreatest T u ∧ lo ≤ hi ∧
+      AttainableIntegral Cp (fun x => x) r = Icc lo hi ∧
+      IsGreatest {z | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
+        readoutDifference F p n - b * momentDefect p n = z} v ∧
+      ((∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ (p.mass : ℝ) = m ∧
+        momentDefect p n = 0 ∧ readoutDifference F p n = v) ↔
+        (O.readout () () (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro law
+  let K : Set ℝ := {0}
+  have htop : IsMaxOn (fun x : ℝ => (0 : ℝ) - 0 * x) K 0 := by
+    intro x _
+    simp
+  obtain ⟨l, u, lo, hi, _, _, _, _, _, hiff⟩ :=
+    law (C := 0) (B := 0) (m := 0) (b := 0) (τ := 0)
+      isCompact_singleton continuousOn_const (by simp) (mem_singleton _) htop
+      le_rfl le_rfl le_rfl (Or.inl rfl) (by simp) (by simp)
+  have feasible : Feasible K 0 (2 * 0) 0 0 := by
+    simp [Feasible, FiniteMeasure.toMeasure_zero]
+  obtain ⟨x, hx, _⟩ := hiff.mp ⟨0, 0, feasible, by simp, by simp [momentDefect],
+    by simp [readoutDifference, FiniteMeasure.toMeasure_zero]⟩
+  change x ∈ Ioo (0 * l) (0 * u) at hx
+  simp at hx
+
+def family : Registration arena (type_of% @fixed_mass_moment_intersection) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@fixed_mass_moment_intersection, rejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fixed_mass_moment_intersection) (Realization IntervalSignature) Unit Unit where
+  unitName := `CostTransport.JointCappedPlateauMoments.fixed_mass_moment_intersection.audit
+  realizationName :=
+    `Reg.D5.S3.Geometry.ProbabilityTransport.JointCappedPlateauMoments.FixedMassIntersection.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize IntervalSignature (fun _ _ lo hi => Icc lo hi) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.ProbabilityTransport.JointCappedPlateauMoments
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body",
+        "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg",
+        "arg", "fn", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end FixedMassIntersection
+
 end
 end Reg.D5.S3.Geometry.ProbabilityTransport.JointCappedPlateauMoments
