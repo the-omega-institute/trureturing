@@ -515,6 +515,7 @@ function publisherFacts(helpers, env, op) {
   bind('UNIT_WRITES', ['publish', 'reuse', 'backfill'].includes(op) && commands.has('report-unit-writes'));
   bind('BACKFILL_UNITS', op === 'backfill' && commands.has('report-backfill-units'));
   bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-lanes'));
+  bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op) && commands.has('report-owner-lanes'));
   bind('PUBLICATION', true, 'report-publication');
   bind('FACT_INPUTS', facts, 'report-fact-inputs');
   bind('ARCHIVE', facts, 'report-archive-checks');
