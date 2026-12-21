@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2612.29284v1
 claim: "Section 8(4) asks how ordinary mobile mutual visibility compares with dual and outer visibility in segment disjointness graphs, and separately asks about completely mobile visibility."
 strata_touched:
   - D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison
+  - D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -64,3 +65,26 @@ every vertex and remains open in this result.
 
 Publication priority outside the primary source and the checked repository
 material remains unverified.
+
+## Completely mobile visibility on five-point graphs
+
+For the completely mobile clause of §8(4), five distinct real planar points
+with no three collinear give a graph whose vertices are the actual closed
+segments. A configuration assigns fixed robot labels injectively to those
+segments. Each move slides one robot to a vacant adjacent vertex and fixes
+all other labels. At each state, every pair of robots has a shortest path
+in the original graph that avoids all other robots. In a single finite
+covering trace, each label visits every vertex.
+
+`D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint.result`
+gives a four-label covering trace on every such graph and bounds every
+natural label count admitting such a trace by four. It also gives an
+ordinary mobile starting set of size four and bounds every ordinary mobile
+starting set by four. Orientation signs identify the actual segment graph
+with one of three representatives. Isomorphisms transfer a checked
+four-label trace and the ordinary upper bound. For positive label counts,
+the sequence of occupied sets gives ordinary mobility and injectivity
+preserves the launch size. The zero-label bound is immediate.
+[Verified locator](#verified-locator) ·
+[Lean source](../../D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint.lean) ·
+[Preregistration #46337](https://github.com/the-omega-institute/trureturing/issues/46337)
