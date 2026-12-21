@@ -6,7 +6,7 @@ internal sealed class SaganNonbottomIntervalsDocument : IScribeDocumentDefinitio
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/SaganSundaramEL/NonbottomIntervals";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026orderedsetpartitions");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026questiontwoeight");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The native least-label rule transfers above a divisible nonbottom face.",
@@ -29,7 +29,7 @@ internal sealed class SaganNonbottomIntervalsDocument : IScribeDocumentDefinitio
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("On each merge edge the weak label subtracts the source rank m−k, where k is the number of source blocks. Each strict label is at least this rank and the rank rises by one at every merge.")),
+                    Paragraph(Text("On each merge edge the weak label subtracts the shifted source rank m−k, where k is the number of source blocks. Each strict label is at least this shifted rank, which rises by one at every merge. The rank in the full poset is m−k+1.")),
                     Paragraph(Text("Along two paths of the same interval the rank subtracted at the same position agrees. A strict rise of the original labels is equivalent to a weak rise after subtraction, and strict lexicographic comparison is preserved. For d > 0 and n = dm, the weak label yields a unique weakly rising ascending cover path between ordered nonbottom divisible faces, and its word is strictly lexicographically earlier than the word of every distinct path."))),
                 DescribeRole.Theorem))));
 }

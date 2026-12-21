@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/NonbottomInterva
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. DOI: [10.48550/arXiv.2506.23355](https://doi.org/10.48550/arXiv.2506.23355). URL: <https://arxiv.org/pdf/2506.23355v3#page=9>.
+*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. URL: <https://arxiv.org/pdf/2506.23355v3#page=11>.
 
 *Commentary.*
 
@@ -28,11 +28,11 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/NonbottomInterva
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. DOI: [10.48550/arXiv.2506.23355](https://doi.org/10.48550/arXiv.2506.23355). URL: <https://arxiv.org/pdf/2506.23355v3#page=9>.
+*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. URL: <https://arxiv.org/pdf/2506.23355v3#page=11>.
 
 *Commentary.*
 
-On each merge edge the weak label subtracts the source rank m−k, where k is the number of source blocks. Each strict label is at least this rank and the rank rises by one at every merge.
+On each merge edge the weak label subtracts the shifted source rank m−k, where k is the number of source blocks. Each strict label is at least this shifted rank, which rises by one at every merge. The rank in the full poset is m−k+1.
 
 Along two paths of the same interval the rank subtracted at the same position agrees. A strict rise of the original labels is equivalent to a weak rise after subtraction, and strict lexicographic comparison is preserved. For d > 0 and n = dm, the weak label yields a unique weakly rising ascending cover path between ordered nonbottom divisible faces, and its word is strictly lexicographically earlier than the word of every distinct path.
 

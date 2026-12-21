@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/BottomAtoms.sort
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. DOI: [10.48550/arXiv.2506.23355](https://doi.org/10.48550/arXiv.2506.23355). URL: <https://arxiv.org/pdf/2506.23355v3#page=9>.
+*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. URL: <https://arxiv.org/pdf/2506.23355v3#page=11>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/BottomAtoms.sort
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. DOI: [10.48550/arXiv.2506.23355](https://doi.org/10.48550/arXiv.2506.23355). URL: <https://arxiv.org/pdf/2506.23355v3#page=9>.
+*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. URL: <https://arxiv.org/pdf/2506.23355v3#page=11>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/SaganSundaramEL/BottomAtoms.othe
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. DOI: [10.48550/arXiv.2506.23355](https://doi.org/10.48550/arXiv.2506.23355). URL: <https://arxiv.org/pdf/2506.23355v3#page=9>.
+*Acknowledgement.* Bruce E. Sagan; Sheila Sundaram (2026). *Ordered set partition posets*. URL: <https://arxiv.org/pdf/2506.23355v3#page=11>.
 
 *Commentary.*
 

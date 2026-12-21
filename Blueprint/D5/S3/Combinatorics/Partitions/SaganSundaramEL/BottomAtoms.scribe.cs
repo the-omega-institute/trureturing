@@ -6,7 +6,7 @@ internal sealed class SaganBottomAtomsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/SaganSundaramEL/BottomAtoms";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026orderedsetpartitions");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026questiontwoeight");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sorting each target block and slicing it into d-element blocks gives the unique minimum-inversion atom below the target.",

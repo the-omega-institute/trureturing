@@ -153,13 +153,27 @@ theorem cutDivisible_of_le {x y : CutChain n} (h : x ≤ y) (hx : CutDivisible d
     CutDivisible d y :=
   ⟨hx.1, fun c hc => hx.2 c (h hc)⟩
 
+theorem forget_range_iff (y : Face n) :
+    (∃ x : DivisibleFace d n, forget x = y) ↔
+      y = ⊥ ∨ ∃ z : CutChain n, y = (z : Face n) ∧ 0 < n ∧ CutDivisible d z := by
+  constructor
+  · rintro ⟨x, rfl⟩
+    cases x using WithBot.recBotCoe
+    · exact Or.inl rfl
+    rename_i x
+    exact Or.inr ⟨x.val, rfl, x.property⟩
+  · rintro (rfl | ⟨z, rfl, hz⟩)
+    · exact ⟨⊥, rfl⟩
+    · exact ⟨(⟨z, hz⟩ : DivisibleChain d n), rfl⟩
+
 /-- Every original face above a nonbottom retained face is itself retained. -/
 private theorem above_nonbottom_retained (x : DivisibleChain d n) {y : Face n}
-    (h : (x.val : Face n) ≤ y) : ∃ z : DivisibleChain d n, (z.val : Face n) = y := by
+    (h : (x.val : Face n) ≤ y) : ∃ z : DivisibleFace d n, forget z = y := by
+  apply (forget_range_iff y).mpr
   cases y using WithBot.recBotCoe
-  · exact (WithBot.coe_ne_bot (le_bot_iff.mp h)).elim
+  · exact Or.inl rfl
   rename_i y
-  exact ⟨⟨y, x.property.1, cutDivisible_of_le (WithBot.coe_le_coe.mp h) x.property.2⟩, rfl⟩
+  exact Or.inr ⟨y, rfl, x.property.1, cutDivisible_of_le (WithBot.coe_le_coe.mp h) x.property.2⟩
 
 theorem cover_iff_native (x y : DivisibleChain d n) :
     (x : DivisibleFace d n) ⋖ (y : DivisibleFace d n) ↔
@@ -170,7 +184,7 @@ theorem cover_iff_native (x y : DivisibleChain d n) :
     refine ⟨forget_lt_iff.mpr hlt, ?_⟩
     intro z hxz hzy
     obtain ⟨w, rfl⟩ := above_nonbottom_retained x hxz
-    exact (h (w : DivisibleFace d n) (forget_le_iff.mp hxz) (forget_le_iff.mp hzy)).imp
+    exact (h w (forget_le_iff.mp hxz) (forget_le_iff.mp hzy)).imp
       (congrArg forget) (congrArg forget)
   · rintro ⟨hlt, h⟩
     refine ⟨forget_lt_iff.mp hlt, ?_⟩
@@ -358,19 +372,6 @@ theorem isAtom_iff_blockCard_eq (hd : 0 < d) (p : DivisiblePartition d n) :
       ∀ i : Fin (p.val.separators + 1),
         (univ.filter fun a => p.val.blockOf a = i).card = d :=
   (isAtom_iff_fullRanks (divisiblePartitionsEquiv p)).trans (fullRanks_iff_blockCard_eq hd p)
-
-theorem forget_range_iff (y : Face n) :
-    (∃ x : DivisibleFace d n, forget x = y) ↔
-      y = ⊥ ∨ ∃ z : CutChain n, y = (z : Face n) ∧ 0 < n ∧ CutDivisible d z := by
-  constructor
-  · rintro ⟨x, rfl⟩
-    cases x using WithBot.recBotCoe
-    · exact Or.inl rfl
-    rename_i x
-    exact Or.inr ⟨x.val, rfl, x.property⟩
-  · rintro (rfl | ⟨z, rfl, hz⟩)
-    · exact ⟨⊥, rfl⟩
-    · exact ⟨(⟨z, hz⟩ : DivisibleChain d n), rfl⟩
 
 /-- The positive-size face model uses the existing Möbius cut order with a fresh bottom. -/
 def mobiusOrderIso (hdn : d ∣ n) (hn : 0 < n) :

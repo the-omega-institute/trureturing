@@ -6,7 +6,7 @@ internal sealed class SaganIntervalCoverPathsDocument : IScribeDocumentDefinitio
 {
     private const string Module = "D5/S3/Combinatorics/Poset/IntervalCoverPaths";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026orderedsetpartitions");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026questiontwoeight");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A finite closed interval's maximal chains have unique ascending listings by covers.",

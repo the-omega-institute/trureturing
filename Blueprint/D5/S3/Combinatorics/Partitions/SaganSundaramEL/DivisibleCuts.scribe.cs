@@ -6,7 +6,7 @@ internal sealed class SaganDivisibleCutsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/SaganSundaramEL/DivisibleCuts";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026orderedsetpartitions");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026questiontwoeight");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The block-size divisibility condition selects exactly the divisible proper prefix cuts.",

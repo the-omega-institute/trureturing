@@ -8,7 +8,7 @@ internal sealed class SaganAllIntervalsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/SaganSundaramEL/AllIntervals";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026orderedsetpartitions");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/sagansundaram2026questiontwoeight");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Divisible ordered partitions admit strict and weak EL-labelings on every closed interval.",

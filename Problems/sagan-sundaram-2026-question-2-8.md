@@ -1,12 +1,11 @@
 ---
 slug: sagan-sundaram-2026-question-2-8
-bibkey: sagansundaram2026orderedsetpartitions
-doi: 10.48550/arXiv.2506.23355
-url: https://arxiv.org/pdf/2506.23355v3
+bibkey: sagansundaram2026questiontwoeight
+doi: null
+url: https://arxiv.org/pdf/2506.23355v3#page=11
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Geometry/Permutohedra/OrderedPartitions
-  - D5/S3/Combinatorics/Partitions/SaganSundaramUpperIntervals
 ---
 
 # Sagan and Sundaram’s Question 2.8
@@ -14,13 +13,14 @@ motivation_gids:
 ## Problem
 
 Question 2.8 asks whether the ordered divisible partition poset admits
-an EL-labeling. For positive integers $d,m$, its nonbottom elements
-are the ordered partitions of $[dm]$ whose block sizes are multiples
-of $d$. Coarsening merges adjacent blocks. The bottom lies below
-every such partition. An EL-labeling gives one label to each cover
+an EL-labeling. The paper takes $d \ge 1$ and $m \ge 0$. At positive
+ground size the nonbottom elements are the ordered partitions of $[dm]$
+whose block sizes are multiples of $d$. Coarsening merges adjacent blocks.
+The bottom lies below every such partition. At $m=0$ the poset consists
+only of its bottom. An EL-labeling gives one label to each cover
 and picks out a unique rising maximal chain in every closed interval.
 That chain must be strictly lexicographically first. [Question 2.8,
-arXiv:2506.23355v3, §2](https://arxiv.org/pdf/2506.23355v3) ·
+arXiv:2506.23355v3, §2](https://arxiv.org/pdf/2506.23355v3#page=11) ·
 [Preregistration #45950](https://github.com/the-omega-institute/trureturing/issues/45950)
 
 ## Motivation
@@ -71,10 +71,13 @@ labelings for every natural $d,m$. The same maximal chain works for
 strict rise under the first and weak rise under the second. Both
 words are strictly lexicographically first. The theorem also
 prescribes the two bottom labels and the two nonbottom labels
-globally. When $dm=0$ the poset is a singleton. The positive-size
-cut order agrees with the existing Möbius model by
-`Rossi.SaganDivisible.mobiusOrderIso`. [Rossi’s native labeling
-construction](https://arxiv.org/abs/2611.25741v1)
+globally. When $dm=0$ the poset is a singleton. This extends the paper’s
+singleton convention to $d=0$. The positive-size cut order agrees with
+the existing Möbius model by `Rossi.SaganDivisible.mobiusOrderIso`.
+Rossi gives the native conjecture and finite evidence in §8.4. The
+transfer uses the repository theorem `Rossi.GreedyIntervals.strict_el_above_bottom`.
+[Rossi’s conjecture](https://arxiv.org/html/2611.25741v1#S8.SS4) ·
+[Native greedy proof](../Blueprint/D5/S3/Combinatorics/Geometry/Permutohedra/RossiGreedyIntervals.md)
 
 ## Triage
 
