@@ -60,16 +60,14 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   let h : Fin 3 → ℝ := ![1, 0, 1]
   let u : Fin 3 → ℝ := ![-1, 2, -1]
   have hh (i : Fin 3) : 0 ≤ h i := by fin_cases i <;> norm_num [h]
-  obtain ⟨v, hp, hd⟩ := (law t F h 4 hh (by norm_num)).2.2
-  have hv : (4 : ℝ) ≤ v := by
-    apply hp.2
-    refine ⟨u, ?_, ?_, ?_, ?_, ?_⟩
-    · norm_num [Fin.sum_univ_three, u]
-    · norm_num [Fin.sum_univ_three, t, u]
-    · intro i
-      fin_cases i <;> norm_num [h, u]
-    · norm_num [Fin.sum_univ_three, u]
-    · norm_num [Fin.sum_univ_three, F, u]
+  obtain ⟨v, hp, hd⟩ := (law (n := 2) t F h 4 hh (by norm_num)).2.2
+  have hU : (∑ i : Fin 3, u i) = 0 ∧ (∑ i : Fin 3, t i * u i) = 0 ∧
+      (∀ i : Fin 3, 0 ≤ h i + u i) ∧ (∑ i : Fin 3, |u i|) ≤ 4 ∧
+      (∑ i : Fin 3, F i * u i) = 4 := by
+    norm_num [Fin.sum_univ_three, u, t, F]
+    intro i
+    fin_cases i <;> norm_num [h]
+  have hv : (4 : ℝ) ≤ v := hp.2 ⟨u, hU⟩
   have hm : topResidual t F 0 = 1 := by
     classical
     unfold topResidual
@@ -81,13 +79,15 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     · have himage : (1 : ℝ) ∈ univ.image (fun i : Fin 3 => F i - 0 * t i) := by
         exact mem_image.mpr ⟨1, mem_univ _, by norm_num [F]⟩
       exact le_max' _ _ himage
+  have hAbove : above h (deficit t F 0) 2 ≤ 4 / 2 := by
+    norm_num [above, deficit, hm, Fin.sum_univ_three, F, h]
+  have hAtLeast : 4 / 2 ≤ atLeast h (deficit t F 0) 2 := by
+    norm_num [atLeast, deficit, hm, Fin.sum_univ_three, F, h]
   have hv0 : v ≤ 0 := by
     apply hd.2
-    refine ⟨0, 2, by norm_num, ?_, Or.inr ?_, ?_⟩
-    · norm_num [above, deficit, hm, Fin.sum_univ_three, F, h]
-    · norm_num [atLeast, deficit, hm, Fin.sum_univ_three, F, h]
-    · change (0 : ℝ) = cost h (deficit t F 0) (0 / 2) 2
-      norm_num [cost, deficit, hm, Fin.sum_univ_three, F, h]
+    refine ⟨0, 2, by norm_num, hAbove, Or.inr hAtLeast, ?_⟩
+    change (0 : ℝ) = cost h (deficit t F 0) (0 / 2) 2
+    norm_num [cost, deficit, hm, Fin.sum_univ_three, F, h]
   linarith
 
 def family : Registration arena (type_of% @exists_primal_cutoff_dual) where
