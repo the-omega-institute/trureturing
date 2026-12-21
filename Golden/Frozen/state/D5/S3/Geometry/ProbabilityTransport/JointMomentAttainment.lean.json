@@ -1,0 +1,1 @@
+{"statement_id":"sha256:511ad9bbe142ae306002466c4914f13a2dc2b422b8b58e63c3e15502623041b5","declarations":[{"declaration_name_key":"ns(ns(ns(n0,13:CostTransport),21:JointMomentAttainment),25:pairing_eq_budget_mul_iff)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
