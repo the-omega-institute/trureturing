@@ -7,20 +7,16 @@
    digest: Cap tails determine defect signs and endpoint secants determine optimal slopes. -/
 
 import D5.S3.Geometry.ProbabilityTransport.JointCappedCompactDual
+import D5.S3.Geometry.ProbabilityTransport.JointCappedMeasureCutoff
 import Mathlib.Tactic.GCongr
 
 open MeasureTheory Set CostTransport.JointCappedCompactDual
+open CostTransport.JointCappedMeasureCutoff (supported_integrable)
 open scoped ENNReal NNReal
 
 set_option autoImplicit false
 
 namespace CostTransport.JointCappedEndpointSlope
-
-private theorem supported_integrable {K : Set ℝ} (hK : IsCompact K) {f : ℝ → ℝ}
-    (hf : ContinuousOn f K) {μ : Measure ℝ} [IsFiniteMeasure μ]
-    (supp : ∀ᵐ t ∂μ, t ∈ K) : Integrable f μ := by
-  have hi := hf.integrableOn_compact (μ := μ) hK
-  rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem supp] at hi
 
 private theorem exists_cap_pair {K : Set ℝ} {C : FiniteMeasure ℝ} {rho x : ℝ}
     (rho_pos : 0 < rho) (hx : x ∈ K) :
@@ -76,7 +72,7 @@ private theorem support_readout_sign {K : Set ℝ} (hK : IsCompact K)
     (maxZ : IsMaxOn g K z) :
     (∃ P N : FiniteMeasure ℝ, Feasible K C rho P N ∧ 0 < readoutDifference g P N) ↔
       0 < (C : Measure ℝ) {t | g t < g z} := by
-  have cap_int : Integrable g (C : Measure ℝ) := supported_integrable hK hg suppC
+  have cap_int : Integrable g (C : Measure ℝ) := supported_integrable hK hg C suppC
   constructor
   · rintro ⟨P, N, ⟨P_supp, N_le, hmass, _⟩, hdef⟩
     by_contra! hnull
@@ -96,7 +92,7 @@ private theorem support_readout_sign {K : Set ℝ} (hK : IsCompact K)
     have P_integral : (∫ t, g t ∂(P : Measure ℝ)) ≤ (P.mass : ℝ) * g z := by
       change _ ≤ (P : Measure ℝ).real univ * g z
       simpa only [integral_const, smul_eq_mul] using
-        integral_mono_ae (supported_integrable hK hg P_supp)
+        integral_mono_ae (supported_integrable hK hg P P_supp)
           (integrable_const (g z)) (P_supp.mono (fun _ ht => maxZ ht))
     rw [hmass] at P_integral
     unfold readoutDifference at hdef
@@ -209,7 +205,7 @@ private theorem endpoint_zero {K : Set ℝ} (hK : IsCompact K) {C : FiniteMeasur
     rw [p_mass, ← n_moment]
     exact sub_eq_zero.mp moment_eq
   have p_time : Integrable (fun t : ℝ => t) (p : Measure ℝ) :=
-    supported_integrable hK continuous_id.continuousOn p_supp
+    supported_integrable hK continuous_id.continuousOn p p_supp
   have p_at : ∀ᵐ t ∂(p : Measure ℝ), t = e := by
     rcases edge with upper | lower
     · have hInt : Integrable (fun t => e - t) (p : Measure ℝ) := (integrable_const e).sub p_time
@@ -238,9 +234,9 @@ private theorem corrected_payoff {K : Set ℝ} (hK : IsCompact K) {C : FiniteMea
   have corrected (μ : FiniteMeasure ℝ) (hμ : ∀ᵐ t ∂(μ : Measure ℝ), t ∈ K) :
       (∫ t, (F t - b * t) ∂(μ : Measure ℝ)) =
         (∫ t, F t ∂(μ : Measure ℝ)) - b * (∫ t, t ∂(μ : Measure ℝ)) := by
-    have f_int := supported_integrable hK hF hμ
+    have f_int := supported_integrable hK hF μ hμ
     have t_int : Integrable (fun t : ℝ => t) (μ : Measure ℝ) :=
-      supported_integrable hK continuous_id.continuousOn hμ
+      supported_integrable hK continuous_id.continuousOn μ hμ
     exact (integral_sub f_int (t_int.const_mul b)).trans (by rw [integral_const_mul])
   unfold readoutDifference momentDefect
   rw [corrected p hp.1, corrected n n_supp]
