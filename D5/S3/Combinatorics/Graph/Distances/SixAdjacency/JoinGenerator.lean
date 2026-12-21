@@ -20,22 +20,6 @@ open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 
 namespace D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
 
-variable {V : Type*} [DecidableEq V] [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-
-private theorem apex_distinguishers_univ (x : V) :
-    distinguishers (joinOne G) Finset.univ none (some x) =
-      (outside G Finset.univ x).insertNone := by
-  ext z
-  cases z with
-  | none => simp [distinguishers]
-  | some z =>
-    simp only [distinguishers, Finset.mem_filter, Finset.mem_univ, true_and,
-      join_dist_old_apex, join_dist_old, Finset.some_mem_insertNone, outside]
-    by_cases heq : z = x
-    · subst z
-      simp [adjDistance]
-    · by_cases hAdj : G.Adj z x <;> simp [adjDistance, heq, hAdj]
-
 variable {ι β : Type*} [DecidableEq ι] [DecidableEq β] [Fintype ι] [Fintype β]
 variable (blocks : β → Finset (Old ι))
 
@@ -75,20 +59,15 @@ private theorem full_outside_five (blockCard : ∀ b, (blocks b).card = 4) (x : 
 theorem join_univ_generator (blockCard : ∀ b, (blocks b).card = 4)
     (transversal : Transversal blocks) (packing : Packing blocks) :
     Generator (joinOne (base blocks)) 6 Finset.univ := by
-  have huniv : (Finset.univ : Finset (Option (Vertex ι β))) =
-      (Finset.univ : Finset (Vertex ι β)).insertNone := by
-    ext z
-    cases z <;> simp
-  rw [huniv, generator_join_iff]
-  refine ⟨?_, fun x => Nat.succ_le_succ (full_outside_five blocks blockCard x)⟩
-  intro x y hxy
-  exact (old_vertices_generator blocks blockCard transversal packing x y hxy).trans
-    (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _)))
+  rw [univ_option, generator_join_iff]
+  exact ⟨generator_mono _ (Finset.subset_univ _)
+    (old_vertices_generator blocks blockCard transversal packing),
+    fun x => Nat.succ_le_succ (full_outside_five blocks blockCard x)⟩
 
 private theorem uncovered_apex_six (p : Old ι) (h : ∀ b, p ∉ blocks b) :
     (distinguishers (joinOne (base blocks)) Finset.univ none (some (.inl p))).card = 6 := by
-  rw [apex_distinguishers_univ, Finset.card_insertNone, outside_old_uncovered blocks p h,
-    Finset.card_map, copyOutside_five]
+  rw [univ_option, join_distinguishers_new, Finset.card_insertNone,
+    outside_old_uncovered blocks p h, Finset.card_map, copyOutside_five]
 
 private theorem old_vertex_forced (blockCard : ∀ b, (blocks b).card = 4) (p : Old ι)
     {T : Finset (Option (Vertex ι β))} (hT : Generator (joinOne (base blocks)) 6 T) :
@@ -101,7 +80,7 @@ private theorem old_vertex_forced (blockCard : ∀ b, (blocks b).card = 4) (p : 
         (Finset.mem_map.mpr ⟨p, hp, rfl⟩)))
   · have huncovered : ∀ b, p ∉ blocks b := fun b hp => h ⟨b, hp⟩
     refine exact_distinguishers_subset _ (by simp) (uncovered_apex_six blocks p huncovered).le hT ?_
-    rw [apex_distinguishers_univ]
+    rw [univ_option, join_distinguishers_new]
     exact Finset.some_mem_insertNone.mpr
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (base blocks).irrefl⟩)
 
@@ -115,7 +94,7 @@ private theorem apex_forced [Nonempty (Vertex ι β)] (blockCard : ∀ b, (block
   · obtain ⟨p | b⟩ := ‹Nonempty (Vertex ι β)›
     · have huncovered : ∀ b, p ∉ blocks b := fun b _ => h ⟨b⟩
       refine exact_distinguishers_subset _ (by simp) (uncovered_apex_six blocks p huncovered).le hT ?_
-      rw [apex_distinguishers_univ]
+      rw [univ_option, join_distinguishers_new]
       exact Finset.none_mem_insertNone
     · exact (h ⟨b⟩).elim
 

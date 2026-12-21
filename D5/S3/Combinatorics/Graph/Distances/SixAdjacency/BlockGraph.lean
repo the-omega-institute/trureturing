@@ -17,7 +17,6 @@ public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 set_option autoImplicit false
 
 open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
-open D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin (completeJoin)
 
 namespace D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
 
@@ -88,21 +87,6 @@ def basisEmbedding : Old ι ↪ Vertex ι β := ⟨Sum.inl, Sum.inl_injective⟩
 
 variable {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-@[simp] theorem join_dist_old (z x : V) :
-    adjDistance (joinOne G) (some z) (some x) = adjDistance G z x := by
-  simp [adjDistance, joinOne, completeJoin, completeBipartiteGraph]
-
-@[simp] theorem join_dist_apex_old (x : V) :
-    adjDistance (joinOne G) none (some x) = 1 := by
-  simp [adjDistance, joinOne, completeJoin, completeBipartiteGraph]
-
-@[simp] theorem join_dist_old_apex (x : V) :
-    adjDistance (joinOne G) (some x) none = 1 := by
-  simp [adjDistance, joinOne, completeJoin, completeBipartiteGraph]
-
-@[simp] theorem join_dist_apex_apex : adjDistance (joinOne G) none none = 0 := by
-  simp [adjDistance]
-
 theorem exact_distinguishers_subset [Fintype V] {x y : V} (hxy : x ≠ y) {k : ℕ}
     (hcard : (distinguishers G Finset.univ x y).card ≤ k)
     {T : Finset V} (hT : Generator G k T) :
@@ -121,15 +105,9 @@ variable [Fintype ι] [Fintype β]
 private theorem apex_block_exact (b : β) :
     distinguishers (joinOne (base blocks)) Finset.univ none (some (.inr b)) =
       apexBlockDistinguishers blocks b := by
+  rw [univ_option, join_distinguishers_new]
   ext z
-  rcases z with _ | (p | c)
-  · simp [distinguishers, apexBlockDistinguishers]
-  · simp only [distinguishers, Finset.mem_filter, Finset.mem_univ, true_and,
-      join_dist_old_apex, join_dist_old]
-    by_cases hp : p ∈ blocks b <;> simp [apexBlockDistinguishers, basisEmbedding, adjDistance, hp]
-  · simp only [distinguishers, Finset.mem_filter, Finset.mem_univ, true_and,
-      join_dist_old_apex, join_dist_old]
-    by_cases hc : c = b <;> simp [apexBlockDistinguishers, basisEmbedding, adjDistance, hc]
+  rcases z with _ | (p | c) <;> simp [outside, apexBlockDistinguishers, basisEmbedding]
 
 private theorem apex_block_six (blockCard : ∀ b, (blocks b).card = 4) (b : β) :
     (distinguishers (joinOne (base blocks)) Finset.univ none (some (.inr b))).card = 6 := by

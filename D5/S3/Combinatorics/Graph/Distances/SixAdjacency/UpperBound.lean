@@ -130,20 +130,14 @@ private theorem small_outside_count {S C : Finset V} (hS : Generator H 6 S)
     omega
   · omega
 
-private theorem generator_mono {k : ℕ} {S T : Finset V} (hST : S ⊆ T)
-    (hS : Generator H k S) : Generator H k T := by
-  intro x y hxy
-  exact (hS x y hxy).trans (Finset.card_le_card (Finset.filter_subset_filter _ hST))
-
 private theorem feasible_full [Fintype V] {k : ℕ}
     (h : ∃ T, Generator (joinOne H) k T) :
     Generator H k (Finset.univ : Finset V) ∧
       ∀ x, k ≤ (outside H Finset.univ x).card + 1 := by
   obtain ⟨T, hT⟩ := h
-  have hsub : T ⊆ (Finset.univ : Finset V).insertNone := by
-    intro z _
-    cases z <;> simp
-  exact (generator_join_iff H).mp (generator_mono (joinOne H) hsub hT)
+  apply (generator_join_iff H).mp
+  rw [← univ_option]
+  exact generator_mono _ (Finset.subset_univ T) hT
 
 /-- Extend any six-generator and include the apex when the join admits a six-generator. -/
 theorem repair_six_extension [Finite V] {S : Finset V} (hS : Generator H 6 S)
