@@ -14,6 +14,14 @@ triage: anchor
 
 # The EL-labeling question for divisible ordered partitions
 
+## Verified locator
+
+Question 2.8 is in §2 on printed p. 11 and PDF page 11 of arXiv:2506.23355v3.
+The question is “Does the ordered divisible partition poset have an EL-labeling?”
+[Author v3, §2, p. 11](https://arxiv.org/pdf/2506.23355v3#page=11)
+
+## Poset, covers, and prior work
+
 Question 2.8 asks for an EL-labeling of the ordered divisible partition
 poset. Section 2 takes \(d \ge 1\). When \(m=0\) the poset has just the
 bottom element. For positive ground size an element above bottom has
