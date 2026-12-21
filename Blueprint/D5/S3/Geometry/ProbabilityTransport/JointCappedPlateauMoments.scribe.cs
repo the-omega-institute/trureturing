@@ -43,6 +43,22 @@ internal sealed class JointCappedPlateauMomentsDocument : IScribeDocumentDefinit
                     + "At mass zero or full cap mass the interval is a singleton."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("fixed-mass-moment-intersection"),
+                DeclarationHandle.Create(Gid + ".fixed_mass_moment_intersection"),
+                H("Moment matching at a prescribed common mass"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Fix a slope for a continuous readout on a nonempty compact real carrier "
+                    + "with a finite cap carried by it. The prescribed mass lies between the "
+                    + "strict and closed tail masses at a nonnegative cutoff and is at most the "
+                    + "budget. A positive cutoff requires the prescribed mass to equal the budget. "
+                    + "The cutoff certificate gives the greatest corrected payoff. Equal-moment "
+                    + "attainment at the prescribed mass is equivalent to intersection of the "
+                    + "addition interval and the removal interval, including fractional fills "
+                    + "of the cutoff level."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("positive-cutoff-moment-intersection"),
                 DeclarationHandle.Create(Gid + ".positive_cutoff_moment_intersection"),
                 H("Interval criterion for an equal-moment optimizer"),
