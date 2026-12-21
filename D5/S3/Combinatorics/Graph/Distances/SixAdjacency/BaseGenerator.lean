@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
+import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.SymmDiff
 
 /-! # Six-adjacency generation by the old points -/
@@ -64,14 +65,30 @@ omit [DecidableEq ι] [DecidableEq β] [Fintype ι] [Fintype β] in
     q ∈ oldOutside blocks x ↔ ¬ (base blocks).Adj (.inl q) x := by
   cases x <;> simp [oldOutside, mem_copyOutside_iff]
 
-private theorem local_outside_five (p : Point) :
-    (outside basisGraph Finset.univ p).card = 5 := by
-  revert p
-  decide
+/-- Nonneighbors in a grid with adjacency by disagreement in both coordinates
+form a row and column with one common point. -/
+private theorem card_grid_nonneighbors {α γ : Type*} [Fintype α] [Fintype γ]
+    [DecidableEq α] [DecidableEq γ] (p : α × γ) :
+    (Finset.univ.filter fun q : α × γ => ¬ (q.1 ≠ p.1 ∧ q.2 ≠ p.2)).card =
+      Fintype.card α + Fintype.card γ - 1 := by
+  let row := ({p.1} : Finset α) ×ˢ (Finset.univ : Finset γ)
+  let column := (Finset.univ : Finset α) ×ˢ ({p.2} : Finset γ)
+  have hUnion : (Finset.univ.filter fun q : α × γ => ¬ (q.1 ≠ p.1 ∧ q.2 ≠ p.2)) =
+      row ∪ column := by
+    ext q
+    simp only [row, column, Finset.mem_filter, Finset.mem_univ, true_and,
+      Finset.mem_union, Finset.mem_product, Finset.mem_singleton, and_true, not_and_or, not_not]
+  have hInter : row ∩ column = {p} := by
+    ext q
+    simp only [row, column, Finset.mem_inter, Finset.mem_product, Finset.mem_univ,
+      Finset.mem_singleton, true_and, and_true, Prod.ext_iff]
+  rw [hUnion, Finset.card_union, hInter]
+  simp [row, column, Nat.add_comm]
 
 omit [DecidableEq ι] [Fintype ι] in
 theorem copyOutside_five (p : Old ι) : (copyOutside p).card = 5 := by
-  simp [copyOutside, local_outside_five]
+  simp only [copyOutside, Finset.card_map]
+  simpa [outside, basisGraph] using (card_grid_nonneighbors p.2)
 
 omit [DecidableEq β] [Fintype ι] [Fintype β] in
 private theorem copyOutside_inter_block_le_one (transversal : Transversal blocks)
@@ -135,28 +152,6 @@ private theorem same_copy_adjDistance (i : ι) (r p : Point) :
   simp [adjDistance]
 
 omit [Fintype β] in
-private theorem same_copy_six (i : ι) (p q : Point) (hpq : p ≠ q) :
-    6 ≤ (distinguishers (base blocks) oldVertices (.inl (i, p)) (.inl (i, q))).card := by
-  let lift : Point ↪ Vertex ι β := (copyEmbedding i).trans basisEmbedding
-  have hsubset : (distinguishers basisGraph Finset.univ p q).map lift ⊆
-      distinguishers (base blocks) oldVertices (.inl (i, p)) (.inl (i, q)) := by
-    intro z hz
-    obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hz
-    have hmem : lift r ∈ (oldVertices : Finset (Vertex ι β)) :=
-      Finset.mem_map.mpr ⟨(i, r), Finset.mem_univ _, rfl⟩
-    have hd := (Finset.mem_filter.mp hr).2
-    refine Finset.mem_filter.mpr ⟨hmem, ?_⟩
-    change adjDistance (base blocks) (.inl (i, r)) (.inl (i, p)) ≠
-      adjDistance (base blocks) (.inl (i, r)) (.inl (i, q))
-    simpa only [same_copy_adjDistance] using hd
-  have hle := Finset.card_le_card hsubset
-  rw [Finset.card_map] at hle
-  have localGenerator : Generator basisGraph 6 (Finset.univ : Finset Point) := by
-    unfold Generator
-    decide
-  exact (localGenerator p q hpq).trans hle
-
-omit [Fintype β] in
 theorem old_vertices_generator (blockCard : ∀ b, (blocks b).card = 4)
     (transversal : Transversal blocks) (packing : Packing blocks) :
     Generator (base blocks) 6 oldVertices := by
@@ -166,9 +161,25 @@ theorem old_vertices_generator (blockCard : ∀ b, (blocks b).card = 4)
       obtain ⟨j, q⟩ := q
       change i = j at hcopy
       subst j
-      apply same_copy_six
-      intro hpq
-      exact h (by rw [hpq])
+      have hpq : p ≠ q := fun heq => h (by rw [heq])
+      let lift : Point ↪ Vertex ι β := (copyEmbedding i).trans basisEmbedding
+      have hsubset : (distinguishers basisGraph Finset.univ p q).map lift ⊆
+          distinguishers (base blocks) oldVertices (.inl (i, p)) (.inl (i, q)) := by
+        intro z hz
+        obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hz
+        have hmem : lift r ∈ (oldVertices : Finset (Vertex ι β)) :=
+          Finset.mem_map.mpr ⟨(i, r), Finset.mem_univ _, rfl⟩
+        have hd := (Finset.mem_filter.mp hr).2
+        refine Finset.mem_filter.mpr ⟨hmem, ?_⟩
+        change adjDistance (base blocks) (.inl (i, r)) (.inl (i, p)) ≠
+          adjDistance (base blocks) (.inl (i, r)) (.inl (i, q))
+        simpa only [same_copy_adjDistance] using hd
+      have hle := Finset.card_le_card hsubset
+      rw [Finset.card_map] at hle
+      have localGenerator : Generator basisGraph 6 (Finset.univ : Finset Point) := by
+        unfold Generator
+        decide
+      exact (localGenerator p q hpq).trans hle
     · apply six_of_oldOutside
       · simp [oldOutside, copyOutside_five]
       · simp [oldOutside, copyOutside_five]

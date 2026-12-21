@@ -100,7 +100,7 @@ private theorem old_vertex_forced (blockCard : ∀ b, (blocks b).card = 4) (p : 
       (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
         (Finset.mem_map.mpr ⟨p, hp, rfl⟩)))
   · have huncovered : ∀ b, p ∉ blocks b := fun b hp => h ⟨b, hp⟩
-    refine exact_distinguishers_subset _ (by simp) (uncovered_apex_six blocks p huncovered) hT ?_
+    refine exact_distinguishers_subset _ (by simp) (uncovered_apex_six blocks p huncovered).le hT ?_
     rw [apex_distinguishers_univ]
     exact Finset.some_mem_insertNone.mpr
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _, (base blocks).irrefl⟩)
@@ -114,7 +114,7 @@ private theorem apex_forced [Nonempty (Vertex ι β)] (blockCard : ∀ b, (block
     exact apex_block_forces_all blocks blockCard b hT (Finset.mem_insert_self _ _)
   · obtain ⟨p | b⟩ := ‹Nonempty (Vertex ι β)›
     · have huncovered : ∀ b, p ∉ blocks b := fun b _ => h ⟨b⟩
-      refine exact_distinguishers_subset _ (by simp) (uncovered_apex_six blocks p huncovered) hT ?_
+      refine exact_distinguishers_subset _ (by simp) (uncovered_apex_six blocks p huncovered).le hT ?_
       rw [apex_distinguishers_univ]
       exact Finset.none_mem_insertNone
     · exact (h ⟨b⟩).elim

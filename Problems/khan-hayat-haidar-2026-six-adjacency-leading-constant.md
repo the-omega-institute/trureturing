@@ -2,7 +2,7 @@
 slug: khan-hayat-haidar-2026-six-adjacency-leading-constant
 bibkey: khanhayathaidar2026adjacencyjoins
 doi: 10.48550/arXiv.2612.29991
-url: https://arxiv.org/html/2612.29991v1#S9.SSx1
+url: https://arxiv.org/abs/2612.29991v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.Generator

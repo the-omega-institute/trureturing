@@ -103,15 +103,13 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 @[simp] theorem join_dist_apex_apex : adjDistance (joinOne G) none none = 0 := by
   simp [adjDistance]
 
-theorem exact_distinguishers_subset [Fintype V] {x y : V} (hxy : x ≠ y)
-    (hsix : (distinguishers G Finset.univ x y).card = 6)
-    {T : Finset V} (hT : Generator G 6 T) :
+theorem exact_distinguishers_subset [Fintype V] {x y : V} (hxy : x ≠ y) {k : ℕ}
+    (hcard : (distinguishers G Finset.univ x y).card ≤ k)
+    {T : Finset V} (hT : Generator G k T) :
     distinguishers G Finset.univ x y ⊆ T := by
   have hsub : distinguishers G T x y ⊆ distinguishers G Finset.univ x y :=
     Finset.filter_subset_filter _ (Finset.subset_univ _)
-  have hle := hT x y hxy
-  rw [← hsix] at hle
-  rw [← Finset.eq_of_subset_of_card_le hsub hle]
+  rw [← Finset.eq_of_subset_of_card_le hsub (hcard.trans (hT x y hxy))]
   exact Finset.filter_subset _ _
 
 def apexBlockDistinguishers (b : β) : Finset (Option (Vertex ι β)) :=
@@ -145,7 +143,7 @@ theorem apex_block_forces_all (blockCard : ∀ b, (blocks b).card = 4) (b : β)
     (hT : Generator (joinOne (base blocks)) 6 T) :
     apexBlockDistinguishers blocks b ⊆ T := by
   rw [← apex_block_exact]
-  exact exact_distinguishers_subset _ (by simp) (apex_block_six blocks blockCard b) hT
+  exact exact_distinguishers_subset _ (by simp) (apex_block_six blocks blockCard b).le hT
 
 theorem apex_block_forces_block (blockCard : ∀ b, (blocks b).card = 4) (b : β)
     {T : Finset (Option (Vertex ι β))}

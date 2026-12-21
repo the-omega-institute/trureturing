@@ -58,8 +58,9 @@ internal sealed class ExtremalExcessDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "Use nine times the integer part of the budget divided by nine as the number of old points. "
-                    + "The block packing gives the quadratic term at depth d. Removing blocks that repeat a copy "
-                    + "and rounding the number of old points cost only linear terms."))),
+                    + "At depth d, the recursive packing covers all but a bounded fraction of the pairs and a linear error. "
+                    + "Remove blocks that repeat a copy. For each retained block, the tight apex pair forces its "
+                    + "block vertex into every join generator. The retained block count gives the excess lower bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("six-adjacency-sharp-coefficient"),
@@ -72,7 +73,8 @@ internal sealed class ExtremalExcessDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "For any positive error, fix the packing depth so that its deficit in the quadratic coefficient "
                     + "is smaller than half the error. For that depth, division by the square of the budget "
-                    + "makes the linear errors tend to zero."))),
+                    + "makes the linear errors in the finite lower and upper bounds tend to zero. "
+                    + "This gives the leading constant at multiplicity six in the authors' section 9 question."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("khan-hayat-haidar-2026-six-adjacency-leading-constant"),

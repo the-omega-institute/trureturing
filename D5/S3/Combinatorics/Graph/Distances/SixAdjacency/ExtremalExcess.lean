@@ -19,7 +19,15 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # The sharp quadratic coefficient of six-adjacency excess -/
+/-! # The sharp quadratic coefficient of six-adjacency excess
+
+admission_basis: escape-witness. The limit consumes `E6_lower` at a depth
+chosen for the desired accuracy. Its graph witness retains the transverse
+blocks of `depthPackingOn`. `keptOldPacking_finite_bound` counts those blocks,
+and `adim_excess_lower_bound` uses the tight apex pairs to force them into
+every join generator. The deficit in the quadratic coefficient tends to zero
+with depth, while the linear loss is controlled by increasing the budget.
+-/
 
 @[expose] public section
 

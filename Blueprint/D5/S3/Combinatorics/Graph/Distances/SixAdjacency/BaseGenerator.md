@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/SixAdjacency/BaseGenerator.
 
 *Commentary.*
 
-Suppose each block has four points, meets each copy at most once and shares at most one point with any other block. The old points form a six-adjacency generator. Pairs within one copy already have six local distinguishers. For other pairs, the symmetric difference of their old nonneighbor sets gives at least six distinguishers.
+Suppose each block has four points, meets each copy at most once and shares at most one point with any other block. The old points form a six-adjacency generator. Pairs within one copy already have six local distinguishers. The old nonneighbors of a grid point form its row and column, counted with their common point only once. For other pairs, the symmetric difference of their old nonneighbor sets gives at least six distinguishers.
 
 ## References
 
