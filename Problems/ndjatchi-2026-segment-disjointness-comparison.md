@@ -36,8 +36,8 @@ configurations to contain every host vertex.
 | Source clause | Lean counterpart |
 | --- | --- |
 | Five distinct planar points, no three collinear | Injective maps from `Fin 5` into ℝ × ℝ and noncollinearity of each triple. |
-| All closed segments spanned by the points | Ten vertices indexed by increasing unordered endpoint pairs; injectivity and range equality of `closedSegment`. |
-| Disjointness graph | `segmentGraph` uses set disjointness of closed segments; both realized graphs are connected. |
+| All closed segments spanned by the points | `GeometricSegment p` is the subtype of actual real closed segments joining distinct points of `p`. |
+| Disjointness graph | `geometricSegmentGraph p` has these segments as vertices and uses set disjointness for adjacency. Both realized graphs are connected. |
 | Source-graph shortest path | `Sees G S u v` uses a walk of length `G.dist u v` whose occupied support vertices are endpoints. Such a minimum-length walk is a path. |
 | Mutual, outer and dual visibility | Both endpoints occupied, at least one occupied, or both in the same occupancy class, respectively. |
 | Ordinary mobility | `Mobile` uses a finite sequence of visible sets linked by `Slide`, replacing an occupied vertex by a vacant adjacent vertex, with union equal to the vertex universe. |
@@ -51,7 +51,7 @@ robot trajectories and is a separate question.
 Use points ordered as
 $A=((0,0),(1,1),(2,4),(3,9),(4,16))$ and
 $B=((0,0),(0,3),(1,1),(1,2),(3,1))$.
-Label the segments by the lexicographic pairs
+For the finite certificate, label the segments by the lexicographic pairs
 $01,02,03,04,12,13,14,23,24,34$, numbered 0 through 9.
 Orientation and intersection certificates identify the actual closed-segment
 adjacencies. The host distances and shortest-path certificates retain all
@@ -70,7 +70,10 @@ $0\to7$, $2\to8$, $3\to4$, $7\to6$, $9\to1$, $1\to5$.
 The seven configurations are mutual-visibility sets, all slides use actual
 host edges, and their union is all ten vertices. Exhausting the 1024
 occupancy subsets excludes outer and dual sets of size at least four.
-The mask certificates transfer to finite sets and actual graph geodesics.
+The finite mask certificates first describe the indexed graph. `GeometricSegmentIso`
+uses the bijective enumeration to identify that graph with
+`geometricSegmentGraph`, and `VisibilityIsoTransfer` carries the visibility
+predicates, witness sizes and universal bounds across the isomorphism.
 
 ## Falsifier
 
@@ -82,13 +85,15 @@ invalidate the corresponding comparison.
 
 ## Evidence
 
-The proposed endpoint
+The formal endpoint
 `D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison.result`
-asserts existence of the two injective point maps with no collinear triples,
-bijective segment indexing and connected segment graphs. Its two witness
-clauses supply sizes five and four and the strict universal bounds on
-the opposing predicates. The geometry, walk bridge and finite certificates
-are in the endpoint's supporting Lean modules.
+asserts existence of two injective point maps with no collinear triples and
+connected graphs `geometricSegmentGraph A` and `geometricSegmentGraph B`.
+Its witness and bound clauses quantify over finite subsets of the
+corresponding actual closed-segment subtypes. The witnesses have sizes five
+and four, with strict universal bounds on the opposing predicates. The
+geometry, walk bridge and finite certificates are in the endpoint's
+supporting Lean modules.
 Independent enumeration of all 1024 occupied subsets per graph, using
 shortest-path distances and connected components of the legal slide graph,
 gives the following finite checks. On $D(B)$ the empty set is the only
@@ -99,7 +104,7 @@ dual set.
 | A | 4 | 5 | 5 |
 | B | 4 | 3 | 0 |
 
-The endpoint needs only the opposing strict bounds, hence the exact maxima
+The formal result needs only the opposing strict bounds, hence the exact maxima
 in this table are computational corroboration.
 [Lean source](../D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison.lean) ·
 [Source note](../Library/GraphInvariants/ndjatchi2026mobilevisibility.md) ·
@@ -107,7 +112,7 @@ in this table are computational corroboration.
 
 ## Triage
 
-The endpoint gives
+The formal result gives
 $\mathrm{Mob}_\mu(D(A))\le4<5\le\mu_o(D(A)),\mu_d(D(A))$
 and
 $\mu_o(D(B)),\mu_d(D(B))\le3<4\le\mathrm{Mob}_\mu(D(B))$.
@@ -120,5 +125,5 @@ certificate is evidence for ordinary mobility.
 ## ASSUMED-UNVERIFIED
 
 Publication priority outside the primary source and checked repository
-material remains unverified. The source-level endpoint and resolution claim
+material remains unverified. The source-level resolution claim
 are prepared for canonical verification and publication.

@@ -7,6 +7,8 @@
    digest: Mobile visibility is incomparable with outer and dual visibility on five-point segment disjointness graphs. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.SegmentDisjointnessComparison.VisibilityWalkBridge
+import D5.S3.Combinatorics.Graph.MutualVisibility.SegmentDisjointnessComparison.GeometricSegmentIso
+import D5.S3.Combinatorics.Graph.MutualVisibility.SegmentDisjointnessComparison.VisibilityIsoTransfer
 import Mathlib.Data.List.Chain
 import Batteries.Tactic.OpenPrivate
 
@@ -229,7 +231,7 @@ end Transfer
 directions. A static witness of size five beats every mobile set in the
 first graph, and a mobile witness of size four beats every outer or dual
 set in the second graph. -/
-theorem result :
+private theorem indexedResult :
     ∃ A B : PointIndex → RPoint,
       (∀ p, p = A ∨ p = B →
         Function.Injective p ∧
@@ -274,5 +276,63 @@ theorem result :
     · intro T hT
       obtain ⟨n, rfl⟩ := occupiedVertices_surjective T
       simpa only [card_occupiedVertices] using hd n ((dual_iff hB (hmem n)).mpr hT)
+
+open VisibilityIsoTransfer (mapSet)
+open private VisibilityIsoTransfer.card_mapSet VisibilityIsoTransfer.forall_card_lt_map
+  VisibilityIsoTransfer.cover_iff VisibilityIsoTransfer.outer_iff
+  VisibilityIsoTransfer.dual_iff VisibilityIsoTransfer.mobile_iff
+  from D5.S3.Combinatorics.Graph.MutualVisibility.SegmentDisjointnessComparison.VisibilityIsoTransfer
+open scoped Classical
+
+private theorem indexedMobile_iff (G : SimpleGraph Vertex) (S : Finset Vertex) :
+    Mobile G S ↔ VisibilityIsoTransfer.Mobile G S := by
+  unfold Mobile VisibilityIsoTransfer.Mobile
+  apply exists_congr
+  intro tail
+  rw [VisibilityIsoTransfer.cover_iff]
+  rfl
+
+/-- Both strict comparisons hold on graphs whose vertices are the actual closed
+segments of the corresponding five-point configuration. -/
+theorem result :
+    ∃ A B : PointIndex → RPoint,
+      (∀ p, p = A ∨ p = B →
+        Function.Injective p ∧
+        (∀ i j k, i ≠ j → i ≠ k → j ≠ k →
+          ¬ Collinear ℝ ({p i, p j, p k} : Set RPoint)) ∧
+        (geometricSegmentGraph p).Connected) ∧
+      (∃ S : Finset (VisibilitySourceBridge.GeometricSegment A), S.card = 5 ∧
+        VisibilityIsoTransfer.Outer (geometricSegmentGraph A) S ∧
+        VisibilityIsoTransfer.Dual (geometricSegmentGraph A) S ∧
+        ∀ T : Finset (VisibilitySourceBridge.GeometricSegment A),
+          VisibilityIsoTransfer.Mobile (geometricSegmentGraph A) T → T.card < S.card) ∧
+      (∃ S : Finset (VisibilitySourceBridge.GeometricSegment B), S.card = 4 ∧
+        VisibilityIsoTransfer.Mobile (geometricSegmentGraph B) S ∧
+        (∀ T : Finset (VisibilitySourceBridge.GeometricSegment B),
+          VisibilityIsoTransfer.Outer (geometricSegmentGraph B) T → T.card < S.card) ∧
+        (∀ T : Finset (VisibilitySourceBridge.GeometricSegment B),
+          VisibilityIsoTransfer.Dual (geometricSegmentGraph B) T → T.card < S.card)) := by
+  obtain ⟨A, B, hgeometry, hstatic, hmobile⟩ := indexedResult
+  have iso (p : PointIndex → RPoint) (hp : p = A ∨ p = B) :
+      segmentGraph p ≃g geometricSegmentGraph p :=
+    VisibilitySourceBridge.geometricSegmentIso p (hgeometry p hp).2.2.1
+      (hgeometry p hp).2.2.2.1
+  let eA := iso A (.inl rfl)
+  let eB := iso B (.inr rfl)
+  refine ⟨A, B, ?_, ?_, ?_⟩
+  · intro p hp
+    obtain ⟨hinj, hcol, _, _, hconn⟩ := hgeometry p hp
+    exact ⟨hinj, hcol, (iso p hp).connected_iff.mp hconn⟩
+  · obtain ⟨S, hcard, houter, hdual, hbound⟩ := hstatic
+    refine ⟨mapSet eA S, (VisibilityIsoTransfer.card_mapSet eA S).trans hcard,
+      (VisibilityIsoTransfer.outer_iff eA S).mpr houter,
+      (VisibilityIsoTransfer.dual_iff eA S).mpr hdual, ?_⟩
+    exact (VisibilityIsoTransfer.forall_card_lt_map eA (fun T =>
+      (VisibilityIsoTransfer.mobile_iff eA T).trans (indexedMobile_iff _ T).symm) S).mpr hbound
+  · obtain ⟨S, hcard, hmob, houter, hdual⟩ := hmobile
+    exact ⟨mapSet eB S, (VisibilityIsoTransfer.card_mapSet eB S).trans hcard,
+      (VisibilityIsoTransfer.mobile_iff eB S).mpr ((indexedMobile_iff _ S).mp hmob),
+      (VisibilityIsoTransfer.forall_card_lt_map eB (VisibilityIsoTransfer.outer_iff eB) S).mpr houter,
+      (VisibilityIsoTransfer.forall_card_lt_map eB (VisibilityIsoTransfer.dual_iff eB) S).mpr hdual⟩
 
 end D5.S3.Combinatorics.Graph.MutualVisibility.SegmentDisjointnessComparison

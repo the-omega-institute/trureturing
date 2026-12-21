@@ -20,15 +20,16 @@ internal sealed class SegmentDisjointnessComparisonDocument : IScribeDocumentDef
                 Blocks(
                     Paragraph(Text(
                         "Section 8(4) of the source asks how mobile visibility compares with the dual and outer variants. "
-                        + "Each graph vertex represents an unordered pair of distinct points and its closed segment. Two vertices are adjacent exactly when their segments are disjoint. "
-                        + "Both point configurations are in general position, the segment indexing is bijective, and both graphs are connected.")),
+                        + "The theorem uses geometricSegmentGraph on the subtype of actual real closed segments joining distinct points. Two vertices are adjacent exactly when their segments are disjoint. "
+                        + "Both point configurations are in general position and both graphs are connected.")),
                     Paragraph(Text(
                         "Visibility of a pair requires an original-host shortest path whose internal vertices lie outside the occupied set. "
                         + "Mutual visibility requires both endpoints occupied, outer visibility requires at least one occupied, and dual visibility requires endpoints in the same occupancy class. "
                         + "A mobile set additionally admits a sequence of single-token slides along host edges through mutual-visibility states whose union covers the host.")),
                     Paragraph(Text(
                         "Take A = ((0,0),(1,1),(2,4),(3,9),(4,16)) and B = ((0,0),(0,3),(1,1),(1,2),(3,1)). "
-                        + "Index the ten segments lexicographically by their endpoint pairs. On A the unique mutual-visibility set of size at least five is both outer and dual, and it has no legal slide to a distinct visible set. "
+                        + "For the finite certificates, index the ten segments lexicographically by their endpoint pairs. This bijection gives the graph isomorphism that transfers the certificate comparisons to the actual closed-segment graphs. "
+                        + "On A the unique mutual-visibility set of size at least five is both outer and dual, and it has no legal slide to a distinct visible set. "
                         + "Every mobile set has size at most four, while this static witness has size five.")),
                     Paragraph(Text(
                         "On B the four occupied segments numbered 0, 2, 3 and 9 admit slides from 0 to 7, 2 to 8, 3 to 4, 7 to 6, 9 to 1 and 1 to 5. "

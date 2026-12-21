@@ -18,10 +18,11 @@ The source is arXiv:2612.29284v1, p. 19, §8(4).
 
 > For small n, Mobµ and µt are incomparable on disjointness graphs. It would be interesting to compare Mobµ with µd and µo as well, and to study the completely mobile version of the problem [15], in which every robot must visit every vertex. In our strategies only one or two robots move, so they give no information on that parameter.
 
-The source defines the graph $D(P)$ of closed segments joining distinct
-points of a planar point set $P$ in general position. Two segments are
-adjacent precisely when their intersection is empty, including at their
-endpoints. Each unordered endpoint pair identifies a graph vertex.
+The source defines the graph $D(P)$ whose vertices are the actual closed
+segments joining distinct points of a planar point set $P$ in general
+position. Two segments are adjacent precisely when their intersection is
+empty, including at their endpoints. For the finite certificate, each
+unordered endpoint pair supplies an index for one such segment.
 
 For a set $S$ of occupied vertices, visibility of two distinct endpoints
 requires some shortest path in $D(P)$ with all internal vertices outside
@@ -40,6 +41,9 @@ bounds the differences for sufficiently large point sets.
 The five-point comparison in
 `D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison.result`
 addresses both strict directions for each of outer and dual visibility.
+The theorem uses `geometricSegmentGraph` on the subtype of actual real
+closed segments. The bijective enumeration by endpoint pairs connects the
+finite certificate to these graphs by graph isomorphism.
 It uses the ordered point sets
 $A=((0,0),(1,1),(2,4),(3,9),(4,16))$ and
 $B=((0,0),(0,3),(1,1),(1,2),(3,1))$. On $D(A)$ a simultaneous outer
