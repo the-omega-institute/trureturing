@@ -33,6 +33,14 @@ internal sealed class VioletJaegerActivitiesDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Each actual incidence has a unique emerald endpoint. The edges with a given emerald label are precisely the incidence set of that vertex in the selected graph."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("violet-jaeger-emerald-cut"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerActivities.forced_incidence_of_emerald_cut"),
+                H("The emerald degree sum forces an incidence across a cut"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Suppose the retaining edge set induces a tree on a vertex set U. A retained incidence with its emerald end inside U and its violet end outside U is the only such incidence in the remaining graph. The sum of emerald degrees over U counts each internal tree edge once and includes the outgoing incidence, giving the number of vertices of U. An acyclic realization that skips the incidence has at most one fewer internal edge than vertices in U. Equality of the emerald degrees therefore forces the incidence."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("violet-jaeger-forced-incidence-exchange"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerActivities.reciprocal_transfer_of_forced_incidence"),
                 H("Reciprocal exchange at a forced incidence"),
@@ -40,7 +48,7 @@ internal sealed class VioletJaegerActivitiesDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Suppose one spanning tree skips an incidence and every spanning tree with the retaining tree’s emerald degrees uses that incidence. Splitting off the incidence as a singleton gives reciprocal degree transfers with a distinct emerald vertex. The resulting spanning trees reverse the incidence decisions.")),
-                    Paragraph(Text("Applying this exchange at the first differing tour step requires proving that the two tours determine the same remaining incidence graph, that both representatives survive in it, and that the retaining Bernardi decision forces the incidence within its degree class. [Bernardi process and violet Jaeger trees](https://alco.centre-mersenne.org/item/10.5802/alco.129.pdf)"))),
+                    Paragraph(Text("At the first differing tour step, the emerald cut supplies the forced incidence once both representatives survive in the common remaining incidence graph and the tour order rules out the other outgoing emerald incidences. [Bernardi process and violet Jaeger trees](https://alco.centre-mersenne.org/item/10.5802/alco.129.pdf)"))),
                 DescribeRole.Theorem)),
         []));
 }

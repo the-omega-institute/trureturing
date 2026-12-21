@@ -160,6 +160,98 @@ theorem groupedCount_eq_emeraldDegree [DecidableEq E] {I : Set (E × W)}
     exact and_congr_right fun he => emeraldLabel_eq_iff (hB he) fallback a
   simp only [groupedCount, emeraldDegree, ← heq, Set.ncard_coe_finset]
 
+/-- If the retaining edges induce a tree on a vertex set, their emerald degree sum
+there counts the internal tree edges and the unique outgoing emerald incidence.
+An acyclic realization with the same degrees must therefore retain that incidence. -/
+theorem forced_incidence_of_emerald_cut [Finite E] [Finite W] {R : Set (E × W)}
+    {K C : Finset (Sym2 (E ⊕ W))}
+    (hK : (K : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph R).edgeSet)
+    (hC : (C : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph R).edgeSet)
+    (hCacyclic : (fromEdgeSet (C : Set (Sym2 (E ⊕ W)))).IsAcyclic)
+    {U : Set (E ⊕ W)} {g : E} {v : W}
+    (hg : Sum.inl g ∈ U) (hv : Sum.inr v ∉ U)
+    (hcut : ∀ ⦃e w⦄, (e, w) ∈ R → Sum.inl e ∈ U → Sum.inr w ∉ U →
+      s(Sum.inl e, Sum.inr w) = s(Sum.inl g, Sum.inr v))
+    (hKU : ((fromEdgeSet (K : Set (Sym2 (E ⊕ W)))).induce U).IsTree)
+    (hsK : s(Sum.inl g, Sum.inr v) ∈ K)
+    (hdeg : emeraldDegree C = emeraldDegree K) :
+    s(Sum.inl g, Sum.inr v) ∈ C := by
+  classical
+  let : Fintype E := Fintype.ofFinite E
+  let : Fintype W := Fintype.ofFinite W
+  have : Nonempty U := ⟨⟨Sum.inl g, hg⟩⟩
+  let pivot : Sym2 (E ⊕ W) := s(Sum.inl g, Sum.inr v)
+  let labels := Finset.univ.filter (fun e : E => Sum.inl e ∈ U)
+  let counted (B : Finset (Sym2 (E ⊕ W))) := B.filter (fun a => emeraldLabel g a ∈ labels)
+  let internal (B : Finset (Sym2 (E ⊕ W))) := B ∩ U.toFinset.sym2
+  have count_eq_sum {B : Finset (Sym2 (E ⊕ W))}
+      (hB : (B : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph R).edgeSet) :
+      ((counted B).card : ℤ) = ∑ e ∈ labels, emeraldDegree B e := by
+    rw [← groupedCount_eq_emeraldDegree g hB]
+    simp only [groupedCount, counted]
+    exact_mod_cast (Finset.sum_card_fiberwise_eq_card_filter B labels (emeraldLabel g)).symm
+  have counted_eq {B : Finset (Sym2 (E ⊕ W))}
+      (hB : (B : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph R).edgeSet) :
+      counted B = internal B ∪ (B ∩ {pivot}) := by
+    ext a
+    simp only [counted, internal, labels, Finset.mem_filter, Finset.mem_univ, true_and,
+      Finset.mem_union, Finset.mem_inter, Finset.mem_singleton, ← and_or_left]
+    refine and_congr_right fun ha => ?_
+    have endpoints : ∃ e w, (e, w) ∈ R ∧ a = s(Sum.inl e, Sum.inr w) := by
+      have hR := hB ha
+      induction a using Sym2.ind with
+      | h x y =>
+        rw [mem_edgeSet] at hR
+        rcases x with e | w <;> rcases y with f | v
+        · exact False.elim hR
+        · exact ⟨e, v, hR, rfl⟩
+        · exact ⟨f, w, hR, Sym2.eq_swap⟩
+        · exact False.elim hR
+    obtain ⟨e, w, hew, rfl⟩ := endpoints
+    change Sum.inl e ∈ U ↔ s(Sum.inl e, Sum.inr w) ∈ U.toFinset.sym2 ∨ _ = pivot
+    rw [Finset.mk_mem_sym2_iff, Set.mem_toFinset, Set.mem_toFinset]
+    constructor
+    · intro he
+      by_cases hw : Sum.inr w ∈ U
+      · exact Or.inl ⟨he, hw⟩
+      · exact Or.inr (hcut hew he hw)
+    · rintro (⟨he, _⟩ | hp)
+      · exact he
+      · change Sum.inl (emeraldLabel g s(Sum.inl e, Sum.inr w)) ∈ U
+        rw [hp]
+        exact hg
+  have internal_card {B : Finset (Sym2 (E ⊕ W))}
+      (hB : (B : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph R).edgeSet) :
+      (internal B).card = ((fromEdgeSet (B : Set (Sym2 (E ⊕ W)))).induce U).edgeFinset.card := by
+    let G := fromEdgeSet (B : Set (Sym2 (E ⊕ W)))
+    have hEdges : @edgeFinset _ G (fintypeEdgeSet G) = B := by
+      apply Finset.coe_injective
+      rw [coe_edgeFinset, selected_edgeSet hB]
+    have hMap := congrArg Finset.card (map_edgeFinset_induce (s := U) (G := G))
+    rw [Finset.card_map, hEdges] at hMap
+    exact hMap.symm
+  by_contra hsC
+  have hKcount : (counted K).card = (internal K).card + 1 := by
+    have hinter : K ∩ {pivot} = {pivot} := Finset.inter_eq_right.mpr (by simpa using hsK)
+    have hp : pivot ∉ internal K := by
+      simp [internal, pivot, hv]
+    rw [counted_eq hK, hinter, Finset.union_singleton, Finset.card_insert_of_notMem hp]
+  have hCcount : counted C = internal C := by
+    have hinter : C ∩ {pivot} = ∅ := by simp [pivot, hsC]
+    rw [counted_eq hC, hinter, Finset.union_empty]
+  have hEqInt : ((counted C).card : ℤ) = (counted K).card := by
+    rw [count_eq_sum hC, count_eq_sum hK, hdeg]
+  have hEq : (counted C).card = (counted K).card := by exact_mod_cast hEqInt
+  have hKsize := hKU.card_edgeFinset
+  obtain ⟨T, hCT, _, hT⟩ := (connected_top (V := U)).exists_isTree_le_of_le_of_isAcyclic
+    le_top (hCacyclic.induce U)
+  have hCsize := Finset.card_mono (edgeFinset_mono hCT)
+  have hTsize := hT.card_edgeFinset
+  rw [hCcount, hKcount, internal_card hC, internal_card hK] at hEq
+  omega
+
+#print axioms forced_incidence_of_emerald_cut
+
 /-- The first differing incidence permits reciprocal emerald-degree transfers when
 every spanning realization of the retaining degrees in the remaining graph uses it. -/
 theorem reciprocal_transfer_of_forced_incidence [Finite E] [Finite W] [DecidableEq E] {I : Set (E × W)}
