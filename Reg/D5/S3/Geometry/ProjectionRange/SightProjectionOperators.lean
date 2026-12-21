@@ -16,15 +16,14 @@ namespace Reg.D5.S3.Geometry.ProjectionRange.SightProjectionOperators
 open _root_.SightProjectionOperators (longitudinal sightline_split)
 universe u v
 
-abbrev Parameters := Σ I : Type u, Σ K : Type v, Σ _ : Fintype I, Σ _ : DecidableEq I, Field K
+abbrev Parameters := Σ I : Type u, Σ K : Type v, Σ _ : Fintype I, Field K
 
 namespace Parameters
 abbrev I (p : Parameters.{u, v}) : Type u := p.1
 abbrev K (p : Parameters.{u, v}) : Type v := p.2.1
 abbrev finiteIndex (p : Parameters.{u, v}) : Fintype p.I := p.2.2.1
-abbrev decidableIndex (p : Parameters.{u, v}) : DecidableEq p.I := p.2.2.2.1
-abbrev scalarField (p : Parameters.{u, v}) : Field p.K := p.2.2.2.2
-attribute [instance] finiteIndex decidableIndex scalarField
+abbrev scalarField (p : Parameters.{u, v}) : Field p.K := p.2.2.2
+attribute [instance] finiteIndex scalarField
 end Parameters
 
 abbrev signature : Signature where
@@ -47,17 +46,20 @@ open scoped Classical in
 abbrev arena : Arena where
   signature := signature.{u, v}
   Law R := ∀ {I : Type u} {K : Type v} [f : Fintype I] [e : DecidableEq I] [k : Field K] (x : I → K),
-    let L := R.readout () ⟨I, K, f, e, k⟩ x
+    let L := R.readout () ⟨I, K, f, k⟩ x
     let P := 1 - L
     let r : ℕ := if SightProjection.squareSum x = 0 then 0 else 1
     (∀ j, P.mulVecLin (SightProjection.basisAxis j) = SightProjection.screenAxis x j) ∧
     Lᵀ = L ∧ Pᵀ = P ∧ L * L = L ∧ P * P = P ∧ L * P = 0 ∧ P * L = 0 ∧ L + P = 1 ∧
     (SightProjection.squareSum x = 0 → L = 0) ∧
     L.rank = r ∧ P.rank = Fintype.card I - r ∧
-    L.trace = (r : K) ∧ P.trace = (Fintype.card I : K) - (r : K)
+    L.trace = (r : K) ∧ P.trace = (Fintype.card I : K) - (r : K) ∧
+    (SightProjection.squareSum x ≠ 0 →
+      LinearMap.range L.mulVecLin = Submodule.span K {x} ∧
+      LinearMap.ker P.mulVecLin = Submodule.span K {x})
 
 private def sample : Parameters.{u, v} :=
-  ⟨ULift.{u} Unit, ULift.{v} ℚ, inferInstance, inferInstance, inferInstance⟩
+  ⟨ULift.{u} Unit, ULift.{v} ℚ, inferInstance, inferInstance⟩
 
 private def nonzeroSightline : sample.{u, v}.I → sample.{u, v}.K := fun _ => 1
 

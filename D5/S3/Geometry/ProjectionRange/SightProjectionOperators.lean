@@ -131,7 +131,10 @@ theorem sightline_split (v : ι → K) :
     Lᵀ = L ∧ Pᵀ = P ∧ L * L = L ∧ P * P = P ∧ L * P = 0 ∧ P * L = 0 ∧ L + P = 1 ∧
     (SightProjection.squareSum v = 0 → L = 0) ∧
     L.rank = r ∧ P.rank = Fintype.card ι - r ∧
-    L.trace = (r : K) ∧ P.trace = (Fintype.card ι : K) - (r : K) := by
+    L.trace = (r : K) ∧ P.trace = (Fintype.card ι : K) - (r : K) ∧
+    (SightProjection.squareSum v ≠ 0 →
+      LinearMap.range L.mulVecLin = Submodule.span K {v} ∧
+      LinearMap.ker P.mulVecLin = Submodule.span K {v}) := by
   have longSymm : (longitudinal v)ᵀ = longitudinal v := by
     rw [longitudinal, transpose_smul, transpose_vecMulVec]
   have transSymm : (transverse v)ᵀ = transverse v := by
@@ -141,6 +144,13 @@ theorem sightline_split (v : ι → K) :
     sum, longitudinal_zero v, ?_⟩
   by_cases hv : SightProjection.squareSum v = 0
   · simp [longitudinal_zero v hv, hv]
-  · simpa only [ite_eq_right hv, Nat.cast_one, transverse] using nonisotropic_rank_trace v hv
+  · obtain ⟨rankL, rankP, traceL, traceP⟩ := nonisotropic_rank_trace v hv
+    simpa only [ite_eq_right hv, Nat.cast_one, transverse] using
+      (⟨rankL, rankP, traceL, traceP, fun h => ⟨long_range v h, trans_ker v h⟩⟩ :
+        (longitudinal v).rank = 1 ∧ (transverse v).rank = Fintype.card ι - 1 ∧
+        (longitudinal v).trace = 1 ∧ (transverse v).trace = (Fintype.card ι : K) - 1 ∧
+        (SightProjection.squareSum v ≠ 0 →
+          LinearMap.range (longitudinal v).mulVecLin = K ∙ v ∧
+          LinearMap.ker (transverse v).mulVecLin = K ∙ v))
 
 end SightProjectionOperators
