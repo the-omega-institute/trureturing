@@ -52,6 +52,10 @@ $$\lim_{s\to\infty} \frac{E_{7}(s)}{s^{2}} = \frac{1}{20}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.tendsto_source_excess_ratio` (`✓ std3`). ∎
 
+*Resolves.* `Problems/khan-hayat-haidar-2026-seven-adjacency-leading-constant` (proved) by `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.tendsto_source_excess_ratio`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"khan-hayat-haidar-2026-seven-adjacency-leading-constant","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.tendsto_source_excess_ratio","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Murad ul Islam Khan, Sakander Hayat, and Ghulam Haidar (2026). *The k-metric dimension of joins and lexicographic products of graphs*. DOI: [10.48550/arXiv.2612.29991](https://doi.org/10.48550/arXiv.2612.29991). URL: <https://arxiv.org/abs/2612.29991v1>.
