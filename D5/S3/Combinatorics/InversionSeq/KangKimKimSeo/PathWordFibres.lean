@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/InversionSeq/KangKimKimSeo/PathWordFibres
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/kang2026avoiding]
+   anchors: []
    utility: none
    digest: The path to word map preserves the number of south steps and the ranked or unranked endpoint condition. -/
 

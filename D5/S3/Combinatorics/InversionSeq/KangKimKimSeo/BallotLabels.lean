@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/InversionSeq/KangKimKimSeo/BallotLabels
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/kang2026avoiding]
+   anchors: []
    utility: none
    digest: Reflection pairs negative labels with excluded positive labels, and finite cancellation removes a common summand. -/
 

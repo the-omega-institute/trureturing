@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/InversionSeq/KangKimKimSeo/SignedWords
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/kang2026avoiding]
+   anchors: []
    utility: none
    digest: Grouping and the inclusion-exclusion involution compare words with tagged signed labels. -/
 

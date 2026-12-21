@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumeration
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/kang2026avoiding]
+   anchors: []
    utility: none
    digest: Marked avoiding inversion sequences have unsigned binomial labels and the two counts follow by cardinality. -/
 

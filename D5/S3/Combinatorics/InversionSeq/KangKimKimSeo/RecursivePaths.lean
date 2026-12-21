@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/InversionSeq/KangKimKimSeo/RecursivePaths
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/kang2026avoiding]
+   anchors: []
    utility: none
    digest: The three insertion rules give inverse maps between avoiding sequences and source paths. -/
 
