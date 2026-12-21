@@ -5,14 +5,15 @@ year: 2026
 title: Ordered set partition posets
 doi: 10.48550/arXiv.2506.23355
 url: https://arxiv.org/pdf/2506.23355v3#page=9
-claim: "Question 2.5 asks whether either signed exact-descent formula for the ordered and unordered divisible partition Möbius numbers implies the other."
+claim: "Question 2.5 asks whether either signed exact-descent formula for the ordered and unordered divisible partition Möbius numbers implies the other. Question 6.6 asks whether the remainder-one ordered partition poset is shellable."
 strata_touched:
   - D5/S3/Combinatorics/Partitions/SaganSundaramMobiusEquivalence
+  - D5/S3/Combinatorics/Partitions/SaganSundaramShelling/Question66
 license: citation-only
 triage: anchor
 ---
 
-# The two divisible-partition Möbius formulas
+# Ordered set partition posets
 
 ## Verified locator
 
@@ -22,6 +23,8 @@ the other?” The preceding paragraph specifies the same exact descent set
 in lengths $dm$ and $dm-1$. The DOI identifies the arXiv record, and the
 page link selects the exact version. [Author v3, §2, p. 9](https://arxiv.org/pdf/2506.23355v3#page=9) ·
 [arXiv DOI](https://doi.org/10.48550/arXiv.2506.23355)
+
+Question 6.6 is in §6 on printed p. 40, PDF page 40 of the same author version. It asks about shellability of the remainder-one ordered-partition poset. [Author v3, §6, p. 40](https://arxiv.org/pdf/2506.23355v3#page=40)
 
 ## Formula sources and sign
 
@@ -99,3 +102,26 @@ probe remain unverified. [Question 2.5](https://arxiv.org/pdf/2506.23355v3#page=
 [OpenAlex citation query](https://api.openalex.org/works?filter=cites:W4416513680) ·
 [Rossi, §8](https://arxiv.org/abs/2611.25741) ·
 [Preregistration #44122](https://github.com/the-omega-institute/trureturing/issues/44122)
+
+## Remainder-one ordered partitions and Question 6.6
+
+Section 6 defines the poset on printed p. 32 by adjoining a fresh bottom
+below the ordered partitions whose block sizes are all congruent to one
+modulo the positive modulus. The order is the restriction of adjacent
+coarsening. Question 6.6 asks “Is $\breve{\Omega}_n^{(d)}$ shellable?”
+on printed p. 40, PDF page 40. Theorem 6.1 gives the one-block top and
+the ranks in the congruent case. Section 2, p. 9, defines the bounded
+order complex by deleting bottom and top and includes the empty face.
+[Definition, p. 32](https://arxiv.org/pdf/2506.23355v3#page=32) ·
+[Question 6.6, p. 40](https://arxiv.org/pdf/2506.23355v3#page=40) ·
+[Order complex, p. 9](https://arxiv.org/pdf/2506.23355v3#page=9)
+
+The example before Question 6.6 shows that applying the same
+unmodified lexicographic order at every level can violate (R1).
+The theorem keeps the lexicographic order of singleton atoms at
+the bottom and uses orders that prioritize the required atoms
+inside upper intervals. When no genuine top exists, the order
+complex uses all nonbottom vertices. Completing the poset by a
+top and then taking the proper part gives exactly those vertices.
+[Question 6.6 and preceding example](https://arxiv.org/pdf/2506.23355v3#page=40) ·
+[Recursive atom orderings](wachs2006poset.md)
