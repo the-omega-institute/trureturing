@@ -80,7 +80,7 @@ jobs:
           sparse-checkout: Golden/Frozen/state
           persist-credentials: false
       - id: exporter
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@377290e5043f82d17c35b33b2a7cd9c45a878707
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@bba1b63abe13de59f7da12cf87ebf11ee3b49260
       - name: Compare the regenerated export with the published bytes
         env:
           EXPORTER: ${{ steps.exporter.outputs.executable }}
@@ -115,9 +115,16 @@ jobs:
       - name: Check out the pinned Truth publisher
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: the-omega-institute/trureturing-tools
-          ref: 0e56e6f036766abb85218fbe74b00b111200ee5e
+          repository: the-omega-institute/trureturing-harness-truth
+          ref: aa18267864e9098cf8c8de1fbc3e2249af15cda8
           path: truth-tools
+          persist-credentials: false
+      - name: Check out the Scribe projects used by the Truth publisher
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: bba1b63abe13de59f7da12cf87ebf11ee3b49260
+          path: truth-tools/scribe
           persist-credentials: false
       - name: Install the pinned Lean closure checker
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
