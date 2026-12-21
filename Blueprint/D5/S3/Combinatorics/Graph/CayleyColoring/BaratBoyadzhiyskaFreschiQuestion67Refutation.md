@@ -90,6 +90,10 @@ $$\neg (\exists C \in \mathbb{R},\; \forall A \in \mathrm{Type},\; [\operatornam
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyColoring/BaratBoyadzhiyskaFreschiQuestion67Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/barat-boyadzhiyska-freschi-2026-cayley-rainbow` (refuted) by `D5/S3/Combinatorics/Graph/CayleyColoring/BaratBoyadzhiyskaFreschiQuestion67Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barat-boyadzhiyska-freschi-2026-cayley-rainbow","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyColoring/BaratBoyadzhiyskaFreschiQuestion67Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* János Barát, Simona Boyadzhiyska and Andrea Freschi (2026). *Rainbow connecting 2-colorings of super-Dirac graphs*. DOI: [10.48550/arXiv.2609.11437](https://doi.org/10.48550/arXiv.2609.11437). URL: <https://arxiv.org/abs/2609.11437v1>.

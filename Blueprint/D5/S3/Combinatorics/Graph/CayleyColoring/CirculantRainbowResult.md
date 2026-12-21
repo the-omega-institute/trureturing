@@ -40,9 +40,9 @@ $$\exists C\in\mathbb{R},\forall n\in\mathbb{N},n>0\implies\forall S\subseteq\op
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyColoring/CirculantRainbowResult.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/barat-boyadzhiyska-freschi-2026-cayley-rainbow` (proved) by `D5/S3/Combinatorics/Graph/CayleyColoring/CirculantRainbowResult.result`.
+*Resolves.* `Problems/barat-boyadzhiyska-freschi-2026-circulant-rainbow` (proved) by `D5/S3/Combinatorics/Graph/CayleyColoring/CirculantRainbowResult.result`.
 
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barat-boyadzhiyska-freschi-2026-cayley-rainbow","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyColoring/CirculantRainbowResult.result","resolution_kind":"proved"} -->
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barat-boyadzhiyska-freschi-2026-circulant-rainbow","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyColoring/CirculantRainbowResult.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

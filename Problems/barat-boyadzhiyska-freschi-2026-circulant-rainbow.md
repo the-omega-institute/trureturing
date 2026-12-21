@@ -22,8 +22,7 @@ page 12, ask:
 This dossier isolates the circulant clause on the fixed presentation of
 \(\mathbb Z/n\mathbb Z\), for every positive \(n\), with an arbitrary
 inverse-closed set of nonzero generators. One real constant \(C\) must work
-when the minimum degree is at least \(n/2+C\). The general finite Cayley
-clause is recorded separately in the [general Cayley dossier](barat-boyadzhiyska-freschi-2026-cayley-rainbow.md).
+when the minimum degree is at least \(n/2+C\).
 [Question 6.7](https://arxiv.org/pdf/2609.11437v1#page=12) ·
 [Library note](../Library/GraphMetrics/baratboyadzhiyskafreschi2026rainbow.md)
 
@@ -85,8 +84,11 @@ No separate connectedness hypothesis is needed.
 
 Tier 1 published question (2026). The circulant alternative has a `Proved`
 resolution for every positive order. The least sufficient constant remains
-open. The independent general Cayley alternative is `Refuted` in the
-[general Cayley dossier](barat-boyadzhiyska-freschi-2026-cayley-rainbow.md).
+open. The finite obstruction recorded in issue #46350 excludes \(C\le1\).
+[Circulant issue](https://github.com/the-omega-institute/trureturing/issues/46350)
+
+The general Cayley alternative has its own `Refuted` resolution.
+[General Cayley dossier](barat-boyadzhiyska-freschi-2026-cayley-rainbow.md)
 
 ## ASSUMED-UNVERIFIED
 
