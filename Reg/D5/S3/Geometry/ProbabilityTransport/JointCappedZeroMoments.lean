@@ -285,5 +285,81 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Singleton
 
+namespace SaturatedMassBounds
+
+private abbrev MassSignature : Signature :=
+  signature Unit (fun _ => ℝ) (fun _ => ℝ → ℝ)
+
+private def actual : Realization MassSignature :=
+  realize MassSignature (fun _ _ B capMass => min B capMass) (fun e => nomatch e)
+
+private def rejected : Realization MassSignature :=
+  realize MassSignature (fun _ _ B capMass => max B capMass) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := MassSignature
+  Law O := ∀ {K : Set ℝ} {F : ℝ → ℝ} {C : FiniteMeasure ℝ}
+    (_ : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B b top : ℝ}
+    (_ : IsMaxOn (fun x => F x - b * x) K top)
+    (_ : (C : Measure ℝ).real {x | 0 < gap F b top x} ≤ B),
+    let m := O.readout () () B (C.mass : ℝ)
+    0 ≤ m ∧ (C : Measure ℝ).real {x | 0 < gap F b top x} ≤ m ∧
+      m ≤ (C : Measure ℝ).real {x | 0 ≤ gap F b top x}
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro law
+  have h := (law (C := 0) (B := 1) (by simp [FiniteMeasure.toMeasure_zero])
+    sample_max (by simp [FiniteMeasure.toMeasure_zero])).2.2
+  norm_num [rejected, realize, FiniteMeasure.toMeasure_zero] at h
+
+private theorem dependence : ObservationalDependence MassSignature actual := by
+  intro role
+  refine ⟨(), 0, 1, fun h => ?_⟩
+  have heq : min (0 : ℝ) 1 = min 1 1 := congrFun h 1
+  norm_num at heq
+
+def family : Registration arena (type_of% @saturated_mass_bounds) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@saturated_mass_bounds, rejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@saturated_mass_bounds) (Realization MassSignature) Unit Unit where
+  unitName := `CostTransport.JointCappedZeroMoments.saturated_mass_bounds.audit
+  realizationName :=
+    `Reg.D5.S3.Geometry.ProbabilityTransport.JointCappedZeroMoments.SaturatedMassBounds.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize MassSignature (fun _ _ B capMass => min B capMass) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.ProbabilityTransport.JointCappedZeroMoments
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "value", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SaturatedMassBounds
+
 end
 end Reg.D5.S3.Geometry.ProbabilityTransport.JointCappedZeroMoments

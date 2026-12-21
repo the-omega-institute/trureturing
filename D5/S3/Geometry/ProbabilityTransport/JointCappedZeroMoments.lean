@@ -81,7 +81,7 @@ private theorem zero_cutoff_contacts {K : Set ℝ} (hK : IsCompact K)
   · rintro ⟨hp, hs⟩
     exact cert.mpr ⟨hp.mono (fun _ hx => hx.2), hs.mono (fun _ hx => hx.2)⟩
 
-private theorem mass_le_budget_cap {K : Set ℝ} {C p n : FiniteMeasure ℝ} {B : ℝ}
+theorem mass_le_budget_cap {K : Set ℝ} {C p n : FiniteMeasure ℝ} {B : ℝ}
     (hpair : Feasible K C (2 * B) p n) :
     (p.mass : ℝ) ≤ min B (C.mass : ℝ) := by
   have hcap : (n : Measure ℝ).real univ ≤ (C : Measure ℝ).real univ :=
@@ -116,7 +116,7 @@ theorem zero_cutoff_common_padding {K : Set ℝ} (hK : IsCompact K)
   exact ⟨P, hP, ⟨hpad, hmoment'', hvalue''⟩, hpm, hnm, ae_mono hP hc.2,
     hcp.1, ae_mono hpad.2.1 suppC, hcp.2⟩
 
-private theorem saturated_mass_bounds {K : Set ℝ} {F : ℝ → ℝ} {C : FiniteMeasure ℝ}
+theorem saturated_mass_bounds {K : Set ℝ} {F : ℝ → ℝ} {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B b top : ℝ}
     (htop : IsMaxOn (fun x => F x - b * x) K top)
     (hstrict : (C : Measure ℝ).real {x | 0 < gap F b top x} ≤ B) :
