@@ -35,7 +35,10 @@ internal sealed class JoinAdjacencyDimensionSevenDocument : IScribeDocumentDefin
             Node("tendsto_source_excess_ratio", "The leading coefficient is one twentieth",
                 StatementSource.FromAuthor(Disp(Equal(Seq(Lim, Underscore,
                     Grp(Seq(S, To, Infty)), Sp, Ratio), C))),
-                "The upper estimate tends to 1/20. For any real threshold below 1/20, first choose a depth whose lower coefficient exceeds the threshold, then take the budget large enough for the remaining error to vanish. The resulting limit answers the leading-constant question in Section 9 for k = 7."))));
+                "The upper estimate tends to 1/20. For any real threshold below 1/20, first choose a depth whose lower coefficient exceeds the threshold, then take the budget large enough for the remaining error to vanish. The resulting limit answers the leading-constant question in Section 9 for k = 7.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("khan-hayat-haidar-2026-seven-adjacency-leading-constant"),
+                    ResolutionKind.Proved)))));
 
     private static Formula FiniteBounds()
     {
@@ -67,8 +70,8 @@ internal sealed class JoinAdjacencyDimensionSevenDocument : IScribeDocumentDefin
             new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("d"), Nat, body));
 
     private static DocumentBlock Node(string name, string title, StatementSource statement,
-        string explanation, DescribeRole role = DescribeRole.Theorem) =>
+        string explanation, DescribeRole role = DescribeRole.Theorem, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("seven-adjacency-" + name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Owner + name), H(title), statement,
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(explanation))), role);
+            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(explanation))), role, resolution);
 }
