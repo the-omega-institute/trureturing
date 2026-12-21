@@ -1,0 +1,13 @@
+# Weighted paths in the rank grid
+
+## Abstract
+
+Path counts and minors of the monotone rank grid.
+
+A path moves upward in a column or crosses one column to the right at an eligible height. A rightward step has the weight of its departure index, and an upward step has weight one. The path sum satisfies the first-departure recurrence, which includes the empty path on a coincident source and sink.
+
+If the landing height weakly increases with departure height, inverted pairs of paths meet. The signed weighted Lindström–Gessel–Viennot theorem gives nonnegative minors by retaining only the identity matching among disjoint families.
+
+## References
+
+- Dependency: [D5/S3/Combinatorics/Poset/UMEL/Shellability](Shellability.md)
