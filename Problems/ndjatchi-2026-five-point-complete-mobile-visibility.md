@@ -20,7 +20,7 @@ Section 8(4), p. 19, asks to study completely mobile visibility, “in which eve
 The frozen comparison result establishes incomparability of ordinary mobile visibility with outer and dual visibility using two five-point configurations. Its ordinary coverage condition requires the union of occupied sets to contain every vertex. Complete mobility additionally requires each fixed label to visit every vertex.
 [Existing comparison](../D5/S3/Combinatorics/Graph/MutualVisibility/SegmentDisjointnessComparison.lean)
 
-## Formal statement
+## Gap
 
 | Source clause | Lean counterpart |
 | --- | --- |
