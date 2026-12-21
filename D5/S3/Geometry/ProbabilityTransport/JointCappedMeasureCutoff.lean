@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace CostTransport.JointCappedMeasureCutoff
 
-private theorem exists_partial_restrict {α : Type*} [MeasurableSpace α]
+theorem exists_partial_restrict {α : Type*} [MeasurableSpace α]
     (C : Measure α) [IsFiniteMeasure C] {s t : Set α}
     (ht : MeasurableSet t) (hst : Disjoint s t) {m : ℝ}
     (lower : C.real s ≤ m) (upper : m ≤ C.real s + C.real t) :
