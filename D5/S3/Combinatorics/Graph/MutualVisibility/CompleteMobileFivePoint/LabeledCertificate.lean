@@ -3,16 +3,19 @@
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:formal-unit-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint/CertificateImport.ofCertificate; instance=D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint/LabeledCertificate.completeA
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint.result; instance=D5/S3/Combinatorics/Graph/MutualVisibility/CompleteMobileFivePoint/LabeledCertificate.completeA
    digest: Kernel-checked labeled traces on the three five-point representative graphs. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.CompleteMobileFivePoint.RepresentativeEdges
+import Batteries.Tactic.OpenPrivate
 
 namespace CompleteMobileCertificate
 
 open CompleteMobileFivePoint (edgesC)
 
 open FivePointVisibility
+open private FivePointVisibility.lowerCheck FivePointVisibility.lower_of_check
+  from D5.S3.Combinatorics.Graph.MutualVisibility.SegmentDisjointnessComparison.VisibilityCertificate
 
 abbrev Edges := List (V × V)
 abbrev Label := Fin 4
@@ -105,27 +108,6 @@ private theorem coverage_of_check {trace : List Config}
   have hi := List.all_eq_true.mp h i (mem_labels i)
   simpa only [List.any_eq_true, beq_iff_eq] using List.all_eq_true.mp hi v (mem_vertices v)
 
-/-- A distance lower bound follows from a zero diagonal and the edge
-inequality at every directed edge and every destination. -/
-private def checkLowerRow (es : Edges) (d : Distances) (u : V) : Bool :=
-  d u u == 0 &&
-    (vertices.all fun w => !edge es u w ||
-      vertices.all fun v => decide (d u v ≤ d w v + 1))
-
-private theorem lower_of_check {es : Edges} {d : Distances}
-    (h : ∀ u, checkLowerRow es d u = true) {u v n p} (walk : Walk es u v n p) :
-    d u v ≤ n := by
-  induction walk with
-  | nil u =>
-    have hd : d u u = 0 := by simpa using (and_true (h u)).1
-    simp [hd]
-  | @cons u w v n p he _ ih =>
-    have hw := List.all_eq_true.mp (and_true (h u)).2 w (mem_vertices w)
-    simp only [he, Bool.not_true, Bool.false_or] at hw
-    have hv : d u v ≤ d w v + 1 := by
-      simpa using List.all_eq_true.mp hw v (mem_vertices v)
-    exact Nat.le_trans hv (Nat.succ_le_succ ih)
-
 private def checkWalk (es : Edges) (u v : V) : Nat → List V → Bool
   | 0, [x] => x == u && u == v
   | n+1, x :: w :: rest => x == u && edge es u w && checkWalk es w v n (w :: rest)
@@ -169,7 +151,7 @@ private def checkVisible (paths : Paths) (s : Config) : Bool :=
   labels.all fun i => labels.all fun j => !decide (i < j) || checkSee paths s i j
 
 private theorem visible_of_check {es : Edges} {d : Distances} {paths : Paths}
-    (lower : ∀ u, checkLowerRow es d u = true)
+    (lower : FivePointVisibility.lowerCheck es d = true)
     (valid : ∀ u, checkPathRow es d paths u = true)
     {s : Config} (h : checkVisible paths s = true) : Visible es s := by
   intro i j hij
@@ -179,13 +161,13 @@ private theorem visible_of_check {es : Edges} {d : Distances} {paths : Paths}
   obtain ⟨p, hp, clear⟩ := List.any_eq_true.mp hj
   have row := List.all_eq_true.mp (valid (s.at i)) (s.at j) (mem_vertices (s.at j))
   refine ⟨d (s.at i) (s.at j), p, walk_of_check (List.all_eq_true.mp row p hp),
-    fun _ _ walk => lower_of_check lower walk, ?_⟩
+    fun _ _ walk => FivePointVisibility.lower_of_check lower walk, ?_⟩
   intro k hki hkj
   simpa [hki, hkj] using List.all_eq_true.mp clear k (mem_labels k)
 
 private theorem certificate {es : Edges} {d : Distances} {paths : Paths}
     {trace : List Config} (start : trace.head? = some launch)
-    (lower : ∀ u, checkLowerRow es d u = true)
+    (lower : FivePointVisibility.lowerCheck es d = true)
     (valid : ∀ u, checkPathRow es d paths u = true)
     (moves : checkMoves es launch trace.tail = true)
     (states : trace.all (fun s => checkDistinct s && checkVisible paths s) = true)
@@ -245,7 +227,7 @@ set_option maxHeartbeats 0 in
 /-- The coordinator trace certifies complete mobility of four labels. -/
 theorem completeA : CompleteTrace edgesA traceA :=
   certificate (d := distA) (paths := pathsA) rfl
-    (rows_of_check (by decide)) (rows_of_check (by decide))
+    (by decide) (rows_of_check (by decide))
     (by decide) (by decide) (by decide)
 
 /-- Full four-label trace from the coordinator replay. -/
@@ -293,7 +275,7 @@ set_option maxHeartbeats 0 in
 /-- The coordinator trace certifies complete mobility of four labels. -/
 theorem completeB : CompleteTrace edgesB traceB :=
   certificate (d := distB) (paths := pathsB) rfl
-    (rows_of_check (by decide)) (rows_of_check (by decide))
+    (by decide) (rows_of_check (by decide))
     (by decide) (by decide) (by decide)
 
 /-- Full four-label trace from the coordinator replay. -/
@@ -345,7 +327,7 @@ set_option maxHeartbeats 0 in
 /-- The coordinator trace certifies complete mobility of four labels. -/
 theorem completeC : CompleteTrace edgesC traceC :=
   certificate (d := distC) (paths := pathsC) rfl
-    (rows_of_check (by decide)) (rows_of_check (by decide))
+    (by decide) (rows_of_check (by decide))
     (by decide) (by decide) (by decide)
 
 end CompleteMobileCertificate
