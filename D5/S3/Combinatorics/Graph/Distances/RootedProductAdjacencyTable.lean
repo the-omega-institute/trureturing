@@ -99,7 +99,7 @@ private theorem different_distance {i j : I} (h : i ≠ j) (z : V i) (x : V j) :
     Bool.and_eq_true, decide_eq_true_eq, different_adj G H r h]
   simp only [and_assoc, and_comm]
 
-private theorem distance_ne_two {W : Type*} [DecidableEq W]
+theorem distance_ne_two {W : Type*} [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (z x : W) :
     adjDistance J z x ≠ 2 ↔ J.Adj z x ∨ z = x := by
   by_cases h : z = x
@@ -305,7 +305,7 @@ private theorem rowCost_le_iff {W : Type*} [Fintype W] [DecidableEq W]
   simp
 
 
-private theorem rowCost_attained {W : Type*} [Fintype W] [DecidableEq W]
+theorem rowCost_attained {W : Type*} [Fintype W] [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} (q : Row k)
     (h : rowCost J root q ≠ ⊤) :
     ∃ S, signature J root k S = q ∧ (S.card : ℕ∞) = rowCost J root q := by
@@ -605,7 +605,7 @@ noncomputable def adjacencyEntry {W : Type*} [DecidableEq W] (J : SimpleGraph W)
     [DecidableRel J.Adj] (k a b : ℕ) : ℕ∞ :=
   ⨅ S : {S : Finset W // Feasible J k a b S}, (S.val.card : ℕ∞)
 
-private theorem adjacencyEntry_le_iff {W : Type*} [DecidableEq W] (J : SimpleGraph W)
+theorem adjacencyEntry_le_iff {W : Type*} [DecidableEq W] (J : SimpleGraph W)
     [DecidableRel J.Adj] (k a b B : ℕ) :
     adjacencyEntry J k a b ≤ (B : ℕ∞) ↔ ∃ S, Feasible J k a b S ∧ S.card ≤ B := by
   constructor

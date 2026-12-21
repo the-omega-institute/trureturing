@@ -30,7 +30,7 @@ namespace D5.S3.Combinatorics.Graph.Distances.SpliceAdjacencyTable
 open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 open D5.S3.Combinatorics.Graph.Distances.RootedProductAdjacencyTable
   (Row cap minimum targets pairs localExternal signature rowCost Feasible adjacencyEntry
-    rootType externalDistance)
+    rootType externalDistance distance_ne_two rowCost_attained adjacencyEntry_le_iff)
 
 variable {I : Type*} {V : I → Type*} (H : ∀ i, SimpleGraph (V i)) (r : ∀ i, V i)
 
@@ -250,12 +250,6 @@ private def closedNonroot (A : ∀ i, Finset (V i)) (i : I) (x : V i) : ℕ :=
 
 private def penalty (e u v : Bool) : ℕ := if e = true ∧ u ≠ v then 1 else 0
 
-private theorem distance_ne_two_iff {W : Type*} [DecidableEq W]
-    (J : SimpleGraph W) [DecidableRel J.Adj] (z x : W) :
-    adjDistance J z x ≠ 2 ↔ J.Adj z x ∨ z = x := by
-  unfold adjDistance
-  split <;> simp_all
-
 omit [Fintype I] [∀ i, Fintype (V i)] in
 private theorem nonroot_distance_to_root (i : I) (z : {v : V i // v ≠ r i}) :
     adjDistance (splice H r) (some ⟨i, z⟩) none =
@@ -428,7 +422,7 @@ private theorem closed_nonroot_count (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) (i : I) (x : {v : V i // v ≠ r i}) :
     ((assemble r e A).filter fun z => (splice H r).Adj z (some ⟨i, x⟩) ∨ z = some ⟨i, x⟩).card =
       localExternal (H i) (r i) (A i) x.val false := by
-  simp only [← distance_ne_two_iff]
+  simp only [← distance_ne_two]
   rw [count_at_factor r e A h i]
   simp only [← vertex_nonroot r i x, local_distance]
   have hz : (∑ j ∈ Finset.univ.erase i, (((A j).erase (r j)).filter fun z =>
@@ -511,7 +505,7 @@ private theorem root_fields (e : Bool) (A : ∀ i, Finset (V i))
     unfold localExternal
     rw [count_split (A i) (r i)]
     simp only [h i, externalDistance, Bool.and_false, Bool.false_eq_true, ite_false,
-      distance_ne_two_iff, SimpleGraph.irrefl, or_true, and_true, bit]
+      distance_ne_two, SimpleGraph.irrefl, or_true, and_true, bit]
     congr 1
     apply congrArg Finset.card
     apply Finset.filter_congr
@@ -592,12 +586,6 @@ private theorem nonroot_targets {W : Type*} [Fintype W] [DecidableEq W] (root x 
     x ∈ targets root false ↔ x ≠ root := by
   simp [targets, rootType]
 
-private theorem distinguisher_symm {W : Type*} [DecidableEq W]
-    (J : SimpleGraph W) [DecidableRel J.Adj] (S : Finset W) (x y : W) :
-    distinguishers J S x y = distinguishers J S y x := by
-  ext z
-  simp [distinguishers, ne_comm]
-
 omit [DecidableEq I] [Fintype I] in
 private theorem within_false_iff (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) :
     k ≤ ((profiles H r k A i).within false).val ↔
@@ -627,7 +615,7 @@ private theorem within_true_iff (A : ∀ i, Finset (V i)) (i : I)
   · rintro h ⟨x, y⟩ hp
     rcases (mixed_pairs (r i) x y).mp hp with ⟨rfl, hy⟩ | ⟨rfl, hx⟩
     · exact h ⟨y, hy⟩
-    · rw [distinguisher_symm]
+    · rw [distinguishers_symm]
       exact h ⟨x, hx⟩
 
 omit [DecidableEq I] [Fintype I] in
@@ -748,7 +736,7 @@ theorem feasible_iff_compatible (e : Bool) (A : ∀ i, Finset (V i))
       | some x =>
         cases y with
         | none =>
-          rw [distinguisher_symm]
+          rw [distinguishers_symm]
           exact (mixed_row_iff H r e A h hk x.1).mp (hmixed x.1) x.2
         | some y =>
           obtain ⟨i, x⟩ := x
@@ -786,18 +774,6 @@ private theorem rowCost_le_realization {W : Type*} [Fintype W] [DecidableEq W]
   unfold rowCost
   apply Finset.min_le
   exact Finset.mem_image.mpr ⟨S, by simp, rfl⟩
-
-private theorem realize_minimum {W : Type*} [Fintype W] [DecidableEq W]
-    (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} (q : Row k)
-    (h : rowCost J root q ≠ ⊤) :
-    ∃ S, signature J root k S = q ∧ (S.card : ℕ∞) = rowCost J root q := by
-  let T := (Finset.univ.powerset.filter fun S => signature J root k S = q).image Finset.card
-  change T.min ≠ ⊤ at h
-  have hn : T.Nonempty := Finset.nonempty_iff_ne_empty.mpr
-    (fun he => h (by rw [he, Finset.min_empty]))
-  obtain ⟨n, hmin⟩ := Finset.min_of_nonempty hn
-  obtain ⟨S, hS, hc⟩ := Finset.mem_image.mp (Finset.mem_of_min hmin)
-  exact ⟨S, (Finset.mem_filter.mp hS).2, by change (S.card : WithTop ℕ) = T.min; rw [hc, hmin]; rfl⟩
 
 /-- The sum of row costs with each local root contribution removed and the
 common root counted once. A summand of infinite cost remains infinite. -/
@@ -859,7 +835,7 @@ theorem budget_iff (k a b B : ℕ) (hk : 0 < k) (ha : a ≤ k) (hb : b ≤ k) :
   · rintro ⟨e, Q, hQ, hB⟩
     have hfin : ∀ i, rowCost (H i) (r i) (Q i) ≠ ⊤ :=
       finite_cost_of_total e Q _ (hB.trans_lt (ENat.natCast_lt_top B))
-    choose A hsig hcard using fun i => realize_minimum (H i) (r i) (Q i) (hfin i)
+    choose A hsig hcard using fun i => rowCost_attained (H i) (r i) (Q i) (hfin i)
     have hp : profiles H r k A = Q := funext hsig
     have hra : ∀ i, r i ∈ A i ↔ e = true := fun i =>
       (signature_root_iff H r e A k i).mp ((congrArg Row.root (hsig i)).trans (hQ.1 i))
@@ -904,21 +880,9 @@ private theorem tableEntry_le_iff (k a b B : ℕ) :
       ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hQ⟩, hcost⟩
     apply Fintype.mem_piFinset.mpr
     intro i
-    obtain ⟨S, hS, _⟩ := realize_minimum (H i) (r i) (Q i)
+    obtain ⟨S, hS, _⟩ := rowCost_attained (H i) (r i) (Q i)
       (finite_cost_of_total e Q _ (hcost.trans_lt (ENat.natCast_lt_top B)) i)
     exact Finset.mem_image.mpr ⟨S, by simp, hS⟩
-
-private theorem entry_budget {W : Type*} [DecidableEq W] (J : SimpleGraph W)
-    [DecidableRel J.Adj] (k a b B : ℕ) :
-    adjacencyEntry J k a b ≤ (B : ℕ∞) ↔ ∃ S, Feasible J k a b S ∧ S.card ≤ B := by
-  unfold adjacencyEntry
-  rw [← ENat.lt_add_one_iff (ENat.natCast_ne_top B), iInf_lt_iff]
-  constructor
-  · rintro ⟨⟨S, hs⟩, hB⟩
-    refine ⟨S, hs, ?_⟩
-    exact_mod_cast (ENat.lt_add_one_iff (ENat.natCast_ne_top B)).mp hB
-  · rintro ⟨S, hs, hB⟩
-    exact ⟨⟨S, hs⟩, (ENat.lt_add_one_iff (ENat.natCast_ne_top B)).mpr (by exact_mod_cast hB)⟩
 
 /-- All entries of the adjacency table, including infinity, are exactly the
 finite row optimization for the splice. -/
@@ -929,7 +893,7 @@ theorem adjacencyEntry_eq_tableEntry (k a b : ℕ) (hk : 0 < k) (ha : a ≤ k) (
   induction B using ENat.recTopCoe with
   | top => simp
   | coe n =>
-    rw [entry_budget, tableEntry_le_iff]
+    rw [adjacencyEntry_le_iff, tableEntry_le_iff]
     exact budget_iff H r k a b n hk ha hb
 
 end D5.S3.Combinatorics.Graph.Distances.SpliceAdjacencyTable
