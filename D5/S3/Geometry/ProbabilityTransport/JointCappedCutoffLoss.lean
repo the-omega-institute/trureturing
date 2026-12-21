@@ -213,36 +213,4 @@ theorem fixed_slope_violation_mass_le {K : Set ℝ} (hK : IsCompact K)
   rw [le_div_iff₀ hε, mul_comm _ ε, mul_add, mul_add, loss]
   linarith
 
-
-/-- Every nonnegative minimizing cutoff at a maximizing corrected readout represents
-the attained fixed-slope value. -/
-theorem fixed_slope_value_eq_cutoff_cost {K : Set ℝ} (hK : IsCompact K)
-    (F : ℝ → ℝ) (hF : ContinuousOn F K) (C : FiniteMeasure ℝ)
-    (suppC : ∀ᵐ t ∂(C : Measure ℝ), t ∈ K)
-    (rho : ℝ) (hRho : 0 ≤ rho) (b top τ H : ℝ)
-    (htopK : top ∈ K) (htop : IsMaxOn (fun t : ℝ => F t - b * t) K top) (hτ : 0 ≤ τ)
-    (hH : IsGreatest {v | ∃ p n : FiniteMeasure ℝ, Feasible K C rho p n ∧
-      readoutDifference F p n - b * momentDefect p n = v} H)
-    (hmin : ∀ σ, 0 ≤ σ →
-      (rho / 2) * τ + (∫ t, max ((F top - b * top) - (F t - b * t) - τ) 0 ∂(C : Measure ℝ)) ≤
-      (rho / 2) * σ + ∫ t, max ((F top - b * top) - (F t - b * t) - σ) 0 ∂(C : Measure ℝ)) :
-    H = (rho / 2) * τ + ∫ t, max ((F top - b * top) - (F t - b * t) - τ) 0 ∂(C : Measure ℝ) := by
-  let G := fun t : ℝ => F t - b * t
-  let J := fun (top σ : ℝ) => (rho / 2) * σ +
-    ∫ t, max (G top - G t - σ) 0 ∂(C : Measure ℝ)
-  obtain ⟨top', htop'K, htop', τ', hτ', _, _, hH', hmin'⟩ :=
-    exists_fixed_slope_cutoff hK ⟨top, htopK⟩ F hF C suppC rho hRho b
-  have htop_eq : G top' = G top :=
-    le_antisymm (htop htop'K) (htop' htopK)
-  have hJ (σ : ℝ) : J top' σ = J top σ := by
-    unfold J
-    rw [htop_eq]
-  have hH_eq : H = J top' τ' :=
-    le_antisymm (hH'.2 hH.1) (hH.2 hH'.1)
-  have hmin'_at_τ : J top' τ' ≤ J top' τ := hmin' τ hτ
-  have hmin_at_τ' : J top τ ≤ J top τ' := hmin τ' hτ'
-  change H = J top τ
-  rw [hH_eq]
-  exact le_antisymm (hmin'_at_τ.trans_eq (hJ τ)) (hmin_at_τ'.trans_eq (hJ τ').symm)
-
 end CostTransport.JointCappedCutoffLoss

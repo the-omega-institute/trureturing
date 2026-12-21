@@ -40,22 +40,9 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed
 
 Fix a positive threshold for the size of a violation. Add the mass of the addition whose deficit reaches that threshold, the removal that far below the cutoff, and the unused cap that far above it. Their sum is at most the certificate gap divided by the threshold.
 
-**Theorem 1.4 (Any minimizing cutoff gives the attained value).**
-
-Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed_slope_value_eq_cutoff_cost`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed_slope_value_eq_cutoff_cost` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Every nonnegative minimizer of the scalar certificate at a maximizing corrected readout gives the original greatest feasible corrected payoff. The scalar objective is identical at any two maximizing readouts.
-
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed_slope_eq_cutoff_cost_iff`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed_slope_loss_identity`
-- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed_slope_value_eq_cutoff_cost`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedCutoffLoss.fixed_slope_violation_mass_le`
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/JointCappedMeasureCutoff](JointCappedMeasureCutoff.md)

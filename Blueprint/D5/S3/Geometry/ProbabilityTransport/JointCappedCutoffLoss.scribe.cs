@@ -46,16 +46,5 @@ internal sealed class JointCappedCutoffLossDocument : IScribeDocumentDefinition
                     + "addition whose deficit reaches that threshold, the removal that far below "
                     + "the cutoff, and the unused cap that far above it. Their sum is at most "
                     + "the certificate gap divided by the threshold."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("fixed-slope-value-eq-cutoff-cost"),
-                DeclarationHandle.Create(Gid + ".fixed_slope_value_eq_cutoff_cost"),
-                H("Any minimizing cutoff gives the attained value"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Every nonnegative minimizer of the scalar certificate at a maximizing "
-                    + "corrected readout gives the original greatest feasible corrected payoff. "
-                    + "The scalar objective is identical at any two maximizing readouts."))),
                 DescribeRole.Theorem))));
 }
