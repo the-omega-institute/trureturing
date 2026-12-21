@@ -80,7 +80,7 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 H("Transfer activity flags"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For each center and label order, internal and external flags record whether the corresponding unit transfer to or from an earlier label remains in the hypertree family."))),
+                Blocks(Paragraph(Text("A label is internally active if no earlier label can receive a unit from it and externally active if no earlier label can send a unit to it. Each candidate transfer is tested for membership in the same hypertree family."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ribbon-hypertrees"),
@@ -104,7 +104,10 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 H("Violet and fixed-order polynomial equality"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For every finite connected ribbon incidence graph with distinct endpoint pairs, every base dart and every fixed emerald order, the polynomial from violet first-incidence activities equals the polynomial from the fixed order. This is the formalized equality stated in Section 5 of arXiv:2310.20639v2."))),
+                Blocks(
+                    Paragraph(Text("For every finite connected ribbon incidence graph with distinct endpoint pairs, every base dart and every fixed emerald order, the violet first-incidence activity polynomial equals the fixed-order hypertree Tutte polynomial over the integers. The variables count internal and external activity, with the factor X + Y − 1 when both occur at one label.")),
+                    Paragraph(Text("Both order assignments partition the integer lattice into intervals whose centers minimize Manhattan distance. The centers have equal coordinate total, the number of violet vertices minus one. The nearest-interval polynomial theorem therefore identifies the two polynomials.")),
+                    Paragraph(Text("The violet order reads the emerald endpoint of the current incidence at either dart. [Tóthmérész, arXiv v2, Conjecture 5.2](https://arxiv.org/html/2310.20639v2#S5)"))),
                 DescribeRole.Theorem)),
         []));
 }
