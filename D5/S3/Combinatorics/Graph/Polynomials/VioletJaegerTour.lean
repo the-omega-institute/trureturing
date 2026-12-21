@@ -95,9 +95,6 @@ theorem tour_apply_eq_iff {T U : Finset I} (d : Dart I) :
 def visit (T : Finset I) (base : Dart I) (n : ℕ) : Dart I :=
   (R.tour T ^ n) base
 
-@[simp] theorem visit_zero (T : Finset I) (base : Dart I) :
-    R.visit T base 0 = base := rfl
-
 theorem visit_succ (T : Finset I) (base : Dart I) (n : ℕ) :
     R.visit T base (n + 1) = R.tour T (R.visit T base n) := by
   simp [visit, pow_succ']
@@ -468,42 +465,6 @@ theorem remaining_eq (A : Finset I) {T U : Finset I} {base : Dart I} {n : ℕ}
     rw [hk] at hm
     simp [h, hm]
   · simp [h]
-
-/-- Erasing the divergent kept incidence leaves the whole prefix on its violet side,
-and the next dart on its emerald side. The two sides are disconnected in the erased tree. -/
-theorem first_divergence_cut_sides {T U : Finset I} {base : Dart I} {n : ℕ}
-    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
-    (hforest : (R.graph T).IsAcyclic)
-    (hprev : ∀ k < n, ((R.visit T base k).1 ∈ T ↔ (R.visit T base k).1 ∈ U))
-    (hkeep : (R.visit T base n).1 ∈ T) (hskip : (R.visit T base n).1 ∉ U)
-    (hviolet : (R.visit T base n).2 = false) :
-    let e := (R.visit T base n).1
-    let F := R.graph (T.erase e)
-    (∀ k ≤ n, F.Reachable (R.tail (R.visit T base k)) (Sum.inl (R.violet e))) ∧
-    ¬ F.Reachable (Sum.inl (R.violet e)) (Sum.inr (R.emerald e)) ∧
-    R.tail (R.visit T base (n + 1)) = Sum.inr (R.emerald e) := by
-  dsimp only
-  let e := (R.visit T base n).1
-  have htd : R.tail (R.visit T base n) = Sum.inl (R.violet e) := by simp [tail, hviolet, e]
-  have hnond (k : ℕ) (hk : k < n) : (R.visit T base k).1 ≠ e := by
-    intro he
-    have hm := hprev k hk
-    rw [he] at hm
-    exact hskip (hm.mp hkeep)
-  have hprefix (k : ℕ) (hk : k ≤ n) : R.visit (T.erase e) base k = R.visit T base k := by
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [visit_succ, visit_succ, ih (Nat.le_of_succ_le hk)]
-      apply (R.tour_apply_eq_iff _).mpr
-      simp [Finset.mem_erase, hnond k (Nat.lt_of_succ_le hk)]
-  have hFor (k : ℕ) (hk : k ≤ n) :
-      (R.graph (T.erase e)).Reachable (R.tail base) (R.tail (R.visit T base k)) := by
-    simpa only [hprefix k hk] using R.reachable_visit (T.erase e) base k
-  refine ⟨fun k hk => (hFor k hk).symm.trans (htd ▸ hFor n le_rfl), ?_, ?_⟩
-  · exact (R.erase_forest_cut hinj hforest hkeep).2
-  · rw [visit_succ, tour_apply, tail_rotate, if_pos hkeep]
-    simp [tail, opposite, hviolet, e]
 
 /-- After splicing disjoint cycles at `a` and `b`, every dart of the old `b` cycle
 can be reached from `f b` along a segment staying in that old cycle. -/
