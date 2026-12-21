@@ -215,7 +215,7 @@ private theorem card_assemble (A : ∀ i, Finset (V i)) :
     (assemble A).card = ∑ i, (A i).card :=
   Finset.card_sigma _ _
 
-theorem card_assemble_filter (A : ∀ i, Finset (V i))
+private theorem card_assemble_filter (A : ∀ i, Finset (V i))
     (p : (Σ i, V i) → Prop) [DecidablePred p] :
     ((assemble A).filter p).card = ∑ i, ((A i).filter fun z => p ⟨i, z⟩).card := by
   rw [assemble, Finset.filter_sigma, Finset.card_sigma]
