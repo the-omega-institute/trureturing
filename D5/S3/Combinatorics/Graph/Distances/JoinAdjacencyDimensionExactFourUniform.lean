@@ -1,6 +1,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionExactFour
+import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
@@ -165,13 +166,6 @@ private theorem H4r_basis_basis_distinct_count {r : ℕ} {i j : Fin r} {a b : Fi
   rw [h, card_union_of_disjoint hdisj]
   simp [leftColumn, rightColumn, two_mul]
 
-private theorem distinguishers_comm {V : Type*} [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (T : Finset V) (x y : V) :
-    distinguishers G T x y = distinguishers G T y x := by
-  ext v
-  simp only [distinguishers, mem_filter]
-  exact and_congr_right fun _ => ne_comm
-
 /-- The article's two nonzero columns form a 4-adjacency generator. -/
 private theorem H4rSet_generator {r : ℕ} (hr : 4 ≤ r) : Generator (H4r r) 4 (H4rSet r) := by
   rintro ⟨i, a⟩ ⟨j, b⟩ hne
@@ -181,7 +175,7 @@ private theorem H4rSet_generator {r : ℕ} (hr : 4 ≤ r) : Generator (H4r r) 4 
     · subst b
       have hij : i ≠ j := fun h => hne (by rw [h])
       rw [H4r_same_column_count hij]
-    · rw [distinguishers_comm (H4r r) (H4rSet r) (i, 0) (j, b)]
+    · rw [distinguishers_symm (H4r r) (H4rSet r) (i, 0) (j, b)]
       by_cases hij : j = i
       · subst j
         rw [H4r_basis_apex_same_row_count hb]
@@ -233,42 +227,23 @@ theorem H4r_join_generator {r : ℕ} (hr : 4 ≤ r) :
     Generator (joinOne (H4r r)) 4 univ := by
   rw [univ_option, generator_join_iff]
   constructor
-  · intro x y hxy
-    exact (H4rSet_generator hr x y hxy).trans
-      (card_le_card (filter_subset_filter _ (subset_univ _)))
+  · exact generator_mono (H4r r) (subset_univ _) (H4rSet_generator hr)
   · intro v
     have h := H4r_outside_card hr v
     omega
-
-open D5.S3.Combinatorics.Graph.RemovableMatching.CompleteJoin (completeJoin)
-
-private theorem join_adj_some_some {V : Type*} (G : SimpleGraph V) (x y : V) :
-    (joinOne G).Adj (some x) (some y) ↔ G.Adj x y := by
-  simp [joinOne, completeJoin, completeBipartiteGraph]
-
-private theorem join_adj_some_none {V : Type*} (G : SimpleGraph V) (x : V) :
-    (joinOne G).Adj (some x) none := by
-  simp [joinOne, completeJoin, completeBipartiteGraph]
 
 /-- For the new universal vertex and xᵢ, precisely the new vertex and row i distinguish. -/
 private theorem H4r_apex_row_distinguishers {r : ℕ} (i : Fin r) :
     distinguishers (joinOne (H4r r)) univ none (some (i, 0)) =
       (({i} : Finset (Fin r)) ×ˢ (univ : Finset (Fin 3))).insertNone := by
-  ext z
-  cases z with
-  | none =>
-    simp only [distinguishers, mem_filter, mem_univ, true_and, none_mem_insertNone, iff_true]
-    simp [adjDistance]
-  | some z =>
-    rcases z with ⟨k, c⟩
-    simp only [distinguishers, mem_filter, mem_univ, true_and, some_mem_insertNone,
-      mem_product, mem_singleton, and_true]
-    rw [show adjDistance (joinOne (H4r r)) (some (k, c)) none = 1 by
-      simp [adjDistance, join_adj_some_none]]
-    simp only [adjDistance, Option.some.injEq, Prod.mk.injEq, join_adj_some_some]
-    change (1 ≠ (if k = i ∧ c = 0 then 0 else
-      if k ≠ i ∧ (c ≠ 0 ∨ c = 0 ∧ (0 : Fin 3) = 0) then 1 else 2)) ↔ k = i
-    by_cases hki : k = i <;> by_cases hc : c = 0 <;> simp [hki, hc]
+  rw [univ_option, join_distinguishers_new]
+  congr 1
+  ext ⟨k, c⟩
+  by_cases hki : k = i
+  · subst k
+    simp [outside, H4r]
+  · have hik : i ≠ k := Ne.symm hki
+    by_cases hc : c = 0 <;> simp [outside, H4r, hki, hik, hc]
 
 private theorem H4r_apex_row_count {r : ℕ} (i : Fin r) :
     (distinguishers (joinOne (H4r r)) univ none (some (i, 0))).card = 4 := by
