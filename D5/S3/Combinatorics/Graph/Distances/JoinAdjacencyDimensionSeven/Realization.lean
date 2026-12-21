@@ -11,6 +11,7 @@ module
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
+import all D5.S3.Combinatorics.Graph.Distances.SixAdjacency.UpperBound
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sets
 public import Mathlib.Data.Fintype.Sum
@@ -288,6 +289,7 @@ private theorem outside_inter_blocks (h : BlockConditions blocks) (b c : B) (hne
     cases z <;> simp [outside_basis_block]
   simpa [heq] using h.inter_card_le b c hne
 
+open scoped symmDiff in
 private theorem card_distinguishers_ge_of_outside {V : Type*} [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (x y : V) :
     (outside G S x).card + (outside G S y).card ≤
@@ -305,21 +307,16 @@ private theorem card_distinguishers_ge_of_outside {V : Type*} [DecidableEq V]
     have hv : adjDistance G z v = 1 := by simp [adjDistance, ha, ha.ne]
     rw [hv]
     by_cases h : z = u <;> simp [adjDistance, h, hnu]
-  have hsub : (X \ Y) ∪ (Y \ X) ⊆ distinguishers G S x y := by
+  have hsub : X ∆ Y ⊆ distinguishers G S x y := by
+    rw [Finset.symmDiff_def]
     intro z hz
     rcases Finset.mem_union.mp hz with hz | hz
     · exact Finset.mem_filter.mpr
         ⟨(Finset.mem_filter.mp (Finset.mem_sdiff.mp hz).1).1, hd x y z hz⟩
     · exact Finset.mem_filter.mpr
         ⟨(Finset.mem_filter.mp (Finset.mem_sdiff.mp hz).1).1, (hd y x z hz).symm⟩
-  have hdis : Disjoint (X \ Y) (Y \ X) := by
-    exact Finset.disjoint_left.mpr fun z hzx hzy =>
-      (Finset.mem_sdiff.mp hzx).2 (Finset.mem_sdiff.mp hzy).1
   have hc := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hdis] at hc
-  have hx := Finset.card_sdiff_add_card_inter X Y
-  have hy := Finset.card_sdiff_add_card_inter Y X
-  rw [Finset.inter_comm Y X] at hy
+  have hcount := SixAdjacency.card_symmDiff_add_twice_inter X Y
   change X.card + Y.card ≤ _ + 2 * (X ∩ Y).card
   omega
 
