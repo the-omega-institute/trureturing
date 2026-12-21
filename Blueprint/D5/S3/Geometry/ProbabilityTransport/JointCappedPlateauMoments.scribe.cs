@@ -11,6 +11,18 @@ internal sealed class JointCappedPlateauMomentsDocument : IScribeDocumentDefinit
         H("First-moment matching at a positive cutoff"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("fixed-mass-defect-interval"),
+                DeclarationHandle.Create(Gid + ".fixed_mass_defect_interval"),
+                H("All defects at a prescribed mass"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Under the prescribed-mass cutoff conditions, the cutoff certificate gives the greatest "
+                    + "corrected payoff. At the chosen mass, the first-moment defects of pairs attaining it "
+                    + "fill the difference of the addition and removal moment intervals. The existence "
+                    + "of an equal-moment attainer is the zero membership case."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("exists-greatest-upper-fill"),
                 DeclarationHandle.Create(Gid + ".exists_greatest_upper_fill"),
                 H("Upper fill at a prescribed mass"),
