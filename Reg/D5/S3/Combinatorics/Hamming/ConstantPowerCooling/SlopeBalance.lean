@@ -12,7 +12,7 @@ namespace Reg.D5.S3.Combinatorics.Hamming.ConstantPowerCooling.SlopeBalance
 noncomputable section
 
 abbrev signature : Signature.{0, 0, 0, 0, 0} where
-  Params := Fin 7
+  Params := Labels
   State _ := Fin 7
   Role := Unit
   finiteRole := inferInstance
@@ -30,7 +30,7 @@ def rejected : Realization signature :=
 def arena : Arena.{0, 0, 0, 0, 0} where
   signature := signature
   Law M := ∀ (s b : Labels) (t : Fin 7) (m : ℕ), doubleCover s b →
-    mass s (M.readout () t t) = m →
+    mass s (M.readout () s t) = m →
     (∀ c, m = 7 * copies s b t c) ∧ (m = 0 ∨ m = 7 ∨ m = 14)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -45,7 +45,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  exact ⟨0, 0, 1, by change (0 : Fin 7) ≠ 1; decide⟩
+  exact ⟨(fun _ => 0), 0, 1, by change (0 : Fin 7) ≠ 1; decide⟩
 
 def source_registration : Registration arena (type_of% (@slope_balance)) where
   actual := actual
