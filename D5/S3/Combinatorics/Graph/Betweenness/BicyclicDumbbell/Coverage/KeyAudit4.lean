@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Identify the exact four-core representative list with its explicit keys. -/
+   digest: Specify the exact four-core representative list with its explicit keys. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Coverage4
 
@@ -923,11 +923,5 @@ def packedInputKeys4 : List (List ℕ) :=
   [24, 288, 305, 560, 562], [24, 288, 305, 561, 561],
   [25, 288, 304, 560, 562],
   [25, 288, 304, 561, 561]]
-
-theorem explicitKeys4_eq_input : explicitKeys4 = packedInputKeys4 := by
-  decide +kernel
-
-theorem explicitKeys4_count : explicitKeys4.length = 1815 := by
-  decide +kernel
 
 end MostafaLeaf

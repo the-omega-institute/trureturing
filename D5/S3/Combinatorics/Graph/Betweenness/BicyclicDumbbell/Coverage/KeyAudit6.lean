@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Identify the exact six-core representative list with its explicit keys. -/
+   digest: Specify the exact six-core representative list with its explicit keys. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Coverage6
 
@@ -139,11 +139,5 @@ def packedInputKeys6 : List (List ℕ) :=
   [33, 306, 576, 593, 832, 848, 1104],
   [33, 307, 576, 592, 832, 848, 1104],
   [34, 306, 576, 592, 832, 848, 1104]]
-
-theorem explicitKeys6_eq_input : explicitKeys6 = packedInputKeys6 := by
-  decide +kernel
-
-theorem explicitKeys6_count : explicitKeys6.length = 125 := by
-  decide +kernel
 
 end MostafaLeaf

@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Certify routes for a partition of the subdivision endpoint arrays. -/
+   digest: Provide literal routes and proof terms for a partition of the subdivision endpoint arrays. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.EndpointData6
 namespace MostafaLeaf
@@ -15,74 +15,74 @@ set_option maxHeartbeats 0
 def route6_32 : List (EndpointRoute 6 7) :=
     []
 
-theorem route6_32_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (3, 3)))
-      route6_32 = true := by
-  decide +kernel
-
-theorem classify6_32 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 3), (3, 3)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_32_check
+macro "replayMostafaClassify6_32" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 3), (3, 3)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (3, 3)))
+              route6_32 = true
+        from Eq.refl true)
+  )
 
 def route6_33 : List (EndpointRoute 6 7) :=
     []
 
-theorem route6_33_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (3, 4)))
-      route6_33 = true := by
-  decide +kernel
-
-theorem classify6_33 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 3), (3, 4)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_33_check
+macro "replayMostafaClassify6_33" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 3), (3, 4)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (3, 4)))
+              route6_33 = true
+        from Eq.refl true)
+  )
 
 def route6_34 : List (EndpointRoute 6 7) :=
     []
 
-theorem route6_34_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (3, 5)))
-      route6_34 = true := by
-  decide +kernel
-
-theorem classify6_34 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 3), (3, 5)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_34_check
+macro "replayMostafaClassify6_34" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 3), (3, 5)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (3, 5)))
+              route6_34 = true
+        from Eq.refl true)
+  )
 
 def route6_35 : List (EndpointRoute 6 7) :=
     []
 
-theorem route6_35_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (4, 4)))
-      route6_35 = true := by
-  decide +kernel
-
-theorem classify6_35 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 3), (4, 4)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_35_check
+macro "replayMostafaClassify6_35" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 3), (4, 4)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (4, 4)))
+              route6_35 = true
+        from Eq.refl true)
+  )
 
 def route6_36 : List (EndpointRoute 6 7) :=
     []
 
-theorem route6_36_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (4, 5)))
-      route6_36 = true := by
-  decide +kernel
-
-theorem classify6_36 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 3), (4, 5)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_36_check
+macro "replayMostafaClassify6_36" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 3), (4, 5)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (4, 5)))
+              route6_36 = true
+        from Eq.refl true)
+  )
 
 def route6_37 : List (EndpointRoute 6 7) :=
     []
 
-theorem route6_37_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (5, 5)))
-      route6_37 = true := by
-  decide +kernel
-
-theorem classify6_37 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 3), (5, 5)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_37_check
+macro "replayMostafaClassify6_37" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 3), (5, 5)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 3), (5, 5)))
+              route6_37 = true
+        from Eq.refl true)
+  )
 
 def route6_38 : List (EndpointRoute 6 7) :=
     [.cut 6,
@@ -111,14 +111,14 @@ def route6_38 : List (EndpointRoute 6 7) :=
     .cut 17,
     .move 7 (((Equiv.refl _).trans (Equiv.swap 2 4)).trans (Equiv.swap 3 2)) (((Equiv.refl _).trans (Equiv.swap 2 4)).trans (Equiv.swap 3 5)) [false, false, true, true, false, false, false]]
 
-theorem route6_38_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 4), (1, 2)))
-      route6_38 = true := by
-  decide +kernel
-
-theorem classify6_38 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 4), (1, 2)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_38_check
+macro "replayMostafaClassify6_38" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 4), (1, 2)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 4), (1, 2)))
+              route6_38 = true
+        from Eq.refl true)
+  )
 
 def route6_39 : List (EndpointRoute 6 7) :=
     [.move 4 (((Equiv.refl _).trans (Equiv.swap 2 4)).trans (Equiv.swap 2 5)) (((((Equiv.refl _).trans (Equiv.swap 2 4)).trans (Equiv.swap 3 5)).trans (Equiv.swap 2 3)).trans (Equiv.swap 2 6)) [false, false, true, false, true, false, false],
@@ -147,12 +147,12 @@ def route6_39 : List (EndpointRoute 6 7) :=
     .cut 10,
     .cut 27]
 
-theorem route6_39_check :
-    pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 4), (1, 3)))
-      route6_39 = true := by
-  decide +kernel
-
-theorem classify6_39 :
-    ∀ a ∈ afterPrefix 6 5 ((0, 4), (1, 3)), EndpointClassified families6 a :=
-  endpointRoutes_sound route6_39_check
+macro "replayMostafaClassify6_39" : term =>
+  `(
+    show ∀ a ∈ afterPrefix 6 5 ((0, 4), (1, 3)), EndpointClassified families6 a from
+      endpointRoutes_sound (show
+        pairedCheck (checkRoute families6) (afterPrefix 6 5 ((0, 4), (1, 3)))
+              route6_39 = true
+        from Eq.refl true)
+  )
 end MostafaLeaf

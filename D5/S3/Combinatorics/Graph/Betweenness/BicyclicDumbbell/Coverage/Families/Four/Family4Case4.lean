@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Prove coverage of a canonical endpoint family over all admissible budgets. -/
+   digest: Replay coverage of a canonical endpoint family over all admissible budgets. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Families.Four.Family4Case4T6
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Families.Four.Family4Case4T7
@@ -16,18 +16,26 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Families.
 open MostafaSubdivision
 namespace MostafaLeaf
 set_option linter.unusedTactic false
-theorem f4_4Covered : ∀ c ∈ survivorBlock f4_4Endpoints, Covered f4_4Tree.keys c := by
-  apply survivorBlock_of_windows f4_4Shape (by decide) [6, 7, 8, 9, 10, 11] rfl
-    (by intro t ht; simp only [List.mem_cons, List.not_mem_nil, or_false] at ht; omega)
-    f4_4Perms f4_4Tree f4_4Witness
-  intro total ht first hf
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
-  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact f4_4Checks6 first hf
-  · exact f4_4Checks7 first hf
-  · exact f4_4Checks8 first hf
-  · exact f4_4Checks9 first hf
-  · exact f4_4Checks10 first hf
-  · exact f4_4Checks11 first hf
+macro "replayMostafaF4Case4Covered" : term =>
+  `(show ∀ c ∈ survivorBlock f4_4Endpoints, Covered f4_4Tree.keys c from by
+      apply survivorBlock_of_windows f4_4Shape (by decide) [6, 7, 8, 9, 10, 11] rfl
+        (by intro t ht; simp only [List.mem_cons, List.not_mem_nil, or_false] at ht; omega)
+        f4_4Perms f4_4Tree f4_4Witness
+      intro total ht first hf
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+      rcases ht with heq | heq | heq | heq | heq | heq
+      · subst total
+        exact replayMostafaF4Case4T6 first hf
+      · subst total
+        exact replayMostafaF4Case4T7 first hf
+      · subst total
+        exact replayMostafaF4Case4T8 first hf
+      · subst total
+        exact replayMostafaF4Case4T9 first hf
+      · subst total
+        exact replayMostafaF4Case4T10 first hf
+      · subst total
+        exact replayMostafaF4Case4T11 first hf
+  )
 
 end MostafaLeaf

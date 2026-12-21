@@ -26,18 +26,22 @@ theorem strict_of_covered {k : ℕ} {keys : List (List ℕ)} {c : Code k (k+1)}
   rw [codeC_native,codeD_native,Fintype.card_congr e.toEquiv,he.1,he.2] at hs
   simpa only [codeC_native,codeD_native] using hs
 
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
 theorem strict_residual4_of_scores (c : Code 4 5)
     (hc : c ∈ residualCoreCover 4) (hconn : c.graph.Connected)
     (hscore : ∀ r ∈ packedInputKeys4.filterMap (decodeKey 4), r.graph.Connected →
       4 * codeD r < (Fintype.card r.Vertex - 6) * codeC r) :
     4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c :=
-  strict_of_covered (coverage4_input c hc) hconn hscore
+  strict_of_covered (replayMostafaCoverage4Input c hc) hconn hscore
 
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
 theorem strict_residual6_of_scores (c : Code 6 7)
     (hc : c ∈ residualCoreCover 6) (hconn : c.graph.Connected)
     (hscore : ∀ r ∈ packedInputKeys6.filterMap (decodeKey 6), r.graph.Connected →
       4 * codeD r < (Fintype.card r.Vertex - 6) * codeC r) :
     4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c :=
-  strict_of_covered (coverage6_input c hc) hconn hscore
+  strict_of_covered (replayMostafaCoverage6Input c hc) hconn hscore
 
 end MostafaLeaf

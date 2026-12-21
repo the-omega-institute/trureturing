@@ -13,12 +13,18 @@ open MostafaSubdivision
 
 namespace MostafaLeaf
 
-theorem coverage4_input (c : Code 4 5) (hc : c ∈ residualCoreCover 4) :
-    Covered packedInputKeys4 c :=
-  explicitKeys4_eq_input ▸ coverage4 c hc
+macro "replayMostafaCoverage4Input" : term =>
+  `(show ∀ (c : Code 4 5), c ∈ residualCoreCover 4 → Covered packedInputKeys4 c from
+    fun c hc =>
+      (show explicitKeys4 = packedInputKeys4 from Eq.refl packedInputKeys4) ▸
+        replayMostafaCoverage4 c hc
+  )
 
-theorem coverage6_input (c : Code 6 7) (hc : c ∈ residualCoreCover 6) :
-    Covered packedInputKeys6 c :=
-  explicitKeys6_eq_input ▸ coverage6 c hc
+macro "replayMostafaCoverage6Input" : term =>
+  `(show ∀ (c : Code 6 7), c ∈ residualCoreCover 6 → Covered packedInputKeys6 c from
+    fun c hc =>
+      (show explicitKeys6 = packedInputKeys6 from Eq.refl packedInputKeys6) ▸
+        replayMostafaCoverage6 c hc
+  )
 
 end MostafaLeaf

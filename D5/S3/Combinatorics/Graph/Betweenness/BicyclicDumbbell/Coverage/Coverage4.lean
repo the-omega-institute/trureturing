@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Cover the surviving four-core subdivision codes by explicit representatives. -/
+   digest: Replay coverage of the surviving four-core subdivision codes by explicit representatives. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Endpoints4Closed
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Families.Four.Family4Case2
@@ -17,18 +17,23 @@ namespace MostafaLeaf
 def explicitKeys4 : List (List ℕ) :=
   ([f4_2Tree, f4_3Tree, f4_4Tree]).flatMap RepTree.keys
 
-theorem coverage4 : ∀ c ∈ residualCoreCover 4, Covered explicitKeys4 c := by
-  apply residual_covered_of_endpoints allEndpoints4
-  intro a ha c hc
-  simp only [families4, List.mem_cons, List.not_mem_nil, or_false] at ha
-  rcases ha with rfl | rfl | rfl
-  · apply (f4_2Covered c hc).mono
-    intro key hk
-    exact List.mem_flatMap.mpr ⟨f4_2Tree, by simp, hk⟩
-  · apply (f4_3Covered c hc).mono
-    intro key hk
-    exact List.mem_flatMap.mpr ⟨f4_3Tree, by simp, hk⟩
-  · apply (f4_4Covered c hc).mono
-    intro key hk
-    exact List.mem_flatMap.mpr ⟨f4_4Tree, by simp, hk⟩
+macro "replayMostafaCoverage4" : term =>
+  `(show ∀ c ∈ residualCoreCover 4, Covered explicitKeys4 c from by
+      apply residual_covered_of_endpoints replayMostafaAllEndpoints4
+      intro a ha c hc
+      simp only [families4, List.mem_cons, List.not_mem_nil, or_false] at ha
+      rcases ha with heq | heq | heq
+      · subst a
+        apply (replayMostafaF4Case2Covered c hc).mono
+        intro key hk
+        exact List.mem_flatMap.mpr ⟨f4_2Tree, by simp, hk⟩
+      · subst a
+        apply (replayMostafaF4Case3Covered c hc).mono
+        intro key hk
+        exact List.mem_flatMap.mpr ⟨f4_3Tree, by simp, hk⟩
+      · subst a
+        apply (replayMostafaF4Case4Covered c hc).mono
+        intro key hk
+        exact List.mem_flatMap.mpr ⟨f4_4Tree, by simp, hk⟩
+  )
 end MostafaLeaf
