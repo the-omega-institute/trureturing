@@ -9,7 +9,7 @@ internal sealed class BaratBoyadzhiyskaFreschiQuestion67RefutationDocument : ISc
     private const string Prefix =
         "D5/S3/Combinatorics/Graph/CayleyColoring/BaratBoyadzhiyskaFreschiQuestion67Refutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/baratboyadzhiyskafreschi2026rainbow");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/baratboyadzhiyskafreschi2026rainbow");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For each natural degree surplus there is a connected finite abelian Cayley graph with a pair that no generator-based two-edge-coloring can rainbow connect.",

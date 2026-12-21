@@ -25,7 +25,7 @@ corresponding to the same generator, and Remark 1.2 on page 2 requires
 a two-edge path with opposite colors for every distinct nonadjacent pair.
 [Definition](https://arxiv.org/pdf/2609.11437v1#page=11) ·
 [Question](https://arxiv.org/pdf/2609.11437v1#page=12) ·
-[Library note](../Library/GraphInvariants/baratboyadzhiyskafreschi2026rainbow.md)
+[Library note](../Library/GraphMetrics/baratboyadzhiyskafreschi2026rainbow.md)
 
 | Published clause | Lean counterpart |
 | --- | --- |
@@ -59,7 +59,7 @@ the source note found no exact prior resolution. Theorem 2 of Li, Li and
 Liu allows multiple colors along a generator cycle, so that method does
 not satisfy the condition in Question 6.7.
 [Earlier paper](https://arxiv.org/abs/1011.0827v3) ·
-[Search scope](../Library/GraphInvariants/baratboyadzhiyskafreschi2026rainbow.md)
+[Search scope](../Library/GraphMetrics/baratboyadzhiyskafreschi2026rainbow.md)
 
 ## Route
 

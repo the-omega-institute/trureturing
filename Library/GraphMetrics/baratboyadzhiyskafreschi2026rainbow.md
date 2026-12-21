@@ -19,6 +19,8 @@ triage: anchor
 János Barát, Simona Boyadzhiyska and Andrea Freschi, arXiv:2609.11437v1
 (math.CO, submitted 10 September 2026). The versioned PDF has SHA-256
 `d5eeb833618858c7c3e7dcda94c25c9ed89c03296f9c6ffe04d91d2e13595209`.
+[DOI](https://doi.org/10.48550/arXiv.2609.11437) ·
+[arXiv v1 record](https://arxiv.org/abs/2609.11437v1)
 The introduction and Remark 1.2 on page 2 identify an rc2-coloring with
 a two-edge-coloring for which each distinct nonadjacent pair has a
 two-edge path of opposite colors. Adjacent endpoints already have a
