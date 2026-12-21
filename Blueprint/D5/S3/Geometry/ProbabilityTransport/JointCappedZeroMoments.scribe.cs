@@ -18,6 +18,18 @@ internal sealed class JointCappedZeroMomentsDocument : IScribeDocumentDefinition
                 + "set is the zero-deficit set within the carrier. The zero-cutoff certificate "
                 + "is the integral of the deficit against the cap.")),
             Describe.Lean(
+                DescribeId.Create("saturated-mass-bounds"),
+                DeclarationHandle.Create(Gid + ".saturated_mass_bounds"),
+                H("Tail bounds for the saturated mass"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The finite cap is carried by a set on which the fixed comparison point maximizes "
+                    + "the slope-corrected readout. If the positive-deficit tail fits the budget, the "
+                    + "smaller of total cap mass and budget lies between that strict-tail mass and the "
+                    + "mass of the closed nonnegative-deficit tail."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("zero-cutoff-common-padding"),
                 DeclarationHandle.Create(Gid + ".zero_cutoff_common_padding"),
                 H("Saturating common mass at cutoff zero"),
