@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Capped rooted-factor rows determine all adjacency-table entries of a heterogeneous rooted product. -/
+   digest: Finite capped rows determine the adjacency tables of heterogeneous rooted products. -/
 
 module
 
@@ -13,10 +13,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.ENat.BigOperators
 public import Mathlib.Data.Finset.Preimage
 public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Order.Fin.Basic
-public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Adjacency tables of rooted products
@@ -50,12 +50,13 @@ def rootedProduct [DecidableEq I] : SimpleGraph (Σ i, V i) where
     rintro ⟨i, x⟩ ⟨j, y⟩
     by_cases hij : i = j
     · subst j
-      simpa using (H i).adj_symm (a := x) (b := y)
-    · simp only [dif_neg hij, dif_neg hij.symm]
+      simpa using (H i).adj_symm (u := x) (v := y)
+    · have hji : j ≠ i := Ne.symm hij
+      simp only [dite_eq_right hij, dite_eq_right hji]
       exact fun h => ⟨G.adj_symm h.1, h.2.2, h.2.1⟩⟩
   loopless := ⟨by
     rintro ⟨i, x⟩
-    simpa using (H i).irrefl (a := x)⟩
+    simp⟩
 
 variable [DecidableEq I] [∀ i, DecidableEq (V i)]
 variable [DecidableRel G.Adj] [∀ i, DecidableRel (H i).Adj]
@@ -95,7 +96,7 @@ private theorem different_distance {i j : I} (h : i ≠ j) (z : V i) (x : V j) :
   have hn : (⟨i, z⟩ : Σ l, V l) ≠ ⟨j, x⟩ := fun he => h (congrArg Sigma.fst he)
   simp only [adjDistance, hn, if_false, externalDistance, edge, rootType,
     Bool.and_eq_true, decide_eq_true_eq, different_adj G H r h]
-  rw [and_comm (x = r j), ← and_assoc, and_left_comm]
+  simp only [and_assoc, and_left_comm, and_comm]
 
 private theorem distance_ne_two {W : Type*} [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (z x : W) :
@@ -119,7 +120,16 @@ structure Row (k : ℕ) where
   within : Bool → Fin (k + 1)
   external : Bool → Bool → Fin (k + 1)
   outside : Bool → Fin (k + 1)
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance (k : ℕ) : Fintype (Row k) :=
+  Fintype.ofEquiv
+    (Bool × Fin (k + 1) × (Bool → Fin (k + 1)) ×
+      (Bool → Bool → Fin (k + 1)) × (Bool → Fin (k + 1)))
+    { toFun := fun ⟨r, n, w, e, o⟩ => ⟨r, n, w, e, o⟩
+      invFun := fun q => ⟨q.root, q.nonroot, q.within, q.external, q.outside⟩
+      left_inv := by rintro ⟨r, n, w, e, o⟩; rfl
+      right_inv := by intro q; cases q; rfl }
 
 def cap (k n : ℕ) : Fin (k + 1) :=
   ⟨min k n, Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩
@@ -133,9 +143,11 @@ private theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
   have hl (n : ℕ) : t ≤ n + c ↔ t - c ≤ n := by omega
   have hc : t - c ≤ k := (Nat.sub_le t c).trans ht
   simp only [hl]
+  have heq : (cap k (t - c)).val = t - c := min_eq_right hc
+  rw [← heq]
   change cap k (t - c) ≤ minimum k T f ↔ _
-  · simp only [minimum, Finset.le_inf_iff, Fin.le_def, cap, min_eq_right hc, le_min_iff, hc,
-      true_and]
+  simp only [minimum, Finset.le_inf_iff, Fin.le_def, cap, min_eq_right hc, le_min_iff, hc,
+    true_and]
 
 private theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
     (T : Finset W) (U : Finset X) (f : W → ℕ) (g : X → ℕ) :
@@ -191,7 +203,7 @@ variable [Fintype I] [∀ i, Fintype (V i)]
 def assemble (A : ∀ i, Finset (V i)) : Finset (Σ i, V i) :=
   Finset.univ.sigma A
 
-def fiber (S : Finset (Σ i, V i)) (i : I) : Finset (V i) :=
+private noncomputable def fiber (S : Finset (Σ i, V i)) (i : I) : Finset (V i) :=
   S.preimage (Sigma.mk i) (Function.Embedding.sigmaMk i).injective.injOn
 
 private theorem assemble_fiber (S : Finset (Σ i, V i)) : assemble (fiber S) = S := by
@@ -220,11 +232,13 @@ private theorem card_root_filter {W : Type*} [DecidableEq W]
     · have hf : S.filter (fun z => (rootType root z && true) = true) = {root} := by
         ext z
         by_cases hz : z = root <;> simp [rootType, hz, h]
-      simp [hf, rootContribution, h]
+      rw [hf]
+      simp [rootContribution, h]
     · have hf : S.filter (fun z => (rootType root z && true) = true) = ∅ := by
         ext z
         by_cases hz : z = root <;> simp [rootType, hz, h]
-      simp [hf, rootContribution, h]
+      rw [hf]
+      simp [rootContribution, h]
 
 private theorem card_nonadjacent_external {W : Type*} [DecidableEq W]
     (S : Finset W) (root : W) (e : Bool) :
@@ -237,10 +251,11 @@ private theorem card_nonadjacent_external {W : Type*} [DecidableEq W]
     ext z
     simp [rootType, and_comm]
   cases e
-  · have := Finset.card_filter_add_card_filter_not S (fun z => (rootType root z && true) = true)
+  · have := Finset.card_filter_add_card_filter_not (s := S) (fun z => (rootType root z && true) = true)
     rw [he, hc true] at this
     simpa [Nat.add_comm] using this.symm
-  · simp [he, rootContribution]
+  · rw [he]
+    simp [rootContribution]
 
 private theorem externalDistance_ne_iff {W : Type*} [DecidableEq W]
     (root : W) (e f : Bool) (z : W) :
@@ -276,7 +291,7 @@ def Compatible {k : ℕ} (a b : ℕ) (A : I → Row k) : Prop :=
   (∀ i τ, b ≤ ((A i).external τ false).val + neighboringRoots G A i τ)
 
 /-- A row cost is infinite when no set realizes the complete row. -/
-def rowCost {W : Type*} [Fintype W] [DecidableEq W] (J : SimpleGraph W) [DecidableRel J.Adj]
+noncomputable def rowCost {W : Type*} [Fintype W] [DecidableEq W] (J : SimpleGraph W) [DecidableRel J.Adj]
     (root : W) {k : ℕ} (q : Row k) : ℕ∞ :=
   (Finset.univ.powerset.filter fun S => signature J root k S = q).inf
     fun S => (S.card : ℕ∞)
@@ -287,5 +302,257 @@ private theorem rowCost_le_iff {W : Type*} [Fintype W] [DecidableEq W]
       ∃ S, signature J root k S = q ∧ S.card ≤ B := by
   rw [rowCost, Finset.inf_le_iff (by simp : (B : ℕ∞) < ⊤)]
   simp
+
+
+private def profiles (k : ℕ) (A : ∀ i, Finset (V i)) : I → Row k :=
+  fun i => signature (H i) (r i) k (A i)
+
+private theorem different_adj_bool {i j : I} (h : i ≠ j) (z : V i) (x : V j) :
+    (rootedProduct G H r).Adj ⟨i, z⟩ ⟨j, x⟩ ↔
+      (rootType (r i) z && edge G i j (rootType (r j) x)) = true := by
+  simp only [different_adj G H r h, edge, rootType, Bool.and_eq_true, decide_eq_true_eq]
+  tauto
+
+private theorem within_count (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) (x y : V i) :
+    (distinguishers (rootedProduct G H r) (assemble A) ⟨i, x⟩ ⟨i, y⟩).card =
+      (distinguishers (H i) (A i) x y).card +
+        neighboringRoots G (profiles H r k A) i (rootType (r i) x != rootType (r i) y) := by
+  unfold distinguishers at *
+  let f (j : I) := ((A j).filter fun z =>
+    adjDistance (rootedProduct G H r) ⟨j, z⟩ ⟨i, x⟩ ≠
+      adjDistance (rootedProduct G H r) ⟨j, z⟩ ⟨i, y⟩).card
+  rw [card_assemble_filter]
+  change ∑ j, f j = _
+  rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ i)]
+  have hi : f i = ((A i).filter fun z => adjDistance (H i) z x ≠ adjDistance (H i) z y).card := by
+    simp only [f, same_distance]
+  rw [hi]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hji := (Finset.mem_erase.mp hj).1
+  simp only [f, different_distance G H r hji, externalDistance_ne_iff, edge_ne_edge]
+  exact card_root_filter (A j) (r j) _
+
+private theorem cross_count (A : ∀ i, Finset (V i)) (k : ℕ) {i j : I} (h : i ≠ j)
+    (x : V i) (y : V j) :
+    (distinguishers (rootedProduct G H r) (assemble A) ⟨i, x⟩ ⟨j, y⟩).card =
+      localExternal (H i) (r i) (A i) x (edge G i j (rootType (r j) y)) +
+      localExternal (H j) (r j) (A j) y (edge G j i (rootType (r i) x)) +
+      separatingRoots G (profiles H r k A) i j (rootType (r i) x) (rootType (r j) y) := by
+  unfold distinguishers
+  let f (l : I) := ((A l).filter fun z =>
+    adjDistance (rootedProduct G H r) ⟨l, z⟩ ⟨i, x⟩ ≠
+      adjDistance (rootedProduct G H r) ⟨l, z⟩ ⟨j, y⟩).card
+  rw [card_assemble_filter]
+  change ∑ l, f l = _
+  have hj : j ∈ (Finset.univ : Finset I).erase i := Finset.mem_erase.mpr ⟨h.symm, Finset.mem_univ _⟩
+  rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ i),
+    ← Finset.add_sum_erase (Finset.univ.erase i) f hj, ← Nat.add_assoc]
+  have hi : f i = localExternal (H i) (r i) (A i) x (edge G i j (rootType (r j) y)) := by
+    simp only [f, same_distance, different_distance G H r h, localExternal]
+  have hj' : f j = localExternal (H j) (r j) (A j) y (edge G j i (rootType (r i) x)) := by
+    simp only [f, same_distance, different_distance G H r h.symm, localExternal]
+    congr 1
+    exact Finset.filter_congr fun _ _ => ne_comm
+  rw [hi, hj']
+  congr 1
+  apply Finset.sum_congr rfl
+  intro l hl
+  obtain ⟨hlj, hli⟩ := Finset.mem_erase.mp hl
+  simp only [f, different_distance G H r (Finset.mem_erase.mp hli).1,
+    different_distance G H r hlj, externalDistance_ne_iff]
+  exact card_root_filter (A l) (r l) _
+
+private theorem closed_count (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) (x : V i) :
+    ((assemble A).filter fun z => (rootedProduct G H r).Adj z ⟨i, x⟩ ∨ z = ⟨i, x⟩).card =
+      localExternal (H i) (r i) (A i) x false +
+        neighboringRoots G (profiles H r k A) i (rootType (r i) x) := by
+  let f (j : I) := ((A j).filter fun z =>
+    (rootedProduct G H r).Adj ⟨j, z⟩ ⟨i, x⟩ ∨ (⟨j, z⟩ : Σ l, V l) = ⟨i, x⟩).card
+  rw [card_assemble_filter]
+  change ∑ j, f j = _
+  rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ i)]
+  have hi : f i = localExternal (H i) (r i) (A i) x false := by
+    simp only [f, localExternal, externalDistance, Bool.and_false, Bool.false_eq_true, if_false,
+      distance_ne_two, same_adj, Sigma.mk.injEq, heq_eq_eq, true_and]
+  rw [hi]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hji := (Finset.mem_erase.mp hj).1
+  have hn (z : V j) : (⟨j, z⟩ : Σ l, V l) ≠ ⟨i, x⟩ := fun he => hji (congrArg Sigma.fst he)
+  simp only [f, hn, or_false, different_adj_bool G H r hji]
+  exact card_root_filter (A j) (r j) _
+
+private def outsideCopiesExact (A : ∀ i, Finset (V i)) (i : I) (τ : Bool) : ℕ :=
+  ∑ j ∈ Finset.univ.erase i,
+    (((A j).erase (r j)).card + rootContribution (decide (r j ∈ A j)) (!(edge G j i τ)))
+
+private theorem outside_count (A : ∀ i, Finset (V i)) (i : I) (x : V i) :
+    (outside (rootedProduct G H r) (assemble A) ⟨i, x⟩).card =
+      (outside (H i) (A i) x).card + outsideCopiesExact G r A i (rootType (r i) x) := by
+  unfold outside
+  let f (j : I) := ((A j).filter fun z => ¬(rootedProduct G H r).Adj ⟨j, z⟩ ⟨i, x⟩).card
+  rw [card_assemble_filter]
+  change ∑ j, f j = _
+  rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ i)]
+  have hi : f i = ((A i).filter fun z => ¬(H i).Adj z x).card := by
+    simp only [f, same_adj]
+  rw [hi, outsideCopiesExact]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro j hj
+  have hji := (Finset.mem_erase.mp hj).1
+  simp only [f, different_adj_bool G H r hji]
+  exact card_nonadjacent_external (A j) (r j) _
+
+private theorem le_outsideCopies_iff (A : ∀ i, Finset (V i)) (i : I) (τ : Bool)
+    {k t c : ℕ} (ht : t ≤ k) :
+    t ≤ c + outsideCopies G (profiles H r k A) i τ ↔ t ≤ c + outsideCopiesExact G r A i τ := by
+  simp only [outsideCopies, outsideCopiesExact, profiles, signature, cap, Finset.sum_add_distrib]
+  let m := ∑ j ∈ Finset.univ.erase i,
+    rootContribution (decide (r j ∈ A j)) (!(edge G j i τ))
+  have h (n : ℕ) : t ≤ c + (n + m) ↔ t - (c + m) ≤ n := by omega
+  change t ≤ c + ((∑ j ∈ Finset.univ.erase i, min k ((A j).erase (r j)).card) + m) ↔
+    t ≤ c + ((∑ j ∈ Finset.univ.erase i, ((A j).erase (r j)).card) + m)
+  rw [h, h]
+  exact le_cap_sum_iff ((Nat.sub_le t (c + m)).trans ht) _ _
+
+
+private theorem mem_targets {W : Type*} [Fintype W] [DecidableEq W] {r x : W} {τ : Bool} :
+    x ∈ targets r τ ↔ rootType r x = τ := by
+  simp [targets]
+
+private theorem mem_pairs {W : Type*} [Fintype W] [DecidableEq W] {r x y : W} {mixed : Bool} :
+    (x, y) ∈ pairs r mixed ↔ x ≠ y ∧ (rootType r x != rootType r y) = mixed := by
+  simp [pairs]
+
+private theorem within_minimum_iff (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) (mixed : Bool) :
+    k ≤ ((profiles H r k A i).within mixed).val +
+      neighboringRoots G (profiles H r k A) i mixed ↔
+    ∀ x y : V i, x ≠ y → (rootType (r i) x != rootType (r i) y) = mixed →
+      k ≤ (distinguishers (rootedProduct G H r) (assemble A) ⟨i, x⟩ ⟨i, y⟩).card := by
+  change k ≤ (minimum k (pairs (r i) mixed) _).val + _ ↔ _
+  rw [le_minimum_iff le_rfl]
+  simp only [Prod.forall, mem_pairs, and_imp, within_count G H r A k]
+  constructor
+  · intro h x y hxy hm
+    simpa only [hm] using h x y hxy hm
+  · intro h x y hxy hm
+    simpa only [hm] using h x y hxy hm
+
+private theorem cross_minimum_iff (A : ∀ i, Finset (V i)) (k : ℕ) {i j : I} (hij : i ≠ j)
+    (τ σ : Bool) :
+    k ≤ ((profiles H r k A i).external τ (edge G i j σ)).val +
+      ((profiles H r k A j).external σ (edge G j i τ)).val +
+      separatingRoots G (profiles H r k A) i j τ σ ↔
+    ∀ (x : V i) (y : V j), rootType (r i) x = τ → rootType (r j) y = σ →
+      k ≤ (distinguishers (rootedProduct G H r) (assemble A) ⟨i, x⟩ ⟨j, y⟩).card := by
+  change k ≤ (minimum k (targets (r i) τ) _).val + (minimum k (targets (r j) σ) _).val + _ ↔ _
+  rw [le_two_minima_iff le_rfl]
+  simp only [mem_targets, cross_count G H r A k hij]
+  constructor
+  · intro h x y hx hy
+    simpa only [hx, hy] using h x hx y hy
+  · intro h x hx y hy
+    simpa only [hx, hy] using h x y hx hy
+
+private theorem outside_minimum_iff (A : ∀ i, Finset (V i)) {k a : ℕ} (ha : a ≤ k)
+    (i : I) (τ : Bool) :
+    a ≤ ((profiles H r k A i).outside τ).val + outsideCopies G (profiles H r k A) i τ ↔
+      ∀ x : V i, rootType (r i) x = τ →
+        a ≤ (outside (rootedProduct G H r) (assemble A) ⟨i, x⟩).card := by
+  rw [le_outsideCopies_iff G H r A i τ ha]
+  change a ≤ (minimum k (targets (r i) τ) _).val + _ ↔ _
+  rw [le_minimum_iff ha]
+  simp only [mem_targets, outside_count G H r A]
+  constructor
+  · intro h x hx
+    simpa only [hx] using h x hx
+  · intro h x hx
+    simpa only [hx] using h x hx
+
+private theorem closed_minimum_iff (A : ∀ i, Finset (V i)) {k b : ℕ} (hb : b ≤ k)
+    (i : I) (τ : Bool) :
+    b ≤ ((profiles H r k A i).external τ false).val +
+      neighboringRoots G (profiles H r k A) i τ ↔
+      ∀ x : V i, rootType (r i) x = τ →
+        b ≤ ((assemble A).filter
+          fun z => (rootedProduct G H r).Adj z ⟨i, x⟩ ∨ z = ⟨i, x⟩).card := by
+  change b ≤ (minimum k (targets (r i) τ) _).val + _ ↔ _
+  rw [le_minimum_iff hb]
+  simp only [mem_targets, closed_count G H r A k]
+  constructor
+  · intro h x hx
+    simpa only [hx] using h x hx
+  · intro h x hx
+    simpa only [hx] using h x hx
+
+private theorem feasible_iff_compatible (A : ∀ i, Finset (V i)) {k a b : ℕ} (ha : a ≤ k)
+    (hb : b ≤ k) :
+    Feasible (rootedProduct G H r) k a b (assemble A) ↔ Compatible G a b (profiles H r k A) := by
+  constructor
+  · rintro ⟨hgen, hout, hclosed⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro i mixed
+      apply (within_minimum_iff G H r A k i mixed).mpr
+      intro x y hxy _
+      exact hgen ⟨i, x⟩ ⟨i, y⟩ (fun he => hxy ((Function.Embedding.sigmaMk i).injective he))
+    · intro i j hij τ σ
+      apply (cross_minimum_iff G H r A k hij τ σ).mpr
+      intro x y _ _
+      exact hgen ⟨i, x⟩ ⟨j, y⟩ (fun he => hij (congrArg Sigma.fst he))
+    · intro i τ
+      exact (outside_minimum_iff G H r A ha i τ).mpr fun x _ => hout ⟨i, x⟩
+    · intro i τ
+      exact (closed_minimum_iff G H r A hb i τ).mpr fun x _ => hclosed ⟨i, x⟩
+  · rintro ⟨hwithin, hcross, hout, hclosed⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rintro ⟨i, x⟩ ⟨j, y⟩ hxy
+      by_cases hij : i = j
+      · subst j
+        let mixed := rootType (r i) x != rootType (r i) y
+        exact (within_minimum_iff G H r A k i mixed).mp (hwithin i mixed) x y
+          (fun he => hxy (congrArg (Sigma.mk i) he)) rfl
+      · exact (cross_minimum_iff G H r A k hij _ _).mp (hcross i j hij _ _) x y rfl rfl
+    · rintro ⟨i, x⟩
+      exact (outside_minimum_iff G H r A ha i _).mp (hout i _) x rfl
+    · rintro ⟨i, x⟩
+      exact (closed_minimum_iff G H r A hb i _).mp (hclosed i _) x rfl
+
+/-- Global feasibility under a budget is equivalent to selecting compatible
+finite rows whose least simultaneous realization costs fit the same budget.
+This also gives the empty feasible family, represented by an infinite entry. -/
+theorem budget_iff (k a b B : ℕ) (ha : a ≤ k) (hb : b ≤ k) :
+    (∃ S : Finset (Σ i, V i), Feasible (rootedProduct G H r) k a b S ∧ S.card ≤ B) ↔
+    (∃ Q : I → Row k, Compatible G a b Q ∧ (∑ i, rowCost (H i) (r i) (Q i)) ≤ (B : ℕ∞)) := by
+  classical
+  constructor
+  · rintro ⟨S, hS, hB⟩
+    let A := fiber S
+    have hSA : assemble A = S := assemble_fiber S
+    refine ⟨profiles H r k A, (feasible_iff_compatible G H r A ha hb).mp (hSA ▸ hS), ?_⟩
+    calc
+      _ ≤ ∑ i, ((A i).card : ℕ∞) :=
+        Finset.sum_le_sum fun i _ => (rowCost_le_iff (H i) (r i) _ _).mpr ⟨A i, rfl, le_rfl⟩
+      _ = (S.card : ℕ∞) := by rw [← Nat.cast_sum, ← card_assemble, hSA]
+      _ ≤ (B : ℕ∞) := by exact_mod_cast hB
+  · rintro ⟨Q, hQ, hB⟩
+    have hfin (i : I) : rowCost (H i) (r i) (Q i) ≠ ⊤ :=
+      (ENat.sum_lt_top.mp (hB.trans_lt (by simp))) i (Finset.mem_univ _) |>.ne
+    have hcost (i : I) : ∃ T, signature (H i) (r i) k T = Q i ∧
+        T.card ≤ (rowCost (H i) (r i) (Q i)).toNat :=
+      (rowCost_le_iff (H i) (r i) _ _).mp (by rw [ENat.natCast_toNat (hfin i)])
+    choose A hsig hcard using hcost
+    have hprofiles : profiles H r k A = Q := funext hsig
+    refine ⟨assemble A, (feasible_iff_compatible G H r A ha hb).mpr (hprofiles ▸ hQ), ?_⟩
+    have hle : ((assemble A).card : ℕ∞) ≤ (B : ℕ∞) := calc
+      _ = ∑ i, ((A i).card : ℕ∞) := by rw [card_assemble, Nat.cast_sum]
+      _ ≤ ∑ i, rowCost (H i) (r i) (Q i) := Finset.sum_le_sum fun i _ => by
+        rw [← ENat.natCast_toNat (hfin i)]
+        exact_mod_cast hcard i
+      _ ≤ _ := hB
+    exact_mod_cast hle
 
 end D5.S3.Combinatorics.Graph.Distances.RootedProductAdjacencyTable
