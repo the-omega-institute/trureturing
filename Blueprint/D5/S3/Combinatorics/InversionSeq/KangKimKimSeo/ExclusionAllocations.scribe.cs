@@ -8,11 +8,11 @@ internal sealed class KangKimKimSeoExclusionAllocationsDocument : IScribeDocumen
         LibraryNoteRef.Create("D5/L/PermutationPatterns/kang2026avoiding");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Selected empty slots give smaller positive words, with a stars and bars model for their allocations.",
+        "Decrementing selected positive final coordinates reduces the loss budget. A weak allocation records the losses of a word.",
         H("Word allocations"),
         Blocks(
             Node("wordAllocationEquiv", "Word allocations",
-                "Choosing the occupied and south positions leaves a weak allocation of the losses. Decrementing the selected final coordinates gives the word equivalence used by inclusion-exclusion.", DescribeRole.Definition)),
+                "The equivalence extracts the vertical positions, the south positions among them, and a weak allocation of the losses. The inclusion-exclusion construction separately decrements each selected positive coordinate of the final block.", DescribeRole.Definition)),
         []));
 
     private static DocumentBlock Node(string declaration, string title, string prose, DescribeRole role) =>

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Selected empty slots give smaller positive words, with a stars and bars model for their allocations.
+Decrementing selected positive final coordinates reduces the loss budget. A weak allocation records the losses of a word.
 
 **Definition 1.1 (Word allocations).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/ExclusionAllocat
 
 *Commentary.*
 
-Choosing the occupied and south positions leaves a weak allocation of the losses. Decrementing the selected final coordinates gives the word equivalence used by inclusion-exclusion.
+The equivalence extracts the vertical positions, the south positions among them, and a weak allocation of the losses. The inclusion-exclusion construction separately decrements each selected positive coordinate of the final block.
 
 ## References
 

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The unsigned equivalence restricts to fixed south-step fibres and retains vertical and south position tags.
+The unsigned equivalence works at fixed south-step count. The labels carry position tags from the word obtained by undoing the marked rotation.
 
 **Definition 1.1 (Surviving labels).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/UnsignedFibres.r
 
 *Commentary.*
 
-After pairing the negative labels and cancelling the common family, the surviving labels have a nonzero mark or satisfy the ballot restriction. The tags remember the set of vertical positions and the subset of south positions.
+After pairing the negative labels and cancelling the common family, the surviving labels have a nonzero mark or satisfy the ballot restriction. The tags record the vertical positions and the subset of south positions in that unrotated word.
 
 **Theorem 1.2 (Cardinality of surviving labels).**
 
