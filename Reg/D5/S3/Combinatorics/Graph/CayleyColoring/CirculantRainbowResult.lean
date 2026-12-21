@@ -14,8 +14,8 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit SimpleGraph
 
 abbrev signature : Signature where
-  Params := Σ' n : ℕ, NeZero n
-  State p := Set (ZMod p.1)
+  Params := ℕ
+  State n := Set (ZMod n)
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -27,13 +27,13 @@ noncomputable def actual : Realization signature :=
   realize signature (fun _ _ S => S.ncard) (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ p _ => p.1) (fun e => nomatch e)
+  realize signature (fun _ n _ => n) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature
   Law R := ∃ C : ℝ, ∀ (n : ℕ) [h : NeZero n] (S : Set (ZMod n)),
     0 ∉ S → (∀ x ∈ S, -x ∈ S) →
-    (n : ℝ) / 2 + C ≤ (R.readout () ⟨n, h⟩ S : ℝ) → GeneratorBasedRC2 S
+    (n : ℝ) / 2 + C ≤ (R.readout () n S : ℝ) → GeneratorBasedRC2 S
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -68,7 +68,7 @@ noncomputable def family : Registration arena (type_of% @_root_.CirculantRainbow
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨⟨1, inferInstance⟩, ∅, {0}, ?_⟩
+    refine ⟨1, ∅, {0}, ?_⟩
     change (∅ : Set (ZMod 1)).ncard ≠ ({0} : Set (ZMod 1)).ncard
     simp
 
@@ -93,9 +93,9 @@ noncomputable def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.CayleyColoring.CirculantRainbowResult
     definition := none
-    coordinates := #[1, 2]
+    coordinates := #[1]
     readouts := #[{
-      path := #["arg", "body", "body", "body", "body", "body", "body", "type", "arg", "arg"]
+      path := #["arg", "body", "body", "body", "body", "body", "body", "domain", "arg", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none

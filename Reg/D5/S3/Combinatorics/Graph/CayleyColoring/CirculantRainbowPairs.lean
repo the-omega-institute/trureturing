@@ -13,7 +13,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 abbrev signature : Signature where
-  Params := Σ' n : ℕ, Σ' _ : NeZero n, ZMod n
+  Params := Σ n : ℕ, ZMod n
   State p := Finset (ZMod p.1)
   Role := Unit
   finiteRole := inferInstance
@@ -23,9 +23,7 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ p S => by
-    letI : NeZero p.1 := p.2.1
-    exact (representations S p.2.2).card) (fun e => nomatch e)
+  realize signature (fun _ p S => (representations S p.2).card) (fun e => nomatch e)
 
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -33,7 +31,7 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {n : ℕ} [h : NeZero n] (S : Finset (ZMod n)) (t : ZMod n),
-    2 * S.card ≤ n + R.readout () ⟨n, h, t⟩ S
+    2 * S.card ≤ n + R.readout () ⟨n, t⟩ S
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -55,7 +53,7 @@ def family : Registration arena (type_of% @card_representations_lower) where
       exact nomatch e
   dependence := by
     intro i
-    refine ⟨⟨1, inferInstance, 0⟩, ∅, {0}, ?_⟩
+    refine ⟨⟨1, 0⟩, ∅, {0}, ?_⟩
     change (representations (∅ : Finset (ZMod 1)) 0).card ≠
       (representations ({0} : Finset (ZMod 1)) 0).card
     decide
@@ -73,9 +71,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ p S => by
-    letI : NeZero p.1 := p.2.1
-    exact (representations S p.2.2).card) (fun e => nomatch e))
+  readout := some (realize signature (fun _ p S => (representations S p.2).card) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -83,12 +79,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.CayleyColoring.CirculantRainbowPairs
     definition := none
-    coordinates := #[0, 1, 3]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "arg"]
-      stateBinder := 2
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
