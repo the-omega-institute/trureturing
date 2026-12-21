@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adjD
 
 *Commentary.*
 
-The distance from z to x is zero at equality, one at adjacency, and two otherwise.
+Adjacency distance is zero for equal vertices, one for adjacent vertices, and two for distinct nonadjacent vertices.
 
 **Definition 1.2 (Distinguishers in a finite set).**
 
@@ -146,21 +146,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.exis
 
 If a k-adjacency generator exists, some generator realizes the dimension.
 
-**Theorem 1.12 (Infeasibility).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_eq_top_of_infeasible`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_eq_top_of_infeasible` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Murad ul Islam Khan, Sakander Hayat, and Ghulam Haidar (2026). *The k-metric dimension of joins and lexicographic products of graphs*. DOI: [10.48550/arXiv.2612.29991](https://doi.org/10.48550/arXiv.2612.29991). URL: <https://arxiv.org/abs/2612.29991v1>.
-
-*Commentary.*
-
-If no k-adjacency generator exists, the dimension is the top extended natural.
-
-**Theorem 1.13 (Repair at k = 4).**
+**Theorem 1.12 (Repair at k = 4).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.repair_four`
 
@@ -176,7 +162,7 @@ For a 4-generator S of a finite simple graph H with feasible join, there is a 4-
 
 Old-pair distinguishers lie in Aₓ ∪ Aᵧ. If two distinct vertices have |Aₓ| and |Aᵧ| at most two, their sets have size two and are disjoint. With at least two deficiencies, the disjoint sets pay for adding one old vertex per deficiency. A lone deficient vertex costs at most three old vertices. Then add the universal vertex.
 
-**Theorem 1.14 (Repair at k = 5).**
+**Theorem 1.13 (Repair at k = 5).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.repair_five`
 
@@ -188,11 +174,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.repa
 
 *Commentary.*
 
-For a 5-generator S of a nonempty finite simple graph H with feasible join, there is a 5-generator T of the join with 3|T| ≤ 4|S| + 12.
+For a 5-generator S of a finite simple graph H with feasible join, there is a 5-generator T of the join with 3|T| ≤ 4|S| + 12.
 
 An overlap between two size-three outside sets is a singleton at an endpoint in S, with the other endpoint outside S and nonadjacent. Adding the outside endpoint repairs both. Charge the pairwise disjoint size-three sets of the outside vertices and of the inside vertices without such a partner. At most one deficiency has size at most two, and a deficiency of size below two excludes all size-three deficiencies.
 
-**Theorem 1.15 (Size bound at k = 4).**
+**Theorem 1.14 (Size bound at k = 4).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_four_size`
 
@@ -206,7 +192,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim
 
 For finite H with feasible join, the dimensions of H and its join are attained natural numbers s and u with u ≤ s + max(4, 1 + ⌊s/2⌋).
 
-**Theorem 1.16 (Additive four bound through order eleven).**
+**Theorem 1.15 (Additive four bound through order eleven).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_four_additive_of_card_le_eleven`
 
@@ -222,7 +208,7 @@ For finite H of order at most eleven whose join has a 4-generator, the join dime
 
 The size bound suffices when s ≤ 7. When s ≥ 8, the entire join has at most twelve vertices and is a 4-generator by feasibility and monotonicity.
 
-**Theorem 1.17 (The two slope bounds in Remark 7.4).**
+**Theorem 1.16 (The two slope bounds in Remark 7.4).**
 
 $$\forall (V : Type) [\operatorname{DecidableEq}\left(V\right)] (H : \operatorname{SimpleGraph}\left(V\right)) [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(H\right)\right)] [\operatorname{Finite}\left(V\right)], ((\exists T : \operatorname{Finset}\left(\operatorname{Option}\left(V\right)\right), \operatorname{Generator}\left(\operatorname{joinOne}\left(H\right), 4, T\right)) \implies 2 \cdot \operatorname{adim}\left(\operatorname{joinOne}\left(H\right), 4\right) \leq 3 \cdot \operatorname{adim}\left(H, 4\right) + 4) \land ((\exists T : \operatorname{Finset}\left(\operatorname{Option}\left(V\right)\right), \operatorname{Generator}\left(\operatorname{joinOne}\left(H\right), 5, T\right)) \implies 3 \cdot \operatorname{adim}\left(\operatorname{joinOne}\left(H\right), 5\right) \leq 4 \cdot \operatorname{adim}\left(H, 5\right) + 12)$$
 
@@ -238,14 +224,13 @@ $$\forall (V : Type) [\operatorname{DecidableEq}\left(V\right)] (H : \operatorna
 
 *Commentary.*
 
-The bounds are in the extended naturals and each implication requires feasibility at its own multiplicity. Feasibility gives attained dimensions, so the constants in the source question can be taken as d₄ = 2 and d₅ = 4. When H is empty, both H and its singleton join have dimension zero.
+The bounds are in the extended naturals and each implication requires feasibility at its own multiplicity. Feasibility gives attained dimensions, so the constants in the source question can be taken as d₄ = 2 and d₅ = 4. The source assumes positive order and allows disconnected graphs. The bounds extend to empty H, where both H and its singleton join have dimension zero.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.Generator`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_eq_card`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_eq_top_of_infeasible`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_four_additive_of_card_le_eleven`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_four_size`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_scaled`
