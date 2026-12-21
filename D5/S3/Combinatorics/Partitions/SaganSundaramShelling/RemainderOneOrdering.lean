@@ -191,7 +191,7 @@ private theorem rank_increases_on_cover {p q : PaperPoset d (n+1)} (hd : 0 < d) 
     change (n-n)/d + 1 = 0+1
     simp
   · rename_i p
-    obtain ⟨i, hi, rfl⟩ := (covBy_iff_merge hd).mp (WithBot.coe_covBy_coe.mp h)
+    obtain ⟨i, ⟨hi, rfl⟩, _⟩ := (covBy_iff_merge hd).mp (WithBot.coe_covBy_coe.mp h)
     have hpn := Fintype.card_le_of_surjective p.val.blockOf p.val.onto
     simp only [Fintype.card_fin] at hpn
     change (n - (p.val.separators - d))/d + 1 = (n-p.val.separators)/d + 1 + 1

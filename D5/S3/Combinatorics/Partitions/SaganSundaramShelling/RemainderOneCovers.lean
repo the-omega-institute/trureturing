@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: Covers of remainder-one ordered partitions merge exactly d consecutive separators. -/
-import D5.S3.Combinatorics.Geometry.Permutohedra.RossiCutLocality
+import D5.S3.Combinatorics.Geometry.Permutohedra.OrderedPartitions
 import Mathlib.Data.Nat.ModEq
 
 namespace Rossi.RemainderOne
@@ -39,23 +39,15 @@ theorem le_iff {p q : Partition d n} : p ≤ q ↔ MergesAdjacent p.val q.val :=
 theorem le_iff_cuts {p q : Partition d n} : p ≤ q ↔ q.val.toCuts.cuts ⊆ p.val.toCuts.cuts :=
   Iff.rfl
 
-private theorem cut_strictMono (p : OrderedPartition n) : StrictMono p.cut := by
-  intro i j hij
-  apply Finset.ssubset_iff_subset_ne.mpr
-  refine ⟨fun a ha => ?_, fun he => hij.ne ?_⟩
-  · simp only [OrderedPartition.cut, mem_filter, mem_univ, true_and] at ha ⊢
-    exact ha.trans hij.le
-  · exact (Rossi.CutLocality.cutRank_strictMono p).injective
-      (Subtype.ext (Fin.ext (congrArg Finset.card he)))
-
-private theorem cuts_card (p : OrderedPartition n) : p.toCuts.cuts.card = p.separators := by
-  change (univ.image p.cut).card = _
-  rw [card_image_of_injective _ (cut_strictMono p).injective, card_univ, Fintype.card_fin]
-
 theorem sep_lt {p q : Partition d n} (h : p < q) : q.val.separators < p.val.separators := by
   have hs : q.val.toCuts.cuts ⊂ p.val.toCuts.cuts :=
     ssubset_iff_subset_not_subset.mpr ⟨le_iff_cuts.mp h.le, fun hh => h.not_ge (le_iff_cuts.mpr hh)⟩
-  simpa only [cuts_card] using card_lt_card hs
+  have hc := card_lt_card hs
+  have hp := p.val.rank_toCuts
+  have hq := q.val.rank_toCuts
+  change (n : ℤ) - 1 - p.val.toCuts.cuts.card = (n : ℤ) - (p.val.separators + 1 : ℕ) at hp
+  change (n : ℤ) - 1 - q.val.toCuts.cuts.card = (n : ℤ) - (q.val.separators + 1 : ℕ) at hq
+  omega
 
 private def fiber {k l : ℕ} (f : Fin k → Fin l) (j : Fin l) : Finset (Fin k) :=
   univ.filter fun i => f i = j
@@ -108,7 +100,9 @@ theorem count_modEq (p : Partition d n) : n ≡ p.val.separators + 1 [MOD d] := 
 private theorem dvd_sep_sub {p q : Partition d n} (h : p ≤ q) :
     d ∣ p.val.separators - q.val.separators := by
   have hs : q.val.separators ≤ p.val.separators := by
-    simpa only [cuts_card] using card_le_card (le_iff_cuts.mp h)
+    rcases h.eq_or_lt with rfl | hlt
+    · exact le_rfl
+    · exact (sep_lt hlt).le
   have hm := (Nat.ModEq.add_right_cancel' 1) ((count_modEq q).symm.trans (count_modEq p))
   exact (Nat.modEq_iff_dvd' hs).mp hm
 
@@ -286,10 +280,10 @@ namespace Rossi.RemainderOne
 open Finset D5.S3.Combinatorics.Graph.PrefixHamming
 variable {n d : ℕ}
 
-theorem fiber_span {p q : Partition d n} (_hd : 0 < d)
+theorem fiber_span {p q : Partition d n}
     {f : Fin (p.val.separators + 1) → Fin (q.val.separators + 1)}
     (hf : ∀ a, f (p.val.blockOf a) = q.val.blockOf a) (hm : Monotone f)
-    {a b : Fin (p.val.separators + 1)} (hab : a < b) (he : f a = f b) :
+    {a b : Fin (p.val.separators + 1)} (he : f a = f b) :
     ∃ lo hi : Fin (p.val.separators + 1),
       lo ≤ a ∧ b ≤ hi ∧ d ∣ hi.val - lo.val ∧
       ∀ x, lo ≤ x → x ≤ hi → f x = f a := by
@@ -300,7 +294,7 @@ theorem fiber_span {p q : Partition d n} (_hd : 0 < d)
   let hi := s.max' ⟨a, ha⟩
   have hal : lo ≤ a := min'_le s _ ha
   have hbh : b ≤ hi := le_max' s _ hb
-  have hle : lo.val ≤ hi.val := show lo ≤ hi from hal.trans (hab.le.trans hbh)
+  have hle : lo.val ≤ hi.val := show lo ≤ hi from hal.trans (le_max' s _ ha)
   have hs := (coarsening_valid p.property hf).mp q.property (f a)
   have hs' : s = Icc lo hi := fiber_Icc hm ⟨a, ha⟩
   change s.card ≡ 1 [MOD d] at hs
@@ -326,7 +320,7 @@ theorem exists_merge_below {p q : Partition d n} (hd : 0 < d) (hpq : p < q) :
     · exact ⟨a, b, h, hab⟩
     · exact ⟨b, a, h, hab.symm⟩
   obtain ⟨a, b, hab', he⟩ := ordered
-  obtain ⟨lo, hi, hlo, hhi, hdvd, hh⟩ := fiber_span hd hf hm hab' he
+  obtain ⟨lo, hi, hlo, hhi, hdvd, hh⟩ := fiber_span hf hm he
   have hspace : d ≤ hi.val - lo.val := by
     apply Nat.le_of_dvd _ hdvd
     have hlo' : lo.val ≤ a.val := hlo
@@ -338,15 +332,6 @@ theorem exists_merge_below {p q : Partition d n} (hd : 0 < d) (hpq : p < q) :
   intro x y hxl hxu hyl hyu
   exact (hh x hxl (by change x.val ≤ hi.val; omega)).trans
     (hh y hyl (by change y.val ≤ hi.val; omega)).symm
-
-theorem covBy_iff_merge {p q : Partition d n} (hd : 0 < d) :
-    p ⋖ q ↔ ∃ (i : ℕ) (h : i+d ≤ p.val.separators), q = merge p i d h (dvd_refl d) := by
-  constructor
-  · intro hc
-    obtain ⟨i, hi, h⟩ := exists_merge_below hd hc.lt
-    exact ⟨i, hi, (h.eq_or_lt.resolve_right (fun hlt => hc.2 (covBy_merge p hd i hi).lt hlt)).symm⟩
-  · rintro ⟨i, hi, rfl⟩
-    exact covBy_merge p hd i hi
 
 def liftCut {m : ℕ} (i t : ℕ) (h : i + t ≤ m) (j : Fin (m-t)) : Fin m :=
   ⟨if j.val < i then j.val else j.val + t, by
@@ -372,7 +357,7 @@ theorem cut_retained {p : Partition d n} {i t : ℕ} (h : i+t ≤ p.val.separato
     obtain ⟨j, _, hj⟩ := mem_image.mp hk
     change Fin (p.val.separators-t) at j
     have hj' := (cut_merge p h ht j).symm.trans hj
-    have hke := congrArg Fin.val ((cut_strictMono p.val).injective hj')
+    have hke := congrArg Fin.val (p.val.cut_strictMono.injective hj')
     dsimp [liftCut] at hke
     split at hke <;> omega
   · intro hk
@@ -390,6 +375,28 @@ theorem cut_retained {p : Partition d n} {i t : ℕ} (h : i+t ≤ p.val.separato
       have : ¬k.val-t < i := by omega
       simp [hjk, this]
       omega
+
+theorem covBy_iff_merge {p q : Partition d n} (hd : 0 < d) :
+    p ⋖ q ↔ ∃! i : ℕ, ∃ h : i + d ≤ p.val.separators,
+      q = merge p i d h (dvd_refl d) := by
+  constructor
+  · intro hc
+    obtain ⟨i, hi, h⟩ := exists_merge_below hd hc.lt
+    have hq := (h.eq_or_lt.resolve_right (fun hlt => hc.2 (covBy_merge p hd i hi).lt hlt)).symm
+    refine ⟨i, ⟨hi, hq⟩, ?_⟩
+    rintro j ⟨hj, hq'⟩
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hji | hij
+    · let k : Fin p.val.separators := ⟨j, by omega⟩
+      have hmem := (cut_retained hi (dvd_refl d) k).mpr (Or.inl hji)
+      rw [← hq, hq'] at hmem
+      rcases (cut_retained hj (dvd_refl d) k).mp hmem with h | h <;> dsimp [k] at h <;> omega
+    · let k : Fin p.val.separators := ⟨i, by omega⟩
+      have hmem := (cut_retained hj (dvd_refl d) k).mpr (Or.inl hij)
+      rw [← hq', hq] at hmem
+      rcases (cut_retained hi (dvd_refl d) k).mp hmem with h | h <;> dsimp [k] at h <;> omega
+  · rintro ⟨i, ⟨hi, rfl⟩, _⟩
+    exact covBy_merge p hd i hi
 
 theorem merge_le_merge_of_contains (p : Partition d n) {i j t u : ℕ}
     (ha : i+t ≤ p.val.separators) (hb : j+u ≤ p.val.separators)

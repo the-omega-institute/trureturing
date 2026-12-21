@@ -179,54 +179,11 @@ theorem pathCode_injective (order : CoverOrder α) (root : List α) {x y : α} :
   rw [List.mem_cons, Set.mem_insert_iff]
   rfl
 
-private theorem chainVertices_bounds {x y u : α} (c : SaturatedChain x y)
-    (hu : u ∈ chainVertices c) : x ≤ u ∧ u ≤ y := by
-  induction c with
-  | nil x =>
-    have he : u = x := by simpa using hu
-    subst u
-    exact ⟨le_rfl, le_rfl⟩
-  | cons h tail ih =>
-    rw [chainVertices_cons, Set.mem_insert_iff] at hu
-    rcases hu with rfl | hu
-    · exact ⟨le_rfl, h.le.trans tail.le⟩
-    · exact ⟨h.le.trans (ih hu).1, (ih hu).2⟩
-
-theorem left_mem_chainVertices {x y : α} (c : SaturatedChain x y) :
-    x ∈ chainVertices c := by
-  cases c <;> simp
-
 theorem right_mem_chainVertices {x y : α} (c : SaturatedChain x y) :
     y ∈ chainVertices c := by
   induction c with
   | nil => simp
   | cons h t ih => rw [chainVertices_cons]; exact Set.mem_insert_of_mem _ ih
-
-private theorem vertices_isChain {x y : α} (c : SaturatedChain x y) :
-    IsChain (· ≤ ·) (chainVertices c) := by
-  induction c with
-  | nil => rw [chainVertices_nil]; exact IsChain.singleton
-  | cons h t ih => rw [chainVertices_cons]; exact ih.insert fun _ hu _ => Or.inl (h.lt.le.trans (chainVertices_bounds t hu).1)
-
-private theorem mem_vertices_of_comparable {x y u : α}
-    (c : SaturatedChain x y) (hx : x ≤ u) (hy : u ≤ y)
-    (hu : ∀ v ∈ chainVertices c, v ≤ u ∨ u ≤ v) : u ∈ chainVertices c := by
-  induction c with
-  | nil => simpa only [chainVertices_nil, Set.mem_singleton_iff] using le_antisymm hy hx
-  | @cons x z y h t ih =>
-    by_cases he : u = x
-    · exact he.symm ▸ left_mem_chainVertices (.cons h t)
-    rw [chainVertices_cons] at hu ⊢
-    have hzu : z ≤ u := (hu z (Set.mem_insert_of_mem _ (left_mem_chainVertices t))).elim id
-      (fun huz => le_of_eq ((h.eq_or_eq hx huz).resolve_left he).symm)
-    exact Set.mem_insert_of_mem _ (ih hzu hy fun v hv => hu v (Set.mem_insert_of_mem _ hv))
-
-/-- The vertex set of a path of covers is maximal in its closed interval. -/
-theorem chainVertices_maximal {x y : α} (c : SaturatedChain x y) :
-    IsIntervalMaxChain x y (chainVertices c) := by
-  refine ⟨(fun _ hv => chainVertices_bounds c hv), vertices_isChain c, ?_⟩
-  intro t ht hchain hsub u hu
-  exact mem_vertices_of_comparable c (ht hu).1 (ht hu).2 fun _ hv => hchain.total (hsub hv) hu
 
 private theorem cover_not_le {x a b : α} (ha : x ⋖ a) (hb : x ⋖ b) (hne : a ≠ b) :
     ¬ a ≤ b :=
@@ -255,10 +212,10 @@ private theorem first_common_suffix {x y : α} (c : SaturatedChain x y)
     ∃ u ∈ s, ∃ d : SaturatedChain u y, u ∈ chainVertices c ∧
       (∀ v ∈ chainVertices c, v ∈ s → v ∈ chainVertices d) := by
   induction c with
-  | nil x => exact ⟨x, hy, .nil x, left_mem_chainVertices _, fun _ hv _ => hv⟩
+  | nil x => exact ⟨x, hy, .nil x, left_mem _, fun _ hv _ => hv⟩
   | @cons x a y h c ih =>
     by_cases hx : x ∈ s
-    · exact ⟨x, hx, .cons h c, left_mem_chainVertices _, fun _ hv _ => hv⟩
+    · exact ⟨x, hx, .cons h c, left_mem _, fun _ hv _ => hv⟩
     · obtain ⟨u, hu, d, huc, hkeep⟩ := ih hy
       simp only [chainVertices_cons]
       refine ⟨u, hu, d, Set.mem_insert_of_mem _ huc, ?_⟩
@@ -352,7 +309,7 @@ theorem pairwise_path_shelling [Finite α] {rank : α → ℕ}
             apply List.lex_cons_iff.mp
             exact hCD
           obtain ⟨E, hE, w, hwD, hwC, hdiff⟩ := ih _ (children B) C htail
-          have hwx : w ≠ x := fun hwx => hb.lt.not_ge (hwx ▸ (chainVertices_bounds D hwD).1)
+          have hwx : w ≠ x := fun hwx => hb.lt.not_ge (hwx ▸ (vertices_le D hwD).1)
           simp only [chainVertices_cons]
           refine ⟨.cons hb E, ?_, w, Set.mem_insert_of_mem _ hwD, ?_, ?_⟩
           · exact List.Lex.cons hE
@@ -363,7 +320,7 @@ theorem pairwise_path_shelling [Finite α] {rank : α → ℕ}
         have hAB : order root x A < order root x B :=
           lt_of_le_of_ne (List.head_le_of_lt hCD) hAneB
         have hbC : b ∉ chainVertices C :=
-          fun h => cover_not_le ha hb hab (chainVertices_bounds C h).1
+          fun h => cover_not_le ha hb hab (vertices_le C h).1
         cases D with
         | nil => exact (cover_not_le ha hb hab C.le).elim
         | @cons _ d _ hd D =>
@@ -372,7 +329,7 @@ theorem pairwise_path_shelling [Finite α] {rank : α → ℕ}
           · obtain ⟨k, hk, hkd⟩ := hp
             have hkcover : k.val ⋖ d := (covBy_iff_lt_of_two_steps step B k dCover).mpr hkd
             have hbD : b ∉ chainVertices D :=
-              fun h => hd.lt.not_ge (chainVertices_bounds D h).1
+              fun h => hd.lt.not_ge (vertices_le D h).1
             have hbk : b ≠ k.val := fun h => (ne_of_lt hk) (congrArg (order root x)
               (Subtype.ext h.symm))
             simp only [chainVertices_cons]
@@ -391,9 +348,9 @@ theorem pairwise_path_shelling [Finite α] {rank : α → ℕ}
                 exact ⟨Or.inl rfl, fun h => h.elim hbk hbD⟩
           · obtain ⟨y, hyC, suffix, hyD, hkeep⟩ :=
               first_common_suffix (.cons hd D) (chainVertices C) (right_mem_chainVertices C)
-            have hay : a < y := lt_of_le_of_ne (chainVertices_bounds C hyC).1
-              (fun h => cover_not_le hb ha (Ne.symm hab) (h ▸ (chainVertices_bounds (.cons hd D) hyD).1))
-            have hby : b < y := lt_of_le_of_ne (chainVertices_bounds (.cons hd D) hyD).1
+            have hay : a < y := lt_of_le_of_ne (vertices_le C hyC).1
+              (fun h => cover_not_le hb ha (Ne.symm hab) (h ▸ (vertices_le (.cons hd D) hyD).1))
+            have hby : b < y := lt_of_le_of_ne (vertices_le (.cons hd D) hyD).1
               (fun h => hbC (h ▸ hyC))
             obtain ⟨z, hz, hzy⟩ := exchange A B y hAB hay hby
             obtain ⟨segment⟩ := nonempty_saturatedChain hzy
@@ -402,7 +359,7 @@ theorem pairwise_path_shelling [Finite α] {rank : α → ℕ}
                 pathCode order (x :: root) (.cons hd D) := List.Lex.rel (promote B z dCover hz hp)
             obtain ⟨E, hE, w, hwD, hwD', hdiff⟩ := ih _ (children B) D' hD'
             have hwx : w ≠ x :=
-              fun h => hb.lt.not_ge (h ▸ (chainVertices_bounds (.cons hd D) hwD).1)
+              fun h => hb.lt.not_ge (h ▸ (vertices_le (.cons hd D) hwD).1)
             simp only [chainVertices_cons]
             refine ⟨.cons hb E, List.Lex.cons hE, w, Set.mem_insert_of_mem _
               (by simpa only [chainVertices_cons] using hwD), ?_, ?_⟩

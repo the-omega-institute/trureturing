@@ -24,6 +24,8 @@ in lengths $dm$ and $dm-1$. The DOI identifies the arXiv record, and the
 page link selects the exact version. [Author v3, §2, p. 9](https://arxiv.org/pdf/2506.23355v3#page=9) ·
 [arXiv DOI](https://doi.org/10.48550/arXiv.2506.23355)
 
+Question 6.6 is in §6 on printed p. 40, PDF page 40 of the same author version. It asks about shellability of the remainder-one ordered-partition poset. [Author v3, §6, p. 40](https://arxiv.org/pdf/2506.23355v3#page=40)
+
 ## Formula sources and sign
 
 For fixed $d\ge 1$ and $m\ge 1$, write $D_m=\{d,2d,\ldots,(m-1)d\}$.

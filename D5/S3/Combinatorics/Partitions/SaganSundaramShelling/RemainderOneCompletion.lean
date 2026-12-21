@@ -52,7 +52,7 @@ private theorem overlap_below_partition {p q : Partition d n} (hd : 0 < d) {i j 
   have he₂ : f b = f c := (merge_le_iff hj (dvd_refl d) hpq hf).mp hb b c
     le_rfl (by change j ≤ j+d; omega) (by change j ≤ j+d; omega) le_rfl
   obtain ⟨lo, up, hlo, hup, hdiv, hconst⟩ :=
-    fiber_span hd hf hm (show a < c by change i < j+d; omega) (he₁.trans he₂)
+    fiber_span hf hm (he₁.trans he₂)
   have hlo' : lo.val ≤ i := hlo
   have hup' : j+d ≤ up.val := hup
   have hsize := two_d_le_of_dvd hdiv (by omega : d < up.val - lo.val)
@@ -114,8 +114,8 @@ theorem local_semimodular_partition {p a b q : Partition d n} (hd : 0 < d)
   suffices ordered : ∀ {i j : ℕ} (hi : i+d ≤ p.val.separators) (hj : j+d ≤ p.val.separators),
       i < j → merge p i d hi (dvd_refl d) ≤ q → merge p j d hj (dvd_refl d) ≤ q →
       ∃ w, merge p i d hi (dvd_refl d) ⋖ w ∧ merge p j d hj (dvd_refl d) ⋖ w ∧ w ≤ q by
-    obtain ⟨i, hi, rfl⟩ := (covBy_iff_merge hd).mp ha
-    obtain ⟨j, hj, rfl⟩ := (covBy_iff_merge hd).mp hb
+    obtain ⟨i, ⟨hi, rfl⟩, _⟩ := (covBy_iff_merge hd).mp ha
+    obtain ⟨j, ⟨hj, rfl⟩, _⟩ := (covBy_iff_merge hd).mp hb
     rcases lt_trichotomy i j with h | rfl | h
     · exact ordered hi hj h haq hbq
     · exact (hne rfl).elim
@@ -202,8 +202,8 @@ private theorem common_cover_below_dummy {p a b : Partition d n} (hd : 0 < d)
       i < j → ∃ w : WithTop (Partition d n),
         (merge p i d hi (dvd_refl d) : WithTop (Partition d n)) ⋖ w ∧
         (merge p j d hj (dvd_refl d) : WithTop (Partition d n)) ⋖ w by
-    obtain ⟨i, hi, rfl⟩ := (covBy_iff_merge hd).mp ha
-    obtain ⟨j, hj, rfl⟩ := (covBy_iff_merge hd).mp hb
+    obtain ⟨i, ⟨hi, rfl⟩, _⟩ := (covBy_iff_merge hd).mp ha
+    obtain ⟨j, ⟨hj, rfl⟩, _⟩ := (covBy_iff_merge hd).mp hb
     rcases lt_trichotomy i j with h | rfl | h
     · exact ordered hi hj h
     · exact (hne rfl).elim

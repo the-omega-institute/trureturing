@@ -73,7 +73,7 @@ private theorem verticesFinset_card {rank : α → ℕ}
       ext v
       simp
     have hn : x ∉ verticesFinset C := fun h =>
-      hx.lt.not_ge ((chainVertices_maximal C).1 (mem_verticesFinset.mp h)).1
+      hx.lt.not_ge ((maximal_vertices C).1 (mem_verticesFinset.mp h)).1
     rw [he, Finset.card_insert_of_notMem hn, ih]
     have hstep := step hx
     have hle := (rank_strictMono step).monotone C.le
@@ -96,7 +96,7 @@ private theorem mem_properVertices {v : α} {C : SaturatedChain (⊥ : α) ⊤} 
 omit [Finite α] [DecidableEq α] in
 private theorem endpoints_mem (C : SaturatedChain (⊥ : α) ⊤) :
     (⊥ : α) ∈ chainVertices C ∧ (⊤ : α) ∈ chainVertices C := by
-  exact ⟨left_mem_chainVertices C, right_mem_chainVertices C⟩
+  exact ⟨left_mem C, right_mem_chainVertices C⟩
 
 private theorem properVertices_card {rank : α → ℕ}
     (step : ∀ {x y : α}, x ⋖ y → rank y = rank x + 1)
@@ -117,7 +117,7 @@ private theorem properVertices_face {rank : α → ℕ}
     (step : ∀ {x y : α}, x ⋖ y → rank y = rank x + 1)
     (height : rank ⊥ + 2 ≤ rank ⊤) (C : SaturatedChain (⊥ : α) ⊤) :
     properVertices C ∈ (properOrderComplex α).faces := by
-  refine ⟨Finset.card_pos.mp ?_, (chainVertices_maximal C).2.1.mono ?_, ?_⟩
+  refine ⟨Finset.card_pos.mp ?_, (maximal_vertices C).2.1.mono ?_, ?_⟩
   · rw [properVertices_card step height]
     omega
   · exact fun _ hv => (mem_properVertices.mp hv).1
@@ -136,7 +136,7 @@ private theorem properVertices_injective :
     Function.Injective (properVertices (α := α)) := by
   intro C D h
   obtain ⟨E, _, hu⟩ := (intervalMaxChain_iff bot_le (chainVertices C)).mp
-    (chainVertices_maximal C)
+    (maximal_vertices C)
   refine (hu C rfl).trans (hu D ?_).symm
   change chainVertices D = chainVertices C
   symm

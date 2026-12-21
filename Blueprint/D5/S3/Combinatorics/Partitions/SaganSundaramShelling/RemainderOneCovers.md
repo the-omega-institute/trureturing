@@ -20,9 +20,9 @@ The native order is adjacent coarsening of ordered partitions of Fin n. Each blo
 
 In a common coarsening each resulting block comes from a consecutive fiber. Since the original blocks all have size one modulo d, the coarse block does too exactly when its fiber has size one modulo d.
 
-A cover merges d + 1 consecutive blocks into one. Every strict coarsening merges some fiber of at least that size, so one legal run can be merged before reaching the prescribed coarsening. Such a merge deletes exactly d cumulative cuts.
+A cover merges d + 1 consecutive blocks into one. Every strict coarsening merges some fiber of at least that size, so one legal run can be merged before reaching the prescribed coarsening. Such a merge deletes exactly d cumulative cuts, and distinct starting indices delete different sets of cuts. The starting index of each cover is unique.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Partitions/SaganSundaramShelling/RemainderOneCovers.covBy_iff_merge`
-- Dependency: [D5/S3/Combinatorics/Geometry/Permutohedra/RossiCutLocality](../../Geometry/Permutohedra/RossiCutLocality.md)
+- Dependency: [D5/S3/Combinatorics/Geometry/Permutohedra/OrderedPartitions](../../Geometry/Permutohedra/OrderedPartitions.md)

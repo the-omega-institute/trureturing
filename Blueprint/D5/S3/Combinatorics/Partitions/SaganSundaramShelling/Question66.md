@@ -24,7 +24,7 @@ PureShellable means that the facets have a finite nonempty enumeration in which 
 
 Start with the lexicographic singleton atoms and recursively put covers over earlier siblings first. This recovers a shelling by lexicographic comparison of ascending cover paths. When the one-block partition exists use it as top. Otherwise adjoin a top for the path comparison and delete it, retaining every native maximal partition as a vertex.
 
-At cardinality zero the empty face is the sole facet, including for n = 0. The shelling gives an affirmative answer to Question 6.6 under the paper’s proper-part convention for bounded posets.
+The facet cardinality is zero exactly when n is at most one. The empty face is then the sole facet, including for n = 0. The shelling gives an affirmative answer to Question 6.6 under the paper’s proper-part convention for bounded posets.
 
 **Theorem 1.2 (Pure shellability of the full native order complex).**
 

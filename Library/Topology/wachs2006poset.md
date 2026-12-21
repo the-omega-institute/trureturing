@@ -15,6 +15,12 @@ triage: anchor
 
 # Recursive atom orderings and shellability
 
+## Verified locator
+
+Definition 4.2.1 and Theorem 4.2.2 are in §4.2 on printed p. 71, PDF page 71 of arXiv:math/0602226v2. [Author v2, §4.2, p. 71](https://arxiv.org/pdf/math/0602226v2#page=71)
+
+## Recursive orders and shellings
+
 Definition 4.2.1 puts atoms of each upper interval that lie above
 earlier sibling atoms first. Given two atoms in order below a common
 upper bound, the exchange must find a cover of the later atom under
