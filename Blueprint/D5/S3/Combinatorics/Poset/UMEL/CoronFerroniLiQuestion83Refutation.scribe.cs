@@ -58,5 +58,8 @@ internal sealed class CoronFerroniLiQuestion83RefutationDocument : IScribeDocume
                         + "Consequently the uniform-descent clause fails for every order. "
                         + "The classical EL assertion is part of the claim, as in Proposition 8.2. "
                         + "The refutation uses the failed uniform-descent clause alone."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("coron-ferroni-li-2025-geometric-rank-uniform-labeling"),
+                    ResolutionKind.Refuted)))));
 }

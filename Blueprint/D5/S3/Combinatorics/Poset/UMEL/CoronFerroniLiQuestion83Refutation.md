@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Poset/UMEL/CoronFerroniLiQuestion83Refutati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/UMEL/CoronFerroniLiQuestion83Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/coron-ferroni-li-2025-geometric-rank-uniform-labeling` (refuted) by `D5/S3/Combinatorics/Poset/UMEL/CoronFerroniLiQuestion83Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"coron-ferroni-li-2025-geometric-rank-uniform-labeling","declaration_gid":"D5/S3/Combinatorics/Poset/UMEL/CoronFerroniLiQuestion83Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Basile Coron, Luis Ferroni, and Shiyue Li (2025). *Chow polynomials of rank-uniform labeled posets*. URL: <https://arxiv.org/abs/2511.13819v2>.
