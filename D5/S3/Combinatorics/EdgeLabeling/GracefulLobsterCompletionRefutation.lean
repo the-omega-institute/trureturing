@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [D5/S3/Combinatorics/Graph/Distances/TreeTransmission]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim; result=D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.result; claim=D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim
    digest: A left-layered lobster labeling of span seven has minimum completion span eight. -/
 

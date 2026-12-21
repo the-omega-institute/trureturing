@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefut
 
 *Commentary.*
 
-Subdivide each edge of the three-edge star once. Vertex 2 is the hub, and the three arms from the hub have midpoint and leaf pairs (1, 0), (3, 5), and (4, 6). The diameter path 0, 1, 2, 4, 6 has length four. Every vertex lies within distance two of its hub. Root the tree at 0.
+Subdivide each edge of the three-edge star once. Vertex 2 is the hub, and the three arms from the hub have midpoint and leaf pairs (1, 0), (3, 5), and (4, 6). The diameter path 0, 1, 2, 4, 6 has length four. Every vertex lies within distance two of vertex 2. Root the tree at 0.
 
 **Definition 1.2 (The left-layered labels).**
 
