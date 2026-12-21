@@ -75,7 +75,7 @@ private theorem level_bound_of_small (S U : Finset (ZMod n)) (hU : U ⊆ missing
 
 /-- Every symmetric zero-free cyclic generator set above one absolute
 additive degree threshold admits a generator-based rc2-coloring. -/
-theorem result :
+private theorem finite_result :
     ∃ C : ℕ, ∀ (n : ℕ) [NeZero n] (S : Finset (ZMod n)),
       0 ∉ S → (∀ x ∈ S, -x ∈ S) →
       (n : ℝ) / 2 + (C : ℝ) ≤ (S.card : ℝ) →
@@ -233,6 +233,25 @@ theorem result :
     change ∑ t ∈ missing S, eventMass W (shiftFailure S t) < 1
     rw [hsum]
     exact (add_le_add hUbound hVbound).trans_lt (hbiased m hmC)
+
+/-- The circulant alternative of Question 6.7, with its real universal
+threshold and arbitrary symmetric zero-free subsets of the finite cyclic group. -/
+theorem result :
+    ∃ C : ℝ, ∀ (n : ℕ) [NeZero n] (S : Set (ZMod n)),
+      0 ∉ S → (∀ x ∈ S, -x ∈ S) →
+      (n : ℝ) / 2 + C ≤ (S.ncard : ℝ) → GeneratorBasedRC2 S := by
+  classical
+  obtain ⟨C, hC⟩ := finite_result
+  refine ⟨(C : ℝ), ?_⟩
+  intro n hn S hz hs hdegree
+  let : NeZero n := hn
+  let U := S.toFinset
+  have hU : (U : Set (ZMod n)) = S := Set.coe_toFinset _
+  have hcard : U.card = S.ncard := (Set.ncard_eq_toFinset_card' S).symm
+  have hz' : 0 ∉ U := by simpa [U] using hz
+  have hs' : ∀ x ∈ U, -x ∈ U := by simpa [U] using hs
+  have hdegree' : (n : ℝ) / 2 + (C : ℝ) ≤ (U.card : ℝ) := by rwa [hcard]
+  simpa only [hU] using hC n U hz' hs' hdegree'
 
 #print axioms result
 

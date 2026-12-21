@@ -44,12 +44,6 @@ theorem total_mass (w : I → Fin 2 → ℝ) (hnorm : ∀ i, ∑ c, w i c = 1) :
   rw [← Fintype.prod_sum]
   simp [hnorm]
 
-theorem mass_nonneg (w : I → Fin 2 → ℝ) (hw : ∀ i c, 0 ≤ w i c)
-    (E : (I → Fin 2) → Prop) : 0 ≤ eventMass w E := by
-  classical
-  unfold eventMass assignmentWeight
-  exact sum_nonneg fun k _ => prod_nonneg fun i _ => hw i (k i)
-
 theorem mass_mono (w : I → Fin 2 → ℝ) (hw : ∀ i c, 0 ≤ w i c)
     {E F : (I → Fin 2) → Prop} (h : ∀ k, E k → F k) :
     eventMass w E ≤ eventMass w F := by

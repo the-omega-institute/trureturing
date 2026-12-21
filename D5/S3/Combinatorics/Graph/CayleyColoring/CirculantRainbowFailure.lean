@@ -43,6 +43,7 @@ theorem colorWeights_normalized (base : Fin n → Fin 2) (p : ℝ) :
     fin_cases c <;> simp
   rcases he with h | h <;> simp [colorWeights, h]
 
+omit [NeZero n] in
 private theorem pair_mass_bound (base : Fin n → Fin 2) (p : ℝ)
     (hp : 0 ≤ p) (hp' : p ≤ 1 / 2) (a b : Fin n) :
     (∑ c, colorWeights base p a c * colorWeights base p b c) ≤ 1 - p ∧
