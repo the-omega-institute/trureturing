@@ -18,5 +18,8 @@ internal sealed class MiraAlbanesMatchingDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Use the monic fixed-degree all-map averages on successively larger label sets. Their evaluations converge to the equation (13) average over bijective labels. The fixed-degree lower bound passes to the pointwise limit and excludes every complex zero with nonzero imaginary part. The argument covers disconnected graphs directly. On the empty vertex type the average is one."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mira-albanes-matching-conjecture-6-6"),
+                    ResolutionKind.Proved)))));
 }

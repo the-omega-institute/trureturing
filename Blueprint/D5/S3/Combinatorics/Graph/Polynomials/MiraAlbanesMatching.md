@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/MiraAlbanesMatching.resul
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/MiraAlbanesMatching.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mira-albanes-matching-conjecture-6-6` (proved) by `D5/S3/Combinatorics/Graph/Polynomials/MiraAlbanesMatching.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mira-albanes-matching-conjecture-6-6","declaration_gid":"D5/S3/Combinatorics/Graph/Polynomials/MiraAlbanesMatching.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jhon Jader Mira-Albanés (2026). *On matching polynomials and matching matrices of graphs*. DOI: [10.48550/arXiv.2612.29742](https://doi.org/10.48550/arXiv.2612.29742). URL: <https://arxiv.org/abs/2612.29742v1>.
