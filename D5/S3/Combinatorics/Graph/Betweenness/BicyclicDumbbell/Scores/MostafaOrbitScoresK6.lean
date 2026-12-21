@@ -148,85 +148,86 @@ def exportedKeys6 : List (List Nat) := [
 ]
 
 
+private theorem sixCoreOrderedScores :
+    MostafaFinal.ScoresOn 6 exportedKeys6 :=
+    Eq.mpr (congrArg (MostafaFinal.ScoresOn 6) (show
+  exportedKeys6 =
+  ScoreK6From0000To0005.keys ++
+  ScoreK6From0005To0010.keys ++
+  ScoreK6From0010To0015.keys ++
+  ScoreK6From0015To0020.keys ++
+  ScoreK6From0020To0025.keys ++
+  ScoreK6From0025To0030.keys ++
+  ScoreK6From0030To0035.keys ++
+  ScoreK6From0035To0040.keys ++
+  ScoreK6From0040To0045.keys ++
+  ScoreK6From0045To0050.keys ++
+  ScoreK6From0050To0055.keys ++
+  ScoreK6From0055To0060.keys ++
+  ScoreK6From0060To0065.keys ++
+  ScoreK6From0065To0070.keys ++
+  ScoreK6From0070To0075.keys ++
+  ScoreK6From0075To0080.keys ++
+  ScoreK6From0080To0085.keys ++
+  ScoreK6From0085To0090.keys ++
+  ScoreK6From0090To0095.keys ++
+  ScoreK6From0095To0100.keys ++
+  ScoreK6From0100To0105.keys ++
+  ScoreK6From0105To0110.keys ++
+  ScoreK6From0110To0115.keys ++
+  ScoreK6From0115To0120.keys ++
+  ScoreK6From0120To0125.keys
+        from rfl)) (
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      MostafaFinal.scoresOn_append.mpr ⟨
+      mostafaReplayScoreK6From0000To0005,
+      mostafaReplayScoreK6From0005To0010⟩,
+      mostafaReplayScoreK6From0010To0015⟩,
+      mostafaReplayScoreK6From0015To0020⟩,
+      mostafaReplayScoreK6From0020To0025⟩,
+      mostafaReplayScoreK6From0025To0030⟩,
+      mostafaReplayScoreK6From0030To0035⟩,
+      mostafaReplayScoreK6From0035To0040⟩,
+      mostafaReplayScoreK6From0040To0045⟩,
+      mostafaReplayScoreK6From0045To0050⟩,
+      mostafaReplayScoreK6From0050To0055⟩,
+      mostafaReplayScoreK6From0055To0060⟩,
+      mostafaReplayScoreK6From0060To0065⟩,
+      mostafaReplayScoreK6From0065To0070⟩,
+      mostafaReplayScoreK6From0070To0075⟩,
+      mostafaReplayScoreK6From0075To0080⟩,
+      mostafaReplayScoreK6From0080To0085⟩,
+      mostafaReplayScoreK6From0085To0090⟩,
+      mostafaReplayScoreK6From0090To0095⟩,
+      mostafaReplayScoreK6From0095To0100⟩,
+      mostafaReplayScoreK6From0100To0105⟩,
+      mostafaReplayScoreK6From0105To0110⟩,
+      mostafaReplayScoreK6From0110To0115⟩,
+      mostafaReplayScoreK6From0115To0120⟩,
+      mostafaReplayScoreK6From0120To0125⟩)
 
-macro "mostafaSixCoreOrderedScores" : term =>
-  `(show MostafaFinal.ScoresOn 6 (exportedKeys6) from
-      Eq.mpr (congrArg (MostafaFinal.ScoresOn 6) (show
-    exportedKeys6 =
-    ScoreK6From0000To0005.keys ++
-    ScoreK6From0005To0010.keys ++
-    ScoreK6From0010To0015.keys ++
-    ScoreK6From0015To0020.keys ++
-    ScoreK6From0020To0025.keys ++
-    ScoreK6From0025To0030.keys ++
-    ScoreK6From0030To0035.keys ++
-    ScoreK6From0035To0040.keys ++
-    ScoreK6From0040To0045.keys ++
-    ScoreK6From0045To0050.keys ++
-    ScoreK6From0050To0055.keys ++
-    ScoreK6From0055To0060.keys ++
-    ScoreK6From0060To0065.keys ++
-    ScoreK6From0065To0070.keys ++
-    ScoreK6From0070To0075.keys ++
-    ScoreK6From0075To0080.keys ++
-    ScoreK6From0080To0085.keys ++
-    ScoreK6From0085To0090.keys ++
-    ScoreK6From0090To0095.keys ++
-    ScoreK6From0095To0100.keys ++
-    ScoreK6From0100To0105.keys ++
-    ScoreK6From0105To0110.keys ++
-    ScoreK6From0110To0115.keys ++
-    ScoreK6From0115To0120.keys ++
-    ScoreK6From0120To0125.keys
-          from rfl)) (
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        MostafaFinal.scoresOn_append.mpr ⟨
-        mostafaReplayScoreK6From0000To0005,
-        mostafaReplayScoreK6From0005To0010⟩,
-        mostafaReplayScoreK6From0010To0015⟩,
-        mostafaReplayScoreK6From0015To0020⟩,
-        mostafaReplayScoreK6From0020To0025⟩,
-        mostafaReplayScoreK6From0025To0030⟩,
-        mostafaReplayScoreK6From0030To0035⟩,
-        mostafaReplayScoreK6From0035To0040⟩,
-        mostafaReplayScoreK6From0040To0045⟩,
-        mostafaReplayScoreK6From0045To0050⟩,
-        mostafaReplayScoreK6From0050To0055⟩,
-        mostafaReplayScoreK6From0055To0060⟩,
-        mostafaReplayScoreK6From0060To0065⟩,
-        mostafaReplayScoreK6From0065To0070⟩,
-        mostafaReplayScoreK6From0070To0075⟩,
-        mostafaReplayScoreK6From0075To0080⟩,
-        mostafaReplayScoreK6From0080To0085⟩,
-        mostafaReplayScoreK6From0085To0090⟩,
-        mostafaReplayScoreK6From0090To0095⟩,
-        mostafaReplayScoreK6From0095To0100⟩,
-        mostafaReplayScoreK6From0100To0105⟩,
-        mostafaReplayScoreK6From0105To0110⟩,
-        mostafaReplayScoreK6From0110To0115⟩,
-        mostafaReplayScoreK6From0115To0120⟩,
-        mostafaReplayScoreK6From0120To0125⟩))
+macro "mostafaSixCoreOrderedScores" : term => `(sixCoreOrderedScores)
 
 end MostafaOrbitScores
