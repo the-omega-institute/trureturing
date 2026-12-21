@@ -654,14 +654,40 @@ def current_compilers(plan, remote, *, physical_rows=None, unit_receipts=None):
     return rows
 
 
+def _paired_shard(row, members, owned, available):
+    if members.isdisjoint(owned):
+        return False
+    runtime = os.environ.get("TRURETURING_REPORT_PAIRED_SHARD")
+    # Project only ordinary observations. Keep lazy error ordering for malformed receipts.
+    if (runtime and type(row) is dict and type(row["members"]) in (dict, list, tuple)
+            and type(row.get("sha256")) is str and type(available) is dict
+            and type(owned) in (set, frozenset, dict, type({}.keys()))):
+        observations = []
+        for name in row["members"]:
+            receipt = available.get(name, {})
+            if type(receipt) is not dict or type(receipt.get("sha256")) not in (str, type(None)):
+                break
+            observations.append([name in members and name in owned, receipt.get("sha256") == row["sha256"]])
+        else:
+            try:
+                result = _archive_checks(runtime)("report-paired-shard", observations)
+                if type(result) is not bool:
+                    raise ValueError("invalid report paired shard response")
+            except (OSError, ValueError):
+                # The old path never needed the publisher on a mismatched receipt.
+                if not all(matches for _, matches in observations):
+                    return False
+                raise
+            return result
+    return not any(available.get(n, {}).get("sha256") != row["sha256"] for n in row["members"])
+
+
 def paired_rows(compiler_plan, targets, physical, owned, available):
     """Use the exact same report address and member subset as the final report planner."""
     rows = {}
     for group, row in physical.items():
         members = {n for n in row["members"] if "report_inputs" in targets[n]}
-        if members.isdisjoint(owned):
-            continue
-        if any(available.get(n, {}).get("sha256") != row["sha256"] for n in row["members"]):
+        if not _paired_shard(row, members, owned, available):
             continue
         rows[group] = shard_row(compiler_plan["mathlib"], compiler_plan["mathlib_version"], targets,
                                 group, members, kind="report", compiler_key=row["key"])

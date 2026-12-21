@@ -586,6 +586,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_SOURCE" = "$SOURCE_READER" || exit 1\n' +
     'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
     'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_PAIRED_SHARD" = "$PAIRED_SHARD" || exit 1\n' +
     'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_UNIT_WRITES" = "$UNIT_WRITES" || exit 1\n' +
     'test "$TRURETURING_REPORT_BACKFILL_UNITS" = "$BACKFILL_UNITS" || exit 1\n' +
@@ -627,6 +628,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
     TRURETURING_REPORT_READY_WAVE: 'ambient',
     TRURETURING_REPORT_ROW: 'ambient', TRURETURING_REPORT_HASH_STREAM: 'ambient', TRURETURING_REPORT_INDEX: 'ambient',
+    TRURETURING_REPORT_PAIRED_SHARD: 'ambient',
     TRURETURING_REPORT_OWNERS: 'ambient', TRURETURING_REPORT_PROJECTIONS: 'ambient'};
   const final = ['report-unit-row', 'report-publication'];
   const facts = [...final, 'report-fact-inputs', 'report-archive-checks', 'report-shard', 'report-conflicts',
@@ -642,6 +644,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     reuse: [...compose, 'report-assigned-facts'],
   };
   const current = [...new Set(Object.values(required).flat()), 'report-worker-owner', 'report-unit-writes', 'report-backfill-units'];
+  current.push('report-paired-shard');
   const historical = join(dir, 'archive');
   await mkdir(join(historical, 'Meta'), {recursive: true});
   await writeFile(join(historical, 'Meta/tools-release.json'), '{}');
@@ -675,6 +678,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
         WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,
         ARCHIVE: reader, SHARD: reader, CONFLICTS: reader, TRACE: reader, FINGERPRINT: reader,
         SOURCE_READER: reader, INSTALL: reader, ROW: reader, HASH_STREAM: reader,
+        PAIRED_SHARD: commands === current && ['coordinate', 'publish', 'backfill'].includes(op) ? runtime : '',
         INDEX_READER: reader, OWNERS_READER: reader, PROJECTIONS: reader}});
       const hostedFinal = op === 'finalize-lane' && commands === current;
       assert.equal((await readFile(calls, 'utf8')).trim(), hostedFinal ? 'pinned report worker\n' + expected : expected);
