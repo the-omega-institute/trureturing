@@ -20,7 +20,10 @@ open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 
 namespace D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
 
-variable {ι β : Type*} [DecidableEq ι] [DecidableEq β] [Fintype ι] [Fintype β]
+-- These universe names are part of the compiled statement fingerprints.
+universe u_2 u_3
+
+variable {ι : Type u_2} {β : Type u_3} [DecidableEq ι] [DecidableEq β] [Fintype ι] [Fintype β]
 variable (blocks : β → Finset (Old ι))
 
 private theorem outside_old_subset (p : Old ι) :
