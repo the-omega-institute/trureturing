@@ -59,6 +59,7 @@ theorem representations_le_edit (S T : Finset (ZMod n)) (t : ZMod n) :
   dsimp [E] at *
   omega
 
+omit [NeZero n] in
 private theorem overlap_invariant (T : Finset (ZMod n)) (H : AddSubgroup (ZMod n))
     (hT : ∀ a ∈ H, translate T a = T) (t : ZMod n) :
     ∀ a ∈ H, translate (T ∩ translate T t) a = T ∩ translate T t := by
@@ -191,6 +192,96 @@ theorem exists_periodic_half_set (S T : Finset (ZMod n)) (r : ℕ)
     have hh := card_dvd_of_invariant (S₀ ∩ translate S₀ t) H (overlap_invariant S₀ H hperiod t)
     exact (not_le_of_gt hlt) (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hh)
   exact translate_eq_compl_of_zero_overlap S₀ t hhalf hz
+
+/-- The full group of translations preserving a finite set. -/
+def periodSubgroup (T : Finset (ZMod n)) : AddSubgroup (ZMod n) where
+  carrier := {a | translate T a = T}
+  zero_mem' := by
+    change translate T 0 = T
+    ext x
+    simp [mem_translate]
+  add_mem' := by
+    intro a b ha hb
+    change translate T a = T at ha
+    change translate T b = T at hb
+    change translate T (a + b) = T
+    rw [← translate_translate, ha, hb]
+  neg_mem' := by
+    intro a ha
+    change translate T a = T at ha
+    change translate T (-a) = T
+    calc
+      translate T (-a) = translate (translate T a) (-a) := congrArg (translate · (-a)) ha.symm
+      _ = T := by rw [translate_translate, add_neg_cancel]; simp [translate]
+
+/-- All complementing shifts form one coset of the full period subgroup. -/
+theorem complement_shifts_card (T : Finset (ZMod n)) (t₀ : ZMod n)
+    (ht₀ : translate T t₀ = univ \ T) :
+    Nat.card {t : ZMod n // translate T t = univ \ T} = Nat.card (periodSubgroup T) := by
+  classical
+  let P := periodSubgroup T
+  have he (t : ZMod n) : translate T t = univ \ T ↔ t - t₀ ∈ P := by
+    change translate T t = univ \ T ↔ translate T (t - t₀) = T
+    constructor
+    · intro h
+      rw [sub_eq_add_neg, ← translate_translate, h, ← ht₀, translate_translate, add_neg_cancel]
+      simp [translate]
+    · intro h
+      have hh := congrArg (translate · t₀) h
+      rw [translate_translate, sub_add_cancel, ht₀] at hh
+      exact hh
+  apply Nat.card_congr
+  exact {
+    toFun := fun t => ⟨t.val - t₀, (he t.val).mp t.prop⟩
+    invFun := fun a => ⟨a.val + t₀, (he _).mpr (by simp)⟩
+    left_inv := by intro t; apply Subtype.ext; simp
+    right_inv := by intro a; apply Subtype.ext; simp }
+
+/-- Every shift outside the complementing coset has representation count
+at least the period-subgroup size less twice the edit count. -/
+theorem noncomplement_overlap_bound (S T : Finset (ZMod n))
+    (hs : ∀ x ∈ T, -x ∈ T) (hhalf : 2 * T.card = n)
+    (t : ZMod n) (ht : translate T t ≠ univ \ T) :
+    Nat.card (periodSubgroup T) ≤ (representations S t).card + 2 * editCount S T := by
+  let P := periodSubgroup T
+  have hpos : 0 < (T ∩ translate T t).card := by
+    by_contra! hn
+    exact ht (translate_eq_compl_of_zero_overlap T t hhalf (Nat.eq_zero_of_le_zero hn))
+  have hp : ∀ a ∈ P, translate T a = T := fun _ ha => ha
+  have hdvd := card_dvd_of_invariant (T ∩ translate T t) P (overlap_invariant T P hp t)
+  have h := Nat.le_of_dvd hpos hdvd
+  rw [← representations_eq_inter T hs] at h
+  exact h.trans (representations_le_edit S T t)
+
+/-- The finite structural alternative supplies a full period subgroup, a
+single coset of complementing shifts, and a strict lower bound on every other overlap. -/
+theorem large_exceptional_set_structure (S T : Finset (ZMod n)) (r : ℕ)
+    (hs : ∀ x ∈ S, -x ∈ S) (hdense : n ≤ 2 * S.card)
+    (hlarge : 25 * r < T.card)
+    (hsmall : ∀ t ∈ T, (representations S t).card ≤ r) :
+    ∃ S₀ : Finset (ZMod n),
+      let m := Nat.card (periodSubgroup S₀)
+      25 * r < m ∧
+      (∀ x ∈ S₀, -x ∈ S₀) ∧
+      2 * S₀.card = n ∧
+      25 * editCount S S₀ < 12 * m ∧
+      (∀ t ∈ T, translate S₀ t = univ \ S₀) ∧
+      Nat.card {t : ZMod n // translate S₀ t = univ \ S₀} = m ∧
+      ∀ t : ZMod n, translate S₀ t ≠ univ \ S₀ →
+        m < 25 * (representations S t).card := by
+  obtain ⟨H, S₀, hh, hp, hsym, he, hhalf, ht⟩ :=
+    exists_periodic_half_set S T r hs hdense hlarge hsmall
+  have hHP : H ≤ periodSubgroup S₀ := hp
+  have hm : Nat.card H ≤ Nat.card (periodSubgroup S₀) :=
+    Nat.card_le_card_of_injective (AddSubgroup.inclusion hHP) (AddSubgroup.inclusion_injective hHP)
+  have hem : 25 * editCount S S₀ < 12 * Nat.card (periodSubgroup S₀) := by omega
+  obtain ⟨t₀, ht₀⟩ : T.Nonempty := card_pos.mp (by omega)
+  refine ⟨S₀, hh.trans_le hm, hsym, hhalf, hem, ht, complement_shifts_card S₀ t₀ (ht t₀ ht₀), ?_⟩
+  intro t hnon
+  have h := noncomplement_overlap_bound S S₀ hsym hhalf t hnon
+  omega
+
+#print axioms large_exceptional_set_structure
 
 #print axioms exists_periodic_half_set
 
