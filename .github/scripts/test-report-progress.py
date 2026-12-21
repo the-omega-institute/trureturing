@@ -437,6 +437,36 @@ class ProgressTest(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, diagnostic):
                 progress.check_layout(dict(layout, **changes), self.compiler, self.targets)
 
+    def test_publisher_checks_durable_lanes_separately_from_waves(self):
+        groups = {"a": {}, "b": {}}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            check = reader.return_value
+            check.return_value = "admit"
+            progress.check_lanes(groups, [["b", "a"]])
+            reader.assert_called_once_with("/pinned/reader")
+            check.assert_called_once_with("report-lanes", [["a", "b"], [["b", "a"]]])
+            for reply, lanes, message in [
+                ("layout", [[]], "invalid report progress groups"),
+                ("assignment", [["a"], ["a"]], "every group exactly once"),
+                (None, [["b", "a"]], "invalid report lane check response"),
+            ]:
+                check.return_value = reply
+                with self.assertRaisesRegex(ValueError, message):
+                    progress.check_lanes(groups, lanes)
+
+    def test_malformed_lane_names_retain_python_failure_order(self):
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            with self.assertRaisesRegex(ValueError, "invalid report progress groups"):
+                progress.check_lanes({"a": {}}, [[{}], []])
+            with self.assertRaisesRegex(ValueError, "every group exactly once"):
+                progress.check_lanes({}, [[{}]])
+            with self.assertRaisesRegex(TypeError, "unhashable"):
+                progress.check_lanes({"a": {}}, [[{}]])
+            progress.check_lanes({"\ud800": {}}, [["\ud800"]])
+            reader.assert_not_called()
+
     def test_preparation_recovers_interrupted_layout_reservation(self):
         tag = self.remote.version(self.source)
         _, assets = self.remote.catalog(tag, create=True)

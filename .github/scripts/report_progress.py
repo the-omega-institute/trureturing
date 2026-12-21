@@ -232,6 +232,23 @@ def check_layout(layout, compiler_plan, targets):
 
 
 def check_lanes(groups, lanes):
+    # Only plain string names round-trip through the publisher. Keep Python's
+    # short circuit and unhashable-name errors for malformed historical data.
+    def wire_name(name):
+        return type(name) is str and not re.search(r"[\ud800-\udfff]", name)
+
+    runtime = os.environ.get("TRURETURING_REPORT_LANES")
+    if (runtime and type(groups) is dict and type(lanes) is list
+            and all(wire_name(name) for name in groups)
+            and all(type(lane) is list and all(wire_name(name) for name in lane) for lane in lanes)):
+        result = _archive_checks(runtime)("report-lanes", [list(groups), lanes])
+        if result == "admit":
+            return
+        if result == "layout":
+            raise ValueError("invalid report progress groups or worker lanes")
+        if result == "assignment":
+            raise ValueError("report lanes must assign every group exactly once")
+        raise ValueError("invalid report lane check response")
     if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
             or any(not isinstance(lane, list) or not lane for lane in lanes)):
         raise ValueError("invalid report progress groups or worker lanes")
