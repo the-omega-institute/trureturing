@@ -7,7 +7,7 @@ internal sealed class JointCappedZeroMomentsDocument : IScribeDocumentDefinition
     private const string Gid = "D5/S3/Geometry/ProbabilityTransport/JointCappedZeroMoments";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A qualifying zero cutoff admits an equal-moment optimizer exactly when two closed moment intervals meet.",
+        "An equal-moment pair attains the qualifying zero-cutoff certificate exactly when two closed moment intervals meet.",
         H("First-moment matching at cutoff zero"),
         Blocks(
             Describe.Lean(
@@ -34,7 +34,8 @@ internal sealed class JointCappedZeroMomentsDocument : IScribeDocumentDefinition
                     + "the budget. The certificate is the greatest corrected payoff. A pair "
                     + "with equal first moments attains it exactly when the moment interval "
                     + "on the maximizing set meets the strict-tail moment plus the interval "
-                    + "of plateau moments at the remaining saturated mass."))),
+                    + "of plateau moments at the remaining saturated mass. Whenever the intervals meet, "
+                    + "both measures can have the smaller of the budget and total cap mass."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("zero-cutoff-singleton-iff"),
@@ -43,8 +44,9 @@ internal sealed class JointCappedZeroMomentsDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "When the maximizing set is a singleton, the plateau fill and the "
-                    + "addition both concentrate at its coordinate. Equal-moment attainment "
+                    "Suppose the strict positive-deficit tail fits within the budget and the maximizing "
+                    + "set is a singleton. The plateau fill and the addition both concentrate "
+                    + "at its coordinate. Equal-moment attainment of the cutoff certificate "
                     + "is equivalent to matching the first moment of the strict tail to its "
                     + "mass times that coordinate. The equation includes zero strict-tail mass."))),
                 DescribeRole.Theorem))));

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A qualifying zero cutoff admits an equal-moment optimizer exactly when two closed moment intervals meet.
+An equal-moment pair attains the qualifying zero-cutoff certificate exactly when two closed moment intervals meet.
 
 **Theorem 1.1 (Saturating common mass at cutoff zero).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedZeroMoments.zero
 
 *Commentary.*
 
-Suppose the strict positive-deficit tail of the finite cap lies within the budget. The certificate is the greatest corrected payoff. A pair with equal first moments attains it exactly when the moment interval on the maximizing set meets the strict-tail moment plus the interval of plateau moments at the remaining saturated mass.
+Suppose the strict positive-deficit tail of the finite cap lies within the budget. The certificate is the greatest corrected payoff. A pair with equal first moments attains it exactly when the moment interval on the maximizing set meets the strict-tail moment plus the interval of plateau moments at the remaining saturated mass. Whenever the intervals meet, both measures can have the smaller of the budget and total cap mass.
 
 **Theorem 1.3 (A unique maximizing point).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedZeroMoments.zero
 
 *Commentary.*
 
-When the maximizing set is a singleton, the plateau fill and the addition both concentrate at its coordinate. Equal-moment attainment is equivalent to matching the first moment of the strict tail to its mass times that coordinate. The equation includes zero strict-tail mass.
+Suppose the strict positive-deficit tail fits within the budget and the maximizing set is a singleton. The plateau fill and the addition both concentrate at its coordinate. Equal-moment attainment of the cutoff certificate is equivalent to matching the first moment of the strict tail to its mass times that coordinate. The equation includes zero strict-tail mass.
 
 ## References
 

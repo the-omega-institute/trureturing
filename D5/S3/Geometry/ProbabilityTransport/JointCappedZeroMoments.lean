@@ -282,23 +282,31 @@ theorem zero_cutoff_moment_intersection {K : Set ℝ} (hK : IsCompact K)
       AttainableIntegral D (fun x => x) r = Icc lo hi ∧
       IsGreatest {z | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
         readoutDifference F p n - b * momentDefect p n = z} (zeroCertificate F C b top) ∧
-      ((∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n) ↔
-        (Icc (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty) := by
+      let overlap := (Icc (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty
+      ((∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n) ↔ overlap) ∧
+      (overlap → ∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n ∧
+        (p.mass : ℝ) = m ∧ (n.mass : ℝ) = m) := by
   obtain ⟨hm, hlo, hhi⟩ := saturated_mass_bounds suppC htop hstrict
   obtain ⟨l, u, lo, hi, hl, hu, hle, hD, hv, hbridge⟩ :=
     fixed_mass_moment_intersection hK hF suppC htopK htop hm (min_le_left B (C.mass : ℝ))
       (τ := 0) le_rfl (Or.inl rfl) hlo hhi
   simp only [mul_zero, sub_zero, zero_add] at hv hbridge
-  refine ⟨l, u, lo, hi, hl, hu, hle, hD, hv, ?_⟩
+  let m := min B (C.mass : ℝ)
+  let s := ∫ x, x ∂(C : Measure ℝ).restrict {x | 0 < gap F b top x}
+  have fromOverlap (h : (Icc (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty) :
+      ∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n ∧
+        (p.mass : ℝ) = m ∧ (n.mass : ℝ) = m := by
+    obtain ⟨p, n, hpair, hpm, hmoment, hvalue⟩ := hbridge.mpr h
+    exact ⟨p, n, ⟨hpair, hmoment, hvalue⟩, hpm, by rwa [← hpair.2.2.1]⟩
+  refine ⟨l, u, lo, hi, hl, hu, hle, hD, hv, ?_, fromOverlap⟩
   constructor
   · rintro ⟨p, n, h⟩
     obtain ⟨P, _, ⟨hpair, hmoment, hvalue⟩, hpm, _⟩ :=
       zero_cutoff_common_padding hK hF suppC htop h
     exact hbridge.mp ⟨p + P, n + P, hpair, hpm, hmoment, hvalue⟩
   · intro h
-    obtain ⟨p, n, hpair, _, hmoment, hvalue⟩ := hbridge.mpr h
-    exact ⟨p, n, hpair, hmoment, hvalue⟩
-
+    obtain ⟨p, n, hAttains, _, _⟩ := fromOverlap h
+    exact ⟨p, n, hAttains⟩
 
 private theorem plateau_supported {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
@@ -315,13 +323,12 @@ private theorem plateau_supported {K : Set ℝ} (hK : IsCompact K)
   rw [Measure.restrict_congr_set hAE]
   exact ae_restrict_mem hclosed.measurableSet
 
-
 /-- If there is a unique maximizer, the strict tail must have its first moment
 equal to its mass times the maximizing coordinate. Zero mass is allowed. -/
 theorem zero_cutoff_singleton_iff {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B b top : ℝ}
-    (htopK : top ∈ K) (htop : IsMaxOn (fun x => F x - b * x) K top)
+    (htop : IsMaxOn (fun x => F x - b * x) K top)
     (hstrict : (C : Measure ℝ).real {x | 0 < gap F b top x} ≤ B)
     (hT : contactSet K F b top = {top}) :
     let A := (C : Measure ℝ).restrict {x | 0 < gap F b top x}
@@ -332,7 +339,11 @@ theorem zero_cutoff_singleton_iff {K : Set ℝ} (hK : IsCompact K)
   let m := min B (C.mass : ℝ)
   let r := m - A.real univ
   let s := ∫ x, x ∂A
-  obtain ⟨l, u, lo, hi, hl, hu, hle, hD, _, hiff⟩ :=
+  have htopT : top ∈ contactSet K F b top := by
+    rw [hT]
+    exact mem_singleton top
+  have htopK : top ∈ K := htopT.1
+  obtain ⟨l, u, lo, hi, hl, hu, hle, hD, _, hiff, _⟩ :=
     zero_cutoff_moment_intersection hK hF suppC htopK htop hstrict
   change AttainableIntegral D (fun x => x) r = Icc lo hi at hD
   change (∃ p n, ZeroAttains K F C B b top p n) ↔
@@ -359,7 +370,6 @@ theorem zero_cutoff_singleton_iff {K : Set ℝ} (hK : IsCompact K)
   · intro hs
     refine ⟨m * top, mem_singleton _, mem_singleton_iff.mpr ?_⟩
     rw [hmr, hs]
-
 
 
 end CostTransport.JointCappedZeroMoments

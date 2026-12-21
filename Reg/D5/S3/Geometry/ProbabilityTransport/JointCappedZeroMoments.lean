@@ -156,12 +156,14 @@ private abbrev arena : Arena where
       AttainableIntegral D (fun x => x) r = Icc lo hi ∧
       IsGreatest {z | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
         readoutDifference F p n - b * momentDefect p n = z} (zeroCertificate F C b top) ∧
-      ((∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n) ↔
-        (O.readout () () (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty)
+      let overlap := (O.readout () () (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty
+      ((∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n) ↔ overlap) ∧
+      (overlap → ∃ p n : FiniteMeasure ℝ, ZeroAttains K F C B b top p n ∧
+        (p.mass : ℝ) = m ∧ (n.mass : ℝ) = m)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  obtain ⟨l, u, lo, hi, _, _, _, _, _, hiff⟩ :=
+  obtain ⟨l, u, lo, hi, _, _, _, _, _, hiff, _⟩ :=
     law (C := 0) (B := 0) isCompact_singleton continuousOn_const
       (by simp [FiniteMeasure.toMeasure_zero]) (mem_singleton _) sample_max
       (by simp [FiniteMeasure.toMeasure_zero])
@@ -204,7 +206,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body",
         "arg", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg",
-        "arg", "arg", "arg", "fn", "arg", "fn", "fn"]
+        "arg", "value", "arg", "fn", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -224,7 +226,7 @@ private abbrev arena : Arena where
   Law O := ∀ {K : Set ℝ} (_ : IsCompact K)
     {F : ℝ → ℝ} (_ : ContinuousOn F K) {C : FiniteMeasure ℝ}
     (_ : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B b top : ℝ}
-    (_ : top ∈ K) (_ : IsMaxOn (fun x => F x - b * x) K top)
+    (_ : IsMaxOn (fun x => F x - b * x) K top)
     (_ : (C : Measure ℝ).real {x | 0 < gap F b top x} ≤ B)
     (_ : contactSet K F b top = {top}),
     let A := (C : Measure ℝ).restrict {x | 0 < gap F b top x}
@@ -234,7 +236,7 @@ private abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
   have hiff := law (C := 0) (B := 0) isCompact_singleton continuousOn_const
-    (by simp [FiniteMeasure.toMeasure_zero]) (mem_singleton _) sample_max
+    (by simp [FiniteMeasure.toMeasure_zero]) sample_max
     (by simp [FiniteMeasure.toMeasure_zero]) (by simp [contactSet, gap, sampleK])
   have hbad := hiff.mp ⟨0, 0, sample_attains⟩
   change (∫ x : ℝ, x ∂_) < Measure.real _ univ * (0 : ℝ) at hbad
@@ -272,7 +274,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "arg", "fn", "fn"]
+        "body", "body", "body", "arg", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
