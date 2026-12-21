@@ -4,6 +4,8 @@
 
 An equal-moment pair attains the qualifying zero-cutoff certificate exactly when two closed moment intervals meet.
 
+Let the carrier be a nonempty compact set of real coordinates, let the readout be continuous on the carrier, and let the finite cap be carried by it. Fix a slope and a common mass budget. Subtract slope times coordinate from the readout and take the deficit from its maximum on the carrier. The maximizing set is the zero-deficit set within the carrier. The zero-cutoff certificate is the integral of the deficit against the cap.
+
 **Theorem 1.1 (Saturating common mass at cutoff zero).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedZeroMoments.zero_cutoff_common_padding`
@@ -14,7 +16,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedZeroMoments.zero
 
 *Commentary.*
 
-For a continuous readout on a compact real carrier, an equal-moment pair attaining the zero-cutoff certificate can reach the smaller of the budget and total cap mass. Add the same submeasure of the unused cap to both sides. The padding, the new addition and the remaining unused cap are all carried by the maximizing set.
+An equal-moment pair attaining the zero-cutoff certificate under the original cap and budget can reach the smaller of the budget and total cap mass. Add the same submeasure of the unused cap to both sides. The padding, the new addition and the remaining unused cap are all carried by the maximizing set.
 
 **Theorem 1.2 (Moment intervals at the saturated mass).**
 
