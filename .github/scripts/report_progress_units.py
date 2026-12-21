@@ -251,9 +251,12 @@ def _write_batches(units, available, prepared_facts):
         yield from legacy(keys[start:])
 
 
-def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset()):
+def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset(), expected=None):
     confirmed = set()
     for batch in _write_batches(units, available, prepared_facts):
+        # Backfill checks the planned keys independently of the upload receipts.
+        if expected is not None:
+            expected.update(batch)
         with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
             directory = Path(temporary)
             rows = []
