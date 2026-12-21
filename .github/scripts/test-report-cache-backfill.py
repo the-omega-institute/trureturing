@@ -241,20 +241,30 @@ class BackfillTests(unittest.TestCase):
 
 class UnitBackfillTests(unittest.TestCase):
     def test_unpublished_backfill_checks_selection_independently_of_receipts(self):
+        for runtime in ("", "/pinned/reader"):
+            with self.subTest(runtime=runtime):
+                self.check_unpublished_receipts(runtime)
+
+    def check_unpublished_receipts(self, runtime):
         source = "a" * 40
         reports = MagicMock()
         reports.published.return_value = None
         reports._report_unit_listing = (0, "", {})
         units = {n: dict(id=n, members=[n], facts={n: "key"}, fingerprint=n) for n in "ABC"}
         plan = dict(mathlib="f" * 40, compiler_dag=dict(units={}))
-        for selected, receipts, error in [
+        cases = [
             ([], set(), True),
             ([[0, 1, 2]], {"A", "B", "C"}, True),
             ([[0, 1]], {"A"}, True),
             ([[0, 1]], {"A", "B"}, False),
-        ]:
+            ([[0, 1, 2]], {"A", "B"}, False),
+        ]
+        if runtime:
+            cases.append((dict(batches=[], error_at=2), {"A", "B"}, False))
+        for selected, receipts, error in cases:
             with (self.subTest(selected=selected, receipts=receipts),
                   patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="false",
+                             TRURETURING_REPORT_BACKFILL_UNITS=runtime,
                              TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
                   patch.object(job.progress, "check_inputs"),
                   patch.object(job.progress, "ReportCompilerInputs"),
@@ -267,13 +277,17 @@ class UnitBackfillTests(unittest.TestCase):
                   patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
                   patch.object(job.progress.report_units, "write_entries", return_value=receipts),
                   patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
-                reader.return_value.return_value = selected
+                expected = None if isinstance(selected, dict) else [0, 1]
+                reader.return_value.return_value = dict(plan=selected, expected=expected) if runtime else selected
                 args = (Path("/checkout"), source, reports, MagicMock(), plan, {}, {}, None, None)
                 if error:
                     with self.assertRaisesRegex(RuntimeError, "unconfirmed units"):
                         job.backfill_units(*args)
                 else:
                     self.assertEqual(job.backfill_units(*args), 2)
+                reader.return_value.assert_called_once()
+                self.assertEqual(reader.return_value.call_args.args[0],
+                                 "report-backfill-units" if runtime else "report-unit-writes")
                 if receipts:
                     self.assertEqual(publish.call_args.kwargs["present"], receipts)
                 else:
