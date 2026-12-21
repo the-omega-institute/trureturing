@@ -8,7 +8,8 @@
 
 module
 
-import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerActivities
+public import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerActivities
+public import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Lex
 import Mathlib.Tactic
@@ -457,14 +458,14 @@ open D5.S3.Combinatorics.Matroids.Polymatroids.PartitionCountExchange
 
 variable {E W : Type*}
 
-private abbrev SpanningTree (I : Set (E × W)) (B : Finset (Sym2 (E ⊕ W))) : Prop :=
+public abbrev SpanningTree (I : Set (E × W)) (B : Finset (Sym2 (E ⊕ W))) : Prop :=
   (B : Set (Sym2 (E ⊕ W))) ⊆ (incidenceGraph I).edgeSet ∧
     (fromEdgeSet (B : Set (Sym2 (E ⊕ W)))).IsTree
 
-private noncomputable def hypertreeVector (B : Finset (Sym2 (E ⊕ W))) (e : E) : ℤ :=
+@[expose] public noncomputable def hypertreeVector (B : Finset (Sym2 (E ⊕ W))) (e : E) : ℤ :=
   emeraldDegree B e - 1
 
-private def hypertrees (I : Set (E × W)) : Set (E → ℤ) :=
+@[expose] public def hypertrees (I : Set (E × W)) : Set (E → ℤ) :=
   {x | ∃ B, SpanningTree I B ∧ hypertreeVector B = x}
 
 private theorem hypertreeVector_transfer [DecidableEq E]
@@ -598,5 +599,134 @@ private theorem hypertree_intervals_disjoint_of_forced_incidence
   · exact ⟨C', liftTree ⟨hC'sub, hC't⟩, hypertreeVector_transfer hC'd⟩
 
 end Incidence
+
+section Ribbon
+
+open SimpleGraph VioletJaegerActivities VioletJaegerTour
+open D5.S3.Combinatorics.Matroids.Polymatroids.PartitionCountExchange (groupedCount)
+
+variable {I V E : Type*} (R : Ribbon I V E)
+
+/-- The concrete incidence relation selected by a ribbon incidence finset. -/
+@[expose] public def incidencePairs (T : Finset I) : Set (E × V) :=
+  (fun i => (R.emerald i, R.violet i)) '' (T : Set I)
+
+/-- Swapping the colors identifies the ribbon and concrete incidence graphs. -/
+@[expose] public def incidenceGraphIso (T : Finset I) :
+    R.graph T ≃g incidenceGraph (incidencePairs R T) where
+  toEquiv := Equiv.sumComm V E
+  map_rel_iff' := by
+    rintro (v | e) (w | f) <;>
+      simp [Equiv.sumComm, Ribbon.graph, fromEdgeSet_adj, incidenceGraph, incidencePairs,
+        Set.mem_image, and_comm]
+
+/-- A ribbon incidence determines its unordered edge in the concrete graph. -/
+@[expose] public def incidenceEdge
+    (hinj : Function.Injective (fun i => (R.violet i, R.emerald i))) :
+    I ↪ Sym2 (E ⊕ V) where
+  toFun i := s(Sum.inl (R.emerald i), Sum.inr (R.violet i))
+  inj' i j h := by
+    obtain ⟨he, hv⟩ : R.emerald i = R.emerald j ∧ R.violet i = R.violet j := by
+      simpa [Sym2.eq_iff] using h
+    exact hinj (Prod.ext hv he)
+
+variable {R} (hinj : Function.Injective (fun i => (R.violet i, R.emerald i)))
+
+/-- The edge set of the concrete graph consists exactly of the mapped incidences. -/
+public theorem edgeSet_incidencePairs (T : Finset I) :
+    (incidenceGraph (incidencePairs R T)).edgeSet =
+      ↑(T.map (incidenceEdge R hinj)) := by
+  ext edge
+  induction edge using Sym2.ind with
+  | h a b =>
+    simp only [mem_edgeSet, Finset.mem_coe, Finset.mem_map]
+    change (incidenceGraph (incidencePairs R T)).Adj a b ↔
+      ∃ i ∈ T, s(Sum.inl (R.emerald i), Sum.inr (R.violet i)) = s(a, b)
+    cases a <;> cases b <;> simp [incidenceGraph, incidencePairs, Sym2.eq_iff, and_comm]
+
+/-- The graph recovered from the mapped finset is the concrete incidence graph. -/
+public theorem fromEdgeSet_map_incidenceEdge (T : Finset I) :
+    fromEdgeSet (↑(T.map (incidenceEdge R hinj)) : Set (Sym2 (E ⊕ V))) =
+      incidenceGraph (incidencePairs R T) := by
+  rw [← edgeSet_incidencePairs hinj, fromEdgeSet_edgeSet]
+
+/-- Mapping incidences preserves and reflects spanning trees in any ambient selection. -/
+public theorem spanningTree_map_incidenceEdge_iff {A T : Finset I} :
+    SpanningTree (incidencePairs R A) (T.map (incidenceEdge R hinj)) ↔
+      T ⊆ A ∧ (R.graph T).IsTree := by
+  rw [SpanningTree, edgeSet_incidencePairs hinj, fromEdgeSet_map_incidenceEdge hinj,
+    ← (incidenceGraphIso R T).isTree_iff]
+  exact and_congr_left' (Finset.coe_subset.trans Finset.map_subset_map)
+
+/-- Pull back a concrete edge finset inside the selected ambient incidences. -/
+@[expose] public noncomputable def incidencePreimage (A : Finset I)
+    (B : Finset (Sym2 (E ⊕ V))) : Finset I := by
+  classical
+  exact A.filter fun i => incidenceEdge R hinj i ∈ B
+
+private theorem incidencePreimage_subset (A : Finset I) (B : Finset (Sym2 (E ⊕ V))) :
+    incidencePreimage hinj A B ⊆ A := by
+  classical
+  exact Finset.filter_subset _ _
+
+/-- Pullback recovers a selection contained in the ambient incidences. -/
+public theorem incidencePreimage_map {A T : Finset I} (hT : T ⊆ A) :
+    incidencePreimage hinj A (T.map (incidenceEdge R hinj)) = T := by
+  classical
+  ext i
+  simp [incidencePreimage, and_iff_right_of_imp (fun hi => hT hi)]
+
+/-- Every edge finset in the concrete graph has its own incidence selection. -/
+public theorem map_incidencePreimage {A : Finset I} {B : Finset (Sym2 (E ⊕ V))}
+    (hB : (B : Set (Sym2 (E ⊕ V))) ⊆ (incidenceGraph (incidencePairs R A)).edgeSet) :
+    (incidencePreimage hinj A B).map (incidenceEdge R hinj) = B := by
+  classical
+  rw [edgeSet_incidencePairs hinj] at hB
+  ext edge
+  constructor
+  · intro he
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp he
+    exact (Finset.mem_filter.mp hi).2
+  · intro he
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp (hB he)
+    exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, he⟩, rfl⟩
+
+/-- A concrete subgraph has a unique incidence selection in the ambient ribbon. -/
+public theorem existsUnique_incidenceSelection {A : Finset I} {B : Finset (Sym2 (E ⊕ V))}
+    (hB : (B : Set (Sym2 (E ⊕ V))) ⊆ (incidenceGraph (incidencePairs R A)).edgeSet) :
+    ∃! T : Finset I, T ⊆ A ∧ T.map (incidenceEdge R hinj) = B := by
+  refine ⟨incidencePreimage hinj A B, ⟨incidencePreimage_subset hinj A B,
+    map_incidencePreimage hinj hB⟩, ?_⟩
+  rintro T ⟨hT, rfl⟩
+  exact (incidencePreimage_map hinj hT).symm
+
+/-- The degree vector counts exactly the selected incidences at each emerald vertex. -/
+public theorem emeraldDegree_map_incidenceEdge [DecidableEq E] (T : Finset I) (g : E) :
+    emeraldDegree (T.map (incidenceEdge R hinj)) g = groupedCount R.emerald T g := by
+  have hsub : (↑(T.map (incidenceEdge R hinj)) : Set (Sym2 (E ⊕ V))) ⊆
+      (incidenceGraph (incidencePairs R T)).edgeSet := (edgeSet_incidencePairs hinj T).ge
+  rw [← groupedCount_eq_emeraldDegree g hsub]
+  rw [groupedCount, Finset.filter_map, Finset.card_map]
+  rfl
+
+/-- The same incidence count, shifted by one, gives the concrete hypertree coordinate. -/
+public theorem hypertreeVector_map_incidenceEdge [DecidableEq E] (T : Finset I) (g : E) :
+    hypertreeVector (T.map (incidenceEdge R hinj)) g = groupedCount R.emerald T g - 1 := by
+  rw [hypertreeVector, emeraldDegree_map_incidenceEdge hinj]
+
+/-- The degree fiber over a concrete hypertree vector is exactly the ribbon spanning-tree fiber. -/
+public theorem mem_hypertrees_iff_exists_incidenceTree {A : Finset I} {x : E → ℤ} :
+    x ∈ hypertrees (incidencePairs R A) ↔
+      ∃ T : Finset I, T ⊆ A ∧ (R.graph T).IsTree ∧
+        hypertreeVector (T.map (incidenceEdge R hinj)) = x := by
+  constructor
+  · rintro ⟨B, hB, rfl⟩
+    obtain ⟨T, ⟨_, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
+    obtain ⟨hTA, htree⟩ := (spanningTree_map_incidenceEdge_iff hinj).mp hB
+    exact ⟨T, hTA, htree, rfl⟩
+  · rintro ⟨T, hTA, htree, rfl⟩
+    exact ⟨_, (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hTA, htree⟩, rfl⟩
+
+end Ribbon
 
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerIntervals
