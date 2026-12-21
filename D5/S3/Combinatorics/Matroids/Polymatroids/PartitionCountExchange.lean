@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import D5.S3.Combinatorics.Matroids.Rado
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Tactic
@@ -140,5 +142,140 @@ theorem symmetric_exchange {r : Finset L → ℤ} (hr : IsRank r)
     exact hjm.2 (hAall S hn ht hjS)
   · intro S ht hiS
     exact hBall S hiS ht hjm.1
+
+section MatroidProjection
+
+variable {E : Type*} [Finite E]
+
+/-- Matroid rank of the union of all parts whose labels lie in the selected subset. -/
+noncomputable def partitionRank (M : Matroid E) (p : E → L) (S : Finset L) : ℤ :=
+  (M.eRk (p ⁻¹' (S : Set L))).toNat
+
+private theorem rank_ne_top (M : Matroid E) (X : Set E) : M.eRk X ≠ ⊤ :=
+  Matroid.eRk_ne_top_iff.mpr (M.isRkFinite_set X)
+
+omit [Fintype L] in
+/-- The projected matroid rank is a normalized monotone submodular rank. -/
+theorem partitionRank_isRank (M : Matroid E) (p : E → L) :
+    IsRank (partitionRank M p) := by
+  refine ⟨by simp [partitionRank], ?_, ?_⟩
+  · intro S T hST
+    unfold partitionRank
+    have hle : M.eRk (p ⁻¹' (S : Set L)) ≤ M.eRk (p ⁻¹' (T : Set L)) :=
+      M.eRk_mono (Set.preimage_mono (show (S : Set L) ⊆ T from hST))
+    exact_mod_cast ENat.toNat_le_toNat hle (rank_ne_top M _)
+  · intro S T
+    have h := M.eRk_inter_add_eRk_union_le (p ⁻¹' (S : Set L)) (p ⁻¹' (T : Set L))
+    have h' := ENat.toNat_le_toNat h
+      (ENat.add_lt_top.mpr ⟨lt_top_iff_ne_top.mpr (rank_ne_top M _),
+        lt_top_iff_ne_top.mpr (rank_ne_top M _)⟩).ne
+    rw [ENat.toNat_add (rank_ne_top M _) (rank_ne_top M _),
+      ENat.toNat_add (rank_ne_top M _) (rank_ne_top M _)] at h'
+    unfold partitionRank
+    simp only [Finset.coe_union, Finset.coe_inter, Set.preimage_union, Set.preimage_inter]
+    exact_mod_cast (add_comm _ _).trans_le h'
+
+/-- Number of selected elements with each partition label. -/
+def groupedCount (p : E → L) (B : Finset E) (l : L) : ℤ :=
+  (B.filter (fun e => p e = l)).card
+
+omit [Fintype L] [Finite E] in
+private theorem sum_groupedCount (p : E → L) (B : Finset E) (S : Finset L) :
+    ∑ l ∈ S, groupedCount p B l = ((B.filter (fun e => p e ∈ S)).card : ℤ) := by
+  unfold groupedCount
+  exact_mod_cast Finset.sum_card_fiberwise_eq_card_filter B S p
+
+/-- Every matroid basis projects to an integral base of its partition rank. -/
+theorem groupedCount_isIntegralBase (M : Matroid E) (p : E → L) (B : Finset E)
+    (hB : M.IsBase (B : Set E)) : IsIntegralBase (partitionRank M p) (groupedCount p B) := by
+  refine ⟨fun l => by simp [groupedCount], ?_, ?_⟩
+  · intro S
+    rw [sum_groupedCount]
+    let C := B.filter (fun e => p e ∈ S)
+    have hI : M.Indep (C : Set E) := hB.indep.subset (by
+      intro e he
+      exact (mem_filter.mp he).1)
+    have hle := hI.encard_le_eRk_of_subset (X := p ⁻¹' (S : Set L)) (by
+      intro e he
+      exact (mem_filter.mp he).2)
+    rw [Set.encard_coe_eq_coe_finsetCard] at hle
+    have h := ENat.toNat_le_toNat hle (rank_ne_top M _)
+    simpa [partitionRank, C] using h
+  · rw [sum_groupedCount]
+    have h := congrArg ENat.toNat hB.encard_eq_eRank
+    simpa [partitionRank] using h
+
+/-- Every integral base of a partition rank is the grouped count of a matroid basis,
+by Rado's independent-transversal criterion on one demand slot per desired unit. -/
+theorem exists_base_groupedCount (M : Matroid E) (p : E → L) {x : L → ℤ}
+    (hx : IsIntegralBase (partitionRank M p) x) :
+    ∃ B : Finset E, M.IsBase (B : Set E) ∧ groupedCount p B = x := by
+  classical
+  let I := Σ l : L, Fin (x l).toNat
+  let A : I → Set E := fun s => {e | p e = s.1}
+  have hcast : ∀ l, ((x l).toNat : ℤ) = x l := fun l => Int.toNat_of_nonneg (hx.1 l)
+  have hsum : ∀ S : Finset L, ((∑ l ∈ S, (x l).toNat : ℕ) : ℤ) = ∑ l ∈ S, x l := by
+    intro S
+    push_cast
+    simp only [hcast]
+  have hHall : ∀ J : Finset I, (J.card : ℕ∞) ≤ M.eRk (⋃ s ∈ J, A s) := by
+    intro J
+    let S := J.image Sigma.fst
+    have hsub : J ⊆ S.sigma (fun l => (univ : Finset (Fin (x l).toNat))) := by
+      intro s hs
+      exact mem_sigma.mpr ⟨mem_image_of_mem _ hs, mem_univ _⟩
+    have hc := card_le_card hsub
+    rw [Finset.card_sigma] at hc
+    simp only [card_univ, Fintype.card_fin] at hc
+    have hle : (J.card : ℤ) ≤ partitionRank M p S := by
+      calc
+        (J.card : ℤ) ≤ ((∑ l ∈ S, (x l).toNat : ℕ) : ℤ) := by exact_mod_cast hc
+        _ = ∑ l ∈ S, x l := hsum S
+        _ ≤ partitionRank M p S := hx.2.1 S
+    have hu : (⋃ s ∈ J, A s) = p ⁻¹' (S : Set L) := by
+      ext e
+      simp only [Set.mem_iUnion, A, Set.mem_ofPred_eq, Set.mem_preimage, Finset.mem_coe, S,
+        mem_image]
+      constructor
+      · rintro ⟨s, hs, he⟩
+        exact ⟨s, hs, he.symm⟩
+      · rintro ⟨s, hs, he⟩
+        exact ⟨s, hs, he.symm⟩
+    rw [hu]
+    have hnat : J.card ≤ (M.eRk (p ⁻¹' (S : Set L))).toNat := by
+      unfold partitionRank at hle
+      exact_mod_cast hle
+    exact (ENat.natCast_le_natCast.mpr hnat).trans (ENat.natCast_toNat_le_self _)
+  obtain ⟨f, hf, hfA, hI⟩ :=
+    (D5.S3.Combinatorics.Matroids.Rado.rado_independent_transversal (M := M) A).mpr hHall
+  let B : Finset E := univ.image f
+  have hB : (B : Set E) = Set.range f := by ext e; simp [B]
+  have hcard : Fintype.card I = M.eRank.toNat := by
+    have h := hsum (univ : Finset L)
+    rw [hx.2.2] at h
+    have heq : partitionRank M p univ = (M.eRank.toNat : ℤ) := by simp [partitionRank]
+    rw [heq] at h
+    have hn : ∑ l : L, (x l).toNat = M.eRank.toNat := by exact_mod_cast h
+    simpa [I, Fintype.card_sigma] using hn
+  have hrank : M.eRank ≤ M.eRk (Set.range f) := by
+    rw [hI.eRk_eq_encard, hf.encard_range, ENat.card_eq_coe_fintype_card, hcard]
+    rw [ENat.natCast_toNat ((Matroid.eRank_ne_top_iff M).mpr inferInstance)]
+  refine ⟨B, hB ▸ hI.isBase_of_eRk_ge (Set.toFinite _) hrank, ?_⟩
+  funext l
+  have hfilter : B.filter (fun e => p e = l) =
+      univ.image (fun n : Fin (x l).toNat => f ⟨l, n⟩) := by
+    ext e
+    simp only [B, mem_filter, mem_image, mem_univ, true_and]
+    constructor
+    · rintro ⟨⟨⟨k, n⟩, rfl⟩, he⟩
+      have hk : k = l := (hfA ⟨k, n⟩).symm.trans he
+      subst k
+      exact ⟨n, rfl⟩
+    · rintro ⟨n, rfl⟩
+      exact ⟨⟨⟨l, n⟩, rfl⟩, hfA ⟨l, n⟩⟩
+  rw [groupedCount, hfilter, card_image_of_injective _ (fun a b hab => by
+    exact (@sigma_mk_injective L (fun l => Fin (x l).toNat) l) (hf hab)), card_univ, Fintype.card_fin, hcast]
+
+end MatroidProjection
 
 end D5.S3.Combinatorics.Matroids.Polymatroids.PartitionCountExchange
