@@ -81,4 +81,3 @@ A graceful host has at least six edges and uses each positive difference up to i
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.label`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.result`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.witness`
-- Dependency: [D5/S3/Combinatorics/Graph/Distances/TreeTransmission](../Graph/Distances/TreeTransmission.md)
