@@ -32,10 +32,14 @@ internal sealed class DerivativesDocument : IScribeDocumentDefinition
                         + "the coordinate plus the fill's moment. The compact carrier and continuity give "
                         + "attainment of the readout maximum and finiteness of the relevant integrals.")),
                     Paragraph(Text(
-                        "The differences attained at the fixed-slope maximum form the closed interval from "
-                        + "the least addition moment minus the greatest removal moment to the greatest addition "
-                        + "moment minus the least removal moment. Common padding to m preserves the moment "
-                        + "difference and corrected payoff of any slack attainer at zero cutoff."))),
+                        "Let T be the set of maximizers of the corrected readout on K. At mass m, the addition "
+                        + "is carried by T and its moment endpoints are m times the least and greatest points "
+                        + "of T. The removal endpoints are the strict-tail moment plus the least and greatest "
+                        + "moments of a fill with the stated mass. The differences attained at the fixed-slope "
+                        + "maximum form the closed interval from the least addition moment minus the greatest "
+                        + "removal moment to the greatest addition moment minus the least removal moment. Common "
+                        + "padding to m preserves the moment difference and corrected payoff of every slack "
+                        + "attainer at zero cutoff."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("qualifying-cutoff-derivatives"),

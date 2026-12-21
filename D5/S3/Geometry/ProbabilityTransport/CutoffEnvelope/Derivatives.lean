@@ -85,11 +85,8 @@ theorem qualifying_cutoff_defect_interval {K : Set ℝ} (hK : IsCompact K)
   constructor
   · rintro ⟨p, n, hf, hv, hz⟩
     by_cases he : τ = 0
-    · have hbudget : (p.mass : ℝ) ≤ B := by linarith [hf.2.2.2]
-      have hcap : (p.mass : ℝ) ≤ (C.mass : ℝ) := by
-        rw [hf.2.2.1, ← mass_real, ← mass_real]
-        exact ENNReal.toReal_mono (measure_ne_top (C : Measure ℝ) univ) (hf.2.1 univ)
-      have hpm : (p.mass : ℝ) ≤ m := by simpa only [m, ite_eq_left he] using le_min hbudget hcap
+    · have hpm : (p.mass : ℝ) ≤ m := by
+        simpa only [m, ite_eq_left he] using mass_le_budget_cap hf
       have hmC : m ≤ (C.mass : ℝ) := by simp [m, he]
       obtain ⟨r, _, hfr, hp, _, hd, hread⟩ := exists_common_padding hK hF suppC hf hpm hmB hmC
       have hv' : objective F b (p + r) (n + r) = v := by
@@ -143,7 +140,8 @@ private theorem left_direction_to_left {H : ℝ → ℝ} {b d : ℝ}
   rw [hasDerivWithinAt_iff_tendsto_slope' (by simp)]
   have hShift : Tendsto (fun q : ℝ => b - q) (𝓝[Iio b] b) (𝓝[Ioi 0] 0) := by
     apply tendsto_nhdsWithin_iff.mpr
-    refine ⟨?_, eventually_nhdsWithin_of_forall (fun q hq => mem_Ioi.mpr (sub_pos.mpr (mem_Iio.mp hq)))⟩
+    refine ⟨?_, eventually_nhdsWithin_of_forall (fun q hq =>
+      mem_Ioi.mpr (sub_pos.mpr (mem_Iio.mp hq)))⟩
     have hc : Continuous (fun q : ℝ => b - q) := continuous_const.sub continuous_id
     simpa only [sub_self] using (hc.tendsto b).mono_left
       (nhdsWithin_le_nhds (s := Iio b))

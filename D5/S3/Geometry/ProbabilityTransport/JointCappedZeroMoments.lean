@@ -81,7 +81,7 @@ private theorem zero_cutoff_contacts {K : Set ℝ} (hK : IsCompact K)
   · rintro ⟨hp, hs⟩
     exact cert.mpr ⟨hp.mono (fun _ hx => hx.2), hs.mono (fun _ hx => hx.2)⟩
 
-private theorem mass_le_budget_cap {K : Set ℝ} {C p n : FiniteMeasure ℝ} {B : ℝ}
+theorem mass_le_budget_cap {K : Set ℝ} {C p n : FiniteMeasure ℝ} {B : ℝ}
     (hpair : Feasible K C (2 * B) p n) :
     (p.mass : ℝ) ≤ min B (C.mass : ℝ) := by
   have hcap : (n : Measure ℝ).real univ ≤ (C : Measure ℝ).real univ :=
