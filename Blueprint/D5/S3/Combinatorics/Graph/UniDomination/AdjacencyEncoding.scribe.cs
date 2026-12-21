@@ -13,6 +13,6 @@ internal sealed class AdjacencyEncodingDocument : IScribeDocumentDefinition
             H("thresholdLanguage_encode_iff"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("The codec writes the vertex count in unary and then the row-major adjacency matrix. On a valid encoded graph, language membership is equivalent to the weak real comparison."))),
+            Blocks(Paragraph(Text("The codec writes the vertex count in unary and then the row-major adjacency matrix. For a natural numerator and a positive natural denominator, membership of an encoded adjacency matrix is equivalent to the weak real comparison on its graph."))),
             DescribeRole.Theorem))));
 }

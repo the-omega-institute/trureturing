@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/RX3C/Theorem9Source
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CEncoding.rx3cToPacking_correct; instance=D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveRX3CWord.noWord_outside
    digest: Order of the threshold-four graph. -/
 
 import D5.S3.Combinatorics.Graph.UniDomination.PackingValue
@@ -401,14 +401,5 @@ def exhaustiveCheck {ι : Type*} [Fintype ι] (C : ι → Finset X) : Bool :=
 theorem exhaustiveCheck_eq_true {ι : Type*} [Fintype ι] (C : ι → Finset X) :
     exhaustiveCheck C = true ↔ HasExactCover C := by
   simp [exhaustiveCheck, Finset.card_pos, Finset.Nonempty, checkCover_eq_true, HasExactCover]
-
-theorem rx3c_small_instances {ι : Type*} [Fintype ι] (C : ι → Finset X)
-    (hp : p ≤ 7) (hX : Fintype.card X = 3 * p) (htriple : ∀ i, (C i).card = 3)
-    (hocc : ∀ x, (incident C x).card = 3) :
-    (Finset.univ : Finset ι).powerset.card ≤ 2 ^ 21 ∧
-      (exhaustiveCheck C = true ↔ HasExactCover C) := by
-  refine ⟨?_, exhaustiveCheck_eq_true C⟩
-  rw [Finset.card_powerset, Finset.card_univ, card_triples_eq_card_universe C htriple hocc, hX]
-  exact Nat.pow_le_pow_right (by decide) (by omega)
 
 end Foucaud45946

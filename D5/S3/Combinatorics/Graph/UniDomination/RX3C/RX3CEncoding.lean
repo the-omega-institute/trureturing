@@ -253,15 +253,10 @@ def yesWord : Complexity.Word := edgelessWord 16
 
 def noWord : Complexity.Word := edgelessWord 1
 
-theorem yesWord_mem : thresholdLanguage 4 1 yesWord := by
-  rw [yesWord, edgelessWord, sourceLanguage_encode_iff, AdjacencyMatrix.graph_ofGraph,
+private theorem thresholdFour_edgelessWord_iff (n : ℕ) :
+    thresholdLanguage 4 1 (edgelessWord n) ↔ 16 * n ≤ n ^ 2 := by
+  rw [edgelessWord, sourceLanguage_encode_iff, AdjacencyMatrix.graph_ofGraph,
     packingValue_bot, Fintype.card_fin]
-  decide
-
-theorem noWord_not_mem : ¬thresholdLanguage 4 1 noWord := by
-  rw [noWord, edgelessWord, sourceLanguage_encode_iff, AdjacencyMatrix.graph_ofGraph,
-    packingValue_bot, Fintype.card_fin]
-  decide
 
 def rx3cToPacking (word : Complexity.Word) : Complexity.Word :=
   match Instance.decode word with
@@ -273,7 +268,7 @@ def rx3cToPacking (word : Complexity.Word) : Complexity.Word :=
 theorem rx3cToPacking_malformed (word : Complexity.Word) (h : Instance.decode word = none) :
     rx3cToPacking word = noWord ∧ ¬rx3cLanguage word ∧
       ¬thresholdLanguage 4 1 (rx3cToPacking word) := by
-  simp [rx3cToPacking, rx3cLanguage, h, noWord_not_mem]
+  simp [rx3cToPacking, rx3cLanguage, h, noWord, thresholdFour_edgelessWord_iff]
 
 theorem sourceMatrix_threshold {p : ℕ} (I : Instance p) (hp : 8 ≤ p) :
     HasExactCover (triples I.bits) ↔ thresholdLanguage 4 1 (sourceMatrix I.bits hp).encode := by
@@ -304,8 +299,8 @@ theorem rx3cToPacking_correct (word : Complexity.Word) :
     · simpa only [hp, dite_true] using sourceMatrix_threshold I hp
     · simp only [hp, dite_false]
       cases hc : exhaustiveCheck (triples I.bits) with
-      | true => simp [← exhaustiveCheck_eq_true, hc, yesWord_mem]
-      | false => simp [← exhaustiveCheck_eq_true, hc, noWord_not_mem]
+      | true => simp [← exhaustiveCheck_eq_true, hc, yesWord, thresholdFour_edgelessWord_iff]
+      | false => simp [← exhaustiveCheck_eq_true, hc, noWord, thresholdFour_edgelessWord_iff]
 
 theorem Instance.decode_length {word : Complexity.Word} {p : ℕ} {I : Instance p}
     (h : decode word = some ⟨p,I⟩) :
@@ -329,12 +324,6 @@ theorem Instance.decode_length {word : Complexity.Word} {p : ℕ} {I : Instance 
         omega
       · simp at h
     next => simp at h
-
-theorem rx3c_small_subset_bound {p : ℕ} (I : Instance p) (hp : p ≤ 7) :
-    (Finset.univ : Finset (Fin (3 * p))).powerset.card ≤ 2 ^ 21 ∧
-      (exhaustiveCheck (triples I.bits) = true ↔ HasExactCover (triples I.bits)) :=
-  rx3c_small_instances (p := p) (triples I.bits) hp (Fintype.card_fin (3 * p))
-    I.valid.2.1 I.valid.2.2.1
 
 theorem rx3cToPacking_length (word : Complexity.Word) :
     (rx3cToPacking word).length ≤ word.length ^ 2 + 273 := by
@@ -362,8 +351,6 @@ theorem rx3cToPacking_length (word : Complexity.Word) :
       · rw [hn]; omega
 
 /-- The independent source-hardness premise for this specific word encoding. -/
-abbrev PositiveRX3CNPSource : Prop := Complexity.NPHard rx3cLanguage
-
 theorem rx3cToPacking_polyRed_of_polyTime
     (h : Complexity.PolyTime rx3cToPacking) :
     Complexity.PolyRed rx3cLanguage (thresholdLanguage 4 1) :=

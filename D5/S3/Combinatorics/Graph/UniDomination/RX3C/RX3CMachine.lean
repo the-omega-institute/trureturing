@@ -194,5 +194,4 @@ theorem rx3cToPacking_polyRed_of_validation (h : LargeIncidenceValidation) :
     PolyRed rx3cLanguage (thresholdLanguage 4 1) :=
   rx3cToPacking_polyRed_of_polyTime (rx3cToPacking_polyTime_of_validation h)
 
-#print LargeIncidenceValidation
 end Foucaud45946.Machine
