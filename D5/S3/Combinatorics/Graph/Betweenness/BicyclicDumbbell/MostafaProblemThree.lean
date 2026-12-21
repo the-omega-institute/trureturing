@@ -6,7 +6,11 @@
    utility: none
    digest: Prove the sharp bicyclic Goodman–Kruskal gamma bound and characterize equality. -/
 
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.TailReduction
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.FinalCore
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit3Full
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit5Full
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaOrbitScoresK6
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.FourCorePrefix
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFour.Suffix.Orbit4Completion600To1815
 
 open SimpleGraph MostafaLeaf MostafaSubdivision MostafaLeafless
@@ -35,6 +39,8 @@ theorem mostafa_problem_3 :
             bound ≤ gamma d b ∧
             (gamma d b = bound ↔ Nonempty (G ≃g D)) ∧
             ((∃ v, G.degree v = 1) → bound < gamma d b) :=
-  mostafa_problem_3_of_tail_scores mostafaFourCoreTailScores
+  mostafa_problem_3_of_four_scores mostafaThreeCoreScores
+    (mostafaFourCorePackedScores mostafaFourCoreTailScores) mostafaFiveCoreScores
+    mostafaSixCorePackedScores
 
 end MostafaFinal

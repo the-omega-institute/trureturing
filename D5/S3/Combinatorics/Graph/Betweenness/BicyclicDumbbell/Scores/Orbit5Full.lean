@@ -26,7 +26,10 @@ namespace Orbit5Full
 set_option maxRecDepth 40000
 set_option maxHeartbeats 0
 
-private theorem partition :
+
+macro "mostafaFiveCoreScores" : term =>
+  `(show MostafaFinal.ScoresOn 5 (explicitOrbitKeys5) from
+      Eq.mpr (congrArg (MostafaFinal.ScoresOn 5) (show
     explicitOrbitKeys5 =
     Orbit5At0N2.keys ++
     Orbit5At2N8.keys ++
@@ -38,22 +41,28 @@ private theorem partition :
     Orbit5At90N16.keys ++
     Orbit5At106N16.keys ++
     Orbit5At122N16.keys ++
-    Orbit5At138N12.keys := rfl
-
-theorem scores5 : MostafaFinal.ScoresOn 5 explicitOrbitKeys5 := by
-  rw [partition]
-  simp only [MostafaFinal.scoresOn_append,
-    Orbit5At0N2.all_strict,
-    Orbit5At2N8.all_strict,
-    Orbit5At10N16.all_strict,
-    Orbit5At26N16.all_strict,
-    Orbit5At42N16.all_strict,
-    Orbit5At58N16.all_strict,
-    Orbit5At74N16.all_strict,
-    Orbit5At90N16.all_strict,
-    Orbit5At106N16.all_strict,
-    Orbit5At122N16.all_strict,
-    Orbit5At138N12.all_strict,
-    and_self]
+    Orbit5At138N12.keys
+          from rfl)) (
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        mostafaReplayOrbit5At0N2,
+        mostafaReplayOrbit5At2N8⟩,
+        mostafaReplayOrbit5At10N16⟩,
+        mostafaReplayOrbit5At26N16⟩,
+        mostafaReplayOrbit5At42N16⟩,
+        mostafaReplayOrbit5At58N16⟩,
+        mostafaReplayOrbit5At74N16⟩,
+        mostafaReplayOrbit5At90N16⟩,
+        mostafaReplayOrbit5At106N16⟩,
+        mostafaReplayOrbit5At122N16⟩,
+        mostafaReplayOrbit5At138N12⟩))
 
 end Orbit5Full

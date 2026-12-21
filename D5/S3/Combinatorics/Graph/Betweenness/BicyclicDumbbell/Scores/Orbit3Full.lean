@@ -40,7 +40,10 @@ namespace Orbit3Full
 set_option maxRecDepth 40000
 set_option maxHeartbeats 0
 
-private theorem partition :
+
+macro "mostafaThreeCoreScores" : term =>
+  `(show MostafaFinal.ScoresOn 3 (explicitOrbitKeys3.tail) from
+      Eq.mpr (congrArg (MostafaFinal.ScoresOn 3) (show
     explicitOrbitKeys3.tail =
     Orbit3At0N2.keys ++
     Orbit3At2N8.keys ++
@@ -66,36 +69,56 @@ private theorem partition :
     Orbit3At314N16.keys ++
     Orbit3At330N16.keys ++
     Orbit3At346N16.keys ++
-    Orbit3At362N2.keys := rfl
-
-theorem scores3 : MostafaFinal.ScoresOn 3 explicitOrbitKeys3.tail := by
-  rw [partition]
-  simp only [MostafaFinal.scoresOn_append,
-    Orbit3At0N2.all_strict,
-    Orbit3At2N8.all_strict,
-    Orbit3At10N16.all_strict,
-    Orbit3At26N16.all_strict,
-    Orbit3At42N16.all_strict,
-    Orbit3At58N16.all_strict,
-    Orbit3At74N16.all_strict,
-    Orbit3At90N16.all_strict,
-    Orbit3At106N16.all_strict,
-    Orbit3At122N16.all_strict,
-    Orbit3At138N16.all_strict,
-    Orbit3At154N16.all_strict,
-    Orbit3At170N16.all_strict,
-    Orbit3At186N16.all_strict,
-    Orbit3At202N16.all_strict,
-    Orbit3At218N16.all_strict,
-    Orbit3At234N16.all_strict,
-    Orbit3At250N16.all_strict,
-    Orbit3At266N16.all_strict,
-    Orbit3At282N16.all_strict,
-    Orbit3At298N16.all_strict,
-    Orbit3At314N16.all_strict,
-    Orbit3At330N16.all_strict,
-    Orbit3At346N16.all_strict,
-    Orbit3At362N2.all_strict,
-    and_self]
+    Orbit3At362N2.keys
+          from rfl)) (
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        mostafaReplayOrbit3At0N2,
+        mostafaReplayOrbit3At2N8⟩,
+        mostafaReplayOrbit3At10N16⟩,
+        mostafaReplayOrbit3At26N16⟩,
+        mostafaReplayOrbit3At42N16⟩,
+        mostafaReplayOrbit3At58N16⟩,
+        mostafaReplayOrbit3At74N16⟩,
+        mostafaReplayOrbit3At90N16⟩,
+        mostafaReplayOrbit3At106N16⟩,
+        mostafaReplayOrbit3At122N16⟩,
+        mostafaReplayOrbit3At138N16⟩,
+        mostafaReplayOrbit3At154N16⟩,
+        mostafaReplayOrbit3At170N16⟩,
+        mostafaReplayOrbit3At186N16⟩,
+        mostafaReplayOrbit3At202N16⟩,
+        mostafaReplayOrbit3At218N16⟩,
+        mostafaReplayOrbit3At234N16⟩,
+        mostafaReplayOrbit3At250N16⟩,
+        mostafaReplayOrbit3At266N16⟩,
+        mostafaReplayOrbit3At282N16⟩,
+        mostafaReplayOrbit3At298N16⟩,
+        mostafaReplayOrbit3At314N16⟩,
+        mostafaReplayOrbit3At330N16⟩,
+        mostafaReplayOrbit3At346N16⟩,
+        mostafaReplayOrbit3At362N2⟩))
 
 end Orbit3Full

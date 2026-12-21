@@ -13,16 +13,15 @@ open MostafaLeaf MostafaSubdivision MostafaK4Gap MostafaFinal
 
 namespace MostafaFourCore
 
-theorem prefix_strict : ScoresOn 4 (exportedKeys4.take 600) := by
-  have h := scoresOn_append.mpr ⟨scores0, scores300⟩
-  simpa only [List.drop_zero, ← List.take_add] using h
+macro "mostafaFourCorePrefixScores" : term =>
+  `(show ScoresOn 4 (exportedKeys4.take 600) from by
+      have h := scoresOn_append.mpr ⟨mostafaFourCoreFirst300, mostafaFourCoreNext300⟩
+      simpa only [List.drop_zero, ← List.take_add] using h)
 
-/-- The remaining tail of the ordered four-core list suffices for the
-strict score inequality on every packed four-core representative. -/
-theorem packed_scores4_of_tail (htail : ScoresOn 4 (exportedKeys4.drop 600)) :
-    ScoresOn 4 packedInputKeys4 := by
-  apply (scoresOn_perm exportedKeys4_perm_packedInputKeys4).mp
-  have h := scoresOn_append.mpr ⟨prefix_strict, htail⟩
-  rwa [List.take_append_drop] at h
+macro "mostafaFourCorePackedScores" tail:term : term =>
+  `((scoresOn_perm exportedKeys4_perm_packedInputKeys4).mp
+      (show ScoresOn 4 exportedKeys4 from by
+        have h := scoresOn_append.mpr ⟨mostafaFourCorePrefixScores, $tail⟩
+        simpa only [List.take_append_drop] using h))
 
 end MostafaFourCore

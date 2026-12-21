@@ -76,7 +76,10 @@ namespace MostafaFourCore
 set_option maxRecDepth 40000
 set_option maxHeartbeats 0
 
-private theorem partition300 :
+
+macro "mostafaFourCoreNext300" : term =>
+  `(show MostafaFinal.ScoresOn 4 ((exportedKeys4.drop 300).take 300) from
+      Eq.mpr (congrArg (MostafaFinal.ScoresOn 4) (show
     (exportedKeys4.drop 300).take 300 =
     ScoreK4From0300To0305.keys ++
     ScoreK4From0305To0310.keys ++
@@ -137,71 +140,126 @@ private theorem partition300 :
     ScoreK4From0580To0585.keys ++
     ScoreK4From0585To0590.keys ++
     ScoreK4From0590To0595.keys ++
-    ScoreK4From0595To0600.keys := rfl
-
-theorem scores300 : MostafaFinal.ScoresOn 4 ((exportedKeys4.drop 300).take 300) := by
-  rw [partition300]
-  simp only [MostafaFinal.scoresOn_append,
-    ScoreK4From0300To0305.all_strict,
-    ScoreK4From0305To0310.all_strict,
-    ScoreK4From0310To0315.all_strict,
-    ScoreK4From0315To0320.all_strict,
-    ScoreK4From0320To0325.all_strict,
-    ScoreK4From0325To0330.all_strict,
-    ScoreK4From0330To0335.all_strict,
-    ScoreK4From0335To0340.all_strict,
-    ScoreK4From0340To0345.all_strict,
-    ScoreK4From0345To0350.all_strict,
-    ScoreK4From0350To0355.all_strict,
-    ScoreK4From0355To0360.all_strict,
-    ScoreK4From0360To0365.all_strict,
-    ScoreK4From0365To0370.all_strict,
-    ScoreK4From0370To0375.all_strict,
-    ScoreK4From0375To0380.all_strict,
-    ScoreK4From0380To0385.all_strict,
-    ScoreK4From0385To0390.all_strict,
-    ScoreK4From0390To0395.all_strict,
-    ScoreK4From0395To0400.all_strict,
-    ScoreK4From0400To0405.all_strict,
-    ScoreK4From0405To0410.all_strict,
-    ScoreK4From0410To0415.all_strict,
-    ScoreK4From0415To0420.all_strict,
-    ScoreK4From0420To0425.all_strict,
-    ScoreK4From0425To0430.all_strict,
-    ScoreK4From0430To0435.all_strict,
-    ScoreK4From0435To0440.all_strict,
-    ScoreK4From0440To0445.all_strict,
-    ScoreK4From0445To0450.all_strict,
-    ScoreK4From0450To0455.all_strict,
-    ScoreK4From0455To0460.all_strict,
-    ScoreK4From0460To0465.all_strict,
-    ScoreK4From0465To0470.all_strict,
-    ScoreK4From0470To0475.all_strict,
-    ScoreK4From0475To0480.all_strict,
-    ScoreK4From0480To0485.all_strict,
-    ScoreK4From0485To0490.all_strict,
-    ScoreK4From0490To0495.all_strict,
-    ScoreK4From0495To0500.all_strict,
-    ScoreK4From0500To0505.all_strict,
-    ScoreK4From0505To0510.all_strict,
-    ScoreK4From0510To0515.all_strict,
-    ScoreK4From0515To0520.all_strict,
-    ScoreK4From0520To0525.all_strict,
-    ScoreK4From0525To0530.all_strict,
-    ScoreK4From0530To0535.all_strict,
-    ScoreK4From0535To0540.all_strict,
-    ScoreK4From0540To0545.all_strict,
-    ScoreK4From0545To0550.all_strict,
-    ScoreK4From0550To0555.all_strict,
-    ScoreK4From0555To0560.all_strict,
-    ScoreK4From0560To0565.all_strict,
-    ScoreK4From0565To0570.all_strict,
-    ScoreK4From0570To0575.all_strict,
-    ScoreK4From0575To0580.all_strict,
-    ScoreK4From0580To0585.all_strict,
-    ScoreK4From0585To0590.all_strict,
-    ScoreK4From0590To0595.all_strict,
-    ScoreK4From0595To0600.all_strict,
-    and_self]
+    ScoreK4From0595To0600.keys
+          from rfl)) (
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        mostafaReplayScoreK4From0300To0305,
+        mostafaReplayScoreK4From0305To0310⟩,
+        mostafaReplayScoreK4From0310To0315⟩,
+        mostafaReplayScoreK4From0315To0320⟩,
+        mostafaReplayScoreK4From0320To0325⟩,
+        mostafaReplayScoreK4From0325To0330⟩,
+        mostafaReplayScoreK4From0330To0335⟩,
+        mostafaReplayScoreK4From0335To0340⟩,
+        mostafaReplayScoreK4From0340To0345⟩,
+        mostafaReplayScoreK4From0345To0350⟩,
+        mostafaReplayScoreK4From0350To0355⟩,
+        mostafaReplayScoreK4From0355To0360⟩,
+        mostafaReplayScoreK4From0360To0365⟩,
+        mostafaReplayScoreK4From0365To0370⟩,
+        mostafaReplayScoreK4From0370To0375⟩,
+        mostafaReplayScoreK4From0375To0380⟩,
+        mostafaReplayScoreK4From0380To0385⟩,
+        mostafaReplayScoreK4From0385To0390⟩,
+        mostafaReplayScoreK4From0390To0395⟩,
+        mostafaReplayScoreK4From0395To0400⟩,
+        mostafaReplayScoreK4From0400To0405⟩,
+        mostafaReplayScoreK4From0405To0410⟩,
+        mostafaReplayScoreK4From0410To0415⟩,
+        mostafaReplayScoreK4From0415To0420⟩,
+        mostafaReplayScoreK4From0420To0425⟩,
+        mostafaReplayScoreK4From0425To0430⟩,
+        mostafaReplayScoreK4From0430To0435⟩,
+        mostafaReplayScoreK4From0435To0440⟩,
+        mostafaReplayScoreK4From0440To0445⟩,
+        mostafaReplayScoreK4From0445To0450⟩,
+        mostafaReplayScoreK4From0450To0455⟩,
+        mostafaReplayScoreK4From0455To0460⟩,
+        mostafaReplayScoreK4From0460To0465⟩,
+        mostafaReplayScoreK4From0465To0470⟩,
+        mostafaReplayScoreK4From0470To0475⟩,
+        mostafaReplayScoreK4From0475To0480⟩,
+        mostafaReplayScoreK4From0480To0485⟩,
+        mostafaReplayScoreK4From0485To0490⟩,
+        mostafaReplayScoreK4From0490To0495⟩,
+        mostafaReplayScoreK4From0495To0500⟩,
+        mostafaReplayScoreK4From0500To0505⟩,
+        mostafaReplayScoreK4From0505To0510⟩,
+        mostafaReplayScoreK4From0510To0515⟩,
+        mostafaReplayScoreK4From0515To0520⟩,
+        mostafaReplayScoreK4From0520To0525⟩,
+        mostafaReplayScoreK4From0525To0530⟩,
+        mostafaReplayScoreK4From0530To0535⟩,
+        mostafaReplayScoreK4From0535To0540⟩,
+        mostafaReplayScoreK4From0540To0545⟩,
+        mostafaReplayScoreK4From0545To0550⟩,
+        mostafaReplayScoreK4From0550To0555⟩,
+        mostafaReplayScoreK4From0555To0560⟩,
+        mostafaReplayScoreK4From0560To0565⟩,
+        mostafaReplayScoreK4From0565To0570⟩,
+        mostafaReplayScoreK4From0570To0575⟩,
+        mostafaReplayScoreK4From0575To0580⟩,
+        mostafaReplayScoreK4From0580To0585⟩,
+        mostafaReplayScoreK4From0585To0590⟩,
+        mostafaReplayScoreK4From0590To0595⟩,
+        mostafaReplayScoreK4From0595To0600⟩))
 
 end MostafaFourCore

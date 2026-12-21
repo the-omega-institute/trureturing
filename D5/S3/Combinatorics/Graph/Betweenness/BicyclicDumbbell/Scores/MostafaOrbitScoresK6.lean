@@ -168,7 +168,11 @@ def exportedKeys6 : List (List Nat) := [
   [34, 306, 576, 592, 832, 848, 1104],
 ]
 
-private theorem partition6 :
+
+
+macro "mostafaSixCoreOrderedScores" : term =>
+  `(show MostafaFinal.ScoresOn 6 (exportedKeys6) from
+      Eq.mpr (congrArg (MostafaFinal.ScoresOn 6) (show
     exportedKeys6 =
     ScoreK6From0000To0005.keys ++
     ScoreK6From0005To0010.keys ++
@@ -194,38 +198,57 @@ private theorem partition6 :
     ScoreK6From0105To0110.keys ++
     ScoreK6From0110To0115.keys ++
     ScoreK6From0115To0120.keys ++
-    ScoreK6From0120To0125.keys := rfl
-
-
-theorem all_strict6 : MostafaFinal.ScoresOn 6 exportedKeys6 := by
-  rw [partition6]
-  simp only [MostafaFinal.scoresOn_append,
-    ScoreK6From0000To0005.all_strict,
-    ScoreK6From0005To0010.all_strict,
-    ScoreK6From0010To0015.all_strict,
-    ScoreK6From0015To0020.all_strict,
-    ScoreK6From0020To0025.all_strict,
-    ScoreK6From0025To0030.all_strict,
-    ScoreK6From0030To0035.all_strict,
-    ScoreK6From0035To0040.all_strict,
-    ScoreK6From0040To0045.all_strict,
-    ScoreK6From0045To0050.all_strict,
-    ScoreK6From0050To0055.all_strict,
-    ScoreK6From0055To0060.all_strict,
-    ScoreK6From0060To0065.all_strict,
-    ScoreK6From0065To0070.all_strict,
-    ScoreK6From0070To0075.all_strict,
-    ScoreK6From0075To0080.all_strict,
-    ScoreK6From0080To0085.all_strict,
-    ScoreK6From0085To0090.all_strict,
-    ScoreK6From0090To0095.all_strict,
-    ScoreK6From0095To0100.all_strict,
-    ScoreK6From0100To0105.all_strict,
-    ScoreK6From0105To0110.all_strict,
-    ScoreK6From0110To0115.all_strict,
-    ScoreK6From0115To0120.all_strict,
-    ScoreK6From0120To0125.all_strict,
-    and_self]
+    ScoreK6From0120To0125.keys
+          from rfl)) (
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        MostafaFinal.scoresOn_append.mpr ⟨
+        mostafaReplayScoreK6From0000To0005,
+        mostafaReplayScoreK6From0005To0010⟩,
+        mostafaReplayScoreK6From0010To0015⟩,
+        mostafaReplayScoreK6From0015To0020⟩,
+        mostafaReplayScoreK6From0020To0025⟩,
+        mostafaReplayScoreK6From0025To0030⟩,
+        mostafaReplayScoreK6From0030To0035⟩,
+        mostafaReplayScoreK6From0035To0040⟩,
+        mostafaReplayScoreK6From0040To0045⟩,
+        mostafaReplayScoreK6From0045To0050⟩,
+        mostafaReplayScoreK6From0050To0055⟩,
+        mostafaReplayScoreK6From0055To0060⟩,
+        mostafaReplayScoreK6From0060To0065⟩,
+        mostafaReplayScoreK6From0065To0070⟩,
+        mostafaReplayScoreK6From0070To0075⟩,
+        mostafaReplayScoreK6From0075To0080⟩,
+        mostafaReplayScoreK6From0080To0085⟩,
+        mostafaReplayScoreK6From0085To0090⟩,
+        mostafaReplayScoreK6From0090To0095⟩,
+        mostafaReplayScoreK6From0095To0100⟩,
+        mostafaReplayScoreK6From0100To0105⟩,
+        mostafaReplayScoreK6From0105To0110⟩,
+        mostafaReplayScoreK6From0110To0115⟩,
+        mostafaReplayScoreK6From0115To0120⟩,
+        mostafaReplayScoreK6From0120To0125⟩))
 
 private def keyLE (a b : List Nat) : Bool := !(b.lex a)
 
@@ -240,7 +263,9 @@ theorem exportedKeys6_perm_packedInputKeys6 :
   rw [← heq] at hp
   exact (List.mergeSort_perm exportedKeys6 keyLE).symm.trans hp
 
-theorem packed_scores6 : MostafaFinal.ScoresOn 6 MostafaLeaf.packedInputKeys6 :=
-  (MostafaFinal.scoresOn_perm exportedKeys6_perm_packedInputKeys6).mp all_strict6
+macro "mostafaSixCorePackedScores" : term =>
+  `(show MostafaFinal.ScoresOn 6 MostafaLeaf.packedInputKeys6 from
+      (MostafaFinal.scoresOn_perm exportedKeys6_perm_packedInputKeys6).mp
+        mostafaSixCoreOrderedScores)
 
 end MostafaOrbitScores
