@@ -32,13 +32,13 @@ jobs:
         run: |
           python3 -B .github/scripts/test-read-module-reports.py
           python3 -B .github/scripts/test-truth-mirror.py
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           global-json-file: global.json
-      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
         with:
           version: 1.3.0
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -120,7 +120,7 @@ jobs:
           path: truth-tools
           persist-credentials: false
       - name: Install the pinned Lean closure checker
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/truth-lean-closure

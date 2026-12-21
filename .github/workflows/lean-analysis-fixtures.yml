@@ -39,12 +39,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: /Meta/benchmark-resource-service/mise.toml
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/benchmark-resource-service
@@ -103,12 +103,12 @@ jobs:
     steps:
       - name: Check out the analysis commit
         id: checkout-publish
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -117,7 +117,7 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: steps.checkout-publish.outcome == 'success'
         with:
           version: 2026.11.12
@@ -138,7 +138,7 @@ jobs:
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
 
@@ -172,7 +172,7 @@ jobs:
       - name: Restore the pinned Lean toolchain
         if: steps.keys.outputs.elan_key != ''
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
@@ -187,7 +187,7 @@ jobs:
       - name: Restore the Lean dependency layer
         id: dependency
         if: steps.keys.outputs.dependency_key != ''
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
@@ -197,7 +197,7 @@ jobs:
       - name: Restore the Lean project layer
         id: project
         if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: ${{ steps.keys.outputs.project_archive_path }}
@@ -234,7 +234,7 @@ jobs:
           make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
 
       - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
@@ -250,7 +250,7 @@ jobs:
 
       - name: Upload the analysis build log
         if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/

@@ -20,13 +20,13 @@ jobs:
       contents: read
       deployments: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: /.github/scripts/release-deployment.cjs
           persist-credentials: false
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         env:
           RELEASE_SOURCE: ${{ inputs.source }}
           RELEASE_JOBS: ${{ inputs.jobs }}

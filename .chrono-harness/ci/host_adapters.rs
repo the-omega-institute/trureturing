@@ -50,6 +50,27 @@ pub fn report_inventory_sources() -> [&'static str; 12] {
     ]
 }
 
+// Bind the CI, publication and deployment workflows to this proof's dependency inventory.
+pub fn workflow_sources() -> [&'static str; 15] {
+    [
+        include_str!("../../.github/workflows/ci-compiler-release-writer.yml"),
+        include_str!("../../.github/workflows/ci-final-report-seed.yml"),
+        include_str!("../../.github/workflows/ci-lean-generation-compile.yml"),
+        include_str!("../../.github/workflows/ci-lean-module-publication.yml"),
+        include_str!("../../.github/workflows/ci-lean-module-verify.yml"),
+        include_str!("../../.github/workflows/ci-lean-release-compile.yml"),
+        include_str!("../../.github/workflows/ci-lean-report-backfill.yml"),
+        include_str!("../../.github/workflows/ci-lean-report-source.yml"),
+        include_str!("../../.github/workflows/ci-omega-batch.yml"),
+        include_str!("../../.github/workflows/ci-publication-verify.yml"),
+        include_str!("../../.github/workflows/ci-report-deployment.yml"),
+        include_str!("../../.github/workflows/ci-scoped-report-benchmark.yml"),
+        include_str!("../../.github/workflows/lean-analysis-fixtures.yml"),
+        include_str!("../../.github/workflows/release-deployment.yml"),
+        include_str!("../../.github/workflows/scribe-release-publish.yml"),
+    ]
+}
+
 /// Only a successful Rust job may advance the required check.
 pub fn require_rust(result: &str) -> (stop: bool)
     ensures stop == (result@ != "success"@)
