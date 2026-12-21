@@ -7,7 +7,8 @@ doi: 10.5802/alco.129
 url: https://alco.centre-mersenne.org/articles/10.5802/alco.129/
 claim: "Corollary 6.17 gives each hypertree on class E a unique V-cut Jaeger representative. Lemmas 6.13–6.14 give the tour segment and fundamental-cut order."
 strata_touched:
-  - D5/S3/Combinatorics/TothmereszActivitySeries
+  - D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals
+  - D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour
 license: CC-BY-4.0
 triage: anchor
 ---

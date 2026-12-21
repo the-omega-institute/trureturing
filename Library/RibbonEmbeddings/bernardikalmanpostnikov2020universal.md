@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2004.00683
 url: https://arxiv.org/abs/2004.00683v2
 claim: "Theorem 9.3(1) partitions the integer lattice into fixed-order activity cones of a nonempty M-convex set. Part (2) makes each cone's center a Manhattan-nearest point of the set."
 strata_touched:
-  - D5/S3/Combinatorics/TothmereszActivitySeries
+  - D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals
 license: citation-only
 triage: anchor
 ---

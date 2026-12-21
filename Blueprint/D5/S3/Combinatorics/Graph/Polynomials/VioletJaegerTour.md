@@ -106,7 +106,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.exists_v
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.exists_violetJaeger_of_isTree` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Tamás Kálmán, Lilla Tóthmérész (2020). *Hypergraph polynomials and the Bernardi process*. DOI: [10.5802/alco.129](https://doi.org/10.5802/alco.129). URL: <https://alco.centre-mersenne.org/articles/10.5802/alco.129/>.
 
 *Commentary.*
 

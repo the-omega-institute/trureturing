@@ -34,7 +34,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hyp
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.hypertrees_fixed_order_partition` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Olivier Bernardi, Tamás Kálmán, Alexander Postnikov (2020). *Universal Tutte polynomial*. DOI: [10.48550/arXiv.2004.00683](https://doi.org/10.48550/arXiv.2004.00683). URL: <https://arxiv.org/abs/2004.00683v2>.
 
 *Commentary.*
 
@@ -70,7 +70,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.exi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerIntervals.existsUnique_violetTree_of_mem_hypertrees` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Tamás Kálmán, Lilla Tóthmérész (2020). *Hypergraph polynomials and the Bernardi process*. DOI: [10.5802/alco.129](https://doi.org/10.5802/alco.129). URL: <https://alco.centre-mersenne.org/articles/10.5802/alco.129/>.
 
 *Commentary.*
 
