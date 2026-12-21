@@ -11,3 +11,4 @@ If the landing height weakly increases with departure height, inverted pairs of 
 ## References
 
 - Dependency: [D5/S3/Combinatorics/Poset/UMEL/Shellability](Shellability.md)
+- Dependency: [D5/S3/Combinatorics/WeightedLGV/Signed](../../WeightedLGV/Signed.md)
