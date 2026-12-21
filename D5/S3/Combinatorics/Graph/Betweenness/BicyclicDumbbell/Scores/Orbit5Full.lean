@@ -6,6 +6,7 @@
    utility: none
    digest: Establish every strict score obligation for the 5-core orbit list. -/
 
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Orbits.ExplicitOrbit5
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFive.Orbit5At0N2
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFive.Orbit5At2N8
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFive.Orbit5At10N16

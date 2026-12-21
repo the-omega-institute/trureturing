@@ -6,6 +6,7 @@
    utility: none
    digest: Reduce the sharp bicyclic bound to the remaining four-core score tail. -/
 
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.FinalCore
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit3Full
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit5Full
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaOrbitScoresK6

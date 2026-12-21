@@ -6,6 +6,7 @@
    utility: none
    digest: Establish the strict score obligation on all 125 six-core representative keys. -/
 
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.KeyAudit6
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.ScoreListAssembly
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0000To0005
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreSix.ScoreK6From0005To0010
