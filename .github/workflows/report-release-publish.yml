@@ -121,7 +121,7 @@ jobs:
       COMPILER_ATTEMPT: ${{ inputs.compiler_attempt }}
     steps:
       - name: Check out the protected dispatch verifier
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: report-verifier
@@ -141,13 +141,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/report_coordinator.py verify
       - name: Check out the verified report source
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
       - name: Check out the Reg installation configuration from the workflow revision
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: reg-interface-workflow
@@ -156,7 +156,7 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -166,7 +166,7 @@ jobs:
           working_directory: reg-interface-workflow/.config/mise/conf.d
           cache: false
       - name: Check out the owner's report helpers
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.owner.outputs.workflow_sha }}
           path: report-workflow
@@ -215,7 +215,7 @@ jobs:
              ((.modules | length) + (.owners | length) > 0))
           ' "$directory/report-plan.json" >/dev/null
       - name: Check out the protected source tool selector
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: report-route-workflow
@@ -225,7 +225,7 @@ jobs:
             /.github/actions/lean-report-cache/readers/
           persist-credentials: false
       - name: Install the protected source tool selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: report-route-workflow/Meta/source-tool-route
@@ -275,7 +275,7 @@ jobs:
           fi
       - name: Install dependency cache tools from the selected Lean source
         if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/publication-dependency-cache
@@ -292,14 +292,14 @@ jobs:
           fi
           mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         if: steps.keys.outputs.elan_key != ''
         continue-on-error: true
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - name: Check out the workflow's Lean toolchain configuration
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: build/report-toolchain
@@ -307,7 +307,7 @@ jobs:
           sparse-checkout: /Meta/analysis-toolchain/mise.toml
           persist-credentials: false
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: build/report-toolchain/Meta/analysis-toolchain
@@ -360,7 +360,7 @@ jobs:
           PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
         with:
           operation: reuse
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         if: steps.reuse.outputs.complete != 'true'
         with:
           global-json-file: global.json
@@ -368,7 +368,7 @@ jobs:
       - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
         if: steps.reuse.outputs.complete != 'true' && steps.report_source.outputs.managed != 'true'
       - id: dependency
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         if: steps.reuse.outputs.complete != 'true' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
         with:
@@ -396,7 +396,7 @@ jobs:
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Check out the protected OmegaMath verifier configuration
         if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: report-verifier
@@ -405,7 +405,7 @@ jobs:
           persist-credentials: false
       - name: Install the pinned OmegaMath verifier and release transport
         if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_HTTP_RETRIES: '5'
         with:
