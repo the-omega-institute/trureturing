@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Subdivision/MostafaCover
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/MostafaFastCertificate.fastCheckCode_sound; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Reduction/TrySingleCode.representative
    digest: State and transfer the finite strict score certificate. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Subdivision.MostafaFiniteReduction

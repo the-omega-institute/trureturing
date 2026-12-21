@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/NormalizedMargin
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/NormalizedMargin.normalizedMargin_of_compact; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Through300/ScoreK4From0000To0005.witness0
    digest: Check breadth-first distance and multiplicity rows against the graph. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.GeodesicWitness

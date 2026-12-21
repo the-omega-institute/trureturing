@@ -36,6 +36,8 @@ private theorem finRange_all_seven (p : Fin 7 → Bool) :
   rw [hlist]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_assoc]
 
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 900000 in
 theorem remainingCoreCheck_eq : remainingCoreCheck = coverCheck := by
   rw [← residualCoreCheck_eq]
   have h3 : (residualCoreCover 3).all fastCheckCode =
@@ -45,16 +47,17 @@ theorem remainingCoreCheck_eq : remainingCoreCheck = coverCheck := by
     | nil => simp [hs] at hh
     | cons hd tl =>
       have he : hd = representative := by simpa [hs] using hh
-      simp [he, connected_sample]
+      have hsamp : fastCheckCode representative = true := mostafaConnectedSample
+      simp [he, hsamp]
   have h0 : (residualCoreCover 0).all fastCheckCode = true := by
     rw [all_residualCoreCover]
-    exact start_zero
+    exact mostafaStartZero
   have h1 : (residualCoreCover 1).all fastCheckCode = true := by
     rw [all_residualCoreCover]
-    exact start_one
+    exact mostafaStartOne
   have h2 : (residualCoreCover 2).all fastCheckCode = true := by
     rw [all_residualCoreCover]
-    exact start_two
+    exact mostafaStartTwo
   unfold residualCoreCheck
   rw [finRange_all_seven]
   change remainingCoreCheck =

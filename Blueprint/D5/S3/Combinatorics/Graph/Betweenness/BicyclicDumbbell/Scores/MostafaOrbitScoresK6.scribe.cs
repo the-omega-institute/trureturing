@@ -8,13 +8,13 @@ internal sealed class MostafaOrbitScoresK6Document : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/GraphMetrics/mostafa2026cyclomatic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The strict score inequality holds for the connected decodings of the 125 keys in the six-core packed representative list.",
-        H("Strict score certificates for core order 6"),
+        "The ordered six-core score keys agree up to permutation with the packed coverage list of 125 representatives.",
+        H("Ordered six-core score representatives"),
         Blocks(
             Describe.Lean(DescribeId.Create("result-1"),
-                DeclarationHandle.Create(Dir + "Scores/MostafaOrbitScoresK6.packed_scores6"),
-                H("Complete strict score list"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
+                DeclarationHandle.Create(Dir + "Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6"),
+                H("Six-core key permutation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
                 Blocks(
-                    Paragraph(Text("Each representative carries an explicit adjacency list, all-pairs shortest-distance and multiplicity witnesses, and scaled betweenness scores. The verified adjacency and score checks imply the strict pair-count inequality for the decoded graph. The checked list partition covers the specified representative keys exactly."))),
+                    Paragraph(Text("The permutation transports the score obligations from the ordered certificate rows to the packed representative keys used for coverage. The endpoint proof checks each row using compact adjacency, geodesic and scaled score data and consumes the transported inequalities."))),
                 DescribeRole.Theorem))));
 }

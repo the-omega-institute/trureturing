@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Certify the low-core checks and a connected three-core representative. -/
+   digest: Injectively serialize subdivision codes and replay the low-core and distinguished checks. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.MostafaChunks
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.TrySingleCode
@@ -14,9 +14,10 @@ open MostafaLeaf MostafaSubdivision
 set_option maxRecDepth 12000
 set_option maxHeartbeats 900000
 
-theorem connected_sample : fastCheckCode representative = true := by
-  rw [fastCheckCode_eq]
-  exact tryMostafaSingleCode
+macro "mostafaConnectedSample" : term =>
+  `(show fastCheckCode representative = true from by
+      rw [fastCheckCode_eq]
+      decide +kernel)
 
 def serial {k m : ℕ} (c : Code k m) :=
   (List.ofFn (fun i => (c.left i).val), List.ofFn (fun i => (c.right i).val), List.ofFn c.extra)
@@ -34,15 +35,10 @@ theorem serial_injective {k m : ℕ} : Function.Injective (@serial k m) := by
   cases ex
   rfl
 
-theorem repr_slice : coverSlice 3 45 1 = true := by
-  have hm : (((cover 3).drop 45).take 1).map serial = [serial representative] := by
-    decide +kernel
-  have h : ((cover 3).drop 45).take 1 = [representative] :=
-    (List.map_injective_iff.mpr serial_injective) hm
-  unfold coverSlice
-  rw [h]
-  simpa only [List.all_cons, List.all_nil, Bool.and_true] using connected_sample
-
-theorem start_zero : (cover 0).all fastCheckCode = true := by decide_cbv
-theorem start_one : (cover 1).all fastCheckCode = true := by decide_cbv
-theorem start_two : (cover 2).all fastCheckCode = true := by decide_cbv
+/-- Proof terms for the low-core cases at their use sites. -/
+macro "mostafaStartZero" : term =>
+  `(show (cover 0).all fastCheckCode = true from by decide_cbv)
+macro "mostafaStartOne" : term =>
+  `(show (cover 1).all fastCheckCode = true from by decide_cbv)
+macro "mostafaStartTwo" : term =>
+  `(show (cover 2).all fastCheckCode = true from by decide_cbv)

@@ -34,6 +34,8 @@ theorem orbitCover3_cons :
       simpa only [h, List.tail_cons] using orbitCover3_tail_explicit
     rw [hc, hs]
 
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 900000 in
 theorem strict_residual3_of_scores (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
     (c : Code 3 4) (hc : Candidate c) (hm : c ∈ residualCoreCover 3) :
     4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c := by
@@ -41,7 +43,7 @@ theorem strict_residual3_of_scores (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
   rw [orbitCover3_cons] at hr
   rcases List.mem_cons.mp hr with h | h
   · subst r
-    exact strict_of_iso hrc e (fastCheckCode_sound connected_sample hrc)
+    exact strict_of_iso hrc e (fastCheckCode_sound mostafaConnectedSample hrc)
   · exact strict_of_iso hrc e (h3 r h hrc.1)
 
 theorem strict_residual5_of_scores (h5 : ScoresOn 5 explicitOrbitKeys5)
@@ -70,9 +72,9 @@ theorem coverCheck_of_four_scores
   have hk : k ≤ 6 := hc.2.2.2.1
   have hk' : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases hk' with h | h | h | h | h | h | h <;> subst k
-  · exact fastCheckCode_sound (List.all_eq_true.mp start_zero r hr) hrc
-  · exact fastCheckCode_sound (List.all_eq_true.mp start_one r hr) hrc
-  · exact fastCheckCode_sound (List.all_eq_true.mp start_two r hr) hrc
+  · exact fastCheckCode_sound (List.all_eq_true.mp mostafaStartZero r hr) hrc
+  · exact fastCheckCode_sound (List.all_eq_true.mp mostafaStartOne r hr) hrc
+  · exact fastCheckCode_sound (List.all_eq_true.mp mostafaStartTwo r hr) hrc
   · exact strict_residual3_of_scores h3 r hrc hm
   · exact strict_residual4_of_scores r hm hrc.1 h4
   · exact strict_residual5_of_scores h5 r hrc hm

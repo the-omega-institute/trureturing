@@ -8,8 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.MostafaRemaining
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.MostafaSparseGeodesics
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.ResidualCount3
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.ResidualCount5
 
 open SimpleGraph Finset MostafaPerfectReversal MostafaSubdivision MostafaFastGeodesics
 
@@ -119,11 +117,5 @@ theorem remainingCoreCheck_of_shards {a b c d : ℕ}
   simp only [sparseRemainingCoreCheck, all_sparse_eq,
       residualAll_of_shard h3 s3, residualAll_of_shard h4 s4,
       residualAll_of_shard h5 s5, residualAll_of_shard h6 s6, Bool.and_self]
-
-theorem remainingCodes_three_length : (remainingCodes 3).length = 363 := by
-  simp [remainingCodes, residualCount3]
-
-theorem remainingCodes_five_length : (remainingCodes 5).length = 503 := by
-  simpa [remainingCodes] using residualCount5
 
 end MostafaLeaf
