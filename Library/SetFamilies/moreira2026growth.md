@@ -5,10 +5,11 @@ year: 2026
 title: "Growth rates for infinite sumsets in sets with positive density"
 doi: 10.48550/arXiv.2612.30790
 url: https://arxiv.org/abs/2612.30790v1
-claim: "Question 9.3 asks for a set of lower Banach density 1−epsilon whose contained full sumsets with a k-element first summand all have arbitrarily small shift ratios at arbitrarily late positive indices, as in (2)."
+claim: "Question 9.3 asks for a set of lower Banach density 1−epsilon whose contained full sumsets with a k-element first summand all have arbitrarily small shift ratios at arbitrarily late positive indices, as in (2). Question 9.4 asks for the obstruction at lower Banach density one with an infinite first summand, for full and restricted sumsets."
 strata_touched:
   - D5/S3/Arith/Additive/MoreiraVersteegen/FiniteStage
   - D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly
+  - D5/S3/Arith/Additive/MoreiraVersteegen/Question94
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -26,6 +27,7 @@ sets with positive density*, arXiv:2612.30790v1, submitted 18 December 2026.
 - SHA-256 of the v1 PDF, matched to the local source copy — 013057aeb3d8020818f1f9cc5f7d0b85e7407aedf878ccf72f18bba826773a44
 - Page 2, Theorem 1.3 and equation (2) — https://arxiv.org/html/2612.30790v1#S1.E2
 - Page 16, Question 9.3 and its preceding paragraph — https://arxiv.org/html/2612.30790v1#S9.Thmtheorem3
+- Page 17, Question 9.4 and its restricted variant — https://arxiv.org/html/2612.30790v1#S9.Thmtheorem4
 - Page 5, proof of Theorem 1.3, for the natural-number convention.
 
 ## Source semantics
@@ -63,6 +65,12 @@ Theorem 1.6 likewise distinguishes finite subsets of \(\mathbb N_0\) from
 subsets of \(L\subseteq\mathbb N\). These uses support reading \(\mathbb N\)
 as the positive naturals. The explicit definition of \([N]\) fixes the shift
 count independently of the convention for the ambient set.
+
+Question 9.4 fixes the lower Banach density at one and replaces the size
+condition on the first summand by infinitude. Its second variant restricts
+the sums to \(b+c\) with \(b\in B\), \(c\in C\), and \(b<c\).
+Both variants use Equation (2) for every eligible pair in the same \(A\)
+for each given divergent \(H\).
 
 ## Formal result and provenance
 
