@@ -26,7 +26,8 @@ internal sealed class ReciprocalMassDistanceDocument : IScribeDocumentDefinition
                         + "integral divided by that endpoint. Pointwise multiplication by time bounds "
                         + "the ordinary integral from above. A constant correction on each positive "
                         + "upper tail approaches equality. If the upper endpoint is infinite, the "
-                        + "infimum is zero, as expressed by total division in the formal statement."))),
+                        + "infimum is zero. In Lean, ENNReal.toReal sends the infinite endpoint to "
+                        + "zero, and real division satisfies x / 0 = 0."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("stable-mass-zero-iff-unrestricted"),
