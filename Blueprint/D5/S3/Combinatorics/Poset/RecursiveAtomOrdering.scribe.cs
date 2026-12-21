@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Poset;
 internal sealed class RecursiveAtomOrderingDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Poset/RecursiveAtomOrdering";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Topology/wachs2006poset");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/PermutationPatterns/wachs2006poset");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
         GeneralHeader(Module, "Recursive atom orderings and cover paths.", "symbolic-finite-poset-proof"),

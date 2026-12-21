@@ -29,7 +29,7 @@ The paper's example at $d=2$, $n=7$ violates the priority condition
 when the same lexicographic order is imposed at every upper interval.
 Recursive atom ordering permits each interval to put its required
 covers first. [Source example](https://arxiv.org/pdf/2506.23355v3#page=40) ·
-[Recursive atom orderings](../Library/Topology/wachs2006poset.md)
+[Recursive atom orderings](../Library/PermutationPatterns/wachs2006poset.md)
 
 ## Gap
 

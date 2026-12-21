@@ -124,4 +124,4 @@ inside upper intervals. When no genuine top exists, the order
 complex uses all nonbottom vertices. Completing the poset by a
 top and then taking the proper part gives exactly those vertices.
 [Question 6.6 and preceding example](https://arxiv.org/pdf/2506.23355v3#page=40) ·
-[Recursive atom orderings](../Topology/wachs2006poset.md)
+[Recursive atom orderings](wachs2006poset.md)
