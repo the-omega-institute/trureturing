@@ -51,6 +51,8 @@ In the Lean module, `E8` is the real supremum of `excessValuesEight`. The upper 
 
 ## Triage
 
+Tier 1, the eight-adjacency case of the leading-constant open question explicitly posed in §9.1 of the recent 2026 preprint. [Author question](https://arxiv.org/html/2612.29991v1#S9.SSx1)
+
 The leading constant at $k=8$ is $1/120$, with the natural-budget limit proved by tendsto_E8_div_cube. [Problem and literature screen](https://github.com/the-omega-institute/trureturing/issues/46316)
 
 ## ASSUMED-UNVERIFIED
