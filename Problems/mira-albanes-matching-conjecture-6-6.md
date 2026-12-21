@@ -40,7 +40,7 @@ A mismatch in the sign, factorial normalization, or label-coordinate determinant
 
 ### What the settlement shows
 
-- **Proved.** Grouped diagonal extraction turns the Hermitian determinant into an average over maps to a finite label set. The extracted polynomial is monic and real-rooted for every positive label count. These conclusions cover all finite simple graphs, including disconnected graphs and the empty graph. `D5/S3/Combinatorics/Graph/Polynomials/GroupedDeterminant.grouped_diag_coeff` and `D5/S3/Combinatorics/Graph/Polynomials/AllMapMatchingPolynomial.allMapPoly_real_rooted`.
+- **Proved.** Grouped diagonal extraction turns the Hermitian determinant into an average over maps to a finite label set. Dividing the extracted sum by the number of label maps, \(m^{|V|}\), gives a monic real-rooted polynomial for every positive label count \(m\). These conclusions cover all finite simple graphs, including disconnected graphs and the empty graph. `D5/S3/Combinatorics/Graph/Polynomials/GroupedDeterminant.grouped_diag_coeff` and `D5/S3/Combinatorics/Graph/Polynomials/AllMapMatchingPolynomial.allMapPoly_real_rooted`.
 - **Proved.** Ranking distinct labels and bounding collisions gives convergence at each fixed complex point. The fixed-degree norm bound passes to the limit and rules out nonreal zeros of the bijective-labelling average. `D5/S3/Combinatorics/Graph/Polynomials/MatchingLabelLimit.tendsto_paperMatrix_average` and `D5/S3/Combinatorics/Graph/Polynomials/MiraAlbanesMatching.result`.
 - **Open.** Remark 6.7 asks whether a single canonical edge-supported skew matrix represents the average. The proof establishes Conjecture 6.6 directly and leaves that representation question open. [Remark 6.7](https://arxiv.org/pdf/2612.29742v1#page=24)
 
