@@ -220,7 +220,7 @@ theorem r2_partition {s t : Equiv.Perm (Fin (n+1))} {q : Partition d (n+1)}
     simp
   have hfa : f a = f b := (assignments_equal hs ht a).symm.trans (congrArg q.val.blockOf he)
   have hfm : Monotone f := (perm_le_iff_monotone t q).mp ht
-  obtain ⟨l, r, hl, hr, hdvd, hc⟩ := fiber_span (p := permPartition d t) (q := q) hf hfm hfa
+  obtain ⟨l, r, ⟨hl, _⟩, ⟨_, hr⟩, hdvd, hc⟩ := fiber_span (p := permPartition d t) (q := q) hf hfm hfa
   obtain ⟨k, hka, hkb, hdes⟩ := adjacent_descent hab hinv
   have hl' : l.val ≤ k.val := hl.trans hka
   have hr' : k.val+1 ≤ r.val := hkb.trans hr

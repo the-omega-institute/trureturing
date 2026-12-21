@@ -179,15 +179,40 @@ theorem question66_pure_shellable (d n : ℕ) (hd : 0 < d) :
   · exact shellableWithEmptyFace_of_shellable
       (question66_nonempty_shelling hd (Nat.pos_of_ne_zero hr))
 
-/-- Shellability of the nonempty-face presentation holds exactly at positive rank. -/
-theorem question66_nonempty_shelling_iff (d n : ℕ) (hd : 0 < d) :
-    FacetShelling (question66Complex d n).faces (question66Rank d n) ↔
-      0 < question66Rank d n := by
-  refine ⟨fun hs => ?_, question66_nonempty_shelling hd⟩
-  by_contra! hr
-  exact no_facet_shelling_of_no_nonempty_faces
-    (question66_rank_zero_faces hd (Nat.eq_zero_of_le_zero hr)) _ hs
+theorem question66_rank_zero_iff (d n : ℕ) :
+    question66Rank d n = 0 ↔ n ≤ 1 := by
+  cases n with
+  | zero => simp [question66Rank]
+  | succ k =>
+    by_cases h : k + 1 ≡ 1 [MOD d]
+    · constructor
+      · intro hz
+        have hdiv : k / d = 0 := by simpa [question66Rank, h] using hz
+        have hmod := Nat.ModEq.add_right_cancel' 1 (show k + 1 ≡ 0 + 1 [MOD d] from h)
+        have hrem : k % d = 0 := by simpa [Nat.ModEq] using hmod
+        have hdecomp := Nat.mod_add_div k d
+        simp [hdiv, hrem] at hdecomp
+        omega
+      · intro hn
+        have hk : k = 0 := by omega
+        simp [hk, question66Rank, Nat.ModEq]
+    · constructor
+      · simp [question66Rank, h]
+      · intro hn
+        have hk : k = 0 := by omega
+        exact (h (by simpa only [hk, Nat.zero_add] using (Nat.ModEq.rfl : 1 ≡ 1 [MOD d]))).elim
 
+/-- Shellability of the nonempty-face presentation holds exactly for ground size above one. -/
+theorem question66_nonempty_shelling_iff (d n : ℕ) (hd : 0 < d) :
+    FacetShelling (question66Complex d n).faces (question66Rank d n) ↔ 1 < n := by
+  constructor
+  · intro hs
+    by_contra! hn
+    exact no_facet_shelling_of_no_nonempty_faces
+      (question66_rank_zero_faces hd ((question66_rank_zero_iff d n).mpr hn)) _ hs
+  · intro hn
+    apply question66_nonempty_shelling hd
+    exact Nat.pos_of_ne_zero (fun hz => (not_le_of_gt hn) ((question66_rank_zero_iff d n).mp hz))
 
 private theorem completeFace {α : Type*} [PartialOrder α] (s : Set α) (F : Finset α) :
     F ∈ insert ∅ (chainComplex s).faces ↔
@@ -349,28 +374,5 @@ theorem question66_full_pure_shellable (d n : ℕ) (hd : 0 < d) :
   cases n with
   | zero => exact fullZero d hd
   | succ k => exact fullSucc d k hd
-
-theorem question66_rank_zero_iff (d n : ℕ) :
-    question66Rank d n = 0 ↔ n ≤ 1 := by
-  cases n with
-  | zero => simp [question66Rank]
-  | succ k =>
-    by_cases h : k + 1 ≡ 1 [MOD d]
-    · constructor
-      · intro hz
-        have hdiv : k / d = 0 := by simpa [question66Rank, h] using hz
-        have hmod := Nat.ModEq.add_right_cancel' 1 (show k + 1 ≡ 0 + 1 [MOD d] from h)
-        have hrem : k % d = 0 := by simpa [Nat.ModEq] using hmod
-        have hdecomp := Nat.mod_add_div k d
-        simp [hdiv, hrem] at hdecomp
-        omega
-      · intro hn
-        have hk : k = 0 := by omega
-        simp [hk, question66Rank, Nat.ModEq]
-    · constructor
-      · simp [question66Rank, h]
-      · intro hn
-        have hk : k = 0 := by omega
-        exact (h (by simpa only [hk, Nat.zero_add] using (Nat.ModEq.rfl : 1 ≡ 1 [MOD d]))).elim
 
 end Rossi.RemainderOne

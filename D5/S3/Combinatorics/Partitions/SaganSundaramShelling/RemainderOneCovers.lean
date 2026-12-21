@@ -285,7 +285,7 @@ theorem fiber_span {p q : Partition d n}
     (hf : ∀ a, f (p.val.blockOf a) = q.val.blockOf a) (hm : Monotone f)
     {a b : Fin (p.val.separators + 1)} (he : f a = f b) :
     ∃ lo hi : Fin (p.val.separators + 1),
-      lo ≤ a ∧ b ≤ hi ∧ d ∣ hi.val - lo.val ∧
+      (lo ≤ a ∧ a ≤ hi) ∧ (lo ≤ b ∧ b ≤ hi) ∧ d ∣ hi.val - lo.val ∧
       ∀ x, lo ≤ x → x ≤ hi → f x = f a := by
   have ha : a ∈ fiber f (f a) := by simp [fiber]
   have hb : b ∈ fiber f (f a) := by simp [fiber, he]
@@ -301,7 +301,7 @@ theorem fiber_span {p q : Partition d n}
   rw [hs', Fin.card_Icc] at hs
   have he' : hi.val + 1 - lo.val = hi.val - lo.val + 1 := by omega
   rw [he'] at hs
-  exact ⟨lo, hi, hal, hbh, Nat.modEq_zero_iff_dvd.mp (Nat.ModEq.add_right_cancel' 1 hs),
+  exact ⟨lo, hi, ⟨hal, le_max' s _ ha⟩, ⟨min'_le s _ hb, hbh⟩, Nat.modEq_zero_iff_dvd.mp (Nat.ModEq.add_right_cancel' 1 hs),
     fun x hxl hxh => (mem_filter.mp (hs'.symm ▸ mem_Icc.mpr ⟨hxl, hxh⟩ : x ∈ s)).2⟩
 
 theorem exists_merge_below {p q : Partition d n} (hd : 0 < d) (hpq : p < q) :
@@ -320,7 +320,7 @@ theorem exists_merge_below {p q : Partition d n} (hd : 0 < d) (hpq : p < q) :
     · exact ⟨a, b, h, hab⟩
     · exact ⟨b, a, h, hab.symm⟩
   obtain ⟨a, b, hab', he⟩ := ordered
-  obtain ⟨lo, hi, hlo, hhi, hdvd, hh⟩ := fiber_span hf hm he
+  obtain ⟨lo, hi, ⟨hlo, _⟩, ⟨_, hhi⟩, hdvd, hh⟩ := fiber_span hf hm he
   have hspace : d ≤ hi.val - lo.val := by
     apply Nat.le_of_dvd _ hdvd
     have hlo' : lo.val ≤ a.val := hlo

@@ -51,7 +51,7 @@ private theorem overlap_below_partition {p q : Partition d n} (hd : 0 < d) {i j 
     (by change i ≤ i; omega) (by change i ≤ i+d; omega) (by change i ≤ j; omega) hov
   have he₂ : f b = f c := (merge_le_iff hj (dvd_refl d) hpq hf).mp hb b c
     le_rfl (by change j ≤ j+d; omega) (by change j ≤ j+d; omega) le_rfl
-  obtain ⟨lo, up, hlo, hup, hdiv, hconst⟩ :=
+  obtain ⟨lo, up, ⟨hlo, _⟩, ⟨_, hup⟩, hdiv, hconst⟩ :=
     fiber_span hf hm (he₁.trans he₂)
   have hlo' : lo.val ≤ i := hlo
   have hup' : j+d ≤ up.val := hup
