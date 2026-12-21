@@ -9,6 +9,7 @@ claim: "Remark 7.4 asks about order eleven for the additive four bound and about
 strata_touched:
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionMinimum
+  - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven
   - D5/S3/Combinatorics/Graph/Distances/SixAdjacency/ExtremalExcess
 license: CC-BY-4.0
 triage: anchor
@@ -22,7 +23,9 @@ The version used is arXiv v1, DOI [10.48550/arXiv.2612.29991](https://doi.org/10
 
 Section 2 defines adjacency distance as 0 at equality, 1 on edges and 2 otherwise, and takes a minimum of infinity when no generator exists. Remark 7.4 asks whether a feasible order-eleven graph violates the additive four bound and whether a constant upper intercept exists at the two slopes supplied by Theorem 7.2. The same theorem defines the source graph $H_{4,4}$, up to reindexing its four rows from zero. [Definitions](https://arxiv.org/html/2612.29991v1#S2) · [Remark 7.4](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem4) · [Theorem 7.2](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem2)
 
-Section 9.1 identifies the leading constant of the extremal join excess as unknown. Theorem 7.3 proves the quadratic order at multiplicity six. [Author question](https://arxiv.org/html/2612.29991v1#S9.SSx1) · [Theorem 7.3](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem3)
+Section 9.1 identifies the leading constant of the extremal join excess as unknown. Theorem 7.3 proves quadratic order at multiplicities six and seven. [Author question](https://arxiv.org/html/2612.29991v1#S9.SSx1) · [Theorem 7.3](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem3)
+
+For multiplicity seven, the real supremum excess divided by the square of the natural budget tends to $1/20$. The formalization includes finite simple graphs of positive order, including disconnected graphs, whenever the single-vertex join has a 7-adjacency generator. [Lean result and finite bounds](../../Blueprint/D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.md)
 
 ## Prior art
 
