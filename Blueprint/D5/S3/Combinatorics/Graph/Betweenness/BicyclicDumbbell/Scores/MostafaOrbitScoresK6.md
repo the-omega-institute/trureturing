@@ -1,14 +1,14 @@
-# Strict score certificates for core order 6
+# Ordered six-core score representatives
 
 ## Abstract
 
-The strict score inequality holds for the connected decodings of the 125 keys in the six-core packed representative list.
+The ordered six-core score keys agree up to permutation with the packed coverage list of 125 representatives.
 
-**Theorem 1.1 (Complete strict score list).**
+**Theorem 1.1 (Six-core key permutation).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.packed_scores6`
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.packed_scores6` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -16,8 +16,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/M
 
 *Commentary.*
 
-Each representative carries an explicit adjacency list, all-pairs shortest-distance and multiplicity witnesses, and scaled betweenness scores. The verified adjacency and score checks imply the strict pair-count inequality for the decoded graph. The checked list partition covers the specified representative keys exactly.
+The permutation transports the score obligations from the ordered certificate rows to the packed representative keys used for coverage. The endpoint proof checks each row using compact adjacency, geodesic and scaled score data and consumes the transported inequalities.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.packed_scores6`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6`

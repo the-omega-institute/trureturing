@@ -33,4 +33,6 @@ In the leafless case the total degree excess above two is two. With one degree-f
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/MostafaProblemThree.mostafa_problem_3`
-- Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/TailReduction](TailReduction.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore](FinalCore.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/FourCorePrefix](Scores/FourCorePrefix.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6](Scores/MostafaOrbitScoresK6.md)
