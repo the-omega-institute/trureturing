@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Polynomials;
 
 internal sealed class TothmereszActivitySeriesDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/TothmereszActivitySeries.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/Polynomials/TothmereszActivitySeries.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/RibbonEmbeddings/tothmeresz2026hypergraphtutte");
 

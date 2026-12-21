@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/TothmereszActivitySeries
+/- GID: D5/S3/Combinatorics/Graph/Polynomials/TothmereszActivitySeries
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/TothmereszActivitySeries
+   mirror-B: D5/B/S3/Combinatorics/Graph/Polynomials/TothmereszActivitySeries
    mirror-E: none(waiver:unbounded-symbolic-activity-series)
    anchors: [mathlib/module/Mathlib.Algebra.MvPolynomial.Funext, mathlib/module/Mathlib.Analysis.SpecificLimits.Basic]
    utility: none

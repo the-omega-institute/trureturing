@@ -31,10 +31,6 @@ variable {I V E : Type*}
 /-- The opposite dart at the same incidence. -/
 def opposite (d : Dart I) : Dart I := (d.1, !d.2)
 
-@[simp] theorem opposite_opposite (d : Dart I) : opposite (opposite d) = d := by
-  cases d
-  simp [opposite]
-
 /-- A rotation preserves the vertex of each dart and is cyclic on each vertex star. -/
 structure Ribbon (I V E : Type*) where
   violet : I → V

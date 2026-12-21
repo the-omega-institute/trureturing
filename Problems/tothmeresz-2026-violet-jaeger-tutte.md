@@ -65,7 +65,7 @@ The single validated Reg registration covers `VioletJaegerTour.Ribbon.sum_emeral
 
 Tier 1 external named conjecture with a Lean-verified proof of the exact journal Conjecture 55 and arXiv v2 Conjecture 5.2. The canonical Scribe binds the proved resolution to `violetActivityPolynomial_eq_fixedOrder`. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/46141) · [Journal Conjecture 55](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v33i4p7/pdf#page=30) · [arXiv v2 Conjecture 5.2](https://arxiv.org/html/2310.20639v2#S5.Thmthm2)
 
-The violet and fixed orders each partition the integer lattice into nearest-center activity intervals on the same constant-total hypertrees. The weighted lattice-series comparison `Activities.polynomial_eq` identifies their two-variable polynomials. [Series comparison](../D5/S3/Combinatorics/TothmereszActivitySeries.lean)
+The violet and fixed orders each partition the integer lattice into nearest-center activity intervals on the same constant-total hypertrees. The weighted lattice-series comparison `Activities.polynomial_eq` identifies their two-variable polynomials. [Series comparison](../D5/S3/Combinatorics/Graph/Polynomials/TothmereszActivitySeries.lean)
 
 ## ASSUMED-UNVERIFIED
 

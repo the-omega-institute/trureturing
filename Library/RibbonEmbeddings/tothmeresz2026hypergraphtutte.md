@@ -8,7 +8,7 @@ url: https://www.combinatorics.org/ojs/index.php/eljc/article/download/v33i4p7/p
 claim: "Conjecture 55 asks whether violet current-edge activities produce the hypergraph Tutte polynomial. Problem 62 asks whether a single decision tree realizes both embedding activity sets as minimum computation-tree activities on every hypertree. Theorem 32 establishes the emerald activity partition and its nearest-center property."
 strata_touched:
   - D5/S0/Certificates/Combinatorics/TothmereszProblem62Refutation
-  - D5/S3/Combinatorics/TothmereszActivitySeries
+  - D5/S3/Combinatorics/Graph/Polynomials/TothmereszActivitySeries
 license: CC-BY-ND-4.0
 triage: anchor
 ---
