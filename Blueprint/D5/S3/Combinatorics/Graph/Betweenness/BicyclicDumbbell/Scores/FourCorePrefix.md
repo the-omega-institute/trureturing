@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The ordered four-core keys agree up to permutation with the packed coverage list. The endpoint proof replays the score checks for the first six hundred keys and the remaining suffix.
+The ordered four-core keys agree up to permutation with the packed coverage list. Lean checks the first six hundred keys in two ranges and the suffix in consecutive blocks. The endpoint uses all of these proofs.
 
 **Theorem 1.1 (Score obligations under permutation).**
 

@@ -8,7 +8,7 @@ internal sealed class FourCorePrefixDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/GraphMetrics/mostafa2026cyclomatic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The ordered four-core keys agree up to permutation with the packed coverage list. The endpoint proof replays the score checks for the first six hundred keys and the remaining suffix.",
+        "The ordered four-core keys agree up to permutation with the packed coverage list. Lean checks the first six hundred keys in two ranges and the suffix in consecutive blocks. The endpoint uses all of these proofs.",
         H("Ordered four-core score representatives"),
         Blocks(
             Describe.Lean(DescribeId.Create("result-1"),
