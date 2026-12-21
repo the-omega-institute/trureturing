@@ -871,6 +871,88 @@ public theorem firstLabelOrder_ordered_prefix [DecidableEq I] [Fintype E]
     · intro hj
       rwa [hrank i hiT, hrank j ((hmem j).mpr (hj.le.trans hiU))]
 
+private theorem concrete_forced_incidence [DecidableEq E]
+    {S T : Finset I} {e : I}
+    (hforce : ∀ D : Finset I, D ⊆ S → (R.graph D).IsTree →
+      groupedCount R.emerald D = groupedCount R.emerald T → e ∈ D)
+    {B : Finset (Sym2 (E ⊕ V))} (hB : SpanningTree (incidencePairs R S) B)
+    (hdeg : emeraldDegree B = emeraldDegree (T.map (incidenceEdge R hinj))) :
+    incidenceEdge R hinj e ∈ B := by
+  obtain ⟨D, ⟨hDS, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
+  have hDtree := ((spanningTree_map_incidenceEdge_iff hinj).mp hB).2
+  apply (Finset.mem_map' _).mpr (hforce D hDS hDtree ?_)
+  funext g
+  simpa only [emeraldDegree_map_incidenceEdge hinj] using congrFun hdeg g
+
+private theorem incidencePairs_mono {S A : Finset I} (hSA : S ⊆ A) :
+    incidencePairs R S ⊆ incidencePairs R A :=
+  Set.image_mono (Finset.coe_subset.mpr hSA)
+
+private theorem incidenceGraph_mono {S A : Set (E × V)} (hSA : S ⊆ A) :
+    incidenceGraph S ≤ incidenceGraph A := by
+  intro a b hab
+  cases a <;> cases b
+  · exact hab
+  · exact hSA hab
+  · exact hSA hab
+  · exact hab
+
+include hinj in
+private theorem forced_incidence_in_remaining
+    [Finite I] [DecidableEq I] [Finite E] [DecidableEq E] [Finite V]
+    {A T : Finset I} (hTA : T ⊆ A) (hT : (R.graph T).IsTree)
+    {base : Dart I} {n : ℕ} (hJT : R.IsVioletJaeger T base)
+    (hkeep : (R.visit T base n).1 ∈ T) (hviolet : (R.visit T base n).2 = false) :
+    ∀ D : Finset I, D ⊆ R.remaining A T base n → (R.graph D).IsTree →
+      groupedCount R.emerald D = groupedCount R.emerald T → (R.visit T base n).1 ∈ D := by
+  classical
+  intro D hDS hD hdeg
+  let e := (R.visit T base n).1
+  let K := T.map (incidenceEdge R hinj)
+  let C := D.map (incidenceEdge R hinj)
+  let G := fromEdgeSet (K : Set (Sym2 (E ⊕ V)))
+  let F := G.deleteEdges {incidenceEdge R hinj e}
+  have hF : F = incidenceGraph (incidencePairs R (T.erase e)) := by
+    change (fromEdgeSet (K : Set (Sym2 (E ⊕ V)))).deleteEdges {incidenceEdge R hinj e} = _
+    rw [deleteEdges_fromEdgeSet, ← Finset.coe_erase, ← Finset.map_erase,
+      fromEdgeSet_map_incidenceEdge hinj]
+  let g : E ⊕ V := Sum.inl (R.emerald e)
+  let v : E ⊕ V := Sum.inr (R.violet e)
+  let U := (F.connectedComponentMk g).supp
+  have hKT : SpanningTree (incidencePairs R (R.remaining A T base n)) K :=
+    (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨R.subset_remaining hTA base n, hT⟩
+  have hCT : SpanningTree (incidencePairs R (R.remaining A T base n)) C :=
+    (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hDS, hD⟩
+  have heK : incidenceEdge R hinj e ∈ K := (Finset.mem_map' _).mpr hkeep
+  have hadj : G.Adj g v :=
+    (fromEdgeSet_adj _).mpr ⟨heK, by simp [g, v]⟩
+  have ⟨hg, hv, hKU⟩ : g ∈ U ∧ v ∉ U ∧ (G.induce U).IsTree :=
+    induce_delete_edge_component_isTree hKT.2.isAcyclic hadj
+  have hreach (w : V ⊕ E) :
+      (Equiv.sumComm V E w) ∈ U ↔
+        (R.graph (T.erase e)).Reachable (Sum.inr (R.emerald e)) w := by
+    change _ ∈ (F.connectedComponentMk g).supp ↔ _
+    rw [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq, hF]
+    exact (Iso.reachable_iff (φ := incidenceGraphIso R (T.erase e))
+      (u := w) (v := Sum.inr (R.emerald e))).trans ⟨Reachable.symm, Reachable.symm⟩
+  have hcut : ∀ ⦃f w⦄, (f, w) ∈ incidencePairs R (R.remaining A T base n) →
+      Sum.inl f ∈ U → Sum.inr w ∉ U →
+      s(Sum.inl f, Sum.inr w) = incidenceEdge R hinj e := by
+    rintro _ _ ⟨j, hj, ⟨⟩⟩ hjin hjout
+    have hje : j = e := by
+      by_contra hne
+      exact R.crossing_deleted_before_violet_visit hinj hT.isAcyclic hJT hkeep hviolet
+        j hne ((hreach (Sum.inr (R.emerald j))).mp hjin)
+        (fun h => hjout ((hreach (Sum.inl (R.violet j))).mpr h)) hj
+    subst j
+    rfl
+  have hdegree : emeraldDegree C = emeraldDegree K := by
+    funext f
+    simpa only [C, K, emeraldDegree_map_incidenceEdge hinj] using congrFun hdeg f
+  exact (Finset.mem_map' _).mp
+    (forced_incidence_of_emerald_cut hKT.1 hCT.1 hCT.2.isAcyclic hg hv
+      hcut hKU heK hdegree)
+
 /-- A skipped incidence separates the two tour intervals when every spanning tree of
 the retaining degree in the common remaining graph must keep that incidence. -/
 public theorem ribbon_intervals_disjoint_of_forced_incidence
@@ -899,24 +981,231 @@ public theorem ribbon_intervals_disjoint_of_forced_incidence
     rw [R.remaining_eq A (fun k hk => hp k hk.le) hd]
     exact R.subset_remaining hUA base n
   have hSA : incidencePairs R S ⊆ incidencePairs R A :=
-    Set.image_mono (Finset.coe_subset.mpr (Finset.filter_subset _ _))
+    incidencePairs_mono (Finset.filter_subset _ _)
   have hBT := (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hTS, hT⟩
   have hBU := (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hUS, hU⟩
   have hconn := hBT.2.connected.mono
     ((incidenceGraph _).fromEdgeSet_le.mpr (Set.sdiff_subset.trans hBT.1))
   obtain ⟨pre, _, _, _, _, he, hpre⟩ := firstLabelOrder_ordered_prefix
     (R.exists_label_of_isTree T hinj hT base) (R.exists_label_of_isTree U hinj hU base) hp
-  have hmem (D : Finset I) :
-      s(Sum.inl (R.emerald e), Sum.inr (R.violet e)) ∈ D.map (incidenceEdge R hinj) ↔ e ∈ D :=
-    Finset.mem_map' _
   apply hypertree_intervals_disjoint_of_forced_incidence hSA hconn hBT hBU
-    (fun h => hskip ((hmem T).mp h)) ((hmem U).mpr hkeep) _ hpre he
-  rintro B hB hdeg
-  obtain ⟨D, ⟨hDS, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
-  have hDtree := ((spanningTree_map_incidenceEdge_iff hinj).mp hB).2
-  apply (hmem D).mpr (hforced D hDS hDtree ?_)
+    (fun h => hskip ((Finset.mem_map' (incidenceEdge R hinj) (a := e)).mp h))
+    ((Finset.mem_map' (incidenceEdge R hinj) (a := e)).mpr hkeep) _ hpre he
+  exact fun B hB hdeg => concrete_forced_incidence hinj hforced hB hdeg
+
+/-- A spanning selection whose tour reads each omitted incidence first at its violet end. -/
+public abbrev VioletTree [DecidableEq I] (R : Ribbon I V E) (A : Finset I) (base : Dart I) :=
+  {T : Finset I // T ⊆ A ∧ (R.graph T).IsTree ∧ R.IsVioletJaeger T base}
+
+include hinj in
+private theorem violet_divergence
+    [Finite I] [DecidableEq I] [Finite E] [DecidableEq E] [Finite V]
+    {A : Finset I} {base : Dart I} (T U : VioletTree R A base) (hne : T ≠ U) :
+    ∃ n, (∀ k ≤ n, R.visit T.val base k = R.visit U.val base k) ∧
+      (∀ k < n, ((R.visit T.val base k).1 ∈ T.val ↔ (R.visit T.val base k).1 ∈ U.val)) ∧
+      let e := (R.visit T.val base n).1
+      let S := R.remaining A T.val base n
+      let forced := fun K : Finset I => ∀ D : Finset I, D ⊆ S → (R.graph D).IsTree →
+        groupedCount R.emerald D = groupedCount R.emerald K → e ∈ D
+      (e ∉ T.val ∧ e ∈ U.val ∧ forced U.val) ∨ (e ∉ U.val ∧ e ∈ T.val ∧ forced T.val) := by
+  classical
+  obtain ⟨n, hp, hd, hdiff, hcolor⟩ := R.violet_first_divergence
+    (R.tour_isCycleOn_univ_of_isTree T.val hinj T.property.2.1)
+    (fun h => hne (Subtype.ext h)) T.property.2.2 U.property.2.2
+  refine ⟨n, hp, hd, ?_⟩
+  dsimp only
+  by_cases hT : (R.visit T.val base n).1 ∈ T.val
+  · have hU : (R.visit T.val base n).1 ∉ U.val := fun h => hdiff (iff_of_true hT h)
+    exact Or.inr ⟨hU, hT, forced_incidence_in_remaining hinj T.property.1
+      T.property.2.1 T.property.2.2 hT hcolor⟩
+  · have hU : (R.visit T.val base n).1 ∈ U.val := by
+      by_contra h
+      exact hdiff (iff_of_false hT h)
+    refine Or.inl ⟨hT, hU, ?_⟩
+    rw [R.remaining_eq A (fun k hk => hp k hk.le) hd, hp n le_rfl]
+    exact forced_incidence_in_remaining hinj U.property.1 U.property.2.1 U.property.2.2
+      (hp n le_rfl ▸ hU) (hp n le_rfl ▸ hcolor)
+
+include hinj in
+/-- A degree vector determines at most one violet Jaeger spanning tree. -/
+public theorem violetTree_eq_of_groupedCount_eq
+    [Finite I] [DecidableEq I] [Finite E] [DecidableEq E] [Finite V]
+    {A : Finset I} {base : Dart I} {T U : VioletTree R A base}
+    (hdeg : groupedCount R.emerald T.val = groupedCount R.emerald U.val) : T = U := by
+  classical
+  by_contra hne
+  obtain ⟨n, hp, hd, hdecision⟩ := violet_divergence hinj T U hne
+  have hTS := R.subset_remaining T.property.1 base n
+  have hUS : U.val ⊆ R.remaining A T.val base n := by
+    rw [R.remaining_eq A (fun k hk => hp k hk.le) hd]
+    exact R.subset_remaining U.property.1 base n
+  rcases hdecision with ⟨hs, _, hf⟩ | ⟨hs, _, hf⟩
+  · exact hs (hf T.val hTS T.property.2.1 hdeg)
+  · exact hs (hf U.val hUS U.property.2.1 hdeg.symm)
+
+private theorem groupedCount_emerald_eq [DecidableEq E] (T : Finset I) (g : E) :
+    groupedCount R.emerald T g = (R.emeraldDegree T g : ℤ) := by
+  unfold groupedCount Ribbon.emeraldDegree
+  congr 2
+  ext i
+  simp only [Finset.mem_filter]
+
+/-- Each hypertree of the full ribbon incidence graph has a unique violet representative
+from the given base dart. -/
+public theorem existsUnique_violetTree_of_mem_hypertrees
+    [Fintype I] [DecidableEq I] [Finite E] [Finite V]
+    (base : Dart I) {x : E → ℤ} (hx : x ∈ hypertrees (incidencePairs R Finset.univ)) :
+    ∃! T : VioletTree R Finset.univ base,
+      hypertreeVector (T.val.map (incidenceEdge R hinj)) = x := by
+  classical
+  obtain ⟨T, _, hT, hvector⟩ := (mem_hypertrees_iff_exists_incidenceTree hinj).mp hx
+  obtain ⟨U, hU, hdegree, hJaeger⟩ := R.exists_violetJaeger_of_isTree base hinj hT
+  let rep : VioletTree R Finset.univ base := ⟨U, Finset.subset_univ _, hU, hJaeger⟩
+  have hrep : hypertreeVector (rep.val.map (incidenceEdge R hinj)) = x := by
+    funext g
+    rw [hypertreeVector_map_incidenceEdge hinj, groupedCount_emerald_eq, hdegree g,
+      ← groupedCount_emerald_eq]
+    exact hvector g
+  refine ⟨rep, hrep, fun W hW => violetTree_eq_of_groupedCount_eq hinj ?_⟩
   funext g
-  simpa only [emeraldDegree_map_incidenceEdge hinj] using congrFun hdeg g
+  have heq := congrFun (hW.trans hrep.symm) g
+  rw [hypertreeVector_map_incidenceEdge hinj, hypertreeVector_map_incidenceEdge hinj] at heq
+  omega
+
+/-- The lattice interval of a violet Jaeger tree uses its own first-incidence order,
+with transfers tested against all hypertrees of the ambient graph. -/
+@[expose] public def violetInterval [Finite I] [DecidableEq I] [DecidableEq E]
+    {A : Finset I} {base : Dart I} (T : VioletTree R A base) : Set (E → ℤ) :=
+  {c | InInterval (hypertrees (incidencePairs R A))
+    (R.firstLabelOrder T.val base (R.exists_label_of_isTree T.val hinj T.property.2.1 base)) c
+    (hypertreeVector (T.val.map (incidenceEdge R hinj)))}
+
+/-- Distinct violet Jaeger trees have disjoint lattice intervals. -/
+public theorem violetIntervals_disjoint
+    [Finite I] [DecidableEq I] [Finite E] [DecidableEq E] [Finite V]
+    {A : Finset I} {base : Dart I} {T U : VioletTree R A base} (hne : T ≠ U) :
+    Disjoint (violetInterval hinj T) (violetInterval hinj U) := by
+  obtain ⟨n, hp, hd, hdecision⟩ := violet_divergence hinj T U hne
+  rcases hdecision with ⟨hs, hk, hf⟩ | ⟨hs, hk, hf⟩
+  · exact ribbon_intervals_disjoint_of_forced_incidence hinj T.property.1 U.property.1
+      T.property.2.1 U.property.2.1 hp hd hs hk hf
+  · apply Disjoint.symm
+    have hm (k : ℕ) (hkn : k < n) :
+        (R.visit U.val base k).1 ∈ U.val ↔ (R.visit U.val base k).1 ∈ T.val := by
+      rw [← hp k hkn.le]
+      exact (hd k hkn).symm
+    apply ribbon_intervals_disjoint_of_forced_incidence hinj U.property.1 T.property.1
+      U.property.2.1 T.property.2.1 (fun k hk => (hp k hk).symm) hm
+      (hp n le_rfl ▸ hs) (hp n le_rfl ▸ hk)
+    rw [← R.remaining_eq A (fun k hk => hp k hk.le) hd, ← hp n le_rfl]
+    exact hf
+
+private theorem violet_adjacent_prefix_transfers
+    [Finite I] [DecidableEq I] [Fintype E] [DecidableEq E] [Finite V]
+    {A : Finset I} {base : Dart I} {T U : VioletTree R A base} (hne : T ≠ U) {p q : E}
+    (hadj : hypertreeVector (U.val.map (incidenceEdge R hinj)) =
+      transfer (hypertreeVector (T.val.map (incidenceEdge R hinj))) p q) :
+    ∃ (pre tailT tailU : List E) (g : E),
+      orderedLabels (R.firstLabelOrder T.val base
+        (R.exists_label_of_isTree T.val hinj T.property.2.1 base)) = pre ++ tailT ∧
+      orderedLabels (R.firstLabelOrder U.val base
+        (R.exists_label_of_isTree U.val hinj U.property.2.1 base)) = pre ++ tailU ∧ g ∈ pre ∧
+      transfer (hypertreeVector (T.val.map (incidenceEdge R hinj))) p g ∈
+        hypertrees (incidencePairs R A) ∧
+      transfer (hypertreeVector (T.val.map (incidenceEdge R hinj))) g q ∈
+        hypertrees (incidencePairs R A) := by
+  obtain ⟨n, hp, hd, hdecision⟩ := violet_divergence hinj T U hne
+  let S := R.remaining A T.val base n
+  let e := (R.visit T.val base n).1
+  have hUS : U.val ⊆ S := by
+    change U.val ⊆ R.remaining A T.val base n
+    rw [R.remaining_eq A (fun k hk => hp k hk.le) hd]
+    exact R.subset_remaining U.property.1 base n
+  have hBT := (spanningTree_map_incidenceEdge_iff hinj).mpr
+    ⟨R.subset_remaining T.property.1 base n, T.property.2.1⟩
+  have hBU := (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hUS, U.property.2.1⟩
+  obtain ⟨pre, tailT, tailU, hpreT, hpreU, hg, _⟩ := firstLabelOrder_ordered_prefix
+    (R.exists_label_of_isTree T.val hinj T.property.2.1 base)
+    (R.exists_label_of_isTree U.val hinj U.property.2.1 base) hp
+  have hdecision' :
+      (incidenceEdge R hinj e ∉ T.val.map (incidenceEdge R hinj) ∧
+        ∀ D, SpanningTree (incidencePairs R S) D →
+          emeraldDegree D = emeraldDegree (U.val.map (incidenceEdge R hinj)) →
+          incidenceEdge R hinj e ∈ D) ∨
+      (incidenceEdge R hinj e ∉ U.val.map (incidenceEdge R hinj) ∧
+        ∀ D, SpanningTree (incidencePairs R S) D →
+          emeraldDegree D = emeraldDegree (T.val.map (incidenceEdge R hinj)) →
+          incidenceEdge R hinj e ∈ D) := by
+    rcases hdecision with ⟨hs, _, hf⟩ | ⟨hs, _, hf⟩
+    · exact Or.inl ⟨fun h => hs ((Finset.mem_map' _).mp h),
+        fun _ => concrete_forced_incidence hinj hf⟩
+    · exact Or.inr ⟨fun h => hs ((Finset.mem_map' _).mp h),
+        fun _ => concrete_forced_incidence hinj hf⟩
+  obtain ⟨h₁, h₂⟩ := hypertree_adjacent_transfers_of_forced_incidence hBT hBU hadj hdecision'
+  have hle : incidenceGraph (incidencePairs R S) ≤ incidenceGraph (incidencePairs R A) :=
+    incidenceGraph_mono (incidencePairs_mono (Finset.filter_subset _ _))
+  have lift {x} (hx : x ∈ hypertrees (incidencePairs R S)) :
+      x ∈ hypertrees (incidencePairs R A) := by
+    obtain ⟨B, hB, rfl⟩ := hx
+    exact ⟨B, ⟨hB.1.trans (edgeSet_mono hle), hB.2⟩, rfl⟩
+  exact ⟨pre, tailT, tailU, R.emerald e, hpreT, hpreU, hg, lift h₁, lift h₂⟩
+
+/-- The violet tour intervals of a finite connected ribbon incidence graph partition
+the integer lattice of emerald coordinates at the given base dart. -/
+public theorem violetIntervals_partition
+    [Fintype I] [DecidableEq I] [Finite E] [DecidableEq E] [Finite V]
+    {base : Dart I} (hc : (R.graph Finset.univ).Connected)
+    (c : E → ℤ) : ∃! T : VioletTree R Finset.univ base, c ∈ violetInterval hinj T := by
+  classical
+  let _ := Fintype.ofFinite E
+  let A : Finset I := Finset.univ
+  let H := hypertrees (incidencePairs R A)
+  let vector := fun T : VioletTree R A base => hypertreeVector (T.val.map (incidenceEdge R hinj))
+  have hconn : (incidenceGraph (incidencePairs R A)).Connected :=
+    (incidenceGraphIso R A).connected_iff.mp hc
+  have hne : H.Nonempty := by
+    obtain ⟨G, hGA, hG⟩ := hconn.exists_isTree_le
+    let _ := Fintype.ofFinite G.edgeSet
+    refine ⟨hypertreeVector G.edgeFinset, G.edgeFinset, ⟨?_, ?_⟩, rfl⟩
+    · rw [coe_edgeFinset]
+      exact edgeSet_mono hGA
+    · simpa only [coe_edgeFinset, fromEdgeSet_edgeSet] using hG
+  have hfin : H.Finite := (Set.finite_range (hypertreeVector (W := V))).subset <| by
+    rintro x ⟨B, _, hB⟩
+    exact ⟨B, hB⟩
+  have hrealize (x : E → ℤ) (hx : x ∈ H) : ∃ T, vector T = x := by
+    exact (existsUnique_violetTree_of_mem_hypertrees hinj base hx).exists
+  obtain ⟨x₀, hx₀⟩ := hne
+  let rep (x : E → ℤ) : VioletTree R A base :=
+    if hx : x ∈ H then (hrealize x hx).choose else (hrealize x₀ hx₀).choose
+  have hvector {x} (hx : x ∈ H) : vector (rep x) = x := by
+    simpa [rep, hx] using (hrealize x hx).choose_spec
+  let order (x : E → ℤ) := R.firstLabelOrder (rep x).val base
+    (R.exists_label_of_isTree (rep x).val hinj (rep x).property.2.1 base)
+  have hp : PrefixTransfer H order := by
+    intro x p q hx hpq hy
+    have hneq : rep x ≠ rep (transfer x p q) := by
+      intro h
+      have heq : x = transfer x p q :=
+        (hvector hx).symm.trans ((congrArg vector h).trans (hvector hy))
+      have he : x p = x p - 1 := by simpa [transfer, hpq] using congrFun heq p
+      omega
+    have hadj : vector (rep (transfer x p q)) = transfer (vector (rep x)) p q := by
+      rw [hvector hy, hvector hx]
+    obtain ⟨pre, tailT, tailU, g, hpreT, hpreU, hg, h₁, h₂⟩ :=
+      violet_adjacent_prefix_transfers hinj hneq hadj
+    change transfer (vector (rep x)) p g ∈ H at h₁
+    change transfer (vector (rep x)) g q ∈ H at h₂
+    rw [hvector hx] at h₁ h₂
+    exact ⟨pre, tailT, tailU, g, hpreT, hpreU, hg, fun _ _ => ⟨h₁, h₂⟩⟩
+  obtain ⟨x, hx, hcx⟩ := exists_nearest_mem_interval hfin ⟨x₀, hx₀⟩
+    (hypertrees_symmetricExchange hconn (R.emerald base.1)) hp c
+  have hrepCx : c ∈ violetInterval hinj (rep x) := by
+    change InInterval H (order x) c (vector (rep x))
+    rwa [hvector hx.1]
+  refine ⟨rep x, hrepCx, fun U hU => ?_⟩
+  by_contra hne
+  exact (Set.disjoint_left.mp (violetIntervals_disjoint hinj hne)) hU hrepCx
 
 end Ribbon
 

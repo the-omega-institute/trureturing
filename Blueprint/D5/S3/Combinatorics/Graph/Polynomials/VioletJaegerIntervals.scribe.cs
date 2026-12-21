@@ -57,6 +57,22 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At a shared dart with opposite decisions, the tour intervals are disjoint if all spanning trees of the retaining degree in the common remaining graph use that incidence."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("violet-representative"),
+                DeclarationHandle.Create(Prefix + "existsUnique_violetTree_of_mem_hypertrees"),
+                H("The unique violet representative"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The degree vector of any spanning tree of the full ribbon incidence graph has a violet Jaeger representative at the given base dart. At a first divergence, the tree that skips the incidence cannot have the same emerald degrees as the retaining tree because that incidence is forced for the retaining degree in the common remaining graph."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("violet-partition"),
+                DeclarationHandle.Create(Prefix + "violetIntervals_partition"),
+                H("The violet tour interval partition"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The violet Jaeger intervals of a finite connected ribbon incidence graph partition the integer lattice at any base dart. The first differing incidence gives both disjointness and the shared-prefix transfers that yield coverage among nearest hypertrees."))),
                 DescribeRole.Theorem)),
         []));
 }
