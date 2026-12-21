@@ -694,7 +694,7 @@ class InheritedUnitTests(unittest.TestCase):
             return {k: live[v] for k, v in identities.items() if v in live}
         def raw(_, modules, targets, official, names, remote, destination, kind, *, restored):
             restored.update(names)
-        def save(_, bridge, source, modules, missing, restored, *, prepared_facts):
+        def save(_, bridge, source, modules, missing, restored, *, prepared_facts, backfill=None):
             if len(writes) == fail_after:
                 raise TimeoutError("interrupted bulk")
             writes.append({n for u in missing.values() for n in u["members"]})

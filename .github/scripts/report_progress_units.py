@@ -215,19 +215,8 @@ def write_entry(root, bridge, operation, identity, source, path, sha, size, dire
     return identity in write_entries(root, bridge, operation, [row], directory)
 
 
-def _write_batches(units, available, prepared_facts):
-    def legacy(keys):
-        complete = (key for key in keys if set(units[key]["members"]) <= available
-                    and units[key].get("facts", {}).keys() <= prepared_facts)
-        return batched(complete, 16)
-
-    runtime = os.environ.get("TRURETURING_REPORT_UNIT_WRITES")
-    if not runtime:
-        yield from legacy(units)
-        return
-
+def _unit_request(runtime, operation, units, available, prepared_facts):
     from restore_report_progress import _archive_checks
-    keys = list(units)
     rows = []
     for unit in units.values():
         # Defer malformed rows to their original position in the lazy filter.
@@ -236,7 +225,32 @@ def _write_batches(units, available, prepared_facts):
             continue
         facts = unit.get("facts", {})
         rows.append([unit.get("members"), list(facts) if isinstance(facts, dict) else None])
-    result = _archive_checks(runtime)("report-unit-writes", [rows, list(available), list(prepared_facts)])
+    return _archive_checks(runtime)(operation, [rows, list(available), list(prepared_facts)])
+
+
+def backfill_plan(units, available, prepared_facts):
+    if runtime := os.environ.get("TRURETURING_REPORT_BACKFILL_UNITS"):
+        result = _unit_request(runtime, "report-backfill-units", units, available, prepared_facts)
+        if not isinstance(result, dict):
+            raise ValueError("invalid report unit write plan")
+        return result
+    return None
+
+
+def _write_batches(units, available, prepared_facts, backfill=None):
+    def legacy(keys):
+        complete = (key for key in keys if set(units[key]["members"]) <= available
+                    and units[key].get("facts", {}).keys() <= prepared_facts)
+        return batched(complete, 16)
+
+    if backfill is not None:
+        result = backfill["plan"]
+    elif runtime := os.environ.get("TRURETURING_REPORT_UNIT_WRITES"):
+        result = _unit_request(runtime, "report-unit-writes", units, available, prepared_facts)
+    else:
+        yield from legacy(units)
+        return
+    keys = list(units)
     batches = result["batches"] if isinstance(result, dict) else result
     if not isinstance(batches, list):
         raise ValueError("invalid report unit write plan")
@@ -251,9 +265,9 @@ def _write_batches(units, available, prepared_facts):
         yield from legacy(keys[start:])
 
 
-def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset()):
+def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset(), backfill=None):
     confirmed = set()
-    for batch in _write_batches(units, available, prepared_facts):
+    for batch in _write_batches(units, available, prepared_facts, backfill):
         with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
             directory = Path(temporary)
             rows = []
