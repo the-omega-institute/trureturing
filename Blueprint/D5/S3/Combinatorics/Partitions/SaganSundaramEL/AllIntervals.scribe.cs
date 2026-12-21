@@ -26,7 +26,10 @@ internal sealed class SaganAllIntervalsDocument : IScribeDocumentDefinition
                     Paragraph(Text("Faces and Nonbottom denote the face and nonbottom carriers. Labels is the type of maps from actual covers to Fin ((dm) choose two plus one). The cover arguments h package the corresponding edges. MaxChains denotes chains maximal by inclusion in the specified interval. Strict and Weak test adjacent labels and Lex compares the two ascending words using strict order on natural labels.")),
                     Paragraph(Text("In every closed interval there is a single maximal chain that is uniquely strictly rising for the strict labeling and uniquely weakly rising for the weak labeling. Under each labeling its word is strictly lexicographically smaller than the word of every other maximal chain. Words follow the unique ascending cover paths, and an interval with equal endpoints has the empty word.")),
                     Paragraph(Text("Above bottom, transfer the native greedy proof to the exact divisible restriction. From bottom, choose the blockwise sorted atom followed by its rising suffix. It has the unique least bottom label. Every other atom has a feasible bad merge, so a rising suffix would start with a label strictly below its bottom-edge label."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sagan-sundaram-2026-question-2-8"),
+                    ResolutionKind.Proved)))));
 
     internal static Formula Settlement()
     {
