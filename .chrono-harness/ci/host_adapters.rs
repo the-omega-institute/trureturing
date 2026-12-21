@@ -186,6 +186,28 @@ mod native {
     use super::*;
 
     #[test]
+    fn historical_comparisons_use_the_selected_round() {
+        let workflow = workflow_sources().into_iter()
+            .find(|source| source.contains("benchmark-historical-protocol"))
+            .expect("missing scoped benchmark workflow");
+        for area in ["$RUNNER_TEMP/historical", "$paired"] {
+            for operation in ["historical-plan", "historical-seed"] {
+                assert!(workflow.contains(&format!(
+                    r#""$HISTORICAL_ROUND" {operation} --area "{area}" --scope "$SCOPE""#
+                )));
+            }
+        }
+        for area in ["historical", "historical-paired"] {
+            let command = format!(r#"args=(historical-round --area "$RUNNER_TEMP/{area}" "#);
+            let block = workflow.split_once(&command).unwrap().1.split("\n      - ").next().unwrap();
+            assert!(block.contains(r#"--protocol "$HISTORICAL_REVISION""#));
+            assert!(block.contains(r#"service measure-native "$HISTORICAL_ROUND" "${args[@]}""#));
+            assert!(block.contains(r#"else
+            "$HISTORICAL_ROUND" "${args[@]}""#));
+        }
+    }
+
+    #[test]
     fn required_check_propagates_every_unsuccessful_rust_result() {
         let workflow = host_workflow();
         let (jobs, required) = workflow.split_once("\n  required:\n").unwrap();
