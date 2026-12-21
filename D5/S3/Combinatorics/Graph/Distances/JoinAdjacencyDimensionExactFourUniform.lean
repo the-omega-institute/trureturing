@@ -45,13 +45,12 @@ private def cols : Finset (Fin 3) := univ.erase 0
 
 private theorem mem_cols (c : Fin 3) : c ∈ cols ↔ c ≠ 0 := by simp [cols]
 
-private theorem cols_card : cols.card = 2 := by decide
-
 /-- The two nonzero columns used as a 4-adjacency generator. -/
 private def H4rSet (r : ℕ) : Finset (Vertex r) := univ ×ˢ cols
 
 private theorem H4rSet_card (r : ℕ) : (H4rSet r).card = 2 * r := by
-  rw [H4rSet, card_product, cols_card, card_univ, Fintype.card_fin, Nat.mul_comm]
+  have hcols : cols.card = 2 := by simp [cols]
+  rw [H4rSet, card_product, hcols, card_univ, Fintype.card_fin, Nat.mul_comm]
 
 private theorem distance_on_column {r : ℕ} {k i : Fin r} {c a : Fin 3} (hc : c ≠ 0) :
     adjDistance (H4r r) (k, c) (i, a) =
@@ -70,7 +69,8 @@ private theorem mem_basis_distinguishers {r : ℕ} {k i j : Fin r} {c a b : Fin 
 
 private theorem card_two_rows {r : ℕ} {i j : Fin r} (hij : i ≠ j) :
     (({i, j} : Finset (Fin r)) ×ˢ cols).card = 4 := by
-  rw [card_product, card_insert_of_notMem (by simpa using hij), card_singleton, cols_card]
+  have hcols : cols.card = 2 := by simp [cols]
+  rw [card_product, card_insert_of_notMem (by simpa using hij), card_singleton, hcols]
 
 /-- Exactly one column distinguishes a basis vertex from its row's column-zero vertex. -/
 private theorem H4r_basis_apex_same_row_count {r : ℕ} {i : Fin r} {a : Fin 3} (ha : a ≠ 0) :
@@ -105,9 +105,10 @@ private theorem H4r_basis_apex_distinct_rows_count {r : ℕ} {i j : Fin r} {a : 
     rintro ⟨k, c⟩ hk hk'
     exact (mem_erase.mp (mem_product.mp hk').2).1 (mem_singleton.mp (mem_product.mp hk).2)
   have hp : a ∈ cols := (mem_cols a).mpr ha
+  have hcols : cols.card = 2 := by simp [cols]
   rw [h, card_union_of_disjoint hdisj]
   simp only [sameColumn, otherColumn, card_product, card_erase_of_mem (mem_univ j),
-    card_erase_of_mem hp, cols_card, card_univ, Fintype.card_fin, card_singleton, Nat.mul_one,
+    card_erase_of_mem hp, hcols, card_univ, Fintype.card_fin, card_singleton, Nat.mul_one,
     card_insert_of_notMem (show i ∉ ({j} : Finset (Fin r)) by simpa using hij)]
   have := j.isLt
   omega
