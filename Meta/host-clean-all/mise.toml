@@ -1,19 +1,19 @@
-# Host artifact owner b55e404f75429e60eb03807b5b0473649a5c5fe9
+# Host artifact owner 65576cc21c72114a129a1f2d7bed2a66fdbd1ce1
 [tools."http:trureturing-host-cleanup"]
-version = "0.1.0-alpha.2.dev.gb55e404f75429"
+version = "0.1.0-alpha.2.pr.609"
 bin = "trureturing-host-cleanup"
 
 [tools."http:trureturing-host-cleanup".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.dev.gb55e404f75429/trureturing-host-cleanup-linux-x86_64.tar.gz"
-checksum = "sha256:45277c984e93ec5f3e8fe54ca069188f8faad1b25dec569d8c90ebb9e8ab5f56"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.609/trureturing-host-cleanup-linux-x86_64.tar.gz"
+checksum = "sha256:dc23382d72a18d4ebc27ac5bc53820eba85bb7c9a38b428c14abeb7c630f7d20"
 
 [tools."http:trureturing-host-cleanup".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.dev.gb55e404f75429/trureturing-host-cleanup-linux-aarch64.tar.gz"
-checksum = "sha256:0c9ec16dd90988a88fdc849690311f2cce8a22e26b70d43bbbebcb2ae971f3d5"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.609/trureturing-host-cleanup-linux-aarch64.tar.gz"
+checksum = "sha256:fd999fe100acbff71822bca797821400c610a62045129a083098b1cec753eb54"
 
 [tools."http:trureturing-host-cleanup".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.dev.gb55e404f75429/trureturing-host-cleanup-macos-aarch64.tar.gz"
-checksum = "sha256:f34b45c40b68827afff2de51d912489c9bf3fb9e6ce6397bebb11a71df1600f2"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.609/trureturing-host-cleanup-macos-aarch64.tar.gz"
+checksum = "sha256:e4a1833170f83cf2221edbbd5f7ef681267c0dbf72aa228f9865eb06d77e425c"
 
 # Registered worktree owner
 [tools."cargo:chrono-harness/chrono-harness-worktree"]
