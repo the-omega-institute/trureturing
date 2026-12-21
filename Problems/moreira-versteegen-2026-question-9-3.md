@@ -35,13 +35,19 @@ $$
 \forall B,C\subseteq\mathbb N_{>0},\qquad
 (|B|=k\ \land\ B+C\subseteq A)
 \ \Longrightarrow\
-\liminf_{N\to\infty}\frac{|C\cap[1,N]|}{H(N)}=0.
+\left(
+\forall \delta\in\mathbb R_{>0},\
+\forall K\in\mathbb N_{>0},\
+\exists N\in\mathbb N_{>0},\
+K\le N\ \land\ \frac{|C\cap[1,N]|}{H(N)}<\delta
+\right).
 $$
 
-The first limit gives the source lower Banach density
+The window-density limit gives the source lower Banach density
 \(d_*(A)=1-\varepsilon\).
-Both limits run over positive integers \(N\). The shift count includes
-both endpoints of \([1,N]\).
+The second condition expresses equation (2) by requiring the nonnegative
+real ratio to be arbitrarily small at arbitrarily late positive indices.
+The shift count includes both endpoints of \([1,N]\).
 For \(\varepsilon>1\), the density requested in the printed question
 is negative and the witness is impossible.
 [Equation (2), p. 2](https://arxiv.org/pdf/2612.30790v1#page=2) ·
@@ -93,8 +99,9 @@ At a matching stage, put \(N=t_{m+1}\) and \(b=\max B\). Each compatible
 \(c\in C\cap[1,N]\) has \(c<t_m\) or \(c\ge N-b\). Otherwise the
 translate lies wholly inside the stage and meets a deletion. This
 gives at most \(t_m+b+1\) shifts, counting the closed endpoint \(N\).
-The ratio is at most \((b+1)/(m+1)\). Recurrence makes these bounds
-cofinally small, and nonnegativity gives the zero liminf.
+The ratio is at most \((b+1)/(m+1)\). Recurrence lets the endpoint
+reach any prescribed threshold while this bound lies below any given
+positive tolerance.
 
 The assembly extends the positive-natural function \(H\) at zero by
 \(H(1)\), and restricts its witness \(A\) to positive integers.
@@ -106,12 +113,16 @@ The shifts and denominators agree at every positive test index.
 
 ## Falsifier
 
-A divergent \(H\) and a feasible positive \(\varepsilon\) for which no
-such pair \(k,A\) exists would refute the assertion. The proof requires
-finite-stage hits with exact quotas and joint independence, cofinal
-recurrence of every pattern, exhaustion by aligned stages, uniform
-count discrepancy across stage boundaries, and the inclusive
-right endpoint in the shift estimate.
+For a fixed feasible positive \(\varepsilon\), a refutation of the
+uniform assertion would give, for every positive \(k\), a divergent
+\(H\) such that every candidate \(A\) of the required density admits a
+compatible pair \(B,C\) whose ratio stays at least some \(\delta>0\)
+for all \(N\) beyond some positive threshold.
+
+The proof requires finite-stage hits with exact quotas and joint
+independence, recurrence of every pattern at arbitrarily late stages,
+exhaustion by aligned stages, uniform count discrepancy across stage
+boundaries, and the inclusive right endpoint in the shift estimate.
 
 ## Evidence
 
@@ -119,7 +130,8 @@ The finite-stage declaration is
 `D5/S3/Arith/Additive/MoreiraVersteegen/FiniteStage.finite_cell_translates_hit`.
 The source-facing declaration is
 `D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly.question_9_3`.
-Its density uses `sourceIntervalDensity` and `sourceWindowInf`,
+Its density uses `sourceIntervalDensity` and `sourceWindowInf`.
+It expresses (2) using `MoreiraVersteegen.sourceGrowthZero`,
 and its proof consumes the finite-stage declaration.
 [Lean source](../D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly.lean) ·
 [Source note](../Library/SetFamilies/moreira2026growth.md#verified-locator)

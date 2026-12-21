@@ -47,7 +47,8 @@ internal sealed class MoreiraVersteegenInfiniteAssemblyDocument : IScribeDocumen
                         + "satisfy (2), if and only if epsilon is at most one. The same A works for every such pair. "
                         + "The limit of the infima equals their liminf, giving the source lower Banach density. "
                         + "The sumset consists of all sums, including sums with equal summands. The shift numerator counts C "
-                        + "in the closed interval from 1 through N, and the denominator is H evaluated at N.")),
+                        + "in the closed interval from 1 through N, and the denominator is H evaluated at N. "
+                        + "Equation (2) asks for this real quotient to be arbitrarily small at arbitrarily late positive indices.")),
                     Paragraph(Text("The construction chooses a cell length L at least two with epsilon times L at least one. "
                         + "It then chooses k large enough for the finite translate-hitting criterion. Both choices depend only on epsilon. "
                         + "The deletion quota of cell j is floor(epsilon (j+1)L) minus floor(epsilon jL) and lies between one and L.")),
@@ -61,8 +62,9 @@ internal sealed class MoreiraVersteegenInfiniteAssemblyDocument : IScribeDocumen
                     Paragraph(Text("At a stage for B, take N = t(m+1) and b = max B. A compatible shift c between 1 and N "
                         + "satisfies c < t(m) or c ≥ N−b, since every translate contained in the stage meets a deletion. "
                         + "There are at most t(m)+b+1 such shifts, including the possible endpoint N. "
-                        + "The ratio is at most (b+1)/(m+1). The recurring stages give arbitrarily small ratios at cofinally many positive indices. "
-                        + "The numerator and denominator at these indices agree with the positive-natural quotient in (2).")),
+                        + "The ratio is at most (b+1)/(m+1). Given a positive tolerance and a positive index threshold, "
+                        + "choose a recurring stage late enough that the bound is below the tolerance and its endpoint "
+                        + "is at least the threshold. The quotient at this endpoint is the positive-natural quotient in (2).")),
                     Paragraph(Text("At epsilon equal to one the empty set suffices. When epsilon exceeds one, "
                         + "the printed question would require negative lower Banach density, which is impossible. "
                         + "The identity function is divergent, so the universal claim also fails in that range."))),
@@ -100,12 +102,17 @@ internal sealed class MoreiraVersteegenInfiniteAssemblyDocument : IScribeDocumen
         var a = F.Id("A");
         var b = F.Id("B");
         var c = F.Id("C");
+        var delta = F.Id("delta");
+        var threshold = F.Id("K");
         var positive = Call("Ici", D(1));
         var ratio = new Formula.Fraction(IntersectionCount(c, Call("Icc", D(1), n)), Apply(h, n));
+        var lateIndex = All("K", PNat(),
+            Some("N", PNat(), And(Le(threshold, n), Lt(ratio, delta))));
+        var smallRatios = All("delta", Real(), Imp(Lt(D(0), delta), Par(lateIndex)));
         var compatible = And(Subset(b, positive), Subset(c, positive),
             Eq(Call("ncard", b), k), Subset(Add(b, c), a));
         var shifts = All("B", NatSet(), All("C", NatSet(),
-            Imp(Par(compatible), Eq(LowerLimit(ratio), D(0)))));
+            Imp(Par(compatible), Par(smallRatios))));
         var densityLimit = Seq(new Formula.Subscript(Lim, PositiveIndex()), Sp,
             Call("sourceWindowInf", a, n));
         var setWitness = Some("A", NatSet(), And(Subset(a, positive),
@@ -122,7 +129,6 @@ internal sealed class MoreiraVersteegenInfiniteAssemblyDocument : IScribeDocumen
         Call("card", Call("inter", set, window));
     private static Formula PositiveIndex() =>
         Seq(F.Id("N"), InMacro, Sp, PNat(), Comma, Sp, F.Id("N"), To, Infty);
-    private static Formula LowerLimit(Formula value) => Under("liminf", PositiveIndex(), value);
     private static Formula Under(string operation, Formula index, Formula value) =>
         Seq(new Formula.Subscript(Seq(Operatorname, Grp(F.Id(operation))), index), Sp, value);
     private static Formula Nat() => Seq(Mathbb, Grp(F.Id("N")));

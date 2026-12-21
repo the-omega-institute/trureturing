@@ -5,7 +5,7 @@ year: 2026
 title: "Growth rates for infinite sumsets in sets with positive density"
 doi: 10.48550/arXiv.2612.30790
 url: https://arxiv.org/abs/2612.30790v1
-claim: "Question 9.3 asks for a set of lower Banach density 1−epsilon whose contained full sumsets with a k-element first summand all satisfy the growth liminf (2)."
+claim: "Question 9.3 asks for a set of lower Banach density 1−epsilon whose contained full sumsets with a k-element first summand all have arbitrarily small shift ratios at arbitrarily late positive indices, as in (2)."
 strata_touched:
   - D5/S3/Arith/Additive/MoreiraVersteegen/FiniteStage
   - D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly
@@ -45,6 +45,10 @@ $$
 \liminf_{N\to\infty}\frac{|C\cap[N]|}{H(N)}=0.
 $$
 
+For this nonnegative real quotient, (2) means that for each real
+\(\delta>0\) and each positive integer \(K\), there is a positive integer
+\(N\ge K\) with \(|C\cap[N]|/H(N)<\delta\).
+
 Question 9.3 asks whether for every divergent \(H:\mathbb N\to\mathbb N\)
 and every \(\varepsilon>0\) there exist \(k\in\mathbb N\) and \(A\) with
 \(d_*(A)=1-\varepsilon\) such that every \(B,C\subseteq\mathbb N\) with
@@ -72,6 +76,7 @@ infima of the densities over positive offsets converge to
 Their limit gives the source lower Banach density. The sumset condition
 holds simultaneously for every compatible pair \(B,C\) with \(|B|=k\),
 and the shift count uses the closed interval \([1,N]\).
+The theorem expresses (2) with `MoreiraVersteegen.sourceGrowthZero`.
 
 The argument uses the [finite symmetric Lovász local lemma](../../D5/S3/Combinatorics/Probability/FiniteLovaszLocalLemma.lean).
 The upstream source and license are recorded in the [associated Library note](../GraphInvariants/atlas2026finitelovasz.md).

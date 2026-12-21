@@ -12,7 +12,7 @@ namespace Reg.D5.S3.Arith.Additive.MoreiraVersteegen.InfiniteAssembly
 open LeanInformationAudit Filter
 open scoped Topology Pointwise
 open _root_.D5.S3.ConceptDynamics.InformationEscape
-open _root_.MoreiraVersteegen (sourceIntervalDensity sourceWindowInf)
+open _root_.MoreiraVersteegen (sourceIntervalDensity sourceWindowInf sourceGrowthZero)
 
 noncomputable section
 
@@ -34,10 +34,7 @@ abbrev arena : DependentFamily.Arena where
         ∃ A : Set ℕ, A ⊆ Set.Ici 1 ∧
           Tendsto (R.readout () () A) atTop (𝓝 (1 - ε)) ∧
           ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 →
-            B.ncard = k → B + C ⊆ A →
-            liminf (fun N : ℕ+ =>
-              (((Finset.Icc 1 (N : ℕ)).filter (fun x => x ∈ C)).card : ℝ) /
-                ((H N).val : ℝ)) atTop = 0) ↔ ε ≤ 1
+            B.ncard = k → B + C ⊆ A → sourceGrowthZero C H) ↔ ε ≤ 1
 
 abbrev sourceScope := type_of% (@_root_.MoreiraVersteegen.question_9_3)
 

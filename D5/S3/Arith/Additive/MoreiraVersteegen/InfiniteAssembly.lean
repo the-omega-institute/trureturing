@@ -347,33 +347,18 @@ private theorem compatible_shift_count {B : Finset ℕ} (hB : B.Nonempty)
       Finset.card_union_le _ _
     _ ≤ t + M + 1 := by simp only [Finset.card_range, Nat.card_Icc]; omega
 
-private theorem liminf_zero_of_cofinally_small {f : ℕ → ℝ}
-    (hnonneg : ∀ N, 0 ≤ f N)
-    (hsmall : ∀ δ : ℝ, 0 < δ → ∀ T : ℕ, ∃ N ≥ T, f N < δ) :
-    liminf f atTop = 0 := by
-  rw [Filter.liminf_eq]
-  let S : Set ℝ := {a | ∀ᶠ N in atTop, a ≤ f N}
-  change sSup S = 0
-  have hzero : (0 : ℝ) ∈ S := Filter.Eventually.of_forall hnonneg
-  have hub : (0 : ℝ) ∈ upperBounds S := by
-    intro a ha
-    by_contra! hapos
-    obtain ⟨T, hT⟩ := eventually_atTop.1
-      (show ∀ᶠ N in atTop, a ≤ f N from ha)
-    obtain ⟨N, hN, hsmallN⟩ := hsmall a hapos T
-    exact (not_lt_of_ge (hT N hN)) hsmallN
-  exact le_antisymm (csSup_le ⟨0, hzero⟩ hub) (le_csSup ⟨0, hub⟩ hzero)
-
 /-- For each ε in (0,1], choose k before H. For each divergent H a single A
 works for every pair of sets B,C with k points in B and B+C contained in A.
-The witness has interval densities tending uniformly to 1-ε. -/
+The witness has interval densities tending uniformly to 1-ε and the
+compatible shift ratios are arbitrarily small at arbitrarily late indices. -/
 private theorem assemble_witness
     {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) :
     ∃ k : ℕ, 0 < k ∧ ∀ (H : ℕ → ℕ), Tendsto H atTop atTop →
       ∃ A : Set ℕ,
         (∀ δ : ℝ, 0 < δ → ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ a : ℕ,
           |intervalDensity A a n - (1 - ε)| < δ) ∧
-        ∀ B C : Set ℕ, B.ncard = k → B + C ⊆ A → liminf (shiftRatio C H) atTop = 0 := by
+        ∀ B C : Set ℕ, B.ncard = k → B + C ⊆ A →
+          ∀ δ : ℝ, 0 < δ → ∀ T : ℕ, ∃ N ≥ T, shiftRatio C H N < δ := by
   classical
   obtain ⟨L, k, hL, hk, hLε, hcriterion⟩ := choose_parameters hε
   have hLpos : 0 < L := by omega
@@ -424,44 +409,41 @@ private theorem assemble_witness
     · intro c hc
       rw [← hm]
       exact hhit m c (by simpa only [hstage, hm] using hc)
-  apply liminf_zero_of_cofinally_small
-  · intro N
-    exact div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-  · intro δ hδ T
-    obtain ⟨n, hn⟩ := exists_nat_gt (((M : ℝ) + 1) / δ)
-    obtain ⟨m, hm, hpattern⟩ := hrecurs Bf hBcard (max T n)
-    have htest : m + 1 ≤ t (m + 1) := by
-      have hmul : s (m + 1) ≤ s (m + 1) * L := by
-        simpa using Nat.mul_le_mul_left (s (m + 1)) (show 1 ≤ L by omega)
-      exact (index_le_endpoint hs (m + 1)).trans hmul
-    have hmT : T ≤ m := (le_max_left T n).trans hm
-    have hmn : n ≤ m := (le_max_right T n).trans hm
-    refine ⟨t (m + 1), by omega, ?_⟩
-    have hcount :
-        (countIn C (Finset.Icc 1 (t (m + 1))) : ℝ) ≤ (t m : ℝ) + (M : ℝ) + 1 := by
-      exact_mod_cast hatStage m hpattern
-    have hden :
-        ((m : ℝ) + 1) * ((t m : ℝ) + 1) ≤ (H (t (m + 1)) : ℝ) := by
-      exact_mod_cast hHstage m
-    have hHpos : (0 : ℝ) < H (t (m + 1)) :=
-      lt_of_lt_of_le (by positivity) hden
-    have hsmall : (M : ℝ) + 1 < δ * ((m : ℝ) + 1) := by
-      have hnm : (n : ℝ) < (m : ℝ) + 1 := by
-        exact_mod_cast (show n < m + 1 by omega)
-      have hlt := (div_lt_iff₀ hδ).1 (hn.trans hnm)
-      simpa only [mul_comm δ] using hlt
-    unfold shiftRatio
-    apply (div_lt_iff₀ hHpos).2
-    calc
-      (countIn C (Finset.Icc 1 (t (m + 1))) : ℝ) ≤ (t m : ℝ) + (M : ℝ) + 1 :=
-        hcount
-      _ ≤ ((M : ℝ) + 1) * ((t m : ℝ) + 1) := by
-        nlinarith [mul_nonneg (Nat.cast_nonneg M : (0 : ℝ) ≤ M)
-          (Nat.cast_nonneg (t m))]
-      _ < (δ * ((m : ℝ) + 1)) * ((t m : ℝ) + 1) :=
-        mul_lt_mul_of_pos_right hsmall (by positivity)
-      _ = δ * (((m : ℝ) + 1) * ((t m : ℝ) + 1)) := mul_assoc _ _ _
-      _ ≤ δ * (H (t (m + 1)) : ℝ) := mul_le_mul_of_nonneg_left hden hδ.le
+  intro δ hδ T
+  obtain ⟨n, hn⟩ := exists_nat_gt (((M : ℝ) + 1) / δ)
+  obtain ⟨m, hm, hpattern⟩ := hrecurs Bf hBcard (max T n)
+  have htest : m + 1 ≤ t (m + 1) := by
+    have hmul : s (m + 1) ≤ s (m + 1) * L := by
+      simpa using Nat.mul_le_mul_left (s (m + 1)) (show 1 ≤ L by omega)
+    exact (index_le_endpoint hs (m + 1)).trans hmul
+  have hmT : T ≤ m := (le_max_left T n).trans hm
+  have hmn : n ≤ m := (le_max_right T n).trans hm
+  refine ⟨t (m + 1), by omega, ?_⟩
+  have hcount :
+      (countIn C (Finset.Icc 1 (t (m + 1))) : ℝ) ≤ (t m : ℝ) + (M : ℝ) + 1 := by
+    exact_mod_cast hatStage m hpattern
+  have hden :
+      ((m : ℝ) + 1) * ((t m : ℝ) + 1) ≤ (H (t (m + 1)) : ℝ) := by
+    exact_mod_cast hHstage m
+  have hHpos : (0 : ℝ) < H (t (m + 1)) :=
+    lt_of_lt_of_le (by positivity) hden
+  have hsmall : (M : ℝ) + 1 < δ * ((m : ℝ) + 1) := by
+    have hnm : (n : ℝ) < (m : ℝ) + 1 := by
+      exact_mod_cast (show n < m + 1 by omega)
+    have hlt := (div_lt_iff₀ hδ).1 (hn.trans hnm)
+    simpa only [mul_comm δ] using hlt
+  unfold shiftRatio
+  apply (div_lt_iff₀ hHpos).2
+  calc
+    (countIn C (Finset.Icc 1 (t (m + 1))) : ℝ) ≤ (t m : ℝ) + (M : ℝ) + 1 :=
+      hcount
+    _ ≤ ((M : ℝ) + 1) * ((t m : ℝ) + 1) := by
+      nlinarith [mul_nonneg (Nat.cast_nonneg M : (0 : ℝ) ≤ M)
+        (Nat.cast_nonneg (t m))]
+    _ < (δ * ((m : ℝ) + 1)) * ((t m : ℝ) + 1) :=
+      mul_lt_mul_of_pos_right hsmall (by positivity)
+    _ = δ * (((m : ℝ) + 1) * ((t m : ℝ) + 1)) := mul_assoc _ _ _
+    _ ≤ δ * (H (t (m + 1)) : ℝ) := mul_le_mul_of_nonneg_left hden hδ.le
 
 end MoreiraVersteegen.InfiniteAssembly
 
@@ -480,6 +462,13 @@ noncomputable def sourceIntervalDensity (A : Set ℕ) (M N : ℕ+) : ℝ :=
 /-- The infimum of the densities of length-`N` windows over positive offsets. -/
 noncomputable def sourceWindowInf (A : Set ℕ) (N : ℕ+) : ℝ :=
   sInf (Set.range (fun M : ℕ+ => sourceIntervalDensity A M N))
+
+/-- Equation (2) requires the real shift quotient to be arbitrarily small
+at arbitrarily large positive indices. -/
+def sourceGrowthZero (C : Set ℕ) (H : ℕ+ → ℕ+) : Prop :=
+  ∀ δ : ℝ, 0 < δ → ∀ K : ℕ+, ∃ N : ℕ+, K ≤ N ∧
+    (((Finset.Icc 1 (N : ℕ)).filter (fun x => x ∈ C)).card : ℝ) /
+      ((H N).val : ℝ) < δ
 
 private theorem window_restrict (A : Set ℕ) (M N : ℕ+) :
     sourceIntervalDensity (A ∩ Set.Ici 1) M N =
@@ -549,10 +538,7 @@ theorem question_9_3 {ε : ℝ} (hε : 0 < ε) :
       ∃ A : Set ℕ, A ⊆ Set.Ici 1 ∧
         Tendsto (sourceWindowInf A) atTop (𝓝 (1 - ε)) ∧
         ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 →
-          B.ncard = k → B + C ⊆ A →
-          liminf (fun N : ℕ+ =>
-            (((Finset.Icc 1 (N : ℕ)).filter (fun x => x ∈ C)).card : ℝ) /
-              ((H N).val : ℝ)) atTop = 0) ↔ ε ≤ 1 := by
+          B.ncard = k → B + C ⊆ A → sourceGrowthZero C H) ↔ ε ≤ 1 := by
   constructor
   · rintro ⟨_, _, hWitness⟩
     obtain ⟨A, _, hA, _⟩ := hWitness id tendsto_id
@@ -569,7 +555,6 @@ theorem question_9_3 {ε : ℝ} (hε : 0 < ε) :
     refine ⟨A ∩ Set.Ici 1, Set.inter_subset_right,
       source_density_of_uniform huniform, ?_⟩
     intro B C _ _ hBk hadd
-    have hfull := hshift B C hBk (hadd.trans Set.inter_subset_left)
     have hrestrict : (fun N : ℕ+ =>
         (((Finset.Icc 1 (N : ℕ)).filter (fun x => x ∈ C)).card : ℝ) /
           ((H N).val : ℝ)) =
@@ -579,8 +564,17 @@ theorem question_9_3 {ε : ℝ} (hε : 0 < ε) :
         Subtype.ext (by simp)
       simp only [Function.comp_apply, InfiniteAssembly.shiftRatio,
         InfiniteAssembly.countIn, H₀, hN]
-    rw [hrestrict, Filter.liminf_comp, map_pnat_atTop]
-    exact hfull
+    unfold sourceGrowthZero
+    intro δ hδ K
+    obtain ⟨n, hn, hsmall⟩ :=
+      hshift B C hBk (hadd.trans Set.inter_subset_left) δ hδ (K : ℕ)
+    let N : ℕ+ := ⟨n, K.2.trans_le hn⟩
+    refine ⟨N, ?_, ?_⟩
+    · change (K : ℕ) ≤ n
+      exact hn
+    · have hratio := congrFun hrestrict N
+      change _ = InfiniteAssembly.shiftRatio C H₀ n at hratio
+      exact hratio.trans_lt hsmall
 
 
 end MoreiraVersteegen
