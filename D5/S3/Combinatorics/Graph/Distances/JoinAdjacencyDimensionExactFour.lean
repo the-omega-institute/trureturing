@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The finite positive-order feasible graph class and its four-adjacency excess supremum. -/
 
 module

@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The uniform repair bound is attained for every budget at least eight by the row graph family. -/
 
 module

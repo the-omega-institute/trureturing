@@ -3,7 +3,7 @@
    mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/SmallerOrders.covers_succ_of_six
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives
    digest: The augmentation certificates cover every basis code through order six. -/
 
 module
@@ -39,37 +39,11 @@ private def starts2_0 : List Nat := [0]
 private def witnesses2_0 : List (Nat × List (Nat × Nat)) :=
   [(0, [(0, 8), (1, 8)])]
 
-private theorem coverStep2_0 (low : Nat) (hm : low ∈ starts2_0)
-    (high : Nat) (hh : high < 2 ^ (2-1 : Nat)) :
-    ∃ target ∈ tree2.codes, target < 2 ^ edgeCount 2 ∧
-      Relabels 2 (extensionCode (2-1) low high) target := by
-  have hcheck : witnesses2_0.all (fun entry => checkGroup (2-1) tree2 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses2_0.map Prod.fst = starts2_0 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
-
 private def starts3_0 : List Nat := [1, 0]
 
 private def witnesses3_0 : List (Nat × List (Nat × Nat)) :=
   [(1, [(2, 80), (6, 17), (6, 80), (7, 136)]),
   (0, [(0, 136), (2, 136), (2, 129), (6, 136)])]
-
-private theorem coverStep3_0 (low : Nat) (hm : low ∈ starts3_0)
-    (high : Nat) (hh : high < 2 ^ (3-1 : Nat)) :
-    ∃ target ∈ tree3.codes, target < 2 ^ edgeCount 3 ∧
-      Relabels 3 (extensionCode (3-1) low high) target := by
-  have hcheck : witnesses3_0.all (fun entry => checkGroup (3-1) tree3 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses3_0.map Prod.fst = starts3_0 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
 
 private def starts4_0 : List Nat := [6, 2, 0, 7]
 
@@ -78,19 +52,6 @@ private def witnesses4_0 : List (Nat × List (Nat × Nat)) :=
   (2, [(8, 1224), (24, 90), (18, 1672), (26, 1672), (24, 1112), (42, 1672), (26, 1091), (58, 1672)]),
   (0, [(0, 1672), (8, 1672), (8, 1665), (24, 1672), (8, 1602), (24, 1616), (24, 1553), (56, 1672)]),
   (7, [(42, 1112), (58, 153), (58, 664), (62, 538), (58, 1112), (62, 1049), (62, 1112), (63, 1672)])]
-
-private theorem coverStep4_0 (low : Nat) (hm : low ∈ starts4_0)
-    (high : Nat) (hh : high < 2 ^ (4-1 : Nat)) :
-    ∃ target ∈ tree4.codes, target < 2 ^ edgeCount 4 ∧
-      Relabels 4 (extensionCode (4-1) low high) target := by
-  have hcheck : witnesses4_0.all (fun entry => checkGroup (4-1) tree4 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses4_0.map Prod.fst = starts4_0 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
 
 private def starts5_0 : List Nat := [30, 18, 8, 0, 26, 24, 58, 56, 42, 63, 62]
 
@@ -128,19 +89,6 @@ private def witnesses5_0 : List (Nat × List (Nat × Nat)) :=
   (62, [(728, 13576), (730, 13576), (730, 13569), (506, 4322), (984, 9992), (986, 9992), (986, 9985), (990,
     10440), (984, 13576), (986, 13576), (986, 13569), (990, 14472), (1016, 13576), (1018, 13576), (1018,
     13569), (1022, 18056)])]
-
-private theorem coverStep5_0 (low : Nat) (hm : low ∈ starts5_0)
-    (high : Nat) (hh : high < 2 ^ (5-1 : Nat)) :
-    ∃ target ∈ tree5.codes, target < 2 ^ edgeCount 5 ∧
-      Relabels 5 (extensionCode (5-1) low high) target := by
-  have hcheck : witnesses5_0.all (fun entry => checkGroup (5-1) tree5 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses5_0.map Prod.fst = starts5_0 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
 
 private def starts6_0 : List Nat := [584, 392, 200, 136, 64, 0, 192, 338, 216, 344, 472, 456, 448, 410, 466, 504]
 
@@ -240,19 +188,6 @@ private def witnesses6_0 : List (Nat × List (Nat × Nat)) :=
     (15816, 146049), (15832, 146056), (15816, 145986), (15832, 146000), (15832, 145937), (15864, 178312),
     (16320, 146056), (16328, 146056), (16328, 146049), (16344, 146056), (16328, 145986), (16344, 146000),
     (16344, 145937), (32248, 181896)])]
-
-private theorem coverStep6_0 (low : Nat) (hm : low ∈ starts6_0)
-    (high : Nat) (hh : high < 2 ^ (6-1 : Nat)) :
-    ∃ target ∈ tree6.codes, target < 2 ^ edgeCount 6 ∧
-      Relabels 6 (extensionCode (6-1) low high) target := by
-  have hcheck : witnesses6_0.all (fun entry => checkGroup (6-1) tree6 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses6_0.map Prod.fst = starts6_0 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
 
 private def starts6_1 : List Nat := [474, 506, 984, 874, 730, 728, 712, 856, 968, 960, 978, 1016, 990, 986,
   1002, 1022]
@@ -355,19 +290,6 @@ private def witnesses6_1 : List (Nat × List (Nat × Nat)) :=
     (32728, 144712), (32730, 144712), (32730, 144705), (32734, 146056), (32760, 144712), (32762, 144712),
     (32762, 144705), (32766, 181896)])]
 
-private theorem coverStep6_1 (low : Nat) (hm : low ∈ starts6_1)
-    (high : Nat) (hh : high < 2 ^ (6-1 : Nat)) :
-    ∃ target ∈ tree6.codes, target < 2 ^ edgeCount 6 ∧
-      Relabels 6 (extensionCode (6-1) low high) target := by
-  have hcheck : witnesses6_1.all (fun entry => checkGroup (6-1) tree6 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses6_1.map Prod.fst = starts6_1 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
-
 private def starts6_2 : List Nat := [1018, 1023]
 
 private def witnesses6_2 : List (Nat × List (Nat × Nat)) :=
@@ -384,19 +306,6 @@ private def witnesses6_2 : List (Nat × List (Nat × Nat)) :=
     (32746, 144488), (32762, 143529), (32762, 144040), (32766, 143914), (32762, 144488), (32766, 144425),
     (32766, 144488), (32767, 181896)])]
 
-private theorem coverStep6_2 (low : Nat) (hm : low ∈ starts6_2)
-    (high : Nat) (hh : high < 2 ^ (6-1 : Nat)) :
-    ∃ target ∈ tree6.codes, target < 2 ^ edgeCount 6 ∧
-      Relabels 6 (extensionCode (6-1) low high) target := by
-  have hcheck : witnesses6_2.all (fun entry => checkGroup (6-1) tree6 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses6_2.map Prod.fst = starts6_2 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
-
 /-- Extend the six-vertex census to any target tree covering its augmentations. -/
 theorem covers_succ_of_six {targets : CodeTree}
     (step : ∀ low ∈ tree6.codes, ∀ high < 2 ^ 6,
@@ -408,28 +317,32 @@ theorem covers_succ_of_six {targets : CodeTree}
     intro low h high hh
     have partition : [0] = starts2_0 := by decide +kernel
     rw [partition] at h
-    exact coverStep2_0 low h high hh
+    exact checkGroupBlock_sound (n := 1) (targets := tree2) witnesses2_0
+      (by decide +kernel) (by decide +kernel) h hh
 
   have covers3 : Covers 3 tree3.codes := by
     apply covers_succ covers2
     intro low h high hh
     have partition : tree2.codes = starts3_0 := by decide +kernel
     rw [partition] at h
-    exact coverStep3_0 low h high hh
+    exact checkGroupBlock_sound (n := 2) (targets := tree3) witnesses3_0
+      (by decide +kernel) (by decide +kernel) h hh
 
   have covers4 : Covers 4 tree4.codes := by
     apply covers_succ covers3
     intro low h high hh
     have partition : tree3.codes = starts4_0 := by decide +kernel
     rw [partition] at h
-    exact coverStep4_0 low h high hh
+    exact checkGroupBlock_sound (n := 3) (targets := tree4) witnesses4_0
+      (by decide +kernel) (by decide +kernel) h hh
 
   have covers5 : Covers 5 tree5.codes := by
     apply covers_succ covers4
     intro low h high hh
     have partition : tree4.codes = starts5_0 := by decide +kernel
     rw [partition] at h
-    exact coverStep5_0 low h high hh
+    exact checkGroupBlock_sound (n := 4) (targets := tree5) witnesses5_0
+      (by decide +kernel) (by decide +kernel) h hh
 
   have covers6 : Covers 6 tree6.codes := by
     apply covers_succ covers5
@@ -438,9 +351,12 @@ theorem covers_succ_of_six {targets : CodeTree}
     rw [partition] at h
     simp only [List.mem_append] at h
     rcases h with h | h | h
-    · exact coverStep6_0 low h high hh
-    · exact coverStep6_1 low h high hh
-    · exact coverStep6_2 low h high hh
+    · exact checkGroupBlock_sound (n := 5) (targets := tree6) witnesses6_0
+        (by decide +kernel) (by decide +kernel) h hh
+    · exact checkGroupBlock_sound (n := 5) (targets := tree6) witnesses6_1
+        (by decide +kernel) (by decide +kernel) h hh
+    · exact checkGroupBlock_sound (n := 5) (targets := tree6) witnesses6_2
+        (by decide +kernel) (by decide +kernel) h hh
   exact covers_succ covers6 step
 
 

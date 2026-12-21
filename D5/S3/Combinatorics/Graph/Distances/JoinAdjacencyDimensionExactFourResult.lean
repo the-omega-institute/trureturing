@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourResult
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: The exact four-adjacency excess, its feasible budget domain, and attainment. -/
 
 module

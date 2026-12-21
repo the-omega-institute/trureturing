@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/BudgetSeven
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: At budget seven the largest feasible excess is three, attained on a graph of order nine. -/
 
 module

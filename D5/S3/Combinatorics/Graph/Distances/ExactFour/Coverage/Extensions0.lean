@@ -3,8 +3,8 @@
    mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Extensions0.coversExtensions0
-   digest: Permutation witnesses verify a block of order-seven augmentations. -/
+   utility: none
+   digest: Witness tables for extending order-six representatives by a seventh vertex. -/
 
 module
 
@@ -18,9 +18,9 @@ set_option maxHeartbeats 0
 
 namespace D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension.ExactFour.Census
 
-private def starts7_0 : List Nat := [19648, 13448, 7560, 6208, 3136, 2112, 1024, 0]
+def starts7_0 : List Nat := [19648, 13448, 7560, 6208, 3136, 2112, 1024, 0]
 
-private def witnesses7_0 : List (Nat × List (Nat × Nat)) :=
+def witnesses7_0 : List (Nat × List (Nat × Nat)) :=
   [(19648, [(1149952, 1468040), (1150016, 1468040), (1150016, 1468033), (642112, 284340), (1251392, 1467970),
     (627904, 1525384), (627904, 1525377), (629952, 1525384), (1251392, 1467459), (627904, 1524936), (627904,
     1524929), (629952, 1524936), (635072, 1525384), (636096, 1525384), (636096, 1525377), (638144, 1525384),
@@ -121,22 +121,9 @@ private def witnesses7_0 : List (Nat × List (Nat × Nat)) :=
     1693832), (229376, 1642851), (491520, 1645336), (491520, 1641241), (1015808, 1661128), (491520, 1608474),
     (1015808, 1628368), (1015808, 1595601), (2064384, 1754760)])]
 
-private theorem coverStep7_0 (low : Nat) (hm : low ∈ starts7_0)
-    (high : Nat) (hh : high < 2 ^ (7-1 : Nat)) :
-    ∃ target ∈ tree7.codes, target < 2 ^ edgeCount 7 ∧
-      Relabels 7 (extensionCode (7-1) low high) target := by
-  have hcheck : witnesses7_0.all (fun entry => checkGroup (7-1) tree7 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses7_0.map Prod.fst = starts7_0 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
+def starts7_1 : List Nat := [3072, 5256, 4232, 3264, 5312, 7232, 6536, 6488]
 
-private def starts7_1 : List Nat := [3072, 5256, 4232, 3264, 5312, 7232, 6536, 6488]
-
-private def witnesses7_1 : List (Nat × List (Nat × Nat)) :=
+def witnesses7_1 : List (Nat × List (Nat × Nat)) :=
   [(3072, [(98304, 1525384), (99328, 1525384), (99328, 1525377), (101376, 1754760), (197632, 1525314),
     (166912, 1754760), (166912, 1754753), (232448, 1754760), (197632, 1524803), (166912, 1754312), (166912,
     1754305), (232448, 1754312), (396288, 1754760), (429056, 1754760), (429056, 1754753), (494592, 1754760),
@@ -236,22 +223,9 @@ private def witnesses7_1 : List (Nat × List (Nat × Nat)) :=
     (1022296, 1693762), (437696, 1455174), (437704, 1167502), (437704, 1426054), (1022296, 1642851), (437704,
     1455174), (1022296, 1614172), (1022296, 1581853), (2070872, 1754760)])]
 
-private theorem coverStep7_1 (low : Nat) (hm : low ∈ starts7_1)
-    (high : Nat) (hh : high < 2 ^ (7-1 : Nat)) :
-    ∃ target ∈ tree7.codes, target < 2 ^ edgeCount 7 ∧
-      Relabels 7 (extensionCode (7-1) low high) target := by
-  have hcheck : witnesses7_1.all (fun entry => checkGroup (7-1) tree7 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses7_1.map Prod.fst = starts7_1 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
+def starts7_2 : List Nat := [6344, 7168, 7368, 7360, 7304, 7512, 11464, 9352]
 
-private def starts7_2 : List Nat := [6344, 7168, 7368, 7360, 7304, 7512, 11464, 9352]
-
-private def witnesses7_2 : List (Nat × List (Nat × Nat)) :=
+def witnesses7_2 : List (Nat × List (Nat × Nat)) :=
   [(6344, [(199744, 1457288), (461888, 44261), (366656, 273637), (465984, 42917), (332992, 531692), (464064,
     71589), (400576, 42805), (433344, 42798), (332992, 1426824), (726152, 58653), (464008, 371112), (433288,
     42798), (399560, 1754760), (432328, 1754760), (465096, 1754760), (497864, 1754760), (366656, 1227912),
@@ -351,22 +325,9 @@ private def witnesses7_2 : List (Nat × List (Nat × Nat)) :=
     (763016, 1687693), (1025160, 1690248), (627904, 1455174), (1418376, 1742496), (894088, 1591947), (1942664,
     1754760), (1350792, 1511587), (1549448, 1742496), (1025160, 1591947), (2073736, 1754760)])]
 
-private theorem coverStep7_2 (low : Nat) (hm : low ∈ starts7_2)
-    (high : Nat) (hh : high < 2 ^ (7-1 : Nat)) :
-    ∃ target ∈ tree7.codes, target < 2 ^ edgeCount 7 ∧
-      Relabels 7 (extensionCode (7-1) low high) target := by
-  have hcheck : witnesses7_2.all (fun entry => checkGroup (7-1) tree7 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses7_2.map Prod.fst = starts7_2 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
+def starts7_3 : List Nat := [7640, 7624, 7616, 7672, 10578, 10440, 9608, 11400]
 
-private def starts7_3 : List Nat := [7640, 7624, 7616, 7672, 10578, 10440, 9608, 11400]
-
-private def witnesses7_3 : List (Nat × List (Nat × Nat)) :=
+def witnesses7_3 : List (Nat × List (Nat × Nat)) :=
   [(7640, [(236736, 1457288), (498880, 44268), (498880, 273644), (507072, 273644), (368064, 560364), (503232,
     72940), (503232, 330988), (507328, 272300), (368064, 969864), (499080, 44387), (499080, 273763), (507272,
     273763), (466376, 969794), (506312, 73059), (506312, 331107), (507336, 272230), (498880, 1227912),
@@ -465,22 +426,9 @@ private def witnesses7_3 : List (Nat × List (Nat × Nat)) :=
     (1682568, 1753227), (1944712, 1754760), (1875080, 1511587), (2010248, 1754760), (1813640, 1753227),
     (2075784, 1754760)])]
 
-private theorem coverStep7_3 (low : Nat) (hm : low ∈ starts7_3)
-    (high : Nat) (hh : high < 2 ^ (7-1 : Nat)) :
-    ∃ target ∈ tree7.codes, target < 2 ^ edgeCount 7 ∧
-      Relabels 7 (extensionCode (7-1) low high) target := by
-  have hcheck : witnesses7_3.all (fun entry => checkGroup (7-1) tree7 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses7_3.map Prod.fst = starts7_3 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
+def starts7_4 : List Nat := [11720, 11656, 11608, 11602, 11712, 11976, 11736, 11730]
 
-private def starts7_4 : List Nat := [11720, 11656, 11608, 11602, 11712, 11976, 11736, 11730]
-
-private def witnesses7_4 : List (Nat × List (Nat × Nat)) :=
+def witnesses7_4 : List (Nat × List (Nat × Nat)) :=
   [(11720, [(629824, 1457288), (1905856, 154777), (367752, 1468040), (498824, 42917), (433288, 1467984),
     (497864, 71589), (368008, 1468040), (499080, 42917), (826560, 941192), (1284296, 103852), (728264,
     820652), (761224, 46508), (472264, 1237075), (437704, 1754760), (470472, 1754760), (503240, 1754760),
@@ -579,35 +527,8 @@ private def witnesses7_4 : List (Nat × List (Nat × Nat)) :=
     1754760), (769416, 1455496), (965976, 1454166), (769362, 1455489), (1813970, 1725633), (769368, 1455174),
     (1027538, 1607340), (1027538, 1578213), (2076114, 1754760)])]
 
-private theorem coverStep7_4 (low : Nat) (hm : low ∈ starts7_4)
-    (high : Nat) (hh : high < 2 ^ (7-1 : Nat)) :
-    ∃ target ∈ tree7.codes, target < 2 ^ edgeCount 7 ∧
-      Relabels 7 (extensionCode (7-1) low high) target := by
-  have hcheck : witnesses7_4.all (fun entry => checkGroup (7-1) tree7 entry.1 entry.2) = true := by
-    decide +kernel
-  have hmap : witnesses7_4.map Prod.fst = starts7_4 := by decide +kernel
-  rw [← hmap] at hm
-  obtain ⟨⟨c, ws⟩, hw, h⟩ := List.mem_map.mp hm
-  change c = low at h
-  subst c
-  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
-
 def lowerCodes0 : List Nat :=
-  [19648, 13448, 7560, 6208, 3136, 2112, 1024, 0] ++ ([3072, 5256, 4232, 3264, 5312, 7232, 6536, 6488] ++ ([6344, 7168, 7368, 7360, 7304, 7512, 11464, 9352] ++ ([7640, 7624, 7616, 7672, 10578, 10440, 9608, 11400] ++
-    ([11720, 11656, 11608, 11602, 11712, 11976, 11736, 11730]))))
-
-/-- The corresponding block of order-six codes has all extensions covered by order-seven representatives. -/
-theorem coversExtensions0 (low : Nat) (h : low ∈ lowerCodes0)
-    (high : Nat) (hh : high < 2 ^ 6) :
-    ∃ target ∈ tree7.codes, target < 2 ^ edgeCount 7 ∧
-      Relabels 7 (extensionCode 6 low high) target := by
-  simp only [lowerCodes0, List.mem_append] at h
-  rcases h with h | h | h | h | h
-  · exact coverStep7_0 low h high hh
-  · exact coverStep7_1 low h high hh
-  · exact coverStep7_2 low h high hh
-  · exact coverStep7_3 low h high hh
-  · exact coverStep7_4 low h high hh
+  starts7_0 ++ (starts7_1 ++ (starts7_2 ++ (starts7_3 ++ starts7_4)))
 
 
 end D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension.ExactFour.Census

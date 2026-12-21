@@ -235,6 +235,20 @@ theorem checkGroup_sound {n low high : Nat} {targets : CodeTree} {ws : List (Nat
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hw
   exact ⟨ws[high].1, CodeTree.mem_of_contains hw.1.2, hw.1.1, checkRelabel_sound hw.2⟩
 
+/-- A checked witness table covers every augmentation of its supplied start codes. -/
+theorem checkGroupBlock_sound {n low high : Nat} {targets : CodeTree} {starts : List Nat}
+    (witnesses : List (Nat × List (Nat × Nat)))
+    (hstarts : witnesses.map Prod.fst = starts)
+    (hcheck : witnesses.all (fun entry => checkGroup n targets entry.1 entry.2) = true)
+    (hm : low ∈ starts) (hh : high < 2 ^ n) :
+    ∃ target ∈ targets.codes, target < 2 ^ edgeCount (n + 1) ∧
+      Relabels (n + 1) (extensionCode n low high) target := by
+  rw [← hstarts] at hm
+  obtain ⟨⟨code, ws⟩, hw, hcode⟩ := List.mem_map.mp hm
+  change code = low at hcode
+  subst code
+  exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
+
 theorem covers_succ {n : Nat} {codes : List Nat} {targets : CodeTree}
     (base : Covers n codes)
     (step : ∀ low ∈ codes, ∀ high < 2 ^ n, ∃ target ∈ targets.codes,
