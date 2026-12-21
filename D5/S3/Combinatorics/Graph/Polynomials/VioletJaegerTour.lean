@@ -10,6 +10,9 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Set.Finite.Lemmas
+import Mathlib.Order.PiLex
 
 /-! # The tour of a ribbon incidence graph -/
 
@@ -18,6 +21,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 namespace D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
 
 open Equiv
+open scoped BigOperators
 
 /-- Each incidence has a violet dart (`false`) and an emerald dart (`true`). -/
 abbrev Dart (I : Type*) := I × Bool
@@ -628,6 +632,224 @@ theorem crossing_deleted_before_violet_visit [Finite I] {A T : Finset I} {base :
   rcases (Finset.mem_filter.mp he).2 with ht | hskip
   · exact hnot ht
   · exact hskip ⟨⟨j, hjlt⟩, congrArg Prod.fst hjd'⟩
+
+private theorem reachable_erase_or {T : Finset I} {t : I} (ht : t ∈ T)
+    {u : V ⊕ E} (h : (R.graph T).Reachable u (Sum.inl (R.violet t))) :
+    (R.graph (T.erase t)).Reachable u (Sum.inl (R.violet t)) ∨
+      (R.graph (T.erase t)).Reachable u (Sum.inr (R.emerald t)) := by
+  rw [← Finset.insert_erase ht, R.graph_insert] at h
+  have walkToCut {x y : V ⊕ E} (w :
+      (R.graph (T.erase t) ⊔ SimpleGraph.edge (Sum.inl (R.violet t))
+        (Sum.inr (R.emerald t))).Walk x y) :
+      (R.graph (T.erase t)).Reachable x y ∨
+        (R.graph (T.erase t)).Reachable x (Sum.inl (R.violet t)) ∨
+        (R.graph (T.erase t)).Reachable x (Sum.inr (R.emerald t)) := by
+    induction w with
+    | nil => exact Or.inl SimpleGraph.Reachable.rfl
+    | cons hadj _ ih =>
+      rcases hadj with hadj | hadj
+      · rcases ih with h | h | h
+        · exact Or.inl (hadj.reachable.trans h)
+        · exact Or.inr (Or.inl (hadj.reachable.trans h))
+        · exact Or.inr (Or.inr (hadj.reachable.trans h))
+      · rcases ((SimpleGraph.edge_adj _ _ _ _).mp hadj).1 with h | h
+        · exact Or.inr (Or.inl (h.1 ▸ SimpleGraph.Reachable.rfl))
+        · exact Or.inr (Or.inr (h.1 ▸ SimpleGraph.Reachable.rfl))
+  obtain ⟨w⟩ := h
+  rcases walkToCut w with h | h
+  · exact Or.inl h
+  · exact h
+
+/-- The number of retained incidences at the specified emerald vertex. -/
+noncomputable def emeraldDegree (T : Finset I) (g : E) : ℕ := by
+  classical
+  exact (T.filter fun e => R.emerald e = g).card
+
+omit [DecidableEq I] in
+/-- The emerald fibers count each retained incidence once. -/
+theorem sum_emeraldDegree [Fintype E] (T : Finset I) :
+    ∑ g : E, R.emeraldDegree T g = T.card := by
+  classical
+  exact (Finset.card_eq_sum_card_fiberwise (f := R.emerald) (s := T)
+    (t := Finset.univ) fun _ _ => Finset.mem_univ _).symm
+
+omit [DecidableEq I] in
+/-- With distinct endpoint pairs, the total emerald degree counts the edges of the spanning tree. -/
+theorem sum_emeraldDegree_of_isTree [Fintype V] [Fintype E] {T : Finset I}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) :
+    ∑ g : E, R.emeraldDegree T g = Fintype.card V + Fintype.card E - 1 := by
+  classical
+  let edge : I → Sym2 (V ⊕ E) := fun e => s(Sum.inl (R.violet e), Sum.inr (R.emerald e))
+  have hedge : (R.graph T).edgeFinset = T.image edge := by
+    ext e
+    rw [SimpleGraph.mem_edgeFinset, graph, SimpleGraph.edgeSet_fromEdgeSet, Finset.mem_image]
+    change e ∈ edge '' (T : Set I) \ Sym2.diagSet ↔ ∃ i ∈ T, edge i = e
+    constructor
+    · exact fun h => h.1
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨⟨i, hi, rfl⟩, by simp [edge]⟩
+  have hedge_inj : Function.Injective edge := by
+    intro i j hij
+    apply hinj
+    simpa [edge, Sym2.eq_iff] using hij
+  have hcard := hT.card_edgeFinset
+  rw [hedge, Finset.card_image_of_injective _ hedge_inj, Fintype.card_sum] at hcard
+  rw [R.sum_emeraldDegree T]
+  omega
+
+omit [DecidableEq I] in
+/-- The degree-minus-one emerald coordinates of every spanning tree sum to `|V| - 1`. -/
+theorem sum_emeraldDegree_sub_one_of_isTree [Fintype V] [Fintype E] {T : Finset I}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) :
+    ∑ g : E, ((R.emeraldDegree T g : ℤ) - 1) = (Fintype.card V : ℤ) - 1 := by
+  rw [Finset.sum_sub_distrib, ← Nat.cast_sum, R.sum_emeraldDegree_of_isTree hinj hT]
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+  haveI := hT.connected.nonempty
+  have hpos : 0 < Fintype.card (V ⊕ E) := Fintype.card_pos
+  rw [Fintype.card_sum] at hpos
+  omega
+
+private theorem exchange_at_emerald {T : Finset I} {s : I}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) (hs : s ∉ T) :
+    ∃ t ∈ T, R.emerald t = R.emerald s ∧
+      (R.graph (T.erase t)).Reachable (Sum.inl (R.violet t)) (Sum.inl (R.violet s)) ∧
+      (R.graph (insert s (T.erase t))).IsTree ∧
+      ∀ g, R.emeraldDegree (insert s (T.erase t)) g = R.emeraldDegree T g := by
+  classical
+  obtain ⟨p, hp⟩ := hT.connected.preconnected.exists_isPath
+    (Sum.inr (R.emerald s)) (Sum.inl (R.violet s))
+  cases p with
+  | cons hadj w =>
+    obtain ⟨⟨t, ht, hend⟩, _⟩ := (SimpleGraph.fromEdgeSet_adj _).mp hadj
+    rcases Sym2.eq_iff.mp hend with h | ⟨hv, he⟩
+    · cases h.1
+    have hE := Sum.inr.inj he
+    subst hv
+    have hpath := (SimpleGraph.Walk.cons_isPath_iff hadj w).mp hp
+    have hside : (R.graph (T.erase t)).Reachable (Sum.inl (R.violet t)) (Sum.inl (R.violet s)) := by
+      refine ⟨w.transfer _ fun e he => ?_⟩
+      have heT := w.edges_subset_edgeSet he
+      rw [graph, SimpleGraph.edgeSet_fromEdgeSet] at heT
+      obtain ⟨i, hi, rfl⟩ := heT.1
+      have hne : i ≠ t := by
+        rintro rfl
+        exact hpath.2 (hE ▸ w.snd_mem_support_of_mem_edges he)
+      exact (SimpleGraph.mem_edgeSet (G := R.graph (T.erase t))).mpr
+        (R.adj_tails (d := (i, false)) (Finset.mem_erase.mpr ⟨hne, hi⟩))
+    obtain ⟨hF, hcut⟩ := R.erase_forest_cut hinj hT.isAcyclic ht
+    have hdiff : ¬ (R.graph (T.erase t)).Reachable
+        (Sum.inl (R.violet s)) (Sum.inr (R.emerald s)) := by
+      rw [← hE]
+      exact fun h => hcut (hside.trans h)
+    have hnew : (R.graph (insert s (T.erase t))).IsTree := by
+      rw [R.graph_insert]
+      refine ⟨{ preconnected := ?_, nonempty := hT.connected.nonempty },
+        hF.sup_edge_of_not_reachable hdiff⟩
+      have hlink : (R.graph (T.erase t) ⊔ SimpleGraph.edge (Sum.inl (R.violet s))
+          (Sum.inr (R.emerald s))).Reachable (Sum.inr (R.emerald t)) (Sum.inl (R.violet t)) := by
+        have ha := (R.adj_tails (T := insert s (T.erase t)) (d := (s, true))
+          (Finset.mem_insert_self s _)).reachable
+        rw [R.graph_insert] at ha
+        rw [hE]
+        exact ha.trans (hside.symm.mono le_sup_left)
+      have hreach (u : V ⊕ E) :
+          (R.graph (T.erase t) ⊔ SimpleGraph.edge (Sum.inl (R.violet s))
+            (Sum.inr (R.emerald s))).Reachable u (Sum.inl (R.violet t)) := by
+        rcases R.reachable_erase_or ht (hT.connected u (Sum.inl (R.violet t))) with h | h
+        · exact h.mono le_sup_left
+        · exact (h.mono le_sup_left).trans hlink
+      exact fun u v => (hreach u).trans (hreach v).symm
+    refine ⟨t, ht, hE, hside, hnew, fun g => ?_⟩
+    have hst : s ∉ T.erase t := fun h => hs (Finset.mem_erase.mp h).2
+    have hsf : s ∉ (T.erase t).filter (fun i => R.emerald i = g) :=
+      fun h => hst (Finset.mem_filter.mp h).1
+    have htf : t ∉ (T.erase t).filter (fun i => R.emerald i = g) :=
+      fun h => Finset.notMem_erase t T (Finset.mem_filter.mp h).1
+    calc
+      R.emeraldDegree (insert s (T.erase t)) g =
+          R.emeraldDegree (insert t (T.erase t)) g := by
+        simp only [emeraldDegree, Finset.filter_insert, hE]
+        split_ifs
+        · rw [Finset.card_insert_of_notMem hsf, Finset.card_insert_of_notMem htf]
+        · rfl
+      _ = R.emeraldDegree T g := by rw [Finset.insert_erase ht]
+
+/-- Prefer skipping at a violet dart and keeping at an emerald dart. -/
+private noncomputable def decisionWord (T : Finset I) (base : Dart I) : Lex (ℕ → ℕ) := by
+  classical
+  exact toLex fun n =>
+    if ((R.visit T base n).1 ∈ T ↔ (R.visit T base n).2 = true) then 0 else 1
+
+/-- Each realizable emerald degree vector has a violet Jaeger representative for any base dart. -/
+theorem exists_violetJaeger_of_isTree [Finite I] {T : Finset I} (base : Dart I)
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) :
+    ∃ U, (R.graph U).IsTree ∧ (∀ g, R.emeraldDegree U g = R.emeraldDegree T g) ∧
+      R.IsVioletJaeger U base := by
+  classical
+  let := Fintype.ofFinite I
+  let S : Set (Finset I) := {U | (R.graph U).IsTree ∧
+    ∀ g, R.emeraldDegree U g = R.emeraldDegree T g}
+  obtain ⟨U, ⟨hU, hdegree⟩, hmin⟩ :=
+    Set.exists_min_image S (fun U => R.decisionWord U base) S.toFinite ⟨T, hT, fun _ => rfl⟩
+  refine ⟨U, hU, hdegree, ?_⟩
+  intro N hskip hc
+  by_contra! hbad
+  let s := (R.visit U base N).1
+  change s ∉ U at hskip
+  have hNs : R.visit U base N = (s, true) := Prod.ext rfl hc
+  obtain ⟨t, ht, hE, hside, hnew, hcount⟩ := R.exchange_at_emerald hinj hU hskip
+  let W := insert s (U.erase t)
+  have hsat : s ≠ t := fun h => hskip (h.symm ▸ ht)
+  have hOpp : ∀ j < N, R.visit U base j ≠ (s, false) := by
+    simpa [hNs, opposite] using hbad
+  have hex : ∃ i, (R.visit U base i).1 = s ∨ (R.visit U base i).1 = t := ⟨N, Or.inl rfl⟩
+  let n := Nat.find hex
+  have hn : n ≤ N := Nat.find_min' hex (Or.inl rfl)
+  have hfirst : (R.visit U base n).1 = s ∨ (R.visit U base n).1 = t := Nat.find_spec hex
+  have hprev (j : ℕ) (hj : j < n) : (R.visit U base j).1 ≠ s ∧ (R.visit U base j).1 ≠ t :=
+    not_or.mp (Nat.find_min hex hj)
+  have hagree (j : ℕ) (hj : j ≤ n) : R.visit U base j = R.visit W base j := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [visit_succ, visit_succ, ← ih (by omega)]
+      exact (R.tour_apply_eq_iff _).mpr (by simp [W, (hprev j (by omega)).1, (hprev j (by omega)).2])
+  have hword : R.decisionWord W base < R.decisionWord U base := by
+    refine ⟨n, fun j hj => ?_, ?_⟩
+    · simp [decisionWord, ← hagree j hj.le, W, (hprev j hj).1, (hprev j hj).2]
+    · rcases hfirst with hs | htr
+      · have hnv : R.visit U base n = (s, true) := by
+          refine Prod.ext (x := R.visit U base n) (y := (s, true)) hs ?_
+          by_contra hfalse
+          have heq : R.visit U base n = (s, false) := Prod.ext hs (Bool.eq_false_of_not_eq_true hfalse)
+          have hnlt : n < N := lt_of_le_of_ne hn (fun h => by simp [h, hNs] at heq)
+          exact hOpp n hnlt heq
+        simp [decisionWord, ← hagree n le_rfl, hnv, W, hskip]
+      · have hnv : R.visit U base n = (t, false) := by
+          refine Prod.ext (x := R.visit U base n) (y := (t, false)) htr ?_
+          by_contra htrue
+          have heq : R.visit U base n = (t, true) := Prod.ext htr (Bool.eq_true_of_not_eq_false htrue)
+          have hkeep : (R.visit U base n).1 ∈ U := htr ▸ ht
+          have hd : (R.graph (U.erase (R.visit U base n).1)).Reachable
+              (R.tail (opposite (R.visit U base n))) (R.tail (s, false)) := by
+            simpa [heq, tail, opposite] using hside
+          obtain ⟨m, hm, hseg⟩ := R.visit_cut_segment base n hinj hU.isAcyclic hkeep (s, false) hd
+          -- Until the violet dart of `s`, the tour stays on the violet side of the cut.
+          have hNm : N ≤ n + 1 + m := by
+            by_contra! h
+            exact hOpp _ h hm
+          have hnlt : n < N := lt_of_le_of_ne hn (fun h => hsat (by simpa [h, hNs] using htr))
+          have hoff : n + 1 + (N - (n + 1)) = N := by omega
+          have hr := hseg (N - (n + 1)) (by omega)
+          rw [hoff, hNs, heq] at hr
+          exact (R.erase_forest_cut hinj hU.isAcyclic ht).2
+            (by simpa [tail, opposite, hE] using hr)
+        simp [decisionWord, ← hagree n le_rfl, hnv, W, ht, hsat.symm]
+  exact (not_lt_of_ge (hmin W ⟨hnew, fun g => (hcount g).trans (hdegree g)⟩)) hword
 
 end Ribbon
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour

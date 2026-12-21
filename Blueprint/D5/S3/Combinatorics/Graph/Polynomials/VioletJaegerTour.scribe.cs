@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Polynomials;
 
 internal sealed class VioletJaegerTourDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.Ribbon.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Each incidence has a dart at each endpoint. A ribbon rotation is cyclic on each vertex star. At a retained incidence the tour crosses to the opposite dart before rotating. At an omitted incidence it rotates at the current vertex.",
@@ -73,6 +73,38 @@ internal sealed class VioletJaegerTourDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At a retained violet dart, every other incidence with its emerald endpoint inside the entered component and its violet endpoint outside was omitted and already read in a violet Jaeger tour. Hence it is absent from the remaining incidence set, including at a first divergence."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("violet-representative-exists"),
+                DeclarationHandle.Create(Prefix + "exists_violetJaeger_of_isTree"),
+                H("A violet Jaeger representative for each emerald degree vector"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For any base dart in a finite ribbon incidence graph with distinct endpoint pairs, every spanning tree's full emerald degree vector is realized by a violet Jaeger spanning tree. Minimize the lexicographic tour decisions on the finite family of spanning trees with those degrees, preferring omission at violet darts and retention at emerald darts. If an omitted incidence is first read at emerald, exchanging it with the first tree edge of the path from that emerald vertex preserves the degrees. The cut-segment property shows that the first changed decision improves the word."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("emerald-degree-sum"),
+                DeclarationHandle.Create(Prefix + "sum_emeraldDegree"),
+                H("Emerald degrees count the retained incidences"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The retained incidences partition into fibers of the emerald endpoint map. Summing the fiber cardinalities over all emerald labels counts each retained incidence once."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("tree-emerald-degree-sum"),
+                DeclarationHandle.Create(Prefix + "sum_emeraldDegree_of_isTree"),
+                H("The emerald degree sum of a spanning tree"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("With distinct endpoint pairs, the retained incidences correspond bijectively to edges of the retained simple graph. In a spanning tree, the sum of the emerald degrees is therefore the total number of vertices of both colors minus one."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("hypertree-coordinate-sum"),
+                DeclarationHandle.Create(Prefix + "sum_emeraldDegree_sub_one_of_isTree"),
+                H("The constant total of the integer hypertree coordinates"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Subtracting one from each emerald degree in the integers removes the number of emerald labels from the degree sum. Every spanning tree thus gives the same coordinate total, the number of violet vertices minus one."))),
                 DescribeRole.Theorem)),
         []));
 }
