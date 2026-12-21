@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/UniDomination/RX3C/Theorem9Source.sou
 
 *Commentary.*
 
-The clique comprises the ground elements and the independent vertices are grouped by triples. The gadget sizes make the order the square of the number of triples in an exact cover.
+The clique comprises the ground elements and the independent vertices are grouped by triples. For a parameter p at least eight and a ground set of size three times p, the gadget sizes make the resulting graph order equal to p squared.
 
 ## References
 

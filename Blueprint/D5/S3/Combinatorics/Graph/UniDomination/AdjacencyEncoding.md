@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/UniDomination/AdjacencyEncoding.thres
 
 *Commentary.*
 
-The codec writes the vertex count in unary and then the row-major adjacency matrix. On a valid encoded graph, language membership is equivalent to the weak real comparison.
+The codec writes the vertex count in unary and then the row-major adjacency matrix. For a natural numerator and a positive natural denominator, membership of an encoded adjacency matrix is equivalent to the weak real comparison on its graph.
 
 ## References
 
