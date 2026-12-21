@@ -19,3 +19,7 @@ triage: anchor
 On p. 135, two distinct projective points are adjacent when their coordinate dot product vanishes. The graph has $q^2+q+1$ points, maximum degree $q+1$ and diameter two. Its closed neighborhoods intersect pairwise, so a maximum-degree singleton gives the exact total efficiency $q+2$. The padding construction uses the prime-order case with explicit representatives.
 
 [Publisher scan, printed p. 135](https://combinatorialpress.com/article/ars/Volume%20054/volume-54-paper-10.pdf#page=7)
+
+## Verified locator
+
+Theorem 4 and the projective polarity construction on printed pp. 134–135. [Publisher PDF](https://combinatorialpress.com/article/ars/Volume%20054/volume-54-paper-10.pdf)

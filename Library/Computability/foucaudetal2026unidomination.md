@@ -21,3 +21,7 @@ Section 3.2, pp. 11–12, states Theorem 9 for $F(G)\ge 4\sqrt n$, including spl
 Section 5, p. 12, asks about the thresholds $c\sqrt n$ for $1<c<4$. The linked result treats each fixed rational in this interval on general graphs under the weak comparison. The adjacency words and the rejection rule for invalid words specify the computational input.
 
 [Version 1, Theorem 9 and §5](https://arxiv.org/pdf/2611.21210v1#page=11) · [Appendix B](https://arxiv.org/pdf/2611.21210v1#page=20)
+
+## Verified locator
+
+Version 1, §3.2, Theorem 9, pp. 11–12, and Appendix B, pp. 20–21. The intermediate-threshold question is in §5, p. 12. [arXiv:2611.21210v1](https://arxiv.org/abs/2611.21210v1)

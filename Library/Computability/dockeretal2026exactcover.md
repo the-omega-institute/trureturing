@@ -19,3 +19,7 @@ Lemmas 3.1 and 3.3 give the double-clause and collection gadget properties. Lemm
 The graph-threshold proof uses these gadget and incidence ideas. The Lean reduction carries its own occurrence normalization, explicit row-distinctness proof, binary emission and time bound. Its conclusion preserves existence of a solution. The paper's parsimonious and restricted-class conclusions have their own hypotheses.
 
 [Version 1, §3](https://arxiv.org/pdf/2611.31145v1#page=5) · [Theorem 8.10](https://arxiv.org/pdf/2611.31145v1#page=34)
+
+## Verified locator
+
+Version 1, Lemmas 3.1 and 3.3–3.5 and Theorem 8.10. [arXiv:2611.31145v1](https://arxiv.org/abs/2611.31145v1)
