@@ -56,7 +56,7 @@ theorem codedRows_bit {n code : Nat} (hc : code < 2 ^ edgeCount n) (i j : Fin n)
 def Relabels (n old new : Nat) : Prop :=
   ∃ p : Equiv.Perm (Fin n), ∀ i j : Fin n, edge new i j = edge old (p i) (p j)
 
-private def digit (word i : Nat) : Nat := word / 8 ^ i % 8
+def digit (word i : Nat) : Nat := word / 8 ^ i % 8
 
 /-- Verify the supplied permutation and all its edge bits. -/
 def checkRelabel (n old new word : Nat) : Bool :=
@@ -133,7 +133,7 @@ private theorem edge_old_of_mod {n : Nat} (code : Nat) (i j : Fin n) :
     have hji : j.val < i.val := h
     simp [edge, hji, bit_eq, Nat.testBit_mod_two_pow, index_lt hji i.isLt]
 
-private def fixLast {n : Nat} (p : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n+1)) :=
+private def fixLast {n : Nat} (p : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) :=
   let e := finSuccEquiv' (Fin.last n)
   (e.trans (Equiv.optionCongr p)).trans e.symm
 
@@ -153,7 +153,7 @@ private def fixLast {n : Nat} (p : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n+1)) 
 /-- Extending a representative over every incident mask covers the next order. -/
 theorem relabel_extension {n code low : Nat} (hlow : low < 2 ^ edgeCount n)
     (h : Relabels n (code % 2 ^ edgeCount n) low) :
-    ∃ high < 2 ^ n, Relabels (n+1) code (extensionCode n low high) := by
+    ∃ high < 2 ^ n, Relabels (n + 1) code (extensionCode n low high) := by
   obtain ⟨p, hp⟩ := h
   let high : Mask n := encode fun i => edge code (p i) n
   have hb (i : Fin n) : bit high.toNat i = edge code (p i) n := by
@@ -220,13 +220,13 @@ def checkGroup (n : Nat) (targets : CodeTree) (low : Nat)
     (ws : List (Nat × Nat)) : Bool :=
   ws.length == 2 ^ n &&
   ws.zipIdx.all (fun ((target, word), high) =>
-    target < 2 ^ edgeCount (n+1) && targets.contains target &&
-    checkRelabel (n+1) (extensionCode n low high) target word)
+    target < 2 ^ edgeCount (n + 1) && targets.contains target &&
+    checkRelabel (n + 1) (extensionCode n low high) target word)
 
 theorem checkGroup_sound {n low high : Nat} {targets : CodeTree} {ws : List (Nat × Nat)}
     (h : checkGroup n targets low ws = true) (hh : high < 2 ^ n) :
-    ∃ target ∈ targets.codes, target < 2 ^ edgeCount (n+1) ∧
-      Relabels (n+1) (extensionCode n low high) target := by
+    ∃ target ∈ targets.codes, target < 2 ^ edgeCount (n + 1) ∧
+      Relabels (n + 1) (extensionCode n low high) target := by
   simp only [checkGroup, Bool.and_eq_true, beq_iff_eq] at h
   have hi : high < ws.length := h.1 ▸ hh
   have hmem : (ws[high], high) ∈ ws.zipIdx := by
@@ -238,8 +238,8 @@ theorem checkGroup_sound {n low high : Nat} {targets : CodeTree} {ws : List (Nat
 theorem covers_succ {n : Nat} {codes : List Nat} {targets : CodeTree}
     (base : Covers n codes)
     (step : ∀ low ∈ codes, ∀ high < 2 ^ n, ∃ target ∈ targets.codes,
-      target < 2 ^ edgeCount (n+1) ∧ Relabels (n+1) (extensionCode n low high) target) :
-    Covers (n+1) targets.codes := by
+      target < 2 ^ edgeCount (n + 1) ∧ Relabels (n + 1) (extensionCode n low high) target) :
+    Covers (n + 1) targets.codes := by
   intro code _
   have hpos : 0 < 2 ^ edgeCount n := Nat.two_pow_pos _
   obtain ⟨low, hmem, hlo, hq⟩ := base _ (Nat.mod_lt code hpos)
