@@ -195,6 +195,24 @@ def compiler_writer_started(row):
     return False
 
 
+def matched_writer(row):
+    """The durable pin matches and the refreshed attempt is active."""
+    attempt = row["run_attempt"]
+    # Older controllers have no phase reader. The original positive_id also
+    # accepts integers outside the reader's u64 wire format.
+    if not os.environ.get("TRURETURING_REPORT_PHASE") or attempt >= 2**64:
+        return attempt == 1 or compiler_writer_started(row)
+    action = phase_query("writer", [attempt, True, True, None])
+    if action == "admit":
+        return True
+    if action == "jobs":
+        action = phase_query("writer", [attempt, True, True, compiler_writer_started(row)])
+        if action in ("await", "next"):
+            # Unlike writer_source, we already have the source and fresh row.
+            return action == "await"
+    raise ValueError("invalid compiler writer decision")
+
+
 def matching_parent(source, *saved_runs):
     """Find the current attempt that owns a pending source, with an optional saved run ID."""
     def read_run(run):
@@ -218,7 +236,7 @@ def matching_parent(source, *saved_runs):
             if session_state(run, row["run_attempt"], row) == "active":
                 # A first-attempt pin is created under the writer lock. A retry
                 # can have inherited this same artifact before obtaining the lock.
-                if row["run_attempt"] == 1 or compiler_writer_started(row):
+                if matched_writer(row):
                     return row
                 continue
             if ended is None:

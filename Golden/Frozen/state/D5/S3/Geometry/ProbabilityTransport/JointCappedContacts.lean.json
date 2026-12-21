@@ -1,0 +1,1 @@
+{"statement_id":"sha256:2f9894c0707f083b2605eba42ee3a97b06e45328e03fbe1252f8553e51617314","declarations":[{"declaration_name_key":"ns(ns(ns(n0,13:CostTransport),19:JointCappedContacts),50:exists_nonnegative_attainer_iff_capped_common_mean)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

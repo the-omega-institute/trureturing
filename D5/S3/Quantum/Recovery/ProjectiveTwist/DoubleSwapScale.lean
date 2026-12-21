@@ -21,10 +21,10 @@ namespace D5.S3.Quantum.Recovery.ProjectiveTwist.DoubleSwapScale
 section
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
 
-private def quad (A B C x : R) : R := A*x^2+B*x+C
+def quad (A B C x : R) : R := A*x^2+B*x+C
 
 /-- Three distinct roots force all coefficients to vanish. Handles the degree drop. -/
-private theorem quad_three_distinct {A B C x y z : R}
+theorem quad_three_distinct {A B C x y z : R}
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     (hx : quad A B C x = 0) (hy : quad A B C y = 0) (hz : quad A B C z = 0) :
     A = 0 ∧ B = 0 ∧ C = 0 := by

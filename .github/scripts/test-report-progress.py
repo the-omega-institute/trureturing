@@ -437,6 +437,72 @@ class ProgressTest(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, diagnostic):
                 progress.check_layout(dict(layout, **changes), self.compiler, self.targets)
 
+    def test_publisher_checks_durable_lanes_separately_from_waves(self):
+        groups = {"a": {}, "b": {}}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            check = reader.return_value
+            check.return_value = "admit"
+            progress.check_lanes(groups, [["b", "a"]])
+            reader.assert_called_once_with("/pinned/reader")
+            check.assert_called_once_with("report-lanes", [["a", "b"], [["b", "a"]]])
+            for reply, lanes, message in [
+                ("layout", [[]], "invalid report progress groups"),
+                ("assignment", [["a"], ["a"]], "every group exactly once"),
+                (None, [["b", "a"]], "invalid report lane check response"),
+            ]:
+                check.return_value = reply
+                with self.assertRaisesRegex(ValueError, message):
+                    progress.check_lanes(groups, lanes)
+
+    def test_malformed_lane_names_retain_python_failure_order(self):
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            with self.assertRaisesRegex(ValueError, "invalid report progress groups"):
+                progress.check_lanes({"a": {}}, [[{}], []])
+            with self.assertRaisesRegex(ValueError, "every group exactly once"):
+                progress.check_lanes({}, [[{}]])
+            with self.assertRaisesRegex(TypeError, "unhashable"):
+                progress.check_lanes({"a": {}}, [[{}]])
+            progress.check_lanes({"\ud800": {}}, [["\ud800"]])
+            reader.assert_not_called()
+
+    def test_initial_owner_assignment_uses_the_pinned_publisher(self):
+        groups = {"B": {"members": [1, 2]}, "A": {"members": [1]}}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            check = reader.return_value
+            check.return_value = [["B"], ["A"]]
+            self.assertEqual(progress.assign_groups(groups, set(), 64), [["B"], ["A"]])
+            check.assert_called_once_with("report-owner-lanes", [2, {"B": 2, "A": 1}])
+            for bad in (None, [["A", "B"]], ["A", "B"], [["B"], []], [["A"], ["A"]],
+                        [["A"], ["C"]], [["A"], [[]]], [["B", "A"], []]):
+                with self.subTest(response=bad), self.assertRaisesRegex(ValueError, "invalid report owner lane response"):
+                    check.return_value = bad
+                    progress.assign_groups(groups, set(), 2)
+
+    def test_owner_assignment_keeps_large_counts_and_zero_weights(self):
+        groups = {str(i): {"members": []} for i in range(257)}
+        expected = [sorted(groups)] + [[] for _ in range(256)]
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            reader.return_value.return_value = expected
+            self.assertEqual(progress.assign_groups(groups, set(), 257), expected)
+            reader.return_value.assert_called_once()
+
+    def test_owner_assignment_preserves_ready_priority_and_invalid_workers(self):
+        groups = {"B": {"members": [1, 2]}, "A": {"members": [1]}}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_OWNER_LANES="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            self.assertEqual(progress.assign_groups(groups, {"A"}, 1), [["A", "B"]])
+            with self.assertRaises(TypeError):
+                progress.assign_groups(groups, None, 1)
+            self.assertEqual(progress.assign_groups({}, set(), 0), [])
+            with self.assertRaises(ValueError):
+                progress.assign_groups(groups, set(), 0)
+            self.assertEqual(progress.assign_groups({"\ud800": groups["A"]}, set(), 1), [["\ud800"]])
+            reader.assert_not_called()
+
     def test_preparation_recovers_interrupted_layout_reservation(self):
         tag = self.remote.version(self.source)
         _, assets = self.remote.catalog(tag, create=True)
@@ -1095,6 +1161,61 @@ class ProgressTest(unittest.TestCase):
                         self.assertNotIn("physical", available["D5.A"])
                         self.assertEqual(available["D5.A"]["cache_id"], complete["cache_id"])
 
+    def test_paired_shards_include_non_report_receipts_and_keep_all_report_members(self):
+        row = dict(members=["D5.B", "Reg.Claim", "D5.A"], key="4" * 64, sha256="a" * 64)
+        available = {n: row for n in row["members"]}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PAIRED_SHARD="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader, patch.object(progress, "shard_row") as build):
+            check = reader.return_value
+            check.return_value = True
+            def select():
+                return progress.paired_rows(self.compiler, self.targets, {"A": row}, {"D5.A"}, available)
+            self.assertEqual(select(), {"A": build.return_value})
+            check.assert_called_once_with("report-paired-shard", [[False, True], [False, True], [True, True]])
+            self.assertEqual(build.call_args.args[4], {"D5.A", "D5.B"})
+            del available["Reg.Claim"]
+            check.return_value = False
+            self.assertEqual(select(), {})
+            check.assert_called_with("report-paired-shard", [[False, True], [False, False], [True, True]])
+            available["Reg.Claim"] = row
+            check.return_value = 1
+            with self.assertRaisesRegex(ValueError, "invalid report paired shard response"):
+                select()
+            build.assert_called_once()
+
+    def test_paired_shards_ignore_unneeded_reader_failures_only(self):
+        row = dict(members=["D5.A", "Reg.Claim"], key="4" * 64, sha256="a" * 64)
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PAIRED_SHARD="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            for error in (BrokenPipeError(), json.JSONDecodeError("EOF", "", 0)):
+                reader.reset_mock()
+                reader.return_value.side_effect = error
+                def select(physical, available):
+                    return progress.paired_rows(self.compiler, self.targets, physical, {"D5.A"}, available)
+                self.assertEqual(select({"A": {"members": []}, "B": dict(row, members=["D5.B"])}, {}), {})
+                reader.assert_not_called()
+                self.assertEqual(select({"A": row}, {"D5.A": row}), {})
+                with self.assertRaises(KeyError):
+                    select({"A": row, "B": {"members": ["missing"]}}, {})
+                with self.assertRaises(type(error)):
+                    select({"A": row}, {n: row for n in row["members"]})
+
+    def test_paired_shards_preserve_short_circuit_and_error_order(self):
+        row = dict(members=["D5.A", "Reg.Claim"], key="4" * 64, sha256="a" * 64)
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_PAIRED_SHARD="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader, patch.object(progress, "shard_row") as build):
+            def select(owned, available):
+                return progress.paired_rows(self.compiler, self.targets, {"A": row}, owned, available)
+            self.assertEqual(select({"Reg.Claim"}, {"D5.A": None}), {})
+            self.assertEqual(select({"D5.A"}, {"Reg.Claim": None}), {})
+            with self.assertRaises(AttributeError):
+                select({"D5.A"}, {"D5.A": row, "Reg.Claim": None})
+            reader.return_value.return_value = True
+            with self.assertRaises(KeyError):
+                progress.paired_rows(self.compiler, self.targets, {"A": row, "B": {"members": ["unknown"]}},
+                                     {"D5.A"}, {n: row for n in row["members"]})
+            build.assert_called_once()
+
     def test_compiler_reader_retries_only_a_crash_and_discards_the_interrupted_stage(self):
         key, payload = "a" * 64, b"verified"
         row = dict(sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
@@ -1649,6 +1770,54 @@ class ProgressTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 progress.cache_final_lane(self.root, plan, 0)
             publish.assert_called_once()
+
+    def test_final_repair_diagnostic_is_exact_before_index_lookup(self):
+        prefix = "published compiler prerequisite unavailable: "
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_REPAIR="/pinned/reader", RUNNER_TEMP=str(self.root)),
+              patch.object(progress, "_archive_checks") as reader, patch.object(progress, "Remote") as remote,
+              patch.object(progress, "publication_work") as work):
+            reader.return_value.return_value = False
+            for suffix in ("", "D5.A.", "D5.A\n", "D5..A", "D5.A: reason"):
+                error = ValueError(prefix + suffix)
+                work.side_effect = error
+                with self.assertRaises(ValueError) as raised:
+                    progress.publish_final_lane(self.root, {}, 0, self.remote, set())
+                self.assertIs(raised.exception, error)
+                reader.return_value.assert_called_with("report-repair-missing", str(error))
+            reader.return_value.return_value = "D5..A"
+            error = ValueError(prefix + "D5..A")
+            work.side_effect = error
+            with self.assertRaises(ValueError) as raised:
+                progress.publish_final_lane(self.root, {}, 0, self.remote, set())
+            self.assertIs(raised.exception, error)
+            remote.return_value.published.assert_not_called()
+
+    def test_final_repair_preserves_diagnostics_and_scope_on_reader_failure(self):
+        reason = "published compiler prerequisite unavailable"
+        targets = {"A": {"shard": "S"}, "B": {"shard": "T"}}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_REPAIR="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            for fault in (BrokenPipeError(), json.JSONDecodeError("EOF", "", 0), None):
+                with self.subTest(fault=fault):
+                    reader.return_value.side_effect = fault
+                    reader.return_value.return_value = None
+                    self.assertIsNone(progress._repair_missing(reason))
+                    self.assertIsNone(progress._repair_missing(reason + ": A\n"))
+                    self.assertEqual(progress._repair_missing(reason + ": A"), "A")
+                    self.assertEqual(progress._repair_members("A", {"A", "B"}, ["B"], targets, "S"), set())
+                    self.assertEqual(progress._repair_members("A", {"A", "B"}, ["A", "B"], targets, "S"), {"A"})
+
+    def test_final_repair_rejects_members_outside_the_required_shard(self):
+        targets = {"A": {"shard": "S"}, "B": {"shard": "T"}, "C": None}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_REPAIR="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            for response in (["A"], False, ["A", "B"], ["A", "C"], ["unknown"], ["A", "A"], None):
+                reader.return_value.return_value = response
+                with self.subTest(response=response):
+                    names = progress._repair_members("A", {"A", "B"}, ["A", "B", "C", "A"], targets, "S")
+                    reader.return_value.assert_called_with("report-repair-members", [
+                        "A", [["A", True, True], ["B", True, False], ["C", False, False]]])
+                    self.assertEqual(names, set() if response is False else {"A"})
 
     def test_final_lane_repairs_once_using_original_compiler_index_and_lane_dependencies(self):
         plan = dict(self.compiler, kind="report", compiler_version=self.compiler["version"],

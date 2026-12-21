@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 0e56e6f036766abb85218fbe74b00b111200ee5e
+  TRUTH_TOOLS_COMMIT: c1828515b9374b69fbc20d46732b3181eea2bb65
 
 concurrency:
   group: >-
@@ -128,9 +128,17 @@ jobs:
         if: steps.reports.outputs.existing == ''
         uses: actions/checkout@v5
         with:
-          repository: the-omega-institute/trureturing-tools
+          repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
+          persist-credentials: false
+      - name: Check out the Scribe projects used by the Truth publisher
+        if: steps.reports.outputs.existing == ''
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: aa596f55a357f933f406349d752374f2661ee6ef
+          path: truth-tools/scribe
           persist-credentials: false
       - name: Set up mise for the source workspace pins
         if: steps.reports.outputs.existing == ''
@@ -174,7 +182,7 @@ jobs:
       - name: Build the Scribe Truth exporter
         id: exporter
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@377290e5043f82d17c35b33b2a7cd9c45a878707
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@aa596f55a357f933f406349d752374f2661ee6ef
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
@@ -305,7 +313,7 @@ jobs:
         if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
         uses: actions/checkout@v5
         with:
-          repository: the-omega-institute/trureturing-tools
+          repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false

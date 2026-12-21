@@ -444,6 +444,83 @@ class SelectorTests(unittest.TestCase):
         waiter["jobs"].append(dict(name="writer / publish / coordinate", run_id=11, run_attempt=2, runner_id=1))
         self.assertTrue(backlog.compiler_writer_started(waiter))
 
+    def test_matching_parent_replays_writer_after_reading_the_pin_and_refreshing(self):
+        for attempt, started, actions, accepted in (
+                (1, False, ["admit"], True),
+                (2, False, ["jobs", "next"], False),
+                (2, True, ["jobs", "await"], True)):
+            with self.subTest(attempt=attempt, started=started):
+                remote = self.remote
+                row = remote.run(11, A, attempt=attempt)
+                row["jobs"] = [dict(name="writer / pin", run_id=11, run_attempt=attempt,
+                                    runner_id=int(started))]
+                remote.calls.clear()
+                expected = backlog.matching_parent(A)
+                self.assertIs(expected, row if accepted else None)
+                baseline = remote.calls.copy()
+                self.assertEqual(baseline[2:6], [
+                    "actions/runs/11", "actions/runs/11/artifacts?per_page=100",
+                    f"repos/{REPO}/actions/artifacts/11/zip", "actions/runs/11"])
+                self.assertEqual(baseline[6:], [] if attempt == 1 else [
+                    "actions/runs/11/attempts/2/jobs?per_page=100"])
+                remote.calls.clear()
+                with patch.dict(os.environ, {"TRURETURING_REPORT_PHASE": "reader"}), \
+                        patch.object(backlog, "phase_query", side_effect=[[0], *actions]) as phase:
+                    self.assertIs(backlog.matching_parent(A), expected)
+                self.assertEqual(remote.calls, baseline)
+                queries = [("writer", [attempt, True, True, None])]
+                if attempt != 1:
+                    queries.append(("writer", [attempt, True, True, started]))
+                self.assertEqual([item.args for item in phase.call_args_list[1:]], queries)
+
+    def test_matching_parent_keeps_first_ended_run_and_skips_unmatched_pins(self):
+        first = self.remote.run(10, A, status="completed", conclusion="failure")
+        self.remote.run(11, A, status="completed", conclusion="success")
+        self.remote.run(12, B)
+        with patch.dict(os.environ, {"TRURETURING_REPORT_PHASE": "reader"}), \
+                patch.object(backlog, "phase_query", side_effect=[[0]]):
+            self.assertIs(backlog.matching_parent(A, 10, 11, 10), first)
+        self.assertEqual(self.remote.calls.count("actions/runs/12"), 1)
+        self.assertEqual(self.remote.calls.count("actions/runs/10"), 2)
+        self.assertEqual(self.remote.calls.count("actions/runs/11"), 2)
+
+    def test_matching_parent_uses_refreshed_attempt_without_truncating_it(self):
+        for current in (1, 2**64):
+            row = self.remote.run(11, A, attempt=2)
+            row["run_attempt"] = current
+            with patch.dict(os.environ, {"TRURETURING_REPORT_PHASE": "reader"}), \
+                    patch.object(backlog, "phase_query", side_effect=[[0], "admit"] if current == 1 else [[0]]):
+                self.assertIs(backlog.matching_parent(A), row)
+            self.assertEqual(self.remote.calls[-1], "actions/runs/11" if current == 1 else
+                             f"actions/runs/11/attempts/{current}/jobs?per_page=100")
+
+    def test_matching_parent_stops_on_invalid_writer_actions_and_jobs_failure(self):
+        self.remote.run(11, A, attempt=2)
+        for decisions, jobs in ((["next"], 0), (["jobs", "admit"], 1)):
+            self.remote.calls.clear()
+            with patch.dict(os.environ, {"TRURETURING_REPORT_PHASE": "reader"}), \
+                    patch.object(backlog, "phase_query", side_effect=[[0], *decisions]):
+                with self.assertRaisesRegex(ValueError, "invalid compiler writer decision"):
+                    backlog.matching_parent(A)
+            self.assertEqual(sum("/jobs?" in path for path in self.remote.calls), jobs)
+        with patch.dict(os.environ, {"TRURETURING_REPORT_PHASE": "reader"}), \
+                patch.object(backlog, "phase_query", side_effect=[[0], "jobs"]), \
+                patch.object(backlog, "compiler_writer_started", side_effect=OSError("jobs failed")):
+            with self.assertRaisesRegex(OSError, "jobs failed"):
+                backlog.matching_parent(A)
+
+    def test_matching_parent_session_rejects_overflow_before_writer(self):
+        self.remote.run(11, A, attempt=2)["run_attempt"] = 2**64
+        env = {"TRURETURING_REPORT_PHASE": "phase", "TRURETURING_REPORT_SESSION": "session"}
+        with patch.dict(os.environ, env), patch.object(backlog, "_archive_checks") as readers:
+            readers.return_value.side_effect = [[0], None]
+            with self.assertRaisesRegex(ValueError, "invalid compiler session observation"):
+                backlog.matching_parent(A)
+        self.assertEqual([c.args for c in readers.call_args_list], [("phase",), ("session",)])
+        self.assertEqual(readers.return_value.call_args.args,
+                         ("report-session", [11, 2**64, 11, 2**64, "in_progress", None]))
+        self.assertEqual(self.remote.calls[-1], "actions/runs/11")
+
     def test_initial_report_accepts_current_compiler_and_ignores_overflow_only(self):
         remote = self.remote
         remote.ref["report"] = None

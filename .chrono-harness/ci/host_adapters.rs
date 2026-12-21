@@ -33,13 +33,19 @@ pub fn required_job_tests() -> &'static str {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 8] {
+pub fn report_inventory_sources() -> [&'static str; 14] {
     [
+        include_str!("../../.github/actions/lean-report-cache/readers/action.yml"),
+        include_str!("../../.github/actions/lean-report-cache/readers/worker-profile.sh"),
+        include_str!("../../.github/scripts/test-report-scheduling.py"),
+        include_str!("../../.github/workflows/report-release-publish.yml"),
         include_str!("../../.github/actions/lean-report-cache/run.mjs"),
         include_str!("../../.github/actions/lean-report-cache/test.mjs"),
+        include_str!("../../.github/scripts/report_backlog.py"),
         include_str!("../../.github/scripts/report_cache_backfill.py"),
         include_str!("../../.github/scripts/report_progress.py"),
         include_str!("../../.github/scripts/report_progress_units.py"),
+        include_str!("../../.github/scripts/test-report-backlog.py"),
         include_str!("../../.github/scripts/test-report-cache-backfill.py"),
         include_str!("../../.github/scripts/test-report-coordinator.py"),
         include_str!("../../.github/scripts/test-report-progress.py"),
@@ -374,7 +380,7 @@ mod native {
         let refs = |text: &str| {
             let lines: Vec<_> = text.lines().map(str::trim).collect();
             lines.windows(2)
-                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-tools")
+                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-harness-truth")
                 .map(|pair| pair[1].strip_prefix("ref: ").unwrap_or("").to_owned())
                 .collect::<Vec<_>>()
         };

@@ -63,6 +63,11 @@ class ReportScheduleTest(unittest.TestCase):
             scripts.mkdir(parents=True)
             action_path = scripts.parent / "actions/lean-report-cache/readers"
             action_path.mkdir(parents=True)
+            (action_path / "worker-profile.sh").write_bytes((action.parent / "worker-profile.sh").read_bytes())
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.org",
+                            "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "source"],
+                           cwd=root, check=True)
             (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
             (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
             profile = root / "Meta"
@@ -121,6 +126,42 @@ class ReportScheduleTest(unittest.TestCase):
                         failed = subprocess.run(args, cwd=root, env=env)
                         self.assertNotEqual(failed.returncode, 0)
                         self.assertEqual(output.read_text(), "")
+
+    def test_report_worker_recovery_requires_the_exact_source_and_profile(self):
+        readers = Path(__file__).resolve().parents[1] / "actions/lean-report-cache/readers"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            # Supply only the historical Git observations. Hash the recovery
+            # profile with the real Git executable.
+            git = root / "git"
+            git.write_text("""#!/bin/bash
+case "$1" in
+  -C) echo "$SOURCE" ;;
+  hash-object)
+    if [[ "$3" == "$GITHUB_WORKSPACE/Meta/report-worker-managed-lean/mise.toml" ]]; then
+      echo "$ORIGINAL"
+    else
+      PATH="$ORIGINAL_PATH" exec git "$@"
+    fi ;;
+  *) exit 2 ;;
+esac
+""")
+            git.chmod(0o700)
+            old = "a9d6bef9fa3cf47f592c12179f47a9031c69ba49"
+            later = "deb2207c31c5a59b7457834eb67af988b9e44f86"
+            for source, original in [
+                ("0789dc8bdf4c07116fd619143fea58a8ec733020", old),
+                ("f218090938d8d4e77e1adbdf837dae566f4b3803", later),
+                ("c215b156ba1ea1f317e274d8b66ac956c9b28d2a", later),
+            ]:
+                for observed in [old, later, ""]:
+                    env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", ORIGINAL_PATH=os.environ["PATH"],
+                               SOURCE=source, ORIGINAL=observed, GITHUB_WORKSPACE=str(root))
+                    result = subprocess.run(["bash", readers / "worker-profile.sh"], env=env,
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, observed == original, result.stderr)
+                    expected = f"{readers}/recovery-757\n" if original == observed else ""
+                    self.assertEqual(result.stdout, expected)
 
     def test_report_worker_retries_gateway_errors_before_building_facets(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
