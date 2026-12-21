@@ -44,7 +44,7 @@ The verified source graph is on $\mathrm{Fin}(4)\times\mathrm{Fin}(3)$. Its eigh
 
 - **Proved.** The additive four bound holds for every feasible graph through order eleven by `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_four_additive_of_card_le_eleven`.
 - **Proved.** The least counterexample order is twelve by `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionMinimum.least_counterexample_order_four`. The finite example is the paper's $H_{4,4}$.
-- **Open here.** The exact excess $E_4(s)$ for arbitrary $s$ remains undetermined by the least-order result. [Slope question](./khan-hayat-haidar-2026-remark-7-4-join-slopes.md)
+- **Proved.** The exact excess $E_4(s)$ is determined on its entire feasible domain by the separate exact-excess theorem. [Exact four-adjacency excess](./khan-hayat-haidar-2026-remark-7-4-exact-four-excess.md)
 
 ## ASSUMED-UNVERIFIED
 
