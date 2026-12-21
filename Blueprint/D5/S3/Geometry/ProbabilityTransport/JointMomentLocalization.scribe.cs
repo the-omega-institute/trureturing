@@ -7,7 +7,7 @@ internal sealed class JointMomentLocalizationDocument : IScribeDocumentDefinitio
     private const string Gid = "D5/S3/Geometry/ProbabilityTransport/JointMomentLocalization";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A strict three-point defect can be realized by two-moment conserving errors.",
+        "A threshold below a three-point defect yields a two-moment conserving witness.",
         H("Sharp lower witness near three support points"),
         Blocks(Describe.Lean(
             DescribeId.Create("exists-two-moment-pairing-gt"),
@@ -21,7 +21,8 @@ internal sealed class JointMomentLocalizationDocument : IScribeDocumentDefinitio
                     + "measure, a continuous readout and a positive budget. If half the "
                     + "absolute interpolation defect at the middle point exceeds d, an "
                     + "integrable signed weight pairs with the readout above the budget "
-                    + "times d. Its ordinary integral and time-weighted integral are both zero.")),
+                    + "times d. Its products with time and with the readout are integrable. "
+                    + "Its ordinary integral and time-weighted integral are both zero.")),
                 Paragraph(Text(
                     "Each support point has positive-mass neighborhoods. Normalize their "
                     + "indicator weights and use the means of time and readout on each "
