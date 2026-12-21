@@ -73,3 +73,4 @@ The upper estimate tends to 1/20. For any real threshold below 1/20, first choos
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension](JoinAdjacencyDimension.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Packing](JoinAdjacencyDimensionSeven/Packing.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven/Realization](JoinAdjacencyDimensionSeven/Realization.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Distances/SixAdjacency/UpperBound](SixAdjacency/UpperBound.md)
