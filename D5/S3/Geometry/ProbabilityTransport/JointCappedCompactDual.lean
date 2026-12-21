@@ -239,10 +239,21 @@ noncomputable def readoutDifference (F : ℝ → ℝ) (p n : FiniteMeasure ℝ) 
 /-- The original feasible moment and readout pairs form a compact convex set. -/
 theorem feasible_image_compact {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {cap : FiniteMeasure ℝ}
-    (hCapK : ∀ᵐ t ∂(cap : Measure ℝ), t ∈ K) {rho : ℝ} (hRho : 0 ≤ rho) :
+    (hCapK : ∀ᵐ t ∂(cap : Measure ℝ), t ∈ K) {rho : ℝ} :
     let A := {z : ℝ × ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧
       z = (momentDefect p n, readoutDifference F p n)}
     IsCompact A ∧ Convex ℝ A := by
+  dsimp only
+  by_cases hNeg : rho < 0
+  · have hEmpty : {z : ℝ × ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧
+        z = (momentDefect p n, readoutDifference F p n)} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      rintro z ⟨p, n, hFeasible, _⟩
+      have hMass : (0 : ℝ) ≤ (p.mass : ℝ) := p.mass.coe_nonneg
+      linarith [hFeasible.2.2.2]
+    rw [hEmpty]
+    exact ⟨isCompact_empty, convex_empty⟩
+  have hRho : 0 ≤ rho := le_of_not_gt hNeg
   let budget : ℝ≥0 := ⟨rho / 2, div_nonneg hRho (by norm_num)⟩
   obtain ⟨time, hTime⟩ := extension hK (fun t : ℝ => t) continuousOn_id
   obtain ⟨value, hValue⟩ := extension hK F hF
@@ -316,7 +327,7 @@ theorem exists_primal_compact_affine_dual {K : Set ℝ} (hK : IsCompact K) (F : 
   let M := FiniteMeasure ℝ
   let A := {z : ℝ × ℝ | ∃ p n : M, Feasible K cap rho p n ∧
     z = (momentDefect p n, readoutDifference F p n)}
-  have hShape : IsCompact A ∧ Convex ℝ A := feasible_image_compact hK hF hCapK hRho
+  have hShape : IsCompact A ∧ Convex ℝ A := feasible_image_compact hK hF hCapK (rho := rho)
   have hIntro (p n : M) (hf : Feasible K cap rho p n) :
       (momentDefect p n, readoutDifference F p n) ∈ A := ⟨p, n, hf, rfl⟩
   obtain ⟨p,n,hp,hc,he,hm,hFirst,hMax⟩ :=

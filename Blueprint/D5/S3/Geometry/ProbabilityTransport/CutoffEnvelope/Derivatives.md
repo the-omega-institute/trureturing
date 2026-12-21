@@ -14,7 +14,11 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.
 
 *Commentary.*
 
-Fix a slope for a continuous readout on a nonempty compact real carrier and a finite cap carried by it. A qualifying cutoff brackets the prescribed common mass with its strict and closed tail masses. At zero cutoff use the smaller of the budget and total cap mass. The attainable differences are the closed interval from the least addition moment minus the greatest removal moment to the greatest addition moment minus the least removal moment. Common padding retains the moment difference and the corrected payoff of any slack attainer at zero cutoff.
+Fix a slope b for a continuous readout F on a nonempty compact real carrier K and a finite cap carried by K. Choose a point in K maximizing F(x) − b x and let d(x) be the difference between this maximum and the value of the affine readout at x. Feasible addition and removal have equal mass at most B, addition is carried by K, and removal is dominated by the cap.
+
+A qualifying cutoff τ is nonnegative. The cap mass where d > τ is at most B. When τ is positive, B is at most the cap mass where d ≥ τ. Use common mass m = B at a positive cutoff and m equal to the smaller of B and the total cap mass at zero cutoff. The removal uses the full strict tail and a dominated level-set fill of mass m minus the strict-tail mass. Its moment is the strict-tail integral of the coordinate plus the fill's moment. The compact carrier and continuity give attainment of the readout maximum and finiteness of the relevant integrals.
+
+The differences attained at the fixed-slope maximum form the closed interval from the least addition moment minus the greatest removal moment to the greatest addition moment minus the least removal moment. Common padding to m preserves the moment difference and corrected payoff of any slack attainer at zero cutoff.
 
 **Theorem 1.2 (The ordinary left and right derivatives).**
 
@@ -26,7 +30,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.
 
 *Commentary.*
 
-With the same compact carrier, readout, cap, budget and qualifying cutoff, the fixed-slope maximum is the envelope of affine payoffs indexed by the compact feasible moment and readout image. The ordinary left derivative is the least removal moment minus the greatest addition moment. The ordinary right derivative is the greatest removal moment minus the least addition moment. Both derivatives are zero at zero mass.
+With the same compact carrier, readout, cap, budget and qualifying cutoff, the fixed-slope maximum is the envelope of affine payoffs indexed by the compact feasible moment and readout image. The ordinary left derivative is the least removal moment minus the greatest addition moment. The ordinary right derivative is the greatest removal moment minus the least addition moment. Both derivatives are zero when the common mass m specified above is zero.
 
 ## References
 

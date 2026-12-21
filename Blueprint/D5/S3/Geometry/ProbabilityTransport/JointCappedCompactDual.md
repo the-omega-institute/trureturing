@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual.feas
 
 *Commentary.*
 
-Fix a compact real carrier, a continuous readout on it, a finite cap carried by it, and a nonnegative budget. The ordered pairs of the first-moment difference and readout difference of feasible measure pairs form a compact convex set. The unused cap converts domination into a closed measure equality. Bounded continuous extensions of the coordinate and readout supply the projection.
+Fix a compact real carrier, a continuous readout on it, a finite cap carried by it, and a real budget. The ordered pairs of the first-moment difference and readout difference of feasible measure pairs form a compact convex set. A negative budget gives the empty set. For a nonnegative budget, the unused cap converts domination into a closed measure equality. Bounded continuous extensions of the coordinate and readout supply the projection.
 
 **Theorem 1.2 (The capped maximum and its affine bounds).**
 

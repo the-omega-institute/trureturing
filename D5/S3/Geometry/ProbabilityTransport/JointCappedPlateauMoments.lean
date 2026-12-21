@@ -464,7 +464,7 @@ theorem fixed_mass_defect_interval {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B m b top τ : ℝ}
     (htopK : top ∈ K) (htop : IsMaxOn (fun x => F x - b * x) K top)
-    (hm₀ : 0 ≤ m) (hmB : m ≤ B) (hτ : 0 ≤ τ) (hτm : τ = 0 ∨ m = B)
+    (hmB : m ≤ B) (hτ : 0 ≤ τ) (hτm : τ = 0 ∨ m = B)
     (hstrict : (C : Measure ℝ).real {x | τ < (F top - b * top) - (F x - b * x)} ≤ m)
     (hclosed : m ≤ (C : Measure ℝ).real {x | τ ≤ (F top - b * top) - (F x - b * x)}) :
     let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
@@ -499,6 +499,7 @@ theorem fixed_mass_defect_interval {K : Set ℝ} (hK : IsCompact K)
     hd.preimage_isClosed_of_isClosed hK.isClosed (isClosed_singleton (x := (0 : ℝ)))
   have hT : IsCompact T := hK.of_isClosed_subset hclosedT (fun _ hx => hx.1)
   have hne : T.Nonempty := ⟨top, htopK, sub_self _⟩
+  have hm₀ : 0 ≤ m := measureReal_nonneg.trans hstrict
   obtain ⟨l, u, hl, hu, hadd⟩ := exists_addition_Icc hT hne hm₀
   have iC : Integrable (fun x : ℝ => x) (C : Measure ℝ) :=
     supported_integrable hK continuous_id.continuousOn C suppC
@@ -612,7 +613,7 @@ theorem fixed_mass_moment_intersection {K : Set ℝ} (hK : IsCompact K)
       ((∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ (p.mass : ℝ) = m ∧
         momentDefect p n = 0 ∧ readoutDifference F p n = v) ↔ (Icc (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty) := by
   obtain ⟨l, u, lo, hi, hl, hu, hle, hplateau, hv, hdefect⟩ :=
-    fixed_mass_defect_interval hK hF suppC htopK htop hm₀ hmB hτ hτm hstrict hclosed
+    fixed_mass_defect_interval hK hF suppC htopK htop hmB hτ hτm hstrict hclosed
   let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
   let s := ∫ x, x ∂(C : Measure ℝ).restrict {x | τ < d x}
   let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)

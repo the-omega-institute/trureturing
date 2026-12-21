@@ -60,8 +60,6 @@ theorem qualifying_cutoff_defect_interval {K : Set ℝ} (hK : IsCompact K)
   let m := if τ = 0 then min B (C.mass : ℝ) else B
   let d := gap F b top
   let v := certificate F C B b top τ
-  have hB : 0 ≤ B := measureReal_nonneg.trans hstrict
-  have hm₀ : 0 ≤ m := by by_cases he : τ = 0 <;> simp [m, he, hB]
   have hmB : m ≤ B := by by_cases he : τ = 0 <;> simp [m, he]
   have hτm : τ = 0 ∨ m = B := by by_cases he : τ = 0 <;> simp [m, he]
   have hlo : (C : Measure ℝ).real {x | τ < d x} ≤ m := by
@@ -75,7 +73,7 @@ theorem qualifying_cutoff_defect_interval {K : Set ℝ} (hK : IsCompact K)
       simpa only [m, ite_eq_left rfl] using (saturated_mass_bounds suppC htop hstrict).2.2
     · simpa only [m, ite_eq_right he] using hclosed.resolve_left he
   obtain ⟨l, u, lo, hi, hl, hu, hle, hplateau, hmax, hfix⟩ :=
-    fixed_mass_defect_interval hK hF suppC htopK htop hm₀ hmB hτ hτm hlo hhi
+    fixed_mass_defect_interval hK hF suppC htopK htop hmB hτ hτm hlo hhi
   refine ⟨l, u, lo, hi, hl, hu, hle, hplateau, hmax, ?_⟩
   let s := ∫ x in {x | τ < d x}, x ∂(C : Measure ℝ)
   change fixedDefects K F C B b v m =
@@ -237,7 +235,7 @@ private theorem envelope_isGreatest {K : Set ℝ} (hK : IsCompact K)
     (suppC : ∀ᵐ t ∂(C : Measure ℝ), t ∈ K) {B : ℝ} (hB : 0 ≤ B) (q : ℝ) :
     IsGreatest (values K F C B q) (envelope K F C B q) := by
   let A := feasibleImage K F C B
-  have hA : IsCompact A := (feasible_image_compact hK hF suppC (rho := 2 * B) (by positivity)).1
+  have hA : IsCompact A := (feasible_image_compact hK hF suppC (rho := 2 * B)).1
   have hne := feasibleImage_nonempty K F C hB
   let f : ℝ × ℝ → ℝ := fun z => z.2 - q * z.1
   have hf : Continuous f := continuous_snd.sub (continuous_const.mul continuous_fst)
@@ -263,7 +261,7 @@ private theorem feasible_envelope_danskin {K : Set ℝ} (hK : IsCompact K)
       HasDerivWithinAt (envelope K F C B) (-lo) (Ioi b) b := by
   have he : envelope K F C B b = v := hv.isLUB.csSup_eq ⟨v, hv.1⟩
   have hA : IsCompact (feasibleImage K F C B) :=
-    (feasible_image_compact hK hF suppC (rho := 2 * B) (by positivity)).1
+    (feasible_image_compact hK hF suppC (rho := 2 * B)).1
   refine affine_image_danskin hA (feasibleImage_nonempty K F C hB) ?_ hle ?_
   · intro q
     have hset : {t : ℝ | ∃ z ∈ feasibleImage K F C B, z.2 - q * z.1 = t} =
