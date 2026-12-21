@@ -99,7 +99,7 @@ private theorem different_distance {i j : I} (h : i ≠ j) (z : V i) (x : V j) :
     Bool.and_eq_true, decide_eq_true_eq, different_adj G H r h]
   simp only [and_assoc, and_comm]
 
-private theorem distance_ne_two {W : Type*} [DecidableEq W]
+theorem distance_ne_two {W : Type*} [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (z x : W) :
     adjDistance J z x ≠ 2 ↔ J.Adj z x ∨ z = x := by
   by_cases h : z = x
@@ -138,7 +138,7 @@ def cap (k n : ℕ) : Fin (k + 1) :=
 def minimum {W : Type*} (k : ℕ) (T : Finset W) (f : W → ℕ) : Fin (k + 1) :=
   T.inf fun x => cap k (f x)
 
-private theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
+theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
     (T : Finset W) (f : W → ℕ) :
     t ≤ (minimum k T f).val + c ↔ ∀ x ∈ T, t ≤ f x + c := by
   have hl (n : ℕ) : t ≤ n + c ↔ t - c ≤ n := by omega
@@ -150,7 +150,7 @@ private theorem le_minimum_iff {W : Type*} {k t c : ℕ} (ht : t ≤ k)
   simp only [minimum, Finset.le_inf_iff, Fin.le_def, cap, min_eq_right hc, le_min_iff, hc,
     true_and]
 
-private theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
+theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
     (T : Finset W) (U : Finset X) (f : W → ℕ) (g : X → ℕ) :
     t ≤ (minimum k T f).val + (minimum k U g).val + c ↔
       ∀ x ∈ T, ∀ y ∈ U, t ≤ f x + g y + c := by
@@ -159,7 +159,7 @@ private theorem le_two_minima_iff {W X : Type*} {k t c : ℕ} (ht : t ≤ k)
   rw [Nat.add_left_comm, le_minimum_iff ht]
   simp only [Nat.add_left_comm, Nat.add_assoc]
 
-private theorem le_cap_sum_iff {A : Type*} {k t : ℕ} (ht : t ≤ k)
+theorem le_cap_sum_iff {A : Type*} {k t : ℕ} (ht : t ≤ k)
     (s : Finset A) (f : A → ℕ) :
     t ≤ ∑ i ∈ s, min k (f i) ↔ t ≤ ∑ i ∈ s, f i := by
   classical
@@ -204,10 +204,10 @@ variable [Fintype I] [∀ i, Fintype (V i)]
 def assemble (A : ∀ i, Finset (V i)) : Finset (Σ i, V i) :=
   Finset.univ.sigma A
 
-private noncomputable def fiber (S : Finset (Σ i, V i)) (i : I) : Finset (V i) :=
+noncomputable def fiber (S : Finset (Σ i, V i)) (i : I) : Finset (V i) :=
   S.preimage (Sigma.mk i) (Function.Embedding.sigmaMk i).injective.injOn
 
-private theorem assemble_fiber (S : Finset (Σ i, V i)) : assemble (fiber S) = S := by
+theorem assemble_fiber (S : Finset (Σ i, V i)) : assemble (fiber S) = S := by
   apply Finset.sigma_preimage_mk_of_subset
   exact Finset.subset_univ _
 
@@ -215,7 +215,7 @@ private theorem card_assemble (A : ∀ i, Finset (V i)) :
     (assemble A).card = ∑ i, (A i).card :=
   Finset.card_sigma _ _
 
-private theorem card_assemble_filter (A : ∀ i, Finset (V i))
+theorem card_assemble_filter (A : ∀ i, Finset (V i))
     (p : (Σ i, V i) → Prop) [DecidablePred p] :
     ((assemble A).filter p).card = ∑ i, ((A i).filter fun z => p ⟨i, z⟩).card := by
   rw [assemble, Finset.filter_sigma, Finset.card_sigma]
@@ -605,7 +605,7 @@ noncomputable def adjacencyEntry {W : Type*} [DecidableEq W] (J : SimpleGraph W)
     [DecidableRel J.Adj] (k a b : ℕ) : ℕ∞ :=
   ⨅ S : {S : Finset W // Feasible J k a b S}, (S.val.card : ℕ∞)
 
-private theorem adjacencyEntry_le_iff {W : Type*} [DecidableEq W] (J : SimpleGraph W)
+theorem adjacencyEntry_le_iff {W : Type*} [DecidableEq W] (J : SimpleGraph W)
     [DecidableRel J.Adj] (k a b B : ℕ) :
     adjacencyEntry J k a b ≤ (B : ℕ∞) ↔ ∃ S, Feasible J k a b S ∧ S.card ≤ B := by
   constructor
