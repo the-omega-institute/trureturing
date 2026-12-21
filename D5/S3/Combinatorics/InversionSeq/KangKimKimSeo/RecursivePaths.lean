@@ -598,10 +598,6 @@ namespace D5.S3.Combinatorics.InversionSeq.KangKimKimSeo.Inversion
 
 open PathBlock
 
-def decodeD : List Step → List ℕ
-  | [] => []
-  | _ :: p => decode p
-
 /-- The indexed D-path equivalence for positive length, given by the
 source algorithms and the published prepend operation. -/
 def sequenceDPathEquiv (n m : ℕ) (r : Option ℕ) (hm : 0 < m) (hmn : m ≤ n) :
