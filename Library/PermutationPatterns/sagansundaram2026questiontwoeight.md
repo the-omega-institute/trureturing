@@ -17,7 +17,7 @@ triage: anchor
 ## Verified locator
 
 Question 2.8 is in §2 on printed p. 11 and PDF page 11 of arXiv:2506.23355v3.
-The question is “Does the ordered divisible partition poset have an EL-labeling?”
+It asks whether the ordered divisible partition poset has an EL-labeling.
 [Author v3, §2, p. 11](https://arxiv.org/pdf/2506.23355v3#page=11)
 
 ## Poset, covers, and prior work
