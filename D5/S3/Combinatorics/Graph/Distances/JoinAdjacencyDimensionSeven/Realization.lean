@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
+import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 import D5.S3.Combinatorics.Graph.Distances.SixAdjacency.BlockGraph
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sets
@@ -49,12 +50,6 @@ private theorem rowColumn_outside_card (x : Fin r × Fin (c + 1)) :
     obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hz
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun h => h.1 rfl⟩
   simpa using Finset.card_le_card h
-
-private theorem rowColumn_distinguishers_comm (x y : Fin r × Fin (c + 1)) :
-    distinguishers (rowColumnGraph r c) Finset.univ x y =
-      distinguishers (rowColumnGraph r c) Finset.univ y x := by
-  ext z
-  simp [distinguishers, ne_comm]
 
 private theorem same_row_distinguishers (x y : Fin r × Fin (c + 1))
     (hne : x ≠ y) (hrow : x.1 = y.1) (hy : y.2 ≠ 0) :
@@ -115,7 +110,7 @@ private theorem different_row_distinguishers (x y : Fin r × Fin (c + 1))
     exact hrow hs
   have hsub : side x y ∪ side y x ⊆ distinguishers (rowColumnGraph r c) Finset.univ x y := by
     rw [Finset.union_subset_iff]
-    exact ⟨hside x y hrow, (rowColumn_distinguishers_comm y x) ▸ hside y x hrow.symm⟩
+    exact ⟨hside x y hrow, (distinguishers_symm (rowColumnGraph r c) Finset.univ y x) ▸ hside y x hrow.symm⟩
   have h := Finset.card_le_card hsub
   rw [Finset.card_union_of_disjoint hdis, hcard, hcard] at h
   omega
@@ -127,7 +122,7 @@ private theorem rowColumn_distinguishers_card (x y : Fin r × Fin (c + 1)) (hne 
   by_cases hr : x.1 = y.1
   · by_cases hy : y.2 = 0
     · have hx : x.2 ≠ 0 := fun h => hne (Prod.ext hr (h.trans hy.symm))
-      rw [rowColumn_distinguishers_comm]
+      rw [distinguishers_symm (rowColumnGraph r c) Finset.univ x y]
       exact (min_le_left _ _).trans (same_row_distinguishers y x hne.symm hr.symm hx)
     · exact (min_le_left _ _).trans (same_row_distinguishers x y hne hr hy)
   · exact (min_le_right _ _).trans (different_row_distinguishers x y hr)
@@ -408,11 +403,8 @@ theorem join_generator (h : BlockConditions blocks) :
   | inl p =>
     obtain ⟨i, v⟩ := p
     have hlo := min_outside_basis_point blocks i v
-    have hle := Finset.card_le_card
-      (Finset.filter_subset_filter (fun z => ¬ (realization blocks).Adj z (.inl (i, v)))
-        (Finset.subset_univ (basis m B)))
-    change (outside (realization blocks) (basis m B) (.inl (i, v))).card ≤
-      (outside (realization blocks) Finset.univ (.inl (i, v))).card at hle
+    have hle := Finset.card_le_card (outside_mono (realization blocks)
+      (Finset.subset_univ (basis m B)) (.inl (i, v)))
     omega
   | inr b =>
     rw [outside_full_block_card blocks h b]

@@ -4,12 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Recursive five-point blocks use each pair at most once and have an explicit depth-dependent count. -/
+   digest: Recursive five-point packings have pair uniqueness and an explicit count. -/
 
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.ZMod.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.Fintype.Prod
@@ -17,6 +18,8 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+
+/-! # Recursive five-point packings -/
 
 public section
 
@@ -56,49 +59,29 @@ private theorem determinant_isUnit {m : ℕ} (hm : m.Coprime 6) {i j : Fin 5}
   · simpa [hd] using u3
   · simpa [hd] using u3.neg
 
-private def solvePair {R : Type*} [CommRing R] (a b c d e : R) (q : R × R) :
-    R × R := (e * (d * q.1 - b * q.2), e * (a * q.2 - c * q.1))
-
-private theorem linearPair_bijective {R : Type*} [CommRing R] {a b c d : R}
-    (h : IsUnit (a * d - c * b)) :
-    Function.Bijective (fun p : R × R => (a * p.1 + b * p.2, c * p.1 + d * p.2)) := by
-  obtain ⟨u, hu⟩ := h
-  let e : R := ↑u⁻¹
-  have he : e * (a * d - c * b) = 1 := by
-    rw [← hu]
-    exact u.inv_mul
-  let f : R × R → R × R := fun p => (a * p.1 + b * p.2, c * p.1 + d * p.2)
-  have left : Function.LeftInverse (solvePair a b c d e) f := by
-    intro p
-    apply Prod.ext
-    · calc
-        e * (d * (a * p.1 + b * p.2) - b * (c * p.1 + d * p.2)) =
-            (e * (a * d - c * b)) * p.1 := by ring
-        _ = p.1 := by rw [he, one_mul]
-    · calc
-        e * (a * (c * p.1 + d * p.2) - c * (a * p.1 + b * p.2)) =
-            (e * (a * d - c * b)) * p.2 := by ring
-        _ = p.2 := by rw [he, one_mul]
-  have right : Function.RightInverse (solvePair a b c d e) f := by
-    intro q
-    apply Prod.ext
-    · calc
-        a * (e * (d * q.1 - b * q.2)) + b * (e * (a * q.2 - c * q.1)) =
-            (e * (a * d - c * b)) * q.1 := by ring
-        _ = q.1 := by rw [he, one_mul]
-    · calc
-        c * (e * (d * q.1 - b * q.2)) + d * (e * (a * q.2 - c * q.1)) =
-            (e * (a * d - c * b)) * q.2 := by ring
-        _ = q.2 := by rw [he, one_mul]
-  exact ⟨left.injective, right.surjective⟩
-
-private theorem coordinate_pair_bijective {m : ℕ} (hm : m.Coprime 6) {i j : Fin 5}
-    (h : i ≠ j) :
-    Function.Bijective (fun p : ZMod m × ZMod m =>
+private theorem coordinate_pair_injective {m : ℕ} (hm : m.Coprime 6) {i j : Fin 5}
+    (h : i ≠ j) : Function.Injective (fun p : ZMod m × ZMod m =>
       (coordinate p.1 p.2 i, coordinate p.1 p.2 j)) := by
-  simp only [coordinate_eq_linear]
-  apply linearPair_bijective
-  simpa only [determinant, Int.cast_sub, Int.cast_mul] using determinant_isUnit hm h
+  let A : Matrix (Fin 2) (Fin 2) (ZMod m) :=
+    !![(coeffA i : ZMod m), (coeffB i : ZMod m);
+       (coeffA j : ZMod m), (coeffB j : ZMod m)]
+  have hA : IsUnit A.det := by
+    simpa only [A, Matrix.det_fin_two_of, determinant, Int.cast_sub, Int.cast_mul, mul_comm] using
+      determinant_isUnit hm h
+  let linearEquiv := A.toLinearEquiv (Pi.basisFun (ZMod m) (Fin 2)) hA
+  intro p q hpq
+  have hvec : A.mulVec ![p.1, p.2] = A.mulVec ![q.1, q.2] := by
+    ext k
+    fin_cases k
+    · simpa [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two, coordinate_eq_linear] using
+        congrArg Prod.fst hpq
+    · simpa [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two, coordinate_eq_linear] using
+        congrArg Prod.snd hpq
+  have hpq' : (![p.1, p.2] : Fin 2 → ZMod m) = ![q.1, q.2] := by
+    apply linearEquiv.injective
+    simpa only [linearEquiv, Matrix.toLinearEquiv_apply, Matrix.toLin_eq_toLin',
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hvec
+  exact Prod.ext (congrFun hpq' 0) (congrFun hpq' 1)
 
 /-- Common size of the five children. For a node with fewer than five points, it is zero. -/
 private def splitSize (n : ℕ) : ℕ :=
@@ -179,7 +162,7 @@ private theorem finCoordinate_pair_injective {m : ℕ} (hm : m.Coprime 6)
   have eqCoord (k : Fin 5) (hk : finCoordinate p k = finCoordinate q k) :
       coordinate (e p.1) (e p.2) k = coordinate (e q.1) (e q.2) k := by
     simpa [finCoordinate, e] using congrArg e hk
-  have eqPair := (coordinate_pair_bijective hm hij).1
+  have eqPair := (coordinate_pair_injective hm hij)
     (a₁ := (e p.1, e p.2)) (a₂ := (e q.1, e q.2))
     (Prod.ext (eqCoord i hi) (eqCoord j hj) :
       (coordinate (e p.1) (e p.2) i, coordinate (e p.1) (e p.2) j) =

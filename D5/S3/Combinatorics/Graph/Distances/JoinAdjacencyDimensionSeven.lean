@@ -11,6 +11,7 @@ module
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionSeven.Packing
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionSeven.Realization
 import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
+import all D5.S3.Combinatorics.Graph.Distances.SixAdjacency.UpperBound
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Tactic.Linarith
@@ -30,22 +31,9 @@ private theorem off_basis_inter_bound {S : Finset V} (hS : Generator H 7 S)
     {x y : V} (hxy : x ≠ y) (hx : x ∉ S) (hy : y ∉ S) :
     7 + 2 * (outside H S x ∩ outside H S y).card ≤
       (outside H S x).card + (outside H S y).card := by
-  have hdisj : Disjoint (distinguishers H S x y) (outside H S x ∩ outside H S y) := by
-    refine Finset.disjoint_left.mpr fun z hz hd => ?_
-    obtain ⟨hzS, hzdist⟩ := Finset.mem_filter.mp hz
-    obtain ⟨hzx, hzy⟩ := Finset.mem_inter.mp hd
-    have hzx' : z ≠ x := fun h => hx (h ▸ hzS)
-    have hzy' : z ≠ y := fun h => hy (h ▸ hzS)
-    exact hzdist (by simp [adjDistance, hzx', hzy',
-      (Finset.mem_filter.mp hzx).2, (Finset.mem_filter.mp hzy).2])
-  have hsub : distinguishers H S x y ∪ (outside H S x ∩ outside H S y) ⊆
-      outside H S x ∪ outside H S y :=
-    Finset.union_subset (distinguishers_subset_outside_union H S x y)
-      (Finset.inter_subset_left.trans Finset.subset_union_left)
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hdisj] at hcard
-  have hcount := Finset.card_union_add_card_inter (outside H S x) (outside H S y)
   have hsep := hS x y hxy
+  rw [SixAdjacency.distinguishers_eq_symmDiff_outside H hx hy hxy] at hsep
+  have hcount := SixAdjacency.card_symmDiff_add_twice_inter (outside H S x) (outside H S y)
   omega
 
 private theorem card_five_outside_le {S C : Finset V} (hS : Generator H 7 S)
