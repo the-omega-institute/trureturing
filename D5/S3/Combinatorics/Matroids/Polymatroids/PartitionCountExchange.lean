@@ -274,7 +274,107 @@ theorem exists_base_groupedCount (M : Matroid E) (p : E → L) {x : L → ℤ}
     · rintro ⟨n, rfl⟩
       exact ⟨⟨⟨l, n⟩, rfl⟩, hfA ⟨l, n⟩⟩
   rw [groupedCount, hfilter, card_image_of_injective _ (fun a b hab => by
-    exact (@sigma_mk_injective L (fun l => Fin (x l).toNat) l) (hf hab)), card_univ, Fintype.card_fin, hcast]
+    exact (@sigma_mk_injective L (fun l => Fin (x l).toNat) l) (hf hab)),
+    card_univ, Fintype.card_fin, hcast]
+
+omit [Fintype L] in
+/-- Split one element into a singleton part. If a basis retaining that element
+has no realization omitting it at the same original counts, symmetric exchange
+with an omitting basis necessarily transfers between distinct original labels. -/
+theorem refined_singleton_exchange [Finite L] (M : Matroid E) (p : E → L)
+    (H K : Finset E) (hH : M.IsBase (H : Set E)) (hK : M.IsBase (K : Set E))
+    (s : E) (hsH : s ∉ H) (hsK : s ∈ K)
+    (hforced : ∀ C : Finset E, M.IsBase (C : Set E) →
+      groupedCount p C = groupedCount p K → s ∈ C) :
+    ∃ j : L, j ≠ p s ∧ groupedCount p K j < groupedCount p H j ∧
+      ∃ H' K' : Finset E, M.IsBase (H' : Set E) ∧ M.IsBase (K' : Set E) ∧
+        s ∈ H' ∧ s ∉ K' ∧
+        groupedCount p H' = transfer (groupedCount p H) j (p s) ∧
+        groupedCount p K' = transfer (groupedCount p K) (p s) j := by
+  classical
+  letI := Fintype.ofFinite L
+  let q : E → Option L := fun e => if e = s then none else some (p e)
+  have hnone (C : Finset E) : groupedCount q C none = if s ∈ C then 1 else 0 := by
+    have heq : C.filter (fun e => q e = none) = C.filter (fun e => e = s) := by
+      ext e
+      by_cases he : e = s <;> simp [q, he]
+    have hf : C.filter (fun e => e = s) = if s ∈ C then {s} else ∅ := by
+      by_cases hs : s ∈ C
+      · ext e
+        by_cases he : e = s <;> simp [hs, he]
+      · ext e
+        by_cases he : e = s <;> simp [hs, he]
+    rw [groupedCount, heq, hf]
+    split_ifs <;> simp
+  have hcombine (C : Finset E) (l : L) :
+      groupedCount p C l = groupedCount q C (some l) +
+        (if l = p s then groupedCount q C none else 0) := by
+    have h := (C.filter (fun e => p e = l)).card_filter_add_card_filter_not
+      (fun e => e = s)
+    have hother : (C.filter (fun e => p e = l)).filter (fun e => e ≠ s) =
+        C.filter (fun e => q e = some l) := by
+      ext e
+      by_cases he : e = s <;> simp [q, he]
+    have hsingle : (C.filter (fun e => p e = l)).filter (fun e => e = s) =
+        if l = p s then C.filter (fun e => q e = none) else ∅ := by
+      ext e
+      by_cases he : e = s
+      · subst e
+        by_cases hl : l = p s <;> simp [q, hl, eq_comm]
+      · by_cases hl : l = p s <;> simp [q, he, hl]
+    rw [hother, hsingle] at h
+    unfold groupedCount
+    by_cases hl : l = p s <;> simp [hl] at h ⊢ <;> omega
+  have hsurplus : groupedCount q H none < groupedCount q K none := by
+    rw [hnone, hnone]
+    simp [hsH, hsK]
+  obtain ⟨j, hj, hk, hh⟩ := symmetric_exchange (partitionRank_isRank M q)
+    (groupedCount_isIntegralBase M q K hK) (groupedCount_isIntegralBase M q H hH) hsurplus
+  cases j with
+  | none => omega
+  | some j =>
+    obtain ⟨K', hK', hKc⟩ := exists_base_groupedCount M q hk
+    obtain ⟨H', hH', hHc⟩ := exists_base_groupedCount M q hh
+    have hkzero : groupedCount q K' none = groupedCount q K none - 1 := by
+      simpa [transfer] using congrFun hKc none
+    have hhone : groupedCount q H' none = groupedCount q H none + 1 := by
+      simpa [transfer] using congrFun hHc none
+    have hsK' : s ∉ K' := by
+      rw [hnone, hnone] at hkzero
+      simpa [hsK] using hkzero
+    have hsH' : s ∈ H' := by
+      rw [hnone, hnone] at hhone
+      simpa [hsH] using hhone
+    have hKorig : groupedCount p K' = transfer (groupedCount p K) (p s) j := by
+      funext l
+      have he : groupedCount q K' (some l) = groupedCount q K (some l) +
+          (if l = j then 1 else 0) := by
+        simpa [transfer] using congrFun hKc (some l)
+      rw [hcombine K' l, he, hkzero]
+      unfold transfer
+      rw [hcombine K l]
+      split_ifs <;> omega
+    have hHorig : groupedCount p H' = transfer (groupedCount p H) j (p s) := by
+      funext l
+      have he : groupedCount q H' (some l) = groupedCount q H (some l) -
+          (if l = j then 1 else 0) := by
+        simpa [transfer] using congrFun hHc (some l)
+      rw [hcombine H' l, he, hhone]
+      unfold transfer
+      rw [hcombine H l]
+      split_ifs <;> omega
+    have hjne : j ≠ p s := by
+      intro he
+      subst j
+      have heq : groupedCount p K' = groupedCount p K := by
+        rw [hKorig]
+        funext l
+        simp [transfer]
+      exact hsK' (hforced K' hK' heq)
+    have hjlt : groupedCount p K j < groupedCount p H j := by
+      rw [hcombine K j, hcombine H j]
+      simpa [hjne] using hj
+    exact ⟨j, hjne, hjlt, H', K', hH', hK', hsH', hsK', hHorig, hKorig⟩
 
 end MatroidProjection
 
