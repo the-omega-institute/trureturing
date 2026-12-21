@@ -261,9 +261,9 @@ def backfill_units(root, source, reports, compiler, plan, modules, targets, owne
                 restored.update(recover_reports(remaining))
             prepared = progress.report_units.compose_unit_facts(root, missing, fact_graph, restored,
                                                                 restore_parent_units, recover_reports)
-        complete = set()
-        written = progress.report_units.save_units(root, bridge, source, modules, missing, restored,
-                                                   prepared_facts=prepared, expected=complete)
+        written = progress.report_units.save_units(root, bridge, source, modules, missing, restored, prepared_facts=prepared)
+        complete = {key for key, u in missing.items()
+                    if set(u["members"]) <= restored and u.get("facts", {}).keys() <= prepared}
         if written != complete or (official and complete != missing.keys()):
             if written or addresses:
                 publish(written)

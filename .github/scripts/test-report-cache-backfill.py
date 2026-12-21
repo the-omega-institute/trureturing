@@ -240,6 +240,45 @@ class BackfillTests(unittest.TestCase):
 
 
 class UnitBackfillTests(unittest.TestCase):
+    def test_unpublished_backfill_checks_selection_independently_of_receipts(self):
+        source = "a" * 40
+        reports = MagicMock()
+        reports.published.return_value = None
+        reports._report_unit_listing = (0, "", {})
+        units = {n: dict(id=n, members=[n], facts={n: "key"}, fingerprint=n) for n in "ABC"}
+        plan = dict(mathlib="f" * 40, compiler_dag=dict(units={}))
+        for selected, receipts, error in [
+            ([], set(), True),
+            ([[0, 1, 2]], {"A", "B", "C"}, True),
+            ([[0, 1]], {"A"}, True),
+            ([[0, 1]], {"A", "B"}, False),
+        ]:
+            with (self.subTest(selected=selected, receipts=receipts),
+                  patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="false",
+                             TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
+                  patch.object(job.progress, "check_inputs"),
+                  patch.object(job.progress, "ReportCompilerInputs"),
+                  patch.object(job.progress, "compiler_report_units", return_value=units),
+                  patch.object(job.progress, "cached_report_addresses", return_value={}),
+                  patch.object(job, "restore_actions", return_value=set("ABC")),
+                  patch.object(job.progress.report_units, "producer_fact_graph", return_value=({}, {})),
+                  patch.object(job.progress.report_units, "compose_unit_facts", return_value={"A", "B"}),
+                  patch("restore_report_progress._archive_checks") as reader,
+                  patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
+                  patch.object(job.progress.report_units, "write_entries", return_value=receipts),
+                  patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
+                reader.return_value.return_value = selected
+                args = (Path("/checkout"), source, reports, MagicMock(), plan, {}, {}, None, None)
+                if error:
+                    with self.assertRaisesRegex(RuntimeError, "unconfirmed units"):
+                        job.backfill_units(*args)
+                else:
+                    self.assertEqual(job.backfill_units(*args), 2)
+                if receipts:
+                    self.assertEqual(publish.call_args.kwargs["present"], receipts)
+                else:
+                    publish.assert_not_called()
+
     def test_inventory_page_retry_budget_and_deadline(self):
         source, key, identity = "a" * 40, "b" * 64, "c" * 64
         plan = dict(mathlib="d" * 40, compiler_dag={"units": {}})
