@@ -298,7 +298,7 @@ private theorem contact_iff_plateau_split {X : Type*} [MeasurableSpace X]
           exact le_self_add
     exact ⟨hn, hbelow, habove⟩
 
-private theorem mass_and_integral_split {X : Type*} [MeasurableSpace X]
+theorem mass_and_integral_split {X : Type*} [MeasurableSpace X]
     {C M : Measure X} [IsFiniteMeasure C] {s t : Set X}
     (hM : M ≤ C.restrict t) {f : X → ℝ} (hf : Integrable f C) :
     (C.restrict s + M).real univ = (C.restrict s).real univ + M.real univ ∧
@@ -309,7 +309,7 @@ private theorem mass_and_integral_split {X : Type*} [MeasurableSpace X]
   exact ⟨measureReal_add_apply, integral_add_measure
     (hf.mono_measure Measure.restrict_le_self) (hf.mono_measure hm)⟩
 
-private theorem exists_addition_Icc {T : Set ℝ} (hT : IsCompact T) (hne : T.Nonempty)
+theorem exists_addition_Icc {T : Set ℝ} (hT : IsCompact T) (hne : T.Nonempty)
     {B : ℝ} (hB : 0 ≤ B) :
     ∃ l u : ℝ, IsLeast T l ∧ IsGreatest T u ∧
       {z | ∃ p : FiniteMeasure ℝ, (∀ᵐ x ∂(p : Measure ℝ), x ∈ T) ∧
@@ -367,7 +367,7 @@ private theorem exists_addition_Icc {T : Set ℝ} (hT : IsCompact T) (hne : T.No
         CostTransport.JointCappedTwoAtom.integral_atom id hB u
       rw [vL, vU, heq]
 
-private theorem cutoff_set_split_iff {K : Set ℝ} (hK : IsCompact K) {d : ℝ → ℝ}
+theorem cutoff_set_split_iff {K : Set ℝ} (hK : IsCompact K) {d : ℝ → ℝ}
     (hd : ContinuousOn d K) {C N : Measure ℝ} [IsFiniteMeasure C]
     (suppC : ∀ᵐ x ∂C, x ∈ K) (τ : ℝ) :
     (N ≤ C ∧ N {x | d x < τ} = 0 ∧ (C - N) {x | τ < d x} = 0) ↔
@@ -410,7 +410,7 @@ private theorem cutoff_set_split_iff {K : Set ℝ} (hK : IsCompact K) {d : ℝ �
     obtain ⟨hn, hbelow, habove⟩ := split.mpr h
     exact ⟨hn, (below hn).symm.trans hbelow, above.symm.trans habove⟩
 
-private theorem plateau_budget_bounds {K : Set ℝ} (hK : IsCompact K) {d : ℝ → ℝ}
+theorem plateau_budget_bounds {K : Set ℝ} (hK : IsCompact K) {d : ℝ → ℝ}
     (hd : ContinuousOn d K) (C : Measure ℝ) [IsFiniteMeasure C]
     (suppC : ∀ᵐ x ∂C, x ∈ K) {B τ : ℝ}
     (hlo : C.real {x | τ < d x} ≤ B) (hhi : B ≤ C.real {x | τ ≤ d x}) :
@@ -443,7 +443,7 @@ private theorem plateau_budget_bounds {K : Set ℝ} (hK : IsCompact K) {d : ℝ 
 
 open CostTransport.JointCappedCutoffLoss
 
-private theorem fixed_slope_le_certificate {K : Set ℝ} (hK : IsCompact K)
+theorem fixed_slope_le_certificate {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {rho b top τ : ℝ}
     (htop : IsMaxOn (fun x => F x - b * x) K top) (hτ : 0 ≤ τ)
