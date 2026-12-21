@@ -32,17 +32,6 @@ theorem allMapPoly_eval_eq_finiteLabelAverage [DecidableEq V] (G : SimpleGraph V
   rw [allMapPoly_eval, allMapEval, finiteLabelAverage, div_eq_mul_inv, mul_comm]
   simp only [matchingEval, Matrix.scalar_apply, mapSign_eq_comparisonMatrix]
 
-/-- Equation (13) gives the constant average one on the graph with no vertices. -/
-theorem paperAverage_empty [IsEmpty V] (G : SimpleGraph V) (x : ℂ) :
-    (∑ e : V ≃ Fin (Fintype.card V), (paperMatrix G x e).det) /
-        (Fintype.card V).factorial = 1 := by
-  have hcard := Fintype.card_equiv (Fintype.equivFin V)
-  let _ : IsEmpty (Fin (Fintype.card V)) :=
-    Fintype.card_eq_zero_iff.mp (by simp)
-  simp only [Matrix.det_isEmpty, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul, mul_one, hcard]
-  simp
-
 /-- Mira–Albanés, Conjecture 6.6. Every zero of the average of the determinants
 in equation (13), at `s = I` and `w₁ = x`, is real. -/
 theorem result (G : SimpleGraph V) (x : ℂ)

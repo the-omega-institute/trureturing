@@ -34,7 +34,7 @@ A mismatch in the sign, factorial normalization, or label-coordinate determinant
 
 ## Evidence
 
-`MiraAlbanesMatching.result` proves the all-graph assertion. `MatchingLabelLimit.tendsto_paperMatrix_average` gives the convergence at each complex evaluation point. `MiraAlbanesMatching.paperAverage_empty` gives the empty-graph value one. The same quantified root theorem applies to graph disjoint sums.
+`MiraAlbanesMatching.result` proves the all-graph assertion. `MatchingLabelLimit.tendsto_paperMatrix_average` gives the convergence at each complex evaluation point. On the empty vertex type, the unique bijective labelling gives the empty determinant one and the normalizing factorial is one. The same quantified root theorem applies to graph disjoint sums.
 
 ## Triage
 
