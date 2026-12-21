@@ -1771,6 +1771,54 @@ class ProgressTest(unittest.TestCase):
                 progress.cache_final_lane(self.root, plan, 0)
             publish.assert_called_once()
 
+    def test_final_repair_diagnostic_is_exact_before_index_lookup(self):
+        prefix = "published compiler prerequisite unavailable: "
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_REPAIR="/pinned/reader", RUNNER_TEMP=str(self.root)),
+              patch.object(progress, "_archive_checks") as reader, patch.object(progress, "Remote") as remote,
+              patch.object(progress, "publication_work") as work):
+            reader.return_value.return_value = False
+            for suffix in ("", "D5.A.", "D5.A\n", "D5..A", "D5.A: reason"):
+                error = ValueError(prefix + suffix)
+                work.side_effect = error
+                with self.assertRaises(ValueError) as raised:
+                    progress.publish_final_lane(self.root, {}, 0, self.remote, set())
+                self.assertIs(raised.exception, error)
+                reader.return_value.assert_called_with("report-repair-missing", str(error))
+            reader.return_value.return_value = "D5..A"
+            error = ValueError(prefix + "D5..A")
+            work.side_effect = error
+            with self.assertRaises(ValueError) as raised:
+                progress.publish_final_lane(self.root, {}, 0, self.remote, set())
+            self.assertIs(raised.exception, error)
+            remote.return_value.published.assert_not_called()
+
+    def test_final_repair_preserves_diagnostics_and_scope_on_reader_failure(self):
+        reason = "published compiler prerequisite unavailable"
+        targets = {"A": {"shard": "S"}, "B": {"shard": "T"}}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_REPAIR="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            for fault in (BrokenPipeError(), json.JSONDecodeError("EOF", "", 0), None):
+                with self.subTest(fault=fault):
+                    reader.return_value.side_effect = fault
+                    reader.return_value.return_value = None
+                    self.assertIsNone(progress._repair_missing(reason))
+                    self.assertIsNone(progress._repair_missing(reason + ": A\n"))
+                    self.assertEqual(progress._repair_missing(reason + ": A"), "A")
+                    self.assertEqual(progress._repair_members("A", {"A", "B"}, ["B"], targets, "S"), set())
+                    self.assertEqual(progress._repair_members("A", {"A", "B"}, ["A", "B"], targets, "S"), {"A"})
+
+    def test_final_repair_rejects_members_outside_the_required_shard(self):
+        targets = {"A": {"shard": "S"}, "B": {"shard": "T"}, "C": None}
+        with (patch.dict(progress.os.environ, TRURETURING_REPORT_REPAIR="/pinned/reader"),
+              patch.object(progress, "_archive_checks") as reader):
+            for response in (["A"], False, ["A", "B"], ["A", "C"], ["unknown"], ["A", "A"], None):
+                reader.return_value.return_value = response
+                with self.subTest(response=response):
+                    names = progress._repair_members("A", {"A", "B"}, ["A", "B", "C", "A"], targets, "S")
+                    reader.return_value.assert_called_with("report-repair-members", [
+                        "A", [["A", True, True], ["B", True, False], ["C", False, False]]])
+                    self.assertEqual(names, set() if response is False else {"A"})
+
     def test_final_lane_repairs_once_using_original_compiler_index_and_lane_dependencies(self):
         plan = dict(self.compiler, kind="report", compiler_version=self.compiler["version"],
                     version=self.compiler["version"] + "-report", lanes=[["D5.B"]], targets=self.targets)

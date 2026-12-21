@@ -33,7 +33,7 @@ pub fn required_job_tests() -> &'static str {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 12] {
+pub fn report_inventory_sources() -> [&'static str; 14] {
     [
         include_str!("../../.github/actions/lean-report-cache/readers/action.yml"),
         include_str!("../../.github/actions/lean-report-cache/readers/worker-profile.sh"),
@@ -41,12 +41,35 @@ pub fn report_inventory_sources() -> [&'static str; 12] {
         include_str!("../../.github/workflows/report-release-publish.yml"),
         include_str!("../../.github/actions/lean-report-cache/run.mjs"),
         include_str!("../../.github/actions/lean-report-cache/test.mjs"),
+        include_str!("../../.github/scripts/report_backlog.py"),
         include_str!("../../.github/scripts/report_cache_backfill.py"),
         include_str!("../../.github/scripts/report_progress.py"),
         include_str!("../../.github/scripts/report_progress_units.py"),
+        include_str!("../../.github/scripts/test-report-backlog.py"),
         include_str!("../../.github/scripts/test-report-cache-backfill.py"),
         include_str!("../../.github/scripts/test-report-coordinator.py"),
         include_str!("../../.github/scripts/test-report-progress.py"),
+    ]
+}
+
+// Bind the CI, publication and deployment workflows to this proof's dependency inventory.
+pub fn workflow_sources() -> [&'static str; 15] {
+    [
+        include_str!("../../.github/workflows/ci-compiler-release-writer.yml"),
+        include_str!("../../.github/workflows/ci-final-report-seed.yml"),
+        include_str!("../../.github/workflows/ci-lean-generation-compile.yml"),
+        include_str!("../../.github/workflows/ci-lean-module-publication.yml"),
+        include_str!("../../.github/workflows/ci-lean-module-verify.yml"),
+        include_str!("../../.github/workflows/ci-lean-release-compile.yml"),
+        include_str!("../../.github/workflows/ci-lean-report-backfill.yml"),
+        include_str!("../../.github/workflows/ci-lean-report-source.yml"),
+        include_str!("../../.github/workflows/ci-omega-batch.yml"),
+        include_str!("../../.github/workflows/ci-publication-verify.yml"),
+        include_str!("../../.github/workflows/ci-report-deployment.yml"),
+        include_str!("../../.github/workflows/ci-scoped-report-benchmark.yml"),
+        include_str!("../../.github/workflows/lean-analysis-fixtures.yml"),
+        include_str!("../../.github/workflows/release-deployment.yml"),
+        include_str!("../../.github/workflows/scribe-release-publish.yml"),
     ]
 }
 
@@ -378,7 +401,7 @@ mod native {
         let refs = |text: &str| {
             let lines: Vec<_> = text.lines().map(str::trim).collect();
             lines.windows(2)
-                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-tools")
+                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-harness-truth")
                 .map(|pair| pair[1].strip_prefix("ref: ").unwrap_or("").to_owned())
                 .collect::<Vec<_>>()
         };
