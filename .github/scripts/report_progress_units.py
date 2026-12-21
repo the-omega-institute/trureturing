@@ -215,11 +215,45 @@ def write_entry(root, bridge, operation, identity, source, path, sha, size, dire
     return identity in write_entries(root, bridge, operation, [row], directory)
 
 
+def _write_batches(units, available, prepared_facts):
+    def legacy(keys):
+        complete = (key for key in keys if set(units[key]["members"]) <= available
+                    and units[key].get("facts", {}).keys() <= prepared_facts)
+        return batched(complete, 16)
+
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_WRITES")
+    if not runtime:
+        yield from legacy(units)
+        return
+
+    from restore_report_progress import _archive_checks
+    keys = list(units)
+    rows = []
+    for unit in units.values():
+        # Defer malformed rows to their original position in the lazy filter.
+        if not isinstance(unit, dict):
+            rows.append(None)
+            continue
+        facts = unit.get("facts", {})
+        rows.append([unit.get("members"), list(facts) if isinstance(facts, dict) else None])
+    result = _archive_checks(runtime)("report-unit-writes", [rows, list(available), list(prepared_facts)])
+    batches = result["batches"] if isinstance(result, dict) else result
+    if not isinstance(batches, list):
+        raise ValueError("invalid report unit write plan")
+    for batch in batches:
+        yield tuple(keys[i] for i in batch)
+    if isinstance(result, dict):
+        # Rust only accepts string names. Replay the uncommitted tail so Python
+        # can skip a non-string name or raise at the same row as the old writer.
+        start = batches[-1][-1] + 1 if batches else 0
+        if not start <= result["error_at"] < len(keys):
+            raise ValueError("invalid report unit write plan")
+        yield from legacy(keys[start:])
+
+
 def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset()):
     confirmed = set()
-    complete = (key for key, unit in units.items()
-                if set(unit["members"]) <= available and unit.get("facts", {}).keys() <= prepared_facts)
-    for batch in batched(complete, 16):
+    for batch in _write_batches(units, available, prepared_facts):
         with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
             directory = Path(temporary)
             rows = []

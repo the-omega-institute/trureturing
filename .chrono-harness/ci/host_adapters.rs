@@ -33,11 +33,12 @@ pub fn required_job_tests() -> &'static str {
 }
 
 // Bind the protected transport and its failure controls to this verification root.
-pub fn report_inventory_sources() -> [&'static str; 6] {
+pub fn report_inventory_sources() -> [&'static str; 7] {
     [
         include_str!("../../.github/actions/lean-report-cache/run.mjs"),
         include_str!("../../.github/actions/lean-report-cache/test.mjs"),
         include_str!("../../.github/scripts/report_progress.py"),
+        include_str!("../../.github/scripts/report_progress_units.py"),
         include_str!("../../.github/scripts/test-report-cache-backfill.py"),
         include_str!("../../.github/scripts/test-report-coordinator.py"),
         include_str!("../../.github/scripts/test-report-progress.py"),
