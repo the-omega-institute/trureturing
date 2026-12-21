@@ -342,6 +342,7 @@ jobs:
           subject-name: ghcr.io/the-omega-institute/trureturing/truth-release
           subject-digest: ${{ steps.oci.outputs.digest }}
           push-to-registry: true
+          create-storage-record: false
       - name: Publish DAG.md and the truth bundle to GitHub Releases
         id: mirror
         if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
