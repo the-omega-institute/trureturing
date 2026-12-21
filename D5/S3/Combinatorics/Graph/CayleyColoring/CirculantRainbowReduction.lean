@@ -50,21 +50,6 @@ theorem signIndex_eq_iff (x y : ZMod n) :
     · rfl
     · rw [h, signIndex_neg]
 
-omit [NeZero n] in
-/-- Every vertex has degree equal to the number of generators. -/
-theorem exact_degree (S : Finset (ZMod n)) (hz : 0 ∉ S)
-    (hs : ∀ x ∈ S, -x ∈ S) (v : ZMod n) :
-    ((addCayley (S : Set (ZMod n))).neighborSet v).ncard = S.card := by
-  classical
-  have adj (u w : ZMod n) : (addCayley (S : Set (ZMod n))).Adj u w ↔ w - u ∈ S :=
-    CayleySquare.cayley_adj_iff (S : Set (ZMod n)) hz hs u w
-  let e : (addCayley (S : Set (ZMod n))).neighborSet v ≃ {g // g ∈ S} :=
-    { toFun := fun w => ⟨w.val - v, (adj v w.val).mp w.property⟩
-      invFun := fun g => ⟨g.val + v, (adj v (g.val + v)).mpr (by simp [g.property])⟩
-      left_inv := by intro w; apply Subtype.ext; simp
-      right_inv := by intro g; apply Subtype.ext; simp }
-  rw [← Nat.card_coe_set_eq, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
-
 /-- A coloring of the inverse classes succeeds precisely when it separates a
 two-step representation at every missing nonzero shift. -/
 theorem generatorBasedRC2_iff_shift_coloring (S : Finset (ZMod n)) (hz : 0 ∉ S)
@@ -115,6 +100,5 @@ theorem generatorBasedRC2_iff_shift_coloring (S : Finset (ZMod n)) (hz : 0 ∉ S
       · simpa [show v - (u + x) = v - u - x by abel] using hcolor
 
 #print axioms generatorBasedRC2_iff_shift_coloring
-#print axioms exact_degree
 
 end CirculantRainbow
