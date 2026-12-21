@@ -8,7 +8,7 @@ internal sealed class MoreiraVersteegenInfiniteAssemblyDocument : IScribeDocumen
 {
     private const string Prefix = "D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/AdditiveCombinatorics/moreira2026growth");
+        LibraryNoteRef.Create("D5/L/SetFamilies/moreira2026growth");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The sumset obstruction in Moreira–Versteegen Question 9.3 exists exactly for positive epsilon at most one.",
