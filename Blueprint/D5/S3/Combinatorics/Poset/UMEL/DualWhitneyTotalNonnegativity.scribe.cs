@@ -26,5 +26,8 @@ internal sealed class DualWhitneyTotalNonnegativityDocument : IScribeDocumentDef
                     "Monotonicity of descent counts forces any pair of paths with inverted sinks to intersect. The signed weighted Lindström–Gessel–Viennot formula then expresses each minor as a sum of nonnegative weights of identity matchings. Reverse both rank axes to obtain the lower Whitney matrix of the order dual. Reversing both selected index lists preserves the minor determinant.")),
                 Paragraph(Text(
                     "For the lattice of flats of a matroid in Question 8.8, the same implication applies whenever the lattice is UMEL-shellable."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("coron-ferroni-li-2025-question-8-9-forward"),
+                    ResolutionKind.Proved)))));
 }

@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Poset/UMEL/DualUMELRefutation.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/UMEL/DualUMELRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/coron-ferroni-li-2025-question-8-9-converse` (refuted) by `D5/S3/Combinatorics/Poset/UMEL/DualUMELRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"coron-ferroni-li-2025-question-8-9-converse","declaration_gid":"D5/S3/Combinatorics/Poset/UMEL/DualUMELRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Basile Coron, Luis Ferroni, and Shiyue Li (2025). *Chow polynomials of rank-uniform labeled posets*. URL: <https://arxiv.org/abs/2511.13819v2>.
