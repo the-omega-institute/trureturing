@@ -6,7 +6,7 @@ internal sealed class ZonalDesignDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/Distances/KhandhawitEighthPower/ZonalDesign.";
 
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Geometry/khandhawit2026constant");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/khandhawit2026constant");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The distinct unit directions form a finite set on the actual unit sphere. Matching the directional moments of normalized round measure yields polynomial averaging on that set.",

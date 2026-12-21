@@ -6,7 +6,7 @@ internal sealed class SphericalFourDesignDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/Distances/KhandhawitEighthPower/SphericalFourDesign.";
 
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Geometry/khandhawit2026constant");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/khandhawit2026constant");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Khandhawit Conjecture 4.3 at p = 4 gives a count with multiplicity and a tight spherical four-design at equality.",

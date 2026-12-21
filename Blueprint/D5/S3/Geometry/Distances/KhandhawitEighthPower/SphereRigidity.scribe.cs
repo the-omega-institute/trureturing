@@ -6,7 +6,7 @@ internal sealed class SphereRigidityDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/Distances/KhandhawitEighthPower/SphereRigidity.";
 
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Geometry/khandhawit2026constant");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Analysis/khandhawit2026constant");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "This is the eighth-power case of the point-count and equality conclusions of Khandhawit Conjecture 4.3 through the four unweighted zonal identities. The input may include repeated points and points at the center.",

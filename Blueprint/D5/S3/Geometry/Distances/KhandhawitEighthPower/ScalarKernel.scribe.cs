@@ -6,7 +6,7 @@ internal sealed class ScalarKernelDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/Distances/KhandhawitEighthPower/ScalarKernel.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/khandhawit2026constant");
+        LibraryNoteRef.Create("D5/L/Analysis/khandhawit2026constant");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The monic zonal functions H1–H4 and radial weights f1–f4 are shared by harmonic extraction and pairing. The normalized angular polynomial is a square. The correction is strictly positive for distinct positive radii and cosines between minus one and one, including reciprocal radii.",
