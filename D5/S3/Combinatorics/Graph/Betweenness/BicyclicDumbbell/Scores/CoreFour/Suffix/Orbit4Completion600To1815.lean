@@ -30,7 +30,7 @@ open MostafaFinal MostafaFourCore
 macro "mostafaFourCoreTailScores" : term =>
   `(show ScoresOn 4 (MostafaK4Gap.exportedKeys4.drop 600) from by
       have hlength : (MostafaK4Gap.exportedKeys4.drop 600).length = 1215 := by
-        rw [List.length_drop, MostafaK4Gap.exportedKeys4_length]
+        rfl
       have htake : (MostafaK4Gap.exportedKeys4.drop 600).take 1215 =
           MostafaK4Gap.exportedKeys4.drop 600 := by
         rw [← hlength, List.take_length]

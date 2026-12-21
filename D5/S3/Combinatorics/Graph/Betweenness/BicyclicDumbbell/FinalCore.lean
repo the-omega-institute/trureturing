@@ -10,55 +10,50 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.ScoreTran
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.ScorePredicate
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Orbits.MostafaOrbitUse
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.ProblemThree
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaK4ExportAxis
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaOrbitScoresK6
 
 open SimpleGraph MostafaSubdivision MostafaLeaf MostafaLeafless
-open MostafaPerfectReversal MostafaSpearmanGraph
+open MostafaPerfectReversal MostafaSpearmanGraph MostafaK4Gap MostafaOrbitScores
 
 namespace MostafaFinal
 
 set_option maxRecDepth 32768 in
-theorem orbitCover3_tail_explicit :
-    (orbitCover 3).tail = explicitOrbitKeys3.tail.filterMap (decodeKey 3) := by
-  rw [orbitCover3_explicit]
-  rfl
-
-theorem orbitCover3_cons :
-    orbitCover 3 = representative :: (explicitOrbitKeys3.tail.filterMap (decodeKey 3)) := by
-  cases h : orbitCover 3 with
-  | nil =>
-    have hh := orbitCoverThree_head
-    simp [h] at hh
-  | cons c cs =>
-    have hc : c = representative := by simpa [h] using orbitCoverThree_head
-    have hs : cs = explicitOrbitKeys3.tail.filterMap (decodeKey 3) := by
-      simpa only [h, List.tail_cons] using orbitCover3_tail_explicit
-    rw [hc, hs]
-
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 900000 in
+set_option maxHeartbeats 0 in
 theorem strict_residual3_of_scores (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
     (c : Code 3 4) (hc : Candidate c) (hm : c ∈ residualCoreCover 3) :
     4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c := by
   obtain ⟨r, hr, hrc, ⟨e⟩⟩ := candidate_has_orbitCover hc hm
-  rw [orbitCover3_cons] at hr
+  have hkeys : orbitKeys 3 = explicitOrbitKeys3 := by decide +kernel
+  have hdecode : decodeKey 3 (serialCode representative) = some representative :=
+    decodeKey_serial representative (by decide) (by decide +kernel)
+  have hcons : explicitOrbitKeys3.filterMap (decodeKey 3) =
+      representative :: (explicitOrbitKeys3.tail.filterMap (decodeKey 3)) := by
+    change (serialCode representative :: explicitOrbitKeys3.tail).filterMap (decodeKey 3) = _
+    rw [List.filterMap_cons, hdecode] <;> rfl
+  rw [orbitCover, hkeys, hcons] at hr
   rcases List.mem_cons.mp hr with h | h
   · subst r
     exact strict_of_iso hrc e (fastCheckCode_sound mostafaConnectedSample hrc)
   · exact strict_of_iso hrc e (h3 r h hrc.1)
 
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
 theorem strict_residual5_of_scores (h5 : ScoresOn 5 explicitOrbitKeys5)
     (c : Code 5 6) (hc : Candidate c) (hm : c ∈ residualCoreCover 5) :
     4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c := by
   obtain ⟨r, hr, hrc, ⟨e⟩⟩ := candidate_has_orbitCover hc hm
-  rw [orbitCover5_explicit] at hr
+  have hkeys : orbitKeys 5 = explicitOrbitKeys5 := by decide +kernel
+  rw [orbitCover, hkeys] at hr
   exact strict_of_iso hrc e (h5 r hr hrc.1)
 
-set_option maxHeartbeats 1000000 in
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem coverCheck_of_four_scores
     (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
-    (h4 : ScoresOn 4 packedInputKeys4)
+    (h4 : ScoresOn 4 exportedKeys4)
     (h5 : ScoresOn 5 explicitOrbitKeys5)
-    (h6 : ScoresOn 6 packedInputKeys6) :
+    (h6 : ScoresOn 6 exportedKeys6) :
     coverCheck = true := by
   apply coverCheck_iff.mpr
   intro k c hc
@@ -76,16 +71,34 @@ theorem coverCheck_of_four_scores
   · exact fastCheckCode_sound (List.all_eq_true.mp mostafaStartOne r hr) hrc
   · exact fastCheckCode_sound (List.all_eq_true.mp mostafaStartTwo r hr) hrc
   · exact strict_residual3_of_scores h3 r hrc hm
-  · exact strict_residual4_of_scores r hm hrc.1 h4
+  · have hperm : exportedKeys4.Perm packedInputKeys4 := by
+      let keyLE (a b : List Nat) : Bool := !(b.lex a)
+      have heq : exportedKeys4.mergeSort keyLE = packedInputKeys4.mergeSort keyLE := by
+        apply beq_iff_eq.mp
+        set_option cbv.maxSteps 1000000 in
+        cbv
+      have hp := List.mergeSort_perm packedInputKeys4 keyLE
+      rw [← heq] at hp
+      exact (List.mergeSort_perm exportedKeys4 keyLE).symm.trans hp
+    exact strict_residual4_of_scores r hm hrc.1 ((scoresOn_perm hperm).mp h4)
   · exact strict_residual5_of_scores h5 r hrc hm
-  · exact strict_residual6_of_scores r hm hrc.1 h6
+  · have hperm : exportedKeys6.Perm packedInputKeys6 := by
+      let keyLE (a b : List Nat) : Bool := !(b.lex a)
+      have heq : exportedKeys6.mergeSort keyLE = packedInputKeys6.mergeSort keyLE := by
+        apply beq_iff_eq.mp
+        set_option cbv.maxSteps 1000000 in
+        cbv
+      have hp := List.mergeSort_perm packedInputKeys6 keyLE
+      rw [← heq] at hp
+      exact (List.mergeSort_perm exportedKeys6 keyLE).symm.trans hp
+    exact strict_residual6_of_scores r hm hrc.1 ((scoresOn_perm hperm).mp h6)
 
 /-- Full endpoint, conditional only on the four explicit representative score lists. -/
 theorem mostafa_problem_3_of_four_scores
     (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
-    (h4 : ScoresOn 4 packedInputKeys4)
+    (h4 : ScoresOn 4 exportedKeys4)
     (h5 : ScoresOn 5 explicitOrbitKeys5)
-    (h6 : ScoresOn 6 packedInputKeys6) :
+    (h6 : ScoresOn 6 exportedKeys6) :
     ∀ n : ℕ, 10 ≤ n →
       let D := canonicalBarbell n
       let bound := (10 - (n : ℝ)) / ((n : ℝ) - 2)

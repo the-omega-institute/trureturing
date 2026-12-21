@@ -13,16 +13,16 @@ open MostafaLeaf MostafaSubdivision
 
 namespace MostafaLeaf
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 1500000 in
-theorem residualThree_head : (residualCoreCover 3).head? = some representative := by
-  have h : ((residualCoreCover 3).head?).map serial = some (serial representative) := by
-    decide +kernel
-  cases hs : (residualCoreCover 3).head? with
-  | none => simp [hs] at h
-  | some c =>
-    have he : serial c = serial representative := by simpa [hs] using h
-    exact congrArg some (serial_injective he)
+/-- Replay the distinguished residual head computation at its consumers. -/
+macro "mostafaResidualThreeHead" : term =>
+  `(show (residualCoreCover 3).head? = some representative from by
+      have h : ((residualCoreCover 3).head?).map serial = some (serial representative) := by
+        decide +kernel
+      cases hs : (residualCoreCover 3).head? with
+      | none => simp [hs] at h
+      | some c =>
+        have he : serial c = serial representative := by simpa [hs] using h
+        exact congrArg some (serial_injective he))
 
 def remainingCoreCheck : Bool :=
   (residualCoreCover 3).tail.all fastCheckCode &&
@@ -42,7 +42,7 @@ theorem remainingCoreCheck_eq : remainingCoreCheck = coverCheck := by
   rw [← residualCoreCheck_eq]
   have h3 : (residualCoreCover 3).all fastCheckCode =
       (residualCoreCover 3).tail.all fastCheckCode := by
-    have hh := residualThree_head
+    have hh := mostafaResidualThreeHead
     cases hs : residualCoreCover 3 with
     | nil => simp [hs] at hh
     | cons hd tl =>

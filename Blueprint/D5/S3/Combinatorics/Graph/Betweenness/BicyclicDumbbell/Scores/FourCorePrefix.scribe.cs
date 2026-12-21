@@ -12,9 +12,9 @@ internal sealed class FourCorePrefixDocument : IScribeDocumentDefinition
         H("Ordered four-core score representatives"),
         Blocks(
             Describe.Lean(DescribeId.Create("result-1"),
-                DeclarationHandle.Create(Dir + "Scores/MostafaK4ExportAxis.exportedKeys4_perm_packedInputKeys4"),
-                H("Ordered four-core key axis"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
+                DeclarationHandle.Create(Dir + "Scoring/ScorePredicate.scoresOn_perm"),
+                H("Score obligations under permutation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
                 Blocks(
-                    Paragraph(Text("The explicit ordered list of 1815 keys is a permutation of the packed representative keys used in the coverage theorem."))),
+                    Paragraph(Text("Permuting a key list preserves its strict score obligations. The endpoint applies this theorem after checking the alignment of the 1815 ordered four-core keys with the packed coverage keys."))),
                 DescribeRole.Theorem))));
 }

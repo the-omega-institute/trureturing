@@ -18,10 +18,9 @@ macro "mostafaFourCorePrefixScores" : term =>
       have h := scoresOn_append.mpr ⟨mostafaFourCoreFirst300, mostafaFourCoreNext300⟩
       simpa only [List.drop_zero, ← List.take_add] using h)
 
-macro "mostafaFourCorePackedScores" tail:term : term =>
-  `((scoresOn_perm exportedKeys4_perm_packedInputKeys4).mp
-      (show ScoresOn 4 exportedKeys4 from by
-        have h := scoresOn_append.mpr ⟨mostafaFourCorePrefixScores, $tail⟩
-        simpa only [List.take_append_drop] using h))
+macro "mostafaFourCoreOrderedScores" tail:term : term =>
+  `(show ScoresOn 4 exportedKeys4 from by
+      have h := scoresOn_append.mpr ⟨mostafaFourCorePrefixScores, $tail⟩
+      simpa only [List.take_append_drop] using h)
 
 end MostafaFourCore

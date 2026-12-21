@@ -61,12 +61,4 @@ theorem strict_candidates_of_orbit_scores
   · exact h
   · exact strict_of_iso hrc e (hscore k r hr hrc)
 
-theorem orbitCover3_explicit :
-    orbitCover 3 = explicitOrbitKeys3.filterMap (decodeKey 3) := by
-  rw [orbitCover, explicitOrbitKeys3_eq]
-
-theorem orbitCover5_explicit :
-    orbitCover 5 = explicitOrbitKeys5.filterMap (decodeKey 5) := by
-  rw [orbitCover, explicitOrbitKeys5_eq]
-
 end MostafaLeaf

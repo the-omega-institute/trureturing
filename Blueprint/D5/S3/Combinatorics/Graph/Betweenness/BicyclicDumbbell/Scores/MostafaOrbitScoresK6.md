@@ -4,11 +4,11 @@
 
 The ordered six-core score keys agree up to permutation with the packed coverage list of 125 representatives.
 
-**Theorem 1.1 (Six-core key permutation).**
+**Theorem 1.1 (Score obligations under permutation).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6`
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -16,8 +16,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/M
 
 *Commentary.*
 
-The permutation transports the score obligations from the ordered certificate rows to the packed representative keys used for coverage. The endpoint proof checks each row using compact adjacency, geodesic and scaled score data and consumes the transported inequalities.
+Permuting a key list preserves its strict score obligations. The endpoint checks the six-core permutation and applies the theorem to transport the ordered certificate rows to the packed representative keys. The endpoint proof checks each row using compact adjacency, geodesic and scaled score data and consumes the transported inequalities.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm`

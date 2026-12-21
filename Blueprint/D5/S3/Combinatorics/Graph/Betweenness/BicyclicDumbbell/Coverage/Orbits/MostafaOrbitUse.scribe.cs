@@ -18,15 +18,15 @@ internal sealed class MostafaOrbitUseDocument : IScribeDocumentDefinition
                     Paragraph(Text("Every surviving subdivision code has a representative in the orbit cover. Packed slot values encode the endpoints and subdivision length, and their range is sufficient for the specified core and vertex orders."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("result-2"),
-                DeclarationHandle.Create(Dir + "Coverage/Orbits/MostafaOrbitUse.orbitCover3_explicit"),
-                H("Three-core orbit list"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
+                DeclarationHandle.Create(Dir + "FinalCore.strict_residual3_of_scores"),
+                H("Three-core residual score transfer"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
                 Blocks(
-                    Paragraph(Text("The three-core orbit cover is obtained by decoding its explicit ordered list of packed keys."))),
+                    Paragraph(Text("Strict scores on the connected decodings of the explicit three-core key tail imply strictness for every residual three-core candidate. The proof checks the list alignment and the distinguished head representative."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("result-3"),
-                DeclarationHandle.Create(Dir + "Coverage/Orbits/MostafaOrbitUse.orbitCover5_explicit"),
-                H("Five-core orbit list"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
+                DeclarationHandle.Create(Dir + "FinalCore.strict_residual5_of_scores"),
+                H("Five-core residual score transfer"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
                 Blocks(
-                    Paragraph(Text("The five-core orbit cover is obtained by decoding its explicit ordered list of packed keys."))),
+                    Paragraph(Text("Strict scores on the connected decodings of the explicit five-core key list imply strictness for every residual five-core candidate. The proof checks the list alignment and transports scores by graph isomorphism."))),
                 DescribeRole.Theorem))));
 }

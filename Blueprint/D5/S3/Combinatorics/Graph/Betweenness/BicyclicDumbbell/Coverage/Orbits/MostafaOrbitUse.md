@@ -18,25 +18,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage
 
 Every surviving subdivision code has a representative in the orbit cover. Packed slot values encode the endpoints and subdivision length, and their range is sufficient for the specified core and vertex orders.
 
-**Theorem 1.2 (Three-core orbit list).**
+**Theorem 1.2 (Three-core residual score transfer).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse.orbitCover3_explicit`
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual3_of_scores`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse.orbitCover3_explicit` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
-
-*Commentary.*
-
-The three-core orbit cover is obtained by decoding its explicit ordered list of packed keys.
-
-**Theorem 1.3 (Five-core orbit list).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse.orbitCover5_explicit`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse.orbitCover5_explicit` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual3_of_scores` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,10 +30,24 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage
 
 *Commentary.*
 
-The five-core orbit cover is obtained by decoding its explicit ordered list of packed keys.
+Strict scores on the connected decodings of the explicit three-core key tail imply strictness for every residual three-core candidate. The proof checks the list alignment and the distinguished head representative.
+
+**Theorem 1.3 (Five-core residual score transfer).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual5_of_scores`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual5_of_scores` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Mostafa Mohamed Samy Mostafa (2026). *A Cyclomatic Phase Transition for Degree-Betweenness Rank Inversion in Connected Graphs*. DOI: [10.48550/arXiv.2612.25511](https://doi.org/10.48550/arXiv.2612.25511). URL: <https://arxiv.org/abs/2612.25511v1>.
+
+*Commentary.*
+
+Strict scores on the connected decodings of the explicit five-core key list imply strictness for every residual five-core candidate. The proof checks the list alignment and transports scores by graph isomorphism.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitExact.survivor_has_orbitCover`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse.orbitCover3_explicit`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse.orbitCover5_explicit`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual3_of_scores`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual5_of_scores`

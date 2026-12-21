@@ -925,21 +925,4 @@ def exportedKeys4 : List (List Nat) := [
   [25, 288, 304, 561, 561],
 ]
 
-theorem exportedKeys4_length : exportedKeys4.length = 1815 := rfl
-
-private def keyLE (a b : List Nat) : Bool := !(b.lex a)
-
-theorem exportedKeys4_perm_packedInputKeys4 :
-    exportedKeys4.Perm MostafaLeaf.packedInputKeys4 := by
-  have heq :
-      exportedKeys4.mergeSort keyLE = MostafaLeaf.packedInputKeys4.mergeSort keyLE :=
-    by
-      apply beq_iff_eq.mp
-      set_option cbv.maxSteps 1000000 in
-      cbv
-  have hp := List.mergeSort_perm MostafaLeaf.packedInputKeys4 keyLE
-  rw [← heq] at hp
-  exact (List.mergeSort_perm exportedKeys4 keyLE).symm.trans hp
-
-
 end MostafaK4Gap

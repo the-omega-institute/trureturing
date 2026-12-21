@@ -12,26 +12,6 @@ open SimpleGraph MostafaSubdivision MostafaPerfectReversal
 
 namespace MostafaLeaf
 
-private theorem orbitSample_decode :
-    decodeKey 3 (orbitKey representative) = some representative := by
-  have hs : orbitKey representative = serialCode representative := by decide +kernel
-  rw [hs]
-  exact decodeKey_serial representative (by decide) (by decide +kernel)
-
-theorem orbitCoverThree_head : (orbitCover 3).head? = some representative := by
-  have hh := residualThree_head
-  cases h : residualCoreCover 3 with
-  | nil => simp [h] at hh
-  | cons c cs =>
-    have he : c = representative := by simpa [h] using hh
-    unfold orbitCover orbitKeys
-    rw [h,he,List.map_cons,List.eraseDups_cons,List.filterMap_cons,orbitSample_decode]
-    rfl
-
-private theorem orbitCover_zero : orbitCover 0 = [] := by rfl
-private theorem orbitCover_one : orbitCover 1 = [] := by rfl
-private theorem orbitCover_two : orbitCover 2 = [] := by rfl
-
 def remainingOrbitCheck : Bool :=
   (orbitCover 3).tail.all fastCheckCode &&
   (orbitCover 4).all fastCheckCode &&
@@ -43,7 +23,19 @@ set_option maxHeartbeats 900000 in
 theorem remainingOrbitCheck_eq : remainingOrbitCheck = orbitCheck := by
   have h3 : (orbitCover 3).all fastCheckCode =
       (orbitCover 3).tail.all fastCheckCode := by
-    have hh := orbitCoverThree_head
+    have hh : (orbitCover 3).head? = some representative := by
+      have hhead := mostafaResidualThreeHead
+      cases h : residualCoreCover 3 with
+      | nil => simp [h] at hhead
+      | cons c cs =>
+        have he : c = representative := by simpa [h] using hhead
+        have hd : decodeKey 3 (orbitKey representative) = some representative := by
+          have hs : orbitKey representative = serialCode representative := by decide +kernel
+          rw [hs]
+          exact decodeKey_serial representative (by decide) (by decide +kernel)
+        unfold orbitCover orbitKeys
+        rw [h, he, List.map_cons, List.eraseDups_cons, List.filterMap_cons, hd]
+        rfl
     cases h : orbitCover 3 with
     | nil => simp [h] at hh
     | cons c cs =>
@@ -61,7 +53,10 @@ theorem remainingOrbitCheck_eq : remainingOrbitCheck = orbitCheck := by
       ((orbitCover 3).all fastCheckCode &&
       ((orbitCover 4).all fastCheckCode &&
       ((orbitCover 5).all fastCheckCode && (orbitCover 6).all fastCheckCode))))))
-  rw [orbitCover_zero,orbitCover_one,orbitCover_two,h3]
+  have h0 : orbitCover 0 = [] := rfl
+  have h1 : orbitCover 1 = [] := rfl
+  have h2 : orbitCover 2 = [] := rfl
+  rw [h0, h1, h2, h3]
   simp only [remainingOrbitCheck,List.all_nil,Bool.true_and,Bool.and_assoc]
 
 theorem remainingOrbitCheck_iff :

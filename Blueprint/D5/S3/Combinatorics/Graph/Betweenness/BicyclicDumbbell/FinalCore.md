@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCor
 
 *Commentary.*
 
-Every candidate is isomorphic to a graph in the finite cover. Cuts and triangle guards resolve the skipped cases, and the core orders at most two are checked directly. For core orders three and five, the explicit orbit lists give representatives. The three-core head representative already satisfies the check. For core orders four and six, the packed endpoint coverage gives the representatives. Strict scores for the connected decodings of these four residual lists therefore imply that the finite cover check equals true.
+Every candidate is isomorphic to a graph in the finite cover. Cuts and triangle guards resolve the skipped cases, and the core orders at most two are checked directly. For core orders three and five, the explicit orbit lists give representatives. The three-core head representative already satisfies the check. For core orders four and six, the packed endpoint coverage gives the representatives. The proof checks the permutations between the exported lists and the packed coverage lists. Strict scores for the connected decodings of these four residual lists therefore imply that the finite cover check equals true.
 
 **Theorem 1.2 (Sharp bound from the four score hypotheses).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCor
 
 *Commentary.*
 
-Assume the strict pair-count inequalities on the connected decodings of the three-core orbit tail, the four-core packed list, the five-core orbit list and the six-core packed list. At every order at least ten the canonical triangle dumbbell attains the stated bound, every connected bicyclic graph has gamma at least that bound with positive denominator, and equality holds exactly up to isomorphism. Graphs with a leaf satisfy strict inequality.
+Assume the strict pair-count inequalities on the connected decodings of the three-core orbit tail, the four-core ordered list, the five-core orbit list and the six-core ordered list. At every order at least ten the canonical triangle dumbbell attains the stated bound, every connected bicyclic graph has gamma at least that bound with positive denominator, and equality holds exactly up to isomorphism. Graphs with a leaf satisfy strict inequality.
 
 ## References
 
@@ -39,3 +39,4 @@ Assume the strict pair-count inequalities on the connected decodings of the thre
 - Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse](Coverage/Orbits/MostafaOrbitUse.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer](Coverage/ScoreTransfer.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/ProblemThree](ProblemThree.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6](Scores/MostafaOrbitScoresK6.md)

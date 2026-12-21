@@ -250,22 +250,4 @@ macro "mostafaSixCoreOrderedScores" : term =>
         mostafaReplayScoreK6From0115To0120⟩,
         mostafaReplayScoreK6From0120To0125⟩))
 
-private def keyLE (a b : List Nat) : Bool := !(b.lex a)
-
-theorem exportedKeys6_perm_packedInputKeys6 :
-    exportedKeys6.Perm MostafaLeaf.packedInputKeys6 := by
-  have heq :
-      exportedKeys6.mergeSort keyLE = MostafaLeaf.packedInputKeys6.mergeSort keyLE := by
-    apply beq_iff_eq.mp
-    set_option cbv.maxSteps 1000000 in
-    cbv
-  have hp := List.mergeSort_perm MostafaLeaf.packedInputKeys6 keyLE
-  rw [← heq] at hp
-  exact (List.mergeSort_perm exportedKeys6 keyLE).symm.trans hp
-
-macro "mostafaSixCorePackedScores" : term =>
-  `(show MostafaFinal.ScoresOn 6 MostafaLeaf.packedInputKeys6 from
-      (MostafaFinal.scoresOn_perm exportedKeys6_perm_packedInputKeys6).mp
-        mostafaSixCoreOrderedScores)
-
 end MostafaOrbitScores

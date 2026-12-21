@@ -40,7 +40,7 @@ theorem mostafa_problem_3 :
             (gamma d b = bound ↔ Nonempty (G ≃g D)) ∧
             ((∃ v, G.degree v = 1) → bound < gamma d b) :=
   mostafa_problem_3_of_four_scores mostafaThreeCoreScores
-    (mostafaFourCorePackedScores mostafaFourCoreTailScores) mostafaFiveCoreScores
-    mostafaSixCorePackedScores
+    (mostafaFourCoreOrderedScores mostafaFourCoreTailScores) mostafaFiveCoreScores
+    mostafaSixCoreOrderedScores
 
 end MostafaFinal

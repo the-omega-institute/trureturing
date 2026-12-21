@@ -163,6 +163,3 @@ def explicitOrbitKeys5 : List (List Nat) := [
   [65, 322, 560, 562, 576, 832],
   [65, 322, 561, 561, 576, 832]
 ]
-
-theorem explicitOrbitKeys5_eq : orbitKeys 5 = explicitOrbitKeys5 := by
-  decide +kernel

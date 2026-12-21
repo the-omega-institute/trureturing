@@ -12,9 +12,9 @@ internal sealed class MostafaOrbitScoresK6Document : IScribeDocumentDefinition
         H("Ordered six-core score representatives"),
         Blocks(
             Describe.Lean(DescribeId.Create("result-1"),
-                DeclarationHandle.Create(Dir + "Scores/MostafaOrbitScoresK6.exportedKeys6_perm_packedInputKeys6"),
-                H("Six-core key permutation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
+                DeclarationHandle.Create(Dir + "Scoring/ScorePredicate.scoresOn_perm"),
+                H("Score obligations under permutation"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),
                 Blocks(
-                    Paragraph(Text("The permutation transports the score obligations from the ordered certificate rows to the packed representative keys used for coverage. The endpoint proof checks each row using compact adjacency, geodesic and scaled score data and consumes the transported inequalities."))),
+                    Paragraph(Text("Permuting a key list preserves its strict score obligations. The endpoint checks the six-core permutation and applies the theorem to transport the ordered certificate rows to the packed representative keys. The endpoint proof checks each row using compact adjacency, geodesic and scaled score data and consumes the transported inequalities."))),
                 DescribeRole.Theorem))));
 }

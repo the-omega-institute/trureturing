@@ -56,11 +56,4 @@ theorem strict_of_count_bounds_at_least_eighteen {n L H P Z C D : ℕ}
     4 * D < (n - 6) * C :=
   strict_of_count_bounds (by omega) hL hH hHL hsum hC hD
 
-/-- The supplied numerical premises alone do not force strictness at order sixteen. -/
-theorem order_sixteen_count_counterexample :
-    let (n, L, H, P, Z, C, D) := (16, 1, 3, 12, 0, 15, 39)
-    1 ≤ L ∧ 1 ≤ H ∧ H ≤ L + 2 ∧ n = L + H + P + Z ∧
-      L * P + (L + Z) * H ≤ C ∧ D ≤ P * H + H * (H - 1) / 2 ∧
-      (n - 6) * C < 4 * D := by decide
-
 end MostafaLeaf

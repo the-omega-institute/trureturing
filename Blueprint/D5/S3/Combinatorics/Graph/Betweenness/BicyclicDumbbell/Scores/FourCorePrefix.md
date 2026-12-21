@@ -4,11 +4,11 @@
 
 The ordered four-core keys agree up to permutation with the packed coverage list. The endpoint proof replays the score checks for the first six hundred keys and the remaining suffix.
 
-**Theorem 1.1 (Ordered four-core key axis).**
+**Theorem 1.1 (Score obligations under permutation).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaK4ExportAxis.exportedKeys4_perm_packedInputKeys4`
+Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaK4ExportAxis.exportedKeys4_perm_packedInputKeys4` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -16,8 +16,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/M
 
 *Commentary.*
 
-The explicit ordered list of 1815 keys is a permutation of the packed representative keys used in the coverage theorem.
+Permuting a key list preserves its strict score obligations. The endpoint applies this theorem after checking the alignment of the 1815 ordered four-core keys with the packed coverage keys.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaK4ExportAxis.exportedKeys4_perm_packedInputKeys4`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/ScorePredicate.scoresOn_perm`
