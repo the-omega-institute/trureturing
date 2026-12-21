@@ -14,7 +14,7 @@ motivation_gids:
 
 Khan, Hayat and Haidar ask in §9 whether other graph operations admit an adjacency table for every k, explicitly including rooted products. The scoped problem is the rooted-product clause for a finite simple base graph and a family of finite simple factors with a specified root in each factor. The usual product with identical rooted factors is included. Within each copy adjacency is that of its factor, and between distinct copies only the two roots can be adjacent, exactly across a base edge.
 
-Definition 3.1 uses adjacency distance zero at equality, one on edges and two otherwise. The entry at natural thresholds a,b ≤ k is the minimum cardinality of a k-adjacency generator S satisfying both |S ∖ N(x)| ≥ a and |S ∩ N[x]| ≥ b at every vertex. Here N(x) is the open neighborhood and N[x] the closed neighborhood. The minimum is extended by infinity for infeasibility. [Definition 3.1](https://arxiv.org/html/2612.29991v1#S3.Thmtheorem1) · [Section 9](https://arxiv.org/html/2612.29991v1#S9.SSx1) · [Preregistered scope, issue #46347](https://github.com/the-omega-institute/trureturing/issues/46347)
+Definition 3.1 uses adjacency distance zero at equality, one on edges and two otherwise. The entry at natural thresholds a,b ≤ k is the minimum cardinality of a k-adjacency generator S satisfying both |S ∖ N(x)| ≥ a and |S ∩ N[x]| ≥ b at every vertex. Here N(x) is the open neighborhood and N[x] the closed neighborhood. A selected target itself contributes to both neighborhood counts. Section 1 discusses the self-witness convention in the cited locating-set definition, and §3 identifies the intended strictly locating numbers with the k=2, b=0 entries. The formalization uses the literal Definition 3.1. The minimum is extended by infinity for infeasibility. [Definition 3.1](https://arxiv.org/html/2612.29991v1#S3.Thmtheorem1) · [Section 9](https://arxiv.org/html/2612.29991v1#S9.SSx1) · [Preregistered scope, issue #46347](https://github.com/the-omega-institute/trureturing/issues/46347)
 
 ## Motivation
 
@@ -56,6 +56,8 @@ Tier 1, the rooted-product clause of the published question in §9. [Issue #4634
 ### What the settlement shows
 
 The budget equivalence and extended-natural entry equality give a uniform exact composition rule for every k, including the ordinary adjacency dimension at a=b=0. The decisive information is root-aware simultaneous minima and the additive partition of distinguisher and neighborhood counts across copies. The two theorems are `D5/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable.budget_iff` and `D5/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable.adjacencyEntry_eq_tableEntry`. Other operations listed in §9 and running-time bounds for this optimizer remain outside the settled clause.
+
+The source-bound Reg binding for `adjacencyEntry_eq_tableEntry` is validated. The compiled registration of `budget_iff` has an unresolved source-dependency verdict, tracked in issue #46347 under §3.9.
 
 ## ASSUMED-UNVERIFIED
 

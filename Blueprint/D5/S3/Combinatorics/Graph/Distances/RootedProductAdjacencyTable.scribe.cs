@@ -23,7 +23,8 @@ internal sealed class RootedProductAdjacencyTableDocument : IScribeDocumentDefin
                         "Take a finite simple base graph G on I and a finite simple graph H(i) on V(i) with root r(i) for each i. "
                         + "The product has vertices (i,x) with x in V(i). Within a copy it uses H(i), and between distinct copies it joins their roots exactly across a base edge. "
                         + "Adjacency distance is zero at equality, one on edges and two otherwise. For natural k,a,b,B with a and b at most k, a selected set S is feasible when it distinguishes every distinct pair at least k times, "
-                        + "has at least a landmarks outside each open neighborhood, and at least b landmarks inside each closed neighborhood, as in Definition 3.1.")),
+                        + "has at least a landmarks outside each open neighborhood, and at least b landmarks inside each closed neighborhood, as in Definition 3.1. "
+                        + "A selected target itself is counted in both neighborhood tests. Section 3 identifies the intended strictly locating numbers with particular k=2, b=0 entries. The root bit distinguishes the factor positions needed for the product.")),
                     Paragraph(Text(
                         "Each row has a root-membership bit and nine counts capped at k: the number of selected nonroots, two within-copy minima indexed by whether exactly one target is a root, "
                         + "four local-versus-external minima indexed by local target root status and external adjacency to the local root, and two outside-open-neighborhood minima indexed by target root status. "
