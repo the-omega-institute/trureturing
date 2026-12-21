@@ -746,4 +746,147 @@ theorem feasible_iff_compatible (e : Bool) (A : ∀ i, Finset (V i))
       | none => exact hcr.mp hcroot
       | some x => exact (closed_row_iff H r e A h hb x.1).mp (hc x.1) x.2
 
+private theorem rowCost_le_realization {W : Type*} [Fintype W] [DecidableEq W]
+    (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) (k : ℕ) (S : Finset W) :
+    rowCost J root (signature J root k S) ≤ (S.card : ℕ∞) := by
+  unfold rowCost
+  apply Finset.min_le
+  exact Finset.mem_image.mpr ⟨S, by simp, rfl⟩
+
+private theorem realize_minimum {W : Type*} [Fintype W] [DecidableEq W]
+    (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} (q : Row k)
+    (h : rowCost J root q ≠ ⊤) :
+    ∃ S, signature J root k S = q ∧ (S.card : ℕ∞) = rowCost J root q := by
+  let T := (Finset.univ.powerset.filter fun S => signature J root k S = q).image Finset.card
+  change T.min ≠ ⊤ at h
+  have hn : T.Nonempty := Finset.nonempty_iff_ne_empty.mpr
+    (fun he => h (by rw [he, Finset.min_empty]))
+  obtain ⟨n, hmin⟩ := Finset.min_of_nonempty hn
+  obtain ⟨S, hS, hc⟩ := Finset.mem_image.mp (Finset.mem_of_min hmin)
+  exact ⟨S, (Finset.mem_filter.mp hS).2, by change (S.card : WithTop ℕ) = T.min; rw [hc, hmin]; rfl⟩
+
+/-- The sum of row costs with each local root contribution removed and the
+common root counted once. A summand of infinite cost remains infinite. -/
+def totalCost {k : ℕ} (e : Bool) (Q : I → Row k) (cost : I → Row k → ℕ∞) : ℕ∞ :=
+  (bit e : ℕ∞) + ∑ i, (cost i (Q i) - (bit e : ℕ∞))
+
+private theorem card_assemble_as_cost (e : Bool) (A : ∀ i, Finset (V i))
+    (h : ∀ i, r i ∈ A i ↔ e = true) (k : ℕ) :
+    ((assemble r e A).card : ℕ∞) =
+      totalCost e (profiles H r k A) (fun i _ => ((A i).card : ℕ∞)) := by
+  rw [card_assemble, Nat.cast_add, Nat.cast_sum, totalCost]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← ENat.natCast_sub]
+  congr 1
+  cases e with
+  | false =>
+    have hn : r i ∉ A i := by simpa using h i
+    simp [bit, Finset.erase_eq_of_notMem hn]
+  | true => simp [bit, Finset.card_erase_of_mem ((h i).mpr rfl)]
+
+private theorem signature_root_iff (e : Bool) (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) :
+    (profiles H r k A i).root = e ↔ (r i ∈ A i ↔ e = true) := by
+  cases e <;> simp [profiles, signature]
+
+private theorem finite_cost_of_total {k : ℕ} (e : Bool) (Q : I → Row k)
+    (cost : I → Row k → ℕ∞) (h : totalCost e Q cost < ⊤) (i : I) : cost i (Q i) ≠ ⊤ := by
+  rw [totalCost, ENat.add_lt_top, ENat.sum_lt_top] at h
+  intro ht
+  simpa [ht] using (h.2 i (Finset.mem_univ i)).ne
+
+/-- For every finite budget the row program succeeds exactly when the splice
+has a feasible selected set within that budget. -/
+theorem budget_iff (k a b B : ℕ) (hk : 0 < k) (ha : a ≤ k) (hb : b ≤ k) :
+    (∃ S : Finset (Vertex r), Feasible (splice H r) k a b S ∧ S.card ≤ B) ↔
+    (∃ (e : Bool) (Q : I → Row k), Compatible a b e Q ∧
+      totalCost e Q (fun i => rowCost (H i) (r i)) ≤ (B : ℕ∞)) := by
+  classical
+  constructor
+  · rintro ⟨S, hS, hB⟩
+    let e := decide (none ∈ S)
+    let A := restrictSet r S
+    have hra : ∀ i, r i ∈ A i ↔ e = true := fun i => by simp [A, e, restrict_root]
+    have hSA : assemble r e A = S := assemble_restrict r S
+    refine ⟨e, profiles H r k A, (feasible_iff_compatible H r e A hra hk ha hb).mp (hSA ▸ hS), ?_⟩
+    calc
+      _ ≤ totalCost e (profiles H r k A) (fun i _ => ((A i).card : ℕ∞)) := by
+        unfold totalCost
+        apply add_le_add_right
+        apply Finset.sum_le_sum
+        intro i _
+        exact tsub_le_tsub_right (rowCost_le_realization (H i) (r i) k (A i)) _
+      _ = (S.card : ℕ∞) := by rw [← card_assemble_as_cost H r e A hra k, hSA]
+      _ ≤ (B : ℕ∞) := by exact_mod_cast hB
+  · rintro ⟨e, Q, hQ, hB⟩
+    have hfin : ∀ i, rowCost (H i) (r i) (Q i) ≠ ⊤ :=
+      finite_cost_of_total e Q _ (hB.trans_lt (ENat.natCast_lt_top B))
+    choose A hsig hcard using fun i => realize_minimum (H i) (r i) (Q i) (hfin i)
+    have hp : profiles H r k A = Q := funext hsig
+    have hra : ∀ i, r i ∈ A i ↔ e = true := fun i =>
+      (signature_root_iff H r e A k i).mp ((congrArg Row.root (hsig i)).trans (hQ.1 i))
+    refine ⟨assemble r e A, (feasible_iff_compatible H r e A hra hk ha hb).mpr (hp ▸ hQ), ?_⟩
+    have hc := card_assemble_as_cost H r e A hra k
+    rw [hp] at hc
+    simp only [totalCost, hcard] at hc
+    exact_mod_cast (hc.le.trans hB)
+
+instance compatibleDecidable {k : ℕ} (a b : ℕ) (e : Bool) (Q : I → Row k) :
+    Decidable (Compatible a b e Q) := by
+  unfold Compatible
+  infer_instance
+
+/-- Finite optimization of the given factor tables. -/
+def optimize {k : ℕ} (a b : ℕ) (rows : I → Finset (Row k))
+    (cost : I → Row k → ℕ∞) : ℕ∞ :=
+  Finset.inf (α := WithTop ℕ)
+    ((Finset.univ.product (Fintype.piFinset rows)).filter fun q : Bool × (I → Row k) =>
+      Compatible a b q.1 q.2) fun q => (show WithTop ℕ from totalCost q.1 q.2 cost)
+
+def tableEntry (k a b : ℕ) : ℕ∞ :=
+  optimize a b (fun i => RootedProductAdjacencyTable.factorRows (H i) (r i) k)
+    (fun i => rowCost (H i) (r i))
+
+private theorem tableEntry_le_iff (k a b B : ℕ) :
+    tableEntry H r k a b ≤ (B : ℕ∞) ↔
+    ∃ (e : Bool) (Q : I → Row k), Compatible a b e Q ∧
+      totalCost e Q (fun i => rowCost (H i) (r i)) ≤ (B : ℕ∞) := by
+  change Finset.inf (α := WithTop ℕ) _ _ ≤ (B : WithTop ℕ) ↔ _
+  rw [Finset.inf_le_iff (by simp : (B : WithTop ℕ) < ⊤)]
+  constructor
+  · rintro ⟨⟨e, Q⟩, hmem, hcost⟩
+    exact ⟨e, Q, (Finset.mem_filter.mp hmem).2, hcost⟩
+  · rintro ⟨e, Q, hQ, hcost⟩
+    refine ⟨(e, Q), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hQ⟩, hcost⟩
+    apply Fintype.mem_piFinset.mpr
+    intro i
+    obtain ⟨S, hS, _⟩ := realize_minimum (H i) (r i) (Q i)
+      (finite_cost_of_total e Q _ (hcost.trans_lt (ENat.natCast_lt_top B)) i)
+    exact Finset.mem_image.mpr ⟨S, by simp, hS⟩
+
+private theorem entry_budget {W : Type*} [DecidableEq W] (J : SimpleGraph W)
+    [DecidableRel J.Adj] (k a b B : ℕ) :
+    adjacencyEntry J k a b ≤ (B : ℕ∞) ↔ ∃ S, Feasible J k a b S ∧ S.card ≤ B := by
+  unfold adjacencyEntry
+  rw [← ENat.lt_add_one_iff (ENat.natCast_ne_top B), iInf_lt_iff]
+  constructor
+  · rintro ⟨⟨S, hs⟩, hB⟩
+    refine ⟨S, hs, ?_⟩
+    exact_mod_cast (ENat.lt_add_one_iff (ENat.natCast_ne_top B)).mp hB
+  · rintro ⟨S, hs, hB⟩
+    exact ⟨⟨S, hs⟩, (ENat.lt_add_one_iff (ENat.natCast_ne_top B)).mpr (by exact_mod_cast hB)⟩
+
+/-- All entries of the adjacency table, including infinity, are exactly the
+finite row optimization for the splice. -/
+theorem adjacencyEntry_eq_tableEntry (k a b : ℕ) (hk : 0 < k) (ha : a ≤ k) (hb : b ≤ k) :
+    adjacencyEntry (splice H r) k a b = tableEntry H r k a b := by
+  apply eq_of_forall_ge_iff
+  intro B
+  induction B using ENat.recTopCoe with
+  | top => simp
+  | coe n =>
+    rw [entry_budget, tableEntry_le_iff]
+    exact budget_iff H r k a b n hk ha hb
+
 end D5.S3.Combinatorics.Graph.Distances.SpliceAdjacencyTable
