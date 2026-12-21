@@ -52,6 +52,12 @@ Lean statement: `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumerat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumeration.rankedSequenceCount` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kang-kim-kim-seo-2026-bijective-enumeration` (proved) by `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumeration.rankedSequenceCount` and `D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumeration.unrankedSequenceCount`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kang-kim-kim-seo-2026-bijective-enumeration","declaration_gid":"D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumeration.rankedSequenceCount","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kang-kim-kim-seo-2026-bijective-enumeration","declaration_gid":"D5/S3/Combinatorics/InversionSeq/KangKimKimSeo/SequenceEnumeration.unrankedSequenceCount","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Soon-Yi Kang; Sangwook Kim; Seonkyung Kim; Seunghyun Seo (2026). *(102, 000)-avoiding inversion sequences: Bijections with 4-ary trees and refined enumeration*. DOI: [10.48550/arXiv.2612.03228](https://doi.org/10.48550/arXiv.2612.03228). URL: <https://arxiv.org/abs/2612.03228v1>.
