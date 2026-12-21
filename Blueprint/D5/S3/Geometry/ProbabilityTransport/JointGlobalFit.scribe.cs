@@ -17,10 +17,13 @@ internal sealed class JointGlobalFitDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "For a finite real measure, a continuous readout, a positive budget "
-                    + "and a nonnegative tolerance, the uniform pairing bound is equivalent "
-                    + "to requiring every ordered support triple's half-defect to meet "
-                    + "the tolerance.")),
+                    "Fix a finite real measure Q, a continuous readout F, a positive "
+                    + "budget rho and a nonnegative tolerance d. Consider signed densities "
+                    + "u for which u, w u and u F are integrable, the integrals of u and "
+                    + "w u are zero, and the integral of the absolute value of u is at "
+                    + "most rho. Every such density pairs with F at most rho times d "
+                    + "exactly when the half-interpolation defect is at most d for "
+                    + "every ordered triple of distinct support points.")),
                 Paragraph(Text(
                     "Two distinct support points bound the pair of affine coefficients "
                     + "in a compact set. The finite fitting theorem gives a nonempty "
