@@ -378,7 +378,7 @@ mod native {
         let refs = |text: &str| {
             let lines: Vec<_> = text.lines().map(str::trim).collect();
             lines.windows(2)
-                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-tools")
+                .filter(|pair| pair[0] == "repository: the-omega-institute/trureturing-harness-truth")
                 .map(|pair| pair[1].strip_prefix("ref: ").unwrap_or("").to_owned())
                 .collect::<Vec<_>>()
         };
