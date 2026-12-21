@@ -9,6 +9,8 @@
 module
 
 import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerActivities
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.List.Lex
 import Mathlib.Tactic
 
 /-! # Nearest points and activity intervals for violet Jaeger trees -/
@@ -253,6 +255,177 @@ private theorem nearest_no_opposite_sides {H : Set (L → ℤ)} (hex : Symmetric
     abs_of_nonpos (by omega : x i - c i ≤ 0)] at hstepX
   have hstepJ := abs_step_le (c := c j) hj
   omega
+
+/-- Enumerate each label once by increasing rank, allowing gaps in the ranks. -/
+private def orderedLabels (order : L ↪ ℕ) : List L :=
+  letI := LinearOrder.lift' order order.injective
+  Finset.univ.sort
+
+omit [DecidableEq L] in
+private theorem mem_orderedLabels (order : L ↪ ℕ) (i : L) : i ∈ orderedLabels order := by
+  unfold orderedLabels
+  exact (Finset.mem_sort _).2 (Finset.mem_univ i)
+
+omit [DecidableEq L] in
+private theorem orderedLabels_pairwise (order : L ↪ ℕ) :
+    (orderedLabels order).Pairwise (fun i j => order i < order j) := by
+  letI := LinearOrder.lift' order order.injective
+  unfold orderedLabels
+  exact (Finset.sortedLT_sort (Finset.univ : Finset L)).pairwise
+
+omit [DecidableEq L] in
+private theorem rank_lt_of_mem_prefix {order : L ↪ ℕ} {pre tail : List L}
+    (hsplit : orderedLabels order = pre ++ tail) {i j : L}
+    (hi : i ∈ pre) (hj : j ∈ tail) : order i < order j := by
+  have hs := orderedLabels_pairwise order
+  rw [hsplit, List.pairwise_append] at hs
+  exact hs.2.2 i hi j hj
+
+omit [DecidableEq L] in
+private theorem rank_lt_of_mem_before {order : L ↪ ℕ} {pre tail : List L} {f a : L}
+    (hsplit : orderedLabels order = pre ++ f :: tail) (ha : a ∈ pre) :
+    order a < order f :=
+  rank_lt_of_mem_prefix hsplit ha List.mem_cons_self
+
+/-- At the first differing decision, the common list includes its label. If both
+changed labels follow it, that label can replace either endpoint of the transfer. -/
+private def PrefixTransfer (H : Set (L → ℤ)) (order : (L → ℤ) → L ↪ ℕ) : Prop :=
+  ∀ ⦃x p q⦄, x ∈ H → p ≠ q → transfer x p q ∈ H →
+    ∃ (pre tailX tailY : List L) (g : L),
+      orderedLabels (order x) = pre ++ tailX ∧
+      orderedLabels (order (transfer x p q)) = pre ++ tailY ∧ g ∈ pre ∧
+      (p ∉ pre → q ∉ pre → transfer x p g ∈ H ∧ transfer x g q ∈ H)
+
+private theorem nearest_transfer_toward {H : Set (L → ℤ)} {c x : L → ℤ} {p q : L}
+    (hx : IsNearest H c x) (hne : p ≠ q) (hm : transfer x p q ∈ H)
+    (ht : c p < x p ∨ x q < c q) : IsNearest H c (transfer x p q) := by
+  have hcost := distance_transfer hne c x
+  simp only [abs_eq_max_neg] at hcost
+  have hle := hx.2 _ hm
+  exact ⟨hm, fun y hy => by have := hx.2 y hy; omega⟩
+
+private noncomputable def signedValue (H : Set (L → ℤ)) (c x : L → ℤ) (i : L) : ℤ :=
+  open Classical in
+  if ∃ y, IsNearest H c y ∧ y i < c i then -x i else x i
+
+private noncomputable def signedList (H : Set (L → ℤ)) (order : (L → ℤ) → L ↪ ℕ)
+    (c x : L → ℤ) : List ℤ :=
+  (orderedLabels (order x)).map (signedValue H c x)
+
+omit [DecidableEq L] in
+/-- If the earlier endpoint is in the common prefix, its signed improvement
+decides the lexicographic comparison. -/
+private theorem signedList_lt_of_prefix {H : Set (L → ℤ)}
+    {order : (L → ℤ) → L ↪ ℕ} {c x y : L → ℤ} {f e : L}
+    {pre tailX tailY : List L}
+    (hx : orderedLabels (order x) = pre ++ tailX)
+    (hy : orderedLabels (order y) = pre ++ tailY)
+    (hf : f ∈ pre) (he : order x f < order x e)
+    (hunchanged : ∀ i, i ≠ f → i ≠ e → x i = y i)
+    (hbetter : signedValue H c x f < signedValue H c y f) :
+    signedList H order c x < signedList H order c y := by
+  obtain ⟨before, after, rfl⟩ := List.append_of_mem hf
+  rw [List.append_assoc, List.cons_append] at hx hy
+  have hmap : before.map (signedValue H c x) = before.map (signedValue H c y) := by
+    apply List.map_congr_left
+    intro i hi
+    have hif := rank_lt_of_mem_before hx hi
+    have heq := hunchanged i
+      (fun h => (lt_irrefl _ : ¬ order x f < order x f) (h ▸ hif))
+      (fun h => lt_asymm (h ▸ hif) he)
+    simp only [signedValue, heq]
+  unfold signedList
+  rw [hx, hy, List.map_append, List.map_append, hmap, List.map_cons, List.map_cons]
+  exact (List.Lex.rel hbetter).append_left _ _
+
+private theorem exists_signedList_increase {H : Set (L → ℤ)} (hex : SymmetricExchange H)
+    {order : (L → ℤ) → L ↪ ℕ} (hp : PrefixTransfer H order) {c x : L → ℤ}
+    (hx : IsNearest H c x) (hfail : ¬ InInterval H (order x) c x) :
+    ∃ y, IsNearest H c y ∧ signedList H order c x < signedList H order c y := by
+  classical
+  unfold InInterval at hfail
+  push +distrib Not at hfail
+  obtain ⟨e, hfail⟩ := hfail
+  rcases hfail with ⟨he, f₀, hf₀, hm₀⟩ | ⟨he, f₀, hf₀, hm₀⟩
+  · let partners := Finset.univ.filter (fun f => order x f < order x e ∧ transfer x e f ∈ H)
+    obtain ⟨f, hf, hmin⟩ := partners.exists_min_image (order x) ⟨f₀, by
+      simp [partners, hf₀, hm₀]⟩
+    have ⟨hfe, hm⟩ := (Finset.mem_filter.mp hf).2
+    have hne : e ≠ f := fun h => (lt_irrefl (order x f)) (h ▸ hfe)
+    have hy := nearest_transfer_toward hx hne hm (Or.inl he)
+    obtain ⟨pre, tailX, tailY, g, hpreX, hpreY, hg, hmove⟩ := hp hx.1 hne hm
+    have hfp : f ∈ pre := by
+      by_contra hfout
+      have hft : f ∈ tailX :=
+        (List.mem_append.mp (hpreX ▸ mem_orderedLabels (order x) f)).resolve_left hfout
+      have hfg := rank_lt_of_mem_prefix hpreX hg hft
+      have heout : e ∉ pre := fun hep =>
+        lt_asymm (rank_lt_of_mem_prefix hpreX hep hft) hfe
+      exact (not_le_of_gt hfg) (hmin g (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, hfg.trans hfe, (hmove heout hfout).1⟩))
+    have hvalue : transfer x e f f = x f + 1 := by simp [transfer, hne.symm]
+    have hside : c f < transfer x e f f := by
+      have hn := not_lt_of_ge (hx.2 _ hm)
+      rw [transfer_improves_iff hne] at hn
+      have := not_and.mp hn he
+      omega
+    have hsign : ¬ ∃ y, IsNearest H c y ∧ y f < c f := by
+      rintro ⟨y, hy', hlt⟩
+      exact nearest_no_opposite_sides hex hy' hy hlt hside
+    refine ⟨_, hy, signedList_lt_of_prefix hpreX hpreY hfp hfe ?_ ?_⟩
+    · intro i hif hie
+      simp [transfer, hif, hie]
+    · simp [signedValue, hsign, hvalue]
+  · let partners := Finset.univ.filter (fun f => order x f < order x e ∧ transfer x f e ∈ H)
+    obtain ⟨f, hf, hmin⟩ := partners.exists_min_image (order x) ⟨f₀, by
+      simp [partners, hf₀, hm₀]⟩
+    have ⟨hfe, hm⟩ := (Finset.mem_filter.mp hf).2
+    have hne : f ≠ e := fun h => (lt_irrefl (order x e)) (h ▸ hfe)
+    have hy := nearest_transfer_toward hx hne hm (Or.inr he)
+    obtain ⟨pre, tailX, tailY, g, hpreX, hpreY, hg, hmove⟩ := hp hx.1 hne hm
+    have hfp : f ∈ pre := by
+      by_contra hfout
+      have hft : f ∈ tailX :=
+        (List.mem_append.mp (hpreX ▸ mem_orderedLabels (order x) f)).resolve_left hfout
+      have hfg := rank_lt_of_mem_prefix hpreX hg hft
+      have heout : e ∉ pre := fun hep =>
+        lt_asymm (rank_lt_of_mem_prefix hpreX hep hft) hfe
+      exact (not_le_of_gt hfg) (hmin g (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, hfg.trans hfe, (hmove hfout heout).2⟩))
+    have hvalue : transfer x f e f = x f - 1 := by simp [transfer, hne]
+    have hside : transfer x f e f < c f := by
+      have hn := not_lt_of_ge (hx.2 _ hm)
+      rw [transfer_improves_iff hne] at hn
+      have : ¬ c f < x f := fun hf => hn ⟨hf, he⟩
+      omega
+    have hsign : ∃ y, IsNearest H c y ∧ y f < c f := ⟨_, hy, hside⟩
+    refine ⟨_, hy, signedList_lt_of_prefix hpreX hpreY hfp hfe ?_ ?_⟩
+    · intro i hif hie
+      simp [transfer, hif, hie]
+    · simp [signedValue, hsign, hvalue]
+
+/-- Every integer target belongs to an interval of a nearest member of a finite
+symmetric-exchange family with the common-prefix transfer property. -/
+private theorem exists_nearest_mem_interval {H : Set (L → ℤ)} (hfin : H.Finite)
+    (hne : H.Nonempty) (hex : SymmetricExchange H) {order : (L → ℤ) → L ↪ ℕ}
+    (hp : PrefixTransfer H order) (c : L → ℤ) :
+    ∃ x, IsNearest H c x ∧ InInterval H (order x) c x := by
+  classical
+  obtain ⟨x₀, hx₀, hmin⟩ := hfin.toFinset.exists_min_image (distance c)
+    (by simpa using hne)
+  have hx₀' : IsNearest H c x₀ := ⟨hfin.mem_toFinset.mp hx₀,
+    fun y hy => hmin y (hfin.mem_toFinset.mpr hy)⟩
+  let nearest := hfin.toFinset.filter (IsNearest H c)
+  have hmem (x : L → ℤ) : x ∈ nearest ↔ IsNearest H c x := by
+    simp [nearest, and_iff_right_of_imp fun h : IsNearest H c x => h.1]
+  obtain ⟨x, hx, hmax⟩ := nearest.exists_max_image (signedList H order c)
+    ⟨x₀, (hmem x₀).2 hx₀'⟩
+  refine ⟨x, (hmem x).1 hx, ?_⟩
+  by_contra hfail
+  obtain ⟨y, hy, hlt⟩ := exists_signedList_increase hex hp ((hmem x).1 hx) hfail
+  exact (not_lt_of_ge (hmax y ((hmem y).2 hy))) hlt
+
+#print axioms exists_nearest_mem_interval
 
 private theorem intervals_disjoint_of_prefix_transfer {H : Set (L → ℤ)}
     (hex : SymmetricExchange H) {orderX orderY : L ↪ ℕ}
