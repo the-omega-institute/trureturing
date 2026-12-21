@@ -122,7 +122,7 @@ The source-facing declaration is
 Its density uses `sourceIntervalDensity` and `sourceWindowInf`,
 and its proof consumes the finite-stage declaration.
 [Lean source](../D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly.lean) ·
-[Source note](../Library/Arith/moreira2026growth.md#verified-locator)
+[Source note](../Library/AdditiveCombinatorics/moreira2026growth.md#verified-locator)
 
 ## Triage
 
