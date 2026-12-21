@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: e33c9266c1b36349611b885fcdbeab8a354d6e87
+  TRUTH_TOOLS_COMMIT: c1828515b9374b69fbc20d46732b3181eea2bb65
 
 concurrency:
   group: >-
@@ -137,7 +137,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing-harness-scribe
-          ref: bba1b63abe13de59f7da12cf87ebf11ee3b49260
+          ref: aa596f55a357f933f406349d752374f2661ee6ef
           path: truth-tools/scribe
           persist-credentials: false
       - name: Set up mise for the source workspace pins
@@ -182,7 +182,7 @@ jobs:
       - name: Build the Scribe Truth exporter
         id: exporter
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@bba1b63abe13de59f7da12cf87ebf11ee3b49260
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@aa596f55a357f933f406349d752374f2661ee6ef
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
