@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedEndpointSlope.cl
 
 Let a compact real carrier have least time a and greatest time z. The finite cap is carried by this set. For positive budget, a positive moment defect is feasible exactly when the cap has positive mass below z. A negative defect is feasible exactly when it has positive mass above a.
 
-Absence of the corresponding strict tail concentrates the cap at z or a. For positive cap mass and positive budget, the equal-moment maximum is zero in either endpoint case. The affine slope attains that value precisely when the corrected readout is maximized at the endpoint.
+Absence of the corresponding strict tail concentrates the cap at z or a. For a readout continuous on the carrier, positive cap mass and positive budget, the equal-moment maximum is zero in either endpoint case. The affine slope attains that value precisely when the corrected readout is maximized at the endpoint.
 
 At a lower endpoint the slope is at least every secant from that point. At an upper endpoint it is at most every secant from that point. With zero cap, zero budget or a singleton carrier, every feasible pair has zero moment and readout differences.
 

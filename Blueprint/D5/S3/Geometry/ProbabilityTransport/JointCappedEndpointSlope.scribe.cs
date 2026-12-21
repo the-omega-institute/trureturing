@@ -23,7 +23,8 @@ internal sealed class JointCappedEndpointSlopeDocument : IScribeDocumentDefiniti
                     + "A negative defect is feasible exactly when it has positive mass above a.")),
                 Paragraph(Text(
                     "Absence of the corresponding strict tail concentrates the cap at z or a. "
-                    + "For positive cap mass and positive budget, the equal-moment maximum is zero "
+                    + "For a readout continuous on the carrier, positive cap mass and positive budget, "
+                    + "the equal-moment maximum is zero "
                     + "in either endpoint case. The affine slope attains that value precisely "
                     + "when the corrected readout is maximized at the endpoint.")),
                 Paragraph(Text(
