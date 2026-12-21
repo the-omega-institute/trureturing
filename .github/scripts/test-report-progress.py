@@ -625,6 +625,45 @@ class ProgressTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "invalid report unit"):
                     helpers.unit_row(*args, facts=facts)
 
+    def test_unit_writes_use_publisher_order_and_only_confirm_saved_entries(self):
+        helpers = progress.report_units
+        units = {"z": dict(id="one", fingerprint="a", members=["A"], facts={"A": "key"}),
+                 "x": dict(members=["B"], facts=None),
+                 "a": dict(id="two", fingerprint="b", members=["A"])}
+        args = (self.root, "bridge", self.source, {}, units, {"A"})
+        with (patch.dict(helpers.os.environ, TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
+              patch("restore_report_progress._archive_checks") as reader,
+              patch.object(helpers, "pack_shard", return_value=dict(sha256="a" * 64, bytes=11)) as pack,
+              patch.object(helpers, "write_entries", return_value={"two"}) as upload):
+            reader.return_value.side_effect = [[[0, 2]], [], None]
+            self.assertEqual(helpers.save_units(*args, prepared_facts={"A"}), {"a"})
+            reader.assert_called_once_with("/pinned/reader")
+            reader.return_value.assert_called_once_with("report-unit-writes", [
+                [[["A"], ["A"]], [["B"], None], [["A"], []]], ["A"], ["A"]])
+            self.assertEqual([row["id"] for row in upload.call_args.args[3]], ["one", "two"])
+            self.assertEqual(helpers.save_units(*args), set())
+            with self.assertRaisesRegex(ValueError, "invalid report unit write plan"):
+                helpers.save_units(*args)
+            upload.assert_called_once()
+            self.assertEqual(pack.call_count, 2)
+
+    def test_unit_writes_deliver_full_batches_before_raising_a_late_row_error(self):
+        helpers = progress.report_units
+        for count in (15, 16, 17):
+            units = {i: dict(id=str(i), fingerprint="a", members=["A"]) for i in range(count)}
+            units["bad"] = {}
+            full = [list(range(16))] if count >= 16 else []
+            with (self.subTest(count=count),
+                  patch.dict(helpers.os.environ, TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
+                  patch("restore_report_progress._archive_checks") as reader,
+                  patch.object(helpers, "pack_shard", return_value=dict(sha256="a" * 64, bytes=11)) as pack,
+                  patch.object(helpers, "write_entries", return_value=set()) as upload):
+                reader.return_value.return_value = dict(batches=full, error_at=count)
+                with self.assertRaisesRegex(KeyError, "members"):
+                    helpers.save_units(self.root, "bridge", self.source, {}, units, {"A"})
+                self.assertEqual(upload.call_count, len(full))
+                self.assertEqual(pack.call_count, len(full) * 16)
+
     def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
         helpers = progress.report_units
         targets = self.targets

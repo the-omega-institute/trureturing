@@ -587,6 +587,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     'test "$TRURETURING_REPORT_INSTALL" = "$INSTALL" || exit 1\n' +
     'test "$TRURETURING_REPORT_ROW" = "$ROW" || exit 1\n' +
     'test "$TRURETURING_REPORT_UNIT_ROW" = "$UNIT_ROW" || exit 1\n' +
+    'test "$TRURETURING_REPORT_UNIT_WRITES" = "$UNIT_WRITES" || exit 1\n' +
     'test "$TRURETURING_REPORT_PUBLICATION" = "$PUBLICATION" || exit 1\n' +
     'test "$TRURETURING_REPORT_TARGETS" = "$TARGETS" || exit 1\n' +
     'test "$TRURETURING_REPORT_SCRIBE" = "$SCRIBE" || exit 1\n' +
@@ -618,6 +619,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     TRURETURING_REPORT_COMPOSER: 'ambient', TRURETURING_REPORT_ARCHIVE: 'ambient', TRURETURING_REPORT_SHARD: 'ambient',
     TRURETURING_REPORT_SOURCE: 'ambient', TRURETURING_REPORT_INSTALL: 'ambient',
     TRURETURING_REPORT_UNIT_ROW: 'ambient', TRURETURING_REPORT_FACT_INPUTS: 'ambient',
+    TRURETURING_REPORT_UNIT_WRITES: 'ambient',
     TRURETURING_REPORT_PUBLICATION: 'ambient', TRURETURING_REPORT_DISPATCH: 'ambient', TRURETURING_REPORT_WAVE: 'ambient',
     TRURETURING_REPORT_PLAN: 'ambient', TRURETURING_REPORT_SESSION: 'ambient',
     TRURETURING_REPORT_WORKER_OWNER: 'ambient',
@@ -637,7 +639,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     publish: [...compose, 'report-wave'],
     reuse: [...compose, 'report-assigned-facts'],
   };
-  const current = [...new Set(Object.values(required).flat()), 'report-worker-owner'];
+  const current = [...new Set(Object.values(required).flat()), 'report-worker-owner', 'report-unit-writes'];
   const historical = join(dir, 'archive');
   await mkdir(join(historical, 'Meta'), {recursive: true});
   await writeFile(join(historical, 'Meta/tools-release.json'), '{}');
@@ -662,6 +664,7 @@ test('report action rechecks the owner of bounded work and keeps the historical 
         SCRIBE: op === 'backfill' && commands === current ? join(dir, 'scribe') : '',
         COMMANDS: commands.join(' '), ASSIGNED: op === 'reuse' ? runtime : '',
         FACT_INPUTS: reader, UNIT_ROW: runtime, PUBLICATION: runtime,
+        UNIT_WRITES: commands === current && ['publish', 'reuse', 'backfill'].includes(op) ? runtime : '',
         DISPATCH: op === 'coordinate' ? runtime : '', PLAN: op === 'coordinate' ? runtime : '',
         WORKER_OWNER: worker ? runtime : '',
         WAVE: op === 'publish' ? runtime : '', COMPOSER: op === 'coordinate' ? '' : reader,

@@ -215,11 +215,40 @@ def write_entry(root, bridge, operation, identity, source, path, sha, size, dire
     return identity in write_entries(root, bridge, operation, [row], directory)
 
 
+def _write_batches(units, available, prepared_facts):
+    def complete(unit):
+        return set(unit["members"]) <= available and unit.get("facts", {}).keys() <= prepared_facts
+
+    runtime = os.environ.get("TRURETURING_REPORT_UNIT_WRITES")
+    if not runtime:
+        yield from batched((key for key, unit in units.items() if complete(unit)), 16)
+        return
+
+    from restore_report_progress import _archive_checks
+    keys = list(units)
+    rows = []
+    for unit in units.values():
+        # Defer malformed rows to their original position in the lazy filter.
+        if not isinstance(unit, dict):
+            rows.append(None)
+            continue
+        facts = unit.get("facts", {})
+        rows.append([unit.get("members"), list(facts) if isinstance(facts, dict) else None])
+    result = _archive_checks(runtime)("report-unit-writes", [rows, list(available), list(prepared_facts)])
+    batches = result["batches"] if isinstance(result, dict) else result
+    if not isinstance(batches, list):
+        raise ValueError("invalid report unit write plan")
+    for batch in batches:
+        yield tuple(keys[i] for i in batch)
+    if isinstance(result, dict):
+        # Reproduce the original exception only after delivering all full batches.
+        complete(units[keys[result["error_at"]]])
+        raise ValueError("invalid report unit write inputs")
+
+
 def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset()):
     confirmed = set()
-    complete = (key for key, unit in units.items()
-                if set(unit["members"]) <= available and unit.get("facts", {}).keys() <= prepared_facts)
-    for batch in batched(complete, 16):
+    for batch in _write_batches(units, available, prepared_facts):
         with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
             directory = Path(temporary)
             rows = []
