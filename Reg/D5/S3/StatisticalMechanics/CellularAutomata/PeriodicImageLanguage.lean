@@ -36,7 +36,7 @@ private theorem noPadding_fails : ¬ arena.Law noPadding := by
   have ringCard : Nat.card (Set.range (ringStep centerRule (n := 0))) = 2 := by
     rw [Nat.card_range_of_injective (show Function.Injective
       (ringStep centerRule (n := 0)) from fun _ _ eq => eq)]
-    simp [Nat.card_fun]
+    simp
   let source (word : Fin 2 → Bool) (i : Int) : Bool :=
     if hi : 0 ≤ i ∧ i < 2 then word ⟨i.toNat, by omega⟩ else false
   have word_eq (word : Fin 2 → Bool) : lineWord centerRule (source word) = word := by
@@ -96,5 +96,189 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+private abbrev ImageParameters :=
+  Σ alphabet : Type, Σ _ : alphabet → alphabet → alphabet → alphabet, Nat
+
+namespace RingInclusion
+
+private abbrev signature : Signature where
+  Params := ImageParameters
+  State p := Fin (p.2.2 + 1) → p.1
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := Fin (p.2.2 + 1) → p.1
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actual : Realization signature :=
+  realize signature (fun _ p row => ringStep p.2.1 row) (fun e => nomatch e)
+
+private def shifted : Realization signature :=
+  realize signature (fun _ _ row _ => row 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {Alphabet : Type} (rule : Alphabet → Alphabet → Alphabet → Alphabet) (n : Nat),
+    Set.range (r.readout () ⟨Alphabet, rule, n⟩) ⊆ Set.range (lineWord rule (n := n + 1))
+
+private theorem shifted_fails : ¬ arena.Law shifted := by
+  intro law
+  let zeroRule : Bool → Bool → Bool → Bool := fun _ _ _ => false
+  let word : Fin 1 → Bool := fun _ => true
+  have inLine := law zeroRule 0 (show word ∈ Set.range (shifted.readout () ⟨Bool, zeroRule, 0⟩)
+    from ⟨word, rfl⟩)
+  obtain ⟨source, h⟩ := inLine
+  have contradiction : false = true := congrFun h 0
+  cases contradiction
+
+def family : Registration arena (type_of% @ring_image_subset_line_words) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@ring_image_subset_line_words, shifted, shifted_fails⟩
+  sensitivity := by
+    constructor
+    · intro role
+      exact ⟨shifted, fun other distinct => (distinct (Subsingleton.elim other role)).elim,
+        rfl, shifted_fails⟩
+    · intro anchor
+      exact nomatch anchor
+  dependence := by
+    intro role
+    let centerRule : Bool → Bool → Bool → Bool := fun _ center _ => center
+    refine ⟨⟨Bool, centerRule, 0⟩, (fun _ => false), (fun _ => true), ?_⟩
+    intro equal
+    have contradiction : false = true := congrFun equal 0
+    cases contradiction
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@ring_image_subset_line_words) (Realization signature) Unit Unit where
+  unitName := .str
+    `D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage.ring_image_subset_line_words
+    "__information_unit"
+  realizationName := `Reg.D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage.RingInclusion.family
+  realizationSource := none
+  generated := false
+  catalog := Lean.Name.anonymous
+  localNames := false
+  bundleNonempty := .absent
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  familyRecord := none
+  options := #[]
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  readout := some (realize signature (fun _ p row => ringStep p.2.1 row) (fun e => nomatch e))
+  sourceSelection := some {
+    owner := `D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+
+end RingInclusion
+
+namespace LineInterior
+
+private abbrev signature : Signature where
+  Params := ImageParameters
+  State p := Int → p.1
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := Fin p.2.2 → p.1
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actual : Realization signature :=
+  realize signature (fun _ p source => lineWord p.2.1 source) (fun e => nomatch e)
+
+private def shifted : Realization signature :=
+  realize signature (fun _ _ source _ => source 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ {Alphabet : Type} (rule : Alphabet → Alphabet → Alphabet → Alphabet) (n : Nat),
+    Set.range (r.readout () ⟨Alphabet, rule, n⟩) =
+      interior (n := n) '' Set.range (ringStep rule (n := n + 1))
+
+private theorem shifted_fails : ¬ arena.Law shifted := by
+  intro law
+  let zeroRule : Bool → Bool → Bool → Bool := fun _ _ _ => false
+  let word : Fin 1 → Bool := fun _ => true
+  have inLine : word ∈ Set.range (shifted.readout () ⟨Bool, zeroRule, 1⟩) :=
+    ⟨fun _ => true, rfl⟩
+  have equality := law zeroRule 1
+  change Set.range (shifted.readout () ⟨Bool, zeroRule, 1⟩) =
+    interior (n := 1) '' Set.range (ringStep zeroRule (n := 2)) at equality
+  rw [equality] at inLine
+  obtain ⟨_, ⟨source, rfl⟩, h⟩ := inLine
+  have contradiction : false = true := congrFun h 0
+  cases contradiction
+
+def family : Registration arena (type_of% @line_words_eq_ring_interior) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@line_words_eq_ring_interior, shifted, shifted_fails⟩
+  sensitivity := by
+    constructor
+    · intro role
+      exact ⟨shifted, fun other distinct => (distinct (Subsingleton.elim other role)).elim,
+        rfl, shifted_fails⟩
+    · intro anchor
+      exact nomatch anchor
+  dependence := by
+    intro role
+    let centerRule : Bool → Bool → Bool → Bool := fun _ center _ => center
+    refine ⟨⟨Bool, centerRule, 1⟩, (fun _ => false), (fun _ => true), ?_⟩
+    intro equal
+    have contradiction : false = true := congrFun equal 0
+    cases contradiction
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@line_words_eq_ring_interior) (Realization signature) Unit Unit where
+  unitName := .str
+    `D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage.line_words_eq_ring_interior
+    "__information_unit"
+  realizationName := `Reg.D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage.LineInterior.family
+  realizationSource := none
+  generated := false
+  catalog := Lean.Name.anonymous
+  localNames := false
+  bundleNonempty := .absent
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  familyRecord := none
+  options := #[]
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  readout := some (realize signature (fun _ p source => lineWord p.2.1 source) (fun e => nomatch e))
+  sourceSelection := some {
+    owner := `D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+
+end LineInterior
 
 end Reg.D5.S3.StatisticalMechanics.CellularAutomata.PeriodicImageLanguage
