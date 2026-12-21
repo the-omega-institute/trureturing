@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/RelabelChecker
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/RelabelChecker
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.covers7; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.covers7
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives
    digest: Checked permutation witnesses extend coverage of the strict upper-triangle codes by one vertex. -/
 
 module

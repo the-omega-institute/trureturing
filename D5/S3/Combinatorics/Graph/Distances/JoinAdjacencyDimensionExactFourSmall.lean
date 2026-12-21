@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.E4_small; instance=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.card_le_seven_of_generator; result=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.E4_small
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BudgetSeven.E4_eq; instance=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.card_le_seven_of_generator
    digest: Finite mask bounds and tight-pair witnesses determine the feasible domain and budgets five and six. -/
 
 module
@@ -201,27 +201,6 @@ private theorem one_mem_excessValues {s : ℕ} (hs : 5 ≤ s) : (1 : ℕ∞) ∈
   · exact (adim_of_pairs _ hjoin [(some 0, some 1), (some 0, some 2), (none, some 0)]
       (by decide +kernel)).trans (by decide)
 
-set_option maxRecDepth 16384 in
-private theorem two_mem_excessValues_six : (2 : ℕ∞) ∈ ExcessValues 6 := by
-  have hbase : Generator witnessSix 4 (first 7 6) := by decide +kernel
-  have hjoin : Generator (joinOne witnessSix) 4 Finset.univ := by decide +kernel
-  refine excess_mem_of_dimensions (t := 6) (u := 8) witnessSix ⟨Finset.univ, hjoin⟩ ?_ ?_ le_rfl
-  · exact (adim_of_pairs witnessSix hbase [(0, 1), (0, 2)]
-      (by decide +kernel)).trans (by decide)
-  · exact (adim_of_pairs _ hjoin [(some 0, some 1), (some 0, some 2), (none, some 3)]
-      (by decide +kernel)).trans (by decide)
-
-set_option maxRecDepth 16384 in
-/-- The order-nine witness realizes excess three at budget seven. -/
-theorem three_mem_excessValues_seven : (3 : ℕ∞) ∈ ExcessValues 7 := by
-  have hbase : Generator witnessSeven 4 (first 9 7) := by decide +kernel
-  have hjoin : Generator (joinOne witnessSeven) 4 Finset.univ := by decide +kernel
-  refine excess_mem_of_dimensions (t := 7) (u := 10) witnessSeven ⟨Finset.univ, hjoin⟩ ?_ ?_ le_rfl
-  · exact (adim_of_pairs witnessSeven hbase [(2, 3), (3, 4)]
-      (by decide +kernel)).trans (by decide)
-  · exact (adim_of_pairs _ hjoin [(some 2, some 3), (some 3, some 4), (none, some 7), (none, some 8)]
-      (by decide +kernel)).trans (by decide)
-
 /-- Remark 7.4 has a feasible nonempty graph exactly at budgets of at least five. -/
 theorem excessValues_nonempty_iff {s : ℕ} : (ExcessValues s).Nonempty ↔ 5 ≤ s := by
   constructor
@@ -233,6 +212,7 @@ theorem excessValues_nonempty_iff {s : ℕ} : (ExcessValues s).Nonempty ↔ 5 �
   · intro hs
     exact ⟨1, one_mem_excessValues hs⟩
 
+set_option maxRecDepth 16384 in
 /-- The feasible maximum at budgets five and six is attained. -/
 theorem excessValues_isGreatest_small {s : ℕ} (hlo : 5 ≤ s) (hhi : s ≤ 6) :
     IsGreatest (ExcessValues s) ((s - 4 : ℕ) : ℕ∞) := by
@@ -240,7 +220,13 @@ theorem excessValues_isGreatest_small {s : ℕ} (hlo : 5 ≤ s) (hhi : s ≤ 6) 
   · have hs : s = 5 ∨ s = 6 := by omega
     rcases hs with rfl | rfl
     · exact one_mem_excessValues le_rfl
-    · exact two_mem_excessValues_six
+    · have hbase : Generator witnessSix 4 (first 7 6) := by decide +kernel
+      have hjoin : Generator (joinOne witnessSix) 4 Finset.univ := by decide +kernel
+      refine excess_mem_of_dimensions (t := 6) (u := 8) witnessSix ⟨Finset.univ, hjoin⟩ ?_ ?_ le_rfl
+      · exact (adim_of_pairs witnessSix hbase [(0, 1), (0, 2)]
+          (by decide +kernel)).trans (by decide)
+      · exact (adim_of_pairs _ hjoin [(some 0, some 1), (some 0, some 2), (none, some 3)]
+          (by decide +kernel)).trans (by decide)
   · rintro _ ⟨V, _, _, _, H, _, hf, hb, rfl⟩
     let := Fintype.ofFinite V
     exact small_budget_upper H hhi hf hb

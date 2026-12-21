@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenRelabel
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenRelabel
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_deletion; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_deletion
    digest: A basis-first labeling identifies a graph of order ten with its checked extension. -/
 
 module

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourUniform
+   generality: G
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
+   mirror-E: none(waiver:proof-only)
+   anchors: []
+   utility: kind=none
+   digest: The uniform repair bound is attained for every budget at least eight by the row graph family. -/
+
 module
 
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionExactFour

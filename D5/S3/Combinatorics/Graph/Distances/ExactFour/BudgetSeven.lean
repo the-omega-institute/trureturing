@@ -11,6 +11,7 @@ module
 public import D5.S3.Combinatorics.Graph.Distances.ExactFour.Certificates
 public import D5.S3.Combinatorics.Graph.Distances.ExactFour.OrderTenRelabel
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionExactFourSmall
+import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionExactFourSmall
 import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 
 @[expose] public section
@@ -41,12 +42,10 @@ private theorem budget_seven_upper {V : Type*} [Fintype V] [Nonempty V] [Decidab
     · have := card_le_seven_of_generator H hS h6
       omega
     have h7 : S.card = 7 := by omega
-    have hbound := card_outside_lt_of_check (k := 4) H h7 (fun code hc =>
-      checkRange_sound Census.seven_full_range (Nat.zero_le code)
-        (by simpa only [Nat.zero_add] using hc)) hS
+    have hbound := Census.card_outside_lt_four H h7 hS
     by_cases h10 : Fintype.card V = 10
     · obtain ⟨v, hv⟩ :=
-        orderTen_deletion_of_check Census.orderTen_full_range H h10 hfull h7 hS
+        Census.orderTen_deletion H h10 hfull h7 hS
       have hle := adim_le_card (joinOne H) hv
       rw [hjoin, Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ,
         Fintype.card_option, h10] at hle
@@ -56,12 +55,20 @@ private theorem budget_seven_upper {V : Type*} [Fintype V] [Nonempty V] [Decidab
   rw [hjoin, hdim, ← ENat.natCast_sub]
   exact_mod_cast (show U.card - S.card ≤ 3 by omega)
 
+set_option maxRecDepth 16384 in
 /-- The budget-seven excess three is attained and bounds every feasible excess. -/
 theorem excessValues_isGreatest_seven : IsGreatest (ExcessValues 7) 3 := by
-  refine ⟨three_mem_excessValues_seven, ?_⟩
-  rintro _ ⟨V, _, _, _, H, _, hf, hb, rfl⟩
-  let := Fintype.ofFinite V
-  exact budget_seven_upper H hf hb
+  constructor
+  · have hbase : Generator witnessSeven 4 (first 9 7) := by decide +kernel
+    have hjoin : Generator (joinOne witnessSeven) 4 Finset.univ := by decide +kernel
+    refine excess_mem_of_dimensions (t := 7) (u := 10) witnessSeven ⟨Finset.univ, hjoin⟩ ?_ ?_ le_rfl
+    · exact (adim_of_pairs witnessSeven hbase [(2, 3), (3, 4)]
+        (by decide +kernel)).trans (by decide)
+    · exact (adim_of_pairs _ hjoin [(some 2, some 3), (some 3, some 4), (none, some 7), (none, some 8)]
+        (by decide +kernel)).trans (by decide)
+  · rintro _ ⟨V, _, _, _, H, _, hf, hb, rfl⟩
+    let := Fintype.ofFinite V
+    exact budget_seven_upper H hf hb
 
 /-- The supremum of feasible excesses at budget seven is three. -/
 theorem E4_seven : E4 7 = 3 :=

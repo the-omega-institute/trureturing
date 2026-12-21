@@ -11,6 +11,8 @@ module
 public import D5.S3.Combinatorics.Graph.Distances.ExactFour.BudgetSeven
 import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 
+/-! # Exact four-adjacency excess and attainment -/
+
 @[expose] public section
 
 set_option autoImplicit false
@@ -45,7 +47,7 @@ private theorem attains_iff_mem_excessValues {s d : ℕ} :
     have hle : adim G 4 ≤ adim (joinOne G) 4 := by
       rw [hu]
       exact (adim_le_card G (generator_of_join G hU)).trans
-        (ENat.natCast_le_natCast.mpr Finset.card_eraseNone_le)
+        (ENat.natCast_le_natCast.mpr (Finset.card_eraseNone_le U))
     calc
       adim (joinOne G) 4 = (adim (joinOne G) 4 - adim G 4) + adim G 4 :=
         (tsub_add_cancel_of_le hle).symm

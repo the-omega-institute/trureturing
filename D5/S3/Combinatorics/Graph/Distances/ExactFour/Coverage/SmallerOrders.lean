@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/SmallerOrders
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/SmallerOrders
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.covers7; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/SmallerOrders.covers6
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/SmallerOrders.covers_succ_of_six
    digest: The augmentation certificates cover every basis code through order six. -/
 
 module
@@ -397,44 +397,51 @@ private theorem coverStep6_2 (low : Nat) (hm : low ∈ starts6_2)
   subst c
   exact checkGroup_sound (List.all_eq_true.mp hcheck (low, ws) hw) hh
 
-private theorem covers2 : Covers 2 tree2.codes := by
-  apply covers_succ covers_one
-  intro low h high hh
-  have partition : [0] = starts2_0 := by decide +kernel
-  rw [partition] at h
-  exact coverStep2_0 low h high hh
+/-- Extend the six-vertex census to any target tree covering its augmentations. -/
+theorem covers_succ_of_six {targets : CodeTree}
+    (step : ∀ low ∈ tree6.codes, ∀ high < 2 ^ 6,
+      ∃ target ∈ targets.codes, target < 2 ^ edgeCount 7 ∧
+        Relabels 7 (extensionCode 6 low high) target) :
+    Covers 7 targets.codes := by
+  have covers2 : Covers 2 tree2.codes := by
+    apply covers_succ covers_one
+    intro low h high hh
+    have partition : [0] = starts2_0 := by decide +kernel
+    rw [partition] at h
+    exact coverStep2_0 low h high hh
 
-private theorem covers3 : Covers 3 tree3.codes := by
-  apply covers_succ covers2
-  intro low h high hh
-  have partition : tree2.codes = starts3_0 := by decide +kernel
-  rw [partition] at h
-  exact coverStep3_0 low h high hh
+  have covers3 : Covers 3 tree3.codes := by
+    apply covers_succ covers2
+    intro low h high hh
+    have partition : tree2.codes = starts3_0 := by decide +kernel
+    rw [partition] at h
+    exact coverStep3_0 low h high hh
 
-private theorem covers4 : Covers 4 tree4.codes := by
-  apply covers_succ covers3
-  intro low h high hh
-  have partition : tree3.codes = starts4_0 := by decide +kernel
-  rw [partition] at h
-  exact coverStep4_0 low h high hh
+  have covers4 : Covers 4 tree4.codes := by
+    apply covers_succ covers3
+    intro low h high hh
+    have partition : tree3.codes = starts4_0 := by decide +kernel
+    rw [partition] at h
+    exact coverStep4_0 low h high hh
 
-private theorem covers5 : Covers 5 tree5.codes := by
-  apply covers_succ covers4
-  intro low h high hh
-  have partition : tree4.codes = starts5_0 := by decide +kernel
-  rw [partition] at h
-  exact coverStep5_0 low h high hh
+  have covers5 : Covers 5 tree5.codes := by
+    apply covers_succ covers4
+    intro low h high hh
+    have partition : tree4.codes = starts5_0 := by decide +kernel
+    rw [partition] at h
+    exact coverStep5_0 low h high hh
 
-theorem covers6 : Covers 6 tree6.codes := by
-  apply covers_succ covers5
-  intro low h high hh
-  have partition : tree5.codes = starts6_0 ++ (starts6_1 ++ (starts6_2)) := by decide +kernel
-  rw [partition] at h
-  simp only [List.mem_append] at h
-  rcases h with h | h | h
-  · exact coverStep6_0 low h high hh
-  · exact coverStep6_1 low h high hh
-  · exact coverStep6_2 low h high hh
+  have covers6 : Covers 6 tree6.codes := by
+    apply covers_succ covers5
+    intro low h high hh
+    have partition : tree5.codes = starts6_0 ++ (starts6_1 ++ (starts6_2)) := by decide +kernel
+    rw [partition] at h
+    simp only [List.mem_append] at h
+    rcases h with h | h | h
+    · exact coverStep6_0 low h high hh
+    · exact coverStep6_1 low h high hh
+    · exact coverStep6_2 low h high hh
+  exact covers_succ covers6 step
 
 
 end D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension.ExactFour.Census

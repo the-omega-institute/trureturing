@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Extensions0
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Extensions0
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.covers7; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Extensions0.coversExtensions0
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BasisCoverage.transfer_representatives; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Extensions0.coversExtensions0
    digest: Permutation witnesses verify a block of order-seven augmentations. -/
 
 module

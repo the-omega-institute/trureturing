@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenChecker
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenChecker
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenRelabel.orderTen_deletion_of_check; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenCertificate.orderTen_full_range
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/OrderTenRelabel.orderTen_deletion_of_check; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_deletion
    digest: A basis, three outside masks and three outside edges determine the distinguishing masks in the join. -/
 
 module

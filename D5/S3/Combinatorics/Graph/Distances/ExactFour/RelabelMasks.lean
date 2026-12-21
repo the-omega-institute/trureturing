@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/RelabelMasks
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/RelabelMasks
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_deletion; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_deletion
    digest: Relabeling preserves mask weights, pairwise separation and the availability of a safe deletion. -/
 
 module

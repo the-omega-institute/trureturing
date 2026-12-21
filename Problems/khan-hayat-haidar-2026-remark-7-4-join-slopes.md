@@ -44,7 +44,7 @@ A feasible graph with $2u>3s+4$ at $k=4$ or $3u>4s+12$ at $k=5$, where $s$ and $
 
 - **Proved.** The constants can be taken as $d_4=2$ and $d_5=4$ by `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.adim_join_scaled`.
 - **Proved.** The stronger size bound $u\le s+\max(4,1+\lfloor s/2\rfloor)$ at $k=4$ gives the uniform additive four bound through order eleven. [Least-order question](./khan-hayat-haidar-2026-remark-7-4-least-counterexample-order.md)
-- **Open here.** The exact function $E_4(s)$ and the optimal uniform intercepts remain undetermined by these bounds.
+- **Proved.** For the feasible domain $s\ge5$, the exact excess is $s-4$ through budget seven and $1+\lfloor s/2\rfloor$ from budget eight. Consequently the optimal intercept at slope $3/2$ is $d_4=1$. The optimal $d_5$ and exact $E_5(s)$ remain open here. [Exact four-adjacency excess](./khan-hayat-haidar-2026-remark-7-4-exact-four-excess.md)
 
 ## ASSUMED-UNVERIFIED
 

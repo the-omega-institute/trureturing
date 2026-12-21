@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourMasks
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourMasks
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourChecker.generator_excluded_by_check; instance=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.card_le_seven_of_generator

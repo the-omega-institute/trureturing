@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Trees
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/Coverage/Trees
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
    utility: kind=none

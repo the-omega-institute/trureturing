@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/ExactFour/Certificates
+   mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BudgetSeven.excessValues_isGreatest_seven; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_full_range
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/ExactFour/BudgetSeven.excessValues_isGreatest_seven; instance=D5/S3/Combinatorics/Graph/Distances/ExactFour/Certificates.orderTen_deletion
    digest: Kernel-checked representative certificates bound the outside set and verify deletion at order ten. -/
 
 module
@@ -11,6 +11,9 @@ module
 public import D5.S3.Combinatorics.Graph.Distances.ExactFour.BasisCoverage
 public import D5.S3.Combinatorics.Graph.Distances.ExactFour.RelabelMasks
 public import Mathlib.Data.Fin.Tuple.Sort
+public import D5.S3.Combinatorics.Graph.Distances.ExactFour.OrderTenRelabel
+
+/-! # Representative certificates and graph-level soundness -/
 
 @[expose] public section
 
@@ -341,9 +344,11 @@ private theorem checkedRepresentatives (code : Nat) (h : code ∈ tree7.codes) :
 /-- The original outside-mask predicate holds for the entire labeled code space. -/
 private theorem seven_range (code : Nat) (hc : code < 2 ^ edgeCount 7) :
     violatesOutsideBound 7 4 code = false := by
-  obtain ⟨rep, hrep, hrange, p, hp⟩ := covers7 code hc
+  apply transfer_representatives (fun c => violatesOutsideBound 7 4 c = false)
+    (fun rep hrep => (checkedRepresentatives rep hrep).1) _ code hc
+  intro code rep hc hrange hrel hsafe
+  obtain ⟨p, hp⟩ := hrel
   have hrows := codedRows_eq_pullRows hc hrange hp
-  have hsafe := (checkedRepresentatives rep hrep).1
   change (basisOK (codedRows 7 rep) &&
     hasSeparated 4 (admissibleMasks (codedRows 7 rep))) = false at hsafe
   change (basisOK (codedRows 7 code) &&
@@ -358,16 +363,22 @@ private theorem seven_range (code : Nat) (hc : code < 2 ^ edgeCount 7) :
       rw [(basisOK_iff _).mpr hbc, hm'] at hsafe
       contradiction
 
-/-- The outside-mask bound holds over the entire labeled basis code space. -/
-theorem seven_full_range : checkRange 7 4 0 (2 ^ edgeCount 7) = true := by
-  unfold checkRange
-  apply List.all_eq_true.mpr
-  intro code hm
-  have hc : code < 2 ^ edgeCount 7 := by
-    obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hm
-    simpa using hi
-  rw [seven_range code hc]
-  rfl
+/-- A seven-element four-generator allows at most three outside vertices. -/
+theorem card_outside_lt_four {V : Type*} [Fintype V] [DecidableEq V]
+    (H : SimpleGraph V) [DecidableRel H.Adj] {S : Finset V}
+    (hcard : S.card = 7) (hS : Generator H 4 S) : Fintype.card V - 7 < 4 := by
+  have seven_full_range : checkRange 7 4 0 (2 ^ edgeCount 7) = true := by
+    unfold checkRange
+    apply List.all_eq_true.mpr
+    intro code hm
+    have hc : code < 2 ^ edgeCount 7 := by
+      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hm
+      simpa using hi
+    rw [seven_range code hc]
+    rfl
+  exact card_outside_lt_of_check H hcard (fun code hc =>
+    checkRange_sound seven_full_range (Nat.zero_le code)
+      (by simpa only [Nat.zero_add] using hc)) hS
 
 
 private theorem fullRows_basis_basis (A : Fin 7 → Mask 7) (B : Fin 3 → Mask 7)
@@ -502,44 +513,59 @@ private theorem deletionOK_of_compatible_basis {code : Nat} (hc : code < 2 ^ edg
     (hd : ∀ i : Fin 3, (C i).getLsbD i = false)
     (hs : ∀ i j : Fin 3, (C i).getLsbD j = (C j).getLsbD i) :
     deletionOK (fullRows (codedRows 7 code) B C) = true := by
-  obtain ⟨rep, hrep, hrange, p, hp⟩ := covers7 code hc
-  have hrows := codedRows_eq_pullRows hc hrange hp
-  let A' := codedRows 7 rep
-  let B' : Fin 3 → Mask 7 := fun i => pullMask p (B i)
-  have hcompat : basisCompatible A' := by
-    rw [show A' = _ from hrows]
-    exact basisCompatible_pullRows p _ hbasis
-  have hcheck := (checkedRepresentatives rep hrep).2
-  change (!basisOK A' || (outsideTriples A').all (checkExtension A')) = true at hcheck
-  rw [(basisOK_iff _).mpr hcompat, Bool.not_true, Bool.false_or] at hcheck
-  have hmem (i : Fin 3) : maskCompatible A' (B' i) := by
-    rw [show A' = _ from hrows]
-    exact maskCompatible_pullMask p _ _ (hb i)
-  have hsep' (i j : Fin 3) (hij : i ≠ j) : separated (B' i) (B' j) :=
-    separated_pullMask p _ _ (hsep i j hij)
-  have hok := lift_basis_certificate (List.all_eq_true.mp hcheck) B' C hmem hsep' hd hs
-  have hback := deletionOK_pullRows (blockPerm p.symm (.refl (Fin 3))) _ hok
-  have hR :
-      pullRows (blockPerm p.symm (.refl (Fin 3))) (fullRows A' B' C) =
-        fullRows (codedRows 7 code) B C := by
-    rw [← fullRows_pull]
-    congr 1
-    · funext i
-      apply pullMask_eq_of_bits
-      intro j
-      rw [pullRows_bit, show A' = _ from hrows, pullRows_bit,
-        Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    · funext i
-      apply pullMask_eq_of_bits
-      intro j
-      rw [pullMask_bit]
-      change (pullMask p (B i)).getLsbD (p.symm j) = _
-      rw [pullMask_bit, Equiv.apply_symm_apply]
-    · funext i
-      apply pullMask_eq_of_bits
-      intro j
-      rw [pullRows_bit, Equiv.refl_apply, Equiv.refl_apply]
-  exact hR ▸ hback
+  let P (c : Nat) : Prop :=
+    ∀ (B : Fin 3 → Mask 7) (C : Fin 3 → Mask 3),
+      basisCompatible (codedRows 7 c) →
+      (∀ i, maskCompatible (codedRows 7 c) (B i)) →
+      (∀ i j, i ≠ j → separated (B i) (B j)) →
+      (∀ i : Fin 3, (C i).getLsbD i = false) →
+      (∀ i j : Fin 3, (C i).getLsbD j = (C j).getLsbD i) →
+      deletionOK (fullRows (codedRows 7 c) B C) = true
+  have hP : P code := by
+    apply transfer_representatives P _ _ code hc
+    · intro rep hrep B C hbasis hb hsep hd hs
+      have hcheck := (checkedRepresentatives rep hrep).2
+      change (!basisOK (codedRows 7 rep) ||
+        (outsideTriples (codedRows 7 rep)).all (checkExtension (codedRows 7 rep))) = true at hcheck
+      rw [(basisOK_iff _).mpr hbasis, Bool.not_true, Bool.false_or] at hcheck
+      exact lift_basis_certificate (List.all_eq_true.mp hcheck) B C hb hsep hd hs
+    · intro code rep hc hrange hrel hrep B C hbasis hb hsep hd hs
+      obtain ⟨p, hp⟩ := hrel
+      have hrows := codedRows_eq_pullRows hc hrange hp
+      let A' := codedRows 7 rep
+      let B' : Fin 3 → Mask 7 := fun i => pullMask p (B i)
+      have hcompat : basisCompatible A' := by
+        rw [show A' = _ from hrows]
+        exact basisCompatible_pullRows p _ hbasis
+      have hmem (i : Fin 3) : maskCompatible A' (B' i) := by
+        rw [show A' = _ from hrows]
+        exact maskCompatible_pullMask p _ _ (hb i)
+      have hsep' (i j : Fin 3) (hij : i ≠ j) : separated (B' i) (B' j) :=
+        separated_pullMask p _ _ (hsep i j hij)
+      have hok := hrep B' C hcompat hmem hsep' hd hs
+      have hback := deletionOK_pullRows (blockPerm p.symm (.refl (Fin 3))) _ hok
+      have hR :
+          pullRows (blockPerm p.symm (.refl (Fin 3))) (fullRows A' B' C) =
+            fullRows (codedRows 7 code) B C := by
+        rw [← fullRows_pull]
+        congr 1
+        · funext i
+          apply pullMask_eq_of_bits
+          intro j
+          rw [pullRows_bit, show A' = _ from hrows, pullRows_bit,
+            Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+        · funext i
+          apply pullMask_eq_of_bits
+          intro j
+          rw [pullMask_bit]
+          change (pullMask p (B i)).getLsbD (p.symm j) = _
+          rw [pullMask_bit, Equiv.apply_symm_apply]
+        · funext i
+          apply pullMask_eq_of_bits
+          intro j
+          rw [pullRows_bit, Equiv.refl_apply, Equiv.refl_apply]
+      exact hR ▸ hback
+  exact hP B C hbasis hb hsep hd hs
 
 private theorem triple_masks_compatible {A : Fin 7 → Mask 7}
     {triple : Mask 7 × Mask 7 × Mask 7} (h : triple ∈ outsideTriples A) :
@@ -593,22 +619,29 @@ private theorem orderTen_extension {code : Nat} (hc : code < 2 ^ edgeCount 7)
     · rfl
     · simp [h, not_lt_of_ge h.le]
 
-/-- Complete statement in the original range-check interface. -/
-theorem orderTen_full_range : checkOrderTenRange 0 (2 ^ edgeCount 7) = true := by
-  unfold checkOrderTenRange
-  apply List.all_eq_true.mpr
-  intro code hm
-  have hc : code < 2 ^ edgeCount 7 := by
-    obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hm
-    simpa using hi
-  let A := codedRows 7 code
-  change (!basisOK A || (outsideTriples A).all (checkExtension A)) = true
-  cases h : basisOK A
-  · rfl
-  · rw [Bool.not_true, Bool.false_or]
+/-- The checked order-ten census gives an actual safe deletion in every eligible join
+with a seven-element generator. -/
+theorem orderTen_deletion {V : Type*} [Fintype V] [DecidableEq V]
+    (H : SimpleGraph V) [DecidableRel H.Adj]
+    (hcard : Fintype.card V = 10) (hf : Generator (joinOne H) 4 Finset.univ)
+    {S : Finset V} (hScard : S.card = 7) (hS : Generator H 4 S) :
+    ∃ v : Option V, Generator (joinOne H) 4 (Finset.univ.erase v) := by
+  have orderTen_full_range : checkOrderTenRange 0 (2 ^ edgeCount 7) = true := by
+    unfold checkOrderTenRange
     apply List.all_eq_true.mpr
-    intro triple ht
-    exact orderTen_extension hc ((basisOK_iff A).mp h) ht
+    intro code hm
+    have hc : code < 2 ^ edgeCount 7 := by
+      obtain ⟨i, hi, rfl⟩ := List.mem_range'.mp hm
+      simpa using hi
+    let A := codedRows 7 code
+    change (!basisOK A || (outsideTriples A).all (checkExtension A)) = true
+    cases h : basisOK A
+    · rfl
+    · rw [Bool.not_true, Bool.false_or]
+      apply List.all_eq_true.mpr
+      intro triple ht
+      exact orderTen_extension hc ((basisOK_iff A).mp h) ht
+  exact orderTen_deletion_of_check orderTen_full_range H hcard hf hScard hS
 
 
 end D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension.ExactFour.Census
