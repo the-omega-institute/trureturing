@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/TothmereszActivitySeries
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/TothmereszActivitySeries
+   mirror-E: none(waiver:unbounded-symbolic-activity-series)
+   anchors: [mathlib/module/Mathlib.Algebra.MvPolynomial.Funext, mathlib/module/Mathlib.Analysis.SpecificLimits.Basic]
+   utility: none
+   digest: Nearest activity interval partitions of equal-total integer families give the same two-variable activity polynomial. -/
+
 module
 
 import Mathlib.Algebra.MvPolynomial.CommRing

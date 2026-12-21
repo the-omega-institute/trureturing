@@ -12,6 +12,12 @@ internal sealed class TothmereszActivitySeriesDocument : IScribeDocumentDefiniti
         "Nearest activity interval partitions of the same constant-total family give equal integer polynomials.",
         H("Activity polynomials from nearest lattice partitions"),
         Blocks(
+            Paragraph(Text("Tóthmérész's journal Theorem 15 compares activity polynomials through "
+                + "a Crapo partition. Theorem 32 and Corollary 33 apply that comparison to emerald "
+                + "embedding activities. Here the series comparison takes two nearest activity "
+                + "partitions of the same finite family as inputs. For the violet current-edge "
+                + "order in Conjecture 55 (arXiv v2 Conjecture 5.2), the required geometric input is "
+                + "the partition determined by the violet Jaeger tours.")),
             DescribeResult("activity-coordinate-sum", "tsum_coordinate", "The one-coordinate series",
                 "A positive displacement contributes a power of u and a negative displacement "
                 + "contributes a power of v indexed by its magnitude. The center contributes one. "
