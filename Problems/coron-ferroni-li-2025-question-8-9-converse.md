@@ -5,7 +5,7 @@ doi: null
 url: https://arxiv.org/abs/2511.13819v2
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Poset/UMEL/DualUMELRefutation.result
+  - D5/S3/Combinatorics/WeightedLGV/Signed
 ---
 
 # Coron–Ferroni–Li Question 8.9, converse implication

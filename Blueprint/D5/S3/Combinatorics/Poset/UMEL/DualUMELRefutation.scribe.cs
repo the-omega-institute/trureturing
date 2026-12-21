@@ -20,7 +20,7 @@ internal sealed class DualUMELRefutationDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Question),
                 Blocks(Paragraph(Text(
-                    "The claim quantifies over finite bounded graded posets. If P admits an EL cover labeling and is a TN-poset, the claim asserts that its order dual admits a UMEL cover labeling. Each labeling may use an arbitrary linearly ordered label set."))),
+                    "The closed Lean claim quantifies over finite bounded graded posets with carriers and linearly ordered label types in Type 0. If P admits an EL cover labeling and is a TN-poset, the claim asserts that its order dual admits a UMEL cover labeling. Finite carriers and the finitely many used cover labels admit renumberings preserving order and equality. The obstruction proof also excludes label types in arbitrary universes."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("dual-umel-refutation"),
                 DeclarationHandle.Create(Module + ".result"),

@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Poset/UMEL/DualUMELRefutation.claim`
 
 *Commentary.*
 
-The claim quantifies over finite bounded graded posets. If P admits an EL cover labeling and is a TN-poset, the claim asserts that its order dual admits a UMEL cover labeling. Each labeling may use an arbitrary linearly ordered label set.
+The closed Lean claim quantifies over finite bounded graded posets with carriers and linearly ordered label types in Type 0. If P admits an EL cover labeling and is a TN-poset, the claim asserts that its order dual admits a UMEL cover labeling. Finite carriers and the finitely many used cover labels admit renumberings preserving order and equality. The obstruction proof also excludes label types in arbitrary universes.
 
 **Theorem 1.2 (The dual of Al Aithan’s Figure 12 gives a counterexample).**
 
