@@ -345,13 +345,6 @@ theorem exists_basis {k : ℕ} (h : ∃ S, Generator H k S) :
   rw [hs]
   exact Nat.find_min' hex (show P T.card from ⟨T, hT, rfl⟩)
 
-/-- Infeasibility is represented by the top extended natural. -/
-theorem adim_eq_top_of_infeasible {k : ℕ} (h : ¬ ∃ S, Generator H k S) :
-    adim H k = ⊤ := by
-  have : IsEmpty { S : Finset V // Generator H k S } :=
-    ⟨fun S => h ⟨S.val, S.property⟩⟩
-  exact iInf_of_empty _
-
 private theorem adim_eq_zero_of_isEmpty [IsEmpty V] (k : ℕ) : adim H k = 0 := by
   simpa only [Finset.card_empty, Nat.cast_zero] using
     adim_eq_card H (S := ∅) (k := k) (fun x => isEmptyElim x) (by simp)
@@ -499,7 +492,7 @@ private theorem exists_outside_repair [Fintype V] {S : Finset V} {x : V} {m : �
   exact ⟨W, hW, by omega⟩
 
 /-- Repair a 5-generator by charging disjoint size-three sets and repairing one smaller set. -/
-theorem repair_five [Finite V] [Nonempty V] {S : Finset V} (hS : Generator H 5 S)
+theorem repair_five [Finite V] {S : Finset V} (hS : Generator H 5 S)
     (h : ∃ T, Generator (joinOne H) 5 T) :
     ∃ T, Generator (joinOne H) 5 T ∧ 3 * T.card ≤ 4 * S.card + 12 := by
   classical
@@ -592,6 +585,7 @@ theorem repair_five [Finite V] [Nonempty V] {S : Finset V} (hS : Generator H 5 S
             have hu := Finset.card_union_le (outside H S x) (outside H S y)
             omega
           rw [hCempty, Finset.card_empty] at hRcard
+          letI : Nonempty V := ⟨x⟩
           have hs := basis_card_ge_of_nonempty H (k := 5) (by decide) hS h
           omega
     · exact ⟨∅, fun x hx => (hsmall ⟨x, hx⟩).elim, by simp; omega⟩

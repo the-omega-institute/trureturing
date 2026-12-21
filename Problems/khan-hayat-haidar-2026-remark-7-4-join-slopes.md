@@ -12,11 +12,11 @@ motivation_gids:
 
 ## Problem
 
-For each $k\in\{4,5\}$, is there a constant $d_k$ such that every finite simple graph $H$ whose join has a $k$-adjacency generator satisfies
+For each $k\in\{4,5\}$, is there a constant $d_k$ such that every finite simple graph $H$ of positive order whose join has a $k$-adjacency generator satisfies
 \[
 \operatorname{adim}_k(K_1+H)\le \frac{k-1}{k-2}\operatorname{adim}_k(H)+d_k?
 \]
-Adjacency distance takes values $0,1,2$ at equality, adjacency and nonadjacency. The paper allows disconnected graphs of positive order. The formal bounds also cover empty $H$, where both dimensions are zero. [Remark 7.4](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem4) · [Literature note](../Library/GraphMetrics/khanhayathaidar2026adjacencyjoins.md)
+Adjacency distance is $0$ for equal vertices, $1$ for adjacent vertices, and $2$ for distinct nonadjacent vertices. The paper allows disconnected graphs. The formal bounds extend to empty $H$, where both dimensions are zero. [Remark 7.4](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem4) · [Literature note](../Library/GraphMetrics/khanhayathaidar2026adjacencyjoins.md)
 
 ## Motivation
 

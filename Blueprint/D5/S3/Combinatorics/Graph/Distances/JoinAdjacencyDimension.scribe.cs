@@ -19,7 +19,7 @@ internal sealed class JoinAdjacencyDimensionDocument : IScribeDocumentDefinition
         H("Adjacency dimension under a single-vertex join"),
         Blocks(
             Definition("adjDistance", "adjacency-distance", "Adjacency distance",
-                "The distance from z to x is zero at equality, one at adjacency, and two otherwise."),
+                "Adjacency distance is zero for equal vertices, one for adjacent vertices, and two for distinct nonadjacent vertices."),
             Definition("distinguishers", "adjacency-distinguishers", "Distinguishers in a finite set",
                 "Filter a finite set S to the vertices with different adjacency distances to x and y."),
             Definition("Generator", "adjacency-generator", "Adjacency generator",
@@ -40,13 +40,11 @@ internal sealed class JoinAdjacencyDimensionDocument : IScribeDocumentDefinition
                 "A k-adjacency generator whose cardinality is at most that of every k-adjacency generator realizes the dimension."),
             Result("exists_basis", "adjacency-dimension-attained", "Attainment",
                 "If a k-adjacency generator exists, some generator realizes the dimension."),
-            Result("adim_eq_top_of_infeasible", "adjacency-dimension-infeasible", "Infeasibility",
-                "If no k-adjacency generator exists, the dimension is the top extended natural."),
             Result("repair_four", "join-adjacency-four-repair", "Repair at k = 4",
                 "For a 4-generator S of a finite simple graph H with feasible join, there is a 4-generator T of the join with |T| ≤ |S| + max(4, 1 + ⌊|S|/2⌋).",
                 "Old-pair distinguishers lie in Aₓ ∪ Aᵧ. If two distinct vertices have |Aₓ| and |Aᵧ| at most two, their sets have size two and are disjoint. With at least two deficiencies, the disjoint sets pay for adding one old vertex per deficiency. A lone deficient vertex costs at most three old vertices. Then add the universal vertex."),
             Result("repair_five", "join-adjacency-five-repair", "Repair at k = 5",
-                "For a 5-generator S of a nonempty finite simple graph H with feasible join, there is a 5-generator T of the join with 3|T| ≤ 4|S| + 12.",
+                "For a 5-generator S of a finite simple graph H with feasible join, there is a 5-generator T of the join with 3|T| ≤ 4|S| + 12.",
                 "An overlap between two size-three outside sets is a singleton at an endpoint in S, with the other endpoint outside S and nonadjacent. Adding the outside endpoint repairs both. Charge the pairwise disjoint size-three sets of the outside vertices and of the inside vertices without such a partner. At most one deficiency has size at most two, and a deficiency of size below two excludes all size-three deficiencies."),
             Result("adim_join_four_size", "join-adjacency-four-size", "Size bound at k = 4",
                 "For finite H with feasible join, the dimensions of H and its join are attained natural numbers s and u with u ≤ s + max(4, 1 + ⌊s/2⌋)."),
@@ -67,7 +65,7 @@ internal sealed class JoinAdjacencyDimensionDocument : IScribeDocumentDefinition
                     Open, Feasible(5), Sp, Implies, Sp, Bound(5, 3, 4, D(1, 2)), Close))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "The bounds are in the extended naturals and each implication requires feasibility at its own multiplicity. Feasibility gives attained dimensions, so the constants in the source question can be taken as d₄ = 2 and d₅ = 4. When H is empty, both H and its singleton join have dimension zero."))),
+                    "The bounds are in the extended naturals and each implication requires feasibility at its own multiplicity. Feasibility gives attained dimensions, so the constants in the source question can be taken as d₄ = 2 and d₅ = 4. The source assumes positive order and allows disconnected graphs. The bounds extend to empty H, where both H and its singleton join have dimension zero."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("khan-hayat-haidar-2026-remark-7-4-join-slopes"), ResolutionKind.Proved))),
