@@ -14,7 +14,7 @@ internal sealed class KangKimKimSeoRecursivePathsDocument : IScribeDocumentDefin
             Node("sequencePathEquiv", "Recursive H-path correspondence",
                 "Removing the maximum recovers the preceding sequence and the terminal step or step pair. The inverse implements all three insertion rules. For a nonempty sequence the resulting H-path has n − 1 steps, m − 1 UD steps, and height t when rank t is specified.", DescribeRole.Definition),
             Node("sequenceDPathEquiv", "Recursive D-path correspondence",
-                "For nonempty sequences the H-path is preceded by the initial (1, 1) step. The empty H-path decodes to the sequence [0]. The separate D-path maps send the empty sequence to the empty path and back.", DescribeRole.Definition)),
+                "For nonempty sequences the H-path is preceded by the initial (1, 1) step. The empty H-path decodes to the sequence [0]. The D-path equivalence is stated for positive distinct-entry count.", DescribeRole.Definition)),
         []));
 
     private static DocumentBlock Node(string declaration, string title, string prose, DescribeRole role) =>

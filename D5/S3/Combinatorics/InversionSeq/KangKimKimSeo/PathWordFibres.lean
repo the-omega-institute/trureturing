@@ -98,20 +98,6 @@ def indexedFibresEquiv (m K : ℕ) (rank : Option ℕ) (hK : targetHeight rank �
   right_inv a :=
     fibres_ext (Fin.ext a.2.val.val.property.2.1) rfl
 
-@[instance_reducible] noncomputable def indexedFintype (m K : ℕ) (rank : Option ℕ) (hK : targetHeight rank ≤ K) :
-    Fintype (IndexedWords m K rank) :=
-  Fintype.ofEquiv _ (indexedFibresEquiv m K rank hK).symm
-
-end D5.S3.Combinatorics.InversionSeq.KangKimKimSeo
-
-namespace D5.S3.Combinatorics.InversionSeq.KangKimKimSeo
-open Finset PathBlock
-
-end D5.S3.Combinatorics.InversionSeq.KangKimKimSeo
-
-namespace D5.S3.Combinatorics.InversionSeq.KangKimKimSeo
-open Finset BigOperators PathBlock
-
 def rankedBracket (n m t j : ℕ) : ℤ :=
   let U := n+m-t-j-1
   let L := n-m-t-2*j
