@@ -1,7 +1,11 @@
 module
 
+import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.Tactic.Ring
 
 /-!
 # Activity intervals and directional-distance series
@@ -92,11 +96,9 @@ theorem tsum_pi_product {ι : Type*} [Fintype ι] (β : ι → Type w)
         simp [g]
       _ = ∏ i : α, ∑' b : γ (e i), g i b := ih _ g
       _ = _ := e.prod_comp (fun i => ∑' b : γ i, f i b)
-  ·
-    intro β f
+  · intro β f
     simp
-  · intro α _ ih
-    intro β f
+  · intro α _ ih β f
     let e := Equiv.piOptionEquivProd (β := β)
     rw [← e.symm.tsum_eq]
     simp only [Fintype.prod_option]
@@ -134,5 +136,173 @@ theorem directionalDistances_eq {ι : Type*} [Fintype ι] {h k q : ι → ℤ}
   have hSub := hsub h
   have kSub := hsub k
   omega
+
+/-- The coordinates active in each direction for every center in a finite family. -/
+structure Activities {ι : Type*} (H : Finset (ι → ℤ)) where
+  internal : H → ι → Bool
+  external : H → ι → Bool
+
+namespace Activities
+
+variable {ι : Type*} {H : Finset (ι → ℤ)} (A : Activities H)
+
+/-- The lattice point belongs to the activity interval of the center. -/
+def Contains (h : H) (q : ι → ℤ) : Prop :=
+  ∀ i, q i - h.val i ∈ allowed (A.internal h i) (A.external h i)
+
+/-- Each lattice point belongs to one activity interval. -/
+def Partitions : Prop := ∀ q, ∃! h, A.Contains h q
+
+/-- Each interval uses a Manhattan-nearest center. -/
+def IsNearest [Fintype ι] : Prop :=
+  ∀ h q, A.Contains h q → ∀ k : H, l1Distance h.val q ≤ l1Distance k.val q
+
+private abbrev Cell (h : H) := ∀ i, allowed (A.internal h i) (A.external h i)
+
+private def point (p : Σ h, A.Cell h) : ι → ℤ :=
+  fun i => p.1.val i + (p.2 i).val
+
+private theorem contains_point (p : Σ h, A.Cell h) : A.Contains p.1 (A.point p) := by
+  intro i
+  simpa only [point, add_sub_cancel_left] using (p.2 i).property
+
+private noncomputable def pointEquiv (cover : A.Partitions) :
+    (Σ h, A.Cell h) ≃ (ι → ℤ) := by
+  refine Equiv.ofBijective A.point ⟨?_, ?_⟩
+  · rintro ⟨h, ds⟩ ⟨k, es⟩ heq
+    have hk : A.Contains k (A.point ⟨h, ds⟩) := by
+      rw [heq]
+      exact A.contains_point ⟨k, es⟩
+    have he : h = k := (cover _).unique (A.contains_point ⟨h, ds⟩) hk
+    subst k
+    congr 1
+    funext i
+    apply Subtype.ext
+    exact add_left_cancel (congrFun heq i)
+  · intro q
+    obtain ⟨h, hh, _⟩ := cover q
+    exact ⟨⟨h, fun i => ⟨q i - h.val i, hh i⟩⟩, funext fun i => by
+      simp [point]⟩
+
+/-- The product of coordinate factors, summed over the finite family. -/
+noncomputable def factorSum [Fintype ι] (u v : ℝ≥0∞) : ℝ≥0∞ :=
+  ∑ h : H, ∏ i, coordinateFactor u v (A.internal h i) (A.external h i)
+
+/-- A lattice sum with weights computed at the center of each point's activity interval. -/
+theorem lattice_tsum [Fintype ι] (cover : A.Partitions) (center : (ι → ℤ) → H)
+    (hc : ∀ q, A.Contains (center q) q) (u v : ℝ≥0∞) :
+    (∑' q, u ^ positiveDistance (center q).val q * v ^ negativeDistance (center q).val q) =
+      A.factorSum u v := by
+  classical
+  let f (q : ι → ℤ) :=
+    u ^ positiveDistance (center q).val q * v ^ negativeDistance (center q).val q
+  change (∑' q, f q) = _
+  rw [← (A.pointEquiv cover).tsum_eq f, ENNReal.tsum_sigma']
+  have hweight (h : H) (ds : A.Cell h) :
+      f (A.point ⟨h, ds⟩) = ∏ i, weight u v (ds i) := by
+    have he : center (A.point ⟨h, ds⟩) = h :=
+      (cover _).unique (hc _) (A.contains_point ⟨h, ds⟩)
+    simp only [f, he, positiveDistance, negativeDistance, point, add_sub_cancel_left, weight,
+      Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
+  change (∑' (h : H) (ds : A.Cell h), f (A.point ⟨h, ds⟩)) = _
+  rw [tsum_fintype]
+  unfold factorSum
+  refine Finset.sum_congr rfl fun h _ => ?_
+  simp_rw [hweight]
+  rw [tsum_pi_product (fun i => allowed (A.internal h i) (A.external h i))
+    (fun _ d => weight u v d.val)]
+  exact Finset.prod_congr rfl fun i _ => tsum_coordinate u v (A.internal h i) (A.external h i)
+
+/-- The four coordinate factors are `1`, `X`, `Y`, and `X + Y - 1`. -/
+noncomputable def polynomialFactor (internal external : Bool) : MvPolynomial Bool ℤ :=
+  match internal, external with
+  | false, false => 1
+  | true, false => MvPolynomial.X false
+  | false, true => MvPolynomial.X true
+  | true, true => MvPolynomial.X false + MvPolynomial.X true - 1
+
+/-- The integer activity polynomial, with internal variable `false` and external variable `true`. -/
+noncomputable def polynomial [Fintype ι] : MvPolynomial Bool ℤ :=
+  ∑ h : H, ∏ i, polynomialFactor (A.internal h i) (A.external h i)
+
+private theorem tail_ne_top {r : ℝ≥0∞} (hr : r < 1) : r * (1 - r)⁻¹ ≠ ∞ :=
+  ENNReal.mul_ne_top ((hr.trans ENNReal.one_lt_top).ne)
+    (ENNReal.inv_ne_top.mpr (by simpa [tsub_eq_zero_iff_le] using not_le_of_gt hr))
+
+private theorem coordinateFactor_ne_top {u v : ℝ≥0∞} (hu : u < 1) (hv : v < 1)
+    (internal external : Bool) : coordinateFactor u v internal external ≠ ∞ := by
+  cases internal <;> cases external <;>
+    simp [coordinateFactor, tail_ne_top hu, tail_ne_top hv]
+
+private theorem tail_toReal {r : ℝ≥0∞} (hr : r < 1) :
+    (r * (1 - r)⁻¹).toReal = (1 - r.toReal)⁻¹ - 1 := by
+  have hr' : r.toReal < 1 := by
+    simpa using (ENNReal.toReal_lt_toReal ((hr.trans ENNReal.one_lt_top).ne)
+      ENNReal.one_ne_top).2 hr
+  rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_sub_of_le hr.le ENNReal.one_ne_top,
+    ENNReal.toReal_one]
+  calc
+    r.toReal * (1 - r.toReal)⁻¹ = (1 - (1 - r.toReal)) * (1 - r.toReal)⁻¹ := by
+      rw [sub_sub_cancel]
+    _ = _ := by rw [sub_mul, one_mul, mul_inv_cancel₀ (sub_ne_zero.mpr hr'.ne')]
+
+private theorem eval_polynomial_eq_factorSum [Fintype ι] {u v : ℝ≥0∞} (hu : u < 1)
+    (hv : v < 1) :
+    MvPolynomial.eval₂ (Int.castRingHom ℝ) (fun b : Bool =>
+      if b then (1 - u.toReal)⁻¹ else (1 - v.toReal)⁻¹) A.polynomial =
+      (A.factorSum u v).toReal := by
+  classical
+  unfold polynomial factorSum
+  rw [ENNReal.toReal_sum (fun h _ => ENNReal.prod_ne_top fun i _ =>
+    coordinateFactor_ne_top hu hv _ _)]
+  simp only [MvPolynomial.eval₂_sum, MvPolynomial.eval₂_prod, ENNReal.toReal_prod]
+  apply Finset.sum_congr rfl
+  intro h _
+  apply Finset.prod_congr rfl
+  intro i _
+  cases A.internal h i <;> cases A.external h i <;>
+    simp [polynomialFactor, coordinateFactor, MvPolynomial.eval₂_neg,
+      ENNReal.toReal_add, tail_ne_top hu, tail_ne_top hv, tail_toReal hu, tail_toReal hv] <;> ring
+
+private theorem parameter_for_real {x : ℝ} (hx : 1 < x) :
+    ∃ r : ℝ≥0∞, r < 1 ∧ (1 - r.toReal)⁻¹ = x := by
+  have hpos : 0 < x := zero_lt_one.trans hx
+  have hinv : x⁻¹ < 1 := inv_lt_one_of_one_lt₀ hx
+  refine ⟨ENNReal.ofReal (1 - x⁻¹), ?_, ?_⟩
+  · rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff zero_lt_one]
+    exact sub_lt_self _ (inv_pos.mpr hpos)
+  · rw [ENNReal.toReal_ofReal (sub_nonneg.mpr hinv.le), sub_sub_cancel, inv_inv]
+
+/-- Two nearest-center partitions of a finite constant-total family give the same activity
+polynomial over the integers. -/
+theorem polynomial_eq [Fintype ι] (B : Activities H)
+    (htotal : ∀ h k : H, ∑ i, h.val i = ∑ i, k.val i)
+    (coverA : A.Partitions) (coverB : B.Partitions)
+    (nearA : A.IsNearest) (nearB : B.IsNearest) :
+    A.polynomial = B.polynomial := by
+  classical
+  let centerA (q : ι → ℤ) := (coverA q).exists.choose
+  let centerB (q : ι → ℤ) := (coverB q).exists.choose
+  have hA (q : ι → ℤ) : A.Contains (centerA q) q := (coverA q).exists.choose_spec
+  have hB (q : ι → ℤ) : B.Contains (centerB q) q := (coverB q).exists.choose_spec
+  have hseries (u v : ℝ≥0∞) : A.factorSum u v = B.factorSum u v := by
+    rw [← A.lattice_tsum coverA centerA hA, ← B.lattice_tsum coverB centerB hB]
+    congr 1
+    funext q
+    obtain ⟨hp, hn⟩ := directionalDistances_eq (htotal (centerA q) (centerB q))
+      (le_antisymm (nearA _ _ (hA q) (centerB q)) (nearB _ _ (hB q) (centerA q)))
+    rw [hp, hn]
+  apply MvPolynomial.map_injective (Int.castRingHom ℝ) Int.cast_injective
+  apply MvPolynomial.funext_set (fun _ : Bool => Set.Ioi (1 : ℝ)) (fun _ => Set.Ioi_infinite _)
+  intro x hx
+  obtain ⟨u, hu, heu⟩ := parameter_for_real (hx true (Set.mem_univ _))
+  obtain ⟨v, hv, hev⟩ := parameter_for_real (hx false (Set.mem_univ _))
+  have he : (fun b : Bool => if b then (1 - u.toReal)⁻¹ else (1 - v.toReal)⁻¹) = x := by
+    funext b
+    cases b <;> assumption
+  rw [MvPolynomial.eval_map, MvPolynomial.eval_map, ← he, A.eval_polynomial_eq_factorSum hu hv,
+    B.eval_polynomial_eq_factorSum hu hv, hseries]
+
+end Activities
 
 end D5.S3.Combinatorics.TothmereszActivitySeries
