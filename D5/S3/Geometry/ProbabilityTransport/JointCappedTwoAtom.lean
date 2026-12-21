@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace CostTransport.JointCappedTwoAtom
 
-private theorem mass_real (p : FiniteMeasure ℝ) :
+theorem mass_real (p : FiniteMeasure ℝ) :
     (p : Measure ℝ).real univ = (p.mass : ℝ) := by
   rw [Measure.real, ← FiniteMeasure.ennreal_mass, ENNReal.coe_toReal]
 
@@ -141,7 +141,7 @@ private theorem endpoint_le {a b c d : ℝ} (ha : a ≤ c) (hb : b ≤ d) :
   simp only [Measure.add_apply, Measure.smul_apply, smul_eq_mul]
   gcongr
 
-private theorem endpoint_of_le {c₀ c₁ : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0 ≤ c₁)
+theorem endpoint_of_le {c₀ c₁ : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0 ≤ c₁)
     {n : FiniteMeasure ℝ} (hn : (n : Measure ℝ) ≤ (endpointMeasure c₀ c₁ : Measure ℝ)) :
     ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ a ≤ c₀ ∧ b ≤ c₁ ∧ n = endpointMeasure a b := by
   let N := (n : Measure ℝ)
@@ -179,7 +179,7 @@ theorem integral_atom (F : ℝ → ℝ) {m : ℝ} (hm : 0 ≤ m) (q : ℝ) :
   change (∫ x, F x ∂(ENNReal.ofReal m • Measure.dirac q)) = _
   rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal hm, smul_eq_mul]
 
-private theorem integral_removal (F : ℝ → ℝ) {m q : ℝ} (hm : 0 ≤ m)
+theorem integral_removal (F : ℝ → ℝ) {m q : ℝ} (hm : 0 ≤ m)
     (hq : q ∈ Icc (0 : ℝ) 1) :
     (∫ x, F x ∂(endpointMeasure (m * (1 - q)) (m * q) : Measure ℝ)) =
       m * ((1 - q) * F 0 + q * F 1) := by
@@ -204,7 +204,7 @@ private theorem integral_removal (F : ℝ → ℝ) {m q : ℝ} (hm : 0 ≤ m)
   change m * (q * F 1 + (1 - q) * F 0) = _
   ring
 
-private theorem mem_feasibleMeans {c₀ c₁ m q : ℝ} (hm : 0 < m) :
+theorem mem_feasibleMeans {c₀ c₁ m q : ℝ} (hm : 0 < m) :
     q ∈ feasibleMeans c₀ c₁ m ↔ q ∈ Icc (0 : ℝ) 1 ∧ m * (1 - q) ≤ c₀ ∧ m * q ≤ c₁ := by
   simp only [feasibleMeans, mem_Icc, max_le_iff, le_min_iff]
   constructor
@@ -216,7 +216,7 @@ private theorem mem_feasibleMeans {c₀ c₁ m q : ℝ} (hm : 0 < m) :
     have hleft := (le_div_iff₀ hm).mpr (show (1 - q) * m ≤ c₀ by simpa [mul_comm] using hl)
     exact ⟨⟨hq₀, by linarith⟩, hq₁, (le_div_iff₀ hm).mpr (by simpa [mul_comm] using hu)⟩
 
-private theorem feasibleMeans_nonempty {c₀ c₁ m : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0 ≤ c₁)
+theorem feasibleMeans_nonempty {c₀ c₁ m : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0 ≤ c₁)
     (hm : 0 < m) (hcap : m ≤ c₀ + c₁) : (feasibleMeans c₀ c₁ m).Nonempty := by
   apply nonempty_Icc.mpr
   apply max_le <;> apply le_min
@@ -231,7 +231,7 @@ private theorem feasibleMeans_nonempty {c₀ c₁ m : ℝ} (hc₀ : 0 ≤ c₀) 
 
 /-- Every feasible mean at positive mass has a Dirac addition and endpoint removal
 with that common mass, zero moment defect and the stated chord-gap payoff. -/
-private theorem realizes_feasible_mean (F : ℝ → ℝ) {c₀ c₁ B m q : ℝ}
+theorem realizes_feasible_mean (F : ℝ → ℝ) {c₀ c₁ B m q : ℝ}
     (hm : 0 < m) (hmB : m ≤ B) (hq : q ∈ feasibleMeans c₀ c₁ m) :
     let p := atom m q
     let n := endpointMeasure (m * (1 - q)) (m * q)
@@ -304,7 +304,7 @@ private theorem fixed_mass_upper {F : ℝ → ℝ} (hF : ContinuousOn F (Icc 0 1
   rw [hN, integral_removal _ hm.le hqK]
   linarith
 
-private theorem mass_le_saturated {c₀ c₁ B : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0 ≤ c₁)
+theorem mass_le_saturated {c₀ c₁ B : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0 ≤ c₁)
     {p n : FiniteMeasure ℝ}
     (h : Feasible (Icc 0 1) (endpointMeasure c₀ c₁) (2 * B) p n) :
     (p.mass : ℝ) ≤ min B (c₀ + c₁) := by

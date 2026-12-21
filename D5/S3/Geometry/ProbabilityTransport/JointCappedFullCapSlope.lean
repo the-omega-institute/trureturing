@@ -43,7 +43,7 @@ private theorem integral_cap {F : ℝ → ℝ} (hF : ContinuousOn F (Icc 0 1))
       (supported_integrable isCompact_Icc hF _ (atom_supported (by norm_num) E)),
     integral_atom F hA, integral_atom F hE]
 
-private theorem mean_mem {A E : ℝ} (hA : 0 < A) (hE : 0 < E) :
+theorem mean_mem {A E : ℝ} (hA : 0 < A) (hE : 0 < E) :
     E / (A + E) ∈ Ioo (0 : ℝ) 1 :=
   ⟨div_pos hE (by positivity), (div_lt_one (by positivity)).mpr (by linarith)⟩
 
@@ -258,7 +258,7 @@ def sqrtSlope (A E : ℝ) : ℝ :=
 def sqrtOptimum (A E : ℝ) : ℝ :=
   Real.sqrt (E * (A + E)) - E
 
-private theorem sqrt_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) Real.sqrt :=
+theorem sqrt_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) Real.sqrt :=
   Real.strictConcaveOn_sqrt.concaveOn.subset (fun _ ht => ht.1) (convex_Icc _ _)
 
 private theorem sqrtSlope_eq {A E : ℝ} (hA : 0 < A) (hE : 0 < E) :
@@ -268,7 +268,7 @@ private theorem sqrtSlope_eq {A E : ℝ} (hA : 0 < A) (hE : 0 < E) :
   rw [Real.sqrt_div hm.le, Real.sqrt_div hE.le]
   field_simp [(Real.sqrt_pos.2 hm).ne', (Real.sqrt_pos.2 hE).ne']
 
-private theorem sqrt_support_iff {q b : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
+theorem sqrt_support_iff {q b : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     (∀ t ∈ Icc (0 : ℝ) 1, Real.sqrt t - b * t ≤ Real.sqrt q - b * q) ↔
       b = 1 / (2 * Real.sqrt q) := by
   have hqK : q ∈ Icc (0 : ℝ) 1 := ⟨hq.1.le, hq.2.le⟩
