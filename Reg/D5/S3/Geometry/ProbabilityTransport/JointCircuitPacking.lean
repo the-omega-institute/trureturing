@@ -44,18 +44,21 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   let u : Fin 3 → ℝ := ![-1, 2, -1]
   have ht : StrictMono t := by
     intro i j hij
-    exact_mod_cast hij
+    change (i.val : ℝ) < (j.val : ℝ)
+    exact_mod_cast (show i.val < j.val from hij)
   have hh (r : Fin 3) : 0 ≤ h r := by fin_cases r <;> norm_num [h]
   have hx : (∑ r, u r) = 0 ∧ (∑ r, t r * u r) = 0 ∧
       (∀ r, 0 ≤ h r + u r) ∧ (∑ r, |u r|) ≤ 4 ∧ (∑ r, F r * u r) = 4 := by
     norm_num [Fin.sum_univ_three, h, F, u, t]
+    intro r
+    fin_cases r <;> norm_num
   obtain ⟨lam, hnonneg, htotal, _, hpay⟩ := (law ht h F hh 4 4).mp ⟨u, hx⟩
   change 2 * (∑ a, lam a) ≤ 0 at htotal
   have hzero (a : OrientedTriple 3) : lam a = 0 := by
     have hle : lam a ≤ ∑ b, lam b :=
       Finset.single_le_sum (fun b _ => hnonneg b) (Finset.mem_univ a)
     exact le_antisymm (by linarith) (hnonneg a)
-  simpa [hzero] using hpay
+  simp [hzero] at hpay
 
 def family : Registration arena (type_of% @attainable_iff_oriented_triples) where
   actual := actual
