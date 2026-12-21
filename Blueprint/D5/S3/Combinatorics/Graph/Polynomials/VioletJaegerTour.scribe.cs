@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Polynomials;
 
 internal sealed class VioletJaegerTourDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.Ribbon.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Each incidence has a dart at each endpoint. A ribbon rotation is cyclic on each vertex star. At a retained incidence the tour crosses to the opposite dart before rotating. At an omitted incidence it rotates at the current vertex.",
