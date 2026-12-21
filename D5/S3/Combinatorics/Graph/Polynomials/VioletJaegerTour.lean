@@ -629,5 +629,103 @@ theorem crossing_deleted_before_violet_visit [Finite I] {A T : Finset I} {base :
   · exact hnot ht
   · exact hskip ⟨⟨j, hjlt⟩, congrArg Prod.fst hjd'⟩
 
+private theorem reachable_erase_or {T : Finset I} {t : I} (ht : t ∈ T)
+    {u : V ⊕ E} (h : (R.graph T).Reachable u (Sum.inl (R.violet t))) :
+    (R.graph (T.erase t)).Reachable u (Sum.inl (R.violet t)) ∨
+      (R.graph (T.erase t)).Reachable u (Sum.inr (R.emerald t)) := by
+  rw [← Finset.insert_erase ht, R.graph_insert] at h
+  have walkToCut {x y : V ⊕ E} (w :
+      (R.graph (T.erase t) ⊔ SimpleGraph.edge (Sum.inl (R.violet t))
+        (Sum.inr (R.emerald t))).Walk x y) :
+      (R.graph (T.erase t)).Reachable x y ∨
+        (R.graph (T.erase t)).Reachable x (Sum.inl (R.violet t)) ∨
+        (R.graph (T.erase t)).Reachable x (Sum.inr (R.emerald t)) := by
+    induction w with
+    | nil => exact Or.inl SimpleGraph.Reachable.rfl
+    | cons hadj _ ih =>
+      rcases hadj with hadj | hadj
+      · rcases ih with h | h | h
+        · exact Or.inl (hadj.reachable.trans h)
+        · exact Or.inr (Or.inl (hadj.reachable.trans h))
+        · exact Or.inr (Or.inr (hadj.reachable.trans h))
+      · rcases ((SimpleGraph.edge_adj _ _ _ _).mp hadj).1 with h | h
+        · exact Or.inr (Or.inl (h.1 ▸ SimpleGraph.Reachable.rfl))
+        · exact Or.inr (Or.inr (h.1 ▸ SimpleGraph.Reachable.rfl))
+  obtain ⟨w⟩ := h
+  rcases walkToCut w with h | h
+  · exact Or.inl h
+  · exact h
+
+/-- The number of retained incidences at the specified emerald vertex. -/
+noncomputable def emeraldDegree (T : Finset I) (g : E) : ℕ := by
+  classical
+  exact (T.filter fun e => R.emerald e = g).card
+
+private theorem exchange_at_emerald {T : Finset I} {s : I}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) (hs : s ∉ T) :
+    ∃ t ∈ T, R.emerald t = R.emerald s ∧
+      (R.graph (T.erase t)).Reachable (Sum.inl (R.violet t)) (Sum.inl (R.violet s)) ∧
+      (R.graph (insert s (T.erase t))).IsTree ∧
+      ∀ g, R.emeraldDegree (insert s (T.erase t)) g = R.emeraldDegree T g := by
+  classical
+  obtain ⟨p, hp⟩ := hT.connected.preconnected.exists_isPath
+    (Sum.inr (R.emerald s)) (Sum.inl (R.violet s))
+  cases p with
+  | cons hadj w =>
+    obtain ⟨⟨t, ht, hend⟩, _⟩ := (SimpleGraph.fromEdgeSet_adj _).mp hadj
+    rcases Sym2.eq_iff.mp hend with h | ⟨hv, he⟩
+    · cases h.1
+    have hE := Sum.inr.inj he
+    subst hv
+    have hpath := (SimpleGraph.Walk.cons_isPath_iff hadj w).mp hp
+    have hside : (R.graph (T.erase t)).Reachable (Sum.inl (R.violet t)) (Sum.inl (R.violet s)) := by
+      refine ⟨w.transfer _ fun e he => ?_⟩
+      have heT := w.edges_subset_edgeSet he
+      rw [graph, SimpleGraph.edgeSet_fromEdgeSet] at heT
+      obtain ⟨i, hi, rfl⟩ := heT.1
+      have hne : i ≠ t := by
+        rintro rfl
+        exact hpath.2 (hE ▸ w.snd_mem_support_of_mem_edges he)
+      exact (SimpleGraph.mem_edgeSet (G := R.graph (T.erase t))).mpr
+        (R.adj_tails (d := (i, false)) (Finset.mem_erase.mpr ⟨hne, hi⟩))
+    obtain ⟨hF, hcut⟩ := R.erase_forest_cut hinj hT.isAcyclic ht
+    have hdiff : ¬ (R.graph (T.erase t)).Reachable
+        (Sum.inl (R.violet s)) (Sum.inr (R.emerald s)) := by
+      rw [← hE]
+      exact fun h => hcut (hside.trans h)
+    have hnew : (R.graph (insert s (T.erase t))).IsTree := by
+      rw [R.graph_insert]
+      refine ⟨{ preconnected := ?_, nonempty := hT.connected.nonempty },
+        hF.sup_edge_of_not_reachable hdiff⟩
+      have hlink : (R.graph (T.erase t) ⊔ SimpleGraph.edge (Sum.inl (R.violet s))
+          (Sum.inr (R.emerald s))).Reachable (Sum.inr (R.emerald t)) (Sum.inl (R.violet t)) := by
+        have ha := (R.adj_tails (T := insert s (T.erase t)) (d := (s, true))
+          (Finset.mem_insert_self s _)).reachable
+        rw [R.graph_insert] at ha
+        rw [hE]
+        exact ha.trans (hside.symm.mono le_sup_left)
+      have hreach (u : V ⊕ E) :
+          (R.graph (T.erase t) ⊔ SimpleGraph.edge (Sum.inl (R.violet s))
+            (Sum.inr (R.emerald s))).Reachable u (Sum.inl (R.violet t)) := by
+        rcases R.reachable_erase_or ht (hT.connected u (Sum.inl (R.violet t))) with h | h
+        · exact h.mono le_sup_left
+        · exact (h.mono le_sup_left).trans hlink
+      exact fun u v => (hreach u).trans (hreach v).symm
+    refine ⟨t, ht, hE, hside, hnew, fun g => ?_⟩
+    have hst : s ∉ T.erase t := fun h => hs (Finset.mem_erase.mp h).2
+    have hsf : s ∉ (T.erase t).filter (fun i => R.emerald i = g) :=
+      fun h => hst (Finset.mem_filter.mp h).1
+    have htf : t ∉ (T.erase t).filter (fun i => R.emerald i = g) :=
+      fun h => Finset.notMem_erase t T (Finset.mem_filter.mp h).1
+    calc
+      R.emeraldDegree (insert s (T.erase t)) g =
+          R.emeraldDegree (insert t (T.erase t)) g := by
+        simp only [emeraldDegree, Finset.filter_insert, hE]
+        split_ifs
+        · rw [Finset.card_insert_of_notMem hsf, Finset.card_insert_of_notMem htf]
+        · rfl
+      _ = R.emeraldDegree T g := by rw [Finset.insert_erase ht]
+
 end Ribbon
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
