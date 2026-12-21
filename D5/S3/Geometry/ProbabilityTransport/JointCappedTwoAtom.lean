@@ -109,22 +109,22 @@ def equalMomentValues (F : ℝ → ℝ) (c₀ c₁ B : ℝ) : Set ℝ :=
   {v | ∃ p n : FiniteMeasure ℝ, Feasible (Icc 0 1) (endpointMeasure c₀ c₁) (2 * B) p n ∧
     momentDefect p n = 0 ∧ readoutDifference F p n = v}
 
-private theorem atom_mass {m : ℝ} (hm : 0 ≤ m) (x : ℝ) :
+theorem atom_mass {m : ℝ} (hm : 0 ≤ m) (x : ℝ) :
     ((atom m x).mass : ℝ) = m := by
   rw [← mass_real]
   change (ENNReal.ofReal m • Measure.dirac x).real univ = m
   simp [ENNReal.toReal_ofReal hm, Measure.real]
 
-private theorem endpoint_mass {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+theorem endpoint_mass {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     ((endpointMeasure a b).mass : ℝ) = a + b := by
   rw [endpointMeasure, mass_add, atom_mass ha, atom_mass hb]
 
-private theorem atom_supported {K : Set ℝ} {x : ℝ} (hx : x ∈ K) (m : ℝ) :
+theorem atom_supported {K : Set ℝ} {x : ℝ} (hx : x ∈ K) (m : ℝ) :
     ∀ᵐ t ∂(atom m x : Measure ℝ), t ∈ K := by
   apply Measure.ae_smul_measure _ _
   simpa [ae_dirac_eq] using hx
 
-private theorem endpoint_supported {K : Set ℝ} (h₀ : (0 : ℝ) ∈ K) (h₁ : (1 : ℝ) ∈ K)
+theorem endpoint_supported {K : Set ℝ} (h₀ : (0 : ℝ) ∈ K) (h₁ : (1 : ℝ) ∈ K)
     (a b : ℝ) : ∀ᵐ x ∂(endpointMeasure a b : Measure ℝ), x ∈ K := by
   rw [endpointMeasure, FiniteMeasure.toMeasure_add, ae_add_measure_iff]
   exact ⟨atom_supported h₀ a, atom_supported h₁ b⟩
@@ -174,7 +174,7 @@ private theorem endpoint_of_le {c₀ c₁ : ℝ} (hc₀ : 0 ≤ c₀) (hc₁ : 0
       ← Measure.restrict_singleton, ← Measure.restrict_singleton]
     exact hsplit
 
-private theorem integral_atom (F : ℝ → ℝ) {m : ℝ} (hm : 0 ≤ m) (q : ℝ) :
+theorem integral_atom (F : ℝ → ℝ) {m : ℝ} (hm : 0 ≤ m) (q : ℝ) :
     (∫ x, F x ∂(atom m q : Measure ℝ)) = m * F q := by
   change (∫ x, F x ∂(ENNReal.ofReal m • Measure.dirac q)) = _
   rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal hm, smul_eq_mul]
