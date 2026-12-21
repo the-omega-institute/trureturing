@@ -19,9 +19,10 @@ internal sealed class JointCappedAttainmentDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Fix a compact set on the real line, a readout continuous there, "
                     + "a nonnegative budget and a finite positive cap measure carried by the set. "
-                    + "Among positive measures with equal masses and equal first moments, "
-                    + "requiring the removal to be dominated by the cap and the common mass "
-                    + "to be at most half the budget gives a maximum of added readout minus removed readout.")),
+                    + "Consider two nonnegative measures carried by the set. They have equal masses "
+                    + "and equal first moments. The removal is dominated by the cap, and the common "
+                    + "mass is at most half the budget. The added readout minus the removed readout "
+                    + "attains a maximum over these pairs.")),
                 Paragraph(Text(
                     "The unused portion of the cap is a third positive measure. "
                     + "The sum of that measure and the removal equals the cap. "
