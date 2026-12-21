@@ -94,13 +94,6 @@ theorem checkRelabel_sound {n old new word : Nat}
   · rw [edge_symm new i, edge_symm old (p i)]
     exact (ordered j i hgt).2
 
-private theorem edgeCount_mono : Monotone edgeCount :=
-  monotone_nat_of_le_succ fun n => Nat.le_add_right (edgeCount n) n
-
-private theorem index_lt {n i j : Nat} (hij : i < j) (hj : j < n) :
-    edgeCount j + i < edgeCount n :=
-  (Nat.add_lt_add_left hij _).trans_le (edgeCount_mono (Nat.succ_le_of_lt hj))
-
 def extensionCode (n low high : Nat) : Nat := 2 ^ edgeCount n * high + low
 
 private theorem edge_extension_old {n low high : Nat} (hlow : low < 2 ^ edgeCount n)
@@ -109,12 +102,12 @@ private theorem edge_extension_old {n low high : Nat} (hlow : low < 2 ^ edgeCoun
   rcases lt_trichotomy i j with h | rfl | h
   · have hij : i.val < j.val := h
     simp only [edge, hij, ↓reduceIte, bit_eq, extensionCode,
-      Nat.testBit_two_pow_mul_add high hlow, index_lt hij j.isLt]
+      Nat.testBit_two_pow_mul_add high hlow, edgeIndex_lt hij j.isLt]
   · simp [edge]
   · rw [edge_symm _ i, edge_symm low i]
     have hji : j.val < i.val := h
     simp only [edge, hji, ↓reduceIte, bit_eq, extensionCode,
-      Nat.testBit_two_pow_mul_add high hlow, index_lt hji i.isLt]
+      Nat.testBit_two_pow_mul_add high hlow, edgeIndex_lt hji i.isLt]
 
 private theorem edge_extension_last {n low high : Nat} (hlow : low < 2 ^ edgeCount n)
     (i : Fin n) : edge (extensionCode n low high) i n = bit high i := by
@@ -127,11 +120,11 @@ private theorem edge_old_of_mod {n : Nat} (code : Nat) (i j : Fin n) :
     edge (code % 2 ^ edgeCount n) i j = edge code i j := by
   rcases lt_trichotomy i j with h | rfl | h
   · have hij : i.val < j.val := h
-    simp [edge, hij, bit_eq, Nat.testBit_mod_two_pow, index_lt hij j.isLt]
+    simp [edge, hij, bit_eq, Nat.testBit_mod_two_pow, edgeIndex_lt hij j.isLt]
   · simp [edge]
   · rw [edge_symm _ i, edge_symm code i]
     have hji : j.val < i.val := h
-    simp [edge, hji, bit_eq, Nat.testBit_mod_two_pow, index_lt hji i.isLt]
+    simp [edge, hji, bit_eq, Nat.testBit_mod_two_pow, edgeIndex_lt hji i.isLt]
 
 private def fixLast {n : Nat} (p : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) :=
   let e := finSuccEquiv' (Fin.last n)
@@ -182,12 +175,6 @@ theorem Relabels.trans {n a b c : Nat} (hab : Relabels n a b) (hbc : Relabels n 
 
 def Covers (n : Nat) (codes : List Nat) : Prop :=
   ∀ c < 2 ^ edgeCount n, ∃ d ∈ codes, d < 2 ^ edgeCount n ∧ Relabels n c d
-
-theorem covers_one : Covers 1 [0] := by
-  intro c hc
-  have hc0 : c = 0 := by change c < 1 at hc; omega
-  subst c
-  exact ⟨0, by simp, by decide, Equiv.refl _, fun _ _ => rfl⟩
 
 /-- The Boolean search needs only the forward implication of tree membership. -/
 inductive CodeTree where

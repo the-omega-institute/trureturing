@@ -238,14 +238,6 @@ private theorem fullRows_pull (A : Fin 7 → Mask 7) (B : Fin 3 → Mask 7)
   · rw [pullRows_bit, blockPerm_right, blockPerm_right, fullRows_outside_outside,
       fullRows_outside_outside, pullRows_bit]
 
-private def tripleMasks (triple : Mask 7 × Mask 7 × Mask 7) (i : Fin 3) : Mask 7 :=
-  if i.val = 0 then triple.1 else if i.val = 1 then triple.2.1 else triple.2.2
-
-private theorem tripleMasks_of_fn (B : Fin 3 → Mask 7) :
-    tripleMasks (B 0, B 1, B 2) = B := by
-  funext i
-  fin_cases i <;> rfl
-
 private theorem checkExtension_apply {A : Fin 7 → Mask 7} {B : Fin 3 → Mask 7}
     (h : checkExtension A (B 0, B 1, B 2) = true) (C : Fin 3 → Mask 3)
     (hd : ∀ i : Fin 3, (C i).getLsbD i = false)
@@ -253,9 +245,9 @@ private theorem checkExtension_apply {A : Fin 7 → Mask 7} {B : Fin 3 → Mask 
     deletionOK (fullRows A B C) = true := by
   obtain ⟨c, hc⟩ := rowsOfCode_covers C hd hs
   change (List.range 8).all (fun k =>
-    deletionOK (fullRows A (tripleMasks (B 0, B 1, B 2)) (rowsOfCode (BitVec.ofNat 3 k)))) =
+    deletionOK (fullRows A (outsideTripleRows (B 0, B 1, B 2)) (rowsOfCode (BitVec.ofNat 3 k)))) =
       true at h
-  rw [tripleMasks_of_fn] at h
+  rw [outsideTripleRows_of_rows] at h
   have hcode := List.all_eq_true.mp h c.toNat (List.mem_range.mpr c.isLt)
   have hcast : (BitVec.ofNat 3 c.toNat : Mask (edgeCount 3)) = c := by
     exact BitVec.ofNat_toNat 3 c
@@ -395,8 +387,8 @@ private theorem deletionOK_of_compatible_basis {code : Nat} (hc : code < 2 ^ edg
 
 private theorem triple_masks_compatible {A : Fin 7 → Mask 7}
     {triple : Mask 7 × Mask 7 × Mask 7} (h : triple ∈ outsideTriples A) :
-    (∀ i, maskCompatible A (tripleMasks triple i)) ∧
-      (∀ i j, i ≠ j → separated (tripleMasks triple i) (tripleMasks triple j)) := by
+    (∀ i, maskCompatible A (outsideTripleRows triple i)) ∧
+      (∀ i j, i ≠ j → separated (outsideTripleRows triple i) (outsideTripleRows triple j)) := by
   obtain ⟨a, b, c⟩ := triple
   obtain ⟨ha, hb, hc, _, _, hab, hac, hbc⟩ := (mem_outsideTriples _ _ _ _).mp h
   have swap {m n : Mask 7} (hs : separated m n) : separated n m := by
@@ -435,8 +427,8 @@ theorem orderTen_deletion {V : Type*} [Fintype V] [DecidableEq V]
     apply List.all_eq_true.mpr
     intro c _
     let C : Fin 3 → Mask 3 := rowsOfCode (BitVec.ofNat (edgeCount 3) c)
-    change deletionOK (fullRows (codedRows 7 code) (tripleMasks triple) C) = true
-    apply deletionOK_of_compatible_basis hc hb (tripleMasks triple) C hm hsep
+    change deletionOK (fullRows (codedRows 7 code) (outsideTripleRows triple) C) = true
+    apply deletionOK_of_compatible_basis hc hb (outsideTripleRows triple) C hm hsep
     · intro i
       change (rowsOfCode (t := 3) (BitVec.ofNat (edgeCount 3) c) i).getLsbD i = false
       rw [rowsOfCode_bit (t := 3) _ i i]

@@ -40,15 +40,6 @@ private theorem exists_sorted_equiv {X : Type*} [Fintype X] {n : ℕ}
   rw [hkey i, hkey j]
   exact eM.toOrderEmbedding.strictMono hij
 
-/-- The outside mask array read by `checkExtension` from a sorted triple. -/
-def outsideTripleRows (triple : Mask 7 × Mask 7 × Mask 7) (i : Fin 3) : Mask 7 :=
-  if i.val = 0 then triple.1 else if i.val = 1 then triple.2.1 else triple.2.2
-
-private theorem outsideTripleRows_of_rows (B : Fin 3 → Mask 7) :
-    outsideTripleRows (B 0, B 1, B 2) = B := by
-  funext i
-  fin_cases i <;> rfl
-
 private theorem deletionOK_of_checkExtension {A : Fin 7 → Mask 7}
     {triple : Mask 7 × Mask 7 × Mask 7} (h : checkExtension A triple = true) (code : Fin 8) :
     deletionOK (fullRows A (outsideTripleRows triple)

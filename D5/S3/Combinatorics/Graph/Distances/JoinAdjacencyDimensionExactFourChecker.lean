@@ -31,7 +31,7 @@ def edgeCount : ℕ → ℕ
 private theorem edgeCount_mono : Monotone edgeCount :=
   monotone_nat_of_le_succ fun n => Nat.le_add_right (edgeCount n) n
 
-private theorem edgeIndex_lt {t i j : ℕ} (hij : i < j) (hj : j < t) :
+theorem edgeIndex_lt {t i j : ℕ} (hij : i < j) (hj : j < t) :
     edgeCount j + i < edgeCount t :=
   (Nat.add_lt_add_left hij _).trans_le (edgeCount_mono (Nat.succ_le_of_lt hj))
 

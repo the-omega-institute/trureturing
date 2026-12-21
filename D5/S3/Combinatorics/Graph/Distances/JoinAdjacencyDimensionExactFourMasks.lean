@@ -8,7 +8,7 @@
 
 module
 
-public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimensionExactFour
+public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 import all D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 public import Mathlib.Data.Fintype.EquivFin
 

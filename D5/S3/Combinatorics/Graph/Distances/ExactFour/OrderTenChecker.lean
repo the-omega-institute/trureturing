@@ -62,9 +62,18 @@ def deletionOK (R : Fin 10 → Mask 10) : Bool :=
   let pairs := joinPairMasks R
   !(pairs.all fun m => 4 ≤ weight m) || decide (tightUnion pairs ≠ BitVec.allOnes 11)
 
+/-- The outside mask array read by `checkExtension` from a sorted triple. -/
+def outsideTripleRows (triple : Mask 7 × Mask 7 × Mask 7) (i : Fin 3) : Mask 7 :=
+  if i.val = 0 then triple.1 else if i.val = 1 then triple.2.1 else triple.2.2
+
+theorem outsideTripleRows_of_rows (B : Fin 3 → Mask 7) :
+    outsideTripleRows (B 0, B 1, B 2) = B := by
+  funext i
+  fin_cases i <;> rfl
+
 def checkExtension (A : Fin 7 → Mask 7) (triple : Mask 7 × Mask 7 × Mask 7) : Bool :=
-  let B : Fin 3 → Mask 7 := fun i => if i.val = 0 then triple.1 else if i.val = 1 then triple.2.1 else triple.2.2
-  (List.range 8).all fun code => deletionOK (fullRows A B (rowsOfCode (BitVec.ofNat 3 code)))
+  (List.range 8).all fun code =>
+    deletionOK (fullRows A (outsideTripleRows triple) (rowsOfCode (BitVec.ofNat 3 code)))
 
 def checkOrderTenRange (start length : ℕ) : Bool :=
   (List.range' start length).all fun code =>

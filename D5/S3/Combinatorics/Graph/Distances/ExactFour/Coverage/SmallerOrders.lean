@@ -313,6 +313,11 @@ theorem covers_succ_of_six {targets : CodeTree}
         Relabels 7 (extensionCode 6 low high) target) :
     Covers 7 targets.codes := by
   have covers2 : Covers 2 tree2.codes := by
+    have covers_one : Covers 1 [0] := by
+      intro c hc
+      have hc0 : c = 0 := by change c < 1 at hc; omega
+      subst c
+      exact ⟨0, by simp, by decide, Equiv.refl _, fun _ _ => rfl⟩
     apply covers_succ covers_one
     intro low h high hh
     have partition : [0] = starts2_0 := by decide +kernel

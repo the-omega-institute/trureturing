@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourUniform
-   generality: G
+   generality: I
    mirror-B: none(waiver:covered-by-exact-four-result-blueprint)
    mirror-E: none(waiver:proof-only)
    anchors: []
