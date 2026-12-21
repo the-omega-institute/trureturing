@@ -39,8 +39,9 @@ runs:
           echo "Expected pinned report readers for the selected source" >&2
           exit 1
         fi
-        export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta"
-        export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/$profile"
+        profile="$(bash "$GITHUB_ACTION_PATH/worker-profile.sh")"
+        export MISE_CEILING_PATHS="${profile%/*}"
+        export MISE_TRUSTED_CONFIG_PATHS="$profile"
         tool=http:trureturing-compiled-judge-runtime
         mise -C "$profile" install "$tool"
         runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
