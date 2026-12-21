@@ -21,6 +21,7 @@ import Mathlib.Order.PiLex
 namespace D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
 
 open Equiv
+open scoped BigOperators
 
 /-- Each incidence has a violet dart (`false`) and an emerald dart (`true`). -/
 abbrev Dart (I : Type*) := I × Bool
@@ -663,6 +664,52 @@ private theorem reachable_erase_or {T : Finset I} {t : I} (ht : t ∈ T)
 noncomputable def emeraldDegree (T : Finset I) (g : E) : ℕ := by
   classical
   exact (T.filter fun e => R.emerald e = g).card
+
+omit [DecidableEq I] in
+/-- The emerald fibers count each retained incidence once. -/
+theorem sum_emeraldDegree [Fintype E] (T : Finset I) :
+    ∑ g : E, R.emeraldDegree T g = T.card := by
+  classical
+  exact (Finset.card_eq_sum_card_fiberwise (f := R.emerald) (s := T)
+    (t := Finset.univ) fun _ _ => Finset.mem_univ _).symm
+
+omit [DecidableEq I] in
+/-- With distinct endpoint pairs, the total emerald degree counts the edges of the spanning tree. -/
+theorem sum_emeraldDegree_of_isTree [Fintype V] [Fintype E] {T : Finset I}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) :
+    ∑ g : E, R.emeraldDegree T g = Fintype.card V + Fintype.card E - 1 := by
+  classical
+  let edge : I → Sym2 (V ⊕ E) := fun e => s(Sum.inl (R.violet e), Sum.inr (R.emerald e))
+  have hedge : (R.graph T).edgeFinset = T.image edge := by
+    ext e
+    rw [SimpleGraph.mem_edgeFinset, graph, SimpleGraph.edgeSet_fromEdgeSet, Finset.mem_image]
+    change e ∈ edge '' (T : Set I) \ Sym2.diagSet ↔ ∃ i ∈ T, edge i = e
+    constructor
+    · exact fun h => h.1
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨⟨i, hi, rfl⟩, by simp [edge]⟩
+  have hedge_inj : Function.Injective edge := by
+    intro i j hij
+    apply hinj
+    simpa [edge, Sym2.eq_iff] using hij
+  have hcard := hT.card_edgeFinset
+  rw [hedge, Finset.card_image_of_injective _ hedge_inj, Fintype.card_sum] at hcard
+  rw [R.sum_emeraldDegree T]
+  omega
+
+omit [DecidableEq I] in
+/-- The degree-minus-one emerald coordinates of every spanning tree sum to `|V| - 1`. -/
+theorem sum_emeraldDegree_sub_one_of_isTree [Fintype V] [Fintype E] {T : Finset I}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) :
+    ∑ g : E, ((R.emeraldDegree T g : ℤ) - 1) = (Fintype.card V : ℤ) - 1 := by
+  rw [Finset.sum_sub_distrib, ← Nat.cast_sum, R.sum_emeraldDegree_of_isTree hinj hT]
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+  haveI := hT.connected.nonempty
+  have hpos : 0 < Fintype.card (V ⊕ E) := Fintype.card_pos
+  rw [Fintype.card_sum] at hpos
+  omega
 
 private theorem exchange_at_emerald {T : Finset I} {s : I}
     (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))

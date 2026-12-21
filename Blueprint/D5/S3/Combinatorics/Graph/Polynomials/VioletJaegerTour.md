@@ -112,6 +112,42 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.exists_v
 
 For any base dart in a finite ribbon incidence graph with distinct endpoint pairs, every spanning tree's full emerald degree vector is realized by a violet Jaeger spanning tree. Minimize the lexicographic tour decisions on the finite family of spanning trees with those degrees, preferring omission at violet darts and retention at emerald darts. If an omitted incidence is first read at emerald, exchanging it with the first tree edge of the path from that emerald vertex preserves the degrees. The cut-segment property shows that the first changed decision improves the word.
 
+**Theorem 1.10 (Emerald degrees count the retained incidences).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The retained incidences partition into fibers of the emerald endpoint map. Summing the fiber cardinalities over all emerald labels counts each retained incidence once.
+
+**Theorem 1.11 (The emerald degree sum of a spanning tree).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree_of_isTree`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree_of_isTree` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With distinct endpoint pairs, the retained incidences correspond bijectively to edges of the retained simple graph. In a spanning tree, the sum of the emerald degrees is therefore the total number of vertices of both colors minus one.
+
+**Theorem 1.12 (The constant total of the integer hypertree coordinates).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree_sub_one_of_isTree`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree_sub_one_of_isTree` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Subtracting one from each emerald degree in the integers removes the number of emerald labels from the degree sum. Every spanning tree thus gives the same coordinate total, the number of violet vertices minus one.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.crossing_deleted_before_violet_visit`
@@ -120,6 +156,9 @@ For any base dart in a finite ribbon incidence graph with distinct endpoint pair
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.first_divergence_cut_sides`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.remaining_eq`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sameCycle_iff_reachable`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree_of_isTree`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.sum_emeraldDegree_sub_one_of_isTree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.tour_isCycleOn_univ_of_isTree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.violet_first_divergence`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour.visit_cut_segment`
