@@ -68,7 +68,11 @@ internal sealed class JoinAdjacencyDimensionDocument : IScribeDocumentDefinition
                     "The bounds are in the extended naturals and each implication requires feasibility at its own multiplicity. Feasibility gives attained dimensions, so the constants in the source question can be taken as d₄ = 2 and d₅ = 4. The source assumes positive order and allows disconnected graphs. The bounds extend to empty H, where both H and its singleton join have dimension zero."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("khan-hayat-haidar-2026-remark-7-4-join-slopes"), ResolutionKind.Proved))),
+                    ProblemSlugRef.Create("khan-hayat-haidar-2026-remark-7-4-join-slopes"), ResolutionKind.Proved)),
+            Result("generator_mono", "adjacency-generator-monotone", "Enlarging a generator",
+                "Every finite superset of a k-adjacency generator is also a k-adjacency generator."),
+            Result("join_distinguishers_new", "adjacency-join-apex-distinguishers", "Distinguishers from the apex",
+                "Lift S into the join and include the apex. The distinguishers of the apex and the original vertex x are the apex and the vertices of S outside the open neighborhood of x.")),
         []));
 
     private static Formula Call(string name, params Formula[] args) =>

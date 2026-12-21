@@ -226,6 +226,34 @@ $$\forall (V : Type) [\operatorname{DecidableEq}\left(V\right)] (H : \operatorna
 
 The bounds are in the extended naturals and each implication requires feasibility at its own multiplicity. Feasibility gives attained dimensions, so the constants in the source question can be taken as d₄ = 2 and d₅ = 4. The source assumes positive order and allows disconnected graphs. The bounds extend to empty H, where both H and its singleton join have dimension zero.
 
+**Theorem 1.17 (Enlarging a generator).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.generator_mono`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.generator_mono` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Murad ul Islam Khan, Sakander Hayat, and Ghulam Haidar (2026). *The k-metric dimension of joins and lexicographic products of graphs*. DOI: [10.48550/arXiv.2612.29991](https://doi.org/10.48550/arXiv.2612.29991). URL: <https://arxiv.org/abs/2612.29991v1>.
+
+*Commentary.*
+
+Every finite superset of a k-adjacency generator is also a k-adjacency generator.
+
+**Theorem 1.18 (Distinguishers from the apex).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.join_distinguishers_new`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.join_distinguishers_new` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Murad ul Islam Khan, Sakander Hayat, and Ghulam Haidar (2026). *The k-metric dimension of joins and lexicographic products of graphs*. DOI: [10.48550/arXiv.2612.29991](https://doi.org/10.48550/arXiv.2612.29991). URL: <https://arxiv.org/abs/2612.29991v1>.
+
+*Commentary.*
+
+Lift S into the join and include the apex. The distinguishers of the apex and the original vertex x are the apex and the vertices of S outside the open neighborhood of x.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.Generator`
@@ -239,7 +267,9 @@ The bounds are in the extended naturals and each implication requires feasibilit
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.distinguishers`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.exists_basis`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.generator_join_iff`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.generator_mono`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.joinOne`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.join_distinguishers_new`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.mem_distinguishers_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.outside`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension.repair_five`

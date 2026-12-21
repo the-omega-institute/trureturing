@@ -134,7 +134,8 @@ private theorem outside_mono {S T : Finset V} (h : S ⊆ T) (x : V) :
     outside H S x ⊆ outside H T x :=
   Finset.filter_subset_filter _ h
 
-private theorem generator_mono {k : ℕ} {S T : Finset V} (h : S ⊆ T)
+/-- Enlarging the set of landmarks preserves the generator property. -/
+theorem generator_mono {k : ℕ} {S T : Finset V} (h : S ⊆ T)
     (hS : Generator H k S) : Generator H k T := by
   intro x y hxy
   exact (hS x y hxy).trans (Finset.card_le_card (Finset.filter_subset_filter _ h))
@@ -145,7 +146,9 @@ private theorem join_distinguishers_old (T : Finset (Option V)) (x y : V) :
   ext z
   cases z <;> simp [distinguishers, Finset.mem_eraseNone]
 
-private theorem join_distinguishers_new (S : Finset V) (x : V) :
+/-- With the apex added as a landmark, it and the original nonneighbors of `x`
+are precisely the landmarks that distinguish the apex from `x`. -/
+theorem join_distinguishers_new (S : Finset V) (x : V) :
     distinguishers (joinOne H) S.insertNone none (some x) = (outside H S x).insertNone := by
   ext z
   cases z with
