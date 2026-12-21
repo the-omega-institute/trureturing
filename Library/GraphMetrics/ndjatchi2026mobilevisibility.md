@@ -14,6 +14,12 @@ triage: anchor
 
 # Mobile and static visibility of segment disjointness graphs
 
+## Verified locator
+
+The version used is arXiv v1, DOI [10.48550/arXiv.2612.29284](https://doi.org/10.48550/arXiv.2612.29284). [arXiv v1 record](https://arxiv.org/abs/2612.29284v1)
+
+The verified scope is arXiv v1 pp. 1–2 and 19. Pages 1–2 give the definitions. On p. 19, §8(4) asks how ordinary mobile mutual visibility compares with dual and outer visibility in segment disjointness graphs and separately asks about completely mobile visibility, in which every robot must visit every vertex. [Definitions, pp. 1–2](https://arxiv.org/pdf/2612.29284v1#page=1) · [§8(4) comparison and completely-mobile clause, p. 19](https://arxiv.org/pdf/2612.29284v1#page=19)
+
 The source is arXiv:2612.29284v1, p. 19, §8(4).
 
 > For small n, Mobµ and µt are incomparable on disjointness graphs. It would be interesting to compare Mobµ with µd and µo as well, and to study the completely mobile version of the problem [15], in which every robot must visit every vertex. In our strategies only one or two robots move, so they give no information on that parameter.
