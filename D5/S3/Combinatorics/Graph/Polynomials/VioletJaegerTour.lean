@@ -1,0 +1,492 @@
+/- GID: D5/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Polynomials/VioletJaegerTour
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Finite ribbon tours and their common prefix. -/
+
+module
+
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+
+/-! # The tour of a ribbon incidence graph -/
+
+@[expose] public section
+
+namespace D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
+
+open Equiv
+
+/-- Each incidence has a violet dart (`false`) and an emerald dart (`true`). -/
+abbrev Dart (I : Type*) := I × Bool
+
+variable {I V E : Type*}
+
+/-- The opposite dart at the same incidence. -/
+def opposite (d : Dart I) : Dart I := (d.1, !d.2)
+
+@[simp] theorem opposite_opposite (d : Dart I) : opposite (opposite d) = d := by
+  cases d
+  simp [opposite]
+
+/-- A rotation preserves the vertex of each dart and is cyclic on each vertex star. -/
+structure Ribbon (I V E : Type*) where
+  violet : I → V
+  emerald : I → E
+  rotation : Perm (Dart I)
+  tail_rotation : ∀ d, (if (rotation d).2 then Sum.inr (emerald (rotation d).1)
+    else Sum.inl (violet (rotation d).1)) =
+    (if d.2 then Sum.inr (emerald d.1) else Sum.inl (violet d.1))
+  cyclic_star : ∀ d d', (if d.2 then Sum.inr (emerald d.1) else Sum.inl (violet d.1)) =
+    (if d'.2 then Sum.inr (emerald d'.1) else Sum.inl (violet d'.1)) →
+    rotation.SameCycle d d'
+
+namespace Ribbon
+
+variable (R : Ribbon I V E)
+
+/-- The vertex at which the dart is read. -/
+def tail (d : Dart I) : V ⊕ E :=
+  if d.2 then Sum.inr (R.emerald d.1) else Sum.inl (R.violet d.1)
+
+@[simp] theorem tail_rotate (d : Dart I) : R.tail (R.rotation d) = R.tail d :=
+  R.tail_rotation d
+
+/-- The graph on all vertices keeping just the given incidences. -/
+def graph (T : Finset I) : SimpleGraph (V ⊕ E) :=
+  SimpleGraph.fromEdgeSet ((fun e => s(Sum.inl (R.violet e), Sum.inr (R.emerald e))) ''
+    (T : Set I))
+
+variable [DecidableEq I]
+
+/-- Reverse exactly the darts whose incidence is kept. -/
+def reverse (T : Finset I) : Perm (Dart I) where
+  toFun d := if d.1 ∈ T then opposite d else d
+  invFun d := if d.1 ∈ T then opposite d else d
+  left_inv d := by by_cases h : d.1 ∈ T <;> simp [h, opposite]
+  right_inv d := by by_cases h : d.1 ∈ T <;> simp [h, opposite]
+
+/-- When a dart is kept, cross its incidence before taking the next dart in the rotation. -/
+def tour (T : Finset I) : Perm (Dart I) :=
+  R.rotation * reverse T
+
+theorem tour_apply (T : Finset I) (d : Dart I) :
+    R.tour T d = R.rotation (if d.1 ∈ T then opposite d else d) := rfl
+
+omit [DecidableEq I] in
+private theorem opposite_ne (d : Dart I) : opposite d ≠ d := by
+  rcases d with ⟨e, b⟩
+  cases b <;> simp [opposite]
+
+/-- At a common dart, the successor is different exactly when the decisions differ. -/
+theorem tour_apply_eq_iff {T U : Finset I} (d : Dart I) :
+    R.tour T d = R.tour U d ↔ (d.1 ∈ T ↔ d.1 ∈ U) := by
+  rw [tour_apply, tour_apply, R.rotation.injective.eq_iff]
+  by_cases hT : d.1 ∈ T <;> by_cases hU : d.1 ∈ U <;>
+    simp [hT, hU, opposite_ne, Ne.symm (opposite_ne d)]
+
+/-- The dart read at time `n` from the initial dart. -/
+def visit (T : Finset I) (base : Dart I) (n : ℕ) : Dart I :=
+  (R.tour T ^ n) base
+
+@[simp] theorem visit_zero (T : Finset I) (base : Dart I) :
+    R.visit T base 0 = base := rfl
+
+theorem visit_succ (T : Finset I) (base : Dart I) (n : ℕ) :
+    R.visit T base (n + 1) = R.tour T (R.visit T base n) := by
+  simp [visit, pow_succ']
+
+/-- If the two runs differ, their earliest different successor is taken at a common dart.
+The two decisions agree strictly before that dart. -/
+theorem first_divergence {T U : Finset I} {base : Dart I}
+    (h : ∃ n, R.visit T base n ≠ R.visit U base n) :
+    ∃ n, (∀ k ≤ n, R.visit T base k = R.visit U base k) ∧
+      (∀ k < n, ((R.visit T base k).1 ∈ T ↔ (R.visit T base k).1 ∈ U)) ∧
+      ¬ ((R.visit T base n).1 ∈ T ↔ (R.visit T base n).1 ∈ U) := by
+  have hpos : Nat.find h ≠ 0 := by
+    intro he
+    have hne := Nat.find_spec h
+    rw [he] at hne
+    exact hne rfl
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero hpos
+  have hp : ∀ k ≤ n, R.visit T base k = R.visit U base k := fun k hk =>
+    not_not.mp (Nat.find_min h (hn ▸ Nat.lt_succ_of_le hk))
+  refine ⟨n, hp, ?_, ?_⟩
+  · intro k hk
+    apply (R.tour_apply_eq_iff _).mp
+    have hs := hp (k + 1) (Nat.succ_le_of_lt hk)
+    simpa only [visit_succ, ← hp k hk.le] using hs
+  · intro hd
+    apply Nat.find_spec h
+    rw [hn, visit_succ, visit_succ, ← hp n le_rfl]
+    exact (R.tour_apply_eq_iff _).mpr hd
+
+omit [DecidableEq I] in
+private theorem graph_empty : R.graph ∅ = ⊥ := by
+  simp [graph]
+
+private theorem graph_insert (T : Finset I) (e : I) :
+    R.graph (insert e T) =
+      R.graph T ⊔ SimpleGraph.edge (Sum.inl (R.violet e)) (Sum.inr (R.emerald e)) := by
+  rw [graph, Finset.coe_insert, Set.image_insert_eq, ← Set.singleton_union,
+    SimpleGraph.fromEdgeSet_union, sup_comm]
+  rfl
+
+omit [DecidableEq I] in
+private theorem adj_tails {T : Finset I} {d : Dart I} (hd : d.1 ∈ T) :
+    (R.graph T).Adj (R.tail d) (R.tail (opposite d)) := by
+  rcases d with ⟨e, b⟩
+  have h : (R.graph T).Adj (Sum.inl (R.violet e)) (Sum.inr (R.emerald e)) :=
+    (SimpleGraph.fromEdgeSet_adj _).mpr ⟨⟨e, hd, rfl⟩, by simp⟩
+  cases b
+  · simpa [tail, opposite] using h
+  · simpa [tail, opposite] using h.symm
+
+private theorem reachable_visit (T : Finset I) (base : Dart I) (n : ℕ) :
+    (R.graph T).Reachable (R.tail base) (R.tail (R.visit T base n)) := by
+  induction n with
+  | zero => exact SimpleGraph.Reachable.rfl
+  | succ n ih =>
+    rw [visit_succ, tour_apply, tail_rotate]
+    split_ifs with hm
+    · exact ih.trans (R.adj_tails hm).reachable
+    · exact ih
+
+private theorem reachable_of_sameCycle [Finite I] {T : Finset I} {d d' : Dart I}
+    (h : (R.tour T).SameCycle d d') : (R.graph T).Reachable (R.tail d) (R.tail d') := by
+  obtain ⟨n, hn⟩ := h.exists_nat_pow_eq
+  exact hn ▸ R.reachable_visit T d n
+
+private theorem tour_insert (T : Finset I) {e : I} (he : e ∉ T) :
+    R.tour (insert e T) = R.tour T * Equiv.swap (e, false) (e, true) := by
+  apply Equiv.ext
+  intro d
+  change R.tour (insert e T) d = R.tour T (Equiv.swap (e, false) (e, true) d)
+  rcases d with ⟨f, b⟩
+  by_cases hf : f = e
+  · subst f
+    cases b <;> simp [tour_apply, he, opposite]
+  · have h₁ : (f, b) ≠ (e, false) := fun h => hf (congrArg Prod.fst h)
+    have h₂ : (f, b) ≠ (e, true) := fun h => hf (congrArg Prod.fst h)
+    rw [Equiv.swap_apply_of_ne_of_ne h₁ h₂]
+    simp [tour_apply, hf]
+
+/-- A new permutation follows the old forward path to a splice point until that point
+is reached, provided the other splice point belongs to a different old cycle. -/
+private theorem follows_to_swap {A : Type*} [DecidableEq A] {f : Perm A} {a b : A}
+    (hab : ¬ f.SameCycle a b) (n : ℕ) (x : A)
+    (hx : (f ^ n) x = a) : (f * Equiv.swap a b).SameCycle x a := by
+  induction n generalizing x with
+  | zero =>
+    have hxa : x = a := by simpa using hx
+    exact hxa.sameCycle _
+  | succ n ih =>
+    by_cases hxa : x = a
+    · exact hxa.sameCycle _
+    have hxb : x ≠ b := by
+      intro hb
+      rw [hb] at hx
+      exact hab (show f.SameCycle b a from
+        ⟨↑(n + 1 : ℕ), by rwa [zpow_natCast]⟩).symm
+    have hstep : (f * Equiv.swap a b) x = f x := by
+      rw [Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hxa hxb]
+    apply (Perm.sameCycle_apply_left (f := f * Equiv.swap a b) (x := x)).mp
+    rw [hstep]
+    apply ih
+    simpa only [pow_succ, Perm.mul_apply] using hx
+
+private theorem splice_cycles {A : Type*} [DecidableEq A] [Finite A]
+    {f : Perm A} {a b : A} (hab : ¬ f.SameCycle a b) :
+    (∀ x y, f.SameCycle x y → (f * Equiv.swap a b).SameCycle x y) ∧
+      (f * Equiv.swap a b).SameCycle a b := by
+  let g := f * Equiv.swap a b
+  have hfa : f.SameCycle (f a) a := Perm.sameCycle_apply_left.mpr (Perm.SameCycle.refl f a)
+  have hfb : f.SameCycle (f b) b := Perm.sameCycle_apply_left.mpr (Perm.SameCycle.refl f b)
+  obtain ⟨n, hn⟩ := hfa.exists_nat_pow_eq
+  obtain ⟨m, hm⟩ := hfb.exists_nat_pow_eq
+  have ha : g.SameCycle (f a) a := follows_to_swap hab n (f a) hn
+  have hb : g.SameCycle (f b) b := by
+    simpa only [Equiv.swap_comm b a] using follows_to_swap (hab ∘ Perm.SameCycle.symm) m (f b) hm
+  have hab' : g.SameCycle a b := by
+    apply Perm.sameCycle_apply_left.mp
+    simpa [g, Perm.mul_apply] using hb
+  refine ⟨?_, hab'⟩
+  have hstep (x : A) : g.SameCycle x (f x) := by
+    by_cases hxa : x = a
+    · subst x
+      exact ha.symm
+    by_cases hxb : x = b
+    · subst x
+      exact hb.symm
+    have heq : g x = f x := by
+      simp [g, Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hxa hxb]
+    rw [← heq, Perm.sameCycle_apply_right]
+  intro x y hxy
+  obtain ⟨k, rfl⟩ := hxy.exists_nat_pow_eq
+  clear hxy
+  induction k with
+  | zero => exact Perm.SameCycle.refl g x
+  | succ k ih =>
+    rw [pow_succ', Perm.mul_apply]
+    exact ih.trans (hstep _)
+
+omit [DecidableEq I] in
+private theorem sameCycle_of_walk {T : Finset I} {f : Perm (Dart I)}
+    (hstar : ∀ d d', R.tail d = R.tail d' → f.SameCycle d d')
+    (hcross : ∀ e ∈ T, f.SameCycle (e, false) (e, true))
+    {u v : V ⊕ E} (w : (R.graph T).Walk u v) :
+    ∀ d d', R.tail d = u → R.tail d' = v → f.SameCycle d d' := by
+  induction w with
+  | nil =>
+    intro d d' hu hv
+    exact hstar d d' (hu.trans hv.symm)
+  | @cons u u' v hAdj _ ih =>
+    intro d d' hu hv
+    obtain ⟨⟨e, he, hEnds⟩, _⟩ := (SimpleGraph.fromEdgeSet_adj _).mp hAdj
+    rcases Sym2.eq_iff.mp hEnds with ⟨hl, hr⟩ | ⟨hl, hr⟩
+    · exact (hstar d (e, false) (hu.trans hl.symm)).trans
+        ((hcross e he).trans (ih (e, true) d' hr hv))
+    · exact (hstar d (e, true) (hu.trans hr.symm)).trans
+        ((hcross e he).symm.trans (ih (e, false) d' hl hv))
+
+private theorem not_adj_of_not_mem {T : Finset I} {e : I}
+    (hinj : Function.Injective (fun i => (R.violet i, R.emerald i))) (he : e ∉ T) :
+    ¬ (R.graph T).Adj (Sum.inl (R.violet e)) (Sum.inr (R.emerald e)) := by
+  intro hadj
+  obtain ⟨⟨e', he', h⟩, _⟩ := (SimpleGraph.fromEdgeSet_adj _).mp hadj
+  have hp : (R.violet e', R.emerald e') = (R.violet e, R.emerald e) := by
+    simpa [Sym2.eq_iff] using h
+  exact he (hinj hp ▸ he')
+
+/-- The cycles of a forest tour are exactly the forest components on the dart tails. -/
+theorem sameCycle_iff_reachable [Finite I] (T : Finset I)
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hforest : (R.graph T).IsAcyclic) (d d' : Dart I) :
+    (R.tour T).SameCycle d d' ↔ (R.graph T).Reachable (R.tail d) (R.tail d') := by
+  refine ⟨R.reachable_of_sameCycle, ?_⟩
+  revert hforest d d'
+  induction T using Finset.induction_on with
+  | empty =>
+    intro _ d d' h
+    rw [R.graph_empty, SimpleGraph.reachable_bot] at h
+    have hrot : R.tour ∅ = R.rotation := by apply Equiv.ext; intro x; simp [tour_apply]
+    rw [hrot]
+    exact R.cyclic_star d d' h
+  | @insert e T he ih =>
+    intro hforest d d' h
+    have hEnds : (Sum.inl (R.violet e) : V ⊕ E) ≠ Sum.inr (R.emerald e) := by simp
+    have hnAdj := R.not_adj_of_not_mem hinj he
+    rw [R.graph_insert] at hforest
+    obtain ⟨hT, hreach⟩ := SimpleGraph.isAcyclic_sup_fromEdgeSet_iff.mp hforest
+    have hdisj : ¬ (R.tour T).SameCycle (e, false) (e, true) := by
+      intro hs
+      rcases hreach (R.reachable_of_sameCycle hs) with hh | hh
+      · exact hEnds hh
+      · exact hnAdj hh
+    obtain ⟨hkeep, hjoin⟩ := splice_cycles hdisj
+    rw [R.tour_insert T he]
+    obtain ⟨w⟩ := h
+    apply R.sameCycle_of_walk (f := R.tour T * Equiv.swap (e, false) (e, true)) _ _ w d d' rfl rfl
+    · intro x y hxy
+      apply hkeep
+      exact ih hT x y (hxy ▸ SimpleGraph.Reachable.rfl)
+    · intro j hj
+      rcases Finset.mem_insert.mp hj with rfl | hj
+      · exact hjoin
+      · apply hkeep
+        exact ih hT (j, false) (j, true) (R.adj_tails hj).reachable
+
+/-- A spanning tree has one tour cycle containing all darts of the ambient ribbon graph. -/
+theorem tour_isCycleOn_univ_of_isTree [Finite I] (T : Finset I)
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (htree : (R.graph T).IsTree) : (R.tour T).IsCycleOn Set.univ := by
+  refine ⟨(R.tour T).bijective.bijOn_univ, ?_⟩
+  intro d _ d' _
+  exact (R.sameCycle_iff_reachable T hinj htree.isAcyclic d d').mpr
+    (htree.connected (R.tail d) (R.tail d'))
+
+/-- An omitted incidence is read first at its violet end. -/
+def IsVioletJaeger (T : Finset I) (base : Dart I) : Prop :=
+  ∀ n, (R.visit T base n).1 ∉ T → (R.visit T base n).2 = true →
+    ∃ k < n, R.visit T base k = opposite (R.visit T base n)
+
+private theorem exists_visit [Finite I] {T : Finset I} (h : (R.tour T).IsCycleOn Set.univ)
+    (base d : Dart I) : ∃ n, R.visit T base n = d :=
+  (h.2 (x := base) (Set.mem_univ _) (y := d) (Set.mem_univ _)).exists_nat_pow_eq
+
+/-- Distinct violet Jaeger tours first disagree at a violet dart. -/
+theorem violet_first_divergence [Finite I] {T U : Finset I} {base : Dart I}
+    (hT : (R.tour T).IsCycleOn Set.univ) (hTU : T ≠ U)
+    (hJT : R.IsVioletJaeger T base) (hJU : R.IsVioletJaeger U base) :
+    ∃ n, (∀ k ≤ n, R.visit T base k = R.visit U base k) ∧
+      (∀ k < n, ((R.visit T base k).1 ∈ T ↔ (R.visit T base k).1 ∈ U)) ∧
+      ¬ ((R.visit T base n).1 ∈ T ↔ (R.visit T base n).1 ∈ U) ∧
+      (R.visit T base n).2 = false := by
+  classical
+  have hdiff : ∃ n, R.visit T base n ≠ R.visit U base n := by
+    by_contra! heq
+    apply hTU
+    ext e
+    obtain ⟨k, hk⟩ := R.exists_visit hT base (e, false)
+    have he := heq (k + 1)
+    rw [visit_succ, visit_succ, ← heq k] at he
+    have hm := (R.tour_apply_eq_iff _).mp he
+    rw [hk] at hm
+    exact hm
+  obtain ⟨n, hp, hprev, hnow⟩ := R.first_divergence hdiff
+  refine ⟨n, hp, hprev, hnow, ?_⟩
+  by_contra hc
+  have hv : (R.visit T base n).2 = true := Bool.eq_true_of_not_eq_false hc
+  by_cases hm : (R.visit T base n).1 ∈ T
+  · have hu : (R.visit U base n).1 ∉ U :=
+      fun hu => hnow (iff_of_true hm (hp n le_rfl ▸ hu))
+    obtain ⟨k, hk, hOpp⟩ := hJU n hu (hp n le_rfl ▸ hv)
+    have hInc : (R.visit T base k).1 = (R.visit T base n).1 := by
+      rw [hp k hk.le, hOpp, ← hp n le_rfl]
+      rfl
+    exact hnow (hInc ▸ hprev k hk)
+  · obtain ⟨k, hk, hOpp⟩ := hJT n hm hv
+    have hInc : (R.visit T base k).1 = (R.visit T base n).1 := by
+      rw [hOpp]
+      rfl
+    exact hnow (hInc ▸ hprev k hk)
+
+/-- The label at a time is the emerald endpoint of the current incidence, at either color. -/
+def label (T : Finset I) (base : Dart I) (n : ℕ) : E :=
+  R.emerald (R.visit T base n).1
+
+/-- Each emerald endpoint is encountered in a tour that visits all darts. -/
+theorem exists_label [Finite I] {T : Finset I} (h : (R.tour T).IsCycleOn Set.univ)
+    (hsurj : Function.Surjective R.emerald) (base : Dart I) (g : E) :
+    ∃ n, R.label T base n = g := by
+  obtain ⟨e, rfl⟩ := hsurj g
+  obtain ⟨n, hn⟩ := R.exists_visit h base (e, true)
+  exact ⟨n, by simp [label, hn]⟩
+
+/-- First occurrences embed the emerald labels into the natural-number tour times. -/
+noncomputable def firstLabelOrder (T : Finset I) (base : Dart I)
+    (h : ∀ g, ∃ n, R.label T base n = g) : E ↪ ℕ := by
+  classical
+  refine ⟨fun g => Nat.find (h g), ?_⟩
+  intro g g' he
+  change Nat.find (h g) = Nat.find (h g') at he
+  have hg' := Nat.find_spec (h g')
+  rw [← he] at hg'
+  exact (Nat.find_spec (h g)).symm.trans hg'
+
+/-- Agreement through time `n` gives the same initial segment of first-label orders.
+The label at time `n` belongs to that segment. -/
+theorem firstLabelOrder_prefix {T U : Finset I} {base : Dart I} {n : ℕ}
+    (hT : ∀ g, ∃ k, R.label T base k = g) (hU : ∀ g, ∃ k, R.label U base k = g)
+    (hp : ∀ k ≤ n, R.visit T base k = R.visit U base k) :
+    (∀ g, R.firstLabelOrder T base hT g ≤ n ↔ R.firstLabelOrder U base hU g ≤ n) ∧
+    (∀ g, R.firstLabelOrder T base hT g ≤ n →
+      R.firstLabelOrder T base hT g = R.firstLabelOrder U base hU g) ∧
+    R.firstLabelOrder T base hT (R.label T base n) ≤ n := by
+  classical
+  change (∀ g, Nat.find (hT g) ≤ n ↔ Nat.find (hU g) ≤ n) ∧
+    (∀ g, Nat.find (hT g) ≤ n → Nat.find (hT g) = Nat.find (hU g)) ∧
+    Nat.find (hT (R.label T base n)) ≤ n
+  have hlabel (k : ℕ) (hk : k ≤ n) : R.label T base k = R.label U base k :=
+    congrArg (fun d : Dart I => R.emerald d.1) (hp k hk)
+  have ht (g : E) (hg : Nat.find (hT g) ≤ n) : Nat.find (hU g) ≤ Nat.find (hT g) :=
+    Nat.find_min' _ ((hlabel _ hg).symm.trans (Nat.find_spec (hT g)))
+  have hu (g : E) (hg : Nat.find (hU g) ≤ n) : Nat.find (hT g) ≤ Nat.find (hU g) :=
+    Nat.find_min' _ ((hlabel _ hg).trans (Nat.find_spec (hU g)))
+  exact ⟨fun g => ⟨fun h => (ht g h).trans h, fun h => (hu g h).trans h⟩,
+    fun g h => le_antisymm (hu g ((ht g h).trans h)) (ht g h), Nat.find_min' _ rfl⟩
+
+private theorem emerald_surjective_of_connected {T : Finset I}
+    (h : (R.graph T).Connected) (base : Dart I) : Function.Surjective R.emerald := by
+  letI : Nontrivial (V ⊕ E) :=
+    ⟨⟨Sum.inl (R.violet base.1), Sum.inr (R.emerald base.1), by simp⟩⟩
+  intro g
+  obtain ⟨_, hadj⟩ := h.preconnected.exists_adj_of_nontrivial (Sum.inr g)
+  obtain ⟨⟨e, _, hend⟩, _⟩ := (SimpleGraph.fromEdgeSet_adj _).mp hadj
+  rcases Sym2.eq_iff.mp hend with h | h
+  · cases h.1
+  · exact ⟨e, Sum.inr.inj h.2⟩
+
+/-- Every label has a first occurrence in a spanning-tree tour from an ambient dart. -/
+theorem exists_label_of_isTree [Finite I] (T : Finset I)
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hT : (R.graph T).IsTree) (base : Dart I) (g : E) : ∃ n, R.label T base n = g :=
+  R.exists_label (R.tour_isCycleOn_univ_of_isTree T hinj hT)
+    (R.emerald_surjective_of_connected hT.connected base) base g
+
+/-- Keep the ambient incidences other than those skipped before the given time. -/
+def remaining (A T : Finset I) (base : Dart I) (n : ℕ) : Finset I :=
+  A.filter fun e => e ∈ T ∨ ¬ ∃ k : Fin n, (R.visit T base k).1 = e
+
+/-- The retained tree survives every deletion in its tour prefix. -/
+theorem subset_remaining {A T : Finset I} (h : T ⊆ A) (base : Dart I) (n : ℕ) :
+    T ⊆ R.remaining A T base n :=
+  fun _ he => Finset.mem_filter.mpr ⟨h he, Or.inl he⟩
+
+/-- Two tours with common readings and decisions before a time make the same deletions. -/
+theorem remaining_eq (A : Finset I) {T U : Finset I} {base : Dart I} {n : ℕ}
+    (hp : ∀ k < n, R.visit T base k = R.visit U base k)
+    (hd : ∀ k < n, ((R.visit T base k).1 ∈ T ↔ (R.visit T base k).1 ∈ U)) :
+    R.remaining A T base n = R.remaining A U base n := by
+  classical
+  ext e
+  simp only [remaining, Finset.mem_filter]
+  have hSeen : (∃ k : Fin n, (R.visit T base k).1 = e) ↔
+      ∃ k : Fin n, (R.visit U base k).1 = e := by
+    constructor <;> rintro ⟨k, hk⟩
+    · exact ⟨k, by rwa [← hp k k.isLt]⟩
+    · exact ⟨k, by rwa [hp k k.isLt]⟩
+  rw [← hSeen]
+  by_cases h : ∃ k : Fin n, (R.visit T base k).1 = e
+  · have ⟨k, hk⟩ := h
+    have hm := hd k k.isLt
+    rw [hk] at hm
+    simp [h, hm]
+  · simp [h]
+
+/-- Erasing the divergent kept incidence leaves the whole prefix on its violet side,
+and the next dart on its emerald side. The two sides are disconnected in the erased tree. -/
+theorem first_divergence_cut_sides {T U : Finset I} {base : Dart I} {n : ℕ}
+    (hinj : Function.Injective (fun e => (R.violet e, R.emerald e)))
+    (hforest : (R.graph T).IsAcyclic)
+    (hprev : ∀ k < n, ((R.visit T base k).1 ∈ T ↔ (R.visit T base k).1 ∈ U))
+    (hkeep : (R.visit T base n).1 ∈ T) (hskip : (R.visit T base n).1 ∉ U)
+    (hviolet : (R.visit T base n).2 = false) :
+    let e := (R.visit T base n).1
+    let F := R.graph (T.erase e)
+    (∀ k ≤ n, F.Reachable (R.tail (R.visit T base k)) (Sum.inl (R.violet e))) ∧
+    ¬ F.Reachable (Sum.inl (R.violet e)) (Sum.inr (R.emerald e)) ∧
+    R.tail (R.visit T base (n + 1)) = Sum.inr (R.emerald e) := by
+  dsimp only
+  let e := (R.visit T base n).1
+  have htd : R.tail (R.visit T base n) = Sum.inl (R.violet e) := by simp [tail, hviolet, e]
+  have hnond (k : ℕ) (hk : k < n) : (R.visit T base k).1 ≠ e := by
+    intro he
+    have hm := hprev k hk
+    rw [he] at hm
+    exact hskip (hm.mp hkeep)
+  have hprefix (k : ℕ) (hk : k ≤ n) : R.visit (T.erase e) base k = R.visit T base k := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [visit_succ, visit_succ, ih (Nat.le_of_succ_le hk)]
+      apply (R.tour_apply_eq_iff _).mpr
+      simp [Finset.mem_erase, hnond k (Nat.lt_of_succ_le hk)]
+  have hFor (k : ℕ) (hk : k ≤ n) :
+      (R.graph (T.erase e)).Reachable (R.tail base) (R.tail (R.visit T base k)) := by
+    simpa only [hprefix k hk] using R.reachable_visit (T.erase e) base k
+  refine ⟨fun k hk => (hFor k hk).symm.trans (htd ▸ hFor n le_rfl), ?_, ?_⟩
+  · have ha : (R.graph (insert e (T.erase e))).IsAcyclic := by
+      rwa [Finset.insert_erase hkeep]
+    rw [R.graph_insert] at ha
+    intro h
+    rcases (SimpleGraph.isAcyclic_sup_fromEdgeSet_iff.mp ha).2 h with he | he
+    · cases he
+    · exact R.not_adj_of_not_mem hinj (Finset.notMem_erase e T) he
+  · rw [visit_succ, tour_apply, tail_rotate, if_pos hkeep]
+    simp [tail, opposite, hviolet, e]
+
+end Ribbon
+end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
