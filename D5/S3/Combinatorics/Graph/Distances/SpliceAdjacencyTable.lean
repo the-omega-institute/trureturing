@@ -88,24 +88,29 @@ instance spliceDecidableRel : DecidableRel (splice H r).Adj := by
     | none => exact inferInstanceAs (Decidable ((H i).Adj x (r i)))
     | some y =>
       obtain ⟨j, y⟩ := y
-      exact inferInstanceAs (Decidable (if h : i = j then (H j).Adj (cast (congrArg V h) x.val) y.val else False))
+      exact inferInstanceAs (Decidable
+        (if h : i = j then (H j).Adj (cast (congrArg V h) x.val) y.val else False))
 
 /-- The inclusion of a factor sends its root to the common root. -/
 def vertex (i : I) (x : V i) : Vertex r :=
   if h : x = r i then none else some ⟨i, ⟨x, h⟩⟩
 
+omit [DecidableEq I] in
 @[simp] private theorem vertex_root (i : I) : vertex r i (r i) = none := by
   simp [vertex]
 
+omit [DecidableEq I] in
 @[simp] private theorem vertex_nonroot (i : I) (x : {v : V i // v ≠ r i}) :
     vertex r i x.val = some ⟨i, x⟩ := by
   simp [vertex, x.property]
 
+omit [DecidableEq I] in
 private theorem vertex_injective (i : I) : Function.Injective (vertex r i) := by
   intro x y h
   by_cases hx : x = r i <;> by_cases hy : y = r i <;>
     simp_all [vertex]
 
+omit [∀ i, DecidableRel (H i).Adj] in
 @[simp] private theorem local_adj (i : I) (x y : V i) :
     (splice H r).Adj (vertex r i x) (vertex r i y) ↔ (H i).Adj x y := by
   by_cases hx : x = r i <;> by_cases hy : y = r i <;>
@@ -120,6 +125,7 @@ private theorem cross_distance {i j : I} (h : i ≠ j)
     adjDistance (splice H r) (some ⟨i, x⟩) (some ⟨j, y⟩) = 2 := by
   simp [adjDistance, splice, spliceAdj, h]
 
+omit [∀ i, DecidableEq (V i)] [∀ i, DecidableRel (H i).Adj] in
 private theorem cross_not_adj {i j : I} (h : i ≠ j)
     (x : {v : V i // v ≠ r i}) (y : {v : V j // v ≠ r j}) :
     ¬ (splice H r).Adj (some ⟨i, x⟩) (some ⟨j, y⟩) := by
@@ -141,10 +147,12 @@ def assemble (e : Bool) (A : ∀ i, Finset (V i)) : Finset (Vertex r) :=
       | none => exact inferInstanceAs (Decidable (e = true))
       | some x => exact inferInstanceAs (Decidable (x.2.val ∈ A x.1))) Finset.univ
 
+omit [DecidableEq I] in
 @[simp] private theorem mem_assemble_root (e : Bool) (A : ∀ i, Finset (V i)) :
     none ∈ assemble r e A ↔ e = true := by
   simp [assemble]
 
+omit [DecidableEq I] in
 @[simp] private theorem mem_assemble_nonroot (e : Bool) (A : ∀ i, Finset (V i))
     (i : I) (x : {v : V i // v ≠ r i}) :
     some ⟨i, x⟩ ∈ assemble r e A ↔ x.val ∈ A i := by
@@ -159,6 +167,7 @@ private theorem restrict_assemble (e : Bool) (A : ∀ i, Finset (V i))
     simp [restrictSet, h]
   · simp [restrictSet, vertex, hx]
 
+omit [Fintype I] in
 private theorem restrict_root (S : Finset (Vertex r)) (i : I) :
     r i ∈ restrictSet r S i ↔ none ∈ S := by
   simp [restrictSet]
@@ -174,6 +183,7 @@ private theorem assemble_restrict (S : Finset (Vertex r)) :
 
 def bit (e : Bool) : ℕ := if e then 1 else 0
 
+omit [DecidableEq I] in
 /-- Cardinality of a predicate on the assembled set, split into the common
 root and the mutually disjoint nonroot fibers. -/
 private theorem count_assemble (e : Bool) (A : ∀ i, Finset (V i))
@@ -200,8 +210,9 @@ private theorem count_assemble (e : Bool) (A : ∀ i, Finset (V i))
       rw [← Finset.sum_filter]
       congr 1
       ext z
-      simp [and_assoc, and_left_comm, and_comm]
+      simp [and_assoc, and_comm]
 
+omit [DecidableEq I] in
 private theorem card_assemble (e : Bool) (A : ∀ i, Finset (V i)) :
     (assemble r e A).card = bit e + ∑ i, ((A i).erase (r i)).card := by
   simpa [bit] using count_assemble r e A (fun _ => True)
@@ -215,7 +226,7 @@ private theorem count_split {W : Type*} [DecidableEq W] (S : Finset W)
   · have hc := Finset.card_erase_add_one (Finset.mem_filter.mpr h)
     simp [h.1, h.2]
     omega
-  · rw [if_neg h, Finset.erase_eq_of_notMem (fun hm => h (Finset.mem_filter.mp hm))]
+  · rw [ite_eq_right h, Finset.erase_eq_of_notMem (fun hm => h (Finset.mem_filter.mp hm))]
     simp
 
 private theorem count_at_factor (e : Bool) (A : ∀ i, Finset (V i))
@@ -245,11 +256,13 @@ private theorem distance_ne_two_iff {W : Type*} [DecidableEq W]
   unfold adjDistance
   split <;> simp_all
 
+omit [Fintype I] [∀ i, Fintype (V i)] in
 private theorem nonroot_distance_to_root (i : I) (z : {v : V i // v ≠ r i}) :
     adjDistance (splice H r) (some ⟨i, z⟩) none =
       if (H i).Adj z.val (r i) then 1 else 2 := by
   by_cases ha : (H i).Adj z.val (r i) <;> simp [adjDistance, splice, spliceAdj, ha]
 
+omit [Fintype I] [∀ i, Fintype (V i)] in
 private theorem root_distance_to_nonroot (i : I) (x : {v : V i // v ≠ r i}) :
     adjDistance (splice H r) none (some ⟨i, x⟩) =
       if (H i).Adj (r i) x.val then 1 else 2 := by
@@ -302,14 +315,6 @@ private theorem mixed_count (e : Bool) (A : ∀ i, Finset (V i))
   rw [vertex_nonroot r j ⟨z, hz'⟩, cross_distance H r hji, nonroot_distance_to_root]
   by_cases ha : (H j).Adj z (r j) <;> simp [ha]
 
-private theorem penalty_triangle (e u v p : Bool) :
-    penalty e u v ≤ penalty e u p + penalty e v p := by
-  cases e <;> cases u <;> cases v <;> cases p <;> decide
-
-private theorem penalty_exact (e u v : Bool) :
-    penalty e u v = penalty e u u + penalty e v u := by
-  cases e <;> cases u <;> cases v <;> decide
-
 private theorem cross_count (e : Bool) (A : ∀ i, Finset (V i))
     {i j : I} (hij : i ≠ j)
     (x : {v : V i // v ≠ r i}) (y : {v : V j // v ≠ r j}) :
@@ -354,6 +359,7 @@ private theorem cross_count (e : Bool) (A : ∀ i, Finset (V i))
   by_cases hx : (H i).Adj (r i) x.val <;> by_cases hy : (H j).Adj (r j) y.val <;>
     cases e <;> simp [hx, hy, penalty] <;> omega
 
+omit [DecidableEq I] [Fintype I] [∀ i, Fintype (V i)] in
 private theorem external_nonroot (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) (i : I) (x : {v : V i // v ≠ r i}) (p : Bool) :
     localExternal (H i) (r i) (A i) x.val p =
@@ -372,23 +378,35 @@ private theorem external_nonroot (e : Bool) (A : ∀ i, Finset (V i))
   by_cases ha : (H i).Adj (r i) x.val <;> cases p <;> cases e <;>
     simp [adjDistance, Ne.symm x.property, ha, externalDistance, rootType, penalty] <;> omega
 
+/-- The single shared-root contribution is recovered by the smaller of
+the two sums using the same external-comparison bit. -/
+private theorem cross_min_count (e : Bool) (A : ∀ i, Finset (V i))
+    (h : ∀ i, r i ∈ A i ↔ e = true) {i j : I} (hij : i ≠ j)
+    (x : {v : V i // v ≠ r i}) (y : {v : V j // v ≠ r j}) :
+    (distinguishers (splice H r) (assemble r e A) (some ⟨i, x⟩) (some ⟨j, y⟩)).card =
+      min (localExternal (H i) (r i) (A i) x.val false +
+          localExternal (H j) (r j) (A j) y.val false)
+        (localExternal (H i) (r i) (A i) x.val true +
+          localExternal (H j) (r j) (A j) y.val true) := by
+  rw [cross_count H r e A hij]
+  simp only [external_nonroot H r e A h]
+  cases e <;> cases decide ((H i).Adj (r i) x.val) <;>
+    cases decide ((H j).Adj (r j) y.val) <;> simp [penalty] <;> omega
+
 private theorem cross_threshold (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) {i j : I} (hij : i ≠ j)
     (x : {v : V i // v ≠ r i}) (y : {v : V j // v ≠ r j}) (k : ℕ) :
     k ≤ (distinguishers (splice H r) (assemble r e A) (some ⟨i, x⟩) (some ⟨j, y⟩)).card ↔
       ∀ p : Bool, k ≤ localExternal (H i) (r i) (A i) x.val p +
         localExternal (H j) (r j) (A j) y.val p := by
-  rw [cross_count H r e A hij]
-  simp only [external_nonroot H r e A h]
+  rw [cross_min_count H r e A h hij, le_min_iff]
   constructor
-  · intro hk p
-    have hp := penalty_triangle e (decide ((H i).Adj (r i) x.val))
-      (decide ((H j).Adj (r j) y.val)) p
-    omega
-  · intro hp
-    have h' := hp (decide ((H i).Adj (r i) x.val))
-    have he := penalty_exact e (decide ((H i).Adj (r i) x.val)) (decide ((H j).Adj (r j) y.val))
-    omega
+  · intro h p
+    cases p
+    · exact h.1
+    · exact h.2
+  · intro h
+    exact ⟨h false, h true⟩
 
 private theorem outside_nonroot_count (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) (i : I) (x : {v : V i // v ≠ r i}) :
@@ -484,6 +502,7 @@ private theorem root_targets {W : Type*} [Fintype W] [DecidableEq W] (root : W) 
 private theorem min_add_sub (k e n : ℕ) :
     min k (e + n) - e = min (k - e) n := by omega
 
+omit [DecidableEq I] [Fintype I] in
 private theorem root_fields (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) (k : ℕ) (i : I) :
     L e (profiles H r k A i) = min (k - bit e) (neighbors H r A i) ∧
@@ -542,7 +561,7 @@ private theorem cap_sum_threshold {X : Type*} (s : Finset X) (f : X → ℕ)
     by_cases hall : ∀ i ∈ s, f i ≤ d
     · rw [Finset.sum_congr rfl (fun i hi => min_eq_right (hall i hi))]
       exact h
-    · push_neg at hall
+    · push Not at hall
       obtain ⟨i, hi, hdi⟩ := hall
       have hl : min d (f i) ≤ ∑ j ∈ s, min d (f j) :=
         Finset.single_le_sum (f := fun j => min d (f j)) (fun _ _ => Nat.zero_le _) hi
@@ -579,6 +598,7 @@ private theorem distinguisher_symm {W : Type*} [DecidableEq W]
   ext z
   simp [distinguishers, ne_comm]
 
+omit [DecidableEq I] [Fintype I] in
 private theorem within_false_iff (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) :
     k ≤ ((profiles H r k A i).within false).val ↔
       ∀ x y : {v : V i // v ≠ r i}, x ≠ y →
@@ -593,6 +613,7 @@ private theorem within_false_iff (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) :
     obtain ⟨hxy, hx, hy⟩ := (nonroot_pairs (r i) x y).mp hp
     exact h ⟨x, hx⟩ ⟨y, hy⟩ (fun he => hxy (congrArg Subtype.val he))
 
+omit [DecidableEq I] [Fintype I] in
 private theorem within_true_iff (A : ∀ i, Finset (V i)) (i : I)
     {k t : ℕ} (ht : t ≤ k) (c : ℕ) :
     t ≤ ((profiles H r k A i).within true).val + c ↔
@@ -609,12 +630,13 @@ private theorem within_true_iff (A : ∀ i, Finset (V i)) (i : I)
     · rw [distinguisher_symm]
       exact h ⟨x, hx⟩
 
+omit [DecidableEq I] [Fintype I] in
 /-- Even an empty mixed-pair class has a minimum at least the selected-root bit
 when k is positive. -/
 private theorem within_true_ge_bit (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) {k : ℕ} (hk : 0 < k) (i : I) :
     bit e ≤ ((profiles H r k A i).within true).val := by
-  have hb : bit e ≤ k := by cases e <;> simp [bit] <;> omega
+  have hb : bit e ≤ k := by cases e <;> simp [bit]; omega
   rw [← Nat.add_zero (((profiles H r k A i).within true).val),
     within_true_iff H r A i hb]
   intro x
@@ -746,6 +768,18 @@ theorem feasible_iff_compatible (e : Bool) (A : ∀ i, Finset (V i))
       | none => exact hcr.mp hcroot
       | some x => exact (closed_row_iff H r e A h hb x.1).mp (hc x.1) x.2
 
+/-- The rows of a global selected set satisfy the tests exactly when
+the set itself is feasible. -/
+theorem feasible_iff_restricted_rows (S : Finset (Vertex r)) {k a b : ℕ}
+    (hk : 0 < k) (ha : a ≤ k) (hb : b ≤ k) :
+    Feasible (splice H r) k a b S ↔
+      Compatible a b (decide (none ∈ S)) (profiles H r k (restrictSet r S)) := by
+  have hr : ∀ i, r i ∈ restrictSet r S i ↔ decide (none ∈ S) = true := by
+    intro i
+    simp [restrict_root]
+  simpa only [assemble_restrict] using
+    feasible_iff_compatible H r (decide (none ∈ S)) (restrictSet r S) hr hk ha hb
+
 private theorem rowCost_le_realization {W : Type*} [Fintype W] [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) (k : ℕ) (S : Finset W) :
     rowCost J root (signature J root k S) ≤ (S.card : ℕ∞) := by
@@ -770,6 +804,7 @@ common root counted once. A summand of infinite cost remains infinite. -/
 def totalCost {k : ℕ} (e : Bool) (Q : I → Row k) (cost : I → Row k → ℕ∞) : ℕ∞ :=
   (bit e : ℕ∞) + ∑ i, (cost i (Q i) - (bit e : ℕ∞))
 
+omit [DecidableEq I] in
 private theorem card_assemble_as_cost (e : Bool) (A : ∀ i, Finset (V i))
     (h : ∀ i, r i ∈ A i ↔ e = true) (k : ℕ) :
     ((assemble r e A).card : ℕ∞) =
@@ -786,10 +821,12 @@ private theorem card_assemble_as_cost (e : Bool) (A : ∀ i, Finset (V i))
     simp [bit, Finset.erase_eq_of_notMem hn]
   | true => simp [bit, Finset.card_erase_of_mem ((h i).mpr rfl)]
 
+omit [DecidableEq I] [Fintype I] in
 private theorem signature_root_iff (e : Bool) (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) :
     (profiles H r k A i).root = e ↔ (r i ∈ A i ↔ e = true) := by
   cases e <;> simp [profiles, signature]
 
+omit [DecidableEq I] in
 private theorem finite_cost_of_total {k : ℕ} (e : Bool) (Q : I → Row k)
     (cost : I → Row k → ℕ∞) (h : totalCost e Q cost < ⊤) (i : I) : cost i (Q i) ≠ ⊤ := by
   rw [totalCost, ENat.add_lt_top, ENat.sum_lt_top] at h
@@ -809,7 +846,7 @@ theorem budget_iff (k a b B : ℕ) (hk : 0 < k) (ha : a ≤ k) (hb : b ≤ k) :
     let A := restrictSet r S
     have hra : ∀ i, r i ∈ A i ↔ e = true := fun i => by simp [A, e, restrict_root]
     have hSA : assemble r e A = S := assemble_restrict r S
-    refine ⟨e, profiles H r k A, (feasible_iff_compatible H r e A hra hk ha hb).mp (hSA ▸ hS), ?_⟩
+    refine ⟨e, profiles H r k A, (feasible_iff_restricted_rows H r S hk ha hb).mp hS, ?_⟩
     calc
       _ ≤ totalCost e (profiles H r k A) (fun i _ => ((A i).card : ℕ∞)) := by
         unfold totalCost
@@ -826,7 +863,12 @@ theorem budget_iff (k a b B : ℕ) (hk : 0 < k) (ha : a ≤ k) (hb : b ≤ k) :
     have hp : profiles H r k A = Q := funext hsig
     have hra : ∀ i, r i ∈ A i ↔ e = true := fun i =>
       (signature_root_iff H r e A k i).mp ((congrArg Row.root (hsig i)).trans (hQ.1 i))
-    refine ⟨assemble r e A, (feasible_iff_compatible H r e A hra hk ha hb).mpr (hp ▸ hQ), ?_⟩
+    refine ⟨assemble r e A, ?_, ?_⟩
+    · apply (feasible_iff_restricted_rows H r _ hk ha hb).mpr
+      have hbit : decide (none ∈ assemble r e A) = e := by cases e <;> simp
+      rw [hbit, show restrictSet r (assemble r e A) = A from
+        funext (restrict_assemble r e A hra), hp]
+      exact hQ
     have hc := card_assemble_as_cost H r e A hra k
     rw [hp] at hc
     simp only [totalCost, hcard] at hc
@@ -858,7 +900,8 @@ private theorem tableEntry_le_iff (k a b B : ℕ) :
   · rintro ⟨⟨e, Q⟩, hmem, hcost⟩
     exact ⟨e, Q, (Finset.mem_filter.mp hmem).2, hcost⟩
   · rintro ⟨e, Q, hQ, hcost⟩
-    refine ⟨(e, Q), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hQ⟩, hcost⟩
+    refine ⟨(e, Q), Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, ?_⟩, hQ⟩, hcost⟩
     apply Fintype.mem_piFinset.mpr
     intro i
     obtain ⟨S, hS, _⟩ := realize_minimum (H i) (r i) (Q i)
