@@ -10,8 +10,10 @@ module
 
 public import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerActivities
 public import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
-import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Lex
+import Mathlib.Data.List.TakeWhile
+import Mathlib.Data.List.Sort
 import Mathlib.Tactic
 
 /-! # Nearest points and activity intervals for violet Jaeger trees -/
@@ -124,7 +126,7 @@ private theorem transfer_improves_iff {c x : L → ℤ} {i j : L} (hij : i ≠ j
 
 /-- An activity interval allows a downward (upward) deviation only when no earlier
 label can receive from (transfer to) that coordinate. -/
-private def InInterval (H : Set (L → ℤ)) (order : L ↪ ℕ) (c x : L → ℤ) : Prop :=
+@[expose] public def InInterval (H : Set (L → ℤ)) (order : L ↪ ℕ) (c x : L → ℤ) : Prop :=
   ∀ i, (c i < x i → ∀ j, order j < order i → transfer x i j ∉ H) ∧
     (x i < c i → ∀ j, order j < order i → transfer x j i ∉ H)
 
@@ -209,9 +211,8 @@ private theorem eq_coordinate_of_distance_eq {c x y : L → ℤ} {i : L}
     abs_of_nonpos (sub_nonpos.mpr (le_max_right _ _))] at hhi
   omega
 
-/-- Every predecessor of a prefix label belongs to the prefix, and its predecessors
-are the same in both orders. -/
-private structure CommonPrefix (orderX orderY : L ↪ ℕ) (labels : Set L) : Prop where
+/-- A downward-closed set of labels with the same predecessors in both orders. -/
+public structure CommonPrefix (orderX orderY : L ↪ ℕ) (labels : Set L) : Prop where
   closed : ∀ ⦃i j⦄, i ∈ labels → orderX j < orderX i → j ∈ labels
   agrees : ∀ ⦃i⦄, i ∈ labels → ∀ j, orderX j < orderX i ↔ orderY j < orderY i
 
@@ -258,7 +259,7 @@ private theorem nearest_no_opposite_sides {H : Set (L → ℤ)} (hex : Symmetric
   omega
 
 /-- Enumerate each label once by increasing rank, allowing gaps in the ranks. -/
-private def orderedLabels (order : L ↪ ℕ) : List L :=
+@[expose] public def orderedLabels (order : L ↪ ℕ) : List L :=
   letI := LinearOrder.lift' order order.injective
   Finset.univ.sort
 
@@ -273,6 +274,61 @@ private theorem orderedLabels_pairwise (order : L ↪ ℕ) :
   let _ : LinearOrder L := LinearOrder.lift' order order.injective
   unfold orderedLabels
   exact (Finset.sortedLT_sort (Finset.univ : Finset L)).pairwise
+
+omit [Fintype L] [DecidableEq L] in
+private theorem mem_takeWhile_rank_iff {order : L ↪ ℕ} {n : ℕ} {l : List L}
+    (hs : l.Pairwise (fun i j => order i < order j)) {g : L} :
+    g ∈ l.takeWhile (fun i => decide (order i ≤ n)) ↔ g ∈ l ∧ order g ≤ n := by
+  induction l with
+  | nil => simp
+  | cons i l ih =>
+    obtain ⟨hlt, hs⟩ := List.pairwise_cons.mp hs
+    by_cases hi : order i ≤ n
+    · rw [List.takeWhile_cons_of_pos (p := fun j => decide (order j ≤ n))
+        (decide_eq_true hi)]
+      simp only [List.mem_cons, ih hs]
+      constructor
+      · rintro (rfl | ⟨hm, hg⟩)
+        · exact ⟨Or.inl rfl, hi⟩
+        · exact ⟨Or.inr hm, hg⟩
+      · rintro ⟨rfl | hm, hg⟩
+        · exact Or.inl rfl
+        · exact Or.inr ⟨hm, hg⟩
+    · rw [List.takeWhile_cons_of_neg (by simpa using hi)]
+      simp only [List.not_mem_nil, false_iff, List.mem_cons]
+      rintro ⟨rfl | hm, hg⟩
+      · exact hi hg
+      · exact hi ((hlt _ hm).le.trans hg)
+
+omit [DecidableEq L] in
+private theorem orderedLabels_split_of_rank_agreement {orderX orderY : L ↪ ℕ} {n : ℕ}
+    (hmem : ∀ g, orderX g ≤ n ↔ orderY g ≤ n)
+    (hrank : ∀ g, orderX g ≤ n → orderX g = orderY g) :
+    ∃ pre tailX tailY : List L,
+      orderedLabels orderX = pre ++ tailX ∧ orderedLabels orderY = pre ++ tailY ∧
+      ∀ g, g ∈ pre ↔ orderX g ≤ n := by
+  let pX := fun g => decide (orderX g ≤ n)
+  let pY := fun g => decide (orderY g ≤ n)
+  let preX := (orderedLabels orderX).takeWhile pX
+  let preY := (orderedLabels orderY).takeWhile pY
+  have hX (g : L) : g ∈ preX ↔ orderX g ≤ n :=
+    (mem_takeWhile_rank_iff (orderedLabels_pairwise orderX)).trans
+      (and_iff_right (mem_orderedLabels orderX g))
+  have hY (g : L) : g ∈ preY ↔ orderY g ≤ n :=
+    (mem_takeWhile_rank_iff (orderedLabels_pairwise orderY)).trans
+      (and_iff_right (mem_orderedLabels orderY g))
+  have hpx := (orderedLabels_pairwise orderX).sublist (List.takeWhile_sublist pX)
+  have hpy : preY.Pairwise (fun i j => orderX i < orderX j) := by
+    refine ((orderedLabels_pairwise orderY).sublist (List.takeWhile_sublist pY)).imp_of_mem ?_
+    intro i j hi hj hlt
+    rwa [hrank i ((hmem i).mpr ((hY i).mp hi)), hrank j ((hmem j).mpr ((hY j).mp hj))]
+  let _ : LinearOrder L := LinearOrder.lift' orderX orderX.injective
+  have heq : preX = preY := List.Pairwise.eq_of_mem_iff (r := (· < ·))
+    hpx hpy (fun g => (hX g).trans ((hmem g).trans (hY g).symm))
+  refine ⟨preX, (orderedLabels orderX).dropWhile pX, (orderedLabels orderY).dropWhile pY,
+    List.takeWhile_append_dropWhile.symm, ?_, hX⟩
+  rw [heq]
+  exact List.takeWhile_append_dropWhile.symm
 
 omit [DecidableEq L] in
 private theorem rank_lt_of_mem_prefix {order : L ↪ ℕ} {pre tail : List L}
@@ -426,6 +482,26 @@ private theorem exists_nearest_mem_interval {H : Set (L → ℤ)} (hfin : H.Fini
   obtain ⟨y, hy, hlt⟩ := exists_signedList_increase hex hp ((hmem x).1 hx) hfail
   exact (not_lt_of_ge (hmax y ((hmem y).2 hy))) hlt
 
+omit [Fintype L] in
+private theorem existsUnique_mem_interval_fixed_order [Finite L] {H : Set (L → ℤ)} (hfin : H.Finite)
+    (hne : H.Nonempty) (hex : SymmetricExchange H) (order : L ↪ ℕ) (c : L → ℤ) :
+    ∃! x, x ∈ H ∧ InInterval H order c x := by
+  let _ := Fintype.ofFinite L
+  have hp : PrefixTransfer H (fun _ => order) := by
+    intro x p q _ _ _
+    exact ⟨orderedLabels order, [], [], p, (List.append_nil _).symm,
+      (List.append_nil _).symm, mem_orderedLabels order p,
+      fun h _ => (h (mem_orderedLabels order p)).elim⟩
+  obtain ⟨x, hx, hcx⟩ := exists_nearest_mem_interval hfin hne hex hp c
+  refine ⟨x, ⟨hx.1, hcx⟩, fun y hy => funext fun g => ?_⟩
+  have hpre : CommonPrefix order order Set.univ := by
+    constructor
+    · intro i j hi hj
+      exact Set.mem_univ j
+    · intro i hi j
+      rfl
+  exact eq_on_common_prefix hex hpre hy.1 hx.1 hy.2 hcx g (Set.mem_univ g)
+
 #print axioms exists_nearest_mem_interval
 
 private theorem intervals_disjoint_of_prefix_transfer {H : Set (L → ℤ)}
@@ -501,6 +577,27 @@ private theorem hypertrees_symmetricExchange [Fintype E] [Finite W] [DecidableEq
   exact ⟨j, by simpa [hypertreeVector] using hj,
     ⟨B', hB't, hypertreeVector_transfer hB'd⟩,
     ⟨C', hC't, hypertreeVector_transfer hC'd⟩⟩
+
+/-- The fixed-order hypertree intervals partition the integer lattice of emerald coordinates. -/
+public theorem hypertrees_fixed_order_partition [Finite E] [Finite W] [DecidableEq E]
+    {I : Set (E × W)} (hc : (incidenceGraph I).Connected) (order : E ↪ ℕ) (c : E → ℤ) :
+    ∃! x, x ∈ hypertrees I ∧ InInterval (hypertrees I) order c x := by
+  classical
+  obtain ⟨T, hsub, htree⟩ := hc.exists_isTree_le
+  let _ := Fintype.ofFinite T.edgeSet
+  have hne : (hypertrees I).Nonempty := by
+    refine ⟨_, T.edgeFinset, ⟨?_, ?_⟩, rfl⟩
+    · rw [coe_edgeFinset]
+      exact edgeSet_mono hsub
+    · simpa only [coe_edgeFinset, fromEdgeSet_edgeSet] using htree
+  have hfin : (hypertrees I).Finite := (Set.finite_range (hypertreeVector (W := W))).subset <| by
+    intro x hx
+    obtain ⟨B, _, hB⟩ := hx
+    exact ⟨B, hB⟩
+  let _ := Fintype.ofFinite E
+  apply existsUnique_mem_interval_fixed_order hfin hne _ order c
+  intro x y hx hy i hi
+  exact hypertrees_symmetricExchange hc i hx hy hi
 
 /-- At a skipped or forced incidence of adjacent hypertrees, the emerald label
 can replace either endpoint of the transfer. The two moves are realized in the
@@ -642,7 +739,7 @@ public theorem edgeSet_incidencePairs (T : Finset I) :
     simp only [mem_edgeSet, Finset.mem_coe, Finset.mem_map]
     change (incidenceGraph (incidencePairs R T)).Adj a b ↔
       ∃ i ∈ T, s(Sum.inl (R.emerald i), Sum.inr (R.violet i)) = s(a, b)
-    cases a <;> cases b <;> simp [incidenceGraph, incidencePairs, Sym2.eq_iff, and_comm]
+    cases a <;> cases b <;> simp [incidenceGraph, incidencePairs, and_comm]
 
 /-- The graph recovered from the mapped finset is the concrete incidence graph. -/
 public theorem fromEdgeSet_map_incidenceEdge (T : Finset I) :
@@ -700,6 +797,23 @@ public theorem existsUnique_incidenceSelection {A : Finset I} {B : Finset (Sym2 
   rintro T ⟨hT, rfl⟩
   exact (incidencePreimage_map hinj hT).symm
 
+include hinj in
+/-- Every graph on the ambient vertices below the incidence graph is uniquely selected
+by a ribbon incidence finset. The ambient selection can be the remaining incidences. -/
+public theorem existsUnique_incidenceSubgraph {A : Finset I} {G : SimpleGraph (E ⊕ V)}
+    (hG : G ≤ incidenceGraph (incidencePairs R A)) :
+    ∃! T : Finset I, T ⊆ A ∧ incidenceGraph (incidencePairs R T) = G := by
+  have hsub := edgeSet_mono hG
+  have hfin : G.edgeSet.Finite := ((A.map (incidenceEdge R hinj)).finite_toSet).subset
+    (hsub.trans (edgeSet_incidencePairs hinj A).le)
+  obtain ⟨T, ⟨hTA, hT⟩, huniq⟩ := existsUnique_incidenceSelection hinj
+    (show (hfin.toFinset : Set (Sym2 (E ⊕ V))) ⊆ _ by simpa only [hfin.coe_toFinset])
+  refine ⟨T, ⟨hTA, ?_⟩, ?_⟩
+  · rw [← fromEdgeSet_map_incidenceEdge hinj, hT, hfin.coe_toFinset, fromEdgeSet_edgeSet]
+  · rintro U ⟨hUA, hU⟩
+    refine huniq U ⟨hUA, Finset.coe_injective ?_⟩
+    rw [← edgeSet_incidencePairs hinj, hU, hfin.coe_toFinset]
+
 /-- The degree vector counts exactly the selected incidences at each emerald vertex. -/
 public theorem emeraldDegree_map_incidenceEdge [DecidableEq E] (T : Finset I) (g : E) :
     emeraldDegree (T.map (incidenceEdge R hinj)) g = groupedCount R.emerald T g := by
@@ -714,18 +828,95 @@ public theorem hypertreeVector_map_incidenceEdge [DecidableEq E] (T : Finset I) 
     hypertreeVector (T.map (incidenceEdge R hinj)) g = groupedCount R.emerald T g - 1 := by
   rw [hypertreeVector, emeraldDegree_map_incidenceEdge hinj]
 
+include hinj in
 /-- The degree fiber over a concrete hypertree vector is exactly the ribbon spanning-tree fiber. -/
-public theorem mem_hypertrees_iff_exists_incidenceTree {A : Finset I} {x : E → ℤ} :
+public theorem mem_hypertrees_iff_exists_incidenceTree [DecidableEq E]
+    {A : Finset I} {x : E → ℤ} :
     x ∈ hypertrees (incidencePairs R A) ↔
       ∃ T : Finset I, T ⊆ A ∧ (R.graph T).IsTree ∧
-        hypertreeVector (T.map (incidenceEdge R hinj)) = x := by
+        ∀ g, groupedCount R.emerald T g - 1 = x g := by
   constructor
   · rintro ⟨B, hB, rfl⟩
     obtain ⟨T, ⟨_, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
     obtain ⟨hTA, htree⟩ := (spanningTree_map_incidenceEdge_iff hinj).mp hB
-    exact ⟨T, hTA, htree, rfl⟩
-  · rintro ⟨T, hTA, htree, rfl⟩
-    exact ⟨_, (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hTA, htree⟩, rfl⟩
+    exact ⟨T, hTA, htree, fun g => (hypertreeVector_map_incidenceEdge hinj T g).symm⟩
+  · rintro ⟨T, hTA, htree, hx⟩
+    exact ⟨_, (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hTA, htree⟩,
+      funext fun g => (hypertreeVector_map_incidenceEdge hinj T g).trans (hx g)⟩
+
+/-- Tours reading the same darts through time `n` have the same ordered first-label prefix.
+The common prefix includes the label read at `n`. -/
+public theorem firstLabelOrder_ordered_prefix [DecidableEq I] [Fintype E]
+    {T U : Finset I} {base : Dart I} {n : ℕ}
+    (hT : ∀ g, ∃ k, R.label T base k = g) (hU : ∀ g, ∃ k, R.label U base k = g)
+    (hp : ∀ k ≤ n, R.visit T base k = R.visit U base k) :
+    let orderT := R.firstLabelOrder T base hT
+    let orderU := R.firstLabelOrder U base hU
+    ∃ pre tailT tailU : List E,
+      orderedLabels orderT = pre ++ tailT ∧ orderedLabels orderU = pre ++ tailU ∧
+      R.label T base n ∈ pre ∧ CommonPrefix orderT orderU {g | g ∈ pre} := by
+  dsimp only
+  obtain ⟨hmem, hrank, hlabel⟩ := R.firstLabelOrder_prefix hT hU hp
+  obtain ⟨pre, tailT, tailU, hpreT, hpreU, hpre⟩ :=
+    orderedLabels_split_of_rank_agreement hmem hrank
+  refine ⟨pre, tailT, tailU, hpreT, hpreU, (hpre _).mpr hlabel, ⟨?_, ?_⟩⟩
+  · intro i j hi hj
+    exact (hpre j).mpr (hj.le.trans ((hpre i).mp hi))
+  · intro i hi j
+    have hiT := (hpre i).mp hi
+    have hiU := (hmem i).mp hiT
+    constructor
+    · intro hj
+      rwa [← hrank i hiT, ← hrank j (hj.le.trans hiT)]
+    · intro hj
+      rwa [hrank i hiT, hrank j ((hmem j).mpr (hj.le.trans hiU))]
+
+/-- A skipped incidence separates the two tour intervals when every spanning tree of
+the retaining degree in the common remaining graph must keep that incidence. -/
+public theorem ribbon_intervals_disjoint_of_forced_incidence
+    [Finite I] [DecidableEq I] [Finite E] [DecidableEq E] [Finite V]
+    {A T U : Finset I} (hTA : T ⊆ A) (hUA : U ⊆ A)
+    (hT : (R.graph T).IsTree) (hU : (R.graph U).IsTree)
+    {base : Dart I} {n : ℕ}
+    (hp : ∀ k ≤ n, R.visit T base k = R.visit U base k)
+    (hd : ∀ k < n, ((R.visit T base k).1 ∈ T ↔ (R.visit T base k).1 ∈ U))
+    (hskip : (R.visit T base n).1 ∉ T) (hkeep : (R.visit T base n).1 ∈ U)
+    (hforced : ∀ D : Finset I, D ⊆ R.remaining A T base n → (R.graph D).IsTree →
+      groupedCount R.emerald D = groupedCount R.emerald U → (R.visit T base n).1 ∈ D) :
+    Disjoint
+      {c | InInterval (hypertrees (incidencePairs R A))
+        (R.firstLabelOrder T base (R.exists_label_of_isTree T hinj hT base)) c
+        (hypertreeVector (T.map (incidenceEdge R hinj)))}
+      {c | InInterval (hypertrees (incidencePairs R A))
+        (R.firstLabelOrder U base (R.exists_label_of_isTree U hinj hU base)) c
+        (hypertreeVector (U.map (incidenceEdge R hinj)))} := by
+  let _ := Fintype.ofFinite E
+  let S := R.remaining A T base n
+  let e := (R.visit T base n).1
+  have hTS : T ⊆ S := R.subset_remaining hTA base n
+  have hUS : U ⊆ S := by
+    change U ⊆ R.remaining A T base n
+    rw [R.remaining_eq A (fun k hk => hp k hk.le) hd]
+    exact R.subset_remaining hUA base n
+  have hSA : incidencePairs R S ⊆ incidencePairs R A :=
+    Set.image_mono (Finset.coe_subset.mpr (Finset.filter_subset _ _))
+  have hBT := (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hTS, hT⟩
+  have hBU := (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨hUS, hU⟩
+  have hconn := hBT.2.connected.mono
+    ((incidenceGraph _).fromEdgeSet_le.mpr (Set.sdiff_subset.trans hBT.1))
+  obtain ⟨pre, _, _, _, _, he, hpre⟩ := firstLabelOrder_ordered_prefix
+    (R.exists_label_of_isTree T hinj hT base) (R.exists_label_of_isTree U hinj hU base) hp
+  have hmem (D : Finset I) :
+      s(Sum.inl (R.emerald e), Sum.inr (R.violet e)) ∈ D.map (incidenceEdge R hinj) ↔ e ∈ D :=
+    Finset.mem_map' _
+  apply hypertree_intervals_disjoint_of_forced_incidence hSA hconn hBT hBU
+    (fun h => hskip ((hmem T).mp h)) ((hmem U).mpr hkeep) _ hpre he
+  rintro B hB hdeg
+  obtain ⟨D, ⟨hDS, rfl⟩, _⟩ := existsUnique_incidenceSelection hinj hB.1
+  have hDtree := ((spanningTree_map_incidenceEdge_iff hinj).mp hB).2
+  apply (hmem D).mpr (hforced D hDS hDtree ?_)
+  funext g
+  simpa only [emeraldDegree_map_incidenceEdge hinj] using congrFun hdeg g
 
 end Ribbon
 
