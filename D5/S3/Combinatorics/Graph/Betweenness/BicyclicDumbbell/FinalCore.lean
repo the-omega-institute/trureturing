@@ -7,6 +7,7 @@
    digest: Assemble the arbitrary-graph bound from four representative score lists. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.ScoreTransfer
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.ScorePredicate
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Orbits.MostafaOrbitUse
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.ProblemThree
 
@@ -14,20 +15,6 @@ open SimpleGraph MostafaSubdivision MostafaLeaf MostafaLeafless
 open MostafaPerfectReversal MostafaSpearmanGraph
 
 namespace MostafaFinal
-
-/-- Strict score obligations on connected decodings of the supplied keys. -/
-def ScoresOn (k : ℕ) (keys : List (List ℕ)) : Prop :=
-  ∀ c ∈ keys.filterMap (decodeKey k), c.graph.Connected →
-    4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c
-
-theorem scoresOn_perm {k : ℕ} {a b : List (List ℕ)} (h : a.Perm b) :
-    ScoresOn k a ↔ ScoresOn k b := by
-  unfold ScoresOn
-  constructor
-  · intro hs c hc
-    exact hs c ((h.filterMap (decodeKey k)).mem_iff.mpr hc)
-  · intro hs c hc
-    exact hs c ((h.filterMap (decodeKey k)).mem_iff.mp hc)
 
 set_option maxRecDepth 32768 in
 theorem orbitCover3_tail_explicit :

@@ -32,9 +32,8 @@ private theorem adjRaw1 : ((predecessorsFrom code1 vertices1 edges1).toList == a
 private theorem adjChecked1 : (letI := codeOrder code1; indexedPredecessors code1.graph) = adj1 := by
   rw [← predecessorsFrom_eq, verticesChecked1, beq_iff_eq.mp edgesChecked1]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw1)
-private theorem checked1 :
-    4 * codeD code1 < (Fintype.card code1.Vertex - 6) * codeC code1 :=
-  MostafaFinal.strict_of_compact code1 adj1 witness1 scaled1 4
+private theorem checked1 : MostafaFinal.NormalizedMargin code1 :=
+  MostafaFinal.normalizedMargin_of_compact code1 adj1 witness1 scaled1 4
     adjChecked1.symm bfs1 scores1 margin1
 
 private theorem key1 : MostafaFinal.ScoresOn 3 [[16, 288, 290, 549]] :=

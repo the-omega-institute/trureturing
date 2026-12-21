@@ -44,9 +44,8 @@ private theorem adjChecked30 :
     beq_iff_eq.mp edgesRaw30]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw30)
 
-private theorem strict30 :
-    4 * codeD code30 < (Fintype.card code30.Vertex - 6) * codeC code30 :=
-  MostafaFinal.strict_of_compact code30 adj30 witness30 scaled30 4
+private theorem strict30 : MostafaFinal.NormalizedMargin code30 :=
+  MostafaFinal.normalizedMargin_of_compact code30 adj30 witness30 scaled30 4
     adjChecked30.symm bfsRaw30 scoresRaw30 marginRaw30
 
 private theorem decoded30 : decodeKey 4 [16, 290, 290, 560, 819] = some code30 := by
@@ -82,9 +81,8 @@ private theorem adjChecked31 :
     beq_iff_eq.mp edgesRaw31]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw31)
 
-private theorem strict31 :
-    4 * codeD code31 < (Fintype.card code31.Vertex - 6) * codeC code31 :=
-  MostafaFinal.strict_of_compact code31 adj31 witness31 scaled31 2
+private theorem strict31 : MostafaFinal.NormalizedMargin code31 :=
+  MostafaFinal.normalizedMargin_of_compact code31 adj31 witness31 scaled31 2
     adjChecked31.symm bfsRaw31 scoresRaw31 marginRaw31
 
 private theorem decoded31 : decodeKey 4 [17, 288, 289, 560, 821] = some code31 := by
@@ -120,9 +118,8 @@ private theorem adjChecked32 :
     beq_iff_eq.mp edgesRaw32]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw32)
 
-private theorem strict32 :
-    4 * codeD code32 < (Fintype.card code32.Vertex - 6) * codeC code32 :=
-  MostafaFinal.strict_of_compact code32 adj32 witness32 scaled32 1
+private theorem strict32 : MostafaFinal.NormalizedMargin code32 :=
+  MostafaFinal.normalizedMargin_of_compact code32 adj32 witness32 scaled32 1
     adjChecked32.symm bfsRaw32 scoresRaw32 marginRaw32
 
 private theorem decoded32 : decodeKey 4 [17, 288, 289, 561, 820] = some code32 := by
@@ -158,9 +155,8 @@ private theorem adjChecked33 :
     beq_iff_eq.mp edgesRaw33]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw33)
 
-private theorem strict33 :
-    4 * codeD code33 < (Fintype.card code33.Vertex - 6) * codeC code33 :=
-  MostafaFinal.strict_of_compact code33 adj33 witness33 scaled33 2
+private theorem strict33 : MostafaFinal.NormalizedMargin code33 :=
+  MostafaFinal.normalizedMargin_of_compact code33 adj33 witness33 scaled33 2
     adjChecked33.symm bfsRaw33 scoresRaw33 marginRaw33
 
 private theorem decoded33 : decodeKey 4 [17, 288, 289, 562, 819] = some code33 := by
@@ -196,9 +192,8 @@ private theorem adjChecked34 :
     beq_iff_eq.mp edgesRaw34]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw34)
 
-private theorem strict34 :
-    4 * codeD code34 < (Fintype.card code34.Vertex - 6) * codeC code34 :=
-  MostafaFinal.strict_of_compact code34 adj34 witness34 scaled34 2
+private theorem strict34 : MostafaFinal.NormalizedMargin code34 :=
+  MostafaFinal.normalizedMargin_of_compact code34 adj34 witness34 scaled34 2
     adjChecked34.symm bfsRaw34 scoresRaw34 marginRaw34
 
 private theorem decoded34 : decodeKey 4 [17, 288, 290, 560, 820] = some code34 := by
@@ -215,9 +210,10 @@ def keys : List (List Nat) := [
 ]
 
 theorem all_strict : MostafaFinal.ScoresOn 4 keys := by
+  apply MostafaFinal.scoresOn_of_normalized
   have decoded : keys.filterMap (decodeKey 4) = [code30, code31, code32, code33, code34] := by
     simp only [keys, List.filterMap_cons, List.filterMap_nil, decoded30, decoded31, decoded32, decoded33, decoded34]
-  intro c hc _
+  intro c hc
   rw [decoded] at hc
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl | rfl | rfl | rfl

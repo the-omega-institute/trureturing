@@ -31,9 +31,8 @@ private theorem adjRaw362 : ((predecessorsFrom code362 vertices362 edges362).toL
 private theorem adjChecked362 : (letI := codeOrder code362; indexedPredecessors code362.graph) = adj362 := by
   rw [← predecessorsFrom_eq, verticesChecked362, beq_iff_eq.mp edgesChecked362]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw362)
-private theorem checked362 :
-    4 * codeD code362 < (Fintype.card code362.Vertex - 6) * codeC code362 :=
-  MostafaFinal.strict_of_compact code362 adj362 witness362 scaled362 2
+private theorem checked362 : MostafaFinal.NormalizedMargin code362 :=
+  MostafaFinal.normalizedMargin_of_compact code362 adj362 witness362 scaled362 2
     adjChecked362.symm bfs362 scores362 margin362
 
 private theorem key362 : MostafaFinal.ScoresOn 3 [[38, 289, 289, 290]] :=
@@ -57,9 +56,8 @@ private theorem adjRaw363 : ((predecessorsFrom code363 vertices363 edges363).toL
 private theorem adjChecked363 : (letI := codeOrder code363; indexedPredecessors code363.graph) = adj363 := by
   rw [← predecessorsFrom_eq, verticesChecked363, beq_iff_eq.mp edgesChecked363]
   exact Vector.toList_inj.mp (beq_iff_eq.mp adjRaw363)
-private theorem checked363 :
-    4 * codeD code363 < (Fintype.card code363.Vertex - 6) * codeC code363 :=
-  MostafaFinal.strict_of_compact code363 adj363 witness363 scaled363 6
+private theorem checked363 : MostafaFinal.NormalizedMargin code363 :=
+  MostafaFinal.normalizedMargin_of_compact code363 adj363 witness363 scaled363 6
     adjChecked363.symm bfs363 scores363 margin363
 
 private theorem key363 : MostafaFinal.ScoresOn 3 [[39, 289, 289, 289]] :=

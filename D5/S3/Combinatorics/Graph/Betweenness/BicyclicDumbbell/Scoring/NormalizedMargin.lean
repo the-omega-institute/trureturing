@@ -6,7 +6,7 @@
    utility: none
    digest: Derive strict native score inequalities from compact geodesic certificates. -/
 
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.FinalCore
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.ScorePredicate
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.CompactMargin
 
 open MostafaLeaf MostafaSubdivision MostafaIndexedMargin MostafaSparseGeodesics
