@@ -34,8 +34,9 @@ The forward implication holds. Uniform widths and descent counts give weighted t
 grid whose columns are the ranks. At one-based label index i the departure height is i−1.
 The landing height is the number of distinct labels strictly below the arriving label at the next
 vertex. Thus the next one-based index exceeds the landing height. EL uniqueness identifies the
-path sum with the number of target elements. Monotone landing heights force inverted paths to
-intersect. The signed weighted Lindström–Gessel–Viennot sum then proves nonnegativity of every
+path sum with the number of target elements. Each path starts at height zero in its source column and ends at the top of its
+sink column. Monotone landing heights force a shared vertex for strictly ordered
+source columns and oppositely ordered sink columns. The signed weighted Lindström–Gessel–Viennot sum then proves nonnegativity of every
 minor. Reversing both axes gives the dual lower Whitney matrix.
 
 ## Falsifier
