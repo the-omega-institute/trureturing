@@ -73,6 +73,38 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The violet Jaeger intervals of a finite connected ribbon incidence graph partition the integer lattice at any base dart. The first differing incidence gives both disjointness and the shared-prefix transfers that yield coverage among nearest hypertrees."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ordered-activities"),
+                DeclarationHandle.Create(Prefix + "orderedActivities"),
+                H("Transfer activity flags"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For each center and label order, internal and external flags record whether the corresponding unit transfer to or from an earlier label remains in the hypertree family."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("ribbon-hypertrees"),
+                DeclarationHandle.Create(Prefix + "ribbonHypertrees"),
+                H("The finite ribbon hypertree family"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The finite center family consists of all integer degree-minus-one vectors of spanning trees in the full ribbon incidence graph."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("violet-activities"),
+                DeclarationHandle.Create(Prefix + "violetActivities"),
+                H("Violet first-incidence activities"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Each hypertree uses the first occurrence order of emerald endpoints in its unique violet Jaeger representative from the chosen base dart."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("violet-fixed-order-polynomial"),
+                DeclarationHandle.Create(Prefix + "violetActivityPolynomial_eq_fixedOrder"),
+                H("Violet and fixed-order polynomial equality"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For every finite connected ribbon incidence graph with distinct endpoint pairs, every base dart and every fixed emerald order, the polynomial from violet first-incidence activities equals the polynomial from the fixed order. This is the formalized equality stated in Section 5 of arXiv:2310.20639v2."))),
                 DescribeRole.Theorem)),
         []));
 }

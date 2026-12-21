@@ -10,6 +10,7 @@ module
 
 public import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerActivities
 public import D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerTour
+public import D5.S3.Combinatorics.TothmereszActivitySeries
 public import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Lex
 import Mathlib.Data.List.TakeWhile
@@ -1208,5 +1209,149 @@ public theorem violetIntervals_partition
   exact (Set.disjoint_left.mp (violetIntervals_disjoint hinj hne)) hU hrepCx
 
 end Ribbon
+
+section Polynomial
+
+open SimpleGraph VioletJaegerActivities VioletJaegerTour
+open D5.S3.Combinatorics.TothmereszActivitySeries
+
+/-- Internal activity forbids transfers out to an earlier label. External activity
+forbids transfers in from an earlier label. The order may depend on the center. -/
+@[expose] public noncomputable def orderedActivities (H : Finset (L → ℤ))
+    (order : H → L ↪ ℕ) : Activities H where
+  internal x i := @decide (∀ j, order x j < order x i → transfer x.val i j ∉ H)
+    (Classical.propDecidable _)
+  external x i := @decide (∀ j, order x j < order x i → transfer x.val j i ∉ H)
+    (Classical.propDecidable _)
+
+omit [Fintype L] in
+private theorem contains_orderedActivities {H : Finset (L → ℤ)}
+    (order : H → L ↪ ℕ) (x : H) (c : L → ℤ) :
+    (orderedActivities H order).Contains x c ↔ InInterval (H : Set (L → ℤ)) (order x) c x.val := by
+  simp only [Activities.Contains, allowed, Set.mem_ofPred_eq, orderedActivities, decide_eq_true_eq,
+    InInterval, Finset.mem_coe, sub_neg, sub_pos]
+
+private theorem orderedActivities_isNearest {H : Finset (L → ℤ)}
+    (hex : SymmetricExchange (H : Set (L → ℤ))) (order : H → L ↪ ℕ) :
+    (orderedActivities H order).IsNearest := by
+  intro x c hxc y
+  have hnear := isNearest_of_mem_interval hex x.property
+    ((contains_orderedActivities order x c).mp hxc)
+  have hdist (z : L → ℤ) : (l1Distance z c : ℤ) = distance c z := by
+    simp only [l1Distance, distance, Nat.cast_sum, Int.natCast_natAbs, abs_sub_comm (c _) (z _)]
+  exact_mod_cast (hdist x.val).trans_le ((hnear.2 y.val y.property).trans_eq (hdist y.val).symm)
+
+variable {I V E : Type*} (R : Ribbon I V E)
+
+/-- The finite family of all integer degree-minus-one hypertree vectors of the ribbon. -/
+@[expose] public noncomputable def ribbonHypertrees [Fintype I] [Finite E] [Finite V] :
+    Finset (E → ℤ) := by
+  classical
+  let _ := Fintype.ofFinite E
+  let _ := Fintype.ofFinite V
+  have hfin : (hypertrees (incidencePairs R Finset.univ)).Finite :=
+    (Set.finite_range (hypertreeVector (W := V))).subset <| by
+      rintro x ⟨B, _, hB⟩
+      exact ⟨B, hB⟩
+  exact hfin.toFinset
+
+private theorem coe_ribbonHypertrees [Fintype I] [Finite E] [Finite V] :
+    (ribbonHypertrees R : Set (E → ℤ)) = hypertrees (incidencePairs R Finset.univ) := by
+  unfold ribbonHypertrees
+  exact Set.Finite.coe_toFinset _
+
+variable {R} (hinj : Function.Injective (fun i => (R.violet i, R.emerald i)))
+variable [Fintype I] [DecidableEq I] [Finite E] [Finite V]
+
+omit [DecidableEq I] in
+private theorem mem_hypertrees_of_center (x : ribbonHypertrees R) :
+    x.val ∈ hypertrees (incidencePairs R Finset.univ) := by
+  rw [← coe_ribbonHypertrees]
+  exact x.property
+
+private noncomputable def violetRepresentative (base : Dart I) (x : ribbonHypertrees R) :
+    VioletTree R Finset.univ base :=
+  (existsUnique_violetTree_of_mem_hypertrees hinj base (mem_hypertrees_of_center x)).exists.choose
+
+private theorem violetRepresentative_vector (base : Dart I) (x : ribbonHypertrees R) :
+    hypertreeVector ((violetRepresentative hinj base x).val.map (incidenceEdge R hinj)) = x.val :=
+  (existsUnique_violetTree_of_mem_hypertrees hinj base
+    (mem_hypertrees_of_center x)).exists.choose_spec
+
+private noncomputable def violetOrder (base : Dart I) (x : ribbonHypertrees R) : E ↪ ℕ :=
+  let T := violetRepresentative hinj base x
+  R.firstLabelOrder T.val base (R.exists_label_of_isTree T.val hinj T.property.2.1 base)
+
+/-- The embedding activities use the first occurrence of the emerald endpoint of the
+current incidence in the hypertree's violet Jaeger tour from `base`. -/
+public noncomputable def violetActivities [DecidableEq E] (base : Dart I) :
+    Activities (ribbonHypertrees R) :=
+  orderedActivities (ribbonHypertrees R) (violetOrder hinj base)
+
+private theorem contains_violetActivities [DecidableEq E] (base : Dart I)
+    (x : ribbonHypertrees R) (c : E → ℤ) :
+    (violetActivities hinj base).Contains x c ↔
+      c ∈ violetInterval hinj (violetRepresentative hinj base x) := by
+  rw [violetActivities, contains_orderedActivities, coe_ribbonHypertrees]
+  change InInterval _ (violetOrder hinj base x) c x.val ↔
+    InInterval _ (violetOrder hinj base x) c _
+  rw [violetRepresentative_vector]
+
+private theorem violetActivities_partitions [DecidableEq E] {base : Dart I}
+    (hc : (R.graph Finset.univ).Connected) : (violetActivities hinj base).Partitions := by
+  intro c
+  obtain ⟨T, hT, huniq⟩ := violetIntervals_partition hinj (base := base) hc c
+  let vector (U : VioletTree R Finset.univ base) :=
+    hypertreeVector (U.val.map (incidenceEdge R hinj))
+  have hx : vector T ∈ (ribbonHypertrees R : Set (E → ℤ)) := by
+    rw [coe_ribbonHypertrees]
+    exact ⟨_, (spanningTree_map_incidenceEdge_iff hinj).mpr ⟨T.property.1, T.property.2.1⟩, rfl⟩
+  let x : ribbonHypertrees R := ⟨vector T, hx⟩
+  have hrep : violetRepresentative hinj base x = T :=
+    (existsUnique_violetTree_of_mem_hypertrees hinj base (mem_hypertrees_of_center x)).unique
+      (violetRepresentative_vector hinj base x) rfl
+  refine ⟨x, (contains_violetActivities hinj base x c).mpr (hrep.symm ▸ hT), ?_⟩
+  intro y hy
+  have hyT := huniq _ ((contains_violetActivities hinj base y c).mp hy)
+  exact Subtype.ext ((violetRepresentative_vector hinj base y).symm.trans (congrArg vector hyT))
+
+omit [DecidableEq I] in
+private theorem fixedActivities_partitions [DecidableEq E]
+    (hc : (incidenceGraph (incidencePairs R Finset.univ)).Connected) (order : E ↪ ℕ) :
+    (orderedActivities (ribbonHypertrees R) (fun _ => order)).Partitions := by
+  intro c
+  obtain ⟨x, ⟨hx, hxc⟩, huniq⟩ := hypertrees_fixed_order_partition hc order c
+  let center : ribbonHypertrees R := ⟨x, by
+    change x ∈ (ribbonHypertrees R : Set (E → ℤ))
+    rwa [coe_ribbonHypertrees]⟩
+  refine ⟨center, (contains_orderedActivities _ _ _).mpr ?_, ?_⟩
+  · rwa [coe_ribbonHypertrees]
+  · intro y hy
+    have hyc := (contains_orderedActivities _ _ _).mp hy
+    rw [coe_ribbonHypertrees] at hyc
+    exact Subtype.ext (huniq y.val ⟨mem_hypertrees_of_center y, hyc⟩)
+
+/-- Tóthmérész's violet first-incidence activities give the two-variable hypertree
+Tutte polynomial for any fixed emerald order and any base dart of the ribbon graph.
+See arXiv:2310.20639v2, §5. -/
+public theorem violetActivityPolynomial_eq_fixedOrder [Fintype E] [DecidableEq E]
+    (base : Dart I) (hc : (R.graph Finset.univ).Connected) (order : E ↪ ℕ) :
+    (violetActivities hinj base).polynomial =
+      (orderedActivities (ribbonHypertrees R) (fun _ => order)).polynomial := by
+  let _ := Fintype.ofFinite V
+  have hconn := (incidenceGraphIso R Finset.univ).connected_iff.mp hc
+  have hex : SymmetricExchange (ribbonHypertrees R : Set (E → ℤ)) := by
+    rw [coe_ribbonHypertrees]
+    exact hypertrees_symmetricExchange hconn (R.emerald base.1)
+  have htotal (x : ribbonHypertrees R) : ∑ g, x.val g = (Fintype.card V : ℤ) - 1 := by
+    obtain ⟨T, _, hT, hvector⟩ := (mem_hypertrees_iff_exists_incidenceTree hinj).mp
+      (mem_hypertrees_of_center x)
+    rw [← R.sum_emeraldDegree_sub_one_of_isTree hinj hT]
+    exact Finset.sum_congr rfl fun g _ => (hvector g).symm.trans (by rw [groupedCount_emerald_eq])
+  exact (violetActivities hinj base).polynomial_eq _ (fun x y => (htotal x).trans (htotal y).symm)
+    (violetActivities_partitions hinj hc) (fixedActivities_partitions hconn order)
+    (orderedActivities_isNearest hex _) (orderedActivities_isNearest hex _)
+
+end Polynomial
 
 end D5.S3.Combinatorics.Graph.Polynomials.VioletJaegerIntervals
