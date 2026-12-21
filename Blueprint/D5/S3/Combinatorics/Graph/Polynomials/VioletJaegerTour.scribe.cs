@@ -41,6 +41,22 @@ internal sealed class VioletJaegerTourDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The label at either dart of an incidence is its emerald endpoint. When both tours encounter every label, agreement through a given dart gives the same first-occurrence times up to that dart. The label at the dart itself belongs to the common initial segment."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("common-deletions"),
+                DeclarationHandle.Create(Prefix + "remaining_eq"),
+                H("The common remaining incidence graph"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Agreement on the darts and decisions strictly before a given time makes the same deletions in both runs. Every retained incidence survives the deletions of its own run."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("cut-sides"),
+                DeclarationHandle.Create(Prefix + "first_divergence_cut_sides"),
+                H("The first differing decision crosses the erased tree cut"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Erase the first differing incidence from the retaining forest. Every dart up to and including the divergent violet dart lies in the component of its violet endpoint. The two endpoints are disconnected after erasure, and the next dart is read at the emerald endpoint."))),
                 DescribeRole.Theorem)),
         []));
 }
