@@ -22,7 +22,7 @@ private theorem kernel_bounds {w t : ℝ} (hw : 0 < w) (ht : 0 ≤ t) :
     0 ≤ max (1 - t / w) 0 ∧ max (1 - t / w) 0 ≤ 1 :=
   ⟨le_max_right _ _, max_le (by linarith [div_nonneg ht hw.le]) zero_le_one⟩
 
-private theorem weighted_kernel_integrable (μ : Measure ℝ) (h : ℝ → ℝ)
+theorem weighted_kernel_integrable (μ : Measure ℝ) (h : ℝ → ℝ)
     (hi : Integrable h μ) (hpos : ∀ᵐ w ∂μ, 0 < w) {t : ℝ} (ht : 0 ≤ t) :
     Integrable (fun w => h w * max (1 - t / w) 0) μ := by
   refine hi.mul_bdd (c := (1 : ℝ))
@@ -38,7 +38,7 @@ private theorem capped_integrable (μ : Measure ℝ) [IsFiniteMeasure μ] (h : �
   Integrable.of_bound hm.aestronglyMeasurable Δ
     (hb.mono fun _ hw => (Real.norm_of_nonneg hw.1).trans_le hw.2)
 
-private theorem correction_le_at_cutoff (μ : Measure ℝ) (h : ℝ → ℝ)
+theorem correction_le_at_cutoff (μ : Measure ℝ) (h : ℝ → ℝ)
     (hi : Integrable h μ) (hn : ∀ᵐ w ∂μ, 0 ≤ h w) {c t : ℝ}
     (hμ : ∀ᵐ w ∂μ, 0 < w ∧ w ≤ c) (ht : 0 ≤ t) :
     correction μ h t ≤ (∫ w, h w ∂μ) * max (1 - t / c) 0 := by
@@ -49,7 +49,7 @@ private theorem correction_le_at_cutoff (μ : Measure ℝ) (h : ℝ → ℝ)
   exact mul_le_mul_of_nonneg_left
     (sub_nonneg.mp (survivalKernel_swing hw.1 le_rfl hw.2 ht).1) hh
 
-private theorem correction_zero_tail (μ : Measure ℝ) (h : ℝ → ℝ)
+theorem correction_zero_tail (μ : Measure ℝ) (h : ℝ → ℝ)
     (hi : Integrable h μ) (hn : ∀ᵐ w ∂μ, 0 ≤ h w) {c t : ℝ} (hc : 0 < c)
     (hμ : ∀ᵐ w ∂μ, 0 < w ∧ w ≤ c) (ht : c ≤ t) :
     correction μ h t = 0 := by

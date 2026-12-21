@@ -1,23 +1,23 @@
-# Host artifact owner e9417c88517e9e5786d6b68949475be035f7ba67
+# Host artifact owner b55e404f75429e60eb03807b5b0473649a5c5fe9
 [tools."http:trureturing-host-cleanup"]
-version = "0.1.0-alpha.2.pr.596"
+version = "0.1.0-alpha.2.dev.gb55e404f75429"
 bin = "trureturing-host-cleanup"
 
 [tools."http:trureturing-host-cleanup".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.596/trureturing-host-cleanup-linux-x86_64.tar.gz"
-checksum = "sha256:b07c85a5f7a8fdf50d772edc87854dce953528eaf603b67c8df22b352c309c64"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.dev.gb55e404f75429/trureturing-host-cleanup-linux-x86_64.tar.gz"
+checksum = "sha256:45277c984e93ec5f3e8fe54ca069188f8faad1b25dec569d8c90ebb9e8ab5f56"
 
 [tools."http:trureturing-host-cleanup".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.596/trureturing-host-cleanup-linux-aarch64.tar.gz"
-checksum = "sha256:d601d58091fc995ff77e2bd48bac620c15d186526ebe5d583719aff1390d5808"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.dev.gb55e404f75429/trureturing-host-cleanup-linux-aarch64.tar.gz"
+checksum = "sha256:0c9ec16dd90988a88fdc849690311f2cce8a22e26b70d43bbbebcb2ae971f3d5"
 
 [tools."http:trureturing-host-cleanup".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.pr.596/trureturing-host-cleanup-macos-aarch64.tar.gz"
-checksum = "sha256:6b108a5b6929a7c14a696acfad04b6020866dabd8e0ac9b2e781214509226259"
+url = "https://github.com/the-omega-institute/trureturing-tools/releases/download/host-cleanup-v0.1.0-alpha.2.dev.gb55e404f75429/trureturing-host-cleanup-macos-aarch64.tar.gz"
+checksum = "sha256:f34b45c40b68827afff2de51d912489c9bf3fb9e6ce6397bebb11a71df1600f2"
 
 # Registered worktree owner
 [tools."cargo:chrono-harness/chrono-harness-worktree"]
-version = "rev:0a622a611bbf2e169d76ff46ecfe08afc17c0efb"
+version = "rev:b803a9abec58702ef7449cc99657db648848410a"
 crate = "chrono-worktree"
 bin = "chrono-worktree"
 locked = "true"

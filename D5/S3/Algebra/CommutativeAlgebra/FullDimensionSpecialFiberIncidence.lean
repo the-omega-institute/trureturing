@@ -8,6 +8,7 @@
 
 module
 
+public import Mathlib.RingTheory.Ideal.Height
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.RingTheory.KrullDimension.Basic
 public import Mathlib.RingTheory.FiniteType
@@ -56,7 +57,7 @@ private theorem polynomial_maximal_height (k : Type*) [Field k] (ι : Type*) [Fi
     rw [Polynomial.height_eq_height_add_one p N, WithBot.coe_add, WithBot.coe_one,
       ih p, Polynomial.ringKrullDim_of_isNoetherianRing]
 
-private theorem affine_domain_maximal_height (k B : Type*) [Field k] [CommRing B]
+theorem affine_domain_maximal_height (k B : Type*) [Field k] [CommRing B]
     [IsDomain B] [Algebra k B] [Algebra.FiniteType k B]
     (M : Ideal B) [M.IsMaximal] :
     (M.height : WithBot ℕ∞) = ringKrullDim B := by

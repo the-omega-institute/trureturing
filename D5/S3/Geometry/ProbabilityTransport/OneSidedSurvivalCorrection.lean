@@ -14,7 +14,7 @@ namespace CostTransport.OneSidedSurvivalCorrection
 open MeasureTheory Set Filter
 open scoped NNReal ENNReal
 
-private theorem quantile_tail_bounds (μ : Measure ℝ) [IsProbabilityMeasure μ]
+theorem quantile_tail_bounds (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     let q := μ.quantile (1 - p)
     μ.real (Ioi q) ≤ p ∧ p ≤ μ.real (Ici q) := by
