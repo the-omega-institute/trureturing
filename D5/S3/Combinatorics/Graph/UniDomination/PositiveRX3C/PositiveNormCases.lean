@@ -133,7 +133,7 @@ theorem run_normCase (r : State) (g : Formula) (bound block tag : Nat)
       have eq : numericLabel g bound block tag = x := by
         have ht' := Nat.mod_eq_of_lt htag
         have hx' := congrArg (fun v : Option Nat => v.getD 0) hx
-        simpa [numericLabel,htag,hbl,x,ht'] using hx' 
+        simpa [numericLabel,htag,hbl,x,ht'] using hx'
       rw [eq]
       simp only [normCase,ite_eq_left htag]
       refine (show Run _ _ _ _ _ by simpa only [normOrig] using en).weaken ?_
