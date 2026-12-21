@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveRX3CMachine
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveRX3CMachine
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: From positive exact-one clauses to regular exact cover. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveInput
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveCell
 
@@ -223,10 +231,5 @@ theorem positiveToRX3C_polyRed : PolyRed PositiveExactOne.language rx3cLanguage 
 theorem positiveToPacking_polyRed :
     PolyRed PositiveExactOne.language (GraphDomination45946.thresholdLanguage 4 1) :=
   positiveToRX3C_polyRed.trans Machine.rx3cToPacking_polyRed
-
-#print axioms run_binaryTransducer
-#print axioms positiveToRX3C_polyTime
-#print axioms positiveToRX3C_polyRed
-#print axioms positiveToPacking_polyRed
 
 end Foucaud45946.PositiveMachine

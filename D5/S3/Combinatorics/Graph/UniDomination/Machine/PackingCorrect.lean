@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PackingCorrect
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Packing Correct for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PackingScan
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -178,8 +186,5 @@ theorem count_coverage {n : Nat} (A : AdjacencyMatrix n) (cert : Fin n → Bool)
     omega
   · simp [bitNat, hp]
     omega
-
-#print axioms exec_packing
-#print axioms count_coverage
 
 end GraphDomination45946.MachineVerifier

@@ -1,3 +1,11 @@
+/- GID: D5/S0/Computability/BinaryMachine/PositiveExactOne/PositiveExactOneGadgets
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Exact One Gadgets for the binary uni-domination reduction. -/
+
 import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOne
 import Lean.Elab.Tactic.Omega
 

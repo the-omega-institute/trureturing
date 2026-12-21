@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingSeedStart
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Seed Start for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingSeedFrame
 
 set_option autoImplicit false
@@ -188,8 +196,5 @@ theorem exec_prepareFieldScan (d m : Nat) (data : Word) :
   simp only [List.length_replicate, List.length_nil, Nat.zero_add]
   change _ ≤ StackPower.time d 1 (16*m+3) + 6*(16*m+3) + 13*b + 16*m + 135
   omega
-
-#check exec_prepareFieldScan
-#print axioms exec_prepareFieldScan
 
 end GraphDomination45946.MachinePadding

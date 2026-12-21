@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingEmission
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Emission for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.EncodedPadding
 
 set_option autoImplicit false
@@ -147,9 +155,5 @@ theorem padWord_eq_emitPadded (a d : Nat) (hd : 0 < d)
   | some entry =>
     obtain ⟨m, A⟩ := entry
     simp [padWord, h, padMatrix, emitPadded_eq_encode]
-
-#print axioms pointCoordsAt_eq
-#print axioms paddedCell_eq_edge
-#print axioms padWord_eq_emitPadded
 
 end GraphDomination45946.MachinePadding

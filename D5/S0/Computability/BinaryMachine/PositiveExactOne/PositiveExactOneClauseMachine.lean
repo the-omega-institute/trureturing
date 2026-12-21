@@ -1,3 +1,11 @@
+/- GID: D5/S0/Computability/BinaryMachine/PositiveExactOne/PositiveExactOneClauseMachine
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Exact One Clause Machine for the binary uni-domination reduction. -/
+
 import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOneParser
 import Lean.Elab.Tactic.Omega
 
@@ -243,7 +251,6 @@ theorem clauseOfWidth_spec (n : Nat) (w : Width) (r : Registers) (hb : ParseBoun
       omega
     · rw [commitFields_frame _ _ _ _ outer (by decide) (by decide) (by decide)]
       exact hm.frame.outer
-
 
 theorem ParseBounds.input_suffix {r : Registers} {n : Nat} (h : ParseBounds n r)
     (tail : Word) (ht : tail.length ≤ (r input).length) : ParseBounds n (set r input tail) := by

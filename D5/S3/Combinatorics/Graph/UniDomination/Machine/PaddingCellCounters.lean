@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingCellCounters
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Cell Counters for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingEmitMachine
 
 set_option autoImplicit false
@@ -104,8 +112,5 @@ theorem pointDotAt_le (q i j : Nat) : pointDotAt q i j ≤ 3*(q+1)^2 := by
   unfold pointDotAt
   simp only [pow_two]
   omega
-
-#print axioms flatCellFromCounters_eq
-#print axioms pointDotAt_le
 
 end GraphDomination45946.MachinePadding

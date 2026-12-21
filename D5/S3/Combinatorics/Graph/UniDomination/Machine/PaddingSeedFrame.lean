@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingSeedFrame
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Seed Frame for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingRemaining
 
 set_option autoImplicit false
@@ -109,8 +117,5 @@ theorem exec_installCrossingFrame (m cutoff q fuel : Nat) (data : Word) :
     omega
   rw [ht] at h
   exact h
-
-#check exec_installCrossingFrame
-#print axioms exec_installCrossingFrame
 
 end GraphDomination45946.MachinePadding

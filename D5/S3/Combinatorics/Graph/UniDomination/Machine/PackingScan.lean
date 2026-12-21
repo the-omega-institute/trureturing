@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PackingScan
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Packing Scan for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixParser
 import Mathlib.Data.List.OfFn
 
@@ -169,7 +177,6 @@ theorem exec_scanRow (selected : Bool) (mask row rest : Word)
       cases Option.some.inj hb
       rfl
 
-
 def mergeRows (mask : Word) : List (Bool × Word) → Option Word
   | [] => some mask
   | (selected, row) :: rows => (mergeRow selected mask row).bind fun bits => mergeRows bits rows
@@ -305,8 +312,5 @@ theorem exec_packingProgram (n : Nat) (rows : List (Bool × Word)) (cert : Word)
   rw [ho bits hb]
   funext j
   fin_cases j <;> rfl
-
-#print axioms exec_scanRow
-#print axioms exec_packingProgram
 
 end GraphDomination45946.MachineVerifier

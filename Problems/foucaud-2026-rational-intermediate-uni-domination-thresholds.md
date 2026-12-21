@@ -28,7 +28,7 @@ The machine reduction starts from signed 3-SAT, passes through positive exact-on
 
 Let $m$ be the source order and $k=\lceil 4\sqrt m\rceil$. Choose the least prime $q>\max(16,d(k+2))$. A normalized projective polarity graph has order $q^2+q+1$ and packing value $q+2$. Adjoin it and then the least number $t$ of isolated vertices at which $k+q+2+t\ge (a/d)\sqrt{m+q^2+q+1+t}$. The crossing occurs for $1\le t\le 8q$. At the first crossing the new ceiling is exactly $k+q+2+t$, and the packing value increases by exactly $q+2+t$. Thus the output is positive exactly when the source word is positive.
 
-For membership in NP, a certificate has one bit per vertex. The verifier checks the graph encoding and packing disjointness. For integer weight $r$ it tests $a^2 n\le d^2 r^2$. The certificate and machine time have polynomial bounds in input length for the fixed rational. [Exact-cover gadgets](../Library/Combinatorics/dockeretal2026exactcover.md) · [Polarity graph](../Library/Combinatorics/goddardetal2000redundance.md)
+For membership in NP, a certificate has one bit per vertex. The verifier checks the graph encoding and packing disjointness. For integer weight $r$ it tests $a^2 n\le d^2 r^2$. The certificate and machine time have polynomial bounds in input length for the fixed rational. [Exact-cover gadgets](../Library/Computability/dockeretal2026exactcover.md) · [Polarity graph](../Library/GraphMetrics/goddardetal2000redundance.md)
 
 ## Falsifier
 
@@ -36,7 +36,7 @@ A failed transfer would exhibit a valid source word and admissible pair for whic
 
 ## Evidence
 
-The registered endpoint composes unconditional hardness at four with the encoded padding reduction and the target verifier. The separate exact check at four has the general adjacency-word language as its target. Theorem 9 also proves the split-graph result, and its large yes constructions attain equality at $4p$ on order $p^2$. That construction gives no strict-threshold hardness at four. At $c=1$, all valid words satisfy the weak comparison, including the order-zero graph. [Lean endpoint](../D5/S3/Combinatorics/Graph/UniDomination/FoucaudRationalThreshold.lean) · [Source note](../Library/Combinatorics/foucaudetal2026unidomination.md)
+The registered endpoint composes unconditional hardness at four with the encoded padding reduction and the target verifier. The separate exact check at four has the general adjacency-word language as its target. Theorem 9 also proves the split-graph result, and its large yes constructions attain equality at $4p$ on order $p^2$. That construction gives no strict-threshold hardness at four. At $c=1$, all valid words satisfy the weak comparison, including the order-zero graph. [Lean endpoint](../D5/S3/Combinatorics/Graph/UniDomination/FoucaudRationalThreshold.lean) · [Source note](../Library/Computability/foucaudetal2026unidomination.md)
 
 ## Triage
 
@@ -48,4 +48,4 @@ The first weak crossing controls the integer ceiling exactly. Additivity of the 
 
 ## ASSUMED-UNVERIFIED
 
-Literature priority beyond the bounded preregistration search remains unverified. Its cited forward-citation check covered nine Semantic Scholar records for the 2000 paper. [Prior polarity construction](../Library/Combinatorics/goddardetal2000redundance.md)
+Literature priority beyond the bounded preregistration search remains unverified. Its cited forward-citation check covered nine Semantic Scholar records for the 2000 paper. [Prior polarity construction](../Library/GraphMetrics/goddardetal2000redundance.md)

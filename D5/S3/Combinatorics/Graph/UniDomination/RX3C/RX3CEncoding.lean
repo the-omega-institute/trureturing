@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CEncoding
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Encoding for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.Theorem9Source
 import D5.S3.Combinatorics.Graph.UniDomination.AdjacencyEncoding
 import D5.S3.Combinatorics.Graph.UniDomination.ExplicitPolarity
@@ -238,7 +246,6 @@ theorem sourceMatrix_value {p : ℕ} (bits : Incidence p) (hp : 8 ≤ p) :
   exact packingValue_iso (⟨Equiv.ofBijective _ (vertexAt_bijective p hp), Iff.rfl⟩ :
     (sourceGraph (triples bits)).comap (vertexAt p hp) ≃g sourceGraph (triples bits))
 
-
 def edgelessWord (n : ℕ) : Complexity.Word :=
   (AdjacencyMatrix.ofGraph (⊥ : SimpleGraph (Fin n))).encode
 
@@ -361,20 +368,5 @@ theorem rx3cToPacking_polyRed_of_polyTime
     (h : Complexity.PolyTime rx3cToPacking) :
     Complexity.PolyRed rx3cLanguage (thresholdLanguage 4 1) :=
   ⟨rx3cToPacking, h, rx3cToPacking_correct⟩
-
-theorem packing_nphard_of_rx3c (hsource : PositiveRX3CNPSource)
-    (htime : Complexity.PolyTime rx3cToPacking) :
-    Complexity.NPHard (thresholdLanguage 4 1) :=
-  Complexity.NPHard.of_reduction hsource (rx3cToPacking_polyRed_of_polyTime htime)
-
-#check rx3cToPacking_correct
-#check rx3cToPacking_malformed
-#check rx3cToPacking_length
-#check rx3c_small_subset_bound
-#print axioms rx3cToPacking
-#print axioms rx3cToPacking_correct
-#print axioms rx3cToPacking_malformed
-#print axioms rx3cToPacking_length
-#print axioms packing_nphard_of_rx3c
 
 end Foucaud45946

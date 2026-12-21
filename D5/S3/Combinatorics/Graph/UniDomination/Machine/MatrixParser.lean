@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/MatrixParser
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Matrix Parser for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.AdjacencyEncoding
 import D5.S0.Computability.BinaryMachine.StackPair
 import D5.S0.Computability.BinaryMachine.StackPower
@@ -371,8 +379,5 @@ theorem parser_polynomialTimeMachine : PolynomialTimeMachine parserMachine :=
     (fun input => by
       obtain ⟨t, out, ht, he, _⟩ := parser_stack_runs input
       exact ⟨t, _, out, ht, he⟩)
-
-#print axioms parser_exec
-#print axioms parser_polynomialTimeMachine
 
 end GraphDomination45946.MachineVerifier

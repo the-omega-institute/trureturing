@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingInput
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Input for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MachineVerifier
 
 set_option autoImplicit false
@@ -209,8 +217,5 @@ theorem screenWord_polyTime : PolyTime screenWord := by
     refine ⟨_, result, by dsimp [finalBound]; omega, compile_exec screenEncoding h, ?_⟩
     simp only [screenWord, hp, Option.isSome_some, ite_true]
     exact hout.trans hw
-
-#print axioms exec_validatedInput
-#print axioms screenWord_polyTime
 
 end GraphDomination45946.MachinePadding

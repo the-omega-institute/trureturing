@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingCutoffPrefix
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Cutoff Prefix for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingPipeline
 
 set_option autoImplicit false
@@ -149,9 +157,5 @@ theorem padWord_polyTime_of_primeSeed_and_cell (a d : Nat) (hd : 0 < d)
   have h := StackControl.exec_choose computeCutoff (exhaustionBranch seed)
     (StackControl.widenRight (A := Unit) seed) hc hx
   exact ⟨t+u, Nat.add_le_add ht hu, h⟩
-
-#print axioms exec_prepareCutoff
-#print axioms exec_computeCutoff
-#print axioms padWord_polyTime_of_primeSeed_and_cell
 
 end GraphDomination45946.MachinePadding

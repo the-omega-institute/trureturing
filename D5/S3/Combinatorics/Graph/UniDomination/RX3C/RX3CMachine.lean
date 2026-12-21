@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CMachine
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Machine for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CSmall
 
 set_option autoImplicit false
@@ -186,14 +194,5 @@ theorem rx3cToPacking_polyRed_of_validation (h : LargeIncidenceValidation) :
     PolyRed rx3cLanguage (thresholdLanguage 4 1) :=
   rx3cToPacking_polyRed_of_polyTime (rx3cToPacking_polyTime_of_validation h)
 
-theorem packing_nphard_of_validation_and_rx3c (hval : LargeIncidenceValidation)
-    (hsource : PositiveRX3CNPSource) : NPHard (thresholdLanguage 4 1) :=
-  NPHard.of_reduction hsource (rx3cToPacking_polyRed_of_validation hval)
-
 #print LargeIncidenceValidation
-#check run_reduceProgram
-#check rx3cToPacking_polyRed_of_validation
-#check packing_nphard_of_validation_and_rx3c
-#print axioms rx3cToPacking_polyRed_of_validation
-#print axioms packing_nphard_of_validation_and_rx3c
 end Foucaud45946.Machine

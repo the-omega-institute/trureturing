@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveInput
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Input for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveInputBody
 
 set_option autoImplicit false

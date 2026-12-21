@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CSmall
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Small for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CParser
 
 set_option autoImplicit false
@@ -185,5 +193,4 @@ theorem run_smallOutput (word : Word) (p : Nat) (data : Word)
   refine ⟨_, (e₁.then (e₂.branch e₃)).weaken (by omega), ?_⟩
   simpa using houtput
 
-#print axioms run_smallOutput
 end Foucaud45946.Machine

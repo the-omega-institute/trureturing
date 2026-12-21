@@ -1,3 +1,11 @@
+/- GID: D5/S0/Computability/BinaryMachine/PositiveExactOne/PositiveExactOneParser
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Exact One Parser for the binary uni-domination reduction. -/
+
 import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOneEmitter
 import Lean.Elab.Tactic.Omega
 
@@ -126,7 +134,6 @@ theorem readLiteral_failure (slot : Fin 3) (r : Registers)
     | some p =>
       obtain ⟨v, tl⟩ := p
       simp [SAT.readLiteral, hw, hn] at h
-
 
 structure ParseBounds (n : Nat) (r : Registers) : Prop where
   input_le : (r input).length ≤ n

@@ -1,6 +1,6 @@
 /- GID: D5/S0/Computability/BinaryMachine/StackTableauBodyBoundedSpec
    generality: G
-   mirror-B: D5/B/S0/Computability/BinaryMachine/StackTableauBodyBoundedSpec
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

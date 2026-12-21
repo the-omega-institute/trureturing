@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PackingThreshold
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Packing Threshold for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixParser
 import D5.S0.Computability.BinaryMachine.StackCompare
 
@@ -166,8 +174,5 @@ theorem exec_threshold (a d n : Nat) (bits : Word) (hsize : bits.length = n) :
   · have hf : Exec (stop 6 (decide (0 < d))) () r 1 (false, r) := by simpa [hd, stop] using hs
     have h := exec_seq_failure _ (seq countCoverage (thresholdCompare a d)) hf
     exact ⟨1, r, by unfold thresholdBound; omega, by simpa [thresholdProgram, hd, seq] using h⟩
-
-#print axioms exec_threshold
-#print axioms thresholdBound_polynomial
 
 end GraphDomination45946.MachineVerifier

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveNormCases
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Norm Cases for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveLabelSpec
 
 set_option autoImplicit false

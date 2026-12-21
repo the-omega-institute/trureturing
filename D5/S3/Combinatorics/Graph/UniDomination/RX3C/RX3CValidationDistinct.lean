@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CValidationDistinct
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Validation Distinct for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CValidationCounts
 
 set_option autoImplicit false

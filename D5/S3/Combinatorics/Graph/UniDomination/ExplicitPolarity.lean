@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/ExplicitPolarity
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Explicit Polarity for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PaddingParameters
 
 namespace GraphDomination45946
@@ -128,8 +136,5 @@ end Isomorphism
 theorem packingValue_normalizedPolarityGraph (q : ℕ) [Fact q.Prime] :
     packingValue (normalizedPolarityGraph q) = q + 2 :=
   (packingValue_iso (normalizedPolarityIso q)).trans (packingValue_polarityGraph q)
-
-#print axioms normalizedToProjective_bijective
-#print axioms packingValue_normalizedPolarityGraph
 
 end GraphDomination45946

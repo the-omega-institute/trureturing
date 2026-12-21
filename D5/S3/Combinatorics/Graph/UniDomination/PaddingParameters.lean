@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PaddingParameters
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Parameters for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.AdjacencyEncoding
 import Mathlib.Data.Nat.Sqrt
 
@@ -191,10 +199,5 @@ theorem paddedEncoding_length_le_linear {m : ℕ} (d t : ℕ)
     _ = (C + 1) ^ 2 * (m + 1) ^ 2 := by ring
     _ ≤ (C + 1) ^ 2 * (2 * (m + 1 + m * m)) := Nat.mul_le_mul_left _ hm
     _ = _ := by ring
-
-#print axioms paddingPrime_spec
-#print axioms paddingIsolates_spec
-#print axioms paddedOrder_le_linear
-#print axioms paddedEncoding_length_le_linear
 
 end GraphDomination45946

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingSeedCost
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Seed Cost for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingSeedStart
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingSeedTest
 
@@ -65,8 +73,5 @@ theorem installCrossingFrameTime_mono {q q' f f' : Nat} (hq : q ≤ q') (hf : f 
   have h₂ := crossingPowerTime_mono 8 1 hq
   have hp := Nat.pow_le_pow_left hq 2
   omega
-
-#check paddingSeedCost_polynomial
-#print axioms paddingSeedCost_polynomial
 
 end GraphDomination45946.MachinePadding

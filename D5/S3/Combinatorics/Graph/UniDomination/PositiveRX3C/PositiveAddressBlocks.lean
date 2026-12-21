@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveAddressBlocks
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Address Blocks for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveBlocks
 
 set_option autoImplicit false

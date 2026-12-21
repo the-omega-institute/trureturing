@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingScan
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Scan for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.EncodedPadding
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixParser
 import D5.S0.Computability.BinaryMachine.StackFrame
@@ -413,9 +421,5 @@ theorem exec_scan_found (left right baseOrder baseWeight : Nat) (grow : Bool)
       refine ⟨t+u+1, ?_, hx⟩
       rw [Nat.succ_mul]
       omega
-
-#print axioms exec_scan_found
-#print axioms scanBound_polynomial
-#print axioms scanStack
 
 end GraphDomination45946.MachinePadding

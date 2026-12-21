@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CCellMachine
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Cell Machine for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CCells
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingCellBlocks
 
@@ -397,6 +405,4 @@ theorem run_cellEvaluator (r : CellRegisters) (p index B : Nat) (hp : 8 ≤ p)
   have e := (e₁.then (e₂.then eg)).branch e₄
   exact e.weaken (by change p*p ≤ B at hN; change n ≤ B at hN; omega)
 
-#check run_cellEvaluator
-#print axioms run_cellEvaluator
 end Foucaud45946.Machine

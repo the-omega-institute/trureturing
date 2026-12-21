@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/EncodedPadding
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/EncodedPadding
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The adjacency-word padding reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.ExplicitPolarity
 
 namespace GraphDomination45946
@@ -98,9 +106,5 @@ theorem padWord_length (a d : ℕ) (hd : 0 < d)
     rw [← AdjacencyMatrix.encode_of_decode h]
     exact paddedEncoding_length_le_linear d _ (paddingIsolates_spec a d m hd h₁ h₄).2.1
       A (padMatrix a d hd h₁ h₄ A)
-
-#print axioms normalizedPaddingMatrix_value
-#print axioms padWord_correct
-#print axioms padWord_length
 
 end GraphDomination45946

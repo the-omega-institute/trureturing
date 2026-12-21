@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/Theorem9Source
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/RX3C/Theorem9Source
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Order of the threshold-four graph. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PackingValue
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Data.Fintype.BigOperators
@@ -402,27 +410,5 @@ theorem rx3c_small_instances {ι : Type*} [Fintype ι] (C : ι → Finset X)
   refine ⟨?_, exhaustiveCheck_eq_true C⟩
   rw [Finset.card_powerset, Finset.card_univ, card_triples_eq_card_universe C htriple hocc, hX]
   exact Nat.pow_le_pow_right (by decide) (by omega)
-
-#check sourceGraph
-#check sourceGraph_isSplit
-#check sourceGraph_order
-#check exactCover_iff_four_mul_le
-#check exactCover_iff_threshold
-#check sourceCutoff_eq_four_mul
-#check card_triples_eq_card_universe
-#check rx3c_reduction
-#check rx3c_small_instances
-
-#print axioms sourceGraph
-#print axioms sourceGraph_isSplit
-#print axioms sourceGraph_order
-#print axioms four_mul_of_exactCover
-#print axioms exactCover_of_four_mul
-#print axioms exactCover_iff_four_mul_le
-#print axioms exactCover_iff_threshold
-#print axioms sourceCutoff_eq_four_mul
-#print axioms card_triples_eq_card_universe
-#print axioms rx3c_reduction
-#print axioms rx3c_small_instances
 
 end Foucaud45946

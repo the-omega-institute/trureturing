@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CEmission
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Emission for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CCellMachine
 
 set_option autoImplicit false
@@ -98,7 +106,4 @@ theorem run_emitRX3C_fromDecoded (word : Word) (p : Nat) (I : Instance p) (hp : 
   rw [hout, rx3cToPacking, hd]
   simp only [hp,dite_true,hbits]
 
-#check run_emitRX3C_fromDecoded
-#print axioms run_emitRX3C_fromDecoded
-#print axioms emissionCost_polynomial
 end Foucaud45946.Machine

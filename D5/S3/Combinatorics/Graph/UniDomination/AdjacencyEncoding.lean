@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/AdjacencyEncoding
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/AdjacencyEncoding
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Adjacency words and the weak graph threshold. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PolarityValue
 import Mathlib.Logic.Equiv.Fin.Basic
 
@@ -270,10 +278,5 @@ theorem sourceLanguage_encode_iff {n : ℕ} (A : AdjacencyMatrix n) :
   rw [thresholdLanguage_encode_iff 4 1 (by decide) A,
     threshold_le_iff_integer 4 1 n (packingValue A.graph) (by decide)]
   norm_num
-
-#print axioms AdjacencyMatrix.decode_encode
-#print axioms AdjacencyMatrix.encode_of_decode
-#print axioms verifyWord_sound_and_complete
-#print axioms sourceLanguage_encode_iff
 
 end GraphDomination45946

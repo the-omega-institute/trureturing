@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingSourceLookup
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Source Lookup for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingScan
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingCellCounters
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixStride
@@ -98,9 +106,5 @@ theorem exec_sourceBlock (r : Registers 14) (m q i j : Nat)
       Exec sourceLookup sourceLookup.start r u (cellFromCounters m q (r 11) i j,r) := by
   simpa only [cellFromCounters, hi, hj, and_self, ite_true] using
     exec_sourceLookup r (m*i+j) h₀ h₁ h₄
-
-#print axioms exec_sourceBlock
-#print axioms exec_sourceLookup
-#print axioms sourceLookupEncoding
 
 end GraphDomination45946.MachinePadding

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PackingValue
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Packing Value for the binary uni-domination reduction. -/
+
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Analysis.Real.Sqrt
@@ -298,22 +306,6 @@ theorem sourceCutoff_le_iff_squared (m r : ℕ) :
 noncomputable def primeSearchBound (c : ℚ) (m : ℕ) : ℕ :=
   max 16 ⌊((sourceCutoff m : ℚ) + 2) / (c - 1)⌋₊
 
-theorem exists_prime_parameter {c : ℚ} (hc : 1 < c) (m : ℕ) :
-    ∃ q, q.Prime ∧ primeSearchBound c m < q ∧ q ≤ 2 * primeSearchBound c m ∧
-      16 < q ∧ (sourceCutoff m : ℝ) + 2 < ((c : ℝ) - 1) * (q : ℝ) := by
-  let n := primeSearchBound c m
-  have hn : 16 ≤ n := le_max_left _ _
-  obtain ⟨q, hp, hnq, hqBound⟩ :=
-    Nat.exists_prime_lt_and_le_two_mul n (by omega)
-  have hq16 := hn.trans_lt hnq
-  have hqFloor : ⌊((sourceCutoff m : ℚ) + 2) / (c - 1)⌋₊ < q :=
-    (le_max_right _ _).trans_lt hnq
-  have hcPos : (0 : ℚ) < c - 1 := sub_pos.mpr hc
-  have hqDiv := (Nat.floor_lt' (by omega : q ≠ 0)).mp hqFloor
-  have hqRational : (sourceCutoff m : ℚ) + 2 < (c - 1) * (q : ℚ) := by
-    simpa only [mul_comm (c - 1)] using (div_lt_iff₀ hcPos).mp hqDiv
-  exact ⟨q, hp, hnq, hqBound, hq16, by exact_mod_cast hqRational⟩
-
 end Threshold
 
 section Transfer
@@ -324,23 +316,6 @@ theorem packingValue_padding (H : SimpleGraph V) (P : SimpleGraph W) (t : ℕ) :
     packingValue ((H.sum P).sum (⊥ : SimpleGraph (Fin t))) =
       packingValue H + packingValue P + t := by
   rw [packingValue_add_isolates, packingValue_sum]
-
-/-- Transfer the exact threshold once the padding graph's order and value are given. -/
-theorem padding_threshold_iff (H : SimpleGraph V) (P : SimpleGraph W) (c : ℚ) (q t : ℕ)
-    (hOrder : Fintype.card W = polarityOrder q) (hValue : packingValue P = q + 2)
-    (hceil : ⌈targetThreshold c (paddedOrder (Fintype.card V) q t)⌉₊ =
-      paddedCutoff (Fintype.card V) q t) :
-    let G := (H.sum P).sum (⊥ : SimpleGraph (Fin t))
-    targetThreshold c (Fintype.card ((V ⊕ W) ⊕ Fin t)) ≤ (packingValue G : ℝ) ↔
-      4 * Real.sqrt (Fintype.card V : ℝ) ≤ (packingValue H : ℝ) := by
-  dsimp only
-  have hcard : Fintype.card ((V ⊕ W) ⊕ Fin t) = paddedOrder (Fintype.card V) q t := by
-    simp [paddedOrder, hOrder]
-  rw [hcard, ← Nat.ceil_le, hceil, packingValue_padding, hValue]
-  rw [← Nat.ceil_le]
-  change sourceCutoff (Fintype.card V) + q + 2 + t ≤ packingValue H + (q + 2) + t ↔
-    sourceCutoff (Fintype.card V) ≤ packingValue H
-  omega
 
 end Transfer
 
@@ -371,30 +346,6 @@ theorem card_polarityPoint (q : ℕ) [Fact q.Prime] :
   ring
 
 variable {V : Type*} [Fintype V]
-
-/-- A prime in the Bertrand interval and its least crossing give the decision equivalence
-for the classical polarity graph, conditional on the packing value at that prime. -/
-theorem exists_polarity_padding (H : SimpleGraph V) {c : ℚ} (hc : 1 < c) (hc4 : c < 4) :
-    ∃ (q : ℕ) (hp : q.Prime) (t : ℕ),
-      letI : Fact q.Prime := ⟨hp⟩
-      let m := Fintype.card V
-      let G := (H.sum (polarityGraph q)).sum (⊥ : SimpleGraph (Fin t))
-      primeSearchBound c m < q ∧ q ≤ 2 * primeSearchBound c m ∧
-      0 < t ∧ t ≤ 8 * q ∧ Crosses c m q t ∧ (∀ s < t, ¬ Crosses c m q s) ∧
-      ⌈targetThreshold c (Fintype.card ((V ⊕ PolarityPoint q) ⊕ Fin t))⌉₊ =
-        paddedCutoff m q t ∧
-      (packingValue (polarityGraph q) = q + 2 →
-        (targetThreshold c (Fintype.card ((V ⊕ PolarityPoint q) ⊕ Fin t)) ≤
-          (packingValue G : ℝ) ↔ 4 * Real.sqrt (m : ℝ) ≤ (packingValue H : ℝ))) := by
-  let m := Fintype.card V
-  obtain ⟨q, hp, hqLower, hqUpper, hq16, hq⟩ := exists_prime_parameter hc m
-  obtain ⟨t, htPos, htBound, ht, htMin, hceil⟩ := exists_first_crossing hc hc4 m q hq16 hq
-  let : Fact q.Prime := ⟨hp⟩
-  refine ⟨q, hp, t, hqLower, hqUpper, htPos, htBound, ht, htMin, ?_, ?_⟩
-  · simpa [m, paddedOrder, card_polarityPoint] using hceil
-  · intro hPolarityValue
-    exact padding_threshold_iff H (polarityGraph q) c q t
-      (card_polarityPoint q) hPolarityValue hceil
 
 end PolarityGraph
 

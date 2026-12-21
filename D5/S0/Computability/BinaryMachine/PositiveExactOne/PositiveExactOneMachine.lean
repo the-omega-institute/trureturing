@@ -1,5 +1,12 @@
+/- GID: D5/S0/Computability/BinaryMachine/PositiveExactOne/PositiveExactOneMachine
+   generality: G
+   mirror-B: D5/B/S0/Computability/BinaryMachine/PositiveExactOne/PositiveExactOneMachine
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: From signed 3-SAT to positive exact-one clauses. -/
+
 import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOneWholeWord
-import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOneMachineInterface
 import Lean.Elab.Tactic.Omega
 
 set_option autoImplicit false

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/MatrixDiagonal
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Matrix Diagonal for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.ValidGraphVerifier
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixStride
 
@@ -115,8 +123,5 @@ theorem exec_checkDiagonal {n : Nat} (bits : Fin (n*n) → Bool) (cert : Word) :
   exact ⟨(5*(n*n)+6) + ((5*n+6) + t), out, by unfold diagonalBound; omega,
     by simpa only [checkDiagonal, seq, hdgood] using h,
     fun hd => (ho (hdgood.mpr hd)).trans hdend⟩
-
-#print axioms exec_checkDiagonal
-#print axioms diagonalBound_polynomial
 
 end GraphDomination45946.MachineVerifier

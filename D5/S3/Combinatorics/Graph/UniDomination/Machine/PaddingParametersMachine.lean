@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingParametersMachine
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Parameters Machine for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingScan
 
 set_option autoImplicit false
@@ -117,11 +125,5 @@ theorem exec_firstCrossing (a d m : Nat) (hd : 0 < d)
   rw [hsub] at he
   refine ⟨time, ht.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ hbudget) _), ?_⟩
   simpa [firstCrossingProgram, paddedOrder] using he
-
-#print axioms exec_cutoff
-#print axioms cutoffBound_polynomial
-#print axioms exec_firstCrossing
-#print axioms crossingBound_polynomial
-#print axioms firstCrossingStack
 
 end GraphDomination45946.MachinePadding

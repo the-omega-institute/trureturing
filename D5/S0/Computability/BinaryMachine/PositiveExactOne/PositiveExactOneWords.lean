@@ -1,3 +1,11 @@
+/- GID: D5/S0/Computability/BinaryMachine/PositiveExactOne/PositiveExactOneWords
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Exact One Words for the binary uni-domination reduction. -/
+
 import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOneReduction
 import D5.S0.Computability.BinaryMachine.SATBounds
 import Lean.Elab.Tactic.Omega
@@ -148,17 +156,6 @@ theorem reduceWord_correct (word : Word) : SAT.ThreeSAT word ↔ language (reduc
 
 theorem polyRed_of_polyTime (ht : PolyTime reduceWord) : PolyRed SAT.ThreeSAT language :=
   ⟨reduceWord, ht, reduceWord_correct⟩
-
-/-- A downstream emitter can consume the actual triples, independent of their unary encoding. -/
-theorem compose_formula_readout (emit : Formula → Word) (L : Complexity.Language)
-    (hemit : ∀ g, WellFormed g → (Satisfiable g ↔ L (emit g))) (word : Word) :
-    SAT.ThreeSAT word ↔ L (emit (reduceFormula word)) :=
-  (reduceFormula_correct word).trans (hemit _ (reduceFormula_wellFormed word))
-
-theorem polyRed_of_composed_polyTime (emit : Formula → Word) (L : Complexity.Language)
-    (hemit : ∀ g, WellFormed g → (Satisfiable g ↔ L (emit g)))
-    (ht : PolyTime (fun word => emit (reduceFormula word))) : PolyRed SAT.ThreeSAT L :=
-  ⟨_, ht, compose_formula_readout emit L hemit⟩
 
 theorem encodeTriple_length (t : Triple) :
     (encodeTriple t).length = t.first + t.second + t.third + 3 := by

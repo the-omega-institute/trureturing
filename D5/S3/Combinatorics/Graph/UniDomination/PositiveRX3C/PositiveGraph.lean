@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveGraph
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive Graph for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveLayout
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveNormalize
 

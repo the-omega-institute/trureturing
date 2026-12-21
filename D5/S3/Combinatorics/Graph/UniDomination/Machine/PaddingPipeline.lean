@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingPipeline
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Pipeline for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingParametersMachine
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingEmitMachine
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingInput
@@ -171,10 +179,6 @@ theorem exec_crossingAndEmission (a d : Nat) (hd : 0 < d)
   dsimp only
   omega
 
-#print axioms exec_prepareEmission
-#print axioms exec_crossingAndEmission
-#print axioms crossingAndEmissionBound_polynomial
-
 def inputRegister (j : Fin 9) : Fin 15 :=
   ⟨j.val, by have := j.isLt; omega⟩
 
@@ -305,7 +309,5 @@ theorem padWord_polyTime_of_seed_and_cell (a d : Nat) (hd : 0 < d)
       omega
     · exact hh
     · simpa [padWord,hp] using hout
-
-#print axioms padWord_polyTime_of_seed_and_cell
 
 end GraphDomination45946.MachinePadding

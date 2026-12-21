@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingReduction
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/Machine/PaddingReduction
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Polynomial padding for fixed rational thresholds. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingSeed
 
 set_option autoImplicit false

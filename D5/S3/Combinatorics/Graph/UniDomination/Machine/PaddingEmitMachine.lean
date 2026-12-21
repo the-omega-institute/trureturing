@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingEmitMachine
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Emit Machine for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingEmission
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixStride
 
@@ -191,9 +199,5 @@ theorem exec_emitGraph {m : Nat} (A : AdjacencyMatrix m) (q t cost : Nat)
     omega
   · rw [hout, List.reverse_reverse]
     exact cellsFrom_paddedBitAt A q t
-
-#print axioms exec_emitGraph
-#print axioms emissionBound_polynomial
-#print axioms emitGraphEncoding
 
 end GraphDomination45946.MachinePadding

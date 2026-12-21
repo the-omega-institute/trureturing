@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingSeedTest
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Seed Test for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingSeedFrame
 
 set_option autoImplicit false
@@ -487,7 +495,6 @@ private theorem exec_smallPrimeTest (r : Registers 14) (q : Nat) (hql : 2 ≤ q)
   unfold fieldSizeTestBound
   omega
 
-
 private def fieldStep :=
   StackControl.choose smallPrimeTest
     (StackControl.widenLeft (B := Bool) (stop 14 false))
@@ -573,8 +580,5 @@ theorem exec_selectFieldSize (d m : Nat) (data : Word) :
   have hb : 16 ≤ b := Nat.le_max_left _ _
   exact exec_selectFieldSize_from m (sourceCutoffNat m) (b+1) b (2*b) (paddingPrime d m)
     data (by omega) (by omega) (firstWithin_paddingPrime d m)
-
-#check exec_selectFieldSize
-#print axioms exec_selectFieldSize
 
 end GraphDomination45946.MachinePadding

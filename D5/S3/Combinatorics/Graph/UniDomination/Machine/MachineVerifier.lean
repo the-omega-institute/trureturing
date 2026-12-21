@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/MachineVerifier
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/Machine/MachineVerifier
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: NP verification of the weak graph threshold. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixSymmetry
 import D5.S3.Combinatorics.Graph.UniDomination.ComplexityTransfer
 
@@ -152,10 +160,5 @@ theorem foucaudVerifier_premises (a d : Nat) :
 theorem thresholdLanguage_inNP (a d : Nat) : InNP (thresholdLanguage a d) :=
   thresholdLanguage_inNP_of_verifier a d (foucaudVerifier a d)
     (foucaudVerifier_premises a d).1 (foucaudVerifier_premises a d).2
-
-#print axioms foucaudVerifier
-#print axioms foucaudVerifier_spec
-#print axioms foucaudVerifier_premises
-#print axioms thresholdLanguage_inNP
 
 end GraphDomination45946.MachineVerifier

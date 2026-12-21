@@ -6,11 +6,11 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.UniDomination;
 internal sealed class FoucaudRationalThresholdDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Foucaud =
-        LibraryNoteRef.Create("D5/L/Combinatorics/foucaudetal2026unidomination");
+        LibraryNoteRef.Create("D5/L/Computability/foucaudetal2026unidomination");
     private static readonly LibraryNoteRef Ducker =
-        LibraryNoteRef.Create("D5/L/Combinatorics/dockeretal2026exactcover");
+        LibraryNoteRef.Create("D5/L/Computability/dockeretal2026exactcover");
     private static readonly LibraryNoteRef Polarity =
-        LibraryNoteRef.Create("D5/L/Combinatorics/goddardetal2000redundance");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/goddardetal2000redundance");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "NP-completeness for fixed rational weak uni-domination thresholds on finite simple graphs.",

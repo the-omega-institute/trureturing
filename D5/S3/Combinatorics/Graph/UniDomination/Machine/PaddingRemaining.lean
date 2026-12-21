@@ -1,4 +1,12 @@
-import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingCutoffTransducer
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingRemaining
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Remaining for the binary uni-domination reduction. -/
+
+import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingCutoffPrefix
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingCellEvaluator
 
 set_option autoImplicit false
@@ -54,13 +62,6 @@ theorem padWord_polyTime_of_remaining_programs (a d : Nat) (hd : 0 < d)
   intro i f acc hi
   exact (flatCellFromCounters_eq A (paddingPrime d m) (paddingIsolates a d m hd h₁ h₄) i) ▸
     hcell m A i f acc hi
-
-#print axioms firstWithin_paddingPrime
-#print axioms padWord_polyTime_of_remaining_programs
-#print axioms cutoffWord_polyTime
-#print axioms exec_firstCrossing
-#print axioms exec_crossingAndEmission
-#print axioms flatCellFromCounters_eq
 
 end GraphDomination45946.MachinePadding
 
@@ -147,10 +148,5 @@ theorem padWord_polyTime_of_remaining_seed (a d : Nat) (hd : 0 < d)
   padWord_polyTime_of_remaining_programs a d hd h₁ h₄ seed finiteCellEvaluator.program
     es finiteCellEvaluator.encoding seedCost (paddingCellCost d) hsPoly (paddingCellCost_polynomial d)
     hseed (exec_paddingCell a d hd h₁ h₄)
-
-#print axioms finiteCellEvaluator
-#print axioms paddingCellCost_polynomial
-#print axioms exec_paddingCell
-#print axioms padWord_polyTime_of_remaining_seed
 
 end GraphDomination45946.MachinePadding

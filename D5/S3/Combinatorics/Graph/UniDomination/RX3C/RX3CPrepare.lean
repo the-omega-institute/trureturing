@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CPrepare
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Prepare for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CEmission
 
 set_option autoImplicit false
@@ -193,5 +201,4 @@ theorem run_prepareArithmetic (r : CellRegisters) (p : Nat) (hp : 8 ≤ p)
   rw [ec,List.length_replicate] at e₄
   exact (e₁.then (e₂.then (e₃.then e₄))).weaken (by dsimp [arithmeticCost,n]; omega)
 
-#print axioms run_prepareArithmetic
 end Foucaud45946.Machine

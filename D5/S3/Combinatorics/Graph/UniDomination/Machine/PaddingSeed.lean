@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingSeed
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Seed for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingSeedCost
 
 set_option autoImplicit false
@@ -47,30 +55,5 @@ theorem hseed45946 (d : Nat) (m : Nat) (A : AdjacencyMatrix m) :
       Exec (paddingSeed d) (paddingSeed d).start (cutoffOutput m (List.ofFn A.bits)) u
         (true, crossingInput d m (List.ofFn A.bits)) :=
   exec_paddingSeed d m (List.ofFn A.bits)
-
-theorem padWord_polyTime_of_countedSeed_and_cell (a d : Nat) (hd : 0 < d)
-    (h₁ : 1 < (a : ℚ) / d) (h₄ : (a : ℚ) / d < 4)
-    {Cell : Type} (cell : Program 14 Cell) (ec : Encoding Cell)
-    (cellCost : Nat → Nat) (hcPoly : PolynomialBound cellCost)
-    (hcell : ∀ m (A : AdjacencyMatrix m),
-      let q := paddingPrime d m
-      let t := paddingIsolates a d m hd h₁ h₄
-      let n := paddedOrder m q t
-      let data := List.ofFn A.bits
-      let frame := emissionFrame a d m hd h₁ h₄ data
-      ∀ i f acc, i < n*n →
-        ∃ u ≤ cellCost m, Exec cell cell.start (cellState frame i f acc) u
-          (flatCellFromCounters m q t data i, cellState frame i f acc)) :
-    PolyTime (padWord a d hd h₁ h₄) :=
-  padWord_polyTime_of_remaining_programs a d hd h₁ h₄ (paddingSeed d) cell
-    (paddingSeedEncoding d) ec (paddingSeedCost d) cellCost
-    (paddingSeedCost_polynomial d) hcPoly (hseed45946 d) hcell
-
-#check hseed45946
-#check paddingSeedCost_polynomial
-#check padWord_polyTime_of_countedSeed_and_cell
-#print axioms hseed45946
-#print axioms paddingSeedCost_polynomial
-#print axioms padWord_polyTime_of_countedSeed_and_cell
 
 end GraphDomination45946.MachinePadding

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/MatrixSymmetry
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Matrix Symmetry for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixDiagonal
 import D5.S0.Computability.BinaryMachine.StackFrame
 
@@ -222,7 +230,5 @@ theorem exec_checkSymmetry {n : Nat} (bits : Fin (n*n) → Bool) (cert : Word) :
     refine ⟨(5*data.length+6)+((5*data.length+6)+((5*n+6)+v)), out,
       by unfold symmetryBound; omega, ?_, by simp [ok, hg]⟩
     simpa [checkSymmetry, seq, ok, hg] using h
-
-#print axioms exec_checkSymmetry
 
 end GraphDomination45946.MachineVerifier

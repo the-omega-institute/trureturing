@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PositiveRX3C/PositiveRX3CWord
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Positive RX3 C Word for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PositiveRX3C.PositiveReadout
 import D5.S0.Computability.BinaryMachine.PositiveExactOne.PositiveExactOneParser
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CValidation
@@ -134,9 +142,5 @@ theorem reduce_length (w : Word) :
 theorem polyRed_of_time (ht : PolyTime reduce) :
     PolyRed PositiveExactOne.language rx3cLanguage :=
   ⟨reduce, ht, reduce_correct⟩
-
-theorem packing_of_time (ht : PolyTime reduce) :
-    PolyRed PositiveExactOne.language (GraphDomination45946.thresholdLanguage 4 1) :=
-  (polyRed_of_time ht).trans Machine.rx3cToPacking_polyRed
 
 end Foucaud45946.PositiveMachine

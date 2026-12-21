@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/ValidGraphVerifier
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Valid Graph Verifier for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.VerifierConsumer
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PackingCorrect
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PackingThreshold
@@ -76,7 +84,5 @@ theorem verifyParsed_valid (a d n : Nat) (data cert : Word) (hm : data.length = 
   unfold matrixBits at hv'
   simp [verifyParsed, verifyWord, AdjacencyMatrix.decode, hm, hc, hv', matrixBits, selectionBits]
   rfl
-
-#print axioms exec_checkValidGraph
 
 end GraphDomination45946.MachineVerifier

@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/MatrixStride
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Matrix Stride for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixParser
 
 set_option autoImplicit false
@@ -172,8 +180,5 @@ theorem exec_expectHead {k : Nat} (j : Fin (k+1)) (b : Bool) (r : Registers k) :
       first
       | exact .next (q' := 2) (r' := r) (by simp [expectHead, StackProgram.step, h, branch]) (.halt rfl)
       | exact .next (q' := 1) (r' := r) (by simp [expectHead, StackProgram.step, h, branch]) (.halt rfl)
-
-#print axioms exec_boundedFor
-#print axioms exec_stride
 
 end GraphDomination45946.MachineVerifier

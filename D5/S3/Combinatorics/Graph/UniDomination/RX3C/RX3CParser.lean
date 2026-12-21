@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CParser
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Parser for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CPrepare
 
 set_option autoImplicit false
@@ -128,5 +136,4 @@ theorem decode_layout {word : Word} {p : Nat} {I : Instance p}
   obtain ⟨data,hr,hl,hb⟩ := Instance.decode_payload h
   exact ⟨data,by simp [parsedLayout,hr,hl],hb⟩
 
-#print axioms run_parser
 end Foucaud45946.Machine

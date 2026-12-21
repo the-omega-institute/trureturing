@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/RX3C/RX3CCells
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: RX3 C Cells for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.RX3C.RX3CEncoding
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingEmitMachine
 
@@ -113,6 +121,4 @@ theorem Instance.decode_payload {word : Complexity.Word} {p : ℕ} {I : Instance
       · simp at h
     next => simp at h
 
-#print axioms rxCells_encode
-#print axioms Instance.decode_payload
 end Foucaud45946

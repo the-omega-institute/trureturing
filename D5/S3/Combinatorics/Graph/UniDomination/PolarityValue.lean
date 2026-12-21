@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/PolarityValue
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/UniDomination/PolarityValue
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Packing value of the projective polarity graph. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.PackingValue
 import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -186,34 +194,5 @@ theorem packingValue_polarityGraph (q : ℕ) [Fact q.Prime] :
       polarity_degree_standard] using h
 
 end PolarityGraph
-
-/-- Apply the compiled first crossing and threshold transfer with the exact polarity value. -/
-theorem exists_polarity_padding_exact {V : Type*} [Fintype V] (H : SimpleGraph V)
-    {c : ℚ} (hc : 1 < c) (hc4 : c < 4) :
-    ∃ (q : ℕ) (hp : q.Prime) (t : ℕ),
-      let _ : Fact q.Prime := ⟨hp⟩
-      let m := Fintype.card V
-      let G := (H.sum (polarityGraph q)).sum (⊥ : SimpleGraph (Fin t))
-      primeSearchBound c m < q ∧ q ≤ 2 * primeSearchBound c m ∧
-      0 < t ∧ t ≤ 8 * q ∧ Crosses c m q t ∧ (∀ s < t, ¬ Crosses c m q s) ∧
-      ⌈targetThreshold c (Fintype.card ((V ⊕ PolarityPoint q) ⊕ Fin t))⌉₊ =
-        paddedCutoff m q t ∧
-      (targetThreshold c (Fintype.card ((V ⊕ PolarityPoint q) ⊕ Fin t)) ≤
-        (packingValue G : ℝ) ↔ 4 * Real.sqrt (m : ℝ) ≤ (packingValue H : ℝ)) := by
-  obtain ⟨q, hp, t, hlo, hhi, ht, hbound, hcross, hmin, hceil, htransfer⟩ :=
-    exists_polarity_padding H hc hc4
-  let _ : Fact q.Prime := ⟨hp⟩
-  exact ⟨q, hp, t, hlo, hhi, ht, hbound, hcross, hmin, hceil,
-    htransfer (packingValue_polarityGraph q)⟩
-
-#print axioms finrank_perpendicular
-#print axioms dotProduct_smul_smul_eq_zero_iff
-#print axioms card_orthogonal_points
-#print axioms polarity_degree_le
-#print axioms standardPolarityPoint_nonisotropic
-#print axioms polarity_degree_standard
-#print axioms polarity_common_neighbor
-#print axioms packingValue_polarityGraph
-#print axioms exists_polarity_padding_exact
 
 end GraphDomination45946

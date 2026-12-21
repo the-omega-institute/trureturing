@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/PaddingCellEvaluator
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Padding Cell Evaluator for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.PaddingCellBlocks
 
 set_option autoImplicit false
@@ -251,7 +259,5 @@ theorem run_finiteCellEvaluator (r : CellRegisters) (m q t index w B : Nat)
   have e := e₁.then (e₃.branch e₅)
   simpa only [finiteCellEvaluator,flatCellFromCounters,ite_eq_left hi,bit,a,b,n] using
     e.weaken (show _ ≤ 800*(B+1) by change n ≤ B at hN; omega)
-
-#print axioms run_finiteCellEvaluator
 
 end GraphDomination45946.MachinePadding

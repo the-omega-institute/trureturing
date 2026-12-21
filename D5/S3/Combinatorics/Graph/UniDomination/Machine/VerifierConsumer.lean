@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/UniDomination/Machine/VerifierConsumer
+   generality: G
+   mirror-B: none(waiver:covered-by-foucaud-rational-threshold-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Verifier Consumer for the binary uni-domination reduction. -/
+
 import D5.S3.Combinatorics.Graph.UniDomination.Machine.MatrixParser
 
 set_option autoImplicit false
@@ -61,7 +69,5 @@ theorem parsedDecision_pair (a d : Nat) (word cert : Word) :
     parsedDecision a d (pairWords word cert) = verifyWord a d word cert := by
   rw [verifyWord_from_layout]
   cases hl : layout word cert <;> simp [parsedDecision, parseLayout, hl]
-
-#print axioms verifyWord_from_layout
 
 end GraphDomination45946.MachineVerifier
