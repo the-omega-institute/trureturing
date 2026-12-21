@@ -52,7 +52,13 @@ The empty index family yields the single common root. The same theorem and rows 
 
 ## Triage
 
-Tier 1, the splice clause of the published question. Klavžar, Rahbarnia and Tavakoli study lower bounds for ordinary k-metric dimension for the two-factor operation. The result here composes the adjacency table of Definition 3.1. Other operations in §9 and running-time bounds are outside this settlement. [Original splice reference](https://arxiv.org/abs/2101.10012v2) · [Issue #46383](https://github.com/the-omega-institute/trureturing/issues/46383)
+Tier 1, the splice clause of the published question. Klavžar, Rahbarnia and Tavakoli study lower bounds for ordinary k-metric dimension for the two-factor operation. The result here composes the adjacency table of Definition 3.1. [Original splice reference](https://arxiv.org/abs/2101.10012v2) · [Issue #46383](https://github.com/the-omega-institute/trureturing/issues/46383)
+
+### What the settlement shows
+
+The shared-root correction and adjusted row cost give exact composition for every finite budget and every extended-natural entry. The terminal declarations are `D5/S3/Combinatorics/Graph/Distances/SpliceAdjacencyTable.budget_iff` and `D5/S3/Combinatorics/Graph/Distances/SpliceAdjacencyTable.adjacencyEntry_eq_tableEntry`. The settlement answers the splice clause of §9. The other graph operations and running-time questions in §9 have their own scopes.
+
+The source-bound registrations for the budget and entry theorems validate. The two feasibility equivalences have compiled Reg evidence and an unresolved source-binding check. [Issue #46383](https://github.com/the-omega-institute/trureturing/issues/46383)
 
 ## ASSUMED-UNVERIFIED
 
