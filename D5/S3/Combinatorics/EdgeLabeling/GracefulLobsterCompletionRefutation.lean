@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim; result=D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.result; claim=D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim
-   digest: A left-layered lobster labeling of span seven has minimum completion span eight. -/
+   digest: A left-layered lobster labeling of span seven has no graceful completion in the same interval. -/
 
 import D5.S3.Combinatorics.Graph.Distances.TreeTransmission
 import Mathlib.Combinatorics.SimpleGraph.Diam
@@ -450,74 +450,5 @@ example :
   · change ∀ x y : Fin 7, label x = label y → x = y
     decide
   · decide
-
-def inclusion : Fin 7 ↪ Fin 9 := Fin.castAddEmb 2
-
-/-- Vertices 7 and 8 are new, with labels 8 and 2. Vertex 6 already has label 0. -/
-def completionLabels : Fin 9 → Fin 9 := ![4,5,3,6,7,1,0,8,2]
-
-def completionEdges : Finset (Sym2 (Fin 9)) :=
-  {s(0,1), s(1,2), s(2,3), s(2,4), s(3,5), s(4,6), s(6,7), s(7,8)}
-
-def completionGraph : SimpleGraph (Fin 9) := listedGraph completionEdges
-
-private instance completionDecidableAdj : DecidableRel completionGraph.Adj :=
-  inferInstanceAs (DecidableRel (listedGraph completionEdges).Adj)
-
-example :
-    completionEdges = originalEdges.image (Sym2.map inclusion) ∪ {s(6,7),s(7,8)} ∧
-    (([6,7,8] : List (Fin 9)).map fun v => (completionLabels v).val) = [0,8,2] ∧
-    edgeDiff (fun v => (completionLabels v).val) s(6,7) = 8 ∧
-    edgeDiff (fun v => (completionLabels v).val) s(7,8) = 6 := by
-  decide
-
-private theorem completion_no_loops : ∀ e ∈ completionEdges, ¬ e.IsDiag := by decide
-
-private theorem completion_preserves :
-    Preserves completionGraph (fun v => (completionLabels v).val) inclusion := by
-  change (∀ x y : Fin 7, witness.Adj x y → completionGraph.Adj (inclusion x) (inclusion y)) ∧
-    ∀ x : Fin 7, (completionLabels (inclusion x)).val = label x
-  decide
-
-private theorem completion_is_tree : completionGraph.IsTree := by
-  apply isTree_iff_connected_and_card.mpr
-  let hmap : witness →g completionGraph := ⟨inclusion, fun {_ _} hab => completion_preserves.1 hab⟩
-  have walks : ∀ v : Fin 9, completionGraph.Walk 2 v := by
-    intro v
-    by_cases hv : v.val < 7
-    · let w : Fin 7 := ⟨v.val, hv⟩
-      have eq : inclusion w = v := Fin.ext rfl
-      exact eq ▸ (hubWalk w).map hmap
-    · let toSix : completionGraph.Walk 2 6 := (hubWalk (6 : Fin 7)).map hmap
-      let toSeven := toSix.concat (show completionGraph.Adj 6 7 by decide)
-      by_cases h7 : v = 7
-      · exact h7 ▸ toSeven
-      · have h8 : v = 8 := by omega
-        exact h8 ▸ toSeven.concat (show completionGraph.Adj 7 8 by decide)
-  refine ⟨(connected_iff_exists_forall_reachable (G := completionGraph)).mpr ⟨2, fun v => ⟨walks v⟩⟩, ?_⟩
-  rw [completionGraph, listed_edge_count completionEdges completion_no_loops,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-private theorem completion_is_graceful : Graceful completionGraph completionLabels := by
-  refine ⟨(listed_edge_count completionEdges completion_no_loops).trans (by decide),
-    ⟨?_, ?_⟩, listed_distinct_differences completionEdges _ completion_no_loops ?_⟩
-  · change ∀ x y : Fin 9, completionLabels x = completionLabels y → x = y
-    decide
-  · change ∀ y : Fin 9, ∃ x : Fin 9, completionLabels x = y
-    decide
-  · decide
-
-private theorem attained_at_eight : Completion.{0} 8 :=
-  ⟨Fin 9, completionGraph, 8, completionLabels, inclusion, completion_is_tree,
-    completion_is_graceful, fun v => Nat.le_of_lt_succ (completionLabels v).isLt,
-    completion_preserves⟩
-
-/-- The given Barrientos–Krop labeling first admits a graceful supertree at span eight. -/
-theorem minimum_span : IsLeast (Completion.{0} : Set ℕ) 8 := by
-  refine ⟨attained_at_eight, ?_⟩
-  rintro R ⟨V, G, m, labels, e, ht, hg, hb, hp⟩
-  exact Nat.le_of_not_gt fun h => result ⟨V, G, m, labels, e, ht, hg,
-    fun v => (hb v).trans (by omega), hp⟩
 
 end D5.S3.Combinatorics.EdgeLabeling.GracefulLobsterCompletionRefutation

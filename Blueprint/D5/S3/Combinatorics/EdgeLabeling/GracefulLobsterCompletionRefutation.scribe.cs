@@ -15,7 +15,7 @@ internal sealed class GracefulLobsterCompletionRefutationDocument : IScribeDocum
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The once-subdivided three-edge star has a Barrientos–Krop labeling of span seven "
-            + "whose minimum label-preserving graceful completion span is eight.",
+            + "that has no label-preserving graceful completion within the same span.",
         H("Same-span graceful lobster completion"),
         Blocks(
             Definition("witness", "The six-edge lobster",
@@ -65,21 +65,7 @@ internal sealed class GracefulLobsterCompletionRefutationDocument : IScribeDocum
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("okechukwu-2026-same-span-graceful-lobster-completion"),
-                    ResolutionKind.Refuted)),
-            Describe.Lean(
-                DescribeId.Create("graceful-lobster-minimum-span"),
-                DeclarationHandle.Create(Prefix + "minimum_span"),
-                H("Minimum completion span eight for the same labels"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Question),
-                Blocks(Paragraph(Text(
-                    "Keep the same six edges and extend the leaf labeled 0 by a path "
-                        + "through two new vertices labeled 8 and 2. The new differences "
-                        + "are eight and six. The enlarged tree uses each of the labels "
-                        + "0 through 8 and each of the positive differences 1 through 8. "
-                        + "Every span below eight is bounded by seven and is therefore "
-                        + "excluded by the same obstruction."))),
-                DescribeRole.Theorem)),
+                    ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Definition(string name, string title, string prose,

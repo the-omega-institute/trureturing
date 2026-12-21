@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The once-subdivided three-edge star has a Barrientos–Krop labeling of span seven whose minimum label-preserving graceful completion span is eight.
+The once-subdivided three-edge star has a Barrientos–Krop labeling of span seven that has no label-preserving graceful completion within the same span.
 
 **Definition 1.1 (The six-edge lobster).**
 
@@ -74,26 +74,11 @@ $$\neg claim$$
 
 A graceful host has at least six edges and uses each positive difference up to its edge count. A difference-six edge inside [0, 7] must join labels 0 and 6, or 1 and 7. These vertices are already present, and injectivity fixes their identities. The first edge would close the cycle 0, 7, 3, 6, 0, and the second would close 1, 6, 3, 7, 1. Both contradict acyclicity.
 
-**Theorem 1.6 (Minimum completion span eight for the same labels).**
-
-Lean statement: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.minimum_span`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.minimum_span` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Obinna Okechukwu (2026). *Graceful supertrees with at most 2m − diam(T) edges*. DOI: [10.48550/arXiv.2611.01340](https://doi.org/10.48550/arXiv.2611.01340). URL: <https://arxiv.org/abs/2611.01340v1>.
-
-*Commentary.*
-
-Keep the same six edges and extend the leaf labeled 0 by a path through two new vertices labeled 8 and 2. The new differences are eight and six. The enlarged tree uses each of the labels 0 through 8 and each of the positive differences 1 through 8. Every span below eight is bounded by seven and is therefore excluded by the same obstruction.
-
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.Completion`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.label`
-- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.minimum_span`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.result`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.witness`
 - Dependency: [D5/S3/Combinatorics/Graph/Distances/TreeTransmission](../Graph/Distances/TreeTransmission.md)

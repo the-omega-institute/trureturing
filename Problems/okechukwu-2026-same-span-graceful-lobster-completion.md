@@ -6,7 +6,6 @@ url: https://arxiv.org/abs/2611.01340v1
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.result
-  - D5/S3/Combinatorics/EdgeLabeling/GracefulLobsterCompletionRefutation.minimum_span
 ---
 
 # Okechukwu’s same-span graceful lobster completion question
@@ -71,11 +70,16 @@ host vertices with their labels.
 
 ## Triage
 
-The fixed-label question has a negative answer. For this same labeling,
-adjoining the path with labels `0, 8, 2` adds one new leaf and one internal
-vertex, with edge differences eight and six. The tree now has eight edges
-and is graceful. The obstruction throughout `[0, 7]` excludes every
-smaller span, so the exact minimum span is eight.
+The fixed-label question has a negative answer.
+
+The checked follow-on construction keeps all six edges of the same
+labeled tree and attaches the path `0, 8, 2`
+at the leaf labeled `0`, using new vertices for labels `8` and `2`. This
+keeps the graph a tree and adds edge differences `8` and `6`. The enlarged
+tree uses each vertex label from `0` through `8` and each edge difference
+from `1` through `8` exactly once. The obstruction within `[0, 7]` excludes
+every smaller span, so the minimum completion span is eight.
+[Checked construction](https://github.com/the-omega-institute/trureturing/issues/46305#issuecomment-7913800867)
 
 Whether broader families of fixed labelings admit completion with a
 uniform additive increase, and what happens when the original labels
