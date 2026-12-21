@@ -269,7 +269,7 @@ private theorem mem_orderedLabels (order : L ↪ ℕ) (i : L) : i ∈ orderedLab
 omit [DecidableEq L] in
 private theorem orderedLabels_pairwise (order : L ↪ ℕ) :
     (orderedLabels order).Pairwise (fun i j => order i < order j) := by
-  letI := LinearOrder.lift' order order.injective
+  let _ : LinearOrder L := LinearOrder.lift' order order.injective
   unfold orderedLabels
   exact (Finset.sortedLT_sort (Finset.univ : Finset L)).pairwise
 
@@ -500,6 +500,70 @@ private theorem hypertrees_symmetricExchange [Fintype E] [Finite W] [DecidableEq
   exact ⟨j, by simpa [hypertreeVector] using hj,
     ⟨B', hB't, hypertreeVector_transfer hB'd⟩,
     ⟨C', hC't, hypertreeVector_transfer hC'd⟩⟩
+
+/-- At a skipped or forced incidence of adjacent hypertrees, the emerald label
+can replace either endpoint of the transfer. The two moves are realized in the
+remaining incidence graph. -/
+private theorem hypertree_adjacent_transfers_of_forced_incidence
+    [Finite E] [Finite W] [DecidableEq E] {R : Set (E × W)}
+    {B C : Finset (Sym2 (E ⊕ W))} (hB : SpanningTree R B) (hC : SpanningTree R C)
+    {p q g : E} {v : W}
+    (hadj : hypertreeVector C = transfer (hypertreeVector B) p q)
+    (hdecision : (s(Sum.inl g, Sum.inr v) ∉ B ∧
+      ∀ D, SpanningTree R D → emeraldDegree D = emeraldDegree C →
+        s(Sum.inl g, Sum.inr v) ∈ D) ∨
+      (s(Sum.inl g, Sum.inr v) ∉ C ∧
+        ∀ D, SpanningTree R D → emeraldDegree D = emeraldDegree B →
+          s(Sum.inl g, Sum.inr v) ∈ D)) :
+    transfer (hypertreeVector B) p g ∈ hypertrees R ∧
+      transfer (hypertreeVector B) g q ∈ hypertrees R := by
+  classical
+  have hR := hB.2.connected.mono
+    ((incidenceGraph R).fromEdgeSet_le.mpr (Set.sdiff_subset.trans hB.1))
+  have forward {H K : Finset (Sym2 (E ⊕ W))} (hH : SpanningTree R H) (hK : SpanningTree R K)
+      {i j : E} (hstep : hypertreeVector K = transfer (hypertreeVector H) i j)
+      (hmiss : s(Sum.inl g, Sum.inr v) ∉ H)
+      (hforced : ∀ D, SpanningTree R D → emeraldDegree D = emeraldDegree K →
+        s(Sum.inl g, Sum.inr v) ∈ D) :
+      transfer (hypertreeVector H) i g ∈ hypertrees R ∧
+        transfer (hypertreeVector K) g i ∈ hypertrees R := by
+    obtain ⟨k, _, hk, H', K', hH'sub, hH'tree, hK'sub, hK'tree, _, _, hH'deg, hK'deg⟩ :=
+      reciprocal_transfer_of_forced_incidence hR hH hK hmiss (hforced K hK rfl)
+        (fun D hsub ht => hforced D ⟨hsub, ht⟩)
+    have hki : k = i := by
+      by_contra hne
+      have hlt : hypertreeVector K k < hypertreeVector H k := by
+        simpa [hypertreeVector] using hk
+      rw [hstep, transfer] at hlt
+      simp only [hne, ite_false, sub_zero] at hlt
+      split at hlt <;> omega
+    subst k
+    exact ⟨⟨H', ⟨hH'sub, hH'tree⟩, hypertreeVector_transfer hH'deg⟩,
+      ⟨K', ⟨hK'sub, hK'tree⟩, hypertreeVector_transfer hK'deg⟩⟩
+  rcases hdecision with ⟨hsB, hforced⟩ | ⟨hsC, hforced⟩
+  · obtain ⟨hp, hq⟩ := forward hB hC hadj hsB hforced
+    refine ⟨hp, ?_⟩
+    have heq : transfer (hypertreeVector C) g p = transfer (hypertreeVector B) g q := by
+      rw [hadj]
+      funext e
+      simp only [transfer]
+      omega
+    exact heq ▸ hq
+  · have hrev : hypertreeVector B = transfer (hypertreeVector C) q p := by
+      funext e
+      rw [hadj]
+      simp only [transfer]
+      omega
+    obtain ⟨hp, hq⟩ := forward hC hB hrev hsC hforced
+    refine ⟨?_, hq⟩
+    have heq : transfer (hypertreeVector C) q g = transfer (hypertreeVector B) p g := by
+      rw [hadj]
+      funext e
+      simp only [transfer]
+      omega
+    exact heq ▸ hp
+
+#print axioms hypertree_adjacent_transfers_of_forced_incidence
 
 /-- Two spanning realizations in the remaining incidence graph have disjoint ambient
 activity intervals if their common prefix contains the label of a skipped/forced incidence. -/
