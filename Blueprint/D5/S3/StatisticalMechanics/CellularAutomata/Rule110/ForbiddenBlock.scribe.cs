@@ -15,8 +15,8 @@ internal sealed class ForbiddenBlockDocument : IScribeDocumentDefinition
             H("Five consecutive cells cannot output 01010"),
             StatementSource.FromAuthor(Disp(Statement())), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(
-                "The ring has n plus one cells. The function next advances one cell cyclically, and y is the "
-                + "output obtained by applying the scalar Rule 110 update to the source x.")),
+                "The ring has n plus one cells. The function next advances one cell cyclically, and scalarStep applies the "
+                + "scalar Rule 110 update to the source x at the specified cell.")),
                 Paragraph(Text(
                     "A zero central output comes either from two zero inputs at its center and right, "
                     + "or from three unit inputs. In the first case the next two outputs cannot be one and zero. "
@@ -26,12 +26,14 @@ internal sealed class ForbiddenBlockDocument : IScribeDocumentDefinition
     private static Formula Statement()
     {
         Formula cells = Call("Fin", Seq(F.Id("n"), Plus, D(1)));
-        Formula at = F.Id("i");
+        Formula at = F.Id("i"), source = F.Id("x");
         Formula pattern = Seq(D(0), Comma, Sp, D(1), Comma, Sp, D(0), Comma, Sp, D(1), Comma, Sp, D(0));
-        Formula values = Seq(Call("y", at), Comma, Sp, Call("y", Call("next", at)), Comma, Sp,
-            Call("y", Call("next", Call("next", at))), Comma, Sp,
-            Call("y", Call("next", Call("next", Call("next", at)))), Comma, Sp,
-            Call("y", Call("next", Call("next", Call("next", Call("next", at))))));
+        Formula next = Call("next", at);
+        Formula third = Call("next", next);
+        Formula fourth = Call("next", third);
+        Formula values = Seq(Call("scalarStep", source, at), Comma, Sp,
+            Call("scalarStep", source, next), Comma, Sp, Call("scalarStep", source, third), Comma, Sp,
+            Call("scalarStep", source, fourth), Comma, Sp, Call("scalarStep", source, Call("next", fourth)));
         return Bind("n", Seq(Mathbb, Grp(F.Id("N"))),
             Bind("x", new Formula.TypeArrow(cells, F.Id("Bool")),
                 Bind("i", cells,
