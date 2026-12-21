@@ -15,13 +15,11 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFour.Su
 
 open MostafaFourCore
 
-namespace Orbit4StrictAt816To888
-
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
-theorem strictBlock :
-    ScoresOnRange 4 MostafaK4Gap.exportedKeys4 816 72 :=
-  (scoresOnRange_append Orbit4At816N12Extra.slice816 (scoresOnRange_append Orbit4At828N12.slice828 (scoresOnRange_append Orbit4At840N12Extra.slice840 (scoresOnRange_append Orbit4At852N12Extra.slice852 (scoresOnRange_append Orbit4At864N12Extra.slice864 Orbit4At876N12Extra.slice876)))))
-
-end Orbit4StrictAt816To888
+macro "mostafaFourCoreBlock816" : term =>
+  `(show ScoresOnRange 4 MostafaK4Gap.exportedKeys4 816 72 from
+      scoresOnRange_append (start := 816) (a := 12) (b := 60) mostafaFourCoreSlice816 <|
+      scoresOnRange_append (start := 828) (a := 12) (b := 48) mostafaFourCoreSlice828 <|
+      scoresOnRange_append (start := 840) (a := 12) (b := 36) mostafaFourCoreSlice840 <|
+      scoresOnRange_append (start := 852) (a := 12) (b := 24) mostafaFourCoreSlice852 <|
+      scoresOnRange_append (start := 864) (a := 12) (b := 12) mostafaFourCoreSlice864 <|
+      mostafaFourCoreSlice876)

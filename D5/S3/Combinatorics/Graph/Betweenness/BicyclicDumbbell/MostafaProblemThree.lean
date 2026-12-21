@@ -14,6 +14,8 @@ open MostafaPerfectReversal MostafaSpearmanGraph
 
 namespace MostafaFinal
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 /-- Mostafa Problem 3, with the sharp bound attained by the canonical triangle dumbbell. -/
 theorem mostafa_problem_3 :
     ∀ n : ℕ, 10 ≤ n →
@@ -33,6 +35,6 @@ theorem mostafa_problem_3 :
             bound ≤ gamma d b ∧
             (gamma d b = bound ↔ Nonempty (G ≃g D)) ∧
             ((∃ v, G.degree v = 1) → bound < gamma d b) :=
-  mostafa_problem_3_of_tail_scores MostafaFourCore.scores4_tail
+  mostafa_problem_3_of_tail_scores mostafaFourCoreTailScores
 
 end MostafaFinal
