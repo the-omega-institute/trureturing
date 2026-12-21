@@ -123,13 +123,6 @@ private theorem comparisonMatrix_comp {k l : ℕ} (G : SimpleGraph V) (f : V →
   ext u v
   simp [comparisonMatrix]
 
-private theorem comparisonMatrix_labelRank {k : ℕ} (G : SimpleGraph V) (f : V ↪ Fin k) :
-    comparisonMatrix G f = comparisonMatrix G (labelRank f) := by
-  rw [← comparisonMatrix_comp G (labelRank f)
-    ((labelImage f).orderEmbOfFin (card_labelImage f))]
-  exact congrArg (comparisonMatrix G) (funext (fun v => (order_embedding_rank f v).symm))
-
-
 variable [DecidableEq V]
 
 private noncomputable def embeddingEquivInjectiveLabels (k : ℕ) :
