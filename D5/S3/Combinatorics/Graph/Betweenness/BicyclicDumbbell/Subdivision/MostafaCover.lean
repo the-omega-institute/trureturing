@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Subdivision.MostafaBudgets
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Subdivision.MostafaEndpoints
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Subdivision.MostafaTrace
+import D5.S3.Combinatorics.Graph.Betweenness.MostafaSmallGraphs
 import Mathlib.Order.Interval.Finset.Fin
 
 open SimpleGraph Finset MostafaPerfectReversal MostafaUnicyclic MostafaSubdivision
@@ -16,7 +17,7 @@ open scoped BigOperators Sym2
 
 namespace MostafaLeaf
 
-open private iso_score from D5.S3.Combinatorics.Graph.Betweenness.MostafaSmallGraphs
+open MostafaSmallGraphs (iso_score)
 
 /-- The four degree multisets in increasing order on the core labels. -/
 def fixedDegree {k : ℕ} (v : Fin k) : ℕ :=

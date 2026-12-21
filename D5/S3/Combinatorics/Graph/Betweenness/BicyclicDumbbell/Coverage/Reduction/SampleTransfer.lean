@@ -18,10 +18,10 @@ theorem connected_sample : fastCheckCode representative = true := by
   rw [fastCheckCode_eq]
   exact tryMostafaSingleCode
 
-private def serial {k m : ℕ} (c : Code k m) :=
+def serial {k m : ℕ} (c : Code k m) :=
   (List.ofFn (fun i => (c.left i).val), List.ofFn (fun i => (c.right i).val), List.ofFn c.extra)
 
-private theorem serial_injective {k m : ℕ} : Function.Injective (@serial k m) := by
+theorem serial_injective {k m : ℕ} : Function.Injective (@serial k m) := by
   rintro ⟨l,r,x⟩ ⟨l',r',x'⟩ h
   have hl : (List.ofFn fun i => (l i).val) = List.ofFn fun i => (l' i).val := congrArg Prod.fst h
   have hr : (List.ofFn fun i => (r i).val) = List.ofFn fun i => (r' i).val := congrArg (fun p => p.2.1) h

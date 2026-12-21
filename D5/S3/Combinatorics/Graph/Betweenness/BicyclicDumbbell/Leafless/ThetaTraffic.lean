@@ -11,13 +11,11 @@ import D5.S3.Combinatorics.Graph.Betweenness.MostafaEdgeTraffic
 open SimpleGraph Finset MostafaGeometry
 open scoped BigOperators Sym2
 
-open private firstEdgeTraffic firstEdgeFraction firstEdgeTraffic_eq_sum_univ edgeFraction
-  edgeFraction_le_pathFraction edgeBetweenness unorderedPairs unorderedVertexFraction
-  unorderedEdgeFraction edgeBetweenness_eq_sum_away_add_firstEdgeTraffic
+open MostafaSpearmanGraph (firstEdgeTraffic edgeFraction edgeFraction_le_pathFraction
+  unorderedPairs unorderedVertexFraction unorderedEdgeFraction
+  edgeBetweenness_eq_sum_away_add_firstEdgeTraffic
   edgeBetweenness_eq_betweenness_add_firstEdgeTraffic_of_degree_two
-  firstEdgeTraffic_sub_le_betweenness_sub_of_degree_two
-  chainForwardTraffic chainForwardTraffic_monotoneOn_of_bypass
-  from D5.S3.Combinatorics.Graph.Betweenness.MostafaEdgeTraffic
+  firstEdgeTraffic_sub_le_betweenness_sub_of_degree_two)
 
 namespace MostafaTheta
 
@@ -25,7 +23,7 @@ noncomputable section
 
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- The published native first-edge traffic, with a public name. -/
+/-- Native first-edge traffic in the theta graph. -/
 abbrev traffic := firstEdgeTraffic G
 
 private theorem edgeFraction_lt_pathFraction {x y s t : V} {p : G.Walk s t}

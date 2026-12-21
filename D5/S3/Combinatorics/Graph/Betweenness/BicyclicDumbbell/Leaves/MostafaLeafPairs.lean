@@ -109,7 +109,7 @@ private theorem card_comparison_degree_ordered (d : V → ℕ) (b : V → ℚ)
     · exact ⟨p.swap, (hmem p.swap).mpr ⟨hd, by rwa [comparison_swap]⟩,
         (vertexOrdered_swap p).trans (vertexOrdered_eq p hv.le)⟩
 
-private theorem concordant_degree_ordered (d : V → ℕ) (b : V → ℚ) :
+theorem concordant_degree_ordered (d : V → ℕ) (b : V → ℚ) :
     concordant d b =
       (univ.filter fun p : V × V => d p.1 < d p.2 ∧ b p.1 < b p.2).card := by
   unfold concordant

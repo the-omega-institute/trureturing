@@ -11,7 +11,6 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.SparseRema
 namespace MostafaGeodesicWitness
 
 open MostafaSparseGeodesics
-open private nextRow rows count firstHit from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.MostafaSparseGeodesics
 
 def distancesRowValid {n : ℕ} (adj : Vector (List (Fin n)) n) (root : Fin n)
     (row : Vector (ℕ × ℕ) n) : Prop :=

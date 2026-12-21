@@ -13,8 +13,6 @@ open MostafaLeaf MostafaSubdivision
 
 namespace MostafaLeaf
 
-open private serial serial_injective from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.SampleTransfer
-
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 1500000 in
 theorem residualThree_head : (residualCoreCover 3).head? = some representative := by

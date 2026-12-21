@@ -63,8 +63,6 @@ def BlockShape.rawTrace {a : Fin m → Endpoints k} (s : BlockShape a) (xs : Lis
     (rawExtra xs i == 1 && !s.loops.contains i &&
       s.parallels.any (fun (j,l) => l == i && rawExtra xs j == 0))
 
-open private bareParallel from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.MostafaTriangle
-
 theorem BlockShape.rawTrace_sound {a : Fin m → Endpoints k} (s : BlockShape a)
     (x : Fin m → ℕ) (i : Fin m) (h : s.rawTrace (List.ofFn x) i = true) :
     triangleTrace (blockCode a x) i = true := by

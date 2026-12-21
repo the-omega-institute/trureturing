@@ -12,9 +12,8 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Leafless.Scores
 open SimpleGraph Finset MostafaGeometry
 open scoped BigOperators Sym2
 
-open private firstEdgeTraffic firstEdgeFraction firstEdgeTraffic_eq_sum_univ
-  chainForwardTraffic chainForwardTraffic_monotoneOn_of_bypass
-  from D5.S3.Combinatorics.Graph.Betweenness.MostafaEdgeTraffic
+open MostafaSpearmanGraph (firstEdgeTraffic firstEdgeFraction firstEdgeTraffic_eq_sum_univ
+  chainForwardTraffic chainForwardTraffic_monotoneOn_of_bypass)
 
 namespace MostafaTheta
 

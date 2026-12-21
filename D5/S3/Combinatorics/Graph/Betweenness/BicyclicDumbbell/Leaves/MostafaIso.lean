@@ -13,8 +13,7 @@ open SimpleGraph Finset MostafaPerfectReversal
 
 namespace MostafaLeaf
 
-open private iso_score from D5.S3.Combinatorics.Graph.Betweenness.MostafaSmallGraphs
-open private concordant_degree_ordered from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Leaves.MostafaLeafPairs
+open MostafaSmallGraphs (iso_score)
 
 noncomputable section
 

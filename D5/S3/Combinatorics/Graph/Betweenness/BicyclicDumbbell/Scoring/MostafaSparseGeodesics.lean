@@ -18,7 +18,7 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 
 set_option linter.unusedSectionVars false
 
-private abbrev Index (V : Type*) [Fintype V] := Fin (Fintype.card V)
+abbrev Index (V : Type*) [Fintype V] := Fin (Fintype.card V)
 
 def vertexVector (V : Type*) [Fintype V] [LinearOrder V] : Vector V (Fintype.card V) :=
   let vs := (Finset.univ : Finset V).sort (· ≤ ·)
@@ -33,7 +33,7 @@ private theorem vertexAt_index (v : V) :
   rw [List.getElem_toArray]
   apply List.getElem_idxOf
 
-private theorem index_vertexAt (i : Index V) :
+theorem index_vertexAt (i : Index V) :
     MostafaFastGeodesics.vertexIndex ((vertexVector V).get i) = i := by
   apply Fin.ext
   change ((Finset.univ : Finset V).sort (· ≤ ·)).idxOf
@@ -41,7 +41,7 @@ private theorem index_vertexAt (i : Index V) :
   rw [List.getElem_toArray]
   apply (Finset.sort_nodup _ _).idxOf_getElem
 
-private def vertexEquiv : Index V ≃ V where
+def vertexEquiv : Index V ≃ V where
   toFun := (vertexVector V).get
   invFun := MostafaFastGeodesics.vertexIndex
   left_inv := index_vertexAt
@@ -61,22 +61,22 @@ theorem indexedPredecessors_get (j : Fin (Fintype.card V)) :
       (fun k => decide (G.Adj ((vertexVector V).get k) ((vertexVector V).get j))) := by
   simp only [indexedPredecessors, predecessorsFor, Vector.get_ofFn]
 
-private abbrev Row (n : ℕ) := Vector ℕ n
+abbrev Row (n : ℕ) := Vector ℕ n
 
-private def nextRow {n : ℕ} (adjacent : Vector (List (Fin n)) n) (row : Row n) : Row n :=
+def nextRow {n : ℕ} (adjacent : Vector (List (Fin n)) n) (row : Row n) : Row n :=
   Vector.ofFn fun j => ((adjacent.get j).map row.get).sum
 
-private def rows {n : ℕ} (adjacent : Vector (List (Fin n)) n) (i : Fin n) :
+def rows {n : ℕ} (adjacent : Vector (List (Fin n)) n) (i : Fin n) :
     List (Row n) :=
   let start := Vector.ofFn fun j : Fin n => if i = j then 1 else 0
   (List.replicate n ()).scanl (fun row _ => nextRow adjacent row) start
 
-private def count {n : ℕ} (ls : List (Row n)) (j : Fin n) (d : ℕ) : ℕ :=
+def count {n : ℕ} (ls : List (Row n)) (j : Fin n) (d : ℕ) : ℕ :=
   match ls[d]? with
   | none => 0
   | some row => row.get j
 
-private def firstHit {n : ℕ} (ls : List (Row n)) (j : Fin n) : Option (ℕ × ℕ) :=
+def firstHit {n : ℕ} (ls : List (Row n)) (j : Fin n) : Option (ℕ × ℕ) :=
   ((List.range n).find? fun d => decide (0 < count ls j d)).map
     fun d => (d, count ls j d)
 

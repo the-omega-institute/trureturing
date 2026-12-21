@@ -36,8 +36,6 @@ theorem EndpointMove.lengthCompatible {k m : ℕ} {a b : Fin m → Endpoints k}
   ⟨fun i hi => hx.1 (p i) ((h.loop_iff i).mp hi), fun i j hij he =>
     hx.2 (p i) (p j) (h.order i j hij he) ((h.parallel_iff i j).mp he)⟩
 
-open private bareParallel from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.MostafaTriangle
-
 theorem triangleTrace_blockCode {k m : ℕ} {a : Fin m → Endpoints k}
     {x : Fin m → ℕ} {i : Fin m} :
     triangleTrace (blockCode a x) i = true ↔

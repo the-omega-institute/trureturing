@@ -13,8 +13,6 @@ open scoped BigOperators Sym2
 
 namespace MostafaLeaf
 
-open private count_core from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Subdivision.MostafaBudgets
-
 private theorem zero_of_degree_two_triangle {V : Type*} [Fintype V] [LinearOrder V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hG : G.Connected)
     {v a b : V} (hd : G.degree v = 2)
@@ -83,7 +81,7 @@ private theorem edgeList_two {k m : ℕ} (c : Code k m) (i : Fin m) (h : c.extra
   rw [hxs]
   rfl
 
-private def bareParallel {k m : ℕ} (c : Code k m) (i : Fin m) : Bool :=
+def bareParallel {k m : ℕ} (c : Code k m) (i : Fin m) : Bool :=
   (List.finRange m).any fun j =>
     c.extra j == 0 && c.left j == c.left i && c.right j == c.right i
 

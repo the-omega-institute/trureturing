@@ -120,7 +120,7 @@ def vertexIndex (v : V) : Fin (Fintype.card V) :=
   ⟨(vertices V).idxOf v, vertices_length (V := V) ▸
     List.idxOf_lt_length_of_mem (mem_vertices v)⟩
 
-private def vertexAt (i : Fin (Fintype.card V)) : V :=
+def vertexAt (i : Fin (Fintype.card V)) : V :=
   (vertices V)[i.val]'((vertices_length (V := V)).symm ▸ i.isLt)
 
 private theorem vertexAt_index (v : V) : vertexAt (vertexIndex v) = v :=
@@ -212,7 +212,7 @@ theorem lookup_geodesicTable (s t : V) :
         (fun d => (d, (G.finsetWalkLength d s t).card)) := by
   simpa [geodesicTable] using firstHit_eq G s t
 
-private def fraction (a : Table V (Option (ℕ × ℕ))) (x s t : V) : ℚ :=
+def fraction (a : Table V (Option (ℕ × ℕ))) (x s t : V) : ℚ :=
   match lookup a s t, lookup a s x, lookup a x t with
   | some (d, c), some (e, p), some (f, q) =>
       if e + f = d then ((p * q : ℕ) : ℚ) / c else 0

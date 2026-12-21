@@ -45,7 +45,7 @@ theorem code_card {k m : ℕ} (c : Code k m) :
     Fintype.card c.Vertex = k + ∑ i, c.extra i := by
   simp [Code.Vertex, Fintype.card_sigma]
 
-private theorem count_core {k m : ℕ} (c : Code k m) (P : ℕ → Prop)
+theorem count_core {k m : ℕ} (c : Code k m) (P : ℕ → Prop)
     [DecidablePred P] (hP : ¬ P 2)
     (hint : ∀ i (j : Fin (c.extra i)), c.graph.degree (Sum.inr ⟨i,j⟩) = 2) :
     (univ.filter fun v : c.Vertex => P (c.graph.degree v)).card =

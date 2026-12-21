@@ -78,8 +78,6 @@ theorem sparseRemainingCoreCheck_iff :
       4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c := by
   rw [sparseRemainingCoreCheck_eq, remainingCoreCheck_iff]
 
-open private serial serial_injective from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Reduction.SampleTransfer
-
 def residualSlice (k start count : ℕ) : List (Code k (k+1)) :=
   ((remainingCodes k).drop start).take count
 

@@ -16,8 +16,8 @@ namespace MostafaIndexedMargin
 section
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
-open private vertexEquiv index_vertexAt from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.MostafaSparseGeodesics
-open private vertexAt fraction from D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.MostafaFastGeodesics
+open MostafaSparseGeodesics (vertexEquiv index_vertexAt)
+open MostafaFastGeodesics (vertexAt fraction)
 
 local notation "I" => Fin (Fintype.card V)
 local notation "vertices" => MostafaSparseGeodesics.vertexVector
