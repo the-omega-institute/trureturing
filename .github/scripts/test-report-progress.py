@@ -664,6 +664,17 @@ class ProgressTest(unittest.TestCase):
                 self.assertEqual(upload.call_count, len(full))
                 self.assertEqual(pack.call_count, len(full) * 16)
 
+    def test_unit_writes_keep_the_pending_tail_when_python_can_skip_a_non_string(self):
+        helpers = progress.report_units
+        units = {i: {"members": ["A"]} for i in range(31)}
+        units[31] = {"members": [1]}
+        units[32] = {"members": ["A"]}
+        with (patch.dict(helpers.os.environ, TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
+              patch("restore_report_progress._archive_checks") as reader):
+            reader.return_value.return_value = dict(batches=[list(range(16))], error_at=31)
+            self.assertEqual(list(helpers._write_batches(units, {"A"}, set())),
+                             [tuple(range(16)), (*range(16, 31), 32)])
+
     def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
         helpers = progress.report_units
         targets = self.targets

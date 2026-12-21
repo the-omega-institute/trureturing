@@ -216,12 +216,14 @@ def write_entry(root, bridge, operation, identity, source, path, sha, size, dire
 
 
 def _write_batches(units, available, prepared_facts):
-    def complete(unit):
-        return set(unit["members"]) <= available and unit.get("facts", {}).keys() <= prepared_facts
+    def legacy(keys):
+        complete = (key for key in keys if set(units[key]["members"]) <= available
+                    and units[key].get("facts", {}).keys() <= prepared_facts)
+        return batched(complete, 16)
 
     runtime = os.environ.get("TRURETURING_REPORT_UNIT_WRITES")
     if not runtime:
-        yield from batched((key for key, unit in units.items() if complete(unit)), 16)
+        yield from legacy(units)
         return
 
     from restore_report_progress import _archive_checks
@@ -241,9 +243,12 @@ def _write_batches(units, available, prepared_facts):
     for batch in batches:
         yield tuple(keys[i] for i in batch)
     if isinstance(result, dict):
-        # Reproduce the original exception only after delivering all full batches.
-        complete(units[keys[result["error_at"]]])
-        raise ValueError("invalid report unit write inputs")
+        # Rust only accepts string names. Replay the uncommitted tail so Python
+        # can skip a non-string name or raise at the same row as the old writer.
+        start = batches[-1][-1] + 1 if batches else 0
+        if not start <= result["error_at"] < len(keys):
+            raise ValueError("invalid report unit write plan")
+        yield from legacy(keys[start:])
 
 
 def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset()):
