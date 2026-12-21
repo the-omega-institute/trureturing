@@ -4,6 +4,8 @@
 
 Nearest activity interval partitions of the same constant-total family give equal integer polynomials.
 
+Tóthmérész's journal Theorem 15 compares activity polynomials through a Crapo partition. Theorem 32 and Corollary 33 apply that comparison to emerald embedding activities. Here the series comparison takes two nearest activity partitions of the same finite family as inputs. For the violet current-edge order in Conjecture 55 (arXiv v2 Conjecture 5.2), the required geometric input is the partition determined by the violet Jaeger tours.
+
 **Theorem 1.1 (The one-coordinate series).**
 
 Lean statement: `D5/S3/Combinatorics/TothmereszActivitySeries.tsum_coordinate`

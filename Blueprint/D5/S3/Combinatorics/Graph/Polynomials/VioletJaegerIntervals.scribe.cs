@@ -107,7 +107,10 @@ internal sealed class VioletJaegerIntervalsDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("For every finite connected ribbon incidence graph with distinct endpoint pairs, every base dart and every fixed emerald order, the violet first-incidence activity polynomial equals the fixed-order hypertree Tutte polynomial over the integers. The variables count internal and external activity, with the factor X + Y − 1 when both occur at one label.")),
                     Paragraph(Text("Both order assignments partition the integer lattice into intervals whose centers minimize Manhattan distance. The centers have equal coordinate total, the number of violet vertices minus one. The nearest-interval polynomial theorem therefore identifies the two polynomials.")),
-                    Paragraph(Text("The violet order reads the emerald endpoint of the current incidence at either dart. [Tóthmérész, arXiv v2, Conjecture 5.2](https://arxiv.org/html/2310.20639v2#S5)"))),
-                DescribeRole.Theorem)),
+                    Paragraph(Text("The violet order reads the emerald endpoint of the current incidence at either dart. [Tóthmérész, arXiv v2, Conjecture 5.2](https://arxiv.org/html/2310.20639v2#S5.Thmthm2)"))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("tothmeresz-2026-violet-jaeger-tutte"),
+                    ResolutionKind.Proved))),
         []));
 }
