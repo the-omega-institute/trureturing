@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable
    generality: G
-   mirror-B: none(waiver:initial-bounded-probe)
+   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -11,10 +11,11 @@ module
 public import D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Preimage
 public import Mathlib.Data.Finset.Prod
-public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Order.Fin.Basic
 
@@ -94,9 +95,9 @@ private theorem different_distance {i j : I} (h : i ≠ j) (z : V i) (x : V j) :
     adjDistance (rootedProduct G H r) ⟨i, z⟩ ⟨j, x⟩ =
       externalDistance (r i) (edge G i j (rootType (r j) x)) z := by
   have hn : (⟨i, z⟩ : Σ l, V l) ≠ ⟨j, x⟩ := fun he => h (congrArg Sigma.fst he)
-  simp only [adjDistance, hn, if_false, externalDistance, edge, rootType,
+  simp only [adjDistance, hn, ite_false, externalDistance, edge, rootType,
     Bool.and_eq_true, decide_eq_true_eq, different_adj G H r h]
-  simp only [and_assoc, and_left_comm, and_comm]
+  simp only [and_assoc, and_comm]
 
 private theorem distance_ne_two {W : Type*} [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (z x : W) :
@@ -291,18 +292,39 @@ def Compatible {k : ℕ} (a b : ℕ) (A : I → Row k) : Prop :=
   (∀ i τ, b ≤ ((A i).external τ false).val + neighboringRoots G A i τ)
 
 /-- A row cost is infinite when no set realizes the complete row. -/
-noncomputable def rowCost {W : Type*} [Fintype W] [DecidableEq W] (J : SimpleGraph W) [DecidableRel J.Adj]
+def rowCost {W : Type*} [Fintype W] [DecidableEq W] (J : SimpleGraph W) [DecidableRel J.Adj]
     (root : W) {k : ℕ} (q : Row k) : ℕ∞ :=
-  (Finset.univ.powerset.filter fun S => signature J root k S = q).inf
-    fun S => (S.card : ℕ∞)
+  ((Finset.univ.powerset.filter fun S => signature J root k S = q).image Finset.card).min
 
 private theorem rowCost_le_iff {W : Type*} [Fintype W] [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} (q : Row k) (B : ℕ) :
     rowCost J root q ≤ (B : ℕ∞) ↔
       ∃ S, signature J root k S = q ∧ S.card ≤ B := by
-  rw [rowCost, Finset.inf_le_iff (by simp : (B : ℕ∞) < ⊤)]
+  change Finset.min _ ≤ (B : WithTop ℕ) ↔ _
+  rw [Finset.min_eq_inf_coe, Finset.inf_le_iff (by simp : (B : WithTop ℕ) < ⊤)]
   simp
 
+
+private theorem rowCost_attained {W : Type*} [Fintype W] [DecidableEq W]
+    (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} (q : Row k)
+    (h : rowCost J root q ≠ ⊤) :
+    ∃ S, signature J root k S = q ∧ (S.card : ℕ∞) = rowCost J root q := by
+  obtain ⟨S, hS, hc⟩ :=
+    (rowCost_le_iff J root q (rowCost J root q).toNat).mp (by rw [ENat.natCast_toNat h])
+  refine ⟨S, hS, le_antisymm ?_ ((rowCost_le_iff J root q S.card).mpr ⟨S, hS, le_rfl⟩)⟩
+  rw [← ENat.natCast_toNat h]
+  exact_mod_cast hc
+
+/-- Enumerate the realized row codes of one factor. Unlisted codes have
+infinite cost and can be skipped by the optimizer. -/
+def factorRows {W : Type*} [Fintype W] [DecidableEq W]
+    (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) (k : ℕ) : Finset (Row k) :=
+  Finset.univ.powerset.image (signature J root k)
+
+private theorem mem_factorRows {W : Type*} [Fintype W] [DecidableEq W]
+    (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} {q : Row k} :
+    q ∈ factorRows J root k ↔ ∃ S, signature J root k S = q := by
+  simp [factorRows]
 
 private def profiles (k : ℕ) (A : ∀ i, Finset (V i)) : I → Row k :=
   fun i => signature (H i) (r i) k (A i)
@@ -374,7 +396,7 @@ private theorem closed_count (A : ∀ i, Finset (V i)) (k : ℕ) (i : I) (x : V 
   change ∑ j, f j = _
   rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ i)]
   have hi : f i = localExternal (H i) (r i) (A i) x false := by
-    simp only [f, localExternal, externalDistance, Bool.and_false, Bool.false_eq_true, if_false,
+    simp only [f, localExternal, externalDistance, Bool.and_false, Bool.false_eq_true, ite_false,
       distance_ne_two, same_adj, Sigma.mk.injEq, heq_eq_eq, true_and]
   rw [hi]
   congr 1
@@ -541,18 +563,74 @@ theorem budget_iff (k a b B : ℕ) (ha : a ≤ k) (hb : b ≤ k) :
   · rintro ⟨Q, hQ, hB⟩
     have hfin (i : I) : rowCost (H i) (r i) (Q i) ≠ ⊤ :=
       (ENat.sum_lt_top.mp (hB.trans_lt (by simp))) i (Finset.mem_univ _) |>.ne
-    have hcost (i : I) : ∃ T, signature (H i) (r i) k T = Q i ∧
-        T.card ≤ (rowCost (H i) (r i) (Q i)).toNat :=
-      (rowCost_le_iff (H i) (r i) _ _).mp (by rw [ENat.natCast_toNat (hfin i)])
-    choose A hsig hcard using hcost
+    choose A hsig hcard using fun i => rowCost_attained (H i) (r i) (Q i) (hfin i)
     have hprofiles : profiles H r k A = Q := funext hsig
     refine ⟨assemble A, (feasible_iff_compatible G H r A ha hb).mpr (hprofiles ▸ hQ), ?_⟩
-    have hle : ((assemble A).card : ℕ∞) ≤ (B : ℕ∞) := calc
-      _ = ∑ i, ((A i).card : ℕ∞) := by rw [card_assemble, Nat.cast_sum]
-      _ ≤ ∑ i, rowCost (H i) (r i) (Q i) := Finset.sum_le_sum fun i _ => by
-        rw [← ENat.natCast_toNat (hfin i)]
-        exact_mod_cast hcard i
-      _ ≤ _ := hB
+    have hle : ((assemble A).card : ℕ∞) ≤ (B : ℕ∞) := by
+      rw [card_assemble, Nat.cast_sum]
+      simpa only [hcard] using hB
     exact_mod_cast hle
+
+instance compatibleDecidable {k : ℕ} (a b : ℕ) (Q : I → Row k) :
+    Decidable (Compatible G a b Q) := by
+  unfold Compatible
+  infer_instance
+
+/-- Optimize using only the base graph, the available rows and their costs. -/
+def optimize {k : ℕ} (a b : ℕ) (rows : I → Finset (Row k)) (cost : I → Row k → ℕ∞) : ℕ∞ :=
+  Finset.inf (α := WithTop ℕ)
+    ((Fintype.piFinset rows).filter fun Q => Compatible G a b Q)
+    fun Q => ∑ i, (show WithTop ℕ from cost i (Q i))
+
+/-- The finite table program, with infinity for an infeasible entry. -/
+def tableEntry (k a b : ℕ) : ℕ∞ :=
+  optimize G a b (fun i => factorRows (H i) (r i) k) (fun i => rowCost (H i) (r i))
+
+private theorem tableEntry_le_iff (k a b B : ℕ) :
+    tableEntry G H r k a b ≤ (B : ℕ∞) ↔
+      ∃ Q : I → Row k, Compatible G a b Q ∧ (∑ i, rowCost (H i) (r i) (Q i)) ≤ (B : ℕ∞) := by
+  change Finset.inf (α := WithTop ℕ) _ _ ≤ (B : WithTop ℕ) ↔ _
+  rw [Finset.inf_le_iff (by simp : (B : WithTop ℕ) < ⊤)]
+  constructor
+  · rintro ⟨Q, hQ, hQB⟩
+    exact ⟨Q, (Finset.mem_filter.mp hQ).2, hQB⟩
+  · rintro ⟨Q, hQ, hQB⟩
+    refine ⟨Q, Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i => ?_, hQ⟩, hQB⟩
+    have hi := (ENat.sum_lt_top.mp (hQB.trans_lt (by simp))) i (Finset.mem_univ i)
+    obtain ⟨S, hS, _⟩ := rowCost_attained (H i) (r i) (Q i) hi.ne
+    exact (mem_factorRows (H i) (r i)).mpr ⟨S, hS⟩
+
+/-- The minimum in Definition 3.1, completed by infinity. -/
+noncomputable def adjacencyEntry {W : Type*} [DecidableEq W] (J : SimpleGraph W)
+    [DecidableRel J.Adj] (k a b : ℕ) : ℕ∞ :=
+  ⨅ S : {S : Finset W // Feasible J k a b S}, (S.val.card : ℕ∞)
+
+private theorem adjacencyEntry_le_iff {W : Type*} [DecidableEq W] (J : SimpleGraph W)
+    [DecidableRel J.Adj] (k a b B : ℕ) :
+    adjacencyEntry J k a b ≤ (B : ℕ∞) ↔ ∃ S, Feasible J k a b S ∧ S.card ≤ B := by
+  constructor
+  · intro h
+    by_contra! hn
+    have hl : ((B + 1 : ℕ) : ℕ∞) ≤ adjacencyEntry J k a b := by
+      refine le_iInf fun S => ?_
+      exact_mod_cast (hn S.val S.property)
+    have hc : ((B + 1 : ℕ) : ℕ∞) ≤ (B : ℕ∞) := hl.trans h
+    exact (Nat.not_succ_le_self B) (by exact_mod_cast hc)
+  · rintro ⟨S, hs, h⟩
+    have hl : adjacencyEntry J k a b ≤ (S.card : ℕ∞) :=
+      iInf_le (fun T : {T : Finset W // Feasible J k a b T} => (T.val.card : ℕ∞)) ⟨S, hs⟩
+    exact hl.trans (by exact_mod_cast h)
+
+/-- Every entry, including infeasibility, is the optimum of the finite
+base-graph program with the rooted-factor row costs. -/
+theorem adjacencyEntry_eq_tableEntry (k a b : ℕ) (ha : a ≤ k) (hb : b ≤ k) :
+    adjacencyEntry (rootedProduct G H r) k a b = tableEntry G H r k a b := by
+  apply eq_of_forall_ge_iff
+  intro B
+  induction B using ENat.recTopCoe with
+  | top => simp
+  | coe n =>
+    rw [adjacencyEntry_le_iff, tableEntry_le_iff]
+    exact budget_iff G H r k a b n ha hb
 
 end D5.S3.Combinatorics.Graph.Distances.RootedProductAdjacencyTable
