@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:proof-only)
    anchors: []
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.E4_small; instance=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.card_le_seven_of_generator; result=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.E4_small
    digest: Finite mask bounds and tight-pair witnesses determine the feasible domain and budgets five and six. -/
@@ -85,11 +85,11 @@ theorem small_budget_upper [Fintype V] [Nonempty V] {s : ℕ} (hs : s ≤ 6)
     adim (joinOne H) 4 - adim H 4 ≤ ((s - 4 : ℕ) : ℕ∞) := by
   obtain ⟨T, hT⟩ := hf
   obtain ⟨S, hS, hdim⟩ := exists_basis H ⟨T.eraseNone, generator_of_join H hT⟩
-  obtain ⟨U, _, hjoin⟩ := exists_basis (joinOne H) hf
-  have hmin := basis_card_at_least_five H hS hf
+  obtain ⟨U, _, hjoin⟩ := exists_basis (joinOne H) ⟨T, hT⟩
+  have hmin := basis_card_at_least_five H hS ⟨T, hT⟩
   rw [hdim] at hb
   have hmax := ENat.natCast_le_natCast.mp hb
-  have hfull := adim_le_card (joinOne H) (join_full H hf)
+  have hfull := adim_le_card (joinOne H) (join_full H ⟨T, hT⟩)
   rw [hjoin, Finset.card_univ, Fintype.card_option] at hfull
   have horder := ENat.natCast_le_natCast.mp hfull
   rw [hjoin, hdim, ← ENat.natCast_sub]
@@ -103,20 +103,22 @@ theorem small_budget_upper [Fintype V] [Nonempty V] {s : ℕ} (hs : s ≤ 6)
 
 end Bounds
 
-private def rowAdj {n : ℕ} (rows : Fin n → ℕ) (i j : Fin n) : Prop :=
+/-- Read an adjacency bit from the row at vertex `i`. -/
+def rowAdj {n : ℕ} (rows : Fin n → ℕ) (i j : Fin n) : Prop :=
   (rows i).testBit j = true
 
-private instance {n : ℕ} (rows : Fin n → ℕ) : DecidableRel (rowAdj rows) := fun i j =>
+instance {n : ℕ} (rows : Fin n → ℕ) : DecidableRel (rowAdj rows) := fun i j =>
   inferInstanceAs (Decidable ((rows i).testBit j = true))
 
-private def graphOfRows {n : ℕ} (rows : Fin n → ℕ)
+/-- Form a simple graph from symmetric, zero-diagonal adjacency rows. -/
+def graphOfRows {n : ℕ} (rows : Fin n → ℕ)
     (hs : ∀ i j, rowAdj rows i j → rowAdj rows j i) (hd : ∀ i, ¬ rowAdj rows i i) :
     SimpleGraph (Fin n) where
   Adj := rowAdj rows
   symm := ⟨hs⟩
   loopless := ⟨hd⟩
 
-private instance {n : ℕ} (rows : Fin n → ℕ)
+instance {n : ℕ} (rows : Fin n → ℕ)
     (hs : ∀ i j, rowAdj rows i j → rowAdj rows j i) (hd : ∀ i, ¬ rowAdj rows i i) :
     DecidableRel (graphOfRows rows hs hd).Adj := fun i j =>
   inferInstanceAs (Decidable (rowAdj rows i j))
@@ -149,17 +151,18 @@ private theorem adim_of_tight_cover {V : Type*} [Fintype V] [DecidableEq V]
 
 private def first (n k : ℕ) : Finset (Fin n) := Finset.univ.filter fun i => i.val < k
 
-private def witnessFiveRows (i : Fin 5) : ℕ := #[12, 24, 17, 3, 6][i.val]
-private def witnessSixRows (i : Fin 7) : ℕ := #[88, 104, 112, 51, 45, 30, 7][i.val]
-private def witnessSevenRows (i : Fin 9) : ℕ := #[304, 208, 480, 384, 387, 133, 262, 318, 221][i.val]
+def witnessFive : SimpleGraph (Fin 5) :=
+  graphOfRows (fun i => #[12, 24, 17, 3, 6][i.val]) (by decide) (by decide)
 
-def witnessFive : SimpleGraph (Fin 5) := graphOfRows witnessFiveRows (by decide) (by decide)
-def witnessSix : SimpleGraph (Fin 7) := graphOfRows witnessSixRows (by decide) (by decide)
-def witnessSeven : SimpleGraph (Fin 9) := graphOfRows witnessSevenRows (by decide) (by decide)
+def witnessSix : SimpleGraph (Fin 7) :=
+  graphOfRows (fun i => #[88, 104, 112, 51, 45, 30, 7][i.val]) (by decide) (by decide)
 
-instance : DecidableRel witnessFive.Adj := inferInstanceAs (DecidableRel (rowAdj witnessFiveRows))
-instance : DecidableRel witnessSix.Adj := inferInstanceAs (DecidableRel (rowAdj witnessSixRows))
-instance : DecidableRel witnessSeven.Adj := inferInstanceAs (DecidableRel (rowAdj witnessSevenRows))
+def witnessSeven : SimpleGraph (Fin 9) :=
+  graphOfRows (fun i => #[304, 208, 480, 384, 387, 133, 262, 318, 221][i.val]) (by decide) (by decide)
+
+instance : DecidableRel witnessFive.Adj := by unfold witnessFive; infer_instance
+instance : DecidableRel witnessSix.Adj := by unfold witnessSix; infer_instance
+instance : DecidableRel witnessSeven.Adj := by unfold witnessSeven; infer_instance
 
 /-- Coverage only needs the selected tight pairs. -/
 private def tightCover {V : Type*} [Fintype V] [DecidableEq V]
@@ -223,7 +226,7 @@ theorem three_mem_excessValues_seven : (3 : ℕ∞) ∈ ExcessValues 7 := by
 theorem excessValues_nonempty_iff {s : ℕ} : (ExcessValues s).Nonempty ↔ 5 ≤ s := by
   constructor
   · rintro ⟨_, V, _, _, _, H, _, ⟨T, hT⟩, hb, _⟩
-    letI := Fintype.ofFinite V
+    let := Fintype.ofFinite V
     obtain ⟨S, hS, hdim⟩ := exists_basis H ⟨T.eraseNone, generator_of_join H hT⟩
     rw [hdim] at hb
     exact (basis_card_at_least_five H hS ⟨T, hT⟩).trans (ENat.natCast_le_natCast.mp hb)
@@ -239,7 +242,7 @@ theorem excessValues_isGreatest_small {s : ℕ} (hlo : 5 ≤ s) (hhi : s ≤ 6) 
     · exact one_mem_excessValues le_rfl
     · exact two_mem_excessValues_six
   · rintro _ ⟨V, _, _, _, H, _, hf, hb, rfl⟩
-    letI := Fintype.ofFinite V
+    let := Fintype.ofFinite V
     exact small_budget_upper H hhi hf hb
 
 /-- `E4 5 = 1` and `E4 6 = 2` in the source graph class. -/
@@ -251,7 +254,7 @@ theorem E4_small {s : ℕ} (hlo : 5 ≤ s) (hhi : s ≤ 6) :
 theorem E4_of_ne_seven {s : ℕ} (hlo : 5 ≤ s) (hseven : s ≠ 7) :
     E4 s = ((if s ≤ 6 then s - 4 else 1 + s / 2 : ℕ) : ℕ∞) := by
   by_cases h : s ≤ 6
-  · rw [if_pos h, E4_small hlo h]
-  · rw [if_neg h, E4_uniform (by omega)]
+  · rw [ite_eq_left h, E4_small hlo h]
+  · rw [ite_eq_right h, E4_uniform (by omega)]
 
 end D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension.ExactFour

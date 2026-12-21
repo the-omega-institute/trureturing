@@ -1,9 +1,9 @@
 /- GID: D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourMasks
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourMasks
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:proof-only)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourChecker.generator_excluded_by_check; instance=D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionExactFourSmall.card_le_seven_of_generator
    digest: Basis rows and outside masks characterize exact four-adjacency generators. -/
 
 module
