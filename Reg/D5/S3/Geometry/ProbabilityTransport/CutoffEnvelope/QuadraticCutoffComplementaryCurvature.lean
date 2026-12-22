@@ -47,9 +47,11 @@ private abbrev arena : Arena where
       Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, f x) / t ^ 2)
         (𝓝[>] 0) (𝓝 (1 / 2)) ∧
       (∀ s ∈ Ioo (0 : ℝ) (1 / 4),
+        0 < p s ∧ 0 < q s ∧ p s + q s = s ∧
         (∫ x in (-1 : ℝ)..(-1 + p s), f x) = s ^ 2 / 8 ∧
         (∫ x in (0 : ℝ)..q s, f x) = s ^ 2 / 8 ∧
         (C : Measure ℝ).real (Ico (-1) (-1 + p s) ∪ Ioc (q s) 1) = B ∧
+        DifferentiableAt ℝ H (1 - s) ∧
         HasDerivAt (deriv H) (B / 2 + s * (1 / 4 + s ^ 2 * Real.sin s⁻¹ / 32)) (1 - s)) ∧
       (∀ b ∈ Ico (1 : ℝ) 2, H b = Q b) ∧
       Tendsto (fun s : ℝ => (H (1 - s) - Q (1 - s)) / s ^ 3) (𝓝[>] 0) (𝓝 (1 / 24)) ∧

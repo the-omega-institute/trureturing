@@ -558,7 +558,7 @@ private theorem complementaryCurvatureOfReadouts {f : ℝ → ℝ} (hf : Continu
     let B := ∫ x in (0 : ℝ)..1, f x
     let H := envelope (Icc (-1 : ℝ) 1) (fun x => -x ^ 2) C B
     (C : Measure ℝ).real (Ico (-1) (-1 + p) ∪ Ioc q 1) = B ∧
-      HasDerivAt (deriv H) (B / 2 + (1 + q - p) * s / 4) (1 - s) := by
+      DifferentiableAt ℝ H (1 - s) ∧ HasDerivAt (deriv H) (B / 2 + (1 + q - p) * s / 4) (1 - s) := by
   let C := densityCap hf
   let B := ∫ x in (0 : ℝ)..1, f x
   have hR' : q < 1 := by linarith [hp, hs.2]
@@ -577,7 +577,8 @@ private theorem complementaryCurvatureOfReadouts {f : ℝ → ℝ} (hf : Continu
   have hh : f (-1 + p) * f q / (f (-1 + p) + f q) = s / 4 := by
     rw [hfL, hfR]
     exact complementaryHarmonic (div_pos hs.1 (by norm_num)) hv hw hvw
-  refine ⟨hMass, ?_⟩
+  have hFirst := (derivativeAtTwoTails (densityCap_supp hf) hLeft hOrder hR' hcenter hMass).differentiableAt
+  refine ⟨hMass, hFirst, ?_⟩
   convert hd using 1
   calc
     _ = B / 2 + (q - (-1 + p)) * (s / 4) := by ring
@@ -715,9 +716,11 @@ theorem quadratic_cutoff_complementary_densities_allow_stable_curvature :
       Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, f x) / t ^ 2)
         (𝓝[>] 0) (𝓝 (1 / 2)) ∧
       (∀ s ∈ Ioo (0 : ℝ) (1 / 4),
+        0 < p s ∧ 0 < q s ∧ p s + q s = s ∧
         (∫ x in (-1 : ℝ)..(-1 + p s), f x) = s ^ 2 / 8 ∧
         (∫ x in (0 : ℝ)..q s, f x) = s ^ 2 / 8 ∧
         (C : Measure ℝ).real (Ico (-1) (-1 + p s) ∪ Ioc (q s) 1) = B ∧
+        DifferentiableAt ℝ H (1 - s) ∧
         HasDerivAt (deriv H) (B / 2 + s * (1 / 4 + s ^ 2 * Real.sin s⁻¹ / 32)) (1 - s)) ∧
       (∀ b ∈ Ico (1 : ℝ) 2, H b = Q b) ∧
       Tendsto (fun s : ℝ => (H (1 - s) - Q (1 - s)) / s ^ 3) (𝓝[>] 0) (𝓝 (1 / 24)) ∧
@@ -765,6 +768,7 @@ theorem quadratic_cutoff_complementary_densities_allow_stable_curvature :
   have hCurve s (hs : s ∈ Ioo (0 : ℝ) (1 / 4)) :
       (C : Measure ℝ).real
         (Ico (-1) (-1 + complementaryLeft s) ∪ Ioc (complementaryRight s) 1) = B ∧
+      DifferentiableAt ℝ H (1 - s) ∧
       HasDerivAt (deriv H) (B / 2 + s * (1 / 4 + s ^ 2 * Real.sin s⁻¹ / 32)) (1 - s) := by
     have hs' : s ∈ Ioc (0 : ℝ) (1 / 4) := ⟨hs.1, hs.2.le⟩
     obtain ⟨hL, hR, hsum, hmL', hmR'⟩ := hBoth s hs
@@ -773,14 +777,14 @@ theorem quadratic_cutoff_complementary_densities_allow_stable_curvature :
       (complementarySpeed_lower negOneSixteenth_abs hs')
     have hw := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 4)
       (complementarySpeed_lower oneSixteenth_abs hs')
-    obtain ⟨hb, hd⟩ := complementaryCurvatureOfReadouts hf hn hs hL hR hsum hmL' hmR'
+    obtain ⟨hb, hFirst, hd⟩ := complementaryCurvatureOfReadouts hf hn hs hL hR hsum hmL' hmR'
       hv hw (complementarySpeed_add _ _) hreadL hreadR
-    refine ⟨hb, ?_⟩
+    refine ⟨hb, hFirst, ?_⟩
     convert hd using 1
     unfold complementaryLeft complementaryRight complementaryShift
     ring
   have hCubic := complementaryCubicOfMass hf hn hBoth
-  have hLim := complementaryNormalizedCurvature_limit (fun s hs => (hCurve s hs).2)
+  have hLim := complementaryNormalizedCurvature_limit (fun s hs => (hCurve s hs).2.2)
   have hPhase := complementaryPhase_readings
     (f := f) (fun s hs => (hObs s hs).2.2.1) (fun s hs => (hObs s hs).2.2.2)
   have hNotL : ¬ ∃ l : ℝ, Tendsto (fun t : ℝ => f (-1 + t) / t) (𝓝[>] 0) (𝓝 l) := by
@@ -802,7 +806,7 @@ theorem quadratic_cutoff_complementary_densities_allow_stable_curvature :
   refine ⟨hf, hn, hBudget, hPrim.1, hPrim.2, ?_, hCubic.1, hCubic.2, hLim,
     hPhase, hNotL, hNotR⟩
   intro s hs
-  obtain ⟨_, _, _, hmL', hmR'⟩ := hBoth s hs
-  exact ⟨hmL', hmR', (hCurve s hs).1, (hCurve s hs).2⟩
+  obtain ⟨hp, hq, hsum, hmL', hmR'⟩ := hBoth s hs
+  exact ⟨hp, hq, hsum, hmL', hmR', (hCurve s hs).1, (hCurve s hs).2⟩
 
 end CostTransport.CutoffEnvelope
