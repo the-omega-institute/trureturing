@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCut
 
 The cap density f is continuous and nonnegative. Let C be its measure, B = C((0,1]), and M the first moment on (0,1]. Let H be the envelope for −x² on [−1,1] with budget B and set Q(b) = H(1) + M(b−1) + (B/4)(b²−1). Both incoming primitives divided by distance squared tend to 1/2 as distance decreases to zero.
 
-For 0 < s < 1/4, the left cutoff is L = −1+p(s) and the right cutoff is R = q(s). Since p(s)+q(s) = s, they have L+R = −(1−s). Each moving interval gains or loses exactly s²/8, so [−1,L) and (R,1] together carry budget B. The ordinary second derivative exists there and satisfies H″(1−s) = B/2 + s(1/4 + s² sin(1/s)/32). Thus the normalized excess over B/2 tends to 1/4. H equals Q on [1,2), and (H(1−s)−Q(1−s))/s³ tends to 1/24.
+For 0 < s < 1/4, the left cutoff is L = −1+p(s) and the right cutoff is R = q(s). Both displacements are positive, with p(s)+q(s) = s and L+R = −(1−s). Each moving interval gains or loses exactly s²/8, so [−1,L) and (R,1] together carry budget B. The ordinary second derivative exists there and satisfies H″(1−s) = B/2 + s(1/4 + s² sin(1/s)/32). Thus the normalized excess over B/2 tends to 1/4. H equals Q on [1,2), and (H(1−s)−Q(1−s))/s³ tends to 1/24.
 
 At s = 1/(2π(n+1)) the normalized pair (f(L)/p(s), f(R)/q(s)) tends to (8/9,8/7). At s = 1/(π+2π(n+1)) it tends to (8/7,8/9). Neither density ratio has a limit as its distance decreases to zero.
 
