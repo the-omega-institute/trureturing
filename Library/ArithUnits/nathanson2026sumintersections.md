@@ -5,9 +5,10 @@ year: 2026
 title: Problems and results on intersections of product sets and sumsets in semigroups
 doi: 10.48550/arXiv.2604.04781
 url: https://arxiv.org/abs/2604.04781v3
-claim: In v2, Problem 9 asks for a nontrivial proper product intersection spectrum in every infinite torsion group; Problem 12 asks for affine invariance of integer sum intersection spectra. Problem 10 in v3 (Problem 8 in v2) asks for semigroups with eventual infinite representation fibers and a singleton family of full positive spectra.
+claim: In v2, Problem 9 asks for a nontrivial proper product intersection spectrum in every infinite torsion group; Problem 12 asks for affine invariance of integer sum intersection spectra. Problem 10 in v3 (Problem 8 in v2) asks for semigroups with eventual infinite representation fibers and a singleton family of full positive spectra. Problem 13 in v3 asks whether a finite positive spectrum containing one can fail to occur over the nonnegative integers.
 strata_touched:
   - D5/S3/Arith/Additive/NathansonProblem12AffineInvariance
+  - D5/S3/Arith/Additive/NathansonProblem13FiniteSpectrum
   - D5/S3/Combinatorics/GroupWords/NathansonProblem9
   - D5/S3/Combinatorics/GroupWords/NathansonProblem10
 license: citation-only
@@ -127,3 +128,9 @@ The characterization is `D5/S3/Combinatorics/GroupWords/NathansonProblem10.resul
 The binary-fiber equivalence retains order and repetitions. An infinite binary fiber pads on the left to every length $h\ge2$. Finite inclusion-minimal support families make every positive length preserve intersections along asymptotically strictly decreasing sequences. An infinite uniformly bounded family of inclusion-minimal supports yields a sunflower and strictly decreasing tails whose common intersection fails to represent the target at that length. An infinite binary fiber also guarantees existence of a strictly decreasing sequence. Thus every ASD sequence has spectrum `univ`, and `spectrumFamily S = {univ}` is the singleton family of full spectra.
 
 This result is for arbitrary semigroups and requires no identity or commutativity assumption. The Lean example is the left-zero semigroup on the naturals, with $ab=a$. Every positive product is its first factor, the binary fiber over $0$ is infinite, and the only inclusion-minimal support at every positive length for a target $x$ is $\{x\}$.
+
+## Finite sum intersection spectra over the nonnegative integers — Problem 13
+
+> Problem 13. With respect to the additive abelian semigroup $\mathbb N_0$, is there a finite set $X$ of positive integers with $1\in X$ such that $X\notin H_Q(\mathbb N_0)$?
+
+The answer is no. For every finite $X\subseteq\mathbb N_0$ with $0\notin X$ and $1\in X$, and every infinite index type $Q$, `D5/S3/Arith/Additive/NathansonProblem13FiniteSpectrum.result` constructs a family $A:Q\to\mathcal P(\mathbb N_0)$ with infinite range. The set of positive orders at which the $h$-fold sum of the common intersection equals the intersection of the $h$-fold sumsets is exactly $X$. The definition uses exactly $h$ summands and permits repetitions. [v3, pp. 1–2 and 13](https://arxiv.org/pdf/2604.04781v3#page=13) · [Issue #46405](https://github.com/the-omega-institute/trureturing/issues/46405) · [Problem dossier](../../Problems/nathanson-2026-problem13-finite-spectrum.md)
