@@ -25,4 +25,5 @@ Set f(x) = g(min(|x+1|,|x|)), so f(−1+t) = f(t) throughout 0 < t < 1/2. At 0 <
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCutoffCurvatureCluster.quadratic_cutoff_curvature_cluster_classification`
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/DyadicCurvaturePulseProfile](DyadicCurvaturePulseProfile.md)
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCutoffSmoothness](QuadraticCutoffSmoothness.md)
