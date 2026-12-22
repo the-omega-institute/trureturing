@@ -203,4 +203,154 @@ theorem rowEdge_existsUnique (e : (⊤ : SimpleGraph (Row n)).edgeSet) :
   obtain ⟨t, ht⟩ := hf.surjective e
   exact ⟨t, ht, fun _ hs => hf.injective (hs.trans ht.symm)⟩
 
+/-- Translation by half the finite-row modulus. -/
+def antipode (a : ZMod (2 * n)) : ZMod (2 * n) := a + (n : ZMod (2 * n))
+
+omit [NeZero n] in
+private theorem antipode_involutive : Function.Involutive (antipode (n := n)) := by
+  intro a
+  have h : (n : ZMod (2 * n)) + n = 0 := by
+    rw [← Nat.cast_add, ← two_mul]
+    exact ZMod.natCast_self _
+  simp [antipode, add_assoc, h]
+
+private theorem antipode_ne (a : ZMod (2 * n)) : antipode a ≠ a := by
+  have hn := NeZero.pos n
+  have hval : (n : ZMod (2 * n)).val = n := ZMod.val_natCast_of_lt (by omega)
+  intro h
+  have hz : (n : ZMod (2 * n)) = 0 := add_left_cancel (h.trans (add_zero a).symm)
+  rw [hz, ZMod.val_zero] at hval
+  omega
+
+/-- The finite rows are paired at distance half the modulus, leaving `none` unmatched. -/
+def antipodalMatching (n : ℕ) [NeZero n] : (⊤ : SimpleGraph (Row n)).Subgraph where
+  verts := {x | x ≠ none}
+  Adj
+    | some a, some b => antipode a = b
+    | _, _ => False
+  adj_sub := by
+    rintro (_ | a) (_ | b) h <;> try exact False.elim h
+    exact (top_adj _ _).mpr (fun hab => antipode_ne a (h.trans (Option.some.inj hab).symm))
+  edge_vert := by
+    rintro (_ | a) (_ | b) h <;> try exact False.elim h
+    exact Option.some_ne_none _
+  symm.symm := by
+    rintro (_ | a) (_ | b) h <;> try exact False.elim h
+    exact (congrArg antipode h).symm.trans (antipode_involutive a)
+
+/-- The actual unordered pairs in the matching are the antipodal finite-row pairs. -/
+theorem mem_antipodalMatching_iff (e : Sym2 (Row n)) :
+    e ∈ (antipodalMatching n).edgeSet ↔
+      ∃ a : ZMod (2 * n), e = s(some a, some (antipode a)) := by
+  induction e using Sym2.ind with
+  | h x y =>
+    constructor
+    · cases x <;> cases y <;> intro h <;> try exact False.elim h
+      exact ⟨_, congrArg (fun b => s(some _, some b)) (Eq.symm h)⟩
+    · rintro ⟨a, ha⟩
+      rw [ha]
+      rfl
+
+/-- Each finite row has exactly one neighbor in the matching. The support consists of
+all the rows other than the distinguished row. -/
+theorem antipodalMatching_isMatching : (antipodalMatching n).IsMatching := by
+  intro x hx
+  cases x with
+  | none => exact (hx rfl).elim
+  | some a =>
+    refine ⟨some (antipode a), rfl, ?_⟩
+    rintro (_ | b) h
+    · cases h
+    · exact congrArg some (show b = antipode a from Eq.symm h)
+
+/-- The matching is perfect on the subtype of finite rows. -/
+theorem antipodalMatching_isPerfectMatching :
+    (⊤ : (antipodalMatching n).coe.Subgraph).IsPerfectMatching := by
+  apply Subgraph.isPerfectMatching_iff.mpr
+  intro x
+  obtain ⟨y, hy, hy_unique⟩ := antipodalMatching_isMatching (n := n) x.property
+  refine ⟨⟨y, (antipodalMatching n).edge_vert ((antipodalMatching n).adj_symm hy)⟩, hy, ?_⟩
+  intro z hz
+  exact Subtype.ext (hy_unique z.val hz)
+
+/-- The transition at this position is the selected edge, oriented by the cycle order. -/
+def selectedPosition (n : ℕ) : Fin (2 * n + 1) := ⟨n, by omega⟩
+
+omit [NeZero n] in
+private theorem zigzag_gap (p : ℕ) (hp : 0 < p) (hl : p < 2 * n) :
+    if p % 2 = 0 then zigzag n p + (2 * n - p) = zigzag n (p - 1)
+    else zigzag n (p - 1) + (2 * n - p) = zigzag n p := by
+  unfold zigzag
+  split <;> split <;> omega
+
+private theorem antipode_iff_gap (i : Fin n) {a b d : ℕ}
+    (hd : d < 2 * n) (hab : a + d = b) :
+    antipode ((a : ZMod (2 * n)) + (i.val : ZMod (2 * n))) =
+      (b : ZMod (2 * n)) + (i.val : ZMod (2 * n)) ↔ d = n := by
+  subst b
+  unfold antipode
+  rw [Nat.cast_add, add_right_comm (a : ZMod (2 * n)) _ (n : ZMod (2 * n)),
+    add_right_cancel_iff, add_left_cancel_iff, ZMod.natCast_eq_natCast_iff',
+    Nat.mod_eq_of_lt (show n < 2 * n by have := NeZero.pos n; omega),
+    Nat.mod_eq_of_lt hd, eq_comm]
+
+/-- Exactly the middle transition of each Walecki cycle belongs to the matching. -/
+theorem rowEdge_mem_antipodalMatching_iff (i : Fin n) (p : Fin (2 * n + 1)) :
+    (rowEdge i p).val ∈ (antipodalMatching n).edgeSet ↔ p = selectedPosition n := by
+  have hn := NeZero.pos n
+  have hp := p.isLt
+  change (antipodalMatching n).Adj (rowCycle i p) (rowCycle i (p + 1)) ↔ _
+  have hmid : p = selectedPosition n ↔ p.val = n := Fin.ext_iff
+  rw [hmid]
+  by_cases hz : p.val = 0
+  · have hfirst : rowCycle i p = none := (Fin.ext hz : p = 0) ▸ rowCycle_zero i
+    have hnext : (p + 1).val = 1 := by rw [next_val, hz]; simp [hn]
+    rw [hfirst, rowCycle_at i (p + 1) (by omega)]
+    change False ↔ p.val = n
+    exact ⟨False.elim, fun h => (Nat.ne_of_gt hn) (h.symm.trans hz)⟩
+  by_cases hl : p.val = 2 * n
+  · have hnext : p + 1 = 0 := Fin.ext (by rw [next_val, hl]; simp)
+    rw [hnext, rowCycle_zero, rowCycle_at i p (by omega)]
+    change False ↔ p.val = n
+    exact ⟨False.elim, fun h => (show 2 * n ≠ n by omega) (hl.symm.trans h)⟩
+  have hnext : (p + 1).val = p.val + 1 := by rw [next_val, ite_eq_left (by omega)]
+  rw [rowCycle_at i p (by omega), rowCycle_at i _ (by omega), hnext, Nat.add_sub_cancel]
+  have hgap := zigzag_gap p.val (by omega) (by omega : p.val < 2 * n)
+  have hd : 2 * n - p.val < 2 * n := by omega
+  have he : 2 * n - p.val = n ↔ p.val = n := by omega
+  split at hgap
+  · rw [(antipodalMatching n).adj_comm]
+    exact (antipode_iff_gap i hd hgap).trans he
+  · exact (antipode_iff_gap i hd hgap).trans he
+
+/-- The selected unordered pair of cycle `i` is the translate of `⌊n/2⌋`
+together with its antipode. -/
+theorem selectedRowEdge (i : Fin n) :
+    (rowEdge i (selectedPosition n)).val =
+      s(some ((n / 2 : ℕ) + (i.val : ZMod (2 * n))),
+        some (antipode ((n / 2 : ℕ) + (i.val : ZMod (2 * n))))) := by
+  have hn := NeZero.pos n
+  have hnext : (selectedPosition n + 1).val = n + 1 := by
+    rw [next_val]
+    change (if n < 2 * n then n + 1 else 0) = n + 1
+    rw [ite_eq_left (by omega)]
+  change s(rowCycle i (selectedPosition n), rowCycle i (selectedPosition n + 1)) = _
+  rw [rowCycle_at i (selectedPosition n) (by simpa [selectedPosition] using hn),
+    rowCycle_at i (selectedPosition n + 1) (by omega), hnext, Nat.add_sub_cancel]
+  simp only [selectedPosition]
+  have ha : (↑(n + n / 2) : ZMod (2 * n)) + (i.val : ZMod (2 * n)) =
+      antipode ((↑(n / 2) : ZMod (2 * n)) + (i.val : ZMod (2 * n))) := by
+    simp only [antipode, Nat.cast_add]
+    ac_rfl
+  apply Sym2.eq_iff.mpr
+  by_cases h : n % 2 = 0
+  · have hfirst : zigzag n (n - 1) = n + n / 2 := by unfold zigzag; split <;> omega
+    have hsecond : zigzag n n = n / 2 := by simp [zigzag, h]
+    rw [hfirst, hsecond]
+    exact Or.inr ⟨congrArg some ha, rfl⟩
+  · have hfirst : zigzag n (n - 1) = n / 2 := by unfold zigzag; split <;> omega
+    have hsecond : zigzag n n = n + n / 2 := by unfold zigzag; split <;> omega
+    rw [hfirst, hsecond]
+    exact Or.inl ⟨rfl, congrArg some ha⟩
+
 end Walecki
