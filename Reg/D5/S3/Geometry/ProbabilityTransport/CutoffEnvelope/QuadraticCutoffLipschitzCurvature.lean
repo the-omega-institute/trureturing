@@ -125,7 +125,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize incomingSignature (fun _ _ c => c ^ (-(2 : ℝ)⁻¹)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
