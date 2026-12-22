@@ -5,13 +5,14 @@ year: 2026
 title: The k-metric dimension of joins and lexicographic products of graphs
 doi: 10.48550/arXiv.2612.29991
 url: https://arxiv.org/abs/2612.29991v1
-claim: "Remark 7.4 asks about order eleven for the additive four bound and about upper bounds with slope (k−1)/(k−2) at k = 4 and 5. Section 9.1 asks for the leading constant of the extremal join excess and whether rooted products and other graph operations admit an adjacency table for every k."
+claim: "Remark 7.4 asks about order eleven for the additive four bound and about upper bounds with slope (k−1)/(k−2) at k = 4 and 5. Section 9.1 asks for the leading constant of the extremal join excess and whether rooted products, splices and other graph operations admit an adjacency table for every k."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionMinimum
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven
   - D5/S3/Combinatorics/Graph/Distances/SixAdjacency/ExtremalExcess
   - D5/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable
+  - D5/S3/Combinatorics/Graph/Distances/SpliceAdjacencyTable
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -29,6 +30,8 @@ Section 9.1 identifies the leading constant of the extremal join excess as unkno
 For multiplicity seven, the real supremum excess divided by the square of the natural budget tends to $1/20$. The formalization includes finite simple graphs of positive order, including disconnected graphs, whenever the single-vertex join has a 7-adjacency generator. [Lean result and finite bounds](../../Blueprint/D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven.md)
 
 Definition 3.1 defines the entry for integers $0\le a,b\le k$ as the minimum size of a $k$-adjacency generator $S$ satisfying $|S\setminus N_H(x)|\ge a$ and $|S\cap N_H[x]|\ge b$ for every vertex $x$. The first condition uses the open neighborhood and includes a selected vertex itself. The second uses the closed neighborhood and also counts a selected vertex itself. Section 3 identifies the intended strictly 1- and 2-locating numbers with the entries at k=2, a=1 or 2, and b=0, with the self-witness convention discussed in Section 1. Section 9 asks whether other operations admit such a table for every $k$, explicitly listing rooted products. The rooted-product result uses root-aware factor rows and treats arbitrary finite heterogeneous rooted factors. [Definition 3.1](https://arxiv.org/html/2612.29991v1#S3.Thmtheorem1) · [Section 9](https://arxiv.org/html/2612.29991v1#S9.SSx1) · [Rooted-product result](../../Blueprint/D5/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable.md)
+
+The splice clause of Section 9 is settled for finite heterogeneous rooted factors by identifying their roots at one common vertex. The composition uses the existing rooted-factor row costs and counts the common root once. It gives every Definition 3.1 entry for positive k, including infinity. [Splice result](../../Blueprint/D5/S3/Combinatorics/Graph/Distances/SpliceAdjacencyTable.md) · [Issue #46383](https://github.com/the-omega-institute/trureturing/issues/46383)
 
 ## Prior art
 
