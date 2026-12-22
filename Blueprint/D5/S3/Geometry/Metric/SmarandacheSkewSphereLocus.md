@@ -66,6 +66,8 @@ Lean statement: `D5/S3/Geometry/Metric/SmarandacheSkewSphereLocus.result`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
+
 *Commentary.*
 
 In any real three-dimensional inner-product space take sphere surfaces with distinct centers and a nondegenerate common circle, and any real k > 0. Let O be the internal ratio point of the centers, e the oriented unit axis and R the distance from O to any point of the common circle. The locus consists exactly of the points at distance R from O other than O + Re and O − Re. Every point of the common circle is realized.

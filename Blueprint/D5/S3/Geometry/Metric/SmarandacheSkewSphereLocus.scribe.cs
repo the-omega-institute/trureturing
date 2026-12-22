@@ -5,6 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Metric;
 internal sealed class SmarandacheSkewSphereLocusDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/Metric/SmarandacheSkewSphereLocus";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/Convexity/smarandache2010ninegeometry");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The strict skew-line construction on two intersecting spheres gives a sphere with its two axial poles removed.",
@@ -24,7 +26,7 @@ internal sealed class SmarandacheSkewSphereLocusDocument : IScribeDocumentDefini
                 DeclarationHandle.Create(Module + ".result"),
                 H("Exactly the sphere minus two poles"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("In any real three-dimensional inner-product space take sphere surfaces with distinct centers and a nondegenerate common circle, and any real k > 0. Let O be the internal ratio point of the centers, e the oriented unit axis and R the distance from O to any point of the common circle. The locus consists exactly of the points at distance R from O other than O + Re and O − Re. Every point of the common circle is realized.")),
                     Paragraph(Text("The Lean hypotheses certify nondegeneracy using two distinct common points. Subtracting the squared-distance equations fixes the common axial height. At that height the equations fix the length of the orthogonal component. Two distinct common points force that length to be positive, and the orthogonal plane has dimension two. A positive-radius circle supplies two distinct common points in return. Membership of two distinct points on each sphere also forces both sphere radii to be positive.")),
