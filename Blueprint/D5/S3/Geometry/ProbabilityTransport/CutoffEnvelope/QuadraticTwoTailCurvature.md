@@ -1,0 +1,26 @@
+# Slope curvature with two interior cutoff points
+
+## Abstract
+
+The curvature of the quadratic slope envelope records the movement of both removal tails.
+
+**Theorem 1.1 (Fixed mass and equal deficit determine the local curvature).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.quadratic_two_tail_curvature`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.quadratic_two_tail_curvature` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+On [−1,1], take the readout −t² and a cap with continuous positive Lebesgue density f. At slope b, suppose the strict removal tails have total mass B and two interior endpoints L < R with L + R = −b. Both tails persist at nearby slopes. The second derivative of the envelope at b is B/2 + (R−L)f(L)f(R)/(f(L)+f(R)).
+
+The density primitive determines the right endpoint from the left and the fixed middle mass. Inverting the negative sum of the endpoints then gives their motions as the slope varies. The two one-sided derivatives agree because the strict cutoff has mass B and the quadratic maximum is unique. Differentiating the first moment of the two tails gives the second term. The stationary addition contributes B/2.
+
+The hypotheses require two distinct endpoints in the interior of the carrier. Such a pair leaves positive mass between the endpoints, so a budget equal to the entire cap mass cannot have this pair. For a unit budget and slope zero, the endpoints −1/2 and 1/2 give curvature 1 for density 1 and 31/32 for density 1+t/2.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.quadratic_two_tail_curvature`
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticUniform](QuadraticUniform.md)
