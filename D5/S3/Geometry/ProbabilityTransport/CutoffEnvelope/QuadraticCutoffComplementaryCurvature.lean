@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
 
-private theorem complementaryProfileOfChart {d v : ℝ → ℝ}
+private noncomputable def complementaryProfileOfChart {d v : ℝ → ℝ}
     (hd : ContinuousOn d (Icc 0 (1 / 4)))
     (hz : d 0 = 0)
     (hm : StrictMonoOn d (Icc 0 (1 / 4)))
@@ -30,10 +30,10 @@ private theorem complementaryProfileOfChart {d v : ℝ → ℝ}
     (hpos : ∀ s ∈ Ioc (0 : ℝ) (1 / 4), 1 / 4 ≤ v s)
     (hder : ∀ s ∈ Ioo (0 : ℝ) (1 / 4), HasDerivAt d (v s) s)
     (hrate : Tendsto (fun s : ℝ => d s / s) (𝓝[>] 0) (𝓝 (1 / 2))) :
-    ∃ g : ℝ → ℝ, Continuous g ∧ (∀ x, 0 ≤ g x) ∧ (∀ x ≤ 0, g x = 0) ∧
+    {g : ℝ → ℝ // Continuous g ∧ (∀ x, 0 ≤ g x) ∧ (∀ x ≤ 0, g x = 0) ∧
       (∀ s ∈ Ioc (0 : ℝ) (1 / 4),
         g (d s) = (s / 4) / v s ∧ (∫ x in (0 : ℝ)..d s, g x) = s ^ 2 / 8) ∧
-      Tendsto (fun x : ℝ => (∫ t in (0 : ℝ)..x, g t) / x ^ 2) (𝓝[>] 0) (𝓝 (1 / 2)) := by
+      Tendsto (fun x : ℝ => (∫ t in (0 : ℝ)..x, g t) / x ^ 2) (𝓝[>] 0) (𝓝 (1 / 2))} := by
   have hquarter : (0 : ℝ) < 1 / 4 := by norm_num
   have hright : 0 < d (1 / 4) := by
     rw [← hz]
@@ -683,17 +683,11 @@ private theorem complementaryPhase_readings {f : ℝ → ℝ}
     rw [readR _ (hmem n)]
     exact (complementary_phase_identity swap n).2.symm
 
-private noncomputable def complementaryIncomingProfile (a : ℝ) (ha : |a| ≤ 1 / 16) :
-    {g : ℝ → ℝ // Continuous g ∧ (∀ x, 0 ≤ g x) ∧ (∀ x ≤ 0, g x = 0) ∧
-      (∀ s ∈ Ioc (0 : ℝ) (1 / 4),
-        g (complementaryShift a s) = (s / 4) / complementarySpeed a s ∧
-        (∫ x in (0 : ℝ)..complementaryShift a s, g x) = s ^ 2 / 8) ∧
-      Tendsto (fun x : ℝ => (∫ t in (0 : ℝ)..x, g t) / x ^ 2) (𝓝[>] 0) (𝓝 (1 / 2))} := by
-  let h := complementaryProfileOfChart (continuous_complementaryShift a).continuousOn
+private noncomputable def complementaryIncomingProfile (a : ℝ) (ha : |a| ≤ 1 / 16) :=
+  complementaryProfileOfChart (continuous_complementaryShift a).continuousOn
     (complementaryShift_zero a) (strictMonoOn_complementaryShift ha)
     (continuousOn_complementarySpeed a) (fun _ hs => complementarySpeed_lower ha hs)
     (fun _ hs => complementaryShift_hasDerivAt a hs.1.ne') (complementaryShift_rate a)
-  exact ⟨h.choose, h.choose_spec⟩
 
 /-- A continuous density assembled from opposite cutoff charts at amplitude 1/16. -/
 noncomputable def complementaryCutoffDensity : ℝ → ℝ :=
