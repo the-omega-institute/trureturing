@@ -30,5 +30,8 @@ internal sealed class OddCompleteProductDocument : IScribeDocumentDefinition
                     "swapped to place an order of at least five in the columns. The three-by-three product " +
                     "uses its separately verified six-color construction. This answers the odd complete-factor " +
                     "question in Section 4, page 7 of Kamat and Kola."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kamat-kola-2026-odd-complete-direct-product"),
+                    ResolutionKind.Proved)))));
 }
