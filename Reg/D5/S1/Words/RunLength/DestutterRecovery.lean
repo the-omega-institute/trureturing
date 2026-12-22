@@ -64,16 +64,16 @@ private theorem erased_fails : ¬ arena.{u}.Law erased.{u} := by
   change (none : Option TestAlphabet.{u}) = some testFalse at wrong
   cases wrong
 
-def family : Registration arena.{u} (type_of% @getElem?_destutter_prefixChanges.{u}) where
+def family : Registration arena.{u} (type_of% @getElemOpt_destutter_prefixChanges.{u}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@getElem?_destutter_prefixChanges.{u}, erased, erased_fails⟩
+  variation := ⟨@getElemOpt_destutter_prefixChanges.{u}, erased, erased_fails⟩
   sensitivity := erased_sensitivity arena.Law erased_fails
   dependence := actual_depends
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@getElem?_destutter_prefixChanges.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := `D5.S1.Words.RunLength.DestutterRecovery.getElem?_destutter_prefixChanges.__information_unit
+    (@getElemOpt_destutter_prefixChanges.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `D5.S1.Words.RunLength.DestutterRecovery.getElemOpt_destutter_prefixChanges.__information_unit
   realizationName := `Reg.D5.S1.Words.RunLength.DestutterRecovery.Positional.family
   realizationSource := none
   generated := false

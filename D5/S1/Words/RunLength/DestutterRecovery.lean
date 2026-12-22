@@ -61,7 +61,7 @@ private theorem seeded_read (l : List α) (a : α) (i : Nat) (hi : i ≤ l.lengt
             simpa only [List.getElem?_cons_succ] using ih b i hil
 
 /-- The prefix run index reads the original letter from the fully destuttered list. -/
-theorem getElem?_destutter_prefixChanges (l : List α) {i : Nat} (hi : i < l.length) :
+theorem getElemOpt_destutter_prefixChanges (l : List α) {i : Nat} (hi : i < l.length) :
     (l.destutter (· ≠ ·))[prefixChanges l i]? = l[i]? := by
   cases l with
   | nil => simp at hi
@@ -154,8 +154,8 @@ theorem sampled_recovery_iff [Nontrivial α] (N : Nat) (S : Set (Fin N)) :
         · unfold prefixChanges
           rw [List.take_of_length_le (by omega : l.length ≤ i + 1),
             List.take_of_length_le (by omega : m.length ≤ i + 1), hc]
-    have el := getElem?_destutter_prefixChanges l hil
-    have em := getElem?_destutter_prefixChanges m him
+    have el := getElemOpt_destutter_prefixChanges l hil
+    have em := getElemOpt_destutter_prefixChanges m him
     rw [hc, he] at el
     have helem := el.symm.trans em
     rw [List.getElem?_eq_getElem hil, List.getElem?_eq_getElem him] at helem

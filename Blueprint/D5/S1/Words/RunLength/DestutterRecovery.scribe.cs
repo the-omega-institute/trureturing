@@ -18,7 +18,7 @@ internal sealed class DestutterRecoveryDocument : IScribeDocumentDefinition
                     + "and subtract one in the natural numbers from the resulting length."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("destutter-index-recovers-letter"),
-                DeclarationHandle.Create(Prefix + "getElem?_destutter_prefixChanges"),
+                DeclarationHandle.Create(Prefix + "getElemOpt_destutter_prefixChanges"),
                 H("Recover a letter by its prefix run index"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
