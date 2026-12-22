@@ -16,9 +16,6 @@ namespace D5.S3.Combinatorics.SpectralGraph.DoubleStarCospectral
 /-- The numerical indicator of an entry of a binary matrix. -/
 def bit (x : Bool) : ℤ := if x then 1 else 0
 
-@[simp] theorem bit_true : bit true = 1 := rfl
-@[simp] theorem bit_false : bit false = 0 := rfl
-
 variable {α β : Type*}
 
 /-- The usual two-by-two minor. -/
@@ -61,7 +58,7 @@ theorem identity_formula (B : α → β → Bool) (h : ZeroThreeMinors B)
     bit (B x y) = bit (B x c)*bit (B r y) + bit (B x d)*bit (B s y) := by
   have hz := h r s x c d y
   rcases p with ⟨p1,p2,p3,p4⟩
-  simp only [minor3,p1,p2,p3,p4,bit_true,bit_false,one_mul,zero_mul,sub_zero,zero_sub] at hz
+  simp only [minor3,p1,p2,p3,p4,(show bit true = 1 from rfl),(show bit false = 0 from rfl),one_mul,zero_mul,sub_zero,zero_sub] at hz
   linear_combination hz
 
 /-- The eleven pattern cannot occur on both sides of an identity pivot. -/
@@ -82,7 +79,7 @@ theorem triangle_formula (B : α → β → Bool) (h : ZeroThreeMinors B)
       bit (B x d)*bit (B s y) := by
   have hz := h r s x c d y
   rcases p with ⟨p1,p2,p3,p4⟩
-  simp only [minor3,p1,p2,p3,p4,bit_true,bit_false,one_mul,zero_mul,sub_zero,zero_sub] at hz
+  simp only [minor3,p1,p2,p3,p4,(show bit true = 1 from rfl),(show bit false = 0 from rfl),one_mul,zero_mul,sub_zero,zero_sub] at hz
   linear_combination -hz
 
 /-- Without an identity pivot, the zero-one pattern is forbidden among rows
@@ -107,7 +104,7 @@ theorem one_formula (B : α → β → Bool) (h : ∀ r s c d, minor2 B r s c d 
     {r : α} {c : β} (p : B r c = true) (x : α) (y : β) :
     bit (B x y) = bit (B x c)*bit (B r y) := by
   have hz := h r x c y
-  simp only [minor2,p,bit_true,one_mul] at hz
+  simp only [minor2,p,(show bit true = 1 from rfl),one_mul] at hz
   linear_combination hz
 
 

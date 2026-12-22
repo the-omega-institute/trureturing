@@ -61,7 +61,9 @@ five-vertex path form. There is at most one non-original isomorphism
 class and hence no pair of the asserted mates. This upper bound alone
 suffices for the refutation.
 
-## Scope
+## Triage
 
 The result refutes the universal conjecture and establishes the
-at-most-one bound at k = 34. Other parameters remain outside this classification.
+at-most-one bound at k = 34. The five-vertex path form is the only possible
+non-original isomorphism class, but its actual cospectrality is not needed
+and has not been proved here. Other parameters remain outside this classification.
