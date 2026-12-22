@@ -6,7 +6,6 @@
    utility: none
    digest: Strict ellipsoid secant ratios for secants skew to the center axis. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.Metric.SmarandacheSkewSphereLocus
 import D5.S3.Geometry.Metric.SmarandacheVariableAnchor
 
@@ -26,12 +25,6 @@ open SmarandacheSkewSphereLocus (Skew)
 open SmarandacheVariableAnchor
 open Filter Set
 open scoped Topology
-open private LinePolynomial LinePolynomial.linear LinePolynomial.quad LinePolynomial.mul
-  LinePolynomial.sub LinePolynomial.add LinePolynomial.const LinePolynomial.exists_mul_ne_zero
-  cubic rootDifference exists_strict_direction eval_on_line secondRoot_iff point_eq_iff
-  ratio_on_line ratio_eq_weighted
-  tangentFactor_smul normalPair_surjective exists_commonArc contDiff_residual_pair eventually_strict
-  real_clm_isInvertible from D5.S3.Geometry.Metric.SmarandacheVariableAnchor
 
 local notation "E" => EuclideanSpace ℝ (Fin 3)
 
@@ -70,92 +63,6 @@ private theorem skew_of_axis_annihilator {e b u : E} (he : e ≠ 0)
   have hx : x = 0 :=
     (smul_eq_zero.mp (show x • e = 0 by simpa [hy] using hxy)).resolve_right he
   exact ⟨hx, hy, hz⟩
-
-private theorem exists_direction_with_nonzero_form (f g : AffineQuadric E) (k : ℝ)
-    {a h : E} (hh : h ≠ 0) (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
-    (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
-    (htrans : Function.Surjective (fun u => (f.normal a u, g.normal a u)))
-    {L : E →ₗ[ℝ] ℝ} (hL : L ≠ 0) :
-    ∃ u, StrictDirection f g a u ∧ cubic f g k a u ≠ 0 ∧
-      tangentFactor f g h u ≠ 0 ∧ L u ≠ 0 := by
-  let F := fun u => ((f.normal a u * g.normal a u) * rootDifference f g a u) *
-    cubic f g k a u * tangentFactor f g h u
-  have hfnp := LinePolynomial.linear (f.normal a)
-  have hgnp := LinePolynomial.linear (g.normal a)
-  have hfqp := LinePolynomial.quad f
-  have hgqp := LinePolynomial.quad g
-  have hrd : LinePolynomial (rootDifference f g a) :=
-    LinePolynomial.sub (LinePolynomial.mul hgnp hfqp) (LinePolynomial.mul hfnp hgqp)
-  have hcu : LinePolynomial (cubic f g k a) :=
-    LinePolynomial.add (LinePolynomial.mul hfnp hgqp)
-      (LinePolynomial.mul (LinePolynomial.const k) (LinePolynomial.mul hgnp hfqp))
-  have htf : LinePolynomial (tangentFactor f g h) :=
-    LinePolynomial.sub (LinePolynomial.mul (LinePolynomial.linear (f.bilin h)) hgqp)
-      (LinePolynomial.mul (LinePolynomial.linear (g.bilin h)) hfqp)
-  have hF : LinePolynomial F :=
-    LinePolynomial.mul
-      (LinePolynomial.mul (LinePolynomial.mul (LinePolynomial.mul hfnp hgnp) hrd) hcu) htf
-  have hFn : ∃ u, F u ≠ 0 := by
-    obtain ⟨u, ⟨h₁, h₂, h₁₂⟩, hc, ht⟩ := exists_strict_direction f g k hh hf hg hn htrans
-    exact ⟨u, mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero h₁ h₂)
-      (sub_ne_zero.mpr h₁₂.symm)) hc) ht⟩
-  have hLn : ∃ u, L u ≠ 0 := by
-    by_contra! hzero
-    exact hL (LinearMap.ext fun u => hzero u)
-  obtain ⟨u, hu⟩ := LinePolynomial.exists_mul_ne_zero hF (LinePolynomial.linear L) hFn hLn
-  simp only [F, mul_ne_zero_iff] at hu
-  exact ⟨u, ⟨hu.1.1.1.1.1, hu.1.1.1.1.2, (sub_ne_zero.mp hu.1.1.1.2).symm⟩,
-    hu.1.1.2, hu.1.2, hu.2⟩
-
-/-- The second intersections and the ratio point on one secant skew to the line
-through the two designated centers. The ratio point is away from the anchor
-and its actual displacement has nonzero tangent factor. -/
-private theorem exists_skew_secant (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
-    {a c₁ c₂ h : E} (hc : c₁ ≠ c₂)
-    (hoff : ∀ r : ℝ, a - c₁ ≠ r • (c₂ - c₁))
-    (hfa : f.eval a = 0) (hga : g.eval a = 0)
-    (htangent : h ≠ 0 ∧ f.normal a h = 0 ∧ g.normal a h = 0)
-    (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
-    (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
-    (htrans : LinearIndependent ℝ ![f.normal a, g.normal a]) :
-    ∃ (u : E) (s t : ℝ) (x : E),
-      Skew (c₂ - c₁) (a - c₁) u ∧
-      s ≠ 0 ∧ t ≠ 0 ∧ s ≠ t ∧ s + k * t ≠ 0 ∧ tangentFactor f g h u ≠ 0 ∧
-      f.eval (a + s • u) = 0 ∧ g.eval (a + t • u) = 0 ∧
-      a + s • u ≠ a ∧ a + t • u ≠ a ∧ a + s • u ≠ a + t • u ∧
-      x = AffineMap.lineMap (a + s • u) (a + t • u) (k / (1 + k)) ∧
-      x ≠ a ∧ tangentFactor f g h (x - a) ≠ 0 := by
-  obtain ⟨L, hL, hLe, hLb⟩ := exists_axis_annihilator (c₂ - c₁) (a - c₁)
-  obtain ⟨u, ⟨h₁, h₂, h₁₂⟩, hcu, htu, hLu⟩ :=
-    exists_direction_with_nonzero_form f g k htangent.1 hf hg hn (normalPair_surjective htrans) hL
-  have hsk := skew_of_axis_annihilator (sub_ne_zero.mpr hc.symm) hoff hLe hLb hLu
-  have hu : u ≠ 0 := fun he => hLu (by simp [he])
-  have hq := (hf u hu).ne'
-  have hr := (hg u hu).ne'
-  let s := -(f.normal a u) / f.quad u
-  let t := -(g.normal a u) / g.quad u
-  have hs : s ≠ 0 := div_ne_zero (neg_ne_zero.mpr h₁) hq
-  have ht : t ≠ 0 := div_ne_zero (neg_ne_zero.mpr h₂) hr
-  have hst : s ≠ t := by
-    simpa only [s, t, ne_eq, div_eq_div_iff hq hr, neg_mul, neg_inj] using h₁₂
-  have hw : s + k * t ≠ 0 := by
-    intro hz
-    apply hcu
-    dsimp [s, t] at hz
-    field_simp [hq, hr] at hz
-    unfold cubic
-    linarith only [hz]
-  let w := (s + k * t) / (1 + k)
-  have hw' : w ≠ 0 := div_ne_zero hw (by linarith)
-  refine ⟨u, s, t, a + w • u, hsk, hs, ht, hst, hw, htu,
-    (secondRoot_iff f hfa hq hs).mpr rfl, (secondRoot_iff g hga hr ht).mpr rfl,
-    ?_, ?_, ?_, (ratio_on_line k hk a u s t).symm, ?_, ?_⟩
-  · exact fun he => hs ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
-  · exact fun he => ht ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
-  · exact fun he => hst ((point_eq_iff hu _ _).mp he)
-  · exact fun he => hw' ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
-  · rw [show a + w • u - a = w • u by abel, tangentFactor_smul]
-    exact mul_ne_zero (pow_ne_zero 3 hw') htu
 
 private theorem eventually_independent_normals (f g : AffineQuadric E) {a : E}
     (htrans : LinearIndependent ℝ ![f.normal a, g.normal a]) :
@@ -294,57 +201,6 @@ private theorem skewAttainsAt_of_displacement (f g : AffineQuadric E) {c₁ c₂
   exact ⟨hfa, hga, u, s, t, hs', hfs, hgt, hs, ht, hst,
     hxratio.trans (ratio_eq_weighted k hk _ _)⟩
 
-/-- The implicit selector keeps skewness on the same displacements that realize
-the nearby targets. -/
-private theorem eventually_skewAttains_near_arc (f g : AffineQuadric E)
-    {c₁ c₂ : E} {k : ℝ} (hk : 0 < k) {A : ℝ → E} {h : E}
-    (hA : HasStrictDerivAt A h 0) (x : E)
-    (hcommon : ∀ᶠ t in 𝓝 0, f.eval (A t) = 0 ∧ g.eval (A t) = 0)
-    (hft : f.normal (A 0) h = 0) (hgt : g.normal (A 0) h = 0)
-    (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
-    (hx : x ≠ A 0) (hxmem : AttainsAt f g k (A 0) x)
-    (ht : tangentFactor f g h (x - A 0) ≠ 0)
-    (hsk : Skew (c₂ - c₁) (A 0 - c₁) (x - A 0)) :
-    ∀ᶠ y in 𝓝 x, ∃ b, SkewAttainsAt f g c₁ c₂ k b y := by
-  obtain ⟨hs, hz⟩ := (attainsAt_iff f g hk hcommon.self_of_nhds.1
-    hcommon.self_of_nhds.2 hx hf hg).mp hxmem
-  let d := x - A 0
-  have hq := (hf d (sub_ne_zero.mpr hx)).ne'
-  have hr := (hg d (sub_ne_zero.mpr hx)).ne'
-  have hsd := hasStrictDerivAt_residual f g hk hA x hft hgt hq hr hz
-  let G : E × ℝ → ℝ := fun p => residual f g k (A p.2) (p.1 - A p.2)
-  have hfst : HasStrictFDerivAt (Prod.fst : E × ℝ → E)
-      (ContinuousLinearMap.fst ℝ E ℝ) (x, 0) := hasStrictFDerivAt_fst
-  have hsnd : HasStrictFDerivAt (Prod.snd : E × ℝ → ℝ)
-      (ContinuousLinearMap.snd ℝ E ℝ) (x, 0) := hasStrictFDerivAt_snd
-  have hA₂ := hA.hasStrictFDerivAt.comp (x, (0 : ℝ)) hsnd
-  have hJ := hA₂.prodMk (HasStrictFDerivAt.sub hfst hA₂)
-  have hR := (contDiff_residual_pair f g k).hasStrictFDerivAt (x := (A 0, x - A 0)) (by norm_num)
-  obtain ⟨D, hD⟩ : ∃ D, HasStrictFDerivAt G D (x, 0) := ⟨_, hR.comp (x, (0 : ℝ)) hJ⟩
-  let N := D ∘L ContinuousLinearMap.inr ℝ E ℝ
-  have hins : HasStrictDerivAt (fun t : ℝ => (x, t)) (0, 1) 0 := by
-    simpa using ((hasStrictFDerivAt_const (𝕜 := ℝ) x (0 : ℝ)).prodMk
-      (hasStrictFDerivAt_id (𝕜 := ℝ) (0 : ℝ))).hasStrictDerivAt
-  have hcomp : HasStrictDerivAt (fun t => G (x, t)) (N 1) 0 :=
-    hD.comp_hasStrictDerivAt 0 hins
-  have hn : N 1 ≠ 0 := by
-    rw [hcomp.hasDerivAt.unique hsd.hasDerivAt]
-    have hcross := sub_ne_zero.mpr (Ne.symm hs.2.2)
-    have hk₀ : 1 + k ≠ 0 := by linarith
-    exact div_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hk.ne') hcross) ht)
-      (mul_ne_zero (mul_ne_zero hk₀ hq) hr)
-  have hinv : (D ∘L ContinuousLinearMap.inr ℝ E ℝ).IsInvertible := real_clm_isInvertible N hn
-  let ψ := hD.implicitFunctionOfProdDomain hinv
-  have hψ : Tendsto ψ (𝓝 x) (𝓝 0) := hD.tendsto_implicitFunctionOfProdDomain hinv
-  have hpair : Tendsto (fun y => (A (ψ y), y)) (𝓝 x) (𝓝 (A 0, x)) :=
-    (hA.hasDerivAt.continuousAt.tendsto.comp hψ).prodMk_nhds tendsto_id
-  filter_upwards [hD.eventually_apply_implicitFunctionOfProdDomain hinv, hψ.eventually hcommon,
-    hpair.eventually (eventually_strict f g hx hs),
-    hpair.eventually (eventually_skew_displacement hsk)]
-    with y hy hc hys hy_skew
-  refine ⟨A (ψ y), skewAttainsAt_of_displacement f g hk hys.1 ?_ hy_skew⟩
-  exact (attainsAt_iff f g hk hc.1 hc.2 hys.1 hf hg).mpr ⟨hys.2, hy.trans hz⟩
-
 /-- Two ellipsoids with distinct centers, nonproportional positive definite
 quadratic parts and a transverse common point have an open set of strict
 secant ratio points on lines skew to their center axis. A center is specified
@@ -360,16 +216,15 @@ theorem interior_nonempty_euclidean (f g : AffineQuadric E) {k : ℝ} (hk : 0 < 
     exists_off_axis_transverse f g hcenters.2.2 hf hfa hga htrans
   obtain ⟨A, h, hA₀, hh, hA, hft, hgt, hcommon⟩ :=
     exists_commonArc f g finrank_euclideanSpace_fin hfb hgb (normalPair_surjective hbtrans)
-  obtain ⟨u, s, t, x, hsk, _, _, _, hw, _, hfs, hgs, hs, ht, hst, hratio, hx, htf⟩ :=
-    exists_skew_secant f g hk hcenters.2.2 hboff hfb hgb ⟨hh, hft, hgt⟩ hf hg hn hbtrans
-  have hmem : AttainsAt f g k b x := ⟨hfb, hgb, u, s, t, hfs, hgs, hs, ht, hst, hratio⟩
-  have hd : x - b = ((s + k * t) / (1 + k)) • u := by rw [hratio, ratio_on_line k hk]; abel
-  have hw' : (s + k * t) / (1 + k) ≠ 0 := div_ne_zero hw (by linarith)
-  have hsk' : Skew (c₂ - c₁) (b - c₁) (x - b) := by
-    rw [hd]
-    exact skew_smul hsk hw'
+  obtain ⟨L, hL, hLe, hLb⟩ := exists_axis_annihilator (c₂ - c₁) (b - c₁)
+  obtain ⟨x, hx, hmem, htf, hLx⟩ :=
+    exists_attainsAt_with_linear_guard f g hk L hh hfb hgb hf hg hn (normalPair_surjective hbtrans)
+  have hsk : Skew (c₂ - c₁) (b - c₁) (x - b) :=
+    skew_of_axis_annihilator (sub_ne_zero.mpr hcenters.2.2.symm) hboff hLe hLb (hLx hL)
   subst b
-  exact ⟨x, mem_interior_iff_mem_nhds.mpr
-    (eventually_skewAttains_near_arc f g hk hA x hcommon hft hgt hf hg hx hmem htf hsk')⟩
+  refine ⟨x, mem_interior_iff_mem_nhds.mpr ?_⟩
+  exact (eventually_attains_near_arc_with_condition f g hk hA x hcommon hft hgt hf hg hx hmem htf
+    (eventually_skew_displacement hsk)).mono
+    (fun _ ⟨b, hy, hb, hskew⟩ => ⟨b, skewAttainsAt_of_displacement f g hk hy hb hskew⟩)
 
 end D5.S3.Geometry.SmarandacheSkewEllipsoid

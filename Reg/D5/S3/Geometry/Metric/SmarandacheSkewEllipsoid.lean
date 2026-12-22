@@ -1,4 +1,3 @@
-import Batteries.Tactic.OpenPrivate
 import Reg.D5.S3.Geometry.Metric.SmarandacheVariableAnchor
 import D5.S3.Geometry.Metric.SmarandacheSkewEllipsoid
 
@@ -14,8 +13,7 @@ open _root_.D5.S3.Geometry.SmarandacheVariableAnchor (AffineQuadric AffineQuadri
 open _root_.D5.S3.Geometry.SmarandacheSkewEllipsoid
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Set
-open private E signature actual erased f g e from
-  Reg.D5.S3.Geometry.Metric.SmarandacheVariableAnchor
+open _root_.Reg.D5.S3.Geometry.Metric.SmarandacheVariableAnchor (E signature actual erased f g e)
 
 private abbrev arena : Arena where
   signature := signature
