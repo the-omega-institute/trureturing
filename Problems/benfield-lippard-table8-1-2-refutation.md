@@ -22,6 +22,17 @@ The formal claim uses the unrestricted reading for `|a| > 2` and moduli greater 
 Theorem 4.27 requires both moduli to be odd when the coefficient is even.
 The example falls outside that restriction. [Conjecture 5.2 and Table 8](https://arxiv.org/pdf/2407.20048v2#page=14)
 
+## Motivation
+
+Local zero counts discard the positions of the zeros within each period. The zero count at
+the least common multiple depends on which zero positions coincide over a common period.
+
+## Gap
+
+Theorem 4.27 requires both moduli to be odd when the coefficient is even, leaving the
+unrestricted `(1, 2)` reading of Table 8 outside its scope. The preregistration records
+the bounded comparison. [Issue #44667](https://github.com/the-omega-institute/trureturing/issues/44667)
+
 ## Route
 
 Iterate the pair of residues by `(x,y) ↦ (y,4y−x)` starting at `(0,1)`.
@@ -33,6 +44,12 @@ period block starting at zero.
 | 2 | 2 | 0, 1 | 1 |
 | 3 | 6 | 0, 1, 1, 0, 2, 2 | 2 |
 | 6 | 6 | 0, 1, 4, 3, 2, 5 | 1 |
+
+## Falsifier
+
+For `a = 4`, `m = 2`, and `n = 3`, check the first positive returns of `(0,1)` modulo
+`2`, `3`, and `6` and count zeros over the corresponding least periods. An earlier
+positive return or a zero count different from the listed value would invalidate this witness.
 
 ## Evidence
 
