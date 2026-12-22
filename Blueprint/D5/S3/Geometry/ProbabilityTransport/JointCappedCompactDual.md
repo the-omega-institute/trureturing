@@ -4,7 +4,19 @@
 
 Compact capped readout loss equals the infimum of its affine bounds.
 
-**Theorem 1.1 (The capped maximum and its affine bounds).**
+**Theorem 1.1 (The compact feasible image).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual.feasible_image_compact`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual.feasible_image_compact` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix a compact real carrier, a continuous readout on it, a finite cap carried by it, and a real budget. The ordered pairs of the first-moment difference and readout difference of feasible measure pairs form a compact convex set. A negative budget gives the empty set. For a nonnegative budget, the unused cap converts domination into a closed measure equality. Bounded continuous extensions of the coordinate and readout supply the projection.
+
+**Theorem 1.2 (The capped maximum and its affine bounds).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual.exists_primal_compact_affine_dual`
 
@@ -25,4 +37,5 @@ When feasible pairs give moment differences of both signs, their chord meets the
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual.exists_primal_compact_affine_dual`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/JointCappedCompactDual.feasible_image_compact`
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/JointCappedAttainment](JointCappedAttainment.md)
