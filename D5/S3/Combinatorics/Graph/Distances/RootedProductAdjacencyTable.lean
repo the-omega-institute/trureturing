@@ -305,7 +305,7 @@ private theorem rowCost_le_iff {W : Type*} [Fintype W] [DecidableEq W]
   simp
 
 
-private theorem rowCost_attained {W : Type*} [Fintype W] [DecidableEq W]
+theorem rowCost_attained {W : Type*} [Fintype W] [DecidableEq W]
     (J : SimpleGraph W) [DecidableRel J.Adj] (root : W) {k : ℕ} (q : Row k)
     (h : rowCost J root q ≠ ⊤) :
     ∃ S, signature J root k S = q ∧ (S.card : ℕ∞) = rowCost J root q := by
