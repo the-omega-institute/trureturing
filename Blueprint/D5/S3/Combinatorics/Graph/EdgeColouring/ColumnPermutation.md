@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/ColumnPermutation.witne
 
 *Commentary.*
 
-The residual offsets form the cycle 3, 2, 4.
+The residual offsets form the cycle 3, 2, 4. The distinguished transition sends 3 to 2.
 
 **Definition 1.2 (Modulus seven).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/ColumnPermutation.witne
 
 *Commentary.*
 
-The permutation swaps 4 and 6 and cycles through 2, 3, 5.
+The permutation swaps 4 and 6 and cycles through 2, 3, 5. The distinguished transition sends 4 to 6.
 
 **Theorem 1.3 (Unit displacement of the scaled step).**
 

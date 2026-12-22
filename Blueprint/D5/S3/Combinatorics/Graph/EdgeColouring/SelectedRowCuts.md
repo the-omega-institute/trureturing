@@ -184,17 +184,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.half_cu
 
 If n is the column order and m is the row order, the three source indices in the cyclic order based at column zero are (n−2)m, (n−1)m and zero.
 
-**Theorem 1.16 (Even lengths after cutting).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.cut_segment_parities`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.cut_segment_parities` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-One cut leaves nm−1 edges. Starting at the minus-half cut, the two short segments each have m−1 edges and the wrapping segment has (n−2)m−1 edges. All four lengths are even for odd m and n.
+One cut leaves nm−1 edges. Starting at the minus-half cut, the two short segments each have m−1 edges and the wrapping segment has (n−2)m−1 edges. These lengths are even because m, n and n−2 are odd. In each remaining path, the edge count is one less than the gap between its consecutive cut indices.
 
 ## References
 
@@ -207,7 +197,6 @@ One cut leaves nm−1 edges. Starting at the minus-half cut, the two short segme
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.cutMatching_mem_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.cutMatching_residual_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.cutTarget`
-- Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.cut_segment_parities`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.halfOffset`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.half_cutEdges_distinct`
 - Truth anchor: `D5/S3/Combinatorics/Graph/EdgeColouring/SelectedRowCuts.half_cut_cycle_iff`
