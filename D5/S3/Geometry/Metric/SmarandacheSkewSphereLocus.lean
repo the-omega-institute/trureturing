@@ -1,10 +1,10 @@
-/- GID: D5/X_Frontier/SmarandacheSphereLocusProbe
+/- GID: D5/S3/Geometry/Metric/SmarandacheSkewSphereLocus
    generality: G
-   mirror-B: none
-   mirror-E: none(waiver:bounded-open-probe)
+   mirror-B: D5/B/S3/Geometry/Metric/SmarandacheSkewSphereLocus
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Kernel-checked full skew-line locus characterization for Smarandache Open Problem 9.2 in a centered Euclidean model. -/
+   digest: Exact skew-line locus for Smarandache Open Problem 9.2 in any real three-dimensional inner-product space. -/
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fin.VecNotation
@@ -20,11 +20,9 @@ set_option relaxedAutoImplicit false
 open scoped RealInnerProductSpace
 open Metric
 
-namespace Smarandache
+namespace SmarandacheSkewSphereLocus
 
 noncomputable section
-
-abbrev Space := EuclideanSpace ℝ (Fin 3)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -123,7 +121,7 @@ private theorem same_sphere {e a b : E} (l : ℝ)
 
 /-- The strict line construction in coordinates translated by the ratio center.
 The input anchor b lies on both prescribed spheres. -/
-def CenteredLocus (e b : E) (l m k : ℝ) (x : E) : Prop :=
+private def CenteredLocus (e b : E) (l m k : ℝ) (x : E) : Prop :=
   ∃ a u : E, ∃ s t : ℝ,
     Skew e a u ∧ s ≠ 0 ∧ t ≠ 0 ∧ s ≠ t ∧
     dist a (l • e) = dist b (l • e) ∧ dist a (m • e) = dist b (m • e) ∧
@@ -144,7 +142,6 @@ private theorem centered_forward {e b x : E} {l m k : ℝ}
   have ha := reflection_sq a u hu
   rw [(axis_height hlm hal ham).1] at ha
   nlinarith [norm_nonneg b, norm_nonneg (a + (-2 * ⟪a,u⟫ / ‖u‖^2) • u)]
-
 
 /-- The two second roots are distinct when the direction has an axial component. -/
 private theorem centered_witness {e b x a u : E} {l m k s : ℝ}
@@ -398,7 +395,6 @@ private theorem centered_locus_iff [FiniteDimensional ℝ E] (hE : Module.finran
   · exact centered_reverse_on_circle hE hl hlm hm hk he hn hh hx
   · exact centered_reverse_off_circle hE hl hlm hk he hn hh hb hx
 
-
 /-- The oriented unit vector from the first sphere center to the second. -/
 def axisUnit (c₁ c₂ : E) : E := ‖c₂ - c₁‖⁻¹ • (c₂ - c₁)
 
@@ -574,6 +570,4 @@ theorem result [FiniteDimensional ℝ E] (hE : Module.finrank ℝ E = 3)
       fun h => h₂ (by rw [← sub_add_cancel x o, h, neg_smul]; abel)⟩
 
 end
-end Smarandache
-
-#print axioms Smarandache.result
+end SmarandacheSkewSphereLocus
