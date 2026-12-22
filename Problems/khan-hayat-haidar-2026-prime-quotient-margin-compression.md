@@ -61,6 +61,12 @@ In the word-RAM model of Remark 6.4, a scan of the $O(r^2)$ pairs against all $r
 
 For $n$ vertices, $m$ edges and modular width $w\ge4$, summing over at most $(n-1)/3$ prime nodes and using the source's $O(n+m+wn)$ quotient construction and $O(nk^2)$ leaf, series and parallel work gives $O(n+m+nk^2+n w^3(k+1)^{w+2})$. The exponent $w+2$ improves on $2w$. Without prime nodes the source's $O(n+m+nk^2)$ count applies. These are analytic operation counts under the cited assumptions. The Lean result certifies the reduced optimizer equalities and enumeration cardinalities. [Remark 6.4](https://arxiv.org/html/2612.29991v1#S6.Thmtheorem4)
 
+The source-bound registrations cover both finite-budget equivalences, both optimum equalities, the exact candidate count and its positive-$k$ bound. The §3.9 audit remains open for the following public support theorems. Each requires its own source-bound readout, whole-family variation and sensitivity, actual observational dependence, and a validated binding certificate. [Issue #46399](https://github.com/the-omega-institute/trureturing/issues/46399)
+
+- Couplings and source tests: `sameSign`, `far_metric_deleted`, `metric_distance_cases`, `adjacency_third_iff`, `metric_third_iff`, `wallMember_iff`, `metric_pairLhs_eq`, and `metric_feasible_iff`.
+- Normalization: `unaryBound_le_k`, `project_extend`, `unaryBound_le_of_feasible`, `feasible_of_active_eq_and_unary`, `extend_project_feasible`, `singleton_only_feasible_iff`, and `extend_project_cost_le`.
+- Abstract optimization, counts and child tables: `budget_iff`, `optimum_eq`, `fixed_mask_candidate_count`, `no_nontrivial_candidate_count`, `adjacencyEntry_mono`, `finite_adjacencyEntry_le_order`, and `nontrivial_adjacencyEntry_ge_k`.
+
 ## ASSUMED-UNVERIFIED
 
 Publication priority beyond the literature and repository search recorded in the issue remains unverified. An executable word-RAM implementation and a certified runtime analysis remain open. [Issue #46399](https://github.com/the-omega-institute/trureturing/issues/46399)
