@@ -2,7 +2,7 @@
 slug: smarandache-2010-sphere-inclusion-9-2
 bibkey: smarandache2010ninegeometry
 doi: 10.48550/arXiv.1003.2153
-url: https://arxiv.org/pdf/1003.2153v4#page=11
+url: https://arxiv.org/abs/1003.2153v4
 triage: theorem
 motivation_gids:
   - D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result
