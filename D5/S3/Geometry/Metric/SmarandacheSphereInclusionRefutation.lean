@@ -1,9 +1,9 @@
-/- GID: D5/S3/Geometry/SmarandacheSphereInclusionRefutation
+/- GID: D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation
    generality: I
-   mirror-B: D5/B/S3/Geometry/SmarandacheSphereInclusionRefutation
+   mirror-B: D5/B/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Geometry/SmarandacheSphereInclusionRefutation.claim; result=D5/S3/Geometry/SmarandacheSphereInclusionRefutation.result; claim=D5/S3/Geometry/SmarandacheSphereInclusionRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.claim; result=D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result; claim=D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.claim
    digest: Refute the literal distinct-other-intersections reading of Smarandache Open Problem 9.2. -/
 
 import Mathlib.Data.Real.Basic

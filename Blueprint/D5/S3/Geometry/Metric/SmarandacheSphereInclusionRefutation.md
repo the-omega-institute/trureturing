@@ -6,9 +6,9 @@ A point on the proposed sphere requires tangent contact at every possible common
 
 **Definition 1.1 (Euclidean three-space).**
 
-Lean statement: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.Point3`
+Lean statement: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.Point3`
 
-*Formalization.* `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.Point3` (`✓ std3`).
+*Formalization.* `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.Point3` (`✓ std3`).
 
 *Citation.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
 
@@ -18,9 +18,9 @@ Points have three real Cartesian coordinates.
 
 **Definition 1.2 (Squared Euclidean distance).**
 
-Lean statement: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.distSq`
+Lean statement: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.distSq`
 
-*Formalization.* `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.distSq` (`✓ std3`).
+*Formalization.* `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.distSq` (`✓ std3`).
 
 *Citation.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
 
@@ -30,9 +30,9 @@ Sum the squares of the three coordinate differences. Equality to a positive squa
 
 **Definition 1.3 (Line through a common point and the candidate).**
 
-Lean statement: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.linePoint`
+Lean statement: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.linePoint`
 
-*Formalization.* `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.linePoint` (`✓ std3`).
+*Formalization.* `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.linePoint` (`✓ std3`).
 
 *Citation.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
 
@@ -42,9 +42,9 @@ For distinct points A and X, the parameter t ranges over all reals in A + t(X �
 
 **Definition 1.4 (Internal division).**
 
-Lean statement: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.divisionPoint`
+Lean statement: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.divisionPoint`
 
-*Formalization.* `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.divisionPoint` (`✓ std3`).
+*Formalization.* `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.divisionPoint` (`✓ std3`).
 
 *Citation.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
 
@@ -54,9 +54,9 @@ For P ≠ Q and k > 0, the point (P + kQ)/(1 + k) lies between the endpoints. It
 
 **Definition 1.5 (Common sphere surface points).**
 
-Lean statement: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.onCommon`
+Lean statement: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.onCommon`
 
-*Formalization.* `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.onCommon` (`✓ std3`).
+*Formalization.* `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.onCommon` (`✓ std3`).
 
 *Citation.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
 
@@ -66,9 +66,9 @@ Subtracting the two squared-distance equations confines the intersection to an a
 
 **Definition 1.6 (The full sphere-surface inclusion).**
 
-Lean statement: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.claim`
+Lean statement: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.claim`
 
-*Formalization.* `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.claim` (`✓ std3`).
+*Formalization.* `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.claim` (`✓ std3`).
 
 *Citation.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
 
@@ -80,11 +80,11 @@ For every pair of distinct centers, positive squared radii, and positive k, assu
 
 $$\neg claim$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.result` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/smarandache-2010-sphere-inclusion-9-2` (refuted) by `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.result`.
+*Resolves.* `Problems/smarandache-2010-sphere-inclusion-9-2` (refuted) by `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result`.
 
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"smarandache-2010-sphere-inclusion-9-2","declaration_gid":"D5/S3/Geometry/SmarandacheSphereInclusionRefutation.result","resolution_kind":"refuted"} -->
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"smarandache-2010-sphere-inclusion-9-2","declaration_gid":"D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
@@ -100,10 +100,10 @@ This resolves the stated inclusion under distinct intersections. The interpretat
 
 ## References
 
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.Point3`
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.claim`
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.distSq`
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.divisionPoint`
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.linePoint`
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.onCommon`
-- Truth anchor: `D5/S3/Geometry/SmarandacheSphereInclusionRefutation.result`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.Point3`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.claim`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.distSq`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.divisionPoint`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.linePoint`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.onCommon`
+- Truth anchor: `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result`

@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.1003.2153
 url: https://arxiv.org/pdf/1003.2153v4#page=11
 triage: theorem
 motivation_gids:
-  - D5/S3/Geometry/SmarandacheSphereInclusionRefutation.result
+  - D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result
 ---
 
 # Smarandache's Open Problem 9.2 sphere inclusion
@@ -58,7 +58,7 @@ to O₁ is 2 + 2t². The first sphere is met only at t = 0, hence at A.
 
 ## Evidence
 
-`D5/S3/Geometry/SmarandacheSphereInclusionRefutation.lean` specifies the
+`D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.lean` specifies the
 universal inclusion as `claim : Prop` and rules it out as `result : ¬ claim`.
 The proof uses the two sphere equations to derive the circle coordinates
 and forces the only first-sphere intersection on the required line to

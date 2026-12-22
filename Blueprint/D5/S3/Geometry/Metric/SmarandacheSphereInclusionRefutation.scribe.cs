@@ -1,14 +1,14 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Metric;
 
 internal sealed class SmarandacheSphereInclusionRefutationDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Geometry/SmarandacheSphereInclusionRefutation";
+    private const string Module = "D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation";
     private const string Problem = "smarandache-2010-sphere-inclusion-9-2";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Geometry/smarandache2010ninegeometry");
+        LibraryNoteRef.Create("D5/L/Convexity/smarandache2010ninegeometry");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A point on the proposed sphere requires tangent contact at every possible common point.",
