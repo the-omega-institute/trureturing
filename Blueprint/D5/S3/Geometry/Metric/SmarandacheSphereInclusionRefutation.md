@@ -82,10 +82,6 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/smarandache-2010-sphere-inclusion-9-2` (refuted) by `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"smarandache-2010-sphere-inclusion-9-2","declaration_gid":"D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.result","resolution_kind":"refuted"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Florentin Smarandache (2010). *Nine Solved and Nine Open Problems in Elementary Geometry*. DOI: [10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153). URL: <https://arxiv.org/abs/1003.2153v4>.
@@ -96,7 +92,7 @@ Take O₁ = (0,0,0), O₂ = (2,0,0), both squared radii equal to 2, and k = 1. T
 
 Subtract the sphere equations to obtain A = (1,b,c) with b² + c² = 1 for every possible common point. The squared distance from A + t(X − A) to O₁ is (1 + t)² + (1 − t)²(b² + c²) = 2 + 2t². Membership in the first sphere forces t = 0 and M₁ = A, contrary to the source's requirement of an “other” intersection.
 
-This resolves the stated inclusion under distinct intersections. The interpretation that counts a tangent contact twice and the full ratio-division locus are separate questions.
+This proof formalizes the symmetric counterexample previously established by @aghilliotti in `SmarandacheSphere.symmetric_poles` (ARXM-30156). The [problem dossier](../../../../../Problems/smarandache-2010-sphere-inclusion-9-2.md#gap) gives the coordinate correspondence. The interpretation that counts a tangent contact twice and the full ratio-division locus are separate questions.
 
 ## References
 
