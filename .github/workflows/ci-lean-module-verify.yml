@@ -117,6 +117,7 @@ jobs:
             Meta/source-tool-route/mise.toml
             Meta/analysis-toolchain/mise.toml
             .github/actions/lean-cache-shards/*
+            .github/scripts/bind-compiler-checkpoints.sh
             .github/actions/lean-publication-plan/*
             Meta/compiler-release-catalog/mise.toml
             .github/workflows/ci-compiler-release-writer.yml

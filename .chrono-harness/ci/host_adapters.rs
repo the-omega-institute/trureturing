@@ -52,6 +52,26 @@ pub fn report_inventory_sources() -> [&'static str; 14] {
     ]
 }
 
+// Include the component-only paths and their regression tests in the host
+// adapter dependency inventory. Their command behavior is tested by CI.
+pub fn component_sources() -> [&'static str; 13] {
+    [
+        include_str!("../../.github/actions/lean-cache-release-seed/action.yml"),
+        include_str!("../../.github/actions/lean-cache-shards/run.mjs"),
+        include_str!("../../.github/actions/lean-cache-shards/test-generation.mjs"),
+        include_str!("../../.github/actions/lean-compile-layer/prepare-dependencies.sh"),
+        include_str!("../../.github/actions/lean-publication-plan/action.yml"),
+        include_str!("../../.github/actions/lean-recover-layer/action.yml"),
+        include_str!("../../.github/scripts/bind-compiler-checkpoints.sh"),
+        include_str!("../../.github/scripts/compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/report_progress_origins.py"),
+        include_str!("../../.github/scripts/test-compiler-release-coordinator.py"),
+        include_str!("../../.github/scripts/test-restore-report-progress.py"),
+        include_str!("../../.github/scripts/test-truth-mirror.py"),
+        include_str!("../../.github/scripts/truth-mirror.py"),
+    ]
+}
+
 // Bind the CI, publication and deployment workflows to this proof's dependency inventory.
 pub fn workflow_sources() -> [&'static str; 15] {
     [
@@ -184,6 +204,20 @@ pub fn roadmap_matches(script: &str, workflow: &str) -> (accepted: bool)
 #[cfg(not(verus_keep_ghost))]
 mod native {
     use super::*;
+
+    #[test]
+    fn checkpoint_binding_is_selected_by_both_transport_checks() {
+        let script = ".github/scripts/bind-compiler-checkpoints.sh";
+        let workflow = workflow_sources();
+        let binding = component_sources().into_iter()
+            .find(|source| source.contains("checkpoint-run.mjs"))
+            .expect("missing protected compiler checkpoint binding");
+        assert!(binding.contains("startsWith('compiler-cache-')"));
+        assert!(binding.contains("else await import('./source-run.mjs')"));
+        assert!(workflow.iter().any(|source| source.contains(&format!("bash compiler-workflow/{script}"))));
+        assert!(workflow.iter().any(|source| source.contains("CI_HIT_PATHS:") && source.lines().any(|line| line.trim() == script)));
+        assert!(host_workflow().contains(r"bind-compiler-checkpoints\.sh"));
+    }
 
     #[test]
     fn historical_comparisons_use_the_selected_round() {
