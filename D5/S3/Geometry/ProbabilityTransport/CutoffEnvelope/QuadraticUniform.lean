@@ -10,7 +10,6 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
-import Batteries.Tactic.OpenPrivate
 
 open MeasureTheory Set
 open scoped ENNReal
@@ -20,8 +19,6 @@ open CostTransport.JointCappedMeasureCutoff CostTransport.JointCappedZeroMoments
 set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
-
-open private objective values from D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
 
 private theorem twoTails {b r t : ℝ} (hr : 0 ≤ r) :
     r ^ 2 < (t + b / 2) ^ 2 ↔ t < -b / 2 - r ∨ -b / 2 + r < t := by
