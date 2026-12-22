@@ -7,8 +7,8 @@ internal sealed class ColumnPermutationDocument : IScribeDocumentDefinition
     private const string Owner = "D5/S3/Combinatorics/Graph/EdgeColouring/ColumnPermutation.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Residual column offsets admit the explicit permutations at moduli five and seven. " +
-        "For larger odd moduli a step on scaled offsets has unit displacement.",
+        "Residual column offsets admit unit-displacement permutations at every odd modulus " +
+        "of size at least five.",
         H("Unit displacements on residual column offsets"),
         Blocks(
             Describe.Lean(DescribeId.Create("five"), DeclarationHandle.Create(Owner + "witness5"),
@@ -26,5 +26,17 @@ internal sealed class ColumnPermutationDocument : IScribeDocumentDefinition
                     "For odd n at least nine, the step swaps 1 with n−1 and 2 with 3, cycles 5, 6, 7, " +
                     "and pairs the remaining consecutive residues. It stays in the allowed range " +
                     "and every signed displacement is congruent to ±1 or ±2 modulo n."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("odd"), DeclarationHandle.Create(Owner + "witnessOdd"),
+                H("Odd moduli of size at least nine"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The inverse reverses the cycle through 5, 6, 7 and repeats " +
+                    "each pair swap. Conjugation by multiplication by the unit four gives the " +
+                    "permutation on offsets other than 0 and 1 and preserves unit displacement."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("odd-half"), DeclarationHandle.Create(Owner + "witnessOdd_half"),
+                H("Distinguished transition"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If four times the input offset is 2, four times the output " +
+                    "offset is 3."))),
                 DescribeRole.Theorem))));
 }
