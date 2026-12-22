@@ -52,28 +52,23 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
             if job == "generation-compile":
                 self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
-                transport = workflow.split("install-release-tools.sh --transport-only", 1)[0].split("      - ")[-1]
-                self.assertIn("hashFiles('Meta/tools-release.json') != ''", transport)
-                self.assertIn("hashFiles('report-workflow/Meta/tools-release.json') != ''", transport)
+                checkpoint = workflow.split("      - name: Check out the protected compiler checkpoint transport", 1)[1]
+                checkpoint = checkpoint.split("      - name: Check out the protected compiler shard publisher pin", 1)[0]
+                self.assertEqual(checkpoint.count("if: inputs.kind != 'report' && inputs.source != github.workflow_sha"), 2)
+                self.assertIn("ref: ${{ github.workflow_sha }}", checkpoint)
+                self.assertIn("/.github/scripts/bind-compiler-checkpoints.sh\n", checkpoint)
+                self.assertIn("run: bash compiler-workflow/.github/scripts/bind-compiler-checkpoints.sh\n", checkpoint)
         action = github / "actions/lean-report-cache/readers/action.yml"
         command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
-            scripts = root / "report-workflow/.github/scripts"
-            scripts.mkdir(parents=True)
-            action_path = scripts.parent / "actions/lean-report-cache/readers"
+            action_path = root / "report-workflow/.github/actions/lean-report-cache/readers"
             action_path.mkdir(parents=True)
             (action_path / "worker-profile.sh").write_bytes((action.parent / "worker-profile.sh").read_bytes())
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.org",
                             "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "source"],
                            cwd=root, check=True)
-            (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
-            (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
-            profile = root / "Meta"
-            profile.mkdir()
-            publisher = root / "report-workflow/Meta"
-            publisher.mkdir()
             worker = root / "reader"
             worker.write_text('#!/bin/bash\n[[ "$*" == "--host-root $PWD report-worker prepare" ]] || exit 2\n'
                               'echo "$PWD/readers"\n')
@@ -90,22 +85,11 @@ class ReportScheduleTest(unittest.TestCase):
               esac
             }
             """
-            for archived, old_controller, route, expected in [
-                (True, True, "", ["source", "transport--transport-only"]),
-                (True, False, "", ["source--source-only"]),
-                (False, True, "route=pinned", ["install http:chrono-ci",
-                                               "install http:trureturing-compiled-judge-runtime"]),
-                (False, False, "route=pinned", ["install http:chrono-ci",
-                                                "install http:trureturing-compiled-judge-runtime"]),
-                (False, False, "route=historical", ["install http:chrono-ci"]),
+            for route, expected in [
+                ("route=pinned", ["install http:chrono-ci", "install http:trureturing-compiled-judge-runtime"]),
+                ("route=historical", ["install http:chrono-ci"]),
             ]:
-                with self.subTest(archived=archived, old_controller=old_controller, route=route):
-                    for directory, present in ((profile, archived), (publisher, old_controller)):
-                        pin = directory / "tools-release.json"
-                        if present:
-                            pin.touch()
-                        else:
-                            pin.unlink(missing_ok=True)
+                with self.subTest(route=route):
                     calls = root / "calls"
                     output = root / "output"
                     calls.unlink(missing_ok=True)

@@ -486,70 +486,15 @@ esac
   await assert.rejects(readFile(join(root, 'received-receipts.json')), { code: 'ENOENT' });
 });
 
-test('publication tools follow the source pin and only overlay a separately pinned transport', async t => {
-  const script = await readFile(new URL('../../scripts/install-release-tools.sh', import.meta.url));
-  for (const [source, publisher] of [['', ''], ['', 'current'], ['old', ''], ['old', 'old'], ['old', 'current']]) {
-    const root = await mkdtemp(join(tmpdir(), 'release-tools-'));
-    t.after(() => rm(root, { recursive: true, force: true }));
-    const controller = join(root, 'release-workflow');
-    const install = join(controller, '.github/scripts/install-release-tools.sh');
-    const transport = 'tools/scripts/worktree';
-    const sourceEntry = join(root, '.github/actions/lean-cache-shards/run.mjs');
-    for (const [dir, pin] of [[root, source], [controller, publisher]]) {
-      for (const path of ['.github/scripts', '.github/actions/lean-cache-shards', 'Meta', transport]) {
-        await mkdir(join(dir, path), { recursive: true });
-      }
-      await writeFile(join(dir, '.github/actions/lean-cache-shards/run.mjs'), dir);
-      if (pin) await writeFile(join(dir, 'Meta/tools-release.json'), pin);
-    }
-    await writeFile(install, script);
-    await writeFile(join(root, 'python3'), `#!/bin/sh
-set -eu
-base=$(dirname "$1")/../..
-pin=$(cat "$base/Meta/tools-release.json")
-printf '%s\\n' "$pin"
-if [ "$pin" = old ]; then
-  test "$#" = 1
-else
-  test "$2" = --archive-only && test "$3" = --cache-from && test "$4" = "$PWD"
-fi
-if [ "$pin" = "$FAIL" ]; then exit 27; fi
-for file in lean_module_remote.py lean_generation_objects.py; do
-  printf '%s' "$pin" > "$base/${transport}/$file"
-done
-`, { mode: 0o755 });
-    const run = (args, fail = '') => spawnSync('bash', [install, ...args], {
-      cwd: root, encoding: 'utf8', env: { PATH: root + ':/usr/bin:/bin', FAIL: fail },
-    });
-    const overlay = source && publisher && source !== publisher;
-    const result = run([]);
-    assert.equal(result.status, 0, source + '/' + publisher + ': ' + result.stderr);
-    assert.equal(result.stdout, (source ? 'old\n' : '') + (overlay ? 'current\n' : ''));
-    const only = run(['--transport-only']);
-    assert.equal(only.status, 0, only.stderr);
-    assert.equal(only.stdout, overlay ? 'current\n' : '');
-    if (!source) {
-      assert.equal(await readFile(sourceEntry, 'utf8'), root);
-      assert.deepEqual(await readdir(join(root, transport)), []);
-      continue;
-    }
-    for (const name of ['lean_module_remote.py', 'lean_generation_objects.py']) {
-      assert.equal(await readFile(join(root, transport, name), 'utf8'), overlay ? publisher : source);
-    }
-    assert.equal(run([], source).status, 27);
-    if (overlay) assert.equal(run(['--transport-only'], publisher).status, 27);
-  }
-});
-
 test('historical compiler jobs use the protected checkpoint CLI and the pinned assignment action', async t => {
   const { root, env } = await fixture(t);
   const dir = join(root, '.github/actions/lean-cache-shards');
   await mkdir(dir, { recursive: true });
   const entry = join(dir, 'run.mjs');
   await writeFile(entry, "console.log('historical assignment');");
-  const install = fileURLToPath(new URL('../../scripts/install-release-tools.sh', import.meta.url));
+  const install = fileURLToPath(new URL('../../scripts/bind-compiler-checkpoints.sh', import.meta.url));
   for (let attempt = 0; attempt < 2; attempt++) {
-    const setup = spawnSync('bash', [install, '--compiler-checkpoints-only'], { cwd: root, encoding: 'utf8' });
+    const setup = spawnSync('bash', [install], { cwd: root, encoding: 'utf8' });
     assert.equal(setup.status, 0, setup.stderr);
   }
   const invoke = args => spawnSync(process.execPath, [entry, ...args], {
@@ -1499,7 +1444,7 @@ if (process.argv.at(-1) === 'register-workspace') {
     await rm(calls);
     await writeFile(issuer, '{}');
     assert.equal(run(event, 'restore-published').status, 0);
-    assert.deepEqual(await invocations(), [restore]);
+    assert.deepEqual(await invocations(), [registration, restore]);
     await rm(issuer);
   }
   env.FAIL_RESTORE = '1';

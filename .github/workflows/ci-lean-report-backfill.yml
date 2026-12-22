@@ -32,15 +32,11 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
-            /Meta/tools-release.json
             /Meta/analysis-toolchain/mise.toml
             /Meta/ci-unit-definition/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
             /Meta/source-tool-route/mise.toml
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/install-report-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/report_backlog.py
