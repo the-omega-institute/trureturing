@@ -4,7 +4,7 @@
 
 The bounded cluster sets of the normalized ordinary cutoff curvature are classified at fixed primitive and cubic rates.
 
-**Theorem 1.1 (Every bounded nonnegative interval containing one quarter occurs).**
+**Theorem 1.1 (Every bounded nonnegative closed interval containing one quarter occurs).**
 
 Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCutoffCurvatureCluster.quadratic_cutoff_curvature_cluster_classification`
 
@@ -18,9 +18,9 @@ Let C have a continuous nonnegative density f against Lebesgue measure on [−1,
 
 At every sufficiently small positive s, the intermediate value theorem matches the gain from (−1,−1+p) to the loss from (0,s−p). Both displacements are strictly positive. The matched cutoffs give an ordinary second derivative and a continuous nonnegative K. The clipped-tail derivative at s = 0 gives zero value and slope for E(s) = H(1−s)−Q(1−s), and its derivative is continuous at zero. Since E″(s) = sK(s), two Cauchy mean value applications give E(s)/s³ = K(r)/6 for some 0 < r < s. The cubic limit places one quarter between the limits inferior and superior. Connected images of positive intervals and boundedness identify the full interval between those limits with the cluster set.
 
-Conversely, prescribe an interval [l,u] with 0 ≤ l ≤ 1/4 ≤ u. Use disjoint triangular pulses centered at aₙ = 2⁻ⁿ⁻³ with half-width aₙ². Their host profile k(t) equals one quarter between pulses and is linear on either side of each center. The high centers have value u. The low centers have values l + (1/4−l)/(n+2), which approach l and remain positive even when l = 0. For g(t) = 4tk(t) and g(0) = 0, each pulse changes the primitive by O(aₙ³). Summing the geometric tail gives integral from 0 to t of g equal to t²/2 + O(t³).
+Conversely, prescribe an interval [l,u] with 0 ≤ l ≤ 1/4 ≤ u. For n = 0,1,2,… use disjoint triangular pulses centered at aₙ = 2⁻ⁿ⁻³ with half-width aₙ². Their host profile k(t) equals one quarter between pulses and is linear on either side of each center. Even n have center value u. Odd n have center values l + (1/4−l)/(n+2), which approach l and remain positive even when l = 0. For g(t) = 4tk(t) and g(0) = 0, each pulse changes the primitive by O(aₙ³). Summing the geometric tail gives integral from 0 to t of g equal to t²/2 + O(t³).
 
-Set f(x) = g(min(|x+1|,|x|)). At 0 < s < 1, the cutoffs −1+s/2 and s/2 share the prescribed budget because both transferred intervals have the same mass. Their separation is one, so the curvature law gives K(s) = k(s/2). The upper transferred first moment minus the lower one equals the transferred mass, by translation by one. This gives E′(s) = s²/8 + O(s³) and the cubic coefficient 1/24. The construction includes the singleton {1/4} and every allowed interval with lower endpoint zero.
+Set f(x) = g(min(|x+1|,|x|)), so f(−1+t) = f(t) throughout 0 < t < 1/2. At 0 < s < 1, the cutoffs −1+s/2 and s/2 share the prescribed budget because both transferred intervals have the same mass. Their separation is one. At slope 1−s, both ordinary derivatives exist and the curvature law gives K(s) = k(s/2). The upper transferred first moment minus the lower one equals the transferred mass, by translation by one. This gives E′(s) = s²/8 + O(s³) and the cubic coefficient 1/24. On the clipped side H agrees with Q on [1,2). The construction includes the singleton {1/4} and every allowed interval with lower endpoint zero.
 
 ## References
 

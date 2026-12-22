@@ -113,7 +113,7 @@ set_option maxHeartbeats 1600000
 
 noncomputable section
 
--- Index k represents the pulse with n = k + 1.
+-- The pulse index starts at zero.
 private def center (k : ℕ) : ℝ := (1 / 8) * (1 / 2) ^ k
 private def width (k : ℕ) : ℝ := center k ^ 2
 private def left (k : ℕ) : ℝ := center k - width k
@@ -192,13 +192,6 @@ private theorem support_tent (k : ℕ) : support (tent k) = Ioo (left k) (right 
 private theorem tent_zero_of_not_mem {k : ℕ} {x : ℝ} (hx : x ∉ Ioo (left k) (right k)) :
     tent k x = 0 := by
   rwa [← notMem_support, support_tent]
-
-private theorem pairwise_disjoint_tsupport :
-    Pairwise (Disjoint on fun k : ℕ => tsupport (tent k)) := by
-  intro j k hjk
-  have hsub (i : ℕ) : tsupport (tent i) ⊆ Icc (left i) (right i) :=
-    closure_minimal (by rw [support_tent]; exact Ioo_subset_Icc_self) isClosed_Icc
-  exact (pairwise_disjoint_intervals hjk).mono (hsub j) (hsub k)
 
 private def weighted (d : ℝ) (k : ℕ) (x : ℝ) : ℝ := 4 * x * d * tent k x
 

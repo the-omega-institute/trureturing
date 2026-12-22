@@ -13,7 +13,7 @@ internal sealed class QuadraticCutoffCurvatureClusterDocument : IScribeDocumentD
             Describe.Lean(
                 DescribeId.Create("quadratic-cutoff-curvature-cluster-classification"),
                 DeclarationHandle.Create(Gid + ".quadratic_cutoff_curvature_cluster_classification"),
-                H("Every bounded nonnegative interval containing one quarter occurs"),
+                H("Every bounded nonnegative closed interval containing one quarter occurs"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -37,18 +37,20 @@ internal sealed class QuadraticCutoffCurvatureClusterDocument : IScribeDocumentD
                         + "boundedness identify the full interval between those limits with the cluster set.")),
                     Paragraph(Text(
                         "Conversely, prescribe an interval [l,u] with 0 ≤ l ≤ 1/4 ≤ u. "
-                        + "Use disjoint triangular pulses centered at aₙ = 2⁻ⁿ⁻³ with half-width aₙ². "
+                        + "For n = 0,1,2,… use disjoint triangular pulses centered at aₙ = 2⁻ⁿ⁻³ with half-width aₙ². "
                         + "Their host profile k(t) equals one quarter between pulses and is linear on either side "
-                        + "of each center. The high centers have value u. The low centers have values "
+                        + "of each center. Even n have center value u. Odd n have center values "
                         + "l + (1/4−l)/(n+2), which approach l and remain positive even when l = 0. "
                         + "For g(t) = 4tk(t) and g(0) = 0, each pulse changes the primitive by O(aₙ³). "
                         + "Summing the geometric tail gives integral from 0 to t of g equal to t²/2 + O(t³).")),
                     Paragraph(Text(
-                        "Set f(x) = g(min(|x+1|,|x|)). At 0 < s < 1, the cutoffs −1+s/2 and s/2 share the "
+                        "Set f(x) = g(min(|x+1|,|x|)), so f(−1+t) = f(t) throughout 0 < t < 1/2. "
+                        + "At 0 < s < 1, the cutoffs −1+s/2 and s/2 share the "
                         + "prescribed budget because both transferred intervals have the same mass. Their "
-                        + "separation is one, so the curvature law gives K(s) = k(s/2). The upper transferred "
+                        + "separation is one. At slope 1−s, both ordinary derivatives exist and the curvature law gives K(s) = k(s/2). "
+                        + "The upper transferred "
                         + "first moment minus the lower one equals the transferred mass, by translation by one. "
-                        + "This gives E′(s) = s²/8 + O(s³) and the cubic coefficient 1/24. "
+                        + "This gives E′(s) = s²/8 + O(s³) and the cubic coefficient 1/24. On the clipped side H agrees with Q on [1,2). "
                         + "The construction includes the singleton {1/4} and every allowed interval with lower endpoint zero."))),
                 DescribeRole.Theorem))));
 }
