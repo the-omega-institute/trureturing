@@ -152,7 +152,7 @@ open MeasureTheory
 pointwise incoming density rates and determines ordinary cutoff curvature. -/
 theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc (-1 : ℝ) 1))
-    (hn : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x) {C : FiniteMeasure ℝ}
+    {C : FiniteMeasure ℝ}
     (hC : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
     {δ α ML MR cL cR : ℝ} (hδ : 0 < δ) (hα : 0 < α) (hα1 : α ≤ 1)
@@ -202,14 +202,35 @@ theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → �
     hFTC (by norm_num) ht.1.le ⟨by linarith [ht.1], ht.2.trans_le (min_le_right δ 1)⟩
   have hdenL := density_rate_of_holder_primitive hα hα1 hd hML hDL hL hPL
   have hdenR := density_rate_of_holder_primitive hα hα1 hd hMR hDR hR hPR
+  let g := fun x : ℝ => max (f x) 0
+  have hg : ContinuousOn g (Icc (-1 : ℝ) 1) := hf.sup continuousOn_const
+  have hn (x : ℝ) : 0 ≤ g x := le_max_right _ _
+  have hgDensity : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
+      (fun x => ENNReal.ofReal (g x)) := by
+    rw [hC]
+    congr 1
+    funext x
+    change ENNReal.ofReal (f x) = ENNReal.ofReal (max (f x) 0)
+    rcases le_total (f x) 0 with h | h
+    · rw [max_eq_right h, ENNReal.ofReal_eq_zero.mpr h, ENNReal.ofReal_zero]
+    · rw [max_eq_left h]
+  have positive_part_rate {u : ℝ → ℝ} {c : ℝ} (hc : 0 < c)
+      (hu : Tendsto (fun t : ℝ => u t / t) (𝓝[>] (0 : ℝ)) (𝓝 (2 * c))) :
+      Tendsto (fun t : ℝ => max (u t) 0 / t) (𝓝[>] (0 : ℝ)) (𝓝 (2 * c)) := by
+    apply hu.congr'
+    filter_upwards [self_mem_nhdsWithin, hu.eventually (Ioi_mem_nhds (by positivity : 0 < 2 * c))]
+      with t (ht : 0 < t) (hpos : 0 < u t / t)
+    rw [max_eq_left ((div_pos_iff_of_pos_right ht).mp hpos).le]
   have hpow (t : ℝ) : t ^ ((2 : ℝ) - 1) = t := by
     rw [show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one]
-  have hdenL' : Tendsto (fun t : ℝ => f (-1 + t) / t ^ ((2 : ℝ) - 1))
-      (𝓝[>] (0 : ℝ)) (𝓝 (2 * cL)) := by simpa only [hpow] using hdenL
-  have hdenR' : Tendsto (fun t : ℝ => f (0 + t) / t ^ ((2 : ℝ) - 1))
-      (𝓝[>] (0 : ℝ)) (𝓝 (2 * cR)) := by simpa only [zero_add, hpow] using hdenR
+  have hdenL' : Tendsto (fun t : ℝ => g (-1 + t) / t ^ ((2 : ℝ) - 1))
+      (𝓝[>] (0 : ℝ)) (𝓝 (2 * cL)) := by
+    simpa only [g, hpow] using positive_part_rate hcL hdenL
+  have hdenR' : Tendsto (fun t : ℝ => g (0 + t) / t ^ ((2 : ℝ) - 1))
+      (𝓝[>] (0 : ℝ)) (𝓝 (2 * cR)) := by
+    simpa only [g, zero_add, hpow] using positive_part_rate hcR hdenR
   have hr : (0 : ℝ) ∈ Ioo (-1) 1 := ⟨by norm_num, by norm_num⟩
-  have hSecond := quadratic_cutoff_boundary_curvature_power hf hn hC hr rfl
+  have hSecond := quadratic_cutoff_boundary_curvature_power hg (fun x _ => hn x) hgDensity hr rfl
     (show 0 < 2 * cL by positivity) (show 0 < 2 * cR by positivity) hdenL' hdenR'
   dsimp only at hSecond
   simp only [sub_zero, max_self, ite_true, hpow, zero_add, one_mul,
@@ -224,9 +245,10 @@ theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → �
     simp only [id_eq, div_mul_cancel₀ _ htpos.ne']
   have hfzero : f 0 = 0 := tendsto_nhds_unique
     ((hfc 0 ⟨by norm_num, by norm_num⟩).tendsto.mono_left nhdsWithin_le_nhds) hDensityZero
-  have hAnchor := quadratic_cutoff_boundary_smoothness hf hn hC hr rfl
+  have hgzero : g 0 = 0 := by simp [g, hfzero]
+  have hAnchor := quadratic_cutoff_boundary_smoothness hg (fun x _ => hn x) hgDensity hr rfl
   dsimp only at hAnchor
-  simp only [sub_zero, hfzero, mul_zero] at hAnchor
+  simp only [sub_zero, hgzero, mul_zero] at hAnchor
   refine ⟨hAnchor.1.mpr True.intro, hAnchor.2 True.intro, ?_, hSecond.2⟩
   have harg : Tendsto (fun s : ℝ => 1 - s) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
     simpa only [sub_zero, id_eq] using ht.const_sub (1 : ℝ)

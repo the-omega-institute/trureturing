@@ -17,8 +17,8 @@ internal sealed class QuadraticCutoffHolderPrimitiveRateDocument : IScribeDocume
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Let f be continuous and nonnegative on [−1,1]. Give C density f on that "
-                    + "carrier, take B=C((0,1]), and let H be the fixed-budget envelope of −x² "
+                    "Let f be continuous on [−1,1]. Give C density max(f,0) on that carrier, "
+                    + "take B=C((0,1]), and let H be the fixed-budget envelope of −x² "
                     + "on [−1,1]. For 0<α≤1, assume the two incoming profiles f(−1+t) and f(t) "
                     + "satisfy pairwise α-Hölder bounds on [0,min(δ,1)] for some δ>0, with "
                     + "possibly different constants. The integral of each profile from zero to "
@@ -31,8 +31,9 @@ internal sealed class QuadraticCutoffHolderPrimitiveRateDocument : IScribeDocume
                     + "term gives 2ci and an error bounded by ci·η. The remainder divided by "
                     + "the interval length times t tends to zero for fixed η. Then take η to zero.")),
                 Paragraph(Text(
-                    "The two normalized density limits are 2cL and 2cR. The frozen power-density "
-                    + "formula gives the limit of (H″(1−s)−B/2)/s as s tends to zero from above "
+                    "The normalized profiles tend to 2cL and 2cR. Both limits are positive, so "
+                    + "taking the positive part preserves the profiles near their incoming endpoints. "
+                    + "The power-density formula gives the limit of (H″(1−s)−B/2)/s as s tends to zero from above "
                     + "at the actual fixed-budget cutoffs. The limit is 2/(cL^(−1/2)+cR^(−1/2))². "
                     + "Both H and H′ are differentiable at 1−s for all sufficiently small "
                     + "positive s. The upper density vanishes at zero, so H is C² at 1 and "
