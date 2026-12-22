@@ -1,18 +1,18 @@
-# Source 1306479734df5db15afb9ead441f5f30454b2965
+# Source fba12ae0ffd48a52e0a2ad6ccc667ea970378989
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.125.pr.568"
+version = "0.1.0-alpha.127.pr.572"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.125.pr.568/trureturing-admission-linux-aarch64.tar.gz"
-checksum = "sha256:bb2d5d20f900af8fe5844893b59ba0b744f765355d4e92db7b3da18b97fb24d4"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.127.pr.572/trureturing-admission-linux-aarch64.tar.gz"
+checksum = "sha256:71e7c8c4e5836a1105348058768e07c27ab8e18a3f62d56468ae314e28d167f6"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.125.pr.568/trureturing-admission-linux-x86_64.tar.gz"
-checksum = "sha256:455136dcd6f8e52a56d43a7200f4f1d8b385f34360164ac4cad138711cd3a739"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.127.pr.572/trureturing-admission-linux-x86_64.tar.gz"
+checksum = "sha256:45a0bf8cda3f2ee7adf7093a968f94c593e5f1b209c78dd69608ff9afdb59eeb"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.125.pr.568/trureturing-admission-macos-aarch64.tar.gz"
-checksum = "sha256:308d878ee4cd80800a29a5a73c9255961ea6b186d8b08791f3d1e32334cb377c"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.127.pr.572/trureturing-admission-macos-aarch64.tar.gz"
+checksum = "sha256:02457caf166afcbc2cff9c394401e9bbbcb6fd6ec0d96c29c103d26427a5ae2b"
 
 [vars]
 filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
