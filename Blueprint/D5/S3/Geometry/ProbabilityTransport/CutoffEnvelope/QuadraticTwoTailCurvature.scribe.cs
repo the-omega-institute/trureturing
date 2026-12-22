@@ -37,5 +37,30 @@ internal sealed class QuadraticTwoTailCurvatureDocument : IScribeDocumentDefinit
                     + "the entire cap mass cannot have this pair. "
                     + "For a unit budget and slope zero, the endpoints −1/2 and 1/2 give "
                     + "curvature 1 for density 1 and 31/32 for density 1+t/2."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("moving-tail-moment-nonnegative"),
+                DeclarationHandle.Create(Gid + ".movingTailMomentNonneg"),
+                H("A positive upper density suffices for the moving tail moment"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For continuous f with f(L)≥0 and f(R)>0, keep the central integral fixed "
+                    + "and impose L+R=−b. The primitive has a local inverse at R. "
+                    + "The sum map remains regular even if f(L)=0. Differentiation along the "
+                    + "resulting endpoint functions gives the tail moment term "
+                    + "(R−L)f(L)f(R)/(f(L)+f(R))."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("interior-curvature-nonnegative"),
+                DeclarationHandle.Create(Gid + ".interiorCurvatureNonneg"),
+                H("Local curvature allows a zero density at the lower cutoff"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For the cap with continuous nonnegative density, assume both cutoffs "
+                    + "are distinct and interior and the upper cutoff has positive density. "
+                    + "The neighboring cutoffs retain the same budget. The envelope has "
+                    + "second derivative B/2 + (R−L)f(L)f(R)/(f(L)+f(R)), also when f(L)=0."))),
+                DescribeRole.Theorem))));
 }
