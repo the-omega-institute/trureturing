@@ -81,7 +81,7 @@ private theorem movingTails {P : ℝ → ℝ} {L R dL dR b : ℝ}
     convert h using 1
     field_simp [hpR.ne', ne_of_gt (add_pos hpL hpR)]
 
-private theorem movingTailMoment {f : ℝ → ℝ} (hf : Continuous f) {L R b B : ℝ}
+theorem movingTailMoment {f : ℝ → ℝ} (hf : Continuous f) {L R b B : ℝ}
     (hL : 0 < f L) (hR : 0 < f R) (hb : b = -(L + R)) :
     ∃ left right : ℝ → ℝ, left b = L ∧ right b = R ∧
       ContinuousAt left b ∧ ContinuousAt right b ∧
@@ -112,7 +112,7 @@ private theorem movingTailMoment {f : ℝ → ℝ} (hf : Continuous f) {L R b B 
     ring
 
 
-private theorem derivativeAtFullStrictCutoff {K : Set ℝ} (hK : IsCompact K)
+theorem derivativeAtFullStrictCutoff {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B b top τ : ℝ}
     (htop : top ∈ K) (hmax : IsMaxOn (fun t => F t - b * t) K top)
@@ -142,7 +142,7 @@ private theorem derivativeAtFullStrictCutoff {K : Set ℝ} (hK : IsCompact K)
   · apply (hasDerivWithinAt_iff_tendsto_slope' (by simp : b ∉ Ioi b)).mp
     simpa [hτ.ne', hhi, hla] using hright
 
-private theorem derivativeAtTwoTails {C : FiniteMeasure ℝ}
+theorem derivativeAtTwoTails {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ Icc (-1 : ℝ) 1) {B b L R : ℝ}
     (hL : -1 < L) (hLR : L < R) (hR : R < 1) (hCenter : L + R = -b)
     (hMass : (C : Measure ℝ).real (Ico (-1) L ∪ Ioc R 1) = B) :
@@ -189,11 +189,11 @@ private theorem derivativeAtTwoTails {C : FiniteMeasure ℝ}
   dsimp [top]
   ring
 
-private noncomputable def densityCap {f : ℝ → ℝ} (hf : Continuous f) : FiniteMeasure ℝ :=
+noncomputable def densityCap {f : ℝ → ℝ} (hf : Continuous f) : FiniteMeasure ℝ :=
   ⟨(volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun x => ENNReal.ofReal (f x)),
     isFiniteMeasure_withDensity_ofReal hf.integrableOn_Icc.hasFiniteIntegral⟩
 
-private theorem densityCap_supp {f : ℝ → ℝ} (hf : Continuous f) :
+theorem densityCap_supp {f : ℝ → ℝ} (hf : Continuous f) :
     ∀ᵐ x ∂(densityCap hf : Measure ℝ), x ∈ Icc (-1 : ℝ) 1 := by
   exact (withDensity_absolutelyContinuous _ _).ae_le
     (ae_restrict_mem measurableSet_Icc)
@@ -224,7 +224,7 @@ private theorem integral_tails {g : ℝ → ℝ} (hg : Continuous g)
     (hg.integrableOn_Icc.mono_set Ioc_subset_Icc_self),
     integral_Ico_eq_integral_Ioc, intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hR]
 
-private theorem tail_readouts {f : ℝ → ℝ} (hf : Continuous f)
+theorem tail_readouts {f : ℝ → ℝ} (hf : Continuous f)
     (hn : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x)
     {L R : ℝ} (hL : -1 ≤ L) (hLR : L ≤ R) (hR : R ≤ 1) :
     let C := (densityCap hf : Measure ℝ)
@@ -246,7 +246,7 @@ private theorem tail_readouts {f : ℝ → ℝ} (hf : Continuous f)
     simp only [id_eq, mul_comm (a := f _)] at h
     exact h.trans (integral_tails (continuous_id.mul hf) hL hLR hR)
 
-private theorem tailMass_sub_primitive {f : ℝ → ℝ} (hf : Continuous f) (L R : ℝ) :
+theorem tailMass_sub_primitive {f : ℝ → ℝ} (hf : Continuous f) (L R : ℝ) :
     (∫ x in (-1 : ℝ)..L, f x) + (∫ x in R..(1 : ℝ), f x) =
       ((∫ x in (0 : ℝ)..(1 : ℝ), f x) - (∫ x in (0 : ℝ)..(-1 : ℝ), f x)) -
       ((∫ x in (0 : ℝ)..R, f x) - (∫ x in (0 : ℝ)..L, f x)) := by
