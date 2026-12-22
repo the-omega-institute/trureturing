@@ -25,8 +25,8 @@ internal sealed class DyadicHolderCurvaturePulseProfileDocument : IScribeDocumen
                     + "and t²/2 is at most (2u)(4/3)(8/7)^(2+γ)t^(1+1/α). On [0,1] any two inputs "
                     + "satisfy the Hölder bound with constant 1+32u·8^α and exponent α.")),
                 Paragraph(Text(
-                    "The centers are a_n=2^(−n−3) with half-widths a_n^(1/α)/8. The tent at an even "
-                    + "center reaches u, and the tent at an odd center reaches l+(1/4−l)/(n+2). "
+                    "The centers are a_n=2^(−n−3) with half-widths a_n^(1/α)/8. At even centers k is u. "
+                    + "At odd centers k is l+(1/4−l)/(n+2). "
                     + "Between tents the readout is 1/4. At most two weighted tents contribute to "
                     + "a difference between two points. Their amplitudes and slopes give a uniform "
                     + "Hölder estimate, including across gaps and at zero. The integral estimates "

@@ -126,14 +126,11 @@ theorem quadratic_cutoff_holder_cluster_realization {α : ℝ} (hα : 0 < α) (h
     have hm : leftPrimitive f t = rightPrimitive f t :=
       (symmetric_primitives g ⟨ht.1.le, ht.2.le⟩).1.trans
         (symmetric_primitives g ⟨ht.1.le, ht.2.le⟩).2.symm
-    have hleft : -1 < -1 + t := by linarith [ht.1]
-    have hcenter : (-1 + t) + t = -(1 - s) := by dsimp [t]; ring
+    have hsum : t + t = s := by dsimp [t]; ring
     have hmass := matched_tail_budget hf hn ht.1.le hord.le hq.le hm
-    have hfirst := derivativeAtTwoTails (densityCap_supp hf) hleft hord hq hcenter hmass
-    obtain ⟨_, _, _, _, _, _, _, hsecond⟩ :=
-      interiorCurvatureNonneg hf hn hleft hord hq hposR hcenter hmass
-    change HasDerivAt (deriv (cutoffEnvelope hf)) _ (1 - s) at hsecond
-    refine ⟨hmass, hfirst.differentiableAt, hsecond.differentiableAt, ?_⟩
+    have hlocal := curvature_local hf hn hs.1 ht.1 hsum hord hq hposR hm
+    have hsecond := hlocal.2.1
+    refine ⟨hmass, hlocal.1, hsecond.differentiableAt, ?_⟩
     rw [curvatureExcess, hsecond.deriv, add_sub_cancel_left, hL, hR]
     have hgEq : g t = 4 * t * k t := hform t
     have hsep : t - (-1 + t) = 1 := by ring

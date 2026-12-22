@@ -253,7 +253,7 @@ theorem matched_tail_budget {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0
   exact intervalIntegral.integral_add_adjacent_intervals
     (hf.intervalIntegrable 0 q) (hf.intervalIntegrable q 1)
 
-private theorem curvature_local {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x)
+theorem curvature_local {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x)
     {s p q : ℝ} (hs : 0 < s) (hp : 0 < p) (hsum : p + q = s)
     (horder : -1 + p < q) (hq1 : q < 1) (hpos : 0 < f q)
     (hm : leftPrimitive f p = rightPrimitive f q) :

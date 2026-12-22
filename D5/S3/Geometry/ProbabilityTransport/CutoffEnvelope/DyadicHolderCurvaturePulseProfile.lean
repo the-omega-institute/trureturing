@@ -6,18 +6,21 @@
    utility: none
    digest: Realize a prescribed curvature cluster interval by a Hölder incoming profile. -/
 
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.DyadicCurvaturePulseProfile
 
 /-! Dyadic pulses with a uniform pairwise Hölder estimate and controlled primitive. -/
 
-open Filter Function MeasureTheory Set
+open Filter Function MeasureTheory
+open Set hiding center
 open scoped NNReal Topology
 
 set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
+
+open DyadicPulse (center center_pos center_le center_add center_succ center_antitone
+  summable_center tendsto_center_right tendsto_even_indices tendsto_odd_indices target amplitude
+  target_mem target_pos abs_amplitude_le)
 
 private theorem holder_disjoint_tsum {W : ℕ → ℝ → ℝ} {s : Set ℝ} {α C : ℝ} (hC : 0 ≤ C)
     (hW : ∀ k x, x ∈ s → ∀ y, y ∈ s → |W k x - W k y| ≤ C * |x - y| ^ α)
@@ -94,7 +97,7 @@ private theorem pulse_weighted_holder {a w α : ℝ} (ha : 0 < a) (hw : 0 < w)
           mul_le_mul (mul_le_mul_of_nonneg_left (hnear ht) (by positivity))
             (pulse_tent_bound a hw t).2 (pulse_tent_bound a hw t).1 (by positivity)
         _ = _ := by ring
-    · simp [W, pulse_tent_zero hw ht]
+    · simp only [W, pulse_tent_zero hw ht, mul_zero, abs_zero]
       positivity
   have hdiff : |W x - W y| ≤ 16 * |d| * a := by
     calc
@@ -115,7 +118,8 @@ private theorem pulse_weighted_holder {a w α : ℝ} (ha : 0 < a) (hw : 0 < w)
       rw [abs_mul, abs_mul, abs_of_nonneg (pulse_tent_bound a hw y).1]
       apply add_le_add
       · exact mul_le_mul (hnear hx) (pulse_tent_slope a hw x y) (abs_nonneg _) (by positivity)
-      · simpa only [mul_one] using mul_le_mul_of_nonneg_left (pulse_tent_bound a hw y).2 (abs_nonneg _)
+      · simpa only [mul_one] using
+          mul_le_mul_of_nonneg_left (pulse_tent_bound a hw y).2 (abs_nonneg _)
     have hdx : |x - y| ≤ 2 * a * (|x - y| / w) := by
       rw [← mul_div_assoc, le_div_iff₀ hw]
       nlinarith [mul_nonneg (abs_nonneg (x - y)) (show 0 ≤ 2 * a - w by linarith)]
@@ -130,7 +134,7 @@ private theorem pulse_weighted_holder {a w α : ℝ} (ha : 0 < a) (hw : 0 < w)
     · exact slopeNear hx
     · by_cases hy : y ∈ Icc (a - w) (a + w)
       · simpa only [abs_sub_comm y x, abs_sub_comm (W y) (W x)] using slopeNear hy (y := x)
-      · simp [W, pulse_tent_zero hw hx, pulse_tent_zero hw hy]
+      · simp only [W, pulse_tent_zero hw hx, pulse_tent_zero hw hy, mul_zero, sub_zero, abs_zero]
         positivity
   let z := |x - y| / w
   have hz : 0 ≤ z := div_nonneg (abs_nonneg _) hw.le
@@ -163,31 +167,14 @@ private theorem pulse_width_parameters {a α : ℝ} (ha : 0 < a) (ha1 : a ≤ 1)
       inv_mul_cancel₀ hα.ne', Real.rpow_one]
     field_simp [ne_of_gt (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 8) α)]
 
-private def pulseScale (n : ℕ) : ℝ := (1 / 8) * (1 / 2) ^ n
-
-private theorem pulseScale_pos (n : ℕ) : 0 < pulseScale n := by
-  unfold pulseScale
-  positivity
-
-private theorem pulseScale_le_one (n : ℕ) : pulseScale n ≤ 1 := by
-  unfold pulseScale
-  calc
-    (1 / 8 : ℝ) * (1 / 2) ^ n ≤ (1 / 8 : ℝ) * 1 :=
-      mul_le_mul_of_nonneg_left (pow_le_one₀ (by norm_num) (by norm_num)) (by norm_num)
-    _ ≤ 1 := by norm_num
-
-private theorem pulseScale_add (j k : ℕ) : pulseScale (j + k) = pulseScale k * (1 / 2) ^ j := by
-  simp only [pulseScale, pow_add]
-  ring
-
 private theorem pulseScale_square_add (j k : ℕ) :
-    pulseScale (j + k) ^ 2 = pulseScale k ^ 2 * (1 / 4 : ℝ) ^ j := by
-  rw [pulseScale_add, mul_pow, ← pow_mul, Nat.mul_comm, pow_mul]
+    center (j + k) ^ 2 = center k ^ 2 * (1 / 4 : ℝ) ^ j := by
+  rw [center_add, mul_pow, ← pow_mul, Nat.mul_comm, pow_mul]
   norm_num
 
-private theorem summable_pulseScale_square : Summable (fun k : ℕ => pulseScale k ^ 2) := by
+private theorem summable_pulseScale_square : Summable (fun k : ℕ => center k ^ 2) := by
   have h := (summable_geometric_of_lt_one (by norm_num) (by norm_num : (1 / 4 : ℝ) < 1)).mul_left
-    (pulseScale 0 ^ 2)
+    (center 0 ^ 2)
   simpa only [← pulseScale_square_add, add_zero] using h
 
 set_option maxHeartbeats 600000 in
@@ -195,93 +182,78 @@ set_option maxHeartbeats 600000 in
 private theorem pulse_geometric_tail {F : ℕ → ℝ} {t γ M : ℝ}
     (ht : 0 < t) (hγ : 0 ≤ γ) (hM : 0 ≤ M)
     (hF : ∀ n, 0 ≤ F n)
-    (hbound : ∀ n, F n ≤ M * pulseScale n ^ 2 * pulseScale n ^ γ)
-    (hz : ∀ n, (8 / 7) * t < pulseScale n → F n = 0) :
+    (hbound : ∀ n, F n ≤ M * center n ^ 2 * center n ^ γ)
+    (hz : ∀ n, (8 / 7) * t < center n → F n = 0) :
     (∑' n, F n) ≤ M * (4 / 3) * ((8 / 7) * t) ^ 2 * ((8 / 7) * t) ^ γ := by
   classical
   have hFsum : Summable F := by
     refine (summable_pulseScale_square.mul_left M).of_norm_bounded fun n => ?_
     rw [Real.norm_of_nonneg (hF n)]
     exact (hbound n).trans (mul_le_of_le_one_right (by positivity)
-      (Real.rpow_le_one (pulseScale_pos n).le (pulseScale_le_one n) hγ))
-  have hl : Tendsto pulseScale atTop (𝓝 0) := by
-    unfold pulseScale
-    simpa only [mul_zero] using
-      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-        (by norm_num : (1 / 2 : ℝ) < 1)).const_mul (1 / 8 : ℝ)
-  have hN : ∃ n : ℕ, pulseScale n ≤ (8 / 7) * t := by
+      (Real.rpow_le_one (center_pos n).le ((center_le n).trans (by norm_num)) hγ))
+  have hl := tendsto_center_right.mono_right nhdsWithin_le_nhds
+  have hN : ∃ n : ℕ, center n ≤ (8 / 7) * t := by
     obtain ⟨n, hn⟩ := (hl.eventually (eventually_lt_nhds (by positivity :
       (0 : ℝ) < (8 / 7) * t))).exists
     exact ⟨n, hn.le⟩
   let N := Nat.find hN
-  have hNs : pulseScale N ≤ (8 / 7) * t := Nat.find_spec hN
+  have hNs : center N ≤ (8 / 7) * t := Nat.find_spec hN
   have hzN (n : ℕ) (hn : n < N) : F n = 0 :=
     hz n (lt_of_not_ge (Nat.find_min hN hn))
-  have hbase (j : ℕ) : pulseScale (j + N) ≤ (8 / 7) * t := by
-    rw [pulseScale_add]
-    exact (mul_le_of_le_one_right (pulseScale_pos N).le
+  have hbase (j : ℕ) : center (j + N) ≤ (8 / 7) * t := by
+    rw [center_add]
+    exact (mul_le_of_le_one_right (center_pos N).le
       (pow_le_one₀ (by norm_num) (by norm_num))).trans hNs
   rw [← hFsum.sum_add_tsum_nat_add N,
     Finset.sum_eq_zero (fun k hk => hzN k (Finset.mem_range.mp hk)), zero_add]
-  have htail : Summable (fun k : ℕ => (M * (((8 / 7) * t) ^ γ)) * pulseScale (k + N) ^ 2) :=
+  have htail : Summable (fun k : ℕ => (M * (((8 / 7) * t) ^ γ)) * center (k + N) ^ 2) :=
     (summable_nat_add_iff N).2 (summable_pulseScale_square.mul_left _)
   calc
-    ∑' j, F (j + N) ≤ ∑' j : ℕ, (M * (((8 / 7) * t) ^ γ)) * pulseScale (j + N) ^ 2 := by
+    ∑' j, F (j + N) ≤ ∑' j : ℕ, (M * (((8 / 7) * t) ^ γ)) * center (j + N) ^ 2 := by
       apply ((summable_nat_add_iff N).2 hFsum).tsum_le_tsum _ htail
       intro j
       refine (hbound (j + N)).trans ?_
       calc
-        _ ≤ M * pulseScale (j + N) ^ 2 * (((8 / 7) * t) ^ γ) :=
+        _ ≤ M * center (j + N) ^ 2 * (((8 / 7) * t) ^ γ) :=
           mul_le_mul_of_nonneg_left
-            (Real.rpow_le_rpow (pulseScale_pos _).le (hbase j) hγ) (by positivity)
+            (Real.rpow_le_rpow (center_pos _).le (hbase j) hγ) (by positivity)
         _ = _ := by ring
-    _ = M * (4 / 3) * pulseScale N ^ 2 * ((8 / 7) * t) ^ γ := by
+    _ = M * (4 / 3) * center N ^ 2 * ((8 / 7) * t) ^ γ := by
       simp_rw [pulseScale_square_add, ← mul_assoc, tsum_mul_left,
         tsum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
           (by norm_num : (1 / 4 : ℝ) < 1)]
       ring
     _ ≤ _ := by
       gcongr
-      exact (pulseScale_pos N).le
+      exact (center_pos N).le
 
 namespace DyadicHolderPulse
 
 variable (width : ℕ → ℝ)
-variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ pulseScale n / 8)
+variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ center n / 8)
 
-private def pulseLeft (n : ℕ) : ℝ := pulseScale n - width n
-private def pulseRight (n : ℕ) : ℝ := pulseScale n + width n
-private def pulse (n : ℕ) (x : ℝ) : ℝ := pulseTent (pulseScale n) (width n) x
+private def pulseLeft (n : ℕ) : ℝ := center n - width n
+private def pulseRight (n : ℕ) : ℝ := center n + width n
+private def pulse (n : ℕ) (x : ℝ) : ℝ := pulseTent (center n) (width n) x
 
 include hwidth in
-private theorem left_lower (n : ℕ) : 7 / 8 * pulseScale n ≤ pulseLeft width n := by
+private theorem left_lower (n : ℕ) : 7 / 8 * center n ≤ pulseLeft width n := by
   have hn := (hwidth n).2
   dsimp [pulseLeft]
   linarith
 
 include hwidth in
-private theorem right_upper (n : ℕ) : pulseRight width n ≤ 9 / 8 * pulseScale n := by
+private theorem right_upper (n : ℕ) : pulseRight width n ≤ 9 / 8 * center n := by
   have hn := (hwidth n).2
   dsimp [pulseRight]
   linarith
 
-private theorem scale_succ (n : ℕ) : pulseScale (n + 1) = pulseScale n / 2 := by
-  unfold pulseScale
-  rw [pow_succ]
-  ring
-
-private theorem scale_antitone : Antitone pulseScale := by
-  apply antitone_nat_of_succ_le
-  intro k
-  rw [scale_succ]
-  linarith [pulseScale_pos k]
-
 include hwidth in
 private theorem separated {j k : ℕ} (hjk : j < k) :
     pulseRight width k < pulseLeft width j := by
-  have h := scale_antitone hjk
-  rw [scale_succ] at h
-  linarith [left_lower width hwidth j, right_upper width hwidth k, pulseScale_pos j]
+  have h := center_antitone hjk
+  rw [center_succ] at h
+  linarith [left_lower width hwidth j, right_upper width hwidth k, center_pos j]
 
 include hwidth in
 private theorem disjoint_intervals :
@@ -300,46 +272,15 @@ private theorem pulse_zero_other {j k : ℕ} {x : ℝ} (hjk : j ≠ k)
   intro hj
   exact disjoint_left.mp (disjoint_intervals width hwidth hjk) hj hx
 
-private def target (l u : ℝ) (n : ℕ) : ℝ :=
-  if n % 2 = 0 then u else l + (1 / 4 - l) / ((n : ℝ) + 2)
-
-private def amplitude (l u : ℝ) (n : ℕ) : ℝ := target l u n - 1 / 4
-
 private def kappa (l u x : ℝ) : ℝ := 1 / 4 + ∑' n : ℕ, amplitude l u n * pulse width n x
 
 private def weighted (d : ℝ) (n : ℕ) (x : ℝ) : ℝ := 4 * d * x * pulse width n x
 
 private def density (l u x : ℝ) : ℝ := x + ∑' n : ℕ, weighted width (amplitude l u n) n x
 
-private theorem target_mem {l u : ℝ} (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (n : ℕ) :
-    target l u n ∈ Icc l u := by
-  unfold target
-  split
-  · exact ⟨hl.trans hu, le_rfl⟩
-  · have hp : 0 ≤ (1 / 4 - l) / ((n : ℝ) + 2) := div_nonneg (sub_nonneg.mpr hl) (by positivity)
-    have hn : (1 / 4 - l) / ((n : ℝ) + 2) ≤ 1 / 4 - l :=
-      div_le_self (sub_nonneg.mpr hl) (by exact_mod_cast (show 1 ≤ n + 2 by omega))
-    exact ⟨by linarith, by linarith⟩
-
-private theorem target_pos {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u)
-    (n : ℕ) : 0 < target l u n := by
-  unfold target
-  split
-  · linarith
-  · by_cases hp : 0 < l
-    · exact add_pos_of_pos_of_nonneg hp (div_nonneg (sub_nonneg.mpr hl) (by positivity))
-    · have he : l = 0 := le_antisymm (le_of_not_gt hp) hl0
-      rw [he]
-      positivity
-
-private theorem amplitude_bound {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u)
-    (n : ℕ) : |amplitude l u n| ≤ u := by
-  have hh := target_mem hl hu n
-  unfold amplitude
-  exact abs_le.mpr ⟨by linarith [hh.1], by linarith [hh.2]⟩
-
 include hwidth in
-private theorem kappa_on {l u x : ℝ} {n : ℕ} (hx : x ∈ Icc (pulseLeft width n) (pulseRight width n)) :
+private theorem kappa_on {l u x : ℝ} {n : ℕ}
+    (hx : x ∈ Icc (pulseLeft width n) (pulseRight width n)) :
     kappa width l u x = (1 - pulse width n x) * (1 / 4) + pulse width n x * target l u n := by
   unfold kappa
   rw [tsum_eq_single n]
@@ -364,7 +305,7 @@ private theorem kappa_mem {l u : ℝ} (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) (x :
   by_cases h : ∃ n, x ∈ Icc (pulseLeft width n) (pulseRight width n)
   · obtain ⟨n, hn⟩ := h
     rw [kappa_on width hwidth hn]
-    obtain ⟨h0,h1⟩ := pulse_tent_bound (pulseScale n) (hwidth n).1 x
+    obtain ⟨h0,h1⟩ := pulse_tent_bound (center n) (hwidth n).1 x
     change 0 ≤ pulse width n x at h0
     change pulse width n x ≤ 1 at h1
     have hm := target_mem hl hu n
@@ -382,7 +323,7 @@ private theorem kappa_pos {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1
   by_cases h : ∃ n, x ∈ Icc (pulseLeft width n) (pulseRight width n)
   · obtain ⟨n, hn⟩ := h
     rw [kappa_on width hwidth hn]
-    obtain ⟨h0,h1⟩ := pulse_tent_bound (pulseScale n) (hwidth n).1 x
+    obtain ⟨h0,h1⟩ := pulse_tent_bound (center n) (hwidth n).1 x
     change 0 ≤ pulse width n x at h0
     change pulse width n x ≤ 1 at h1
     by_cases hz : pulse width n x = 0
@@ -393,7 +334,7 @@ private theorem kappa_pos {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1
     norm_num
 
 include hwidth in
-private theorem kappa_center (l u : ℝ) (n : ℕ) : kappa width l u (pulseScale n) = target l u n := by
+private theorem kappa_center (l u : ℝ) (n : ℕ) : kappa width l u (center n) = target l u n := by
   rw [kappa_on width hwidth (n := n) (by
     exact ⟨by dsimp [pulseLeft]; linarith [(hwidth n).1],
       by dsimp [pulseRight]; linarith [(hwidth n).1]⟩)]
@@ -413,7 +354,7 @@ end DyadicHolderPulse
 namespace DyadicHolderPulse
 
 variable (width : ℕ → ℝ)
-variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ pulseScale n / 8)
+variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ center n / 8)
 
 private theorem weighted_continuous (d : ℝ) (n : ℕ) : Continuous (weighted width d n) := by
   unfold weighted pulse pulseTent
@@ -428,44 +369,40 @@ private theorem weighted_support (d : ℝ) (n : ℕ) :
 
 include hwidth in
 private theorem weighted_norm (d : ℝ) (n : ℕ) (x : ℝ) :
-    ‖weighted width d n x‖ ≤ 8 * |d| * pulseScale n := by
+    ‖weighted width d n x‖ ≤ 8 * |d| * center n := by
   by_cases hx : x ∈ Icc (pulseLeft width n) (pulseRight width n)
   · have hxpos : 0 < x := by
       have h := (left_lower width hwidth n).trans hx.1
-      linarith [pulseScale_pos n]
-    have hxbound : x ≤ 2 * pulseScale n := by
+      linarith [center_pos n]
+    have hxbound : x ≤ 2 * center n := by
       have h := hx.2.trans (right_upper width hwidth n)
-      linarith [pulseScale_pos n]
-    obtain ⟨h0, h1⟩ := pulse_tent_bound (pulseScale n) (hwidth n).1 x
+      linarith [center_pos n]
+    obtain ⟨h0, h1⟩ := pulse_tent_bound (center n) (hwidth n).1 x
     change 0 ≤ pulse width n x at h0
     change pulse width n x ≤ 1 at h1
     simp only [weighted, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4),
       abs_of_pos hxpos, abs_of_nonneg h0]
     calc
-      _ ≤ 4 * |d| * (2 * pulseScale n) * 1 :=
+      _ ≤ 4 * |d| * (2 * center n) * 1 :=
         mul_le_mul (mul_le_mul_of_nonneg_left hxbound (by positivity)) h1 h0
-          (by have := pulseScale_pos n; positivity)
+          (by have := center_pos n; positivity)
       _ = _ := by ring
   · have hz : weighted width d n x = 0 := by
       simp [weighted, pulse, pulse_tent_zero (hwidth n).1 hx]
     rw [hz, norm_zero]
-    have := pulseScale_pos n
+    have := center_pos n
     positivity
-
-private theorem summable_scale : Summable pulseScale := by
-  unfold pulseScale
-  exact (summable_geometric_of_lt_one (by norm_num) (by norm_num : (1 / 2 : ℝ) < 1)).mul_left _
 
 include hwidth in
 private theorem density_continuous {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) :
     Continuous (density width l u) := by
   apply continuous_id.add
-  apply continuous_tsum (fun n => weighted_continuous width _ n) (summable_scale.mul_left (8 * u))
+  apply continuous_tsum (fun n => weighted_continuous width _ n) (summable_center.mul_left (8 * u))
   intro n x
   exact (weighted_norm width hwidth _ n x).trans
     (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (amplitude_bound hl0 hl hu n) (by norm_num))
-      (pulseScale_pos n).le)
+      (mul_le_mul_of_nonneg_left (abs_amplitude_le hl0 hl hu n) (by norm_num))
+      (center_pos n).le)
 
 include hwidth in
 private theorem continuousOn_kappa {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) :
@@ -478,39 +415,28 @@ private theorem continuousOn_kappa {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4
   rw [density_eq]
   field_simp
 
-private theorem scale_tendsto_right : Tendsto pulseScale atTop (𝓝[>] (0 : ℝ)) := by
-  refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall pulseScale_pos⟩
-  unfold pulseScale
-  simpa only [mul_zero] using
-    (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
-      (by norm_num : (1 / 2 : ℝ) < 1)).const_mul (1 / 8 : ℝ)
-
 include hwidth in
 private theorem kappa_cluster {l u : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u) :
     {z | MapClusterPt z (𝓝[>] (0 : ℝ)) (kappa width l u)} = Icc l u := by
-  have hh (j : ℕ) : kappa width l u (pulseScale (2 * j)) = u := by
+  have hh (j : ℕ) : kappa width l u (center (2 * j)) = u := by
     rw [kappa_center width hwidth]
     simp [target]
-  have hlo (j : ℕ) : kappa width l u (pulseScale (2 * j + 1)) =
+  have hlo (j : ℕ) : kappa width l u (center (2 * j + 1)) =
       l + (1 / 4 - l) / (((2 * j + 1 : ℕ) : ℝ) + 2) := by
     rw [kappa_center width hwidth]
     simp [target]
-  have heven : Tendsto (fun j : ℕ => 2 * j) atTop atTop :=
-    tendsto_atTop_mono (fun j => by dsimp [id]; omega) tendsto_id
-  have hodd : Tendsto (fun j : ℕ => 2 * j + 1) atTop atTop :=
-    tendsto_atTop_mono (fun j => by dsimp [id]; omega) tendsto_id
   have hdenom : Tendsto (fun j : ℕ => (((2 * j + 1 : ℕ) : ℝ) + 2)) atTop atTop :=
     tendsto_atTop_mono (fun j => le_add_of_nonneg_right (by norm_num))
-      (tendsto_natCast_atTop_atTop.comp hodd)
-  have hL0 : Tendsto (fun j : ℕ => kappa width l u (pulseScale (2 * j + 1))) atTop (𝓝 l) := by
+      (tendsto_natCast_atTop_atTop.comp tendsto_odd_indices)
+  have hL0 : Tendsto (fun j : ℕ => kappa width l u (center (2 * j + 1))) atTop (𝓝 l) := by
     have h := hdenom.const_div_atTop (1 / 4 - l)
     simpa only [← hlo, add_zero] using h.const_add l
-  have hU0 : Tendsto (fun j : ℕ => kappa width l u (pulseScale (2 * j))) atTop (𝓝 u) := by
+  have hU0 : Tendsto (fun j : ℕ => kappa width l u (center (2 * j))) atTop (𝓝 u) := by
     simpa only [hh] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => u) atTop (𝓝 u))
   have hL : MapClusterPt l (𝓝[>] (0 : ℝ)) (kappa width l u) :=
-    MapClusterPt.of_comp (scale_tendsto_right.comp hodd) hL0.mapClusterPt
+    MapClusterPt.of_comp (tendsto_center_right.comp tendsto_odd_indices) hL0.mapClusterPt
   have hU : MapClusterPt u (𝓝[>] (0 : ℝ)) (kappa width l u) :=
-    MapClusterPt.of_comp (scale_tendsto_right.comp heven) hU0.mapClusterPt
+    MapClusterPt.of_comp (tendsto_center_right.comp tendsto_even_indices) hU0.mapClusterPt
   have hb (z : ℝ) : MapClusterPt z (𝓝[>] (0 : ℝ)) (kappa width l u) ↔
       ∀ b > 0, z ∈ closure (kappa width l u '' Ioo 0 b) :=
     ((nhdsGT_basis (0 : ℝ)).map (kappa width l u)).clusterPt_iff_forall_mem_closure
@@ -531,24 +457,25 @@ end DyadicHolderPulse
 namespace DyadicHolderPulse
 
 variable (width : ℕ → ℝ)
-variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ pulseScale n / 8)
+variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ center n / 8)
 
 include hwidth in
 private theorem weighted_integrable (d : ℝ) (n : ℕ) : Integrable (weighted width d n) := by
   exact (weighted_continuous width d n).integrable_of_hasCompactSupport
-    (HasCompactSupport.of_support_subset_isCompact isCompact_Icc (weighted_support width hwidth d n))
+    (HasCompactSupport.of_support_subset_isCompact isCompact_Icc
+      (weighted_support width hwidth d n))
 
 include hwidth in
 private theorem weight_zero_left (d : ℝ) (n : ℕ) :
     weighted width d n (pulseLeft width n) = 0 := by
-  have ha : pulseLeft width n - pulseScale n = -width n := by
+  have ha : pulseLeft width n - center n = -width n := by
     unfold pulseLeft
     ring
   simp [weighted, pulse, pulseTent, ha, abs_of_pos (hwidth n).1, (hwidth n).1.ne']
 
 include hwidth in
 private theorem integral_weight_abs (d : ℝ) (n : ℕ) :
-    (∫ x, ‖weighted width d n x‖) ≤ 16 * |d| * pulseScale n * width n := by
+    (∫ x, ‖weighted width d n x‖) ≤ 16 * |d| * center n * width n := by
   have hsupport : support (fun x => ‖weighted width d n x‖) ⊆
       Ioc (pulseLeft width n) (pulseRight width n) := by
     intro x hx
@@ -577,7 +504,7 @@ private theorem integral_weight_abs (d : ℝ) (n : ℕ) :
 include hwidth in
 private theorem density_primitive_bound {l u γ : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4)
     (hu : 1 / 4 ≤ u) (hγ : 0 ≤ γ)
-    (hdecay : ∀ n, width n ≤ pulseScale n * pulseScale n ^ γ / 8)
+    (hdecay : ∀ n, width n ≤ center n * center n ^ γ / 8)
     {t : ℝ} (ht : 0 < t) :
     |(∫ x in 0..t, density width l u x) - t ^ 2 / 2| ≤
       (2 * u) * (4 / 3) * ((8 / 7) * t) ^ 2 * ((8 / 7) * t) ^ γ := by
@@ -588,21 +515,21 @@ private theorem density_primitive_bound {l u γ : ℝ} (hl0 : 0 ≤ l) (hl : l �
   have hInt (n : ℕ) : Integrable (weighted width (d n) n) μ :=
     (weighted_integrable width hwidth _ _).integrableOn
   have hF (n : ℕ) : 0 ≤ F n := integral_nonneg fun _ => norm_nonneg _
-  have hBound (n : ℕ) : F n ≤ (2 * u) * pulseScale n ^ 2 * pulseScale n ^ γ := by
-    have hn0 := pulseScale_pos n
-    have hAbs : |d n| ≤ u := amplitude_bound hl0 hl hu n
+  have hBound (n : ℕ) : F n ≤ (2 * u) * center n ^ 2 * center n ^ γ := by
+    have hn0 := center_pos n
+    have hAbs : |d n| ≤ u := abs_amplitude_le hl0 hl hu n
     calc
       F n ≤ ∫ x, ‖weighted width (d n) n x‖ :=
         setIntegral_le_integral (weighted_integrable width hwidth _ _).norm
           (Eventually.of_forall fun _ => norm_nonneg _)
-      _ ≤ 16 * |d n| * pulseScale n * width n :=
+      _ ≤ 16 * |d n| * center n * width n :=
         integral_weight_abs width hwidth _ n
-      _ ≤ 16 * u * pulseScale n * (pulseScale n * pulseScale n ^ γ / 8) := by
+      _ ≤ 16 * u * center n * (center n * center n ^ γ / 8) := by
         gcongr
         · exact (hwidth n).1.le
         · exact hdecay n
       _ = _ := by ring
-  have hTailZero (n : ℕ) (hn : (8 / 7) * t < pulseScale n) : F n = 0 := by
+  have hTailZero (n : ℕ) (hn : (8 / 7) * t < center n) : F n = 0 := by
     have hLt : t < pulseLeft width n := by linarith [left_lower width hwidth n]
     change (∫ x in Ioc 0 t, ‖weighted width (d n) n x‖) = 0
     rw [setIntegral_congr_fun measurableSet_Ioc (g := fun _ => (0 : ℝ))
@@ -616,7 +543,7 @@ private theorem density_primitive_bound {l u γ : ℝ} (hl0 : 0 ≤ l) (hl : l �
     refine (summable_pulseScale_square.mul_left (2 * u)).of_norm_bounded fun n => ?_
     rw [Real.norm_of_nonneg (hF n)]
     exact (hBound n).trans (mul_le_of_le_one_right (by positivity)
-      (Real.rpow_le_one (pulseScale_pos n).le (pulseScale_le_one n) hγ))
+      (Real.rpow_le_one (center_pos n).le ((center_le n).trans (by norm_num)) hγ))
   have hsum : Summable (fun n => ∫ x, weighted width (d n) n x ∂μ) :=
     hsumNorm.of_norm_bounded fun _ => norm_integral_le_integral_norm _
   have hCont : Continuous (fun x => ∑' n : ℕ, weighted width (d n) n x) := by
@@ -628,7 +555,8 @@ private theorem density_primitive_bound {l u γ : ℝ} (hl0 : 0 ≤ l) (hl : l �
   have hE : (∫ x in 0..t, density width l u x) - t ^ 2 / 2 =
       ∫ x in 0..t, ∑' n : ℕ, weighted width (d n) n x := by
     change (∫ x in 0..t, id x + ∑' n : ℕ, weighted width (d n) n x) - t ^ 2 / 2 = _
-    rw [intervalIntegral.integral_add (continuous_id.intervalIntegrable 0 t) (hCont.intervalIntegrable 0 t)]
+    rw [intervalIntegral.integral_add (continuous_id.intervalIntegrable 0 t)
+      (hCont.intervalIntegrable 0 t)]
     have hb : (∫ x in 0..t, id x) = (t ^ 2 - (0 : ℝ) ^ 2) / 2 := integral_id
     rw [hb]
     ring
@@ -646,11 +574,11 @@ end DyadicHolderPulse
 namespace DyadicHolderPulse
 
 variable (width : ℕ → ℝ)
-variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ pulseScale n / 8)
+variable (hwidth : ∀ n, 0 < width n ∧ width n ≤ center n / 8)
 
 include hwidth in
 private theorem density_holder {l u α : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4) (hu : 1 / 4 ≤ u)
-    (hα : 0 < α) (hα1 : α ≤ 1) (hsc : ∀ n, pulseScale n = (8 : ℝ) ^ α * width n ^ α) :
+    (hα : 0 < α) (hα1 : α ≤ 1) (hsc : ∀ n, center n = (8 : ℝ) ^ α * width n ^ α) :
     ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1,
       |density width l u x - density width l u y| ≤
         (1 + 32 * u * (8 : ℝ) ^ α) * |x - y| ^ α := by
@@ -661,12 +589,12 @@ private theorem density_holder {l u α : ℝ} (hl0 : 0 ≤ l) (hl : l ≤ 1 / 4)
       |weighted width (amplitude l u n) n x - weighted width (amplitude l u n) n y| ≤
         M * |x - y| ^ α := by
     intro n x _ y _
-    have h := pulse_weighted_holder (pulseScale_pos n) (hwidth n).1 (hwidth n).2 hα hα1
+    have h := pulse_weighted_holder (center_pos n) (hwidth n).1 (hwidth n).2 hα hα1
       (hsc n) (amplitude l u n) x y
     refine h.trans ?_
     dsimp [M]
     gcongr
-    exact amplitude_bound hl0 hl hu n
+    exact abs_amplitude_le hl0 hl hu n
   have hd : ∀ x ∈ Icc (0 : ℝ) 1, ∀ j k : ℕ,
       weighted width (amplitude l u j) j x ≠ 0 →
       weighted width (amplitude l u k) k x ≠ 0 → j = k := by
@@ -696,26 +624,28 @@ theorem dyadic_holder_curvature_pulse_profile {l u α : ℝ} (hl0 : 0 ≤ l) (hl
     (hu : 1 / 4 ≤ u) (hα : 0 < α) (hα1 : α < 1) :
     ∃ g k : ℝ → ℝ, Continuous g ∧ g 0 = 0 ∧ (∀ t > 0, 0 < g t) ∧
       (∀ t, g t = 4 * t * k t) ∧ (∀ t, k t ∈ Icc l u) ∧
-      (∀ t > 0, |(∫ x in 0..t, g x) - t ^ 2 / 2| ≤ ((2 * u) * (4 / 3) * (8 / 7 : ℝ) ^ 2 * (8 / 7 : ℝ) ^ (α⁻¹ - 1)) * t ^ (1 + α⁻¹)) ∧
+      (∀ t > 0, |(∫ x in 0..t, g x) - t ^ 2 / 2| ≤
+        ((2 * u) * (4 / 3) * (8 / 7 : ℝ) ^ 2 * (8 / 7 : ℝ) ^ (α⁻¹ - 1)) * t ^ (1 + α⁻¹)) ∧
       (∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1,
         |g x - g y| ≤ (1 + 32 * u * (8 : ℝ) ^ α) * |x - y| ^ α) ∧
       {z | MapClusterPt z (𝓝[>] (0 : ℝ)) k} = Icc l u := by
-  let w := fun n => pulseScale n ^ α⁻¹ / 8
+  let w := fun n => center n ^ α⁻¹ / 8
   let γ := α⁻¹ - 1
   have hγ : 0 ≤ γ := by
     dsimp [γ]
     rw [sub_nonneg, ← one_div, le_div_iff₀ hα, one_mul]
     exact hα1.le
-  have hw (n : ℕ) := pulse_width_parameters (pulseScale_pos n) (pulseScale_le_one n) hα hα1
-  have hwpos (n : ℕ) : 0 < w n ∧ w n ≤ pulseScale n / 8 := ⟨(hw n).1, (hw n).2.1⟩
-  have hsc (n : ℕ) : pulseScale n = (8 : ℝ) ^ α * w n ^ α := (hw n).2.2
-  have hdecay (n : ℕ) : w n ≤ pulseScale n * pulseScale n ^ γ / 8 := by
+  have hw (n : ℕ) :=
+    pulse_width_parameters (center_pos n) ((center_le n).trans (by norm_num)) hα hα1
+  have hwpos (n : ℕ) : 0 < w n ∧ w n ≤ center n / 8 := ⟨(hw n).1, (hw n).2.1⟩
+  have hsc (n : ℕ) : center n = (8 : ℝ) ^ α * w n ^ α := (hw n).2.2
+  have hdecay (n : ℕ) : w n ≤ center n * center n ^ γ / 8 := by
     dsimp [w, γ]
-    have he : pulseScale n * pulseScale n ^ (α⁻¹ - 1) = pulseScale n ^ α⁻¹ := by
+    have he : center n * center n ^ (α⁻¹ - 1) = center n ^ α⁻¹ := by
       calc
-        pulseScale n * pulseScale n ^ (α⁻¹ - 1) =
-            pulseScale n ^ (1 : ℝ) * pulseScale n ^ (α⁻¹ - 1) := by rw [Real.rpow_one]
-        _ = _ := by rw [← Real.rpow_add (pulseScale_pos n)]; ring_nf
+        center n * center n ^ (α⁻¹ - 1) =
+            center n ^ (1 : ℝ) * center n ^ (α⁻¹ - 1) := by rw [Real.rpow_one]
+        _ = _ := by rw [← Real.rpow_add (center_pos n)]; ring_nf
     rw [he]
   let A := (2 * u) * (4 / 3) * (8 / 7 : ℝ) ^ 2 * (8 / 7 : ℝ) ^ γ
   refine ⟨density w l u, kappa w l u, density_continuous w hwpos hl0 hl hu, ?_,
