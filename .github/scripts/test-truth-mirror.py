@@ -553,16 +553,10 @@ class PublicMirror(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "published stable"):
             self.verify()
 
-    def test_producer_from_signed_workflows_repository_pin(self):
-        self.workflow = 'ref: ${{ needs.pin.outputs.producer }}\ninstall-tools.py --print-source'
-        pin = dict(version=f"v0.1.1-pr.1.1.g{self.producer[:12]}", sha256="1"*64, source_sha=self.producer)
-        historical = self.rest_value
-        def from_signer(path, *args):
-            if path == f"contents/Meta/tools-release.json?ref={self.signer}":
-                return {"content": base64.b64encode(json.dumps(pin).encode()).decode()}
-            return historical(path, *args)
-        with patch.object(self, "rest_value", side_effect=from_signer):
-            self.assertEqual(self.verify()["producer"], self.producer)
+    def test_rejects_nonliteral_producer_in_signing_workflow(self):
+        self.workflow = 'ref: ${{ needs.pin.outputs.producer }}'
+        with self.assertRaisesRegex(ValueError, "unrecognized producer selection"):
+            self.verify()
 
 
 if __name__ == "__main__":

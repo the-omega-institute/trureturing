@@ -199,12 +199,6 @@ class CompilerReaderTests(unittest.TestCase):
                 fallback.assert_not_called()
                 self.assertFalse(output.exists())
 
-    def test_prior_compiler_pin_preserves_source_command(self):
-        with patch.object(controller, "compiler_reader", return_value=None), patch.object(subprocess, "run") as run:
-            controller.cache("compiler-pending-shards", Path("plan"), Path("pending"), "--resume-plan", Path("resume"))
-            run.assert_called_once_with([controller.sys.executable, controller.CACHE_TOOL, "compiler-pending-shards",
-                                         "--plan", "plan", "--output", "pending", "--resume-plan", "resume"], check=True)
-
 
 class ScheduleTests(unittest.TestCase):
     def setUp(self):
@@ -222,29 +216,18 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(schedule.take_batches(1, 1, slots=1, limit=1), [])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
-    def test_publication_plan_requires_a_source_archive_for_historical_tools(self):
+    def test_publication_plan_requires_a_source_dependency_profile(self):
         import yaml
 
         action = Path(__file__).resolve().parents[1] / "actions/lean-publication-plan/action.yml"
         steps = yaml.safe_load(action.read_text())["runs"]["steps"]
-        keys = next(step["run"] for step in steps if step.get("id") == "historical_keys")
-        build = next(step["run"] for step in steps if step.get("name") == "Build the shared compiler cache reader")
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            stale = root / "tools/scripts/workflow/judge-lean-producer.sh"
-            stale.parent.mkdir(parents=True)
-            stale.touch()
-            tool = root / "tools/scripts/worktree/lean_actions.py"
-            tool.parent.mkdir()
-            tool.write_text("print('historical')\n")
-            env = {"GITHUB_WORKSPACE": temp, "PATH": "/usr/bin:/bin"}
-            result = subprocess.run(["bash", "-e", "-c", keys], cwd=root, env=env, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertEqual(result.stdout, b"")
-            subprocess.run(["bash", "-e", "-c", build], cwd=root, env=env, check=True)
-            (root / "Meta").mkdir()
-            (root / "Meta/tools-release.json").touch()
-            self.assertEqual(subprocess.check_output(["bash", "-e", "-c", keys], cwd=root, env=env), b"historical\n")
+        keys = next(step for step in steps if step.get("id") == "keys")
+        self.assertEqual(keys["if"], "steps.source_tool.outputs.route == 'pinned'")
+        self.assertIn("trureturing-dependency-cache keys", keys["run"])
+        reject = next(step for step in steps if step.get("if") == "steps.source_tool.outputs.route != 'pinned'")
+        result = subprocess.run(["bash", "-e", "-c", reject["run"]], capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"Meta/publication-dependency-cache/mise.toml", result.stderr)
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_controller_setup_does_not_install_the_source_archive(self):
@@ -259,32 +242,11 @@ class ScheduleTests(unittest.TestCase):
                 scripts.mkdir(parents=True)
                 protected = root / "release-workflow/.github/scripts"
                 protected.mkdir(parents=True)
-                (protected / "install-release-tools.sh").write_text("exit 19\n")
                 filename = "compiler-release-coordinator.py"
                 (protected / filename).write_text("# protected\n")
                 setup, = [s["run"] for s in jobs[name]["steps"] if filename in s.get("run", "")]
                 subprocess.run(["bash", "-e", "-c", setup], cwd=root, check=True)
                 self.assertEqual((scripts / filename).read_text(), "# protected\n")
-
-    def test_prior_controller_installs_source_tools_once(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(Path, "cwd", return_value=Path(temp)):
-            profile = Path(temp) / "release-workflow/Meta/module-plan"
-            profile.mkdir(parents=True)
-            (profile / "mise.toml").write_text(
-                '[tools."http:trureturing-compiler-cache"]\nversion = "0.1.0-alpha.87.pr.417"\n')
-            controller.compiler_reader.cache_clear()
-            self.addCleanup(controller.compiler_reader.cache_clear)
-            error = subprocess.CalledProcessError(19, "install-release-tools.sh")
-            with patch.object(subprocess, "run", side_effect=error) as failed:
-                with self.assertRaises(subprocess.CalledProcessError):
-                    controller.cache("compiler-receipts", Path("plan"), Path("receipts"))
-                failed.assert_called_once_with(["bash", "release-workflow/.github/scripts/install-release-tools.sh"],
-                                               check=True)
-            with patch.object(subprocess, "run") as run:
-                self.assertIsNone(controller.compiler_reader())
-                self.assertIsNone(controller.compiler_reader())
-                run.assert_called_once_with(["bash", "release-workflow/.github/scripts/install-release-tools.sh"],
-                                            check=True)
 
     def test_native_controller_resolves_only_the_pinned_reader(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(Path, "cwd", return_value=Path(temp)):
