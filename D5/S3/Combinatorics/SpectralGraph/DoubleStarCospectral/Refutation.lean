@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation.claim; result=D5.S3.Combinatorics.SpectralGraph.DoubleStarCospectral.Refutation.result; claim=D5.S3.Combinatorics.SpectralGraph.DoubleStarCospectral.Refutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation.claim; result=D5/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation.result; claim=D5/S3/Combinatorics/SpectralGraph/DoubleStarCospectral/Refutation.claim
    digest: Two mutually nonisomorphic non-original cospectral mates for every double star with four leaves at one centre. -/
 
 import D5.S3.Combinatorics.SpectralGraph.DoubleStarCospectral.Blowup
