@@ -20,7 +20,33 @@ The density primitive determines the right endpoint from the left and the fixed 
 
 The hypotheses require two distinct endpoints in the interior of the carrier. Such a pair leaves positive mass between the endpoints, so a budget equal to the entire cap mass cannot have this pair. For a unit budget and slope zero, the endpoints −1/2 and 1/2 give curvature 1 for density 1 and 31/32 for density 1+t/2.
 
+**Theorem 1.2 (A positive upper density suffices for the moving tail moment).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.movingTailMomentNonneg`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.movingTailMomentNonneg` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For continuous f with f(L)≥0 and f(R)>0, keep the central integral fixed and impose L+R=−b. The primitive has a local inverse at R. The sum map remains regular even if f(L)=0. Differentiation along the resulting endpoint functions gives the tail moment term (R−L)f(L)f(R)/(f(L)+f(R)).
+
+**Theorem 1.3 (Local curvature allows a zero density at the lower cutoff).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.interiorCurvatureNonneg`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.interiorCurvatureNonneg` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For the cap with continuous nonnegative density, assume both cutoffs are distinct and interior and the upper cutoff has positive density. The neighboring cutoffs retain the same budget. The envelope has second derivative B/2 + (R−L)f(L)f(R)/(f(L)+f(R)), also when f(L)=0.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.interiorCurvatureNonneg`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.movingTailMomentNonneg`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwoTailCurvature.quadratic_two_tail_curvature`
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticUniform](QuadraticUniform.md)
