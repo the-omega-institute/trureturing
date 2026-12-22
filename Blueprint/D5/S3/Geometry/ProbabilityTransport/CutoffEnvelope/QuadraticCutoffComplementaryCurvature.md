@@ -26,13 +26,13 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCut
 
 *Commentary.*
 
-The cap density f is continuous and nonnegative. Let C be its measure, B = C((0,1]), and M the first moment on (0,1]. Let H be the envelope for −x² on [−1,1] with budget B and set Q(b) = H(1) + M(b−1) + (B/4)(b²−1). Both incoming primitives divided by distance squared tend to 1/2 as distance decreases to zero.
+The cap density f is continuous and nonnegative. Let C have density f with respect to Lebesgue measure restricted to [−1,1]. Write B = C((0,1]) and M for the first moment on (0,1]. Let H be the envelope for −x² on [−1,1] with budget B and set Q(b) = H(1) + M(b−1) + (B/4)(b²−1). Both incoming primitives divided by distance squared tend to 1/2 as distance decreases to zero.
 
 For 0 < s < 1/4, the left cutoff is L = −1+p(s) and the right cutoff is R = q(s). Both displacements are positive, with p(s)+q(s) = s and L+R = −(1−s). Each moving interval gains or loses exactly s²/8, so [−1,L) and (R,1] together carry budget B. The ordinary second derivative exists there and satisfies H″(1−s) = B/2 + s(1/4 + s² sin(1/s)/32). Thus the normalized excess over B/2 tends to 1/4. H equals Q on [1,2), and (H(1−s)−Q(1−s))/s³ tends to 1/24.
 
 At s = 1/(2π(n+1)) the normalized pair (f(L)/p(s), f(R)/q(s)) tends to (8/9,8/7). At s = 1/(π+2π(n+1)) it tends to (8/7,8/9). Neither density ratio has a limit as its distance decreases to zero.
 
-The inverse charts prescribe the same mass s²/8, so the two reciprocal densities sum to 4/s by p′(s)+q′(s) = 1. The curvature reads this sum and the gap R−L. The first-moment difference divided by the transferred mass tends to one because both moving intervals shrink to the endpoints −1 and zero. Integrating the resulting slope difference at the contact with Q gives the cubic coefficient.
+The inverse charts prescribe the same mass s²/8, so the two reciprocal densities sum to 4/s by p′(s)+q′(s) = 1. The curvature reads this sum and the gap R−L. The derivative of H(1−s)−Q(1−s) with respect to s is the upper transferred first moment minus the lower one. Their difference divided by the transferred mass tends to one because the two intervals shrink to zero and −1. The common value at s = 0 and the slope rate give the cubic coefficient.
 
 ## References
 
