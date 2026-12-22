@@ -4,11 +4,12 @@ authors: Melvyn B. Nathanson
 year: 2026
 title: Problems and results on intersections of product sets and sumsets in semigroups
 doi: 10.48550/arXiv.2604.04781
-url: https://arxiv.org/abs/2604.04781v2
-claim: Problem 9 asks for a nontrivial proper product intersection spectrum in every infinite torsion group; Problem 12 asks for affine invariance of integer sum intersection spectra.
+url: https://arxiv.org/abs/2604.04781v3
+claim: In v2, Problem 9 asks for a nontrivial proper product intersection spectrum in every infinite torsion group; Problem 12 asks for affine invariance of integer sum intersection spectra. Problem 10 in v3 (Problem 8 in v2) asks for semigroups with eventual infinite representation fibers and a singleton family of full positive spectra.
 strata_touched:
   - D5/S3/Arith/Additive/NathansonProblem12AffineInvariance
   - D5/S3/Combinatorics/GroupWords/NathansonProblem9
+  - D5/S3/Combinatorics/GroupWords/NathansonProblem10
 license: citation-only
 triage: anchor
 ---
@@ -19,7 +20,9 @@ triage: anchor
 
 DOI: 10.48550/arXiv.2604.04781
 
-Source: https://arxiv.org/abs/2604.04781v2
+Source (v2): https://arxiv.org/abs/2604.04781v2
+
+Source (v3): https://arxiv.org/abs/2604.04781v3
 
 ## Source statements
 
@@ -103,3 +106,24 @@ affine transport. The source screen distinguishes van Doorn–Monticone–Tang,
 arXiv:2604.18869v2, whose advertised resolutions concern Problems 10, 11 and parts of 4 and 7.
 Absence of every prior solution remains ASSUMED-UNVERIFIED. The stronger all-infinite-group
 scope contributes no additional externally named unit or global priority claim.
+
+## Product intersection spectra in semigroups — Problem 10
+
+Nathanson v3 Problem 10, Section 3, p. 6 (Problem 8 in v2), asks:
+
+> Problem 10. Determine the semigroups $S$ such that
+>
+> (1) For all $h \ge h_0$, there exists $x \in S$ with $r_{S,h}(x) = \infty$, and
+>
+> (2) $H_{\mathbb N}^{*}(S) = \{\mathbb N\}$.
+
+Here $\mathbb N=\{1,2,3,\ldots\}$. [v3, p. 6](https://arxiv.org/pdf/2604.04781v3#page=6) · [v2](https://arxiv.org/abs/2604.04781v2) · [Issue #46391](https://github.com/the-omega-institute/trureturing/issues/46391)
+
+The characterization is `D5/S3/Combinatorics/GroupWords/NathansonProblem10.result`. Lean uses `n : ℕ` for the paper's positive length $h=n+1$, and `j : ℕ` for the positive sequence index $q=j+1$. It defines ordered representation fibers `Rep`, the ambient binary multiplication fiber `BinaryFiber x`, and `minimalSupports n x`, the family of finite inclusion-minimal supports $F\subseteq S$ with $x\in F^{n+1}$. The two Nathanson conditions are equivalent to
+
+- some $x\in S$ having an infinite `BinaryFiber x`, and
+- finiteness of `minimalSupports n x` for every `n` and `x`.
+
+The binary-fiber equivalence retains order and repetitions. An infinite binary fiber pads on the left to every length $h\ge2$. Finite inclusion-minimal support families make every positive length preserve intersections along asymptotically strictly decreasing sequences. An infinite uniformly bounded family of inclusion-minimal supports yields a sunflower and strictly decreasing tails whose common intersection fails to represent the target at that length. An infinite binary fiber also guarantees existence of a strictly decreasing sequence. Thus every ASD sequence has spectrum `univ`, and `spectrumFamily S = {univ}` is the singleton family of full spectra.
+
+This result is for arbitrary semigroups and requires no identity or commutativity assumption. The Lean example is the left-zero semigroup on the naturals, with $ab=a$. Every positive product is its first factor, the binary fiber over $0$ is infinite, and the only inclusion-minimal support at every positive length for a target $x$ is $\{x\}$.
