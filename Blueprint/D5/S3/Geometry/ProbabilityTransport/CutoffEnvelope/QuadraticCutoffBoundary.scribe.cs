@@ -45,6 +45,7 @@ internal sealed class QuadraticCutoffBoundaryDocument : IScribeDocumentDefinitio
                         "Use a continuous nonnegative Lebesgue density f on [−1,1], "
                         + "an interior upper cutoff r with f(r)>0 and fixed budget B equal to the "
                         + "cap mass of (r,1]. The first derivative remains continuous near b = 1−r. "
+                        + "At b it equals the first moment of C on (r,1] plus Bb/2. "
                         + "Its left derivative is B/2 + (r+1)f(−1)f(r)/(f(−1)+f(r)). "
                         + "Its right derivative is B/2.")),
                     Paragraph(Text(

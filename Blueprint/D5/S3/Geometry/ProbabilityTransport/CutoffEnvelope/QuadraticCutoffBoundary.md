@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCut
 
 *Commentary.*
 
-Use a continuous nonnegative Lebesgue density f on [−1,1], an interior upper cutoff r with f(r)>0 and fixed budget B equal to the cap mass of (r,1]. The first derivative remains continuous near b = 1−r. Its left derivative is B/2 + (r+1)f(−1)f(r)/(f(−1)+f(r)). Its right derivative is B/2.
+Use a continuous nonnegative Lebesgue density f on [−1,1], an interior upper cutoff r with f(r)>0 and fixed budget B equal to the cap mass of (r,1]. The first derivative remains continuous near b = 1−r. At b it equals the first moment of C on (r,1] plus Bb/2. Its left derivative is B/2 + (r+1)f(−1)f(r)/(f(−1)+f(r)). Its right derivative is B/2.
 
 The envelope is twice continuously differentiable on a neighborhood of b exactly when f(−1)=0. In that case the second derivative is B/2 at b. For density 1+t and r=0 the budget is 3/2 and the curvature is 3/4.
 
