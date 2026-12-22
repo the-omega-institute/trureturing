@@ -50,7 +50,7 @@ private theorem one_le_entry :
 
 namespace Budget
 
-private abbrev Parameters := Type u × Type v
+private abbrev Parameters := Σ _ : Type u, Type v
 
 private abbrev signature : Signature where
   Params := Parameters.{u, v}
@@ -75,7 +75,7 @@ private abbrev arena : Arena where
     [DecidableRel G.Adj] [DecidableRel H.Adj] [Fintype V] [Fintype I]
     (k a b B : ℕ), a ≤ k → b ≤ k →
     ((∃ S : Finset (V × I),
-      Feasible (hierarchicalProduct G U H) k a b S ∧ R.readout () (V, I) S ≤ B) ↔
+      Feasible (hierarchicalProduct G U H) k a b S ∧ R.readout () ⟨V, I⟩ S ≤ B) ↔
     (∃ Q : I → Row (Class U) k, Compatible H a b Q ∧ (∑ i, rowCost G U (Q i)) ≤ (B : ℕ∞)))
 
 private theorem rejected_law : ¬ arena.{u, v}.Law rejected := by
@@ -97,7 +97,7 @@ def family : Registration arena.{u, v} (type_of% @budget_iff.{u, v}) where
       exact nomatch e
   dependence := by
     intro _
-    refine ⟨(Vertex.{u}, Layer.{v}), ∅, {(ULift.up (), ULift.up ())}, ?_⟩
+    refine ⟨⟨Vertex.{u}, Layer.{v}⟩, ∅, {(ULift.up (), ULift.up ())}, ?_⟩
     change (∅ : Finset (Vertex.{u} × Layer.{v})).card ≠
       ({(ULift.up (), ULift.up ())} : Finset (Vertex.{u} × Layer.{v})).card
     simp
