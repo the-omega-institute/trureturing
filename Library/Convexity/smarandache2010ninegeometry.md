@@ -15,6 +15,9 @@ triage: anchor
 
 ## Verified locator
 
+[DOI 10.48550/arXiv.1003.2153](https://doi.org/10.48550/arXiv.1003.2153)
+· [arXiv v4](https://arxiv.org/abs/1003.2153v4)
+
 Open Problem 9.2 appears on PDF page 11 of arXiv:1003.2153v4. The
 versioned PDF has SHA-256
 `32b0127b2526e76a4e7d10eef8c50a93c81aa2aac75e1ae359cb16da24cd0601`.
