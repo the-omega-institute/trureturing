@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.Hamming.ConstantPowerCooling.ProjectionMatching
 import Reg.Support.DependentFamily
 
-/-! Observe the third difference. -/
+/-! Observe the complementary factor. -/
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open CPECCBridge.Biplane.AffineCover
@@ -12,12 +12,12 @@ namespace Reg.D5.S3.Combinatorics.Hamming.ConstantPowerCooling.ProjectionMatchin
 noncomputable section
 
 abbrev signature : Signature.{0, 0, 0, 0, 0} where
-  Params := Fin 7
-  State _ := Fin 7
+  Params := Factor
+  State _ := Factor
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Fin 7
+  Output _ _ := Factor
   Anchor := Empty
   finiteAnchor := inferInstance
 
@@ -25,26 +25,32 @@ def actual : Realization signature :=
   realize signature (fun _ _ y => y) (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 3) (fun e => nomatch e)
+  realize signature (fun _ _ _ => fun _ _ => false) (fun e => nomatch e)
 
 def arena : Arena.{0, 0, 0, 0, 0} where
   signature := signature
-  Law M := ∀ a b c : Fin 7, tiles a b (M.readout () a c) →
-    classes a b c ∧ (∀ i j k, classes i j k → tiles i j k) ∧ obstruction
+  Law M := ∀ (A B C : Factor) (f : Chart), complementary A B C →
+    realizes f A → realizes f B → realizes f (M.readout () A C) ∧ capacity
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  have h := (law 1 2 0 (by change tiles 1 2 3; unfold tiles; decide +kernel)).1
-  exact (by unfold classes; decide : ¬ classes 1 2 0) h
+  have h := (law (stepEdge 1) (stepEdge 2) (stepEdge 3) (Equiv.refl _)
+    (by unfold complementary; decide +kernel)
+    ⟨1,by decide,fun _ _ _ => rfl⟩ ⟨2,by decide,fun _ _ _ => rfl⟩).1
+  obtain ⟨d,nd,e⟩ := h
+  have bad : false = stepEdge d 0 d := e 0 d (Ne.symm nd)
+  simp [stepEdge] at bad
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  exact ⟨0, 0, 1, by change (0 : Fin 7) ≠ 1; decide⟩
+  refine ⟨(fun _ _ => false), (fun _ _ => false), (fun _ _ => true), ?_⟩
+  intro eq
+  exact Bool.false_ne_true (congrFun (congrFun eq 0) 0)
 
-def source_registration : Registration arena (type_of% (@tiles_classification)) where
+def source_registration : Registration arena (type_of% (@projection_matching)) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@tiles_classification, rejected, rejected_law⟩
+  variation := ⟨@projection_matching, rejected, rejected_law⟩
   sensitivity := by
     constructor
     · intro i
@@ -58,7 +64,7 @@ def source_registration : Registration arena (type_of% (@tiles_classification)) 
   dependence := dependence
 
 def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@tiles_classification) (Realization signature) Unit Unit := {
+    (@projection_matching) (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Combinatorics.Hamming.ConstantPowerCooling.ProjectionMatching.unit
   realizationName :=
     `Reg.D5.S3.Combinatorics.Hamming.ConstantPowerCooling.ProjectionMatching.source_registration
@@ -81,7 +87,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body","body","body","domain","arg"]
+      path := #["body","body","body","body","body","body","body","fn","arg","arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
