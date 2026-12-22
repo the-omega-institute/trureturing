@@ -312,11 +312,14 @@ private theorem exists_strict_direction (f g : AffineQuadric V) (k : ℝ) (L : V
   have hdc : ∃ u, rootDifference f g a u ≠ 0 := ⟨x, by simp [rootDifference, hx₁, hx₂, hgl]⟩
   have hcc : ∃ u, cubic f g k a u ≠ 0 := ⟨x, by simp [cubic, hx₁, hx₂, hgl]⟩
   have hrc := exists_tangentFactor_ne_zero f g hh hf hg hn
-  have hab := hflp.exists_mul_ne_zero hglp hfc hgc
-  have habd := (hflp.mul hglp).exists_mul_ne_zero hdp hab hdc
-  have habdc := ((hflp.mul hglp).mul hdp).exists_mul_ne_zero hcp habd hcc
-  have habdcp := ((hflp.mul hglp).mul hdp).mul hcp
-  have habdcr := habdcp.exists_mul_ne_zero hrp habdc hrc
+  have hNormals := hflp.mul hglp
+  have hDistinct := hNormals.mul hdp
+  have hNonAnchor := hDistinct.mul hcp
+  have hNormals_ne := hflp.exists_mul_ne_zero hglp hfc hgc
+  have hDistinct_ne := hNormals.exists_mul_ne_zero hdp hNormals_ne hdc
+  have hNonAnchor_ne := hDistinct.exists_mul_ne_zero hcp hDistinct_ne hcc
+  have hStrict_ne := hNonAnchor.exists_mul_ne_zero hrp hNonAnchor_ne hrc
+  classical
   let c : ℝ := if L = 0 then 1 else 0
   have hLp : LinePolynomial (fun u => L u + c) :=
     (LinePolynomial.linear L).add (LinePolynomial.const c)
@@ -326,7 +329,7 @@ private theorem exists_strict_direction (f g : AffineQuadric V) (k : ℝ) (L : V
     · suffices ∃ u, L u ≠ 0 by simpa [c, hL] using this
       by_contra! hzero
       exact hL (LinearMap.ext fun u => by simpa using hzero u)
-  obtain ⟨u, hprod⟩ := (habdcp.mul hrp).exists_mul_ne_zero hLp habdcr hLc
+  obtain ⟨u, hprod⟩ := (hNonAnchor.mul hrp).exists_mul_ne_zero hLp hStrict_ne hLc
   simp only [mul_ne_zero_iff] at hprod
   rcases hprod with ⟨⟨⟨⟨⟨hnf, hng⟩, hdiff⟩, hratio⟩, htangent⟩, hguard⟩
   exact ⟨u, ⟨hnf, hng, (sub_ne_zero.mp hdiff).symm⟩, hratio, htangent,
@@ -370,6 +373,7 @@ theorem exists_attainsAt_with_linear_guard (f g : AffineQuadric V) {k : ℝ} (hk
     field_simp [hq, hr] at h
     unfold cubic
     linarith only [h]
+  have hdisplacement : a + s • u - a = s • u := by abel
   refine ⟨a + s • u, ?_, ⟨hfa, hga, u, b₁, b₂, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   · exact fun he => hs ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
   · exact (secondRoot_iff f hfa hq hb₁).mpr rfl
@@ -378,10 +382,10 @@ theorem exists_attainsAt_with_linear_guard (f g : AffineQuadric V) {k : ℝ} (hk
   · exact fun he => hb₂ ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
   · exact fun he => hbb ((point_eq_iff hu _ _).mp he)
   · exact (ratio_on_line k hk a u b₁ b₂).symm
-  · rw [show a + s • u - a = s • u by abel, tangentFactor_smul]
+  · rw [hdisplacement, tangentFactor_smul]
     exact mul_ne_zero (pow_ne_zero 3 hs) ht
   · intro hL
-    rw [show a + s • u - a = s • u by abel, map_smul, smul_eq_mul]
+    rw [hdisplacement, map_smul, smul_eq_mul]
     exact mul_ne_zero hs (hLu hL)
 
 /-- A transverse anchor admits a strict realization away from itself where
@@ -392,7 +396,8 @@ theorem exists_attainsAt_tangentFactor_ne_zero (f g : AffineQuadric V) {k : ℝ}
     (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
     (htrans : Function.Surjective (fun u => (f.normal a u, g.normal a u))) :
     ∃ x, x ≠ a ∧ AttainsAt f g k a x ∧ tangentFactor f g h (x - a) ≠ 0 := by
-  obtain ⟨x, hx, hatt, ht, _⟩ := exists_attainsAt_with_linear_guard f g hk 0 hh hfa hga hf hg hn htrans
+  obtain ⟨x, hx, hatt, ht, _⟩ :=
+    exists_attainsAt_with_linear_guard f g hk 0 hh hfa hga hf hg hn htrans
   exact ⟨x, hx, hatt, ht⟩
 
 section Analysis
