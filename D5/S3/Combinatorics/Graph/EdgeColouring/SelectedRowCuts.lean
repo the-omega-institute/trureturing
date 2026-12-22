@@ -257,7 +257,7 @@ private theorem cutLabel_iff (hn : 5 ≤ n) (ho : Odd n) (c : ZMod n)
   change cutTarget ho c - c = d.val ↔ _
   rw [cut_offset hn ho]
   by_cases hc : c = 0 ∨ c = -(2 * quarterColumn ho)
-  · rw [ite_eq_left hc]
+  · simp only [hc, ite_true]
     have hnsolve : c ≠ -(2 * quarterColumn ho) * d.val := by
       intro he
       have h := (linear_offset_iff ho c d.val).mpr he
@@ -271,7 +271,7 @@ private theorem cutLabel_iff (hn : 5 ≤ n) (ho : Odd n) (c : ZMod n)
       exact hc.elim (fun h => Or.inr (Or.inr h)) Or.inl
     · rw [ite_eq_right he, eq_comm, hd]
       exact iff_of_false he hnsolve
-  · rw [ite_eq_right hc, linear_offset_iff]
+  · rw [ite_eq_right hc, linear_offset_iff ho c d.val]
     by_cases he : d = halfOffset hn ho
     · subst d
       rw [ite_eq_left rfl, hq]
@@ -310,5 +310,180 @@ theorem half_cutEdges_distinct (ho : Odd n) (i : Fin r) :
   ⟨(cutEdge_injective ho i).ne (neg_quarter_ne_neg_half ho).symm,
     (cutEdge_injective ho i).ne (neg_ne_zero.mpr (quarter_ne_zero ho)),
     (cutEdge_injective ho i).ne (neg_ne_zero.mpr (half_ne_zero ho))⟩
+
+/-- Every ordinary residual factor meets its selected row matching in exactly one native edge. -/
+theorem ordinary_cut_existsUnique (hn : 5 ≤ n) (ho : Odd n) (i : Fin r)
+    (d : ColumnPermutation.Offset n) (hd : d ≠ halfOffset hn ho) :
+    ∃! e, e ∈ (cutMatching hn ho i).edgeSet ∩
+      (factorGraph ho (columnWitness hn ho) (some (i, d))).edgeSet := by
+  simp only [cutMatching_residual_iff, eq_self, true_and, ite_eq_right hd]
+  refine ⟨_, ⟨_, rfl, rfl⟩, ?_⟩
+  rintro e ⟨c, rfl, rfl⟩
+  rfl
+
+/-- In lap coordinates, a cut must occur at the selected transition, with the
+same source-column test as for the native factor intersection. -/
+theorem cutMatching_lap_iff (hn : 5 ≤ n) (ho : Odd n) (i : Fin r)
+    (d : ColumnPermutation.Offset n) (t : ZMod n) (p : Position r) :
+    let c := (lapVertices (columnWitness hn ho) i d (t, p)).2
+    (edge ho (columnWitness hn ho) ((i, p), some d, c)).val ∈ (cutMatching hn ho i).edgeSet ↔
+      p = 0 ∧ (if d = halfOffset hn ho then
+        c = -(2 * quarterColumn ho) ∨ c = -quarterColumn ho ∨ c = 0
+      else c = -(2 * quarterColumn ho) * d.val) := by
+  dsimp only
+  rw [cutMatching_mem_iff]
+  constructor
+  · rintro ⟨c, he⟩
+    rw [← cutEdge_label hn ho] at he
+    have h : (((i, p), some d, (lapVertices (columnWitness hn ho) i d (t, p)).2) :
+        EdgeIndex r n) = ((i, 0), some (cutLabel hn ho c), c) :=
+      (edgeEquiv ho (columnWitness hn ho)).injective (Subtype.ext he)
+    have hp := congrArg (fun a : EdgeIndex r n => a.1.2) h
+    have hd := Option.some.inj (congrArg (fun a : EdgeIndex r n => a.2.1) h)
+    have hc := congrArg (fun a : EdgeIndex r n => a.2.2) h
+    refine ⟨hp, ?_⟩
+    change (lapVertices (columnWitness hn ho) i d (t, p)).2 = c at hc
+    rw [hc]
+    exact (cutLabel_iff hn ho c d).mp hd.symm
+  · rintro ⟨rfl, hc⟩
+    let c := (lapVertices (columnWitness hn ho) i d (t, 0)).2
+    have hd := (cutLabel_iff hn ho c d).mpr hc
+    refine ⟨c, ?_⟩
+    rw [← cutEdge_label hn ho i c, hd]
+
+private theorem half_displacement (hn : 5 ≤ n) (ho : Odd n) :
+    displacement (columnWitness hn ho) (halfOffset hn ho) = quarterColumn ho := by
+  have ht : 4 * (halfOffset hn ho).val = (2 : ZMod n) := by
+    change 4 * (2 * quarterColumn ho) = 2
+    calc
+      _ = 2 * (4 * quarterColumn ho) := by ring
+      _ = _ := by rw [four_quarter, mul_one]
+  have hf := columnWitness_half hn ho _ ht
+  apply (ZMod.unitOfCoprime 4 (ho.coprime_two_left.pow_left 2)).mulLeft.injective
+  change 4 * displacement (columnWitness hn ho) (halfOffset hn ho) = 4 * quarterColumn ho
+  rw [displacement, mul_sub, hf, ht, four_quarter]
+  ring
+
+omit [Fact (1 < n)] in
+private theorem lap_selected_column (w : ColumnPermutation.Witness n)
+    (i : Fin r) (d : ColumnPermutation.Offset n) (t : ZMod n) :
+    (lapVertices w i d (t, 0)).2 = t * displacement w d := by
+  rw [lapVertices_apply]
+  change t * displacement w d + (0 * d.val + 0) = _
+  rw [zero_mul, add_zero, add_zero]
+
+/-- The half-offset cycle is cut at the selected transition on laps −2, −1 and 0. -/
+theorem half_cut_lap_iff (hn : 5 ≤ n) (ho : Odd n) (i : Fin r) (t : ZMod n) (p : Position r) :
+    let w := columnWitness hn ho
+    let d := halfOffset hn ho
+    (edge ho w ((i, p), some d, (lapVertices w i d (t, p)).2)).val ∈ (cutMatching hn ho i).edgeSet ↔
+      p = 0 ∧ (t = -2 ∨ t = -1 ∨ t = 0) := by
+  have h := cutMatching_lap_iff hn ho i (halfOffset hn ho) t p
+  dsimp only at h ⊢
+  rw [h]
+  apply and_congr_right
+  intro hp
+  subst p
+  simp only [ite_true, lap_selected_column]
+  have hmul : Function.Injective (fun a : ZMod n => a * quarterColumn ho) := by
+    rw [← half_displacement hn ho]
+    exact ((columnWitness hn ho).unit_displacement (halfOffset hn ho)).mul_left_injective
+  rw [half_displacement hn ho]
+  have h₂ : -(2 * quarterColumn ho) = -2 * quarterColumn ho := by ring
+  have h₁ : -quarterColumn ho = -1 * quarterColumn ho := by ring
+  have h₀ : t * quarterColumn ho = 0 ↔ t = 0 := by
+    simpa only [zero_mul] using (hmul.eq_iff (a := t) (b := 0))
+  simp only [h₂, h₁, hmul.eq_iff, h₀]
+
+variable [NeZero n]
+
+private theorem finEquiv_val (t : Fin n) : (ZMod.finEquiv n t).val = t.val := by
+  cases n with
+  | zero => exact t.elim0
+  | succ n => rfl
+
+private theorem negative_lap_values (hn : 5 ≤ n) :
+    (-2 : ZMod n).val = n - 2 ∧ (-1 : ZMod n).val = n - 1 := by
+  have ht : (2 : ZMod n).val = 2 := by
+    rw [ZMod.val_two_eq_two_mod, Nat.mod_eq_of_lt (by omega)]
+  have hz : (2 : ZMod n) ≠ 0 := by
+    intro h
+    rw [h, ZMod.val_zero] at ht
+    omega
+  rw [ZMod.neg_val, ZMod.neg_val, ite_eq_right hz, ite_eq_right one_ne_zero, ht, ZMod.val_one]
+  exact ⟨rfl, rfl⟩
+
+/-- In the native cyclic order based at column zero, the three exceptional edges
+start at indices zero, `(n - 2) * (2 * r + 1)` and `(n - 1) * (2 * r + 1)`. -/
+theorem half_cut_cycle_iff (hn : 5 ≤ n) (ho : Odd n) (i : Fin r)
+    (k : Fin (n * (2 * r + 1))) :
+    let f := residualCycleIso ho (columnWitness hn ho) i (halfOffset hn ho)
+    s(f k, f (k + 1)) ∈ (cutMatching hn ho i).edgeSet ↔
+      k.val = (n - 2) * (2 * r + 1) ∨ k.val = (n - 1) * (2 * r + 1) ∨ k.val = 0 := by
+  obtain ⟨⟨t, p⟩, rfl⟩ := finProdFinEquiv.surjective k
+  have hs := residualCycleIso_step ho (columnWitness hn ho) i (halfOffset hn ho) t p
+  have hc := half_cut_lap_iff hn ho i (ZMod.finEquiv n t) p
+  dsimp only at hs hc ⊢
+  rw [hs, hc]
+  have ⟨h₂, h₁⟩ := negative_lap_values hn
+  simp only [← (ZMod.val_injective n).eq_iff (a := ZMod.finEquiv n t),
+    finEquiv_val, h₂, h₁, ZMod.val_zero, Fin.ext_iff, Fin.val_zero]
+  change (p : ℕ) = 0 ∧ (t.val = n - 2 ∨ t.val = n - 1 ∨ t.val = 0) ↔
+    p.val + (2 * r + 1) * t.val = (n - 2) * (2 * r + 1) ∨
+      p.val + (2 * r + 1) * t.val = (n - 1) * (2 * r + 1) ∨
+      p.val + (2 * r + 1) * t.val = 0
+  have hindex (b : ℕ) : p.val + (2 * r + 1) * t.val = b * (2 * r + 1) ↔
+      p.val = 0 ∧ t.val = b := by
+    constructor
+    · intro h
+      have hm : 0 < 2 * r + 1 := by omega
+      have hmod := congrArg (· % (2 * r + 1)) h
+      have hp := p.isLt
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp, Nat.mul_mod_left] at hmod
+      rw [hmod, zero_add, Nat.mul_comm b] at h
+      exact ⟨hmod, Nat.eq_of_mul_eq_mul_left hm h⟩
+    · rintro ⟨hp, rfl⟩
+      rw [hp, zero_add, Nat.mul_comm]
+  have hzero := hindex 0
+  rw [zero_mul] at hzero
+  rw [hindex, hindex, hzero]
+  tauto
+
+omit [Fact (1 < n)] [NeZero n] in
+/-- In cyclic order from the minus-half cut, the remaining edge counts are
+`m - 1`, `m - 1`, and `(n - 2) * m - 1` with `m = 2 * r + 1`.
+Each open interval lists start indices strictly between consecutive cuts,
+with cyclic index `n * m` representing index zero. The one-cut case
+starts at its sole cut. All four counts are even. -/
+theorem cut_segment_parities (hn : 5 ≤ n) (ho : Odd n) (r : ℕ) :
+    let m := 2 * r + 1
+    let a := (n - 2) * m
+    let b := (n - 1) * m
+    ((Finset.Ioo 0 (n * m)).card = n * m - 1 ∧ Even (Finset.Ioo 0 (n * m)).card) ∧
+      ((Finset.Ioo a b).card = m - 1 ∧ Even (Finset.Ioo a b).card) ∧
+      ((Finset.Ioo b (n * m)).card = m - 1 ∧ Even (Finset.Ioo b (n * m)).card) ∧
+      ((Finset.Ioo 0 a).card = (n - 2) * m - 1 ∧ Even (Finset.Ioo 0 a).card) := by
+  let m := 2 * r + 1
+  have hm : Odd m := ⟨r, rfl⟩
+  have hntwo : 2 ≤ n := by omega
+  have hnone : 1 ≤ n := by omega
+  have hb : (n - 1) * m = (n - 2) * m + m := by
+    rw [show n - 1 = n - 2 + 1 by omega, Nat.add_mul, one_mul]
+  have hn' := Nat.sub_add_cancel hnone
+  have hnm : n * m = (n - 1) * m + m := by
+    conv_lhs => rw [← hn', Nat.add_mul, one_mul]
+  have hm' : Even (m - 1) := Nat.Odd.sub_odd hm odd_one
+  have ha : Odd (n - 2) := Nat.Odd.sub_even hntwo ho (by simp)
+  have hnpar : Even (n * m - 1) := Nat.Odd.sub_odd (ho.mul hm) odd_one
+  have hapar : Even ((n - 2) * m - 1) := Nat.Odd.sub_odd (ha.mul hm) odd_one
+  have hs₁ : (n - 1) * m - (n - 2) * m = m := by omega
+  have hs₂ : n * m - (n - 1) * m = m := by omega
+  simp only [Nat.card_Ioo, Nat.sub_zero, eq_self, true_and]
+  change Even (n * m - 1) ∧
+    ((n - 1) * m - (n - 2) * m - 1 = m - 1 ∧ Even ((n - 1) * m - (n - 2) * m - 1)) ∧
+    (n * m - (n - 1) * m - 1 = m - 1 ∧ Even (n * m - (n - 1) * m - 1)) ∧
+    Even ((n - 2) * m - 1)
+  rw [hs₁, hs₂]
+  exact ⟨hnpar, ⟨rfl, hm'⟩, ⟨rfl, hm'⟩, hapar⟩
 
 end OddDirectProductFactors

@@ -78,5 +78,11 @@ internal sealed class OddDirectProductFactorsDocument : IScribeDocumentDefinitio
                 H("Residual Hamilton cycle"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Flattening the lap and row position gives the usual cyclic order on " +
                     "the product number of vertices. Its image has exactly the edges of the residual factor."))),
-                DescribeRole.Definition))));
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("residual-cycle-edge"), DeclarationHandle.Create(Owner + "residualCycleIso_step"),
+                H("Native edge at a cyclic index"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The successor edge at a flattened lap index is the native edge " +
+                    "with that row transition, residual label and source column."))),
+                DescribeRole.Theorem))));
 }

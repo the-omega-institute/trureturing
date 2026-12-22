@@ -537,4 +537,15 @@ noncomputable def residualCycleIso [NeZero n] (ho : Odd n) (w : ColumnPermutatio
       · exact ⟨x, rfl⟩
       · exact ⟨y, Sym2.eq_swap⟩
 
+/-- A successor edge of the native cycle is the indexed product edge at the
+corresponding lap and row position. -/
+theorem residualCycleIso_step [NeZero n] (ho : Odd n) (w : ColumnPermutation.Witness n)
+    (i : Fin r) (d : ColumnPermutation.Offset n) (t : Fin n) (p : Position r) :
+    let k := finProdFinEquiv (t, p)
+    s(residualCycleIso ho w i d k, residualCycleIso ho w i d (k + 1)) =
+      (edge ho w ((i, p), some d, (lapVertices w i d (ZMod.finEquiv n t, p)).2)).val := by
+  change s(cycleVertices w i d (finProdFinEquiv (t, p)),
+    cycleVertices w i d (finProdFinEquiv (t, p) + 1)) = _
+  rw [cycleVertices_at, cycleVertices_next, ← lapVertices_step ho]
+
 end OddDirectProductFactors

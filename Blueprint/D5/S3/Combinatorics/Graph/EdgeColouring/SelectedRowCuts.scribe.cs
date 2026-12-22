@@ -60,5 +60,31 @@ internal sealed class SelectedRowCutsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("distinct-half-cuts"), DeclarationHandle.Create(Owner + "half_cutEdges_distinct"),
                 H("Three distinct cuts at the half offset"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The three exceptional source columns give pairwise distinct native edges."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("ordinary-cut"), DeclarationHandle.Create(Owner + "ordinary_cut_existsUnique"),
+                H("One cut in each ordinary residual cycle"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Each residual factor of a cycle at an offset other than one half " +
+                    "meets that cycle's selected matching in exactly one edge."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("lap-cuts"), DeclarationHandle.Create(Owner + "cutMatching_lap_iff"),
+                H("Cut membership in lap coordinates"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A residual lap edge is cut precisely at row position zero " +
+                    "when its source column is among the cuts for its offset."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("half-cut-laps"), DeclarationHandle.Create(Owner + "half_cut_lap_iff"),
+                H("Exceptional laps"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The half-offset displacement is one quarter per lap. At the selected " +
+                    "transition, the cuts occur on laps minus two, minus one and zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("half-cut-indices"), DeclarationHandle.Create(Owner + "half_cut_cycle_iff"),
+                H("Exceptional cyclic indices"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If n is the column order and m is the row order, the three source " +
+                    "indices in the cyclic order based at column zero are (n−2)m, (n−1)m and zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("segment-parities"), DeclarationHandle.Create(Owner + "cut_segment_parities"),
+                H("Even lengths after cutting"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("One cut leaves nm−1 edges. Starting at the minus-half cut, the two short " +
+                    "segments each have m−1 edges and the wrapping segment has (n−2)m−1 edges. " +
+                    "All four lengths are even for odd m and n."))),
                 DescribeRole.Theorem))));
 }
