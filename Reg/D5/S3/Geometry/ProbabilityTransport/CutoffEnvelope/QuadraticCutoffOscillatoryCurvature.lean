@@ -106,9 +106,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body", "body", "arg", "body", "arg", "body", "body", "body", "body",
         "body", "body", "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg",
         "body", "body", "arg", "arg"]
-      stateBinder := 0
+      stateBinder := 9
       functionOperand := false
-      stateOperand := some #["fn", "fn", "fn", "arg", "fn", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
