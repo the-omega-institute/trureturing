@@ -567,7 +567,7 @@ private def rejected : Realization signature.{u} :=
 private abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {I : Type u} [finI : Fintype I] [decI : DecidableEq I]
-    (T : I → Prop) [decT : DecidablePred T] {k : ℕ}, 
+    (T : I → Prop) [decT : DecidablePred T] {k : ℕ},
     R.readout () ⟨I, finI, decI, T, decT⟩ k =
       2 ^ Fintype.card (Singleton T) * (k + 1) ^
         (Fintype.card I - Fintype.card (Singleton T))
