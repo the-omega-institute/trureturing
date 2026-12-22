@@ -8,7 +8,7 @@ internal sealed class LeaflessIsomorphismDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/GraphMetrics/mostafa2026cyclomatic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A connected leafless bicyclic graph of order at least ten has gamma at least the value of the triangle dumbbell, with equality precisely in its isomorphism class.",
+        "For every connected finite simple leafless bicyclic graph of order n at least ten, Goodman–Kruskal gamma for degree and betweenness is at least (10 minus n) divided by (n minus 2). Equality holds exactly for graphs isomorphic to the triangle dumbbell, which attains the bound at every such order.",
         H("Leafless bicyclic graphs and the triangle dumbbell"),
         Blocks(
             Describe.Lean(DescribeId.Create("result-1"),
