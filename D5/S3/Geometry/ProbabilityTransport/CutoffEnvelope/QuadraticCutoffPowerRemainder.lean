@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
 
-private theorem tendsto_length_div_mass_rpow {ι : Type*} {l : Filter ι}
+theorem tendsto_length_div_mass_rpow {ι : Type*} {l : Filter ι}
     {length mass : ι → ℝ} {p A : ℝ}
     (pPos : 0 < p) (aPos : 0 < A)
     (lengthPos : ∀ᶠ i in l, 0 < length i)
@@ -86,14 +86,14 @@ private theorem tendsto_shared_mass_div_sum_rpow {ι : Type*} {l : Filter ι}
     Real.rpow_neg hm.le, Real.rpow_one, div_inv_eq_mul]
   ring
 
-private theorem primitive_positive_near_zero {F : ℝ → ℝ} {p A : ℝ} (hA : 0 < A)
+theorem primitive_positive_near_zero {F : ℝ → ℝ} {p A : ℝ} (hA : 0 < A)
     (hBound : Tendsto (fun t => F t / t ^ p) (𝓝[>] (0 : ℝ)) (𝓝 A)) :
     ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < F t := by
   have h := (tendsto_order.mp hBound).1 0 hA
   filter_upwards [h, eventually_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with t ht hp
   exact (div_pos_iff_of_pos_right (Real.rpow_pos_of_pos hp _)).mp ht
 
-private theorem tendsto_positive_part_of_sum {part : ℝ → ℝ}
+theorem tendsto_positive_part_of_sum {part : ℝ → ℝ}
     (positive : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < part t)
     (bounded : ∀ᶠ t in 𝓝[>] (0 : ℝ), part t ≤ t) :
     Tendsto part (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) := by
@@ -179,7 +179,7 @@ private theorem tendsto_remainder_div_rpow {g dg : ℝ → ℝ} {p D : ℝ}
   ext t
   rw [div_div, mul_comm]
 
-private theorem primitivePowerRate {f : ℝ → ℝ} (hf : Continuous f)
+theorem primitivePowerRate {f : ℝ → ℝ} (hf : Continuous f)
     {a p A : ℝ} (hp : 1 ≤ p)
     (h : Tendsto (fun t : ℝ => f (a + t) / t ^ (p - 1)) (𝓝[>] (0 : ℝ)) (𝓝 A)) :
     Tendsto (fun t : ℝ => (∫ x in a..(a + t), f x) / t ^ p)
@@ -196,7 +196,7 @@ private theorem primitivePowerRate {f : ℝ → ℝ} (hf : Continuous f)
     (hG 0).continuousAt (by simp [G]) (Eventually.of_forall hG) h
   simpa only [sub_add_cancel, G] using tG
 
-private theorem rateOfQualifiedCutoffs {F G left right : ℝ → ℝ}
+theorem rateOfQualifiedCutoffs {F G left right : ℝ → ℝ}
     {p q A D : ℝ} (Fc : Continuous F) (F0 : F 0 = 0) (G0 : G 0 = 0)
     (pPos : 0 < p) (qPos : 0 < q) (aPos : 0 < A) (dPos : 0 < D)
     (leftRate : Tendsto (fun t => F t / t ^ p) (𝓝[>] (0 : ℝ)) (𝓝 A))
