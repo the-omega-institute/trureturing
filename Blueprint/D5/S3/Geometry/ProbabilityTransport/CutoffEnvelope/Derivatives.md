@@ -32,8 +32,25 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.
 
 With the same compact carrier, readout, cap, budget and qualifying cutoff, the fixed-slope maximum is the envelope of affine payoffs indexed by the compact feasible moment and readout image. The ordinary left derivative is the least removal moment minus the greatest addition moment. The ordinary right derivative is the greatest removal moment minus the least addition moment. Both derivatives are zero when the common mass m specified above is zero.
 
+**Theorem 1.3 (Strong convexity of the capped envelope in slope).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.envelope_strongConvexOn`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.envelope_strongConvexOn` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Use a compact real interval, a finite supported removal cap and a nonnegative budget. Write m for the smaller of the budget and the cap mass. Suppose the readout has derivative g on the carrier and g(x) − g(y) ≤ M(y − x) for ordered coordinates x ≤ y and positive M. On the convex slope set of interest, each slope b has a maximizing coordinate x for F(x) − b x with g(x) = b. An interior maximizer satisfies this equality by Fermat's condition.
+
+Pad a maximizing pair at b to common mass m. Concentrate the addition at x and keep the same removal. For another slope c choose its stationary maximizer y. The two payoff comparisons and the derivative bound place x − (c − b)/M between x and y. The function F(t) + M t²/2 is convex on the carrier, so its tangent bound controls the readout at the moved addition atom.
+
+This feasible change adds m(c − b)²/(2M) to the affine support bound at b. Subtracting the quadratic with coefficient m/(2M) from the envelope gives a convex function on the slope set. The original envelope is strongly convex there with modulus m/M. The proof applies with zero common mass and allows ties and changes of the optimizing removal measure.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.envelope_strongConvexOn`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.qualifying_cutoff_defect_interval`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/Derivatives.qualifying_cutoff_derivatives`
 - Dependency: [D5/S3/Analytic/Convexity/Danskin](../../../Analytic/Convexity/Danskin.md)
