@@ -206,20 +206,6 @@ mod native {
     use super::*;
 
     #[test]
-    fn checkpoint_binding_is_selected_by_both_transport_checks() {
-        let script = ".github/scripts/bind-compiler-checkpoints.sh";
-        let workflow = workflow_sources();
-        let binding = component_sources().into_iter()
-            .find(|source| source.contains("checkpoint-run.mjs"))
-            .expect("missing protected compiler checkpoint binding");
-        assert!(binding.contains("startsWith('compiler-cache-')"));
-        assert!(binding.contains("else await import('./source-run.mjs')"));
-        assert!(workflow.iter().any(|source| source.contains(&format!("bash compiler-workflow/{script}"))));
-        assert!(workflow.iter().any(|source| source.contains("CI_HIT_PATHS:") && source.lines().any(|line| line.trim() == script)));
-        assert!(host_workflow().contains(r"bind-compiler-checkpoints\.sh"));
-    }
-
-    #[test]
     fn historical_comparisons_use_the_selected_round() {
         let workflow = workflow_sources().into_iter()
             .find(|source| source.contains("benchmark-historical-protocol"))

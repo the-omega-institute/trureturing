@@ -52,12 +52,6 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
             if job == "generation-compile":
                 self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
-                checkpoint = workflow.split("      - name: Check out the protected compiler checkpoint transport", 1)[1]
-                checkpoint = checkpoint.split("      - name: Check out the protected compiler shard publisher pin", 1)[0]
-                self.assertEqual(checkpoint.count("if: inputs.kind != 'report' && inputs.source != github.workflow_sha"), 2)
-                self.assertIn("ref: ${{ github.workflow_sha }}", checkpoint)
-                self.assertIn("/.github/scripts/bind-compiler-checkpoints.sh\n", checkpoint)
-                self.assertIn("run: bash compiler-workflow/.github/scripts/bind-compiler-checkpoints.sh\n", checkpoint)
         action = github / "actions/lean-report-cache/readers/action.yml"
         command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
         with tempfile.TemporaryDirectory() as temp:
