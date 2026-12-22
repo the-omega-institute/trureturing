@@ -12,7 +12,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 namespace K3DirectProduct
 
-open SimpleGraph
+open SimpleGraph Finset
 
 variable {n : ℕ} [NeZero n]
 
@@ -25,6 +25,17 @@ def directProduct (n : ℕ) : SimpleGraph (Fin 3 × ZMod n) where
 
 instance directProduct_decidable (n : ℕ) : DecidableRel (directProduct n).Adj := by
   exact fun x y => inferInstanceAs (Decidable (x.1 ≠ y.1 ∧ x.2 ≠ y.2))
+
+/-- A neighbor can be chosen independently from the two other rows and the other columns. -/
+theorem directProduct_degree (x : Fin 3 × ZMod n) :
+    (directProduct n).degree x = 2 * (n - 1) := by
+  have neighbors : (directProduct n).neighborFinset x =
+      (univ.erase x.1) ×ˢ (univ.erase x.2) := by
+    ext y
+    rw [mem_neighborFinset]
+    simp [directProduct, ne_comm]
+  rw [← card_neighborFinset_eq_degree, neighbors]
+  simp [Finset.card_erase_of_mem (Finset.mem_univ _)]
 
 /-- The column difference of an edge, oriented by the increasing order of its rows.
 The value on equal rows is irrelevant and is fixed to zero. -/
@@ -71,7 +82,6 @@ instance factorGraph_decidable (d : ZMod n) : DecidableRel (factorGraph d).Adj :
 
 theorem factorGraph_subgraph (d : ZMod n) : factorGraph d ≤ directProduct n :=
   fun _ _ h => h.1
-
 
 /-- Every direct-product edge belongs to exactly one nonzero offset factor. -/
 theorem directProduct_edge_factorization {x y : Fin 3 × ZMod n}
