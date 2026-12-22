@@ -13,9 +13,9 @@ open _root_.D5.S3.Geometry.SmarandacheVariableAnchor
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Set
 
-private abbrev E := EuclideanSpace ℝ (Fin 3)
+abbrev E := EuclideanSpace ℝ (Fin 3)
 
-private abbrev signature : Signature where
+abbrev signature : Signature where
   Params := Unit
   State _ := Set E
   Role := Unit
@@ -25,10 +25,10 @@ private abbrev signature : Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ _ s => interior s) (fun e => nomatch e)
 
-private def erased : Realization signature :=
+def erased : Realization signature :=
   realize signature (fun _ _ _ => ∅) (fun e => nomatch e)
 
 private abbrev arena : Arena where
@@ -48,17 +48,17 @@ private def coordinateProduct : LinearMap.BilinForm ℝ E := by
     (by intros; rw [map_add]; ring)
     (by intros; rw [map_smul, smul_eq_mul, smul_eq_mul]; ring)
 
-private def f : AffineQuadric E :=
+def f : AffineQuadric E :=
   ⟨innerₗ E, ⟨fun x y => real_inner_comm y x⟩, EuclideanSpace.projₗ 0, 0⟩
 
-private def g : AffineQuadric E :=
+def g : AffineQuadric E :=
   ⟨innerₗ E + coordinateProduct, ⟨by
     intro x y
     change innerₗ E x y + x 0 * y 0 = innerₗ E y x + y 0 * x 0
     rw [innerₗ_apply_apply, innerₗ_apply_apply, real_inner_comm y x, mul_comm (x 0) (y 0)]⟩,
     EuclideanSpace.projₗ 1, 0⟩
 
-private abbrev e (i : Fin 3) : E := EuclideanSpace.single i 1
+abbrev e (i : Fin 3) : E := EuclideanSpace.single i 1
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro law
