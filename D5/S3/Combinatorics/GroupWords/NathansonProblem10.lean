@@ -56,7 +56,7 @@ abbrev Rep (A : Set S) (n : ℕ) (x : S) :=
 def hfold (A : Set S) (n : ℕ) : Set S :=
   {x | Nonempty (Rep A n x)}
 
-theorem hfold_mono {A B : Set S} (hAB : A ⊆ B) (n : ℕ) :
+private theorem hfold_mono {A B : Set S} (hAB : A ⊆ B) (n : ℕ) :
     hfold A n ⊆ hfold B n := by
   rintro x ⟨⟨v, hv, hprod⟩⟩
   exact ⟨⟨v, fun i => hAB (hv i), hprod⟩⟩
@@ -120,7 +120,7 @@ private theorem finite_rep_of_finite_binary (h : ∀ x : S, Finite (BinaryFiber 
     exact Finite.of_equiv _ (repSuccEquiv n x).symm
 
 /-- Any infinite representation fiber forces an infinite ambient binary fiber. -/
-theorem exists_infinite_binaryFiber_of_infinite_rep {A : Set S} {n : ℕ} {x : S}
+private theorem exists_infinite_binaryFiber_of_infinite_rep {A : Set S} {n : ℕ} {x : S}
     (h : Infinite (Rep A n x)) : ∃ y : S, Infinite (BinaryFiber y) := by
   by_contra! hbinary
   have := finite_rep_of_finite_binary hbinary n x
@@ -266,7 +266,7 @@ private theorem exists_infinite_sunflower {α : Type*} [DecidableEq α]
 
 /-- Infinitely many minimal supports yield strictly decreasing sets whose product
 sets all contain the target, while the product set of their intersection omits it. -/
-theorem exists_strictAnti_of_infinite_minimalSupports {n : ℕ} {x : S}
+private theorem exists_strictAnti_of_infinite_minimalSupports {n : ℕ} {x : S}
     (hinf : (minimalSupports n x).Infinite) :
     ∃ A : ℕ → Set S, StrictAnti A ∧ (∀ j, x ∈ hfold (A j) n) ∧
       x ∉ hfold (⋂ j, A j) n := by
