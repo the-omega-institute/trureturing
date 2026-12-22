@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwo
 
 *Commentary.*
 
-On [−1,1], take the readout −t² and a cap with continuous positive Lebesgue density f. At slope b, suppose the strict removal tails have total mass B and two interior endpoints L < R with L + R = −b. Both tails persist at nearby slopes. The second derivative of the envelope at b is B/2 + (R−L)f(L)f(R)/(f(L)+f(R)).
+On [−1,1], take the readout −t² and a cap with continuous positive Lebesgue density f. At slope b, suppose the strict removal tails have total mass B and two interior endpoints L < R with L + R = −b. There are cutoff functions that equal L and R at b. At each nearby slope z, their values are still strictly ordered interior points, sum to −z, and cut off tails of total mass B under the same cap. The second derivative of the envelope at b is B/2 + (R−L)f(L)f(R)/(f(L)+f(R)).
 
 The density primitive determines the right endpoint from the left and the fixed middle mass. Inverting the negative sum of the endpoints then gives their motions as the slope varies. The two one-sided derivatives agree because the strict cutoff has mass B and the quadratic maximum is unique. Differentiating the first moment of the two tails gives the second term. The stationary addition contributes B/2.
 

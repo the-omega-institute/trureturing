@@ -19,8 +19,10 @@ internal sealed class QuadraticTwoTailCurvatureDocument : IScribeDocumentDefinit
                 Paragraph(Text(
                     "On [−1,1], take the readout −t² and a cap with continuous positive Lebesgue "
                     + "density f. At slope b, suppose the strict removal tails have total mass B "
-                    + "and two interior endpoints L < R with L + R = −b. Both tails persist "
-                    + "at nearby slopes. The second derivative of the envelope at b is "
+                    + "and two interior endpoints L < R with L + R = −b. There are cutoff "
+                    + "functions that equal L and R at b. At each nearby slope z, their values "
+                    + "are still strictly ordered interior points, sum to −z, and cut off "
+                    + "tails of total mass B under the same cap. The second derivative of the envelope at b is "
                     + "B/2 + (R−L)f(L)f(R)/(f(L)+f(R)).")),
                 Paragraph(Text(
                     "The density primitive determines the right endpoint from the left and the "
