@@ -59,7 +59,7 @@ def AffineQuadric.eval (f : AffineQuadric V) (x : V) : ℝ :=
 def AffineQuadric.normal (f : AffineQuadric V) (a : V) : V →ₗ[ℝ] ℝ :=
   (2 : ℝ) • f.bilin a + f.linear
 
-private theorem eval_on_line (f : AffineQuadric V) (a u : V) (t : ℝ) :
+theorem eval_on_line (f : AffineQuadric V) (a u : V) (t : ℝ) :
     f.eval (a + t • u) = f.eval a + t * (t * f.quad u + f.normal a u) := by
   simp only [AffineQuadric.eval, AffineQuadric.quad, AffineQuadric.normal,
     map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
@@ -90,7 +90,7 @@ def AttainsAt (f g : AffineQuadric V) (k : ℝ) (a x : V) : Prop :=
       a + s • u ≠ a ∧ a + t • u ≠ a ∧ a + s • u ≠ a + t • u ∧
       x = AffineMap.lineMap (a + s • u) (a + t • u) (k / (1 + k))
 
-private theorem ratio_eq_weighted (k : ℝ) (hk : 0 < k) (p q : V) :
+theorem ratio_eq_weighted (k : ℝ) (hk : 0 < k) (p q : V) :
     AffineMap.lineMap p q (k / (1 + k)) = (1 + k)⁻¹ • (p + k • q) := by
   have hk₀ : 1 + k ≠ 0 := by linarith
   have hweight : 1 - k / (1 + k) = (1 + k)⁻¹ := by
@@ -98,7 +98,7 @@ private theorem ratio_eq_weighted (k : ℝ) (hk : 0 < k) (p q : V) :
     ring
   rw [AffineMap.lineMap_apply_module, hweight, smul_add, smul_smul, div_eq_inv_mul]
 
-private theorem ratio_on_line (k : ℝ) (hk : 0 < k) (a u : V) (s t : ℝ) :
+theorem ratio_on_line (k : ℝ) (hk : 0 < k) (a u : V) (s t : ℝ) :
     AffineMap.lineMap (a + s • u) (a + t • u) (k / (1 + k)) =
       a + ((s + k * t) / (1 + k)) • u := by
   have hk₀ : 1 + k ≠ 0 := by linarith
@@ -281,11 +281,13 @@ private def cubic (f g : AffineQuadric V) (k : ℝ) (a u : V) : ℝ :=
 private def rootDifference (f g : AffineQuadric V) (a u : V) : ℝ :=
   g.normal a u * f.quad u - f.normal a u * g.quad u
 
-private theorem exists_strict_direction (f g : AffineQuadric V) (k : ℝ) {a h : V} (hh : h ≠ 0)
+private theorem exists_strict_direction (f g : AffineQuadric V) (k : ℝ) (L : V →ₗ[ℝ] ℝ)
+    {a h : V} (hh : h ≠ 0)
     (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
     (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
     (htrans : Function.Surjective (fun u => (f.normal a u, g.normal a u))) :
-    ∃ u, StrictDirection f g a u ∧ cubic f g k a u ≠ 0 ∧ tangentFactor f g h u ≠ 0 := by
+    ∃ u, StrictDirection f g a u ∧ cubic f g k a u ≠ 0 ∧ tangentFactor f g h u ≠ 0 ∧
+      (L ≠ 0 → L u ≠ 0) := by
   obtain ⟨x, hx⟩ := htrans (1, 0)
   obtain ⟨y, hy⟩ := htrans (0, 1)
   have hx₁ : f.normal a x = 1 := congrArg Prod.fst hx
@@ -310,29 +312,46 @@ private theorem exists_strict_direction (f g : AffineQuadric V) (k : ℝ) {a h :
   have hdc : ∃ u, rootDifference f g a u ≠ 0 := ⟨x, by simp [rootDifference, hx₁, hx₂, hgl]⟩
   have hcc : ∃ u, cubic f g k a u ≠ 0 := ⟨x, by simp [cubic, hx₁, hx₂, hgl]⟩
   have hrc := exists_tangentFactor_ne_zero f g hh hf hg hn
-  have hab := hflp.exists_mul_ne_zero hglp hfc hgc
-  have habd := (hflp.mul hglp).exists_mul_ne_zero hdp hab hdc
-  have habdc := ((hflp.mul hglp).mul hdp).exists_mul_ne_zero hcp habd hcc
-  obtain ⟨u, hprod⟩ :=
-    (((hflp.mul hglp).mul hdp).mul hcp).exists_mul_ne_zero hrp habdc hrc
+  have hNormals := hflp.mul hglp
+  have hDistinct := hNormals.mul hdp
+  have hNonAnchor := hDistinct.mul hcp
+  have hNormals_ne := hflp.exists_mul_ne_zero hglp hfc hgc
+  have hDistinct_ne := hNormals.exists_mul_ne_zero hdp hNormals_ne hdc
+  have hNonAnchor_ne := hDistinct.exists_mul_ne_zero hcp hDistinct_ne hcc
+  have hStrict_ne := hNonAnchor.exists_mul_ne_zero hrp hNonAnchor_ne hrc
+  classical
+  let c : ℝ := if L = 0 then 1 else 0
+  have hLp : LinePolynomial (fun u => L u + c) :=
+    (LinePolynomial.linear L).add (LinePolynomial.const c)
+  have hLc : ∃ u, L u + c ≠ 0 := by
+    by_cases hL : L = 0
+    · exact ⟨0, by simp [c, hL]⟩
+    · suffices ∃ u, L u ≠ 0 by simpa [c, hL] using this
+      by_contra! hzero
+      exact hL (LinearMap.ext fun u => by simpa using hzero u)
+  obtain ⟨u, hprod⟩ := (hNonAnchor.mul hrp).exists_mul_ne_zero hLp hStrict_ne hLc
   simp only [mul_ne_zero_iff] at hprod
-  exact ⟨u, ⟨hprod.1.1.1.1, hprod.1.1.1.2,
-    Ne.symm (sub_ne_zero.mp hprod.1.1.2)⟩, hprod.1.2, hprod.2⟩
+  rcases hprod with ⟨⟨⟨⟨⟨hnf, hng⟩, hdiff⟩, hratio⟩, htangent⟩, hguard⟩
+  exact ⟨u, ⟨hnf, hng, (sub_ne_zero.mp hdiff).symm⟩, hratio, htangent,
+    fun hL => by simpa [c, hL] using hguard⟩
 
 private theorem tangentFactor_smul (f g : AffineQuadric V) (h u : V) (s : ℝ) :
     tangentFactor f g h (s • u) = s ^ 3 * tangentFactor f g h u := by
   simp only [tangentFactor, AffineQuadric.quad, map_smul, LinearMap.smul_apply, smul_eq_mul]
   ring
 
-/-- A transverse anchor admits a strict realization away from itself where
-the tangent factor is nonzero in the actual displacement to the ratio point. -/
-theorem exists_attainsAt_tangentFactor_ne_zero (f g : AffineQuadric V) {k : ℝ} (hk : 0 < k)
+/-- A transverse anchor admits a strict realization whose displacement has
+nonzero tangent factor and avoids the kernel of any designated nonzero linear form.
+The zero form imposes no constraint. -/
+theorem exists_attainsAt_with_linear_guard (f g : AffineQuadric V) {k : ℝ} (hk : 0 < k)
+    (L : V →ₗ[ℝ] ℝ)
     {a h : V} (hh : h ≠ 0) (hfa : f.eval a = 0) (hga : g.eval a = 0)
     (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
     (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
     (htrans : Function.Surjective (fun u => (f.normal a u, g.normal a u))) :
-    ∃ x, x ≠ a ∧ AttainsAt f g k a x ∧ tangentFactor f g h (x - a) ≠ 0 := by
-  obtain ⟨u, ⟨h₁, h₂, h₁₂⟩, hc, ht⟩ := exists_strict_direction f g k hh hf hg hn htrans
+    ∃ x, x ≠ a ∧ AttainsAt f g k a x ∧ tangentFactor f g h (x - a) ≠ 0 ∧
+      (L ≠ 0 → L (x - a) ≠ 0) := by
+  obtain ⟨u, ⟨h₁, h₂, h₁₂⟩, hc, ht, hLu⟩ := exists_strict_direction f g k L hh hf hg hn htrans
   have hu : u ≠ 0 := by
     intro h
     exact h₁ (by simp [h])
@@ -354,7 +373,8 @@ theorem exists_attainsAt_tangentFactor_ne_zero (f g : AffineQuadric V) {k : ℝ}
     field_simp [hq, hr] at h
     unfold cubic
     linarith only [h]
-  refine ⟨a + s • u, ?_, ⟨hfa, hga, u, b₁, b₂, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  have hdisplacement : a + s • u - a = s • u := by abel
+  refine ⟨a + s • u, ?_, ⟨hfa, hga, u, b₁, b₂, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   · exact fun he => hs ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
   · exact (secondRoot_iff f hfa hq hb₁).mpr rfl
   · exact (secondRoot_iff g hga hr hb₂).mpr rfl
@@ -362,8 +382,23 @@ theorem exists_attainsAt_tangentFactor_ne_zero (f g : AffineQuadric V) {k : ℝ}
   · exact fun he => hb₂ ((point_eq_iff hu _ 0).mp (he.trans (by simp)))
   · exact fun he => hbb ((point_eq_iff hu _ _).mp he)
   · exact (ratio_on_line k hk a u b₁ b₂).symm
-  · rw [show a + s • u - a = s • u by abel, tangentFactor_smul]
+  · rw [hdisplacement, tangentFactor_smul]
     exact mul_ne_zero (pow_ne_zero 3 hs) ht
+  · intro hL
+    rw [hdisplacement, map_smul, smul_eq_mul]
+    exact mul_ne_zero hs (hLu hL)
+
+/-- A transverse anchor admits a strict realization away from itself where
+the tangent factor is nonzero in the actual displacement to the ratio point. -/
+theorem exists_attainsAt_tangentFactor_ne_zero (f g : AffineQuadric V) {k : ℝ} (hk : 0 < k)
+    {a h : V} (hh : h ≠ 0) (hfa : f.eval a = 0) (hga : g.eval a = 0)
+    (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
+    (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
+    (htrans : Function.Surjective (fun u => (f.normal a u, g.normal a u))) :
+    ∃ x, x ≠ a ∧ AttainsAt f g k a x ∧ tangentFactor f g h (x - a) ≠ 0 := by
+  obtain ⟨x, hx, hatt, ht, _⟩ :=
+    exists_attainsAt_with_linear_guard f g hk 0 hh hfa hga hf hg hn htrans
+  exact ⟨x, hx, hatt, ht⟩
 
 section Analysis
 
@@ -469,7 +504,7 @@ theorem hasStrictDerivAt_residual (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
   linear_combination (2 * k * f.bilin h d * g.quad d) * e₁ +
     (2 * g.bilin h d * f.quad d) * e₂
 
-private theorem exists_commonArc (f g : AffineQuadric E) {a : E}
+theorem exists_commonArc (f g : AffineQuadric E) {a : E}
     (hdim : Module.finrank ℝ E = 3) (hfa : f.eval a = 0) (hga : g.eval a = 0)
     (htrans : Function.Surjective (fun u => (f.normal a u, g.normal a u))) :
     ∃ (A : ℝ → E) (h : E), A 0 = a ∧ h ≠ 0 ∧ HasStrictDerivAt A h 0 ∧
@@ -556,16 +591,18 @@ private theorem real_clm_isInvertible (D : ℝ →L[ℝ] ℝ) (hn : D 1 ≠ 0) :
     change (t * c) * c⁻¹ = t
     field_simp [show c ≠ 0 from hn]
 
-/-- All nearby targets have a zero of the residual with an anchor on the regular
-common arc and with the three strict exclusions still satisfied. -/
-private theorem eventually_attains_near_arc (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
+/-- All nearby targets are attained by strict secants based on the common arc.
+The same anchor and target satisfy any condition holding in a neighborhood
+of the original pair. -/
+theorem eventually_attains_near_arc_with_condition (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
     {A : ℝ → E} {h : E} (hA : HasStrictDerivAt A h 0) (x : E)
     (hcommon : ∀ᶠ t in 𝓝 0, f.eval (A t) = 0 ∧ g.eval (A t) = 0)
     (hft : f.normal (A 0) h = 0) (hgt : g.normal (A 0) h = 0)
     (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
     (hx : x ≠ A 0) (hxmem : AttainsAt f g k (A 0) x)
-    (ht : tangentFactor f g h (x - A 0) ≠ 0) :
-    ∀ᶠ y in 𝓝 x, ∃ a, AttainsAt f g k a y := by
+    (ht : tangentFactor f g h (x - A 0) ≠ 0)
+    {P : E × E → Prop} (hP : ∀ᶠ p in 𝓝 (A 0, x), P p) :
+    ∀ᶠ y in 𝓝 x, ∃ a, y ≠ a ∧ AttainsAt f g k a y ∧ P (a, y) := by
   let _ := FiniteDimensional.complete ℝ E
   obtain ⟨hs, hz⟩ := (attainsAt_iff f g hk hcommon.self_of_nhds.1
     hcommon.self_of_nhds.2 hx hf hg).mp hxmem
@@ -602,9 +639,9 @@ private theorem eventually_attains_near_arc (f g : AffineQuadric E) {k : ℝ} (h
   have hpair : Tendsto (fun y => (A (ψ y), y)) (𝓝 x) (𝓝 (A 0, x)) :=
     (hA.hasDerivAt.continuousAt.tendsto.comp hψ).prodMk_nhds tendsto_id
   filter_upwards [hD.eventually_apply_implicitFunctionOfProdDomain hinv, hψ.eventually hcommon,
-    hpair.eventually (eventually_strict f g hx hs)] with y hy hc hys
-  refine ⟨A (ψ y), (attainsAt_iff f g hk hc.1 hc.2 hys.1 hf hg).mpr ⟨hys.2, ?_⟩⟩
-  exact hy.trans hz
+    hpair.eventually (eventually_strict f g hx hs), hpair.eventually hP] with y hy hc hys hp
+  exact ⟨A (ψ y), hys.1, (attainsAt_iff f g hk hc.1 hc.2 hys.1 hf hg).mpr
+    ⟨hys.2, hy.trans hz⟩, hp⟩
 
 /-- The unrestricted variable-anchor strict secant-ratio locus has nonempty interior
 for positive definite nonproportional quadratics with a transverse common zero. -/
@@ -619,11 +656,13 @@ private theorem interior_nonempty (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
   obtain ⟨x, hx, hmem, ht⟩ :=
     exists_attainsAt_tangentFactor_ne_zero f g hk hh hfa hga hf hg hn htrans
   subst a
-  exact ⟨x, mem_interior_iff_mem_nhds.mpr
-    (eventually_attains_near_arc f g hk hA x hcommon hft hgt hf hg hx hmem ht)⟩
+  refine ⟨x, mem_interior_iff_mem_nhds.mpr ?_⟩
+  exact (eventually_attains_near_arc_with_condition f g hk hA x hcommon hft hgt hf hg hx hmem ht
+    (P := fun _ => True) (Eventually.of_forall fun _ => trivial)).mono
+    (fun _ ⟨b, _, hb, _⟩ => ⟨b, hb⟩)
 
 omit [FiniteDimensional ℝ E] in
-private theorem normalPair_surjective {L M : E →ₗ[ℝ] ℝ}
+theorem normalPair_surjective {L M : E →ₗ[ℝ] ℝ}
     (h : LinearIndependent ℝ ![L, M]) :
     Function.Surjective (fun u => (L u, M u)) := by
   let P := L.prod M

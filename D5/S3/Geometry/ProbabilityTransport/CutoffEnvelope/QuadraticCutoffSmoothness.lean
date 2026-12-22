@@ -119,7 +119,7 @@ private theorem pairedMomentDerivative {P Q left right : ℝ → ℝ} {slope : �
   simp only [smul_eq_mul, mass, step, transfer]
   ring
 
-private theorem derivativeAtClippedTails {f : ℝ → ℝ} (hf : Continuous f)
+theorem derivativeAtClippedTails {f : ℝ → ℝ} (hf : Continuous f)
     (hn : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x) {B b L R : ℝ}
     (hR : R ∈ Ioo (-1 : ℝ) 1) (hLR : L < R) (hb : b ∈ Ioo (-2 : ℝ) 2)
     (hcenter : L + R = -b)
@@ -223,7 +223,7 @@ private theorem absOfOrderedInterval {u h : ℝ}
     rw [abs_of_nonpos hu.2, abs_of_nonpos hh]
     linarith [hu.1]
 
-private theorem pairedClippedTailsNear {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ t, 0 ≤ f t)
+theorem pairedClippedTailsNear {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ t, 0 ≤ f t)
     {B c L R : ℝ} (hR : R ∈ Ioo (-1 : ℝ) 1) (hLR : L < R) (hc : c ∈ Ioo (-2 : ℝ) 2)
     (hcenter : L + R = c)
     (hbudget : (∫ x in (-1 : ℝ)..max (-1) L, f x) + (∫ x in R..(1 : ℝ), f x) = B) :
