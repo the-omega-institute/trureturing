@@ -246,5 +246,139 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end OneSidedDerivatives
 
+namespace EnvelopeCurvature
+
+private abbrev curvatureSignature : Signature :=
+  signature Unit (fun _ => Set ℝ) (fun _ => ℝ → (ℝ → ℝ) → Prop)
+
+private def actual : Realization curvatureSignature :=
+  realize curvatureSignature (fun _ _ I => StrongConvexOn I) (fun e => nomatch e)
+
+private def rejected : Realization curvatureSignature :=
+  realize curvatureSignature (fun _ _ I m H => StrongConvexOn I (m + 1) H) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := curvatureSignature
+  Law O := ∀ {a z M B : ℝ} {F g : ℝ → ℝ}
+    {C : FiniteMeasure ℝ} {I : Set ℝ} (_ : 0 ≤ B) (_ : 0 < M)
+    (_ : ∀ t ∈ Icc a z, HasDerivAt F (g t) t)
+    (_ : ∀ x ∈ Icc a z, ∀ y ∈ Icc a z, x ≤ y → g x - g y ≤ M * (y - x))
+    (_ : ∀ᵐ t ∂(C : Measure ℝ), t ∈ Icc a z) (_ : Convex ℝ I)
+    (_ : ∀ b ∈ I, ∃ x ∈ Icc a z,
+      IsMaxOn (fun t => F t - b * t) (Icc a z) x ∧ g x = b),
+    O.readout () () I (min B (C.mass : ℝ) / M) (envelope (Icc a z) F C B)
+
+private theorem zero_budget_envelope (K : Set ℝ) (F : ℝ → ℝ) (b : ℝ) :
+    envelope K F 0 0 b = 0 := by
+  have hvalues : values K F 0 0 b = {0} := by
+    ext v
+    constructor
+    · rintro ⟨p, n, hpn, hv⟩
+      have hp : (p.mass : ℝ) = 0 := by
+        have h := hpn.2.2.2
+        simp only [mul_zero, zero_div] at h
+        exact le_antisymm h (by positivity)
+      have hp' := (p.mass_zero_iff).mp (by exact_mod_cast hp)
+      have hn' := (n.mass_zero_iff).mp (hpn.2.2.1.symm.trans
+        ((p.mass_zero_iff).mpr hp'))
+      simp [hp', hn', objective, readoutDifference, momentDefect, FiniteMeasure.toMeasure_zero] at hv
+      exact mem_singleton_iff.mpr hv.symm
+    · intro hv
+      rw [mem_singleton_iff.mp hv]
+      exact ⟨0, 0, by simp [Feasible, FiniteMeasure.toMeasure_zero],
+        by simp [objective, readoutDifference, momentDefect, FiniteMeasure.toMeasure_zero]⟩
+  rw [envelope, hvalues, csSup_singleton]
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro law
+  let F : ℝ → ℝ := fun t => -t ^ 2
+  let g : ℝ → ℝ := fun t => -2 * t
+  let K : Set ℝ := Icc (-1 : ℝ) 1
+  have hF (t : ℝ) (_ht : t ∈ K) : HasDerivAt F (g t) t := by
+    have h := (hasDerivAt_id t).pow 2
+    change HasDerivAt (fun y : ℝ => y ^ 2) (2 * t ^ (2 - 1) * 1) t at h
+    convert h.neg using 1
+    simp [g]
+  have hcurvature (x : ℝ) (_hx : x ∈ K) (y : ℝ) (_hy : y ∈ K) (_hxy : x ≤ y) :
+      g x - g y ≤ 2 * (y - x) := by dsimp [g]; linarith
+  have hcontact (b : ℝ) (hb : b ∈ Icc (-1 : ℝ) 1) :
+      ∃ x ∈ K, IsMaxOn (fun t => F t - b * t) K x ∧ g x = b := by
+    refine ⟨-(b / 2), ⟨by linarith [hb.2], by linarith [hb.1]⟩, ?_, ?_⟩
+    · intro t _
+      change -t ^ 2 - b * t ≤ -(-(b / 2)) ^ 2 - b * (-(b / 2))
+      nlinarith [sq_nonneg (t + b / 2)]
+    · dsimp [g]
+      ring
+  have h := law (a := -1) (z := 1) (M := 2) (B := 0) (C := 0) (I := K)
+    le_rfl (by norm_num) hF hcurvature (by simp [FiniteMeasure.toMeasure_zero])
+    (convex_Icc (-1 : ℝ) 1) hcontact
+  have hm : min (0 : ℝ) ((0 : FiniteMeasure ℝ).mass : ℝ) / 2 + 1 = 1 := by
+    simp [FiniteMeasure.zero_mass]
+  change StrongConvexOn K (min (0 : ℝ) ((0 : FiniteMeasure ℝ).mass : ℝ) / 2 + 1)
+    (envelope K F 0 0) at h
+  rw [hm] at h
+  have hpoint : (0 : ℝ) ≤ 1/2 := by norm_num
+  have hweights : (1/2 : ℝ) + 1/2 = 1 := by norm_num
+  have hmid := h.2 (show (-1 : ℝ) ∈ K by norm_num [K]) (show (1 : ℝ) ∈ K by norm_num [K])
+    hpoint hpoint hweights
+  norm_num [zero_budget_envelope, smul_eq_mul, Real.norm_eq_abs] at hmid
+
+private theorem dependence : ObservationalDependence curvatureSignature actual := by
+  intro _
+  refine ⟨(), (∅ : Set ℝ), Icc 0 1, fun h => ?_⟩
+  have heq := congrFun (congrFun h 1) (fun _ : ℝ => (0 : ℝ))
+  change StrongConvexOn (∅ : Set ℝ) 1 (fun _ => 0) =
+    StrongConvexOn (Icc (0 : ℝ) 1) 1 (fun _ => 0) at heq
+  have hzero : StrongConvexOn (∅ : Set ℝ) 1 (fun _ => 0) :=
+    ⟨convex_empty, by simp⟩
+  rw [heq] at hzero
+  have hpoint : (0 : ℝ) ≤ 1/2 := by norm_num
+  have hweights : (1/2 : ℝ) + 1/2 = 1 := by norm_num
+  have hmid := hzero.2 (show (0 : ℝ) ∈ Icc (0 : ℝ) 1 by norm_num)
+    (show (1 : ℝ) ∈ Icc (0 : ℝ) 1 by norm_num) hpoint hpoint hweights
+  norm_num [smul_eq_mul, Real.norm_eq_abs] at hmid
+
+def family : Registration arena (type_of% @envelope_strongConvexOn) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@envelope_strongConvexOn, rejected, rejected_law⟩
+  sensitivity := sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@envelope_strongConvexOn) (Realization curvatureSignature) Unit Unit where
+  unitName := `CostTransport.CutoffEnvelope.envelope_strongConvexOn.audit
+  realizationName := `Reg.D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives.EnvelopeCurvature.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize curvatureSignature (fun _ _ I => StrongConvexOn I) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end EnvelopeCurvature
+
 end
 end Reg.D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
