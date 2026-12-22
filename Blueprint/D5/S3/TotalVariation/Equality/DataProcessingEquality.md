@@ -28,6 +28,24 @@ For visibilities z and z′ in the same interval, the parity-resolved variation 
 
 For distinct visibilities, the even and odd contributions to the same bin and original output sign have opposite strict signs whenever both parity masses are positive. The no-sign-mixing criterion therefore gives equality between the parity-resolved and bin-resolved variations exactly when each bin has a zero parity mass. Equal visibilities make both variations zero.
 
+## Ramsey variation for arbitrary real visibilities
+
+On a finite carrier J, take nonnegative even and odd masses aⱼ and bⱼ with Σⱼ(aⱼ + bⱼ) = 1. Write wⱼ = aⱼ + bⱼ, qⱼ = aⱼ − bⱼ, s = Σⱼ min(aⱼ,bⱼ), and d = |z − z′|/2. For arbitrary real z and z′, use plus(w,q,z) = (w + zq)/2 and minus(w,q,z) = (w − zq)/2. The two entries sum to w in each bin. In the physical range z,z′ ∈ [−1,1], the bound |qⱼ| ≤ wⱼ makes both entries nonnegative at either setting, and summing their bin weights gives probability normalization.
+
+Subtract the entries at the two settings to get (z − z′)q/2 and −(z − z′)q/2. Their half-sum of absolute values is binVariation(w,q,z,z′) = d|q|. The unlabelled pair has weight 1 and contrast Σⱼ qⱼ, so its variation is d|Σⱼ qⱼ|. The labelled record sums the bin variations to d Σⱼ |qⱼ|. The parity-corrected record uses wⱼ as the contrast in each bin after swapping the odd outputs, so its variation is d Σⱼ |wⱼ| = d by nonnegativity and normalization.
+
+If aⱼ ≤ bⱼ, then |qⱼ| = bⱼ − aⱼ = wⱼ − 2aⱼ. If bⱼ ≤ aⱼ, then |qⱼ| = aⱼ − bⱼ = wⱼ − 2bⱼ. Thus Σⱼ |qⱼ| = 1 − 2s, and the labelled variation is d(1 − 2s). The finite-sum triangle inequality gives |Σⱼ qⱼ| ≤ Σⱼ |qⱼ|. Since d ≥ 0 and s ≥ 0, unlabelled ≤ labelled ≤ corrected.
+
+When d = 0, equivalently z = z′, the labelled and corrected variations are both zero. When d > 0, cancelling d in d(1 − 2s) = d gives equality exactly when s = 0. Each minimum is nonnegative, so the sum vanishes exactly when every minimum is zero. For nonnegative masses this is equivalent to aⱼ = 0 or bⱼ = 0 in every bin.
+
+ElonSG's original PR credits §39.13 of The Geometry of Quantum Computation as the motivation for this finite pointer model. The specialized theorem and its Reg registration are cited as historical source evidence. [Original PR #42441 at its source commit](https://github.com/the-omega-institute/trureturing/pull/42441/commits/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332) · [Original Lean](https://github.com/the-omega-institute/trureturing/blob/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332/D5/S3/Quantum/Measurement/Interferometry/StressLabelledRamsey.lean) · [Original Reg](https://github.com/the-omega-institute/trureturing/blob/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332/Reg/D5/S3/Quantum/Measurement/Interferometry/StressLabelledRamsey.lean) · [Book §39.13](https://github.com/the-omega-institute/trureturing-books/blob/a33b756fbfea0038c3cd5ea5f2471c4a0f02d23e/books/quantum-geometry/en/ch39-s43-world-operator-complementarity-and-quantum-gravity-closure.md#L1)
+
+The original Reg law uses a dependent family with parameter (J, Fintype J) and states consisting of pairs of mass functions on J. Under the same nonnegativity and unit-mass hypotheses, it asserts all the formulas and comparisons above for all real z,z′, using the family's readout for s in the labelled formula. The actual readout is Σⱼ min(aⱼ,bⱼ). The erasure replaces that readout with zero throughout the family while the masses and binary entries in the law stay fixed.
+
+On Unit with a = b = 1/2 and z = 1, z′ = 0, the actual readout is 1/2 and the labelled variation is zero since q = 0. The erased law demands 1/2, so the intervention fails. On the same Unit carrier the pure state a = 1, b = 0 gives readout zero, showing dependence on the mass state at fixed carrier. The original source registration records continuation as `.unknown`. The machine-checked theorem on this page is the general channel equality above.
+
+The original PR also cites a separate six-dimensional qubit–pointer matrix replay. It reports exact rational Born probabilities for three visibilities and three rotation angles, with identical kinetic marginals. At (cos θ, sin θ) = (3/5, 4/5) and z = 1, z′ = 0, the unlabelled, labelled and corrected variations are 9/50, 8/25 and 1/2 respectively. At full transfer the same comparison gives 0, 1/2 and 1/2. The calculation uses pointer kinetic energy as a parity-even stress component. Connecting it to a spacetime measurement requires a gravitational model. [Matrix replay report](https://github.com/the-omega-institute/trureturing-experiments/blob/46187e46f285bb6701515786aef66721f5afab7d/experiments/quantum-geometry/compact-ward-density/stress-labelled-ramsey.md) · [Experiments PR #2448](https://github.com/the-omega-institute/trureturing-experiments/pull/2448)
+
 ## References
 
 - Truth anchor: `D5/S3/TotalVariation/Equality/DataProcessingEquality.total_variation_channel_eq_iff_no_sign_mixing`
