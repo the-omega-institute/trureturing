@@ -33,7 +33,7 @@ private abbrev arena : Arena where
     (_ : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
     {δ α ML MR cL cR : ℝ} (_ : 0 < δ) (_ : 0 < α) (_ : α ≤ 1)
-    (_ : 0 < cL) (_ : 0 < cR) (_ : 0 ≤ ML) (_ : 0 ≤ MR)
+    (_ : 0 < cL) (_ : 0 < cR)
     (_ : ∀ x ∈ Icc 0 (min δ 1), ∀ y ∈ Icc 0 (min δ 1),
       |f (-1 + x) - f (-1 + y)| ≤ ML * |x - y| ^ α)
     (_ : ∀ x ∈ Icc 0 (min δ 1), ∀ y ∈ Icc 0 (min δ 1), |f x - f y| ≤ MR * |x - y| ^ α)
@@ -90,10 +90,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hα : (0 : ℝ) < 3 / 4 := by norm_num
   have hα1 : (3/4 : ℝ) ≤ 1 := by norm_num
   have hActual := quadratic_cutoff_curvature_of_holder_primitive_remainder hf.continuousOn
-    (fun x _ => hn x) (C := densityCap hf) rfl hpos hα hα1 hpos hpos zero_le_one zero_le_one
+    (fun x _ => hn x) (C := densityCap hf) rfl hpos hα hα1 hpos hpos
     (hHolder hLeft) (hHolder hRight) hPL hPR
   have hChanged := law hf.continuousOn (fun x _ => hn x) (C := densityCap hf) rfl
-    hpos hα hα1 hpos hpos zero_le_one zero_le_one (hHolder hLeft) (hHolder hRight) hPL hPR
+    hpos hα hα1 hpos hpos (hHolder hLeft) (hHolder hRight) hPL hPR
   have heq := tendsto_nhds_unique hActual.2.2.2 hChanged.2.2.2
   let a : ℝ := (1/2 : ℝ) ^ (-(2 : ℝ)⁻¹)
   change 2 * (a + a) ^ (-(2 : ℝ)) = 2 * (a + 0) ^ (-(2 : ℝ)) at heq
@@ -152,7 +152,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body",
+        "body", "body",
         "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false

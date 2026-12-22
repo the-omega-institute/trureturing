@@ -4,7 +4,7 @@
    mirror-E: none(waiver:noncomputational-measure-optimization)
    anchors: []
    utility: none
-   digest: Determine the ordinary curvature from a little-o primitive remainder at the Hölder scale. -/
+   digest: Determine ordinary curvature from a little-o primitive remainder at the Hölder scale. -/
 
 import D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.QuadraticCutoffCurvatureRate
 import D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.QuadraticCutoffSmoothness
@@ -150,13 +150,13 @@ open MeasureTheory
 
 /-- A little-o primitive remainder at the critical Hölder scale gives the
 pointwise incoming density rates and determines ordinary cutoff curvature. -/
-theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → ℝ} (hf : ContinuousOn f (Icc (-1 : ℝ) 1))
+theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Icc (-1 : ℝ) 1))
     (hn : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x) {C : FiniteMeasure ℝ}
     (hC : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
     {δ α ML MR cL cR : ℝ} (hδ : 0 < δ) (hα : 0 < α) (hα1 : α ≤ 1)
     (hcL : 0 < cL) (hcR : 0 < cR)
-    (hML : 0 ≤ ML) (hMR : 0 ≤ MR)
     (hL : ∀ x ∈ Icc 0 (min δ 1), ∀ y ∈ Icc 0 (min δ 1),
       |f (-1 + x) - f (-1 + y)| ≤ ML * |x - y| ^ α)
     (hR : ∀ x ∈ Icc 0 (min δ 1), ∀ y ∈ Icc 0 (min δ 1), |f x - f y| ≤ MR * |x - y| ^ α)
@@ -174,6 +174,14 @@ theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → �
   dsimp only
   let d := min δ 1
   have hd : 0 < d := lt_min hδ one_pos
+  have hzero : (0 : ℝ) ∈ Icc 0 d := ⟨le_rfl, hd.le⟩
+  have hend : d ∈ Icc 0 d := ⟨hd.le, le_rfl⟩
+  have hdist : 0 < |(0 : ℝ) - d| ^ α :=
+    Real.rpow_pos_of_pos (abs_pos.mpr (by linarith)) _
+  have hconst {m u : ℝ} (hu : 0 ≤ u) (hbound : u ≤ m * |(0 : ℝ) - d| ^ α) : 0 ≤ m :=
+    nonneg_of_mul_nonneg_left (hu.trans hbound) hdist
+  have hML := hconst (abs_nonneg _) (hL 0 hzero d hend)
+  have hMR := hconst (abs_nonneg _) (hR 0 hzero d hend)
   have hfc (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) : ContinuousAt f x :=
     (hf x (Ioo_subset_Icc_self hx)).continuousAt (Icc_mem_nhds hx.1 hx.2)
   have hFTC {a b : ℝ} (ha : -1 ≤ a) (hab : a ≤ b) (hb : b ∈ Ioo (-1 : ℝ) 1) :
