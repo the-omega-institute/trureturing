@@ -250,12 +250,4 @@ theorem witnessOdd_half {n : ℕ} (hn : 9 ≤ n) (ho : Odd n) (d : Offset n)
   rw [offsetPerm_scaled hn ho d, hval]
   simp [scaledStep, show 2 ≠ n - 1 by omega]
 
-/-- At modulus five, the distinguished transition is from 3 to 2. -/
-theorem witness5_half :
-    (witness5.perm ⟨3, by decide⟩).1 = (2 : ZMod 5) := by decide
-
-/-- At modulus seven, the distinguished transition is from 4 to 6. -/
-theorem witness7_half :
-    (witness7.perm ⟨4, by decide⟩).1 = (6 : ZMod 7) := by decide
-
 end ColumnPermutation

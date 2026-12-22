@@ -4,30 +4,16 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A palette lower bound and a six-color total coloring for three columns. -/
+   digest: A six-color AVD total coloring for three rows and three columns. -/
 
 import D5.S3.Combinatorics.Graph.EdgeColouring.K3DirectProduct.Foundations
 import D5.S3.Combinatorics.Graph.EdgeColouring.OddLexCycle.CycleTemplate
 
-/-! The degree obstruction for the direct product and its sharp three-column case. -/
+/-! The six-color witness in the three-by-three direct product. -/
 
 namespace K3DirectProduct
 
 open SimpleGraph OddLexCycle
-
-/-- Every AVD total coloring of the direct product requires at least twice the number of columns. -/
-theorem avd_lower_bound {n q : ℕ} (hn : 3 ≤ n)
-    (hc : AVDColorable (directProduct n) q) : 2 * n ≤ q := by
-  let _ : NeZero n := ⟨by omega⟩
-  let _ : Fact (1 < n) := ⟨by omega⟩
-  let u : Fin 3 × ZMod n := (1, 1)
-  let v : Fin 3 × ZMod n := (0, 0)
-  have h : (directProduct n).Adj u v :=
-    ⟨show (1 : Fin 3) ≠ 0 by decide, one_ne_zero⟩
-  have hq := avd_adjacent_degree_lower_bound h
-    ((directProduct_degree u).trans (directProduct_degree v).symm) hc
-  rw [directProduct_degree] at hq
-  omega
 
 private abbrev Vertex := Fin 3 × ZMod 3
 

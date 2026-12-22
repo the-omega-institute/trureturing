@@ -81,10 +81,8 @@ internal sealed class SelectedRowCutsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("If n is the column order and m is the row order, the three source " +
                     "indices in the cyclic order based at column zero are (n−2)m, (n−1)m and zero."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("segment-parities"), DeclarationHandle.Create(Owner + "cut_segment_parities"),
-                H("Even lengths after cutting"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("One cut leaves nm−1 edges. Starting at the minus-half cut, the two short " +
-                    "segments each have m−1 edges and the wrapping segment has (n−2)m−1 edges. " +
-                    "All four lengths are even for odd m and n."))),
-                DescribeRole.Theorem))));
+            Paragraph(Text("One cut leaves nm−1 edges. Starting at the minus-half cut, the two short " +
+                "segments each have m−1 edges and the wrapping segment has (n−2)m−1 edges. " +
+                "These lengths are even because m, n and n−2 are odd. In each remaining path, " +
+                "the edge count is one less than the gap between its consecutive cut indices.")))));
 }

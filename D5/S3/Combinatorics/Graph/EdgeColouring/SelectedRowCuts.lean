@@ -449,41 +449,4 @@ theorem half_cut_cycle_iff (hn : 5 ≤ n) (ho : Odd n) (i : Fin r)
   rw [hindex, hindex, hzero]
   tauto
 
-omit [Fact (1 < n)] [NeZero n] in
-/-- In cyclic order from the minus-half cut, the remaining edge counts are
-`m - 1`, `m - 1`, and `(n - 2) * m - 1` with `m = 2 * r + 1`.
-Each open interval lists start indices strictly between consecutive cuts,
-with cyclic index `n * m` representing index zero. The one-cut case
-starts at its sole cut. All four counts are even. -/
-theorem cut_segment_parities (hn : 5 ≤ n) (ho : Odd n) (r : ℕ) :
-    let m := 2 * r + 1
-    let a := (n - 2) * m
-    let b := (n - 1) * m
-    ((Finset.Ioo 0 (n * m)).card = n * m - 1 ∧ Even (Finset.Ioo 0 (n * m)).card) ∧
-      ((Finset.Ioo a b).card = m - 1 ∧ Even (Finset.Ioo a b).card) ∧
-      ((Finset.Ioo b (n * m)).card = m - 1 ∧ Even (Finset.Ioo b (n * m)).card) ∧
-      ((Finset.Ioo 0 a).card = (n - 2) * m - 1 ∧ Even (Finset.Ioo 0 a).card) := by
-  let m := 2 * r + 1
-  have hm : Odd m := ⟨r, rfl⟩
-  have hntwo : 2 ≤ n := by omega
-  have hnone : 1 ≤ n := by omega
-  have hb : (n - 1) * m = (n - 2) * m + m := by
-    rw [show n - 1 = n - 2 + 1 by omega, Nat.add_mul, one_mul]
-  have hn' := Nat.sub_add_cancel hnone
-  have hnm : n * m = (n - 1) * m + m := by
-    conv_lhs => rw [← hn', Nat.add_mul, one_mul]
-  have hm' : Even (m - 1) := Nat.Odd.sub_odd hm odd_one
-  have ha : Odd (n - 2) := Nat.Odd.sub_even hntwo ho (by simp)
-  have hnpar : Even (n * m - 1) := Nat.Odd.sub_odd (ho.mul hm) odd_one
-  have hapar : Even ((n - 2) * m - 1) := Nat.Odd.sub_odd (ha.mul hm) odd_one
-  have hs₁ : (n - 1) * m - (n - 2) * m = m := by omega
-  have hs₂ : n * m - (n - 1) * m = m := by omega
-  simp only [Nat.card_Ioo, Nat.sub_zero, eq_self, true_and]
-  change Even (n * m - 1) ∧
-    ((n - 1) * m - (n - 2) * m - 1 = m - 1 ∧ Even ((n - 1) * m - (n - 2) * m - 1)) ∧
-    (n * m - (n - 1) * m - 1 = m - 1 ∧ Even (n * m - (n - 1) * m - 1)) ∧
-    Even ((n - 2) * m - 1)
-  rw [hs₁, hs₂]
-  exact ⟨hnpar, ⟨rfl, hm'⟩, ⟨rfl, hm'⟩, hapar⟩
-
 end OddDirectProductFactors

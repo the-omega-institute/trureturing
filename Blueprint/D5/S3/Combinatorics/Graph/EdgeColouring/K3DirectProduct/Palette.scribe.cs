@@ -10,10 +10,8 @@ internal sealed class K3DirectProductPaletteDocument : IScribeDocumentDefinition
         "A six-color witness attains the adjacent-degree lower bound at order three.",
         H("The palette threshold in the three-by-three direct product"),
         Blocks(
-            Describe.Lean(DescribeId.Create("avd-lower-bound"), DeclarationHandle.Create(Owner + "avd_lower_bound"),
-                H("Lower bound for three rows"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For n at least three, any adjacent-vertex-distinguishing total coloring of the three-row product uses a palette of size at least 2n. Two adjacent vertices have the same degree 2(n−1)."))),
-                DescribeRole.Theorem),
+            Paragraph(Text("Each vertex has degree four. The adjacent-degree obstruction " +
+                "for equal-degree neighbors requires at least six colors.")),
             Describe.Lean(DescribeId.Create("three-total"), DeclarationHandle.Create(Owner + "threeTotal"),
                 H("Six-color total coloring"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The vertex uses its row color. If the two coordinates of an edge advance in agreeing cyclic directions, the edge uses the third row's color. If the directions oppose, it uses the third column's color from the disjoint column palette."))),

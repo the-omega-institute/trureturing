@@ -13,11 +13,11 @@ internal sealed class ColumnPermutationDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(DescribeId.Create("five"), DeclarationHandle.Create(Owner + "witness5"),
                 H("Modulus five"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The residual offsets form the cycle 3, 2, 4."))),
+                Blocks(Paragraph(Text("The residual offsets form the cycle 3, 2, 4. The distinguished transition sends 3 to 2."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("seven"), DeclarationHandle.Create(Owner + "witness7"),
                 H("Modulus seven"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The permutation swaps 4 and 6 and cycles through 2, 3, 5."))),
+                Blocks(Paragraph(Text("The permutation swaps 4 and 6 and cycles through 2, 3, 5. The distinguished transition sends 4 to 6."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("scaled-step"), DeclarationHandle.Create(Owner + "scaledStep_spec"),
                 H("Unit displacement of the scaled step"), StatementSource.WithoutFormula(),
