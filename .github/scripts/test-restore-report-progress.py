@@ -899,7 +899,7 @@ class ScopedReportEntryTests(unittest.TestCase):
             selection = str(root / "selected facts.json")
             report, logs = str(root / "output report.json"), str(root / "work logs")
             result = subprocess.run(
-                ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"), "-o", "install-tools",
+                ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"), "-o", "require-component",
                  "-o", "install-reg-interface", "lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility"],
                 cwd=root, env=dict(os.environ, STRATALINT_REPORT_FACT_SELECTION=selection,
                                    LEAN_REPORT=report, STRATALINT_LEAN_REPORT_LOG_DIR=logs),

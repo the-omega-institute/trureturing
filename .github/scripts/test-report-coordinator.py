@@ -113,11 +113,8 @@ class CoordinatorTests(unittest.TestCase):
     def test_protected_entry_loads_the_source_tools_in_a_fresh_interpreter(self):
         script = Path(coordinator.__file__).resolve()
         env = dict(os.environ, GITHUB_WORKSPACE=str(script.parents[2]), GITHUB_REPOSITORY="test/local")
-        if (script.parents[2] / "Meta/tools-release.json").is_file():
-            env.pop("PYTHONPATH", None)
-        else:
-            import lean_module_cache
-            env["PYTHONPATH"] = str(Path(lean_module_cache.__file__).resolve().parent)
+        import lean_module_cache
+        env["PYTHONPATH"] = str(Path(lean_module_cache.__file__).resolve().parent)
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run([sys.executable, "-B", str(script), "coordinate"], cwd=directory,
                                     env=env, capture_output=True, text=True)

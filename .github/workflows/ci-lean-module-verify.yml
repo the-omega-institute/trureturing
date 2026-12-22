@@ -63,9 +63,6 @@ jobs:
             /Meta/omegamath-verifier/mise.toml
             /Meta/source-tool-route/mise.toml
             /Meta/analysis-toolchain/mise.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('release-workflow/.config/mise/conf.d/reg-interface.toml', 'release-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
@@ -120,6 +117,7 @@ jobs:
             Meta/source-tool-route/mise.toml
             Meta/analysis-toolchain/mise.toml
             .github/actions/lean-cache-shards/*
+            .github/scripts/bind-compiler-checkpoints.sh
             .github/actions/lean-publication-plan/*
             Meta/compiler-release-catalog/mise.toml
             .github/workflows/ci-compiler-release-writer.yml
@@ -129,8 +127,6 @@ jobs:
             .github/workflows/ci-lean-module-publication.yml
             .github/workflows/ci-publication-verify.yml
             .github/workflows/ci-lean-module-verify.yml
-            .github/scripts/install-tools.py
-            Meta/tools-release.json
           CI_PUSH_BEFORE: ${{ github.event.before }}
         run: |
           mise -C Meta/publication-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-optional-job \
@@ -176,14 +172,16 @@ jobs:
         run: |
           mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
-      - if: steps.source_tool.outputs.route == 'historical'
-        id: historical_keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+      - name: Require the recovery source's dependency cache profile
+        if: (inputs.exact || steps.entry.outputs.hit == 'true') && steps.source_tool.outputs.route != 'pinned'
+        run: |
+          echo 'Missing Meta/publication-dependency-cache/mise.toml in the recovery source' >&2
+          exit 1
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         uses: actions/cache/restore@v6
         with:
           path: ~/.elan
-          key: ${{ (steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key) }}
+          key: ${{ steps.keys.outputs.elan_key }}
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         env:
           TOOLCHAIN_CONFIG: ${{ inputs.exact && 'release-workflow/Meta/analysis-toolchain' || 'Meta/analysis-toolchain' }}
@@ -195,9 +193,9 @@ jobs:
         id: dependency
         uses: actions/cache/restore@v6
         with:
-          path: ${{ (steps.keys.outputs.dependency_archive_path || steps.historical_keys.outputs.dependency_archive_path) }}
-          key: ${{ (steps.keys.outputs.dependency_key || steps.historical_keys.outputs.dependency_key) }}
-          restore-keys: ${{ (steps.keys.outputs.dependency_restore_prefix || steps.historical_keys.outputs.dependency_restore_prefix) }}
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
       - if: steps.source_tool.outputs.route == 'pinned'
         name: Restore Lean dependencies
         env:
@@ -209,13 +207,6 @@ jobs:
           mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - if: steps.source_tool.outputs.route == 'historical'
-        name: Restore historical Lean dependencies
-        env:
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          STRATALINT_ACCEPT_COLD_BUILD: '1'
-        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Resolve the Reg interface for the recovery source
         if: (inputs.exact || steps.entry.outputs.hit == 'true') && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         run: lake -d Reg env true
