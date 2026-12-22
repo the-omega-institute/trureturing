@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Subdivision/MostafaCover
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scoring/MostafaFastCertificate.fastCheckCode_sound; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Reduction/TrySingleCode.representative
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Subdivision/MostafaCover.strict_candidates_of_coverCheck; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Subdivision/MostafaFiniteCertificate.coverCheckerSample
    digest: State and transfer the finite strict score certificate. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Subdivision.MostafaFiniteReduction
@@ -73,6 +73,36 @@ theorem checkCode_sound {k : ℕ} {c : Code k (k+1)} (h : checkCode c = true)
     (hc : Candidate c) : 4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c := by
   have hg := candidate_guard hc
   simpa [checkCode,hg] using h
+
+private theorem candidate_of_finiteGuard {k : ℕ} {c : Code k (k+1)} (hg : finiteGuard c) :
+    Candidate c := by
+  let := codeOrder c
+  have hscore := funext (MostafaBoundedGeodesics.score_eq_betweenness c.graph)
+  unfold finiteGuard at hg
+  rw [hscore] at hg
+  obtain ⟨hreach, hn, hn', hk, hcore, hint, hnd, hdiag, hdis, hlen, hr⟩ := hg
+  haveI : Nonempty c.Vertex := Fintype.card_pos_iff.mp (by omega)
+  have hconn : c.graph.Connected :=
+    ⟨fun s t => by
+      by_contra h
+      have hs := hreach s t
+      simp [MostafaBoundedGeodesics.firstWalkLength_eq, h] at hs⟩
+  exact ⟨hconn, hn, hn', hk, hcore, hint, fun i => ⟨hnd i, hdiag i⟩,
+    fun i j hij => List.disjoint_left.mpr (hdis i j hij), hlen, hr⟩
+
+private def sampleCode : Code 3 4 :=
+  ⟨![0, 1, 1, 2], ![1, 2, 2, 2], ![0, 0, 1, 6]⟩
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 4000000 in
+-- The bounded walk search checks every endpoint pair of the sample.
+/-- The checker gives the strict inequality for a ten-vertex subdivision candidate. -/
+def coverCheckerSample :
+    {c : Code 3 4 // Candidate c ∧ checkCode c = true ∧
+      4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c} := by
+  have hc : Candidate sampleCode := candidate_of_finiteGuard (by decide +kernel)
+  have hcheck : checkCode sampleCode = true := by decide +kernel
+  exact ⟨sampleCode, hc, hcheck, checkCode_sound hcheck hc⟩
 
 noncomputable section
 
