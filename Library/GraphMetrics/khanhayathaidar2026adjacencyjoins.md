@@ -7,12 +7,12 @@ doi: 10.48550/arXiv.2612.29991
 url: https://arxiv.org/abs/2612.29991v1
 claim: "Remark 7.4 asks about order eleven for the additive four bound and about upper bounds with slope (k−1)/(k−2) at k = 4 and 5. Section 9.1 asks for the leading constant of the extremal join excess and whether rooted products and other graph operations admit an adjacency table for every k."
 strata_touched:
+  - D5/S3/Combinatorics/Graph/Distances/HierarchicalProductAdjacencyTable
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimension
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionMinimum
   - D5/S3/Combinatorics/Graph/Distances/JoinAdjacencyDimensionSeven
   - D5/S3/Combinatorics/Graph/Distances/SixAdjacency/ExtremalExcess
   - D5/S3/Combinatorics/Graph/Distances/RootedProductAdjacencyTable
-  - D5/S3/Combinatorics/Graph/Distances/HierarchicalProductAdjacencyTable
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -33,8 +33,6 @@ Definition 3.1 defines the entry for integers $0\le a,b\le k$ as the minimum siz
 
 ## Prior art
 
-The hierarchical-product clause of Section 9 uses the graph of arXiv:2101.10012v2, §2.1, on V(G) × V(H) with one cross-layer edge per common marked vertex and adjacent layer pair. That reference studies shortest-path metric dimension. The all-k adjacency table uses the same graph with the distance and two neighborhood margins of Definition 3.1. [Reference 30, §2.1](https://arxiv.org/html/2101.10012v2#S2.SS1.p1.1) · [Hierarchical-product result](../../Blueprint/D5/S3/Combinatorics/Graph/Distances/HierarchicalProductAdjacencyTable.md) · [Bounded search in issue #46395](https://github.com/the-omega-institute/trureturing/issues/46395)
-
 Estrada-Moreno, Ramírez-Cruz and Rodríguez-Velázquez, *On the adjacency dimension of graphs* (2016), formulated the additive conjecture. Their search through order eleven assumed minimum degree at least two. Khan, Hayat and Haidar report an unrestricted search through order ten with excess at most three. Their Theorem 7.2 supplies counterexamples to the general additive conjecture and the matching lower slopes for the upper-bound question. [2016 conjecture and search](https://arxiv.org/pdf/1501.04647v2#page=16) · [Remark 7.4](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem4) · [Theorem 7.2](https://arxiv.org/html/2612.29991v1#S7.Thmtheorem2)
 
 The bounded arXiv, Crossref and repository search found no earlier settlement of either question. Semantic Scholar citation lookup was rate-limited. Publication priority outside the sources screened remains unverified. [Search scope](https://github.com/the-omega-institute/trureturing/issues/46255)
@@ -42,3 +40,5 @@ The bounded arXiv, Crossref and repository search found no earlier settlement of
 For the eight-adjacency leading constant, the arXiv title and author query located arXiv:2612.29991v1. The repository search for the eight-adjacency join excess and cubic coefficient covered issues, pull requests and the checked-out Lean and problem sources, finding no prior settlement of that coefficient. OpenAlex work W7253786967 recorded zero indexed citations, and its broader text query returned HTTP 429. Publication priority outside this checked scope remains unverified. [arXiv v1 record](https://arxiv.org/abs/2612.29991v1) · [OpenAlex](https://openalex.org/W7253786967) · [Eight-adjacency search scope](https://github.com/the-omega-institute/trureturing/issues/46316)
 
 For the rooted-product clause, reference 38 concerns fault-tolerant ordinary metric dimension via primary subgraphs. The bounded Crossref and repository searches recorded in issue #46347 found work on other products, local adjacency dimension and particular graph classes, with no matching all-k rooted-product table in the inspected scope. Publication priority beyond that scope remains unverified. [Reference 38](https://doi.org/10.1016/j.jpdc.2026.105306) · [Issue #46347](https://github.com/the-omega-institute/trureturing/issues/46347)
+
+The hierarchical-product clause of Section 9 uses the graph of arXiv:2101.10012v2, §2.1, on V(G) × V(H) with one cross-layer edge per common marked vertex and adjacent layer pair. That reference studies shortest-path metric dimension. The all-k adjacency table uses the same graph with the distance and two neighborhood margins of Definition 3.1. [Reference 30, §2.1](https://arxiv.org/html/2101.10012v2#S2.SS1.p1.1) · [Hierarchical-product result](../../Blueprint/D5/S3/Combinatorics/Graph/Distances/HierarchicalProductAdjacencyTable.md) · [Bounded search in issue #46395](https://github.com/the-omega-institute/trureturing/issues/46395)
