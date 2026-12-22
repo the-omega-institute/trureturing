@@ -6,7 +6,6 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Metric;
 internal sealed class SmarandacheSphereInclusionRefutationDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation";
-    private const string Problem = "smarandache-2010-sphere-inclusion-9-2";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Convexity/smarandache2010ninegeometry");
 
@@ -52,12 +51,13 @@ internal sealed class SmarandacheSphereInclusionRefutationDocument : IScribeDocu
                         + "A + t(X − A) to O₁ is (1 + t)² + (1 − t)²(b² + c²) = 2 + 2t². "
                         + "Membership in the first sphere forces t = 0 and M₁ = A, contrary to "
                         + "the source's requirement of an “other” intersection.")),
-                    Paragraph(Text("This resolves the stated inclusion under distinct intersections. "
+                    Paragraph(Text("This proof formalizes the symmetric counterexample previously established by "
+                        + "@aghilliotti in `SmarandacheSphere.symmetric_poles` (ARXM-30156). "
+                        + "The [problem dossier](../../../../../Problems/smarandache-2010-sphere-inclusion-9-2.md#gap) "
+                        + "gives the coordinate correspondence. "
                         + "The interpretation that counts a tangent contact twice and the full "
                         + "ratio-division locus are separate questions."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create(Problem), ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string name, string title, string prose) =>
         Describe.Lean(DescribeId.Create(name.ToLowerInvariant()),
