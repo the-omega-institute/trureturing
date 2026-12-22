@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-open private certificate objective values from D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
+open private certificate from D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.Derivatives
 
 private abbrev sampleK : Set ℝ := {0}
 

@@ -20,10 +20,10 @@ set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
 
-private noncomputable def objective (F : ℝ → ℝ) (b : ℝ) (p n : FiniteMeasure ℝ) : ℝ :=
+noncomputable def objective (F : ℝ → ℝ) (b : ℝ) (p n : FiniteMeasure ℝ) : ℝ :=
   readoutDifference F p n - b * momentDefect p n
 
-private def values (K : Set ℝ) (F : ℝ → ℝ) (C : FiniteMeasure ℝ) (B b : ℝ) : Set ℝ :=
+def values (K : Set ℝ) (F : ℝ → ℝ) (C : FiniteMeasure ℝ) (B b : ℝ) : Set ℝ :=
   {v | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ objective F b p n = v}
 
 /-- First-moment differences of original feasible pairs attaining the given corrected payoff. -/
