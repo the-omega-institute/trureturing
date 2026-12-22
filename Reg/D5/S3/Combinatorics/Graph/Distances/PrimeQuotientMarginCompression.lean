@@ -430,7 +430,8 @@ private instance (b : ℕ) (S : Finset Pair.{v}) :
 private theorem dependence : ObservationalDependence signature.{u, v} actual := by
   intro _
   let m : Mask noSingleton.{u} := fun _ => false
-  let p : Parameters.{u, v} := ⟨Index.{u}, inferInstance, inferInstance, quotient.{u}, inferInstance,
+  let p : Parameters.{u, v} :=
+    ⟨Index.{u}, inferInstance, inferInstance, quotient.{u}, inferInstance,
     noSingleton.{u}, inferInstance, 1, m, fun _ => Pair.{v}, pairGraph.{u, v},
     fun _ => inferInstance, inferInstance⟩
   let H := pairGraph.{u, v} (ULift.up ())
