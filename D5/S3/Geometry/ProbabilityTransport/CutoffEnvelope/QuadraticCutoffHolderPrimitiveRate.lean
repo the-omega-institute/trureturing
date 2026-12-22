@@ -12,9 +12,12 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Topology.MetricSpace.Holder
+
+/-! The incoming primitive estimates determine ordinary curvature for the quadratic cutoff. -/
 
 open Asymptotics Filter Set
-open scoped Topology
+open scoped ENNReal NNReal Topology
 
 set_option autoImplicit false
 
@@ -151,7 +154,7 @@ open MeasureTheory
 /-- A little-o primitive remainder at the critical Hölder scale gives the
 pointwise incoming density rates and determines ordinary cutoff curvature. -/
 theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → ℝ}
-    (hf : ContinuousOn f (Icc (-1 : ℝ) 1))
+    (hclip : ContinuousOn (fun x => max (f x) 0) (Icc (-1 : ℝ) 1))
     {C : FiniteMeasure ℝ}
     (hC : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
@@ -182,28 +185,44 @@ theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → �
     nonneg_of_mul_nonneg_left (hu.trans hbound) hdist
   have hML := hconst (abs_nonneg _) (hL 0 hzero d hend)
   have hMR := hconst (abs_nonneg _) (hR 0 hzero d hend)
-  have hfc (x : ℝ) (hx : x ∈ Ioo (-1 : ℝ) 1) : ContinuousAt f x :=
-    (hf x (Ioo_subset_Icc_self hx)).continuousAt (Icc_mem_nhds hx.1 hx.2)
-  have hFTC {a b : ℝ} (ha : -1 ≤ a) (hab : a ≤ b) (hb : b ∈ Ioo (-1 : ℝ) 1) :
-      HasDerivAt (fun u => ∫ x in a..u, f x) (f b) b := by
-    have hi : IntervalIntegrable f volume a b :=
-      (hf.mono fun x hx => ⟨ha.trans hx.1, hx.2.trans hb.2.le⟩).intervalIntegrable_of_Icc hab
-    have hm : StronglyMeasurableAtFilter f (𝓝 b) volume :=
-      ContinuousAt.stronglyMeasurableAtFilter isOpen_Ioo hfc b hb
-    exact intervalIntegral.integral_hasDerivAt_right hi hm (hfc b hb)
+  have holderContinuous {v : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
+      (hv : ∀ x ∈ Icc 0 d, ∀ y ∈ Icc 0 d, |v x - v y| ≤ M * |x - y| ^ α) :
+      ContinuousOn v (Icc 0 d) := by
+    let K : ℝ≥0 := ⟨M, hM⟩
+    have hcoe : (K : ℝ≥0∞) = ENNReal.ofReal M := by
+      rw [ENNReal.ofReal, ENNReal.coe_inj]
+      exact Subtype.ext (max_eq_left hM).symm
+    have hmod : HolderOnWith K ⟨α, hα.le⟩ v (Icc 0 d) := by
+      intro x hx y hy
+      rw [edist_dist, edist_dist]
+      change ENNReal.ofReal (dist (v x) (v y)) ≤
+        (K : ℝ≥0∞) * (ENNReal.ofReal (dist x y)) ^ α
+      rw [hcoe, ENNReal.ofReal_rpow_of_nonneg dist_nonneg hα.le, ← ENNReal.ofReal_mul hM]
+      exact ENNReal.ofReal_le_ofReal (by simpa only [Real.dist_eq] using hv x hx y hy)
+    exact hmod.continuousOn hα
+  have hFTC {v : ℝ → ℝ} (hv : ContinuousOn v (Icc 0 d))
+      (t : ℝ) (ht : t ∈ Ioo 0 d) :
+      HasDerivAt (fun u => ∫ x in 0..u, v x) (v t) t := by
+    have hi : IntervalIntegrable v volume 0 t :=
+      (hv.mono fun x hx => ⟨hx.1, hx.2.trans ht.2.le⟩).intervalIntegrable_of_Icc ht.1.le
+    have hvAt (x : ℝ) (hx : x ∈ Ioo 0 d) : ContinuousAt v x :=
+      (hv x (Ioo_subset_Icc_self hx)).continuousAt (Icc_mem_nhds hx.1 hx.2)
+    have hm : StronglyMeasurableAtFilter v (𝓝 t) volume :=
+      ContinuousAt.stronglyMeasurableAtFilter isOpen_Ioo hvAt t ht
+    exact intervalIntegral.integral_hasDerivAt_right hi hm (hvAt t ht)
   have hDL (t : ℝ) (ht : t ∈ Ioo 0 d) :
       HasDerivAt (fun u : ℝ => ∫ x in (-1 : ℝ)..(-1 + u), f x) (f (-1 + t)) t := by
-    have ht1 := ht.2.trans_le (min_le_right δ 1)
-    have h := hFTC (a := -1) le_rfl (b := -1 + t) (by linarith [ht.1])
-      ⟨by linarith [ht.1], by linarith⟩
-    simpa only [mul_one, Function.comp_def] using h.comp t ((hasDerivAt_id t).const_add (-1))
+    convert hFTC (holderContinuous hML hL) t ht using 1
+    funext u
+    simpa only [zero_add, add_comm] using
+      (intervalIntegral.integral_comp_add_right f (-1 : ℝ) (a := 0) (b := u)).symm
   have hDR (t : ℝ) (ht : t ∈ Ioo 0 d) :
       HasDerivAt (fun u : ℝ => ∫ x in (0 : ℝ)..u, f x) (f t) t :=
-    hFTC (by norm_num) ht.1.le ⟨by linarith [ht.1], ht.2.trans_le (min_le_right δ 1)⟩
+    hFTC (holderContinuous hMR hR) t ht
   have hdenL := density_rate_of_holder_primitive hα hα1 hd hML hDL hL hPL
   have hdenR := density_rate_of_holder_primitive hα hα1 hd hMR hDR hR hPR
   let g := fun x : ℝ => max (f x) 0
-  have hg : ContinuousOn g (Icc (-1 : ℝ) 1) := hf.sup continuousOn_const
+  have hg : ContinuousOn g (Icc (-1 : ℝ) 1) := hclip
   have hn (x : ℝ) : 0 ≤ g x := le_max_right _ _
   have hgDensity : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (g x)) := by
@@ -237,15 +256,16 @@ theorem quadratic_cutoff_curvature_of_holder_primitive_remainder {f : ℝ → �
     show 2 * cL / 2 = cL by ring, show 2 * cR / 2 = cR by ring] at hSecond
   have ht : Tendsto (id : ℝ → ℝ) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
     tendsto_id.mono_left nhdsWithin_le_nhds
-  have hDensityZero : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have hm := hdenR.mul ht
+  have hDensityZero : Tendsto g (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have hm := (positive_part_rate hcR hdenR).mul ht
     rw [mul_zero] at hm
     apply hm.congr'
     filter_upwards [self_mem_nhdsWithin] with t (htpos : 0 < t)
-    simp only [id_eq, div_mul_cancel₀ _ htpos.ne']
-  have hfzero : f 0 = 0 := tendsto_nhds_unique
-    ((hfc 0 ⟨by norm_num, by norm_num⟩).tendsto.mono_left nhdsWithin_le_nhds) hDensityZero
-  have hgzero : g 0 = 0 := by simp [g, hfzero]
+    simp only [g, id_eq, div_mul_cancel₀ _ htpos.ne']
+  have hgzero : g 0 = 0 := tendsto_nhds_unique
+    (((hg 0 ⟨by norm_num, by norm_num⟩).continuousAt
+      (Icc_mem_nhds (by norm_num) (by norm_num))).tendsto.mono_left nhdsWithin_le_nhds)
+    hDensityZero
   have hAnchor := quadratic_cutoff_boundary_smoothness hg (fun x _ => hn x) hgDensity hr rfl
   dsimp only at hAnchor
   simp only [sub_zero, hgzero, mul_zero] at hAnchor

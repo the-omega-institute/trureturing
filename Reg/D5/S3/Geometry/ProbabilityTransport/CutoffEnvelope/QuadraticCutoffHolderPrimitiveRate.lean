@@ -28,7 +28,7 @@ private def rejected : Realization incomingSignature :=
 
 private abbrev arena : Arena where
   signature := incomingSignature
-  Law O := ∀ {f : ℝ → ℝ} (_ : ContinuousOn f (Icc (-1 : ℝ) 1))
+  Law O := ∀ {f : ℝ → ℝ} (_ : ContinuousOn (fun x => max (f x) 0) (Icc (-1 : ℝ) 1))
     {C : FiniteMeasure ℝ}
     (_ : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
@@ -53,6 +53,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
   let f := symmetricDensity id
   have hf : Continuous f := ((continuous_id.add continuous_const).abs.min continuous_id.abs)
+  have hg : ContinuousOn (fun x => max (f x) 0) (Icc (-1 : ℝ) 1) :=
+    (hf.sup continuous_const).continuousOn
   have hLeft (t : ℝ) (ht : t ∈ Icc 0 (1/2)) : f (-1 + t) = t :=
     symmetric_at_left id ht
   have hRight (t : ℝ) (ht : t ∈ Icc 0 (1/2)) : f t = t :=
@@ -88,10 +90,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hpos : (0 : ℝ) < 1 / 2 := by norm_num
   have hα : (0 : ℝ) < 3 / 4 := by norm_num
   have hα1 : (3/4 : ℝ) ≤ 1 := by norm_num
-  have hActual := quadratic_cutoff_curvature_of_holder_primitive_remainder hf.continuousOn
+  have hActual := quadratic_cutoff_curvature_of_holder_primitive_remainder hg
     (C := densityCap hf) rfl hpos hα hα1 hpos hpos
     (hHolder hLeft) (hHolder hRight) hPL hPR
-  have hChanged := law hf.continuousOn (C := densityCap hf) rfl
+  have hChanged := law hg (C := densityCap hf) rfl
     hpos hα hα1 hpos hpos (hHolder hLeft) (hHolder hRight) hPL hPR
   have heq := tendsto_nhds_unique hActual.2.2.2 hChanged.2.2.2
   let a : ℝ := (1/2 : ℝ) ^ (-(2 : ℝ)⁻¹)

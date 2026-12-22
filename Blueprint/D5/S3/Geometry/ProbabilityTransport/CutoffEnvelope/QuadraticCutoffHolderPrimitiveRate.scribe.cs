@@ -17,7 +17,8 @@ internal sealed class QuadraticCutoffHolderPrimitiveRateDocument : IScribeDocume
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Let f be continuous on [−1,1]. Give C density max(f,0) on that carrier, "
+                    "Let f be a real profile whose positive part max(f,0) is continuous on "
+                    + "[−1,1]. Give C that positive part as its density on the carrier, "
                     + "take B=C((0,1]), and let H be the fixed-budget envelope of −x² "
                     + "on [−1,1]. For 0<α≤1, assume the two incoming profiles f(−1+t) and f(t) "
                     + "satisfy pairwise α-Hölder bounds on [0,min(δ,1)] for some δ>0, with "
@@ -25,7 +26,8 @@ internal sealed class QuadraticCutoffHolderPrimitiveRateDocument : IScribeDocume
                     + "t differs from ci·t² by o(t^(1+1/α)) as t tends to zero from above, "
                     + "where cL and cR are positive.")),
                 Paragraph(Text(
-                    "For each profile, apply the mean value theorem to the primitive on a "
+                    "The Hölder bounds give continuity on the incoming intervals. For each "
+                    + "profile, apply the mean value theorem to the primitive on a "
                     + "forward interval of length η·t^(1/α). Its normalized slope differs from "
                     + "the profile divided by t by at most a constant times η^α. The quadratic "
                     + "term gives 2ci and an error bounded by ci·η. The remainder divided by "
