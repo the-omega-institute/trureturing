@@ -84,8 +84,9 @@ internal sealed class PolarDoubleCapReturnDocument : IScribeDocumentDefinition
                     + "The zero-angle marked application is documented separately. The global developing atlas and general CFMP are outside the written application’s scope. "
                     + "[Common carrier data](../PhysicalCap/CFMPPhysicalCarrierTransport.md) · [Labelled endpoint fibers](LiteralCarrierEdgeStars.md) · [Zero-angle marked application](ZeroAngleCuspAnnulus.md)")),
                 Paragraph(Text(
-                    "Wenlin Zhang (`AlyciaBHZ`) reports an exact Fraction replay of 25 owner cycles and 960 slots across four panels, comprising 3,840 cap words, 15,360 basis columns and 7,680 old-face commutators. "
-                    + "The replay inputs and results are unverified here. The coordinate statements above are from the delivered variant in Loning’s #45703. "
+                    "Wenlin Zhang (`AlyciaBHZ`) supplied the original written marked application and the distance and opposite-pole identities in #42145, and the corrected longitudinal block and joint marked limit in #42076. "
+                    + "Loning’s delivered variant in #45703 supplies the typed cap-pair reflection and signed rapidity, screen commutation, Cayley calibration, and timelike and normalized corridor results used here. "
+                    + "Zhang reports an exact Fraction replay of 25 owner cycles and 960 slots across four panels, comprising 3,840 cap words, 15,360 basis columns and 7,680 old-face commutators. The replay inputs and results are unverified here. "
                     + "[Zhang’s replay report](https://github.com/the-omega-institute/trureturing/pull/42145) · "
                     + "[Delivered variant at merge](https://github.com/the-omega-institute/trureturing/blob/7bbbb6e2cc659747dbc0bc4eca8f072f381cba41/D5/S3/Geometry/Hyperideal/ProjectiveVolume/PolarDoubleCapReturn.lean)")))))));
 }
