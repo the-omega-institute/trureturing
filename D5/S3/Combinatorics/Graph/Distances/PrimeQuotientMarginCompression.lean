@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Distances/PrimeQuotientMarginCompression
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Distances/PrimeQuotientMarginCompression
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: One margin per nontrivial factor suffices in the reduced substitution programs. -/
+
 import D5.S3.Combinatorics.Graph.Distances.RootedProductAdjacencyTable
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Fintype.Card
@@ -7,15 +15,18 @@ import Mathlib.Data.Fintype.Card
 
 The pair and wall inequalities below are from Theorem 5.3(a,b) and
 Corollary 5.4 of Khan, Hayat and Haidar, arXiv:2612.29991v1.
-The metric program uses shortest paths in a connected quotient.
+The results compare the original and normalized reduced programs. The cited
+theorem and corollary identify their objectives with the graph invariants
+under the source hypotheses.
 -/
 
 open scoped BigOperators symmDiff
-open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension (adjDistance distinguishers mem_distinguishers_iff)
+open D5.S3.Combinatorics.Graph.Distances.JoinAdjacencyDimension
+  (adjDistance distinguishers mem_distinguishers_iff)
 open D5.S3.Combinatorics.Graph.Distances.RootedProductAdjacencyTable
   (adjacencyEntry adjacencyEntry_le_iff Feasible)
 
-namespace D5.S3.Combinatorics.Graph.Distances.PrimeQuotientMarginProbe
+namespace D5.S3.Combinatorics.Graph.Distances.PrimeQuotientMarginCompression
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 variable (G : SimpleGraph I) [DecidableRel G.Adj]
@@ -47,7 +58,6 @@ noncomputable def quotientDistance (u v : I) : ℕ :=
   | .metric => G.dist u v
 
 noncomputable section
-open Classical
 
 /-- The third vertices in the source's set (X_{uv}). -/
 def third (u v w : I) : Prop :=
@@ -62,11 +72,13 @@ def far (u v : I) : Prop :=
 def keepPair (u v : I) : Prop :=
   u ≠ v ∧ (∀ w, third G p u v w → T w) ∧ (far G p u v → T u ∧ T v)
 
+open Classical in
 def pairOffset (u v : I) : ℕ :=
   ∑ w ∈ Finset.univ.filter (third G p u v), singletonSize T m w
 
 def sign (u v : I) : Bool := decide (G.Adj u v)
 
+open Classical in
 def pairLhs (x : Margins T k) (u v : I) : ℕ :=
   pairOffset G T p m u v +
     (if far G p u v then singletonSize T m u + singletonSize T m v
@@ -78,6 +90,7 @@ def wallMember (u : I) (c : Bool) (w : I) : Prop :=
 def keepWall (u : I) (c : Bool) : Prop :=
   ∀ w, wallMember G u c w → T w
 
+open Classical in
 def wallOffset (u : I) (c : Bool) : ℕ :=
   ∑ w ∈ Finset.univ.filter (wallMember G u c), singletonSize T m w
 
@@ -93,17 +106,21 @@ def wallFeasible (x : Margins T k) : Prop :=
 def feasible (x : Margins T k) : Prop :=
   pairFeasible G T p m x ∧ wallFeasible G T p m x
 
+omit [Fintype I] [DecidableEq I] in
 private theorem sign_comm (u v : I) : sign G u v = sign G v u := by
   apply Bool.eq_iff_iff.mpr
   simpa only [sign, decide_eq_true_eq] using (G.adj_comm (u := u) (v := v))
 
+omit [Fintype I] in
 private theorem third_comm (u v w : I) : third G p u v w ↔ third G p v u w := by
   unfold third
   tauto
 
+omit [Fintype I] [DecidableEq I] [DecidableRel G.Adj] in
 private theorem far_comm (u v : I) : far G p u v ↔ far G p v u := by
   cases p <;> simp [far, G.dist_comm (u := u) (v := v)]
 
+omit [Fintype I] [DecidablePred T] in
 private theorem keepPair_comm (u v : I) :
     keepPair G T p u v ↔ keepPair G T p v u := by
   unfold keepPair
@@ -123,17 +140,19 @@ private theorem pairLhs_comm (x : Margins T k) (u v : I) :
   rw [← pairOffset_comm G T p m u v, ← far_comm G p u v, ← sign_comm G u v]
   rw [Nat.add_comm (singletonSize T m u), Nat.add_comm (margin T m x u _)]
 
+omit [Fintype I] in
 private theorem sameAdj_of_distance_eq {w u v : I} (hwu : w ≠ u) (hwv : w ≠ v)
     (he : quotientDistance G p w u = quotientDistance G p w v) :
     G.Adj w u ↔ G.Adj w v := by
   cases p with
-  | adjacency target =>
+  | adjacency _ =>
     by_cases h₁ : G.Adj w u <;> by_cases h₂ : G.Adj w v <;>
       simp_all [quotientDistance, adjDistance]
   | metric =>
     change G.dist w u = G.dist w v at he
     rw [← G.dist_eq_one_iff_adj, ← G.dist_eq_one_iff_adj, he]
 
+omit [Fintype I] [DecidablePred T] in
 /-- All surviving nontrivial-to-nontrivial pairs at one vertex have the same sign. -/
 theorem sameSign {u v w : I} (hv : ¬ T v) (hw : ¬ T w)
     (huv : keepPair G T p u v) (huw : keepPair G T p u w) :
@@ -152,11 +171,13 @@ theorem sameSign {u v w : I} (hv : ¬ T v) (hw : ¬ T w)
   apply Bool.eq_iff_iff.mpr
   simpa only [sign, decide_eq_true_eq] using hs
 
+omit [Fintype I] [DecidablePred T] in
 theorem far_metric_deleted {u v : I} (hd : 3 ≤ G.dist u v)
     (hn : ¬ T u ∨ ¬ T v) : ¬ keepPair G T (.metric : Program k) u v := by
   intro h
   exact hn.elim (fun hu => hu (h.2.2 hd).1) (fun hv => hv (h.2.2 hd).2)
 
+omit [Fintype I] [DecidableEq I] in
 theorem metric_distance_cases (hc : G.Connected) {u v : I}
     (huv : u ≠ v) (h : ¬ far G (.metric : Program k) u v) :
     (sign G u v = true ↔ G.dist u v = 1) ∧
@@ -164,10 +185,11 @@ theorem metric_distance_cases (hc : G.Connected) {u v : I}
   have hn : G.dist u v ≠ 0 := SimpleGraph.dist_ne_zero_iff_ne_and_reachable.mpr ⟨huv, hc u v⟩
   change ¬ 3 ≤ G.dist u v at h
   constructor
-  · simpa [sign] using (G.dist_eq_one_iff_adj (u := u) (v := v)).symm
+  · simp [sign]
   · rw [sign, decide_eq_false_iff_not, ← G.dist_eq_one_iff_adj]
     omega
 
+open Classical in
 /-- Use the positive coordinate exactly when there is a positive coupled pair.
 With no coupled pair either choice is valid. -/
 def active (u : I) : Bool :=
@@ -175,6 +197,7 @@ def active (u : I) : Bool :=
 
 private theorem active_eq {u v : I} (hv : ¬ T v) (hp : keepPair G T p u v) :
     active G T p u = sign G u v := by
+  classical
   unfold active
   cases h : sign G u v
   · apply decide_eq_false
@@ -184,12 +207,14 @@ private theorem active_eq {u v : I} (hv : ¬ T v) (hp : keepPair G T p u v) :
     contradiction
   · exact decide_eq_true ⟨v, hv, hp, h⟩
 
+open Classical in
 /-- A surviving pair with a singleton partner gives one lower bound. -/
 def unaryPair (u : I) (c : Bool) (v : I) : ℕ :=
   if keepPair G T p u v ∧ T v ∧ sign G u v = c then
     k - (pairOffset G T p m u v + singletonSize T m v)
   else 0
 
+open Classical in
 def unaryWall (u : I) (c : Bool) : ℕ :=
   match p with
   | .adjacency target =>
@@ -201,6 +226,7 @@ def unaryBound (u : I) (c : Bool) : ℕ :=
   max (unaryWall G T p m u c) (Finset.univ.sup (unaryPair G T p m u c))
 
 theorem unaryBound_le_k (u : I) (c : Bool) : unaryBound G T p m u c ≤ k := by
+  classical
   apply max_le
   · cases p with
     | metric => exact Nat.zero_le _
@@ -230,12 +256,14 @@ def project (x : Margins T k) : Coordinates T k :=
   funext u
   simp [project, extend]
 
+omit [Fintype I] [DecidableEq I] in
 private theorem margin_singleton (x : Margins T k) {u : I} (hu : T u) (c : Bool) :
     margin T m x u c = singletonSize T m u := by
   simp [margin, singletonSize, hu]
 
 theorem unaryBound_le_of_feasible {x : Margins T k} (hx : feasible G T p m x)
     (u : Nontrivial T) (c : Bool) : unaryBound G T p m u c ≤ (x u c).val := by
+  classical
   apply max_le
   · cases p with
     | metric => exact Nat.zero_le _
@@ -244,7 +272,7 @@ theorem unaryBound_le_of_feasible {x : Margins T k} (hx : feasible G T p m x)
       split
       next hw =>
         have h := hx.2 u c hw
-        rw [margin, dif_neg u.property] at h
+        rw [margin, dite_eq_right u.property] at h
         change (target c).val ≤ (x u c).val + wallOffset G T m u c at h
         omega
       next => exact Nat.zero_le _
@@ -256,7 +284,8 @@ theorem unaryBound_le_of_feasible {x : Margins T k} (hx : feasible G T p m x)
       obtain ⟨hp, hv, hs⟩ := h
       have hn : ¬far G p u v := fun hf => u.property (hp.2.2 hf).1
       have hpair := hx.1 u v hp
-      rw [pairLhs, if_neg hn, hs, margin_singleton T m x hv, margin, dif_neg u.property] at hpair
+      rw [pairLhs, ite_eq_right hn, hs, margin_singleton T m x hv,
+        margin, dite_eq_right u.property] at hpair
       change k ≤ pairOffset G T p m u v + ((x u c).val + singletonSize T m v) at hpair
       omega
     next => exact Nat.zero_le _
@@ -291,30 +320,30 @@ theorem feasible_of_active_eq_and_unary {x z : Margins T k} (hx : feasible G T p
       have hmax : Finset.univ.sup (unaryPair G T p m u c) ≤ unaryBound G T p m u c :=
         le_max_right _ _
       have h := hsup.trans hmax
-      simpa only [unaryPair, if_pos (show keepPair G T p u v ∧ T v ∧ sign G u v = c from
+      simpa only [unaryPair, ite_eq_left (show keepPair G T p u v ∧ T v ∧ sign G u v = c from
         ⟨hp, hv, rfl⟩)] using h
     have hz := hle.trans (hunary ⟨u, hu⟩ c)
     have hn : ¬ far G p u v := fun hf => hu (hp.2.2 hf).1
-    rw [pairLhs, if_neg hn, margin_singleton T m z hv, margin, dif_neg hu]
+    rw [pairLhs, ite_eq_right hn, margin_singleton T m z hv, margin, dite_eq_right hu]
     change k ≤ pairOffset G T p m u v + ((z ⟨u, hu⟩ c).val + singletonSize T m v)
     omega
   change pairFeasible G T p m z ∧ wallFeasible G T p m z
   constructor
   · intro u v hp
     by_cases hf : far G p u v
-    · simpa only [pairLhs, if_pos hf] using hx.1 u v hp
+    · simpa only [pairLhs, ite_eq_left hf] using hx.1 u v hp
     · by_cases hu : T u <;> by_cases hv : T v
-      · simpa only [pairLhs, if_neg hf, margin_singleton T m _ hu,
+      · simpa only [pairLhs, ite_eq_right hf, margin_singleton T m _ hu,
           margin_singleton T m _ hv] using hx.1 u v hp
       · rw [pairLhs_comm G T p m z u v]
         exact hsingle v u ((keepPair_comm G T p u v).mp hp) hv hu
       · exact hsingle u v hp hu hv
-      · rw [pairLhs, if_neg hf, margin, dif_neg hu, margin, dif_neg hv]
+      · rw [pairLhs, ite_eq_right hf, margin, dite_eq_right hu, margin, dite_eq_right hv]
         have hs₁ := active_eq G T p hv hp
         have hs₂ := active_eq G T p hu ((keepPair_comm G T p u v).mp hp)
         rw [← sign_comm G u v] at hs₂
         have hold := hx.1 u v hp
-        rw [pairLhs, if_neg hf, margin, dif_neg hu, margin, dif_neg hv] at hold
+        rw [pairLhs, ite_eq_right hf, margin, dite_eq_right hu, margin, dite_eq_right hv] at hold
         have h₁ := hactive ⟨u, hu⟩
         have h₂ := hactive ⟨v, hv⟩
         change z ⟨u, hu⟩ (active G T p u) = x ⟨u, hu⟩ (active G T p u) at h₁
@@ -334,9 +363,9 @@ theorem feasible_of_active_eq_and_unary {x z : Margins T k} (hx : feasible G T p
             unaryBound G T (.adjacency target) m u c := by
           have hmax : unaryWall G T (.adjacency target) m u c ≤
               unaryBound G T (.adjacency target) m u c := le_max_left _ _
-          simpa only [unaryWall, if_pos hw] using hmax
+          simpa only [unaryWall, ite_eq_left hw] using hmax
         have hle := hwall.trans hz
-        rw [margin, dif_neg hu]
+        rw [margin, dite_eq_right hu]
         change (target c).val ≤
           (z ⟨u, hu⟩ c).val + wallOffset G T m u c
         omega
@@ -344,10 +373,8 @@ theorem feasible_of_active_eq_and_unary {x z : Margins T k} (hx : feasible G T p
 theorem extend_project_feasible {x : Margins T k} (hx : feasible G T p m x) :
     feasible G T p m (extend G T p m (project G T p x)) := by
   apply feasible_of_active_eq_and_unary G T p m hx
-  · intro u
-    simp [extend, project]
+  · exact congrFun (project_extend G T p m (project G T p x))
   · exact unaryBound_le_extend_project G T p m hx
-
 
 /-- When every child is singleton, all surviving pair and wall tests still apply. -/
 theorem singleton_only_feasible_iff (hT : ∀ u, T u) (x : Margins T k) :
@@ -373,7 +400,6 @@ theorem singleton_only_feasible_iff (hT : ∀ u, T u) (x : Margins T k) :
     | adjacency target =>
       have hw (u : I) (c : Bool) : keepWall G T u c := fun w _ => hT w
       simp [wallFeasible, hw, margin_singleton T m x (hT _)]
-
 
 section Optimization
 
@@ -450,7 +476,6 @@ theorem no_nontrivial_candidate_count (k : ℕ) (h : Fintype.card (Singleton T) 
     Fintype.card (Coordinates T k) = 1 := by
   simp [fixed_mask_candidate_count T (k := k), h]
 
-
 theorem candidate_count_le (hk : 1 ≤ k) :
     Fintype.card (Mask T × Coordinates T k) ≤ (k + 1) ^ Fintype.card I := by
   have ht := Fintype.card_le_of_injective (fun u : Singleton T => u.val) Subtype.val_injective
@@ -461,7 +486,6 @@ theorem candidate_count_le (hk : 1 ≤ k) :
       Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega) _)
     _ = (k + 1) ^ Fintype.card I := by
       rw [← pow_add, Nat.add_sub_of_le ht]
-
 
 end Count
 
@@ -474,7 +498,6 @@ theorem adjacencyEntry_mono {W : Type*} [DecidableEq W] (H : SimpleGraph W)
   exact iInf_le (fun S : {S : Finset W // Feasible H k a b S} => (S.val.card : ℕ∞))
     ⟨S.val, S.property.1, fun w => ha.trans (S.property.2.1 w),
       fun w => hb.trans (S.property.2.2 w)⟩
-
 
 /-- A finite table entry is bounded by the order of its factor, as used in Corollary 5.4. -/
 theorem finite_adjacencyEntry_le_order {W : Type*} [Fintype W] [DecidableEq W]
@@ -496,23 +519,22 @@ theorem nontrivial_adjacencyEntry_ge_k {W : Type*} [DecidableEq W]
   exact_mod_cast (S.property.1 x y hxy).trans
     (Finset.card_le_card (Finset.filter_subset _ _))
 
-
 section SourceInstantiation
 
 variable {V : I → Type*} (H : ∀ i, SimpleGraph (V i))
 variable [∀ i, DecidableEq (V i)] [∀ i, DecidableRel (H i).Adj]
 
-
+omit [Fintype I] in
 /-- The adjacency third-vertex test uses the paper's closed pair distinction set. -/
 theorem adjacency_third_iff (target : Bool → Fin (k + 1)) {u v w : I} (huv : u ≠ v) :
     third G (.adjacency target) u v w ↔
       w ≠ u ∧ w ≠ v ∧
         w ∈ ({u, v} : Set I) ∪ (G.neighborSet u ∆ G.neighborSet v) := by
-  have h := mem_distinguishers_iff G (S := Finset.univ) (z := w) huv
-  simp only [distinguishers, Finset.mem_filter, Finset.mem_univ, true_and] at h
+  have h := mem_distinguishers_iff G (S := {w}) (z := w) huv
+  simp only [distinguishers, Finset.mem_filter, Finset.mem_singleton, true_and] at h
   exact and_congr_right fun _ => and_congr_right fun _ => h
 
-
+omit [Fintype I] in
 /-- The metric third-vertex test uses shortest-path distances in the quotient. -/
 theorem metric_third_iff (k : ℕ) (u v w : I) :
     third G (.metric : Program k) u v w ↔
@@ -520,11 +542,12 @@ theorem metric_third_iff (k : ℕ) (u v w : I) :
   simp only [third, quotientDistance]
   rw [G.dist_comm (u := w) (v := u), G.dist_comm (u := w) (v := v)]
 
+omit [Fintype I] [DecidableEq I] [DecidableRel G.Adj] in
 /-- The wall sets are the complement of the closed neighborhood and the open neighborhood. -/
 theorem wallMember_iff (u w : I) :
     (wallMember G u true w ↔ w ∉ G.neighborSet u ∪ {u}) ∧
       (wallMember G u false w ↔ w ∈ G.neighborSet u) := by
-  simp [wallMember, SimpleGraph.neighborSet, and_comm]
+  simp [wallMember, SimpleGraph.neighborSet]
 
 /-- The two programs use the same Definition 3.1 child table. -/
 def childCost : Nontrivial T → ℕ → ℕ → ℕ∞ :=
@@ -537,12 +560,14 @@ theorem adjacency_budget_iff (target : Bool → Fin (k + 1)) (B : ℕ) :
       (extend G T (.adjacency target) m y) ∧
       assignmentCost T m (childCost T H (k := k)) (extend G T (.adjacency target) m y) ≤
         (B : ℕ∞)) :=
-  budget_iff G T (.adjacency target) m _ (fun u a a' b b' => adjacencyEntry_mono (H u) k a a' b b') B
+  budget_iff G T (.adjacency target) m _
+    (fun u a a' b b' => adjacencyEntry_mono (H u) k a a' b b') B
 
 theorem adjacency_optimum_eq (target : Bool → Fin (k + 1)) :
     fullOptimum G T (.adjacency target) m (childCost T H (k := k)) =
       normalizedOptimum G T (.adjacency target) m (childCost T H (k := k)) :=
-  optimum_eq G T (.adjacency target) m _ (fun u a a' b b' => adjacencyEntry_mono (H u) k a a' b b')
+  optimum_eq G T (.adjacency target) m _
+    (fun u a a' b b' => adjacencyEntry_mono (H u) k a a' b b')
 
 /-- The metric endpoint term as written in Theorem 5.3(a). -/
 def metricEndpoint (x : Margins T k) (u v : I) : ℕ :=
@@ -559,7 +584,7 @@ theorem metric_pairLhs_eq (hc : G.Connected) (x : Margins T k) {u v : I} (huv : 
     simp [pairLhs, far, hf, metricEndpoint, h₁, h₂]
   · have hs := metric_distance_cases G (k := k) hc huv hf
     unfold pairLhs metricEndpoint
-    rw [if_neg (show ¬ far G (.metric : Program k) u v from hf)]
+    rw [ite_eq_right (show ¬ far G (.metric : Program k) u v from hf)]
     cases h : sign G u v
     · have h₂ := hs.2.mp h
       rw [h₂]
@@ -584,7 +609,8 @@ theorem metric_feasible_iff (hc : G.Connected) (x : Margins T k) :
     exact h u v hp
 
 theorem metric_budget_iff (hc : G.Connected) (B : ℕ) :
-    (∃ x : Margins T k, metricFeasible G T m x ∧ assignmentCost T m (childCost T H (k := k)) x ≤ (B : ℕ∞)) ↔
+    (∃ x : Margins T k, metricFeasible G T m x ∧
+      assignmentCost T m (childCost T H (k := k)) x ≤ (B : ℕ∞)) ↔
     (∃ y : Coordinates T k, metricFeasible G T m (extend G T (.metric : Program k) m y) ∧
       assignmentCost T m (childCost T H (k := k)) (extend G T (.metric : Program k) m y) ≤
         (B : ℕ∞)) := by
@@ -598,27 +624,13 @@ theorem metric_optimum_eq (hc : G.Connected) :
       assignmentCost T m (childCost T H (k := k)) x.val) =
     (⨅ y : {y : Coordinates T k // metricFeasible G T m (extend G T (.metric : Program k) m y)},
       assignmentCost T m (childCost T H (k := k)) (extend G T (.metric : Program k) m y.val)) := by
-  apply le_antisymm
-  · apply le_iInf
-    intro y
-    exact iInf_le (fun x : {x : Margins T k // metricFeasible G T m x} =>
-      assignmentCost T m (childCost T H (k := k)) x.val)
-      ⟨extend G T (.metric : Program k) m y.val, y.property⟩
-  · apply le_iInf
-    intro x
-    have hx := (metric_feasible_iff G T m hc x.val).mpr x.property
-    let z := project G T (.metric : Program k) x.val
-    have hz := (metric_feasible_iff G T m hc (extend G T (.metric : Program k) m z)).mp
-      (extend_project_feasible G T (.metric : Program k) m hx)
-    have h := iInf_le (fun y :
-      {y : Coordinates T k // metricFeasible G T m (extend G T (.metric : Program k) m y)} =>
-        assignmentCost T m (childCost T H (k := k)) (extend G T (.metric : Program k) m y.val))
-      ⟨z, hz⟩
-    exact h.trans (extend_project_cost_le G T (.metric : Program k) m (childCost T H (k := k))
-      (fun u a a' b b' => adjacencyEntry_mono (H u) k a a' b b') hx)
+  simpa only [fullOptimum, normalizedOptimum, iInf_subtype, metric_feasible_iff G T m hc] using
+    (optimum_eq G T (.metric : Program k) m (childCost T H (k := k))
+      (fun u a a' b b' => adjacencyEntry_mono (H u) k a a' b b'))
+
 
 end SourceInstantiation
 
 end
 
-end D5.S3.Combinatorics.Graph.Distances.PrimeQuotientMarginProbe
+end D5.S3.Combinatorics.Graph.Distances.PrimeQuotientMarginCompression
