@@ -4,8 +4,9 @@
    mirror-E: none(waiver:noncomputational-measure-optimization)
    anchors: []
    utility: none
-   digest: Full cutoff moment-defect intervals and one-sided affine-envelope derivatives. -/
+   digest: Full cutoff moment-defect intervals, one-sided envelope derivatives, and slope curvature. -/
 
+import Mathlib.Analysis.Convex.Strong
 import D5.S3.Analytic.Convexity.Danskin
 import D5.S3.Geometry.ProbabilityTransport.JointCappedZeroMoments
 
@@ -19,10 +20,10 @@ set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
 
-private noncomputable def objective (F : ℝ → ℝ) (b : ℝ) (p n : FiniteMeasure ℝ) : ℝ :=
+noncomputable def objective (F : ℝ → ℝ) (b : ℝ) (p n : FiniteMeasure ℝ) : ℝ :=
   readoutDifference F p n - b * momentDefect p n
 
-private def values (K : Set ℝ) (F : ℝ → ℝ) (C : FiniteMeasure ℝ) (B b : ℝ) : Set ℝ :=
+def values (K : Set ℝ) (F : ℝ → ℝ) (C : FiniteMeasure ℝ) (B b : ℝ) : Set ℝ :=
   {v | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ objective F b p n = v}
 
 /-- First-moment differences of original feasible pairs attaining the given corrected payoff. -/
@@ -311,5 +312,200 @@ theorem qualifying_cutoff_derivatives {K : Set ℝ} (hK : IsCompact K)
   obtain ⟨hL, hR⟩ := feasible_envelope_danskin hK hF suppC hB hv hends hface
   exact ⟨l, u, lo, hi, hl, hu, hle, hplateau,
     by simpa only [neg_sub] using hL, by simpa only [neg_sub] using hR⟩
+
+private theorem smooth_lower {a z M : ℝ} {F g : ℝ → ℝ}
+    (hF : ∀ t ∈ Icc a z, HasDerivAt F (g t) t)
+    (hcurvature : ∀ x ∈ Icc a z, ∀ y ∈ Icc a z, x ≤ y → g x - g y ≤ M * (y - x))
+    {x u : ℝ} (hx : x ∈ Icc a z) (hu : u ∈ Icc a z) :
+    F x + g x * (u - x) - M / 2 * (u - x)^2 ≤ F u := by
+  let G : ℝ → ℝ := fun t => F t + M / 2 * t^2
+  have hG (t : ℝ) (ht : t ∈ Icc a z) : HasDerivAt G (g t + M * t) t := by
+    have hd : HasDerivAt (fun r : ℝ => r ^ 2) (2 * t) t := by
+      have h := (hasDerivAt_id t).pow 2
+      change HasDerivAt (fun r : ℝ => r ^ 2) (2 * t ^ (2 - 1) * 1) t at h
+      convert h using 1
+      norm_num
+    have hdG : HasDerivAt G (g t + M / 2 * (2 * t)) t := (hF t ht).add (hd.const_mul (M / 2))
+    convert hdG using 1
+    ring
+  have hconv : ConvexOn ℝ (Icc a z) G :=
+    MonotoneOn.convexOn_of_deriv (convex_Icc a z)
+      (fun t ht => (hG t ht).continuousAt.continuousWithinAt)
+      (fun t ht => (hG t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+      (by
+        intro r hr s hs hrs
+        rw [(hG r (interior_subset hr)).deriv, (hG s (interior_subset hs)).deriv]
+        linarith only [hcurvature r (interior_subset hr) s (interior_subset hs) hrs])
+  have hsupport : G x + (g x + M * x) * (u - x) ≤ G u := by
+    rcases lt_trichotomy x u with hxu | rfl | hux
+    · have hs := hconv.le_slope_of_hasDerivAt hx hu hxu (hG x hx)
+      rw [slope_def_field] at hs
+      linarith [(le_div_iff₀ (sub_pos.mpr hxu)).mp hs]
+    · simp
+    · have hs := hconv.slope_le_of_hasDerivAt hu hx hux (hG x hx)
+      rw [slope_def_field] at hs
+      linarith [(div_le_iff₀ (sub_pos.mpr hux)).mp hs]
+  dsimp [G] at hsupport
+  linarith
+
+private theorem trial {a z M b c x y : ℝ} {F g : ℝ → ℝ}
+    (hM : 0 < M) (hx : x ∈ Icc a z) (hy : y ∈ Icc a z)
+    (hb : IsMaxOn (fun t => F t - b * t) (Icc a z) x)
+    (hc : IsMaxOn (fun t => F t - c * t) (Icc a z) y)
+    (hbx : g x = b) (hcy : g y = c)
+    (hcurvature : ∀ x ∈ Icc a z, ∀ y ∈ Icc a z, x ≤ y → g x - g y ≤ M * (y - x)) :
+    x - (c - b) / M ∈ Icc a z := by
+  have hb' : F y - b * y ≤ F x - b * x := hb hy
+  have hc' : F x - c * x ≤ F y - c * y := hc hx
+  have hm : 0 ≤ (c - b) * (x - y) := by nlinarith
+  rcases lt_trichotomy b c with hbc | rfl | hcb
+  · have hxy : y ≤ x :=
+      sub_nonneg.mp (nonneg_of_mul_nonneg_right hm (sub_pos.mpr hbc))
+    have hl := hcurvature y hy x hx hxy
+    rw [hbx, hcy] at hl
+    have hd : (c - b) / M ≤ x - y := (div_le_iff₀ hM).mpr (by linarith)
+    have hp : 0 ≤ (c - b) / M := div_nonneg (sub_nonneg.mpr hbc.le) hM.le
+    exact ⟨by linarith [hy.1], by linarith [hx.2]⟩
+  · simpa using hx
+  · have hxy : x ≤ y := by
+      have hn : x - y ≤ 0 := nonpos_of_mul_nonneg_right hm (sub_neg.mpr hcb)
+      linarith
+    have hl := hcurvature x hx y hy hxy
+    rw [hbx, hcy] at hl
+    have hd : x - y ≤ (c - b) / M := (le_div_iff₀ hM).mpr (by linarith)
+    have hp : (c - b) / M ≤ 0 := div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hcb.le) hM.le
+    exact ⟨by linarith [hx.1], by linarith [hy.2]⟩
+
+private theorem moved_atom_gain {a z M b c x : ℝ} {F g : ℝ → ℝ}
+    (hM : 0 < M) (hF : ∀ t ∈ Icc a z, HasDerivAt F (g t) t)
+    (hcurvature : ∀ x ∈ Icc a z, ∀ y ∈ Icc a z, x ≤ y → g x - g y ≤ M * (y - x))
+    (hx : x ∈ Icc a z) (hbx : g x = b) (hu : x - (c - b) / M ∈ Icc a z) :
+    (F x - b * x) - x * (c - b) + (c - b)^2 / (2 * M) ≤
+      F (x - (c - b) / M) - c * (x - (c - b) / M) := by
+  have hl := smooth_lower hF hcurvature hx hu
+  rw [hbx] at hl
+  convert sub_le_sub_right hl (c * (x - (c - b) / M)) using 1
+  field_simp
+  ring
+
+private theorem concentratedAddition_feasible {K : Set ℝ} {C p n : FiniteMeasure ℝ}
+    {B x : ℝ} (h : Feasible K C (2 * B) p n) (hx : x ∈ K) :
+    Feasible K C (2 * B) (atom (n.mass : ℝ) x) n := by
+  have hm := atom_mass (by positivity : 0 ≤ (n.mass : ℝ)) x
+  refine ⟨atom_supported hx _, h.2.1, by exact_mod_cast hm, ?_⟩
+  rw [hm, ← h.2.2.1]
+  exact h.2.2.2
+
+private theorem concentratedAddition_objective (F : ℝ → ℝ) (q : ℝ)
+    (n : FiniteMeasure ℝ) (x : ℝ) :
+    objective F q (atom (n.mass : ℝ) x) n =
+      (n.mass : ℝ) * (F x - q * x) - (∫ t, F t ∂(n : Measure ℝ)) +
+        q * ∫ t : ℝ, t ∂(n : Measure ℝ) := by
+  unfold objective readoutDifference momentDefect
+  have hm : 0 ≤ (n.mass : ℝ) := by positivity
+  have hi : (∫ t : ℝ, t ∂(atom (n.mass : ℝ) x : Measure ℝ)) = (n.mass : ℝ) * x :=
+    integral_atom (fun t : ℝ => t) hm x
+  rw [integral_atom F hm x, hi]
+  ring
+
+private theorem objective_le_concentratedAddition {K : Set ℝ} (hK : IsCompact K)
+    {F : ℝ → ℝ} (hF : ContinuousOn F K) {C p n : FiniteMeasure ℝ}
+    {B b x : ℝ} (h : Feasible K C (2 * B) p n)
+    (hmax : IsMaxOn (fun t => F t - b * t) K x) :
+    objective F b p n ≤ objective F b (atom (n.mass : ℝ) x) n := by
+  have hiF := supported_integrable hK hF p h.1
+  have hit : Integrable (fun t : ℝ => t) (p : Measure ℝ) :=
+    supported_integrable hK continuous_id.continuousOn p h.1
+  have hG : (∫ t, F t - b * t ∂(p : Measure ℝ)) ≤
+      (∫ _ : ℝ, F x - b * x ∂(p : Measure ℝ)) :=
+    integral_mono_ae (hiF.sub (hit.const_mul b)) (integrable_const _)
+      (h.1.mono fun _ ht => hmax ht)
+  rw [integral_sub hiF (hit.const_mul b), integral_const_mul, integral_const, mass_real,
+    smul_eq_mul, h.2.2.1] at hG
+  rw [concentratedAddition_objective]
+  unfold objective readoutDifference momentDefect
+  change (∫ t, F t ∂(p : Measure ℝ)) - (∫ t, F t ∂(n : Measure ℝ)) -
+    b * ((∫ t : ℝ, t ∂(p : Measure ℝ)) - ∫ t : ℝ, t ∂(n : Measure ℝ)) ≤ _
+  change (∫ t, F t ∂(p : Measure ℝ)) - b * (∫ t : ℝ, t ∂(p : Measure ℝ)) ≤ _ at hG
+  linarith
+
+/-- The capped envelope has slope curvature at least the effective mass divided by the
+one-sided derivative bound when each slope has a stationary maximizing coordinate. -/
+theorem envelope_strongConvexOn {a z M B : ℝ} {F g : ℝ → ℝ}
+    {C : FiniteMeasure ℝ} {I : Set ℝ} (hB : 0 ≤ B) (hM : 0 < M)
+    (hF : ∀ t ∈ Icc a z, HasDerivAt F (g t) t)
+    (hcurvature : ∀ x ∈ Icc a z, ∀ y ∈ Icc a z, x ≤ y → g x - g y ≤ M * (y - x))
+    (hC : ∀ᵐ t ∂(C : Measure ℝ), t ∈ Icc a z) (hI : Convex ℝ I)
+    (hcontact : ∀ b ∈ I, ∃ x ∈ Icc a z,
+      IsMaxOn (fun t => F t - b * t) (Icc a z) x ∧ g x = b) :
+    StrongConvexOn I (min B (C.mass : ℝ) / M) (envelope (Icc a z) F C B) := by
+  let m := min B (C.mass : ℝ)
+  let H := envelope (Icc a z) F C B
+  have hFc : ContinuousOn F (Icc a z) := fun t ht => (hF t ht).continuousAt.continuousWithinAt
+  have hm : 0 ≤ m := le_min hB (by positivity)
+  have hmB : m ≤ B := min_le_left _ _
+  have hmC : m ≤ (C.mass : ℝ) := min_le_right _ _
+  have hgreat (q : ℝ) : IsGreatest (values (Icc a z) F C B q) (H q) :=
+    envelope_isGreatest isCompact_Icc hFc hC hB q
+  have lowerSupport (b : ℝ) (hb : b ∈ I) : ∃ slope : ℝ, ∀ c ∈ I,
+      H b + slope * (c - b) + m / M / 2 * (c - b)^2 ≤ H c := by
+    obtain ⟨x, hx, hbx, hbx'⟩ := hcontact b hb
+    obtain ⟨p, n, hpn, hbmax⟩ := (hgreat b).1
+    obtain ⟨r, _hr, hpad, _hp, hn, hmoment, hread⟩ :=
+      exists_common_padding isCompact_Icc hFc hC hpn (mass_le_budget_cap hpn) hmB hmC
+    have heq : objective F b (atom ((n + r).mass : ℝ) x) (n + r) = H b := by
+      apply le_antisymm
+      · exact (hgreat b).2 ⟨_, _, concentratedAddition_feasible hpad hx, rfl⟩
+      · have hbpad : objective F b (p + r) (n + r) = H b := by
+          unfold objective at hbmax ⊢
+          rw [hmoment, hread, hbmax]
+        rw [← hbpad]
+        exact objective_le_concentratedAddition isCompact_Icc hFc hpad hbx
+    let N := n + r
+    refine ⟨(∫ t : ℝ, t ∂(N : Measure ℝ)) - m * x, ?_⟩
+    intro c hc
+    obtain ⟨y, hy, hcy, hcy'⟩ := hcontact c hc
+    let u := x - (c - b) / M
+    have hu : u ∈ Icc a z := trial hM hx hy hbx hcy hbx' hcy' hcurvature
+    have hgain := mul_le_mul_of_nonneg_left (moved_atom_gain hM hF hcurvature hx hbx' hu) hm
+    have hcompare : objective F c (atom (N.mass : ℝ) u) N ≤ H c :=
+      (hgreat c).2 ⟨_, _, concentratedAddition_feasible hpad hu, rfl⟩
+    change objective F b (atom (N.mass : ℝ) x) N = H b at heq
+    have hNm : (N.mass : ℝ) = m := hn
+    rw [concentratedAddition_objective, hNm] at heq hcompare
+    change m * (F x - b * x - x * (c - b) + (c - b)^2 / (2 * M)) ≤
+      m * (F u - c * u) at hgain
+    have hquad : m / M / 2 * (c - b)^2 = m * ((c - b)^2 / (2 * M)) := by ring
+    rw [hquad]
+    linarith only [heq, hcompare, hgain]
+  apply strongConvexOn_iff_convex.mpr
+  simp only [Real.norm_eq_abs, sq_abs]
+  refine ⟨hI, ?_⟩
+  intro b hb c hc s t hs ht hst
+  simp only [smul_eq_mul]
+  let q := s * b + t * c
+  change H q - m / M / 2 * q ^ 2 ≤
+    s * (H b - m / M / 2 * b ^ 2) + t * (H c - m / M / 2 * c ^ 2)
+  have hq : q ∈ I := by simpa only [q, smul_eq_mul] using hI hb hc hs ht hst
+  obtain ⟨v, hv⟩ := lowerSupport q hq
+  have hl (d : ℝ) (hd : d ∈ I) :
+      (H q - m / M / 2 * q^2) + (v - 2 * (m / M / 2) * q) * (d - q) ≤
+        H d - m / M / 2 * d^2 := by
+    linarith only [hv d hd]
+  have hsum := add_le_add (mul_le_mul_of_nonneg_left (hl b hb) hs)
+      (mul_le_mul_of_nonneg_left (hl c hc) ht)
+  have hcancel : s * (b - q) + t * (c - q) = 0 := by
+    calc
+      _ = q - (s + t) * q := by dsimp [q]; ring
+      _ = 0 := by rw [hst, one_mul, sub_self]
+  have hcombine : s * ((H q - m / M / 2 * q^2) +
+        (v - 2 * (m / M / 2) * q) * (b - q)) +
+      t * ((H q - m / M / 2 * q^2) +
+        (v - 2 * (m / M / 2) * q) * (c - q)) =
+      H q - m / M / 2 * q^2 := by
+    linear_combination (H q - m / M / 2 * q^2) * hst +
+      (v - 2 * (m / M / 2) * q) * hcancel
+  rw [hcombine] at hsum
+  exact hsum
 
 end CostTransport.CutoffEnvelope

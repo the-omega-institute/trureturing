@@ -213,7 +213,7 @@ def AttainableIntegral {X : Type*} [MeasurableSpace X]
     (C : Measure X) (f : X → ℝ) (m : ℝ) : Set ℝ :=
   {z | ∃ N : Measure X, N ≤ C ∧ N.real univ = m ∧ (∫ x, f x ∂N) = z}
 
-private theorem attainable_integral_zero {X : Type*} [MeasurableSpace X]
+theorem attainable_integral_zero {X : Type*} [MeasurableSpace X]
     (C : Measure X) [IsFiniteMeasure C] (f : X → ℝ) :
     AttainableIntegral C f 0 = Icc 0 0 := by
   ext z
