@@ -8,11 +8,11 @@ motivation_gids:
   - D5/S3/Arith/Pisano/BenfieldLippardTable8Refutation.result
 ---
 
-# Benfield–Lippard Table 8, the `(1, 2)` cell
+# Benfield–Lippard Table 8, the unrestricted `(1, 2)` reading
 
 ## Problem
 
-Brennan Benfield and Oliver Lippard, *Connecting Zeros in Pisano Periods to Prime Factors of K-Fibonacci Numbers*, arXiv:2407.20048v2, Section 5, Conjecture 5.2 and Table 8. The table predicts that when the two input orders are `1` and `2`, the order at the least common multiple is `2` for the `(a,-1)` recurrence.
+Brennan Benfield and Oliver Lippard, *Connecting Zeros in Pisano Periods to Prime Factors of K-Fibonacci Numbers*, arXiv:2407.20048v2, Section 5, Conjecture 5.2 and Table 8. On the literal reading without additional parity hypotheses, the table predicts that when the two input orders are `1` and `2`, the order at the least common multiple is `2` for the `(a,-1)` recurrence.
 
 For `a = 4`, the recurrence is
 

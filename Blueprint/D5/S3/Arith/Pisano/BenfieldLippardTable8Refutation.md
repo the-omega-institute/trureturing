@@ -1,10 +1,10 @@
-# A counterexample to the (1, 2) Table 8 cell
+# A counterexample to the unrestricted (1, 2) Table 8 reading
 
 ## Abstract
 
-The (1, 2) cell of Table 8 predicts two zeros modulo six, but the exact period has one.
+The unrestricted reading of the (1, 2) cell of Table 8 predicts two zeros modulo six, but the exact period has one.
 
-**Definition 1.1 (The printed Table 8 cell).**
+**Definition 1.1 (The unrestricted Table 8 reading).**
 
 $$claim \Leftrightarrow (\forall a \in \mathbb{Z}, m \in \mathbb{N}, n \in \mathbb{N}, p \in \mathbb{N}, q \in \mathbb{N}, r \in \mathbb{N},\; (\left(\left(\left(\left(\left(\left(2 < \left|a\right| \land 1 < m\right) \land 1 < n\right) \land \operatorname{P}\left(a, m, p\right)\right) \land \operatorname{P}\left(a, n, q\right)\right) \land \operatorname{P}\left(a, \operatorname{lcm}\left(m, n\right), r\right)\right) \land \operatorname{Z}\left(a, m, p\right) = 1\right) \land \operatorname{Z}\left(a, n, q\right) = 2) \Rightarrow \operatorname{Z}\left(a, \operatorname{lcm}\left(m, n\right), r\right) = 2)$$
 
@@ -16,7 +16,7 @@ $$claim \Leftrightarrow (\forall a \in \mathbb{Z}, m \in \mathbb{N}, n \in \math
 
 The recurrence starts at zero and one and satisfies Fₙ₊₂ = aFₙ₊₁ − Fₙ. For a modulus d, P(a,d,p) says that p is the least positive period from index zero, and Z(a,d,p) counts zero residues at indices from zero through p − 1. The (1, 2) cell predicts two zeros at the least common multiple for nondegenerate a and all moduli greater than one.
 
-**Theorem 1.2 (The cell is false).**
+**Theorem 1.2 (The unrestricted reading is false).**
 
 $$\neg claim$$
 

@@ -11,10 +11,10 @@ internal sealed class BenfieldLippardTable8RefutationDocument : IScribeDocumentD
         LibraryNoteRef.Create("D5/L/ArithUnits/benfieldlippard2025pisanozeros");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The (1, 2) cell of Table 8 predicts two zeros modulo six, but the exact period has one.",
-        H("A counterexample to the (1, 2) Table 8 cell"),
+        "The unrestricted reading of the (1, 2) cell of Table 8 predicts two zeros modulo six, but the exact period has one.",
+        H("A counterexample to the unrestricted (1, 2) Table 8 reading"),
         Blocks(
-            Node("table-cell", "The printed Table 8 cell", "claim",
+            Node("table-cell", "The unrestricted Table 8 reading", "claim",
                 ClaimFormula(),
                 "The recurrence starts at zero and one and satisfies Fₙ₊₂ = aFₙ₊₁ − Fₙ. "
                     + "For a modulus d, P(a,d,p) says that p is the least positive period "
@@ -22,7 +22,7 @@ internal sealed class BenfieldLippardTable8RefutationDocument : IScribeDocumentD
                     + "through p − 1. The (1, 2) cell predicts two zeros at the least common "
                     + "multiple for nondegenerate a and all moduli greater than one.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
-            Node("table-cell-refuted", "The cell is false", "result",
+            Node("table-cell-refuted", "The unrestricted reading is false", "result",
                 Disp(new Formula.Not(F.Id("claim"))),
                 "At a = 4 the periods modulo two, three and six are 2, 6 and 6. "
                     + "Each length is the first positive return of the initial residue pair. "
