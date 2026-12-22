@@ -19,7 +19,7 @@ internal sealed class QuadraticCutoffLipschitzCurvatureDocument : IScribeDocumen
                 Paragraph(Text(
                     "Let f be continuous and nonnegative on [−1,1]. Give C density f on that carrier "
                     + "and take B = C((0,1]). Let H be the fixed-budget envelope of −x² on [−1,1]. "
-                    + "Assume the two incoming profiles f(−1+t) and f(t) are Lipschitz on [0,δ] for "
+                    + "Assume the two incoming profiles f(−1+t) and f(t) are Lipschitz on [0,min(δ,1)] for "
                     + "some δ>0, with possibly different Lipschitz constants. Suppose the integrals of "
                     + "the two profiles from zero to t, divided by t², tend to positive cL and cR.")),
                 Paragraph(Text(

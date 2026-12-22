@@ -32,8 +32,8 @@ private abbrev arena : Arena where
     (_ : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
     {δ cL cR : ℝ} {ML MR : ℝ≥0} (_ : 0 < δ) (_ : 0 < cL) (_ : 0 < cR)
-    (_ : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 δ))
-    (_ : LipschitzOnWith MR f (Icc 0 δ))
+    (_ : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 (min δ 1)))
+    (_ : LipschitzOnWith MR f (Icc 0 (min δ 1)))
     (_ : Tendsto (fun t : ℝ => (∫ x in (-1 : ℝ)..(-1 + t), f x) / t ^ 2)
       (𝓝[>] (0 : ℝ)) (𝓝 cL))
     (_ : Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, f x) / t ^ 2)
@@ -86,10 +86,17 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     have h := intervalIntegral.integral_comp_add_right f (-1 : ℝ) (a := 0) (b := t)
     simpa only [zero_add, add_comm] using congrArg (fun x : ℝ => x / t ^ 2) h
   have hpos : (0 : ℝ) < 1 / 2 := by norm_num
+  have hMin : min (1 / 2 : ℝ) 1 = 1 / 2 := min_eq_left (by norm_num)
+  have hLipL : LipschitzOnWith 1 (fun t : ℝ => f (-1 + t)) (Icc 0 (min (1 / 2) 1)) := by
+    rw [hMin]
+    exact hLip hL
+  have hLipR : LipschitzOnWith 1 f (Icc 0 (min (1 / 2) 1)) := by
+    rw [hMin]
+    exact hLip hR
   have hActual := quadratic_cutoff_curvature_of_lipschitz hf.continuousOn
     (fun x _ => hn x) (C := densityCap hf) rfl hpos hpos hpos
-    (hLip hL) (hLip hR) hLeft (hRate hR)
-  have hChanged := law hf.continuousOn (fun x _ => hn x) (C := densityCap hf) rfl hpos hpos hpos (hLip hL) (hLip hR) hLeft (hRate hR)
+    hLipL hLipR hLeft (hRate hR)
+  have hChanged := law hf.continuousOn (fun x _ => hn x) (C := densityCap hf) rfl hpos hpos hpos hLipL hLipR hLeft (hRate hR)
   have heq := tendsto_nhds_unique hActual.2.2.2 hChanged.2.2.2
   change 2 * ((1 / 2 : ℝ) ^ (-(2 : ℝ)⁻¹) + (1 / 2 : ℝ) ^ (-(2 : ℝ)⁻¹))
     ^ (-(2 : ℝ)) = 2 * ((1 / 2 : ℝ) ^ (-(2 : ℝ)⁻¹) + 0) ^ (-(2 : ℝ)) at heq

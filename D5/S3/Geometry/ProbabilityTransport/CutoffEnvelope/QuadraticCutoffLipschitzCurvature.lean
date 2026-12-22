@@ -159,8 +159,8 @@ theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
     (hC : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
       (fun x => ENNReal.ofReal (f x)))
     {δ cL cR : ℝ} {ML MR : ℝ≥0} (hδ : 0 < δ) (hcL : 0 < cL) (hcR : 0 < cR)
-    (hL : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 δ))
-    (hR : LipschitzOnWith MR f (Icc 0 δ))
+    (hL : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 (min δ 1)))
+    (hR : LipschitzOnWith MR f (Icc 0 (min δ 1)))
     (hPL : Tendsto (fun t : ℝ => (∫ x in (-1 : ℝ)..(-1 + t), f x) / t ^ 2)
       (𝓝[>] (0 : ℝ)) (𝓝 cL))
     (hPR : Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, f x) / t ^ 2)
@@ -189,7 +189,6 @@ theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
     simp [heq x hx]
   let d := min δ 1
   have hd : 0 < d := lt_min hδ one_pos
-  have hdδ : d ≤ δ := min_le_left _ _
   have hd1 : d ≤ 1 := min_le_right _ _
   have hleftMem {t : ℝ} (ht : t ∈ Icc 0 d) : -1 + t ∈ Icc (-1 : ℝ) 1 :=
     ⟨by linarith [ht.1], by linarith [ht.2]⟩
@@ -199,14 +198,12 @@ theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
     apply lipschitzOnWith_iff_dist_le_mul.mpr
     intro x hx y hy
     simp only [heq _ (hleftMem hx), heq _ (hleftMem hy)]
-    exact (lipschitzOnWith_iff_dist_le_mul.mp hL) x ⟨hx.1, hx.2.trans hdδ⟩ y
-      ⟨hy.1, hy.2.trans hdδ⟩
+    exact (lipschitzOnWith_iff_dist_le_mul.mp hL) x hx y hy
   have hRg : LipschitzOnWith MR g (Icc 0 d) := by
     apply lipschitzOnWith_iff_dist_le_mul.mpr
     intro x hx y hy
     rw [heq x (hrightMem hx), heq y (hrightMem hy)]
-    exact (lipschitzOnWith_iff_dist_le_mul.mp hR) x ⟨hx.1, hx.2.trans hdδ⟩ y
-      ⟨hy.1, hy.2.trans hdδ⟩
+    exact (lipschitzOnWith_iff_dist_le_mul.mp hR) x hx y hy
   have hPLg : Tendsto (fun t : ℝ => (∫ x in (-1 : ℝ)..(-1 + t), g x) / t ^ 2)
       (𝓝[>] (0 : ℝ)) (𝓝 cL) := by
     refine hPL.congr' ?_
