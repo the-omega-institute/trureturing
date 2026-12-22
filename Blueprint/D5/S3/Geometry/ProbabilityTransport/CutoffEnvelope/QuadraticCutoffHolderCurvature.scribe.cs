@@ -21,7 +21,7 @@ internal sealed class QuadraticCutoffHolderCurvatureDocument : IScribeDocumentDe
                     + "[−1,1] gives the removal envelope H of −x² at budget B=C((0,1]). The two "
                     + "incoming densities agree on (0,1/2). Each satisfies a pairwise Hölder bound "
                     + "on [0,1/2], with constant 1+32u·8^α. Each is strictly positive on (0,1/2), "
-                    + "and each incoming primitive divided by t² tends to 1/2.")),
+                    + "and each incoming primitive is t²/2+O(t^(1+1/α)) as t tends to zero from above.")),
                 Paragraph(Text(
                     "The envelope is C² at 1 with H″(1)=B/2. Anchor the upper-tail quadratic Q at 1. H agrees with Q "
                     + "on [1,2), and (H(1−s)−Q(1−s))/s³ tends to 1/24. For 0<s<1 the actual "

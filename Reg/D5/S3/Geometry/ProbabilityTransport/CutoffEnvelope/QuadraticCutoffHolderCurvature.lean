@@ -61,12 +61,15 @@ private abbrev arena : Arena where
           (densityCap hf : Measure ℝ).real (Ico (-1) (-1 + s / 2) ∪ Ioc (s / 2) 1) = budget f ∧
           DifferentiableAt ℝ (H f hf) (1 - s) ∧
           DifferentiableAt ℝ (deriv (H f hf)) (1 - s)) ∧
+        (∃ A ≥ 0, ∀ t ∈ Ioo (0 : ℝ) (1 / 2),
+          |(∫ x in (-1 : ℝ)..(-1 + t), f x) - t ^ 2 / 2| ≤ A * t ^ (1 + α⁻¹) ∧
+          |(∫ x in (0 : ℝ)..t, f x) - t ^ 2 / 2| ≤ A * t ^ (1 + α⁻¹)) ∧
         {z | MapClusterPt z (𝓝[>] (0 : ℝ)) (K f hf)} = R.readout () l u)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   dsimp only [arena] at h
-  obtain ⟨f, hf, hqualifies, _, _, _, _, _, _, _, hempty⟩ :=
+  obtain ⟨f, hf, hqualifies, _, _, _, _, _, _, _, _, hempty⟩ :=
     h (α := 1 / 2) (by norm_num) (by norm_num) 0 (1 / 4) le_rfl (by norm_num) le_rfl
   obtain ⟨l, u, _, hl, hu, hinterval⟩ :=
     quadratic_cutoff_curvature_cluster_classification.1 f hf hqualifies
@@ -116,7 +119,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[8]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg", "arg"]
       stateBinder := 9
       functionOperand := false
       stateOperand := none

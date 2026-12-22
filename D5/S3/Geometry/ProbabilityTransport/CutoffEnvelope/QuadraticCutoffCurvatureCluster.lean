@@ -109,28 +109,28 @@ set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
 
-private noncomputable def baselineBudget (f : ℝ → ℝ) : ℝ :=
+noncomputable def baselineBudget (f : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, f x
 
 private noncomputable def baselineMoment (f : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, x * f x
 
-private noncomputable def cutoffEnvelope {f : ℝ → ℝ} (hf : Continuous f) : ℝ → ℝ :=
+noncomputable def cutoffEnvelope {f : ℝ → ℝ} (hf : Continuous f) : ℝ → ℝ :=
   envelope (Icc (-1 : ℝ) 1) (fun x => -x ^ 2) (densityCap hf) (baselineBudget f)
 
-private noncomputable def baselineQuadratic {f : ℝ → ℝ} (hf : Continuous f) (b : ℝ) : ℝ :=
+noncomputable def baselineQuadratic {f : ℝ → ℝ} (hf : Continuous f) (b : ℝ) : ℝ :=
   cutoffEnvelope hf 1 + baselineMoment f * (b - 1) + baselineBudget f / 4 * (b ^ 2 - 1)
 
-private noncomputable def leftPrimitive (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+noncomputable def leftPrimitive (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (-1 : ℝ)..(-1 + t), f x
 
-private noncomputable def rightPrimitive (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+noncomputable def rightPrimitive (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..t, f x
 
-private noncomputable def curvatureExcess {f : ℝ → ℝ} (hf : Continuous f) (s : ℝ) : ℝ :=
+noncomputable def curvatureExcess {f : ℝ → ℝ} (hf : Continuous f) (s : ℝ) : ℝ :=
   (deriv (deriv (cutoffEnvelope hf)) (1 - s) - baselineBudget f / 2) / s
 
-private theorem budget_readout {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x) :
+theorem budget_readout {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x) :
     (densityCap hf : Measure ℝ).real (Ioc 0 1) = baselineBudget f := by
   have h := (tail_readouts hf (fun x _ => hn x)
     (L := -1) (R := 0) le_rfl (by norm_num) (by norm_num)).1
@@ -156,7 +156,7 @@ private theorem baseline_hasDerivAt {f : ℝ → ℝ} (hf : Continuous f) (hn : 
     (by norm_num) (by linarith [hb.1]) hb' (by ring) hm
   simpa [max_eq_left hclip, cutoffEnvelope, baselineMoment] using h
 
-private theorem baseline_agrees {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x) :
+theorem baseline_agrees {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x) :
     ∀ b ∈ Ico (1 : ℝ) 2, cutoffEnvelope hf b = baselineQuadratic hf b := by
   intro b hb
   let G := fun x => cutoffEnvelope hf x - baselineQuadratic hf x
@@ -243,7 +243,7 @@ private theorem matched_primitives {f : ℝ → ℝ} (hf : Continuous f) {s : �
   have hps : p < s := lt_of_le_of_ne hp.2 fun he => hEnd.ne' (he ▸ hFp)
   exact ⟨p, s - p, hp', sub_pos.mpr hps, by ring, sub_eq_zero.mp hFp⟩
 
-private theorem matched_tail_budget {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x)
+theorem matched_tail_budget {f : ℝ → ℝ} (hf : Continuous f) (hn : ∀ x, 0 ≤ f x)
     {p q : ℝ} (hp : 0 ≤ p) (horder : -1 + p ≤ q) (hq : q ≤ 1)
     (hm : leftPrimitive f p = rightPrimitive f q) :
     (densityCap hf : Measure ℝ).real (Ico (-1) (-1 + p) ∪ Ioc q 1) = baselineBudget f := by
@@ -409,21 +409,21 @@ private theorem necessary_curvature_interval {f : ℝ → ℝ} (hf : Continuous 
     (isBoundedUnder_of_eventually_le (hnear.mono fun s hs => (hk s hs).2)).isCobounded_ge hnK
   exact ⟨_, _, hNonneg, hl, hu, hInterval⟩
 
-private noncomputable def symmetricDensity (g : ℝ → ℝ) (x : ℝ) : ℝ :=
+noncomputable def symmetricDensity (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   g (min |x + 1| |x|)
 
-private theorem symmetric_at_right (g : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
+theorem symmetric_at_right (g : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     symmetricDensity g t = g t := by
   rw [symmetricDensity, abs_of_nonneg ht, abs_of_nonneg (by linarith : 0 ≤ t + 1),
     min_eq_right (by linarith)]
 
-private theorem symmetric_at_left (g : ℝ → ℝ) {t : ℝ} (ht : t ∈ Icc 0 (1 / 2)) :
+theorem symmetric_at_left (g : ℝ → ℝ) {t : ℝ} (ht : t ∈ Icc 0 (1 / 2)) :
     symmetricDensity g (-1 + t) = g t := by
   unfold symmetricDensity
   rw [show -1 + t + 1 = t by ring, abs_of_nonneg ht.1, abs_of_nonpos (by linarith [ht.2]),
     min_eq_left (by linarith [ht.2])]
 
-private theorem symmetric_primitives (g : ℝ → ℝ) {t : ℝ} (ht : t ∈ Icc 0 (1 / 2)) :
+theorem symmetric_primitives (g : ℝ → ℝ) {t : ℝ} (ht : t ∈ Icc 0 (1 / 2)) :
     leftPrimitive (symmetricDensity g) t = rightPrimitive g t ∧
       rightPrimitive (symmetricDensity g) t = rightPrimitive g t := by
   have hshift (x : ℝ) (hx : x ∈ uIcc 0 t) :
@@ -491,7 +491,7 @@ private theorem primitive_rate_of_cubic_error {g : ℝ → ℝ} {c : ℝ}
   · simpa using ht.const_mul c
 
 
-private theorem map_half_nhdsGT : map (fun t : ℝ => t / 2) (𝓝[>] 0) = 𝓝[>] 0 := by
+theorem map_half_nhdsGT : map (fun t : ℝ => t / 2) (𝓝[>] 0) = 𝓝[>] 0 := by
   let h : ℝ ≃ₜ ℝ := Homeomorph.mulLeft₀ (1 / 2) (by norm_num)
   have hsurj : Function.Surjective (fun t : ℝ => (1 / 2) * t) := h.surjective
   have hc := comap_mulLeft_nhdsGT_zero (x := (1 / 2 : ℝ)) (by norm_num)
@@ -499,7 +499,7 @@ private theorem map_half_nhdsGT : map (fun t : ℝ => t / 2) (𝓝[>] 0) = 𝓝[
   rw [map_comap_of_surjective hsurj] at hm
   simpa only [div_eq_mul_inv, one_mul, mul_comm (a := (2 : ℝ)⁻¹)] using hm.symm
 
-private theorem symmetric_cubic_rate {g : ℝ → ℝ} (hg : Continuous g)
+theorem symmetric_cubic_rate {g : ℝ → ℝ} (hg : Continuous g)
     {f : ℝ → ℝ} (hf : Continuous f) (hfg : f = symmetricDensity g) (hn : ∀ x, 0 ≤ f x)
     (hrate : Tendsto (fun t => rightPrimitive g t / t ^ 2) (𝓝[>] 0) (𝓝 (1 / 2))) :
     Tendsto (fun s => (cutoffEnvelope hf (1 - s) - baselineQuadratic hf (1 - s)) / s ^ 3)
