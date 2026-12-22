@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace CostTransport.CutoffEnvelope
 
-private theorem twoTails {b r t : ℝ} (hr : 0 ≤ r) :
+theorem twoTails {b r t : ℝ} (hr : 0 ≤ r) :
     r ^ 2 < (t + b / 2) ^ 2 ↔ t < -b / 2 - r ∨ -b / 2 + r < t := by
   rw [← sq_abs (t + b / 2), sq_lt_sq₀ hr (abs_nonneg _), lt_abs]
   constructor <;> intro h <;> rcases h with h | h
