@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Reusable unit-displacement specification for residual column permutations.
--/
+   digest: Reusable unit-displacement specification for residual column permutations. -/
 
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Group.Units.Equiv
