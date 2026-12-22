@@ -204,10 +204,10 @@ variable [Fintype I] [∀ i, Fintype (V i)]
 def assemble (A : ∀ i, Finset (V i)) : Finset (Σ i, V i) :=
   Finset.univ.sigma A
 
-private noncomputable def fiber (S : Finset (Σ i, V i)) (i : I) : Finset (V i) :=
+noncomputable def fiber (S : Finset (Σ i, V i)) (i : I) : Finset (V i) :=
   S.preimage (Sigma.mk i) (Function.Embedding.sigmaMk i).injective.injOn
 
-private theorem assemble_fiber (S : Finset (Σ i, V i)) : assemble (fiber S) = S := by
+theorem assemble_fiber (S : Finset (Σ i, V i)) : assemble (fiber S) = S := by
   apply Finset.sigma_preimage_mk_of_subset
   exact Finset.subset_univ _
 
