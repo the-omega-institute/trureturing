@@ -14,11 +14,11 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticCut
 
 *Commentary.*
 
-Let f be a continuous nonnegative density. Restrict the density measure C to [−1,1] and take B = C((0,1]). Let H be the fixed-budget envelope of −x² on [−1,1]. Assume the two incoming profiles f(−1+t) and f(t) are Lipschitz on [0,δ] for some δ>0, with possibly different Lipschitz constants. Suppose the integrals of the two profiles from zero to t, divided by t², tend to positive cL and cR.
+Let f be continuous and nonnegative on [−1,1]. Give C density f on that carrier and take B = C((0,1]). Let H be the fixed-budget envelope of −x² on [−1,1]. Assume the two incoming profiles f(−1+t) and f(t) are Lipschitz on [0,δ] for some δ>0, with possibly different Lipschitz constants. Suppose the integrals of the two profiles from zero to t, divided by t², tend to positive cL and cR.
 
-For all sufficiently small positive s, both H and H′ are differentiable at 1−s. The quotient (H″(1−s)−B/2)/s tends to 2/(cL^(−1/2)+cR^(−1/2))². When cL=cR=1/2 this limit is 1/4.
+The envelope is C² at 1 and H″(1)=B/2. For all sufficiently small positive s, both H and H′ are differentiable at 1−s, and (H″(1−s)−B/2)/s tends to 2/(cL^(−1/2)+cR^(−1/2))². When cL=cR=1/2 this limit is 1/4.
 
-For a fixed η>0 the slope of the primitive from t to (1+η)t, divided by t, tends to (2+η) times its quadratic coefficient. The mean value theorem and the Lipschitz inequality bound the distance from this scaled slope to the density divided by t by the Lipschitz constant times η. Letting η decrease to zero gives each linear density coefficient. The two-tail curvature formula at the matched cutoffs gives the stated limit.
+For a fixed η>0 the slope of the primitive from t to (1+η)t, divided by t, tends to (2+η) times its quadratic coefficient. The mean value theorem and the Lipschitz inequality bound the distance from this scaled slope to the density divided by t by the Lipschitz constant times η. Letting η decrease to zero gives each linear density coefficient. In particular the upper density vanishes at the baseline, so the boundary smoothness criterion applies. The two-tail formula gives the curvature limit.
 
 ## References
 

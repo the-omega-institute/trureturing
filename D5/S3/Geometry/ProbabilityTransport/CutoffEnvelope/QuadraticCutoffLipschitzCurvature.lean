@@ -87,10 +87,7 @@ private theorem density_rate_of_lipschitz_primitive {P g : ℝ → ℝ}
       exact add_le_add_right hb _
     _ < ε := by linarith
 
-/-- Quadratic incoming primitive limits and local Lipschitz densities determine the
-ordinary curvature excess at the fixed-budget cutoff. The incoming coefficients
-may differ. -/
-theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
+private theorem quadratic_cutoff_curvature_of_lipschitz_extension {f : ℝ → ℝ}
     (hf : Continuous f) (hn : ∀ x, 0 ≤ f x)
     {δ cL cR : ℝ} {ML MR : ℝ≥0} (hδ : 0 < δ) (hcL : 0 < cL) (hcR : 0 < cR)
     (hL : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 δ))
@@ -102,6 +99,7 @@ theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
     let C := densityCap hf
     let B := (C : Measure ℝ).real (Ioc 0 1)
     let H := envelope (Icc (-1 : ℝ) 1) (fun x => -x ^ 2) C B
+    ContDiffAt ℝ 2 H 1 ∧ HasDerivAt (deriv H) (B / 2) 1 ∧
     (∀ᶠ s in 𝓝[>] 0, DifferentiableAt ℝ H (1 - s) ∧
       DifferentiableAt ℝ (deriv H) (1 - s)) ∧
     Tendsto (fun s : ℝ => (deriv (deriv H) (1 - s) - B / 2) / s)
@@ -129,25 +127,103 @@ theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
   dsimp only at hSecond
   simp only [sub_zero, max_self, ite_true, hpow, zero_add, one_mul,
     show 2 * cL / 2 = cL by ring, show 2 * cR / 2 = cR by ring] at hSecond
-  refine ⟨?_, hSecond.2⟩
-  let B := ((densityCap hf : FiniteMeasure ℝ) : Measure ℝ).real (Ioc 0 1)
-  have hb : (∫ x in (0 : ℝ)..1, f x) = B := by
-    have h := (tail_readouts hf (fun x _ => hn x) (L := -1) (R := 0)
-      le_rfl (by norm_num) (by norm_num)).1
-    simpa [B] using h.symm
-  have hb' : (∫ x in (-1 : ℝ)..max (-1) (-1), f x) + ∫ x in (0 : ℝ)..1, f x = B := by
-    simpa using hb
-  obtain ⟨L, R, _, _, _, _, _, hnear⟩ :=
-    pairedClippedTailsNear hf hn hr (by norm_num : (-1 : ℝ) < 0)
-      (show (-1 : ℝ) ∈ Ioo (-2) 2 from ⟨by norm_num, by norm_num⟩)
-      (by norm_num : (-1 : ℝ) + 0 = -1) hb'
-  have harg : Tendsto (fun s : ℝ => -(1 - s)) (𝓝[>] (0 : ℝ)) (𝓝 (-1)) := by
-    have hi : Tendsto (fun s : ℝ => s) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
-      tendsto_id.mono_left nhdsWithin_le_nhds
-    simpa only [sub_zero] using (hi.const_sub (1 : ℝ)).neg
-  filter_upwards [harg.eventually hnear, hSecond.1] with s hs h2
-  obtain ⟨hR', hLR, hbmem, hcenter, hmass⟩ := hs
-  have hbmem' : 1 - s ∈ Ioo (-2 : ℝ) 2 := ⟨by linarith [hbmem.2], by linarith [hbmem.1]⟩
-  exact ⟨(derivativeAtClippedTails hf (fun x _ => hn x) hR' hLR hbmem' hcenter hmass).differentiableAt, h2⟩
+
+  have ht : Tendsto (id : ℝ → ℝ) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have hDensityZero : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have hm := hdenR.mul ht
+    rw [mul_zero] at hm
+    apply hm.congr'
+    filter_upwards [self_mem_nhdsWithin] with t (htpos : 0 < t)
+    simp only [id_eq, div_mul_cancel₀ _ htpos.ne']
+  have hfzero : f 0 = 0 := tendsto_nhds_unique
+    (hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hDensityZero
+  have hAnchor := quadratic_cutoff_boundary_smoothness hf.continuousOn (fun x _ => hn x)
+    (C := densityCap hf) rfl hr rfl
+  dsimp only at hAnchor
+  simp only [sub_zero, hfzero, mul_zero] at hAnchor
+  refine ⟨hAnchor.1.mpr True.intro, hAnchor.2 True.intro, ?_, hSecond.2⟩
+  have harg : Tendsto (fun s : ℝ => 1 - s) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+    simpa only [sub_zero, id_eq] using ht.const_sub (1 : ℝ)
+  have hSmooth := (hAnchor.1.mpr True.intro).eventually (by norm_num)
+  filter_upwards [harg.eventually hSmooth, hSecond.1] with s hs h2
+  exact ⟨hs.differentiableAt (by norm_num), h2⟩
+
+
+/-- Quadratic incoming primitive limits and local Lipschitz densities determine
+the ordinary curvature excess for the fixed-budget cutoff. Only the
+restriction of the density to the cap carrier is used. -/
+theorem quadratic_cutoff_curvature_of_lipschitz {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Icc (-1 : ℝ) 1))
+    (hn : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x) {C : FiniteMeasure ℝ}
+    (hC : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
+      (fun x => ENNReal.ofReal (f x)))
+    {δ cL cR : ℝ} {ML MR : ℝ≥0} (hδ : 0 < δ) (hcL : 0 < cL) (hcR : 0 < cR)
+    (hL : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 δ))
+    (hR : LipschitzOnWith MR f (Icc 0 δ))
+    (hPL : Tendsto (fun t : ℝ => (∫ x in (-1 : ℝ)..(-1 + t), f x) / t ^ 2)
+      (𝓝[>] (0 : ℝ)) (𝓝 cL))
+    (hPR : Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, f x) / t ^ 2)
+      (𝓝[>] (0 : ℝ)) (𝓝 cR)) :
+    let B := (C : Measure ℝ).real (Ioc 0 1)
+    let H := envelope (Icc (-1 : ℝ) 1) (fun x => -x ^ 2) C B
+    ContDiffAt ℝ 2 H 1 ∧ HasDerivAt (deriv H) (B / 2) 1 ∧
+    (∀ᶠ s in 𝓝[>] 0, DifferentiableAt ℝ H (1 - s) ∧
+      DifferentiableAt ℝ (deriv H) (1 - s)) ∧
+    Tendsto (fun s : ℝ => (deriv (deriv H) (1 - s) - B / 2) / s)
+      (𝓝[>] (0 : ℝ)) (𝓝 (2 * (cL ^ (-(2 : ℝ)⁻¹) + cR ^ (-(2 : ℝ)⁻¹)) ^ (-(2 : ℝ)))) := by
+  let project : ℝ → Icc (-1 : ℝ) 1 := projIcc (-1) 1 (by norm_num)
+  let g : ℝ → ℝ := fun x => f (project x)
+  have hg : Continuous g :=
+    (continuousOn_iff_continuous_domRestrict.mp hf).comp continuous_projIcc
+  have hgn (x : ℝ) : 0 ≤ g x := hn (project x) (project x).property
+  have heq (x : ℝ) (hx : x ∈ Icc (-1 : ℝ) 1) : g x = f x := by
+    simp [g, project, projIcc_of_mem _ hx]
+  have hcap : C = densityCap hg := by
+    apply FiniteMeasure.toMeasure_injective
+    rw [hC]
+    change (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun x => ENNReal.ofReal (f x)) =
+      (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun x => ENNReal.ofReal (g x))
+    apply withDensity_congr_ae
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with x hx
+    simp [heq x hx]
+  let d := min δ 1
+  have hd : 0 < d := lt_min hδ one_pos
+  have hdδ : d ≤ δ := min_le_left _ _
+  have hd1 : d ≤ 1 := min_le_right _ _
+  have hleftMem {t : ℝ} (ht : t ∈ Icc 0 d) : -1 + t ∈ Icc (-1 : ℝ) 1 :=
+    ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hrightMem {t : ℝ} (ht : t ∈ Icc 0 d) : t ∈ Icc (-1 : ℝ) 1 :=
+    ⟨by linarith [ht.1], ht.2.trans hd1⟩
+  have hLg : LipschitzOnWith ML (fun t : ℝ => g (-1 + t)) (Icc 0 d) := by
+    apply lipschitzOnWith_iff_dist_le_mul.mpr
+    intro x hx y hy
+    simp only [heq _ (hleftMem hx), heq _ (hleftMem hy)]
+    exact (lipschitzOnWith_iff_dist_le_mul.mp hL) x ⟨hx.1, hx.2.trans hdδ⟩ y
+      ⟨hy.1, hy.2.trans hdδ⟩
+  have hRg : LipschitzOnWith MR g (Icc 0 d) := by
+    apply lipschitzOnWith_iff_dist_le_mul.mpr
+    intro x hx y hy
+    rw [heq x (hrightMem hx), heq y (hrightMem hy)]
+    exact (lipschitzOnWith_iff_dist_le_mul.mp hR) x ⟨hx.1, hx.2.trans hdδ⟩ y
+      ⟨hy.1, hy.2.trans hdδ⟩
+  have hPLg : Tendsto (fun t : ℝ => (∫ x in (-1 : ℝ)..(-1 + t), g x) / t ^ 2)
+      (𝓝[>] (0 : ℝ)) (𝓝 cL) := by
+    refine hPL.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT hd] with t ht
+    congr 1
+    apply intervalIntegral.integral_congr
+    rw [uIcc_of_le (by linarith [ht.1] : (-1 : ℝ) ≤ -1 + t)]
+    exact fun x hx => (heq x ⟨hx.1, by linarith [hx.2, ht.2]⟩).symm
+  have hPRg : Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, g x) / t ^ 2)
+      (𝓝[>] (0 : ℝ)) (𝓝 cR) := by
+    refine hPR.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT hd] with t ht
+    congr 1
+    apply intervalIntegral.integral_congr
+    rw [uIcc_of_le ht.1.le]
+    exact fun x hx => (heq x ⟨by linarith [hx.1], hx.2.trans (ht.2.le.trans hd1)⟩).symm
+  subst C
+  exact quadratic_cutoff_curvature_of_lipschitz_extension hg hgn hd hcL hcR hLg hRg hPLg hPRg
 
 end CostTransport.CutoffEnvelope

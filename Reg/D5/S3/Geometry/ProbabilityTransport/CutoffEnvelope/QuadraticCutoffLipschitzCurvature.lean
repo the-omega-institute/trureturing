@@ -10,7 +10,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open _root_.CostTransport.CutoffEnvelope
 open Filter LeanInformationAudit MeasureTheory Set
-open scoped NNReal Topology
+open scoped ENNReal NNReal Topology
 
 set_option autoImplicit false
 
@@ -27,7 +27,10 @@ private def rejected : Realization incomingSignature :=
 
 private abbrev arena : Arena where
   signature := incomingSignature
-  Law O := ∀ {f : ℝ → ℝ} (hf : Continuous f) (_ : ∀ x, 0 ≤ f x)
+  Law O := ∀ {f : ℝ → ℝ} (_ : ContinuousOn f (Icc (-1 : ℝ) 1))
+    (_ : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x) {C : FiniteMeasure ℝ}
+    (_ : (C : Measure ℝ) = (volume.restrict (Icc (-1 : ℝ) 1)).withDensity
+      (fun x => ENNReal.ofReal (f x)))
     {δ cL cR : ℝ} {ML MR : ℝ≥0} (_ : 0 < δ) (_ : 0 < cL) (_ : 0 < cR)
     (_ : LipschitzOnWith ML (fun t : ℝ => f (-1 + t)) (Icc 0 δ))
     (_ : LipschitzOnWith MR f (Icc 0 δ))
@@ -35,9 +38,9 @@ private abbrev arena : Arena where
       (𝓝[>] (0 : ℝ)) (𝓝 cL))
     (_ : Tendsto (fun t : ℝ => (∫ x in (0 : ℝ)..t, f x) / t ^ 2)
       (𝓝[>] (0 : ℝ)) (𝓝 cR)),
-    let C := densityCap hf
     let B := (C : Measure ℝ).real (Ioc 0 1)
     let H := envelope (Icc (-1 : ℝ) 1) (fun x => -x ^ 2) C B
+    ContDiffAt ℝ 2 H 1 ∧ HasDerivAt (deriv H) (B / 2) 1 ∧
     (∀ᶠ s in 𝓝[>] 0, DifferentiableAt ℝ H (1 - s) ∧
       DifferentiableAt ℝ (deriv H) (1 - s)) ∧
     Tendsto (fun s : ℝ => (deriv (deriv H) (1 - s) - B / 2) / s)
@@ -83,10 +86,11 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     have h := intervalIntegral.integral_comp_add_right f (-1 : ℝ) (a := 0) (b := t)
     simpa only [zero_add, add_comm] using congrArg (fun x : ℝ => x / t ^ 2) h
   have hpos : (0 : ℝ) < 1 / 2 := by norm_num
-  have hActual := quadratic_cutoff_curvature_of_lipschitz hf hn hpos hpos hpos
+  have hActual := quadratic_cutoff_curvature_of_lipschitz hf.continuousOn
+    (fun x _ => hn x) (C := densityCap hf) rfl hpos hpos hpos
     (hLip hL) (hLip hR) hLeft (hRate hR)
-  have hChanged := law hf hn hpos hpos hpos (hLip hL) (hLip hR) hLeft (hRate hR)
-  have heq := tendsto_nhds_unique hActual.2 hChanged.2
+  have hChanged := law hf.continuousOn (fun x _ => hn x) (C := densityCap hf) rfl hpos hpos hpos (hLip hL) (hLip hR) hLeft (hRate hR)
+  have heq := tendsto_nhds_unique hActual.2.2.2 hChanged.2.2.2
   change 2 * ((1 / 2 : ℝ) ^ (-(2 : ℝ)⁻¹) + (1 / 2 : ℝ) ^ (-(2 : ℝ)⁻¹))
     ^ (-(2 : ℝ)) = 2 * ((1 / 2 : ℝ) ^ (-(2 : ℝ)⁻¹) + 0) ^ (-(2 : ℝ)) at heq
   rw [half_rpow _ (by norm_num), add_zero] at heq
@@ -137,7 +141,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "arg", "arg", "arg", "fn", "arg", "arg"]
+        "body", "arg", "arg", "arg", "arg", "arg", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
