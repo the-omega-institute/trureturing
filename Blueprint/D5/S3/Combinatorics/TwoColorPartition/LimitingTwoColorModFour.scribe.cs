@@ -15,7 +15,7 @@ internal sealed class LimitingTwoColorModFourDocument : IScribeDocumentDefinitio
                 "For each natural number N, sum the coefficients of degree N over k from zero through N. The kth summand starts with q to the power 2k+1. For j from zero through N multiply by one plus q to the power 2k+2+2j and divide by the square of one minus q to the power 2k+1+2j. Each omitted factor is one through degree N.",
                 DescribeRole.Definition),
             Node("limiting-two-color-congruence", "Divisibility by four", "result",
-                "For every natural number n, cCoeff at 8n+4 is congruent to zero modulo four. A telescoping sum in a truncated series ring isolates the mock theta contribution. Watson’s expansion and the triangular number identity of Gauss reduce the coefficient to twice a count modulo four. The counted terms correspond to odd integer triples with a positive first coordinate a, with a less than d+b and with ad plus the square of b equal to four times 2n+1. A fixed-point-free involution makes the count even.",
+                "For every natural number n, cCoeff at 8n+4 is congruent to zero modulo four. A telescoping sum in a truncated series ring isolates the mock theta contribution. Watson’s expansion and the triangular number identity of Gauss reduce the divisibility claim to one for an auxiliary coefficient congruent to twice a count modulo four. The counted terms correspond to odd integer triples with a positive first coordinate a, with a less than d+b and with ad plus the square of b equal to 4(2n+1). A fixed-point-free involution makes the count even.",
                 DescribeRole.Theorem)
         ), []));
 

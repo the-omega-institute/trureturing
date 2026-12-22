@@ -6,6 +6,7 @@
    utility: none
    digest: A finite series transform and a fixed-point-free pairing prove the limiting congruence. -/
 
+import D5.S3.Combinatorics.TwoColorPartition.AndrewsElBachraouiFiveReduction
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
@@ -22,7 +23,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/- The coefficient follows the Lean4Human 9BF1 target at 13bb95ba408e1db252b3652f8e2ca969bd1b51be.
+/- Coefficient definitions adapted from the Lean4Human 9BF1 target (Apache-2.0).
+https://github.com/lean4human/L4H-20261222-075320-9BF1-LimitingTwoColorPartitionSeriesCongruenceModuloFour/tree/13bb95ba408e1db252b3652f8e2ca969bd1b51be
 The OmegaOdd lemmas adapt the finite Watson proof by AlyciaBHZ, reorganized and shortened here.
 https://github.com/lean4human/L4H-20261222-075320-9BEF-MockThetaOmegaNotEventuallyPeriodicModuloOddPrimes/pull/4
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
@@ -326,11 +328,11 @@ private theorem cut_nil (K : ℕ) : (cut K (X : PS))^(K+1) = 0 := by
   rw [← map_pow]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
 
-private def recip (i : ℕ) : PS := invOfUnit (1-X^(i+1)) 1
+private def recip (i : ℕ) : PS := AndrewsElBachraouiDefs.geom (i+1)
 
 private theorem recip_step (i : ℕ) : (1-X^(i+1))*recip i = 1 := by
-  apply mul_invOfUnit
-  simp
+  rw [mul_comm]
+  exact AndrewsElBachraouiFiveReduction.geom_mul_one_sub _ (Nat.succ_pos i)
 
 private def wterm (i : ℕ) : PS := X^(2*i*(i+1)+1)*(∏ j ∈ range (i+1), recip (2*j))^2
 
@@ -347,32 +349,6 @@ private theorem cut_ws (K : ℕ) : cut K ws = cut K (∑ i ∈ range (K+1),wterm
     have t := Nat.le_mul_of_pos_right (2*i) (show 0 < i+1 by omega)
     omega
   rw [wterm, coeff_X_pow_mul',ite_eq_right (not_le.mpr lt)]
-
-private theorem recip_coeff (i d : ℕ) : coeff d (recip i) = if i+1 ∣ d then 1 else 0 := by
-  induction d using Nat.strong_induction_on with
-  | h n ih =>
-    have e := congrArg (coeff n (R := ℤ)) (recip_step i)
-    rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul',coeff_one] at e
-    by_cases hn : i+1 ≤ n
-    · rw [ite_eq_left hn,ite_eq_right (show n ≠ 0 by omega)] at e
-      rw [sub_eq_zero.mp e, ih (n-(i+1)) (by omega)]
-      have ha : i+1 ∣ n-(i+1) ↔ i+1 ∣ n := by
-        constructor
-        · intro h
-          simpa only [Nat.sub_add_cancel hn] using dvd_add h (dvd_refl (i+1))
-        intro h
-        exact Nat.dvd_sub h (dvd_refl _)
-      simp only [ha]
-    · rw [ite_eq_right hn,sub_zero] at e
-      rw [e]
-      have ha : i+1 ∣ n ↔ n=0 := by
-        constructor
-        · intro h
-          by_contra ne
-          exact hn (Nat.le_of_dvd (by omega) h)
-        rintro rfl
-        exact dvd_zero _
-      simp only [ha]
 
 end
 end OmegaOdd
@@ -450,7 +426,7 @@ private theorem ker_coeff (j d : ℕ) :
   have eq : ker (X : PS) recip j = recip (2*j)+recip (2*j)-1 := by
     unfold ker
     linear_combination -(recip_step (2*j))
-  rw [eq,map_sub,map_add,recip_coeff,coeff_one]
+  rw [eq,map_sub,map_add,recip,AndrewsElBachraouiDefs.geom,coeff_mk,coeff_one]
   by_cases hd : d = 0
   · subst d
     simp
@@ -580,7 +556,7 @@ private lemma bQuiet (N : ℕ) (u : ℕ → PowerSeries ℤ) : Quiet (mockB N u)
     rw [coeff_X_pow,ite_eq_right (by omega)]
   exact ((quietEven s).mul (quietEven (plus_even 0 i))).mul (quietSquare (u i)) n hn
 
--- Formula (4.1) and the omega congruence are still required.
+-- Combine the finite form of (4.1) with divisibility of the mock theta contribution.
 private theorem reduceFour (n : ℕ) (u : ℕ → PowerSeries ℤ) (w : ℤ)
     (formula : cCoeff (8*n+4) =
       2 * coeff (8*n+3) (pref (8*n+4) * mockB (8*n+4) u) - w)
@@ -1265,14 +1241,6 @@ private theorem countMod (K : ℕ) (hk : K%2=0) :
   · rw [h.neg_one_pow]; decide
   · rw [h.neg_one_pow]; decide
 
-private theorem fromTally (h : ∀ n, (2:ℤ) ∣ tally (8*n+4)) : ∀ n : ℕ, cCoeff (8 * n + 4) ≡ 0 [ZMOD 4] := by
-  apply TwoColorParity.criterion
-  intro n
-  apply (gaussCoeff _ _).mpr
-  have e := Int.modEq_iff_dvd.mp (countMod (8*n+4) (by omega))
-  have d := h n
-  omega
-
 private lemma hitIff (n i j : ℕ) :
     hit (8*n+4) i j = 1 ↔ ∃ k : ℕ,
       3*(2*j+1)^2+(2*i+1)^2+4*(2*j+1)*(2*k+1)=16*(2*n+1) := by
@@ -1466,7 +1434,12 @@ private theorem evenTally (n : ℕ) : (2:ℤ) ∣ tally (8*n+4) := by
 end TwoColorCount
 
 /-- The limiting series of Andrews and El Bachraoui vanishes modulo four at degrees 8n+4. -/
-theorem result (n : ℕ) : cCoeff (8 * n + 4) ≡ 0 [ZMOD 4] :=
-  TwoColorCount.fromTally TwoColorCount.evenTally n
+theorem result : ∀ n : ℕ, cCoeff (8 * n + 4) ≡ 0 [ZMOD 4] := by
+  apply TwoColorParity.criterion
+  intro n
+  apply (TwoColorGauss.gaussCoeff _ _).mpr
+  have e := Int.modEq_iff_dvd.mp (TwoColorCount.countMod (8*n+4) (by omega))
+  have d := TwoColorCount.evenTally n
+  omega
 
 end D5.S3.Combinatorics.TwoColorPartition.LimitingTwoColorModFour
