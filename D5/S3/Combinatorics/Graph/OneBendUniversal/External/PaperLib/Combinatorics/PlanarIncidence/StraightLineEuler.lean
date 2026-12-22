@@ -19,7 +19,6 @@ module
 
 public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.PaperLib.Combinatorics.PlanarIncidence.StraightLineRotation
 public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.PaperLib.Combinatorics.PlanarIncidence.PolygonalWinding
-
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Topology.MetricSpace.Thickening
 

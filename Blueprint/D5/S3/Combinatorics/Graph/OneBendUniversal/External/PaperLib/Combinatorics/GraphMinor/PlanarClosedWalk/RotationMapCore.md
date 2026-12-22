@@ -19,4 +19,3 @@ If two distinct points belong to the same cycle of a finite permutation, multipl
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/OneBendUniversal/External/PaperLib/Combinatorics/GraphMinor/PlanarClosedWalk/RotationMapCore.permOrbitCount_swap_mul_of_sameCycle`
-- Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Combinatorics/SimpleGraph/Connectivity/ArrowWalk](../../../../TauCeti/Combinatorics/SimpleGraph/Connectivity/ArrowWalk.md)

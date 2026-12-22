@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Assume x is injective and all vertex abscissae are negative. For each actual edge let a and b be the smaller and larger endpoint abscissae and d its mark. Require a at most 16d and d/2 less than b. Every vertex abscissa xk is less than d or greater than d/2. Distinct actual edges have distinct marks. If another edge with endpoint abscissae A and B in increasing order has mark w greater than d, require d/2 less than w, either A at most a or d/2 less than A, and either B at most b or b less than w. Placing vertices on the parabola and using the intersection of the two affine edge traces gives the required one-bend drawing.
+Assume x is injective and all vertex abscissae are negative. For each actual edge let a and b be the smaller and larger endpoint abscissae and d its mark. Require a at most 16d and d/2 less than b. Every vertex abscissa xk is less than d or greater than d/2. Distinct actual edges have distinct marks. If another edge with endpoint abscissae A and B in increasing order has mark w greater than d, require d/2 less than w, either A at most a or d/2 less than A, and either B at most b or b less than w. Place vertex i at (x_i, x_i squared). The bend has abscissa z = (ad + b squared + 4db)/(a + 5d) and ordinate (a+d)z-ad. These two affine edge traces yield the required one-bend drawing.
 
 **Definition 1.1 (Universal point sets of matching order).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/OneBendUniversal/Geometry.graph_one_b
 
 *Commentary.*
 
-Assume x is injective and all vertex abscissae are negative. For each actual edge let a and b be the smaller and larger endpoint abscissae and d its mark. Require a at most 16d and d/2 less than b. Every vertex abscissa xk is less than d or greater than d/2. Distinct actual edges have distinct marks. If another edge with endpoint abscissae A and B in increasing order has mark w greater than d, require d/2 less than w, either A at most a or d/2 less than A, and either B at most b or b less than w. Placing vertices on the parabola and using the intersection of the two affine edge traces gives the required one-bend drawing.
+Assume x is injective and all vertex abscissae are negative. For each actual edge let a and b be the smaller and larger endpoint abscissae and d its mark. Require a at most 16d and d/2 less than b. Every vertex abscissa xk is less than d or greater than d/2. Distinct actual edges have distinct marks. If another edge with endpoint abscissae A and B in increasing order has mark w greater than d, require d/2 less than w, either A at most a or d/2 less than A, and either B at most b or b less than w. Place vertex i at (x_i, x_i squared). The bend has abscissa z = (ad + b squared + 4db)/(a + 5d) and ordinate (a+d)z-ad. These two affine edge traces yield the required one-bend drawing.
 
 ## References
 

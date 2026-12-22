@@ -18,7 +18,6 @@ mathematical novelty or escape credit is claimed for the borrowed proof.
 module
 
 public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.PaperLib.Combinatorics.StructuralDecomposition.PlanarMapSplit
-
 import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.SwapFactors
 
 /-!

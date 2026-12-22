@@ -51,9 +51,7 @@ public import Mathlib.Algebra.Group.Fin.Basic
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
-public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.GroupAction.Closure
-
-import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.Algebra.GroupAction.OrbitRelQuotient
+public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
 # Edge Deletion–Contraction Calculus and Canonical Chord-Diagram Planarity

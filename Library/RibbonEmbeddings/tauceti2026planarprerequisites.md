@@ -7,16 +7,12 @@ doi: null
 url: https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0
 claim: Finite permutation-orbit counts, perfect matching involutions, and vertex-connectivity lemmas used in planar rotation maps.
 strata_touched:
+  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/PaperLib/Combinatorics/StructuralDecomposition/ThomassenPlanarMap
+  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/PaperLib/Combinatorics/StructuralDecomposition/ThomassenPlanarMapCore
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Algebra/GroupAction/OrbitRelQuotient
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Combinatorics/Enumerative/PerfectMatching
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Combinatorics/SimpleGraph/Connectivity/ArrowWalk
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Combinatorics/SimpleGraph/Connectivity/VertexConnectivity
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Combinatorics/SimpleGraph/Dart
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Data/Setoid/Basic
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/GroupAction/Closure
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/Basic
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/OrbitCount/Basic
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/Partition
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/SwapFactors
 license: Apache-2.0
 triage: anchor

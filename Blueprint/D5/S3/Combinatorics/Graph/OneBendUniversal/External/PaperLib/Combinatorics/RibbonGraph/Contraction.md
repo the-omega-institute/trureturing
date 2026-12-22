@@ -21,6 +21,5 @@ For permutations rho and alpha on a finite type X, let o denote the permutation 
 - Truth anchor: `D5/S3/Combinatorics/Graph/OneBendUniversal/External/PaperLib/Combinatorics/RibbonGraph/Contraction.dartEulerChar_le_two_mul_orbits`
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Algebra/GroupAction/OrbitRelQuotient](../../../TauCeti/Algebra/GroupAction/OrbitRelQuotient.md)
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Combinatorics/Enumerative/PerfectMatching](../../../TauCeti/Combinatorics/Enumerative/PerfectMatching.md)
-- Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/GroupAction/Closure](../../../TauCeti/GroupTheory/GroupAction/Closure.md)
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/OrbitCount/Basic](../../../TauCeti/GroupTheory/Perm/OrbitCount/Basic.md)
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/SwapFactors](../../../TauCeti/GroupTheory/Perm/SwapFactors.md)

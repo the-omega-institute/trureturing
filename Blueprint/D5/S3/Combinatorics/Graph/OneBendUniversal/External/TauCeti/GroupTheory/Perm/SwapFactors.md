@@ -20,6 +20,5 @@ For finite permutations sigma and tau, the sum of the orbit counts of sigma, tau
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/SwapFactors.orbitCount_add_orbitCount_add_orbitCount_mul_le`
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/Algebra/GroupAction/OrbitRelQuotient](../../Algebra/GroupAction/OrbitRelQuotient.md)
-- Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/GroupAction/Closure](../GroupAction/Closure.md)
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/Basic](Basic.md)
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/TauCeti/GroupTheory/Perm/OrbitCount/Basic](OrbitCount/Basic.md)

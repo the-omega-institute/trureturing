@@ -15,7 +15,7 @@ under CC BY 4.0 in the pinned 84F0 research checkpoint. -/
 
 import Mathlib.Tactic
 import D5.S3.Combinatorics.Graph.OneBendUniversal.RankLayouts
-import D5.S3.Combinatorics.Graph.OneBendUniversal.External.ShiftAlgorithm
+import D5.S3.Combinatorics.Graph.OneBendUniversal.External.CanonicalNear
 
 open OneBendTarget
 

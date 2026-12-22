@@ -10,7 +10,6 @@ strata_touched:
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/CanonicalNear
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/CanonicalOrderPeel
   - D5/S3/Combinatorics/Graph/OneBendUniversal/External/CanonicalOuter
-  - D5/S3/Combinatorics/Graph/OneBendUniversal/External/ShiftAlgorithm
 license: Apache-2.0 source; citation-only paper
 triage: anchor
 ---

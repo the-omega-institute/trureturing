@@ -13,5 +13,9 @@ internal sealed class BasicDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("statement-1"),
                 DeclarationHandle.Create(Prefix + "orbitCount_le_card"),
                 H("The finite permutation orbit bound"), StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("On a finite ground type, the number of cycles of a permutation is at most the cardinality of the ground type, by surjectivity of the quotient map."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("On a finite ground type, the number of cycles of a permutation is at most the cardinality of the ground type, by surjectivity of the quotient map."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("source-partition"),
+                DeclarationHandle.Create(Prefix + "orbitQuotientEquivCycleFactorsSumFixedPoints"),
+                H("Cycle orbit partition"), StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("The quotient of the ground type by the same-cycle relation is equivalent to the disjoint sum of the nontrivial cycle factors and the fixed points of the permutation."))), DescribeRole.Definition))));
 }

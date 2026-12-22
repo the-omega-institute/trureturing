@@ -20,7 +20,6 @@ module
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Topology.Connected.PathConnected
-
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 /-!

@@ -51,5 +51,5 @@ A marked layout of a spanning supergraph restricts to each subgraph on the same 
 - Truth anchor: `D5/S3/Combinatorics/Graph/OneBendUniversal/CanonicalBook.marked_canonical`
 - Truth anchor: `D5/S3/Combinatorics/Graph/OneBendUniversal/CanonicalBook.marked_of_schedule`
 - Truth anchor: `D5/S3/Combinatorics/Graph/OneBendUniversal/CanonicalBook.marked_subgraph`
-- Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/ShiftAlgorithm](External/ShiftAlgorithm.md)
+- Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/External/CanonicalNear](External/CanonicalNear.md)
 - Dependency: [D5/S3/Combinatorics/Graph/OneBendUniversal/RankLayouts](RankLayouts.md)

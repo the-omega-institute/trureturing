@@ -23,10 +23,12 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.SetTheory.Cardinal.NatCard
-public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.Partition
 import Mathlib.Logic.Equiv.Option
-import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.GroupAction.Closure
-import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.Basic
+import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.Algebra.GroupAction.OrbitRelQuotient
+public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
+import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # The number of orbits of a permutation
@@ -102,6 +104,155 @@ lemma `sameCycle_zpow_of_forall_sameCycle_apply`, whose public form is
 go through that lemma: it exhibits the orbits of `τ` as the orbits of `σ` with one class removed
 and finishes through `Equiv.optionSubtypeNe`.
 -/
+
+/- Adapted source: https://raw.githubusercontent.com/TauCetiProject/TauCeti/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/GroupTheory/Perm/Partition.lean.
+License: docs/reports/licenses/TauCeti-LICENSE.txt; upstream copyright and attribution retained.
+Changes: selected proof declarations and their source imports, aligned Lean and Mathlib APIs
+with the pinned versions, split independent sections and changed D5 import paths.
+Retire transplanted declarations when the actual pinned Mathlib supplies equivalent results
+and replace their consumers by direct applications of that source. No independent
+mathematical novelty or escape credit is claimed for the borrowed proof.
+-/
+
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+
+public section
+
+namespace Equiv.Perm
+
+open Equiv Equiv.Perm
+
+variable {α β : Type*}
+
+section
+
+variable [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+
+/-! ### The two halves of the multiset -/
+
+/-- The number of parts of `Equiv.Perm.partition` is the number of cycles of `σ` of length at
+least two together with its fixed points. -/
+@[simp]
+theorem card_parts_partition (σ : Equiv.Perm α) :
+    Multiset.card σ.partition.parts =
+      Multiset.card σ.cycleType + (Fintype.card α - σ.support.card) := by
+  rw [parts_partition, Multiset.card_add, Multiset.card_replicate]
+
+/-! ### The correction term -/
+
+/-! ### Special values -/
+
+/-! ### Conjugacy -/
+
+/-! ### Order and parity
+
+The two invariants that a single exhibited factorization type contributes: the order of the
+permutation it exhibits, which divides the order of any group containing it, and its sign. -/
+
+end
+
+section
+
+variable [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+
+/-! ### Transport along an equivalence of the underlying types -/
+
+/-! ### The canonical full cycle type API -/
+
+/-! The filter and conjugacy forms of the partition API. -/
+
+end
+
+/-! ### Orbit sizes -/
+
+section OrbitSizes
+
+open MulAction
+
+section
+
+variable (σ : Equiv.Perm α)
+
+end
+
+variable [Fintype α] [DecidableEq α] (σ : Equiv.Perm α)
+
+/-- The fixed points of a permutation are the complement of its support. -/
+theorem card_subtype_apply_eq :
+    Fintype.card {x : α // σ x = x} = Fintype.card α - σ.support.card := by
+  have hp : (fun x : α => σ x = x) = (fun x => x ∈ σ.supportᶜ) := by
+    funext x
+    simp [mem_support]
+  calc
+    _ = Fintype.card {x : α // x ∈ σ.supportᶜ} := Fintype.card_congr (Equiv.subtypeEquivProp hp)
+    _ = σ.supportᶜ.card := Fintype.card_coe _
+    _ = Fintype.card α - σ.support.card := Finset.card_compl (s := σ.support)
+
+/-- The cycle factor of a moved point, or the point itself when it is fixed: the point-level map
+underlying `Equiv.Perm.orbitQuotientEquivCycleFactorsSumFixedPoints`. -/
+def cycleFactorOrFixedPoint (x : α) :
+    σ.cycleFactorsFinset ⊕ {x : α // σ x = x} :=
+  if hx : σ x = x then Sum.inr ⟨x, hx⟩
+  else Sum.inl ⟨σ.cycleOf x, cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)⟩
+
+/-- At a fixed point `x`, `cycleFactorOrFixedPoint` returns `x` in the right summand. -/
+@[simp]
+theorem cycleFactorOrFixedPoint_of_apply_eq {x : α} (hx : σ x = x) :
+    σ.cycleFactorOrFixedPoint x = Sum.inr ⟨x, hx⟩ :=
+  dite_eq_left hx
+
+/-- At a moved point `x`, `cycleFactorOrFixedPoint` returns `σ.cycleOf x` in the left summand. -/
+@[simp]
+theorem cycleFactorOrFixedPoint_of_apply_ne {x : α} (hx : σ x ≠ x) :
+    σ.cycleFactorOrFixedPoint x =
+      Sum.inl ⟨σ.cycleOf x, cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)⟩ :=
+  dite_eq_right hx
+
+/-- The orbits of a permutation are its nontrivial cycle factors together with its fixed points.
+This is the set-level decomposition underlying the full cycle partition: a nontrivial orbit is
+sent to the unique member of `cycleFactorsFinset`, while a singleton orbit is sent to its fixed
+point. -/
+noncomputable def orbitQuotientEquivCycleFactorsSumFixedPoints :
+    Quotient (SameCycle.setoid σ) ≃ σ.cycleFactorsFinset ⊕ {x : α // σ x = x} where
+  toFun := Quotient.lift σ.cycleFactorOrFixedPoint fun x y hxy => by
+    have hfixed : σ x = x ↔ σ y = y := SameCycle.apply_eq_self_iff hxy
+    by_cases hx : σ x = x
+    · rw [cycleFactorOrFixedPoint_of_apply_eq σ hx,
+        cycleFactorOrFixedPoint_of_apply_eq σ (hfixed.mp hx)]
+      exact congrArg Sum.inr (Subtype.ext (hxy.eq_of_left hx))
+    · rw [cycleFactorOrFixedPoint_of_apply_ne σ hx,
+        cycleFactorOrFixedPoint_of_apply_ne σ (mt hfixed.mpr hx)]
+      exact congrArg Sum.inl (Subtype.ext hxy.cycleOf_eq)
+  invFun := Sum.elim
+    (fun c => Quotient.mk (SameCycle.setoid σ)
+      (IsCycle.nonempty_support (mem_cycleFactorsFinset_iff.mp c.2).1).choose)
+    (fun x => Quotient.mk (SameCycle.setoid σ) x.1)
+  left_inv q := by
+    induction q using Quotient.ind with
+    | _ x =>
+      by_cases hx : σ x = x
+      · rw [Quotient.lift_mk, cycleFactorOrFixedPoint_of_apply_eq σ hx, Sum.elim_inr]
+      · rw [Quotient.lift_mk, cycleFactorOrFixedPoint_of_apply_ne σ hx, Sum.elim_inl]
+        exact Quotient.sound ((mem_support_cycleOf_iff' hx).mp (IsCycle.nonempty_support
+          (mem_cycleFactorsFinset_iff.mp (cycleOf_mem_cycleFactorsFinset_iff.mpr
+            (mem_support.mpr hx))).1).choose_spec).symm
+  right_inv := by
+    rintro (c | x)
+    · have hc := (IsCycle.nonempty_support (mem_cycleFactorsFinset_iff.mp c.2).1).choose_spec
+      rw [Sum.elim_inl, Quotient.lift_mk, cycleFactorOrFixedPoint_of_apply_ne σ
+        (mem_support.mp (mem_cycleFactorsFinset_support_le c.2 hc))]
+      exact congrArg Sum.inl (Subtype.ext (cycle_is_cycleOf hc c.2).symm)
+    · rw [Sum.elim_inr, Quotient.lift_mk, cycleFactorOrFixedPoint_of_apply_eq σ x.2]
+
+end OrbitSizes
+
+end Equiv.Perm
+end
+
 
 public section
 

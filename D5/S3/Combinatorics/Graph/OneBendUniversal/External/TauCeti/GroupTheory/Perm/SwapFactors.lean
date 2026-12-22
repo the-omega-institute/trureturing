@@ -25,7 +25,6 @@ module
 public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.Basic
 public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.OrbitCount.Basic
 import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.Algebra.GroupAction.OrbitRelQuotient
-import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.GroupAction.Closure
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 
 /-!

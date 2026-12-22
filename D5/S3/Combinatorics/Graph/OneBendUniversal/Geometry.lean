@@ -261,6 +261,7 @@ noncomputable def xy (x y : ℝ) : Pt45 := WithLp.toLp 2 ![x,y]
 @[simp] theorem xy_zero (x y : ℝ) : xy x y 0 = x := rfl
 @[simp] theorem xy_one (x y : ℝ) : xy x y 1 = y := rfl
 
+
 theorem point_eq_xy (p : Pt45) : p = xy (p 0) (p 1) := by
   ext i
   fin_cases i <;> rfl

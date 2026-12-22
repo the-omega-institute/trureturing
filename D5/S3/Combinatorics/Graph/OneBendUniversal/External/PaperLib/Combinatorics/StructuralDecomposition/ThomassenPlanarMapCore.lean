@@ -18,11 +18,68 @@ mathematical novelty or escape credit is claimed for the borrowed proof.
 module
 
 public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.PaperLib.Combinatorics.RibbonGraph.Contraction
-public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.Combinatorics.SimpleGraph.Connectivity.VertexConnectivity
-public import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.Combinatorics.SimpleGraph.Dart
-
+public import Mathlib.Combinatorics.SimpleGraph.Dart
 import Mathlib.GroupTheory.Perm.Cycle.Basic
 import D5.S3.Combinatorics.Graph.OneBendUniversal.External.TauCeti.GroupTheory.Perm.SwapFactors
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.Quiver.Path.Vertices
+public import Mathlib.Combinatorics.Quiver.Path.Decomposition
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Order.WellFounded
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Combinatorics.Quiver.Basic
+public import Mathlib.Tactic.TypeStar
+public import Mathlib.Combinatorics.Quiver.Cast
+public import Mathlib.Combinatorics.Quiver.Subquiver
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Combinatorics.Graph.Delete
+public import Mathlib.Combinatorics.Graph.Simple
+public import Mathlib.Order.Minimal
+public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+public import Mathlib.Combinatorics.Graph.Subgraph
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.Graph.Lattice
+public import Mathlib.Combinatorics.SimpleGraph.Subgraph
+public import Mathlib.Combinatorics.Graph.Basic
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Data.Set.Card
+public import Mathlib.Basic.Finite.Sum
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Data.Finset.Sum
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Subgroup.Ker
+public import Mathlib.Algebra.Group.Submonoid.BigOperators
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.Abel
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Filter.Extr
+public import Mathlib.Order.Hom.Lattice
+public import Mathlib.Order.SupClosed
+public import Mathlib.Data.Fintype.Order
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Set.Finite.Lemmas
+public import Mathlib.Order.Sublattice
+public import Mathlib.Algebra.Order.Group.Nat
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Algebra.Order.Pi
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Mathlib.Algebra.Order.Group.Defs
+public import Mathlib.Algebra.Order.Group.PosPart
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Algebra.Order.Interval.Set.Group
+public import Mathlib.Algebra.Order.Group.Int
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Order.Prod.Lex.Basic
+public import Mathlib.Tactic.Positivity
+import Mathlib.SetTheory.Cardinal.NatCard
 
 /-!
 # Combinatorial Planar Maps, Facial Simplicity, and Vertex Deletion
@@ -55,6 +112,194 @@ rotations and Euler's dart formula `V - E + F = 2`, together with:
   `SimpleGraph.PlanarMap.deleteVertex_sameFace_of_not_incident`,
   `SimpleGraph.PlanarMap.deleteVertex_mem_merged_iff`
 -/
+
+/- Adapted source: https://raw.githubusercontent.com/TauCetiProject/TauCeti/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Combinatorics/SimpleGraph/Connectivity/ArrowWalk.lean.
+License: docs/reports/licenses/TauCeti-LICENSE.txt; upstream copyright and attribution retained.
+Changes: selected proof declarations and their source imports, aligned Lean and Mathlib APIs
+with the pinned versions, split independent sections and changed D5 import paths.
+Retire transplanted declarations when the actual pinned Mathlib supplies equivalent results
+and replace their consumers by direct applications of that source. No independent
+mathematical novelty or escape credit is claimed for the borrowed proof.
+-/
+
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+
+public section
+
+universe u
+
+namespace SimpleGraph
+
+variable {V : Type u} (G : SimpleGraph V)
+
+variable {G}
+
+namespace Walk
+
+variable {u v w : V}
+
+end Walk
+
+end SimpleGraph
+
+namespace TauCeti.ArrowWalk
+
+open SimpleGraph
+
+variable {V : Type u} {G : SimpleGraph V}
+
+variable {u v w : V}
+
+end TauCeti.ArrowWalk
+
+namespace SimpleGraph
+
+variable {V : Type u} {G : SimpleGraph V}
+
+namespace Walk
+
+variable {u v : V}
+
+end Walk
+
+/-! ### Reachability -/
+
+variable {s t : V}
+
+/-- Two vertices of a set `S` are reachable in the subgraph induced on `S` exactly when some walk
+of `G` between them visits only vertices of `S`. -/
+theorem reachable_induce_iff {S : Set V} {s t : S} :
+    (G.induce S).Reachable s t ↔ ∃ p : G.Walk s t, ∀ v ∈ p.support, v ∈ S := by
+  refine ⟨fun ⟨q⟩ ↦ ⟨q.map (Embedding.induce S).toHom, fun v hv ↦ ?_⟩,
+    fun ⟨p, hp⟩ ↦ ⟨p.induce S hp⟩⟩
+  obtain ⟨x, -, rfl⟩ := List.mem_map.1 (q.support_map (Embedding.induce S).toHom ▸ hv)
+  exact x.2
+
+end SimpleGraph
+end
+
+
+/- Adapted source: https://raw.githubusercontent.com/TauCetiProject/TauCeti/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Combinatorics/SimpleGraph/Connectivity/VertexConnectivity.lean.
+License: docs/reports/licenses/TauCeti-LICENSE.txt; upstream copyright and attribution retained.
+Changes: selected proof declarations and their source imports, aligned Lean and Mathlib APIs
+with the pinned versions, split independent sections and changed D5 import paths.
+Retire transplanted declarations when the actual pinned Mathlib supplies equivalent results
+and replace their consumers by direct applications of that source. No independent
+mathematical novelty or escape credit is claimed for the borrowed proof.
+-/
+
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+
+public section
+
+open Finset
+
+universe u
+
+namespace SimpleGraph
+
+variable {V : Type u} {G H : SimpleGraph V} {k l : ℕ∞} {u v w : V}
+
+/-! ### Vertex reachability -/
+
+variable (G k u v) in
+/-- Two vertices are `k`-vertex-reachable if they remain reachable after deleting any set of fewer
+than `k` vertices other than themselves. -/
+def IsVertexReachable : Prop :=
+  ∀ ⦃s : Set V⦄, s.encard < k → (hu : u ∉ s) → (hv : v ∉ s) →
+    (G.induce sᶜ).Reachable ⟨u, hu⟩ ⟨v, hv⟩
+
+theorem isVertexReachable_def : G.IsVertexReachable k u v ↔
+    ∀ ⦃s : Set V⦄, s.encard < k → (hu : u ∉ s) → (hv : v ∉ s) →
+      (G.induce sᶜ).Reachable ⟨u, hu⟩ ⟨v, hv⟩ :=
+  Iff.rfl
+
+/-- Vertex reachability through walks: after deleting fewer than `k` vertices other than `u` and
+`v`, some walk from `u` to `v` avoids the deleted vertices. -/
+theorem isVertexReachable_iff_exists_walk : G.IsVertexReachable k u v ↔
+    ∀ ⦃s : Set V⦄, s.encard < k → u ∉ s → v ∉ s → ∃ p : G.Walk u v, ∀ x ∈ p.support, x ∉ s := by
+  simp only [isVertexReachable_def, reachable_induce_iff, Set.mem_compl_iff]
+
+/-- Vertex reachability at a smaller threshold follows from vertex reachability at a larger
+one. -/
+@[gcongr]
+theorem IsVertexReachable.anti (hkl : k ≤ l) (h : G.IsVertexReachable l u v) :
+    G.IsVertexReachable k u v :=
+  fun _ hs ↦ h (hs.trans_le hkl)
+
+/-- Reachability is `1`-vertex-reachability. -/
+@[simp]
+theorem isVertexReachable_one : G.IsVertexReachable 1 u v ↔ G.Reachable u v := by
+  simp [isVertexReachable_iff_exists_walk, Reachable]
+
+theorem IsVertexReachable.reachable (hk : k ≠ 0) (h : G.IsVertexReachable k u v) :
+    G.Reachable u v :=
+  isVertexReachable_one.mp (h.anti (Order.one_le_iff_ne_zero.mpr hk))
+
+namespace Iso
+
+end Iso
+
+/-! ### Vertex connectivity -/
+
+variable (G k) in
+/-- A graph is `k`-vertex-connected if it has at least `k + 1` vertices and any two vertices are
+`k`-vertex-reachable. For finite `k` this asks for more than `k` vertices; for `k = ⊤` it asks for
+infinitely many. -/
+def IsVertexConnected : Prop :=
+  k + 1 ≤ ENat.card V ∧ ∀ u v, G.IsVertexReachable k u v
+
+/-- A graph is `k`-vertex-connected exactly when it has at least `k + 1` vertices and stays
+preconnected after deleting any set of fewer than `k` vertices. -/
+theorem isVertexConnected_iff : G.IsVertexConnected k ↔
+    k + 1 ≤ ENat.card V ∧ ∀ ⦃s : Set V⦄, s.encard < k → (G.induce sᶜ).Preconnected :=
+  and_congr_right fun _ ↦ ⟨fun h _ hs ⟨u, hu⟩ ⟨v, hv⟩ ↦ h u v hs hu hv,
+    fun h u v _ hs hu hv ↦ h hs ⟨u, hu⟩ ⟨v, hv⟩⟩
+
+theorem IsVertexConnected.add_one_le_card (h : G.IsVertexConnected k) : k + 1 ≤ ENat.card V :=
+  h.1
+
+/-- A vertex-connected graph on a finite vertex type has more vertices than its finite
+connectivity threshold. -/
+theorem IsVertexConnected.add_one_le_natCard [Finite V] {n : ℕ}
+    (h : G.IsVertexConnected n) : n + 1 ≤ Nat.card V := by
+  have hcard := h.add_one_le_card
+  rw [ENat.card_eq_coe_natCard] at hcard
+  exact_mod_cast hcard
+
+namespace Iso
+
+end Iso
+
+theorem IsVertexConnected.nonempty (h : G.IsVertexConnected k) : Nonempty V :=
+  (ENat.one_le_card_iff_nonempty V).1 (le_add_self.trans h.1)
+
+theorem IsVertexConnected.preconnected (hk : k ≠ 0) (h : G.IsVertexConnected k) :
+    G.Preconnected :=
+  fun u v ↦ (h.2 u v).reachable hk
+
+theorem IsVertexConnected.connected (hk : k ≠ 0) (h : G.IsVertexConnected k) : G.Connected :=
+  (connected_iff G).2 ⟨h.preconnected hk, h.nonempty⟩
+
+/-! ### Subgraph walks and cycle connectivity -/
+
+/-! ### The numerical invariant -/
+
+/-! ### Menger's theorem -/
+
+/-! ### Whitney's inequality -/
+
+end SimpleGraph
+end
+
 
 @[expose] public section
 

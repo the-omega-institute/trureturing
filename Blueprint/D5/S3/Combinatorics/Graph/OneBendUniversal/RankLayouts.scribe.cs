@@ -13,7 +13,7 @@ internal sealed class RankLayoutsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("statement-1"),
                 DeclarationHandle.Create(Prefix + "MarkedLayout"),
                 H("Marked integer layouts"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The vertex ranks are injective. Each unordered edge has its own interior rank, distinct from every vertex and every other edge mark. For increasing marks the left intervals are nested or separated and the right intervals are nested or separated in the stated order."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("The vertex ranks are injective. Each unordered edge has its own interior rank, distinct from every vertex and every other edge mark. For marks d less than w and corresponding endpoints a at most b and A at most B, require A at most a or d less than A, and B at most b or b less than w."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("statement-2"),
                 DeclarationHandle.Create(Prefix + "marked_layout_draws"),
                 H("Geometric realization of integer layouts"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

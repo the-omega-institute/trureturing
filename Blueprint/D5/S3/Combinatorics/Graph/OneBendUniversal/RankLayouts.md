@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/OneBendUniversal/RankLayouts.MarkedLa
 
 *Commentary.*
 
-The vertex ranks are injective. Each unordered edge has its own interior rank, distinct from every vertex and every other edge mark. For increasing marks the left intervals are nested or separated and the right intervals are nested or separated in the stated order.
+The vertex ranks are injective. Each unordered edge has its own interior rank, distinct from every vertex and every other edge mark. For marks d less than w and corresponding endpoints a at most b and A at most B, require A at most a or d less than A, and B at most b or b less than w.
 
 **Theorem 1.2 (Geometric realization of integer layouts).**
 
