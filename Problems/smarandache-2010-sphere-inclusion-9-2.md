@@ -29,8 +29,14 @@ each sphere.
 
 ## Gap
 
-The literature screening for this exact clause is recorded in the
-preregistration. [Issue #46421](https://github.com/the-omega-institute/trureturing/issues/46421)
+The public ARXM-30156 artifact by @aghilliotti establishes the same
+symmetric counterexample. The isometry (x,y,z) ↦ (y,z,x−1) sends the centers
+below to (0,0,−1) and (0,0,1), the common circle to the unit circle in z = 0,
+and X = (2,0,0) to the pole (0,0,1). In the artifact's notation,
+r = 1, c₁ = −1, c₂ = 1 and k = 1, so both squared radii are r² + cᵢ² = 2.
+`SmarandacheSphere.symmetric_poles` excludes both poles (0,0,±1) under
+strict secants and realizes both when a tangent may supply a repeated root.
+[SphereLocus.lean, definitions](https://github.com/Okidoki9903/unsolved-science/blob/4c6c62a0f014d8d12c291ba3cb141cb03a51bc3f/submissions/solutions/ARXM-30156/artifacts/aghilliotti-smarandache-sphere-locus/SphereLocus.lean#L25-L40) · [symmetric_poles](https://github.com/Okidoki9903/unsolved-science/blob/4c6c62a0f014d8d12c291ba3cb141cb03a51bc3f/submissions/solutions/ARXM-30156/artifacts/aghilliotti-smarandache-sphere-locus/SphereLocus.lean#L300-L309) · [Issue #46421](https://github.com/the-omega-institute/trureturing/issues/46421)
 
 ## Route
 
@@ -59,18 +65,20 @@ to O₁ is 2 + 2t². The first sphere is met only at t = 0, hence at A.
 ## Evidence
 
 `D5/S3/Geometry/Metric/SmarandacheSphereInclusionRefutation.lean` specifies the
-universal inclusion as `claim : Prop` and rules it out as `result : ¬ claim`.
+universal inclusion as `claim : Prop` and rules it out as the frozen
+theorem `result : ¬ claim`.
 The proof uses the two sphere equations to derive the circle coordinates
 and forces the only first-sphere intersection on the required line to
 coincide with the common point.
 
 ## ASSUMED-UNVERIFIED
 
-The broader literature beyond the sources searched in the preregistration
-remains unchecked.
+Broader literature completeness and historical priority remain unverified.
 
 ## Triage
 
 Tier 1 numbered conjecture with an explicit counterexample to the
-distinct-other-intersections inclusion. A tangent counted with multiplicity,
+distinct-other-intersections inclusion. The local refutation is an independent
+formalization of a previously published result and is excluded from newly
+resolved open-problem accounting. A tangent counted with multiplicity,
 the full locus, and Open Problems 9.1 and 9.3 are separate questions.

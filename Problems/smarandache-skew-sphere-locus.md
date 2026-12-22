@@ -22,7 +22,15 @@ The reverse construction must choose a point on a sphere section while avoiding 
 
 ## Gap
 
-The paper reduces the coplanar construction to a planar problem and separately asks for the skew locus. The preregistration identifies this clause, gives the exact proposed locus, and records searches that found no identified settlement of it. The earlier inclusion conjecture in the same paragraph has a separate preregistration. [Skew question #46423](https://github.com/the-omega-institute/trureturing/issues/46423) · [Inclusion question #46421](https://github.com/the-omega-institute/trureturing/issues/46421)
+The paper reduces the coplanar construction to a planar problem and separately asks for the skew locus. [Skew question #46423](https://github.com/the-omega-institute/trureturing/issues/46423) · [Inclusion question #46421](https://github.com/the-omega-institute/trureturing/issues/46421)
+
+In the public ARXM-30156 artifact, @aghilliotti's `SmarandacheSphere.locus_iff` characterizes the locus in coordinates with circle radius $r>0$ in the plane $z=0$, distinct axial centers $(0,0,c_1)$ and $(0,0,c_2)$, and $k>0$. The equivalence gives the sphere centered at $(0,0,c)$, with $c=(c_1+kc_2)/(1+k)$ and squared radius $r^2+c^2$, subject to the predicate `permitted` in strict mode (`allowTangent = false`). Its `realized` predicate requires unequal second parameters and, in strict mode, requires both to be nonzero. It imposes no skew condition. The strict locus admits an axial pole $m$ if both $r^2+c_i m_z\ne 0$. For example, $r=1$, $c_1=-2$, $c_2=2$, $k=1$ admits $m=(0,0,1)$ in strict mode. [SphereLocus.lean, definitions](https://github.com/Okidoki9903/unsolved-science/blob/4c6c62a0f014d8d12c291ba3cb141cb03a51bc3f/submissions/solutions/ARXM-30156/artifacts/aghilliotti-smarandache-sphere-locus/SphereLocus.lean#L23-L46) · [locus_iff](https://github.com/Okidoki9903/unsolved-science/blob/4c6c62a0f014d8d12c291ba3cb141cb03a51bc3f/submissions/solutions/ARXM-30156/artifacts/aghilliotti-smarandache-sphere-locus/SphereLocus.lean#L185-L189)
+
+For a target $m\in C$, the reverse proof takes anchor $m$ and direction $u=(c m_x,c m_y,r^2)$. This line lies in the plane spanned by $m$ and the axis, so the on-circle witness is coplanar with the axis. [SphereLocus.lean, on-circle witness](https://github.com/Okidoki9903/unsolved-science/blob/4c6c62a0f014d8d12c291ba3cb141cb03a51bc3f/submissions/solutions/ARXM-30156/artifacts/aghilliotti-smarandache-sphere-locus/SphereLocus.lean#L229-L265)
+
+In the public FORM-20339 artifact, @noeloo6's `open_problem_9_2_sphere_locus` proves the forward squared-distance equations for every nonzero direction $u$ and a fixed-anchor converse for each target $M\ne A$ on the radius-$|A-O|$ sphere, using $u=M-A$. The formula `secondHit` allows the parameters $t_i=-2\langle A-O_i,u\rangle/\|u\|^2$ to vanish. For example, with $O_1=(0,0,-1)$, $O_2=(0,0,1)$, $k=1$, $A=(1,0,0)$ and $M=(0,0,-1)$, the converse gives $t_1=2$ and $t_2=0$. Neither direction requires skewness or distinct second intersections. [ElementaryGeometryOpenProblems.lean, theorem statement](https://github.com/Okidoki9903/unsolved-science/blob/53c7e5917839fecb6acd553e04f425a11af8b086/submissions/solutions/FORM-20339/artifacts/noeloo6-elementary-geometry-open-problems/ElementaryGeometryOpenProblems.lean#L928-L942)
+
+The exact strict skew-only classification requires exclusion of both axial poles and strict skew witnesses at every nonaxial point of the candidate sphere, including the common circle. Neither cited statement characterizes that strict skew-only locus as such.
 
 ## Route
 
@@ -38,12 +46,12 @@ A valid construction producing a point at the wrong radius or at either pole wou
 
 ## Evidence
 
-`D5/S3/Geometry/Metric/SmarandacheSkewSphereLocus.result` gives both implications in an arbitrary real three-dimensional inner-product space. Its two witness constructions cover the common circle and the rest of the sphere away from the poles. The Lean proof excludes both poles and uses the two distinct common points as the nondegeneracy certificate. The forecasts made before the project probe are filed with the preregistration. [Forecasts](https://github.com/the-omega-institute/trureturing/issues/46423#issuecomment-7936622627)
+The frozen `D5/S3/Geometry/Metric/SmarandacheSkewSphereLocus.result` gives both implications in an arbitrary real three-dimensional inner-product space. Its two witness constructions cover the common circle and the rest of the sphere away from the poles. The Lean proof excludes both poles and uses the two distinct common points as the nondegeneracy certificate.
 
 ## Triage
 
-Tier 1. The single `Proved` claim is for the published skew subquestion. The locus is the sphere of radius $R$ centered at $O$ with both axial poles removed. The canonical declaration is a candidate for first freeze under `open-problem-resolution`.
+Tier 1. The frozen theorem proves the strict skew subquestion. The locus is the sphere of radius $R$ centered at $O$ with both axial poles removed.
 
 ## ASSUMED-UNVERIFIED
 
-Literature completeness and historical priority remain unverified. The OpenAlex record reported three citing works and returned HTTP 429 for the list. Court's 1933 article could be identified by DOI, while its relevance to the exact skew clause remains unverified without full text. [Literature scope in #46423](https://github.com/the-omega-institute/trureturing/issues/46423) · [Court article metadata](https://doi.org/10.1080/00029890.1933.11987437)
+Beyond the two public artifacts above, broader literature coverage and historical priority for the strict skew classification remain unverified. The OpenAlex record reported three citing works and returned HTTP 429 for the list. Court's 1933 article could be identified by DOI, while its relevance to the exact skew clause remains unverified without full text. [Literature scope in #46423](https://github.com/the-omega-institute/trureturing/issues/46423) · [Court article metadata](https://doi.org/10.1080/00029890.1933.11987437)

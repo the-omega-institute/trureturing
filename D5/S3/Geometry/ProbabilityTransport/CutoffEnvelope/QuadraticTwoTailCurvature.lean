@@ -38,7 +38,7 @@ private theorem localInverseAt {P : ℝ → ℝ} {x p : ℝ}
 
 private theorem movingTails {P : ℝ → ℝ} {L R dL dR b : ℝ}
     (hL : HasStrictDerivAt P dL L) (hR : HasStrictDerivAt P dR R)
-    (hpL : 0 < dL) (hpR : 0 < dR) (hb : b = -(L + R)) :
+    (hpL : 0 ≤ dL) (hpR : 0 < dR) (hb : b = -(L + R)) :
     ∃ left right : ℝ → ℝ, left b = L ∧ right b = R ∧
       (∀ᶠ z in 𝓝 b, left z + right z = -z ∧ P (right z) - P (left z) = P R - P L) ∧
       HasStrictDerivAt left (-dR / (dL + dR)) b ∧
@@ -62,12 +62,12 @@ private theorem movingTails {P : ℝ → ℝ} {L R dL dR b : ℝ}
     ((hasStrictDerivAt_id L).add hy).neg
   have hSlopeBase : slope L = b := by simp [slope, hyBase, hb]
   have hSlopeNe : -(1 + dR⁻¹ * dL) ≠ 0 :=
-    neg_ne_zero.mpr (ne_of_gt (add_pos one_pos (mul_pos (inv_pos.mpr hpR) hpL)))
+    neg_ne_zero.mpr (ne_of_gt (add_pos_of_pos_of_nonneg one_pos (mul_nonneg (inv_nonneg.mpr hpR.le) hpL)))
   obtain ⟨left, hleftBase, hleftInv, hleft⟩ := localInverseAt hSlope hSlopeNe
   rw [hSlopeBase] at hleftBase hleftInv hleft
   have hleft' : HasStrictDerivAt left (-dR / (dL + dR)) b := by
     convert hleft using 1
-    field_simp [hpR.ne', ne_of_gt (add_pos hpL hpR)]
+    field_simp [hpR.ne', ne_of_gt (add_pos_of_nonneg_of_pos hpL hpR)]
     ring
   let right : ℝ → ℝ := y ∘ left
   have hrightBase : right b = R := by simp [right, hleftBase, hyBase]
@@ -79,10 +79,11 @@ private theorem movingTails {P : ℝ → ℝ} {L R dL dR b : ℝ}
     constructor <;> linarith
   · have h := hy.comp_of_eq b hleft' hleftBase.symm
     convert h using 1
-    field_simp [hpR.ne', ne_of_gt (add_pos hpL hpR)]
+    field_simp [hpR.ne', ne_of_gt (add_pos_of_nonneg_of_pos hpL hpR)]
 
-private theorem movingTailMoment {f : ℝ → ℝ} (hf : Continuous f) {L R b B : ℝ}
-    (hL : 0 < f L) (hR : 0 < f R) (hb : b = -(L + R)) :
+-- The moving tail moment only inverts the primitive at the upper cutoff.
+theorem movingTailMomentNonneg {f : ℝ → ℝ} (hf : Continuous f) {L R b B : ℝ}
+    (hL : 0 ≤ f L) (hR : 0 < f R) (hb : b = -(L + R)) :
     ∃ left right : ℝ → ℝ, left b = L ∧ right b = R ∧
       ContinuousAt left b ∧ ContinuousAt right b ∧
       (∀ᶠ z in 𝓝 b, left z + right z = -z ∧
@@ -108,11 +109,24 @@ private theorem movingTailMoment {f : ℝ → ℝ} (hf : Continuous f) {L R b B 
     simpa using ((hasDerivAt_id b).const_mul B).div_const 2
   convert (hlinear.add hlMoment).add hrMoment using 1
   · rfl
-  · field_simp [ne_of_gt (add_pos hL hR)]
+  · field_simp [ne_of_gt (add_pos_of_nonneg_of_pos hL hR)]
     ring
 
 
-private theorem derivativeAtFullStrictCutoff {K : Set ℝ} (hK : IsCompact K)
+theorem movingTailMoment {f : ℝ → ℝ} (hf : Continuous f) {L R b B : ℝ}
+    (hL : 0 < f L) (hR : 0 < f R) (hb : b = -(L + R)) :
+    ∃ left right : ℝ → ℝ, left b = L ∧ right b = R ∧
+      ContinuousAt left b ∧ ContinuousAt right b ∧
+      (∀ᶠ z in 𝓝 b, left z + right z = -z ∧
+        (∫ t in (0 : ℝ)..right z, f t) - (∫ t in (0 : ℝ)..left z, f t) =
+        (∫ t in (0 : ℝ)..R, f t) - (∫ t in (0 : ℝ)..L, f t)) ∧
+      HasDerivAt
+        (fun z => B * z / 2 + (∫ t in (-1 : ℝ)..left z, t * f t) +
+          (∫ t in right z..(1 : ℝ), t * f t))
+        (B / 2 + (R - L) * f L * f R / (f L + f R)) b := by
+  exact movingTailMomentNonneg hf hL.le hR hb
+
+theorem derivativeAtFullStrictCutoff {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B b top τ : ℝ}
     (htop : top ∈ K) (hmax : IsMaxOn (fun t => F t - b * t) K top)
@@ -142,7 +156,7 @@ private theorem derivativeAtFullStrictCutoff {K : Set ℝ} (hK : IsCompact K)
   · apply (hasDerivWithinAt_iff_tendsto_slope' (by simp : b ∉ Ioi b)).mp
     simpa [hτ.ne', hhi, hla] using hright
 
-private theorem derivativeAtTwoTails {C : FiniteMeasure ℝ}
+theorem derivativeAtTwoTails {C : FiniteMeasure ℝ}
     (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ Icc (-1 : ℝ) 1) {B b L R : ℝ}
     (hL : -1 < L) (hLR : L < R) (hR : R < 1) (hCenter : L + R = -b)
     (hMass : (C : Measure ℝ).real (Ico (-1) L ∪ Ioc R 1) = B) :
@@ -189,11 +203,11 @@ private theorem derivativeAtTwoTails {C : FiniteMeasure ℝ}
   dsimp [top]
   ring
 
-private noncomputable def densityCap {f : ℝ → ℝ} (hf : Continuous f) : FiniteMeasure ℝ :=
+noncomputable def densityCap {f : ℝ → ℝ} (hf : Continuous f) : FiniteMeasure ℝ :=
   ⟨(volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun x => ENNReal.ofReal (f x)),
     isFiniteMeasure_withDensity_ofReal hf.integrableOn_Icc.hasFiniteIntegral⟩
 
-private theorem densityCap_supp {f : ℝ → ℝ} (hf : Continuous f) :
+theorem densityCap_supp {f : ℝ → ℝ} (hf : Continuous f) :
     ∀ᵐ x ∂(densityCap hf : Measure ℝ), x ∈ Icc (-1 : ℝ) 1 := by
   exact (withDensity_absolutelyContinuous _ _).ae_le
     (ae_restrict_mem measurableSet_Icc)
@@ -224,7 +238,7 @@ private theorem integral_tails {g : ℝ → ℝ} (hg : Continuous g)
     (hg.integrableOn_Icc.mono_set Ioc_subset_Icc_self),
     integral_Ico_eq_integral_Ioc, intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hR]
 
-private theorem tail_readouts {f : ℝ → ℝ} (hf : Continuous f)
+theorem tail_readouts {f : ℝ → ℝ} (hf : Continuous f)
     (hn : ∀ x ∈ Icc (-1 : ℝ) 1, 0 ≤ f x)
     {L R : ℝ} (hL : -1 ≤ L) (hLR : L ≤ R) (hR : R ≤ 1) :
     let C := (densityCap hf : Measure ℝ)
@@ -246,7 +260,7 @@ private theorem tail_readouts {f : ℝ → ℝ} (hf : Continuous f)
     simp only [id_eq, mul_comm (a := f _)] at h
     exact h.trans (integral_tails (continuous_id.mul hf) hL hLR hR)
 
-private theorem tailMass_sub_primitive {f : ℝ → ℝ} (hf : Continuous f) (L R : ℝ) :
+theorem tailMass_sub_primitive {f : ℝ → ℝ} (hf : Continuous f) (L R : ℝ) :
     (∫ x in (-1 : ℝ)..L, f x) + (∫ x in R..(1 : ℝ), f x) =
       ((∫ x in (0 : ℝ)..(1 : ℝ), f x) - (∫ x in (0 : ℝ)..(-1 : ℝ), f x)) -
       ((∫ x in (0 : ℝ)..R, f x) - (∫ x in (0 : ℝ)..L, f x)) := by
@@ -256,24 +270,24 @@ private theorem tailMass_sub_primitive {f : ℝ → ℝ} (hf : Continuous f) (L 
     (hf.intervalIntegrable (μ := volume) 0 R) (hf.intervalIntegrable R 1)
   linarith
 
-private theorem quadratic_two_tail_curvature_continuous {f : ℝ → ℝ} (hf : Continuous f)
-    (hpos : ∀ x ∈ Icc (-1 : ℝ) 1, 0 < f x) {B b L R : ℝ}
-    (hL : -1 < L) (hLR : L < R) (hR : R < 1) (hcenter : L + R = -b)
+-- Only the upper cutoff needs positive density for the local two-tail curvature.
+theorem interiorCurvatureNonneg {f : ℝ → ℝ} (hf : Continuous f)
+    (hn : ∀ x, 0 ≤ f x) {B b L R : ℝ}
+    (hL : -1 < L) (hLR : L < R) (hR : R < 1) (hposR : 0 < f R) (hcenter : L + R = -b)
     (hB : ((densityCap hf : FiniteMeasure ℝ) : Measure ℝ).real (Ico (-1) L ∪ Ioc R 1) = B) :
     ∃ left right : ℝ → ℝ, left b = L ∧ right b = R ∧
+      ContinuousAt left b ∧ ContinuousAt right b ∧
       (∀ᶠ z in 𝓝 b, -1 < left z ∧ left z < right z ∧ right z < 1 ∧
         left z + right z = -z ∧
         ((densityCap hf : FiniteMeasure ℝ) : Measure ℝ).real
           (Ico (-1) (left z) ∪ Ioc (right z) 1) = B) ∧
       HasDerivAt (deriv (envelope (Icc (-1 : ℝ) 1) (fun t => -t^2) (densityCap hf) B))
         (B / 2 + (R - L) * f L * f R / (f L + f R)) b := by
-  have hposL := hpos L ⟨hL.le, hLR.le.trans hR.le⟩
-  have hposR := hpos R ⟨hL.le.trans hLR.le, hR.le⟩
   have hb : b = -(L+R) := by linarith
   obtain ⟨left, right, hl, hr, hcl, hcr, heqs, hmoment⟩ :=
-    movingTailMoment (B := B) hf hposL hposR hb
-  have hn (x) (hx : x ∈ Icc (-1 : ℝ) 1) : 0 ≤ f x := (hpos x hx).le
-  have hReadout := (tail_readouts hf hn hL.le hLR.le hR.le).1
+    movingTailMomentNonneg (B := B) hf (hn L) hposR hb
+  have hn' (x) (_ : x ∈ Icc (-1 : ℝ) 1) := hn x
+  have hReadout := (tail_readouts hf hn' hL.le hLR.le hR.le).1
   have hInL : ∀ᶠ z in 𝓝 b, -1 < left z := hcl (Ioi_mem_nhds (hl ▸ hL))
   have hInR : ∀ᶠ z in 𝓝 b, right z < 1 := hcr (Iio_mem_nhds (hr ▸ hR))
   have hInLR : ∀ᶠ z in 𝓝 b, left z < right z := by
@@ -286,13 +300,13 @@ private theorem quadratic_two_tail_curvature_continuous {f : ℝ → ℝ} (hf : 
       (densityCap hf : Measure ℝ).real (Ico (-1) (left z) ∪ Ioc (right z) 1) = B := by
     filter_upwards [hInL, hInLR, hInR, heqs] with z hzL hzLR hzR hEq
     refine ⟨hzL, hzLR, hzR, hEq.1, ?_⟩
-    rw [(tail_readouts hf hn hzL.le hzLR.le hzR.le).1, tailMass_sub_primitive hf,
+    rw [(tail_readouts hf hn' hzL.le hzLR.le hzR.le).1, tailMass_sub_primitive hf,
       hEq.2, ← tailMass_sub_primitive hf L R, ← hReadout, hB]
-  refine ⟨left, right, hl, hr, hlocal, hmoment.congr_of_eventuallyEq ?_⟩
+  refine ⟨left, right, hl, hr, hcl, hcr, hlocal, hmoment.congr_of_eventuallyEq ?_⟩
   filter_upwards [hlocal] with z hz
   have d := (derivativeAtTwoTails (densityCap_supp hf) hz.1 hz.2.1 hz.2.2.1
     hz.2.2.2.1 hz.2.2.2.2).deriv
-  rw [(tail_readouts hf hn hz.1.le hz.2.1.le hz.2.2.1.le).2] at d
+  rw [(tail_readouts hf hn' hz.1.le hz.2.1.le hz.2.2.1.le).2] at d
   rw [d]
   ring
 
@@ -320,7 +334,7 @@ theorem quadratic_two_tail_curvature {f : ℝ → ℝ}
     simp [clamp, min_eq_left hx.2, max_eq_right hx.1]
   let g : ℝ → ℝ := f ∘ clamp
   have hg : Continuous g := hf.comp_continuous (by dsimp [clamp]; fun_prop) hclamp
-  have hgp (x) (_ : x ∈ Icc (-1 : ℝ) 1) : 0 < g x := hpos (clamp x) (hclamp x)
+  have hgp (x : ℝ) : 0 < g x := hpos (clamp x) (hclamp x)
   have hgl : g L = f L := congrArg f (heq L ⟨hL.le, hLR.le.trans hR.le⟩)
   have hgr : g R = f R := congrArg f (heq R ⟨hL.le.trans hLR.le, hR.le⟩)
   have hcap : C = densityCap hg := by
@@ -332,6 +346,9 @@ theorem quadratic_two_tail_curvature {f : ℝ → ℝ}
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with x hx
     simp [g, heq x hx]
   subst C
-  simpa only [hgl, hgr] using quadratic_two_tail_curvature_continuous hg hgp hL hLR hR hcenter hB
+  obtain ⟨left, right, hl, hr, _, _, hlocal, hd⟩ :=
+    interiorCurvatureNonneg hg (fun x => (hgp x).le)
+      hL hLR hR (hgp R) hcenter hB
+  exact ⟨left, right, hl, hr, hlocal, by simpa only [hgl, hgr] using hd⟩
 
 end CostTransport.CutoffEnvelope

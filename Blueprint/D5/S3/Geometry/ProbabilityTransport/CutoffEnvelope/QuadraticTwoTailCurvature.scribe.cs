@@ -37,5 +37,36 @@ internal sealed class QuadraticTwoTailCurvatureDocument : IScribeDocumentDefinit
                     + "the entire cap mass cannot have this pair. "
                     + "For a unit budget and slope zero, the endpoints −1/2 and 1/2 give "
                     + "curvature 1 for density 1 and 31/32 for density 1+t/2."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("moving-tail-moment-nonnegative"),
+                DeclarationHandle.Create(Gid + ".movingTailMomentNonneg"),
+                H("A positive upper density suffices for the moving tail moment"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let f be continuous on ℝ, with f(L)≥0 and f(R)>0, and set b=−(L+R). "
+                    + "For any budget parameter B the endpoint functions are continuous at b, "
+                    + "take the values L and R there, and at nearby slopes z their sum is −z "
+                    + "and the integral between them stays fixed. The primitive has a local "
+                    + "inverse at R, and the sum map remains regular when f(L)=0. "
+                    + "Take the oriented interval integrals of t f(t) from −1 to the left "
+                    + "endpoint and from the right endpoint to 1. The derivative at b of "
+                    + "their sum plus Bz/2 is B/2 + (R−L)f(L)f(R)/(f(L)+f(R))."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("interior-curvature-nonnegative"),
+                DeclarationHandle.Create(Gid + ".interiorCurvatureNonneg"),
+                H("Local curvature allows a zero density at the lower cutoff"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let f be continuous and nonnegative on ℝ and let C be the cap with "
+                    + "Lebesgue density f on [−1,1]. Assume −1<L<R<1, f(R)>0, L+R=−b, "
+                    + "and take B to be the cap mass of the tails [−1,L) and (R,1]. "
+                    + "The nearby interior cutoff functions are continuous at b, agree "
+                    + "there with L and R, retain mass B and sum to the negative of the slope. "
+                    + "At b the envelope has second derivative "
+                    + "B/2 + (R−L)f(L)f(R)/(f(L)+f(R)), also when f(L)=0."))),
+                DescribeRole.Theorem))));
 }
