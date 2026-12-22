@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/CutoffEnvelope/QuadraticTwo
 
 *Commentary.*
 
-Let f be continuous on ℝ, with f(L)≥0 and f(R)>0, and set b=−(L+R). For any budget parameter B the endpoint functions are continuous at b, take the values L and R there, and at nearby slopes z their sum is −z and the integral between them stays fixed. The primitive has a local inverse at R, and the sum map remains regular when f(L)=0. The derivative at b of Bz/2 plus the two tail moments is B/2 + (R−L)f(L)f(R)/(f(L)+f(R)).
+Let f be continuous on ℝ, with f(L)≥0 and f(R)>0, and set b=−(L+R). For any budget parameter B the endpoint functions are continuous at b, take the values L and R there, and at nearby slopes z their sum is −z and the integral between them stays fixed. The primitive has a local inverse at R, and the sum map remains regular when f(L)=0. Take the oriented interval integrals of t f(t) from −1 to the left endpoint and from the right endpoint to 1. The derivative at b of their sum plus Bz/2 is B/2 + (R−L)f(L)f(R)/(f(L)+f(R)).
 
 **Theorem 1.3 (Local curvature allows a zero density at the lower cutoff).**
 

@@ -50,8 +50,9 @@ internal sealed class QuadraticTwoTailCurvatureDocument : IScribeDocumentDefinit
                     + "take the values L and R there, and at nearby slopes z their sum is −z "
                     + "and the integral between them stays fixed. The primitive has a local "
                     + "inverse at R, and the sum map remains regular when f(L)=0. "
-                    + "The derivative at b of Bz/2 plus the two tail moments is "
-                    + "B/2 + (R−L)f(L)f(R)/(f(L)+f(R))."))),
+                    + "Take the oriented interval integrals of t f(t) from −1 to the left "
+                    + "endpoint and from the right endpoint to 1. The derivative at b of "
+                    + "their sum plus Bz/2 is B/2 + (R−L)f(L)f(R)/(f(L)+f(R))."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("interior-curvature-nonnegative"),
