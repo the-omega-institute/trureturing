@@ -6,7 +6,6 @@
    utility: none
    digest: Full cutoff moment-defect intervals, one-sided envelope derivatives, and slope curvature. -/
 
-import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.Strong
 import D5.S3.Analytic.Convexity.Danskin
 import D5.S3.Geometry.ProbabilityTransport.JointCappedZeroMoments
@@ -389,46 +388,31 @@ private theorem moved_atom_gain {a z M b c x : ℝ} {F g : ℝ → ℝ}
   field_simp
   ring
 
-private noncomputable def concentratedAddition (n : FiniteMeasure ℝ) (x : ℝ) : FiniteMeasure ℝ :=
-  ⟨(n.mass : ℝ≥0∞) • Measure.dirac x, by
-    refine ⟨?_⟩
-    rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply_of_mem (mem_univ x), mul_one]
-    exact ENNReal.coe_lt_top⟩
-
-private theorem concentratedAddition_integral (n : FiniteMeasure ℝ) (x : ℝ) (f : ℝ → ℝ) :
-    (∫ t, f t ∂(concentratedAddition n x : Measure ℝ)) = (n.mass : ℝ) * f x := by
-  change (∫ t, f t ∂((n.mass : ℝ≥0∞) • Measure.dirac x)) = _
-  rw [integral_smul_measure, ENNReal.coe_toReal, integral_dirac, smul_eq_mul]
-
 private theorem concentratedAddition_feasible {K : Set ℝ} {C p n : FiniteMeasure ℝ}
     {B x : ℝ} (h : Feasible K C (2 * B) p n) (hx : x ∈ K) :
-    Feasible K C (2 * B) (concentratedAddition n x) n := by
-  have hm : (concentratedAddition n x).mass = n.mass := by
-    apply ENNReal.coe_injective
-    rw [FiniteMeasure.ennreal_mass]
-    change ((n.mass : ℝ≥0∞) • Measure.dirac x) univ = _
-    rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply_of_mem (mem_univ x), mul_one]
-  refine ⟨?_, h.2.1, hm, ?_⟩
-  · change ∀ᵐ t ∂((n.mass : ℝ≥0∞) • Measure.dirac x), t ∈ K
-    apply Measure.ae_smul_measure _ _
-    simpa [ae_dirac_eq] using hx
-  · rw [hm, ← h.2.2.1]
-    exact h.2.2.2
+    Feasible K C (2 * B) (atom (n.mass : ℝ) x) n := by
+  have hm := atom_mass (by positivity : 0 ≤ (n.mass : ℝ)) x
+  refine ⟨atom_supported hx _, h.2.1, by exact_mod_cast hm, ?_⟩
+  rw [hm, ← h.2.2.1]
+  exact h.2.2.2
 
 private theorem concentratedAddition_objective (F : ℝ → ℝ) (q : ℝ)
     (n : FiniteMeasure ℝ) (x : ℝ) :
-    objective F q (concentratedAddition n x) n =
+    objective F q (atom (n.mass : ℝ) x) n =
       (n.mass : ℝ) * (F x - q * x) - (∫ t, F t ∂(n : Measure ℝ)) +
         q * ∫ t : ℝ, t ∂(n : Measure ℝ) := by
   unfold objective readoutDifference momentDefect
-  rw [concentratedAddition_integral, concentratedAddition_integral]
+  have hm : 0 ≤ (n.mass : ℝ) := by positivity
+  have hi : (∫ t : ℝ, t ∂(atom (n.mass : ℝ) x : Measure ℝ)) = (n.mass : ℝ) * x :=
+    integral_atom (fun t : ℝ => t) hm x
+  rw [integral_atom F hm x, hi]
   ring
 
 private theorem objective_le_concentratedAddition {K : Set ℝ} (hK : IsCompact K)
     {F : ℝ → ℝ} (hF : ContinuousOn F K) {C p n : FiniteMeasure ℝ}
     {B b x : ℝ} (h : Feasible K C (2 * B) p n)
     (hmax : IsMaxOn (fun t => F t - b * t) K x) :
-    objective F b p n ≤ objective F b (concentratedAddition n x) n := by
+    objective F b p n ≤ objective F b (atom (n.mass : ℝ) x) n := by
   have hiF := supported_integrable hK hF p h.1
   have hit : Integrable (fun t : ℝ => t) (p : Measure ℝ) :=
     supported_integrable hK continuous_id.continuousOn p h.1
@@ -469,7 +453,7 @@ theorem envelope_strongConvexOn {a z M B : ℝ} {F g : ℝ → ℝ}
     obtain ⟨p, n, hpn, hbmax⟩ := (hgreat b).1
     obtain ⟨r, _hr, hpad, _hp, hn, hmoment, hread⟩ :=
       exists_common_padding isCompact_Icc hFc hC hpn (mass_le_budget_cap hpn) hmB hmC
-    have heq : objective F b (concentratedAddition (n + r) x) (n + r) = H b := by
+    have heq : objective F b (atom ((n + r).mass : ℝ) x) (n + r) = H b := by
       apply le_antisymm
       · exact (hgreat b).2 ⟨_, _, concentratedAddition_feasible hpad hx, rfl⟩
       · have hbpad : objective F b (p + r) (n + r) = H b := by
@@ -484,9 +468,9 @@ theorem envelope_strongConvexOn {a z M B : ℝ} {F g : ℝ → ℝ}
     let u := x - (c - b) / M
     have hu : u ∈ Icc a z := trial hM hx hy hbx hcy hbx' hcy' hcurvature
     have hgain := mul_le_mul_of_nonneg_left (moved_atom_gain hM hF hcurvature hx hbx' hu) hm
-    have hcompare : objective F c (concentratedAddition N u) N ≤ H c :=
+    have hcompare : objective F c (atom (N.mass : ℝ) u) N ≤ H c :=
       (hgreat c).2 ⟨_, _, concentratedAddition_feasible hpad hu, rfl⟩
-    change objective F b (concentratedAddition N x) N = H b at heq
+    change objective F b (atom (N.mass : ℝ) x) N = H b at heq
     have hNm : (N.mass : ℝ) = m := hn
     rw [concentratedAddition_objective, hNm] at heq hcompare
     change m * (F x - b * x - x * (c - b) + (c - b)^2 / (2 * M)) ≤
