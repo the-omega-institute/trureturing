@@ -1,7 +1,6 @@
 import D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.QuadraticUniform
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
-import Batteries.Tactic.OpenPrivate
 
 /-! Source-bound audit of the absolute-slope readout in the two-tail branch. -/
 
@@ -12,8 +11,6 @@ open _root_.Reg.Support.SingleDependentReadout (signature sensitivity)
 open _root_.CostTransport.CutoffEnvelope
 open LeanInformationAudit MeasureTheory Set
 open scoped NNReal
-
-open private uniformCap from D5.S3.Geometry.ProbabilityTransport.CutoffEnvelope.QuadraticUniform
 
 set_option autoImplicit false
 

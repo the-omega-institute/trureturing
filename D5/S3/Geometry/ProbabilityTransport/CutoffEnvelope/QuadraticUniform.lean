@@ -95,7 +95,8 @@ open scoped NNReal
 
 private abbrev K : Set ℝ := Icc (-1 : ℝ) 1
 
-private noncomputable def uniformCap (κ : ℝ≥0) : FiniteMeasure ℝ :=
+/-- Lebesgue measure on the quadratic carrier, scaled by the capacity density. -/
+noncomputable def uniformCap (κ : ℝ≥0) : FiniteMeasure ℝ :=
   ⟨(κ : ℝ≥0∞) • volume.restrict K, by
     constructor
     rw [Measure.smul_apply, smul_eq_mul, Measure.restrict_apply_univ, Real.volume_Icc]
