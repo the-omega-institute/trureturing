@@ -135,10 +135,10 @@ internal sealed class DataProcessingEqualityDocument : IScribeDocumentDefinition
                     "Each minimum is nonnegative, so the sum vanishes exactly when every minimum is zero. " +
                     "For nonnegative masses this is equivalent to aⱼ = 0 or bⱼ = 0 in every bin.")),
                 Paragraph(Text(
-                    "ElonSG's original PR credits §39.13 of The Geometry of Quantum Computation as the " +
+                    "ElonSG credits §39.13 of The Geometry of Quantum Computation as the " +
                     "motivation for this finite pointer model. The specialized theorem and its Reg " +
                     "registration are cited as historical source evidence. " +
-                    "[Original PR #42441 at its source commit](https://github.com/the-omega-institute/trureturing/pull/42441/commits/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332) · " +
+                    "[Original source commit](https://github.com/the-omega-institute/trureturing/commit/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332) · " +
                     "[Original Lean](https://github.com/the-omega-institute/trureturing/blob/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332/D5/S3/Quantum/Measurement/Interferometry/StressLabelledRamsey.lean) · " +
                     "[Original Reg](https://github.com/the-omega-institute/trureturing/blob/a8d636ef06c1828fb4ac2f63ee3bb78a89cbc332/Reg/D5/S3/Quantum/Measurement/Interferometry/StressLabelledRamsey.lean) · " +
                     "[Book §39.13](https://github.com/the-omega-institute/trureturing-books/blob/a33b756fbfea0038c3cd5ea5f2471c4a0f02d23e/books/quantum-geometry/en/ch39-s43-world-operator-complementarity-and-quantum-gravity-closure.md#L1)")),
@@ -157,7 +157,7 @@ internal sealed class DataProcessingEqualityDocument : IScribeDocumentDefinition
                     "source registration records continuation as `.unknown`. The machine-checked " +
                     "theorem on this page is the general channel equality above.")),
                 Paragraph(Text(
-                    "The original PR also cites a separate six-dimensional qubit–pointer matrix replay. " +
+                    "A historical report covers a separate six-dimensional qubit–pointer matrix replay. " +
                     "It reports exact rational Born probabilities for three visibilities and three rotation " +
                     "angles, with identical kinetic marginals. At (cos θ, sin θ) = (3/5, 4/5) and " +
                     "z = 1, z′ = 0, the unlabelled, labelled and corrected variations are 9/50, 8/25 " +
@@ -165,5 +165,5 @@ internal sealed class DataProcessingEqualityDocument : IScribeDocumentDefinition
                     "The calculation uses pointer kinetic energy as a parity-even stress component. " +
                     "Connecting it to a spacetime measurement requires a gravitational model. " +
                     "[Matrix replay report](https://github.com/the-omega-institute/trureturing-experiments/blob/46187e46f285bb6701515786aef66721f5afab7d/experiments/quantum-geometry/compact-ward-density/stress-labelled-ramsey.md) · " +
-                    "[Experiments PR #2448](https://github.com/the-omega-institute/trureturing-experiments/pull/2448)")))))));
+                    "[Matrix replay Python source](https://github.com/the-omega-institute/trureturing-experiments/blob/46187e46f285bb6701515786aef66721f5afab7d/experiments/quantum-geometry/compact-ward-density/ch39-stress-labelled-ramsey.py)")))))));
 }
