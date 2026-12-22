@@ -159,11 +159,8 @@ jobs:
           test -x "$checker"
           printf 'TRUTH_RELEASE_NATIVE_CLOSURE=%s\n' "$checker" >> "$GITHUB_ENV"
           printf 'TRUTH_RELEASE_NATIVE_ASSEMBLER=%s\n' "$checker" >> "$GITHUB_ENV"
-      - name: Install the tools pinned by the source
-        if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') != ''
-        run: make install-tools
       - name: Prepare the source-selected report inventory and codec
-        if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') == ''
+        if: steps.reports.outputs.existing == ''
         run: |
           set -euo pipefail
           runtime_pin="$GITHUB_WORKSPACE/truth-workflow/Meta/scoped-report-workspace"
@@ -299,7 +296,6 @@ jobs:
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
-            /.github/scripts/install-tools.py
             /global.json
           persist-credentials: false
       - name: Check for a completed Truth release before retrying publication

@@ -64,31 +64,7 @@
     "minimum_available_percent": 5,
     "maintenance_lock": "worktree-maintenance/lock",
     "initialization_locks": "worktree-initialization",
-    "preparation": [
-      {
-        "program": "python3",
-        "args": [
-          "-I",
-          "-B",
-          ".github/scripts/install-tools.py",
-          "--cache-from",
-          "{source}"
-        ],
-        "timeout_seconds": 300,
-        "on_resume": true,
-        "when_file": "Meta/tools-release.json"
-      },
-      {
-        "program": "dotnet",
-        "args": [
-          "restore",
-          "tools/StrataLint.sln",
-          "--locked-mode"
-        ],
-        "timeout_seconds": 1800,
-        "when_file": "Meta/tools-release.json"
-      }
-    ],
+    "preparation": [],
     "notification": {
       "program": "make",
       "args": [
