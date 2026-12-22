@@ -20,7 +20,6 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -49,24 +48,12 @@ structure AffineQuadric (V : Type*) [AddCommGroup V] [Module ℝ V] where
   linear : V →ₗ[ℝ] ℝ
   constant : ℝ
 
-/-- Represent a Mathlib quadratic form by its associated symmetric bilinear form. -/
-def AffineQuadric.ofQuadraticForm (Q : QuadraticForm ℝ V) (L : V →ₗ[ℝ] ℝ)
-    (c : ℝ) : AffineQuadric V :=
-  letI : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
-  ⟨QuadraticMap.associated Q, Q.associated_isSymm ℝ, L, c⟩
-
 /-- Homogeneous quadratic part. -/
 def AffineQuadric.quad (f : AffineQuadric V) (u : V) : ℝ := f.bilin u u
 
 /-- Value of the affine quadratic equation. -/
 def AffineQuadric.eval (f : AffineQuadric V) (x : V) : ℝ :=
   f.quad x + f.linear x + f.constant
-
-@[simp] theorem AffineQuadric.ofQuadraticForm_quad (Q : QuadraticForm ℝ V)
-    (L : V →ₗ[ℝ] ℝ) (c : ℝ) (u : V) :
-    (AffineQuadric.ofQuadraticForm Q L c).quad u = Q u := by
-  letI : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
-  exact QuadraticMap.associated_eq_self_apply ℝ Q u
 
 /-- Linear term in coordinates based at the anchor. -/
 def AffineQuadric.normal (f : AffineQuadric V) (a : V) : V →ₗ[ℝ] ℝ :=
@@ -398,7 +385,7 @@ private theorem hasStrictFDerivAt_quad (f : AffineQuadric E) (a : E) :
   ring
 
 /-- The translated linear term is the actual Fréchet derivative of the equation. -/
-theorem AffineQuadric.hasStrictFDerivAt_eval (f : AffineQuadric E) (a : E) :
+private theorem AffineQuadric.hasStrictFDerivAt_eval (f : AffineQuadric E) (a : E) :
     HasStrictFDerivAt f.eval (f.normal a).toContinuousLinearMap a := by
   exact ((hasStrictFDerivAt_quad f a).add
     f.linear.toContinuousLinearMap.hasStrictFDerivAt).add_const f.constant
@@ -621,7 +608,7 @@ private theorem eventually_attains_near_arc (f g : AffineQuadric E) {k : ℝ} (h
 
 /-- The unrestricted variable-anchor strict secant-ratio locus has nonempty interior
 for positive definite nonproportional quadratics with a transverse common zero. -/
-theorem interior_nonempty (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
+private theorem interior_nonempty (f g : AffineQuadric E) {k : ℝ} (hk : 0 < k)
     (hdim : Module.finrank ℝ E = 3)
     (hf : ∀ u ≠ 0, 0 < f.quad u) (hg : ∀ u ≠ 0, 0 < g.quad u)
     (hn : ¬ ∃ c > 0, ∀ u, g.quad u = c * f.quad u)
