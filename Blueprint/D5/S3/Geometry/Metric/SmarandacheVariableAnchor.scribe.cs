@@ -41,8 +41,9 @@ internal sealed class SmarandacheVariableAnchorDocument : IScribeDocumentDefinit
                 + "point differs from A and retains the nonzero factor in its displacement."),
             Result("anchor-derivative", "hasStrictDerivAt_residual", "Derivative along a moving anchor",
                 DescribeRole.Lemma,
-                "Fix X and write d = X − A(0), h = A′(0), Nᵢ = Dfᵢ(A(0)), and "
-                + "Qᵢ(d) = Bᵢ(d,d) with Bᵢ symmetric bilinear. If N₁(h) = N₂(h) = 0, "
+                "Fix X, write d = X − A(0), assume the arc A is strictly differentiable at zero "
+                + "with derivative h, and write Nᵢ = Dfᵢ(A(0)) and Qᵢ(d) = Bᵢ(d,d) with Bᵢ "
+                + "symmetric bilinear. If N₁(h) = N₂(h) = 0, "
                 + "Q₁(d)Q₂(d) ≠ 0 and the residual vanishes at t = 0, its strict derivative "
                 + "for the moving displacement X − A(t) is "
                 + "−2k (N₂(d)Q₁(d) − N₁(d)Q₂(d)) (B₁(h,d)Q₂(d) − B₂(h,d)Q₁(d)) "
