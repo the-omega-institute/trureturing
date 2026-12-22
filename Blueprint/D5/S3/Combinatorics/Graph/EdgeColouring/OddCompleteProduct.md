@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/EdgeColouring/OddCompleteProduct.avd_
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/EdgeColouring/OddCompleteProduct.avd_odd_complete_product_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kamat-kola-2026-odd-complete-direct-product` (proved) by `D5/S3/Combinatorics/Graph/EdgeColouring/OddCompleteProduct.avd_odd_complete_product_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kamat-kola-2026-odd-complete-direct-product","declaration_gid":"D5/S3/Combinatorics/Graph/EdgeColouring/OddCompleteProduct.avd_odd_complete_product_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Vandita Narayan Kamat, Srinivasa Rao Kola (2026). *A Note on Adjacent Vertex Distinguishing Total Colorings of Direct and Skew Products of Graphs*. DOI: [10.48550/arXiv.2612.35150](https://doi.org/10.48550/arXiv.2612.35150). URL: <https://arxiv.org/abs/2612.35150v1>.
