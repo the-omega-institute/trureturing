@@ -33,8 +33,9 @@ internal sealed class QuadraticCutoffComplementaryCurvatureDocument : IScribeDoc
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "The cap density f is continuous and nonnegative. Let C be its measure, "
-                        + "B = C((0,1]), and M the first moment on (0,1]. Let H be the envelope for −x² "
+                        "The cap density f is continuous and nonnegative. Let C have density f with respect "
+                        + "to Lebesgue measure restricted to [−1,1]. Write B = C((0,1]) and M for the "
+                        + "first moment on (0,1]. Let H be the envelope for −x² "
                         + "on [−1,1] with budget B and set Q(b) = H(1) + M(b−1) + (B/4)(b²−1). "
                         + "Both incoming primitives divided by distance squared tend to 1/2 as distance decreases to zero.")),
                     Paragraph(Text(
@@ -51,8 +52,9 @@ internal sealed class QuadraticCutoffComplementaryCurvatureDocument : IScribeDoc
                     Paragraph(Text(
                         "The inverse charts prescribe the same mass s²/8, so the two reciprocal densities sum to 4/s "
                         + "by p′(s)+q′(s) = 1. The curvature reads this sum and the gap R−L. "
-                        + "The first-moment difference divided by the transferred mass tends to one because both "
-                        + "moving intervals shrink to the endpoints −1 and zero. Integrating the resulting slope "
-                        + "difference at the contact with Q gives the cubic coefficient."))),
+                        + "The derivative of H(1−s)−Q(1−s) with respect to s is the upper transferred first "
+                        + "moment minus the lower one. Their difference divided by the transferred mass tends "
+                        + "to one because the two intervals shrink to zero and −1. The common value at s = 0 "
+                        + "and the slope rate give the cubic coefficient."))),
                 DescribeRole.Theorem))));
 }
