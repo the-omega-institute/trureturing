@@ -40,3 +40,4 @@ Assume the strict pair-count inequalities on the connected decodings of the thre
 - Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/ScoreTransfer](Coverage/ScoreTransfer.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/ProblemThree](ProblemThree.md)
 - Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6](Scores/MostafaOrbitScoresK6.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full](Scores/Orbit5Full.md)
