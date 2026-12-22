@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.FinalCore
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit3Full
-import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit5Full
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaOrbitScoresK6
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.FourCorePrefix
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFour.Suffix.Orbit4Completion600To1815
@@ -39,8 +38,8 @@ theorem mostafa_problem_3 :
             bound ≤ gamma d b ∧
             (gamma d b = bound ↔ Nonempty (G ≃g D)) ∧
             ((∃ v, G.degree v = 1) → bound < gamma d b) :=
-  mostafa_problem_3_of_four_scores mostafaThreeCoreScores
-    (mostafaFourCoreOrderedScores mostafaFourCoreTailScores) mostafaFiveCoreScores
-    mostafaSixCoreOrderedScores
+  MostafaProblem3.mostafa_problem_3
+    (coverCheck_of_three_scores mostafaThreeCoreScores
+      (mostafaFourCoreOrderedScores mostafaFourCoreTailScores) mostafaSixCoreOrderedScores)
 
 end MostafaFinal

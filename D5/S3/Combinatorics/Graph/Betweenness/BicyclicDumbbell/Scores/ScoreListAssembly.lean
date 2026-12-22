@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/ScoreListAssembly
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/MostafaOrbitScoresK6
+   mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none

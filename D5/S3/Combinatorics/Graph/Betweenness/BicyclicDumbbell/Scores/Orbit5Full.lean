@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
-   digest: Establish every strict score obligation for the 5-core orbit list. -/
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full.claim; result=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full.result; claim=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/Orbit5Full.claim
+   digest: Refute the existence of a five-core residual candidate violating the strict score inequality. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Orbits.ExplicitOrbit5
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.CoreFive.Orbit5At0N2
@@ -25,6 +25,11 @@ namespace Orbit5Full
 
 set_option maxRecDepth 40000
 set_option maxHeartbeats 0
+
+/-- A residual five-core candidate violates the strict score inequality. -/
+def claim : Prop :=
+  ∃ c : Code 5 6, Candidate c ∧ c ∈ residualCoreCover 5 ∧
+    ¬ (4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c)
 
 private theorem fiveCoreScores :
     MostafaFinal.ScoresOn 5 explicitOrbitKeys5 :=
@@ -64,6 +69,12 @@ private theorem fiveCoreScores :
       mostafaReplayOrbit5At122N16⟩,
       mostafaReplayOrbit5At138N12⟩)
 
-macro "mostafaFiveCoreScores" : term => `(fiveCoreScores)
+/-- Refute the obstruction by replaying all 150 ordered rows and transporting their scores. -/
+theorem result : ¬ claim := by
+  rintro ⟨c, hc, hm, hbad⟩
+  obtain ⟨r, hr, hrc, ⟨e⟩⟩ := candidate_has_orbitCover hc hm
+  have hkeys : orbitKeys 5 = explicitOrbitKeys5 := by decide +kernel
+  rw [orbitCover, hkeys] at hr
+  exact hbad (strict_of_iso hrc e (fiveCoreScores r hr hrc.1))
 
 end Orbit5Full

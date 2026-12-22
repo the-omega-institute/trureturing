@@ -12,6 +12,7 @@ import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Coverage.Orbits.Mo
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.ProblemThree
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaK4ExportAxis
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.MostafaOrbitScoresK6
+import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scores.Orbit5Full
 
 open SimpleGraph MostafaSubdivision MostafaLeaf MostafaLeafless
 open MostafaPerfectReversal MostafaSpearmanGraph MostafaK4Gap MostafaOrbitScores
@@ -49,10 +50,11 @@ theorem strict_residual5_of_scores (h5 : ScoresOn 5 explicitOrbitKeys5)
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 0 in
-theorem coverCheck_of_four_scores
+private theorem coverCheck_of_residual_scores
     (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
     (h4 : ScoresOn 4 exportedKeys4)
-    (h5 : ScoresOn 5 explicitOrbitKeys5)
+    (h5 : ∀ r : Code 5 6, Candidate r → r ∈ residualCoreCover 5 →
+      4 * codeD r < (Fintype.card r.Vertex - 6) * codeC r)
     (h6 : ScoresOn 6 exportedKeys6) :
     coverCheck = true := by
   apply coverCheck_iff.mpr
@@ -81,7 +83,7 @@ theorem coverCheck_of_four_scores
       rw [← heq] at hp
       exact (List.mergeSort_perm exportedKeys4 keyLE).symm.trans hp
     exact strict_residual4_of_scores r hm hrc.1 ((scoresOn_perm hperm).mp h4)
-  · exact strict_residual5_of_scores h5 r hrc hm
+  · exact h5 r hrc hm
   · have hperm : exportedKeys6.Perm packedInputKeys6 := by
       let keyLE (a b : List Nat) : Bool := !(b.lex a)
       have heq : exportedKeys6.mergeSort keyLE = packedInputKeys6.mergeSort keyLE := by
@@ -92,6 +94,25 @@ theorem coverCheck_of_four_scores
       rw [← heq] at hp
       exact (List.mergeSort_perm exportedKeys6 keyLE).symm.trans hp
     exact strict_residual6_of_scores r hm hrc.1 ((scoresOn_perm hperm).mp h6)
+
+theorem coverCheck_of_four_scores
+    (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
+    (h4 : ScoresOn 4 exportedKeys4)
+    (h5 : ScoresOn 5 explicitOrbitKeys5)
+    (h6 : ScoresOn 6 exportedKeys6) :
+    coverCheck = true :=
+  coverCheck_of_residual_scores h3 h4 (strict_residual5_of_scores h5) h6
+
+/-- The frozen five-core refutation discharges the residual branch of the cover check. -/
+theorem coverCheck_of_three_scores
+    (h3 : ScoresOn 3 explicitOrbitKeys3.tail)
+    (h4 : ScoresOn 4 exportedKeys4)
+    (h6 : ScoresOn 6 exportedKeys6) :
+    coverCheck = true := by
+  refine coverCheck_of_residual_scores h3 h4 ?_ h6
+  intro r hrc hm
+  by_contra hbad
+  exact _root_.Orbit5Full.result ⟨r, hrc, hm, hbad⟩
 
 /-- Full endpoint, conditional only on the four explicit representative score lists. -/
 theorem mostafa_problem_3_of_four_scores
