@@ -54,6 +54,12 @@ internal sealed class OddDirectProductFactorsDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("All base labels give one factor. Each residual factor has its own row cycle " +
                     "and residual label. The edge indexing determines exactly one of these labels for every edge."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("base-neighbors"), DeclarationHandle.Create(Owner + "base_existsUnique_neighbor"),
+                H("One base neighbor in each other row"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The unique oriented transition between two rows gives a " +
+                    "column translation from the source row to the target row and its inverse in the other direction."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("lap-vertices"), DeclarationHandle.Create(Owner + "lapVertices_apply"),
                 H("Column displacement and lap order"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

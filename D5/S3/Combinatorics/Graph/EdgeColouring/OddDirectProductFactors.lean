@@ -275,6 +275,59 @@ theorem edge_existsUnique_factor (ho : Odd n) (w : ColumnPermutation.Witness n)
   have hab : b = a := edge_injective ho w (Subtype.ext (he.trans (congrArg Subtype.val ha).symm))
   exact hb.symm.trans (congrArg EdgeIndex.factor hab)
 
+private theorem base_adj_iff (ho : Odd n) (w : ColumnPermutation.Witness n)
+    (i : Fin r) (p : Position r) (a b : ZMod n) :
+    (factorGraph ho w none).Adj (row i p, a) (row i (p + 1), b) ↔ b = a + baseShift p := by
+  change s((row i p, a), (row i (p + 1), b)) ∈ (factorGraph ho w none).edgeSet ↔ _
+  rw [factorGraph_mem_iff]
+  constructor
+  · rintro ⟨⟨⟨j, q⟩, d, c⟩, hf, he⟩
+    have hd : d = none := by
+      cases d with
+      | none => rfl
+      | some d =>
+        change some (j, d) = none at hf
+        cases hf
+    subst d
+    have hrows := congrArg (Sym2.map Prod.fst) he
+    change s(row j q, row j (q + 1)) = s(row i p, row i (p + 1)) at hrows
+    have h : (j, q) = (i, p) := rowTransition_bijective.injective
+      (Subtype.ext (by simpa only [rowTransition, rowEdge_rotated] using hrows))
+    obtain ⟨hj, hq⟩ := Prod.mk.inj h
+    subst j
+    subst q
+    rcases Sym2.eq_iff.mp he with ⟨h₁, h₂⟩ | ⟨h₁, _⟩
+    · have hc : c = a := congrArg Prod.snd h₁
+      subst c
+      have hb : a + (offsets ho w p none).val = b := congrArg Prod.snd h₂
+      simpa only [offsets_base] using hb.symm
+    · exact (row_next_ne i p (congrArg Prod.fst h₁)).elim
+  · rintro rfl
+    refine ⟨((i, p), none, a), rfl, Sym2.eq_iff.mpr (Or.inl ⟨rfl, Prod.ext rfl ?_⟩)⟩
+    change a + (offsets ho w p none).val = a + baseShift p
+    rw [offsets_base]
+
+/-- At every product vertex, the base graph has precisely one neighbor in each other row. -/
+theorem base_existsUnique_neighbor (ho : Odd n) (w : ColumnPermutation.Witness n)
+    (x : Vertex r n) (y : Row r) (hxy : x.1 ≠ y) :
+    ∃! c : ZMod n, (factorGraph ho w none).Adj x (y, c) := by
+  let re : (⊤ : SimpleGraph (Row r)).edgeSet := ⟨s(x.1, y), (top_adj _ _).mpr hxy⟩
+  obtain ⟨⟨i, p⟩, ht⟩ := rowTransition_bijective.surjective re
+  have h := congrArg Subtype.val ht
+  change (Walecki.rowEdge i (p + Walecki.selectedPosition r)).val = s(x.1, y) at h
+  rw [rowEdge_rotated] at h
+  rcases Sym2.eq_iff.mp h with ⟨hx, hy⟩ | ⟨hy, hx⟩
+  · have ha : ∀ c, (factorGraph ho w none).Adj x (y, c) ↔ c = x.2 + baseShift p := by
+      simpa only [hx, hy, Prod.eta] using base_adj_iff ho w i p x.2
+    exact ⟨_, (ha _).mpr rfl, fun c hc => (ha c).mp hc⟩
+  · have ha : ∀ c, (factorGraph ho w none).Adj x (y, c) ↔ x.2 = c + baseShift p := by
+      intro c
+      rw [(factorGraph ho w none).adj_comm x (y, c)]
+      simpa only [hx, hy, Prod.eta] using base_adj_iff ho w i p c x.2
+    refine ⟨x.2 - baseShift p, (ha _).mpr (sub_add_cancel _ _).symm, ?_⟩
+    intro c hc
+    exact eq_sub_of_add_eq ((ha c).mp hc).symm
+
 /-- The column displacement after one complete traversal of the rotated row cycle. -/
 def displacement (w : ColumnPermutation.Witness n) (d : ColumnPermutation.Offset n) : ZMod n :=
   (w.perm d).val - d.val
