@@ -174,7 +174,7 @@ private theorem moment_displacement_of_common {K : Set ℝ} (hK : IsCompact K) (
   constructor <;> linarith
 
 /-- Apply the partition repair using any measurable version of the deficit on the carrier. -/
-private theorem exists_cutoff_repair {K : Set ℝ} (hK : IsCompact K) (hne : K.Nonempty)
+theorem exists_cutoff_repair {K : Set ℝ} (hK : IsCompact K) (hne : K.Nonempty)
     {d : ℝ → ℝ} (hd : ContinuousOn d K) (C N : Measure ℝ) [IsFiniteMeasure C]
     (suppC : ∀ᵐ x ∂C, x ∈ K) (hNC : N ≤ C) {τ m : ℝ}
     (hm : N.real univ = m) (hlo : C.real {x | τ < d x} ≤ m)
@@ -326,7 +326,7 @@ private theorem near_contact_modulus {K : Set ℝ} (hK : IsCompact K) {d : ℝ �
   change l - sSup V ≤ x ∧ x ≤ u + sSup V
   constructor <;> linarith [hsup x hx hn]
 
-private theorem distance_interval_of_bounds {x l u r : ℝ} (hlu : l ≤ u)
+theorem distance_interval_of_bounds {x l u r : ℝ} (hlu : l ≤ u)
     (hl : l - r ≤ x) (hu : x ≤ u + r) (hr : 0 ≤ r) :
     Metric.infDist x (Icc l u) ≤ r := by
   by_cases hlo : x < l
