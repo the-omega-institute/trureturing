@@ -9,7 +9,22 @@ internal sealed class JointCappedCompactDualDocument : IScribeDocumentDefinition
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Compact capped readout loss equals the infimum of its affine bounds.",
         H("Compact affine duality for capped readout loss"),
-        Blocks(Describe.Lean(
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("feasible-image-compact"),
+                DeclarationHandle.Create(Gid + ".feasible_image_compact"),
+                H("The compact feasible image"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Fix a compact real carrier, a continuous readout on it, a finite cap carried by it, "
+                    + "and a real budget. The ordered pairs of the first-moment difference and "
+                    + "readout difference of feasible measure pairs form a compact convex set. "
+                    + "A negative budget gives the empty set. For a nonnegative budget, the unused cap "
+                    + "converts domination into a closed measure equality. Bounded continuous extensions "
+                    + "of the coordinate and readout supply the projection."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
             DescribeId.Create("exists-primal-compact-affine-dual"),
             DeclarationHandle.Create(Gid + ".exists_primal_compact_affine_dual"),
             H("The capped maximum and its affine bounds"),

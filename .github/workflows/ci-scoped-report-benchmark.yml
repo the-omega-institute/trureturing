@@ -41,14 +41,14 @@ jobs:
       SCOPE: ${{ matrix.scope }}
       REPEAT: ${{ matrix.repeat }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-cache-profile
           sparse-checkout-cone-mode: false
           sparse-checkout: /Meta/benchmark-lake-seed/mise.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-cache-profile/Meta/benchmark-lake-seed
@@ -61,7 +61,7 @@ jobs:
           binary=$(mise -C "$dir" which trureturing-compiler-publication)
           echo "BENCHMARK_LAKE_SEED=$binary" >> "$GITHUB_ENV"
           mv benchmark-cache-profile "$RUNNER_TEMP/benchmark-cache-profile"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -92,14 +92,14 @@ jobs:
             Meta/benchmark-reference-seed/mise.toml
             .config/mise/conf.d/reg-interface.toml
             .config/mise/conf.d/reg-workspace.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-controller/Meta/local-ci-paths
           install_args: http:chrono-ci
           env: false
           cache: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-controller/Meta/publication-dependency-cache
@@ -143,7 +143,7 @@ jobs:
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
           fi
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
@@ -169,12 +169,12 @@ jobs:
           # The historical tools predate the benchmark. Keep their original measurement driver.
           protocol=a7985b1df1fda32edec2877343d7bd0494961163
           "$binary" retain-inputs "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$REQUESTED_SHA" "$RUNNER_TEMP/bench" "$protocol" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Capture the historical changes for benchmark planning
@@ -261,6 +261,7 @@ jobs:
             mise -q -C "$control/Meta/$1" which "$3" --tool "$2"
           }
           round=$(resolve benchmark-round http:trureturing-benchmark-round trureturing-benchmark-round)
+          echo "HISTORICAL_ROUND=$round" >> "$GITHUB_ENV"
           consumers=$(resolve benchmark-consumers http:trureturing-benchmark-consumers trureturing-benchmark-consumers)
           restore=$(resolve benchmark-report-restore http:trureturing-compiler-cache trureturing-reference-seed)
           workspace=$(resolve scoped-report-workspace http:trureturing-compiled-judge-runtime trureturing-compiled-judge-runtime)
@@ -303,7 +304,8 @@ jobs:
       - name: Shut down candidate .NET build servers and record elapsed time
         run: |
           "$BENCHMARK_SDK_SHUTDOWN" shutdown-build-servers candidate
-      - name: Fetch the selected measurement protocol for the historical tools
+      - name: Fetch the historical Git inputs for a retained tools lock
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-tools
@@ -312,11 +314,9 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /tools/benchmarks/scoped_report.py
-            /tools/benchmarks/request_cgroup.py
-            /tools/benchmarks/cgroup_launch.c
-            ${{ inputs.candidate_sha != '' && '/tools/lean-inspector/' || '' }}
-      - name: Retain the pinned historical protocol outside the measured checkout
+            /tools/lean-inspector/
+      - name: Retain the pinned Git inputs outside the measured checkout
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
         run: mv benchmark-historical-protocol "$RUNNER_TEMP/benchmark-historical-protocol"
       - name: Plan the reviewed comparison with the published Scribe
         if: inputs.candidate_sha != ''
@@ -350,7 +350,7 @@ jobs:
         run: |
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
             "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" reviewed
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         if: steps.keys.outputs.elan_key != ''
         with:
           path: ~/.elan
@@ -387,7 +387,7 @@ jobs:
           MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml mise -C "$config" install http:trureturing-reg-workspace
       - name: Start measuring compiler preparation
         run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         id: dependency
         if: steps.keys.outputs.dependency_key != ''
         with:
@@ -460,7 +460,7 @@ jobs:
               "$seed" seed-workspace "$PWD" "$area" "$SCOPE" "$workspace" "$inspector" "$control"
             )
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: first-archive
         with:
           path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
@@ -468,7 +468,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: second-archive
         with:
           path: ${{ runner.temp }}/bench/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
@@ -491,6 +491,7 @@ jobs:
           test -f "$scribe" && test -x "$admission"
           {
             echo "BENCH_REVIEWED_ROUND=$round"
+            echo "HISTORICAL_ROUND=$round"
             echo "BENCH_ROUND_CONSUMERS=$consumers"
             echo "BENCH_ROUND_RESTORE=$restore"
             echo "BENCH_ROUND_DOTNET=$(command -v dotnet)"
@@ -546,13 +547,17 @@ jobs:
       - name: Install the original published tools on the same runner
         env:
           HISTORICAL_PROTOCOL: ${{ steps.candidate_inputs.outputs.historical_protocol }}
+          CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
         run: |
-          protocol="$RUNNER_TEMP/benchmark-historical-protocol"
-          test "$(git -C "$protocol" rev-parse HEAD)" = "$HISTORICAL_PROTOCOL"
-          cp "$protocol/tools/benchmarks/scoped_report.py" "$RUNNER_TEMP/scoped_report.py"
-          if [[ -n "${BENCHMARK_RESOURCE_SERVICE:-}" ]]; then
-            cp "$protocol"/tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
+          if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
+            protocol="$RUNNER_TEMP/benchmark-historical-protocol"
+            test "$(git -C "$protocol" rev-parse HEAD)" = "$HISTORICAL_PROTOCOL"
+            driver=$(git -C "$protocol" rev-parse HEAD:tools/benchmarks/scoped_report.py)
+          else
+            test "$HISTORICAL_PROTOCOL" = a7985b1df1fda32edec2877343d7bd0494961163
+            driver=3373e894cdaeb3e07213614ffdd695dcd764bb02
           fi
+          echo "HISTORICAL_REVISION=$driver" >> "$GITHUB_ENV"
           git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
           if [[ -s "$RUNNER_TEMP/bench/producer-paths" ]]; then
             git --literal-pathspecs restore --source=HEAD --staged --worktree --pathspec-from-file="$RUNNER_TEMP/bench/producer-paths"
@@ -567,7 +572,7 @@ jobs:
           echo "STRATALINT_LEAN_PRODUCER_DLL=$STRATALINT_LEAN_PRODUCER_DLL" >> "$GITHUB_ENV"
           "$BENCHMARK_SDK_SHUTDOWN" shutdown-build-servers historical
           mkdir "$RUNNER_TEMP/historical"
-          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+          "$HISTORICAL_ROUND" historical-plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
           for manifest in changed roots documents targets; do
             cmp "$RUNNER_TEMP/bench/$manifest" "$RUNNER_TEMP/historical/$manifest"
           done
@@ -576,8 +581,8 @@ jobs:
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-start"
           make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/historical/targets")"
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
-          python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
-      - uses: actions/upload-artifact@v6
+          "$HISTORICAL_ROUND" historical-seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+      - uses: actions/upload-artifact@v7
         id: old-first-archive
         with:
           path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'partial' || 'remote' }}/
@@ -585,7 +590,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: old-second-archive
         with:
           path: ${{ runner.temp }}/historical/${{ matrix.repeat == 2 && 'remote' || 'partial' }}/
@@ -603,11 +608,11 @@ jobs:
         run: |
           evidence="$RUNNER_TEMP/results"
           if [[ -z "$REQUESTED_SHA" ]]; then evidence="$RUNNER_TEMP/original-results"; fi
-          args=(round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$evidence")
+          args=(historical-round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$evidence" --protocol "$HISTORICAL_REVISION")
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            "$BENCHMARK_RESOURCE_SERVICE" service measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+            "$BENCHMARK_RESOURCE_SERVICE" service measure-native "$HISTORICAL_ROUND" "${args[@]}"
           else
-            python3 -B "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+            "$HISTORICAL_ROUND" "${args[@]}"
           fi
       - name: Pair the historical report configurations and verify the three references
         if: inputs.candidate_sha == ''
@@ -624,7 +629,7 @@ jobs:
           [[ "$comparator" == /* && -x "$comparator" ]]
           "$comparator" pair-reference-inputs "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$candidate"
           mkdir "$paired"
-          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$paired" --scope "$SCOPE"
+          "$HISTORICAL_ROUND" historical-plan --area "$paired" --scope "$SCOPE"
           for manifest in changed documents roots targets plan.json; do
             cmp "$previous/$manifest" "$paired/$manifest"
           done
@@ -632,9 +637,9 @@ jobs:
           python3 -c 'import time; print(time.monotonic())' > "$paired/build-start"
           make lean-report-prepare LEAN_TARGETS="$(cat "$paired/targets")"
           python3 -c 'import time; print(time.monotonic())' > "$paired/build-finish"
-          python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$paired" --scope "$SCOPE"
+          "$HISTORICAL_ROUND" historical-seed --area "$paired" --scope "$SCOPE"
           "$comparator" verify-reference-inputs "$candidate" "$previous" "$paired"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: inputs.candidate_sha == ''
         id: paired-first-archive
         with:
@@ -643,7 +648,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: inputs.candidate_sha == ''
         id: paired-second-archive
         with:
@@ -660,13 +665,13 @@ jobs:
           BENCH_REMOTE_ID: ${{ matrix.repeat == 2 && steps.paired-second-archive.outputs.artifact-id || steps.paired-first-archive.outputs.artifact-id }}
           BENCH_PARTIAL_ID: ${{ matrix.repeat == 2 && steps.paired-first-archive.outputs.artifact-id || steps.paired-second-archive.outputs.artifact-id }}
         run: |
-          args=(round --area "$RUNNER_TEMP/historical-paired" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
+          args=(historical-round --area "$RUNNER_TEMP/historical-paired" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results" --protocol "$HISTORICAL_REVISION")
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            "$BENCHMARK_RESOURCE_SERVICE" service measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+            "$BENCHMARK_RESOURCE_SERVICE" service measure-native "$HISTORICAL_ROUND" "${args[@]}"
           else
-            python3 -B "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
+            "$HISTORICAL_ROUND" "${args[@]}"
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: ${{ always() && inputs.candidate_sha == '' }}
         with:
           name: untouched-reference-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
@@ -687,7 +692,7 @@ jobs:
           if [[ -n "${BENCHMARK_RESOURCE_SERVICE:-}" ]]; then
             "$BENCHMARK_RESOURCE_SERVICE" service stop
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           path: |
@@ -695,7 +700,7 @@ jobs:
             ${{ runner.temp }}/bench/build-server-*.json
           name: comparison-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           path: ${{ runner.temp }}/results/
@@ -709,14 +714,14 @@ jobs:
     needs: measure
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-summary-controller
           sparse-checkout-cone-mode: false
           sparse-checkout: /Meta/scoped-benchmark-summary/mise.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: benchmark-summary-controller/Meta/scoped-benchmark-summary
@@ -735,7 +740,7 @@ jobs:
           if [[ "$REQUEST_CGROUP" == true ]]; then args+=(--request-cgroup); fi
           mise -C benchmark-summary-controller/Meta/scoped-benchmark-summary exec http:trureturing-scoped-benchmark-summary -- \
             trureturing-scoped-benchmark-summary "${args[@]}"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: scoped-report-summary
