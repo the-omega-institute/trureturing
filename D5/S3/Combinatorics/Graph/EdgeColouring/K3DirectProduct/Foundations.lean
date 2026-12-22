@@ -4,8 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Uniform offset factors for the direct product of K3 with a cyclic column set.
--/
+   digest: Uniform offset factors for the direct product of K3 with a cyclic column set. -/
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
