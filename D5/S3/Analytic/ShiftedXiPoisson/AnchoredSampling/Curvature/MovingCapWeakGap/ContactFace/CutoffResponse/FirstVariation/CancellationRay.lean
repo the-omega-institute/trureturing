@@ -97,7 +97,7 @@ private theorem rational_bounds {r : ℝ} (hr : r ∈ Icc 0.82224 0.82225) :
   · linarith only [hLo]
   · linarith only [hHi]
 
-private theorem scale_deriv {r : ℝ} (hr : r < 1) :
+theorem scale_deriv {r : ℝ} (hr : r < 1) :
     deriv (fun y => anchorScaleCoefficient y 1) r =
       (60*r-33)/(1-r)+(30*r^2-33*r+36)/(1-r)^2 := by
   have hd : HasDerivAt (fun y : ℝ => (1-y)) (-1) r := (hasDerivAt_id r).const_sub 1
@@ -114,7 +114,7 @@ private theorem scale_deriv {r : ℝ} (hr : r < 1) :
   field_simp [(sub_pos.mpr hr).ne']
   ring
 
-private theorem gap_deriv {r : ℝ} (hr : r < 1) :
+theorem gap_deriv {r : ℝ} (hr : r < 1) :
     deriv (fun y => leadingGap y 1) r =
       ((2*r-2)*(4*(2-r)*(1-r))-(r^2-2*r+4)*4*(2*r-3))/(4*(2-r)*(1-r))^2 := by
   have h2 : 0 < 2-r := by linarith
@@ -137,7 +137,7 @@ private theorem gap_deriv {r : ℝ} (hr : r < 1) :
   rw [hquot]
   ring
 
-private theorem radial_value {r : ℝ} (hr : r ∈ Ioo 0 1)
+theorem radial_value {r : ℝ} (hr : r ∈ Ioo 0 1)
     (hp : anchorRadialNumerator r = 0) :
     radialCoefficient r r 1 = r*(76-106*r+72*r^2)/(4*(1-r)^2) := by
   have hp' : anchorRadialNumerator (r*1) = 0 := by simpa using hp
