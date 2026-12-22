@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Suffix/ScoreRanges.scoresOn_cons_of_compact; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Through300/ScoreK4From0000To0005.vertices0
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Suffix/ScoreRanges.scoresOn_cons_of_compact; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFive/Orbit5At0N2.vertices0
    digest: Prove the compact edge and vertex order certificate yields the indexed adjacency. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.IndexedAdjacency

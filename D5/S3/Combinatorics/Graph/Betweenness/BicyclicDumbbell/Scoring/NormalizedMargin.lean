@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Suffix/ScoreRanges.scoresOn_cons_of_compact; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Through300/ScoreK4From0000To0005.code0
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFour/Suffix/ScoreRanges.scoresOn_cons_of_compact; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Scores/CoreFive/Orbit5At0N2.code0
    digest: Derive strict native score inequalities from compact geodesic certificates. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.ScorePredicate
@@ -73,21 +73,5 @@ theorem strict_of_compact {k : ℕ} (c : Code k (k+1))
     4 * codeD c < (Fintype.card c.Vertex - 6) * codeC c :=
   strict_of_normalizedMargin c
     (normalizedMargin_of_compact c adj w b scale ha hBfs hScores hMargin)
-
-def NormalizedScoresOn (k : ℕ) (keys : List (List ℕ)) : Prop :=
-  ∀ c ∈ keys.filterMap (decodeKey k), NormalizedMargin c
-
-theorem scoresOn_of_normalized {k : ℕ} {keys : List (List ℕ)}
-    (h : NormalizedScoresOn k keys) : ScoresOn k keys :=
-  fun c hc _ => strict_of_normalizedMargin c (h c hc)
-
-theorem normalizedScoresOn_perm {k : ℕ} {a b : List (List ℕ)} (h : a.Perm b) :
-    NormalizedScoresOn k a ↔ NormalizedScoresOn k b := by
-  unfold NormalizedScoresOn
-  constructor
-  · intro hs c hc
-    exact hs c ((h.filterMap (decodeKey k)).mem_iff.mpr hc)
-  · intro hs c hc
-    exact hs c ((h.filterMap (decodeKey k)).mem_iff.mp hc)
 
 end MostafaFinal

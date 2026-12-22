@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbitUse
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/FinalCore.strict_residual3_of_scores; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Reduction/TrySingleCode.representative
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Orbits/MostafaOrbits.strict_candidates_of_orbitCheck; instance=D5/S3/Combinatorics/Graph/Betweenness/BicyclicDumbbell/Coverage/Reduction/TrySingleCode.representative
    digest: Prove soundness of the fast finite strict score check. -/
 
 import D5.S3.Combinatorics.Graph.Betweenness.BicyclicDumbbell.Scoring.MostafaFastGeodesics
