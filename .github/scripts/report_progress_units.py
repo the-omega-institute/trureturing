@@ -13,12 +13,43 @@ import time
 
 from lean_artifact_inventory import PROJECT_BUILD
 from lean_generation_plan import digest, file_digest, write
-from lean_module_cache import REPORT_READ_ERRORS, checkout_targets
+import lean_module_cache
+from lean_module_cache import REPORT_READ_ERRORS, checkout_targets as archive_targets
 from lean_module_shards import NAME, inspector_publication, pack_shard
 from lean_release_index import valid_digest
 
 UNIT_SCHEMA = "lean-report-unit-v1"
 CATALOG_SCHEMA = "lean-report-catalog-v1"
+
+
+def checkout_targets(root, *, kind="compiler", requested=None, restore_only=False, scope_roots=None):
+    reader = os.environ.get("TRURETURING_REPORT_TARGETS")
+    if not reader:
+        return archive_targets(root, kind=kind, requested=requested, restore_only=restore_only, scope_roots=scope_roots)
+
+    from lean_artifact_inventory import Module
+    # Git ignores the Inspector sources installed by report-worker prepare.
+    manifest = Path(lean_module_cache.__file__).resolve().parents[3] / "runtime-files.txt"
+    env = os.environ | {"TRURETURING_CACHE_RUNTIME_HOST": str(root.resolve()),
+                        "TRURETURING_CACHE_RUNTIME_FILES": manifest.read_text()}
+    compiler = json.loads(subprocess.check_output([reader, "compiler-source-keys"], cwd=root, env=env))
+    targets = compiler["targets"]
+    reported = utilities = {}
+    if kind == "report":
+        with tempfile.TemporaryDirectory() as directory:
+            request = Path(directory) / "checkout.json"
+            write(request, dict(targets=targets, requested=sorted(requested) if requested is not None else None,
+                                restore_only=restore_only,
+                                scope_roots=sorted(scope_roots) if scope_roots is not None else None))
+            result = json.loads(subprocess.check_output([reader, "checkout-report-targets", request], cwd=root))
+        targets, reported, utilities = result["targets"], result["reported"], result["utilities"]
+        if scope_roots is not None:
+            scope_roots.update(result["scope_roots"])
+    modules = {}
+    for name, row in compiler["modules"].items():
+        modules[name] = Module(row["package"], Path(row["source"]), Path(row["build"]),
+                               report=name in reported, report_utility=utilities.get(reported.get(name)))
+    return modules, targets
 
 
 def unit_row(key, origin, mathlib, targets, members, *, facts=None):
@@ -184,11 +215,59 @@ def write_entry(root, bridge, operation, identity, source, path, sha, size, dire
     return identity in write_entries(root, bridge, operation, [row], directory)
 
 
-def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset()):
+def _unit_request(runtime, operation, units, available, prepared_facts):
+    from restore_report_progress import _archive_checks
+    rows = []
+    for unit in units.values():
+        # Defer malformed rows to their original position in the lazy filter.
+        if not isinstance(unit, dict):
+            rows.append(None)
+            continue
+        facts = unit.get("facts", {})
+        rows.append([unit.get("members"), list(facts) if isinstance(facts, dict) else None])
+    return _archive_checks(runtime)(operation, [rows, list(available), list(prepared_facts)])
+
+
+def backfill_plan(units, available, prepared_facts):
+    if runtime := os.environ.get("TRURETURING_REPORT_BACKFILL_UNITS"):
+        result = _unit_request(runtime, "report-backfill-units", units, available, prepared_facts)
+        if not isinstance(result, dict):
+            raise ValueError("invalid report unit write plan")
+        return result
+    return None
+
+
+def _write_batches(units, available, prepared_facts, backfill=None):
+    def legacy(keys):
+        complete = (key for key in keys if set(units[key]["members"]) <= available
+                    and units[key].get("facts", {}).keys() <= prepared_facts)
+        return batched(complete, 16)
+
+    if backfill is not None:
+        result = backfill["plan"]
+    elif runtime := os.environ.get("TRURETURING_REPORT_UNIT_WRITES"):
+        result = _unit_request(runtime, "report-unit-writes", units, available, prepared_facts)
+    else:
+        yield from legacy(units)
+        return
+    keys = list(units)
+    batches = result["batches"] if isinstance(result, dict) else result
+    if not isinstance(batches, list):
+        raise ValueError("invalid report unit write plan")
+    for batch in batches:
+        yield tuple(keys[i] for i in batch)
+    if isinstance(result, dict):
+        # Rust only accepts string names. Replay the uncommitted tail so Python
+        # can skip a non-string name or raise at the same row as the old writer.
+        start = batches[-1][-1] + 1 if batches else 0
+        if not start <= result["error_at"] < len(keys):
+            raise ValueError("invalid report unit write plan")
+        yield from legacy(keys[start:])
+
+
+def save_units(root, bridge, source, modules, units, available, *, prepared_facts=frozenset(), backfill=None):
     confirmed = set()
-    complete = (key for key, unit in units.items()
-                if set(unit["members"]) <= available and unit.get("facts", {}).keys() <= prepared_facts)
-    for batch in batched(complete, 16):
+    for batch in _write_batches(units, available, prepared_facts, backfill):
         with tempfile.TemporaryDirectory(prefix="report-unit-write-") as temporary:
             directory = Path(temporary)
             rows = []

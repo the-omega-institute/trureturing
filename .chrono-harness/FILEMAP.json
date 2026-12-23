@@ -1,0 +1,802 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "require_new_file_classification": true,
+  "reserved_files": [
+    {
+      "selector": {
+        "directory": "D5",
+        "suffix": ".lean"
+      },
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    },
+    {
+      "selector": {
+        "directory": "Blueprint",
+        "suffix": ".md"
+      },
+      "owner": "host",
+      "surface": "documentation",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    },
+    {
+      "selector": {
+        "directory": "Blueprint",
+        "suffix": ".scribe.cs"
+      },
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    },
+    {
+      "selector": {
+        "directory": "Golden",
+        "suffix": ".json"
+      },
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    },
+    {
+      "selector": {
+        "directory": "Reg",
+        "suffix": ".lean"
+      },
+      "owner": "host",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    },
+    {
+      "selector": {
+        "directory": "Library",
+        "suffix": ".md"
+      },
+      "owner": "host",
+      "surface": "documentation",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    },
+    {
+      "selector": {
+        "directory": "Problems",
+        "suffix": ".md"
+      },
+      "owner": "host",
+      "surface": "documentation",
+      "cost": "unmeasured",
+      "edges": [],
+      "verification": {"role": "data", "roots": []}
+    }
+  ],
+  "files": [],
+  "project_edges": [],
+  "configuration_edges": {
+    "schema": "chrono-filemap-configuration-edges/v1",
+    "configurations": [
+      {
+        "config": ".chrono-harness/config-linux-x86_64.json",
+        "edges": [
+          {
+            "from": "tool:chrono-judge-registration",
+            "to": "judge:registration",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-registration",
+            "to": "judge:registration",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-filemap",
+            "to": "judge:filemap",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-filemap",
+            "to": "judge:filemap",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-projects",
+            "to": "judge:projects",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-projects",
+            "to": "judge:projects",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-routes",
+            "to": "judge:routes",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-routes",
+            "to": "judge:routes",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-cost",
+            "to": "judge:cost",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-cost",
+            "to": "judge:cost",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-mixed",
+            "to": "judge:mixed",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-mixed",
+            "to": "judge:mixed",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-workflow",
+            "to": "judge:workflow",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-workflow",
+            "to": "judge:workflow",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-harness",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-harness",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:git",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_CHECK_SOURCE",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-worktree",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-worktree",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-inputs",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-inputs",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:git",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-inputs",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-inputs",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:git",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_EVENT_NAME",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_EVENT_PATH",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_WORKFLOW_REVISION",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_REPOSITORY",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_CI_DETECTION",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_CI_NEEDS",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_RUN_ID",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_RUN_ATTEMPT",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_JOB",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GH_TOKEN",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:mise",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_DATA_DIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_CACHE_DIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_STATE_DIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_TRUSTED_CONFIG_PATHS",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:sh",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-instructions",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-instructions",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-pr",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-pr",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-ci",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-ci",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-registration",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-registration",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:verus",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:RUSTUP_HOME",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:RUSTUP_TOOLCHAIN",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CARGO_HOME",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:proof-verus-launcher",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          }
+        ]
+      },
+      {
+        "config": ".chrono-harness/config-macos-aarch64.json",
+        "edges": [
+          {
+            "from": "tool:chrono-judge-registration",
+            "to": "judge:registration",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-registration",
+            "to": "judge:registration",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-filemap",
+            "to": "judge:filemap",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-filemap",
+            "to": "judge:filemap",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-projects",
+            "to": "judge:projects",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-projects",
+            "to": "judge:projects",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-routes",
+            "to": "judge:routes",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-routes",
+            "to": "judge:routes",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-cost",
+            "to": "judge:cost",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-cost",
+            "to": "judge:cost",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-mixed",
+            "to": "judge:mixed",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-mixed",
+            "to": "judge:mixed",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-workflow",
+            "to": "judge:workflow",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-workflow",
+            "to": "judge:workflow",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-harness",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-harness",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:git",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_CHECK_SOURCE",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "operation:validate.delta",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-worktree",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-worktree",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-inputs",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-inputs",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:git",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "operation:prepare.check.local",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-ci",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-inputs",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-inputs",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:git",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_EVENT_NAME",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_EVENT_PATH",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_WORKFLOW_REVISION",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_REPOSITORY",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_CI_DETECTION",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CHRONO_CI_NEEDS",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_RUN_ID",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_RUN_ATTEMPT",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GITHUB_JOB",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:GH_TOKEN",
+            "to": "operation:prepare.check.ci",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:mise",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_DATA_DIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_CACHE_DIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_STATE_DIR",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:MISE_TRUSTED_CONFIG_PATHS",
+            "to": "script:installer",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:sh",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-instructions",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-instructions",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-pr",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-pr",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-ci",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-ci",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:PATH",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:HOME",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:TMPDIR",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:chrono-judge-registration",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:chrono-judge-registration",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "tool:verus",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:RUSTUP_HOME",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:RUSTUP_TOOLCHAIN",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "environment:CARGO_HOME",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          },
+          {
+            "from": "input:proof-verus-launcher",
+            "to": "script:host-installation",
+            "kind": "runtime-input"
+          }
+        ]
+      }
+    ]
+  },
+  "execution_plans": {},
+  "cost_models": {
+    "unmeasured": {
+      "cpu_ms": null,
+      "wall_ms": null,
+      "peak_rss_bytes": null,
+      "io_bytes": null,
+      "basis": "unknown"
+    }
+  },
+  "test_costs": []
+}

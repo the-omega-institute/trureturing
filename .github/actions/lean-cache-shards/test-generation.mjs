@@ -486,70 +486,15 @@ esac
   await assert.rejects(readFile(join(root, 'received-receipts.json')), { code: 'ENOENT' });
 });
 
-test('publication tools follow the source pin and only overlay a separately pinned transport', async t => {
-  const script = await readFile(new URL('../../scripts/install-release-tools.sh', import.meta.url));
-  for (const [source, publisher] of [['', ''], ['', 'current'], ['old', ''], ['old', 'old'], ['old', 'current']]) {
-    const root = await mkdtemp(join(tmpdir(), 'release-tools-'));
-    t.after(() => rm(root, { recursive: true, force: true }));
-    const controller = join(root, 'release-workflow');
-    const install = join(controller, '.github/scripts/install-release-tools.sh');
-    const transport = 'tools/scripts/worktree';
-    const sourceEntry = join(root, '.github/actions/lean-cache-shards/run.mjs');
-    for (const [dir, pin] of [[root, source], [controller, publisher]]) {
-      for (const path of ['.github/scripts', '.github/actions/lean-cache-shards', 'Meta', transport]) {
-        await mkdir(join(dir, path), { recursive: true });
-      }
-      await writeFile(join(dir, '.github/actions/lean-cache-shards/run.mjs'), dir);
-      if (pin) await writeFile(join(dir, 'Meta/tools-release.json'), pin);
-    }
-    await writeFile(install, script);
-    await writeFile(join(root, 'python3'), `#!/bin/sh
-set -eu
-base=$(dirname "$1")/../..
-pin=$(cat "$base/Meta/tools-release.json")
-printf '%s\\n' "$pin"
-if [ "$pin" = old ]; then
-  test "$#" = 1
-else
-  test "$2" = --archive-only && test "$3" = --cache-from && test "$4" = "$PWD"
-fi
-if [ "$pin" = "$FAIL" ]; then exit 27; fi
-for file in lean_module_remote.py lean_generation_objects.py; do
-  printf '%s' "$pin" > "$base/${transport}/$file"
-done
-`, { mode: 0o755 });
-    const run = (args, fail = '') => spawnSync('bash', [install, ...args], {
-      cwd: root, encoding: 'utf8', env: { PATH: root + ':/usr/bin:/bin', FAIL: fail },
-    });
-    const overlay = source && publisher && source !== publisher;
-    const result = run([]);
-    assert.equal(result.status, 0, source + '/' + publisher + ': ' + result.stderr);
-    assert.equal(result.stdout, (source ? 'old\n' : '') + (overlay ? 'current\n' : ''));
-    const only = run(['--transport-only']);
-    assert.equal(only.status, 0, only.stderr);
-    assert.equal(only.stdout, overlay ? 'current\n' : '');
-    if (!source) {
-      assert.equal(await readFile(sourceEntry, 'utf8'), root);
-      assert.deepEqual(await readdir(join(root, transport)), []);
-      continue;
-    }
-    for (const name of ['lean_module_remote.py', 'lean_generation_objects.py']) {
-      assert.equal(await readFile(join(root, transport, name), 'utf8'), overlay ? publisher : source);
-    }
-    assert.equal(run([], source).status, 27);
-    if (overlay) assert.equal(run(['--transport-only'], publisher).status, 27);
-  }
-});
-
 test('historical compiler jobs use the protected checkpoint CLI and the pinned assignment action', async t => {
   const { root, env } = await fixture(t);
   const dir = join(root, '.github/actions/lean-cache-shards');
   await mkdir(dir, { recursive: true });
   const entry = join(dir, 'run.mjs');
   await writeFile(entry, "console.log('historical assignment');");
-  const install = fileURLToPath(new URL('../../scripts/install-release-tools.sh', import.meta.url));
+  const install = fileURLToPath(new URL('../../scripts/bind-compiler-checkpoints.sh', import.meta.url));
   for (let attempt = 0; attempt < 2; attempt++) {
-    const setup = spawnSync('bash', [install, '--compiler-checkpoints-only'], { cwd: root, encoding: 'utf8' });
+    const setup = spawnSync('bash', [install], { cwd: root, encoding: 'utf8' });
     assert.equal(setup.status, 0, setup.stderr);
   }
   const invoke = args => spawnSync(process.execPath, [entry, ...args], {
@@ -1450,19 +1395,43 @@ test('Omega restores a nonempty fixed assignment through the scoped publication 
   const file = join(root, 'batch targets.txt');
   const version = 'lean-modules-' + 'b'.repeat(40);
   const profile = join(root, 'Meta/omega-published-restore');
+  const checkpoint = join(root, 'Meta/checkpoint-workspace');
+  const issuer = join(root, 'Meta/tools-release.json');
+  const calls = join(root, 'invocation');
   Object.assign(env, { GITHUB_JOB: 'omega-batch', INPUT_VERSION: version, 'INPUT_TARGETS-FILE': file });
   await writeFile(join(root, 'bin', 'mise'), `#!/usr/bin/env node
 const fs = require('node:fs');
-fs.writeFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
-  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]));
-if (process.env.FAIL_RESTORE) process.exit(9);
+fs.appendFileSync('invocation', JSON.stringify([process.argv.slice(2), process.env.MISE_OVERRIDE_CONFIG_FILENAMES,
+  process.env.MISE_CEILING_PATHS, process.env.MISE_TRUSTED_CONFIG_PATHS]) + '\\n');
+if (process.argv.at(-1) === 'register-workspace') {
+  if (process.env.FAIL_REGISTER || process.env.MISE_ACTIVATE_AGGRESSIVE !== '1') process.exit(8);
+} else if (process.env.FAIL_RESTORE) process.exit(9);
 `, { mode: 0o755 });
   await writeFile(file, '  \n');
   assert.equal(run('pull_request', 'restore-published').status, 0);
   await assert.rejects(readFile(join(root, 'invocation')), { code: 'ENOENT' });
   await writeFile(file, 'D5.S0.Foo.Root\n');
+  assert.notEqual(run('pull_request', 'restore-published').status, 0);
+  await assert.rejects(readFile(calls), { code: 'ENOENT' });
+  await mkdir(checkpoint, { recursive: true });
+  for (const pin of [issuer, join(checkpoint, 'mise.toml')]) {
+    await symlink('absent-profile', pin);
+    assert.notEqual(run('pull_request', 'restore-published').status, 0);
+    await assert.rejects(readFile(calls), { code: 'ENOENT' });
+    await rm(pin);
+  }
+  await writeFile(join(checkpoint, 'mise.toml'), '');
+  const registration = [['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime', '--',
+    'trureturing-compiled-judge-runtime', '--host-root', root, 'register-workspace'],
+    'mise.toml', join(root, 'Meta'), checkpoint + ':' + join(root, '.config/mise/conf.d')];
+  const invocations = async () => (await readFile(calls, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  env.FAIL_REGISTER = '1';
+  assert.notEqual(run('pull_request', 'restore-published').status, 0);
+  assert.deepEqual(await invocations(), [registration]);
+  delete env.FAIL_REGISTER;
   for (const [event, flag, seeded] of [['pull_request', 'true', true], ['push', 'true', false],
     ['pull_request', 'false', false]]) {
+    await rm(calls);
     env['INPUT_LAKE-SEED'] = flag;
     const result = run(event, 'restore-published');
     assert.equal(result.status, 0, result.stderr);
@@ -1470,8 +1439,13 @@ if (process.env.FAIL_RESTORE) process.exit(9);
       '--', '/usr/bin/env', '-C', root, 'trureturing-compiler-publication', 'restore-published-compiler', version, file];
     if (seeded) args.push('--lake-seed');
     args.push('--reports', 'trureturing-compiled-judge-runtime');
-    assert.deepEqual(JSON.parse(await readFile(join(root, 'invocation'), 'utf8')),
-      [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')]);
+    const restore = [args, 'mise.toml', join(root, 'Meta'), join(profile, 'mise.toml')];
+    assert.deepEqual(await invocations(), [registration, restore]);
+    await rm(calls);
+    await writeFile(issuer, '{}');
+    assert.equal(run(event, 'restore-published').status, 0);
+    assert.deepEqual(await invocations(), [registration, restore]);
+    await rm(issuer);
   }
   env.FAIL_RESTORE = '1';
   assert.notEqual(run('push', 'restore-published').status, 0);

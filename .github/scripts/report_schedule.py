@@ -12,8 +12,8 @@ import time
 import zipfile
 
 import report_backlog as backlog
-from report_backlog import (DIGEST, INDEX_SCHEMA, LIVE_RUN_STATES, MAX_INDEX, PREFIX, SHA, compiler_origin,
-                            named_artifact, outputs, pin, positive_id, run_artifacts, session_state, unique_object)
+from report_backlog import (DIGEST, INDEX_SCHEMA, LIVE_RUN_STATES, MAX_INDEX, PREFIX, SHA, _archive_checks, compiler_origin,
+                            named_artifact, outputs, phase_query, pin, positive_id, run_artifacts, session_state, unique_object)
 
 
 def require_first_parent(source):
@@ -67,7 +67,6 @@ def parent_source(run, attempt):
 
 def plan_job(run, attempt, jobs, history):
     if runtime := os.environ.get("TRURETURING_REPORT_PLAN"):
-        from restore_report_progress import _archive_checks
         rows = [[job["name"], job["run_id"], job["run_attempt"], job.get("conclusion"), job.get("status")]
                 for job in jobs]
         index = _archive_checks(runtime)("report-plan-job", [run, attempt, history, rows])
@@ -127,7 +126,6 @@ def effective_plan_artifact(run, attempt):
         return None
     artifacts = run_artifacts(run)
     if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
-        from restore_report_progress import _archive_checks
         candidates = [dict(name=row["name"], id=row["id"], digest=row.get("digest"), expired=row["expired"],
                            created=timestamp_us(row["created_at"])) for row in artifacts
                       if row["name"] == f"module-plan-{run}"]
@@ -181,7 +179,6 @@ def plan_matches(source, plan):
         return False
     dag = isinstance(plan.get("compiler_dag"), dict)
     if runtime := os.environ.get("TRURETURING_REPORT_PLAN"):
-        from restore_report_progress import _archive_checks
         metadata = [source, plan.get("schema"), plan.get("source"), plan.get("version"), plan.get("kind"), dag]
         return _archive_checks(runtime)("report-plan-source", metadata) is True
     expected = dict(schema=INDEX_SCHEMA, source=source, version=PREFIX + source, kind="compiler")
@@ -237,6 +234,38 @@ def require_compiler_release(source, parent):
     outputs(ready="true")
 
 
+def writer_source(row):
+    """False skips this waiter. None refreshes the entire compiler listing."""
+    run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
+    if not os.environ.get("TRURETURING_REPORT_PHASE"):
+        # Historical controllers have no phase reader.
+        if attempt == 1:
+            source = backlog.recorded_parent_source(run)
+            if source and current_attempt(run, attempt):
+                return source
+        return parent_source(run, attempt) if backlog.compiler_writer_started(row) else False
+
+    observation = [attempt, None, None, None]
+    source = None
+    while True:
+        action = phase_query("writer", observation)
+        if action == "pin":
+            source = backlog.recorded_parent_source(run)
+            observation[1] = bool(source)
+        elif action == "session":
+            observation[2] = current_attempt(run, attempt)
+        elif action == "jobs":
+            observation[3] = backlog.compiler_writer_started(row)
+        elif action == "admit":
+            return source
+        elif action == "next":
+            return False
+        elif action == "await":
+            return parent_source(run, attempt)
+        else:
+            raise ValueError("invalid compiler writer decision")
+
+
 def select_report(phase):
     # First drain a started source, including one whose compiler is still live.
     if phase == "backlog":
@@ -247,18 +276,11 @@ def select_report(phase):
     # workflow_run payload identifies the wake, which may be hours old now.
     while candidates := backlog.active_compiler_runs():
         for row in candidates:
-            # The durable pin proves writer admission on attempt one. In particular
-            # this avoids listing the writer's jobs on the common live-report path.
-            if row["run_attempt"] == 1:
-                source = backlog.recorded_parent_source(row["id"])
-                if source and current_attempt(row["id"], 1):
-                    return source, row["id"]
-            if not backlog.compiler_writer_started(row):
+            source = writer_source(row)
+            if source is False:
                 continue
-            run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
-            source = parent_source(run, attempt)
             if source:
-                return source, run
+                return source, row["id"]
             break
         # A new owner may be acquiring the lock or uploading its pin.
         time.sleep(20)

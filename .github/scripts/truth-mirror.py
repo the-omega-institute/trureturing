@@ -167,18 +167,14 @@ def contents(path, revision):
 def producer_at(revision):
     if not re.fullmatch(OID, revision):
         raise ValueError("invalid certified workflow revision")
-    # Read the signer's pin as data, including workflows predating the tools release pin.
+    # Accept only the literal producer selected by the certified workflow.
     workflow = contents(WORKFLOW, revision).decode()
     if 'ref: ${{ env.TRUTH_TOOLS_COMMIT }}' in workflow:
         match = re.search(r"^  TRUTH_TOOLS_COMMIT: (" + OID + ")$", workflow, re.MULTILINE)
         if not match:
             raise ValueError("invalid literal Truth producer pin")
         return match[1]
-    if 'ref: ${{ needs.pin.outputs.producer }}' not in workflow or "install-tools.py --print-source" not in workflow:
-        raise ValueError("unrecognized producer selection in the signing workflow")
-    installer = runpy.run_path(str(Path(__file__).with_name("install-tools.py")))
-    pin = installer["parse_pin"](contents("Meta/tools-release.json", revision))
-    return pin.get("source_sha") or installer["verify_adopted_source"](pin)
+    raise ValueError("unrecognized producer selection in the signing workflow")
 
 
 def attest(tag, body, archive_digest, size, record):

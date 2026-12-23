@@ -5,10 +5,11 @@ year: 2026
 title: Lemmas and Conjectures in Spectral Graph Theory
 doi: null
 url: https://arxiv.org/html/2611.03879v2#S2.T1
-claim: "Table 1 rows 38 and 39 give Laplacian rank and Randić index bounds in terms of the largest adjacency eigenvalue and graph radius."
+claim: "Table 1 row 29 gives a logarithmic Randić bound on the second adjacency eigenvalue; rows 38 and 39 give Laplacian rank and Randić index bounds involving radius."
 strata_touched:
   - D5/S3/Combinatorics/SpectralGraph/CazenaveLaplacianRankRadiusRefutation
   - D5/S3/Combinatorics/SpectralGraph/CazenaveRandicRadiusRefutation
+  - D5/S3/Combinatorics/SpectralGraph/CazenaveRandicLogBound
 license: citation-only
 triage: anchor
 ---
@@ -37,3 +38,15 @@ product of endpoint degrees. The two refutations use labels
 \(\operatorname{Fin}(n+2)\) over all \(n\in\mathbb N\).
 
 [Section 1, graph conventions](https://arxiv.org/html/2611.03879v2#S1) · [Table 1, rows 38 and 39](https://arxiv.org/html/2611.03879v2#S2.T1) · [Preregistration #43319](https://github.com/the-omega-institute/trureturing/issues/43319)
+
+
+## Logarithmic Randić inequality
+
+Table 1, p. 4, row 29 (companion identifier 708250) asserts
+\(\lambda_2\le \max_v(R+\log(d_v/(N-d_v)))\). The eigenvalue is the
+second largest algebraic occurrence and N is the graph order. Connectedness
+and N ≥ 2 ensure 1 ≤ d_v ≤ N − 1. The proof uses the negative square-energy
+bound and Favaron–Mahéo–Saclé, the latter stated as Theorem 2 in this version.
+The formal result strengthens the weak source claim with a nonnegative correction depending on the spread of square roots of edge degree products.
+
+[Row 29](https://arxiv.org/pdf/2611.03879v2#page=4) · [Issue #45691](https://github.com/the-omega-institute/trureturing/issues/45691)

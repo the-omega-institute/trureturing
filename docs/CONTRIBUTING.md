@@ -18,6 +18,17 @@ documentation defaults to English.
 
 ## Adopting a tools release
 
+The host selects each component from its own mise configuration under `Meta/`
+or `.config/mise/conf.d/`. Follow the Make target to its configuration and
+check the component release, source revision and asset digests there. Test the
+host command before and after rolling back that component. Agent scripts use
+the [agent scripts release](../Meta/agent-scripts/mise.toml).
+
+### Historical Tools bundle
+
+The following pairing procedure applies only to revisions that still pin
+`Meta/tools-release.json`.
+
 To adopt an open tools PR, prepare its head against the current consumer `dev` pin, pass tools CI at that head, and publish the `pr/NUMBER` preview from tools `dev`. Use `tools/consumer/pin.py` from the tools checkout to record its tag, SHA-256 and full source commit in this checkout. Submit the resulting lock to consumer `dev`. The tools workflow picks up the merged consumer PR and merges the exact tools PR head after its normal checks.
 
 Every changed lock records the Git blob ID of the current consumer `dev` lock as `previous_pin`. Use `git rev-parse origin/dev:Meta/tools-release.json` after fetching `dev`. This also applies to stable releases and rollbacks. CI compares the field with the first parent's lock in the tested merge. The `-merge` attribute in `.gitattributes` makes competing changes to that file conflict as a whole.
@@ -26,7 +37,11 @@ If a concurrent consumer PR changes the pin, integrate that pin's tools source i
 
 Stable releases and tools previews whose source has already merged still use the regular pin command. Their release commits must be in tools `main` and `dev` history, respectively. [Tools commands and delivery workflow](https://github.com/the-omega-institute/trureturing-tools#pair-a-tools-pr-with-a-consumer-pr)
 
-On macOS arm64 and Linux x86_64 with mise, trust the repository's tool configuration on first use (`mise trust .config/mise/conf.d/chrono-pr.toml`). `make install-tools` installs the legacy bundle and the independent chrono-pr release selected in that file. The host invokes the pinned chrono-distribution release to verify the selected platform and the installed executable’s owner and SHA-256. The research workflow runs the same binary with `mise exec -- chrono-pr`. A tool upgrade or rollback changes its own pin. `--cache-revision` on the legacy installer reads the bundle pin at the selected Git revision.
+On macOS arm64 and Linux x86_64, the historical `make install-tools` also
+installs the independent chrono-pr release. Current checkouts can select
+chrono-pr directly with `mise exec -- chrono-pr` using
+`.config/mise/conf.d/chrono-pr.toml`. The legacy installer's `--cache-revision`
+reads the bundle pin at the selected Git revision.
 
 Run the consumer pin regression tests with `python3 -B .github/scripts/test-install-tools.py`.
 
@@ -106,8 +121,13 @@ and use its related PR when one already covers the change. Use the common Issue
 template for reports, proposals and questions.
 [Issue chooser](https://github.com/the-omega-institute/trureturing/issues/new/choose)
 
-File tools implementation work in the tools repository and consumer integration
-or pin changes here. [Tools repository](https://github.com/the-omega-institute/trureturing-tools)
+File host integration and pin changes here. For tool implementations and tests,
+follow the Make target or workflow to the component's release URL or checkout.
+File the issue in that repository and include the pinned revision. For example,
+current admission belongs to [Harness CI](https://github.com/the-omega-institute/trureturing-harness-ci),
+the report worker to [Harness Lean](https://github.com/the-omega-institute/trureturing-harness-lean),
+Scribe to [Harness Scribe](https://github.com/the-omega-institute/trureturing-harness-scribe)
+and Truth publication to [Harness Truth](https://github.com/the-omega-institute/trureturing-harness-truth).
 
 Route theory sources, intake and coverage to the theory source repository. Lean
 formalization and its Blueprint belong here. Link related changes across
@@ -599,7 +619,10 @@ git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
   make -C tools dotnet
 ```
 
-### Use a tools release in the host
+### Replaying a historical tools release
+
+Use `make formalization-setup` for the current Lean runtime and Reg interface.
+The instructions below apply to a checkout with a historical Tools pin.
 
 The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
 Run `make install-tools` before using `make -C tools`, a script under `tools/`,
@@ -734,7 +757,7 @@ new Lean theorem or test. Then follow the applicable checks and PR steps below.
 | Formal definitions and proofs | `D5/**/*.lean`, subject to frozen-state rules |
 | Blueprint or paper narrative | The corresponding `*.scribe.cs` source; regenerate with `make emit` |
 | Experimental evidence | `Evidence/` or the experiment's registered location |
-| Harness code and tests | [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) |
+| Harness code and tests | [The repository that publishes the component](#issues) |
 | Research input | [Theory source repository](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev), under its append-only theory rules |
 
 Read [AGENTS.md](../AGENTS.md) and [agents/CONTEXT.md](../agents/CONTEXT.md) before
@@ -871,7 +894,7 @@ standard number types. Its frozen record lists `propext` and `Quot.sound`.
 
 `make deposit GID=…` records declaration evidence for a new frozen module. To
 remeasure all existing frozen members, run `make frozen-refresh` from the checkout
-root with the paired tools release pinned. It checks each member's statement pin
+root using the [frozen workspace](../Meta/frozen-refresh-workspace/mise.toml). It checks each member's statement pin
 and declaration identities against current compiler evidence before updating the
 optional fields. The fields describe the last measurement. A proof edit can
 change dependencies while preserving the statement pin. Review the resulting
@@ -957,17 +980,14 @@ If neither exists, start a single watcher.
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
 
-The default watcher uses mise’s pinned chrono-pr. When the first snapshot has
-pending checks, the component subscribes to GitHub notifications and reads the
-PR again after activation. Its GitHub credential needs permission to write
-repository webhooks. Each watcher releases its own subscription when it exits.
-Use the PR’s protected target branch via `PR_OPEN_BASE` for integration PRs.
-
-If the caller already owns a GitHub notification stream, send one raw webhook
-payload per line on stdin. Subscribe before invoking Make.
+The watcher uses mise’s pinned chrono-pr. For a pending check, provide the
+Actions run ID in `PR_WATCH_RUN` or supply one raw GitHub webhook payload per
+line on stdin. Subscribe before invoking Make. Set `PR_OPEN_BASE` to the
+protected target branch for integration PRs.
 
 ```sh
-PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_RUN="$run_id"
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" < "$notification_stream"
 ```
 
 The protected target must have a nonempty set of required contexts. Green

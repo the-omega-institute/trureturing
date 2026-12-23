@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createReadStream } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -883,6 +883,19 @@ async function runModuleCache() {
     }
     if (job === 'omega-batch' && !kind && targetsFile && process.env.INPUT_VERSION
         && process.env.INPUT_STAGED !== 'true') {
+      // Both report selection and compiler keys read the Inspector workspace before restoration.
+      const issuer = await lstat(join(workspace, 'Meta/tools-release.json')).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+      if (issuer && !issuer.isFile()) throw new Error('Invalid tools release pin');
+      const checkpoint = join(workspace, 'Meta/checkpoint-workspace');
+      if (!(await lstat(join(checkpoint, 'mise.toml'))).isFile()) throw new Error('Invalid checkpoint workspace pin');
+      execFileSync('mise', ['-C', checkpoint, 'exec', 'http:trureturing-compiled-judge-runtime',
+        '--', 'trureturing-compiled-judge-runtime', '--host-root', workspace, 'register-workspace'], {
+        env: { ...process.env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml', MISE_CEILING_PATHS: dirname(checkpoint),
+          MISE_TRUSTED_CONFIG_PATHS: checkpoint + ':' + join(workspace, '.config/mise/conf.d'), MISE_ACTIVATE_AGGRESSIVE: '1' },
+        stdio: 'inherit',
+      });
       const profile = join(workspace, 'Meta/omega-published-restore');
       const restore = ['restore-published-compiler', process.env.INPUT_VERSION, targetsFile];
       if (args.includes('--lake-seed')) restore.push('--lake-seed');

@@ -1,6 +1,7 @@
 """Follow protected physical compiler seeds for explicit Report demand."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -23,14 +24,13 @@ def content_roots(root, plan):
                                      "--", "Blueprint", "D5", "Reg", "Golden"], cwd=root)
     if not paths:
         return set()
-    project = root / "tools/StrataLint.Scribe/StrataLint.Scribe.csproj"
-    dll = project.parent / "bin/Release/net10.0/StrataLint.Scribe.dll"
-    if not dll.is_file():
-        subprocess.run(["dotnet", "build", str(project), "-c", "Release", "--nologo"], cwd=root, check=True)
+    scribe = os.environ.get("TRURETURING_REPORT_SCRIBE", "")
+    if not Path(scribe).is_absolute():
+        raise ValueError("report backfill requires the pinned Scribe executable")
     with tempfile.TemporaryDirectory() as stage:
         manifest = Path(stage) / "paths"
         manifest.write_bytes(paths)
-        scope = subprocess.check_output(["dotnet", str(dll), "lean-inputs", "--affected", "--paths-from", str(manifest)],
+        scope = subprocess.check_output([scribe, "lean-inputs", "--affected", "--paths-from", str(manifest)],
                                         cwd=root)
     return set(json.loads(scope)["targets"])
 

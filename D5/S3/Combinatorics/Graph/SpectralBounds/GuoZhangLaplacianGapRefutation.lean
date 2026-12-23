@@ -15,9 +15,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.Configuration
+import D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 
-open Matrix SimpleGraph Configuration
+open Matrix SimpleGraph Configuration D5.S3.Geometry.FiniteGeometry.ProjectivePlaneIncidence
 open scoped BigOperators
 
 namespace D5.S3.Combinatorics.Graph.SpectralBounds.GuoZhangLaplacianGapRefutation
@@ -328,17 +328,7 @@ section Incidence
 
 variable {P L : Type*} [Membership P L]
 
-private def incidenceAdj : (P ⊕ L) → (P ⊕ L) → Prop
-  | .inl p, .inr l | .inr l, .inl p => p ∈ l
-  | _, _ => False
-
-/-- The point-line incidence graph of a configuration. -/
-private def incidenceGraph : SimpleGraph (P ⊕ L) where
-  Adj := incidenceAdj
-  symm := ⟨by rintro (p | l) (p' | l') h <;> exact h⟩
-  loopless := ⟨by rintro (p | l) <;> exact id⟩
-
-local notation "G" => incidenceGraph (P := P) (L := L)
+local notation "G" => incidenceGraph P L
 
 @[simp] private theorem incidence_adj_inl_inl (p p' : P) :
     ¬ (G).Adj (.inl p) (.inl p') := id
@@ -354,37 +344,13 @@ local notation "G" => incidenceGraph (P := P) (L := L)
 
 variable [DecidableRel (fun (p : P) (l : L) => p ∈ l)]
 
-private instance : DecidableRel (incidenceGraph (P := P) (L := L)).Adj
+private instance : DecidableRel (incidenceGraph P L).Adj
   | .inl p, .inr l | .inr l, .inl p => inferInstanceAs (Decidable (p ∈ l))
   | .inl _, .inl _ | .inr _, .inr _ => isFalse id
 
 variable [Fintype P] [Fintype L] [DecidableEq P] [DecidableEq L] [ProjectivePlane P L]
 
 local notation "q" => ProjectivePlane.order P L
-
-omit [DecidableRel (fun (p : P) (l : L) => p ∈ l)] [Fintype P] [Fintype L]
-  [DecidableEq L] in
-private theorem incidence_connected : (G).Connected := by
-  obtain ⟨p, p₂, -, -, l₂, -, -, -, -, hp₂, -⟩ :=
-    ProjectivePlane.exists_config (P := P) (L := L)
-  rw [connected_iff_exists_forall_reachable]
-  refine ⟨.inl p, ?_⟩
-  have toPoint (p' : P) : (G).Reachable (.inl p) (.inl p') := by
-    by_cases h : p = p'
-    · subst p'
-      exact Reachable.rfl
-    obtain ⟨l, ⟨hl, hl'⟩, -⟩ := HasLines.existsUnique_line P L p p' h
-    exact (show (G).Adj (.inl p) (.inr l) from hl).reachable.trans
-      (show (G).Adj (.inr l) (.inl p') from hl').reachable
-  rintro (p' | l)
-  · exact toPoint p'
-  · have h : ∃ p' : P, p' ∈ l := by
-      by_cases he : l = l₂
-      · exact ⟨p₂, he ▸ hp₂⟩
-      · obtain ⟨p', hp', -⟩ := HasPoints.existsUnique_point P L l l₂ he
-        exact ⟨p', hp'.1⟩
-    obtain ⟨p', hp'⟩ := h
-    exact (toPoint p').trans (show (G).Adj (.inl p') (.inr l) from hp').reachable
 
 private def incidenceColor : P ⊕ L → Bool
   | .inl _ => false
@@ -393,7 +359,7 @@ private def incidenceColor : P ⊕ L → Bool
 omit [DecidableRel (fun (p : P) (l : L) => p ∈ l)] [DecidableEq P] [DecidableEq L] in
 private theorem incidence_balanced : HasBipartitionOfSize G (q ^ 2 + q + 1) := by
   refine ⟨incidenceColor, ?_, ?_, ?_⟩
-  · rintro (p | l) (p' | l') h <;> simp_all [incidenceColor, incidenceGraph, incidenceAdj]
+  · rintro (p | l) (p' | l') h <;> simp_all [incidenceColor, incidenceGraph]
   · have h := Finset.natCast_card_filter (R := ℕ)
       (fun i : P ⊕ L => incidenceColor i = false) Finset.univ
     rw [← ProjectivePlane.card_points P L]
@@ -703,10 +669,9 @@ private theorem order_five : ProjectivePlane.order (Fin 31) (Fin 31) = 5 := by
   omega
 
 /-- An incidence graph of a concrete finite projective plane of order five. -/
-private def planeFive : SimpleGraph (Fin 31 ⊕ Fin 31) := incidenceGraph
+private def planeFive : SimpleGraph (Fin 31 ⊕ Fin 31) := incidenceGraph _ _
 
-private instance : DecidableRel planeFive.Adj := inferInstanceAs (DecidableRel (incidenceGraph
-  (P := Fin 31) (L := Fin 31)).Adj)
+private instance : DecidableRel planeFive.Adj := inferInstanceAs (DecidableRel (incidenceGraph (Fin 31) (Fin 31)).Adj)
 
 section Comparison
 
@@ -716,7 +681,7 @@ variable {P L : Type*} [Membership P L] [DecidableRel (fun (p : P) (l : L) => p 
 /-- Every order-five projective-plane incidence graph loses the matched-count comparison
 to the explicit connected competitor. -/
 private theorem order_five_comparison (horder : ProjectivePlane.order P L = 5) :
-    let G := incidenceGraph (P := P) (L := L)
+    let G := incidenceGraph P L
     G.Connected ∧ competitor.Connected ∧
     HasBipartitionOfSize G 31 ∧ HasBipartitionOfSize competitor 31 ∧
     Fintype.card (P ⊕ L) = 62 ∧ Fintype.card CompetitorVertex = 62 ∧
@@ -754,7 +719,7 @@ def claim : Prop :=
   ∀ (P L V : Type) [Membership P L] [DecidableRel (fun (p : P) (l : L) => p ∈ l)]
     [Fintype P] [Fintype L] [DecidableEq P] [DecidableEq L] [ProjectivePlane P L]
     [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
-    let I := incidenceGraph (P := P) (L := L)
+    let I := incidenceGraph P L
     I.Connected → G.Connected →
     HasBipartitionOfSize I (Fintype.card P) → HasBipartitionOfSize G (Fintype.card P) →
     Fintype.card (P ⊕ L) = Fintype.card V → I.edgeFinset.card = G.edgeFinset.card →

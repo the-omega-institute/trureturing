@@ -100,7 +100,7 @@ def feasible (b x0 x1 x2 x3 t : R) : Prop :=
   0≤x0 ∧ 0≤x1 ∧ 0≤x2 ∧ 0≤x3 ∧ x0+x1+x2+x3=1 ∧
   5/4-2*v0 b x0 x1 x2 x3≤t ∧ 1/8≤v1 b x0 x1 x2 x3 ∧
   1/8≤v2 b x0 x1 x2 x3 ∧ 1/8≤v3 b x0 x1 x2 x3
-private theorem scale_pos (b : R) (ha : 1/5≤b) (hb : b≤1/4) : 0<sc b := by
+theorem scale_pos (b : R) (ha : 1/5≤b) (hb : b≤1/4) : 0<sc b := by
   exact mul_pos (by linarith) (den_pos b ha hb)
 
 /-- Uniform sharp quotient relaxation lower bound for an entire source latitude interval. -/

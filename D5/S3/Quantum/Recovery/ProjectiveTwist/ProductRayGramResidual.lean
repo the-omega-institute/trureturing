@@ -18,7 +18,7 @@ open Matrix
 def wedge {R : Type*} [CommRing R] (x y : Fin 4 → R) (i j : Fin 4) :=
   x i * y j - y i * x j
 
-private theorem product_spinor_determinant {R : Type*} [CommRing R] (x y a b : Fin 4 → R) :
+theorem product_spinor_determinant {R : Type*} [CommRing R] (x y a b : Fin 4 → R) :
     (of (fun i => ![x i * a i, x i * b i, y i * a i, y i * b i]) :
       Matrix (Fin 4) (Fin 4) R).det =
     wedge x y 0 2 * wedge x y 1 3 * wedge a b 0 1 * wedge a b 2 3 -

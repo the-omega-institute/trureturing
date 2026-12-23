@@ -1,6 +1,8 @@
 """Select started compiler and report publications on protected dev in source order."""
 
 import argparse
+import atexit
+from functools import cache
 import hashlib
 import importlib.util
 import io
@@ -8,6 +10,8 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+from threading import Lock
 import zipfile
 
 
@@ -28,6 +32,34 @@ exact_release = pin.exact_release
 uploaded = pin.uploaded
 read_asset = pin.read_asset
 publication_status = pin.publication_status
+
+
+@cache
+def _archive_checks(runtime):
+    # Reuse one reader per worker, including large restores with many tiny archives.
+    child = subprocess.Popen([runtime, "report-archive-checks"], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    lock = Lock()
+
+    @atexit.register
+    def close():
+        child.stdin.close()
+        child.stdout.close()
+        child.wait()
+
+    def check(operation, request):
+        with lock:
+            print(json.dumps([operation, request], separators=(",", ":")), file=child.stdin, flush=True)
+            return json.loads(child.stdout.readline())
+    return check
+
+
+def phase_query(step, observations):
+    reader = _archive_checks(os.environ["TRURETURING_REPORT_PHASE"])
+    result = reader("report-phase", [step, observations])
+    if result is None:
+        raise ValueError(f"invalid report phase observation for {step}")
+    return result
 
 
 def first_parents(tip, marker, *, api=None, deadline=None):
@@ -120,18 +152,24 @@ def active_compiler_runs():
                 pages=True):
             live.extend(row for row in page["workflow_runs"]
                         if compiler_origin(row) and row["status"] == status)
+    if os.environ.get("TRURETURING_REPORT_PHASE"):
+        order = phase_query("current", [[r["run_started_at"], r["id"], r["run_attempt"]] for r in live])
+        if order == "published" and not live:
+            return []
+        if not isinstance(order, list) or sorted(order) != list(range(len(live))):
+            raise ValueError("invalid compiler selection order")
+        return [live[i] for i in order]
     return sorted(live, key=lambda row: (row["run_started_at"], row["id"]), reverse=True)
 
 
 def session_state(run, attempt, row):
     if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
-        from restore_report_progress import _archive_checks
         state = _archive_checks(runtime)("report-session", [
             run, attempt, row["id"], row["run_attempt"], row["status"], row["conclusion"]])
         if state not in ("active", "ended", "changed"):
             raise ValueError("invalid compiler session observation")
         return state
-    # The phase pin is read before the report runtime is installed.
+    # Older controllers do not install the session reader at pin time.
     if row["run_attempt"] != attempt:
         return "changed"
     return "active" if row["status"] in LIVE_RUN_STATES and row["conclusion"] is None else "ended"
@@ -142,7 +180,6 @@ def compiler_writer_started(row):
     run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
     pages = pin.api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
     if runtime := os.environ.get("TRURETURING_REPORT_SESSION"):
-        from restore_report_progress import _archive_checks
         jobs = [[job["run_id"], job["run_attempt"], job["name"], job.get("runner_id")]
                 for page in pages for job in page["jobs"]]
         result = _archive_checks(runtime)("report-writer", [run, attempt, jobs])
@@ -156,6 +193,24 @@ def compiler_writer_started(row):
                     and (name in ("pin", "deployment / status") or name.startswith("publish / "))):
                 return True
     return False
+
+
+def matched_writer(row):
+    """The durable pin matches and the refreshed attempt is active."""
+    attempt = row["run_attempt"]
+    # Older controllers have no phase reader. The original positive_id also
+    # accepts integers outside the reader's u64 wire format.
+    if not os.environ.get("TRURETURING_REPORT_PHASE") or attempt >= 2**64:
+        return attempt == 1 or compiler_writer_started(row)
+    action = phase_query("writer", [attempt, True, True, None])
+    if action == "admit":
+        return True
+    if action == "jobs":
+        action = phase_query("writer", [attempt, True, True, compiler_writer_started(row)])
+        if action in ("await", "next"):
+            # Unlike writer_source, we already have the source and fresh row.
+            return action == "await"
+    raise ValueError("invalid compiler writer decision")
 
 
 def matching_parent(source, *saved_runs):
@@ -181,7 +236,7 @@ def matching_parent(source, *saved_runs):
             if session_state(run, row["run_attempt"], row) == "active":
                 # A first-attempt pin is created under the writer lock. A retry
                 # can have inherited this same artifact before obtaining the lock.
-                if row["run_attempt"] == 1 or compiler_writer_started(row):
+                if matched_writer(row):
                     return row
                 continue
             if ended is None:
@@ -237,12 +292,15 @@ def select_backlog(*, parent_run=None):
     candidates = reports.keys() - {marker}
     tip = pin.protected_tip("dev")
     lineage = first_parents(tip, marker) if marker or candidates else ()
-    for source in reversed(lineage):
-        if source not in candidates:
-            continue
+    native = os.environ.get("TRURETURING_REPORT_PHASE")
+    sources = (phase_query("backlog", [lineage, list(reports), marker]) if native else
+               [source for source in reversed(lineage) if source in candidates])
+    for source in sources:
         tag = reports[source]
         assets = exact_release(tag, source, refs[tag])
-        if pin.index_status("report", source, assets, marker) == "published":
+        status = pin.index_status("report", source, assets, marker)
+        skip = phase_query("release", [status, False, None]) == "skip" if native else status == "published"
+        if skip:
             continue
         for name in REPORT_PLANS:
             plan = read_report_plan(tag, source, assets, name)
@@ -251,7 +309,8 @@ def select_backlog(*, parent_run=None):
         else:
             continue
         compiler = publication_status("compiler", source)
-        if compiler == "published":
+        ready = phase_query("release", [status, True, compiler]) == "ready" if native else compiler == "published"
+        if ready:
             return dict(outputs, source=source)
         progress_name = OWNER_LAYOUT if OWNER_LAYOUT in assets else "report-progress-v1.json"
         progress = plan if name == progress_name else read_report_plan(tag, source, assets, progress_name)
@@ -261,14 +320,22 @@ def select_backlog(*, parent_run=None):
             saved_run = positive_id(saved["run"])
             positive_id(saved["attempt"])
         parent = matching_parent(source, saved_run, parent_run)
-        if parent and parent["id"] == saved_run and parent["run_attempt"] < saved["attempt"]:
+        if native:
+            reason = phase_query("pending", [compiler, [saved_run, saved["attempt"]] if saved else None,
+                                 [parent["id"], parent["run_attempt"], parent["status"],
+                                  parent["conclusion"]] if parent else None])
+            active = reason == "compiler-active"
+        else:
+            active = parent is not None and parent["status"] in LIVE_RUN_STATES and parent["conclusion"] is None
+            reason = f"compiler-{compiler}"
+            if parent and parent["id"] == saved_run and parent["run_attempt"] < saved["attempt"]:
+                reason = "stale"
+            elif active:
+                reason = "compiler-active"
+            elif parent and parent["status"] == "completed" and parent["conclusion"] != "success":
+                reason = "compiler-failed"
+        if reason == "stale":
             raise ValueError(f"compiler attempt for {source} predates its persisted report plan")
-        active = parent is not None and parent["status"] in LIVE_RUN_STATES and parent["conclusion"] is None
-        reason = f"compiler-{compiler}"
-        if active:
-            reason = "compiler-active"
-        elif parent and parent["status"] == "completed" and parent["conclusion"] != "success":
-            reason = "compiler-failed"
         return dict(outputs, pending_source=source, pending_reason=reason,
                     parent_run=parent["id"] if parent else "", parent_attempt=parent["run_attempt"] if parent else "",
                     parent_active=str(active).lower())

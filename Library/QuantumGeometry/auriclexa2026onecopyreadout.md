@@ -9,13 +9,15 @@ claim: A completely positive branch on one copy implements the exact ordered-slo
 strata_touched:
   - D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausPurity
   - D5/S3/Quantum/AURICOmega/OneCopyReadout/OrderedSlots
+  - D5/S3/Quantum/AURICOmega/OneCopyReadout/KrausDichotomy
+  - D5/S3/Quantum/AURICOmega/OneCopyReadout/ExactStochasticLaws
 license: citation-only
 triage: anchor
 ---
 
 # Stochastic maps on a same-dimensional readout
 
-On each ordered address the readout divides the squared entry magnitude by the purity. Assuming positive success on every density, a varying readout forces uniform purity scaling on the Hermitian space. Its Kraus support and phase relations yield the scaled monomial unitary. A fixed reading determines the normalized success output, and the trace of the success branch is the expectation of a positive effect bounded by the identity. Basis states and balanced pairs determine exactly the admissible stochastic columns.
+On each ordered address the readout divides the squared entry magnitude by the purity. Assuming the success trace lies in (0,1] on every density, a varying readout forces uniform purity scaling on the Hermitian space. Its Kraus support and phase relations yield the scaled monomial unitary. A fixed reading determines the normalized success output, and the trace of the success branch is the expectation of a positive effect bounded by the identity. Basis states and balanced pairs determine exactly the admissible stochastic columns.
 
 ## Verified locator
 
