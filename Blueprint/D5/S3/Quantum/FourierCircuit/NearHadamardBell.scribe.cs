@@ -35,7 +35,7 @@ internal sealed class NearHadamardBellDocument : IScribeDocumentDefinition
                 "on each BₘBₙᵀ for m ≠ n, as specified below. On each unordered site edge (i,j), require PairHeron on the literal triple " +
                 "(G₀ᵢⱼ,G₁ᵢⱼ,G₂ᵢⱼ). In full, if its entries are a,b,c and E = a²+b²+c², require a+b+c = 0 " +
                 "and both 12−12E−E²−48abc ≥ 0 and 12−12E−E²+48abc ≥ 0. " +
-                "[Paired Heron definition](https://github.com/the-omega-institute/trureturing/blob/4a6cc8d449d1000c10777cee3d14665992541dc7/D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity.lean#L18-L23).")),
+                "[Paired Heron definition](https://github.com/the-omega-institute/trureturing/blob/4a6cc8d449d1000c10777cee3d14665992541dc7/D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity.lean#L23-L26).")),
             Paragraph(Text("Use the normalized real Walsh matrix H = ½[[1,1,1,1],[1,1,−1,−1],[1,−1,1,−1],[1,−1,−1,1]]. " +
                 "Assume 0 ≤ δ ≤ 1/800 and ‖Q(i,·)−H(i,·)‖₂ ≤ δ for every site row i, with this consistent ordering and choice of signs. " +
                 "Unit diagonals and the zero sums give G₀+G₁+G₂ = 3I₄ entrywise. Set Mₘ = QᵀGₘQ. Each Mₘ is positive semidefinite of rank three, " +
@@ -136,6 +136,11 @@ internal sealed class NearHadamardBellDocument : IScribeDocumentDefinition
                 "Each is realized by a rank-three real factor with unit columns, and every edge triple is a permutation of (−1/4,−1/4,1/2) " +
                 "or its negative. Its E = 3/8 and |48abc| = 3/2 satisfy both Heron tests. Yet every shared pair has singular values 3/2 and 1, " +
                 "so the sum is 5/2 and violates the actual spectral cap. PSD of the individual Grams cannot supply positivity of Qphys.")),
+            Paragraph(Text("Zhang's shear_from_raw_diagonals and exact_frame_kills_shear are native Lean declarations in the frozen source at " +
+                "the pinned original #42103 head. The current Lean scalar obstruction uses paired_raw_cap at radius 8δ. The written chart " +
+                "uses paired_raw_cap at radii 8δ and 0 to recover the original separate shear bounds and exact-frame vanishing, respectively. " +
+                "[Original shear bounds](https://github.com/the-omega-institute/trureturing/blob/c1e37e54c23dd82206c4f86bc486f711587429d1/D5/S3/Quantum/FourierCircuit/NearHadamardBell.lean#L88-L93) · " +
+                "[Original zero-shear theorem](https://github.com/the-omega-institute/trureturing/blob/c1e37e54c23dd82206c4f86bc486f711587429d1/D5/S3/Quantum/FourierCircuit/NearHadamardBell.lean#L233-L237).")),
             Paragraph(Text("The frame comparison, signed site correspondence and shared-factor physical assembly above are written mathematics. " +
                 "The native result consumes the scalar inputs. The end-to-end formal bridge from the actual Bloch factors and row closeness " +
                 "to all VisibleWeight and PairReadouts fields remains open. Zhang reported exact replays of 40,401 rational Heron inputs and " +

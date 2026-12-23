@@ -35,7 +35,7 @@ internal sealed class JointKernelHexagonDocument : IScribeDocumentDefinition
                 "The pinned sharp_Heron theorem gives (a²+3)² ≤ 12. As a²+3 is positive, taking the nonnegative square root yields " +
                 "a² ≤ 2√3−3 = R², hence |a| ≤ R. Rotating PairHeron gives the same bound for b and c. Thus the raw triple lies in " +
                 "Kᵣ = {(a,b,c) ∈ [−R,R]³ : a+b+c = 0}. " +
-                "[Paired Heron definition](https://github.com/the-omega-institute/trureturing/blob/4a6cc8d449d1000c10777cee3d14665992541dc7/D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity.lean#L18-L23) · " +
+                "[Paired Heron definition](https://github.com/the-omega-institute/trureturing/blob/4a6cc8d449d1000c10777cee3d14665992541dc7/D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity.lean#L23-L26) · " +
                 "[Rotation of PairHeron](https://github.com/the-omega-institute/trureturing/blob/4a6cc8d449d1000c10777cee3d14665992541dc7/D5/S3/Quantum/FourierCircuit/PairedHeronKernelParity.lean#L117-L118) · " +
                 "[Sharp coordinate inequality](https://github.com/the-omega-institute/trureturing/blob/eb9208984f7bf27597a4a3d4e123951283ee38e6/D5/S3/Quantum/FourierCircuit/NearHadamardBell.lean#L72-L96).")),
             Paragraph(Text("An extreme point of this plane section must saturate at least two coordinates. Otherwise two unsaturated coordinates " +
@@ -106,6 +106,13 @@ internal sealed class JointKernelHexagonDocument : IScribeDocumentDefinition
 
     private static DocumentBlock Scope() => new DocumentBlock.Section(
         H("Formal and physical scope"), Blocks(
+            Paragraph(Text("Zhang's opposite_zero_vertex, dense_orthogonal_kernel_gap and kernel_columns_orthogonal are native Lean declarations " +
+                "in the frozen source at the pinned original #42144 head. The written vertex polynomial and the finite frame's dot products " +
+                "recover the vertex identity and the three pairwise orthogonality equalities. The written dense contradiction uses the current " +
+                "joint_kernel_dual_bound with the original KillsFamily equations and Edge (11/16) on all six edges. " +
+                "[Original vertex identity](https://github.com/the-omega-institute/trureturing/blob/8374b5e99d96543577ddc91869e79fa916909886/D5/S3/Quantum/FourierCircuit/JointKernelHexagon.lean#L90-L92) · " +
+                "[Original dense gap and orthogonality](https://github.com/the-omega-institute/trureturing/blob/8374b5e99d96543577ddc91869e79fa916909886/D5/S3/Quantum/FourierCircuit/JointKernelHexagon.lean#L100-L124) · " +
+                "[Current dual necessity](https://github.com/the-omega-institute/trureturing/blob/eb9208984f7bf27597a4a3d4e123951283ee38e6/D5/S3/Quantum/FourierCircuit/JointKernelHexagon.lean#L125-L138).")),
             Paragraph(Text("The exact-radius hull and dual sufficiency have written proofs. The written Schur complement argument proves PSD and rank three " +
                 "for each displayed matrix. Exact rational LDLᵀ factorizations also verify those two conclusions for the three explicit completions. " +
                 "Retained Lean correspondence for the sharp hull, separation converse and completion assembly remains open. Zhang reported 4,913 rational support controls and exact checks of three PSD matrices. " +
