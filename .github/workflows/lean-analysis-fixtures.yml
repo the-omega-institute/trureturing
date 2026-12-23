@@ -15,16 +15,9 @@ on:
         type: choice
         options:
           - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
         default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
-        type: string
-        required: false
 
 permissions:
   contents: read
@@ -66,20 +59,6 @@ jobs:
           "$helper" service start
           "$helper" service test-attachment
           "$helper" service test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
 
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
