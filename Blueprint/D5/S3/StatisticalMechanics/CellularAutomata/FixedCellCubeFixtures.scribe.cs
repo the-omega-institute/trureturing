@@ -9,23 +9,9 @@ internal sealed class FixedCellCubeFixturesDocument : IScribeDocumentDefinition
     private const string Gid = "D5/S3/StatisticalMechanics/CellularAutomata/FixedCellCubeFixtures";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A finite target-count counterexample and the field-recovery boundary of the eight-site cube.",
-        H("Exact fixed-cell cube examples"),
+        "Causal field reconstruction and archive-sensitive prediction on the eight-site cube.",
+        H("Field reconstruction on the fixed-cell cube"),
         Blocks(
-            Describe.Lean(
-                DescribeId.Create("h64-target-seven"),
-                DeclarationHandle.Create(Gid + ".h64_target_seven"),
-                H("Twelve feasible commands from code 64"),
-                StatementSource.FromAuthor(Disp(TargetStatement())),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The packed cell code 64 is (0, 0, 1). Both boundary fields "
-                    + "are zero and the second rewrite is zero. The function T returns the second "
-                    + "current frame as a function of the first six-bit rewrite. Count(T,7) is the "
-                    + "number of six-bit rewrites returning frame 7. Intent(T,7) is the existing "
-                    + "minimum-Hamming-weight compiler on these inputs, which uses the smaller "
-                    + "unsigned code to break a tie. Command zero reaches 7 at cost zero, whereas "
-                    + "the vacuum command 42 reaches frame 4."))),
-                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("known-neighbors-causal"),
                 DeclarationHandle.Create(Gid + ".known_neighbors_causal"),
@@ -43,24 +29,21 @@ internal sealed class FixedCellCubeFixturesDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("unknown-neighbor-nonrecovery"),
                 DeclarationHandle.Create(Gid + ".unknown_neighbor_nonrecovery"),
-                H("An unknown neighboring archive defeats two-frame prediction"),
+                H("A neighboring archive change reaches the second observed current"),
                 StatementSource.FromAuthor(Disp(NonrecoveryStatement())),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("W is the quiet cube and U differs only in site one's "
-                    + "initial code, 2689 = (1, 0, 42). All commands are zero. The current "
-                    + "frames agree initially at every site, and the full cell at site zero "
-                    + "agrees at ticks zero and one. Step applies one synchronous tick, At "
-                    + "reads a cell, and Read records the two observed frames at site zero. "
-                    + "FieldOne and Next are the field at tick one and the visible frame at "
-                    + "tick two there. The two worlds give the same pair (0, 0), but their "
-                    + "fields and next frames are respectively 0 and 2. The frozen target "
-                    + "recovery criterion excludes a decoder on the two-frame observation."))),
+                Blocks(Paragraph(Text("Start from an arbitrary cube W and replace only the "
+                    + "archive of its x-neighbor at site one by a different frame a. Write U "
+                    + "for the resulting cube. Both runs use the same first and second rewrite "
+                    + "vectors c and d. At reads a complete cell, Past reads its archive, "
+                    + "Current reads its current frame, and Step applies the given rewrite "
+                    + "vector for one synchronous update. The initial current arrays agree. "
+                    + "The archive difference first changes the neighbor's current. The "
+                    + "mixer's x-coordinate swap is injective and the other two reads agree, "
+                    + "so the second current at site zero differs even though its full cells "
+                    + "agreed at ticks zero and one. The target recovery criterion then "
+                    + "rules out recovering that current solely from those two local cells."))),
                 DescribeRole.Theorem))));
-
-    private static Formula TargetStatement() =>
-        And(Eq(Call("Count", V("T"), D(7)), D(1, 2)),
-            And(Eq(Call("Intent", V("T"), D(7)), Call("Some", D(0))),
-                And(Eq(Call("T", D(0)), D(7)), Eq(Call("T", D(4, 2)), D(4)))));
 
     private static Formula CausalStatement()
     {
@@ -76,29 +59,23 @@ internal sealed class FixedCellCubeFixturesDocument : IScribeDocumentDefinition
 
     private static Formula NonrecoveryStatement()
     {
-        Formula quiet = V("W"), other = V("U"), site = V("i");
-        var initial = All("i", V("Site"), Eq(Call("Current", Call("At", quiet, site)),
-            Call("Current", Call("At", other, site))));
-        Formula decoder = new Formula.Not(Bind(FormulaQuantifier.Exists, "d",
-            Arrow(V("FramePair"), V("Frame")),
-            Eq(V("Next"), Call("Compose", V("d"), V("Read")))));
-        var facts = new Formula[]
-        {
-            initial,
-            Eq(Call("At", quiet, D(0)), Call("At", other, D(0))),
-            Eq(Call("At", Call("Step", quiet), D(0)), Call("At", Call("Step", other), D(0))),
-            Eq(Call("Read", quiet), Call("Pair", D(0), D(0))),
-            Eq(Call("Read", other), Call("Pair", D(0), D(0))),
-            Eq(Call("FieldOne", quiet), D(0)),
-            Eq(Call("FieldOne", other), D(2)),
-            Eq(Call("Next", quiet), D(0)),
-            Eq(Call("Next", other), D(2)),
-        };
-        for (int index = facts.Length - 1; index >= 0; --index)
-        {
-            decoder = And(facts[index], decoder);
-        }
-        return decoder;
+        Formula world = V("W"), archive = V("a"), first = V("c"), second = V("d");
+        Formula site = V("i"), zero = D(0);
+        var other = Call("ReplaceArchive", world, archive);
+        var firstWorld = Call("Step", world, first);
+        var firstOther = Call("Step", other, first);
+        var secondWorld = Call("Step", firstWorld, second);
+        var secondOther = Call("Step", firstOther, second);
+        var oldCurrents = All("i", V("Site"), Eq(Call("Current", Call("At", other, site)),
+            Call("Current", Call("At", world, site))));
+        var initial = Eq(Call("At", other, zero), Call("At", world, zero));
+        var firstEqual = Eq(Call("At", firstOther, zero), Call("At", firstWorld, zero));
+        var secondDistinct = Ne(Call("Current", Call("At", secondOther, zero)),
+            Call("Current", Call("At", secondWorld, zero)));
+        var changed = Ne(archive, Call("Past", Call("At", world, D(1))));
+        var commands = Arrow(V("Site"), V("Control"));
+        return All("W", V("Cube"), All("a", V("Frame"), All("c", commands, All("d", commands,
+            Imp(changed, And(oldCurrents, And(initial, And(firstEqual, secondDistinct))))))));
     }
 
     private static Formula V(string name) => F.Id(name);
@@ -111,6 +88,8 @@ internal sealed class FixedCellCubeFixturesDocument : IScribeDocumentDefinition
         Bind(FormulaQuantifier.ForAll, name, domain, body);
     private static Formula Eq(Formula left, Formula right) =>
         new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+    private static Formula Ne(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.NotEqual, right);
     private static Formula Lt(Formula left, Formula right) =>
         new Formula.Relation(left, FormulaRelationOperator.LessThan, right);
     private static Formula And(Formula left, Formula right) =>

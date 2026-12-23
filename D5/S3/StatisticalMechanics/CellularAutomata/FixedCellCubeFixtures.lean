@@ -1,13 +1,12 @@
 /- GID: D5/S3/StatisticalMechanics/CellularAutomata/FixedCellCubeFixtures
    generality: I
    mirror-B: D5/B/S3/StatisticalMechanics/CellularAutomata/FixedCellCubeFixtures
-   mirror-E: none(waiver:finite-exact-book-fixtures)
+   mirror-E: none(waiver:causal-cube-reconstruction)
    anchors: []
    utility: none
-   digest: The H64 target fiber and the exact history-recovery boundary on the eight-site cube. -/
+   digest: Causal field reconstruction and archive-sensitive prediction on the eight-site cube. -/
 
 import D5.S3.StatisticalMechanics.CellularAutomata.FixedCellReconstruction
-import D5.S3.ConceptDynamics.Restoration.TargetRecoveryCriterion
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -15,7 +14,6 @@ set_option relaxedAutoImplicit false
 namespace FixedCellCubeFixtures
 
 open FixedCellReconstruction
-open D5.S3.ConceptDynamics.Restoration.TargetRecoveryCriterion
 
 private abbrev Site := Fin 8
 private abbrev Cube := World Site
@@ -40,21 +38,6 @@ private def phase : Control ≃ Control where
   invFun u := rotate (rotate u)
   left_inv := rotate_period
   right_inv := rotate_period
-
-private def target (h : Cell) (δ : Control) : Frame :=
-  current (cellStep phase 0 0 (cellStep phase 0 δ h))
-
-/-- At code 64 and zero boundary fields, twelve commands reach frame 7. The
-minimum-cost command is zero, and the vacuum's command 42 reaches frame 4. -/
-theorem h64_target_seven :
-    Nat.card {δ : Control // target (decode 64) δ = 7} = 12 ∧
-    compileIntent phase 0 0 (decode 64) 7 = some 0 ∧
-    target (decode 64) 0 = 7 ∧ target (decode 64) 42 = 4 := by
-  refine ⟨?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
-  change Nat.card {δ : Control //
-    current (cellStep phase 0 0 (cellStep phase 0 δ (decode 64))) = 7} = 12
-  rw [nextTarget_fiber_card]
-  decide +kernel
 
 private def neighbor (i : Site) (axis : Nat) : Site := Fin.ofNat 8 (i.val ^^^ axis)
 
@@ -145,37 +128,90 @@ theorem known_neighbors_causal :
       ∀ f g t, (∀ s < t, f s = g s) → decodeField f t = decodeField g t := by
   exact ⟨reconstruct, funext fun s => (reconstruct_exact s).symm, reconstruct_causal⟩
 
-private def quiet : Cube := fun _ => vacuum
-private def unknownNeighbor : Cube := fun i => if i = 1 then decode 2689 else vacuum
-private def zeroSchedule : Schedule := fun _ _ => 0
+private def replaceArchive (w : Cube) (archive : Frame) : Cube :=
+  fun i => if i = 1 then (archive, current (w i), control (w i)) else w i
 
-private def twoFrames (w : Cube) : Frame × Frame :=
-  (current (w 0), current (run zeroSchedule w 1 0))
+private def swapXY (x : Frame) : Frame := bits (x.getLsbD 1) (x.getLsbD 0) (x.getLsbD 2)
 
-private def nextAfterTwo (w : Cube) : Frame := current (run zeroSchedule w 2 0)
-private def fieldAtOne (w : Cube) : Frame := field (run zeroSchedule w 1) 0
+private theorem swapXY_cancel (x : Frame) : swapXY (swapXY x) = x := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  have cases : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  rcases cases with rfl | rfl | rfl <;>
+    simp only [swapXY, bits, BitVec.getLsbD_append, BitVec.getLsbD_ofBool] <;> rfl
 
-/-- An unknown initial neighboring archive invalidates two-frame prediction.
-The examples also agree on every initial current frame and on the observed
-site's complete cells through tick one. -/
-theorem unknown_neighbor_nonrecovery :
-    (∀ i, current (quiet i) = current (unknownNeighbor i)) ∧
-    quiet 0 = unknownNeighbor 0 ∧
-    run zeroSchedule quiet 1 0 = run zeroSchedule unknownNeighbor 1 0 ∧
-    twoFrames quiet = (0, 0) ∧ twoFrames unknownNeighbor = (0, 0) ∧
-    fieldAtOne quiet = 0 ∧ fieldAtOne unknownNeighbor = 2 ∧
-    nextAfterTwo quiet = 0 ∧ nextAfterTwo unknownNeighbor = 2 ∧
-    ¬∃ predict : Frame × Frame → Frame, nextAfterTwo = predict ∘ twoFrames := by
-  have readQuiet : twoFrames quiet = (0, 0) := by decide +kernel
-  have readUnknown : twoFrames unknownNeighbor = (0, 0) := by decide +kernel
-  have nextQuiet : nextAfterTwo quiet = 0 := by decide +kernel
-  have nextUnknown : nextAfterTwo unknownNeighbor = 2 := by decide +kernel
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, readQuiet, readUnknown,
-    by decide +kernel, by decide +kernel, nextQuiet, nextUnknown, ?_⟩
-  intro recovery
-  have same := (target_recovery_criterion twoFrames nextAfterTwo).1.mp recovery
-    (readQuiet.trans readUnknown.symm)
-  rw [nextQuiet, nextUnknown] at same
-  exact (by decide : (0 : Frame) ≠ 2) same
+private theorem current_replaceArchive (w : Cube) (archive : Frame) (i : Site) :
+    current (replaceArchive w archive i) = current (w i) := by
+  by_cases hi : i = 1 <;> simp [replaceArchive, hi, current]
+
+private theorem field_replaceArchive (w : Cube) (archive : Frame) (i : Site) :
+    field (replaceArchive w archive) i = field w i := by
+  unfold field
+  congr 1
+  exact funext (current_replaceArchive w archive)
+
+private theorem first_elsewhere (w : Cube) (archive : Frame) (δ : Site → Control)
+    (i : Site) (hi : i ≠ 1) :
+    worldStep phase mix δ (replaceArchive w archive) i = worldStep phase mix δ w i := by
+  change cellStep phase (field (replaceArchive w archive) i) (δ i)
+      (replaceArchive w archive i) = cellStep phase (field w i) (δ i) (w i)
+  rw [field_replaceArchive]
+  simp [replaceArchive, hi]
+
+private theorem first_neighbor_distinct (w : Cube) (archive : Frame) (δ : Site → Control)
+    (changed : archive ≠ past (w 1)) :
+    current (worldStep phase mix δ (replaceArchive w archive) 1) ≠
+      current (worldStep phase mix δ w 1) := by
+  intro eq
+  change current (cellStep phase (field (replaceArchive w archive) 1)
+      (δ 1) (replaceArchive w archive 1)) =
+    current (cellStep phase (field w 1) (δ 1) (w 1)) at eq
+  rw [field_replaceArchive] at eq
+  simp only [replaceArchive, cellStep, past, current, FixedCellReconstruction.control] at eq
+  exact changed ((BitVec.xor_left_inj _).mp ((BitVec.xor_left_inj _).mp eq))
+
+private theorem field_neighbor_distinct (w : Cube) (archive : Frame) (δ : Site → Control)
+    (changed : archive ≠ past (w 1)) :
+    field (worldStep phase mix δ (replaceArchive w archive)) 0 ≠
+      field (worldStep phase mix δ w) 0 := by
+  intro eq
+  have h2 := first_elsewhere w archive δ 2 (by decide)
+  have h4 := first_elsewhere w archive δ 4 (by decide)
+  have mixer (a : Cube) : field a 0 =
+      (swapXY (current (a 1)) ^^^
+        bits ((current (a 2)).getLsbD 0) ((current (a 2)).getLsbD 2)
+          ((current (a 2)).getLsbD 1)) ^^^
+        bits ((current (a 4)).getLsbD 2) ((current (a 4)).getLsbD 0)
+          ((current (a 4)).getLsbD 1) := rfl
+  rw [mixer, mixer, h2, h4] at eq
+  have mapped := (BitVec.xor_left_inj _).mp ((BitVec.xor_left_inj _).mp eq)
+  have original := congrArg swapXY mapped
+  rw [swapXY_cancel, swapXY_cancel] at original
+  exact first_neighbor_distinct w archive δ changed original
+
+/-- Changing only the initial archive at a direct neighbor preserves all
+initial currents and the entire observed cell through tick one, but changes
+its second current whenever the archive differs. The two rewrite vectors are
+arbitrary and are shared between both runs. -/
+theorem unknown_neighbor_nonrecovery
+    (w : Cube) (archive : Frame) (first second : Site → Control)
+    (changed : archive ≠ past (w 1)) :
+    let w' := replaceArchive w archive
+    (∀ i, current (w' i) = current (w i)) ∧
+      w' 0 = w 0 ∧
+      worldStep phase mix first w' 0 = worldStep phase mix first w 0 ∧
+      current (worldStep phase mix second (worldStep phase mix first w') 0) ≠
+        current (worldStep phase mix second (worldStep phase mix first w) 0) := by
+  dsimp only
+  have firstEqual := first_elsewhere w archive first 0 (by decide)
+  refine ⟨current_replaceArchive w archive, by simp [replaceArchive], firstEqual, ?_⟩
+  intro eq
+  change current (cellStep phase (field (worldStep phase mix first (replaceArchive w archive)) 0)
+      (second 0) (worldStep phase mix first (replaceArchive w archive) 0)) =
+    current (cellStep phase (field (worldStep phase mix first w) 0) (second 0)
+      (worldStep phase mix first w 0)) at eq
+  rw [firstEqual] at eq
+  simp only [cellStep, current] at eq
+  exact field_neighbor_distinct w archive first changed ((BitVec.xor_right_inj _).mp eq)
 
 end FixedCellCubeFixtures
