@@ -31,27 +31,44 @@ jobs:
       parent_attempt: ${{ steps.pin.outputs.parent_attempt }}
       parent_active: ${{ steps.pin.outputs.parent_active }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/report-publisher-facts/mise.toml
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_backlog.py
             /.github/scripts/report_schedule.py
           persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+        with:
+          version: 2026.11.12
+          working_directory: Meta/report-publisher-facts
+          install_args: http:trureturing-compiled-judge-runtime
+          env: false
+          cache: false
       - id: pin
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
           REPORT_BACKFILL_SOURCE: ${{ inputs.backfill_source }}
-        run: python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-publisher-facts/mise.toml
+        run: |
+          runtime=$(mise -C Meta/report-publisher-facts which trureturing-compiled-judge-runtime)
+          "$runtime" --help | grep -wq report-phase
+          TRURETURING_REPORT_PHASE="$runtime" TRURETURING_REPORT_SESSION="$runtime" \
+            python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
       - name: Surface a pending or invalid report pin
         if: steps.pin.outcome == 'failure'
         run: exit 1
       - if: steps.pin.outputs.upload == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: report-pin-${{ inputs.phase }}-${{ github.run_id }}
           path: ${{ runner.temp }}/pin
@@ -82,11 +99,11 @@ jobs:
     env:
       TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/report-workflow/.config/mise/conf.d
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.pin.outputs.source }}
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: report-workflow
@@ -95,12 +112,10 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
+            /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
+            /Meta/publisher-dispatch/mise.toml
             /Meta/source-tool-route/mise.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/install-report-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -112,7 +127,7 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('report-workflow/.config/mise/conf.d/reg-interface.toml', 'report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -123,12 +138,8 @@ jobs:
           cache: false
       - id: report_readers
         uses: ./report-workflow/.github/actions/lean-report-cache/readers
-      - uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/report-workflow
         with:
@@ -148,7 +159,7 @@ jobs:
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         run: lake -d Reg env true
       - name: Check out the artifact uploader used by the coordinator
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: actions/upload-artifact
           ref: b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -184,7 +195,7 @@ jobs:
     outputs:
       ready: ${{ steps.verify.outputs.ready }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
@@ -223,7 +234,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false

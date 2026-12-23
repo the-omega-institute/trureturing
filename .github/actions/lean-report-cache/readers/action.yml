@@ -4,6 +4,9 @@ outputs:
   readers:
     description: Python modules exported by the source-pinned runtime
     value: ${{ steps.prepare.outputs.readers }}
+  runtime:
+    description: Source-pinned report worker executable
+    value: ${{ steps.prepare.outputs.runtime }}
 runs:
   using: composite
   steps:
@@ -15,15 +18,6 @@ runs:
       run: |
         set -euo pipefail
         controller="$(cd "$GITHUB_ACTION_PATH/../../../.." && pwd)"
-        if [[ -f Meta/tools-release.json ]]; then
-          if [[ -f "$controller/Meta/tools-release.json" ]]; then
-            bash "$controller/.github/scripts/install-report-tools.sh"
-            bash "$controller/.github/scripts/install-release-tools.sh" --transport-only
-          else
-            bash "$controller/.github/scripts/install-report-tools.sh" --source-only
-          fi
-          exit 0
-        fi
         selector="$controller/Meta/source-tool-route"
         profile=Meta/report-worker-managed-lean
         export MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml
@@ -36,11 +30,12 @@ runs:
           echo "Expected pinned report readers for the selected source" >&2
           exit 1
         fi
-        export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta"
-        export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/$profile"
+        profile="$(bash "$GITHUB_ACTION_PATH/worker-profile.sh")"
+        export MISE_CEILING_PATHS="${profile%/*}"
+        export MISE_TRUSTED_CONFIG_PATHS="$profile"
         tool=http:trureturing-compiled-judge-runtime
         mise -C "$profile" install "$tool"
         runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
         readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
         test -f "$readers/lean_module_remote.py"
-        printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
+        printf 'readers=%s\nruntime=%s\n' "$readers" "$runtime" >> "$GITHUB_OUTPUT"

@@ -20,8 +20,8 @@ open LeanInformationAudit
 
 universe u
 
-private abbrev Q := ULift.{u} ℚ
-private instance : IsStrictOrderedRing Q.{u} :=
+abbrev Q := ULift.{u} ℚ
+instance : IsStrictOrderedRing Q.{u} :=
   Function.Injective.isStrictOrderedRing (R := ℚ) ULift.down rfl rfl
     (fun _ _ => rfl) (fun _ _ => rfl) Iff.rfl Iff.rfl
 
@@ -30,7 +30,7 @@ private theorem half_eq_left_one : (1 / 2 : ℚ) = 1 * 1 / (1 + 1 * 1) := by nor
 /-! ### Ordered fields: the field and its order are parameters, the slope is the state. -/
 
 /-- Parameters: a field with a linear order. The observation is `0 < t`. -/
-private abbrev signFamily : Signature :=
+abbrev signFamily : Signature :=
   Reg.Support.UniverseSingleReadout.signature ((F : Type u) × (_ : Field F) × LinearOrder F)
     (fun p => p.1) (fun _ => Bool)
 
@@ -51,7 +51,7 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
   intro h
   exact Bool.false_ne_true (h (F := Q.{u}) (lam := 1) (t := 1) one_pos EdgeVertex.root)
 
-private theorem dependence : ObservationalDependence signFamily.{u} actual.{u} := by
+theorem dependence : ObservationalDependence signFamily.{u} actual.{u} := by
   intro _
   refine ⟨⟨Q.{u}, inferInstance, inferInstance⟩, 1, 0, ?_⟩
   change decide ((0 : Q.{u}) < 1) ≠ decide ((0 : Q.{u}) < 0)

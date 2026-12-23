@@ -6,6 +6,9 @@
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicMinimum.small_component_bound; instance=D5/S3/Combinatorics/Graph/ZeroForcing/SubcubicCatalog.catalog
    digest: Checked vertex augmentations certify a connected subcubic graph catalog. -/
 import Batteries.Tactic.OpenPrivate
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.BitIndices
+import Mathlib.Tactic
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicCertificates.SmallCatalog
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicCertificates.PackedCatalogSevenThroughNine
 import D5.S3.Combinatorics.Graph.ZeroForcing.SubcubicCertificates.PackedCatalogTen
@@ -335,49 +338,197 @@ private theorem augmentedBit_iff {n p : ℕ} (s : List (Fin n)) (u v : Option (F
   have hlt (a : Fin n) : a.val ≠ n := Nat.ne_of_lt a.isLt
   cases u <;> cases v <;> simp [vertexIndex, augmentedBit, extend, testBit_maskOf, edgeBit_iff, hlt]
 
+namespace TriangularEdgeIndex
+
+private def row (v : ℕ) : ℕ := v * (v - 1) / 2
+
+private theorem row_step (v : ℕ) : row (v + 1) = row v + v :=
+  Nat.triangle_succ v
+
+private theorem row_mono : Monotone row :=
+  monotone_nat_of_le_succ (fun v => by rw [row_step]; omega)
+
+private def key (u v : ℕ) : ℕ := row (max u v) + min u v
+
+private theorem ordered {u v : ℕ} (h : u < v) : key u v = row v + u := by
+  simp [key, max_eq_right h.le, min_eq_left h.le]
+
+private theorem ordered_injective {u v a b : ℕ} (hu : u < v) (ha : a < b)
+    (h : key u v = key a b) : u = a ∧ v = b := by
+  rw [ordered hu, ordered ha] at h
+  have below {first second left right : ℕ} (hf : first < second) (hr : second < right) :
+      row second + first < row right + left := by
+    have hm := row_mono (show second + 1 ≤ right by omega)
+    rw [row_step] at hm
+    omega
+  have hv : v = b := by
+    rcases lt_trichotomy v b with hl | he | hr
+    · have hlt : row v + u < row b + a := below hu hl
+      omega
+    · exact he
+    · have hlt : row b + a < row v + u := below ha hr
+      omega
+  subst b
+  exact ⟨by omega, rfl⟩
+
+private theorem commute (u v : ℕ) : key u v = key v u := by
+  simp [key, max_comm, min_comm]
+
+
+end TriangularEdgeIndex
+
+namespace SparseEdgeMask
+
+private def encode : List ℕ → ℕ
+  | [] => 0
+  | i :: rest => (2 ^ i) ||| encode rest
+
+private theorem testBit_encode (edges : List ℕ) (i : ℕ) :
+    (encode edges).testBit i = true ↔ i ∈ edges := by
+  induction edges with
+  | nil => simp [encode]
+  | cons edge rest ih =>
+    simp only [encode, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true, decide_eq_true_eq,
+      ih, List.mem_cons]
+    exact or_congr eq_comm Iff.rfl
+
+end SparseEdgeMask
+
+namespace EdgeMaskPermutation
+
+open TriangularEdgeIndex
+
+private theorem key_injective_up_to_swap {u v x y : ℕ} (huv : u ≠ v) (hxy : x ≠ y)
+    (h : key u v = key x y) : (u = x ∧ v = y) ∨ (u = y ∧ v = x) := by
+  rcases lt_or_gt_of_ne huv with h₁ | h₁ <;> rcases lt_or_gt_of_ne hxy with h₂ | h₂
+  · exact Or.inl (ordered_injective h₁ h₂ h)
+  · exact Or.inr (ordered_injective h₁ h₂ (h.trans (commute x y)))
+  · obtain ⟨hvy, hux⟩ := ordered_injective h₁ h₂ ((commute v u).trans h)
+    exact Or.inr ⟨hux, hvy⟩
+  · obtain ⟨hvy, hux⟩ := ordered_injective h₁ h₂ ((commute v u).trans (h.trans (commute x y)))
+    exact Or.inl ⟨hux, hvy⟩
+
+private def orderedPairs (n : ℕ) : List (ℕ × ℕ) :=
+  (List.range n).flatMap fun v => (List.range v).map fun u => (u, v)
+
+private theorem mem_orderedPairs {n u v : ℕ} :
+    (u, v) ∈ orderedPairs n ↔ u < v ∧ v < n := by
+  simp only [orderedPairs, List.mem_flatMap, List.mem_range, List.mem_map]
+  constructor
+  · rintro ⟨last, hlast, first, hfirst, hpair⟩
+    cases hpair
+    exact ⟨hfirst, hlast⟩
+  · rintro ⟨huv, hvn⟩
+    exact ⟨v, hvn, u, huv, rfl⟩
+
+private def encodedImage (n : ℕ) (source : ℕ → ℕ → Bool) (image : ℕ → ℕ) : ℕ :=
+  SparseEdgeMask.encode (((orderedPairs n).filter fun (u, v) => source u v).map
+    fun (u, v) => key (image u) (image v))
+
+private theorem sound {n mask : ℕ} {source : ℕ → ℕ → Bool} {image : ℕ → ℕ}
+    (hsymm : ∀ u v, source u v = source v u)
+    (hinj : ∀ {u v}, u < n → v < n → image u = image v → u = v)
+    (valid : encodedImage n source image = mask)
+    {u v : ℕ} (hu : u < n) (hv : v < n) (huv : u ≠ v) :
+    mask.testBit (key (image u) (image v)) = true ↔ source u v = true := by
+  have hpair : image u ≠ image v := fun h => huv (hinj hu hv h)
+  unfold encodedImage at valid
+  rw [← valid, SparseEdgeMask.testBit_encode, List.mem_map]
+  constructor
+  · rintro ⟨⟨a, b⟩, hmem, hkey⟩
+    obtain ⟨hp, hs⟩ := List.mem_filter.mp hmem
+    obtain ⟨hab, hb⟩ := mem_orderedPairs.mp hp
+    have ha := hab.trans hb
+    have hpair' : image a ≠ image b := fun h => hab.ne (hinj ha hb h)
+    rcases key_injective_up_to_swap hpair' hpair hkey with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · obtain rfl := hinj ha hu h₁
+      obtain rfl := hinj hb hv h₂
+      exact hs
+    · obtain rfl := hinj ha hv h₁
+      obtain rfl := hinj hb hu h₂
+      exact (hsymm b a).trans hs
+  · intro hs
+    rcases lt_or_gt_of_ne huv with hlt | hgt
+    · exact ⟨(u, v), List.mem_filter.mpr ⟨mem_orderedPairs.mpr ⟨hlt, hv⟩, hs⟩, rfl⟩
+    · have hrev : source v u = true := (hsymm v u).trans hs
+      exact ⟨(v, u), List.mem_filter.mpr ⟨mem_orderedPairs.mpr ⟨hgt, hu⟩, hrev⟩,
+        commute _ _⟩
+
+
+end EdgeMaskPermutation
+
 private def permDigit (m code i : ℕ) : ℕ :=
   code / m ^ i % m
 
+private def vertexAt {n : ℕ} (i : ℕ) : Option (Fin n) :=
+  if h : i < n then some ⟨i, h⟩ else none
+
+private theorem vertexIndex_at {n i : ℕ} (hi : i < n + 1) :
+    (vertexIndex (vertexAt (n := n) i)).val = i := by
+  by_cases h : i < n
+  · simp [vertexAt, h, vertexIndex]
+  · have he : i = n := by omega
+    simp [vertexAt, vertexIndex, he]
+
+private theorem perm_value {n perm : ℕ} (u : Option (Fin n)) :
+    (permutation perm u).val = permDigit (n + 1) perm (vertexIndex u) := by
+  cases u <;> simp [vertexIndex, permutation, permDigit, Fin.ofNat]
+
 private def checkPermutation {n : ℕ} (p c perm : ℕ) (s : List (Fin n)) : Bool :=
-  let m := n + 1
-  let image := permDigit m perm
-  let mask := maskOf s
-  let indices := List.range m
-  indices.all fun u => indices.all fun v =>
-    if u < v then
-      (image u != image v) &&
-        (edgeBit c (image u) (image v) == augmentedBit n p mask u v)
-    else true
+  let f := permutation (n := n) perm
+  decide (∀ u v : Option (Fin n), f u = f v → u = v) &&
+    (EdgeMaskPermutation.encodedImage (n + 1) (augmentedBit n p (maskOf s))
+      (permDigit (n + 1) perm) == c)
 
 private theorem checkedPermutation {n p c perm : ℕ} {s : List (Fin n)}
     (h : checkPermutation p c perm s = true) : checksIso p c perm s.toFinset := by
-  have check (u v : Option (Fin n)) (huv : (vertexIndex u).val < (vertexIndex v).val) :
-      permutation perm u ≠ permutation perm v ∧
-        ((decode (n + 1) c).Adj (permutation perm u) (permutation perm v) ↔
-          (extend (decode n p) s.toFinset).Adj u v) := by
-    have hu : (vertexIndex u).val ∈ List.range (n + 1) := List.mem_range.mpr (vertexIndex u).isLt
-    have hv : (vertexIndex v).val ∈ List.range (n + 1) := List.mem_range.mpr (vertexIndex v).isLt
-    have hb := List.all_eq_true.mp (List.all_eq_true.mp h _ hu) _ hv
-    simp only [ite_eq_left (α := Bool) huv, Bool.and_eq_true, bne_iff_ne, beq_iff_eq] at hb
-    have hval (w : Option (Fin n)) : (permutation perm w).val =
-        permDigit (n + 1) perm (vertexIndex w) := by
-      cases w <;> simp [vertexIndex, permutation, permDigit, Fin.ofNat]
-    refine ⟨fun eq => hb.1 (by simpa only [hval] using congrArg Fin.val eq), ?_⟩
-    rw [← edgeBit_iff, ← augmentedBit_iff, hval, hval, hb.2]
-  constructor
-  · intro u v eq
-    rcases lt_trichotomy (vertexIndex u).val (vertexIndex v).val with hlt | heq | hgt
-    · exact ((check u v hlt).1 eq).elim
-    · exact vertexIndex_injective (Fin.ext heq)
-    · exact ((check v u hgt).1 eq.symm).elim
-  · intro u v
-    rcases lt_trichotomy (vertexIndex u).val (vertexIndex v).val with hlt | heq | hgt
-    · exact (check u v hlt).2
-    · have := vertexIndex_injective (Fin.ext heq)
-      subst v
-      simp
-    · rw [SimpleGraph.adj_comm _ (permutation perm u), SimpleGraph.adj_comm _ u]
-      exact (check v u hgt).2
+  simp only [checkPermutation, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+  obtain ⟨hinj, hmask⟩ := h
+  have hsymm (a b : ℕ) : augmentedBit n p (maskOf s) a b =
+      augmentedBit n p (maskOf s) b a := by
+    by_cases ha : a = n
+    · subst a
+      by_cases hb : b = n
+      · subst b
+        rfl
+      · simp [augmentedBit, hb]
+    · by_cases hb : b = n
+      · subst b
+        simp [augmentedBit, ha]
+      · simp only [augmentedBit, ha, hb, ite_false]
+        by_cases hab : a = b
+        · subst b
+          rfl
+        · have he : index a b = index b a := TriangularEdgeIndex.commute a b
+          have hab' : (a != b) = true := (show (a != b) = true ↔ a ≠ b from bne_iff_ne).2 hab
+          have hba' : (b != a) = true := (show (b != a) = true ↔ b ≠ a from bne_iff_ne).2 (fun h => hab h.symm)
+          simp only [edgeBit, he, hab', hba']
+  have hdigits {a b : ℕ} (ha : a < n + 1) (hb : b < n + 1)
+      (he : permDigit (n + 1) perm a = permDigit (n + 1) perm b) : a = b := by
+    have hp : permutation perm (vertexAt (n := n) a) = permutation perm (vertexAt (n := n) b) := by
+      apply Fin.ext
+      simpa only [perm_value, vertexIndex_at ha, vertexIndex_at hb] using he
+    have eq := congrArg (fun w : Option (Fin n) => (vertexIndex w).val) (hinj _ _ hp)
+    simpa only [vertexIndex_at ha, vertexIndex_at hb] using eq
+  refine ⟨fun _ _ => hinj _ _, ?_⟩
+  intro u v
+  by_cases huv : u = v
+  · subst v
+    simp
+  have hvIndex : (vertexIndex u).val ≠ (vertexIndex v).val :=
+    fun he => huv (vertexIndex_injective (Fin.ext he))
+  have hbit := EdgeMaskPermutation.sound hsymm hdigits hmask
+    (vertexIndex u).isLt (vertexIndex v).isLt hvIndex
+  have hne : (permutation perm u).val ≠ (permutation perm v).val :=
+    fun he => huv (hinj _ _ (Fin.ext he))
+  rw [← edgeBit_iff, ← augmentedBit_iff]
+  have hd : ((permutation perm u).val != (permutation perm v).val) = true :=
+    (show ((permutation perm u).val != (permutation perm v).val) = true ↔
+      (permutation perm u).val ≠ (permutation perm v).val from bne_iff_ne).2 hne
+  simp only [edgeBit, hd, Bool.true_and]
+  change c.testBit (TriangularEdgeIndex.key (permutation perm u).val (permutation perm v).val) = true ↔ _
+  rw [perm_value, perm_value]
+  exact hbit
 
 /-- Extract the digit at a given index from a packed list of fixed-width words. -/
 private def word (width data i : ℕ) : ℕ :=

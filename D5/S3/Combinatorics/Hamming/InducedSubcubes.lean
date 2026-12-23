@@ -354,11 +354,11 @@ private theorem induced_cube_coordinates {k n : ℕ} (U : Set (Fin n → Bool))
   have hs : ∀ q, q ∈ S ↔ q ∈ Set.range d := by simp [S]
   simp_rw [hs]
 
-private def coordinateSet {n : ℕ} (S : Finset (Fin n)) (b : Fin n → Bool) : Set (Fin n → Bool) :=
+def coordinateSet {n : ℕ} (S : Finset (Fin n)) (b : Fin n → Bool) : Set (Fin n → Bool) :=
   {w | ∀ q, q ∉ S → w q = b q}
 
 /-- A coordinate subcube is isomorphic to the cube of its number of free coordinates. -/
-private def coordinateIso {k n : ℕ} (S : Finset (Fin n)) (b : Fin n → Bool) (hS : S.card = k) :
+def coordinateIso {k n : ℕ} (S : Finset (Fin n)) (b : Fin n → Bool) (hS : S.card = k) :
     hypercube k ≃g (hypercube n).induce (coordinateSet S b) := by
   let e := Finset.equivFinOfCardEq hS
   let lift : (Fin k → Bool) → (Fin n → Bool) :=

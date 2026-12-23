@@ -22,21 +22,21 @@ inputs:
 outputs:
   found:
     description: A compatible snapshot was found
-    value: ${{ steps.base.outputs.found }}
+    value: ${{ steps.registered_select.outputs.found || steps.registered_install.outputs.found || steps.base.outputs.found }}
   tag:
     description: Selected Release tag
-    value: ${{ steps.base.outputs.tag }}
+    value: ${{ steps.registered_select.outputs.tag || steps.registered_install.outputs.tag || steps.base.outputs.tag }}
   producer:
     description: Selected producer commit
-    value: ${{ steps.base.outputs.producer }}
+    value: ${{ steps.registered_select.outputs.producer || steps.registered_install.outputs.producer || steps.base.outputs.producer }}
   manifest:
     description: Selected manifest digest
-    value: ${{ steps.base.outputs.manifest_sha256 }}
+    value: ${{ steps.registered_select.outputs.manifest_sha256 || steps.registered_install.outputs.manifest_sha256 || steps.base.outputs.manifest_sha256 }}
 runs:
   using: composite
   steps:
     - id: verification_selector
-      if: inputs.operation == 'select-base' && inputs.mode == 'verification'
+      if: inputs.operation == 'select-base' && inputs.mode == 'verification' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -47,7 +47,7 @@ runs:
         cache: false
         env: false
     - name: Install the released compiler base reader
-      if: inputs.operation == 'install-base'
+      if: inputs.operation == 'install-base' && env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -57,7 +57,27 @@ runs:
         install_args: http:trureturing-compiler-cache
         cache: false
         env: false
+    - id: registered_select
+      if: inputs.operation == 'select-base' && env.TRURETURING_RELEASE_COMPILER_PROFILE != ''
+      shell: bash
+      env:
+        RELEASE_MODE: ${{ inputs.mode }}
+        PREVIOUS_COMMIT_ONLY: ${{ inputs.previous-commit-only }}
+      run: |
+        args=()
+        if [[ "$PREVIOUS_COMMIT_ONLY" == true ]]; then args+=(--previous-commit-only); fi
+        exec bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh select "$RELEASE_MODE" "${args[@]}"
+    - id: registered_install
+      if: inputs.operation == 'install-base' && env.TRURETURING_RELEASE_COMPILER_PROFILE != ''
+      shell: bash
+      env:
+        RELEASE_MODE: ${{ inputs.mode }}
+        TAG: ${{ inputs.tag }}
+        PRODUCER: ${{ inputs.producer }}
+        MANIFEST: ${{ inputs.manifest }}
+      run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh install "$RELEASE_MODE" "$TAG" "$PRODUCER" "$MANIFEST"
     - id: base
+      if: env.TRURETURING_RELEASE_COMPILER_PROFILE == ''
       shell: bash
       env:
         VERIFICATION_SELECTOR: ${{ steps.verification_selector.outcome }}

@@ -20,7 +20,6 @@ from urllib.parse import urlencode
 
 WORKFLOW = "ci-lean-generation-compile.yml"
 MATRIX_PROFILE = Path("release-workflow/Meta/compiler-matrix-publisher")
-CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 DISPATCH_INPUT_LIMIT = 65_535
 INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
 RUN_PAGE_CACHE_LIMIT = 4 * 1024 * 1024
@@ -183,6 +182,45 @@ def http_diagnostic(status, headers):
     return ", ".join(parts)
 
 
+@lru_cache(maxsize=2)
+def dispatch_classifier(profile):
+    profile = profile.resolve(strict=True)
+    env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
+               MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
+    path = subprocess.check_output(
+        ["mise", "-q", "-C", str(profile), "exec", "http:chrono-ci-dispatch",
+         "--", "/usr/bin/which", "chrono-ci"], text=True, env=env).strip()
+    if not Path(path).is_absolute():
+        raise ValueError("invalid workflow dispatch classifier")
+    return path
+
+
+def dispatch_reply(classifier, profile, endpoint, result, attempt):
+    stderr = result.stderr.decode(errors="replace").strip()
+    observation = dict(success=result.returncode == 0, attempt=attempt, now=int(time.time()),
+                       stdout=result.stdout.decode(errors="replace"), stderr=stderr)
+    try:
+        reply = json.loads(subprocess.check_output(
+            [classifier, "classify-workflow-dispatch"], input=json.dumps(observation).encode(),
+            cwd=profile, timeout=30))
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        raise RuntimeError(f"unconfirmed GitHub {endpoint} after classifier failure") from error
+    if not isinstance(reply, dict):
+        raise RuntimeError("invalid workflow dispatch reply")
+    action = reply.get("action")
+    if action == "run" and type(reply.get("id")) is int and reply["id"] > 0:
+        return {"workflow_run_id": reply["id"]}
+    diagnostic = ": ".join(filter(None, (str(reply.get("diagnostic", "")), stderr)))
+    if action == "reject":
+        raise DispatchRejected(f"GitHub {endpoint}: {diagnostic}")
+    delay = reply.get("seconds")
+    if action == "retry" and attempt < 4 and type(delay) is int and delay > 0:
+        print(f"GitHub rate limit for {endpoint}; retry in {delay}s ({diagnostic})", file=sys.stderr, flush=True)
+        time.sleep(delay)
+        return None
+    raise RuntimeError(f"unconfirmed GitHub {endpoint}: {diagnostic}")
+
+
 class GitHubAPI:
     def __init__(self, repo):
         self.repo = repo
@@ -203,6 +241,8 @@ class GitHubAPI:
         if include_headers:
             command.append("--include")
         if payload is not None:
+            # Load the protected controller's pin only when submitting work, before the first POST.
+            classifier = dispatch_classifier(self.dispatch_profile)
             command.extend(["--method", "POST", "--input", "-"])
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
@@ -214,6 +254,11 @@ class GitHubAPI:
                 if payload is not None or attempt == 3:
                     raise
                 time.sleep(delay)
+                continue
+            if payload is not None:
+                accepted = dispatch_reply(classifier, self.dispatch_profile, endpoint, result, attempt + 1)
+                if accepted is not None:
+                    return accepted
                 continue
             body = result.stdout
             headers = {}
@@ -244,19 +289,10 @@ class GitHubAPI:
                     headers_out.update(headers)
                 if not decode_json:
                     return body
-                if not body.strip() and (payload is None or status == "204"):
-                    return None
-                try:
-                    return json.loads(body)
-                except ValueError as error:
-                    if payload is None:
-                        raise
-                    diagnostic = ": ".join(filter(None, (http_diagnostic(status, headers), str(error))))
-                    raise RuntimeError(f"GitHub {endpoint}: {diagnostic}") from error
+                return json.loads(body) if body.strip() else None
             message = result.stderr.decode(errors="replace").strip()
-            # Only an actual rejection can authorize a second POST. Paginated GETs
-            # omit headers, so they may also use gh's status diagnostic for backoff.
-            if not status and payload is None and (match := re.search(r"\bHTTP (\d{3})\b", message)):
+            # Paginated GETs omit headers, so they can use gh's status diagnostic for backoff.
+            if not status and (match := re.search(r"\bHTTP (\d{3})\b", message)):
                 status = match[1]
             diagnostic = ": ".join(filter(None, (http_diagnostic(status, headers), message)))
             forbidden = status == "403"
@@ -264,9 +300,7 @@ class GitHubAPI:
                 headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
             temporary = status in ("404", "408", "500", "502", "503", "504") or (not status and any(
                 reason in message.lower() for reason in ("timed out", "i/o timeout", "connection reset", "unexpected eof", "tls handshake")))
-            if attempt == 3 or not (limited or (temporary and payload is None)):
-                if payload is not None and status in ("400", "401", "403", "404", "405", "410", "413", "415", "422", "429"):
-                    raise DispatchRejected(f"GitHub {endpoint}: {diagnostic}")
+            if attempt == 3 or not (limited or temporary):
                 raise RuntimeError(f"GitHub {endpoint}: {diagnostic}")
             delay = 60 * 2 ** attempt if limited else 2 ** attempt
             if limited and (after := headers.get("retry-after")):
@@ -309,6 +343,8 @@ def upload_matrix(digest, path):
 
 
 class GitHub(GitHubAPI):
+    dispatch_profile = Path("release-workflow/Meta/publisher-dispatch")
+
     def __init__(self, source):
         super().__init__(os.environ["GITHUB_REPOSITORY"])
         self.parent = str(positive(os.environ["GITHUB_RUN_ID"]))
@@ -341,9 +377,6 @@ class GitHub(GitHubAPI):
 
     def title(self, batch, phase):
         return f"Compiler release {self.parent}/{self.attempt}/{batch} {phase}"
-
-    def matching_runs(self, rows, title):
-        return check_publisher("select-compiler-runs", dict(dispatch=compiler_dispatch(self, title), rows=rows))
 
     def encode(self, batch, phase, assignment, path):
         request = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
@@ -382,14 +415,15 @@ class GitHub(GitHubAPI):
         except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
             print(f"Recovering dispatch {title} after {error}", file=sys.stderr, flush=True)
         # A lost response or a successful 204 must not dispatch the assignment a second time.
-        for delay in (1, 4, 10, 20, 40):
-            time.sleep(delay)
-            matches = self.matching_runs(self.runs(since), title)
-            if len(matches) == 1:
-                return matches[0]
-            if matches:
-                raise ValueError("multiple workflow runs match dispatch " + title)
-        raise RuntimeError("cannot identify the child run for " + title)
+        request = dict(dispatch=compiler_dispatch(self, title), poll=0, rows=[])
+        while True:
+            decision = check_publisher("resolve-compiler-dispatch", request)
+            if "identifier" in decision:
+                return decision["identifier"]
+            if "error" in decision:
+                raise RuntimeError(decision["error"])
+            time.sleep(decision["delay"])
+            request.update(poll=decision["poll"], rows=self.runs(since))
 
     def result(self, identifier, batch):
         name = f"compiler-result-{self.attempt}-{batch}"
@@ -620,16 +654,8 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
 
 @lru_cache(maxsize=1)
 def compiler_reader():
-    import tomllib
-
-    # Resolve the controller's pin even when building an older source.
     profile = Path.cwd() / "release-workflow/Meta/module-plan"
     tool = "http:trureturing-compiler-cache"
-    with (profile / "mise.toml").open("rb") as manifest:
-        if tomllib.load(manifest)["tools"][tool]["version"] == "0.1.0-alpha.87.pr.417":
-            # Only the prior reader delegates receipt and pending work to the source archive.
-            subprocess.run(["bash", "release-workflow/.github/scripts/install-release-tools.sh"], check=True)
-            return None
     env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
                MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
     mise = ["mise", "-q", "-C", str(profile)]
@@ -642,12 +668,7 @@ def compiler_reader():
 
 
 def cache(operation, plan, output, *options):
-    reader = compiler_reader()
-    if reader is None:
-        subprocess.run([sys.executable, CACHE_TOOL, operation, "--plan", str(plan),
-                        "--output", str(output), *map(str, options)], check=True)
-        return
-    command = [reader, operation, str(plan)]
+    command = [compiler_reader(), operation, str(plan)]
     if options:
         option, resume = options
         if operation != "compiler-pending-shards" or option != "--resume-plan":

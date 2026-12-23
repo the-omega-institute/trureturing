@@ -475,17 +475,28 @@ function python(file, args, env) {
   return runWorker('python3', ['-B', file, ...args], env);
 }
 
-function publisherFacts(helpers, env, op) {
-  // The protected owner supplies the profile, even for historical source checkouts.
-  const profile = resolve(helpers, '../../Meta/report-publisher-facts');
-  const runtime = 'trureturing-compiled-judge-runtime';
-  const tool = 'http:' + runtime;
+function reportWorker(file, args, env) {
+  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
+  if (runtime) {
+    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', file, ...args], env);
+  }
+  return python(file, args, env);
+}
+
+function publisherTool(helpers, env, name, runtime, tool = 'http:' + runtime) {
+  const profile = resolve(helpers, '../../Meta', name);
   const options = {encoding: 'utf8', env: {...env, MISE_OVERRIDE_CONFIG_FILENAMES: 'mise.toml',
     MISE_CEILING_PATHS: dirname(profile), MISE_TRUSTED_CONFIG_PATHS: profile}};
   execFileSync('mise', ['-C', profile, 'install', tool], {...options, stdio: ['ignore', 'inherit', 'inherit']});
   const command = execFileSync('mise', ['-C', profile, 'which', runtime, '--tool', tool], options).trim();
-  if (!command.startsWith('/')) throw Error('Missing publisher facts runtime');
-  const commands = new Set(execFileSync(command, ['--help'], options).split(/\s+/));
+  if (!command.startsWith('/')) throw Error('Missing publisher facts runtime for ' + name);
+  return command;
+}
+
+function publisherFacts(helpers, env, op) {
+  // The protected owner supplies the profile, even for historical source checkouts.
+  const command = publisherTool(helpers, env, 'report-publisher-facts', 'trureturing-compiled-judge-runtime');
+  const commands = new Set(execFileSync(command, ['--help'], {encoding: 'utf8', env}).split(/\s+/));
   // An incomplete protected runtime must stop the operation before Python can use its legacy policy.
   const bind = (key, enabled, ...required) => {
     const variable = 'TRURETURING_REPORT_' + key;
@@ -500,7 +511,13 @@ function publisherFacts(helpers, env, op) {
   };
   const facts = op !== 'finalize-lane';
   bind('UNIT_ROW', true, 'report-unit-row');
+  // The preceding publisher can still use the original Python batching policy.
+  bind('UNIT_WRITES', ['publish', 'reuse', 'backfill'].includes(op) && commands.has('report-unit-writes'));
+  bind('BACKFILL_UNITS', op === 'backfill' && commands.has('report-backfill-units'));
+  bind('LANES', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-lanes'));
+  bind('OWNER_LANES', ['coordinate', 'backfill'].includes(op) && commands.has('report-owner-lanes'));
   bind('PUBLICATION', true, 'report-publication');
+  bind('REPAIR', op === 'finalize-lane' && commands.has('report-repair-missing') && commands.has('report-repair-members'));
   bind('FACT_INPUTS', facts, 'report-fact-inputs');
   bind('ARCHIVE', facts, 'report-archive-checks');
   bind('SHARD', facts, 'report-shard');
@@ -510,6 +527,7 @@ function publisherFacts(helpers, env, op) {
   bind('SOURCE', facts, 'report-source');
   bind('INSTALL', facts, 'report-install');
   bind('ROW', facts, 'report-row');
+  bind('PAIRED_SHARD', ['coordinate', 'publish', 'backfill'].includes(op) && commands.has('report-paired-shard'));
   bind('HASH_STREAM', facts, 'report-hash-stream');
   bind('INDEX', facts, 'report-index');
   bind('OWNERS', facts, 'report-owners');
@@ -517,9 +535,18 @@ function publisherFacts(helpers, env, op) {
   bind('DISPATCH', op === 'coordinate', 'report-dispatch', 'report-workers');
   bind('PLAN', op === 'coordinate', 'report-plan-job', 'report-plan-source');
   bind('SESSION', op === 'coordinate', 'report-session', 'report-writer', 'report-plan-artifact');
+  bind('WORKER_OWNER', (op === 'publish' || op === 'reuse') && env.OWNER_RUN, 'report-worker-owner');
   bind('WAVE', op === 'publish', 'report-wave');
+  bind('READY_WAVE', op === 'coordinate', 'report-ready-wave', 'report-group-reads');
   bind('ASSIGNED_FACTS', op === 'reuse', 'report-assigned-facts');
   bind('COMPOSER', facts && op !== 'coordinate', 'report-compose-facts');
+  env.TRURETURING_REPORT_TARGETS = publisherTool(helpers, env, 'module-report-plan',
+    'trureturing-compiler-publication', 'http:trureturing-compiler-cache');
+  delete env.TRURETURING_REPORT_SCRIBE;
+  if (op === 'backfill') {
+    env.TRURETURING_REPORT_SCRIBE = publisherTool(helpers, env, 'ci-unit-definition',
+      'trureturing-scribe', 'http:trureturing-scribe-lean-inputs');
+  }
 }
 
 async function runWorker(command, args, env) {
@@ -595,8 +622,8 @@ async function action() {
     return python(join(helpers, 'report_cache_backfill.py'), ['--source', env.SOURCE], env);
   }
   if (op === 'finalize-lane') {
-    return python(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
-      '--lane', env.MODULE_LANE], {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
+    return reportWorker(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
+      '--lane', env.MODULE_LANE], env);
   }
   if (op !== 'publish' && op !== 'reuse') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
@@ -607,14 +634,7 @@ async function action() {
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
-  const report = join(helpers, 'report_progress.py');
-  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
-  if (runtime) {
-    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', report, 'work',
-      '--plan', join(dir, 'report-plan.json'), '--compiler-plan', join(dir, 'module-plan.json'),
-      '--lane', env.LANE, ...args], env);
-  }
-  return python(report, ['work', '--plan', join(dir, 'report-plan.json'),
+  return reportWorker(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
 

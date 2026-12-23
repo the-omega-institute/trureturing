@@ -21,13 +21,13 @@ noncomputable section
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The exact fraction of shortest walks from s to t that traverse e. -/
-private def edgeFraction (e : Sym2 V) (s t : V) : ℚ := by
+def edgeFraction (e : Sym2 V) (s t : V) : ℚ := by
   classical
   let paths := geodesics G s t
   exact ((paths.filter fun p => e ∈ p.edges).card : ℚ) / paths.card
 
 /-- The exact fraction of shortest walks from x to t with first step x to y. -/
-private def firstEdgeFraction (x y t : V) : ℚ := by
+def firstEdgeFraction (x y t : V) : ℚ := by
   classical
   let paths := geodesics G x t
   exact ((paths.filter fun p => ¬p.Nil ∧ p.snd = y).card : ℚ) / paths.card
@@ -57,23 +57,23 @@ private theorem edgeFraction_swap (e : Sym2 V) (a b : V) :
   dsimp only
   rw [hnum, hden]
 
-private def unorderedPairs (S : Finset V) : Finset (Sym2 V) := by
+def unorderedPairs (S : Finset V) : Finset (Sym2 V) := by
   classical
   exact S.sym2.filter fun e => ¬e.IsDiag
 
-private def unorderedEdgeFraction (e : Sym2 V) : Sym2 V → ℚ :=
+def unorderedEdgeFraction (e : Sym2 V) : Sym2 V → ℚ :=
   Sym2.lift ⟨edgeFraction G e, edgeFraction_swap G e⟩
 
-private def unorderedVertexFraction (x : V) : Sym2 V → ℚ := by
+def unorderedVertexFraction (x : V) : Sym2 V → ℚ := by
   classical
   exact Sym2.lift ⟨pathFraction G x, pathFraction_swap (G := G) x⟩
 
 /-- The edge score sums once per unordered pair of distinct endpoints. -/
-private def edgeBetweenness (e : Sym2 V) : ℚ :=
+def edgeBetweenness (e : Sym2 V) : ℚ :=
   ∑ p ∈ unorderedPairs univ, unorderedEdgeFraction G e p
 
 /-- The traffic oriented from x along xy, summed once per target other than x. -/
-private def firstEdgeTraffic (x y : V) : ℚ := by
+def firstEdgeTraffic (x y : V) : ℚ := by
   classical
   exact ∑ t ∈ univ.erase x, firstEdgeFraction G x y t
 
@@ -91,7 +91,7 @@ private theorem edgeFraction_at_start (x y t : V) :
   rw [hfilter]
 
 /-- Partition the edge score into pairs away from x and pairs incident to x. -/
-private theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
+theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
     letI : DecidableEq V := Classical.decEq V
     edgeBetweenness G s(x, y) =
       (∑ p ∈ unorderedPairs (univ.erase x), unorderedEdgeFraction G s(x, y) p) +
@@ -130,7 +130,7 @@ private theorem edgeBetweenness_eq_sum_away_add_firstEdgeTraffic (x y : V) :
   rw [sum_image (fun _ _ _ _ h => Sym2.congr_right.mp h), firstEdgeTraffic]
   exact sum_congr rfl fun t _ => edgeFraction_at_start G x y t
 
-private theorem edgeFraction_le_pathFraction (x y a b : V) :
+theorem edgeFraction_le_pathFraction (x y a b : V) :
     letI : DecidableEq V := Classical.decEq V
     edgeFraction G s(x, y) a b ≤ pathFraction G x a b := by
   classical
@@ -235,7 +235,7 @@ private theorem edgeBetweenness_le_betweenness_add_firstEdgeTraffic (x y : V) :
   | _ a b => exact edgeFraction_le_pathFraction G x y a b
 
 /-- At a degree-two endpoint, edge betweenness equals the vertex score plus its traffic. -/
-private theorem edgeBetweenness_eq_betweenness_add_firstEdgeTraffic_of_degree_two {x y : V}
+theorem edgeBetweenness_eq_betweenness_add_firstEdgeTraffic_of_degree_two {x y : V}
     (hxy : G.Adj x y) (hd : G.degree x = 2) :
     edgeBetweenness G s(x, y) = betweenness G x + firstEdgeTraffic G x y := by
   classical
@@ -252,7 +252,7 @@ private theorem edgeBetweenness_eq_betweenness_add_firstEdgeTraffic_of_degree_tw
 
 /-- Across an edge into a degree-two vertex, the traffic difference is bounded by the
 difference of the original vertex scores. -/
-private theorem firstEdgeTraffic_sub_le_betweenness_sub_of_degree_two {x y : V}
+theorem firstEdgeTraffic_sub_le_betweenness_sub_of_degree_two {x y : V}
     (hxy : G.Adj x y) (hd : G.degree y = 2) :
     firstEdgeTraffic G y x - firstEdgeTraffic G x y ≤ betweenness G x - betweenness G y := by
   have h := edgeBetweenness_le_betweenness_add_firstEdgeTraffic G x y
@@ -319,7 +319,7 @@ private theorem firstEdgeTraffic_lt_of_betweenness_lt_of_degree_two {x y : V}
 
 /-- The forward traffic along a walk, including the traffic at the terminal vertex
 in all directions except back along the last edge. -/
-private def chainForwardTraffic {a b : V} (p : G.Walk a b) (i : ℕ) : ℚ :=
+def chainForwardTraffic {a b : V} (p : G.Walk a b) (i : ℕ) : ℚ :=
   if i < p.length then firstEdgeTraffic G (p.getVert i) (p.getVert (i + 1))
   else (Fintype.card V : ℚ) - 1 - firstEdgeTraffic G b p.penultimate
 
@@ -544,7 +544,7 @@ private theorem firstEdgeFraction_cross_add_le_one (hG : G.Connected) {x y u v :
 
 
 /-- Self-target traffic vanishes, so a common summation domain may be used. -/
-private theorem firstEdgeTraffic_eq_sum_univ (x y : V) :
+theorem firstEdgeTraffic_eq_sum_univ (x y : V) :
     firstEdgeTraffic G x y = ∑ t : V, firstEdgeFraction G x y t := by
   classical
   unfold firstEdgeTraffic
@@ -783,7 +783,7 @@ private theorem chainForwardTraffic_monotoneOn_of_alternate_edges (hG : G.Connec
 two, with degree two at every interior vertex and an outside bypass.
 In particular the bypass may be the shortest one in the induced graph
 obtained by deleting the chain interior. -/
-private theorem chainForwardTraffic_monotoneOn_of_bypass (hG : G.Connected)
+theorem chainForwardTraffic_monotoneOn_of_bypass (hG : G.Connected)
     {a b : V} {p : G.Walk a b} (hp : p.IsPath) (hlen : 2 ≤ p.length)
     (hdeg : ∀ j, 0 < j → j < p.length → G.degree (p.getVert j) = 2)
     (q : G.Walk a b)

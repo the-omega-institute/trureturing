@@ -8,12 +8,92 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 
 import report_cache_backfill as job
+
+
+class ReportCheckoutTests(unittest.TestCase):
+    def test_seed_selects_the_pinned_publisher_or_the_archive(self):
+        import lean_module_cache
+        scripts = Path(__file__).resolve().parent
+        readers = Path(lean_module_cache.__file__).resolve().parent
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (scripts, readers))))
+        command = "import restore_report_progress as seed; print(seed.checkout_targets.__module__)"
+        for publisher, expected in (("/publisher", "report_progress_units"), ("", "lean_module_cache")):
+            with self.subTest(publisher=publisher):
+                env["TRURETURING_REPORT_TARGETS"] = publisher
+                result = subprocess.check_output([sys.executable, "-B", "-c", command], env=env, text=True)
+                self.assertEqual(result.strip(), expected)
+
+    def test_content_delta_uses_pinned_scribe(self):
+        plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
+        paths = b"Blueprint/Updated path.md\0D5/Changed.lean\0"
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, TRURETURING_REPORT_SCRIBE="/bin/scribe"):
+            root = Path(directory)
+            def output(args, *, cwd):
+                self.assertEqual(cwd, root)
+                if args[:2] == ["git", "diff"]:
+                    return paths
+                self.assertEqual(args[:-1], [*command, "lean-inputs", "--affected", "--paths-from"])
+                self.assertEqual(Path(args[-1]).read_bytes(), paths)
+                return b'{"targets":["D5.Changed"]}'
+            with patch.object(subprocess, "run") as run, patch.object(subprocess, "check_output", side_effect=output):
+                run.return_value.returncode = 0
+                command = ["/bin/scribe"]
+                self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed"})
+                self.assertEqual(run.call_count, 1)
+
+    def test_empty_delta_skips_scribe_and_missing_pin_stops_changed_delta(self):
+        plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.dict(os.environ, TRURETURING_REPORT_SCRIBE=""),
+              patch.object(subprocess, "run") as run,
+              patch.object(subprocess, "check_output", side_effect=[b"", b"D5/Changed.lean\0"])):
+            run.return_value.returncode = 0
+            root = Path(directory)
+            self.assertEqual(job.history.content_roots(root, plan), set())
+            with self.assertRaisesRegex(ValueError, "pinned Scribe"):
+                job.history.content_roots(root, plan)
+
+    def test_pinned_inspector_and_scoped_report_targets(self):
+        units = job.progress.report_units
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module = "tools/lean-inspector/Inspector.lean"
+            compiler = {"Inspector": dict(key="a" * 64, deps=[])}
+            projected = {"Inspector": dict(key="b" * 64, deps=[], compiler_input="a" * 64, report_inputs=["Inspector"])}
+            utility = {"claimModule": "Inspector"}
+            def run(args, *, cwd, env=None):
+                self.assertEqual(cwd, root)
+                if args == ["/reader", "compiler-source-keys"]:
+                    self.assertEqual(env["TRURETURING_CACHE_RUNTIME_HOST"], str(root.resolve()))
+                    self.assertEqual(env["TRURETURING_CACHE_RUNTIME_FILES"], module)
+                    return json.dumps(dict(targets=compiler, modules={"Inspector": dict(
+                        package="leanInspector", source=module, build="producer")}))
+                self.assertEqual(args[:2], ["/reader", "checkout-report-targets"])
+                self.assertEqual(json.loads(args[2].read_bytes()), dict(targets=compiler, requested=["Inspector"],
+                                 restore_only=True, scope_roots=["Inspector"]))
+                return json.dumps(dict(targets=projected, reported={"Inspector": module},
+                                       utilities={module: utility}, scope_roots=["Inspector", "Extra"]))
+            with (patch.dict(os.environ, TRURETURING_REPORT_TARGETS="/reader"),
+                  patch.object(units.lean_module_cache, "__file__", root / "tools/scripts/worktree/lean_module_cache.py"),
+                  patch.object(units, "archive_targets", side_effect=AssertionError("unexpected archive reader")),
+                  patch.object(subprocess, "check_output", side_effect=run)):
+                roots = {"Inspector"}
+                with self.assertRaises(FileNotFoundError):
+                    job.progress.checkout_targets(root, kind="report")
+                (root / "runtime-files.txt").write_text(module)
+                modules, targets = job.progress.checkout_targets(root, kind="report", requested=["Inspector"],
+                                                                 scope_roots=roots, restore_only=True)
+                self.assertEqual(targets, projected)
+                self.assertEqual(modules["Inspector"].source, Path(module))
+                self.assertEqual(modules["Inspector"].report_utility, utility)
+                self.assertEqual(roots, {"Inspector", "Extra"})
 
 
 class BackfillTests(unittest.TestCase):
@@ -155,6 +235,59 @@ class BackfillTests(unittest.TestCase):
 
 
 class UnitBackfillTests(unittest.TestCase):
+    def test_unpublished_backfill_checks_selection_independently_of_receipts(self):
+        for runtime in ("", "/pinned/reader"):
+            with self.subTest(runtime=runtime):
+                self.check_unpublished_receipts(runtime)
+
+    def check_unpublished_receipts(self, runtime):
+        source = "a" * 40
+        reports = MagicMock()
+        reports.published.return_value = None
+        reports._report_unit_listing = (0, "", {})
+        units = {n: dict(id=n, members=[n], facts={n: "key"}, fingerprint=n) for n in "ABC"}
+        plan = dict(mathlib="f" * 40, compiler_dag=dict(units={}))
+        cases = [
+            ([], set(), True),
+            ([[0, 1, 2]], {"A", "B", "C"}, True),
+            ([[0, 1]], {"A"}, True),
+            ([[0, 1]], {"A", "B"}, False),
+            ([[0, 1, 2]], {"A", "B"}, False),
+        ]
+        if runtime:
+            cases.append((dict(batches=[], error_at=2), {"A", "B"}, False))
+        for selected, receipts, error in cases:
+            with (self.subTest(selected=selected, receipts=receipts),
+                  patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge", REPORT_PUBLISHED_BACKFILL="false",
+                             TRURETURING_REPORT_BACKFILL_UNITS=runtime,
+                             TRURETURING_REPORT_UNIT_WRITES="/pinned/reader"),
+                  patch.object(job.progress, "check_inputs"),
+                  patch.object(job.progress, "ReportCompilerInputs"),
+                  patch.object(job.progress, "compiler_report_units", return_value=units),
+                  patch.object(job.progress, "cached_report_addresses", return_value={}),
+                  patch.object(job, "restore_actions", return_value=set("ABC")),
+                  patch.object(job.progress.report_units, "producer_fact_graph", return_value=({}, {})),
+                  patch.object(job.progress.report_units, "compose_unit_facts", return_value={"A", "B"}),
+                  patch("restore_report_progress._archive_checks") as reader,
+                  patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
+                  patch.object(job.progress.report_units, "write_entries", return_value=receipts),
+                  patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
+                expected = None if isinstance(selected, dict) else [0, 1]
+                reader.return_value.return_value = dict(plan=selected, expected=expected) if runtime else selected
+                args = (Path("/checkout"), source, reports, MagicMock(), plan, {}, {}, None, None)
+                if error:
+                    with self.assertRaisesRegex(RuntimeError, "unconfirmed units"):
+                        job.backfill_units(*args)
+                else:
+                    self.assertEqual(job.backfill_units(*args), 2)
+                reader.return_value.assert_called_once()
+                self.assertEqual(reader.return_value.call_args.args[0],
+                                 "report-backfill-units" if runtime else "report-unit-writes")
+                if receipts:
+                    self.assertEqual(publish.call_args.kwargs["present"], receipts)
+                else:
+                    publish.assert_not_called()
+
     def test_inventory_page_retry_budget_and_deadline(self):
         source, key, identity = "a" * 40, "b" * 64, "c" * 64
         plan = dict(mathlib="d" * 40, compiler_dag={"units": {}})
@@ -273,13 +406,17 @@ class UnitBackfillTests(unittest.TestCase):
               patch.object(job.progress, "cached_report_addresses", return_value={present: "published"}),
               patch.object(job.progress, "validate_report_pair") as pair,
               patch.object(job.progress, "restore_artifacts", side_effect=read) as artifacts,
-              patch.object(job.progress.report_units, "save_units", return_value={key}) as save):
+              patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
+              patch.object(job.progress.report_units, "write_entries",
+                           side_effect=lambda *args: {row["id"] for row in args[3]}) as upload,
+              patch.object(job.progress.report_units, "save_units", wraps=job.progress.report_units.save_units) as save):
             self.assertEqual(job.backfill_units(root, source, reports, compiler, plan, {}, targets, None, None), 2)
             pair.assert_called_once_with(official, parent)
             self.assertEqual(set(save.call_args.args[4]), {key})
             self.assertEqual(save.call_args.args[4][key]["members"], ["D.A", "D.B"])
             self.assertEqual(save.call_args.args[5], {"D.A", "D.B"})
-            save.return_value = set()
+            upload.side_effect = None
+            upload.return_value = set()
             with self.assertRaisesRegex(RuntimeError, "unconfirmed"):
                 job.backfill_units(root, source, reports, compiler, plan, {}, targets, None, None)
 
@@ -305,7 +442,7 @@ class UnitBackfillTests(unittest.TestCase):
             inspector = Mock(available=lambda build, name, value: name in ready, compose=compose)
             artifacts.reset_mock()
             artifacts.side_effect = raw
-            save.return_value = {key}
+            upload.side_effect = lambda *args: {row["id"] for row in args[3]}
             with (patch.object(job.progress.report_units, "producer_fact_graph", return_value=(keys, deps)),
                   patch.object(job.progress.report_units, "inspector_publication", return_value=inspector),
                   patch.object(job.progress.report_units, "restore_units", side_effect=restore_parent) as restore):
@@ -584,7 +721,8 @@ class InheritedUnitTests(unittest.TestCase):
               patch.object(job.progress.report_units, "restore_units", return_value={"D.A"}) as read,
               patch.object(job.progress, "restore_artifacts", side_effect=restore),
               patch.object(job.progress.report_units, "compose_unit_facts", return_value={"D.A", "D.B"}),
-              patch.object(job.progress.report_units, "save_units", return_value={self.key}),
+              patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
+              patch.object(job.progress.report_units, "write_entries", return_value={upgraded[self.key]["id"]}),
               patch.object(job.progress.report_units, "publish_catalog", return_value=True) as publish):
             with self.assertRaisesRegex(RuntimeError, "unconfirmed units"):
                 job.backfill_units(Path("/checkout"), self.source, reports, self.compiler,
@@ -609,12 +747,15 @@ class InheritedUnitTests(unittest.TestCase):
             return {k: live[v] for k, v in identities.items() if v in live}
         def raw(_, modules, targets, official, names, remote, destination, kind, *, restored):
             restored.update(names)
-        def save(_, bridge, source, modules, missing, restored, *, prepared_facts):
+        by_id = {row["id"]: name for name, row in units.items()}
+        def save(_, bridge, operation, rows, directory):
+            self.assertEqual(operation, "put-unit")
             if len(writes) == fail_after:
                 raise TimeoutError("interrupted bulk")
-            writes.append({n for u in missing.values() for n in u["members"]})
-            live.update({u["id"]: u["id"] for u in missing.values()})
-            return set(missing)
+            ids = {row["id"] for row in rows}
+            writes.append({by_id[i] for i in ids})
+            live.update({i: i for i in ids})
+            return ids
         def catalog(_, bridge, operation, identity, source, path, *args):
             catalogs.append(json.loads(path.read_bytes()))
             return True
@@ -634,7 +775,8 @@ class InheritedUnitTests(unittest.TestCase):
               patch.object(job.progress, "cached_report_addresses", side_effect=addresses),
               patch.object(job.progress, "restore_artifacts", side_effect=raw),
               patch.object(job.progress.report_units, "compose_unit_facts", side_effect=lambda root, writes, graph, raw, *args: raw),
-              patch.object(job.progress.report_units, "save_units", side_effect=save),
+              patch.object(job.progress.report_units, "pack_shard", return_value=dict(sha256="a" * 64, bytes=5)),
+              patch.object(job.progress.report_units, "write_entries", side_effect=save),
               patch.object(job.progress.report_units, "write_entry", side_effect=catalog)):
             def run():
                 return job.backfill_units(Path("/checkout"), self.source, reports, self.compiler, self.plan,

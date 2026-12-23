@@ -36,7 +36,7 @@ open D5.S3.Weil.ZeroSum
 open D5.S3.Weil.ZetaBridge.ClassicExplicitFormula
 open scoped ENNReal
 
-private theorem count_on_window (Z : ZeroData) (L U : ℝ) :
+theorem count_on_window (Z : ZeroData) (L U : ℝ) :
     (Measure.sum fun n => (Z.multiplicity n : ℝ≥0∞) • Measure.dirac (Z.zero n).im)
       (Ioc L U) = (Zeta23.Ncount L U : ℝ≥0∞) := by
   classical

@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2612.22488
 url: https://arxiv.org/abs/2612.22488v1
 claim: "Section 6, Question 3 asks for the asymptotic minimum LYM weight of a maximal antichain with all member sizes at most a fixed K ≥ 3."
 strata_touched:
+  - D5/S3/Combinatorics/SubspaceCodes/BooleanChainRigidity
   - D5/S3/Combinatorics/LymRankThree/Family
   - D5/S3/Combinatorics/LymRankThree/Result
 license: citation-only
@@ -25,3 +26,8 @@ The authors cite Grüttmüller, Hartmann, Kalinowski, Leck, and Roberts, *Maxima
 ## Verified locator
 
 Section 6, Question 3 asks for the asymptotic minimum LYM weight of an antichain that is maximal in the whole Boolean lattice and whose members have size at most a fixed \(K\ge3\). [DOI 10.48550/arXiv.2612.22488](https://doi.org/10.48550/arXiv.2612.22488) · [Versioned record](https://arxiv.org/abs/2612.22488v1) · [Section 6, Question 3](https://arxiv.org/html/2612.22488v1#S6)
+
+Section 2, page 5, identifies the LYM weight of a Boolean antichain with the probability
+that a uniformly chosen maximal chain hits it. Each subset of size k lies on the chain with
+probability 1 / choose(n, k), and a chain meets the antichain at most once. Multiplication by
+n! gives the literal count of permutation chains and its factorial terms. [Section 2](https://arxiv.org/html/2612.22488v1#S2)
