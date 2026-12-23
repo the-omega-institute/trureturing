@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Powers of a + b√D give strictly nested rational intervals around √D exactly when a > 0 and a² < D b², decided by one inequality, with two-sided geometric width bounds. -/
+   digest: Powers of a + b√D nest strictly around √D iff a > 0 and a² < D b²; sharp width bounds. -/
 
 module
 prelude
@@ -13,6 +13,15 @@ public import OmegaMath.Arithmetic.Euclidean.Division
 public import OmegaMath.Data.Ratio
 import all OmegaInit.Data.Nat.Basic
 import all OmegaInit.Prelude
+
+/-!
+# Nested rational intervals from powers of `a + b√D`
+
+For natural `D, a, b` write `(a + b√D)^(k+1) = p_k + q_k √D` and `x_k = p_k / q_k`.
+Any single stage of the interval stream decides whether the whole stream is strictly
+nested around `√D`. Two geometric bounds control the product `q_k q_{k+1}`, hence the
+widths. Everything is stated with natural numbers and cross multiplication.
+-/
 
 noncomputable section
 
@@ -317,7 +326,8 @@ private theorem falling_two_steps (ha : Nat.lt Nat.zero a) (k : Nat)
     (mediant_lt (c.mul ((p D a b k).mul (q D a b k)))
       (Nat.le_trans ha (Nat.le_add_right a a)) (lt_of_add_eq e hw))
 
-/-- The norm `p² - D q²` alternates in sign and has absolute value `c^(k+1)`. -/
+/-- Assume `a² + c = D b²`. The norm `p_k² - D q_k²` alternates in sign and has absolute
+value `c^(k+1)`; the two parts are the cases `k = 2n` and `k = 2n + 1`. -/
 public theorem norm_alternates (n : Nat) :
     let x := approximant D a b
     let e := Nat.zero.succ.succ.mul n
@@ -327,7 +337,8 @@ public theorem norm_alternates (n : Nat) :
         ((x e.succ).numerator.mul (x e.succ).numerator)) :=
   And.intro (below_even D a b c h n) (above_of_below D a b c h _ (below_even D a b c h n))
 
-/-- Consecutive cross products differ by exactly `b c^(k+1)`, in alternating order. -/
+/-- Assume `a² + c = D b²`. The cross products of `x_k` and `x_{k+1}` differ by exactly
+`b c^(k+1)`, in alternating order; the two parts are the cases `k = 2n` and `k = 2n + 1`. -/
 public theorem cross_determinant_alternates (n : Nat) :
     let x := approximant D a b
     let e := Nat.zero.succ.succ.mul n
@@ -355,55 +366,153 @@ private theorem stage_of_pos (ha : Nat.lt Nat.zero a) (hc : Nat.lt Nat.zero c) (
         (lt_of_add_eq norm.right (power_pos hc _))))
 
 omit h in
-/-- The first move is upward only if `a > 0` and `a² < D b²`: the cross products
-`p₀ q₂` and `p₂ q₀` differ only in the terms `a² q₁` and `D b² q₁`. -/
-private theorem pos_of_first_move
-    (l : Below (approximant D a b Nat.zero) (approximant D a b Nat.zero.succ.succ)) :
-    And (Nat.lt Nat.zero a) (Nat.lt (a.mul a) (D.mul (b.mul b))) :=
-  let P := p D a b Nat.zero.succ
-  let Q := q D a b Nat.zero.succ
+/-- The cross products of `x_k` and `x_{k+2}` share a term; the rest compares `p²` with `D q²`. -/
+private theorem two_step_cross (k : Nat) :
+    let P := p D a b k
+    let Q := q D a b k
+    let m := (b.mul ((D.mul b).mul (P.mul Q))).add (a.mul (a.mul (P.mul Q)))
+    let u := a.mul (b.mul (P.mul P))
+    let v := a.mul (b.mul (D.mul (Q.mul Q)))
+    And (Eq (P.mul (q D a b k.succ.succ)) (m.add (u.add u)))
+      (Eq ((p D a b k.succ.succ).mul Q) (m.add (v.add v))) :=
+  let P := p D a b k
+  let Q := q D a b k
   let d := D.mul b
-  have left : Eq (a.mul ((b.mul P).add (a.mul Q)))
-      ((a.mul (b.mul P)).add ((a.mul a).mul Q)) :=
-    (Nat.mul_add a (b.mul P) (a.mul Q)).trans
-      (congrArg (a.mul (b.mul P)).add (Nat.mul_assoc a a Q).symm)
-  have right : Eq (((a.mul P).add (d.mul Q)).mul b)
-      ((a.mul (b.mul P)).add ((D.mul (b.mul b)).mul Q)) :=
-    (Nat.add_mul (a.mul P) (d.mul Q) b).trans
-      (Eq.map₂ Nat.add ((Nat.mul_assoc a P b).trans (congrArg a.mul (Nat.mul_comm P b)))
-        ((Nat.mul_right_comm d Q b).trans
-          (congrArg (fun x : Nat => x.mul Q) (Nat.mul_assoc D b b))))
-  have moved : Nat.lt ((a.mul a).mul Q) ((D.mul (b.mul b)).mul Q) :=
-    Nat.le_of_add_le_add_left (lt_congr left.symm right.symm l)
-  And.intro
-    (Nat.pos_of_ne_zero (fun e =>
-      have vanish : Eq Q Nat.zero :=
-        (Eq.map₂ Nat.add (congrArg b.mul e)
-          ((congrArg (fun x : Nat => x.mul b) e).trans (Nat.zero_mul b)))
-      Nat.not_succ_le_zero ((a.mul a).mul Q)
-        (Eq.subst (motive := Nat.lt ((a.mul a).mul Q))
-          (congrArg (D.mul (b.mul b)).mul vanish) moved)))
-    (Nat.not_le.mp (fun le => Nat.not_le_of_lt moved (Nat.mul_le_mul_right Q le)))
+  let B := b.mul (d.mul (P.mul Q))
+  let C := a.mul (a.mul (P.mul Q))
+  let u := a.mul (b.mul (P.mul P))
+  let v := a.mul (b.mul (D.mul (Q.mul Q)))
+  have left : Eq (P.mul (q D a b k.succ.succ)) ((u.add B).add (u.add C)) :=
+    (mul_linear P b (p D a b k.succ) a (q D a b k.succ)).trans
+      (Eq.map₂ Nat.add
+        ((congrArg b.mul (mul_linear P a P d Q)).trans
+          ((Nat.mul_add b (a.mul (P.mul P)) (d.mul (P.mul Q))).trans
+            (congrArg (fun x : Nat => x.add B) (Nat.mul_left_comm b a (P.mul P)))))
+        ((congrArg a.mul (mul_linear P b P a Q)).trans
+          (Nat.mul_add a (b.mul (P.mul P)) (a.mul (P.mul Q)))))
+  have inner : Eq (d.mul (Q.mul Q)) (b.mul (D.mul (Q.mul Q))) :=
+    (congrArg (fun x : Nat => x.mul (Q.mul Q)) (Nat.mul_comm D b)).trans
+      (Nat.mul_assoc b D (Q.mul Q))
+  have right : Eq ((p D a b k.succ.succ).mul Q) ((v.add B).add (v.add C)) :=
+    (linear_mul Q a (p D a b k.succ) d (q D a b k.succ)).trans
+      ((Eq.map₂ Nat.add
+        ((congrArg a.mul (linear_mul Q a P d Q)).trans
+          ((Nat.mul_add a (a.mul (P.mul Q)) (d.mul (Q.mul Q))).trans
+            ((congrArg C.add (congrArg a.mul inner)).trans (Nat.add_comm C v))))
+        ((congrArg d.mul (linear_mul Q b P a Q)).trans
+          ((Nat.mul_add d (b.mul (P.mul Q)) (a.mul (Q.mul Q))).trans
+            ((Eq.map₂ Nat.add (Nat.mul_left_comm d b (P.mul Q))
+              ((Nat.mul_left_comm d a (Q.mul Q)).trans (congrArg a.mul inner))).trans
+              (Nat.add_comm B v))))).trans (Nat.add_comm (v.add C) (v.add B)))
+  have sort (x : Nat) : Eq ((x.add B).add (x.add C)) ((B.add C).add (x.add x)) :=
+    (Nat.add_add_add_comm x B x C).trans (Nat.add_comm (x.add x) (B.add C))
+  And.intro (left.trans (sort u)) (right.trans (sort v))
 
 omit h in
-/-- The single inequality `x₀ < x₂` decides whether all consecutive approximants
-bound strictly nested intervals whose endpoint squares strictly enclose `D`; both
-hold exactly when `a > 0` and `a² < D b²`. -/
-public theorem strict_nesting_iff :
+/-- If `D b² ≤ a²`, then no approximant lies below `√D`. -/
+private theorem square_le (le : Nat.le (D.mul (b.mul b)) (a.mul a)) (k : Nat) :
+    Nat.le (D.mul ((q D a b k).mul (q D a b k))) ((p D a b k).mul (p D a b k)) :=
+  Nat.rec (motive := fun k => Nat.le (D.mul ((q D a b k).mul (q D a b k)))
+      ((p D a b k).mul (p D a b k))) le
+    (fun k ih =>
+      let P := p D a b k
+      let Q := q D a b k
+      let d := D.mul b
+      let s := P.mul P
+      let t := D.mul (Q.mul Q)
+      let x := (a.mul P).mul (d.mul Q)
+      have comm4 (w x y z : Nat) : Eq ((w.mul x).mul (y.mul z)) ((w.mul y).mul (x.mul z)) :=
+        (Nat.mul_assoc w x (y.mul z)).trans
+          ((congrArg w.mul (Nat.mul_left_comm x y z)).trans (Nat.mul_assoc w y (x.mul z)).symm)
+      have cross : Eq (D.mul ((b.mul P).mul (a.mul Q))) x :=
+        (Nat.mul_assoc D (b.mul P) (a.mul Q)).symm.trans
+          ((congrArg (fun y : Nat => y.mul (a.mul Q)) (Nat.mul_assoc D b P).symm).trans
+            ((comm4 d P a Q).trans ((congrArg (fun y : Nat => y.mul (P.mul Q))
+              (Nat.mul_comm d a)).trans (comm4 a d P Q))))
+      have dq : Eq ((d.mul Q).mul (d.mul Q)) ((D.mul (b.mul b)).mul t) :=
+        (comm4 d Q d Q).trans
+          ((congrArg (fun y : Nat => y.mul (Q.mul Q))
+            ((Nat.mul_left_comm d D b).trans (congrArg D.mul (Nat.mul_assoc D b b)))).trans
+            ((congrArg (fun y : Nat => y.mul (Q.mul Q)) (Nat.mul_comm D (D.mul (b.mul b)))).trans
+              (Nat.mul_assoc (D.mul (b.mul b)) D (Q.mul Q))))
+      have square (y z : Nat) : Eq ((y.add z).mul (y.add z))
+          (((y.mul y).add (z.mul z)).add ((y.mul z).add (y.mul z))) :=
+        (Nat.add_mul y z (y.add z)).trans
+          ((Eq.map₂ Nat.add (Nat.mul_add y y z)
+            ((Nat.mul_add z y z).trans ((Nat.add_comm (z.mul y) (z.mul z)).trans
+              (congrArg (z.mul z).add (Nat.mul_comm z y))))).trans
+            (Nat.add_add_add_comm (y.mul y) (y.mul z) (z.mul z) (y.mul z)))
+      have top : Eq ((p D a b k.succ).mul (p D a b k.succ))
+          ((((a.mul a).mul s).add ((D.mul (b.mul b)).mul t)).add (x.add x)) :=
+        (square (a.mul P) (d.mul Q)).trans
+          (congrArg (fun y : Nat => y.add (x.add x)) (Eq.map₂ Nat.add (comm4 a P a P) dq))
+      have bottom : Eq (D.mul ((q D a b k.succ).mul (q D a b k.succ)))
+          ((((D.mul (b.mul b)).mul s).add ((a.mul a).mul t)).add (x.add x)) :=
+        (congrArg D.mul (square (b.mul P) (a.mul Q))).trans
+          ((Nat.mul_add D _ _).trans (Eq.map₂ Nat.add
+            ((Nat.mul_add D _ _).trans (Eq.map₂ Nat.add
+              ((congrArg D.mul (comm4 b P b P)).trans (Nat.mul_assoc D (b.mul b) s).symm)
+              ((congrArg D.mul (comm4 a Q a Q)).trans (Nat.mul_left_comm D (a.mul a) (Q.mul Q)))))
+            ((Nat.mul_add D _ _).trans (Eq.map₂ Nat.add cross cross))))
+      have swap : Nat.le (((D.mul (b.mul b)).mul s).add ((a.mul a).mul t))
+          (((a.mul a).mul s).add ((D.mul (b.mul b)).mul t)) :=
+        (Nat.le.dest le).elim (fun r hr =>
+          let e := D.mul (b.mul b)
+          have hl : Eq ((e.mul s).add ((a.mul a).mul t))
+              (((e.mul s).add (e.mul t)).add (r.mul t)) :=
+            (congrArg (fun y : Nat => (e.mul s).add (y.mul t)) hr.symm).trans
+              ((congrArg (e.mul s).add (Nat.add_mul e r t)).trans
+                (Nat.add_assoc (e.mul s) (e.mul t) (r.mul t)).symm)
+          have hr' : Eq (((a.mul a).mul s).add (e.mul t))
+              (((e.mul s).add (e.mul t)).add (r.mul s)) :=
+            (congrArg (fun y : Nat => (y.mul s).add (e.mul t)) hr.symm).trans
+              ((congrArg (fun y : Nat => y.add (e.mul t)) (Nat.add_mul e r s)).trans
+                (Nat.add_right_comm (e.mul s) (r.mul s) (e.mul t)))
+          Eq.subst (motive := fun y => Nat.le y (((a.mul a).mul s).add (e.mul t))) hl.symm
+            (Eq.subst (motive := Nat.le _) hr'.symm
+              (Nat.add_le_add_left (Nat.mul_le_mul_left r ih) _)))
+      Eq.subst (motive := fun y => Nat.le y ((p D a b k.succ).mul (p D a b k.succ))) bottom.symm
+        (Eq.subst (motive := Nat.le _) top.symm (Nat.add_le_add_right swap (x.add x)))) k
+
+omit h in
+/-- At every index `k`, `x_k < x_{k+2}` already forces `a > 0` and `a² < D b²`. -/
+private theorem pos_of_move (k : Nat)
+    (l : Below (approximant D a b k) (approximant D a b k.succ.succ)) :
+    And (Nat.lt Nat.zero a) (Nat.lt (a.mul a) (D.mul (b.mul b))) :=
+  have e := two_step_cross D a b k
+  let u := a.mul (b.mul ((p D a b k).mul (p D a b k)))
+  let v := a.mul (b.mul (D.mul ((q D a b k).mul (q D a b k))))
+  have moved : Nat.lt (u.add u) (v.add v) :=
+    Nat.le_of_add_le_add_left (lt_congr e.left.symm e.right.symm l)
+  And.intro
+    (Nat.pos_of_ne_zero (fun z =>
+      Nat.not_succ_le_zero _ (Eq.subst (motive := Nat.lt _)
+        (congrArg (fun y : Nat => y.add y)
+          ((congrArg (fun y : Nat => y.mul _) z).trans (Nat.zero_mul _))) moved)))
+    (Nat.not_le.mp (fun le =>
+      have m := Nat.mul_le_mul_left a (Nat.mul_le_mul_left b (square_le D a b le k))
+      Nat.not_le_of_lt moved (Nat.le_trans (Nat.add_le_add_left m _) (Nat.add_le_add_right m _))))
+
+omit h in
+/-- For every `n`, the single inequality `x_{2n} < x_{2n+2}` and the whole stage `n` are
+each equivalent to `a > 0` and `a² < D b²`. Hence one stage decides all of them: the
+intervals are strictly nested, with endpoint squares strictly enclosing `D`, at every
+stage or at none. -/
+public theorem strict_nesting_iff (n : Nat) :
+    let e := Nat.zero.succ.succ.mul n
     And
-      (Iff (Below (approximant D a b Nat.zero) (approximant D a b Nat.zero.succ.succ))
+      (Iff (Below (approximant D a b e) (approximant D a b e.succ.succ))
         (And (Nat.lt Nat.zero a) (Nat.lt (a.mul a) (D.mul (b.mul b)))))
-      (Iff (∀ n : Nat, Stage D a b n)
+      (Iff (Stage D a b n)
         (And (Nat.lt Nat.zero a) (Nat.lt (a.mul a) (D.mul (b.mul b))))) :=
   have sufficient (pos : And (Nat.lt Nat.zero a) (Nat.lt (a.mul a) (D.mul (b.mul b)))) :
-      ∀ n : Nat, Stage D a b n :=
+      Stage D a b n :=
     (Nat.le.dest pos.right).elim (fun r hr =>
       stage_of_pos D a b r.succ ((Nat.succ_add (a.mul a) r).symm.trans hr) pos.left
-        (Nat.succ_le_succ (Nat.zero_le r)))
+        (Nat.succ_le_succ (Nat.zero_le r)) n)
   And.intro
-    (Iff.intro (pos_of_first_move D a b)
-      (fun pos => (sufficient pos Nat.zero).right.left.left))
-    (Iff.intro (fun all => pos_of_first_move D a b (all Nat.zero).right.left.left) sufficient)
+    (Iff.intro (pos_of_move D a b _) (fun pos => (sufficient pos).right.left.left))
+    (Iff.intro (fun s => pos_of_move D a b _ s.right.left.left) sufficient)
 
 /-- The factor `4a² + c` gained by the denominator over two steps. -/
 private def rate : Nat := ((a.add a).mul (a.add a)).add c
@@ -517,10 +626,10 @@ private theorem bound_eq_of_degenerate (z : Or (Eq a Nat.zero) (Eq c Nat.zero)) 
   Nat.rec (motive := fun k => Eq (bound a b c k) (product D a b k)) (bound_zero D a b c)
     (fun k ih => bound_eq_step D a b c k (gain k) ih) k
 
-/-- The product of consecutive denominators grows at least by the factor `4a² + c`
-at each step from its initial value `2ab²`; equality holds exactly at the first two
-indices or in the degenerate cases `a = 0` and `c = 0`. Hence no larger base is valid
-with this initial constant. -/
+/-- Assume `a² + c = D b²`. The product of consecutive denominators grows at least by the
+factor `4a² + c` at each step from its initial value `2ab²`; equality holds exactly at the
+first two indices or in the degenerate cases `a = 0` and `c = 0`. For `a > 0`, no larger
+base is valid with this initial constant. -/
 public theorem sharp_denominator_modulus (k : Nat) :
     let x := approximant D a b
     let lower := ((a.add a).mul (b.mul b)).mul ((((a.add a).mul (a.add a)).add c).pow k)
@@ -554,110 +663,131 @@ omit h in
 private theorem upperRate_eq : Eq (upperRate a c) ((rate a c).add c) :=
   (Nat.add_assoc ((a.add a).mul (a.add a)) c c).symm
 
-/-- After the first step, `q₃ = (4a² + c) q₁ + c (2a q₀)` with `2a q₀ ≤ q₁`. -/
-private theorem two_step_upper (k : Nat) :
-    Nat.le (q D a b k.succ.succ) ((upperRate a c).mul (q D a b k)) :=
+/-- `q₃ = (4a² + c) q₁ + c (2a q₀)`, at every index. -/
+private theorem three_step (k : Nat) :
+    Eq (q D a b k.succ.succ.succ)
+      (((rate a c).mul (q D a b k.succ)).add (c.mul ((a.add a).mul (q D a b k)))) :=
   let s := a.add a
-  have expand (x : Nat) : Eq ((upperRate a c).mul x) (((rate a c).mul x).add (c.mul x)) :=
-    (congrArg (fun y : Nat => y.mul x) (upperRate_eq a c)).trans (Nat.add_mul (rate a c) c x)
-  Nat.rec (motive := fun k => Nat.le (q D a b k.succ.succ) ((upperRate a c).mul (q D a b k)))
-    (Eq.subst (motive := Nat.le (q D a b Nat.zero.succ.succ)) (expand (q D a b Nat.zero)).symm
-      (Eq.subst (motive := fun x => Nat.le (q D a b Nat.zero.succ.succ)
-          (x.add (c.mul (q D a b Nat.zero))))
-        (gain_of_ratio D a b c h Nat.zero (first_denominator D a b)) (Nat.le_add_right _ _)))
-    (fun k _ =>
-      let Q := q D a b k.succ
-      have value : Eq (q D a b k.succ.succ.succ)
-          (((rate a c).mul Q).add (c.mul (s.mul (q D a b k)))) :=
-        (denominator_recurrence D a b c h k.succ).trans
-          ((congrArg (fun x : Nat => x.add (c.mul Q)) (mul_denominator D a b c h s k)).trans
-            ((Nat.add_right_comm (s.mul (s.mul Q)) (c.mul (s.mul (q D a b k))) (c.mul Q)).trans
-              (congrArg (fun x : Nat => x.add (c.mul (s.mul (q D a b k))))
-                (rate_mul a c Q).symm)))
-      Eq.subst (motive := fun x => Nat.le x ((upperRate a c).mul Q)) value.symm
-        (Eq.subst (motive := Nat.le _) (expand Q).symm
-          (Nat.add_le_add_left (Nat.mul_le_mul_left c (denominator_growth D a b c h k)) _))) k
-
-private def upperBound (k : Nat) : Nat := ((a.add a).mul (b.mul b)).mul ((upperRate a c).pow k)
+  let Q := q D a b k.succ
+  (denominator_recurrence D a b c h k.succ).trans
+    ((congrArg (fun x : Nat => x.add (c.mul Q)) (mul_denominator D a b c h s k)).trans
+      ((Nat.add_right_comm (s.mul (s.mul Q)) (c.mul (s.mul (q D a b k))) (c.mul Q)).trans
+        (congrArg (fun x : Nat => x.add (c.mul (s.mul (q D a b k)))) (rate_mul a c Q).symm)))
 
 omit h in
-private theorem upper_zero : Eq (product D a b Nat.zero) (upperBound a b c Nat.zero) :=
-  (bound_zero D a b c).symm
+private theorem upper_expand (x : Nat) :
+    Eq (((rate a c).mul x).add (c.mul x)) ((upperRate a c).mul x) :=
+  (Nat.add_mul (rate a c) c x).symm.trans
+    (congrArg (fun y : Nat => y.mul x) (upperRate_eq a c).symm)
+
+private def upperBound (k : Nat) : Nat :=
+  (((a.add a).mul (b.mul b)).mul (rate a c)).mul ((upperRate a c).pow k)
 
 omit h in
 private theorem upper_step (k : Nat) :
     Eq (upperBound a b c k.succ) ((upperBound a b c k).mul (upperRate a c)) :=
-  (Nat.mul_assoc ((a.add a).mul (b.mul b)) ((upperRate a c).pow k) (upperRate a c)).symm
+  (Nat.mul_assoc _ ((upperRate a c).pow k) (upperRate a c)).symm
+
+private theorem upper_zero : Eq (product D a b Nat.zero.succ) (upperBound a b c Nat.zero) :=
+  (bound_eq_step D a b c Nat.zero (gain_of_ratio D a b c h Nat.zero (first_denominator D a b))
+    (bound_zero D a b c)).symm.trans
+    ((bound_step a b c Nat.zero).trans
+      ((congrArg (fun x : Nat => x.mul (rate a c)) (Nat.mul_one ((a.add a).mul (b.mul b)))).trans
+        (Nat.mul_one _).symm))
 
 private theorem product_step_upper (k : Nat) :
-    Nat.le (product D a b k.succ) ((product D a b k).mul (upperRate a c)) :=
-  Eq.subst (motive := Nat.le (product D a b k.succ))
-    (product_factor D a b k (upperRate a c)).symm
-    (Nat.mul_le_mul_left (q D a b k.succ) (two_step_upper D a b c h k))
+    Nat.le (product D a b k.succ.succ) ((product D a b k.succ).mul (upperRate a c)) :=
+  Eq.subst (motive := Nat.le _) (product_factor D a b k.succ (upperRate a c)).symm
+    (Nat.mul_le_mul_left (q D a b k.succ.succ)
+      (Eq.subst (motive := fun x => Nat.le x _) (three_step D a b c h k).symm
+        (Eq.subst (motive := Nat.le _) (upper_expand a c (q D a b k.succ))
+          (Nat.add_le_add_left (Nat.mul_le_mul_left c (denominator_growth D a b c h k)) _))))
 
-private theorem product_le_upper (k : Nat) : Nat.le (product D a b k) (upperBound a b c k) :=
-  Nat.rec (motive := fun k => Nat.le (product D a b k) (upperBound a b c k))
-    (Eq.subst (motive := Nat.le (product D a b Nat.zero)) (upper_zero D a b c) (Nat.le_refl _))
-    (fun k ih => Eq.subst (motive := Nat.le (product D a b k.succ)) (upper_step a b c k).symm
+private theorem product_le_upper (k : Nat) :
+    Nat.le (product D a b k.succ) (upperBound a b c k) :=
+  Nat.rec (motive := fun k => Nat.le (product D a b k.succ) (upperBound a b c k))
+    (Eq.subst (motive := Nat.le _) (upper_zero D a b c h) (Nat.le_refl _))
+    (fun k ih => Eq.subst (motive := Nat.le _) (upper_step a b c k).symm
       (Nat.le_trans (product_step_upper D a b c h k) (Nat.mul_le_mul_right (upperRate a c) ih))) k
 
+private theorem upper_one :
+    Eq (product D a b Nat.zero.succ.succ) (upperBound a b c Nat.zero.succ) :=
+  have gain : Eq (q D a b Nat.zero.succ.succ.succ) ((upperRate a c).mul (q D a b Nat.zero.succ)) :=
+    (three_step D a b c h Nat.zero).trans
+      ((congrArg (fun x : Nat => ((rate a c).mul (q D a b Nat.zero.succ)).add (c.mul x))
+        (first_denominator D a b).symm).trans (upper_expand a c _))
+  (congrArg (q D a b Nat.zero.succ.succ).mul gain).trans
+    ((product_factor D a b Nat.zero.succ (upperRate a c)).symm.trans
+      ((congrArg (fun x : Nat => x.mul (upperRate a c)) (upper_zero D a b c h)).trans
+        (upper_step a b c Nat.zero).symm))
+
 private theorem product_lt_upper (ha : Nat.lt Nat.zero a) (hc : Nat.lt Nat.zero c) (k : Nat) :
-    Nat.lt (product D a b k.succ) (upperBound a b c k.succ) :=
+    Nat.lt (product D a b k.succ.succ.succ) (upperBound a b c k.succ.succ) :=
   have hb := second_pos D a b c h hc
-  have larger : Nat.lt (rate a c) (upperRate a c) := lt_of_add_eq (upperRate_eq a c).symm hc
-  have hrate : Nat.lt Nat.zero (upperRate a c) :=
-    Nat.le_trans (Nat.succ_le_succ (Nat.zero_le (rate a c))) larger
-  Nat.rec (motive := fun k => Nat.lt (product D a b k.succ) (upperBound a b c k.succ))
-    (have first : Eq (product D a b Nat.zero.succ)
-        ((product D a b Nat.zero).mul (rate a c)) :=
-      (congrArg (q D a b Nat.zero.succ).mul
-        (gain_of_ratio D a b c h Nat.zero (first_denominator D a b))).trans
-        (product_factor D a b Nat.zero (rate a c)).symm
-     lt_congr first ((upper_step a b c Nat.zero).trans
-          (congrArg (fun x : Nat => x.mul (upperRate a c)) (upper_zero D a b c).symm))
-        (Nat.mul_lt_mul_of_pos_left larger
-          (Omega.Arithmetic.mul_pos (denominator_pos D a b ha hb Nat.zero)
-            (denominator_pos D a b ha hb Nat.zero.succ))))
-    (fun k ih => Eq.subst (motive := Nat.lt (product D a b k.succ.succ))
-      (upper_step a b c k.succ).symm
-      (Nat.le_trans (Nat.succ_le_succ (product_step_upper D a b c h k.succ))
-        (Nat.mul_lt_mul_of_pos_right ih hrate))) k
+  have ratio : Nat.lt ((a.add a).mul (q D a b k.succ)) (q D a b k.succ.succ) :=
+    lt_of_add_eq (denominator_recurrence D a b c h k).symm
+      (Omega.Arithmetic.mul_pos hc (denominator_pos D a b ha hb k))
+  have gain : Nat.lt (q D a b k.succ.succ.succ.succ) ((upperRate a c).mul (q D a b k.succ.succ)) :=
+    lt_congr (three_step D a b c h k.succ) (upper_expand a c (q D a b k.succ.succ)).symm
+      (Nat.add_le_add_left (Nat.mul_lt_mul_of_pos_left ratio hc) _)
+  Eq.subst (motive := Nat.lt _) (upper_step a b c k.succ).symm
+    (Nat.le_trans
+      (Eq.subst (motive := Nat.lt _) (product_factor D a b k.succ.succ (upperRate a c)).symm
+        (Nat.mul_lt_mul_of_pos_left gain (denominator_pos D a b ha hb k.succ.succ.succ)))
+      (Nat.mul_le_mul_right (upperRate a c) (product_le_upper D a b c h k.succ)))
 
 private theorem upper_eq_of_degenerate (z : Or (Eq a Nat.zero) (Eq c Nat.zero)) (k : Nat) :
-    Eq (product D a b k) (upperBound a b c k) :=
-  (bound_eq_of_degenerate D a b c h z k).symm.trans
-    (z.elim
-      (fun e =>
-        have hs : Eq ((a.add a).mul (b.mul b)) Nat.zero :=
-          (congrArg (fun x : Nat => (x.add x).mul (b.mul b)) e).trans (Nat.zero_mul (b.mul b))
-        have vanish (x : Nat) : Eq (((a.add a).mul (b.mul b)).mul x) Nat.zero :=
-          (congrArg (fun y : Nat => y.mul x) hs).trans (Nat.zero_mul x)
-        (vanish _).trans (vanish _).symm)
-      (fun e => congrArg (fun x : Nat => ((a.add a).mul (b.mul b)).mul (x.pow k))
-        ((congrArg (rate a c).add e).symm.trans (upperRate_eq a c).symm)))
+    Eq (product D a b k.succ) (upperBound a b c k) :=
+  Nat.rec (motive := fun k => Eq (product D a b k.succ) (upperBound a b c k)) (upper_zero D a b c h)
+    (fun k ih =>
+      have gain : Eq ((product D a b k.succ).mul (rate a c))
+          ((product D a b k.succ).mul (upperRate a c)) :=
+        z.elim
+          (fun e =>
+            have none : Eq (product D a b k.succ) Nat.zero :=
+              (bound_eq_of_degenerate D a b c h (Or.inl e) k.succ).symm.trans
+                ((congrArg (fun x : Nat =>
+                    ((x.add x).mul (b.mul b)).mul ((rate a c).pow k.succ)) e).trans
+                  ((congrArg (fun x : Nat => x.mul _) (Nat.zero_mul (b.mul b))).trans
+                    (Nat.zero_mul _)))
+            (congrArg (fun x : Nat => x.mul _) none).trans ((Nat.zero_mul _).trans
+              ((congrArg (fun x : Nat => x.mul _) none).trans (Nat.zero_mul _)).symm))
+          (fun e => congrArg (product D a b k.succ).mul
+            ((congrArg (rate a c).add e).symm.trans (upperRate_eq a c).symm))
+      (bound_eq_of_degenerate D a b c h z k.succ.succ).symm.trans
+        ((bound_step a b c k.succ).trans
+          ((congrArg (fun x : Nat => x.mul (rate a c))
+              (bound_eq_of_degenerate D a b c h z k.succ)).trans
+            (gain.trans ((congrArg (fun x : Nat => x.mul (upperRate a c)) ih).trans
+              (upper_step a b c k).symm))))) k
 
-/-- The product of consecutive denominators grows at most by the factor `4a² + 2c`
-at each step from its initial value `2ab²`; equality holds exactly at the first
-index or in the degenerate cases `a = 0` and `c = 0`. -/
+/-- Assume `a² + c = D b²`. From index one on, the product of consecutive denominators
+grows at most by the factor `4a² + 2c` at each step from its exact value `2ab²(4a² + c)`;
+equality holds exactly for `k ≤ 1` or in the degenerate cases `a = 0` and `c = 0`. -/
 public theorem denominator_product_upper_bound (k : Nat) :
     let x := approximant D a b
-    let upper := ((a.add a).mul (b.mul b)).mul
+    let upper := (((a.add a).mul (b.mul b)).mul (((a.add a).mul (a.add a)).add c)).mul
       ((((a.add a).mul (a.add a)).add (c.add c)).pow k)
-    let widthDenominator := (x k).denominator.mul (x k.succ).denominator
+    let widthDenominator := (x k.succ).denominator.mul (x k.succ.succ).denominator
     And (Nat.le widthDenominator upper)
       (Iff (Eq widthDenominator upper)
-        (Or (Eq k Nat.zero) (Or (Eq a Nat.zero) (Eq c Nat.zero)))) :=
+        (Or (Nat.le k Nat.zero.succ) (Or (Eq a Nat.zero) (Eq c Nat.zero)))) :=
   And.intro (product_le_upper D a b c h k)
-    (Nat.rec (motive := fun k => Iff (Eq (product D a b k) (upperBound a b c k))
-        (Or (Eq k Nat.zero) (Or (Eq a Nat.zero) (Eq c Nat.zero))))
-      (Iff.intro (fun _ => Or.inl rfl) (fun _ => upper_zero D a b c))
-      (fun k _ => Iff.intro
-        (fun e => Or.inr ((Nat.eq_zero_or_pos a).elim Or.inl (fun ha =>
-          (Nat.eq_zero_or_pos c).elim Or.inr (fun hc =>
-            (Nat.lt_irrefl _ (Eq.subst (motive := Nat.lt (product D a b k.succ)) e.symm
-              (product_lt_upper D a b c h ha hc k))).elim))))
-        (fun o => o.elim (fun z => (Nat.succ_ne_zero k z).elim)
-          (fun z => upper_eq_of_degenerate D a b c h z k.succ))) k)
+    (Nat.rec (motive := fun k => Iff (Eq (product D a b k.succ) (upperBound a b c k))
+        (Or (Nat.le k Nat.zero.succ) (Or (Eq a Nat.zero) (Eq c Nat.zero))))
+      (Iff.intro (fun _ => Or.inl (Nat.zero_le _)) (fun _ => upper_zero D a b c h))
+      (fun k _ => Nat.rec
+        (motive := fun k => Iff (Eq (product D a b k.succ.succ) (upperBound a b c k.succ))
+          (Or (Nat.le k.succ Nat.zero.succ) (Or (Eq a Nat.zero) (Eq c Nat.zero))))
+        (Iff.intro (fun _ => Or.inl (Nat.le_refl _)) (fun _ => upper_one D a b c h))
+        (fun k _ => Iff.intro
+          (fun e => Or.inr ((Nat.eq_zero_or_pos a).elim Or.inl (fun ha =>
+            (Nat.eq_zero_or_pos c).elim Or.inr (fun hc =>
+              (Nat.lt_irrefl _ (Eq.subst (motive := Nat.lt (product D a b k.succ.succ.succ)) e.symm
+                (product_lt_upper D a b c h ha hc k))).elim))))
+          (fun o => o.elim
+            (fun l => (Nat.not_succ_le_zero k (Nat.le_of_succ_le_succ l)).elim)
+            (fun z => upper_eq_of_degenerate D a b c h z k.succ.succ))) k) k)
 
 end Recurrence
 
