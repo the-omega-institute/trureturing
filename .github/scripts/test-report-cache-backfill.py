@@ -30,23 +30,37 @@ class ReportCheckoutTests(unittest.TestCase):
                 result = subprocess.check_output([sys.executable, "-B", "-c", command], env=env, text=True)
                 self.assertEqual(result.strip(), expected)
 
-    def test_content_delta_uses_pinned_scribe(self):
-        plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
-        paths = b"Blueprint/Updated path.md\0D5/Changed.lean\0"
+    def test_content_delta_passes_the_same_compiler_base_to_diff_and_scribe(self):
+        base = "b" * 40
+        plan = dict(source="a" * 40, base_version="lean-modules-" + base)
+        paths = b"Blueprint/Updated path.md\0D5/Changed.lean\0Golden/Frozen/state/D5/Owner.lean.json\0"
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, TRURETURING_REPORT_SCRIBE="/bin/scribe"):
             root = Path(directory)
             def output(args, *, cwd):
                 self.assertEqual(cwd, root)
                 if args[:2] == ["git", "diff"]:
+                    self.assertEqual(args[5:], [base, plan["source"], "--", "Blueprint", "D5", "Reg", "Golden"])
                     return paths
-                self.assertEqual(args[:-1], [*command, "lean-inputs", "--affected", "--paths-from"])
-                self.assertEqual(Path(args[-1]).read_bytes(), paths)
-                return b'{"targets":["D5.Changed"]}'
+                self.assertEqual(args[:4], ["/bin/scribe", "lean-inputs", "--affected", "--paths-from"])
+                self.assertEqual(Path(args[4]).read_bytes(), paths)
+                self.assertEqual(args[5:], ["--base", base])
+                return b'{"targets":["D5.Changed","D5.Owner"]}'
             with patch.object(subprocess, "run") as run, patch.object(subprocess, "check_output", side_effect=output):
                 run.return_value.returncode = 0
-                command = ["/bin/scribe"]
-                self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed"})
+                self.assertEqual(job.history.content_roots(root, plan), {"D5.Changed", "D5.Owner"})
                 self.assertEqual(run.call_count, 1)
+
+    def test_scribe_failure_does_not_retry_without_the_base(self):
+        plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
+        paths = b"Golden/Frozen/state/D5/Owner.lean.json\0"
+        failure = subprocess.CalledProcessError(1, "/bin/scribe")
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.dict(os.environ, TRURETURING_REPORT_SCRIBE="/bin/scribe"),
+              patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0)),
+              patch.object(subprocess, "check_output", side_effect=[paths, failure]) as output):
+            with self.assertRaises(subprocess.CalledProcessError):
+                job.history.content_roots(Path(directory), plan)
+            self.assertEqual(output.call_count, 2)
 
     def test_empty_delta_skips_scribe_and_missing_pin_stops_changed_delta(self):
         plan = dict(source="a" * 40, base_version="lean-modules-" + "b" * 40)
