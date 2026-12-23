@@ -8,7 +8,7 @@
 
 module
 prelude
-public import OmegaMath.Algebra.QuadraticExt.Ring
+public import OmegaMath.Matrix.LagrangeSchur.Order
 
 /-! Omega original.
 
@@ -54,6 +54,7 @@ def Keeps (le : α → α → Prop) (I : Stream α) : Prop :=
 def Traps (le : α → α → Prop) (J : Stream α) (x y : α) : Prop :=
   Exists (fun k => ∀ m, Nat.le k m → And (le (J.lower m) x) (le y (J.upper m)))
 
+/-- Nested streams keep their bounds. -/
 private theorem Nested.keeps {le : α → α → Prop}
     (trans : ∀ {x y z}, le x y → le y z → le x z) {I : Stream α} (h : Nested le I) :
     Keeps le I :=
@@ -61,15 +62,12 @@ private theorem Nested.keeps {le : α → α → Prop}
     (fun hx => Exists.intro k (fun m hm hle => hx (trans (h k m hm).left hle)))
     (fun hx => Exists.intro k (fun m hm hle => hx (trans hle (h k m hm).right)))
 
-private theorem of_not_not {p : Prop} (dec : Or p (Not p)) (h : Not (Not p)) : p :=
-  dec.elim (fun h => h) (fun n => False.elim (h n))
-
 /-- One half of transitivity: a gap between the outer streams would be trapped. If some
 element lies strictly inside the gap, the bounds kept by the outer streams trap a smaller
 gap; otherwise these bounds are the endpoints of the gap themselves. -/
 private theorem lower_le_upper {le : α → α → Prop}
     (trans : ∀ {x y z}, le x y → le y z → le x z) (total : ∀ x y, Or (le x y) (le y x))
-    (dec : ∀ x y, Or (le x y) (Not (le x y))) {I J K : Stream α}
+    (stable : ∀ x y, Not (Not (le x y)) → le x y) {I J K : Stream α}
     (hJ : ∀ x y, Traps le J x y → le y x) (hI : Keeps le I) (hK : Keeps le K)
     (hIJ : Overlap le I J) (hJK : Overlap le J K) (k : Nat) :
     le (I.lower k) (K.upper k) :=
@@ -83,18 +81,18 @@ private theorem lower_le_upper {le : α → α → Prop}
     hJ u v (Exists.intro (N.add M) (fun m hm => And.intro
       (trans (hJK m).left (hM m (Nat.le_trans (Nat.le_add_left M N) hm)))
       (trans (hN m (Nat.le_trans (Nat.le_add_right N M) hm)) (hIJ m).left)))
-  of_not_not (dec a b) (fun c =>
+  stable a b (fun c =>
     (fun none : Not (Between b a) =>
       ((hI k b).left c).elim (fun N hN => ((hK k a).right c).elim (fun M hM =>
         c (close b a N M
-          (fun m hm => of_not_not (dec a (I.lower m)) (fun q =>
+          (fun m hm => stable a (I.lower m) (fun q =>
             none (Exists.intro (I.lower m) (And.intro (hN m hm) q))))
-          (fun m hm => of_not_not (dec (K.upper m) b) (fun q =>
+          (fun m hm => stable (K.upper m) b (fun q =>
             none (Exists.intro (K.upper m) (And.intro q (hM m hm)))))))))
     (fun some => some.elim (fun z hz => ((hI k z).left hz.right).elim (fun N hN =>
       (fun none : Not (Between b z) => ((hK k z).right hz.left).elim (fun M hM =>
         hz.left (close b z N M (fun m hm => rev (hN m hm))
-          (fun m hm => of_not_not (dec (K.upper m) b) (fun q =>
+          (fun m hm => stable (K.upper m) b (fun q =>
             none (Exists.intro (K.upper m) (And.intro q (hM m hm))))))))
       (fun some => some.elim (fun w hw => ((hK k w).right hw.left).elim (fun M hM =>
         hw.right (close w z N M (fun m hm => rev (hN m hm)) (fun m hm => rev (hM m hm))))))))))
@@ -105,14 +103,14 @@ private theorem Overlap.symm {le : α → α → Prop} {I J : Stream α}
 
 private theorem overlap_trans {le : α → α → Prop}
     (trans : ∀ {x y z}, le x y → le y z → le x z) (total : ∀ x y, Or (le x y) (le y x))
-    (dec : ∀ x y, Or (le x y) (Not (le x y))) {I J K : Stream α}
+    (stable : ∀ x y, Not (Not (le x y)) → le x y) {I J K : Stream α}
     (hJ : ∀ x y, Traps le J x y → le y x) (hI : Keeps le I) (hK : Keeps le K)
     (hIJ : Overlap le I J) (hJK : Overlap le J K) : Overlap le I K :=
-  fun k => And.intro (lower_le_upper (le := le) trans total dec hJ hI hK hIJ hJK k)
-    (lower_le_upper (le := le) trans total dec hJ hK hI hJK.symm hIJ.symm k)
+  fun k => And.intro (lower_le_upper (le := le) trans total stable hJ hI hK hIJ hJK k)
+    (lower_le_upper (le := le) trans total stable hJ hK hI hJK.symm hIJ.symm k)
 
 /-- The sequence equal to `w` below level `k` and to `z` from level `k` on. -/
-noncomputable def phase (k : Nat) (w z : α) (n : Nat) : α :=
+private noncomputable def phase (k : Nat) (w z : α) (n : Nat) : α :=
   Bool.rec (motive := fun _ => α) w z (Nat.ble k n)
 
 private theorem phase_cases (k : Nat) (w z : α) (n : Nat) :
@@ -188,25 +186,62 @@ private theorem nested_stream_ending_at {le : α → α → Prop}
                   (fun m hm => (hz m hm).left) n))
               (And.intro (at_k p) (at_k q))))))
 
-/-- Over a decidable total preorder, overlap is transitive through `J` exactly when every pair
-trapped by `J` is degenerate. The outer streams may range over all streams that keep
-their bounds or only over nested streams with ordered endpoints; nothing is assumed about `J`. -/
-theorem transitive_middle_iff {le : α → α → Prop}
+/-- Stability is exactly what the wider class of outer streams needs. -/
+private theorem stable_of_keeps {le : α → α → Prop}
     (trans : ∀ {x y z}, le x y → le y z → le x z) (total : ∀ x y, Or (le x y) (le y x))
-    (dec : ∀ x y, Or (le x y) (Not (le x y))) (J : Stream α) :
+    (H : ∀ J, (∀ x y, Traps le J x y → le y x) → ∀ I K, Keeps le I → Keeps le K →
+      Overlap le I J → Overlap le J K → Overlap le I K)
+    (a b : α) (h : Not (Not (le a b))) : le a b :=
+  (total a b).elim (fun g => g) (fun ba =>
+    have refl := fun x => (total x x).elim (fun h => h) (fun h => h)
+    let f := phase Nat.zero.succ a b
+    let c := fun _ : Nat => b
+    let d := fun _ : Nat => a
+    have lo : ∀ n, le b (f n) :=
+      phase_ind (P := fun _ t => le b t) (fun _ _ => ba) (fun _ _ => refl b)
+    have hi : ∀ n, le (f n) a :=
+      phase_ind (P := fun _ t => le t a) (fun _ _ => refl a) (fun _ _ => ba)
+    have near : ∀ {s t x}, le s a → le b t → Not (le s x) → Not (le t x) := fun hs ht n g =>
+      h (fun ab => n (trans hs (trans ab (trans ht g))))
+    (H (Stream.mk c f)
+      (fun _ _ t => t.elim (fun k hk =>
+        have late := hk k.succ (Nat.le_succ k)
+        trans late.right late.left))
+      (Stream.mk f d) (Stream.mk c c)
+      (fun k _ => And.intro
+        (fun n => Exists.intro Nat.zero (fun m _ => near (hi k) (lo m) n))
+        (fun n => Exists.intro Nat.zero (fun _ _ => n)))
+      (fun _ _ => And.intro
+        (fun n => Exists.intro Nat.zero (fun _ _ => n))
+        (fun n => Exists.intro Nat.zero (fun _ _ => n)))
+      (fun n => And.intro (refl (f n)) ba)
+      (fun n => And.intro (refl b) (lo n)) Nat.zero).left)
+
+/-- Over a total preorder, overlap is transitive through a stream `J` between nested streams
+with ordered endpoints exactly when every pair trapped by `J` is degenerate. The same criterion
+holds for all streams `J` between outer streams that merely keep their bounds exactly when the
+order is stable under double negation. Nothing is assumed about `J`. -/
+theorem transitive_middle_iff {le : α → α → Prop}
+    (trans : ∀ {x y z}, le x y → le y z → le x z) (total : ∀ x y, Or (le x y) (le y x)) :
     And
-      (Iff (∀ x y, Traps le J x y → le y x)
-        (∀ I K, Keeps le I → Keeps le K →
-          Overlap le I J → Overlap le J K → Overlap le I K))
-      (Iff (∀ x y, Traps le J x y → le y x)
+      (∀ J : Stream α, Iff (∀ x y, Traps le J x y → le y x)
         (∀ I K, And (Nested le I) (Ordered le I) → And (Nested le K) (Ordered le K) →
-          Overlap le I J → Overlap le J K → Overlap le I K)) :=
-  have forward : (∀ x y, Traps le J x y → le y x) → ∀ I K, Keeps le I → Keeps le K →
-      Overlap le I J → Overlap le J K → Overlap le I K :=
-    fun hJ _ _ hI hK hIJ hJK => overlap_trans (le := le) trans total dec hJ hI hK hIJ hJK
-  have backward : (∀ I K, And (Nested le I) (Ordered le I) → And (Nested le K) (Ordered le K) →
-      Overlap le I J → Overlap le J K → Overlap le I K) → ∀ x y, Traps le J x y → le y x :=
-    fun h x y trapped => (total x y).elim
+          Overlap le I J → Overlap le J K → Overlap le I K))
+      (Iff (∀ x y, Not (Not (le x y)) → le x y)
+        (∀ J : Stream α, Iff (∀ x y, Traps le J x y → le y x)
+          (∀ I K, Keeps le I → Keeps le K →
+            Overlap le I J → Overlap le J K → Overlap le I K))) :=
+  have forward : ∀ J, (∀ x y, Traps le J x y → le y x) → ∀ I K, And (Nested le I) (Ordered le I) →
+      And (Nested le K) (Ordered le K) → Overlap le I J → Overlap le J K → Overlap le I K :=
+    fun _ hJ I K hI hK hIJ hJK k => And.intro
+      (hJ (K.upper k) (I.lower k) (Exists.intro k (fun m hm => And.intro
+        (trans (hJK m).left (hK.left k m hm).right) (trans (hI.left k m hm).left (hIJ m).left))))
+      (hJ (I.upper k) (K.lower k) (Exists.intro k (fun m hm => And.intro
+        (trans (hIJ m).right (hI.left k m hm).right) (trans (hK.left k m hm).left (hJK m).right))))
+  have backward : ∀ J, (∀ I K, And (Nested le I) (Ordered le I) →
+      And (Nested le K) (Ordered le K) → Overlap le I J → Overlap le J K → Overlap le I K) →
+      ∀ x y, Traps le J x y → le y x :=
+    fun J h x y trapped => (total x y).elim
       (fun hxy => trapped.elim (fun k hk =>
         (nested_stream_ending_at (le := le) trans total J x k (fun m hm =>
           And.intro (hk m hm).left (trans hxy (hk m hm).right))).elim (fun I hI =>
@@ -216,18 +251,23 @@ theorem transitive_middle_iff {le : α → α → Prop}
             Eq.subst (motive := fun t => le t x) hK.right.right.left
               (Eq.subst (motive := fun t => le (K.lower k) t) hI.right.right.right gap)))))
       (fun h => h)
-  And.intro (Iff.intro forward (fun h => backward (fun I K hI hK =>
-      h I K (Nested.keeps (le := le) trans hI.left) (Nested.keeps (le := le) trans hK.left))))
-    (Iff.intro (fun hJ I K hI hK => forward hJ I K (Nested.keeps (le := le) trans hI.left) (Nested.keeps (le := le) trans hK.left)) backward)
+  And.intro (fun J => Iff.intro (forward J) (backward J))
+    (Iff.intro
+      (fun stable J => Iff.intro
+        (fun hJ _ _ hI hK hIJ hJK => overlap_trans (le := le) trans total stable hJ hI hK hIJ hJK)
+        (fun h => backward J (fun I K hI hK =>
+          h I K (Nested.keeps (le := le) trans hI.left) (Nested.keeps (le := le) trans hK.left))))
+      (fun h => stable_of_keeps (le := le) trans total (fun J => (h J).mp)))
 
 /-- The hypothesis on the outer streams cannot simply be omitted, even for one of them:
-across any strict gap there is a failure of transitivity in which the other two streams are
-nested and the middle one traps only degenerate pairs. -/
+across any strict gap there is a failure of transitivity in which only the first stream does
+not keep its bounds, the other two streams are nested, and the middle one traps only
+degenerate pairs. -/
 theorem outer_hypothesis_not_removable {le : α → α → Prop}
     (trans : ∀ {x y z}, le x y → le y z → le x z) (total : ∀ x y, Or (le x y) (le y x))
     {x y : α} (hxy : Not (le y x)) :
     Exists (fun I => Exists (fun J => Exists (fun K =>
-      And (Ordered le I)
+      And (And (Ordered le I) (Not (Keeps le I)))
         (And (And (Nested le J) (And (Ordered le J) (∀ s t, Traps le J s t → le t s)))
           (And (And (Nested le K) (Ordered le K))
             (And (Overlap le I J) (And (Overlap le J K) (Not (Overlap le I K))))))))) :=
@@ -238,7 +278,8 @@ theorem outer_hypothesis_not_removable {le : α → α → Prop}
   have below : ∀ n, le (f n) y :=
     phase_ind (P := fun _ t => le t y) (fun _ _ => up) (fun _ _ => refl y)
   Exists.intro (Stream.mk f f) (Exists.intro (Stream.mk f c) (Exists.intro (Stream.mk c c)
-    (And.intro (fun n => refl (f n))
+    (And.intro (And.intro (fun n => refl (f n)) (fun h =>
+        ((h Nat.zero y).right hxy).elim (fun N hN => hN N.succ (Nat.le_succ N) (refl y))))
       (And.intro
         (And.intro (fun m n h => And.intro (phase_monotone refl up m n h) (refl y))
           (And.intro below (fun _ _ h => h.elim (fun k hk =>
@@ -250,6 +291,8 @@ theorem outer_hypothesis_not_removable {le : α → α → Prop}
               (fun h => hxy (h Nat.zero).right))))))))
 
 open Omega.FiniteRatio (Le Lt Equivalent zero)
+open Omega.LagrangeSchur (ratio_le_of_gap ratio_nonneg_add ratio_le_iff_nonneg_sub
+  ratio_positive_nonneg ratio_positive_num_ne_zero)
 
 private theorem le_congr {x x' y y' : FiniteRatio} (hx : Equivalent x x') (hy : Equivalent y y')
     (h : Le x' y') : Le x y :=
@@ -260,11 +303,14 @@ private theorem le_refl (x : FiniteRatio) : Le x x := Int.le_refl _
 
 private theorem le_total (x y : FiniteRatio) : Or (Le x y) (Le y x) := Int.le_total _ _
 
-private theorem le_dec (x y : FiniteRatio) : Or (Le x y) (Not (Le x y)) :=
-  have sign : ∀ z : Int, Or (Int.NonNeg z) (Not (Int.NonNeg z)) := fun z =>
-    Int.rec (motive := fun z => Or (Int.NonNeg z) (Not (Int.NonNeg z)))
-      (fun n => Or.inl (Int.NonNeg.mk n)) (fun n => Or.inr (Int.not_nonneg_negSucc n)) z
-  sign _
+private theorem le_stable (x y : FiniteRatio) (h : Not (Not (Le x y))) : Le x y :=
+  have sign : ∀ z : Int, Not (Not (Int.NonNeg z)) → Int.NonNeg z := fun z =>
+    Int.rec (motive := fun z => Not (Not (Int.NonNeg z)) → Int.NonNeg z)
+      (fun n _ => Int.NonNeg.mk n) (fun n h => False.elim (h (Int.not_nonneg_negSucc n))) z
+  sign _ h
+
+private theorem le_of_not_le {x y : FiniteRatio} (h : Not (Le x y)) : Le y x :=
+  (le_total x y).elim (fun g => False.elim (h g)) (fun g => g)
 
 private theorem int_le_of_eqs {a a' b b' : Int} (ha : Eq a a') (hb : Eq b b') (h : a'.le b') :
     a.le b :=
@@ -275,39 +321,23 @@ private theorem le_scale {a b : Int} (h : a.le b) (d : Nat) :
   (Int.le_mul_ofNat_succ a b d).mpr h
 
 private theorem le_trans {x y z : FiniteRatio} (h : Le x y) (g : Le y z) : Le x z :=
-  let X := IntRatio.denominator x.denPred
-  let Y := IntRatio.denominator y.denPred
-  let Z := IntRatio.denominator z.denPred
-  (Int.le_mul_ofNat_succ (x.num.mul Z) (z.num.mul X) y.denPred).mp
-    (int_le_of_eqs (Int.mul_right_comm x.num Z Y) (Int.mul_right_comm z.num X Y)
-      (Int.le_trans
-        (int_le_of_eqs rfl (Int.mul_right_comm y.num Z X) (le_scale h z.denPred))
-        (le_scale g x.denPred)))
+  let R := rationalRingLaws
+  ratio_le_of_gap x z ((z.sub y).add (y.sub x))
+    (R.symm (R.trans (R.add_assoc z y.neg (y.sub x))
+      (R.add_congr (R.refl z) (R.trans (R.symm (R.add_assoc y.neg y x.neg))
+        (R.trans (R.add_congr (R.trans (R.add_comm y.neg y) (R.add_neg y)) (R.refl x.neg))
+          (R.zero_add x.neg))))))
+    (ratio_nonneg_add _ _ ((ratio_le_iff_nonneg_sub y z).mp g) ((ratio_le_iff_nonneg_sub x y).mp h))
 
 /-- Adding a common ratio preserves the order. -/
 private theorem add_le_add_right {x y : FiniteRatio} (h : Le x y) (z : FiniteRatio) :
     Le (x.add z) (y.add z) :=
-  let X := IntRatio.denominator x.denPred
-  let Y := IntRatio.denominator y.denPred
-  let Z := IntRatio.denominator z.denPred
-  have expand : ∀ (p q P Q : Int), Eq (((p.mul Z).add (q.mul P)).mul (Q.mul Z))
-      (((p.mul Q).mul (Z.mul Z)).add (q.mul (P.mul (Q.mul Z)))) := fun p q P Q =>
-    (Int.add_mul (p.mul Z) (q.mul P) (Q.mul Z)).trans
-      (Eq.map₂ Int.add (Int.mul_mul_mul_comm p Z Q Z) (Int.mul_assoc q P (Q.mul Z)))
-  have swap : Eq (Y.mul (X.mul Z)) (X.mul (Y.mul Z)) :=
-    (Int.mul_assoc Y X Z).symm.trans
-      ((congrArg (fun t : Int => t.mul Z) (Int.mul_comm Y X)).trans (Int.mul_assoc X Y Z))
-  int_le_of_eqs
-    ((congrArg ((x.num.mul Z).add (z.num.mul X)).mul
-      (IntRatio.denominator_mul y.denPred z.denPred)).trans (expand x.num z.num X Y))
-    ((congrArg ((y.num.mul Z).add (z.num.mul Y)).mul
-      (IntRatio.denominator_mul x.denPred z.denPred)).trans
-        ((expand y.num z.num Y X).trans
-          (congrArg (fun t => ((y.num.mul X).mul (Z.mul Z)).add (z.num.mul t)) swap)))
-    (Int.add_le_add_right
-      (int_le_of_eqs (Int.mul_assoc (x.num.mul Y) Z Z).symm (Int.mul_assoc (y.num.mul X) Z Z).symm
-        (le_scale (le_scale h z.denPred) z.denPred))
-      (z.num.mul (X.mul (Y.mul Z))))
+  let R := rationalRingLaws
+  ratio_le_of_gap (x.add z) (y.add z) (y.sub x)
+    (R.trans (R.add_congr (R.refl (y.add z)) (R.neg_add x z))
+      (R.trans (R.add_add_add_comm y z x.neg z.neg)
+        (R.trans (R.add_congr (R.refl (y.sub x)) (R.add_neg z)) (R.add_zero (y.sub x)))))
+    ((ratio_le_iff_nonneg_sub x y).mp h)
 
 private theorem add_le_add_left {x y : FiniteRatio} (h : Le x y) (z : FiniteRatio) :
     Le (z.add x) (z.add y) :=
@@ -344,31 +374,29 @@ private theorem gap_positive {x y : FiniteRatio} (h : Not (Le y x)) : Lt zero (y
     (fun e => h (le_congr (R.symm (add_sub_cancel x y)) (R.refl x)
       (le_congr (R.add_congr (R.refl x) (R.symm e)) (R.symm (R.add_zero x)) (le_refl _))))
 
-/-- A stream whose width is not bounded below by a positive ratio at deep levels traps no gap. -/
-private theorem narrow_traps {J : Stream FiniteRatio}
-    (narrow : ∀ e, Lt zero e → ∀ k,
-      Not (∀ m, Nat.le k m → Le e ((J.upper m).sub (J.lower m))))
-    (x y : FiniteRatio) (trapped : Traps Le J x y) : Le y x :=
-  of_not_not (le_dec y x) (fun h => trapped.elim (fun k hk =>
-    narrow (y.sub x) (gap_positive h) k (fun m hm => le_sub_of_add_le
-      (le_trans (add_le_add_right (hk m hm).left (y.sub x))
-        (le_congr (add_sub_cancel x y) (rationalRingLaws.refl _) (hk m hm).right)))))
+/-- An interval that reaches from `x` to `y` is at least as wide as their difference. -/
+private theorem gap_le_width {a b x y : FiniteRatio} (ha : Le a x) (hb : Le y b) :
+    Le (y.sub x) (b.sub a) :=
+  le_sub_of_add_le (le_trans (add_le_add_right ha (y.sub x))
+    (le_congr (add_sub_cancel x y) (rationalRingLaws.refl b) hb))
 
-/-- For streams of finite ratios, overlap is reflexive on streams with ordered endpoints,
-symmetric, and transitive between streams that keep their bounds through any middle stream
-whose widths have no positive lower bound at arbitrarily deep levels. The middle stream need
-not be nested. -/
-theorem rational_overlap_equivalence :
-    And (∀ I : Stream FiniteRatio, Ordered Le I → Overlap Le I I)
+/-- Laws of overlap for streams of finite ratios. A stream overlaps itself exactly when its
+endpoints are ordered; overlap is symmetric; and it is transitive between streams that keep
+their bounds through any middle stream whose widths have no positive lower bound at arbitrarily
+deep levels. The middle stream need not be nested. -/
+theorem rational_overlap_laws :
+    And (∀ I : Stream FiniteRatio, Iff (Overlap Le I I) (Ordered Le I))
       (And (∀ I J : Stream FiniteRatio, Overlap Le I J → Overlap Le J I)
         (∀ I J K : Stream FiniteRatio, Keeps Le I → Keeps Le K →
           (∀ e, Lt zero e → ∀ k,
             Not (∀ m, Nat.le k m → Le e ((J.upper m).sub (J.lower m)))) →
           Overlap Le I J → Overlap Le J K → Overlap Le I K)) :=
-  And.intro (fun _ h k => And.intro (h k) (h k))
+  And.intro (fun _ => Iff.intro (fun h k => (h k).left) (fun h k => And.intro (h k) (h k)))
     (And.intro (fun _ _ h => h.symm)
-      (fun _ _ _ hI hK narrow => overlap_trans (le := Le) le_trans le_total le_dec
-        (narrow_traps narrow) hI hK))
+      (fun _ _ _ hI hK narrow => overlap_trans (le := Le) le_trans le_total le_stable
+        (fun x y trapped => le_stable y x (fun h => trapped.elim (fun k hk =>
+          narrow (y.sub x) (gap_positive h) k (fun m hm =>
+            gap_le_width (hk m hm).left (hk m hm).right)))) hI hK))
 
 /-- The multiple `n` of the unit fraction with denominator `D + 1`. -/
 private def tick (D n : Nat) : FiniteRatio := FiniteRatio.mk (Int.ofNat n) D
@@ -383,19 +411,15 @@ private theorem tick_le {D m n : Nat} (h : Le (tick D m) (tick D n)) : Nat.le m 
 /-- Below every positive ratio lie two equal positive unit fractions. -/
 private theorem two_ticks_below {e : FiniteRatio} (he : Lt zero e) :
     Exists (fun D => Le (tick D Nat.zero.succ.succ) e) :=
-  let X := IntRatio.denominator e.denPred
   let D := IntRatio.mulDenPred Nat.zero.succ e.denPred
-  have nonneg : Int.zero.le e.num :=
-    int_le_of_eqs (Int.zero_mul X).symm (Int.mul_one e.num).symm he.left
   have positive : Int.one.le e.num :=
-    (Int.rec (motive := fun a => Int.zero.le a → Not (Eq a Int.zero) → Int.one.le a)
-      (fun n => Nat.rec (motive := fun n => Int.zero.le (Int.ofNat n) →
+    (Int.rec (motive := fun a => Int.NonNeg a → Not (Eq a Int.zero) → Int.one.le a)
+      (fun n => Nat.rec (motive := fun n => Int.NonNeg (Int.ofNat n) →
           Not (Eq (Int.ofNat n) Int.zero) → Int.one.le (Int.ofNat n))
         (fun _ h => False.elim (h rfl))
         (fun n _ _ _ => Int.ofNat_le.mpr (Nat.succ_le_succ (Nat.zero_le n))) n)
-      (fun n h => False.elim ((Int.negSucc_not_nonneg n).mp h)) e.num) nonneg
-      (fun h => he.right ((Int.zero_mul X).trans
-        ((congrArg (fun t : Int => t.mul Int.one) h).trans (Int.mul_one Int.zero)).symm))
+      (fun n h => False.elim (Int.not_nonneg_negSucc n h)) e.num) (ratio_positive_nonneg e he)
+      (ratio_positive_num_ne_zero e he)
   Exists.intro D (int_le_of_eqs
     ((IntRatio.denominator_mul Nat.zero.succ e.denPred).symm.trans
       (Int.one_mul (IntRatio.denominator D)).symm) rfl (le_scale positive D))
@@ -413,55 +437,72 @@ private theorem tick_unbounded (D : Nat) (q : FiniteRatio) :
     Nat.lt_irrefl c
       (Nat.le_trans lower (Int.ofNat_le.mp (Int.le_trans h upper))))
 
-/-- A nested stream with a positive lower bound on its widths traps a gap: otherwise its
-lower endpoints would climb past every multiple of a unit fraction. -/
-private theorem wide_traps {J : Stream FiniteRatio} (nested : Nested Le J) (ordered : Ordered Le J)
-    (hJ : ∀ x y, Traps Le J x y → Le y x) (e : FiniteRatio) (he : Lt zero e)
+/-- A stream that keeps its bounds and whose widths have a positive lower bound traps a gap.
+Otherwise its lower endpoints would climb past every multiple of a unit fraction, whereas they
+stay below a bound just above the first upper endpoint. -/
+private theorem wide_traps {J : Stream FiniteRatio} (hJ : Keeps Le J)
+    (trapless : ∀ x y, Traps Le J x y → Le y x) (e : FiniteRatio) (he : Lt zero e)
     (wide : ∀ m, Le e ((J.upper m).sub (J.lower m))) : False :=
   let R := rationalRingLaws
-  let a := J.lower Nat.zero
-  let two := Nat.zero.succ.succ
+  let one := Nat.zero.succ
   (two_ticks_below he).elim (fun D hD =>
-    let at_tick := fun n => a.add (tick D n)
-    have climb : ∀ n, Not (∀ m, Not (Le (at_tick n) (J.lower m))) := fun n =>
-      Nat.rec (motive := fun n => Not (∀ m, Not (Le (at_tick n) (J.lower m))))
-        (fun h => h Nat.zero (le_congr (R.refl _) (R.symm (R.add_zero a))
-          (add_le_add_left (x := tick D Nat.zero) (y := zero)
-            (Int.le_of_eq ((Int.zero_mul (IntRatio.denominator Nat.zero)).trans
-              (Int.zero_mul (IntRatio.denominator D)).symm)) a)))
-        (fun n ih h => ih (fun m hm =>
-          have gap := hJ (at_tick n.succ) (at_tick (n.add two)) (Exists.intro m (fun p hp =>
-            And.intro
-              ((le_total (at_tick n.succ) (J.lower p)).elim (fun g => False.elim (h p g))
-                (fun g => g))
-              (le_trans
-                (le_congr (R.trans (R.add_congr (R.refl a) (R.symm (tick_add D n two)))
-                    (R.symm (R.add_assoc a (tick D n) (tick D two)))) (R.refl _)
-                  (le_trans (add_le_add_right (le_trans hm (nested m p hp).left) (tick D two))
+    let t := tick D one
+    let base := (J.lower Nat.zero).sub t
+    let bound := (J.upper Nat.zero).add t
+    let mark := fun n => base.add (tick D n)
+    have above : ∀ {x : FiniteRatio} {n : Nat}, Le (x.add (tick D n)) (x.add (tick D Nat.zero)) →
+        Nat.le n Nat.zero := fun h => tick_le (le_of_add_le_add_left h)
+    have origin : Equivalent (tick D Nat.zero) zero :=
+      (Int.zero_mul (IntRatio.denominator Nat.zero)).trans
+        (Int.zero_mul (IntRatio.denominator D)).symm
+    have shift : ∀ x : FiniteRatio, Equivalent (x.add (tick D Nat.zero)) x := fun x =>
+      R.trans (R.add_congr (R.refl x) origin) (R.add_zero x)
+    have ordered : ∀ m, Le (J.lower m) (J.upper m) := fun m =>
+      le_trans (le_congr (R.symm (R.add_zero (J.lower m))) (R.refl _)
+        (add_le_add_left he.left (J.lower m))) (add_le_of_le_sub (wide m))
+    have bounded : ∀ m, Le (J.lower m) bound := fun m =>
+      le_stable (J.lower m) bound (fun h =>
+        ((hJ m bound).left h).elim (fun N hN =>
+          ((hJ Nat.zero bound).right (fun g => Nat.not_succ_le_zero Nat.zero
+            (above (le_congr (R.refl bound) (shift (J.upper Nat.zero)) g)))).elim (fun M hM =>
+              hN (N.add M) (Nat.le_add_right N M) (le_trans (ordered (N.add M))
+                (le_of_not_le (hM (N.add M) (Nat.le_add_left M N)))))))
+    have climb : ∀ n, Not (∀ m, Le (J.lower m) (mark n)) := fun n =>
+      Nat.rec (motive := fun n => Not (∀ m, Le (J.lower m) (mark n)))
+        (fun h => Nat.not_succ_le_zero Nat.zero (above (x := base)
+          (le_congr (R.trans (R.add_comm base t) (add_sub_cancel t (J.lower Nat.zero)))
+            (R.refl (mark Nat.zero)) (h Nat.zero))))
+        (fun n ih h => ih (fun m => le_stable (J.lower m) (mark n) (fun hm =>
+          ((hJ m (mark n)).left hm).elim (fun N hN =>
+            have gap := trapless (mark n.succ) (mark (n.add one.succ)) (Exists.intro N (fun p hp =>
+              And.intro (h p) (le_trans
+                (le_congr (R.trans (R.add_congr (R.refl base) (R.symm (tick_add D n one.succ)))
+                    (R.symm (R.add_assoc base (tick D n) (tick D one.succ)))) (R.refl _)
+                  (le_trans (add_le_add_right (le_of_not_le (hN p hp)) (tick D one.succ))
                     (add_le_add_left hD (J.lower p))))
                 (add_le_of_le_sub (wide p)))))
-          Nat.lt_irrefl n.succ (Eq.subst (motive := fun t => Nat.le t n.succ)
-            ((Nat.add_succ n Nat.zero.succ).trans (congrArg Nat.succ (Nat.add_succ n Nat.zero)))
-            (tick_le (le_of_add_le_add_left gap))))) n
-    (tick_unbounded D ((J.upper Nat.zero).sub a)).elim (fun n hn =>
-      climb n (fun m hm => hn (le_sub_of_add_le
-        (le_trans hm (le_trans (ordered m) (nested Nat.zero m (Nat.zero_le m)).right))))))
+            Nat.lt_irrefl n.succ (Eq.subst (motive := fun t => Nat.le t n.succ)
+              ((Nat.add_succ n one).trans (congrArg Nat.succ (Nat.add_succ n Nat.zero)))
+              (tick_le (le_of_add_le_add_left gap))))))) n
+    (tick_unbounded D (bound.sub base)).elim (fun n hn => climb n (fun m =>
+      le_trans (bounded m) (le_congr (R.symm (add_sub_cancel base bound)) (R.refl (mark n))
+        (add_le_add_left (le_of_not_le hn) base)))))
 
-/-- For a nested stream of finite ratios with ordered endpoints, the widths have no positive
-lower bound exactly when overlap is transitive through the stream. -/
-theorem rational_shrinking_iff_transitive {J : Stream FiniteRatio}
-    (hJ : And (Nested Le J) (Ordered Le J)) :
+/-- For a stream of finite ratios that keeps its bounds, the widths have no positive lower
+bound exactly when overlap is transitive through the stream. Neither nesting nor the order of
+the endpoints is assumed. -/
+theorem rational_shrinking_iff_transitive {J : Stream FiniteRatio} (hJ : Keeps Le J) :
     Iff (∀ e, Lt zero e → Not (∀ m, Le e ((J.upper m).sub (J.lower m))))
       (∀ I K, And (Nested Le I) (Ordered Le I) → And (Nested Le K) (Ordered Le K) →
         Overlap Le I J → Overlap Le J K → Overlap Le I K) :=
-  have criterion := (transitive_middle_iff (le := Le) le_trans le_total le_dec J).right
+  have criterion := (transitive_middle_iff (le := Le) le_trans le_total).left J
   Iff.intro
-    (fun shrinking => criterion.mp (narrow_traps (fun e he k deep =>
-      shrinking e he (fun m =>
-        have inside := deep (k.add m) (Nat.le_add_right k m)
-        have outer := hJ.left m (k.add m) (Nat.le_add_left m k)
-        le_sub_of_add_le (le_trans (add_le_add_right outer.left e)
-          (le_trans (add_le_of_le_sub inside) outer.right))))))
-    (fun h => wide_traps hJ.left hJ.right (criterion.mpr h))
+    (fun shrinking => criterion.mp (fun x y trapped => le_stable y x (fun h =>
+      trapped.elim (fun k hk => shrinking (y.sub x) (gap_positive h) (fun m => gap_le_width
+        (le_stable (J.lower m) x (fun g => ((hJ m x).left g).elim (fun N hN =>
+          hN (N.add k) (Nat.le_add_right N k) (hk (N.add k) (Nat.le_add_left k N)).left)))
+        (le_stable y (J.upper m) (fun g => ((hJ m y).right g).elim (fun N hN =>
+          hN (N.add k) (Nat.le_add_right N k) (hk (N.add k) (Nat.le_add_left k N)).right))))))))
+    (fun h => wide_traps hJ (criterion.mpr h))
 
 end D5.S3.Analysis.IntervalStreams.LevelwiseOverlap
