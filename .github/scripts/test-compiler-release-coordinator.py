@@ -199,12 +199,6 @@ class CompilerReaderTests(unittest.TestCase):
                 fallback.assert_not_called()
                 self.assertFalse(output.exists())
 
-    def test_prior_compiler_pin_preserves_source_command(self):
-        with patch.object(controller, "compiler_reader", return_value=None), patch.object(subprocess, "run") as run:
-            controller.cache("compiler-pending-shards", Path("plan"), Path("pending"), "--resume-plan", Path("resume"))
-            run.assert_called_once_with([controller.sys.executable, controller.CACHE_TOOL, "compiler-pending-shards",
-                                         "--plan", "plan", "--output", "pending", "--resume-plan", "resume"], check=True)
-
 
 class ScheduleTests(unittest.TestCase):
     def setUp(self):
@@ -222,29 +216,18 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(schedule.take_batches(1, 1, slots=1, limit=1), [])
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
-    def test_publication_plan_requires_a_source_archive_for_historical_tools(self):
+    def test_publication_plan_requires_a_source_dependency_profile(self):
         import yaml
 
         action = Path(__file__).resolve().parents[1] / "actions/lean-publication-plan/action.yml"
         steps = yaml.safe_load(action.read_text())["runs"]["steps"]
-        keys = next(step["run"] for step in steps if step.get("id") == "historical_keys")
-        build = next(step["run"] for step in steps if step.get("name") == "Build the shared compiler cache reader")
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            stale = root / "tools/scripts/workflow/judge-lean-producer.sh"
-            stale.parent.mkdir(parents=True)
-            stale.touch()
-            tool = root / "tools/scripts/worktree/lean_actions.py"
-            tool.parent.mkdir()
-            tool.write_text("print('historical')\n")
-            env = {"GITHUB_WORKSPACE": temp, "PATH": "/usr/bin:/bin"}
-            result = subprocess.run(["bash", "-e", "-c", keys], cwd=root, env=env, capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertEqual(result.stdout, b"")
-            subprocess.run(["bash", "-e", "-c", build], cwd=root, env=env, check=True)
-            (root / "Meta").mkdir()
-            (root / "Meta/tools-release.json").touch()
-            self.assertEqual(subprocess.check_output(["bash", "-e", "-c", keys], cwd=root, env=env), b"historical\n")
+        keys = next(step for step in steps if step.get("id") == "keys")
+        self.assertEqual(keys["if"], "steps.source_tool.outputs.route == 'pinned'")
+        self.assertIn("trureturing-dependency-cache keys", keys["run"])
+        reject = next(step for step in steps if step.get("if") == "steps.source_tool.outputs.route != 'pinned'")
+        result = subprocess.run(["bash", "-e", "-c", reject["run"]], capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"Meta/publication-dependency-cache/mise.toml", result.stderr)
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_controller_setup_does_not_install_the_source_archive(self):
@@ -259,32 +242,11 @@ class ScheduleTests(unittest.TestCase):
                 scripts.mkdir(parents=True)
                 protected = root / "release-workflow/.github/scripts"
                 protected.mkdir(parents=True)
-                (protected / "install-release-tools.sh").write_text("exit 19\n")
                 filename = "compiler-release-coordinator.py"
                 (protected / filename).write_text("# protected\n")
                 setup, = [s["run"] for s in jobs[name]["steps"] if filename in s.get("run", "")]
                 subprocess.run(["bash", "-e", "-c", setup], cwd=root, check=True)
                 self.assertEqual((scripts / filename).read_text(), "# protected\n")
-
-    def test_prior_controller_installs_source_tools_once(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(Path, "cwd", return_value=Path(temp)):
-            profile = Path(temp) / "release-workflow/Meta/module-plan"
-            profile.mkdir(parents=True)
-            (profile / "mise.toml").write_text(
-                '[tools."http:trureturing-compiler-cache"]\nversion = "0.1.0-alpha.87.pr.417"\n')
-            controller.compiler_reader.cache_clear()
-            self.addCleanup(controller.compiler_reader.cache_clear)
-            error = subprocess.CalledProcessError(19, "install-release-tools.sh")
-            with patch.object(subprocess, "run", side_effect=error) as failed:
-                with self.assertRaises(subprocess.CalledProcessError):
-                    controller.cache("compiler-receipts", Path("plan"), Path("receipts"))
-                failed.assert_called_once_with(["bash", "release-workflow/.github/scripts/install-release-tools.sh"],
-                                               check=True)
-            with patch.object(subprocess, "run") as run:
-                self.assertIsNone(controller.compiler_reader())
-                self.assertIsNone(controller.compiler_reader())
-                run.assert_called_once_with(["bash", "release-workflow/.github/scripts/install-release-tools.sh"],
-                                            check=True)
 
     def test_native_controller_resolves_only_the_pinned_reader(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(Path, "cwd", return_value=Path(temp)):
@@ -979,6 +941,7 @@ class ApiTests(unittest.TestCase):
         profile = Path(__file__).resolve().parents[2] / "Meta/compiler-matrix-publisher"
         self.enterContext(patch.object(controller, "MATRIX_PROFILE", profile))
         self.github = object.__new__(controller.GitHub)
+        self.github.dispatch_profile = ready.parent / "publisher-dispatch"
         self.github.repo = "owner/repo"
         self.github.workflow_id = 74
         self.github.parent = "700"
@@ -1055,6 +1018,21 @@ class ApiTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "multiple"):
                 self.github.dispatch(1, "units", [key(1)], {})
 
+    def test_uncertain_dispatch_accepts_the_last_poll_or_exhausts_without_reposting(self):
+        for last in ([], [self.row]):
+            clock = Mock(wraps=controller.time, sleep=Mock())
+            with self.subTest(last=last), patch.object(controller, "time", clock):
+                self.github.json = Mock(return_value=None)
+                self.github.runs = Mock(side_effect=[[], [], [], [], last])
+                if last:
+                    self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "cannot identify the child run"):
+                        self.github.dispatch(1, "units", [key(1)], {})
+                self.github.json.assert_called_once()
+                self.assertEqual(self.github.runs.call_count, 5)
+                self.assertEqual([call.args[0] for call in clock.sleep.call_args_list[1:]], [1, 4, 10, 20, 40])
+
     def test_dispatch_return_run_details_variants(self):
         for response in ({"workflow_run_id":91,"run_url":"example"}, {"run_id":91}, {"id":91}):
             self.github.json = Mock(return_value=response)
@@ -1096,6 +1074,16 @@ class ApiTests(unittest.TestCase):
         payload = api.call_args.kwargs["payload"]
         self.assertIn("receipt_digest", payload["inputs"])
         self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
+
+    def test_classifier_failure_after_post_only_observes_the_child(self):
+        result = subprocess.CompletedProcess([], 1, b"HTTP/2 429\r\n\r\n", b"")
+        with (transport("gh", return_value=result) as send,
+              patch.object(controller, "dispatch_classifier", return_value="/missing/chrono-ci"),
+              patch.object(self.github, "runs", return_value=[self.row]) as observe,
+              patch.object(controller.time, "sleep")):
+            self.assertEqual(self.github.submit({}, title=self.row["display_title"]), 91)
+        send.assert_called_once()
+        observe.assert_called_once()
 
     def test_dispatch_rate_reset_retries_rejections_without_looking_for_phantom_runs(self):
         rejected = subprocess.CompletedProcess([], 1, b"HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\n"
@@ -1297,8 +1285,12 @@ class ApiTests(unittest.TestCase):
                              ("actor", None), ("head_repository", {"full_name":"other/repo"}),
                              ("head_repository", None), ("display_title","other")):
             with self.subTest(field=field):
-                self.assertEqual(self.github.matching_runs([dict(self.row, **{field:value})],
-                                                           self.row["display_title"]), [])
+                self.github.json = Mock(return_value=None)
+                self.github.runs = Mock(side_effect=[[dict(self.row, **{field:value})], [self.row]])
+                with patch.object(controller.time, "sleep"):
+                    self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                self.assertEqual(self.github.runs.call_count, 2)
+                self.github.json.assert_called_once()
 
 
 if __name__ == "__main__":

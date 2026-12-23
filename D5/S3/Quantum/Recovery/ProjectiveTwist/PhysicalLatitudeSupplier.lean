@@ -103,7 +103,7 @@ private theorem chars_orth (i j : F) :
   fin_cases i <;> fin_cases j <;>
     norm_num [Fin.sum_univ_succ, mode,root,Complex.conj_I,Complex.I_mul_I]
 
-private theorem weights_sum (C : Mat) (hd : ∀ i, C i i=1) :
+theorem weights_sum (C : Mat) (hd : ∀ i, C i i=1) :
     ∑ k:F, modeWeight C k = 1 := by
   have h : (∑ k:F, gramTest C (mode k)) = 16 := by
     unfold gramTest
@@ -153,13 +153,13 @@ noncomputable def calibrated (b t : ℝ) (C : Mat) : Mat :=
   fun i j => 2 * sourceSquaredCompanion b C i j -
     (if i=j then 1 else 0) - ((1-t:ℝ):ℂ)
 
-private theorem mode_sub_conj (k i : F) : cc (mode k i) = mode (-k) i := by
+theorem mode_sub_conj (k i : F) : cc (mode k i) = mode (-k) i := by
   simp [mode,root_conj,neg_mul]
 
 private theorem mode_add (k l i : F) : mode (k+l) i=mode k i * mode l i := by
   simp [mode,add_mul,root_add]
 
-private theorem mode_product (k i : F) : mode k i * mode (-k) i = 1 := by
+theorem mode_product (k i : F) : mode k i * mode (-k) i = 1 := by
   rw [← mode_add,add_neg_cancel]
   simp [mode,root]
 
@@ -236,7 +236,7 @@ private theorem phase_action (b t : ℝ) (C : Mat) (k : F) :
 noncomputable def physicalMode (b : ℝ) (x : F → ℝ) (k : F) : ℝ :=
   (1-b)^2*x k + 2*(1-b)*b*x (k-1) + b^2*x (k-2)
 
-private theorem phase_re (b t : ℝ) (C : Mat) (k : F) :
+theorem phase_re (b t : ℝ) (C : Mat) (k : F) :
     (gramTest (calibrated b t C) (mode k)).re =
      32*physicalMode b (modeWeight C) k - 4 - (if k=0 then 16*(1-t) else 0) := by
   rw [phase_action,gram_action]

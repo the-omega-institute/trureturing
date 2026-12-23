@@ -55,7 +55,7 @@ private theorem noBoundedCoefficient_mul {V R : Type*} [CommSemiring R]
 variable {V : Type*} [Fintype V] [LinearOrder V]
 
 /-- Each undirected edge appears as the unique ordered pair with increasing endpoints. -/
-private def upperEdges (G : SimpleGraph V) : Finset (V × V) :=
+def upperEdges (G : SimpleGraph V) : Finset (V × V) :=
   open Classical in
   Finset.univ.filter fun p => p.1 < p.2 ∧ G.Adj p.1 p.2
 
@@ -88,7 +88,8 @@ private theorem noBoundedCoefficient_of_le {R : Type*} [CommRing R] {G H : Simpl
   rw [graphPolynomial_factor R hGH]
   exact noBoundedCoefficient_mul hG
 
-private theorem graphPolynomial_homogeneous (R : Type*) [CommRing R] (G : SimpleGraph V) :
+/-- Each edge contributes one to the homogeneous degree. -/
+theorem graphPolynomial_homogeneous (R : Type*) [CommRing R] (G : SimpleGraph V) :
     (graphPolynomial R G).IsHomogeneous (upperEdges G).card := by
   unfold graphPolynomial
   simpa using IsHomogeneous.prod (upperEdges G)
@@ -96,7 +97,7 @@ private theorem graphPolynomial_homogeneous (R : Type*) [CommRing R] (G : Simple
     (fun p _ => (isHomogeneous_X R p.1).sub (isHomogeneous_X R p.2))
 
 /-- A nonzero evaluation gives distinct labels on adjacent vertices. -/
-private theorem ne_of_adj_of_eval_ne_zero {R : Type*} [CommRing R] {G : SimpleGraph V}
+theorem ne_of_adj_of_eval_ne_zero {R : Type*} [CommRing R] {G : SimpleGraph V}
     {x : V → R} (hx : eval x (graphPolynomial R G) ≠ 0)
     {v w : V} (hvw : G.Adj v w) : x v ≠ x w := by
   have different {u t : V} (hut : u < t) (h : G.Adj u t) : x u ≠ x t := by
@@ -145,7 +146,8 @@ private theorem hasBoundedCoefficient_map_iff {W R S : Type*} [CommSemiring R] [
   unfold HasBoundedCoefficient
   simp only [coeff_map, ← map_zero f, hf.ne_iff]
 
-private theorem map_graphPolynomial {R S : Type*} [CommRing R] [CommRing S]
+/-- Applying a ring homomorphism to the coefficients changes only the coefficient ring. -/
+theorem map_graphPolynomial {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (G : SimpleGraph V) :
     map f (graphPolynomial R G) = graphPolynomial S G := by
   simp only [graphPolynomial, map_prod, map_sub, map_X]

@@ -181,7 +181,7 @@ private theorem physical_two_row_energy (a b c d e f : ℂ)
   · linarith
   · linarith
 
-private theorem strict_first (a b c : ℂ)
+theorem strict_first (a b c : ℂ)
     (h : a*conj b+b*conj c+c*conj a=0)
     (hb : Complex.normSq b ≤ 1) (hc : Complex.normSq c ≤ 1)
     (hs : Complex.normSq a+Complex.normSq b+Complex.normSq c=3/2) :

@@ -17,7 +17,7 @@ on:
 permissions: {}
 
 env:
-  TRUTH_TOOLS_COMMIT: 614f2839325d2ccdc2f7d2124adb4fd0747f92aa
+  TRUTH_TOOLS_COMMIT: 506315c72041d5da62edc00c5498ca9313ac9689
 
 concurrency:
   group: >-
@@ -48,7 +48,7 @@ jobs:
       source: ${{ steps.pin.outputs.source }}
       superseded: ${{ steps.pin.outputs.superseded }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
@@ -70,14 +70,14 @@ jobs:
             python3 .github/actions/lean-cache-shards/pin-source.py --published report
           fi
       - if: steps.pin.outputs.upload == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/pin/source
           if-no-files-found: error
       - name: Start the release deployment
         if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
         with:
@@ -96,12 +96,12 @@ jobs:
       record_sha256: ${{ steps.verify.outputs.record-sha256 }}
       existing: ${{ steps.reports.outputs.existing }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.pin.outputs.source }}
           persist-credentials: false
       - name: Check out the workflow's report reader
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: truth-workflow
@@ -126,15 +126,23 @@ jobs:
           python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE" "$RUNNER_TEMP/truth-selection.json"
       - name: Check out the pinned Truth publisher
         if: steps.reports.outputs.existing == ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
-          repository: the-omega-institute/trureturing-tools
+          repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
+      - name: Check out the Scribe projects used by the Truth publisher
+        if: steps.reports.outputs.existing == ''
+        uses: actions/checkout@v7
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: 391b9093ccac687d0f720619e55a4fb026e0c6db
+          path: truth-tools/scribe
+          persist-credentials: false
       - name: Set up mise for the source workspace pins
         if: steps.reports.outputs.existing == ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           install: false
@@ -151,11 +159,8 @@ jobs:
           test -x "$checker"
           printf 'TRUTH_RELEASE_NATIVE_CLOSURE=%s\n' "$checker" >> "$GITHUB_ENV"
           printf 'TRUTH_RELEASE_NATIVE_ASSEMBLER=%s\n' "$checker" >> "$GITHUB_ENV"
-      - name: Install the tools pinned by the source
-        if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') != ''
-        run: make install-tools
       - name: Prepare the source-selected report inventory and codec
-        if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') == ''
+        if: steps.reports.outputs.existing == ''
         run: |
           set -euo pipefail
           runtime_pin="$GITHUB_WORKSPACE/truth-workflow/Meta/scoped-report-workspace"
@@ -174,7 +179,7 @@ jobs:
       - name: Build the Scribe Truth exporter
         id: exporter
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@391b9093ccac687d0f720619e55a4fb026e0c6db
       - name: Read compatible predecessor rows and current module ZIPs
         if: steps.reports.outputs.existing == ''
         env:
@@ -191,14 +196,14 @@ jobs:
             fi
           fi
       - if: steps.reports.outputs.existing == ''
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Restore Scribe resource inputs
         if: steps.reports.outputs.existing == ''
         id: scribe-cache
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/truth-scribe
           key: truth-scribe-v1-${{ needs.pin.outputs.source }}
@@ -210,6 +215,12 @@ jobs:
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
           TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_BUNDLER: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_SNAPSHOT: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_REUSE: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_GRAPH: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_TOPOLOGY: ${{ steps.exporter.outputs.executable }}
+          TRUTH_RELEASE_NATIVE_DOCUMENTS: ${{ steps.exporter.outputs.executable }}
         run: |
           python3 -u - <<'PY' &
           from datetime import UTC, datetime
@@ -241,19 +252,19 @@ jobs:
       - name: Verify the assembled Truth archive before upload
         id: verify
         if: steps.reports.outputs.existing == ''
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-assets
       - name: Save the prepared Scribe resources
         if: steps.generate.outputs.scribe_cache_ready == 'true' && steps.scribe-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/truth-scribe
           key: truth-scribe-v1-${{ needs.pin.outputs.source }}
       - id: upload
         if: steps.reports.outputs.existing == ''
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: truth-release-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/truth-assets/
@@ -276,7 +287,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.workflow_sha }}
           path: truth-workflow
@@ -285,7 +296,6 @@ jobs:
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/read-module-reports.py
             /.github/scripts/truth-mirror.py
-            /.github/scripts/install-tools.py
             /global.json
           persist-credentials: false
       - name: Check for a completed Truth release before retrying publication
@@ -297,9 +307,9 @@ jobs:
         run: python3 -B truth-workflow/.github/scripts/read-module-reports.py select "$SOURCE"
       - name: Check out the pinned Truth publisher
         if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
-          repository: the-omega-institute/trureturing-tools
+          repository: the-omega-institute/trureturing-harness-truth
           ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
@@ -317,10 +327,10 @@ jobs:
           source: ${{ needs.pin.outputs.source }}
           producer: ${{ env.TRUTH_TOOLS_COMMIT }}
           record-sha256: ${{ needs.build.outputs.record_sha256 }}
-      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
         with:
           version: 1.3.0
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -331,11 +341,12 @@ jobs:
         run: python3 truth-tools/.github/scripts/truth_release/publish.py oci "$RUNNER_TEMP/truth-assets"
       - if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
         id: attestation
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:
           subject-name: ghcr.io/the-omega-institute/trureturing/truth-release
           subject-digest: ${{ steps.oci.outputs.digest }}
           push-to-registry: true
+          create-storage-record: false
       - name: Publish DAG.md and the truth bundle to GitHub Releases
         id: mirror
         if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
@@ -351,12 +362,12 @@ jobs:
           MIRROR_TAG: ${{ needs.build.outputs.existing || steps.recheck.outputs.existing }}
           PINNED_SOURCE: ${{ needs.pin.outputs.source }}
         run: python3 -I truth-workflow/.github/scripts/truth-mirror.py verify
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: truth-workflow/global.json
       - name: Verify the public archive and its external record
         id: archive
-        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0b0622d1aa67afbde6c3ae76f02814f7cc3d38f4
         with:
           assets: ${{ runner.temp }}/truth-public-mirror
           digest: ${{ steps.public.outputs.digest }}

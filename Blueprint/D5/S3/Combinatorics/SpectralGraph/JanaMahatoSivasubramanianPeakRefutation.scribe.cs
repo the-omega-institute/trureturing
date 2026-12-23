@@ -8,7 +8,7 @@ internal sealed class JanaMahatoSivasubramanianPeakRefutationDocument : IScribeD
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/JanaMahatoSivasubramanianPeakRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/janamahatosivasubramanian2025steinerpeak");
+        LibraryNoteRef.Create("D5/L/GraphMetrics/janamahatosivasubramanian2025steinerpeak");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The path on sixteen vertices refutes the proposed Steiner coefficient peak.",

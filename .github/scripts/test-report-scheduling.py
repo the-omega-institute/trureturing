@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import textwrap
 import tempfile
 import unittest
@@ -17,6 +18,30 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_archive_free_report_loads_readers_from_the_pinned_package(self):
+        scripts = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            host = root / "tools/scripts/worktree"
+            pinned = root / "runtime/tools/scripts/worktree"
+            for readers, name in ((host, "host"), (pinned, "pinned")):
+                readers.mkdir(parents=True)
+                (readers / "lean_artifact_inventory.py").write_text(f"raise SystemExit({name!r})\n")
+            for script in ("report_progress.py", "restore_report_progress.py"):
+                for binary, expected in (("", "host"), ("/publisher", "pinned")):
+                    with self.subTest(script=script, binary=binary):
+                        env = dict(os.environ, GITHUB_WORKSPACE=str(root), PYTHONPATH=str(pinned),
+                                   TRURETURING_REPORT_TARGETS=binary, STRATALINT_LEAN_PRODUCER_DLL="")
+                        entry = scripts / script
+                        if script == "restore_report_progress.py":
+                            entry = root / ".github/scripts" / script
+                            entry.parent.mkdir(parents=True, exist_ok=True)
+                            entry.write_bytes((scripts / script).read_bytes())
+                        result = subprocess.run([sys.executable, "-B", str(entry)], cwd=root,
+                                                env=env, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 1)
+                        self.assertEqual(result.stderr.strip(), expected)
+
     def test_protected_report_jobs_use_source_report_readers(self):
         github = Path(__file__).resolve().parents[1]
         for job, owner in (("report-source", "report-workflow"), ("report-backfill", "build/report-workflow"),
@@ -27,23 +52,17 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn("PYTHONPATH: ${{ steps.report_readers.outputs.readers }}", workflow)
             if job == "generation-compile":
                 self.assertLess(workflow.index("id: report_readers"), workflow.index("lake -d tools/lean-inspector-reg"))
-                transport = workflow.split("install-release-tools.sh --transport-only", 1)[0].split("      - ")[-1]
-                self.assertIn("hashFiles('Meta/tools-release.json') != ''", transport)
-                self.assertIn("hashFiles('report-workflow/Meta/tools-release.json') != ''", transport)
         action = github / "actions/lean-report-cache/readers/action.yml"
         command = textwrap.dedent(action.read_text().split("      run: |\n", 1)[1])
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
-            scripts = root / "report-workflow/.github/scripts"
-            scripts.mkdir(parents=True)
-            action_path = scripts.parent / "actions/lean-report-cache/readers"
+            action_path = root / "report-workflow/.github/actions/lean-report-cache/readers"
             action_path.mkdir(parents=True)
-            (scripts / "install-report-tools.sh").write_text('echo "source$*" >> calls\n')
-            (scripts / "install-release-tools.sh").write_text('echo "transport$*" >> calls\n')
-            profile = root / "Meta"
-            profile.mkdir()
-            publisher = root / "report-workflow/Meta"
-            publisher.mkdir()
+            (action_path / "worker-profile.sh").write_bytes((action.parent / "worker-profile.sh").read_bytes())
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.org",
+                            "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "source"],
+                           cwd=root, check=True)
             worker = root / "reader"
             worker.write_text('#!/bin/bash\n[[ "$*" == "--host-root $PWD report-worker prepare" ]] || exit 2\n'
                               'echo "$PWD/readers"\n')
@@ -60,22 +79,11 @@ class ReportScheduleTest(unittest.TestCase):
               esac
             }
             """
-            for archived, old_controller, route, expected in [
-                (True, True, "", ["source", "transport--transport-only"]),
-                (True, False, "", ["source--source-only"]),
-                (False, True, "route=pinned", ["install http:chrono-ci",
-                                               "install http:trureturing-compiled-judge-runtime"]),
-                (False, False, "route=pinned", ["install http:chrono-ci",
-                                                "install http:trureturing-compiled-judge-runtime"]),
-                (False, False, "route=historical", ["install http:chrono-ci"]),
+            for route, expected in [
+                ("route=pinned", ["install http:chrono-ci", "install http:trureturing-compiled-judge-runtime"]),
+                ("route=historical", ["install http:chrono-ci"]),
             ]:
-                with self.subTest(archived=archived, old_controller=old_controller, route=route):
-                    for directory, present in ((profile, archived), (publisher, old_controller)):
-                        pin = directory / "tools-release.json"
-                        if present:
-                            pin.touch()
-                        else:
-                            pin.unlink(missing_ok=True)
+                with self.subTest(route=route):
                     calls = root / "calls"
                     output = root / "output"
                     calls.unlink(missing_ok=True)
@@ -88,13 +96,50 @@ class ReportScheduleTest(unittest.TestCase):
                     result = subprocess.run(args, cwd=root, env=env, capture_output=True)
                     self.assertEqual(result.returncode == 0, route != "route=historical", result.stderr)
                     self.assertEqual(calls.read_text().splitlines(), expected)
-                    self.assertEqual(output.read_text(), f"readers={root}/readers\n" if route == "route=pinned" else "")
+                    expected_outputs = f"readers={root}/readers\nruntime={worker}\n" if route == "route=pinned" else ""
+                    self.assertEqual(output.read_text(), expected_outputs)
                     if route == "route=pinned":
                         module.unlink()
                         output.write_text("")
                         failed = subprocess.run(args, cwd=root, env=env)
                         self.assertNotEqual(failed.returncode, 0)
                         self.assertEqual(output.read_text(), "")
+
+    def test_report_worker_recovery_requires_the_exact_source_and_profile(self):
+        readers = Path(__file__).resolve().parents[1] / "actions/lean-report-cache/readers"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            # Supply only the historical Git observations. Hash the recovery
+            # profile with the real Git executable.
+            git = root / "git"
+            git.write_text("""#!/bin/bash
+case "$1" in
+  -C) echo "$SOURCE" ;;
+  hash-object)
+    if [[ "$3" == "$GITHUB_WORKSPACE/Meta/report-worker-managed-lean/mise.toml" ]]; then
+      echo "$ORIGINAL"
+    else
+      PATH="$ORIGINAL_PATH" exec git "$@"
+    fi ;;
+  *) exit 2 ;;
+esac
+""")
+            git.chmod(0o700)
+            old = "a9d6bef9fa3cf47f592c12179f47a9031c69ba49"
+            later = "deb2207c31c5a59b7457834eb67af988b9e44f86"
+            for source, original in [
+                ("0789dc8bdf4c07116fd619143fea58a8ec733020", old),
+                ("f218090938d8d4e77e1adbdf837dae566f4b3803", later),
+                ("c215b156ba1ea1f317e274d8b66ac956c9b28d2a", later),
+            ]:
+                for observed in [old, later, ""]:
+                    env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", ORIGINAL_PATH=os.environ["PATH"],
+                               SOURCE=source, ORIGINAL=observed, GITHUB_WORKSPACE=str(root))
+                    result = subprocess.run(["bash", readers / "worker-profile.sh"], env=env,
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, observed == original, result.stderr)
+                    expected = f"{readers}/recovery-757\n" if original == observed else ""
+                    self.assertEqual(result.stdout, expected)
 
     def test_report_worker_retries_gateway_errors_before_building_facets(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
@@ -155,6 +200,7 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.active_compiler_runs.assert_not_called()
         schedule.require_publication("report", self.old)
         self.backlog.active_compiler_runs.return_value = [self.run_row(2, status="in_progress", conclusion=None)]
+        self.backlog.compiler_writer_started.return_value = True
         self.backlog.matching_parent.return_value = self.backlog.active_compiler_runs.return_value[0]
         with patch.object(schedule, "parent_source", return_value=self.live) as source:
             schedule.pin_report_phase("current")
@@ -326,7 +372,18 @@ class ReportScheduleTest(unittest.TestCase):
             tool = "trureturing-compiled-judge-runtime"
             runtime = subprocess.check_output(["mise", "-q", "-C", profile, "exec", "http:" + tool,
                                                "--", "/usr/bin/which", tool], env=env, text=True).strip()
-        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime))
+        self.enterContext(patch.dict(os.environ, TRURETURING_REPORT_SESSION=runtime, TRURETURING_REPORT_PLAN=runtime,
+                                     TRURETURING_REPORT_PHASE=runtime))
+        self.assertEqual(backlog.phase_query("backlog", [[self.live, self.old], [self.live, self.old], None]),
+                         [self.old, self.live])
+        self.assertEqual(backlog.phase_query("pending", ["missing", [42, 2], [42, 1, "waiting", None]]), "stale")
+        self.backlog.active_compiler_runs.return_value = [self.run_row(2, id=43), self.run_row(1)]
+        self.backlog.compiler_writer_started.return_value = False
+        self.backlog.recorded_parent_source.return_value = self.live
+        with patch.object(schedule, "current_attempt", return_value=True):
+            self.assertEqual(schedule.select_report("current"), (self.live, 42))
+        self.backlog.recorded_parent_source.assert_called_once_with(42)
+        self.backlog.compiler_writer_started.assert_called_once_with(self.run_row(2, id=43))
         row = self.run_row(2, status="in_progress", conclusion=None)
         self.assertEqual(backlog.session_state(42, 2, row), "active")
         self.assertEqual(backlog.session_state(42, 1, row), "changed")
@@ -368,7 +425,7 @@ class ReportScheduleTest(unittest.TestCase):
         reader = Mock()
         with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report",
                          TRURETURING_REPORT_SESSION="/pinned/report"),
-              patch.dict("sys.modules", restore_report_progress=reader),
+              patch.object(schedule, "_archive_checks", reader._archive_checks),
               patch.object(schedule.pin, "api", return_value=[dict(jobs=[plan])]),
               patch.object(schedule, "run_artifacts", return_value=[]) as artifacts):
             query = reader._archive_checks.return_value
@@ -501,7 +558,7 @@ class ReportScheduleTest(unittest.TestCase):
         download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
         reader = Mock()
         with (patch.dict(os.environ, TRURETURING_REPORT_PLAN="/pinned/report"),
-              patch.dict("sys.modules", restore_report_progress=reader)):
+              patch.object(schedule, "_archive_checks", reader._archive_checks)):
             query = reader._archive_checks.return_value
             query.return_value = None
             with self.assertRaisesRegex(ValueError, "invalid metadata"):

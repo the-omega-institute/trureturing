@@ -127,7 +127,7 @@ variable (A : Fin r ↪ V1) (B : Fin r ↪ V2)
 theorem embedRight_clique (i : Fin r) : embedRight A B (B i) = Sum.inl (A i) := by
   simp [embedRight, Function.Embedding.right_inv_of_invOfMemRange]
 
-private theorem embedRight_outside (w : V2) (hw : w ∉ Set.range B) :
+theorem embedRight_outside (w : V2) (hw : w ∉ Set.range B) :
     embedRight A B w = Sum.inr ⟨w, hw⟩ := by
   simp [embedRight, hw]
 
@@ -163,7 +163,7 @@ private theorem embedRight_injective : Function.Injective (embedRight A B) := by
 noncomputable def rightEmbedding : V2 ↪ (V1 ⊕ {w : V2 // w ∉ Set.range B}) :=
   ⟨embedRight A B, embedRight_injective A B⟩
 
-private theorem glue_adj (G1 : SimpleGraph V1) (G2 : SimpleGraph V2)
+theorem glue_adj (G1 : SimpleGraph V1) (G2 : SimpleGraph V2)
     (p q : (V1 ⊕ {w : V2 // w ∉ Set.range B})) :
     (glue G1 G2 A B).Adj p q ↔
       (∃ a b, p = .inl a ∧ q = .inl b ∧ G1.Adj a b) ∨

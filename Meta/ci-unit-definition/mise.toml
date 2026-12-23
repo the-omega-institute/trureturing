@@ -15,22 +15,22 @@ checksum = "sha256:fb396756f79da348811c9c00f78c8e6ba27b779f8f7c7e6241a4b31839ad8
 url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.8/trureturing-ci-check-macos-aarch64.tar.gz"
 checksum = "sha256:624c508706b8c77cd4eb00928798dfb2297831e1fb000c28e3ce2c759c28fb86"
 
-# Source 70c45218524242ad7e8f18fde12aaee7ede96eea
+# Source c2e1dcc1e648d197e2cda6370a9acacdd04e9285
 [tools."http:chrono-ci"]
-version = "0.1.12-alpha.19"
+version = "0.2.2"
 bin = "chrono-ci"
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.19/chrono-ci-linux-aarch64"
-checksum = "sha256:3cf6dca6b0732e904ecc122aac58f4539315329958f3139bd62f5a8597c6ac8d"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-aarch64"
+checksum = "sha256:b0763988b76a73e6261515b46b9f0dd3185329ccbf9b2fcb3fc18225511d5695"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.19/chrono-ci-linux-x86_64"
-checksum = "sha256:91cbf1bf3a54c84878724de8b82867c7185ffb7e2b722294a3d77202867a83d4"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-linux-x86_64"
+checksum = "sha256:86aa22e81608b8b8d367694951310e1b79fcca3f15ee50dfcf1e349077ba5544"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.19/chrono-ci-macos-aarch64"
-checksum = "sha256:ce5552781a8e750be3275cc8cc294d9af5043d7e5ef5f4b54d0e6db32b5d5df0"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.2.2/chrono-ci-macos-aarch64"
+checksum = "sha256:485d0e56a2d849f3f1d76aaadb36eed75dbe8e52c070673485649a45e5cea8b9"
 
 # Source 4089dcf3b25300824cf0eaf44d34a8640ab457a9
 [tools."http:trureturing-ci-detect"]
@@ -49,10 +49,10 @@ checksum = "sha256:94c8e55215195e88cf29da9a27eb4f29b9bffc8eb322fb7769c1e0e457b3d
 url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-detect-v0.1.0-alpha.3/trureturing-ci-detect-macos-aarch64.tar.gz"
 checksum = "sha256:a3ab05bb316bd19c4052628f19d4f917d1e59c78df99c88b7ecd6c274893a16a"
 
-# Source 5c496df262f93f3f6a25abed37d59ab83a653327
+# Source 1f0ac41e457908ff54a55be8f8e2da1f11f20cd1
 [tools."http:trureturing-scribe-lean-inputs"]
-version = "0.1.0-alpha.47.pr.215"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.47.pr.215/trureturing-scribe.tar.gz"
-checksum = "sha256:dd1dc234b8c672d2fb3d4176cac25fea29057e78c3b2aec0c796083bdbfbd1eb"
+version = "0.1.0-alpha.51.pr.241"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.51.pr.241/trureturing-scribe.tar.gz"
+checksum = "sha256:a551a347ba9844382edc38285d9439e45e596e13b1e3fe22cc8105318e68727d"
 strip_components = 1
 bin_path = "bin"

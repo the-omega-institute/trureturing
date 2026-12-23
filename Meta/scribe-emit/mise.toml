@@ -1,8 +1,8 @@
-# Source d38ab5848b689a1f50857878f7598999b66d1460
+# Source 463415a0489311db4d69eaecda21f79da4b0b2dd
 [tools."http:trureturing-scribe"]
-version = "prepared-report-d38ab5848b68"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-prepared-report-v0.1.0-alpha.1.pr.182/trureturing-scribe.tar.gz"
-checksum = "sha256:b6b8fffc0094372bcf2250a9c8f2e5d95822375fe4ec79191e6c7f4e465a993e"
+version = "prepared-report-463415a04893"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-prepared-report-v0.1.0-alpha.2.pr.195/trureturing-scribe.tar.gz"
+checksum = "sha256:c3bdd716d390ab721166173d3f1ebf0933b6682ab4bce970b4704011a772a9ac"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"

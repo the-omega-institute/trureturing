@@ -1,16 +1,16 @@
-# Source 62f2f995156433f420459a0e7f2477fd8416f9fb
+# Source 27d6adcfcf0746a90c7ded42c09017eae4976a29
 [tools."http:trureturing-research-deposit"]
-version = "0.1.0-alpha.3.pr.408"
+version = "0.1.0-alpha.4.pr.518"
 bin = "trureturing-research-deposit"
 
 [tools."http:trureturing-research-deposit".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.3.pr.408/trureturing-research-deposit-linux-aarch64.tar.gz"
-checksum = "sha256:4a1a3383561e318814447ac8c58d5b1e90bfaab94797dccb93610a89084ea303"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.4.pr.518/trureturing-research-deposit-linux-aarch64.tar.gz"
+checksum = "sha256:fd6001246b306c3e7d95cfbd1fdbf4702d6524eb2a782f24d0b0ffd3bc0f258d"
 
 [tools."http:trureturing-research-deposit".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.3.pr.408/trureturing-research-deposit-linux-x86_64.tar.gz"
-checksum = "sha256:fc640426e94dc6bcc72f46cbee1d60914d8e435ecb54f977040670155d931955"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.4.pr.518/trureturing-research-deposit-linux-x86_64.tar.gz"
+checksum = "sha256:ae800d69e6c3ff45a86e0bba814a9685566c90889756f6ab62466ebefc7042c3"
 
 [tools."http:trureturing-research-deposit".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.3.pr.408/trureturing-research-deposit-macos-aarch64.tar.gz"
-checksum = "sha256:b4b734ef2bd604a2dd2d4a80cea6eb89300485671a78e9317ea48dadef8c9a67"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-deposit-v0.1.0-alpha.4.pr.518/trureturing-research-deposit-macos-aarch64.tar.gz"
+checksum = "sha256:e30750a53fcbc5a10ffd710dee995a1cfd603b5ac33d9e83a8aae937291f16dc"

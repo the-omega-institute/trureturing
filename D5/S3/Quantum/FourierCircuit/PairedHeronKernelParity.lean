@@ -44,7 +44,7 @@ private theorem symmetry_of_cross_equalities (G : M4) (hs : IsSymmetric G)
     norm_num [swapSites, Matrix.cons_val_zero, Matrix.cons_val_succ,
       hu 0,hu 1,hu 2,hu 3,h₁,h₂,hs 1 0,hs 2 0,hs 3 0,hs 2 1,hs 3 1,hs 3 2]
 
-private theorem actual_kernel_equations (G : M4) (k : Fin 4 → ℝ)
+theorem actual_kernel_equations (G : M4) (k : Fin 4 → ℝ)
     (h : G *ᵥ k = 0) (i : Fin 4) :
     G i 0*k 0 + G i 1*k 1 + G i 2*k 2 + G i 3*k 3 = 0 := by
   have hi := congrArg (fun v : Fin 4 → ℝ => v i) h
@@ -114,7 +114,7 @@ theorem actual_paired_heron_forces_swap (G : M4) (v : Fin 4 → ℝ)
     (paired_nonsaturation _ _ _ h01) (paired_nonsaturation _ _ _ h23)
     hsgn hne (v_eq ▸ hk)
 
-private theorem rotate_Heron (x y z : ℝ) (h : PairHeron x y z) : PairHeron y z x := by
+theorem rotate_Heron (x y z : ℝ) (h : PairHeron x y z) : PairHeron y z x := by
   simpa only [PairHeron,add_comm,add_left_comm,add_assoc,mul_comm,mul_left_comm] using h
 
 /-- The two shared raw-site paired tests enforce symmetry on the whole literal

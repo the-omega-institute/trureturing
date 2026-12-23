@@ -47,7 +47,7 @@ runs:
           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
     - id: checkpoint_workspace
       name: Register the Lean workspace before reading a Release checkpoint
-      if: hashFiles('Meta/tools-release.json') == '' && (inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0')
+      if: inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0'
       shell: bash
       run: |
         test -f "$GITHUB_WORKSPACE/Meta/checkpoint-workspace/mise.toml"
@@ -165,6 +165,8 @@ runs:
       uses: ./.github/actions/lean-recover-layer
       with:
         stage: '3'
+    - if: inputs.mode == 'parallel'
+      uses: ./.github/actions/lean-compile-layer/omega
     - id: layers
       name: Check all recovered compile targets without rebuilding
       if: inputs.mode == 'parallel'
@@ -180,9 +182,13 @@ runs:
       run: |
         mise -C Meta/compiler-supervisor install http:trureturing-report-supervisor
         supervisor="$(mise -C Meta/compiler-supervisor which trureturing-report-supervisor --tool http:trureturing-report-supervisor)"
+        compiler=(bash tools/scripts/worktree/lean-cache-run.sh --build-release)
+        if [[ -n "${TRURETURING_RELEASE_COMPILER_PROFILE:-}" ]]; then
+          compiler=(env LEAN_CACHE_MODE=verification LEAN_CACHE_INDEXED=1 bash "$GITHUB_ACTION_PATH/compiler-release-startup.sh" prepare verification)
+        fi
         result=0
         "$supervisor" --host-root "$GITHUB_WORKSPACE" --role lean-release-build -- \
-          bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 bash tools/scripts/worktree/lean-cache-run.sh --build-release || result=$?
+          bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 "${compiler[@]}" || result=$?
         if [[ "$result" == 124 ]]; then
           echo 'checkpoint=true' >> "$GITHUB_OUTPUT"
         else
