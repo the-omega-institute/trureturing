@@ -52,6 +52,33 @@ internal sealed class UniformBathRowsDocument : IScribeDocumentDefinition
                         + "Otherwise the row is unchanged and the induction hypothesis gives the result. "
                         + "The bound includes n = 0 and n = 16. Further steps may read bits previously "
                         + "inserted at the high end of the ring, so the fresh-horizon premise is required."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("uniform-bath-total-gate-flips"),
+                DeclarationHandle.Create(Owner + "uniformBath_total_gate_flips"),
+                H("The sum of successive gate changes equals the endpoint Hamming distance"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Each selected row is written to the law bit XOR the corresponding uniform bath bit. "
+                    + "A visit to an already selected row cannot change it again in the fresh horizon. "
+                    + "Sum the one-row distances over the three four-row tables and the first n steps."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("uniform-bath-total-flips-complete-rows"),
+                DeclarationHandle.Create(Owner + "uniformBath_total_gate_flips_of_all_rows"),
+                H("With complete row coverage the total flips equal the initial distance to the bath-adjusted law"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("When every row has been visited, the row law identifies every endpoint bit. "
+                    + "Combining this with the previous theorem gives the Hamming distance to the adjusted target."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cold-ring-weight-equals-gate-flips"),
+                DeclarationHandle.Create(Owner + "cold_ring_weight_eq_gate_flips"),
+                H("A fresh initially empty ring stores one set bit per gate flip"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The outgoing chunk records exactly the three selected-row changes. "
+                    + "During the first sixteen steps, every incoming chunk from an initially zero ring is zero. "
+                    + "No earlier outgoing bit has reached the incoming position yet. The ring weight therefore "
+                    + "accumulates exactly the successive Hamming distances."))),
                 DescribeRole.Theorem))));
 
     private static Formula Op(string name, params Formula[] args) =>

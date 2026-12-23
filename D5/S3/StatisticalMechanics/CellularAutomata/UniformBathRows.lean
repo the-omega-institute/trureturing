@@ -7,6 +7,9 @@
    digest: Fresh uniform ring chunks determine each visited lookup-table row in a reversible Boolean learner. -/
 
 import Mathlib.Data.Fintype.Pi
+import Mathlib.InformationTheory.Hamming
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FinCases
 import Init.Data.BitVec.Lemmas
 
@@ -22,6 +25,7 @@ initial bath has not yet circulated back into the incoming slot.
 set_option autoImplicit false
 
 namespace UniformBathRows
+open scoped BigOperators
 
 abbrev Axis := Fin 3
 abbrev Gates := Axis → BitVec 4
@@ -274,5 +278,131 @@ theorem uniformBath_row (law : Gates) (st : State) (bath : BitVec 3)
     · simp only [h, false_or, ite_false]
       exact ih (by omega)
 
+
+/-- A bit address in the three four-entry gate tables. -/
+abbrev Row := Axis × Fin 4
+
+/-- Read one bit of a gate table at its axis and row address. -/
+def gateRows (g : Gates) (r : Row) : BitVec 1 := bitAt (g r.1) (BitVec.ofFin r.2)
+
+private theorem hamming_sum (g h : Gates) :
+    hammingDist (gateRows g) (gateRows h) = ∑ r : Row, if gateRows g r ≠ gateRows h r then 1 else 0 := by
+  rw [hammingDist, ← Finset.sum_filter]
+  simp
+
+private theorem visited_mono_succ {e : BitVec 3} {n : Nat} {a : Axis} {j : BitVec 2}
+    (h : Visited e n a j) : Visited e (n + 1) a j := by
+  obtain ⟨k, hk⟩ := h
+  exact ⟨k.castSucc, hk⟩
+
+/-- Under a uniform fresh bath, each gate row changes at most once, so the sum of
+the successive gate distances equals the distance between the two endpoints. -/
+theorem uniformBath_total_gate_flips (law : Gates) (st : State) (bath : BitVec 3)
+    (hBath : ∀ i : Fin 16, chunk st.ring i.val = bath) (n : Nat) (hn : n ≤ 16) :
+    (∑ k ∈ Finset.range n,
+      hammingDist (gateRows (run law st k).g) (gateRows (run law st (k + 1)).g)) =
+      hammingDist (gateRows st.g) (gateRows (run law st n).g) := by
+  induction n with
+  | zero => simp [run]
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih (by omega), hamming_sum, hamming_sum, hamming_sum,
+      ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    rintro ⟨axis, index⟩ _
+    let row : BitVec 2 := BitVec.ofFin index
+    simp only [gateRows]
+    change ((if bitAt (st.g axis) row ≠ bitAt ((run law st n).g axis) row then 1 else 0) +
+      (if bitAt ((run law st n).g axis) row ≠ bitAt ((run law st (n + 1)).g axis) row then 1 else 0)) =
+      (if bitAt (st.g axis) row ≠ bitAt ((run law st (n + 1)).g axis) row then 1 else 0)
+    rw [uniformBath_row _ _ _ hBath n (by omega),
+      uniformBath_row _ _ _ hBath (n + 1) hn]
+    by_cases prev : Visited st.e n axis row
+    · simp [prev, visited_mono_succ prev]
+    · simp [prev]
+
+/-- With complete row coverage, the flip count can be read directly on the
+initial tables and the bath-adjusted target tables. -/
+theorem uniformBath_total_gate_flips_of_all_rows (law : Gates) (st : State) (bath : BitVec 3)
+    (hBath : ∀ i : Fin 16, chunk st.ring i.val = bath) (n : Nat) (hn : n ≤ 16)
+    (hAll : ∀ a : Axis, ∀ j : BitVec 2, Visited st.e n a j) :
+    (∑ k ∈ Finset.range n,
+      hammingDist (gateRows (run law st k).g) (gateRows (run law st (k + 1)).g)) =
+      hammingDist (gateRows st.g) (fun r : Row => gateRows law r ^^^ lane bath r.1) := by
+  rw [uniformBath_total_gate_flips _ _ _ hBath n hn]
+  congr 1
+  funext r
+  simp [gateRows, uniformBath_row _ _ _ hBath n hn, hAll r.1 (BitVec.ofFin r.2)]
+
+
+
+/-- Number of set bits in a three-bit ring chunk. -/
+def chunkWeight (word : BitVec 3) : Nat := ∑ a : Axis, (lane word a).toNat
+
+/-- Number of set bits in the sixteen aligned chunks. -/
+def ringWeight (ring : BitVec 48) : Nat :=
+  ∑ i : Fin 16, chunkWeight (chunk ring i.val)
+
+private theorem push_weight (ring : BitVec 48) (bits : BitVec 3) :
+    ringWeight (push ring bits) + chunkWeight (incoming ring) =
+      ringWeight ring + chunkWeight bits := by
+  unfold ringWeight
+  rw [Fin.sum_univ_castSucc (f := fun i : Fin 16 => chunkWeight (chunk (push ring bits) i.val))]
+  rw [Fin.sum_univ_succ (f := fun i : Fin 16 => chunkWeight (chunk ring i.val))]
+  have hTail : (∑ i : Fin 15, chunkWeight (chunk (push ring bits) i.castSucc.val)) =
+      ∑ i : Fin 15, chunkWeight (chunk ring i.succ.val) := by
+    apply Finset.sum_congr rfl
+    intro i _
+    exact congrArg chunkWeight (chunk_push ring bits i.val i.isLt)
+  have hLast : chunk (push ring bits) (Fin.last 15).val = bits := outgoing_push _ _
+  rw [hTail, hLast]
+  change (∑ i : Fin 15, chunkWeight (chunk ring i.succ.val)) + chunkWeight bits + chunkWeight (chunk ring 0) = chunkWeight (chunk ring 0) + (∑ i : Fin 15, chunkWeight (chunk ring i.succ.val)) + chunkWeight bits
+  omega
+
+private theorem learned_slot_weight (y rin : BitVec 1) (s : BitVec 2) (g : BitVec 4) :
+    (∑ j : Fin 4, if bitAt g (BitVec.ofFin j) ≠ bitAt (learn y s g rin).1 (BitVec.ofFin j)
+      then 1 else 0) = (learn y s g rin).2.toNat := by
+  have exactBits : ∀ (y rin : BitVec 1) (s : BitVec 2) (g : BitVec 4),
+      (∑ j : Fin 4, if bitAt g (BitVec.ofFin j) ≠ bitAt (learn y s g rin).1 (BitVec.ofFin j)
+        then 1 else 0) = (learn y s g rin).2.toNat := by
+    decide +kernel
+  exact exactBits y rin s g
+
+private theorem outgoing_weight_eq_gate_flips (law : Gates) (st : State) :
+    chunkWeight (pack3 fun a => (axisLearn law st a).2) =
+      hammingDist (gateRows st.g) (gateRows (step law st).g) := by
+  rw [hamming_sum]
+  simp only [chunkWeight, lane_pack, gateRows, step, Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro a _
+  exact (learned_slot_weight _ _ _ _).symm
+
+private theorem zero_chunk (i : Nat) : chunk (0 : BitVec 48) i = 0 := by simp [chunk]
+
+private theorem zero_chunkWeight : chunkWeight (0 : BitVec 3) = 0 := by simp [chunkWeight, lane]
+
+/-- With initially zero incoming chunks, the ring retains one set bit per
+gate flip throughout the sixteen-step fresh window. -/
+theorem cold_ring_weight_eq_gate_flips (law : Gates) (st : State)
+    (cold : st.ring = 0) (n : Nat) (hn : n ≤ 16) :
+    ringWeight (run law st n).ring =
+      ∑ k ∈ Finset.range n,
+        hammingDist (gateRows (run law st k).g) (gateRows (run law st (k + 1)).g) := by
+  induction n with
+  | zero =>
+    simp only [run, cold, Finset.range_zero, Finset.sum_empty]
+    unfold ringWeight
+    apply Finset.sum_eq_zero
+    intro i _
+    rw [zero_chunk, zero_chunkWeight]
+  | succ n ih =>
+    have hFresh : incoming (run law st n).ring = 0 := by
+      change chunk (run law st n).ring 0 = 0
+      rw [fresh_chunks _ _ _ _ (by omega), cold]
+      exact zero_chunk _
+    have hStep := push_weight (run law st n).ring (pack3 fun a => (axisLearn law (run law st n) a).2)
+    rw [hFresh, zero_chunkWeight, Nat.add_zero, outgoing_weight_eq_gate_flips,
+      ih (by omega)] at hStep
+    rw [Finset.sum_range_succ]
+    exact hStep
 
 end UniformBathRows
