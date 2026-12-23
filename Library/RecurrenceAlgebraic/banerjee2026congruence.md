@@ -28,7 +28,9 @@ Odd squares modulo eight exclude fixed points.
 
 ## The progression 8n+6
 
-Theorem 1.5 settles Conjecture 2. Section 5 separates twice the coefficient
+Remark 3 of [Andrews and El Bachraoui](https://arxiv.org/pdf/2612.08279v1#page=12)
+recalls both conjectures. Theorem 1.5 of Banerjee, Bringmann and El Bachraoui
+settles Conjecture 2. Section 5 separates twice the coefficient
 at 8n+5 in the prefactor times B(−q) from the coefficient at 8n+6 in qω(q).
 The second congruence in Theorem 3.4 of Andrews, Passary, Sellers and Yee
 ([Ramanujan Journal 43, 347–357](https://doi.org/10.1007/s11139-016-9812-2))
