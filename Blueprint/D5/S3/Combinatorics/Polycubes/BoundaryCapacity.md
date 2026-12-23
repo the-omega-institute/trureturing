@@ -16,7 +16,7 @@ $$\begin{aligned}(D \le C \Rightarrow \exists S, \operatorname{Admissible}\left(
 
 Use the wall-free rectangular model of CooperativeFillTime with positive width w and block distance D. Initial lit sites are exactly the union of a nonempty set of whole source blocks. Let L and R be the nonnegative target margins along each axis, and let k count axes with both margins positive. The capacity c of an axis is min(L,R) if both are positive, and max(L,R) otherwise. Let C be the sum of these capacities. The refined lower threshold T is wD-min(k,D) floor(w/2). All source sets in the statement fit inside the rectangle and have nearest coarse distance D.
 
-If D is at most k, allocate one unit to D bilateral axes. If D exceeds k, allocate one unit to every bilateral axis, then distribute the remaining D-k units within the residual capacities. The source set uses all admissible sign choices of those fixed magnitudes. At every target voxel choose the sign saving at least floor(w/2) on every used bilateral axis. The refined lower bound gives the matching time.
+If D is at most k, allocate one unit to D bilateral axes. If D exceeds k, allocate one unit to every bilateral axis, then distribute the remaining D-k units within the residual capacities. The integral distribution uses the ordered margin allocation theorem with two rows: one row has demand D-k, the other exhausts the unused residual column capacity. The source set uses all admissible sign choices of those fixed magnitudes. At every target voxel choose the sign saving at least floor(w/2) on every used bilateral axis. The refined lower bound gives the matching time.
 
 For w=2m with m positive, choose the probe on each bilateral axis at middle coordinate m if the positive side's margin is smaller or equal, and m-1 otherwise. On the other axes choose the outward endpoint. When D exceeds k, attaining the threshold forces some source at distance exactly D and forces the maximal saving m on every bilateral axis. The chosen midpoint forces that source's displacement toward the smaller margin. Summing its coordinate magnitudes gives D at most C. For D at most k the same capacity inequality follows from each bilateral axis having positive capacity.
 
@@ -37,3 +37,4 @@ For dimension two and width three, take margins L=(1,1), R=(2,2) and source disp
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/BoundaryCapacity.capacity_criterion`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/BoundaryCapacity.odd_counterexample`
 - Dependency: [D5/S3/Combinatorics/Polycubes/CooperativeFillTime](CooperativeFillTime.md)
+- Dependency: [D5/S3/Combinatorics/Transportation/OrderedMarginAllocation](../Transportation/OrderedMarginAllocation.md)

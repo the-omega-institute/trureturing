@@ -5,11 +5,8 @@
    anchors: []
    utility: none
    digest: Exact even-width margin capacity for cooperative fill time. -/
-module
-
-public import D5.S3.Combinatorics.Polycubes.CooperativeFillTime
-
-@[expose] public section
+import D5.S3.Combinatorics.Polycubes.CooperativeFillTime
+import D5.S3.Combinatorics.Transportation.OrderedMarginAllocation
 
 set_option autoImplicit false
 
@@ -156,40 +153,26 @@ private theorem even_necessary {m : ℕ} (hm : 0 < m) (left right : Fin d → �
       simp [capA, B, hi]
 
 
-private theorem allocate_on {ι : Type} (capacity : ι → ℕ) (s : Finset ι) (n : ℕ)
-    (hn : n ≤ ∑ i ∈ s, capacity i) :
-    ∃ a : ι → ℕ, (∀ i, a i ≤ capacity i) ∧ ∑ i ∈ s, a i = n := by
-  classical
-  induction s using Finset.induction_on generalizing n with
-  | empty =>
-    simp only [Finset.sum_empty, Nat.le_zero] at hn
-    exact ⟨fun _ => 0, fun i => Nat.zero_le (capacity i), by simp [hn]⟩
-  | @insert i s hi ih =>
-    let m := min n (capacity i)
-    have hm : n - m ≤ ∑ j ∈ s, capacity j := by
-      rw [Finset.sum_insert hi] at hn
-      dsimp [m]
-      omega
-    obtain ⟨a, ha, hs⟩ := ih (n - m) hm
-    let b := Function.update a i m
-    have hsum : ∑ j ∈ s, b j = ∑ j ∈ s, a j := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      exact Function.update_of_ne (ne_of_mem_of_not_mem hj hi) m a
-    refine ⟨b, ?_, ?_⟩
-    · intro j
-      by_cases hji : j = i
-      · subst j
-        simp [b, m]
-      · simpa [b, Function.update_of_ne hji] using ha j
-    · rw [Finset.sum_insert hi, hsum, hs]
-      simp only [b, Function.update_self]
-      omega
-
 private theorem allocate {ι : Type} [Fintype ι] (capacity : ι → ℕ)
     (n : ℕ) (hn : n ≤ ∑ i, capacity i) :
-    ∃ a : ι → ℕ, (∀ i, a i ≤ capacity i) ∧ ∑ i, a i = n :=
-  allocate_on capacity Finset.univ n hn
+    ∃ a : ι → ℕ, (∀ i, a i ≤ capacity i) ∧ ∑ i, a i = n := by
+  classical
+  let rows : List (Fin 2) := Finset.univ.toList
+  let cols : List ι := Finset.univ.toList
+  let demand : Fin 2 → ℕ := fun i => if i = 0 then n else (∑ j, capacity j) - n
+  have balanced : (∑ i, demand i) = ∑ j, capacity j := by
+    rw [Fin.sum_univ_two]
+    simpa [demand] using Nat.add_sub_of_le hn
+  let table := D5.S3.Combinatorics.Transportation.OrderedMarginAllocation.orderedAllocation rows cols demand capacity
+  have h := D5.S3.Combinatorics.Transportation.OrderedMarginAllocation.ordered_allocation_complete
+    rows cols (by simp [rows]) (by simp [cols]) demand capacity balanced
+  refine ⟨fun i => table.2.2 (0, i), ?_, (h.1 0).2.trans (by simp [demand])⟩
+  intro i
+  have hi := (h.2.1 i).2
+  change (∑ k : Fin 2, table.2.2 (k, i)) = capacity i at hi
+  rw [Fin.sum_univ_two] at hi
+  change table.2.2 (0, i) ≤ capacity i
+  omega
 
 private theorem allocate_with_support {ι : Type} [Fintype ι] (B : Finset ι)
     (capacity : ι → ℕ) (hB : ∀ i ∈ B, 0 < capacity i) (n : ℕ)

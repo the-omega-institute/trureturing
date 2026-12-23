@@ -29,6 +29,8 @@ internal sealed class BoundaryCapacityDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "If D is at most k, allocate one unit to D bilateral axes. If D exceeds k, allocate one unit "
                             + "to every bilateral axis, then distribute the remaining D-k units within the residual capacities. "
+                            + "The integral distribution uses the ordered margin allocation theorem with two rows: "
+                            + "one row has demand D-k, the other exhausts the unused residual column capacity. "
                             + "The source set uses all admissible sign choices of those fixed magnitudes. At every target voxel "
                             + "choose the sign saving at least floor(w/2) on every used bilateral axis. "
                             + "The refined lower bound gives the matching time.")),
