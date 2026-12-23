@@ -80,7 +80,54 @@ internal sealed class CooperativeFillTimeDocument : IScribeDocumentDefinition
                             + "after two fine ticks while wD equals four. The admitted "
                             + "geometry is a wall-free rectangle, and the attaining "
                             + "construction requires the stated room."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("polycube-cooperative-source-sum"),
+                DeclarationHandle.Create(Prefix + "source_sum"),
+                H("Coordinate saving identity"),
+                StatementSource.FromAuthor(SourceSum()),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For source displacement s and target fine coordinate t at width w, the distance to "
+                            + "the source block adds to the sum of coordinate savings to equal w times its coarse "
+                            + "Manhattan distance. Each coordinate saving is t on a positive displacement, "
+                            + "w-1-t on a negative displacement, and zero for zero displacement. "
+                            + "Each saving is bounded by the corresponding coarse-axis estimate, so the "
+                            + "natural-number subtraction in the distance is exact."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("polycube-cooperative-fill-distance-bridge"),
+                DeclarationHandle.Create(Prefix + "fullAfter_iff_fillBy"),
+                H("Fullness and source distance in the actual box"),
+                StatementSource.FromAuthor(DistanceBridge()),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take positive block width w and a finite wall-free rectangle containing the target "
+                            + "and every source displacement in S. Initially exactly the entire blocks in S "
+                            + "are lit. The target is full after n closed face-neighbor ticks if and only if "
+                            + "every target voxel has a source block whose distance from that voxel is at most n. "
+                            + "The statement also allows an empty source set. Shortest coordinatewise paths "
+                            + "stay in the box, and clamping to source intervals attains the coordinate distance."))),
                 DescribeRole.Theorem))));
+
+    private static Formula SourceSum()
+    {
+        var s = F.Id("s");
+        var t = F.Id("t");
+        var w = F.Id("w");
+        return Disp(Seq(Apply("SourceDist", s, t), Sp, Plus, Sp, Apply("SumSaving", s, t),
+            Sp, Eq, Sp, w, Apply("CoarseDist", s)));
+    }
+
+    private static Formula DistanceBridge()
+    {
+        var s = F.Id("S");
+        var n = F.Id("n");
+        var w = F.Id("w");
+        return Disp(Seq(Apply("FullAfter", s, n), Sp, Leftrightarrow, Sp, Apply("FillBy", s, n, w)));
+    }
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);

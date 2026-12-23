@@ -13,7 +13,7 @@ open scoped BigOperators
 
 noncomputable section
 
-abbrev thresholdSignature := Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
+abbrev thresholdSignature := Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ)
   (fun _ => ℕ) (fun _ => ℕ)
 
 def actualThreshold : Realization thresholdSignature :=
@@ -24,7 +24,7 @@ private def alwaysOne : Realization thresholdSignature :=
 
 private theorem threshold_depends : ObservationalDependence thresholdSignature actualThreshold := by
   intro i
-  refine ⟨(1,1),0,1,?_⟩
+  refine ⟨⟨1,1⟩,0,1,?_⟩
   change threshold 1 1 0 ≠ threshold 1 1 1
   decide
 
@@ -46,7 +46,7 @@ abbrev boundsArena : Arena where
     (S : Set (Offset d)), (∀ s ∈ S, coarseBox left right s) → ∀ D : ℕ, Closest S D →
     (∀ n, FullAfter left right w S n →
       threshold (bilateralAxes left right).card w D ≤ n) ∧
-    (∀ n, FullAfter left right w S n → R.readout () (d,w) D ≤ n) ∧
+    (∀ n, FullAfter left right w S n → R.readout () ⟨d,w⟩ D ≤ n) ∧
       FullAfter left right w S (w*D)
 
 private theorem bounds_rejected : ¬ boundsArena.Law alwaysOne := by
@@ -69,7 +69,7 @@ abbrev sharpArena : Arena where
   Law R := ∀ {d w : ℕ}, 0 < d → 0 < w → ∀ (D : ℕ) (left right : Fin d → ℕ),
     (∀ k, magnitudes d D k ≤ left k ∧ magnitudes d D k ≤ right k) →
     ∃ S : Set (Offset d), (∀ s ∈ S, coarseBox left right s) ∧ Closest S D ∧
-      ∀ n, FullAfter left right w S n ↔ R.readout () (d,w) D ≤ n
+      ∀ n, FullAfter left right w S n ↔ R.readout () ⟨d,w⟩ D ≤ n
 
 private theorem sharp_rejected : ¬ sharpArena.Law alwaysOne := by
   intro h
@@ -216,6 +216,146 @@ def reflectedRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+private abbrev distanceSignature := Reg.Support.SingleDependentReadout.signature ℕ
+  (fun d => Offset d) (fun _ => ℕ)
+
+private def distanceActual : Realization distanceSignature :=
+  realize distanceSignature (fun _ _ s => coarseDist s) (fun e => nomatch e)
+
+private def distanceZero : Realization distanceSignature :=
+  realize distanceSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev distanceArena : Arena where
+  signature := distanceSignature
+  Law R := ∀ {d w : ℕ} (s : Offset d) (t : Point d w),
+    sourceDist s t + (∑ k : Fin d, saving (s k) (t k)) = w * R.readout () d s
+
+private theorem distance_rejected : ¬ distanceArena.Law distanceZero := by
+  intro h
+  have bad := h (d := 1) (w := 1) (fun _ => 1) (fun _ => ⟨0, by decide⟩)
+  change sourceDist (fun _ : Fin 1 => 1) (fun _ => (0 : Fin 1)) +
+    (∑ k : Fin 1, saving (1 : ℤ) (0 : Fin 1)) = 0 at bad
+  exact (by decide : ¬ sourceDist (fun _ : Fin 1 => 1) (fun _ => (0 : Fin 1)) +
+    (∑ k : Fin 1, saving (1 : ℤ) (0 : Fin 1)) = 0) bad
+
+def distanceFamily : Registration distanceArena (type_of% @source_sum) where
+  actual := distanceActual
+  bridge := Iff.rfl
+  variation := ⟨@source_sum, distanceZero, distance_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ distance_rejected
+  dependence := by
+    intro i
+    refine ⟨1, fun _ => 0, fun _ => 1, ?_⟩
+    change coarseDist (fun _ : Fin 1 => 0) ≠ coarseDist (fun _ : Fin 1 => 1)
+    decide
+
+private abbrev tickSignature := Reg.Support.SingleDependentReadout.signature Unit
+  (fun _ => ℕ) (fun _ => ℕ)
+
+private def tickActual : Realization tickSignature :=
+  realize tickSignature (fun _ _ n => n) (fun e => nomatch e)
+
+private def tickZero : Realization tickSignature :=
+  realize tickSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev tickArena : Arena where
+  signature := tickSignature
+  Law R := ∀ {d w : ℕ}, 0 < w → ∀ (left right : Fin d → ℕ)
+    (S : Set (Offset d)), (∀ s ∈ S, coarseBox left right s) → ∀ n,
+    FullAfter left right w S n ↔ FillBy S (R.readout () () n) w
+
+private theorem tick_rejected : ¬ tickArena.Law tickZero := by
+  intro h
+  let a : Fin 1 → ℕ := fun _ => 1
+  have hr : ∀ k, a k ≤ a k ∧ a k ≤ a k := fun k => ⟨le_rfl, le_rfl⟩
+  have hS : ∀ s ∈ reflected a, coarseBox a a s := by
+    intro s hs i
+    have hh := hs i
+    change (s i).natAbs = 1 at hh
+    change -(1 : ℤ) ≤ s i ∧ s i ≤ 1
+    omega
+  have hF := reflected_fill_iff (w := 2) (by decide) a a a hr
+  have hf : FullAfter a a 2 (reflected a) 1 := (hF 1).mpr (by decide)
+  have ht := (h (w := 2) (by decide) a a (reflected a) hS 1).mp hf
+  have hz := (fullAfter_iff_fillBy (w := 2) (by decide) a a (reflected a) hS 0).mpr ht
+  exact (by decide : ¬ 1 ≤ 0) ((hF 0).mp hz)
+
+def tickFamily : Registration tickArena (type_of% @fullAfter_iff_fillBy) where
+  actual := tickActual
+  bridge := Iff.rfl
+  variation := ⟨@fullAfter_iff_fillBy, tickZero, tick_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ tick_rejected
+  dependence := by
+    intro i
+    refine ⟨(), 0, 1, ?_⟩
+    change (0 : ℕ) ≠ 1
+    decide
+
+def distanceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@source_sum) (Realization distanceSignature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.Polycubes.CooperativeFillTime.source_sum.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.CooperativeFillTime.distanceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨distanceArena⟩
+  objectArena := .source ⟨distanceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source distanceArena ⟨distanceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize distanceSignature (fun _ _ s => coarseDist s) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.CooperativeFillTime
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def tickRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@fullAfter_iff_fillBy) (Realization tickSignature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.Polycubes.CooperativeFillTime.fullAfter_iff_fillBy.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Polycubes.CooperativeFillTime.tickFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨tickArena⟩
+  objectArena := .source ⟨tickArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source tickArena ⟨tickFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize tickSignature (fun _ _ n => n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Polycubes.CooperativeFillTime
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 
 end
 end Reg.D5.S3.Combinatorics.Polycubes.CooperativeFillTime
