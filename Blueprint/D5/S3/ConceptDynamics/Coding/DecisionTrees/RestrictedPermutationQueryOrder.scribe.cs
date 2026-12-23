@@ -1,0 +1,53 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.ConceptDynamics.Coding.DecisionTrees;
+
+internal sealed class RestrictedPermutationQueryOrderDocument : IScribeDocumentDefinition
+{
+    private const string Owner = "D5/S3/ConceptDynamics/Coding/DecisionTrees/RestrictedPermutationQueryOrder.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Sharp two-query composition recovery when the permutations range over finite pools.",
+        H("Two Queries of Restricted Permutation Families"),
+        Blocks(
+            Definition("restricted-permutation-threshold", "threshold", "Pool threshold",
+                "For a carrier of size n, the threshold is the product of n and the factorial of n minus two."),
+            Definition("restricted-permutation-states", "States", "Admissible pairs",
+                "The first table comes from the left pool and the second from the right pool. The two permutations must differ."),
+            Definition("restricted-permutation-reach", "Reachable", "Reachable first-table value",
+                "A value is reachable if a legal pair has that value at the given position of the first table."),
+            Theorem("restricted-permutation-dependent-card", "dependent_card", "A determined entry bounds the pool",
+                "If the value at one input determines the value at a different input throughout a finite pool, the pool size is at most the threshold.",
+                "Partition the pool by the first value. In a nonempty part the other value is fixed and different. Composing with the inverse of one representative reduces that fiber to permutations fixing two inputs, equivalent to permutations of their complement. Sum the fiber bounds over the possible first values."),
+            Theorem("restricted-permutation-collision", "collision", "A same-answer pair with different second values",
+                "Above the threshold, for every ordered pair of different input positions there are two permutations in the pool that agree at the first and differ at the second.",
+                "Absence of such a pair would make the second value constant on each fiber of the first."),
+            Theorem("restricted-permutation-order", "exact_order_of_large_pools", "Forced order above the pool threshold",
+                "Suppose the finite carrier has at least three elements, and both pools have size greater than the threshold plus one. "
+                + "For disjoint pools the strict bound is the threshold itself. Exact recovery of the composition from two returned values "
+                + "holds precisely when the first query reads the first table at the target input and the second query reads the second table "
+                + "at the first answer throughout the reachable answers.",
+                "Hold one table fixed and remove it from the other pool. The remaining size ensures a same-answer pair with different values "
+                + "at a missed input. A branch reading one table twice therefore cannot recover the target. Reading the wrong position of the "
+                + "first table leaves the target input variable. Reading the second table first leaves a possible intermediate value different "
+                + "from its queried position. A second query at the wrong position after the correct first query also leaves a same-history "
+                + "pair with different targets. With the specified keys the second answer equals the target."),
+            Theorem("restricted-permutation-sharp", "sharply_recoverable", "Sharpness for a common pool",
+                "For every carrier of size at least three and every two distinct inputs x and j, there is a common pool of size "
+                + "the threshold plus one. A protocol recovers the composition for all ordered pairs of different permutations from the pool, "
+                + "even though it reads the second table at j when the reachable first answer is x.",
+                "Choose a fixed-point-free function omitting x. Take all permutations whose value at x is that function applied to "
+                + "their value at j, then add the identity. Each possible value at j contributes one full two-entry fiber. If the first "
+                + "answer is x, the first permutation is the identity and the second belongs to the constrained family. The function "
+                + "then recovers the desired entry from the answer at j. On the other branches the protocol follows the composition."))));
+
+    private static DocumentBlock Definition(string id, string name, string title, string statement) =>
+        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(statement))), DescribeRole.Definition);
+
+    private static DocumentBlock Theorem(string id, string name, string title, string statement, string proof) =>
+        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(statement)), Paragraph(Text(proof))), DescribeRole.Theorem);
+}
