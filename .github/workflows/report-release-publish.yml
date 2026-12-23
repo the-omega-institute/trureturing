@@ -172,13 +172,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Meta/tools-release.json
             /Meta/report-worker-managed-lean/mise.toml
             /Meta/module-report-plan/mise.toml
             /Meta/report-publisher-facts/mise.toml
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/install-report-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -243,36 +239,14 @@ jobs:
           set -euo pipefail
           selector="$GITHUB_WORKSPACE/report-route-workflow/Meta/source-tool-route"
           profile=Meta/report-worker-managed-lean/mise.toml
-          route=route=historical
-          if [[ -f "$profile" || ! -f Meta/tools-release.json ]]; then
-            route="$(mise -C "$selector" exec http:chrono-ci -- \
-              /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
-              "$profile" --controller "$WORKFLOW_SHA")"
+          route="$(mise -C "$selector" exec http:chrono-ci -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+            "$profile" --controller "$WORKFLOW_SHA")"
+          if [[ "$route" != route=pinned || -z "$OWNER_REPORT_PROFILE" ]]; then
+            echo 'The archive-free report source requires a pinned runtime and a report-aware owner.' >&2
+            exit 1
           fi
-          if [[ -f Meta/tools-release.json ]]; then
-            printf 'archive=true\n' >> "$GITHUB_OUTPUT"
-            if [[ "$route" == route=pinned && -n "$OWNER_REPORT_PROFILE" ]]; then
-              printf 'managed=true\n' >> "$GITHUB_OUTPUT"
-            fi
-          else
-            if [[ "$route" != route=pinned || -z "$OWNER_REPORT_PROFILE" ]]; then
-              echo 'The archive-free report source requires a pinned runtime and a report-aware owner.' >&2
-              exit 1
-            fi
-            printf 'managed=true\n' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Install the pinned report build tools
-        if: steps.report_source.outputs.archive == 'true'
-        run: |
-          if [[ -f report-workflow/.github/scripts/install-report-tools.sh ]]; then
-            if [[ -f report-workflow/Meta/tools-release.json && -f report-workflow/.github/scripts/install-tools.py ]]; then
-              bash report-workflow/.github/scripts/install-report-tools.sh
-            else
-              bash report-workflow/.github/scripts/install-report-tools.sh --source-only
-            fi
-          else
-            python3 .github/scripts/install-tools.py
-          fi
+          printf 'managed=true\n' >> "$GITHUB_OUTPUT"
       - name: Install dependency cache tools from the selected Lean source
         if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
@@ -284,12 +258,9 @@ jobs:
           env: false
       - id: keys
         env:
-          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-          fi
+          test -f Meta/publication-dependency-cache/mise.toml
           mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - uses: actions/cache/restore@v6
@@ -320,9 +291,6 @@ jobs:
         run: |
           mise -C build/report-toolchain/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Install the report owner's release transport
-        if: steps.report_source.outputs.archive == 'true' && hashFiles('report-workflow/Meta/tools-release.json') != '' && hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
-        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Materialize the source-pinned Reg interface
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         run: lake -d Reg env true
@@ -344,10 +312,8 @@ jobs:
           runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
           test -x "$runtime"
           printf 'runtime=%s\n' "$runtime" >> "$GITHUB_OUTPUT"
-          if [[ ! -f Meta/tools-release.json ]]; then
-            readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
-            printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
-          fi
+          readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
+          printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
       - name: Restore exact reports from Actions Cache and Releases
         id: reuse
         if: hashFiles('report-workflow/.github/scripts/report_progress_reuse.py') != ''
@@ -357,7 +323,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
-          PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
         with:
           operation: reuse
       - uses: actions/setup-dotnet@v6
@@ -365,8 +331,6 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-        if: steps.reuse.outputs.complete != 'true' && steps.report_source.outputs.managed != 'true'
       - id: dependency
         uses: actions/cache/restore@v6
         if: steps.reuse.outputs.complete != 'true' && steps.keys.outputs.dependency_key != ''
@@ -378,20 +342,15 @@ jobs:
       - name: Prepare the pinned mathlib dependencies
         if: steps.reuse.outputs.complete != 'true'
         env:
-          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          else
-            dependency_cache_version=$(mise config get --file Meta/publication-dependency-cache/mise.toml 'tools."http:trureturing-dependency-cache".version')
-            test -n "$dependency_cache_version"
-            mise -C Meta/publication-dependency-cache exec "http:trureturing-dependency-cache@$dependency_cache_version" -- \
-              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          fi
+          dependency_cache_version=$(mise config get --file Meta/publication-dependency-cache/mise.toml 'tools."http:trureturing-dependency-cache".version')
+          test -n "$dependency_cache_version"
+          mise -C Meta/publication-dependency-cache exec "http:trureturing-dependency-cache@$dependency_cache_version" -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then lake -d Reg env true; fi
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
       - name: Check out the protected OmegaMath verifier configuration
@@ -440,7 +399,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
-          PYTHONPATH: ${{ steps.report_runtime.outputs.readers || format('{0}/tools/scripts/worktree', github.workspace) }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
           TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_runtime.outputs.runtime }}
         with:
           operation: publish

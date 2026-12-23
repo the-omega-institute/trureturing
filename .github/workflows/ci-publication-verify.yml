@@ -115,8 +115,7 @@ jobs:
           install_args: http:chrono-ci
           cache: false
           env: false
-      - id: source_tools
-        name: Read the selected source's compiler profiles
+      - name: Require the selected source's compiler startup profile
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
@@ -126,15 +125,8 @@ jobs:
             mise -C "Meta/source-tool-route" exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
               chrono-ci source-tool-route "$1" --exact true
           }
-          {
-            printf 'issuer_'
-            source_tool Meta/tools-release.json
-            printf 'startup_'
-            source_tool Meta/compiler-release-startup/mise.toml
-          } >> "$GITHUB_OUTPUT"
-      - name: Install the pinned tools release
-        if: steps.source_tools.outputs.issuer_route == 'pinned' || steps.source_tools.outputs.startup_route == 'historical'
-        run: python3 .github/scripts/install-tools.py
+          route=$(source_tool Meta/compiler-release-startup/mise.toml)
+          [[ "$route" == route=pinned ]]
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
         if: needs.parallel-compile.outputs.sparse == 'true'
         env:
@@ -178,8 +170,6 @@ jobs:
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
             .globalconfig
-            .github/scripts/install-tools.py
-            Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/lean-analysis-fixtures.yml
             .github/workflows/cache-release-publish.yml
@@ -273,25 +263,7 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - name: Select the published StrataLint.Lean assembly
-        if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'pinned' || steps.source_tools.outputs.startup_route == 'historical')
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/publication-managed-lean:${{ github.workspace }}/Meta/publication-managed-lean-selector
-        run: |
-          profile="$GITHUB_WORKSPACE/Meta/publication-managed-lean"
-          selector_profile="$GITHUB_WORKSPACE/Meta/publication-managed-lean-selector"
-          tool=http:trureturing-compiled-judge-runtime
-          mise -C "$profile" install "$tool"
-          mise -C "$selector_profile" install "$tool"
-          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          managed="$("$selector" managed-lean-path --runtime "$runtime")"
-          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
-          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
-      - if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'historical' && steps.source_tools.outputs.startup_route == 'pinned')
+      - if: steps.entry.outputs.hit == 'true'
         run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
       - if: steps.entry.outputs.hit == 'true'
         id: keys
