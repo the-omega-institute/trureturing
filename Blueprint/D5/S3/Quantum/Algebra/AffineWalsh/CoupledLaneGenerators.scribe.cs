@@ -30,7 +30,8 @@ internal sealed class CoupledLaneGeneratorsDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Conjugation is a multiplicative equivalence on the transformation monoid. "
-                    + "It preserves the two coefficients for every lane. For two selected "
+                    + "It gives a bijection with the diagonal maps, each specified by two "
+                    + "coefficients per lane. For two selected "
                     + "lanes, twenty-two others, and four field elements, this gives "
                     + "four to the forty-eighth power, or two to the ninety-sixth power."))),
                 DescribeRole.Theorem),
