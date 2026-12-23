@@ -74,7 +74,7 @@ def tickRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg", "body", "body", "arg"]
-      stateBinder := 5
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
