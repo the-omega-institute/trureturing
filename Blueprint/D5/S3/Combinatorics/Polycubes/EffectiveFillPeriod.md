@@ -18,7 +18,7 @@ Fix the coarse margins and a reachable nearest distance D at least the number k 
 
 At each vertex of the score polytope, select k+1 linearly independent active rows. The rows are integral with entries of magnitude at most one. The determinant bound therefore places every vertex on the grid with denominator M. The score gap of every nonmaximizing vertex is at least 1/M.
 
-A scaled optimal lattice probe has score deficit at most k. Scale a convex combination of at most k+2 vertices to represent that probe. The total weight on nonmaximizing vertices is at most kM. At the stated threshold some maximizing vertex has weight at least q. Subtract its q-fold vector. The remaining combination satisfies the constraints at the smaller width, and each subtracted coordinate is an even integer. The forward translation and this predecessor give equality in the score recurrence. The least tick inherits the recurrence through the finite timing criterion.
+For the step from width w to w+q, start with an optimal lattice probe at radius w-1+q. Its score deficit is at most k. A scaled convex combination of at most k+2 vertices represents the probe with total weight w-1+q and at most kM weight on nonmaximizing vertices. At w≥K, the weight on maximizing vertices is at least (k+2)q, so one has weight at least q. Subtract its q-fold vector. The remaining combination satisfies the constraints at radius w-1, and each subtracted coordinate is an even integer. The forward translation and this predecessor give equality in the score recurrence. The least tick inherits the recurrence through the finite timing criterion.
 
 ## References
 
