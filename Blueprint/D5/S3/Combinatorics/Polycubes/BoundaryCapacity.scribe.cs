@@ -13,6 +13,21 @@ internal sealed class BoundaryCapacityDocument : IScribeDocumentDefinition
         H("Finite Boundary Capacity for Cooperative Fill Time"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("polycube-boundary-capacity-support-allocation"),
+                DeclarationHandle.Create(Prefix + "allocate_with_support"),
+                H("Bounded integral allocation with maximal active designated support"),
+                StatementSource.FromAuthor(AllocationSupport()),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For a finite index type, nonnegative capacities c, designated subset B with strictly positive "
+                            + "capacity on every member, and demand n at most the total capacity, there are integral "
+                            + "magnitudes a bounded by c with sum n and exactly min(card(B),n) active indices in B. "
+                            + "If n is at most card(B), use n members of B with one unit each. Otherwise assign one to "
+                            + "each member of B and allocate the residual demand via the ordered margin theorem. "
+                            + "The odd-width sign criterion also uses this allocation with sign-selected capacities."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("polycube-boundary-capacity-criterion"),
                 DeclarationHandle.Create(Prefix + "capacity_criterion"),
                 H("Sufficient capacity for all widths and necessary capacity at even widths"),
@@ -61,6 +76,20 @@ internal sealed class BoundaryCapacityDocument : IScribeDocumentDefinition
 
     private static Formula Apply(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+
+    private static Formula AllocationSupport()
+    {
+        var b = F.Id("B");
+        var c = F.Id("c");
+        var n = F.Id("n");
+        var a = F.Id("a");
+        return Disp(new Formula.Aligned([
+            Seq(Apply("PositiveOn", c, b), Sp, Land, Sp, n, Sp, Le, Sp, Apply("Total", c), Sp, Rightarrow, Sp,
+                Exists, Sp, a, Comma, Sp, Apply("BoundedBy", a, c), Sp, Land, Sp),
+            Seq(Apply("Total", a), Eq, n, Sp, Land, Sp, Apply("SupportCount", a, b), Eq,
+                Apply("min", Apply("card", b), n)),
+        ]));
+    }
 
     private static Formula Criterion()
     {

@@ -4,7 +4,19 @@
 
 The refined cooperative fill-time bound has an exact finite-box attainment criterion at positive even widths.
 
-**Theorem 1.1 (Sufficient capacity for all widths and necessary capacity at even widths).**
+**Theorem 1.1 (Bounded integral allocation with maximal active designated support).**
+
+$$\begin{aligned}\operatorname{PositiveOn}\left(c, B\right) \land n \le \operatorname{Total}\left(c\right) \Rightarrow \exists a, \operatorname{BoundedBy}\left(a, c\right) \land \\\operatorname{Total}\left(a\right)=n \land \operatorname{SupportCount}\left(a, B\right)=\operatorname{min}\left(\operatorname{card}\left(B\right), n\right)\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polycubes/BoundaryCapacity.allocate_with_support` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a finite index type, nonnegative capacities c, designated subset B with strictly positive capacity on every member, and demand n at most the total capacity, there are integral magnitudes a bounded by c with sum n and exactly min(card(B),n) active indices in B. If n is at most card(B), use n members of B with one unit each. Otherwise assign one to each member of B and allocate the residual demand via the ordered margin theorem. The odd-width sign criterion also uses this allocation with sign-selected capacities.
+
+**Theorem 1.2 (Sufficient capacity for all widths and necessary capacity at even widths).**
 
 $$\begin{aligned}(D \le C \Rightarrow \exists S, \operatorname{Admissible}\left(S, D\right) \land \forall n, \operatorname{FullAfter}\left(S, n\right) \Leftrightarrow T \le n) \land\\(\operatorname{Even}\left(w\right) \land (\exists S, \operatorname{Admissible}\left(S, D\right) \land \operatorname{FullAfter}\left(S, T\right)) \Rightarrow D \le C)\end{aligned}$$
 
@@ -20,7 +32,7 @@ If D is at most k, allocate one unit to D bilateral axes. If D exceeds k, alloca
 
 For w=2m with m positive, choose the probe on each bilateral axis at middle coordinate m if the positive side's margin is smaller or equal, and m-1 otherwise. On the other axes choose the outward endpoint. When D exceeds k, attaining the threshold forces some source at distance exactly D and forces the maximal saving m on every bilateral axis. The chosen midpoint forces that source's displacement toward the smaller margin. Summing its coordinate magnitudes gives D at most C. For D at most k the same capacity inequality follows from each bilateral axis having positive capacity.
 
-**Theorem 1.2 (Odd width can attain the bound beyond the capacity sum).**
+**Theorem 1.3 (Odd width can attain the bound beyond the capacity sum).**
 
 $$\begin{aligned}\exists L, R, S, \operatorname{Admissible}\left(S, 3\right) \land C=2 \land k=2 \land\\(\forall n, \operatorname{FullAfter}\left(S, n\right) \Leftrightarrow 7 \le n)\end{aligned}$$
 
@@ -34,6 +46,7 @@ For dimension two and width three, take margins L=(1,1), R=(2,2) and source disp
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Polycubes/BoundaryCapacity.allocate_with_support`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/BoundaryCapacity.capacity_criterion`
 - Truth anchor: `D5/S3/Combinatorics/Polycubes/BoundaryCapacity.odd_counterexample`
 - Dependency: [D5/S3/Combinatorics/Polycubes/CooperativeFillTime](CooperativeFillTime.md)

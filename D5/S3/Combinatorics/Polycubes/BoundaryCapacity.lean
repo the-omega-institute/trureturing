@@ -174,7 +174,7 @@ private theorem allocate {ι : Type} [Fintype ι] (capacity : ι → ℕ)
   change table.2.2 (0, i) ≤ capacity i
   omega
 
-private theorem allocate_with_support {ι : Type} [Fintype ι] (B : Finset ι)
+theorem allocate_with_support {ι : Type} [Fintype ι] (B : Finset ι)
     (capacity : ι → ℕ) (hB : ∀ i ∈ B, 0 < capacity i) (n : ℕ)
     (hn : n ≤ ∑ i, capacity i) :
     ∃ a : ι → ℕ, (∀ i, a i ≤ capacity i) ∧ ∑ i, a i = n ∧
