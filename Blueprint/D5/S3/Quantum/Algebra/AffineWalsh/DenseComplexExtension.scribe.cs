@@ -19,21 +19,24 @@ internal sealed class DenseComplexExtensionDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "The threefold product of the four-element field indexes the computational "
-                        + "basis. Each invertible coordinatewise affine map acts by the forward "
+                        + "basis. The field elements 0, 1, u and u+1, with u² = u+1, have "
+                        + "digit labels 0, 1, 2 and 3, respectively. Each invertible "
+                        + "coordinatewise affine map acts by the forward "
                         + "permutation of basis vectors. Density refers to the subgroup generated "
                         + "using multiplication and inversion in the entrywise complex topology.")),
                     Paragraph(Text(
                         "Use the real rotation R with cosine 3/5 and sine 4/5 on the ordered "
                         + "pair (0,0,0), (1,1,1). Let D be diagonal, with i at (0,0,1), "
-                        + "−i at (0,0,2) and 1 elsewhere. Both matrices have determinant one. "
-                        + "Their supports are disjoint, so the Gaussian-rational product U = RD "
+                        + "−i at (0,0,u) and 1 elsewhere. Both matrices have determinant one. "
+                        + "Their nontrivial actions are on disjoint coordinate pairs, so the "
+                        + "Gaussian-rational product U = RD "
                         + "satisfies U⁴ = R⁴. The angle of R is an irrational multiple of π. "
                         + "Integer powers of R⁴ are dense on the rotation circle, so the closure "
                         + "contains R and then D = R⁻¹U.")),
                     Paragraph(
-                        Text("The continuous real-entry inclusion and "),
-                        Ref("D5/S3/Quantum/Algebra/AffineWalsh/DenseRealExtension.rational_rotation_affine_generates_dense"),
-                        Text(" supply the real special orthogonal group in the same closure using the chosen real seed.")),
+                        Text("Density for this particular real seed follows from "),
+                        Ref("D5/S3/Quantum/Algebra/AffineWalsh/DenseRealExtension.rational_seed_dense"),
+                        Text(". The continuous real-entry inclusion places the real special orthogonal group in the same closure.")),
                     Paragraph(Text(
                         "For any two distinct coordinates a and b, choose a third coordinate k. "
                         + "A determinant-one signed permutation moves the two phases of D to a and k. "
