@@ -16,17 +16,6 @@ permissions:
 
 env:
   STRATALINT_CACHE_WRITES: 'false'
-  JUDGE_LOCKFILES: |
-    tools/StrataLint.Cli/packages.lock.json
-    tools/StrataLint.Configuration/packages.lock.json
-    tools/StrataLint.Engine/packages.lock.json
-    tools/StrataLint.Engineering/packages.lock.json
-    tools/StrataLint.Runtime/packages.lock.json
-    tools/StrataLint.FileMap/packages.lock.json
-    tools/StrataLint.Lean/packages.lock.json
-    tools/StrataLint.Scribe/packages.lock.json
-    tools/StrataLint.TestEvidence/packages.lock.json
-    tools/Trureturing.Truth/packages.lock.json
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -120,7 +109,6 @@ jobs:
       binding: ${{ steps.resolved_binding.outputs.binding }}
       source_status: ${{ steps.prefix.outputs.source_status }}
       continuation: ${{ steps.prefix.outputs.continuation }}
-      judge_key: ${{ steps.judge_key.outputs.key }}
       compute_remaining: ${{ steps.remainder.outputs.compute_remaining }}
     steps:
       - uses: actions/checkout@v7
@@ -137,9 +125,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: python3 .github/scripts/install-tools.py
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
@@ -161,7 +146,7 @@ jobs:
         id: generation_tests
         shell: bash
         run: |
-          if grep -zEq '^(Meta/(publisher-dispatch|report-publisher-facts|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(publisher-dispatch|report-publisher-facts|staged-compiler-check|compiler-ready|compiler-matrix(-publisher)?)/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/bind-compiler-checkpoints\.sh$|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             echo "selected=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Check out the pinned Release test fixture
@@ -186,12 +171,10 @@ jobs:
           fi
           if [[ "$GENERATION_TESTS" == true ]]; then (
             fixture_path="$GITHUB_WORKSPACE/build/report-release-test-fixture/tests/fixtures:$GITHUB_WORKSPACE/.github/scripts"
-            if [[ ! -f Meta/tools-release.json ]]; then
-              workspace="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/final-report-seed exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"
-              export STRATALINT_LEAN_PRODUCER_DLL="${workspace%/*}/managed/StrataLint.Lean.dll"
-              export PYTHONPATH="${workspace%/*}/tools/scripts/worktree${PYTHONPATH:+:$PYTHONPATH}"
-              fixture_path="$fixture_path:$PYTHONPATH"
-            fi
+            workspace="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/final-report-seed exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"
+            export STRATALINT_LEAN_PRODUCER_DLL="${workspace%/*}/managed/StrataLint.Lean.dll"
+            export PYTHONPATH="${workspace%/*}/tools/scripts/worktree${PYTHONPATH:+:$PYTHONPATH}"
+            fixture_path="$fixture_path:$PYTHONPATH"
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -219,10 +202,6 @@ jobs:
           if grep -zEq '^(src/D5Checks/(host_lake|omega_package|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
-      - name: Cache the tools used by the protected base snapshot
-        env:
-          BASE: ${{ needs.detect.outputs.base }}
-        run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
@@ -232,58 +211,6 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - id: nuget
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: |
-          packages="$(dotnet nuget locals global-packages --list --force-english-output)"
-          echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
-      - name: Restore the NuGet packages read-only
-        if: hashFiles('Meta/tools-release.json') != ''
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ steps.nuget.outputs.path }}
-          key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
-      - name: Install the pinned Git index digest reader
-        if: hashFiles('Meta/tools-release.json') != ''
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
-        with:
-          version: 2026.11.12
-          cache: false
-          working_directory: Meta/judge-cache-index
-          install_args: http:chrono-cache
-      - id: judge_key
-        if: hashFiles('Meta/tools-release.json') != ''
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          JUDGE_INPUTS: |
-            Meta/tools-release.json
-            .editorconfig
-            .globalconfig
-            Directory.Build.*
-            Directory.Packages.props
-            NuGet.Config
-            NuGet.config
-            nuget.config
-            global.json
-        run: |
-          sdk="$(dotnet --version)"
-          [[ "$sdk" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "unexpected SDK version '$sdk'" >&2; exit 2; }
-          mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --current judge-recipe > "$RUNNER_TEMP/judge-recipe"
-          recipe="$(sha256sum < "$RUNNER_TEMP/judge-recipe" | cut -c1-16)"
-          specs=()
-          while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=("$spec"); done <<< "$JUDGE_INPUTS"
-          if [[ "${#specs[@]}" == 0 ]]; then specs=("**"); fi
-          inputs="$(chrono-cache index-digest --host-root "$GITHUB_WORKSPACE" "${specs[@]}")"
-          echo "key=judge-${{ runner.os }}-${{ runner.arch }}-sdk$sdk-$recipe-$inputs" >> "$GITHUB_OUTPUT"
-      - id: judge
-        if: hashFiles('Meta/tools-release.json') != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            tools/StrataLint.Cli/bin/Release/net10.0
-            tools/StrataLint.Scribe/bin/Release/net10.0
-          key: ${{ steps.judge_key.outputs.key }}
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
@@ -299,7 +226,7 @@ jobs:
       - id: prefix
         name: Check the selected source prerequisite
         env:
-          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
+          JUDGE_HIT: ""
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
@@ -430,9 +357,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: python3 .github/scripts/install-tools.py
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
@@ -450,10 +374,6 @@ jobs:
         run: |
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
-      - name: Cache the tools used by the protected base snapshot
-        env:
-          BASE: ${{ needs.detect.outputs.base }}
-        run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
       - name: Install the protected Reg inventory when its pin differs
         env:
           BASE: ${{ needs.detect.outputs.base }}
@@ -467,26 +387,6 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - id: nuget
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: |
-          packages="$(dotnet nuget locals global-packages --list --force-english-output)"
-          echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
-      - name: Restore the NuGet packages read-only
-        if: hashFiles('Meta/tools-release.json') != ''
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ steps.nuget.outputs.path }}
-          key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
-      - id: judge
-        if: ${{ hashFiles('Meta/tools-release.json') != '' && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') }}
-        continue-on-error: true
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            tools/StrataLint.Cli/bin/Release/net10.0
-            tools/StrataLint.Scribe/bin/Release/net10.0
-          key: ${{ needs.source.outputs.judge_key }}
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
@@ -501,19 +401,6 @@ jobs:
           budget="$RUNNER_TEMP/current-compute-seconds"
           chrono-ci budget-seconds restore "$budget" 7200 "$COMPUTE_REMAINING"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
-      - id: current_prepare
-        name: Prepare judge dependencies
-        if: ${{ hashFiles('Meta/tools-release.json') != '' && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') }}
-        env:
-          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prepare
-      - id: build_judge
-        name: Build the judge
-        if: ${{ hashFiles('Meta/tools-release.json') != '' && (!cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true') }}
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current build-judge
       - id: lean_plan
         name: Select affected Lean inputs
         if: ${{ !cancelled() && needs.detect.outputs.report == 'true' && steps.compute_budget.outcome == 'success' }}
@@ -646,33 +533,24 @@ jobs:
               *) exit "$outside_profile" ;;
             esac
           fi
-          if [[ ! -f Meta/tools-release.json ]]; then
-            make install-inspector-manifests
-          fi
-          # A pinned Tools archive may omit TOWER. Current checks always need
-          # the released material reader, while delta retains the base route.
-          route=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
-            mise -q -C Meta/source-tool-route exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
-            chrono-ci source-tool-route Meta/tools-release.json --exact true)
+          make install-inspector-manifests
           admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
           scribe=$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- /usr/bin/which trureturing-scribe)
           report=$(mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
           export TRURETURING_ADMISSION="$admission" TRURETURING_SCRIBE_PROJECTION="$scribe"
           export TRURETURING_ADMISSION_REPORT_WORKSPACE="$report"
-          if [[ "$route" == route=historical ]]; then
-            program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
-            topology=$(mise -q -C "$GITHUB_WORKSPACE" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
-            content=$(mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe)
-            topology_dir=${topology%/*}
-            topology_files="$topology_dir/engineering-project-files.txt:$topology_dir/historical-engineering-project-files.txt"
-            if test -f "$topology_dir/pre-worktree-retirement-engineering-project-files.txt"; then
-              topology_files="$topology_files:$topology_dir/pre-worktree-retirement-engineering-project-files.txt:$topology_dir/original-engineering-project-files.txt"
-            fi
-            export TRURETURING_ENGINEERING_PROJECT_FILES="$topology_files" TRURETURING_SCRIBE_CONTENT="$content"
-            export TRURETURING_DELTA_ADMISSION="$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$scribe"
-            export TRURETURING_PROGRAM_WORKSPACE="$program"
-            export STRATALINT_LEAN_PRODUCER_DLL="${STRATALINT_LEAN_PRODUCER_DLL:-${report%/*}/managed/StrataLint.Lean.dll}"
+          program=$(mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
+          topology=$(mise -q -C "$GITHUB_WORKSPACE" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)
+          content=$(mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe)
+          topology_dir=${topology%/*}
+          topology_files="$topology_dir/engineering-project-files.txt:$topology_dir/historical-engineering-project-files.txt"
+          if test -f "$topology_dir/pre-worktree-retirement-engineering-project-files.txt"; then
+            topology_files="$topology_files:$topology_dir/pre-worktree-retirement-engineering-project-files.txt:$topology_dir/original-engineering-project-files.txt"
           fi
+          export TRURETURING_ENGINEERING_PROJECT_FILES="$topology_files" TRURETURING_SCRIBE_CONTENT="$content"
+          export TRURETURING_DELTA_ADMISSION="$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$scribe"
+          export TRURETURING_PROGRAM_WORKSPACE="$program"
+          export STRATALINT_LEAN_PRODUCER_DLL="${STRATALINT_LEAN_PRODUCER_DLL:-${report%/*}/managed/StrataLint.Lean.dll}"
           test -s Meta/registered-check-materials/mise.toml
           selector=$(MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
             mise -q -C Meta/registered-check-materials exec -- mise -q which trureturing-ci-check --tool http:trureturing-ci-check)
@@ -759,9 +637,6 @@ jobs:
           install_args: http:chrono-ci
           cache: false
           env: false
-      - name: Install the pinned tools release
-        if: hashFiles('Meta/tools-release.json') != ''
-        run: python3 .github/scripts/install-tools.py
       - name: Verify the candidate
         env:
           JOB_EVENT_REVISION: ${{ github.event.pull_request.head.sha || github.event.before }}
@@ -911,7 +786,6 @@ jobs:
           working_directory: .config/mise/conf.d
           cache: false
       - name: Provide the registered Omega compiler worker inputs
-        if: hashFiles('Meta/tools-release.json') == ''
         shell: bash
         run: |
           worker=http:trureturing-compiled-judge-runtime
@@ -1128,9 +1002,6 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install tools for the historical Omega report collector
-        if: hashFiles('Meta/omega-official-report/mise.toml') == ''
-        run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
         with:
           name: ${{ needs.omega-plan.outputs.artifact }}
@@ -1263,7 +1134,6 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
             /Meta/ci-selected-jobs/mise.toml
-            /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/tools-retirement/mise.toml
             /Meta/ci-units.json
@@ -1272,11 +1142,11 @@ jobs:
         id: tools_retirement_pin
         if: needs.detect.outputs.tools_pin_changed == 'true' && (github.base_ref == 'dev' || github.ref == 'refs/heads/dev')
         uses: the-omega-institute/trureturing-harness-ci/actions/classify-tools-pin@689044242cdcb47e01deef30eb4072c5e39cda1b
-      - name: Verify the consumer dev tools pin
+      - name: Reject a return to the retired Tools archive
         if: steps.tools_retirement_pin.outputs.retired == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
+        run: |
+          echo 'Meta/tools-release.json has been retired. Use component releases.' >&2
+          exit 1
       - name: Verify the consumer dev tools retirement
         if: steps.tools_retirement_pin.outputs.retired == 'true'
         env:

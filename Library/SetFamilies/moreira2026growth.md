@@ -5,11 +5,12 @@ year: 2026
 title: "Growth rates for infinite sumsets in sets with positive density"
 doi: 10.48550/arXiv.2612.30790
 url: https://arxiv.org/abs/2612.30790v1
-claim: "Question 9.3 asks for a set of lower Banach density 1−epsilon whose contained full sumsets with a k-element first summand all have arbitrarily small shift ratios at arbitrarily late positive indices, as in (2). Question 9.4 asks for the obstruction at lower Banach density one with an infinite first summand, for full and restricted sumsets."
+claim: "Question 9.3 asks for a set of lower Banach density 1−epsilon whose contained full sumsets with a k-element first summand all have arbitrarily small shift ratios at arbitrarily late positive indices, as in (2). Question 9.4 asks for the obstruction at lower Banach density one with an infinite first summand, for full and restricted sumsets. Question 9.5 asks for a partition into two colors such that every monochromatic full sumset with a two-element first summand obeys (2)."
 strata_touched:
   - D5/S3/Arith/Additive/MoreiraVersteegen/FiniteStage
   - D5/S3/Arith/Additive/MoreiraVersteegen/InfiniteAssembly
   - D5/S3/Arith/Additive/MoreiraVersteegen/Question94
+  - D5/S3/Arith/Additive/MoreiraVersteegen/TwoColor
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -28,6 +29,7 @@ sets with positive density*, arXiv:2612.30790v1, submitted 18 December 2026.
 - Page 2, Theorem 1.3 and equation (2) — https://arxiv.org/html/2612.30790v1#S1.E2
 - Page 16, Question 9.3 and its preceding paragraph — https://arxiv.org/html/2612.30790v1#S9.Thmtheorem3
 - Page 17, Question 9.4 and its restricted variant — https://arxiv.org/html/2612.30790v1#S9.Thmtheorem4
+- Page 17 gives Question 9.5 and the preceding three-coloring consequence of Theorem 1.3. [arXiv:2612.30790v1](https://arxiv.org/pdf/2612.30790v1#page=17)
 - Page 5, proof of Theorem 1.3, for the natural-number convention.
 
 ## Source semantics
@@ -72,6 +74,12 @@ the sums to \(b+c\) with \(b\in B\), \(c\in C\), and \(b<c\).
 Both variants use Equation (2) for every eligible pair in the same \(A\)
 for each given divergent \(H\).
 
+Question 9.5 asks for two color classes such that each monochromatic
+full sumset \(B+C\) with \(|B|=2\) satisfies (2). The preceding paragraph
+deduces a three-coloring from the set constructed by Theorem 1.3 for a
+prescribed divergent \(H\). With that quantifier order, the two-coloring
+may depend on \(H\). [Question 9.5, p. 17](https://arxiv.org/pdf/2612.30790v1#page=17)
+
 ## Formal result and provenance
 
 The single public assembly result is
@@ -94,3 +102,21 @@ gives uniform interval densities before restricting the witness to positive
 naturals. The v1 source
 presents the question as open. Publication priority outside the checked
 literature and repository material remains unverified.
+
+`D5/S3/Arith/Additive/MoreiraVersteegen/TwoColor.question_9_5` supplies
+one coloring \(\chi:\mathbb N_0\to\operatorname{Fin}2\) for each divergent
+positive-natural \(H\). Each color occurs at a positive integer.
+The formal statement strengthens the source question by allowing arbitrary
+\(B,C\subseteq\mathbb N_0\) with two distinct members \(a<b\) in \(B\).
+For every color \(i\), if \(B+C\subseteq\chi^{-1}(\{i\})\), then (2)
+holds, expressed by `MoreiraVersteegen.sourceGrowthZero` from the Q9.3
+assembly. The count still uses the closed positive prefix \([1,N]\).
+The published question is the special case of positive sets with
+\(|B|=2\), using the two nonempty positive color classes.
+`TwoColor.question_9_5_fixed_coloring_fails` proves that every coloring
+fixed in advance admits a divergent positive-natural \(H\), a color \(i\),
+and positive sets \(B,C\) with \(|B|=2\), \(B=\{1,2\}\) or \(B=\{1,3\}\),
+and infinite \(C\). The full sumset \(B+C\) is contained in the color-i
+fiber, (2) fails, and the closed-prefix quotient tends to one.
+[Lean source](../../D5/S3/Arith/Additive/MoreiraVersteegen/TwoColor.lean) ·
+[Issue #46382](https://github.com/the-omega-institute/trureturing/issues/46382)

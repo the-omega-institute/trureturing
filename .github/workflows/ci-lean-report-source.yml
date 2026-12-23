@@ -116,10 +116,6 @@ jobs:
             /Meta/report-publisher-facts/mise.toml
             /Meta/publisher-dispatch/mise.toml
             /Meta/source-tool-route/mise.toml
-            /Meta/tools-release.json
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/install-report-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -142,11 +138,6 @@ jobs:
           cache: false
       - id: report_readers
         uses: ./report-workflow/.github/actions/lean-report-cache/readers
-      - uses: actions/setup-dotnet@v6
-        if: hashFiles('Meta/tools-release.json') != ''
-        with:
-          global-json-file: global.json
-          cache: false
       - name: Install the pinned Lean toolchain installer and Elan
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:

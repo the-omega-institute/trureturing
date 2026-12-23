@@ -20,7 +20,6 @@ from urllib.parse import urlencode
 
 WORKFLOW = "ci-lean-generation-compile.yml"
 MATRIX_PROFILE = Path("release-workflow/Meta/compiler-matrix-publisher")
-CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 DISPATCH_INPUT_LIMIT = 65_535
 INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
 RUN_PAGE_CACHE_LIMIT = 4 * 1024 * 1024
@@ -655,16 +654,8 @@ def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, ac
 
 @lru_cache(maxsize=1)
 def compiler_reader():
-    import tomllib
-
-    # Resolve the controller's pin even when building an older source.
     profile = Path.cwd() / "release-workflow/Meta/module-plan"
     tool = "http:trureturing-compiler-cache"
-    with (profile / "mise.toml").open("rb") as manifest:
-        if tomllib.load(manifest)["tools"][tool]["version"] == "0.1.0-alpha.87.pr.417":
-            # Only the prior reader delegates receipt and pending work to the source archive.
-            subprocess.run(["bash", "release-workflow/.github/scripts/install-release-tools.sh"], check=True)
-            return None
     env = dict(os.environ, MISE_OVERRIDE_CONFIG_FILENAMES="mise.toml",
                MISE_CEILING_PATHS=str(profile.parent), MISE_TRUSTED_CONFIG_PATHS=str(profile / "mise.toml"))
     mise = ["mise", "-q", "-C", str(profile)]
@@ -677,12 +668,7 @@ def compiler_reader():
 
 
 def cache(operation, plan, output, *options):
-    reader = compiler_reader()
-    if reader is None:
-        subprocess.run([sys.executable, CACHE_TOOL, operation, "--plan", str(plan),
-                        "--output", str(output), *map(str, options)], check=True)
-        return
-    command = [reader, operation, str(plan)]
+    command = [compiler_reader(), operation, str(plan)]
     if options:
         option, resume = options
         if operation != "compiler-pending-shards" or option != "--resume-plan":
