@@ -236,18 +236,24 @@ noncomputable def momentDefect (p n : FiniteMeasure ℝ) : ℝ :=
 noncomputable def readoutDifference (F : ℝ → ℝ) (p n : FiniteMeasure ℝ) : ℝ :=
   (∫ t, F t ∂(p : Measure ℝ)) - ∫ t, F t ∂(n : Measure ℝ)
 
-/-- The zero-defect maximum is the affine-slope infimum. Defects of both signs give an optimal slope. -/
-theorem exists_primal_compact_affine_dual {K : Set ℝ} (hK : IsCompact K) (F : ℝ → ℝ) (hF : ContinuousOn F K)
-    (cap : FiniteMeasure ℝ) (hCapK : ∀ᵐ t ∂(cap : Measure ℝ), t ∈ K)
-    (rho : ℝ) (hRho : 0 ≤ rho) :
-    ∃ v : ℝ, IsGreatest {y | ∃ p n : FiniteMeasure ℝ,
-        Feasible K cap rho p n ∧ momentDefect p n = 0 ∧ readoutDifference F p n = y} v ∧
-      IsGLB {u | ∃ b : ℝ, ∀ p n : FiniteMeasure ℝ,
-        Feasible K cap rho p n → readoutDifference F p n - b * momentDefect p n ≤ u} v ∧
-      ((∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧ 0 < momentDefect p n) →
-        (∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧ momentDefect p n < 0) →
-        ∃ b : ℝ, ∀ p n : FiniteMeasure ℝ,
-          Feasible K cap rho p n → readoutDifference F p n - b * momentDefect p n ≤ v) := by
+/-- The original feasible moment and readout pairs form a compact convex set. -/
+theorem feasible_image_compact {K : Set ℝ} (hK : IsCompact K)
+    {F : ℝ → ℝ} (hF : ContinuousOn F K) {cap : FiniteMeasure ℝ}
+    (hCapK : ∀ᵐ t ∂(cap : Measure ℝ), t ∈ K) {rho : ℝ} :
+    let A := {z : ℝ × ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧
+      z = (momentDefect p n, readoutDifference F p n)}
+    IsCompact A ∧ Convex ℝ A := by
+  dsimp only
+  by_cases hNeg : rho < 0
+  · have hEmpty : {z : ℝ × ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧
+        z = (momentDefect p n, readoutDifference F p n)} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      rintro z ⟨p, n, hFeasible, _⟩
+      have hMass : (0 : ℝ) ≤ (p.mass : ℝ) := p.mass.coe_nonneg
+      linarith [hFeasible.2.2.2]
+    rw [hEmpty]
+    exact ⟨isCompact_empty, convex_empty⟩
+  have hRho : 0 ≤ rho := le_of_not_gt hNeg
   let budget : ℝ≥0 := ⟨rho / 2, div_nonneg hRho (by norm_num)⟩
   obtain ⟨time, hTime⟩ := extension hK (fun t : ℝ => t) continuousOn_id
   obtain ⟨value, hValue⟩ := extension hK F hF
@@ -296,6 +302,34 @@ theorem exists_primal_compact_affine_dual {K : Set ℝ} (hK : IsCompact K) (F : 
       congrArg FiniteMeasure.toMeasure hsEq
     exact ⟨p,n,⟨(hSupp p).mp hp, hAdd ▸ Measure.le_add_right le_rfl, he, hm⟩,
       hProjectPair p n s hp hn⟩
+  have hEqA : {z : ℝ × ℝ | ∃ p n : M, Feasible K cap rho p n ∧
+      z = (momentDefect p n, readoutDifference F p n)} = A := by
+    ext z
+    constructor
+    · rintro ⟨p, n, hf, rfl⟩
+      exact hIntro p n hf
+    · exact hElim z
+  rw [hEqA]
+  exact hShape
+
+/-- The zero-defect maximum is the affine-slope infimum. Defects of both signs give an optimal slope. -/
+theorem exists_primal_compact_affine_dual {K : Set ℝ} (hK : IsCompact K) (F : ℝ → ℝ) (hF : ContinuousOn F K)
+    (cap : FiniteMeasure ℝ) (hCapK : ∀ᵐ t ∂(cap : Measure ℝ), t ∈ K)
+    (rho : ℝ) (hRho : 0 ≤ rho) :
+    ∃ v : ℝ, IsGreatest {y | ∃ p n : FiniteMeasure ℝ,
+        Feasible K cap rho p n ∧ momentDefect p n = 0 ∧ readoutDifference F p n = y} v ∧
+      IsGLB {u | ∃ b : ℝ, ∀ p n : FiniteMeasure ℝ,
+        Feasible K cap rho p n → readoutDifference F p n - b * momentDefect p n ≤ u} v ∧
+      ((∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧ 0 < momentDefect p n) →
+        (∃ p n : FiniteMeasure ℝ, Feasible K cap rho p n ∧ momentDefect p n < 0) →
+        ∃ b : ℝ, ∀ p n : FiniteMeasure ℝ,
+          Feasible K cap rho p n → readoutDifference F p n - b * momentDefect p n ≤ v) := by
+  let M := FiniteMeasure ℝ
+  let A := {z : ℝ × ℝ | ∃ p n : M, Feasible K cap rho p n ∧
+    z = (momentDefect p n, readoutDifference F p n)}
+  have hShape : IsCompact A ∧ Convex ℝ A := feasible_image_compact hK hF hCapK (rho := rho)
+  have hIntro (p n : M) (hf : Feasible K cap rho p n) :
+      (momentDefect p n, readoutDifference F p n) ∈ A := ⟨p, n, hf, rfl⟩
   obtain ⟨p,n,hp,hc,he,hm,hFirst,hMax⟩ :=
     CostTransport.JointCappedAttainment.exists_maximizing_capped_pair hK F hF cap hCapK rho hRho
   have hpN : Feasible K cap rho p n := ⟨hp,hc,he,hm⟩
@@ -304,7 +338,7 @@ theorem exists_primal_compact_affine_dual {K : Set ℝ} (hK : IsCompact K) (F : 
   have hAt : (0,v) ∈ A := by simpa only [hZero] using hIntro p n hpN
   have hv : ∀ y : ℝ, (0,y) ∈ A → y ≤ v := by
     intro y hy
-    obtain ⟨p',n',⟨hp',hc',he',hm'⟩, eq⟩ := hElim _ hy
+    obtain ⟨p',n',⟨hp',hc',he',hm'⟩, eq⟩ := hy
     have hFirst' : momentDefect p' n' = 0 := (congrArg Prod.fst eq).symm
     have hy' : y = readoutDifference F p' n' := congrArg Prod.snd eq
     rw [hy']

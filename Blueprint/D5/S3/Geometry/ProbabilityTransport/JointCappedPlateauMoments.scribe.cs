@@ -11,6 +11,18 @@ internal sealed class JointCappedPlateauMomentsDocument : IScribeDocumentDefinit
         H("First-moment matching at a positive cutoff"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("fixed-mass-defect-interval"),
+                DeclarationHandle.Create(Gid + ".fixed_mass_defect_interval"),
+                H("All defects at a prescribed mass"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Under the prescribed-mass cutoff conditions, the cutoff certificate gives the greatest "
+                    + "corrected payoff. At the chosen mass, the first-moment defects of pairs attaining it "
+                    + "fill the difference of the addition and removal moment intervals. The existence "
+                    + "of an equal-moment attainer is the zero membership case."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("exists-greatest-upper-fill"),
                 DeclarationHandle.Create(Gid + ".exists_greatest_upper_fill"),
                 H("Upper fill at a prescribed mass"),
@@ -41,6 +53,22 @@ internal sealed class JointCappedPlateauMomentsDocument : IScribeDocumentDefinit
                     "The dominated submeasures of any feasible mass realize the closed interval "
                     + "between the two extreme integrals. Convex mixtures fill the interval. "
                     + "At mass zero or full cap mass the interval is a singleton."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("fixed-mass-moment-intersection"),
+                DeclarationHandle.Create(Gid + ".fixed_mass_moment_intersection"),
+                H("Moment matching at a prescribed common mass"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Fix a slope for a continuous readout on a nonempty compact real carrier "
+                    + "with a finite cap carried by it. The prescribed mass lies between the "
+                    + "strict and closed tail masses at a nonnegative cutoff and is at most the "
+                    + "budget. A positive cutoff requires the prescribed mass to equal the budget. "
+                    + "The cutoff certificate gives the greatest corrected payoff. Equal-moment "
+                    + "attainment at the prescribed mass is equivalent to intersection of the "
+                    + "addition interval and the removal interval, including fractional fills "
+                    + "of the cutoff level."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("positive-cutoff-moment-intersection"),

@@ -91,11 +91,11 @@ jobs:
       SHARD_HANDOFF: ${{ needs.parallel-compile.outputs.seed || inputs.mode }}
       CHECKPOINT_SECONDS: ${{ inputs.checkpoint_seconds }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -105,7 +105,7 @@ jobs:
           working_directory: .config/mise/conf.d
           cache: false
       - name: Install the source tool selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
@@ -115,8 +115,7 @@ jobs:
           install_args: http:chrono-ci
           cache: false
           env: false
-      - id: source_tools
-        name: Read the selected source's compiler profiles
+      - name: Require the selected source's compiler startup profile
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
           MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
@@ -126,15 +125,8 @@ jobs:
             mise -C "Meta/source-tool-route" exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" \
               chrono-ci source-tool-route "$1" --exact true
           }
-          {
-            printf 'issuer_'
-            source_tool Meta/tools-release.json
-            printf 'startup_'
-            source_tool Meta/compiler-release-startup/mise.toml
-          } >> "$GITHUB_OUTPUT"
-      - name: Install the pinned tools release
-        if: steps.source_tools.outputs.issuer_route == 'pinned' || steps.source_tools.outputs.startup_route == 'historical'
-        run: python3 .github/scripts/install-tools.py
+          route=$(source_tool Meta/compiler-release-startup/mise.toml)
+          [[ "$route" == route=pinned ]]
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
         if: needs.parallel-compile.outputs.sparse == 'true'
         env:
@@ -157,7 +149,7 @@ jobs:
           [[ "$ANCHOR" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags --depth=2002 origin "$ANCHOR"
           [[ "$(git rev-parse FETCH_HEAD)" == "$ANCHOR" ]]
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/publication-job-checkout
@@ -178,8 +170,6 @@ jobs:
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
             .globalconfig
-            .github/scripts/install-tools.py
-            Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/lean-analysis-fixtures.yml
             .github/workflows/cache-release-publish.yml
@@ -269,29 +259,11 @@ jobs:
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
-      - name: Select the published StrataLint.Lean assembly
-        if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'pinned' || steps.source_tools.outputs.startup_route == 'historical')
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/publication-managed-lean:${{ github.workspace }}/Meta/publication-managed-lean-selector
-        run: |
-          profile="$GITHUB_WORKSPACE/Meta/publication-managed-lean"
-          selector_profile="$GITHUB_WORKSPACE/Meta/publication-managed-lean-selector"
-          tool=http:trureturing-compiled-judge-runtime
-          mise -C "$profile" install "$tool"
-          mise -C "$selector_profile" install "$tool"
-          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          selector="$(mise -C "$selector_profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          managed="$("$selector" managed-lean-path --runtime "$runtime")"
-          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
-          printf 'STRATALINT_LEAN_PRODUCER_DLL=%s\n' "$managed" >> "$GITHUB_ENV"
-      - if: steps.entry.outputs.hit == 'true' && (steps.source_tools.outputs.issuer_route == 'historical' && steps.source_tools.outputs.startup_route == 'pinned')
+      - if: steps.entry.outputs.hit == 'true'
         run: bash .github/actions/lean-cache-release-seed/compiler-release-startup.sh register
       - if: steps.entry.outputs.hit == 'true'
         id: keys
@@ -304,7 +276,7 @@ jobs:
       - id: elan
         if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
         continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
@@ -415,11 +387,11 @@ jobs:
       RESTORE: ${{ matrix.restore }}
       RETIRE_VOLUME_TAG: ${{ inputs.retire_volume_tag }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
           MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
@@ -429,7 +401,7 @@ jobs:
           working_directory: .config/mise/conf.d
           cache: false
       - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/analysis-toolchain
@@ -459,7 +431,7 @@ jobs:
             jq -e '.status == "404"' "$RUNNER_TEMP/prior-tag.json"
           done
       - name: Install the pinned compiler cache tools
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         env:
           MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
         with:
@@ -509,11 +481,11 @@ jobs:
       group: scribe-resources-verification
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           working_directory: Meta/publication-job-checkout
@@ -557,13 +529,13 @@ jobs:
           version="$(jq -er '.sdk.version' global.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
           cache: false
       - name: Install Scribe and Host Release for publication
         if: steps.entry.outputs.hit == 'true'
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false
@@ -604,7 +576,7 @@ jobs:
               '.draft == false and .name == $title and (.body | split($url) | length == 2)'
       - if: steps.entry.outputs.hit == 'true'
         name: Install the pinned Scribe fetch and release transport
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
         with:
           version: 2026.11.12
           cache: false

@@ -25,7 +25,7 @@ from lean_module_cache import expanded, finish, make_plan, shard_fingerprint, sh
 from lean_module_dag import receipt_cache_id, unit_key, unit_row
 from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
 from lean_module_shards import report_paths
-from test_lean_module_remote import Service
+from lean_release_test_service import Service
 
 
 class ReportReleaseService(Service):

@@ -218,7 +218,7 @@ private theorem iso_fraction [DecidableEq V] [DecidableEq W] (e : G ≃g H)
       simpa only [mem_filter, hmem, hsupport] using hr
   simp only [pathFraction, hden, hnum]
 
-private theorem iso_score [LinearOrder W] (e : G ≃g H) (hG : G.Connected) (v : V) :
+theorem iso_score [LinearOrder W] (e : G ≃g H) (hG : G.Connected) (v : V) :
     MostafaSpearmanGraph.betweenness G v = MostafaSpearmanGraph.betweenness H (e v) := by
   let : LinearOrder V := LinearOrder.lift' e e.injective
   have ordered (a b : V) : a < b ↔ e a < e b := Iff.rfl

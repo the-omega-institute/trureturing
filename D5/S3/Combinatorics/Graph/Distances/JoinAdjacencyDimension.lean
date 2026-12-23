@@ -166,7 +166,7 @@ theorem join_distinguishers_new (S : Finset V) (x : V) :
       simp [adjDistance]
     · by_cases hz : H.Adj z x <;> simp [adjDistance, hzx, hz]
 
-private theorem distinguishers_symm (T : Finset V) (x y : V) :
+theorem distinguishers_symm (T : Finset V) (x y : V) :
     distinguishers H T x y = distinguishers H T y x := by
   ext z
   simp only [distinguishers, Finset.mem_filter]

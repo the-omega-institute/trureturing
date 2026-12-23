@@ -121,8 +121,13 @@ and use its related PR when one already covers the change. Use the common Issue
 template for reports, proposals and questions.
 [Issue chooser](https://github.com/the-omega-institute/trureturing/issues/new/choose)
 
-File tools implementation work in the tools repository and consumer integration
-or pin changes here. [Tools repository](https://github.com/the-omega-institute/trureturing-tools)
+File host integration and pin changes here. For tool implementations and tests,
+follow the Make target or workflow to the component's release URL or checkout.
+File the issue in that repository and include the pinned revision. For example,
+current admission belongs to [Harness CI](https://github.com/the-omega-institute/trureturing-harness-ci),
+the report worker to [Harness Lean](https://github.com/the-omega-institute/trureturing-harness-lean),
+Scribe to [Harness Scribe](https://github.com/the-omega-institute/trureturing-harness-scribe)
+and Truth publication to [Harness Truth](https://github.com/the-omega-institute/trureturing-harness-truth).
 
 Route theory sources, intake and coverage to the theory source repository. Lean
 formalization and its Blueprint belong here. Link related changes across
@@ -752,7 +757,7 @@ new Lean theorem or test. Then follow the applicable checks and PR steps below.
 | Formal definitions and proofs | `D5/**/*.lean`, subject to frozen-state rules |
 | Blueprint or paper narrative | The corresponding `*.scribe.cs` source; regenerate with `make emit` |
 | Experimental evidence | `Evidence/` or the experiment's registered location |
-| Harness code and tests | [trureturing-tools](https://github.com/the-omega-institute/trureturing-tools) |
+| Harness code and tests | [The repository that publishes the component](#issues) |
 | Research input | [Theory source repository](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev), under its append-only theory rules |
 
 Read [AGENTS.md](../AGENTS.md) and [agents/CONTEXT.md](../agents/CONTEXT.md) before

@@ -9,6 +9,8 @@
 import D5.S3.Geometry.ProbabilityTransport.JointCappedCutoffLoss
 import D5.S3.Geometry.ProbabilityTransport.JointCappedTwoAtom
 
+open scoped Pointwise
+
 open MeasureTheory Set
 open scoped ENNReal NNReal
 open CostTransport.JointCappedCompactDual CostTransport.JointCappedMeasureCutoff
@@ -211,7 +213,7 @@ def AttainableIntegral {X : Type*} [MeasurableSpace X]
     (C : Measure X) (f : X → ℝ) (m : ℝ) : Set ℝ :=
   {z | ∃ N : Measure X, N ≤ C ∧ N.real univ = m ∧ (∫ x, f x ∂N) = z}
 
-private theorem attainable_integral_zero {X : Type*} [MeasurableSpace X]
+theorem attainable_integral_zero {X : Type*} [MeasurableSpace X]
     (C : Measure X) [IsFiniteMeasure C] (f : X → ℝ) :
     AttainableIntegral C f 0 = Icc 0 0 := by
   ext z
@@ -457,6 +459,184 @@ private theorem fixed_slope_le_certificate {K : Set ℝ} (hK : IsCompact K)
   refine sub_nonneg.mp (le_trans ?_ h)
   exact add_nonneg (add_nonneg measureReal_nonneg measureReal_nonneg) measureReal_nonneg
 
+/-- The full moment-defect interval at a prescribed common mass and the original budget. -/
+theorem fixed_mass_defect_interval {K : Set ℝ} (hK : IsCompact K)
+    {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
+    (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B m b top τ : ℝ}
+    (htopK : top ∈ K) (htop : IsMaxOn (fun x => F x - b * x) K top)
+    (hmB : m ≤ B) (hτ : 0 ≤ τ) (hτm : τ = 0 ∨ m = B)
+    (hstrict : (C : Measure ℝ).real {x | τ < (F top - b * top) - (F x - b * x)} ≤ m)
+    (hclosed : m ≤ (C : Measure ℝ).real {x | τ ≤ (F top - b * top) - (F x - b * x)}) :
+    let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
+    let T := {x ∈ K | d x = 0}
+    let Cs := (C : Measure ℝ).restrict {x | τ < d x}
+    let Cp := (C : Measure ℝ).restrict {x | d x = τ}
+    let r := m - Cs.real univ
+    let s := ∫ x, x ∂Cs
+    let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)
+    ∃ l u lo hi : ℝ, IsLeast T l ∧ IsGreatest T u ∧ lo ≤ hi ∧
+      AttainableIntegral Cp (fun x => x) r = Icc lo hi ∧
+      IsGreatest {z | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
+        readoutDifference F p n - b * momentDefect p n = z} v ∧
+      {z : ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ (p.mass : ℝ) = m ∧
+        readoutDifference F p n - b * momentDefect p n = v ∧ momentDefect p n = z} =
+        Icc (m * l - (s + hi)) (m * u - (s + lo)) := by
+  dsimp only
+  let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
+  let T := {x ∈ K | d x = 0}
+  let Cs := (C : Measure ℝ).restrict {x | τ < d x}
+  let Cp := (C : Measure ℝ).restrict {x | d x = τ}
+  let r := m - Cs.real univ
+  let s := ∫ x, x ∂Cs
+  let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)
+  change ∃ l u lo hi : ℝ, IsLeast T l ∧ IsGreatest T u ∧ lo ≤ hi ∧
+    AttainableIntegral Cp (fun x => x) r = Icc lo hi ∧ _ ∧
+    {z : ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ (p.mass : ℝ) = m ∧
+        readoutDifference F p n - b * momentDefect p n = v ∧ momentDefect p n = z} = Icc (m * l - (s + hi)) (m * u - (s + lo))
+  have hd : ContinuousOn d K := continuousOn_const.sub
+    (hF.sub (continuousOn_const.mul continuous_id.continuousOn))
+  have hclosedT : IsClosed T :=
+    hd.preimage_isClosed_of_isClosed hK.isClosed (isClosed_singleton (x := (0 : ℝ)))
+  have hT : IsCompact T := hK.of_isClosed_subset hclosedT (fun _ hx => hx.1)
+  have hne : T.Nonempty := ⟨top, htopK, sub_self _⟩
+  have hm₀ : 0 ≤ m := measureReal_nonneg.trans hstrict
+  obtain ⟨l, u, hl, hu, hadd⟩ := exists_addition_Icc hT hne hm₀
+  have iC : Integrable (fun x : ℝ => x) (C : Measure ℝ) :=
+    supported_integrable hK continuous_id.continuousOn C suppC
+  have hr : 0 ≤ r ∧ r ≤ Cp.real univ :=
+    plateau_budget_bounds hK hd (C : Measure ℝ) suppC hstrict hclosed
+  have iCp : Integrable (fun x : ℝ => x) Cp := iC.mono_measure Measure.restrict_le_self
+  obtain ⟨lo, hi, hlohi, hremove⟩ :=
+    exists_attainable_integral_Icc Cp (f := fun x : ℝ => x) measurable_id iCp hr.1 hr.2
+  have hhalf : (2 * B) / 2 = B := by ring
+  have cert (p n : FiniteMeasure ℝ) (hpair : Feasible K C (2 * B) p n) :
+      readoutDifference F p n - b * momentDefect p n = v ↔
+        (∀ᵐ x ∂(p : Measure ℝ), d x = 0) ∧
+        (τ = 0 ∨ (p.mass : ℝ) = B) ∧
+        (n : Measure ℝ) {x | d x < τ} = 0 ∧
+        ((C : Measure ℝ) - (n : Measure ℝ)) {x | τ < d x} = 0 := by
+    simpa only [hhalf, d, v] using
+      fixed_slope_eq_cutoff_cost_iff hK F hF C suppC (2 * B) b top τ htop hτ p n hpair
+  have split (N : Measure ℝ) :
+      (N ≤ (C : Measure ℝ) ∧ N {x | d x < τ} = 0 ∧
+        ((C : Measure ℝ) - N) {x | τ < d x} = 0) ↔
+        ∃ M : Measure ℝ, M ≤ Cp ∧ N = Cs + M :=
+    cutoff_set_split_iff hK hd suppC τ
+  have read_split (M : Measure ℝ) (hM : M ≤ Cp) :
+      (Cs + M).real univ = Cs.real univ + M.real univ ∧
+      (∫ x, x ∂(Cs + M)) = s + ∫ x, x ∂M :=
+    mass_and_integral_split hM iC
+  have make (p : FiniteMeasure ℝ) (hp : ∀ᵐ x ∂(p : Measure ℝ), x ∈ T)
+      (hpm : (p.mass : ℝ) = m) (M : Measure ℝ) (hM : M ≤ Cp) (hm : M.real univ = r) :
+      ∃ n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
+        readoutDifference F p n - b * momentDefect p n = v ∧
+        (∫ x, x ∂(n : Measure ℝ)) = s + ∫ x, x ∂M := by
+    obtain ⟨hn, hbelow, habove⟩ := (split (Cs + M)).mpr ⟨M, hM, rfl⟩
+    let n : FiniteMeasure ℝ := ⟨Cs + M, isFiniteMeasure_of_le (C : Measure ℝ) hn⟩
+    have hnm : (n.mass : ℝ) = m := by
+      change (Cs + M).real univ = m
+      rw [(read_split M hM).1, hm]
+      dsimp [r]
+      ring
+    have same : p.mass = n.mass := by exact_mod_cast hpm.trans hnm.symm
+    have hpair : Feasible K C (2 * B) p n :=
+      ⟨hp.mono (fun _ hx => hx.1), hn, same, hpm.le.trans (hmB.trans_eq hhalf.symm)⟩
+    exact ⟨n, hpair, (cert p n hpair).mpr
+      ⟨hp.mono (fun _ hx => hx.2), hτm.imp_right (hpm.trans ·), hbelow, habove⟩, (read_split M hM).2⟩
+  refine ⟨l, u, lo, hi, hl, hu, hlohi, hremove, ?_, ?_⟩
+  · constructor
+    · have hmem : m * l ∈ Icc (m * l) (m * u) :=
+        ⟨le_rfl, mul_le_mul_of_nonneg_left (hu.2 hl.1) hm₀⟩
+      rw [← hadd] at hmem
+      obtain ⟨p, hp, hpm, _⟩ := hmem
+      have hmem' : lo ∈ Icc lo hi := ⟨le_rfl, hlohi⟩
+      rw [← hremove] at hmem'
+      obtain ⟨M, hM, hm, _⟩ := hmem'
+      obtain ⟨n, hf, hv, _⟩ := make p hp hpm M hM hm
+      exact ⟨p, n, hf, hv⟩
+    · rintro z ⟨p, n, hpair, rfl⟩
+      have h := fixed_slope_le_certificate hK hF suppC htop hτ hpair
+      simpa only [hhalf, v, d] using h
+  · have hinterval : Icc (m * l) (m * u) - Icc (s + lo) (s + hi) =
+        Icc (m * l - (s + hi)) (m * u - (s + lo)) :=
+      Icc_sub_Icc (mul_le_mul_of_nonneg_left (hu.2 hl.1) hm₀) (add_le_add_right hlohi s)
+    rw [← hinterval]
+    ext z
+    rw [Set.mem_sub]
+    constructor
+    · rintro ⟨p, n, hpair, hpm, hv, hz⟩
+      have hc := (cert p n hpair).mp hv
+      have hnm : (n : Measure ℝ).real univ = m := by
+        rw [CostTransport.JointCappedTwoAtom.mass_real, ← hpair.2.2.1, hpm]
+      obtain ⟨M, hM, hn⟩ := (split (n : Measure ℝ)).mp ⟨hpair.2.1, hc.2.2⟩
+      rw [hn, (read_split M hM).1] at hnm
+      have hm : M.real univ = r := by dsimp [r]; linarith
+      have hp : (∫ x, x ∂(p : Measure ℝ)) ∈ Icc (m * l) (m * u) := by
+        rw [← hadd]
+        exact ⟨p, hpair.1.and hc.1, hpm, rfl⟩
+      have hx : (∫ x, x ∂M) ∈ Icc lo hi := by
+        rw [← hremove]
+        exact ⟨M, hM, hm, rfl⟩
+      refine ⟨_, hp, s + ∫ x, x ∂M, ⟨add_le_add_right hx.1 s, add_le_add_right hx.2 s⟩, ?_⟩
+      simpa only [momentDefect, hn, (read_split M hM).2] using hz
+    · rintro ⟨a, ha, y, hy, hzy⟩
+      rw [← hadd] at ha
+      obtain ⟨p, hp, hpm, hpz⟩ := ha
+      have hx : y - s ∈ Icc lo hi := ⟨by linarith [hy.1], by linarith [hy.2]⟩
+      rw [← hremove] at hx
+      obtain ⟨M, hM, hm, hMz⟩ := hx
+      obtain ⟨n, hpair, hv, hnz⟩ := make p hp hpm M hM hm
+      refine ⟨p, n, hpair, hpm, hv, ?_⟩
+      unfold momentDefect
+      rw [hpz, hnz, hMz]
+      linarith
+
+/-- The intersection criterion with a prescribed common mass and the original budget. -/
+theorem fixed_mass_moment_intersection {K : Set ℝ} (hK : IsCompact K)
+    {F : ℝ → ℝ} (hF : ContinuousOn F K) {C : FiniteMeasure ℝ}
+    (suppC : ∀ᵐ x ∂(C : Measure ℝ), x ∈ K) {B m b top τ : ℝ}
+    (htopK : top ∈ K) (htop : IsMaxOn (fun x => F x - b * x) K top)
+    (hm₀ : 0 ≤ m) (hmB : m ≤ B) (hτ : 0 ≤ τ) (hτm : τ = 0 ∨ m = B)
+    (hstrict : (C : Measure ℝ).real {x | τ < (F top - b * top) - (F x - b * x)} ≤ m)
+    (hclosed : m ≤ (C : Measure ℝ).real {x | τ ≤ (F top - b * top) - (F x - b * x)}) :
+    let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
+    let T := {x ∈ K | d x = 0}
+    let Cs := (C : Measure ℝ).restrict {x | τ < d x}
+    let Cp := (C : Measure ℝ).restrict {x | d x = τ}
+    let r := m - Cs.real univ
+    let s := ∫ x, x ∂Cs
+    let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)
+    ∃ l u lo hi : ℝ, IsLeast T l ∧ IsGreatest T u ∧ lo ≤ hi ∧
+      AttainableIntegral Cp (fun x => x) r = Icc lo hi ∧
+      IsGreatest {z | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
+        readoutDifference F p n - b * momentDefect p n = z} v ∧
+      ((∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ (p.mass : ℝ) = m ∧
+        momentDefect p n = 0 ∧ readoutDifference F p n = v) ↔ (Icc (m * l) (m * u) ∩ Icc (s + lo) (s + hi)).Nonempty) := by
+  obtain ⟨l, u, lo, hi, hl, hu, hle, hplateau, hv, hdefect⟩ :=
+    fixed_mass_defect_interval hK hF suppC htopK htop hmB hτ hτm hstrict hclosed
+  let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
+  let s := ∫ x, x ∂(C : Measure ℝ).restrict {x | τ < d x}
+  let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)
+  have hinterval : Icc (m * l) (m * u) - Icc (s + lo) (s + hi) =
+      Icc (m * l - (s + hi)) (m * u - (s + lo)) :=
+    Icc_sub_Icc (mul_le_mul_of_nonneg_left (hu.2 hl.1) hm₀) (add_le_add_right hle s)
+  refine ⟨l, u, lo, hi, hl, hu, hle, hplateau, hv, ?_⟩
+  rw [← hinterval] at hdefect
+  constructor
+  · rintro ⟨p, n, hpair, hm, hz, hp⟩
+    have h : (0 : ℝ) ∈ {z : ℝ | ∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
+        (p.mass : ℝ) = m ∧ readoutDifference F p n - b * momentDefect p n = v ∧
+        momentDefect p n = z} := ⟨p, n, hpair, hm, by simpa [hz] using hp, hz⟩
+    rw [hdefect, Set.mem_sub] at h
+    obtain ⟨a, ha, c, hc, heq⟩ := h
+    exact ⟨a, ha, (sub_eq_zero.mp heq) ▸ hc⟩
+  · rintro ⟨a, ha, hc⟩
+    have h : (0 : ℝ) ∈ Icc (m * l) (m * u) - Icc (s + lo) (s + hi) :=
+      Set.mem_sub.mpr ⟨a, ha, a, hc, sub_self _⟩
+    rw [← hdefect] at h
+    obtain ⟨p, n, hpair, hm, hp, hz⟩ := h
+    exact ⟨p, n, hpair, hm, hz, by simpa [hz] using hp⟩
+
 /-- At a qualifying positive cutoff, a maximizing pair with equal moments exists
 exactly when the addition and removal moment intervals intersect. -/
 theorem positive_cutoff_moment_intersection {K : Set ℝ} (hK : IsCompact K)
@@ -479,113 +659,21 @@ theorem positive_cutoff_moment_intersection {K : Set ℝ} (hK : IsCompact K)
         readoutDifference F p n - b * momentDefect p n = z} v ∧
       ((∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ momentDefect p n = 0 ∧
         readoutDifference F p n = v) ↔ (Icc (B * l) (B * u) ∩ Icc (s + lo) (s + hi)).Nonempty) := by
-  dsimp only
-  let d := fun x : ℝ => (F top - b * top) - (F x - b * x)
-  let T := {x ∈ K | d x = 0}
-  let Cs := (C : Measure ℝ).restrict {x | τ < d x}
-  let Cp := (C : Measure ℝ).restrict {x | d x = τ}
-  let r := B - Cs.real univ
-  let s := ∫ x, x ∂Cs
-  let v := B * τ + ∫ x, max (d x - τ) 0 ∂(C : Measure ℝ)
-  change ∃ l u lo hi : ℝ, IsLeast T l ∧ IsGreatest T u ∧ lo ≤ hi ∧
-    AttainableIntegral Cp (fun x => x) r = Icc lo hi ∧ _ ∧
-    ((∃ p n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧ momentDefect p n = 0 ∧
-      readoutDifference F p n = v) ↔ (Icc (B * l) (B * u) ∩ Icc (s + lo) (s + hi)).Nonempty)
-  have hd : ContinuousOn d K := continuousOn_const.sub
-    (hF.sub (continuousOn_const.mul continuous_id.continuousOn))
-  have hclosedT : IsClosed T :=
-    hd.preimage_isClosed_of_isClosed hK.isClosed (isClosed_singleton (x := (0 : ℝ)))
-  have hT : IsCompact T := hK.of_isClosed_subset hclosedT (fun _ hx => hx.1)
-  have hne : T.Nonempty := ⟨top, htopK, sub_self _⟩
-  obtain ⟨l, u, hl, hu, hadd⟩ := exists_addition_Icc hT hne hB.le
-  have iC : Integrable (fun x : ℝ => x) (C : Measure ℝ) :=
-    supported_integrable hK continuous_id.continuousOn C suppC
-  have hr : 0 ≤ r ∧ r ≤ Cp.real univ :=
-    plateau_budget_bounds hK hd (C : Measure ℝ) suppC hstrict hclosed
-  have iCp : Integrable (fun x : ℝ => x) Cp := iC.mono_measure Measure.restrict_le_self
-  obtain ⟨lo, hi, hlohi, hremove⟩ := exists_attainable_integral_Icc Cp (f := fun x : ℝ => x) measurable_id iCp hr.1 hr.2
-  have hhalf : (2 * B) / 2 = B := by ring
-  have cert (p n : FiniteMeasure ℝ) (hpair : Feasible K C (2 * B) p n) :
-      readoutDifference F p n - b * momentDefect p n = v ↔
-        (∀ᵐ x ∂(p : Measure ℝ), d x = 0) ∧
-        (τ = 0 ∨ (p.mass : ℝ) = B) ∧
-        (n : Measure ℝ) {x | d x < τ} = 0 ∧
-        ((C : Measure ℝ) - (n : Measure ℝ)) {x | τ < d x} = 0 := by
-    simpa only [hhalf, d, v] using
-      fixed_slope_eq_cutoff_cost_iff hK F hF C suppC (2 * B) b top τ htop hτ.le p n hpair
-  have split (N : Measure ℝ) :
-      (N ≤ (C : Measure ℝ) ∧ N {x | d x < τ} = 0 ∧
-        ((C : Measure ℝ) - N) {x | τ < d x} = 0) ↔
-        ∃ M : Measure ℝ, M ≤ Cp ∧ N = Cs + M :=
-    cutoff_set_split_iff hK hd suppC τ
-  have read_split (M : Measure ℝ) (hM : M ≤ Cp) :
-      (Cs + M).real univ = Cs.real univ + M.real univ ∧
-      (∫ x, x ∂(Cs + M)) = s + ∫ x, x ∂M :=
-    mass_and_integral_split hM iC
-  have make (p : FiniteMeasure ℝ) (hp : ∀ᵐ x ∂(p : Measure ℝ), x ∈ T)
-      (hpm : (p.mass : ℝ) = B) (M : Measure ℝ) (hM : M ≤ Cp) (hm : M.real univ = r) :
-      ∃ n : FiniteMeasure ℝ, Feasible K C (2 * B) p n ∧
-        readoutDifference F p n - b * momentDefect p n = v ∧
-        (∫ x, x ∂(n : Measure ℝ)) = s + ∫ x, x ∂M := by
-    obtain ⟨hn, hbelow, habove⟩ := (split (Cs + M)).mpr ⟨M, hM, rfl⟩
-    let n : FiniteMeasure ℝ := ⟨Cs + M, isFiniteMeasure_of_le (C : Measure ℝ) hn⟩
-    have hnm : (n.mass : ℝ) = B := by
-      change (Cs + M).real univ = B
-      rw [(read_split M hM).1, hm]
-      dsimp [r]
-      ring
-    have same : p.mass = n.mass := by exact_mod_cast hpm.trans hnm.symm
-    have hpair : Feasible K C (2 * B) p n :=
-      ⟨hp.mono (fun _ hx => hx.1), hn, same, (hpm.trans hhalf.symm).le⟩
-    exact ⟨n, hpair, (cert p n hpair).mpr
-      ⟨hp.mono (fun _ hx => hx.2), Or.inr hpm, hbelow, habove⟩, (read_split M hM).2⟩
-  refine ⟨l, u, lo, hi, hl, hu, hlohi, hremove, ?_, ?_⟩
-  · constructor
-    · have hmem : B * l ∈ Icc (B * l) (B * u) :=
-        ⟨le_rfl, mul_le_mul_of_nonneg_left (hu.2 hl.1) hB.le⟩
-      rw [← hadd] at hmem
-      obtain ⟨p, hp, hpm, _⟩ := hmem
-      have hmem' : lo ∈ Icc lo hi := ⟨le_rfl, hlohi⟩
-      rw [← hremove] at hmem'
-      obtain ⟨M, hM, hm, _⟩ := hmem'
-      obtain ⟨n, hf, hv, _⟩ := make p hp hpm M hM hm
-      exact ⟨p, n, hf, hv⟩
-    · rintro z ⟨p, n, hpair, rfl⟩
-      have h := fixed_slope_le_certificate hK hF suppC htop hτ.le hpair
-      simpa only [hhalf, v, d] using h
-  · constructor
-    · rintro ⟨p, n, hpair, hzero, hv⟩
-      have hc := (cert p n hpair).mp (by rw [hzero, mul_zero, sub_zero, hv])
-      have hpm := hc.2.1.resolve_left hτ.ne'
-      have hnm : (n : Measure ℝ).real univ = B := by
-        change (n.mass : ℝ) = B
-        rw [← hpair.2.2.1, hpm]
-      obtain ⟨M, hM, hn⟩ := (split (n : Measure ℝ)).mp ⟨hpair.2.1, hc.2.2⟩
-      rw [hn, (read_split M hM).1] at hnm
-      have hm : M.real univ = r := by dsimp [r]; linarith
-      refine ⟨∫ x, x ∂(p : Measure ℝ), ?_, ?_⟩
-      · rw [← hadd]
-        exact ⟨p, hpair.1.and hc.1, hpm, rfl⟩
-      · have hx : (∫ x, x ∂M) ∈ AttainableIntegral Cp (fun x => x) r := ⟨M, hM, hm, rfl⟩
-        rw [hremove] at hx
-        have heq : (∫ x, x ∂(p : Measure ℝ)) = s + ∫ x, x ∂M := by
-          have heq' := sub_eq_zero.mp hzero
-          rw [hn, (read_split M hM).2] at heq'
-          exact heq'
-        rw [heq]
-        exact ⟨add_le_add_right hx.1 s, add_le_add_right hx.2 s⟩
-    · rintro ⟨z, hzA, hzR⟩
-      rw [← hadd] at hzA
-      obtain ⟨p, hp, hpm, hpz⟩ := hzA
-      have hx : z - s ∈ Icc lo hi := ⟨by linarith [hzR.1], by linarith [hzR.2]⟩
-      rw [← hremove] at hx
-      obtain ⟨M, hM, hm, hMz⟩ := hx
-      obtain ⟨n, hpair, hv, hnz⟩ := make p hp hpm M hM hm
-      have hzero : momentDefect p n = 0 := by
-        unfold momentDefect
-        rw [hpz, hnz, hMz]
-        ring
-      refine ⟨p, n, hpair, hzero, ?_⟩
-      rwa [hzero, mul_zero, sub_zero] at hv
+  obtain ⟨l, u, lo, hi, hl, hu, hle, hremove, hgreatest, hiff⟩ :=
+    fixed_mass_moment_intersection hK hF suppC htopK htop
+      hB.le le_rfl hτ.le (Or.inr rfl) hstrict hclosed
+  refine ⟨l, u, lo, hi, hl, hu, hle, hremove, hgreatest, ?_⟩
+  rw [← hiff]
+  constructor
+  · rintro ⟨p, n, hpair, hmoment, hvalue⟩
+    have heq := (fixed_slope_eq_cutoff_cost_iff hK F hF C suppC
+      (2 * B) b top τ htop hτ.le p n hpair).mp (by
+        rw [hmoment, mul_zero, sub_zero, hvalue]
+        congr 1
+        ring)
+    have hmass := (heq.2.1.resolve_left hτ.ne').trans (show 2 * B / 2 = B by ring)
+    exact ⟨p, n, hpair, hmass, hmoment, hvalue⟩
+  · rintro ⟨p, n, hpair, _, hmoment, hvalue⟩
+    exact ⟨p, n, hpair, hmoment, hvalue⟩
 
 end CostTransport.JointCappedPlateauMoments
