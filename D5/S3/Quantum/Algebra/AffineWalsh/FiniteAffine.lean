@@ -302,17 +302,19 @@ private theorem support_stratum_card (axes : Finset (Fin 3)) :
   simp only [digitSupportCard, Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
   rw [Fintype.card_congr cellCode, Fintype.card_fin]
 
-/-- Choose the active axes, then independently choose their nonzero digits and the shift. -/
-theorem rank_stratum_card (r : ℕ) :
-    Fintype.card {f : Affine // rank f = r} = Nat.choose 3 r * 3 ^ r * 64 := by
-  let e : {f : Affine // rank f = r} ≃
-      Σ s : {axes : Finset (Fin 3) // axes.card = r}, {f : Affine // support f = s.val} :=
-    { toFun := fun f => ⟨⟨support f.val, f.property⟩, f.val, rfl⟩
+private theorem card_by_support_size {X : Type} [Fintype X]
+    (select : X → Finset (Fin 3)) (r width : ℕ)
+    (fiberCard : ∀ axes : Finset (Fin 3), axes.card = r →
+      Fintype.card {x : X // select x = axes} = width) :
+    Fintype.card {x : X // (select x).card = r} = Nat.choose 3 r * width := by
+  let e : {x : X // (select x).card = r} ≃
+      Σ s : {axes : Finset (Fin 3) // axes.card = r}, {x : X // select x = s.val} :=
+    { toFun := fun x => ⟨⟨select x.val, x.property⟩, x.val, rfl⟩
       invFun := fun p => ⟨p.2.val, (congrArg Finset.card p.2.property).trans p.1.property⟩
       left_inv := fun _ => Subtype.ext rfl
       right_inv := by
-        rintro ⟨⟨s, hs⟩, ⟨f, hf⟩⟩
-        change support f = s at hf
+        rintro ⟨⟨s, hs⟩, ⟨x, hx⟩⟩
+        change select x = s at hx
         subst s
         rfl }
   have haxes : Fintype.card {axes : Finset (Fin 3) // axes.card = r} = Nat.choose 3 r := by
@@ -320,11 +322,15 @@ theorem rank_stratum_card (r : ℕ) :
       _ = ((Finset.univ : Finset (Fin 3)).powersetCard r).card :=
         Fintype.card_of_finset' (p := {axes : Finset (Fin 3) | axes.card = r}) _ (by intro s; simp)
       _ = _ := by simp
-  have hcard (s : {axes : Finset (Fin 3) // axes.card = r}) :
-      Fintype.card {f : Affine // support f = s.val} = 3 ^ r * 64 := by
-    rw [support_stratum_card, s.property]
-  rw [Fintype.card_congr e, Fintype.card_sigma, Finset.sum_const_nat (fun s _ => hcard s),
-    Finset.card_univ, haxes, mul_assoc]
+  rw [Fintype.card_congr e, Fintype.card_sigma,
+    Finset.sum_const_nat (fun s _ => fiberCard s.val s.property), Finset.card_univ, haxes]
+
+/-- Choose the active axes, then independently choose their nonzero digits and the shift. -/
+theorem rank_stratum_card (r : ℕ) :
+    Fintype.card {f : Affine // rank f = r} = Nat.choose 3 r * 3 ^ r * 64 := by
+  rw [mul_assoc]
+  exact card_by_support_size support r (3 ^ r * 64) (fun axes h => by
+    rw [support_stratum_card, h])
 
 private theorem eval_not_injective_of_rank_lt_three (f : Affine) (hr : rank f < 3) :
     ¬ Function.Injective (eval f) := by
@@ -427,53 +433,103 @@ theorem idempotent_iff (f : Affine) :
 
 
 
-private def digitPairEquiv : Affine ≃ ((Fin 4 × Fin 4) × (Fin 4 × Fin 4) × (Fin 4 × Fin 4)) where
-  toFun f := ((f.scale.1, f.shift.1), (f.scale.2.1, f.shift.2.1), (f.scale.2.2, f.shift.2.2))
-  invFun p := ⟨(p.1.1,p.2.1.1,p.2.2.1), (p.1.2,p.2.1.2,p.2.2.2)⟩
-  left_inv := fun ⟨⟨_, _, _⟩, ⟨_, _, _⟩⟩ => rfl
-  right_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩, ⟨_, _⟩⟩ => rfl
+private abbrev IdemDigit := {p : Digit × Digit // p.1 = 0 ∨ (p.1 = 1 ∧ p.2 = 0)}
 
-private abbrev IdemDigit := {p : Fin 4 × Fin 4 // p.1 = 0 ∨ (p.1 = 1 ∧ p.2 = 0)}
+private def idemDigitEquiv : IdemDigit ≃ Option Digit where
+  toFun p := if p.val.1 = 0 then some p.val.2 else none
+  invFun
+    | none => ⟨(1, 0), Or.inr ⟨rfl, rfl⟩⟩
+    | some b => ⟨(0, b), Or.inl rfl⟩
+  left_inv p := by
+    by_cases h : p.val.1 = 0
+    · simp only [ite_eq_left h]
+      exact Subtype.ext (Prod.ext h.symm rfl)
+    · have hp := p.property.resolve_left h
+      simp only [ite_eq_right h]
+      exact Subtype.ext (Prod.ext hp.1.symm hp.2.symm)
+  right_inv := by
+    intro p
+    cases p <;> rfl
 
-private def idemProduct : {f : Affine // comp f f = f} ≃ (IdemDigit × IdemDigit × IdemDigit) where
-  toFun f :=
-    (⟨(digitPairEquiv f.val).1, (idempotent_iff f.val).mp f.property 0⟩,
-     ⟨(digitPairEquiv f.val).2.1, (idempotent_iff f.val).mp f.property 1⟩,
-     ⟨(digitPairEquiv f.val).2.2, (idempotent_iff f.val).mp f.property 2⟩)
-  invFun p := ⟨digitPairEquiv.symm (p.1.val,p.2.1.val,p.2.2.val), by
-    apply (idempotent_iff _).mpr
-    intro i
-    fin_cases i
-    · exact p.1.property
-    · exact p.2.1.property
-    · exact p.2.2.property⟩
-  left_inv := fun ⟨⟨⟨_, _, _⟩, ⟨_, _, _⟩⟩, _⟩ => Subtype.ext rfl
-  right_inv := fun ⟨⟨⟨_, _⟩, _⟩, ⟨⟨_, _⟩, _⟩, ⟨⟨_, _⟩, _⟩⟩ => rfl
+private def idemCoordinates : {f : Affine // comp f f = f} ≃ (Fin 3 → IdemDigit) where
+  toFun f i := ⟨(digitAt f.val.scale i, digitAt f.val.shift i),
+    (idempotent_iff f.val).mp f.property i⟩
+  invFun digits := ⟨⟨cellDigits.symm (fun i => (digits i).val.1),
+    cellDigits.symm (fun i => (digits i).val.2)⟩, by
+      apply (idempotent_iff _).mpr
+      intro i
+      change cellDigits (cellDigits.symm _) i = 0 ∨
+        (cellDigits (cellDigits.symm _) i = 1 ∧ cellDigits (cellDigits.symm _) i = 0)
+      simpa only [Equiv.apply_symm_apply] using (digits i).property⟩
+  left_inv f := Subtype.ext (congrArg₂ Affine.mk
+    (cellDigits.symm_apply_apply f.val.scale) (cellDigits.symm_apply_apply f.val.shift))
+  right_inv digits := by
+    funext i
+    apply Subtype.ext
+    exact Prod.ext
+      (congrFun (cellDigits.apply_symm_apply fun j => (digits j).val.1) i)
+      (congrFun (cellDigits.apply_symm_apply fun j => (digits j).val.2) i)
 
 /-- On each axis, an idempotent has four constant choices and one identity choice. -/
 theorem idempotents_card : Fintype.card {f : Affine // comp f f = f} = 125 := by
-  have digitCount : Fintype.card IdemDigit = 5 := by decide +kernel
-  rw [Fintype.card_congr idemProduct, Fintype.card_prod, Fintype.card_prod, digitCount]
-
-private def axesActive (p : IdemDigit × IdemDigit × IdemDigit) : Nat :=
-  (if p.1.val.1 = 0 then 0 else 1) + (if p.2.1.val.1 = 0 then 0 else 1) +
-    (if p.2.2.val.1 = 0 then 0 else 1)
-
-private theorem rank_equiv (f : {f : Affine // comp f f = f}) : rank f.val = axesActive (idemProduct f) := by
-  simp [rank, support, Finset.card_filter, Fin.sum_univ_three, axesActive, idemProduct, digitPairEquiv]
+  rw [Fintype.card_congr idemCoordinates, Fintype.card_fun, Fintype.card_congr idemDigitEquiv,
+    Fintype.card_option, Fintype.card_fin, Fintype.card_fin]
   rfl
 
-/-- The ranks of the 125 idempotents are distributed as 64, 48, 12 and 1. -/
+private def fixedIdemSupportEquiv (axes : Finset (Fin 3)) :
+    {f : {f : Affine // comp f f = f} // support f.val = axes} ≃
+      ((i : Fin 3) → {p : IdemDigit // p.val.1 ≠ 0 ↔ i ∈ axes}) where
+  toFun f i := ⟨idemCoordinates f.val i, by
+    have h : i ∈ support f.val.val ↔ i ∈ axes := by rw [f.property]
+    change digitAt f.val.val.scale i ≠ 0 ↔ i ∈ axes
+    simpa only [support, Finset.mem_filter, Finset.mem_univ, true_and] using h⟩
+  invFun p := ⟨idemCoordinates.symm fun i => (p i).val, by
+    ext i
+    simp only [support, Finset.mem_filter, Finset.mem_univ, true_and]
+    change (idemCoordinates (idemCoordinates.symm (fun j => (p j).val)) i).val.1 ≠ 0 ↔ i ∈ axes
+    rw [Equiv.apply_symm_apply]
+    exact (p i).property⟩
+  left_inv := fun f => Subtype.ext (idemCoordinates.symm_apply_apply f.val)
+  right_inv p := by
+    funext i
+    exact Subtype.ext (congrFun (idemCoordinates.apply_symm_apply fun j => (p j).val) i)
+
+private theorem idemDigitSupportCard (active : Prop) [Decidable active] :
+    Fintype.card {p : IdemDigit // p.val.1 ≠ 0 ↔ active} = if active then 1 else 4 := by
+  by_cases h : active
+  · let e : {p : IdemDigit // p.val.1 ≠ 0 ↔ active} ≃ Unit :=
+      { toFun := fun _ => ()
+        invFun := fun _ => ⟨⟨(1, 0), Or.inr ⟨rfl, rfl⟩⟩, by simp [h]⟩
+        left_inv := fun p => by
+          have hp := p.val.property.resolve_left (p.property.mpr h)
+          exact Subtype.ext (Subtype.ext (Prod.ext hp.1.symm hp.2.symm))
+        right_inv := fun _ => rfl }
+    rw [Fintype.card_congr e, ite_eq_left h, Fintype.card_unit]
+  · let e : {p : IdemDigit // p.val.1 ≠ 0 ↔ active} ≃ Digit :=
+      { toFun := fun p => p.val.val.2
+        invFun := fun b => ⟨⟨(0, b), Or.inl rfl⟩, by simp [h]⟩
+        left_inv := fun p => by
+          have hp : p.val.val.1 = 0 := by simpa [h] using p.property
+          exact Subtype.ext (Subtype.ext (Prod.ext hp.symm rfl))
+        right_inv := fun _ => rfl }
+    rw [Fintype.card_congr e, ite_eq_right h, Fintype.card_fin]
+
+private theorem idemSupportCard (axes : Finset (Fin 3)) :
+    Fintype.card {f : {f : Affine // comp f f = f} // support f.val = axes} =
+      4 ^ (3 - axes.card) := by
+  rw [Fintype.card_congr (fixedIdemSupportEquiv axes), Fintype.card_pi]
+  simp only [idemDigitSupportCard, Finset.prod_ite, Finset.prod_const, one_pow, one_mul,
+    Finset.filter_notMem_eq_sdiff]
+  rw [Finset.card_sdiff_of_subset (Finset.subset_univ axes), Finset.card_univ, Fintype.card_fin]
+
+/-- Choose the preserved axes, then choose a constant digit for each remaining axis. -/
 theorem idempotents_by_rank (r : Fin 4) :
     Fintype.card {f : {f : Affine // comp f f = f} // rank f.val = r.val} =
       Nat.choose 3 r.val * 4 ^ (3 - r.val) := by
-  let e : {f : {f : Affine // comp f f = f} // rank f.val = r.val} ≃
-      {p : IdemDigit × IdemDigit × IdemDigit // axesActive p = r.val} :=
-    idemProduct.subtypeEquiv fun f => by rw [rank_equiv f]
-  rw [Fintype.card_congr e]
-  exact (by decide +kernel : ∀ i : Fin 4,
-    Fintype.card {p : IdemDigit × IdemDigit × IdemDigit // axesActive p = i.val} =
-      Nat.choose 3 i.val * 4 ^ (3 - i.val)) r
+  refine card_by_support_size (fun f : {f : Affine // comp f f = f} => support f.val)
+    r.val (4 ^ (3 - r.val)) ?_
+  intro axes h
+  rw [idemSupportCard, h]
 
 /-- A local arrow uses the same 12 bits with the target above the source. -/
 structure Arrow where
